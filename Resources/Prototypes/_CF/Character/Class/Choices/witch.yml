@@ -11,6 +11,8 @@
   grants:
   - !type:CFGrantSpell
     spell: StokeTheHeart
+  - !type:CFGrantSpell
+    spell: Command
   - !type:CFGrantFamiliarGift
     gift:
       target: Ally
@@ -32,6 +34,8 @@
   grants:
   - !type:CFGrantSpell
     spell: DiscernSecrets
+  - !type:CFGrantSpell
+    spell: RunicWeapon
 
 - type: cfClassChoice
   id: PatronResentment
@@ -45,6 +49,8 @@
   grants:
   - !type:CFGrantSpell
     spell: EvilEye
+  - !type:CFGrantSpell
+    spell: Enfeeble
 
 - type: cfClassChoice
   id: PatronSilenceInSnow
@@ -58,6 +64,8 @@
   grants:
   - !type:CFGrantSpell
     spell: ClingingIce
+  - !type:CFGrantSpell
+    spell: GustOfWind
   - !type:CFGrantFamiliarGift
     gift:
       target: Familiar
@@ -80,6 +88,8 @@
   grants:
   - !type:CFGrantSpell
     spell: NudgeFate
+  - !type:CFGrantSpell
+    spell: SureStrike
   - !type:CFGrantFamiliarGift
     gift:
       target: Enemy
@@ -101,6 +111,8 @@
   grants:
   - !type:CFGrantSpell
     spell: ShroudOfNight
+  - !type:CFGrantSpell
+    spell: Fear
 
 - type: cfClassChoice
   id: PatronWildingSteward
@@ -114,4 +126,6 @@
   grants:
   - !type:CFGrantSpell
     spell: WildingWord
+  - !type:CFGrantSpell
+    spell: SummonAnimal
 
