@@ -257,6 +257,9 @@ public sealed partial class HumanoidProfileEditor
         if (value.StartsWith(CFOptionChoices.SignaturePrefix, StringComparison.Ordinal))
             value = value[CFOptionChoices.SignaturePrefix.Length..];
 
+        if (value.StartsWith(CFOptionChoices.NamedPrefix, StringComparison.Ordinal))
+            return Loc.GetString(CFOptionChoices.NamedLabel(value));
+
         if (_prototypeManager.TryIndex<CFSpellPrototype>(value, out var spell))
             return spell.Name;
 
@@ -328,6 +331,7 @@ public sealed partial class HumanoidProfileEditor
                     CFOptionChoiceKind.DamageType => "cf-character-builder-option-damage-type",
                     CFOptionChoiceKind.Terrain => "cf-character-builder-option-terrain",
                     CFOptionChoiceKind.Domain => "cf-character-builder-option-domain",
+                    CFOptionChoiceKind.Named => "cf-character-builder-option-named",
                     _ => "cf-character-builder-option-skill",
                 }),
                 Allowed = allowed,
@@ -1154,14 +1158,14 @@ public sealed partial class HumanoidProfileEditor
         _prdUrl = ClassPrd;
         ReleaseBuilderSlots();
 
-        var selected = CFClassChoices.Selected(_prototypeManager, Profile.CFBuild)
-            .FirstOrDefault(choice => choice.Slot == slot)?.ID;
+        var all = CFClassChoices.Selected(_prototypeManager, Profile.CFBuild);
+        var selected = all.FirstOrDefault(choice => choice.Slot == slot)?.ID;
         _pendingId = selected;
 
         var labels = SkillLabelMap();
         var options = new List<Pf2eListEntry>();
         foreach (var choice in _prototypeManager.EnumeratePrototypes<CFClassChoicePrototype>()
-                     .Where(choice => choice.Class == classId && choice.Slot == slot)
+                     .Where(choice => choice.Class == classId && choice.Slot == slot && CFClassChoices.Fits(choice, all))
                      .OrderBy(choice => Loc.GetString(choice.Name), StringComparer.CurrentCultureIgnoreCase))
         {
             options.Add(new Pf2eListEntry

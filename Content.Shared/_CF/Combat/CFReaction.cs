@@ -64,6 +64,9 @@ public enum CFReactionTrigger : byte
     /// <summary>This creature is becoming sickened.</summary>
     Sickened,
 
+    /// <summary>This creature is becoming frightened.</summary>
+    Frightened,
+
     /// <summary>An ally within <see cref="CFReaction.RangeFeet"/> has dropped to 0 Hit Points.</summary>
     AllyDropped,
 
@@ -158,6 +161,14 @@ public sealed partial class CFReaction
     [DataField]
     public int SickenedLess;
 
+    /// <summary>With <see cref="CFReactionTrigger.Frightened"/>, how much comes off the frightened value.</summary>
+    [DataField]
+    public int FrightenedLess;
+
+    /// <summary>Only under a morph or polymorph effect: a battle form, or an animal Rage (Creature Comforts).</summary>
+    [DataField]
+    public bool WhileMorphed;
+
     /// <summary>
     /// The creature rushes toward whoever set the reaction off, up to its Speed, and that move sets off no reactions: an enemy
     /// that left its reach (No Escape, Reactive Pursuit) or an ally that dropped (Rapid Response).
@@ -241,6 +252,14 @@ public sealed partial class CFReaction
     [DataField]
     public bool Strikes;
 
+    /// <summary>With <see cref="Strikes"/>: a hit gives the creature -10 feet to its Speeds for 6 seconds (Not So Fast!).</summary>
+    [DataField]
+    public bool SlowsOnHit;
+
+    /// <summary>The owner has to be in this stance, by its action's id (Not So Fast! needs Hampering Stance).</summary>
+    [DataField]
+    public string? WhileStance;
+
     /// <summary>With a damage trigger, this much comes off the damage.</summary>
     [DataField]
     public int ResistFlat;
@@ -311,6 +330,10 @@ public sealed partial class CFReaction
     [DataField]
     public int FocusPoints;
 
+    /// <summary>Defensive Swap: the owner trades places with the ally it saves, and takes the whole hit.</summary>
+    [DataField]
+    public bool SwapsPlaces;
+
     /// <summary>
     /// With <see cref="CFReactionTrigger.InterceptsDamage"/>: only this much damage per spell rank is taken in the ally's
     /// place, and the ally takes the rest (Protector's Sacrifice). 0 takes all of it.
@@ -324,6 +347,56 @@ public sealed partial class CFReaction
     /// </summary>
     [DataField]
     public bool TempHpFromDeath;
+
+    /// <summary>With <see cref="CFReactionTrigger.CreatureDied"/>: a thrall rises where the enemy fell (Inevitable Return).</summary>
+    [DataField]
+    public bool CreatesThrall;
+
+    /// <summary>The owner must have one of its thralls within 5 feet (Body Shield).</summary>
+    [DataField]
+    public bool NeedsThrallAdjacent;
+
+    /// <summary>A thrall within 5 feet of the owner is destroyed when the reaction fires (Body Shield).</summary>
+    [DataField]
+    public bool DestroysThrall;
+
+    /// <summary>
+    /// With <see cref="CFReactionTrigger.WouldBeDamaged"/>: the attacker need not be inside the owner's aura (Void Siphon),
+    /// where a Champion's cause asks for it.
+    /// </summary>
+    [DataField]
+    public bool AnyDistance;
+
+    /// <summary>
+    /// With <see cref="CFReactionTrigger.WouldBeDamaged"/>: once the damage has landed, temporary Hit Points equal to the
+    /// owner's level for 6 seconds (Void Siphon).
+    /// </summary>
+    [DataField]
+    public bool TempHpLevel;
+
+    /// <summary>Resists twice the owner's level (Reactive Dismissal).</summary>
+    [DataField]
+    public bool ResistDoubleLevel;
+
+    /// <summary>With <see cref="CFReactionTrigger.WouldBeDamaged"/> on an eidolon: it unmanifests as the blow lands (Reactive Dismissal).</summary>
+    [DataField]
+    public bool Dismisses;
+
+    /// <summary>
+    /// With <see cref="CFReactionTrigger.Damaged"/>: the owner's manifested eidolon Strikes the attacker, when both are within
+    /// 15 feet of the owner (Dutiful Retaliation). With <see cref="Strikes"/> instead, the owner itself Strikes back at an
+    /// adjacent attacker (Surprising Anatomy).
+    /// </summary>
+    [DataField]
+    public bool EidolonStrikes;
+}
+
+/// <summary>Temporary Hit Points a reaction gives once the blow it answered has landed (Void Siphon).</summary>
+[RegisterComponent]
+public sealed partial class CFPendingTempHpComponent : Component
+{
+    [DataField]
+    public int Amount;
 }
 
 /// <summary>The reactions a creature has been granted, and how many daily uses it has spent.</summary>

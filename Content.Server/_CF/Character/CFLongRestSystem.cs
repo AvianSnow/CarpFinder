@@ -34,8 +34,10 @@ public sealed partial class CFLongRestSystem : EntitySystem
     [Dependency] private CFReactionSystem _reactions = default!;
     [Dependency] private CFDailyUseSystem _daily = default!;
     [Dependency] private CFDailyChoiceSystem _dailyChoices = default!;
+    [Dependency] private Content.Shared.CF.Combat.CFRuneSystem _runes = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private CFCharacterSpawnSystem _spawn = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _nearby = new();
 
@@ -108,6 +110,7 @@ public sealed partial class CFLongRestSystem : EntitySystem
         _reactions.RestoreDaily(mob);
         _daily.Restore(mob);
         _dailyChoices.Apply(mob);
+        _runes.RestoreTattoo(mob);
 
         if (TryComp(mob, out CFSpellbookComponent? book))
         {
@@ -125,6 +128,10 @@ public sealed partial class CFLongRestSystem : EntitySystem
             book.FocusSpent = 0;
             Dirty(mob, book);
         }
+
+        // Rebuilding a destroyed innovation takes a day in the rules. Here the night does it, for every kind of pet.
+        if (TryComp(mob, out CFExperienceComponent? xp) && xp.Build != null && TryComp(mob, out CFCombatantComponent? combat))
+            _spawn.EnsureCompanion(mob, xp.Build, combat.Level);
 
         _popup.PopupEntity(Loc.GetString("cf-long-rest"), mob, mob);
     }

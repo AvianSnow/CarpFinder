@@ -88,6 +88,8 @@ public sealed partial class CFMedicineSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
+    [Dependency] private CFShieldSystem _shields = default!;
+    [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFVfxSystem _vfx = default!;
@@ -279,8 +281,10 @@ public sealed partial class CFMedicineSystem : EntitySystem
     public CFDegree TreatWounds(EntityUid user, EntityUid target)
     {
         var (dc, bonus) = Dcs(user);
-        var degree = _conditions.RollSkillAgainst(user, Skill, CFAbility.Wisdom, dc, out _);
-        Comp(target).TreatWoundsUntil = _timing.CurTime + TreatImmunity;
+        var degree = RollMedicine(user, dc);
+        // Continual Recovery: 10 minutes in place of an hour, which is a sixth of the wait here too.
+        var wait = CompOrNull<CFCombatOptionsComponent>(user)?.ContinualRecovery == true ? TreatImmunity / 6 : TreatImmunity;
+        Comp(target).TreatWoundsUntil = _timing.CurTime + wait;
 
         if (!ApplyResult(user, target, degree, bonus))
             return degree;
@@ -310,9 +314,23 @@ public sealed partial class CFMedicineSystem : EntitySystem
             return false;
 
         var (dc, bonus) = Dcs(user);
-        var degree = _conditions.RollSkillAgainst(user, Skill, CFAbility.Wisdom, dc, out _);
+
+        // Forensic Medicine: the Investigator's level more.
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.ForensicMedicine == true)
+            bonus += CompOrNull<CFCombatantComponent>(user)?.Level ?? 0;
+
+        var degree = RollMedicine(user, dc);
         Comp(target).BattleMedicineUntil[user] = _timing.CurTime + BattleMedicineImmunity;
-        return ApplyResult(user, target, degree, bonus);
+        var healed = ApplyResult(user, target, degree, bonus);
+
+        // Shielded Recovery: a shield in the other hand covers the patient for a moment.
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.ShieldedRecovery == true && _shields.TryGetUsableShield(user, out _))
+        {
+            _bonuses.AddBonus(target, CFBonusStat.ArmorClass, CFBonusType.Circumstance, 1, 6f);
+            _bonuses.AddBonus(target, CFBonusStat.Reflex, CFBonusType.Circumstance, 1, 6f);
+        }
+
+        return healed;
     }
 
     private bool ApplyResult(EntityUid user, EntityUid target, CFDegree degree, int bonus)
@@ -362,10 +380,52 @@ public sealed partial class CFMedicineSystem : EntitySystem
         };
     }
 
+    /// <summary>Whether Crafting stands in for Medicine: the Chirurgeon research field.</summary>
+    private bool UsesCrafting(EntityUid user)
+    {
+        return CompOrNull<CFCombatOptionsComponent>(user)?.ChirurgeonField == true;
+    }
+
+    /// <summary>A Medicine check. A Chirurgeon rolls Crafting when that is the better modifier.</summary>
+    public CFDegree RollMedicine(EntityUid user, int dc)
+    {
+        // Natural Medicine: Nature, when it is the better of the two.
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.NaturalMedicine == true
+            && TryComp(user, out CFCombatantComponent? natural)
+            && TryComp(user, out CFAbilityScoreComponent? naturalScores)
+            && CFDefense.SkillModifier(_prototypes, natural, naturalScores, "Nature", CFAbility.Wisdom, 0)
+            > CFDefense.SkillModifier(_prototypes, natural, naturalScores, Skill, CFAbility.Wisdom, 0))
+        {
+            return _conditions.RollSkillAgainst(user, "Nature", CFAbility.Wisdom, dc, out _);
+        }
+
+        if (UsesCrafting(user)
+            && TryComp(user, out CFCombatantComponent? combat)
+            && TryComp(user, out CFAbilityScoreComponent? abilities)
+            && CFDefense.SkillModifier(_prototypes, combat, abilities, "Crafting", CFAbility.Intelligence, 0)
+            > CFDefense.SkillModifier(_prototypes, combat, abilities, Skill, CFAbility.Wisdom, 0))
+        {
+            return _conditions.RollSkillAgainst(user, "Crafting", CFAbility.Intelligence, dc, out _);
+        }
+
+        // Officer's Medical Training: Intelligence in place of Wisdom, when it is the better of the two.
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.MedicineWithIntelligence == true
+            && TryComp(user, out CFAbilityScoreComponent? scores)
+            && scores.GetModifier(CFAbility.Intelligence) > scores.GetModifier(CFAbility.Wisdom))
+        {
+            return _conditions.RollSkillAgainst(user, Skill, CFAbility.Intelligence, dc, out _);
+        }
+
+        return _conditions.RollSkillAgainst(user, Skill, CFAbility.Wisdom, dc, out _);
+    }
+
     private bool CanTreat(EntityUid user)
     {
         if (TryComp(user, out CFCombatantComponent? combat)
-            && CFDefense.SkillRank(_prototypes, combat, Skill) >= CFProficiencyRank.Trained)
+            && (CFDefense.SkillRank(_prototypes, combat, Skill) >= CFProficiencyRank.Trained
+                || UsesCrafting(user) && CFDefense.SkillRank(_prototypes, combat, "Crafting") >= CFProficiencyRank.Trained
+                || CompOrNull<CFCombatOptionsComponent>(user)?.NaturalMedicine == true
+                && CFDefense.SkillRank(_prototypes, combat, "Nature") >= CFProficiencyRank.Trained))
             return true;
 
         _popup.PopupEntity(Loc.GetString("cf-medicine-untrained"), user, user);

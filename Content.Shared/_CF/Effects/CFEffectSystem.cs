@@ -88,8 +88,14 @@ public sealed partial class CFEffectSystem : EntitySystem
     /// <summary>The clicked creature is a legal target for this source.</summary>
     public bool CanTarget(EntityUid source, EntityUid user, EntityUid target)
     {
-        var filter = CompOrNull<CFTargetingComponent>(source)?.Filter ?? CFTargetFilter.Enemies;
-        return PassesFilter(user, target, filter, selfAllowed: true);
+        var targeting = CompOrNull<CFTargetingComponent>(source);
+        if (targeting is { TargetTraits.Count: > 0 }
+            && CompOrNull<Content.Shared.CF.Traits.CFTraitComponent>(target)?.HasAny(targeting.TargetTraits) != true)
+        {
+            return false;
+        }
+
+        return PassesFilter(user, target, targeting?.Filter ?? CFTargetFilter.Enemies, selfAllowed: true);
     }
 
     /// <summary>How far a source reaches, in feet. No limit when it has no range.</summary>
@@ -267,9 +273,10 @@ public sealed partial class CFEffectSystem : EntitySystem
             area.Whitelist,
             area.MaxTargets);
 
+        var start = area.StartsAtPoint() ? aim : origin;
         foreach (var target in targets)
         {
-            ResolveTarget(source, user, target);
+            ResolveTarget(source, user, target, start);
         }
 
         if (targets.Count == 0)
@@ -301,7 +308,7 @@ public sealed partial class CFEffectSystem : EntitySystem
 
         foreach (var target in targets)
         {
-            ResolveTarget(source, user, target);
+            ResolveTarget(source, user, target, origin);
         }
 
         if (targets.Count == 0)
@@ -482,6 +489,7 @@ public sealed partial class CFEffectSystem : EntitySystem
     private const float TouchFeet = 7.5f;
 
     [Dependency] private CFAuraSystem _auras = default!;
+    [Dependency] private Content.Shared.CF.Cover.CFCoverSystem _cover = default!;
     [Dependency] private CFBreathGasSystem _gas = default!;
     [Dependency] private CFAreaFillSystem _fills = default!;
     [Dependency] private CFPsiSystem _psi = default!;
@@ -489,18 +497,30 @@ public sealed partial class CFEffectSystem : EntitySystem
     [Dependency] private CFReactionSystem _reactions = default!;
     [Dependency] private CFVfxSystem _vfx = default!;
     [Dependency] private CFTemporaryHpSystem _tempHp = default!;
+    [Dependency] private CFStanceSystem _stances = default!;
 
     /// <summary>
     /// Rolls the source's check against one creature and runs its effect lists.
     /// Concealment and blindness force a flat check first. Returns true when the check landed.
     /// </summary>
-    public bool ResolveTarget(EntityUid source, EntityUid user, EntityUid target)
+    /// <param name="areaOrigin">Where the area this is part of starts. Cover from there adds to a Reflex save.</param>
+    public bool ResolveTarget(EntityUid source, EntityUid user, EntityUid target, MapCoordinates? areaOrigin = null)
     {
         if (user != target && !_conditions.PassFlatCheck(user, target))
             return false;
 
         var check = CompOrNull<CFCheckComponent>(source);
         var args = BuildArgs(source, user, target, Transform(target).Coordinates, check, out var stats);
+
+        // Immune to what this is: a mental effect on a skeleton, poison on a dragon.
+        if (user != target && _conditions.IsImmuneToTraits(target, args.Traits))
+        {
+            _popup.PopupEntity(Loc.GetString("cf-cond-immune"), target);
+            return false;
+        }
+
+        // A Sorcerer's blood magic goes to the first enemy its bloodline spell reaches.
+        EntityManager.System<Content.Shared.CF.Spells.CFBloodMagicSystem>().NoteTarget(user, source, target);
 
         var amp = _psi.Amped(source);
         if (amp is { AmpOffGuard: true } && user != target)
@@ -513,6 +533,11 @@ public sealed partial class CFEffectSystem : EntitySystem
         if (check != null && check.Defense == CFDefenseType.ArmorClass)
         {
             args.Degree = RollAttack(user, target, check, stats.AttackBonus + taunted);
+
+            // Immune to critical hits: the damage of a hit, and here the hit's effects too.
+            if (args.Degree == CFDegree.CriticalSuccess && _conditions.ImmuneToCriticalHits(target))
+                args.Degree = CFDegree.Success;
+
             landed = args.Degree.IsSuccess();
             _auras.NoteAttacked(target, user);
         }
@@ -525,12 +550,17 @@ public sealed partial class CFEffectSystem : EntitySystem
         }
         else if (check != null
                  && check.Defense != CFDefenseType.None
-                 && (check.HarmedBy is not { } energy || CFVitalEnergies.Harms(EntityManager, target, energy)))
+                 && (check.HarmedBy is not { } energy || CFVitalEnergies.HarmsFor(EntityManager, user, target, energy)))
         {
             if (HasComp<CFSpellComponent>(source))
                 _vfx.Targeted(target, source);
 
-            args.Degree = _conditions.RollDefense(target, check.Defense, stats.Dc + taunted, out _, args.Traits);
+            // Cover from where an area starts is a bonus to Reflex, which is the same as a lower DC.
+            var cover = check.Defense == CFDefenseType.Reflex && areaOrigin is { } start && user != target
+                ? _cover.ReflexBonus(target, start)
+                : 0;
+
+            args.Degree = _conditions.RollDefense(target, check.Defense, stats.Dc + taunted - cover, out _, args.Traits);
             landed = !args.Degree.IsSuccess();
 
             // Emotional Push: a failed save against the caster's emotion spell leaves the enemy open to it.
@@ -559,6 +589,8 @@ public sealed partial class CFEffectSystem : EntitySystem
                 args);
         }
 
+        // A feat's amp in place of the cantrip's own (Mental Balm, Homing Beacon).
+        _psi.ApplyFeatAmp(source, user, target, landed);
         return landed;
     }
 
@@ -597,6 +629,8 @@ public sealed partial class CFEffectSystem : EntitySystem
             HeightenSteps = steps,
             Dc = stats.Dc,
             AbilityModifier = stats.AbilityModifier,
+            DamageTypeOverride = _psi.EnergyOverride(source),
+            Mode = CompOrNull<CFModeChoiceComponent>(source)?.Chosen ?? 0,
         };
     }
 
@@ -657,6 +691,7 @@ public sealed partial class CFEffectSystem : EntitySystem
             armorClass = defender.ArmorClass;
 
         armorClass += _conditions.ArmorClassModifier(target);
+        armorClass += _cover.AcBonus(target, user, ranged: true);
         armorClass += _bonuses.AgainstSource(target, CFBonusStat.ArmorClass, user);
         armorClass -= check.TargetAcPenalty;
 

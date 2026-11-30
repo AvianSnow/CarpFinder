@@ -1,0 +1,22 @@
+# Kinds of planet a random adventure is built from (planetSite): the ground is a CF biome (planet_biomes.yml),
+# the dungeon is an adventureSite from sites.yml. The adventure (adventures.yml) gives the level.
+
+- type: planetSite
+  id: Meadow
+  name: cf-planet-meadow
+  biome: CFPlanetMeadow
+  site: Cave
+
+- type: planetSite
+  id: Tundra
+  name: cf-planet-tundra
+  biome: CFPlanetTundra
+  site: Cave
+  light: "#BFD5E8"
+
+- type: planetSite
+  id: Badlands
+  name: cf-planet-badlands
+  biome: CFPlanetBadlands
+  site: Cave
+  light: "#E6C48B"

@@ -90,9 +90,15 @@ public sealed partial class CFEncumbranceSystem : EntitySystem
     public int CarriedTenths(EntityUid uid)
     {
         var total = 0;
+        var regiment = CompOrNull<Content.Shared.CF.Combat.CFCombatOptionsComponent>(uid)?.ArmorRegimentTraining == true;
         foreach (var item in _inventory.GetHandOrInventoryEntities(uid))
         {
             var own = ItemTenths(item);
+
+            // Armor Regiment Training: heavy armor is 1 Bulk lighter.
+            if (regiment && TryComp(item, out Content.Shared.CF.Combat.CFArmorComponent? armor) && armor.Category == Content.Shared.CF.Combat.CFArmorCategory.Heavy)
+                own = Math.Max(0, own - 10);
+
             total += (IsHolstered(uid, item) ? HolsteredTenths(own) : own) + ContentsTenths(item);
         }
 
@@ -160,6 +166,13 @@ public sealed partial class CFEncumbranceSystem : EntitySystem
     public int Strength(EntityUid uid)
     {
         var strength = TryComp(uid, out CFAbilityScoreComponent? abilities) ? abilities.GetModifier(CFAbility.Strength) : 0;
-        return CompOrNull<CFCombatOptionsComponent>(uid)?.HeftyHauler == true ? strength + 2 : strength;
+        if (!TryComp(uid, out CFCombatOptionsComponent? options))
+            return strength;
+
+        if (options.HeftyHauler)
+            strength += 2;
+
+        // Adrenaline Rush: more while raging.
+        return options.Raging ? strength + options.RageBulk : strength;
     }
 }

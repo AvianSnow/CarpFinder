@@ -33,6 +33,8 @@ public sealed partial class CFSpellSystem : EntitySystem
     [Dependency] private CFSpellshapeSystem _spellshapes = default!;
     [Dependency] private CFVfxSystem _vfx = default!;
     [Dependency] private CFReactionSystem _reactions = default!;
+    [Dependency] private CFBloodMagicSystem _blood = default!;
+    [Dependency] private CFAnimistSystem _animist = default!;
     [Dependency] private Robust.Shared.Prototypes.IPrototypeManager _prototypes = default!;
     [Dependency] private Content.Shared.Mobs.Systems.MobStateSystem _mobState = default!;
 
@@ -403,17 +405,62 @@ public sealed partial class CFSpellSystem : EntitySystem
     private void FinishCast(EntityUid caster)
     {
         _conditions.NoteAttack(caster);
+        _conditions.NoteCast(caster);
+        _blood.Finish(caster);
         if (!_spellshapes.IsSubtle(caster))
             _strikes.ReactiveStrike(caster);
 
         _spellshapes.Consume(caster);
     }
 
+    /// <summary>One hex a turn, and a turn is 6 seconds.</summary>
+    private static readonly TimeSpan HexWait = TimeSpan.FromSeconds(6);
+
+    /// <summary>A hex is a spell with the Hex trait on its <c>cfSpell</c>.</summary>
+    public bool IsHex(CFSpellComponent spell)
+    {
+        return _prototypes.TryIndex(spell.Spell, out var proto) && proto.Traits.Contains("Hex");
+    }
+
+    /// <summary>Whether the creature can cast a hex now: it has not cast one in the last 6 seconds.</summary>
+    public bool HexReady(EntityUid caster)
+    {
+        return !TryComp(caster, out CFSpellbookComponent? book) || _timing.CurTime >= book.HexReadyAt;
+    }
+
     /// <summary>Pays for the cast and shows it, unless the spell is being cast subtly.</summary>
     private bool TrySpendCast(EntityUid caster, Entity<CFSpellComponent> spell)
     {
+        // Restrained or fleeing: no casting.
+        if (_conditions.CannotCast(caster))
+        {
+            _popup.PopupEntity(Loc.GetString("cf-cond-cannot-cast"), caster, caster);
+            return false;
+        }
+
+        var hex = IsHex(spell.Comp);
+        if (hex && !HexReady(caster))
+        {
+            _popup.PopupEntity(Loc.GetString("cf-hex-one-a-turn"), caster, caster);
+            return false;
+        }
+
         if (!TrySpend(caster, spell.Comp))
             return false;
+
+        _blood.Begin(caster, spell);
+        EntityManager.System<CFCurseboundSystem>().NoteSpell(caster, spell);
+        if (hex)
+        {
+            if (TryComp(caster, out CFSpellbookComponent? hexBook))
+            {
+                hexBook.HexReadyAt = _timing.CurTime + HexWait;
+                Dirty(caster, hexBook);
+            }
+
+            var cast = new CFHexCastEvent(spell);
+            RaiseLocalEvent(caster, ref cast);
+        }
 
         if (!_spellshapes.IsSubtle(caster))
         {
@@ -426,6 +473,7 @@ public sealed partial class CFSpellSystem : EntitySystem
 
         NoteBespell(caster, spell.Comp);
         _spellshapes.NoteCast(caster, spell.Comp);
+        _animist.NoteCast(caster, spell.Comp);
         return true;
     }
 
@@ -544,6 +592,9 @@ public sealed partial class CFSpellSystem : EntitySystem
     {
         // A battle form cannot cast.
         if (HasComp<CFBattleFormComponent>(caster))
+            return false;
+
+        if (!HexReady(caster) && IsHex(spell))
             return false;
 
         // A running spell that can be moved stays usable, to move it.

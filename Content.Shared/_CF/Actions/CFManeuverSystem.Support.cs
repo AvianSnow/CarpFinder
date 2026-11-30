@@ -129,6 +129,10 @@ public sealed partial class CFManeuverSystem
 
         // The Outwit edge: +2 circumstance to Recall Knowledge about the hunted prey.
         var bonus = style is { PreyOutwit: true } && style.Prey == target ? 2 : 0;
+
+        // Observational Analysis: +2 when the check comes with another action, as Combat Assessment's does.
+        if (free && style is { ObservationalAnalysis: true })
+            bonus = Math.Max(bonus, 2);
         var degree = RollRecall(user, CFCraftingRules.LevelDc(level) - bonus);
 
         // The Mastermind racket: an identified creature is off-guard to the Rogue for a while.
@@ -144,6 +148,8 @@ public sealed partial class CFManeuverSystem
     {
         var best = RecallSkills[0];
         var bestModifier = int.MinValue;
+        var bestKeen = 0;
+        var keenRecollection = CompOrNull<CFCombatOptionsComponent>(user)?.KeenRecollection == true;
         if (TryComp(user, out CFCombatantComponent? combat) && TryComp(user, out CFAbilityScoreComponent? abilities))
         {
             foreach (var option in RecallSkills)
@@ -152,15 +158,32 @@ public sealed partial class CFManeuverSystem
                 if (_implements.IsHolding(user, CFImplementKind.Tome))
                     modifier += 1;
 
-                if (modifier <= bestModifier)
+                // Keen Recollection: an untrained skill counts the Investigator's level.
+                var keen = keenRecollection && CFDefense.SkillRank(_prototypes, combat, option.Skill) < CFProficiencyRank.Trained
+                    ? combat.Level
+                    : 0;
+                if (modifier + keen <= bestModifier)
                     continue;
 
                 best = option;
-                bestModifier = modifier;
+                bestModifier = modifier + keen;
+                bestKeen = keen;
             }
         }
 
-        return _conditions.RollSkillAgainst(user, best.Skill, best.Ability, dc, out _);
+        // Esoteric Lore: a Thaumaturge's Charisma-based lore for any creature, when that is the better modifier.
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.EsotericLore == true
+            && TryComp(user, out CFCombatantComponent? lorekeeper)
+            && TryComp(user, out CFAbilityScoreComponent? charm))
+        {
+            var rank = lorekeeper.Level >= 3 ? CFProficiencyRank.Expert : CFProficiencyRank.Trained;
+            var esoteric = charm.GetModifier(CFAbility.Charisma) + CFSkills.ProficiencyBonus(lorekeeper.Level, rank);
+            if (esoteric > bestModifier)
+                bestKeen += esoteric - bestModifier;
+        }
+
+        // The roll works the modifier out again without it, so the level comes off the DC, which is the same thing.
+        return _conditions.RollSkillAgainst(user, best.Skill, best.Ability, dc - bestKeen, out _);
     }
 
     private string RecallText(EntityUid target, int level, CFDegree degree)

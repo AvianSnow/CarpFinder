@@ -18,6 +18,15 @@ public static class CFOptionChoices
     /// <summary>Marks an answer as a signature spell, because a plain spell id means a cantrip to learn.</summary>
     public const string SignaturePrefix = "signature:";
 
+    /// <summary>Marks an answer to a <see cref="CFOptionChoiceKind.Named"/> choice, so it is never read as a skill or anything else.</summary>
+    public const string NamedPrefix = "pick:";
+
+    /// <summary>The locale id of a named answer's name: <c>pick:LessonLife</c> is <c>cf-pick-lessonlife</c>.</summary>
+    public static string NamedLabel(string value)
+    {
+        return "cf-pick-" + value[NamedPrefix.Length..].ToLowerInvariant();
+    }
+
     /// <summary>Everything the build has to pick for what it has by <paramref name="level"/>.</summary>
     public static List<CFOptionSlot> Slots(
         IPrototypeManager prototypes,
@@ -112,7 +121,9 @@ public static class CFOptionChoices
             {
                 if (FeatFits(choice, feat, build.Class?.Id, ancestryId)
                     && CFSkills.Qualifies(prototypes, build, ancestryId, feat, choice.FeatLevel)
-                    && (choice.FeatSlot != CFLevelSlot.ClassFeat || CFClassChoices.MeetsRequirement(prototypes, build, feat)))
+                    && (choice.JoinsSubclass
+                        ? feat.RequiresChoice.Count > 0 && !CFClassChoices.HasOwn(prototypes, build, feat)
+                        : choice.FeatSlot != CFLevelSlot.ClassFeat || CFClassChoices.MeetsRequirement(prototypes, build, feat)))
                 {
                     feats.Add(feat.ID);
                 }
@@ -141,6 +152,9 @@ public static class CFOptionChoices
 
             return known;
         }
+
+        if (choice.Kind == CFOptionChoiceKind.Named)
+            return choice.Options.Select(option => NamedPrefix + option).ToList();
 
         if (choice.Kind == CFOptionChoiceKind.WeaponGroup)
             return Enum.GetNames<CFWeaponGroup>().ToList();
@@ -207,6 +221,9 @@ public static class CFOptionChoices
     public static bool FeatFits(CFOptionChoice choice, CFFeatPrototype feat, string? classId, string? ancestryId)
     {
         if (choice.FeatTrait is { } trait && !feat.Traits.Contains(trait))
+            return false;
+
+        if (choice.Feats.Count > 0 && !choice.Feats.Contains(feat.ID))
             return false;
 
         return choice.FeatSlot switch

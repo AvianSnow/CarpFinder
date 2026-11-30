@@ -142,6 +142,61 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField]
     public bool ScalpelsPoint;
 
+    /// <summary>What a Gunslinger's way does as a fight begins.</summary>
+    [DataField]
+    public CFInitialDeed InitialDeed;
+
+    /// <summary>One Shot, One Kill: the next firearm or crossbow Strike that hits deals 1d6 more.</summary>
+    [DataField]
+    public bool OneShotReady;
+
+    /// <summary>Energy Shot: this many more firearm or crossbow Strikes deal 1 fire damage per weapon die.</summary>
+    [DataField]
+    public int EnergyShots;
+
+    /// <summary>When a jammed firearm misfires, drop it and draw another weapon as a reaction (Instant Backup).</summary>
+    [DataField]
+    public bool InstantBackup;
+
+    /// <summary>A crossbow reaches 10 feet further per increment, and once every 6 seconds deals 1 more per weapon die (Crossbow Crack Shot).</summary>
+    [DataField]
+    public bool CrossbowCrackShot;
+
+    /// <summary>When Crossbow Crack Shot's extra damage is next ready.</summary>
+    [DataField]
+    public TimeSpan CrackShotAt;
+
+    /// <summary>A hit with a one-handed firearm or crossbow on an enemy in reach leaves it off-guard to the next melee attack (Sword and Pistol).</summary>
+    [DataField]
+    public bool SwordAndPistol;
+
+    /// <summary>A one-handed ranged weapon can be loaded with a one-handed weapon in the other hand (Dual-Weapon Reload).</summary>
+    [DataField]
+    public bool DualWeaponReload;
+
+    /// <summary>A stored Devise a Stratagem roll can use Intelligence with a one-handed weapon of the club group too (Takedown Expert).</summary>
+    [DataField]
+    public bool TakedownExpert;
+
+    /// <summary>A hit with a stored Devise a Stratagem roll leaves the target off-guard to the nearest ally (Shared Stratagem).</summary>
+    [DataField]
+    public bool SharedStratagem;
+
+    /// <summary>An untrained skill adds the creature's level to Recall Knowledge (Keen Recollection).</summary>
+    [DataField]
+    public bool KeenRecollection;
+
+    /// <summary>Battle Medicine restores the user's level more (Forensic Medicine).</summary>
+    [DataField]
+    public bool ForensicMedicine;
+
+    /// <summary>Person of Interest: Devise a Stratagem against this creature costs nothing until <see cref="PersonOfInterestUntil"/>.</summary>
+    [DataField]
+    public EntityUid? PersonOfInterest;
+
+    [DataField]
+    public TimeSpan PersonOfInterestUntil;
+
     /// <summary>+4 circumstance to AC against reactions set off by this creature's movement (Guarded Movement).</summary>
     [DataField]
     public bool GuardedMovement;
@@ -197,6 +252,18 @@ public sealed partial class CFCombatOptionsComponent : Component
     /// <summary>Successful Grapples, Shoves, Disarms and Repositions give panache (Gymnast style).</summary>
     [DataField, AutoNetworkedField]
     public bool PanacheManeuvers;
+
+    /// <summary>Panache from a successful Disarm, whatever the style (Disarming Flair).</summary>
+    [DataField]
+    public bool PanacheDisarm;
+
+    /// <summary>Panache from a successful Create a Diversion (the Fencer style).</summary>
+    [DataField]
+    public bool PanacheDiversion;
+
+    /// <summary>Precise Strike also counts for thrown weapon Strikes (Flying Blade).</summary>
+    [DataField]
+    public bool FlyingBlade;
 
     /// <summary>Who this creature's reaction marked for extra damage. Only the server reads these.</summary>
     [DataField]
@@ -257,6 +324,48 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public string RageAttackType = string.Empty;
 
+    /// <summary>
+    /// Rage's extra damage is dealt as this type, apart from the weapon's own (a Dragon instinct's breath type, Spirit
+    /// instinct's spirit). Empty means it is part of the weapon's damage.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string RageDamageType = string.Empty;
+
+    /// <summary>What Rage adds against a creature that cast a spell in the last hour, in place of <see cref="RageDamage"/> (Superstition). 0 means no change.</summary>
+    [DataField, AutoNetworkedField]
+    public int RageCasterDamage;
+
+    /// <summary>What Rage adds with an oversized weapon, in place of <see cref="RageDamage"/> (Giant). 0 means no change.</summary>
+    [DataField, AutoNetworkedField]
+    public int RageOversizedDamage;
+
+    /// <summary>Entering a Rage also restores Hit Points equal to the temporary ones it gives, once per 10 minutes (Superstition).</summary>
+    [DataField]
+    public bool RageHeals;
+
+    [DataField]
+    public TimeSpan RageHealReadyAt;
+
+    /// <summary>Darkvision while raging (Acute Vision).</summary>
+    [DataField]
+    public bool RageDarkvision;
+
+    /// <summary>Scent while raging (Acute Scent).</summary>
+    [DataField]
+    public bool RageScent;
+
+    /// <summary>What a Rage switched on, to switch it off again when it ends.</summary>
+    [DataField]
+    public bool RageGaveVision, RageGaveScent;
+
+    /// <summary>While raging, the flat check against a concealed target is DC 3 and against a hidden one DC 9 (Supernatural Senses).</summary>
+    [DataField, AutoNetworkedField]
+    public bool RageKeenSenses;
+
+    /// <summary>While raging, the Bulk limits are this much higher (Adrenaline Rush).</summary>
+    [DataField, AutoNetworkedField]
+    public int RageBulk;
+
     /// <summary>Thrown weapon Strikes also get the damage from Rage.</summary>
     [DataField, AutoNetworkedField]
     public bool RagingThrower;
@@ -281,6 +390,46 @@ public sealed partial class CFCombatOptionsComponent : Component
     /// <summary>Bulk limits count as 2 higher.</summary>
     [DataField, AutoNetworkedField]
     public bool HeftyHauler;
+
+    /// <summary>High Jump and Long Jump cost 1 action (Quick Jump).</summary>
+    [DataField]
+    public bool QuickJump;
+
+    /// <summary>A Leap and a Long Jump carry 5 feet farther (Powerful Leap).</summary>
+    [DataField]
+    public bool PowerfulLeap;
+
+    /// <summary>Demoralize needs no shared language (Intimidating Glare).</summary>
+    [DataField]
+    public bool IntimidatingGlare;
+
+    /// <summary>Steal takes from a pocket without the -5 (Pickpocket).</summary>
+    [DataField]
+    public bool Pickpocket;
+
+    /// <summary>Subsist never does worse than a success, and finds twice as much (Forager).</summary>
+    [DataField]
+    public bool Forager;
+
+    /// <summary>Repair takes 3 seconds (Quick Repair).</summary>
+    [DataField]
+    public bool QuickRepair;
+
+    /// <summary>Perform with Acrobatics when it is the better skill (Acrobatic Performer).</summary>
+    [DataField]
+    public bool AcrobaticPerformer;
+
+    /// <summary>A success at Treat Poison or Treat Disease gives +4 (Robust Recovery).</summary>
+    [DataField]
+    public bool RobustRecovery;
+
+    /// <summary>Treat Wounds with Nature when it is the better skill (Natural Medicine).</summary>
+    [DataField]
+    public bool NaturalMedicine;
+
+    /// <summary>A patient can have Treat Wounds again after 10 minutes, not an hour (Continual Recovery).</summary>
+    [DataField]
+    public bool ContinualRecovery;
 
     /// <summary>Nine Lives Catfolk: the dying value does not raise the recovery check's DC.</summary>
     [DataField, AutoNetworkedField]
@@ -388,6 +537,62 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool SapLife;
 
+    /// <summary>Touch of the Void can be cast with 2 actions to enfeeble (Cruelty). The mode menu reads it, so it is networked.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Cruelty;
+
+    /// <summary>Exploit Vulnerability also wards the Thaumaturge: +1 status to AC and saves for 6 seconds (Esoteric Warden).</summary>
+    [DataField]
+    public bool EsotericWarden;
+
+    /// <summary>Exploit Vulnerability comes with a free Recall Knowledge about the creature (Diverse Lore).</summary>
+    [DataField]
+    public bool DiverseLore;
+
+    /// <summary>Recall Knowledge can use Esoteric Lore: Charisma, trained, and expert from level 3.</summary>
+    [DataField]
+    public bool EsotericLore;
+
+    /// <summary>The Inexorable Iron hybrid study: temporary Hit Points on entering Arcane Cascade with a two-handed weapon.</summary>
+    [DataField]
+    public bool InexorableIron;
+
+    /// <summary>The Laughing Shadow hybrid study: a status bonus to Speed in Arcane Cascade.</summary>
+    [DataField]
+    public bool LaughingShadow;
+
+    /// <summary>Entering Arcane Cascade deals its extra damage to enemies within 5 feet (Burning Cascade).</summary>
+    [DataField]
+    public bool BurningCascade;
+
+    /// <summary>The Bomber research field: bombs do not splash allies, a vial can be cold, electricity or fire, and from level 5 the splash is at least the Intelligence modifier. The mode menu reads it.</summary>
+    [DataField, AutoNetworkedField]
+    public bool BomberField;
+
+    /// <summary>The Toxicologist research field: a vial can deal poison damage. The mode menu reads it.</summary>
+    [DataField, AutoNetworkedField]
+    public bool ToxicologistField;
+
+    /// <summary>The Chirurgeon research field: a vial can heal, and Crafting stands in for Medicine. The mode menu reads it.</summary>
+    [DataField, AutoNetworkedField]
+    public bool ChirurgeonField;
+
+    /// <summary>Bombs have a range increment of 30 feet (Far Lobber).</summary>
+    [DataField]
+    public bool FarLobber;
+
+    /// <summary>An elixir made with Quick Alchemy lasts twice as long before it goes inert (Enduring Alchemy).</summary>
+    [DataField]
+    public bool EnduringAlchemy;
+
+    /// <summary>What a 2-action Lay on Hands can end (Mercy). Empty means the character has no Mercy. The mode menu reads it.</summary>
+    [DataField, AutoNetworkedField]
+    public List<CFConditionKind> MercyConditions = new();
+
+    /// <summary>A Champion's Blessed Shield: 3 more Hardness on a Shield Block, up to 8.</summary>
+    [DataField]
+    public bool BlessedShield;
+
     /// <summary>Heal and Harm's area can be a 60-foot cone (Directed Channel). The mode menu reads it, so it is networked.</summary>
     [DataField, AutoNetworkedField]
     public bool DirectedChannel;
@@ -479,6 +684,64 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool ClimbSpeed;
 
+    /// <summary>A climb Speed until this time (Mountaineering Training).</summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan ClimbSpeedUntil;
+
+    /// <summary>When this creature last dropped an enemy to 0 Hit Points. End It! needs a recent one.</summary>
+    [DataField]
+    public TimeSpan LastDroppedEnemyAt;
+
+    /// <summary>Officer's Medical Training: Medicine checks use Intelligence when it is better.</summary>
+    [DataField, AutoNetworkedField]
+    public bool MedicineWithIntelligence;
+
+    /// <summary>Shielded Recovery: Battle Medicine with a shield in hand gives the patient +1 AC and Reflex for 6 seconds.</summary>
+    [DataField, AutoNetworkedField]
+    public bool ShieldedRecovery;
+
+    /// <summary>Armor Regiment Training: worn heavy armor counts 1 Bulk less.</summary>
+    [DataField, AutoNetworkedField]
+    public bool ArmorRegimentTraining;
+
+    /// <summary>Observational Analysis: +2 to a Recall Knowledge that is part of another action, as Combat Assessment's.</summary>
+    [DataField, AutoNetworkedField]
+    public bool ObservationalAnalysis;
+
+    /// <summary>Rapid Assessment: a free Recall Knowledge about the opponent as a fight begins.</summary>
+    [DataField, AutoNetworkedField]
+    public bool RapidAssessment;
+
+    /// <summary>Bodyguard: a Taunt's penalty is -2 against the Guardian's charge.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Bodyguard;
+
+    /// <summary>The ally a Bodyguard has sworn to protect.</summary>
+    [DataField, AutoNetworkedField]
+    public EntityUid? Charge;
+
+    /// <summary>
+    /// Mastery of Life and Death: a spell that deals void or vitality damage deals whichever of the two hurts each enemy, so
+    /// an enemy is never healed by Heal or Harm.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool MasteryOfLifeAndDeath;
+
+    /// <summary>Invert Harm: Harm heals living allies as though they were undead.</summary>
+    [DataField, AutoNetworkedField]
+    public bool InvertHarm;
+
+    /// <summary>Overwhelming Harm: the 3-action Harm can be a 60-foot emanation.</summary>
+    [DataField, AutoNetworkedField]
+    public bool OverwhelmingHarm;
+
+    /// <summary>
+    /// Channeled Protection: a spell cast from a slot in Channeler's Stance gives the caster and allies beside it +1 status to
+    /// AC and Reflex for 6 seconds.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool ChanneledProtection;
+
     /// <summary>A success on a check to Climb is a critical success.</summary>
     [DataField, AutoNetworkedField]
     public bool ClimbSuccessCritical;
@@ -536,6 +799,30 @@ public static class CFReactions
 /// <summary>The flags on <see cref="CFCombatOptionsComponent"/> that a <c>CFGrantOption</c> can set.</summary>
 public enum CFCombatOption : byte
 {
+    EsotericWarden,
+    DiverseLore,
+    EsotericLore,
+    InexorableIron,
+    LaughingShadow,
+    BurningCascade,
+    BomberField,
+    ToxicologistField,
+    ChirurgeonField,
+    FarLobber,
+    EnduringAlchemy,
+    InstantBackup,
+    CrossbowCrackShot,
+    SwordAndPistol,
+    DualWeaponReload,
+    TakedownExpert,
+    SharedStratagem,
+    KeenRecollection,
+    ForensicMedicine,
+    PanacheDisarm,
+    PanacheDiversion,
+    FlyingBlade,
+    Cruelty,
+    BlessedShield,
     SneakAttack,
     CanRage,
     ReactiveStrike,
@@ -620,6 +907,26 @@ public enum CFCombatOption : byte
     SapLife,
     DirectedChannel,
     VersatilePerformance,
+    MedicineWithIntelligence,
+    ShieldedRecovery,
+    ArmorRegimentTraining,
+    ObservationalAnalysis,
+    RapidAssessment,
+    Bodyguard,
+    MasteryOfLifeAndDeath,
+    InvertHarm,
+    OverwhelmingHarm,
+    ChanneledProtection,
+    QuickJump,
+    PowerfulLeap,
+    Pickpocket,
+    Forager,
+    QuickRepair,
+    AcrobaticPerformer,
+    RobustRecovery,
+    NaturalMedicine,
+    ContinualRecovery,
+    IntimidatingGlare,
 }
 
 public enum CFPointMark : byte

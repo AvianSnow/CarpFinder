@@ -32,6 +32,7 @@ public enum CFManeuver : byte
     None,
     Shove,
     Disarm,
+    Trip,
 }
 
 /// <summary>
@@ -66,6 +67,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
     [Dependency] private CFImplementSystem _implements = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFWeaponSystem _weapons = default!;
+    [Dependency] private CFFinisherSystem _finishers = default!;
 
     private bool HasStats(EntityUid uid)
     {
@@ -95,7 +97,11 @@ public sealed partial class CFManeuverSystem : EntitySystem
         if (traits.Shove)
             return CFManeuver.Shove;
 
-        return traits.Disarm && targetHolds ? CFManeuver.Disarm : CFManeuver.None;
+        if (traits.Disarm && targetHolds)
+            return CFManeuver.Disarm;
+
+        // A weapon made for it trips with a right-click when it has nothing else to do there.
+        return traits.Trip && !_conditions.IsProne(target) ? CFManeuver.Trip : CFManeuver.None;
     }
 
     /// <summary>Takes over stock's right-click before it rolls its own chance to disarm.</summary>
@@ -134,6 +140,8 @@ public sealed partial class CFManeuverSystem : EntitySystem
 
         if (maneuver == CFManeuver.Shove)
             Shove(user, target);
+        else if (maneuver == CFManeuver.Trip)
+            Trip(user, target);
         else
             Disarm(user, target);
 
@@ -166,7 +174,6 @@ public sealed partial class CFManeuverSystem : EntitySystem
         }
 
         _popup.PopupEntity(Loc.GetString("cf-act-shove"), target);
-        _conditions.NoteShove(target);
     }
 
     private void Disarm(EntityUid user, EntityUid target)
@@ -178,11 +185,12 @@ public sealed partial class CFManeuverSystem : EntitySystem
             case CFDegree.CriticalSuccess:
                 if (_hands.TryGetActiveItem(target, out var item))
                     _hands.TryDrop(target, item.Value, checkActionBlocker: false);
+                _conditions.GainDisarmPanache(user);
                 _popup.PopupEntity(Loc.GetString("cf-act-disarm-drop"), target);
                 break;
             case CFDegree.Success:
                 _bonuses.AddBonus(target, CFBonusStat.AttackRoll, CFBonusType.Circumstance, -2, 6f);
-                _conditions.GainManeuverPanache(user);
+                _conditions.GainDisarmPanache(user);
                 _popup.PopupEntity(Loc.GetString("cf-act-disarm"), target);
                 break;
             case CFDegree.CriticalFailure:
@@ -241,6 +249,10 @@ public sealed partial class CFManeuverSystem : EntitySystem
         if (CompOrNull<CFConditionComponent>(target)?.Grabbed != true)
             return false;
 
+        // A critical success restrains for as long as the grab holds. Releasing the grab ends it.
+        if (degree == CFDegree.CriticalSuccess)
+            _conditions.ApplyCondition(target, CFConditionKind.Restrained, 1, 600f, user, 0);
+
         _conditions.GainManeuverPanache(user);
         if (CompOrNull<CFCombatOptionsComponent>(user)?.CrushingGrab == true
             && TryComp(user, out CFAbilityScoreComponent? abilities))
@@ -271,7 +283,8 @@ public sealed partial class CFManeuverSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMoveInput(Entity<CFConditionComponent> ent, ref MoveInputEvent args)
     {
-        if (_net.IsServer && ent.Comp.Grabbed && args.HasDirectionalMovement)
+        // On a leash a creature may move: it tries to Escape when it pulls against the leash (CFMonsterShotSystem).
+        if (_net.IsServer && ent.Comp.Grabbed && args.HasDirectionalMovement && !HasComp<CFTetheredComponent>(ent))
             TryEscape(ent);
     }
 
@@ -311,7 +324,11 @@ public sealed partial class CFManeuverSystem : EntitySystem
         }
 
         ent.Comp.NextEscape = now + EscapeInterval;
-        var degree = CFDefense.Roll(_random, EscapeModifier(ent), 10 + AthleticsModifier(grabber));
+        // A web or the like has a DC of its own. A creature is escaped from against its Athletics DC.
+        var escapeDc = CompOrNull<CFTetheredComponent>(ent)?.EscapeDc
+                       ?? CompOrNull<CFStickyHoldComponent>(grabber)?.EscapeDc
+                       ?? 10 + AthleticsModifier(grabber);
+        var degree = CFDefense.Roll(_random, EscapeModifier(ent), escapeDc);
         if (!degree.IsSuccess())
         {
             if (degree == CFDegree.CriticalFailure)
@@ -369,7 +386,11 @@ public sealed partial class CFManeuverSystem : EntitySystem
             CFPointMark.Exploit => opt.Exploited == target,
             _ => false,
         };
-        if (already || !_actions.TrySpendActions(ent, 1))
+        // Person of Interest: a stratagem against that one creature is free for a minute.
+        var free = opt.PointMark == CFPointMark.Stratagem
+                   && opt.PersonOfInterest == target
+                   && _timing.CurTime < opt.PersonOfInterestUntil;
+        if (already || !free && !_actions.TrySpendActions(ent, 1))
             return false;
 
         switch (opt.PointMark)

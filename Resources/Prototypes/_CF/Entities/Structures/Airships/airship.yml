@@ -1,0 +1,139 @@
+# Airship parts: the helm, gyroscope, thruster and gravity engine of a CF airship.
+# None of them needs power: each keeps stock's ApcPowerReceiver with needsPower false, which counts as always powered,
+# so the stock shuttle code that asks IsPowered still works. They are built on BaseThruster and BaseComputerShuttle,
+# not the stock machines, so taking one apart can never give back a stock part that needs power.
+
+- type: entity
+  id: CFAirshipThruster
+  parent: [ BaseThruster, StructureHealthMachineWeak ]
+  name: airship thruster
+  description: Pushes the airship through the sky. It needs no power.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Thruster
+    basePowerLoad: 0
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: Sprite
+    sprite: Structures/Shuttles/thruster.rsi
+    layers:
+    - state: base
+      map: ["enum.ThrusterVisualLayers.Base"]
+    - state: thrust
+      map: ["enum.ThrusterVisualLayers.ThrustOn"]
+      shader: unshaded
+      visible: false
+    - state: thrust_burn_unshaded
+      map: ["enum.ThrusterVisualLayers.ThrustingUnshaded"]
+      shader: unshaded
+      visible: false
+      offset: 0, 1
+
+- type: entity
+  id: CFAirshipGyroscope
+  parent: [ BaseThruster, StructureHealthMachineWeak ]
+  name: airship gyroscope
+  description: Turns the airship. It needs no power.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Thruster
+    thrusterType: Angular
+    requireSpace: false
+    thrust: 3200000
+    basePowerLoad: 0
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: Sprite
+    sprite: Structures/Shuttles/gyroscope.rsi
+    snapCardinals: true
+    layers:
+    - state: base
+      map: ["enum.ThrusterVisualLayers.Base"]
+    - state: thrust
+      map: ["enum.ThrusterVisualLayers.ThrustOn"]
+      shader: unshaded
+      visible: false
+    - state: thrust_burn
+      map: [ "enum.ThrusterVisualLayers.Thrusting" ]
+      visible: false
+    - state: thrust_burn_unshaded
+      map: ["enum.ThrusterVisualLayers.ThrustingUnshaded"]
+      shader: unshaded
+      visible: false
+
+# Stock's mini gravity generator, charged and drawing nothing. With needsPower false it always counts as powered,
+# so stock's charge loop fills it and switches the airship's gravity on. Idle power is 0, or its sprite would show
+# "unpowered" (the received power is never above the idle draw). Active power must stay above idle: on the first tick,
+# before the receiver counts as powered, stock divides by their difference, and 0/0 leaves the charge NaN for good.
+- type: entity
+  id: CFAirshipGravity
+  parent: [ BaseGravityGenerator, StructureHealthMachineWeak ]
+  name: airship gravity engine
+  description: Keeps the crew on the deck. It needs no power.
+  categories: [ ForkFiltered ]
+  components:
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PowerCharge
+    idlePower: 0
+    activePower: 1
+  - type: Sprite
+    sprite: Structures/Machines/gravity_generator_mini.rsi
+    snapCardinals: true
+    layers:
+    - state: on
+      map: ["enum.GravityGeneratorVisualLayers.Base"]
+    - sprite: Structures/Machines/gravity_generator_core.rsi
+      state: activated
+      shader: unshaded
+      map: ["enum.GravityGeneratorVisualLayers.Core"]
+      scale: "0.4,0.4"
+      offset: "0,0.2"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 3125
+        mask:
+        - LargeMobMask
+        layer:
+        - WallLayer
+
+- type: entity
+  id: CFAirshipConsole
+  parent: BaseComputerShuttle
+  name: airship helm
+  description: Steers the airship. It needs no power.
+  categories: [ ForkFiltered ]
+  components:
+  - type: ComputerVisuals
+    stateScreen: shuttle
+  - type: ApcPowerReceiver
+    needsPower: false
+
+# Picks an encounter level, builds a planet for it and jumps the airship there and home (CFAirshipNavigatorSystem).
+- type: entity
+  id: CFAirshipNavigator
+  parent: BaseComputer
+  name: airship navigator
+  description: Charts a course to a planet with adventure of the chosen level, and back home again. It needs no power.
+  categories: [ ForkFiltered ]
+  components:
+  - type: CFAirshipNavigator
+  - type: ComputerVisuals
+    stateScreen: avionics-systems
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: ActivatableUI
+    key: enum.CFAirshipNavigatorUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.CFAirshipNavigatorUiKey.Key:
+        type: CFAirshipNavigatorBoundUserInterface
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#e6b84a"

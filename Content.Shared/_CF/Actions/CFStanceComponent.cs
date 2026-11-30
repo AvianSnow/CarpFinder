@@ -58,6 +58,13 @@ public sealed partial class CFStanceComponent : Component
     /// </summary>
     [DataField]
     public int FreeTerrainFeet;
+
+    /// <summary>
+    /// Channeler's Stance: an apparition or vessel spell deals its rank more damage, and one that restores Hit Points heals
+    /// its rank more. <c>CFEffectSystem.PotencyBonus</c> reads it.
+    /// </summary>
+    [DataField]
+    public bool Channeler;
 }
 
 [DataDefinition]
@@ -72,6 +79,10 @@ public sealed partial class CFStanceBonus
     /// <summary>Negative for a penalty.</summary>
     [DataField(required: true)]
     public int Value;
+
+    /// <summary>With <see cref="CFBonusStat.SkillChecks"/>, the bonus only counts for this skill (Stumbling Stance's Feint).</summary>
+    [DataField]
+    public string? Skill;
 }
 
 [DataDefinition]

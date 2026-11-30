@@ -9,23 +9,72 @@ namespace Content.Shared.CF.Actions;
 /// <summary>Runs actions that only apply effects. See <see cref="CFEffectActionComponent"/>.</summary>
 public sealed partial class CFEffectActionSystem : EntitySystem
 {
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
+    [Dependency] private CFShieldSystem _shields = default!;
+    [Dependency] private Content.Shared.Throwing.ThrowingSystem _throwing = default!;
     [Dependency] private Content.Shared.Mobs.Systems.MobStateSystem _mobState = default!;
     [Dependency] private Content.Shared.CF.Factions.CFFactionSystem _factions = default!;
+    [Dependency] private Content.Shared.CF.Companions.CFThrallSystem _thralls = default!;
 
     [SubscribeLocalEvent]
     private void OnAttempt(Entity<CFEffectActionComponent> ent, ref ActionAttemptEvent args)
     {
+        if (ent.Comp.NeedsNoFocus
+            && TryComp(args.User, out Content.Shared.CF.Character.CFSpellbookComponent? book)
+            && book.FocusSpent < book.FocusPoints)
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-act-needs-no-focus");
+            return;
+        }
+
+        if (ent.Comp.NeedsThrallFeet > 0 && _thralls.Nearest(args.User, _transform.GetMapCoordinates(args.User), ent.Comp.NeedsThrallFeet) == null)
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-act-needs-thrall");
+            return;
+        }
+
         if (ent.Comp.NeedsMediumOrHeavyArmor
             && !(_armor.TryGetWornArmor(args.User, out var armor)
                  && armor.Comp.Category is CFArmorCategory.Medium or CFArmorCategory.Heavy))
         {
             args.Cancelled = true;
             args.Reason = Loc.GetString("cf-act-needs-armor");
+            return;
+        }
+
+        if (ent.Comp.NeedsBloodMagic && !EntityManager.System<Content.Shared.CF.Spells.CFBloodMagicSystem>().Recent(args.User))
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-act-needs-blood-magic");
+            return;
+        }
+
+        var curses = EntityManager.System<Content.Shared.CF.Spells.CFCurseboundSystem>();
+        if (ent.Comp.Cursebound && !curses.CanRaise(args.User))
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-oracle-cursebound-max");
+            return;
+        }
+
+        if (ent.Comp.NeedsDamagingSpell && !curses.DamagingSpellRecent(args.User))
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-oracle-needs-spell");
+            return;
+        }
+
+        if (ent.Comp.NeedsRaging && CompOrNull<Content.Shared.CF.Combat.CFCombatOptionsComponent>(args.User)?.Raging != true)
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-strike-action-needs-rage");
             return;
         }
 
@@ -58,6 +107,20 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             return;
         }
 
+        if (ent.Comp.NeedsFreeHand && _hands.CountFreeHands(args.User) == 0)
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-act-needs-free-hand");
+            return;
+        }
+
+        if (ent.Comp.NeedsGrabbedFoe && EntityManager.System<CFConditionSystem>().Grabbing(args.User) == null)
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-act-needs-grabbed");
+            return;
+        }
+
         if (ent.Comp.NeedsBothHandsFree && _hands.CountFreeHands(args.User) < 2)
         {
             args.Cancelled = true;
@@ -81,6 +144,24 @@ public sealed partial class CFEffectActionSystem : EntitySystem
         args.Cancelled = true;
         args.Reason = Loc.GetString("cf-act-needs-two-weapons");
     }
+
+    /// <summary>Rushes the user toward the target, up to this many feet, stopping one tile short, as a Strike action closes.</summary>
+    private void Rush(EntityUid mover, EntityUid target, int feet)
+    {
+        var from = _transform.GetWorldPosition(mover);
+        var gap = _transform.GetWorldPosition(target) - from;
+        var distance = gap.Length();
+        if (distance < 0.01f)
+            return;
+
+        var tiles = Math.Min(feet / CFMelee.FeetPerTile, distance - 1f);
+        if (tiles <= 0.1f)
+            return;
+
+        _throwing.TryThrow(mover, Transform(mover).Coordinates.Offset(gap / distance * tiles), RushSpeed, doSpin: false);
+    }
+
+    private const float RushSpeed = 10f;
 
     private bool HoldsTwoHanded(EntityUid user, CFTwoHandedNeed need)
     {
@@ -120,7 +201,23 @@ public sealed partial class CFEffectActionSystem : EntitySystem
         if (!_net.IsServer)
             return;
 
-        _effects.ResolveTarget(ent, args.Performer, args.Performer);
+        if (ent.Comp.RaisesShield && _shields.TryGetUsableShield(args.Performer, out var shield))
+            _shields.SetRaised(shield, true);
+
+        // An action with an area around its user reaches everyone in it (Oracular Warning).
+        if (HasComp<CFAreaEffectComponent>(ent))
+            _effects.ResolveArea(ent, args.Performer, _transform.GetMapCoordinates(args.Performer));
+        else if (ent.Comp.NeedsGrabbedFoe)
+        {
+            if (EntityManager.System<CFConditionSystem>().Grabbing(args.Performer) is { } grabbed)
+                _effects.ResolveTarget(ent, args.Performer, grabbed);
+        }
+        else
+            _effects.ResolveTarget(ent, args.Performer, args.Performer);
+
+        if (ent.Comp.Cursebound)
+            EntityManager.System<Content.Shared.CF.Spells.CFCurseboundSystem>().Raise(args.Performer);
+
         if (ent.Comp.Unstable)
             _inventor.RollUnstable(args.Performer);
     }
@@ -135,7 +232,23 @@ public sealed partial class CFEffectActionSystem : EntitySystem
         if (!_net.IsServer)
             return;
 
+        if (ent.Comp.RaisesShield && _shields.TryGetUsableShield(args.Performer, out var shield))
+            _shields.SetRaised(shield, true);
+
+        // A target the action's CFTargeting rules out: a creature without the trait it asks for (Vow of Mortal Defiance).
+        if (!_effects.CanTarget(ent, args.Performer, args.Target))
+        {
+            EntityManager.System<Content.Shared.Popups.SharedPopupSystem>().PopupEntity(Loc.GetString("cf-act-cannot-target"), args.Performer, args.Performer);
+            return;
+        }
+
+        if (ent.Comp.ClosesFeet > 0)
+            Rush(args.Performer, args.Target, ent.Comp.ClosesFeet);
+
         _effects.ResolveTarget(ent, args.Performer, args.Target);
+        if (ent.Comp.Cursebound)
+            EntityManager.System<Content.Shared.CF.Spells.CFCurseboundSystem>().Raise(args.Performer);
+
         if (ent.Comp.Unstable)
             _inventor.RollUnstable(args.Performer);
     }

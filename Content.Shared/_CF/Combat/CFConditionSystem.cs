@@ -9,6 +9,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Detection;
+using Content.Shared.CF.Lighting;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
 using Content.Shared.CF.Preferences;
@@ -32,15 +33,11 @@ namespace Content.Shared.CF.Combat;
 /// </summary>
 public sealed partial class CFConditionSystem : EntitySystem
 {
-    private const int ShovesToProne = 3;
-
     /// <summary>What a creature resists when someone Demoralizes it.</summary>
     private static readonly HashSet<ProtoId<CFTraitPrototype>> DemoralizeTraits = new() { "Emotion", "Fear", "Mental" };
 
     /// <summary>What a creature resists when someone Feints it.</summary>
     private static readonly HashSet<ProtoId<CFTraitPrototype>> FeintTraits = new() { "Mental" };
-
-    private static readonly TimeSpan ShoveWindow = TimeSpan.FromSeconds(6);
 
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private CFReactionSystem _reactions = default!;
@@ -59,6 +56,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     [Dependency] private CFShieldSystem _shields = default!;
     [Dependency] private CFEncumbranceSystem _encumbrance = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
+    [Dependency] private CFLightSystem _light = default!;
     [Dependency] private Content.Shared.Hands.EntitySystems.SharedHandsSystem _hands = default!;
     [Dependency] private CFWeaponSystem _weapons = default!;
 
@@ -66,6 +64,9 @@ public sealed partial class CFConditionSystem : EntitySystem
 
     /// <summary>The flat check to affect a hidden creature.</summary>
     public const int HiddenFlatCheck = 11;
+
+    /// <summary>The flat check to target a concealed creature.</summary>
+    public const int ConcealedFlatCheck = 5;
 
     public override void Update(float frameTime)
     {
@@ -118,6 +119,7 @@ public sealed partial class CFConditionSystem : EntitySystem
                     {
                         cond.ValueUntil.Remove(kind);
                         cond.Values.Remove(kind);
+                        ValueEnded(uid, cond, kind);
                     }
 
                     dirty = true;
@@ -171,17 +173,15 @@ public sealed partial class CFConditionSystem : EntitySystem
                 dirty = true;
             }
 
+            // A grab ends when the grabber is gone or out of reach, or its time is up. A web holds wherever it is.
             if (cond.Grabbed
                 && (cond.Grabber is not { } grabber
                     || !Exists(grabber)
-                    || !InMelee(grabber, uid)
+                    || !HasComp<CFStickyHoldComponent>(grabber) && !HasComp<CFTetheredComponent>(uid) && !InMelee(grabber, uid)
                     || cond.GrabbedUntil != TimeSpan.Zero && now >= cond.GrabbedUntil))
             {
-                cond.Grabbed = false;
-                cond.Grabber = null;
-                cond.Immobilized = false;
+                ReleaseGrab(uid);
                 dirty = true;
-                _speed.RefreshMovementSpeedModifiers(uid);
             }
 
             DropExpired(cond.OffGuardUntil, cond.OffGuardTo, now);
@@ -197,7 +197,12 @@ public sealed partial class CFConditionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMove(Entity<CFConditionComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
-        if (ent.Comp.Immobilized || ent.Comp.Grabbed)
+        // A creature held on a leash (a frog's tongue) is grabbed and can still move, as far as the leash lets it.
+        var held = ent.Comp.Immobilized || ent.Comp.Grabbed;
+        if (held && !ent.Comp.Values.ContainsKey(CFConditionKind.Restrained) && HasComp<CFTetheredComponent>(ent))
+            return;
+
+        if (held || ent.Comp.Values.ContainsKey(CFConditionKind.Restrained))
             args.ModifySpeed(0f);
     }
 
@@ -216,7 +221,8 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (!TryComp(uid, out CFCombatOptionsComponent? opt))
             return;
 
-        opt.ReactionSpent = 0;
+        // A confused creature has no reactions.
+        opt.ReactionSpent = Value(uid, CFConditionKind.Confused) > 0 ? CFReactions.Granted : 0;
         opt.PreyHitThisTurn = false;
         Dirty(uid, opt);
     }
@@ -242,10 +248,57 @@ public sealed partial class CFConditionSystem : EntitySystem
         return TryComp(uid, out CFConditionComponent? cond) ? cond.Frightened : 0;
     }
 
+    /// <summary>Records that the creature has just cast a spell.</summary>
+    public void NoteCast(EntityUid caster)
+    {
+        Ensure(caster).LastCastAt = _timing.CurTime;
+    }
+
+    /// <summary>Whether the creature cast a spell in the last hour.</summary>
+    public bool CastRecently(EntityUid uid)
+    {
+        return TryComp(uid, out CFConditionComponent? cond)
+               && cond.LastCastAt is { } at
+               && _timing.CurTime - at <= TimeSpan.FromHours(1);
+    }
+
+    public void NudgeFate(EntityUid target, float seconds)
+    {
+        Ensure(target).NudgedUntil = _timing.CurTime + TimeSpan.FromSeconds(seconds);
+    }
+
+    /// <summary>
+    /// Nudge Fate's +1 status bonus, if the creature has it and it would turn this result into a better one. It is used
+    /// up when it does. A creature that already has a status bonus that large gains nothing.
+    /// </summary>
+    public CFDegree TryNudge(EntityUid uid, CFBonusStat stat, int d20, int modifier, int dc, ref int total, CFDegree degree)
+    {
+        if (!TryComp(uid, out CFConditionComponent? cond)
+            || _timing.CurTime >= cond.NudgedUntil
+            || degree.IsSuccess()
+            || _bonuses.TotalOfType(uid, stat, CFBonusType.Status) >= 1)
+        {
+            return degree;
+        }
+
+        var nudged = CFDegrees.DegreeOfSuccess(d20, modifier + 1, dc);
+        if (nudged <= degree)
+            return degree;
+
+        cond.NudgedUntil = TimeSpan.Zero;
+        total += 1;
+        _popup.PopupEntity(Loc.GetString("cf-hex-nudge-fate"), uid);
+        return nudged;
+    }
+
     public void ApplyFrightened(EntityUid target, int value)
     {
         if (CompOrNull<CFCombatOptionsComponent>(target)?.Bravery == true && --value <= 0)
             return;
+
+        // Only a creature that is not frightened yet becomes frightened, so a reaction to that has nothing to answer otherwise.
+        if (value > 0 && Frightened(target) == 0)
+            value = _reactions.AnswerFrightened(target, value);
 
         if (value <= 0)
             return;
@@ -278,9 +331,23 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (!TryComp(target, out CFConditionComponent? cond) || !cond.Grabbed)
             return;
 
+        // A web that held it is torn, and goes.
+        if (cond.Grabber is { } was && TryComp(was, out CFStickyHoldComponent? sticky) && sticky.Held == target)
+        {
+            sticky.Held = null;
+            if (_net.IsServer)
+                QueueDel(was);
+        }
+
         cond.Grabbed = false;
         cond.Grabber = null;
         cond.Immobilized = false;
+        RemComp<CFTetheredComponent>(target);
+
+        // A critical Grapple restrains for as long as the grab holds.
+        if (cond.Values.Remove(CFConditionKind.Restrained))
+            cond.ValueUntil.Remove(CFConditionKind.Restrained);
+
         Dirty(target, cond);
         _speed.RefreshMovementSpeedModifiers(target);
 
@@ -299,8 +366,12 @@ public sealed partial class CFConditionSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("cf-cond-immobilized"), target);
     }
 
-    public void ApplyConcealed(EntityUid target, int flatDc, bool breaks, float seconds)
+    /// <param name="beaconed">Homing Beacon's own concealment, the one thing a beaconed creature can have.</param>
+    public void ApplyConcealed(EntityUid target, int flatDc, bool breaks, float seconds, bool beaconed = false)
     {
+        if (!beaconed && EntityManager.System<Content.Shared.CF.Spells.CFPsiSystem>().IsBeaconed(target))
+            return;
+
         var cond = Ensure(target);
         cond.Concealed = true;
         cond.FlatCheckDc = Math.Max(cond.FlatCheckDc, flatDc);
@@ -394,11 +465,20 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (!TryComp(target, out CFConditionComponent? cond))
             return false;
 
-        if (cond.Grabbed || cond.OffGuardAll || cond.Blinded || cond.OffGuardTo.Contains(attacker))
+        // Held by a web or the like is immobilized, not off-guard as a grab leaves a creature.
+        var grabbed = cond.Grabbed && (cond.Grabber is not { } holder || !HasComp<CFStickyHoldComponent>(holder));
+        if (grabbed
+            || cond.OffGuardAll
+            || cond.Blinded
+            || cond.OffGuardTo.Contains(attacker)
+            || cond.Values.ContainsKey(CFConditionKind.Restrained)
+            || cond.Values.ContainsKey(CFConditionKind.Confused))
+        {
             return true;
+        }
 
         var now = _timing.CurTime;
-        return melee
+        return (melee || cond.FeintedRanged.Contains(attacker))
                && (now < cond.FeintedAllUntil
                    || cond.FeintedUntil.TryGetValue(attacker, out var until) && now < until);
     }
@@ -409,8 +489,11 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// </summary>
     public void NoteAttackRoll(EntityUid attacker, EntityUid target, bool melee)
     {
-        if (melee && TryComp(target, out CFConditionComponent? targetCond) && targetCond.FeintedOnce.Remove(attacker))
+        if (TryComp(target, out CFConditionComponent? targetCond)
+            && (melee || targetCond.FeintedRanged.Contains(attacker))
+            && targetCond.FeintedOnce.Remove(attacker))
         {
+            targetCond.FeintedRanged.Remove(attacker);
             targetCond.FeintedUntil.Remove(attacker);
             _bonuses.RemoveBonusesFrom(target, FeintSource(attacker));
         }
@@ -485,14 +568,32 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         // Keener senses (a Whisper Elf's hearing) make the check easier against a creature close enough.
         var sense = CompOrNull<CFSeekSenseComponent>(attacker);
-        if (sense != null && !_transform.InRange((attacker, null), (target, null), sense.RangeFeet / CFMelee.FeetPerTile))
+        if (sense != null
+            && (!CFSeekSenses.Covers(EntityManager, sense, target)
+                || !_transform.InRange((attacker, null), (target, null), sense.RangeFeet / CFMelee.FeetPerTile)))
+        {
             sense = null;
+        }
 
         if (!ignoreConcealed && TryComp(target, out CFConditionComponent? cond) && cond.Concealed)
             dc = Math.Max(dc, sense is { ConcealedFlatDc: > 0 } ? Math.Min(cond.FlatCheckDc, sense.ConcealedFlatDc) : cond.FlatCheckDc);
 
-        if (_stealth.IsUnseenBy(target, attacker))
+        // Dim light conceals from eyes with no low-light vision, and darkness hides from eyes with no darkvision.
+        var obscured = _light.Obscured(target, attacker);
+        if (obscured == CFObscured.Concealed && !ignoreConcealed)
+            dc = Math.Max(dc, sense is { ConcealedFlatDc: > 0 } ? Math.Min(ConcealedFlatCheck, sense.ConcealedFlatDc) : ConcealedFlatCheck);
+
+        var unseen = obscured == CFObscured.Hidden || _stealth.IsUnseenBy(target, attacker);
+        if (unseen)
             dc = Math.Max(dc, sense is { HiddenFlatDc: > 0 } ? sense.HiddenFlatDc : HiddenFlatCheck);
+
+        // Supernatural Senses: a raging Barbarian smells out what it cannot see.
+        if (CompOrNull<CFCombatOptionsComponent>(attacker) is { Raging: true, RageKeenSenses: true }
+            && (blind == null || !blind.Blinded)
+            && Value(attacker, CFConditionKind.Dazzled) <= 0)
+        {
+            dc = Math.Min(dc, unseen ? 9 : 3);
+        }
 
         if (dc <= 0)
             return true;
@@ -549,20 +650,6 @@ public sealed partial class CFConditionSystem : EntitySystem
         return Math.Min(0, -2 - other);
     }
 
-    /// <summary>Three successful shoves in a row knock the target prone, each within 6 seconds of the last.</summary>
-    public void NoteShove(EntityUid target)
-    {
-        var cond = Ensure(target);
-        var now = _timing.CurTime;
-        cond.Shoves = now - cond.LastShove <= ShoveWindow ? cond.Shoves + 1 : 1;
-        cond.LastShove = now;
-        if (cond.Shoves < ShovesToProne)
-            return;
-
-        cond.Shoves = 0;
-        KnockProne(target);
-    }
-
     /// <summary>
     /// Uses a shield spell's hardness once, then the spell's block is gone.
     /// Returns the damage that remains.
@@ -595,6 +682,38 @@ public sealed partial class CFConditionSystem : EntitySystem
         cond.AidUntil = _timing.CurTime + TimeSpan.FromSeconds(TurnSeconds);
     }
 
+    /// <summary>Guiding Shot: the next creature other than <paramref name="by"/> to attack <paramref name="target"/> gets the bonus.</summary>
+    public void SetGuidance(EntityUid target, EntityUid by, int bonus, float seconds)
+    {
+        var cond = Ensure(target);
+        cond.GuidedBonus = bonus;
+        cond.GuidedBy = by;
+        cond.GuidedUntil = _timing.CurTime + TimeSpan.FromSeconds(seconds);
+    }
+
+    /// <summary>The bonus an attacker gets against a guided target, used up by the first attacker that is not the guide.</summary>
+    public int TakeGuidance(EntityUid target, EntityUid attacker)
+    {
+        if (!TryComp(target, out CFConditionComponent? cond) || cond.GuidedBonus == 0 || cond.GuidedBy == attacker)
+            return 0;
+
+        var bonus = _timing.CurTime < cond.GuidedUntil ? cond.GuidedBonus : 0;
+        cond.GuidedBonus = 0;
+        cond.GuidedBy = null;
+        return bonus;
+    }
+
+    /// <summary>Protective Screen: for a while, the creature's spells and ranged attacks set off no reactions.</summary>
+    public void Screen(EntityUid target, float seconds)
+    {
+        Ensure(target).ScreenedUntil = _timing.CurTime + TimeSpan.FromSeconds(seconds);
+    }
+
+    public bool IsScreened(EntityUid uid)
+    {
+        return TryComp(uid, out CFConditionComponent? cond) && _timing.CurTime < cond.ScreenedUntil;
+    }
+
     /// <summary>Uses up any help waiting for this creature, and returns the bonus for this check.</summary>
     public int TakeAid(EntityUid uid)
     {
@@ -622,6 +741,14 @@ public sealed partial class CFConditionSystem : EntitySystem
                && cond.Grabbed
                && TryComp(target, out PullableComponent? pullable)
                && pullable.Puller == user;
+    }
+
+    /// <summary>The creature this one holds in a grab, or null. A plain pull of a friend is not a grab.</summary>
+    public EntityUid? Grabbing(EntityUid user)
+    {
+        return TryComp(user, out PullerComponent? puller) && puller.Pulling is { Valid: true } pulled && IsGrabbing(user, pulled)
+            ? pulled
+            : null;
     }
 
     public int PerceptionModifier(EntityUid uid)
@@ -666,6 +793,110 @@ public sealed partial class CFConditionSystem : EntitySystem
         return TryComp(target, out CFConditionImmunityComponent? immunity) && immunity.Conditions.Contains(kind);
     }
 
+    /// <summary>Whether the creature is immune to effects with any of these traits (mental, poison, disease, death...).</summary>
+    public bool IsImmuneToTraits(EntityUid target, IEnumerable<ProtoId<CFTraitPrototype>>? traits)
+    {
+        if (traits == null || !TryComp(target, out CFConditionImmunityComponent? immunity) || immunity.Traits.Count == 0)
+            return false;
+
+        foreach (var trait in traits)
+        {
+            if (immunity.Traits.Contains(trait))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>A critical hit on this creature deals the damage of a hit.</summary>
+    public bool ImmuneToCriticalHits(EntityUid target)
+    {
+        return CompOrNull<CFConditionImmunityComponent>(target)?.CriticalHits == true;
+    }
+
+    /// <summary>Precision damage is not dealt to this creature.</summary>
+    public bool ImmuneToPrecision(EntityUid target)
+    {
+        return CompOrNull<CFConditionImmunityComponent>(target)?.Precision == true;
+    }
+
+    /// <summary>
+    /// Calmed, restrained or fleeing: the creature cannot Strike or use an activity. <see cref="CannotCast"/> is the
+    /// same question for spells, which calm leaves alone.
+    /// </summary>
+    public bool CannotActHostile(EntityUid uid)
+    {
+        return TryComp(uid, out CFConditionComponent? cond)
+               && (cond.Calmed
+                   || cond.Values.ContainsKey(CFConditionKind.Restrained)
+                   || cond.Values.ContainsKey(CFConditionKind.Fleeing));
+    }
+
+    /// <summary>Restrained or fleeing: the creature cannot cast.</summary>
+    public bool CannotCast(EntityUid uid)
+    {
+        return TryComp(uid, out CFConditionComponent? cond)
+               && (cond.Values.ContainsKey(CFConditionKind.Restrained) || cond.Values.ContainsKey(CFConditionKind.Fleeing));
+    }
+
+    public bool IsConfused(EntityUid uid)
+    {
+        return Value(uid, CFConditionKind.Confused) > 0;
+    }
+
+    /// <summary>
+    /// How many actions the creature holds: 3, less its slowed value, one more when quickened, and never above an
+    /// action cap from <see cref="CFBonusSystem.SetActionCap"/>.
+    /// </summary>
+    public void RefreshMaxActions(EntityUid uid)
+    {
+        if (!HasComp<CFActionPoolComponent>(uid))
+            return;
+
+        var max = 3 - Value(uid, CFConditionKind.Slowed) + (Value(uid, CFConditionKind.Quickened) > 0 ? 1 : 0);
+        if (CompOrNull<CFBonusesComponent>(uid) is { ActionCap: not 0 } capped)
+            max = capped.ActionCap > 3 ? Math.Max(max, capped.ActionCap) : Math.Min(max, capped.ActionCap);
+
+        _actions.SetMaxActions(uid, Math.Max(0, max));
+    }
+
+    /// <summary>What has to be put back when one of the conditions in <see cref="CFConditionComponent.Values"/> ends.</summary>
+    private void ValueEnded(EntityUid uid, CFConditionComponent cond, CFConditionKind kind)
+    {
+        switch (kind)
+        {
+            case CFConditionKind.Slowed:
+            case CFConditionKind.Quickened:
+                RefreshMaxActions(uid);
+                break;
+            case CFConditionKind.Restrained:
+                _speed.RefreshMovementSpeedModifiers(uid);
+                break;
+            case CFConditionKind.Controlled:
+                cond.Controller = null;
+                break;
+            case CFConditionKind.Fleeing:
+                cond.FleeingFrom = null;
+                break;
+        }
+    }
+
+    /// <summary>Each time a confused creature is damaged, a DC 11 flat check ends the confusion.</summary>
+    [SubscribeLocalEvent]
+    private void OnConfusedDamaged(Entity<CFConditionComponent> ent, ref CFDamagedEvent args)
+    {
+        if (!_net.IsServer
+            || args.Amount <= 0
+            || !ent.Comp.Values.ContainsKey(CFConditionKind.Confused)
+            || _random.Next(1, 21) < HiddenFlatCheck)
+        {
+            return;
+        }
+
+        EndCondition(ent, CFConditionKind.Confused);
+        _popup.PopupEntity(Loc.GetString("cf-cond-confused-over"), ent, ent);
+    }
+
     /// <summary>What Demoralize would roll against. Nothing is rolled or changed.</summary>
     /// <summary>
     /// The Outwit edge: +2 circumstance to Deception, Intimidation and Stealth checks against the ranger's prey.
@@ -673,6 +904,19 @@ public sealed partial class CFConditionSystem : EntitySystem
     public int OutwitBonus(EntityUid user, EntityUid target)
     {
         return TryComp(user, out CFCombatOptionsComponent? style) && style.PreyOutwit && style.Prey == target ? 2 : 0;
+    }
+
+    /// <summary>
+    /// Demoralize is at -4 against a creature that does not understand the language the user is speaking, unless
+    /// the user has Intimidating Glare. A creature with no languages of its own, such as an animal, is not counted.
+    /// </summary>
+    public int DemoralizeLanguagePenalty(EntityUid user, EntityUid target)
+    {
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.IntimidatingGlare == true)
+            return 0;
+
+        var languages = EntityManager.System<Content.Shared.CF.Languages.CFLanguageSystem>();
+        return languages.TryGetSpoken(user, out var spoken) && !languages.Understands(target, spoken.ID) ? 4 : 0;
     }
 
     public bool TryGetDemoralizeCheck(EntityUid user, EntityUid target, out int skill, out int dc, int circumstance = 0)
@@ -690,7 +934,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             abilities,
             "Intimidation",
             CFAbility.Charisma,
-            Math.Max(circumstance, OutwitBonus(user, target)) + SkillBonus(user, "Intimidation"),
+            Math.Max(circumstance, OutwitBonus(user, target)) + SkillBonus(user, "Intimidation") - DemoralizeLanguagePenalty(user, target),
             Frightened(user));
 
         // Versatile Performance: a performance frightens as well as a threat.
@@ -791,6 +1035,13 @@ public sealed partial class CFConditionSystem : EntitySystem
             GainPanache(user);
     }
 
+    /// <summary>Gives panache for a successful Disarm: to a style that gains it from maneuvers, or with Disarming Flair.</summary>
+    public void GainDisarmPanache(EntityUid user)
+    {
+        if (CompOrNull<CFCombatOptionsComponent>(user) is { } style && (style.PanacheManeuvers || style.PanacheDisarm))
+            GainPanache(user);
+    }
+
     /// <param name="overextending">
     /// An Overextending Feint: instead of off-guard, the target takes -2 circumstance to its next attack roll against the
     /// user, or to all of them for 6 seconds on a critical success.
@@ -821,6 +1072,24 @@ public sealed partial class CFConditionSystem : EntitySystem
         return true;
     }
 
+    /// <summary>The Feint <paramref name="user"/> has just landed on <paramref name="target"/> counts for ranged attacks too (Pistol Twirl).</summary>
+    public void FeintAlsoRanged(EntityUid user, EntityUid target)
+    {
+        var cond = Ensure(target);
+        cond.FeintedRanged.Add(user);
+        Dirty(target, cond);
+    }
+
+    /// <summary>The target is off-guard to the user's next melee attack within 6 seconds, as after a Feint (Sword and Pistol).</summary>
+    public void OffGuardToNextMelee(EntityUid user, EntityUid target)
+    {
+        var cond = Ensure(target);
+        cond.FeintedRanged.Remove(user);
+        cond.FeintedUntil[user] = _timing.CurTime + TimeSpan.FromSeconds(TurnSeconds);
+        cond.FeintedOnce.Add(user);
+        Dirty(target, cond);
+    }
+
     /// <summary>
     /// A Feint landed. A success leaves the target off-guard to the user's next melee attack within 6 seconds, and a
     /// critical success to all of them for 6 seconds. A Scoundrel gets more: 6 seconds on a success, every creature's melee
@@ -838,6 +1107,7 @@ public sealed partial class CFConditionSystem : EntitySystem
                 cond.FeintedAllUntil = until;
         }
 
+        cond.FeintedRanged.Remove(user);
         cond.FeintedUntil[user] = until;
         if (critical || scoundrel)
             cond.FeintedOnce.Remove(user);
@@ -876,10 +1146,10 @@ public sealed partial class CFConditionSystem : EntitySystem
 
     /// <summary>The attacker takes -2 circumstance to attack rolls against <paramref name="against"/>, once or for 6 seconds.</summary>
     /// <param name="penalty">How much, as a positive number. 2 for Overextending Feint, 1 for Charming Push.</param>
-    public void Overextend(EntityUid attacker, EntityUid against, bool once, int penalty = 2)
+    public void Overextend(EntityUid attacker, EntityUid against, bool once, int penalty = 2, float seconds = TurnSeconds)
     {
         var cond = Ensure(attacker);
-        cond.OverextendedUntil[against] = _timing.CurTime + TimeSpan.FromSeconds(TurnSeconds);
+        cond.OverextendedUntil[against] = _timing.CurTime + TimeSpan.FromSeconds(seconds);
         if (penalty == 2)
             cond.OverextendedPenalty.Remove(against);
         else
@@ -979,7 +1249,19 @@ public sealed partial class CFConditionSystem : EntitySystem
     public int Clumsy(EntityUid uid)
     {
         var timed = TryComp(uid, out CFConditionComponent? cond) ? cond.ClumsyValue : 0;
-        return Math.Max(timed, _encumbrance.IsEncumbered(uid) ? 1 : 0);
+        return Math.Max(timed, _encumbrance.IsEncumbered(uid) || HoldsOversized(uid) ? 1 : 0);
+    }
+
+    /// <summary>Whether the creature has a weapon built for a larger creature in hand, which makes it clumsy 1.</summary>
+    public bool HoldsOversized(EntityUid uid)
+    {
+        foreach (var held in _hands.EnumerateHeld(uid))
+        {
+            if (HasComp<CFOversizedWeaponComponent>(held))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -1187,15 +1469,89 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Deafened:
             case CFConditionKind.Fascinated:
             case CFConditionKind.HealingHalved:
+            case CFConditionKind.HealingBlocked:
+            case CFConditionKind.Poisoned:
+            case CFConditionKind.Diseased:
                 ApplyValue(target, kind, value, seconds);
                 break;
+            case CFConditionKind.Slowed:
+            case CFConditionKind.Quickened:
+                ApplyValue(target, kind, value, seconds);
+                RefreshMaxActions(target);
+                Announce(target, kind);
+                break;
+            case CFConditionKind.Restrained:
+                ApplyValue(target, kind, value, seconds);
+                _speed.RefreshMovementSpeedModifiers(target);
+                Announce(target, kind);
+                break;
+            case CFConditionKind.Confused:
+                ApplyValue(target, kind, value, seconds);
+                if (TryComp(target, out CFCombatOptionsComponent? confusedOptions))
+                {
+                    confusedOptions.ReactionSpent = CFReactions.Granted;
+                    Dirty(target, confusedOptions);
+                }
+
+                Announce(target, kind);
+                break;
+            case CFConditionKind.Fleeing:
+                ApplyValue(target, kind, value, seconds);
+                Ensure(target).FleeingFrom = source;
+                var fleeing = new CFFleeingEvent(source, seconds);
+                RaiseLocalEvent(target, ref fleeing);
+                Announce(target, kind);
+                break;
+            case CFConditionKind.Controlled:
+                // Nobody controls itself, and a controller that is itself controlled passes nothing on.
+                if (source == target || !source.IsValid())
+                    break;
+
+                ApplyValue(target, kind, value, seconds);
+                var controlled = Ensure(target);
+                controlled.Controller = source;
+                Dirty(target, controlled);
+                Announce(target, kind);
+                break;
         }
+    }
+
+    private void Announce(EntityUid target, CFConditionKind kind)
+    {
+        if (_net.IsServer)
+            _popup.PopupEntity(Loc.GetString($"cf-cond-{kind.ToString().ToLowerInvariant()}"), target);
     }
 
     /// <summary>The value of one of the conditions kept in <see cref="CFConditionComponent.Values"/>, or 0 without it.</summary>
     public int Value(EntityUid uid, CFConditionKind kind)
     {
         return TryComp(uid, out CFConditionComponent? cond) && cond.Values.TryGetValue(kind, out var value) ? value : 0;
+    }
+
+    /// <summary>
+    /// Sets one of the conditions in <see cref="CFConditionComponent.Values"/> to exactly this value with no end, or
+    /// removes it at 0. For a condition another system keeps, as afflictions keep Poisoned and Diseased.
+    /// </summary>
+    public void SetMarker(EntityUid target, CFConditionKind kind, int value)
+    {
+        if (value <= 0)
+        {
+            if (TryComp(target, out CFConditionComponent? had) && had.Values.Remove(kind))
+            {
+                had.ValueUntil.Remove(kind);
+                Dirty(target, had);
+            }
+
+            return;
+        }
+
+        var cond = EnsureComp<CFConditionComponent>(target);
+        if (cond.Values.GetValueOrDefault(kind) == value)
+            return;
+
+        cond.Values[kind] = value;
+        cond.ValueUntil.Remove(kind);
+        Dirty(target, cond);
     }
 
     private void ApplyValue(EntityUid target, CFConditionKind kind, int value, float seconds)
@@ -1207,6 +1563,22 @@ public sealed partial class CFConditionSystem : EntitySystem
             cond.ValueUntil[kind] = until;
 
         Dirty(target, cond);
+    }
+
+    /// <summary>Whether the creature has one of the conditions <see cref="EndCondition"/> can end with a value or a flag.</summary>
+    public bool Has(EntityUid target, CFConditionKind kind)
+    {
+        if (!TryComp(target, out CFConditionComponent? cond))
+            return false;
+
+        return kind switch
+        {
+            CFConditionKind.Frightened => cond.Frightened > 0,
+            CFConditionKind.Stupefied => cond.StupefiedValue > 0,
+            CFConditionKind.Clumsy => cond.ClumsyValue > 0,
+            CFConditionKind.Blinded => cond.Blinded,
+            _ => cond.Values.GetValueOrDefault(kind) > 0,
+        };
     }
 
     /// <summary>
@@ -1276,8 +1648,18 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Deafened:
             case CFConditionKind.Fascinated:
             case CFConditionKind.HealingHalved:
+            case CFConditionKind.HealingBlocked:
+            case CFConditionKind.Confused:
+            case CFConditionKind.Controlled:
+            case CFConditionKind.Fleeing:
+            case CFConditionKind.Restrained:
+            case CFConditionKind.Slowed:
+            case CFConditionKind.Quickened:
+            case CFConditionKind.Poisoned:
+            case CFConditionKind.Diseased:
                 cond.Values.Remove(kind);
                 cond.ValueUntil.Remove(kind);
+                ValueEnded(target, cond, kind);
                 break;
             case CFConditionKind.Stupefied:
                 cond.StupefiedValue = 0;
