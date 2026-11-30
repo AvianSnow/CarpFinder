@@ -83,6 +83,10 @@ public sealed partial class CFSaveUpgrade
 
     [DataField]
     public CFDegree From = CFDegree.Success;
+
+    /// <summary>Only while the creature has a shield raised (Shield Your Eyes).</summary>
+    [DataField]
+    public bool WhileShieldRaised;
 }
 
 /// <summary>Where a lasting equipment bonus comes from, so re-equipping replaces it instead of adding another.</summary>
@@ -128,6 +132,9 @@ public enum CFBonusStat : byte
 
     /// <summary>Extra Hit Points each time a spell heals this creature (Healer's Blessing).</summary>
     SpellHealing,
+
+    /// <summary>Attack rolls of ranged Strikes only, on top of <see cref="AttackRoll"/> (Cover Fire).</summary>
+    RangedAttackRoll,
 }
 
 /// <summary>Bonuses of the same type do not stack: the highest bonus and the worst penalty of each type apply.</summary>

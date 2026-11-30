@@ -32,6 +32,8 @@ public sealed partial class CFFocusSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private Content.Shared.CF.Companions.CFThrallSystem _thralls = default!;
 
     public static int Remaining(CFSpellbookComponent book)
     {
@@ -47,6 +49,10 @@ public sealed partial class CFFocusSystem : EntitySystem
     private void OnAttempt(Entity<CFRefocusComponent> ent, ref ActionAttemptEvent args)
     {
         if (TryComp(args.User, out CFSpellbookComponent? book) && book.FocusSpent > 0)
+            return;
+
+        // An Oracle also Refocuses to ease its curse.
+        if (EntityManager.System<CFCurseboundSystem>().Value(args.User) > 0)
             return;
 
         args.Cancelled = true;
@@ -76,12 +82,36 @@ public sealed partial class CFFocusSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRefocused(Entity<CFSpellbookComponent> ent, ref CFRefocusDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled || ent.Comp.FocusSpent <= 0)
+        if (args.Cancelled || args.Handled)
             return;
 
-        args.Handled = true;
-        ent.Comp.FocusSpent--;
+        if (Refocus(ent))
+            args.Handled = true;
+    }
+
+    /// <summary>The Refocus has run its minute. False if there was nothing to regain.</summary>
+    public bool Refocus(Entity<CFSpellbookComponent> ent)
+    {
+        var curses = EntityManager.System<CFCurseboundSystem>();
+        if (ent.Comp.FocusSpent <= 0 && curses.Value(ent) <= 0)
+            return false;
+
+        curses.Lower(ent);
+        if (ent.Comp.FocusSpent > 0)
+            ent.Comp.FocusSpent--;
+
+        // A Necromancer with a thrall about destroys it, and regains a second point.
+        if (_net.IsServer
+            && ent.Comp.FocusSpent > 0
+            && HasComp<Content.Shared.CF.Companions.CFNecromancerComponent>(ent)
+            && _thralls.Nearest(ent, _transform.GetMapCoordinates(ent), 30) is { } thrall)
+        {
+            QueueDel(thrall);
+            ent.Comp.FocusSpent--;
+        }
+
         Dirty(ent);
         _popup.PopupEntity(Loc.GetString("cf-focus-done"), ent, ent);
+        return true;
     }
 }

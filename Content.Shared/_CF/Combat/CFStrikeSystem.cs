@@ -47,7 +47,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private SharedDestructibleSystem _destructible = default!;
+    [Dependency] private CFObjectBreakSystem _break = default!;
+    [Dependency] private Content.Shared.CF.Gathering.CFToolWorkSystem _toolWork = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -57,6 +58,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
+    [Dependency] private Content.Shared.CF.Cover.CFCoverSystem _cover = default!;
+    [Dependency] private Content.Shared.CF.Lighting.CFLightSystem _light = default!;
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFWeaponSystem _weapons = default!;
     [Dependency] private CFShieldSystem _shields = default!;
@@ -68,8 +71,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
     [Dependency] private CFAuraSystem _auras = default!;
     [Dependency] private CFImplementSystem _implements = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
+    [Dependency] private Content.Shared.CF.Spells.CFPsiSystem _psi = default!;
     [Dependency] private CFIkonSystem _ikons = default!;
     [Dependency] private CFRuneSystem _runes = default!;
+    [Dependency] private Content.Shared.CF.Companions.CFEidolonSystem _eidolons = default!;
     [Dependency] private CFTauntSystem _taunts = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -81,6 +86,11 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
     /// <summary>Unconscious / dying creatures are off-guard (−4 AC status, simplified).</summary>
     private const int DownedAcPenalty = 4;
+
+    /// <summary>How long a hampering weapon's hit slows the target: until the attacker's next turn.</summary>
+    private const float HamperedSeconds = 6f;
+
+    private static readonly ProtoId<CFDamageTypePrototype> Bleed = "Bleed";
 
     /// <summary>Only has to outlast the Strike that gives the attacker away.</summary>
     private const float UnseenOffGuardSeconds = 1f;
@@ -223,6 +233,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (!_weapons.TryStats(weapon, out var stats, thrown: true) || stats.RangeIncrementFeet <= 0)
             return;
 
+        // Far Lobber: a bomb's range increment is 30 feet.
+        if (weapon.Comp.Group == CFWeaponGroup.Bomb && CompOrNull<CFCombatOptionsComponent>(thrower)?.FarLobber == true)
+            stats = stats with { RangeIncrementFeet = Math.Max(stats.RangeIncrementFeet, 30) };
+
         // Only a living enemy stops it. It flies on past an ally or a body.
         if (!TryComp(args.Target, out MobStateComponent? mob)
             || _mobState.IsDead(args.Target, mob)
@@ -292,6 +306,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
         var exacting = targets.Count == 1;
         foreach (var target in targets)
         {
+            // An axe on a tree or a pick on rock is work, not an attack: no roll, and no multiple attack penalty.
+            if (melee && _toolWork.TryWork(user, weaponUid, target))
+                continue;
+
             // Party members never reach AC, the d20, or damage.
             if (!_factions.CanHarm(user, target))
                 continue;
@@ -335,6 +353,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (countMap)
             _actions.CountAttack(user);
 
+        // A Forbidden Thought against Striking goes off now. The Strike still happens.
+        _psi.CheckLock(user, Content.Shared.CF.Spells.CFForbiddenAction.Strike);
+
         _strikeDepth++;
         try
         {
@@ -363,11 +384,25 @@ public sealed partial class CFStrikeSystem : EntitySystem
     }
 
     /// <summary>
+    /// The whole modifier of an attack roll with this ranged weapon against something that is not a creature, such as a
+    /// lock, with the multiple attack penalty in it. The attack is counted.
+    /// </summary>
+    public int RangedAttackModifier(EntityUid user, EntityUid target, CFStrikeWeaponStats weapon)
+    {
+        if (!TryComp(user, out CFCombatantComponent? combat) || !TryComp(user, out CFAbilityScoreComponent? abilities))
+            return 0;
+
+        var map = _actions.MapPenalty(user, weapon.Agile);
+        _actions.CountAttack(user);
+        return map + StandingAttackBonus(user, target, combat, abilities, weapon, GetDistanceFeet(user, target), false);
+    }
+
+    /// <summary>
     /// A creature with Reactive Strike answers a manipulate action or a ranged Strike made in its reach.
     /// </summary>
     public void ReactiveStrike(EntityUid actor)
     {
-        if (!_net.IsServer || _strikeDepth > 0)
+        if (!_net.IsServer || _strikeDepth > 0 || _conditions.IsScreened(actor))
             return;
 
         var origin = _transform.GetMapCoordinates(actor);
@@ -404,6 +439,11 @@ public sealed partial class CFStrikeSystem : EntitySystem
     public CFStrikeWeaponStats UnarmedStats(EntityUid user)
     {
         var proficiency = CFWeaponCategory.Unarmed.Proficiency();
+
+        // A monster with a list of attacks Strikes with the one it has chosen.
+        if (EntityManager.System<CFMonsterAttackSystem>().TryStats(user, proficiency, out var monster))
+            return monster;
+
         TryComp(user, out CFCombatOptionsComponent? opt);
         if (_stances.Current(user)?.Attack is { } stance)
         {
@@ -479,8 +519,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
             bonus -= _conditions.Value(user, CFConditionKind.Enfeebled);
 
         bonus += _conditions.CircumstanceAttackPenalty(user, target);
+        // Guiding Shot: the first ally to follow the shot has the way shown.
+        bonus += _conditions.TakeGuidance(target, user);
         if (weapon.Ranged)
-            bonus -= _conditions.Clumsy(user);
+            bonus += _bonuses.Total(user, CFBonusStat.RangedAttackRoll) - _conditions.Clumsy(user);
 
         // Item bonuses do not stack: weapon potency or a spell's item bonus, whichever is higher.
         var otherItem = _bonuses.TotalOfType(user, CFBonusStat.AttackRoll, CFBonusType.Item);
@@ -496,7 +538,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
         bool melee,
         bool unseen,
         bool isObject,
-        bool alreadyDown)
+        bool alreadyDown,
+        bool ignoreLesserCover = false)
     {
         // Downed creatures already take a larger AC penalty. Off-guard does not stack with itself.
         var acPenalty = 0;
@@ -507,7 +550,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
         else if (!isObject && IsOffGuardForStrike(user, target, melee, unseen))
             acPenalty = CFFlanking.OffGuardAcPenalty;
 
-        return defender.ArmorClass - acPenalty + _conditions.ArmorClassModifier(target) + OutwitBonus(user, target)
+        // Cover: a wall's corner, or another creature in the way.
+        var cover = isObject || alreadyDown ? 0 : _cover.AcBonus(target, user, !melee, ignoreLesserCover);
+
+        return defender.ArmorClass - acPenalty + cover + _conditions.ArmorClassModifier(target) + OutwitBonus(user, target)
                + _bonuses.AgainstSource(target, CFBonusStat.ArmorClass, user);
     }
 
@@ -664,6 +710,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
         Action<CFDegree, int>? resolved = null,
         bool ignoreConcealed = false)
     {
+        // A confused creature's melee Strike lands on whoever is in reach, friend or foe.
+        if (melee && _net.IsServer && _conditions.IsConfused(user))
+            target = ConfusedTarget(user, target, weapon.Traits.Reach);
+
         if (!_factions.CanHarm(user, target))
             return false;
 
@@ -677,7 +727,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         _fights.NoteAttack(user, target);
 
-        if (_conditions.IsCalmed(user) || _conditions.IsCharmedAgainst(user, target))
+        if (_conditions.CannotActHostile(user) || _conditions.IsCharmedAgainst(user, target))
         {
             _popup.PopupEntity(Loc.GetString("cf-cond-cannot-harm"), user, user);
             return false;
@@ -700,7 +750,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         _conditions.NoteAttack(user);
 
         // A creature that cannot see its attacker is off-guard to this attack. Then everyone sees the attacker.
-        var unseen = !isObject && _stealth.IsUnseenBy(user, target);
+        var unseen = !isObject && (_stealth.IsUnseenBy(user, target) || _light.Obscured(user, target) == Content.Shared.CF.Lighting.CFObscured.Hidden);
         if (unseen)
             _conditions.SetOffGuardTo(target, user, UnseenOffGuardSeconds);
 
@@ -738,6 +788,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         if (weapon.ThrownStrike && style is { StrongArm: true })
             weapon = weapon with { RangeIncrementFeet = weapon.RangeIncrementFeet + 10 };
+
+        // Crossbow Crack Shot: every shot here follows a reload, so the longer increment always counts.
+        if (weapon.Ranged && style is { CrossbowCrackShot: true } && CompOrNull<CFWeaponComponent>(weaponUid)?.Group == CFWeaponGroup.Crossbow)
+            weapon = weapon with { RangeIncrementFeet = weapon.RangeIncrementFeet + 10 };
         if (weapon.Ranged && _stances.Current(user) is { PointBlank: true })
         {
             var first = weapon.RangeIncrementFeet > 0 ? weapon.RangeIncrementFeet : 30;
@@ -769,7 +823,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             return false;
         }
 
-        var targetAc = ArmorClassAgainst(user, target, defender, melee, unseen, isObject, alreadyDown);
+        var targetAc = ArmorClassAgainst(user, target, defender, melee, unseen, isObject, alreadyDown, ignoreConcealed);
         _conditions.NoteAttackRoll(user, target, melee);
 
         var rolled = weapon with { DamageType = ChooseDamageType(target, weapon) };
@@ -795,8 +849,25 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (melee)
             damageMod -= _conditions.Value(user, CFConditionKind.Enfeebled);
 
+        // Rage's extra damage. An instinct can make it larger against some targets, or deal it as a type of its own.
+        var typedRage = 0;
         if (style is { Raging: true } && (melee || style.RagingThrower && weapon.ThrownStrike))
-            damageMod += rolled.Agile ? style.RageDamage / 2 : style.RageDamage;
+        {
+            var rage = style.RageDamage;
+            if (style.RageOversizedDamage > 0 && rolled.Item is { } wielded && HasComp<CFOversizedWeaponComponent>(wielded))
+                rage = style.RageOversizedDamage;
+
+            if (style.RageCasterDamage > rage && _conditions.CastRecently(target))
+                rage = style.RageCasterDamage;
+
+            if (rolled.Agile)
+                rage /= 2;
+
+            if (style.RageDamageType.Length > 0)
+                typedRage = rage;
+            else
+                damageMod += rage;
+        }
 
         damageMod += _bonuses.Total(user, CFBonusStat.Damage, melee ? CFBonusStat.MeleeDamage : null);
 
@@ -828,6 +899,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
             {
                 damageMod += _random.Next(1, 7);
             }
+
+            // The Hallowed Dead and The Unholy Dead: 1 more spirit damage, folded into the hit.
+            damageMod += CompOrNull<Content.Shared.CF.Companions.CFNecromancerComponent>(thrall.Necromancer)?.SpiritDamage ?? 0;
         }
 
         if (style is { ImplementEmpowerment: true } && _implements.Empowers(user))
@@ -843,6 +917,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         var d20 = _random.Next(1, 21);
         var usedStratagem = false;
 
+        // Whether the stratagem's Strike is one that can use Intelligence, which Strategic Strike's damage also asks for.
+        var cleverStratagem = false;
+
         if (style != null && style.StratagemTarget == target && style.StratagemRoll > 0)
         {
             usedStratagem = true;
@@ -850,6 +927,17 @@ public sealed partial class CFStrikeSystem : EntitySystem
             style.StratagemRoll = 0;
             style.StratagemTarget = null;
             Dirty(user, style);
+
+            cleverStratagem = StratagemFits(style, rolled);
+            if (cleverStratagem && attackerCombat.PrintedAttack == null)
+            {
+                var used = rolled.Ranged
+                    ? attackerAbilities.GetModifier(CFAbility.Dexterity)
+                    : rolled.Finesse
+                        ? Math.Max(attackerAbilities.GetModifier(CFAbility.Strength), attackerAbilities.GetModifier(CFAbility.Dexterity))
+                        : attackerAbilities.GetModifier(CFAbility.Strength);
+                attackBonus += Math.Max(0, attackerAbilities.GetModifier(CFAbility.Intelligence) - used);
+            }
         }
         else if (_bonuses.TryConsumeFortune(user))
         {
@@ -878,8 +966,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
             else
             {
                 var extra = bonusDamage;
-                if (!skipPrecision)
-                    extra += Precision(user, target, style, weapon, melee, unseen, isObject, finisher, usedStratagem);
+                if (!skipPrecision && !_conditions.ImmuneToPrecision(target))
+                    extra += Precision(user, target, style, weapon, melee, unseen, isObject, finisher, cleverStratagem);
 
                 if (weapon.Traits.Backstabber && !isObject
                     && (_flanking.IsOffGuardTo(target, user) || _conditions.IsOffGuardTo(target, user)))
@@ -888,7 +976,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 if (style is { PackAttackDie: > 0 } && !isObject && _flanking.AlliesThreatening(target, user) >= 2)
                     extra += _random.Next(1, style.PackAttackDie + 1);
 
-                damage = CFMelee.RollStrikeDamage(_random, rolled, damageMod, criticalHit, extra);
+                // A creature immune to critical hits takes a hit's damage. The rest of the critical hit still happens.
+                var doubled = criticalHit && !_conditions.ImmuneToCriticalHits(target);
+                damage = CFMelee.RollStrikeDamage(_random, rolled, damageMod, doubled, extra);
                 damage = rolled.Traits.Concussive
                     ? Math.Max(_bonuses.ModifyDamage(target, "Piercing", damage), _bonuses.ModifyDamage(target, "Bludgeoning", damage))
                     : _bonuses.ModifyDamage(target, rolled.DamageType, damage);
@@ -898,6 +988,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
                 if (!isObject)
                     damage = _reactions.AnswerDamage(target, user, damage, rolled.DamageType);
+
+                // Razing: an object takes twice the weapon's dice on top, before its Hardness.
+                if (isObject && rolled.Traits.Razing)
+                    damage += 2 * rolled.DamageDice;
 
                 if (isObject && hardness > 0)
                     damage = Math.Max(0, damage - hardness);
@@ -910,12 +1004,25 @@ public sealed partial class CFStrikeSystem : EntitySystem
                     defender.CurrentHp = Math.Max(0, defender.CurrentHp - damage);
                     Dirty(target, defender);
                     MirrorToSs14(user, target, defender, damage, rolled.DamageType, isObject);
-                    RaiseDamaged(target, user, damage);
+                    RaiseDamaged(target, user, damage, rolled.DamageType);
                     ApplyTailToxin(user, target, style, rolled.DamageType, rolled.Traits.Unarmed, isObject, rolled.Item != null);
                     ApplySparkFist(user, target, style, rolled, isObject);
                     ApplyBespell(user, target, style, criticalHit, isObject);
                     if (melee)
                         ApplyInfusion(user, target, style, criticalHit, isObject);
+
+                    if (!isObject)
+                    {
+                        if (rolled.Traits.Tearing)
+                            _bonuses.AddPersistent(target, Bleed, 0, 6, 1, user);
+
+                        // Hampering: the rules take an Interact after the hit for this. Here the hit does it.
+                        if (rolled.Traits.Hampering)
+                            _bonuses.AddBonus(target, CFBonusStat.Speed, CFBonusType.Circumstance, -10, HamperedSeconds);
+                    }
+
+                    if (typedRage > 0 && style != null && !isObject)
+                        _effects.DealDamage(user, target, criticalHit ? typedRage * 2 : typedRage, style.RageDamageType, critical: false);
                 }
 
                 if (!isObject && defender.CurrentHp <= 0)
@@ -957,6 +1064,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         {
             _ikons.NoteHit(user, target, rolled, weaponUid, criticalHit, damage);
             _runes.NoteHit(user, target, rolled, weaponUid);
+            _eidolons.NoteHit(user, target, rolled, criticalHit, damage);
         }
 
         if (hit && !alreadyDown)
@@ -980,6 +1088,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
             if (usedStratagem && style is { ScalpelsPoint: true } && rolled.DamageType is "Piercing" or "Slashing")
                 _bonuses.AddPersistent(target, "Bleed", 1, 6, 0, user);
         }
+
+        if (usedStratagem && hit && !isObject && style is { SharedStratagem: true })
+            ShareStratagem(user, target);
 
         if (criticalHit && damage > 0 && !isObject && style != null)
         {
@@ -1013,10 +1124,32 @@ public sealed partial class CFStrikeSystem : EntitySystem
         RaiseNetworkEvent(
             new CFCombatNumberEvent(GetNetEntity(target), degree, damage, rolled.DamageType),
             Filter.Pvs(target));
+        // What a creature's Strike carries besides damage: a spider's venom, a rat's plague.
+        if (hit && damage > 0 && !isObject && TryComp(user, out CFStrikeRiderComponent? rider) && (melee || !rider.MeleeOnly))
+            _effects.Run(rider.OnHit, new CFEffectArgs { User = user, Source = user, Target = target, Position = Transform(target).Coordinates });
+
         var resolvedEvent = new CFStrikeResolvedEvent(user, target, degree, damage, melee);
         RaiseLocalEvent(weaponUid, ref resolvedEvent);
         resolved?.Invoke(degree, damage);
         return hit;
+    }
+
+    /// <summary>A random living creature in reach of a confused attacker, the one it meant included.</summary>
+    private EntityUid ConfusedTarget(EntityUid user, EntityUid meant, int reachFeet)
+    {
+        var here = _transform.GetWorldPosition(user);
+        var inReach = new List<EntityUid>();
+        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(user), reachFeet / CFMelee.FeetPerTile + 1f))
+        {
+            if (mob.Owner != user
+                && _mobState.IsAlive(mob)
+                && CFFlanking.InReach(here, _transform.GetWorldPosition(mob), Math.Max(reachFeet, CFFlanking.DefaultReachFeet)))
+            {
+                inReach.Add(mob);
+            }
+        }
+
+        return inReach.Count == 0 ? meant : inReach[_random.Next(inReach.Count)];
     }
 
     /// <summary>
@@ -1073,7 +1206,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         }
 
         // Precise Strike. A finisher has already spent the panache by the time it gets here.
-        if (melee && style.PanacheStyle && (weapon.Agile || weapon.Finesse))
+        if ((melee || style.FlyingBlade && weapon.ThrownStrike) && style.PanacheStyle && (weapon.Agile || weapon.Finesse))
             total += finisher ? _random.Next(1, 7) + _random.Next(1, 7) : 2;
 
         if (style.SlingerPrecision && !melee && CompOrNull<CFWeaponComponent>(weapon.Item) is { } gun)
@@ -1101,6 +1234,43 @@ public sealed partial class CFStrikeSystem : EntitySystem
         }
 
         return Math.Max(0, total);
+    }
+
+    /// <summary>
+    /// A Strike with a stored Devise a Stratagem roll can use Intelligence when it is ranged, or agile or finesse in melee
+    /// or thrown. Takedown Expert adds a one-handed weapon of the club group.
+    /// </summary>
+    public bool StratagemFits(CFCombatOptionsComponent style, CFStrikeWeaponStats weapon)
+    {
+        if (weapon.Agile || weapon.Finesse || weapon.Ranged && !weapon.ThrownStrike)
+            return true;
+
+        return style.TakedownExpert
+               && CompOrNull<CFWeaponComponent>(weapon.Item) is { Group: CFWeaponGroup.Club } club
+               && club.Hands != CFWeaponHands.Two;
+    }
+
+    /// <summary>Shared Stratagem: the target is off-guard to the user's nearest ally within 30 feet of it, for 6 seconds.</summary>
+    private void ShareStratagem(EntityUid user, EntityUid target)
+    {
+        var origin = _transform.GetMapCoordinates(target);
+        EntityUid? nearest = null;
+        var best = float.MaxValue;
+        foreach (var ally in _lookup.GetEntitiesInRange<CFCombatantComponent>(origin, 6f))
+        {
+            if (ally.Owner == user || ally.Owner == target || _factions.CanHarm(user, ally) || !_factions.CanHarm(ally, target))
+                continue;
+
+            var distance = (_transform.GetMapCoordinates(ally).Position - origin.Position).Length();
+            if (distance >= best)
+                continue;
+
+            best = distance;
+            nearest = ally;
+        }
+
+        if (nearest is { } friend)
+            _conditions.SetOffGuardTo(target, friend, 6f);
     }
 
     /// <summary>
@@ -1195,10 +1365,17 @@ public sealed partial class CFStrikeSystem : EntitySystem
     /// <summary>Bespell Strikes and the like: the first hit after a spell deals one more die, doubled on a critical hit.</summary>
     private void ApplyBespell(EntityUid user, EntityUid target, CFCombatOptionsComponent? style, bool critical, bool isObject)
     {
-        if (style == null || isObject || style.BespellDie <= 0 || _timing.CurTime >= style.BespellUntil)
+        if (style == null || isObject || style.BespellDie <= 0)
             return;
 
-        style.BespellUntil = TimeSpan.Zero;
+        // Psi Strikes: while the Psyche is Unleashed, every Strike has it, not only the next.
+        var unleashed = style.BespellCantrips && HasComp<Content.Shared.CF.Spells.CFUnleashedComponent>(user);
+        if (!unleashed && _timing.CurTime >= style.BespellUntil)
+            return;
+
+        if (!unleashed)
+            style.BespellUntil = TimeSpan.Zero;
+
         var amount = _random.Next(1, style.BespellDie + 1);
         _effects.DealDamage(user, target, critical ? amount * 2 : amount, style.BespellType, critical: false);
     }
@@ -1305,9 +1482,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         return CFMelee.TilesToFeet(tiles);
     }
 
-    private void RaiseDamaged(EntityUid target, EntityUid source, int amount)
+    private void RaiseDamaged(EntityUid target, EntityUid source, int amount, string? damageType = null)
     {
-        var ev = new CFDamagedEvent(source, amount);
+        var ev = new CFDamagedEvent(source, amount, damageType);
         RaiseLocalEvent(target, ref ev);
     }
 
@@ -1339,16 +1516,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
     private void DestroyObject(EntityUid user, EntityUid target)
     {
-        var finish = new DamageSpecifier();
-        finish.DamageDict["Blunt"] = 10000;
-        _damageable.TryChangeDamage(target, finish, ignoreResistances: true, origin: user);
-
-        if (!Deleted(target) && !EntityManager.IsQueuedForDeletion(target))
-        {
-            _destructible.BreakEntity(target);
-            if (!Deleted(target) && !EntityManager.IsQueuedForDeletion(target))
-                _destructible.DestroyEntity(target);
-        }
+        _break.Break(user, target);
     }
 
     private string ToSs14DamageType(string pf2eType)

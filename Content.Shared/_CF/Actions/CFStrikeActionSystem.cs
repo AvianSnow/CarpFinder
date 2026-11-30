@@ -26,6 +26,8 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
     [Dependency] private CFTauntSystem _taunts = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
     [Dependency] private CFReloadSystem _reload = default!;
+    [Dependency] private CFGunslingerSystem _gunslinger = default!;
+    [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFActivitySystem _activities = default!;
     [Dependency] private CFActionPoolSystem _pool = default!;
     [Dependency] private CFShieldSystem _shields = default!;
@@ -77,6 +79,13 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
     /// <summary>The message for why this cannot be used on that target, or null if it can.</summary>
     private string? WhyNot(EntityUid user, EntityUid target, CFStrikeActionComponent action)
     {
+        if (action.FocusPoints > 0
+            && (!TryComp(user, out Content.Shared.CF.Character.CFSpellbookComponent? focus)
+                || Content.Shared.CF.Spells.CFFocusSystem.Remaining(focus) < action.FocusPoints))
+        {
+            return "cf-spell-no-focus";
+        }
+
         if (action.PreyOnly && CompOrNull<CFCombatOptionsComponent>(user)?.Prey != target)
             return "cf-strike-action-needs-prey";
 
@@ -89,6 +98,15 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
         if (action.Unstable && !_inventor.CanUseUnstable(user))
             return "cf-inventor-unstable-cannot";
 
+        if (action.InnovationWeapon
+            && (!_hands.TryGetActiveItem(user, out var innovation) || !HasComp<CFInnovationComponent>(innovation.Value) || !HasComp<CFWeaponComponent>(innovation.Value)))
+        {
+            return "cf-strike-action-needs-innovation";
+        }
+
+        if (action.WithConstruct && _inventor.ConstructInReach(user) == null)
+            return "cf-strike-action-needs-construct";
+
         if (action.DifferentTarget && CompOrNull<CFActionPoolComponent>(user)?.LastStrikeTarget == target)
             return "cf-strike-action-needs-another";
 
@@ -100,10 +118,24 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             if (!TryHeldRanged(user, out _, out var bow))
                 return "cf-strike-action-needs-ranged";
 
-            var count = new GetAmmoCountEvent();
-            RaiseLocalEvent(bow, ref count);
-            if (count.Count <= 0)
-                return "cf-strike-action-needs-ammo";
+            if (action.Groups.Count > 0 && (!TryComp(bow, out CFWeaponComponent? shooter) || !action.Groups.Contains(shooter.Group)))
+                return "cf-strike-action-needs-group";
+
+            // Risky Reload clears a jam and loads as part of itself.
+            if (!action.ReloadsFirst)
+            {
+                if (_gunslinger.IsJammed(bow))
+                    return "cf-gun-jammed";
+
+                if (!Loaded(bow))
+                    return "cf-strike-action-needs-ammo";
+            }
+
+            if (action.TwoWeapons && OtherShooter(user, bow) == null)
+                return "cf-strike-action-needs-two-guns";
+
+            if (action.UsesBomb && CarriedBomb(user) == null)
+                return "cf-strike-action-needs-bomb";
 
             var feet = (_transform.GetWorldPosition(user) - _transform.GetWorldPosition(target)).Length();
             return _interaction.InRangeUnobstructed(user, target, feet + 1f) ? null : "cf-strike-action-no-line";
@@ -120,6 +152,22 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
 
         if (action.Press && CompOrNull<CFActionPoolComponent>(user)?.MapAttacks is null or 0)
             return "cf-strike-action-needs-press";
+
+        if (action.SameTarget
+            && (CompOrNull<CFActionPoolComponent>(user) is not { MapAttacks: > 0 } pool || pool.LastStrikeTarget != target))
+        {
+            return "cf-strike-action-needs-same";
+        }
+
+        if (action.NeedsMorph && !Content.Shared.CF.Spells.CFMorphs.IsMorphed(EntityManager, user, needsAttack: true))
+            return "cf-strike-action-needs-morph";
+
+        if (action.UnarmedTypes.Count > 0)
+        {
+            var type = _strikes.UnarmedStats(user).DamageType;
+            if (!action.UnarmedTypes.Exists(wanted => string.Equals(wanted, type, StringComparison.OrdinalIgnoreCase)))
+                return "cf-strike-action-needs-unarmed-type";
+        }
 
         if (action.NeedsFreeHand && _hands.CountFreeHands(user) == 0)
             return "cf-strike-action-needs-hand";
@@ -165,6 +213,12 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
         var action = ent.Comp;
         void Resolved(CFDegree degree, int damage) => RunEffects(ent, user, target, degree, damage);
 
+        if (action.FocusPoints > 0 && TryComp(user, out Content.Shared.CF.Character.CFSpellbookComponent? book))
+        {
+            book.FocusSpent += action.FocusPoints;
+            Dirty(user, book);
+        }
+
         if (action.RaisesShield && _shields.TryGetUsableShield(user, out var shield))
             _shields.SetRaised(shield, true);
 
@@ -189,9 +243,46 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             if (!TryHeldRanged(user, out var shot, out var bow))
                 return;
 
+            if (action.ReloadsFirst && (!_reload.TryReload(user, prepaid: false) || !Loaded(bow)))
+                return;
+
+            string? bombType = null;
+            if (action.UsesBomb && CarriedBomb(user) is { } bomb)
+            {
+                bombType = CompOrNull<CFWeaponComponent>(bomb)?.DamageType ?? shot.DamageType;
+                shot = shot with { DamageType = bombType };
+                Del(bomb);
+            }
+
+            // A shot that misses can jam the gun, and one soaked in a bomb burns whoever it hits, or the shooter.
+            void Shot(CFDegree degree, int damage)
+            {
+                var landed = degree is CFDegree.Success or CFDegree.CriticalSuccess;
+                if (bombType != null)
+                {
+                    if (landed && damage > 0)
+                        _bonuses.AddPersistent(target, bombType, 1, 6, 0, user);
+                    else if (!landed)
+                        _effects.DealDamage(user, user, _effects.Roll(1, 6, 0), bombType, critical: false);
+                }
+
+                if (action.Misfires && !landed)
+                    _gunslinger.Jam(bow, user);
+
+                Resolved(degree, damage);
+            }
+
             var shotMap = _pool.MapPenalty(user, shot.Agile);
             SpendArrow(user, bow);
-            _strikes.PerformStrike(user, target, shot, bow, melee: false, attackPenalty: action.AttackBonus, resolved: Resolved, ignoreConcealed: action.IgnoresConcealed);
+            var landedFirst = _strikes.PerformStrike(user, target, shot, bow, melee: false, attackPenalty: action.AttackBonus, resolved: Shot, ignoreConcealed: action.IgnoresConcealed);
+
+            // Paired Shots: the weapon in the other hand fires at the same target and the same penalty.
+            if (action.TwoWeapons && OtherShooter(user, bow) is { } paired && _weapons.TryStats(paired, out var pairedShot))
+            {
+                SpendArrow(user, paired);
+                _strikes.PerformStrike(user, target, pairedShot, paired, melee: false, attackPenalty: action.AttackBonus, fixedMap: shotMap, skipPrecision: landedFirst, resolved: Resolved);
+                return;
+            }
 
             // A second shot needs a second arrow nocked, at the same target or at someone else.
             var next = action.Twice ? target : FindSecond(user, target, action);
@@ -208,7 +299,13 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
 
         CFStrikeWeaponStats stats;
         EntityUid weapon;
-        if (action.UnarmedOnly)
+        if (action.UnarmedOnly && action.Reloads && OffHandBlade(user) is { } blade && _weapons.TryStats(blade, out var bladeStats))
+        {
+            // Reloading Strike: the melee weapon in the other hand, when there is one.
+            stats = bladeStats;
+            weapon = blade;
+        }
+        else if (action.UnarmedOnly)
         {
             stats = _strikes.UnarmedStats(user);
             weapon = user;
@@ -232,6 +329,9 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
         var second = FindSecond(user, target, action, stats);
         var fury = action.EndsRage ? _activities.RageRoundsLeft(user) : 0;
         var hit = _strikes.PerformStrike(user, target, stats, weapon, melee: true, attackPenalty: action.AttackBonus, extraDice: action.ExtraDice, bonusDamage: fury + action.BonusPerDie * (stats.DamageDice + action.ExtraDice), finisher: action.Finisher, resolved: Resolved);
+        if (action.CountsAsTwo)
+            _pool.CountAttack(user);
+
         if (action.EndsRage)
         {
             _activities.SetRaging(user, false);
@@ -250,6 +350,12 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
         if (action.Twice)
             _strikes.PerformStrike(user, target, stats, weapon, melee: true, attackPenalty: action.AttackBonus - (stats.Agile ? 0 : 2), skipPrecision: hit, resolved: Resolved);
 
+        if (action.WithConstruct && _inventor.ConstructInReach(user) is { } construct)
+        {
+            Rush(construct, target, action.ClosesFeet);
+            _strikes.PerformStrike(construct, target, _strikes.UnarmedStats(construct), construct, melee: true);
+        }
+
         if (action.Unstable)
             _inventor.RollUnstable(user);
 
@@ -257,7 +363,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             _taunts.Taunt(user, target);
 
         if (action.Reloads)
-            _reload.TryReload(user, prepaid: true);
+            _reload.TryReload(user, prepaid: true, needsHand: false);
 
         if (action.RechargesSpellstrike)
             _activities.RechargeSpellstrike(user);
@@ -289,27 +395,40 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
         if (action.ClosesFeet <= 0 && action.StepsBackFeet <= 0)
             return;
 
-        var from = _transform.GetWorldPosition(user);
+        if (action.StepsBackFeet > 0)
+        {
+            var from = _transform.GetWorldPosition(user);
+            var gap = _transform.GetWorldPosition(target) - from;
+            var distance = gap.Length();
+            if (distance < 0.01f)
+                return;
+
+            var direction = gap / distance;
+            _throwing.TryThrow(user, Transform(user).Coordinates.Offset(direction * (-action.StepsBackFeet / CFMelee.FeetPerTile)), RushSpeed, doSpin: false);
+            return;
+        }
+
+        Rush(user, target, action.ClosesFeet);
+    }
+
+    /// <summary>Rushes a creature toward the target, up to this many feet, stopping one tile short of it.</summary>
+    private void Rush(EntityUid mover, EntityUid target, int feet)
+    {
+        if (feet <= 0)
+            return;
+
+        var from = _transform.GetWorldPosition(mover);
         var gap = _transform.GetWorldPosition(target) - from;
         var distance = gap.Length();
         if (distance < 0.01f)
             return;
 
         var direction = gap / distance;
-        float tiles;
-        if (action.StepsBackFeet > 0)
-        {
-            tiles = -action.StepsBackFeet / CFMelee.FeetPerTile;
-        }
-        else
-        {
-            // Stop one tile short, beside the target.
-            tiles = Math.Min(action.ClosesFeet / CFMelee.FeetPerTile, distance - 1f);
-            if (tiles <= 0.1f)
-                return;
-        }
+        var tiles = Math.Min(feet / CFMelee.FeetPerTile, distance - 1f);
+        if (tiles <= 0.1f)
+            return;
 
-        _throwing.TryThrow(user, Transform(user).Coordinates.Offset(direction * tiles), RushSpeed, doSpin: false);
+        _throwing.TryThrow(mover, Transform(mover).Coordinates.Offset(direction * tiles), RushSpeed, doSpin: false);
     }
 
     /// <summary>The enemy an action's second Strike goes at, or null when there is none to be had.</summary>
@@ -397,6 +516,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             Position = Transform(target).Coordinates,
             Degree = degree,
             Defense = CFDefenseType.ArmorClass,
+            Mode = CompOrNull<CFModeChoiceComponent>(ent)?.Chosen ?? 0,
         });
     }
 
@@ -409,6 +529,63 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
 
         weapon = held.Value;
         return true;
+    }
+
+    /// <summary>A one-handed melee weapon held beside a ranged one.</summary>
+    private EntityUid? OffHandBlade(EntityUid user)
+    {
+        foreach (var held in _hands.EnumerateHeld(user))
+        {
+            if (HasComp<CFMeleeWeaponComponent>(held)
+                && !HasComp<CFRangedWeaponComponent>(held)
+                && !HasComp<CFShieldComponent>(held)
+                && CompOrNull<CFWeaponComponent>(held)?.Hands == CFWeaponHands.One)
+            {
+                return held;
+            }
+        }
+
+        return null;
+    }
+
+    private bool Loaded(EntityUid bow)
+    {
+        var count = new GetAmmoCountEvent();
+        RaiseLocalEvent(bow, ref count);
+        return count.Count > 0;
+    }
+
+    /// <summary>A loaded one-handed ranged weapon in another hand than <paramref name="bow"/>, when that is one-handed too.</summary>
+    private EntityUid? OtherShooter(EntityUid user, EntityUid bow)
+    {
+        if (CompOrNull<CFWeaponComponent>(bow)?.Hands != CFWeaponHands.One)
+            return null;
+
+        foreach (var held in _hands.EnumerateHeld(user))
+        {
+            if (held != bow
+                && HasComp<CFRangedWeaponComponent>(held)
+                && CompOrNull<CFWeaponComponent>(held)?.Hands == CFWeaponHands.One
+                && !_gunslinger.IsJammed(held)
+                && Loaded(held))
+            {
+                return held;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>An alchemical bomb in a hand or worn.</summary>
+    private EntityUid? CarriedBomb(EntityUid user)
+    {
+        foreach (var item in _inventory.GetHandOrInventoryEntities(user))
+        {
+            if (HasComp<Content.Shared.CF.Alchemy.CFBombComponent>(item))
+                return item;
+        }
+
+        return null;
     }
 
     private void SpendArrow(EntityUid user, EntityUid bow)

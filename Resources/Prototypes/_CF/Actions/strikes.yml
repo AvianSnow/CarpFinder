@@ -100,6 +100,9 @@
   name: Unbalancing Finisher
   description: A melee finisher that spends your panache. If it deals damage, the target is off-guard for 6 seconds.
   components:
+  # On the weapon, not the wheel: Z switches to it and Alt+Z performs it. See CFFinisherSystem.
+  - type: CFRadialSlot
+    wheel: false
   - type: CFStrikeAction
     finisher: true
     onHit:
@@ -163,7 +166,7 @@
   parent: CFActStrikeBase
   id: CFActReloadingStrike
   name: Reloading Strike
-  description: An unarmed Strike, and your held firearm is loaded. The next shot does not pay for a reload.
+  description: A Strike with the one-handed melee weapon in your other hand, or your fist, and your held firearm or crossbow is loaded. The next shot does not pay for a reload.
   components:
   - type: CFStrikeAction
     unarmedOnly: true
@@ -321,6 +324,9 @@
   name: Impaling Finisher
   description: A finisher. Strike your target, and also an enemy standing straight behind it, at the same penalty. It counts as two attacks.
   components:
+  # On the weapon, not the wheel: Z switches to it and Alt+Z performs it. See CFFinisherSystem.
+  - type: CFRadialSlot
+    wheel: false
   - type: CFStrikeAction
     finisher: true
     second: BehindTarget
@@ -396,6 +402,9 @@
   name: Retreating Finisher
   description: A finisher. If it misses, you can walk out of reach in the next 2 seconds at no cost and without setting off a reaction.
   components:
+  # On the weapon, not the wheel: Z switches to it and Alt+Z performs it. See CFFinisherSystem.
+  - type: CFRadialSlot
+    wheel: false
   - type: CFStrikeAction
     finisher: true
     onFailure:
@@ -435,3 +444,246 @@
     range: 200
   - type: CFStrikeAction
     drawsWeapon: true
+
+# Howl of the Wild's morph feats, for a Druid in a battle form and an animal Barbarian in a Rage.
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActRipAndTear
+  name: Rip and Tear
+  description: An unarmed Strike at the creature you last attacked this turn, with a battle form's or an animal Rage's piercing or slashing attack. If it deals damage, the target takes 1d6 persistent bleed.
+  components:
+  - type: CFStrikeAction
+    unarmedOnly: true
+    needsMorph: true
+    sameTarget: true
+    unarmedTypes: [ Piercing, Slashing ]
+    onHit:
+    - !type:CFDamageEffect
+      damageType: Bleed
+      scaleByDegree: false
+      persistentDice: 1
+      persistentDie: 6
+
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActBrutalCrush
+  name: Brutal Crush
+  description: An unarmed Strike at the creature you last attacked this turn, with a battle form's or an animal Rage's bludgeoning attack. If it deals damage, the target is stupefied 2 for 6 seconds, or stupefied 3 on a critical hit.
+  components:
+  - type: CFStrikeAction
+    unarmedOnly: true
+    needsMorph: true
+    sameTarget: true
+    unarmedTypes: [ Bludgeoning ]
+    onHit:
+    - !type:CFApplyConditionEffect
+      condition: Stupefied
+      value: 2
+      durationSeconds: 6
+    onCritical:
+    - !type:CFApplyConditionEffect
+      condition: Stupefied
+      value: 3
+      durationSeconds: 6
+
+# Witch: a Strike with a witch's armament that opens the target to hexes.
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActSympatheticStrike
+  name: Sympathetic Strike
+  description: An unarmed Strike with your witch's armament. On a hit the target takes -1 circumstance to saves against hexes for 6 seconds, or -2 on a critical hit. Once every 6 seconds.
+  components:
+  - type: Action
+    useDelay: 6
+  - type: CFStrikeAction
+    unarmedOnly: true
+    effectsNeedDamage: false
+    onHit:
+    - !type:CFBonusEffect
+      stat: Saves
+      type: Circumstance
+      value: -1
+      trait: Hex
+      durationSeconds: 6
+    onCritical:
+    - !type:CFBonusEffect
+      stat: Saves
+      type: Circumstance
+      value: -2
+      trait: Hex
+      durationSeconds: 6
+
+# Magus conflux spells that are a Strike. Each costs a Focus Point and recharges Spellstrike. Force Fang is a spell
+# (Spells/Focus/focus.yml).
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActThunderousStrike
+  name: Thunderous Strike
+  description: "A melee Strike with a weapon held in both hands. On a hit the target takes 2 sonic damage more, and 1 more every 2 levels. A conflux spell: it costs a Focus Point and recharges Spellstrike."
+  components:
+  - type: CFStrikeAction
+    focusPoints: 1
+    rechargesSpellstrike: true
+    twoHandedWeapon: true
+    onHit:
+    - !type:CFDamageEffect
+      damageType: Sonic
+      scaleByDegree: false
+      flat: 2
+      flatEveryLevels: 2
+
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActDimensionalAssault
+  name: Dimensional Assault
+  description: "You cross up to 15 feet to an enemy and make a melee Strike. A conflux spell: it costs a Focus Point and recharges Spellstrike."
+  components:
+  - type: TargetAction
+    range: 4.25
+  - type: CFStrikeAction
+    focusPoints: 1
+    rechargesSpellstrike: true
+    closesFeet: 15
+
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActShieldingStrike
+  name: Shielding Strike
+  description: "You raise your shield and make a melee Strike. A conflux spell: it costs a Focus Point and recharges Spellstrike."
+  components:
+  - type: CFStrikeAction
+    focusPoints: 1
+    rechargesSpellstrike: true
+    raisesShield: true
+
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActShootingStar
+  name: Shooting Star
+  description: "A ranged Strike that ignores the target's concealment. A conflux spell: it costs a Focus Point and recharges Spellstrike."
+  components:
+  - type: TargetAction
+    range: 20
+  - type: CFStrikeAction
+    focusPoints: 1
+    rechargesSpellstrike: true
+    ranged: true
+    ignoresConcealed: true
+
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActSpinningStaff
+  name: Spinning Staff
+  description: "A melee Strike with a staff, and a second one at another enemy in reach. A conflux spell: it costs a Focus Point and recharges Spellstrike."
+  components:
+  - type: CFStrikeAction
+    focusPoints: 1
+    rechargesSpellstrike: true
+    groups: [ Club ]
+    second: OtherInReach
+
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActForceFling
+  name: Force Fling
+  description: "A melee Strike at a creature up to 15 feet away. A conflux spell: it costs a Focus Point and recharges Spellstrike."
+  components:
+  - type: TargetAction
+    range: 3.25
+  - type: CFStrikeAction
+    focusPoints: 1
+    rechargesSpellstrike: true
+
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActSkyLaughsAtWaves
+  name: Sky Laughs at Waves
+  description: "You soar up to 25 feet to an enemy and make a melee Strike. A conflux spell: it costs a Focus Point and recharges Spellstrike."
+  components:
+  - type: TargetAction
+    range: 6.25
+  - type: CFStrikeAction
+    focusPoints: 1
+    rechargesSpellstrike: true
+    closesFeet: 25
+
+# Inventor
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActWukongExtension
+  name: Wukong Extension
+  description: Your weapon innovation extends like a battering ram. A melee Strike with it at a creature up to 30 feet away. An unstable action.
+  components:
+  - type: TargetAction
+    range: 6.5
+  - type: CFStrikeAction
+    innovationWeapon: true
+    unstable: true
+
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActDuoDragonKick
+  name: Duo Dragon Kick
+  description: With your construct innovation beside you, you both leap at a creature within 15 feet and each make an unarmed Strike. Costs 2 actions.
+  components:
+  - type: TargetAction
+    range: 4.5
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFStrikeAction
+    unarmedOnly: true
+    withConstruct: true
+    closesFeet: 15
+
+# Commander
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActGuidingShot
+  name: Guiding Shot
+  description: A ranged Strike. If it hits, the next creature other than you to attack the target within 6 seconds gets +1 circumstance to the roll, +2 after a critical hit. A flourish.
+  components:
+  - type: TargetAction
+    range: 200
+  - type: CFFlourish
+  - type: CFStrikeAction
+    ranged: true
+    effectsNeedDamage: false
+    onHit:
+    - !type:CFGuideEffect
+      bonus: 1
+    onCritical:
+    - !type:CFGuideEffect
+      bonus: 2
+
+# Guardian
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActShoulderCheck
+  name: Shoulder Check
+  description: A fist Strike with your armor, even with no hand free. On a hit the target is off-guard to your next melee attack for 3 seconds, on a critical hit to your melee attacks for 6 seconds.
+  components:
+  - type: CFStrikeAction
+    unarmedOnly: true
+    effectsNeedDamage: false
+    onHit:
+    - !type:CFOffGuardEffect
+      toUser: true
+      durationSeconds: 3
+    onCritical:
+    - !type:CFOffGuardEffect
+      toUser: true
+      durationSeconds: 6
+
+# Necromancer
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActDrainingStrike
+  name: Draining Strike
+  description: A melee Strike that counts as two attacks for the multiple attack penalty. On a hit, a thrall within 10 feet of you or the target is destroyed, the target takes 1d6 spirit damage more, and you regain that many Hit Points. Once every 6 seconds.
+  components:
+  - type: Action
+    useDelay: 6
+  - type: CFStrikeAction
+    countsAsTwo: true
+    onHit:
+    - !type:CFDrainThrallEffect

@@ -30,6 +30,16 @@ public sealed partial class CFConditionComponent : Component
 
     public TimeSpan AidUntil;
 
+    /// <summary>Guiding Shot: the next creature other than <see cref="GuidedBy"/> to attack this one gets this bonus.</summary>
+    public int GuidedBonus;
+
+    public EntityUid? GuidedBy;
+
+    public TimeSpan GuidedUntil;
+
+    /// <summary>Protective Screen: until this time, the creature's spells and ranged attacks set off no reactions.</summary>
+    public TimeSpan ScreenedUntil;
+
     /// <summary>Creatures this one has tried to Recall Knowledge on.</summary>
     public HashSet<EntityUid> Recalled = new();
 
@@ -60,12 +70,6 @@ public sealed partial class CFConditionComponent : Component
     [DataField, AutoNetworkedField]
     public bool Blinded;
 
-    [DataField, AutoNetworkedField]
-    public int Shoves;
-
-    [DataField]
-    public TimeSpan LastShove;
-
     /// <summary>When the next Escape attempt can happen.</summary>
     [DataField]
     public TimeSpan NextEscape;
@@ -84,13 +88,32 @@ public sealed partial class CFConditionComponent : Component
 
     public EntityUid? Charmer;
 
+    /// <summary>Who a controlled creature fights for. Networked, because who can harm whom is predicted.</summary>
+    [DataField, AutoNetworkedField]
+    public EntityUid? Controller;
+
+    /// <summary>What a fleeing creature runs from. Server-only.</summary>
+    public EntityUid? FleeingFrom;
+
     public HashSet<EntityUid> OffGuardTo = new();
 
     /// <summary>Creatures that Feinted this one: their melee attacks find it off-guard until the time.</summary>
     public Dictionary<EntityUid, TimeSpan> FeintedUntil = new();
 
+    /// <summary>When this creature last cast a spell. A Superstition Barbarian hits harder for an hour after. Server-only.</summary>
+    [DataField]
+    public TimeSpan? LastCastAt;
+
+    /// <summary>Nudge Fate: until this time, the next save or skill check a +1 would improve gets it. Server-only.</summary>
+    [DataField]
+    public TimeSpan NudgedUntil;
+
     /// <summary>Of <see cref="FeintedUntil"/>, the Feints that end with that creature's next melee attack.</summary>
     public HashSet<EntityUid> FeintedOnce = new();
+
+    /// <summary>Whose Feint also counts for their ranged attacks (Pistol Twirl).</summary>
+    [DataField]
+    public HashSet<EntityUid> FeintedRanged = new();
 
     /// <summary>Off-guard to every melee attack until this time (a Scoundrel's critical Feint).</summary>
     public TimeSpan FeintedAllUntil;
@@ -210,6 +233,9 @@ public enum CFConditionKind : byte
     /// <summary>Vitality heals the creature only half as much (Touch of Undeath).</summary>
     HealingHalved,
 
+    /// <summary>Red-Gold Mortality's critical failure: the creature regains no Hit Points at all.</summary>
+    HealingBlocked,
+
     /// <summary>-1 to AC and saves.</summary>
     Fatigued,
 
@@ -221,4 +247,35 @@ public enum CFConditionKind : byte
 
     /// <summary>Not kept: the creature loses that many actions at once.</summary>
     Stunned,
+
+    /// <summary>
+    /// Off-guard, no reactions, and everyone is an enemy: a monster attacks whoever is nearest, and a player's
+    /// melee Strike lands on a random creature in reach. Each time it is damaged, a DC 11 flat check ends it.
+    /// </summary>
+    Confused,
+
+    /// <summary>The creature fights for whoever controls it (<see cref="CFConditionComponent.Controller"/>).</summary>
+    Controlled,
+
+    /// <summary>The creature can only move: no Strikes, spells or activities. A monster runs from the source.</summary>
+    Fleeing,
+
+    /// <summary>Immobilized and off-guard, and it cannot Strike, cast or use activities. A critical Grapple gives it.</summary>
+    Restrained,
+
+    /// <summary>Value is the slowed value: that many fewer actions.</summary>
+    Slowed,
+
+    /// <summary>One more action.</summary>
+    Quickened,
+
+    /// <summary>A poison is running its stages. Set by <c>CFAfflictionSystem</c>; the value is the stage.</summary>
+    Poisoned,
+
+    /// <summary>A disease is running its stages. Set by <c>CFAfflictionSystem</c>; the value is the stage.</summary>
+    Diseased,
 }
+
+/// <summary>Raised on a creature that has just become fleeing. The AI runs from <see cref="Source"/>.</summary>
+[ByRefEvent]
+public readonly record struct CFFleeingEvent(EntityUid Source, float Seconds);

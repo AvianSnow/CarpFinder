@@ -18,6 +18,25 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Character.Grants;
 
+/// <summary>A Lore the character knows, trained: Warfare Lore for a Commander. Lore is one skill here, so the name is what differs.</summary>
+public sealed partial class CFGrantLore : CFGrant
+{
+    [DataField(required: true)]
+    public string Lore = string.Empty;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var combat = entities.EnsureComponent<CFCombatantComponent>(args.Mob);
+        if (!combat.LoreNames.Contains(Lore))
+            combat.LoreNames.Add(Lore);
+
+        if (!combat.TrainedSkills.Contains("Lore"))
+            combat.TrainedSkills.Add("Lore");
+
+        entities.Dirty(args.Mob, combat);
+    }
+}
+
 /// <summary>Raises proficiency ranks. A rank the character already beats is left alone.</summary>
 public sealed partial class CFGrantProficiency : CFGrant
 {
@@ -174,9 +193,51 @@ public sealed partial class CFGrantRage : CFGrant
     [DataField]
     public string AttackType = string.Empty;
 
+    /// <summary>Rage's extra damage is of this type, dealt apart from the weapon's (Dragon, Spirit).</summary>
+    [DataField]
+    public string DamageType = string.Empty;
+
+    /// <summary>What Rage adds against a creature that cast a spell in the last hour (Superstition).</summary>
+    [DataField]
+    public int CasterDamage;
+
+    /// <summary>What Rage adds with an oversized weapon (Giant).</summary>
+    [DataField]
+    public int OversizedDamage;
+
+    /// <summary>Entering a Rage restores Hit Points equal to its temporary ones, once per 10 minutes (Superstition).</summary>
+    [DataField]
+    public bool Heals;
+
+    [DataField]
+    public bool Darkvision;
+
+    [DataField]
+    public bool Scent;
+
+    /// <summary>Flat checks of DC 3 against concealed and DC 9 against hidden targets while raging (Supernatural Senses).</summary>
+    [DataField]
+    public bool KeenSenses;
+
+    /// <summary>More Bulk while raging (Adrenaline Rush).</summary>
+    [DataField]
+    public int Bulk;
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         entities.System<CFCharacterFeatureSystem>().SetRage(args.Mob, Damage, AttackDie, AttackType);
+        var options = entities.EnsureComponent<CFCombatOptionsComponent>(args.Mob);
+        if (DamageType.Length > 0)
+            options.RageDamageType = DamageType;
+
+        options.RageCasterDamage = Math.Max(options.RageCasterDamage, CasterDamage);
+        options.RageOversizedDamage = Math.Max(options.RageOversizedDamage, OversizedDamage);
+        options.RageHeals |= Heals;
+        options.RageDarkvision |= Darkvision;
+        options.RageScent |= Scent;
+        options.RageKeenSenses |= KeenSenses;
+        options.RageBulk = Math.Max(options.RageBulk, Bulk);
+        entities.Dirty(args.Mob, options);
     }
 }
 
@@ -195,9 +256,13 @@ public sealed partial class CFGrantSaveUpgrade : CFGrant
     [DataField]
     public CFDegree From = CFDegree.Success;
 
+    /// <summary>Only while a shield is raised (Shield Your Eyes).</summary>
+    [DataField]
+    public bool WhileShieldRaised;
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        entities.System<CFBonusSystem>().AddSaveUpgrade(args.Mob, Save, Trait, From);
+        entities.System<CFBonusSystem>().AddSaveUpgrade(args.Mob, Save, Trait, From, WhileShieldRaised);
     }
 }
 
@@ -214,9 +279,13 @@ public sealed partial class CFGrantResistance : CFGrant
     [DataField]
     public bool HalfLevel;
 
+    /// <summary>The whole level while the creature's Psyche is Unleashed (Mental Buffer).</summary>
+    [DataField]
+    public bool LevelWhileUnleashed;
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        entities.System<CFBonusSystem>().AddPermanentResistance(args.Mob, DamageType, Amount, HalfLevel);
+        entities.System<CFBonusSystem>().AddPermanentResistance(args.Mob, DamageType, Amount, HalfLevel, LevelWhileUnleashed);
     }
 }
 
@@ -334,6 +403,34 @@ public sealed partial class CFGrantSense : CFGrant
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         entities.System<CFCharacterFeatureSystem>().GrantSense(args.Mob, Sense, RangeFeet);
+    }
+}
+
+/// <summary>
+/// The body sheds light. A light with <see cref="DimOnly"/> never counts as bright light for
+/// <see cref="Content.Shared.CF.Lighting.CFLightSystem"/>, however close.
+/// </summary>
+public sealed partial class CFGrantLight : CFGrant
+{
+    /// <summary>How far the light reaches. The inner half is bright unless <see cref="DimOnly"/>.</summary>
+    [DataField(required: true)]
+    public int RadiusFeet;
+
+    [DataField]
+    public bool DimOnly;
+
+    [DataField]
+    public Color Color = Color.FromHex("#FFE9B0");
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var lights = entities.System<SharedPointLightSystem>();
+        var light = lights.EnsureLight(args.Mob);
+        lights.SetRadius(args.Mob, Math.Max(1f, RadiusFeet / 5f), light);
+        lights.SetEnergy(args.Mob, DimOnly ? Content.Shared.CF.Lighting.CFLightSystem.DimOnlyEnergy : 1.5f, light);
+        lights.SetColor(args.Mob, Color, light);
+        lights.SetCastShadows(args.Mob, true, light);
+        lights.SetEnabled(args.Mob, true, light);
     }
 }
 
@@ -477,6 +574,37 @@ public sealed partial class CFGrantEidolonBuild : CFGrant
     [DataField]
     public int ExtraSpeed;
 
+    /// <summary>A second damage type the attack can deal. Empty leaves it alone.</summary>
+    [DataField]
+    public string Versatile = string.Empty;
+
+    [DataField]
+    public bool Senses;
+
+    [DataField]
+    public bool BloodlettingClaws;
+
+    [DataField]
+    public bool ReactiveDismissal;
+
+    [DataField]
+    public bool StrikesBack;
+
+    [DataField]
+    public bool SpiritTouch;
+
+    [DataField]
+    public ProtoId<CFTraitPrototype>? SpiritAgainst;
+
+    [DataField]
+    public List<ProtoId<CFTraitPrototype>> Traits = new();
+
+    [DataField]
+    public List<ProtoId<CFTraitPrototype>> SaveBonusTraits = new();
+
+    [DataField]
+    public List<ProtoId<CFDamageTypePrototype>> Resistances = new();
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         var link = entities.EnsureComponent<CFEidolonLinkComponent>(args.Mob);
@@ -486,7 +614,74 @@ public sealed partial class CFGrantEidolonBuild : CFGrant
         if (AttackType.Length > 0)
             link.AttackType = AttackType;
 
+        if (Versatile.Length > 0)
+            link.Versatile = Versatile;
+
         link.ExtraSpeed += ExtraSpeed;
+        link.Senses |= Senses;
+        link.BloodlettingClaws |= BloodlettingClaws;
+        link.ReactiveDismissal |= ReactiveDismissal;
+        link.StrikesBack |= StrikesBack;
+        link.SpiritTouch |= SpiritTouch;
+        link.SpiritAgainst ??= SpiritAgainst;
+        foreach (var trait in Traits)
+        {
+            if (!link.Traits.Contains(trait))
+                link.Traits.Add(trait);
+        }
+
+        foreach (var trait in SaveBonusTraits)
+        {
+            if (!link.SaveBonusTraits.Contains(trait))
+                link.SaveBonusTraits.Add(trait);
+        }
+
+        foreach (var type in Resistances)
+        {
+            if (!link.Resistances.Contains(type))
+                link.Resistances.Add(type);
+        }
+    }
+}
+
+public enum CFEidolonEnergyUse : byte
+{
+    /// <summary>Energy Heart: the attack deals the energy, and the eidolon resists it.</summary>
+    Attack,
+
+    /// <summary>Dual Energy Heart: the attack can deal the energy instead, and the eidolon resists it.</summary>
+    Versatile,
+
+    /// <summary>Ranged Combatant: the ranged attack deals it.</summary>
+    Ranged,
+}
+
+/// <summary>An energy the player picked for the eidolon (a <c>DamageType</c> choice), and what it is for.</summary>
+public sealed partial class CFGrantEidolonEnergy : CFGrant
+{
+    [DataField(required: true)]
+    public CFEidolonEnergyUse Use;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var features = entities.System<CFCharacterFeatureSystem>();
+        var link = entities.EnsureComponent<CFEidolonLinkComponent>(args.Mob);
+        var type = features.Pick(args.Mob, args.Source);
+        switch (Use)
+        {
+            case CFEidolonEnergyUse.Attack:
+                link.AttackType = type ?? "fire";
+                break;
+            case CFEidolonEnergyUse.Versatile:
+                link.Versatile = type ?? "cold";
+                break;
+            case CFEidolonEnergyUse.Ranged:
+                link.RangedType = type ?? "Bludgeoning";
+                return;
+        }
+
+        if (type != null && !link.Resistances.Contains(type))
+            link.Resistances.Add(type);
     }
 }
 
@@ -549,14 +744,41 @@ public sealed partial class CFGrantThralls : CFGrant
     [DataField]
     public string DamageType = string.Empty;
 
+    /// <summary>Thrall Teamwork: a free melee Strike after Create Thrall on an enemy beside a thrall.</summary>
+    [DataField]
+    public bool Teamwork;
+
+    /// <summary>Mobile Thralls: the thralls have a climb Speed.</summary>
+    [DataField]
+    public bool Climb;
+
+    /// <summary>A trait every thrall gets (Holy, Unholy).</summary>
+    [DataField]
+    public string Trait = string.Empty;
+
+    /// <summary>Spirit damage added to every thrall's hit.</summary>
+    [DataField]
+    public int SpiritDamage;
+
+    /// <summary>The Flesh fascination: a destroyed thrall leaves difficult terrain for 10 minutes.</summary>
+    [DataField]
+    public bool LeavesTerrain;
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         var necromancer = entities.EnsureComponent<CFNecromancerComponent>(args.Mob);
         necromancer.ExtraThralls += Extra;
         necromancer.BloodReturns |= BloodReturns;
         necromancer.ExtraSpeed += ExtraSpeed;
+        necromancer.Teamwork |= Teamwork;
+        necromancer.Climb |= Climb;
+        necromancer.SpiritDamage += SpiritDamage;
+        necromancer.LeavesTerrain |= LeavesTerrain;
         if (DamageType.Length > 0)
             necromancer.DamageType = DamageType;
+
+        if (Trait.Length > 0)
+            necromancer.Trait = Trait;
     }
 }
 
@@ -569,6 +791,13 @@ public sealed partial class CFGrantItem : CFGrant
     [DataField]
     public int Count = 1;
 
+    /// <summary>
+    /// The item is built for a larger creature: a Giant instinct's weapon. It gets <c>CFOversizedWeapon</c>, which makes
+    /// whoever holds it clumsy 1.
+    /// </summary>
+    [DataField]
+    public bool Oversized;
+
     /// <summary>Goes in the backpack, else on the ground at the character's feet.</summary>
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
@@ -578,6 +807,13 @@ public sealed partial class CFGrantItem : CFGrant
         for (var i = 0; i < Count; i++)
         {
             var item = entities.SpawnAtPosition(Item, coordinates);
+            if (Oversized)
+            {
+                entities.EnsureComponent<Content.Shared.CF.Combat.CFOversizedWeaponComponent>(item);
+                var meta = entities.GetComponent<MetaDataComponent>(item);
+                entities.System<MetaDataSystem>().SetEntityName(item, Loc.GetString("cf-oversized-name", ("name", meta.EntityName)), meta);
+            }
+
             if (inventory.TryGetSlotEntity(args.Mob, "back", out var bag)
                 && entities.TryGetComponent(bag, out StorageComponent? store)
                 && storage.CanInsert(bag.Value, item, out _, store))
@@ -665,9 +901,21 @@ public sealed partial class CFGrantSafeFall : CFGrant
     [DataField]
     public bool HalfDistance;
 
+    /// <summary>Falls count as this many feet shorter instead of none (Cat Fall).</summary>
+    [DataField]
+    public int FeetLess;
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         var safe = entities.EnsureComponent<CFSafeFallComponent>(args.Mob);
+
+        // Cat Fall on a creature that already falls better keeps the better fall.
+        if (FeetLess > 0)
+        {
+            safe.FeetLess = Math.Max(safe.FeetLess, FeetLess);
+            return;
+        }
+
         safe.NeedsFreeHand = NeedsFreeHand;
         safe.HalfDistance = HalfDistance;
     }
@@ -762,9 +1010,27 @@ public sealed partial class CFGrantSeek : CFGrant
     [DataField]
     public int ConcealedFlatDc;
 
+    /// <summary>Only creatures with one of these traits (Apparition Sense). A sense for every creature keeps no list.</summary>
+    [DataField]
+    public List<ProtoId<CFTraitPrototype>> Traits = new();
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        var sense = entities.EnsureComponent<CFSeekSenseComponent>(args.Mob);
+        var had = entities.EnsureComponent<CFSeekSenseComponent>(args.Mob, out var sense);
+        if (!had)
+            sense.Traits = new List<ProtoId<CFTraitPrototype>>(Traits);
+        else if (Traits.Count == 0)
+            sense.Traits.Clear();
+        else if (sense.Traits.Count > 0)
+        {
+            // Two senses with limits cover both their kinds. One with none already covers everything.
+            foreach (var trait in Traits)
+            {
+                if (!sense.Traits.Contains(trait))
+                    sense.Traits.Add(trait);
+            }
+        }
+
         sense.SeekBonus = Math.Max(sense.SeekBonus, Bonus);
         sense.RangeFeet = Math.Max(sense.RangeFeet, RangeFeet);
         if (HiddenFlatDc > 0)
@@ -880,10 +1146,18 @@ public sealed partial class CFGrantChosenAction : CFGrant
     [DataField(required: true)]
     public Dictionary<string, EntProtoId> Actions = new();
 
+    /// <summary>Which of the option's picks to read, for an option with more than one (Tactical Expansion's two tactics).</summary>
+    [DataField]
+    public int Slot;
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         var features = entities.System<CFCharacterFeatureSystem>();
-        if (features.Pick(args.Mob, args.Source) is { } pick && Actions.TryGetValue(pick, out var action))
+        var pick = features.Pick(args.Mob, args.Source, Slot);
+        if (pick != null && pick.StartsWith(CFOptionChoices.NamedPrefix, StringComparison.Ordinal))
+            pick = pick[CFOptionChoices.NamedPrefix.Length..];
+
+        if (pick != null && Actions.TryGetValue(pick, out var action))
             features.GrantAction(args.Mob, action);
     }
 }
@@ -944,5 +1218,206 @@ public sealed partial class CFGrantDomainSpell : CFGrant
 
         // A source of its own: the option's own source has already run, and Apply runs each source once.
         features.Apply(args.Mob, domain.Grants, $"{args.Source}:domain:{domain.ID}");
+    }
+}
+
+/// <summary>
+/// A focus spell by what the player picked for another option: Order Magic gives the order spell of the order that Order
+/// Explorer joined. Keys are that pick's values.
+/// </summary>
+public sealed partial class CFGrantChosenFocusSpell : CFGrant
+{
+    /// <summary>The option whose pick is read. Null reads this option's own.</summary>
+    [DataField]
+    public string? PickOf;
+
+    [DataField(required: true)]
+    public Dictionary<string, ProtoId<CFSpellPrototype>> Spells = new();
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var features = entities.System<CFCharacterFeatureSystem>();
+        if (features.Pick(args.Mob, PickOf ?? args.Source) is { } pick && Spells.TryGetValue(pick, out var spell))
+            features.GrantFocusSpell(args.Mob, spell);
+    }
+}
+
+/// <summary>A language the character knows beside its ancestry's and its picks, such as the druids' Wildsong.</summary>
+public sealed partial class CFGrantLanguage : CFGrant
+{
+    [DataField(required: true)]
+    public ProtoId<Content.Shared.CF.Languages.CFLanguagePrototype> Language;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var languages = entities.EnsureComponent<Content.Shared.CF.Languages.CFLanguagesComponent>(args.Mob);
+        if (languages.Known.Contains(Language))
+            return;
+
+        languages.Known.Add(Language);
+        entities.Dirty(args.Mob, languages);
+    }
+}
+
+/// <summary>
+/// More grants, by what the player picked for a <c>Named</c> choice: a Witch's lesson gives its hex, an armament its attack.
+/// Keys are the choice's <c>options</c>. Nothing happens until a pick is made.
+/// </summary>
+public sealed partial class CFGrantChosen : CFGrant
+{
+    [DataField(required: true)]
+    public Dictionary<string, List<CFGrant>> Options = new();
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var features = entities.System<CFCharacterFeatureSystem>();
+        if (features.Pick(args.Mob, args.Source) is not { } pick
+            || !pick.StartsWith(CFOptionChoices.NamedPrefix, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var name = pick[CFOptionChoices.NamedPrefix.Length..];
+        if (Options.TryGetValue(name, out var grants))
+        {
+            // A source of its own: the option's own source has already run, and Apply runs each source once.
+            features.Apply(args.Mob, grants, $"{args.Source}:pick:{name}");
+        }
+    }
+}
+
+/// <summary>
+/// A Witch's familiar gift: each time the Witch casts a hex, these effects run on a creature near the familiar, or where
+/// the familiar stands. See <c>CFWitchSystem</c>.
+/// </summary>
+public sealed partial class CFGrantFamiliarGift : CFGrant
+{
+    [DataField(required: true)]
+    public Content.Shared.CF.Spells.CFFamiliarGift Gift = new();
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var witch = entities.EnsureComponent<Content.Shared.CF.Spells.CFWitchComponent>(args.Mob);
+        witch.Gifts.Add(Gift);
+    }
+}
+
+/// <summary>
+/// Changes what a reaction the character already has does to the enemy that set it off, by the reaction's name: Brilliant
+/// Flash adds off-guard to Flash of Grandeur, Weight of Guilt replaces what Glimpse of Redemption does.
+/// </summary>
+public sealed partial class CFGrantChangeReaction : CFGrant
+{
+    [DataField(required: true)]
+    public LocId Name;
+
+    [DataField]
+    public List<CFEffect> AddOnEnemy = new();
+
+    [DataField]
+    public List<CFEffect> ReplaceOnEnemy = new();
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        entities.System<CFReactionSystem>().ChangeEffects(args.Mob, Name, AddOnEnemy, ReplaceOnEnemy);
+    }
+}
+
+/// <summary>Mercy: a 2-action Lay on Hands also ends one of these conditions on the target.</summary>
+public sealed partial class CFGrantMercy : CFGrant
+{
+    [DataField(required: true)]
+    public List<CFConditionKind> Conditions = new();
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var options = entities.EnsureComponent<CFCombatOptionsComponent>(args.Mob);
+        foreach (var condition in Conditions)
+        {
+            if (!options.MercyConditions.Contains(condition))
+                options.MercyConditions.Add(condition);
+        }
+
+        entities.Dirty(args.Mob, options);
+    }
+}
+
+/// <summary>
+/// An Alchemist's versatile vials: gives the Quick Alchemy action and sets its charges to 2 plus the Intelligence
+/// modifier. The action needs <c>CFVersatileVials</c>, <c>LimitedCharges</c> and <c>AutoRecharge</c>.
+/// </summary>
+public sealed partial class CFGrantVials : CFGrant
+{
+    [DataField(required: true)]
+    public EntProtoId Action;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        entities.System<CFCharacterFeatureSystem>().GrantAction(args.Mob, Action);
+        entities.System<Content.Shared.CF.Alchemy.CFQuickAlchemySystem>().Refill(args.Mob);
+    }
+}
+
+/// <summary>
+/// A Sorcerer's blood magic: which spells set it off and what it does. A second grant adds to the first, as Propelling
+/// Sorcery adds a free Step to what the bloodline gives. See <c>CFBloodMagicSystem</c>.
+/// </summary>
+public sealed partial class CFGrantBloodMagic : CFGrant
+{
+    [DataField]
+    public List<ProtoId<CFSpellPrototype>> Spells = new();
+
+    [DataField]
+    public List<CFEffect> OnSelf = new();
+
+    [DataField]
+    public List<CFEffect> OnTarget = new();
+
+    [DataField]
+    public bool SharesWithAlly;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var blood = entities.EnsureComponent<Content.Shared.CF.Spells.CFBloodMagicComponent>(args.Mob);
+        blood.Spells.UnionWith(Spells);
+        blood.OnSelf.AddRange(OnSelf);
+        blood.OnTarget.AddRange(OnTarget);
+        blood.SharesWithAlly |= SharesWithAlly;
+    }
+}
+
+/// <summary>
+/// An Oracle's curse, from its mystery: what the cursebound condition does at each value. See
+/// <c>CFCurseboundComponent</c> for the fields.
+/// </summary>
+public sealed partial class CFGrantCurse : CFGrant
+{
+    [DataField]
+    public List<Content.Shared.CF.Spells.CFCurseBonus> PerValue = new();
+
+    [DataField]
+    public List<Content.Shared.CF.Spells.CFCurseBonus> AtTwo = new();
+
+    [DataField]
+    public List<CFConditionKind> Conditions = new();
+
+    [DataField]
+    public List<ProtoId<CFDamageTypePrototype>> Weaknesses = new();
+
+    [DataField]
+    public ProtoId<CFDamageTypePrototype>? Persistent;
+
+    [DataField]
+    public bool LessHealing;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var curse = entities.EnsureComponent<Content.Shared.CF.Spells.CFCurseboundComponent>(args.Mob);
+        curse.PerValue.AddRange(PerValue);
+        curse.AtTwo.AddRange(AtTwo);
+        curse.Conditions.AddRange(Conditions);
+        curse.Weaknesses.AddRange(Weaknesses);
+        curse.Persistent ??= Persistent;
+        curse.LessHealing |= LessHealing;
     }
 }

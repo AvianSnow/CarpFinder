@@ -6,7 +6,6 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.CF.GOAP;
 using Content.Server.CF.GOAP.DecisionLog;
 using Content.Server.CF.GOAP.Steering;
-using Content.Server.NPC.Systems;
 using Content.Shared.Atmos.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CF.GOAP;
@@ -82,7 +81,7 @@ public sealed class CFGOAPMazeTest : CFGOAPLoggedTest
         var goap = SEntMan.GetComponent<CFGOAPComponent>(boss);
         goap.Home = At(home.X, home.Y);
         SEntMan.System<SharedPhysicsSystem>().WakeBody(boss);
-        SEntMan.System<NPCSystem>().WakeNPC(boss);
+        SEntMan.System<CFGOAPDriverSystem>().Wake(boss);
         return (boss, goap);
     }
 
@@ -171,6 +170,44 @@ public sealed class CFGOAPMazeTest : CFGOAPLoggedTest
 
         Assert.That(x, Is.GreaterThanOrEqualTo(6.5f), "It never reached the end of the corridor.");
         Assert.That(backtrack, Is.LessThan(1f), "It turned back in the corridor.");
+    }
+
+    /// <summary>
+    /// The same corridor. The way to the goal is blocked at first, so it follows arrows, and somewhere along the
+    /// corridor the straight line clears. It should change over once, not flicker between the two every half second.
+    /// </summary>
+    [Test]
+    public async Task ItChangesFromArrowsToAStraightLineOnce()
+    {
+        await Load();
+        Entity<CFGOAPComponent> boss = default;
+        var switches = 0;
+        var lastField = false;
+        var x = 0f;
+        await Server.WaitPost(() =>
+        {
+            boss = Boss((-3, 5), (-3, 5));
+            boss.Comp.Lkp = Xform.ToMapCoordinates(At(12, 7));
+        });
+
+        for (var tick = 0; tick < 30 * 30 && x < 6.5f; tick++)
+        {
+            await Pair.RunTicksSync(1);
+            await Server.WaitPost(() =>
+            {
+                x = Xform.GetMoverCoordinates(boss).Position.X;
+                if (!SEntMan.TryGetComponent(boss, out CFGOAPSteeringComponent steering) || steering.UsingField == lastField)
+                    return;
+
+                switches++;
+                lastField = steering.UsingField;
+            });
+        }
+
+        await NpcsOff();
+        TestContext.Out.WriteLine(FormattableString.Invariant($"x {x:F2}, field switches {switches}"));
+        Assert.That(x, Is.GreaterThanOrEqualTo(6.5f), "It never reached the end of the corridor.");
+        Assert.That(switches, Is.LessThanOrEqualTo(2), "It flickered between arrows and a straight line.");
     }
 
     /// <summary>

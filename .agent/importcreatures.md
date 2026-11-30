@@ -28,8 +28,8 @@ Each monster has a file of its own, named after it, in the folder of its creatur
 `CFBaseMonster` is what every monster is: GOAP brain, ghost role, Monster faction, combat mode, a `CFCombatant` that dies at 0 Hit Points, `CFAbilityScore`, `CFCombatOptions` and `CFHarvestable`. The monster sets its own numbers on those; it does not need to repeat `diesAtZeroHp` or the faction.
 
 - An entity id starts with `CF`: `CFMobGiantRat`. Variants of one creature share an abstract base, such as `CFMobSkeletonguardBase`, and each sets `name` and `Loadout`.
-- When the first parent is a stock mob with its own `HTN`, such as `MobBaseKobold`, the first parent's copy wins, so set `HTN` with `rootTask: CFGOAPCompound` on the monster. See `CFKoboldWarrior`.
-- `CFBaseMonster` gives `InputMover`, `MobMover`, `NpcFactionMember` with `SimpleHostile`, and `CFFaction` with `Monster`. On a stock body the body's copy wins, so set `HTN`, `NpcFactionMember` and `GhostRole` again on the monster if the body has them.
+- When the first parent is a stock mob with its own `HTN`, such as `MobBaseKobold`, nothing needs doing about it: the brain removes the HTN as it initialises (`CFGOAPDriverSystem`).
+- `CFBaseMonster` gives `InputMover`, `MobMover`, `NpcFactionMember` with `SimpleHostile`, and `CFFaction` with `Monster`. On a stock body the body's copy wins, so set `NpcFactionMember` and `GhostRole` again on the monster if the body has them.
 - Monster parts: `CFBaseMonster` has `CFHarvestable`. List what the body gives in its `parts` (meat, leather, bone; or nothing, for generic monster parts), never a `ToolRefinable` and never `BaseSlicingRefinableButchering`. What they are worth comes from the level.
 - Sprites: stock bodies come from the species. Other art stays in its fork folder with its `meta.json`. An RSI with `idle` and `moving` states walks through `SpriteMovement`, and its layer needs the `movement` map as well. See `CFMobHuntingSpider`.
 
@@ -45,7 +45,7 @@ Each creature sets the name and description a ghost sees, with its text in `ghos
   description: cf-ghost-giant-rat-desc
 ```
 
-The role needs no AI work. Stock HTN sleeps while a player is in the body and wakes when they leave, and a GOAP brain runs inside HTN. `CFMonsterGhostRoleTest` fails if a monster has no role or no text.
+The role needs no AI work. The brain sleeps while a player is in the body and wakes when they leave (`CFGOAPDriverSystem`). `CFMonsterGhostRoleTest` fails if a monster has no role or no text.
 
 ## Stat block to YAML
 
@@ -58,6 +58,12 @@ The role needs no AI work. Stock HTN sleeps while a player is in the body and wa
 | Speed | `CFCombatant` `speedFeet`, and `MovementSpeedModifier` | Walk is feet / 10, sprint is walk x 1.8: 25 feet is 2.5 and 4.5 |
 | Melee attack and damage | `CFCombatant` `printedAttack`, `printedDamage` | These replace abilities and proficiency for every melee Strike, weapon or natural, so a creature has one melee number |
 | Ranged attack | `CFCombatant` `strikeAdjustment` | Ranged ignores `printedAttack`. Set this to the book's bonus minus Dex minus (level + 2) |
+| More than one melee Strike, or a Strike with Grab, Knockdown or Push | `CFMonsterAttacks` `attacks`: each has `name`, `attack` (the printed bonus), `dice`, `die`, `bonus`, `damageType`, `traits` (`Agile`, `Finesse`, `Reach`, `DeadlyD8`...), `followUp` (`Grab`, `Knockdown`, `Push`; `followUpFree` for the improved kind) and `onHit` effects | These numbers replace `printedAttack` and `printedDamage` for that attack. List the main attack first: the AI uses it with no multiple attack penalty and the best of the rest after. An attack with the `Reach` trait reaches 10 feet, and `reachFeet` sets a longer one: the AI uses it on a target the others cannot get to, and the body's swing range follows the chosen attack. A follow-up costs the monster 1 action after a hit. See `CFMobGrizzlyBear` |
+| Extra damage or a condition on a hit | `onHit` on the attack, or `CFStrikeRider` for a creature with `natural*` fields | `!type:CFDamageEffect` with `scaleByDegree: false` for "plus 1d4 acid". See `CFMobSewerOoze` |
+| A ranged attack of its own, with or without damage (a web, a spit, a thrown rock) | An action parented on `CFActMonsterShotBase` in `Actions/monster_shots.yml`, given with `ActionGrant`. `CFTargeting` `rangeFeet`, `CFCheck` `fixedDc` (the printed attack bonus plus 10), `CFProjectileDelivery` `boltPrototype` for what flies, and `CFDegreeEffects` `landed` for what a hit does | The AI uses it through its Breathe step on a target in range and not within `minFeet` of `CFMonsterShot`. There is no range increment penalty: give it about two increments of range. See `CFActWebShot` |
+| A melee Strike with long reach and no damage (a frog's tongue) | The same kind of action, with `CFTargeting` `delivery: Creature` so nothing flies, and `rangeFeet` as its reach | See `CFActTongue` |
+| Held on a leash (Tongue Grab) | `!type:CFTetherEffect` with `reachFeet` and `escapeDc` | The creature is grabbed by the monster, so off-guard, but can move as far as the leash. A player pulling against it tries to Escape |
+| Stuck until it Escapes (Web Trap) | `!type:CFStickEffect` with `holder` (the entity left on the creature, `CFWebTrap`) and `escapeDc` | The creature is immobilized, not off-guard, and Escape rolls against that DC |
 | Natural attack | `CFCombatOptions` `naturalDice`, `naturalDie`, `naturalType`, `naturalAgile`, `naturalFinesse` | Also what a disarmed creature uses |
 | Weapons | A `startingGear` with `inhand`, and `Loadout` on the mob | The item supplies dice, type and traits. Use the `CF` weapon, and do not copy its stats to the mob. With a weapon and a shield, list the weapon first, so it is in the active hand that swings |
 | Shield | `CFWoodenShield` and so on in `inhand`, and `shieldBlock: true` on `CFCombatOptions` | The brain raises it on seeing an enemy and keeps it up. The printed "AC x (y with shield raised)" is then right with `armorClass` at x |
@@ -67,8 +73,15 @@ The role needs no AI work. Stock HTN sleeps while a player is in the body and wa
 | Ammunition | `CFArrowSupply` `arrows` | Leave out the arrow already on the bow, so 20 arrows is `arrows: 19`. Set `ammo: CFBolt` for a crossbow |
 | Resistances, weaknesses | `CFResistances` `entries` | `weakness: true` for a weakness |
 | Immunity to a damage type | `CFResistances` with `amount: 9999` | Bleed, Mental, Poison, and so on |
-| Immunity to a condition | `CFConditionImmunity` `conditions` | Mental means `Frightened`, `Charmed`, `Calmed`. Unconscious means `Asleep` |
-| Void healing | `CFVoidHealing`, and `Void` at 9999 in `CFResistances` | |
+| Immunity to a condition | `CFConditionImmunity` `conditions` | Mental means `Frightened`, `Charmed`, `Calmed`, `Confused`, `Controlled`, `Fleeing`. Unconscious means `Asleep` |
+| Immunity to a kind of effect: mental, poison, disease, death effects, sleep, visual | `CFConditionImmunity` `traits` | Any effect with one of the traits does nothing, and an affliction with one never takes hold. Add the damage type to `CFResistances` as well |
+| Immunity to critical hits, to precision | `CFConditionImmunity` `criticalHits: true`, `precision: true` | A critical hit deals a hit's damage |
+| A poison or disease on its Strike | `CFStrikeRider` with `!type:CFExposeAfflictionEffect`, and a `cfAffliction` in `Afflictions/monsters.yml` | Stages printed in rounds use `seconds` (a round is 6), `maxSeconds` is the maximum duration |
+| Void healing | `CFVoidHealing`, and `Void` at 9999 in `CFResistances` | Harm and void heal it, and Heal and vitality hurt it |
+| Resistance to all damage | A `CFResistances` entry with `all: true`, `amount`, and `except` for the types that get through | For incorporeal creatures: `except: [ Force ]` |
+| Fast healing, regeneration | `CFFastHealing` `perPulse`, every 6 seconds. `deactivatedBy` is a list of damage types that stop it for 6 seconds | Regeneration's "cannot die while it is active" is not built |
+| A condition it always has | `CFInnateConditions` `conditions`, such as `Slowed: 1` for a zombie | Only conditions kept by value: slowed, quickened, enfeebled, fatigued and the like |
+| Elite or weak | `CFAdjustment` `kind`, or `adjustment` on a `CFEncounterSpawner` | +2 or -2 on AC, attacks, damage, saves, Perception and skills, a level, and Hit Points by level. Fixed DCs, such as a breath weapon's, are not adjusted |
 | Traits | `CFTrait` `traits` | Always its creature type, from `Traits/creature-type.yml`, plus what the stat block lists. Check each id exists under `Prototypes/_CF/Traits` |
 | Darkvision | `NightVision`, copied from an existing creature | |
 | Low-light vision | `CFSenses` with `lowLightVision: true`, and `NightVision` with `lightingColor: "#9BB6FF18"` | See `CFMobWolf` |
@@ -86,23 +99,21 @@ The role needs no AI work. Stock HTN sleeps while a player is in the body and wa
 
 Every monster has a GOAP brain from its base, so there is no root task to pick.
 
-- It needs `HTN`, `CFCombatant`, `CFAbilityScore` and `CFCombatOptions`. A creature with a natural attack, or a held weapon with `CFItemUse`, counts as armed.
+- It needs `CFGOAP` (from its base), `CFCombatant`, `CFAbilityScore` and `CFCombatOptions`. A creature with a natural attack, or a held weapon with `CFItemUse`, counts as armed.
 - Set its tactics on `CFGOAP`: `tactics: Beast` for animals, `Mindless` for mindless creatures. See `goap-weights.md`. An encounter that names tactics replaces them for its group.
 - A leader that fights unlike its group sets `keepOwnLists: true` and its own `CFGOAP` lists, so an encounter leaves it alone. See `CFMobKoboldTrapper`.
 - Melee plans `Close`, then `Strike`. Anything holding a loaded gun or bow plans `Shoot` once it has a clear line. With nothing loaded it keeps the weapon and closes in with its natural attack.
-- A test that needs the same body on stock HTN calls `CFStockAi.MakeStock` right after spawning it.
+- A test that needs the same body on stock HTN calls `CFStockAi.MakeStock` right after spawning it, which takes the brain out and puts an `HTN` back.
 
 ## Traps
 
 - A low-HP mob dies on its bar from any stock damage CF does not catch, while its CF HP is full. A skeleton guard's bar is 4. Check `TemperatureDamage`: stock skeletons also take Blunt from heat, which `CFStockHeatSystem` ignores because it only catches plain Heat. Check breathing too: a creature that has no business needing air should not have `MobRespirator`.
 - Keep live tests off the arena's lava. A mob that wanders into it at 4 HP dies, and the test then fails for a reason that has nothing to do with the AI. If a mob dies on the arena, log its fire stacks before blaming anything else.
-- A stat block's `printedAttack` applies to everything melee, so a creature with two melee attack bonuses cannot have both yet.
-- Special abilities wait for an AI that can use them. List them as not in.
+- A test that parents a real monster to pin its numbers must set its own `CFMonsterAttacks` too, or it inherits the monster's real attacks and follow-ups (`CFWolfTest`).
+- Abilities that need the AI to choose a moment (charges, rushes, webs, auras it switches on) are still not in. List them as not in.
 
 ## Not supported yet
 
-- Immunity to death effects, disease and poison afflictions, critical hits, and precision.
-- Void effects that heal undead, such as harm.
-- More than one natural attack.
+- Cutting a web, or severing a frog's tongue, to free someone.
 - Size: a Large creature has a Medium body.
 - A creature's own Recall Knowledge skill: it uses the character's best knowledge skill, not "Undead (Religion)".

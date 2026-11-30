@@ -172,11 +172,18 @@
   - type: CFHeighten
     baseRank: 1
     interval: 1
+  # The 2-action version is Mercy's: it also ends a condition.
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-touch-1, tooltip: cf-mode-lay-on-hands-1-desc, actions: 1 }
+    - { value: 2, name: cf-mode-touch-2, tooltip: cf-mode-lay-on-hands-2-desc, actions: 2, requires: Mercy }
   - type: CFDegreeEffects
     landed:
     - !type:CFHealEffect
       flat: 6
       heightenFlat: 6
+    - !type:CFMercyEffect
+      onlyMode: 2
   - type: EntityTargetAction
     canTargetSelf: true
 
@@ -200,6 +207,11 @@
   - type: CFHeighten
     baseRank: 1
     interval: 1
+  # The 2-action version is Cruelty's: it also enfeebles.
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-touch-1, tooltip: cf-mode-touch-of-the-void-1-desc, actions: 1 }
+    - { value: 2, name: cf-mode-touch-2, tooltip: cf-mode-touch-of-the-void-2-desc, actions: 2, requires: Cruelty }
   - type: CFCheck
     defense: Fortitude
   - type: CFDegreeEffects
@@ -215,12 +227,22 @@
       type: Status
       value: -2
       durationSeconds: 6
+    - !type:CFApplyConditionEffect
+      condition: Enfeebled
+      value: 1
+      durationSeconds: 60
+      onlyMode: 2
     criticalFailure:
     - !type:CFBonusEffect
       stat: ArmorClass
       type: Status
       value: -2
       durationSeconds: 6
+    - !type:CFApplyConditionEffect
+      condition: Enfeebled
+      value: 2
+      durationSeconds: 60
+      onlyMode: 2
 
 - type: cfSpell
   id: LayOnHands
@@ -320,6 +342,32 @@
   heightened: Damage increases by 1d4+1 per 2 ranks.
 
 # Psi cantrips with no spell list. A Psychic's conscious mind grants them.
+
+- type: entity
+  parent: CFSpellTarget
+  id: CFForbiddenThought
+  name: Forbidden Thought
+  description: A lock on a creature's mind within 30 feet, against Striking or against casting a spell, picked on the wheel. The first time it tries that within 6 seconds it takes 2d6 mental damage, basic Will. Amped, a failed save also stuns it 1.
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: ForbiddenThought
+    rank: 0
+  - type: CFPsiCantrip
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-forbidden-strike, tooltip: cf-mode-forbidden-strike-desc }
+    - { value: 2, name: cf-mode-forbidden-cast, tooltip: cf-mode-forbidden-cast-desc }
+  - type: CFTargeting
+    rangeFeet: 30
+  - type: CFHeighten
+    baseRank: 1
+    interval: 1
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFForbiddenThoughtEffect
 
 - type: entity
   parent: CFSpellTarget
@@ -475,6 +523,18 @@
   defense: basic Fortitude
   summary: Creatures take 1d6 bludgeoning. Amped, they also take 1d6 slashing. The rules give two such bursts. The second is TBA.
   heightened: Damage increases by 1d6 per 2 ranks.
+
+- type: cfSpell
+  id: ForbiddenThought
+  name: Forbidden Thought
+  rank: 0
+  traits: [Cantrip, Concentrate, Manipulate, Mental]
+  actionCost: Two
+  range: 30 feet
+  targets: 1 creature
+  defense: Will
+  summary: A lock against Striking or casting. The first time the target tries it within 6 seconds, 2d6 mental damage with a basic Will save. Amped, a failed save also stuns 1. The minute of immunity after is TBA.
+  heightened: Damage increases by 1d6 per rank.
 
 - type: cfSpell
   id: ThermalStasis
@@ -790,6 +850,79 @@
         heightenDice: 1
 
 - type: entity
+  parent: CFSpellTarget
+  id: CFMuscleBarrier
+  name: Muscle Barrier
+  description: A thrall is split into layers of muscle that wrap round you or the nearest ally within 15 feet of it, for 10 temporary Hit Points and +1 status to Athletics for a minute. Costs a Focus Point.
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+    actions: 2
+  - type: CFSpell
+    spell: MuscleBarrier
+    rank: 0
+    focus: true
+  - type: CFTargeting
+    rangeFeet: 30
+    filter: All
+  - type: EntityTargetAction
+    whitelist:
+      components:
+      - CFThrall
+  - type: CFHeighten
+    baseRank: 1
+    interval: 1
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFThrallBlastEffect
+      shape: Burst
+      sizeFeet: 15
+      filter: Allies
+      includesUser: true
+      maxTargets: 1
+      noCheck: true
+      effects:
+      - !type:CFTemporaryHpEffect
+        amount: 10
+        heightenAmount: 10
+        durationSeconds: 60
+      - !type:CFBonusEffect
+        stat: SkillChecks
+        skill: Athletics
+        type: Status
+        value: 1
+        durationSeconds: 60
+
+- type: entity
+  parent: CFSpellTarget
+  id: CFSongOfTheSoul
+  name: Song of the Soul
+  description: A thrall becomes an instrument whose silent song one soul hears. The nearest hurt ally within 15 feet of it regains 1d8 Hit Points, and 1 more every 6 seconds while it stays within 15 feet of the thrall. The thrall survives. Costs a Focus Point.
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+    actions: 2
+  - type: CFSpell
+    spell: SongOfTheSoul
+    rank: 0
+    focus: true
+  - type: CFTargeting
+    rangeFeet: 30
+    filter: All
+  - type: EntityTargetAction
+    whitelist:
+      components:
+      - CFThrall
+  - type: CFHeighten
+    baseRank: 1
+    interval: 1
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFSongOfTheSoulEffect
+
+- type: entity
   parent: CFSpellInstant
   id: CFCreateThrall
   name: Create Thrall
@@ -899,6 +1032,30 @@
   range: 30 feet
   targets: 1 of your thralls
   summary: "A thrall shatters: 2d10 piercing in a 30-foot cone, basic Reflex. Costs a Focus Point."
+
+- type: cfSpell
+  id: MuscleBarrier
+  name: Muscle Barrier
+  rank: 1
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  range: 30 feet
+  targets: 1 of your thralls
+  duration: 1 minute
+  summary: A thrall wraps you or an ally within 15 feet of it in muscle, for 10 temporary Hit Points and +1 status to Athletics. Costs a Focus Point.
+  heightened: 10 more temporary Hit Points per rank.
+
+- type: cfSpell
+  id: SongOfTheSoul
+  name: Song of the Soul
+  rank: 1
+  traits: [Concentrate, Manipulate, Healing]
+  actionCost: Two
+  range: 30 feet
+  targets: 1 of your thralls
+  duration: 1 minute
+  summary: An ally within 15 feet of a thrall regains 1d8 Hit Points, and 1 more every 6 seconds while it stays near the thrall. Costs a Focus Point.
+  heightened: 1d8 more at once, and 1 more every 6 seconds, per rank.
 
 - type: cfSpell
   id: CreateThrall
@@ -1174,6 +1331,63 @@
 
 - type: entity
   parent: CFSpellInstant
+  id: CFDarkenedForestForm
+  name: Darkened Forest Form
+  description: "The Stalker's vessel: you take another shape. A pest, which cannot attack, or from level 3 an ape, bear, bull, canine, cat or deer for a minute. You cannot cast spells or use a weapon in it. Costs a Focus Point."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: DarkenedForestForm
+    rank: 0
+    focus: true
+  - type: CFTargeting
+    filter: All
+  - type: CFModeChoice
+    modes:
+    - { value: 7, name: cf-battle-form-pest, immediate: true }
+    - { value: 1, name: cf-battle-form-ape, immediate: true }
+    - { value: 2, name: cf-battle-form-bear, immediate: true }
+    - { value: 3, name: cf-battle-form-bull, immediate: true }
+    - { value: 4, name: cf-battle-form-canine, immediate: true }
+    - { value: 5, name: cf-battle-form-cat, immediate: true }
+    - { value: 6, name: cf-battle-form-deer, immediate: true }
+  - type: CFBattleFormSpell
+    tiers:
+    - { rank: 3, baseArmorClass: 17, attackModifier: 14, damageBonus: 5, temporaryHp: 10 }
+    forms:
+    - { mode: 7, name: cf-battle-form-pest, noStrikes: true, baseArmorClass: 15, speedFeet: 20, durationSeconds: 60, physicalWeakness: 5, sprite: { sprite: Mobs/Animals/Rodents/mouse.rsi, state: mouse-0 } }
+    - { mode: 1, name: cf-battle-form-ape, minRank: 2, dice: 2, die: 6, damageType: Bludgeoning, speedFeet: 25, sprite: { sprite: Mobs/Animals/gorilla.rsi, state: crawling } }
+    - { mode: 2, name: cf-battle-form-bear, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 30, sprite: { sprite: Mobs/Animals/bear.rsi, state: bear } }
+    - { mode: 3, name: cf-battle-form-bull, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 30, sprite: { sprite: Mobs/Animals/Farm/cow.rsi, state: alive } }
+    - { mode: 4, name: cf-battle-form-canine, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 40, sprite: { sprite: Mobs/Pets/corgi.rsi, state: corgi } }
+    - { mode: 5, name: cf-battle-form-cat, minRank: 2, dice: 2, die: 6, damageType: Piercing, speedFeet: 40, sprite: { sprite: Mobs/Pets/cat.rsi, state: cat } }
+    - { mode: 6, name: cf-battle-form-deer, minRank: 2, dice: 2, die: 6, damageType: Piercing, speedFeet: 50, sprite: { sprite: Mobs/Animals/reindeer_buck.rsi, state: reindeer_buck } }
+
+- type: entity
+  parent: CFSpellInstant
+  id: CFTravelingWorkshop
+  name: Traveling Workshop
+  description: "The Crafter's vessel: for a minute you are trained in Crafting and Thievery, expert from level 5. Costs a Focus Point."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: TravelingWorkshop
+    rank: 0
+    focus: true
+  - type: CFTargeting
+    filter: All
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFTemporarySkillEffect
+      skills: [ Crafting, Thievery ]
+      durationSeconds: 60
+
+- type: entity
+  parent: CFSpellInstant
   id: CFCrownOfProphets
   name: Crown of Prophets
   description: "Your unarmed attack is a bite, 1d6 piercing, agile and finesse, for a minute. Costs a Focus Point."
@@ -1320,6 +1534,26 @@
   summary: "You are concealed for a minute. The mirrors themselves, and glass shards: TBA."
 
 - type: cfSpell
+  id: DarkenedForestForm
+  name: Darkened Forest Form
+  rank: 1
+  traits: [Concentrate, Manipulate, Polymorph]
+  actionCost: Two
+  duration: 1 minute
+  summary: "You become a pest, or from rank 2 one of Animal Form's shapes, for a minute."
+  heightened: Rank 2 adds Animal Form's shapes. Rank 3 uses Animal Form's rank 3 numbers.
+
+- type: cfSpell
+  id: TravelingWorkshop
+  name: Traveling Workshop
+  rank: 1
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  duration: 1 minute
+  summary: "You are trained in Crafting and Thievery for a minute. The tools it lends, and the day of work: TBA."
+  heightened: Expert from rank 3, master from rank 5.
+
+- type: cfSpell
   id: DevouringDarkForm
   name: Devouring Dark Form
   rank: 1
@@ -1436,6 +1670,109 @@
         value: 20
         durationSeconds: 60
 
+- type: entity
+  parent: CFSpellInstant
+  id: CFExtendBoost
+  name: Extend Boost
+  description: "Boost Eidolon for 18 seconds: +2 status to your eidolon's damage. Costs a Focus Point."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+    actions: 1
+  - type: CFSpell
+    spell: ExtendBoost
+    rank: 0
+    focus: true
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFOnEidolonEffect
+      effects:
+      - !type:CFBonusEffect
+        stat: Damage
+        type: Status
+        value: 2
+        durationSeconds: 18
+
+- type: entity
+  parent: CFSpellInstant
+  id: CFLifelinkSurge
+  name: Lifelink Surge
+  description: "Your eidolon regains 4 Hit Points every 6 seconds for 24 seconds, 2 more per rank. Costs a Focus Point."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+    actions: 2
+  - type: CFSpell
+    spell: LifelinkSurge
+    rank: 0
+    focus: true
+  - type: CFHeighten
+    baseRank: 1
+    interval: 1
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFOnEidolonEffect
+      effects:
+      - !type:CFFastHealingEffect
+        amount: 4
+        heightenAmount: 2
+        durationSeconds: 24
+
+- type: entity
+  parent: CFSpellInstant
+  id: CFUnfetterEidolon
+  name: Unfetter Eidolon
+  description: "For a minute your eidolon can go as far from you as it likes. When the minute ends, one more than 100 feet away unmanifests. Costs a Focus Point."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+    actions: 2
+  - type: CFSpell
+    spell: UnfetterEidolon
+    rank: 0
+    focus: true
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFUnfetterEffect
+      durationSeconds: 60
+
+- type: cfSpell
+  id: ExtendBoost
+  name: Extend Boost
+  rank: 1
+  traits: [Concentrate]
+  actionCost: One
+  range: 100 feet
+  targets: your eidolon
+  duration: 18 seconds
+  summary: "Boost Eidolon that lasts 18 seconds. The rules make it a skill check, and let it extend Reinforce Eidolon too."
+
+- type: cfSpell
+  id: LifelinkSurge
+  name: Lifelink Surge
+  rank: 1
+  traits: [Concentrate, Healing, Manipulate]
+  actionCost: Two
+  range: 100 feet
+  targets: your eidolon
+  duration: 24 seconds
+  summary: "Your eidolon regains 4 Hit Points every 6 seconds for 24 seconds."
+  heightened: 2 more each pulse per rank.
+
+- type: cfSpell
+  id: UnfetterEidolon
+  name: Unfetter Eidolon
+  rank: 1
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  range: 100 feet
+  targets: your eidolon
+  duration: 1 minute
+  summary: "Your eidolon may go as far from you as it likes. When the minute ends, one more than 100 feet away unmanifests."
+
 - type: cfSpell
   id: BoostEidolon
   name: Boost Eidolon
@@ -1512,3 +1849,89 @@
   duration: sustained up to 4 rounds
   summary: "Fast healing 2 and 2 temporary Hit Points each round."
   heightened: "Both increase by 2 per rank."
+
+# Druid order spells. Tempest Surge and Untamed Form are above.
+- type: entity
+  parent: CFSpellTarget
+  id: CFHealAnimal
+  name: Heal Animal
+  description: "Pick 1 or 2 actions. 1: touch an animal, 1d8 Hit Points. 2: an animal within 30 feet, 1d8+8. Costs a Focus Point."
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+    actions: 2
+  - type: CFSpell
+    spell: HealAnimal
+    rank: 0
+    focus: true
+  - type: CFTargeting
+    rangeFeet: 30
+    filter: All
+    targetTraits: [ Animal ]
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-heal-1, tooltip: cf-mode-heal-animal-1-desc, actions: 1, touch: true }
+    - { value: 2, name: cf-mode-heal-2, tooltip: cf-mode-heal-animal-2-desc, actions: 2 }
+  - type: CFHeighten
+    baseRank: 1
+    interval: 1
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFVitalEnergyEffect
+      energy: Vitality
+      healingFlat: 8
+      heightenHealingFlat: 8
+      healingFlatMode: 2
+
+- type: cfSpell
+  id: HealAnimal
+  name: Heal Animal
+  rank: 1
+  traits: [Healing, Manipulate, Vitality]
+  actionCost: Variable
+  range: touch or 30 feet
+  targets: 1 living animal
+  summary: An animal regains 1d8 Hit Points with a touch, or 1d8+8 from 30 feet for 2 actions.
+  heightened: Healing increases by 1d8 per rank, and the 2-action version's extra healing by 8.
+
+- type: entity
+  parent: CFSpellInstant
+  id: CFCornucopia
+  name: Cornucopia
+  description: "A wicker horn spills a piece of produce into your hand. Eaten, it restores 1d6+4 Hit Points. It withers after 10 minutes. One more piece at level 3 and at level 5. Costs a Focus Point."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+    actions: 2
+  - type: CFSpell
+    spell: Cornucopia
+    rank: 0
+    focus: true
+  - type: CFTargeting
+    filter: All
+  - type: CFHeighten
+    baseRank: 1
+    interval: 1
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFSpawnEffect
+      prototype: CFCornucopiaProduce
+      at: User
+      heightenCount: 1
+      toHand: true
+
+- type: cfSpell
+  id: Cornucopia
+  name: Cornucopia
+  rank: 1
+  traits: [Concentrate, Healing, Manipulate, Plant, Vitality]
+  actionCost: Two
+  duration: 10 minutes
+  summary: A piece of produce appears in your hand. A creature that eats it regains 1d6+4 Hit Points. It withers after 10 minutes.
+  heightened: One more piece of produce per rank.

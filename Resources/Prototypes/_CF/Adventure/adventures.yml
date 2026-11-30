@@ -1,0 +1,129 @@
+# Adventures listed on the airship navigator. A random one names a planetSite and is built fresh each voyage,
+# its encounters set for its level. A player-made one names a map file, made in the mapping editor.
+# On a player-made map whose ground is the map itself, place a CFAirshipLanding marker where the airship sets down,
+# or give a landing point here. On a sky map with islands the airship arrives beside the largest island.
+# A player-made adventure with more than one floor lists the others in mapsAbove (depth 1, 2, ...) and mapsBelow
+# (deepest first), as a gameMap's CFStationZLevels does: they are loaded and linked so stairs and holes reach them.
+
+# Random generated
+
+- type: adventure
+  id: OvergrownHollow
+  name: cf-adventure-overgrown-hollow
+  description: cf-adventure-overgrown-hollow-desc
+  level: 1
+  planet: Meadow
+
+- type: adventure
+  id: MeadowWarren
+  name: cf-adventure-meadow-warren
+  description: cf-adventure-meadow-warren-desc
+  level: 2
+  planet: Meadow
+
+- type: adventure
+  id: FrostbittenDen
+  name: cf-adventure-frostbitten-den
+  description: cf-adventure-frostbitten-den-desc
+  level: 3
+  planet: Tundra
+
+- type: adventure
+  id: IceboundCaverns
+  name: cf-adventure-icebound-caverns
+  description: cf-adventure-icebound-caverns-desc
+  level: 4
+  planet: Tundra
+
+- type: adventure
+  id: SunscorchedPit
+  name: cf-adventure-sunscorched-pit
+  description: cf-adventure-sunscorched-pit-desc
+  level: 5
+  planet: Badlands
+
+# Player made
+
+- type: adventure
+  id: DragonRun
+  name: cf-adventure-dragon-run
+  description: cf-adventure-dragon-run-desc
+  level: 1
+  map: /Maps/_CF/DragonRunTest.yml
+
+- type: adventure
+  id: DragonDungeon
+  name: cf-adventure-dragon-dungeon
+  description: cf-adventure-dragon-dungeon-desc
+  level: 2
+  map: /Maps/_CF/Adventure/DragonDungeon/DragonDungeon0.yml
+  # The floor above, linked with the ground so the stairs reach it. The same list as the gameMap's CFStationZLevels.
+  mapsAbove:
+  - /Maps/_CF/Adventure/DragonDungeon/DragonDungeon1.yml
+  # Open sand in the cave north-east, where the landing crushes the fewest things (seven rocks, two stalagmites).
+  # Place a CFAirshipLanding marker in the map to choose the spot yourself.
+  landing: 32,109
+
+# Where the airship sets down on a player-made map. Place one when mapping an adventure.
+- type: entity
+  id: CFAirshipLanding
+  parent: MarkerBase
+  name: airship landing
+  description: An airship arriving on this adventure sets down here.
+  categories: [ ForkFiltered ]
+  components:
+  - type: CFAirshipLanding
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Structures/Shuttles/thruster.rsi
+      state: base
+
+# The goal at the end of an adventure. Breaking it gives its XP to everyone on its floors and aboard the airship,
+# then the airship heads home after a countdown (CFDungeonCoreSystem). Random adventures put one at their deepest point.
+# On a player-made map, place one and set its XP with VV (CFDungeonCore, Xp) before saving.
+- type: entity
+  id: CFDungeonCore
+  parent: BaseStructure
+  name: dungeon core
+  description: A crystal that hums with the power holding this place together. Break it to finish the adventure.
+  categories: [ ForkFiltered ]
+  components:
+  - type: CFDungeonCore
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _CF/Structures/Adventure/dungeon_core.rsi
+    state: core
+    noRot: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Damageable
+  - type: CFMaterial
+    material: DungeonCore
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: GlassBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: PointLight
+    radius: 3
+    energy: 2
+    color: "#6aa8ff"

@@ -26,11 +26,12 @@ Everything below is under `Content.Shared/_CF/`.
 | Folder | Holds | Start at |
 |---|---|---|
 | `Actions/` | Action stamina, multiple attack penalty, radial activities, breath weapons, stances, flourishes, Shove, Disarm, Grapple, Escape, marks, standing | `CFActionPoolSystem`, `CFActivitySystem`, `CFStanceSystem`, `CFManeuverSystem` |
-| `Afflictions/` | Staged afflictions such as Alcohol. Poisons and diseases can use the same pieces. | `CFAfflictionSystem` |
+| `Afflictions/` | Staged afflictions: Alcohol, and the poisons and diseases monsters carry (`Afflictions/monsters.yml`). A save on exposure, then stages in rounds or world minutes, a maximum duration, and the Poisoned and Diseased conditions the HUD shows while one runs. `Expose`, `Has`, `Cure` | `CFAfflictionSystem` |
 | `Alchemy/` | Potions, elixirs and bombs: drinking one runs its `CFDrinkEffects`, a thrown bomb breaks on its Strike and splashes (`CFBombSystem`), and the cauldron data. Brewing is server-side in `Content.Server/_CF/Alchemy/CFCauldronSystem`: a cauldron on a fire boils the ingredients of an Alchemy `craftingRecipe` and the brewer rolls Crafting. Ingredients and the wild plants they come from are CP14's. | `CFAlchemicalItemSystem`, `CFBombSystem`, `CFCauldronComponent` |
 | `Character/` | Prototypes for ancestry, class, feat, heritage, background, spell; skill and attribute math; `Grants/`, what an option gives a character | `CFAttributeMath`, `CFSkills`, `CFCharacterFeatureSystem` |
 | `Checks/` | Degrees of success, defenses, casting DCs | `CFDegrees`, `CFDefense`, `CFCasting` |
 | `Combat/` | Strikes, conditions, dying, flanking, armor, shields, weapons, runes | `CFStrikeSystem`, `CFConditionSystem` |
+| `Cover/` | Cover from walls (three sight lines: a corner is +2, a whole wall +4) and from a creature in the way (+1), for Strikes, spell attacks, Reflex saves against areas and Stealth. Take Cover | `CFCoverSystem` |
 | `Companions/` | Pet data and math. The AI is server-side. | `CFPetMath` |
 | `DamageTypes/` | `cfDamageType` and its link to SS14 damage | `CFDamageTypes` |
 | `Effects/` | Target, roll a check, apply effects. Bonuses and resistances. | `CFEffectSystem`, `CFBonusSystem` |
@@ -42,8 +43,10 @@ Everything below is under `Content.Shared/_CF/`.
 | `GOAP/` | The AI every CF monster thinks with: facts, steps, and goals, actions and personalities as prototypes. The logic is server-side in `Content.Server/_CF/GOAP/`. See `goap.md`. Tribes are in its `Society/` folder: see `society.md`. | `CFGOAPSystem`, `CFGOAPPlanner` |
 | `Harvest/` | Harvesting a dead monster for priced parts with a survival knife and a Survival check (Battlezoo Bestiary's values) | `CFHarvestSystem`, `CFHarvestRules` |
 | `Medicine/` | Healer's toolkit, Treat Wounds, Battle Medicine | `CFMedicineSystem` |
+| `Lighting/` | How bright a place is: bright, dim or dark, from the map's ambient light or sun, roofs, and point lights with a clear line. Dim light conceals and darkness hides from eyes without the sense for it. Worked out on demand and kept half a second. `cf.light_rules` turns it off, as integration tests do | `CFLightSystem` |
 | `Locks/` | Keys, Pick a Lock, Force Open, on top of the stock `Lock` | `CFLockSystem` |
 | `Outdoors/` | The outdoor map component, temperature rules, weather effects. The logic is server-side. | `CFEnvironmentRules`, `CFOutdoorsWorldSystem` |
+| `Gathering/` | Chopping and mining with no attack roll: `CFWorkTool` on the hatchet, battle axe and pick, `CFWorkable` on trees, rocks, cave walls and ore veins. Breaking any object, by tool or by Strikes, goes through `CFObjectBreakSystem` in `Combat/`, which the server answers by walking the object's damage thresholds from the lowest up | `CFToolWorkSystem`, `CFObjectBreakSystem` |
 | `Farming/` | Plant, seed and harvest data. The logic is server-side. | `CFFarmingSystem` |
 | `Cooking/` | The mortar, mixing flour into water, pots and pans that cook a dish from what is in them, serving it, and barrels that brew. A fire heats what is on it from `Content.Server/_CF/Temperature/CFFireHeaterSystem`; clicking the fire with food or a pot sets it on top (`CFCookingSurfaceSystem`), and an empty mug on a tap fills (`CFTapSystem`). | `CFSharedCookerSystem`, `CFFermenterSystem`, `CFMortarSystem` |
 | `Adventure/` | Site prototypes, encounter and treasure tables. Generation is server-side. | `CFEncounterRules`, `CFAdventureSiteSystem` |
@@ -115,8 +118,11 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Combat mode, right-click, weapon with the `Shove` or `Disarm` trait and no `Sweep` | That maneuver instead of the wide swing | `CFManeuverSystem.OnDisarmAttempt` |
 | Combat mode, right-click, empty hand | Disarm if the target holds something, otherwise Shove | `CFManeuverSystem.OnDisarmAttempt` |
 | Combat mode, right-click, shield | Shove, always | `CFManeuverSystem.OnDisarmAttempt` |
+| Combat mode, left-click a tree with a hatchet or battle axe, or rock or an ore vein with a pick | Tool work: no attack roll and no multiple attack penalty. The target breaks after its `hits` swings (tree 3, large tree 5, small rock 3, cave wall and ore vein 4, big rock 5) and drops what it drops. Against a creature the tool is the weapon it also is | `CFToolWorkSystem.TryWork`, from `CFStrikeSystem.BeginMeleeStrikes` |
+| Click a log with a hatchet or battle axe, out of combat mode | Three planks | `CFLogSystem` (server) |
 | Throw a weapon with the thrown trait | Ranged Strike at the first living enemy it touches (1 action). It flies to the cursor, up to six range increments | `CFStrikeSystem.OnThrownHit`, `CFWeaponSystem.ThrowRange` |
 | Use in hand (Z), shield | Raise (1 action) or lower (free) | `CFShieldSystem.OnUseInHand` |
+| Pull the trigger of a jammed firearm, or reload it | Clears the jam (1 action). It does not fire | `CFGunslingerSystem.TryClear` |
 | Use in hand (Z), weapon with `CFDamageMode` | Next damage type (1 action). The hand status shows which is set | `CFDamageModeSystem` |
 | Pull a living enemy | Grapple (1 action). The pull only starts if it lands. | `CFManeuverSystem.OnPullAttempt` |
 | Pull a friend, ally, downed creature, or object | Stock free pull | |
@@ -137,16 +143,27 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Walk while hidden | Sneak, 1 action per `RegenSeconds` of walking | `CFStealthSystem.TrySneak` |
 | Click a creature with a healer's toolkit | Treat Wounds: 12 seconds, 3 actions spread across it, and the patient is held until it ends or they Escape | `CFMedicineSystem` |
 | Use a healer's toolkit in hand, combat mode, feat | Battle Medicine on the nearest hurt ally (1 action) | `CFMedicineSystem` |
+| Right-click a verdant seed in hand, or the weapon grown from it | Grow it into a staff, spear or sling, or return it to seed (1 action) | `CFVerdantSeedSystem` |
 | Throw a healing potion | It breaks. On a living creature it heals them. Otherwise it leaves a puddle that heals whoever lies prone in it or drinks it (alt-click), once, within 5 minutes | `CFSmashPotionSystem` |
+| L (Trip key) | Trip the enemy being aimed at (1 action). A free hand, or a held weapon with the trip trait | `CFManeuverSystem.TryTrip` |
+| Combat mode, right-click, weapon with the `Trip` trait and no `Shove`, `Disarm` or `Sweep` | Trip | `CFManeuverSystem.Decide` |
+| J, Shift+J | Long Jump, High Jump the way the creature faces (2 actions, 1 with Quick Jump) | `CFManeuverSystem.TryLongJump`, `TryHighJump` |
+| Right-click yourself: Perform, Forage, Look for tracks, Cover your tracks | Perform (1 action), Subsist (12 seconds, once per 15 minutes), Track (3 seconds, shows scent trails for a minute), Cover Tracks (half Speed, no trail) | `CFSkillActionSystem` (server) |
+| Right-click a creature you could harm: Steal | Thievery against Perception DC at -5, taking what is in a pocket (1 action) | `CFSkillActionSystem.TrySteal` |
+| Right-click a poisoned or diseased creature, toolkit in hand | Treat Poison (1 action) or Treat Disease (12 seconds): a bonus to its next save | `CFSkillActionSystem.Treat` |
+| Right-click a damaged shield: Repair | Crafting against the item's DC, 12 seconds | `CFSkillActionSystem.Repair` |
+| Take Cover on the Common tab | Cover from a wall becomes greater cover, and a prone creature gets greater cover against ranged attacks (1 action). It ends on leaving the spot or on an attack roll | `CFCoverSystem.TryTakeCover` |
 | Aid verb on an ally | Aid (1 action) | `CFManeuverSystem.TryAid` |
-| Sleep action while buckled to a bed | Long rest: full hit points, spell slots and focus. Refused with an enemy close by, and once per 15 minutes | `CFLongRestSystem` |
+| Sleep button on the alerts panel, the column on the right with the temperature and pressure icons, shown while buckled to a bed | Long rest: full hit points, spell slots and focus. Refused with an enemy close by, and once per 15 minutes. Asleep, the button is Wake. The stock Sleep and Wake actions are kept off the hotbar | `CFRestAlertSystem`, `CFLongRestSystem` |
+| Look up button on the same panel, shown when there is a level above | The level above is drawn where its floor is open or transparent. Click again to look back down. Ghosts, which have no alerts panel, keep the `CFActionToggleLookUp` action | `CFSharedZLevelsSystem.RefreshLookAlert` |
 | Speech bubble button on the top bar | The language menu: choose which language you speak (free). It has no key | `CFLanguageMenuUIController`, `CFLanguageSystem` |
 | Examine tab, information icon | Recall Knowledge (1 action) | `CFManeuverSystem.TryRecall` |
-| Alt+Z with a melee weapon, with panache | Confident Finisher at the enemy being aimed at (1 action) | `CFManeuverSystem.TryFinisher` |
+| Use in hand (Z), melee weapon, as a Swashbuckler who knows more than one finisher | The weapon is set to the next finisher (free). The hand status shows which. A shield still raises, and a weapon with `CFDamageMode` still changes type | `CFFinisherSystem.Next` |
+| Alt+Z with a melee weapon, with panache | The finisher the weapon is set to, at the enemy being aimed at. Confident Finisher until it is switched | `CFFinisherSystem.TryUse` |
 | Play a held instrument, as a Bard | Courageous Anthem for as long as the music lasts. 1 action to start it, nothing to keep it going. Closing the window does not stop the song while the instrument stays in hand | `CFAnthemSystem`, `CFInstrumentSystem` |
 | Radial wheel, HUD deck or hotbar | Activities, stances, spellshapes, Strike actions and spells | `CFActivitySystem`, `CFStanceSystem`, `CFSpellshapeSystem`, `CFStrikeActionSystem`, `CFSpellSystem` |
 | 1 to 0, and Shift with them, while the deck shows Basic, Class or Spells | Use that tab's first or second row | `CFHudDeck.TryKeyed` |
-| HUD deck, Common tab | Shove or Disarm, Grapple, Tumble Through, Demoralize, Feint, Aid, Recall Knowledge, Hide, Seek, Leap | `CFBasicActionComponent`, `CFManeuverSystem.TryUse` |
+| HUD deck, Common tab | Shove or Disarm, Grapple, Tumble Through, Demoralize, Feint, Aid, Recall Knowledge, Hide, Take Cover, Seek, Leap | `CFBasicActionComponent`, `CFManeuverSystem.TryUse` |
 | Sheet, Daily tab | Plan what a pick that changes each day becomes at the next long rest | `CFDailyChoicesTab`, `CFDailyChoiceSystem` |
 | Sheet, Spell Preparation | Plan what a prepared caster prepares at the next long rest | `CFSpellPreparationSystem` |
 | Reactions | Not on the wheel. They fire by themselves, and only when that would change the outcome. With several that could, the first in the character's order wins. The character window's Reactions tab reorders them | `CFReactionSystem`, `CFReactionOrderComponent`, `CFReactionsTab` |
@@ -177,9 +194,19 @@ These replace stock's right-click for attackers with `CFCombatant` and `CFAbilit
 - The stock client only sends a disarm for unarmed swings. The one marked line in `Content.Client/Weapons/Melee/MeleeWeaponSystem.cs` adds whatever `CFWeaponSystem.ManeuverOnRightClick` allows. The server applies the same rule, so a client cannot maneuver with a weapon that does not qualify.
 - A `Disarm` weapon against an empty-handed target shows a popup and costs nothing. A `Shove` weapon always shoves. A weapon with both follows the empty hand rule.
 - `Sweep` wins. A sweep weapon keeps its wide swing and gives up the maneuver.
-- Keybinds are fixed: do not edit upstream keybinds. Z is use in hand. Alt+Z is reserved for Swashbucklers choosing a finisher, so there is no weapon mode switch.
+- CarpFinder has key functions of its own since 24 November 2026 (`CFKeyFunctions`, see "Keys of our own" below). Z is still use in hand, Alt+Z a Swashbuckler's finisher, and Z on the weapon chooses which, so there is no weapon mode switch.
 
-Trip has no action. Three successful shoves in a row knock the target prone (`CFConditionSystem.NoteShove`). This is a deliberate change from PF2e, to keep the HUD small. Shoves from anyone count, a miss neither counts nor resets, and each must land within 6 seconds of the last.
+Trip is its own action since 24 November 2026: the Trip key (L) at the enemy being aimed at, or a right-click with a weapon that has the `Trip` trait and neither `Shove` nor `Sweep`. It needs a free hand or such a weapon (`CFManeuverSystem.CanTrip`, `TryTrip`). Three Shoves no longer knock a creature prone.
+
+## Keys of our own
+
+Decided by the user on 24 November 2026: an action used in a fight that has no stock input gets a key, not a button, and everything else is a right-click verb.
+
+- A key function is a `BoundKeyFunction` in `Content.Shared/_CF/Input/CFKeyFunctions.cs`, a class with `[KeyFunctions]` so the engine sends it to the server. Its name is written `CfTrip`, not `CFTrip`: the rebind menu turns the name into the locale key `ui-options-function-cf-trip`.
+- `Content.Client/_CF/Input/CFInputSystem` adds it to the `human` input context. Stock's `ContentContexts` is not edited.
+- Its default key is at the end of `Resources/keybinds.yml`, and its row in the rebind menu is in `KeyRebindTab.xaml.cs` under the CarpFinder header. Both are marked edits. The engine only learns defaults from that file, so a default registered in code would not come back on "reset".
+- The handler is bound with `CommandBinds` in a shared system's `Initialize`, and unregistered in `Shutdown` (`CFManeuverSystem.Jump.cs`). It runs on both sides: act on the server only.
+- Free plain keys left: M, N, O. Trip is L, Long Jump J, High Jump Shift+J.
 
 ## Prone
 
@@ -211,8 +238,6 @@ Rangers, Thaumaturges, and Investigators mark with the stock point gesture, thro
 ## Known gaps in maneuvers
 
 - Shove, Disarm, Grapple, and Escape do not count toward MAP.
-- A critical success on Grapple grabs but does not restrain.
-- The `Trip` weapon trait does nothing now that Trip is not an action.
 - Shove's optional Stride after the target is not automatic. The player walks after them.
 - PF2e lets you drop a shove or disarm weapon on a critical failure to take a plain failure instead. The critical failure always applies here.
 - Disarm's −2 applies to all the target's attacks, not only those with that item.
@@ -227,16 +252,17 @@ All edits carry `// CarpFinder` markers, so `grep -rn CarpFinder Content.Client 
 | Spell requests | `Content.Shared/Actions/ActionEvents.cs`, `SharedActionsSystem.cs` | Bolt count and mode on the perform request |
 | Radial wheel and hotbar | `SimpleRadialMenu.xaml.cs`, `ActionUIController.cs` (also the number keys on deck tabs), `ActionButtonContainer.cs`, `EmotesUIController.cs`, `HandsUIController.cs` | The CF wheel and action HUD: the deck's buttons and lock, greying a spent spell, the item status panels (each hand's panel only follows that hand) |
 | Game screens | `DefaultGameScreen.xaml(.cs)`, `SeparatedChatGameScreen.xaml(.cs)` | Puts `CFGameHud` bottom centre and lifts the bag windows above it |
+| Hotbar | `Resources/Prototypes/Actions/types.yml` | `ActionSleep` and `ActionWake` have `autoPopulate: false`: they are buttons on the alerts panel (`CFRestAlertSystem`), and the hotbar is already full |
 | Joining a round | `Content.Server/GameTicking/ServerGameTicker.Lobby.cs`, `ServerGameTicker.Spawning.cs` | An unfinished character cannot ready up or spawn |
 | Respawn | `Content.Server/GameTicking/Commands/RespawnCommand.cs`, `Resources/engineCommandPerms.yml` | Anyone can `respawn` themselves back to the lobby for a new character. Only a moderator can name someone else. The old body drops everything it carried and is deleted, which gives its job slot back. Bodies are also found by player (`CFPlayerBodyComponent.User`) |
 | Language menu | `Content.Client/UserInterface/Systems/MenuBar/Widgets/GameTopMenuBar.xaml`, `GameTopMenuBarUIController.cs` | A speech bubble button on the top bar opens `CFLanguageMenuWindow` |
 | Ghost respawn | `Content.Client/UserInterface/Systems/Ghost/Widgets/GhostGui.xaml(.cs)` | A Respawn button left of Return to body. It asks once more, then runs `respawn` |
 | Instruments | `Content.Server/Instruments/InstrumentSystem.cs`, `Content.Client/Instruments/UI/InstrumentBoundUserInterface.cs`, `InstrumentMenu.xaml.cs` | An instrument plays on after its window closes, while it is held or, for a placed one, while the player stays in reach (`CFInstrumentSystem`). Stock's window stopped the song itself as it closed (`ExitedTree`); that line is commented out. Reopening the window does not stop it |
+| Keys | `Resources/keybinds.yml`, `Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs` | Default keys and rebind rows for CarpFinder's own key functions (Trip, Long Jump, High Jump) |
 | Melee | `Content.Client/Weapons/Melee/MeleeWeaponSystem.cs`, `MeleeWeaponSystem.Effects.cs` | Right-click maneuvers for shields and trait weapons, left-click aim assist, a swing animation half as long |
 | Crafting menu | `Content.Client/Construction/ConstructionSystem.cs`, `Content.Server/Construction/ConstructionSystem.Initial.cs` | The stock menu needs training in Crafting |
 | Characters | `HumanoidCharacterProfile.cs`, `HumanoidVisualLayers.cs` | The PF2e build; pelvis layer for split bodies |
 | NPCs | `Content.Server/NPC/Systems/NPCUtilitySystem.cs` | Faction hostility |
-| NPC steering | `Content.Server/NPC/Systems/NPCSteeringSystem.cs` | GOAP mobs skip stock `CollisionAvoidance`: their feelers do that job. They also aim between the 12 directions (`CFGOAPSteeringMath.Aim`), so they do not zigzag |
 | Temperature | `TemperatureSystem.cs`, `SharedTemperatureSystem.cs` | Cooking heats the surface first |
 | Air | `Content.Server/Atmos/EntitySystems/AtmosphereSystem.Processing.cs` | Floor saved with the sky's unchanging air gets air of its own, or a wall on it stops a Debug server |
 | Fire | `Content.Client/Atmos/EntitySystems/FireVisualizerSystem.cs` | Do not spawn the light during `ComponentInit`: it crashed a Debug client that first saw something already burning |
@@ -269,10 +295,12 @@ Radial actions are entities in `Resources/Prototypes/_CF/Actions/activities.yml`
 | `CFKoboldWarrior` | A hostile with a monster stat block |
 | `CFMobBoar`, `CFMobGiantRat`, ... | Monster Core creatures, one file each under `Entities/Mobs/Creatures/<creature type>/` |
 | `CFMobSkeletonguardMelee`, `CFMobSkeletonguardRanged` | Skeleton Guards with a scimitar and a shortbow, in `Entities/Mobs/Creatures/Undead/skeleton-guard.yml` |
-| `CFMobJuvenileHornedDragon` | A level 4 boss from the Beginner Box Adventure, on its own sprite in `_CF/Mobs/Monsters/Dragon/horned_dragon.rsi`. Poison Breath, a toxic cloud that spreads over the cone and makes anyone in it roll, and it keeps its lair (`CFGOAPLair`) |
+| `CFMobJuvenileHornedDragon` | A level 4 boss from the Beginner Box Adventure, on its own sprite in `_CF/Mobs/Monsters/Dragon/horned_dragon.rsi`. Poison Breath, a toxic cloud that spreads over the cone and makes anyone in it roll, and it keeps a lair 30 tiles across (`CFGOAPLair`): it goes for anyone it sees or is hurt by inside it, and turns back at the edge |
 | `CFMobWolf` | On the stock corgi sprite, with Pack Attack. Set a spawner's `encounter` to `WolfPack` for four that flank |
 | `CFMobHobgoblinSoldierMelee`, `CFMobHobgoblinSoldierRanged` | Hobgoblin Soldiers on the same body: longsword and shield, or shortbow with the longsword as a sidearm. In `Humanoid/hobgoblin-soldier.yml` |
 | `CFMobGoblinWarriorMelee`, `CFMobGoblinWarriorRanged` | Goblin Warriors on the `_CE` goblin body, with a dogslicer and a shortbow, in `Entities/Mobs/Creatures/Humanoid/goblin-warrior.yml` |
+| `CFMobZombieShambler`, `CFMobPlagueZombie`, `CFMobGhoulStalker`, `CFMobSkeletalChampion`, `CFMobBoneHound`, `CFMobShadow` | Undead, in `Entities/Mobs/Creatures/Undead/`. Encounters `ZombiePack`, `GhoulAndItsDead`, `SkeletalPatrol` |
+| `CFMobGiantBat`, `CFMobViper`, `CFMobGiantViper`, `CFMobGiantMonitorLizard`, `CFMobDireWolf`, `CFMobGiantTarantula` | Beasts, in `Entities/Mobs/Creatures/Animal/`. Encounters `DireWolfPack`, `ViperNest`. The tarantula is level 6 |
 | `Objects/Weapons/`, `Clothing/CFArmors.yml` | Weapons, shields and armor. Bases are in `Objects/Weapons/_base.yml` |
 | `/Maps/Nonstations/meteor-arena.yml` | The arena all integration tests load, through `CFDevMap` |
 | `CFMobKoboldTrapper` | A GOAP leader that shoots, lays traps and draws a hammer when cornered. Set a spawner's `encounter` to `KoboldAmbush` for it and three warriors |

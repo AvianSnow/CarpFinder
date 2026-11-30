@@ -71,6 +71,9 @@ public sealed partial class CFReactionSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private Content.Shared.CF.Terrain.CFTerrainSystem _terrain = default!;
     [Dependency] private CFTemporaryHpSystem _tempHp = default!;
+    [Dependency] private Content.Shared.CF.Companions.CFThrallSystem _thralls = default!;
+    [Dependency] private Content.Shared.CF.Companions.CFEidolonSystem _eidolons = default!;
+    [Dependency] private Robust.Shared.Serialization.Manager.ISerializationManager _serialization = default!;
 
     public override void Update(float frameTime)
     {
@@ -221,12 +224,18 @@ public sealed partial class CFReactionSystem : EntitySystem
                 || !candidate.Reaction.Strikes
                 || candidate.Reaction.PreyOnly && options?.Prey != mover
                 || candidate.Reaction.ExploitOnly && options?.Exploited != mover
+                || candidate.Reaction.WhileStance != null && CompOrNull<Content.Shared.CF.Actions.CFActiveStanceComponent>(watcher)?.Stance?.Id != candidate.Reaction.WhileStance
                 || !TrySpend(watcher, candidate))
             {
                 continue;
             }
 
-            _strikes.ReactionStrike(watcher, mover, MovementGuard(mover));
+            var struck = _strikes.ReactionStrike(watcher, mover, MovementGuard(mover));
+
+            // Not So Fast!: the Strike's degree should set the slowing, which the system cannot read; a hit slows.
+            if (struck && candidate.Reaction.SlowsOnHit)
+                _bonuses.AddBonus(mover, CFBonusStat.Speed, CFBonusType.Circumstance, -10, 6f);
+
             return;
         }
     }
@@ -319,7 +328,10 @@ public sealed partial class CFReactionSystem : EntitySystem
             key += "+";
         }
 
-        comp.Known.Add(new CFKnownReaction { Reaction = reaction, Key = key });
+        // A copy: a feat can change one creature's reaction (Lucky Break, Brilliant Flash), and the one handed in belongs
+        // to a prototype that every character shares.
+        var own = _serialization.CreateCopy(reaction, notNullableOverride: true);
+        comp.Known.Add(new CFKnownReaction { Reaction = own, Key = key });
         AddEntry(uid, key, reaction.Name, level);
     }
 
@@ -477,6 +489,10 @@ public sealed partial class CFReactionSystem : EntitySystem
 
             if (!TryImprove(target, target, candidate, d20, attackBonus, ref armorClass, ref degree))
                 continue;
+
+            // Body Shield: the thrall thrown in the way is destroyed.
+            if (candidate.Reaction.DestroysThrall && _thralls.Nearest(target, _transform.GetMapCoordinates(target), 5) is { } thrall)
+                QueueDel(thrall);
 
             return degree;
         }
@@ -756,14 +772,38 @@ public sealed partial class CFReactionSystem : EntitySystem
 
         amount = AnswerExploited(target, attacker, amount);
 
-        if (TryComp(target, out CFReactionsComponent? own) && _factions.CanHarm(target, attacker) && _auras.Contains(target, attacker))
+        if (TryComp(target, out CFReactionsComponent? own) && _factions.CanHarm(target, attacker))
         {
+            var inAura = _auras.Contains(target, attacker);
             foreach (var known in Ordered(target, own))
             {
-                if (known.Reaction.Trigger != CFReactionTrigger.WouldBeDamaged || !TrySpend(target, known))
+                if (known.Reaction.Trigger != CFReactionTrigger.WouldBeDamaged
+                    || !(inAura || known.Reaction.AnyDistance)
+                    || !CoversType(known.Reaction, damageType)
+                    || !TrySpend(target, known))
+                {
                     continue;
+                }
 
                 amount = Protect(target, target, attacker, known.Reaction, amount);
+
+                // Reactive Dismissal: the eidolon goes as the blow lands.
+                if (known.Reaction.Dismisses)
+                {
+                    var dismiss = new Content.Shared.CF.Companions.CFEidolonDismissEvent();
+                    RaiseLocalEvent(target, ref dismiss);
+                }
+
+                // Void Siphon: the temporary Hit Points come once the blow has landed, so they do not soak it up.
+                if (known.Reaction.TempHpLevel)
+                {
+                    var level = CompOrNull<CFCombatantComponent>(target)?.Level ?? 1;
+                    if (amount <= 0)
+                        _tempHp.Grant(target, level, 6f, "void-siphon");
+                    else
+                        EnsureComp<CFPendingTempHpComponent>(target).Amount = level;
+                }
+
                 break;
             }
         }
@@ -784,6 +824,14 @@ public sealed partial class CFReactionSystem : EntitySystem
                     var taken = amount;
                     if (known.Reaction.RedirectPerRank > 0)
                         taken = Math.Min(amount, known.Reaction.RedirectPerRank * CFCasting.CantripRank(CompOrNull<CFCombatantComponent>(uid)?.Level ?? 1));
+
+                    // Defensive Swap: the two trade places as the blow lands.
+                    if (known.Reaction.SwapsPlaces)
+                        _transform.SwapPositions(uid, target);
+
+                    // Intercept Attack: the Guardian steps to the ally's side.
+                    if (known.Reaction.Follows)
+                        Rush(uid, target);
 
                     _effects.DealDamage(attacker, uid, taken, damageType, critical: false);
                     return amount - taken;
@@ -843,7 +891,7 @@ public sealed partial class CFReactionSystem : EntitySystem
     private int Protect(EntityUid owner, EntityUid victim, EntityUid attacker, CFReaction reaction, int amount)
     {
         var level = CompOrNull<CFCombatantComponent>(owner)?.Level ?? 1;
-        var resist = reaction.ResistFlat + (reaction.ResistLevel ? level : 0) + (reaction.ResistHalfLevel ? level / 2 : 0);
+        var resist = reaction.ResistFlat + (reaction.ResistLevel ? level : 0) + (reaction.ResistHalfLevel ? level / 2 : 0) + (reaction.ResistDoubleLevel ? 2 * level : 0);
         if (reaction.ResistAbility is { } ability)
             resist += Math.Max(0, CompOrNull<CFAbilityScoreComponent>(owner)?.GetModifier(ability) ?? 0);
         amount = Math.Max(0, amount - resist);
@@ -927,6 +975,8 @@ public sealed partial class CFReactionSystem : EntitySystem
     {
         if (defense is not (CFDefenseType.Fortitude or CFDefenseType.Reflex or CFDefenseType.Will))
             return degree;
+
+        degree = _conditions.TryNudge(uid, CFBonusStat.Saves, d20, modifier, dc, ref total, degree);
 
         // An ally's reaction can still help a creature that has none of its own.
         if (!TryComp(uid, out CFReactionsComponent? reactions))
@@ -1048,9 +1098,17 @@ public sealed partial class CFReactionSystem : EntitySystem
                 var reaction = known.Reaction;
                 if (reaction.Trigger != CFReactionTrigger.CreatureDied
                     || (_transform.GetWorldPosition(uid) - _transform.GetWorldPosition(dead)).Length() > reaction.RangeFeet / CFMelee.FeetPerTile
+                    || reaction.CreatesThrall && !_factions.CanHarm(uid, dead)
                     || !TrySpend(uid, known))
                 {
                     continue;
+                }
+
+                // Inevitable Return: a thrall rises from the corpse.
+                if (reaction.CreatesThrall)
+                {
+                    var rise = new Content.Shared.CF.Companions.CFCreateThrallsEvent(1, Transform(dead).Coordinates, Teamwork: false);
+                    RaiseLocalEvent(uid, ref rise);
                 }
 
                 if (reaction.TempHpFromDeath)
@@ -1095,6 +1153,7 @@ public sealed partial class CFReactionSystem : EntitySystem
         ref int total,
         CFDegree degree)
     {
+        degree = _conditions.TryNudge(uid, CFBonusStat.SkillChecks, d20, modifier, dc, ref total, degree);
         if (degree == CFDegree.CriticalSuccess || !TryComp(uid, out CFReactionsComponent? reactions))
             return degree;
 
@@ -1156,6 +1215,30 @@ public sealed partial class CFReactionSystem : EntitySystem
     }
 
     /// <summary>Changes a reaction the creature already has, by its name: Lucky Break widens Cat's Luck to more saves and to skills.</summary>
+    /// <summary>
+    /// Changes what a creature's reaction does to the enemy that set it off, by the reaction's name: more effects, or
+    /// other ones in their place (a Champion's cause feats).
+    /// </summary>
+    public void ChangeEffects(EntityUid uid, string name, IReadOnlyList<CFEffect> addOnEnemy, IReadOnlyList<CFEffect> replaceOnEnemy)
+    {
+        if (!TryComp(uid, out CFReactionsComponent? reactions))
+            return;
+
+        foreach (var known in reactions.Known)
+        {
+            if (known.Reaction.Name != name)
+                continue;
+
+            if (replaceOnEnemy.Count > 0)
+            {
+                known.Reaction.OnEnemy.Clear();
+                known.Reaction.OnEnemy.AddRange(replaceOnEnemy);
+            }
+
+            known.Reaction.OnEnemy.AddRange(addOnEnemy);
+        }
+    }
+
     public void Widen(EntityUid uid, string name, bool anySave, IReadOnlyList<string> skills, bool andSkillChecks)
     {
         if (!TryComp(uid, out CFReactionsComponent? reactions))
@@ -1264,9 +1347,30 @@ public sealed partial class CFReactionSystem : EntitySystem
         return value;
     }
 
+    /// <summary>The frightened value a creature really gets, after a reaction such as Creature Comforts.</summary>
+    public int AnswerFrightened(EntityUid uid, int value)
+    {
+        if (value <= 0 || !_net.IsServer || !TryComp(uid, out CFReactionsComponent? reactions))
+            return value;
+
+        foreach (var known in Ordered(uid, reactions))
+        {
+            if (known.Reaction.Trigger == CFReactionTrigger.Frightened && known.Reaction.FrightenedLess > 0 && TrySpend(uid, known))
+                return Math.Max(0, value - known.Reaction.FrightenedLess);
+        }
+
+        return value;
+    }
+
     [SubscribeLocalEvent]
     private void OnDamaged(Entity<CFReactionsComponent> ent, ref CFDamagedEvent args)
     {
+        if (_net.IsServer && TryComp(ent, out CFPendingTempHpComponent? pending))
+        {
+            _tempHp.Grant(ent, pending.Amount, 6f, "void-siphon");
+            RemComp(ent, pending);
+        }
+
         if (!_net.IsServer
             || !TryComp(ent, out CFCombatantComponent? combat)
             || combat.CurrentHp <= 0
@@ -1275,9 +1379,44 @@ public sealed partial class CFReactionSystem : EntitySystem
             return;
         }
 
+        var attacker = args.Source;
+        var attackerStands = attacker != ent.Owner && !TerminatingOrDeleted(attacker) && _mobState.IsAlive(attacker) && _factions.CanHarm(ent, attacker);
         foreach (var known in Ordered(ent, ent.Comp))
         {
-            if (known.Reaction.Trigger != CFReactionTrigger.Damaged || !known.Reaction.EntersRage)
+            if (known.Reaction.Trigger != CFReactionTrigger.Damaged)
+                continue;
+
+            // Surprising Anatomy: an eidolon hits back at the adjacent enemy that hurt it.
+            if (known.Reaction.Strikes)
+            {
+                if (attackerStands && WithinFeet(ent, attacker, 5) && CanFire(ent, known) && TrySpend(ent, known))
+                {
+                    _strikes.ReactionStrike(ent, attacker);
+                    return;
+                }
+
+                continue;
+            }
+
+            // Dutiful Retaliation: the Summoner's eidolon strikes whoever hurt the Summoner, from up to 15 feet away.
+            if (known.Reaction.EidolonStrikes)
+            {
+                var eidolon = _eidolons.Manifested(ent);
+                if (attackerStands
+                    && WithinFeet(ent, attacker, 15)
+                    && eidolon is { } body
+                    && WithinFeet(ent, body, 15)
+                    && CanFire(ent, known)
+                    && TrySpend(ent, known))
+                {
+                    _strikes.ReactionStrike(body, attacker);
+                    return;
+                }
+
+                continue;
+            }
+
+            if (!known.Reaction.EntersRage)
                 continue;
 
             if (!options.CanRage || options.Raging || !CanFire(ent, known) || !TrySpend(ent, known))
@@ -1311,6 +1450,9 @@ public sealed partial class CFReactionSystem : EntitySystem
         if (reaction.NeedsFreeHand && _hands.CountFreeHands(target) == 0)
             return false;
 
+        if (reaction.NeedsThrallAdjacent && _thralls.Nearest(target, _transform.GetMapCoordinates(target), 5) == null)
+            return false;
+
         return !reaction.NotOffGuard
                || !_flanking.IsOffGuardTo(target, attacker) && !_conditions.IsOffGuardTo(target, attacker);
     }
@@ -1320,6 +1462,7 @@ public sealed partial class CFReactionSystem : EntitySystem
         return (known.Reaction.PerDay <= 0 || known.UsedToday < known.Reaction.PerDay)
                && _timing.CurTime >= known.ReadyAt
                && (!known.Reaction.WhileRaging || CompOrNull<CFCombatOptionsComponent>(uid)?.Raging == true)
+               && (!known.Reaction.WhileMorphed || Content.Shared.CF.Spells.CFMorphs.IsMorphed(EntityManager, uid))
                && (known.Reaction.Implement is not { } kind || _implements.IsHolding(uid, kind))
                && _mobState.IsAlive(uid)
                && TryComp(uid, out CFCombatOptionsComponent? options)

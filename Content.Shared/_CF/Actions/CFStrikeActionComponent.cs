@@ -58,9 +58,35 @@ public sealed partial class CFStrikeActionComponent : Component
     [DataField]
     public bool Reloads;
 
+    /// <summary>A ranged Strike that loads the weapon first, so it works with an empty one (Risky Reload).</summary>
+    [DataField]
+    public bool ReloadsFirst;
+
+    /// <summary>A ranged Strike that misses jams the firearm (Risky Reload, Alchemical Shot).</summary>
+    [DataField]
+    public bool Misfires;
+
+    /// <summary>
+    /// A ranged Strike that pours a carried alchemical bomb over the round. The bomb is used up, the Strike deals the
+    /// bomb's damage type, a hit adds 1d6 persistent damage of it, and a miss deals 1d6 of it to the user (Alchemical Shot).
+    /// </summary>
+    [DataField]
+    public bool UsesBomb;
+
     /// <summary>An unstable action: needs the innovation in use, and risks it breaking down.</summary>
     [DataField]
     public bool Unstable;
+
+    /// <summary>The weapon in the active hand has to be the user's weapon innovation (Wukong Extension).</summary>
+    [DataField]
+    public bool InnovationWeapon;
+
+    /// <summary>
+    /// The user's construct innovation has to stand beside them. After the user's Strike it rushes the target and makes an
+    /// unarmed Strike of its own (Duo Dragon Kick). The rules add the two hits before resistances: here each stands alone.
+    /// </summary>
+    [DataField]
+    public bool WithConstruct;
 
     /// <summary>Added to the attack roll.</summary>
     [DataField]
@@ -85,6 +111,10 @@ public sealed partial class CFStrikeActionComponent : Component
     /// <summary>The target must not be the one the last Strike went at.</summary>
     [DataField]
     public bool DifferentTarget;
+
+    /// <summary>The Strike counts as two attacks for the multiple attack penalty (Draining Strike).</summary>
+    [DataField]
+    public bool CountsAsTwo;
 
     /// <summary>
     /// The user rushes up to this many feet toward the target before the Strike, which stands in for the Stride or Leap in
@@ -142,6 +172,25 @@ public sealed partial class CFStrikeActionComponent : Component
     /// <summary>The press trait: only after another attack this turn, so while the multiple attack penalty is running.</summary>
     [DataField]
     public bool Press;
+
+    /// <summary>Focus Points the action costs: a Magus's conflux spell that is a Strike.</summary>
+    [DataField]
+    public int FocusPoints;
+
+    /// <summary>
+    /// Needs an unarmed attack from a morph or polymorph effect: a battle form with Strikes, or an animal Rage. See
+    /// <c>CFMorphs</c>.
+    /// </summary>
+    [DataField]
+    public bool NeedsMorph;
+
+    /// <summary>The target has to be the one the last Strike this turn went at (Rip and Tear).</summary>
+    [DataField]
+    public bool SameTarget;
+
+    /// <summary>With <see cref="UnarmedOnly"/>, the unarmed attack has to deal one of these damage types. Empty means any.</summary>
+    [DataField]
+    public List<string> UnarmedTypes = new();
 
     /// <summary>Runs on the target after a miss that is not a critical miss.</summary>
     [DataField]

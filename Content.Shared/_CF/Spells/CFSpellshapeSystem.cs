@@ -25,6 +25,7 @@ public sealed partial class CFSpellshapeSystem : EntitySystem
     [Dependency] private CFCharacterFeatureSystem _features = default!;
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private CFTemporaryHpSystem _tempHp = default!;
 
     public override void Update(float frameTime)
     {
@@ -90,6 +91,12 @@ public sealed partial class CFSpellshapeSystem : EntitySystem
         return Current(user) is { Amp: true };
     }
 
+    /// <summary>Which amp the armed Amp action gives. Normal when none is armed.</summary>
+    public CFAmpVariant CurrentAmpVariant(EntityUid user)
+    {
+        return Current(user) is { Amp: true } shape ? shape.AmpVariant : CFAmpVariant.Normal;
+    }
+
     private static readonly string[] Energies = { "Acid", "Cold", "Electricity", "Fire", "Force", "Sonic", "Vitality", "Void" };
 
     /// <summary>A spell is being cast. A spellshape that answers the spell itself, such as Energy Ablation, does so here.</summary>
@@ -101,6 +108,13 @@ public sealed partial class CFSpellshapeSystem : EntitySystem
             && (cast.Traits.Contains("Air") || cast.Traits.Contains("Water") || cast.Traits.Contains("Cold")))
         {
             EnsureComp<CFSnowdriftPendingComponent>(user).Until = _timing.CurTime + SnowdriftWaits;
+        }
+
+        if (Current(user) is { Vampiric: true })
+        {
+            var vampiric = EnsureComp<CFVampiricPendingComponent>(user);
+            vampiric.Until = _timing.CurTime + SnowdriftWaits;
+            vampiric.Most = 0;
         }
 
         if (Current(user) is not { EnergyAblation: true } || !_prototypes.TryIndex(spell.Spell, out var proto))
@@ -154,6 +168,26 @@ public sealed partial class CFSpellshapeSystem : EntitySystem
                 SpawnAtPosition(SnowPrototype, _map.GridTileToLocal(gridUid, grid, tile));
             }
         }
+    }
+
+    /// <summary>
+    /// A spell of <paramref name="user"/> has dealt <paramref name="amount"/> to one creature. With Vampiric Spell, the caster
+    /// gains temporary Hit Points equal to half the most one creature has taken from it, for a minute.
+    /// </summary>
+    public void NoteDamage(EntityUid user, EntityUid source, int amount)
+    {
+        if (!_net.IsServer
+            || amount <= 0
+            || !HasComp<CFSpellComponent>(source)
+            || !TryComp(user, out CFVampiricPendingComponent? pending)
+            || _timing.CurTime > pending.Until
+            || amount <= pending.Most)
+        {
+            return;
+        }
+
+        pending.Most = amount;
+        _tempHp.Grant(user, amount / 2, 60f, "vampiric");
     }
 
     public bool IsDivineInfusion(EntityUid user)

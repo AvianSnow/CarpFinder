@@ -19,7 +19,7 @@
   parent: CFActivityInstant
   id: CFActTributaryCirculation
   name: Tributary Circulation
-  description: +2 circumstance bonus to Will saves for 6 seconds.
+  description: +2 circumstance bonus to Will saves and to saves against poison for 6 seconds.
   components:
   - type: CFEffectAction
   - type: CFDegreeEffects
@@ -28,6 +28,12 @@
       stat: Will
       type: Circumstance
       value: 2
+      durationSeconds: 6
+    - !type:CFBonusEffect
+      stat: Saves
+      type: Circumstance
+      value: 2
+      trait: Poison
       durationSeconds: 6
 
 - type: entity
@@ -49,11 +55,12 @@
   parent: CFActivityTarget
   id: CFActNudgeScales
   name: Nudge the Scales
-  description: Heal a creature within 30 feet for 2 Hit Points plus double your level.
+  description: Cursebound. Heal a creature within 30 feet for 2 Hit Points plus double your level.
   components:
   - type: TargetAction
     range: 6.25
   - type: CFEffectAction
+    cursebound: true
   - type: CFDegreeEffects
     effects:
     - !type:CFHealEffect
@@ -209,7 +216,7 @@
   parent: CFActivityTarget
   id: CFActRestoreTheMind
   name: Restore the Mind
-  description: While Unleashed, an ally within 30 feet regains 2 Hit Points plus double your level. Once every 10 minutes.
+  description: While Unleashed, an ally within 30 feet regains 2 Hit Points plus double your level, and has +1 status to saves against mental effects for 12 seconds. Once every 10 minutes.
   components:
   - type: Action
     useDelay: 600
@@ -222,6 +229,50 @@
     - !type:CFHealEffect
       flat: 2
       perLevel: 2
+    - !type:CFBonusEffect
+      stat: Saves
+      type: Status
+      value: 1
+      trait: Mental
+      durationSeconds: 12
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActRecallTheTeachings
+  name: Recall the Teachings
+  description: While Unleashed, an Occultism check against DC 15 that Aids every ally within 30 feet at once, +1 to their attack rolls and skill checks for 6 seconds, +2 on a critical success, -1 on a critical failure.
+  components:
+  - type: CFNeedsUnleashed
+  - type: CFRecallTeachingsAction
+  - type: CFTrait
+    traits:
+    - Occult
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActViolentUnleash
+  name: Violent Unleash
+  description: Right after you Unleash your Psyche, a shock wave batters every creature within 20 feet for 2d6 force damage, basic Reflex, and 1d6 more at level 5 and every 2 levels after.
+  components:
+  - type: CFNeedsUnleashed
+    withinSeconds: 3
+  - type: CFEffectAction
+  - type: CFTrait
+    traits:
+    - Occult
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 20
+  - type: CFCheck
+    defense: Reflex
+    dcSource: Class
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 6
+      damageType: Force
+      diceEveryLevels: 2
 
 - type: entity
   parent: CFActivityInstant
@@ -254,6 +305,7 @@
       dice: 2
       die: 6
       damageType: Fire
+      innovationCore: true
       diceFromLevel: true
 
 # Given by a battle form while it lasts. See CFBattleFormSystem.
@@ -399,16 +451,13 @@
   parent: CFActivityInstant
   id: CFActRaiseHaft
   name: Raise Haft
-  description: With a melee weapon in both hands, +1 circumstance bonus to AC for 6 seconds.
+  description: With a melee weapon in both hands, +1 circumstance bonus to AC for 6 seconds, or +2 with a weapon that has the parry trait.
   components:
   - type: CFEffectAction
     needsTwoHanded: Melee
   - type: CFDegreeEffects
     effects:
-    - !type:CFBonusEffect
-      stat: ArmorClass
-      type: Circumstance
-      value: 1
+    - !type:CFRaiseHaftEffect
       durationSeconds: 6
 
 - type: entity
@@ -435,3 +484,609 @@
   - type: CFDegreeEffects
     effects:
     - !type:CFDrainBondedItemEffect
+
+# Barbarian: Shake It Off. The rage trait: only while raging.
+- type: entity
+  parent: CFActivityInstant
+  id: CFActShakeItOff
+  name: Shake It Off
+  description: While raging, lower your frightened value by 1.
+  components:
+  - type: CFEffectAction
+    needsRaging: true
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFReduceFrightenedEffect
+
+# Champion: Desperate Prayer. The rules give it as a turn begins with no Focus Points: here it is used by hand.
+- type: entity
+  parent: CFActivityInstant
+  id: CFActDesperatePrayer
+  name: Desperate Prayer
+  description: You regain 1 Focus Point. Once a day.
+  components:
+  - type: CFRadialSlot
+    group: Free
+  - type: CFEffectAction
+  - type: CFDailyUses
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFRegainFocusEffect
+
+# Swashbuckler styles: the action each style gains panache from. Each is a skill check against one of the target's DCs.
+- type: entity
+  parent: CFActivityTarget
+  id: CFActBonMot
+  name: Bon Mot
+  description: A cutting remark at an enemy within 30 feet, Diplomacy against its Will DC. On a success it takes -2 status to Perception and Will saves for a minute, -3 on a critical success, and a Swashbuckler gains panache.
+  components:
+  - type: TargetAction
+    range: 6.25
+  - type: CFEffectAction
+  - type: CFTrait
+    traits:
+    - Auditory
+    - Concentrate
+    - Linguistic
+    - Mental
+  - type: CFCheck
+    defense: Will
+    skill: Diplomacy
+    basicSave: false
+  - type: CFDegreeEffects
+    success:
+    - !type:CFBonusEffect
+      stat: Perception
+      type: Status
+      value: -2
+      durationSeconds: 60
+    - !type:CFBonusEffect
+      stat: Will
+      type: Status
+      value: -2
+      durationSeconds: 60
+    - !type:CFGainPanacheEffect {}
+    criticalSuccess:
+    - !type:CFBonusEffect
+      stat: Perception
+      type: Status
+      value: -3
+      durationSeconds: 60
+    - !type:CFBonusEffect
+      stat: Will
+      type: Status
+      value: -3
+      durationSeconds: 60
+    - !type:CFGainPanacheEffect {}
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActDirtyTrick
+  name: Dirty Trick
+  description: A trick on an enemy in reach, Thievery against its Reflex DC. On a success it is clumsy 1 for 6 seconds, a minute on a critical success, and a Swashbuckler gains panache.
+  components:
+  - type: CFEffectAction
+  - type: CFTrait
+    traits:
+    - Attack
+    - Manipulate
+  - type: CFCheck
+    defense: Reflex
+    skill: Thievery
+    basicSave: false
+  - type: CFDegreeEffects
+    success:
+    - !type:CFApplyConditionEffect
+      condition: Clumsy
+      value: 1
+      durationSeconds: 6
+    - !type:CFGainPanacheEffect {}
+    criticalSuccess:
+    - !type:CFApplyConditionEffect
+      condition: Clumsy
+      value: 1
+      durationSeconds: 60
+    - !type:CFGainPanacheEffect {}
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActFascinatingPerformance
+  name: Fascinating Performance
+  description: Perform for an enemy within 30 feet, Performance against its Will DC. On a critical success it is fascinated for 6 seconds. On any success a Swashbuckler gains panache.
+  components:
+  - type: TargetAction
+    range: 6.25
+  - type: CFEffectAction
+  - type: CFTrait
+    traits:
+    - Concentrate
+    - Visual
+  - type: CFCheck
+    defense: Will
+    skill: Performance
+    basicSave: false
+  - type: CFDegreeEffects
+    success:
+    - !type:CFGainPanacheEffect {}
+    criticalSuccess:
+    - !type:CFApplyConditionEffect
+      condition: Fascinated
+      durationSeconds: 6
+    - !type:CFGainPanacheEffect {}
+
+# Investigator.
+- type: entity
+  parent: CFActivityTarget
+  id: CFActExpeditiousInspection
+  name: Expeditious Inspection
+  description: Recall Knowledge about a creature within 30 feet at no cost. Once every 10 minutes.
+  components:
+  - type: TargetAction
+    range: 6.25
+  - type: Action
+    useDelay: 600
+  - type: CFRadialSlot
+    group: Free
+  - type: CFEffectAction
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFRecallEffect
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActPointedQuestion
+  name: Pointed Question
+  description: Ask a creature within 30 feet a needling question, Diplomacy against its Will DC. On a success it is off-guard to you for 6 seconds.
+  components:
+  - type: TargetAction
+    range: 6.25
+  - type: CFEffectAction
+  - type: CFTrait
+    traits:
+    - Auditory
+    - Concentrate
+    - Linguistic
+    - Mental
+  - type: CFCheck
+    defense: Will
+    skill: Diplomacy
+    basicSave: false
+  - type: CFDegreeEffects
+    success:
+    - !type:CFOffGuardEffect
+      toUser: true
+    criticalSuccess:
+    - !type:CFOffGuardEffect
+      toUser: true
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActPersonOfInterest
+  name: Person of Interest
+  description: Pick a creature within 60 feet. For a minute, Devise a Stratagem against it costs no action. Once every 10 minutes.
+  components:
+  - type: TargetAction
+    range: 12.25
+  - type: Action
+    useDelay: 600
+  - type: CFEffectAction
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFPersonOfInterestEffect {}
+
+# Sorcerer: Bleed Out. Only within 6 seconds of blood magic.
+- type: entity
+  parent: CFActivityTarget
+  id: CFActBleedOut
+  name: Bleed Out
+  description: Within 6 seconds of your blood magic, a spell attack against a creature within 60 feet. On a hit it takes persistent bleed damage equal to the rank of the spell that set the blood magic off.
+  components:
+  - type: TargetAction
+    range: 12.25
+  - type: CFEffectAction
+    needsBloodMagic: true
+  - type: CFCheck
+    defense: ArmorClass
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFBleedOutEffect {}
+
+# Oracle: cursebound abilities. Each use raises the cursebound value by 1, and none can be used at the most.
+- type: entity
+  parent: CFActivityTarget
+  id: CFActWhispersOfWeakness
+  name: Whispers of Weakness
+  description: Cursebound. Recall Knowledge about a creature within 60 feet at no cost, and get +2 status to attack rolls for 6 seconds.
+  components:
+  - type: TargetAction
+    range: 12.25
+  - type: CFEffectAction
+    cursebound: true
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFRecallEffect
+    - !type:CFBonusEffect
+      stat: AttackRoll
+      value: 2
+      durationSeconds: 6
+      onUser: true
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActForetellHarm
+  name: Foretell Harm
+  description: Cursebound, free. Within 6 seconds of casting a damaging spell that is not a cantrip, a creature within 60 feet takes twice that spell's rank in damage of the same type.
+  components:
+  - type: TargetAction
+    range: 12.25
+  - type: CFRadialSlot
+    group: Free
+  - type: CFEffectAction
+    cursebound: true
+    needsDamagingSpell: true
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFForetellHarmEffect {}
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActOracularWarning
+  name: Oracular Warning
+  description: Cursebound, free. You and allies within 20 feet gain temporary Hit Points equal to half your level for a minute.
+  components:
+  - type: CFRadialSlot
+    group: Free
+  - type: CFEffectAction
+    cursebound: true
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 20
+    includeSelf: true
+    filter: Allies
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFTemporaryHpEffect
+      halfLevel: true
+      durationSeconds: 60
+
+# Thaumaturge.
+- type: entity
+  parent: CFActivityTarget
+  id: CFActSipChalice
+  name: Sip from the Chalice
+  description: You or an adjacent ally gain temporary Hit Points equal to your level, 3 at least, for 6 seconds. Once every 6 seconds.
+  components:
+  - type: Action
+    useDelay: 6
+  - type: EntityTargetAction
+    canTargetSelf: true
+    whitelist:
+      components:
+      - MobState
+    event: !type:CFActivityTargetEvent
+  - type: CFNeedsImplement
+    kind: Chalice
+  - type: CFEffectAction
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFTemporaryHpEffect
+      perLevel: 1
+      atLeast: 3
+      durationSeconds: 6
+
+- type: entity
+  parent: CFActFlingMagicBase
+  id: CFActFlingMagicBoostedFire
+  name: Fling Magic (boosted)
+  description: "The wand's stored energy: a creature within 60 feet takes 3d6 fire damage, basic Reflex against your class DC, and 1d6 more at levels 3 and 5. Costs 2 actions. Once every 12 seconds."
+  components:
+  - type: Action
+    useDelay: 12
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 3
+      die: 6
+      damageType: Fire
+      diceEveryLevels: 2
+
+- type: entity
+  parent: CFActFlingMagicBase
+  id: CFActFlingMagicBoostedCold
+  name: Fling Magic (boosted)
+  description: "The wand's stored energy: a creature within 60 feet takes 3d6 cold damage, basic Reflex against your class DC, and 1d6 more at levels 3 and 5. Costs 2 actions. Once every 12 seconds."
+  components:
+  - type: Action
+    useDelay: 12
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 3
+      die: 6
+      damageType: Cold
+      diceEveryLevels: 2
+
+- type: entity
+  parent: CFActFlingMagicBase
+  id: CFActFlingMagicBoostedElectricity
+  name: Fling Magic (boosted)
+  description: "The wand's stored energy: a creature within 60 feet takes 3d6 electricity damage, basic Reflex against your class DC, and 1d6 more at levels 3 and 5. Costs 2 actions. Once every 12 seconds."
+  components:
+  - type: Action
+    useDelay: 12
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 3
+      die: 6
+      damageType: Electricity
+      diceEveryLevels: 2
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActRootToLife
+  name: Root to Life
+  description: A dying creature beside you is stabilized.
+  components:
+  - type: EntityTargetAction
+    canTargetSelf: false
+    whitelist:
+      components:
+      - MobState
+    event: !type:CFActivityTargetEvent
+  - type: CFEffectAction
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFStabilizeEffect {}
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActDivineDisharmony
+  name: Divine Disharmony
+  description: Clashing holy symbols distract a creature within 60 feet, Intimidation against its Will DC. On a success it is off-guard to you for 6 seconds, 12 on a critical success.
+  components:
+  - type: TargetAction
+    range: 12.25
+  - type: CFEffectAction
+  - type: CFCheck
+    defense: Will
+    skill: Intimidation
+    basicSave: false
+  - type: CFDegreeEffects
+    success:
+    - !type:CFOffGuardEffect
+      toUser: true
+    criticalSuccess:
+    - !type:CFOffGuardEffect
+      toUser: true
+      durationSeconds: 12
+
+# Inventor feats. CFInventorSystem runs the ones with a component of their own.
+- type: entity
+  parent: CFActivityTarget
+  id: CFActTamper
+  name: Tamper
+  description: With a free hand, Crafting against the Reflex DC of an enemy in reach. Its held weapon takes -2 to attack and damage rolls, or with no weapon its armor leaves it off-guard and 10 feet slower. 6 seconds, a minute on a critical success. A critical failure burns you for your level.
+  components:
+  - type: CFTamperAction
+  - type: CFEffectAction
+    needsFreeHand: true
+  - type: CFTrait
+    traits:
+    - Manipulate
+  - type: CFCheck
+    defense: Reflex
+    skill: Crafting
+    basicSave: false
+  - type: CFDegreeEffects
+    criticalSuccess:
+    - !type:CFTamperEffect
+      durationSeconds: 60
+    success:
+    - !type:CFTamperEffect
+      durationSeconds: 6
+    criticalFailure:
+    - !type:CFTamperEffect
+      backfire: true
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActCollapseArmor
+  name: Collapse Armor
+  description: Your armor innovation comes off into your hand at once, or a collapsed one you hold unfolds onto you.
+  components:
+  - type: CFCollapseArmorAction
+  - type: CFTrait
+    traits:
+    - Manipulate
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActCollapseConstruct
+  name: Collapse Construct
+  description: Your construct innovation, beside you, folds into a case you carry. Use it again with the case to unfold it, with the Hit Points it had.
+  components:
+  - type: CFCollapseConstructAction
+  - type: CFTrait
+    traits:
+    - Manipulate
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActHaphazardRepair
+  name: Haphazard Repair
+  description: Repair your construct innovation, beside you, in a moment. Crafting against the DC of your level restores 10 Hit Points and 5 more per rank of Crafting, or 10 more per rank on a critical success. A critical failure deals 2d6 to it. An unstable action.
+  components:
+  - type: CFHaphazardRepairAction
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActOilFire
+  name: Oil Fire
+  description: Douse the foe you have grabbed in oil from your gauntlets and light it. Reflex against your class DC. It slips free on a success and takes 1 persistent fire damage, half your level on a failure, your level on a critical failure. An unstable action.
+  components:
+  - type: CFEffectAction
+    unstable: true
+    needsGrabbedFoe: true
+  - type: CFTrait
+    traits:
+    - Fire
+    - Manipulate
+  - type: CFCheck
+    defense: Reflex
+    dcSource: Class
+    basicSave: false
+  - type: CFDegreeEffects
+    criticalSuccess:
+    - !type:CFReleaseGrabEffect {}
+    success:
+    - !type:CFReleaseGrabEffect {}
+    - !type:CFDamageEffect
+      damageType: Fire
+      scaleByDegree: false
+      persistentFlat: 1
+    failure:
+    - !type:CFDamageEffect
+      damageType: Fire
+      scaleByDegree: false
+      persistentFlatPerLevel: 0.5
+    criticalFailure:
+    - !type:CFDamageEffect
+      damageType: Fire
+      scaleByDegree: false
+      persistentFlatPerLevel: 1
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSwitchConfiguration
+  name: Switch Configuration
+  description: Your held weapon innovation becomes its other form, with the same modification. Costs 2 actions.
+  components:
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFSwitchConfigurationAction
+  - type: CFTrait
+    traits:
+    - Manipulate
+
+# Guardian
+- type: entity
+  parent: CFActivityTarget
+  id: CFActFlyingTackle
+  name: Flying Tackle
+  description: Rush up to 25 feet at an enemy and Trip it. A success on the Athletics check is a critical success. Costs 2 actions. A flourish.
+  components:
+  - type: TargetAction
+    range: 6.5
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFFlourish
+  - type: CFEffectAction
+    closesFeet: 25
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFTripEffect
+      successIsCritical: true
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActShieldedAttrition
+  name: Shielded Attrition
+  description: "Raise your shield and draw every enemy within 10 feet: each spends its reaction, so none is left for your allies."
+  components:
+  - type: CFEffectAction
+    raisesShield: true
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFSpendEnemyReactionsEffect
+      feet: 10
+
+# Necromancer
+- type: entity
+  parent: CFActivityInstant
+  id: CFActConsumeThrall
+  name: Consume Thrall
+  description: Free, once a day, with every Focus Point spent. A thrall within 30 feet is destroyed and you regain 1 Focus Point.
+  components:
+  - type: CFRadialSlot
+    group: Free
+    tab: Focus
+  - type: CFDailyUses
+  - type: CFEffectAction
+    needsNoFocus: true
+    needsThrallFeet: 30
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFConsumeThrallEffect
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActOsteoArmaments
+  name: Osteo Armaments
+  description: Costs 1 action. A +1 striking weapon of bone and sinew appears in your hand, for an hour. Using this again destroys the last one.
+  components:
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-osteo-staff, tooltip: cf-mode-osteo-staff-desc }
+    - { value: 2, name: cf-mode-osteo-spear, tooltip: cf-mode-osteo-spear-desc }
+    - { value: 3, name: cf-mode-osteo-dagger, tooltip: cf-mode-osteo-dagger-desc }
+    - { value: 4, name: cf-mode-osteo-longsword, tooltip: cf-mode-osteo-longsword-desc }
+  - type: CFEffectAction
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFOsteoArmamentsEffect
+      weapons:
+        1: CFStaff
+        2: CFSpear
+        3: CFDagger
+        4: CFLongsword
+
+# Animist
+- type: entity
+  parent: CFActivityInstant
+  id: CFActRelinquishControl
+  name: Relinquish Control
+  description: Costs 1 action. Your apparition takes over for 6 seconds, for a +4 status bonus to saves against mental effects. The rules make it free and keep you to a few actions meanwhile.
+  components:
+  - type: CFEffectAction
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: Saves
+      type: Status
+      value: 4
+      trait: Mental
+      durationSeconds: 6
+
+# Exemplar
+- type: entity
+  parent: CFActivityTarget
+  id: CFActVowOfMortalDefiance
+  name: Vow of Mortal Defiance
+  description: Costs 1 action. Swear to defeat a holy or unholy creature within 60 feet. For 10 minutes each of your hits on it deals 1d6 spirit damage more. Once every 10 minutes.
+  components:
+  - type: Action
+    useDelay: 600
+  - type: TargetAction
+    range: 12.25
+  - type: CFTargeting
+    rangeFeet: 60
+    targetTraits: [ Holy, Unholy ]
+  - type: CFEffectAction
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFMarkEffect
+      damageDie: 6
+      durationSeconds: 600
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActLightningSwap
+  name: Lightning Swap
+  description: Costs 1 action. What is in your hands goes into your backpack, and up to two weapons, or a shield and a weapon, come off your belt, back and neck into them. A flourish.
+  components:
+  - type: CFFlourish
+  - type: CFEffectAction
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFLightningSwapEffect

@@ -34,6 +34,12 @@ public enum CFOptionChoiceKind : byte
     /// deity's, and <see cref="CFOptionChoice.AnyDomain"/> offers them all.
     /// </summary>
     Domain,
+
+    /// <summary>
+    /// One of <see cref="CFOptionChoice.Options"/>, a plain list of names (a Witch's lesson or armament). A grant such as
+    /// <c>CFGrantChosen</c> reads the pick. Each needs a <c>cf-pick-*</c> name in the locale.
+    /// </summary>
+    Named,
 }
 
 /// <summary>
@@ -84,6 +90,22 @@ public sealed partial class CFOptionChoice
     /// <summary>A <see cref="CFOptionChoiceKind.Feat"/> choice only offers feats with this trait (Experimental Spellshaping's spellshape feat).</summary>
     [DataField]
     public string? FeatTrait;
+
+    /// <summary>A <see cref="CFOptionChoiceKind.Feat"/> choice only offers these feats (Voice of Nature). Empty means any.</summary>
+    [DataField]
+    public List<ProtoId<CFFeatPrototype>> Feats = new();
+
+    /// <summary>
+    /// A <see cref="CFOptionChoiceKind.Feat"/> choice offers feats of a subclass option the build does not have, and the
+    /// build then counts as having that option for feats that ask for it (Order Explorer). Feats of its own option are
+    /// left out. See <see cref="CFClassChoices.Joined"/>.
+    /// </summary>
+    [DataField]
+    public bool JoinsSubclass;
+
+    /// <summary>What a <see cref="CFOptionChoiceKind.Named"/> choice can be answered with.</summary>
+    [DataField]
+    public List<string> Options = new();
 
     /// <summary>A <see cref="CFOptionChoiceKind.Domain"/> choice offers every domain, not only the deity's (Splinter Faith).</summary>
     [DataField]

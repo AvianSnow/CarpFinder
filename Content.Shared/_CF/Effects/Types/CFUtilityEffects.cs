@@ -41,9 +41,13 @@ public sealed partial class CFForcedMovementEffect : CFEffect
     [DataField]
     public bool Pull;
 
+    /// <summary>Only for these modes of the source's <c>CFModeChoice</c>. Empty means every mode.</summary>
+    [DataField]
+    public List<byte> OnlyModes = new();
+
     public override void Apply(IEntityManager entities, CFEffectArgs args)
     {
-        if (args.Target is { } target && target != args.User)
+        if (args.Target is { } target && target != args.User && args.ModeFits(OnlyModes))
             entities.System<CFConditionSystem>().Push(args.User, target, Feet, Pull);
     }
 }
@@ -83,7 +87,9 @@ public sealed partial class CFLeapEffect : CFEffect
 
     public override void Apply(IEntityManager entities, CFEffectArgs args)
     {
-        entities.System<Content.Shared.CF.Actions.CFActivitySystem>().LeapBy(args.User, Feet / CFMelee.FeetPerTile);
+        // Leap the Falls: an Exemplar with its spark in a body ikon jumps 5 feet further.
+        var feet = Feet + entities.System<CFIkonSystem>().LeapBonusFeet(args.User);
+        entities.System<Content.Shared.CF.Actions.CFActivitySystem>().LeapBy(args.User, feet / CFMelee.FeetPerTile);
     }
 }
 
@@ -118,13 +124,21 @@ public sealed partial class CFGrabEffect : CFEffect
 /// </summary>
 public sealed partial class CFTripEffect : CFEffect
 {
+    /// <summary>A success counts as a critical success (Flying Tackle).</summary>
+    [DataField]
+    public bool SuccessIsCritical;
+
     public override void Apply(IEntityManager entities, CFEffectArgs args)
     {
         if (args.Target is not { } target || target == args.User)
             return;
 
         var conditions = entities.System<CFConditionSystem>();
-        switch (conditions.RollSkill(args.User, target, "Athletics", Content.Shared.CF.Preferences.CFAbility.Strength, Content.Shared.CF.Checks.CFDefenseType.Reflex, attackTrait: true))
+        var degree = conditions.RollSkill(args.User, target, "Athletics", Content.Shared.CF.Preferences.CFAbility.Strength, Content.Shared.CF.Checks.CFDefenseType.Reflex, attackTrait: true);
+        if (SuccessIsCritical && degree == Content.Shared.CF.Checks.CFDegree.Success)
+            degree = Content.Shared.CF.Checks.CFDegree.CriticalSuccess;
+
+        switch (degree)
         {
             case Content.Shared.CF.Checks.CFDegree.CriticalSuccess:
                 conditions.KnockProne(target);
@@ -159,10 +173,29 @@ public sealed partial class CFSpawnEffect : CFEffect
     [DataField]
     public CFEffectAnchor At = CFEffectAnchor.Target;
 
+    [DataField]
+    public int Count = 1;
+
+    /// <summary>One more for each step the source is heightened (Cornucopia).</summary>
+    [DataField]
+    public int HeightenCount;
+
+    /// <summary>Goes into the user's free hand, and stays where it appeared when there is none.</summary>
+    [DataField]
+    public bool ToHand;
+
     public override void Apply(IEntityManager entities, CFEffectArgs args)
     {
-        if (CFEffectAnchors.Resolve(entities, args, At) is { } coords)
-            entities.SpawnEntity(Prototype, coords);
+        if (CFEffectAnchors.Resolve(entities, args, At) is not { } coords)
+            return;
+
+        var count = Count + HeightenCount * args.HeightenSteps;
+        for (var i = 0; i < count; i++)
+        {
+            var spawned = entities.SpawnAttachedTo(Prototype, coords);
+            if (ToHand)
+                entities.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(args.User, spawned, animate: false);
+        }
     }
 }
 

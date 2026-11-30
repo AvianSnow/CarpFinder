@@ -32,12 +32,23 @@ public sealed partial class CFEffectSystem
     /// <summary>What Sorcerous Potency adds to a spell cast from a slot: its rank. Cantrips and focus spells get nothing.</summary>
     public int PotencyBonus(CFEffectArgs args)
     {
-        return CompOrNull<CFCombatOptionsComponent>(args.User)?.SorcerousPotency == true
-               && TryComp(args.Source, out CFSpellComponent? spell)
-               && !spell.Focus
-               && spell.Rank > 0
-            ? spell.ResolvedRank
-            : 0;
+        if (!TryComp(args.Source, out CFSpellComponent? spell))
+            return 0;
+
+        if (CompOrNull<CFCombatOptionsComponent>(args.User)?.SorcerousPotency == true && !spell.Focus && spell.Rank > 0)
+            return spell.ResolvedRank;
+
+        // Channeler's Stance: an apparition spell or a vessel spell deals, or heals, its rank more. A vessel spell is a focus
+        // spell, so its rank is the one focus spells are heightened to.
+        if (_stances.Current(args.User) is { Channeler: true }
+            && (spell.Focus || CompOrNull<Content.Shared.CF.Character.CFSpellbookComponent>(args.User)?.ApparitionSpells.Contains(spell.Spell) == true))
+        {
+            return spell.ResolvedRank > 0
+                ? spell.ResolvedRank
+                : CFCasting.CantripRank(CompOrNull<CFCombatantComponent>(args.User)?.Level ?? 1);
+        }
+
+        return 0;
     }
 
     /// <summary>What the cast behind these effects is amped with, or null.</summary>
@@ -129,7 +140,7 @@ public sealed partial class CFEffectSystem
         {
             combat.CurrentHp = Math.Max(0, combat.CurrentHp - amount);
             Dirty(target, combat);
-            var damaged = new CFDamagedEvent(user, amount);
+            var damaged = new CFDamagedEvent(user, amount, damageType);
             RaiseLocalEvent(target, ref damaged);
         }
 
@@ -164,8 +175,12 @@ public sealed partial class CFEffectSystem
         if (voidEnergy ? !HasComp<CFVoidHealingComponent>(target) : HasComp<CFVoidHealingComponent>(target) || CompOrNull<CFTraitComponent>(target)?.HasTrait("Construct") == true)
             return;
 
-        // Touch of Undeath: vitality heals only half.
-        if (!voidEnergy && _conditions.Value(target, CFConditionKind.HealingHalved) > 0)
+        // Red-Gold Mortality: the contradictory energies let nothing through.
+        if (_conditions.Value(target, CFConditionKind.HealingBlocked) > 0)
+            return;
+
+        // Touch of Undeath: vitality heals only half. Red-Gold Mortality halves healing of either kind.
+        if (!voidEnergy && _conditions.Value(target, CFConditionKind.HealingHalved) > 0 || voidEnergy && _conditions.Value(target, CFConditionKind.HealingHalved) > 1)
             amount = Math.Max(1, amount / 2);
 
         _dying.RestoreHitPoints(target, amount, user, voidEnergy);

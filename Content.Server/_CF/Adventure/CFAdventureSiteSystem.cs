@@ -106,7 +106,32 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         light.AmbientLightColor = site.Light;
         Dirty(map, light);
 
-        var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(site.Layout), map, grid, Vector2i.Zero, seed);
+        var layout = await GenerateOn(site, (map, grid), Vector2i.Zero, null, partyLevel, partySize, seed);
+        if (layout is not { } built)
+        {
+            Del(map);
+            return null;
+        }
+
+        return _maps.GridTileToLocal(map, grid, built.Entrance);
+    }
+
+    /// <summary>
+    /// Builds a site onto a grid that already exists, around <paramref name="position"/>, such as a planet's ground.
+    /// With an <paramref name="approach"/>, the entrance is the floor tile nearest it and the wall is left open there,
+    /// so a party walking in from that point gets inside. Without one, the entrance is anywhere and the wall is closed.
+    /// Returns null if the layout came out too small; the caller then throws the map away.
+    /// </summary>
+    public async Task<CFSiteLayout?> GenerateOn(
+        CFAdventureSitePrototype site,
+        Entity<MapGridComponent> grid,
+        Vector2i position,
+        Vector2i? approach,
+        int partyLevel,
+        int partySize,
+        int seed)
+    {
+        var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(site.Layout), grid, grid.Comp, position, seed);
 
         var floor = new HashSet<Vector2i>();
         foreach (var dungeon in dungeons)
@@ -118,12 +143,30 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         if (walkable.Count < MinimumTiles)
         {
             Log.Warning($"Adventure site {site.ID} came out with {walkable.Count} walkable tiles.");
-            Del(map);
             return null;
         }
 
-        WallIn(map, grid, site, floor);
-        return Populate(site, (map, grid), walkable, partyLevel, partySize);
+        var entrance = approach is { } from ? Nearest(walkable, from) : _random.Pick(walkable.ToList());
+        var bounds = WallIn(grid, grid.Comp, site, floor, approach is null ? null : entrance, approach);
+        var deepest = Populate(site, grid, walkable, entrance, partyLevel, partySize);
+        return new CFSiteLayout(entrance, deepest, bounds);
+    }
+
+    private static Vector2i Nearest(HashSet<Vector2i> tiles, Vector2i point)
+    {
+        var best = point;
+        var bestDistance = int.MaxValue;
+        foreach (var tile in tiles)
+        {
+            var distance = DistanceSquared(tile, point);
+            if (distance < bestDistance)
+            {
+                best = tile;
+                bestDistance = distance;
+            }
+        }
+
+        return best;
     }
 
     /// <summary>The biggest connected patch of floor. Noise layouts can leave islands nobody can reach.</summary>
@@ -158,8 +201,18 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         return best;
     }
 
-    /// <summary>Puts a floor and a wall on every empty tile that touches the floor, so nobody walks off the edge.</summary>
-    private void WallIn(EntityUid map, MapGridComponent grid, CFAdventureSitePrototype site, HashSet<Vector2i> floor)
+    /// <summary>
+    /// Puts a floor and a wall on every empty tile that touches the floor, so nobody walks off the edge.
+    /// With a <paramref name="door"/>, the edge tiles beside it on the side facing <paramref name="approach"/>
+    /// get floor and no wall, which is the way in. Returns the tiles the site covers, wall included.
+    /// </summary>
+    private Box2i WallIn(
+        EntityUid map,
+        MapGridComponent grid,
+        CFAdventureSitePrototype site,
+        HashSet<Vector2i> floor,
+        Vector2i? door = null,
+        Vector2i? approach = null)
     {
         var edge = new HashSet<Vector2i>();
         foreach (var tile in floor)
@@ -173,11 +226,33 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
 
         var ground = _maps.GetTileRef(map, grid, floor.First()).Tile;
+        var bounds = new Box2i(edge.First(), edge.First());
         foreach (var tile in edge)
         {
+            bounds = bounds.Union(new Box2i(tile, tile + Vector2i.One));
             _maps.SetTile(map, grid, tile, ground);
+            if (door is { } inside && approach is { } outside && IsDoorway(tile, inside, outside))
+                continue;
+
             SpawnAtPosition(site.Wall, _maps.GridTileToLocal(map, grid, tile));
         }
+
+        return bounds;
+    }
+
+    private static int DistanceSquared(Vector2i a, Vector2i b)
+    {
+        var x = a.X - b.X;
+        var y = a.Y - b.Y;
+        return x * x + y * y;
+    }
+
+    /// <summary>An edge tile next to the entrance, no farther from the approach than the entrance is.</summary>
+    private static bool IsDoorway(Vector2i tile, Vector2i entrance, Vector2i approach)
+    {
+        var step = tile - entrance;
+        return Math.Abs(step.X) <= 1 && Math.Abs(step.Y) <= 1
+            && DistanceSquared(tile, approach) <= DistanceSquared(entrance, approach);
     }
 
     /// <summary>Tiles in order of walking distance from <paramref name="start"/>.</summary>
@@ -201,15 +276,15 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         return order;
     }
 
-    /// <summary>Places every encounter, hazard and treasure, and returns the entrance.</summary>
-    public EntityCoordinates Populate(
+    /// <summary>Places every encounter, hazard and treasure, and returns the deepest tile: the farthest walk from the entrance.</summary>
+    public Vector2i Populate(
         CFAdventureSitePrototype site,
         Entity<MapGridComponent> grid,
         HashSet<Vector2i> walkable,
+        Vector2i entrance,
         int partyLevel,
         int partySize)
     {
-        var entrance = _random.Pick(walkable.ToList());
         var order = ByDistance(walkable, entrance);
 
         // Encounters spread out along the walk, so the last one on the list is the deepest.
@@ -235,7 +310,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             SpawnAtPosition(_random.Pick(hazards), _maps.GridTileToLocal(grid, grid.Comp, tile));
         }
 
-        return _maps.GridTileToLocal(grid, grid.Comp, entrance);
+        return order[^1];
     }
 
     private List<EntProtoId> HazardsFor(CFAdventureSitePrototype site, int partyLevel)
@@ -296,3 +371,6 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             _stacks.SpawnMultipleAtPosition(new ProtoId<StackPrototype>("CFGoldCoin"), gold, coordinates);
     }
 }
+
+/// <summary>Where a generated site came out: its entrance, its deepest tile, and the tiles it covers, wall included.</summary>
+public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, Box2i Bounds);

@@ -206,6 +206,17 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         Dirty(mob, senses);
     }
 
+    /// <summary>Darkvision for as long as a Rage lasts. Ending it puts back low-light vision, or none.</summary>
+    public void SetRageVision(EntityUid mob, bool on)
+    {
+        if (on)
+            SetVision(mob, DarkvisionColor);
+        else if (CompOrNull<CFSensesComponent>(mob)?.LowLightVision == true)
+            SetVision(mob, LowLightColor);
+        else
+            RemComp<NightVisionComponent>(mob);
+    }
+
     private void SetVision(EntityUid mob, Color color)
     {
         var vision = EnsureComp<NightVisionComponent>(mob);
@@ -237,6 +248,13 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
 
     public void GrantFocusSpell(EntityUid mob, ProtoId<CFSpellPrototype> spell)
     {
+        // The same spell from a second option adds no second Focus Point (Order Magic after the Untamed Form feat).
+        foreach (var existing in _actions.GetActions(mob))
+        {
+            if (MetaData(existing).EntityPrototype?.ID == "CF" + spell.Id)
+                return;
+        }
+
         GrantSpell(mob, spell);
         var book = EnsureComp<CFSpellbookComponent>(mob);
         book.FocusPoints = Math.Min(CFFocusSystem.MaxFocusPoints, book.FocusPoints + 1);
@@ -278,6 +296,10 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
 
                 continue;
             }
+
+            // Read by the grant that asked for it, such as CFGrantChosen.
+            if (pick.Value.StartsWith(CFOptionChoices.NamedPrefix, StringComparison.Ordinal))
+                continue;
 
             if (_prototypes.HasIndex<CFSpellPrototype>(pick.Value))
             {
@@ -373,6 +395,11 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
     /// <summary>The id a grant's source stores its option picks under: <c>heritage:X</c> and <c>feat:X</c> are <c>X</c>.</summary>
     public static string PickSource(string source)
     {
+        // A class feature's grants run as class:Fighter:3:Name, and its picks are kept as class:Fighter:Name.
+        var parts = source.Split(':');
+        if (parts.Length >= 4 && parts[0] == "class" && int.TryParse(parts[2], out _))
+            return $"class:{parts[1]}:{string.Join(':', parts[3..])}";
+
         foreach (var prefix in new[] { "heritage:", "feat:", "choice:", "ancestry:", "background:" })
         {
             if (source.StartsWith(prefix, StringComparison.Ordinal))
@@ -481,6 +508,36 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.HeftyHauler:
                 options.HeftyHauler = true;
                 break;
+            case CFCombatOption.QuickJump:
+                options.QuickJump = true;
+                break;
+            case CFCombatOption.PowerfulLeap:
+                options.PowerfulLeap = true;
+                break;
+            case CFCombatOption.IntimidatingGlare:
+                options.IntimidatingGlare = true;
+                break;
+            case CFCombatOption.Pickpocket:
+                options.Pickpocket = true;
+                break;
+            case CFCombatOption.Forager:
+                options.Forager = true;
+                break;
+            case CFCombatOption.QuickRepair:
+                options.QuickRepair = true;
+                break;
+            case CFCombatOption.AcrobaticPerformer:
+                options.AcrobaticPerformer = true;
+                break;
+            case CFCombatOption.RobustRecovery:
+                options.RobustRecovery = true;
+                break;
+            case CFCombatOption.NaturalMedicine:
+                options.NaturalMedicine = true;
+                break;
+            case CFCombatOption.ContinualRecovery:
+                options.ContinualRecovery = true;
+                break;
             case CFCombatOption.NineLives:
                 options.NineLives = true;
                 break;
@@ -547,8 +604,110 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.DirectedChannel:
                 options.DirectedChannel = true;
                 break;
+            case CFCombatOption.PanacheDisarm:
+                options.PanacheDisarm = true;
+                break;
+            case CFCombatOption.PanacheDiversion:
+                options.PanacheDiversion = true;
+                break;
+            case CFCombatOption.FlyingBlade:
+                options.FlyingBlade = true;
+                break;
+            case CFCombatOption.InstantBackup:
+                options.InstantBackup = true;
+                break;
+            case CFCombatOption.CrossbowCrackShot:
+                options.CrossbowCrackShot = true;
+                break;
+            case CFCombatOption.SwordAndPistol:
+                options.SwordAndPistol = true;
+                break;
+            case CFCombatOption.DualWeaponReload:
+                options.DualWeaponReload = true;
+                break;
+            case CFCombatOption.TakedownExpert:
+                options.TakedownExpert = true;
+                break;
+            case CFCombatOption.SharedStratagem:
+                options.SharedStratagem = true;
+                break;
+            case CFCombatOption.KeenRecollection:
+                options.KeenRecollection = true;
+                break;
+            case CFCombatOption.ForensicMedicine:
+                options.ForensicMedicine = true;
+                break;
+            case CFCombatOption.BomberField:
+                options.BomberField = true;
+                break;
+            case CFCombatOption.ToxicologistField:
+                options.ToxicologistField = true;
+                break;
+            case CFCombatOption.ChirurgeonField:
+                options.ChirurgeonField = true;
+                break;
+            case CFCombatOption.FarLobber:
+                options.FarLobber = true;
+                break;
+            case CFCombatOption.EnduringAlchemy:
+                options.EnduringAlchemy = true;
+                break;
+            case CFCombatOption.InexorableIron:
+                options.InexorableIron = true;
+                break;
+            case CFCombatOption.LaughingShadow:
+                options.LaughingShadow = true;
+                break;
+            case CFCombatOption.BurningCascade:
+                options.BurningCascade = true;
+                break;
+            case CFCombatOption.EsotericWarden:
+                options.EsotericWarden = true;
+                break;
+            case CFCombatOption.DiverseLore:
+                options.DiverseLore = true;
+                break;
+            case CFCombatOption.EsotericLore:
+                options.EsotericLore = true;
+                break;
+            case CFCombatOption.Cruelty:
+                options.Cruelty = true;
+                break;
+            case CFCombatOption.BlessedShield:
+                options.BlessedShield = true;
+                break;
             case CFCombatOption.VersatilePerformance:
                 options.VersatilePerformance = true;
+                break;
+            case CFCombatOption.MedicineWithIntelligence:
+                options.MedicineWithIntelligence = true;
+                break;
+            case CFCombatOption.ShieldedRecovery:
+                options.ShieldedRecovery = true;
+                break;
+            case CFCombatOption.ArmorRegimentTraining:
+                options.ArmorRegimentTraining = true;
+                break;
+            case CFCombatOption.ObservationalAnalysis:
+                options.ObservationalAnalysis = true;
+                break;
+            case CFCombatOption.RapidAssessment:
+                options.RapidAssessment = true;
+                break;
+            case CFCombatOption.Bodyguard:
+                options.Bodyguard = true;
+                break;
+            case CFCombatOption.MasteryOfLifeAndDeath:
+                options.MasteryOfLifeAndDeath = true;
+                break;
+            case CFCombatOption.InvertHarm:
+                options.InvertHarm = true;
+                break;
+            case CFCombatOption.OverwhelmingHarm:
+                options.OverwhelmingHarm = true;
+                break;
+            case CFCombatOption.ChanneledProtection:
+                options.ChanneledProtection = true;
                 break;
             case CFCombatOption.ViciousSwing:
                 options.ViciousSwing = true;

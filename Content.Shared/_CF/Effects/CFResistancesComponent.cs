@@ -23,6 +23,13 @@ public sealed partial class CFActiveResistance
     [DataField]
     public int Amount;
 
+    /// <summary>Every damage type but those in <see cref="Except"/>, as an incorporeal creature resists. <see cref="DamageType"/> is ignored.</summary>
+    [DataField]
+    public bool All;
+
+    [DataField]
+    public List<ProtoId<CFDamageTypePrototype>> Except = new();
+
     /// <summary>True for a weakness: the amount is added to damage of that type.</summary>
     [DataField]
     public bool Weakness;
@@ -30,6 +37,10 @@ public sealed partial class CFActiveResistance
     /// <summary>At least half the creature's level, minimum 1, read when damage lands.</summary>
     [DataField]
     public bool HalfLevel;
+
+    /// <summary>The whole level instead, while the creature's Psyche is Unleashed (Mental Buffer).</summary>
+    [DataField]
+    public bool LevelWhileUnleashed;
 
     /// <summary>Zero means it never ends: a creature's printed resistances and immunities, and character options.</summary>
     [DataField]

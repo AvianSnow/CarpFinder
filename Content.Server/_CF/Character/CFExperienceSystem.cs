@@ -57,6 +57,18 @@ public sealed partial class CFExperienceSystem : EntitySystem
                 members.Add(uid);
         }
 
+        return AwardGroup(members, amount);
+    }
+
+    /// <summary>
+    /// Awards every character in a group, such as those who cleared an adventure. A character behind the group's
+    /// highest level gains double. Returns how many gained XP, and how many of those were behind.
+    /// </summary>
+    public (int Count, int Behind) AwardGroup(IReadOnlyList<EntityUid> members, int amount)
+    {
+        if (amount <= 0)
+            return (0, 0);
+
         var partyLevel = 1;
         foreach (var uid in members)
             partyLevel = Math.Max(partyLevel, Comp<CFCombatantComponent>(uid).Level);

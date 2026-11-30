@@ -26,9 +26,6 @@
   - type: InputMover
   - type: MobMover
   # MobBaseKobold is the first parent, so its stock HTN would win without this.
-  - type: HTN
-    rootTask:
-      task: CFGOAPCompound
   - type: NpcFactionMember
     factions:
     - SimpleHostile
@@ -52,6 +49,8 @@
     prioritized: true
     noiseAmount: 0
     lightingColor: "#9BB6FF30"
+  - type: CFSenses
+    darkvision: true
   - type: CFCombatant
     level: 2
     armorClass: 18
