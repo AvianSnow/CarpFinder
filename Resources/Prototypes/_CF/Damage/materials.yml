@@ -88,3 +88,13 @@
   brokenThreshold: 5
   damageModifierSets: []
   damageContainers: []
+
+# The crystal at the end of an adventure. Tough enough to take a few blows, not so tough a level 1 party cannot break it.
+- type: cfMaterial
+  id: DungeonCore
+  name: cf-material-dungeon-core
+  hardness: 3
+  hitPoints: 30
+  brokenThreshold: 15
+  damageModifierSets: []
+  damageContainers: []

@@ -25,6 +25,7 @@ cf-combat-stabilize-dead = They're dead. Stabilize won't help — you need Raise
 
 cf-material-cloth = Cloth / Paper
 cf-material-hazard = Simple hazard
+cf-material-dungeon-core = Dungeon core crystal
 cf-material-thin-glass = Thin Wood / Glass
 cf-material-wood = Wood / Leather
 cf-material-stone = Stone
