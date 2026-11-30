@@ -8,6 +8,8 @@ Each level is a whole map. A `CFZMapNetwork` entity in nullspace holds them by i
 
 A station gets its stack from `CFStationZLevels` (`mapsBelow`, `mapsAbove`, `zLevelsComponentOverrides`), built on `StationPostInitEvent` by the server `CFZLevelsSystem`. A level that is a planet map (map entity with a grid) is added to the station as a grid. `Resources/Prototypes/_CF/ZLevels/test_map.yml` is the example.
 
+An adventure the airship navigator loads is no station, so `CFStationZLevels` never runs for it. A player-made `adventure` lists its other floors in `mapsAbove` and `mapsBelow` instead (`Resources/Prototypes/_CF/Adventure/adventures.yml`), and `CFPlanetSystem.LinkLevels` loads them and links them with the ground into a network of their own. `CFPlanetSystem.DeleteDestination` deletes every floor when the airship goes home. Test: `CFAirshipVoyageTest.AMultiFloorAdventureLinksItsFloorsAndDeletesThemAll`.
+
 ## Where things are
 
 Everything is under `_CF/ZLevels/` on each side.

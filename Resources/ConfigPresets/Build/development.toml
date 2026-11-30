@@ -34,7 +34,8 @@ preload = false
 expedition_cooldown = 30.0
 
 [shuttle]
-grid_fill = false
+# CarpFinder: on, so a station's GridSpawn puts its ship beside it (CFSkyStation)
+grid_fill = true
 auto_call_time = 0
 emergency = false
 arrivals = false

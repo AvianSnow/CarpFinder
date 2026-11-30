@@ -1,0 +1,313 @@
+using System.Numerics;
+using System.Threading.Tasks;
+using Content.Server.CF.Outdoors;
+using Content.Server.CF.ZLevels.Core;
+using Content.Server.Parallax;
+using Content.Shared.CF.Adventure;
+using Content.Shared.Maps;
+using Robust.Shared.EntitySerialization;
+using Robust.Shared.EntitySerialization.Systems;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
+using Robust.Shared.Utility;
+
+namespace Content.Server.CF.Adventure;
+
+/// <summary>
+/// Builds a planet for an airship to land on: a map whose ground is a biome, a clear landing pad in the middle,
+/// and an adventure site some way off, its encounters set for the level the crew picked.
+/// A planet is a map-grid, so stock switches an airship that lands on it off until it jumps away again.
+/// </summary>
+public sealed partial class CFPlanetSystem : EntitySystem
+{
+    /// <summary>The radius of the cleared landing pad, in tiles. The airship lands at its middle.</summary>
+    public const int LandingRadius = 24;
+
+    /// <summary>What a random adventure puts at its deepest point.</summary>
+    public static readonly EntProtoId DungeonCore = "CFDungeonCore";
+
+    /// <summary>Half the width of the ground cleared around the road, in tiles.</summary>
+    private const float PathHalfWidth = 2.5f;
+
+    /// <summary>The road is this many tiles either side of its middle: 1 makes it three wide.</summary>
+    private const int RoadHalfWidth = 1;
+
+    /// <summary>The tile of the road from the landing pad to the site's entrance.</summary>
+    private static readonly ProtoId<ContentTileDefinition> Road = "CFFloorCobblestone";
+
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private BiomeSystem _biome = default!;
+    [Dependency] private CFAdventureSiteSystem _sites = default!;
+    [Dependency] private CFOutdoorsSystem _outdoors = default!;
+    [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private MapLoaderSystem _loader = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private CFZLevelsSystem _zLevels = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
+
+    /// <summary>
+    /// Loads a player-made adventure's map. On a map whose ground is the map itself (a planet), the airship lands at
+    /// the map's <see cref="CFAirshipLandingComponent"/> marker, or else the adventure's <c>landing</c> point.
+    /// On a sky map with islands it arrives beside the largest island. Returns null if the file does not load.
+    /// </summary>
+    public CFDestination? LoadMade(CFAdventurePrototype adventure)
+    {
+        if (adventure.Map is not { } path)
+            return null;
+
+        var options = new DeserializationOptions { InitializeMaps = true };
+        if (!_loader.TryLoadMap(path, out var loaded, out var grids, options))
+        {
+            Log.Error($"Adventure {adventure.ID} could not load {path}.");
+            return null;
+        }
+
+        var map = loaded.Value.Owner;
+        _maps.SetPaused(map, false);
+
+        // A gameMap's station links its levels at round start (CFStationZLevels). An adventure is no station,
+        // so its levels are loaded and linked here, the same way.
+        EntityUid? network = null;
+        if (adventure.MapsAbove.Count > 0 || adventure.MapsBelow.Count > 0)
+        {
+            network = LinkLevels(adventure, map);
+            if (network == null)
+            {
+                Del(map);
+                return null;
+            }
+        }
+
+        var landings = EntityQueryEnumerator<CFAirshipLandingComponent, TransformComponent>();
+        while (landings.MoveNext(out _, out _, out var xform))
+        {
+            if (xform.MapUid == map)
+                return new CFDestination(map, xform.Coordinates, null, network);
+        }
+
+        if (HasComp<MapGridComponent>(map))
+            return new CFDestination(map, new EntityCoordinates(map, adventure.Landing), null, network);
+
+        EntityUid? largest = null;
+        var area = -1f;
+        foreach (var grid in grids)
+        {
+            var size = grid.Comp.LocalAABB.Size.X * grid.Comp.LocalAABB.Size.Y;
+            if (size > area)
+            {
+                largest = grid;
+                area = size;
+            }
+        }
+
+        if (largest == null)
+        {
+            Log.Error($"Adventure {adventure.ID}'s map {path} has no ground to arrive at.");
+            DeleteDestination(map, network);
+            return null;
+        }
+
+        return new CFDestination(map, null, largest, network);
+    }
+
+    /// <summary>
+    /// Loads an adventure's floors above and below its ground and links all of them into one z-network,
+    /// with the ground at depth 0. Returns the network, or null with everything it loaded deleted.
+    /// </summary>
+    private EntityUid? LinkLevels(CFAdventurePrototype adventure, EntityUid ground)
+    {
+        var levels = new Dictionary<EntityUid, int> { { ground, 0 } };
+        var options = new DeserializationOptions { InitializeMaps = true };
+        var name = Name(ground);
+
+        bool Load(ResPath path, int depth)
+        {
+            if (!_loader.TryLoadMap(path, out var level, out _, options))
+            {
+                Log.Error($"Adventure {adventure.ID} could not load its level {depth}, {path}.");
+                return false;
+            }
+
+            _maps.SetPaused(level.Value.Owner, false);
+            _meta.SetEntityName(level.Value.Owner, $"{name} [{depth}]");
+            levels.Add(level.Value.Owner, depth);
+            return true;
+        }
+
+        var ok = true;
+        var below = -adventure.MapsBelow.Count;
+        foreach (var path in adventure.MapsBelow)
+        {
+            ok &= Load(path, below++);
+        }
+
+        var above = 1;
+        foreach (var path in adventure.MapsAbove)
+        {
+            ok &= Load(path, above++);
+        }
+
+        var network = _zLevels.CreateMapNetwork();
+        _meta.SetEntityName(network, $"Adventure z-network: {adventure.ID}");
+        if (ok && _zLevels.TryAddMapsIntoNetwork(network, levels))
+            return network;
+
+        Log.Error($"Adventure {adventure.ID}'s levels could not be linked.");
+        foreach (var level in levels.Keys)
+        {
+            if (level != ground)
+                Del(level);
+        }
+
+        Del(network);
+        return null;
+    }
+
+    /// <summary>Deletes an adventure's map, and every other level of its z-network if it has one.</summary>
+    public void DeleteDestination(EntityUid map, EntityUid? network)
+    {
+        if (network is { } linked && !TerminatingOrDeleted(linked))
+            _zLevels.DeleteMapNetwork(linked);
+        else if (!TerminatingOrDeleted(map))
+            QueueDel(map);
+    }
+
+    /// <summary>
+    /// Removes everything anchored to the ground under an airship that has just set down on a map-grid, and one tile
+    /// around it: the hull crushes rocks and plants as it lands. Mobs and loose items are left alone.
+    /// </summary>
+    public void ClearLanding(EntityUid airship, EntityUid map)
+    {
+        if (!TryComp(map, out MapGridComponent? ground) || !TryComp(airship, out MapGridComponent? hull))
+            return;
+
+        var matrix = _transform.GetWorldMatrix(airship);
+        var under = new HashSet<Vector2i>();
+        var tiles = _maps.GetAllTiles(airship, hull);
+        while (tiles.MoveNext(out var tile))
+        {
+            var centre = Vector2.Transform(new Vector2(tile!.Value.GridIndices.X + 0.5f, tile.Value.GridIndices.Y + 0.5f), matrix);
+            var below = _maps.WorldToTile(map, ground, centre);
+            for (var x = -1; x <= 1; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                {
+                    under.Add(below + new Vector2i(x, y));
+                }
+            }
+        }
+
+        var crushed = new List<EntityUid>();
+        foreach (var index in under)
+        {
+            var anchored = _maps.GetAnchoredEntitiesEnumerator(map, ground, index);
+            while (anchored.MoveNext(out var uid))
+            {
+                crushed.Add(uid.Value);
+            }
+        }
+
+        foreach (var uid in crushed)
+        {
+            QueueDel(uid);
+        }
+    }
+
+    /// <summary>Builds the planet on a new map. Returns null, with the map deleted, if its site came out too small.</summary>
+    public async Task<CFPlanet?> Generate(CFPlanetSitePrototype planet, int level, int partySize, int seed)
+    {
+        var map = _maps.CreateMap(out _);
+        _meta.SetEntityName(map, Loc.GetString(planet.Name));
+
+        // Sky air first, as every CF map generator does; the biome's planet setup then adds the ground and gravity.
+        _outdoors.ApplySkyWorld(map);
+        _biome.EnsurePlanet(map, _prototypes.Index(planet.Biome), seed, mapLight: planet.Light);
+        var grid = Comp<MapGridComponent>(map);
+
+        Reserve(map, grid, Box2.CenteredAround(Vector2.Zero, new Vector2(LandingRadius * 2)));
+
+        var direction = new Angle(_random.NextDouble() * Math.Tau).ToVec();
+        var middle = (direction * planet.SiteDistance).Floored();
+        var site = _prototypes.Index(planet.Site);
+        var layout = await _sites.GenerateOn(site, (map, grid), middle, Vector2i.Zero, level, partySize, seed);
+
+        if (TerminatingOrDeleted(map))
+            return null;
+
+        if (layout is not { } built)
+        {
+            Del(map);
+            return null;
+        }
+
+        // The biome spawns its plants and rocks on any tile not marked as changed, floor or not.
+        // Mark the whole site, and a road from the pad to the entrance, so nothing grows in the way.
+        Reserve(map, grid, new Box2(built.Bounds.Left, built.Bounds.Bottom, built.Bounds.Right, built.Bounds.Top));
+        ClearPath(map, grid, Vector2.Zero, built.Entrance);
+
+        // The goal: break it at the end of the dungeon for the adventure's XP.
+        SpawnAtPosition(DungeonCore, _maps.GridTileToLocal(map, grid, built.Deepest));
+
+        return new CFPlanet(
+            map,
+            new EntityCoordinates(map, Vector2.Zero),
+            _maps.GridTileToLocal(map, grid, built.Entrance),
+            _maps.GridTileToLocal(map, grid, built.Deepest));
+    }
+
+    private void Reserve(EntityUid map, MapGridComponent grid, Box2 area)
+    {
+        _biome.ReserveTiles(map, area, new List<(Vector2i, Tile)>(), mapGrid: grid);
+    }
+
+    /// <summary>
+    /// Lays a cobblestone road from <paramref name="from"/>, where the airship lands, to the tile <paramref name="to"/>,
+    /// the site's entrance, so the party can follow it. The ground either side is reserved too, so nothing grows on it.
+    /// </summary>
+    private void ClearPath(EntityUid map, MapGridComponent grid, Vector2 from, Vector2i to)
+    {
+        var end = new Vector2(to.X + 0.5f, to.Y + 0.5f);
+        var steps = (int) MathF.Ceiling((end - from).Length());
+        var road = new HashSet<Vector2i>();
+        for (var i = 0; i <= steps; i++)
+        {
+            var point = Vector2.Lerp(from, end, i / (float) Math.Max(1, steps));
+            Reserve(map, grid, Box2.CenteredAround(point, new Vector2(PathHalfWidth * 2)));
+
+            var centre = new Vector2i((int) MathF.Floor(point.X), (int) MathF.Floor(point.Y));
+            for (var x = -RoadHalfWidth; x <= RoadHalfWidth; x++)
+            {
+                for (var y = -RoadHalfWidth; y <= RoadHalfWidth; y++)
+                {
+                    road.Add(centre + new Vector2i(x, y));
+                }
+            }
+        }
+
+        var cobblestone = new Tile(_tiles[Road].TileId);
+        var tiles = new List<(Vector2i, Tile)>();
+        foreach (var index in road)
+        {
+            tiles.Add((index, cobblestone));
+        }
+
+        _maps.SetTiles(map, grid, tiles);
+    }
+}
+
+/// <summary>
+/// Where an adventure's airship goes: its map, and either a point to land at or a grid to arrive beside
+/// (stock docks with it, or else finds open sky next to it). A map with levels has the z-network that links them.
+/// </summary>
+public readonly record struct CFDestination(EntityUid Map, EntityCoordinates? Landing, EntityUid? Beside, EntityUid? Network = null);
+
+/// <summary>A built planet: its map, where an airship lands, the site's entrance, and its deepest point.</summary>
+public readonly record struct CFPlanet(
+    EntityUid Map,
+    EntityCoordinates Landing,
+    EntityCoordinates Entrance,
+    EntityCoordinates Deepest);

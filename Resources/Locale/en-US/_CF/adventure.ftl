@@ -1,2 +1,58 @@
 cf-adventure-opening = The rift begins to open...
 cf-adventure-failed = The rift closes again.
+
+## Airship navigator
+cf-airship-window-title = Airship navigator
+cf-airship-window-random = Random
+cf-airship-window-player-made = Player made
+cf-airship-window-level = Level {$level}
+cf-airship-window-set-course = Set course
+cf-airship-window-return = Return home
+cf-airship-window-empty = No adventures match.
+cf-airship-sort-level-up = Level: low to high
+cf-airship-sort-level-down = Level: high to low
+cf-airship-sort-name = Name
+cf-airship-filter-all-levels = All levels
+cf-airship-entry = [bold]{$name}[/bold]: {$description}
+cf-airship-entry-level = Level {$level} · {$kind}
+cf-airship-kind-random = Random generated
+cf-airship-kind-player-made = Player made
+cf-airship-return-in = The airship leaves for home in {$time}.
+cf-airship-return-countdown = The dungeon core is broken! The airship leaves for home in {$minutes} {$minutes ->
+    [one] minute
+   *[other] minutes
+}.
+cf-dungeon-core-broken = The dungeon core shatters!
+cf-airship-voyage = {$voyage ->
+    [Preparing] Charting a course to {$adventure}...
+    [Outbound] Jumping to {$adventure}.
+    [Landed] Arrived at {$adventure}.
+    [Returning] Jumping home.
+   *[other] At home, ready to set out.
+}
+cf-airship-busy = The airship is already on a voyage.
+cf-airship-no-ship = This navigator is not aboard an airship.
+cf-airship-not-landed = The airship has not arrived anywhere.
+cf-airship-cannot-return = The airship cannot jump home right now.
+cf-airship-failed = No course could be charted. Try again.
+
+## Planets
+cf-planet-meadow = Verdant meadow
+cf-planet-tundra = Frozen tundra
+cf-planet-badlands = Sandstone badlands
+
+## Adventures
+cf-adventure-overgrown-hollow = Overgrown Hollow
+cf-adventure-overgrown-hollow-desc = A cave under a quiet meadow, where rats and worse have made their nests.
+cf-adventure-meadow-warren = Meadow Warren
+cf-adventure-meadow-warren-desc = Burrows beneath the grass, and something has been dragging livestock into them.
+cf-adventure-frostbitten-den = Frostbitten Den
+cf-adventure-frostbitten-den-desc = A den in the ice, where hungry beasts wait out the cold.
+cf-adventure-icebound-caverns = Icebound Caverns
+cf-adventure-icebound-caverns-desc = Deep frozen tunnels. Nobody who went in this winter has come back out.
+cf-adventure-sunscorched-pit = Sunscorched Pit
+cf-adventure-sunscorched-pit-desc = A pit in the baking badlands, guarded by the strongest things in the waste.
+cf-adventure-dragon-run = Dragon Run
+cf-adventure-dragon-run-desc = You try to run away from a dragon.
+cf-adventure-dragon-dungeon = Dragon Dungeon
+cf-adventure-dragon-dungeon-desc = You are trapped in a dungeon with a dragon.
