@@ -14,7 +14,7 @@
   trainedSkills:
   - Religion
   grants:
-  - !type:CFGrantPreparedSpell
+  - !type:CFGrantSpell
     spell: StokeTheHeart
   - !type:CFGrantPreparedSpell
     spell: Command
@@ -38,7 +38,7 @@
   grants:
   - !type:CFGrantSpell
     spell: DiscernSecrets
-  - !type:CFGrantSpell
+  - !type:CFGrantPreparedSpell
     spell: RunicWeapon
 
 - type: cfClassChoice
@@ -52,7 +52,7 @@
   grants:
   - !type:CFGrantSpell
     spell: EvilEye
-  - !type:CFGrantSpell
+  - !type:CFGrantPreparedSpell
     spell: Enfeeble
 
 - type: cfClassChoice
@@ -66,7 +66,7 @@
   grants:
   - !type:CFGrantSpell
     spell: ClingingIce
-  - !type:CFGrantSpell
+  - !type:CFGrantPreparedSpell
     spell: GustOfWind
   - !type:CFGrantFamiliarGift
     gift:
@@ -89,7 +89,7 @@
   grants:
   - !type:CFGrantSpell
     spell: NudgeFate
-  - !type:CFGrantSpell
+  - !type:CFGrantPreparedSpell
     spell: SureStrike
   - !type:CFGrantFamiliarGift
     gift:
@@ -111,7 +111,7 @@
   grants:
   - !type:CFGrantSpell
     spell: ShroudOfNight
-  - !type:CFGrantSpell
+  - !type:CFGrantPreparedSpell
     spell: Fear
 
 - type: cfClassChoice
@@ -125,5 +125,5 @@
   grants:
   - !type:CFGrantSpell
     spell: WildingWord
-  - !type:CFGrantSpell
+  - !type:CFGrantPreparedSpell
     spell: SummonAnimal

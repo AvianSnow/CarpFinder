@@ -51,7 +51,7 @@
   heightened: "The bonus increases by 1 every 2 ranks."
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [CFSpellTarget, BaseHexCantrip]
   id: CFDiscernSecrets
   name: Discern Secrets
   description: "A hex cantrip. A creature within 30 feet gets +1 status to Perception and skill checks for a minute. One hex every 6 seconds."
@@ -88,7 +88,7 @@
   summary: "The target gains a +1 status bonus to Perception and skill checks. The free Recall Knowledge, Seek or Sense Motive is TBA."
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [CFSpellTarget, BaseHexCantrip]
   id: CFEvilEye
   name: Evil Eye
   description: "A hex cantrip. A creature within 30 feet rolls Will: sickened 1 for a minute on a failure, sickened 2 on a critical failure. One hex every 6 seconds."
@@ -128,7 +128,7 @@
   defense: Will
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [CFSpellTarget, BaseHexCantrip]
   id: CFClingingIce
   name: Clinging Ice
   description: "A hex cantrip. 1d4 cold to a creature within 30 feet, basic Reflex. On a failure it also loses 5 feet of Speed for a minute, 10 on a critical failure. One hex every 6 seconds."
@@ -179,7 +179,7 @@
   heightened: "Damage increases by 1d4 per rank."
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [CFSpellTarget, BaseHexCantrip]
   id: CFNudgeFate
   name: Nudge Fate
   description: "A hex cantrip. For a minute, the next saving throw or skill check a creature within 30 feet would fail by 1 gets +1 status, once. One hex every 6 seconds."
@@ -209,7 +209,7 @@
   summary: "When the target fails a save or skill check that a +1 status bonus would improve, it gets that bonus, and the spell ends. Attack rolls are TBA."
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [CFSpellTarget, BaseHexCantrip]
   id: CFShroudOfNight
   name: Shroud of Night
   description: "A hex cantrip. A creature within 30 feet rolls Will. On a failure it is dazzled for a minute: everything is concealed to it. One hex every 6 seconds."
@@ -247,7 +247,7 @@
   defense: Will
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [CFSpellTarget, BaseHexCantrip]
   id: CFWildingWord
   name: Wilding Word
   description: "A hex cantrip. A creature within 30 feet rolls Will. Unless it critically succeeds it takes -2 to attack rolls against you for a minute. One hex every 6 seconds."
@@ -313,11 +313,12 @@
       heightenFlat: 2
   - type: EntityTargetAction
     canTargetSelf: true
+  - type: HexSpell
 
 - type: cfSpell
   id: LifeBoost
   name: Life Boost
-  rank: 0
+  rank: 1
   traits: [Healing, Hex, Manipulate, Vitality]
   actionCost: One
   range: 30 feet
@@ -370,11 +371,12 @@
       modeTraits: [ Aberration, Animal, Beast, Celestial, Construct, Dragon, Elemental, Fey, Fiend, Fungus, Monitor, Ooze, Plant, Undead ]
   - type: EntityTargetAction
     canTargetSelf: true
+  - type: HexSpell
 
 - type: cfSpell
   id: BloodWard
   name: Blood Ward
-  rank: 0
+  rank: 1
   traits: [Hex, Manipulate]
   actionCost: One
   range: 30 feet
@@ -439,11 +441,12 @@
       stat: Will
       value: -1
       durationSeconds: 60
+  - type: HexSpell
 
 - type: cfSpell
   id: VeilOfDreams
   name: Veil of Dreams
-  rank: 0
+  rank: 1
   traits: [Hex, Manipulate, Mental]
   actionCost: One
   range: 30 feet

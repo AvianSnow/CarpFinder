@@ -421,21 +421,6 @@ public sealed partial class CFSpellSystem : EntitySystem
         _spellshapes.Consume(caster);
     }
 
-    /// <summary>One hex a turn, and a turn is 6 seconds.</summary>
-    private static readonly TimeSpan HexWait = TimeSpan.FromSeconds(6);
-
-    /// <summary>A hex is a spell with the Hex trait on its <c>cfSpell</c>.</summary>
-    public bool IsHex(CFSpellComponent spell)
-    {
-        return _prototypes.TryIndex(spell.Spell, out var proto) && proto.Traits.Contains("Hex");
-    }
-
-    /// <summary>Whether the creature can cast a hex now: it has not cast one in the last 6 seconds.</summary>
-    public bool HexReady(EntityUid caster)
-    {
-        return !TryComp(caster, out CFSpellbookComponent? book) || _timing.CurTime >= book.HexReadyAt;
-    }
-
     /// <summary>Pays for the cast and shows it, unless the spell is being cast subtly.</summary>
     private bool TrySpendCast(EntityUid caster, Entity<CFSpellComponent> spell)
     {

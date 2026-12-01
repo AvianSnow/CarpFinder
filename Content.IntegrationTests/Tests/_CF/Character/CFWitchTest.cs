@@ -18,6 +18,7 @@ using Content.Shared.CF.Traits;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -193,6 +194,8 @@ public sealed class CFWitchTest : GameTest
 
             // Restored Spirit: 2 plus half the Witch's level, and the hero is level 4.
             var (flame, _) = WitchWithFamiliar("PatronFaithsFlamekeeper");
+            var testSpell = SSpawn("testSpell");
+            SEntMan.EnsureComponent<HexSpellComponent>(testSpell);
             var cast = new CFSpellCastEvent(flame);
             SEntMan.EventBus.RaiseLocalEvent(flame, ref cast);
             tempHp = SEntMan.GetComponent<CFCombatantComponent>(flame).TemporaryHp;
