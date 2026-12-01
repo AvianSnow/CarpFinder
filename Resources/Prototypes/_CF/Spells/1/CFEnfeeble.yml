@@ -24,6 +24,7 @@
     - !type:CFApplyConditionEffect
       condition: Enfeebled
       value: 1
+      durationSeconds: 6
     failure:
     - !type:CFApplyConditionEffect
       condition: Enfeebled
