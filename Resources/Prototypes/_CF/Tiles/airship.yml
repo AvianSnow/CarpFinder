@@ -1,0 +1,22 @@
+# Airship wings: wood stretched over a frame, mostly for looks. They are real floor, so a creature can stand on
+# one. Prying a wing up leaves the stock lattice it is built on.
+
+- type: tile
+  id: CFAirshipWing
+  name: cf-tiles-airship-wing
+  sprite: /Textures/_CF/Tiles/AirShip/airship-wings.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  baseTurf: Lattice
+  isSubfloor: false
+  transparent: true # the sky or the level below shows through the gaps in the sprite
+  deconstructTools: [ Prying ]
+  itemDrop: CFWoodenPlanks1
+  footstepSounds:
+    collection: FootstepWood
+  heatCapacity: 10000
+  weather: true
