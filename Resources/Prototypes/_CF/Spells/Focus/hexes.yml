@@ -1,20 +1,27 @@
 # Witch hexes (Player Core). A hex is a spell whose cfSpell has the Hex trait: CFSpellSystem lets a caster cast one every
 # 6 seconds, and CFWitchSystem runs the familiar's gift when one is cast. Hex cantrips cost nothing. The rules sustain most
 # of these for up to a minute: here each simply lasts its minute.
+- type: entity
+  abstract: true
+  id: BaseHexCantrip
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    rank: 0
+  - type: HexSpell
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [CFSpellTarget, BaseHexCantrip]
   id: CFStokeTheHeart
   name: Stoke the Heart
   description: "A hex cantrip. A creature within 30 feet gets +2 status to damage rolls for a minute, and 1 more at levels 5 and 9. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: StokeTheHeart
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Allies
@@ -34,7 +41,7 @@
 - type: cfSpell
   id: StokeTheHeart
   name: Stoke the Heart
-  rank: 1
+  rank: 0
   traits: [Cantrip, Concentrate, Emotion, Hex]
   actionCost: One
   range: 30 feet
@@ -50,12 +57,9 @@
   description: "A hex cantrip. A creature within 30 feet gets +1 status to Perception and skill checks for a minute. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: DiscernSecrets
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Allies
@@ -75,7 +79,7 @@
 - type: cfSpell
   id: DiscernSecrets
   name: Discern Secrets
-  rank: 1
+  rank: 0
   traits: [Cantrip, Hex, Manipulate]
   actionCost: One
   range: 30 feet
@@ -90,12 +94,9 @@
   description: "A hex cantrip. A creature within 30 feet rolls Will: sickened 1 for a minute on a failure, sickened 2 on a critical failure. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: EvilEye
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Enemies
@@ -117,7 +118,7 @@
 - type: cfSpell
   id: EvilEye
   name: Evil Eye
-  rank: 1
+  rank: 0
   traits: [Cantrip, Curse, Hex, Manipulate]
   actionCost: One
   range: 30 feet
@@ -133,12 +134,9 @@
   description: "A hex cantrip. 1d4 cold to a creature within 30 feet, basic Reflex. On a failure it also loses 5 feet of Speed for a minute, 10 on a critical failure. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: ClingingIce
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Enemies
@@ -170,7 +168,7 @@
 - type: cfSpell
   id: ClingingIce
   name: Clinging Ice
-  rank: 1
+  rank: 0
   traits: [Cantrip, Cold, Hex, Manipulate]
   actionCost: One
   range: 30 feet
@@ -187,12 +185,9 @@
   description: "A hex cantrip. For a minute, the next saving throw or skill check a creature within 30 feet would fail by 1 gets +1 status, once. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: NudgeFate
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Allies
@@ -205,7 +200,7 @@
 - type: cfSpell
   id: NudgeFate
   name: Nudge Fate
-  rank: 1
+  rank: 0
   traits: [Cantrip, Concentrate, Hex]
   actionCost: One
   range: 30 feet
@@ -220,12 +215,9 @@
   description: "A hex cantrip. A creature within 30 feet rolls Will. On a failure it is dazzled for a minute: everything is concealed to it. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: ShroudOfNight
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Enemies
@@ -245,7 +237,7 @@
 - type: cfSpell
   id: ShroudOfNight
   name: Shroud of Night
-  rank: 1
+  rank: 0
   traits: [Cantrip, Darkness, Hex, Manipulate]
   actionCost: One
   range: 30 feet
@@ -261,12 +253,9 @@
   description: "A hex cantrip. A creature within 30 feet rolls Will. Unless it critically succeeds it takes -2 to attack rolls against you for a minute. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: WildingWord
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Enemies
@@ -287,7 +276,7 @@
 - type: cfSpell
   id: WildingWord
   name: Wilding Word
-  rank: 1
+  rank: 0
   traits: [Cantrip, Hex, Mental]
   actionCost: One
   range: 30 feet
@@ -305,12 +294,9 @@
   description: "A hex. You or an ally within 30 feet regains 2 Hit Points every 6 seconds for 24 seconds, 2 more per rank. Costs a Focus Point."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: LifeBoost
-    rank: 0
     focus: true
     sustained: true
     sustainSeconds: 24
@@ -331,7 +317,7 @@
 - type: cfSpell
   id: LifeBoost
   name: Life Boost
-  rank: 1
+  rank: 0
   traits: [Healing, Hex, Manipulate, Vitality]
   actionCost: One
   range: 30 feet
@@ -347,12 +333,9 @@
   description: "A hex. Pick a kind of creature. You or an ally within 30 feet gets +1 status to AC and saves against that kind for a minute. Costs a Focus Point."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: BloodWard
-    rank: 0
     focus: true
   - type: CFTargeting
     rangeFeet: 30
@@ -391,7 +374,7 @@
 - type: cfSpell
   id: BloodWard
   name: Blood Ward
-  rank: 1
+  rank: 0
   traits: [Hex, Manipulate]
   actionCost: One
   range: 30 feet
@@ -406,12 +389,9 @@
   description: "A hex. A creature within 30 feet rolls Will. Unless it critically succeeds it takes -1 status to Perception, attack rolls and Will saves for a minute. Costs a Focus Point."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: VeilOfDreams
-    rank: 0
     focus: true
   - type: CFTargeting
     rangeFeet: 30
@@ -463,7 +443,7 @@
 - type: cfSpell
   id: VeilOfDreams
   name: Veil of Dreams
-  rank: 1
+  rank: 0
   traits: [Hex, Manipulate, Mental]
   actionCost: One
   range: 30 feet

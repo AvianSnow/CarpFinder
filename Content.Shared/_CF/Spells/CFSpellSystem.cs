@@ -37,6 +37,14 @@ public sealed partial class CFSpellSystem : EntitySystem
     [Dependency] private CFAnimistSystem _animist = default!;
     [Dependency] private Robust.Shared.Prototypes.IPrototypeManager _prototypes = default!;
     [Dependency] private Content.Shared.Mobs.Systems.MobStateSystem _mobState = default!;
+    [Dependency] private CFWitchSystem _witch = default!;
+
+    [SubscribeLocalEvent]
+    private void OnActionUsed(Entity<CFSpellComponent> ent, ref ActionPerformedEvent args)
+    {
+        var ev = new CFSpellActionUsedEvent(ent.Owner, args.Performer);
+        RaiseLocalEvent(args.Performer, ev);
+    }
 
     [SubscribeLocalEvent]
     private void OnInstant(Entity<CFSpellComponent> spell, ref CFSpellCastInstantEvent args)
@@ -438,29 +446,14 @@ public sealed partial class CFSpellSystem : EntitySystem
             return false;
         }
 
-        var hex = IsHex(spell.Comp);
-        if (hex && !HexReady(caster))
-        {
-            _popup.PopupEntity(Loc.GetString("cf-hex-one-a-turn"), caster, caster);
+        if (!TrySpend(caster, spell))
             return false;
-        }
 
-        if (!TrySpend(caster, spell.Comp))
-            return false;
+        var castEv = new CFSpellCastEvent(spell);
+        RaiseLocalEvent(caster, ref castEv);
 
         _blood.Begin(caster, spell);
         EntityManager.System<CFCurseboundSystem>().NoteSpell(caster, spell);
-        if (hex)
-        {
-            if (TryComp(caster, out CFSpellbookComponent? hexBook))
-            {
-                hexBook.HexReadyAt = _timing.CurTime + HexWait;
-                Dirty(caster, hexBook);
-            }
-
-            var cast = new CFHexCastEvent(spell);
-            RaiseLocalEvent(caster, ref cast);
-        }
 
         if (!_spellshapes.IsSubtle(caster))
         {
@@ -493,11 +486,11 @@ public sealed partial class CFSpellSystem : EntitySystem
         options.BespellUntil = _timing.CurTime + BespellLasts;
     }
 
-    public bool TrySpend(EntityUid caster, CFSpellComponent spell)
+    public bool TrySpend(EntityUid caster, Entity<CFSpellComponent> spell)
     {
-        spell.CastRank = 0;
-        var wanted = spell.ChosenRank;
-        spell.ChosenRank = 0;
+        spell.Comp.CastRank = 0;
+        var wanted = spell.Comp.ChosenRank;
+        spell.Comp.ChosenRank = 0;
         if (HasComp<CFBattleFormComponent>(caster))
         {
             _popup.PopupEntity(Loc.GetString("cf-battle-form-no-spells"), caster, caster);
@@ -505,13 +498,13 @@ public sealed partial class CFSpellSystem : EntitySystem
         }
 
         // A sustained spell that is still running keeps itself going. Casting it again waits until it has ended.
-        if (spell.Sustained && !spell.MovesWhenRecast && IsSustaining(caster, spell.Spell))
+        if (spell.Comp.Sustained && !spell.Comp.MovesWhenRecast && IsSustaining(caster, spell.Comp.Spell))
         {
             _popup.PopupEntity(Loc.GetString("cf-spell-sustain-wait"), caster, caster);
             return false;
         }
 
-        if (spell.Focus)
+        if (spell.Comp.Focus)
         {
             if (!TryComp<CFSpellbookComponent>(caster, out var pool))
             {
@@ -527,81 +520,81 @@ public sealed partial class CFSpellSystem : EntitySystem
             }
 
             pool.FocusSpent++;
-            if (spell.Conflux)
+            if (spell.Comp.Conflux)
                 _activities.RechargeSpellstrike(caster);
 
             Dirty(caster, pool);
             return true;
         }
 
-        if (TryComp<CFSpellbookComponent>(caster, out var attuned) && CFApparitions.UsesSlot(attuned, spell.Spell, spell.Rank))
+        if (TryComp<CFSpellbookComponent>(caster, out var attuned) && CFApparitions.UsesSlot(attuned, spell.Comp.Spell, spell.Comp.Rank))
         {
-            if (CFApparitions.Left(attuned, spell.Rank) <= 0)
+            if (CFApparitions.Left(attuned, spell.Comp.Rank) <= 0)
             {
                 _popup.PopupEntity(Loc.GetString("cf-spell-no-slots"), caster, caster);
                 return false;
             }
 
-            CFApparitions.Spend(attuned, spell.Rank);
+            CFApparitions.Spend(attuned, spell.Comp.Rank);
             Dirty(caster, attuned);
             return true;
         }
 
         if (!HasSlot(caster, spell))
         {
-            if (spell.Rank > 0)
+            if (spell.Comp.Rank > 0)
                 _popup.PopupEntity(Loc.GetString("cf-spell-no-slots"), caster, caster);
             return false;
         }
 
-        if (spell.Rank <= 0 || !TryComp<CFSpellbookComponent>(caster, out var book))
+        if (spell.Comp.Rank <= 0 || !TryComp<CFSpellbookComponent>(caster, out var book))
             return true;
 
-        if (spell.Rank >= book.Slots.Count || book.Slots[spell.Rank] <= 0)
+        if (spell.Comp.Rank >= book.Slots.Count || book.Slots[spell.Comp.Rank] <= 0)
             return true;
 
         if (book.Prepared)
         {
             // Drain Bonded Item: a spell already cast today comes back once, at the rank it was cast at.
-            if (!CFPreparedSpells.CanCast(book, spell.Spell, spell.Rank) && DrainedRank(book, spell.Spell) is { } drained)
+            if (!CFPreparedSpells.CanCast(book, spell.Comp.Spell, spell.Comp.Rank) && DrainedRank(book, spell.Comp.Spell) is { } drained)
             {
                 book.DrainUntil = TimeSpan.Zero;
-                spell.CastRank = drained;
+                spell.Comp.CastRank = drained;
                 Dirty(caster, book);
                 return true;
             }
 
-            spell.CastRank = CFPreparedSpells.Spend(book, spell.Spell, spell.Rank, wanted);
+            spell.Comp.CastRank = CFPreparedSpells.Spend(book, spell.Comp.Spell, spell.Comp.Rank, wanted);
             Dirty(caster, book);
             return true;
         }
 
-        spell.CastRank = CFPreparedSpells.SpontaneousRank(book, spell.Spell, spell.Rank, wanted);
-        while (book.Expended.Count <= spell.CastRank)
+        spell.Comp.CastRank = CFPreparedSpells.SpontaneousRank(book, spell.Comp.Spell, spell.Comp.Rank, wanted);
+        while (book.Expended.Count <= spell.Comp.CastRank)
         {
             book.Expended.Add(0);
         }
 
-        book.Expended[spell.CastRank]++;
+        book.Expended[spell.Comp.CastRank]++;
         Dirty(caster, book);
         return true;
     }
 
     /// <summary>True when this cast can spend one slot of the spell's rank. Cantrips and creatures without a book always can.</summary>
-    public bool HasSlot(EntityUid caster, CFSpellComponent spell)
+    public bool HasSlot(EntityUid caster, Entity<CFSpellComponent> spell)
     {
         // A battle form cannot cast.
         if (HasComp<CFBattleFormComponent>(caster))
             return false;
 
-        if (!HexReady(caster) && IsHex(spell))
+        if (HasComp<HexSpellComponent>(spell.Owner) && !_witch.HexReady(caster))
             return false;
 
         // A running spell that can be moved stays usable, to move it.
-        if (spell.Sustained && IsSustaining(caster, spell.Spell))
-            return spell.MovesWhenRecast;
+        if (spell.Comp.Sustained && IsSustaining(caster, spell.Comp.Spell))
+            return spell.Comp.MovesWhenRecast;
 
-        if (spell.Focus)
+        if (spell.Comp.Focus)
         {
             if (!TryComp<CFSpellbookComponent>(caster, out var pool))
                 return false;
@@ -610,19 +603,19 @@ public sealed partial class CFSpellSystem : EntitySystem
             return CFFocusSystem.Remaining(pool) > 0;
         }
 
-        if (TryComp<CFSpellbookComponent>(caster, out var attuned) && CFApparitions.UsesSlot(attuned, spell.Spell, spell.Rank))
-            return CFApparitions.Left(attuned, spell.Rank) > 0;
+        if (TryComp<CFSpellbookComponent>(caster, out var attuned) && CFApparitions.UsesSlot(attuned, spell.Comp.Spell, spell.Comp.Rank))
+            return CFApparitions.Left(attuned, spell.Comp.Rank) > 0;
 
-        if (spell.Rank <= 0 || !TryComp<CFSpellbookComponent>(caster, out var book))
+        if (spell.Comp.Rank <= 0 || !TryComp<CFSpellbookComponent>(caster, out var book))
             return true;
 
-        if (spell.Rank >= book.Slots.Count || book.Slots[spell.Rank] <= 0)
+        if (spell.Comp.Rank >= book.Slots.Count || book.Slots[spell.Comp.Rank] <= 0)
             return true;
 
         if (book.Prepared)
-            return CFPreparedSpells.CanCast(book, spell.Spell, spell.Rank) || DrainedRank(book, spell.Spell) != null;
+            return CFPreparedSpells.CanCast(book, spell.Comp.Spell, spell.Comp.Rank) || DrainedRank(book, spell.Comp.Spell) != null;
 
-        return CFPreparedSpells.SpontaneousRank(book, spell.Spell, spell.Rank) > 0;
+        return CFPreparedSpells.SpontaneousRank(book, spell.Comp.Spell, spell.Comp.Rank) > 0;
     }
 
     /// <summary>

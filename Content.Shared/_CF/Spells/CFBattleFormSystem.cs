@@ -272,7 +272,7 @@ public sealed partial class CFBattleFormSystem : EntitySystem
             return;
         }
 
-        if (!_spells.TrySpend(args.User, spell))
+        if (!_spells.TrySpend(args.User, (ent, spell)))
             return;
 
         if (!spell.Focus)
