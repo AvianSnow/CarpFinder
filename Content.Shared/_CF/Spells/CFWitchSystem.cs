@@ -1,4 +1,3 @@
-using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
@@ -52,10 +51,6 @@ public sealed partial class CFWitchComponent : Component
     [DataField]
     public TimeSpan HexCooldown = TimeSpan.FromSeconds(6f);
 }
-
-/// <summary>Raised on a caster who has just paid for a hex.</summary>
-[ByRefEvent]
-public readonly record struct CFHexCastEvent(EntityUid Spell);
 
 /// <summary>
 /// Runs a Witch's familiar gifts when a hex is cast. The rules also give them each time a hex is sustained: here a

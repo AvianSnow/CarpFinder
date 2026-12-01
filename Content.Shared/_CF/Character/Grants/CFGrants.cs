@@ -13,7 +13,6 @@ using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.ZLevels;
 using Content.Shared.Inventory;
-using Content.Shared.Magic;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Prototypes;

@@ -196,7 +196,7 @@ public sealed class CFWitchTest : GameTest
             var (flame, _) = WitchWithFamiliar("PatronFaithsFlamekeeper");
             var testSpell = SSpawn("testSpell");
             SEntMan.EnsureComponent<HexSpellComponent>(testSpell);
-            var cast = new CFSpellCastEvent(flame);
+            var cast = new CFSpellCastEvent(testSpell);
             SEntMan.EventBus.RaiseLocalEvent(flame, ref cast);
             tempHp = SEntMan.GetComponent<CFCombatantComponent>(flame).TemporaryHp;
 

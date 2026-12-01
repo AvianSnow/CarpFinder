@@ -294,9 +294,12 @@
   description: "A hex. You or an ally within 30 feet regains 2 Hit Points every 6 seconds for 24 seconds, 2 more per rank. Costs a Focus Point."
   components:
   - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: LifeBoost
+    rank: 0
     focus: true
     sustained: true
     sustainSeconds: 24
@@ -334,9 +337,12 @@
   description: "A hex. Pick a kind of creature. You or an ally within 30 feet gets +1 status to AC and saves against that kind for a minute. Costs a Focus Point."
   components:
   - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: BloodWard
+    rank: 0
     focus: true
   - type: CFTargeting
     rangeFeet: 30
@@ -391,9 +397,12 @@
   description: "A hex. A creature within 30 feet rolls Will. Unless it critically succeeds it takes -1 status to Perception, attack rolls and Will saves for a minute. Costs a Focus Point."
   components:
   - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: VeilOfDreams
+    rank: 0
     focus: true
   - type: CFTargeting
     rangeFeet: 30
