@@ -20,11 +20,9 @@ public sealed partial class CFSpellbookSystem : EntitySystem
         if (spellProto.Rank < 1)
             return;
 
-        //This part is just a placeholder so they actually get the spell until spell preparation gets a bit more fleshed out (next week :godo:).
-        ent.Comp.PreparableSlots[spellProto.Rank] += 1;
-
+        // Currently gives a filled slot as a little treat.
+        // Slots can't be decided in char creation and I don't want people to burn their long rest for the shiny new spell.
         var spellSlot = new CFPreparedSlot(spell, spellProto.Rank);
-        ent.Comp.PlannedSlots.Add(spellSlot);
         ent.Comp.PreparedSlots.Add(spellSlot);
 
         Dirty(ent);
