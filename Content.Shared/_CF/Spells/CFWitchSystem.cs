@@ -41,11 +41,16 @@ public sealed partial class CFFamiliarGift
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CFWitchComponent : Component
 {
+    // Effects that will run on the witch's familiar when a hex is cast.
     [DataField]
     public List<CFFamiliarGift> Gifts = new();
 
     [DataField, AutoNetworkedField]
     public TimeSpan NextHexCast;
+
+    // How long a character must wait between hexes. Defaults to 1 round.
+    [DataField]
+    public TimeSpan HexCooldown = TimeSpan.FromSeconds(6f);
 }
 
 /// <summary>Raised on a caster who has just paid for a hex.</summary>
@@ -66,27 +71,6 @@ public sealed partial class CFWitchSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    [SubscribeLocalEvent]
-    private void OnHexCast(Entity<CFWitchComponent> ent, ref CFHexCastEvent args)
-    {
-        if (!_net.IsServer || Familiar(ent) is not { } familiar)
-            return;
-
-        foreach (var gift in ent.Comp.Gifts)
-        {
-            if (GiftTarget(ent, familiar, gift) is not { } target)
-                continue;
-
-            _effects.Run(gift.Effects, new CFEffectArgs
-            {
-                User = ent,
-                Source = familiar,
-                Target = target,
-                Position = Transform(target).Coordinates,
-            });
-        }
-    }
-
     /// <summary>
     /// Tests if the caster is capable of casting hexes at the current moment.
     /// </summary>
@@ -104,7 +88,7 @@ public sealed partial class CFWitchSystem : EntitySystem
     {
         if (!HasComp<HexSpellComponent>(args.Spell))
             return;
-        ent.Comp.NextHexCast = _timing.CurTime + TimeSpan.FromSeconds(6f);
+        ent.Comp.NextHexCast = _timing.CurTime + ent.Comp.HexCooldown;
 
         Dirty(ent);
         if (!_net.IsServer || Familiar(ent) is not { } familiar)
