@@ -511,6 +511,185 @@
   - CFArtPaintingRain
   - CFArtPaintingRich
 
+# A forest: thickets and open woods, clearings where things camp or lair, and earth ridges winding across with a
+# cliff on their south side and ways over (CFForestGenerator). Encounters wait in the clearings, the core in the
+# deepest. Forest is the green woods; SnowForest the same under snow, for the tundra.
+- type: adventureSite
+  id: Forest
+  generator: !type:CFForestGenerator
+    trees: [ CFFloraTreeGreen, CFFloraTreeGreen, CFFloraTreeGreenLarge, CFFloraTreeBirchSmall, CFFloraTreeBirchMedium, CFFloraTreeBirchLarge ]
+    undergrowth:
+    - chance: 0.06
+      solid: false
+      entities: [ CFHighBush ]
+    - chance: 0.008
+      entities: [ CFRockSmall, CFRockBigMoss ]
+    - chance: 0.006
+      solid: false
+      entities: [ CFGatherableBloodFlower, CFGatherableDayflin, CFGatherableWildSage ]
+    rooms: [ ForestCamp, ForestShrine, ForestDen, ForestGlade ]
+  wall: CFWallDirt
+  encounters:
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures:
+  - CFMobWolf
+  - CFMobDireWolf
+  - CFMobBoar
+  - CFMobGrizzlyBear
+  - CFMobHuntingSpider
+  - CFMobGiantTarantula
+  - CFMobViper
+  - CFMobGiantViper
+  - CFMobGoblinWarriorMelee
+  - CFMobGoblinWarriorRanged
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 2
+  loot:
+  - CFHealingPotionMinor
+  - CFElixirOfLifeMinor
+  - CFAntidoteLesser
+  - CFCheetahsElixirLesser
+  - CFDarkvisionElixirLesser
+  - CFGeckoPotion
+  - CFPotionOfEmergencyEscape
+  - CFInvisibilityPotion
+  - CFAlchemistsFireLesser
+  - CFBottledLightningLesser
+  - CFShortbow
+  - CFBuckler
+  - CFLeatherArmor
+  - CFGemTopaz
+  - CFGemRuby
+  art:
+  - CFArtFigurineHuman
+  - CFArtFigurineDwarf
+  - CFArtFigurineElf
+  - CFArtFigurineGoblin
+  - CFArtFigurineInfernal
+  - CFArtFigurineSilva
+  - CFArtFigurineFlem
+  - CFArtFigurineCarcat
+  - CFArtFigurineFrog
+  - CFArtFigurineSkeleton
+  - CFArtFigurineLumi
+  - CFArtFigurineAgaric
+  - CFArtFigurineCarrin
+  - CFArtPaintingCandle
+  - CFArtPaintingPot
+  - CFArtPaintingPitchforks
+  - CFArtPaintingFishing
+  - CFArtPaintingFlem
+  - CFArtPaintingEzik
+  - CFArtPaintingGnome
+  - CFArtPaintingGoblin
+  - CFArtPaintingCarcat
+  - CFArtPaintingLootgob
+  - CFArtPaintingArmorattus
+  - CFArtPaintingSkull
+  - CFArtPaintingWoman
+  - CFArtPaintingFire
+  - CFArtPaintingFroze
+  - CFArtPaintingLumera
+  - CFArtPaintingLurker
+  - CFArtPaintingSquid
+  - CFArtPaintingViator
+  - CFArtPaintingOmsoyk
+  - CFArtPaintingAelyta
+  - CFArtPaintingSaint
+  - CFArtPaintingSunset
+  - CFArtPaintingFight
+  - CFArtPaintingRain
+  - CFArtPaintingRich
+
+- type: adventureSite
+  id: SnowForest
+  generator: !type:CFForestGenerator
+    trees: [ CFFloraTreeSpruceSmall, CFFloraTreeSpruceMedium, CFFloraTreeSpruceLarge, CFFloraTreeSnow, CFFloraTreeDead ]
+    undergrowth:
+    - chance: 0.03
+      solid: false
+      entities: [ CFSnowdrift ]
+    - chance: 0.01
+      entities: [ CFRockSmall, CFRockBigMoss ]
+    ground: CFFloorSnow
+    rooms: [ ForestCamp, ForestShrine, ForestDen, ForestGlade ]
+  wall: CFWallDirt
+  encounters:
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures:
+  - CFMobWolf
+  - CFMobDireWolf
+  - CFMobGrizzlyBear
+  - CFMobBoar
+  - CFMobGiantBat
+  - CFMobHuntingSpider
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 2
+  loot:
+  - CFHealingPotionMinor
+  - CFElixirOfLifeMinor
+  - CFAntidoteLesser
+  - CFCheetahsElixirLesser
+  - CFDarkvisionElixirLesser
+  - CFGeckoPotion
+  - CFPotionOfEmergencyEscape
+  - CFInvisibilityPotion
+  - CFAlchemistsFireLesser
+  - CFBottledLightningLesser
+  - CFShortbow
+  - CFBuckler
+  - CFLeatherArmor
+  - CFGemTopaz
+  - CFGemRuby
+  art:
+  - CFArtFigurineHuman
+  - CFArtFigurineDwarf
+  - CFArtFigurineElf
+  - CFArtFigurineGoblin
+  - CFArtFigurineInfernal
+  - CFArtFigurineSilva
+  - CFArtFigurineFlem
+  - CFArtFigurineCarcat
+  - CFArtFigurineFrog
+  - CFArtFigurineSkeleton
+  - CFArtFigurineLumi
+  - CFArtFigurineAgaric
+  - CFArtFigurineCarrin
+  - CFArtPaintingCandle
+  - CFArtPaintingPot
+  - CFArtPaintingPitchforks
+  - CFArtPaintingFishing
+  - CFArtPaintingFlem
+  - CFArtPaintingEzik
+  - CFArtPaintingGnome
+  - CFArtPaintingGoblin
+  - CFArtPaintingCarcat
+  - CFArtPaintingLootgob
+  - CFArtPaintingArmorattus
+  - CFArtPaintingSkull
+  - CFArtPaintingWoman
+  - CFArtPaintingFire
+  - CFArtPaintingFroze
+  - CFArtPaintingLumera
+  - CFArtPaintingLurker
+  - CFArtPaintingSquid
+  - CFArtPaintingViator
+  - CFArtPaintingOmsoyk
+  - CFArtPaintingAelyta
+  - CFArtPaintingSaint
+  - CFArtPaintingSunset
+  - CFArtPaintingFight
+  - CFArtPaintingRain
+  - CFArtPaintingRich
+
 - type: entity
   parent: PortalBlue
   id: CFAdventurePortal

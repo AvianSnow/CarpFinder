@@ -184,6 +184,9 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         var stamps = new List<(DungeonRoomPrototype Room, Vector2i Origin)>();
         switch (site.Generator)
         {
+            case CFForestGenerator forest:
+                CFForestShaper.Shape(forest, forest.Rooms.Select(id => _prototypes.Index(id)).ToList(), seed, position, shape);
+                break;
             case CFHousesGenerator houses:
                 var roomKinds = houses.Buildings
                     .SelectMany(building => building.Rooms)

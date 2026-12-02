@@ -177,6 +177,68 @@
     max: 4
     entities: [ CFWallmountTorchIgnited, CFWallmountFlagGuardCommander ]
 
+# Forest clearings (CFForestGenerator). A clearing's box is its square; Centre is its middle.
+
+# Where something camps: a fire, logs to sit on, a sack of odds and ends.
+- type: siteRoom
+  id: ForestCamp
+  weight: 2
+  items:
+  - spot: Centre
+    min: 1
+    max: 1
+    entities: [ CFBonfire ]
+  - spot: Anywhere
+    min: 1
+    max: 3
+    solid: false
+    entities: [ CFWoodLog, CFBirchWoodLog ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    entities: [ CFSmallWoodenCrateJunk ]
+
+# An old shrine the forest has taken back.
+- type: siteRoom
+  id: ForestShrine
+  weight: 1
+  items:
+  - spot: Centre
+    min: 1
+    max: 1
+    entities: [ CFStatueGobRuinedVines, CFStatueGobRuined ]
+  - spot: Anywhere
+    min: 1
+    max: 3
+    entities: [ CFRockSmall, CFRockBigMoss ]
+
+# A lair, with what is left of its meals.
+- type: siteRoom
+  id: ForestDen
+  weight: 2
+  items:
+  - spot: Anywhere
+    min: 2
+    max: 5
+    solid: false
+    entities: [ CFBaseBoneRemains, CFBoneSpine ]
+  - spot: Anywhere
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFSpiderWeb, CFWebCocoon ]
+
+# A glade of wild flowers and herbs, to gather.
+- type: siteRoom
+  id: ForestGlade
+  weight: 1
+  items:
+  - spot: Anywhere
+    min: 2
+    max: 5
+    solid: false
+    entities: [ CFGatherableBloodFlower, CFGatherableDayflin, CFGatherableWildSage ]
+
 # Crates and chests of odds and ends, for the look of a place people live in. The treasure is in the site's
 # loot crates (adventureSite lootCrate), not these.
 
