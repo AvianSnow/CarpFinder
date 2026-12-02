@@ -1,0 +1,98 @@
+using Content.Shared.Maps;
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared.CF.Adventure.Generation;
+
+/// <summary>
+/// A kind of room a generated site furnishes: a storeroom, barracks, a tomb. <see cref="CFRoomsGenerator"/> picks one
+/// for each room by weight, among those that fit its size, and <see cref="CFRoomDresser"/> sets out its things.
+/// </summary>
+[Prototype("siteRoom")]
+public sealed partial class CFSiteRoomPrototype : IPrototype
+{
+    [IdDataField]
+    public string ID { get; private set; } = default!;
+
+    /// <summary>How likely it is picked, against the other kinds that fit.</summary>
+    [DataField]
+    public float Weight = 1f;
+
+    /// <summary>The room's shorter side must be at least this, in tiles.</summary>
+    [DataField]
+    public int MinSize = 3;
+
+    /// <summary>The room's longer side must be at most this, in tiles.</summary>
+    [DataField]
+    public int MaxSize = 99;
+
+    /// <summary>Floors the room can have, one picked per room, in place of the generator's. Left empty, it uses those.</summary>
+    [DataField]
+    public List<ProtoId<ContentTileDefinition>> Floors = new();
+
+    /// <summary>Whether a room of this kind big enough gets pillars, if the generator puts them in.</summary>
+    [DataField]
+    public bool Pillars = true;
+
+    /// <summary>Whether monsters may wait here. A cell or a shrine might be left quiet.</summary>
+    [DataField]
+    public bool Encounter = true;
+
+    /// <summary>The crate an encounter's treasure is put in here, in place of the site's: a chest, a coffin.</summary>
+    [DataField]
+    public EntProtoId? LootCrate;
+
+    /// <summary>What is set out in the room, in order.</summary>
+    [DataField]
+    public List<CFRoomItem> Items = new();
+}
+
+/// <summary>Some of one kind of thing in a room.</summary>
+[DataDefinition]
+public sealed partial class CFRoomItem
+{
+    /// <summary>Where in the room it goes.</summary>
+    [DataField]
+    public CFRoomSpot Spot = CFRoomSpot.Wall;
+
+    /// <summary>How many, at least and at most. Fewer are set out if the room runs out of places.</summary>
+    [DataField]
+    public int Min = 1;
+
+    [DataField]
+    public int Max = 1;
+
+    /// <summary>One of these is picked for each.</summary>
+    [DataField(required: true)]
+    public List<EntProtoId> Entities = new();
+
+    /// <summary>Whether it blocks the way. A solid one is never put where it would cut the room in two.</summary>
+    [DataField]
+    public bool Solid = true;
+
+    /// <summary>Things set on the free tiles beside each one, such as chairs round a table.</summary>
+    [DataField]
+    public List<EntProtoId> Beside = new();
+
+    /// <summary>The most things set beside each one.</summary>
+    [DataField]
+    public int BesideMax = 2;
+}
+
+/// <summary>Where in a room a thing goes.</summary>
+public enum CFRoomSpot : byte
+{
+    /// <summary>Against a wall.</summary>
+    Wall,
+
+    /// <summary>In a corner.</summary>
+    Corner,
+
+    /// <summary>At least one tile from every wall.</summary>
+    Centre,
+
+    /// <summary>Anywhere on the floor.</summary>
+    Anywhere,
+
+    /// <summary>Hung on a wall, such as a torch or a painting. It takes no floor.</summary>
+    WallMount,
+}

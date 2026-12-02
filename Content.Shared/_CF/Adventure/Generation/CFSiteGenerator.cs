@@ -91,6 +91,142 @@ public sealed partial class CFCaveGenerator : CFSiteGenerator
     public List<CFCaveDressing> Dressing = new();
 }
 
+/// <summary>
+/// Rooms joined by corridors: a dungeon or a crypt. <see cref="CFRoomsShaper"/> lays it out after Bob Nystrom's
+/// "Rooms and Mazes": rooms are placed at random, the rock between is filled with winding passages, every part is
+/// joined through doors and openings with a few extra for loops, and the dead ends are filled back in.
+/// Each room is furnished as a <see cref="CFSiteRoomPrototype"/>.
+/// </summary>
+public sealed partial class CFRoomsGenerator : CFSiteGenerator
+{
+    /// <summary>
+    /// How big the layout is, in cells along each side (odd). A cell is a <see cref="CorridorWidth"/> tile wide
+    /// stretch of floor or a one tile wall between them, so 33 cells is 50 tiles with corridors 2 wide.
+    /// </summary>
+    [DataField]
+    public int Size = 33;
+
+    /// <summary>How wide the corridors are, in tiles. Rooms grow with it.</summary>
+    [DataField]
+    public int CorridorWidth = 2;
+
+    /// <summary>How many times to try placing a room. Rooms that would overlap are not placed.</summary>
+    [DataField]
+    public int RoomAttempts = 80;
+
+    /// <summary>The smallest and largest room, in cells (odd): 3 cells is 5 tiles, 5 is 8, 7 is 11, with corridors 2 wide.</summary>
+    [DataField]
+    public int MinRoom = 3;
+
+    [DataField]
+    public int MaxRoom = 7;
+
+    /// <summary>The chance a passage turns rather than going on straight, from 0 (straight) to 1 (twisting).</summary>
+    [DataField]
+    public float Winding = 0.4f;
+
+    /// <summary>The chance each spare way through is opened as well, making loops.</summary>
+    [DataField]
+    public float ExtraConnection = 0.06f;
+
+    /// <summary>The floor of rooms and corridors.</summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition> Floor = "CFFloorStonebricks";
+
+    /// <summary>The corridors' floor, in place of <see cref="Floor"/>.</summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition>? CorridorFloor;
+
+    /// <summary>
+    /// Floors a room can have, one picked per room, when its kind names none. Left empty, rooms use <see cref="Floor"/>.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<ContentTileDefinition>> RoomFloors = new();
+
+    /// <summary>Pillars standing in big rooms, some with a torch hung on them. Left out, rooms have none.</summary>
+    [DataField]
+    public CFPillars? Pillars;
+
+    /// <summary>Walls put now and then in place of the site's, such as an older brick.</summary>
+    [DataField]
+    public List<EntProtoId> WallVariants = new();
+
+    [DataField]
+    public float WallVariantChance = 0.2f;
+
+    /// <summary>The doors of rooms. Each doorway gets one of these, unless it is left open.</summary>
+    [DataField]
+    public List<EntProtoId> Doors = new();
+
+    /// <summary>Locked doors, put in place of a door now and then.</summary>
+    [DataField]
+    public List<EntProtoId> LockedDoors = new();
+
+    [DataField]
+    public float LockedChance = 0.15f;
+
+    /// <summary>The chance a doorway has no door at all.</summary>
+    [DataField]
+    public float OpenDoorwayChance = 0.25f;
+
+    /// <summary>A light hung on corridor walls now and then.</summary>
+    [DataField]
+    public EntProtoId? Torch;
+
+    /// <summary>The chance for each corridor tile beside a wall.</summary>
+    [DataField]
+    public float TorchChance = 0.04f;
+
+    /// <summary>The kinds of room to furnish with.</summary>
+    [DataField(required: true)]
+    public List<ProtoId<CFSiteRoomPrototype>> Rooms = new();
+
+    /// <summary>
+    /// Rooms mapped by hand: stock <c>dungeonRoom</c> prototypes with this tag. Each is put in a room at least its size
+    /// at <see cref="PrefabChance"/>, in place of a furnished one.
+    /// </summary>
+    [DataField]
+    public string? PrefabTag;
+
+    /// <summary>The chance each hand-mapped room is used in a layout, and how many at most.</summary>
+    [DataField]
+    public float PrefabChance = 0.5f;
+
+    [DataField]
+    public int MaxPrefabs = 2;
+}
+
+/// <summary>
+/// Pillars in a big room: single wall pieces that give it depth, in a grid off the walls or in the four corners.
+/// </summary>
+[DataDefinition]
+public sealed partial class CFPillars
+{
+    /// <summary>What a pillar is: a wall, such as the site's own brick.</summary>
+    [DataField(required: true)]
+    public EntProtoId Wall;
+
+    /// <summary>A room gets pillars when its longer side is at least this, in tiles.</summary>
+    [DataField]
+    public int MinSize = 8;
+
+    /// <summary>The chance a room big enough gets them.</summary>
+    [DataField]
+    public float Chance = 0.6f;
+
+    /// <summary>The chance the pillars stand in the corners rather than in a grid.</summary>
+    [DataField]
+    public float CornerChance = 0.3f;
+
+    /// <summary>A light hung on a pillar's side.</summary>
+    [DataField]
+    public EntProtoId? Torch;
+
+    /// <summary>The chance each pillar has one.</summary>
+    [DataField]
+    public float TorchChance = 0.5f;
+}
+
 /// <summary>One kind of thing a cave is dressed with.</summary>
 [DataDefinition]
 public sealed partial class CFCaveDressing

@@ -236,3 +236,10 @@
 - type: Tag
   id: CFRecipeCauldron
 
+
+# Hand-mapped rooms a generated dungeon or crypt can use: a stock dungeonRoom with one of these tags.
+- type: Tag
+  id: CFDungeonPrefab
+
+- type: Tag
+  id: CFCryptPrefab

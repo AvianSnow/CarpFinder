@@ -19,24 +19,19 @@ public static class CFCaveShaper
     /// <summary>Pools smaller than this dry up, so the cave has no lone puddles.</summary>
     private const int SmallestPool = 4;
 
-    private static readonly Vector2i[] Cardinal = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
-
-    /// <summary>The eight neighbours in order round the tile, so each is beside the next.</summary>
-    private static readonly Vector2i[] Ring =
-    {
-        new(0, 1), new(1, 1), new(1, 0), new(1, -1), new(0, -1), new(-1, -1), new(-1, 0), new(-1, 1),
-    };
+    private static readonly Vector2i[] Cardinal = CFSiteTiles.Cardinal;
+    private static readonly Vector2i[] Ring = CFSiteTiles.Ring;
 
     public static void Shape(CFCaveGenerator cave, IEnumerable<Vector2i> blob, int seed, CFSiteShape shape)
     {
         var random = new System.Random(seed);
         var laid = new HashSet<Vector2i>(blob);
-        var floor = Largest(Smooth(laid, cave.SmoothPasses));
+        var floor = CFSiteTiles.Largest(Smooth(laid, cave.SmoothPasses));
         if (floor.Count == 0)
             return;
 
         shape.Floor.UnionWith(floor);
-        Enclosed(floor, shape.Rock);
+        CFSiteTiles.Enclosed(floor, shape.Rock);
         foreach (var tile in laid)
         {
             if (!floor.Contains(tile) && !shape.Rock.Contains(tile))
@@ -52,19 +47,19 @@ public static class CFCaveShaper
             TryChasm(cave, floor, random, chasm, bridges);
 
         water.ExceptWith(chasm);
-        foreach (var tile in Sorted(floor))
+        foreach (var tile in CFSiteTiles.Sorted(floor))
         {
             if (!water.Contains(tile) && !chasm.Contains(tile))
                 shape.Walkable.Add(tile);
         }
 
-        foreach (var tile in Sorted(water))
+        foreach (var tile in CFSiteTiles.Sorted(water))
         {
             shape.Crossable.Add(tile);
             shape.Place(tile, cave.Water!.Value, solid: false);
         }
 
-        foreach (var tile in Sorted(chasm))
+        foreach (var tile in CFSiteTiles.Sorted(chasm))
         {
             shape.Place(tile, cave.Chasm!.Value, solid: false);
         }
@@ -86,7 +81,7 @@ public static class CFCaveShaper
         if (open.Count == 0 || passes <= 0)
             return open;
 
-        var (min, max) = Bounds(open);
+        var (min, max) = CFSiteTiles.Bounds(open);
         for (var pass = 0; pass < passes; pass++)
         {
             var next = new HashSet<Vector2i>();
@@ -111,98 +106,6 @@ public static class CFCaveShaper
         }
 
         return open;
-    }
-
-    /// <summary>
-    /// Adds every tile that is not floor and cannot reach past the floor's bounds without crossing it: the holes the
-    /// floor goes round.
-    /// </summary>
-    public static void Enclosed(HashSet<Vector2i> floor, HashSet<Vector2i> enclosed)
-    {
-        var (min, max) = Bounds(floor);
-        min -= Vector2i.One;
-        max += Vector2i.One;
-
-        var outside = new HashSet<Vector2i>();
-        var open = new Queue<Vector2i>();
-        for (var x = min.X; x <= max.X; x++)
-        {
-            for (var y = min.Y; y <= max.Y; y++)
-            {
-                if (x != min.X && x != max.X && y != min.Y && y != max.Y)
-                    continue;
-
-                var tile = new Vector2i(x, y);
-                if (!floor.Contains(tile) && outside.Add(tile))
-                    open.Enqueue(tile);
-            }
-        }
-
-        while (open.TryDequeue(out var tile))
-        {
-            foreach (var step in Cardinal)
-            {
-                var next = tile + step;
-                if (next.X < min.X || next.X > max.X || next.Y < min.Y || next.Y > max.Y)
-                    continue;
-
-                if (!floor.Contains(next) && outside.Add(next))
-                    open.Enqueue(next);
-            }
-        }
-
-        for (var x = min.X; x <= max.X; x++)
-        {
-            for (var y = min.Y; y <= max.Y; y++)
-            {
-                var tile = new Vector2i(x, y);
-                if (!floor.Contains(tile) && !outside.Contains(tile))
-                    enclosed.Add(tile);
-            }
-        }
-    }
-
-    /// <summary>The biggest patch of tiles joined side to side.</summary>
-    public static HashSet<Vector2i> Largest(HashSet<Vector2i> tiles)
-    {
-        var best = new HashSet<Vector2i>();
-        foreach (var part in Parts(tiles))
-        {
-            if (part.Count > best.Count)
-                best = part;
-        }
-
-        return best;
-    }
-
-    /// <summary>Every patch of tiles joined side to side.</summary>
-    public static List<HashSet<Vector2i>> Parts(HashSet<Vector2i> tiles)
-    {
-        var parts = new List<HashSet<Vector2i>>();
-        var seen = new HashSet<Vector2i>();
-        foreach (var start in Sorted(tiles))
-        {
-            if (!seen.Add(start))
-                continue;
-
-            var part = new HashSet<Vector2i>();
-            var open = new Queue<Vector2i>();
-            open.Enqueue(start);
-            while (open.TryDequeue(out var tile))
-            {
-                part.Add(tile);
-                foreach (var step in Cardinal)
-                {
-                    var next = tile + step;
-                    if (tiles.Contains(next) && seen.Add(next))
-                        open.Enqueue(next);
-                }
-            }
-
-            parts.Add(part);
-        }
-
-        return parts;
     }
 
     private static void LayFloor(CFCaveGenerator cave, HashSet<Vector2i> floor, int seed, CFSiteShape shape)
@@ -244,7 +147,7 @@ public static class CFCaveShaper
         while (water.Count > most && threshold < 1f);
 
         var pools = new HashSet<Vector2i>();
-        foreach (var pool in Parts(water))
+        foreach (var pool in CFSiteTiles.Parts(water))
         {
             if (pool.Count >= SmallestPool)
                 pools.UnionWith(pool);
@@ -264,7 +167,7 @@ public static class CFCaveShaper
         HashSet<Vector2i> chasm,
         List<(Vector2i Tile, bool NorthSouth)> bridges)
     {
-        var (min, max) = Bounds(floor);
+        var (min, max) = CFSiteTiles.Bounds(floor);
         for (var attempt = 0; attempt < 4; attempt++)
         {
             var cut = Cut(cave, floor, min, max, random);
@@ -273,7 +176,7 @@ public static class CFCaveShaper
 
             var rest = new HashSet<Vector2i>(floor);
             rest.ExceptWith(cut);
-            var parts = Parts(rest);
+            var parts = CFSiteTiles.Parts(rest);
             if (parts.Count == 0)
                 continue;
 
@@ -364,7 +267,7 @@ public static class CFCaveShaper
         (HashSet<Vector2i> Part, List<Vector2i> Span, bool NorthSouth)? best = null;
         foreach (var part in pending)
         {
-            foreach (var tile in Sorted(part))
+            foreach (var tile in CFSiteTiles.Sorted(part))
             {
                 foreach (var step in Cardinal)
                 {
@@ -405,14 +308,14 @@ public static class CFCaveShaper
         var rockDistance = DistanceFrom(floor, tile => !floor.Contains(tile) || !shape.Walkable.Contains(tile) && !water.Contains(tile));
         var waterDistance = DistanceFrom(floor, water.Contains);
         var dressed = new HashSet<Vector2i>();
-        var walkable = Sorted(shape.Walkable);
+        var walkable = CFSiteTiles.Sorted(shape.Walkable);
 
         foreach (var dressing in cave.Dressing)
         {
             if (dressing.Entities.Count == 0)
                 continue;
 
-            var candidates = dressing.Near == CFCaveSpot.Water ? Sorted(water) : walkable;
+            var candidates = dressing.Near == CFCaveSpot.Water ? CFSiteTiles.Sorted(water) : walkable;
             foreach (var tile in candidates)
             {
                 if (dressed.Contains(tile) || shape.Occupied.Contains(tile) || shape.Crossable.Contains(tile) && dressing.Near != CFCaveSpot.Water)
@@ -422,7 +325,7 @@ public static class CFCaveShaper
                 {
                     CFCaveSpot.Wall => rockDistance.GetValueOrDefault(tile) == 1,
                     CFCaveSpot.Open => rockDistance.GetValueOrDefault(tile) >= 3 && waterDistance.GetValueOrDefault(tile, int.MaxValue) >= 3,
-                    CFCaveSpot.Narrow => Narrow(tile, shape),
+                    CFCaveSpot.Narrow => shape.Narrow(tile),
                     CFCaveSpot.Shore => waterDistance.GetValueOrDefault(tile, int.MaxValue) == 1,
                     CFCaveSpot.Water => water.Contains(tile),
                     _ => false,
@@ -431,7 +334,7 @@ public static class CFCaveShaper
                 if (!fits || random.NextDouble() >= dressing.Chance)
                     continue;
 
-                if (dressing.Solid && !SafeToBlock(tile, shape))
+                if (dressing.Solid && !shape.SafeToBlock(tile))
                     continue;
 
                 dressed.Add(tile);
@@ -474,57 +377,6 @@ public static class CFCaveShaper
         return distance;
     }
 
-    /// <summary>A tile in a passage one or two tiles wide, across or along.</summary>
-    private static bool Narrow(Vector2i tile, CFSiteShape shape)
-    {
-        return Span(tile, new Vector2i(1, 0), shape) <= 2 || Span(tile, new Vector2i(0, 1), shape) <= 2;
-    }
-
-    /// <summary>How many open tiles in a row pass through <paramref name="tile"/> along <paramref name="axis"/>, up to 3.</summary>
-    private static int Span(Vector2i tile, Vector2i axis, CFSiteShape shape)
-    {
-        var count = 1;
-        for (var k = 1; k <= 2 && Open(tile + axis * k, shape); k++)
-        {
-            count++;
-        }
-
-        for (var k = 1; k <= 2 && Open(tile - axis * k, shape); k++)
-        {
-            count++;
-        }
-
-        return count;
-    }
-
-    private static bool Open(Vector2i tile, CFSiteShape shape)
-    {
-        return (shape.Walkable.Contains(tile) || shape.Crossable.Contains(tile)) && !shape.Occupied.Contains(tile);
-    }
-
-    /// <summary>
-    /// Whether something solid on <paramref name="tile"/> leaves the open tiles around it joined round the ring,
-    /// so nothing that could be walked past before is cut off by it.
-    /// </summary>
-    public static bool SafeToBlock(Vector2i tile, CFSiteShape shape)
-    {
-        if (!shape.Walkable.Contains(tile))
-            return false;
-
-        var runs = 0;
-        var any = false;
-        for (var i = 0; i < Ring.Length; i++)
-        {
-            var here = Open(tile + Ring[i], shape);
-            var before = Open(tile + Ring[(i + Ring.Length - 1) % Ring.Length], shape);
-            any |= here;
-            if (here && !before)
-                runs++;
-        }
-
-        return any && runs <= 1;
-    }
-
     /// <summary>Picks ore for some of the rock round the floor.</summary>
     private static void Ore(CFCaveGenerator cave, HashSet<Vector2i> floor, System.Random random, CFSiteShape shape)
     {
@@ -541,31 +393,10 @@ public static class CFCaveShaper
             }
         }
 
-        foreach (var tile in Sorted(edge))
+        foreach (var tile in CFSiteTiles.Sorted(edge))
         {
             if (random.NextDouble() < cave.OreChance)
                 shape.WallOverrides[tile] = cave.Ore[random.Next(cave.Ore.Count)];
         }
-    }
-
-    private static (Vector2i Min, Vector2i Max) Bounds(IEnumerable<Vector2i> tiles)
-    {
-        var min = new Vector2i(int.MaxValue, int.MaxValue);
-        var max = new Vector2i(int.MinValue, int.MinValue);
-        foreach (var tile in tiles)
-        {
-            min = new Vector2i(Math.Min(min.X, tile.X), Math.Min(min.Y, tile.Y));
-            max = new Vector2i(Math.Max(max.X, tile.X), Math.Max(max.Y, tile.Y));
-        }
-
-        return (min, max);
-    }
-
-    /// <summary>Tiles in a fixed order, so the same seed always rolls the same dice for the same tiles.</summary>
-    private static List<Vector2i> Sorted(IEnumerable<Vector2i> tiles)
-    {
-        var list = new List<Vector2i>(tiles);
-        list.Sort((a, b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y));
-        return list;
     }
 }

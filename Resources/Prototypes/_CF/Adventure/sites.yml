@@ -137,6 +137,104 @@
   - CFArtPaintingRain
   - CFArtPaintingRich
 
+# A dungeon: small rooms joined by corridors two tiles wide, after Nystrom's Rooms and Mazes (CFRoomsGenerator).
+# Each room is furnished as one of the kinds in site_rooms.yml, doors are wooden or iron and now and then locked,
+# and torches light the corridors. Rooms mapped by hand as stock dungeonRooms tagged CFDungeonPrefab are dropped in
+# when there are any.
+- type: adventureSite
+  id: Dungeon
+  generator: !type:CFRoomsGenerator
+    size: 33
+    corridorWidth: 2
+    floor: CFFloorStonebricks
+    corridorFloor: CFFloorStonebricksSmallCarved1
+    roomFloors: [ CFFloorStonebricks, CFFloorStonebricks, CFFloorStonebricksSquareCarved, CFFloorStonebricksSmallCarved2 ]
+    # Brick pillars in rooms 8 tiles or more, in a grid or the corners, some with a torch on them.
+    pillars:
+      wall: CFWallStonebrick
+      torch: CFWallmountTorchIgnited
+    wallVariants: [ CFWallStonebrickOld ]
+    doors: [ CFWoodenDoor, CFWoodenDoor, CFWoodenDoor, CFIronDoor ]
+    lockedDoors: [ CFWoodenDoorRandomLocked, CFIronDoorRandomLocked ]
+    torch: CFWallmountTorchIgnited
+    rooms: [ Storeroom, Barracks, Mess, Armory, Library, Shrine, Cell, Hall ]
+    prefabTag: CFDungeonPrefab
+  wall: CFWallStonebrick
+  light: "#2E3440"
+  encounters:
+  - Low
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures:
+  - CFKoboldWarrior
+  - CFMobKoboldTrapper
+  - CFMobGoblinWarriorMelee
+  - CFMobGoblinWarriorRanged
+  - CFMobHobgoblinSoldierMelee
+  - CFMobHobgoblinSoldierRanged
+  - CFMobGiantRat
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 4
+  loot:
+  - CFHealingPotionMinor
+  - CFElixirOfLifeMinor
+  - CFAntidoteLesser
+  - CFCheetahsElixirLesser
+  - CFDarkvisionElixirLesser
+  - CFGeckoPotion
+  - CFPotionOfEmergencyEscape
+  - CFInvisibilityPotion
+  - CFAlchemistsFireLesser
+  - CFBottledLightningLesser
+  - CFShortbow
+  - CFBuckler
+  - CFLeatherArmor
+  - CFGemTopaz
+  - CFGemRuby
+  art:
+  - CFArtFigurineHuman
+  - CFArtFigurineDwarf
+  - CFArtFigurineElf
+  - CFArtFigurineGoblin
+  - CFArtFigurineInfernal
+  - CFArtFigurineSilva
+  - CFArtFigurineFlem
+  - CFArtFigurineCarcat
+  - CFArtFigurineFrog
+  - CFArtFigurineSkeleton
+  - CFArtFigurineLumi
+  - CFArtFigurineAgaric
+  - CFArtFigurineCarrin
+  - CFArtPaintingCandle
+  - CFArtPaintingPot
+  - CFArtPaintingPitchforks
+  - CFArtPaintingFishing
+  - CFArtPaintingFlem
+  - CFArtPaintingEzik
+  - CFArtPaintingGnome
+  - CFArtPaintingGoblin
+  - CFArtPaintingCarcat
+  - CFArtPaintingLootgob
+  - CFArtPaintingArmorattus
+  - CFArtPaintingSkull
+  - CFArtPaintingWoman
+  - CFArtPaintingFire
+  - CFArtPaintingFroze
+  - CFArtPaintingLumera
+  - CFArtPaintingLurker
+  - CFArtPaintingSquid
+  - CFArtPaintingViator
+  - CFArtPaintingOmsoyk
+  - CFArtPaintingAelyta
+  - CFArtPaintingSaint
+  - CFArtPaintingSunset
+  - CFArtPaintingFight
+  - CFArtPaintingRain
+  - CFArtPaintingRich
+
 - type: entity
   parent: PortalBlue
   id: CFAdventurePortal
