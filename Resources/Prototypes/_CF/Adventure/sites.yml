@@ -344,6 +344,173 @@
   - CFArtPaintingRich
   artPercent: 45
 
+# A ruined village: cobbled streets three wide in a cross through a square with a broken well, sometimes a side
+# street, and buildings in rows along them with their doors on the street (CFHousesGenerator). A tavern, a temple,
+# a store and a workshop stand nearest the square, then houses. Each building has its type's rooms, front room on
+# the street. Walls have fallen or been stripped to frames, windows are broken, roofs have holes, and things have
+# moved in. Encounters wait inside, the core in the room farthest in.
+- type: adventureSite
+  id: Houses
+  generator: !type:CFHousesGenerator
+    buildings:
+    - name: Tavern
+      min: 1
+      max: 1
+      minWidth: 11
+      maxWidth: 14
+      minDepth: 10
+      maxDepth: 12
+      rooms: [ TavernHall, Kitchen, Storage ]
+      frontShare: 0.6
+      materials: [ Wood, Stone ]
+    - name: Temple
+      min: 1
+      max: 1
+      minWidth: 9
+      maxWidth: 11
+      minDepth: 12
+      maxDepth: 14
+      rooms: [ Nave, PriestBedroom ]
+      frontShare: 0.7
+      materials: [ Stone ]
+    - name: Store
+      min: 1
+      max: 2
+      minWidth: 8
+      maxWidth: 10
+      minDepth: 9
+      maxDepth: 10
+      rooms: [ Shop, Storage ]
+    - name: Workshop
+      min: 1
+      max: 2
+      minWidth: 9
+      maxWidth: 11
+      minDepth: 8
+      maxDepth: 10
+      rooms: [ WorkshopHall, Storage ]
+      materials: [ Stone, Wood ]
+    - name: House
+      weight: 3
+      minWidth: 7
+      maxWidth: 10
+      minDepth: 9
+      maxDepth: 11
+      rooms: [ LivingRoom, Bedroom, Kitchen ]
+    materials:
+    - name: Wood
+      wall: CFWallWooden
+      frame: CFWallFrameWooden
+      window: CFWindowWooden
+      brokenWindow: CFWindowWoodenBroken
+      doors: [ CFWoodenDoor ]
+      floors: [ CFFloorOakWoodPlanks, CFFloorRedWoodPlanks, CFFloorDarkWoodPlanks ]
+      brokenFloors: [ CFFloorOakWoodPlanksBroken, CFFloorWoodPlanksBurned, CFFloorWoodPlanksBigBurned ]
+      roof: CFRoofWooden
+    - name: Birch
+      wall: CFWallWoodenBirch
+      frame: CFWallFrameWoodenBirch
+      window: CFWindowWoodenBirch
+      brokenWindow: CFWindowWoodenBirchBroken
+      doors: [ CFWoodenDoor ]
+      floors: [ CFFloorBirchWoodPlanks, CFFloorBirchWoodPlanksBig ]
+      brokenFloors: [ CFFloorBirchWoodPlanksBroken, CFFloorWoodPlanksBurned ]
+      roof: CFRoofWoodenBirch
+    - name: Stone
+      wall: CFWallStonebrickOld
+      frame: CFWallFrameStonebrick
+      window: CFWindowStoneBrick
+      brokenWindow: CFWindowStoneBrickBroken
+      doors: [ CFWoodenDoor, CFIronDoor ]
+      floors: [ CFFloorStonebricks, CFFloorOakWoodPlanks ]
+      brokenFloors: [ CFFloorStonebricksSmallCarved1, CFFloorOakWoodPlanksBroken ]
+      roof: CFRoofStone
+    rubble: [ CFStoneBlock1, CFWoodenPlanks1, CFDirtBlock1, CFBaseBoneRemains ]
+    well: CFStoneWellBroken
+    yard:
+    - chance: 0.012
+      entities: [ CFFloraTreeDead, CFFloraTreeDeadSmall, CFFloraTreeGreen ]
+    - chance: 0.04
+      solid: false
+      entities: [ CFHighBush ]
+    - chance: 0.008
+      entities: [ CFRockSmall, CFRockBig ]
+  wall: CFWallWooden
+  encounters:
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures:
+  - CFMobZombieShambler
+  - CFMobPlagueZombie
+  - CFMobGhoulStalker
+  - CFMobGoblinWarriorMelee
+  - CFMobGoblinWarriorRanged
+  - CFKoboldWarrior
+  - CFMobGiantRat
+  - CFMobHuntingSpider
+  - CFMobWolf
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 2
+  loot:
+  - CFHealingPotionMinor
+  - CFElixirOfLifeMinor
+  - CFAntidoteLesser
+  - CFCheetahsElixirLesser
+  - CFDarkvisionElixirLesser
+  - CFGeckoPotion
+  - CFPotionOfEmergencyEscape
+  - CFInvisibilityPotion
+  - CFAlchemistsFireLesser
+  - CFBottledLightningLesser
+  - CFShortbow
+  - CFBuckler
+  - CFLeatherArmor
+  - CFGemTopaz
+  - CFGemRuby
+  art:
+  - CFArtFigurineHuman
+  - CFArtFigurineDwarf
+  - CFArtFigurineElf
+  - CFArtFigurineGoblin
+  - CFArtFigurineInfernal
+  - CFArtFigurineSilva
+  - CFArtFigurineFlem
+  - CFArtFigurineCarcat
+  - CFArtFigurineFrog
+  - CFArtFigurineSkeleton
+  - CFArtFigurineLumi
+  - CFArtFigurineAgaric
+  - CFArtFigurineCarrin
+  - CFArtPaintingCandle
+  - CFArtPaintingPot
+  - CFArtPaintingPitchforks
+  - CFArtPaintingFishing
+  - CFArtPaintingFlem
+  - CFArtPaintingEzik
+  - CFArtPaintingGnome
+  - CFArtPaintingGoblin
+  - CFArtPaintingCarcat
+  - CFArtPaintingLootgob
+  - CFArtPaintingArmorattus
+  - CFArtPaintingSkull
+  - CFArtPaintingWoman
+  - CFArtPaintingFire
+  - CFArtPaintingFroze
+  - CFArtPaintingLumera
+  - CFArtPaintingLurker
+  - CFArtPaintingSquid
+  - CFArtPaintingViator
+  - CFArtPaintingOmsoyk
+  - CFArtPaintingAelyta
+  - CFArtPaintingSaint
+  - CFArtPaintingSunset
+  - CFArtPaintingFight
+  - CFArtPaintingRain
+  - CFArtPaintingRich
+
 - type: entity
   parent: PortalBlue
   id: CFAdventurePortal

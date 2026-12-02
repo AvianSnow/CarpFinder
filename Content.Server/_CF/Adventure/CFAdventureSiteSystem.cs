@@ -168,7 +168,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         var entrance = approach is { } from ? Nearest(walkable, from) : _random.Pick(walkable.ToList());
         var bounds = shape.WallIn
             ? WallIn(grid, grid.Comp, site, shape, approach is null ? null : entrance, approach)
-            : Bounds(shape.Floor);
+            : shape.Extent ?? Bounds(shape.Floor);
         var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize);
         return new CFSiteLayout(entrance, deepest, bounds);
     }
@@ -184,6 +184,13 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         var stamps = new List<(DungeonRoomPrototype Room, Vector2i Origin)>();
         switch (site.Generator)
         {
+            case CFHousesGenerator houses:
+                var roomKinds = houses.Buildings
+                    .SelectMany(building => building.Rooms)
+                    .Distinct()
+                    .ToDictionary(id => id.Id, id => _prototypes.Index(id));
+                CFHouseShaper.Shape(houses, roomKinds, seed, position, shape);
+                break;
             case CFRoomsGenerator rooms:
                 var kinds = rooms.Rooms.Select(id => _prototypes.Index(id)).ToList();
                 var prefabs = PrefabRooms(rooms.PrefabTag);
@@ -270,6 +277,28 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             }
 
             _maps.SetTiles(grid, grid.Comp, ground);
+        }
+
+        // Open ground keeps the map's own tile. Where there is none yet, a planet's comes from its biome, as the
+        // chunk would get once loaded, and a map without one gets the site's ground.
+        if (shape.GroundTiles.Count > 0)
+        {
+            TryComp(grid, out BiomeComponent? biome);
+            Tile? fallback = shape.Ground is { } groundId ? new Tile(_tiles[groundId].TileId) : null;
+            var bare = new List<(Vector2i, Tile)>();
+            foreach (var index in shape.GroundTiles)
+            {
+                if (!_maps.GetTileRef(grid, grid.Comp, index).Tile.IsEmpty)
+                    continue;
+
+                if (biome != null && _biome.TryGetTile(index, biome.Layers, biome.Seed, (Entity<MapGridComponent>?) null, out var found))
+                    bare.Add((index, found.Value));
+                else if (fallback is { } tile)
+                    bare.Add((index, tile));
+            }
+
+            if (bare.Count > 0)
+                _maps.SetTiles(grid, grid.Comp, bare);
         }
 
         if (shape.Tiles.Count > 0)

@@ -76,6 +76,10 @@ public sealed partial class CFRoomItem
     /// <summary>The most things set beside each one.</summary>
     [DataField]
     public int BesideMax = 2;
+
+    /// <summary>For a <see cref="CFRoomSpot.Row"/>: how many tiles in from the room's back wall the row runs.</summary>
+    [DataField]
+    public int Inset;
 }
 
 /// <summary>Where in a room a thing goes.</summary>
@@ -95,4 +99,10 @@ public enum CFRoomSpot : byte
 
     /// <summary>Hung on a wall, such as a torch or a painting. It takes no floor.</summary>
     WallMount,
+
+    /// <summary>
+    /// In a line along the room's back wall, <see cref="CFRoomItem.Inset"/> tiles in from it: a bar counter, a row
+    /// of pews, an altar against the far wall. The ends of the line are left free to walk round.
+    /// </summary>
+    Row,
 }
