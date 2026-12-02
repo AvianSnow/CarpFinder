@@ -1,4 +1,5 @@
 using Content.Shared.CF.Adventure.Generation;
+using Content.Shared.EntityTable;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -40,15 +41,16 @@ public sealed partial class CFAdventureSitePrototype : IPrototype
     public Color Light = Color.FromHex("#3A4250");
 
     /// <summary>
-    /// Items an encounter's treasure crate can hold. Only those at most one level above the party are picked,
+    /// Loot tables (stock <c>entityTable</c>s in <c>loot.yml</c>) an encounter's treasure crate draws items from.
+    /// Each item is weighed by its chance in the tables. Only those at most one level above the party are picked,
     /// and only while their price fits what is left of the treasure; the rest goes in as coins.
     /// </summary>
     [DataField]
-    public List<EntProtoId> Loot = new();
+    public List<ProtoId<EntityTablePrototype>> Loot = new();
 
-    /// <summary>Art objects a treasure crate can hold, under the same rules as <see cref="Loot"/>.</summary>
+    /// <summary>Loot tables of art objects a treasure crate can hold, under the same rules as <see cref="Loot"/>.</summary>
     [DataField]
-    public List<EntProtoId> Art = new();
+    public List<ProtoId<EntityTablePrototype>> Art = new();
 
     /// <summary>The chance, in percent, that each item a treasure crate takes is from <see cref="Art"/> rather than <see cref="Loot"/>.</summary>
     [DataField]

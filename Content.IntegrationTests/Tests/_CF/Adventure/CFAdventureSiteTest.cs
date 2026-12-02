@@ -12,7 +12,10 @@ using Content.Shared.CF.Hazards;
 using Content.Shared.CF.Shop;
 using Content.Shared.Parallax;
 using Content.Shared.Stacks;
+using Content.Shared.EntityTable;
 using Content.Shared.Teleportation.Components;
+using Robust.Shared.ContentPack;
+using Robust.Shared.Utility;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -139,12 +142,78 @@ public sealed class CFAdventureSiteTest : GameTest
         {
             foreach (var site in Server.ProtoMan.EnumeratePrototypes<CFAdventureSitePrototype>())
             {
-                foreach (var id in site.Loot.Concat(site.Art))
+                foreach (var id in Sites.LootOf(site.Loot.Concat(site.Art)).Keys)
                 {
                     Assert.That(CFCoins.EntityPrice(Server.ProtoMan.Index(id)), Is.GreaterThan(0),
                         $"{site.ID}'s {id} has a price.");
                 }
             }
+        });
+    }
+
+    /// <summary>
+    /// The loot tables flatten through their nesting: the common table's chances add up to one and favour potions,
+    /// and every art object in the game is in the art table, so a new one only needs adding there.
+    /// </summary>
+    [Test]
+    public async Task LootTablesFlattenThroughTheirNesting()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var common = Sites.LootOf(new[] { new ProtoId<EntityTablePrototype>("CFLootCommon") });
+            var potions = Sites.LootOf(new[] { new ProtoId<EntityTablePrototype>("CFLootPotions") }).Keys;
+            var bombs = Sites.LootOf(new[] { new ProtoId<EntityTablePrototype>("CFLootBombs") }).Keys;
+            var art = Sites.LootOf(new[] { new ProtoId<EntityTablePrototype>("CFLootArtObjects") }).Keys
+                .Select(id => id.Id)
+                .ToHashSet();
+            var allArt = Server.ProtoMan.EnumeratePrototypes<EntityPrototype>()
+                .Where(p => !p.Abstract && p.ID.StartsWith("CFArt"))
+                .Select(p => p.ID)
+                .ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(common.Values.Sum(), Is.EqualTo(1).Within(0.001), "The chances of one pick add up to one.");
+                Assert.That(potions.Sum(id => common[id]), Is.GreaterThan(bombs.Sum(id => common[id])),
+                    "Potions are weighted above bombs.");
+                Assert.That(allArt, Is.Not.Empty);
+                Assert.That(art, Is.SupersetOf(allArt), "Every art object is in the art table.");
+            });
+        });
+    }
+
+    /// <summary>
+    /// No adventure prototype is defined twice. A second copy overwrites the first without a word in some loads and
+    /// fails others, so the guard is a plain read of the files.
+    /// </summary>
+    [Test]
+    public async Task NoAdventurePrototypeIsDefinedTwice()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var resources = Server.ResolveDependency<IResourceManager>();
+            var seen = new Dictionary<string, string>();
+            var twice = new List<string>();
+            foreach (var file in resources.ContentFindFiles(new ResPath("/Prototypes/_CF/Adventure/")))
+            {
+                if (file.Extension != "yml")
+                    continue;
+
+                var kind = string.Empty;
+                foreach (var line in resources.ContentFileReadAllText(file).Split('\n'))
+                {
+                    if (line.StartsWith("- type: "))
+                        kind = line["- type: ".Length..].Trim();
+                    else if (line.StartsWith("  id: ") && kind.Length > 0)
+                    {
+                        var key = $"{kind}:{line["  id: ".Length..].Trim()}";
+                        if (!seen.TryAdd(key, file.ToString()))
+                            twice.Add($"{key} in {file} and {seen[key]}");
+                    }
+                }
+            }
+
+            Assert.That(twice, Is.Empty);
         });
     }
 
@@ -182,7 +251,7 @@ public sealed class CFAdventureSiteTest : GameTest
             }
 
             // Items from the loot and art pools count at their price: the crates hold the rest of the treasure as them.
-            var loot = Cave.Loot.Concat(Cave.Art).Select(id => id.Id).ToHashSet();
+            var loot = Sites.LootOf(Cave.Loot.Concat(Cave.Art)).Keys.Select(id => id.Id).ToHashSet();
             var crates = 0;
             var items = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
             while (items.MoveNext(out _, out var meta, out var xform))
