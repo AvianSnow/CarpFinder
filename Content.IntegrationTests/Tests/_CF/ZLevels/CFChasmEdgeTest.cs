@@ -110,6 +110,29 @@ public sealed class CFChasmEdgeTest : GameTest
         });
     }
 
+    /// <summary>The cave generator's plank bridge carries a creature over the chasm: nobody slips on it.</summary>
+    [Test]
+    public async Task ABridgeOverTheChasmIsSafe()
+    {
+        await Setup();
+        EntityUid mob = default;
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.SpawnEntity("CFBridgeWooden", _map.Local(0, 0));
+            // Its centre is right over the chasm, on the bridge.
+            mob = Human(0f, 0f, dexterity: -30);
+        });
+
+        await Seconds(3);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Fell(mob), Is.False);
+            Assert.That(Slipping(mob), Is.False);
+        });
+    }
+
     [Test]
     public async Task ASlipFloatsAndCanBeWalkedBackFrom()
     {

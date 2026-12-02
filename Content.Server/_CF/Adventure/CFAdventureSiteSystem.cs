@@ -14,6 +14,7 @@ using Content.Shared.CF.Shop;
 using Content.Shared.Gravity;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
@@ -61,6 +62,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     [Dependency] private CFExperienceSystem _experience = default!;
     [Dependency] private CFOutdoorsSystem _outdoors = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private SharedBiomeSystem _biome = default!;
 
     [SubscribeLocalEvent]
     private void OnInteractHand(Entity<CFAdventureRiftComponent> ent, ref InteractHandEvent args)
@@ -149,7 +151,12 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
         Lay(grid, shape);
 
-        var walkable = LargestArea(shape.Walkable);
+        // The area a creature can get round, wading and crossing bridges included, and the free floor in it,
+        // where encounters, crates and the core can go.
+        var passable = new HashSet<Vector2i>(shape.Walkable);
+        passable.UnionWith(shape.Crossable);
+        var area = LargestArea(passable);
+        var walkable = area.Where(t => shape.Walkable.Contains(t) && !shape.Occupied.Contains(t)).ToHashSet();
         if (walkable.Count < MinimumTiles)
         {
             Log.Warning($"Adventure site {site.ID} came out with {walkable.Count} walkable tiles.");
@@ -158,9 +165,9 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
         var entrance = approach is { } from ? Nearest(walkable, from) : _random.Pick(walkable.ToList());
         var bounds = shape.WallIn
-            ? WallIn(grid, grid.Comp, site, shape.Floor, approach is null ? null : entrance, approach)
+            ? WallIn(grid, grid.Comp, site, shape, approach is null ? null : entrance, approach)
             : Bounds(shape.Floor);
-        var deepest = Populate(site, grid, shape, walkable, entrance, partyLevel, partySize);
+        var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize);
         return new CFSiteLayout(entrance, deepest, bounds);
     }
 
@@ -172,12 +179,13 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         {
             case CFCaveGenerator cave:
                 var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(cave.Layout), grid, grid.Comp, position, seed);
+                var blob = new HashSet<Vector2i>();
                 foreach (var dungeon in dungeons)
                 {
-                    shape.Floor.UnionWith(dungeon.AllTiles);
+                    blob.UnionWith(dungeon.AllTiles);
                 }
 
-                shape.Walkable.UnionWith(shape.Floor);
+                CFCaveShaper.Shape(cave, blob, seed, shape);
                 break;
             default:
                 throw new NotImplementedException($"Adventure site {site.ID} has a generator nobody builds: {site.Generator.GetType().Name}.");
@@ -186,9 +194,27 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         return shape;
     }
 
-    /// <summary>Lays the shape's tiles in one batch, then spawns what stands on them.</summary>
+    /// <summary>
+    /// Gives tiles the site gave up back to the map's own ground, lays the shape's tiles in one batch,
+    /// then spawns what stands on them.
+    /// </summary>
     private void Lay(Entity<MapGridComponent> grid, CFSiteShape shape)
     {
+        if (shape.Cleared.Count > 0)
+        {
+            TryComp(grid, out BiomeComponent? biome);
+            var ground = new List<(Vector2i, Tile)>(shape.Cleared.Count);
+            foreach (var index in shape.Cleared)
+            {
+                var tile = biome != null && _biome.TryGetTile(index, biome.Layers, biome.Seed, (Entity<MapGridComponent>?) null, out var found)
+                    ? found.Value
+                    : Tile.Empty;
+                ground.Add((index, tile));
+            }
+
+            _maps.SetTiles(grid, grid.Comp, ground);
+        }
+
         if (shape.Tiles.Count > 0)
         {
             var tiles = new List<(Vector2i, Tile)>(shape.Tiles.Count);
@@ -278,11 +304,12 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         EntityUid map,
         MapGridComponent grid,
         CFAdventureSitePrototype site,
-        HashSet<Vector2i> floor,
+        CFSiteShape shape,
         Vector2i? door = null,
         Vector2i? approach = null)
     {
-        var edge = new HashSet<Vector2i>();
+        var floor = shape.Floor;
+        var edge = new HashSet<Vector2i>(shape.Rock);
         foreach (var tile in floor)
         {
             foreach (var offset in Neighbours)
@@ -302,7 +329,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             if (door is { } inside && approach is { } outside && IsDoorway(tile, inside, outside))
                 continue;
 
-            SpawnAtPosition(site.Wall, _maps.GridTileToLocal(map, grid, tile));
+            var wall = shape.WallOverrides.TryGetValue(tile, out var other) ? other : site.Wall;
+            SpawnAtPosition(wall, _maps.GridTileToLocal(map, grid, tile));
         }
 
         return bounds;
@@ -353,12 +381,14 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         CFAdventureSitePrototype site,
         Entity<MapGridComponent> grid,
         CFSiteShape shape,
+        HashSet<Vector2i> area,
         HashSet<Vector2i> walkable,
         Vector2i entrance,
         int partyLevel,
         int partySize)
     {
-        var order = ByDistance(walkable, entrance);
+        // Walked through the whole area, water and bridges too, but only free floor is kept as a place for things.
+        var order = ByDistance(area, entrance).Where(walkable.Contains).ToList();
         var rank = new Dictionary<Vector2i, int>(order.Count);
         for (var i = 0; i < order.Count; i++)
         {
@@ -381,7 +411,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 SpawnAtPosition(creature, coordinates);
             }
 
-            SpawnTreasure(site, grid, walkable, taken, spot, CFEncounterRules.TreasureCopper(partyLevel, threat), partyLevel);
+            SpawnTreasure(site, grid, area, walkable, taken, spot, CFEncounterRules.TreasureCopper(partyLevel, threat), partyLevel);
         }
 
         // Traps go where people walk through: corridors, when the site has rooms.
@@ -541,6 +571,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     private void SpawnTreasure(
         CFAdventureSitePrototype site,
         Entity<MapGridComponent> grid,
+        HashSet<Vector2i> area,
         HashSet<Vector2i> walkable,
         HashSet<Vector2i> taken,
         EncounterSpot spot,
@@ -554,7 +585,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         if (copper - coins <= 0)
             return;
 
-        var tile = CrateTile(walkable, taken, spot);
+        var tile = CrateTile(area, walkable, taken, spot);
         taken.Add(tile);
         var crate = SpawnAtPosition(site.LootCrate, _maps.GridTileToLocal(grid, grid.Comp, tile));
         FillCrate(crate, copper - coins, partyLevel, site);
@@ -564,7 +595,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     /// A tile for the treasure crate: two to five steps from the encounter, inside its room if it has one,
     /// against a wall where possible, and on nothing else.
     /// </summary>
-    private static Vector2i CrateTile(HashSet<Vector2i> walkable, HashSet<Vector2i> taken, EncounterSpot spot)
+    private static Vector2i CrateTile(HashSet<Vector2i> area, HashSet<Vector2i> walkable, HashSet<Vector2i> taken, EncounterSpot spot)
     {
         Vector2i? fallback = null;
         var distance = new Dictionary<Vector2i, int> { { spot.Tile, 0 } };
@@ -573,7 +604,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         while (open.TryDequeue(out var tile))
         {
             var steps = distance[tile];
-            if (steps >= 2 && !taken.Contains(tile) && (spot.Room == null || spot.Room.Contains(tile)))
+            if (steps >= 2 && walkable.Contains(tile) && !taken.Contains(tile) && (spot.Room == null || spot.Room.Contains(tile)))
             {
                 var againstWall = false;
                 foreach (var offset in Neighbours)
@@ -597,7 +628,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             for (var i = 0; i < 4; i++)
             {
                 var next = tile + Neighbours[i];
-                if (walkable.Contains(next) && distance.TryAdd(next, steps + 1))
+                if (area.Contains(next) && distance.TryAdd(next, steps + 1))
                     open.Enqueue(next);
             }
         }

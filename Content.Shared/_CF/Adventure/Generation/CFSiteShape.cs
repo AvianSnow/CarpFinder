@@ -20,6 +20,27 @@ public sealed class CFSiteShape
     /// <summary>Floor a creature can stand on. Encounters, treasure and the core only go here.</summary>
     public readonly HashSet<Vector2i> Walkable = new();
 
+    /// <summary>
+    /// Tiles a creature can cross but nothing is put on: shallow water, bridges. They join the site up,
+    /// but no encounter, crate or core is placed there.
+    /// </summary>
+    public readonly HashSet<Vector2i> Crossable = new();
+
+    /// <summary>
+    /// Tiles shut inside the site that nobody can reach, such as a hole the floor goes round. A walled-in site fills
+    /// them with its wall, so they read as solid rock rather than a patch of ground behind the walls.
+    /// </summary>
+    public readonly HashSet<Vector2i> Rock = new();
+
+    /// <summary>
+    /// Tiles a stock layout laid that are not part of the site after all. They go back to the ground the map had:
+    /// the planet's own, or nothing on a map without one.
+    /// </summary>
+    public readonly HashSet<Vector2i> Cleared = new();
+
+    /// <summary>Wall tiles that get something other than the site's wall, such as a wall with ore in it.</summary>
+    public readonly Dictionary<Vector2i, EntProtoId> WallOverrides = new();
+
     /// <summary>Everything spawned on the tiles: walls, doors, furniture, trees.</summary>
     public readonly List<CFSitePlacement> Entities = new();
 

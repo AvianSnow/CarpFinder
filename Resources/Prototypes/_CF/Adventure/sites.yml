@@ -24,8 +24,44 @@
 
 - type: adventureSite
   id: Cave
+  # A natural cave: rounded walls, pools to wade, often a chasm with plank bridges, stalagmites and rock along
+  # the walls, glowing mushrooms and reeds by the water, crystals for light, webs in the tight spots, ore in the rock.
   generator: !type:CFCaveGenerator
     layout: CFLayoutCave
+    ore:
+    - CFWallStoneIronOre
+    - CFWallStoneIronOre
+    - CFWallStoneCopperOre
+    - CFWallStoneCoalOre
+    dressing:
+    - near: Wall
+      chance: 0.07
+      solid: true
+      entities: [ FloraStalagmite, FloraStalagmite, FloraStalagmite, CFRockSmall, CFRockBig ]
+    - near: Wall
+      chance: 0.012
+      solid: true
+      entities: [ CFCrystalQuartz, CFCrystalQuartzWater, CFCrystalQuartzEarth ]
+    - near: Open
+      chance: 0.015
+      solid: true
+      entities: [ FloraStalagmite, CFRockBigMoss ]
+    - near: Shore
+      chance: 0.08
+      solid: true
+      entities: [ CFMushroomTree1Glowing, CFMushroomTree2Glowing, CFMushroomTree3Glowing ]
+    - near: Shore
+      chance: 0.3
+      entities: [ CFWaterReeds ]
+    - near: Water
+      chance: 0.12
+      entities: [ CFWaterLilies ]
+    - near: Wall
+      chance: 0.02
+      entities: [ CFGatherableLumiMushroom, CFGatherableFlyAgaric, CFGatherableBlueAmanita ]
+    - near: Narrow
+      chance: 0.15
+      entities: [ CFSpiderWeb ]
   wall: CFWallStone
   encounters:
   - Low
