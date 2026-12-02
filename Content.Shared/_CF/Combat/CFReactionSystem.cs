@@ -707,7 +707,7 @@ public sealed partial class CFReactionSystem : EntitySystem
             {
                 if (known.Reaction.Trigger != CFReactionTrigger.EnemyCastsSpell
                     || !WithinFeet(uid, caster, known.Reaction.RangeFeet)
-                    || !TryComp(uid, out CFSpellbookComponent? book)
+                    || !CFCastingEntries.TryMain(EntityManager, uid, out var book)
                     || !CanFire(uid, known))
                 {
                     continue;
@@ -720,7 +720,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                         continue;
 
                     rank = CFPreparedSpells.Spend(book, spell.Spell, spell.Rank);
-                    Dirty(uid, book);
+                    CFCastingEntries.Dirty(EntityManager, uid);
                 }
                 else if (known.Reaction.CounterspellSlot)
                 {
@@ -1468,7 +1468,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                && TryComp(uid, out CFCombatOptionsComponent? options)
                && (known.Reaction.Free || options.ReactionSpent == 0)
                && (known.Reaction.FocusPoints <= 0
-                   || TryComp(uid, out CFSpellbookComponent? book) && CFFocusSystem.Remaining(book) >= known.Reaction.FocusPoints);
+                   || TryComp(uid, out CFFocusPoolComponent? book) && CFFocusSystem.Remaining(book) >= known.Reaction.FocusPoints);
     }
 
     private bool TrySpend(EntityUid uid, CFKnownReaction known)
@@ -1482,7 +1482,7 @@ public sealed partial class CFReactionSystem : EntitySystem
             Dirty(uid, options);
         }
 
-        if (known.Reaction.FocusPoints > 0 && TryComp(uid, out CFSpellbookComponent? book))
+        if (known.Reaction.FocusPoints > 0 && TryComp(uid, out CFFocusPoolComponent? book))
         {
             book.FocusSpent += known.Reaction.FocusPoints;
             Dirty(uid, book);

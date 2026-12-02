@@ -63,7 +63,7 @@ public sealed class CFBattleFormTest : GameTest
             ac = combat.ArmorClass;
             temp = combat.TemporaryHp;
             die = SEntMan.GetComponent<CFCombatOptionsComponent>(hero).NaturalDie;
-            castsInForm = SEntMan.System<CFSpellSystem>().HasSlot(hero, SEntMan.GetComponent<CFSpellComponent>(action));
+            castsInForm = SEntMan.System<CFSpellSystem>().HasSlot(hero, (action, SEntMan.GetComponent<CFSpellComponent>(action)));
 
             SEntMan.GetComponent<CFBattleFormComponent>(hero).Until = SGameTiming.CurTime;
         });
@@ -132,7 +132,7 @@ public sealed class CFBattleFormTest : GameTest
         await Server.WaitPost(() =>
         {
             var hero = Druid(1);
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = SEntMan.GetComponent<CFFocusPoolComponent>(hero);
             var bonuses = SEntMan.System<CFBonusSystem>();
             bear = Pick(hero, Bear);
             focusAfterBear = book.FocusSpent;

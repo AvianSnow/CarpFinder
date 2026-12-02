@@ -91,10 +91,10 @@ public sealed partial class CFDailyChoiceSystem : EntitySystem
 
         if (value.StartsWith(CFOptionChoices.SignaturePrefix, StringComparison.Ordinal))
         {
-            if (TryComp(mob, out CFSpellbookComponent? book)
+            if (CFCastingEntries.TryMain(EntityManager, mob, out var book)
                 && book.SignatureSpells.Remove(value[CFOptionChoices.SignaturePrefix.Length..]))
             {
-                Dirty(mob, book);
+                CFCastingEntries.Dirty(EntityManager, mob);
             }
 
             return;

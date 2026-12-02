@@ -36,6 +36,10 @@ public sealed partial class CFFeatPrototype : IPrototype
     [DataField]
     public string? Class;
 
+    /// <summary>Set on an archetype feat. It goes in an archetype slot, by the rules in <see cref="CFArchetypes.Fits"/>.</summary>
+    [DataField]
+    public ProtoId<CFArchetypePrototype>? Archetype;
+
     /// <summary>Class feat that more than one class can take. The picker offers it to each listed class.</summary>
     [DataField]
     public List<string> Classes = new();

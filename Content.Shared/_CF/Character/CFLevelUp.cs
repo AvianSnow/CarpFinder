@@ -20,6 +20,9 @@ public enum CFLevelSlot : byte
     BonusSkillIncrease,
     Boosts,
     Language,
+
+    /// <summary>The Free Archetype variant's slot, at levels 2 and 4. See <see cref="CFArchetypes"/>.</summary>
+    ArchetypeFeat,
 }
 
 /// <summary>One spell slot a level adds: its rank, and its place among that rank's slots.</summary>
@@ -54,6 +57,9 @@ public static class CFLevelUp
                 break;
         }
 
+        if (Array.IndexOf(CFArchetypes.SlotLevels, level) >= 0 && CFArchetypes.FreeArchetype())
+            slots.Add(CFLevelSlot.ArchetypeFeat);
+
         if (build.Class is { } classId && prototypes.TryIndex(classId, out CFClassPrototype? cls))
         {
             if (cls.BonusSkillFeats.Contains(level))
@@ -72,6 +78,7 @@ public static class CFLevelUp
         {
             CFLevelSlot.ClassFeat => level == 2 ? build.ClassFeatLevel2?.Id : level == 4 ? build.ClassFeatLevel4?.Id : null,
             CFLevelSlot.AncestryFeat => level == 5 ? build.AncestryFeatLevel5?.Id : null,
+            CFLevelSlot.ArchetypeFeat => CFArchetypes.Slot(build, level)?.Id,
             CFLevelSlot.SkillFeat => level == 2 ? build.SkillFeatLevel2?.Id : level == 4 ? build.SkillFeatLevel4?.Id : null,
             CFLevelSlot.GeneralFeat => level == 3 ? build.GeneralFeatLevel3?.Id : null,
             CFLevelSlot.BonusSkillFeat => build.BonusSkillFeats.GetValueOrDefault(level),
@@ -96,6 +103,12 @@ public static class CFLevelUp
                 break;
             case CFLevelSlot.AncestryFeat when level == 5:
                 build.AncestryFeatLevel5 = feat;
+                break;
+            case CFLevelSlot.ArchetypeFeat when level == 2:
+                build.ArchetypeFeatLevel2 = feat;
+                break;
+            case CFLevelSlot.ArchetypeFeat when level == 4:
+                build.ArchetypeFeatLevel4 = feat;
                 break;
             case CFLevelSlot.SkillFeat when level == 2:
                 build.SkillFeatLevel2 = feat;
@@ -165,6 +178,19 @@ public static class CFLevelUp
                     if (ancestryId != null
                         && feat.Fits(ancestryId, level)
                         && feat.ID != build.AncestryFeat?.Id
+                        && CFSkills.MeetsPrerequisites(prototypes, build, ancestryId, feat, level))
+                    {
+                        options.Add(feat);
+                    }
+                }
+
+                break;
+            }
+            case CFLevelSlot.ArchetypeFeat:
+            {
+                foreach (var feat in prototypes.EnumeratePrototypes<CFFeatPrototype>())
+                {
+                    if (CFArchetypes.Fits(prototypes, build, feat, level)
                         && CFSkills.MeetsPrerequisites(prototypes, build, ancestryId, feat, level))
                     {
                         options.Add(feat);
@@ -390,7 +416,7 @@ public static class CFLevelUp
                 var spell = grant switch
                 {
                     Grants.CFGrantSpell plain => plain.Spell.Id,
-                    Grants.CFGrantPreparedSpell plain => plain.Spell.Id,
+                    Grants.CFGrantRepertoireSpell learned => learned.Spell.Id,
                     Grants.CFGrantFocusSpell focus => focus.Spell.Id,
                     _ => null,
                 };

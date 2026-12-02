@@ -96,7 +96,7 @@ public sealed class CFApparitionTest : GameTest
         SEntMan.EventBus.RaiseLocalEvent(action, ev);
     }
 
-    private CFSpellbookComponent Book(EntityUid hero) => SEntMan.GetComponent<CFSpellbookComponent>(hero);
+    private CFCastingEntry Book(EntityUid hero) => CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
 
     [Test]
     public async Task EveryApparitionCanBeTakenInEitherSlot()
@@ -144,17 +144,18 @@ public sealed class CFApparitionTest : GameTest
             var system = SEntMan.System<CFSpellSystem>();
             var sure = Action(hero, "CFSureStrike");
             Assert.That(sure, Is.Not.Null);
-            var spell = SEntMan.GetComponent<CFSpellComponent>(sure!.Value);
+            Entity<CFSpellComponent> spell = (sure!.Value, SEntMan.GetComponent<CFSpellComponent>(sure!.Value));
 
             Assert.That(system.HasSlot(hero, spell), Is.True);
-            Assert.That(CFApparitions.UsesSlot(book, spell.Spell, spell.Rank), Is.True);
+            var attuned = SEntMan.GetComponent<CFApparitionsComponent>(hero);
+            Assert.That(CFApparitions.UsesSlot(attuned, book, spell.Comp.Spell, spell.Comp.Rank), Is.True);
 
-            CFApparitions.Spend(book, spell.Rank);
+            CFApparitions.Spend(attuned, spell.Comp.Rank);
             Assert.That(system.HasSlot(hero, spell), Is.False);
 
             // A prepared charge of the same spell is still there to be used.
-            book.PreparedSlots.Add(new CFPreparedSlot(spell.Spell, spell.Rank));
-            Assert.That(CFApparitions.UsesSlot(book, spell.Spell, spell.Rank), Is.False);
+            book.PreparedSlots.Add(new CFPreparedSlot(spell.Comp.Spell, spell.Comp.Rank));
+            Assert.That(CFApparitions.UsesSlot(attuned, book, spell.Comp.Spell, spell.Comp.Rank), Is.False);
         });
     }
 
@@ -177,8 +178,8 @@ public sealed class CFApparitionTest : GameTest
 
             // Using it again while it runs does nothing and costs nothing.
             Cast(hero, action);
-            spent = Book(hero).FocusSpent;
-            again = spells.HasSlot(hero, SEntMan.GetComponent<CFSpellComponent>(action));
+            spent = SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusSpent;
+            again = spells.HasSlot(hero, (action, SEntMan.GetComponent<CFSpellComponent>(action)));
         });
 
         // Its bonus lasts 12 seconds a time, so 20 seconds on it is only still there if the spell ran again by itself.

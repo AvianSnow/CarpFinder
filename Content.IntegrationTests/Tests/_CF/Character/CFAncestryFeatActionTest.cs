@@ -133,7 +133,7 @@ public sealed class CFAncestryFeatActionTest : GameTest
         await Server.WaitPost(() =>
         {
             var gnome = Hero("CFEnergizedFont");
-            var book = SEntMan.EnsureComponent<CFSpellbookComponent>(gnome);
+            var book = SEntMan.EnsureComponent<Content.Shared.CF.Spells.CFFocusPoolComponent>(gnome);
             book.FocusPoints = 2;
             book.FocusSpent = 2;
             var action = Action(gnome, "CFActEnergizedFont");

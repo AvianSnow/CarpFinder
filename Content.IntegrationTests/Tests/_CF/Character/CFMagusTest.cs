@@ -137,7 +137,7 @@ public sealed class CFMagusTest : GameTest
             SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, Spawn("CFLongsword"));
             var strike = Action(hero, "CFActShieldingStrike");
             first = Use(hero, strike, foe);
-            spent = SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusSpent;
+            spent = SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusSpent;
             hurt = StartHp - SEntMan.GetComponent<CFCombatantComponent>(foe).CurrentHp;
             second = Use(hero, strike, foe);
         });

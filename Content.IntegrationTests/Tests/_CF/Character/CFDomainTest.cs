@@ -83,7 +83,7 @@ public sealed class CFDomainTest : GameTest
 
     private int FocusLeft(EntityUid mob)
     {
-        return Content.Shared.CF.Spells.CFFocusSystem.Remaining(SEntMan.GetComponent<CFSpellbookComponent>(mob));
+        return Content.Shared.CF.Spells.CFFocusSystem.Remaining(SEntMan.GetComponent<Content.Shared.CF.Spells.CFFocusPoolComponent>(mob));
     }
 
     [Test]

@@ -36,18 +36,22 @@ public sealed partial class CFFamiliarGift
     public List<CFEffect> Effects = new();
 }
 
-/// <summary>Entities with this component are capable of casting hexes that allow their familiars to perform various abilities.</summary>
+/// <summary>
+/// A hex caster's state: when the next hex can be cast, and what its familiar does each time one is. A Witch has it from
+/// level 1, and anything else that casts a hex gets it with that first hex.
+/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CFWitchComponent : Component
 {
-    // Effects that will run on the witch's familiar when a hex is cast.
+    /// <summary>What the familiar does when a hex is cast. Server-only.</summary>
     [DataField]
     public List<CFFamiliarGift> Gifts = new();
 
+    /// <summary>No hex can be cast before this time. The HUD greys hexes until then.</summary>
     [DataField, AutoNetworkedField]
     public TimeSpan NextHexCast;
 
-    // How long a character must wait between hexes. Defaults to 1 round.
+    /// <summary>The wait between hexes. One a turn, and a turn is 6 seconds.</summary>
     [DataField]
     public TimeSpan HexCooldown = TimeSpan.FromSeconds(6f);
 }
@@ -66,26 +70,35 @@ public sealed partial class CFWitchSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    /// <summary>
-    /// Tests if the caster is capable of casting hexes at the current moment.
-    /// </summary>
-    /// <returns>False if the entity is unable to cast hexes or they are on cooldown.</returns>
-    public bool HexReady(EntityUid ent)
+    /// <summary>A hex is a spell whose action has <see cref="CFHexSpellComponent"/>.</summary>
+    public bool IsHex(EntityUid spell)
     {
-        return (TryComp<CFWitchComponent>(ent, out var witch) && witch.NextHexCast < _timing.CurTime);
+        return HasComp<CFHexSpellComponent>(spell);
     }
 
     /// <summary>
-    ///
+    /// Whether the creature can cast a hex now: it has not cast one in the last 6 seconds. Anyone who has a hex can cast
+    /// it, a Witch or not.
     /// </summary>
+    public bool HexReady(EntityUid caster)
+    {
+        return !TryComp<CFWitchComponent>(caster, out var witch) || _timing.CurTime >= witch.NextHexCast;
+    }
+
+    /// <summary>A hex was paid for: the next one waits.</summary>
+    public void NoteHex(EntityUid caster)
+    {
+        var witch = EnsureComp<CFWitchComponent>(caster);
+        witch.NextHexCast = _timing.CurTime + witch.HexCooldown;
+        Dirty(caster, witch);
+    }
+
     [SubscribeLocalEvent]
     private void OnSpellCast(Entity<CFWitchComponent> ent, ref CFSpellCastEvent args)
     {
-        if (!HasComp<HexSpellComponent>(args.Spell))
+        if (!IsHex(args.Spell))
             return;
-        ent.Comp.NextHexCast = _timing.CurTime + ent.Comp.HexCooldown;
 
-        Dirty(ent);
         if (!_net.IsServer || Familiar(ent) is not { } familiar)
             return;
 
@@ -164,7 +177,8 @@ public sealed partial class CFNudgeFateEffect : CFEffect
 }
 
 /// <summary>
-/// Mostly exists for the event subscription in <see cref="HexSpellSystem"/>
+/// Marks a spell action as a hex: one every 6 seconds, and the familiar's gift runs when it is cast. Its <c>cfSpell</c>
+/// has the Hex trait as well, and <c>CFWitchTest</c> checks the two agree.
 /// </summary>
 [RegisterComponent]
-public sealed partial class HexSpellComponent : Component;
+public sealed partial class CFHexSpellComponent : Component;

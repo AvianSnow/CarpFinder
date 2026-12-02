@@ -1,0 +1,31 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core
+- type: cfFeat
+  id: CFBasicWitchSpellcasting
+  name: cf-feat-basic-witch-spellcasting
+  description: cf-feat-basic-witch-spellcasting-desc
+  archetype: Witch
+  level: 4
+  traits:
+    - "Archetype"
+  prerequisites:
+    - "Witch Dedication"
+  requiresFeats: [ CFWitchDedication ]
+  choices:
+    - kind: Spell
+      count: 2
+      spellRank: 1
+      entry: "archetype:Witch"
+      traditionSource: CFWitchDedication
+      traditionByPick:
+        PatronFaithsFlamekeeper: Divine
+        PatronInscribedOne: Arcane
+        PatronResentment: Occult
+        PatronSilenceInSnow: Primal
+        PatronSpinnerOfThreads: Occult
+        PatronStarlessShadow: Occult
+        PatronWildingSteward: Primal
+  grants:
+    - !type:CFGrantSpellSlots
+      entry: "archetype:Witch"
+      slots: [ 1 ]

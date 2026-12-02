@@ -1,0 +1,36 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core 2
+- type: cfFeat
+  id: CFBasicSorcererSpellcasting
+  name: cf-feat-basic-sorcerer-spellcasting
+  description: cf-feat-basic-sorcerer-spellcasting-desc
+  archetype: Sorcerer
+  level: 4
+  traits:
+    - "Archetype"
+  prerequisites:
+    - "Sorcerer Dedication"
+  requiresFeats: [ CFSorcererDedication ]
+  choices:
+    - kind: Spell
+      spellRank: 1
+      entry: "archetype:Sorcerer"
+      traditionSource: CFSorcererDedication
+      traditionByPick:
+        BloodlineAberrant: Occult
+        BloodlineAngelic: Divine
+        BloodlineDemonic: Divine
+        BloodlineDiabolic: Divine
+        BloodlineDraconicArcane: Arcane
+        BloodlineDraconicDivine: Divine
+        BloodlineDraconicOccult: Occult
+        BloodlineDraconicPrimal: Primal
+        BloodlineElemental: Primal
+        BloodlineFey: Primal
+        BloodlineHag: Occult
+        BloodlineImperial: Arcane
+        BloodlineUndead: Divine
+  grants:
+    - !type:CFGrantSpellSlots
+      entry: "archetype:Sorcerer"
+      slots: [ 1 ]

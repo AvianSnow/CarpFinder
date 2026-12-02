@@ -154,7 +154,7 @@ public sealed class CFPsychicTest : GameTest
 
             will = Bonuses.Total(ally, CFBonusStat.Will, traits: new() { "Emotion" });
             frightened = SEntMan.GetComponent<CFConditionComponent>(ally).Frightened;
-            focus = SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusSpent;
+            focus = SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusSpent;
         });
 
         Assert.Multiple(() =>
@@ -187,7 +187,7 @@ public sealed class CFPsychicTest : GameTest
             // Intelligence 40: the save fails, so the beacon lands. The flat check to target a concealed creature can miss.
             for (var i = 0; i < 10 && !Psi.IsBeaconed(foe); i++)
             {
-                SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusSpent = 0;
+                SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusSpent = 0;
                 Arm(hero, "CFActAmpHomingBeacon");
                 Psi.NoteCast(hero, daze);
                 variant = Psi.FeatAmp(daze);
