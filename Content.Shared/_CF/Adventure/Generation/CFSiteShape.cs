@@ -41,6 +41,21 @@ public sealed class CFSiteShape
     /// <summary>Wall tiles that get something other than the site's wall, such as a wall with ore in it.</summary>
     public readonly Dictionary<Vector2i, EntProtoId> WallOverrides = new();
 
+    /// <summary>
+    /// Open ground that belongs to the site, such as a yard between houses. It gets <see cref="Ground"/> only where the
+    /// map has no tile there, so a planet keeps its own grass.
+    /// </summary>
+    public readonly HashSet<Vector2i> GroundTiles = new();
+
+    /// <summary>The tile laid on <see cref="GroundTiles"/> where the map has none.</summary>
+    public ProtoId<ContentTileDefinition>? Ground;
+
+    /// <summary>
+    /// The tiles the site covers, for a site with no wall round it: a planet keeps its trees and rocks out of these.
+    /// Left null, it is the bounds of <see cref="Floor"/>.
+    /// </summary>
+    public Box2i? Extent;
+
     /// <summary>Everything spawned on the tiles: walls, doors, furniture, trees.</summary>
     public readonly List<CFSitePlacement> Entities = new();
 
@@ -135,6 +150,11 @@ public sealed class CFSiteRoom
 
     /// <summary>The kind it was furnished as, if any.</summary>
     public string? Kind;
+
+    /// <summary>
+    /// The way to the room's back wall, where rows stand (a bar, pews, an altar). Left null, a side is picked at random.
+    /// </summary>
+    public Vector2i? Back;
 
     public CFSiteRoom(Box2i bounds, bool encounter = true)
     {

@@ -398,7 +398,7 @@ public static class CFRoomsShaper
                 offset + new Vector2i(left + TilesFor(room.W, width), bottom + TilesFor(room.H, width)));
             roomTiles[i] = bounds;
             if (room.Prefab < 0)
-                roomKinds[i] = PickKind(kinds, bounds, random);
+                roomKinds[i] = CFRoomDresser.PickKind(kinds, bounds, random);
 
             var floors = roomKinds[i] is { Floors.Count: > 0 } kind ? kind.Floors : gen.RoomFloors;
             roomFloors[i] = floors.Count > 0 ? floors[random.Next(floors.Count)] : gen.Floor;
@@ -530,32 +530,5 @@ public static class CFRoomsShaper
         }
 
         CFSiteTiles.Enclosed(shape.Floor, shape.Rock);
-    }
-
-    /// <summary>A kind that fits the room's size, by weight. Null if none fits.</summary>
-    private static CFSiteRoomPrototype? PickKind(IReadOnlyList<CFSiteRoomPrototype> kinds, Box2i bounds, System.Random random)
-    {
-        var shortSide = Math.Min(bounds.Width, bounds.Height);
-        var longSide = Math.Max(bounds.Width, bounds.Height);
-        var total = 0f;
-        var fitting = new List<CFSiteRoomPrototype>();
-        foreach (var kind in kinds)
-        {
-            if (shortSide < kind.MinSize || longSide > kind.MaxSize || kind.Weight <= 0)
-                continue;
-
-            fitting.Add(kind);
-            total += kind.Weight;
-        }
-
-        var roll = random.NextDouble() * total;
-        foreach (var kind in fitting)
-        {
-            roll -= kind.Weight;
-            if (roll <= 0)
-                return kind;
-        }
-
-        return fitting.Count > 0 ? fitting[^1] : null;
     }
 }

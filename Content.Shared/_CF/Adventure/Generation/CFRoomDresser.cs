@@ -35,6 +35,12 @@ public static class CFRoomDresser
                 continue;
 
             var wanted = random.Next(item.Min, Math.Max(item.Min, item.Max) + 1);
+            if (item.Spot == CFRoomSpot.Row)
+            {
+                Row(shape, room, item, wanted, clear, random);
+                continue;
+            }
+
             var candidates = new List<Vector2i>(tiles);
             Shuffle(candidates, random);
 
@@ -86,6 +92,57 @@ public static class CFRoomDresser
                     beside++;
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Sets things out in a line along the room's back wall, <see cref="CFRoomItem.Inset"/> tiles in, from a random
+    /// start. The line's two end tiles are left free, and a tile that is taken or by a doorway is skipped.
+    /// </summary>
+    private static void Row(CFSiteShape shape, CFSiteRoom room, CFRoomItem item, int wanted, HashSet<Vector2i> clear, System.Random random)
+    {
+        var back = room.Back ?? CFSiteTiles.Cardinal[random.Next(CFSiteTiles.Cardinal.Length)];
+        var bounds = room.Bounds;
+        var line = new List<Vector2i>();
+        if (back.Y != 0)
+        {
+            var y = back.Y > 0 ? bounds.Top - 1 - item.Inset : bounds.Bottom + item.Inset;
+            if (y < bounds.Bottom || y >= bounds.Top)
+                return;
+
+            for (var x = bounds.Left + 1; x < bounds.Right - 1; x++)
+            {
+                line.Add(new Vector2i(x, y));
+            }
+        }
+        else
+        {
+            var x = back.X > 0 ? bounds.Right - 1 - item.Inset : bounds.Left + item.Inset;
+            if (x < bounds.Left || x >= bounds.Right)
+                return;
+
+            for (var y = bounds.Bottom + 1; y < bounds.Top - 1; y++)
+            {
+                line.Add(new Vector2i(x, y));
+            }
+        }
+
+        if (line.Count == 0)
+            return;
+
+        var count = Math.Min(wanted, line.Count);
+        var placed = 0;
+        for (var i = random.Next(line.Count - count + 1); i < line.Count && placed < count; i++)
+        {
+            var tile = line[i];
+            if (clear.Contains(tile) || shape.Occupied.Contains(tile) || !shape.Walkable.Contains(tile))
+                continue;
+
+            if (item.Solid && !shape.SafeToBlock(tile))
+                continue;
+
+            shape.Place(tile, Pick(item.Entities, random), item.Solid);
+            placed++;
         }
     }
 
@@ -221,6 +278,33 @@ public static class CFRoomDresser
     private static EntProtoId Pick(List<EntProtoId> entities, System.Random random)
     {
         return entities[random.Next(entities.Count)];
+    }
+
+    /// <summary>A kind that fits the room's size, by weight. Null if none fits.</summary>
+    public static CFSiteRoomPrototype? PickKind(IReadOnlyList<CFSiteRoomPrototype> kinds, Box2i bounds, System.Random random)
+    {
+        var shortSide = Math.Min(bounds.Width, bounds.Height);
+        var longSide = Math.Max(bounds.Width, bounds.Height);
+        var total = 0f;
+        var fitting = new List<CFSiteRoomPrototype>();
+        foreach (var kind in kinds)
+        {
+            if (shortSide < kind.MinSize || longSide > kind.MaxSize || kind.Weight <= 0)
+                continue;
+
+            fitting.Add(kind);
+            total += kind.Weight;
+        }
+
+        var roll = random.NextDouble() * total;
+        foreach (var kind in fitting)
+        {
+            roll -= kind.Weight;
+            if (roll <= 0)
+                return kind;
+        }
+
+        return fitting.Count > 0 ? fitting[^1] : null;
     }
 
     public static void Shuffle<T>(List<T> list, System.Random random)

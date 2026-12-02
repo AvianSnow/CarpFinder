@@ -197,6 +197,205 @@ public sealed partial class CFRoomsGenerator : CFSiteGenerator
 }
 
 /// <summary>
+/// A ruined village on open ground (<see cref="CFHouseShaper"/>): streets three tiles wide in a cross through a
+/// square with a well, sometimes a side street, and buildings in rows along them with a narrow alley between,
+/// each with its door on the street. A building is one of the <see cref="Buildings"/> types (tavern, temple, store,
+/// workshop, house), and its rooms are that type's: the first by the street, the rest behind it, each through a
+/// doorway. Then the ruin: walls fallen or stripped to frames, windows broken, floors broken or burned, roofs fallen
+/// in, rubble. Monsters wait inside.
+/// </summary>
+public sealed partial class CFHousesGenerator : CFSiteGenerator
+{
+    /// <summary>The side of the square the village stands in, in tiles.</summary>
+    [DataField]
+    public int Size = 56;
+
+    /// <summary>The side of the square in the middle, where the well stands and the streets cross (odd).</summary>
+    [DataField]
+    public int PlazaSize = 9;
+
+    /// <summary>How wide the streets are, in tiles (odd).</summary>
+    [DataField]
+    public int StreetWidth = 3;
+
+    /// <summary>The chance of each side street, running alongside a main street further out.</summary>
+    [DataField]
+    public float SideStreetChance = 0.5f;
+
+    /// <summary>The open tiles between two buildings in a row.</summary>
+    [DataField]
+    public int Alley = 1;
+
+    /// <summary>The chance a building stands one tile back from the street, with a path to its door.</summary>
+    [DataField]
+    public float SetbackChance = 0.3f;
+
+    [DataField]
+    public int MaxBuildings = 14;
+
+    /// <summary>The kinds of building, with the rooms each has. Those with a minimum are placed first, nearest the well.</summary>
+    [DataField(required: true)]
+    public List<CFBuildingType> Buildings = new();
+
+    /// <summary>What the buildings are built of, one picked per building among those its type allows.</summary>
+    [DataField(required: true)]
+    public List<CFHouseMaterial> Materials = new();
+
+    /// <summary>The share of outer wall, not counting corners, that is window.</summary>
+    [DataField]
+    public float WindowChance = 0.15f;
+
+    /// <summary>The share of windows that are broken.</summary>
+    [DataField]
+    public float BrokenWindowChance = 0.6f;
+
+    /// <summary>The share of outer wall that has fallen, leaving a gap to walk through.</summary>
+    [DataField]
+    public float GapChance = 0.05f;
+
+    /// <summary>The share of outer wall stripped to a bare frame.</summary>
+    [DataField]
+    public float FrameChance = 0.07f;
+
+    /// <summary>The chance a building's front door is gone, leaving the doorway open.</summary>
+    [DataField]
+    public float MissingDoorChance = 0.3f;
+
+    /// <summary>The share of floor that is broken or burned.</summary>
+    [DataField]
+    public float BrokenFloorChance = 0.2f;
+
+    /// <summary>The share of roof that has fallen in. Over a gap in the wall it is far more.</summary>
+    [DataField]
+    public float RoofHoleChance = 0.12f;
+
+    /// <summary>Rubble and junk lying inside, on any floor tile at <see cref="RubbleChance"/>.</summary>
+    [DataField]
+    public List<EntProtoId> Rubble = new();
+
+    [DataField]
+    public float RubbleChance = 0.04f;
+
+    /// <summary>The streets and the square.</summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition> Street = "CFFloorCobblestone";
+
+    /// <summary>What stands in the middle of the square.</summary>
+    [DataField]
+    public EntProtoId? Well;
+
+    /// <summary>
+    /// Ground laid on the open land behind the buildings where the map has none, as on a map that is only the site.
+    /// A planet's own ground is kept.
+    /// </summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition> Ground = "CFFloorGrass";
+
+    /// <summary>Trees, bushes and rocks grown over the open land, kept off the streets and away from the walls.</summary>
+    [DataField]
+    public List<CFSiteScatter> Yard = new();
+}
+
+/// <summary>A kind of building in a village, and the rooms it has.</summary>
+[DataDefinition]
+public sealed partial class CFBuildingType
+{
+    [DataField(required: true)]
+    public string Name = string.Empty;
+
+    /// <summary>At least this many, placed before the rest, nearest the square.</summary>
+    [DataField]
+    public int Min;
+
+    [DataField]
+    public int Max = 99;
+
+    /// <summary>How likely it is picked for the rest of the places, against the other kinds.</summary>
+    [DataField]
+    public float Weight = 1f;
+
+    /// <summary>Its width along the street, walls included.</summary>
+    [DataField]
+    public int MinWidth = 7;
+
+    [DataField]
+    public int MaxWidth = 10;
+
+    /// <summary>Its depth back from the street, walls included.</summary>
+    [DataField]
+    public int MinDepth = 8;
+
+    [DataField]
+    public int MaxDepth = 10;
+
+    /// <summary>
+    /// Its rooms by kind. The first is the front room, on the street; the others are behind it, side by side, each
+    /// with a doorway into the front room. A building too small for them all leaves the last ones out.
+    /// </summary>
+    [DataField(required: true)]
+    public List<ProtoId<CFSiteRoomPrototype>> Rooms = new();
+
+    /// <summary>The share of the inside depth the front room takes.</summary>
+    [DataField]
+    public float FrontShare = 0.55f;
+
+    /// <summary>The materials (by name) it can be built of. Left empty, any.</summary>
+    [DataField]
+    public List<string> Materials = new();
+}
+
+/// <summary>What one building is built of.</summary>
+[DataDefinition]
+public sealed partial class CFHouseMaterial
+{
+    /// <summary>What building types call it by, such as Wood or Stone.</summary>
+    [DataField]
+    public string Name = string.Empty;
+
+    [DataField(required: true)]
+    public EntProtoId Wall;
+
+    /// <summary>The bare frame left where the wall was stripped.</summary>
+    [DataField]
+    public EntProtoId? Frame;
+
+    [DataField]
+    public EntProtoId? Window;
+
+    [DataField]
+    public EntProtoId? BrokenWindow;
+
+    [DataField]
+    public List<EntProtoId> Doors = new();
+
+    /// <summary>Floors, one picked per house.</summary>
+    [DataField(required: true)]
+    public List<ProtoId<ContentTileDefinition>> Floors = new();
+
+    /// <summary>Broken or burned floor, mixed in at the generator's chance.</summary>
+    [DataField]
+    public List<ProtoId<ContentTileDefinition>> BrokenFloors = new();
+
+    [DataField]
+    public EntProtoId? Roof;
+}
+
+/// <summary>Things scattered over open ground at a chance per tile.</summary>
+[DataDefinition]
+public sealed partial class CFSiteScatter
+{
+    [DataField]
+    public float Chance = 0.02f;
+
+    /// <summary>Whether it blocks the way. A solid one is never put where it would close a passage.</summary>
+    [DataField]
+    public bool Solid = true;
+
+    [DataField(required: true)]
+    public List<EntProtoId> Entities = new();
+}
+
+/// <summary>
 /// Pillars in a big room: single wall pieces that give it depth, in a grid off the walls or in the four corners.
 /// </summary>
 [DataDefinition]

@@ -78,6 +78,24 @@
   planet: Tundra
   site: Crypt
 
+# Ruined hamlets: houses on open ground with monsters inside (the Houses site).
+
+- type: adventure
+  id: AbandonedHamlet
+  name: cf-adventure-abandoned-hamlet
+  description: cf-adventure-abandoned-hamlet-desc
+  level: 1
+  planet: Meadow
+  site: Houses
+
+- type: adventure
+  id: SnowboundVillage
+  name: cf-adventure-snowbound-village
+  description: cf-adventure-snowbound-village-desc
+  level: 3
+  planet: Tundra
+  site: Houses
+
 # Player made
 
 - type: adventure

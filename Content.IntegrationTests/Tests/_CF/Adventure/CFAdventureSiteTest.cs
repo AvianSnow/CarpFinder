@@ -376,6 +376,60 @@ public sealed class CFAdventureSiteTest : GameTest
         }
     }
 
+    /// <summary>
+    /// Real villages: buildings roofed, with doors and a well in the square, broken here and there, a tavern, a temple,
+    /// a store and a workshop among them, and every encounter's treasure crate indoors, so the monsters wait inside.
+    /// </summary>
+    [Test]
+    public async Task HamletsHaveRoofedHousesWithTheTreasureInside()
+    {
+        var houses = Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>("Houses"));
+        foreach (var seed in new[] { 3, 250 })
+        {
+            var entrance = await Build(level: 1, size: 4, seed: seed, site: houses);
+            await Server.WaitAssertion(() =>
+            {
+                var maps = SEntMan.System<SharedMapSystem>();
+                var xforms = SEntMan.System<SharedTransformSystem>();
+                var tileDefs = Server.ResolveDependency<ITileDefinitionManager>();
+                var mapUid = xforms.GetMap(entrance)!.Value;
+                var grid = SEntMan.GetComponent<MapGridComponent>(mapUid);
+                var counts = CountOn(xforms.GetMapId(entrance));
+                int Sum(Func<string, bool> match) => counts.Where(kv => match(kv.Key)).Sum(kv => kv.Value);
+
+                var outdoors = new List<string>();
+                var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+                while (query.MoveNext(out _, out var meta, out var xform))
+                {
+                    if (xform.MapUid != mapUid || xform.ParentUid != mapUid || meta.EntityPrototype?.ID != houses.LootCrate.Id)
+                        continue;
+
+                    var tile = maps.GetTileRef(mapUid, grid, xform.Coordinates).Tile;
+                    var name = tileDefs[tile.TypeId].ID;
+                    if (name is "CFFloorGrass" or "CFFloorCobblestone")
+                        outdoors.Add(name);
+                }
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(Sum(id => id.StartsWith("CFRoof")), Is.GreaterThan(40), $"Seed {seed}: roofs.");
+                    Assert.That(Sum(id => id.Contains("Door")), Is.GreaterThan(1), $"Seed {seed}: doors.");
+                    Assert.That(counts.GetValueOrDefault("CFStoneWellBroken"), Is.EqualTo(1), $"Seed {seed}: the well.");
+                    Assert.That(Sum(id => id.Contains("Frame") || id.EndsWith("Broken")), Is.GreaterThan(0), $"Seed {seed}: ruin.");
+                    Assert.That(counts.GetValueOrDefault(houses.LootCrate.Id), Is.EqualTo(houses.Encounters.Count),
+                        $"Seed {seed}: one treasure crate per encounter.");
+                    Assert.That(outdoors, Is.Empty, $"Seed {seed}: every treasure crate is indoors.");
+                    Assert.That(Sum(id => id is "CFTableWoodenCounter" or "CFTableWoodenBirchCounter"), Is.GreaterThan(2),
+                        $"Seed {seed}: the tavern's bar and the shop's counter.");
+                    Assert.That(counts.GetValueOrDefault("CFWorkbenchCooking"), Is.GreaterThan(0), $"Seed {seed}: a kitchen.");
+                    Assert.That(Sum(id => id.StartsWith("CFWorkbench") && id != "CFWorkbenchCooking"), Is.GreaterThan(0),
+                        $"Seed {seed}: a workshop.");
+                    Assert.That(Sum(id => id.StartsWith("CFStatueAngel")), Is.GreaterThan(0), $"Seed {seed}: the temple's altar.");
+                });
+            });
+        }
+    }
+
     /// <summary>A room mapped by hand is stamped into the dungeon, its own floor and all.</summary>
     [Test]
     public async Task AHandMappedRoomIsStampedIn()
