@@ -430,6 +430,35 @@ public sealed class CFAdventureSiteTest : GameTest
         }
     }
 
+    /// <summary>
+    /// Real forests, green and snowy: trees, earth ridges with a cliff face, furnished clearings, and a treasure
+    /// crate for each encounter.
+    /// </summary>
+    [TestCase("Forest", 4)]
+    [TestCase("SnowForest", 31)]
+    public async Task ForestsHaveTreesRidgesAndClearings(string id, int seed)
+    {
+        var forest = Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>(id));
+        var entrance = await Build(level: 2, size: 4, seed: seed, site: forest);
+        await Server.WaitAssertion(() =>
+        {
+            var counts = CountOn(SEntMan.System<SharedTransformSystem>().GetMapId(entrance));
+            int Sum(Func<string, bool> match) => counts.Where(kv => match(kv.Key)).Sum(kv => kv.Value);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Sum(e => e.StartsWith("CFFloraTree")), Is.GreaterThan(50), "Trees.");
+                Assert.That(counts.GetValueOrDefault("CFWallDirt"), Is.GreaterThan(40), "Earth ridges.");
+                Assert.That(Sum(e => e.StartsWith("CFCliff")), Is.GreaterThan(10), "A cliff along the ridges.");
+                Assert.That(Sum(e => e is "CFBonfire" or "CFStatueGobRuinedVines" or "CFStatueGobRuined" or "CFBaseBoneRemains"
+                    or "CFGatherableBloodFlower" or "CFGatherableDayflin" or "CFGatherableWildSage"), Is.GreaterThan(0),
+                    "Furnished clearings.");
+                Assert.That(counts.GetValueOrDefault(forest.LootCrate.Id), Is.EqualTo(forest.Encounters.Count),
+                    "One treasure crate per encounter.");
+            });
+        });
+    }
+
     /// <summary>A room mapped by hand is stamped into the dungeon, its own floor and all.</summary>
     [Test]
     public async Task AHandMappedRoomIsStampedIn()

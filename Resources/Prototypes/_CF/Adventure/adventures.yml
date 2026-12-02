@@ -96,6 +96,24 @@
   planet: Tundra
   site: Houses
 
+# Forests: woods with clearings and cliff ridges (the Forest and SnowForest sites).
+
+- type: adventure
+  id: Wolfwood
+  name: cf-adventure-wolfwood
+  description: cf-adventure-wolfwood-desc
+  level: 1
+  planet: Meadow
+  site: Forest
+
+- type: adventure
+  id: PinewoodRidges
+  name: cf-adventure-pinewood-ridges
+  description: cf-adventure-pinewood-ridges-desc
+  level: 3
+  planet: Tundra
+  site: SnowForest
+
 # Player made
 
 - type: adventure

@@ -296,6 +296,95 @@ public sealed partial class CFHousesGenerator : CFSiteGenerator
     public List<CFSiteScatter> Yard = new();
 }
 
+/// <summary>
+/// A forest on open ground (<see cref="CFForestShaper"/>): thickets and sparse woods by noise, with clearings where
+/// things camp or lair, and earth ridges winding across it. A ridge is a band of earth wall faced on its south side
+/// with a cliff. Every so often it has a pass, sometimes a short cliff to climb instead. The clearings are furnished
+/// as <see cref="CFSiteRoomPrototype"/> kinds, encounters wait in them, and the core is in the deepest.
+/// </summary>
+public sealed partial class CFForestGenerator : CFSiteGenerator
+{
+    /// <summary>The side of the square the forest stands in, in tiles.</summary>
+    [DataField]
+    public int Size = 80;
+
+    /// <summary>Trees, one picked per tree.</summary>
+    [DataField(required: true)]
+    public List<EntProtoId> Trees = new();
+
+    /// <summary>The chance of a tree on each tile in a thicket, and in the open woods between.</summary>
+    [DataField]
+    public float ThicketDensity = 0.3f;
+
+    [DataField]
+    public float WoodsDensity = 0.04f;
+
+    /// <summary>Noise above this, from -1 to 1, is thicket. Lower is more thicket.</summary>
+    [DataField]
+    public float ThicketThreshold = 0.15f;
+
+    [DataField]
+    public float ThicketFrequency = 0.05f;
+
+    /// <summary>Bushes, rocks, herbs and the like over the forest floor, kept out of the clearings if solid.</summary>
+    [DataField]
+    public List<CFSiteScatter> Undergrowth = new();
+
+    /// <summary>How many ridges cross the forest, from west to east.</summary>
+    [DataField]
+    public int MinRidges = 2;
+
+    [DataField]
+    public int MaxRidges = 3;
+
+    /// <summary>What a ridge is made of.</summary>
+    [DataField]
+    public EntProtoId RidgeWall = "CFWallDirt";
+
+    /// <summary>The cliff face along a ridge's south side, its ends, and a stretch to climb.</summary>
+    [DataField]
+    public EntProtoId? Cliff = "CFCliff";
+
+    [DataField]
+    public EntProtoId? CliffEndLeft = "CFCliffEndLeft";
+
+    [DataField]
+    public EntProtoId? CliffEndRight = "CFCliffEndRight";
+
+    /// <summary>How far apart the ways across a ridge are, in tiles.</summary>
+    [DataField]
+    public int MinPassGap = 12;
+
+    [DataField]
+    public int MaxPassGap = 20;
+
+    /// <summary>How wide a way across a ridge is.</summary>
+    [DataField]
+    public int PassWidth = 3;
+
+    /// <summary>The chance a way across, other than a ridge's first, is a cliff to climb rather than open ground.</summary>
+    [DataField]
+    public float ClimbChance = 0.35f;
+
+    /// <summary>How many clearings to make, and how big (radius in tiles).</summary>
+    [DataField]
+    public int Clearings = 7;
+
+    [DataField]
+    public int MinClearingRadius = 3;
+
+    [DataField]
+    public int MaxClearingRadius = 5;
+
+    /// <summary>The kinds the clearings are furnished as.</summary>
+    [DataField(required: true)]
+    public List<ProtoId<CFSiteRoomPrototype>> Rooms = new();
+
+    /// <summary>Ground laid where the map has none, as on a map that is only the site. A planet's own ground is kept.</summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition> Ground = "CFFloorGrass";
+}
+
 /// <summary>A kind of building in a village, and the rooms it has.</summary>
 [DataDefinition]
 public sealed partial class CFBuildingType
