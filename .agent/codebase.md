@@ -49,7 +49,7 @@ Everything below is under `Content.Shared/_CF/`.
 | `Gathering/` | Chopping and mining with no attack roll: `CFWorkTool` on the hatchet, battle axe and pick, `CFWorkable` on trees, rocks, cave walls and ore veins. Breaking any object, by tool or by Strikes, goes through `CFObjectBreakSystem` in `Combat/`, which the server answers by walking the object's damage thresholds from the lowest up | `CFToolWorkSystem`, `CFObjectBreakSystem` |
 | `Farming/` | Plant, seed and harvest data. The logic is server-side. | `CFFarmingSystem` |
 | `Cooking/` | The mortar, mixing flour into water, pots and pans that cook a dish from what is in them, serving it, and barrels that brew. A fire heats what is on it from `Content.Server/_CF/Temperature/CFFireHeaterSystem`; clicking the fire with food or a pot sets it on top (`CFCookingSurfaceSystem`), and an empty mug on a tap fills (`CFTapSystem`). | `CFSharedCookerSystem`, `CFFermenterSystem`, `CFMortarSystem` |
-| `Adventure/` | Site prototypes, encounter and treasure tables. Generation is server-side. | `CFEncounterRules`, `CFAdventureSiteSystem` |
+| `Adventure/` | Airship voyages, planets, and generated sites: caves, dungeons, crypts, villages and forests. The layouts are pure shapers under `Generation/`, built on a map by `Content.Server/_CF/Adventure/CFAdventureSiteSystem`. Room kinds (`siteRoom`), encounter budgets and treasure crates. See `adventures.md` | `CFAdventureSiteSystem`, `CFPlanetSystem`, `CFSiteShape`, `CFRoomDresser`, `CFEncounterRules` |
 | `Languages/` | What a creature speaks and understands, and what it sounds like otherwise. Chat asks per listener, and a speaker always understands itself. The language menu is client-side, after Starlight's. | `CFLanguageSystem`, `CFLanguageRules` |
 | `Magic/` | Light, Detect Magic, Read Aura, and what counts as magical | `CFMagicSenseSystem` |
 | `Scene/` | DM narration and player-started skill checks. The logic is server-side. | `CFSceneSystem` |
@@ -283,7 +283,7 @@ The character editor and character window are swapped with csproj `Compile Remov
 
 ## Prototype kinds
 
-`adventureSite`, `cookingRecipe`, `craftingRecipe`, `cfAbility`, `cfAbilitySkill`, `cfAncestry`, `cfBackground`, `cfClass`, `cfClassChoice`, `cfDamageType`, `cfDeity`, `cfDomain`, `cfFaction`, `cfFeat`, `cfGoapAction`, `cfGoapGoal`, `cfGoapProfile`, `encounter`, `goapTactics`, `cfHeritage`, `cfIkon`, `cfJobGroup`, `cfRune`, `language`, `cfMaterial`, `cfPet`, `cfPetGear`, `cfPropertyRune`, `cfSpell`, `cfTrait`.
+`adventure`, `adventureSite`, `planetSite`, `siteRoom`, `cookingRecipe`, `craftingRecipe`, `cfAbility`, `cfAbilitySkill`, `cfAncestry`, `cfBackground`, `cfClass`, `cfClassChoice`, `cfDamageType`, `cfDeity`, `cfDomain`, `cfFaction`, `cfFeat`, `cfGoapAction`, `cfGoapGoal`, `cfGoapProfile`, `encounter`, `goapTactics`, `cfHeritage`, `cfIkon`, `cfJobGroup`, `cfRune`, `language`, `cfMaterial`, `cfPet`, `cfPetGear`, `cfPropertyRune`, `cfSpell`, `cfTrait`.
 
 Radial actions are entities in `Resources/Prototypes/_CF/Actions/activities.yml`, and each spell is an action entity in `Resources/Prototypes/_CF/Spells/{0,1,2,3}/`. Feats with `pendingAction: true` have data but no behaviour yet.
 
