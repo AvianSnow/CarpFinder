@@ -390,6 +390,7 @@ public static class CFLevelUp
                 var spell = grant switch
                 {
                     Grants.CFGrantSpell plain => plain.Spell.Id,
+                    Grants.CFGrantPreparedSpell plain => plain.Spell.Id,
                     Grants.CFGrantFocusSpell focus => focus.Spell.Id,
                     _ => null,
                 };
