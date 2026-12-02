@@ -64,6 +64,31 @@ public sealed class CFAdventureSiteTest : GameTest
   parent: CFMobZombieShambler
   id: CFTestPoolUndead
 
+# A village whose houses are all hand-mapped ones, when one is mapped.
+- type: adventureSite
+  id: CFTestPrefabVillage
+  generator: !type:CFHousesGenerator
+    size: 40
+    maxBuildings: 6
+    buildings:
+    - name: House
+      min: 2
+      minWidth: 7
+      maxWidth: 9
+      minDepth: 9
+      maxDepth: 10
+      rooms: [ LivingRoom ]
+      prefabTag: CFVillageHouse
+      prefabChance: 1
+    materials:
+    - name: Wood
+      wall: CFWallWooden
+      doors: [ CFWoodenDoor ]
+      floors: [ CFFloorOakWoodPlanks ]
+  wall: CFWallWooden
+  encounters: [ Low ]
+  creatures: [ Vermin ]
+
 - type: creaturePool
   id: CFTestPoolMixed
   includes: [ Vermin ]
@@ -661,6 +686,84 @@ public sealed class CFAdventureSiteTest : GameTest
             Assert.That(Sites.PrefabRooms("CFDungeonPrefab"), Does.Not.Contain(blank), "Emptied again, it is not.");
         });
     }
+
+    /// <summary>
+    /// A house mapped by hand in the village atlas, front to the south, is stamped into a village and turned to face its
+    /// street: every one of its iron doors opens onto cobblestone.
+    /// </summary>
+    [Test]
+    public async Task AHandMappedBuildingIsTurnedToFaceItsStreet()
+    {
+        var dungeon = SEntMan.System<DungeonSystem>();
+        var maps = SEntMan.System<SharedMapSystem>();
+        var drawn = new List<EntityUid>();
+        DungeonRoomPrototype slot = default!;
+
+        await Server.WaitPost(() =>
+        {
+            slot = Server.ProtoMan.Index(new ProtoId<DungeonRoomPrototype>("CFVillageHouse7x9a"));
+            var map = maps.GetMapOrInvalid(dungeon.GetOrCreateTemplate(slot));
+            var grid = SEntMan.GetComponent<MapGridComponent>(map);
+            var doorX = slot.Size.X / 2;
+            for (var x = 0; x < slot.Size.X; x++)
+            {
+                for (var y = 0; y < slot.Size.Y; y++)
+                {
+                    if (x != 0 && y != 0 && x != slot.Size.X - 1 && y != slot.Size.Y - 1)
+                        continue;
+
+                    var proto = y == 0 && x == doorX ? "CFIronDoor" : "CFWallStone";
+                    drawn.Add(SEntMan.SpawnEntity(proto, maps.GridTileToLocal(map, grid, slot.Offset + new Vector2i(x, y))));
+                }
+            }
+        });
+
+        try
+        {
+            var site = Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>("CFTestPrefabVillage"));
+            var facings = new HashSet<Vector2i>();
+            foreach (var seed in new[] { 21, 5, 88 })
+            {
+                var entrance = await Build(level: 1, size: 4, seed: seed, site: site);
+                await Server.WaitAssertion(() =>
+                {
+                    var mapUid = SEntMan.System<SharedTransformSystem>().GetMap(entrance)!.Value;
+                    var grid = SEntMan.GetComponent<MapGridComponent>(mapUid);
+                    var tiles = Server.ResolveDependency<ITileDefinitionManager>();
+                    var doors = new List<Vector2i>();
+                    var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+                    while (query.MoveNext(out _, out var meta, out var xform))
+                    {
+                        if (xform.MapUid == mapUid && meta.EntityPrototype?.ID == "CFIronDoor")
+                            doors.Add(maps.TileIndicesFor(mapUid, grid, xform.Coordinates));
+                    }
+
+                    Assert.That(doors, Is.Not.Empty, $"Seed {seed}: the hand-mapped houses are stamped in.");
+                    foreach (var door in doors)
+                    {
+                        var street = CFSiteTilesCardinal.Where(side =>
+                            tiles[maps.GetTileRef(mapUid, grid, door + side).Tile.TypeId].ID == "CFFloorCobblestone").ToList();
+                        Assert.That(street, Is.Not.Empty, $"Seed {seed}: the door at {door} opens onto the street.");
+                        facings.UnionWith(street);
+                    }
+                });
+            }
+
+            Assert.That(facings, Has.Count.GreaterThanOrEqualTo(2), "Houses on different sides of the streets are turned differently.");
+        }
+        finally
+        {
+            await Server.WaitPost(() =>
+            {
+                foreach (var uid in drawn)
+                {
+                    SEntMan.DeleteEntity(uid);
+                }
+            });
+        }
+    }
+
+    private static readonly Vector2i[] CFSiteTilesCardinal = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
     /// <summary>A room mapped by hand is stamped into the dungeon, its own floor and all.</summary>
     [Test]

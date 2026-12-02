@@ -69,10 +69,12 @@ public sealed class CFHouseShaperTest
         return new Dictionary<string, CFSiteRoomPrototype> { { "Front", kind }, { "Back", kind } };
     }
 
+    private static readonly Dictionary<string, IReadOnlyList<Vector2i>> NoPrefabs = new();
+
     private static CFSiteShape Build(int seed)
     {
         var shape = new CFSiteShape();
-        CFHouseShaper.Shape(Generator(), Kinds(), seed, Vector2i.Zero, shape);
+        CFHouseShaper.Shape(Generator(), Kinds(), NoPrefabs, seed, Vector2i.Zero, shape);
         return shape;
     }
 
@@ -186,6 +188,55 @@ public sealed class CFHouseShaperTest
 
             Assert.That(shape.Rooms.Count(r => r.Kind == "Back"), Is.GreaterThanOrEqualTo(2),
                 "The hall has two rooms behind its front room.");
+        });
+    }
+
+    /// <summary>
+    /// A building type with a hand-mapped prefab, at chance 1, stamps it: the footprint is the prefab's size, its
+    /// front (mapped facing south) is turned to the street, and nothing is generated inside it.
+    /// </summary>
+    [Test]
+    public void AHandMappedBuildingIsTurnedToFaceTheStreet([Range(0, 10)] int seed)
+    {
+        var gen = Generator();
+        gen.Buildings[0].PrefabTag = "TestHall";
+        gen.Buildings[0].PrefabChance = 1f;
+        var prefabs = new Dictionary<string, IReadOnlyList<Vector2i>> { { "TestHall", new List<Vector2i> { new(11, 9) } } };
+        var shape = new CFSiteShape();
+        var stamps = CFHouseShaper.Shape(gen, Kinds(), prefabs, seed, Vector2i.Zero, shape);
+        var street = gen.Street;
+
+        Assert.That(stamps, Has.Count.EqualTo(1), "The hall is the one hand-mapped building.");
+        var stamp = stamps[0];
+        var front = stamp.Rotation.RotateVec(new System.Numerics.Vector2(0, -1));
+        var frontStep = new Vector2i((int) MathF.Round(front.X), (int) MathF.Round(front.Y));
+        var box = stamp.Footprint;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stamp.Tag, Is.EqualTo("TestHall"));
+            if (frontStep.Y != 0)
+                Assert.That((box.Width, box.Height), Is.EqualTo((11, 9)), "Its width runs along the street.");
+            else
+                Assert.That((box.Width, box.Height), Is.EqualTo((9, 11)), "Turned a quarter, its width runs along the street.");
+
+            // The row just outside its front is street.
+            var outside = new List<Vector2i>();
+            for (var x = box.Left; x < box.Right; x++)
+            {
+                for (var y = box.Bottom; y < box.Top; y++)
+                {
+                    var tile = new Vector2i(x, y) + frontStep;
+                    if (!(tile.X >= box.Left && tile.X < box.Right && tile.Y >= box.Bottom && tile.Y < box.Top))
+                        outside.Add(tile);
+                }
+            }
+
+            Assert.That(outside.Count(t => shape.Tiles.GetValueOrDefault(t) == street), Is.GreaterThan(outside.Count / 2),
+                "Its front opens onto the street.");
+            Assert.That(shape.Entities.Any(e => e.Tile.X >= box.Left && e.Tile.X < box.Right && e.Tile.Y >= box.Bottom
+                && e.Tile.Y < box.Top), Is.False, "Nothing is generated inside it.");
+            Assert.That(shape.Rooms.Any(r => r.Kind == "prefab"), "Its inside is a room for an encounter.");
         });
     }
 

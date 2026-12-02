@@ -431,6 +431,17 @@ public sealed partial class CFBuildingType
     /// <summary>The materials (by name) it can be built of. Left empty, any.</summary>
     [DataField]
     public List<string> Materials = new();
+
+    /// <summary>
+    /// Buildings mapped by hand: stock <c>dungeonRoom</c>s with this tag, from the village atlas. Each is a whole
+    /// building, walls, door and roof included, mapped with its front to the south; it is turned to face the street.
+    /// </summary>
+    [DataField]
+    public string? PrefabTag;
+
+    /// <summary>The chance each building of this type is a hand-mapped one, when any fits.</summary>
+    [DataField]
+    public float PrefabChance = 0.5f;
 }
 
 /// <summary>What one building is built of.</summary>

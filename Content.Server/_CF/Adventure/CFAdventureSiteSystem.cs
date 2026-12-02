@@ -16,6 +16,7 @@ using Content.Shared.CF.Items;
 using Content.Shared.CF.Shop;
 using Content.Shared.Gravity;
 using Content.Shared.Interaction;
+using Content.Shared.Doors.Components;
 using Content.Shared.EntityTable;
 using Content.Shared.Maps;
 using Content.Shared.Parallax.Biomes;
@@ -27,6 +28,7 @@ using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Teleportation.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -179,14 +181,14 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     }
 
     /// <summary>Runs the site's generator. A cave's stock layout lays its own tiles; the shape then only says where they are.</summary>
-    private async Task<(CFSiteShape Shape, List<(DungeonRoomPrototype Room, Vector2i Origin)> Stamps)> Shape(
+    private async Task<(CFSiteShape Shape, List<(DungeonRoomPrototype Room, Box2i Footprint, Angle Rotation)> Stamps)> Shape(
         CFAdventureSitePrototype site,
         Entity<MapGridComponent> grid,
         Vector2i position,
         int seed)
     {
         var shape = new CFSiteShape();
-        var stamps = new List<(DungeonRoomPrototype Room, Vector2i Origin)>();
+        var stamps = new List<(DungeonRoomPrototype Room, Box2i Footprint, Angle Rotation)>();
         switch (site.Generator)
         {
             case CFForestGenerator forest:
@@ -197,14 +199,28 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                     .SelectMany(building => building.Rooms)
                     .Distinct()
                     .ToDictionary(id => id.Id, id => _prototypes.Index(id));
-                CFHouseShaper.Shape(houses, roomKinds, seed, position, shape);
+                var buildings = new Dictionary<string, List<DungeonRoomPrototype>>();
+                foreach (var type in houses.Buildings)
+                {
+                    if (type.PrefabTag is { } tag && !buildings.ContainsKey(tag))
+                        buildings[tag] = PrefabRooms(tag);
+                }
+
+                var sizes = buildings.ToDictionary(
+                    kv => kv.Key,
+                    kv => (IReadOnlyList<Vector2i>) kv.Value.Select(room => room.Size).ToList());
+                foreach (var stamp in CFHouseShaper.Shape(houses, roomKinds, sizes, seed, position, shape))
+                {
+                    stamps.Add((buildings[stamp.Tag][stamp.Index], stamp.Footprint, stamp.Rotation));
+                }
                 break;
             case CFRoomsGenerator rooms:
                 var kinds = rooms.Rooms.Select(id => _prototypes.Index(id)).ToList();
                 var prefabs = PrefabRooms(rooms.PrefabTag);
                 foreach (var stamp in CFRoomsShaper.Shape(rooms, kinds, prefabs.Select(r => r.Size).ToList(), seed, position, shape))
                 {
-                    stamps.Add((prefabs[stamp.Index], stamp.Origin));
+                    var room = prefabs[stamp.Index];
+                    stamps.Add((room, new Box2i(stamp.Origin, stamp.Origin + room.Size), Angle.Zero));
                 }
 
                 break;
@@ -249,19 +265,22 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     }
 
     /// <summary>
-    /// Stamps the hand-mapped rooms over the plain ones laid for them. Their tiles take what the map gave them:
-    /// a tile left empty is no floor, and one with anything on it is no place for an encounter or a crate.
+    /// Stamps the hand-mapped rooms and buildings into their footprints, turned as the shape says, then reads back
+    /// what they laid: a tile left empty is no floor, a door's tile can be crossed, a wall or anything else solid
+    /// cannot, and nothing is put on a tile something already stands on.
     /// </summary>
-    private void Stamp(Entity<MapGridComponent> grid, CFSiteShape shape, List<(DungeonRoomPrototype Room, Vector2i Origin)> stamps)
+    private void Stamp(Entity<MapGridComponent> grid, CFSiteShape shape, List<(DungeonRoomPrototype Room, Box2i Footprint, Angle Rotation)> stamps)
     {
-        foreach (var (room, origin) in stamps)
+        foreach (var (room, footprint, rotation) in stamps)
         {
-            _dungeon.SpawnRoom(grid, grid.Comp, origin, room, _random, null, clearExisting: true);
-            for (var x = 0; x < room.Size.X; x++)
+            var centre = (System.Numerics.Vector2) footprint.BottomLeft + (System.Numerics.Vector2) footprint.Size / 2f;
+            _dungeon.SpawnRoom(grid, grid.Comp, Matrix3Helpers.CreateTransform(centre, rotation), room, null, clearExisting: true);
+
+            for (var x = footprint.Left; x < footprint.Right; x++)
             {
-                for (var y = 0; y < room.Size.Y; y++)
+                for (var y = footprint.Bottom; y < footprint.Top; y++)
                 {
-                    var tile = origin + new Vector2i(x, y);
+                    var tile = new Vector2i(x, y);
                     if (_maps.GetTileRef(grid, grid.Comp, tile).Tile.IsEmpty)
                     {
                         shape.Floor.Remove(tile);
@@ -270,8 +289,19 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                     }
 
                     var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, grid.Comp, tile);
-                    if (anchored.MoveNext(out _))
+                    while (anchored.MoveNext(out var uid))
+                    {
                         shape.Occupied.Add(tile);
+                        if (HasComp<DoorComponent>(uid))
+                        {
+                            shape.Walkable.Remove(tile);
+                            shape.Crossable.Add(tile);
+                            break;
+                        }
+
+                        if (TryComp(uid, out PhysicsComponent? body) && body.CanCollide && body.Hard)
+                            shape.Walkable.Remove(tile);
+                    }
                 }
             }
         }
