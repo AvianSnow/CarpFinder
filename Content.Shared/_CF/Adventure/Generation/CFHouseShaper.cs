@@ -14,6 +14,12 @@ namespace Content.Shared.CF.Adventure.Generation;
 /// </summary>
 public static class CFHouseShaper
 {
+    /// <summary>
+    /// A hand-mapped building to stamp: the tag and index of its prefab among those given, the tiles it covers, and
+    /// the turn that brings its south-facing front round to the street.
+    /// </summary>
+    public readonly record struct Stamp(string Tag, int Index, Box2i Footprint, Angle Rotation);
+
     /// <summary>The smallest room, in tiles across. A building too small for all its rooms leaves the last ones out.</summary>
     private const int SmallestRoom = 3;
 
@@ -31,6 +37,11 @@ public static class CFHouseShaper
         public readonly HashSet<Vector2i> Doorways = new();
         public readonly List<(Box2i Bounds, ProtoId<CFSiteRoomPrototype> Kind)> Rooms = new();
         public Vector2i Door;
+
+        /// <summary>For a hand-mapped building, its prefab's tag and index; it is stamped, not built.</summary>
+        public string? PrefabTag;
+
+        public int PrefabIndex = -1;
     }
 
     /// <summary>One side of one street, walked outward from the square, where buildings are put in a row.</summary>
@@ -51,9 +62,10 @@ public static class CFHouseShaper
         public bool Done;
     }
 
-    public static void Shape(
+    public static List<Stamp> Shape(
         CFHousesGenerator gen,
         IReadOnlyDictionary<string, CFSiteRoomPrototype> kinds,
+        IReadOnlyDictionary<string, IReadOnlyList<Vector2i>> prefabs,
         int seed,
         Vector2i middle,
         CFSiteShape shape)
@@ -69,7 +81,7 @@ public static class CFHouseShaper
         var streets = new HashSet<Vector2i>();
         var rows = Streets(gen, area, middle, streets, random);
 
-        var buildings = Place(gen, area, rows, streets, random);
+        var buildings = Place(gen, area, rows, streets, prefabs, random);
         var footprints = new HashSet<Vector2i>();
         foreach (var building in buildings)
         {
@@ -84,8 +96,16 @@ public static class CFHouseShaper
         }
 
         var hung = new HashSet<Vector2i>();
+        var stamps = new List<Stamp>();
         foreach (var building in buildings)
         {
+            if (building.PrefabTag is { } tag)
+            {
+                stamps.Add(new Stamp(tag, building.PrefabIndex, building.Footprint, Turn(building.Front)));
+                Prefab(building, shape);
+                continue;
+            }
+
             Build(gen, kinds, building, shape, hung, random);
         }
 
@@ -111,6 +131,43 @@ public static class CFHouseShaper
         }
 
         Scatter(gen, shape, yard, footprints, streets, random);
+        return stamps;
+    }
+
+    /// <summary>The turn that brings a front mapped facing south round to face <paramref name="front"/>.</summary>
+    public static Angle Turn(Vector2i front)
+    {
+        return front switch
+        {
+            { X: > 0 } => Angle.FromDegrees(90),
+            { Y: > 0 } => Angle.FromDegrees(180),
+            { X: < 0 } => Angle.FromDegrees(270),
+            _ => Angle.Zero,
+        };
+    }
+
+    /// <summary>
+    /// A hand-mapped building's place in the shape: all of it walkable until the stamp says where its walls and doors
+    /// are, and its inside one room for an encounter, its back wall away from the street.
+    /// </summary>
+    private static void Prefab(Building building, CFSiteShape shape)
+    {
+        var box = building.Footprint;
+        for (var x = box.Left; x < box.Right; x++)
+        {
+            for (var y = box.Bottom; y < box.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                shape.Floor.Add(tile);
+                shape.Walkable.Add(tile);
+            }
+        }
+
+        shape.Rooms.Add(new CFSiteRoom(new Box2i(box.Left + 1, box.Bottom + 1, box.Right - 1, box.Top - 1))
+        {
+            Kind = "prefab",
+            Back = -building.Front,
+        });
     }
 
     /// <summary>
@@ -188,7 +245,13 @@ public static class CFHouseShaper
     /// Walks the rows in turn, putting one building in each per round, so the first buildings stand nearest the square.
     /// The kinds that must be there come first, then the rest by weight.
     /// </summary>
-    private static List<Building> Place(CFHousesGenerator gen, Box2i area, List<Row> rows, HashSet<Vector2i> streets, System.Random random)
+    private static List<Building> Place(
+        CFHousesGenerator gen,
+        Box2i area,
+        List<Row> rows,
+        HashSet<Vector2i> streets,
+        IReadOnlyDictionary<string, IReadOnlyList<Vector2i>> prefabs,
+        System.Random random)
     {
         var buildings = new List<Building>();
         var taken = new HashSet<Vector2i>();
@@ -225,7 +288,7 @@ public static class CFHouseShaper
                         if (counts.GetValueOrDefault(type.Name) >= type.Max)
                             continue;
 
-                        if (TryBuilding(gen, area, row, type, streets, taken, random) is not { } building)
+                        if (TryBuilding(gen, area, row, type, streets, taken, prefabs, random) is not { } building)
                             continue;
 
                         buildings.Add(building);
@@ -286,14 +349,36 @@ public static class CFHouseShaper
         CFBuildingType type,
         HashSet<Vector2i> streets,
         HashSet<Vector2i> taken,
+        IReadOnlyDictionary<string, IReadOnlyList<Vector2i>> prefabs,
         System.Random random)
     {
-        var width = random.Next(type.MinWidth, type.MaxWidth + 1);
-        var depth = random.Next(type.MinDepth, type.MaxDepth + 1);
+        // A hand-mapped building of this type, now and then, if one fits what is left of the row.
+        string? prefabTag = null;
+        var prefabIndex = -1;
+        if (type.PrefabTag is { } tag && prefabs.TryGetValue(tag, out var sizes) && sizes.Count > 0
+            && random.NextDouble() < type.PrefabChance)
+        {
+            var fitting = new List<int>();
+            for (var i = 0; i < sizes.Count; i++)
+            {
+                if (sizes[i].X <= row.Left)
+                    fitting.Add(i);
+            }
+
+            if (fitting.Count > 0)
+            {
+                prefabIndex = fitting[random.Next(fitting.Count)];
+                prefabTag = tag;
+            }
+        }
+
+        var width = prefabTag != null ? prefabs[prefabTag][prefabIndex].X : random.Next(type.MinWidth, type.MaxWidth + 1);
+        var depth = prefabTag != null ? prefabs[prefabTag][prefabIndex].Y : random.Next(type.MinDepth, type.MaxDepth + 1);
         if (width > row.Left)
             return null;
 
-        var setback = random.NextDouble() < gen.SetbackChance ? 1 : 0;
+        // A hand-mapped building stands right on the street, since only its mapper knows where its door is.
+        var setback = prefabTag == null && random.NextDouble() < gen.SetbackChance ? 1 : 0;
         var start = row.Cursor + row.Out * setback;
         var corner = start + row.Along * (width - 1) + row.Out * (depth - 1);
         var footprint = new Box2i(
@@ -320,7 +405,21 @@ public static class CFHouseShaper
             }
         }
 
-        var building = new Building { Footprint = footprint, Front = -row.Out, Type = type };
+        var building = new Building
+        {
+            Footprint = footprint,
+            Front = -row.Out,
+            Type = type,
+            PrefabTag = prefabTag,
+            PrefabIndex = prefabIndex,
+        };
+
+        if (prefabTag != null)
+        {
+            AddRect(taken, footprint);
+            return building;
+        }
+
         if (!Lay(building, random))
             return null;
 

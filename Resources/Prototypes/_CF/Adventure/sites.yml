@@ -163,12 +163,14 @@
 # street, and buildings in rows along them with their doors on the street (CFHousesGenerator). A tavern, a temple,
 # a store and a workshop stand nearest the square, then houses. Each building has its type's rooms, front room on
 # the street. Walls have fallen or been stripped to frames, windows are broken, roofs have holes, and things have
-# moved in. Encounters wait inside, the core in the room farthest in.
+# moved in. Encounters wait inside, the core in the room farthest in. Half the time a building is one mapped by hand
+# in the village atlas (prefabTag, Resources/Maps/_CF/Village/village_buildings.yml), when any is mapped.
 - type: adventureSite
   id: Houses
   generator: !type:CFHousesGenerator
     buildings:
     - name: Tavern
+      prefabTag: CFVillageTavern
       min: 1
       max: 1
       minWidth: 11
@@ -179,6 +181,7 @@
       frontShare: 0.6
       materials: [ Wood, Stone ]
     - name: Temple
+      prefabTag: CFVillageTemple
       min: 1
       max: 1
       minWidth: 9
@@ -189,6 +192,7 @@
       frontShare: 0.7
       materials: [ Stone ]
     - name: Store
+      prefabTag: CFVillageStore
       min: 1
       max: 2
       minWidth: 8
@@ -197,6 +201,7 @@
       maxDepth: 10
       rooms: [ Shop, Storage ]
     - name: Workshop
+      prefabTag: CFVillageWorkshop
       min: 1
       max: 2
       minWidth: 9
@@ -206,6 +211,7 @@
       rooms: [ WorkshopHall, Storage ]
       materials: [ Stone, Wood ]
     - name: House
+      prefabTag: CFVillageHouse
       weight: 3
       minWidth: 7
       maxWidth: 10
