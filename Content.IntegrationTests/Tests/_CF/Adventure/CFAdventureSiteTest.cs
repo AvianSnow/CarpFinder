@@ -55,7 +55,18 @@ public sealed class CFAdventureSiteTest : GameTest
     prefabChance: 1
   wall: CFWallStonebrick
   encounters: [ Low ]
-  creatures: [ CFMobGiantRat ]
+  creatures: [ Vermin ]
+
+# An undead only tests use: its id has Test in it, so no pool takes it by its trait.
+- type: entity
+  parent: CFMobZombieShambler
+  id: CFTestPoolUndead
+
+- type: creaturePool
+  id: CFTestPoolMixed
+  includes: [ Vermin ]
+  creatures: [ CFMobWolf ]
+  exclude: [ CFMobGiantRat ]
 ";
 
     private CFAdventureSiteSystem Sites => SEntMan.System<CFAdventureSiteSystem>();
@@ -125,7 +136,7 @@ public sealed class CFAdventureSiteTest : GameTest
                 {
                     for (var i = 0; i < 25; i++)
                     {
-                        var plan = Sites.PlanEncounter(Cave.Creatures, threat, level, 4);
+                        var plan = Sites.PlanEncounter(Sites.CreaturesFor(Cave), threat, level, 4);
                         Assert.That(plan.Sum(id => XpOf(id, level)), Is.LessThanOrEqualTo(CFEncounterRules.Budget(threat, 4)));
                         Assert.That(plan, Is.Not.Empty);
                     }
@@ -217,11 +228,69 @@ public sealed class CFAdventureSiteTest : GameTest
         });
     }
 
+    /// <summary>
+    /// The Undead pool takes every undead monster by its trait, so a new undead needs no pool edited. Test creatures,
+    /// thralls and the like never join that way.
+    /// </summary>
+    [Test]
+    public async Task TheUndeadPoolTakesEveryUndeadByItsTrait()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var undead = Sites.Pool(new ProtoId<CFCreaturePoolPrototype>("Undead")).Select(id => id.Id).ToList();
+            Assert.Multiple(() =>
+            {
+                Assert.That(undead, Is.SupersetOf(new[]
+                {
+                    "CFMobZombieShambler", "CFMobPlagueZombie", "CFMobGhoulStalker", "CFMobSkeletalChampion",
+                    "CFMobBoneHound", "CFMobShadow", "CFMobSkeletonguardMelee", "CFMobSkeletonguardRanged",
+                }), "Every undead monster, those with the trait from a parent included.");
+                Assert.That(undead, Does.Not.Contain("CFTestPoolUndead"), "A test creature never joins by trait.");
+                Assert.That(undead, Does.Not.Contain("CFThrall"), "A Necromancer's thrall is no monster to meet.");
+                Assert.That(undead, Does.Not.Contain("CFMobWolf"));
+            });
+        });
+    }
+
+    [Test]
+    public async Task PoolsIncludeAndExclude()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var mixed = Sites.Pool(new ProtoId<CFCreaturePoolPrototype>("CFTestPoolMixed")).Select(id => id.Id).ToList();
+            Assert.Multiple(() =>
+            {
+                Assert.That(mixed, Does.Contain("CFMobGiantFrog"), "What an included pool has.");
+                Assert.That(mixed, Does.Contain("CFMobWolf"), "What it lists itself.");
+                Assert.That(mixed, Does.Not.Contain("CFMobGiantRat"), "Less what it leaves out.");
+            });
+        });
+    }
+
+    /// <summary>Every site's pools come to real monsters, each a creature that dies at zero Hit Points.</summary>
+    [Test]
+    public async Task EverySiteHasMonstersToMeet()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var site in Server.ProtoMan.EnumeratePrototypes<CFAdventureSitePrototype>())
+            {
+                var creatures = Sites.CreaturesFor(site);
+                Assert.That(creatures, Is.Not.Empty, $"{site.ID} has monsters.");
+                foreach (var id in creatures)
+                {
+                    Assert.That(Server.ProtoMan.Index(id).TryComp(out CFCombatantComponent combat, SEntMan.ComponentFactory)
+                        && combat.DiesAtZeroHp, $"{site.ID}'s {id} is a monster.");
+                }
+            }
+        });
+    }
+
     [Test]
     public async Task HighLevelPartiesAreNotGivenWorthlessCreatures()
     {
         await Server.WaitAssertion(() =>
-            Assert.That(Sites.PlanEncounter(Cave.Creatures, CFThreat.Severe, 15, 4), Is.Empty));
+            Assert.That(Sites.PlanEncounter(Sites.CreaturesFor(Cave), CFThreat.Severe, 15, 4), Is.Empty));
     }
 
     [Test]
@@ -410,7 +479,8 @@ public sealed class CFAdventureSiteTest : GameTest
     public async Task CryptsHaveTombsCoffinsAndTheirOwnDead()
     {
         var crypt = Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>("Crypt"));
-        var pool = crypt.Creatures.Select(id => id.Id).ToHashSet();
+        HashSet<string> pool = default!;
+        await Server.WaitPost(() => pool = Sites.CreaturesFor(crypt).Select(id => id.Id).ToHashSet());
         foreach (var seed in new[] { 8, 404 })
         {
             var entrance = await Build(level: 2, size: 4, seed: seed, site: crypt);

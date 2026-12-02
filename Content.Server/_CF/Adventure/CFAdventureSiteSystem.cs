@@ -8,6 +8,8 @@ using Content.Server.Stack;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Companions;
+using Content.Shared.CF.Traits;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Hazards;
 using Content.Shared.CF.Items;
@@ -486,6 +488,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             rank[order[i]] = i;
         }
 
+        var creatures = CreaturesFor(site);
         var taken = new HashSet<Vector2i>(shape.Occupied) { entrance };
         var count = site.Encounters.Count;
         var (spots, deepest) = EncounterSpots(shape, walkable, order, rank, count);
@@ -497,7 +500,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             var coordinates = _maps.GridTileToLocal(grid, grid.Comp, spot.Tile);
             var threat = site.Encounters[i];
 
-            foreach (var creature in PlanEncounter(site.Creatures, threat, partyLevel, partySize))
+            foreach (var creature in PlanEncounter(creatures, threat, partyLevel, partySize))
             {
                 SpawnAtPosition(creature, coordinates);
             }
@@ -607,6 +610,84 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
 
         return null;
+    }
+
+    /// <summary>Every monster in the site's pools, each once, in a fixed order.</summary>
+    public List<EntProtoId> CreaturesFor(CFAdventureSitePrototype site)
+    {
+        var creatures = new HashSet<EntProtoId>();
+        foreach (var pool in site.Creatures)
+        {
+            creatures.UnionWith(Pool(pool));
+        }
+
+        var list = creatures.ToList();
+        list.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+        return list;
+    }
+
+    /// <summary>
+    /// The monsters of one pool: those it lists, every monster with one of its traits, and those of the pools it
+    /// includes, less the ones it excludes. A pool that includes itself, however far round, is only counted once.
+    /// </summary>
+    public HashSet<EntProtoId> Pool(ProtoId<CFCreaturePoolPrototype> id)
+    {
+        var result = new HashSet<EntProtoId>();
+        AddPool(id, result, new HashSet<string>());
+        return result;
+    }
+
+    private void AddPool(ProtoId<CFCreaturePoolPrototype> id, HashSet<EntProtoId> result, HashSet<string> visited)
+    {
+        if (!visited.Add(id.Id))
+            return;
+
+        var pool = _prototypes.Index(id);
+        var mine = new HashSet<EntProtoId>(pool.Creatures);
+        if (pool.Traits.Count > 0)
+        {
+            foreach (var proto in _prototypes.EnumeratePrototypes<EntityPrototype>())
+            {
+                if (IsMonster(proto, out var traits) && pool.Traits.Any(traits.Contains))
+                    mine.Add(proto.ID);
+            }
+        }
+
+        foreach (var included in pool.Includes)
+        {
+            AddPool(included, mine, visited);
+        }
+
+        mine.ExceptWith(pool.Exclude);
+        result.UnionWith(mine);
+    }
+
+    /// <summary>
+    /// A monster a pool can take by its traits: a creature that dies at zero Hit Points and has traits, and is not a
+    /// test creature, a summoned one, a companion, a thrall or an eidolon.
+    /// </summary>
+    private bool IsMonster(EntityPrototype proto, out HashSet<ProtoId<CFTraitPrototype>> traits)
+    {
+        traits = new HashSet<ProtoId<CFTraitPrototype>>();
+        if (proto.Abstract || proto.ID.Contains("Test", StringComparison.Ordinal))
+            return false;
+
+        if (!proto.TryComp(out CFCombatantComponent? combat, Factory) || !combat.DiesAtZeroHp
+            || !proto.TryComp(out CFTraitComponent? trait, Factory))
+        {
+            return false;
+        }
+
+        if (proto.TryComp(out CFSummonedComponent? _, Factory)
+            || proto.TryComp(out CFCompanionComponent? _, Factory)
+            || proto.TryComp(out CFThrallComponent? _, Factory)
+            || proto.TryComp(out CFEidolonBodyComponent? _, Factory))
+        {
+            return false;
+        }
+
+        traits = trait.Traits;
+        return true;
     }
 
     private List<EntProtoId> HazardsFor(CFAdventureSitePrototype site, int partyLevel)
