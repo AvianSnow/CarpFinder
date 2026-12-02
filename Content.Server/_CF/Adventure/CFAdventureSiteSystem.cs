@@ -14,6 +14,7 @@ using Content.Shared.CF.Items;
 using Content.Shared.CF.Shop;
 using Content.Shared.Gravity;
 using Content.Shared.Interaction;
+using Content.Shared.EntityTable;
 using Content.Shared.Maps;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
@@ -64,6 +65,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     [Dependency] private CFOutdoorsSystem _outdoors = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private SharedBiomeSystem _biome = default!;
+    [Dependency] private EntityTableSystem _entityTables = default!;
 
     [SubscribeLocalEvent]
     private void OnInteractHand(Entity<CFAdventureRiftComponent> ent, ref InteractHandEvent args)
@@ -728,7 +730,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     /// <summary>
     /// Fills a treasure crate with <paramref name="copper"/> worth: up to <see cref="MaxCrateItems"/> items the party
     /// could use and the share can pay for, each an art object <see cref="CFAdventureSitePrototype.ArtPercent"/> of the
-    /// time and otherwise from the loot, then coins for the rest.
+    /// time and otherwise from the loot, picked by their chance in the tables, then coins for the rest.
     /// </summary>
     public void FillCrate(EntityUid crate, int copper, int partyLevel, CFAdventureSitePrototype site)
     {
@@ -747,7 +749,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             if (pool.Count == 0)
                 break;
 
-            var (id, price) = _random.Pick(pool);
+            var (id, price, _) = PickWeighted(pool);
             Stow(crate, SpawnAtPosition(id, coordinates));
             left -= price;
         }
@@ -758,20 +760,58 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
     }
 
-    /// <summary>The items of a pool with a price, at most one level above the party.</summary>
-    private List<(EntProtoId Id, int Price)> Candidates(IReadOnlyList<EntProtoId> pool, int partyLevel)
+    /// <summary>
+    /// Every item the loot tables can give, with its chance among them (nested tables and groups included).
+    /// An item in more than one place adds its chances up.
+    /// </summary>
+    public Dictionary<EntProtoId, double> LootOf(IEnumerable<ProtoId<EntityTablePrototype>> tables)
     {
-        var candidates = new List<(EntProtoId Id, int Price)>();
-        foreach (var id in pool)
+        var items = new Dictionary<EntProtoId, double>();
+        foreach (var table in tables)
+        {
+            foreach (var (id, chance) in _entityTables.ListSpawns(_prototypes.Index(table)))
+            {
+                items[id] = items.GetValueOrDefault(id) + chance;
+            }
+        }
+
+        return items;
+    }
+
+    /// <summary>The items of the tables with a price, at most one level above the party, with their chance.</summary>
+    private List<(EntProtoId Id, int Price, double Weight)> Candidates(IEnumerable<ProtoId<EntityTablePrototype>> tables, int partyLevel)
+    {
+        var candidates = new List<(EntProtoId Id, int Price, double Weight)>();
+        foreach (var (id, weight) in LootOf(tables))
         {
             var proto = _prototypes.Index(id);
             var price = CFCoins.EntityPrice(proto);
             var level = proto.TryComp(out CFItemComponent? item, Factory) ? item.Level : 0;
-            if (price > 0 && level <= partyLevel + 1)
-                candidates.Add((id, price));
+            if (price > 0 && weight > 0 && level <= partyLevel + 1)
+                candidates.Add((id, price, weight));
         }
 
+        candidates.Sort((a, b) => string.CompareOrdinal(a.Id.Id, b.Id.Id));
         return candidates;
+    }
+
+    private (EntProtoId Id, int Price, double Weight) PickWeighted(List<(EntProtoId Id, int Price, double Weight)> pool)
+    {
+        var total = 0.0;
+        foreach (var entry in pool)
+        {
+            total += entry.Weight;
+        }
+
+        var roll = _random.NextDouble() * total;
+        foreach (var entry in pool)
+        {
+            roll -= entry.Weight;
+            if (roll <= 0)
+                return entry;
+        }
+
+        return pool[^1];
     }
 
     /// <summary>Puts an item in a crate's storage or a chest. If it does not fit it stays on the floor beside it.</summary>

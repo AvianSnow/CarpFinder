@@ -1,8 +1,8 @@
 # Adventure sites. The generator lays out the ground (CFSiteGenerator). Encounters are threats in order from the
 # entrance to the deepest point. Creatures and hazards are pools: the generator keeps what fits the party's level.
 # Each encounter's treasure (GM Core's Treasure by Encounter) is split: coinPercent lies as coins with the monsters,
-# the rest is in a lootCrate beside them, as items the party can use and coins for what is left. Each item is an art
-# object (Entities/Objects/Economy/art.yml) artPercent of the time, and otherwise from loot.
+# the rest is in a lootCrate beside them, as items the party can use and coins for what is left. loot and art name
+# loot tables (loot.yml); each item is from art artPercent of the time, and otherwise from loot.
 
 - type: dungeonConfig
   id: CFLayoutCave
@@ -80,62 +80,8 @@
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 3
-  loot:
-  - CFHealingPotionMinor
-  - CFElixirOfLifeMinor
-  - CFAntidoteLesser
-  - CFCheetahsElixirLesser
-  - CFDarkvisionElixirLesser
-  - CFGeckoPotion
-  - CFPotionOfEmergencyEscape
-  - CFInvisibilityPotion
-  - CFAlchemistsFireLesser
-  - CFBottledLightningLesser
-  - CFShortbow
-  - CFBuckler
-  - CFLeatherArmor
-  - CFGemTopaz
-  - CFGemRuby
-  art:
-  - CFArtFigurineHuman
-  - CFArtFigurineDwarf
-  - CFArtFigurineElf
-  - CFArtFigurineGoblin
-  - CFArtFigurineInfernal
-  - CFArtFigurineSilva
-  - CFArtFigurineFlem
-  - CFArtFigurineCarcat
-  - CFArtFigurineFrog
-  - CFArtFigurineSkeleton
-  - CFArtFigurineLumi
-  - CFArtFigurineAgaric
-  - CFArtFigurineCarrin
-  - CFArtPaintingCandle
-  - CFArtPaintingPot
-  - CFArtPaintingPitchforks
-  - CFArtPaintingFishing
-  - CFArtPaintingFlem
-  - CFArtPaintingEzik
-  - CFArtPaintingGnome
-  - CFArtPaintingGoblin
-  - CFArtPaintingCarcat
-  - CFArtPaintingLootgob
-  - CFArtPaintingArmorattus
-  - CFArtPaintingSkull
-  - CFArtPaintingWoman
-  - CFArtPaintingFire
-  - CFArtPaintingFroze
-  - CFArtPaintingLumera
-  - CFArtPaintingLurker
-  - CFArtPaintingSquid
-  - CFArtPaintingViator
-  - CFArtPaintingOmsoyk
-  - CFArtPaintingAelyta
-  - CFArtPaintingSaint
-  - CFArtPaintingSunset
-  - CFArtPaintingFight
-  - CFArtPaintingRain
-  - CFArtPaintingRich
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
 
 # A dungeon: small rooms joined by corridors two tiles wide, after Nystrom's Rooms and Mazes (CFRoomsGenerator).
 # Each room is furnished as one of the kinds in site_rooms.yml, doors are wooden or iron and now and then locked,
@@ -178,62 +124,8 @@
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 4
-  loot:
-  - CFHealingPotionMinor
-  - CFElixirOfLifeMinor
-  - CFAntidoteLesser
-  - CFCheetahsElixirLesser
-  - CFDarkvisionElixirLesser
-  - CFGeckoPotion
-  - CFPotionOfEmergencyEscape
-  - CFInvisibilityPotion
-  - CFAlchemistsFireLesser
-  - CFBottledLightningLesser
-  - CFShortbow
-  - CFBuckler
-  - CFLeatherArmor
-  - CFGemTopaz
-  - CFGemRuby
-  art:
-  - CFArtFigurineHuman
-  - CFArtFigurineDwarf
-  - CFArtFigurineElf
-  - CFArtFigurineGoblin
-  - CFArtFigurineInfernal
-  - CFArtFigurineSilva
-  - CFArtFigurineFlem
-  - CFArtFigurineCarcat
-  - CFArtFigurineFrog
-  - CFArtFigurineSkeleton
-  - CFArtFigurineLumi
-  - CFArtFigurineAgaric
-  - CFArtFigurineCarrin
-  - CFArtPaintingCandle
-  - CFArtPaintingPot
-  - CFArtPaintingPitchforks
-  - CFArtPaintingFishing
-  - CFArtPaintingFlem
-  - CFArtPaintingEzik
-  - CFArtPaintingGnome
-  - CFArtPaintingGoblin
-  - CFArtPaintingCarcat
-  - CFArtPaintingLootgob
-  - CFArtPaintingArmorattus
-  - CFArtPaintingSkull
-  - CFArtPaintingWoman
-  - CFArtPaintingFire
-  - CFArtPaintingFroze
-  - CFArtPaintingLumera
-  - CFArtPaintingLurker
-  - CFArtPaintingSquid
-  - CFArtPaintingViator
-  - CFArtPaintingOmsoyk
-  - CFArtPaintingAelyta
-  - CFArtPaintingSaint
-  - CFArtPaintingSunset
-  - CFArtPaintingFight
-  - CFArtPaintingRain
-  - CFArtPaintingRich
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
 
 # A crypt: the dungeon's rooms and corridors with fewer loops and longer halls, in marble and old brick, lit by
 # candles more than torches. Tombs of sarcophagi, ossuaries, chapels, grave halls dug into the earth. Undead wait in
@@ -286,62 +178,8 @@
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 3
-  loot:
-  - CFHealingPotionMinor
-  - CFElixirOfLifeMinor
-  - CFAntidoteLesser
-  - CFCheetahsElixirLesser
-  - CFDarkvisionElixirLesser
-  - CFGeckoPotion
-  - CFPotionOfEmergencyEscape
-  - CFInvisibilityPotion
-  - CFAlchemistsFireLesser
-  - CFBottledLightningLesser
-  - CFShortbow
-  - CFBuckler
-  - CFLeatherArmor
-  - CFGemTopaz
-  - CFGemRuby
-  art:
-  - CFArtFigurineHuman
-  - CFArtFigurineDwarf
-  - CFArtFigurineElf
-  - CFArtFigurineGoblin
-  - CFArtFigurineInfernal
-  - CFArtFigurineSilva
-  - CFArtFigurineFlem
-  - CFArtFigurineCarcat
-  - CFArtFigurineFrog
-  - CFArtFigurineSkeleton
-  - CFArtFigurineLumi
-  - CFArtFigurineAgaric
-  - CFArtFigurineCarrin
-  - CFArtPaintingCandle
-  - CFArtPaintingPot
-  - CFArtPaintingPitchforks
-  - CFArtPaintingFishing
-  - CFArtPaintingFlem
-  - CFArtPaintingEzik
-  - CFArtPaintingGnome
-  - CFArtPaintingGoblin
-  - CFArtPaintingCarcat
-  - CFArtPaintingLootgob
-  - CFArtPaintingArmorattus
-  - CFArtPaintingSkull
-  - CFArtPaintingWoman
-  - CFArtPaintingFire
-  - CFArtPaintingFroze
-  - CFArtPaintingLumera
-  - CFArtPaintingLurker
-  - CFArtPaintingSquid
-  - CFArtPaintingViator
-  - CFArtPaintingOmsoyk
-  - CFArtPaintingAelyta
-  - CFArtPaintingSaint
-  - CFArtPaintingSunset
-  - CFArtPaintingFight
-  - CFArtPaintingRain
-  - CFArtPaintingRich
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
   artPercent: 45
 
 # A ruined village: cobbled streets three wide in a cross through a square with a broken well, sometimes a side
@@ -454,62 +292,8 @@
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 2
-  loot:
-  - CFHealingPotionMinor
-  - CFElixirOfLifeMinor
-  - CFAntidoteLesser
-  - CFCheetahsElixirLesser
-  - CFDarkvisionElixirLesser
-  - CFGeckoPotion
-  - CFPotionOfEmergencyEscape
-  - CFInvisibilityPotion
-  - CFAlchemistsFireLesser
-  - CFBottledLightningLesser
-  - CFShortbow
-  - CFBuckler
-  - CFLeatherArmor
-  - CFGemTopaz
-  - CFGemRuby
-  art:
-  - CFArtFigurineHuman
-  - CFArtFigurineDwarf
-  - CFArtFigurineElf
-  - CFArtFigurineGoblin
-  - CFArtFigurineInfernal
-  - CFArtFigurineSilva
-  - CFArtFigurineFlem
-  - CFArtFigurineCarcat
-  - CFArtFigurineFrog
-  - CFArtFigurineSkeleton
-  - CFArtFigurineLumi
-  - CFArtFigurineAgaric
-  - CFArtFigurineCarrin
-  - CFArtPaintingCandle
-  - CFArtPaintingPot
-  - CFArtPaintingPitchforks
-  - CFArtPaintingFishing
-  - CFArtPaintingFlem
-  - CFArtPaintingEzik
-  - CFArtPaintingGnome
-  - CFArtPaintingGoblin
-  - CFArtPaintingCarcat
-  - CFArtPaintingLootgob
-  - CFArtPaintingArmorattus
-  - CFArtPaintingSkull
-  - CFArtPaintingWoman
-  - CFArtPaintingFire
-  - CFArtPaintingFroze
-  - CFArtPaintingLumera
-  - CFArtPaintingLurker
-  - CFArtPaintingSquid
-  - CFArtPaintingViator
-  - CFArtPaintingOmsoyk
-  - CFArtPaintingAelyta
-  - CFArtPaintingSaint
-  - CFArtPaintingSunset
-  - CFArtPaintingFight
-  - CFArtPaintingRain
-  - CFArtPaintingRich
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
 
 # A forest: thickets and open woods, clearings where things camp or lair, and earth ridges winding across with a
 # cliff on their south side and ways over (CFForestGenerator). Encounters wait in the clearings, the core in the
@@ -548,62 +332,8 @@
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 2
-  loot:
-  - CFHealingPotionMinor
-  - CFElixirOfLifeMinor
-  - CFAntidoteLesser
-  - CFCheetahsElixirLesser
-  - CFDarkvisionElixirLesser
-  - CFGeckoPotion
-  - CFPotionOfEmergencyEscape
-  - CFInvisibilityPotion
-  - CFAlchemistsFireLesser
-  - CFBottledLightningLesser
-  - CFShortbow
-  - CFBuckler
-  - CFLeatherArmor
-  - CFGemTopaz
-  - CFGemRuby
-  art:
-  - CFArtFigurineHuman
-  - CFArtFigurineDwarf
-  - CFArtFigurineElf
-  - CFArtFigurineGoblin
-  - CFArtFigurineInfernal
-  - CFArtFigurineSilva
-  - CFArtFigurineFlem
-  - CFArtFigurineCarcat
-  - CFArtFigurineFrog
-  - CFArtFigurineSkeleton
-  - CFArtFigurineLumi
-  - CFArtFigurineAgaric
-  - CFArtFigurineCarrin
-  - CFArtPaintingCandle
-  - CFArtPaintingPot
-  - CFArtPaintingPitchforks
-  - CFArtPaintingFishing
-  - CFArtPaintingFlem
-  - CFArtPaintingEzik
-  - CFArtPaintingGnome
-  - CFArtPaintingGoblin
-  - CFArtPaintingCarcat
-  - CFArtPaintingLootgob
-  - CFArtPaintingArmorattus
-  - CFArtPaintingSkull
-  - CFArtPaintingWoman
-  - CFArtPaintingFire
-  - CFArtPaintingFroze
-  - CFArtPaintingLumera
-  - CFArtPaintingLurker
-  - CFArtPaintingSquid
-  - CFArtPaintingViator
-  - CFArtPaintingOmsoyk
-  - CFArtPaintingAelyta
-  - CFArtPaintingSaint
-  - CFArtPaintingSunset
-  - CFArtPaintingFight
-  - CFArtPaintingRain
-  - CFArtPaintingRich
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
 
 - type: adventureSite
   id: SnowForest
@@ -633,62 +363,8 @@
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 2
-  loot:
-  - CFHealingPotionMinor
-  - CFElixirOfLifeMinor
-  - CFAntidoteLesser
-  - CFCheetahsElixirLesser
-  - CFDarkvisionElixirLesser
-  - CFGeckoPotion
-  - CFPotionOfEmergencyEscape
-  - CFInvisibilityPotion
-  - CFAlchemistsFireLesser
-  - CFBottledLightningLesser
-  - CFShortbow
-  - CFBuckler
-  - CFLeatherArmor
-  - CFGemTopaz
-  - CFGemRuby
-  art:
-  - CFArtFigurineHuman
-  - CFArtFigurineDwarf
-  - CFArtFigurineElf
-  - CFArtFigurineGoblin
-  - CFArtFigurineInfernal
-  - CFArtFigurineSilva
-  - CFArtFigurineFlem
-  - CFArtFigurineCarcat
-  - CFArtFigurineFrog
-  - CFArtFigurineSkeleton
-  - CFArtFigurineLumi
-  - CFArtFigurineAgaric
-  - CFArtFigurineCarrin
-  - CFArtPaintingCandle
-  - CFArtPaintingPot
-  - CFArtPaintingPitchforks
-  - CFArtPaintingFishing
-  - CFArtPaintingFlem
-  - CFArtPaintingEzik
-  - CFArtPaintingGnome
-  - CFArtPaintingGoblin
-  - CFArtPaintingCarcat
-  - CFArtPaintingLootgob
-  - CFArtPaintingArmorattus
-  - CFArtPaintingSkull
-  - CFArtPaintingWoman
-  - CFArtPaintingFire
-  - CFArtPaintingFroze
-  - CFArtPaintingLumera
-  - CFArtPaintingLurker
-  - CFArtPaintingSquid
-  - CFArtPaintingViator
-  - CFArtPaintingOmsoyk
-  - CFArtPaintingAelyta
-  - CFArtPaintingSaint
-  - CFArtPaintingSunset
-  - CFArtPaintingFight
-  - CFArtPaintingRain
-  - CFArtPaintingRich
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
 
 - type: entity
   parent: PortalBlue
