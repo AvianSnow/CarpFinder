@@ -31,6 +31,7 @@ cf-levelup-ready = Ready.
 cf-levelup-choose = Choose...
 cf-levelup-spells = New spells
 cf-levelup-class-feat = Class feat
+cf-levelup-archetype-feat = Archetype feat
 cf-levelup-ancestry-feat = Ancestry feat
 cf-levelup-skill-feat = Skill feat
 cf-levelup-general-feat = General feat

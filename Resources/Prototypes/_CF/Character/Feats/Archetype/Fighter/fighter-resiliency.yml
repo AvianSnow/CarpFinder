@@ -1,0 +1,18 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core
+- type: cfFeat
+  id: CFFighterResiliency
+  name: cf-feat-fighter-resiliency
+  description: cf-feat-fighter-resiliency-desc
+  archetype: Fighter
+  level: 4
+  traits:
+    - "Archetype"
+  prerequisites:
+    - "Fighter Dedication"
+    - "A class that gives no more than 8 Hit Points per level"
+  requiresFeats: [ CFFighterDedication ]
+  grants:
+    # 3 for each fighter archetype feat. Below level 6 that is the dedication and this one.
+    - !type:CFGrantHitPoints
+      flat: 6

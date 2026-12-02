@@ -144,9 +144,10 @@ public sealed partial class CFHudDeck : Control
         SelectTab(customOnly ? CFDeckTab.Custom : CFDeckTab.All);
     }
 
-    public void SetBook(CFSpellbookComponent? book)
+    public void SetBook(CFSpellbookComponent? book, CFFocusPoolComponent? pool)
     {
-        Trackers.SetBook(_tab is CFDeckTab.All or CFDeckTab.Spells ? book : null);
+        var shown = _tab is CFDeckTab.All or CFDeckTab.Spells;
+        Trackers.SetBook(shown ? book : null, shown ? pool : null);
     }
 
     protected override void FrameUpdate(FrameEventArgs args)

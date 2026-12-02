@@ -47,6 +47,12 @@ public sealed partial class CFExperienceComponent : Component
     public string? ClassFeatLevel4;
 
     [DataField, AutoNetworkedField]
+    public string? ArchetypeFeatLevel2;
+
+    [DataField, AutoNetworkedField]
+    public string? ArchetypeFeatLevel4;
+
+    [DataField, AutoNetworkedField]
     public string? AncestryFeatLevel5;
 
     [DataField, AutoNetworkedField]

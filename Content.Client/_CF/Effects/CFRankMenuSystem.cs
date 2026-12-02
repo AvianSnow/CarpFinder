@@ -21,8 +21,8 @@ public sealed partial class CFRankMenuSystem : EntitySystem
         if (spell.Focus
             || spell.Rank <= 0
             || action.Comp.AttachedEntity is not { } user
-            || !TryComp(user, out CFSpellbookComponent? book)
-            || CFApparitions.UsesSlot(book, spell.Spell, spell.Rank))
+            || !CFCastingEntries.TryFor(EntityManager, user, spell.Entry, out var book)
+            || CFApparitions.UsesSlot(CompOrNull<CFApparitionsComponent>(user), book, spell.Spell, spell.Rank))
         {
             return false;
         }

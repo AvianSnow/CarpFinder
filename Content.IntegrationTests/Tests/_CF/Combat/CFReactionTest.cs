@@ -217,7 +217,7 @@ public sealed class CFReactionTest : GameTest
         await Server.WaitPost(() =>
         {
             var wizard = Hero("CFCounterspellPreparedWizard");
-            var book = SEntMan.EnsureComponent<CFSpellbookComponent>(wizard);
+            var book = CFCastingEntries.EnsureMain(SEntMan.EnsureComponent<CFSpellbookComponent>(wizard));
             book.Prepared = true;
             book.Slots = new List<int> { 5, 2 };
             book.Expended = new List<int> { 0, 0 };
@@ -250,7 +250,7 @@ public sealed class CFReactionTest : GameTest
         await Server.WaitPost(() =>
         {
             var psychic = Hero("CFCounterThought");
-            var book = SEntMan.EnsureComponent<CFSpellbookComponent>(psychic);
+            var book = CFCastingEntries.EnsureMain(SEntMan.EnsureComponent<CFSpellbookComponent>(psychic));
             book.Slots = new List<int> { 5, 1 };
             book.Expended = new List<int> { 0, 0 };
 

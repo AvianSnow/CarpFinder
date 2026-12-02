@@ -15,12 +15,15 @@ public sealed partial class CFSpellPreparationSystem : EntitySystem
         if (args.SenderSession.AttachedEntity is not { } caster || !TryComp(caster, out CFSpellbookComponent? book))
             return;
 
-        TrySetPlan((caster, book), ev.Slots);
+        TrySetPlan((caster, book), ev.Slots, ev.Entry);
     }
 
-    public bool TrySetPlan(Entity<CFSpellbookComponent> caster, List<CFPreparedSlot> plan)
+    /// <param name="entry">The casting entry being planned. Empty is the main one.</param>
+    public bool TrySetPlan(Entity<CFSpellbookComponent> caster, List<CFPreparedSlot> plan, string entry = "")
     {
-        if (!caster.Comp.Prepared || !CFPreparedSpells.IsValidPlan(caster.Comp, plan))
+        // The entry comes from a client: one the caster does not have is refused, not swapped for the main one.
+        var book = entry.Length == 0 ? CFCastingEntries.Main(caster.Comp) : CFCastingEntries.Find(caster.Comp, entry);
+        if (book == null || !book.Prepared || !CFPreparedSpells.IsValidPlan(book, plan))
             return false;
 
         // A lower rank spell can go in a higher slot, where it is heightened. The other way round cannot happen.
@@ -30,7 +33,7 @@ public sealed partial class CFSpellPreparationSystem : EntitySystem
                 return false;
         }
 
-        caster.Comp.PlannedSlots = new List<CFPreparedSlot>(plan);
+        book.PlannedSlots = new List<CFPreparedSlot>(plan);
         Dirty(caster);
         return true;
     }

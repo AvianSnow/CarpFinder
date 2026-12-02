@@ -35,8 +35,11 @@ public sealed class CFLongRestTest : GameTest
     wounded: 2
   - type: CFAbilityScore
   - type: CFSpellbook
-    slots: [ 5, 2, 1 ]
-    expended: [ 0, 2, 1 ]
+    entries:
+    - id: main
+      slots: [ 5, 2, 1 ]
+      expended: [ 0, 2, 1 ]
+  - type: CFFocusPool
     focusPoints: 1
     focusSpent: 1
   - type: CFFaction
@@ -59,7 +62,7 @@ public sealed class CFLongRestTest : GameTest
 
     private void AssertTired(EntityUid hero)
     {
-        var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+        var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
         Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).CurrentHp, Is.EqualTo(5));
         Assert.That(book.Expended, Is.EqualTo(new List<int> { 0, 2, 1 }));
     }
@@ -80,13 +83,13 @@ public sealed class CFLongRestTest : GameTest
             Assert.That(sleeping.TrySleeping(hero));
 
             var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             Assert.Multiple(() =>
             {
                 Assert.That(combat.CurrentHp, Is.EqualTo(20));
                 Assert.That(combat.Wounded, Is.Zero);
                 Assert.That(book.Expended, Is.EqualTo(new List<int> { 0, 0, 0 }));
-                Assert.That(book.FocusSpent, Is.Zero);
+                Assert.That(SEntMan.GetComponent<Content.Shared.CF.Spells.CFFocusPoolComponent>(hero).FocusSpent, Is.Zero);
                 Assert.That(SEntMan.HasComponent<SleepingComponent>(hero), "A rest does not wake them.");
             });
         });

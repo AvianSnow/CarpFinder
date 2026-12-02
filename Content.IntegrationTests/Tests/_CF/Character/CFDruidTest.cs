@@ -141,7 +141,7 @@ public sealed class CFDruidTest : GameTest
             var wild = Druid("OrderUntamed");
             untamed = HasAction(wild, "CFUntamedForm");
             wildsong = SEntMan.GetComponent<CFLanguagesComponent>(wild).Known.Contains("Wildsong");
-            focus = SEntMan.GetComponent<CFSpellbookComponent>(wild).FocusPoints;
+            focus = SEntMan.GetComponent<CFFocusPoolComponent>(wild).FocusPoints;
         });
 
         Assert.Multiple(() =>
@@ -192,11 +192,11 @@ public sealed class CFDruidTest : GameTest
             xp.OptionPicks.Add(new CFOptionPick { Source = "CFOrderExplorer", Slot = 0, Value = "CFAnimalCompanion" });
             Features.ApplyFeat(hero, Feat("CFOrderMagic"));
             spell = HasAction(hero, "CFHealAnimal");
-            points = SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusPoints;
+            points = SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusPoints;
 
             // The same spell from a second option is not a second Focus Point.
             Features.GrantFocusSpell(hero, "HealAnimal");
-            again = SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusPoints;
+            again = SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusPoints;
         });
 
         Assert.Multiple(() =>

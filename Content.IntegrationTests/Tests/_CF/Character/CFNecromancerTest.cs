@@ -158,7 +158,7 @@ public sealed class CFNecromancerTest : GameTest
         await Server.WaitPost(() =>
         {
             hero = Necromancer("MethodPuppeteer");
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = SEntMan.GetComponent<CFFocusPoolComponent>(hero);
             book.FocusSpent = book.FocusPoints;
             Raise(hero, 1);
             before = CountThralls(hero);
@@ -169,7 +169,7 @@ public sealed class CFNecromancerTest : GameTest
 
         Assert.Multiple(() =>
         {
-            Assert.That(spent, Is.EqualTo(SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusPoints - 1));
+            Assert.That(spent, Is.EqualTo(SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusPoints - 1));
             Assert.That(before, Is.EqualTo(2), "A Puppeteer raises one more.");
             Assert.That(CountThralls(hero), Is.EqualTo(1), "One is consumed.");
         });
@@ -212,7 +212,7 @@ public sealed class CFNecromancerTest : GameTest
         await Server.WaitPost(() =>
         {
             hero = Necromancer("FascinationBone");
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = SEntMan.GetComponent<CFFocusPoolComponent>(hero);
             book.FocusPoints = 2;
             book.FocusSpent = 2;
             Raise(hero, 1);

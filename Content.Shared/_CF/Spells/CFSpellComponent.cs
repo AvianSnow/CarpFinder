@@ -17,6 +17,13 @@ public sealed partial class CFSpellComponent : Component
     [DataField, AutoNetworkedField]
     public ProtoId<CFSpellPrototype> Spell;
 
+    /// <summary>
+    /// The casting entry this spell is cast from (<see cref="CFCastingEntry.Id"/>): its slots pay for it, and its attribute
+    /// sets the DC. Empty for a spell given outside any entry, which uses the creature's main entry.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string Entry = string.Empty;
+
     /// <summary>Costs a Focus Point instead of a slot. It uses the cantrip rank rule, so <see cref="Rank"/> stays 0.</summary>
     [DataField, AutoNetworkedField]
     public bool Focus;

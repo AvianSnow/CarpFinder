@@ -41,7 +41,7 @@ public sealed partial class CFEffectSystem
         // Channeler's Stance: an apparition spell or a vessel spell deals, or heals, its rank more. A vessel spell is a focus
         // spell, so its rank is the one focus spells are heightened to.
         if (_stances.Current(args.User) is { Channeler: true }
-            && (spell.Focus || CompOrNull<Content.Shared.CF.Character.CFSpellbookComponent>(args.User)?.ApparitionSpells.Contains(spell.Spell) == true))
+            && (spell.Focus || CompOrNull<Content.Shared.CF.Spells.CFApparitionsComponent>(args.User)?.ApparitionSpells.Contains(spell.Spell) == true))
         {
             return spell.ResolvedRank > 0
                 ? spell.ResolvedRank

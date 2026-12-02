@@ -1,0 +1,24 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core
+- type: cfFeat
+  id: CFFighterDedication
+  name: cf-feat-fighter-dedication
+  description: cf-feat-fighter-dedication-desc
+  archetype: Fighter
+  level: 2
+  traits:
+    - "Archetype"
+    - "Dedication"
+    - "Multiclass"
+  prerequisites:
+    - "Strength +2; Dexterity +2"
+  requiresAbility:
+    Strength: 2
+    Dexterity: 2
+  choices:
+    - kind: Skill
+      skills: [ Acrobatics, Athletics ]
+  grants:
+    - !type:CFGrantProficiency
+      proficiencies: [ MartialWeapons ]
+      rank: Trained

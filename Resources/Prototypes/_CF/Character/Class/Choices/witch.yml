@@ -16,7 +16,7 @@
   grants:
   - !type:CFGrantSpell
     spell: StokeTheHeart
-  - !type:CFGrantPreparedSpell
+  - !type:CFGrantRepertoireSpell
     spell: Command
   - !type:CFGrantFamiliarGift
     gift:
@@ -38,7 +38,7 @@
   grants:
   - !type:CFGrantSpell
     spell: DiscernSecrets
-  - !type:CFGrantPreparedSpell
+  - !type:CFGrantRepertoireSpell
     spell: RunicWeapon
 
 - type: cfClassChoice
@@ -52,7 +52,7 @@
   grants:
   - !type:CFGrantSpell
     spell: EvilEye
-  - !type:CFGrantPreparedSpell
+  - !type:CFGrantRepertoireSpell
     spell: Enfeeble
 
 - type: cfClassChoice
@@ -66,7 +66,7 @@
   grants:
   - !type:CFGrantSpell
     spell: ClingingIce
-  - !type:CFGrantPreparedSpell
+  - !type:CFGrantRepertoireSpell
     spell: GustOfWind
   - !type:CFGrantFamiliarGift
     gift:
@@ -89,7 +89,7 @@
   grants:
   - !type:CFGrantSpell
     spell: NudgeFate
-  - !type:CFGrantPreparedSpell
+  - !type:CFGrantRepertoireSpell
     spell: SureStrike
   - !type:CFGrantFamiliarGift
     gift:
@@ -111,7 +111,7 @@
   grants:
   - !type:CFGrantSpell
     spell: ShroudOfNight
-  - !type:CFGrantPreparedSpell
+  - !type:CFGrantRepertoireSpell
     spell: Fear
 
 - type: cfClassChoice
@@ -125,5 +125,5 @@
   grants:
   - !type:CFGrantSpell
     spell: WildingWord
-  - !type:CFGrantPreparedSpell
+  - !type:CFGrantRepertoireSpell
     spell: SummonAnimal
