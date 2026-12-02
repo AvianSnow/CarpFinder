@@ -68,6 +68,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private SharedBiomeSystem _biome = default!;
     [Dependency] private EntityTableSystem _entityTables = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
 
     [SubscribeLocalEvent]
     private void OnInteractHand(Entity<CFAdventureRiftComponent> ent, ref InteractHandEvent args)
@@ -224,16 +225,27 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         return (shape, stamps);
     }
 
-    /// <summary>Hand-mapped rooms: stock <c>dungeonRoom</c> prototypes with the tag, in a fixed order.</summary>
-    private List<DungeonRoomPrototype> PrefabRooms(string? tag)
+    /// <summary>
+    /// Hand-mapped rooms: stock <c>dungeonRoom</c> prototypes with the tag, in a fixed order, leaving out any whose slot
+    /// in its atlas has nothing mapped in it yet. The atlases list every slot, so a slot is used as soon as it is drawn in.
+    /// </summary>
+    public List<DungeonRoomPrototype> PrefabRooms(string? tag)
     {
         if (tag == null)
             return new List<DungeonRoomPrototype>();
 
         return _prototypes.EnumeratePrototypes<DungeonRoomPrototype>()
-            .Where(room => room.Tags.Contains(tag))
+            .Where(room => room.Tags.Contains(tag) && IsMapped(room))
             .OrderBy(room => room.ID)
             .ToList();
+    }
+
+    /// <summary>Whether anything stands in the room's slot of its atlas, a wall, a door or a barrel.</summary>
+    public bool IsMapped(DungeonRoomPrototype room)
+    {
+        var map = _maps.GetMapOrInvalid(_dungeon.GetOrCreateTemplate(room));
+        var slot = new Box2(room.Offset, room.Offset + room.Size).Enlarged(-0.05f);
+        return _lookup.AnyLocalEntitiesIntersecting(map, slot, LookupFlags.Static | LookupFlags.Dynamic | LookupFlags.Sundries);
     }
 
     /// <summary>

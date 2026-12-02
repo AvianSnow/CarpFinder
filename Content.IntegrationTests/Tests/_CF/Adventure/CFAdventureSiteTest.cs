@@ -12,7 +12,9 @@ using Content.Shared.CF.Hazards;
 using Content.Shared.CF.Shop;
 using Content.Shared.Parallax;
 using Content.Shared.Stacks;
+using Content.Server.Procedural;
 using Content.Shared.EntityTable;
+using Content.Shared.Procedural;
 using Content.Shared.Teleportation.Components;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Utility;
@@ -595,6 +597,68 @@ public sealed class CFAdventureSiteTest : GameTest
                 Assert.That(counts.GetValueOrDefault(forest.LootCrate.Id), Is.EqualTo(forest.Encounters.Count),
                     "One treasure crate per encounter.");
             });
+        });
+    }
+
+    /// <summary>Every slot of the dungeon and crypt atlases loads, and its slot is floor from edge to edge.</summary>
+    [Test]
+    public async Task RoomAtlasesLoadWithFloorInEverySlot()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var dungeon = SEntMan.System<DungeonSystem>();
+            var maps = SEntMan.System<SharedMapSystem>();
+            var rooms = Server.ProtoMan.EnumeratePrototypes<DungeonRoomPrototype>()
+                .Where(r => r.Tags.Contains("CFDungeonPrefab") || r.Tags.Contains("CFCryptPrefab"))
+                .ToList();
+
+            Assert.That(rooms, Has.Count.GreaterThanOrEqualTo(40), "Both atlases list their slots.");
+            foreach (var room in rooms)
+            {
+                var map = maps.GetMapOrInvalid(dungeon.GetOrCreateTemplate(room));
+                var grid = SEntMan.GetComponent<MapGridComponent>(map);
+                for (var x = 0; x < room.Size.X; x++)
+                {
+                    for (var y = 0; y < room.Size.Y; y++)
+                    {
+                        Assert.That(maps.GetTileRef(map, grid, room.Offset + new Vector2i(x, y)).Tile.IsEmpty, Is.False,
+                            $"{room.ID} has floor at {x},{y}.");
+                    }
+                }
+            }
+        });
+    }
+
+    /// <summary>A slot with nothing in it is never used; drawing something into it makes it a room the dungeon can take.</summary>
+    [Test]
+    public async Task ASlotIsUsedOnceSomethingIsMappedInIt()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var dungeon = SEntMan.System<DungeonSystem>();
+            var maps = SEntMan.System<SharedMapSystem>();
+            var blank = Server.ProtoMan.EnumeratePrototypes<DungeonRoomPrototype>()
+                .Where(r => r.Tags.Contains("CFDungeonPrefab"))
+                .OrderBy(r => r.ID)
+                .FirstOrDefault(r => !Sites.IsMapped(r));
+            if (blank == null)
+                Assert.Inconclusive("Every dungeon slot is mapped already.");
+
+            Assert.That(Sites.PrefabRooms("CFDungeonPrefab"), Does.Not.Contain(blank), "A blank slot is not used.");
+
+            var map = maps.GetMapOrInvalid(dungeon.GetOrCreateTemplate(blank!));
+            var centre = (System.Numerics.Vector2) blank!.Offset + (System.Numerics.Vector2) blank.Size / 2f;
+            var barrel = SEntMan.SpawnEntity("CFBarrelWater", new EntityCoordinates(map, centre));
+            try
+            {
+                Assert.That(Sites.PrefabRooms("CFDungeonPrefab"), Does.Contain(blank), "A slot with something in it is used.");
+            }
+            finally
+            {
+                SEntMan.DeleteEntity(barrel);
+            }
+
+            Assert.That(Sites.PrefabRooms("CFDungeonPrefab"), Does.Not.Contain(blank), "Emptied again, it is not.");
         });
     }
 
