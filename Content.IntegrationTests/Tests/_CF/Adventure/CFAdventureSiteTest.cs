@@ -333,6 +333,49 @@ public sealed class CFAdventureSiteTest : GameTest
         }
     }
 
+    /// <summary>
+    /// Real crypts: tombs or graves, candles, doors, the treasure in coffins (or a chapel's chest),
+    /// and nothing waiting in them that is not from the crypt's own pool of undead.
+    /// </summary>
+    [Test]
+    public async Task CryptsHaveTombsCoffinsAndTheirOwnDead()
+    {
+        var crypt = Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>("Crypt"));
+        var pool = crypt.Creatures.Select(id => id.Id).ToHashSet();
+        foreach (var seed in new[] { 8, 404 })
+        {
+            var entrance = await Build(level: 2, size: 4, seed: seed, site: crypt);
+            await Server.WaitAssertion(() =>
+            {
+                var map = SEntMan.System<SharedTransformSystem>().GetMapId(entrance);
+                var counts = CountOn(map);
+                int Sum(Func<string, bool> match) => counts.Where(kv => match(kv.Key)).Sum(kv => kv.Value);
+
+                var strangers = new List<string>();
+                var query = SEntMan.AllEntityQueryEnumerator<CFCombatantComponent, MetaDataComponent, TransformComponent>();
+                while (query.MoveNext(out var uid, out var combat, out var meta, out var xform))
+                {
+                    if (xform.MapID == map && combat.DiesAtZeroHp && !SEntMan.HasComponent<CFDungeonCoreComponent>(uid)
+                        && meta.EntityPrototype is { } proto && !pool.Contains(proto.ID))
+                    {
+                        strangers.Add(proto.ID);
+                    }
+                }
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(Sum(id => id.Contains("Door")), Is.GreaterThan(3), $"Seed {seed}: doors.");
+                    Assert.That(Sum(id => id is "CFSarcophagus" or "CFCrateDirtPitGraveFilled" or "CFCrateCoffinRemains"),
+                        Is.GreaterThan(2), $"Seed {seed}: tombs, graves and coffins.");
+                    Assert.That(Sum(id => id.StartsWith("CFCandle")), Is.GreaterThan(0), $"Seed {seed}: candles.");
+                    Assert.That(counts.GetValueOrDefault("CFCrateCoffin") + counts.GetValueOrDefault("CFWoodenChest"),
+                        Is.EqualTo(crypt.Encounters.Count), $"Seed {seed}: one treasure coffin per encounter.");
+                    Assert.That(strangers, Is.Empty, $"Seed {seed}: only the crypt's own dead wait in it.");
+                });
+            });
+        }
+    }
+
     /// <summary>A room mapped by hand is stamped into the dungeon, its own floor and all.</summary>
     [Test]
     public async Task AHandMappedRoomIsStampedIn()
