@@ -56,6 +56,59 @@ public sealed class CFSiteShape
     /// </summary>
     public bool WallIn = true;
 
+    /// <summary>Whether a creature can stand on or cross the tile, with nothing in the way.</summary>
+    public bool Open(Vector2i tile)
+    {
+        return (Walkable.Contains(tile) || Crossable.Contains(tile)) && !Occupied.Contains(tile);
+    }
+
+    /// <summary>
+    /// Whether something solid on <paramref name="tile"/> leaves the open tiles around it joined round the ring,
+    /// so nothing that could be walked past before is cut off by it.
+    /// </summary>
+    public bool SafeToBlock(Vector2i tile)
+    {
+        if (!Walkable.Contains(tile) || Occupied.Contains(tile))
+            return false;
+
+        var ring = CFSiteTiles.Ring;
+        var runs = 0;
+        var any = false;
+        for (var i = 0; i < ring.Length; i++)
+        {
+            var here = Open(tile + ring[i]);
+            var before = Open(tile + ring[(i + ring.Length - 1) % ring.Length]);
+            any |= here;
+            if (here && !before)
+                runs++;
+        }
+
+        return any && runs <= 1;
+    }
+
+    /// <summary>A tile in a passage one or two tiles wide, across or along.</summary>
+    public bool Narrow(Vector2i tile)
+    {
+        return Span(tile, new Vector2i(1, 0)) <= 2 || Span(tile, new Vector2i(0, 1)) <= 2;
+    }
+
+    /// <summary>How many open tiles in a row pass through <paramref name="tile"/> along <paramref name="axis"/>, up to 5.</summary>
+    private int Span(Vector2i tile, Vector2i axis)
+    {
+        var count = 1;
+        for (var k = 1; k <= 2 && Open(tile + axis * k); k++)
+        {
+            count++;
+        }
+
+        for (var k = 1; k <= 2 && Open(tile - axis * k); k++)
+        {
+            count++;
+        }
+
+        return count;
+    }
+
     /// <summary>Spawns <paramref name="id"/> on <paramref name="tile"/>, which counts as taken when <paramref name="solid"/>.</summary>
     public void Place(Vector2i tile, EntProtoId id, bool solid = true, Angle rotation = default)
     {
@@ -76,6 +129,12 @@ public sealed class CFSiteRoom
 
     /// <summary>Whether an encounter can be placed here. A narrow cell or a hall that is only a way through says no.</summary>
     public bool Encounter = true;
+
+    /// <summary>The crate an encounter's treasure is put in here, in place of the site's.</summary>
+    public EntProtoId? LootCrate;
+
+    /// <summary>The kind it was furnished as, if any.</summary>
+    public string? Kind;
 
     public CFSiteRoom(Box2i bounds, bool encounter = true)
     {

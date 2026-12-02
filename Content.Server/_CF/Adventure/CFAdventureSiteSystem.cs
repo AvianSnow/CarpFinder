@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Content.Server.CF.Character;
 using Content.Server.CF.Outdoors;
 using Content.Server.Procedural;
+using Content.Shared.Procedural;
 using Content.Server.Stack;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Adventure.Generation;
@@ -145,11 +146,12 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int partySize,
         int seed)
     {
-        var shape = await Shape(site, grid, position, seed);
+        var (shape, stamps) = await Shape(site, grid, position, seed);
         if (TerminatingOrDeleted(grid))
             return null;
 
         Lay(grid, shape);
+        Stamp(grid, shape, stamps);
 
         // The area a creature can get round, wading and crossing bridges included, and the free floor in it,
         // where encounters, crates and the core can go.
@@ -172,11 +174,25 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     }
 
     /// <summary>Runs the site's generator. A cave's stock layout lays its own tiles; the shape then only says where they are.</summary>
-    private async Task<CFSiteShape> Shape(CFAdventureSitePrototype site, Entity<MapGridComponent> grid, Vector2i position, int seed)
+    private async Task<(CFSiteShape Shape, List<(DungeonRoomPrototype Room, Vector2i Origin)> Stamps)> Shape(
+        CFAdventureSitePrototype site,
+        Entity<MapGridComponent> grid,
+        Vector2i position,
+        int seed)
     {
         var shape = new CFSiteShape();
+        var stamps = new List<(DungeonRoomPrototype Room, Vector2i Origin)>();
         switch (site.Generator)
         {
+            case CFRoomsGenerator rooms:
+                var kinds = rooms.Rooms.Select(id => _prototypes.Index(id)).ToList();
+                var prefabs = PrefabRooms(rooms.PrefabTag);
+                foreach (var stamp in CFRoomsShaper.Shape(rooms, kinds, prefabs.Select(r => r.Size).ToList(), seed, position, shape))
+                {
+                    stamps.Add((prefabs[stamp.Index], stamp.Origin));
+                }
+
+                break;
             case CFCaveGenerator cave:
                 var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(cave.Layout), grid, grid.Comp, position, seed);
                 var blob = new HashSet<Vector2i>();
@@ -191,7 +207,48 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 throw new NotImplementedException($"Adventure site {site.ID} has a generator nobody builds: {site.Generator.GetType().Name}.");
         }
 
-        return shape;
+        return (shape, stamps);
+    }
+
+    /// <summary>Hand-mapped rooms: stock <c>dungeonRoom</c> prototypes with the tag, in a fixed order.</summary>
+    private List<DungeonRoomPrototype> PrefabRooms(string? tag)
+    {
+        if (tag == null)
+            return new List<DungeonRoomPrototype>();
+
+        return _prototypes.EnumeratePrototypes<DungeonRoomPrototype>()
+            .Where(room => room.Tags.Contains(tag))
+            .OrderBy(room => room.ID)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Stamps the hand-mapped rooms over the plain ones laid for them. Their tiles take what the map gave them:
+    /// a tile left empty is no floor, and one with anything on it is no place for an encounter or a crate.
+    /// </summary>
+    private void Stamp(Entity<MapGridComponent> grid, CFSiteShape shape, List<(DungeonRoomPrototype Room, Vector2i Origin)> stamps)
+    {
+        foreach (var (room, origin) in stamps)
+        {
+            _dungeon.SpawnRoom(grid, grid.Comp, origin, room, _random, null, clearExisting: true);
+            for (var x = 0; x < room.Size.X; x++)
+            {
+                for (var y = 0; y < room.Size.Y; y++)
+                {
+                    var tile = origin + new Vector2i(x, y);
+                    if (_maps.GetTileRef(grid, grid.Comp, tile).Tile.IsEmpty)
+                    {
+                        shape.Floor.Remove(tile);
+                        shape.Walkable.Remove(tile);
+                        continue;
+                    }
+
+                    var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, grid.Comp, tile);
+                    if (anchored.MoveNext(out _))
+                        shape.Occupied.Add(tile);
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -587,7 +644,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
         var tile = CrateTile(area, walkable, taken, spot);
         taken.Add(tile);
-        var crate = SpawnAtPosition(site.LootCrate, _maps.GridTileToLocal(grid, grid.Comp, tile));
+        var crate = SpawnAtPosition(spot.Room?.LootCrate ?? site.LootCrate, _maps.GridTileToLocal(grid, grid.Comp, tile));
         FillCrate(crate, copper - coins, partyLevel, site);
     }
 

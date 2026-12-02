@@ -15,8 +15,10 @@ using Content.Shared.Stacks;
 using Content.Shared.Teleportation.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests.CF.Adventure;
 
@@ -26,6 +28,32 @@ namespace Content.IntegrationTests.Tests.CF.Adventure;
 public sealed class CFAdventureSiteTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = false };
+
+    // A stock room from the salvage set, tagged so a test dungeon must use it.
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: Tag
+  id: CFTestPrefabRoom
+
+- type: dungeonRoom
+  id: CFTestPrefabScience
+  size: 5,5
+  atlas: /Maps/Dungeon/experiment.yml
+  offset: 0,18
+  tags:
+  - CFTestPrefabRoom
+
+- type: adventureSite
+  id: CFTestPrefabDungeon
+  generator: !type:CFRoomsGenerator
+    size: 21
+    rooms: [ Storeroom ]
+    prefabTag: CFTestPrefabRoom
+    prefabChance: 1
+  wall: CFWallStonebrick
+  encounters: [ Low ]
+  creatures: [ CFMobGiantRat ]
+";
 
     private CFAdventureSiteSystem Sites => SEntMan.System<CFAdventureSiteSystem>();
 
@@ -39,10 +67,10 @@ public sealed class CFAdventureSiteTest : GameTest
         return xp;
     }
 
-    private async Task<EntityCoordinates> Build(int level, int size, int seed)
+    private async Task<EntityCoordinates> Build(int level, int size, int seed, CFAdventureSitePrototype site = null)
     {
         Task<EntityCoordinates?> job = default!;
-        await Server.WaitPost(() => job = Sites.Generate(Cave, level, size, seed));
+        await Server.WaitPost(() => job = Sites.Generate(site ?? Cave, level, size, seed));
 
         for (var i = 0; i < 600 && !job.IsCompleted; i++)
         {
@@ -246,6 +274,88 @@ public sealed class CFAdventureSiteTest : GameTest
             Assert.That(dressed, Is.EqualTo(caves), "Every cave has stalagmites.");
             Assert.That(wet, Is.GreaterThan(caves / 2), "Most caves have water.");
             Assert.That(totals.GetValueOrDefault("CFWallStoneIronOre"), Is.GreaterThan(0), "Some rock has ore in it.");
+        });
+    }
+
+    /// <summary>Every entity on the map by prototype, contents of crates included.</summary>
+    private Dictionary<string, int> CountOn(MapId map)
+    {
+        var counts = new Dictionary<string, int>();
+        var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+        while (query.MoveNext(out _, out var meta, out var xform))
+        {
+            if (xform.MapID == map && meta.EntityPrototype is { } proto)
+                counts[proto.ID] = counts.GetValueOrDefault(proto.ID) + 1;
+        }
+
+        return counts;
+    }
+
+    /// <summary>
+    /// Real dungeons: doors in the doorways, torches that find their walls and stay, furnished rooms, crates of odds
+    /// and ends with something in them, and a treasure crate for each encounter.
+    /// </summary>
+    [Test]
+    public async Task DungeonsHaveDoorsTorchesAndFurnishedRooms()
+    {
+        var dungeon = Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>("Dungeon"));
+        foreach (var seed in new[] { 5, 61, 977 })
+        {
+            var entrance = await Build(level: 2, size: 4, seed: seed, site: dungeon);
+            var map = SEntMan.System<SharedTransformSystem>().GetMapId(entrance);
+            Dictionary<string, int> before = default!;
+            await Server.WaitPost(() => before = CountOn(map));
+
+            // Wall mounts that find no wall delete themselves after three tries, half a second apart.
+            await Pair.RunTicksSync((int) (Server.ResolveDependency<IGameTiming>().TickRate * 3));
+
+            await Server.WaitAssertion(() =>
+            {
+                var after = CountOn(map);
+                int Sum(Func<string, bool> match) => after.Where(kv => match(kv.Key)).Sum(kv => kv.Value);
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(Sum(id => id.Contains("Door")), Is.GreaterThan(3), $"Seed {seed}: doors.");
+                    Assert.That(before.GetValueOrDefault("CFWallmountTorchIgnited"), Is.GreaterThan(3), $"Seed {seed}: torches.");
+                    Assert.That(after.GetValueOrDefault("CFWallmountTorchIgnited"), Is.EqualTo(before.GetValueOrDefault("CFWallmountTorchIgnited")),
+                        $"Seed {seed}: every torch hangs on a wall and stays.");
+                    Assert.That(Sum(id => id is "CFWoodenBed" or "CFTableWooden" or "CFTableWoodenRound" or "CFBarrelWater" or "CFBookshelfWoodenFilled"),
+                        Is.GreaterThan(3), $"Seed {seed}: furnished rooms.");
+                    Assert.That(Sum(id => id.EndsWith("Junk")), Is.GreaterThan(0), $"Seed {seed}: crates of odds and ends.");
+                    Assert.That(Sum(id => id is "CFRation" or "CFFoodBread" or "CFCloth1" or "CFRope" or "CFCandle" or "CFTorch"
+                            or "CFWoodenPlanks1" or "CFStoneBlock1" or "CFArrow" or "CFBone1" or "CFSteelBeerMug" or "CFWheat"),
+                        Is.GreaterThan(0), $"Seed {seed}: the crates hold something.");
+                    Assert.That(after.GetValueOrDefault(dungeon.LootCrate.Id) + after.GetValueOrDefault("CFWoodenChest"),
+                        Is.EqualTo(dungeon.Encounters.Count), $"Seed {seed}: one treasure crate per encounter.");
+                });
+            });
+        }
+    }
+
+    /// <summary>A room mapped by hand is stamped into the dungeon, its own floor and all.</summary>
+    [Test]
+    public async Task AHandMappedRoomIsStampedIn()
+    {
+        var site = Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>("CFTestPrefabDungeon"));
+        var entrance = await Build(level: 1, size: 4, seed: 12, site: site);
+
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var mapUid = SEntMan.System<SharedTransformSystem>().GetMap(entrance)!.Value;
+            var grid = SEntMan.GetComponent<MapGridComponent>(mapUid);
+            var tileDefs = Server.ResolveDependency<ITileDefinitionManager>();
+
+            var stock = 0;
+            var tiles = maps.GetAllTiles(mapUid, grid);
+            while (tiles.MoveNext(out var tile))
+            {
+                if (!tileDefs[tile.Value.Tile.TypeId].ID.StartsWith("CF"))
+                    stock++;
+            }
+
+            Assert.That(stock, Is.GreaterThan(0), "The salvage room's own floor is laid in the dungeon.");
         });
     }
 

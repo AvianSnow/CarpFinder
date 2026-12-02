@@ -68,7 +68,7 @@ public sealed class CFCaveShaperTest
 
         Assert.That(smooth, Is.Not.Empty);
         Assert.That(smooth.All(t => t.X >= minX && t.X <= maxX && t.Y >= minY && t.Y <= maxY));
-        Assert.That(CFCaveShaper.Parts(smooth).Count, Is.LessThan(CFCaveShaper.Parts(blob).Count),
+        Assert.That(CFSiteTiles.Parts(smooth).Count, Is.LessThan(CFSiteTiles.Parts(blob).Count),
             "Smoothing joins the ragged blob up into fewer pieces.");
     }
 
@@ -85,7 +85,7 @@ public sealed class CFCaveShaperTest
         Assert.Multiple(() =>
         {
             Assert.That(shape.Walkable, Is.Not.Empty);
-            Assert.That(CFCaveShaper.Parts(open), Has.Count.EqualTo(1),
+            Assert.That(CFSiteTiles.Parts(open), Has.Count.EqualTo(1),
                 "Every free tile can be reached from every other, across water and bridges, round every rock.");
             Assert.That(shape.Walkable.IsSubsetOf(shape.Floor));
             Assert.That(shape.Crossable.IsSubsetOf(shape.Floor));
