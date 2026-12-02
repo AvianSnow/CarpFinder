@@ -103,6 +103,23 @@ public sealed class CFAdventureSiteTest : GameTest
         });
     }
 
+    /// <summary>A treasure crate only takes what has a price, so an item without one would never be found.</summary>
+    [Test]
+    public async Task EveryLootAndArtItemHasAPrice()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var site in Server.ProtoMan.EnumeratePrototypes<CFAdventureSitePrototype>())
+            {
+                foreach (var id in site.Loot.Concat(site.Art))
+                {
+                    Assert.That(CFCoins.EntityPrice(Server.ProtoMan.Index(id)), Is.GreaterThan(0),
+                        $"{site.ID}'s {id} has a price.");
+                }
+            }
+        });
+    }
+
     [Test]
     public async Task HighLevelPartiesAreNotGivenWorthlessCreatures()
     {
@@ -136,6 +153,21 @@ public sealed class CFAdventureSiteTest : GameTest
                     gold += coin.Copper * stack.Count;
             }
 
+            // Items from the loot and art pools count at their price: the crates hold the rest of the treasure as them.
+            var loot = Cave.Loot.Concat(Cave.Art).Select(id => id.Id).ToHashSet();
+            var crates = 0;
+            var items = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            while (items.MoveNext(out _, out var meta, out var xform))
+            {
+                if (xform.MapID != map || meta.EntityPrototype is not { } proto)
+                    continue;
+
+                if (loot.Contains(proto.ID))
+                    gold += CFCoins.EntityPrice(proto);
+                else if (proto.ID == Cave.LootCrate.Id)
+                    crates++;
+            }
+
             var hazards = 0;
             var traps = SEntMan.EntityQueryEnumerator<CFHazardComponent, TransformComponent>();
             while (traps.MoveNext(out _, out var xform))
@@ -145,7 +177,9 @@ public sealed class CFAdventureSiteTest : GameTest
             }
 
             Assert.That(creatures, Is.GreaterThanOrEqualTo(4), "Four encounters, one creature each at least.");
-            Assert.That(gold, Is.EqualTo((13 + 18 + 18 + 26) * CFCoins.CopperPerGold));
+            Assert.That(gold, Is.EqualTo((13 + 18 + 18 + 26) * CFCoins.CopperPerGold),
+                "Coins and loot together are worth exactly the treasure of the four encounters.");
+            Assert.That(crates, Is.EqualTo(4), "Each encounter has its treasure crate.");
             Assert.That(hazards, Is.EqualTo(3));
         });
     }

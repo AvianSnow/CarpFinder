@@ -217,8 +217,16 @@ public sealed partial class CFPlanetSystem : EntitySystem
         }
     }
 
-    /// <summary>Builds the planet on a new map. Returns null, with the map deleted, if its site came out too small.</summary>
-    public async Task<CFPlanet?> Generate(CFPlanetSitePrototype planet, int level, int partySize, int seed)
+    /// <summary>
+    /// Builds the planet on a new map, with the planet's own site, or <paramref name="siteId"/> in its place.
+    /// Returns null, with the map deleted, if its site came out too small.
+    /// </summary>
+    public async Task<CFPlanet?> Generate(
+        CFPlanetSitePrototype planet,
+        int level,
+        int partySize,
+        int seed,
+        ProtoId<CFAdventureSitePrototype>? siteId = null)
     {
         var map = _maps.CreateMap(out _);
         _meta.SetEntityName(map, Loc.GetString(planet.Name));
@@ -232,7 +240,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
 
         var direction = new Angle(_random.NextDouble() * Math.Tau).ToVec();
         var middle = (direction * planet.SiteDistance).Floored();
-        var site = _prototypes.Index(planet.Site);
+        var site = _prototypes.Index(siteId ?? planet.Site);
         var layout = await _sites.GenerateOn(site, (map, grid), middle, Vector2i.Zero, level, partySize, seed);
 
         if (TerminatingOrDeleted(map))
