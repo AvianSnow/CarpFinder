@@ -45,7 +45,7 @@ public sealed class CFAirshipVoyageTest : GameTest
             await Server.WaitPost(() =>
             {
                 var site = SProtoMan.Index(adventure.Planet!.Value);
-                job = SEntMan.System<CFPlanetSystem>().Generate(site, level, 4, 1234);
+                job = SEntMan.System<CFPlanetSystem>().Generate(site, level, 4, 1234, adventure.Site);
             });
             await TickUntil(() => job.IsCompleted, 600);
             var built = await job;

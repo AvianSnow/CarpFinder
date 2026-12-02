@@ -1,0 +1,540 @@
+# Art objects: treasure worth its price to anyone who buys it, found in adventure sites' treasure crates.
+# Prices are the average of GM Core's Table 2-24 (pg. 298): minor 1d4 gp (2.5 gp), lesser 1d4 x 10 gp (25 gp),
+# moderate 1d4 x 25 gp (62.5 gp). The item levels (0, 2 and 4) follow the treasure table's grades, not a printed item.
+# Sprites from Crystall Edge (_CE/Objects/Decorations, CC-BY-SA-4.0; see each meta.json for the artists).
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CFBaseArtObject
+  categories: [ ForkFiltered ]
+  components:
+  - type: Item
+    size: Small
+  - type: CFBulk
+    bulk: 0.1
+
+- type: entity
+  abstract: true
+  parent: CFBaseArtObject
+  id: CFBaseGoldenFigurine
+  description: A little figure cast in gold. A collector would pay well for it.
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/Decorations/plushies_golden.rsi
+
+- type: entity
+  abstract: true
+  parent: CFBaseArtObject
+  id: CFBasePainting
+  description: A small painting in a wooden frame. Someone once thought it worth hanging.
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/Decorations/paintings.rsi
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineHuman
+  name: golden human figurine
+  components:
+  - type: Sprite
+    state: human
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineDwarf
+  name: golden dwarf figurine
+  components:
+  - type: Sprite
+    state: dwarf
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineElf
+  name: golden elf figurine
+  components:
+  - type: Sprite
+    state: elf
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineGoblin
+  name: golden goblin figurine
+  components:
+  - type: Sprite
+    state: goblin
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineInfernal
+  name: golden infernal figurine
+  components:
+  - type: Sprite
+    state: infernal
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineSilva
+  name: golden silva figurine
+  components:
+  - type: Sprite
+    state: silva
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineFlem
+  name: golden flem figurine
+  components:
+  - type: Sprite
+    state: flem
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineCarcat
+  name: golden carcat figurine
+  components:
+  - type: Sprite
+    state: carcat
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineFrog
+  name: golden frog figurine
+  components:
+  - type: Sprite
+    state: frog
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineSkeleton
+  name: golden skeleton figurine
+  components:
+  - type: Sprite
+    state: skeleton
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineLumi
+  name: golden lumi figurine
+  components:
+  - type: Sprite
+    state: lumi
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6250 # moderate art object: 1d4 x 25 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineAgaric
+  name: golden toadstool figurine
+  components:
+  - type: Sprite
+    state: agaric
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6250 # moderate art object: 1d4 x 25 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineCarrin
+  name: golden carrin figurine
+  components:
+  - type: Sprite
+    state: carrin
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6250 # moderate art object: 1d4 x 25 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingCandle
+  name: painting of a candle
+  components:
+  - type: Sprite
+    state: candle
+  - type: CFItem
+    level: 0
+  - type: CFItemPrice
+    copper: 250 # minor art object: 1d4 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingPot
+  name: painting of a pot
+  components:
+  - type: Sprite
+    state: pot
+  - type: CFItem
+    level: 0
+  - type: CFItemPrice
+    copper: 250 # minor art object: 1d4 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingPitchforks
+  name: painting of pitchforks
+  components:
+  - type: Sprite
+    state: pitchforks
+  - type: CFItem
+    level: 0
+  - type: CFItemPrice
+    copper: 250 # minor art object: 1d4 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingFishing
+  name: painting of fishing
+  components:
+  - type: Sprite
+    state: fishing
+  - type: CFItem
+    level: 0
+  - type: CFItemPrice
+    copper: 250 # minor art object: 1d4 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingFlem
+  name: painting of a flem
+  components:
+  - type: Sprite
+    state: flem
+  - type: CFItem
+    level: 0
+  - type: CFItemPrice
+    copper: 250 # minor art object: 1d4 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingEzik
+  name: painting of an ezik
+  components:
+  - type: Sprite
+    state: ezik
+  - type: CFItem
+    level: 0
+  - type: CFItemPrice
+    copper: 250 # minor art object: 1d4 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingGnome
+  name: painting of a gnome
+  components:
+  - type: Sprite
+    state: gnome
+  - type: CFItem
+    level: 0
+  - type: CFItemPrice
+    copper: 250 # minor art object: 1d4 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingGoblin
+  name: painting of a goblin
+  components:
+  - type: Sprite
+    state: goblin
+  - type: CFItem
+    level: 0
+  - type: CFItemPrice
+    copper: 250 # minor art object: 1d4 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingCarcat
+  name: painting of a carcat
+  components:
+  - type: Sprite
+    state: carcat
+  - type: CFItem
+    level: 0
+  - type: CFItemPrice
+    copper: 250 # minor art object: 1d4 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingLootgob
+  name: painting of a loot goblin
+  components:
+  - type: Sprite
+    state: lootgob
+  - type: CFItem
+    level: 0
+  - type: CFItemPrice
+    copper: 250 # minor art object: 1d4 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingArmorattus
+  name: painting of an armored rat
+  components:
+  - type: Sprite
+    state: armorattus
+  - type: CFItem
+    level: 0
+  - type: CFItemPrice
+    copper: 250 # minor art object: 1d4 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingSkull
+  name: painting of a skull
+  components:
+  - type: Sprite
+    state: skull
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingWoman
+  name: portrait of a woman
+  components:
+  - type: Sprite
+    state: woman
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingFire
+  name: painting of a fire
+  components:
+  - type: Sprite
+    state: fire
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingFroze
+  name: painting of a frozen land
+  components:
+  - type: Sprite
+    state: froze
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingLumera
+  name: painting of Lumera
+  components:
+  - type: Sprite
+    state: lumera
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingLurker
+  name: painting of a lurker
+  components:
+  - type: Sprite
+    state: lurker
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingSquid
+  name: painting of a squid
+  components:
+  - type: Sprite
+    state: squid
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingViator
+  name: painting of a traveller
+  components:
+  - type: Sprite
+    state: viator
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingOmsoyk
+  name: painting of an omsoyk
+  components:
+  - type: Sprite
+    state: omsoyk
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingAelyta
+  name: portrait of Aelyta
+  components:
+  - type: Sprite
+    state: aelyta
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingSaint
+  name: painting of a saint
+  components:
+  - type: Sprite
+    state: saint
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6250 # moderate art object: 1d4 x 25 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingSunset
+  name: landscape at sunset
+  components:
+  - type: Sprite
+    state: sunset
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6250 # moderate art object: 1d4 x 25 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingFight
+  name: painting of a battle
+  components:
+  - type: Sprite
+    state: fight
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6250 # moderate art object: 1d4 x 25 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingRain
+  name: landscape in the rain
+  components:
+  - type: Sprite
+    state: rain
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6250 # moderate art object: 1d4 x 25 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBasePainting
+  id: CFArtPaintingRich
+  name: portrait of a rich lord
+  components:
+  - type: Sprite
+    state: rich
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6250 # moderate art object: 1d4 x 25 gp
+    fullResale: true

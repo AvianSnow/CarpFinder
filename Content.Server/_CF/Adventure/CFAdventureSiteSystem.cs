@@ -5,15 +5,20 @@ using Content.Server.CF.Outdoors;
 using Content.Server.Procedural;
 using Content.Server.Stack;
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Hazards;
+using Content.Shared.CF.Items;
 using Content.Shared.CF.Shop;
 using Content.Shared.Gravity;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
+using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
+using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Teleportation.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -32,6 +37,9 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     private const int MinimumTiles = 50;
 
     private const int LevelRange = 4;
+
+    /// <summary>The most items one treasure crate holds. What is left of its share goes in as coins.</summary>
+    private const int MaxCrateItems = 4;
     private const string PortalPrototype = "CFAdventurePortal";
 
     private static readonly Vector2i[] Neighbours =
@@ -47,8 +55,12 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private StackSystem _stacks = default!;
+    [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFExperienceSystem _experience = default!;
     [Dependency] private CFOutdoorsSystem _outdoors = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
 
     [SubscribeLocalEvent]
     private void OnInteractHand(Entity<CFAdventureRiftComponent> ent, ref InteractHandEvent args)
@@ -131,15 +143,13 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int partySize,
         int seed)
     {
-        var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(site.Layout), grid, grid.Comp, position, seed);
+        var shape = await Shape(site, grid, position, seed);
+        if (TerminatingOrDeleted(grid))
+            return null;
 
-        var floor = new HashSet<Vector2i>();
-        foreach (var dungeon in dungeons)
-        {
-            floor.UnionWith(dungeon.AllTiles);
-        }
+        Lay(grid, shape);
 
-        var walkable = LargestArea(floor);
+        var walkable = LargestArea(shape.Walkable);
         if (walkable.Count < MinimumTiles)
         {
             Log.Warning($"Adventure site {site.ID} came out with {walkable.Count} walkable tiles.");
@@ -147,9 +157,67 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
 
         var entrance = approach is { } from ? Nearest(walkable, from) : _random.Pick(walkable.ToList());
-        var bounds = WallIn(grid, grid.Comp, site, floor, approach is null ? null : entrance, approach);
-        var deepest = Populate(site, grid, walkable, entrance, partyLevel, partySize);
+        var bounds = shape.WallIn
+            ? WallIn(grid, grid.Comp, site, shape.Floor, approach is null ? null : entrance, approach)
+            : Bounds(shape.Floor);
+        var deepest = Populate(site, grid, shape, walkable, entrance, partyLevel, partySize);
         return new CFSiteLayout(entrance, deepest, bounds);
+    }
+
+    /// <summary>Runs the site's generator. A cave's stock layout lays its own tiles; the shape then only says where they are.</summary>
+    private async Task<CFSiteShape> Shape(CFAdventureSitePrototype site, Entity<MapGridComponent> grid, Vector2i position, int seed)
+    {
+        var shape = new CFSiteShape();
+        switch (site.Generator)
+        {
+            case CFCaveGenerator cave:
+                var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(cave.Layout), grid, grid.Comp, position, seed);
+                foreach (var dungeon in dungeons)
+                {
+                    shape.Floor.UnionWith(dungeon.AllTiles);
+                }
+
+                shape.Walkable.UnionWith(shape.Floor);
+                break;
+            default:
+                throw new NotImplementedException($"Adventure site {site.ID} has a generator nobody builds: {site.Generator.GetType().Name}.");
+        }
+
+        return shape;
+    }
+
+    /// <summary>Lays the shape's tiles in one batch, then spawns what stands on them.</summary>
+    private void Lay(Entity<MapGridComponent> grid, CFSiteShape shape)
+    {
+        if (shape.Tiles.Count > 0)
+        {
+            var tiles = new List<(Vector2i, Tile)>(shape.Tiles.Count);
+            foreach (var (index, id) in shape.Tiles)
+            {
+                tiles.Add((index, new Tile(_tiles[id].TileId)));
+            }
+
+            _maps.SetTiles(grid, grid.Comp, tiles);
+        }
+
+        foreach (var placement in shape.Entities)
+        {
+            var uid = SpawnAtPosition(placement.Id, _maps.GridTileToLocal(grid, grid.Comp, placement.Tile));
+            if (placement.Rotation != Angle.Zero)
+                _transform.SetLocalRotation(uid, placement.Rotation);
+        }
+    }
+
+    private static Box2i Bounds(HashSet<Vector2i> tiles)
+    {
+        var first = tiles.First();
+        var bounds = new Box2i(first, first + Vector2i.One);
+        foreach (var tile in tiles)
+        {
+            bounds = bounds.Union(new Box2i(tile, tile + Vector2i.One));
+        }
+
+        return bounds;
     }
 
     private static Vector2i Nearest(HashSet<Vector2i> tiles, Vector2i point)
@@ -276,23 +344,36 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         return order;
     }
 
-    /// <summary>Places every encounter, hazard and treasure, and returns the deepest tile: the farthest walk from the entrance.</summary>
+    /// <summary>
+    /// Places every encounter, hazard and treasure, and returns the deepest tile, where the core goes.
+    /// A site with rooms puts its encounters room by room in walking order, the last in the deepest room.
+    /// One without spreads them along the walk, and the deepest tile is the farthest walk from the entrance.
+    /// </summary>
     public Vector2i Populate(
         CFAdventureSitePrototype site,
         Entity<MapGridComponent> grid,
+        CFSiteShape shape,
         HashSet<Vector2i> walkable,
         Vector2i entrance,
         int partyLevel,
         int partySize)
     {
         var order = ByDistance(walkable, entrance);
+        var rank = new Dictionary<Vector2i, int>(order.Count);
+        for (var i = 0; i < order.Count; i++)
+        {
+            rank[order[i]] = i;
+        }
 
-        // Encounters spread out along the walk, so the last one on the list is the deepest.
+        var taken = new HashSet<Vector2i>(shape.Occupied) { entrance };
         var count = site.Encounters.Count;
+        var (spots, deepest) = EncounterSpots(shape, walkable, order, rank, count);
+        taken.Add(deepest);
+
         for (var i = 0; i < count; i++)
         {
-            var tile = order[order.Count * (i + 1) / (count + 1)];
-            var coordinates = _maps.GridTileToLocal(grid, grid.Comp, tile);
+            var spot = spots[i];
+            var coordinates = _maps.GridTileToLocal(grid, grid.Comp, spot.Tile);
             var threat = site.Encounters[i];
 
             foreach (var creature in PlanEncounter(site.Creatures, threat, partyLevel, partySize))
@@ -300,17 +381,111 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 SpawnAtPosition(creature, coordinates);
             }
 
-            SpawnTreasure(CFEncounterRules.TreasureCopper(partyLevel, threat), coordinates);
+            SpawnTreasure(site, grid, walkable, taken, spot, CFEncounterRules.TreasureCopper(partyLevel, threat), partyLevel);
         }
 
+        // Traps go where people walk through: corridors, when the site has rooms.
         var hazards = HazardsFor(site, partyLevel);
-        for (var i = 0; hazards.Count > 0 && i < site.HazardCount; i++)
+        var trapTiles = order.GetRange(order.Count / 4, order.Count - order.Count / 4)
+            .Where(t => !taken.Contains(t))
+            .ToList();
+        var corridors = trapTiles.Where(t => !shape.Rooms.Any(r => r.Contains(t))).ToList();
+        if (corridors.Count >= site.HazardCount)
+            trapTiles = corridors;
+
+        for (var i = 0; hazards.Count > 0 && trapTiles.Count > 0 && i < site.HazardCount; i++)
         {
-            var tile = order[_random.Next(order.Count / 4, order.Count)];
+            var tile = _random.PickAndTake(trapTiles);
+            taken.Add(tile);
             SpawnAtPosition(_random.Pick(hazards), _maps.GridTileToLocal(grid, grid.Comp, tile));
         }
 
-        return order[^1];
+        return deepest;
+    }
+
+    /// <summary>Where each encounter waits, and the room it is in if the site has rooms.</summary>
+    private readonly record struct EncounterSpot(Vector2i Tile, CFSiteRoom? Room);
+
+    /// <summary>
+    /// Picks a tile for each encounter and the deepest tile. With rooms enough, each encounter gets a room, spread along
+    /// the walk with the last in the deepest room; the core takes that room's middle and the monsters stand beside it.
+    /// </summary>
+    private (List<EncounterSpot> Spots, Vector2i Deepest) EncounterSpots(
+        CFSiteShape shape,
+        HashSet<Vector2i> walkable,
+        List<Vector2i> order,
+        Dictionary<Vector2i, int> rank,
+        int count)
+    {
+        var spots = new List<EncounterSpot>(count);
+        var rooms = new List<(CFSiteRoom Room, Vector2i Middle)>();
+        foreach (var room in shape.Rooms)
+        {
+            if (room.Encounter && NearestIn(room, walkable, shape.Occupied) is { } middle && rank.ContainsKey(middle))
+                rooms.Add((room, middle));
+        }
+
+        if (count > 0 && rooms.Count >= count)
+        {
+            rooms.Sort((a, b) => rank[a.Middle].CompareTo(rank[b.Middle]));
+            var (lastRoom, deepest) = rooms[^1];
+            for (var i = 0; i < count; i++)
+            {
+                var (room, middle) = rooms[rooms.Count * (i + 1) / count - 1];
+                if (room == lastRoom)
+                    middle = Beside(room, walkable, shape.Occupied, deepest) ?? middle;
+
+                spots.Add(new EncounterSpot(middle, room));
+            }
+
+            return (spots, deepest);
+        }
+
+        // Spread along the walk, so the last one on the list is the deepest.
+        for (var i = 0; i < count; i++)
+        {
+            spots.Add(new EncounterSpot(order[order.Count * (i + 1) / (count + 1)], null));
+        }
+
+        return (spots, order[^1]);
+    }
+
+    /// <summary>The free walkable tile of a room nearest its middle.</summary>
+    private static Vector2i? NearestIn(CFSiteRoom room, HashSet<Vector2i> walkable, HashSet<Vector2i> occupied)
+    {
+        Vector2i? best = null;
+        var bestDistance = int.MaxValue;
+        for (var x = room.Bounds.Left; x < room.Bounds.Right; x++)
+        {
+            for (var y = room.Bounds.Bottom; y < room.Bounds.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                if (!walkable.Contains(tile) || occupied.Contains(tile))
+                    continue;
+
+                var distance = DistanceSquared(tile, room.Centre);
+                if (distance < bestDistance)
+                {
+                    best = tile;
+                    bestDistance = distance;
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>A free walkable tile of the room next to <paramref name="tile"/>.</summary>
+    private static Vector2i? Beside(CFSiteRoom room, HashSet<Vector2i> walkable, HashSet<Vector2i> occupied, Vector2i tile)
+    {
+        foreach (var offset in Neighbours)
+        {
+            var next = tile + offset;
+            if (room.Contains(next) && walkable.Contains(next) && !occupied.Contains(next))
+                return next;
+        }
+
+        return null;
     }
 
     private List<EntProtoId> HazardsFor(CFAdventureSitePrototype site, int partyLevel)
@@ -359,16 +534,149 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
     }
 
-    private void SpawnTreasure(int copper, EntityCoordinates coordinates)
+    /// <summary>
+    /// Splits an encounter's treasure: <see cref="CFAdventureSitePrototype.CoinPercent"/> lies as coins where the monsters
+    /// stand, and the rest is in a crate nearby, as items from the site's loot and coins for what is left.
+    /// </summary>
+    private void SpawnTreasure(
+        CFAdventureSitePrototype site,
+        Entity<MapGridComponent> grid,
+        HashSet<Vector2i> walkable,
+        HashSet<Vector2i> taken,
+        EncounterSpot spot,
+        int copper,
+        int partyLevel)
     {
-        var platinum = copper / CFCoins.CopperPerPlatinum;
-        var gold = copper % CFCoins.CopperPerPlatinum / CFCoins.CopperPerGold;
+        var coins = CFCoins.Share(copper, site.CoinPercent);
+        var here = _maps.GridTileToLocal(grid, grid.Comp, spot.Tile);
+        SpawnCoins(coins, here);
 
-        if (platinum > 0)
-            _stacks.SpawnMultipleAtPosition(new ProtoId<StackPrototype>("CFPlatinumCoin"), platinum, coordinates);
+        if (copper - coins <= 0)
+            return;
 
-        if (gold > 0)
-            _stacks.SpawnMultipleAtPosition(new ProtoId<StackPrototype>("CFGoldCoin"), gold, coordinates);
+        var tile = CrateTile(walkable, taken, spot);
+        taken.Add(tile);
+        var crate = SpawnAtPosition(site.LootCrate, _maps.GridTileToLocal(grid, grid.Comp, tile));
+        FillCrate(crate, copper - coins, partyLevel, site);
+    }
+
+    /// <summary>
+    /// A tile for the treasure crate: two to five steps from the encounter, inside its room if it has one,
+    /// against a wall where possible, and on nothing else.
+    /// </summary>
+    private static Vector2i CrateTile(HashSet<Vector2i> walkable, HashSet<Vector2i> taken, EncounterSpot spot)
+    {
+        Vector2i? fallback = null;
+        var distance = new Dictionary<Vector2i, int> { { spot.Tile, 0 } };
+        var open = new Queue<Vector2i>();
+        open.Enqueue(spot.Tile);
+        while (open.TryDequeue(out var tile))
+        {
+            var steps = distance[tile];
+            if (steps >= 2 && !taken.Contains(tile) && (spot.Room == null || spot.Room.Contains(tile)))
+            {
+                var againstWall = false;
+                foreach (var offset in Neighbours)
+                {
+                    if (!walkable.Contains(tile + offset))
+                    {
+                        againstWall = true;
+                        break;
+                    }
+                }
+
+                if (againstWall)
+                    return tile;
+
+                fallback ??= tile;
+            }
+
+            if (steps >= 5)
+                continue;
+
+            for (var i = 0; i < 4; i++)
+            {
+                var next = tile + Neighbours[i];
+                if (walkable.Contains(next) && distance.TryAdd(next, steps + 1))
+                    open.Enqueue(next);
+            }
+        }
+
+        return fallback ?? spot.Tile;
+    }
+
+    /// <summary>
+    /// Fills a treasure crate with <paramref name="copper"/> worth: up to <see cref="MaxCrateItems"/> items the party
+    /// could use and the share can pay for, each an art object <see cref="CFAdventureSitePrototype.ArtPercent"/> of the
+    /// time and otherwise from the loot, then coins for the rest.
+    /// </summary>
+    public void FillCrate(EntityUid crate, int copper, int partyLevel, CFAdventureSitePrototype site)
+    {
+        var loot = Candidates(site.Loot, partyLevel);
+        var art = Candidates(site.Art, partyLevel);
+
+        var coordinates = Transform(crate).Coordinates;
+        var left = copper;
+        for (var i = 0; i < MaxCrateItems; i++)
+        {
+            var affordableLoot = loot.FindAll(c => c.Price <= left);
+            var affordableArt = art.FindAll(c => c.Price <= left);
+            var pool = affordableArt.Count > 0 && (affordableLoot.Count == 0 || _random.Prob(site.ArtPercent / 100f))
+                ? affordableArt
+                : affordableLoot;
+            if (pool.Count == 0)
+                break;
+
+            var (id, price) = _random.Pick(pool);
+            Stow(crate, SpawnAtPosition(id, coordinates));
+            left -= price;
+        }
+
+        foreach (var coins in SpawnCoins(left, coordinates))
+        {
+            Stow(crate, coins);
+        }
+    }
+
+    /// <summary>The items of a pool with a price, at most one level above the party.</summary>
+    private List<(EntProtoId Id, int Price)> Candidates(IReadOnlyList<EntProtoId> pool, int partyLevel)
+    {
+        var candidates = new List<(EntProtoId Id, int Price)>();
+        foreach (var id in pool)
+        {
+            var proto = _prototypes.Index(id);
+            var price = CFCoins.EntityPrice(proto);
+            var level = proto.TryComp(out CFItemComponent? item, Factory) ? item.Level : 0;
+            if (price > 0 && level <= partyLevel + 1)
+                candidates.Add((id, price));
+        }
+
+        return candidates;
+    }
+
+    /// <summary>Puts an item in a crate's storage or a chest. If it does not fit it stays on the floor beside it.</summary>
+    private void Stow(EntityUid crate, EntityUid item)
+    {
+        if (TryComp(crate, out StorageComponent? storage)
+            && _storage.Insert(crate, item, out _, storageComp: storage, playSound: false))
+        {
+            return;
+        }
+
+        if (TryComp(crate, out EntityStorageComponent? box))
+            _entityStorage.Insert(item, crate, box);
+    }
+
+    /// <summary>Spawns the fewest coins that make <paramref name="copper"/>.</summary>
+    private List<EntityUid> SpawnCoins(int copper, EntityCoordinates coordinates)
+    {
+        var spawned = new List<EntityUid>();
+        foreach (var (stack, count) in CFCoins.Breakdown(copper))
+        {
+            spawned.AddRange(_stacks.SpawnMultipleAtPosition(stack, count, coordinates));
+        }
+
+        return spawned;
     }
 }
 

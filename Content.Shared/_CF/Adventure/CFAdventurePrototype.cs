@@ -31,6 +31,13 @@ public sealed partial class CFAdventurePrototype : IPrototype
     [DataField]
     public ProtoId<CFPlanetSitePrototype>? Planet;
 
+    /// <summary>
+    /// A random adventure's site, in place of the one its <see cref="Planet"/> names: a crypt or a forest on the same
+    /// ground. Left out, the planet's own site is built.
+    /// </summary>
+    [DataField]
+    public ProtoId<CFAdventureSitePrototype>? Site;
+
     /// <summary>A player-made adventure: the map file to load.</summary>
     [DataField]
     public ResPath? Map;
