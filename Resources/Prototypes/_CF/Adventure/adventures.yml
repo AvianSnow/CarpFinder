@@ -60,6 +60,24 @@
   planet: Badlands
   site: Dungeon
 
+# Crypts: tombs and halls of the dead (the Crypt site).
+
+- type: adventure
+  id: BarrowOfTheNameless
+  name: cf-adventure-barrow-of-the-nameless
+  description: cf-adventure-barrow-of-the-nameless-desc
+  level: 2
+  planet: Meadow
+  site: Crypt
+
+- type: adventure
+  id: FrozenOssuary
+  name: cf-adventure-frozen-ossuary
+  description: cf-adventure-frozen-ossuary-desc
+  level: 4
+  planet: Tundra
+  site: Crypt
+
 # Player made
 
 - type: adventure

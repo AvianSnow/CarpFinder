@@ -235,6 +235,115 @@
   - CFArtPaintingRain
   - CFArtPaintingRich
 
+# A crypt: the dungeon's rooms and corridors with fewer loops and longer halls, in marble and old brick, lit by
+# candles more than torches. Tombs of sarcophagi, ossuaries, chapels, grave halls dug into the earth. Undead wait in
+# it, and each encounter's treasure is in a coffin. Rooms mapped by hand as dungeonRooms tagged CFCryptPrefab are
+# dropped in when there are any.
+- type: adventureSite
+  id: Crypt
+  generator: !type:CFRoomsGenerator
+    size: 33
+    corridorWidth: 2
+    winding: 0.25
+    extraConnection: 0.02
+    floor: CFFloorMarble
+    corridorFloor: CFFloorMarbleSmallbricks
+    roomFloors: [ CFFloorMarble, CFFloorStonebricksSquareCarved ]
+    pillars:
+      wall: CFWallMarbleBrick
+      torch: CFWallmountTorchIgnited
+      torchChance: 0.3
+      chance: 0.7
+    wallVariants: [ CFWallStonebrickOld ]
+    wallVariantChance: 0.3
+    doors: [ CFIronDoor, CFIronDoor, CFWoodenDoor ]
+    lockedDoors: [ CFIronDoorRandomLocked ]
+    lockedChance: 0.2
+    openDoorwayChance: 0.35
+    torch: CFWallmountTorchIgnited
+    torchChance: 0.015
+    rooms: [ Tomb, Ossuary, Chapel, GraveHall, Antechamber ]
+    prefabTag: CFCryptPrefab
+  wall: CFWallMarbleBrick
+  light: "#20242C"
+  lootCrate: CFCrateCoffin
+  encounters:
+  - Low
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures:
+  - CFMobZombieShambler
+  - CFMobPlagueZombie
+  - CFMobGhoulStalker
+  - CFMobSkeletalChampion
+  - CFMobBoneHound
+  - CFMobShadow
+  - CFMobSkeletonguardMelee
+  - CFMobSkeletonguardRanged
+  - CFMobGiantBat
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 3
+  loot:
+  - CFHealingPotionMinor
+  - CFElixirOfLifeMinor
+  - CFAntidoteLesser
+  - CFCheetahsElixirLesser
+  - CFDarkvisionElixirLesser
+  - CFGeckoPotion
+  - CFPotionOfEmergencyEscape
+  - CFInvisibilityPotion
+  - CFAlchemistsFireLesser
+  - CFBottledLightningLesser
+  - CFShortbow
+  - CFBuckler
+  - CFLeatherArmor
+  - CFGemTopaz
+  - CFGemRuby
+  art:
+  - CFArtFigurineHuman
+  - CFArtFigurineDwarf
+  - CFArtFigurineElf
+  - CFArtFigurineGoblin
+  - CFArtFigurineInfernal
+  - CFArtFigurineSilva
+  - CFArtFigurineFlem
+  - CFArtFigurineCarcat
+  - CFArtFigurineFrog
+  - CFArtFigurineSkeleton
+  - CFArtFigurineLumi
+  - CFArtFigurineAgaric
+  - CFArtFigurineCarrin
+  - CFArtPaintingCandle
+  - CFArtPaintingPot
+  - CFArtPaintingPitchforks
+  - CFArtPaintingFishing
+  - CFArtPaintingFlem
+  - CFArtPaintingEzik
+  - CFArtPaintingGnome
+  - CFArtPaintingGoblin
+  - CFArtPaintingCarcat
+  - CFArtPaintingLootgob
+  - CFArtPaintingArmorattus
+  - CFArtPaintingSkull
+  - CFArtPaintingWoman
+  - CFArtPaintingFire
+  - CFArtPaintingFroze
+  - CFArtPaintingLumera
+  - CFArtPaintingLurker
+  - CFArtPaintingSquid
+  - CFArtPaintingViator
+  - CFArtPaintingOmsoyk
+  - CFArtPaintingAelyta
+  - CFArtPaintingSaint
+  - CFArtPaintingSunset
+  - CFArtPaintingFight
+  - CFArtPaintingRain
+  - CFArtPaintingRich
+  artPercent: 45
+
 - type: entity
   parent: PortalBlue
   id: CFAdventurePortal
