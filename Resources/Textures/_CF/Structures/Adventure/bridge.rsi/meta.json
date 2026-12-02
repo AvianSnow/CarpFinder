@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "planks and planks_broken: oak wood plank tiles from tgstation (new tg tiles, sprited by Meowstushka, resprited by Jaraten), via crystall-punk-14, cut to one tile and turned by CarpFinder. edge_n and edge_s (the rails): drawn for CarpFinder.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "planks"
+    },
+    {
+      "name": "planks_broken"
+    },
+    {
+      "name": "edge_n"
+    },
+    {
+      "name": "edge_s"
+    }
+  ]
+}

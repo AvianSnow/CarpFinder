@@ -196,6 +196,59 @@ public sealed class CFAdventureSiteTest : GameTest
             Assert.That(SEntMan.System<SharedTransformSystem>().GetMap(entrance), Is.Not.Null));
     }
 
+    /// <summary>
+    /// Real caves from the real layout: rock and stalagmites in all of them, water in most, and where a chasm
+    /// cuts through, bridges over it. The pure shaper test checks that each stays in one piece.
+    /// </summary>
+    [Test]
+    public async Task CavesAreDressedAndTheirChasmsBridged()
+    {
+        var totals = new Dictionary<string, int>();
+        var dressed = 0;
+        var wet = 0;
+        const int caves = 6;
+        for (var seed = 1; seed <= caves; seed++)
+        {
+            var entrance = await Build(level: 1, size: 4, seed: seed * 97);
+            await Server.WaitAssertion(() =>
+            {
+                var map = SEntMan.System<SharedTransformSystem>().GetMapId(entrance);
+                var counts = new Dictionary<string, int>();
+                var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+                while (query.MoveNext(out _, out var meta, out var xform))
+                {
+                    if (xform.MapID == map && meta.EntityPrototype is { } proto)
+                        counts[proto.ID] = counts.GetValueOrDefault(proto.ID) + 1;
+                }
+
+                foreach (var (id, count) in counts)
+                {
+                    totals[id] = totals.GetValueOrDefault(id) + count;
+                }
+
+                if (counts.GetValueOrDefault("FloraStalagmite") > 0)
+                    dressed++;
+                if (counts.GetValueOrDefault("FloorWaterEntity") > 0)
+                    wet++;
+                if (counts.GetValueOrDefault("FloorChasmEntity") > 0)
+                    Assert.That(counts.GetValueOrDefault("CFBridgeWooden"), Is.GreaterThan(0), $"Seed {seed * 97}: a chasm has its bridge.");
+            });
+        }
+
+        TestContext.Out.WriteLine(string.Join(", ", new[]
+        {
+            "FloraStalagmite", "CFRockSmall", "CFRockBig", "FloorWaterEntity", "FloorChasmEntity", "CFBridgeWooden",
+            "CFWaterReeds", "CFWaterLilies", "CFSpiderWeb", "CFWallStone", "CFWallStoneIronOre",
+        }.Select(id => $"{id} {totals.GetValueOrDefault(id)}")));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(dressed, Is.EqualTo(caves), "Every cave has stalagmites.");
+            Assert.That(wet, Is.GreaterThan(caves / 2), "Most caves have water.");
+            Assert.That(totals.GetValueOrDefault("CFWallStoneIronOre"), Is.GreaterThan(0), "Some rock has ore in it.");
+        });
+    }
+
     [Test]
     public async Task GeneratedMapsAreBreathableSky()
     {
