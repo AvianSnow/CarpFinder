@@ -65,7 +65,7 @@ public sealed class CFActionOverlay : Control
         if (!entities.TryGetComponent(action, out CFSpellComponent? spell))
             return;
 
-        overlay._castable = entities.System<CFSpellSystem>().HasSlot(user, spell);
+        overlay._castable = entities.System<CFSpellSystem>().HasSlot(user, (action, spell));
         if (!spell.Focus && entities.TryGetComponent(user, out CFSpellbookComponent? attuned) && CFApparitions.UsesSlot(attuned, spell.Spell, spell.Rank))
         {
             overlay._ready = CFApparitions.Left(attuned, spell.Rank);

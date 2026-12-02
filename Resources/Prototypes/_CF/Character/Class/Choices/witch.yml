@@ -1,8 +1,13 @@
 # CarpFinder: Witch patrons, Player Core.
 - type: cfClassChoice
-  id: PatronFaithsFlamekeeper
+  abstract: true
+  id: WitchPatronBase
   class: Witch
   slot: cf-class-choice-patron
+
+- type: cfClassChoice
+  parent: WitchPatronBase
+  id: PatronFaithsFlamekeeper
   name: cf-class-choice-patron-faiths-flamekeeper
   description: cf-class-choice-patron-faiths-flamekeeper-desc
   tradition: Divine
@@ -11,6 +16,8 @@
   grants:
   - !type:CFGrantSpell
     spell: StokeTheHeart
+  - !type:CFGrantPreparedSpell
+    spell: Command
   - !type:CFGrantFamiliarGift
     gift:
       target: Ally
@@ -21,9 +28,8 @@
         durationSeconds: 6
 
 - type: cfClassChoice
+  parent: WitchPatronBase
   id: PatronInscribedOne
-  class: Witch
-  slot: cf-class-choice-patron
   name: cf-class-choice-patron-inscribed-one
   description: cf-class-choice-patron-inscribed-one-desc
   tradition: Arcane
@@ -32,11 +38,12 @@
   grants:
   - !type:CFGrantSpell
     spell: DiscernSecrets
+  - !type:CFGrantPreparedSpell
+    spell: RunicWeapon
 
 - type: cfClassChoice
+  parent: WitchPatronBase
   id: PatronResentment
-  class: Witch
-  slot: cf-class-choice-patron
   name: cf-class-choice-patron-resentment
   description: cf-class-choice-patron-resentment-desc
   tradition: Occult
@@ -45,11 +52,12 @@
   grants:
   - !type:CFGrantSpell
     spell: EvilEye
+  - !type:CFGrantPreparedSpell
+    spell: Enfeeble
 
 - type: cfClassChoice
+  parent: WitchPatronBase
   id: PatronSilenceInSnow
-  class: Witch
-  slot: cf-class-choice-patron
   name: cf-class-choice-patron-silence-in-snow
   description: cf-class-choice-patron-silence-in-snow-desc
   tradition: Primal
@@ -58,6 +66,8 @@
   grants:
   - !type:CFGrantSpell
     spell: ClingingIce
+  - !type:CFGrantPreparedSpell
+    spell: GustOfWind
   - !type:CFGrantFamiliarGift
     gift:
       target: Familiar
@@ -69,9 +79,8 @@
         lingerSeconds: 6
 
 - type: cfClassChoice
+  parent: WitchPatronBase
   id: PatronSpinnerOfThreads
-  class: Witch
-  slot: cf-class-choice-patron
   name: cf-class-choice-patron-spinner-of-threads
   description: cf-class-choice-patron-spinner-of-threads-desc
   tradition: Occult
@@ -80,6 +89,8 @@
   grants:
   - !type:CFGrantSpell
     spell: NudgeFate
+  - !type:CFGrantPreparedSpell
+    spell: SureStrike
   - !type:CFGrantFamiliarGift
     gift:
       target: Enemy
@@ -90,9 +101,8 @@
         durationSeconds: 6
 
 - type: cfClassChoice
+  parent: WitchPatronBase
   id: PatronStarlessShadow
-  class: Witch
-  slot: cf-class-choice-patron
   name: cf-class-choice-patron-starless-shadow
   description: cf-class-choice-patron-starless-shadow-desc
   tradition: Occult
@@ -101,11 +111,12 @@
   grants:
   - !type:CFGrantSpell
     spell: ShroudOfNight
+  - !type:CFGrantPreparedSpell
+    spell: Fear
 
 - type: cfClassChoice
+  parent: WitchPatronBase
   id: PatronWildingSteward
-  class: Witch
-  slot: cf-class-choice-patron
   name: cf-class-choice-patron-wilding-steward
   description: cf-class-choice-patron-wilding-steward-desc
   tradition: Primal
@@ -114,4 +125,5 @@
   grants:
   - !type:CFGrantSpell
     spell: WildingWord
-
+  - !type:CFGrantPreparedSpell
+    spell: SummonAnimal

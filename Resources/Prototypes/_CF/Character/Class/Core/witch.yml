@@ -47,6 +47,9 @@
       grants:
         - !type:CFGrantFocusPoints
           count: 1
+        - !type:CFGrantComponent
+          components:
+          - type: CFWitch
     - level: 1
       name: "Patron"
       description: "Choose yours with the Patron button."
