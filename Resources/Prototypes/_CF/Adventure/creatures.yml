@@ -1,0 +1,100 @@
+# Monster pools (creaturePool): what an adventure site builds its encounters from (adventureSite creatures).
+# A pool lists monsters, and/or takes every monster with a creature-type trait (CFTrait), so a new undead joins
+# Undead, and so every crypt, with nothing here edited. includes adds another pool's monsters; exclude leaves some out.
+# Only monsters within 4 levels of the party are used, so a pool can hold all levels.
+# Test creatures (Test in the id), summoned creatures, companions, thralls and eidolons never join by trait.
+
+- type: creaturePool
+  id: Undead
+  traits: [ Undead ]
+
+# Small things that live in dark, damp places.
+- type: creaturePool
+  id: Vermin
+  creatures:
+  - CFMobGiantRat
+  - CFMobGiantFrog
+  - CFMobSewerOoze
+  - CFMobHuntingSpider
+
+- type: creaturePool
+  id: Kobolds
+  creatures:
+  - CFKoboldWarrior
+  - CFMobKoboldTrapper
+
+- type: creaturePool
+  id: Goblins
+  creatures:
+  - CFMobGoblinWarriorMelee
+  - CFMobGoblinWarriorRanged
+
+- type: creaturePool
+  id: Hobgoblins
+  creatures:
+  - CFMobHobgoblinSoldierMelee
+  - CFMobHobgoblinSoldierRanged
+
+- type: creaturePool
+  id: Goblinoids
+  includes: [ Goblins, Hobgoblins ]
+
+# Beasts of the green woods.
+- type: creaturePool
+  id: ForestBeasts
+  creatures:
+  - CFMobWolf
+  - CFMobDireWolf
+  - CFMobBoar
+  - CFMobGrizzlyBear
+  - CFMobHuntingSpider
+  - CFMobGiantTarantula
+  - CFMobViper
+  - CFMobGiantViper
+
+# Beasts that bear the cold.
+- type: creaturePool
+  id: SnowBeasts
+  creatures:
+  - CFMobWolf
+  - CFMobDireWolf
+  - CFMobGrizzlyBear
+  - CFMobBoar
+  - CFMobGiantBat
+  - CFMobHuntingSpider
+
+# What makes its home in a cave.
+- type: creaturePool
+  id: CaveDwellers
+  includes: [ Vermin ]
+  creatures:
+  - CFKoboldWarrior
+  - CFMobVelociraptor
+  - CFMobBoar
+  - CFMobGrizzlyBear
+
+# Who holds a dungeon: kobolds, goblins and hobgoblins, and the rats.
+- type: creaturePool
+  id: DungeonDwellers
+  includes: [ Kobolds, Goblinoids ]
+  creatures:
+  - CFMobGiantRat
+
+# The dead, and the bats in their roof.
+- type: creaturePool
+  id: CryptDwellers
+  includes: [ Undead ]
+  creatures:
+  - CFMobGiantBat
+
+# What moved into a ruined village.
+- type: creaturePool
+  id: Villagers
+  includes: [ Undead, Goblins ]
+  creatures:
+  - CFKoboldWarrior
+  - CFMobGiantRat
+  - CFMobHuntingSpider
+  - CFMobWolf
+  exclude:
+  - CFMobShadow

@@ -27,9 +27,12 @@ public sealed partial class CFAdventureSitePrototype : IPrototype
     [DataField(required: true)]
     public List<CFThreat> Encounters = new();
 
-    /// <summary>Creatures to build encounters from. Only those within 4 levels of the party are used.</summary>
+    /// <summary>
+    /// Monster pools (<c>creaturePool</c>, in <c>creatures.yml</c>) to build encounters from. Only monsters within 4
+    /// levels of the party are used.
+    /// </summary>
     [DataField(required: true)]
-    public List<EntProtoId> Creatures = new();
+    public List<ProtoId<CFCreaturePoolPrototype>> Creatures = new();
 
     [DataField]
     public List<EntProtoId> Hazards = new();

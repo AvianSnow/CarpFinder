@@ -1,5 +1,6 @@
 # Adventure sites. The generator lays out the ground (CFSiteGenerator). Encounters are threats in order from the
-# entrance to the deepest point. Creatures and hazards are pools: the generator keeps what fits the party's level.
+# entrance to the deepest point. creatures names monster pools (creatures.yml) and hazards is a list: the generator
+# keeps what fits the party's level.
 # Each encounter's treasure (GM Core's Treasure by Encounter) is split: coinPercent lies as coins with the monsters,
 # the rest is in a lootCrate beside them, as items the party can use and coins for what is left. loot and art name
 # loot tables (loot.yml); each item is from art artPercent of the time, and otherwise from loot.
@@ -68,15 +69,7 @@
   - Moderate
   - Moderate
   - Severe
-  creatures:
-  - CFMobGiantRat
-  - CFMobGiantFrog
-  - CFMobHuntingSpider
-  - CFMobSewerOoze
-  - CFMobVelociraptor
-  - CFMobBoar
-  - CFMobGrizzlyBear
-  - CFKoboldWarrior
+  creatures: [ CaveDwellers ]
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 3
@@ -113,14 +106,7 @@
   - Moderate
   - Moderate
   - Severe
-  creatures:
-  - CFKoboldWarrior
-  - CFMobKoboldTrapper
-  - CFMobGoblinWarriorMelee
-  - CFMobGoblinWarriorRanged
-  - CFMobHobgoblinSoldierMelee
-  - CFMobHobgoblinSoldierRanged
-  - CFMobGiantRat
+  creatures: [ DungeonDwellers ]
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 4
@@ -165,16 +151,7 @@
   - Moderate
   - Moderate
   - Severe
-  creatures:
-  - CFMobZombieShambler
-  - CFMobPlagueZombie
-  - CFMobGhoulStalker
-  - CFMobSkeletalChampion
-  - CFMobBoneHound
-  - CFMobShadow
-  - CFMobSkeletonguardMelee
-  - CFMobSkeletonguardRanged
-  - CFMobGiantBat
+  creatures: [ CryptDwellers ]
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 3
@@ -279,16 +256,7 @@
   - Moderate
   - Moderate
   - Severe
-  creatures:
-  - CFMobZombieShambler
-  - CFMobPlagueZombie
-  - CFMobGhoulStalker
-  - CFMobGoblinWarriorMelee
-  - CFMobGoblinWarriorRanged
-  - CFKoboldWarrior
-  - CFMobGiantRat
-  - CFMobHuntingSpider
-  - CFMobWolf
+  creatures: [ Villagers ]
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 2
@@ -318,17 +286,7 @@
   - Moderate
   - Moderate
   - Severe
-  creatures:
-  - CFMobWolf
-  - CFMobDireWolf
-  - CFMobBoar
-  - CFMobGrizzlyBear
-  - CFMobHuntingSpider
-  - CFMobGiantTarantula
-  - CFMobViper
-  - CFMobGiantViper
-  - CFMobGoblinWarriorMelee
-  - CFMobGoblinWarriorRanged
+  creatures: [ ForestBeasts, Goblins ]
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 2
@@ -353,13 +311,7 @@
   - Moderate
   - Moderate
   - Severe
-  creatures:
-  - CFMobWolf
-  - CFMobDireWolf
-  - CFMobGrizzlyBear
-  - CFMobBoar
-  - CFMobGiantBat
-  - CFMobHuntingSpider
+  creatures: [ SnowBeasts ]
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 2
