@@ -26,3 +26,13 @@
             ship: !type:GridSpawnGroup
               paths:
               - /Maps/_CF/Airships/CFTestAirship.yml
+            # Floating ruins put beside the island at round start, from Resources/Maps/_CF/Ruins/ (made with
+            # cf_saveruin, then edited by hand if wanted). Each is a shuttle grid, so stock sets it near the island.
+            ruins: !type:GridSpawnGroup
+              minCount: 2
+              maxCount: 3
+              stationGrid: false
+              paths:
+              - /Maps/_CF/Ruins/sky_crypt.yml
+              - /Maps/_CF/Ruins/sky_village.yml
+              - /Maps/_CF/Ruins/sky_cave.yml

@@ -13,6 +13,13 @@ using Content.Shared.CF.Shop;
 using Content.Shared.Parallax;
 using Content.Shared.Stacks;
 using Content.Server.Procedural;
+using Content.Server.Shuttles.Components;
+using Content.Server.Spawners.Components;
+using Content.Shared.Gravity;
+using Content.Shared.Maps;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Wall;
+using Robust.Shared.EntitySerialization.Systems;
 using Content.Shared.EntityTable;
 using Content.Shared.Procedural;
 using Content.Shared.Teleportation.Components;
@@ -764,6 +771,114 @@ public sealed class CFAdventureSiteTest : GameTest
     }
 
     private static readonly Vector2i[] CFSiteTilesCardinal = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
+
+    /// <summary>
+    /// Each sky ruin site builds as a ruin: a shuttle grid with gravity, and every monster turned into a spawner, since
+    /// mobs are never saved in a map.
+    /// </summary>
+    [TestCase("SkyRuinCave")]
+    [TestCase("SkyRuinCrypt")]
+    [TestCase("SkyRuinVillage")]
+    public async Task ASiteBuildsAsAFloatingRuin(string id)
+    {
+        var site = Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>(id));
+        var maps = SEntMan.System<SharedMapSystem>();
+        Task<Entity<MapGridComponent>?> job = default!;
+        EntityUid map = default;
+        await Server.WaitPost(() =>
+        {
+            map = maps.CreateMap(out var mapId, runMapInit: false);
+            job = Sites.BuildRuin(site, 2, 3, mapId);
+        });
+
+        for (var i = 0; i < 600 && !job.IsCompleted; i++)
+        {
+            await Pair.RunTicksSync(5);
+        }
+
+        var grid = await job;
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(grid, Is.Not.Null, $"{id} builds.");
+            var monsters = 0;
+            var spawners = 0;
+            var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out var meta, out var xform))
+            {
+                if (xform.GridUid != grid!.Value.Owner)
+                    continue;
+
+                if (SEntMan.HasComponent<CFCombatantComponent>(uid) && meta.EntityPrototype is { MapSavable: false })
+                    monsters++;
+                if (SEntMan.TryGetComponent(uid, out ConditionalSpawnerComponent spawner) && spawner.Prototypes.Count > 0)
+                    spawners++;
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.HasComponent<ShuttleComponent>(grid!.Value), "A ruin is a shuttle grid.");
+                Assert.That(SEntMan.GetComponent<GravityComponent>(grid.Value).Enabled, "A ruin has gravity.");
+                Assert.That(monsters, Is.Zero, "No monster is left to be lost when the grid is saved.");
+                Assert.That(spawners, Is.GreaterThan(0), "Each monster waits as a spawner.");
+            });
+
+            SEntMan.DeleteEntity(map);
+        });
+    }
+
+    /// <summary>
+    /// The ruins in Resources/Maps/_CF/Ruins load as grids into a round: shuttles with gravity and walls, and their
+    /// spawners bring their monsters. The Sky Station's ruin group names only files that exist.
+    /// </summary>
+    [Test]
+    public async Task SkyRuinsLoadWithTheirMonsters()
+    {
+        var resources = Server.ResolveDependency<IResourceManager>();
+        var files = resources.ContentFindFiles(new ResPath("/Maps/_CF/Ruins/")).Where(f => f.Extension == "yml").ToList();
+        Assert.That(files, Has.Count.GreaterThanOrEqualTo(3));
+
+        await Server.WaitAssertion(() =>
+        {
+            var loader = SEntMan.System<MapLoaderSystem>();
+            var maps = SEntMan.System<SharedMapSystem>();
+            foreach (var file in files)
+            {
+                var map = maps.CreateMap(out var mapId);
+                Assert.That(loader.TryLoadGrid(mapId, file, out var grid), $"{file} loads as a grid.");
+
+                var monsters = 0;
+                var walls = 0;
+                var query = SEntMan.AllEntityQueryEnumerator<TransformComponent>();
+                while (query.MoveNext(out var uid, out var xform))
+                {
+                    if (xform.GridUid != grid!.Value.Owner)
+                        continue;
+                    if (SEntMan.TryGetComponent(uid, out CFCombatantComponent combat) && combat.DiesAtZeroHp)
+                        monsters++;
+                    if (SEntMan.HasComponent<WallComponent>(uid))
+                        walls++;
+                }
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(SEntMan.HasComponent<ShuttleComponent>(grid!.Value), $"{file} is a shuttle grid.");
+                    Assert.That(walls, Is.GreaterThan(0), $"{file} has walls.");
+                    Assert.That(monsters, Is.GreaterThan(0), $"{file}'s spawners bring its monsters.");
+                });
+
+                SEntMan.DeleteEntity(map);
+            }
+
+            var station = Server.ProtoMan.Index(new ProtoId<GameMapPrototype>("CFSkyStation"));
+            var spawn = (GridSpawnComponent) station.Stations["SkyStation"].StationComponentOverrides["GridSpawn"].Component;
+            var ruins = (GridSpawnGroup) spawn.Groups["ruins"];
+            Assert.That(ruins.Paths, Is.Not.Empty);
+            foreach (var path in ruins.Paths)
+            {
+                Assert.That(resources.ContentFileExists(path), $"The Sky Station's ruin {path} exists.");
+            }
+        });
+    }
 
     /// <summary>A room mapped by hand is stamped into the dungeon, its own floor and all.</summary>
     [Test]

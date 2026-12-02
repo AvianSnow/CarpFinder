@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 using Content.Server.CF.Character;
 using Content.Server.CF.Outdoors;
 using Content.Server.Procedural;
+using Content.Server.Spawners.Components;
+using Content.Shared.Shuttles.Components;
 using Content.Shared.Procedural;
 using Content.Server.Stack;
 using Content.Shared.CF.Adventure;
@@ -28,6 +30,7 @@ using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Teleportation.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Noise;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -44,6 +47,17 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     private const int MinimumTiles = 50;
 
     private const int LevelRange = 4;
+
+    /// <summary>A ruin's way in faces a point this far east, so it is on the side its island is approached from.</summary>
+    private const int RuinApproach = 500;
+
+    /// <summary>How far past the site's bounds a ruin's island reaches, at most.</summary>
+    private const int RuinRim = 5;
+
+    private static readonly ProtoId<ContentTileDefinition> RuinGround = "CFFloorDirt";
+
+    /// <summary>A hidden marker that spawns one monster when a saved ruin is loaded into a round.</summary>
+    private static readonly EntProtoId RuinMonsterSpawner = "CFRuinMonsterSpawner";
 
     /// <summary>The most items one treasure crate holds. What is left of its share goes in as coins.</summary>
     private const int MaxCrateItems = 4;
@@ -379,6 +393,88 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
 
         return bounds;
+    }
+
+    /// <summary>
+    /// Builds a site as a floating ruin: on a new grid of <paramref name="mapId"/>, its way in to the east, with a
+    /// ragged island of earth round it, gravity, and the shuttle component stock's grid spawning needs to set it beside
+    /// a station. Build it on a paused map made without map init and save the grid, and it is a pre-init map file for
+    /// <c>Resources/Maps/_CF/Ruins/</c>. Returns null, with the grid deleted, if the site came out too small.
+    /// </summary>
+    public async Task<Entity<MapGridComponent>?> BuildRuin(CFAdventureSitePrototype site, int partyLevel, int seed, MapId mapId)
+    {
+        var grid = _maps.CreateGridEntity(mapId);
+        var layout = await GenerateOn(site, grid, Vector2i.Zero, new Vector2i(RuinApproach, 0), partyLevel, CFEncounterRules.BaseParty, seed);
+        if (TerminatingOrDeleted(grid))
+            return null;
+
+        if (layout is not { } built)
+        {
+            Del(grid);
+            return null;
+        }
+
+        Island(grid, built.Bounds, seed);
+        MonstersToSpawners(grid);
+        EnsureComp<ShuttleComponent>(grid);
+        var gravity = EnsureComp<GravityComponent>(grid);
+        gravity.Enabled = true;
+        Dirty(grid, gravity);
+        return grid;
+    }
+
+    /// <summary>
+    /// Mobs are never saved in a map (stock marks them <c>save: false</c>), so each monster on the grid becomes a hidden
+    /// spawner that brings it back when the ruin is loaded into a round.
+    /// </summary>
+    private void MonstersToSpawners(EntityUid grid)
+    {
+        var monsters = new List<(EntityUid Uid, string Id, EntityCoordinates Where)>();
+        var query = AllEntityQuery<CFCombatantComponent, MetaDataComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var meta, out var xform))
+        {
+            if (xform.GridUid == grid && meta.EntityPrototype is { MapSavable: false } proto)
+                monsters.Add((uid, proto.ID, xform.Coordinates));
+        }
+
+        foreach (var (uid, id, where) in monsters)
+        {
+            var spawner = SpawnAtPosition(RuinMonsterSpawner, where);
+            EnsureComp<ConditionalSpawnerComponent>(spawner).Prototypes = new List<EntProtoId> { id };
+            Del(uid);
+        }
+    }
+
+    /// <summary>
+    /// Earth under everything the site left bare inside its bounds, and a ragged rim a few tiles past them, so a ruin
+    /// floats on an island of its own rather than in the shape of its walls.
+    /// </summary>
+    private void Island(Entity<MapGridComponent> grid, Box2i bounds, int seed)
+    {
+        var noise = new FastNoiseLite(seed + 13);
+        noise.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
+        noise.SetFrequency(0.15f);
+
+        var earth = new Tile(_tiles[RuinGround].TileId);
+        var tiles = new List<(Vector2i, Tile)>();
+        for (var x = bounds.Left - RuinRim; x < bounds.Right + RuinRim; x++)
+        {
+            for (var y = bounds.Bottom - RuinRim; y < bounds.Top + RuinRim; y++)
+            {
+                var tile = new Vector2i(x, y);
+                if (!_maps.GetTileRef(grid, grid.Comp, tile).Tile.IsEmpty)
+                    continue;
+
+                // How far out past the bounds, 0 inside them; the rim thins out with distance.
+                var outX = Math.Max(Math.Max(bounds.Left - x, x - (bounds.Right - 1)), 0);
+                var outY = Math.Max(Math.Max(bounds.Bottom - y, y - (bounds.Top - 1)), 0);
+                var out_ = Math.Max(outX, outY);
+                if (out_ <= 1 || noise.GetNoise(x, y) > (out_ - 1f) / RuinRim * 1.2f - 0.4f)
+                    tiles.Add((tile, earth));
+            }
+        }
+
+        _maps.SetTiles(grid, grid.Comp, tiles);
     }
 
     private static Vector2i Nearest(HashSet<Vector2i> tiles, Vector2i point)

@@ -72,3 +72,15 @@ cf-adventure-dragon-run = Dragon Run
 cf-adventure-dragon-run-desc = You try to run away from a dragon.
 cf-adventure-dragon-dungeon = Dragon Dungeon
 cf-adventure-dragon-dungeon-desc = You are trapped in a dungeon with a dragon.
+
+## Building an adventure site as a floating ruin (cf_saveruin)
+cmd-cf_saveruin-desc = Builds an adventure site as a floating sky ruin and saves the grid to user data.
+cmd-cf_saveruin-help = Usage: cf_saveruin <site> <party level> <seed> <file>, such as cf_saveruin SkyRuinCrypt 2 7 /sky_crypt.yml
+cmd-cf_saveruin-unknown = There is no adventure site called { $site }.
+cmd-cf_saveruin-building = Building { $site } as a ruin...
+cmd-cf_saveruin-failed = { $site } could not be built or saved as a ruin. Try another seed.
+cmd-cf_saveruin-done = Saved the ruin to { $path } in user data. Copy it to Resources/Maps/_CF/Ruins/ to use it.
+cmd-cf_saveruin-site = Adventure site
+cmd-cf_saveruin-level = Party level the encounters are for
+cmd-cf_saveruin-seed = Seed
+cmd-cf_saveruin-file = File in user data
