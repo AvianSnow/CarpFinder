@@ -56,6 +56,98 @@ public sealed class CFCaveShaperTest
         return shape.Entities.Where(e => e.Id == id).Select(e => e.Tile).ToHashSet();
     }
 
+    private static readonly EntProtoId Cliff = "TestCliff";
+    private static readonly EntProtoId CliffOuter = "TestCliffOuter";
+    private static readonly EntProtoId CliffInner = "TestCliffInner";
+
+    private static CFCaveGenerator CliffCave()
+    {
+        var cave = Cave();
+        cave.PatchCliff = Cliff;
+        cave.PatchCliffOuterCorner = CliffOuter;
+        cave.PatchCliffInnerCorner = CliffInner;
+        return cave;
+    }
+
+    /// <summary>
+    /// With patch cliffs, each patch of earth is ringed: every piece stands on a dry patch tile and draws on the dry
+    /// floor beside it, every dry floor tile beside a patch has one, and none of them gets in anyone's way.
+    /// </summary>
+    [Test]
+    public void PatchesOfEarthAreRingedByACliff([Range(0, 20)] int seed)
+    {
+        var cave = CliffCave();
+        var shape = new CFSiteShape();
+        CFCaveShaper.Shape(cave, Blob(seed), seed, shape);
+
+        bool High(Vector2i tile) => shape.Walkable.Contains(tile) && shape.Tiles.TryGetValue(tile, out var id) && id == cave.PatchFloor;
+        var kinds = new Dictionary<EntProtoId, CFCliffPiece>
+        {
+            [Cliff] = CFCliffPiece.Straight,
+            [CliffOuter] = CFCliffPiece.OuterCorner,
+            [CliffInner] = CFCliffPiece.InnerCorner,
+        };
+
+        var drawn = new HashSet<Vector2i>();
+        var wrong = new List<string>();
+        foreach (var placed in shape.Entities.Where(e => kinds.ContainsKey(e.Id)))
+        {
+            var turns = (int) System.Math.Round(placed.Rotation.Reduced().FlipPositive().Theta / (System.Math.PI / 2)) % 4;
+            var at = CFCliffRim.DrawnOn(new CFCliffPlacement(placed.Tile, kinds[placed.Id], turns));
+            drawn.Add(at);
+            if (!High(placed.Tile))
+                wrong.Add($"{placed.Id} at {placed.Tile} stands off the patch");
+            if (High(at) || !shape.Walkable.Contains(at))
+                wrong.Add($"{placed.Id} at {placed.Tile} draws on {at}, which is not dry floor below the patch");
+        }
+
+        var bare = shape.Walkable
+            .Where(t => !High(t) && CFSiteTiles.Cardinal.Any(side => High(t + side)) && !drawn.Contains(t))
+            .ToList();
+
+        // The same cave without the cliff: the pieces take no tile, so nothing else moves.
+        var flat = new CFSiteShape();
+        var plain = CliffCave();
+        plain.PatchCliff = null;
+        CFCaveShaper.Shape(plain, Blob(seed), seed, flat);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(shape.Occupied.SetEquals(flat.Occupied), "A cliff piece does not take its tile.");
+            Assert.That(drawn, Is.Not.Empty, "The cave has patches with a cliff round them.");
+            Assert.That(wrong, Is.Empty, string.Join("; ", wrong.Take(5)));
+            Assert.That(bare, Is.Empty, $"Floor beside a patch with no cliff on it: {string.Join(", ", bare.Take(5))}");
+        });
+    }
+
+    /// <summary>Smoothed patches have no notch, spur or one-tile channel for the cliff to crowd into, and none is tiny.</summary>
+    [Test]
+    public void SmoothedPatchesHaveCleanEdges([Range(0, 20)] int seed)
+    {
+        var floor = CFCaveShaper.Smooth(Blob(seed), 3);
+        var patches = floor.Where(t => (t.X * 7 + t.Y * 13 + seed) % 3 == 0 || (t.X / 4 + t.Y / 5) % 2 == 0).ToHashSet();
+        CFCaveShaper.SmoothPatches(floor, patches);
+
+        var notches = new List<Vector2i>();
+        foreach (var tile in floor)
+        {
+            var east = patches.Contains(tile + new Vector2i(1, 0));
+            var west = patches.Contains(tile + new Vector2i(-1, 0));
+            var north = patches.Contains(tile + new Vector2i(0, 1));
+            var south = patches.Contains(tile + new Vector2i(0, -1));
+            var count = (east ? 1 : 0) + (west ? 1 : 0) + (north ? 1 : 0) + (south ? 1 : 0);
+            if (!patches.Contains(tile) && count >= 3)
+                notches.Add(tile);
+        }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(patches.IsSubsetOf(floor));
+            Assert.That(notches, Is.Empty, $"Floor hemmed in by a patch on three sides: {string.Join(", ", notches.Take(5))}");
+            Assert.That(CFSiteTiles.Parts(patches).All(p => p.Count >= 5), "No patch is too small to hold a cliff.");
+        });
+    }
+
     [Test]
     public void SmoothingStaysInsideTheBlob()
     {

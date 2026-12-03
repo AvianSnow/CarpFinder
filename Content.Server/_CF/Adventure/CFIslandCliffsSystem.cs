@@ -8,22 +8,13 @@ namespace Content.Server.CF.Adventure;
 
 /// <summary>
 /// Sets a cliff face round the rim of a floating island (<see cref="CFIslandCliffsComponent"/>) as it is map
-/// initialised, which is when a ruin is loaded into a round. Every empty tile beside the island gets a piece: an inner
-/// corner where the island is on two sides of it at right angles, otherwise a straight edge for each side the island
-/// is on, and an outer corner where the island only touches it at a corner.
+/// initialised, which is when a ruin is loaded into a round. Where each piece goes is <see cref="CFCliffRim"/>:
+/// the island is the high ground, and every empty tile beside it the low.
 /// </summary>
 public sealed partial class CFIslandCliffsSystem : EntitySystem
 {
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-
-    private static readonly Vector2i North = new(0, 1);
-    private static readonly Vector2i South = new(0, -1);
-    private static readonly Vector2i East = new(1, 0);
-    private static readonly Vector2i NorthWest = new(-1, 1);
-
-    private static readonly Vector2i[] Cardinals = { new(0, 1), new(1, 0), new(0, -1), new(-1, 0) };
-    private static readonly Vector2i[] Diagonals = { new(1, 1), new(1, -1), new(-1, -1), new(-1, 1) };
 
     [SubscribeLocalEvent]
     private void OnMapInit(Entity<CFIslandCliffsComponent> ent, ref MapInitEvent args)
@@ -58,94 +49,25 @@ public sealed partial class CFIslandCliffsSystem : EntitySystem
             }
         }
 
-        var placed = 0;
-        var sides = new List<Vector2i>(4);
-        foreach (var tile in CFSiteTiles.Sorted(sky))
+        var pieces = CFCliffRim.Pieces(island.Contains, sky);
+        foreach (var piece in pieces)
         {
-            sides.Clear();
-            foreach (var side in Cardinals)
+            var proto = piece.Piece switch
             {
-                if (island.Contains(tile + side))
-                    sides.Add(side);
-            }
+                CFCliffPiece.Straight => cliffs.Straight,
+                CFCliffPiece.OuterCorner => cliffs.OuterCorner,
+                _ => cliffs.InnerCorner,
+            };
 
-            if (sides.Count == 2 && sides[0] + sides[1] != Vector2i.Zero)
-            {
-                // The island on two sides at right angles: one curved piece, turned so its south and east are those two.
-                var turns = InnerTurns(sides[0], sides[1]);
-                Place(grid, cliffs.InnerCorner, tile, Turn(South, turns), turns);
-                placed++;
-            }
-            else
-            {
-                foreach (var side in sides)
-                {
-                    Place(grid, cliffs.Straight, tile, side, TurnsFor(North, side));
-                    placed++;
-                }
-            }
-
-            foreach (var corner in Diagonals)
-            {
-                // Only where the island touches this tile at that corner alone: beside an edge the straight piece ends it.
-                if (island.Contains(tile + corner)
-                    && !island.Contains(tile + new Vector2i(corner.X, 0))
-                    && !island.Contains(tile + new Vector2i(0, corner.Y)))
-                {
-                    Place(grid, cliffs.OuterCorner, tile, corner, TurnsFor(NorthWest, corner));
-                    placed++;
-                }
-            }
+            Place(grid, proto, piece);
         }
 
-        return placed;
+        return pieces.Count;
     }
 
-    /// <summary>
-    /// Spawns a piece on the island tile at <paramref name="tile"/> + <paramref name="island"/>, turned a quarter
-    /// <paramref name="turns"/> times anticlockwise. Its sprite is offset one tile out, so it draws on the sky tile.
-    /// </summary>
-    private void Place(Entity<MapGridComponent> grid, EntProtoId proto, Vector2i tile, Vector2i island, int turns)
+    private void Place(Entity<MapGridComponent> grid, EntProtoId proto, CFCliffPlacement piece)
     {
-        var host = tile + island;
-        var piece = SpawnAttachedTo(proto, new EntityCoordinates(grid, _maps.TileCenterToVector(grid, host)));
-        _transform.SetLocalRotation(piece, new Angle(turns * Math.PI / 2));
-    }
-
-    /// <summary>A tile offset turned a quarter anticlockwise <paramref name="turns"/> times, as an entity's rotation turns it.</summary>
-    private static Vector2i Turn(Vector2i offset, int turns)
-    {
-        for (var i = 0; i < turns; i++)
-        {
-            offset = new Vector2i(-offset.Y, offset.X);
-        }
-
-        return offset;
-    }
-
-    /// <summary>How many quarter turns take <paramref name="from"/> to <paramref name="to"/>.</summary>
-    private static int TurnsFor(Vector2i from, Vector2i to)
-    {
-        for (var turns = 0; turns < 4; turns++)
-        {
-            if (Turn(from, turns) == to)
-                return turns;
-        }
-
-        return 0;
-    }
-
-    /// <summary>How many quarter turns take the inner corner's south and east to the two sides given, in any order.</summary>
-    private static int InnerTurns(Vector2i a, Vector2i b)
-    {
-        for (var turns = 0; turns < 4; turns++)
-        {
-            var south = Turn(South, turns);
-            var east = Turn(East, turns);
-            if (south == a && east == b || south == b && east == a)
-                return turns;
-        }
-
-        return 0;
+        var uid = SpawnAttachedTo(proto, new EntityCoordinates(grid, _maps.TileCenterToVector(grid, piece.Host)));
+        _transform.SetLocalRotation(uid, piece.Rotation);
     }
 }

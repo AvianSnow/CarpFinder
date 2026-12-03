@@ -55,7 +55,7 @@
       grasssnow09, grasssnow10, grasssnow11, grasssnow12, grasssnow13, grasssnowa1, grasssnowa2, grasssnowa3,
       grasssnowb1, grasssnowb2, grasssnowb3, grasssnowc1, grasssnowc2, grasssnowc3 ]
     chance: 0.2
-    tiles: &snow [ CFFloorSnow, CFFloorSnowDeep ]
+    tiles: &snow [ CFFloorSnow, CFFloorSnowDeep, CFFloorSnowDeepDeep ]
   - decals: [ bushsnowa1, bushsnowa2, bushsnowa3, bushsnowb1, bushsnowb2, bushsnowb3 ]
     chance: 0.25
     tiles: *snow
@@ -63,7 +63,24 @@
     clumpThreshold: 0.2
   - decals: *basalt
     chance: 0.04
-    tiles: [ CFFloorSnow, CFFloorSnowDeep, CFFloorDirt, CFFloorIce ]
+    tiles: [ CFFloorSnow, CFFloorSnowDeep, CFFloorSnowDeepDeep, CFFloorDirt, CFFloorIce ]
+
+# Badlands: bare earth and stone, with dry grass on the dirt, stones everywhere and a few rocks.
+- type: siteDecals
+  id: Badlands
+  layers:
+  - decals: [ CFFloraGrassAutumn1, CFFloraGrassAutumn2, CFFloraGrassAutumn3, CFFloraGrassAutumn4, CFFloraGrassAutumn5,
+      CFFloraGrassAutumn6, CFFloraGrassAutumn7, CFFloraGrassAutumn8, CFFloraGrassAutumn9 ]
+    chance: 0.12
+    tiles: [ CFFloorDirt ]
+    clumpFrequency: 0.1
+    clumpThreshold: 0.1
+  - decals: [ CFFloraRock01, CFFloraRock02, CFFloraRock03, CFFloraRock04, CFFloraRock05 ]
+    chance: 0.02
+    tiles: [ CFFloorBase, CFFloorDirt ]
+  - decals: *basalt
+    chance: 0.1
+    tiles: [ CFFloorBase, CFFloorDirt ]
 
 # A ruined village: grass and weeds where the gardens were, bushes and saplings come up through it, flowers run wild,
 # and stones over the yards and the cobbles. Nothing inside the buildings.

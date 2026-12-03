@@ -19,6 +19,12 @@ public static class CFCaveShaper
     /// <summary>Pools smaller than this dry up, so the cave has no lone puddles.</summary>
     private const int SmallestPool = 4;
 
+    /// <summary>Raised patches of earth smaller than this are laid as floor, so no cliff rings a single tile.</summary>
+    private const int SmallestPatch = 5;
+
+    /// <summary>The most passes taken smoothing the patches; each settles more of them.</summary>
+    private const int PatchSmoothPasses = 10;
+
     private static readonly Vector2i[] Cardinal = CFSiteTiles.Cardinal;
     private static readonly Vector2i[] Ring = CFSiteTiles.Ring;
 
@@ -70,8 +76,38 @@ public static class CFCaveShaper
             shape.Place(tile, cave.Bridge, solid: false, northSouth ? Angle.FromDegrees(90) : Angle.Zero);
         }
 
+        PatchCliffs(cave, shape);
         Dress(cave, shape, floor, water, random);
         Ore(cave, floor, random, shape);
+    }
+
+    /// <summary>
+    /// A cliff face where a patch of earth meets the floor, the patch high and the floor low. Only dry floor counts on
+    /// either side, so no cliff stands over water or a chasm. The pieces have no body, so they only look like a step.
+    /// </summary>
+    private static void PatchCliffs(CFCaveGenerator cave, CFSiteShape shape)
+    {
+        if (cave.PatchCliff is not { } straight
+            || cave.PatchCliffOuterCorner is not { } outer
+            || cave.PatchCliffInnerCorner is not { } inner
+            || cave.PatchFloor is not { } patchFloor)
+        {
+            return;
+        }
+
+        bool High(Vector2i tile) => shape.Walkable.Contains(tile) && shape.Tiles.TryGetValue(tile, out var id) && id == patchFloor;
+        var low = shape.Walkable.Where(tile => !High(tile));
+        foreach (var piece in CFCliffRim.Pieces(High, low))
+        {
+            var proto = piece.Piece switch
+            {
+                CFCliffPiece.Straight => straight,
+                CFCliffPiece.OuterCorner => outer,
+                _ => inner,
+            };
+
+            shape.Place(piece.Host, proto, solid: false, piece.Rotation);
+        }
     }
 
     /// <summary>Rounds a blob off with cellular automata. Nothing opens outside the blob's own bounds.</summary>
@@ -114,11 +150,58 @@ public static class CFCaveShaper
         noise.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
         noise.SetFrequency(0.08f);
 
+        var patches = new HashSet<Vector2i>();
+        if (cave.PatchFloor != null)
+        {
+            foreach (var tile in floor)
+            {
+                if (noise.GetNoise(tile.X, tile.Y) > cave.PatchThreshold)
+                    patches.Add(tile);
+            }
+
+            if (cave.PatchCliff != null)
+                SmoothPatches(floor, patches);
+        }
+
         foreach (var tile in floor)
         {
-            shape.Tiles[tile] = cave.PatchFloor is { } patch && noise.GetNoise(tile.X, tile.Y) > cave.PatchThreshold
-                ? patch
-                : cave.Floor;
+            shape.Tiles[tile] = patches.Contains(tile) ? cave.PatchFloor!.Value : cave.Floor;
+        }
+    }
+
+    /// <summary>
+    /// Settles the patches for a clean cliff round them: a floor tile with patch on three sides, or on two opposite
+    /// sides, joins the patch, and a patch tile with patch on one side or none, or only on two opposite sides, leaves
+    /// it. Patches too small to hold a cliff go.
+    /// </summary>
+    public static void SmoothPatches(HashSet<Vector2i> floor, HashSet<Vector2i> patches)
+    {
+        for (var pass = 0; pass < PatchSmoothPasses; pass++)
+        {
+            var changed = false;
+            foreach (var tile in CFSiteTiles.Sorted(floor))
+            {
+                var east = patches.Contains(tile + new Vector2i(1, 0));
+                var west = patches.Contains(tile + new Vector2i(-1, 0));
+                var north = patches.Contains(tile + new Vector2i(0, 1));
+                var south = patches.Contains(tile + new Vector2i(0, -1));
+                var count = (east ? 1 : 0) + (west ? 1 : 0) + (north ? 1 : 0) + (south ? 1 : 0);
+                var straight = count == 2 && (east && west || north && south);
+
+                if (!patches.Contains(tile) && (count >= 3 || straight))
+                    changed |= patches.Add(tile);
+                else if (patches.Contains(tile) && (count <= 1 || straight))
+                    changed |= patches.Remove(tile);
+            }
+
+            if (!changed)
+                break;
+        }
+
+        foreach (var part in CFSiteTiles.Parts(patches))
+        {
+            if (part.Count < SmallestPatch)
+                patches.ExceptWith(part);
         }
     }
 

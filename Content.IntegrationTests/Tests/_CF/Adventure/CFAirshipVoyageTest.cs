@@ -9,6 +9,9 @@ using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
+using Content.Shared.Decals;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Parallax.Biomes.Layers;
 using Content.Shared.Shuttles.Components;
@@ -16,6 +19,7 @@ using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.GameStates;
 using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
@@ -96,6 +100,69 @@ public sealed class CFAirshipVoyageTest : GameTest
                 });
 
                 SEntMan.DeleteEntity(planet.Map);
+            });
+        }
+    }
+
+    /// <summary>
+    /// The biome grows nothing and lays no decals on the ground kept clear for the landing pad, so each planet strews
+    /// its own decals over it: only decals from its set, and none under the site's roof.
+    /// </summary>
+    [Test]
+    public async Task ThePadIsStrewnWithThePlanetsDecals()
+    {
+        var planets = SProtoMan.EnumeratePrototypes<CFPlanetSitePrototype>().Where(p => p.Decals != null).ToList();
+        Assert.That(planets, Is.Not.Empty);
+
+        foreach (var site in planets)
+        {
+            Task<CFPlanet?> job = default!;
+            await Server.WaitPost(() => job = SEntMan.System<CFPlanetSystem>().Generate(site, 2, 4, 77));
+            await TickUntil(() => job.IsCompleted, 600);
+            var built = await job;
+
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(built, Is.Not.Null, $"{site.ID} built.");
+                var map = built!.Value.Map;
+                var grid = SEntMan.GetComponent<MapGridComponent>(map);
+                var roofs = SEntMan.System<SharedRoofSystem>();
+                SEntMan.TryGetComponent(map, out RoofComponent roof);
+                var set = SProtoMan.Index(site.Decals!.Value).Layers.SelectMany(l => l.Decals).Select(d => d.Id).ToHashSet();
+
+                var onPad = 0;
+                var foreign = new List<string>();
+                var underRoof = 0;
+                var chunks = SEntMan.AllEntityQueryEnumerator<ChunkEntityComponent, DecalChunkComponent>();
+                while (chunks.MoveNext(out _, out var chunk, out var decals))
+                {
+                    if (chunk.Root != map)
+                        continue;
+
+                    foreach (var decal in decals.Decals.Values)
+                    {
+                        var tile = new Vector2i((int) MathF.Round(decal.Coordinates.X), (int) MathF.Round(decal.Coordinates.Y));
+                        if (roof != null && roofs.IsRooved((map, grid, roof), tile) && !SProtoMan.Index(SProtoMan.Index(site.Site).Decals!.Value)
+                                .Layers.SelectMany(l => l.Decals).Any(d => d.Id == decal.Id))
+                            underRoof++;
+
+                        if (Math.Abs(tile.X) >= CFPlanetSystem.LandingRadius || Math.Abs(tile.Y) >= CFPlanetSystem.LandingRadius)
+                            continue;
+
+                        onPad++;
+                        if (!set.Contains(decal.Id))
+                            foreign.Add(decal.Id);
+                    }
+                }
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(onPad, Is.GreaterThan(20), $"{site.ID}'s landing pad is strewn with decals.");
+                    Assert.That(foreign, Is.Empty, $"{site.ID}'s pad has only its own decals: {string.Join(", ", foreign.Distinct().Take(5))}");
+                    Assert.That(underRoof, Is.Zero, $"{site.ID} lays none of its own under the site's roof.");
+                });
+
+                SEntMan.DeleteEntity(map);
             });
         }
     }
