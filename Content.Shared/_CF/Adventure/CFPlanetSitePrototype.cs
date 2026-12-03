@@ -27,6 +27,13 @@ public sealed partial class CFPlanetSitePrototype : IPrototype
     [DataField]
     public Color Light = Color.FromHex("#D8B059");
 
+    /// <summary>
+    /// Decals strewn over the ground kept clear for the landing pad, the road and round a walled site, where the biome
+    /// grows nothing and lays no decals of its own (<c>siteDecals</c>, in <c>site_decals.yml</c>).
+    /// </summary>
+    [DataField]
+    public ProtoId<CFSiteDecalsPrototype>? Decals;
+
     /// <summary>How far the site's middle is from the landing pad, in tiles. Keep it past the pad and the layout's size.</summary>
     [DataField]
     public int SiteDistance = 64;

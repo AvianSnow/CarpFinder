@@ -29,6 +29,10 @@
   # the walls, glowing mushrooms and reeds by the water, crystals for light, webs in the tight spots, ore in the rock.
   generator: !type:CFCaveGenerator
     layout: CFLayoutCave
+    # The patches of earth on the stone floor stand a step higher, behind a cliff face (island_cliffs.yml).
+    patchCliff: CFEarthBank
+    patchCliffOuterCorner: CFEarthBankOuterCorner
+    patchCliffInnerCorner: CFEarthBankInnerCorner
     ore:
     - CFWallStoneIronOre
     - CFWallStoneIronOre
@@ -372,6 +376,10 @@
   id: SkyRuinCave
   generator: !type:CFCaveGenerator
     layout: CFLayoutCaveSmall
+    # The patches of earth on the stone floor stand a step higher, behind a cliff face (island_cliffs.yml).
+    patchCliff: CFEarthBank
+    patchCliffOuterCorner: CFEarthBankOuterCorner
+    patchCliffInnerCorner: CFEarthBankInnerCorner
     chasmChance: 0
     ore: [ CFWallStoneIronOre, CFWallStoneCopperOre ]
     dressing:

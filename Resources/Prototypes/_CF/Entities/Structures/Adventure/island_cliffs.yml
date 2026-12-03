@@ -48,3 +48,26 @@
     offset: 0,1
   - type: Icon
     state: smallcorner
+
+# The same pieces round a raised patch of earth on a cave's stone floor (patchCliff on a CFCaveGenerator), laid by
+# the cave's shaper. They stand on the earth and draw on the floor below it, and only look like a step.
+- type: entity
+  parent: CFIslandCliff
+  id: CFEarthBank
+  name: earth bank
+  description: A step up onto packed earth.
+  suffix: Cave patch edge
+
+- type: entity
+  parent: CFIslandCliffOuterCorner
+  id: CFEarthBankOuterCorner
+  name: earth bank
+  description: A step up onto packed earth.
+  suffix: Cave patch outer corner
+
+- type: entity
+  parent: CFIslandCliffInnerCorner
+  id: CFEarthBankInnerCorner
+  name: earth bank
+  description: A step up onto packed earth.
+  suffix: Cave patch inner corner

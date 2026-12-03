@@ -37,6 +37,20 @@ public sealed partial class CFCaveGenerator : CFSiteGenerator
     public float PatchThreshold = 0.2f;
 
     /// <summary>
+    /// A cliff face round each patch, so the patches look like raised earth above the floor. With it the patches are
+    /// also smoothed: no one-tile notches, spurs or channels, and none smaller than a few tiles. The three are
+    /// <see cref="CFCliffPiece"/>s; left out, the patches lie flat.
+    /// </summary>
+    [DataField]
+    public EntProtoId? PatchCliff;
+
+    [DataField]
+    public EntProtoId? PatchCliffOuterCorner;
+
+    [DataField]
+    public EntProtoId? PatchCliffInnerCorner;
+
+    /// <summary>
     /// Passes of cellular automata over the blob. Each turns a tile to rock with five or more rock neighbours,
     /// and opens it with three or fewer, which rounds the walls off like worn stone.
     /// </summary>
