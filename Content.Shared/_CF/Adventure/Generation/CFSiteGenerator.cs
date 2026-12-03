@@ -103,6 +103,13 @@ public sealed partial class CFCaveGenerator : CFSiteGenerator
     /// <summary>Rocks, stalagmites, crystals, mushrooms and webs, each with where it grows and how often.</summary>
     [DataField]
     public List<CFCaveDressing> Dressing = new();
+
+    /// <summary>
+    /// What is dug into the rock off the cave once it is dressed: a mineshaft, a miners' outpost, a tomb. Each at its
+    /// chance, where the rock has room for it (<see cref="CFCaveAnnexShaper"/>).
+    /// </summary>
+    [DataField]
+    public List<CFCaveAnnex> Annexes = new();
 }
 
 /// <summary>

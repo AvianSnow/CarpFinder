@@ -453,6 +453,49 @@ public sealed class CFAdventureSiteTest : GameTest
         });
     }
 
+    /// <summary>
+    /// Real caves get their mineshafts, miners' outposts and tombs, timbered, walled and furnished, and the way in is
+    /// never one of them.
+    /// </summary>
+    [Test]
+    public async Task CavesHaveMinesDugOffThem()
+    {
+        var totals = new Dictionary<string, int>();
+        for (var seed = 1; seed <= 6; seed++)
+        {
+            var entrance = await Build(level: 1, size: 4, seed: seed * 131);
+            await Server.WaitAssertion(() =>
+            {
+                var transform = SEntMan.System<SharedTransformSystem>();
+                var map = transform.GetMapId(entrance);
+                foreach (var (id, count) in CountOn(map))
+                {
+                    totals[id] = totals.GetValueOrDefault(id) + count;
+                }
+
+                // The entrance stands on the cave's own stone or earth, not a mine's planks or bricks.
+                var grid = transform.GetGrid(entrance)!.Value;
+                var tile = SEntMan.System<SharedMapSystem>().GetTileRef(grid, SEntMan.GetComponent<MapGridComponent>(grid), entrance);
+                var floor = ((ContentTileDefinition) Server.ResolveDependency<ITileDefinitionManager>()[tile.Tile.TypeId]).ID;
+                Assert.That(floor, Is.AnyOf("CFFloorBase", "CFFloorDirt"), $"Seed {seed * 131}: the way in is into the cave.");
+            });
+        }
+
+        TestContext.Out.WriteLine(string.Join(", ", new[]
+        {
+            "CFMineShoring", "CFMineShoringBroken", "CFMineSign", "CFMineSignRight", "CFWallStoneGoldOre", "CFWallWooden",
+            "CFWoodenDoor", "CFWoodenBed", "CFWorkbenchAnvil", "CFWallStonebrickOld", "CFWoodenDoorRandomLocked", "CFBaseTombstone",
+        }.Select(id => $"{id} {totals.GetValueOrDefault(id)}")));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(totals.GetValueOrDefault("CFMineSign") + totals.GetValueOrDefault("CFMineSignRight"), Is.GreaterThan(0),
+                "Some cave has a mineshaft.");
+            Assert.That(totals.GetValueOrDefault("CFWallWooden"), Is.GreaterThan(0), "Some cave has a miners' outpost.");
+            Assert.That(totals.GetValueOrDefault("CFBaseTombstone"), Is.GreaterThan(0), "Some cave has a miner's tomb.");
+        });
+    }
+
     /// <summary>Every entity on the map by prototype, contents of crates included.</summary>
     private Dictionary<string, int> CountOn(MapId map)
     {
