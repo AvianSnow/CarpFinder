@@ -25,7 +25,7 @@ public sealed partial class CFEffectActionSystem : EntitySystem
     private void OnAttempt(Entity<CFEffectActionComponent> ent, ref ActionAttemptEvent args)
     {
         if (ent.Comp.NeedsNoFocus
-            && TryComp(args.User, out Content.Shared.CF.Character.CFSpellbookComponent? book)
+            && TryComp(args.User, out Content.Shared.CF.Spells.CFFocusPoolComponent? book)
             && book.FocusSpent < book.FocusPoints)
         {
             args.Cancelled = true;

@@ -51,6 +51,8 @@
     - level: 1
       name: "Divine Font"
       description: "You gain extra rank 1 spell slots for Heal or Harm, whichever your deity offers."
+      grants:
+        - !type:CFGrantDivineFont
     - level: 1
       name: "Doctrine"
       description: "Choose yours with the Doctrine button."

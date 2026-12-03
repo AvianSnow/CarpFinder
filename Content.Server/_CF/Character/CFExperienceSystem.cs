@@ -384,6 +384,16 @@ public sealed partial class CFExperienceSystem : EntitySystem
         if (xp.BonusSkillFeats.TryGetValue(level, out var bonus))
             feats.Add(bonus);
 
+        var archetype = level switch
+        {
+            2 => xp.ArchetypeFeatLevel2,
+            4 => xp.ArchetypeFeatLevel4,
+            _ => null,
+        };
+
+        if (!string.IsNullOrEmpty(archetype))
+            feats.Add(archetype);
+
         return feats;
     }
 }

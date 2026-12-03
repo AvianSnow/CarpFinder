@@ -1,0 +1,16 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core
+- type: cfFeat
+  id: CFReactiveStriker
+  name: cf-feat-reactive-striker
+  description: cf-feat-reactive-striker-desc
+  archetype: Fighter
+  level: 4
+  traits:
+    - "Archetype"
+  prerequisites:
+    - "Fighter Dedication"
+  requiresFeats: [ CFFighterDedication ]
+  grants:
+    - !type:CFGrantOption
+      option: ReactiveStrike

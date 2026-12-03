@@ -112,13 +112,15 @@ public sealed class CFBonusDisplayTest : GameTest
     {
         await Client.WaitAssertion(() =>
         {
-            var book = new CFSpellbookComponent();
+            var book = new CFCastingEntry();
             book.Slots.AddRange(new[] { 5, 3, 2, 2, 2, 2 });
             book.Expended.AddRange(new[] { 0, 1, 0, 0, 0, 0 });
 
             var hud = new CFGameHud();
             hud.SetCombatant(true);
-            hud.Deck.SetBook(book);
+            var spellbook = new CFSpellbookComponent();
+            spellbook.Entries.Add(book);
+            hud.Deck.SetBook(spellbook, null);
             hud.Defenses.Visible = true;
             hud.Measure(new Vector2(1600f, 600f));
             hud.Arrange(UIBox2.FromDimensions(0f, 0f, 1600f, 600f));

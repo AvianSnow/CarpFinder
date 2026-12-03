@@ -1,0 +1,98 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core
+- type: cfFeat
+  id: CFWitchDedication
+  name: cf-feat-witch-dedication
+  description: cf-feat-witch-dedication-desc
+  archetype: Witch
+  level: 2
+  traits:
+    - "Archetype"
+    - "Dedication"
+    - "Multiclass"
+  prerequisites:
+    - "Intelligence +2"
+  requiresAbility:
+    Intelligence: 2
+  choices:
+    - kind: Named
+      options: [ PatronFaithsFlamekeeper, PatronInscribedOne, PatronResentment, PatronSilenceInSnow, PatronSpinnerOfThreads, PatronStarlessShadow, PatronWildingSteward ]
+    - kind: Cantrip
+      count: 2
+      entry: "archetype:Witch"
+      traditionByPick:
+        PatronFaithsFlamekeeper: Divine
+        PatronInscribedOne: Arcane
+        PatronResentment: Occult
+        PatronSilenceInSnow: Primal
+        PatronSpinnerOfThreads: Occult
+        PatronStarlessShadow: Occult
+        PatronWildingSteward: Primal
+  grants:
+    - !type:CFGrantPet
+      kind: Familiar
+    - !type:CFGrantChosen
+      options:
+        PatronFaithsFlamekeeper:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Witch"
+            tradition: Divine
+            ability: Intelligence
+            prepared: true
+          - !type:CFGrantProficiency
+            proficiencies: [ Religion ]
+            rank: Trained
+        PatronInscribedOne:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Witch"
+            tradition: Arcane
+            ability: Intelligence
+            prepared: true
+          - !type:CFGrantProficiency
+            proficiencies: [ Arcana ]
+            rank: Trained
+        PatronResentment:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Witch"
+            tradition: Occult
+            ability: Intelligence
+            prepared: true
+          - !type:CFGrantProficiency
+            proficiencies: [ Occultism ]
+            rank: Trained
+        PatronSilenceInSnow:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Witch"
+            tradition: Primal
+            ability: Intelligence
+            prepared: true
+          - !type:CFGrantProficiency
+            proficiencies: [ Nature ]
+            rank: Trained
+        PatronSpinnerOfThreads:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Witch"
+            tradition: Occult
+            ability: Intelligence
+            prepared: true
+          - !type:CFGrantProficiency
+            proficiencies: [ Occultism ]
+            rank: Trained
+        PatronStarlessShadow:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Witch"
+            tradition: Occult
+            ability: Intelligence
+            prepared: true
+          - !type:CFGrantProficiency
+            proficiencies: [ Occultism ]
+            rank: Trained
+        PatronWildingSteward:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Witch"
+            tradition: Primal
+            ability: Intelligence
+            prepared: true
+          - !type:CFGrantProficiency
+            proficiencies: [ Nature ]
+            rank: Trained

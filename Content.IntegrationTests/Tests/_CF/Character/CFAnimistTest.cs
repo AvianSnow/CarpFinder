@@ -284,7 +284,7 @@ public sealed class CFAnimistTest : GameTest
             var hero = Animist("PrimaryStalker", "SecondCustodian", "PracticeShaman");
             vessel = Action(hero, "CFDarkenedForestForm") != null;
             GiveFeat(hero, "CFWalktheWilds");
-            animalForm = SEntMan.GetComponent<CFSpellbookComponent>(hero).ApparitionSpells.Contains("AnimalForm");
+            animalForm = SEntMan.GetComponent<CFApparitionsComponent>(hero).ApparitionSpells.Contains("AnimalForm");
             familiar = Action(hero, "CFAnimalForm") != null;
         });
 

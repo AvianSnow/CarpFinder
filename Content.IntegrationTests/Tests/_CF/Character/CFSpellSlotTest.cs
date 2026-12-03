@@ -80,7 +80,7 @@ public sealed class CFSpellSlotTest : GameTest
             .Any(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == action);
     }
 
-    private CFSpellbookComponent Book(EntityUid hero) => SEntMan.GetComponent<CFSpellbookComponent>(hero);
+    private CFCastingEntry Book(EntityUid hero) => CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
 
     [TestCase("Wizard", new[] { 3, 3, 2 })]
     [TestCase("Cleric", new[] { 3, 3, 2 })]
@@ -151,7 +151,7 @@ public sealed class CFSpellSlotTest : GameTest
             var spell = SEntMan.System<CFSpellSystem>();
             var blur = SEntMan.System<SharedActionsSystem>().GetActions(hero)
                 .First(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == "CFBlur");
-            var comp = SEntMan.GetComponent<CFSpellComponent>(blur);
+            Entity<CFSpellComponent> comp = (blur, SEntMan.GetComponent<CFSpellComponent>(blur));
             Assert.That(spell.HasSlot(hero, comp), Is.True);
 
             book.Expended[2] = 3;
@@ -168,7 +168,7 @@ public sealed class CFSpellSlotTest : GameTest
             var hero = Caster("Cleric", new List<CFSpellPick> { Pick(1, 0, "Bless"), Pick(1, 1, "Bless") });
             var book = Book(hero);
             var font = book.Slots[1] - 2;
-            Assert.That(font, Is.EqualTo(book.FontSlots));
+            Assert.That(font, Is.EqualTo(SEntMan.GetComponent<CFDivineFontComponent>(hero).FontSlots));
             Assert.That(font, Is.GreaterThan(0));
 
             LevelTo(hero, 3);
@@ -190,26 +190,26 @@ public sealed class CFSpellSlotTest : GameTest
         {
             var hero = Caster("Animist", new List<CFSpellPick>());
             var book = Book(hero);
-            Assert.That(CFApparitions.Total(book, 1), Is.EqualTo(1));
+            Assert.That(CFApparitions.Total(SEntMan.GetComponent<CFApparitionsComponent>(hero), 1), Is.EqualTo(1));
 
             LevelTo(hero, 2);
-            Assert.That(CFApparitions.Total(book, 1), Is.EqualTo(1));
+            Assert.That(CFApparitions.Total(SEntMan.GetComponent<CFApparitionsComponent>(hero), 1), Is.EqualTo(1));
 
             LevelTo(hero, 5);
             Assert.Multiple(() =>
             {
-                Assert.That(CFApparitions.Total(book, 1), Is.EqualTo(1));
-                Assert.That(CFApparitions.Total(book, 2), Is.EqualTo(1));
-                Assert.That(CFApparitions.Total(book, 3), Is.EqualTo(1));
+                Assert.That(CFApparitions.Total(SEntMan.GetComponent<CFApparitionsComponent>(hero), 1), Is.EqualTo(1));
+                Assert.That(CFApparitions.Total(SEntMan.GetComponent<CFApparitionsComponent>(hero), 2), Is.EqualTo(1));
+                Assert.That(CFApparitions.Total(SEntMan.GetComponent<CFApparitionsComponent>(hero), 3), Is.EqualTo(1));
             });
         });
     }
 
-    private CFSpellComponent Action(EntityUid hero, string id)
+    private Entity<CFSpellComponent> Action(EntityUid hero, string id)
     {
         var action = SEntMan.System<SharedActionsSystem>().GetActions(hero)
             .First(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == id);
-        return SEntMan.GetComponent<CFSpellComponent>(action);
+        return (action, SEntMan.GetComponent<CFSpellComponent>(action));
     }
 
     [Test]
@@ -222,10 +222,10 @@ public sealed class CFSpellSlotTest : GameTest
             LevelTo(hero, 3);
             var spells = SEntMan.System<CFSpellSystem>();
             var action = Action(hero, "CFBreatheFire");
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
 
             Assert.That(spells.TrySpend(hero, action));
-            Assert.That(action.ResolvedRank, Is.EqualTo(2));
+            Assert.That(action.Comp.ResolvedRank, Is.EqualTo(2));
             Assert.That(book.Expended[2], Is.EqualTo(1));
             Assert.That(book.Expended[1], Is.Zero);
 
@@ -234,7 +234,7 @@ public sealed class CFSpellSlotTest : GameTest
             Assert.That(context.Rank, Is.EqualTo(2), "This is what the effects read.");
 
             Assert.That(spells.TrySpend(hero, action));
-            Assert.That(action.ResolvedRank, Is.EqualTo(1));
+            Assert.That(action.Comp.ResolvedRank, Is.EqualTo(1));
             Assert.That(spells.HasSlot(hero, action), Is.False, "Both charges are spent.");
         });
     }
@@ -255,16 +255,16 @@ public sealed class CFSpellSlotTest : GameTest
             var spells = SEntMan.System<CFSpellSystem>();
             var fire = Action(hero, "CFBreatheFire");
             var sleep = Action(hero, "CFSleep");
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
 
             Assert.That(spells.TrySpend(hero, fire));
-            Assert.That(fire.ResolvedRank, Is.EqualTo(2));
+            Assert.That(fire.Comp.ResolvedRank, Is.EqualTo(2));
 
             while (book.Expended[2] < book.Slots[2])
                 book.Expended[2]++;
 
             Assert.That(spells.TrySpend(hero, fire));
-            Assert.That(fire.ResolvedRank, Is.EqualTo(1), "Rank 2 is used up, and it is known at rank 1 as well.");
+            Assert.That(fire.Comp.ResolvedRank, Is.EqualTo(1), "Rank 2 is used up, and it is known at rank 1 as well.");
             Assert.That(spells.HasSlot(hero, sleep), Is.False, "Sleep is only known at rank 2, so a rank 1 slot cannot cast it.");
         });
     }
@@ -279,18 +279,18 @@ public sealed class CFSpellSlotTest : GameTest
             LevelTo(hero, 3);
             var spells = SEntMan.System<CFSpellSystem>();
             var action = Action(hero, "CFBreatheFire");
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             Assert.That(CFPreparedSpells.CastableRanks(book, "BreatheFire", 1), Is.EqualTo(new[] { 1, 2 }));
 
-            action.ChosenRank = 1;
+            action.Comp.ChosenRank = 1;
             Assert.That(spells.TrySpend(hero, action));
-            Assert.That(action.ResolvedRank, Is.EqualTo(1));
-            Assert.That(action.ChosenRank, Is.Zero, "The next cast asks again.");
+            Assert.That(action.Comp.ResolvedRank, Is.EqualTo(1));
+            Assert.That(action.Comp.ChosenRank, Is.Zero, "The next cast asks again.");
             Assert.That(CFPreparedSpells.CastableRanks(book, "BreatheFire", 1), Is.EqualTo(new[] { 2 }));
 
-            action.ChosenRank = 9;
+            action.Comp.ChosenRank = 9;
             Assert.That(spells.TrySpend(hero, action));
-            Assert.That(action.ResolvedRank, Is.EqualTo(2));
+            Assert.That(action.Comp.ResolvedRank, Is.EqualTo(2));
         });
     }
 
@@ -308,7 +308,7 @@ public sealed class CFSpellSlotTest : GameTest
 
             var hero = SEntMan.SpawnEntity("CFSpellSlotHero", _map.Local(0, 0));
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             Assert.That(book.SignatureSpells, Is.Empty, "The feature comes at level 3.");
 
             LevelTo(hero, 3);
@@ -329,12 +329,12 @@ public sealed class CFSpellSlotTest : GameTest
         {
             var hero = Caster("Wizard");
             LevelTo(hero, 3);
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             var preparation = SEntMan.System<CFSpellPreparationSystem>();
             book.Repertoire.Add("Blur");
 
-            Assert.That(preparation.TrySetPlan((hero, book), new List<CFPreparedSlot> { new("Sleep", 2) }));
-            Assert.That(preparation.TrySetPlan((hero, book), new List<CFPreparedSlot> { new("Blur", 1) }), Is.False);
+            Assert.That(preparation.TrySetPlan((hero, SEntMan.GetComponent<CFSpellbookComponent>(hero)), new List<CFPreparedSlot> { new("Sleep", 2) }));
+            Assert.That(preparation.TrySetPlan((hero, SEntMan.GetComponent<CFSpellbookComponent>(hero)), new List<CFPreparedSlot> { new("Blur", 1) }), Is.False);
         });
     }
 

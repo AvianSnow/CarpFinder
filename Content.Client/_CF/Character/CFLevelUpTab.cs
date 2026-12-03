@@ -233,6 +233,7 @@ public sealed partial class CFLevelUpTab : BoxContainer
         {
             CFLevelSlot.ClassFeat => "cf-levelup-class-feat",
             CFLevelSlot.AncestryFeat => "cf-levelup-ancestry-feat",
+            CFLevelSlot.ArchetypeFeat => "cf-levelup-archetype-feat",
             CFLevelSlot.SkillFeat => "cf-levelup-skill-feat",
             CFLevelSlot.GeneralFeat => "cf-levelup-general-feat",
             CFLevelSlot.BonusSkillFeat => "cf-levelup-bonus-skill-feat",
@@ -414,7 +415,7 @@ public sealed partial class CFLevelUpTab : BoxContainer
     private Control OptionRow(CFOptionSlot slot)
     {
         var current = _build!.OptionPicks.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value;
-        var allowed = CFOptionChoices.Allowed(_prototypes, slot.Choice, _build, _ancestryId);
+        var allowed = CFOptionChoices.Allowed(_prototypes, slot.Choice, _build, _ancestryId, slot.Source);
         if (slot.Choice.Kind == CFOptionChoiceKind.Feat)
         {
             // A feat the character already has is not offered again.

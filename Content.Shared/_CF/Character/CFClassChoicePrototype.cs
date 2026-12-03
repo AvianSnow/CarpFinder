@@ -15,9 +15,7 @@ public sealed partial class CFClassChoicePrototype : IPrototype, IInheritingProt
     [IdDataField]
     public string ID { get; private set; } = default!;
 
-    /// <summary>
-    /// The prototype we inherit from.
-    /// </summary>
+    /// <summary>The options this one inherits from, such as a base that sets the class and slot of every option of a class.</summary>
     [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<CFClassChoicePrototype>))]
     public string[]? Parents { get; private set; }
 
@@ -26,11 +24,11 @@ public sealed partial class CFClassChoicePrototype : IPrototype, IInheritingProt
     [AbstractDataField]
     public bool Abstract { get; private set; }
 
-    [DataField]
+    [DataField(required: true)]
     public ProtoId<CFClassPrototype> Class;
 
     /// <summary>What is being chosen, such as "Rogue's Racket". A character has one option per slot.</summary>
-    [DataField]
+    [DataField(required: true)]
     public LocId Slot;
 
     [DataField(required: true)]

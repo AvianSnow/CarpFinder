@@ -93,7 +93,7 @@ public sealed partial class CFRegainFocusEffect : CFEffect
 
     public override void Apply(IEntityManager entities, CFEffectArgs args)
     {
-        if (!entities.TryGetComponent(args.User, out Content.Shared.CF.Character.CFSpellbookComponent? book))
+        if (!entities.TryGetComponent(args.User, out Content.Shared.CF.Spells.CFFocusPoolComponent? book))
             return;
 
         book.FocusSpent = Math.Max(0, book.FocusSpent - Points);

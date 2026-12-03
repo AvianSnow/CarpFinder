@@ -53,7 +53,9 @@ public static class CFPetMath
         return FeatGrants(prototypes, build.ClassFeat, kind)
                || FeatGrants(prototypes, build.AncestryFeat, kind)
                || level >= 2 && FeatGrants(prototypes, build.ClassFeatLevel2, kind)
+               || level >= 2 && FeatGrants(prototypes, build.ArchetypeFeatLevel2, kind)
                || level >= 4 && FeatGrants(prototypes, build.ClassFeatLevel4, kind)
+               || level >= 4 && FeatGrants(prototypes, build.ArchetypeFeatLevel4, kind)
                || level >= 5 && FeatGrants(prototypes, build.AncestryFeatLevel5, kind);
     }
 
