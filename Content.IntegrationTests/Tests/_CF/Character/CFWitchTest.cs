@@ -18,6 +18,7 @@ using Content.Shared.CF.Traits;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -119,7 +120,7 @@ public sealed class CFWitchTest : GameTest
                 var hex = patron.Grants.OfType<Content.Shared.CF.Character.Grants.CFGrantSpell>().Single();
                 Assert.That(Server.ProtoMan.TryIndex<EntityPrototype>("CF" + hex.Spell.Id, out var action), $"{patron.ID}: no action for {hex.Spell.Id}");
                 Assert.That(action.TryComp<CFSpellComponent>(out var spell, SEntMan.ComponentFactory), patron.ID);
-                Assert.That(spells.IsHex(spell), $"{hex.Spell.Id} is not a hex");
+                Assert.That(action.HasComp<HexSpellComponent>(SEntMan.ComponentFactory), $"{hex.Spell.Id} is not a hex");
                 Assert.That(spell.Focus, Is.False, $"{hex.Spell.Id}: a hex cantrip costs nothing");
             }
 
@@ -167,11 +168,11 @@ public sealed class CFWitchTest : GameTest
             var daze = Grant(hero, "CFDaze");
             var spells = SEntMan.System<CFSpellSystem>();
             var book = SEntMan.EnsureComponent<CFSpellbookComponent>(hero);
-            ready = spells.HasSlot(hero, SEntMan.GetComponent<CFSpellComponent>(hex));
+            ready = spells.HasSlot(hero, (hex, SEntMan.GetComponent<CFSpellComponent>(hex)));
 
             book.HexReadyAt = Server.ResolveDependency<IGameTiming>().CurTime + System.TimeSpan.FromSeconds(6);
-            waiting = spells.HasSlot(hero, SEntMan.GetComponent<CFSpellComponent>(hex));
-            cantrip = spells.HasSlot(hero, SEntMan.GetComponent<CFSpellComponent>(daze));
+            waiting = spells.HasSlot(hero, (hex, SEntMan.GetComponent<CFSpellComponent>(hex)));
+            cantrip = spells.HasSlot(hero, (daze, SEntMan.GetComponent<CFSpellComponent>(daze)));
         });
 
         Assert.Multiple(() =>
@@ -193,7 +194,9 @@ public sealed class CFWitchTest : GameTest
 
             // Restored Spirit: 2 plus half the Witch's level, and the hero is level 4.
             var (flame, _) = WitchWithFamiliar("PatronFaithsFlamekeeper");
-            var cast = new CFHexCastEvent(flame);
+            var testSpell = SSpawn("testSpell");
+            SEntMan.EnsureComponent<HexSpellComponent>(testSpell);
+            var cast = new CFSpellCastEvent(testSpell);
             SEntMan.EventBus.RaiseLocalEvent(flame, ref cast);
             tempHp = SEntMan.GetComponent<CFCombatantComponent>(flame).TemporaryHp;
 

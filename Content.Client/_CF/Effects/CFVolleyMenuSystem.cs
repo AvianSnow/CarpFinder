@@ -31,7 +31,7 @@ public sealed partial class CFVolleyMenuSystem : EntitySystem
         if (action.Comp.AttachedEntity is not { } user)
             return false;
 
-        if (TryComp(action.Owner, out CFSpellComponent? spell) && !_spells.HasSlot(user, spell))
+        if (TryComp(action.Owner, out CFSpellComponent? spell) && !_spells.HasSlot(user, (action, spell)))
         {
             _popup.PopupEntity(Loc.GetString("cf-spell-no-slots"), user, user);
             return true;

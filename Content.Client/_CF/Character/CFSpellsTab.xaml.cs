@@ -643,7 +643,7 @@ public sealed partial class CFSpellsTab : BoxContainer
     private bool CanCast(CFSheetSpell spell)
     {
         return !_entities.TryGetComponent<CFSpellComponent>(spell.Action, out var data)
-               || _entities.System<CFSpellSystem>().HasSlot(_entity, data);
+               || _entities.System<CFSpellSystem>().HasSlot(_entity, (spell.Action, data));
     }
 
     private string Signature()
