@@ -67,9 +67,9 @@ public sealed class CFFocusTest : GameTest
             .First(action => SEntMan.GetComponent<MetaDataComponent>(action).EntityPrototype?.ID == id);
     }
 
-    private CFSpellbookComponent Book(EntityUid hero)
+    private CFFocusPoolComponent Book(EntityUid hero)
     {
-        return SEntMan.GetComponent<CFSpellbookComponent>(hero);
+        return SEntMan.GetComponent<CFFocusPoolComponent>(hero);
     }
 
     private void Cast(EntityUid hero, EntityUid target)

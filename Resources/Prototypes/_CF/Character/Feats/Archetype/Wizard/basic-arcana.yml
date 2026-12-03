@@ -1,0 +1,18 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core
+- type: cfFeat
+  id: CFBasicArcana
+  name: cf-feat-basic-arcana
+  description: cf-feat-basic-arcana-desc
+  archetype: Wizard
+  level: 4
+  traits:
+    - "Archetype"
+  prerequisites:
+    - "Wizard Dedication"
+  requiresFeats: [ CFWizardDedication ]
+  choices:
+    - kind: Feat
+      featSlot: ClassFeat
+      featClass: Wizard
+      featLevel: 2

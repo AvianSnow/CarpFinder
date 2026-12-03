@@ -172,7 +172,7 @@ public sealed class CFWizardSchoolTest : GameTest
         await Server.WaitPost(() =>
         {
             var wizard = Spawn(0);
-            var book = SEntMan.EnsureComponent<CFSpellbookComponent>(wizard);
+            var book = CFCastingEntries.EnsureMain(SEntMan.EnsureComponent<CFSpellbookComponent>(wizard));
             book.Prepared = true;
             book.Slots = new List<int> { 0, 1 };
             book.Expended = new List<int> { 0, 1 };
@@ -180,7 +180,8 @@ public sealed class CFWizardSchoolTest : GameTest
             book.Repertoire.Add("Sleep");
 
             var spells = SEntMan.System<CFSpellSystem>();
-            var sleep = SEntMan.GetComponent<CFSpellComponent>(SEntMan.SpawnEntity("CFSleep", MapCoordinates.Nullspace));
+            var sleepUid = SEntMan.SpawnEntity("CFSleep", MapCoordinates.Nullspace);
+            Entity<CFSpellComponent> sleep = (sleepUid, SEntMan.GetComponent<CFSpellComponent>(sleepUid));
             before = spells.HasSlot(wizard, sleep);
             spells.DrainBondedItem(wizard);
             during = spells.HasSlot(wizard, sleep);

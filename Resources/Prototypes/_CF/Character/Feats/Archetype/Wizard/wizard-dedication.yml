@@ -1,0 +1,31 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core
+- type: cfFeat
+  id: CFWizardDedication
+  name: cf-feat-wizard-dedication
+  description: cf-feat-wizard-dedication-desc
+  archetype: Wizard
+  level: 2
+  traits:
+    - "Archetype"
+    - "Dedication"
+    - "Multiclass"
+  prerequisites:
+    - "Intelligence +2"
+  requiresAbility:
+    Intelligence: 2
+  trainedSkills:
+    - Arcana
+  choices:
+    - kind: Named
+      options: [ SchoolArsGrammatica, SchoolBattleMagic, SchoolBoundary, SchoolCivicWizardry, SchoolMentalism, SchoolProteanForm, SchoolUnifiedTheory ]
+    - kind: Cantrip
+      count: 2
+      traditions: [ Arcane ]
+      entry: "archetype:Wizard"
+  grants:
+    - !type:CFGrantSpellcasting
+      entry: "archetype:Wizard"
+      tradition: Arcane
+      ability: Intelligence
+      prepared: true

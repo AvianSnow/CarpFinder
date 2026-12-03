@@ -73,9 +73,10 @@ public sealed class CFHudDeckTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Built(Witch("Bless", "Bless"));
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             var spells = SEntMan.System<CFSpellSystem>();
-            var spell = SEntMan.GetComponent<CFSpellComponent>(Action(hero, "CFBless"));
+            var blessAction = Action(hero, "CFBless");
+            Entity<CFSpellComponent> spell = (blessAction, SEntMan.GetComponent<CFSpellComponent>(blessAction));
 
             Assert.That(book.Prepared);
             Assert.That(CFPreparedSpells.Charges(book, "Bless"), Is.EqualTo((2, 2)));
@@ -101,7 +102,7 @@ public sealed class CFHudDeckTest : GameTest
             var build = new CFCharacterBuildData { Class = "Bard" };
             build.Spells.Add(new CFSpellPick { Rank = 1, Index = 0, Spell = "Bless" });
             var hero = Built(build);
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
 
             Assert.That(book.Prepared, Is.False);
             CastBless(hero);
@@ -117,10 +118,10 @@ public sealed class CFHudDeckTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Built(Witch("Bless", "Charm"));
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             var plan = new List<CFPreparedSlot> { new("Charm", 1), new("Charm", 1) };
 
-            Assert.That(SEntMan.System<CFSpellPreparationSystem>().TrySetPlan((hero, book), plan));
+            Assert.That(SEntMan.System<CFSpellPreparationSystem>().TrySetPlan((hero, SEntMan.GetComponent<CFSpellbookComponent>(hero)), plan));
             Assert.That(CFPreparedSpells.Charges(book, "Bless"), Is.EqualTo((1, 1)), "Nothing changes yet.");
 
             SEntMan.System<CFLongRestSystem>().LongRest(hero);
@@ -139,11 +140,11 @@ public sealed class CFHudDeckTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Built(Witch("Bless"));
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             var planned = book.PlannedSlots.Count;
             var plan = new List<CFPreparedSlot> { new("Fireball", 1) };
 
-            Assert.That(SEntMan.System<CFSpellPreparationSystem>().TrySetPlan((hero, book), plan), Is.False);
+            Assert.That(SEntMan.System<CFSpellPreparationSystem>().TrySetPlan((hero, SEntMan.GetComponent<CFSpellbookComponent>(hero)), plan), Is.False);
             Assert.That(book.PlannedSlots, Has.Count.EqualTo(planned));
         });
     }

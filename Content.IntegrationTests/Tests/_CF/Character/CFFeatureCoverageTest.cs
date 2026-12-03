@@ -24,6 +24,7 @@ public sealed class CFFeatureCoverageTest : GameTest
 
     private static readonly Dictionary<string, Type> Kinds = new()
     {
+        ["archetype"] = typeof(CFArchetypePrototype),
         ["cfAncestry"] = typeof(CFAncestryPrototype),
         ["cfBackground"] = typeof(CFBackgroundPrototype),
         ["cfClass"] = typeof(CFClassPrototype),
@@ -122,6 +123,14 @@ public sealed class CFFeatureCoverageTest : GameTest
                     if (line.StartsWith("- type: ", StringComparison.Ordinal))
                     {
                         kind = line["- type: ".Length..].Trim();
+                        continue;
+                    }
+
+                    // An abstract prototype is only there for others to inherit, and is never loaded as one of its kind.
+                    // It has to say so before its id, as WitchPatronBase does.
+                    if (kind != null && line.StartsWith("  abstract: true", StringComparison.Ordinal))
+                    {
+                        kind = null;
                         continue;
                     }
 

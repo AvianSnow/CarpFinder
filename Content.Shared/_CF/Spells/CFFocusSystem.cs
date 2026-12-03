@@ -35,7 +35,7 @@ public sealed partial class CFFocusSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private Content.Shared.CF.Companions.CFThrallSystem _thralls = default!;
 
-    public static int Remaining(CFSpellbookComponent book)
+    public static int Remaining(CFFocusPoolComponent book)
     {
         return Math.Max(0, book.FocusPoints - book.FocusSpent);
     }
@@ -48,7 +48,7 @@ public sealed partial class CFFocusSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnAttempt(Entity<CFRefocusComponent> ent, ref ActionAttemptEvent args)
     {
-        if (TryComp(args.User, out CFSpellbookComponent? book) && book.FocusSpent > 0)
+        if (TryComp(args.User, out CFFocusPoolComponent? book) && book.FocusSpent > 0)
             return;
 
         // An Oracle also Refocuses to ease its curse.
@@ -80,7 +80,7 @@ public sealed partial class CFFocusSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnRefocused(Entity<CFSpellbookComponent> ent, ref CFRefocusDoAfterEvent args)
+    private void OnRefocused(Entity<CFFocusPoolComponent> ent, ref CFRefocusDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled)
             return;
@@ -90,7 +90,7 @@ public sealed partial class CFFocusSystem : EntitySystem
     }
 
     /// <summary>The Refocus has run its minute. False if there was nothing to regain.</summary>
-    public bool Refocus(Entity<CFSpellbookComponent> ent)
+    public bool Refocus(Entity<CFFocusPoolComponent> ent)
     {
         var curses = EntityManager.System<CFCurseboundSystem>();
         if (ent.Comp.FocusSpent <= 0 && curses.Value(ent) <= 0)

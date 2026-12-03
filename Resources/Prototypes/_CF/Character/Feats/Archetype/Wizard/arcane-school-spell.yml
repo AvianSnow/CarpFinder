@@ -1,0 +1,38 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core
+- type: cfFeat
+  id: CFArcaneSchoolSpell
+  name: cf-feat-arcane-school-spell
+  description: cf-feat-arcane-school-spell-desc
+  archetype: Wizard
+  level: 4
+  traits:
+    - "Archetype"
+  prerequisites:
+    - "Wizard Dedication"
+  requiresFeats: [ CFWizardDedication ]
+  grants:
+    - !type:CFGrantChosen
+      pickOf: CFWizardDedication
+      options:
+        SchoolArsGrammatica:
+          - !type:CFGrantFocusSpell
+            spell: ProtectiveWards
+        SchoolBattleMagic:
+          - !type:CFGrantFocusSpell
+            spell: ForceBolt
+        SchoolBoundary:
+          - !type:CFGrantFocusSpell
+            spell: FortifySummoning
+        SchoolCivicWizardry:
+          - !type:CFGrantFocusSpell
+            spell: Earthworks
+        SchoolMentalism:
+          - !type:CFGrantFocusSpell
+            spell: CharmingPush
+        SchoolProteanForm:
+          - !type:CFGrantFocusSpell
+            spell: ScrambleBody
+        SchoolUnifiedTheory:
+          - !type:CFGrantFocusSpell
+            spell: HandOfTheApprentice

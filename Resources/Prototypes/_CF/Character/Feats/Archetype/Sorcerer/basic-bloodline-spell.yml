@@ -1,0 +1,50 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core 2
+- type: cfFeat
+  id: CFBasicBloodlineSpell
+  name: cf-feat-basic-bloodline-spell
+  description: cf-feat-basic-bloodline-spell-desc
+  archetype: Sorcerer
+  level: 4
+  traits:
+    - "Archetype"
+  prerequisites:
+    - "Sorcerer Dedication"
+  requiresFeats: [ CFSorcererDedication ]
+  grants:
+    - !type:CFGrantChosen
+      pickOf: CFSorcererDedication
+      options:
+        BloodlineAngelic:
+          - !type:CFGrantFocusSpell
+            spell: AngelicHalo
+        BloodlineDemonic:
+          - !type:CFGrantFocusSpell
+            spell: GluttonsJaws
+        BloodlineDiabolic:
+          - !type:CFGrantFocusSpell
+            spell: DiabolicEdict
+        BloodlineDraconicArcane:
+          - !type:CFGrantFocusSpell
+            spell: FlurryOfClawsArcane
+        BloodlineDraconicDivine:
+          - !type:CFGrantFocusSpell
+            spell: FlurryOfClawsDivine
+        BloodlineDraconicOccult:
+          - !type:CFGrantFocusSpell
+            spell: FlurryOfClawsOccult
+        BloodlineDraconicPrimal:
+          - !type:CFGrantFocusSpell
+            spell: FlurryOfClawsPrimal
+        BloodlineElemental:
+          - !type:CFGrantFocusSpell
+            spell: ElementalToss
+        BloodlineFey:
+          - !type:CFGrantFocusSpell
+            spell: FaerieDust
+        BloodlineHag:
+          - !type:CFGrantFocusSpell
+            spell: JealousHex
+        BloodlineImperial:
+          - !type:CFGrantFocusSpell
+            spell: AncestralMemories

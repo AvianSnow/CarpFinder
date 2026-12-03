@@ -109,7 +109,13 @@ public static class CFOptionChoices
     /// The ids a choice can be answered with. A signature spell needs <paramref name="build"/>, to see what it knows, and a feat
     /// needs it to see what it qualifies for, with <paramref name="ancestryId"/>.
     /// </summary>
-    public static List<string> Allowed(IPrototypeManager prototypes, CFOptionChoice choice, CFCharacterBuildData? build = null, string? ancestryId = null)
+    /// <param name="source">The option the choice belongs to, for a choice that follows another pick of that option.</param>
+    public static List<string> Allowed(
+        IPrototypeManager prototypes,
+        CFOptionChoice choice,
+        CFCharacterBuildData? build = null,
+        string? ancestryId = null,
+        string? source = null)
     {
         if (choice.Kind == CFOptionChoiceKind.Feat)
         {
@@ -123,7 +129,10 @@ public static class CFOptionChoices
                     && CFSkills.Qualifies(prototypes, build, ancestryId, feat, choice.FeatLevel)
                     && (choice.JoinsSubclass
                         ? feat.RequiresChoice.Count > 0 && !CFClassChoices.HasOwn(prototypes, build, feat)
-                        : choice.FeatSlot != CFLevelSlot.ClassFeat || CFClassChoices.MeetsRequirement(prototypes, build, feat)))
+                        : choice.FeatSlot != CFLevelSlot.ClassFeat
+                          || (choice.FeatClass == null
+                              ? CFClassChoices.MeetsRequirement(prototypes, build, feat)
+                              : feat.RequiresChoice.Count == 0)))
                 {
                     feats.Add(feat.ID);
                 }
@@ -184,10 +193,25 @@ public static class CFOptionChoices
                 : CFSkills.Column1.Concat(CFSkills.Column2).Concat(CFSkills.Column3).ToList();
         }
 
+        var traditions = choice.Traditions;
+        if (choice.TraditionByPick.Count > 0)
+        {
+            // The list follows the option's named pick. With none made yet, any of its traditions will do.
+            traditions = choice.TraditionByPick.Values.Distinct().ToList();
+            var from = choice.TraditionSource ?? source;
+            var named = build?.OptionPicks.FirstOrDefault(pick =>
+                pick.Source == from && pick.Value.StartsWith(NamedPrefix, StringComparison.Ordinal));
+            if (named != null && choice.TraditionByPick.TryGetValue(named.Value[NamedPrefix.Length..], out var picked))
+                traditions = new List<CFSpellTradition> { picked };
+        }
+
+        // A cantrip, or for a Spell choice a common spell of its rank.
+        var rank = choice.Kind == CFOptionChoiceKind.Spell ? Math.Max(1, choice.SpellRank) : 0;
         return prototypes.EnumeratePrototypes<CFSpellPrototype>()
-            .Where(spell => spell.Rank == 0
+            .Where(spell => spell.Rank == rank
+                            && (rank == 0 || spell.Rarity == CFRarity.Common)
                             && prototypes.HasIndex<EntityPrototype>("CF" + spell.ID)
-                            && (choice.Traditions.Count == 0 || choice.Traditions.Any(spell.HasTradition)))
+                            && (traditions.Count == 0 || traditions.Any(spell.HasTradition)))
             .Select(spell => spell.ID)
             .ToList();
     }
@@ -228,7 +252,7 @@ public static class CFOptionChoices
 
         return choice.FeatSlot switch
         {
-            CFLevelSlot.ClassFeat => feat.FitsClass(classId, choice.FeatLevel),
+            CFLevelSlot.ClassFeat => feat.FitsClass(choice.FeatClass?.Id ?? classId, choice.FeatLevel),
             CFLevelSlot.AncestryFeat => feat.Fits(ancestryId, choice.FeatLevel),
             CFLevelSlot.SkillFeat or CFLevelSlot.BonusSkillFeat => feat.FitsSkillSlot(choice.FeatLevel),
             _ => feat.FitsGeneralSlot(choice.FeatLevel),
@@ -254,7 +278,7 @@ public static class CFOptionChoices
                 if (!prototypes.TryIndex<CFFeatPrototype>(pick.Value, out var feat) || !FeatFits(slot.Choice, feat, build.Class?.Id, ancestryId))
                     continue;
             }
-            else if (!Allowed(prototypes, slot.Choice, build, ancestryId).Contains(pick.Value))
+            else if (!Allowed(prototypes, slot.Choice, build, ancestryId, slot.Source).Contains(pick.Value))
             {
                 continue;
             }

@@ -191,7 +191,7 @@ public sealed class CFSummonTest : GameTest
         await Server.WaitPost(() =>
         {
             var druid = SEntMan.SpawnEntity("CFSummonTestCaster", _map.Local(0, 0));
-            var book = SEntMan.EnsureComponent<CFSpellbookComponent>(druid);
+            var book = CFCastingEntries.EnsureMain(SEntMan.EnsureComponent<CFSpellbookComponent>(druid));
             book.Prepared = true;
             book.Slots = new List<int> { 5, 1, 1 };
             book.Expended = new List<int> { 0, 0, 0 };

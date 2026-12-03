@@ -1,4 +1,3 @@
-using Content.Shared.CF.Character.Systems;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Companions;
@@ -64,13 +63,17 @@ public sealed partial class CFGrantProficiency : CFGrant
 /// <summary>More Hit Points for every level so far, and at each level to come.</summary>
 public sealed partial class CFGrantHitPoints : CFGrant
 {
-    [DataField(required: true)]
+    [DataField]
     public int PerLevel;
+
+    /// <summary>Hit Points given once, whatever the level.</summary>
+    [DataField]
+    public int Flat;
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         var combat = entities.EnsureComponent<CFCombatantComponent>(args.Mob);
-        var gain = PerLevel * Math.Max(1, combat.Level);
+        var gain = Flat + PerLevel * Math.Max(1, combat.Level);
         combat.BonusHpPerLevel += PerLevel;
         combat.MaxHp += gain;
         combat.CurrentHp += gain;
@@ -78,18 +81,22 @@ public sealed partial class CFGrantHitPoints : CFGrant
     }
 }
 
+/// <summary>
+/// Adds components to the character, with the fields written here. One the character already has is left as it is,
+/// state and all, unless <see cref="RemoveExisting"/> is set.
+/// </summary>
 public sealed partial class CFGrantComponent : CFGrant
 {
     [DataField(required: true)]
     public ComponentRegistry Components { get; private set; } = new();
 
+    /// <summary>Replaces a component the character already has, losing what it held.</summary>
     [DataField]
-    public bool RemoveExisting = true;
+    public bool RemoveExisting;
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        var entMan = IoCManager.Resolve<IEntityManager>();
-        entMan.AddComponents(args.Mob, Components, removeExisting: RemoveExisting);
+        entities.AddComponents(args.Mob, Components, removeExisting: RemoveExisting);
     }
 }
 
@@ -398,11 +405,11 @@ public sealed partial class CFGrantSwapSpell : CFGrant
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         entities.System<CFCharacterFeatureSystem>().GrantSpell(args.Mob, Spell);
-        var book = entities.EnsureComponent<CFSpellbookComponent>(args.Mob);
+        var book = CFCastingEntries.EnsureMain(entities.EnsureComponent<CFSpellbookComponent>(args.Mob));
         if (!book.SwapSpells.Contains(Spell))
             book.SwapSpells.Add(Spell);
 
-        entities.Dirty(args.Mob, book);
+        CFCastingEntries.Dirty(entities, args.Mob);
     }
 }
 
@@ -466,17 +473,69 @@ public sealed partial class CFGrantSpell : CFGrant
 }
 
 /// <summary>
-/// Adds a prepared spell slot of the listed spell at base rank. Currently a holdover until prepared spells can be selected.
+/// A spell a prepared caster can prepare, on top of the ones it picked: the spell a Witch's patron teaches the familiar.
+/// It gives no slot. The caster prepares it in a slot it has, on the sheet's Preparation window. So a new character can
+/// use it at once, it also comes prepared one time (<see cref="StartPrepared"/>), which the first long rest does not renew.
 /// </summary>
-public sealed partial class CFGrantPreparedSpell : CFGrant
+public sealed partial class CFGrantRepertoireSpell : CFGrant
 {
     [DataField(required: true)]
     public ProtoId<CFSpellPrototype> Spell;
 
+    /// <summary>The casting entry that learns it. Empty is the character's main one.</summary>
+    [DataField]
+    public string Entry = string.Empty;
+
+    /// <summary>One charge of it is prepared as it is learned, beyond the entry's slots. A long rest does not bring it back.</summary>
+    [DataField]
+    public bool StartPrepared = true;
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        var spellComp = entities.EnsureComponent<CFSpellbookComponent>(args.Mob);
-        entities.System<CFSpellbookSystem>().AddPreparedSpell((args.Mob, spellComp), Spell, 1);
+        entities.System<CFSpellbookSystem>().AddToRepertoire(args.Mob, Spell, Entry, StartPrepared);
+    }
+}
+
+/// <summary>
+/// A way of casting from slots of its own, beside the class's: what a multiclass dedication gives. It starts with no
+/// slots. Cantrips are given with a pick that names the same <see cref="Entry"/>, and slots with <see cref="CFGrantSpellSlots"/>.
+/// </summary>
+public sealed partial class CFGrantSpellcasting : CFGrant
+{
+    /// <summary>The entry's id, as <c>archetype:Wizard</c>.</summary>
+    [DataField(required: true)]
+    public string Entry = string.Empty;
+
+    [DataField(required: true)]
+    public CFSpellTradition Tradition;
+
+    [DataField(required: true)]
+    public Content.Shared.CF.Preferences.CFAbility Ability;
+
+    [DataField]
+    public bool Prepared;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        entities.System<CFSpellbookSystem>().AddEntry(args.Mob, Entry, Tradition, Ability, Prepared);
+    }
+}
+
+/// <summary>
+/// Spell slots for a casting entry, as a list per rank from rank 1: <c>[ 1 ]</c> is one rank 1 slot. It replaces what
+/// the entry had, so a later feat that gives more lists them all.
+/// </summary>
+public sealed partial class CFGrantSpellSlots : CFGrant
+{
+    [DataField(required: true)]
+    public string Entry = string.Empty;
+
+    [DataField(required: true)]
+    public List<int> Slots = new();
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        entities.System<CFSpellbookSystem>().SetSlots(args.Mob, Entry, Slots);
     }
 }
 
@@ -531,6 +590,17 @@ public sealed partial class CFGrantApparition : CFGrant
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         entities.System<CFApparitionSystem>().Attune(args.Mob, Spells, Vessel, Primary);
+    }
+}
+
+/// <summary>
+/// A Cleric's Divine Font: extra slots of its highest rank for the spells its deity offers. See <c>CFDivineFontComponent</c>.
+/// </summary>
+public sealed partial class CFGrantDivineFont : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        entities.System<CFSpellbookSystem>().GiveDivineFont(args.Mob);
     }
 }
 
@@ -1299,10 +1369,17 @@ public sealed partial class CFGrantChosen : CFGrant
     [DataField(required: true)]
     public Dictionary<string, List<CFGrant>> Options = new();
 
+    /// <summary>
+    /// The option whose pick is read, when it is not this grant's own: Arcane School Spell reads the school picked for
+    /// Wizard Dedication.
+    /// </summary>
+    [DataField]
+    public string? PickOf;
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         var features = entities.System<CFCharacterFeatureSystem>();
-        if (features.Pick(args.Mob, args.Source) is not { } pick
+        if (features.Pick(args.Mob, PickOf ?? args.Source) is not { } pick
             || !pick.StartsWith(CFOptionChoices.NamedPrefix, StringComparison.Ordinal))
         {
             return;

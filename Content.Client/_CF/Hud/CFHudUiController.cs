@@ -76,7 +76,7 @@ public sealed partial class CFHudUiController : UIController
         {
             hud.SetCombatant(false);
             hud.ActionPips.Set(null);
-            hud.Deck.SetBook(null);
+            hud.Deck.SetBook(null, null);
             hud.Status.Set(new List<CFHudStatus>());
             return;
         }
@@ -96,7 +96,8 @@ public sealed partial class CFHudUiController : UIController
         EntityManager.TryGetComponent<CFActionPoolComponent>(player, out var actions);
         hud.ActionPips.Set(actions);
         EntityManager.TryGetComponent<CFSpellbookComponent>(player, out var book);
-        hud.Deck.SetBook(book);
+        EntityManager.TryGetComponent<CFFocusPoolComponent>(player, out var pool);
+        hud.Deck.SetBook(book, pool);
     }
 
     /// <summary>The screen's vote box. Stock's action row sat just below it.</summary>

@@ -1,0 +1,156 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core 2
+- type: cfFeat
+  id: CFSorcererDedication
+  name: cf-feat-sorcerer-dedication
+  description: cf-feat-sorcerer-dedication-desc
+  archetype: Sorcerer
+  level: 2
+  traits:
+    - "Archetype"
+    - "Dedication"
+    - "Multiclass"
+  prerequisites:
+    - "Charisma +2"
+  requiresAbility:
+    Charisma: 2
+  choices:
+    - kind: Named
+      options: [ BloodlineAberrant, BloodlineAngelic, BloodlineDemonic, BloodlineDiabolic, BloodlineDraconicArcane, BloodlineDraconicDivine, BloodlineDraconicOccult, BloodlineDraconicPrimal, BloodlineElemental, BloodlineFey, BloodlineHag, BloodlineImperial, BloodlineUndead ]
+    - kind: Cantrip
+      count: 2
+      entry: "archetype:Sorcerer"
+      traditionByPick:
+        BloodlineAberrant: Occult
+        BloodlineAngelic: Divine
+        BloodlineDemonic: Divine
+        BloodlineDiabolic: Divine
+        BloodlineDraconicArcane: Arcane
+        BloodlineDraconicDivine: Divine
+        BloodlineDraconicOccult: Occult
+        BloodlineDraconicPrimal: Primal
+        BloodlineElemental: Primal
+        BloodlineFey: Primal
+        BloodlineHag: Occult
+        BloodlineImperial: Arcane
+        BloodlineUndead: Divine
+  grants:
+    - !type:CFGrantChosen
+      options:
+        BloodlineAberrant:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Occult
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Intimidation, Occultism ]
+            rank: Trained
+        BloodlineAngelic:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Divine
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Diplomacy, Religion ]
+            rank: Trained
+        BloodlineDemonic:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Divine
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Intimidation, Religion ]
+            rank: Trained
+        BloodlineDiabolic:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Divine
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Deception, Religion ]
+            rank: Trained
+        BloodlineDraconicArcane:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Arcane
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Intimidation, Arcana ]
+            rank: Trained
+        BloodlineDraconicDivine:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Divine
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Intimidation, Religion ]
+            rank: Trained
+        BloodlineDraconicOccult:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Occult
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Intimidation, Occultism ]
+            rank: Trained
+        BloodlineDraconicPrimal:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Primal
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Intimidation, Nature ]
+            rank: Trained
+        BloodlineElemental:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Primal
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Intimidation, Nature ]
+            rank: Trained
+        BloodlineFey:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Primal
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Deception, Nature ]
+            rank: Trained
+        BloodlineHag:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Occult
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Deception, Occultism ]
+            rank: Trained
+        BloodlineImperial:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Arcane
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Arcana, Society ]
+            rank: Trained
+        BloodlineUndead:
+          - !type:CFGrantSpellcasting
+            entry: "archetype:Sorcerer"
+            tradition: Divine
+            ability: Charisma
+            prepared: false
+          - !type:CFGrantProficiency
+            proficiencies: [ Intimidation, Religion ]
+            rank: Trained

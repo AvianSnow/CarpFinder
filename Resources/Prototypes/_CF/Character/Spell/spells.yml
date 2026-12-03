@@ -668,8 +668,8 @@
   traditions: [Arcane, Divine, Occult]
   range: 30 feet
   targets: 1 creature
-  defense: Will
-  duration: 1 hour
+  defense: Fortitude
+  duration: Varies
   summary: You sap the target's strength, depending on its Fortitude save.
   criticalSuccess: The target is unaffected.
   success: The creature is enfeebled 1 until the start of your next turn.

@@ -15,19 +15,24 @@ public readonly record struct CFCastingStats(int AttackBonus, int Dc, int Abilit
 public static class CFCasting
 {
     /// <summary>
-    /// Spell attack and spell DC. The class's spellcasting ability, or the best mental ability for a
-    /// creature without a casting class. Everyone is trained until a feature raises <see cref="CFDefense.SpellRank"/>.
+    /// Spell attack and spell DC. The attribute of the casting entry the spell is cast from, when there is one. Otherwise
+    /// the class's spellcasting ability, or the best mental ability for a creature without a casting class. Everyone is trained until a feature raises <see cref="CFDefense.SpellRank"/>.
     /// </summary>
     public static CFCastingStats Spellcasting(
         IPrototypeManager prototypes,
         CFCombatantComponent? combat,
-        CFAbilityScoreComponent? abilities)
+        CFAbilityScoreComponent? abilities,
+        CFCastingEntry? entry = null)
     {
         if (combat == null || abilities == null)
             return CFCastingStats.Untrained;
 
         var ability = CFAbility.Charisma;
-        if (combat.ClassId != null
+        if (entry != null)
+        {
+            ability = entry.Ability;
+        }
+        else if (combat.ClassId != null
             && prototypes.TryIndex(combat.ClassId, out CFClassPrototype? cls)
             && cls.Spellcasting != null)
         {
