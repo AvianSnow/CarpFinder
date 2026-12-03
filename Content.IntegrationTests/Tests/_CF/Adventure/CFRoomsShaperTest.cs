@@ -107,6 +107,27 @@ public sealed class CFRoomsShaperTest
     /// Torches and banners hang on a real wall: <c>CFWallmountSystem</c> looks for the wall opposite the rotation's
     /// world vector, and deletes a wall mount with none there.
     /// </summary>
+    /// <summary>
+    /// Every door has floor on two opposite sides and wall on the other two, so it can be turned to sit in its wall:
+    /// face on in a wall running east and west, a quarter turned in one running north and south.
+    /// </summary>
+    [Test]
+    public void DoorsAreTurnedToSitInTheirWall([Range(0, 20)] int seed)
+    {
+        var shape = Build(seed, out _);
+        var doors = shape.Entities.Where(e => e.Id == Door).ToList();
+        Assert.That(doors, Is.Not.Empty);
+        Assert.That(doors.Any(d => shape.DoorRotation(d.Tile) != Angle.Zero), "Some door stands in a wall running north and south.");
+        foreach (var door in doors)
+        {
+            var eastWest = shape.Floor.Contains(door.Tile + new Vector2i(1, 0)) && shape.Floor.Contains(door.Tile + new Vector2i(-1, 0));
+            var northSouth = shape.Floor.Contains(door.Tile + new Vector2i(0, 1)) && shape.Floor.Contains(door.Tile + new Vector2i(0, -1));
+            Assert.That(eastWest != northSouth, $"The door at {door.Tile} has floor on two opposite sides only.");
+            Assert.That(shape.DoorRotation(door.Tile), Is.EqualTo(eastWest ? Angle.FromDegrees(90) : Angle.Zero),
+                $"The door at {door.Tile} is turned to its wall.");
+        }
+    }
+
     [Test]
     public void WallMountsFaceAWall([Range(0, 10)] int seed)
     {
