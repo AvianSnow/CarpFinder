@@ -276,7 +276,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         // CarpFinder: a spell with no slot, charge or Focus Point left is greyed out and does nothing.
         if (EntityManager.TryGetComponent(action, out CFSpellComponent? spell)
             && _playerManager.LocalEntity is { } caster
-            && !EntityManager.System<CFSpellSystem>().HasSlot(caster, spell))
+            && !EntityManager.System<CFSpellSystem>().HasSlot(caster, (action, spell)))
             return;
         // CarpFinder end
 

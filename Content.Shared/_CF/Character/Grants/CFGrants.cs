@@ -1,3 +1,4 @@
+using Content.Shared.CF.Character.Systems;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Companions;
@@ -74,6 +75,21 @@ public sealed partial class CFGrantHitPoints : CFGrant
         combat.MaxHp += gain;
         combat.CurrentHp += gain;
         entities.Dirty(args.Mob, combat);
+    }
+}
+
+public sealed partial class CFGrantComponent : CFGrant
+{
+    [DataField(required: true)]
+    public ComponentRegistry Components { get; private set; } = new();
+
+    [DataField]
+    public bool RemoveExisting = true;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var entMan = IoCManager.Resolve<IEntityManager>();
+        entMan.AddComponents(args.Mob, Components, removeExisting: RemoveExisting);
     }
 }
 
@@ -446,6 +462,21 @@ public sealed partial class CFGrantSpell : CFGrant
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         entities.System<CFCharacterFeatureSystem>().GrantSpell(args.Mob, Spell);
+    }
+}
+
+/// <summary>
+/// Adds a prepared spell slot of the listed spell at base rank. Currently a holdover until prepared spells can be selected.
+/// </summary>
+public sealed partial class CFGrantPreparedSpell : CFGrant
+{
+    [DataField(required: true)]
+    public ProtoId<CFSpellPrototype> Spell;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var spellComp = entities.EnsureComponent<CFSpellbookComponent>(args.Mob);
+        entities.System<CFSpellbookSystem>().AddPreparedSpell((args.Mob, spellComp), Spell, 1);
     }
 }
 
