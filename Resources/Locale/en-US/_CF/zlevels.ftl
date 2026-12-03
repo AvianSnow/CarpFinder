@@ -5,6 +5,18 @@ cf-zlevel-climb-failed = You fail to make any progress.
 cf-soft-landing = You land softly.
 cf-soft-landing-too-high = Too high for a soft landing!
 
+# The edge of a chasm, and the void under the open sky
+cf-chasm-falling = You slip over the edge! Get back, or grab hold!
+cf-chasm-footing = You find your footing again.
+cf-chasm-grab = You grab the edge and pull yourself up! ({ $total } against DC { $dc })
+cf-chasm-grab-others = { CAPITALIZE($name) } grabs the edge and pulls up.
+cf-chasm-grab-failed = Your hand slips off the edge! ({ $total } against DC { $dc })
+cf-chasm-no-reaction = You have no reaction left to grab the edge!
+cf-void-slipping = Nothing but sky below! Get back, or grab hold!
+cf-void-footing = You find your footing again.
+cf-void-fall = You fall away into the endless sky...
+cf-void-fall-others = { CAPITALIZE($name) } falls away into the sky!
+
 # Speech heard from another level
 cf-zlevel-voice-from-up = { $name } (from above)
 cf-zlevel-voice-from-down = { $name } (from below)
