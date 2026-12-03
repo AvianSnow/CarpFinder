@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.CF.Outdoors;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Maps;
@@ -9,8 +10,10 @@ using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests.CF.Outdoors;
 
@@ -116,6 +119,46 @@ public sealed class CFMapAirTest : GameTest
 
             Assert.That(seen, Is.GreaterThan(0), "The map has air.");
             Assert.That(stale, Is.Empty, $"Floor with the sky's air: {string.Join(" ", stale.Take(10))}");
+        });
+    }
+    /// <summary>
+    /// The sky ruins were saved with a grid atmosphere and no air on any tile, so their floor came up as vacuum and
+    /// the monsters in them suffocated. New floor under a breathable sky starts with the sky's air.
+    /// </summary>
+    [TestCase("/Maps/_CF/Ruins/sky_cave.yml")]
+    [TestCase("/Maps/_CF/Ruins/sky_crypt.yml")]
+    [TestCase("/Maps/_CF/Ruins/sky_village.yml")]
+    public async Task ARuinInTheSkyHasAir(string path)
+    {
+        Entity<MapGridComponent>? grid = null;
+
+        await Server.WaitPost(() =>
+        {
+            var mapUid = SEntMan.System<SharedMapSystem>().CreateMap(out var mapId);
+            SEntMan.System<CFOutdoorsSystem>().ApplySkyWorld(mapUid);
+            var loader = SEntMan.System<MapLoaderSystem>();
+            Assert.That(loader.TryLoadGrid(mapId, new ResPath(path), out grid), $"Failed to load {path}");
+        });
+
+        await Pair.RunTicksSync(120);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.TryGetComponent(grid!.Value, out GridAtmosphereComponent air), "The ruin has its own air.");
+            var floor = 0;
+            var vacuum = new List<Vector2i>();
+            foreach (var (indices, tile) in air.Tiles)
+            {
+                if (tile.Air == null || tile.MapAtmosphere)
+                    continue;
+
+                floor++;
+                if (tile.Air.GetMoles(Gas.Oxygen) < 15f)
+                    vacuum.Add(indices);
+            }
+
+            Assert.That(floor, Is.GreaterThan(0), "The ruin has floor with air on it.");
+            Assert.That(vacuum, Is.Empty, $"Floor with too little oxygen: {string.Join(" ", vacuum.Take(10))}");
         });
     }
 }

@@ -267,7 +267,7 @@ All edits carry `// CarpFinder` markers, so `grep -rn CarpFinder Content.Client 
 | Characters | `HumanoidCharacterProfile.cs`, `HumanoidVisualLayers.cs` | The PF2e build; pelvis layer for split bodies |
 | NPCs | `Content.Server/NPC/Systems/NPCUtilitySystem.cs` | Faction hostility |
 | Temperature | `TemperatureSystem.cs`, `SharedTemperatureSystem.cs` | Cooking heats the surface first |
-| Air | `Content.Server/Atmos/EntitySystems/AtmosphereSystem.Processing.cs` | Floor saved with the sky's unchanging air gets air of its own, or a wall on it stops a Debug server |
+| Air | `Content.Server/Atmos/EntitySystems/AtmosphereSystem.Processing.cs` | Floor saved with the sky's unchanging air gets air of its own, or a wall on it stops a Debug server. New floor under a breathable sky starts with the sky's air, not vacuum, so a ruin or island grid has air |
 | Fire | `Content.Client/Atmos/EntitySystems/FireVisualizerSystem.cs` | Do not spawn the light during `ComponentInit`: it crashed a Debug client that first saw something already burning |
 | Icons | `SharedStatusIconSystem.cs` | Partial for the flanked icon |
 | Ghosts | `Resources/Prototypes/Entities/Mobs/Player/observer.yml` | Z-level Move up and Move down actions (`CFZLevelGhostMover`), and a `CFZPhysics` that never falls |
