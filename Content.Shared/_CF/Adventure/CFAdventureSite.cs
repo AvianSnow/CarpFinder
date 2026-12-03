@@ -44,6 +44,17 @@ public sealed partial class CFAdventureSitePrototype : IPrototype
     public Color Light = Color.FromHex("#3A4250");
 
     /// <summary>
+    /// A roof over the floor and walls (stock <c>RoofComponent</c> on the grid), so no daylight or weather reaches
+    /// inside: a cave, dungeon or crypt is dark but for its torches. Only a walled-in site is roofed.
+    /// </summary>
+    [DataField]
+    public bool Roofed;
+
+    /// <summary>Decals strewn over the site's free ground once it is laid (<c>siteDecals</c>, in <c>site_decals.yml</c>).</summary>
+    [DataField]
+    public ProtoId<CFSiteDecalsPrototype>? Decals;
+
+    /// <summary>
     /// Loot tables (stock <c>entityTable</c>s in <c>loot.yml</c>) an encounter's treasure crate draws items from.
     /// Each item is weighed by its chance in the tables. Only those at most one level above the party are picked,
     /// and only while their price fits what is left of the treasure; the rest goes in as coins.

@@ -64,6 +64,8 @@
       chance: 0.15
       entities: [ CFSpiderWeb ]
   wall: CFWallStone
+  roofed: true
+  decals: Cave
   encounters:
   - Low
   - Moderate
@@ -99,6 +101,7 @@
     rooms: [ Storeroom, Barracks, Mess, Armory, Library, Shrine, Cell, Hall ]
     prefabTag: CFDungeonPrefab
   wall: CFWallStonebrick
+  roofed: true
   light: "#2E3440"
   encounters:
   - Low
@@ -143,6 +146,7 @@
     rooms: [ Tomb, Ossuary, Chapel, GraveHall, Antechamber ]
     prefabTag: CFCryptPrefab
   wall: CFWallMarbleBrick
+  roofed: true
   light: "#20242C"
   lootCrate: CFCrateCoffin
   encounters:
@@ -249,14 +253,15 @@
     rubble: [ CFStoneBlock1, CFWoodenPlanks1, CFDirtBlock1, CFBaseBoneRemains ]
     well: CFStoneWellBroken
     yard:
-    - chance: 0.012
-      entities: [ CFFloraTreeDead, CFFloraTreeDeadSmall, CFFloraTreeGreen ]
+    - chance: 0.025
+      entities: [ CFFloraTreeDead, CFFloraTreeDeadSmall, CFFloraTreeGreen, CFFloraTreeGreen, CFFloraTreeBirchSmall ]
     - chance: 0.04
       solid: false
       entities: [ CFHighBush ]
     - chance: 0.008
       entities: [ CFRockSmall, CFRockBig ]
   wall: CFWallWooden
+  decals: Village
   encounters:
   - Low
   - Moderate
@@ -287,6 +292,7 @@
       entities: [ CFGatherableBloodFlower, CFGatherableDayflin, CFGatherableWildSage ]
     rooms: [ ForestCamp, ForestShrine, ForestDen, ForestGlade ]
   wall: CFWallDirt
+  decals: Forest
   encounters:
   - Low
   - Moderate
@@ -312,6 +318,7 @@
     ground: CFFloorSnow
     rooms: [ ForestCamp, ForestShrine, ForestDen, ForestGlade ]
   wall: CFWallDirt
+  decals: SnowForest
   encounters:
   - Low
   - Moderate
@@ -383,6 +390,8 @@
       chance: 0.15
       entities: [ CFSpiderWeb ]
   wall: CFWallStone
+  roofed: true
+  decals: Cave
   encounters: [ Low, Moderate ]
   creatures: [ CaveDwellers ]
   loot: [ CFLootCommon ]
@@ -410,6 +419,7 @@
     rooms: [ Tomb, Ossuary, Chapel, Antechamber ]
     prefabTag: CFCryptPrefab
   wall: CFWallMarbleBrick
+  roofed: true
   lootCrate: CFCrateCoffin
   encounters: [ Low, Moderate ]
   creatures: [ CryptDwellers ]
@@ -465,12 +475,13 @@
     rubble: [ CFStoneBlock1, CFWoodenPlanks1, CFBaseBoneRemains ]
     well: CFStoneWellBroken
     yard:
-    - chance: 0.02
-      entities: [ CFFloraTreeDead, CFFloraTreeDeadSmall ]
+    - chance: 0.03
+      entities: [ CFFloraTreeDead, CFFloraTreeDeadSmall, CFFloraTreeGreen, CFFloraTreeBirchSmall ]
     - chance: 0.04
       solid: false
       entities: [ CFHighBush ]
   wall: CFWallWooden
+  decals: Village
   encounters: [ Low, Moderate ]
   creatures: [ Villagers ]
   loot: [ CFLootCommon ]

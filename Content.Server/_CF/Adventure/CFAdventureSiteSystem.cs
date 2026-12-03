@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.CF.Character;
 using Content.Server.CF.Outdoors;
+using Content.Server.Decals;
 using Content.Server.Procedural;
 using Content.Server.Spawners.Components;
 using Content.Shared.Shuttles.Components;
@@ -18,6 +19,8 @@ using Content.Shared.CF.Items;
 using Content.Shared.CF.Shop;
 using Content.Shared.Gravity;
 using Content.Shared.Interaction;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Doors.Components;
 using Content.Shared.EntityTable;
 using Content.Shared.Maps;
@@ -85,6 +88,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     [Dependency] private SharedBiomeSystem _biome = default!;
     [Dependency] private EntityTableSystem _entityTables = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private DecalSystem _decals = default!;
+    [Dependency] private SharedRoofSystem _roof = default!;
 
     [SubscribeLocalEvent]
     private void OnInteractHand(Entity<CFAdventureRiftComponent> ent, ref InteractHandEvent args)
@@ -186,10 +191,16 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             return null;
         }
 
+        if (site.Decals is { } decals)
+            Decorate(grid, decals, walkable, seed);
+
         var entrance = approach is { } from ? Nearest(walkable, from) : _random.Pick(walkable.ToList());
         var bounds = shape.WallIn
             ? WallIn(grid, grid.Comp, site, shape, approach is null ? null : entrance, approach)
             : shape.Extent ?? Bounds(shape.Floor);
+        if (site.Roofed && shape.WallIn)
+            Roof(grid, shape);
+
         var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize);
         return new CFSiteLayout(entrance, deepest, bounds);
     }
@@ -414,10 +425,22 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             return null;
         }
 
-        Island(grid, built.Bounds, seed);
+        var rim = Island(grid, built.Bounds, seed);
+        if (site.Decals is { } decals)
+            Decorate(grid, decals, rim, seed + 1);
+
         MonstersToSpawners(grid);
         EnsureComp<ShuttleComponent>(grid);
+
+        // Stock roofs a whole grid that is not a map (ImplicitRoof), which kept daylight off the rim and a village's
+        // yards too. A roof of its own covers only what the site roofed, and stock drops the implicit one as it loads.
+        EnsureComp<RoofComponent>(grid);
+        RemComp<ImplicitRoofComponent>(grid);
+        EnsureComp<CFIslandCliffsComponent>(grid);
+
+        // Inherent, or stock turns it off as the grid loads, having found no gravity generator on it.
         var gravity = EnsureComp<GravityComponent>(grid);
+        gravity.Inherent = true;
         gravity.Enabled = true;
         Dirty(grid, gravity);
         return grid;
@@ -449,8 +472,9 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     /// Earth under everything the site left bare inside its bounds, and a ragged rim a few tiles past them, so a ruin
     /// floats on an island of its own rather than in the shape of its walls.
     /// </summary>
-    private void Island(Entity<MapGridComponent> grid, Box2i bounds, int seed)
+    private HashSet<Vector2i> Island(Entity<MapGridComponent> grid, Box2i bounds, int seed)
     {
+        var added = new HashSet<Vector2i>();
         var noise = new FastNoiseLite(seed + 13);
         noise.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
         noise.SetFrequency(0.15f);
@@ -475,6 +499,97 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
 
         _maps.SetTiles(grid, grid.Comp, tiles);
+        added.UnionWith(tiles.Select(t => t.Item1));
+
+        // Fill each notch of sky with island on three sides or more, until there are none, so the cliff round the rim
+        // (CFIslandCliffs) runs clean rather than crowding a one-tile gap with pieces.
+        var area = new Box2i(bounds.BottomLeft - new Vector2i(RuinRim, RuinRim), bounds.TopRight + new Vector2i(RuinRim, RuinRim));
+        for (var pass = 0; pass < 10; pass++)
+        {
+            tiles.Clear();
+            for (var x = area.Left; x < area.Right; x++)
+            {
+                for (var y = area.Bottom; y < area.Top; y++)
+                {
+                    var tile = new Vector2i(x, y);
+                    if (!IsSky(grid, tile))
+                        continue;
+
+                    var sides = 0;
+                    foreach (var side in RuinSides)
+                    {
+                        if (!IsSky(grid, tile + side))
+                            sides++;
+                    }
+
+                    if (sides >= 3)
+                        tiles.Add((tile, earth));
+                }
+            }
+
+            if (tiles.Count == 0)
+                break;
+
+            _maps.SetTiles(grid, grid.Comp, tiles);
+            added.UnionWith(tiles.Select(t => t.Item1));
+        }
+
+        return added;
+    }
+
+    /// <summary>
+    /// Strews a <c>siteDecals</c> set over the given tiles, layer by layer, each tile rolled once per layer. The same
+    /// seed and tiles give the same decals. Returns how many it put down.
+    /// </summary>
+    public int Decorate(Entity<MapGridComponent> grid, ProtoId<CFSiteDecalsPrototype> id, IEnumerable<Vector2i> tiles, int seed)
+    {
+        var set = _prototypes.Index(id);
+        var random = new System.Random(seed);
+        var sorted = CFSiteTiles.Sorted(tiles);
+        var placed = 0;
+        for (var i = 0; i < set.Layers.Count; i++)
+        {
+            var layer = set.Layers[i];
+            if (layer.Decals.Count == 0)
+                continue;
+
+            FastNoiseLite? clumps = null;
+            if (layer.ClumpFrequency > 0)
+            {
+                clumps = new FastNoiseLite(seed + 31 * (i + 1));
+                clumps.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
+                clumps.SetFrequency(layer.ClumpFrequency);
+            }
+
+            HashSet<int>? allowed = layer.Tiles.Count == 0
+                ? null
+                : layer.Tiles.Select(t => (int) _tiles[t].TileId).ToHashSet();
+
+            foreach (var tile in sorted)
+            {
+                if (allowed != null && !allowed.Contains(_maps.GetTileRef(grid, grid.Comp, tile).Tile.TypeId))
+                    continue;
+                if (clumps != null && clumps.GetNoise(tile.X, tile.Y) < layer.ClumpThreshold)
+                    continue;
+                if (random.NextDouble() >= layer.Chance)
+                    continue;
+
+                // A little off the tile's corner, so a meadow does not look laid out on a grid.
+                var decal = layer.Decals[random.Next(layer.Decals.Count)];
+                var offset = new System.Numerics.Vector2((float) (random.NextDouble() - 0.5) * 0.4f, (float) (random.NextDouble() - 0.5) * 0.4f);
+                if (_decals.TryAddDecal(decal, new EntityCoordinates(grid, tile + offset), out _))
+                    placed++;
+            }
+        }
+
+        return placed;
+    }
+
+    private static readonly Vector2i[] RuinSides = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
+
+    private bool IsSky(Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        return _maps.GetTileRef(grid, grid.Comp, tile).Tile.IsEmpty;
     }
 
     private static Vector2i Nearest(HashSet<Vector2i> tiles, Vector2i point)
@@ -565,6 +680,29 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
 
         return bounds;
+    }
+
+    /// <summary>
+    /// Roofs the site's floor and the wall round it, doorway included, so the map's daylight and weather stay out.
+    /// The client draws a roofed tile with no ambient light, and <c>CFLightSystem</c> counts it as darkness.
+    /// </summary>
+    private void Roof(Entity<MapGridComponent> grid, CFSiteShape shape)
+    {
+        var roof = EnsureComp<RoofComponent>(grid);
+        var covered = new HashSet<Vector2i>(shape.Rock);
+        foreach (var tile in shape.Floor)
+        {
+            covered.Add(tile);
+            foreach (var offset in Neighbours)
+            {
+                covered.Add(tile + offset);
+            }
+        }
+
+        foreach (var tile in covered)
+        {
+            _roof.SetRoof((grid, grid.Comp, roof), tile, true);
+        }
     }
 
     private static int DistanceSquared(Vector2i a, Vector2i b)

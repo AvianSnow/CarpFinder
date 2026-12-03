@@ -18,6 +18,8 @@ How a party flies to an adventure, and how a random adventure's site is built. C
 | Shape | The generator (`CFSiteGenerator`, written `!type:` in YAML) fills a `CFSiteShape`: tiles to lay, which tiles are floor, walkable, crossable (water, bridges, doors, climbs) and taken, what to spawn where, the rooms, and whether the site is walled in. The shapers are pure: no game state, the same seed gives the same layout, and they are tested without a game |
 | Lay | Tiles the site gave up go back to the map's ground (`Cleared`), open ground gets the map's own tile or the biome's (`GroundTiles`, falling back to `Ground` on a bare map), the shape's tiles are laid in one batch, and its entities spawned. Hand-mapped rooms are then stamped in (`Stamp`) |
 | Wall in | A cave, dungeon or crypt is walled round with the site's `wall`, with `WallOverrides` (ore) and `Rock` (enclosed pockets) filled too, and a doorway left towards the approach. A village or forest is not walled in: its `Extent` is what the planet keeps its own trees off |
+| Roof | A site with `roofed: true` (Cave, Dungeon, Crypt, and the sky cave and crypt) that is walled in gets stock's `RoofComponent` on its grid, set over every floor tile and the wall round it (`Roof`). See "Roofs" below |
+| Decorate | The site's `decals` (a `siteDecals`) are strewn over its walkable tiles by `Decorate`: each layer is rolled per tile, on the tiles it lists, with a chance, and in patches when it has a `clumpFrequency`. Decals are only drawn, so they never block anything |
 | Populate | Encounters from GM Core's XP budget, by `CFEncounterRules`, from the site's `creatures` within 4 levels of the party. With rooms enough, one per room in walking order from the entrance, the last in the deepest room, where the core goes. Without, spread along the walk. Hazards go where people walk between rooms |
 | Treasure | Each encounter's treasure (GM Core's Treasure by Encounter) is split: `coinPercent` (40) as coins where the monsters stand, the rest in a crate nearby: the room kind's `lootCrate`, else the site's. `FillCrate` puts in up to 4 items the party can use (item level at most party level + 1) whose price fits, each an art object `artPercent` of the time and otherwise from `loot`, then coins for what is left. Coins and items always add up to the treasure exactly |
 
@@ -47,24 +49,65 @@ A `siteRoom` (`site_rooms.yml`) is a kind of room: `weight`, `minSize` and `maxS
 
 `beside` puts things on the free tiles beside each one (chairs round a table). Doorways and the tiles round them are kept clear, and nothing solid cuts a room in two. Dungeon, crypt, village and forest-clearing kinds are all in `site_rooms.yml`, with the junk crates (`CFLargeWoodenCrateJunk`, `CFWoodenChestJunk`, `CFCrateCoffinRemains`) and their `entityTable`s.
 
+## Roofs
+
+A planet's site is laid on the map's own grid, which stock never roofs, so before 3 December 2026 a cave stood in full daylight. Now a `roofed` site sets stock's roof flag (`SharedRoofSystem.SetRoof`, kept in `RoofComponent.Data` on the grid) on its floor, its wall and the doorway. That does three things:
+
+- The client draws no ambient light on a roofed tile (stock `RoofOverlay`, black), so inside is lit only by torches, glowing crystals and mushrooms, and what the party carries.
+- `CFLightSystem` counts a roofed tile as darkness, so the light rules (concealed and hidden, darkvision) apply there when `cf.light_rules` is on.
+- Stock weather does not fall on it (`SharedWeatherSystem.CanWeatherAffect`).
+
+The ground round the site keeps its daylight. A village or forest is open to the sky; its houses are dark under their roof entities (`IsRoof` on `CFBaseRoof`), which stock reads the same way.
+
+**Grids that are not maps are roofed whole by stock.** `ShuttleSystem` gives every such grid `ImplicitRoofComponent`, which keeps ambient light off all of it, unless it has a `RoofComponent`. A sky ruin is such a grid, so until 3 December 2026 every ruin, the village's yards and the dirt rim included, was dark. `BuildRuin` now gives the ruin a `RoofComponent` (empty unless the site roofs itself) and drops the implicit one. Airships and other saved grids still have `ImplicitRoof`: dark all over to the eye, but `CFLightSystem` only reads `RoofComponent`, so the rules count them as lit.
+
+## Decals
+
+A `siteDecals` (`Prototypes/_CF/Adventure/site_decals.yml`) is a list of `layers`, and an `adventureSite` names one in `decals`. Each layer has `decals` to pick from, a `chance` per tile, `tiles` it may go on (any walkable tile when empty, buildings included), and optionally `clumpFrequency` and `clumpThreshold`: noise, so the layer only goes where the noise is above the threshold (a smaller frequency makes bigger patches). `CFAdventureSiteSystem.Decorate(grid, id, tiles, seed)` lays them, with the same seed giving the same result, nudged up to a fifth of a tile off the tile's corner so rows do not show. It returns how many it laid.
+
+| Set | Sites | What |
+|---|---|---|
+| `Forest` | Forest | Grass on every grass tile, bushes and small trees in thickets, flowers and fallen leaves in patches, rocks and mossy rocks, basalt pebbles on any open ground |
+| `SnowForest` | SnowForest | Frosted grass, snowy bushes in patches, basalt |
+| `Village` | Houses, SkyRuinVillage | Overgrown yards: grass, bushes, saplings, flowers, rocks, weeds between the cobbles, basalt on yards and streets. Nothing on building floors |
+| `Cave` | Cave, SkyRuinCave | Basalt pebbles |
+
+The decals are stock's (`Grass*`, `Bush*`, `Flowers*`, `Basalt*`, `grasssnow*`, `bushsnow*`), CP14's (`CFFloraGrass*`, `CFGrassBushes*`, `CFFloraRock*`, all 89 already in `_CF/Ported/Decals/`) and Crystall Edge's: autumn grass and bushes and mossy rocks (`_CF/Decals/nature_ce.yml`, CC-BY-SA-3.0, art only). CE's green grass is the same picture as CP14's and was not added twice. A YAML anchor (`&grass`, `&basalt`) shares a list between layers in one file.
+
+A decal is stored on the grid's decal chunk entities, not on the grid, so a saved map has them as `ChunkEntity` entities in nullspace, as stock maps do. A test reads them with `AllEntityQueryEnumerator<ChunkEntityComponent, DecalChunkComponent>` and `chunk.Root == grid`.
+
 ## Adding things
 
 - **An adventure on the navigator:** an `adventure` in `adventures.yml` with `level`, `planet` and `site`, and its name and description in `Resources/Locale/en-US/_CF/adventure.ftl`. `CFAirshipVoyageTest.EveryRandomAdventureBuilds` builds every one.
 - **A new theme on an existing generator:** an `adventureSite` in `sites.yml` with a generator of that type and different data (see Dungeon and Crypt, or Forest and SnowForest).
+- **Decals on a site:** a `siteDecals` set, or a layer in one, and its id in the site's `decals`. Use only decal ids that exist: a wrong one fails `ASiteIsStrewnWithItsDecals` or the linter.
 - **A room kind:** a `siteRoom`, then add its id to the generator's `rooms` (or a building type's).
 - **A hand-mapped room:** map it in the editor and save it under `Resources/Maps/_CF/Dungeon/`, then add a stock `dungeonRoom` prototype with its `size`, `atlas` and `offset`, tagged `CFDungeonPrefab` (dungeons) or `CFCryptPrefab` (crypts). Each is used at `prefabChance`, at most `maxPrefabs` per site, centred in a room big enough. Nothing is set out in it, and any tile it leaves empty or puts something on is kept free of encounters and crates.
 - **A new generator:** a `CFSiteGenerator` subclass with its data, a pure shaper that fills a `CFSiteShape`, and a case in `CFAdventureSiteSystem.Shape`.
 
+## Sky ruins
+
+Floating ruins scattered round the Sky Station at round start. Each is a grid saved under `Resources/Maps/_CF/Ruins/` (`sky_cave.yml`, `sky_crypt.yml`, `sky_village.yml`), listed in the `ruins` group of the station's `GridSpawn` (`Prototypes/_CF/Maps/skystation.yml`, `minCount` 2, `maxCount` 3, `stationGrid: false`). Stock grid spawning puts each beside the island as it would a shuttle.
+
+- **Making one:** `cf_saveruin <site> <party level> <seed> <file>` (`CFSaveRuinCommand`, mapping permission) builds an `adventureSite` with `CFAdventureSiteSystem.BuildRuin` on a paused map without map init, and saves the grid to user data as a pre-init grid file. Copy it into `Ruins/` and add it to the group. The sites made for it are small: `SkyRuinCave`, `SkyRuinCrypt` and `SkyRuinVillage` in `sites.yml`.
+- **What `BuildRuin` adds:** the way in faces east, a ragged rim of `CFFloorDirt` up to 5 tiles past the site's bounds (`Island`), with notches of sky that have island on three sides filled in, the site's decals over the rim as well as the site, a `Shuttle`, `CFIslandCliffs`, and `Gravity` with `inherent: True`.
+- **Gravity must be inherent.** Stock's `GravitySystem` refreshes a grid's gravity as the component starts, and turns it off unless a gravity generator stands on the grid or it is `inherent`. The sky map has no gravity of its own, so a ruin without it left everyone on it weightless. The three ruins saved on 2 December 2026 had this, fixed by hand in their files on 3 December.
+- **The saved ruins, as of 3 December 2026:** `sky_crypt.yml` and `sky_cave.yml` were built again with `BuildRuin` from a throwaway test, at party level 2 and seed 7 (the crypt's old seed; the cave's was not kept, so its layout changed), for their roofs, decals and filled notches. `sky_village.yml` was loaded without map init, given a `RoofComponent` in place of its `ImplicitRoof`, and saved again, keeping the decals it was given that morning (`Village`, 346). A new ruin from `cf_saveruin` gets all of this by itself.
+- **Monsters:** mobs are never saved in a map, so each becomes a `CFRuinMonsterSpawner` (a `ConditionalSpawner` naming it) that brings it back when the ruin loads.
+- **The cliff round the rim:** `CFIslandCliffs` on any grid makes `CFIslandCliffsSystem` set CP14's dirt cliff round it at map init: on each sky tile beside the island, an inner corner (`CFIslandCliffInnerCorner`) where the island is on two sides at right angles, otherwise a straight piece (`CFIslandCliff`) for each side it is on, and an outer corner (`CFIslandCliffOuterCorner`) where it only touches at a corner. A piece cannot stand on sky, so it is anchored on the island tile beside it and its sprite is offset one tile out; the offset turns with the piece. Pieces have no physics, so walking off the edge is as before. The mapping editor runs no map init, so it shows no cliffs. The sprite's south face is the drop from high ground to its north, and the piece belongs on the low side: `island_cliffs.yml` says which side the island is on for each, unrotated.
+
 ## Testing
 
 - Pure shaper tests, no game: `CFCaveShaperTest`, `CFRoomsShaperTest`, `CFHouseShaperTest`, `CFForestShaperTest`. They check over many seeds that every free tile can be reached from every other (walkable plus crossable, less taken), and what each layout promises. They build `siteRoom` kinds in code with RA0039 off.
-- Real sites: `CFAdventureSiteTest` (treasure adds up, caves dressed, dungeons, crypts, villages and forests furnished, a stamped room) and `CFAirshipVoyageTest`.
+- Real sites: `CFAdventureSiteTest` (treasure adds up, caves dressed, dungeons, crypts, villages and forests furnished, a stamped room, sky ruins: built, loaded, gravity, and every rim piece drawn on sky beside the island; each decorated site has its decals, all from its set and on tiles they may go on; a cave, dungeon and crypt are roofed over their floor and walls and a village is not, `ADarkSiteIsRoofedOver`; a saved ruin has its own roof and daylight on its rim) and `CFAirshipVoyageTest`.
 - To look at a layout, a throwaway test can print a site as text: tiles and entities by prototype, one character each. Remove it afterwards.
 
 ## Left out
 
-- Caves, dungeons and crypts stand under open sky on a planet, so they are as bright as the planet. No ceiling.
+- A site's roof is only darkness: nothing is drawn over a cave or dungeon, so from the ground round it its walls are seen unlit.
 - No hand-mapped rooms exist yet.
 - Cliff pieces were turned from their sprite sheet alone: the face is south, and `end_left` and `end_right` may be the wrong way round.
 - Monsters may walk out of a building or clearing before the party arrives.
+- Decals do not go under or round furniture by choice: a layer with no `tiles` covers every walkable tile, inside a cave room too. Dungeons and crypts have none. Decals on a planet's own ground outside a site come from its biome, not from here.
 - No multi-floor generated site, no swimming, no sealing the core until the last encounter falls.
+- Sky ruins: the village keeps its one-tile notches, where two or three cliff pieces crowd one tile. The cliff is one tile deep, and nothing shows the island's underside beyond it. The Sky Station's own island has no `CFIslandCliffs` yet.
