@@ -1,0 +1,112 @@
+# Decals strewn over a generated site once it is laid (CFAdventureSiteSystem.Decorate), named by an adventureSite's
+# decals. Each layer is rolled for every free tile of the site, on the tiles it lists (any free tile when it lists
+# none), with a chance per tile. A layer with a clumpFrequency only goes where noise is above its clumpThreshold, so
+# it comes in patches: a smaller frequency makes larger patches.
+# Decals: stock (Grass*, Bush*, Flowers*, Basalt*, grasssnow*), CP14's (CFFloraGrass*, CFGrassBushes*, CFFloraRock*) and
+# CrystallEdge's (CFFloraRockMoss*, the autumn ones), in _CF/Decals/nature_ce.yml.
+
+# A green wood: grass everywhere on the grass, bushes and small trees in thickets, flowers in patches, mossy rocks,
+# a few fallen leaves, and pebbles over all the open ground.
+- type: siteDecals
+  id: Forest
+  layers:
+  - decals: [ CFFloraGrass1, CFFloraGrass2, CFFloraGrass3, CFFloraGrass4, CFFloraGrass5, CFFloraGrass6, CFFloraGrass7,
+      CFFloraGrass8, CFFloraGrass9, CFFloraGrass10, CFFloraGrass11, CFFloraGrass12, CFFloraGrass13, CFFloraGrass14,
+      Grassd1, Grassd2, Grassd3, Grasse1, Grasse2, Grasse3 ]
+    chance: 0.35
+    tiles: &grass [ CFFloorGrass, CFFloorGrassLight, CFFloorGrassTall ]
+  - decals: [ CFGrassBushes1, CFGrassBushes2, CFGrassBushes3, CFGrassBushes4, CFGrassBushes5, CFGrassBushes6,
+      CFGrassBushes7, CFGrassBushes8, CFGrassBushes9 ]
+    chance: 0.3
+    tiles: *grass
+    clumpFrequency: 0.08
+    clumpThreshold: 0.1
+  - decals: [ Bushb1, Bushb2, Bushb3, Bushc1, Bushc2, Bushc3, Bushi1, Bushi2, Bushi3, Bushi4, Bushk1, Bushk2, Bushk3,
+      Bushl1, Bushl2, Bushl3, Bushl4, Bushm1, Bushm2, Bushm3, Bushm4, Bushn1 ]
+    chance: 0.08
+    tiles: *grass
+    clumpFrequency: 0.06
+    clumpThreshold: 0.2
+  - decals: [ Flowersbr1, Flowersbr2, Flowersbr3, Flowerspv1, Flowerspv2, Flowerspv3, Flowersy1, Flowersy2, Flowersy3,
+      Flowersy4 ]
+    chance: 0.35
+    tiles: *grass
+    clumpFrequency: 0.1
+    clumpThreshold: 0.45
+  - decals: [ CFFloraRock01, CFFloraRock02, CFFloraRock03, CFFloraRock04, CFFloraRock05, CFFloraRockMoss1,
+      CFFloraRockMoss2, CFFloraRockMoss3, CFFloraRockMoss4, CFFloraRockMoss5 ]
+    chance: 0.015
+    tiles: *grass
+  - decals: [ CFFloraGrassAutumn10, CFFloraGrassAutumn11, CFFloraGrassAutumn12, CFFloraGrassAutumn13,
+      CFFloraGrassAutumn14 ]
+    chance: 0.15
+    tiles: *grass
+    clumpFrequency: 0.12
+    clumpThreshold: 0.5
+  - decals: &basalt [ Basalt1, Basalt2, Basalt3, Basalt4, Basalt5, Basalt6, Basalt7, Basalt8, Basalt9 ]
+    chance: 0.04
+    tiles: [ CFFloorGrass, CFFloorGrassLight, CFFloorGrassTall, CFFloorDirt, CFFloorSnow, CFFloorSnowDeep ]
+
+# The same wood under snow: frosted grass and bushes, and pebbles.
+- type: siteDecals
+  id: SnowForest
+  layers:
+  - decals: [ grasssnow01, grasssnow02, grasssnow03, grasssnow04, grasssnow05, grasssnow06, grasssnow07, grasssnow08,
+      grasssnow09, grasssnow10, grasssnow11, grasssnow12, grasssnow13, grasssnowa1, grasssnowa2, grasssnowa3,
+      grasssnowb1, grasssnowb2, grasssnowb3, grasssnowc1, grasssnowc2, grasssnowc3 ]
+    chance: 0.2
+    tiles: &snow [ CFFloorSnow, CFFloorSnowDeep ]
+  - decals: [ bushsnowa1, bushsnowa2, bushsnowa3, bushsnowb1, bushsnowb2, bushsnowb3 ]
+    chance: 0.25
+    tiles: *snow
+    clumpFrequency: 0.08
+    clumpThreshold: 0.2
+  - decals: *basalt
+    chance: 0.04
+    tiles: [ CFFloorSnow, CFFloorSnowDeep, CFFloorDirt, CFFloorIce ]
+
+# A ruined village: grass and weeds where the gardens were, bushes and saplings come up through it, flowers run wild,
+# and stones over the yards and the cobbles. Nothing inside the buildings.
+- type: siteDecals
+  id: Village
+  layers:
+  - decals: [ CFFloraGrass1, CFFloraGrass2, CFFloraGrass3, CFFloraGrass4, CFFloraGrass5, CFFloraGrass6, CFFloraGrass7,
+      CFFloraGrass8, CFFloraGrass9, CFFloraGrass10, CFFloraGrass11, CFFloraGrass12, CFFloraGrass13, CFFloraGrass14,
+      Grassd1, Grassd2, Grassd3, Grasse1, Grasse2, Grasse3 ]
+    chance: 0.3
+    tiles: *grass
+  - decals: [ CFGrassBushes1, CFGrassBushes2, CFGrassBushes3, CFGrassBushes4, CFGrassBushes5, CFGrassBushes6,
+      CFGrassBushes7, CFGrassBushes8, CFGrassBushes9 ]
+    chance: 0.2
+    tiles: *grass
+    clumpFrequency: 0.1
+    clumpThreshold: 0.2
+  - decals: [ Bushb1, Bushb2, Bushb3, Bushc1, Bushc2, Bushc3, Bushi1, Bushi2, Bushi3, Bushi4, Bushk1, Bushk2, Bushk3,
+      Bushl1, Bushl2, Bushl3, Bushl4, Bushm1, Bushm2, Bushm3, Bushm4, Bushn1 ]
+    chance: 0.04
+    tiles: *grass
+  - decals: [ Flowersbr1, Flowersbr2, Flowersbr3, Flowerspv1, Flowerspv2, Flowerspv3, Flowersy1, Flowersy2, Flowersy3,
+      Flowersy4 ]
+    chance: 0.3
+    tiles: *grass
+    clumpFrequency: 0.12
+    clumpThreshold: 0.4
+  - decals: [ CFFloraRock01, CFFloraRock02, CFFloraRock03, CFFloraRock04, CFFloraRock05, CFFloraRockMoss1,
+      CFFloraRockMoss2, CFFloraRockMoss3, CFFloraRockMoss4, CFFloraRockMoss5 ]
+    chance: 0.01
+    tiles: *grass
+  # Weeds pushing up between the cobbles.
+  - decals: [ Grassd1, Grassd2, Grassd3, Grasse1, Grasse2, Grasse3 ]
+    chance: 0.05
+    tiles: [ CFFloorCobblestone ]
+  - decals: *basalt
+    chance: 0.06
+    tiles: [ CFFloorGrass, CFFloorGrassLight, CFFloorGrassTall, CFFloorDirt, CFFloorCobblestone, CFFloorSnow,
+      CFFloorSnowDeep ]
+
+# A cave: loose stones on the floor.
+- type: siteDecals
+  id: Cave
+  layers:
+  - decals: *basalt
+    chance: 0.08

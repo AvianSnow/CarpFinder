@@ -4,14 +4,29 @@ meta:
   engineVersion: 295.0.2
   forkId: ""
   forkVersion: ""
-  time: 12/02/2026 13:20:02
-  entityCount: 450
+  time: 12/03/2026 09:13:14
+  entityCount: 465
 maps: []
 grids:
 - 1
 orphans:
 - 1
-nullspace: []
+nullspace:
+- 451
+- 452
+- 453
+- 454
+- 455
+- 456
+- 457
+- 458
+- 459
+- 460
+- 461
+- 462
+- 463
+- 464
+- 465
 tilemap:
   0: Space
   3: CFFloorCobblestone
@@ -108,17 +123,33 @@ entities:
       fixtures: {}
     - type: GridSplitNode
     - type: ChunkContainer
-      chunkEntities: []
+      chunkEntities:
+      - 451
+      - 452
+      - 453
+      - 454
+      - 455
+      - 456
+      - 457
+      - 458
+      - 459
+      - 460
+      - 461
+      - 462
+      - 463
+      - 464
+      - 465
     - type: OccluderTree
     - type: SpreaderGrid
     - type: Shuttle
       dampingModifier: 0.25
-    - type: ImplicitRoof
     - type: GridPathfinding
     - type: Gravity
+      inherent: True
       gravityShakeSound: !type:SoundPathSpecifier
         path: /Audio/Effects/alert.ogg
       enabled: True
+    - type: CFIslandCliffs
     - type: TileHistory
       chunkHistory: {}
     - type: GridAtmosphere
@@ -128,175 +159,177 @@ entities:
     - type: GasTileOverlay
     - type: ExplosionAirtightGrid
     - type: RadiationGridResistance
+    - type: Roof
+      data: {}
 - proto: CFArtPaintingCandle
   entities:
-  - uid: 438
+  - uid: 3
     components:
     - type: Transform
-      parent: 435
+      parent: 2
     - type: Physics
       canCollide: False
 - proto: CFArtPaintingEzik
   entities:
-  - uid: 436
+  - uid: 4
     components:
     - type: Transform
-      parent: 435
+      parent: 2
     - type: Physics
       canCollide: False
 - proto: CFArtPaintingGnome
   entities:
-  - uid: 437
+  - uid: 5
     components:
     - type: Transform
-      parent: 435
+      parent: 2
     - type: Physics
       canCollide: False
 - proto: CFArtPaintingLootgob
   entities:
-  - uid: 446
+  - uid: 8
     components:
     - type: Transform
-      parent: 444
+      parent: 7
     - type: Physics
       canCollide: False
 - proto: CFBaseBoneRemains
   entities:
-  - uid: 148
+  - uid: 13
     components:
     - type: Transform
       parent: 1
       pos: 5.5,13.5
 - proto: CFBenchWood
   entities:
-  - uid: 140
+  - uid: 14
     components:
     - type: Transform
       parent: 1
       pos: 8.5,6.5
-  - uid: 141
+  - uid: 15
     components:
     - type: Transform
       parent: 1
       pos: 9.5,6.5
-  - uid: 142
+  - uid: 16
     components:
     - type: Transform
       parent: 1
       pos: 8.5,4.5
 - proto: CFBookshelfWoodenFilled
   entities:
-  - uid: 322
+  - uid: 17
     components:
     - type: Transform
       parent: 1
       pos: -8.5,-3.5
 - proto: CFBottledLightningLesser
   entities:
-  - uid: 445
+  - uid: 9
     components:
     - type: Transform
-      parent: 444
+      parent: 7
     - type: Physics
       canCollide: False
 - proto: CFBuckler
   entities:
-  - uid: 448
+  - uid: 10
     components:
     - type: Transform
-      parent: 444
+      parent: 7
     - type: Physics
       canCollide: False
 - proto: CFCandelabraIgnited
   entities:
-  - uid: 138
+  - uid: 18
     components:
     - type: Transform
       parent: 1
       pos: 9.5,9.5
-  - uid: 139
+  - uid: 19
     components:
     - type: Transform
       parent: 1
       pos: 10.5,9.5
 - proto: CFCandleIgnited
   entities:
-  - uid: 143
+  - uid: 20
     components:
     - type: Transform
       parent: 1
       pos: 11.5,9.5
-  - uid: 146
+  - uid: 21
     components:
     - type: Transform
       parent: 1
       pos: 5.5,12.5
 - proto: CFCarpetGreen
   entities:
-  - uid: 234
+  - uid: 22
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-7.5
 - proto: CFCarpetRed
   entities:
-  - uid: 323
+  - uid: 23
     components:
     - type: Transform
       parent: 1
       pos: -7.5,-4.5
 - proto: CFChairWooden
   entities:
-  - uid: 230
+  - uid: 24
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-6.5
-  - uid: 231
+  - uid: 25
     components:
     - type: Transform
       parent: 1
       pos: 7.5,-5.5
-  - uid: 232
+  - uid: 26
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-4.5
-  - uid: 320
+  - uid: 27
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-4.5
-  - uid: 321
+  - uid: 28
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-3.5
-  - uid: 410
+  - uid: 29
     components:
     - type: Transform
       parent: 1
       pos: -8.5,6.5
-  - uid: 411
+  - uid: 30
     components:
     - type: Transform
       parent: 1
       pos: -6.5,6.5
-  - uid: 412
+  - uid: 31
     components:
     - type: Transform
       parent: 1
       pos: -7.5,7.5
 - proto: CFCobwebRight1
   entities:
-  - uid: 235
+  - uid: 32
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 324
+  - uid: 33
     components:
     - type: Transform
       parent: 1
@@ -305,33 +338,33 @@ entities:
       fixtures: {}
 - proto: CFFloraTreeDead
   entities:
-  - uid: 416
+  - uid: 34
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-14.5
-  - uid: 417
+  - uid: 35
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-12.5
 - proto: CFFloraTreeDeadSmall
   entities:
-  - uid: 415
+  - uid: 36
     components:
     - type: Transform
       parent: 1
       pos: -11.5,-15.5
 - proto: CFGoldCoin1
   entities:
-  - uid: 433
+  - uid: 37
     components:
     - type: Transform
       parent: 1
       pos: 8.5,12.5
     - type: Stack
       count: 5
-  - uid: 442
+  - uid: 38
     components:
     - type: Transform
       parent: 1
@@ -340,1168 +373,1168 @@ entities:
       count: 7
 - proto: CFHealingPotionMinor
   entities:
-  - uid: 447
+  - uid: 11
     components:
     - type: Transform
-      parent: 444
+      parent: 7
     - type: Physics
       canCollide: False
 - proto: CFHighBush
   entities:
-  - uid: 418
+  - uid: 39
     components:
     - type: Transform
       parent: 1
       pos: -16.5,-16.5
-  - uid: 419
+  - uid: 40
     components:
     - type: Transform
       parent: 1
       pos: -16.5,7.5
-  - uid: 420
+  - uid: 41
     components:
     - type: Transform
       parent: 1
       pos: -13.5,7.5
-  - uid: 421
+  - uid: 42
     components:
     - type: Transform
       parent: 1
       pos: -9.5,15.5
-  - uid: 422
+  - uid: 43
     components:
     - type: Transform
       parent: 1
       pos: -8.5,12.5
-  - uid: 423
+  - uid: 44
     components:
     - type: Transform
       parent: 1
       pos: -8.5,14.5
-  - uid: 424
+  - uid: 45
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-15.5
-  - uid: 425
+  - uid: 46
     components:
     - type: Transform
       parent: 1
       pos: -3.5,13.5
-  - uid: 426
+  - uid: 47
     components:
     - type: Transform
       parent: 1
       pos: -2.5,15.5
-  - uid: 427
+  - uid: 48
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-13.5
-  - uid: 428
+  - uid: 49
     components:
     - type: Transform
       parent: 1
       pos: 7.5,-14.5
-  - uid: 429
+  - uid: 50
     components:
     - type: Transform
       parent: 1
       pos: 13.5,-15.5
-  - uid: 430
+  - uid: 51
     components:
     - type: Transform
       parent: 1
       pos: 15.5,-9.5
 - proto: CFIronDoor
   entities:
-  - uid: 2
+  - uid: 52
     components:
     - type: Transform
       parent: 1
       pos: 6.5,10.5
 - proto: CFLargeWoodenCrate
   entities:
-  - uid: 435
+  - uid: 2
     components:
     - type: Transform
       parent: 1
       pos: 10.5,12.5
     - type: Storage
       storedItems:
-        436:
+        4:
           position: 0,0
           _rotation: South
-        437:
+        5:
           position: 1,0
           _rotation: South
-        438:
+        3:
           position: 2,0
           _rotation: South
-        439:
+        6:
           position: 3,0
           _rotation: South
     - type: ContainerContainer
       containers:
         storagebase: !type:Container
           ents:
-          - 436
-          - 437
-          - 438
-          - 439
+          - 4
+          - 5
+          - 3
+          - 6
           showEnts: False
           occludes: True
-  - uid: 444
+  - uid: 7
     components:
     - type: Transform
       parent: 1
       pos: -4.5,-7.5
     - type: Storage
       storedItems:
-        445:
+        9:
           position: 0,0
           _rotation: South
-        446:
+        8:
           position: 1,0
           _rotation: South
-        447:
+        11:
           position: 2,0
           _rotation: South
-        448:
+        10:
           position: 3,0
           _rotation: South
-        449:
+        12:
           position: 7,0
           _rotation: South
     - type: ContainerContainer
       containers:
         storagebase: !type:Container
           ents:
-          - 445
-          - 446
-          - 447
-          - 448
-          - 449
+          - 9
+          - 8
+          - 11
+          - 10
+          - 12
           showEnts: False
           occludes: True
 - proto: CFRoofStone
   entities:
-  - uid: 45
+  - uid: 53
     components:
     - type: Transform
       parent: 1
       pos: 4.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 46
+  - uid: 54
     components:
     - type: Transform
       parent: 1
       pos: 4.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 47
+  - uid: 55
     components:
     - type: Transform
       parent: 1
       pos: 4.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 48
+  - uid: 56
     components:
     - type: Transform
       parent: 1
       pos: 4.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 49
+  - uid: 57
     components:
     - type: Transform
       parent: 1
       pos: 4.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 50
+  - uid: 58
     components:
     - type: Transform
       parent: 1
       pos: 4.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 51
+  - uid: 59
     components:
     - type: Transform
       parent: 1
       pos: 4.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 52
+  - uid: 60
     components:
     - type: Transform
       parent: 1
       pos: 4.5,10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 53
+  - uid: 61
     components:
     - type: Transform
       parent: 1
       pos: 4.5,11.5
     - type: Fixtures
       fixtures: {}
-  - uid: 54
+  - uid: 62
     components:
     - type: Transform
       parent: 1
       pos: 4.5,12.5
     - type: Fixtures
       fixtures: {}
-  - uid: 55
+  - uid: 63
     components:
     - type: Transform
       parent: 1
       pos: 4.5,14.5
     - type: Fixtures
       fixtures: {}
-  - uid: 56
+  - uid: 64
     components:
     - type: Transform
       parent: 1
       pos: 5.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 57
+  - uid: 65
     components:
     - type: Transform
       parent: 1
       pos: 5.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 58
+  - uid: 66
     components:
     - type: Transform
       parent: 1
       pos: 5.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 59
+  - uid: 67
     components:
     - type: Transform
       parent: 1
       pos: 5.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 60
+  - uid: 68
     components:
     - type: Transform
       parent: 1
       pos: 5.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 61
+  - uid: 69
     components:
     - type: Transform
       parent: 1
       pos: 5.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 62
+  - uid: 70
     components:
     - type: Transform
       parent: 1
       pos: 5.5,11.5
     - type: Fixtures
       fixtures: {}
-  - uid: 63
+  - uid: 71
     components:
     - type: Transform
       parent: 1
       pos: 5.5,12.5
     - type: Fixtures
       fixtures: {}
-  - uid: 64
+  - uid: 72
     components:
     - type: Transform
       parent: 1
       pos: 5.5,13.5
     - type: Fixtures
       fixtures: {}
-  - uid: 65
+  - uid: 73
     components:
     - type: Transform
       parent: 1
       pos: 5.5,14.5
     - type: Fixtures
       fixtures: {}
-  - uid: 66
+  - uid: 74
     components:
     - type: Transform
       parent: 1
       pos: 6.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 67
+  - uid: 75
     components:
     - type: Transform
       parent: 1
       pos: 6.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 68
+  - uid: 76
     components:
     - type: Transform
       parent: 1
       pos: 6.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 69
+  - uid: 77
     components:
     - type: Transform
       parent: 1
       pos: 6.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 70
+  - uid: 78
     components:
     - type: Transform
       parent: 1
       pos: 6.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 71
+  - uid: 79
     components:
     - type: Transform
       parent: 1
       pos: 6.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 72
+  - uid: 80
     components:
     - type: Transform
       parent: 1
       pos: 6.5,10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 73
+  - uid: 81
     components:
     - type: Transform
       parent: 1
       pos: 6.5,11.5
     - type: Fixtures
       fixtures: {}
-  - uid: 74
+  - uid: 82
     components:
     - type: Transform
       parent: 1
       pos: 7.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 75
+  - uid: 83
     components:
     - type: Transform
       parent: 1
       pos: 7.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 76
+  - uid: 84
     components:
     - type: Transform
       parent: 1
       pos: 7.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 77
+  - uid: 85
     components:
     - type: Transform
       parent: 1
       pos: 7.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 78
+  - uid: 86
     components:
     - type: Transform
       parent: 1
       pos: 7.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 79
+  - uid: 87
     components:
     - type: Transform
       parent: 1
       pos: 7.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 80
+  - uid: 88
     components:
     - type: Transform
       parent: 1
       pos: 7.5,10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 81
+  - uid: 89
     components:
     - type: Transform
       parent: 1
       pos: 7.5,11.5
     - type: Fixtures
       fixtures: {}
-  - uid: 82
+  - uid: 90
     components:
     - type: Transform
       parent: 1
       pos: 7.5,12.5
     - type: Fixtures
       fixtures: {}
-  - uid: 83
+  - uid: 91
     components:
     - type: Transform
       parent: 1
       pos: 7.5,13.5
     - type: Fixtures
       fixtures: {}
-  - uid: 84
+  - uid: 92
     components:
     - type: Transform
       parent: 1
       pos: 8.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 85
+  - uid: 93
     components:
     - type: Transform
       parent: 1
       pos: 8.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 86
+  - uid: 94
     components:
     - type: Transform
       parent: 1
       pos: 8.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 87
+  - uid: 95
     components:
     - type: Transform
       parent: 1
       pos: 8.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 88
+  - uid: 96
     components:
     - type: Transform
       parent: 1
       pos: 8.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 89
+  - uid: 97
     components:
     - type: Transform
       parent: 1
       pos: 8.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 90
+  - uid: 98
     components:
     - type: Transform
       parent: 1
       pos: 8.5,11.5
     - type: Fixtures
       fixtures: {}
-  - uid: 91
+  - uid: 99
     components:
     - type: Transform
       parent: 1
       pos: 8.5,12.5
     - type: Fixtures
       fixtures: {}
-  - uid: 92
+  - uid: 100
     components:
     - type: Transform
       parent: 1
       pos: 8.5,13.5
     - type: Fixtures
       fixtures: {}
-  - uid: 93
+  - uid: 101
     components:
     - type: Transform
       parent: 1
       pos: 8.5,14.5
     - type: Fixtures
       fixtures: {}
-  - uid: 94
+  - uid: 102
     components:
     - type: Transform
       parent: 1
       pos: 9.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 95
+  - uid: 103
     components:
     - type: Transform
       parent: 1
       pos: 9.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 96
+  - uid: 104
     components:
     - type: Transform
       parent: 1
       pos: 9.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 97
+  - uid: 105
     components:
     - type: Transform
       parent: 1
       pos: 9.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 98
+  - uid: 106
     components:
     - type: Transform
       parent: 1
       pos: 9.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 99
+  - uid: 107
     components:
     - type: Transform
       parent: 1
       pos: 9.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 100
+  - uid: 108
     components:
     - type: Transform
       parent: 1
       pos: 9.5,10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 101
+  - uid: 109
     components:
     - type: Transform
       parent: 1
       pos: 9.5,11.5
     - type: Fixtures
       fixtures: {}
-  - uid: 102
+  - uid: 110
     components:
     - type: Transform
       parent: 1
       pos: 9.5,12.5
     - type: Fixtures
       fixtures: {}
-  - uid: 103
+  - uid: 111
     components:
     - type: Transform
       parent: 1
       pos: 9.5,13.5
     - type: Fixtures
       fixtures: {}
-  - uid: 104
+  - uid: 112
     components:
     - type: Transform
       parent: 1
       pos: 9.5,14.5
     - type: Fixtures
       fixtures: {}
-  - uid: 105
+  - uid: 113
     components:
     - type: Transform
       parent: 1
       pos: 10.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 106
+  - uid: 114
     components:
     - type: Transform
       parent: 1
       pos: 10.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 107
+  - uid: 115
     components:
     - type: Transform
       parent: 1
       pos: 10.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 108
+  - uid: 116
     components:
     - type: Transform
       parent: 1
       pos: 10.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 109
+  - uid: 117
     components:
     - type: Transform
       parent: 1
       pos: 10.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 110
+  - uid: 118
     components:
     - type: Transform
       parent: 1
       pos: 10.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 111
+  - uid: 119
     components:
     - type: Transform
       parent: 1
       pos: 10.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 112
+  - uid: 120
     components:
     - type: Transform
       parent: 1
       pos: 10.5,10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 113
+  - uid: 121
     components:
     - type: Transform
       parent: 1
       pos: 10.5,11.5
     - type: Fixtures
       fixtures: {}
-  - uid: 114
+  - uid: 122
     components:
     - type: Transform
       parent: 1
       pos: 10.5,13.5
     - type: Fixtures
       fixtures: {}
-  - uid: 115
+  - uid: 123
     components:
     - type: Transform
       parent: 1
       pos: 10.5,14.5
     - type: Fixtures
       fixtures: {}
-  - uid: 116
+  - uid: 124
     components:
     - type: Transform
       parent: 1
       pos: 11.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 117
+  - uid: 125
     components:
     - type: Transform
       parent: 1
       pos: 11.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 118
+  - uid: 126
     components:
     - type: Transform
       parent: 1
       pos: 11.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 119
+  - uid: 127
     components:
     - type: Transform
       parent: 1
       pos: 11.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 120
+  - uid: 128
     components:
     - type: Transform
       parent: 1
       pos: 11.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 121
+  - uid: 129
     components:
     - type: Transform
       parent: 1
       pos: 11.5,10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 122
+  - uid: 130
     components:
     - type: Transform
       parent: 1
       pos: 11.5,11.5
     - type: Fixtures
       fixtures: {}
-  - uid: 123
+  - uid: 131
     components:
     - type: Transform
       parent: 1
       pos: 11.5,12.5
     - type: Fixtures
       fixtures: {}
-  - uid: 124
+  - uid: 132
     components:
     - type: Transform
       parent: 1
       pos: 11.5,13.5
     - type: Fixtures
       fixtures: {}
-  - uid: 125
+  - uid: 133
     components:
     - type: Transform
       parent: 1
       pos: 11.5,14.5
     - type: Fixtures
       fixtures: {}
-  - uid: 126
+  - uid: 134
     components:
     - type: Transform
       parent: 1
       pos: 12.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 127
+  - uid: 135
     components:
     - type: Transform
       parent: 1
       pos: 12.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 128
+  - uid: 136
     components:
     - type: Transform
       parent: 1
       pos: 12.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 129
+  - uid: 137
     components:
     - type: Transform
       parent: 1
       pos: 12.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 130
+  - uid: 138
     components:
     - type: Transform
       parent: 1
       pos: 12.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 131
+  - uid: 139
     components:
     - type: Transform
       parent: 1
       pos: 12.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 132
+  - uid: 140
     components:
     - type: Transform
       parent: 1
       pos: 12.5,10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 133
+  - uid: 141
     components:
     - type: Transform
       parent: 1
       pos: 12.5,11.5
     - type: Fixtures
       fixtures: {}
-  - uid: 134
+  - uid: 142
     components:
     - type: Transform
       parent: 1
       pos: 12.5,12.5
     - type: Fixtures
       fixtures: {}
-  - uid: 135
+  - uid: 143
     components:
     - type: Transform
       parent: 1
       pos: 12.5,13.5
     - type: Fixtures
       fixtures: {}
-  - uid: 136
+  - uid: 144
     components:
     - type: Transform
       parent: 1
       pos: 12.5,14.5
     - type: Fixtures
       fixtures: {}
-  - uid: 175
+  - uid: 145
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 176
+  - uid: 146
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 177
+  - uid: 147
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 178
+  - uid: 148
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 179
+  - uid: 149
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 180
+  - uid: 150
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 181
+  - uid: 151
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 182
+  - uid: 152
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-1.5
     - type: Fixtures
       fixtures: {}
-  - uid: 183
+  - uid: 153
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 184
+  - uid: 154
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 185
+  - uid: 155
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 186
+  - uid: 156
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 187
+  - uid: 157
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 188
+  - uid: 158
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 189
+  - uid: 159
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-1.5
     - type: Fixtures
       fixtures: {}
-  - uid: 190
+  - uid: 160
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 191
+  - uid: 161
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 192
+  - uid: 162
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 193
+  - uid: 163
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 194
+  - uid: 164
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 195
+  - uid: 165
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 196
+  - uid: 166
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-1.5
     - type: Fixtures
       fixtures: {}
-  - uid: 197
+  - uid: 167
     components:
     - type: Transform
       parent: 1
       pos: 7.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 198
+  - uid: 168
     components:
     - type: Transform
       parent: 1
       pos: 7.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 199
+  - uid: 169
     components:
     - type: Transform
       parent: 1
       pos: 7.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 200
+  - uid: 170
     components:
     - type: Transform
       parent: 1
       pos: 7.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 201
+  - uid: 171
     components:
     - type: Transform
       parent: 1
       pos: 7.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 202
+  - uid: 172
     components:
     - type: Transform
       parent: 1
       pos: 7.5,-2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 203
+  - uid: 173
     components:
     - type: Transform
       parent: 1
       pos: 7.5,-1.5
     - type: Fixtures
       fixtures: {}
-  - uid: 204
+  - uid: 174
     components:
     - type: Transform
       parent: 1
       pos: 8.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 205
+  - uid: 175
     components:
     - type: Transform
       parent: 1
       pos: 8.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 206
+  - uid: 176
     components:
     - type: Transform
       parent: 1
       pos: 8.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 207
+  - uid: 177
     components:
     - type: Transform
       parent: 1
       pos: 8.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 208
+  - uid: 178
     components:
     - type: Transform
       parent: 1
       pos: 8.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 209
+  - uid: 179
     components:
     - type: Transform
       parent: 1
       pos: 8.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 210
+  - uid: 180
     components:
     - type: Transform
       parent: 1
       pos: 8.5,-2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 211
+  - uid: 181
     components:
     - type: Transform
       parent: 1
       pos: 8.5,-1.5
     - type: Fixtures
       fixtures: {}
-  - uid: 212
+  - uid: 182
     components:
     - type: Transform
       parent: 1
       pos: 9.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 213
+  - uid: 183
     components:
     - type: Transform
       parent: 1
       pos: 9.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 214
+  - uid: 184
     components:
     - type: Transform
       parent: 1
       pos: 9.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 215
+  - uid: 185
     components:
     - type: Transform
       parent: 1
       pos: 9.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 216
+  - uid: 186
     components:
     - type: Transform
       parent: 1
       pos: 9.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 217
+  - uid: 187
     components:
     - type: Transform
       parent: 1
       pos: 9.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 218
+  - uid: 188
     components:
     - type: Transform
       parent: 1
       pos: 9.5,-2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 219
+  - uid: 189
     components:
     - type: Transform
       parent: 1
       pos: 9.5,-1.5
     - type: Fixtures
       fixtures: {}
-  - uid: 220
+  - uid: 190
     components:
     - type: Transform
       parent: 1
       pos: 10.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 221
+  - uid: 191
     components:
     - type: Transform
       parent: 1
       pos: 10.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 222
+  - uid: 192
     components:
     - type: Transform
       parent: 1
       pos: 10.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 223
+  - uid: 193
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 224
+  - uid: 194
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 225
+  - uid: 195
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 226
+  - uid: 196
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 227
+  - uid: 197
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 228
+  - uid: 198
     components:
     - type: Transform
       parent: 1
@@ -1510,749 +1543,749 @@ entities:
       fixtures: {}
 - proto: CFRoofWooden
   entities:
-  - uid: 267
+  - uid: 199
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 268
+  - uid: 200
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 269
+  - uid: 201
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 270
+  - uid: 202
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 271
+  - uid: 203
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 272
+  - uid: 204
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 273
+  - uid: 205
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-1.5
     - type: Fixtures
       fixtures: {}
-  - uid: 274
+  - uid: 206
     components:
     - type: Transform
       parent: 1
       pos: -8.5,-10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 275
+  - uid: 207
     components:
     - type: Transform
       parent: 1
       pos: -8.5,-9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 276
+  - uid: 208
     components:
     - type: Transform
       parent: 1
       pos: -8.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 277
+  - uid: 209
     components:
     - type: Transform
       parent: 1
       pos: -8.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 278
+  - uid: 210
     components:
     - type: Transform
       parent: 1
       pos: -8.5,-2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 279
+  - uid: 211
     components:
     - type: Transform
       parent: 1
       pos: -7.5,-10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 280
+  - uid: 212
     components:
     - type: Transform
       parent: 1
       pos: -7.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 281
+  - uid: 213
     components:
     - type: Transform
       parent: 1
       pos: -7.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 282
+  - uid: 214
     components:
     - type: Transform
       parent: 1
       pos: -7.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 283
+  - uid: 215
     components:
     - type: Transform
       parent: 1
       pos: -7.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 284
+  - uid: 216
     components:
     - type: Transform
       parent: 1
       pos: -7.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 285
+  - uid: 217
     components:
     - type: Transform
       parent: 1
       pos: -7.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 286
+  - uid: 218
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 287
+  - uid: 219
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 288
+  - uid: 220
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 289
+  - uid: 221
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 290
+  - uid: 222
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 291
+  - uid: 223
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 292
+  - uid: 224
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 293
+  - uid: 225
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 294
+  - uid: 226
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 295
+  - uid: 227
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-1.5
     - type: Fixtures
       fixtures: {}
-  - uid: 296
+  - uid: 228
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-10.5
     - type: Fixtures
       fixtures: {}
-  - uid: 297
+  - uid: 229
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 298
+  - uid: 230
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 299
+  - uid: 231
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 300
+  - uid: 232
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 301
+  - uid: 233
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 302
+  - uid: 234
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 303
+  - uid: 235
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 304
+  - uid: 236
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 305
+  - uid: 237
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-1.5
     - type: Fixtures
       fixtures: {}
-  - uid: 306
+  - uid: 238
     components:
     - type: Transform
       parent: 1
       pos: -4.5,-8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 307
+  - uid: 239
     components:
     - type: Transform
       parent: 1
       pos: -4.5,-7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 308
+  - uid: 240
     components:
     - type: Transform
       parent: 1
       pos: -4.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 309
+  - uid: 241
     components:
     - type: Transform
       parent: 1
       pos: -4.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 310
+  - uid: 242
     components:
     - type: Transform
       parent: 1
       pos: -4.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 311
+  - uid: 243
     components:
     - type: Transform
       parent: 1
       pos: -4.5,-2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 312
+  - uid: 244
     components:
     - type: Transform
       parent: 1
       pos: -4.5,-1.5
     - type: Fixtures
       fixtures: {}
-  - uid: 313
+  - uid: 245
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 314
+  - uid: 246
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 315
+  - uid: 247
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 316
+  - uid: 248
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 317
+  - uid: 249
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 318
+  - uid: 250
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-1.5
     - type: Fixtures
       fixtures: {}
-  - uid: 354
+  - uid: 251
     components:
     - type: Transform
       parent: 1
       pos: -10.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 355
+  - uid: 252
     components:
     - type: Transform
       parent: 1
       pos: -10.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 356
+  - uid: 253
     components:
     - type: Transform
       parent: 1
       pos: -10.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 357
+  - uid: 254
     components:
     - type: Transform
       parent: 1
       pos: -10.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 358
+  - uid: 255
     components:
     - type: Transform
       parent: 1
       pos: -10.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 359
+  - uid: 256
     components:
     - type: Transform
       parent: 1
       pos: -10.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 360
+  - uid: 257
     components:
     - type: Transform
       parent: 1
       pos: -9.5,2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 361
+  - uid: 258
     components:
     - type: Transform
       parent: 1
       pos: -9.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 362
+  - uid: 259
     components:
     - type: Transform
       parent: 1
       pos: -9.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 363
+  - uid: 260
     components:
     - type: Transform
       parent: 1
       pos: -9.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 364
+  - uid: 261
     components:
     - type: Transform
       parent: 1
       pos: -9.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 365
+  - uid: 262
     components:
     - type: Transform
       parent: 1
       pos: -9.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 366
+  - uid: 263
     components:
     - type: Transform
       parent: 1
       pos: -9.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 367
+  - uid: 264
     components:
     - type: Transform
       parent: 1
       pos: -8.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 368
+  - uid: 265
     components:
     - type: Transform
       parent: 1
       pos: -8.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 369
+  - uid: 266
     components:
     - type: Transform
       parent: 1
       pos: -8.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 370
+  - uid: 267
     components:
     - type: Transform
       parent: 1
       pos: -8.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 371
+  - uid: 268
     components:
     - type: Transform
       parent: 1
       pos: -8.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 372
+  - uid: 269
     components:
     - type: Transform
       parent: 1
       pos: -8.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 373
+  - uid: 270
     components:
     - type: Transform
       parent: 1
       pos: -8.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 374
+  - uid: 271
     components:
     - type: Transform
       parent: 1
       pos: -7.5,2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 375
+  - uid: 272
     components:
     - type: Transform
       parent: 1
       pos: -7.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 376
+  - uid: 273
     components:
     - type: Transform
       parent: 1
       pos: -7.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 377
+  - uid: 274
     components:
     - type: Transform
       parent: 1
       pos: -7.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 378
+  - uid: 275
     components:
     - type: Transform
       parent: 1
       pos: -7.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 379
+  - uid: 276
     components:
     - type: Transform
       parent: 1
       pos: -6.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 380
+  - uid: 277
     components:
     - type: Transform
       parent: 1
       pos: -6.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 381
+  - uid: 278
     components:
     - type: Transform
       parent: 1
       pos: -6.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 382
+  - uid: 279
     components:
     - type: Transform
       parent: 1
       pos: -6.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 383
+  - uid: 280
     components:
     - type: Transform
       parent: 1
       pos: -6.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 384
+  - uid: 281
     components:
     - type: Transform
       parent: 1
       pos: -6.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 385
+  - uid: 282
     components:
     - type: Transform
       parent: 1
       pos: -6.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 386
+  - uid: 283
     components:
     - type: Transform
       parent: 1
       pos: -5.5,2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 387
+  - uid: 284
     components:
     - type: Transform
       parent: 1
       pos: -5.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 388
+  - uid: 285
     components:
     - type: Transform
       parent: 1
       pos: -5.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 389
+  - uid: 286
     components:
     - type: Transform
       parent: 1
       pos: -5.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 390
+  - uid: 287
     components:
     - type: Transform
       parent: 1
       pos: -5.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 391
+  - uid: 288
     components:
     - type: Transform
       parent: 1
       pos: -5.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 392
+  - uid: 289
     components:
     - type: Transform
       parent: 1
       pos: -5.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 393
+  - uid: 290
     components:
     - type: Transform
       parent: 1
       pos: -4.5,2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 394
+  - uid: 291
     components:
     - type: Transform
       parent: 1
       pos: -4.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 395
+  - uid: 292
     components:
     - type: Transform
       parent: 1
       pos: -4.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 396
+  - uid: 293
     components:
     - type: Transform
       parent: 1
       pos: -4.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 397
+  - uid: 294
     components:
     - type: Transform
       parent: 1
       pos: -4.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 398
+  - uid: 295
     components:
     - type: Transform
       parent: 1
       pos: -4.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 399
+  - uid: 296
     components:
     - type: Transform
       parent: 1
       pos: -4.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 400
+  - uid: 297
     components:
     - type: Transform
       parent: 1
       pos: -4.5,9.5
     - type: Fixtures
       fixtures: {}
-  - uid: 401
+  - uid: 298
     components:
     - type: Transform
       parent: 1
       pos: -3.5,2.5
     - type: Fixtures
       fixtures: {}
-  - uid: 402
+  - uid: 299
     components:
     - type: Transform
       parent: 1
       pos: -3.5,3.5
     - type: Fixtures
       fixtures: {}
-  - uid: 403
+  - uid: 300
     components:
     - type: Transform
       parent: 1
       pos: -3.5,4.5
     - type: Fixtures
       fixtures: {}
-  - uid: 404
+  - uid: 301
     components:
     - type: Transform
       parent: 1
       pos: -3.5,5.5
     - type: Fixtures
       fixtures: {}
-  - uid: 405
+  - uid: 302
     components:
     - type: Transform
       parent: 1
       pos: -3.5,6.5
     - type: Fixtures
       fixtures: {}
-  - uid: 406
+  - uid: 303
     components:
     - type: Transform
       parent: 1
       pos: -3.5,7.5
     - type: Fixtures
       fixtures: {}
-  - uid: 407
+  - uid: 304
     components:
     - type: Transform
       parent: 1
       pos: -3.5,8.5
     - type: Fixtures
       fixtures: {}
-  - uid: 408
+  - uid: 305
     components:
     - type: Transform
       parent: 1
@@ -2261,7 +2294,7 @@ entities:
       fixtures: {}
 - proto: CFRuinMonsterSpawner
   entities:
-  - uid: 431
+  - uid: 306
     components:
     - type: Transform
       parent: 1
@@ -2269,7 +2302,7 @@ entities:
     - type: ConditionalSpawner
       prototypes:
       - CFMobGiantRat
-  - uid: 432
+  - uid: 307
     components:
     - type: Transform
       parent: 1
@@ -2277,7 +2310,7 @@ entities:
     - type: ConditionalSpawner
       prototypes:
       - CFMobPlagueZombie
-  - uid: 440
+  - uid: 308
     components:
     - type: Transform
       parent: 1
@@ -2285,7 +2318,7 @@ entities:
     - type: ConditionalSpawner
       prototypes:
       - CFMobGiantRat
-  - uid: 441
+  - uid: 309
     components:
     - type: Transform
       parent: 1
@@ -2293,7 +2326,7 @@ entities:
     - type: ConditionalSpawner
       prototypes:
       - CFMobGoblinWarriorRanged
-  - uid: 450
+  - uid: 310
     components:
     - type: Transform
       parent: 1
@@ -2303,758 +2336,1891 @@ entities:
       - CFMobPlagueZombie
 - proto: CFSilverCoin1
   entities:
-  - uid: 434
+  - uid: 6
+    components:
+    - type: Transform
+      parent: 2
+    - type: Stack
+      count: 3
+    - type: Physics
+      canCollide: False
+  - uid: 12
+    components:
+    - type: Transform
+      parent: 7
+    - type: Stack
+      count: 3
+    - type: Physics
+      canCollide: False
+  - uid: 311
     components:
     - type: Transform
       parent: 1
       pos: 8.5,12.5
     - type: Stack
       count: 2
-  - uid: 439
-    components:
-    - type: Transform
-      parent: 435
-    - type: Stack
-      count: 3
-    - type: Physics
-      canCollide: False
-  - uid: 443
+  - uid: 312
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-8.5
     - type: Stack
       count: 2
-  - uid: 449
-    components:
-    - type: Transform
-      parent: 444
-    - type: Stack
-      count: 3
-    - type: Physics
-      canCollide: False
 - proto: CFStatueAngelLimestone
   entities:
-  - uid: 137
+  - uid: 313
     components:
     - type: Transform
       parent: 1
       pos: 8.5,9.5
 - proto: CFStoneBlock1
   entities:
-  - uid: 147
+  - uid: 314
     components:
     - type: Transform
       parent: 1
       pos: 5.5,11.5
 - proto: CFStoneWellBroken
   entities:
-  - uid: 414
+  - uid: 315
     components:
     - type: Transform
       parent: 1
       pos: 0.5,0.5
 - proto: CFTableWooden
   entities:
-  - uid: 409
+  - uid: 316
     components:
     - type: Transform
       parent: 1
       pos: -7.5,6.5
 - proto: CFTableWoodenRound
   entities:
-  - uid: 229
+  - uid: 317
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-5.5
-  - uid: 319
+  - uid: 318
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-3.5
 - proto: CFWallFrameStonebrick
   entities:
-  - uid: 7
+  - uid: 319
     components:
     - type: Transform
       parent: 1
       pos: 4.5,7.5
-  - uid: 8
+  - uid: 320
     components:
     - type: Transform
       parent: 1
       pos: 4.5,8.5
-  - uid: 20
+  - uid: 321
     components:
     - type: Transform
       parent: 1
       pos: 8.5,3.5
-  - uid: 25
+  - uid: 322
     components:
     - type: Transform
       parent: 1
       pos: 11.5,3.5
-  - uid: 26
+  - uid: 323
     components:
     - type: Transform
       parent: 1
       pos: 11.5,14.5
-  - uid: 152
+  - uid: 324
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-5.5
-  - uid: 158
+  - uid: 325
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-1.5
-  - uid: 170
+  - uid: 326
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-6.5
 - proto: CFWallFrameWooden
   entities:
-  - uid: 340
+  - uid: 327
     components:
     - type: Transform
       parent: 1
       pos: -7.5,9.5
 - proto: CFWallStonebrickOld
   entities:
-  - uid: 3
+  - uid: 328
     components:
     - type: Transform
       parent: 1
       pos: 4.5,3.5
-  - uid: 4
+  - uid: 329
     components:
     - type: Transform
       parent: 1
       pos: 4.5,4.5
-  - uid: 5
+  - uid: 330
     components:
     - type: Transform
       parent: 1
       pos: 4.5,5.5
-  - uid: 6
+  - uid: 331
     components:
     - type: Transform
       parent: 1
       pos: 4.5,6.5
-  - uid: 9
+  - uid: 332
     components:
     - type: Transform
       parent: 1
       pos: 4.5,9.5
-  - uid: 10
+  - uid: 333
     components:
     - type: Transform
       parent: 1
       pos: 4.5,10.5
-  - uid: 11
+  - uid: 334
     components:
     - type: Transform
       parent: 1
       pos: 4.5,11.5
-  - uid: 12
+  - uid: 335
     components:
     - type: Transform
       parent: 1
       pos: 4.5,12.5
-  - uid: 13
+  - uid: 336
     components:
     - type: Transform
       parent: 1
       pos: 4.5,13.5
-  - uid: 14
+  - uid: 337
     components:
     - type: Transform
       parent: 1
       pos: 4.5,14.5
-  - uid: 15
+  - uid: 338
     components:
     - type: Transform
       parent: 1
       pos: 5.5,3.5
-  - uid: 16
+  - uid: 339
     components:
     - type: Transform
       parent: 1
       pos: 6.5,3.5
-  - uid: 18
+  - uid: 340
     components:
     - type: Transform
       parent: 1
       pos: 7.5,3.5
-  - uid: 19
+  - uid: 341
     components:
     - type: Transform
       parent: 1
       pos: 7.5,14.5
-  - uid: 23
+  - uid: 342
     components:
     - type: Transform
       parent: 1
       pos: 9.5,14.5
-  - uid: 24
+  - uid: 343
     components:
     - type: Transform
       parent: 1
       pos: 10.5,14.5
-  - uid: 27
+  - uid: 344
     components:
     - type: Transform
       parent: 1
       pos: 12.5,3.5
-  - uid: 28
+  - uid: 345
     components:
     - type: Transform
       parent: 1
       pos: 12.5,4.5
-  - uid: 29
+  - uid: 346
     components:
     - type: Transform
       parent: 1
       pos: 12.5,5.5
-  - uid: 31
+  - uid: 347
     components:
     - type: Transform
       parent: 1
       pos: 12.5,7.5
-  - uid: 32
+  - uid: 348
     components:
     - type: Transform
       parent: 1
       pos: 12.5,8.5
-  - uid: 33
+  - uid: 349
     components:
     - type: Transform
       parent: 1
       pos: 12.5,9.5
-  - uid: 34
+  - uid: 350
     components:
     - type: Transform
       parent: 1
       pos: 12.5,10.5
-  - uid: 35
+  - uid: 351
     components:
     - type: Transform
       parent: 1
       pos: 12.5,11.5
-  - uid: 36
+  - uid: 352
     components:
     - type: Transform
       parent: 1
       pos: 12.5,12.5
-  - uid: 37
+  - uid: 353
     components:
     - type: Transform
       parent: 1
       pos: 12.5,13.5
-  - uid: 38
+  - uid: 354
     components:
     - type: Transform
       parent: 1
       pos: 12.5,14.5
-  - uid: 39
+  - uid: 355
     components:
     - type: Transform
       parent: 1
       pos: 5.5,10.5
-  - uid: 40
+  - uid: 356
     components:
     - type: Transform
       parent: 1
       pos: 7.5,10.5
-  - uid: 41
+  - uid: 357
     components:
     - type: Transform
       parent: 1
       pos: 8.5,10.5
-  - uid: 42
+  - uid: 358
     components:
     - type: Transform
       parent: 1
       pos: 9.5,10.5
-  - uid: 43
+  - uid: 359
     components:
     - type: Transform
       parent: 1
       pos: 10.5,10.5
-  - uid: 44
+  - uid: 360
     components:
     - type: Transform
       parent: 1
       pos: 11.5,10.5
-  - uid: 149
+  - uid: 361
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-8.5
-  - uid: 153
+  - uid: 362
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-4.5
-  - uid: 154
+  - uid: 363
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-3.5
-  - uid: 155
+  - uid: 364
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-2.5
-  - uid: 156
+  - uid: 365
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-1.5
-  - uid: 157
+  - uid: 366
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-8.5
-  - uid: 159
+  - uid: 367
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-8.5
-  - uid: 160
+  - uid: 368
     components:
     - type: Transform
       parent: 1
       pos: 7.5,-8.5
-  - uid: 161
+  - uid: 369
     components:
     - type: Transform
       parent: 1
       pos: 7.5,-1.5
-  - uid: 162
+  - uid: 370
     components:
     - type: Transform
       parent: 1
       pos: 8.5,-8.5
-  - uid: 163
+  - uid: 371
     components:
     - type: Transform
       parent: 1
       pos: 8.5,-1.5
-  - uid: 164
+  - uid: 372
     components:
     - type: Transform
       parent: 1
       pos: 9.5,-8.5
-  - uid: 166
+  - uid: 373
     components:
     - type: Transform
       parent: 1
       pos: 10.5,-8.5
-  - uid: 167
+  - uid: 374
     components:
     - type: Transform
       parent: 1
       pos: 10.5,-1.5
-  - uid: 168
+  - uid: 375
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-8.5
-  - uid: 169
+  - uid: 376
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-7.5
-  - uid: 171
+  - uid: 377
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-5.5
-  - uid: 172
+  - uid: 378
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-4.5
-  - uid: 173
+  - uid: 379
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-3.5
-  - uid: 174
+  - uid: 380
     components:
     - type: Transform
       parent: 1
       pos: 11.5,-1.5
 - proto: CFWallWooden
   entities:
-  - uid: 237
+  - uid: 381
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-10.5
-  - uid: 238
+  - uid: 382
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-9.5
-  - uid: 239
+  - uid: 383
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-8.5
-  - uid: 240
+  - uid: 384
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-7.5
-  - uid: 241
+  - uid: 385
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-6.5
-  - uid: 242
+  - uid: 386
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-4.5
-  - uid: 243
+  - uid: 387
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-3.5
-  - uid: 244
+  - uid: 388
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-2.5
-  - uid: 245
+  - uid: 389
     components:
     - type: Transform
       parent: 1
       pos: -9.5,-1.5
-  - uid: 246
+  - uid: 390
     components:
     - type: Transform
       parent: 1
       pos: -8.5,-10.5
-  - uid: 247
+  - uid: 391
     components:
     - type: Transform
       parent: 1
       pos: -7.5,-10.5
-  - uid: 250
+  - uid: 392
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-1.5
-  - uid: 251
+  - uid: 393
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-10.5
-  - uid: 252
+  - uid: 394
     components:
     - type: Transform
       parent: 1
       pos: -4.5,-10.5
-  - uid: 253
+  - uid: 395
     components:
     - type: Transform
       parent: 1
       pos: -4.5,-1.5
-  - uid: 254
+  - uid: 396
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-10.5
-  - uid: 255
+  - uid: 397
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-8.5
-  - uid: 256
+  - uid: 398
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-7.5
-  - uid: 257
+  - uid: 399
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-6.5
-  - uid: 259
+  - uid: 400
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-4.5
-  - uid: 260
+  - uid: 401
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-3.5
-  - uid: 261
+  - uid: 402
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-2.5
-  - uid: 262
+  - uid: 403
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-1.5
-  - uid: 263
+  - uid: 404
     components:
     - type: Transform
       parent: 1
       pos: -8.5,-6.5
-  - uid: 264
+  - uid: 405
     components:
     - type: Transform
       parent: 1
       pos: -7.5,-6.5
-  - uid: 265
+  - uid: 406
     components:
     - type: Transform
       parent: 1
       pos: -5.5,-6.5
-  - uid: 266
+  - uid: 407
     components:
     - type: Transform
       parent: 1
       pos: -4.5,-6.5
-  - uid: 327
+  - uid: 408
     components:
     - type: Transform
       parent: 1
       pos: -10.5,2.5
-  - uid: 329
+  - uid: 409
     components:
     - type: Transform
       parent: 1
       pos: -10.5,4.5
-  - uid: 330
+  - uid: 410
     components:
     - type: Transform
       parent: 1
       pos: -10.5,5.5
-  - uid: 331
+  - uid: 411
     components:
     - type: Transform
       parent: 1
       pos: -10.5,6.5
-  - uid: 333
+  - uid: 412
     components:
     - type: Transform
       parent: 1
       pos: -10.5,8.5
-  - uid: 334
+  - uid: 413
     components:
     - type: Transform
       parent: 1
       pos: -10.5,9.5
-  - uid: 335
+  - uid: 414
     components:
     - type: Transform
       parent: 1
       pos: -9.5,2.5
-  - uid: 336
+  - uid: 415
     components:
     - type: Transform
       parent: 1
       pos: -9.5,9.5
-  - uid: 337
+  - uid: 416
     components:
     - type: Transform
       parent: 1
       pos: -8.5,2.5
-  - uid: 338
+  - uid: 417
     components:
     - type: Transform
       parent: 1
       pos: -8.5,9.5
-  - uid: 341
+  - uid: 418
     components:
     - type: Transform
       parent: 1
       pos: -6.5,2.5
-  - uid: 342
+  - uid: 419
     components:
     - type: Transform
       parent: 1
       pos: -6.5,9.5
-  - uid: 343
+  - uid: 420
     components:
     - type: Transform
       parent: 1
       pos: -5.5,9.5
-  - uid: 345
+  - uid: 421
     components:
     - type: Transform
       parent: 1
       pos: -4.5,9.5
-  - uid: 346
+  - uid: 422
     components:
     - type: Transform
       parent: 1
       pos: -3.5,2.5
-  - uid: 347
+  - uid: 423
     components:
     - type: Transform
       parent: 1
       pos: -3.5,3.5
-  - uid: 349
+  - uid: 424
     components:
     - type: Transform
       parent: 1
       pos: -3.5,5.5
-  - uid: 350
+  - uid: 425
     components:
     - type: Transform
       parent: 1
       pos: -3.5,6.5
-  - uid: 351
+  - uid: 426
     components:
     - type: Transform
       parent: 1
       pos: -3.5,7.5
-  - uid: 353
+  - uid: 427
     components:
     - type: Transform
       parent: 1
       pos: -3.5,9.5
 - proto: CFWindowStoneBrick
   entities:
-  - uid: 22
+  - uid: 428
     components:
     - type: Transform
       parent: 1
       pos: 9.5,3.5
-  - uid: 150
+  - uid: 429
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-7.5
 - proto: CFWindowStoneBrickBroken
   entities:
-  - uid: 17
+  - uid: 430
     components:
     - type: Transform
       parent: 1
       pos: 6.5,14.5
-  - uid: 21
+  - uid: 431
     components:
     - type: Transform
       parent: 1
       pos: 8.5,14.5
-  - uid: 30
+  - uid: 432
     components:
     - type: Transform
       parent: 1
       pos: 12.5,6.5
-  - uid: 151
+  - uid: 433
     components:
     - type: Transform
       parent: 1
       pos: 4.5,-6.5
-  - uid: 165
+  - uid: 434
     components:
     - type: Transform
       parent: 1
       pos: 9.5,-1.5
 - proto: CFWindowWooden
   entities:
-  - uid: 249
+  - uid: 435
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-10.5
-  - uid: 328
+  - uid: 436
     components:
     - type: Transform
       parent: 1
       pos: -10.5,3.5
-  - uid: 344
+  - uid: 437
     components:
     - type: Transform
       parent: 1
       pos: -4.5,2.5
-  - uid: 352
+  - uid: 438
     components:
     - type: Transform
       parent: 1
       pos: -3.5,8.5
 - proto: CFWindowWoodenBroken
   entities:
-  - uid: 248
+  - uid: 439
     components:
     - type: Transform
       parent: 1
       pos: -7.5,-1.5
-  - uid: 258
+  - uid: 440
     components:
     - type: Transform
       parent: 1
       pos: -3.5,-5.5
-  - uid: 332
+  - uid: 441
     components:
     - type: Transform
       parent: 1
       pos: -10.5,7.5
-  - uid: 339
+  - uid: 442
     components:
     - type: Transform
       parent: 1
       pos: -7.5,2.5
-  - uid: 348
+  - uid: 443
     components:
     - type: Transform
       parent: 1
       pos: -3.5,4.5
 - proto: CFWoodenBed
   entities:
-  - uid: 144
+  - uid: 444
     components:
     - type: Transform
       parent: 1
       pos: 9.5,13.5
-  - uid: 325
+  - uid: 445
     components:
     - type: Transform
       parent: 1
       pos: -8.5,-9.5
 - proto: CFWoodenCabinet
   entities:
-  - uid: 233
+  - uid: 446
     components:
     - type: Transform
       parent: 1
       pos: 10.5,-7.5
-  - uid: 413
+  - uid: 447
     components:
     - type: Transform
       parent: 1
       pos: -4.5,4.5
 - proto: CFWoodenChestJunk
   entities:
-  - uid: 145
+  - uid: 448
     components:
     - type: Transform
       parent: 1
       pos: 11.5,11.5
-  - uid: 326
+  - uid: 449
     components:
     - type: Transform
       parent: 1
       pos: -8.5,-7.5
 - proto: CFWoodenDoor
   entities:
-  - uid: 236
+  - uid: 450
     components:
     - type: Transform
       parent: 1
       pos: -6.5,-6.5
+- proto: ChunkEntity
+  entities:
+  - uid: 451
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: -2,-1
+    - type: DecalChunk
+      maxDecalId: 13
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt2
+          decals:
+            12: -16.94019,-15.947755
+        - node:
+            id: Basalt3
+          decals:
+            11: -17.992126,-15.019898
+        - node:
+            id: Basalt7
+          decals:
+            13: -17.077011,-7.9612923
+        - node:
+            id: Bushl1
+          decals:
+            7: -16.977118,-15.994255
+        - node:
+            id: CFFloraGrass12
+          decals:
+            6: -16.092346,-3.0519955
+        - node:
+            id: CFFloraGrass2
+          decals:
+            4: -16.02343,-10.156265
+        - node:
+            id: CFFloraGrass7
+          decals:
+            5: -16.00188,-4.8409047
+        - node:
+            id: CFFloraGrass8
+          decals:
+            0: -16.929533,-14.18303
+        - node:
+            id: Flowersbr1
+          decals:
+            8: -17.19751,-15.066821
+            10: -16.952013,-6.958909
+        - node:
+            id: Flowersy3
+          decals:
+            9: -17.096027,-14.084375
+        - node:
+            id: Grassd1
+          decals:
+            2: -16.973837,-4.130025
+        - node:
+            id: Grasse1
+          decals:
+            1: -17.039194,-6.8780465
+        - node:
+            id: Grasse3
+          decals:
+            3: -17.19005,-1.0078775
+  - uid: 452
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: -2,0
+    - type: DecalChunk
+      maxDecalId: 11
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt7
+          decals:
+            11: -17.145535,11.951018
+        - node:
+            id: Basalt9
+          decals:
+            10: -17.885723,4.8032637
+        - node:
+            id: Bushb1
+          decals:
+            7: -17.074919,1.9402704
+        - node:
+            id: CFFloraGrass1
+          decals:
+            4: -16.064682,14.129341
+        - node:
+            id: CFFloraGrass13
+          decals:
+            5: -16.125658,15.024721
+        - node:
+            id: CFFloraGrass2
+          decals:
+            2: -16.9609,7.183698
+        - node:
+            id: CFFloraGrass3
+          decals:
+            0: -17.134384,1.8347791
+        - node:
+            id: CFFloraGrass5
+          decals:
+            3: -16.850548,11.082853
+        - node:
+            id: CFFloraRock05
+          decals:
+            9: -16.95824,2.1973114
+        - node:
+            id: CFGrassBushes1
+          decals:
+            6: -16.083921,2.8581645
+        - node:
+            id: Flowersbr3
+          decals:
+            8: -17.104338,1.0263772
+        - node:
+            id: Grassd3
+          decals:
+            1: -17.139402,3.016762
+  - uid: 453
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: -2,1
+    - type: DecalChunk
+      maxDecalId: 1
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt8
+          decals:
+            1: -18.891703,17.161858
+        - node:
+            id: CFFloraGrass14
+          decals:
+            0: -17.064854,16.089518
+  - uid: 454
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: -2,-2
+    - type: DecalChunk
+      maxDecalId: 2
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt4
+          decals:
+            2: -17.98366,-18.01381
+        - node:
+            id: CFFloraGrass10
+          decals:
+            0: -16.150024,-17.166563
+        - node:
+            id: Grassd3
+          decals:
+            1: -16.087688,-16.19026
+  - uid: 455
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: -1,0
+    - type: DecalChunk
+      maxDecalId: 86
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt1
+          decals:
+            78: -13.936531,1.9575514
+        - node:
+            id: Basalt2
+          decals:
+            80: -10.821448,11.112478
+        - node:
+            id: Basalt3
+          decals:
+            79: -13.985497,4.111996
+        - node:
+            id: Basalt4
+          decals:
+            82: -8.002206,10.18537
+            84: -1.9499058,3.9186468
+        - node:
+            id: Basalt5
+          decals:
+            86: -0.013842409,9.872792
+        - node:
+            id: Basalt7
+          decals:
+            81: -10.961414,11.851871
+            83: -3.8349495,11.886614
+        - node:
+            id: Basalt8
+          decals:
+            85: -2.1870244,10.123286
+        - node:
+            id: Basalt9
+          decals:
+            77: -15.013147,9.114479
+        - node:
+            id: Bushc3
+          decals:
+            57: -14.949815,4.94742
+        - node:
+            id: Bushi4
+          decals:
+            58: -14.009181,4.0413666
+        - node:
+            id: Bushk1
+          decals:
+            56: -15.98888,13.099788
+        - node:
+            id: Bushl3
+          decals:
+            60: -2.0509582,8.824351
+        - node:
+            id: Bushl4
+          decals:
+            59: -7.886106,12.043423
+        - node:
+            id: CFFloraGrass1
+          decals:
+            5: -14.050128,1.9575542
+            9: -14.024149,10.8138075
+            23: -10.834877,13.846248
+        - node:
+            id: CFFloraGrass10
+          decals:
+            3: -14.95557,8.173603
+            4: -14.942314,11.951751
+            7: -14.169033,7.8759565
+            25: -10.196687,9.846369
+            26: -10.043663,10.989641
+            36: -5.1069813,10.92374
+        - node:
+            id: CFFloraGrass11
+          decals:
+            19: -12.115505,5.9642625
+            21: -10.869249,9.921764
+            42: -2.8749044,7.8606896
+        - node:
+            id: CFFloraGrass12
+          decals:
+            46: -1.9824483,15.936943
+        - node:
+            id: CFFloraGrass13
+          decals:
+            12: -14.042624,13.99266
+        - node:
+            id: CFFloraGrass2
+          decals:
+            22: -10.814742,12.122781
+        - node:
+            id: CFFloraGrass3
+          decals:
+            15: -12.883112,5.956646
+            39: -3.8434129,15.112718
+        - node:
+            id: CFFloraGrass4
+          decals:
+            10: -14.183378,12.189204
+            18: -12.154326,5.1770988
+            20: -11.919325,6.8544374
+        - node:
+            id: CFFloraGrass5
+          decals:
+            0: -15.855419,2.8748307
+            11: -13.83851,12.93568
+            28: -9.029901,10.079833
+            37: -4.8126163,14.06679
+            41: -3.167738,5.9530296
+        - node:
+            id: CFFloraGrass7
+          decals:
+            6: -14.172533,6.169935
+            27: -10.176682,12.928356
+            34: -6.112574,10.085157
+            40: -3.125334,5.1945214
+        - node:
+            id: CFFloraGrass8
+          decals:
+            17: -13.112104,15.843893
+            43: -2.048355,3.86269
+            44: -1.8243766,4.9207172
+        - node:
+            id: CFFloraGrass9
+          decals:
+            1: -15.982992,6.8060226
+            13: -13.838665,15.964194
+            31: -8.028084,14.06991
+            35: -5.1089754,9.821121
+        - node:
+            id: CFFloraRockMoss3
+          decals:
+            71: -12.980712,2.8118684
+        - node:
+            id: CFGrassBushes2
+          decals:
+            50: -11.924217,6.86582
+            52: -6.996837,13.972192
+        - node:
+            id: CFGrassBushes3
+          decals:
+            53: -6.034443,13.111094
+            54: -5.0650783,15.158422
+            55: -1.8240842,4.0929065
+        - node:
+            id: CFGrassBushes6
+          decals:
+            48: -13.001742,7.105057
+        - node:
+            id: CFGrassBushes8
+          decals:
+            47: -14.1457815,3.05186
+            49: -11.843915,5.962018
+        - node:
+            id: CFGrassBushes9
+          decals:
+            51: -11.873091,9.175607
+        - node:
+            id: Flowersbr2
+          decals:
+            62: -15.183362,14.861629
+        - node:
+            id: Flowersbr3
+          decals:
+            61: -14.858071,1.9039779
+        - node:
+            id: Flowerspv1
+          decals:
+            67: -12.044136,15.901048
+        - node:
+            id: Flowerspv2
+          decals:
+            69: -10.866573,15.917302
+        - node:
+            id: Flowerspv3
+          decals:
+            63: -15.053111,15.858644
+        - node:
+            id: Flowersy1
+          decals:
+            64: -13.811281,1.9165971
+            66: -13.071798,9.084722
+        - node:
+            id: Flowersy4
+          decals:
+            65: -13.918369,15.022002
+            68: -11.190042,10.181585
+            70: -2.1564753,13.132495
+        - node:
+            id: Grassd1
+          decals:
+            30: -8.113199,11.971567
+            33: -6.948315,15.157949
+        - node:
+            id: Grassd2
+          decals:
+            2: -15.892788,10.004104
+            8: -13.855587,8.851388
+        - node:
+            id: Grassd3
+          decals:
+            29: -8.149245,10.044659
+            38: -4.060649,13.82754
+            74: -2.9580648,0.8544852
+        - node:
+            id: Grasse2
+          decals:
+            14: -12.906429,3.1720989
+            24: -11.002751,15.053744
+            32: -7.1689568,13.888564
+            45: -2.1153152,11.997355
+            73: -11.8616295,0.9325694
+            75: -0.99674666,10.898799
+            76: -0.0039041683,10.119905
+        - node:
+            id: Grasse3
+          decals:
+            16: -12.993847,9.952935
+            72: -15.163842,1.1985906
+  - uid: 456
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: -1,-1
+    - type: DecalChunk
+      maxDecalId: 63
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt2
+          decals:
+            62: -3.874299,-12.9575815
+        - node:
+            id: Basalt3
+          decals:
+            55: -13.083182,-3.8041463
+            59: -7.058524,-11.853183
+        - node:
+            id: Basalt4
+          decals:
+            58: -7.9378166,-0.93824685
+            63: -1.1531996,-1.0355269
+        - node:
+            id: Basalt6
+          decals:
+            53: -15.169118,-4.836999
+            56: -12.14954,-1.1547835
+            60: -4.9067736,-15.114586
+        - node:
+            id: Basalt7
+          decals:
+            54: -13.862602,-5.024445
+        - node:
+            id: Basalt8
+          decals:
+            57: -10.908608,-15.06583
+            61: -4.132672,-15.921424
+        - node:
+            id: Bushi3
+          decals:
+            42: -2.978959,-13.046836
+        - node:
+            id: Bushk3
+          decals:
+            41: -5.9590154,-14.155692
+        - node:
+            id: CFFloraGrass10
+          decals:
+            23: -7.860312,-14.139315
+        - node:
+            id: CFFloraGrass11
+          decals:
+            27: -3.1963263,-12.822313
+        - node:
+            id: CFFloraGrass12
+          decals:
+            0: -14.909473,-13.086171
+            28: -3.016093,-9.984281
+        - node:
+            id: CFFloraGrass13
+          decals:
+            12: -11.812087,-13.100078
+            13: -12.188927,-11.123998
+        - node:
+            id: CFFloraGrass2
+          decals:
+            7: -13.956121,-10.154248
+            11: -12.856461,-9.191556
+        - node:
+            id: CFFloraGrass4
+          decals:
+            4: -14.852005,-4.18476
+            9: -13.137107,-13.154714
+            26: -2.8302,-13.816453
+        - node:
+            id: CFFloraGrass5
+          decals:
+            8: -12.967442,-14.916198
+            19: -11.079874,-5.1203213
+            20: -11.029743,-4.1190205
+            30: -3.0423493,-4.8156104
+        - node:
+            id: CFFloraGrass6
+          decals:
+            17: -10.965572,-12.194547
+        - node:
+            id: CFFloraGrass8
+          decals:
+            5: -14.881539,-2.8463593
+        - node:
+            id: CFFloraGrass9
+          decals:
+            1: -15.084893,-9.851231
+            14: -12.199199,-5.0658836
+            18: -11.053118,-8.097312
+            25: -5.132131,-14.125602
+        - node:
+            id: CFFloraRock05
+          decals:
+            51: -10.8179035,-1.8802452
+        - node:
+            id: CFFloraRockMoss4
+          decals:
+            50: -11.99493,-7.9066615
+        - node:
+            id: CFGrassBushes1
+          decals:
+            32: -14.8222065,-10.898056
+        - node:
+            id: CFGrassBushes2
+          decals:
+            40: -1.9884684,-14.01988
+        - node:
+            id: CFGrassBushes3
+          decals:
+            39: -1.9765861,-15.074502
+        - node:
+            id: CFGrassBushes4
+          decals:
+            34: -14.028226,-7.0594816
+            37: -4.163509,-14.985435
+        - node:
+            id: CFGrassBushes5
+          decals:
+            38: -2.8997371,-15.8675785
+        - node:
+            id: CFGrassBushes6
+          decals:
+            33: -14.933178,-4.948682
+        - node:
+            id: CFGrassBushes9
+          decals:
+            35: -13.171749,-9.972096
+            36: -5.1547375,-15.165308
+        - node:
+            id: Flowersbr3
+          decals:
+            44: -12.072093,-8.115343
+        - node:
+            id: Flowerspv1
+          decals:
+            45: -10.884174,-7.989439
+            47: -6.0573363,-14.139847
+        - node:
+            id: Flowerspv2
+          decals:
+            43: -15.9933605,-14.850563
+            46: -7.0589204,-14.068974
+        - node:
+            id: Flowerspv3
+          decals:
+            48: -6.195426,-11.831104
+            49: -2.8291771,-15.949046
+        - node:
+            id: Grassd1
+          decals:
+            21: -8.883487,-14.925199
+            52: -1.9100853,-1.0744959
+        - node:
+            id: Grassd2
+          decals:
+            2: -14.829857,-7.8729815
+            24: -6.8572807,-14.151749
+            29: -2.892101,-6.0544
+        - node:
+            id: Grasse1
+          decals:
+            3: -14.886787,-5.0626593
+            6: -14.17081,-13.067528
+            15: -11.882513,-2.9881032
+            16: -11.094513,-14.915396
+        - node:
+            id: Grasse2
+          decals:
+            10: -13.056253,-12.038861
+            31: -1.9878507,-9.800842
+        - node:
+            id: Grasse3
+          decals:
+            22: -9.182275,-12.852522
+  - uid: 457
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: -1,1
+    - type: DecalChunk
+      maxDecalId: 6
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt1
+          decals:
+            4: -11.902226,19.181217
+        - node:
+            id: Basalt2
+          decals:
+            6: -0.013583491,17.080994
+        - node:
+            id: Basalt6
+          decals:
+            5: -10.191182,16.091967
+        - node:
+            id: Basalt8
+          decals:
+            3: -11.978139,16.188936
+        - node:
+            id: CFFloraGrass14
+          decals:
+            0: -14.855013,16.065033
+        - node:
+            id: Flowersy4
+          decals:
+            1: -2.180773,16.108652
+        - node:
+            id: Grasse3
+          decals:
+            2: -1.0343812,16.159927
+  - uid: 458
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: -1,-2
+    - type: DecalChunk
+      maxDecalId: 11
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt5
+          decals:
+            11: -15.026766,-16.027239
+        - node:
+            id: CFFloraGrass12
+          decals:
+            2: -10.115283,-17.001913
+        - node:
+            id: CFFloraGrass2
+          decals:
+            1: -12.122544,-16.973856
+        - node:
+            id: CFFloraGrass3
+          decals:
+            0: -12.918866,-16.179138
+        - node:
+            id: CFFloraGrass4
+          decals:
+            5: -4.9947248,-16.062344
+        - node:
+            id: CFFloraGrass6
+          decals:
+            4: -4.91459,-17.109186
+        - node:
+            id: CFFloraGrass7
+          decals:
+            3: -9.126122,-16.169306
+        - node:
+            id: CFGrassBushes4
+          decals:
+            6: -15.934191,-17.1279
+        - node:
+            id: CFGrassBushes9
+          decals:
+            7: -4.010359,-16.181812
+        - node:
+            id: Flowersbr2
+          decals:
+            8: -4.090347,-16.053679
+        - node:
+            id: Flowersbr3
+          decals:
+            9: -3.038335,-16.867601
+        - node:
+            id: Flowerspv1
+          decals:
+            10: -1.8031954,-17.073029
+  - uid: 459
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 0,-2
+    - type: DecalChunk
+      maxDecalId: 12
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt7
+          decals:
+            11: 7.1862507,-21.059315
+        - node:
+            id: Basalt8
+          decals:
+            12: 11.185281,-16.19796
+        - node:
+            id: Bushb1
+          decals:
+            10: 9.832998,-17.099396
+        - node:
+            id: CFFloraGrass12
+          decals:
+            6: 14.966197,-16.037493
+        - node:
+            id: CFFloraGrass2
+          decals:
+            3: 6.839921,-16.934814
+        - node:
+            id: CFFloraGrass3
+          decals:
+            5: 14.808661,-17.054249
+        - node:
+            id: CFFloraGrass4
+          decals:
+            4: 13.984782,-17.074028
+        - node:
+            id: CFFloraGrass7
+          decals:
+            0: 1.9802461,-17.152514
+        - node:
+            id: CFGrassBushes3
+          decals:
+            8: 0.9581429,-17.058002
+        - node:
+            id: CFGrassBushes8
+          decals:
+            9: 3.8395152,-17.0825
+        - node:
+            id: Grassd2
+          decals:
+            2: 5.993419,-16.127987
+            7: 15.890408,-16.095491
+        - node:
+            id: Grasse2
+          decals:
+            1: 1.9994142,-16.045137
+  - uid: 460
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 0,-1
+    - type: DecalChunk
+      maxDecalId: 92
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt2
+          decals:
+            91: 14.852817,-15.022352
+        - node:
+            id: Basalt4
+          decals:
+            83: 5.00208,-10.844616
+            84: 5.8804674,-11.185256
+        - node:
+            id: Basalt5
+          decals:
+            90: 13.991881,-10.001629
+        - node:
+            id: Basalt7
+          decals:
+            81: 3.0253358,-1.9851148
+            82: 4.01261,-13.926887
+            86: 8.98706,-1.1162518
+            88: 12.942488,-4.161205
+        - node:
+            id: Basalt9
+          decals:
+            80: 3.1361692,-11.025907
+            85: 8.00023,-0.1861664
+            87: 10.148056,-13.050401
+            89: 13.176627,-2.92873
+            92: 15.984892,-10.903174
+        - node:
+            id: Bushb1
+          decals:
+            59: 4.944495,-14.979372
+            61: 14.992332,-8.080639
+        - node:
+            id: Bushc1
+          decals:
+            60: 7.957605,-11.975624
+        - node:
+            id: Bushc2
+          decals:
+            57: 2.1613321,-7.163321
+        - node:
+            id: Bushi1
+          decals:
+            62: 14.919466,-4.8311877
+        - node:
+            id: Bushm3
+          decals:
+            58: 2.9367073,-4.1044497
+        - node:
+            id: CFFloraGrass1
+          decals:
+            10: 4.8459516,-9.857424
+            28: 12.109257,-13.093046
+            38: 13.84724,-13.865586
+            40: 15.050344,-14.053011
+        - node:
+            id: CFFloraGrass10
+          decals:
+            25: 10.927223,-13.184443
+            43: 15.802286,-8.057348
+        - node:
+            id: CFFloraGrass11
+          decals:
+            17: 7.982941,-11.836897
+            20: 10.033125,-15.819275
+        - node:
+            id: CFFloraGrass12
+          decals:
+            14: 8.006796,-15.915539
+        - node:
+            id: CFFloraGrass13
+          decals:
+            41: 15.958163,-12.970023
+            42: 15.830201,-12.104242
+        - node:
+            id: CFFloraGrass14
+          decals:
+            6: 2.98937,-11.137671
+            8: 3.089065,-8.950826
+            18: 9.049043,-12.800453
+        - node:
+            id: CFFloraGrass2
+          decals:
+            31: 11.89575,-3.8299928
+        - node:
+            id: CFFloraGrass3
+          decals:
+            21: 10.049007,-15.045594
+            36: 13.024528,-3.9763327
+        - node:
+            id: CFFloraGrass4
+          decals:
+            1: 1.9206493,-12.833055
+            15: 8.102839,-15.140407
+            32: 11.865694,-2.8668659
+        - node:
+            id: CFFloraGrass5
+          decals:
+            22: 9.86201,-13.845261
+            23: 10.185985,-10.168383
+            34: 12.872396,-11.164873
+        - node:
+            id: CFFloraGrass6
+          decals:
+            2: 2.120512,-11.881588
+            4: 3.148201,-14.999722
+            7: 3.0506065,-10.17496
+            16: 8.114691,-14.0761595
+            33: 13.033189,-15.830582
+        - node:
+            id: CFFloraGrass7
+          decals:
+            0: 1.9303424,-15.140114
+            11: 6.951847,-15.986
+            24: 10.820464,-13.998909
+            35: 12.962056,-8.880423
+        - node:
+            id: CFFloraGrass8
+          decals:
+            29: 12.054263,-11.8599
+            37: 13.167796,-1.9529057
+            39: 13.820293,-7.958497
+        - node:
+            id: CFFloraRock02
+          decals:
+            76: 11.918633,-11.112798
+        - node:
+            id: CFFloraRock04
+          decals:
+            75: 3.103341,-6.8480225
+        - node:
+            id: CFFloraRockMoss1
+          decals:
+            74: 2.1776955,-12.820052
+        - node:
+            id: CFGrassBushes2
+          decals:
+            47: 7.940028,-11.194595
+            50: 11.982252,-10.849235
+            51: 11.860415,-4.9001966
+            55: 13.817849,-4.1330338
+        - node:
+            id: CFGrassBushes3
+          decals:
+            45: 2.8635104,-9.019467
+            46: 4.1670294,-10.951875
+            49: 11.945084,-11.80975
+        - node:
+            id: CFGrassBushes4
+          decals:
+            44: 1.8400916,-14.169622
+            48: 10.986388,-12.927334
+        - node:
+            id: CFGrassBushes6
+          decals:
+            56: 14.849551,-10.934574
+        - node:
+            id: CFGrassBushes7
+          decals:
+            54: 14.069813,-4.9254746
+        - node:
+            id: CFGrassBushes8
+          decals:
+            53: 13.861175,-11.020256
+        - node:
+            id: CFGrassBushes9
+          decals:
+            52: 12.983079,-4.0417185
+        - node:
+            id: Flowersbr2
+          decals:
+            66: 12.02917,-15.196453
+        - node:
+            id: Flowersbr3
+          decals:
+            63: 3.1794147,-15.001373
+        - node:
+            id: Flowerspv1
+          decals:
+            65: 11.044874,-12.8926
+            68: 13.098087,-14.052444
+            72: 14.99508,-6.196308
+        - node:
+            id: Flowerspv2
+          decals:
+            70: 13.879928,-6.043928
+        - node:
+            id: Flowerspv3
+          decals:
+            67: 12.06847,-5.800798
+            73: 15.922573,-6.822932
+        - node:
+            id: Flowersy1
+          decals:
+            64: 7.1581244,-10.197562
+            69: 14.192019,-7.9923754
+        - node:
+            id: Flowersy2
+          decals:
+            71: 15.134968,-8.139311
+        - node:
+            id: Grassd1
+          decals:
+            13: 7.0788097,-9.803883
+            26: 10.876395,-11.136052
+            77: 0.8942231,-3.966581
+            78: 14.189249,-0.9055771
+        - node:
+            id: Grassd3
+          decals:
+            5: 3.0810678,-11.844607
+            19: 8.824505,-11.817455
+        - node:
+            id: Grasse1
+          decals:
+            12: 6.8839397,-12.018304
+            27: 11.182378,-9.9212885
+        - node:
+            id: Grasse2
+          decals:
+            3: 2.1109536,-5.8659067
+            30: 12.030749,-4.8260984
+            79: 14.869949,-1.1090549
+        - node:
+            id: Grasse3
+          decals:
+            9: 3.8856273,-11.848779
+  - uid: 461
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 1,-1
+    - type: DecalChunk
+      maxDecalId: 8
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt1
+          decals:
+            3: 16.022762,-7.9512367
+            4: 17.102316,-1.1437207
+        - node:
+            id: Basalt2
+          decals:
+            5: 17.980185,-4.9208393
+            7: 19.909817,-14.875098
+        - node:
+            id: Basalt3
+          decals:
+            6: 18.859346,-3.052579
+        - node:
+            id: Basalt9
+          decals:
+            8: 20.192503,-14.060734
+        - node:
+            id: Bushm1
+          decals:
+            2: 16.05773,-7.1699457
+        - node:
+            id: CFFloraGrass11
+          decals:
+            0: 16.18494,-11.116264
+        - node:
+            id: CFGrassBushes1
+          decals:
+            1: 16.016531,-7.063546
+  - uid: 462
+    components:
+    - type: ChunkEntity
+      root: 1
+    - type: DecalChunk
+      maxDecalId: 18
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt1
+          decals:
+            4: 0.9438259,11.158963
+            6: 3.074318,5.988157
+            15: 14.129686,6.9287724
+        - node:
+            id: Basalt3
+          decals:
+            7: 5.9973955,1.9349619
+            14: 13.909019,0.027079422
+            16: 15.083589,1.9648225
+            18: 15.835715,15.987962
+        - node:
+            id: Basalt4
+          decals:
+            3: 0.944491,1.0627829
+            17: 15.805251,13.941263
+        - node:
+            id: Basalt5
+          decals:
+            2: 0.10923203,8.965978
+            13: 12.900399,9.011809
+        - node:
+            id: Basalt6
+          decals:
+            9: 6.965223,15.054815
+            10: 10.095335,0.8009256
+        - node:
+            id: Basalt7
+          decals:
+            12: 13.0100565,6.9983153
+        - node:
+            id: Basalt8
+          decals:
+            5: 2.1049416,5.8511367
+        - node:
+            id: Basalt9
+          decals:
+            8: 6.9216127,1.14064
+            11: 11.970478,14.931727
+        - node:
+            id: Grasse1
+          decals:
+            1: 2.1569743,3.0161805
+        - node:
+            id: Grasse3
+          decals:
+            0: 0.09922879,1.1322
+  - uid: 463
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 0,1
+    - type: DecalChunk
+      maxDecalId: 3
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt1
+          decals:
+            3: 12.063111,20.056997
+        - node:
+            id: Basalt4
+          decals:
+            0: 3.1768417,16.086258
+        - node:
+            id: Basalt7
+          decals:
+            2: 9.164992,18.040981
+        - node:
+            id: Basalt8
+          decals:
+            1: 7.8675036,19.065737
+  - uid: 464
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 1,0
+    - type: DecalChunk
+      maxDecalId: 3
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt2
+          decals:
+            3: 20.898844,9.863465
+        - node:
+            id: Basalt3
+          decals:
+            0: 16.992891,10.020842
+        - node:
+            id: Basalt8
+          decals:
+            2: 17.90716,7.1050143
+        - node:
+            id: Basalt9
+          decals:
+            1: 17.14912,15.127835
+  - uid: 465
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 1,-2
+    - type: DecalChunk
+      maxDecalId: 2
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: Basalt8
+          decals:
+            1: 19.141129,-20.008545
+            2: 19.127407,-17.092154
+        - node:
+            id: Basalt9
+          decals:
+            0: 18.04777,-18.139383
 ...

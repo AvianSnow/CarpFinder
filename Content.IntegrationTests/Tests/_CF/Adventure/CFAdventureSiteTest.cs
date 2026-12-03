@@ -15,7 +15,10 @@ using Content.Shared.Stacks;
 using Content.Server.Procedural;
 using Content.Server.Shuttles.Components;
 using Content.Server.Spawners.Components;
+using Content.Shared.Decals;
 using Content.Shared.Gravity;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Maps;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Wall;
@@ -24,6 +27,7 @@ using Content.Shared.EntityTable;
 using Content.Shared.Procedural;
 using Content.Shared.Teleportation.Components;
 using Robust.Shared.ContentPack;
+using Robust.Shared.GameStates;
 using Robust.Shared.Utility;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -818,6 +822,10 @@ public sealed class CFAdventureSiteTest : GameTest
             {
                 Assert.That(SEntMan.HasComponent<ShuttleComponent>(grid!.Value), "A ruin is a shuttle grid.");
                 Assert.That(SEntMan.GetComponent<GravityComponent>(grid.Value).Enabled, "A ruin has gravity.");
+                Assert.That(SEntMan.GetComponent<GravityComponent>(grid.Value).Inherent, "Its gravity is inherent, or stock turns it off as it loads.");
+                Assert.That(SEntMan.HasComponent<CFIslandCliffsComponent>(grid.Value), "It gets a cliff round its rim when loaded.");
+                Assert.That(SEntMan.HasComponent<RoofComponent>(grid.Value), "It has a roof of its own, over what its site roofs.");
+                Assert.That(SEntMan.HasComponent<ImplicitRoofComponent>(grid.Value), Is.False, "Stock's roof over the whole grid is gone.");
                 Assert.That(monsters, Is.Zero, "No monster is left to be lost when the grid is saved.");
                 Assert.That(spawners, Is.GreaterThan(0), "Each monster waits as a spawner.");
             });
@@ -877,6 +885,248 @@ public sealed class CFAdventureSiteTest : GameTest
             {
                 Assert.That(resources.ContentFileExists(path), $"The Sky Station's ruin {path} exists.");
             }
+        });
+    }
+
+    /// <summary>
+    /// A ruin keeps its gravity once loaded into a round (stock turns off any that is not inherent, having found no
+    /// generator), and gets a cliff round its rim: every sky tile beside the island has a piece drawn on it, and each
+    /// piece draws on sky, with the island on the side its sprite shows it.
+    /// </summary>
+    [Test]
+    public async Task SkyRuinsLoadWithGravityAndACliffRoundTheRim()
+    {
+        var resources = Server.ResolveDependency<IResourceManager>();
+        var files = resources.ContentFindFiles(new ResPath("/Maps/_CF/Ruins/")).Where(f => f.Extension == "yml").ToList();
+
+        // Each piece's sprite offset, and the sides the island is on, unrotated (island_cliffs.yml).
+        var pieces = new Dictionary<string, (Vector2i Offset, Vector2i[] Island)>
+        {
+            ["CFIslandCliff"] = (new Vector2i(0, -1), new[] { new Vector2i(0, 1) }),
+            ["CFIslandCliffOuterCorner"] = (new Vector2i(1, -1), new[] { new Vector2i(-1, 1) }),
+            ["CFIslandCliffInnerCorner"] = (new Vector2i(0, 1), new[] { new Vector2i(0, -1), new Vector2i(1, 0) }),
+        };
+
+        static Vector2i Turn(Vector2i offset, int turns)
+        {
+            for (var i = 0; i < turns; i++)
+            {
+                offset = new Vector2i(-offset.Y, offset.X);
+            }
+
+            return offset;
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            var loader = SEntMan.System<MapLoaderSystem>();
+            var maps = SEntMan.System<SharedMapSystem>();
+            var roofs = SEntMan.System<SharedRoofSystem>();
+            foreach (var file in files)
+            {
+                var map = maps.CreateMap(out var mapId);
+                Assert.That(loader.TryLoadGrid(mapId, file, out var loaded), $"{file} loads as a grid.");
+                var grid = loaded!.Value;
+
+                var island = new HashSet<Vector2i>();
+                var tiles = maps.GetAllTilesEnumerator(grid, grid.Comp);
+                while (tiles.MoveNext(out var tile))
+                {
+                    island.Add(tile.Value.GridIndices);
+                }
+
+                var drawn = new HashSet<Vector2i>();
+                var wrong = new List<string>();
+                var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+                while (query.MoveNext(out var uid, out var meta, out var xform))
+                {
+                    if (xform.GridUid != grid.Owner || meta.EntityPrototype is not { } proto || !pieces.TryGetValue(proto.ID, out var piece))
+                        continue;
+
+                    var host = maps.TileIndicesFor(grid.Owner, grid.Comp, xform.Coordinates);
+                    var turns = (int) Math.Round(xform.LocalRotation.Reduced().FlipPositive().Theta / (Math.PI / 2)) % 4;
+                    var at = host + Turn(piece.Offset, turns);
+                    drawn.Add(at);
+
+                    if (!xform.Anchored || !island.Contains(host))
+                        wrong.Add($"{proto.ID} at {host} does not stand on the island");
+                    if (island.Contains(at))
+                        wrong.Add($"{proto.ID} at {host} draws on floor at {at}");
+                    foreach (var side in piece.Island)
+                    {
+                        if (!island.Contains(at + Turn(side, turns)))
+                            wrong.Add($"{proto.ID} at {at} has no island to its {Turn(side, turns)}");
+                    }
+                }
+
+                var bare = 0;
+                var roofedRim = 0;
+                var hasRoof = SEntMan.TryGetComponent(grid, out RoofComponent roof);
+                foreach (var tile in island)
+                {
+                    var onRim = false;
+                    foreach (var side in CFSiteTilesCardinal)
+                    {
+                        if (island.Contains(tile + side))
+                            continue;
+
+                        onRim = true;
+                        if (!drawn.Contains(tile + side))
+                            bare++;
+                    }
+
+                    if (onRim && hasRoof && roofs.IsRooved((grid.Owner, grid.Comp, roof), tile))
+                        roofedRim++;
+                }
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(SEntMan.GetComponent<GravityComponent>(grid).Enabled, $"{file} has gravity once loaded.");
+                    Assert.That(drawn, Is.Not.Empty, $"{file} has a cliff round it.");
+                    Assert.That(wrong, Is.Empty, $"{file}: {string.Join("; ", wrong.Take(5))}");
+                    Assert.That(bare, Is.Zero, $"{file} has sky beside its island with no cliff drawn on it.");
+                    Assert.That(hasRoof, $"{file} has a roof of its own, not stock's over the whole grid.");
+                    Assert.That(SEntMan.HasComponent<ImplicitRoofComponent>(grid), Is.False, $"{file} lost stock's roof over the whole grid.");
+                    Assert.That(roofedRim, Is.Zero, $"{file} keeps daylight on the edge of its island.");
+                });
+
+                SEntMan.DeleteEntity(map);
+            }
+        });
+    }
+
+    /// <summary>
+    /// A site with <c>decals</c> is strewn with them once laid: some of each set, only decals from it, and each on a
+    /// tile one of its layers allows.
+    /// </summary>
+    [TestCase("Cave")]
+    [TestCase("Houses")]
+    [TestCase("Forest")]
+    [TestCase("SnowForest")]
+    public async Task ASiteIsStrewnWithItsDecals(string id)
+    {
+        var site = Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>(id));
+        var entrance = await Build(level: 2, size: 4, seed: 5, site: site);
+
+        await Server.WaitAssertion(() =>
+        {
+            var set = Server.ProtoMan.Index(site.Decals!.Value);
+            var tileDefs = Server.ResolveDependency<ITileDefinitionManager>();
+            var maps = SEntMan.System<SharedMapSystem>();
+
+            // For each decal, the tiles it may lie on: null where some layer with it takes any tile.
+            var allowed = new Dictionary<string, HashSet<string>>();
+            foreach (var layer in set.Layers)
+            {
+                foreach (var decal in layer.Decals)
+                {
+                    if (allowed.TryGetValue(decal, out var tiles) && tiles == null)
+                        continue;
+
+                    if (layer.Tiles.Count == 0)
+                        allowed[decal] = null;
+                    else
+                        (allowed.TryGetValue(decal, out var known) ? known : allowed[decal] = new HashSet<string>())
+                            .UnionWith(layer.Tiles.Select(t => t.Id));
+                }
+            }
+
+            var gridUid = entrance.EntityId;
+            var grid = SEntMan.GetComponent<MapGridComponent>(gridUid);
+
+            // Decals are kept on chunk entities of the grid.
+            var count = 0;
+            var wrong = new List<string>();
+            var chunks = SEntMan.AllEntityQueryEnumerator<ChunkEntityComponent, DecalChunkComponent>();
+            while (chunks.MoveNext(out var chunkOwner, out var chunk, out var decals))
+            {
+                if (chunk.Root != gridUid)
+                    continue;
+
+                foreach (var decal in decals.Decals.Values)
+                {
+                    count++;
+                    if (!allowed.TryGetValue(decal.Id, out var tiles))
+                    {
+                        wrong.Add($"{decal.Id} is not in {set.ID}");
+                        continue;
+                    }
+
+                    var index = new Vector2i((int) MathF.Round(decal.Coordinates.X), (int) MathF.Round(decal.Coordinates.Y));
+                    var tile = tileDefs[maps.GetTileRef(gridUid, grid, index).Tile.TypeId].ID;
+                    if (tiles != null && !tiles.Contains(tile))
+                        wrong.Add($"{decal.Id} lies on {tile} at {index}");
+                }
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(count, Is.GreaterThan(20), $"{id} is strewn with decals.");
+                Assert.That(wrong, Is.Empty, string.Join("; ", wrong.Take(5)));
+            });
+        });
+    }
+
+    /// <summary>
+    /// A cave, dungeon or crypt is roofed over its floor and walls, so the daylight and weather of the planet it stands
+    /// on stay out, and the ground round it is not. A village is open to the sky.
+    /// </summary>
+    [TestCase("Cave", true)]
+    [TestCase("Dungeon", true)]
+    [TestCase("Crypt", true)]
+    [TestCase("Houses", false)]
+    public async Task ADarkSiteIsRoofedOver(string id, bool roofed)
+    {
+        var site = Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>(id));
+        var entrance = await Build(level: 2, size: 4, seed: 9, site: site);
+
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var roofs = SEntMan.System<SharedRoofSystem>();
+            var gridUid = entrance.EntityId;
+            var grid = SEntMan.GetComponent<MapGridComponent>(gridUid);
+            var hasRoof = SEntMan.TryGetComponent(gridUid, out RoofComponent roof);
+            bool Rooved(Vector2i tile) => hasRoof && roofs.IsRooved((gridUid, grid, roof), tile);
+
+            var floor = 0;
+            var open = new List<Vector2i>();
+            var tiles = maps.GetAllTilesEnumerator(gridUid, grid);
+            while (tiles.MoveNext(out var tile))
+            {
+                floor++;
+                if (!Rooved(tile.Value.GridIndices))
+                    open.Add(tile.Value.GridIndices);
+            }
+
+            var walls = 0;
+            var openWalls = 0;
+            var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            while (query.MoveNext(out _, out var meta, out var xform))
+            {
+                if (xform.GridUid != gridUid || meta.EntityPrototype?.ID != site.Wall.Id)
+                    continue;
+
+                walls++;
+                if (!Rooved(maps.TileIndicesFor(gridUid, grid, xform.Coordinates)))
+                    openWalls++;
+            }
+
+            var at = maps.TileIndicesFor(gridUid, grid, entrance);
+            Assert.Multiple(() =>
+            {
+                if (roofed)
+                {
+                    Assert.That(walls, Is.GreaterThan(0), $"{id} has its walls.");
+                    Assert.That(Rooved(at), $"{id} is roofed where the party comes in.");
+                    Assert.That(openWalls, Is.Zero, $"{id}'s walls are under the roof too, or they would stand in daylight.");
+                    Assert.That(open, Is.Empty, $"{id} stands alone on its map, so every tile of it is roofed: {string.Join(", ", open.Take(5))}");
+                }
+                else
+                {
+                    Assert.That(open.Count, Is.EqualTo(floor), $"{id} is open to the sky.");
+                }
+            });
         });
     }
 
