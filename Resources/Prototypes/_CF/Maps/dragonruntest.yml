@@ -55,8 +55,9 @@
     - id: CFMobSkeletonguardRanged
       weight: 2
 
-# The only map players can play. game.map_pool points here. Dragon Run stays for forcemap CFDragonRunTest.
+# The only map players can play. game.map_pool points here. The Dragon Dungeon is reached by airship, as an adventure
+# on the navigator. forcemap CFDragonDungeon or CFDragonRunTest still starts a round on one of the old maps.
 - type: gameMapPool
   id: CFMapPool
   maps:
-  - CFDragonDungeon
+  - CFSkyCastle

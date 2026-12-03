@@ -109,9 +109,27 @@ A decal is stored on the grid's decal chunk entities, not on the grid, so a save
 - **A hand-mapped room:** map it in the editor and save it under `Resources/Maps/_CF/Dungeon/`, then add a stock `dungeonRoom` prototype with its `size`, `atlas` and `offset`, tagged `CFDungeonPrefab` (dungeons) or `CFCryptPrefab` (crypts). Each is used at `prefabChance`, at most `maxPrefabs` per site, centred in a room big enough. Nothing is set out in it, and any tile it leaves empty or puts something on is kept free of encounters and crates.
 - **A new generator:** a `CFSiteGenerator` subclass with its data, a pure shaper that fills a `CFSiteShape`, and a case in `CFAdventureSiteSystem.Shape`.
 
+## The Sky Castle and its berths
+
+The round starts on `CFSkyCastle` (`Maps/_CF/SkyCastle.yml`): an island grid on a sky map, with dark wood docks east (two piers, x 14 to 25) and south (y -12 to -10). Four `CFAirshipBerth` markers in the map file each moor a `SmallAirShip.yml` at map init (`CFAirshipBerthSystem`): one between the east piers with its bow east, one south of the south pier, a tile west of the console there so the way aboard stays clear, and two along the south dock, bows west. A voyage brings a ship home to the spot it left, so a berth stays that ship's.
+
+A berth marks the middle of the ship's tiles and gives the ship its rotation. The small airship is 7 tiles wide and 9 long, and is walked aboard over its starboard wing tip, the fourth tile from the bow: the port side has the navigator in the way, and the wings themselves are climbed. So a berth is turned to put starboard against the dock. A ship is loaded on a map of its own and then moved, because the castle's map is in the middle of its init. The ships are not station grids, so the spawn point on each is not used.
+
+Left out: nothing north of the north pier: a ship there would have its port side to the pier.
+
+Two or three sky ruins float near the castle, from the `ruins` group of its `GridSpawn`, each with its own monsters. The castle is the safe harbour: it has no `CFWildSpawner` and no monster spawner, and open sky keeps the ruins' monsters on their ruin. Stock places the ruins when the station is set up, which is before the map inits and so before any ship is moored. A ruin may then lie on a berth, so `CFAirshipBerthSystem.ClearBerth` sets down again, clear of every grid, whatever floats within 6 tiles of a newly moored ship and is neither the station nor another berth's ship. A round may also turn and shift the whole map: berths are map children, so the ships turn with the island. `CFSkyCastleTest.RuinsWithMonstersFloatClearOfTheSafeCastle` loads the map as a round does.
+
+## The airship yard console
+
+`CFAirshipYard` is a console that needs no power and lists every `airship` prototype (`Prototypes/_CF/Adventure/airships.yml`: a name, a description and a saved grid). Picking one loads it beside the grid the console stands on (`CFAirshipYardSystem.TryCall`). The castle has three: one near the end of each east pier, where the two shuttle airlocks stood until 3 December 2026, and one on the south dock. They were added on 3 December 2026 because the berths' ships did not show in the user's round, which no test reproduced.
+
+- **Where it goes:** `TryFindRoom` tries spots outward from the console, in each of the four quarter turns, and takes the first where no tile of the ship lies over the home grid's floor, one tile has that floor right beside it (so the crew can step aboard), no other grid is in the way and nothing that is on no grid hangs there, such as a mapped cliff. It works in the home grid's own coordinates, since a round may turn the map. It does not know which side of a ship can be walked aboard: a wing may have to be climbed.
+- **One a player:** the called grid gets `CFCalledAirshipComponent` with the caller's user id, and a player with one that still exists is refused at every console, a new character after a respawn included. Any number of players may use the same console.
+- **A new airship:** an `airship` entry and its two lines in `adventure.ftl`.
+
 ## Sky ruins
 
-Floating ruins scattered round the Sky Station at round start. Each is a grid saved under `Resources/Maps/_CF/Ruins/` (`sky_cave.yml`, `sky_crypt.yml`, `sky_village.yml`), listed in the `ruins` group of the station's `GridSpawn` (`Prototypes/_CF/Maps/skystation.yml`, `minCount` 2, `maxCount` 3, `stationGrid: false`). Stock grid spawning puts each beside the island as it would a shuttle.
+Floating ruins scattered round the Sky Castle (and the old Sky Station placeholder) at round start. Each is a grid saved under `Resources/Maps/_CF/Ruins/` (`sky_cave.yml`, `sky_crypt.yml`, `sky_village.yml`), listed in the `ruins` group of the station's `GridSpawn` (`Prototypes/_CF/Maps/skystation.yml`, `minCount` 2, `maxCount` 3, `stationGrid: false`). Stock grid spawning puts each beside the island as it would a shuttle.
 
 - **Making one:** `cf_saveruin <site> <party level> <seed> <file>` (`CFSaveRuinCommand`, mapping permission) builds an `adventureSite` with `CFAdventureSiteSystem.BuildRuin` on a paused map without map init, and saves the grid to user data as a pre-init grid file. Copy it into `Ruins/` and add it to the group. The sites made for it are small: `SkyRuinCave`, `SkyRuinCrypt` and `SkyRuinVillage` in `sites.yml`.
 - **What `BuildRuin` adds:** the way in faces east, a ragged rim of `CFFloorDirt` up to 5 tiles past the site's bounds (`Island`), with notches of sky that have island on three sides filled in, the site's decals over the rim as well as the site, a `Shuttle`, `CFIslandCliffs`, and `Gravity` with `inherent: True`.

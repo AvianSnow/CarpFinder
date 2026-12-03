@@ -173,6 +173,41 @@
     energy: 1.6
     color: "#e6b84a"
 
+# Lists every airship prototype and loads the one picked into the nearest empty sky beside the island it stands on
+# (CFAirshipYardSystem). Map it on a dock, where the sky beside it is free.
+- type: entity
+  id: CFAirshipYard
+  parent: BaseComputer
+  name: airship yard console
+  description: Calls an airship alongside from the yard's list. It needs no power.
+  categories: [ ForkFiltered ]
+  components:
+  - type: CFAirshipYard
+  - type: Sprite
+    sprite: _CE/Structures/Industrial/machine_frame.rsi
+    layers:
+    - map: ["enum.ComputerVisualLayers.Frame"]
+    - state: plating
+    - map: ["enum.ComputerVisualLayers.Screen"]
+  - type: ComputerVisuals
+    stateFrame: box
+    stateKeyboard: null
+    stateScreen: box_core
+    stateKeys: null
+    statePanel: null
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: ActivatableUI
+    key: enum.CFAirshipYardUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.CFAirshipYardUiKey.Key:
+        type: CFAirshipYardBoundUserInterface
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#6ab8e6"
+
 # A wing on the airship's side, by Sevarihk: only for looks. It stands across three tiles, the middle one where it is
 # placed, and stops walkers as a fence does, low enough to climb over.
 - type: entity

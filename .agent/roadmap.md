@@ -673,6 +673,13 @@ The rule for what comes over, and how, is under Phase 3b in `roadmapold.md`: RPG
     - Fixed with it: generated doors were never turned, so a door in a wall running north and south showed its face. `Lay` turns them now. The three saved sky ruins still have unturned doors until they are saved again with `cf_saveruin`.
     - [ ] Not played yet: the whole run in a real client, how long it takes, and whether the dragon stays asleep while the party rests.
     - Left out: more bosses, stages in anything but a line, and keeping the party in the links (the ground round them is open).
+- [ ] The Sky Castle is the round map, 3 December 2026 (`CFSkyCastleTest`), not played yet. `CFMapPool` and both config presets name `CFSkyCastle`, and four small airships are moored at its docks by `CFAirshipBerth` markers. The Dragon Dungeon is reached on the navigator. See "The Sky Castle and its berths" in `adventures.md`.
+    - Airship yard consoles on both docks (`CFAirshipYard`): a player calls one airship from a list, set flush against the island near the console. Added because the berths' ships did not show in the user's round on 3 December 2026.
+    - [ ] The berths' ships did not appear in a played round, though `CFSkyCastleTest` moors all four, loading the map as a round does. Not found. Look for `Airship berth` in the server log.
+    - [ ] Not played yet: boarding from the docks, a voyage out and home to the same berth, and four crews leaving at once.
+    - Two or three sky ruins float near it with their monsters. The castle itself spawns no monster: it is the safe harbour.
+    - [ ] Not played yet: flying a ship to a ruin and back, and how far off stock sets the ruins.
+    - Left out: nothing stops a monster a player lures or carries to the castle. The ships are dark under stock's implicit roof.
 - [ ] Sky ruins round the Sky Station, built 2 December 2026 (`CFAdventureSiteTest`): a small cave, crypt and village saved as floating island grids with `cf_saveruin`, two or three set beside the island at round start by its `GridSpawn`. See "Sky ruins" in `adventures.md`.
     - Fixed on 3 December 2026, from play: the ruins had no gravity once loaded, because their `Gravity` was not inherent and stock turned it off. They now also get a dirt cliff round their rim at map init (`CFIslandCliffs`). Also from play: their floor was vacuum, so the monsters in them suffocated. New floor under a breathable sky now starts with the sky's air (`CFMapAirTest.ARuinInTheSkyHasAir`).
     - [ ] Not played yet: the cliff in a real client, and gravity and air on the three ruins.
