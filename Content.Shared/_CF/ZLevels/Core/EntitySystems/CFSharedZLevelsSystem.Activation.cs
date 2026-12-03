@@ -21,7 +21,7 @@ public abstract partial class CFSharedZLevelsSystem
     {
         // CarpFinder: a body spawned over open air must know its ground at once. Its first move event came before
         // this component could hear it, so without this it would stand on nothing until something moved it.
-        RequestCacheMovement(entity);
+        RequestCacheMovement(entity, groundChanged: true);
         RefreshBody(entity);
         SyncCurrentZLevel(entity);
     }

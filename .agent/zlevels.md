@@ -51,6 +51,18 @@ CrystallEdge deals stock damage from speed squared. Stock damage never reaches C
 - CrystallEdge's events still fire, so `CFSoftSurface` and the soft landing effect lower the damage.
 - Items take nothing. Only the dust puff (`CFDustEffect`) is predicted.
 
+## The void
+
+A map with `CFVoid` (`Content.Shared/_CF/ZLevels/Void/`) drops into the void: every sky map through `CFSkyWorld`, the Sky Station and the Dragon Dungeon. A body with `CFZPhysics` is over the void when no grid on its map has a floor tile under its centre and there is no level below. With a level below, vertical physics drops it there as before, and it may be over the void on that level. `CFVoidSystem` checks a body only on `CFZTileEnteredEvent`, which `RequestCacheMovement` raises when the body comes over a new tile, changes level or is spawned (a marked edit), and on a broadcast `TileChangedEvent` that leaves a tile empty.
+
+- An item is lost at once: stock's chasm animation (`ChasmFallingComponent`, kept from deleting it itself), then `CFVoidFalling` deletes it.
+- A creature slips (`CFVoidSlip`): it stops, walks as on the ground for the map's `grace` (2 seconds), and then spends its reaction on Grab an Edge, Reflex against `grabDc` (10), onto the nearest floor within `leapFeet` (10) on any grid. Otherwise it falls and is deleted with everything it carried, which gives a player's job slot back.
+- A ghost, anything with `CanMoveInAir` or `MovementIgnoreGravity` never falls. Something thrown or shot (`Disabled` on its `CFZPhysics`), leaping (`InAir`), flying (`CFZFlyer`) or on a jetpack waits until it comes down.
+- A planet with a biome never drops anything, since its ground is generated as players come near.
+- `CFHoldsPlace` keeps something mapped over an empty tile static, as CP14's cliffs at an island's edge. The engine cannot anchor anything to an empty tile, and leaves it a loose dynamic body.
+
+Test: `CFVoidTest`.
+
 ## Ways between levels
 
 Besides falling:
@@ -98,5 +110,5 @@ The code is MIT, sublicensed by CrystallEdge, and the header of every ported fil
 
 - The chat relay speaks as an entity with no `CFLanguages`, so a line heard from another level comes through in the common tongue whatever the speaker spoke.
 - GOAP knows nothing of levels: a path never goes up or down stairs (roadmap 6e). Stock pathfinding sees a staircase as a tile with a thin wall at its top and a slowdown on it.
-- `CFChasmEdge` (slip, grace, Grab an Edge) is still on stock `Chasm` entities only. Open sky at the bottom of a stack has no grace: give the map `CFZLevelChasm` for a lethal drop, or leave it off and the creature stands a little below floor height over the void.
+- `CFZLevelChasm` is on no map. The void (below) does its job, with a grace and Grab an Edge, and it also works on maps that are not in a network.
 - Not played yet: anything beyond the build and the two fall tests. The two-level test map should be the first thing tried.

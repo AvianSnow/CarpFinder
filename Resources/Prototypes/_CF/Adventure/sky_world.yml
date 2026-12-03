@@ -18,3 +18,5 @@
       immutable: True
   - type: Parallax
     parallax: Sky
+  # Open sky with no floor and no level below drops into the void (CFVoidSystem). A planet's biome keeps it from it.
+  - type: CFVoid

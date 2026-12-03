@@ -62,6 +62,7 @@ entities:
       id: DragonDungeon
     - type: Map
       mapPaused: True
+    - type: CFVoid
     - type: GridTree
     - type: Broadphase
     - type: OccluderTree

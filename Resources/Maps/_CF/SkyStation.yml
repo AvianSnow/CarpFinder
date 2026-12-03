@@ -40,6 +40,7 @@ entities:
         immutable: True
     - type: Parallax
       parallax: Sky
+    - type: CFVoid
   - uid: 2
     components:
     - type: MetaData
