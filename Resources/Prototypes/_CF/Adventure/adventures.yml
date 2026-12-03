@@ -114,6 +114,17 @@
   planet: Tundra
   site: SnowForest
 
+# A mega dungeon (mega.yml): a village, a road to a forest, a mineshaft to a cave, a crypt the cave broke into, and
+# a dragon's lair at the end, with a room to rest in by a bonfire before it.
+
+- type: adventure
+  id: DragonsDescent
+  name: cf-adventure-dragons-descent
+  description: cf-adventure-dragons-descent-desc
+  level: 3
+  planet: Meadow
+  site: MegaDungeon
+
 # Player made
 
 - type: adventure

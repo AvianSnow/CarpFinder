@@ -172,7 +172,35 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int partySize,
         int seed)
     {
-        var (shape, stamps) = await Shape(site, grid, position, seed);
+        if (site.Generator is CFMegaGenerator mega)
+            return await GenerateMega(site, mega, grid, position, approach, partyLevel, partySize, seed);
+
+        var stage = await BuildStage(site, grid, position, approach, null, false, null, partyLevel, partySize, seed);
+        return stage?.Layout;
+    }
+
+    /// <summary>One site built: where it came out, its shape, and every tile it covers, wall included.</summary>
+    private sealed record BuiltStage(CFSiteLayout Layout, CFSiteShape Shape, HashSet<Vector2i> Claimed);
+
+    /// <summary>
+    /// Builds one site around <paramref name="position"/>. With an <paramref name="axis"/>, as a stage of a mega dungeon,
+    /// the entrance is on the side the axis comes from, lined up with <paramref name="approach"/>, and with
+    /// <paramref name="exit"/> there is a way out on the far side too, its wall left open.
+    /// </summary>
+    private async Task<BuiltStage?> BuildStage(
+        CFAdventureSitePrototype site,
+        Entity<MapGridComponent> grid,
+        Vector2i position,
+        Vector2i? approach,
+        Vector2i? axis,
+        bool exit,
+        IReadOnlyList<CFThreat>? encounters,
+        int partyLevel,
+        int partySize,
+        int seed)
+    {
+        var facing = axis ?? (approach is { } toward ? Cardinal(position - toward) : new Vector2i(0, 1));
+        var (shape, stamps) = await Shape(site, grid, position, facing, seed);
         if (TerminatingOrDeleted(grid))
             return null;
 
@@ -199,15 +227,116 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         if (main.Count == 0)
             main = walkable;
 
-        var entrance = approach is { } from ? Nearest(main, from) : _random.Pick(main.ToList());
+        // A doorway is opened at the entrance on the side facing a point far off the way the party comes from.
+        var doors = new List<(Vector2i Door, Vector2i Approach)>();
+        Vector2i entrance;
+        Vector2i? way = null;
+        if (axis is { } along)
+        {
+            entrance = Toward(Edge(main, shape, -along), position, -along, approach ?? position);
+            if (approach != null)
+                doors.Add((entrance, entrance - along * FarAway));
+
+            if (exit)
+            {
+                var out_ = Toward(Edge(main, shape, along), position, along, position);
+                doors.Add((out_, out_ + along * FarAway));
+                way = out_;
+            }
+        }
+        else
+        {
+            entrance = approach is { } from ? Nearest(main, from) : _random.Pick(main.ToList());
+            if (approach is { } from2)
+                doors.Add((entrance, from2));
+        }
+
         var bounds = shape.WallIn
-            ? WallIn(grid, grid.Comp, site, shape, approach is null ? null : entrance, approach)
+            ? WallIn(grid, grid.Comp, site, shape, doors)
             : shape.Extent ?? Bounds(shape.Floor);
         if (site.Roofed && shape.WallIn)
             Roof(grid, shape);
 
-        var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize);
-        return new CFSiteLayout(entrance, deepest, bounds);
+        var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, encounters, way);
+        return new BuiltStage(new CFSiteLayout(entrance, deepest, bounds) { Exit = way }, shape, Claimed(shape));
+    }
+
+    /// <summary>A point this far off is as good as the direction it lies in.</summary>
+    private const int FarAway = 10000;
+
+    /// <summary>Every tile a site covers: a walled one its floor, the wall round it and its rock; an open one its extent.</summary>
+    private static HashSet<Vector2i> Claimed(CFSiteShape shape)
+    {
+        var claimed = new HashSet<Vector2i>(shape.Floor);
+        if (shape.WallIn)
+        {
+            claimed.UnionWith(shape.Rock);
+            foreach (var tile in shape.Floor)
+            {
+                foreach (var offset in Neighbours)
+                {
+                    claimed.Add(tile + offset);
+                }
+            }
+
+            return claimed;
+        }
+
+        var extent = shape.Extent ?? Bounds(shape.Floor);
+        for (var x = extent.Left; x < extent.Right; x++)
+        {
+            for (var y = extent.Bottom; y < extent.Top; y++)
+            {
+                claimed.Add(new Vector2i(x, y));
+            }
+        }
+
+        return claimed;
+    }
+
+    /// <summary>The tiles at the site's edge on the <paramref name="side"/> side: the next step that way is off its floor.</summary>
+    private static HashSet<Vector2i> Edge(HashSet<Vector2i> tiles, CFSiteShape shape, Vector2i side)
+    {
+        var edge = tiles.Where(t => !shape.Floor.Contains(t + side) && !shape.Rock.Contains(t + side)).ToHashSet();
+        return edge.Count > 0 ? edge : tiles;
+    }
+
+    /// <summary>
+    /// The tile farthest along <paramref name="direction"/> from <paramref name="origin"/>, favouring one lined up with
+    /// <paramref name="lineUp"/> across it, so stages and their links run straight.
+    /// </summary>
+    private static Vector2i Toward(HashSet<Vector2i> tiles, Vector2i origin, Vector2i direction, Vector2i lineUp)
+    {
+        var side = new Vector2i(-direction.Y, direction.X);
+        var best = origin;
+        var bestScore = int.MinValue;
+        foreach (var tile in CFSiteTiles.Sorted(tiles))
+        {
+            var score = Dot(tile - origin, direction) * 4 - Math.Abs(Dot(tile - lineUp, side));
+            if (score > bestScore)
+            {
+                best = tile;
+                bestScore = score;
+            }
+        }
+
+        return best;
+    }
+
+    private static int Dot(Vector2i a, Vector2i b)
+    {
+        return a.X * b.X + a.Y * b.Y;
+    }
+
+    /// <summary>The nearest of the four ways to <paramref name="offset"/>; east for none.</summary>
+    public static Vector2i Cardinal(Vector2i offset)
+    {
+        if (offset == Vector2i.Zero)
+            return new Vector2i(1, 0);
+
+        return Math.Abs(offset.X) >= Math.Abs(offset.Y)
+            ? new Vector2i(Math.Sign(offset.X), 0)
+            : new Vector2i(0, Math.Sign(offset.Y));
     }
 
     /// <summary>Runs the site's generator. A cave's stock layout lays its own tiles; the shape then only says where they are.</summary>
@@ -215,6 +344,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         CFAdventureSitePrototype site,
         Entity<MapGridComponent> grid,
         Vector2i position,
+        Vector2i axis,
         int seed)
     {
         var shape = new CFSiteShape();
@@ -272,6 +402,9 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 }
 
                 CFCaveShaper.Shape(cave, blob, seed, shape, annexRooms);
+                break;
+            case CFLairGenerator lair:
+                CFLairShaper.Shape(lair, _prototypes.Index(lair.RestKind), seed, position, axis, shape);
                 break;
             default:
                 throw new NotImplementedException($"Adventure site {site.ID} has a generator nobody builds: {site.Generator.GetType().Name}.");
@@ -400,12 +533,29 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             _maps.SetTiles(grid, grid.Comp, tiles);
         }
 
+        // A door is turned to sit in its wall, as a mapper would turn it, unless the shaper turned it already.
+        var doors = new Dictionary<EntProtoId, bool>();
         foreach (var placement in shape.Entities)
         {
+            var rotation = placement.Rotation;
+            if (rotation == Angle.Zero && IsDoor(placement.Id, doors))
+                rotation = shape.DoorRotation(placement.Tile);
+
             var uid = SpawnAtPosition(placement.Id, _maps.GridTileToLocal(grid, grid.Comp, placement.Tile));
-            if (placement.Rotation != Angle.Zero)
-                _transform.SetLocalRotation(uid, placement.Rotation);
+            if (rotation != Angle.Zero)
+                _transform.SetLocalRotation(uid, rotation);
         }
+    }
+
+    private bool IsDoor(EntProtoId id, Dictionary<EntProtoId, bool> known)
+    {
+        if (!known.TryGetValue(id, out var door))
+        {
+            door = _prototypes.Index(id).TryComp(out DoorComponent? _, Factory);
+            known[id] = door;
+        }
+
+        return door;
     }
 
     private static Box2i Bounds(HashSet<Vector2i> tiles)
@@ -657,16 +807,15 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
     /// <summary>
     /// Puts a floor and a wall on every empty tile that touches the floor, so nobody walks off the edge.
-    /// With a <paramref name="door"/>, the edge tiles beside it on the side facing <paramref name="approach"/>
-    /// get floor and no wall, which is the way in. Returns the tiles the site covers, wall included.
+    /// For each door, the edge tiles beside it on the side facing its approach get floor and no wall, which is a way in
+    /// or out. Returns the tiles the site covers, wall included.
     /// </summary>
     private Box2i WallIn(
         EntityUid map,
         MapGridComponent grid,
         CFAdventureSitePrototype site,
         CFSiteShape shape,
-        Vector2i? door = null,
-        Vector2i? approach = null)
+        List<(Vector2i Door, Vector2i Approach)> doors)
     {
         var floor = shape.Floor;
         var edge = new HashSet<Vector2i>(shape.Rock);
@@ -686,7 +835,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         {
             bounds = bounds.Union(new Box2i(tile, tile + Vector2i.One));
             _maps.SetTile(map, grid, tile, ground);
-            if (door is { } inside && approach is { } outside && IsDoorway(tile, inside, outside))
+            if (doors.Any(d => IsDoorway(tile, d.Door, d.Approach)))
                 continue;
 
             var wall = shape.WallOverrides.TryGetValue(tile, out var other) ? other : site.Wall;
@@ -768,7 +917,9 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         HashSet<Vector2i> walkable,
         Vector2i entrance,
         int partyLevel,
-        int partySize)
+        int partySize,
+        IReadOnlyList<CFThreat>? encounters = null,
+        Vector2i? exit = null)
     {
         // Walked through the whole area, water and bridges too, but only free floor is kept as a place for things.
         var order = ByDistance(area, entrance).Where(walkable.Contains).ToList();
@@ -780,7 +931,11 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
         var creatures = CreaturesFor(site);
         var taken = new HashSet<Vector2i>(shape.Occupied) { entrance };
-        var count = site.Encounters.Count;
+        if (exit is { } way)
+            taken.Add(way);
+
+        var threats = encounters ?? site.Encounters;
+        var count = threats.Count;
         // Encounters and the core stay in the site itself, out of anything dug off it.
         var mainOrder = order.Where(t => !shape.Annexed.Contains(t)).ToList();
         if (mainOrder.Count < count + 2)
@@ -793,7 +948,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         {
             var spot = spots[i];
             var coordinates = _maps.GridTileToLocal(grid, grid.Comp, spot.Tile);
-            var threat = site.Encounters[i];
+            var threat = threats[i];
 
             foreach (var creature in PlanEncounter(creatures, threat, partyLevel, partySize))
             {
@@ -801,6 +956,14 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             }
 
             SpawnTreasure(site, grid, area, walkable, taken, spot, CFEncounterRules.TreasureCopper(partyLevel, threat), partyLevel);
+        }
+
+        // A boss's hoard: a severe encounter's treasure where it keeps it.
+        if (shape.Hoard is { } hoard)
+        {
+            taken.Add(hoard);
+            var spot = new EncounterSpot(hoard, null);
+            SpawnTreasure(site, grid, area, walkable, taken, spot, CFEncounterRules.TreasureCopper(partyLevel, CFThreat.Severe), partyLevel);
         }
 
         // Traps go where people walk through: corridors, when the site has rooms.
@@ -1217,4 +1380,20 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 }
 
 /// <summary>Where a generated site came out: its entrance, its deepest tile, and the tiles it covers, wall included.</summary>
-public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, Box2i Bounds);
+public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, Box2i Bounds)
+{
+    /// <summary>A stage of a mega dungeon's way out on its far side, toward the next stage.</summary>
+    public Vector2i? Exit { get; init; }
+
+    /// <summary>
+    /// For a site in several parts, such as a mega dungeon, the box of each part and of each way between them, to keep
+    /// clear of a planet's plants. Left null, it is <see cref="Bounds"/>.
+    /// </summary>
+    public List<Box2i>? Areas { get; init; }
+
+    /// <summary>
+    /// For a site in several parts, the boxes that strew their own decals, so a planet leaves its own off them.
+    /// Left null, the site's own rule decides.
+    /// </summary>
+    public List<Box2i>? Decorated { get; init; }
+}

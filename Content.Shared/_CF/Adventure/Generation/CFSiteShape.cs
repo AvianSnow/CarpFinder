@@ -68,6 +68,12 @@ public sealed class CFSiteShape
     /// </summary>
     public readonly HashSet<Vector2i> Annexed = new();
 
+    /// <summary>
+    /// Where a boss keeps its treasure, such as a lair's (<see cref="CFLairShaper"/>). It gets a severe encounter's
+    /// treasure, on top of any encounters the site has.
+    /// </summary>
+    public Vector2i? Hoard;
+
     /// <summary>Rooms, if the layout has any. Encounters then go room by room.</summary>
     public readonly List<CFSiteRoom> Rooms = new();
 
@@ -128,6 +134,21 @@ public sealed class CFSiteShape
         }
 
         return count;
+    }
+
+    /// <summary>
+    /// How to turn a door on <paramref name="tile"/> so it sits in its wall. A door's sprite shows its face at no turn,
+    /// which suits a wall running east and west, with the way through north and south. With the way through east and
+    /// west instead, the wall runs north and south, and the door is turned a quarter so its side shows.
+    /// </summary>
+    public Angle DoorRotation(Vector2i tile)
+    {
+        bool Ground(Vector2i t) => Floor.Contains(t) || Walkable.Contains(t) || Crossable.Contains(t)
+            || GroundTiles.Contains(t) || Tiles.ContainsKey(t) && !WallOverrides.ContainsKey(t);
+
+        var eastWest = Ground(tile + new Vector2i(1, 0)) && Ground(tile + new Vector2i(-1, 0));
+        var northSouth = Ground(tile + new Vector2i(0, 1)) && Ground(tile + new Vector2i(0, -1));
+        return eastWest && !northSouth ? Angle.FromDegrees(90) : Angle.Zero;
     }
 
     /// <summary>Spawns <paramref name="id"/> on <paramref name="tile"/>, which counts as taken when <paramref name="solid"/>.</summary>

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.Server.CF.Outdoors;
@@ -259,12 +260,18 @@ public sealed partial class CFPlanetSystem : EntitySystem
 
         // The biome spawns its plants and rocks on any tile not marked as changed, floor or not.
         // Mark the whole site, and a road from the pad to the entrance, so nothing grows in the way.
-        var siteArea = new Box2(built.Bounds.Left, built.Bounds.Bottom, built.Bounds.Right, built.Bounds.Top);
-        Reserve(map, grid, siteArea, cleared);
+        // A site in parts (a mega dungeon) keeps only its parts and the ways between them clear, not the ground between.
+        foreach (var part in built.Areas ?? new List<Box2i> { built.Bounds })
+        {
+            Reserve(map, grid, new Box2(part.Left, part.Bottom, part.Right, part.Top), cleared);
+        }
+
         ClearPath(map, grid, Vector2.Zero, built.Entrance, cleared);
 
+        var ownDecals = built.Decorated
+            ?? (!site.Roofed && site.Decals != null ? new List<Box2i> { built.Bounds } : new List<Box2i>());
         if (planet.Decals is { } decals)
-            _sites.Decorate((map, grid), decals, Bare((map, grid), cleared, site, built.Bounds), seed + 2);
+            _sites.Decorate((map, grid), decals, Bare((map, grid), cleared, ownDecals), seed + 2);
 
         // The goal: break it at the end of the dungeon for the adventure's XP.
         SpawnAtPosition(DungeonCore, _maps.GridTileToLocal(map, grid, built.Deepest));
@@ -287,9 +294,9 @@ public sealed partial class CFPlanetSystem : EntitySystem
 
     /// <summary>
     /// The ground kept clear that nothing else decorates: not under a site's roof, and not inside a site that is open
-    /// to the sky and strews its own decals over itself.
+    /// to the sky and strews its own decals over itself (<paramref name="ownDecals"/>).
     /// </summary>
-    private IEnumerable<Vector2i> Bare(Entity<MapGridComponent> grid, HashSet<Vector2i> cleared, CFAdventureSitePrototype site, Box2i bounds)
+    private IEnumerable<Vector2i> Bare(Entity<MapGridComponent> grid, HashSet<Vector2i> cleared, List<Box2i> ownDecals)
     {
         TryComp(grid, out RoofComponent? roof);
         foreach (var tile in cleared)
@@ -297,7 +304,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
             if (roof != null && _roof.IsRooved((grid, grid.Comp, roof), tile))
                 continue;
 
-            if (!site.Roofed && site.Decals != null && bounds.Contains(tile))
+            if (ownDecals.Any(box => box.Contains(tile)))
                 continue;
 
             yield return tile;

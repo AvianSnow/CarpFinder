@@ -1,0 +1,129 @@
+# A mega dungeon (CFMegaGenerator): several sites built one after another in a line, each joined to the next by a
+# link. The first stage faces the landing, and each stage lies further along the same way. A stage's reach is how far
+# it can extend back from its middle toward the one before, wall included; its gap is the ground its link crosses.
+# Links: Road (a track over open ground), Mineshaft (a shored tunnel through a hill of rock), Breach (a rough hole
+# with rubble where one place has broken into the next), Corridor (built brick, lit by torches).
+# Each stage keeps its own site's look, monsters, traps and loot; encounters on a stage replace the site's own, so the
+# whole run is not too long a fight.
+
+- type: adventureSite
+  id: MegaDungeon
+  generator: !type:CFMegaGenerator
+    stages:
+    - site: Houses
+      reach: 29
+      encounters: [ Low, Moderate ]
+    - site: Forest
+      link: Road
+      gap: 10
+      reach: 41
+      encounters: [ Low, Moderate ]
+    - site: Cave
+      link: Mineshaft
+      gap: 16
+      reach: 38
+      encounters: [ Moderate, Moderate ]
+    - site: Crypt
+      link: Breach
+      gap: 6
+      reach: 27
+      encounters: [ Moderate, Severe ]
+    - site: DragonLair
+      link: Corridor
+      gap: 6
+      reach: 22
+    shaftOre:
+    - CFWallStoneIronOre
+    - CFWallStoneCopperOre
+    - CFWallStoneCoalOre
+    rubble: [ CFRockSmall, CFRockSmall, CFRockBig ]
+  # Not used: each stage builds with its own site's. The adventure lists it for the encounter level and treasure.
+  wall: CFWallStone
+  encounters: [ Severe ]
+  creatures: [ CaveDwellers ]
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+
+# A boss's lair (CFLairGenerator), the end of a mega dungeon. A brick room to rest in by a bonfire, with a chest of
+# potions; a door at its back to a passage; a round cavern where the boss's spawner waits more than 20 tiles from the
+# room, so a party resting there does not wake it. Its hoard lies behind it, the core at the far side. More bosses go in
+# bosses: one is picked.
+- type: adventureSite
+  id: DragonLair
+  generator: !type:CFLairGenerator
+    restKind: LairRest
+    restDoor: CFIronDoor
+    bosses: [ CFEncounterSpawnerDragonLair ]
+    dressing:
+    - chance: 0.03
+      solid: false
+      entities: [ CFBaseBoneRemains ]
+    - chance: 0.02
+      entities: [ FloraStalagmite, CFRockSmall, CFRockBig ]
+    - chance: 0.012
+      entities: [ CFCrystalQuartz, CFCrystalQuartzEarth, CFCrystalQuartzFire ]
+  wall: CFWallStone
+  roofed: true
+  decals: Cave
+  lootCrate: CFGoldChest
+  encounters: []
+  creatures: [ CaveDwellers ]
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+  artPercent: 50
+
+# The room before the boss: a bonfire burning in the middle, the supplies in a corner, somewhere to sleep.
+- type: siteRoom
+  id: LairRest
+  encounter: false
+  minSize: 4
+  floors: [ CFFloorStonebricks ]
+  items:
+  - spot: Centre
+    min: 1
+    max: 1
+    solid: false
+    entities: [ CFBonfireLit ]
+  - spot: Corner
+    min: 1
+    max: 1
+    entities: [ CFLairSupplies ]
+  - spot: Wall
+    min: 1
+    max: 2
+    entities: [ CFWoodenBed ]
+  - spot: Anywhere
+    min: 1
+    max: 1
+    solid: false
+    entities: [ CFWoodenPlanks10 ]
+  - spot: WallMount
+    min: 1
+    max: 2
+    entities: [ CFWallmountTorchIgnited ]
+
+# A bonfire already burning, with fuel for half an hour, and planks beside it to keep it going.
+- type: entity
+  parent: CFBonfire
+  id: CFBonfireLit
+  suffix: Lit
+  components:
+  - type: CFFireplace
+    fuel: 1800
+    maxFuelLimit: 1800
+  - type: CFAutoIgnite
+
+# The supplies left for whoever goes on: healing potions and elixirs of life.
+- type: entity
+  parent: CFWoodenChest
+  id: CFLairSupplies
+  suffix: Healing supplies
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: CFHealingPotionMinor
+          amount: 4
+        - id: CFElixirOfLifeMinor
+          amount: 2
