@@ -108,6 +108,12 @@ public sealed partial class CFExperienceSystem : EntitySystem
         return Award(user, xp);
     }
 
+    /// <summary>XP for an accomplishment, such as a finished quest. Shared with the company like hazard XP.</summary>
+    public int AwardAccomplishment(EntityUid user, int xp)
+    {
+        return Award(user, xp);
+    }
+
     private int PartyLevel(EntityUid user)
     {
         var factionId = CompOrNull<CFFactionComponent>(user)?.Faction.Id;
