@@ -194,7 +194,12 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         if (site.Decals is { } decals)
             Decorate(grid, decals, walkable, seed);
 
-        var entrance = approach is { } from ? Nearest(walkable, from) : _random.Pick(walkable.ToList());
+        // The way in is into the site itself, never into a mineshaft or the like dug off it.
+        var main = walkable.Where(t => !shape.Annexed.Contains(t)).ToHashSet();
+        if (main.Count == 0)
+            main = walkable;
+
+        var entrance = approach is { } from ? Nearest(main, from) : _random.Pick(main.ToList());
         var bounds = shape.WallIn
             ? WallIn(grid, grid.Comp, site, shape, approach is null ? null : entrance, approach)
             : shape.Extent ?? Bounds(shape.Floor);
@@ -257,7 +262,16 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                     blob.UnionWith(dungeon.AllTiles);
                 }
 
-                CFCaveShaper.Shape(cave, blob, seed, shape);
+                var annexRooms = new Dictionary<string, CFSiteRoomPrototype>();
+                foreach (var building in cave.Annexes.OfType<CFCaveBuildingAnnex>())
+                {
+                    foreach (var id in building.HallKind is { } hall ? building.Rooms.Append(hall) : building.Rooms)
+                    {
+                        annexRooms[id.Id] = _prototypes.Index(id);
+                    }
+                }
+
+                CFCaveShaper.Shape(cave, blob, seed, shape, annexRooms);
                 break;
             default:
                 throw new NotImplementedException($"Adventure site {site.ID} has a generator nobody builds: {site.Generator.GetType().Name}.");
@@ -767,7 +781,12 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         var creatures = CreaturesFor(site);
         var taken = new HashSet<Vector2i>(shape.Occupied) { entrance };
         var count = site.Encounters.Count;
-        var (spots, deepest) = EncounterSpots(shape, walkable, order, rank, count);
+        // Encounters and the core stay in the site itself, out of anything dug off it.
+        var mainOrder = order.Where(t => !shape.Annexed.Contains(t)).ToList();
+        if (mainOrder.Count < count + 2)
+            mainOrder = order;
+
+        var (spots, deepest) = EncounterSpots(shape, walkable, mainOrder, rank, count);
         taken.Add(deepest);
 
         for (var i = 0; i < count; i++)

@@ -28,7 +28,16 @@ public static class CFCaveShaper
     private static readonly Vector2i[] Cardinal = CFSiteTiles.Cardinal;
     private static readonly Vector2i[] Ring = CFSiteTiles.Ring;
 
-    public static void Shape(CFCaveGenerator cave, IEnumerable<Vector2i> blob, int seed, CFSiteShape shape)
+    /// <summary>
+    /// Shapes the cave into <paramref name="shape"/>, then digs its annexes. <paramref name="kinds"/> holds the room
+    /// kinds those name, by id; left out, their rooms are not furnished.
+    /// </summary>
+    public static void Shape(
+        CFCaveGenerator cave,
+        IEnumerable<Vector2i> blob,
+        int seed,
+        CFSiteShape shape,
+        IReadOnlyDictionary<string, CFSiteRoomPrototype>? kinds = null)
     {
         var random = new System.Random(seed);
         var laid = new HashSet<Vector2i>(blob);
@@ -79,6 +88,7 @@ public static class CFCaveShaper
         PatchCliffs(cave, shape);
         Dress(cave, shape, floor, water, random);
         Ore(cave, floor, random, shape);
+        CFCaveAnnexShaper.Dig(cave, shape, kinds ?? new Dictionary<string, CFSiteRoomPrototype>(), random);
     }
 
     /// <summary>

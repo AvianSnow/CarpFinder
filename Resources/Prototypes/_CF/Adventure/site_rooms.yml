@@ -623,6 +623,126 @@
     entities: [ CFTableWooden ]
     beside: [ CFStoolWooden ]
 
+# Mines dug off a cave (CFCaveBuildingAnnex in sites.yml). None hold an encounter: they are side trips.
+
+# A miners' outpost: a hall across the front, with the rooms opening off it. Long abandoned, its torches cold.
+- type: siteRoom
+  id: MinersHall
+  encounter: false
+  items:
+  - spot: Wall
+    min: 1
+    max: 3
+    entities: [ CFLargeWoodenCrateJunk, CFSmallWoodenCrateJunk, CFBarrelWater ]
+  - spot: Anywhere
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFOreIron1, CFOreCoal1, CFOreCopper1 ]
+  - spot: WallMount
+    min: 1
+    max: 2
+    entities: [ CFWallmountTorch ]
+
+- type: siteRoom
+  id: MinersBunks
+  encounter: false
+  floors: [ CFFloorOakWoodPlanks, CFFloorOakWoodPlanksBroken ]
+  items:
+  - spot: Wall
+    min: 2
+    max: 3
+    entities: [ CFWoodenBed ]
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFWoodenChestJunk ]
+  - spot: Corner
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1 ]
+
+- type: siteRoom
+  id: MinersMess
+  encounter: false
+  floors: [ CFFloorOakWoodPlanks, CFFloorOakWoodPlanksBroken ]
+  items:
+  - spot: Centre
+    min: 1
+    max: 1
+    entities: [ CFTableWooden ]
+    beside: [ CFStoolWooden ]
+  - spot: Wall
+    min: 1
+    max: 2
+    entities: [ CFBarrelWater, CFSmallWoodenCrateJunk ]
+
+- type: siteRoom
+  id: MinersStore
+  encounter: false
+  floors: [ CFFloorDirt, CFFloorOakWoodPlanksBroken ]
+  items:
+  - spot: Wall
+    min: 2
+    max: 3
+    entities: [ CFLargeWoodenCrateJunk, CFSmallWoodenCrateJunk ]
+  - spot: Anywhere
+    min: 1
+    max: 2
+    solid: false
+    entities: [ CFOreIron5, CFOreCoal5, CFOreCopper5 ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFPick, CFShovel ]
+
+- type: siteRoom
+  id: MinersForge
+  encounter: false
+  floors: [ CFFloorStonebricks ]
+  items:
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFWorkbenchFurnace ]
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFWorkbenchAnvil ]
+  - spot: Anywhere
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFOreIron1, CFOreCopper1 ]
+
+# A miner's tomb: one small room behind a door that may be locked, where a miner was walled in with the tools.
+- type: siteRoom
+  id: MinerTomb
+  encounter: false
+  floors: [ CFFloorStonebricks, CFFloorStonebricksSmallCarved2 ]
+  # Solid things first: in a room this small, anything set down earlier counts as in the way.
+  items:
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFBaseTombstone ]
+  - spot: Corner
+    min: 1
+    max: 1
+    entities: [ CFWoodenChestJunk ]
+  - spot: Anywhere
+    min: 1
+    max: 1
+    solid: false
+    entities: [ CFBaseBoneRemains ]
+  - spot: Anywhere
+    min: 1
+    max: 2
+    solid: false
+    entities: [ CFPick, CFSurvivalKnife, CFCandle ]
+
 # A shop's showcase in a ruined store: a simple lock with no key left, to pick or force.
 - type: entity
   parent: CFClosetGlassShowcase

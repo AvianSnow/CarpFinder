@@ -67,6 +67,76 @@
     - near: Narrow
       chance: 0.15
       entities: [ CFSpiderWeb ]
+    # Dug into the rock off the cave, where it has room (CFCaveAnnexShaper), after the stock Lavaland mineshaft,
+    # mining outpost and miner's tomb. Each joins the cave by one opening and holds no encounter.
+    annexes:
+    # An old mineshaft: two tiles wide, shored with timber, rich in ore, with the last miner's things at its end.
+    - !type:CFMineshaftAnnex
+      chance: 0.7
+      support: CFMineShoring
+      brokenSupport: CFMineShoringBroken
+      signs: [ CFMineSign, CFMineSignRight ]
+      ore:
+      - CFWallStoneIronOre
+      - CFWallStoneIronOre
+      - CFWallStoneCopperOre
+      - CFWallStoneCoalOre
+      - CFWallStoneGoldOre
+      props:
+      - chance: 0.03
+        solid: false
+        entities: [ CFOreIron1, CFOreCoal1, CFOreCopper1 ]
+      - chance: 0.03
+        solid: false
+        entities: [ CFSpiderWeb ]
+      - chance: 0.01
+        solid: false
+        entities: [ CFBaseBoneRemains ]
+      - chance: 0.015
+        entities: [ CFRockSmall ]
+      end:
+      - chance: 1
+        entities: [ CFSmallWoodenCrateJunk ]
+      - chance: 0.8
+        solid: false
+        entities: [ CFPick, CFShovel ]
+      - chance: 0.6
+        solid: false
+        entities: [ CFOreIron5, CFOreCoal5, CFOreCopper5 ]
+      - chance: 0.5
+        solid: false
+        entities: [ CFHoodedLantern ]
+      - chance: 0.4
+        solid: false
+        entities: [ CFBaseBoneRemains ]
+    # A miners' outpost: wooden walls inside the rock, a hall across the front and two or three rooms off it.
+    - !type:CFCaveBuildingAnnex
+      chance: 0.4
+      floor: CFFloorOakWoodPlanks
+      wall: CFWallWooden
+      doors: [ CFWoodenDoor ]
+      innerDoors: [ CFWoodenDoor ]
+      minRooms: 2
+      maxRooms: 3
+      minRoomWidth: 3
+      maxRoomWidth: 5
+      minDepth: 3
+      maxDepth: 4
+      hall: 2
+      hallKind: MinersHall
+      rooms: [ MinersBunks, MinersMess, MinersStore, MinersForge ]
+    # A miner's tomb: one small room behind a door that may be locked.
+    - !type:CFCaveBuildingAnnex
+      chance: 0.5
+      floor: CFFloorStonebricks
+      wall: CFWallStonebrickOld
+      doors: [ CFWoodenDoorRandomLocked ]
+      minRoomWidth: 3
+      maxRoomWidth: 3
+      minDepth: 3
+      maxDepth: 3
+      maxPassage: 3
+      rooms: [ MinerTomb ]
   wall: CFWallStone
   roofed: true
   decals: Cave

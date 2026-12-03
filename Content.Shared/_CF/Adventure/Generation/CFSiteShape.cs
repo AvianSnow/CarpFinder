@@ -62,6 +62,12 @@ public sealed class CFSiteShape
     /// <summary>Tiles something solid stands on, so treasure crates are not put there.</summary>
     public readonly HashSet<Vector2i> Occupied = new();
 
+    /// <summary>
+    /// Floor dug off the main site, such as a mineshaft off a cave (<see cref="CFCaveAnnexShaper"/>). The entrance,
+    /// the encounters and the core are kept out of it, so it stays a side trip.
+    /// </summary>
+    public readonly HashSet<Vector2i> Annexed = new();
+
     /// <summary>Rooms, if the layout has any. Encounters then go room by room.</summary>
     public readonly List<CFSiteRoom> Rooms = new();
 
