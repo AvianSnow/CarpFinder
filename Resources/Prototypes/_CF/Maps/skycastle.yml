@@ -1,0 +1,38 @@
+# The round map: a castle on a floating island, with docks on its east and south sides.
+# The ground must stay a grid on a map, never a map-grid: stock switches off any ship on a map-grid,
+# which is how it treats planets.
+# Four small airships are moored at the docks at round start, one at each CFAirshipBerth marker in the map file.
+# The markers show in the editor (mapping CFSkyCastle), the ships only in a round.
+- type: gameMap
+  id: CFSkyCastle
+  mapName: Sky Castle
+  mapPath: /Maps/_CF/SkyCastle.yml
+  minPlayers: 0
+  stations:
+    # The id the island grid's BecomesStation has in the map file.
+    SkyStation:
+      stationProto: CFStationBasic
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: "Sky Castle"
+        - type: StationJobs
+          availableJobs:
+            CFAlpha: [ 0, 6 ]
+            CFBeta: [ 0, 6 ]
+            CFCharlie: [ 0, 6 ]
+            CFDelta: [ 0, 6 ]
+            CFMerchant: [ 1, 1 ]
+        # Floating ruins put near the island at round start, from Resources/Maps/_CF/Ruins/ (made with cf_saveruin).
+        # Each brings its own monsters (CFRuinMonsterSpawner), and they stay on their ruin: open sky lies between.
+        # The castle is the safe harbour, so it has no CFWildSpawner and nothing else that spawns a monster.
+        # Needs shuttle.grid_fill, which is on by default.
+        - type: GridSpawn
+          groups:
+            ruins: !type:GridSpawnGroup
+              minCount: 2
+              maxCount: 3
+              stationGrid: false
+              paths:
+              - /Maps/_CF/Ruins/sky_crypt.yml
+              - /Maps/_CF/Ruins/sky_village.yml
+              - /Maps/_CF/Ruins/sky_cave.yml

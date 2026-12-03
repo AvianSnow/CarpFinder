@@ -38,8 +38,8 @@ ipintel_enabled = false
 ipintel_contact_email = ""
 # IPIntel score to reject connections.
 ipintel_bad_rating = 0.95
-# CarpFinder: every round is Dragon Dungeon in Greenshift. CFMapPool holds only that map, so rounds loop on it.
-map = "CFDragonDungeon"
+# CarpFinder: every round is Sky Castle in Greenshift. CFMapPool holds only that map, so rounds loop on it.
+map = "CFSkyCastle"
 map_pool = "CFMapPool"
 defaultpreset = "Greenshift"
 fallbackpreset = "Greenshift"

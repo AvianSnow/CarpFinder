@@ -86,3 +86,14 @@ cmd-cf_saveruin-site = Adventure site
 cmd-cf_saveruin-level = Party level the encounters are for
 cmd-cf_saveruin-seed = Seed
 cmd-cf_saveruin-file = File in user data
+
+cf-airship-yard-window-title = Airship yard
+cf-airship-yard-window-call = Call
+cf-airship-yard-called = The {$ship} comes alongside.
+cf-airship-yard-has-ship = You already have an airship from the yard.
+cf-airship-yard-no-room = There is no room in the sky near here.
+cf-airship-yard-no-ground = This console stands on no ground.
+cf-airship-small = small airship
+cf-airship-small-desc = A light ship for one company: a helm, a navigator and room for a few crates.
+cf-airship-test = old airship
+cf-airship-test-desc = The first airship built, larger and plainer.

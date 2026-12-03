@@ -162,6 +162,24 @@
     - sprite: Structures/Shuttles/thruster.rsi
       state: base
 
+# A mooring on a home map: the small airship is loaded here at round start, its middle on the marker and turned
+# as the marker is. Unturned the bow points north, and the side a crew walks aboard by (starboard) faces east.
+- type: entity
+  id: CFAirshipBerth
+  parent: MarkerBase
+  name: airship berth
+  suffix: Small airship
+  description: A small airship is moored here when the round starts.
+  categories: [ ForkFiltered ]
+  components:
+  - type: CFAirshipBerth
+    path: /Maps/_CF/Airships/SmallAirShip.yml
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: Structures/Shuttles/thruster.rsi
+      state: base
+
 # The goal at the end of an adventure. Breaking it gives its XP to everyone on its floors and aboard the airship,
 # then the airship heads home after a countdown (CFDungeonCoreSystem). Random adventures put one at their deepest point.
 # On a player-made map, place one and set its XP with VV (CFDungeonCore, Xp) before saving.

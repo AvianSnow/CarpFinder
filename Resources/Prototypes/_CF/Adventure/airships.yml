@@ -1,0 +1,13 @@
+# The airships a crew can call at an airship yard console (CFAirshipYard). A new one is an entry here, with its
+# name and description in Resources/Locale/en-US/_CF/adventure.ftl.
+- type: airship
+  id: Small
+  name: cf-airship-small
+  description: cf-airship-small-desc
+  path: /Maps/_CF/Airships/SmallAirShip.yml
+
+- type: airship
+  id: Test
+  name: cf-airship-test
+  description: cf-airship-test-desc
+  path: /Maps/_CF/Airships/CFTestAirship.yml

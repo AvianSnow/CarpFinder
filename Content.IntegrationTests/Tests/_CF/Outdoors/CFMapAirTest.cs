@@ -28,8 +28,6 @@ namespace Content.IntegrationTests.Tests.CF.Outdoors;
 [TestFixture]
 public sealed class CFMapAirTest : GameTest
 {
-    private static readonly ProtoId<GameMapPrototype> RoundMap = "CFDragonDungeon";
-
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
 
     private static GasMixture Sky()
@@ -78,10 +76,11 @@ public sealed class CFMapAirTest : GameTest
         });
     }
 
-    [Test]
-    public async Task TheRoundMapHasNoSkyAirOnFloor()
+    [TestCase("CFSkyCastle")]
+    [TestCase("CFDragonDungeon")]
+    public async Task TheRoundMapHasNoSkyAirOnFloor(string roundMap)
     {
-        var path = Server.ProtoMan.Index(RoundMap).MapPath;
+        var path = Server.ProtoMan.Index(new ProtoId<GameMapPrototype>(roundMap)).MapPath;
         HashSet<Entity<MapGridComponent>> grids = default!;
 
         await Server.WaitPost(() =>
