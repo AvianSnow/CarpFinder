@@ -242,12 +242,18 @@ public sealed partial class CFDyingSystem : EntitySystem
             }
         }
 
-        // Distribute the rolled heal across Blunt/Slash/Piercing/Poison/etc.
-        if (TryComp(target, out DamageableComponent? damageable))
+        // A combatant's bar is a mirror of its hit points, so it is written again from them, which also clears any
+        // stock damage that was left on it. Stock healing of it would come back as CF healing (CFStockDamageSystem).
+        if (combatant != null)
+        {
+            if (combatant.CurrentHp >= 1)
+                EnsureConsciousSs14(target, healer);
+        }
+        else if (TryComp(target, out DamageableComponent? damageable))
+        {
+            // Distribute the rolled heal across Blunt/Slash/Piercing/Poison/etc.
             _damageable.HealEvenly((target, damageable), -amount, origin: healer);
-
-        if (combatant != null && combatant.CurrentHp >= 1)
-            EnsureConsciousSs14(target, healer);
+        }
 
         _ = healedCf;
     }

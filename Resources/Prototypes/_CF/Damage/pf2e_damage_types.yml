@@ -1,5 +1,6 @@
 # Pathfinder 2e Remaster damage types (cfDamageType).
 # ss14Type is only written to stock SS14 objects (doors, crates). Carpfinder HP is the source of truth for creatures.
+# stockTypes is the other way: stock damage of that type on a creature becomes this CF type (CFStockDamageSystem).
 # Lookups ignore case, so existing `damageType: slashing` strings resolve to Slashing.
 
 # Physical
@@ -9,6 +10,7 @@
   name: cf-damage-bludgeoning
   category: Physical
   ss14Type: Blunt
+  stockTypes: [ Blunt ]
   color: "#A0AAB2"
   hitSound:
     path: /Audio/Weapons/smash.ogg
@@ -19,6 +21,7 @@
   name: cf-damage-piercing
   category: Physical
   ss14Type: Piercing
+  stockTypes: [ Piercing ]
   color: "#C82A2A"
   hitSound:
     path: /Audio/Weapons/bladeslice.ogg
@@ -29,6 +32,7 @@
   name: cf-damage-slashing
   category: Physical
   ss14Type: Slash
+  stockTypes: [ Slash ]
   color: "#FF3333"
   hitSound:
     path: /Audio/Weapons/bladeslice.ogg
@@ -41,6 +45,7 @@
   name: cf-damage-acid
   category: Energy
   ss14Type: Caustic
+  stockTypes: [ Caustic ]
   color: "#32CD32"
   aliases: [ caustic ]
 
@@ -49,6 +54,7 @@
   name: cf-damage-cold
   category: Energy
   ss14Type: Cold
+  stockTypes: [ Cold ]
   color: "#00FFFF"
 
 - type: cfDamageType
@@ -56,6 +62,7 @@
   name: cf-damage-electricity
   category: Energy
   ss14Type: Shock
+  stockTypes: [ Shock ]
   color: "#FFE600"
   aliases: [ shock, lightning ]
 
@@ -64,6 +71,7 @@
   name: cf-damage-fire
   category: Energy
   ss14Type: Heat
+  stockTypes: [ Heat ]
   color: "#FF7F00"
   aliases: [ heat ]
 
@@ -94,6 +102,7 @@
   name: cf-damage-void
   category: Energy
   ss14Type: Cellular
+  stockTypes: [ Cellular ]
   color: "#5A288C"
   aliases: [ negative ]
 
@@ -118,6 +127,7 @@
   name: cf-damage-poison
   category: Other
   ss14Type: Poison
+  stockTypes: [ Poison ]
   color: "#A020F0"
 
 - type: cfDamageType
@@ -125,4 +135,5 @@
   name: cf-damage-bleed
   category: Other
   ss14Type: Bloodloss
+  stockTypes: [ Bloodloss ]
   color: "#8B0000"

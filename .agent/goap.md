@@ -252,7 +252,7 @@ A stock HTN mob has no brain, so `CFCommandServerSystem` switches its HTN off wi
 
 The `OnFire` fact is left off while it stands on a dangerous tile, because a roll on lava only lights it again. It carries on with its plan until it is off.
 
-What burning costs in hit points is not AI. See `CFStockHeatSystem`.
+What burning costs in hit points is not AI. See `CFStockDamageSystem`.
 
 ## Fleeing
 

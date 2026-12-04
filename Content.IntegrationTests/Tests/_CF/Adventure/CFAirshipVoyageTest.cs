@@ -4,6 +4,9 @@ using System.Numerics;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Adventure;
+using Content.Server.CF.Outdoors;
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Combat;
@@ -315,6 +318,58 @@ public sealed class CFAirshipVoyageTest : GameTest
         });
     }
 
+    /// <summary>
+    /// What used to happen: the map a ship crosses during a jump had no air, the open deck leaked into it, and the
+    /// crew suffocated on the way.
+    /// </summary>
+    [Test]
+    public async Task TheDeckKeepsItsAirDuringTheJump()
+    {
+        await QuickJumps();
+        await Server.WaitPost(() => Server.CfgMan.SetCVar(CCVars.FTLTravelTime, 10f));
+        var (navigator, airship, _) = await LoadAirship(sky: true);
+        await Pair.RunTicksSync(60);
+        await AssertDeckHasAir(airship, "before the jump");
+
+        await Server.WaitPost(() => Pick(navigator, "MeadowWarren"));
+        await TickUntil(() => SEntMan.HasComponent<FTLMapComponent>(SEntMan.GetComponent<TransformComponent>(airship).MapUid), 600);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.HasComponent<FTLMapComponent>(SEntMan.GetComponent<TransformComponent>(airship).MapUid),
+                "The airship is on the jump map."));
+
+        await Pair.RunSeconds(8);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.HasComponent<FTLMapComponent>(SEntMan.GetComponent<TransformComponent>(airship).MapUid),
+                "The airship is still jumping."));
+        await AssertDeckHasAir(airship, "during the jump");
+
+        await WaitFor(navigator, CFVoyage.Landed);
+        await Pair.RunTicksSync(60);
+        await AssertDeckHasAir(airship, "after landing");
+    }
+
+    private async Task AssertDeckHasAir(EntityUid airship, string when)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.TryGetComponent(airship, out GridAtmosphereComponent air), "The airship has its own air.");
+            var floor = 0;
+            var thin = new List<Vector2i>();
+            foreach (var (indices, tile) in air.Tiles)
+            {
+                if (tile.Air == null || tile.MapAtmosphere)
+                    continue;
+
+                floor++;
+                if (tile.Air.GetMoles(Gas.Oxygen) < 15f)
+                    thin.Add(indices);
+            }
+
+            Assert.That(floor, Is.GreaterThan(0), "The airship has a deck with air on it.");
+            Assert.That(thin, Is.Empty, $"Deck with too little oxygen {when}: {string.Join(" ", thin.Take(10))}");
+        });
+    }
+
     /// <summary>Setting down on a player-made planet map crushes whatever is anchored under the hull.</summary>
     [Test]
     public async Task LandingOnAPlayerMadeMapClearsTheSpot()
@@ -513,7 +568,8 @@ public sealed class CFAirshipVoyageTest : GameTest
     }
 
     /// <summary>Loads the test airship on a new sky map. Returns its navigator, its grid and the map.</summary>
-    private async Task<(EntityUid Navigator, EntityUid Airship, EntityUid Home)> LoadAirship()
+    /// <param name="sky">The home map gets the sky world's air and void, as a real one has.</param>
+    private async Task<(EntityUid Navigator, EntityUid Airship, EntityUid Home)> LoadAirship(bool sky = false)
     {
         EntityUid navigator = default;
         EntityUid airship = default;
@@ -522,6 +578,9 @@ public sealed class CFAirshipVoyageTest : GameTest
         await Server.WaitPost(() =>
         {
             home = SEntMan.System<SharedMapSystem>().CreateMap(out var mapId);
+            if (sky)
+                SEntMan.System<CFOutdoorsSystem>().ApplySkyWorld(home);
+
             Assert.That(SEntMan.System<MapLoaderSystem>().TryLoadGrid(mapId, Ship, out var grid), $"Failed to load {Ship}");
             airship = grid!.Value;
 

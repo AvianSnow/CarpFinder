@@ -107,7 +107,7 @@ Every monster has a GOAP brain from its base, so there is no root task to pick.
 
 ## Traps
 
-- A low-HP mob dies on its bar from any stock damage CF does not catch, while its CF HP is full. A skeleton guard's bar is 4. Check `TemperatureDamage`: stock skeletons also take Blunt from heat, which `CFStockHeatSystem` ignores because it only catches plain Heat. Check breathing too: a creature that has no business needing air should not have `MobRespirator`.
+- Stock damage on a monster becomes CF damage (`CFStockDamageSystem`), 5 stock to 1 Hit Point, so its bar no longer kills it at full CF HP. It still takes that damage: check `TemperatureDamage` (stock skeletons take Blunt from heat, which arrives as bludgeoning), and check breathing too: a creature that has no business needing air should not have `MobRespirator`, or it suffocates in a vacuum.
 - Keep live tests off the arena's lava. A mob that wanders into it at 4 HP dies, and the test then fails for a reason that has nothing to do with the AI. If a mob dies on the arena, log its fire stacks before blaming anything else.
 - A test that parents a real monster to pin its numbers must set its own `CFMonsterAttacks` too, or it inherits the monster's real attacks and follow-ups (`CFWolfTest`).
 - Abilities that need the AI to choose a moment (charges, rushes, webs, auras it switches on) are still not in. List them as not in.

@@ -48,6 +48,27 @@ public static class CFDamageTypes
         return false;
     }
 
+    /// <summary>
+    /// The damage type stock damage arrives as when it has no CF type of its own, such as suffocation and radiation.
+    /// It is no prototype, so only resistance to all damage counts against it.
+    /// </summary>
+    public const string Untyped = "Untyped";
+
+    /// <summary>The CF type a stock damage type becomes, from <see cref="CFDamageTypePrototype.StockTypes"/>.</summary>
+    public static string FromStock(IPrototypeManager prototypes, string stockType)
+    {
+        foreach (var proto in prototypes.EnumeratePrototypes<CFDamageTypePrototype>())
+        {
+            foreach (var stock in proto.StockTypes)
+            {
+                if (stock.Id == stockType)
+                    return proto.ID;
+            }
+        }
+
+        return Untyped;
+    }
+
     /// <summary>True when both strings name the same damage type, counting aliases and case.</summary>
     public static bool Same(IPrototypeManager prototypes, string? a, string? b)
     {

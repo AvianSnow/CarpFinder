@@ -804,7 +804,9 @@ The labels are the sections of Phase 6 in `roadmapold.md`, which has the design.
 
 **6m. Fire (6 November 2026)**
 
-- [ ] Stock cold, suffocation and pressure still only touch the bar, so they can kill at full CF HP. The same pattern would fix them.
+- [x] Stock cold, suffocation, pressure and every other stock damage land on CF HP since 3 December 2026: `CFStockHeatSystem` became `CFStockDamageSystem` (`CFStockDamageTest`). Stock healing items heal CF HP at the same 5 to 1, and CF healing writes the bar again from the Hit Points. Not played yet.
+    - Our choices: untyped for stock types with no CF match. A creature at 0 Hit Points takes no suffocation or blood loss. The damage a stock weapon or a stock mob's bite deals now counts too, at 5 to 1, where it only moved the bar before.
+    - Left out: stock armor and species damage modifiers are skipped, since the damage is taken before them. The dying do not stop breathing, so a dying creature in a vacuum is not hurt by it.
 - [ ] A creature rolls even with an enemy beside it. Check in play whether a smart one should finish the fight or get clear first.
 - [ ] Players roll for free, as in stock. PF2e has no fixed cost here, so it has no action cost for now.
 - [ ] A creature that falls in lava still relies on its steering to get out. The steps it would run there were not tested on real lava.
