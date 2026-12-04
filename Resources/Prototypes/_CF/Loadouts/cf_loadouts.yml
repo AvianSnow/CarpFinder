@@ -113,6 +113,11 @@
     outerClothing: CFClothingDesert
 
 - type: loadout
+  id: CFLoadoutDogslicer
+  inhand:
+    - CFDogslicer
+
+- type: loadout
   id: CFLoadoutDagger
   inhand:
     - CFDagger
@@ -279,6 +284,7 @@
     - CFLoadoutLongsword
     - CFLoadoutLongbow
     - CFLoadoutDagger
+    - CFLoadoutDogslicer
     - CFLoadoutRapier
     - CFLoadoutScimitar
     - CFLoadoutGreatsword

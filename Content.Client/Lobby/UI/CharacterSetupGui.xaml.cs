@@ -1,3 +1,4 @@
+using Content.Client.CF.Lobby.UI.PremadeHeroes;
 using Content.Client.Info;
 using Content.Client.Info.PlaytimeStats;
 using Content.Client.Resources;
@@ -28,6 +29,7 @@ namespace Content.Client.Lobby.UI
         [Dependency] private ISharedPlayerManager _playerManager = default!;
 
         private readonly Button _createNewCharacterButton;
+        private readonly CFPremadeHeroButton _premadeHeroButton = new(); // CarpFinder: premade heroes for new players
 
         public event Action<int>? SelectCharacter;
         public event Action<int>? DeleteCharacter;
@@ -59,6 +61,14 @@ namespace Content.Client.Lobby.UI
                 args.Event.Handle();
             };
 
+            // CarpFinder: a premade hero goes into a new slot, which is then selected for editing
+            _premadeHeroButton.Added += slot =>
+            {
+                ReloadCharacterPickers();
+                SelectCharacter?.Invoke(slot);
+            };
+            // CarpFinder end
+
             CharEditor.AddChild(profileEditor);
             RulesButton.OnPressed += _ => new RulesAndInfoWindow().Open();
 
@@ -74,6 +84,7 @@ namespace Content.Client.Lobby.UI
         public void ReloadCharacterPickers()
         {
             _createNewCharacterButton.Orphan();
+            _premadeHeroButton.Orphan(); // CarpFinder: premade heroes
             Characters.RemoveAllChildren();
 
             var numberOfFullSlots = 0;
@@ -124,6 +135,10 @@ namespace Content.Client.Lobby.UI
 
             _createNewCharacterButton.Disabled = numberOfFullSlots >= maxCharactersSlots;
             Characters.AddChild(_createNewCharacterButton);
+            // CarpFinder: premade heroes
+            _premadeHeroButton.SetFull(numberOfFullSlots >= maxCharactersSlots);
+            Characters.AddChild(_premadeHeroButton);
+            // CarpFinder end
         }
     }
 }
