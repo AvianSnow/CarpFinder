@@ -46,4 +46,11 @@ public sealed partial class CFDamageTypePrototype : IPrototype
     /// </summary>
     [DataField]
     public List<string> Aliases = new();
+
+    /// <summary>
+    /// Stock damage types that become this type when stock damage is turned into CF damage (lava, cold, gas).
+    /// Each stock type belongs to one CF type at most. <see cref="CFDamageTypes.FromStock"/> reads it.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<DamageTypePrototype>> StockTypes = new();
 }
