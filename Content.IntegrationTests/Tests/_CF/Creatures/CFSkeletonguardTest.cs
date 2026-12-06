@@ -134,7 +134,7 @@ public sealed class CFSkeletonguardTest : GameTest
         var damage = 0;
         await Server.WaitPost(() =>
         {
-            var mob = SEntMan.SpawnEntity(id, _map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
             var weapon = Weapon(mob);
             hasWeapon = weapon.IsValid();
             if (!hasWeapon)
@@ -169,7 +169,7 @@ public sealed class CFSkeletonguardTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var mob = SEntMan.SpawnEntity("CFSkeletonguardTestBones", _map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("CFSkeletonguardTestBones", _map.Local(0, 0));
             var combat = SEntMan.GetComponent<CFCombatantComponent>(mob);
             var effects = SEntMan.System<CFEffectSystem>();
 
@@ -194,8 +194,8 @@ public sealed class CFSkeletonguardTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var mob = SEntMan.SpawnEntity(Melee, _map.Local(0, 0));
-            var hero = SEntMan.SpawnEntity("CFSkeletonguardTestHero", _map.Local(1, 0));
+            var mob = SEntMan.SpawnAttachedTo(Melee, _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFSkeletonguardTestHero", _map.Local(1, 0));
             var conditions = SEntMan.System<CFConditionSystem>();
 
             conditions.ApplyCondition(mob, CFConditionKind.Frightened, 2, 6f, hero, 0);
@@ -221,7 +221,7 @@ public sealed class CFSkeletonguardTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var mob = SEntMan.SpawnEntity(Melee, _map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo(Melee, _map.Local(0, 0));
             var combat = SEntMan.GetComponent<CFCombatantComponent>(mob);
             combat.CurrentHp = 1;
 
@@ -239,7 +239,7 @@ public sealed class CFSkeletonguardTest : GameTest
         await Server.WaitPost(() =>
         {
             config.SetCVar(CCVars.NPCEnabled, false);
-            mob = SEntMan.SpawnEntity(Ranged, _map.Local(0, 0));
+            mob = SEntMan.SpawnAttachedTo(Ranged, _map.Local(0, 0));
         });
 
         await Pair.RunTicksSync(1800);
@@ -267,8 +267,8 @@ public sealed class CFSkeletonguardTest : GameTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity(Melee, _map.Local(0, 0));
-            hero = SEntMan.SpawnEntity("CFSkeletonguardTestHero", _map.Local(4, 0));
+            mob = SEntMan.SpawnAttachedTo(Melee, _map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("CFSkeletonguardTestHero", _map.Local(4, 0));
             Wake(mob, hero);
         });
 
@@ -287,8 +287,8 @@ public sealed class CFSkeletonguardTest : GameTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity(Ranged, _map.Local(0, 0));
-            hero = SEntMan.SpawnEntity("CFSkeletonguardTestHero", _map.Local(5, 0));
+            mob = SEntMan.SpawnAttachedTo(Ranged, _map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("CFSkeletonguardTestHero", _map.Local(5, 0));
             SEntMan.GetComponent<CFArrowSupplyComponent>(mob).Arrows = 19;
             Wake(mob, hero);
         });
@@ -325,8 +325,8 @@ public sealed class CFSkeletonguardTest : GameTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity(Ranged, _map.Local(0, 0));
-            hero = SEntMan.SpawnEntity("CFSkeletonguardTestHero", _map.Local(3, 0));
+            mob = SEntMan.SpawnAttachedTo(Ranged, _map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("CFSkeletonguardTestHero", _map.Local(3, 0));
             SEntMan.GetComponent<CFArrowSupplyComponent>(mob).Arrows = 0;
             Wake(mob, hero);
         });
@@ -352,8 +352,8 @@ public sealed class CFSkeletonguardTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
-            var mob = SEntMan.SpawnEntity(id, _map.Local(0, 0));
-            SEntMan.SpawnEntity("CFSkeletonguardTestHero", _map.Local(4, 0));
+            var mob = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
+            SEntMan.SpawnAttachedTo("CFSkeletonguardTestHero", _map.Local(4, 0));
 
             var goap = SEntMan.GetComponent<CFGOAPComponent>(mob);
             var system = SEntMan.System<CFGOAPSystem>();
@@ -376,7 +376,7 @@ public sealed class CFSkeletonguardTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
-            var uid = SEntMan.SpawnEntity("CFEncounterSpawner", _map.Local(0, 0));
+            var uid = SEntMan.SpawnAttachedTo("CFEncounterSpawner", _map.Local(0, 0));
             var spawner = SEntMan.GetComponent<CFGOAPEncounterSpawnerComponent>(uid);
             spawner.Mobs = $"{Melee},{Ranged}";
             spawner.Amount = 2;

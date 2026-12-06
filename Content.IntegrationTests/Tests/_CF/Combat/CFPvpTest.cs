@@ -55,9 +55,9 @@ public sealed class CFPvpTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var factions = SEntMan.System<CFFactionSystem>();
-            var alpha = SEntMan.SpawnEntity("CFPvpTestAlpha", map.Local(0, 0));
-            var beta = SEntMan.SpawnEntity("CFPvpTestBeta", map.Local(1, 0));
-            var merchant = SEntMan.SpawnEntity("CFPvpTestMerchant", map.Local(0, 1));
+            var alpha = SEntMan.SpawnAttachedTo("CFPvpTestAlpha", map.Local(0, 0));
+            var beta = SEntMan.SpawnAttachedTo("CFPvpTestBeta", map.Local(1, 0));
+            var merchant = SEntMan.SpawnAttachedTo("CFPvpTestMerchant", map.Local(0, 1));
             var alphaPvp = new Entity<CFPvpComponent>(alpha, SEntMan.GetComponent<CFPvpComponent>(alpha));
             var betaPvp = new Entity<CFPvpComponent>(beta, SEntMan.GetComponent<CFPvpComponent>(beta));
 
@@ -92,8 +92,8 @@ public sealed class CFPvpTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var factions = SEntMan.System<CFFactionSystem>();
-            var alpha = SEntMan.SpawnEntity("CFPvpTestAlpha", map.Local(0, 0));
-            var monster = SEntMan.SpawnEntity("CFPvpTestMonster", map.Local(1, 0));
+            var alpha = SEntMan.SpawnAttachedTo("CFPvpTestAlpha", map.Local(0, 0));
+            var monster = SEntMan.SpawnAttachedTo("CFPvpTestMonster", map.Local(1, 0));
 
             Assert.Multiple(() =>
             {
@@ -112,8 +112,8 @@ public sealed class CFPvpTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var factions = SEntMan.System<CFFactionSystem>();
-            var alpha = SEntMan.SpawnEntity("CFPvpTestAlpha", map.Local(0, 0));
-            var beta = SEntMan.SpawnEntity("CFPvpTestBeta", map.Local(1, 0));
+            var alpha = SEntMan.SpawnAttachedTo("CFPvpTestAlpha", map.Local(0, 0));
+            var beta = SEntMan.SpawnAttachedTo("CFPvpTestBeta", map.Local(1, 0));
             var alphaPvp = new Entity<CFPvpComponent>(alpha, SEntMan.GetComponent<CFPvpComponent>(alpha));
             var betaPvp = new Entity<CFPvpComponent>(beta, SEntMan.GetComponent<CFPvpComponent>(beta));
             factions.TrySetPvp(alphaPvp, true);

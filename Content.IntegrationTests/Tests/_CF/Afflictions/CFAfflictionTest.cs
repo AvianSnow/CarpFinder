@@ -75,7 +75,7 @@ public sealed class CFAfflictionTest : GameTest
         var map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitPost(() =>
         {
-            var mob = SEntMan.SpawnEntity("CFAfflictionTestStrong", map.Local(1, 0));
+            var mob = SEntMan.SpawnAttachedTo("CFAfflictionTestStrong", map.Local(1, 0));
             Afflictions.Expose(mob, Alcohol);
             Assert.That(Afflictions.Stage(mob, Alcohol), Is.Null);
         });
@@ -88,7 +88,7 @@ public sealed class CFAfflictionTest : GameTest
         var mob = EntityUid.Invalid;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity("CFAfflictionTestWeak", map.Local(1, 0));
+            mob = SEntMan.SpawnAttachedTo("CFAfflictionTestWeak", map.Local(1, 0));
             Afflictions.Expose(mob, Alcohol);
             Assert.That(Afflictions.Stage(mob, Alcohol), Is.EqualTo(0));
         });
@@ -104,7 +104,7 @@ public sealed class CFAfflictionTest : GameTest
         var mob = EntityUid.Invalid;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity("CFAfflictionTestWeak", map.Local(1, 0));
+            mob = SEntMan.SpawnAttachedTo("CFAfflictionTestWeak", map.Local(1, 0));
             Afflictions.Expose(mob, Alcohol);
         });
         await Tick(mob);
@@ -128,7 +128,7 @@ public sealed class CFAfflictionTest : GameTest
         var mob = EntityUid.Invalid;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity("CFAfflictionTestWeak", map.Local(1, 0));
+            mob = SEntMan.SpawnAttachedTo("CFAfflictionTestWeak", map.Local(1, 0));
             Afflictions.Expose(mob, Alcohol);
         });
         await Tick(mob);
@@ -150,7 +150,7 @@ public sealed class CFAfflictionTest : GameTest
         var mob = EntityUid.Invalid;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity("CFAfflictionTestWeak", map.Local(1, 0));
+            mob = SEntMan.SpawnAttachedTo("CFAfflictionTestWeak", map.Local(1, 0));
             Afflictions.Expose(mob, Alcohol);
         });
         await Tick(mob);
@@ -172,7 +172,7 @@ public sealed class CFAfflictionTest : GameTest
         var mob = EntityUid.Invalid;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity("CFAfflictionTestWeak", map.Local(1, 0));
+            mob = SEntMan.SpawnAttachedTo("CFAfflictionTestWeak", map.Local(1, 0));
             Afflictions.Expose(mob, Alcohol);
         });
         await Tick(mob);

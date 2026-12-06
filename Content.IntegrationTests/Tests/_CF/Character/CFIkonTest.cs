@@ -59,7 +59,7 @@ public sealed class CFIkonTest : GameTest
 
     private CFBonusSystem Bonuses => SEntMan.System<CFBonusSystem>();
 
-    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Exemplar(params string[] ikons)
     {
@@ -206,7 +206,7 @@ public sealed class CFIkonTest : GameTest
             Assert.That(SEntMan.GetComponent<CFExemplarComponent>(hero).LastHit, Is.EqualTo(punched));
             Assert.That(SEntMan.HasComponent<CFPersistentDamageComponent>(punched), Is.False);
 
-            var axe = SEntMan.SpawnEntity("CFBattleAxe", MapCoordinates.Nullspace);
+            var axe = SEntMan.Spawn("CFBattleAxe", MapCoordinates.Nullspace);
             Assert.That(SEntMan.System<CFWeaponSystem>().TryStats(axe, out var stats), Is.True);
             var chopped = Spawn("CFIkonFoe", 1);
             for (var i = 0; i < 40 && !SEntMan.HasComponent<CFPersistentDamageComponent>(chopped); i++)

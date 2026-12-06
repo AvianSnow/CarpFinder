@@ -89,7 +89,7 @@ public sealed class CFGOAPMovementTest : CFGOAPLoggedTest
 
     private Entity<CFGOAPComponent> Boss(int x, bool armed = true)
     {
-        var boss = SEntMan.SpawnEntity("CFMovementTestBoss", _map.Local(x, 0));
+        var boss = SEntMan.SpawnAttachedTo("CFMovementTestBoss", _map.Local(x, 0));
         var goap = SEntMan.GetComponent<CFGOAPComponent>(boss);
 
         // Only walking and swinging, so a Demoralize from across the room does not stand in for closing in.
@@ -97,7 +97,7 @@ public sealed class CFGOAPMovementTest : CFGOAPLoggedTest
         goap.Actions.Remove("Feint");
         if (armed)
         {
-            var sword = SEntMan.SpawnEntity("CFLongsword", _map.Local(x, 0));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(x, 0));
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(boss, sword, checkActionBlocker: false));
         }
 
@@ -167,7 +167,7 @@ public sealed class CFGOAPMovementTest : CFGOAPLoggedTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("CFMovementTestHero", _map.Local(5, 0));
+            hero = SEntMan.SpawnAttachedTo("CFMovementTestHero", _map.Local(5, 0));
             boss = Boss(0);
         });
 
@@ -204,7 +204,7 @@ public sealed class CFGOAPMovementTest : CFGOAPLoggedTest
         var readyWhileClosing = false;
         await Server.WaitPost(() =>
         {
-            SEntMan.SpawnEntity("CFMovementTestHero", _map.Local(5, 0));
+            SEntMan.SpawnAttachedTo("CFMovementTestHero", _map.Local(5, 0));
             boss = Boss(0);
         });
 
@@ -228,7 +228,7 @@ public sealed class CFGOAPMovementTest : CFGOAPLoggedTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("CFMovementTestHero", _map.Local(1, 0));
+            hero = SEntMan.SpawnAttachedTo("CFMovementTestHero", _map.Local(1, 0));
             boss = Boss(0);
         });
 
@@ -264,8 +264,8 @@ public sealed class CFGOAPMovementTest : CFGOAPLoggedTest
         EntityUid hero = default, companion = default;
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("CFMovementTestHero", _map.Local(0, 0));
-            companion = SEntMan.SpawnEntity("CFSummon", _map.Local(4, 0));
+            hero = SEntMan.SpawnAttachedTo("CFMovementTestHero", _map.Local(0, 0));
+            companion = SEntMan.SpawnAttachedTo("CFSummon", _map.Local(4, 0));
             SEntMan.System<CFCompanionSystem>().Bind(hero, companion);
             Wake(companion);
         });
@@ -312,9 +312,9 @@ public sealed class CFGOAPMovementTest : CFGOAPLoggedTest
         EntityUid hero = default, companion = default;
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("CFMovementTestHero", _map.Local(0, 0));
-            companion = SEntMan.SpawnEntity("CFSummon", _map.Local(6, 0));
-            var foe = SEntMan.SpawnEntity("CFMovementTestBoss", _map.Local(7, 0));
+            hero = SEntMan.SpawnAttachedTo("CFMovementTestHero", _map.Local(0, 0));
+            companion = SEntMan.SpawnAttachedTo("CFSummon", _map.Local(6, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFMovementTestBoss", _map.Local(7, 0));
             var companions = SEntMan.System<CFCompanionSystem>();
             companions.Bind(hero, companion);
             companions.OrderAttack(companion, foe);
@@ -343,9 +343,9 @@ public sealed class CFGOAPMovementTest : CFGOAPLoggedTest
         await Server.WaitPost(() =>
         {
             Config.SetCVar(CCVars.NPCEnabled, false);
-            var hero = SEntMan.SpawnEntity("CFMovementTestHero", _map.Local(0, 0));
-            var companion = SEntMan.SpawnEntity("CFSummon", _map.Local(3, 0));
-            var foe = SEntMan.SpawnEntity("CFMovementTestBoss", _map.Local(5, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFMovementTestHero", _map.Local(0, 0));
+            var companion = SEntMan.SpawnAttachedTo("CFSummon", _map.Local(3, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFMovementTestBoss", _map.Local(5, 0));
             var companions = SEntMan.System<CFCompanionSystem>();
             companions.Bind(hero, companion);
             companions.OrderAttack(companion, foe);

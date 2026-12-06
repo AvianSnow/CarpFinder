@@ -306,7 +306,7 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
                 Act = () =>
                 {
                     Select(ent, index);
-                    _popup.PopupClient(Loc.GetString("cf-monster-attack-now", ("attack", name)), ent, ent);
+                    _popup.PopupEntity(Loc.GetString("cf-monster-attack-now", ("attack", name)), ent, ent);
                 },
             });
         }

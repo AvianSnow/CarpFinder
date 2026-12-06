@@ -94,7 +94,7 @@ public sealed class CFMonsterAttackTest : GameTest
 
     private EntityUid Spawn(string id, int x)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     [Test]

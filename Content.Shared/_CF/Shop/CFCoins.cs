@@ -140,12 +140,13 @@ public static class CFCoins
         return EntityPrice(proto);
     }
 
-    public static int EntityPrice(EntityPrototype proto)
+    public static int EntityPrice(EntityPrototype proto, IComponentFactory? factory = null)
     {
-        if (proto.TryGetComponent<CFItemPriceComponent>(out var price))
+        factory ??= IoCManager.Resolve<IComponentFactory>();
+        if (proto.TryComp<CFItemPriceComponent>(out var price, factory))
             return Math.Max(0, price.Copper);
 
-        if (proto.TryGetComponent<CFAlchemicalItemComponent>(out var brew))
+        if (proto.TryComp<CFAlchemicalItemComponent>(out var brew, factory))
             return Math.Max(0, brew.PriceGp * CopperPerGold);
 
         return 0;

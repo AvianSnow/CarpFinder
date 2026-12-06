@@ -83,7 +83,7 @@ public sealed class CFPlaytestFeedbackTest : GameTest
 
     private EntityUid Spawn(string id, int x, int y = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, y));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, y));
     }
 
     private MapCoordinates AimFrom(EntityUid hero, float x, float y = 0f)
@@ -140,7 +140,7 @@ public sealed class CFPlaytestFeedbackTest : GameTest
         {
             mob = Spawn("CFFeedbackFoe", 0);
             target = Spawn("CFFeedbackHero", 1);
-            door = SEntMan.SpawnEntity(null, _map.Local(1, 1));
+            door = SEntMan.SpawnAttachedTo(null, _map.Local(1, 1));
             first = Blocker.CanAttack(mob, target);
             onDoor = Blocker.CanAttack(mob, door);
         });
@@ -257,7 +257,7 @@ public sealed class CFPlaytestFeedbackTest : GameTest
         {
             var caster = Spawn("CFFeedbackHero", 0);
             target = Spawn("CFFeedbackFoe", 1);
-            Effects.ResolveTarget(SEntMan.SpawnEntity("CFDaze", MapCoordinates.Nullspace), caster, target);
+            Effects.ResolveTarget(SEntMan.Spawn("CFDaze", MapCoordinates.Nullspace), caster, target);
         });
         await Pair.RunTicksSync(1);
 
@@ -283,7 +283,7 @@ public sealed class CFPlaytestFeedbackTest : GameTest
             // A patient with no player tries to Escape by itself, and this test decides when that works.
             SEntMan.System<CFConditionSystem>().Ensure(patient).NextEscape = TimeSpan.MaxValue;
 
-            var toolkit = SEntMan.SpawnEntity("CFFeedbackToolkit", _map.Local(0, 0));
+            var toolkit = SEntMan.SpawnAttachedTo("CFFeedbackToolkit", _map.Local(0, 0));
             Assert.That(Medicine.TryStartTreatment(toolkit, healer, patient), Is.True);
         });
         return (healer, patient, pool);

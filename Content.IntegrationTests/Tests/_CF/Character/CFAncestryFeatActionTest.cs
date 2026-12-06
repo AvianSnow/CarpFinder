@@ -71,7 +71,7 @@ public sealed class CFAncestryFeatActionTest : GameTest
 
     private SharedActionsSystem Actions => SEntMan.System<SharedActionsSystem>();
 
-    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Hero(string feat)
     {

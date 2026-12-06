@@ -139,7 +139,7 @@ public sealed partial class CFFarmingSystem : EntitySystem
         var tile = _maps.GetTileRef(grid, gridComp, position);
         var soil = seed.Comp.SoilTile.Contains(_turf.GetContentTileDefinition(tile).ID);
 
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, gridComp, tile.GridIndices);
+        var anchored = _maps.GetAnchoredEntities(grid, gridComp, tile.GridIndices);
         while (anchored.MoveNext(out var other))
         {
             if (HasComp<CFSoilComponent>(other))
@@ -166,7 +166,7 @@ public sealed partial class CFFarmingSystem : EntitySystem
         if (xform.GridUid is not { } grid || !TryComp(grid, out MapGridComponent? gridComp) || TerminatingOrDeleted(grid))
             return;
 
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, gridComp, _maps.CoordinatesToTile(grid, gridComp, xform.Coordinates));
+        var anchored = _maps.GetAnchoredEntities(grid, gridComp, _maps.CoordinatesToTile(grid, gridComp, xform.Coordinates));
         while (anchored.MoveNext(out var other))
         {
             if (HasComp<CFPlantComponent>(other))

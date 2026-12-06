@@ -58,7 +58,7 @@ public sealed class CFThaumaturgeTest : GameTest
 
     private EntityUid Spawn(string id = "CFThaumaturgeTestHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     [Test]

@@ -126,7 +126,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             return;
 
         var prototype = _prototypes.HasIndex<EntityPrototype>(pet.Entity) ? pet.Entity : "CFSummon";
-        var companion = Spawn(prototype, Transform(mob).Coordinates.Offset(new Vector2(1f, 0f)));
+        var companion = SpawnAttachedTo(prototype, Transform(mob).Coordinates.Offset(new Vector2(1f, 0f)));
         _companions.Bind(mob, companion);
         if (TryComp(companion, out CFCompanionComponent? bound))
         {
@@ -166,7 +166,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             if (!_prototypes.HasIndex<EntityPrototype>(gear.Entity))
                 continue;
 
-            Spawn(gear.Entity, Transform(mob).Coordinates);
+            SpawnAttachedTo(gear.Entity, Transform(mob).Coordinates);
         }
     }
 
@@ -222,7 +222,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     /// </summary>
     public EntityUid GiveWallet(EntityUid mob, int copper)
     {
-        var wallet = Spawn(WalletPrototype, Transform(mob).Coordinates);
+        var wallet = SpawnAttachedTo(WalletPrototype, Transform(mob).Coordinates);
         if (!_inventory.TryEquip(mob, wallet, "pocket1", silent: true, force: true)
             && !_inventory.TryEquip(mob, wallet, "pocket2", silent: true, force: true))
             _shop.Give(mob, wallet);

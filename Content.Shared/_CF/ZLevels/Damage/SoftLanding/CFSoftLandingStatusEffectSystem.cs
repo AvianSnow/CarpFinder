@@ -28,14 +28,14 @@ public sealed partial class CFSoftLandingStatusEffectSystem : EntitySystem
             fallArgs.DamageMultiplier *= ent.Comp.DamageMultiplier;
             fallArgs.StunMultiplier *= ent.Comp.StunMultiplier;
 
-            _popup.PopupPredicted(Loc.GetString("cf-soft-landing"), target, target);
+            _popup.PopupEntity(Loc.GetString("cf-soft-landing"), target);
         }
         else
         {
             fallArgs.DamageMultiplier *= ent.Comp.DamageHardFallMultiplier;
             fallArgs.StunMultiplier *= ent.Comp.StunHardFallMultiplier;
 
-            _popup.PopupPredicted(Loc.GetString("cf-soft-landing-too-high"), target, target, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("cf-soft-landing-too-high"), target, PopupType.SmallCaution);
         }
     }
 }

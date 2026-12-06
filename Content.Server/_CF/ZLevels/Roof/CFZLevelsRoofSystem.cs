@@ -140,7 +140,7 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
                 }
             }
 
-            var enumerator = Map.GetAllTilesEnumerator(map, mapGrid);
+            var enumerator = Map.GetAllTiles(map, mapGrid);
             while (enumerator.MoveNext(out var tileRef))
             {
                 if (CastsShadow(tileRef.Value.Tile))

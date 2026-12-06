@@ -75,7 +75,7 @@ public sealed class CFReactionTest : GameTest
 
     private EntityUid SpawnHere(string id)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(0, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
     }
 
     private void Learn(EntityUid mob, params string[] feats)
@@ -225,7 +225,7 @@ public sealed class CFReactionTest : GameTest
             book.PreparedSlots.Add(new CFPreparedSlot("Fear", 1));
 
             var foe = SpawnHere("CFReactionTestFoe");
-            var fear = SEntMan.GetComponent<CFSpellComponent>(SEntMan.SpawnEntity("CFFear", Robust.Shared.Map.MapCoordinates.Nullspace));
+            var fear = SEntMan.GetComponent<CFSpellComponent>(SEntMan.Spawn("CFFear", Robust.Shared.Map.MapCoordinates.Nullspace));
             countered = Reactions.TryCounterspell(foe, fear, d20: 20);
             charges = CFPreparedSpells.Charges(book, "Fear").Ready;
 
@@ -255,11 +255,11 @@ public sealed class CFReactionTest : GameTest
             book.Expended = new List<int> { 0, 0 };
 
             var foe = SpawnHere("CFReactionTestFoe");
-            var barrage = SEntMan.GetComponent<CFSpellComponent>(SEntMan.SpawnEntity("CFForceBarrage", Robust.Shared.Map.MapCoordinates.Nullspace));
+            var barrage = SEntMan.GetComponent<CFSpellComponent>(SEntMan.Spawn("CFForceBarrage", Robust.Shared.Map.MapCoordinates.Nullspace));
             other = Reactions.TryCounterspell(foe, barrage, d20: 20);
             afterOther = book.Expended[1];
 
-            var fear = SEntMan.GetComponent<CFSpellComponent>(SEntMan.SpawnEntity("CFFear", Robust.Shared.Map.MapCoordinates.Nullspace));
+            var fear = SEntMan.GetComponent<CFSpellComponent>(SEntMan.Spawn("CFFear", Robust.Shared.Map.MapCoordinates.Nullspace));
             mental = Reactions.TryCounterspell(foe, fear, d20: 20);
             afterMental = book.Expended[1];
 

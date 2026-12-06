@@ -77,7 +77,7 @@ public sealed class CFLightTest : GameTest
 
     private EntityUid Spawn(string id, int x, int y = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, y));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, y));
     }
 
     /// <summary>No sun, no ambient light and none of the arena's own lamps: only what the test lights.</summary>

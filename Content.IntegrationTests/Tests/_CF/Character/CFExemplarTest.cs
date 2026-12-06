@@ -92,7 +92,7 @@ public sealed class CFExemplarTest : GameTest
 
     private CFEffectSystem Effects => SEntMan.System<CFEffectSystem>();
 
-    private EntityUid Spawn(string id = "CFExemplarHero", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFExemplarHero", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Exemplar(params string[] ikons)
     {
@@ -103,6 +103,20 @@ public sealed class CFExemplarTest : GameTest
         }
 
         return hero;
+    }
+
+    /// <summary>The Exemplar made last.</summary>
+    private EntityUid LastExemplar()
+    {
+        var last = EntityUid.Invalid;
+        var query = SEntMan.AllEntityQueryEnumerator<CFExemplarComponent>();
+        while (query.MoveNext(out var uid, out _))
+        {
+            if (uid.Id > last.Id)
+                last = uid;
+        }
+
+        return last;
     }
 
     private void GiveFeat(EntityUid hero, string id)
@@ -265,14 +279,14 @@ public sealed class CFExemplarTest : GameTest
         await Server.WaitRunTicks(20);
         await Server.WaitPost(() =>
         {
-            var hero = SEntMan.EntityQuery<CFExemplarComponent>().Select(c => c.Owner).Last();
+            var hero = LastExemplar();
             withSword = Action(hero, "CFActTransRingingChallenge")!.Value.Comp.Enabled;
             Ikons.SetSpark(hero, 1);
         });
         await Server.WaitRunTicks(20);
         await Server.WaitPost(() =>
         {
-            var hero = SEntMan.EntityQuery<CFExemplarComponent>().Select(c => c.Owner).Last();
+            var hero = LastExemplar();
             withScar = Action(hero, "CFActTransRingingChallenge")!.Value.Comp.Enabled;
             threads = Action(hero, "CFActTransUnravelTheFuture")!.Value.Comp.Enabled;
         });

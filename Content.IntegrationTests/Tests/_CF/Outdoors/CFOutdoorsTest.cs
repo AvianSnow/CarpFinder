@@ -79,14 +79,14 @@ public sealed class CFOutdoorsTest : GameTest
 
     private EntityUid Human(int x = 0, int y = 0)
     {
-        return SEntMan.SpawnEntity("CFOutdoorsTestHuman", _map.Local(x, y));
+        return SEntMan.SpawnAttachedTo("CFOutdoorsTestHuman", _map.Local(x, y));
     }
 
     private int Health(EntityUid uid) => SEntMan.GetComponent<CFCombatantComponent>(uid).CurrentHp;
 
     private Entity<CFPlantComponent> Plant(string seed = "CFSeedWheat", int x = 0, int y = 0)
     {
-        var item = SEntMan.SpawnEntity(seed, _map.Local(2, 1));
+        var item = SEntMan.SpawnAttachedTo(seed, _map.Local(2, 1));
         var planted = Farming.TryPlant((item, SEntMan.GetComponent<CFSeedComponent>(item)), _map.Local(x, y), null);
         Assert.That(planted, Is.Not.Null);
         return (planted!.Value, SEntMan.GetComponent<CFPlantComponent>(planted.Value));
@@ -150,7 +150,7 @@ public sealed class CFOutdoorsTest : GameTest
             Seedbed(1, 0);
             var bare = Human(0, 0);
             var dressed = Human(1, 0);
-            var coat = SEntMan.SpawnEntity("CFClothingColdWeather", _map.Local(1, 0));
+            var coat = SEntMan.SpawnAttachedTo("CFClothingColdWeather", _map.Local(1, 0));
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(dressed, coat, "outerClothing", force: true));
 
             SEntMan.System<CFOutdoorsWorldSystem>().Expose(map);
@@ -177,7 +177,7 @@ public sealed class CFOutdoorsTest : GameTest
 
             Seedbed(1, 0);
             var sheltered = Human(1, 0);
-            SEntMan.SpawnEntity("CFOutdoorsTestRoof", _map.Local(1, 0));
+            SEntMan.SpawnAttachedTo("CFOutdoorsTestRoof", _map.Local(1, 0));
             Assert.That(Sky.IsExposed(sheltered), Is.False);
 
             SEntMan.System<CFOutdoorsWorldSystem>().Expose(map);
@@ -193,7 +193,7 @@ public sealed class CFOutdoorsTest : GameTest
         await Server.WaitAssertion(() =>
         {
             Outdoors();
-            var item = SEntMan.SpawnEntity("CFSeedWheat", _map.Local(2, 1));
+            var item = SEntMan.SpawnAttachedTo("CFSeedWheat", _map.Local(2, 1));
             var seed = new Entity<CFSeedComponent>(item, SEntMan.GetComponent<CFSeedComponent>(item));
 
             Assert.That(Farming.CanPlant(seed, _map.Local(0, 0), null), Is.False);
@@ -215,16 +215,16 @@ public sealed class CFOutdoorsTest : GameTest
         EntityUid plant = default;
         await Server.WaitAssertion(() =>
         {
-            var item = SEntMan.SpawnEntity("CFSeedWheat", _map.Local(2, 1));
+            var item = SEntMan.SpawnAttachedTo("CFSeedWheat", _map.Local(2, 1));
             var seed = new Entity<CFSeedComponent>(item, SEntMan.GetComponent<CFSeedComponent>(item));
             Assert.That(Farming.CanPlant(seed, _map.Local(0, 0), null), Is.False, "Bare floor is not soil.");
 
-            bed = SEntMan.SpawnEntity("CFSeedbed", _map.Local(0, 0));
+            bed = SEntMan.SpawnAttachedTo("CFSeedbed", _map.Local(0, 0));
             Assert.That(SEntMan.GetComponent<TransformComponent>(bed).Anchored, "A seedbed is found by its tile, so it must be anchored.");
             Assert.That(Farming.CanPlant(seed, _map.Local(0, 0), null));
 
             plant = Farming.TryPlant(seed, _map.Local(0, 0), null)!.Value;
-            var second = SEntMan.SpawnEntity("CFSeedWheat", _map.Local(2, 1));
+            var second = SEntMan.SpawnAttachedTo("CFSeedWheat", _map.Local(2, 1));
             Assert.That(Farming.CanPlant((second, SEntMan.GetComponent<CFSeedComponent>(second)), _map.Local(0, 0), null), Is.False);
 
             SEntMan.DeleteEntity(bed);
@@ -313,7 +313,7 @@ public sealed class CFOutdoorsTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var potato = SEntMan.SpawnEntity("CFFoodPotato", _map.Local(2, 1));
+            var potato = SEntMan.SpawnAttachedTo("CFFoodPotato", _map.Local(2, 1));
             var solutions = SEntMan.System<SharedSolutionContainerSystem>();
             Assert.That(solutions.TryGetSolution(potato, "food", out _, out var food));
             Assert.That(food!.GetTotalPrototypeQuantity("Nutriment").Float(), Is.GreaterThan(0f));

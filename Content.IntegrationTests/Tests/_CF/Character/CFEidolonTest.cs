@@ -64,7 +64,7 @@ public sealed class CFEidolonTest : GameTest
 
     private CFEidolonServerSystem Eidolons => SEntMan.System<CFEidolonServerSystem>();
 
-    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Summoner(params string[] choices)
     {
@@ -272,7 +272,7 @@ public sealed class CFEidolonTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Summoner("EidolonAngerPhantom", "EidolonKeyStrength", "EidolonAttackSlashing");
-            var foe = SEntMan.SpawnEntity("CFEidolonFoe", _map.Local(4, 2));
+            var foe = SEntMan.SpawnAttachedTo("CFEidolonFoe", _map.Local(4, 2));
             var far = new CFActivityTargetEvent { Performer = hero, Target = foe };
             SEntMan.EventBus.RaiseLocalEvent(Action(hero, "CFActFuriousStrike"), far);
             Assert.That(far.Handled, Is.False, "not manifested");

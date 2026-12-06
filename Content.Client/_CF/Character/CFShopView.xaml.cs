@@ -33,6 +33,7 @@ public sealed partial class CFShopView : BoxContainer
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IComponentFactory _factory = default!;
 
     private IReadOnlyList<CFShopListing> _listings = new List<CFShopListing>();
     private readonly HashSet<string> _cart = new();
@@ -499,20 +500,21 @@ public sealed partial class CFShopView : BoxContainer
             if (proto.Abstract || !proto.ID.StartsWith("CF", StringComparison.Ordinal))
                 continue;
 
-            if (!proto.TryGetComponent<ItemComponent>(out _))
+            if (!proto.TryComp<ItemComponent>(out _, _factory))
                 continue;
 
-            catalog.Add(ToListing(proto));
+            catalog.Add(ToListing(proto, factory: _factory));
         }
 
         return catalog;
     }
 
     /// <param name="listingId">What the row is bought as, when that is not the entity itself.</param>
-    public static CFShopListing ToListing(EntityPrototype proto, string? listingId = null)
+    public static CFShopListing ToListing(EntityPrototype proto, string? listingId = null, IComponentFactory? factory = null)
     {
+        factory ??= IoCManager.Resolve<IComponentFactory>();
         var traits = new List<string>();
-        if (proto.TryGetComponent<CFTraitComponent>(out var traitComp))
+        if (proto.TryComp<CFTraitComponent>(out var traitComp, factory))
         {
             foreach (var trait in traitComp.Traits)
                 traits.Add(trait.Id);
@@ -520,15 +522,15 @@ public sealed partial class CFShopView : BoxContainer
 
         var armor = new List<string>();
         var level = 0;
-        if (proto.TryGetComponent<CFArmorComponent>(out var armorComp))
+        if (proto.TryComp<CFArmorComponent>(out var armorComp, factory))
             AddArmorTag(armor, armorComp.Proficiency);
 
-        if (proto.TryGetComponent<CFItemComponent>(out var item))
+        if (proto.TryComp<CFItemComponent>(out var item, factory))
             level = item.Level;
-        else if (proto.TryGetComponent<CFAlchemicalItemComponent>(out var brew))
+        else if (proto.TryComp<CFAlchemicalItemComponent>(out var brew, factory))
             level = brew.ItemLevel;
 
-        var cost = CFCoins.EntityPrice(proto);
+        var cost = CFCoins.EntityPrice(proto, factory);
 
         return new CFShopListing
         {
@@ -537,7 +539,7 @@ public sealed partial class CFShopView : BoxContainer
             Name = proto.Name,
             Description = proto.Description,
             Level = level,
-            Category = Category(proto),
+            Category = Category(proto, factory),
             CostCopper = cost,
             Traits = traits.ToArray(),
             Armor = armor.ToArray(),
@@ -560,21 +562,21 @@ public sealed partial class CFShopView : BoxContainer
         }
     }
 
-    private static CFShopCategory Category(EntityPrototype proto)
+    private static CFShopCategory Category(EntityPrototype proto, IComponentFactory factory)
     {
-        if (proto.TryGetComponent<ProjectileComponent>(out _))
+        if (proto.TryComp<ProjectileComponent>(out _, factory))
             return CFShopCategory.Ammunition;
 
-        if (proto.TryGetComponent<CFArmorComponent>(out _))
+        if (proto.TryComp<CFArmorComponent>(out _, factory))
             return CFShopCategory.Armor;
 
-        if (proto.TryGetComponent<CFShieldComponent>(out _))
+        if (proto.TryComp<CFShieldComponent>(out _, factory))
             return CFShopCategory.Shield;
 
-        if (proto.TryGetComponent<CFWeaponComponent>(out _))
+        if (proto.TryComp<CFWeaponComponent>(out _, factory))
             return CFShopCategory.Weapon;
 
-        if (proto.TryGetComponent<CFAlchemicalItemComponent>(out var brew) && brew.Consumable)
+        if (proto.TryComp<CFAlchemicalItemComponent>(out var brew, factory) && brew.Consumable)
             return CFShopCategory.Consumable;
 
         if (proto.ID.Contains("Shield", StringComparison.OrdinalIgnoreCase))
@@ -589,7 +591,7 @@ public sealed partial class CFShopView : BoxContainer
             || proto.Components.ContainsKey("Stack") && !proto.Components.ContainsKey("CFCoin"))
             return CFShopCategory.Material;
 
-        if (proto.TryGetComponent<StorageComponent>(out _))
+        if (proto.TryComp<StorageComponent>(out _, factory))
             return CFShopCategory.Container;
 
         if (proto.Components.ContainsKey("Clothing"))

@@ -157,6 +157,11 @@ One directed component + event pair. A second subscriber throws `Duplicate Subsc
 | `PopupClient`, `PopupPredicted` | `PopupEntity` | Popups predict on their own. `PopupEntity(self, others, uid, recipient)` shows two messages. |
 | `xform.LocalRotation = x` | `SharedTransformSystem.SetLocalRotation(uid, x, xform)` | Do not write to `TransformComponent` directly. |
 | `sprite.RemoveLayer`, `LayerMapReserveBlank`, `LayerSetSprite`, other `SpriteComponent` methods | `SpriteSystem.RemoveLayer`, `LayerMapReserve`, `LayerSetSprite` | Take `Entity<SpriteComponent?>`. |
+| `SharedMapSystem.GetAllTilesEnumerator`, `GetAnchoredEntitiesEnumerator` | `GetAllTiles`, `GetAnchoredEntities` | The same arguments and the same enumerators. |
+| `FlammableSystem.Extinguish(uid, comp)` | `TryExtinguish((uid, comp))` | |
+| `coords.ToMap(entMan, xformSystem)` | `SharedTransformSystem.ToMapCoordinates(coords)` | |
+
+This covers the test project too: `Tests/_CF` had 700 `SpawnEntity` calls until 6 December 2026. One warning is left on purpose: `BodySystem.TryGetOrgansWithComponent` in `CFGOAPTribeSystem.CanEat`. Stock's own `IngestionSystem` still calls it and offers nothing that asks "could this creature digest this" without a mouth check, a range check and popups. Replace it when stock does.
 
 The same goes for these, which stock code still uses in bulk:
 

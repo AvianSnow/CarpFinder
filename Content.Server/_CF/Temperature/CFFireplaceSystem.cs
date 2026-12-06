@@ -104,7 +104,7 @@ public sealed partial class CFFireplaceSystem : EntitySystem
 
         // What is left of it falls beside the fire.
         if (fireplace.Ash is { } ash && _random.Prob(fireplace.AshChance))
-            Spawn(ash, Transform(uid).Coordinates.Offset(_random.NextAngle().ToVec()));
+            SpawnAttachedTo(ash, Transform(uid).Coordinates.Offset(_random.NextAngle().ToVec()));
     }
 
     public override void Update(float frameTime)

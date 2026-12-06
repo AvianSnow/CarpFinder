@@ -69,7 +69,7 @@ public sealed class CFThrownWeaponTest : GameTest
 
     private EntityUid Hero(int dexterity = Extreme)
     {
-        var hero = SEntMan.SpawnEntity("CFThrowHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFThrowHero", _map.Local(0, 0));
         SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers[CFAbility.Dexterity] = dexterity;
 
         // Nothing refills, so the pool and MAP can be read after the flight.
@@ -79,7 +79,7 @@ public sealed class CFThrownWeaponTest : GameTest
 
     private EntityUid Foe(int x)
     {
-        return SEntMan.SpawnEntity("CFThrowFoe", _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo("CFThrowFoe", _map.Local(x, 0));
     }
 
     private CFActionPoolComponent Pool(EntityUid mob)
@@ -94,7 +94,7 @@ public sealed class CFThrownWeaponTest : GameTest
 
     private EntityUid Give(EntityUid mob, string item)
     {
-        var uid = SEntMan.SpawnEntity(item, _map.Local(0, 0));
+        var uid = SEntMan.SpawnAttachedTo(item, _map.Local(0, 0));
         Assert.That(Hands.TryPickupAnyHand(mob, uid, checkActionBlocker: false));
         return uid;
     }
@@ -117,9 +117,9 @@ public sealed class CFThrownWeaponTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var weapons = SEntMan.System<CFWeaponSystem>();
-            Assert.That(weapons.ThrowRange(SEntMan.SpawnEntity("CFSpear", _map.Local(0, 0)), 8f), Is.EqualTo(24f), "Six increments of 20 feet.");
-            Assert.That(weapons.ThrowRange(SEntMan.SpawnEntity("CFDagger", _map.Local(0, 0)), 8f), Is.EqualTo(12f), "Six increments of 10 feet.");
-            Assert.That(weapons.ThrowRange(SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0)), 8f), Is.EqualTo(8f), "No thrown trait.");
+            Assert.That(weapons.ThrowRange(SEntMan.SpawnAttachedTo("CFSpear", _map.Local(0, 0)), 8f), Is.EqualTo(24f), "Six increments of 20 feet.");
+            Assert.That(weapons.ThrowRange(SEntMan.SpawnAttachedTo("CFDagger", _map.Local(0, 0)), 8f), Is.EqualTo(12f), "Six increments of 10 feet.");
+            Assert.That(weapons.ThrowRange(SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0)), 8f), Is.EqualTo(8f), "No thrown trait.");
         });
     }
 
@@ -237,7 +237,7 @@ public sealed class CFThrownWeaponTest : GameTest
         await Server.WaitAssertion(() =>
         {
             hero = Hero();
-            ally = SEntMan.SpawnEntity("CFThrowHero", _map.Local(3, 0));
+            ally = SEntMan.SpawnAttachedTo("CFThrowHero", _map.Local(3, 0));
             foe = Foe(6);
             spear = Give(hero, "CFSpear");
             Throw(hero, 6);

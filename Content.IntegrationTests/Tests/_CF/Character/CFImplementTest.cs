@@ -61,7 +61,7 @@ public sealed class CFImplementTest : GameTest
 
     private EntityUid Spawn(string id = "CFImplementHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private void Choose(EntityUid hero, string id)
@@ -213,7 +213,7 @@ public sealed class CFImplementTest : GameTest
         await Server.WaitPost(() =>
         {
             var hero = Spawn();
-            var action = SEntMan.SpawnEntity("CFActFlingMagicFire", Robust.Shared.Map.MapCoordinates.Nullspace);
+            var action = SEntMan.Spawn("CFActFlingMagicFire", Robust.Shared.Map.MapCoordinates.Nullspace);
             var first = new ActionAttemptEvent(hero, null);
             SEntMan.EventBus.RaiseLocalEvent(action, ref first);
             empty = !first.Cancelled;

@@ -52,7 +52,7 @@ public sealed class CFCoverTest : GameTest
 
     private EntityUid Spawn(string id, int x, float up = 0f)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0).Offset(new Vector2(0f, up)));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0).Offset(new Vector2(0f, up)));
     }
 
     private void Wall(int x)

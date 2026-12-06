@@ -46,7 +46,7 @@ public sealed class CFScentTest : GameTest
         var scentId = string.Empty;
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCFBuild(new CFCharacterBuildData());
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, profile);
             scentId = SEntMan.GetComponent<CFScentComponent>(hero).ScentId ?? string.Empty;
@@ -86,7 +86,7 @@ public sealed class CFScentTest : GameTest
         await Server.WaitPost(() =>
         {
             var species = Server.ProtoMan.Index(new ProtoId<CFAncestryPrototype>("Ratfolk")).Species;
-            var rat = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            var rat = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(rat, HumanoidCharacterProfile.DefaultWithSpecies(species).WithCFBuild(new CFCharacterBuildData { Heritage = "LongsnoutRat" }));
             var smeller = SEntMan.GetComponent<CFSmellerComponent>(rat);
             hasAction = SEntMan.System<SharedActionsSystem>().GetActions(rat)
@@ -95,7 +95,7 @@ public sealed class CFScentTest : GameTest
             SEntMan.System<CFScentServerSystem>().SetSniffing((rat, smeller), true);
             sniffingAfter = smeller.Sniffing;
 
-            var plain = SEntMan.SpawnEntity("MobHuman", _map.Local(1, 0));
+            var plain = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(1, 0));
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(plain, HumanoidCharacterProfile.DefaultWithSpecies(species).WithCFBuild(new CFCharacterBuildData { Heritage = "DesertRat" }));
             plainHasSmeller = SEntMan.HasComponent<CFSmellerComponent>(plain);
         });
@@ -117,7 +117,7 @@ public sealed class CFScentTest : GameTest
         var scented = false;
         await Server.WaitPost(() =>
         {
-            var wolf = SEntMan.SpawnEntity("CFMobWolf", _map.Local(0, 0));
+            var wolf = SEntMan.SpawnAttachedTo("CFMobWolf", _map.Local(0, 0));
             smells = SEntMan.HasComponent<CFSmellerComponent>(wolf);
             scented = SEntMan.HasComponent<CFScentComponent>(wolf);
         });

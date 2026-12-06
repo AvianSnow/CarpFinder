@@ -48,7 +48,7 @@ public sealed class CFBardTest : GameTest
 
     private EntityUid Hero(int x = 0, int y = 0)
     {
-        return SEntMan.SpawnEntity("CFBardTestHero", _map.Local(x, y));
+        return SEntMan.SpawnAttachedTo("CFBardTestHero", _map.Local(x, y));
     }
 
     private void Place(EntityUid mob, int x, int y, float nudge = 0f)
@@ -199,7 +199,7 @@ public sealed class CFBardTest : GameTest
         {
             bard = Hero();
             SEntMan.GetComponent<CFCombatOptionsComponent>(bard).Anthem = true;
-            instrument = SEntMan.SpawnEntity(id, _map.Local(0, 0));
+            instrument = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
             SEntMan.System<SharedHandsSystem>().PickupOrDrop(bard, instrument, checkActionBlocker: false, animate: false);
             SEntMan.System<SharedInteractionSystem>().UseInHandInteraction(bard, instrument);
         });
@@ -252,8 +252,8 @@ public sealed class CFInstrumentKeepPlayingTest : GameTest
         var ui = SEntMan.System<Robust.Server.GameObjects.UserInterfaceSystem>();
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
-            instrument = SEntMan.SpawnEntity(id, map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            instrument = SEntMan.SpawnAttachedTo(id, map.Local(0, 0));
             SEntMan.System<SharedHandsSystem>().PickupOrDrop(hero, instrument, checkActionBlocker: false, animate: false);
             SEntMan.System<SharedInteractionSystem>().UseInHandInteraction(hero, instrument);
         });
@@ -312,8 +312,8 @@ public sealed class CFInstrumentKeepPlayingTest : GameTest
         var ui = SEntMan.System<Robust.Server.GameObjects.UserInterfaceSystem>();
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
-            piano = SEntMan.SpawnEntity("PianoInstrument", map.Local(1, 0));
+            hero = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            piano = SEntMan.SpawnAttachedTo("PianoInstrument", map.Local(1, 0));
             SEntMan.System<SharedInteractionSystem>().InteractionActivate(hero, piano);
         });
         await Pair.RunTicksSync(5);

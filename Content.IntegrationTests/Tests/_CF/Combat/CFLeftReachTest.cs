@@ -60,8 +60,8 @@ public sealed class CFLeftReachTest : GameTest
 
     private (EntityUid Hero, EntityUid Foe) Scene()
     {
-        var hero = SEntMan.SpawnEntity("CFLeftReachHero", _map.Local(0, 0));
-        var foe = SEntMan.SpawnEntity("CFLeftReachFoe", _map.Local(1, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFLeftReachHero", _map.Local(0, 0));
+        var foe = SEntMan.SpawnAttachedTo("CFLeftReachFoe", _map.Local(1, 0));
         SEntMan.GetComponent<CFCombatOptionsComponent>(hero).ReactiveStrike = true;
         return (hero, foe);
     }
@@ -185,7 +185,7 @@ public sealed class CFLeftReachTest : GameTest
         await Server.WaitPost(() =>
         {
             var (hero, foe) = Scene();
-            var second = SEntMan.SpawnEntity("CFLeftReachHero", _map.Local(0, 0));
+            var second = SEntMan.SpawnAttachedTo("CFLeftReachHero", _map.Local(0, 0));
             SEntMan.GetComponent<CFCombatOptionsComponent>(second).ReactiveStrike = true;
             before = Stamina(foe);
             Walk(foe);
@@ -211,7 +211,7 @@ public sealed class CFLeftReachTest : GameTest
             Reactions.NoteLeftReach(hero, foe);
             afterSpent = Stamina(foe);
 
-            var plain = SEntMan.SpawnEntity("CFLeftReachHero", _map.Local(0, 0));
+            var plain = SEntMan.SpawnAttachedTo("CFLeftReachHero", _map.Local(0, 0));
             Reactions.NoteLeftReach(plain, foe);
             afterPlain = Stamina(foe);
         });
@@ -292,7 +292,7 @@ public sealed class CFLeftReachTest : GameTest
         await Server.WaitPost(() =>
         {
             (hero, first) = Scene();
-            second = SEntMan.SpawnEntity("CFLeftReachFoe", _map.Local(1, 0));
+            second = SEntMan.SpawnAttachedTo("CFLeftReachFoe", _map.Local(1, 0));
             Push(first, East);
             Push(second, East);
             Reactions.NoteLeftReach(hero, first);
@@ -322,8 +322,8 @@ public sealed class CFLeftReachTest : GameTest
         EntityUid foe = default;
         await Server.WaitPost(() =>
         {
-            var monk = SEntMan.SpawnEntity("CFLeftReachHero", _map.Local(0, 0));
-            foe = SEntMan.SpawnEntity("CFLeftReachFoe", _map.Local(1, 0));
+            var monk = SEntMan.SpawnAttachedTo("CFLeftReachHero", _map.Local(0, 0));
+            foe = SEntMan.SpawnAttachedTo("CFLeftReachFoe", _map.Local(1, 0));
             SEntMan.System<CFCharacterFeatureSystem>().Apply(
                 monk,
                 Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFStandStill")).Grants,

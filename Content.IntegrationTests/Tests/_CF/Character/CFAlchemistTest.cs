@@ -67,12 +67,12 @@ public sealed class CFAlchemistTest : GameTest
 
     private EntityUid Spawn(string id = "CFAlchemistTestHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private EntityUid Build(string cls, string choice)
     {
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         var build = new CFCharacterBuildData { Class = cls };
         build.ClassChoices.Add(choice);
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCFBuild(build));

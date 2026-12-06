@@ -59,7 +59,7 @@ public sealed class CFApparitionTest : GameTest
 
     private TimeSpan Now => Server.ResolveDependency<IGameTiming>().CurTime;
 
-    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private void Choose(EntityUid hero, params string[] choices)
     {

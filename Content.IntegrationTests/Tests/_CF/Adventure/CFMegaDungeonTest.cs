@@ -132,7 +132,7 @@ public sealed class CFMegaDungeonTest : GameTest
             if (maps.GetTileRef(map, grid, tile).Tile.IsEmpty)
                 return false;
 
-            var anchored = maps.GetAnchoredEntitiesEnumerator(map, grid, tile);
+            var anchored = maps.GetAnchoredEntities(map, grid, tile);
             while (anchored.MoveNext(out var uid))
             {
                 if (SEntMan.HasComponent<DoorComponent>(uid.Value))

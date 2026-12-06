@@ -54,7 +54,7 @@ public sealed class CFHealHarmTest : GameTest
 
     private EntityUid Spawn(int x, string id = "CFHealHarmTestHero", int hp = 50)
     {
-        var mob = SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        var mob = SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
         SEntMan.GetComponent<CFCombatantComponent>(mob).CurrentHp = hp;
         return mob;
     }
@@ -66,7 +66,7 @@ public sealed class CFHealHarmTest : GameTest
 
     private EntityUid Spell(string id, byte mode)
     {
-        var spell = SEntMan.SpawnEntity(id, MapCoordinates.Nullspace);
+        var spell = SEntMan.Spawn(id, MapCoordinates.Nullspace);
         SEntMan.GetComponent<CFModeChoiceComponent>(spell).Chosen = mode;
         return spell;
     }
@@ -218,7 +218,7 @@ public sealed class CFHealHarmTest : GameTest
         {
             var wizard = Spawn(0);
             var ally = Spawn(1);
-            var spell = SEntMan.SpawnEntity("CFResistEnergy", MapCoordinates.Nullspace);
+            var spell = SEntMan.Spawn("CFResistEnergy", MapCoordinates.Nullspace);
             var mode = SEntMan.GetComponent<CFModeChoiceComponent>(spell);
             mode.Chosen = mode.Modes.Find(m => m.DamageType == "Cold")!.Value;
             Effects.ResolveTarget(spell, wizard, ally);

@@ -52,7 +52,7 @@ public sealed class CFCompanionGoapTest : GameTest
 
     private CFDevMap _map = default!;
 
-    private EntityUid Spawn(string id, int x, int y = 0) => SEntMan.SpawnEntity(id, _map.Local(x, y));
+    private EntityUid Spawn(string id, int x, int y = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, y));
 
     private EntityUid? BrainTarget(EntityUid companion) => SEntMan.GetComponent<CFGOAPComponent>(companion).Target;
 

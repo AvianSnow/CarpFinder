@@ -63,7 +63,7 @@ public sealed class CFSorcererTest : GameTest
 
     private EntityUid Spawn(string id = "CFSorcererTestHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private EntityUid Sorcerer(ProtoId<CFClassChoicePrototype> bloodline)

@@ -64,7 +64,7 @@ public sealed class CFTacticTest : GameTest
 
     private SharedHandsSystem Hands => SEntMan.System<SharedHandsSystem>();
 
-    private EntityUid Spawn(string id = "CFTacticHero", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFTacticHero", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Commander()
     {

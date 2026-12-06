@@ -61,7 +61,7 @@ public sealed class CFInvestigatorTest : GameTest
 
     private EntityUid Spawn(string id = "CFInvestigatorTestHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     /// <summary>Stores a middling stratagem roll against a fresh foe and Strikes it. Returns the damage dealt and the foe.</summary>

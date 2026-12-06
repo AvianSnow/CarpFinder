@@ -35,7 +35,7 @@ public sealed class CFDamageModeTest : GameTest
 
     private CFDevMap _map = default!;
 
-    private EntityUid SpawnHere(string id) => SEntMan.SpawnEntity(id, _map.Local(0, 0));
+    private EntityUid SpawnHere(string id) => SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
 
     private void Use(EntityUid hero, EntityUid gun)
     {

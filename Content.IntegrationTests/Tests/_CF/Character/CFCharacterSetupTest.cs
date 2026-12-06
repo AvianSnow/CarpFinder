@@ -267,7 +267,7 @@ public sealed class CFCharacterSetupTest : GameTest
                 }
             }
 
-            var mob = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
             SEntMan.System<StationSpawningSystem>().EquipStartingGear(mob, new ProtoId<StartingGearPrototype>("CFCommonClothes"));
             var inventory = SEntMan.System<InventorySystem>();
             foreach (var slot in new[] { "jumpsuit", "shoes", "back" })
@@ -290,7 +290,7 @@ public sealed class CFCharacterSetupTest : GameTest
         var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2));
         await Server.WaitAssertion(() =>
         {
-            var mob = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
             SEntMan.System<StationSpawningSystem>().EquipStartingGear(mob, new ProtoId<StartingGearPrototype>("CFCommonClothes"));
 
             var wallet = SEntMan.System<Content.Server.CF.Character.CFCharacterSpawnSystem>().GiveWallet(mob, 1234);
@@ -312,7 +312,7 @@ public sealed class CFCharacterSetupTest : GameTest
         int tenths = 0, water = 0, nutriment = 0;
         await Server.WaitPost(() =>
         {
-            var mob = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
             SEntMan.System<StationSpawningSystem>().EquipStartingGear(mob, new ProtoId<StartingGearPrototype>("CFCommonClothes"));
             SEntMan.System<InventorySystem>().TryGetSlotEntity(mob, "back", out var kit);
 

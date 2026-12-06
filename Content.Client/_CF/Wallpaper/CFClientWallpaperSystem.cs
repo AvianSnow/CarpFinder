@@ -5,8 +5,10 @@ using Robust.Client.GameObjects;
 
 namespace Content.Client.CF.Wallpaper;
 
-public sealed class CFClientWallpaperSystem : CFSharedWallpaperSystem
+public sealed partial class CFClientWallpaperSystem : CFSharedWallpaperSystem
 {
+    [Dependency] private SpriteSystem _sprite = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -22,19 +24,19 @@ public sealed class CFClientWallpaperSystem : CFSharedWallpaperSystem
     private void OnStartup(Entity<CFWallpaperHolderComponent> holder, ref ComponentStartup args)
     {
         if (TryComp<SpriteComponent>(holder, out var sprite))
-            UpdateVisuals(holder, sprite);
+            UpdateVisuals(holder, (holder.Owner, sprite));
     }
 
     private void OnHandleState(Entity<CFWallpaperHolderComponent> holder, ref AfterAutoHandleStateEvent args)
     {
         if (TryComp<SpriteComponent>(holder, out var sprite))
-            UpdateVisuals(holder, sprite);
+            UpdateVisuals(holder, (holder.Owner, sprite));
     }
 
-    private static void UpdateVisuals(Entity<CFWallpaperHolderComponent> holder, SpriteComponent sprite)
+    private void UpdateVisuals(Entity<CFWallpaperHolderComponent> holder, Entity<SpriteComponent?> sprite)
     {
         foreach (var key in holder.Comp.RevealedLayers)
-            sprite.RemoveLayer(key);
+            _sprite.RemoveLayer(sprite, key);
 
         holder.Comp.RevealedLayers.Clear();
 
@@ -44,8 +46,8 @@ public sealed class CFClientWallpaperSystem : CFSharedWallpaperSystem
             var keyCode = $"wallpaper-layer-{counter++}";
             holder.Comp.RevealedLayers.Add(keyCode);
 
-            var index = sprite.LayerMapReserveBlank(keyCode);
-            sprite.LayerSetSprite(index, wallpaper);
+            var index = _sprite.LayerMapReserve(sprite, keyCode);
+            _sprite.LayerSetSprite(sprite, index, wallpaper);
         }
     }
 }

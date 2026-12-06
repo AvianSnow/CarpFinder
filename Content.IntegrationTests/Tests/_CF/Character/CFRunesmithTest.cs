@@ -79,7 +79,7 @@ public sealed class CFRunesmithTest : GameTest
 
     private CFRuneSystem Runes => SEntMan.System<CFRuneSystem>();
 
-    private EntityUid Spawn(string id = "CFRunesmithHero", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFRunesmithHero", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private void GiveFeat(EntityUid hero, string id)
     {

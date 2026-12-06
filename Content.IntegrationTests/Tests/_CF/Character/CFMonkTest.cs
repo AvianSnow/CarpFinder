@@ -55,7 +55,7 @@ public sealed class CFMonkTest : GameTest
 
     private EntityUid Spawn()
     {
-        return SEntMan.SpawnEntity("CFMonkTestHero", _map.Local(0, 0));
+        return SEntMan.SpawnAttachedTo("CFMonkTestHero", _map.Local(0, 0));
     }
 
     private bool HasAction(EntityUid hero, string id)

@@ -56,7 +56,7 @@ public sealed class CFMapAirTest : GameTest
             air.Tiles[open].Air = sky;
             air.Tiles[walled].Air = sky;
 
-            SEntMan.SpawnEntity("WallSolid", map.Local(1, 0));
+            SEntMan.SpawnAttachedTo("WallSolid", map.Local(1, 0));
             var atmos = SEntMan.System<AtmosphereSystem>();
             atmos.InvalidateTile(map.Grid, open);
             atmos.InvalidateTile(map.Grid, walled);

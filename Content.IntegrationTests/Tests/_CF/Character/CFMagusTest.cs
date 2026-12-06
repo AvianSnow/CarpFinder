@@ -66,7 +66,7 @@ public sealed class CFMagusTest : GameTest
 
     private EntityUid Spawn(string id = "CFMagusTestHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private EntityUid Magus(ProtoId<CFClassChoicePrototype> study)
