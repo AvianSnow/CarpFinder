@@ -55,7 +55,7 @@ public sealed class CFAreaFillTest : GameTest
 
     private EntityUid Spell(string prototype)
     {
-        var action = SEntMan.SpawnEntity(prototype, MapCoordinates.Nullspace);
+        var action = SEntMan.Spawn(prototype, MapCoordinates.Nullspace);
         var check = SEntMan.GetComponent<CFCheckComponent>(action);
         check.DcSource = CFDcSource.Fixed;
         check.FixedDc = AlwaysFailDc;

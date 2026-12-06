@@ -68,7 +68,7 @@ public sealed class CFConditionRulesTest : GameTest
 
     private EntityUid Spawn(string id, int x, int y = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, y));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, y));
     }
 
     private int MaxActions(EntityUid uid)
@@ -107,7 +107,7 @@ public sealed class CFConditionRulesTest : GameTest
         {
             var hero = Spawn("CFConditionRulesTestHero", 0);
             var foe = Spawn("CFConditionRulesTestFoe", 1);
-            var item = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
+            var item = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
             SEntMan.System<CFWeaponSystem>().TryStats(item, out var sword);
             var strikes = SEntMan.System<CFStrikeSystem>();
             SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers[CFAbility.Strength] = Extreme;

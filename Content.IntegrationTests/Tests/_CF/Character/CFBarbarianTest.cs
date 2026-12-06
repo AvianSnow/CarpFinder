@@ -79,12 +79,12 @@ public sealed class CFBarbarianTest : GameTest
 
     private EntityUid Spawn(string id = "CFBarbarianTestHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private CFCombatOptionsComponent Barbarian(string instinct, string pick, out EntityUid hero)
     {
-        hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         var build = new CFCharacterBuildData { Class = "Barbarian" };
         build.ClassChoices.Add(instinct);
         if (pick != null)

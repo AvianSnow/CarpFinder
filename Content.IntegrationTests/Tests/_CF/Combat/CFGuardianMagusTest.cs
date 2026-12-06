@@ -63,7 +63,7 @@ public sealed class CFGuardianMagusTest : GameTest
 
     private EntityUid Spawn(string id = "CFGuardMagusHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private void GiveFeature(EntityUid hero, string cls, string name)

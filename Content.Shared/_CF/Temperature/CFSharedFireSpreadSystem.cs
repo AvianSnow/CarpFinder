@@ -82,7 +82,7 @@ public abstract partial class CFSharedFireSpreadSystem : EntitySystem
         var otherMessage = Loc.GetString("cf-attempt-ignite-caution",
             ("name", Identity.Entity(args.User, EntityManager)),
             ("target", Identity.Entity(args.Target.Value, EntityManager)));
-        _popup.PopupPredicted(selfMessage,
+        _popup.PopupEntity(selfMessage,
             otherMessage,
             args.User,
             args.User,

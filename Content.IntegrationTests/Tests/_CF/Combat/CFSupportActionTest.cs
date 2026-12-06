@@ -55,7 +55,7 @@ public sealed class CFSupportActionTest : GameTest
 
     private EntityUid Hero(int x = 0, CFAbility? high = null, int value = Extreme)
     {
-        var hero = SEntMan.SpawnEntity("CFSupportHero", _map.Local(x, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFSupportHero", _map.Local(x, 0));
         if (high is { } ability)
             SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers[ability] = value;
 
@@ -64,7 +64,7 @@ public sealed class CFSupportActionTest : GameTest
 
     private EntityUid Foe(int x)
     {
-        return SEntMan.SpawnEntity("CFSupportFoe", _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo("CFSupportFoe", _map.Local(x, 0));
     }
 
     private CFCombatantComponent Combat(EntityUid mob)

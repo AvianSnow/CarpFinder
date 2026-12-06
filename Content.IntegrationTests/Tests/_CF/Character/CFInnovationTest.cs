@@ -80,7 +80,7 @@ public sealed class CFInnovationTest : GameTest
 
     private SharedHandsSystem Hands => SEntMan.System<SharedHandsSystem>();
 
-    private EntityUid Spawn(string id = "CFInnovationHero", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFInnovationHero", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private void GiveFeature(EntityUid hero, string name)
     {

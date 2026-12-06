@@ -355,7 +355,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
 
         for (var i = 0; i < rations; i++)
         {
-            _hands.PickupOrDrop(user, Spawn(Ration, Transform(user).Coordinates), checkActionBlocker: false);
+            _hands.PickupOrDrop(user, SpawnAttachedTo(Ration, Transform(user).Coordinates), checkActionBlocker: false);
         }
 
         if (degree == CFDegree.CriticalFailure)

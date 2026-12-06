@@ -82,10 +82,10 @@ public sealed class CFHarvestTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var harvest = SEntMan.System<CFHarvestSystem>();
-            var boar = SEntMan.SpawnEntity("CFCreatureTestHarvestBoar", map.Local(0, 0));
-            var hunter = SEntMan.SpawnEntity("CFHarvestTestHunter", map.Local(1, 0));
-            var townsfolk = SEntMan.SpawnEntity("CFHarvestTestTownsfolk", map.Local(1, 1));
-            var knife = SEntMan.SpawnEntity("CFSurvivalKnife", map.Local(1, 0));
+            var boar = SEntMan.SpawnAttachedTo("CFCreatureTestHarvestBoar", map.Local(0, 0));
+            var hunter = SEntMan.SpawnAttachedTo("CFHarvestTestHunter", map.Local(1, 0));
+            var townsfolk = SEntMan.SpawnAttachedTo("CFHarvestTestTownsfolk", map.Local(1, 1));
+            var knife = SEntMan.SpawnAttachedTo("CFSurvivalKnife", map.Local(1, 0));
             var target = new Entity<CFHarvestableComponent>(boar, SEntMan.GetComponent<CFHarvestableComponent>(boar));
 
             Assert.Multiple(() =>
@@ -112,11 +112,11 @@ public sealed class CFHarvestTest : GameTest
         {
             var harvest = SEntMan.System<CFHarvestSystem>();
             var merchant = SEntMan.System<CFMerchantSystem>();
-            var hunter = SEntMan.SpawnEntity("CFHarvestTestHunter", map.Local(1, 0));
+            var hunter = SEntMan.SpawnAttachedTo("CFHarvestTestHunter", map.Local(1, 0));
 
             int Harvest(CFDegree degree)
             {
-                var boar = SEntMan.SpawnEntity("CFCreatureTestHarvestBoar", map.Local(0, 0));
+                var boar = SEntMan.SpawnAttachedTo("CFCreatureTestHarvestBoar", map.Local(0, 0));
                 SEntMan.System<MobStateSystem>().ChangeMobState(boar, MobState.Dead);
                 var target = new Entity<CFHarvestableComponent>(boar, SEntMan.GetComponent<CFHarvestableComponent>(boar));
                 var parts = harvest.Harvest(hunter, target, degree);
@@ -142,8 +142,8 @@ public sealed class CFHarvestTest : GameTest
         List<EntityUid> parts = default!;
         await Server.WaitAssertion(() =>
         {
-            var hunter = SEntMan.SpawnEntity("CFHarvestTestHunter", map.Local(1, 0));
-            boar = SEntMan.SpawnEntity("CFCreatureTestHarvestBoar", map.Local(0, 0));
+            var hunter = SEntMan.SpawnAttachedTo("CFHarvestTestHunter", map.Local(1, 0));
+            boar = SEntMan.SpawnAttachedTo("CFCreatureTestHarvestBoar", map.Local(0, 0));
             SEntMan.System<MobStateSystem>().ChangeMobState(boar, MobState.Dead);
             var target = new Entity<CFHarvestableComponent>(boar, SEntMan.GetComponent<CFHarvestableComponent>(boar));
             parts = SEntMan.System<CFHarvestSystem>().Harvest(hunter, target, CFDegree.Success);
@@ -177,9 +177,9 @@ public sealed class CFHarvestTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var harvest = SEntMan.System<CFHarvestSystem>();
-            var hunter = SEntMan.SpawnEntity("CFHarvestTestHunter", map.Local(1, 0));
-            var knife = SEntMan.SpawnEntity("CFSurvivalKnife", map.Local(1, 0));
-            var adventurer = SEntMan.SpawnEntity("CFHarvestTestTownsfolk", map.Local(0, 0));
+            var hunter = SEntMan.SpawnAttachedTo("CFHarvestTestHunter", map.Local(1, 0));
+            var knife = SEntMan.SpawnAttachedTo("CFSurvivalKnife", map.Local(1, 0));
+            var adventurer = SEntMan.SpawnAttachedTo("CFHarvestTestTownsfolk", map.Local(0, 0));
             SEntMan.EnsureComponent<CFPvpComponent>(adventurer);
             SEntMan.System<MobStateSystem>().ChangeMobState(adventurer, MobState.Dead);
 
@@ -196,10 +196,10 @@ public sealed class CFHarvestTest : GameTest
         var map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var spider = SEntMan.SpawnEntity("CFMobHuntingSpider", map.Local(0, 0));
-            var kobold = SEntMan.SpawnEntity("CFKoboldWarrior", map.Local(1, 0));
-            var bat = SEntMan.SpawnEntity("MobBat", map.Local(0, 1));
-            var monkey = SEntMan.SpawnEntity("MobMonkey", map.Local(1, 1));
+            var spider = SEntMan.SpawnAttachedTo("CFMobHuntingSpider", map.Local(0, 0));
+            var kobold = SEntMan.SpawnAttachedTo("CFKoboldWarrior", map.Local(1, 0));
+            var bat = SEntMan.SpawnAttachedTo("MobBat", map.Local(0, 1));
+            var monkey = SEntMan.SpawnAttachedTo("MobMonkey", map.Local(1, 1));
             Assert.Multiple(() =>
             {
                 Assert.That(SEntMan.HasComponent<CFHarvestableComponent>(spider));

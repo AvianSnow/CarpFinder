@@ -159,7 +159,7 @@ public sealed partial class CFEncumbranceSystem : EntitySystem
 
         args.Cancel();
         if (args.ShowPopup && _timing.IsFirstTimePredicted)
-            _popup.PopupClient(Loc.GetString("cf-bulk-too-heavy"), uid, uid);
+            _popup.PopupEntity(Loc.GetString("cf-bulk-too-heavy"), uid, uid);
     }
 
     /// <summary>The Strength the Bulk limits are worked out from. Hefty Hauler raises both limits by the same 2.</summary>

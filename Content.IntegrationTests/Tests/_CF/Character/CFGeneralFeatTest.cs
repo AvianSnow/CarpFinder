@@ -43,7 +43,7 @@ public sealed class CFGeneralFeatTest : GameTest
 
     private EntityUid Hero()
     {
-        return SEntMan.SpawnEntity("CFGeneralFeatHero", _map.Local(0, 0));
+        return SEntMan.SpawnAttachedTo("CFGeneralFeatHero", _map.Local(0, 0));
     }
 
     private void Take(EntityUid hero, string feat)

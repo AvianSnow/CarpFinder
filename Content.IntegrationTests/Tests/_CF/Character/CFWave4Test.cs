@@ -68,7 +68,7 @@ public sealed class CFWave4Test : GameTest
 
     private EntityUid Spawn(string id = "CFWave4Hero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private void GiveFeature(EntityUid hero, string cls, string name)
@@ -297,7 +297,7 @@ public sealed class CFWave4Test : GameTest
             int Most(EntityUid caster)
             {
                 var effects = SEntMan.System<CFEffectSystem>();
-                var spell = SEntMan.SpawnEntity("CFHeal", MapCoordinates.Nullspace);
+                var spell = SEntMan.Spawn("CFHeal", MapCoordinates.Nullspace);
                 var patient = Spawn();
                 var combat = SEntMan.GetComponent<CFCombatantComponent>(patient);
                 var most = 0;

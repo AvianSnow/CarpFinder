@@ -29,7 +29,7 @@ public sealed partial class CFCookingSystem : EntitySystem
         }
         else
         {
-            spawned = Spawn(result, Transform(old).Coordinates);
+            spawned = SpawnAttachedTo(result, Transform(old).Coordinates);
         }
 
         QueueDel(old);

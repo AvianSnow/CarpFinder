@@ -52,7 +52,7 @@ public sealed class CFStockDamageTest : GameTest
 
     private EntityUid Burning(string id, float stacks = 10f)
     {
-        var mob = SEntMan.SpawnEntity(id, _map.Local(0, 0));
+        var mob = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
         SEntMan.System<FlammableSystem>().AdjustFireStacks(mob, stacks, ignite: true);
         return mob;
     }
@@ -132,7 +132,7 @@ public sealed class CFStockDamageTest : GameTest
         var hp = 0;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity("CFStockDamageTestMob", _map.Local(0, 0));
+            mob = SEntMan.SpawnAttachedTo("CFStockDamageTestMob", _map.Local(0, 0));
             Stock(mob, type, 50);
         });
 
@@ -152,7 +152,7 @@ public sealed class CFStockDamageTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         EntityUid mob = default;
         var hp = 0;
-        await Server.WaitPost(() => mob = SEntMan.SpawnEntity("CFStockDamageTestMob", _map.Local(0, 0)));
+        await Server.WaitPost(() => mob = SEntMan.SpawnAttachedTo("CFStockDamageTestMob", _map.Local(0, 0)));
 
         // 3 stock damage a round, where a hit point is 5.
         for (var i = 0; i < 24; i++)
@@ -174,7 +174,7 @@ public sealed class CFStockDamageTest : GameTest
         var hp = 0;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity("CFStockDamageTestMob", _map.Local(0, 0));
+            mob = SEntMan.SpawnAttachedTo("CFStockDamageTestMob", _map.Local(0, 0));
             SEntMan.System<CFBonusSystem>().AddResistance(mob, "Cold", 9999, false, 60f);
             Stock(mob, "Cold", 50);
         });
@@ -195,7 +195,7 @@ public sealed class CFStockDamageTest : GameTest
         var hp = 0;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity("CFStockDamageTestMob", _map.Local(0, 0));
+            mob = SEntMan.SpawnAttachedTo("CFStockDamageTestMob", _map.Local(0, 0));
             SEntMan.System<CFEffectSystem>().DealDamage(mob, mob, 10, "Bludgeoning", false);
             Stock(mob, type, -30);
         });
@@ -215,7 +215,7 @@ public sealed class CFStockDamageTest : GameTest
         var pending = true;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity("CFStockDamageTestMob", _map.Local(0, 0));
+            mob = SEntMan.SpawnAttachedTo("CFStockDamageTestMob", _map.Local(0, 0));
             SEntMan.System<CFEffectSystem>().DealDamage(mob, mob, 100, "Bludgeoning", false);
             Stock(mob, "Asphyxiation", 50);
             pending = SEntMan.HasComponent<CFStockDamageComponent>(mob);
@@ -232,7 +232,7 @@ public sealed class CFStockDamageTest : GameTest
         var left = true;
         await Server.WaitPost(() =>
         {
-            var mob = SEntMan.SpawnEntity("CFStockDamageTestMob", _map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("CFStockDamageTestMob", _map.Local(0, 0));
             var damageable = SEntMan.System<DamageableSystem>();
             var old = new DamageSpecifier();
             old.DamageDict["Asphyxiation"] = 40;

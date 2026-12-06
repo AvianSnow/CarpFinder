@@ -92,7 +92,7 @@ public sealed class CFPsychicTest : GameTest
 
     private CFBonusSystem Bonuses => SEntMan.System<CFBonusSystem>();
 
-    private EntityUid Spawn(string id = "CFPsychicSage", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFPsychicSage", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Psychic(params string[] minds)
     {

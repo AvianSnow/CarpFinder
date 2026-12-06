@@ -58,8 +58,8 @@ public sealed class CFGOAPSteeringTest : GameTest
         await Server.WaitPost(() =>
         {
             config.SetCVar(CCVars.NPCEnabled, true);
-            mob = SEntMan.SpawnEntity("CFSteeringMob", map.Local(3, 0));
-            var threat = SEntMan.SpawnEntity("CFSteeringMob", map.Local(2, 0));
+            mob = SEntMan.SpawnAttachedTo("CFSteeringMob", map.Local(3, 0));
+            var threat = SEntMan.SpawnAttachedTo("CFSteeringMob", map.Local(2, 0));
             for (var y = -1; y <= 1; y++)
             {
                 SEntMan.SpawnAtPosition("FloorLavaEntity", map.Local(6, y));
@@ -95,7 +95,7 @@ public sealed class CFGOAPSteeringTest : GameTest
         await Server.WaitPost(() =>
         {
             config.SetCVar(CCVars.NPCEnabled, true);
-            mob = SEntMan.SpawnEntity("CFSteeringMob", map.Local(0, 0));
+            mob = SEntMan.SpawnAttachedTo("CFSteeringMob", map.Local(0, 0));
             SEntMan.SpawnAtPosition("WallSolid", map.Local(3, 0));
 
             goal = transform.ToMapCoordinates(map.Local(6, 0)).Position;
@@ -131,7 +131,7 @@ public sealed class CFGOAPSteeringTest : GameTest
             config.SetCVar(CCVars.NPCEnabled, true);
 
             // Heading along a row of lava, close enough for its body to clip it.
-            mob = SEntMan.SpawnEntity("CFSteeringMob", map.Local(0, 0).Offset(new Vector2(0f, 0.1f)));
+            mob = SEntMan.SpawnAttachedTo("CFSteeringMob", map.Local(0, 0).Offset(new Vector2(0f, 0.1f)));
             for (var x = -1; x <= 6; x++)
             {
                 SEntMan.SpawnAtPosition("FloorLavaEntity", map.Local(x, 1));
@@ -162,14 +162,14 @@ public sealed class CFGOAPSteeringTest : GameTest
         {
             var steering = SEntMan.System<CFGOAPSteeringSystem>();
             var transform = SEntMan.System<SharedTransformSystem>();
-            var mob = SEntMan.SpawnEntity("CFSteeringAlly", map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("CFSteeringAlly", map.Local(0, 0));
             var from = transform.GetWorldPosition(mob);
-            var ally = SEntMan.SpawnEntity("CFSteeringAlly", map.Local(1, 0));
+            var ally = SEntMan.SpawnAttachedTo("CFSteeringAlly", map.Local(1, 0));
             var east = Vector2.Normalize(transform.GetWorldPosition(ally) - from);
 
             Assert.That(steering.TryFeel(mob, from, east, 6f, out _), Is.False, "An ally does not stop a ray.");
 
-            var enemy = SEntMan.SpawnEntity("CFSteeringEnemy", map.Local(5, 0));
+            var enemy = SEntMan.SpawnAttachedTo("CFSteeringEnemy", map.Local(5, 0));
             Assert.That(steering.TryFeel(mob, from, east, 6f, out var seen));
             Assert.That(seen.Entity, Is.EqualTo(enemy), "A ray reaches an enemy past an ally.");
 
@@ -204,8 +204,8 @@ public sealed class CFGOAPSteeringTest : GameTest
         await Server.WaitPost(() =>
         {
             config.SetCVar(CCVars.NPCEnabled, true);
-            mob = SEntMan.SpawnEntity("CFSteeringMob", map.Local(3, 0));
-            threat = SEntMan.SpawnEntity("CFSteeringMob", map.Local(2, 0));
+            mob = SEntMan.SpawnAttachedTo("CFSteeringMob", map.Local(3, 0));
+            threat = SEntMan.SpawnAttachedTo("CFSteeringMob", map.Local(2, 0));
             SEntMan.System<SharedPhysicsSystem>().WakeBody(mob);
             SEntMan.System<CFGOAPSteeringSystem>().Steer(
                 mob,
@@ -321,7 +321,7 @@ public sealed class CFGOAPSteeringTest : GameTest
         await Server.WaitPost(() =>
         {
             config.SetCVar(CCVars.NPCEnabled, true);
-            mob = SEntMan.SpawnEntity("CFSteeringMob", map.Local(0, 0).Offset(new Vector2(0f, 0.1f)));
+            mob = SEntMan.SpawnAttachedTo("CFSteeringMob", map.Local(0, 0).Offset(new Vector2(0f, 0.1f)));
             for (var x = 0; x <= 5; x++)
             {
                 SEntMan.SpawnAtPosition("WallSolid", map.Local(x, -1));
@@ -355,7 +355,7 @@ public sealed class CFGOAPSteeringTest : GameTest
         await Server.WaitPost(() =>
         {
             config.SetCVar(CCVars.NPCEnabled, true);
-            mob = SEntMan.SpawnEntity("CFSteeringMob", map.Local(0, 0).Offset(new Vector2(0f, 0.1f)));
+            mob = SEntMan.SpawnAttachedTo("CFSteeringMob", map.Local(0, 0).Offset(new Vector2(0f, 0.1f)));
             for (var x = 0; x <= 5; x++)
             {
                 SEntMan.SpawnAtPosition("FloorLavaEntity", map.Local(x, -1));
@@ -391,7 +391,7 @@ public sealed class CFGOAPSteeringTest : GameTest
             var maps = SEntMan.System<SharedMapSystem>();
             var steering = SEntMan.System<CFGOAPSteeringSystem>();
             var grid = SEntMan.GetComponent<MapGridComponent>(map.Grid);
-            var mob = SEntMan.SpawnEntity("CFSteeringMob", map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("CFSteeringMob", map.Local(0, 0));
 
             // Holes at x 2 and 3 on the row above. The row itself is left as the bridge.
             for (var x = 2; x <= 3; x++)

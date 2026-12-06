@@ -77,7 +77,7 @@ public sealed class CFSummonerTest : GameTest
 
     private IGameTiming Timing => Server.ResolveDependency<IGameTiming>();
 
-    private EntityUid Spawn(string id = "CFSummonerHero", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFSummonerHero", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Summoner(params string[] choices)
     {

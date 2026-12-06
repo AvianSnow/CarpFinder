@@ -93,7 +93,7 @@ public sealed class CFAlchemyTest : GameTest
     /// <summary>A trained crafter with both crafting feats, at (0, 0).</summary>
     private EntityUid Brewer(int intelligence = Extreme, int dexterity = 0)
     {
-        var mob = SEntMan.SpawnEntity("CFAlchemyTestHuman", _map.Local(0, 0));
+        var mob = SEntMan.SpawnAttachedTo("CFAlchemyTestHuman", _map.Local(0, 0));
         var abilities = SEntMan.GetComponent<CFAbilityScoreComponent>(mob);
         abilities.AbilityModifiers[CFAbility.Intelligence] = intelligence;
         abilities.AbilityModifiers[CFAbility.Dexterity] = dexterity;
@@ -106,7 +106,7 @@ public sealed class CFAlchemyTest : GameTest
 
     private void Teach(EntityUid mob, string formula)
     {
-        var item = SEntMan.SpawnEntity(formula, _map.Local(0, 0));
+        var item = SEntMan.SpawnAttachedTo(formula, _map.Local(0, 0));
         SEntMan.System<CFWorkbenchSystem>().Learn((item, SEntMan.GetComponent<CFFormulaComponent>(item)), mob);
     }
 
@@ -117,11 +117,11 @@ public sealed class CFAlchemyTest : GameTest
         EntityUid cauldron = default;
         await Server.WaitPost(() =>
         {
-            fire = SEntMan.SpawnEntity("CFFurnace", _map.Local(1, 0));
-            var fuel = SEntMan.SpawnEntity("CFWoodenPlanks1", _map.Local(2, 0));
+            fire = SEntMan.SpawnAttachedTo("CFFurnace", _map.Local(1, 0));
+            var fuel = SEntMan.SpawnAttachedTo("CFWoodenPlanks1", _map.Local(2, 0));
             Assert.That(SEntMan.System<CFFireplaceSystem>().TryFeed((fire, SEntMan.GetComponent<CFFireplaceComponent>(fire)), fuel, null));
 
-            cauldron = SEntMan.SpawnEntity("CFCauldron", _map.Local(1, 0));
+            cauldron = SEntMan.SpawnAttachedTo("CFCauldron", _map.Local(1, 0));
             Assert.That(Solutions.TryGetSolution(cauldron, "cauldron", out var soln, out _), "The cauldron should have its solution.");
             Assert.That(Solutions.TryAddReagent(soln!.Value, "Water", water, out _));
             SEntMan.System<SharedPhysicsSystem>().WakeBody(cauldron);
@@ -138,7 +138,7 @@ public sealed class CFAlchemyTest : GameTest
 
     private EntityUid PutIn(EntityUid cauldron, string ingredient)
     {
-        var item = SEntMan.SpawnEntity(ingredient, _map.Local(2, 0));
+        var item = SEntMan.SpawnAttachedTo(ingredient, _map.Local(2, 0));
         Assert.That(Containers.Insert(item, Containers.GetContainer(cauldron, "storagebase")), $"{ingredient} should go in the cauldron.");
         return item;
     }
@@ -208,7 +208,7 @@ public sealed class CFAlchemyTest : GameTest
             PutIn(cauldron, "CFBlueAmanita");
 
             // The last ingredient goes in by hand, which makes them the brewer.
-            needle = SEntMan.SpawnEntity("CFSilverNeedle", _map.Local(0, 0));
+            needle = SEntMan.SpawnAttachedTo("CFSilverNeedle", _map.Local(0, 0));
             Assert.That(Hands.TryPickupAnyHand(brewer, needle, checkActionBlocker: false));
             Interaction.InteractUsing(brewer, needle, cauldron, SEntMan.GetComponent<TransformComponent>(cauldron).Coordinates, checkCanInteract: false, checkCanUse: false);
         });
@@ -246,7 +246,7 @@ public sealed class CFAlchemyTest : GameTest
         {
             var brewer = Brewer();
             PutIn(cauldron, "CFAirLily");
-            lily = SEntMan.SpawnEntity("CFAirLily", _map.Local(0, 0));
+            lily = SEntMan.SpawnAttachedTo("CFAirLily", _map.Local(0, 0));
             PutIn(cauldron, "CFAgaricMushroom");
             Assert.That(Hands.TryPickupAnyHand(brewer, lily, checkActionBlocker: false));
             Interaction.InteractUsing(brewer, lily, cauldron, SEntMan.GetComponent<TransformComponent>(cauldron).Coordinates, checkCanInteract: false, checkCanUse: false);
@@ -268,7 +268,7 @@ public sealed class CFAlchemyTest : GameTest
         await Server.WaitPost(() =>
         {
             hero = Brewer();
-            elixir = SEntMan.SpawnEntity("CFCheetahsElixirLesser", _map.Local(0, 0));
+            elixir = SEntMan.SpawnAttachedTo("CFCheetahsElixirLesser", _map.Local(0, 0));
             Assert.That(Hands.TryPickupAnyHand(hero, elixir, checkActionBlocker: false));
             Interaction.UseInHandInteraction(hero, elixir, checkCanUse: false, checkCanInteract: false);
         });
@@ -283,7 +283,7 @@ public sealed class CFAlchemyTest : GameTest
         EntityUid escape = default;
         await Server.WaitPost(() =>
         {
-            escape = SEntMan.SpawnEntity("CFPotionOfEmergencyEscape", _map.Local(0, 0));
+            escape = SEntMan.SpawnAttachedTo("CFPotionOfEmergencyEscape", _map.Local(0, 0));
             Assert.That(Hands.TryPickupAnyHand(hero, escape, checkActionBlocker: false));
             Interaction.UseInHandInteraction(hero, escape, checkCanUse: false, checkCanInteract: false);
         });
@@ -299,7 +299,7 @@ public sealed class CFAlchemyTest : GameTest
         EntityUid darkvision = default;
         await Server.WaitPost(() =>
         {
-            darkvision = SEntMan.SpawnEntity("CFDarkvisionElixirLesser", _map.Local(0, 0));
+            darkvision = SEntMan.SpawnAttachedTo("CFDarkvisionElixirLesser", _map.Local(0, 0));
             Assert.That(Hands.TryPickupAnyHand(hero, darkvision, checkActionBlocker: false));
             Interaction.UseInHandInteraction(hero, darkvision, checkCanUse: false, checkCanInteract: false);
         });
@@ -327,11 +327,11 @@ public sealed class CFAlchemyTest : GameTest
         {
             thrower = Brewer(dexterity: Extreme);
             // Enemies with no mind, so they stand where the splash can be measured.
-            target = SEntMan.SpawnEntity("CFAlchemyTestEnemy", _map.Local(3, 0));
-            neighbour = SEntMan.SpawnEntity("CFAlchemyTestEnemy", _map.Local(4, 0));
+            target = SEntMan.SpawnAttachedTo("CFAlchemyTestEnemy", _map.Local(3, 0));
+            neighbour = SEntMan.SpawnAttachedTo("CFAlchemyTestEnemy", _map.Local(4, 0));
             targetHp = SEntMan.GetComponent<CFCombatantComponent>(target).CurrentHp;
             neighbourHp = SEntMan.GetComponent<CFCombatantComponent>(neighbour).CurrentHp;
-            bomb = SEntMan.SpawnEntity("CFAlchemistsFireLesser", _map.Local(0, 0));
+            bomb = SEntMan.SpawnAttachedTo("CFAlchemistsFireLesser", _map.Local(0, 0));
             SEntMan.System<SharedPhysicsSystem>().WakeBody(target);
             SEntMan.System<ThrowingSystem>().TryThrow(bomb, new Vector2(5f, 0f), user: thrower);
         });

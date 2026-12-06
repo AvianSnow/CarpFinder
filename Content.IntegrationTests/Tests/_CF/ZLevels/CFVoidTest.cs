@@ -80,7 +80,7 @@ public sealed class CFVoidTest : GameTest
 
     private EntityUid Human(float x, float y, int dexterity)
     {
-        var mob = SEntMan.SpawnEntity("CFVoidTestHuman", _map.Local(0, 0).Offset(new System.Numerics.Vector2(x, y)));
+        var mob = SEntMan.SpawnAttachedTo("CFVoidTestHuman", _map.Local(0, 0).Offset(new System.Numerics.Vector2(x, y)));
         SEntMan.GetComponent<CFAbilityScoreComponent>(mob).AbilityModifiers[CFAbility.Dexterity] = dexterity;
         SEntMan.GetComponent<CFCombatantComponent>(mob).PrintedReflex = dexterity;
         SEntMan.System<SharedPhysicsSystem>().WakeBody(mob);
@@ -185,8 +185,8 @@ public sealed class CFVoidTest : GameTest
 
         await Server.WaitPost(() =>
         {
-            lost = SEntMan.SpawnEntity("CFLongsword", _map.Local(3, 0));
-            kept = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
+            lost = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(3, 0));
+            kept = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
         });
         await Seconds(2.5f);
 
@@ -199,7 +199,7 @@ public sealed class CFVoidTest : GameTest
         // Taking up the floor under something drops it.
         await Server.WaitPost(() =>
         {
-            underfoot = SEntMan.SpawnEntity("CFLongsword", _map.Local(1, 0));
+            underfoot = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(1, 0));
         });
         await Seconds(0.5f);
         await Server.WaitPost(() =>
@@ -221,7 +221,7 @@ public sealed class CFVoidTest : GameTest
         await Server.WaitPost(() =>
         {
             mob = Human(3f, 0f, dexterity: -30);
-            item = SEntMan.SpawnEntity("CFLongsword", _map.Local(4, 0));
+            item = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(4, 0));
         });
         await Seconds(4f);
 
@@ -243,7 +243,7 @@ public sealed class CFVoidTest : GameTest
         await Setup();
         EntityUid cliff = default;
 
-        await Server.WaitPost(() => cliff = SEntMan.SpawnEntity("CFCliff", _map.Local(2, 0)));
+        await Server.WaitPost(() => cliff = SEntMan.SpawnAttachedTo("CFCliff", _map.Local(2, 0)));
         await Seconds(0.5f);
 
         await Server.WaitAssertion(() =>

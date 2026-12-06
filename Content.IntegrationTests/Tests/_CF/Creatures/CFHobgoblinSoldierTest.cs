@@ -102,7 +102,7 @@ public sealed class CFHobgoblinSoldierTest : GameTest
         var damage = 0;
         await Server.WaitPost(() =>
         {
-            var mob = SEntMan.SpawnEntity(Melee, _map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo(Melee, _map.Local(0, 0));
             var sword = Active(mob);
             active = Id(sword);
             holdsShield = SEntMan.System<CFShieldSystem>().TryGetUsableShield(mob, out _);
@@ -134,7 +134,7 @@ public sealed class CFHobgoblinSoldierTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var mob = SEntMan.SpawnEntity(id, _map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
             var armor = SEntMan.System<CFArmorSystem>();
             var book = Server.ProtoMan.Index<EntityPrototype>(id);
             Assert.That(book.TryComp<CFCombatantComponent>(out var printed, SEntMan.ComponentFactory));
@@ -155,8 +155,8 @@ public sealed class CFHobgoblinSoldierTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
-            var uid = SEntMan.SpawnEntity(Ranged, _map.Local(0, 0));
-            SEntMan.SpawnEntity("CFHobgoblinSoldierTestHero", _map.Local(4, 0));
+            var uid = SEntMan.SpawnAttachedTo(Ranged, _map.Local(0, 0));
+            SEntMan.SpawnAttachedTo("CFHobgoblinSoldierTestHero", _map.Local(4, 0));
             var mob = new Entity<CFGOAPComponent>(uid, SEntMan.GetComponent<CFGOAPComponent>(uid));
             SEntMan.System<CFGOAPSystem>().Start(mob);
 
@@ -171,8 +171,8 @@ public sealed class CFHobgoblinSoldierTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
-            var uid = SEntMan.SpawnEntity(Melee, _map.Local(0, 0));
-            SEntMan.SpawnEntity("CFHobgoblinSoldierTestHero", _map.Local(4, 0));
+            var uid = SEntMan.SpawnAttachedTo(Melee, _map.Local(0, 0));
+            SEntMan.SpawnAttachedTo("CFHobgoblinSoldierTestHero", _map.Local(4, 0));
             var mob = new Entity<CFGOAPComponent>(uid, SEntMan.GetComponent<CFGOAPComponent>(uid));
             SEntMan.System<CFGOAPSystem>().Start(mob);
 
@@ -193,8 +193,8 @@ public sealed class CFHobgoblinSoldierTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
-            var uid = SEntMan.SpawnEntity(Melee, _map.Local(0, 0));
-            SEntMan.SpawnEntity("CFHobgoblinSoldierTestHero", _map.Local(4, 0));
+            var uid = SEntMan.SpawnAttachedTo(Melee, _map.Local(0, 0));
+            SEntMan.SpawnAttachedTo("CFHobgoblinSoldierTestHero", _map.Local(4, 0));
             var mob = new Entity<CFGOAPComponent>(uid, SEntMan.GetComponent<CFGOAPComponent>(uid));
             SEntMan.System<CFGOAPSystem>().Start(mob);
             SEntMan.EnsureComponent<CFActionPoolComponent>(uid).Stamina = 0f;
@@ -211,8 +211,8 @@ public sealed class CFHobgoblinSoldierTest : GameTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity(Melee, _map.Local(0, 0));
-            hero = SEntMan.SpawnEntity("CFHobgoblinSoldierTestHero", _map.Local(2, 0));
+            mob = SEntMan.SpawnAttachedTo(Melee, _map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("CFHobgoblinSoldierTestHero", _map.Local(2, 0));
             Wake(mob, hero);
         });
 
@@ -246,8 +246,8 @@ public sealed class CFHobgoblinSoldierTest : GameTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity(Ranged, _map.Local(0, 0));
-            hero = SEntMan.SpawnEntity("CFHobgoblinSoldierTestHero", _map.Local(4, 0));
+            mob = SEntMan.SpawnAttachedTo(Ranged, _map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("CFHobgoblinSoldierTestHero", _map.Local(4, 0));
             SEntMan.GetComponent<CFArrowSupplyComponent>(mob).Arrows = 0;
             Wake(mob, hero);
         });

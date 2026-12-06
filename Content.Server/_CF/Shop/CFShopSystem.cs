@@ -104,7 +104,7 @@ public sealed partial class CFShopSystem : EntitySystem
             for (var i = 0; i < count; i++)
             {
                 if (pallet != null)
-                    Spawn(prototype, Transform(pallet.Value).Coordinates);
+                    SpawnAttachedTo(prototype, Transform(pallet.Value).Coordinates);
                 else
                     GiveOne(user, prototype);
             }
@@ -139,13 +139,13 @@ public sealed partial class CFShopSystem : EntitySystem
         if (!_prototypes.TryIndex<EntityPrototype>(id, out var proto) || proto.Abstract)
             return false;
 
-        return proto.TryGetComponent<ItemComponent>(out _);
+        return proto.TryComp<ItemComponent>(out _, Factory);
     }
 
     /// <summary>Spawns one item into an empty hand, else the backpack, else on the ground nearby.</summary>
     public void GiveOne(EntityUid user, string prototype)
     {
-        Give(user, Spawn(prototype, Transform(user).Coordinates));
+        Give(user, SpawnAttachedTo(prototype, Transform(user).Coordinates));
     }
 
     /// <summary>Puts an existing item into an empty hand, else the backpack, else on the ground nearby.</summary>

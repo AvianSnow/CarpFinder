@@ -44,7 +44,7 @@ public sealed class CFEffectActionFeatTest : GameTest
 
     private CFBonusSystem Bonuses => SEntMan.System<CFBonusSystem>();
 
-    private EntityUid Hero() => SEntMan.SpawnEntity("CFEffectActionTestHero", _map.Local(0, 0));
+    private EntityUid Hero() => SEntMan.SpawnAttachedTo("CFEffectActionTestHero", _map.Local(0, 0));
 
     private Entity<ActionComponent> Grant(EntityUid hero, string id)
     {
@@ -77,8 +77,8 @@ public sealed class CFEffectActionFeatTest : GameTest
             var parry = Grant(hero, "CFActTwinParry");
             emptyHanded = Use(hero, parry);
 
-            hands.TryPickupAnyHand(hero, SEntMan.SpawnEntity("CFDagger", _map.Local(0, 0)), checkActionBlocker: false);
-            hands.TryPickupAnyHand(hero, SEntMan.SpawnEntity("CFDagger", _map.Local(0, 0)), checkActionBlocker: false);
+            hands.TryPickupAnyHand(hero, SEntMan.SpawnAttachedTo("CFDagger", _map.Local(0, 0)), checkActionBlocker: false);
+            hands.TryPickupAnyHand(hero, SEntMan.SpawnAttachedTo("CFDagger", _map.Local(0, 0)), checkActionBlocker: false);
             armed = Use(hero, parry);
             ac = Bonuses.Total(hero, CFBonusStat.ArmorClass);
 

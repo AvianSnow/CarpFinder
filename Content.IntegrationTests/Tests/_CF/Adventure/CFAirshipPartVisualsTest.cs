@@ -23,12 +23,12 @@ public sealed class CFAirshipPartVisualsTest : GameTest
         EntityUid leftWing = default, rightWing = default;
         await Server.WaitPost(() =>
         {
-            helm = SEntMan.SpawnEntity("CFAirshipConsole", map.Local(-1, 0));
-            navigator = SEntMan.SpawnEntity("CFAirshipNavigator", map.Local(0, 0));
-            gravity = SEntMan.SpawnEntity("CFAirshipGravity", map.Local(1, 0));
-            thruster = SEntMan.SpawnEntity("CFAirshipThruster", map.Local(2, 0));
-            leftWing = SEntMan.SpawnEntity("CFAirshipWingLeft", map.Local(-2, 2));
-            rightWing = SEntMan.SpawnEntity("CFAirshipWingRight", map.Local(2, 2));
+            helm = SEntMan.SpawnAttachedTo("CFAirshipConsole", map.Local(-1, 0));
+            navigator = SEntMan.SpawnAttachedTo("CFAirshipNavigator", map.Local(0, 0));
+            gravity = SEntMan.SpawnAttachedTo("CFAirshipGravity", map.Local(1, 0));
+            thruster = SEntMan.SpawnAttachedTo("CFAirshipThruster", map.Local(2, 0));
+            leftWing = SEntMan.SpawnAttachedTo("CFAirshipWingLeft", map.Local(-2, 2));
+            rightWing = SEntMan.SpawnAttachedTo("CFAirshipWingRight", map.Local(2, 2));
         });
         await Pair.RunTicksSync(30);
 

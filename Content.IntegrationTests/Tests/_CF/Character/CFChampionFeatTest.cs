@@ -56,7 +56,7 @@ public sealed class CFChampionFeatTest : GameTest
 
     private EntityUid Spawn(string id = "CFChampionFeatTestHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private EntityUid WithCause(ProtoId<CFClassChoicePrototype> cause)

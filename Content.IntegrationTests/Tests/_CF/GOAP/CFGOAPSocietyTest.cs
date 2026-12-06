@@ -109,7 +109,7 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
     /// </summary>
     private EntityUid Tribe(out Entity<CFGOAPTribeComponent> tribe, float hunger = 1f, bool bare = false)
     {
-        var spawner = SEntMan.SpawnEntity("CFEncounterSpawner", _map.Local(0, 0));
+        var spawner = SEntMan.SpawnAttachedTo("CFEncounterSpawner", _map.Local(0, 0));
         var group = SEntMan.GetComponent<CFGOAPEncounterSpawnerComponent>(spawner);
         group.Encounter = bare ? "CFSocietyTestTribeBare" : "KoboldTribe";
         group.Mobs = "CFKoboldWarrior";
@@ -157,7 +157,7 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         EntityUid bread = default;
         await Server.WaitPost(() =>
         {
-            bread = SEntMan.SpawnEntity("FoodBreadPlainSlice", _map.Local(3, 0));
+            bread = SEntMan.SpawnAttachedTo("FoodBreadPlainSlice", _map.Local(3, 0));
             kobold = Tribe(out _, hunger: 0.1f);
         });
 
@@ -176,8 +176,8 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         Entity<CFGOAPTribeComponent> tribe = default;
         await Server.WaitPost(() =>
         {
-            crate = SEntMan.SpawnEntity("CFSmallWoodenCrate", _map.Local(5, 1));
-            bread = SEntMan.SpawnEntity("FoodBreadPlainSlice", _map.Local(2, 0));
+            crate = SEntMan.SpawnAttachedTo("CFSmallWoodenCrate", _map.Local(5, 1));
+            bread = SEntMan.SpawnAttachedTo("FoodBreadPlainSlice", _map.Local(2, 0));
             Tribe(out tribe);
             Assert.That(tribe.Comp.Stores, Does.Contain(crate), "The tribe should know the crate beside its nest as a store.");
         });
@@ -195,9 +195,9 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         Entity<CFGOAPTribeComponent> tribe = default;
         await Server.WaitPost(() =>
         {
-            SEntMan.SpawnEntity("Bonfire", _map.Local(4, 1));
-            SEntMan.SpawnEntity("CFStoneWell", _map.Local(6, 1));
-            SEntMan.SpawnEntity("WheatBushel", _map.Local(1, 0));
+            SEntMan.SpawnAttachedTo("Bonfire", _map.Local(4, 1));
+            SEntMan.SpawnAttachedTo("CFStoneWell", _map.Local(6, 1));
+            SEntMan.SpawnAttachedTo("WheatBushel", _map.Local(1, 0));
             kobold = Tribe(out tribe, hunger: 0.2f);
             Assert.That(tribe.Comp.Mortars, Is.Not.Empty, "The mortar the tribe brought is the tribe's.");
             Assert.That(tribe.Comp.Knives, Is.Not.Empty, "So is the knife.");
@@ -244,8 +244,8 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         EntityUid crate = default;
         await Server.WaitPost(() =>
         {
-            crate = SEntMan.SpawnEntity("CFSmallWoodenCrate", _map.Local(5, 1));
-            wheat = SEntMan.SpawnEntity("WheatBushel", _map.Local(2, 0));
+            crate = SEntMan.SpawnAttachedTo("CFSmallWoodenCrate", _map.Local(5, 1));
+            wheat = SEntMan.SpawnAttachedTo("WheatBushel", _map.Local(2, 0));
             Tribe(out _, hunger: 0.2f, bare: true);
         });
 
@@ -266,7 +266,7 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         EntityUid spawner = default;
         await Server.WaitPost(() =>
         {
-            rubbish = SEntMan.SpawnEntity("CFSocietyTestRubbish", _map.Local(3, 0));
+            rubbish = SEntMan.SpawnAttachedTo("CFSocietyTestRubbish", _map.Local(3, 0));
             Tribe(out var tribe);
             spawner = tribe.Owner;
         });
@@ -284,7 +284,7 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         EntityUid puddle = default;
         await Server.WaitPost(() =>
         {
-            puddle = SEntMan.SpawnEntity("Puddle", _map.Local(3, 0));
+            puddle = SEntMan.SpawnAttachedTo("Puddle", _map.Local(3, 0));
             Tribe(out _);
         });
 
@@ -301,8 +301,8 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         Entity<CFGOAPTribeComponent> tribe = default;
         await Server.WaitPost(() =>
         {
-            crate = SEntMan.SpawnEntity("CFSmallWoodenCrate", _map.Local(5, 1));
-            coin = SEntMan.SpawnEntity("CFSilverCoin1", _map.Local(2, 0));
+            crate = SEntMan.SpawnAttachedTo("CFSmallWoodenCrate", _map.Local(5, 1));
+            coin = SEntMan.SpawnAttachedTo("CFSilverCoin1", _map.Local(2, 0));
             Tribe(out tribe);
         });
 
@@ -319,8 +319,8 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         EntityUid planks = default;
         await Server.WaitPost(() =>
         {
-            fire = SEntMan.SpawnEntity("CFBonfire", _map.Local(4, 1));
-            planks = SEntMan.SpawnEntity("CFWoodenPlanks10", _map.Local(2, 0));
+            fire = SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(4, 1));
+            planks = SEntMan.SpawnAttachedTo("CFWoodenPlanks10", _map.Local(2, 0));
             Tribe(out var tribe, bare: true);
             Assert.That(tribe.Comp.Fires, Does.Contain(fire), "An unlit bonfire is still the tribe's fire.");
         });
@@ -341,10 +341,10 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         EntityUid plot = default;
         await Server.WaitPost(() =>
         {
-            plot = SEntMan.SpawnEntity("FungalSoil", _map.Local(6, 0));
+            plot = SEntMan.SpawnAttachedTo("FungalSoil", _map.Local(6, 0));
             SEntMan.System<PlantTraySystem>().AdjustNutrient(plot, -1000f);
-            SEntMan.SpawnEntity("CFBonfire", _map.Local(4, 1));
-            SEntMan.SpawnEntity("CFWoodenPlanks10", _map.Local(2, 0));
+            SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(4, 1));
+            SEntMan.SpawnAttachedTo("CFWoodenPlanks10", _map.Local(2, 0));
             Tribe(out _, bare: true);
         });
 
@@ -364,9 +364,9 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         Entity<CFGOAPTribeComponent> tribe = default;
         await Server.WaitPost(() =>
         {
-            SEntMan.SpawnEntity("Bonfire", _map.Local(4, 1));
-            SEntMan.SpawnEntity("CFSurvivalKnife", _map.Local(2, 0));
-            pig = SEntMan.SpawnEntity("MobPig", _map.Local(6, 0));
+            SEntMan.SpawnAttachedTo("Bonfire", _map.Local(4, 1));
+            SEntMan.SpawnAttachedTo("CFSurvivalKnife", _map.Local(2, 0));
+            pig = SEntMan.SpawnAttachedTo("MobPig", _map.Local(6, 0));
             kobold = Tribe(out tribe, hunger: 0.2f, bare: true);
             Assert.That(tribe.Comp.Butchers, Has.Count.EqualTo(1), "The survival knife beside the nest is the tribe's.");
             Assert.That(Tribes.IsGame(pig), "A pig speaks nothing and can be butchered.");
@@ -412,14 +412,14 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         await Server.WaitPost(() =>
         {
             // A full crate, or the tribe would count its stock low and want the pig for that.
-            var crate = SEntMan.SpawnEntity("CFSmallWoodenCrate", _map.Local(2, 1));
+            var crate = SEntMan.SpawnAttachedTo("CFSmallWoodenCrate", _map.Local(2, 1));
             var storage = SEntMan.System<SharedStorageSystem>();
             for (var i = 0; i < 5; i++)
             {
-                Assert.That(storage.Insert(crate, SEntMan.SpawnEntity("FoodBreadPlainSlice", _map.Local(2, 1)), out _));
+                Assert.That(storage.Insert(crate, SEntMan.SpawnAttachedTo("FoodBreadPlainSlice", _map.Local(2, 1)), out _));
             }
 
-            pig = SEntMan.SpawnEntity("MobPig", _map.Local(5, 0));
+            pig = SEntMan.SpawnAttachedTo("MobPig", _map.Local(5, 0));
             Tribe(out tribe, bare: true);
             Assert.That(tribe.Comp.FoodStock, Is.EqualTo(5));
         });
@@ -444,15 +444,15 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         Entity<CFGOAPTribeComponent> tribe = default;
         await Server.WaitPost(() =>
         {
-            crate = SEntMan.SpawnEntity("CFSmallWoodenCrate", _map.Local(5, 1));
+            crate = SEntMan.SpawnAttachedTo("CFSmallWoodenCrate", _map.Local(5, 1));
             var storage = SEntMan.System<SharedStorageSystem>();
             for (var i = 0; i < 3; i++)
             {
-                Assert.That(storage.Insert(crate, SEntMan.SpawnEntity("FoodBreadPlainSlice", _map.Local(5, 1)), out _));
+                Assert.That(storage.Insert(crate, SEntMan.SpawnAttachedTo("FoodBreadPlainSlice", _map.Local(5, 1)), out _));
             }
 
             // A loaf too, with no knife about: it is eaten whole.
-            Assert.That(storage.Insert(crate, SEntMan.SpawnEntity("CFFoodBread", _map.Local(5, 1)), out _));
+            Assert.That(storage.Insert(crate, SEntMan.SpawnAttachedTo("CFFoodBread", _map.Local(5, 1)), out _));
             kobold = Tribe(out tribe, hunger: 0.2f, bare: true);
             Assert.That(tribe.Comp.Stock[crate].Food, Is.EqualTo(4), "Slices and a loaf are all food to a tribe with no knife.");
         });
@@ -473,12 +473,12 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         Entity<CFGOAPTribeComponent> tribe = default;
         await Server.WaitPost(() =>
         {
-            crate = SEntMan.SpawnEntity("CFSmallWoodenCrate", _map.Local(5, 1));
+            crate = SEntMan.SpawnAttachedTo("CFSmallWoodenCrate", _map.Local(5, 1));
             kobold = Tribe(out tribe, hunger: 0.2f, bare: true);
             Assert.That(tribe.Comp.Stock[crate].Food, Is.EqualTo(0));
 
             // Food appears in the crate behind the tribe's back, and the tribe believes the crate was checked long ago.
-            SEntMan.System<SharedStorageSystem>().Insert(crate, SEntMan.SpawnEntity("FoodBreadPlainSlice", _map.Local(5, 1)), out _);
+            SEntMan.System<SharedStorageSystem>().Insert(crate, SEntMan.SpawnAttachedTo("FoodBreadPlainSlice", _map.Local(5, 1)), out _);
             tribe.Comp.Stock[crate].At = Timing.CurTime - TimeSpan.FromMinutes(10);
             tribe.Comp.NextSurvey = Timing.CurTime + TimeSpan.FromMinutes(10);
         });
@@ -498,10 +498,10 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         Entity<CFGOAPTribeComponent> tribe = default;
         await Server.WaitPost(() =>
         {
-            SEntMan.SpawnEntity("FloorWaterEntity", _map.Local(7, 1));
-            plot = SEntMan.SpawnEntity("HydroponicsSoil", _map.Local(4, 0));
+            SEntMan.SpawnAttachedTo("FloorWaterEntity", _map.Local(7, 1));
+            plot = SEntMan.SpawnAttachedTo("HydroponicsSoil", _map.Local(4, 0));
             SEntMan.System<PlantTraySystem>().AdjustWater(plot, -1000f);
-            SEntMan.SpawnEntity("CFBucket", _map.Local(2, 0));
+            SEntMan.SpawnAttachedTo("CFBucket", _map.Local(2, 0));
             kobold = Tribe(out tribe, bare: true);
             Assert.That(tribe.Comp.Waters, Has.Count.EqualTo(1), "A pool of open water is the tribe's water, as a well is.");
 
@@ -539,10 +539,10 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         Entity<CFGOAPTribeComponent> tribe = default;
         await Server.WaitPost(() =>
         {
-            plot = SEntMan.SpawnEntity("HydroponicsSoil", _map.Local(4, 0));
+            plot = SEntMan.SpawnAttachedTo("HydroponicsSoil", _map.Local(4, 0));
             SEntMan.System<PlantTraySystem>().AdjustWater(plot, -1000f);
-            SEntMan.SpawnEntity("CFStoneWell", _map.Local(6, 1));
-            SEntMan.SpawnEntity("CFBucket", _map.Local(2, 0));
+            SEntMan.SpawnAttachedTo("CFStoneWell", _map.Local(6, 1));
+            SEntMan.SpawnAttachedTo("CFBucket", _map.Local(2, 0));
             Tribe(out tribe);
             Assert.That(tribe.Comp.Plots, Does.Contain(plot));
             Assert.That(tribe.Comp.Waters, Has.Count.EqualTo(1), "The well should count as the tribe's water.");
@@ -562,7 +562,7 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         EntityUid kobold = default;
         await Server.WaitPost(() =>
         {
-            SEntMan.SpawnEntity("CFStoneWell", _map.Local(5, 1));
+            SEntMan.SpawnAttachedTo("CFStoneWell", _map.Local(5, 1));
             kobold = Tribe(out _);
             var satiation = SEntMan.GetComponent<SatiationComponent>(kobold);
             Satiation.SetValue((kobold, satiation), SatiationSystem.Thirst, 5f);
@@ -581,7 +581,7 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         await Load();
         await Server.WaitAssertion(() =>
         {
-            var spawner = SEntMan.SpawnEntity("CFEncounterSpawnerKoboldTribe", _map.Local(3, 0));
+            var spawner = SEntMan.SpawnAttachedTo("CFEncounterSpawnerKoboldTribe", _map.Local(3, 0));
             var group = SEntMan.GetComponent<CFGOAPEncounterSpawnerComponent>(spawner);
             SEntMan.System<CFGOAPEncounterSystem>().Spawn((spawner, group));
             var tribe = SEntMan.GetComponent<CFGOAPTribeComponent>(spawner);
@@ -652,7 +652,7 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
             Config.SetCVar(Content.Shared.CF.CFCVars.SocietyLlmUrl, $"http://127.0.0.1:{port}/v1/chat/completions");
             Config.SetCVar(Content.Shared.CF.CFCVars.SocietyLlm, true);
             Tribe(out tribe, hunger: 0.2f);
-            hero = SEntMan.SpawnEntity("CFSocietyTestHero", _map.Local(6, 0));
+            hero = SEntMan.SpawnAttachedTo("CFSocietyTestHero", _map.Local(6, 0));
         });
 
         try
@@ -691,7 +691,7 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         {
             Config.SetCVar(Content.Shared.CF.CFCVars.SocietyLlm, true);
             Tribe(out tribe, hunger: 0.2f);
-            SEntMan.SpawnEntity("CFSocietyTestHero", _map.Local(6, 0));
+            SEntMan.SpawnAttachedTo("CFSocietyTestHero", _map.Local(6, 0));
         });
 
         try
@@ -726,8 +726,8 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         await Server.WaitPost(() =>
         {
             kobold = Tribe(out tribe);
-            draconic = SEntMan.SpawnEntity("CFSocietyTestHeroDraconic", _map.Local(3, 0));
-            common = SEntMan.SpawnEntity("CFSocietyTestHeroCommon", _map.Local(4, 0));
+            draconic = SEntMan.SpawnAttachedTo("CFSocietyTestHeroDraconic", _map.Local(3, 0));
+            common = SEntMan.SpawnAttachedTo("CFSocietyTestHeroCommon", _map.Local(4, 0));
         });
 
         var chat = SEntMan.System<Content.Server.Chat.Systems.ChatSystem>();
@@ -775,7 +775,7 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         {
             // Hungry, so it talks first even to someone standing in its nest.
             kobold = Tribe(out tribe, hunger: 0.2f);
-            hero = SEntMan.SpawnEntity("CFSocietyTestHero", _map.Local(6, 0));
+            hero = SEntMan.SpawnAttachedTo("CFSocietyTestHero", _map.Local(6, 0));
         });
 
         var goap = SEntMan.GetComponent<CFGOAPComponent>(kobold);
@@ -793,7 +793,7 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         await Server.WaitPost(() =>
         {
             var hands = SEntMan.System<SharedHandsSystem>();
-            var bread = SEntMan.SpawnEntity("FoodBreadPlainSlice", _map.Local(6, 0));
+            var bread = SEntMan.SpawnAttachedTo("FoodBreadPlainSlice", _map.Local(6, 0));
             Assert.That(hands.TryPickupAnyHand(hero, bread, checkActionBlocker: false));
             Assert.That(hands.TryDrop(hero, bread, checkActionBlocker: false));
             Assert.That(Tribes.Stance(tribe.Comp, hero), Is.EqualTo(CFTribeStance.Peace), "Food dropped in front of the tribe is tribute.");

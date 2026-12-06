@@ -36,9 +36,9 @@ public sealed class CFUtilityCantripTest : GameTest
 
     private CFEffectSystem Effects => SEntMan.System<CFEffectSystem>();
 
-    private EntityUid Caster() => SEntMan.SpawnEntity("CFCantripTestCaster", _map.Local(0, 0));
+    private EntityUid Caster() => SEntMan.SpawnAttachedTo("CFCantripTestCaster", _map.Local(0, 0));
 
-    private EntityUid Spell(string id) => SEntMan.SpawnEntity(id, MapCoordinates.Nullspace);
+    private EntityUid Spell(string id) => SEntMan.Spawn(id, MapCoordinates.Nullspace);
 
     private MapCoordinates Aim(int x) => SEntMan.System<SharedTransformSystem>().ToMapCoordinates(_map.Local(x, 0));
 

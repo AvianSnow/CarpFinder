@@ -60,7 +60,7 @@ public sealed class CFPsiTest : GameTest
 
     private SharedActionsSystem Actions => SEntMan.System<SharedActionsSystem>();
 
-    private EntityUid Spawn(string id = "CFPsiHero", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFPsiHero", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Psychic()
     {
@@ -85,7 +85,7 @@ public sealed class CFPsiTest : GameTest
 
     private int Hurt(EntityUid mob) => StartHp - SEntMan.GetComponent<CFCombatantComponent>(mob).CurrentHp;
 
-    private static EntityUid Spell(IEntityManager entities, string id) => entities.SpawnEntity(id, MapCoordinates.Nullspace);
+    private static EntityUid Spell(IEntityManager entities, string id) => entities.Spawn(id, MapCoordinates.Nullspace);
 
     [Test]
     public async Task AnAmpSpendsAFocusPointOnlyWhenArmed()

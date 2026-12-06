@@ -44,7 +44,7 @@ public sealed class CFHazardTest : GameTest
 
     private EntityUid Human(int x, int y, int wisdom = 0, int dexterity = 0)
     {
-        var mob = SEntMan.SpawnEntity("CFHazardTestHuman", _map.Local(x, y));
+        var mob = SEntMan.SpawnAttachedTo("CFHazardTestHuman", _map.Local(x, y));
         var abilities = SEntMan.GetComponent<CFAbilityScoreComponent>(mob);
         abilities.AbilityModifiers[CFAbility.Wisdom] = wisdom;
         abilities.AbilityModifiers[CFAbility.Dexterity] = dexterity;
@@ -54,7 +54,7 @@ public sealed class CFHazardTest : GameTest
 
     private Entity<CFHazardComponent> Trap(string prototype = "CFSpikeTrap")
     {
-        var trap = SEntMan.SpawnEntity(prototype, _map.Local(0, 0));
+        var trap = SEntMan.SpawnAttachedTo(prototype, _map.Local(0, 0));
         return (trap, SEntMan.GetComponent<CFHazardComponent>(trap));
     }
 

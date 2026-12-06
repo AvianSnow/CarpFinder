@@ -65,7 +65,7 @@ public sealed class CFRuneTest : GameTest
 
     private CFWorkbenchSystem Workbench => SEntMan.System<CFWorkbenchSystem>();
 
-    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Crafter(int level = 5)
     {

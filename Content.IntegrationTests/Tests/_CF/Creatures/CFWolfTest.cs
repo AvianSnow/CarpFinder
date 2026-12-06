@@ -70,11 +70,11 @@ public sealed class CFWolfTest : GameTest
     /// <summary>Spawns prey with a biter beside it and the given allies, and returns the damage of all the bites.</summary>
     private int Bites(params (int X, int Y)[] allies)
     {
-        var prey = SEntMan.SpawnEntity("CFWolfTestPrey", _map.Local(0, 0));
-        var biter = SEntMan.SpawnEntity("CFWolfTestPackmate", _map.Local(1, 0));
+        var prey = SEntMan.SpawnAttachedTo("CFWolfTestPrey", _map.Local(0, 0));
+        var biter = SEntMan.SpawnAttachedTo("CFWolfTestPackmate", _map.Local(1, 0));
         foreach (var (x, y) in allies)
         {
-            SEntMan.SpawnEntity("CFWolfTestPackmate", _map.Local(x, y));
+            SEntMan.SpawnAttachedTo("CFWolfTestPackmate", _map.Local(x, y));
         }
 
         var strikes = SEntMan.System<CFStrikeSystem>();
@@ -94,17 +94,17 @@ public sealed class CFWolfTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var flanking = SEntMan.System<CFFlankingSystem>();
-            var prey = SEntMan.SpawnEntity("CFWolfTestPrey", _map.Local(0, 0));
-            var biter = SEntMan.SpawnEntity("CFWolfTestPackmate", _map.Local(1, 0));
+            var prey = SEntMan.SpawnAttachedTo("CFWolfTestPrey", _map.Local(0, 0));
+            var biter = SEntMan.SpawnAttachedTo("CFWolfTestPackmate", _map.Local(1, 0));
             Assert.That(flanking.AlliesThreatening(prey, biter), Is.Zero, "The biter itself does not count.");
 
-            SEntMan.SpawnEntity("CFWolfTestPackmate", _map.Local(-1, 0));
+            SEntMan.SpawnAttachedTo("CFWolfTestPackmate", _map.Local(-1, 0));
             Assert.That(flanking.AlliesThreatening(prey, biter), Is.EqualTo(1));
 
-            SEntMan.SpawnEntity("CFWolfTestPackmate", _map.Local(-3, 0));
+            SEntMan.SpawnAttachedTo("CFWolfTestPackmate", _map.Local(-3, 0));
             Assert.That(flanking.AlliesThreatening(prey, biter), Is.EqualTo(1), "A wolf 15 feet away has no reach.");
 
-            SEntMan.SpawnEntity("CFWolfTestPackmate", _map.Local(0, 1));
+            SEntMan.SpawnAttachedTo("CFWolfTestPackmate", _map.Local(0, 1));
             Assert.That(flanking.AlliesThreatening(prey, biter), Is.EqualTo(2));
         });
     }
@@ -140,7 +140,7 @@ public sealed class CFWolfTest : GameTest
         var beasts = 0;
         await Server.WaitPost(() =>
         {
-            var uid = SEntMan.SpawnEntity("CFEncounterSpawner", _map.Local(0, 0));
+            var uid = SEntMan.SpawnAttachedTo("CFEncounterSpawner", _map.Local(0, 0));
             var spawner = SEntMan.GetComponent<CFGOAPEncounterSpawnerComponent>(uid);
             spawner.Encounter = "WolfPack";
 

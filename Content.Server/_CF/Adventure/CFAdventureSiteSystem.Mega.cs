@@ -124,7 +124,7 @@ public sealed partial class CFAdventureSiteSystem
             if (stageFloor.Contains(tile))
                 continue;
 
-            var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, grid.Comp, tile);
+            var anchored = _maps.GetAnchoredEntities(grid, grid.Comp, tile);
             while (anchored.MoveNext(out var uid))
             {
                 cleared.Add(uid.Value);

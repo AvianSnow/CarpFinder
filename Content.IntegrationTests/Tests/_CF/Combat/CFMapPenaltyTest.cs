@@ -39,12 +39,12 @@ public sealed class CFMapPenaltyTest : GameTest
     /// <summary>A hero that has already made <paramref name="attacks"/> attacks, holding <paramref name="item"/>.</summary>
     private EntityUid Hero(int attacks, string item = null)
     {
-        var hero = SEntMan.SpawnEntity("CFMapHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFMapHero", _map.Local(0, 0));
         SEntMan.EnsureComponent<CFActionPoolComponent>(hero).MapAttacks = attacks;
         if (item == null)
             return hero;
 
-        var uid = SEntMan.SpawnEntity(item, _map.Local(0, 0));
+        var uid = SEntMan.SpawnAttachedTo(item, _map.Local(0, 0));
         var hands = SEntMan.System<SharedHandsSystem>();
         Assert.That(hands.TryPickupAnyHand(hero, uid, checkActionBlocker: false));
         Assert.That(hands.TryGetActiveItem(hero, out var held) && held == uid, "The item has to be the one in use.");

@@ -65,7 +65,7 @@ public sealed class CFThrallTest : GameTest
 
     private CFCharacterFeatureSystem Features => SEntMan.System<CFCharacterFeatureSystem>();
 
-    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Necromancer(params string[] choices)
     {
@@ -287,9 +287,9 @@ public sealed class CFThrallTest : GameTest
                 near[i] = Spawn("CFThrallFoe", 1);
             }
 
-            far = SEntMan.SpawnEntity("CFThrallFoe", _map.Local(4, 2));
+            far = SEntMan.SpawnAttachedTo("CFThrallFoe", _map.Local(4, 2));
             var effects = SEntMan.System<CFEffectSystem>();
-            var bomb = SEntMan.SpawnEntity("CFNecroticBomb", MapCoordinates.Nullspace);
+            var bomb = SEntMan.Spawn("CFNecroticBomb", MapCoordinates.Nullspace);
             effects.ResolveTarget(bomb, hero, thrall);
         });
         await Pair.RunTicksSync(3);

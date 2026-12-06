@@ -65,7 +65,7 @@ public sealed class CFArchetypeTest : GameTest
 
     private EntityUid Hero(CFCharacterBuildData build)
     {
-        var hero = SEntMan.SpawnEntity("CFArchetypeHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFArchetypeHero", _map.Local(0, 0));
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
         return hero;
     }

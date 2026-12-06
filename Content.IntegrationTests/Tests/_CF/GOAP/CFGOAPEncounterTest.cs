@@ -60,13 +60,13 @@ public sealed class CFGOAPEncounterTest : CFGOAPLoggedTest
 
     private Entity<CFGOAPEncounterSpawnerComponent> Spawner(int x = 0)
     {
-        var uid = SEntMan.SpawnEntity("CFEncounterSpawner", _map.Local(x, 0));
+        var uid = SEntMan.SpawnAttachedTo("CFEncounterSpawner", _map.Local(x, 0));
         return (uid, SEntMan.GetComponent<CFGOAPEncounterSpawnerComponent>(uid));
     }
 
     private EntityUid Hero(int x)
     {
-        return SEntMan.SpawnEntity("CFGOAPEncounterTestHero", _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo("CFGOAPEncounterTestHero", _map.Local(x, 0));
     }
 
     private void Kill(EntityUid mob)
@@ -137,7 +137,7 @@ public sealed class CFGOAPEncounterTest : CFGOAPLoggedTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var plain = SEntMan.SpawnEntity("CFKoboldWarrior", _map.Local(3, 0));
+            var plain = SEntMan.SpawnAttachedTo("CFKoboldWarrior", _map.Local(3, 0));
             Assert.That(SEntMan.HasComponent<CFGOAPComponent>(plain), "Every CF monster thinks with GOAP.");
             Assert.That(SEntMan.HasComponent<HTNComponent>(plain), Is.False, "The brain removes stock HTN.");
 
@@ -155,7 +155,7 @@ public sealed class CFGOAPEncounterTest : CFGOAPLoggedTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var alone = SEntMan.GetComponent<CFGOAPComponent>(SEntMan.SpawnEntity("CFMobKoboldTrapper", _map.Local(6, 0)));
+            var alone = SEntMan.GetComponent<CFGOAPComponent>(SEntMan.SpawnAttachedTo("CFMobKoboldTrapper", _map.Local(6, 0)));
             var spawner = Spawner();
             spawner.Comp.Encounter = "KoboldAmbush";
             Encounters.Spawn(spawner);

@@ -61,7 +61,7 @@ public sealed class CFSpellSlotTest : GameTest
 
     private EntityUid Caster(string cls, List<CFSpellPick> picks = null)
     {
-        var hero = SEntMan.SpawnEntity("CFSpellSlotHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFSpellSlotHero", _map.Local(0, 0));
         var build = new CFCharacterBuildData { Class = cls, Spells = picks ?? Picks() };
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
         return hero;
@@ -306,7 +306,7 @@ public sealed class CFSpellSlotTest : GameTest
             build.OptionPicks.Add(new CFOptionPick { Source = source, Slot = 0, Value = CFOptionChoices.SignaturePrefix + "BreatheFire" });
             build.OptionPicks.Add(new CFOptionPick { Source = source, Slot = 1, Value = CFOptionChoices.SignaturePrefix + "Fireball" });
 
-            var hero = SEntMan.SpawnEntity("CFSpellSlotHero", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFSpellSlotHero", _map.Local(0, 0));
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
             var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             Assert.That(book.SignatureSpells, Is.Empty, "The feature comes at level 3.");

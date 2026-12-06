@@ -85,7 +85,7 @@ public sealed class CFNecromancerTest : GameTest
 
     private IGameTiming Timing => Server.ResolveDependency<IGameTiming>();
 
-    private EntityUid Spawn(string id = "CFNecroHero", int x = 0, int y = 0) => SEntMan.SpawnEntity(id, _map.Local(x, y));
+    private EntityUid Spawn(string id = "CFNecroHero", int x = 0, int y = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, y));
 
     private void GiveFeat(EntityUid hero, string id)
     {
@@ -246,7 +246,7 @@ public sealed class CFNecromancerTest : GameTest
         {
             Assert.That(CountThralls(hero), Is.EqualTo(1));
             var at = SEntMan.System<SharedTransformSystem>().GetWorldPosition(FirstThrall(hero));
-            var corpse = _map.Local(3, 0).ToMap(SEntMan, SEntMan.System<SharedTransformSystem>()).Position;
+            var corpse = SEntMan.System<SharedTransformSystem>().ToMapCoordinates(_map.Local(3, 0)).Position;
             Assert.That((at - corpse).Length(), Is.LessThan(0.6f), "It rises on the corpse.");
         });
     }
@@ -324,16 +324,16 @@ public sealed class CFNecromancerTest : GameTest
             GiveFeature(hero, "Mastery of Life and Death");
             GiveFeat(hero, "CFInvertHarm");
             var foe = Spawn("CFNecroFoe", 1);
-            Effects.ResolveTarget(SEntMan.SpawnEntity("CFHeal", MapCoordinates.Nullspace), hero, foe);
+            Effects.ResolveTarget(SEntMan.Spawn("CFHeal", MapCoordinates.Nullspace), hero, foe);
             hurt = 500 - Hp(foe);
 
             var friend = Spawn(x: 2);
-            Effects.ResolveTarget(SEntMan.SpawnEntity("CFHarm", MapCoordinates.Nullspace), hero, friend);
+            Effects.ResolveTarget(SEntMan.Spawn("CFHarm", MapCoordinates.Nullspace), hero, friend);
             healed = Hp(friend) - 400;
 
             var plain = Necromancer();
             var other = Spawn("CFNecroFoe", 3);
-            Effects.ResolveTarget(SEntMan.SpawnEntity("CFHeal", MapCoordinates.Nullspace), plain, other);
+            Effects.ResolveTarget(SEntMan.Spawn("CFHeal", MapCoordinates.Nullspace), plain, other);
             plainHurt = 500 - Hp(other);
         });
 
@@ -386,7 +386,7 @@ public sealed class CFNecromancerTest : GameTest
             hero = Necromancer();
             GiveFeat(hero, "CFMuscleBarrier");
             Raise(hero, 1);
-            Effects.ResolveTarget(SEntMan.SpawnEntity("CFMuscleBarrier", MapCoordinates.Nullspace), hero, FirstThrall(hero));
+            Effects.ResolveTarget(SEntMan.Spawn("CFMuscleBarrier", MapCoordinates.Nullspace), hero, FirstThrall(hero));
             temp = SEntMan.GetComponent<CFCombatantComponent>(hero).TemporaryHp;
             athletics = SEntMan.System<CFConditionSystem>().SkillBonus(hero, "Athletics");
         });
@@ -414,7 +414,7 @@ public sealed class CFNecromancerTest : GameTest
             SEntMan.GetComponent<CFCombatantComponent>(hero).CurrentHp = 500;
             friend = Spawn(x: 1);
             Raise(hero, 1);
-            Effects.ResolveTarget(SEntMan.SpawnEntity("CFSongOfTheSoul", MapCoordinates.Nullspace), hero, FirstThrall(hero));
+            Effects.ResolveTarget(SEntMan.Spawn("CFSongOfTheSoul", MapCoordinates.Nullspace), hero, FirstThrall(hero));
             healed = Hp(friend) - 400;
         });
         await Pair.RunTicksSync(3);
@@ -480,7 +480,7 @@ public sealed class CFNecromancerTest : GameTest
                 Spawn("CFNecroFoe", 1);
             }
 
-            Effects.ResolveTarget(SEntMan.SpawnEntity("CFNecroticBomb", MapCoordinates.Nullspace), hero, FirstThrall(hero));
+            Effects.ResolveTarget(SEntMan.Spawn("CFNecroticBomb", MapCoordinates.Nullspace), hero, FirstThrall(hero));
             temp = SEntMan.GetComponent<CFCombatantComponent>(hero).TemporaryHp;
         });
 
@@ -537,7 +537,7 @@ public sealed class CFNecromancerTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Necromancer();
-            var harm = SEntMan.SpawnEntity("CFHarm", MapCoordinates.Nullspace);
+            var harm = SEntMan.Spawn("CFHarm", MapCoordinates.Nullspace);
             var wide = SEntMan.GetComponent<CFModeChoiceComponent>(harm).Modes.First(m => m.Value == 5);
             Assert.That(CFModeRequirements.Met(SEntMan, hero, wide), Is.False);
             GiveFeat(hero, "CFOverwhelmingHarm");

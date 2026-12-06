@@ -66,7 +66,7 @@ public sealed class CFFamiliarTest : GameTest
                     continue;
                 }
 
-                var body = SEntMan.SpawnEntity(pet.Entity, map.Local(0, 0));
+                var body = SEntMan.SpawnAttachedTo(pet.Entity, map.Local(0, 0));
                 if (!SEntMan.TryGetComponent(body, out CFCompanionComponent companion) || !companion.Peaceful)
                     fighters.Add(pet.ID);
 
@@ -89,8 +89,8 @@ public sealed class CFFamiliarTest : GameTest
         EntityUid master = default, cat = default, foe = default;
         await Server.WaitPost(() =>
         {
-            master = SEntMan.SpawnEntity("CFFamiliarTestMaster", map.Local(0, 0));
-            foe = SEntMan.SpawnEntity("CFFamiliarTestFoe", map.Local(3, 0));
+            master = SEntMan.SpawnAttachedTo("CFFamiliarTestMaster", map.Local(0, 0));
+            foe = SEntMan.SpawnAttachedTo("CFFamiliarTestFoe", map.Local(3, 0));
         });
 
         // The path graph needs a moment after the map loads.
@@ -98,7 +98,7 @@ public sealed class CFFamiliarTest : GameTest
         await Server.WaitPost(() =>
         {
             var companions = SEntMan.System<CFCompanionSystem>();
-            cat = SEntMan.SpawnEntity("CFFamiliarBodyCat", map.Local(1, 0));
+            cat = SEntMan.SpawnAttachedTo("CFFamiliarBodyCat", map.Local(1, 0));
             companions.Bind(master, cat);
 
             // Pointing at an enemy sends a companion at it. A familiar stays put.
@@ -160,7 +160,7 @@ public sealed class CFFamiliarTest : GameTest
 
             // A Wizard who takes the Familiar feat in the level 2 slot gets the familiar on reaching level 2, in play.
             var spawn = SEntMan.System<CFCharacterSpawnSystem>();
-            var wizard = SEntMan.SpawnEntity("CFFamiliarTestMaster", map.Local(0, 0));
+            var wizard = SEntMan.SpawnAttachedTo("CFFamiliarTestMaster", map.Local(0, 0));
             var build = new CFCharacterBuildData { Class = "Wizard", ClassFeatLevel2 = "CFFamiliarWizard" };
             spawn.EnsureCompanion(wizard, build, 1);
             tooEarly = PetsOf(wizard);

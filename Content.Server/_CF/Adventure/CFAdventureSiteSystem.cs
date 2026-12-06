@@ -460,7 +460,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                         continue;
                     }
 
-                    var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, grid.Comp, tile);
+                    var anchored = _maps.GetAnchoredEntities(grid, grid.Comp, tile);
                     while (anchored.MoveNext(out var uid))
                     {
                         shape.Occupied.Add(tile);

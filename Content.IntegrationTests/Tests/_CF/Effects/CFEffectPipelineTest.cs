@@ -70,7 +70,7 @@ public sealed class CFEffectPipelineTest : GameTest
     /// <summary>Spawns a test creature in the center of grid tile (x, y).</summary>
     private EntityUid Mob(int x, int y)
     {
-        return SEntMan.SpawnEntity("CFEffectTestMob", Local(x, y));
+        return SEntMan.SpawnAttachedTo("CFEffectTestMob", Local(x, y));
     }
 
     private int Hp(EntityUid uid)
@@ -80,7 +80,7 @@ public sealed class CFEffectPipelineTest : GameTest
 
     private EntityUid Spell(string prototype, int? fixedDc = null)
     {
-        var action = SEntMan.SpawnEntity(prototype, MapCoordinates.Nullspace);
+        var action = SEntMan.Spawn(prototype, MapCoordinates.Nullspace);
         if (fixedDc is { } dc)
         {
             var check = SEntMan.GetComponent<CFCheckComponent>(action);
