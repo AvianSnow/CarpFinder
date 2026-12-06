@@ -48,6 +48,8 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: MobHuman
@@ -61,7 +63,9 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;

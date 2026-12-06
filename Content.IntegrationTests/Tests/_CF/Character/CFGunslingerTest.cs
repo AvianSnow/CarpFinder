@@ -60,7 +60,9 @@ public sealed class CFGunslingerTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFGunslingerTestHero
@@ -68,6 +70,8 @@ public sealed class CFGunslingerTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFGunslingerTestFoe

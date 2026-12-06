@@ -40,7 +40,9 @@ public sealed class CFConditionRulesTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFConditionRulesTestHero
@@ -48,6 +50,8 @@ public sealed class CFConditionRulesTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFConditionRulesTestFoe

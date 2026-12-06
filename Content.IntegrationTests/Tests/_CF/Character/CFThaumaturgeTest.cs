@@ -43,7 +43,9 @@ public sealed class CFThaumaturgeTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFThaumaturgeTestHero
@@ -51,6 +53,8 @@ public sealed class CFThaumaturgeTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
   - type: CFThrall
 ";
 

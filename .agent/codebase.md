@@ -35,7 +35,8 @@ Everything below is under `Content.Shared/_CF/`.
 | `Companions/` | Pet data and math. The AI is server-side. | `CFPetMath` |
 | `DamageTypes/` | `cfDamageType` and its link to SS14 damage | `CFDamageTypes` |
 | `Effects/` | Target, roll a check, apply effects. Bonuses and resistances. | `CFEffectSystem`, `CFBonusSystem` |
-| `Factions/` | Party, Opposition, Neutral. Player characters fight each other only when both have PvP on (`CFPvpComponent`, the `pvp` command) | `CFFactionSystem` |
+| `Factions/` | Party, Opposition, Neutral. Everyone is Neutral but monsters and Villains, and two Neutral players can fight unless they share a party | `CFFactionSystem` |
+| `Party/` | The party a creature is in: the only protection between players, shared XP, and what a companion inherits from its owner. Every Adventurer is in one until the party menu is built | `CFPartySystem`, `CFPartyComponent` |
 | `Hazards/` | Traps: noticing, triggering, disabling, and creatures that build them | `CFHazardSystem`, `CFTrapLayerSystem` |
 | `Items/` | Item level, rarity, Bulk, encumbrance (a holstered weapon or shield counts half), drawing a carried consumable to a free hand (no longer on the HUD) | `CFEncumbranceSystem`, `CFQuickItemSystem` |
 | `Detection/` | Remaster Hide, Sneak, Seek and Create a Diversion. Each creature's view of a sneaker. The drawing is client-side. Keener senses for Seek and flat checks are `CFSeekSense`. | `CFStealthSystem`, `CFStealthComponent` |
@@ -159,7 +160,7 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Look up button on the same panel, shown when there is a level above | The level above is drawn where its floor is open or transparent. Click again to look back down. Ghosts, which have no alerts panel, keep the `CFActionToggleLookUp` action | `CFSharedZLevelsSystem.RefreshLookAlert` |
 | Speech bubble button on the top bar | The language menu: choose which language you speak (free). It has no key | `CFLanguageMenuUIController`, `CFLanguageSystem` |
 | Click a quest board with an empty hand | Its window: Take a quest (the paper goes to a free hand), Print again, Give up | `CFQuestBoardSystem.TryTake` |
-| Click a quest board with an item, or right-click it with the item: Hand in for a quest | Counts the item, part of a stack, or what a sack holds toward the quests the user's company took there. The last of a quest pays its coins and XP | `CFQuestBoardSystem.TryHandIn` |
+| Click a quest board with an item, or right-click it with the item: Hand in for a quest | Counts the item, part of a stack, or what a sack holds toward the quests the user's party took there. The last of a quest pays its coins and XP | `CFQuestBoardSystem.TryHandIn` |
 | Examine tab, information icon | Recall Knowledge (1 action) | `CFManeuverSystem.TryRecall` |
 | Use in hand (Z), melee weapon, as a Swashbuckler who knows more than one finisher | The weapon is set to the next finisher (free). The hand status shows which. A shield still raises, and a weapon with `CFDamageMode` still changes type | `CFFinisherSystem.Next` |
 | Alt+Z with a melee weapon, with panache | The finisher the weapon is set to, at the enemy being aimed at. Confident Finisher until it is switched | `CFFinisherSystem.TryUse` |
@@ -251,7 +252,8 @@ All edits carry `// CarpFinder` markers, so `grep -rn CarpFinder Content.Client 
 
 | Area | Files | Why |
 |---|---|---|
-| Spell targeting | `Content.Client/Actions/ActionsSystem.cs`, `Outline/TargetOutlineSystem.cs` | Click the outlined creature; do not outline through walls or past 90 feet |
+| Spell targeting | `Content.Client/Actions/ActionsSystem.cs`, `Outline/TargetOutlineSystem.cs`, `UserInterface/Systems/Actions/ActionUIController.cs` | Click the outlined creature; do not outline through walls or past 90 feet; do not outline or pick a creature the spell cannot be cast on, such as a party member under a harmful spell (`CFEffectTargetingSystem.Allowed`) |
+| Loadouts | `Content.Shared/Station/Systems/StationSpawningSystem.cs`, `Content.Client/Lobby/UI/ProfileEditorControls/ProfilePreviewSpriteView.Humanoid.cs`, `Content.Shared/Preferences/HumanoidCharacterProfile.cs` | Every CF job shares one role loadout (`CFLoadouts.RoleFor`), and an old profile is migrated to it |
 | Spell requests | `Content.Shared/Actions/ActionEvents.cs`, `SharedActionsSystem.cs` | Bolt count and mode on the perform request |
 | Radial wheel and hotbar | `SimpleRadialMenu.xaml.cs`, `ActionUIController.cs` (also the number keys on deck tabs), `ActionButtonContainer.cs`, `EmotesUIController.cs`, `HandsUIController.cs` | The CF wheel and action HUD: the deck's buttons and lock, greying a spent spell, the item status panels (each hand's panel only follows that hand) |
 | Game screens | `DefaultGameScreen.xaml(.cs)`, `SeparatedChatGameScreen.xaml(.cs)` | Puts `CFGameHud` bottom centre and lifts the bag windows above it |

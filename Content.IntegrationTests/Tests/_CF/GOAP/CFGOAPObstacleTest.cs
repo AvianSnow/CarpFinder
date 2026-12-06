@@ -50,6 +50,8 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: MobHuman
@@ -63,7 +65,9 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: [ CFWoodenDoorWindowed, CFLockSimple ]

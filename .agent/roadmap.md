@@ -601,9 +601,15 @@ What was left open when each of these was built. The finished parts are in `road
 - [ ] Kobolds, goblins and hobgoblins give generic monster parts. Decide whether humanoids should give anything.
 - [ ] Later: Battlezoo's refining and imbuing, crafting parts into gear. Bulk by size, and Gathering More through Earn Income, are not built.
 
-### PvP
+### Parties
 
-- [ ] A player's companion, eidolon or thrall follows its faction, so it never fights another player even with PvP on.
+Built on 6 December 2026 (`CFPartyTest`), not played yet: `/pvp` is gone, everyone but monsters and Villains is Neutral, and a party is the only protection between players. See "Factions and parties" in `character-builder.md`.
+
+- [ ] The party menu: search a player by in-game name and add them (`CFPartySystem.TryFindByName`, `JoinWith`), leave, and see who is in it. Until then every Adventurer is in the `Adventurers` party through `CFJoinsParty` on the job, and nobody else can join one.
+- [ ] Befriending a monster in the world: `JoinWith` puts it in the party, but nothing calls it yet, and its GOAP brain still has its own goals.
+- [ ] Nothing asks before someone is added, and nothing stops a Villain being added.
+- [ ] The Villain spawns beside the party (the old Delta spawn point on every map) until its point is moved in `mapping`. It is a job, not a stock antagonist: no antag preference, mind role or round-end summary.
+- [ ] A spell the server refuses for its target now costs nothing. Not tested through the action system, only `CanTarget`.
 
 ### Respawning and SSD players
 

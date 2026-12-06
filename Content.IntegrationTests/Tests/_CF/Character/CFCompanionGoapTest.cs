@@ -33,7 +33,9 @@ public sealed class CFCompanionGoapTest : GameTest
     currentHp: 500
   - type: CFAbilityScore
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFCompanionGoapTestHero
@@ -41,6 +43,8 @@ public sealed class CFCompanionGoapTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFCompanionGoapTestHero

@@ -54,7 +54,9 @@ public sealed class CFDruidTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFDruidTestHero
@@ -62,6 +64,8 @@ public sealed class CFDruidTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFDruidTestHero

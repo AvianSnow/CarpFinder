@@ -45,7 +45,9 @@ public sealed class CFWave3Test : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFWave3Hero
@@ -53,6 +55,8 @@ public sealed class CFWave3Test : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFSpellInstant

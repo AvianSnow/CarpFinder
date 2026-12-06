@@ -11,10 +11,9 @@
           mapNameTemplate: "Dragon Run"
         - type: StationJobs
           availableJobs:
-            CFAlpha: [ 0, 6 ]
-            CFBeta: [ 0, 6 ]
-            CFCharlie: [ 0, 6 ]
-            CFDelta: [ 0, 6 ]
+            CFAdventurer: [ 0, 40 ]
+            CFVillager: [ -1, -1 ]
+            CFVillain: [ 0, 1 ]
             CFMerchant: [ 1, 1 ]
         # One wandering mob every 10 minutes, on grass or cave floor, never within 30 tiles of a player.
         - type: CFWildSpawner

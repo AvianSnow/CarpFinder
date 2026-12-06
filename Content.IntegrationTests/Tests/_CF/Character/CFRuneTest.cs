@@ -44,7 +44,9 @@ public sealed class CFRuneTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFRuneHero
@@ -57,6 +59,8 @@ public sealed class CFRuneTest : GameTest
     armorClass: 1
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;

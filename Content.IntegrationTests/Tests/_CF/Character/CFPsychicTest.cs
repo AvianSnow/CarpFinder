@@ -52,7 +52,9 @@ public sealed class CFPsychicTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFPsychicSage
@@ -68,6 +70,8 @@ public sealed class CFPsychicTest : GameTest
       Charisma: 0
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 # Cold does nothing to it, so only the Oscillating Wave's fire turn hurts.
 - type: entity

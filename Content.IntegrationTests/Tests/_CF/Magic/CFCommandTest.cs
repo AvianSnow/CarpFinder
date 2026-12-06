@@ -43,6 +43,8 @@ public sealed class CFCommandTest : CFGOAPLoggedTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: MobHuman
@@ -56,7 +58,9 @@ public sealed class CFCommandTest : CFGOAPLoggedTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 # Fixed numbers, so rebalancing the boar does not move this test. The test takes its brain out to make it stock HTN.
 - type: entity

@@ -17,10 +17,9 @@
           mapNameTemplate: "Sky Castle"
         - type: StationJobs
           availableJobs:
-            CFAlpha: [ 0, 6 ]
-            CFBeta: [ 0, 6 ]
-            CFCharlie: [ 0, 6 ]
-            CFDelta: [ 0, 6 ]
+            CFAdventurer: [ 0, 40 ]
+            CFVillager: [ -1, -1 ]
+            CFVillain: [ 0, 1 ]
             CFMerchant: [ 1, 1 ]
         # Floating ruins put near the island at round start, from Resources/Maps/_CF/Ruins/ (made with cf_saveruin).
         # Each brings its own monsters (CFRuinMonsterSpawner), and they stay on their ruin: open sky lies between.

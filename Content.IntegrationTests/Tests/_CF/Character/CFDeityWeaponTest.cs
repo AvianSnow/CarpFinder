@@ -69,7 +69,9 @@ public sealed class CFDeityWeaponTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFDeityTestHero
@@ -79,6 +81,8 @@ public sealed class CFDeityWeaponTest : GameTest
     armorClass: 8
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;

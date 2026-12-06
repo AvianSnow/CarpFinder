@@ -40,7 +40,9 @@ public sealed class CFCriticalSpecializationTest : GameTest
   - type: CFCombatOptions
   - type: CFActionPool
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFCritSpecTestHero
@@ -51,6 +53,8 @@ public sealed class CFCriticalSpecializationTest : GameTest
       Strength: 0
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;

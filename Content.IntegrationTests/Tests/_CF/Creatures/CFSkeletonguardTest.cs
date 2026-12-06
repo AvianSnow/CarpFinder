@@ -48,7 +48,9 @@ public sealed class CFSkeletonguardTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 # Fixed numbers, so rebalancing the real skeleton cannot change what the resistance test measures.
 - type: entity

@@ -11,7 +11,7 @@ role_timers = false
 admin_job_tracking = true
 role_loadout_timers = false
 # CarpFinder: default new characters prefer a CF adventurer job (must exist on Dev station jobs)
-new_character_jobs = "CFAlpha"
+new_character_jobs = "CFAdventurer"
 
 [events]
 enabled = false

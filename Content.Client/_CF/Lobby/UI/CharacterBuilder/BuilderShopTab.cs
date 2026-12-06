@@ -3,7 +3,6 @@ using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Shop;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
-using Content.Shared.Roles;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Player;
@@ -24,7 +23,6 @@ public sealed class BuilderShopTab : BoxContainer
     private readonly Dictionary<string, string> _groupOf = new();
 
     private HumanoidCharacterProfile? _profile;
-    private JobPrototype? _jobOverride;
     private ICommonSession? _session;
     private IPrototypeManager? _prototypes;
     private Action<HumanoidCharacterProfile>? _onChanged;
@@ -46,7 +44,6 @@ public sealed class BuilderShopTab : BoxContainer
 
     public void Rebuild(
         HumanoidCharacterProfile? profile,
-        JobPrototype? jobOverride,
         ICommonSession? session,
         IDependencyCollection? collection,
         IPrototypeManager prototypes,
@@ -56,7 +53,6 @@ public sealed class BuilderShopTab : BoxContainer
         _ = collection;
         _ = getProfile;
         _profile = profile;
-        _jobOverride = jobOverride;
         _session = session;
         _prototypes = prototypes;
         _onChanged = onChanged;
@@ -77,8 +73,7 @@ public sealed class BuilderShopTab : BoxContainer
         if (_profile == null || _prototypes == null)
             return CFCoins.StartingCopper(1);
 
-        var job = _jobOverride ?? CFBuilderRole.PreferredJob(_profile, _prototypes);
-        return CFCoins.Remaining(_profile, job.ID, _prototypes);
+        return CFCoins.Remaining(_profile, _prototypes);
     }
 
     private void Paint()
@@ -88,7 +83,7 @@ public sealed class BuilderShopTab : BoxContainer
         _notice.Visible = false;
         if (_profile != null && _prototypes != null)
         {
-            if (CFBuilderRole.TryGet(_profile, _jobOverride, _session, _prototypes, out var role, out _))
+            if (CFBuilderRole.TryGet(_profile, _session, _prototypes, out var role, out _))
             {
                 foreach (var groupId in role.Groups)
                 {
@@ -137,7 +132,7 @@ public sealed class BuilderShopTab : BoxContainer
         if (_profile == null
             || _prototypes == null
             || _onChanged == null
-            || !CFBuilderRole.TryGet(_profile, _jobOverride, _session, _prototypes, out var roleProto, out var roleLoadout))
+            || !CFBuilderRole.TryGet(_profile, _session, _prototypes, out _, out var roleLoadout))
         {
             return;
         }
@@ -158,7 +153,7 @@ public sealed class BuilderShopTab : BoxContainer
             }
 
             if (copies > 0)
-                CFCoins.SetCopies(build, roleProto.ID, line.Prototype, Math.Min(CFCoins.CopiesOf(build, roleProto.ID, line.Prototype) + copies, CFCoins.MaxCopies));
+                CFCoins.SetCopies(build, line.Prototype, Math.Min(CFCoins.CopiesOf(build, line.Prototype) + copies, CFCoins.MaxCopies));
         }
 
         _onChanged(_profile.WithLoadout(roleLoadout).WithCFBuild(build));

@@ -525,7 +525,7 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
                && HasComp<CFHarvestableComponent>(uid)
                && !HasComp<CFGOAPSocialComponent>(uid)
                && !HasComp<CFLanguagesComponent>(uid)
-               && !HasComp<CFPvpComponent>(uid)
+               && !HasComp<Content.Shared.CF.Party.CFPlayerCharacterComponent>(uid)
                && !HasComp<ActorComponent>(uid)
                && !HasComp<HumanoidProfileComponent>(uid);
     }

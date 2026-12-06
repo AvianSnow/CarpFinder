@@ -40,7 +40,9 @@ public sealed class CFPlaytestFeedbackTest : GameTest
   - type: CFCombatOptions
   - type: CFActionPool
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFFeedbackHero
@@ -48,6 +50,8 @@ public sealed class CFPlaytestFeedbackTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFFeedbackHero

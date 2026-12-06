@@ -43,7 +43,9 @@ public sealed class CFLongRestTest : GameTest
     focusPoints: 1
     focusSpent: 1
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: MobHuman
@@ -56,6 +58,8 @@ public sealed class CFLongRestTest : GameTest
   - type: CFAbilityScore
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;

@@ -743,6 +743,10 @@ namespace Content.Shared.Preferences
                 _ => SpawnPriorityPreference.None // Invalid enum values.
             };
 
+            // CarpFinder: a character saved with the old adventurer jobs and a loadout per job keeps its job and gear
+            Content.Shared.CF.Shop.CFLoadouts.Migrate(_jobPriorities, _loadouts, CFBuild);
+            // CarpFinder end
+
             var priorities = new Dictionary<ProtoId<JobPrototype>, JobPriority>(JobPriorities
                 .Where(p => prototypeManager.TryIndex<JobPrototype>(p.Key, out var job) && job.SetPreference && p.Value switch
                 {

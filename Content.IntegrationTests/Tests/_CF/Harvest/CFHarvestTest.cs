@@ -180,7 +180,7 @@ public sealed class CFHarvestTest : GameTest
             var hunter = SEntMan.SpawnAttachedTo("CFHarvestTestHunter", map.Local(1, 0));
             var knife = SEntMan.SpawnAttachedTo("CFSurvivalKnife", map.Local(1, 0));
             var adventurer = SEntMan.SpawnAttachedTo("CFHarvestTestTownsfolk", map.Local(0, 0));
-            SEntMan.EnsureComponent<CFPvpComponent>(adventurer);
+            SEntMan.EnsureComponent<Content.Shared.CF.Party.CFPlayerCharacterComponent>(adventurer);
             SEntMan.System<MobStateSystem>().ChangeMobState(adventurer, MobState.Dead);
 
             var target = new Entity<CFHarvestableComponent>(adventurer,

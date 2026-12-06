@@ -41,6 +41,8 @@ public sealed class CFGOAPSleepTest : GameTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: MobHuman
@@ -54,7 +56,9 @@ public sealed class CFGOAPSleepTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
@@ -109,7 +113,7 @@ public sealed class CFGOAPSleepTest : GameTest
 
     private async Task TurnHostile()
     {
-        await Server.WaitPost(() => SetFaction("Alpha"));
+        await Server.WaitPost(() => SetFaction("Neutral"));
     }
 
     private sealed record Brain(bool Awake, string Goal, int HeroHp, string Facts);

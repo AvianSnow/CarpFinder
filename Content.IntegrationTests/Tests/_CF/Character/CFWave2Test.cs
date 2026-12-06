@@ -92,7 +92,9 @@ public sealed class CFWave2Test : GameTest
       Dexterity: 40
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFWave2Hero
@@ -100,6 +102,8 @@ public sealed class CFWave2Test : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;

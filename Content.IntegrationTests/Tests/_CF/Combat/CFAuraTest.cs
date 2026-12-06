@@ -43,7 +43,9 @@ public sealed class CFAuraTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFAuraHero
@@ -51,6 +53,8 @@ public sealed class CFAuraTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private static readonly HashSet<ProtoId<CFTraitPrototype>> Disease = new() { "Disease" };

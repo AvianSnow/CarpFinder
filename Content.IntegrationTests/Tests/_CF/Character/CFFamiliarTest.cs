@@ -34,7 +34,9 @@ public sealed class CFFamiliarTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFFamiliarTestMaster
@@ -42,6 +44,8 @@ public sealed class CFFamiliarTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     [Test]

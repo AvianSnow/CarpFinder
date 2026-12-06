@@ -20,6 +20,9 @@ public sealed partial class CFShopSystem : EntitySystem
     private const int MaxItems = 100;
     private const string BackSlot = "back";
 
+    /// <summary>Where bought gear is hung when the hands are full. The back is left for the adventurer's kit.</summary>
+    private static readonly string[] WearSlots = { "belt", "neck", "suitstorage", "pocket1", "pocket2" };
+
     /// <summary>How close a merchant has to stand to a buy pallet for their orders to land on it.</summary>
     private const float BuyPalletRange = 2f;
 
@@ -142,16 +145,23 @@ public sealed partial class CFShopSystem : EntitySystem
         return proto.TryComp<ItemComponent>(out _, Factory);
     }
 
-    /// <summary>Spawns one item into an empty hand, else the backpack, else on the ground nearby.</summary>
-    public void GiveOne(EntityUid user, string prototype)
+    /// <summary>Spawns one item and hands it over as <see cref="Give"/> does.</summary>
+    public void GiveOne(EntityUid user, string prototype, bool wear = false)
     {
-        Give(user, SpawnAttachedTo(prototype, Transform(user).Coordinates));
+        Give(user, SpawnAttachedTo(prototype, Transform(user).Coordinates), wear);
     }
 
-    /// <summary>Puts an existing item into an empty hand, else the backpack, else on the ground nearby.</summary>
-    public void Give(EntityUid user, EntityUid spawned)
+    /// <summary>
+    /// Puts an existing item into an empty hand, else the backpack, else on the ground nearby. With
+    /// <paramref name="wear"/>, as for gear bought before the round, a worn slot that takes it is tried before the bag:
+    /// a sword does not fit in a backpack, and it does hang from a belt.
+    /// </summary>
+    public void Give(EntityUid user, EntityUid spawned, bool wear = false)
     {
         if (TryPutInHand(user, spawned))
+            return;
+
+        if (wear && TryWear(user, spawned))
             return;
 
         if (TryInsertBag(user, spawned))
@@ -173,6 +183,17 @@ public sealed partial class CFShopSystem : EntitySystem
                 continue;
 
             if (_hands.TryPickup(user, item, hand, checkActionBlocker: false, handsComp: hands))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool TryWear(EntityUid user, EntityUid item)
+    {
+        foreach (var slot in WearSlots)
+        {
+            if (_inventory.TryEquip(user, item, slot, silent: true))
                 return true;
         }
 

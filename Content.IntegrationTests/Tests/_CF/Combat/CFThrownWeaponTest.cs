@@ -47,7 +47,9 @@ public sealed class CFThrownWeaponTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: MobHuman
@@ -61,6 +63,8 @@ public sealed class CFThrownWeaponTest : GameTest
   - type: CFAbilityScore
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
