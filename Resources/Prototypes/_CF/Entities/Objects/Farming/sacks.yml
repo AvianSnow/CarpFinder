@@ -66,16 +66,18 @@
   suffix: Full
   description: A small sack of seeds, one kind of each.
   components:
-  - type: StorageFill
-    contents:
-    - id: CFSeedWheat
-      amount: 2
-    - id: CFSeedPumpkin
-    - id: CFSeedCucumber
-    - id: CFSeedTomato
-    - id: CFSeedCabbage
-    - id: CFSeedPepper
-    - id: CFSeedSage
-    - id: CFSeedCotton
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFSeedWheat
+          amount: 2
+        - id: CFSeedPumpkin
+        - id: CFSeedCucumber
+        - id: CFSeedTomato
+        - id: CFSeedCabbage
+        - id: CFSeedPepper
+        - id: CFSeedSage
+        - id: CFSeedCotton
   - type: CFItemPrice
     copper: 50 # ours: nine seeds at 5 cp, and the sack
