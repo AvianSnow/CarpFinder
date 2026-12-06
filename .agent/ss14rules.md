@@ -60,6 +60,8 @@ One directed component + event pair. A second subscriber throws `Duplicate Subsc
 
 - A system's subscriptions to one event must all have the same `before:` and `after:`, even on different components, or every game start throws `uses different ordering constraints`.
 - `MobStateComponent` + `MobStateChangedEvent` is already taken by `SharedStunSystem`. Subscribe to the broadcast, not the component.
+- `ComponentShutdown` is a by-ref struct since engine 297: a handler takes `ref ComponentShutdown args`. It no longer converts to `EntityEventArgs`, so one helper cannot serve it and `ComponentStartup` both. The other lifecycle events (`ComponentInit`, `ComponentStartup`, `ComponentRemove`) are still classes.
+- `ComponentTreeSystem` has no `InitialCapacity` to override since engine 298.
 - `MobStateChangedEvent` has no `[ByRefEvent]`. Existing handlers are by-value. A `ref` handler throws `Attempted to subscribe by-ref and by-value to the same broadcast event`.
 - `SolutionTransferComponent` + `AfterInteractEvent` belongs to `SolutionTransferSystem`, and that handler never checks `Handled`, so nothing ordered before it can stop it. `CFTapSystem` answers `InteractUsingEvent` on the `DrainableSolutionComponent` of the thing being drawn from instead, which runs first and ends the chain.
 - `ProjectileComponent` + `BeforeProjectileHitEvent` is already handled by `CFStrikeSystem`. Do not add another subscriber. Party blocks and strike resolution belong in that handler.
@@ -216,6 +218,7 @@ This engine differs from CP14's fork in more places. A ported prototype needs th
 - `SatiateHunger` and `SatiateThirst` are `!type:Satiate` with `satiationType`. `ChemVomit` is `Vomit`.
 - Reagents metabolize in `Digestion`, not `Food`, `Drink` or `Poison`. `BaseAlcohol` turns into Ethanol there, so put a drink's effects in `Digestion`, not `Alcohol`.
 - `SolutionContainerManager` is the obsolete form and leaves an entity with no usable solution, with no error: the compatibility layer removes the manager it just filled. The mug said "Too full to draw!", and the well, the bucket and every barrel held nothing. Use `type: Solution` with `id:` and `solution:` on the entity itself (see `Entities/Objects/base_solution.yml`). `FoodBase` already gives a `food` solution, so a food only lists its reagents. A child's `Solution` merges with its parent's: `maxVol` is inherited when the child leaves it out, and a `reagents` list replaces the parent's, because inheritance only fills in the keys a child lacks. All 80 CF blocks were converted on 20 November 2026, and `CFCookerTest.NoCFPrototypeUsesTheObsoleteSolutionForm` fails if one comes back. `produce.py` converts them, `finish.py` only the well and the bucket: the other port scripts would bring the form back.
+- `StorageFill` is gone since the upstream merge of 6 December 2026. Use `EntityTableContainerFill` with `containers:`, `storagebase: !type:AllSelector` and a `children` list; each child keeps its `id`, `amount` and `prob`. One left behind stops every prototype loading with `Unknown name: StorageFill`, which a build does not catch.
 - `Injector` has no `injectOnly`, `transferAmounts` or `toggleState`. `Temperature` has no `currentTemperature`. `InternalTemperature` has no `thickness`, `area` or `conductivity`.
 
 - `MagicMirror` needs an `organs` list. Stock barber scissors use `Head`.
