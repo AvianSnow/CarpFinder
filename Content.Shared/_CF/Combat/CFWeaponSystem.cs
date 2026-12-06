@@ -1,8 +1,11 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
+using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Traits;
+using Content.Shared.Damage.Events;
 using Content.Shared.Wieldable.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Shared.CF.Combat;
 
@@ -14,6 +17,18 @@ public sealed partial class CFWeaponSystem : EntitySystem
 {
     [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+
+    [SubscribeLocalEvent]
+    private void OnDamageExamine(Entity<CFWeaponComponent> ent, ref DamageExamineEvent args)
+    {
+        if (!_prototypes.Resolve(ent.Comp.DamageType, out var damageType) || ent.Comp.DamageDice == 0 || ent.Comp.DamageDie == 0)
+            return;
+
+        var ev = new GetCFDamageEvent(ent);
+        RaiseLocalEvent(args.User, ref ev);
+
+        AddCFDamageExamine(args.Message, ent.Comp.DamageDice, ent.Comp.DamageDie, ev.Modifier, damageType);
+    }
 
     public CFWeaponTraits Traits(EntityUid weapon)
     {
@@ -171,4 +186,18 @@ public sealed partial class CFWeaponSystem : EntitySystem
                 yield return rune;
         }
     }
+
+    public void AddCFDamageExamine(FormattedMessage message, int dieCount, int dieMaximum, int modifier, CFDamageTypePrototype damageType)
+    {
+        var markup = new FormattedMessage();
+        markup.AddMarkupOrThrow(Loc.GetString("damage-examine-CF", ("dieCount", dieCount), ("dieMax", dieMaximum), ("damageMod", modifier), ("type", Loc.GetString(damageType.Name))));
+        if (!message.IsEmpty)
+        {
+            message.PushNewline();
+        }
+        message.AddMessage(markup);
+    }
 }
+
+[ByRefEvent]
+public record struct GetCFDamageEvent(Entity<CFWeaponComponent> Weapon, int Modifier = 0);
