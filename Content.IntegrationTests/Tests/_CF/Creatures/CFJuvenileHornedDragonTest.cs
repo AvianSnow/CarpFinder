@@ -51,7 +51,9 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 # Always a critical hit against AC 1, except on a natural 1.
 - type: entity

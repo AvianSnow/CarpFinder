@@ -38,7 +38,7 @@ public sealed class CFUpkeepTest : GameTest
   components:
   - type: StationJobs
     availableJobs:
-      CFAlpha: [ 0, 1 ]
+      CFAdventurer: [ 0, 1 ]
 ";
 
     private EntityUid MapOf(CFDevMap map)
@@ -102,7 +102,7 @@ public sealed class CFUpkeepTest : GameTest
             var stationJobs = SEntMan.System<ServerStationJobsSystem>();
 
             station = SEntMan.SpawnAttachedTo("CFUpkeepTestStation", map.Local(0, 0));
-            Assert.That(stationJobs.TrySetJobSlot(station, "CFAlpha", 0, createSlot: true));
+            Assert.That(stationJobs.TrySetJobSlot(station, "CFAdventurer", 0, createSlot: true));
 
             var body = SEntMan.SpawnAttachedTo("CFUpkeepTestBody", map.Local(1, 1));
             var bag = SEntMan.SpawnAttachedTo("ClothingBackpack", map.Local(1, 1));
@@ -114,7 +114,7 @@ public sealed class CFUpkeepTest : GameTest
 
             var player = SEntMan.AddComponent<CFPlayerBodyComponent>(body);
             player.Station = station;
-            player.Job = "CFAlpha";
+            player.Job = "CFAdventurer";
             player.User = new NetUserId(System.Guid.NewGuid());
 
             // Respawning finds the body by its player, since a ghost's mind may have left it for good.
@@ -133,7 +133,7 @@ public sealed class CFUpkeepTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.System<ServerStationJobsSystem>().TryGetJobSlot(station, "CFAlpha", out var slots));
+            Assert.That(SEntMan.System<ServerStationJobsSystem>().TryGetJobSlot(station, "CFAdventurer", out var slots));
             Assert.That(slots, Is.EqualTo(1), "The Alpha slot came back when the body was deleted.");
         });
     }

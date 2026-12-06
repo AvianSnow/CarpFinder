@@ -44,7 +44,9 @@ public sealed class CFLeftReachTest : GameTest
       Strength: 40
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFLeftReachHero
@@ -52,6 +54,8 @@ public sealed class CFLeftReachTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;

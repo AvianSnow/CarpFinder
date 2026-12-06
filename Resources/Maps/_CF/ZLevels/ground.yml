@@ -93,14 +93,14 @@ entities:
       data:
         chunkSize: 4
     - type: GasTileOverlay
-- proto: CFSpawnPointAlpha
+- proto: CFSpawnPointAdventurer
   entities:
   - uid: 7
     components:
     - type: Transform
       parent: 2
       pos: -1.5,-1.5
-- proto: CFSpawnPointBeta
+- proto: CFSpawnPointVillager
   entities:
   - uid: 8
     components:

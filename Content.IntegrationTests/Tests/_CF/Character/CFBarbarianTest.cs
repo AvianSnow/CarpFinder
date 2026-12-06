@@ -52,7 +52,9 @@ public sealed class CFBarbarianTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFBarbarianTestHero
@@ -60,6 +62,8 @@ public sealed class CFBarbarianTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFBarbarianTestFoe

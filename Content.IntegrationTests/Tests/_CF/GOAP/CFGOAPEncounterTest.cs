@@ -44,7 +44,9 @@ public sealed class CFGOAPEncounterTest : CFGOAPLoggedTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: encounter
   id: CFGOAPEncounterTestPlain

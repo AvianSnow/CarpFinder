@@ -1756,28 +1756,28 @@ entities:
     - type: Transform
       parent: 2
       pos: 8.5,2.5
-- proto: CFSpawnPointAlpha
+- proto: CFSpawnPointAdventurer
   entities:
   - uid: 3
     components:
     - type: Transform
       parent: 2
       pos: -1.5,1.5
-- proto: CFSpawnPointBeta
+- proto: CFSpawnPointVillager
   entities:
   - uid: 4
     components:
     - type: Transform
       parent: 2
       pos: 2.5,1.5
-- proto: CFSpawnPointCharlie
+- proto: CFSpawnPointAdventurer
   entities:
   - uid: 5
     components:
     - type: Transform
       parent: 2
       pos: -1.5,-0.5
-- proto: CFSpawnPointDelta
+- proto: CFSpawnPointVillain
   entities:
   - uid: 6
     components:

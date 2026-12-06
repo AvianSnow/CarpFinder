@@ -88,7 +88,9 @@ public sealed class CFSpellshapeTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
   - type: CFActionPool
     maxActions: 30
 ";
@@ -210,6 +212,7 @@ public sealed class CFSpellshapeTest : GameTest
             var hero = Hero();
             var foe = SEntMan.SpawnAttachedTo("CFSpellshapeTestHero", _map.Local(3, 0));
             SEntMan.GetComponent<CFFactionComponent>(foe).Faction = "Monster";
+            SEntMan.System<Content.Shared.CF.Party.CFPartySystem>().Leave(foe);
             var effects = SEntMan.System<CFEffectSystem>();
             var spell = Action("CFSpellshapeTestBurst");
             var aim = SEntMan.System<SharedTransformSystem>().GetMapCoordinates(hero);

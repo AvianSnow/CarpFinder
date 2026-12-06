@@ -48,6 +48,8 @@ public sealed class CFGOAPMazeTest : CFGOAPLoggedTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private EntityUid _grid;

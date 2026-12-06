@@ -41,7 +41,7 @@
     - type: StatusIcon
       bounds: -0.5,-0.5,0.5,0.5
     - type: CFFaction
-      faction: Neutral
+      faction: Bystander
     - type: NpcFactionMember
       factions:
         - SimpleNeutral

@@ -134,6 +134,7 @@ public sealed class CFHazardTest : GameTest
             trap = Trap("CFSpikeTrapMonster");
             kobold = Human(3, 0, dexterity: -10);
             SEntMan.EnsureComponent<CFFactionComponent>(kobold).Faction = "Monster";
+            SEntMan.System<Content.Shared.CF.Party.CFPartySystem>().Leave(kobold);
         });
 
         await Pair.RunTicksSync(5);
@@ -166,7 +167,7 @@ public sealed class CFHazardTest : GameTest
             var stranger = Human(3, 0);
             foreach (var member in new[] { rogue, friend })
             {
-                SEntMan.EnsureComponent<CFFactionComponent>(member).Faction = "Alpha";
+                SEntMan.System<Content.Shared.CF.Party.CFPartySystem>().Join(member, "Adventurers");
             }
 
             foreach (var mob in new[] { rogue, friend, stranger })

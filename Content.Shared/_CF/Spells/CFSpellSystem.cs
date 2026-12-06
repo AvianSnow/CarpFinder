@@ -79,8 +79,12 @@ public sealed partial class CFSpellSystem : EntitySystem
             return;
         }
 
+        // A target the spell refuses costs nothing: the server leaves the cast unhandled, so no action is spent.
+        if (_net.IsServer && !CanCastAt(spell, args.Performer, args.Target))
+            return;
+
         args.Handled = true;
-        if (!_net.IsServer || !CanCastAt(spell, args.Performer, args.Target))
+        if (!_net.IsServer)
             return;
 
         if (!TrySpendCast(args.Performer, spell))
@@ -330,8 +334,11 @@ public sealed partial class CFSpellSystem : EntitySystem
         // No system owns the mode, so it is a normal cast whose effects read the chosen mode (Command).
         if (!trick.Handled)
         {
+            if (_net.IsServer && !CanCastAt(spell, args.Performer, args.Target))
+                return;
+
             args.Handled = true;
-            if (!_net.IsServer || !CanCastAt(spell, args.Performer, args.Target) || !TrySpendCast(args.Performer, spell))
+            if (!_net.IsServer || !TrySpendCast(args.Performer, spell))
                 return;
 
             _psi.NoteCast(args.Performer, spell);

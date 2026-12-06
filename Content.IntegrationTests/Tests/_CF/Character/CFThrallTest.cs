@@ -47,7 +47,9 @@ public sealed class CFThrallTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFThrallHero
@@ -59,6 +61,8 @@ public sealed class CFThrallTest : GameTest
     currentHp: 500
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;

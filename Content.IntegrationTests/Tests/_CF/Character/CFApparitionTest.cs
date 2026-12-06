@@ -39,7 +39,9 @@ public sealed class CFApparitionTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFApparitionHero
@@ -51,6 +53,8 @@ public sealed class CFApparitionTest : GameTest
     currentHp: 500
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;

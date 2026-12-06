@@ -931,6 +931,15 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         if (EntityManager.TryGetComponent(uid, out CFTargetingComponent? targeting) && targeting.RangeFeet > 0)
             range = targeting.RangeFeet / CFAreaGrid.FeetPerTile;
 
+        // CarpFinder: a creature the spell cannot be cast on is not outlined: no friend under a harmful spell.
+        if (targeting != null && attachedEnt is { } caster)
+        {
+            var spellTargeting = EntityManager.System<Content.Client.CF.Effects.CFEffectTargetingSystem>();
+            var inner = predicate;
+            predicate = e => (inner == null || inner(e)) && spellTargeting.Allowed(uid, caster, e);
+        }
+        // CarpFinder end
+
         // 90 feet. Farther creatures, and anything behind a wall, are not outlined.
         var highlightLimit = 90f / CFAreaGrid.FeetPerTile;
 

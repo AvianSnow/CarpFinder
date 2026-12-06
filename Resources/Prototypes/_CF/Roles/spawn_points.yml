@@ -2,11 +2,11 @@
 
 - type: entity
   parent: SpawnPointJobBase
-  id: CFSpawnPointAlpha
-  name: Alpha spawn
+  id: CFSpawnPointAdventurer
+  name: Adventurer spawn
   components:
   - type: SpawnPoint
-    job_id: CFAlpha
+    job_id: CFAdventurer
   - type: Sprite
     layers:
     - state: green
@@ -14,11 +14,11 @@
 
 - type: entity
   parent: SpawnPointJobBase
-  id: CFSpawnPointBeta
-  name: Beta spawn
+  id: CFSpawnPointVillager
+  name: Villager spawn
   components:
   - type: SpawnPoint
-    job_id: CFBeta
+    job_id: CFVillager
   - type: Sprite
     layers:
     - state: green
@@ -26,23 +26,11 @@
 
 - type: entity
   parent: SpawnPointJobBase
-  id: CFSpawnPointCharlie
-  name: Charlie spawn
+  id: CFSpawnPointVillain
+  name: Villain spawn
   components:
   - type: SpawnPoint
-    job_id: CFCharlie
-  - type: Sprite
-    layers:
-    - state: green
-    - state: passenger
-
-- type: entity
-  parent: SpawnPointJobBase
-  id: CFSpawnPointDelta
-  name: Delta spawn
-  components:
-  - type: SpawnPoint
-    job_id: CFDelta
+    job_id: CFVillain
   - type: Sprite
     layers:
     - state: green

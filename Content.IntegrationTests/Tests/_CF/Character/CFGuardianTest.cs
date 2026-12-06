@@ -48,7 +48,9 @@ public sealed class CFGuardianTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFGuardianHero
@@ -64,6 +66,8 @@ public sealed class CFGuardianTest : GameTest
       Charisma: 0
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;

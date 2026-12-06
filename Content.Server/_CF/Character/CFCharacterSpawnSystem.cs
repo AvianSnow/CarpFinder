@@ -8,6 +8,7 @@ using Content.Shared.CF.Companions;
 using Content.Shared.CF.Shop;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Factions;
+using Content.Shared.CF.Party;
 using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Scent;
 using Robust.Shared.GameObjects;
@@ -46,6 +47,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     private readonly HashSet<Entity<Content.Shared.Item.ItemComponent>> _dropped = new();
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private CFFactionSystem _factions = default!;
+    [Dependency] private CFPartySystem _party = default!;
     [Dependency] private CFActionPoolSystem _actionPool = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private CFCompanionSystem _companions = default!;
@@ -70,7 +72,19 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         ApplyBuild(args.Mob, args.Profile);
         GrantPurse(args.Mob, args.Profile, args.JobId);
         _factions.AssignJob(args.Mob, args.JobId);
-        EnsureComp<CFPvpComponent>(args.Mob);
+        EnsureComp<CFPlayerCharacterComponent>(args.Mob);
+
+        // Both come from the job's special, which runs before this event.
+        if (TryComp(args.Mob, out CFJoinsPartyComponent? joins))
+            _party.Join(args.Mob, joins.Party);
+
+        // XP without the levels: the player takes each on the Level Up tab, so no pick is skipped.
+        if (TryComp(args.Mob, out CFStartingXpComponent? starting) && TryComp(args.Mob, out CFExperienceComponent? xp))
+        {
+            xp.Xp += Math.Max(0, starting.Xp);
+            Dirty(args.Mob, xp);
+        }
+
         SpawnCompanion(args.Mob, args.Profile);
     }
 
@@ -186,7 +200,8 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
 
     /// <summary>
     /// Stock puts a bought item in a hand and leaves it at the character's feet when both are full, which is where a third
-    /// weapon or a pouch of rounds ended up. By now the backpack is on, so what lies there goes into it.
+    /// weapon or a pouch of rounds ended up. By now the clothes and backpack are on, so what lies there is worn (belt,
+    /// neck, suit storage, pockets) or goes into the bag, and only what fits nowhere is left on the ground.
     /// </summary>
     private void PickUpBought(EntityUid mob)
     {
@@ -198,19 +213,19 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             if (HasComp<CFItemPriceComponent>(item)
                 && MetaData(item).CreationTick == MetaData(mob).CreationTick
                 && Transform(item).ParentUid == Transform(mob).ParentUid)
-                _shop.Give(mob, item);
+                _shop.Give(mob, item, wear: true);
         }
     }
 
     private void GrantPurse(EntityUid mob, Content.Shared.Preferences.HumanoidCharacterProfile profile, string? jobId)
     {
         PickUpBought(mob);
-        var copies = CFCoins.AffordableCopies(profile, jobId, _prototypes, out var left);
+        var copies = CFCoins.AffordableCopies(profile, _prototypes, out var left);
         foreach (var (item, count) in copies)
         {
             for (var i = 0; i < count; i++)
             {
-                _shop.GiveOne(mob, item);
+                _shop.GiveOne(mob, item, wear: true);
             }
         }
 

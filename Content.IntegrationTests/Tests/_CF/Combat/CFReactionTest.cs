@@ -42,7 +42,9 @@ public sealed class CFReactionTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFReactionTestHero
@@ -53,6 +55,8 @@ public sealed class CFReactionTest : GameTest
     printedDamage: 0
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFReactionTestHero

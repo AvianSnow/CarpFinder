@@ -37,7 +37,9 @@ public sealed class CFGOAPSteeringTest : GameTest
   id: CFSteeringAlly
   components:
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFSteeringMob
@@ -45,6 +47,8 @@ public sealed class CFGOAPSteeringTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     [Test]

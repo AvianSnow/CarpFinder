@@ -71,6 +71,8 @@ public sealed class CFMonsterShotTest : GameTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
   - type: ActionGrant
     actions:
     - CFMonsterShotTestTongue
@@ -89,6 +91,8 @@ public sealed class CFMonsterShotTest : GameTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
   - type: ActionGrant
     actions:
     - CFMonsterShotTestWeb
@@ -105,7 +109,9 @@ public sealed class CFMonsterShotTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
