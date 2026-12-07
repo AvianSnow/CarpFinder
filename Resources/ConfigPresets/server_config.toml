@@ -129,9 +129,13 @@ patreon = ""
 bug_report = ""
 appeal = ""
 telegram = ""
-discord = "https://discord.gg/47sGPRJ88V"
+discord = "https://discord.gg/AQg6nUbhch"
 
 [discord]
+# Webhook URLs are secrets and this file is public on GitHub: leave them empty here.
+# Set them on the server machine as environment variables, with each "." written as "__":
+#   ROBUST_CVAR_discord__round_update_webhook   round starting, started and ended
+#   ROBUST_CVAR_cf__discord_chat_webhook        "the server is up", and what players' characters say
 # Discord webhook to send ahelp messages to.
 ahelp_webhook = ""
 # Discord webhook to send round restart messages to.
