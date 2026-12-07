@@ -208,18 +208,23 @@
     energy: 1.6
     color: "#6ab8e6"
 
-# A wing on the airship's side, by Sevarihk: only for looks. It stands across three tiles, the middle one where it is
-# placed, and stops walkers as a fence does, low enough to climb over.
+# A wing on the airship's side, by Sevarihk. It stands across three tiles, the middle one where it is placed, and stops
+# walkers as a fence does, low enough to climb over. Anchored on an airship it is a thruster that pushes all four ways
+# and a gyroscope in one (CFAirshipWing), with no power and nothing drawn while it works: a small airship needs nothing
+# else to fly. Each wing pushes a tenth as hard as a thruster and turns a fortieth as hard as a gyroscope.
 - type: entity
   id: CFBaseAirshipWing
   parent: BaseStructure
   abstract: true
   name: airship wing
-  description: A sail of canvas on wooden spars, spread from the airship's side.
+  description: A sail of canvas on wooden spars, spread from the airship's side. It catches the wind to push and turn the ship.
   categories: [ ForkFiltered ]
   placement:
     mode: SnapgridCenter
   components:
+  - type: CFAirshipWing
+    thrust: 16000
+    angularThrust: 80000
   - type: Transform
     anchored: true
   - type: Physics
