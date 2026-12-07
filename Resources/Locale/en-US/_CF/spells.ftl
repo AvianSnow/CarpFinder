@@ -101,6 +101,8 @@ cf-mode-osteo-dagger = Dagger
 cf-mode-osteo-dagger-desc = A +1 striking dagger of bone.
 cf-mode-osteo-longsword = Longsword
 cf-mode-osteo-longsword-desc = A +1 striking longsword of bone. A Reaper is trained with it.
+cf-mode-spin-silk-rope = Silk rope
+cf-mode-spin-silk-cloth = Two rolls of cloth
 
 # Resist Energy: the energy, picked from the action wheel.
 cf-mode-resist-acid = Acid

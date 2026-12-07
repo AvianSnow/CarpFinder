@@ -1,0 +1,15 @@
+# CarpFinder: homebrew mothfolk ancestry feat, made for CarpFinder's players. See Character/Ancestry/mothfolk.yml.
+- type: cfFeat
+  id: CFMothfolkLore
+  name: cf-feat-mothfolk-lore
+  description: cf-feat-mothfolk-lore-desc
+  ancestry: Mothfolk
+  level: 1
+  traits:
+    - "Mothfolk"
+  trainedSkills:
+    - Nature
+    - Stealth
+    - Lore
+  lores:
+    - "Mothfolk Lore"

@@ -15,6 +15,16 @@ public sealed partial class CFSensesComponent : Component
     /// <summary>The reach of the longest imprecise sense. An undetected creature inside it is only hidden.</summary>
     [DataField, AutoNetworkedField]
     public int ImpreciseFeet;
+
+    /// <summary>
+    /// An imprecise sense that lasts a moment, from <c>CFBriefSenseEffect</c> (Antennae Sense): it counts as
+    /// <see cref="ImpreciseFeet"/> does until <see cref="BriefUntil"/>.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public int BriefFeet;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan BriefUntil;
 }
 
 public enum CFSense : byte

@@ -1,0 +1,22 @@
+# CarpFinder: homebrew mothfolk ancestry feat, made for CarpFinder's players. See Character/Ancestry/mothfolk.yml.
+- type: cfFeat
+  id: CFChitinousNibbler
+  name: cf-feat-chitinous-nibbler
+  description: cf-feat-chitinous-nibbler-desc
+  ancestry: Mothfolk
+  level: 1
+  traits:
+    - "Mothfolk"
+  grants:
+    - !type:CFGrantOrgan
+      organ: OrganCFMothfolkNibblerStomach
+    - !type:CFGrantBonus
+      stat: Saves
+      type: Circumstance
+      value: 2
+      trait: Ingested
+    - !type:CFGrantBonus
+      stat: Saves
+      type: Circumstance
+      value: 2
+      trait: Disease

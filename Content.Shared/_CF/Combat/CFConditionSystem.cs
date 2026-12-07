@@ -1178,12 +1178,13 @@ public sealed partial class CFConditionSystem : EntitySystem
         CFAbility ability,
         CFDefenseType defense,
         bool attackTrait = false,
-        int itemBonus = 0)
+        int itemBonus = 0,
+        CFBonusStat? also = null)
     {
         if (!TryComp(user, out CFCombatantComponent? combat) || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return CFDegree.Failure;
 
-        var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + SkillBonus(user, skill), Frightened(user));
+        var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + SkillBonus(user, skill, also), Frightened(user));
         mod += _armor.CheckPenalty(user, skill, ability, attackTrait) + TakeAid(user);
         if (ability == CFAbility.Strength)
             mod -= Value(user, CFConditionKind.Enfeebled);
@@ -1317,9 +1318,9 @@ public sealed partial class CFConditionSystem : EntitySystem
     }
 
     /// <summary>Bonuses to one skill: those to all skills, and those to this skill alone.</summary>
-    public int SkillBonus(EntityUid uid, string skill)
+    public int SkillBonus(EntityUid uid, string skill, CFBonusStat? also = null)
     {
-        return _bonuses.Total(uid, CFBonusStat.SkillChecks, skill: skill) - (Value(uid, CFConditionKind.Fascinated) > 0 ? 2 : 0);
+        return _bonuses.Total(uid, CFBonusStat.SkillChecks, also, skill: skill) - (Value(uid, CFConditionKind.Fascinated) > 0 ? 2 : 0);
     }
 
     /// <summary>Stupefied value: a penalty to Will saves and Perception.</summary>
