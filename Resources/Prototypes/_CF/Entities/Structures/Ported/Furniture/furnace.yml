@@ -44,6 +44,9 @@
         Heat: 0
   - type: ItemPlacer
     maxEntities: 4
+    whitelist: # CarpFinder: only things set on the fire count, so a creature touching it is not cooked and takes no slot
+      components:
+      - Item
   - type: CFFireplace
   - type: CFFireHeater
   - type: CFCookingSurface # CarpFinder: food and cookware used on it are set on top, not put in with the fuel
