@@ -51,7 +51,9 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 # Always a critical hit against AC 1, except on a natural 1.
 - type: entity
@@ -121,7 +123,7 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
         var asleep = true;
         await Server.WaitPost(() =>
         {
-            var dragon = SEntMan.SpawnEntity(Dragon, map.Local(0, 0));
+            var dragon = SEntMan.SpawnAttachedTo(Dragon, map.Local(0, 0));
             var combat = SEntMan.GetComponent<CFCombatantComponent>(dragon);
             var conditions = SEntMan.System<CFConditionSystem>();
 
@@ -327,8 +329,8 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
         var charged = false;
         await Server.WaitPost(() =>
         {
-            var dragon = SEntMan.SpawnEntity("CFDragonTestCritter", _map.Local(0, 0));
-            var hero = SEntMan.SpawnEntity("CFDragonTestHero", _map.Local(1, 0));
+            var dragon = SEntMan.SpawnAttachedTo("CFDragonTestCritter", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFDragonTestHero", _map.Local(1, 0));
             SpendBreath(dragon);
             var strikes = SEntMan.System<CFStrikeSystem>();
             var actions = SEntMan.System<SharedActionsSystem>();
@@ -349,8 +351,8 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
         _map = await CFDevMap.Load(Pair, LairFootprint, avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
-            var mob = Brain(SEntMan.SpawnEntity(Dragon, _map.Local(0, 0)));
-            SEntMan.SpawnEntity("CFDragonTestHero", _map.Local(5, 0));
+            var mob = Brain(SEntMan.SpawnAttachedTo(Dragon, _map.Local(0, 0)));
+            SEntMan.SpawnAttachedTo("CFDragonTestHero", _map.Local(5, 0));
             SEntMan.System<CFGOAPSystem>().Start(mob);
 
             Assert.That(Plan(mob), Is.EqualTo(new[] { "Breathe" }));
@@ -365,8 +367,8 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
         _map = await CFDevMap.Load(Pair, LairFootprint, avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
-            var mob = Brain(SEntMan.SpawnEntity(LairKeeper, _map.Local(0, 0)));
-            SEntMan.SpawnEntity("CFDragonTestHero", _map.Local(tiles, 0));
+            var mob = Brain(SEntMan.SpawnAttachedTo(LairKeeper, _map.Local(0, 0)));
+            SEntMan.SpawnAttachedTo("CFDragonTestHero", _map.Local(tiles, 0));
             SpendBreath(mob);
             SEntMan.System<CFGOAPSystem>().Start(mob);
 
@@ -384,8 +386,8 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
         _map = await CFDevMap.Load(Pair, LairFootprint, avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
-            var mob = Brain(SEntMan.SpawnEntity(Dragon, _map.Local(0, 0)));
-            SEntMan.SpawnEntity("CFDragonTestHero", _map.Local(5, 0));
+            var mob = Brain(SEntMan.SpawnAttachedTo(Dragon, _map.Local(0, 0)));
+            SEntMan.SpawnAttachedTo("CFDragonTestHero", _map.Local(5, 0));
             SpendBreath(mob);
             SEntMan.System<CFGOAPSystem>().Start(mob);
 
@@ -402,7 +404,7 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
         _map = await CFDevMap.Load(Pair, LairFootprint, avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
-            var uid = SEntMan.SpawnEntity(LairKeeper, _map.Local(0, 0));
+            var uid = SEntMan.SpawnAttachedTo(LairKeeper, _map.Local(0, 0));
             var mob = Brain(uid);
             SEntMan.System<CFGOAPSystem>().Start(mob);
             SEntMan.System<CFGOAPSystem>().Think(mob);
@@ -410,7 +412,7 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
             // Home is where it first thought. Now it has wandered off, and been away longer than it likes.
             SEntMan.System<SharedTransformSystem>().SetCoordinates(uid, _map.Local(5, 0));
             SEntMan.GetComponent<CFGOAPLairComponent>(uid).ChaseTime = TimeSpan.Zero;
-            SEntMan.SpawnEntity("CFDragonTestHero", _map.Local(5 - heroTiles, 0));
+            SEntMan.SpawnAttachedTo("CFDragonTestHero", _map.Local(5 - heroTiles, 0));
             SpendBreath(uid);
 
             var plan = Plan(mob);
@@ -435,8 +437,8 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
         var config = Server.ResolveDependency<IConfigurationManager>();
         await Server.WaitPost(() =>
         {
-            dragon = SEntMan.SpawnEntity(LairKeeper, _map.Local(0, 0));
-            hero = SEntMan.SpawnEntity("CFDragonTestHero", _map.Local(5, 0));
+            dragon = SEntMan.SpawnAttachedTo(LairKeeper, _map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("CFDragonTestHero", _map.Local(5, 0));
             SEntMan.System<SharedPhysicsSystem>().WakeBody(dragon);
             SEntMan.System<SharedPhysicsSystem>().WakeBody(hero);
             SEntMan.System<CFGOAPDriverSystem>().Wake(dragon);

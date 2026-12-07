@@ -40,7 +40,9 @@ public sealed class CFTerrainTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFTerrainTestHero
@@ -48,6 +50,8 @@ public sealed class CFTerrainTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -56,7 +60,7 @@ public sealed class CFTerrainTest : GameTest
 
     private EntityUid Spawn(int x, string id = "CFTerrainTestHero")
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private void Give(EntityUid mob, string feat)
@@ -79,10 +83,10 @@ public sealed class CFTerrainTest : GameTest
         {
             open = Speed(Spawn(0));
 
-            SEntMan.SpawnEntity("CFHighBush", _map.Local(1, 0));
+            SEntMan.SpawnAttachedTo("CFHighBush", _map.Local(1, 0));
             bush = Speed(Spawn(1));
 
-            SEntMan.SpawnEntity("CFWallLeaf", _map.Local(2, 0));
+            SEntMan.SpawnAttachedTo("CFWallLeaf", _map.Local(2, 0));
             leaves = Speed(Spawn(2));
 
             var wildwood = Spawn(1);
@@ -142,7 +146,7 @@ public sealed class CFTerrainTest : GameTest
         {
             open = Terrain.CanStep(Spawn(0));
 
-            SEntMan.SpawnEntity("CFHighBush", _map.Local(1, 0));
+            SEntMan.SpawnAttachedTo("CFHighBush", _map.Local(1, 0));
             var walker = Spawn(1);
             Terrain.Recheck(walker);
             plain = Terrain.CanStep(walker);
@@ -176,7 +180,7 @@ public sealed class CFTerrainTest : GameTest
         float first = 0;
         await Server.WaitPost(() =>
         {
-            SEntMan.SpawnEntity("CFHighBush", _map.Local(1, 0));
+            SEntMan.SpawnAttachedTo("CFHighBush", _map.Local(1, 0));
             monk = Spawn(1);
             var stance = SEntMan.EnsureComponent<CFActiveStanceComponent>(monk);
             stance.Stance = "CFActDragonStance";
@@ -236,7 +240,7 @@ public sealed class CFTerrainTest : GameTest
         {
             var druid = Spawn(-1);
             var foe = Spawn(1, "CFTerrainTestFoe");
-            var frostbite = SEntMan.SpawnEntity("CFFrostbite", MapCoordinates.Nullspace);
+            var frostbite = SEntMan.Spawn("CFFrostbite", MapCoordinates.Nullspace);
             var active = SEntMan.EnsureComponent<CFActiveSpellshapeComponent>(druid);
             active.Shape = "CFActSnowdriftSpell";
 

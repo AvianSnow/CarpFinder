@@ -23,6 +23,7 @@ public sealed partial class CFEffectTargetingSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
     private SharedActionsSystem? _actions;
@@ -81,12 +82,25 @@ public sealed partial class CFEffectTargetingSystem : EntitySystem
         Cast(ent.Owner, best, ref args);
     }
 
+    /// <summary>
+    /// False for a creature the action's <see cref="CFTargetingComponent"/> rules out: a friend under a harmful spell,
+    /// an enemy under one for allies, a creature without the trait it asks for. Such a creature is not outlined and a
+    /// click on it goes to the nearest creature that fits, so a crowd of friends cannot eat the cast. Objects always pass.
+    /// </summary>
+    public bool Allowed(EntityUid action, EntityUid user, EntityUid target)
+    {
+        if (!HasComp<CFTargetingComponent>(action) || !HasComp<MobStateComponent>(target))
+            return true;
+
+        return _effects.CanTarget(action, user, target);
+    }
+
     private bool TryResolve(EntityUid uid, EntityUid user, Entity<EntityTargetActionComponent> action, out EntityUid mob)
     {
         mob = uid;
         while (mob.IsValid())
         {
-            if (HasComp<MobStateComponent>(mob) && Actions.ValidateEntityTarget(user, mob, action))
+            if (HasComp<MobStateComponent>(mob) && Actions.ValidateEntityTarget(user, mob, action) && Allowed(action, user, mob))
                 return true;
 
             if (!TryComp(mob, out TransformComponent? xform) || !xform.ParentUid.IsValid() || xform.ParentUid == mob)

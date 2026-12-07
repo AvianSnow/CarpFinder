@@ -155,9 +155,9 @@ public sealed class CFLanguageTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var languages = SEntMan.System<CFLanguageSystem>();
-            var boar = SEntMan.SpawnEntity("CFMobBoar", map.Local(0, 0));
-            var skeleton = SEntMan.SpawnEntity("CFMobSkeletonguardMelee", map.Local(0, 0));
-            var kobold = SEntMan.SpawnEntity("CFKoboldWarrior", map.Local(0, 0));
+            var boar = SEntMan.SpawnAttachedTo("CFMobBoar", map.Local(0, 0));
+            var skeleton = SEntMan.SpawnAttachedTo("CFMobSkeletonguardMelee", map.Local(0, 0));
+            var kobold = SEntMan.SpawnAttachedTo("CFKoboldWarrior", map.Local(0, 0));
 
             Assert.Multiple(() =>
             {
@@ -177,7 +177,7 @@ public sealed class CFLanguageTest : GameTest
         var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2));
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
             var build = new CFCharacterBuildData();
             build.Languages.AddRange(Picks("Goblin", "Dwarven"));
             build.AbilityBoostsLevel5.AddRange(new[] { CFAbility.Intelligence, CFAbility.Strength, CFAbility.Dexterity, CFAbility.Wisdom });
@@ -202,7 +202,7 @@ public sealed class CFLanguageTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var system = SEntMan.System<CFLanguageSystem>();
-            var mob = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             var languages = SEntMan.AddComponent<CFLanguagesComponent>(mob);
             languages.Known = Picks("Common", "Goblin");
 
@@ -227,12 +227,12 @@ public sealed class CFLanguageTest : GameTest
 
         await Server.WaitPost(() =>
         {
-            speaker = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            speaker = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             var speech = SEntMan.AddComponent<CFLanguagesComponent>(speaker);
             speech.Known = Picks("Goblin");
             speech.Speaking = "Goblin";
 
-            var listener = SEntMan.SpawnEntity("MobHuman", _map.Local(1, 0));
+            var listener = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(1, 0));
             hearing = SEntMan.AddComponent<CFLanguagesComponent>(listener);
             hearing.Known = Picks("Common");
             Server.PlayerMan.SetAttachedEntity(Pair.Player!, listener);
@@ -285,8 +285,8 @@ public sealed class CFLanguageTest : GameTest
 
         await Server.WaitPost(() =>
         {
-            kobold = SEntMan.SpawnEntity("CFKoboldWarrior", _map.Local(0, 0));
-            human = SEntMan.SpawnEntity("MobHuman", _map.Local(1, 0));
+            kobold = SEntMan.SpawnAttachedTo("CFKoboldWarrior", _map.Local(0, 0));
+            human = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(1, 0));
             SEntMan.AddComponent<CFLanguagesComponent>(human).Known = Picks("Common");
             Server.PlayerMan.SetAttachedEntity(Pair.Player!, kobold);
         });
@@ -333,7 +333,7 @@ public sealed class CFLanguageTest : GameTest
         EntityUid kobold = default;
         await Server.WaitPost(() =>
         {
-            kobold = SEntMan.SpawnEntity("CFKoboldWarrior", _map.Local(0, 0));
+            kobold = SEntMan.SpawnAttachedTo("CFKoboldWarrior", _map.Local(0, 0));
             Server.PlayerMan.SetAttachedEntity(Pair.Player!, kobold);
         });
         await Pair.RunTicksSync(10);

@@ -82,7 +82,7 @@ public sealed class CFCraftingTest : GameTest
 
     private EntityUid Human(int intelligence = 0, bool trained = true, int level = 1)
     {
-        var mob = SEntMan.SpawnEntity("CFCraftTestHuman", _map.Local(2, 0));
+        var mob = SEntMan.SpawnAttachedTo("CFCraftTestHuman", _map.Local(2, 0));
         SEntMan.GetComponent<CFAbilityScoreComponent>(mob).AbilityModifiers[CFAbility.Intelligence] = intelligence;
         var combat = SEntMan.GetComponent<CFCombatantComponent>(mob);
         combat.Level = level;
@@ -93,7 +93,7 @@ public sealed class CFCraftingTest : GameTest
 
     private void Teach(EntityUid mob, string formula)
     {
-        var item = SEntMan.SpawnEntity(formula, _map.Local(2, 0));
+        var item = SEntMan.SpawnAttachedTo(formula, _map.Local(2, 0));
         Workbench.Learn((item, SEntMan.GetComponent<CFFormulaComponent>(item)), mob);
     }
 
@@ -104,9 +104,9 @@ public sealed class CFCraftingTest : GameTest
         EntityUid item = default;
         await Server.WaitPost(() =>
         {
-            var uid = SEntMan.SpawnEntity(bench, _map.Local(0, 0));
+            var uid = SEntMan.SpawnAttachedTo(bench, _map.Local(0, 0));
             station = (uid, SEntMan.GetComponent<CFWorkbenchComponent>(uid));
-            item = SEntMan.SpawnEntity(material, _map.Local(0, 0));
+            item = SEntMan.SpawnAttachedTo(material, _map.Local(0, 0));
             SEntMan.System<SharedPhysicsSystem>().WakeBody(item);
         });
 
@@ -435,7 +435,7 @@ public sealed class CFCraftingMenuTest : GameTest
 
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity("CFCraftMenuTestHuman", map.Local(0, 0));
+            mob = SEntMan.SpawnAttachedTo("CFCraftMenuTestHuman", map.Local(0, 0));
             Server.PlayerMan.SetAttachedEntity(Pair.Player!, mob);
         });
         await Pair.RunTicksSync(20);

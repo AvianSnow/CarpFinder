@@ -2086,21 +2086,12 @@ public sealed partial class HumanoidProfileEditor
             ShopTab.Apply(updated);
         }
 
-        WeaponsTab.Rebuild(Profile, JobOverride, session, collection, _prototypeManager, GetProfile, OnChanged);
-        DefenseTab.Rebuild(Profile, JobOverride, session, collection, _prototypeManager, GetProfile, OnChanged);
-        GearTab.Rebuild(Profile, JobOverride, session, collection, _prototypeManager, GetProfile, OnChanged);
-        ShopTab.Rebuild(Profile, JobOverride, session, collection, _prototypeManager, GetProfile, OnChanged);
+        WeaponsTab.Rebuild(Profile, session, collection, _prototypeManager, GetProfile, OnChanged);
+        DefenseTab.Rebuild(Profile, session, collection, _prototypeManager, GetProfile, OnChanged);
+        GearTab.Rebuild(Profile, session, collection, _prototypeManager, GetProfile, OnChanged);
+        ShopTab.Rebuild(Profile, session, collection, _prototypeManager, GetProfile, OnChanged);
         SpellsTab.Rebuild(Profile, _prototypeManager, SetBuild);
         ApplyPetTab();
-    }
-
-    public void FocusGearTab(JobPrototype job)
-    {
-        ClosePicker();
-        JobOverride = job;
-        RefreshEquipmentTabs();
-        TabContainer.CurrentTab = GearTabIndex;
-        ReloadPreview();
     }
 
     private static string Stat(string locId, string value)

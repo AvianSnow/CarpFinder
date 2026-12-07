@@ -154,7 +154,7 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
     public List<string> PetGear = new();
 
     /// <summary>
-    /// Copies bought past the first, per job and loadout: read it through <c>CFCoins.CopiesOf</c>. The first copy is the
+    /// Copies bought past the first, by loadout id: read it through <c>CFCoins.CopiesOf</c>. The first copy is the
     /// stock loadout, which is equipped at spawn. These go in the character's hands and bag. It comes from a client, so
     /// spawning checks it against the purse.
     /// </summary>

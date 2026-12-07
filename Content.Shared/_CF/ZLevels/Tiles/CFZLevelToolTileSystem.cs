@@ -203,7 +203,7 @@ public sealed partial class CFZLevelToolTileSystem : EntitySystem
             return; // nothing below to fall onto — the item is simply lost
 
         var belowTile = _map.WorldToTile(belowGridUid, belowGrid, worldPos);
-        var item = Spawn(itemProto, _map.GridTileToLocal(belowGridUid, belowGrid, belowTile));
+        var item = SpawnAttachedTo(itemProto, _map.GridTileToLocal(belowGridUid, belowGrid, belowTile));
         _zLevel.SetZPosition(item, 0.9f);
 
         _transform.SetLocalRotationNoLerp(item, _random.NextAngle());

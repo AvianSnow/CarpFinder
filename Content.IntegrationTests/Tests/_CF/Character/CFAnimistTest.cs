@@ -52,7 +52,9 @@ public sealed class CFAnimistTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFAnimistHero
@@ -64,6 +66,8 @@ public sealed class CFAnimistTest : GameTest
     currentHp: 500
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFAnimistFoe
@@ -84,7 +88,7 @@ public sealed class CFAnimistTest : GameTest
 
     private CFBonusSystem Bonuses => SEntMan.System<CFBonusSystem>();
 
-    private EntityUid Spawn(string id = "CFAnimistHero", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFAnimistHero", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private void GiveFeat(EntityUid hero, string id)
     {
@@ -136,9 +140,9 @@ public sealed class CFAnimistTest : GameTest
             GiveFeat(hero, "CFChannelersStance");
             GiveFeat(hero, "CFEmbodimentoftheBalance");
             var foe = Spawn("CFAnimistFoe", 1);
-            var harm = SEntMan.SpawnEntity("CFHarm", MapCoordinates.Nullspace);
-            var fireball = SEntMan.SpawnEntity("CFFireball", MapCoordinates.Nullspace);
-            var garden = SEntMan.SpawnEntity("CFGardenOfHealing", MapCoordinates.Nullspace);
+            var harm = SEntMan.Spawn("CFHarm", MapCoordinates.Nullspace);
+            var fireball = SEntMan.Spawn("CFFireball", MapCoordinates.Nullspace);
+            var garden = SEntMan.Spawn("CFGardenOfHealing", MapCoordinates.Nullspace);
             before = Effects.PotencyBonus(Effects.BuildArgs(harm, hero, foe, null, null, out _));
 
             EnterStance(hero, "CFActChannelersStance");
@@ -170,7 +174,7 @@ public sealed class CFAnimistTest : GameTest
             GiveFeat(hero, "CFChanneledProtection");
             var friend = Spawn(x: 1);
             var distant = Spawn(x: 5);
-            var spell = SEntMan.GetComponent<CFSpellComponent>(SEntMan.SpawnEntity("CFHarm", MapCoordinates.Nullspace));
+            var spell = SEntMan.GetComponent<CFSpellComponent>(SEntMan.Spawn("CFHarm", MapCoordinates.Nullspace));
 
             animist.NoteCast(hero, spell);
             noStance = Bonuses.Total(hero, CFBonusStat.ArmorClass);

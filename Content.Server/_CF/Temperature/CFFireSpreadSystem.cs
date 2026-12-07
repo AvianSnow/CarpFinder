@@ -126,7 +126,7 @@ public sealed partial class CFFireSpreadSystem : CFSharedFireSpreadSystem
             if (definition.BurnedTile is not { } burnedTile)
                 continue;
 
-            Spawn(_firePrototype, _map.ToCenterCoordinates(tile, grid));
+            SpawnAttachedTo(_firePrototype, _map.ToCenterCoordinates(tile, grid));
             _tile.ReplaceTile(tile, (ContentTileDefinition) _tileDef[burnedTile]);
         }
     }

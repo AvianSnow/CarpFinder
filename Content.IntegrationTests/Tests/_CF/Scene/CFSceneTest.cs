@@ -45,14 +45,14 @@ public sealed class CFSceneTest : GameTest
 
     private EntityUid Hero(int x)
     {
-        var mob = SEntMan.SpawnEntity("CFSceneTestHero", _map.Local(x, 0));
+        var mob = SEntMan.SpawnAttachedTo("CFSceneTestHero", _map.Local(x, 0));
         Server.PlayerMan.SetAttachedEntity(ServerSession!, mob);
         return mob;
     }
 
     private Entity<CFNarateComponent> Narrate(int x, string text = "You are in a forest")
     {
-        var uid = SEntMan.SpawnEntity("CFNarateTrigger", _map.Local(x, 0));
+        var uid = SEntMan.SpawnAttachedTo("CFNarateTrigger", _map.Local(x, 0));
         var comp = SEntMan.GetComponent<CFNarateComponent>(uid);
         comp.Text = text;
         return (uid, comp);
@@ -60,7 +60,7 @@ public sealed class CFSceneTest : GameTest
 
     private Entity<CFSkillCheckComponent> Check(string skills = "Perception")
     {
-        var uid = SEntMan.SpawnEntity("CFSkillCheckTrigger", _map.Local(0, 0));
+        var uid = SEntMan.SpawnAttachedTo("CFSkillCheckTrigger", _map.Local(0, 0));
         var comp = SEntMan.GetComponent<CFSkillCheckComponent>(uid);
         comp.Skills = skills;
         return (uid, comp);
@@ -114,7 +114,7 @@ public sealed class CFSceneTest : GameTest
         {
             trigger = Narrate(0);
             Hero(8);
-            SEntMan.SpawnEntity("CFMobGiantRat", _map.Local(1, 0));
+            SEntMan.SpawnAttachedTo("CFMobGiantRat", _map.Local(1, 0));
         });
         await Pair.RunSeconds(1);
 
@@ -147,7 +147,7 @@ public sealed class CFSceneTest : GameTest
         await Server.WaitPost(() =>
         {
             var trigger = Narrate(0);
-            door = SEntMan.SpawnEntity("BlastDoor", _map.Local(5, 0));
+            door = SEntMan.SpawnAttachedTo("BlastDoor", _map.Local(5, 0));
             Link(trigger, door, "CFNarated");
             Hero(1);
         });
@@ -164,13 +164,13 @@ public sealed class CFSceneTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var first = Narrate(0, "A rickety bridge spans the passage");
-            var second = SEntMan.GetComponent<CFNarateComponent>(SEntMan.SpawnEntity("CFNarateTrigger", _map.Local(1, 0)));
+            var second = SEntMan.GetComponent<CFNarateComponent>(SEntMan.SpawnAttachedTo("CFNarateTrigger", _map.Local(1, 0)));
             Assert.That(second.Text, Is.Empty);
             Assert.That(first.Comp.Text, Is.EqualTo("A rickety bridge spans the passage"));
 
             var check = Check();
             check.Comp.Success = "You find a loose stone.";
-            var other = SEntMan.GetComponent<CFSkillCheckComponent>(SEntMan.SpawnEntity("CFSkillCheckTrigger", _map.Local(1, 0)));
+            var other = SEntMan.GetComponent<CFSkillCheckComponent>(SEntMan.SpawnAttachedTo("CFSkillCheckTrigger", _map.Local(1, 0)));
             Assert.That(other.Success, Is.Empty);
         });
     }
@@ -308,8 +308,8 @@ public sealed class CFSceneTest : GameTest
             var check = Check();
             check.Comp.OncePerPlayer = false;
 
-            onFailure = SEntMan.SpawnEntity("BlastDoor", _map.Local(5, 0));
-            onSuccess = SEntMan.SpawnEntity("BlastDoor", _map.Local(7, 0));
+            onFailure = SEntMan.SpawnAttachedTo("BlastDoor", _map.Local(5, 0));
+            onSuccess = SEntMan.SpawnAttachedTo("BlastDoor", _map.Local(7, 0));
             Link(check, onFailure, "CFSkillCriticalFailure", "CFSkillFailure");
             Link(check, onSuccess, "CFSkillSuccess", "CFSkillCriticalSuccess");
 
@@ -330,7 +330,7 @@ public sealed class CFSceneTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var statue = SEntMan.SpawnEntity("CFHoodedLantern", _map.Local(1, 0));
+            var statue = SEntMan.SpawnAttachedTo("CFHoodedLantern", _map.Local(1, 0));
             SEntMan.EnsureComponent<CFSkillCheckComponent>(statue);
             var source = SEntMan.GetComponent<DeviceLinkSourceComponent>(statue);
             Assert.That(source.Ports, Has.Count.EqualTo(4));

@@ -76,7 +76,7 @@ public sealed partial class CFInventorServerSystem : EntitySystem
         if (!_mobState.IsAlive(construct) || !TryComp(construct, out CFCombatantComponent? body))
             return;
 
-        var folded = Spawn(CasePrototype, Transform(user).Coordinates);
+        var folded = SpawnAttachedTo(CasePrototype, Transform(user).Coordinates);
         var comp = EnsureComp<CFCollapsedConstructComponent>(folded);
         comp.Inventor = user;
         comp.CurrentHp = body.CurrentHp;

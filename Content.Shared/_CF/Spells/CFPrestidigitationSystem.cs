@@ -165,7 +165,7 @@ public sealed partial class CFPrestidigitationSystem : EntitySystem
         if (pick == null)
             return false;
 
-        var spawned = Spawn(pick.Value, Transform(user).Coordinates);
+        var spawned = SpawnAttachedTo(pick.Value, Transform(user).Coordinates);
         var held = _hands.TryPickupAnyHand(user, spawned, checkActionBlocker: false, animate: false);
         _popup.PopupEntity(
             Loc.GetString(held ? "cf-spell-prestidigitation-made" : "cf-spell-prestidigitation-made-ground"),

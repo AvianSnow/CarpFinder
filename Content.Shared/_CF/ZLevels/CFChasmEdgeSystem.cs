@@ -238,7 +238,7 @@ public sealed partial class CFChasmEdgeSystem : EntitySystem
     private EntityUid? ChasmAt(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
         EntityUid? found = null;
-        var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+        var anchored = _map.GetAnchoredEntities(gridUid, grid, tile);
         while (anchored.MoveNext(out var other))
         {
             if (_chasmQuery.HasComp(other.Value))
@@ -325,7 +325,7 @@ public sealed partial class CFChasmEdgeSystem : EntitySystem
     /// </summary>
     public bool Solid(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+        var anchored = _map.GetAnchoredEntities(gridUid, grid, tile);
         var catwalk = false;
         var chasm = false;
         while (anchored.MoveNext(out var other))

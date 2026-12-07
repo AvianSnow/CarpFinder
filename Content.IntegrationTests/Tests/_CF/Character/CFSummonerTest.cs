@@ -41,7 +41,9 @@ public sealed class CFSummonerTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
   - type: CFExperience
 
 - type: entity
@@ -55,6 +57,8 @@ public sealed class CFSummonerTest : GameTest
     armorClass: 1
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFSummonerFoe
@@ -77,7 +81,7 @@ public sealed class CFSummonerTest : GameTest
 
     private IGameTiming Timing => Server.ResolveDependency<IGameTiming>();
 
-    private EntityUid Spawn(string id = "CFSummonerHero", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFSummonerHero", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Summoner(params string[] choices)
     {

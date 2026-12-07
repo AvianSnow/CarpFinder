@@ -727,7 +727,7 @@ public sealed class CFAdventureSiteTest : GameTest
 
             var map = maps.GetMapOrInvalid(dungeon.GetOrCreateTemplate(blank!));
             var centre = (System.Numerics.Vector2) blank!.Offset + (System.Numerics.Vector2) blank.Size / 2f;
-            var barrel = SEntMan.SpawnEntity("CFBarrelWater", new EntityCoordinates(map, centre));
+            var barrel = SEntMan.SpawnAttachedTo("CFBarrelWater", new EntityCoordinates(map, centre));
             try
             {
                 Assert.That(Sites.PrefabRooms("CFDungeonPrefab"), Does.Contain(blank), "A slot with something in it is used.");
@@ -767,7 +767,7 @@ public sealed class CFAdventureSiteTest : GameTest
                         continue;
 
                     var proto = y == 0 && x == doorX ? "CFIronDoor" : "CFWallStone";
-                    drawn.Add(SEntMan.SpawnEntity(proto, maps.GridTileToLocal(map, grid, slot.Offset + new Vector2i(x, y))));
+                    drawn.Add(SEntMan.SpawnAttachedTo(proto, maps.GridTileToLocal(map, grid, slot.Offset + new Vector2i(x, y))));
                 }
             }
         });
@@ -972,7 +972,7 @@ public sealed class CFAdventureSiteTest : GameTest
                 var grid = loaded!.Value;
 
                 var island = new HashSet<Vector2i>();
-                var tiles = maps.GetAllTilesEnumerator(grid, grid.Comp);
+                var tiles = maps.GetAllTiles(grid, grid.Comp);
                 while (tiles.MoveNext(out var tile))
                 {
                     island.Add(tile.Value.GridIndices);
@@ -1134,7 +1134,7 @@ public sealed class CFAdventureSiteTest : GameTest
 
             var floor = 0;
             var open = new List<Vector2i>();
-            var tiles = maps.GetAllTilesEnumerator(gridUid, grid);
+            var tiles = maps.GetAllTiles(gridUid, grid);
             while (tiles.MoveNext(out var tile))
             {
                 floor++;
@@ -1233,9 +1233,9 @@ public sealed class CFAdventureSiteTest : GameTest
 
         await Server.WaitPost(() =>
         {
-            var uid = SEntMan.SpawnEntity("CFAdventureRift", map.Local(0, 0));
+            var uid = SEntMan.SpawnAttachedTo("CFAdventureRift", map.Local(0, 0));
             rift = (uid, SEntMan.GetComponent<CFAdventureRiftComponent>(uid));
-            hero = SEntMan.SpawnEntity("MobHuman", map.Local(1, 0));
+            hero = SEntMan.SpawnAttachedTo("MobHuman", map.Local(1, 0));
             job = Sites.Open(rift, hero);
         });
 

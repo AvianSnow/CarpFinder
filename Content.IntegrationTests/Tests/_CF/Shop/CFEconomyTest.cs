@@ -56,8 +56,8 @@ public sealed class CFEconomyTest : GameTest
     /// <summary>A human holding a wallet with 10 gp in it.</summary>
     private EntityUid Human()
     {
-        var mob = SEntMan.SpawnEntity("CFEconomyTestHuman", _map.Local(2, 0));
-        var wallet = SEntMan.SpawnEntity("CFWallet", _map.Local(2, 0));
+        var mob = SEntMan.SpawnAttachedTo("CFEconomyTestHuman", _map.Local(2, 0));
+        var wallet = SEntMan.SpawnAttachedTo("CFWallet", _map.Local(2, 0));
         Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(mob, wallet));
         Coins.PayInto(wallet, mob, 1000);
         return mob;
@@ -83,11 +83,11 @@ public sealed class CFEconomyTest : GameTest
         var items = new List<EntityUid>();
         await Server.WaitPost(() =>
         {
-            var uid = SEntMan.SpawnEntity("CFMerchantCounter", _map.Local(0, 0));
+            var uid = SEntMan.SpawnAttachedTo("CFMerchantCounter", _map.Local(0, 0));
             counter = (uid, SEntMan.GetComponent<CFMerchantCounterComponent>(uid));
             foreach (var good in goods)
             {
-                var item = SEntMan.SpawnEntity(good, _map.Local(0, 0));
+                var item = SEntMan.SpawnAttachedTo(good, _map.Local(0, 0));
                 SEntMan.System<SharedPhysicsSystem>().WakeBody(item);
                 items.Add(item);
             }
@@ -140,7 +140,7 @@ public sealed class CFEconomyTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var mob = Human();
-            var gold = SEntMan.SpawnEntity("CFGoldCoin", _map.Local(2, 0));
+            var gold = SEntMan.SpawnAttachedTo("CFGoldCoin", _map.Local(2, 0));
             var interaction = SEntMan.System<SharedInteractionSystem>();
 
             Assert.That(interaction.UseInHandInteraction(mob, gold));
@@ -282,16 +282,16 @@ public sealed class CFEconomyTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var palletUid = SEntMan.SpawnEntity("CFWoodenPalletSell", _map.Local(0, 0));
+            var palletUid = SEntMan.SpawnAttachedTo("CFWoodenPalletSell", _map.Local(0, 0));
             var pallet = new Entity<CFGuildPalletComponent>(palletUid, SEntMan.GetComponent<CFGuildPalletComponent>(palletUid));
-            var gem = SEntMan.SpawnEntity("CFGemTopaz", _map.Local(0, 0));
+            var gem = SEntMan.SpawnAttachedTo("CFGemTopaz", _map.Local(0, 0));
 
             var adventurer = Human();
             Assert.That(Merchant.SellToGuild(pallet, adventurer), Is.EqualTo(6250), "Half, even for a gem.");
             Assert.That(SEntMan.Deleted(gem));
             Assert.That(Wallet(adventurer), Is.EqualTo(1000 + 6250));
 
-            SEntMan.SpawnEntity("CFGemTopaz", _map.Local(0, 0));
+            SEntMan.SpawnAttachedTo("CFGemTopaz", _map.Local(0, 0));
             var merchant = MerchantHuman();
             Assert.That(Merchant.SellToGuild(pallet, merchant), Is.EqualTo(12500), "Members keep it all.");
         });
@@ -326,7 +326,7 @@ public sealed class CFEconomyTest : GameTest
             SEntMan.System<CFShopSystem>().Purchase(adventurer, order);
             Assert.That(Wallet(adventurer), Is.EqualTo(1000), "Only merchants have the shop.");
 
-            var pallet = SEntMan.SpawnEntity("CFWoodenPalletBuy", _map.Local(3, 0));
+            var pallet = SEntMan.SpawnAttachedTo("CFWoodenPalletBuy", _map.Local(3, 0));
             var merchant = MerchantHuman();
             SEntMan.System<CFShopSystem>().Purchase(merchant, order);
             Assert.That(Wallet(merchant), Is.EqualTo(1000 - 50));

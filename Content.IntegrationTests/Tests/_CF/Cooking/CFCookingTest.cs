@@ -59,10 +59,10 @@ public sealed class CFCookingTest : GameTest
         EntityUid wheat = default;
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
-            mortar = SEntMan.SpawnEntity("CFMortarAndPestle", map.Local(1, 0));
-            well = SEntMan.SpawnEntity("CFStoneWell", map.Local(2, 0));
-            wheat = SEntMan.SpawnEntity("WheatBushel", map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            mortar = SEntMan.SpawnAttachedTo("CFMortarAndPestle", map.Local(1, 0));
+            well = SEntMan.SpawnAttachedTo("CFStoneWell", map.Local(2, 0));
+            wheat = SEntMan.SpawnAttachedTo("WheatBushel", map.Local(0, 0));
             Assert.That(Hands.TryPickupAnyHand(hero, wheat, checkActionBlocker: false));
             Interaction.InteractUsing(hero, wheat, mortar, SEntMan.GetComponent<TransformComponent>(mortar).Coordinates, checkCanInteract: false, checkCanUse: false);
         });
@@ -109,7 +109,7 @@ public sealed class CFCookingTest : GameTest
         {
             bread = HeldEntity(hero);
             Assert.That(Hands.TryDrop(hero, bread, checkActionBlocker: false));
-            knife = SEntMan.SpawnEntity("KitchenKnife", map.Local(0, 0));
+            knife = SEntMan.SpawnAttachedTo("KitchenKnife", map.Local(0, 0));
             Assert.That(Hands.TryPickupAnyHand(hero, knife, checkActionBlocker: false));
             Interaction.InteractUsing(hero, knife, bread, SEntMan.GetComponent<TransformComponent>(bread).Coordinates, checkCanInteract: false, checkCanUse: false);
         });

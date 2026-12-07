@@ -70,7 +70,7 @@ public sealed partial class CFWildSpawnerSystem : EntitySystem
             if (!TryComp<MapGridComponent>(grid, out var gridComp))
                 continue;
 
-            var tiles = _maps.GetAllTilesEnumerator(grid, gridComp);
+            var tiles = _maps.GetAllTiles(grid, gridComp);
             while (tiles.MoveNext(out var tileRef))
             {
                 if (ent.Comp.Tiles.Contains(_tileDef[tileRef.Value.Tile.TypeId].ID))

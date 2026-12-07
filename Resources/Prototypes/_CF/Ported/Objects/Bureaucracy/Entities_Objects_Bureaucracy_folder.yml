@@ -20,20 +20,22 @@
   - type: Tag
     tags:
     - Folder
-  - type: StorageFill
-    contents:
-      - id: CFPaper
-        prob: 1
-      - id: CFPaper
-        prob: 1
-      - id: CFPaper
-        prob: 0.8
-      - id: CFPaper
-        prob: 0.6
-      - id: CFPaper
-        prob: 0.4
-      - id: CFPaper
-        prob: 0.2
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFPaper
+          prob: 1
+        - id: CFPaper
+          prob: 1
+        - id: CFPaper
+          prob: 0.8
+        - id: CFPaper
+          prob: 0.6
+        - id: CFPaper
+          prob: 0.4
+        - id: CFPaper
+          prob: 0.2
   - type: ContainerContainer
     containers:
       storagebase: !type:Container

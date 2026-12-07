@@ -1,14 +1,11 @@
 - type: playTimeTracker
-  id: JobCFAlpha
+  id: JobCFAdventurer
 
 - type: playTimeTracker
-  id: JobCFBeta
+  id: JobCFVillager
 
 - type: playTimeTracker
-  id: JobCFCharlie
-
-- type: playTimeTracker
-  id: JobCFDelta
+  id: JobCFVillain
 
 - type: playTimeTracker
   id: JobCFMerchant
@@ -19,41 +16,44 @@
 - type: playTimeTracker
   id: JobCFArcaneArtificer
 
+# Every Adventurer is in one party until the party menu exists (CFJoinsParty).
 - type: job
-  id: CFAlpha
-  name: cf-job-alpha
-  description: cf-job-alpha-desc
-  playTimeTracker: JobCFAlpha
+  id: CFAdventurer
+  name: cf-job-adventurer
+  description: cf-job-adventurer-desc
+  playTimeTracker: JobCFAdventurer
+  icon: JobIconPassenger
+  supervisors: job-supervisors-nobody
+  startingGear: CFCommonClothes
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: CFJoinsParty
+      party: Adventurers
+
+- type: job
+  id: CFVillager
+  name: cf-job-villager
+  description: cf-job-villager-desc
+  playTimeTracker: JobCFVillager
   icon: JobIconPassenger
   supervisors: job-supervisors-nobody
   startingGear: CFCommonClothes
 
+# The antagonist. Its faction is Villain (factions.yml), and it starts with the XP for level 5.
 - type: job
-  id: CFBeta
-  name: cf-job-beta
-  description: cf-job-beta-desc
-  playTimeTracker: JobCFBeta
+  id: CFVillain
+  name: cf-job-villain
+  description: cf-job-villain-desc
+  playTimeTracker: JobCFVillain
   icon: JobIconPassenger
   supervisors: job-supervisors-nobody
   startingGear: CFCommonClothes
-
-- type: job
-  id: CFCharlie
-  name: cf-job-charlie
-  description: cf-job-charlie-desc
-  playTimeTracker: JobCFCharlie
-  icon: JobIconPassenger
-  supervisors: job-supervisors-nobody
-  startingGear: CFCommonClothes
-
-- type: job
-  id: CFDelta
-  name: cf-job-delta
-  description: cf-job-delta-desc
-  playTimeTracker: JobCFDelta
-  icon: JobIconPassenger
-  supervisors: job-supervisors-nobody
-  startingGear: CFCommonClothes
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: CFStartingXp
+      xp: 4000
 
 - type: job
   id: CFMerchant
@@ -91,16 +91,21 @@
   name: cf-department-adventures
   weight: 20
   roles:
-  - CFAlpha
-  - CFBeta
-  - CFCharlie
-  - CFDelta
+  - CFAdventurer
 
 - type: cfJobGroup
-  id: CFNpc
-  name: cf-department-npc
+  id: CFTownfolk
+  name: cf-department-townfolk
   weight: 10
   roles:
+  - CFVillager
   - CFMerchant
   - CFArcaneResearcher
   - CFArcaneArtificer
+
+- type: cfJobGroup
+  id: CFAntagonists
+  name: cf-department-antagonists
+  weight: 5
+  roles:
+  - CFVillain

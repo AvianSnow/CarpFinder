@@ -69,8 +69,8 @@ public sealed class CFQuestBoardTest : GameTest
     /// <summary>A human holding a wallet with 10 gp in it.</summary>
     private EntityUid Human()
     {
-        var mob = SEntMan.SpawnEntity("CFQuestTestHuman", _map.Local(1, 0));
-        var wallet = SEntMan.SpawnEntity("CFWallet", _map.Local(1, 0));
+        var mob = SEntMan.SpawnAttachedTo("CFQuestTestHuman", _map.Local(1, 0));
+        var wallet = SEntMan.SpawnAttachedTo("CFWallet", _map.Local(1, 0));
         Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(mob, wallet));
         Coins.PayInto(wallet, mob, 1000);
         return mob;
@@ -82,14 +82,14 @@ public sealed class CFQuestBoardTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var uid = SEntMan.SpawnEntity("CFQuestTestBoard", _map.Local(0, 0));
+            var uid = SEntMan.SpawnAttachedTo("CFQuestTestBoard", _map.Local(0, 0));
             var board = new Entity<CFQuestBoardComponent>(uid, SEntMan.GetComponent<CFQuestBoardComponent>(uid));
             Assert.That(board.Comp.Quests, Has.Count.EqualTo(1), "The board posts a quest as it is placed.");
             var entry = board.Comp.Quests[0];
 
             var mob = Human();
             var other = Human();
-            var bars = SEntMan.SpawnEntity("CFIronBar5", _map.Local(1, 0));
+            var bars = SEntMan.SpawnAttachedTo("CFIronBar5", _map.Local(1, 0));
 
             Assert.That(Board.TryHandIn(board, mob, bars), Is.False, "Nothing counts before the quest is taken.");
             Assert.That(SEntMan.GetComponent<StackComponent>(bars).Count, Is.EqualTo(5));
@@ -108,11 +108,11 @@ public sealed class CFQuestBoardTest : GameTest
             Assert.That(entry.Delivered, Is.EqualTo(new[] { 3, 0 }));
             Assert.That(board.Comp.Quests, Does.Contain(entry), "The logs are still missing.");
 
-            var sack = SEntMan.SpawnEntity("CFSackFarming", _map.Local(1, 0));
+            var sack = SEntMan.SpawnAttachedTo("CFSackFarming", _map.Local(1, 0));
             var storage = SEntMan.System<SharedStorageSystem>();
             for (var i = 0; i < 2; i++)
             {
-                var log = SEntMan.SpawnEntity("CFWoodLog", _map.Local(1, 0));
+                var log = SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(1, 0));
                 Assert.That(storage.Insert(sack, log, out _, playSound: false));
             }
 
@@ -152,7 +152,7 @@ public sealed class CFQuestBoardTest : GameTest
                         if (item.Entities.Count == 0)
                             continue;
 
-                        var sample = SEntMan.SpawnEntity(item.Entities[0], _map.Local(1, 0));
+                        var sample = SEntMan.SpawnAttachedTo(item.Entities[0], _map.Local(1, 0));
                         Assert.That(board.Matches(item, sample), $"{quest.ID}: {item.Entities[0]} counts for it.");
                         var count = SEntMan.GetComponentOrNull<StackComponent>(sample)?.Count ?? 1;
                         worth += merchant.Worth(sample) / count * item.Amount;

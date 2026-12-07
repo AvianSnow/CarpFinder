@@ -1847,28 +1847,28 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -9.5,4.5
-- proto: CFSpawnPointAlpha
+- proto: CFSpawnPointAdventurer
   entities:
   - uid: 468
     components:
     - type: Transform
       parent: 2
       pos: -1.5,-0.5
-- proto: CFSpawnPointBeta
+- proto: CFSpawnPointVillager
   entities:
   - uid: 469
     components:
     - type: Transform
       parent: 2
       pos: 0.5,-0.5
-- proto: CFSpawnPointCharlie
+- proto: CFSpawnPointAdventurer
   entities:
   - uid: 470
     components:
     - type: Transform
       parent: 2
       pos: 2.5,-0.5
-- proto: CFSpawnPointDelta
+- proto: CFSpawnPointVillain
   entities:
   - uid: 471
     components:

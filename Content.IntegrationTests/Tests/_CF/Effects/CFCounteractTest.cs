@@ -35,9 +35,9 @@ public sealed class CFCounteractTest : GameTest
 
     private CFCounteractSystem Counteract => SEntMan.System<CFCounteractSystem>();
 
-    private EntityUid Mob() => SEntMan.SpawnEntity("CFCounteractTestCaster", _map.Local(0, 0));
+    private EntityUid Mob() => SEntMan.SpawnAttachedTo("CFCounteractTestCaster", _map.Local(0, 0));
 
-    private EntityUid Spell(string id) => SEntMan.SpawnEntity(id, MapCoordinates.Nullspace);
+    private EntityUid Spell(string id) => SEntMan.Spawn(id, MapCoordinates.Nullspace);
 
     [TestCase(CFDegree.CriticalSuccess, 1, 4, true)]
     [TestCase(CFDegree.CriticalSuccess, 1, 5, false)]

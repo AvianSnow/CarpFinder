@@ -48,9 +48,9 @@ public sealed class CFGOAPDecisionLogTest : CFGOAPLoggedTest
         await Server.WaitPost(() =>
         {
             var goap = SEntMan.System<CFGOAPSystem>();
-            var uid = SEntMan.SpawnEntity("CFGOAPTestBoss", map.Local(0, 0));
+            var uid = SEntMan.SpawnAttachedTo("CFGOAPTestBoss", map.Local(0, 0));
             var brain = SEntMan.GetComponent<CFGOAPComponent>(uid);
-            SEntMan.SpawnEntity("CFGOAPTestHero", map.Local(4, 0));
+            SEntMan.SpawnAttachedTo("CFGOAPTestHero", map.Local(4, 0));
 
             goap.Start((uid, brain));
             goap.Think((uid, brain));

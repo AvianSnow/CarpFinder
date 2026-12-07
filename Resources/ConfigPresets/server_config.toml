@@ -44,7 +44,7 @@ map_pool = "CFMapPool"
 defaultpreset = "Greenshift"
 fallbackpreset = "Greenshift"
 # CarpFinder: new characters prefer a CF adventurer job.
-new_character_jobs = "CFAlpha"
+new_character_jobs = "CFAdventurer"
 # CarpFinder end
 
 [ic]

@@ -13,8 +13,8 @@
           mapNameTemplate: "Z-level test"
         - type: StationJobs
           availableJobs:
-            CFAlpha: [ 0, 6 ]
-            CFBeta: [ 0, 6 ]
+            CFAdventurer: [ 0, 40 ]
+            CFVillager: [ -1, -1 ]
             CFMerchant: [ -1, -1 ]
         - type: CFStationZLevels
           mapsBelow:

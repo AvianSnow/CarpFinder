@@ -316,7 +316,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
 
         ent.Comp.NextPrint = _timing.CurTime + ent.Comp.PrintDelay;
 
-        var paper = Spawn(ent.Comp.Paper, Transform(ent).Coordinates);
+        var paper = SpawnAttachedTo(ent.Comp.Paper, Transform(ent).Coordinates);
         _metaData.SetEntityName(paper, Loc.GetString("cf-quest-paper-name", ("quest", Loc.GetString(quest.Name))));
         if (TryComp(paper, out PaperComponent? paperComp))
             _paper.SetContent((paper, paperComp), PaperText(quest, entry));

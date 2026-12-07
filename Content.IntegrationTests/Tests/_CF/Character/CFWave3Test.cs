@@ -45,7 +45,9 @@ public sealed class CFWave3Test : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFWave3Hero
@@ -53,6 +55,8 @@ public sealed class CFWave3Test : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFSpellInstant
@@ -66,7 +70,7 @@ public sealed class CFWave3Test : GameTest
 
     private EntityUid Hero(params string[] feats)
     {
-        var hero = SEntMan.SpawnEntity("CFWave3Hero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFWave3Hero", _map.Local(0, 0));
         foreach (var id in feats)
         {
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, Server.ProtoMan.Index<CFFeatPrototype>(id).Grants, $"feat:{id}");
@@ -90,8 +94,8 @@ public sealed class CFWave3Test : GameTest
     private int MostHealed(EntityUid hero)
     {
         var effects = SEntMan.System<CFEffectSystem>();
-        var spell = SEntMan.SpawnEntity("CFHeal", MapCoordinates.Nullspace);
-        var patient = SEntMan.SpawnEntity("CFWave3Hero", _map.Local(0, 0));
+        var spell = SEntMan.Spawn("CFHeal", MapCoordinates.Nullspace);
+        var patient = SEntMan.SpawnAttachedTo("CFWave3Hero", _map.Local(0, 0));
         var combat = SEntMan.GetComponent<CFCombatantComponent>(patient);
         var most = 0;
         for (var i = 0; i < 80; i++)
@@ -135,7 +139,7 @@ public sealed class CFWave3Test : GameTest
             int Watch(params string[] before)
             {
                 var caster = Hero();
-                var watcher = SEntMan.SpawnEntity("CFWave3Foe", _map.Local(1, 0));
+                var watcher = SEntMan.SpawnAttachedTo("CFWave3Foe", _map.Local(1, 0));
                 var options = SEntMan.GetComponent<CFCombatOptionsComponent>(watcher);
                 options.ReactiveStrike = true;
                 foreach (var id in before)
@@ -226,7 +230,7 @@ public sealed class CFWave3Test : GameTest
 
             CFExperienceComponent Spawned(CFCharacterBuildData build)
             {
-                var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+                var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
                 SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
                 return SEntMan.GetComponent<CFExperienceComponent>(hero);
             }

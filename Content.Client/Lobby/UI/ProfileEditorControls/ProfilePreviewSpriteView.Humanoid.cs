@@ -62,9 +62,10 @@ public sealed partial class ProfilePreviewSpriteView
 
             GiveDummyJobClothes(humanoid, job);
 
-            if (_prototypeManager.HasIndex<RoleLoadoutPrototype>(LoadoutSystem.GetJobPrototype(job.ID)))
+            var roleId = Content.Shared.CF.Shop.CFLoadouts.RoleFor(job.ID, _prototypeManager); // CarpFinder: every CF job shares one loadout
+            if (_prototypeManager.HasIndex<RoleLoadoutPrototype>(roleId))
             {
-                var loadout = humanoid.GetLoadoutOrDefault(LoadoutSystem.GetJobPrototype(job.ID), _playerManager.LocalSession, humanoid.Species, EntMan, _prototypeManager);
+                var loadout = humanoid.GetLoadoutOrDefault(roleId, _playerManager.LocalSession, humanoid.Species, EntMan, _prototypeManager);
                 GiveDummyLoadout(loadout);
             }
         }

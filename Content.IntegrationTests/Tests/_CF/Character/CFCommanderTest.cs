@@ -52,7 +52,9 @@ public sealed class CFCommanderTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFCommanderHero
@@ -68,6 +70,8 @@ public sealed class CFCommanderTest : GameTest
       Charisma: 0
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -82,7 +86,7 @@ public sealed class CFCommanderTest : GameTest
 
     private CFConditionSystem Conditions => SEntMan.System<CFConditionSystem>();
 
-    private EntityUid Spawn(string id = "CFCommanderHero", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFCommanderHero", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     /// <summary>A Commander with the banner in hand and the tactic or feat asked for.</summary>
     private EntityUid Commander(params string[] options)
@@ -98,7 +102,7 @@ public sealed class CFCommanderTest : GameTest
                 Features.Apply(hero, Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>(option)).Grants, option);
         }
 
-        var banner = SEntMan.SpawnEntity("CFCommanderBanner", _map.Local(0, 0));
+        var banner = SEntMan.SpawnAttachedTo("CFCommanderBanner", _map.Local(0, 0));
         Hands.TryPickupAnyHand(hero, banner, animate: false);
         return hero;
     }

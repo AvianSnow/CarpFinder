@@ -208,7 +208,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
         var crushed = new List<EntityUid>();
         foreach (var index in under)
         {
-            var anchored = _maps.GetAnchoredEntitiesEnumerator(map, ground, index);
+            var anchored = _maps.GetAnchoredEntities(map, ground, index);
             while (anchored.MoveNext(out var uid))
             {
                 crushed.Add(uid.Value);

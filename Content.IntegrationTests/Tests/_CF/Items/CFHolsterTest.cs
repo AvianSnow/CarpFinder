@@ -60,10 +60,10 @@ public sealed class CFHolsterTest : GameTest
             var encumbrance = SEntMan.System<CFEncumbranceSystem>();
             var inventory = SEntMan.System<InventorySystem>();
             var hands = SEntMan.System<SharedHandsSystem>();
-            var mob = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
 
             // A longsword is 1 Bulk, so 10 tenths.
-            var sword = SEntMan.SpawnEntity("CFLongsword", map.Local(0, 0));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", map.Local(0, 0));
             Assert.That(hands.TryPickupAnyHand(mob, sword, checkActionBlocker: false));
             held = encumbrance.CarriedTenths(mob);
 
@@ -75,13 +75,13 @@ public sealed class CFHolsterTest : GameTest
             back = encumbrance.CarriedTenths(mob);
             SEntMan.DeleteEntity(sword);
 
-            var wooden = SEntMan.SpawnEntity("CFWoodenShield", map.Local(0, 0));
+            var wooden = SEntMan.SpawnAttachedTo("CFWoodenShield", map.Local(0, 0));
             Assert.That(inventory.TryEquip(mob, wooden, "back", force: true));
             shield = encumbrance.CarriedTenths(mob) * 2 - encumbrance.ItemTenths(wooden);
             SEntMan.DeleteEntity(wooden);
 
             // Light: 1 tenth, which stays 1 rather than weighing nothing.
-            var knife = SEntMan.SpawnEntity("CFDagger", map.Local(0, 0));
+            var knife = SEntMan.SpawnAttachedTo("CFDagger", map.Local(0, 0));
             Assert.That(inventory.TryEquip(mob, knife, "belt", force: true));
             dagger = encumbrance.CarriedTenths(mob);
         });

@@ -54,7 +54,9 @@ public sealed class CFWitchTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFWitchTestHero
@@ -62,6 +64,8 @@ public sealed class CFWitchTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -70,7 +74,7 @@ public sealed class CFWitchTest : GameTest
 
     private EntityUid Spawn(string id = "CFWitchTestHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private bool HasAction(EntityUid hero, string id)
@@ -136,7 +140,7 @@ public sealed class CFWitchTest : GameTest
         var tradition = CFSpellTradition.Occult;
         await Server.WaitPost(() =>
         {
-            var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             var build = new CFCharacterBuildData { Class = "Witch" };
             build.ClassChoices.Add("PatronFaithsFlamekeeper");
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCFBuild(build));
@@ -288,7 +292,7 @@ public sealed class CFWitchTest : GameTest
         bool ready = false, spent = false, after = true;
         await Server.WaitPost(() =>
         {
-            var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             var build = new CFCharacterBuildData { Class = "Witch" };
             build.ClassChoices.Add("PatronStarlessShadow");
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCFBuild(build));
@@ -321,7 +325,7 @@ public sealed class CFWitchTest : GameTest
 
             // Restored Spirit: 2 plus half the Witch's level, and the hero is level 4.
             var (flame, _) = WitchWithFamiliar("PatronFaithsFlamekeeper");
-            var hex = SEntMan.SpawnEntity("CFEvilEye", MapCoordinates.Nullspace);
+            var hex = SEntMan.Spawn("CFEvilEye", MapCoordinates.Nullspace);
             var cast = new CFSpellCastEvent(hex);
             SEntMan.EventBus.RaiseLocalEvent(flame, ref cast);
             tempHp = SEntMan.GetComponent<CFCombatantComponent>(flame).TemporaryHp;

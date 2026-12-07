@@ -52,7 +52,9 @@ public sealed class CFAncestryFeatActionTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFFeatActionHero
@@ -65,13 +67,15 @@ public sealed class CFAncestryFeatActionTest : GameTest
       Strength: 0
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
 
     private SharedActionsSystem Actions => SEntMan.System<SharedActionsSystem>();
 
-    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id, int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Hero(string feat)
     {

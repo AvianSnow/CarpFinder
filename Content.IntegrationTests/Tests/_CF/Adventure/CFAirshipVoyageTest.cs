@@ -433,7 +433,7 @@ public sealed class CFAirshipVoyageTest : GameTest
             // Off the airship, on the ground of the adventure, then up one floor as stairs or a ladder would take it.
             var hull = SEntMan.GetComponent<TransformComponent>(airship);
             var ground = new EntityCoordinates(comp.Planet!.Value, SEntMan.System<SharedTransformSystem>().GetWorldPosition(hull) + new Vector2(0f, 20f));
-            climber = SEntMan.SpawnEntity("MobHuman", ground);
+            climber = SEntMan.SpawnAttachedTo("MobHuman", ground);
             Assert.That(zLevels.TryMove(climber, 1), "A creature on the ground can move up a floor.");
         });
 

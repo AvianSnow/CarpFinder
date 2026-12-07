@@ -27,6 +27,7 @@ public sealed partial class CFTrapLayerSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private CFFactionSystem _factions = default!;
+    [Dependency] private Content.Shared.CF.Party.CFPartySystem _party = default!;
 
     /// <summary>The tile next to the creature in this direction, if a trap can go there.</summary>
     /// <param name="spacing">No armed hazard may be this near, in tiles.</param>
@@ -82,6 +83,10 @@ public sealed partial class CFTrapLayerSystem : EntitySystem
         var trap = SpawnAtPosition(ent.Comp.Trap, spot);
         if (TryComp(ent, out CFFactionComponent? faction))
             _factions.SetFaction(trap, faction.Faction);
+
+        // Its builder's party never sets it off either.
+        if (_party.PartyOf(ent) is { Length: > 0 } party)
+            _party.Join(trap, party);
 
         ent.Comp.Charges--;
         ent.Comp.NextLay = _timing.CurTime + ent.Comp.Cooldown;

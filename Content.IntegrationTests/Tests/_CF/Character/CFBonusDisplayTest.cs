@@ -52,7 +52,7 @@ public sealed class CFBonusDisplayTest : GameTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("CFDisplayHero", _map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("CFDisplayHero", _map.Local(0, 0));
             var bonuses = SEntMan.System<CFBonusSystem>();
             bonuses.AddBonus(hero, CFBonusStat.ArmorClass, CFBonusType.Circumstance, 2, 1f);
             bonuses.AddPermanentBonus(hero, CFBonusStat.Will, CFBonusType.Status, 1, "Fear", null);
@@ -81,7 +81,7 @@ public sealed class CFBonusDisplayTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFDisplayHero", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFDisplayHero", _map.Local(0, 0));
             var conditions = SEntMan.System<CFConditionSystem>();
             var bonuses = SEntMan.System<CFBonusSystem>();
             var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
@@ -158,7 +158,7 @@ public sealed class CFBonusDisplayTest : GameTest
         EntityUid hero = default;
         await Server.WaitAssertion(() =>
         {
-            hero = SEntMan.SpawnEntity("CFDisplayHero", _map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("CFDisplayHero", _map.Local(0, 0));
             SEntMan.System<CFConditionSystem>().ApplyCondition(hero, CFConditionKind.Sickened, 2, 1f, hero, 0);
             Assert.That(SEntMan.GetComponent<CFConditionComponent>(hero).SickenedValue, Is.EqualTo(2));
         });

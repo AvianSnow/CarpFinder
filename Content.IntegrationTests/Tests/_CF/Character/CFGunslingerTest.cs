@@ -60,7 +60,9 @@ public sealed class CFGunslingerTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFGunslingerTestHero
@@ -68,6 +70,8 @@ public sealed class CFGunslingerTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFGunslingerTestFoe
@@ -84,7 +88,7 @@ public sealed class CFGunslingerTest : GameTest
 
     private EntityUid Spawn(string id, int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private SharedHandsSystem Hands => SEntMan.System<SharedHandsSystem>();
@@ -362,7 +366,7 @@ public sealed class CFGunslingerTest : GameTest
         {
             var hero = Spawn("CFGunslingerTestHero", 1);
             var locks = SEntMan.System<CFLockSystem>();
-            var door = SEntMan.SpawnEntity("CFWoodDoorLocked", _map.Local(0, 0));
+            var door = SEntMan.SpawnAttachedTo("CFWoodDoorLocked", _map.Local(0, 0));
             var comp = SEntMan.GetComponent<CFLockComponent>(door);
             locks.TryBlast((door, comp), hero, -500);
             penalty = comp.BlastPenalty;

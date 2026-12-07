@@ -71,7 +71,7 @@ public sealed class CFStanceTest : GameTest
 
     private EntityUid Hero()
     {
-        return SEntMan.SpawnEntity("CFStanceTestHero", _map.Local(0, 0));
+        return SEntMan.SpawnAttachedTo("CFStanceTestHero", _map.Local(0, 0));
     }
 
     private Entity<ActionComponent> Grant(EntityUid hero, string id)
@@ -104,7 +104,7 @@ public sealed class CFStanceTest : GameTest
 
     private void Wear(EntityUid hero, string id)
     {
-        var item = SEntMan.SpawnEntity(id, _map.Local(0, 0));
+        var item = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
         SEntMan.System<InventorySystem>().TryEquip(hero, item, "outerClothing", silent: true, force: true);
     }
 
@@ -209,11 +209,11 @@ public sealed class CFStanceTest : GameTest
         var afterArmor = true;
         await Server.WaitPost(() =>
         {
-            var wearer = SEntMan.SpawnEntity("CFStanceTestHero", _map.Local(1, 0));
+            var wearer = SEntMan.SpawnAttachedTo("CFStanceTestHero", _map.Local(1, 0));
             Wear(wearer, "CFLeatherArmor");
             armored = CanUse(wearer, Grant(wearer, Tiger));
 
-            var dressed = SEntMan.SpawnEntity("CFStanceTestHero", _map.Local(1, 0));
+            var dressed = SEntMan.SpawnAttachedTo("CFStanceTestHero", _map.Local(1, 0));
             Wear(dressed, "CFStanceTestClothes");
             clothed = CanUse(dressed, Grant(dressed, Tiger));
 
@@ -305,8 +305,8 @@ public sealed class CFStanceTest : GameTest
         await Server.WaitPost(() =>
         {
             var hero = Hero();
-            var target = SEntMan.SpawnEntity("CFTrainingDummy", _map.Local(1, 0));
-            var dagger = SEntMan.SpawnEntity("CFDagger", _map.Local(0, 0));
+            var target = SEntMan.SpawnAttachedTo("CFTrainingDummy", _map.Local(1, 0));
+            var dagger = SEntMan.SpawnAttachedTo("CFDagger", _map.Local(0, 0));
             var strikes = SEntMan.System<CFStrikeSystem>();
             var blocker = SEntMan.System<ActionBlockerSystem>();
             Use(hero, Grant(hero, stance));
@@ -371,14 +371,14 @@ public sealed class CFStanceTest : GameTest
             var action = Grant(hero, "CFActPointBlank");
             withoutBow = Use(hero, action);
 
-            hands.TryPickupAnyHand(hero, SEntMan.SpawnEntity("CFShortbow", _map.Local(0, 0)), checkActionBlocker: false);
+            hands.TryPickupAnyHand(hero, SEntMan.SpawnAttachedTo("CFShortbow", _map.Local(0, 0)), checkActionBlocker: false);
             Use(hero, action);
             inStance = Stances.Current(hero) is { PointBlank: true };
             Use(hero, action);
             after = Stances.Current(hero) != null;
 
             var archer = Hero();
-            var bow = SEntMan.SpawnEntity("CFShortbow", _map.Local(0, 0));
+            var bow = SEntMan.SpawnAttachedTo("CFShortbow", _map.Local(0, 0));
             hands.TryPickupAnyHand(archer, bow, checkActionBlocker: false);
             Use(archer, Grant(archer, "CFActPointBlank"));
             hands.TryDrop(archer, bow, checkActionBlocker: false);
@@ -405,7 +405,7 @@ public sealed class CFStanceTest : GameTest
         await Server.WaitPost(() =>
         {
             hero = Hero();
-            var target = SEntMan.SpawnEntity("CFTrainingDummy", _map.Local(1, 0));
+            var target = SEntMan.SpawnAttachedTo("CFTrainingDummy", _map.Local(1, 0));
             var flurry = Grant(hero, "CFActFlurry");
             charge = Grant(hero, "CFActSuddenCharge");
             first = Use(hero, flurry, new CFActivityTargetEvent { Target = target });
