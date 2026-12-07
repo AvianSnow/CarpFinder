@@ -59,7 +59,7 @@ see_own_notes = false
 # So someone who is not an admin can join, since technically the server is at 9/10 players.
 admins_count_for_max_players = false
 # Should admins be displayed on the player count? Just subtracts active admins from the player count. This is hub rule safe.
-admins_count_in_playercount = false
+admins_count_in_playercount = true
 
 [server]
 # Change this to have the changelog and rules "last seen" date stored separately from other servers.
