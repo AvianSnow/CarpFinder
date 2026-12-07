@@ -29,7 +29,7 @@ public sealed partial class CFIslandCliffsSystem : EntitySystem
     public int Build(Entity<MapGridComponent> grid, CFIslandCliffsComponent cliffs)
     {
         var island = new HashSet<Vector2i>();
-        var tiles = _maps.GetAllTilesEnumerator(grid, grid.Comp);
+        var tiles = _maps.GetAllTiles(grid, grid.Comp);
         while (tiles.MoveNext(out var tile))
         {
             island.Add(tile.Value.GridIndices);

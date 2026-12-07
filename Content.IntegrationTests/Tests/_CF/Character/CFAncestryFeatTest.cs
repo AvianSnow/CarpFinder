@@ -62,7 +62,7 @@ public sealed class CFAncestryFeatTest : GameTest
 
     private EntityUid Hero(params string[] feats)
     {
-        var hero = SEntMan.SpawnEntity("CFAncestryFeatHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFAncestryFeatHero", _map.Local(0, 0));
         foreach (var id in feats)
         {
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, Server.ProtoMan.Index<CFFeatPrototype>(id).Grants, $"feat:{id}");
@@ -153,8 +153,8 @@ public sealed class CFAncestryFeatTest : GameTest
             // A creature with no class counts as trained in everything, so this has to be a class without martial weapons.
             combat.ClassId = "Wizard";
             plain.ClassId = "Wizard";
-            weapons.TryStats(SEntMan.SpawnEntity("CFBattleAxe", _map.Local(0, 0)), out var axe);
-            weapons.TryStats(SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0)), out var sword);
+            weapons.TryStats(SEntMan.SpawnAttachedTo("CFBattleAxe", _map.Local(0, 0)), out var axe);
+            weapons.TryStats(SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0)), out var sword);
             familiar = weapons.Rank(combat, axe);
             other = weapons.Rank(combat, sword);
             withoutFeat = weapons.Rank(plain, axe);
@@ -178,7 +178,7 @@ public sealed class CFAncestryFeatTest : GameTest
         {
             spell = Save(Hero("CFOrcSuperstition"), CFDefenseType.Will, CFDegree.Failure, modifier: 4, dc: 15, trait: "Magical");
             mundane = Save(Hero("CFOrcSuperstition"), CFDefenseType.Will, CFDegree.Failure, modifier: 4, dc: 15, trait: "Poison");
-            var action = SEntMan.SpawnEntity("CFAcidSplash", MapCoordinates.Nullspace);
+            var action = SEntMan.Spawn("CFAcidSplash", MapCoordinates.Nullspace);
             spellHasTrait = SEntMan.System<CFEffectSystem>().SourceTraits(action).Contains("Magical");
         });
 
@@ -264,7 +264,7 @@ public sealed class CFAncestryFeatTest : GameTest
             var armor = SEntMan.System<CFArmorSystem>();
             int Penalty(EntityUid hero)
             {
-                var plate = SEntMan.SpawnEntity("CFAncestryFeatTestPlate", _map.Local(0, 0));
+                var plate = SEntMan.SpawnAttachedTo("CFAncestryFeatTestPlate", _map.Local(0, 0));
                 SEntMan.System<InventorySystem>().TryEquip(hero, plate, "outerClothing", silent: true, force: true);
                 return armor.SpeedPenalty(hero);
             }
@@ -291,7 +291,7 @@ public sealed class CFAncestryFeatTest : GameTest
         await Server.WaitPost(() =>
         {
             var species = Server.ProtoMan.Index<CFAncestryPrototype>(ancestry).Species;
-            var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies(species).WithCFBuild(new CFCharacterBuildData()));
             stats = SEntMan.System<CFStrikeSystem>().UnarmedStats(hero);
         });

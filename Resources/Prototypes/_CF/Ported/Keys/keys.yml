@@ -431,89 +431,107 @@
   id: CFKeyRingInnkeeper
   suffix: Innkeeper
   components:
-  - type: StorageFill
-    contents:
-    - id: CFKeyTavernHall
-    - id: CFKeyTavernStaff
-    - id: CFKeyTavernDorms1
-    - id: CFKeyTavernDorms2
-    - id: CFKeyTavernDorms3
-    - id: CFKeyTavernDorms4
-    - id: CFKeyTavernDorms5
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyTavernHall
+        - id: CFKeyTavernStaff
+        - id: CFKeyTavernDorms1
+        - id: CFKeyTavernDorms2
+        - id: CFKeyTavernDorms3
+        - id: CFKeyTavernDorms4
+        - id: CFKeyTavernDorms5
 
 - type: entity
   parent: CFBaseKeyRing
   id: CFKeyRingBlacksmith
   suffix: Blacksmith
   components:
-  - type: StorageFill
-    contents:
-    - id: CFKeyBlacksmith1
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyBlacksmith1
 
 - type: entity
   parent: CFBaseKeyRing
   id: CFKeyRingPersonalHouse
   suffix: Personal House
   components:
-  - type: StorageFill
-    contents:
-    - id: CFKeyPersonalHouse1
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyPersonalHouse1
 
 - type: entity
   parent: CFBaseKeyRing
   id: CFKeyRingAlchemist
   suffix: Alchemist
   components:
-  - type: StorageFill
-    contents:
-    - id: CFKeyAlchemy1
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyAlchemy1
 
 - type: entity
   parent: CFBaseKeyRing
   id: CFKeyRingMerchant
   suffix: Merchant
   components:
-  - type: StorageFill
-    contents:
-    - id: CFKeyMerchantShopPublic
-    - id: CFKeyMerchantShop1
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyMerchantShopPublic
+        - id: CFKeyMerchantShop1
 
 - type: entity
   parent: CFBaseKeyRing
   id: CFKeyRingGuard
   suffix: Guardian
   components:
-  - type: StorageFill
-    contents:
-    - id: CFKeyCityGate
-    - id: CFKeyGuardBarracks
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyCityGate
+        - id: CFKeyGuardBarracks
 
 - type: entity
   parent: CFBaseKeyRing
   id: CFKeyRingGuardCommander
   suffix: Guard Commander
   components:
-  - type: StorageFill
-    contents:
-    - id: CFKeyCityGate
-    - id: CFKeyGuardBarracks
-    - id: CFKeyGuardCommander
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyCityGate
+        - id: CFKeyGuardBarracks
+        - id: CFKeyGuardCommander
 
 - type: entity
   parent: CFBaseKeyRing
   id: CFKeyRingGuildmaster
   suffix: Guildmaster
   components:
-  - type: StorageFill
-    contents:
-    - id: CFKeyGuildmaster
-    - id: CFKeyAdventureGuild
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyGuildmaster
+        - id: CFKeyAdventureGuild
 
 - type: entity
   parent: CFBaseKeyRing
   id: CFKeyRingGuildworker
   suffix: Guildworker
   components:
-  - type: StorageFill
-    contents:
-    - id: CFKeyAdventureGuild
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyAdventureGuild

@@ -53,8 +53,8 @@ public sealed class CFBattleFormTest : GameTest
         var castsInForm = true;
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("CFBattleFormTestHero", _map.Local(0, 0));
-            var action = SEntMan.SpawnEntity("CFAnimalForm", MapCoordinates.Nullspace);
+            hero = SEntMan.SpawnAttachedTo("CFBattleFormTestHero", _map.Local(0, 0));
+            var action = SEntMan.Spawn("CFAnimalForm", MapCoordinates.Nullspace);
             var pick = new CFModeImmediateCastEvent(hero, 2);
             SEntMan.EventBus.RaiseLocalEvent(action, ref pick);
             picked = pick.Success;
@@ -94,7 +94,7 @@ public sealed class CFBattleFormTest : GameTest
 
     private EntityUid Druid(int level)
     {
-        var hero = SEntMan.SpawnEntity("CFBattleFormTestHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFBattleFormTestHero", _map.Local(0, 0));
         SEntMan.GetComponent<CFCombatantComponent>(hero).Level = level;
         var order = Server.ProtoMan.Index(new ProtoId<CFClassChoicePrototype>("OrderUntamed"));
         SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, order.Grants, "choice:OrderUntamed");
@@ -142,7 +142,7 @@ public sealed class CFBattleFormTest : GameTest
             ac = SEntMan.GetComponent<CFCombatantComponent>(hero).ArmorClass;
             lasts = SEntMan.GetComponent<CFBattleFormComponent>(hero).Until - SGameTiming.CurTime;
             weak = bonuses.ModifyDamage(hero, "Slashing", 10);
-            var target = SEntMan.SpawnEntity("CFBattleFormTestHero", _map.Local(1, 0));
+            var target = SEntMan.SpawnAttachedTo("CFBattleFormTestHero", _map.Local(1, 0));
             canAttack = SEntMan.System<ActionBlockerSystem>().CanAttack(hero, target, (hero, SEntMan.GetComponent<MeleeWeaponComponent>(hero)));
 
             var dismiss = Action(hero, "CFActDismissForm");

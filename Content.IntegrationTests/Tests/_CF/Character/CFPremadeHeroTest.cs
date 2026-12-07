@@ -112,14 +112,14 @@ public sealed class CFPremadeHeroTest : GameTest
             Check(build.Languages.Count == CFLanguageRules.PickCount(mods),
                 $"{build.Languages.Count} languages for {CFLanguageRules.PickCount(mods)} slots");
 
-            var role = LoadoutSystem.GetJobPrototype(hero.Job);
+            var role = CFLoadouts.Role;
             var owned = saved.Loadouts.TryGetValue(role, out var loadout)
                 ? loadout.SelectedLoadouts.Values.SelectMany(picks => picks).Select(pick => pick.Prototype.Id).ToList()
                 : new List<string>();
             foreach (var gear in hero.Gear.Where(gear => !owned.Contains(gear.Id)))
                 Check(false, $"gear not bought: {gear}");
 
-            var left = CFCoins.Remaining(saved, hero.Job, prototypes);
+            var left = CFCoins.Remaining(saved, prototypes);
             Check(left >= 0, $"the gear costs {-left} copper more than the starting coin");
 
             var markings = saved.Appearance.Markings.Values.SelectMany(layers => layers.Values).SelectMany(list => list).ToList();

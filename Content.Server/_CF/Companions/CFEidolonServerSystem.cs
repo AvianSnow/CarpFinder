@@ -59,7 +59,7 @@ public sealed partial class CFEidolonServerSystem : EntitySystem
             return false;
         }
 
-        var eidolon = Spawn(EidolonPrototype, Transform(summoner).Coordinates.Offset(new Vector2(1f, 0f)));
+        var eidolon = SpawnAttachedTo(EidolonPrototype, Transform(summoner).Coordinates.Offset(new Vector2(1f, 0f)));
         _companions.Bind(summoner, eidolon);
         link.Eidolon = eidolon;
         link.SharedHp = combat.CurrentHp;

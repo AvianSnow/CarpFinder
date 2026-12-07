@@ -219,7 +219,7 @@ public sealed class CFGrantTest : GameTest
 
     private EntityUid Spawn(string id, int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private void Grant(EntityUid mob, string feat)
@@ -249,7 +249,7 @@ public sealed class CFGrantTest : GameTest
 
     private EntityUid Build(string classId, int x)
     {
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(x, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(x, 0));
         var build = new CFCharacterBuildData { Class = classId };
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
         return hero;
@@ -303,7 +303,7 @@ public sealed class CFGrantTest : GameTest
         {
             var background = Server.ProtoMan.EnumeratePrototypes<CFBackgroundPrototype>()
                 .First(proto => proto.SkillFeats.Any(feat => feat.Id == "CFBattleMedicine"));
-            var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             var build = new CFCharacterBuildData { Background = background.ID };
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
 

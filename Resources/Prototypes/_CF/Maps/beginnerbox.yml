@@ -12,7 +12,6 @@
           mapNameTemplate: "Beginner Box"
         - type: StationJobs
           availableJobs:
-            CFAlpha: [ 0, 6 ]
-            CFBeta: [ 0, 6 ]
-            CFCharlie: [ 0, 6 ]
-            CFDelta: [ 0, 6 ]
+            CFAdventurer: [ 0, 40 ]
+            CFVillager: [ -1, -1 ]
+            CFVillain: [ 0, 1 ]

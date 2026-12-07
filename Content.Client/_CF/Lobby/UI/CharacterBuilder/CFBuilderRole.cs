@@ -1,5 +1,5 @@
 using Content.Shared.CF.Preferences;
-using Content.Shared.Clothing;
+using Content.Shared.CF.Shop;
 using Content.Shared.GameTicking;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
@@ -9,12 +9,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.CF.Lobby.UI.CharacterBuilder;
 
-/// <summary>The role loadout the character builder is editing for the preferred or overridden job.</summary>
+/// <summary>The one role loadout the character builder edits: every job shares it (<see cref="CFLoadouts"/>).</summary>
 public static class CFBuilderRole
 {
     public static bool TryGet(
         HumanoidCharacterProfile profile,
-        JobPrototype? jobOverride,
         ICommonSession? session,
         IPrototypeManager prototypes,
         out RoleLoadoutPrototype roleProto,
@@ -25,8 +24,7 @@ public static class CFBuilderRole
         if (session == null)
             return false;
 
-        var job = jobOverride ?? PreferredJob(profile, prototypes);
-        var roleId = LoadoutSystem.GetJobPrototype(job.ID);
+        var roleId = CFLoadouts.Role;
         if (!prototypes.TryIndex<RoleLoadoutPrototype>(roleId, out var resolved) || resolved == null)
             return false;
 

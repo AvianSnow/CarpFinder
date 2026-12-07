@@ -1,5 +1,5 @@
 using System.Linq;
-using Content.Shared.Clothing;
+using Content.Shared.CF.Shop;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Preferences;
@@ -22,7 +22,7 @@ public static class CFPremadeHeroes
     }
 
     /// <summary>
-    /// A new profile for the hero: body, build, the job at High and the gear bought for it. The caller saves it into a free
+    /// A new profile for the hero: body, build, the job at High and the gear bought. The caller saves it into a free
     /// slot, which validates it as it does every profile.
     /// </summary>
     public static HumanoidCharacterProfile CreateProfile(
@@ -50,7 +50,7 @@ public static class CFPremadeHeroes
         if (hero.FlavorText is { } flavor)
             profile = profile.WithFlavorText(Loc.GetString(flavor));
 
-        var roleId = LoadoutSystem.GetJobPrototype(hero.Job);
+        var roleId = CFLoadouts.Role;
         if (!prototypes.TryIndex<RoleLoadoutPrototype>(roleId, out var roleProto))
             return profile;
 

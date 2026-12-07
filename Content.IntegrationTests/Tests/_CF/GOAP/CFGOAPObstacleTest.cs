@@ -50,6 +50,8 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: MobHuman
@@ -63,7 +65,9 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: [ CFWoodenDoorWindowed, CFLockSimple ]
@@ -82,12 +86,12 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
 
     private Entity<CFGOAPComponent> Boss(int strength = Extreme, string profile = "Default")
     {
-        var boss = SEntMan.SpawnEntity("CFObstacleTestBoss", _map.Local(0, 0));
+        var boss = SEntMan.SpawnAttachedTo("CFObstacleTestBoss", _map.Local(0, 0));
         SEntMan.GetComponent<CFAbilityScoreComponent>(boss).AbilityModifiers[CFAbility.Strength] = strength;
         var goap = SEntMan.GetComponent<CFGOAPComponent>(boss);
         goap.Profile = profile;
 
-        var sword = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
+        var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
         Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(boss, sword, checkActionBlocker: false));
         Goap.Start((boss, goap));
         return (boss, goap);
@@ -96,8 +100,8 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
     /// <summary>A hero sealed in by walls, except for <paramref name="gate"/> on the side facing the boss.</summary>
     private (EntityUid Hero, EntityUid Gate) Room(string gate)
     {
-        var hero = SEntMan.SpawnEntity("CFObstacleTestHero", _map.Local(HeroX, 0));
-        var gateUid = SEntMan.SpawnEntity(gate, _map.Local(HeroX - 1, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFObstacleTestHero", _map.Local(HeroX, 0));
+        var gateUid = SEntMan.SpawnAttachedTo(gate, _map.Local(HeroX - 1, 0));
         for (var x = HeroX - 1; x <= HeroX + 1; x++)
         {
             for (var y = -1; y <= 1; y++)
@@ -105,7 +109,7 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
                 var isGate = x == HeroX - 1 && y == 0;
                 var isHero = x == HeroX && y == 0;
                 if (!isGate && !isHero)
-                    SEntMan.SpawnEntity("WallSolid", _map.Local(x, y));
+                    SEntMan.SpawnAttachedTo("WallSolid", _map.Local(x, y));
             }
         }
 
@@ -137,7 +141,7 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
         await Server.WaitPost(() =>
         {
             (hero, _) = Room("CFWoodenDoor");
-            SEntMan.SpawnEntity("CFInvestigationNode", _map.Local(HeroX, 0));
+            SEntMan.SpawnAttachedTo("CFInvestigationNode", _map.Local(HeroX, 0));
             var boss = Boss();
             boss.Comp.Lkp = SEntMan.System<SharedTransformSystem>().GetMapCoordinates(hero);
             Wake(boss);
@@ -167,13 +171,13 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
             var tile = SEntMan.System<SharedMapSystem>().CoordinatesToTile(_map.Grid, grid, _map.Local(2, 0));
             var goal = SEntMan.System<SharedTransformSystem>().ToMapCoordinates(_map.Local(4, 0)).Position;
 
-            var grille = SEntMan.SpawnEntity("Grille", _map.Local(2, 0));
+            var grille = SEntMan.SpawnAttachedTo("Grille", _map.Local(2, 0));
             var field = new CFGOAPFlowField();
             steering.BuildField(boss, field, goal);
             Assert.That(field.Arrows.ContainsKey(tile), Is.False, "No arrow stands on the grille.");
 
             SEntMan.DeleteEntity(grille);
-            SEntMan.SpawnEntity("Window", _map.Local(2, 0));
+            SEntMan.SpawnAttachedTo("Window", _map.Local(2, 0));
             field = new CFGOAPFlowField();
             steering.BuildField(boss, field, goal);
             Assert.That(field.Arrows.ContainsKey(tile), "Glass it can break is only slow.");
@@ -208,7 +212,7 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
         await Server.WaitAssertion(() =>
         {
             var boss = Boss();
-            SEntMan.SpawnEntity("TableCard", _map.Local(2, 0));
+            SEntMan.SpawnAttachedTo("TableCard", _map.Local(2, 0));
             var transform = SEntMan.System<SharedTransformSystem>();
             var steering = SEntMan.System<CFGOAPSteeringSystem>();
 
@@ -278,9 +282,9 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("CFObstacleTestHero", _map.Local(0, 0));
-            var frame = SEntMan.SpawnEntity("CFWindowWoodenBroken", _map.Local(1, 0));
-            SEntMan.SpawnEntity("WallSolid", _map.Local(2, 0));
+            hero = SEntMan.SpawnAttachedTo("CFObstacleTestHero", _map.Local(0, 0));
+            var frame = SEntMan.SpawnAttachedTo("CFWindowWoodenBroken", _map.Local(1, 0));
+            SEntMan.SpawnAttachedTo("WallSolid", _map.Local(2, 0));
             SEntMan.System<ClimbSystem>().Climb(hero, hero, frame);
         });
 
@@ -299,8 +303,8 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            hero = SEntMan.SpawnEntity("CFObstacleTestHero", _map.Local(0, 0));
-            SEntMan.SpawnEntity("CFWindowWoodenBroken", _map.Local(1, 0));
+            hero = SEntMan.SpawnAttachedTo("CFObstacleTestHero", _map.Local(0, 0));
+            SEntMan.SpawnAttachedTo("CFWindowWoodenBroken", _map.Local(1, 0));
             SEntMan.System<CFConditionSystem>().KnockProne(hero);
         });
 
@@ -387,7 +391,7 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
         await Server.WaitPost(() =>
         {
             (_, window) = Room("CFWindowWooden");
-            var uid = SEntMan.SpawnEntity("CFEncounterSpawner", _map.Local(1, 0));
+            var uid = SEntMan.SpawnAttachedTo("CFEncounterSpawner", _map.Local(1, 0));
             var spawner = SEntMan.GetComponent<CFGOAPEncounterSpawnerComponent>(uid);
             SEntMan.System<CFGOAPEncounterSystem>().Spawn((uid, spawner));
             foreach (var member in spawner.Members)

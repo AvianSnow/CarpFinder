@@ -107,7 +107,7 @@ public sealed class CFMonsterGhostRoleTest : GameTest
         var session = Pair.Player!;
 
         EntityUid mob = default;
-        await Server.WaitPost(() => mob = SEntMan.SpawnEntity(id, _map.Local(0, 0)));
+        await Server.WaitPost(() => mob = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0)));
         await Pair.RunTicksSync(30);
 
         var identifier = SEntMan.GetComponent<GhostRoleComponent>(mob).Identifier;
@@ -160,7 +160,7 @@ public sealed class CFMonsterGhostRoleTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
 
         EntityUid mob = default;
-        await Server.WaitPost(() => mob = SEntMan.SpawnEntity("CFMobGiantRat", _map.Local(0, 0)));
+        await Server.WaitPost(() => mob = SEntMan.SpawnAttachedTo("CFMobGiantRat", _map.Local(0, 0)));
         await Pair.RunTicksSync(5);
 
         var identifier = SEntMan.GetComponent<GhostRoleComponent>(mob).Identifier;

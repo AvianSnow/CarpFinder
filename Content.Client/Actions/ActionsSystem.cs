@@ -395,12 +395,14 @@ namespace Content.Client.Actions
             var action = args.Action;
             var user = args.User;
 
-            if (!ValidateEntityTarget(user, entity, ent))
+            // CarpFinder: a worn item or the floor was clicked beside the outlined creature, or a creature the spell
+            // cannot be cast on, such as a friend in the way of a harmful one.
+            if (!ValidateEntityTarget(user, entity, ent) || !_spellTargeting.Allowed(uid, user, entity))
             {
-                // CarpFinder: a worn item or the floor was clicked beside the outlined creature.
                 _spellTargeting.TryUseOutlinedCreature(ent, ref args);
                 return;
             }
+            // CarpFinder end
 
             if (action.ClientExclusive)
             {

@@ -128,7 +128,7 @@ public sealed partial class CFAirshipYardSystem : EntitySystem
 
         var centre = ship.Comp.LocalAABB.Center;
         var tiles = new List<Vector2>();
-        var enumerator = _maps.GetAllTilesEnumerator(ship, ship.Comp);
+        var enumerator = _maps.GetAllTiles(ship, ship.Comp);
         while (enumerator.MoveNext(out var tile))
         {
             tiles.Add(new Vector2(tile.Value.GridIndices.X + 0.5f, tile.Value.GridIndices.Y + 0.5f) - centre);

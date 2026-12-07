@@ -95,7 +95,7 @@ public sealed class CFCreatureTest : GameTest
 
     private (EntityUid Uid, CFCombatantComponent Combat) Creature(string id, int x = 0)
     {
-        var uid = SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        var uid = SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
         return (uid, SEntMan.GetComponent<CFCombatantComponent>(uid));
     }
 
@@ -175,7 +175,7 @@ public sealed class CFCreatureTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var (rat, combat) = Creature("CFCreatureTestRat");
-            var hero = SEntMan.SpawnEntity("CFCreatureTestHero", _map.Local(1, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFCreatureTestHero", _map.Local(1, 0));
             var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
             var before = xp.Xp;
 
@@ -194,7 +194,7 @@ public sealed class CFCreatureTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var (rat, _) = Creature("CFCreatureTestRat");
-            var hero = SEntMan.SpawnEntity("CFCreatureTestHero", _map.Local(1, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFCreatureTestHero", _map.Local(1, 0));
 
             SEntMan.System<CFEffectSystem>().DealDamage(rat, hero, 1000, "Slashing", false);
 
@@ -210,11 +210,11 @@ public sealed class CFCreatureTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var caster = SEntMan.SpawnEntity("CFCreatureTestHero", _map.Local(0, 0));
-            var patient = SEntMan.SpawnEntity("CFCreatureTestHero", _map.Local(1, 0));
+            var caster = SEntMan.SpawnAttachedTo("CFCreatureTestHero", _map.Local(0, 0));
+            var patient = SEntMan.SpawnAttachedTo("CFCreatureTestHero", _map.Local(1, 0));
             var combat = SEntMan.GetComponent<CFCombatantComponent>(patient);
             var effects = SEntMan.System<CFEffectSystem>();
-            var spell = SEntMan.SpawnEntity("CFStabilize", MapCoordinates.Nullspace);
+            var spell = SEntMan.Spawn("CFStabilize", MapCoordinates.Nullspace);
 
             effects.DealDamage(caster, patient, 1000, "Slashing", false);
             Assert.That(combat.Dying, Is.GreaterThan(0));
@@ -237,9 +237,9 @@ public sealed class CFCreatureTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var caster = SEntMan.SpawnEntity("CFCreatureTestHero", _map.Local(0, 0));
-            var patient = SEntMan.SpawnEntity("CFCreatureTestHero", _map.Local(1, 0));
-            var spell = SEntMan.SpawnEntity("CFStabilize", MapCoordinates.Nullspace);
+            var caster = SEntMan.SpawnAttachedTo("CFCreatureTestHero", _map.Local(0, 0));
+            var patient = SEntMan.SpawnAttachedTo("CFCreatureTestHero", _map.Local(1, 0));
+            var spell = SEntMan.Spawn("CFStabilize", MapCoordinates.Nullspace);
 
             SEntMan.System<CFEffectSystem>().DeliverToTarget(spell, caster, patient);
 
@@ -274,7 +274,7 @@ public sealed class CFCreatureTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var (boar, _) = Creature("CFCreatureTestBoar");
-            var hero = SEntMan.SpawnEntity("CFCreatureTestHero", _map.Local(1, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFCreatureTestHero", _map.Local(1, 0));
             var strikes = SEntMan.System<CFStrikeSystem>();
             var defender = SEntMan.GetComponent<CFCombatantComponent>(hero);
 
@@ -298,7 +298,7 @@ public sealed class CFCreatureTest : GameTest
         await Server.WaitPost(() =>
         {
             (boar, _) = Creature("CFCreatureTestBoar");
-            hero = SEntMan.SpawnEntity("CFCreatureTestHero", _map.Local(1, 0));
+            hero = SEntMan.SpawnAttachedTo("CFCreatureTestHero", _map.Local(1, 0));
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(boar, true);
         });
 

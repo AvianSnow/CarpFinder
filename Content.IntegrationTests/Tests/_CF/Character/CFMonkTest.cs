@@ -46,7 +46,9 @@ public sealed class CFMonkTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
@@ -55,7 +57,7 @@ public sealed class CFMonkTest : GameTest
 
     private EntityUid Spawn()
     {
-        return SEntMan.SpawnEntity("CFMonkTestHero", _map.Local(0, 0));
+        return SEntMan.SpawnAttachedTo("CFMonkTestHero", _map.Local(0, 0));
     }
 
     private bool HasAction(EntityUid hero, string id)

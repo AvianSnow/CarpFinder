@@ -54,7 +54,7 @@ public sealed class CFCookerTest : GameTest
     /// <summary>A human at (0, 0) holding <paramref name="item"/>, in reach of whatever stands at (1, 0).</summary>
     private EntityUid Holding(EntityUid item)
     {
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         Assert.That(Hands.TryPickupAnyHand(hero, item, checkActionBlocker: false));
         return hero;
     }
@@ -73,11 +73,11 @@ public sealed class CFCookerTest : GameTest
         EntityUid placed = default;
         await Server.WaitPost(() =>
         {
-            fire = SEntMan.SpawnEntity("CFBonfire", _map.Local(0, 0));
-            var fuel = SEntMan.SpawnEntity("CFWoodenPlanks1", _map.Local(1, 0));
+            fire = SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(0, 0));
+            var fuel = SEntMan.SpawnAttachedTo("CFWoodenPlanks1", _map.Local(1, 0));
             Assert.That(SEntMan.System<CFFireplaceSystem>().TryFeed((fire, SEntMan.GetComponent<CFFireplaceComponent>(fire)), fuel, null));
 
-            placed = SEntMan.SpawnEntity(item, _map.Local(0, 0));
+            placed = SEntMan.SpawnAttachedTo(item, _map.Local(0, 0));
             prepare?.Invoke(placed);
             SEntMan.System<SharedPhysicsSystem>().WakeBody(placed);
         });
@@ -127,8 +127,8 @@ public sealed class CFCookerTest : GameTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            furnace = SEntMan.SpawnEntity("CFFurnace", _map.Local(1, 0));
-            dough = SEntMan.SpawnEntity("CFFoodDoughLarge", _map.Local(0, 0));
+            furnace = SEntMan.SpawnAttachedTo("CFFurnace", _map.Local(1, 0));
+            dough = SEntMan.SpawnAttachedTo("CFFoodDoughLarge", _map.Local(0, 0));
             hero = Holding(dough);
             Use(hero, dough, furnace);
             SEntMan.System<SharedPhysicsSystem>().WakeBody(dough);
@@ -142,7 +142,7 @@ public sealed class CFCookerTest : GameTest
             Assert.That(Hands.IsHolding(hero, dough), Is.False, "The dough should have left the hand.");
             Assert.That(SEntMan.GetComponent<ItemPlacerComponent>(furnace).PlacedEntities, Does.Contain(dough), "The dough should sit on the furnace, where the fire heats it.");
 
-            var planks = SEntMan.SpawnEntity("CFWoodenPlanks1", _map.Local(0, 0));
+            var planks = SEntMan.SpawnAttachedTo("CFWoodenPlanks1", _map.Local(0, 0));
             Assert.That(Hands.TryPickupAnyHand(hero, planks, checkActionBlocker: false));
             Use(hero, planks, furnace);
             Assert.That(store.ContainedEntities, Does.Contain(planks), "Planks are fuel and go in.");
@@ -158,8 +158,8 @@ public sealed class CFCookerTest : GameTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            barrel = SEntMan.SpawnEntity("CFCraneBarrelSmallDwarfBeer", _map.Local(1, 0));
-            mug = SEntMan.SpawnEntity("CFWoodenBeerMug", _map.Local(0, 0));
+            barrel = SEntMan.SpawnAttachedTo("CFCraneBarrelSmallDwarfBeer", _map.Local(1, 0));
+            mug = SEntMan.SpawnAttachedTo("CFWoodenBeerMug", _map.Local(0, 0));
             Assert.That(Solutions.TryGetSolution(mug, "mug", out _, out var empty), "The mug should have a solution to fill.");
             Assert.That(empty!.Volume.Float(), Is.EqualTo(0f));
             hero = Holding(mug);
@@ -178,7 +178,7 @@ public sealed class CFCookerTest : GameTest
         await Server.WaitPost(() =>
         {
             SEntMan.DeleteEntity(barrel);
-            pot = SEntMan.SpawnEntity("CFCookingPot", _map.Local(1, 0));
+            pot = SEntMan.SpawnAttachedTo("CFCookingPot", _map.Local(1, 0));
             Use(hero, mug, pot);
         });
 
@@ -200,7 +200,7 @@ public sealed class CFCookerTest : GameTest
         EntityUid mug = default;
         await Server.WaitPost(() =>
         {
-            mug = SEntMan.SpawnEntity("CFWoodenBeerMug", _map.Local(0, 0));
+            mug = SEntMan.SpawnAttachedTo("CFWoodenBeerMug", _map.Local(0, 0));
             Assert.That(Solutions.TryGetSolution(mug, "mug", out var soln, out _));
             Assert.That(Solutions.TryAddReagent(soln!.Value, "CFDwarfBeer", 10, out _));
             hero = Holding(mug);
@@ -248,7 +248,7 @@ public sealed class CFCookerTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var bread = SEntMan.SpawnEntity("CFFoodBread", _map.Local(0, 0));
+            var bread = SEntMan.SpawnAttachedTo("CFFoodBread", _map.Local(0, 0));
             Assert.That(Solutions.TryGetSolution(bread, "food", out _, out var food), "Bread should have its food solution.");
             Assert.That(food!.GetTotalPrototypeQuantity("Nutriment").Float(), Is.EqualTo(20f));
             Assert.That(food.GetTotalPrototypeQuantity("Protein").Float(), Is.EqualTo(2f));
@@ -265,7 +265,7 @@ public sealed class CFCookerTest : GameTest
             Assert.That(Solutions.TryGetSolution(uid, "cooker", out var soln, out _), "The pot should have its solution.");
             Assert.That(Solutions.TryAddReagent(soln!.Value, "Water", 30, out _));
 
-            var meat = SEntMan.SpawnEntity("CFFoodMeatLamb", _map.Local(1, 0));
+            var meat = SEntMan.SpawnAttachedTo("CFFoodMeatLamb", _map.Local(1, 0));
             var container = SEntMan.System<SharedContainerSystem>().GetContainer(uid, "storagebase");
             Assert.That(SEntMan.System<SharedContainerSystem>().Insert(meat, container), "Meat should go in the pot.");
 
@@ -287,7 +287,7 @@ public sealed class CFCookerTest : GameTest
             Assert.That(Solutions.TryGetSolution(pot, "cooker", out _, out var potSolution));
             Assert.That(potSolution!.Volume.Float(), Is.GreaterThan(30f), "The meat's own reagents should be in the soup, beside the water.");
 
-            bowl = SEntMan.SpawnEntity("CFBowlWooden", _map.Local(1, 0));
+            bowl = SEntMan.SpawnAttachedTo("CFBowlWooden", _map.Local(1, 0));
             var served = SEntMan.System<CFCookerSystem>().TryTransferFood((bowl, SEntMan.GetComponent<CFFoodHolderComponent>(bowl)), (pot, holder));
             Assert.That(served, "A bowl should take soup from the pot.");
 
@@ -303,11 +303,11 @@ public sealed class CFCookerTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var uid = SEntMan.SpawnEntity("CFBaseBarrel", _map.Local(0, 0));
+            var uid = SEntMan.SpawnAttachedTo("CFBaseBarrel", _map.Local(0, 0));
             var barrel = new Entity<CFFermenterComponent>(uid, SEntMan.GetComponent<CFFermenterComponent>(uid));
             var brewing = SEntMan.System<CFFermenterSystem>();
 
-            var wheat = SEntMan.SpawnEntity("CFWheat", _map.Local(1, 0));
+            var wheat = SEntMan.SpawnAttachedTo("CFWheat", _map.Local(1, 0));
             Assert.That(brewing.TryMash(barrel, wheat), Is.False, "A dry barrel mashes nothing.");
 
             Assert.That(Solutions.TryGetSolution(uid, "barrel", out var soln, out var solution), "The barrel should have its solution.");

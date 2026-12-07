@@ -39,7 +39,9 @@ public sealed class CFStealthTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFStealthHero
@@ -47,6 +49,8 @@ public sealed class CFStealthTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -57,14 +61,14 @@ public sealed class CFStealthTest : GameTest
 
     private EntityUid Hero(int dexterity = Extreme)
     {
-        var hero = SEntMan.SpawnEntity("CFStealthHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFStealthHero", _map.Local(0, 0));
         SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers[CFAbility.Dexterity] = dexterity;
         return hero;
     }
 
     private EntityUid Foe(int x = 2)
     {
-        return SEntMan.SpawnEntity("CFStealthFoe", _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo("CFStealthFoe", _map.Local(x, 0));
     }
 
     private EntityUid Wall(int x = 1)
@@ -287,7 +291,7 @@ public sealed class CFStealthTest : GameTest
         {
             var hero = Hero();
             var foe = Foe(3);
-            var closet = SEntMan.SpawnEntity("ClosetTool", _map.Local(1, 0));
+            var closet = SEntMan.SpawnAttachedTo("ClosetTool", _map.Local(1, 0));
             var storage = SEntMan.System<SharedEntityStorageSystem>();
 
             Assert.That(storage.Insert(hero, closet));

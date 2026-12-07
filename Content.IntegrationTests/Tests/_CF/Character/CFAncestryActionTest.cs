@@ -45,7 +45,7 @@ public sealed class CFAncestryActionTest : GameTest
     private EntityUid Built(string ancestry, string heritage, string feat, params CFOptionPick[] picks)
     {
         var species = Server.ProtoMan.Index(new ProtoId<CFAncestryPrototype>(ancestry)).Species;
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         var build = new CFCharacterBuildData { Heritage = heritage, AncestryFeat = feat };
         build.OptionPicks.AddRange(picks);
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies(species).WithCFBuild(build));
@@ -95,20 +95,20 @@ public sealed class CFAncestryActionTest : GameTest
         var penalised = 0;
         await Server.WaitPost(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFAncestryActionHero", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFAncestryActionHero", _map.Local(0, 0));
             var features = SEntMan.System<CFCharacterFeatureSystem>();
             features.GrantAction(hero, "CFActGoblinSong");
             var song = Action(hero, "CFActGoblinSong")!.Value;
             var effects = SEntMan.System<CFEffectSystem>();
 
             // A target with no Will to speak of: DC 10 + 0, and the hero's Performance is at least +3.
-            var easy = SEntMan.SpawnEntity("CFTrainingDummy", _map.Local(1, 0));
+            var easy = SEntMan.SpawnAttachedTo("CFTrainingDummy", _map.Local(1, 0));
             var easyCombat = SEntMan.GetComponent<CFCombatantComponent>(easy);
             easyCombat.PrintedWill = -30;
             landedOnEasy = effects.ResolveTarget(song, hero, easy);
             penalised = SEntMan.System<CFBonusSystem>().Total(easy, CFBonusStat.Will);
 
-            var hard = SEntMan.SpawnEntity("CFTrainingDummy", _map.Local(1, 1));
+            var hard = SEntMan.SpawnAttachedTo("CFTrainingDummy", _map.Local(1, 1));
             SEntMan.GetComponent<CFCombatantComponent>(hard).PrintedWill = 60;
             landedOnImpossible = effects.ResolveTarget(song, hero, hard);
         });
@@ -131,7 +131,7 @@ public sealed class CFAncestryActionTest : GameTest
         await Server.WaitPost(() =>
         {
             // A level 5 feat with a prerequisite, so it is given straight to a hero.
-            var lizard = SEntMan.SpawnEntity("CFAncestryActionHero", _map.Local(0, 0));
+            var lizard = SEntMan.SpawnAttachedTo("CFAncestryActionHero", _map.Local(0, 0));
             SEntMan.System<CFCharacterSpawnSystem>().ApplyFeat(lizard, Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFEnvenomFangs")));
             hasAction = Action(lizard, "CFActEnvenomFangs") != null;
             var options = SEntMan.GetComponent<CFCombatOptionsComponent>(lizard);

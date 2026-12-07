@@ -35,7 +35,7 @@ public sealed class CFHeritageEffectsTest : GameTest
     private EntityUid Built(string ancestry, string heritage, params CFOptionPick[] picks)
     {
         var species = Server.ProtoMan.Index<CFAncestryPrototype>(ancestry).Species;
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         var build = new CFCharacterBuildData { Heritage = heritage };
         build.OptionPicks.AddRange(picks);
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies(species).WithCFBuild(build));

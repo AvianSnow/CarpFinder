@@ -39,12 +39,14 @@ public sealed class CFFirearmTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
 
-    private EntityUid SpawnHere(string id) => SEntMan.SpawnEntity(id, _map.Local(0, 0));
+    private EntityUid SpawnHere(string id) => SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
 
     private ItemSlot Slot(EntityUid gun)
     {

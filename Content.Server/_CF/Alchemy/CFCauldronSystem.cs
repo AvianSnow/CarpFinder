@@ -161,7 +161,7 @@ public sealed partial class CFCauldronSystem : EntitySystem
             var count = recipe.ResultCount + (degree == CFDegree.CriticalSuccess ? 1 : 0);
             for (var i = 0; i < count; i++)
             {
-                var result = Spawn(recipe.Result, Transform(ent).Coordinates);
+                var result = SpawnAttachedTo(recipe.Result, Transform(ent).Coordinates);
                 if (_containers.TryGetContainer(ent, ent.Comp.ContainerId, out var container))
                     _containers.Insert(result, container);
             }

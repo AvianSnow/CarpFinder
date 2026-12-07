@@ -43,7 +43,9 @@ public sealed class CFAuraTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFAuraHero
@@ -51,6 +53,8 @@ public sealed class CFAuraTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private static readonly HashSet<ProtoId<CFTraitPrototype>> Disease = new() { "Disease" };
@@ -64,7 +68,7 @@ public sealed class CFAuraTest : GameTest
 
     private EntityUid Spawn(string id = "CFAuraHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private EntityUid Champion(params string[] feats)
@@ -255,7 +259,7 @@ public sealed class CFAuraTest : GameTest
         await Server.WaitPost(() =>
         {
             var hero = Champion();
-            var action = SEntMan.SpawnEntity("CFShieldsOfTheSpirit", Robust.Shared.Map.MapCoordinates.Nullspace);
+            var action = SEntMan.Spawn("CFShieldsOfTheSpirit", Robust.Shared.Map.MapCoordinates.Nullspace);
             var attempt = new ActionAttemptEvent(hero, null);
             SEntMan.EventBus.RaiseLocalEvent(action, ref attempt);
             cancelled = attempt.Cancelled;

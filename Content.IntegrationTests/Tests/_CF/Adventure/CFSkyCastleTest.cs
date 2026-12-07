@@ -102,7 +102,7 @@ public sealed class CFSkyCastleTest : GameTest
             foreach (var ship in ships)
             {
                 var beside = false;
-                var tiles = maps.GetAllTilesEnumerator(ship, ship.Comp);
+                var tiles = maps.GetAllTiles(ship, ship.Comp);
                 while (tiles.MoveNext(out var tile))
                 {
                     var world = xforms.ToMapCoordinates(maps.GridTileToLocal(ship, ship.Comp, tile.Value.GridIndices));
@@ -195,7 +195,7 @@ public sealed class CFSkyCastleTest : GameTest
             foreach (var uid in ships.Append(island).Concat(ruins))
             {
                 var grid = SEntMan.GetComponent<MapGridComponent>(uid);
-                var tiles = maps.GetAllTilesEnumerator(uid, grid);
+                var tiles = maps.GetAllTiles(uid, grid);
                 var mine = new HashSet<Vector2i>();
                 while (tiles.MoveNext(out var tile))
                 {
@@ -304,7 +304,7 @@ public sealed class CFSkyCastleTest : GameTest
                     continue;
 
                 var beside = false;
-                var tiles = maps.GetAllTilesEnumerator(uid, grid);
+                var tiles = maps.GetAllTiles(uid, grid);
                 while (tiles.MoveNext(out var tile))
                 {
                     var world = xforms.ToMapCoordinates(maps.GridTileToLocal(uid, grid, tile.Value.GridIndices)).Position;

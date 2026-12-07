@@ -43,7 +43,9 @@ public sealed class CFGuardianMagusTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFGuardMagusHero
@@ -51,6 +53,8 @@ public sealed class CFGuardianMagusTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -63,7 +67,7 @@ public sealed class CFGuardianMagusTest : GameTest
 
     private EntityUid Spawn(string id = "CFGuardMagusHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private void GiveFeature(EntityUid hero, string cls, string name)

@@ -35,7 +35,7 @@ public sealed class CFTouchRangeTest : GameTest
 
     private CFDevMap _map = default!;
 
-    private EntityUid Spawn(int x, int y) => SEntMan.SpawnEntity("CFTouchHero", _map.Local(x, y));
+    private EntityUid Spawn(int x, int y) => SEntMan.SpawnAttachedTo("CFTouchHero", _map.Local(x, y));
 
     [Test]
     public async Task TouchReachesTheNextTileAndNoFurther()
@@ -45,7 +45,7 @@ public sealed class CFTouchRangeTest : GameTest
         await Server.WaitPost(() =>
         {
             var effects = SEntMan.System<CFEffectSystem>();
-            var spell = SEntMan.SpawnEntity("CFLayOnHands", MapCoordinates.Nullspace);
+            var spell = SEntMan.Spawn("CFLayOnHands", MapCoordinates.Nullspace);
             var hero = Spawn(0, 0);
             beside = effects.InRange(spell, hero, Spawn(1, 0));
             diagonal = effects.InRange(spell, hero, Spawn(1, 1));
@@ -68,7 +68,7 @@ public sealed class CFTouchRangeTest : GameTest
         await Server.WaitPost(() =>
         {
             var effects = SEntMan.System<CFEffectSystem>();
-            var spell = SEntMan.SpawnEntity("CFLayOnHands", MapCoordinates.Nullspace);
+            var spell = SEntMan.Spawn("CFLayOnHands", MapCoordinates.Nullspace);
             var hero = Spawn(0, 0);
             var shape = SEntMan.EnsureComponent<CFActiveSpellshapeComponent>(hero);
             shape.Shape = "CFActReachSpell";

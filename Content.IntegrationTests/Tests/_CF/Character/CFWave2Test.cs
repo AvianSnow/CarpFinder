@@ -92,7 +92,9 @@ public sealed class CFWave2Test : GameTest
       Dexterity: 40
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFWave2Hero
@@ -100,6 +102,8 @@ public sealed class CFWave2Test : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -108,7 +112,7 @@ public sealed class CFWave2Test : GameTest
 
     private EntityUid Spawn(string id, int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private void Learn(EntityUid mob, string feat)
@@ -128,7 +132,7 @@ public sealed class CFWave2Test : GameTest
 
     private EntityUid Built(CFCharacterBuildData build)
     {
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
         return hero;
     }

@@ -50,7 +50,7 @@ public sealed class CFLockTest : GameTest
 
     private EntityUid Human(int dexterity = 0, int strength = 0, bool trained = true)
     {
-        var mob = SEntMan.SpawnEntity("CFLockTestHuman", _map.Local(1, 0));
+        var mob = SEntMan.SpawnAttachedTo("CFLockTestHuman", _map.Local(1, 0));
         var abilities = SEntMan.GetComponent<CFAbilityScoreComponent>(mob);
         abilities.AbilityModifiers[CFAbility.Dexterity] = dexterity;
         abilities.AbilityModifiers[CFAbility.Strength] = strength;
@@ -61,13 +61,13 @@ public sealed class CFLockTest : GameTest
 
     private Entity<CFLockComponent> Door()
     {
-        var door = SEntMan.SpawnEntity("CFWoodDoorLocked", _map.Local(0, 0));
+        var door = SEntMan.SpawnAttachedTo("CFWoodDoorLocked", _map.Local(0, 0));
         return (door, SEntMan.GetComponent<CFLockComponent>(door));
     }
 
     private EntityUid Give(EntityUid mob, string item)
     {
-        var uid = SEntMan.SpawnEntity(item, _map.Local(1, 0));
+        var uid = SEntMan.SpawnAttachedTo(item, _map.Local(1, 0));
         Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(mob, uid, checkActionBlocker: false));
         return uid;
     }
@@ -105,7 +105,7 @@ public sealed class CFLockTest : GameTest
         {
             var door = Door();
             var mob = Human();
-            var key = SEntMan.GetComponent<CFKeyComponent>(SEntMan.SpawnEntity("CFKeyIron", _map.Local(1, 0)));
+            var key = SEntMan.GetComponent<CFKeyComponent>(SEntMan.SpawnAttachedTo("CFKeyIron", _map.Local(1, 0)));
 
             var wrong = new CFKeyComponent { KeyId = "Other" };
             Assert.That(Locks.TryUseKey(door, mob, wrong), Is.False);
@@ -128,7 +128,7 @@ public sealed class CFLockTest : GameTest
         {
             var door = Door();
             var mob = Human();
-            var key = SEntMan.GetComponent<CFKeyComponent>(SEntMan.SpawnEntity("CFKeyIron", _map.Local(1, 0)));
+            var key = SEntMan.GetComponent<CFKeyComponent>(SEntMan.SpawnAttachedTo("CFKeyIron", _map.Local(1, 0)));
 
             Assert.That(Locks.TryUseKey(door, mob, key));
             SEntMan.System<SharedDoorSystem>().SetState(door, DoorState.Open);
@@ -210,7 +210,7 @@ public sealed class CFLockTest : GameTest
         {
             var door = Door();
             var mob = Human(strength: Strong);
-            var key = SEntMan.GetComponent<CFKeyComponent>(SEntMan.SpawnEntity("CFKeyIron", _map.Local(1, 0)));
+            var key = SEntMan.GetComponent<CFKeyComponent>(SEntMan.SpawnAttachedTo("CFKeyIron", _map.Local(1, 0)));
 
             Assert.That(Locks.TryForceOpen(door, mob));
             Assert.That(StockLocks.IsLocked(door.Owner), Is.False);

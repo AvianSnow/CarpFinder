@@ -63,10 +63,10 @@ public sealed class CFToolWorkTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFToolWorkTestHero", _map.Local(0, 0));
-            var axe = SEntMan.SpawnEntity("CFHatchet", _map.Local(0, 0));
-            var pick = SEntMan.SpawnEntity("CFPick", _map.Local(0, 0));
-            var tree = SEntMan.SpawnEntity("CFFloraTreeGreen", _map.Local(1, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFToolWorkTestHero", _map.Local(0, 0));
+            var axe = SEntMan.SpawnAttachedTo("CFHatchet", _map.Local(0, 0));
+            var pick = SEntMan.SpawnAttachedTo("CFPick", _map.Local(0, 0));
+            var tree = SEntMan.SpawnAttachedTo("CFFloraTreeGreen", _map.Local(1, 0));
             var logs = Count("CFWoodLog");
 
             Assert.That(Work.TryWork(hero, pick, tree), Is.False, "A pick does not chop.");
@@ -89,10 +89,10 @@ public sealed class CFToolWorkTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFToolWorkTestHero", _map.Local(0, 0));
-            var axe = SEntMan.SpawnEntity("CFBattleAxe", _map.Local(0, 0));
-            var pick = SEntMan.SpawnEntity("CFPick", _map.Local(0, 0));
-            var vein = SEntMan.SpawnEntity("CFWallStoneCopperOre", _map.Local(1, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFToolWorkTestHero", _map.Local(0, 0));
+            var axe = SEntMan.SpawnAttachedTo("CFBattleAxe", _map.Local(0, 0));
+            var pick = SEntMan.SpawnAttachedTo("CFPick", _map.Local(0, 0));
+            var vein = SEntMan.SpawnAttachedTo("CFWallStoneCopperOre", _map.Local(1, 0));
             var ore = Count("CFOreCopper1");
 
             Assert.That(Work.TryWork(hero, axe, vein), Is.False, "An axe does not mine.");
@@ -119,9 +119,9 @@ public sealed class CFToolWorkTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFToolWorkTestHero", _map.Local(0, 0));
-            var sword = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
-            var tree = SEntMan.SpawnEntity("CFFloraTreeGreen", _map.Local(1, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFToolWorkTestHero", _map.Local(0, 0));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
+            var tree = SEntMan.SpawnAttachedTo("CFFloraTreeGreen", _map.Local(1, 0));
             var logs = Count("CFWoodLog");
 
             Assert.That(SEntMan.System<CFWeaponSystem>().TryStats(sword, out var stats));
@@ -142,9 +142,9 @@ public sealed class CFToolWorkTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFToolWorkTestHero", _map.Local(0, 0));
-            var axe = SEntMan.SpawnEntity("CFHatchet", _map.Local(0, 0));
-            var log = SEntMan.SpawnEntity("CFWoodLog", _map.Local(1, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFToolWorkTestHero", _map.Local(0, 0));
+            var axe = SEntMan.SpawnAttachedTo("CFHatchet", _map.Local(0, 0));
+            var log = SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(1, 0));
             var planks = Count("CFWoodenPlanks1");
 
             var ev = new InteractUsingEvent(hero, axe, log, _map.Local(1, 0));

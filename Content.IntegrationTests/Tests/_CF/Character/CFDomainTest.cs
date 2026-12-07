@@ -41,7 +41,9 @@ public sealed class CFDomainTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFDomainTestHero
@@ -49,18 +51,20 @@ public sealed class CFDomainTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
 
     private EntityUid Spawn(int x, string id = "CFDomainTestHero")
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private EntityUid Cleric(string deity, string domain)
     {
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         var build = new CFCharacterBuildData { Class = "Cleric", Deity = deity };
         build.ClassChoices.Add("DoctrineCloistered");
         build.OptionPicks.Add(new CFOptionPick { Source = "CFDomainInitiate", Slot = 0, Value = domain });

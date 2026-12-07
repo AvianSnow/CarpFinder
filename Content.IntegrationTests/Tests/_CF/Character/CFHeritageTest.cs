@@ -52,7 +52,7 @@ public sealed class CFHeritageTest : GameTest
 
     private EntityUid Hero(params string[] heritages)
     {
-        var hero = SEntMan.SpawnEntity("CFHeritageTestHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFHeritageTestHero", _map.Local(0, 0));
         foreach (var id in heritages)
         {
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, Heritage(id).Grants, $"heritage:{id}");
@@ -64,7 +64,7 @@ public sealed class CFHeritageTest : GameTest
     private EntityUid Built(string ancestry, string heritage)
     {
         var species = Server.ProtoMan.Index<CFAncestryPrototype>(ancestry).Species;
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         var profile = HumanoidCharacterProfile.DefaultWithSpecies(species).WithCFBuild(new CFCharacterBuildData { Heritage = heritage });
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, profile);
         return hero;
@@ -252,8 +252,8 @@ public sealed class CFHeritageTest : GameTest
 
             var tripkee = Hero("WindwebTripkee");
             freeHand = zLevels.FallsSafely(tripkee);
-            hands.TryPickupAnyHand(tripkee, SEntMan.SpawnEntity("CFDagger", _map.Local(0, 0)));
-            hands.TryPickupAnyHand(tripkee, SEntMan.SpawnEntity("CFDagger", _map.Local(0, 0)));
+            hands.TryPickupAnyHand(tripkee, SEntMan.SpawnAttachedTo("CFDagger", _map.Local(0, 0)));
+            hands.TryPickupAnyHand(tripkee, SEntMan.SpawnAttachedTo("CFDagger", _map.Local(0, 0)));
             fullHands = zLevels.FallsSafely(tripkee);
         });
 

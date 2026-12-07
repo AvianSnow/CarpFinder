@@ -25,20 +25,20 @@ public sealed class CFGiveXpCommand : LocalizedEntityCommands
         }
 
         var xp = EntityManager.System<CFExperienceSystem>();
-        if (!xp.TryFindFaction(args[0], out _))
+        if (!xp.TryFindParty(args[0], out var party))
         {
             shell.WriteLine(Loc.GetString("cmd-givexp-unknown", ("name", args[0])));
             return;
         }
 
-        var (count, behind) = xp.AwardFaction(args[0], amount);
+        var (count, behind) = xp.AwardParty(party, amount);
         if (count == 0)
         {
             shell.WriteLine(Loc.GetString("cmd-givexp-none", ("name", args[0])));
             return;
         }
 
-        shell.WriteLine(Loc.GetString("cmd-givexp-done", ("name", args[0]), ("count", count), ("xp", amount), ("behind", behind)));
+        shell.WriteLine(Loc.GetString("cmd-givexp-done", ("name", party), ("count", count), ("xp", amount), ("behind", behind)));
     }
 
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
@@ -46,8 +46,8 @@ public sealed class CFGiveXpCommand : LocalizedEntityCommands
         if (args.Length == 1)
         {
             var names = new List<string>();
-            foreach (var faction in EntityManager.System<CFExperienceSystem>().Factions())
-                names.Add(faction);
+            foreach (var party in EntityManager.System<CFExperienceSystem>().Parties())
+                names.Add(party);
             return CompletionResult.FromHintOptions(names, Loc.GetString("cmd-givexp-company"));
         }
 

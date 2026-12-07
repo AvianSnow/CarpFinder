@@ -540,6 +540,7 @@ public sealed partial class CFRuneSystem : EntitySystem
         var center = _transform.GetMapCoordinates(caster);
         var reach = feet / CFMelee.FeetPerTile + 0.5f;
         CFRuneBearerComponent? from = null;
+        var fromUid = EntityUid.Invalid;
         var index = -1;
         var query = EntityQueryEnumerator<CFRuneBearerComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var bearer, out var xform))
@@ -552,6 +553,7 @@ public sealed partial class CFRuneSystem : EntitySystem
                 if (bearer.Runes[i].Caster == caster && !bearer.Runes[i].Tattoo)
                 {
                     from = bearer;
+                    fromUid = uid;
                     index = i;
                     break;
                 }
@@ -576,10 +578,10 @@ public sealed partial class CFRuneSystem : EntitySystem
 
         var moved = from.Runes[index];
         from.Runes.RemoveAt(index);
-        _bonuses.RemoveBonusesFrom(from.Owner, Source(rune.ID));
+        _bonuses.RemoveBonusesFrom(fromUid, Source(rune.ID));
         if (moved.Expires == TimeSpan.Zero && TryComp(caster, out CFRunesmithComponent? smith))
         {
-            smith.Etched.Remove(from.Owner);
+            smith.Etched.Remove(fromUid);
             smith.Etched.Add(target);
         }
 

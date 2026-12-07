@@ -64,7 +64,7 @@ public sealed class CFLevelChoicesTest : GameTest
 
     private EntityUid Hero()
     {
-        return SEntMan.SpawnEntity("CFLevelChoicesHero", _map.Local(0, 0));
+        return SEntMan.SpawnAttachedTo("CFLevelChoicesHero", _map.Local(0, 0));
     }
 
     private void LevelTo(EntityUid hero, int level)
@@ -202,7 +202,7 @@ public sealed class CFLevelChoicesTest : GameTest
                 CFAbility.Strength, CFAbility.Strength, CFAbility.Dexterity, CFAbility.Wisdom, CFAbility.Charisma, CFAbility.Constitution,
             });
 
-            var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
 
             var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
@@ -246,9 +246,9 @@ public sealed class CFLevelChoicesTest : GameTest
             }
 
             var spawn = SEntMan.System<CFCharacterSpawnSystem>();
-            var rogue = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            var rogue = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             spawn.ApplyBuild(rogue, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(Build("Rogue")));
-            var fighter = SEntMan.SpawnEntity("MobHuman", _map.Local(1, 0));
+            var fighter = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(1, 0));
             spawn.ApplyBuild(fighter, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(Build("Fighter")));
 
             var xp = SEntMan.GetComponent<CFExperienceComponent>(rogue);
@@ -279,7 +279,7 @@ public sealed class CFLevelChoicesTest : GameTest
             build.OptionPicks.Add(new CFOptionPick { Source = "CFMultilingual", Slot = 0, Value = "Draconic" });
             build.OptionPicks.Add(new CFOptionPick { Source = "CFMultilingual", Slot = 1, Value = "Alghollthu" });
 
-            var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
 
             var known = SEntMan.GetComponent<CFLanguagesComponent>(hero).Known;

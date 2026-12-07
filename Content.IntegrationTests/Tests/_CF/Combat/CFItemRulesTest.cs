@@ -64,7 +64,7 @@ public sealed class CFItemRulesTest : GameTest
 
     private EntityUid Human(int strength = 0, int dexterity = 0)
     {
-        var mob = SEntMan.SpawnEntity("CFItemTestHuman", _map.Local(0, 0));
+        var mob = SEntMan.SpawnAttachedTo("CFItemTestHuman", _map.Local(0, 0));
         var abilities = SEntMan.GetComponent<CFAbilityScoreComponent>(mob);
         abilities.AbilityModifiers[CFAbility.Strength] = strength;
         abilities.AbilityModifiers[CFAbility.Dexterity] = dexterity;
@@ -73,7 +73,7 @@ public sealed class CFItemRulesTest : GameTest
 
     private void Wear(EntityUid mob, string armor)
     {
-        var item = SEntMan.SpawnEntity(armor, _map.Local(0, 0));
+        var item = SEntMan.SpawnAttachedTo(armor, _map.Local(0, 0));
         var inventory = SEntMan.System<InventorySystem>();
         Assert.That(inventory.TryEquip(mob, item, "outerClothing", silent: true, force: true), $"Could not wear {armor}.");
     }
@@ -86,7 +86,7 @@ public sealed class CFItemRulesTest : GameTest
         {
             var weapons = SEntMan.System<CFWeaponSystem>();
 
-            var bow = SEntMan.SpawnEntity("CFLongbow", _map.Local(0, 0));
+            var bow = SEntMan.SpawnAttachedTo("CFLongbow", _map.Local(0, 0));
             Assert.That(weapons.TryStats(bow, out var bowStats));
             Assert.That(bowStats.Ranged);
             Assert.That(bowStats.DamageDie, Is.EqualTo(8));
@@ -95,19 +95,19 @@ public sealed class CFItemRulesTest : GameTest
             Assert.That(bowStats.Traits.Deadly, Is.EqualTo(10));
             Assert.That(bowStats.Traits.Volley, Is.EqualTo(30));
 
-            var sword = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
             Assert.That(weapons.TryStats(sword, out var swordStats));
             Assert.That(swordStats.Ranged, Is.False);
             Assert.That(swordStats.Traits.Versatile, Does.Contain("Piercing"));
 
             // The sling's own trait list replaces the longbow parent's.
-            var sling = SEntMan.SpawnEntity("CFSling", _map.Local(0, 0));
+            var sling = SEntMan.SpawnAttachedTo("CFSling", _map.Local(0, 0));
             Assert.That(weapons.TryStats(sling, out var slingStats));
             Assert.That(slingStats.Traits.Propulsive);
             Assert.That(slingStats.Traits.Deadly, Is.EqualTo(0));
             Assert.That(slingStats.Reload, Is.EqualTo(1));
 
-            var spear = SEntMan.SpawnEntity("CFSpear", _map.Local(0, 0));
+            var spear = SEntMan.SpawnAttachedTo("CFSpear", _map.Local(0, 0));
             Assert.That(weapons.TryStats(spear, out var thrown, thrown: true));
             Assert.That(thrown.Ranged && thrown.ThrownStrike);
             Assert.That(thrown.RangeIncrementFeet, Is.EqualTo(20));
@@ -121,7 +121,7 @@ public sealed class CFItemRulesTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var weapons = SEntMan.System<CFWeaponSystem>();
-            var sword = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
             var runes = SEntMan.EnsureComponent<CFWeaponRunesComponent>(sword);
             runes.Potency = 1;
             runes.Striking = 2;
@@ -207,7 +207,7 @@ public sealed class CFItemRulesTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var mob = Human();
-            var item = SEntMan.SpawnEntity("CFLeatherArmor", _map.Local(0, 0));
+            var item = SEntMan.SpawnAttachedTo("CFLeatherArmor", _map.Local(0, 0));
             var runes = SEntMan.EnsureComponent<CFArmorRunesComponent>(item);
             runes.Potency = 1;
             runes.Resilient = 1;
@@ -234,7 +234,7 @@ public sealed class CFItemRulesTest : GameTest
         {
             var shields = SEntMan.System<CFShieldSystem>();
             var mob = Human();
-            var item = SEntMan.SpawnEntity("CFSteelShield", _map.Local(0, 0));
+            var item = SEntMan.SpawnAttachedTo("CFSteelShield", _map.Local(0, 0));
             var shield = new Entity<CFShieldComponent>(item, SEntMan.GetComponent<CFShieldComponent>(item));
 
             Assert.That(shields.Block(mob, shield, 12), Is.EqualTo(7), "Hardness 5 stops 5 of 12.");

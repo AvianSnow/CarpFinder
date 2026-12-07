@@ -33,7 +33,9 @@ public sealed class CFCompanionGoapTest : GameTest
     currentHp: 500
   - type: CFAbilityScore
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFCompanionGoapTestHero
@@ -41,6 +43,8 @@ public sealed class CFCompanionGoapTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFCompanionGoapTestHero
@@ -52,7 +56,7 @@ public sealed class CFCompanionGoapTest : GameTest
 
     private CFDevMap _map = default!;
 
-    private EntityUid Spawn(string id, int x, int y = 0) => SEntMan.SpawnEntity(id, _map.Local(x, y));
+    private EntityUid Spawn(string id, int x, int y = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, y));
 
     private EntityUid? BrainTarget(EntityUid companion) => SEntMan.GetComponent<CFGOAPComponent>(companion).Target;
 
