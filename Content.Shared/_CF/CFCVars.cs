@@ -13,6 +13,13 @@ public sealed partial class CFCVars : CVars
     public static readonly CVarDef<bool> FreeArchetype =
         CVarDef.Create("cf.free_archetype", true, CVar.SERVER | CVar.REPLICATED);
 
+    /// <summary>
+    /// URL of the Discord webhook that is told when the server is up and gets what players' characters say.
+    /// Empty turns both off. It is a secret: set it on the server machine, never in a committed file.
+    /// </summary>
+    public static readonly CVarDef<string> DiscordChatWebhook =
+        CVarDef.Create("cf.discord_chat_webhook", string.Empty, CVar.SERVERONLY | CVar.CONFIDENTIAL);
+
     /// <summary>A character needs an ancestry, background, class and job before it can ready up or join.</summary>
     public static readonly CVarDef<bool> RequireCompleteCharacter =
         CVarDef.Create("cf.require_complete_character", true, CVar.SERVERONLY);
