@@ -112,21 +112,35 @@ public sealed partial class CFLongRestSystem : EntitySystem
         _dailyChoices.Apply(mob);
         _runes.RestoreTattoo(mob);
 
-        if (TryComp(mob, out CFSpellbookComponent? book))
+        if (TryComp(mob, out CFSpellbookComponent? books))
         {
-            for (var rank = 0; rank < book.Expended.Count; rank++)
+            foreach (var book in books.Entries)
             {
-                book.Expended[rank] = 0;
+                for (var rank = 0; rank < book.Expended.Count; rank++)
+                {
+                    book.Expended[rank] = 0;
+                }
+
+                CFPreparedSpells.Refresh(book);
             }
 
-            for (var rank = 0; rank < book.ApparitionExpended.Count; rank++)
+            Dirty(mob, books);
+        }
+
+        if (TryComp(mob, out CFApparitionsComponent? apparitions))
+        {
+            for (var rank = 0; rank < apparitions.ApparitionExpended.Count; rank++)
             {
-                book.ApparitionExpended[rank] = 0;
+                apparitions.ApparitionExpended[rank] = 0;
             }
 
-            CFPreparedSpells.Refresh(book);
-            book.FocusSpent = 0;
-            Dirty(mob, book);
+            Dirty(mob, apparitions);
+        }
+
+        if (TryComp(mob, out CFFocusPoolComponent? pool))
+        {
+            pool.FocusSpent = 0;
+            Dirty(mob, pool);
         }
 
         // Rebuilding a destroyed innovation takes a day in the rules. Here the night does it, for every kind of pet.

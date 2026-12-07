@@ -48,6 +48,8 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: MobHuman
@@ -61,7 +63,9 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
@@ -71,7 +75,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
 
     private Entity<CFGOAPComponent> Boss(int x = 0, string profile = "Default", bool armed = true)
     {
-        var boss = SEntMan.SpawnEntity("CFGOAPTestBoss", _map.Local(x, 0));
+        var boss = SEntMan.SpawnAttachedTo("CFGOAPTestBoss", _map.Local(x, 0));
         var goap = SEntMan.GetComponent<CFGOAPComponent>(boss);
         goap.Profile = profile;
         if (armed)
@@ -83,12 +87,12 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
 
     private EntityUid Hero(int x)
     {
-        return SEntMan.SpawnEntity("CFGOAPTestHero", _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo("CFGOAPTestHero", _map.Local(x, 0));
     }
 
     private EntityUid Give(EntityUid mob, string item)
     {
-        var uid = SEntMan.SpawnEntity(item, _map.Local(0, 0));
+        var uid = SEntMan.SpawnAttachedTo(item, _map.Local(0, 0));
         Assert.That(Hands.TryPickupAnyHand(mob, uid, checkActionBlocker: false));
         return uid;
     }
@@ -187,7 +191,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
         {
             var boss = Boss(armed: false);
             Hero(5);
-            SEntMan.SpawnEntity("CFLongsword", _map.Local(2, 0));
+            SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(2, 0));
 
             Goap.Think(boss);
             Assert.That(boss.Comp.Goal?.Id, Is.EqualTo("ArmSelf"));
@@ -238,7 +242,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
         {
             var boss = Boss();
             var hero = Hero(5);
-            var node = SEntMan.SpawnEntity("CFInvestigationNode", _map.Local(6, 0));
+            var node = SEntMan.SpawnAttachedTo("CFInvestigationNode", _map.Local(6, 0));
 
             Goap.Think(boss);
             Assert.That(boss.Comp.Lkp, Is.Not.Null);
@@ -264,7 +268,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
         {
             var transform = SEntMan.System<SharedTransformSystem>();
             var boss = Boss();
-            SEntMan.SpawnEntity("CFInvestigationNode", _map.Local(5, 0));
+            SEntMan.SpawnAttachedTo("CFInvestigationNode", _map.Local(5, 0));
             boss.Comp.Lkp = transform.GetMapCoordinates(boss);
 
             Goap.Think(boss);
@@ -397,7 +401,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
             var influence = SEntMan.System<CFGOAPInfluenceMapSystem>();
             var boss = Boss(profile: "Brave");
             var hero = Hero(5);
-            SEntMan.SpawnEntity("CFInvestigationNode", _map.Local(6, 0));
+            SEntMan.SpawnAttachedTo("CFInvestigationNode", _map.Local(6, 0));
 
             Goap.Think(boss);
             var stealth = SEntMan.EnsureComponent<CFStealthComponent>(hero);
@@ -424,7 +428,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
         {
             var first = Boss();
             var second = Boss(1);
-            var node = SEntMan.SpawnEntity("CFInvestigationNode", _map.Local(3, 0));
+            var node = SEntMan.SpawnAttachedTo("CFInvestigationNode", _map.Local(3, 0));
             var spot = SEntMan.System<SharedTransformSystem>().GetMapCoordinates(node);
             first.Comp.Lkp = spot;
             second.Comp.Lkp = spot;
@@ -442,8 +446,8 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
         await Server.WaitAssertion(() =>
         {
             var boss = Boss(profile: "Stealthy");
-            var lit = SEntMan.SpawnEntity("CFInvestigationNode", _map.Local(3, 0));
-            var shadow = SEntMan.SpawnEntity("CFInvestigationNode", _map.Local(3, 1));
+            var lit = SEntMan.SpawnAttachedTo("CFInvestigationNode", _map.Local(3, 0));
+            var shadow = SEntMan.SpawnAttachedTo("CFInvestigationNode", _map.Local(3, 1));
             SEntMan.GetComponent<CFGOAPInvestigationNodeComponent>(shadow).Tags = CFGOAPNodeTag.Shadow;
             boss.Comp.Lkp = SEntMan.System<SharedTransformSystem>().GetMapCoordinates(boss);
 
@@ -466,7 +470,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
         await Server.WaitAssertion(() =>
         {
             var boss = Boss(profile: "Cowardly");
-            SEntMan.SpawnEntity("CFInvestigationNode", _map.Local(4, 0));
+            SEntMan.SpawnAttachedTo("CFInvestigationNode", _map.Local(4, 0));
             boss.Comp.Lkp = SEntMan.System<SharedTransformSystem>().GetMapCoordinates(boss);
 
             Assert.That(Goap.TryPickNode(boss, out _), Is.False, "That node is inside its keep-out radius.");
@@ -503,14 +507,14 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
         await Server.WaitPost(() =>
         {
             config.SetCVar(CCVars.NPCEnabled, true);
-            boss = SEntMan.SpawnEntity("CFGOAPTestBoss", _map.Local(0, 0));
+            boss = SEntMan.SpawnAttachedTo("CFGOAPTestBoss", _map.Local(0, 0));
             var goap = SEntMan.GetComponent<CFGOAPComponent>(boss);
             goap.Profile = profile;
             Give(boss, "CFLongsword");
             SEntMan.GetComponent<CFCombatantComponent>(boss).PrintedPerception = 40;
 
             hero = Hero(4);
-            SEntMan.SpawnEntity("CFInvestigationNode", _map.Local(4, 0));
+            SEntMan.SpawnAttachedTo("CFInvestigationNode", _map.Local(4, 0));
             var stealth = SEntMan.EnsureComponent<CFStealthComponent>(hero);
             stealth.Active = true;
             stealth.Detection[boss] = CFDetection.Undetected;
@@ -588,7 +592,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
         await Server.WaitPost(() =>
         {
             config.SetCVar(CCVars.NPCEnabled, true);
-            boss = SEntMan.SpawnEntity("CFGOAPTestBoss", _map.Local(0, 0));
+            boss = SEntMan.SpawnAttachedTo("CFGOAPTestBoss", _map.Local(0, 0));
             Give(boss, "CFLongsword");
             SEntMan.GetComponent<CFAbilityScoreComponent>(boss).AbilityModifiers[Content.Shared.CF.Preferences.CFAbility.Strength] = 30;
             SEntMan.SpawnAtPosition("WallSolid", _map.Local(3, 0));
@@ -621,7 +625,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
 
         await Server.WaitPost(() =>
         {
-            boss = SEntMan.SpawnEntity("CFGOAPTestBoss", _map.Local(2, 0));
+            boss = SEntMan.SpawnAttachedTo("CFGOAPTestBoss", _map.Local(2, 0));
             hero = Hero(3);
             SEntMan.System<SharedPhysicsSystem>().WakeBody(boss);
             SEntMan.System<SharedPhysicsSystem>().WakeBody(hero);
@@ -684,7 +688,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
         await Server.WaitPost(() =>
         {
             config.SetCVar(CCVars.NPCEnabled, true);
-            boss = SEntMan.SpawnEntity("CFGOAPTestBoss", _map.Local(0, 0));
+            boss = SEntMan.SpawnAttachedTo("CFGOAPTestBoss", _map.Local(0, 0));
             Give(boss, "CFLongsword");
             SEntMan.GetComponent<CFAbilityScoreComponent>(boss).AbilityModifiers[Content.Shared.CF.Preferences.CFAbility.Strength] = 30;
             hero = Hero(4);

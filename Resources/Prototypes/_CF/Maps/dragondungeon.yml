@@ -15,10 +15,9 @@
           mapNameTemplate: "Dragon Dungeon"
         - type: StationJobs
           availableJobs:
-            CFAlpha: [ 0, 6 ]
-            CFBeta: [ 0, 6 ]
-            CFCharlie: [ 0, 6 ]
-            CFDelta: [ 0, 6 ]
+            CFAdventurer: [ 0, 40 ]
+            CFVillager: [ -1, -1 ]
+            CFVillain: [ 0, 1 ]
             CFMerchant: [ 1, 1 ]
         # The floor above the ground. Levels below would go in mapsBelow, deepest first.
         - type: CFStationZLevels

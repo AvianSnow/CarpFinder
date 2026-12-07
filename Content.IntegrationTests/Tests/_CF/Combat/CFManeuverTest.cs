@@ -39,7 +39,9 @@ public sealed class CFManeuverTest : GameTest
     currentHp: 200
   - type: CFAbilityScore
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFManeuverHero
@@ -47,6 +49,8 @@ public sealed class CFManeuverTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -58,7 +62,7 @@ public sealed class CFManeuverTest : GameTest
 
     private EntityUid Mob(string id, int x, int strength = 0)
     {
-        var mob = SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        var mob = SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
         SEntMan.GetComponent<CFAbilityScoreComponent>(mob).AbilityModifiers[CFAbility.Strength] = strength;
         return mob;
     }
@@ -71,7 +75,7 @@ public sealed class CFManeuverTest : GameTest
 
     private EntityUid Give(EntityUid mob, string item)
     {
-        var uid = SEntMan.SpawnEntity(item, _map.Local(0, 0));
+        var uid = SEntMan.SpawnAttachedTo(item, _map.Local(0, 0));
         Assert.That(Hands.TryPickupAnyHand(mob, uid, checkActionBlocker: false));
         return uid;
     }
@@ -339,7 +343,7 @@ public sealed class CFManeuverTest : GameTest
         await Server.WaitAssertion(() =>
         {
             hero = Mob("CFManeuverHero", 0, Extreme);
-            SEntMan.GetComponent<TransformComponent>(hero).LocalRotation = Angle.FromDegrees(90);
+            SEntMan.System<SharedTransformSystem>().SetLocalRotation(hero, Angle.FromDegrees(90));
             start = SEntMan.System<SharedTransformSystem>().GetWorldPosition(hero).X;
             Assert.That(Maneuvers.JumpActions(hero), Is.EqualTo(2));
             Assert.That(Maneuvers.TryUse(hero, CFBasicAction.LongJump));

@@ -46,7 +46,7 @@ public sealed partial class CFThrallServerSystem : EntitySystem
         var level = CompOrNull<CFCombatantComponent>(ent)?.Level ?? 1;
         for (var i = 0; i < count; i++)
         {
-            var thrall = Spawn("CFThrall", args.At == null ? origin.Offset(Offsets[i % Offsets.Length]) : origin);
+            var thrall = SpawnAttachedTo("CFThrall", args.At == null ? origin.Offset(Offsets[i % Offsets.Length]) : origin);
             _companions.Bind(ent, thrall);
 
             var comp = EnsureComp<CFThrallComponent>(thrall);

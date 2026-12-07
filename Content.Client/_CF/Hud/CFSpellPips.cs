@@ -43,37 +43,44 @@ public sealed class CFSpellPips : BoxContainer
         AddChild(_focus);
     }
 
-    public void SetBook(CFSpellbookComponent? book)
+    public void SetBook(CFSpellbookComponent? book, CFFocusPoolComponent? pool)
     {
-        var key = Key(book);
+        var key = Key(book, pool);
         if (key == _shown)
             return;
 
         _shown = key;
         _ranks.RemoveAllChildren();
         _focus.RemoveAllChildren();
-        if (book == null)
+        if (book == null && pool == null)
         {
             Visible = false;
             return;
         }
 
-        if (!book.Prepared)
+        // A prepared entry shows its charges on each spell. A spontaneous one gets a row of boxes per rank here.
+        if (book != null)
         {
-            for (var rank = 1; rank < book.Slots.Count; rank++)
+            foreach (var entry in book.Entries)
             {
-                if (book.Slots[rank] > 0)
-                    _ranks.AddChild(RankBoxes(rank, book.Slots[rank], rank < book.Expended.Count ? book.Expended[rank] : 0));
+                if (entry.Prepared)
+                    continue;
+
+                for (var rank = 1; rank < entry.Slots.Count; rank++)
+                {
+                    if (entry.Slots[rank] > 0)
+                        _ranks.AddChild(RankBoxes(rank, entry.Slots[rank], rank < entry.Expended.Count ? entry.Expended[rank] : 0));
+                }
             }
         }
 
-        if (book.FocusPoints > 0)
-            AddGems(book);
+        if (pool != null && pool.FocusPoints > 0)
+            AddGems(pool);
 
         Visible = _ranks.ChildCount > 0 || _focus.ChildCount > 0;
     }
 
-    private void AddGems(CFSpellbookComponent book)
+    private void AddGems(CFFocusPoolComponent book)
     {
         var tooltip = Loc.GetString("cf-hud-focus-tooltip", ("ready", CFFocusSystem.Remaining(book)), ("max", book.FocusPoints));
         _focus.AddChild(new Label { Text = Loc.GetString("cf-hud-focus"), ToolTip = tooltip, MouseFilter = MouseFilterMode.Stop, Margin = new Thickness(0, 0, 4, 0) });
@@ -111,12 +118,19 @@ public sealed class CFSpellPips : BoxContainer
         return button;
     }
 
-    private static string Key(CFSpellbookComponent? book)
+    private static string Key(CFSpellbookComponent? book, CFFocusPoolComponent? pool)
     {
-        if (book == null)
-            return string.Empty;
+        var slots = string.Empty;
+        if (book != null)
+        {
+            foreach (var entry in book.Entries)
+            {
+                slots += entry.Id + "|" + entry.Prepared + "|" + string.Join(',', entry.Slots) + "|" + string.Join(',', entry.Expended) + ";";
+            }
+        }
 
-        return book.Prepared + "|" + string.Join(',', book.Slots) + "|" + string.Join(',', book.Expended) + "|" + book.FocusPoints + "|" + book.FocusSpent;
+        var focus = pool == null ? string.Empty : pool.FocusPoints + "|" + pool.FocusSpent;
+        return slots + "#" + focus;
     }
 
     private static StyleBoxFlat Box(bool ready)

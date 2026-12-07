@@ -1,0 +1,19 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Created by TheShuEd (github). The thrust state is the crystal cut out of the base state, to glow.",
+    "size": {
+        "x": 54,
+        "y": 48
+    },
+    "states": [
+        {
+            "name": "base",
+            "directions": 4
+        },
+        {
+            "name": "thrust",
+            "directions": 4
+        }
+    ]
+}

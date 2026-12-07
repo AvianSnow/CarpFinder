@@ -1,0 +1,751 @@
+# Kinds of room a generated site furnishes (siteRoom). A rooms generator lists the kinds it uses, and each room gets
+# one that fits its size, by weight. Sizes are in tiles: with corridors 2 wide, rooms come 5, 8, 11 or 14 across.
+# Items are set out in order: Wall (against a wall), Corner, Centre (off every wall), Anywhere, WallMount (hung on a
+# wall: torches, banners). Solid ones never cut the room in two, and doorways are kept clear. A kind's floors are
+# picked from, one per room; pillars: false keeps the generator's pillars out of it.
+
+# Dungeon: a lived-in hold of kobolds, goblins or worse.
+
+- type: siteRoom
+  id: Storeroom
+  floors: [ CFFloorStonebricks, CFFloorStonebricksSmallCarved2, CFFloorOakWoodPlanksBroken ]
+  weight: 3
+  minSize: 5
+  items:
+  - spot: Wall
+    min: 2
+    max: 4
+    entities: [ CFBarrelWater, CFLargeWoodenCrateJunk, CFSmallWoodenCrateJunk, CFSmallWoodenCrateJunk ]
+  - spot: Wall
+    min: 0
+    max: 2
+    entities: [ CFBarrelWater ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
+  - spot: WallMount
+    min: 0
+    max: 1
+    entities: [ CFWallmountTorchIgnited ]
+
+- type: siteRoom
+  id: Barracks
+  floors: [ CFFloorOakWoodPlanks, CFFloorDarkWoodPlanks, CFFloorOakWoodPlanksBroken ]
+  weight: 2
+  minSize: 5
+  lootCrate: CFWoodenChest
+  items:
+  - spot: Wall
+    min: 2
+    max: 4
+    entities: [ CFWoodenBed ]
+  - spot: Wall
+    min: 1
+    max: 2
+    entities: [ CFWoodenChestJunk ]
+  - spot: Centre
+    min: 0
+    max: 1
+    entities: [ CFTableWooden ]
+    beside: [ CFStoolWooden ]
+  - spot: WallMount
+    min: 1
+    max: 1
+    entities: [ CFWallmountTorchIgnited ]
+
+- type: siteRoom
+  id: Mess
+  floors: [ CFFloorOakWoodPlanksBig, CFFloorRedWoodPlanks, CFFloorDarkWoodPlanksBig ]
+  weight: 2
+  minSize: 8
+  items:
+  - spot: Centre
+    min: 1
+    max: 3
+    entities: [ CFTableWooden, CFTableWoodenRound ]
+    beside: [ CFChairWooden, CFStoolWooden ]
+    besideMax: 3
+  - spot: Wall
+    min: 1
+    max: 3
+    entities: [ CFBarrelWater, CFSmallWoodenCrateJunk ]
+  - spot: WallMount
+    min: 1
+    max: 2
+    entities: [ CFWallmountTorchIgnited ]
+
+- type: siteRoom
+  id: Armory
+  floors: [ CFFloorStonebricksSquareCarved, CFFloorStonebricks ]
+  weight: 1
+  minSize: 5
+  items:
+  - spot: Wall
+    min: 1
+    max: 3
+    entities: [ Rack ]
+  - spot: Wall
+    min: 1
+    max: 2
+    entities: [ CFLargeWoodenCrateJunk ]
+  - spot: WallMount
+    min: 1
+    max: 2
+    entities: [ CFWallmountTorchIgnited, CFWallmountFlagGuardSwords, CFWallmountFlagGuardShield ]
+
+- type: siteRoom
+  id: Library
+  floors: [ CFFloorDarkWoodPlanksCruciform, CFFloorRedWoodPlanksCruciform, CFFloorOakWoodPlanksCruciform ]
+  weight: 1
+  minSize: 8
+  items:
+  - spot: Wall
+    min: 2
+    max: 5
+    entities: [ CFBookshelfWoodenFilled, CFBookshelfWoodenFilled, CFBookshelfWooden ]
+  - spot: Centre
+    min: 1
+    max: 1
+    entities: [ CFTableWooden ]
+    beside: [ CFChairWooden ]
+  - spot: Anywhere
+    min: 1
+    max: 2
+    solid: false
+    entities: [ CFCandleIgnited ]
+
+# A quiet room: nobody waits here.
+- type: siteRoom
+  id: Shrine
+  floors: [ CFFloorStonebricksSquareCarved, CFFloorMarbleSmallbricks ]
+  weight: 1
+  minSize: 5
+  encounter: false
+  items:
+  - spot: Centre
+    min: 1
+    max: 1
+    entities: [ CFStatueGob, CFStatueStoneHeadHigh, CFStatueAngel ]
+  - spot: Corner
+    min: 2
+    max: 4
+    solid: false
+    entities: [ CFCandelabraIgnited, CFCandleIgnited ]
+
+- type: siteRoom
+  id: Cell
+  floors: [ CFFloorStonebricks, CFFloorStonebricksSmallCarved1 ]
+  pillars: false
+  weight: 1
+  maxSize: 8
+  items:
+  - spot: Anywhere
+    min: 1
+    max: 2
+    solid: false
+    entities: [ CFBaseBoneRemains, CFBoneSpine ]
+  - spot: Wall
+    min: 0
+    max: 1
+    entities: [ CFBenchWood ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1 ]
+
+- type: siteRoom
+  id: Hall
+  floors: [ CFFloorStonebricksSquareCarved, CFFloorMarble ]
+  weight: 1
+  minSize: 11
+  items:
+  - spot: Corner
+    min: 2
+    max: 4
+    entities: [ CFStatueStoneHeadHigh, CFBarrelWater ]
+  - spot: Centre
+    min: 1
+    max: 2
+    entities: [ CFTableWooden ]
+    beside: [ CFBenchWood, CFChairWooden ]
+    besideMax: 4
+  - spot: WallMount
+    min: 2
+    max: 4
+    entities: [ CFWallmountTorchIgnited, CFWallmountFlagGuardCommander ]
+
+# Forest clearings (CFForestGenerator). A clearing's box is its square; Centre is its middle.
+
+# Where something camps: a fire, logs to sit on, a sack of odds and ends.
+- type: siteRoom
+  id: ForestCamp
+  weight: 2
+  items:
+  - spot: Centre
+    min: 1
+    max: 1
+    entities: [ CFBonfire ]
+  - spot: Anywhere
+    min: 1
+    max: 3
+    solid: false
+    entities: [ CFWoodLog, CFBirchWoodLog ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    entities: [ CFSmallWoodenCrateJunk ]
+
+# An old shrine the forest has taken back.
+- type: siteRoom
+  id: ForestShrine
+  weight: 1
+  items:
+  - spot: Centre
+    min: 1
+    max: 1
+    entities: [ CFStatueGobRuinedVines, CFStatueGobRuined ]
+  - spot: Anywhere
+    min: 1
+    max: 3
+    entities: [ CFRockSmall, CFRockBigMoss ]
+
+# A lair, with what is left of its meals.
+- type: siteRoom
+  id: ForestDen
+  weight: 2
+  items:
+  - spot: Anywhere
+    min: 2
+    max: 5
+    solid: false
+    entities: [ CFBaseBoneRemains, CFBoneSpine ]
+  - spot: Anywhere
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFSpiderWeb, CFWebCocoon ]
+
+# A glade of wild flowers and herbs, to gather.
+- type: siteRoom
+  id: ForestGlade
+  weight: 1
+  items:
+  - spot: Anywhere
+    min: 2
+    max: 5
+    solid: false
+    entities: [ CFGatherableBloodFlower, CFGatherableDayflin, CFGatherableWildSage ]
+
+# Crates and chests of odds and ends, for the look of a place people live in. The treasure is in the site's
+# loot crates (adventureSite lootCrate), not these. Their tables are in loot.yml.
+
+- type: entity
+  parent: CFLargeWoodenCrate
+  id: CFLargeWoodenCrateJunk
+  suffix: Junk
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: CFSiteJunkTable
+        rolls: !type:RangeNumberSelector
+          range: 1, 4
+
+- type: entity
+  parent: CFSmallWoodenCrate
+  id: CFSmallWoodenCrateJunk
+  suffix: Junk
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: CFSiteJunkTable
+        rolls: !type:RangeNumberSelector
+          range: 0, 2
+
+- type: entity
+  parent: CFWoodenChest
+  id: CFWoodenChestJunk
+  suffix: Junk
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: CFSiteJunkTable
+        rolls: !type:RangeNumberSelector
+          range: 1, 3
+
+# Crypt: the halls of the dead, and what walks in them.
+
+- type: siteRoom
+  id: Tomb
+  weight: 3
+  minSize: 5
+  floors: [ CFFloorMarble, CFFloorMarbleSmallbricks, CFFloorStonebricksSquareCarved ]
+  items:
+  - spot: Centre
+    min: 1
+    max: 3
+    entities: [ CFSarcophagus ]
+  - spot: Wall
+    min: 1
+    max: 3
+    entities: [ CFCrateCoffinRemains ]
+  - spot: Corner
+    min: 1
+    max: 3
+    solid: false
+    entities: [ CFCandleIgnited, CFCandelabraIgnited ]
+
+- type: siteRoom
+  id: Ossuary
+  weight: 2
+  minSize: 5
+  floors: [ CFFloorStonebricks, CFFloorStonebricksSmallCarved2 ]
+  items:
+  - spot: Anywhere
+    min: 3
+    max: 7
+    solid: false
+    entities: [ CFBaseBoneRemains, CFBaseBoneRemains, CFBoneSpine ]
+  - spot: Wall
+    min: 0
+    max: 2
+    entities: [ CFCrateCoffinRemains ]
+  - spot: Corner
+    min: 1
+    max: 3
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
+  - spot: WallMount
+    min: 0
+    max: 1
+    entities: [ CFWallmountPaintingSkull ]
+
+- type: siteRoom
+  id: Chapel
+  weight: 1
+  minSize: 8
+  floors: [ CFFloorMarble, CFFloorStonebricksSquareCarved ]
+  lootCrate: CFWoodenChest
+  items:
+  - spot: Centre
+    min: 1
+    max: 1
+    entities: [ CFStatueAngelMarble, CFStatueAngelLimestone ]
+  - spot: Wall
+    min: 2
+    max: 4
+    entities: [ CFBenchWood ]
+  - spot: Corner
+    min: 2
+    max: 4
+    solid: false
+    entities: [ CFCandelabraIgnited, CFCandelabraBloodIgnited ]
+
+# Graves dug into bare earth under the crypt, each with its headstone.
+- type: siteRoom
+  id: GraveHall
+  weight: 2
+  minSize: 8
+  floors: [ CFFloorDirt ]
+  pillars: false
+  items:
+  - spot: Centre
+    min: 3
+    max: 6
+    entities: [ CFCrateDirtPitGraveFilled ]
+  - spot: Wall
+    min: 2
+    max: 4
+    entities: [ CFBaseTombstone ]
+  - spot: Anywhere
+    min: 1
+    max: 3
+    solid: false
+    entities: [ CFBaseBoneRemains, CFCandleIgnited ]
+
+# A quiet hall before the tombs.
+- type: siteRoom
+  id: Antechamber
+  weight: 1
+  maxSize: 8
+  encounter: false
+  floors: [ CFFloorMarbleSmallbricks, CFFloorStonebricksSquareCarved ]
+  items:
+  - spot: Corner
+    min: 1
+    max: 2
+    entities: [ CFStatueStoneHeadLow, CFStatueStoneHeadHigh ]
+  - spot: Corner
+    min: 1
+    max: 2
+    solid: false
+    entities: [ CFCandleIgnited, CFCandleBloodIgnited ]
+
+# A coffin with what is left of its occupant. The crypt's treasure is in its own coffins (adventureSite lootCrate).
+- type: entity
+  parent: CFCrateCoffin
+  id: CFCrateCoffinRemains
+  suffix: Remains
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: CFCryptRemainsTable
+        rolls: !type:RangeNumberSelector
+          range: 1, 3
+
+# Village buildings (CFHousesGenerator). Each building type names its rooms: the first is the front room on the
+# street, the rest behind it. In a building, a room's back wall is the one away from the street, so a Row is a bar
+# across the back of a tavern with the kitchen door behind it, or pews facing the altar.
+
+- type: siteRoom
+  id: LivingRoom
+  minSize: 3
+  items:
+  - spot: Centre
+    min: 1
+    max: 1
+    entities: [ CFTableWoodenRound, CFTableWooden ]
+    beside: [ CFChairWooden ]
+    besideMax: 3
+  - spot: Wall
+    min: 1
+    max: 2
+    entities: [ CFBookshelfWoodenFilled, CFBookshelfWooden, CFWoodenCabinet, CFBenchWood ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFCarpetRed, CFCarpetBlue, CFCarpetGreen ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1 ]
+
+- type: siteRoom
+  id: Bedroom
+  minSize: 3
+  items:
+  - spot: Wall
+    min: 1
+    max: 2
+    entities: [ CFWoodenBed ]
+  - spot: Corner
+    min: 0
+    max: 1
+    entities: [ CFWoodenCloset, CFWoodenChestJunk ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFCandle, CFCarpetRed, CFCarpetBlue ]
+
+- type: siteRoom
+  id: Kitchen
+  minSize: 3
+  items:
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFWorkbenchCooking ]
+  - spot: Wall
+    min: 0
+    max: 1
+    entities: [ CFFurnace ]
+  - spot: Wall
+    min: 1
+    max: 2
+    entities: [ CFBarrelWater, CFSmallWoodenCrateJunk ]
+  - spot: Centre
+    min: 0
+    max: 1
+    entities: [ CFTableWooden ]
+    beside: [ CFStoolWooden ]
+
+- type: siteRoom
+  id: Storage
+  minSize: 3
+  items:
+  - spot: Wall
+    min: 2
+    max: 5
+    entities: [ CFSmallWoodenCrateJunk, CFLargeWoodenCrateJunk, CFLargeWoodenCrateJunk, CFBarrelWater ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    entities: [ CFWoodenPallet ]
+    solid: false
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
+
+# The tavern's hall: a bar across the back with taps behind it, tables out front.
+- type: siteRoom
+  id: TavernHall
+  minSize: 5
+  floors: [ CFFloorOakWoodPlanksBig, CFFloorDarkWoodPlanks ]
+  items:
+  - spot: Row
+    inset: 0
+    min: 1
+    max: 3
+    entities: [ CFCraneBarrel, CFCraneBarrelBeerBreeze, CFCraneBarrelDwarfBeer, CFCraneBarrelWineLeeks ]
+  - spot: Row
+    inset: 1
+    min: 3
+    max: 8
+    entities: [ CFTableWoodenCounter ]
+  - spot: Centre
+    min: 2
+    max: 4
+    entities: [ CFTableWoodenRound, CFTableWooden ]
+    beside: [ CFChairWooden, CFStoolWooden ]
+    besideMax: 3
+  - spot: WallMount
+    min: 1
+    max: 2
+    entities: [ CFWallmountBarShelfA, CFWallmountBarShelfB ]
+  - spot: Anywhere
+    min: 0
+    max: 3
+    solid: false
+    entities: [ CFSteelBeerMug ]
+
+# The temple's nave: an altar against the far wall, candles beside it, rows of pews facing it.
+- type: siteRoom
+  id: Nave
+  minSize: 5
+  floors: [ CFFloorMarble, CFFloorStonebricksSquareCarved ]
+  items:
+  - spot: Row
+    inset: 0
+    min: 1
+    max: 1
+    entities: [ CFStatueAngelMarble, CFStatueAngelLimestone ]
+  - spot: Row
+    inset: 0
+    min: 2
+    max: 2
+    solid: false
+    entities: [ CFCandelabraIgnited ]
+  - spot: Row
+    inset: 3
+    min: 2
+    max: 6
+    entities: [ CFBenchWood ]
+  - spot: Row
+    inset: 5
+    min: 2
+    max: 6
+    entities: [ CFBenchWood ]
+  - spot: Row
+    inset: 7
+    min: 2
+    max: 6
+    entities: [ CFBenchWood ]
+  - spot: Corner
+    min: 1
+    max: 2
+    solid: false
+    entities: [ CFCandleIgnited ]
+
+# Where the temple's priest slept.
+- type: siteRoom
+  id: PriestBedroom
+  minSize: 3
+  items:
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFWoodenBed ]
+  - spot: Wall
+    min: 0
+    max: 1
+    entities: [ CFBookshelfWoodenFilled ]
+  - spot: Corner
+    min: 0
+    max: 1
+    entities: [ CFWoodenChestJunk ]
+  - spot: Anywhere
+    min: 1
+    max: 1
+    solid: false
+    entities: [ CFCandleIgnited ]
+
+# The store's shop: a counter across the back for the shopkeeper, showcases and shelves.
+- type: siteRoom
+  id: Shop
+  minSize: 4
+  items:
+  - spot: Row
+    inset: 1
+    min: 2
+    max: 5
+    entities: [ CFTableWoodenCounter, CFTableWoodenBirchCounter ]
+  - spot: Wall
+    min: 1
+    max: 3
+    entities: [ CFClosetGlassShowcaseShop, CFBookshelfWooden ]
+  - spot: WallMount
+    min: 0
+    max: 2
+    entities: [ CFWallmountBarShelfA, CFWallmountBarShelfB ]
+  - spot: Corner
+    min: 0
+    max: 2
+    entities: [ CFSmallWoodenCrateJunk, CFBarrelWater ]
+
+# The workshop: benches along the walls.
+- type: siteRoom
+  id: WorkshopHall
+  minSize: 4
+  floors: [ CFFloorStonebricks, CFFloorOakWoodPlanksBroken ]
+  items:
+  - spot: Wall
+    min: 2
+    max: 4
+    entities: [ CFWorkbench, CFWorkbenchAnvil, CFWorkbenchFurnace, CFWorkbenchLeather, CFWorkbenchSewing ]
+  - spot: Wall
+    min: 1
+    max: 2
+    entities: [ CFLargeWoodenCrateJunk, CFBarrelWater ]
+  - spot: Centre
+    min: 0
+    max: 1
+    entities: [ CFTableWooden ]
+    beside: [ CFStoolWooden ]
+
+# Mines dug off a cave (CFCaveBuildingAnnex in sites.yml). None hold an encounter: they are side trips.
+
+# A miners' outpost: a hall across the front, with the rooms opening off it. Long abandoned, its torches cold.
+- type: siteRoom
+  id: MinersHall
+  encounter: false
+  items:
+  - spot: Wall
+    min: 1
+    max: 3
+    entities: [ CFLargeWoodenCrateJunk, CFSmallWoodenCrateJunk, CFBarrelWater ]
+  - spot: Anywhere
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFOreIron1, CFOreCoal1, CFOreCopper1 ]
+  - spot: WallMount
+    min: 1
+    max: 2
+    entities: [ CFWallmountTorch ]
+
+- type: siteRoom
+  id: MinersBunks
+  encounter: false
+  floors: [ CFFloorOakWoodPlanks, CFFloorOakWoodPlanksBroken ]
+  items:
+  - spot: Wall
+    min: 2
+    max: 3
+    entities: [ CFWoodenBed ]
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFWoodenChestJunk ]
+  - spot: Corner
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1 ]
+
+- type: siteRoom
+  id: MinersMess
+  encounter: false
+  floors: [ CFFloorOakWoodPlanks, CFFloorOakWoodPlanksBroken ]
+  items:
+  - spot: Centre
+    min: 1
+    max: 1
+    entities: [ CFTableWooden ]
+    beside: [ CFStoolWooden ]
+  - spot: Wall
+    min: 1
+    max: 2
+    entities: [ CFBarrelWater, CFSmallWoodenCrateJunk ]
+
+- type: siteRoom
+  id: MinersStore
+  encounter: false
+  floors: [ CFFloorDirt, CFFloorOakWoodPlanksBroken ]
+  items:
+  - spot: Wall
+    min: 2
+    max: 3
+    entities: [ CFLargeWoodenCrateJunk, CFSmallWoodenCrateJunk ]
+  - spot: Anywhere
+    min: 1
+    max: 2
+    solid: false
+    entities: [ CFOreIron5, CFOreCoal5, CFOreCopper5 ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFPick, CFShovel ]
+
+- type: siteRoom
+  id: MinersForge
+  encounter: false
+  floors: [ CFFloorStonebricks ]
+  items:
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFWorkbenchFurnace ]
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFWorkbenchAnvil ]
+  - spot: Anywhere
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFOreIron1, CFOreCopper1 ]
+
+# A miner's tomb: one small room behind a door that may be locked, where a miner was walled in with the tools.
+- type: siteRoom
+  id: MinerTomb
+  encounter: false
+  floors: [ CFFloorStonebricks, CFFloorStonebricksSmallCarved2 ]
+  # Solid things first: in a room this small, anything set down earlier counts as in the way.
+  items:
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFBaseTombstone ]
+  - spot: Corner
+    min: 1
+    max: 1
+    entities: [ CFWoodenChestJunk ]
+  - spot: Anywhere
+    min: 1
+    max: 1
+    solid: false
+    entities: [ CFBaseBoneRemains ]
+  - spot: Anywhere
+    min: 1
+    max: 2
+    solid: false
+    entities: [ CFPick, CFSurvivalKnife, CFCandle ]
+
+# A shop's showcase in a ruined store: a simple lock with no key left, to pick or force.
+- type: entity
+  parent: CFClosetGlassShowcase
+  id: CFClosetGlassShowcaseShop
+  name: glass showcase
+  categories: [ ForkFiltered ]

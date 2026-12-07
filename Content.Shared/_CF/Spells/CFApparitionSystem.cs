@@ -17,6 +17,18 @@ public sealed partial class CFApparitionsComponent : Component
 {
     [DataField, AutoNetworkedField]
     public List<string> Vessels = new();
+
+    /// <summary>Apparition slots per rank, indexed as a spellbook's slots are. They are spent like a spontaneous caster's.</summary>
+    [DataField, AutoNetworkedField]
+    public List<int> ApparitionSlots = new();
+
+    /// <summary>Apparition slots used per rank.</summary>
+    [DataField, AutoNetworkedField]
+    public List<int> ApparitionExpended = new();
+
+    /// <summary>The spells apparition slots can cast.</summary>
+    [DataField, AutoNetworkedField]
+    public List<ProtoId<CFSpellPrototype>> ApparitionSpells = new();
 }
 
 /// <summary>An action that makes another attuned apparition the primary one (Circle of Spirits).</summary>
@@ -133,25 +145,26 @@ public static class CFApparitions
     /// <summary>
     /// True when casting this spell spends an apparition slot. A spell the Animist also has a prepared charge of uses the charge first.
     /// </summary>
-    public static bool UsesSlot(CFSpellbookComponent book, ProtoId<CFSpellPrototype> spell, int rank)
+    public static bool UsesSlot(CFApparitionsComponent? book, CFCastingEntry? prepared, ProtoId<CFSpellPrototype> spell, int rank)
     {
         return rank > 0
+            && book != null
             && book.ApparitionSpells.Contains(spell)
-            && !(book.Prepared && CFPreparedSpells.Charges(book, spell).Ready > 0);
+            && !(prepared is { Prepared: true } && CFPreparedSpells.Charges(prepared, spell).Ready > 0);
     }
 
-    public static int Total(CFSpellbookComponent book, int rank)
+    public static int Total(CFApparitionsComponent book, int rank)
     {
         return rank >= 0 && rank < book.ApparitionSlots.Count ? book.ApparitionSlots[rank] : 0;
     }
 
-    public static int Left(CFSpellbookComponent book, int rank)
+    public static int Left(CFApparitionsComponent book, int rank)
     {
         var spent = rank >= 0 && rank < book.ApparitionExpended.Count ? book.ApparitionExpended[rank] : 0;
         return Math.Max(0, Total(book, rank) - spent);
     }
 
-    public static void Spend(CFSpellbookComponent book, int rank)
+    public static void Spend(CFApparitionsComponent book, int rank)
     {
         while (book.ApparitionExpended.Count <= rank)
         {
@@ -161,7 +174,7 @@ public static class CFApparitions
         book.ApparitionExpended[rank]++;
     }
 
-    public static void AddSlots(CFSpellbookComponent book, int rank, int count)
+    public static void AddSlots(CFApparitionsComponent book, int rank, int count)
     {
         while (book.ApparitionSlots.Count <= rank)
         {
@@ -191,7 +204,7 @@ public static class CFSustain
     public static readonly TimeSpan Pulse = TimeSpan.FromSeconds(6);
     public static readonly TimeSpan Longest = TimeSpan.FromSeconds(60);
 
-    public static CFSustainState State(CFSpellbookComponent book, ProtoId<CFSpellPrototype> spell, TimeSpan now)
+    public static CFSustainState State(CFSustainedSpellsComponent book, ProtoId<CFSpellPrototype> spell, TimeSpan now)
     {
         var index = book.Sustaining.FindIndex(entry => entry.Spell == spell);
         if (index < 0 || now - book.Sustaining[index].Started >= Longest)
@@ -201,14 +214,14 @@ public static class CFSustain
     }
 
     /// <summary>Starts the spell, replacing a run of it that has finished.</summary>
-    public static void Start(CFSpellbookComponent book, ProtoId<CFSpellPrototype> spell, TimeSpan now)
+    public static void Start(CFSustainedSpellsComponent book, ProtoId<CFSpellPrototype> spell, TimeSpan now)
     {
         book.Sustaining.RemoveAll(entry => entry.Spell == spell);
         book.Sustaining.Add(new CFSustainedSpell(spell, now, now));
     }
 
     /// <summary>Ends the spell, as a dispel does.</summary>
-    public static void End(CFSpellbookComponent book, ProtoId<CFSpellPrototype> spell)
+    public static void End(CFSustainedSpellsComponent book, ProtoId<CFSpellPrototype> spell)
     {
         book.Sustaining.RemoveAll(entry => entry.Spell == spell);
     }
@@ -261,18 +274,16 @@ public sealed partial class CFApparitionSystem : EntitySystem
     /// </summary>
     public void Attune(EntityUid mob, List<ProtoId<CFSpellPrototype>> spells, ProtoId<CFSpellPrototype>? vessel, bool primary)
     {
-        var book = EnsureComp<CFSpellbookComponent>(mob);
+        EnsureComp<CFSpellbookComponent>(mob);
+        var apparitions = EnsureComp<CFApparitionsComponent>(mob);
         foreach (var spell in spells)
         {
-            if (!book.ApparitionSpells.Contains(spell))
-                book.ApparitionSpells.Add(spell);
+            if (!apparitions.ApparitionSpells.Contains(spell))
+                apparitions.ApparitionSpells.Add(spell);
 
             _features.GrantSpell(mob, spell);
         }
 
-        Dirty(mob, book);
-
-        var apparitions = EnsureComp<CFApparitionsComponent>(mob);
         var id = vessel?.Id ?? string.Empty;
         if (primary)
         {
@@ -290,9 +301,9 @@ public sealed partial class CFApparitionSystem : EntitySystem
 
     public void AddSlots(EntityUid mob, int rank, int count)
     {
-        var book = EnsureComp<CFSpellbookComponent>(mob);
-        CFApparitions.AddSlots(book, rank, count);
-        Dirty(mob, book);
+        var apparitions = EnsureComp<CFApparitionsComponent>(mob);
+        CFApparitions.AddSlots(apparitions, rank, count);
+        Dirty(mob, apparitions);
     }
 
     /// <summary>Makes the next attuned apparition the primary one, swapping which vessel spell the character has.</summary>

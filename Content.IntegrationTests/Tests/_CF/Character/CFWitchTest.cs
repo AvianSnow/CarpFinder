@@ -19,7 +19,7 @@ using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
+using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.Tests.CF.Character;
 
@@ -54,7 +54,9 @@ public sealed class CFWitchTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFWitchTestHero
@@ -62,6 +64,8 @@ public sealed class CFWitchTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -70,7 +74,7 @@ public sealed class CFWitchTest : GameTest
 
     private EntityUid Spawn(string id = "CFWitchTestHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private bool HasAction(EntityUid hero, string id)
@@ -119,7 +123,7 @@ public sealed class CFWitchTest : GameTest
                 var hex = patron.Grants.OfType<Content.Shared.CF.Character.Grants.CFGrantSpell>().Single();
                 Assert.That(Server.ProtoMan.TryIndex<EntityPrototype>("CF" + hex.Spell.Id, out var action), $"{patron.ID}: no action for {hex.Spell.Id}");
                 Assert.That(action.TryComp<CFSpellComponent>(out var spell, SEntMan.ComponentFactory), patron.ID);
-                Assert.That(spells.IsHex(spell), $"{hex.Spell.Id} is not a hex");
+                Assert.That(action.HasComp<CFHexSpellComponent>(SEntMan.ComponentFactory), $"{hex.Spell.Id} is not a hex");
                 Assert.That(spell.Focus, Is.False, $"{hex.Spell.Id}: a hex cantrip costs nothing");
             }
 
@@ -136,13 +140,13 @@ public sealed class CFWitchTest : GameTest
         var tradition = CFSpellTradition.Occult;
         await Server.WaitPost(() =>
         {
-            var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             var build = new CFCharacterBuildData { Class = "Witch" };
             build.ClassChoices.Add("PatronFaithsFlamekeeper");
             SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCFBuild(build));
             hex = HasAction(hero, "CFStokeTheHeart");
             other = HasAction(hero, "CFEvilEye");
-            focus = SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusPoints;
+            focus = SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusPoints;
             tradition = CFClassChoices.Tradition(Server.ProtoMan, build, CFSpellTradition.Occult);
         });
 
@@ -166,12 +170,13 @@ public sealed class CFWitchTest : GameTest
             var hex = Grant(hero, "CFEvilEye");
             var daze = Grant(hero, "CFDaze");
             var spells = SEntMan.System<CFSpellSystem>();
-            var book = SEntMan.EnsureComponent<CFSpellbookComponent>(hero);
-            ready = spells.HasSlot(hero, SEntMan.GetComponent<CFSpellComponent>(hex));
 
-            book.HexReadyAt = Server.ResolveDependency<IGameTiming>().CurTime + System.TimeSpan.FromSeconds(6);
-            waiting = spells.HasSlot(hero, SEntMan.GetComponent<CFSpellComponent>(hex));
-            cantrip = spells.HasSlot(hero, SEntMan.GetComponent<CFSpellComponent>(daze));
+            // The hero is no Witch: anyone who has a hex can cast it.
+            ready = spells.HasSlot(hero, (hex, SEntMan.GetComponent<CFSpellComponent>(hex)));
+
+            SEntMan.System<CFWitchSystem>().NoteHex(hero);
+            waiting = spells.HasSlot(hero, (hex, SEntMan.GetComponent<CFSpellComponent>(hex)));
+            cantrip = spells.HasSlot(hero, (daze, SEntMan.GetComponent<CFSpellComponent>(daze)));
         });
 
         Assert.Multiple(() =>
@@ -179,6 +184,133 @@ public sealed class CFWitchTest : GameTest
             Assert.That(ready, Is.True);
             Assert.That(waiting, Is.False, "A hex was cast less than 6 seconds ago");
             Assert.That(cantrip, Is.True, "Other spells are not held back");
+        });
+    }
+
+    /// <summary>A focus hex pays with a Focus Point and never reaches the slot check, so the wait has to hold it back first.</summary>
+    [Test]
+    public async Task AFocusHexWaitsItsTurnToo()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        int afterFirst = 0, afterSecond = 0;
+        await Server.WaitPost(() =>
+        {
+            var hero = Spawn();
+            Features.AddFocusPoints(hero, 2);
+            var boost = Grant(hero, "CFLifeBoost");
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var book = SEntMan.GetComponent<CFFocusPoolComponent>(hero);
+
+            actions.PerformAction(hero, boost, new CFSpellCastTargetEvent { Target = hero });
+            afterFirst = book.FocusSpent;
+
+            actions.ClearCooldown(boost.Owner);
+            actions.PerformAction(hero, boost, new CFSpellCastTargetEvent { Target = hero });
+            afterSecond = book.FocusSpent;
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(afterFirst, Is.EqualTo(1));
+            Assert.That(afterSecond, Is.EqualTo(1), "The second hex came less than 6 seconds after the first");
+        });
+    }
+
+    /// <summary>A hex is marked twice: the Hex trait on its cfSpell, and CFHexSpell on its action. They have to agree.</summary>
+    [Test]
+    public async Task TheHexTraitAndTheHexMarkerAgree()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var seen = 0;
+            foreach (var action in Server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
+            {
+                if (action.Abstract
+                    || !action.TryComp<CFSpellComponent>(out var spell, SEntMan.ComponentFactory)
+                    || !Server.ProtoMan.TryIndex(spell.Spell, out var proto))
+                {
+                    continue;
+                }
+
+                var trait = proto.Traits.Contains(Hex);
+                var marker = action.HasComp<CFHexSpellComponent>(SEntMan.ComponentFactory);
+                Assert.That(marker, Is.EqualTo(trait), $"{action.ID}: Hex trait {trait}, CFHexSpell {marker}");
+                if (marker)
+                    seen++;
+            }
+
+            Assert.That(seen, Is.GreaterThanOrEqualTo(10));
+        });
+    }
+
+    /// <summary>
+    /// A patron teaches the familiar a spell: the Witch can prepare it from then on, and starts with it prepared once so a
+    /// new character can cast it. That one charge is beyond her slots, and a long rest does not renew it.
+    /// </summary>
+    [Test]
+    public async Task APatronsSpellStartsPreparedOnceAndCanBePreparedAfter()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        bool known = false, action = false;
+        int charges = -1, repeats = 0, rested = -1, plain = -1;
+        await Server.WaitPost(() =>
+        {
+            var hero = Spawn();
+            var book = CFCastingEntries.EnsureMain(SEntMan.EnsureComponent<CFSpellbookComponent>(hero));
+            book.Prepared = true;
+            var system = SEntMan.System<CFSpellbookSystem>();
+            system.AddToRepertoire(hero, "Fear", startPrepared: true);
+            system.AddToRepertoire(hero, "Fear", startPrepared: true);
+            known = book.Repertoire.Contains("Fear");
+            repeats = book.Repertoire.Count(spell => spell == "Fear");
+            charges = CFPreparedSpells.Charges(book, "Fear").Ready;
+            action = HasAction(hero, "CFFear");
+
+            CFPreparedSpells.Refresh(book);
+            rested = CFPreparedSpells.Charges(book, "Fear").Total;
+
+            system.AddToRepertoire(hero, "Sleep");
+            plain = CFPreparedSpells.Charges(book, "Sleep").Total;
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(known, Is.True);
+            Assert.That(repeats, Is.EqualTo(1));
+            Assert.That(charges, Is.EqualTo(1), "Learned twice is still one charge");
+            Assert.That(rested, Is.Zero, "It was not planned, so the rest does not prepare it");
+            Assert.That(plain, Is.Zero, "Without the flag nothing is prepared");
+            Assert.That(action, Is.True);
+        });
+    }
+
+    /// <summary>A new Witch can cast her patron's spell as she joins, without a long rest first.</summary>
+    [Test]
+    public async Task ANewWitchCanCastHerPatronsSpellAtOnce()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        bool ready = false, spent = false, after = true;
+        await Server.WaitPost(() =>
+        {
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
+            var build = new CFCharacterBuildData { Class = "Witch" };
+            build.ClassChoices.Add("PatronStarlessShadow");
+            SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCFBuild(build));
+
+            var fear = SEntMan.System<SharedActionsSystem>().GetActions(hero)
+                .First(action => SEntMan.GetComponent<MetaDataComponent>(action).EntityPrototype?.ID == "CFFear");
+            Entity<CFSpellComponent> spell = (fear, SEntMan.GetComponent<CFSpellComponent>(fear));
+            var spells = SEntMan.System<CFSpellSystem>();
+            ready = spells.HasSlot(hero, spell);
+            spent = spells.TrySpend(hero, spell);
+            after = spells.HasSlot(hero, spell);
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ready, Is.True);
+            Assert.That(spent, Is.True);
+            Assert.That(after, Is.False, "One charge");
         });
     }
 
@@ -193,7 +325,8 @@ public sealed class CFWitchTest : GameTest
 
             // Restored Spirit: 2 plus half the Witch's level, and the hero is level 4.
             var (flame, _) = WitchWithFamiliar("PatronFaithsFlamekeeper");
-            var cast = new CFHexCastEvent(flame);
+            var hex = SEntMan.Spawn("CFEvilEye", MapCoordinates.Nullspace);
+            var cast = new CFSpellCastEvent(hex);
             SEntMan.EventBus.RaiseLocalEvent(flame, ref cast);
             tempHp = SEntMan.GetComponent<CFCombatantComponent>(flame).TemporaryHp;
 
@@ -279,7 +412,7 @@ public sealed class CFWitchTest : GameTest
             Features.ApplyFeat(hero, Feat("CFWitchsArmaments"));
             life = HasAction(hero, "CFLifeBoost");
             ward = HasAction(hero, "CFBloodWard");
-            points = SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusPoints;
+            points = SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusPoints;
             die = SEntMan.GetComponent<CFCombatOptionsComponent>(hero).NaturalDie;
             offered = CFOptionChoices.Allowed(Server.ProtoMan, Feat("CFBasicLesson").Choices[0]);
 

@@ -1,27 +1,24 @@
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
+using Content.Shared.CF.Party;
 using Content.Shared.Examine;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
 
 namespace Content.Shared.CF.Factions;
 
 /// <summary>
-/// Party members cannot damage each other. Opposition is a valid target. Neutrals do not hunt other neutrals.
+/// Who can hurt whom. Party members (<see cref="CFPartySystem"/>) cannot damage each other. Factions say the rest:
+/// Opposition is hunted, and Neutrals do not hunt other Neutrals but may still be struck.
 /// </summary>
 public sealed partial class CFFactionSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private EntityQuery<CFPvpComponent> _pvpQuery = default!;
-
-    /// <summary>How long after a fight with another player PvP stays on.</summary>
-    public static readonly TimeSpan PvpLock = TimeSpan.FromSeconds(30);
+    [Dependency] private CFPartySystem _party = default!;
 
     private readonly Dictionary<string, string> _jobFactions = new();
     private readonly List<EntityUid> _hostileRemove = new();
@@ -68,6 +65,8 @@ public sealed partial class CFFactionSystem : EntitySystem
             return;
 
         args.PushMarkup(Loc.GetString("cf-faction-examine", ("faction", Loc.GetString(faction.Name))));
+        if (_party.PartyOf(ent) is { Length: > 0 } party)
+            args.PushMarkup(Loc.GetString("cf-party-examine", ("party", party)));
     }
 
     public void AssignJob(EntityUid mob, string? jobId)
@@ -89,8 +88,8 @@ public sealed partial class CFFactionSystem : EntitySystem
     }
 
     /// <summary>
-    /// Two player characters can harm each other only when both have PvP on. Otherwise false only when both
-    /// creatures have factions and their alliance is <see cref="CFAlliance.Party"/>.
+    /// False for two members of one party, and for two creatures whose factions make them a party, such as monsters and
+    /// Villains. Everyone else can be hurt, two player characters included.
     /// </summary>
     public bool CanHarm(EntityUid attacker, EntityUid target)
     {
@@ -107,8 +106,9 @@ public sealed partial class CFFactionSystem : EntitySystem
         if (attacker == target)
             return false;
 
-        if (TryPvp(attacker, target, out var both))
-            return both;
+        // A party is the only protection between players: anyone outside it can be hurt.
+        if (_party.SameParty(attacker, target))
+            return false;
 
         if (!HasComp<CFFactionComponent>(attacker) || !HasComp<CFFactionComponent>(target))
             return true;
@@ -127,68 +127,6 @@ public sealed partial class CFFactionSystem : EntitySystem
             : uid;
     }
 
-    /// <summary>
-    /// True when both are player characters. <paramref name="both"/> says whether both have PvP on.
-    /// </summary>
-    private bool TryPvp(EntityUid a, EntityUid b, out bool both)
-    {
-        both = false;
-        if (!_pvpQuery.TryComp(a, out var pvpA) || !_pvpQuery.TryComp(b, out var pvpB))
-            return false;
-
-        both = pvpA.Enabled && pvpB.Enabled;
-        return true;
-    }
-
-    public bool PvpEnabled(EntityUid uid)
-    {
-        return _pvpQuery.TryComp(uid, out var pvp) && pvp.Enabled;
-    }
-
-    /// <summary>Seconds before this creature may turn PvP off, or 0.</summary>
-    public double PvpLockSeconds(Entity<CFPvpComponent> ent)
-    {
-        if (ent.Comp.LastFight is not { } last)
-            return 0;
-
-        var left = last + PvpLock - _timing.CurTime;
-        return left > TimeSpan.Zero ? Math.Ceiling(left.TotalSeconds) : 0;
-    }
-
-    /// <summary>Turns PvP on or off. Turning it off is refused within <see cref="PvpLock"/> of a fight.</summary>
-    public bool TrySetPvp(Entity<CFPvpComponent> ent, bool enabled)
-    {
-        if (ent.Comp.Enabled == enabled)
-            return true;
-
-        if (!enabled && PvpLockSeconds(ent) > 0)
-            return false;
-
-        ent.Comp.Enabled = enabled;
-        Dirty(ent);
-        return true;
-    }
-
-    [SubscribeLocalEvent]
-    private void OnPvpDamaged(Entity<CFPvpComponent> ent, ref CFDamagedEvent args)
-    {
-        if (!ent.Comp.Enabled || args.Source == ent.Owner || !_pvpQuery.TryComp(args.Source, out var source) || !source.Enabled)
-            return;
-
-        var now = _timing.CurTime;
-        ent.Comp.LastFight = now;
-        source.LastFight = now;
-        Dirty(ent);
-        Dirty(args.Source, source);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnPvpExamined(Entity<CFPvpComponent> ent, ref ExaminedEvent args)
-    {
-        if (ent.Comp.Enabled)
-            args.PushMarkup(Loc.GetString("cf-pvp-examine"));
-    }
-
     public CFAlliance GetAlliance(EntityUid a, EntityUid b)
     {
         if (a != b)
@@ -199,8 +137,8 @@ public sealed partial class CFFactionSystem : EntitySystem
                 return CFAlliance.Party;
         }
 
-        if (a != b && TryPvp(a, b, out var both) && both)
-            return CFAlliance.Opposition;
+        if (a != b && _party.SameParty(a, b))
+            return CFAlliance.Party;
 
         if (!TryComp(a, out CFFactionComponent? factionA) || !TryComp(b, out CFFactionComponent? factionB))
             return CFAlliance.Neutral;

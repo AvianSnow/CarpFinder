@@ -86,7 +86,7 @@ public sealed class CFClassChoiceTest : GameTest
 
     private EntityUid Spawn(CFDevMap map, CFCharacterBuildData build)
     {
-        var hero = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
         return hero;
     }
@@ -225,7 +225,7 @@ public sealed class CFClassChoiceTest : GameTest
         await Server.WaitPost(() =>
         {
             var cleric = Spawn(map, new CFCharacterBuildData { Class = "Cleric", Deity = deity });
-            spare = SEntMan.GetComponent<CFSpellbookComponent>(cleric).SpareSlotSpells.Select(spell => spell.Id).ToList();
+            spare = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(cleric)).SpareSlotSpells.Select(spell => spell.Id).ToList();
         });
 
         Assert.That(spare, Is.EquivalentTo(spells.Split(',')));

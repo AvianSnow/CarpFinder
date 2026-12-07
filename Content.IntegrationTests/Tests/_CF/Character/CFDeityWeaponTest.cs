@@ -69,7 +69,9 @@ public sealed class CFDeityWeaponTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFDeityTestHero
@@ -79,13 +81,15 @@ public sealed class CFDeityWeaponTest : GameTest
     armorClass: 8
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
 
     private EntityUid Cleric(string deity, params string[] feats)
     {
-        var hero = SEntMan.SpawnEntity("CFDeityTestHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFDeityTestHero", _map.Local(0, 0));
         var build = new CFCharacterBuildData { Class = "Cleric", Deity = deity };
         SEntMan.EnsureComponent<CFExperienceComponent>(hero).Build = build;
         var features = SEntMan.System<CFCharacterFeatureSystem>();
@@ -101,7 +105,7 @@ public sealed class CFDeityWeaponTest : GameTest
     /// <summary>The least and most damage of plain hits. Critical hits are left out, because they double.</summary>
     private (int Least, int Most) Hits(EntityUid hero, EntityUid weapon)
     {
-        var foe = SEntMan.SpawnEntity("CFDeityTestFoe", _map.Local(1, 0));
+        var foe = SEntMan.SpawnAttachedTo("CFDeityTestFoe", _map.Local(1, 0));
         var strikes = SEntMan.System<CFStrikeSystem>();
         SEntMan.System<CFWeaponSystem>().TryStats(weapon, out var stats);
         int least = int.MaxValue, most = 0;
@@ -127,8 +131,8 @@ public sealed class CFDeityWeaponTest : GameTest
         (int Least, int Most) plain = default, deadly = default, otherWeapon = default;
         await Server.WaitPost(() =>
         {
-            var spear = SEntMan.SpawnEntity("CFDeityTestSpear", _map.Local(0, 0));
-            var dagger = SEntMan.SpawnEntity("CFDeityTestDagger", _map.Local(0, 0));
+            var spear = SEntMan.SpawnAttachedTo("CFDeityTestSpear", _map.Local(0, 0));
+            var dagger = SEntMan.SpawnAttachedTo("CFDeityTestDagger", _map.Local(0, 0));
             plain = Hits(Cleric("CFTestDeitySpear"), spear);
             var hero = Cleric("CFTestDeitySpear", "CFDeadlySimplicity");
             deadly = Hits(hero, spear);
@@ -154,11 +158,11 @@ public sealed class CFDeityWeaponTest : GameTest
         await Server.WaitPost(() =>
         {
             var emblazon = SEntMan.System<CFEmblazonSystem>();
-            var spear = SEntMan.SpawnEntity("CFDeityTestSpear", _map.Local(0, 0));
-            var second = SEntMan.SpawnEntity("CFDeityTestSpear", _map.Local(0, 0));
+            var spear = SEntMan.SpawnAttachedTo("CFDeityTestSpear", _map.Local(0, 0));
+            var second = SEntMan.SpawnAttachedTo("CFDeityTestSpear", _map.Local(0, 0));
             hero = Cleric("CFTestDeitySpear");
 
-            noDeity = emblazon.TryEmblazon(SEntMan.SpawnEntity("CFDeityTestHero", _map.Local(0, 0)), spear);
+            noDeity = emblazon.TryEmblazon(SEntMan.SpawnAttachedTo("CFDeityTestHero", _map.Local(0, 0)), spear);
             marked = emblazon.TryEmblazon(hero, spear);
             follower = Hits(hero, spear);
             stranger = Hits(Cleric("CFTestDeityOther"), spear);
@@ -195,7 +199,7 @@ public sealed class CFDeityWeaponTest : GameTest
         await Server.WaitPost(() =>
         {
             var hero = Cleric("CFTestDeitySpear");
-            var shield = SEntMan.SpawnEntity("CFSteelShield", _map.Local(0, 0));
+            var shield = SEntMan.SpawnAttachedTo("CFSteelShield", _map.Local(0, 0));
             var comp = SEntMan.GetComponent<CFShieldComponent>(shield);
             var shields = SEntMan.System<CFShieldSystem>();
             var hit = comp.Hardness + 3;

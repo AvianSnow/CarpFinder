@@ -15,11 +15,6 @@ namespace Content.Client.Lobby.UI;
 
 public sealed partial class HumanoidProfileEditor
 {
-    /// <summary>
-    /// Temporary override of their selected job, used to preview role loadouts.
-    /// </summary>
-    public JobPrototype? JobOverride;
-
     private readonly List<(string, RequirementsSelector)> _jobPriorities = new();
     private readonly Dictionary<string, BoxContainer> _jobCategories = new();
 
@@ -150,9 +145,6 @@ public sealed partial class HumanoidProfileEditor
                         Profile = Profile?.WithJobPriority(otherJobId, JobPriority.Medium);
                     }
 
-                    if (selectedJobPrio == JobPriority.High)
-                        JobOverride = null;
-
                     ReloadPreview();
                     RefreshEquipmentTabs();
                     UpdateJobPriorities();
@@ -160,22 +152,8 @@ public sealed partial class HumanoidProfileEditor
                     SetDirty();
                 };
 
-                var loadoutWindowBtn = new Button
-                {
-                    Text = Loc.GetString("cf-character-builder-edit-equipment"),
-                    HorizontalAlignment = HAlignment.Right,
-                    VerticalAlignment = VAlignment.Center,
-                    Margin = new Thickness(3f, 3f, 0f, 0f),
-                };
-
-                if (!_setupAccepted || !_prototypeManager.TryIndex<RoleLoadoutPrototype>(LoadoutSystem.GetJobPrototype(job.ID), out _))
-                    loadoutWindowBtn.Disabled = true;
-                else
-                    loadoutWindowBtn.OnPressed += _ => FocusGearTab(job);
-
                 _jobPriorities.Add((job.ID, selector));
                 jobContainer.AddChild(selector);
-                jobContainer.AddChild(loadoutWindowBtn);
                 category.AddChild(jobContainer);
             }
         }

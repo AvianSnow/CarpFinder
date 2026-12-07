@@ -1,6 +1,7 @@
 using Content.Shared.CF.Character.Grants;
 using Content.Shared.CF.Preferences;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 
 namespace Content.Shared.CF.Character;
 
@@ -9,10 +10,19 @@ namespace Content.Shared.CF.Character;
 /// <see cref="Slot"/> a class has options in, so adding options is all a class needs.
 /// </summary>
 [Prototype("cfClassChoice")]
-public sealed partial class CFClassChoicePrototype : IPrototype
+public sealed partial class CFClassChoicePrototype : IPrototype, IInheritingPrototype
 {
     [IdDataField]
     public string ID { get; private set; } = default!;
+
+    /// <summary>The options this one inherits from, such as a base that sets the class and slot of every option of a class.</summary>
+    [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<CFClassChoicePrototype>))]
+    public string[]? Parents { get; private set; }
+
+    [ViewVariables]
+    [NeverPushInheritance]
+    [AbstractDataField]
+    public bool Abstract { get; private set; }
 
     [DataField(required: true)]
     public ProtoId<CFClassPrototype> Class;

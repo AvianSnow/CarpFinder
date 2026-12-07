@@ -268,7 +268,7 @@ public sealed partial class CFPsiSystem : EntitySystem
         if (!_spellshapes.IsAmping(caster))
             return;
 
-        if (!TryComp(caster, out CFSpellbookComponent? book) || CFFocusSystem.Remaining(book) <= 0)
+        if (!TryComp(caster, out CFFocusPoolComponent? book) || CFFocusSystem.Remaining(book) <= 0)
         {
             _popup.PopupEntity(Loc.GetString("cf-spell-no-focus"), caster, caster);
             return;

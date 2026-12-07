@@ -9,7 +9,7 @@ namespace Content.Shared.CF.Spells;
 public static class CFPreparedSpells
 {
     /// <summary>How many charges of this spell are prepared, and how many are left.</summary>
-    public static (int Ready, int Total) Charges(CFSpellbookComponent book, ProtoId<CFSpellPrototype> spell)
+    public static (int Ready, int Total) Charges(CFCastingEntry book, ProtoId<CFSpellPrototype> spell)
     {
         var ready = 0;
         var total = 0;
@@ -27,13 +27,13 @@ public static class CFPreparedSpells
     }
 
     /// <summary>True when this spell shows charges on the HUD, rather than being at will or paid for by a spare slot.</summary>
-    public static bool UsesCharges(CFSpellbookComponent book, ProtoId<CFSpellPrototype> spell)
+    public static bool UsesCharges(CFCastingEntry book, ProtoId<CFSpellPrototype> spell)
     {
         return book.Prepared && (book.Repertoire.Contains(spell) || Charges(book, spell).Total > 0);
     }
 
     /// <summary>Spare slots of this rank not yet used. Divine Font's are the only ones so far.</summary>
-    public static int SpareLeft(CFSpellbookComponent book, int rank)
+    public static int SpareLeft(CFCastingEntry book, int rank)
     {
         if (rank < 0 || rank >= book.Slots.Count)
             return 0;
@@ -56,7 +56,7 @@ public static class CFPreparedSpells
         return Math.Max(0, spare - spareSpent);
     }
 
-    public static bool CanCast(CFSpellbookComponent book, ProtoId<CFSpellPrototype> spell, int rank)
+    public static bool CanCast(CFCastingEntry book, ProtoId<CFSpellPrototype> spell, int rank)
     {
         if (Charges(book, spell).Ready > 0)
             return true;
@@ -71,7 +71,7 @@ public static class CFPreparedSpells
     }
 
     /// <summary>The highest rank, from <paramref name="baseRank"/> up, with any prepared spell still ready. Zero if none.</summary>
-    private static int HighestReady(CFSpellbookComponent book, int baseRank)
+    private static int HighestReady(CFCastingEntry book, int baseRank)
     {
         var best = 0;
         foreach (var slot in book.PreparedSlots)
@@ -83,7 +83,7 @@ public static class CFPreparedSpells
         return best;
     }
 
-    private static bool ReadyAt(CFSpellbookComponent book, int rank)
+    private static bool ReadyAt(CFCastingEntry book, int rank)
     {
         foreach (var slot in book.PreparedSlots)
         {
@@ -95,7 +95,7 @@ public static class CFPreparedSpells
     }
 
     /// <summary>Spends the last ready prepared spell of this rank, so a swap takes from the end of the list.</summary>
-    private static bool SpendLastAt(CFSpellbookComponent book, int rank)
+    private static bool SpendLastAt(CFCastingEntry book, int rank)
     {
         for (var i = book.PreparedSlots.Count - 1; i >= 0; i--)
         {
@@ -113,7 +113,7 @@ public static class CFPreparedSpells
     }
 
     /// <summary>The highest rank, from <paramref name="baseRank"/> up, with a spare slot left. Zero if none.</summary>
-    private static int HighestSpare(CFSpellbookComponent book, int baseRank)
+    private static int HighestSpare(CFCastingEntry book, int baseRank)
     {
         for (var rank = book.Slots.Count - 1; rank >= Math.Max(1, baseRank); rank--)
         {
@@ -129,7 +129,7 @@ public static class CFPreparedSpells
     /// Call <see cref="CanCast"/> first. A spell granted some other way costs nothing.
     /// </summary>
     /// <returns>The rank of the slot it used, which is the rank the spell resolves at.</returns>
-    public static int Spend(CFSpellbookComponent book, ProtoId<CFSpellPrototype> spell, int rank, int wanted = 0)
+    public static int Spend(CFCastingEntry book, ProtoId<CFSpellPrototype> spell, int rank, int wanted = 0)
     {
         var best = -1;
         var exact = -1;
@@ -186,7 +186,7 @@ public static class CFPreparedSpells
     /// The rank a spontaneous caster casts this spell at: <paramref name="wanted"/> if that is possible, otherwise the highest
     /// that is. Zero if none is.
     /// </summary>
-    public static int SpontaneousRank(CFSpellbookComponent book, ProtoId<CFSpellPrototype> spell, int baseRank, int wanted = 0)
+    public static int SpontaneousRank(CFCastingEntry book, ProtoId<CFSpellPrototype> spell, int baseRank, int wanted = 0)
     {
         var ranks = CastableRanks(book, spell, baseRank);
         if (ranks.Count == 0)
@@ -200,7 +200,7 @@ public static class CFPreparedSpells
     /// the ranks it was learned at, or every rank from its own for a signature spell. A spell it did not learn into a slot
     /// goes by its own rank.
     /// </summary>
-    public static List<int> CastableRanks(CFSpellbookComponent book, ProtoId<CFSpellPrototype> spell, int baseRank)
+    public static List<int> CastableRanks(CFCastingEntry book, ProtoId<CFSpellPrototype> spell, int baseRank)
     {
         var ranks = new List<int>();
         if (book.Prepared)
@@ -260,7 +260,7 @@ public static class CFPreparedSpells
         return ranks;
     }
 
-    private static bool SlotLeft(CFSpellbookComponent book, int rank)
+    private static bool SlotLeft(CFCastingEntry book, int rank)
     {
         if (rank <= 0 || rank >= book.Slots.Count)
             return false;
@@ -270,7 +270,7 @@ public static class CFPreparedSpells
     }
 
     /// <summary>Spends any one charge of this rank, for abilities that burn a slot without casting. False if none is left.</summary>
-    public static bool TrySpendAny(CFSpellbookComponent book, int rank)
+    public static bool TrySpendAny(CFCastingEntry book, int rank)
     {
         for (var i = 0; i < book.PreparedSlots.Count; i++)
         {
@@ -288,7 +288,7 @@ public static class CFPreparedSpells
     }
 
     /// <summary>A long rest: what was planned becomes what is prepared, every charge ready.</summary>
-    public static void Refresh(CFSpellbookComponent book)
+    public static void Refresh(CFCastingEntry book)
     {
         book.PreparedSlots.Clear();
         foreach (var planned in book.PlannedSlots)
@@ -296,7 +296,7 @@ public static class CFPreparedSpells
     }
 
     /// <summary>True when a plan fits the slots and only names spells this caster can prepare.</summary>
-    public static bool IsValidPlan(CFSpellbookComponent book, List<CFPreparedSlot> plan)
+    public static bool IsValidPlan(CFCastingEntry book, List<CFPreparedSlot> plan)
     {
         var perRank = new int[book.PreparableSlots.Count];
         foreach (var slot in plan)
@@ -312,7 +312,7 @@ public static class CFPreparedSpells
         return true;
     }
 
-    private static void AddExpended(CFSpellbookComponent book, int rank)
+    private static void AddExpended(CFCastingEntry book, int rank)
     {
         while (book.Expended.Count <= rank)
             book.Expended.Add(0);

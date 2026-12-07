@@ -44,7 +44,9 @@ public sealed class CFSocialActionTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFSocialHero
@@ -52,6 +54,8 @@ public sealed class CFSocialActionTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -62,7 +66,7 @@ public sealed class CFSocialActionTest : GameTest
 
     private EntityUid Hero(bool combatMode = true)
     {
-        var hero = SEntMan.SpawnEntity("CFSocialHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFSocialHero", _map.Local(0, 0));
         SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers[CFAbility.Charisma] = Extreme;
         SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(hero, combatMode);
         Aim(hero, new Vector2(1f, 0f));
@@ -76,7 +80,7 @@ public sealed class CFSocialActionTest : GameTest
 
     private EntityUid Foe(int x)
     {
-        return SEntMan.SpawnEntity("CFSocialFoe", _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo("CFSocialFoe", _map.Local(x, 0));
     }
 
     private float Stamina(EntityUid mob)
@@ -250,8 +254,8 @@ public sealed class CFSocialActionTest : GameTest
             var effects = SEntMan.System<CFEffectSystem>();
             var bonuses = SEntMan.System<CFBonusSystem>();
             var bard = Hero();
-            var fear = effects.SourceTraits(SEntMan.SpawnEntity("CFFear", _map.Local(0, 0)));
-            var other = effects.SourceTraits(SEntMan.SpawnEntity("CFBless", _map.Local(0, 0)));
+            var fear = effects.SourceTraits(SEntMan.SpawnAttachedTo("CFFear", _map.Local(0, 0)));
+            var other = effects.SourceTraits(SEntMan.SpawnAttachedTo("CFBless", _map.Local(0, 0)));
 
             SEntMan.System<CFActivitySystem>().Anthem(bard);
 
@@ -297,7 +301,7 @@ public sealed class CFSocialActionTest : GameTest
             var hero = Hero();
             var options = Options(hero).Comp;
             options.PanacheStyle = true;
-            var sword = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
             SEntMan.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(hero, sword);
 
             Assert.That(finishers.Next(hero, sword), Is.False, "Only Confident Finisher: nothing to switch to.");
@@ -365,7 +369,7 @@ public sealed class CFSocialActionTest : GameTest
         {
             var anthem = SEntMan.System<CFAnthemSystem>();
             var bard = Hero();
-            var ally = SEntMan.SpawnEntity("CFSocialHero", _map.Local(2, 0));
+            var ally = SEntMan.SpawnAttachedTo("CFSocialHero", _map.Local(2, 0));
             var foe = Foe(3);
 
             Assert.That(anthem.TryPlay(bard), Is.False, "Only a Bard knows it.");

@@ -42,7 +42,9 @@ public sealed class CFPsiTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFPsiHero
@@ -50,6 +52,8 @@ public sealed class CFPsiTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -60,7 +64,7 @@ public sealed class CFPsiTest : GameTest
 
     private SharedActionsSystem Actions => SEntMan.System<SharedActionsSystem>();
 
-    private EntityUid Spawn(string id = "CFPsiHero", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFPsiHero", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Psychic()
     {
@@ -79,13 +83,13 @@ public sealed class CFPsiTest : GameTest
         return Actions.GetActions(hero).First(action => SEntMan.GetComponent<MetaDataComponent>(action).EntityPrototype?.ID == id);
     }
 
-    private int Remaining(EntityUid hero) => CFFocusSystem.Remaining(SEntMan.GetComponent<CFSpellbookComponent>(hero));
+    private int Remaining(EntityUid hero) => CFFocusSystem.Remaining(SEntMan.GetComponent<Content.Shared.CF.Spells.CFFocusPoolComponent>(hero));
 
     private void Arm(EntityUid hero) => Actions.PerformAction(hero, Action(hero, "CFActAmp"), new CFActivityInstantEvent());
 
     private int Hurt(EntityUid mob) => StartHp - SEntMan.GetComponent<CFCombatantComponent>(mob).CurrentHp;
 
-    private static EntityUid Spell(IEntityManager entities, string id) => entities.SpawnEntity(id, MapCoordinates.Nullspace);
+    private static EntityUid Spell(IEntityManager entities, string id) => entities.Spawn(id, MapCoordinates.Nullspace);
 
     [Test]
     public async Task AnAmpSpendsAFocusPointOnlyWhenArmed()
@@ -126,7 +130,7 @@ public sealed class CFPsiTest : GameTest
         {
             var hero = Psychic();
             var spell = Spell(SEntMan, "CFDaze");
-            SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusSpent = 2;
+            SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusSpent = 2;
             Arm(hero);
             Psi.NoteCast(hero, spell);
             amped = Psi.Amped(spell) != null;
@@ -153,7 +157,7 @@ public sealed class CFPsiTest : GameTest
                 plain = System.Math.Max(plain, Hurt(foe));
             }
 
-            SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusSpent = -30;
+            SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusSpent = -30;
             for (var i = 0; i < 30; i++)
             {
                 Arm(hero);

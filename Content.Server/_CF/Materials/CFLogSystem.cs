@@ -15,6 +15,7 @@ public sealed partial class CFLogSystem : EntitySystem
     [Dependency] private RandomHelperSystem _randomHelper = default!;
     [Dependency] private SharedToolSystem _toolSystem = default!;
     [Dependency] private CFToolWorkSystem _toolWork = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -35,7 +36,7 @@ public sealed partial class CFLogSystem : EntitySystem
 
         for (var i = 0; i < ent.Comp.SpawnCount; i++)
         {
-            var plank = Spawn(ent.Comp.SpawnedPrototype, coordinates);
+            var plank = SpawnAttachedTo(ent.Comp.SpawnedPrototype, coordinates);
 
             if (inContainer)
             {
@@ -45,7 +46,7 @@ public sealed partial class CFLogSystem : EntitySystem
 
             var xform = Transform(plank);
             _containerSystem.AttachParentToContainerOrGrid((plank, xform));
-            xform.LocalRotation = 0;
+            _transform.SetLocalRotation(plank, Angle.Zero, xform);
             _randomHelper.RandomOffset(plank, 0.25f);
         }
 

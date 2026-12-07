@@ -38,7 +38,9 @@ public sealed class CFCompositionTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
@@ -47,12 +49,12 @@ public sealed class CFCompositionTest : GameTest
 
     private EntityUid Spawn(int x)
     {
-        return SEntMan.SpawnEntity("CFCompositionTestHero", _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo("CFCompositionTestHero", _map.Local(x, 0));
     }
 
     private void Perform(EntityUid bard, string action)
     {
-        var uid = SEntMan.SpawnEntity(action, MapCoordinates.Nullspace);
+        var uid = SEntMan.Spawn(action, MapCoordinates.Nullspace);
         SEntMan.EventBus.RaiseLocalEvent(uid, new CFActivityInstantEvent { Performer = bard });
     }
 
@@ -149,7 +151,7 @@ public sealed class CFCompositionTest : GameTest
         bool etude = false;
         await Server.WaitPost(() =>
         {
-            var hymn = SEntMan.SpawnEntity("CFHymnOfHealing", MapCoordinates.Nullspace);
+            var hymn = SEntMan.Spawn("CFHymnOfHealing", MapCoordinates.Nullspace);
             sustain = SEntMan.GetComponent<CFSpellComponent>(hymn).SustainSeconds;
 
             var bard = Spawn(0);

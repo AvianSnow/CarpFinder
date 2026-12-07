@@ -35,9 +35,9 @@ public sealed class CFMagicSenseTest : GameTest
 
     private CFMagicSenseSystem Magic => SEntMan.System<CFMagicSenseSystem>();
 
-    private EntityUid Caster() => SEntMan.SpawnEntity("CFMagicTestCaster", _map.Local(0, 0));
+    private EntityUid Caster() => SEntMan.SpawnAttachedTo("CFMagicTestCaster", _map.Local(0, 0));
 
-    private EntityUid Item(string id, int x) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Item(string id, int x) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     [Test]
     public async Task MagicalThingsAreKnownByTraitAndRunes()
@@ -149,7 +149,7 @@ public sealed class CFMagicSenseTest : GameTest
             var effects = SEntMan.System<CFEffectSystem>();
             var lantern = Item("CFHoodedLantern", 1);
 
-            effects.DeliverToTarget(SEntMan.SpawnEntity("CFLight", _map.Local(0, 0)), user, lantern);
+            effects.DeliverToTarget(SEntMan.SpawnAttachedTo("CFLight", _map.Local(0, 0)), user, lantern);
 
             var found = false;
             var query = SEntMan.EntityQueryEnumerator<CFLightOrbComponent, TransformComponent>();
@@ -160,8 +160,8 @@ public sealed class CFMagicSenseTest : GameTest
 
             Assert.That(found, "The Light action should attach an orb to an object.");
 
-            Assert.DoesNotThrow(() => effects.DeliverToTarget(SEntMan.SpawnEntity("CFReadAura", _map.Local(0, 0)), user, lantern));
-            Assert.DoesNotThrow(() => effects.DeliverToTarget(SEntMan.SpawnEntity("CFDetectMagic", _map.Local(0, 0)), user, user));
+            Assert.DoesNotThrow(() => effects.DeliverToTarget(SEntMan.SpawnAttachedTo("CFReadAura", _map.Local(0, 0)), user, lantern));
+            Assert.DoesNotThrow(() => effects.DeliverToTarget(SEntMan.SpawnAttachedTo("CFDetectMagic", _map.Local(0, 0)), user, user));
         });
     }
 }

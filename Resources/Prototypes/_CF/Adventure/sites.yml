@@ -1,5 +1,9 @@
-# Adventure sites. Encounters are threats in order from the entrance to the deepest point.
-# Creatures and hazards are pools: the generator keeps what fits the party's level.
+# Adventure sites. The generator lays out the ground (CFSiteGenerator). Encounters are threats in order from the
+# entrance to the deepest point. creatures names monster pools (creatures.yml) and hazards is a list: the generator
+# keeps what fits the party's level.
+# Each encounter's treasure (GM Core's Treasure by Encounter) is split: coinPercent lies as coins with the monsters,
+# the rest is in a lootCrate beside them, as items the party can use and coins for what is left. loot and art name
+# loot tables (loot.yml); each item is from art artPercent of the time, and otherwise from loot.
 
 - type: dungeonConfig
   id: CFLayoutCave
@@ -21,25 +25,545 @@
 
 - type: adventureSite
   id: Cave
-  layout: CFLayoutCave
+  # A natural cave: rounded walls, pools to wade, often a chasm with plank bridges, stalagmites and rock along
+  # the walls, glowing mushrooms and reeds by the water, crystals for light, webs in the tight spots, ore in the rock.
+  generator: !type:CFCaveGenerator
+    layout: CFLayoutCave
+    # The patches of earth on the stone floor stand a step higher, behind a cliff face (island_cliffs.yml).
+    patchCliff: CFEarthBank
+    patchCliffOuterCorner: CFEarthBankOuterCorner
+    patchCliffInnerCorner: CFEarthBankInnerCorner
+    ore:
+    - CFWallStoneIronOre
+    - CFWallStoneIronOre
+    - CFWallStoneCopperOre
+    - CFWallStoneCoalOre
+    dressing:
+    - near: Wall
+      chance: 0.07
+      solid: true
+      entities: [ FloraStalagmite, FloraStalagmite, FloraStalagmite, CFRockSmall, CFRockBig ]
+    - near: Wall
+      chance: 0.012
+      solid: true
+      entities: [ CFCrystalQuartz, CFCrystalQuartzWater, CFCrystalQuartzEarth ]
+    - near: Open
+      chance: 0.015
+      solid: true
+      entities: [ FloraStalagmite, CFRockBigMoss ]
+    - near: Shore
+      chance: 0.08
+      solid: true
+      entities: [ CFMushroomTree1Glowing, CFMushroomTree2Glowing, CFMushroomTree3Glowing ]
+    - near: Shore
+      chance: 0.3
+      entities: [ CFWaterReeds ]
+    - near: Water
+      chance: 0.12
+      entities: [ CFWaterLilies ]
+    - near: Wall
+      chance: 0.02
+      entities: [ CFGatherableLumiMushroom, CFGatherableFlyAgaric, CFGatherableBlueAmanita ]
+    - near: Narrow
+      chance: 0.15
+      entities: [ CFSpiderWeb ]
+    # Dug into the rock off the cave, where it has room (CFCaveAnnexShaper), after the stock Lavaland mineshaft,
+    # mining outpost and miner's tomb. Each joins the cave by one opening and holds no encounter.
+    annexes:
+    # An old mineshaft: two tiles wide, shored with timber, rich in ore, with the last miner's things at its end.
+    - !type:CFMineshaftAnnex
+      chance: 0.7
+      support: CFMineShoring
+      brokenSupport: CFMineShoringBroken
+      signs: [ CFMineSign, CFMineSignRight ]
+      ore:
+      - CFWallStoneIronOre
+      - CFWallStoneIronOre
+      - CFWallStoneCopperOre
+      - CFWallStoneCoalOre
+      - CFWallStoneGoldOre
+      props:
+      - chance: 0.03
+        solid: false
+        entities: [ CFOreIron1, CFOreCoal1, CFOreCopper1 ]
+      - chance: 0.03
+        solid: false
+        entities: [ CFSpiderWeb ]
+      - chance: 0.01
+        solid: false
+        entities: [ CFBaseBoneRemains ]
+      - chance: 0.015
+        entities: [ CFRockSmall ]
+      end:
+      - chance: 1
+        entities: [ CFSmallWoodenCrateJunk ]
+      - chance: 0.8
+        solid: false
+        entities: [ CFPick, CFShovel ]
+      - chance: 0.6
+        solid: false
+        entities: [ CFOreIron5, CFOreCoal5, CFOreCopper5 ]
+      - chance: 0.5
+        solid: false
+        entities: [ CFHoodedLantern ]
+      - chance: 0.4
+        solid: false
+        entities: [ CFBaseBoneRemains ]
+    # A miners' outpost: wooden walls inside the rock, a hall across the front and two or three rooms off it.
+    - !type:CFCaveBuildingAnnex
+      chance: 0.4
+      floor: CFFloorOakWoodPlanks
+      wall: CFWallWooden
+      doors: [ CFWoodenDoor ]
+      innerDoors: [ CFWoodenDoor ]
+      minRooms: 2
+      maxRooms: 3
+      minRoomWidth: 3
+      maxRoomWidth: 5
+      minDepth: 3
+      maxDepth: 4
+      hall: 2
+      hallKind: MinersHall
+      rooms: [ MinersBunks, MinersMess, MinersStore, MinersForge ]
+    # A miner's tomb: one small room behind a door that may be locked.
+    - !type:CFCaveBuildingAnnex
+      chance: 0.5
+      floor: CFFloorStonebricks
+      wall: CFWallStonebrickOld
+      doors: [ CFWoodenDoorRandomLocked ]
+      minRoomWidth: 3
+      maxRoomWidth: 3
+      minDepth: 3
+      maxDepth: 3
+      maxPassage: 3
+      rooms: [ MinerTomb ]
   wall: CFWallStone
+  roofed: true
+  decals: Cave
   encounters:
   - Low
   - Moderate
   - Moderate
   - Severe
-  creatures:
-  - CFMobGiantRat
-  - CFMobGiantFrog
-  - CFMobHuntingSpider
-  - CFMobSewerOoze
-  - CFMobVelociraptor
-  - CFMobBoar
-  - CFMobGrizzlyBear
-  - CFKoboldWarrior
+  creatures: [ CaveDwellers ]
   hazards:
   - CFSpikeTrapMonster
   hazardCount: 3
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+
+# A dungeon: small rooms joined by corridors two tiles wide, after Nystrom's Rooms and Mazes (CFRoomsGenerator).
+# Each room is furnished as one of the kinds in site_rooms.yml, doors are wooden or iron and now and then locked,
+# and torches light the corridors. Rooms mapped by hand as stock dungeonRooms tagged CFDungeonPrefab are dropped in
+# when there are any.
+- type: adventureSite
+  id: Dungeon
+  generator: !type:CFRoomsGenerator
+    size: 33
+    corridorWidth: 2
+    floor: CFFloorStonebricks
+    corridorFloor: CFFloorStonebricksSmallCarved1
+    roomFloors: [ CFFloorStonebricks, CFFloorStonebricks, CFFloorStonebricksSquareCarved, CFFloorStonebricksSmallCarved2 ]
+    # Brick pillars in rooms 8 tiles or more, in a grid or the corners, some with a torch on them.
+    pillars:
+      wall: CFWallStonebrick
+      torch: CFWallmountTorchIgnited
+    wallVariants: [ CFWallStonebrickOld ]
+    doors: [ CFWoodenDoor, CFWoodenDoor, CFWoodenDoor, CFIronDoor ]
+    lockedDoors: [ CFWoodenDoorRandomLocked, CFIronDoorRandomLocked ]
+    torch: CFWallmountTorchIgnited
+    rooms: [ Storeroom, Barracks, Mess, Armory, Library, Shrine, Cell, Hall ]
+    prefabTag: CFDungeonPrefab
+  wall: CFWallStonebrick
+  roofed: true
+  light: "#2E3440"
+  encounters:
+  - Low
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures: [ DungeonDwellers ]
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 4
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+
+# A crypt: the dungeon's rooms and corridors with fewer loops and longer halls, in marble and old brick, lit by
+# candles more than torches. Tombs of sarcophagi, ossuaries, chapels, grave halls dug into the earth. Undead wait in
+# it, and each encounter's treasure is in a coffin. Rooms mapped by hand as dungeonRooms tagged CFCryptPrefab are
+# dropped in when there are any.
+- type: adventureSite
+  id: Crypt
+  generator: !type:CFRoomsGenerator
+    size: 33
+    corridorWidth: 2
+    winding: 0.25
+    extraConnection: 0.02
+    floor: CFFloorMarble
+    corridorFloor: CFFloorMarbleSmallbricks
+    roomFloors: [ CFFloorMarble, CFFloorStonebricksSquareCarved ]
+    pillars:
+      wall: CFWallMarbleBrick
+      torch: CFWallmountTorchIgnited
+      torchChance: 0.3
+      chance: 0.7
+    wallVariants: [ CFWallStonebrickOld ]
+    wallVariantChance: 0.3
+    doors: [ CFIronDoor, CFIronDoor, CFWoodenDoor ]
+    lockedDoors: [ CFIronDoorRandomLocked ]
+    lockedChance: 0.2
+    openDoorwayChance: 0.35
+    torch: CFWallmountTorchIgnited
+    torchChance: 0.015
+    rooms: [ Tomb, Ossuary, Chapel, GraveHall, Antechamber ]
+    prefabTag: CFCryptPrefab
+  wall: CFWallMarbleBrick
+  roofed: true
+  light: "#20242C"
+  lootCrate: CFCrateCoffin
+  encounters:
+  - Low
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures: [ CryptDwellers ]
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 3
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+  artPercent: 45
+
+# A ruined village: cobbled streets three wide in a cross through a square with a broken well, sometimes a side
+# street, and buildings in rows along them with their doors on the street (CFHousesGenerator). A tavern, a temple,
+# a store and a workshop stand nearest the square, then houses. Each building has its type's rooms, front room on
+# the street. Walls have fallen or been stripped to frames, windows are broken, roofs have holes, and things have
+# moved in. Encounters wait inside, the core in the room farthest in. Half the time a building is one mapped by hand
+# in the village atlas (prefabTag, Resources/Maps/_CF/Village/village_buildings.yml), when any is mapped.
+- type: adventureSite
+  id: Houses
+  generator: !type:CFHousesGenerator
+    buildings:
+    - name: Tavern
+      prefabTag: CFVillageTavern
+      min: 1
+      max: 1
+      minWidth: 11
+      maxWidth: 14
+      minDepth: 10
+      maxDepth: 12
+      rooms: [ TavernHall, Kitchen, Storage ]
+      frontShare: 0.6
+      materials: [ Wood, Stone ]
+    - name: Temple
+      prefabTag: CFVillageTemple
+      min: 1
+      max: 1
+      minWidth: 9
+      maxWidth: 11
+      minDepth: 12
+      maxDepth: 14
+      rooms: [ Nave, PriestBedroom ]
+      frontShare: 0.7
+      materials: [ Stone ]
+    - name: Store
+      prefabTag: CFVillageStore
+      min: 1
+      max: 2
+      minWidth: 8
+      maxWidth: 10
+      minDepth: 9
+      maxDepth: 10
+      rooms: [ Shop, Storage ]
+    - name: Workshop
+      prefabTag: CFVillageWorkshop
+      min: 1
+      max: 2
+      minWidth: 9
+      maxWidth: 11
+      minDepth: 8
+      maxDepth: 10
+      rooms: [ WorkshopHall, Storage ]
+      materials: [ Stone, Wood ]
+    - name: House
+      prefabTag: CFVillageHouse
+      weight: 3
+      minWidth: 7
+      maxWidth: 10
+      minDepth: 9
+      maxDepth: 11
+      rooms: [ LivingRoom, Bedroom, Kitchen ]
+    materials:
+    - name: Wood
+      wall: CFWallWooden
+      frame: CFWallFrameWooden
+      window: CFWindowWooden
+      brokenWindow: CFWindowWoodenBroken
+      doors: [ CFWoodenDoor ]
+      floors: [ CFFloorOakWoodPlanks, CFFloorRedWoodPlanks, CFFloorDarkWoodPlanks ]
+      brokenFloors: [ CFFloorOakWoodPlanksBroken, CFFloorWoodPlanksBurned, CFFloorWoodPlanksBigBurned ]
+      roof: CFRoofWooden
+    - name: Birch
+      wall: CFWallWoodenBirch
+      frame: CFWallFrameWoodenBirch
+      window: CFWindowWoodenBirch
+      brokenWindow: CFWindowWoodenBirchBroken
+      doors: [ CFWoodenDoor ]
+      floors: [ CFFloorBirchWoodPlanks, CFFloorBirchWoodPlanksBig ]
+      brokenFloors: [ CFFloorBirchWoodPlanksBroken, CFFloorWoodPlanksBurned ]
+      roof: CFRoofWoodenBirch
+    - name: Stone
+      wall: CFWallStonebrickOld
+      frame: CFWallFrameStonebrick
+      window: CFWindowStoneBrick
+      brokenWindow: CFWindowStoneBrickBroken
+      doors: [ CFWoodenDoor, CFIronDoor ]
+      floors: [ CFFloorStonebricks, CFFloorOakWoodPlanks ]
+      brokenFloors: [ CFFloorStonebricksSmallCarved1, CFFloorOakWoodPlanksBroken ]
+      roof: CFRoofStone
+    rubble: [ CFStoneBlock1, CFWoodenPlanks1, CFDirtBlock1, CFBaseBoneRemains ]
+    well: CFStoneWellBroken
+    yard:
+    - chance: 0.025
+      entities: [ CFFloraTreeDead, CFFloraTreeDeadSmall, CFFloraTreeGreen, CFFloraTreeGreen, CFFloraTreeBirchSmall ]
+    - chance: 0.04
+      solid: false
+      entities: [ CFHighBush ]
+    - chance: 0.008
+      entities: [ CFRockSmall, CFRockBig ]
+  wall: CFWallWooden
+  decals: Village
+  encounters:
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures: [ Villagers ]
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 2
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+
+# A forest: thickets and open woods, clearings where things camp or lair, and earth ridges winding across with a
+# cliff on their south side and ways over (CFForestGenerator). Encounters wait in the clearings, the core in the
+# deepest. Forest is the green woods; SnowForest the same under snow, for the tundra.
+- type: adventureSite
+  id: Forest
+  generator: !type:CFForestGenerator
+    trees: [ CFFloraTreeGreen, CFFloraTreeGreen, CFFloraTreeGreenLarge, CFFloraTreeBirchSmall, CFFloraTreeBirchMedium, CFFloraTreeBirchLarge ]
+    undergrowth:
+    - chance: 0.06
+      solid: false
+      entities: [ CFHighBush ]
+    - chance: 0.008
+      entities: [ CFRockSmall, CFRockBigMoss ]
+    - chance: 0.006
+      solid: false
+      entities: [ CFGatherableBloodFlower, CFGatherableDayflin, CFGatherableWildSage ]
+    rooms: [ ForestCamp, ForestShrine, ForestDen, ForestGlade ]
+  wall: CFWallDirt
+  decals: Forest
+  encounters:
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures: [ ForestBeasts, Goblins ]
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 2
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+
+- type: adventureSite
+  id: SnowForest
+  generator: !type:CFForestGenerator
+    trees: [ CFFloraTreeSpruceSmall, CFFloraTreeSpruceMedium, CFFloraTreeSpruceLarge, CFFloraTreeSnow, CFFloraTreeDead ]
+    undergrowth:
+    - chance: 0.03
+      solid: false
+      entities: [ CFSnowdrift ]
+    - chance: 0.01
+      entities: [ CFRockSmall, CFRockBigMoss ]
+    ground: CFFloorSnow
+    rooms: [ ForestCamp, ForestShrine, ForestDen, ForestGlade ]
+  wall: CFWallDirt
+  decals: SnowForest
+  encounters:
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures: [ SnowBeasts ]
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 2
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+
+# Sky ruins: small sites for floating islands round the Sky Station. cf_saveruin builds one as a ruin (an island of
+# earth round it) and saves it, for Resources/Maps/_CF/Ruins/, where the station's GridSpawn scatters them. Kept
+# small, so an island stays an island.
+
+# Mobs are never saved in a map, so a ruin keeps each of its monsters as one of these: hidden, it spawns the monster
+# it names (ConditionalSpawner) when the ruin is loaded into a round.
+- type: entity
+  parent: MarkerBase
+  id: CFRuinMonsterSpawner
+  name: ruin monster spawner
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: ConditionalSpawner
+    chance: 1
+
+- type: dungeonConfig
+  id: CFLayoutCaveSmall
+  layers:
+  - !type:NoiseDistanceDunGen
+    size: 34, 34
+    distanceConfig: !type:DunGenEuclideanSquaredDistance
+      blendWeight: 0.5
+    layers:
+    - tile: CFFloorDirt
+      threshold: 0.45
+      noise:
+        frequency: 0.06
+        noiseType: OpenSimplex2
+        fractalType: FBm
+        octaves: 4
+        lacunarity: 2
+        gain: 0.5
+
+- type: adventureSite
+  id: SkyRuinCave
+  generator: !type:CFCaveGenerator
+    layout: CFLayoutCaveSmall
+    # The patches of earth on the stone floor stand a step higher, behind a cliff face (island_cliffs.yml).
+    patchCliff: CFEarthBank
+    patchCliffOuterCorner: CFEarthBankOuterCorner
+    patchCliffInnerCorner: CFEarthBankInnerCorner
+    chasmChance: 0
+    ore: [ CFWallStoneIronOre, CFWallStoneCopperOre ]
+    dressing:
+    - near: Wall
+      chance: 0.07
+      solid: true
+      entities: [ FloraStalagmite, FloraStalagmite, CFRockSmall ]
+    - near: Wall
+      chance: 0.02
+      solid: true
+      entities: [ CFCrystalQuartz, CFCrystalQuartzWater ]
+    - near: Shore
+      chance: 0.3
+      entities: [ CFWaterReeds ]
+    - near: Narrow
+      chance: 0.15
+      entities: [ CFSpiderWeb ]
+  wall: CFWallStone
+  roofed: true
+  decals: Cave
+  encounters: [ Low, Moderate ]
+  creatures: [ CaveDwellers ]
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+
+- type: adventureSite
+  id: SkyRuinCrypt
+  generator: !type:CFRoomsGenerator
+    size: 17
+    corridorWidth: 2
+    winding: 0.25
+    extraConnection: 0.02
+    floor: CFFloorMarble
+    corridorFloor: CFFloorMarbleSmallbricks
+    pillars:
+      wall: CFWallMarbleBrick
+      torch: CFWallmountTorchIgnited
+      torchChance: 0.3
+    wallVariants: [ CFWallStonebrickOld ]
+    wallVariantChance: 0.3
+    doors: [ CFIronDoor, CFWoodenDoor ]
+    openDoorwayChance: 0.35
+    torch: CFWallmountTorchIgnited
+    torchChance: 0.02
+    rooms: [ Tomb, Ossuary, Chapel, Antechamber ]
+    prefabTag: CFCryptPrefab
+  wall: CFWallMarbleBrick
+  roofed: true
+  lootCrate: CFCrateCoffin
+  encounters: [ Low, Moderate ]
+  creatures: [ CryptDwellers ]
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+  artPercent: 45
+
+- type: adventureSite
+  id: SkyRuinVillage
+  generator: !type:CFHousesGenerator
+    size: 34
+    plazaSize: 7
+    sideStreetChance: 0
+    maxBuildings: 4
+    buildings:
+    - name: Temple
+      prefabTag: CFVillageTemple
+      min: 1
+      max: 1
+      minWidth: 9
+      maxWidth: 10
+      minDepth: 11
+      maxDepth: 12
+      rooms: [ Nave, PriestBedroom ]
+      frontShare: 0.7
+      materials: [ Stone ]
+    - name: House
+      prefabTag: CFVillageHouse
+      minWidth: 7
+      maxWidth: 9
+      minDepth: 8
+      maxDepth: 10
+      rooms: [ LivingRoom, Bedroom ]
+    materials:
+    - name: Wood
+      wall: CFWallWooden
+      frame: CFWallFrameWooden
+      window: CFWindowWooden
+      brokenWindow: CFWindowWoodenBroken
+      doors: [ CFWoodenDoor ]
+      floors: [ CFFloorOakWoodPlanks, CFFloorDarkWoodPlanks ]
+      brokenFloors: [ CFFloorOakWoodPlanksBroken, CFFloorWoodPlanksBurned ]
+      roof: CFRoofWooden
+    - name: Stone
+      wall: CFWallStonebrickOld
+      frame: CFWallFrameStonebrick
+      window: CFWindowStoneBrick
+      brokenWindow: CFWindowStoneBrickBroken
+      doors: [ CFWoodenDoor, CFIronDoor ]
+      floors: [ CFFloorStonebricks ]
+      brokenFloors: [ CFFloorStonebricksSmallCarved1 ]
+      roof: CFRoofStone
+    rubble: [ CFStoneBlock1, CFWoodenPlanks1, CFBaseBoneRemains ]
+    well: CFStoneWellBroken
+    yard:
+    - chance: 0.03
+      entities: [ CFFloraTreeDead, CFFloraTreeDeadSmall, CFFloraTreeGreen, CFFloraTreeBirchSmall ]
+    - chance: 0.04
+      solid: false
+      entities: [ CFHighBush ]
+  wall: CFWallWooden
+  decals: Village
+  encounters: [ Low, Moderate ]
+  creatures: [ Villagers ]
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
 
 - type: entity
   parent: PortalBlue

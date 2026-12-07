@@ -44,7 +44,7 @@ public sealed class CFHazardTest : GameTest
 
     private EntityUid Human(int x, int y, int wisdom = 0, int dexterity = 0)
     {
-        var mob = SEntMan.SpawnEntity("CFHazardTestHuman", _map.Local(x, y));
+        var mob = SEntMan.SpawnAttachedTo("CFHazardTestHuman", _map.Local(x, y));
         var abilities = SEntMan.GetComponent<CFAbilityScoreComponent>(mob);
         abilities.AbilityModifiers[CFAbility.Wisdom] = wisdom;
         abilities.AbilityModifiers[CFAbility.Dexterity] = dexterity;
@@ -54,7 +54,7 @@ public sealed class CFHazardTest : GameTest
 
     private Entity<CFHazardComponent> Trap(string prototype = "CFSpikeTrap")
     {
-        var trap = SEntMan.SpawnEntity(prototype, _map.Local(0, 0));
+        var trap = SEntMan.SpawnAttachedTo(prototype, _map.Local(0, 0));
         return (trap, SEntMan.GetComponent<CFHazardComponent>(trap));
     }
 
@@ -134,6 +134,7 @@ public sealed class CFHazardTest : GameTest
             trap = Trap("CFSpikeTrapMonster");
             kobold = Human(3, 0, dexterity: -10);
             SEntMan.EnsureComponent<CFFactionComponent>(kobold).Faction = "Monster";
+            SEntMan.System<Content.Shared.CF.Party.CFPartySystem>().Leave(kobold);
         });
 
         await Pair.RunTicksSync(5);
@@ -166,7 +167,7 @@ public sealed class CFHazardTest : GameTest
             var stranger = Human(3, 0);
             foreach (var member in new[] { rogue, friend })
             {
-                SEntMan.EnsureComponent<CFFactionComponent>(member).Faction = "Alpha";
+                SEntMan.System<Content.Shared.CF.Party.CFPartySystem>().Join(member, "Adventurers");
             }
 
             foreach (var mob in new[] { rogue, friend, stranger })

@@ -1,0 +1,23 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core
+- type: cfFeat
+  id: CFBasicWizardSpellcasting
+  name: cf-feat-basic-wizard-spellcasting
+  description: cf-feat-basic-wizard-spellcasting-desc
+  archetype: Wizard
+  level: 4
+  traits:
+    - "Archetype"
+  prerequisites:
+    - "Wizard Dedication"
+  requiresFeats: [ CFWizardDedication ]
+  choices:
+    - kind: Spell
+      count: 2
+      spellRank: 1
+      traditions: [ Arcane ]
+      entry: "archetype:Wizard"
+  grants:
+    - !type:CFGrantSpellSlots
+      entry: "archetype:Wizard"
+      slots: [ 1 ]

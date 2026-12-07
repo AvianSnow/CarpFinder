@@ -276,7 +276,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         // CarpFinder: a spell with no slot, charge or Focus Point left is greyed out and does nothing.
         if (EntityManager.TryGetComponent(action, out CFSpellComponent? spell)
             && _playerManager.LocalEntity is { } caster
-            && !EntityManager.System<CFSpellSystem>().HasSlot(caster, spell))
+            && !EntityManager.System<CFSpellSystem>().HasSlot(caster, (action, spell)))
             return;
         // CarpFinder end
 
@@ -930,6 +930,15 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         float? range = target.CheckCanAccess || target.Range > 0 ? target.Range : null;
         if (EntityManager.TryGetComponent(uid, out CFTargetingComponent? targeting) && targeting.RangeFeet > 0)
             range = targeting.RangeFeet / CFAreaGrid.FeetPerTile;
+
+        // CarpFinder: a creature the spell cannot be cast on is not outlined: no friend under a harmful spell.
+        if (targeting != null && attachedEnt is { } caster)
+        {
+            var spellTargeting = EntityManager.System<Content.Client.CF.Effects.CFEffectTargetingSystem>();
+            var inner = predicate;
+            predicate = e => (inner == null || inner(e)) && spellTargeting.Allowed(uid, caster, e);
+        }
+        // CarpFinder end
 
         // 90 feet. Farther creatures, and anything behind a wall, are not outlined.
         var highlightLimit = 90f / CFAreaGrid.FeetPerTile;

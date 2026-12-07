@@ -88,7 +88,9 @@ public sealed class CFSpellshapeTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
   - type: CFActionPool
     maxActions: 30
 ";
@@ -99,7 +101,7 @@ public sealed class CFSpellshapeTest : GameTest
 
     private EntityUid Hero()
     {
-        return SEntMan.SpawnEntity("CFSpellshapeTestHero", _map.Local(0, 0));
+        return SEntMan.SpawnAttachedTo("CFSpellshapeTestHero", _map.Local(0, 0));
     }
 
     private Entity<ActionComponent> Grant(EntityUid hero, string id)
@@ -121,7 +123,7 @@ public sealed class CFSpellshapeTest : GameTest
 
     private EntityUid Action(string id)
     {
-        return SEntMan.SpawnEntity(id, MapCoordinates.Nullspace);
+        return SEntMan.Spawn(id, MapCoordinates.Nullspace);
     }
 
     private MapCoordinates Feet(EntityUid hero, float feet)
@@ -208,8 +210,9 @@ public sealed class CFSpellshapeTest : GameTest
         await Server.WaitPost(() =>
         {
             var hero = Hero();
-            var foe = SEntMan.SpawnEntity("CFSpellshapeTestHero", _map.Local(3, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFSpellshapeTestHero", _map.Local(3, 0));
             SEntMan.GetComponent<CFFactionComponent>(foe).Faction = "Monster";
+            SEntMan.System<Content.Shared.CF.Party.CFPartySystem>().Leave(foe);
             var effects = SEntMan.System<CFEffectSystem>();
             var spell = Action("CFSpellshapeTestBurst");
             var aim = SEntMan.System<SharedTransformSystem>().GetMapCoordinates(hero);

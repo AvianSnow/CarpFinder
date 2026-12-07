@@ -31,7 +31,7 @@ public sealed class CFWallmountTest : GameTest
         var result = !wall;
         await Server.WaitPost(() =>
         {
-            var uid = SEntMan.SpawnEntity(id, map.Local(0, 0));
+            var uid = SEntMan.SpawnAttachedTo(id, map.Local(0, 0));
             result = CFWallmountSystem.IsWall(SEntMan, SEntMan.System<TagSystem>(), uid);
         });
 
@@ -46,10 +46,10 @@ public sealed class CFWallmountTest : GameTest
         EntityUid mount = default;
         await Server.WaitPost(() =>
         {
-            mount = SEntMan.SpawnEntity("CFWallmountFlagAlchemist", map.Local(1, 0));
+            mount = SEntMan.SpawnAttachedTo("CFWallmountFlagAlchemist", map.Local(1, 0));
             var xform = SEntMan.GetComponent<TransformComponent>(mount);
             var behind = xform.LocalPosition - xform.LocalRotation.ToWorldVec().Normalized();
-            wall = SEntMan.SpawnEntity("CFWallStone", new EntityCoordinates(map.Grid, behind));
+            wall = SEntMan.SpawnAttachedTo("CFWallStone", new EntityCoordinates(map.Grid, behind));
         });
 
         await Pair.RunTicksSync(90);

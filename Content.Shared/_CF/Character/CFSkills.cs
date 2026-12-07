@@ -234,6 +234,7 @@ public static class CFSkills
         {
             AddFeat(prototypes, result, build.ClassFeatLevel2, feat => feat.FitsClass(classId, 2) && CFClassChoices.MeetsRequirement(prototypes, build, feat));
             AddFeat(prototypes, result, build.SkillFeatLevel2, feat => feat.FitsSkillSlot(2));
+            AddFeat(prototypes, result, build.ArchetypeFeatLevel2, feat => CFArchetypes.Fits(prototypes, build, feat, 2));
         }
 
         if (level >= 3)
@@ -243,6 +244,7 @@ public static class CFSkills
         {
             AddFeat(prototypes, result, build.ClassFeatLevel4, feat => feat.FitsClass(classId, 4) && CFClassChoices.MeetsRequirement(prototypes, build, feat));
             AddFeat(prototypes, result, build.SkillFeatLevel4, feat => feat.FitsSkillSlot(4));
+            AddFeat(prototypes, result, build.ArchetypeFeatLevel4, feat => CFArchetypes.Fits(prototypes, build, feat, 4));
         }
 
         if (level >= 5)
@@ -433,6 +435,27 @@ public static class CFSkills
             if (Bad(build.AncestryFeatLevel5?.Id, 5))
             {
                 build.AncestryFeatLevel5 = null;
+                again = true;
+            }
+
+            // An archetype feat also has to fit its slot: the level 4 one goes when the dedication under it does.
+            bool BadArchetype(ProtoId<CFFeatPrototype>? id, int level)
+            {
+                return id != null
+                       && (Bad(id.Value.Id, level)
+                           || !prototypes.TryIndex(id.Value, out CFFeatPrototype? feat)
+                           || !CFArchetypes.Fits(prototypes, build, feat, level));
+            }
+
+            if (BadArchetype(build.ArchetypeFeatLevel2, 2))
+            {
+                build.ArchetypeFeatLevel2 = null;
+                again = true;
+            }
+
+            if (BadArchetype(build.ArchetypeFeatLevel4, 4))
+            {
+                build.ArchetypeFeatLevel4 = null;
                 again = true;
             }
 

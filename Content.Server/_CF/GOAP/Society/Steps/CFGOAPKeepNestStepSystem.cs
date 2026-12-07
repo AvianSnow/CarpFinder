@@ -136,7 +136,7 @@ public sealed partial class CFGOAPKeepNestStepSystem : CFGOAPErrandStepSystem
 
                 if (HasComp<PuddleComponent>(target))
                 {
-                    Spawn(Sparkle, Transform(target).Coordinates);
+                    SpawnAttachedTo(Sparkle, Transform(target).Coordinates);
                     QueueDel(target);
                 }
 

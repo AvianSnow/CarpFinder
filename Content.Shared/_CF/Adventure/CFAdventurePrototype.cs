@@ -31,6 +31,13 @@ public sealed partial class CFAdventurePrototype : IPrototype
     [DataField]
     public ProtoId<CFPlanetSitePrototype>? Planet;
 
+    /// <summary>
+    /// A random adventure's site, in place of the one its <see cref="Planet"/> names: a crypt or a forest on the same
+    /// ground. Left out, the planet's own site is built.
+    /// </summary>
+    [DataField]
+    public ProtoId<CFAdventureSitePrototype>? Site;
+
     /// <summary>A player-made adventure: the map file to load.</summary>
     [DataField]
     public ResPath? Map;
@@ -66,3 +73,19 @@ public enum CFAdventureKind : byte
 /// <summary>Where an airship lands on a player-made map. Place one when mapping an adventure.</summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class CFAirshipLandingComponent : Component;
+
+/// <summary>
+/// A mooring on a home map. At map init the airship saved at <see cref="Path"/> is loaded with the middle of its
+/// tiles on this marker, turned as the marker is turned. Its bow is the grid's north, so a marker turned 90 degrees
+/// puts the bow west. Place one in the editor at a dock: the editor never inits the map, so no ship appears there.
+/// </summary>
+[RegisterComponent]
+public sealed partial class CFAirshipBerthComponent : Component
+{
+    [DataField(required: true)]
+    public ResPath Path;
+
+    /// <summary>The airship this berth moored. Not saved.</summary>
+    [ViewVariables]
+    public EntityUid? Airship;
+}

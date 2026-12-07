@@ -1,0 +1,30 @@
+# CarpFinder: archetypes for the Free Archetype variant (cf.free_archetype). A character takes a dedication in the
+# level 2 archetype slot and another feat of that archetype in the level 4 one. Their feats are under Feats/Archetype/.
+
+- type: archetype
+  id: Fighter
+  name: cf-archetype-fighter
+  description: cf-archetype-fighter-desc
+  dedication: CFFighterDedication
+  class: Fighter
+
+- type: archetype
+  id: Wizard
+  name: cf-archetype-wizard
+  description: cf-archetype-wizard-desc
+  dedication: CFWizardDedication
+  class: Wizard
+
+- type: archetype
+  id: Sorcerer
+  name: cf-archetype-sorcerer
+  description: cf-archetype-sorcerer-desc
+  dedication: CFSorcererDedication
+  class: Sorcerer
+
+- type: archetype
+  id: Witch
+  name: cf-archetype-witch
+  description: cf-archetype-witch-desc
+  dedication: CFWitchDedication
+  class: Witch

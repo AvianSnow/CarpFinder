@@ -1,0 +1,319 @@
+# CarpFinder: premade heroes, offered in the lobby to players still learning the rules. Each is a finished level 1
+# build after the remaster iconics' level 1 sheets, fitted to the options this game has. Once added, a hero is an ordinary
+# character slot. CFPremadeHeroTest checks every pick here survives the builder's validation.
+#
+# Where a hero differs from the iconic sheet, the line says why.
+
+- type: premadeHero
+  id: Valeros
+  characterName: Valeros
+  summary: cf-premade-valeros-summary
+  flavorText: cf-premade-valeros-flavor
+  order: 0
+  species: Human
+  sex: Male
+  gender: Male
+  age: 28
+  skinColor: "#c99a74"
+  eyeColor: "#5a3b22"
+  markings:
+  - id: HumanHairMessy
+    color: "#4a2c17"
+  - id: HumanFacialHairFiveoclock
+    color: "#4a2c17"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutLongsword
+  - CFLoadoutWoodenShield
+  - CFLoadoutBreastplate
+  - CFLoadoutShortbow
+  - CFLoadoutQuiver
+  build:
+    class: Fighter
+    heritage: SkilledHuman
+    background: cf-background-farmhand
+    ancestryFreeBoosts: [ Strength, Dexterity ]
+    backgroundBoost: Constitution
+    backgroundFreeBoost: Strength
+    freeBoosts: [ Strength, Dexterity, Constitution, Intelligence ]
+    backgroundTrainedSkills: [ Athletics, Lore ]
+    classTrainedSkills: [ Acrobatics, Crafting, Diplomacy, Occultism ]
+    ancestryFeat: CFNaturalAmbition
+    classFeat: CFDoubleSlice
+    languages: [ Halfling ]
+    optionPicks:
+    - source: SkilledHuman
+      slot: 0
+      value: Intimidation
+    - source: CFNaturalAmbition
+      slot: 0
+      value: CFReactiveShieldFighter
+
+# The iconic worships Sarenrae. Our sun goddess is Solhara, so the Fire domain is Sun and the scimitar is Solhara's spear.
+- type: premadeHero
+  id: Kyra
+  characterName: Kyra
+  summary: cf-premade-kyra-summary
+  flavorText: cf-premade-kyra-flavor
+  order: 1
+  species: Human
+  sex: Female
+  gender: Female
+  age: 30
+  skinColor: "#6b4630"
+  eyeColor: "#3b2414"
+  markings:
+  - id: HumanHairBraid
+    color: "#1c120c"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutSpear
+  - CFLoadoutChainShirt
+  - CFLoadoutHealersToolkit
+  build:
+    class: Cleric
+    heritage: VersatileHuman
+    background: cf-background-acolyte
+    deity: Solhara
+    classChoices: [ DoctrineCloistered ]
+    ancestryFreeBoosts: [ Wisdom, Strength ]
+    backgroundBoost: Wisdom
+    backgroundFreeBoost: Charisma
+    freeBoosts: [ Wisdom, Strength, Dexterity, Charisma ]
+    backgroundTrainedSkills: [ Religion, Diplomacy ]
+    classTrainedSkills: [ Medicine, Athletics ]
+    ancestryFeat: CFHaughtyObstinacy
+    classFeat: CFHealingHands
+    optionPicks:
+    - source: VersatileHuman
+      slot: 0
+      value: CFArmorProficiency
+    - source: CFDomainInitiate
+      slot: 0
+      value: Sun
+    spells:
+    - { rank: 0, index: 0, spell: Daze }
+    - { rank: 0, index: 1, spell: Guidance }
+    - { rank: 0, index: 2, spell: Light }
+    - { rank: 0, index: 3, spell: Stabilize }
+    - { rank: 0, index: 4, spell: VitalityLash }
+    - { rank: 1, index: 0, spell: Bless }
+    - { rank: 1, index: 1, spell: Sanctuary }
+
+# The game has no staff to buy, so Ezren carries a dagger. The iconic's third spellshape feat is a raven familiar here,
+# because Reach Spell and Widen Spell are the only level 1 spellshapes.
+- type: premadeHero
+  id: Ezren
+  characterName: Ezren
+  summary: cf-premade-ezren-summary
+  flavorText: cf-premade-ezren-flavor
+  order: 2
+  species: Human
+  sex: Male
+  gender: Male
+  age: 52
+  skinColor: "#d9b394"
+  eyeColor: "#3d5a6e"
+  markings:
+  - id: HumanHairBalding
+    color: "#9a9a9a"
+  - id: HumanFacialHairFullbeard
+    color: "#9a9a9a"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutDagger
+  - CFLoadoutHealingPotion
+  build:
+    class: Wizard
+    heritage: SkilledHuman
+    background: cf-background-merchant
+    classChoices: [ SchoolUnifiedTheory, ThesisExperimentalSpellshaping ]
+    ancestryFreeBoosts: [ Intelligence, Dexterity ]
+    backgroundBoost: Intelligence
+    backgroundFreeBoost: Constitution
+    freeBoosts: [ Intelligence, Dexterity, Constitution, Wisdom ]
+    backgroundTrainedSkills: [ Diplomacy, Lore ]
+    classTrainedSkills: [ Acrobatics, Crafting, Nature, Occultism, Religion, Survival ]
+    ancestryFeat: CFCooperativeNature
+    classFeat: CFReachSpellWizard
+    languages: [ Draconic, Dwarven, Elven, Goblin ]
+    petId: CFFamiliarRaven
+    optionPicks:
+    - source: SkilledHuman
+      slot: 0
+      value: Society
+    - source: SchoolUnifiedTheory
+      slot: 0
+      value: CFFamiliarWizard
+    - source: ThesisExperimentalSpellshaping
+      slot: 0
+      value: CFWidenSpellWizard
+    spells:
+    - { rank: 0, index: 0, spell: ElectricArc }
+    - { rank: 0, index: 1, spell: AcidSplash }
+    - { rank: 0, index: 2, spell: DetectMagic }
+    - { rank: 0, index: 3, spell: Light }
+    - { rank: 0, index: 4, spell: Shield }
+    - { rank: 1, index: 0, spell: ForceBarrage }
+    - { rank: 1, index: 1, spell: BreatheFire }
+
+- type: premadeHero
+  id: Merisiel
+  characterName: Merisiel
+  summary: cf-premade-merisiel-summary
+  flavorText: cf-premade-merisiel-flavor
+  order: 3
+  species: CF-Elf
+  sex: Female
+  gender: Female
+  age: 117
+  skinColor: "#f1dcc9"
+  eyeColor: "#c9b25a"
+  markings:
+  - id: HumanHairBob
+    color: "#e8e4dc"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutRapier
+  - CFLoadoutDagger
+  - CFLoadoutShortbow
+  - CFLoadoutQuiver
+  - CFLoadoutLeatherArmor
+  - CFLoadoutThievesToolkit
+  build:
+    class: Rogue
+    heritage: WhisperElf
+    background: cf-background-criminal
+    classChoices: [ Thief ]
+    ancestryFreeBoosts: [ Constitution ]
+    backgroundBoost: Dexterity
+    backgroundFreeBoost: Wisdom
+    freeBoosts: [ Dexterity, Strength, Constitution, Wisdom ]
+    backgroundTrainedSkills: [ Stealth, Lore ]
+    classTrainedSkills: [ Acrobatics, Athletics, Crafting, Deception, Intimidation, Medicine, Society, Survival ]
+    ancestryFeat: CFForlorn
+    classFeat: CFTrapFinderRogue
+    bonusSkillFeats:
+      1: CFCatFall
+    languages: [ Halfling ]
+
+# Seoni's iconic rank 1 spells (Dizzying Colors, Grim Tendrils) are not in the game: she has Breathe Fire, Sleep and Fear.
+- type: premadeHero
+  id: Seoni
+  characterName: Seoni
+  summary: cf-premade-seoni-summary
+  flavorText: cf-premade-seoni-flavor
+  order: 4
+  species: Human
+  sex: Female
+  gender: Female
+  age: 25
+  skinColor: "#c48d68"
+  eyeColor: "#2e2a4a"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutCrossbow
+  - CFLoadoutBoltCase
+  - CFLoadoutDagger
+  - CFLoadoutHealingPotion
+  build:
+    class: Sorcerer
+    heritage: SkilledHuman
+    background: cf-background-nomad
+    classChoices: [ BloodlineImperial ]
+    ancestryFreeBoosts: [ Dexterity, Charisma ]
+    backgroundBoost: Wisdom
+    backgroundFreeBoost: Charisma
+    freeBoosts: [ Charisma, Dexterity, Constitution, Intelligence ]
+    backgroundTrainedSkills: [ Survival, Lore ]
+    classTrainedSkills: [ Crafting, Deception, Diplomacy ]
+    ancestryFeat: CFAdaptedCantrip
+    classFeat: CFReachSpellSorcerer
+    languages: [ Draconic ]
+    optionPicks:
+    - source: SkilledHuman
+      slot: 0
+      value: Intimidation
+    - source: CFAdaptedCantrip
+      slot: 0
+      value: ForbiddingWard
+    spells:
+    - { rank: 0, index: 0, spell: Frostbite }
+    - { rank: 0, index: 1, spell: AcidSplash }
+    - { rank: 0, index: 2, spell: Shield }
+    - { rank: 0, index: 3, spell: ElectricArc }
+    - { rank: 0, index: 4, spell: Light }
+    - { rank: 1, index: 0, spell: BreatheFire }
+    - { rank: 1, index: 1, spell: Sleep }
+    - { rank: 1, index: 2, spell: Fear }
+
+# No dwarven war axe or studded leather to buy: a battle axe and leather armor stand in.
+- type: premadeHero
+  id: Harsk
+  characterName: Harsk
+  summary: cf-premade-harsk-summary
+  flavorText: cf-premade-harsk-flavor
+  order: 5
+  species: Dwarf
+  sex: Male
+  gender: Male
+  age: 69
+  skinColor: "#b98a66"
+  eyeColor: "#3b2a1a"
+  markings:
+  - id: HumanHairCrewcut
+    color: "#2b1d14"
+  - id: HumanFacialHairDwarf
+    color: "#2b1d14"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutHeavyCrossbow
+  - CFLoadoutBoltCase
+  - CFLoadoutBattleAxe
+  - CFLoadoutHatchet
+  - CFLoadoutLeatherArmor
+  build:
+    class: Ranger
+    heritage: StrongBloodedDwarf
+    background: cf-background-scout
+    classChoices: [ EdgeFlurry ]
+    ancestryFreeBoosts: [ Strength ]
+    backgroundBoost: Dexterity
+    backgroundFreeBoost: Strength
+    freeBoosts: [ Strength, Dexterity, Constitution, Wisdom ]
+    backgroundTrainedSkills: [ Survival, Lore ]
+    classTrainedSkills: [ Nature, Athletics, Intimidation, Stealth ]
+    ancestryFeat: CFDwarvenWeaponFamiliarity
+    classFeat: CFMonsterHunter
+
+- type: premadeHero
+  id: Fumbus
+  characterName: Fumbus
+  summary: cf-premade-fumbus-summary
+  flavorText: cf-premade-fumbus-flavor
+  order: 6
+  species: CF-Goblin-Green
+  sex: Male
+  gender: Male
+  age: 14
+  skinColor: "#6f9a4a"
+  eyeColor: "#d93a2a"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutDogslicer
+  - CFLoadoutLeatherArmor
+  - CFLoadoutHealingPotion
+  build:
+    class: Alchemist
+    heritage: CharhideGoblin
+    background: cf-background-carpfinder-hopeful
+    classChoices: [ FieldBomber ]
+    ancestryFreeBoosts: [ Intelligence ]
+    backgroundBoost: Intelligence
+    backgroundFreeBoost: Dexterity
+    freeBoosts: [ Intelligence, Dexterity, Constitution, Wisdom ]
+    backgroundTrainedSkills: [ Society, Lore ]
+    classTrainedSkills: [ Acrobatics, Athletics, Diplomacy, Medicine, Stealth, Survival, Thievery ]
+    ancestryFeat: CFGoblinWeaponFamiliarity
+    classFeat: CFQuickBomber
+    languages: [ Draconic, Dwarven, Halfling, Orcish ]

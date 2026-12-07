@@ -41,7 +41,9 @@ public sealed class CFWizardSchoolTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFWizardTestHero
@@ -49,13 +51,15 @@ public sealed class CFWizardSchoolTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
 
     private EntityUid Spawn(int x, string id = "CFWizardTestHero")
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private bool HasAction(EntityUid hero, string id)
@@ -96,7 +100,7 @@ public sealed class CFWizardSchoolTest : GameTest
         {
             var wizard = Spawn(0);
             var spellshapes = SEntMan.System<CFSpellshapeSystem>();
-            var earthworks = SEntMan.SpawnEntity("CFEarthworks", MapCoordinates.Nullspace);
+            var earthworks = SEntMan.Spawn("CFEarthworks", MapCoordinates.Nullspace);
             var area = SEntMan.GetComponent<CFAreaEffectComponent>(earthworks);
             var mode = SEntMan.GetComponent<CFModeChoiceComponent>(earthworks);
             mode.Chosen = 1;
@@ -104,7 +108,7 @@ public sealed class CFWizardSchoolTest : GameTest
             mode.Chosen = 3;
             three = spellshapes.AreaFeet(earthworks, wizard, area);
 
-            var wards = SEntMan.SpawnEntity("CFProtectiveWards", MapCoordinates.Nullspace);
+            var wards = SEntMan.Spawn("CFProtectiveWards", MapCoordinates.Nullspace);
             var wardArea = SEntMan.GetComponent<CFAreaEffectComponent>(wards);
             ward = spellshapes.AreaFeet(wards, wizard, wardArea);
             var cast = new CFSustainedCast { Action = wards, Pulses = 2 };
@@ -137,12 +141,12 @@ public sealed class CFWizardSchoolTest : GameTest
             SEntMan.System<CFConditionSystem>().Overextend(foe, wizard, once: false, penalty: 1);
             penalty = SEntMan.System<CFConditionSystem>().CircumstanceAttackPenalty(foe, wizard);
 
-            var hand = SEntMan.SpawnEntity("CFHandOfTheApprentice", MapCoordinates.Nullspace);
+            var hand = SEntMan.Spawn("CFHandOfTheApprentice", MapCoordinates.Nullspace);
             var attempt = new ActionAttemptEvent(wizard, null);
             SEntMan.EventBus.RaiseLocalEvent(hand, ref attempt);
             emptyRefused = attempt.Cancelled;
 
-            var sword = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
             SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(wizard, sword);
             var args = new CFEffectArgs
             {
@@ -172,7 +176,7 @@ public sealed class CFWizardSchoolTest : GameTest
         await Server.WaitPost(() =>
         {
             var wizard = Spawn(0);
-            var book = SEntMan.EnsureComponent<CFSpellbookComponent>(wizard);
+            var book = CFCastingEntries.EnsureMain(SEntMan.EnsureComponent<CFSpellbookComponent>(wizard));
             book.Prepared = true;
             book.Slots = new List<int> { 0, 1 };
             book.Expended = new List<int> { 0, 1 };
@@ -180,7 +184,8 @@ public sealed class CFWizardSchoolTest : GameTest
             book.Repertoire.Add("Sleep");
 
             var spells = SEntMan.System<CFSpellSystem>();
-            var sleep = SEntMan.GetComponent<CFSpellComponent>(SEntMan.SpawnEntity("CFSleep", MapCoordinates.Nullspace));
+            var sleepUid = SEntMan.Spawn("CFSleep", MapCoordinates.Nullspace);
+            Entity<CFSpellComponent> sleep = (sleepUid, SEntMan.GetComponent<CFSpellComponent>(sleepUid));
             before = spells.HasSlot(wizard, sleep);
             spells.DrainBondedItem(wizard);
             during = spells.HasSlot(wizard, sleep);

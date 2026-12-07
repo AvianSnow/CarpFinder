@@ -80,7 +80,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
     private string? WhyNot(EntityUid user, EntityUid target, CFStrikeActionComponent action)
     {
         if (action.FocusPoints > 0
-            && (!TryComp(user, out Content.Shared.CF.Character.CFSpellbookComponent? focus)
+            && (!TryComp(user, out Content.Shared.CF.Spells.CFFocusPoolComponent? focus)
                 || Content.Shared.CF.Spells.CFFocusSystem.Remaining(focus) < action.FocusPoints))
         {
             return "cf-spell-no-focus";
@@ -213,7 +213,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
         var action = ent.Comp;
         void Resolved(CFDegree degree, int damage) => RunEffects(ent, user, target, degree, damage);
 
-        if (action.FocusPoints > 0 && TryComp(user, out Content.Shared.CF.Character.CFSpellbookComponent? book))
+        if (action.FocusPoints > 0 && TryComp(user, out Content.Shared.CF.Spells.CFFocusPoolComponent? book))
         {
             book.FocusSpent += action.FocusPoints;
             Dirty(user, book);

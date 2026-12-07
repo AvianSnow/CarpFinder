@@ -42,7 +42,7 @@ public abstract partial class CFSharedWallpaperSystem : EntitySystem
         Dirty(holder);
 
         if (TryComp<StackComponent>(args.Used, out var stack))
-            _stack.SetCount(args.Used.Value, stack.Count - 1, stack);
+            _stack.SetCount((args.Used.Value, stack), stack.Count - 1);
         else
             QueueDel(args.Used);
     }

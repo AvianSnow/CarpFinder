@@ -1,0 +1,159 @@
+# Loot tables: stock entityTables. An adventure site names the ones its treasure crates draw from
+# (adventureSite loot and art), and the same tables can fill any container with EntityTableContainerFill.
+# A new potion, gem or art object only needs adding to its table here, and every site that names it can give it.
+# A site's crate weighs each item by its chance in the tables, then keeps those the party could use (item level at
+# most one above the party) and the treasure can pay for (CFAdventureSiteSystem.FillCrate).
+
+- type: entityTable
+  id: CFLootPotions
+  table: !type:GroupSelector
+    children:
+    - id: CFHealingPotionMinor
+      weight: 3
+    - id: CFElixirOfLifeMinor
+      weight: 2
+    - id: CFAntidoteLesser
+    - id: CFCheetahsElixirLesser
+    - id: CFDarkvisionElixirLesser
+    - id: CFGeckoPotion
+    - id: CFPotionOfEmergencyEscape
+    - id: CFInvisibilityPotion
+      weight: 0.5
+
+- type: entityTable
+  id: CFLootBombs
+  table: !type:GroupSelector
+    children:
+    - id: CFAlchemistsFireLesser
+    - id: CFBottledLightningLesser
+
+- type: entityTable
+  id: CFLootGear
+  table: !type:GroupSelector
+    children:
+    - id: CFShortbow
+    - id: CFBuckler
+    - id: CFLeatherArmor
+
+- type: entityTable
+  id: CFLootGems
+  table: !type:GroupSelector
+    children:
+    - id: CFGemTopaz
+      weight: 2
+    - id: CFGemRuby
+    - id: CFGemEmerald
+    - id: CFGemSapphire
+
+# What most treasure crates hold: mostly potions, then bombs, gear and gems.
+- type: entityTable
+  id: CFLootCommon
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: CFLootPotions
+      weight: 5
+    - !type:NestedSelector
+      tableId: CFLootBombs
+      weight: 2
+    - !type:NestedSelector
+      tableId: CFLootGear
+      weight: 2
+    - !type:NestedSelector
+      tableId: CFLootGems
+      weight: 1
+
+# Art objects (Entities/Objects/Economy/art.yml), priced as GM Core's art object grades.
+- type: entityTable
+  id: CFLootArtFigurines
+  table: !type:GroupSelector
+    children:
+    - id: CFArtFigurineHuman
+    - id: CFArtFigurineDwarf
+    - id: CFArtFigurineElf
+    - id: CFArtFigurineGoblin
+    - id: CFArtFigurineInfernal
+    - id: CFArtFigurineSilva
+    - id: CFArtFigurineFlem
+    - id: CFArtFigurineCarcat
+    - id: CFArtFigurineFrog
+    - id: CFArtFigurineSkeleton
+    - id: CFArtFigurineLumi
+    - id: CFArtFigurineAgaric
+    - id: CFArtFigurineCarrin
+
+- type: entityTable
+  id: CFLootArtPaintings
+  table: !type:GroupSelector
+    children:
+    - id: CFArtPaintingCandle
+    - id: CFArtPaintingPot
+    - id: CFArtPaintingPitchforks
+    - id: CFArtPaintingFishing
+    - id: CFArtPaintingFlem
+    - id: CFArtPaintingEzik
+    - id: CFArtPaintingGnome
+    - id: CFArtPaintingGoblin
+    - id: CFArtPaintingCarcat
+    - id: CFArtPaintingLootgob
+    - id: CFArtPaintingArmorattus
+    - id: CFArtPaintingSkull
+    - id: CFArtPaintingWoman
+    - id: CFArtPaintingFire
+    - id: CFArtPaintingFroze
+    - id: CFArtPaintingLumera
+    - id: CFArtPaintingLurker
+    - id: CFArtPaintingSquid
+    - id: CFArtPaintingViator
+    - id: CFArtPaintingOmsoyk
+    - id: CFArtPaintingAelyta
+    - id: CFArtPaintingSaint
+    - id: CFArtPaintingSunset
+    - id: CFArtPaintingFight
+    - id: CFArtPaintingRain
+    - id: CFArtPaintingRich
+
+- type: entityTable
+  id: CFLootArtObjects
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: CFLootArtFigurines
+    - !type:NestedSelector
+      tableId: CFLootArtPaintings
+
+# Odds and ends, for crates and chests that set a place's look: the treasure is in the loot crates.
+- type: entityTable
+  id: CFSiteJunkTable
+  table: !type:GroupSelector
+    children:
+    - id: CFFoodBread
+    - id: CFFoodCheesePart
+    - id: CFWheat
+    - id: CFRation
+    - id: CFCloth1
+    - id: CFWoodenPlanks1
+    - id: CFStoneBlock1
+    - id: CFRope
+    - id: CFCandle
+    - id: CFTorch
+    - id: CFSteelBeerMug
+    - id: CFArrow
+    - id: CFBone1
+    - id: CFLeather1
+      weight: 0.5
+    - id: CFIronBar1
+      weight: 0.3
+    - id: CFCopperCoin1
+      weight: 0.5
+
+- type: entityTable
+  id: CFCryptRemainsTable
+  table: !type:GroupSelector
+    children:
+    - id: CFBone1
+      weight: 4
+    - id: CFCloth1
+    - id: CFCandle
+    - id: CFCopperCoin1
+      weight: 0.5

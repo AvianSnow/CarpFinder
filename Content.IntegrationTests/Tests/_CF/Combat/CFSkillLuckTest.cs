@@ -41,7 +41,7 @@ public sealed class CFSkillLuckTest : GameTest
 
     private EntityUid Hero(string feat)
     {
-        var hero = SEntMan.SpawnEntity("CFSkillLuckHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFSkillLuckHero", _map.Local(0, 0));
         SEntMan.System<CFCharacterSpawnSystem>().ApplyFeat(hero, Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>(feat)));
         return hero;
     }

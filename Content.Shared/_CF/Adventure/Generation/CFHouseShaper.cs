@@ -1,0 +1,791 @@
+using System.Linq;
+using Content.Shared.Maps;
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared.CF.Adventure.Generation;
+
+/// <summary>
+/// Builds a ruined village (<see cref="CFHousesGenerator"/>). Streets three tiles wide cross in a square with a well,
+/// with a side street now and then. Buildings stand in rows along both sides of each street, an alley between them,
+/// their doors on the street: the kinds that must be there first, nearest the square. Each building's rooms are its
+/// type's: the front room by the street, the others behind it, each with a doorway into the front room. Then the ruin:
+/// walls fallen or stripped to frames, windows broken, floors broken or burned, roofs fallen in, rubble.
+/// Pure: the same seed gives the same village.
+/// </summary>
+public static class CFHouseShaper
+{
+    /// <summary>
+    /// A hand-mapped building to stamp: the tag and index of its prefab among those given, the tiles it covers, and
+    /// the turn that brings its south-facing front round to the street.
+    /// </summary>
+    public readonly record struct Stamp(string Tag, int Index, Box2i Footprint, Angle Rotation);
+
+    /// <summary>The smallest room, in tiles across. A building too small for all its rooms leaves the last ones out.</summary>
+    private const int SmallestRoom = 3;
+
+    private sealed class Building
+    {
+        public Box2i Footprint;
+
+        /// <summary>The way out to the street.</summary>
+        public Vector2i Front;
+
+        public CFBuildingType Type = default!;
+        public readonly HashSet<Vector2i> Walls = new();
+        public readonly HashSet<Vector2i> InnerWalls = new();
+        public readonly HashSet<Vector2i> Inside = new();
+        public readonly HashSet<Vector2i> Doorways = new();
+        public readonly List<(Box2i Bounds, ProtoId<CFSiteRoomPrototype> Kind)> Rooms = new();
+        public Vector2i Door;
+
+        /// <summary>For a hand-mapped building, its prefab's tag and index; it is stamped, not built.</summary>
+        public string? PrefabTag;
+
+        public int PrefabIndex = -1;
+    }
+
+    /// <summary>One side of one street, walked outward from the square, where buildings are put in a row.</summary>
+    private sealed class Row
+    {
+        /// <summary>The way along the street, out from the square.</summary>
+        public Vector2i Along;
+
+        /// <summary>The way from the street to the buildings on this side.</summary>
+        public Vector2i Out;
+
+        /// <summary>The tile on the street's edge where the next building's front wall would start.</summary>
+        public Vector2i Cursor;
+
+        /// <summary>How far the row may go.</summary>
+        public int Left;
+
+        public bool Done;
+    }
+
+    public static List<Stamp> Shape(
+        CFHousesGenerator gen,
+        IReadOnlyDictionary<string, CFSiteRoomPrototype> kinds,
+        IReadOnlyDictionary<string, IReadOnlyList<Vector2i>> prefabs,
+        int seed,
+        Vector2i middle,
+        CFSiteShape shape)
+    {
+        var random = new System.Random(seed);
+        shape.WallIn = false;
+        shape.Ground = gen.Ground;
+
+        var half = gen.Size / 2;
+        var area = new Box2i(middle - new Vector2i(half, half), middle + new Vector2i(half, half));
+        shape.Extent = area;
+
+        var streets = new HashSet<Vector2i>();
+        var rows = Streets(gen, area, middle, streets, random);
+
+        var buildings = Place(gen, area, rows, streets, prefabs, random);
+        var footprints = new HashSet<Vector2i>();
+        foreach (var building in buildings)
+        {
+            AddRect(footprints, building.Footprint);
+        }
+
+        foreach (var tile in CFSiteTiles.Sorted(streets))
+        {
+            shape.Tiles[tile] = gen.Street;
+            shape.Floor.Add(tile);
+            shape.Walkable.Add(tile);
+        }
+
+        var hung = new HashSet<Vector2i>();
+        var stamps = new List<Stamp>();
+        foreach (var building in buildings)
+        {
+            if (building.PrefabTag is { } tag)
+            {
+                stamps.Add(new Stamp(tag, building.PrefabIndex, building.Footprint, Turn(building.Front)));
+                Prefab(building, shape);
+                continue;
+            }
+
+            Build(gen, kinds, building, shape, hung, random);
+        }
+
+        if (gen.Well is { } well)
+        {
+            shape.Walkable.Remove(middle);
+            shape.Place(middle, well, solid: true);
+        }
+
+        var yard = new List<Vector2i>();
+        for (var x = area.Left; x < area.Right; x++)
+        {
+            for (var y = area.Bottom; y < area.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                if (footprints.Contains(tile) || streets.Contains(tile))
+                    continue;
+
+                shape.GroundTiles.Add(tile);
+                shape.Walkable.Add(tile);
+                yard.Add(tile);
+            }
+        }
+
+        Scatter(gen, shape, yard, footprints, streets, random);
+        return stamps;
+    }
+
+    /// <summary>The turn that brings a front mapped facing south round to face <paramref name="front"/>.</summary>
+    public static Angle Turn(Vector2i front)
+    {
+        return front switch
+        {
+            { X: > 0 } => Angle.FromDegrees(90),
+            { Y: > 0 } => Angle.FromDegrees(180),
+            { X: < 0 } => Angle.FromDegrees(270),
+            _ => Angle.Zero,
+        };
+    }
+
+    /// <summary>
+    /// A hand-mapped building's place in the shape: all of it walkable until the stamp says where its walls and doors
+    /// are, and its inside one room for an encounter, its back wall away from the street.
+    /// </summary>
+    private static void Prefab(Building building, CFSiteShape shape)
+    {
+        var box = building.Footprint;
+        for (var x = box.Left; x < box.Right; x++)
+        {
+            for (var y = box.Bottom; y < box.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                shape.Floor.Add(tile);
+                shape.Walkable.Add(tile);
+            }
+        }
+
+        shape.Rooms.Add(new CFSiteRoom(new Box2i(box.Left + 1, box.Bottom + 1, box.Right - 1, box.Top - 1))
+        {
+            Kind = "prefab",
+            Back = -building.Front,
+        });
+    }
+
+    /// <summary>
+    /// Lays the square and the streets, and returns the rows of building places along them, nearest the square first.
+    /// </summary>
+    private static List<Row> Streets(CFHousesGenerator gen, Box2i area, Vector2i middle, HashSet<Vector2i> streets, System.Random random)
+    {
+        var plaza = gen.PlazaSize / 2;
+        var width = gen.StreetWidth / 2;
+        AddRect(streets, new Box2i(middle - new Vector2i(plaza, plaza), middle + new Vector2i(plaza + 1, plaza + 1)));
+
+        var rows = new List<Row>();
+        var reach = (area.Width - 2) / 2;
+        foreach (var along in CFSiteTiles.Cardinal)
+        {
+            var across = new Vector2i(along.Y, along.X);
+            for (var k = 0; k <= reach; k++)
+            {
+                for (var w = -width; w <= width; w++)
+                {
+                    streets.Add(middle + along * k + across * w);
+                }
+            }
+
+            // A row on each side, starting past the square.
+            foreach (var side in new[] { across, -across })
+            {
+                rows.Add(new Row
+                {
+                    Along = along,
+                    Out = side,
+                    Cursor = middle + along * (plaza + 1) + side * (width + 1),
+                    Left = reach - plaza - 1,
+                });
+            }
+        }
+
+        // Side streets: one running alongside a main street further out, from the cross street to the edge.
+        foreach (var along in new[] { new Vector2i(1, 0), new Vector2i(0, 1) })
+        {
+            if (random.NextDouble() >= gen.SideStreetChance)
+                continue;
+
+            var across = new Vector2i(along.Y, along.X);
+            var sign = random.Next(2) == 0 ? 1 : -1;
+            var offset = random.Next(13, 17);
+            var direction = random.Next(2) == 0 ? along : -along;
+            var start = middle + across * (sign * offset);
+            for (var k = -width; k <= reach; k++)
+            {
+                for (var w = -width; w <= width; w++)
+                {
+                    var tile = start + direction * k + across * w;
+                    if (area.Contains(tile, false))
+                        streets.Add(tile);
+                }
+            }
+
+            foreach (var side in new[] { across, -across })
+            {
+                rows.Add(new Row
+                {
+                    Along = direction,
+                    Out = side,
+                    Cursor = start + direction * (width + 2) + side * (width + 1),
+                    Left = reach - width - 2,
+                });
+            }
+        }
+
+        return rows;
+    }
+
+    /// <summary>
+    /// Walks the rows in turn, putting one building in each per round, so the first buildings stand nearest the square.
+    /// The kinds that must be there come first, then the rest by weight.
+    /// </summary>
+    private static List<Building> Place(
+        CFHousesGenerator gen,
+        Box2i area,
+        List<Row> rows,
+        HashSet<Vector2i> streets,
+        IReadOnlyDictionary<string, IReadOnlyList<Vector2i>> prefabs,
+        System.Random random)
+    {
+        var buildings = new List<Building>();
+        var taken = new HashSet<Vector2i>();
+        var counts = new Dictionary<string, int>();
+        var queue = new List<CFBuildingType>();
+        foreach (var type in gen.Buildings)
+        {
+            for (var i = 0; i < type.Min; i++)
+            {
+                queue.Add(type);
+            }
+        }
+
+        CFRoomDresser.Shuffle(queue, random);
+
+        while (buildings.Count < gen.MaxBuildings && rows.Any(r => !r.Done))
+        {
+            foreach (var row in rows)
+            {
+                if (row.Done || buildings.Count >= gen.MaxBuildings)
+                    continue;
+
+                var placed = false;
+                for (var shift = 0; shift < 4 && !placed && row.Left > 0; shift++)
+                {
+                    var wanted = queue.Count > 0 ? queue[0] : PickType(gen, counts, random);
+                    if (wanted == null)
+                        break;
+
+                    var types = new List<CFBuildingType> { wanted };
+                    types.AddRange(gen.Buildings.Where(t => t != wanted && t.Min == 0));
+                    foreach (var type in types)
+                    {
+                        if (counts.GetValueOrDefault(type.Name) >= type.Max)
+                            continue;
+
+                        if (TryBuilding(gen, area, row, type, streets, taken, prefabs, random) is not { } building)
+                            continue;
+
+                        buildings.Add(building);
+                        counts[type.Name] = counts.GetValueOrDefault(type.Name) + 1;
+                        if (queue.Count > 0 && type == queue[0])
+                            queue.RemoveAt(0);
+
+                        var width = row.Along.X != 0 ? building.Footprint.Width : building.Footprint.Height;
+                        row.Cursor += row.Along * (width + gen.Alley);
+                        row.Left -= width + gen.Alley;
+                        placed = true;
+                        break;
+                    }
+
+                    if (!placed)
+                    {
+                        row.Cursor += row.Along;
+                        row.Left--;
+                    }
+                }
+
+                if (!placed || row.Left <= 0)
+                    row.Done |= row.Left <= 0 || !placed;
+            }
+        }
+
+        return buildings;
+    }
+
+    private static CFBuildingType? PickType(CFHousesGenerator gen, Dictionary<string, int> counts, System.Random random)
+    {
+        var total = 0f;
+        foreach (var type in gen.Buildings)
+        {
+            if (counts.GetValueOrDefault(type.Name) < type.Max)
+                total += type.Weight;
+        }
+
+        var roll = random.NextDouble() * total;
+        foreach (var type in gen.Buildings)
+        {
+            if (counts.GetValueOrDefault(type.Name) >= type.Max)
+                continue;
+
+            roll -= type.Weight;
+            if (roll <= 0)
+                return type;
+        }
+
+        return null;
+    }
+
+    /// <summary>A building of the type at the row's cursor, if it fits clear of the streets and the other buildings.</summary>
+    private static Building? TryBuilding(
+        CFHousesGenerator gen,
+        Box2i area,
+        Row row,
+        CFBuildingType type,
+        HashSet<Vector2i> streets,
+        HashSet<Vector2i> taken,
+        IReadOnlyDictionary<string, IReadOnlyList<Vector2i>> prefabs,
+        System.Random random)
+    {
+        // A hand-mapped building of this type, now and then, if one fits what is left of the row.
+        string? prefabTag = null;
+        var prefabIndex = -1;
+        if (type.PrefabTag is { } tag && prefabs.TryGetValue(tag, out var sizes) && sizes.Count > 0
+            && random.NextDouble() < type.PrefabChance)
+        {
+            var fitting = new List<int>();
+            for (var i = 0; i < sizes.Count; i++)
+            {
+                if (sizes[i].X <= row.Left)
+                    fitting.Add(i);
+            }
+
+            if (fitting.Count > 0)
+            {
+                prefabIndex = fitting[random.Next(fitting.Count)];
+                prefabTag = tag;
+            }
+        }
+
+        var width = prefabTag != null ? prefabs[prefabTag][prefabIndex].X : random.Next(type.MinWidth, type.MaxWidth + 1);
+        var depth = prefabTag != null ? prefabs[prefabTag][prefabIndex].Y : random.Next(type.MinDepth, type.MaxDepth + 1);
+        if (width > row.Left)
+            return null;
+
+        // A hand-mapped building stands right on the street, since only its mapper knows where its door is.
+        var setback = prefabTag == null && random.NextDouble() < gen.SetbackChance ? 1 : 0;
+        var start = row.Cursor + row.Out * setback;
+        var corner = start + row.Along * (width - 1) + row.Out * (depth - 1);
+        var footprint = new Box2i(
+            Math.Min(start.X, corner.X),
+            Math.Min(start.Y, corner.Y),
+            Math.Max(start.X, corner.X) + 1,
+            Math.Max(start.Y, corner.Y) + 1);
+
+        if (footprint.Left <= area.Left || footprint.Bottom <= area.Bottom || footprint.Right >= area.Right || footprint.Top >= area.Top)
+            return null;
+
+        // Clear of the streets, and of other buildings by the alley.
+        for (var x = footprint.Left - gen.Alley; x < footprint.Right + gen.Alley; x++)
+        {
+            for (var y = footprint.Bottom - gen.Alley; y < footprint.Top + gen.Alley; y++)
+            {
+                var tile = new Vector2i(x, y);
+                if (taken.Contains(tile))
+                    return null;
+
+                var inside = x >= footprint.Left && x < footprint.Right && y >= footprint.Bottom && y < footprint.Top;
+                if (inside && streets.Contains(tile))
+                    return null;
+            }
+        }
+
+        var building = new Building
+        {
+            Footprint = footprint,
+            Front = -row.Out,
+            Type = type,
+            PrefabTag = prefabTag,
+            PrefabIndex = prefabIndex,
+        };
+
+        if (prefabTag != null)
+        {
+            AddRect(taken, footprint);
+            return building;
+        }
+
+        if (!Lay(building, random))
+            return null;
+
+        AddRect(taken, footprint);
+
+        // A building set back from the street gets a path three wide from its door.
+        if (setback > 0)
+        {
+            var across = new Vector2i(building.Front.Y, building.Front.X);
+            for (var w = -1; w <= 1; w++)
+            {
+                streets.Add(building.Door + building.Front + across * w);
+            }
+        }
+
+        return building;
+    }
+
+    /// <summary>
+    /// Splits the inside into the type's rooms (the front one by the street, the rest behind it), and picks the door.
+    /// </summary>
+    private static bool Lay(Building building, System.Random random)
+    {
+        var box = building.Footprint;
+        AddRect(building.Inside, new Box2i(box.Left + 1, box.Bottom + 1, box.Right - 1, box.Top - 1));
+        for (var x = box.Left; x < box.Right; x++)
+        {
+            for (var y = box.Bottom; y < box.Top; y++)
+            {
+                if (x == box.Left || x == box.Right - 1 || y == box.Bottom || y == box.Top - 1)
+                    building.Walls.Add(new Vector2i(x, y));
+            }
+        }
+
+        // Inside in the building's own terms: u along the street, v back from it.
+        var front = building.Front;
+        var alongStreet = front.Y != 0;
+        var u = alongStreet ? box.Width - 2 : box.Height - 2;
+        var v = alongStreet ? box.Height - 2 : box.Width - 2;
+        if (u < SmallestRoom || v < SmallestRoom)
+            return false;
+
+        Vector2i World(int a, int b)
+        {
+            return front switch
+            {
+                { Y: < 0 } => new Vector2i(box.Left + 1 + a, box.Bottom + 1 + b),
+                { Y: > 0 } => new Vector2i(box.Left + 1 + a, box.Top - 2 - b),
+                { X: < 0 } => new Vector2i(box.Left + 1 + b, box.Bottom + 1 + a),
+                _ => new Vector2i(box.Right - 2 - b, box.Bottom + 1 + a),
+            };
+        }
+
+        Box2i Rect(int a0, int b0, int a1, int b1)
+        {
+            var p = World(a0, b0);
+            var q = World(a1 - 1, b1 - 1);
+            return new Box2i(Math.Min(p.X, q.X), Math.Min(p.Y, q.Y), Math.Max(p.X, q.X) + 1, Math.Max(p.Y, q.Y) + 1);
+        }
+
+        var kinds = building.Type.Rooms;
+        var back = kinds.Count - 1;
+        var frontDepth = Math.Clamp((int) Math.Round(v * building.Type.FrontShare), SmallestRoom, v);
+        var backDepth = v - frontDepth - 1;
+        while (back > 0 && (backDepth < SmallestRoom || u < back * SmallestRoom + back - 1))
+        {
+            if (backDepth < SmallestRoom && v >= SmallestRoom * 2 + 1)
+            {
+                frontDepth = v - SmallestRoom - 1;
+                backDepth = SmallestRoom;
+                continue;
+            }
+
+            back = backDepth < SmallestRoom ? 0 : back - 1;
+        }
+
+        int frontRoomWidth;
+        if (back == 0)
+        {
+            frontRoomWidth = u;
+            building.Rooms.Add((Rect(0, 0, u, v), kinds[0]));
+        }
+        else
+        {
+            frontRoomWidth = u;
+            building.Rooms.Add((Rect(0, 0, u, frontDepth), kinds[0]));
+
+            // The wall between the front room and the back, with a doorway into each back room.
+            var widths = new int[back];
+            var share = (u - (back - 1)) / back;
+            for (var i = 0; i < back; i++)
+            {
+                widths[i] = share;
+            }
+
+            widths[back - 1] += u - (back - 1) - share * back;
+            var a = 0;
+            for (var i = 0; i < back; i++)
+            {
+                building.Rooms.Add((Rect(a, frontDepth + 1, a + widths[i], v), kinds[i + 1]));
+                var doorway = a + random.Next(widths[i]);
+                for (var k = a; k < a + widths[i]; k++)
+                {
+                    var tile = World(k, frontDepth);
+                    if (k == doorway)
+                        building.Doorways.Add(tile);
+                    else
+                        building.InnerWalls.Add(tile);
+                }
+
+                // The wall between this back room and the next, and the corner it shares with the dividing wall.
+                if (i < back - 1)
+                {
+                    var wall = a + widths[i];
+                    building.InnerWalls.Add(World(wall, frontDepth));
+                    for (var b = frontDepth + 1; b < v; b++)
+                    {
+                        building.InnerWalls.Add(World(wall, b));
+                    }
+                }
+
+                a += widths[i] + 1;
+            }
+        }
+
+        foreach (var tile in building.InnerWalls)
+        {
+            building.Inside.Remove(tile);
+        }
+
+        // The front door, in the front wall of the front room, off its ends.
+        var span = Math.Max(1, frontRoomWidth - 2);
+        var along = frontRoomWidth >= 3 ? 1 + random.Next(span) : 0;
+        building.Door = World(along, 0) + front;
+        building.Doorways.Add(building.Door);
+        return true;
+    }
+
+    /// <summary>Lays one building: floor, walls and their ruin, windows, the door, the roof, and its furnished rooms.</summary>
+    private static void Build(
+        CFHousesGenerator gen,
+        IReadOnlyDictionary<string, CFSiteRoomPrototype> kinds,
+        Building building,
+        CFSiteShape shape,
+        HashSet<Vector2i> hung,
+        System.Random random)
+    {
+        var allowed = building.Type.Materials.Count > 0
+            ? gen.Materials.Where(m => building.Type.Materials.Contains(m.Name)).ToList()
+            : gen.Materials;
+        if (allowed.Count == 0)
+            allowed = gen.Materials;
+
+        var material = allowed[random.Next(allowed.Count)];
+        var floor = material.Floors[random.Next(material.Floors.Count)];
+
+        ProtoId<ContentTileDefinition> FloorTile(ProtoId<ContentTileDefinition> whole)
+        {
+            return material.BrokenFloors.Count > 0 && random.NextDouble() < gen.BrokenFloorChance
+                ? material.BrokenFloors[random.Next(material.BrokenFloors.Count)]
+                : whole;
+        }
+
+        // The rooms' floors: the kind's own, or the building's.
+        var roomFloors = new Dictionary<Box2i, ProtoId<ContentTileDefinition>>();
+        foreach (var (bounds, kindId) in building.Rooms)
+        {
+            roomFloors[bounds] = kinds.TryGetValue(kindId, out var kind) && kind.Floors.Count > 0
+                ? kind.Floors[random.Next(kind.Floors.Count)]
+                : floor;
+        }
+
+        foreach (var tile in CFSiteTiles.Sorted(building.Inside))
+        {
+            var whole = floor;
+            foreach (var (bounds, tileFloor) in roomFloors)
+            {
+                if (In(bounds, tile))
+                    whole = tileFloor;
+            }
+
+            shape.Tiles[tile] = FloorTile(whole);
+            shape.Floor.Add(tile);
+            shape.Walkable.Add(tile);
+        }
+
+        // Every room is walled off from the next, with a door in the doorway between them.
+        foreach (var tile in CFSiteTiles.Sorted(building.Doorways))
+        {
+            shape.Tiles[tile] = floor;
+            shape.Floor.Add(tile);
+            if (tile == building.Door)
+                continue;
+
+            if (material.Doors.Count > 0)
+            {
+                shape.Crossable.Add(tile);
+                shape.Place(tile, material.Doors[random.Next(material.Doors.Count)], solid: false);
+            }
+            else
+            {
+                shape.Walkable.Add(tile);
+            }
+        }
+
+        // The front door, or an empty doorway where it has gone.
+        if (material.Doors.Count > 0 && random.NextDouble() >= gen.MissingDoorChance)
+        {
+            shape.Crossable.Add(building.Door);
+            shape.Place(building.Door, material.Doors[random.Next(material.Doors.Count)], solid: false);
+        }
+        else
+        {
+            shape.Walkable.Add(building.Door);
+        }
+
+        var gaps = new HashSet<Vector2i>();
+        foreach (var tile in CFSiteTiles.Sorted(building.Walls))
+        {
+            if (tile == building.Door)
+                continue;
+
+            shape.Tiles[tile] = floor;
+            var straight = Straight(building, tile);
+            var byDoor = Math.Abs(tile.X - building.Door.X) + Math.Abs(tile.Y - building.Door.Y) <= 1;
+            var roll = random.NextDouble();
+            if (straight && !byDoor && roll < gen.GapChance)
+            {
+                // Fallen: the gap can be walked through.
+                gaps.Add(tile);
+                shape.Tiles[tile] = FloorTile(floor);
+                shape.Floor.Add(tile);
+                shape.Walkable.Add(tile);
+                continue;
+            }
+
+            roll -= gen.GapChance;
+            EntProtoId wall;
+            if (straight && material.Frame is { } frame && roll < gen.FrameChance)
+                wall = frame;
+            else if (straight && material.Window is { } window && roll < gen.FrameChance + gen.WindowChance)
+                wall = material.BrokenWindow is { } broken && random.NextDouble() < gen.BrokenWindowChance ? broken : window;
+            else
+                wall = material.Wall;
+
+            shape.Place(tile, wall, solid: true);
+        }
+
+        foreach (var tile in CFSiteTiles.Sorted(building.InnerWalls))
+        {
+            shape.Tiles[tile] = floor;
+            shape.Place(tile, material.Wall, solid: true);
+        }
+
+        // The roof, fallen in here and there, and mostly where the wall is down.
+        if (material.Roof is { } roof)
+        {
+            for (var x = building.Footprint.Left; x < building.Footprint.Right; x++)
+            {
+                for (var y = building.Footprint.Bottom; y < building.Footprint.Top; y++)
+                {
+                    var tile = new Vector2i(x, y);
+                    var nearGap = gaps.Any(gap => Math.Abs(gap.X - tile.X) <= 1 && Math.Abs(gap.Y - tile.Y) <= 1);
+                    if (random.NextDouble() >= (nearGap ? 0.6 : gen.RoofHoleChance))
+                        shape.Place(tile, roof, solid: false);
+                }
+            }
+        }
+
+        // The rooms, furnished, with their back wall away from the street.
+        var doorways = new HashSet<Vector2i>(building.Doorways);
+        doorways.UnionWith(gaps);
+        foreach (var (bounds, kindId) in building.Rooms)
+        {
+            kinds.TryGetValue(kindId, out var kind);
+            var room = new CFSiteRoom(bounds, kind?.Encounter ?? true)
+            {
+                Kind = kindId,
+                LootCrate = kind?.LootCrate,
+                Back = -building.Front,
+            };
+            shape.Rooms.Add(room);
+            if (kind != null)
+                CFRoomDresser.Dress(shape, room, kind, doorways, hung, random);
+        }
+
+        // Rubble last, so nothing is set on top of it.
+        if (gen.Rubble.Count > 0)
+        {
+            foreach (var tile in CFSiteTiles.Sorted(building.Inside))
+            {
+                if (!shape.Occupied.Contains(tile) && random.NextDouble() < gen.RubbleChance)
+                    shape.Place(tile, gen.Rubble[random.Next(gen.Rubble.Count)], solid: false);
+            }
+        }
+    }
+
+    /// <summary>An outer wall tile with wall on both sides along one line: not a corner, and not where an inner wall meets it.</summary>
+    private static bool Straight(Building building, Vector2i tile)
+    {
+        bool Wall(Vector2i t) => building.Walls.Contains(t) || t == building.Door;
+        var east = Wall(tile + new Vector2i(1, 0));
+        var west = Wall(tile - new Vector2i(1, 0));
+        var north = Wall(tile + new Vector2i(0, 1));
+        var south = Wall(tile - new Vector2i(0, 1));
+        foreach (var side in CFSiteTiles.Cardinal)
+        {
+            if (building.InnerWalls.Contains(tile + side))
+                return false;
+        }
+
+        return east && west && !north && !south || north && south && !east && !west;
+    }
+
+    /// <summary>Trees, bushes and rocks on open ground: off the streets and away from the walls.</summary>
+    private static void Scatter(
+        CFHousesGenerator gen,
+        CFSiteShape shape,
+        List<Vector2i> yard,
+        HashSet<Vector2i> footprints,
+        HashSet<Vector2i> streets,
+        System.Random random)
+    {
+        foreach (var scatter in gen.Yard)
+        {
+            if (scatter.Entities.Count == 0)
+                continue;
+
+            foreach (var tile in yard)
+            {
+                if (shape.Occupied.Contains(tile) || random.NextDouble() >= scatter.Chance)
+                    continue;
+
+                var clear = true;
+                for (var dx = -2; dx <= 2 && clear; dx++)
+                {
+                    for (var dy = -2; dy <= 2 && clear; dy++)
+                    {
+                        var near = tile + new Vector2i(dx, dy);
+                        if (footprints.Contains(near) || Math.Abs(dx) <= 1 && Math.Abs(dy) <= 1 && streets.Contains(near))
+                            clear = false;
+                    }
+                }
+
+                if (!clear || scatter.Solid && !shape.SafeToBlock(tile))
+                    continue;
+
+                shape.Place(tile, scatter.Entities[random.Next(scatter.Entities.Count)], scatter.Solid);
+            }
+        }
+    }
+
+    /// <summary>Whether the tile is in the box, its right and top edges left out.</summary>
+    private static bool In(Box2i box, Vector2i tile)
+    {
+        return tile.X >= box.Left && tile.X < box.Right && tile.Y >= box.Bottom && tile.Y < box.Top;
+    }
+
+    private static void AddRect(HashSet<Vector2i> tiles, Box2i box)
+    {
+        for (var x = box.Left; x < box.Right; x++)
+        {
+            for (var y = box.Bottom; y < box.Top; y++)
+            {
+                tiles.Add(new Vector2i(x, y));
+            }
+        }
+    }
+}

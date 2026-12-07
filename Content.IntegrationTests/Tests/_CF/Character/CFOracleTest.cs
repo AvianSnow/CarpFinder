@@ -46,7 +46,9 @@ public sealed class CFOracleTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
@@ -55,7 +57,7 @@ public sealed class CFOracleTest : GameTest
 
     private EntityUid Oracle(ProtoId<CFClassChoicePrototype> mystery)
     {
-        var hero = SEntMan.SpawnEntity("CFOracleTestHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFOracleTestHero", _map.Local(0, 0));
         SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, Server.ProtoMan.Index(mystery).Grants, $"choice:{mystery.Id}");
         return hero;
     }
@@ -171,10 +173,10 @@ public sealed class CFOracleTest : GameTest
         CFProficiencyRank before = default, during = default;
         await Server.WaitPost(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFOracleTestHero", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFOracleTestHero", _map.Local(0, 0));
             var weapons = SEntMan.System<CFWeaponSystem>();
             var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
-            var sword = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
             weapons.TryStats(sword, out var stats);
             before = weapons.Rank(combat, stats);
             SEntMan.System<CFEffectSystem>().Run(new List<CFEffect> { new CFWeaponTranceEffect() }, new CFEffectArgs

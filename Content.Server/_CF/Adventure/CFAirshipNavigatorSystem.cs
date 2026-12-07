@@ -193,7 +193,7 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
         {
             var site = _prototypes.Index(adventure.Planet!.Value);
             var partySize = _experience.Party(user).Size;
-            var planet = await _planets.Generate(site, adventure.Level, partySize, _random.Next());
+            var planet = await _planets.Generate(site, adventure.Level, partySize, _random.Next(), adventure.Site);
             destination = planet is { } built ? new CFDestination(built.Map, built.Landing, null) : null;
         }
 

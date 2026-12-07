@@ -48,6 +48,8 @@ public sealed class CFGOAPMazeTest : CFGOAPLoggedTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private EntityUid _grid;
@@ -77,7 +79,7 @@ public sealed class CFGOAPMazeTest : CFGOAPLoggedTest
     /// <summary>A creature standing on one tile that calls another one home.</summary>
     private Entity<CFGOAPComponent> Boss((int X, int Y) tile, (int X, int Y) home)
     {
-        var boss = SEntMan.SpawnEntity("CFMazeTestBoss", At(tile.X, tile.Y));
+        var boss = SEntMan.SpawnAttachedTo("CFMazeTestBoss", At(tile.X, tile.Y));
         var goap = SEntMan.GetComponent<CFGOAPComponent>(boss);
         goap.Home = At(home.X, home.Y);
         SEntMan.System<SharedPhysicsSystem>().WakeBody(boss);
@@ -343,7 +345,7 @@ public sealed class CFGOAPMazeTest : CFGOAPLoggedTest
         string goal = null;
         await Server.WaitPost(() =>
         {
-            SEntMan.SpawnEntity("FloorLavaEntity", At(0, 0));
+            SEntMan.SpawnAttachedTo("FloorLavaEntity", At(0, 0));
             var boss = Boss((0, 0), (0, 0));
             SetAlight(boss, 5f);
             SEntMan.System<CFGOAPSystem>().Think(boss);
@@ -365,7 +367,7 @@ public sealed class CFGOAPMazeTest : CFGOAPLoggedTest
         await Server.WaitPost(() =>
         {
             boss = Boss((0, 0), (0, 0));
-            var sword = SEntMan.SpawnEntity("CFLongsword", At(0, 0));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", At(0, 0));
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(boss, sword, checkActionBlocker: false));
             SetAlight(boss, 5f);
             start = Timing.CurTime;

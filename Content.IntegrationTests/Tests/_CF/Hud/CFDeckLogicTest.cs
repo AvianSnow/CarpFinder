@@ -141,9 +141,9 @@ public sealed class CFDeckLogicTest
         });
     }
 
-    private static CFSpellbookComponent PreparedBook()
+    private static CFCastingEntry PreparedBook()
     {
-        var book = new CFSpellbookComponent { Prepared = true };
+        var book = new CFCastingEntry { Prepared = true };
         book.Slots.AddRange(new[] { 5, 3 });
         book.Expended.AddRange(new[] { 0, 0 });
         book.PreparableSlots.AddRange(new[] { 5, 3 });

@@ -3,7 +3,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Crafting;
-using Content.Shared.CF.Factions;
+using Content.Shared.CF.Party;
 using Content.Shared.CF.Preferences;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
@@ -93,12 +93,12 @@ public sealed partial class CFHarvestSystem : EntitySystem
 
     /// <summary>
     /// True when this body is there to be harvested: dead, not yet harvested, not summoned, and not a player
-    /// character. Only player characters have <see cref="CFPvpComponent"/>.
+    /// character. Only player characters have <see cref="CFPlayerCharacterComponent"/>.
     /// </summary>
     public bool IsHarvestable(Entity<CFHarvestableComponent> ent)
     {
         return !ent.Comp.Harvested && _mobState.IsDead(ent)
-               && !HasComp<CFSummonedComponent>(ent) && !HasComp<CFPvpComponent>(ent);
+               && !HasComp<CFSummonedComponent>(ent) && !HasComp<CFPlayerCharacterComponent>(ent);
     }
 
     [SubscribeLocalEvent]

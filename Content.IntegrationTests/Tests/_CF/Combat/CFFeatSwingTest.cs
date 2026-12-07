@@ -41,7 +41,9 @@ public sealed class CFFeatSwingTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: MobHuman
@@ -55,6 +57,8 @@ public sealed class CFFeatSwingTest : GameTest
   - type: CFAbilityScore
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -64,14 +68,14 @@ public sealed class CFFeatSwingTest : GameTest
 
     private EntityUid Hero(int strength = Extreme)
     {
-        var hero = SEntMan.SpawnEntity("CFSwingHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFSwingHero", _map.Local(0, 0));
         SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers[CFAbility.Strength] = strength;
         return hero;
     }
 
     private EntityUid Foe(int x = 1)
     {
-        return SEntMan.SpawnEntity("CFSwingFoe", _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo("CFSwingFoe", _map.Local(x, 0));
     }
 
     private CFCombatOptionsComponent Options(EntityUid mob)
@@ -86,7 +90,7 @@ public sealed class CFFeatSwingTest : GameTest
 
     private EntityUid Give(EntityUid mob, string item)
     {
-        var uid = SEntMan.SpawnEntity(item, _map.Local(0, 0));
+        var uid = SEntMan.SpawnAttachedTo(item, _map.Local(0, 0));
         Assert.That(Hands.TryPickupAnyHand(mob, uid, checkActionBlocker: false));
         return uid;
     }

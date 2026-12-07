@@ -4232,28 +4232,28 @@ entities:
       pos: 14.5,-35.5
     - type: Flammable
       nextUpdate: 0.8532807
-- proto: CFSpawnPointAlpha
+- proto: CFSpawnPointAdventurer
   entities:
   - uid: 875
     components:
     - type: Transform
       parent: 1
       pos: -13.5,-56.5
-- proto: CFSpawnPointBeta
+- proto: CFSpawnPointVillager
   entities:
   - uid: 877
     components:
     - type: Transform
       parent: 1
       pos: -17.5,-56.5
-- proto: CFSpawnPointCharlie
+- proto: CFSpawnPointAdventurer
   entities:
   - uid: 884
     components:
     - type: Transform
       parent: 1
       pos: -17.5,-62.5
-- proto: CFSpawnPointDelta
+- proto: CFSpawnPointVillain
   entities:
   - uid: 885
     components:

@@ -1,0 +1,334 @@
+# CrystallEdge's flora decals that CP14 does not have: its autumn grass and bushes, and its rocks, the stock ones
+# recoloured with moss, green and autumn. Its green grass is the same picture as CP14's, already in
+# Ported/Decals/Decal_nature.yml. Textures in Textures/_CE/Decals/Flora: CC-BY-SA-3.0, from tgstation, resprited by
+# Jaraten and recoloured by CrystallEdge (see each meta.json). These prototypes are ours.
+
+- type: decal
+  id: CFFloraGrassAutumn1
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short1
+
+- type: decal
+  id: CFFloraGrassAutumn2
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short2
+
+- type: decal
+  id: CFFloraGrassAutumn3
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short3
+
+- type: decal
+  id: CFFloraGrassAutumn4
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short4
+
+- type: decal
+  id: CFFloraGrassAutumn5
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short5
+
+- type: decal
+  id: CFFloraGrassAutumn6
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short6
+
+- type: decal
+  id: CFFloraGrassAutumn7
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short7
+
+- type: decal
+  id: CFFloraGrassAutumn8
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short8
+
+- type: decal
+  id: CFFloraGrassAutumn9
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short9
+
+- type: decal
+  id: CFFloraGrassAutumn10
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short10
+
+- type: decal
+  id: CFFloraGrassAutumn11
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short11
+
+- type: decal
+  id: CFFloraGrassAutumn12
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short12
+
+- type: decal
+  id: CFFloraGrassAutumn13
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short13
+
+- type: decal
+  id: CFFloraGrassAutumn14
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_short14
+
+- type: decal
+  id: CFGrassBushesAutumn1
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_bushes1
+
+- type: decal
+  id: CFGrassBushesAutumn2
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_bushes2
+
+- type: decal
+  id: CFGrassBushesAutumn3
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_bushes3
+
+- type: decal
+  id: CFGrassBushesAutumn4
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_bushes4
+
+- type: decal
+  id: CFGrassBushesAutumn5
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_bushes5
+
+- type: decal
+  id: CFGrassBushesAutumn6
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_bushes6
+
+- type: decal
+  id: CFGrassBushesAutumn7
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_bushes7
+
+- type: decal
+  id: CFGrassBushesAutumn8
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_bushes8
+
+- type: decal
+  id: CFGrassBushesAutumn9
+  tags: [ flora ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/grass_autumn.rsi
+    state: grass_bushes9
+
+- type: decal
+  id: CFFloraRockMoss1
+  tags: [ rock ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/flora_rocks.rsi
+    state: rock01
+
+- type: decal
+  id: CFFloraRockMoss2
+  tags: [ rock ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/flora_rocks.rsi
+    state: rock02
+
+- type: decal
+  id: CFFloraRockMoss3
+  tags: [ rock ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/flora_rocks.rsi
+    state: rock03
+
+- type: decal
+  id: CFFloraRockMoss4
+  tags: [ rock ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/flora_rocks.rsi
+    state: rock04
+
+- type: decal
+  id: CFFloraRockMoss5
+  tags: [ rock ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/flora_rocks.rsi
+    state: rock05
+
+- type: decal
+  id: CFFloraRockMossAutumn1
+  tags: [ rock ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/flora_rocks_autumn.rsi
+    state: rock01
+
+- type: decal
+  id: CFFloraRockMossAutumn2
+  tags: [ rock ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/flora_rocks_autumn.rsi
+    state: rock02
+
+- type: decal
+  id: CFFloraRockMossAutumn3
+  tags: [ rock ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/flora_rocks_autumn.rsi
+    state: rock03
+
+- type: decal
+  id: CFFloraRockMossAutumn4
+  tags: [ rock ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/flora_rocks_autumn.rsi
+    state: rock04
+
+- type: decal
+  id: CFFloraRockMossAutumn5
+  tags: [ rock ]
+  snapCardinals: true
+  defaultSnap: true
+  showMenu: true
+  sprite:
+    sprite: /Textures/_CE/Decals/Flora/flora_rocks_autumn.rsi
+    state: rock05

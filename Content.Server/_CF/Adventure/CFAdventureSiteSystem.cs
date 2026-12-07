@@ -2,21 +2,39 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.CF.Character;
 using Content.Server.CF.Outdoors;
+using Content.Server.Decals;
 using Content.Server.Procedural;
+using Content.Server.Spawners.Components;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Procedural;
 using Content.Server.Stack;
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Companions;
+using Content.Shared.CF.Traits;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Hazards;
+using Content.Shared.CF.Items;
 using Content.Shared.CF.Shop;
 using Content.Shared.Gravity;
 using Content.Shared.Interaction;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
+using Content.Shared.Doors.Components;
+using Content.Shared.EntityTable;
 using Content.Shared.Maps;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
+using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
+using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Teleportation.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Noise;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -32,6 +50,20 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     private const int MinimumTiles = 50;
 
     private const int LevelRange = 4;
+
+    /// <summary>A ruin's way in faces a point this far east, so it is on the side its island is approached from.</summary>
+    private const int RuinApproach = 500;
+
+    /// <summary>How far past the site's bounds a ruin's island reaches, at most.</summary>
+    private const int RuinRim = 5;
+
+    private static readonly ProtoId<ContentTileDefinition> RuinGround = "CFFloorDirt";
+
+    /// <summary>A hidden marker that spawns one monster when a saved ruin is loaded into a round.</summary>
+    private static readonly EntProtoId RuinMonsterSpawner = "CFRuinMonsterSpawner";
+
+    /// <summary>The most items one treasure crate holds. What is left of its share goes in as coins.</summary>
+    private const int MaxCrateItems = 4;
     private const string PortalPrototype = "CFAdventurePortal";
 
     private static readonly Vector2i[] Neighbours =
@@ -47,8 +79,17 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private StackSystem _stacks = default!;
+    [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFExperienceSystem _experience = default!;
     [Dependency] private CFOutdoorsSystem _outdoors = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private SharedBiomeSystem _biome = default!;
+    [Dependency] private EntityTableSystem _entityTables = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private DecalSystem _decals = default!;
+    [Dependency] private SharedRoofSystem _roof = default!;
 
     [SubscribeLocalEvent]
     private void OnInteractHand(Entity<CFAdventureRiftComponent> ent, ref InteractHandEvent args)
@@ -131,25 +172,588 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int partySize,
         int seed)
     {
-        var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(site.Layout), grid, grid.Comp, position, seed);
+        if (site.Generator is CFMegaGenerator mega)
+            return await GenerateMega(site, mega, grid, position, approach, partyLevel, partySize, seed);
 
-        var floor = new HashSet<Vector2i>();
-        foreach (var dungeon in dungeons)
-        {
-            floor.UnionWith(dungeon.AllTiles);
-        }
+        var stage = await BuildStage(site, grid, position, approach, null, false, null, partyLevel, partySize, seed);
+        return stage?.Layout;
+    }
 
-        var walkable = LargestArea(floor);
+    /// <summary>One site built: where it came out, its shape, and every tile it covers, wall included.</summary>
+    private sealed record BuiltStage(CFSiteLayout Layout, CFSiteShape Shape, HashSet<Vector2i> Claimed);
+
+    /// <summary>
+    /// Builds one site around <paramref name="position"/>. With an <paramref name="axis"/>, as a stage of a mega dungeon,
+    /// the entrance is on the side the axis comes from, lined up with <paramref name="approach"/>, and with
+    /// <paramref name="exit"/> there is a way out on the far side too, its wall left open.
+    /// </summary>
+    private async Task<BuiltStage?> BuildStage(
+        CFAdventureSitePrototype site,
+        Entity<MapGridComponent> grid,
+        Vector2i position,
+        Vector2i? approach,
+        Vector2i? axis,
+        bool exit,
+        IReadOnlyList<CFThreat>? encounters,
+        int partyLevel,
+        int partySize,
+        int seed)
+    {
+        var facing = axis ?? (approach is { } toward ? Cardinal(position - toward) : new Vector2i(0, 1));
+        var (shape, stamps) = await Shape(site, grid, position, facing, seed);
+        if (TerminatingOrDeleted(grid))
+            return null;
+
+        Lay(grid, shape);
+        Stamp(grid, shape, stamps);
+
+        // The area a creature can get round, wading and crossing bridges included, and the free floor in it,
+        // where encounters, crates and the core can go.
+        var passable = new HashSet<Vector2i>(shape.Walkable);
+        passable.UnionWith(shape.Crossable);
+        var area = LargestArea(passable);
+        var walkable = area.Where(t => shape.Walkable.Contains(t) && !shape.Occupied.Contains(t)).ToHashSet();
         if (walkable.Count < MinimumTiles)
         {
             Log.Warning($"Adventure site {site.ID} came out with {walkable.Count} walkable tiles.");
             return null;
         }
 
-        var entrance = approach is { } from ? Nearest(walkable, from) : _random.Pick(walkable.ToList());
-        var bounds = WallIn(grid, grid.Comp, site, floor, approach is null ? null : entrance, approach);
-        var deepest = Populate(site, grid, walkable, entrance, partyLevel, partySize);
-        return new CFSiteLayout(entrance, deepest, bounds);
+        if (site.Decals is { } decals)
+            Decorate(grid, decals, walkable, seed);
+
+        // The way in is into the site itself, never into a mineshaft or the like dug off it.
+        var main = walkable.Where(t => !shape.Annexed.Contains(t)).ToHashSet();
+        if (main.Count == 0)
+            main = walkable;
+
+        // A doorway is opened at the entrance on the side facing a point far off the way the party comes from.
+        var doors = new List<(Vector2i Door, Vector2i Approach)>();
+        Vector2i entrance;
+        Vector2i? way = null;
+        if (axis is { } along)
+        {
+            entrance = Toward(Edge(main, shape, -along), position, -along, approach ?? position);
+            if (approach != null)
+                doors.Add((entrance, entrance - along * FarAway));
+
+            if (exit)
+            {
+                var out_ = Toward(Edge(main, shape, along), position, along, position);
+                doors.Add((out_, out_ + along * FarAway));
+                way = out_;
+            }
+        }
+        else
+        {
+            entrance = approach is { } from ? Nearest(main, from) : _random.Pick(main.ToList());
+            if (approach is { } from2)
+                doors.Add((entrance, from2));
+        }
+
+        var bounds = shape.WallIn
+            ? WallIn(grid, grid.Comp, site, shape, doors)
+            : shape.Extent ?? Bounds(shape.Floor);
+        if (site.Roofed && shape.WallIn)
+            Roof(grid, shape);
+
+        var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, encounters, way);
+        return new BuiltStage(new CFSiteLayout(entrance, deepest, bounds) { Exit = way }, shape, Claimed(shape));
+    }
+
+    /// <summary>A point this far off is as good as the direction it lies in.</summary>
+    private const int FarAway = 10000;
+
+    /// <summary>Every tile a site covers: a walled one its floor, the wall round it and its rock; an open one its extent.</summary>
+    private static HashSet<Vector2i> Claimed(CFSiteShape shape)
+    {
+        var claimed = new HashSet<Vector2i>(shape.Floor);
+        if (shape.WallIn)
+        {
+            claimed.UnionWith(shape.Rock);
+            foreach (var tile in shape.Floor)
+            {
+                foreach (var offset in Neighbours)
+                {
+                    claimed.Add(tile + offset);
+                }
+            }
+
+            return claimed;
+        }
+
+        var extent = shape.Extent ?? Bounds(shape.Floor);
+        for (var x = extent.Left; x < extent.Right; x++)
+        {
+            for (var y = extent.Bottom; y < extent.Top; y++)
+            {
+                claimed.Add(new Vector2i(x, y));
+            }
+        }
+
+        return claimed;
+    }
+
+    /// <summary>The tiles at the site's edge on the <paramref name="side"/> side: the next step that way is off its floor.</summary>
+    private static HashSet<Vector2i> Edge(HashSet<Vector2i> tiles, CFSiteShape shape, Vector2i side)
+    {
+        var edge = tiles.Where(t => !shape.Floor.Contains(t + side) && !shape.Rock.Contains(t + side)).ToHashSet();
+        return edge.Count > 0 ? edge : tiles;
+    }
+
+    /// <summary>
+    /// The tile farthest along <paramref name="direction"/> from <paramref name="origin"/>, favouring one lined up with
+    /// <paramref name="lineUp"/> across it, so stages and their links run straight.
+    /// </summary>
+    private static Vector2i Toward(HashSet<Vector2i> tiles, Vector2i origin, Vector2i direction, Vector2i lineUp)
+    {
+        var side = new Vector2i(-direction.Y, direction.X);
+        var best = origin;
+        var bestScore = int.MinValue;
+        foreach (var tile in CFSiteTiles.Sorted(tiles))
+        {
+            var score = Dot(tile - origin, direction) * 4 - Math.Abs(Dot(tile - lineUp, side));
+            if (score > bestScore)
+            {
+                best = tile;
+                bestScore = score;
+            }
+        }
+
+        return best;
+    }
+
+    private static int Dot(Vector2i a, Vector2i b)
+    {
+        return a.X * b.X + a.Y * b.Y;
+    }
+
+    /// <summary>The nearest of the four ways to <paramref name="offset"/>; east for none.</summary>
+    public static Vector2i Cardinal(Vector2i offset)
+    {
+        if (offset == Vector2i.Zero)
+            return new Vector2i(1, 0);
+
+        return Math.Abs(offset.X) >= Math.Abs(offset.Y)
+            ? new Vector2i(Math.Sign(offset.X), 0)
+            : new Vector2i(0, Math.Sign(offset.Y));
+    }
+
+    /// <summary>Runs the site's generator. A cave's stock layout lays its own tiles; the shape then only says where they are.</summary>
+    private async Task<(CFSiteShape Shape, List<(DungeonRoomPrototype Room, Box2i Footprint, Angle Rotation)> Stamps)> Shape(
+        CFAdventureSitePrototype site,
+        Entity<MapGridComponent> grid,
+        Vector2i position,
+        Vector2i axis,
+        int seed)
+    {
+        var shape = new CFSiteShape();
+        var stamps = new List<(DungeonRoomPrototype Room, Box2i Footprint, Angle Rotation)>();
+        switch (site.Generator)
+        {
+            case CFForestGenerator forest:
+                CFForestShaper.Shape(forest, forest.Rooms.Select(id => _prototypes.Index(id)).ToList(), seed, position, shape);
+                break;
+            case CFHousesGenerator houses:
+                var roomKinds = houses.Buildings
+                    .SelectMany(building => building.Rooms)
+                    .Distinct()
+                    .ToDictionary(id => id.Id, id => _prototypes.Index(id));
+                var buildings = new Dictionary<string, List<DungeonRoomPrototype>>();
+                foreach (var type in houses.Buildings)
+                {
+                    if (type.PrefabTag is { } tag && !buildings.ContainsKey(tag))
+                        buildings[tag] = PrefabRooms(tag);
+                }
+
+                var sizes = buildings.ToDictionary(
+                    kv => kv.Key,
+                    kv => (IReadOnlyList<Vector2i>) kv.Value.Select(room => room.Size).ToList());
+                foreach (var stamp in CFHouseShaper.Shape(houses, roomKinds, sizes, seed, position, shape))
+                {
+                    stamps.Add((buildings[stamp.Tag][stamp.Index], stamp.Footprint, stamp.Rotation));
+                }
+                break;
+            case CFRoomsGenerator rooms:
+                var kinds = rooms.Rooms.Select(id => _prototypes.Index(id)).ToList();
+                var prefabs = PrefabRooms(rooms.PrefabTag);
+                foreach (var stamp in CFRoomsShaper.Shape(rooms, kinds, prefabs.Select(r => r.Size).ToList(), seed, position, shape))
+                {
+                    var room = prefabs[stamp.Index];
+                    stamps.Add((room, new Box2i(stamp.Origin, stamp.Origin + room.Size), Angle.Zero));
+                }
+
+                break;
+            case CFCaveGenerator cave:
+                var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(cave.Layout), grid, grid.Comp, position, seed);
+                var blob = new HashSet<Vector2i>();
+                foreach (var dungeon in dungeons)
+                {
+                    blob.UnionWith(dungeon.AllTiles);
+                }
+
+                var annexRooms = new Dictionary<string, CFSiteRoomPrototype>();
+                foreach (var building in cave.Annexes.OfType<CFCaveBuildingAnnex>())
+                {
+                    foreach (var id in building.HallKind is { } hall ? building.Rooms.Append(hall) : building.Rooms)
+                    {
+                        annexRooms[id.Id] = _prototypes.Index(id);
+                    }
+                }
+
+                CFCaveShaper.Shape(cave, blob, seed, shape, annexRooms);
+                break;
+            case CFLairGenerator lair:
+                CFLairShaper.Shape(lair, _prototypes.Index(lair.RestKind), seed, position, axis, shape);
+                break;
+            default:
+                throw new NotImplementedException($"Adventure site {site.ID} has a generator nobody builds: {site.Generator.GetType().Name}.");
+        }
+
+        return (shape, stamps);
+    }
+
+    /// <summary>
+    /// Hand-mapped rooms: stock <c>dungeonRoom</c> prototypes with the tag, in a fixed order, leaving out any whose slot
+    /// in its atlas has nothing mapped in it yet. The atlases list every slot, so a slot is used as soon as it is drawn in.
+    /// </summary>
+    public List<DungeonRoomPrototype> PrefabRooms(string? tag)
+    {
+        if (tag == null)
+            return new List<DungeonRoomPrototype>();
+
+        return _prototypes.EnumeratePrototypes<DungeonRoomPrototype>()
+            .Where(room => room.Tags.Contains(tag) && IsMapped(room))
+            .OrderBy(room => room.ID)
+            .ToList();
+    }
+
+    /// <summary>Whether anything stands in the room's slot of its atlas, a wall, a door or a barrel.</summary>
+    public bool IsMapped(DungeonRoomPrototype room)
+    {
+        var map = _maps.GetMapOrInvalid(_dungeon.GetOrCreateTemplate(room));
+        var slot = new Box2(room.Offset, room.Offset + room.Size).Enlarged(-0.05f);
+        return _lookup.AnyLocalEntitiesIntersecting(map, slot, LookupFlags.Static | LookupFlags.Dynamic | LookupFlags.Sundries);
+    }
+
+    /// <summary>
+    /// Stamps the hand-mapped rooms and buildings into their footprints, turned as the shape says, then reads back
+    /// what they laid: a tile left empty is no floor, a door's tile can be crossed, a wall or anything else solid
+    /// cannot, and nothing is put on a tile something already stands on.
+    /// </summary>
+    private void Stamp(Entity<MapGridComponent> grid, CFSiteShape shape, List<(DungeonRoomPrototype Room, Box2i Footprint, Angle Rotation)> stamps)
+    {
+        foreach (var (room, footprint, rotation) in stamps)
+        {
+            var centre = (System.Numerics.Vector2) footprint.BottomLeft + (System.Numerics.Vector2) footprint.Size / 2f;
+            _dungeon.SpawnRoom(grid, grid.Comp, Matrix3Helpers.CreateTransform(centre, rotation), room, null, clearExisting: true);
+
+            for (var x = footprint.Left; x < footprint.Right; x++)
+            {
+                for (var y = footprint.Bottom; y < footprint.Top; y++)
+                {
+                    var tile = new Vector2i(x, y);
+                    if (_maps.GetTileRef(grid, grid.Comp, tile).Tile.IsEmpty)
+                    {
+                        shape.Floor.Remove(tile);
+                        shape.Walkable.Remove(tile);
+                        continue;
+                    }
+
+                    var anchored = _maps.GetAnchoredEntities(grid, grid.Comp, tile);
+                    while (anchored.MoveNext(out var uid))
+                    {
+                        shape.Occupied.Add(tile);
+                        if (HasComp<DoorComponent>(uid))
+                        {
+                            shape.Walkable.Remove(tile);
+                            shape.Crossable.Add(tile);
+                            break;
+                        }
+
+                        if (TryComp(uid, out PhysicsComponent? body) && body.CanCollide && body.Hard)
+                            shape.Walkable.Remove(tile);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gives tiles the site gave up back to the map's own ground, lays the shape's tiles in one batch,
+    /// then spawns what stands on them.
+    /// </summary>
+    private void Lay(Entity<MapGridComponent> grid, CFSiteShape shape)
+    {
+        if (shape.Cleared.Count > 0)
+        {
+            TryComp(grid, out BiomeComponent? biome);
+            var ground = new List<(Vector2i, Tile)>(shape.Cleared.Count);
+            foreach (var index in shape.Cleared)
+            {
+                var tile = biome != null && _biome.TryGetTile(index, biome.Layers, biome.Seed, (Entity<MapGridComponent>?) null, out var found)
+                    ? found.Value
+                    : Tile.Empty;
+                ground.Add((index, tile));
+            }
+
+            _maps.SetTiles(grid, grid.Comp, ground);
+        }
+
+        // Open ground keeps the map's own tile. Where there is none yet, a planet's comes from its biome, as the
+        // chunk would get once loaded, and a map without one gets the site's ground.
+        if (shape.GroundTiles.Count > 0)
+        {
+            TryComp(grid, out BiomeComponent? biome);
+            Tile? fallback = shape.Ground is { } groundId ? new Tile(_tiles[groundId].TileId) : null;
+            var bare = new List<(Vector2i, Tile)>();
+            foreach (var index in shape.GroundTiles)
+            {
+                if (!_maps.GetTileRef(grid, grid.Comp, index).Tile.IsEmpty)
+                    continue;
+
+                if (biome != null && _biome.TryGetTile(index, biome.Layers, biome.Seed, (Entity<MapGridComponent>?) null, out var found))
+                    bare.Add((index, found.Value));
+                else if (fallback is { } tile)
+                    bare.Add((index, tile));
+            }
+
+            if (bare.Count > 0)
+                _maps.SetTiles(grid, grid.Comp, bare);
+        }
+
+        if (shape.Tiles.Count > 0)
+        {
+            var tiles = new List<(Vector2i, Tile)>(shape.Tiles.Count);
+            foreach (var (index, id) in shape.Tiles)
+            {
+                tiles.Add((index, new Tile(_tiles[id].TileId)));
+            }
+
+            _maps.SetTiles(grid, grid.Comp, tiles);
+        }
+
+        // A door is turned to sit in its wall, as a mapper would turn it, unless the shaper turned it already.
+        var doors = new Dictionary<EntProtoId, bool>();
+        foreach (var placement in shape.Entities)
+        {
+            var rotation = placement.Rotation;
+            if (rotation == Angle.Zero && IsDoor(placement.Id, doors))
+                rotation = shape.DoorRotation(placement.Tile);
+
+            var uid = SpawnAtPosition(placement.Id, _maps.GridTileToLocal(grid, grid.Comp, placement.Tile));
+            if (rotation != Angle.Zero)
+                _transform.SetLocalRotation(uid, rotation);
+        }
+    }
+
+    private bool IsDoor(EntProtoId id, Dictionary<EntProtoId, bool> known)
+    {
+        if (!known.TryGetValue(id, out var door))
+        {
+            door = _prototypes.Index(id).TryComp(out DoorComponent? _, Factory);
+            known[id] = door;
+        }
+
+        return door;
+    }
+
+    private static Box2i Bounds(HashSet<Vector2i> tiles)
+    {
+        var first = tiles.First();
+        var bounds = new Box2i(first, first + Vector2i.One);
+        foreach (var tile in tiles)
+        {
+            bounds = bounds.Union(new Box2i(tile, tile + Vector2i.One));
+        }
+
+        return bounds;
+    }
+
+    /// <summary>
+    /// Builds a site as a floating ruin: on a new grid of <paramref name="mapId"/>, its way in to the east, with a
+    /// ragged island of earth round it, gravity, and the shuttle component stock's grid spawning needs to set it beside
+    /// a station. Build it on a paused map made without map init and save the grid, and it is a pre-init map file for
+    /// <c>Resources/Maps/_CF/Ruins/</c>. Returns null, with the grid deleted, if the site came out too small.
+    /// </summary>
+    public async Task<Entity<MapGridComponent>?> BuildRuin(CFAdventureSitePrototype site, int partyLevel, int seed, MapId mapId)
+    {
+        var grid = _maps.CreateGridEntity(mapId);
+        var layout = await GenerateOn(site, grid, Vector2i.Zero, new Vector2i(RuinApproach, 0), partyLevel, CFEncounterRules.BaseParty, seed);
+        if (TerminatingOrDeleted(grid))
+            return null;
+
+        if (layout is not { } built)
+        {
+            Del(grid);
+            return null;
+        }
+
+        var rim = Island(grid, built.Bounds, seed);
+        if (site.Decals is { } decals)
+            Decorate(grid, decals, rim, seed + 1);
+
+        MonstersToSpawners(grid);
+        EnsureComp<ShuttleComponent>(grid);
+
+        // Stock roofs a whole grid that is not a map (ImplicitRoof), which kept daylight off the rim and a village's
+        // yards too. A roof of its own covers only what the site roofed, and stock drops the implicit one as it loads.
+        EnsureComp<RoofComponent>(grid);
+        RemComp<ImplicitRoofComponent>(grid);
+        EnsureComp<CFIslandCliffsComponent>(grid);
+
+        // Inherent, or stock turns it off as the grid loads, having found no gravity generator on it.
+        var gravity = EnsureComp<GravityComponent>(grid);
+        gravity.Inherent = true;
+        gravity.Enabled = true;
+        Dirty(grid, gravity);
+        return grid;
+    }
+
+    /// <summary>
+    /// Mobs are never saved in a map (stock marks them <c>save: false</c>), so each monster on the grid becomes a hidden
+    /// spawner that brings it back when the ruin is loaded into a round.
+    /// </summary>
+    private void MonstersToSpawners(EntityUid grid)
+    {
+        var monsters = new List<(EntityUid Uid, string Id, EntityCoordinates Where)>();
+        var query = AllEntityQuery<CFCombatantComponent, MetaDataComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var meta, out var xform))
+        {
+            if (xform.GridUid == grid && meta.EntityPrototype is { MapSavable: false } proto)
+                monsters.Add((uid, proto.ID, xform.Coordinates));
+        }
+
+        foreach (var (uid, id, where) in monsters)
+        {
+            var spawner = SpawnAtPosition(RuinMonsterSpawner, where);
+            EnsureComp<ConditionalSpawnerComponent>(spawner).Prototypes = new List<EntProtoId> { id };
+            Del(uid);
+        }
+    }
+
+    /// <summary>
+    /// Earth under everything the site left bare inside its bounds, and a ragged rim a few tiles past them, so a ruin
+    /// floats on an island of its own rather than in the shape of its walls.
+    /// </summary>
+    private HashSet<Vector2i> Island(Entity<MapGridComponent> grid, Box2i bounds, int seed)
+    {
+        var added = new HashSet<Vector2i>();
+        var noise = new FastNoiseLite(seed + 13);
+        noise.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
+        noise.SetFrequency(0.15f);
+
+        var earth = new Tile(_tiles[RuinGround].TileId);
+        var tiles = new List<(Vector2i, Tile)>();
+        for (var x = bounds.Left - RuinRim; x < bounds.Right + RuinRim; x++)
+        {
+            for (var y = bounds.Bottom - RuinRim; y < bounds.Top + RuinRim; y++)
+            {
+                var tile = new Vector2i(x, y);
+                if (!_maps.GetTileRef(grid, grid.Comp, tile).Tile.IsEmpty)
+                    continue;
+
+                // How far out past the bounds, 0 inside them; the rim thins out with distance.
+                var outX = Math.Max(Math.Max(bounds.Left - x, x - (bounds.Right - 1)), 0);
+                var outY = Math.Max(Math.Max(bounds.Bottom - y, y - (bounds.Top - 1)), 0);
+                var out_ = Math.Max(outX, outY);
+                if (out_ <= 1 || noise.GetNoise(x, y) > (out_ - 1f) / RuinRim * 1.2f - 0.4f)
+                    tiles.Add((tile, earth));
+            }
+        }
+
+        _maps.SetTiles(grid, grid.Comp, tiles);
+        added.UnionWith(tiles.Select(t => t.Item1));
+
+        // Fill each notch of sky with island on three sides or more, until there are none, so the cliff round the rim
+        // (CFIslandCliffs) runs clean rather than crowding a one-tile gap with pieces.
+        var area = new Box2i(bounds.BottomLeft - new Vector2i(RuinRim, RuinRim), bounds.TopRight + new Vector2i(RuinRim, RuinRim));
+        for (var pass = 0; pass < 10; pass++)
+        {
+            tiles.Clear();
+            for (var x = area.Left; x < area.Right; x++)
+            {
+                for (var y = area.Bottom; y < area.Top; y++)
+                {
+                    var tile = new Vector2i(x, y);
+                    if (!IsSky(grid, tile))
+                        continue;
+
+                    var sides = 0;
+                    foreach (var side in RuinSides)
+                    {
+                        if (!IsSky(grid, tile + side))
+                            sides++;
+                    }
+
+                    if (sides >= 3)
+                        tiles.Add((tile, earth));
+                }
+            }
+
+            if (tiles.Count == 0)
+                break;
+
+            _maps.SetTiles(grid, grid.Comp, tiles);
+            added.UnionWith(tiles.Select(t => t.Item1));
+        }
+
+        return added;
+    }
+
+    /// <summary>
+    /// Strews a <c>siteDecals</c> set over the given tiles, layer by layer, each tile rolled once per layer. The same
+    /// seed and tiles give the same decals. Returns how many it put down.
+    /// </summary>
+    public int Decorate(Entity<MapGridComponent> grid, ProtoId<CFSiteDecalsPrototype> id, IEnumerable<Vector2i> tiles, int seed)
+    {
+        var set = _prototypes.Index(id);
+        var random = new System.Random(seed);
+        var sorted = CFSiteTiles.Sorted(tiles);
+        var placed = 0;
+        for (var i = 0; i < set.Layers.Count; i++)
+        {
+            var layer = set.Layers[i];
+            if (layer.Decals.Count == 0)
+                continue;
+
+            FastNoiseLite? clumps = null;
+            if (layer.ClumpFrequency > 0)
+            {
+                clumps = new FastNoiseLite(seed + 31 * (i + 1));
+                clumps.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
+                clumps.SetFrequency(layer.ClumpFrequency);
+            }
+
+            HashSet<int>? allowed = layer.Tiles.Count == 0
+                ? null
+                : layer.Tiles.Select(t => (int) _tiles[t].TileId).ToHashSet();
+
+            foreach (var tile in sorted)
+            {
+                if (allowed != null && !allowed.Contains(_maps.GetTileRef(grid, grid.Comp, tile).Tile.TypeId))
+                    continue;
+                if (clumps != null && clumps.GetNoise(tile.X, tile.Y) < layer.ClumpThreshold)
+                    continue;
+                if (random.NextDouble() >= layer.Chance)
+                    continue;
+
+                // A little off the tile's corner, so a meadow does not look laid out on a grid.
+                var decal = layer.Decals[random.Next(layer.Decals.Count)];
+                var offset = new System.Numerics.Vector2((float) (random.NextDouble() - 0.5) * 0.4f, (float) (random.NextDouble() - 0.5) * 0.4f);
+                if (_decals.TryAddDecal(decal, new EntityCoordinates(grid, tile + offset), out _))
+                    placed++;
+            }
+        }
+
+        return placed;
+    }
+
+    private static readonly Vector2i[] RuinSides = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
+
+    private bool IsSky(Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        return _maps.GetTileRef(grid, grid.Comp, tile).Tile.IsEmpty;
     }
 
     private static Vector2i Nearest(HashSet<Vector2i> tiles, Vector2i point)
@@ -203,18 +807,18 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
     /// <summary>
     /// Puts a floor and a wall on every empty tile that touches the floor, so nobody walks off the edge.
-    /// With a <paramref name="door"/>, the edge tiles beside it on the side facing <paramref name="approach"/>
-    /// get floor and no wall, which is the way in. Returns the tiles the site covers, wall included.
+    /// For each door, the edge tiles beside it on the side facing its approach get floor and no wall, which is a way in
+    /// or out. Returns the tiles the site covers, wall included.
     /// </summary>
     private Box2i WallIn(
         EntityUid map,
         MapGridComponent grid,
         CFAdventureSitePrototype site,
-        HashSet<Vector2i> floor,
-        Vector2i? door = null,
-        Vector2i? approach = null)
+        CFSiteShape shape,
+        List<(Vector2i Door, Vector2i Approach)> doors)
     {
-        var edge = new HashSet<Vector2i>();
+        var floor = shape.Floor;
+        var edge = new HashSet<Vector2i>(shape.Rock);
         foreach (var tile in floor)
         {
             foreach (var offset in Neighbours)
@@ -231,13 +835,37 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         {
             bounds = bounds.Union(new Box2i(tile, tile + Vector2i.One));
             _maps.SetTile(map, grid, tile, ground);
-            if (door is { } inside && approach is { } outside && IsDoorway(tile, inside, outside))
+            if (doors.Any(d => IsDoorway(tile, d.Door, d.Approach)))
                 continue;
 
-            SpawnAtPosition(site.Wall, _maps.GridTileToLocal(map, grid, tile));
+            var wall = shape.WallOverrides.TryGetValue(tile, out var other) ? other : site.Wall;
+            SpawnAtPosition(wall, _maps.GridTileToLocal(map, grid, tile));
         }
 
         return bounds;
+    }
+
+    /// <summary>
+    /// Roofs the site's floor and the wall round it, doorway included, so the map's daylight and weather stay out.
+    /// The client draws a roofed tile with no ambient light, and <c>CFLightSystem</c> counts it as darkness.
+    /// </summary>
+    private void Roof(Entity<MapGridComponent> grid, CFSiteShape shape)
+    {
+        var roof = EnsureComp<RoofComponent>(grid);
+        var covered = new HashSet<Vector2i>(shape.Rock);
+        foreach (var tile in shape.Floor)
+        {
+            covered.Add(tile);
+            foreach (var offset in Neighbours)
+            {
+                covered.Add(tile + offset);
+            }
+        }
+
+        foreach (var tile in covered)
+        {
+            _roof.SetRoof((grid, grid.Comp, roof), tile, true);
+        }
     }
 
     private static int DistanceSquared(Vector2i a, Vector2i b)
@@ -276,41 +904,248 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         return order;
     }
 
-    /// <summary>Places every encounter, hazard and treasure, and returns the deepest tile: the farthest walk from the entrance.</summary>
+    /// <summary>
+    /// Places every encounter, hazard and treasure, and returns the deepest tile, where the core goes.
+    /// A site with rooms puts its encounters room by room in walking order, the last in the deepest room.
+    /// One without spreads them along the walk, and the deepest tile is the farthest walk from the entrance.
+    /// </summary>
     public Vector2i Populate(
         CFAdventureSitePrototype site,
         Entity<MapGridComponent> grid,
+        CFSiteShape shape,
+        HashSet<Vector2i> area,
         HashSet<Vector2i> walkable,
         Vector2i entrance,
         int partyLevel,
-        int partySize)
+        int partySize,
+        IReadOnlyList<CFThreat>? encounters = null,
+        Vector2i? exit = null)
     {
-        var order = ByDistance(walkable, entrance);
+        // Walked through the whole area, water and bridges too, but only free floor is kept as a place for things.
+        var order = ByDistance(area, entrance).Where(walkable.Contains).ToList();
+        var rank = new Dictionary<Vector2i, int>(order.Count);
+        for (var i = 0; i < order.Count; i++)
+        {
+            rank[order[i]] = i;
+        }
 
-        // Encounters spread out along the walk, so the last one on the list is the deepest.
-        var count = site.Encounters.Count;
+        var creatures = CreaturesFor(site);
+        var taken = new HashSet<Vector2i>(shape.Occupied) { entrance };
+        if (exit is { } way)
+            taken.Add(way);
+
+        var threats = encounters ?? site.Encounters;
+        var count = threats.Count;
+        // Encounters and the core stay in the site itself, out of anything dug off it.
+        var mainOrder = order.Where(t => !shape.Annexed.Contains(t)).ToList();
+        if (mainOrder.Count < count + 2)
+            mainOrder = order;
+
+        var (spots, deepest) = EncounterSpots(shape, walkable, mainOrder, rank, count);
+        taken.Add(deepest);
+
         for (var i = 0; i < count; i++)
         {
-            var tile = order[order.Count * (i + 1) / (count + 1)];
-            var coordinates = _maps.GridTileToLocal(grid, grid.Comp, tile);
-            var threat = site.Encounters[i];
+            var spot = spots[i];
+            var coordinates = _maps.GridTileToLocal(grid, grid.Comp, spot.Tile);
+            var threat = threats[i];
 
-            foreach (var creature in PlanEncounter(site.Creatures, threat, partyLevel, partySize))
+            foreach (var creature in PlanEncounter(creatures, threat, partyLevel, partySize))
             {
                 SpawnAtPosition(creature, coordinates);
             }
 
-            SpawnTreasure(CFEncounterRules.TreasureCopper(partyLevel, threat), coordinates);
+            SpawnTreasure(site, grid, area, walkable, taken, spot, CFEncounterRules.TreasureCopper(partyLevel, threat), partyLevel);
         }
 
-        var hazards = HazardsFor(site, partyLevel);
-        for (var i = 0; hazards.Count > 0 && i < site.HazardCount; i++)
+        // A boss's hoard: a severe encounter's treasure where it keeps it.
+        if (shape.Hoard is { } hoard)
         {
-            var tile = order[_random.Next(order.Count / 4, order.Count)];
+            taken.Add(hoard);
+            var spot = new EncounterSpot(hoard, null);
+            SpawnTreasure(site, grid, area, walkable, taken, spot, CFEncounterRules.TreasureCopper(partyLevel, CFThreat.Severe), partyLevel);
+        }
+
+        // Traps go where people walk through: corridors, when the site has rooms.
+        var hazards = HazardsFor(site, partyLevel);
+        var trapTiles = order.GetRange(order.Count / 4, order.Count - order.Count / 4)
+            .Where(t => !taken.Contains(t))
+            .ToList();
+        var corridors = trapTiles.Where(t => !shape.Rooms.Any(r => r.Contains(t))).ToList();
+        if (corridors.Count >= site.HazardCount)
+            trapTiles = corridors;
+
+        for (var i = 0; hazards.Count > 0 && trapTiles.Count > 0 && i < site.HazardCount; i++)
+        {
+            var tile = _random.PickAndTake(trapTiles);
+            taken.Add(tile);
             SpawnAtPosition(_random.Pick(hazards), _maps.GridTileToLocal(grid, grid.Comp, tile));
         }
 
-        return order[^1];
+        return deepest;
+    }
+
+    /// <summary>Where each encounter waits, and the room it is in if the site has rooms.</summary>
+    private readonly record struct EncounterSpot(Vector2i Tile, CFSiteRoom? Room);
+
+    /// <summary>
+    /// Picks a tile for each encounter and the deepest tile. With rooms enough, each encounter gets a room, spread along
+    /// the walk with the last in the deepest room; the core takes that room's middle and the monsters stand beside it.
+    /// </summary>
+    private (List<EncounterSpot> Spots, Vector2i Deepest) EncounterSpots(
+        CFSiteShape shape,
+        HashSet<Vector2i> walkable,
+        List<Vector2i> order,
+        Dictionary<Vector2i, int> rank,
+        int count)
+    {
+        var spots = new List<EncounterSpot>(count);
+        var rooms = new List<(CFSiteRoom Room, Vector2i Middle)>();
+        foreach (var room in shape.Rooms)
+        {
+            if (room.Encounter && NearestIn(room, walkable, shape.Occupied) is { } middle && rank.ContainsKey(middle))
+                rooms.Add((room, middle));
+        }
+
+        if (count > 0 && rooms.Count >= count)
+        {
+            rooms.Sort((a, b) => rank[a.Middle].CompareTo(rank[b.Middle]));
+            var (lastRoom, deepest) = rooms[^1];
+            for (var i = 0; i < count; i++)
+            {
+                var (room, middle) = rooms[rooms.Count * (i + 1) / count - 1];
+                if (room == lastRoom)
+                    middle = Beside(room, walkable, shape.Occupied, deepest) ?? middle;
+
+                spots.Add(new EncounterSpot(middle, room));
+            }
+
+            return (spots, deepest);
+        }
+
+        // Spread along the walk, so the last one on the list is the deepest.
+        for (var i = 0; i < count; i++)
+        {
+            spots.Add(new EncounterSpot(order[order.Count * (i + 1) / (count + 1)], null));
+        }
+
+        return (spots, order[^1]);
+    }
+
+    /// <summary>The free walkable tile of a room nearest its middle.</summary>
+    private static Vector2i? NearestIn(CFSiteRoom room, HashSet<Vector2i> walkable, HashSet<Vector2i> occupied)
+    {
+        Vector2i? best = null;
+        var bestDistance = int.MaxValue;
+        for (var x = room.Bounds.Left; x < room.Bounds.Right; x++)
+        {
+            for (var y = room.Bounds.Bottom; y < room.Bounds.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                if (!walkable.Contains(tile) || occupied.Contains(tile))
+                    continue;
+
+                var distance = DistanceSquared(tile, room.Centre);
+                if (distance < bestDistance)
+                {
+                    best = tile;
+                    bestDistance = distance;
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>A free walkable tile of the room next to <paramref name="tile"/>.</summary>
+    private static Vector2i? Beside(CFSiteRoom room, HashSet<Vector2i> walkable, HashSet<Vector2i> occupied, Vector2i tile)
+    {
+        foreach (var offset in Neighbours)
+        {
+            var next = tile + offset;
+            if (room.Contains(next) && walkable.Contains(next) && !occupied.Contains(next))
+                return next;
+        }
+
+        return null;
+    }
+
+    /// <summary>Every monster in the site's pools, each once, in a fixed order.</summary>
+    public List<EntProtoId> CreaturesFor(CFAdventureSitePrototype site)
+    {
+        var creatures = new HashSet<EntProtoId>();
+        foreach (var pool in site.Creatures)
+        {
+            creatures.UnionWith(Pool(pool));
+        }
+
+        var list = creatures.ToList();
+        list.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+        return list;
+    }
+
+    /// <summary>
+    /// The monsters of one pool: those it lists, every monster with one of its traits, and those of the pools it
+    /// includes, less the ones it excludes. A pool that includes itself, however far round, is only counted once.
+    /// </summary>
+    public HashSet<EntProtoId> Pool(ProtoId<CFCreaturePoolPrototype> id)
+    {
+        var result = new HashSet<EntProtoId>();
+        AddPool(id, result, new HashSet<string>());
+        return result;
+    }
+
+    private void AddPool(ProtoId<CFCreaturePoolPrototype> id, HashSet<EntProtoId> result, HashSet<string> visited)
+    {
+        if (!visited.Add(id.Id))
+            return;
+
+        var pool = _prototypes.Index(id);
+        var mine = new HashSet<EntProtoId>(pool.Creatures);
+        if (pool.Traits.Count > 0)
+        {
+            foreach (var proto in _prototypes.EnumeratePrototypes<EntityPrototype>())
+            {
+                if (IsMonster(proto, out var traits) && pool.Traits.Any(traits.Contains))
+                    mine.Add(proto.ID);
+            }
+        }
+
+        foreach (var included in pool.Includes)
+        {
+            AddPool(included, mine, visited);
+        }
+
+        mine.ExceptWith(pool.Exclude);
+        result.UnionWith(mine);
+    }
+
+    /// <summary>
+    /// A monster a pool can take by its traits: a creature that dies at zero Hit Points and has traits, and is not a
+    /// test creature, a summoned one, a companion, a thrall or an eidolon.
+    /// </summary>
+    private bool IsMonster(EntityPrototype proto, out HashSet<ProtoId<CFTraitPrototype>> traits)
+    {
+        traits = new HashSet<ProtoId<CFTraitPrototype>>();
+        if (proto.Abstract || proto.ID.Contains("Test", StringComparison.Ordinal))
+            return false;
+
+        if (!proto.TryComp(out CFCombatantComponent? combat, Factory) || !combat.DiesAtZeroHp
+            || !proto.TryComp(out CFTraitComponent? trait, Factory))
+        {
+            return false;
+        }
+
+        if (proto.TryComp(out CFSummonedComponent? _, Factory)
+            || proto.TryComp(out CFCompanionComponent? _, Factory)
+            || proto.TryComp(out CFThrallComponent? _, Factory)
+            || proto.TryComp(out CFEidolonBodyComponent? _, Factory))
+        {
+            return false;
+        }
+
+        traits = trait.Traits;
+        return true;
     }
 
     private List<EntProtoId> HazardsFor(CFAdventureSitePrototype site, int partyLevel)
@@ -359,18 +1194,206 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
     }
 
-    private void SpawnTreasure(int copper, EntityCoordinates coordinates)
+    /// <summary>
+    /// Splits an encounter's treasure: <see cref="CFAdventureSitePrototype.CoinPercent"/> lies as coins where the monsters
+    /// stand, and the rest is in a crate nearby, as items from the site's loot and coins for what is left.
+    /// </summary>
+    private void SpawnTreasure(
+        CFAdventureSitePrototype site,
+        Entity<MapGridComponent> grid,
+        HashSet<Vector2i> area,
+        HashSet<Vector2i> walkable,
+        HashSet<Vector2i> taken,
+        EncounterSpot spot,
+        int copper,
+        int partyLevel)
     {
-        var platinum = copper / CFCoins.CopperPerPlatinum;
-        var gold = copper % CFCoins.CopperPerPlatinum / CFCoins.CopperPerGold;
+        var coins = CFCoins.Share(copper, site.CoinPercent);
+        var here = _maps.GridTileToLocal(grid, grid.Comp, spot.Tile);
+        SpawnCoins(coins, here);
 
-        if (platinum > 0)
-            _stacks.SpawnMultipleAtPosition(new ProtoId<StackPrototype>("CFPlatinumCoin"), platinum, coordinates);
+        if (copper - coins <= 0)
+            return;
 
-        if (gold > 0)
-            _stacks.SpawnMultipleAtPosition(new ProtoId<StackPrototype>("CFGoldCoin"), gold, coordinates);
+        var tile = CrateTile(area, walkable, taken, spot);
+        taken.Add(tile);
+        var crate = SpawnAtPosition(spot.Room?.LootCrate ?? site.LootCrate, _maps.GridTileToLocal(grid, grid.Comp, tile));
+        FillCrate(crate, copper - coins, partyLevel, site);
+    }
+
+    /// <summary>
+    /// A tile for the treasure crate: two to five steps from the encounter, inside its room if it has one,
+    /// against a wall where possible, and on nothing else.
+    /// </summary>
+    private static Vector2i CrateTile(HashSet<Vector2i> area, HashSet<Vector2i> walkable, HashSet<Vector2i> taken, EncounterSpot spot)
+    {
+        Vector2i? fallback = null;
+        var distance = new Dictionary<Vector2i, int> { { spot.Tile, 0 } };
+        var open = new Queue<Vector2i>();
+        open.Enqueue(spot.Tile);
+        while (open.TryDequeue(out var tile))
+        {
+            var steps = distance[tile];
+            if (steps >= 2 && walkable.Contains(tile) && !taken.Contains(tile) && (spot.Room == null || spot.Room.Contains(tile)))
+            {
+                var againstWall = false;
+                foreach (var offset in Neighbours)
+                {
+                    if (!walkable.Contains(tile + offset))
+                    {
+                        againstWall = true;
+                        break;
+                    }
+                }
+
+                if (againstWall)
+                    return tile;
+
+                fallback ??= tile;
+            }
+
+            if (steps >= 5)
+                continue;
+
+            for (var i = 0; i < 4; i++)
+            {
+                var next = tile + Neighbours[i];
+                if (area.Contains(next) && distance.TryAdd(next, steps + 1))
+                    open.Enqueue(next);
+            }
+        }
+
+        return fallback ?? spot.Tile;
+    }
+
+    /// <summary>
+    /// Fills a treasure crate with <paramref name="copper"/> worth: up to <see cref="MaxCrateItems"/> items the party
+    /// could use and the share can pay for, each an art object <see cref="CFAdventureSitePrototype.ArtPercent"/> of the
+    /// time and otherwise from the loot, picked by their chance in the tables, then coins for the rest.
+    /// </summary>
+    public void FillCrate(EntityUid crate, int copper, int partyLevel, CFAdventureSitePrototype site)
+    {
+        var loot = Candidates(site.Loot, partyLevel);
+        var art = Candidates(site.Art, partyLevel);
+
+        var coordinates = Transform(crate).Coordinates;
+        var left = copper;
+        for (var i = 0; i < MaxCrateItems; i++)
+        {
+            var affordableLoot = loot.FindAll(c => c.Price <= left);
+            var affordableArt = art.FindAll(c => c.Price <= left);
+            var pool = affordableArt.Count > 0 && (affordableLoot.Count == 0 || _random.Prob(site.ArtPercent / 100f))
+                ? affordableArt
+                : affordableLoot;
+            if (pool.Count == 0)
+                break;
+
+            var (id, price, _) = PickWeighted(pool);
+            Stow(crate, SpawnAtPosition(id, coordinates));
+            left -= price;
+        }
+
+        foreach (var coins in SpawnCoins(left, coordinates))
+        {
+            Stow(crate, coins);
+        }
+    }
+
+    /// <summary>
+    /// Every item the loot tables can give, with its chance among them (nested tables and groups included).
+    /// An item in more than one place adds its chances up.
+    /// </summary>
+    public Dictionary<EntProtoId, double> LootOf(IEnumerable<ProtoId<EntityTablePrototype>> tables)
+    {
+        var items = new Dictionary<EntProtoId, double>();
+        foreach (var table in tables)
+        {
+            foreach (var (id, chance) in _entityTables.ListSpawns(_prototypes.Index(table)))
+            {
+                items[id] = items.GetValueOrDefault(id) + chance;
+            }
+        }
+
+        return items;
+    }
+
+    /// <summary>The items of the tables with a price, at most one level above the party, with their chance.</summary>
+    private List<(EntProtoId Id, int Price, double Weight)> Candidates(IEnumerable<ProtoId<EntityTablePrototype>> tables, int partyLevel)
+    {
+        var candidates = new List<(EntProtoId Id, int Price, double Weight)>();
+        foreach (var (id, weight) in LootOf(tables))
+        {
+            var proto = _prototypes.Index(id);
+            var price = CFCoins.EntityPrice(proto);
+            var level = proto.TryComp(out CFItemComponent? item, Factory) ? item.Level : 0;
+            if (price > 0 && weight > 0 && level <= partyLevel + 1)
+                candidates.Add((id, price, weight));
+        }
+
+        candidates.Sort((a, b) => string.CompareOrdinal(a.Id.Id, b.Id.Id));
+        return candidates;
+    }
+
+    private (EntProtoId Id, int Price, double Weight) PickWeighted(List<(EntProtoId Id, int Price, double Weight)> pool)
+    {
+        var total = 0.0;
+        foreach (var entry in pool)
+        {
+            total += entry.Weight;
+        }
+
+        var roll = _random.NextDouble() * total;
+        foreach (var entry in pool)
+        {
+            roll -= entry.Weight;
+            if (roll <= 0)
+                return entry;
+        }
+
+        return pool[^1];
+    }
+
+    /// <summary>Puts an item in a crate's storage or a chest. If it does not fit it stays on the floor beside it.</summary>
+    private void Stow(EntityUid crate, EntityUid item)
+    {
+        if (TryComp(crate, out StorageComponent? storage)
+            && _storage.Insert(crate, item, out _, storageComp: storage, playSound: false))
+        {
+            return;
+        }
+
+        if (TryComp(crate, out EntityStorageComponent? box))
+            _entityStorage.Insert(item, crate, box);
+    }
+
+    /// <summary>Spawns the fewest coins that make <paramref name="copper"/>.</summary>
+    private List<EntityUid> SpawnCoins(int copper, EntityCoordinates coordinates)
+    {
+        var spawned = new List<EntityUid>();
+        foreach (var (stack, count) in CFCoins.Breakdown(copper))
+        {
+            spawned.AddRange(_stacks.SpawnMultipleAtPosition(stack, count, coordinates));
+        }
+
+        return spawned;
     }
 }
 
 /// <summary>Where a generated site came out: its entrance, its deepest tile, and the tiles it covers, wall included.</summary>
-public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, Box2i Bounds);
+public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, Box2i Bounds)
+{
+    /// <summary>A stage of a mega dungeon's way out on its far side, toward the next stage.</summary>
+    public Vector2i? Exit { get; init; }
+
+    /// <summary>
+    /// For a site in several parts, such as a mega dungeon, the box of each part and of each way between them, to keep
+    /// clear of a planet's plants. Left null, it is <see cref="Bounds"/>.
+    /// </summary>
+    public List<Box2i>? Areas { get; init; }
+
+    /// <summary>
+    /// For a site in several parts, the boxes that strew their own decals, so a planet leaves its own off them.
+    /// Left null, the site's own rule decides.
+    /// </summary>
+    public List<Box2i>? Decorated { get; init; }
+}

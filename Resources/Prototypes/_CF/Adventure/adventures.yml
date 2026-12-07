@@ -42,6 +42,89 @@
   level: 5
   planet: Badlands
 
+# Dungeons: rooms and corridors (the Dungeon site), on the planet's ground.
+
+- type: adventure
+  id: GoblinCellars
+  name: cf-adventure-goblin-cellars
+  description: cf-adventure-goblin-cellars-desc
+  level: 1
+  planet: Meadow
+  site: Dungeon
+
+- type: adventure
+  id: HobgoblinHold
+  name: cf-adventure-hobgoblin-hold
+  description: cf-adventure-hobgoblin-hold-desc
+  level: 3
+  planet: Badlands
+  site: Dungeon
+
+# Crypts: tombs and halls of the dead (the Crypt site).
+
+- type: adventure
+  id: BarrowOfTheNameless
+  name: cf-adventure-barrow-of-the-nameless
+  description: cf-adventure-barrow-of-the-nameless-desc
+  level: 2
+  planet: Meadow
+  site: Crypt
+
+- type: adventure
+  id: FrozenOssuary
+  name: cf-adventure-frozen-ossuary
+  description: cf-adventure-frozen-ossuary-desc
+  level: 4
+  planet: Tundra
+  site: Crypt
+
+# Ruined hamlets: houses on open ground with monsters inside (the Houses site).
+
+- type: adventure
+  id: AbandonedHamlet
+  name: cf-adventure-abandoned-hamlet
+  description: cf-adventure-abandoned-hamlet-desc
+  level: 1
+  planet: Meadow
+  site: Houses
+
+- type: adventure
+  id: SnowboundVillage
+  name: cf-adventure-snowbound-village
+  description: cf-adventure-snowbound-village-desc
+  level: 3
+  planet: Tundra
+  site: Houses
+
+# Forests: woods with clearings and cliff ridges (the Forest and SnowForest sites).
+
+- type: adventure
+  id: Wolfwood
+  name: cf-adventure-wolfwood
+  description: cf-adventure-wolfwood-desc
+  level: 1
+  planet: Meadow
+  site: Forest
+
+- type: adventure
+  id: PinewoodRidges
+  name: cf-adventure-pinewood-ridges
+  description: cf-adventure-pinewood-ridges-desc
+  level: 3
+  planet: Tundra
+  site: SnowForest
+
+# A mega dungeon (mega.yml): a village, a road to a forest, a mineshaft to a cave, a crypt the cave broke into, and
+# a dragon's lair at the end, with a room to rest in by a bonfire before it.
+
+- type: adventure
+  id: DragonsDescent
+  name: cf-adventure-dragons-descent
+  description: cf-adventure-dragons-descent-desc
+  level: 3
+  planet: Meadow
+  site: MegaDungeon
+
 # Player made
 
 - type: adventure
@@ -76,6 +159,24 @@
   - type: Sprite
     layers:
     - state: green
+    - sprite: Structures/Shuttles/thruster.rsi
+      state: base
+
+# A mooring on a home map: the small airship is loaded here at round start, its middle on the marker and turned
+# as the marker is. Unturned the bow points north, and the side a crew walks aboard by (starboard) faces east.
+- type: entity
+  id: CFAirshipBerth
+  parent: MarkerBase
+  name: airship berth
+  suffix: Small airship
+  description: A small airship is moored here when the round starts.
+  categories: [ ForkFiltered ]
+  components:
+  - type: CFAirshipBerth
+    path: /Maps/_CF/Airships/SmallAirShip.yml
+  - type: Sprite
+    layers:
+    - state: blue
     - sprite: Structures/Shuttles/thruster.rsi
       state: base
 

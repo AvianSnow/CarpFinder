@@ -1,0 +1,35 @@
+- type: entity
+  parent: CFSpellTarget
+  id: CFEnfeeble
+  name: Enfeeble
+  description: The target's strength is drained from their body.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+  - type: CFSpell
+    spell: Enfeeble
+    rank: 1
+  - type: CFTargeting
+    rangeFeet: 30
+  - type: CFCheck
+    defense: Fortitude
+    basicSave: false
+  - type: CFDegreeEffects
+    success:
+    - !type:CFApplyConditionEffect
+      condition: Enfeebled
+      value: 1
+      durationSeconds: 6
+    failure:
+    - !type:CFApplyConditionEffect
+      condition: Enfeebled
+      value: 2
+    criticalFailure:
+    - !type:CFApplyConditionEffect
+      condition: Enfeebled
+      value: 3

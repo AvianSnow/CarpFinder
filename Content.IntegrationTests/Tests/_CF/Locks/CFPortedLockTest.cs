@@ -74,11 +74,11 @@ public sealed class CFPortedLockTest : GameTest
         {
             var locks = SEntMan.System<CFLockSystem>();
             var stock = SEntMan.System<LockSystem>();
-            var door = SEntMan.SpawnEntity("CFWoodenDoorTavernStaff", map.Local(0, 0));
+            var door = SEntMan.SpawnAttachedTo("CFWoodenDoorTavernStaff", map.Local(0, 0));
             var ent = new Entity<CFLockComponent>(door, SEntMan.GetComponent<CFLockComponent>(door));
-            var mob = SEntMan.SpawnEntity("MobHuman", map.Local(1, 0));
-            var innkeeper = SEntMan.SpawnEntity("CFKeyRingInnkeeper", map.Local(1, 0));
-            var guard = SEntMan.SpawnEntity("CFKeyRingGuard", map.Local(1, 0));
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", map.Local(1, 0));
+            var innkeeper = SEntMan.SpawnAttachedTo("CFKeyRingInnkeeper", map.Local(1, 0));
+            var guard = SEntMan.SpawnAttachedTo("CFKeyRingGuard", map.Local(1, 0));
 
             Assert.That(stock.IsLocked(door));
             Assert.That(locks.TryUseKeyRing(ent, mob, guard), Is.False);

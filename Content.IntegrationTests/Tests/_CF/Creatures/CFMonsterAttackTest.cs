@@ -40,6 +40,8 @@ public sealed class CFMonsterAttackTest : GameTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
   - type: CFMonsterAttacks
     attacks:
     - name: jaws
@@ -84,7 +86,9 @@ public sealed class CFMonsterAttackTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
@@ -94,7 +98,7 @@ public sealed class CFMonsterAttackTest : GameTest
 
     private EntityUid Spawn(string id, int x)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     [Test]

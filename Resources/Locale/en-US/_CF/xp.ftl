@@ -1,16 +1,16 @@
 cf-xp-gained = +{ $xp } XP
 cf-xp-level = Level { $level }
 
-cmd-givexp-desc = Give experience to every character in a company.
-cmd-givexp-help = {$command} <company> <amount>
-    {$command} Alpha 50
-    {$command} Alpha minor|moderate|major
-    {$command} Alpha adversary <relative level -4 to +4>
-    {$command} Alpha hazard <simple|complex> <relative level -4 to +4>
-    Each character gains that much XP. Anyone below the company's highest level gains double. 1000 XP is the next level.
-cmd-givexp-company = Company
+cmd-givexp-desc = Give experience to every character in a party.
+cmd-givexp-help = {$command} <party> <amount>
+    {$command} Adventurers 50
+    {$command} Adventurers minor|moderate|major
+    {$command} Adventurers adversary <relative level -4 to +4>
+    {$command} Adventurers hazard <simple|complex> <relative level -4 to +4>
+    Each character gains that much XP. Anyone below the party's highest level gains double. 1000 XP is the next level.
+cmd-givexp-company = Party
 cmd-givexp-amount = XP or award
-cmd-givexp-unknown = No company named { $name }.
+cmd-givexp-unknown = No party named { $name }. A party with a space in its name goes in quotes.
 cmd-givexp-none = { $name } has no characters in this round.
 cmd-givexp-done = { $name }: { $count } characters gained { $xp } XP. { $behind } below the party level gained double.
 cmd-givexp-bad = Give a positive amount, or minor, moderate, major, adversary, or hazard.
@@ -31,6 +31,7 @@ cf-levelup-ready = Ready.
 cf-levelup-choose = Choose...
 cf-levelup-spells = New spells
 cf-levelup-class-feat = Class feat
+cf-levelup-archetype-feat = Archetype feat
 cf-levelup-ancestry-feat = Ancestry feat
 cf-levelup-skill-feat = Skill feat
 cf-levelup-general-feat = General feat

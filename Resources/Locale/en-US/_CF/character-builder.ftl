@@ -25,7 +25,6 @@ cf-character-builder-guidebook = Guide
 cf-character-builder-no-options = Nothing to choose yet.
 cf-character-builder-no-loadouts = No items in this tab yet.
 cf-character-builder-no-role-loadout = This role has no loadout.
-cf-character-builder-edit-equipment = Equipment
 
 cf-character-builder-ancestry-age = Age {$min}-{$max}
 cf-character-builder-ancestry-sexes = Sexes: {$sexes}
@@ -373,17 +372,17 @@ cf-ancestry-strix-description = Strix are winged people, loyal to their own and 
 
 cf-department-adventures = Adventures
 cf-department-adventures-description = Adventuring party members.
-cf-department-npc = NPC
-cf-department-npc-description = Non-player companions and specialists.
+cf-department-townfolk = Townfolk
+cf-department-townfolk-description = The people of the town: villagers, traders and scholars.
+cf-department-antagonists = Antagonists
+cf-department-antagonists-description = Those who work against everyone else.
 
-cf-job-alpha = Alpha
-cf-job-alpha-desc = An adventuring party member.
-cf-job-beta = Beta
-cf-job-beta-desc = An adventuring party member.
-cf-job-charlie = Charlie
-cf-job-charlie-desc = An adventuring party member.
-cf-job-delta = Delta
-cf-job-delta-desc = An adventuring party member.
+cf-job-adventurer = Adventurer
+cf-job-adventurer-desc = An adventuring party member.
+cf-job-villager = Villager
+cf-job-villager-desc = One of the townsfolk, with a life of their own to lead.
+cf-job-villain = Villain
+cf-job-villain-desc = An enemy of the town, sided with its monsters. Starts with the experience for level 5.
 cf-job-merchant = Merchant
 cf-job-merchant-desc = A trader who stays with the party.
 cf-job-arcane-researcher = Arcane-Researcher

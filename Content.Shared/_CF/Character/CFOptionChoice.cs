@@ -40,6 +40,12 @@ public enum CFOptionChoiceKind : byte
     /// <c>CFGrantChosen</c> reads the pick. Each needs a <c>cf-pick-*</c> name in the locale.
     /// </summary>
     Named,
+
+    /// <summary>
+    /// A spell of <see cref="CFOptionChoice.SpellRank"/> learned into the casting entry <see cref="CFOptionChoice.Entry"/>:
+    /// what an archetype's spellcasting feat adds to a spellbook or a repertoire. Limited by tradition as a cantrip is.
+    /// </summary>
+    Spell,
 }
 
 /// <summary>
@@ -86,6 +92,34 @@ public sealed partial class CFOptionChoice
     /// <summary>The highest feat level a <see cref="CFOptionChoiceKind.Feat"/> choice offers.</summary>
     [DataField]
     public int FeatLevel = 1;
+
+    /// <summary>
+    /// A <see cref="CFOptionChoiceKind.Feat"/> choice with <see cref="FeatSlot"/> <c>ClassFeat</c> offers this class's feats
+    /// and not the build's own class's: a multiclass archetype's Basic Maneuver or Basic Arcana.
+    /// </summary>
+    [DataField]
+    public ProtoId<CFClassPrototype>? FeatClass;
+
+    /// <summary>
+    /// A <see cref="CFOptionChoiceKind.Cantrip"/> pick is cast from this casting entry (<see cref="CFCastingEntry.Id"/>),
+    /// which a grant of the same option adds. Empty is no entry: at will with the character's main attribute.
+    /// </summary>
+    [DataField]
+    public string Entry = string.Empty;
+
+    /// <summary>
+    /// A <see cref="CFOptionChoiceKind.Cantrip"/> choice whose spell list follows the first <see cref="CFOptionChoiceKind.Named"/>
+    /// pick of the same option: the name picked, and the tradition its cantrips come from (a patron, a bloodline).
+    /// </summary>
+    [DataField]
+    public Dictionary<string, CFSpellTradition> TraditionByPick = new();
+
+    /// <summary>
+    /// With <see cref="TraditionByPick"/>: the option whose named pick is read, when it is another one than this choice's
+    /// own (Basic Witch Spellcasting reads the patron picked for Witch Dedication).
+    /// </summary>
+    [DataField]
+    public string? TraditionSource;
 
     /// <summary>A <see cref="CFOptionChoiceKind.Feat"/> choice only offers feats with this trait (Experimental Spellshaping's spellshape feat).</summary>
     [DataField]

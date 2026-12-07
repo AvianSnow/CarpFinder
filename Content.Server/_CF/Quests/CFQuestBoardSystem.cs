@@ -1,0 +1,425 @@
+using System.Linq;
+using Content.Server.CF.Character;
+using Content.Server.CF.Shop;
+using Content.Shared.CF.Factions;
+using Content.Shared.CF.Quests;
+using Content.Shared.CF.Shop;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.IdentityManagement;
+using Content.Shared.Interaction;
+using Content.Shared.Paper;
+using Content.Shared.Popups;
+using Content.Shared.Stacks;
+using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
+using Content.Shared.Verbs;
+using Content.Shared.Whitelist;
+using Robust.Server.GameObjects;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
+using Robust.Shared.Timing;
+using Robust.Shared.Utility;
+
+namespace Content.Server.CF.Quests;
+
+/// <summary>
+/// Runs quest boards: posts quests, writes the paper for one a player takes, takes in what is handed over, and pays
+/// coins and XP when a quest is done. Built after stock's cargo bounty console.
+/// </summary>
+public sealed partial class CFQuestBoardSystem : EntitySystem
+{
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedStackSystem _stacks = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private PaperSystem _paper = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private CFFactionSystem _factions = default!;
+    [Dependency] private CFExperienceSystem _experience = default!;
+    [Dependency] private CFCoinSystem _coins = default!;
+
+    /// <summary>The board sprite has paper for 0 to 4 open quests.</summary>
+    private const int MaxPaperLevel = 4;
+
+    [SubscribeLocalEvent]
+    private void OnMapInit(Entity<CFQuestBoardComponent> ent, ref MapInitEvent args)
+    {
+        Fill(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnUiOpened(Entity<CFQuestBoardComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        UpdateUi(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnTake(Entity<CFQuestBoardComponent> ent, ref CFQuestTakeMessage args)
+    {
+        TryTake(ent, args.Actor, args.Id);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnReprint(Entity<CFQuestBoardComponent> ent, ref CFQuestReprintMessage args)
+    {
+        if (Find(ent, args.Id) is not { Taker: not null } entry || !MayWorkOn(args.Actor, entry))
+            return;
+
+        Print(ent, args.Actor, entry);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnAbandon(Entity<CFQuestBoardComponent> ent, ref CFQuestAbandonMessage args)
+    {
+        if (Find(ent, args.Id) is not { Taker: not null } entry || !MayWorkOn(args.Actor, entry))
+            return;
+
+        entry.Taker = null;
+        entry.TakerName = null;
+        _popup.PopupEntity(Loc.GetString("cf-quest-abandoned", ("quest", QuestName(entry))), ent, args.Actor);
+        UpdateUi(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnInteractUsing(Entity<CFQuestBoardComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        TryHandIn(ent, args.User, args.Used);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGetVerbs(Entity<CFQuestBoardComponent> ent, ref GetVerbsEvent<UtilityVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.Using is not { } used || !Wanted(ent, args.User, used))
+            return;
+
+        var user = args.User;
+        args.Verbs.Add(new UtilityVerb
+        {
+            Text = Loc.GetString("cf-quest-verb-hand-in"),
+            Act = () => TryHandIn(ent, user, used),
+        });
+    }
+
+    /// <summary>Takes an open quest for <paramref name="user"/> and gives them its paper.</summary>
+    public bool TryTake(Entity<CFQuestBoardComponent> ent, EntityUid user, int id)
+    {
+        // The id comes from a player's client: it may name nothing.
+        if (Find(ent, id) is not { } entry)
+            return false;
+
+        if (entry.Taker != null && !Deleted(entry.Taker))
+        {
+            _popup.PopupEntity(Loc.GetString("cf-quest-already-taken", ("name", entry.TakerName ?? string.Empty)),
+                ent, user);
+            return false;
+        }
+
+        entry.Taker = user;
+        entry.TakerName = Identity.Name(user, EntityManager);
+        _popup.PopupEntity(Loc.GetString("cf-quest-taken", ("quest", QuestName(entry))), ent, user);
+        Print(ent, user, entry, force: true);
+        UpdateUi(ent);
+        return true;
+    }
+
+    /// <summary>
+    /// Hands in <paramref name="item"/>, or what it holds if it is a bag or a sack, toward the quests the user's
+    /// company has taken here. What a quest still needs is used up; the rest stays. Finishing a quest pays for it.
+    /// </summary>
+    public bool TryHandIn(Entity<CFQuestBoardComponent> ent, EntityUid user, EntityUid item)
+    {
+        var anyTaken = false;
+        var handedIn = 0;
+        foreach (var entry in new List<CFQuestEntry>(ent.Comp.Quests))
+        {
+            if (entry.Taker == null || !MayWorkOn(user, entry)
+                || !_prototypes.TryIndex(entry.Quest, out var quest))
+            {
+                continue;
+            }
+
+            anyTaken = true;
+            Pad(entry, quest);
+            var given = 0;
+            for (var i = 0; i < quest.Items.Count; i++)
+            {
+                var need = quest.Items[i].Amount - entry.Delivered[i];
+                foreach (var candidate in Candidates(item))
+                {
+                    if (need <= 0)
+                        break;
+
+                    if (Deleted(candidate) || !Matches(quest.Items[i], candidate))
+                        continue;
+
+                    var taken = Consume(candidate, need);
+                    entry.Delivered[i] += taken;
+                    need -= taken;
+                    given += taken;
+                }
+            }
+
+            if (given == 0)
+                continue;
+
+            handedIn += given;
+            if (IsDone(quest, entry))
+                Complete(ent, user, entry, quest);
+            else
+                _popup.PopupEntity(Loc.GetString("cf-quest-handed-in", ("quest", Loc.GetString(quest.Name))), ent, user);
+        }
+
+        if (handedIn > 0)
+        {
+            UpdateUi(ent);
+            return true;
+        }
+
+        _popup.PopupEntity(Loc.GetString(anyTaken ? "cf-quest-not-wanted" : "cf-quest-none-taken"), ent, user);
+        return false;
+    }
+
+    /// <summary>Whether a taken quest here wants <paramref name="item"/> or something in it, from this user.</summary>
+    public bool Wanted(Entity<CFQuestBoardComponent> ent, EntityUid user, EntityUid item)
+    {
+        foreach (var entry in ent.Comp.Quests)
+        {
+            if (entry.Taker == null || !MayWorkOn(user, entry) || !_prototypes.TryIndex(entry.Quest, out var quest))
+                continue;
+
+            Pad(entry, quest);
+            for (var i = 0; i < quest.Items.Count; i++)
+            {
+                if (entry.Delivered[i] >= quest.Items[i].Amount)
+                    continue;
+
+                foreach (var candidate in Candidates(item))
+                {
+                    if (Matches(quest.Items[i], candidate))
+                        return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether <paramref name="item"/> is one of the things <paramref name="wanted"/> asks for.</summary>
+    public bool Matches(CFQuestItem wanted, EntityUid item)
+    {
+        if (wanted.Whitelist != null && _whitelist.IsValid(wanted.Whitelist, item))
+            return true;
+
+        if (wanted.Entities.Count == 0 || MetaData(item).EntityPrototype is not { } prototype)
+            return false;
+
+        foreach (var parent in _prototypes.EnumerateParents<EntityPrototype>(prototype, includeSelf: true))
+        {
+            foreach (var id in wanted.Entities)
+            {
+                if (parent.ID == id.Id)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The item itself, then whatever is in it.</summary>
+    private List<EntityUid> Candidates(EntityUid item)
+    {
+        var list = new List<EntityUid> { item };
+        if (TryComp(item, out StorageComponent? storage))
+            list.AddRange(storage.Container.ContainedEntities);
+
+        return list;
+    }
+
+    /// <summary>Uses up to <paramref name="need"/> of the item: part of a stack, or the whole thing. Returns how many.</summary>
+    private int Consume(EntityUid item, int need)
+    {
+        if (TryComp(item, out StackComponent? stack) && stack.Count > need)
+        {
+            _stacks.SetCount((item, stack), stack.Count - need);
+            return need;
+        }
+
+        var count = stack?.Count ?? 1;
+        Del(item);
+        return count;
+    }
+
+    /// <summary>One count per item, in case the quest's list grew after it was posted.</summary>
+    private static void Pad(CFQuestEntry entry, CFQuestPrototype quest)
+    {
+        while (entry.Delivered.Count < quest.Items.Count)
+        {
+            entry.Delivered.Add(0);
+        }
+    }
+
+    private static bool IsDone(CFQuestPrototype quest, CFQuestEntry entry)
+    {
+        for (var i = 0; i < quest.Items.Count; i++)
+        {
+            if (entry.Delivered[i] < quest.Items[i].Amount)
+                return false;
+        }
+
+        return true;
+    }
+
+    private void Complete(Entity<CFQuestBoardComponent> ent, EntityUid user, CFQuestEntry entry, CFQuestPrototype quest)
+    {
+        ent.Comp.Quests.Remove(entry);
+        _coins.Pay(user, quest.Reward);
+        _experience.AwardAccomplishment(user, quest.Xp);
+        _audio.PlayPvs(ent.Comp.CompleteSound, ent);
+        _popup.PopupEntity(Loc.GetString("cf-quest-complete",
+                ("quest", Loc.GetString(quest.Name)),
+                ("reward", CFCoins.FormatPrice(quest.Reward))),
+            ent, user, PopupType.Medium);
+
+        Fill(ent);
+    }
+
+    /// <summary>
+    /// The taker, or anyone in the taker's company, may hand in, print or give up a quest. A taker who is gone
+    /// leaves it to whoever comes along.
+    /// </summary>
+    private bool MayWorkOn(EntityUid user, CFQuestEntry entry)
+    {
+        if (entry.Taker is not { } taker || taker == user || Deleted(taker))
+            return true;
+
+        return _factions.GetAlliance(user, taker) == CFAlliance.Party;
+    }
+
+    private void Print(Entity<CFQuestBoardComponent> ent, EntityUid user, CFQuestEntry entry, bool force = false)
+    {
+        if (!_prototypes.TryIndex(entry.Quest, out var quest))
+            return;
+
+        if (!force && _timing.CurTime < ent.Comp.NextPrint)
+            return;
+
+        ent.Comp.NextPrint = _timing.CurTime + ent.Comp.PrintDelay;
+
+        var paper = SpawnAttachedTo(ent.Comp.Paper, Transform(ent).Coordinates);
+        _metaData.SetEntityName(paper, Loc.GetString("cf-quest-paper-name", ("quest", Loc.GetString(quest.Name))));
+        if (TryComp(paper, out PaperComponent? paperComp))
+            _paper.SetContent((paper, paperComp), PaperText(quest, entry));
+
+        _hands.TryPickupAnyHand(user, paper);
+        _audio.PlayPvs(ent.Comp.PrintSound, ent);
+    }
+
+    private string PaperText(CFQuestPrototype quest, CFQuestEntry entry)
+    {
+        var msg = new FormattedMessage();
+        msg.AddMarkupOrThrow($"[head=2]{FormattedMessage.EscapeText(Loc.GetString(quest.Name))}[/head]");
+        msg.PushNewline();
+        msg.AddText(Loc.GetString(quest.Description));
+        msg.PushNewline();
+        msg.PushNewline();
+        msg.AddMarkupOrThrow($"[bold]{FormattedMessage.EscapeText(Loc.GetString("cf-quest-paper-bring"))}[/bold]");
+        msg.PushNewline();
+        foreach (var item in quest.Items)
+        {
+            msg.AddText(Loc.GetString("cf-quest-paper-item", ("amount", item.Amount), ("item", Loc.GetString(item.Name))));
+            msg.PushNewline();
+        }
+
+        msg.PushNewline();
+        msg.AddText(Loc.GetString("cf-quest-paper-reward",
+            ("reward", CFCoins.FormatPrice(quest.Reward)),
+            ("xp", quest.Xp)));
+        msg.PushNewline();
+        msg.AddText(Loc.GetString("cf-quest-paper-taker", ("name", entry.TakerName ?? string.Empty)));
+        return msg.ToMarkup();
+    }
+
+    /// <summary>Posts quests from the pool until the board is full, never the same one twice at once.</summary>
+    public void Fill(Entity<CFQuestBoardComponent> ent)
+    {
+        var pool = ent.Comp.Pool.Count > 0
+            ? ent.Comp.Pool.Where(id => _prototypes.HasIndex(id)).ToList()
+            : _prototypes.EnumeratePrototypes<CFQuestPrototype>().Select(q => new ProtoId<CFQuestPrototype>(q.ID)).ToList();
+
+        foreach (var entry in ent.Comp.Quests)
+        {
+            pool.Remove(entry.Quest);
+        }
+
+        while (ent.Comp.Quests.Count < ent.Comp.Posted && pool.Count > 0)
+        {
+            var pick = _random.PickAndTake(pool);
+            var quest = _prototypes.Index(pick);
+            var entry = new CFQuestEntry
+            {
+                Id = ent.Comp.NextId++,
+                Quest = pick,
+            };
+
+            for (var i = 0; i < quest.Items.Count; i++)
+            {
+                entry.Delivered.Add(0);
+            }
+
+            ent.Comp.Quests.Add(entry);
+        }
+
+        UpdateUi(ent);
+    }
+
+    private CFQuestEntry? Find(Entity<CFQuestBoardComponent> ent, int id)
+    {
+        foreach (var entry in ent.Comp.Quests)
+        {
+            if (entry.Id == id)
+                return entry;
+        }
+
+        return null;
+    }
+
+    private string QuestName(CFQuestEntry entry)
+    {
+        return _prototypes.TryIndex(entry.Quest, out var quest) ? Loc.GetString(quest.Name) : entry.Quest.Id;
+    }
+
+    private void UpdateUi(Entity<CFQuestBoardComponent> ent)
+    {
+        var open = 0;
+        var rows = new List<CFQuestRow>();
+        foreach (var entry in ent.Comp.Quests)
+        {
+            if (entry.Taker != null && Deleted(entry.Taker))
+            {
+                entry.Taker = null;
+                entry.TakerName = null;
+            }
+
+            if (entry.Taker == null)
+                open++;
+
+            rows.Add(new CFQuestRow(entry.Id, entry.Quest, GetNetEntity(entry.Taker), entry.TakerName,
+                entry.Delivered.ToArray()));
+        }
+
+        // One paper pinned on the board for each quest nobody has taken.
+        _appearance.SetData(ent, StorageFillVisuals.FillLevel, Math.Min(open, MaxPaperLevel));
+        _ui.SetUiState(ent.Owner, CFQuestBoardUiKey.Key, new CFQuestBoardState(rows));
+    }
+}

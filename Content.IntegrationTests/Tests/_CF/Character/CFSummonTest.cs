@@ -39,7 +39,9 @@ public sealed class CFSummonTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFSummonTestCaster
@@ -47,6 +49,8 @@ public sealed class CFSummonTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -54,7 +58,7 @@ public sealed class CFSummonTest : GameTest
     /// <summary>Runs the spell's effects at a rank, as casting it from a slot of that rank would.</summary>
     private void Cast(EntityUid caster, int rank)
     {
-        var spell = SEntMan.SpawnEntity("CFSummonAnimal", MapCoordinates.Nullspace);
+        var spell = SEntMan.Spawn("CFSummonAnimal", MapCoordinates.Nullspace);
         SEntMan.System<CFEffectSystem>().Run(SEntMan.GetComponent<CFDegreeEffectsComponent>(spell).Landed, new CFEffectArgs
         {
             User = caster,
@@ -90,8 +94,8 @@ public sealed class CFSummonTest : GameTest
         await Server.WaitPost(() =>
         {
             var factions = SEntMan.System<CFFactionSystem>();
-            caster = SEntMan.SpawnEntity("CFSummonTestCaster", _map.Local(0, 0));
-            var foe = SEntMan.SpawnEntity("CFSummonTestFoe", _map.Local(2, 0));
+            caster = SEntMan.SpawnAttachedTo("CFSummonTestCaster", _map.Local(0, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFSummonTestFoe", _map.Local(2, 0));
             Cast(caster, 1);
             first = SummonOf(caster)!.Value;
             atOne = Id(first);
@@ -158,8 +162,8 @@ public sealed class CFSummonTest : GameTest
         EntityUid caster = default, foe = default;
         await Server.WaitPost(() =>
         {
-            caster = SEntMan.SpawnEntity("CFSummonTestCaster", _map.Local(0, 0));
-            foe = SEntMan.SpawnEntity("CFSummonTestFoe", _map.Local(3, 0));
+            caster = SEntMan.SpawnAttachedTo("CFSummonTestCaster", _map.Local(0, 0));
+            foe = SEntMan.SpawnAttachedTo("CFSummonTestFoe", _map.Local(3, 0));
         });
 
         // The path graph needs a moment after the map loads.
@@ -190,8 +194,8 @@ public sealed class CFSummonTest : GameTest
         int rank = 0, fearLeft = -1;
         await Server.WaitPost(() =>
         {
-            var druid = SEntMan.SpawnEntity("CFSummonTestCaster", _map.Local(0, 0));
-            var book = SEntMan.EnsureComponent<CFSpellbookComponent>(druid);
+            var druid = SEntMan.SpawnAttachedTo("CFSummonTestCaster", _map.Local(0, 0));
+            var book = CFCastingEntries.EnsureMain(SEntMan.EnsureComponent<CFSpellbookComponent>(druid));
             book.Prepared = true;
             book.Slots = new List<int> { 5, 1, 1 };
             book.Expended = new List<int> { 0, 0, 0 };
@@ -228,9 +232,9 @@ public sealed class CFSummonTest : GameTest
         var moved = false;
         await Server.WaitPost(() =>
         {
-            caster = SEntMan.SpawnEntity("CFSummonTestCaster", _map.Local(0, 0));
-            far = SEntMan.SpawnEntity("CFSummonTestFoe", _map.Local(5, 0));
-            var flame = SEntMan.SpawnEntity("CFFloatingFlame", MapCoordinates.Nullspace);
+            caster = SEntMan.SpawnAttachedTo("CFSummonTestCaster", _map.Local(0, 0));
+            far = SEntMan.SpawnAttachedTo("CFSummonTestFoe", _map.Local(5, 0));
+            var flame = SEntMan.Spawn("CFFloatingFlame", MapCoordinates.Nullspace);
 
             SEntMan.EventBus.RaiseLocalEvent(flame, new CFSpellCastAreaEvent { Performer = caster, Target = _map.Local(1, 0) });
             SEntMan.EventBus.RaiseLocalEvent(flame, new CFSpellCastAreaEvent { Performer = caster, Target = _map.Local(5, 0) });

@@ -78,9 +78,9 @@ public sealed class CFGOAPInfluenceMapTest : GameTest
         {
             var grid = _map.Grid;
             Influence.EnsureMap(grid);
-            var tracker = SEntMan.SpawnEntity("MobHuman", _map.Local(2, 0));
-            var quarry = SEntMan.SpawnEntity("MobHuman", _map.Local(5, 0));
-            var other = SEntMan.SpawnEntity("MobHuman", _map.Local(5, 1));
+            var tracker = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(2, 0));
+            var quarry = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(5, 0));
+            var other = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(5, 1));
 
             Assert.That(Influence.TryFollow(tracker, Scent, null, out _), Is.False, "Nothing to follow yet.");
 
