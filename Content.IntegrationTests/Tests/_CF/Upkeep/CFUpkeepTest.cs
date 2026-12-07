@@ -38,7 +38,7 @@ public sealed class CFUpkeepTest : GameTest
   components:
   - type: StationJobs
     availableJobs:
-      CFAlpha: [ 0, 1 ]
+      CFAdventurer: [ 0, 1 ]
 ";
 
     private EntityUid MapOf(CFDevMap map)
@@ -58,13 +58,13 @@ public sealed class CFUpkeepTest : GameTest
             var container = SEntMan.System<SharedContainerSystem>();
             var mobState = SEntMan.System<MobStateSystem>();
 
-            var sword = SEntMan.SpawnEntity("CFLongsword", map.Local(0, 0));
-            var blood = SEntMan.SpawnEntity("PuddleBlood", map.Local(1, 0));
-            var bag = SEntMan.SpawnEntity("ClothingBackpack", map.Local(0, 1));
-            var stored = SEntMan.SpawnEntity("CFLongsword", map.Local(0, 1));
-            var coin = SEntMan.SpawnEntity("CFCopperCoin1", map.Local(1, 1));
-            var living = SEntMan.SpawnEntity("CFUpkeepTestBody", map.Local(2, 0));
-            var dead = SEntMan.SpawnEntity("CFUpkeepTestBody", map.Local(2, 1));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", map.Local(0, 0));
+            var blood = SEntMan.SpawnAttachedTo("PuddleBlood", map.Local(1, 0));
+            var bag = SEntMan.SpawnAttachedTo("ClothingBackpack", map.Local(0, 1));
+            var stored = SEntMan.SpawnAttachedTo("CFLongsword", map.Local(0, 1));
+            var coin = SEntMan.SpawnAttachedTo("CFCopperCoin1", map.Local(1, 1));
+            var living = SEntMan.SpawnAttachedTo("CFUpkeepTestBody", map.Local(2, 0));
+            var dead = SEntMan.SpawnAttachedTo("CFUpkeepTestBody", map.Local(2, 1));
 
             var storage = container.GetContainer(bag, "storagebase");
             Assert.That(container.Insert(stored, storage), "The sword goes in the bag.");
@@ -101,20 +101,20 @@ public sealed class CFUpkeepTest : GameTest
             var container = SEntMan.System<SharedContainerSystem>();
             var stationJobs = SEntMan.System<ServerStationJobsSystem>();
 
-            station = SEntMan.SpawnEntity("CFUpkeepTestStation", map.Local(0, 0));
-            Assert.That(stationJobs.TrySetJobSlot(station, "CFAlpha", 0, createSlot: true));
+            station = SEntMan.SpawnAttachedTo("CFUpkeepTestStation", map.Local(0, 0));
+            Assert.That(stationJobs.TrySetJobSlot(station, "CFAdventurer", 0, createSlot: true));
 
-            var body = SEntMan.SpawnEntity("CFUpkeepTestBody", map.Local(1, 1));
-            var bag = SEntMan.SpawnEntity("ClothingBackpack", map.Local(1, 1));
-            var sword = SEntMan.SpawnEntity("CFLongsword", map.Local(1, 1));
-            var clothes = SEntMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", map.Local(1, 1));
+            var body = SEntMan.SpawnAttachedTo("CFUpkeepTestBody", map.Local(1, 1));
+            var bag = SEntMan.SpawnAttachedTo("ClothingBackpack", map.Local(1, 1));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", map.Local(1, 1));
+            var clothes = SEntMan.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", map.Local(1, 1));
             Assert.That(inventory.TryEquip(body, bag, "back", force: true));
             Assert.That(inventory.TryEquip(body, clothes, "jumpsuit", force: true));
             Assert.That(hands.TryPickupAnyHand(body, sword));
 
             var player = SEntMan.AddComponent<CFPlayerBodyComponent>(body);
             player.Station = station;
-            player.Job = "CFAlpha";
+            player.Job = "CFAdventurer";
             player.User = new NetUserId(System.Guid.NewGuid());
 
             // Respawning finds the body by its player, since a ghost's mind may have left it for good.
@@ -133,7 +133,7 @@ public sealed class CFUpkeepTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.System<ServerStationJobsSystem>().TryGetJobSlot(station, "CFAlpha", out var slots));
+            Assert.That(SEntMan.System<ServerStationJobsSystem>().TryGetJobSlot(station, "CFAdventurer", out var slots));
             Assert.That(slots, Is.EqualTo(1), "The Alpha slot came back when the body was deleted.");
         });
     }
@@ -147,8 +147,8 @@ public sealed class CFUpkeepTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            body = SEntMan.SpawnEntity("CFUpkeepTestBody", map.Local(1, 1));
-            bag = SEntMan.SpawnEntity("ClothingBackpack", map.Local(1, 1));
+            body = SEntMan.SpawnAttachedTo("CFUpkeepTestBody", map.Local(1, 1));
+            bag = SEntMan.SpawnAttachedTo("ClothingBackpack", map.Local(1, 1));
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(body, bag, "back", force: true));
             SEntMan.AddComponent<CFPlayerBodyComponent>(body).SsdLimit = TimeSpan.FromSeconds(1);
         });

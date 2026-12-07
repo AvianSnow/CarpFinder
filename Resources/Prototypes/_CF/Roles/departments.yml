@@ -8,18 +8,25 @@
   color: "#C4A35A"
   weight: 50
   roles:
-  - CFAlpha
-  - CFBeta
-  - CFCharlie
-  - CFDelta
+  - CFAdventurer
 
 - type: department
-  id: CFNpc
-  name: cf-department-npc
-  description: cf-department-npc-description
+  id: CFTownfolk
+  name: cf-department-townfolk
+  description: cf-department-townfolk-description
   color: "#7B8CDE"
   weight: 40
   roles:
+  - CFVillager
   - CFMerchant
   - CFArcaneResearcher
   - CFArcaneArtificer
+
+- type: department
+  id: CFAntagonists
+  name: cf-department-antagonists
+  description: cf-department-antagonists-description
+  color: "#B0413E"
+  weight: 30
+  roles:
+  - CFVillain

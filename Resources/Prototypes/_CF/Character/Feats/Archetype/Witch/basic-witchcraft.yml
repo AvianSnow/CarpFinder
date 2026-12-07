@@ -1,0 +1,18 @@
+# CarpFinder: archetype feat, Free Archetype variant. Short mechanical note, not source text.
+# source: Player Core
+- type: cfFeat
+  id: CFBasicWitchcraft
+  name: cf-feat-basic-witchcraft
+  description: cf-feat-basic-witchcraft-desc
+  archetype: Witch
+  level: 4
+  traits:
+    - "Archetype"
+  prerequisites:
+    - "Witch Dedication"
+  requiresFeats: [ CFWitchDedication ]
+  choices:
+    - kind: Feat
+      featSlot: ClassFeat
+      featClass: Witch
+      featLevel: 2

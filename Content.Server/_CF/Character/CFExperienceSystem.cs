@@ -17,47 +17,53 @@ public sealed partial class CFExperienceSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private Content.Shared.CF.Party.CFPartySystem _party = default!;
     [Dependency] private CFCharacterSpawnSystem _spawn = default!;
     [Dependency] private CFCharacterFeatureSystem _features = default!;
     [Dependency] private CFCompanionSystem _companions = default!;
     [Dependency] private CFLevelUpReportSystem _reports = default!;
 
-    public IEnumerable<string> Factions()
+    /// <summary>Every party with someone in it.</summary>
+    public IEnumerable<string> Parties()
     {
-        foreach (var faction in _prototypes.EnumeratePrototypes<CFFactionPrototype>())
-            yield return faction.ID;
+        return _party.Parties();
     }
 
-    public bool TryFindFaction(string name, out CFFactionPrototype? faction)
+    public bool TryFindParty(string name, out string party)
     {
-        foreach (var candidate in _prototypes.EnumeratePrototypes<CFFactionPrototype>())
+        foreach (var candidate in _party.Parties())
         {
-            if (!string.Equals(candidate.ID, name, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(candidate, name, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            faction = candidate;
+            party = candidate;
             return true;
         }
 
-        faction = null;
+        party = string.Empty;
         return false;
     }
 
-    /// <summary>Awards every character in the company. Returns how many gained XP, and how many of those were behind.</summary>
-    public (int Count, int Behind) AwardFaction(string factionId, int amount)
+    /// <summary>Awards every character in the party. Returns how many gained XP, and how many of those were behind.</summary>
+    public (int Count, int Behind) AwardParty(string party, int amount)
     {
-        if (amount <= 0 || !TryFindFaction(factionId, out var faction) || faction == null)
+        if (amount <= 0)
             return (0, 0);
 
+        return AwardGroup(Companions(party), amount);
+    }
+
+    /// <summary>The characters of a party who can gain XP.</summary>
+    private List<EntityUid> Companions(string party)
+    {
         var members = new List<EntityUid>();
-        var query = EntityQueryEnumerator<CFExperienceComponent, CFFactionComponent, CFCombatantComponent>();
-        while (query.MoveNext(out var uid, out _, out var memberFaction, out _))
+        foreach (var uid in _party.Members(party))
         {
-            if (memberFaction.Faction.Id == faction.ID)
+            if (HasComp<CFExperienceComponent>(uid) && HasComp<CFCombatantComponent>(uid))
                 members.Add(uid);
         }
 
-        return AwardGroup(members, amount);
+        return members;
     }
 
     /// <summary>
@@ -108,48 +114,37 @@ public sealed partial class CFExperienceSystem : EntitySystem
         return Award(user, xp);
     }
 
+    /// <summary>XP for an accomplishment, such as a finished quest. Shared with the party like hazard XP.</summary>
+    public int AwardAccomplishment(EntityUid user, int xp)
+    {
+        return Award(user, xp);
+    }
+
     private int PartyLevel(EntityUid user)
     {
-        var factionId = CompOrNull<CFFactionComponent>(user)?.Faction.Id;
         var partyLevel = CompOrNull<CFCombatantComponent>(user)?.Level ?? 1;
-        if (factionId == null)
-            return partyLevel;
-
-        var query = EntityQueryEnumerator<CFExperienceComponent, CFFactionComponent, CFCombatantComponent>();
-        while (query.MoveNext(out _, out _, out var faction, out var combat))
+        foreach (var member in Companions(_party.PartyOf(user)))
         {
-            if (faction.Faction.Id == factionId)
-                partyLevel = Math.Max(partyLevel, combat.Level);
+            partyLevel = Math.Max(partyLevel, Comp<CFCombatantComponent>(member).Level);
         }
 
         return partyLevel;
     }
 
-    /// <summary>The user's company: its highest level, and how many characters are in it.</summary>
+    /// <summary>The user's party: its highest level, and how many characters are in it. Alone, a party of one.</summary>
     public (int Level, int Size) Party(EntityUid user)
     {
-        var size = 0;
-        var factionId = CompOrNull<CFFactionComponent>(user)?.Faction.Id;
-        if (factionId != null)
-        {
-            var query = EntityQueryEnumerator<CFExperienceComponent, CFFactionComponent>();
-            while (query.MoveNext(out _, out var faction))
-            {
-                if (faction.Faction.Id == factionId)
-                    size++;
-            }
-        }
-
-        return (PartyLevel(user), Math.Max(1, size));
+        return (PartyLevel(user), Math.Max(1, Companions(_party.PartyOf(user)).Count));
     }
 
+    /// <summary>XP is shared with the party. A character in none earns it alone.</summary>
     private int Award(EntityUid user, int xp)
     {
         if (xp <= 0)
             return 0;
 
-        var factionId = CompOrNull<CFFactionComponent>(user)?.Faction.Id;
-        if (factionId != null && AwardFaction(factionId, xp).Count > 0)
+        var party = _party.PartyOf(user);
+        if (party.Length > 0 && AwardParty(party, xp).Count > 0)
             return xp;
 
         AddXp(user, xp);
@@ -377,6 +372,16 @@ public sealed partial class CFExperienceSystem : EntitySystem
 
         if (xp.BonusSkillFeats.TryGetValue(level, out var bonus))
             feats.Add(bonus);
+
+        var archetype = level switch
+        {
+            2 => xp.ArchetypeFeatLevel2,
+            4 => xp.ArchetypeFeatLevel4,
+            _ => null,
+        };
+
+        if (!string.IsNullOrEmpty(archetype))
+            feats.Add(archetype);
 
         return feats;
     }

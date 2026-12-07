@@ -321,7 +321,7 @@ public sealed partial class StationSpawningSystem : EntitySystem
         RoleLoadout? loadout = null;
 
         // Need to get the loadout up-front to handle names if we use an entity spawn override.
-        var jobLoadout = LoadoutSystem.GetJobPrototype(prototype?.ID);
+        var jobLoadout = Content.Shared.CF.Shop.CFLoadouts.RoleFor(prototype?.ID, ProtoMan); // CarpFinder: every CF job shares one loadout
 
         if (ProtoMan.TryIndex(jobLoadout, out RoleLoadoutPrototype? roleProto))
         {

@@ -41,7 +41,9 @@ public sealed class CFAreaFillTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFFillTestHero
@@ -49,13 +51,15 @@ public sealed class CFAreaFillTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
 
     private EntityUid Spell(string prototype)
     {
-        var action = SEntMan.SpawnEntity(prototype, MapCoordinates.Nullspace);
+        var action = SEntMan.Spawn(prototype, MapCoordinates.Nullspace);
         var check = SEntMan.GetComponent<CFCheckComponent>(action);
         check.DcSource = CFDcSource.Fixed;
         check.FixedDc = AlwaysFailDc;

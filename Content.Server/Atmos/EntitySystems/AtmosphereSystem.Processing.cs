@@ -280,6 +280,17 @@ namespace Content.Server.Atmos.EntitySystems
 
             tile.Air = new GasMixture(volume){Temperature = Atmospherics.T20C};
 
+            // CarpFinder: new floor under a breathable sky starts with the sky's air, not vacuum. A grid built or
+            // loaded in the sky (a ruin, an island) would otherwise suffocate everyone standing on it.
+            if (TryComp(ent.Comp4.MapUid, out MapAtmosphereComponent? mapAtmos) && !mapAtmos.Space)
+            {
+                tile.Air.CopyFrom(mapAtmos.Mixture);
+                if (mapAtmos.Mixture.Volume > 0f)
+                    tile.Air.Multiply(volume / mapAtmos.Mixture.Volume);
+                tile.Air.Volume = volume;
+            }
+            // CarpFinder end
+
             if (data.FixVacuum)
                 GridFixTileVacuum(tile);
 

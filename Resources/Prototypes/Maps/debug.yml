@@ -24,13 +24,12 @@
       components:
         - type: StationNameSetup
           mapNameTemplate: "Dev"
-        # CarpFinder: up to six players per adventure role, with no round-start minimum.
+        # CarpFinder: the adventure jobs, with no round-start minimum.
         - type: StationJobs
           availableJobs:
-            CFAlpha: [ 0, 6 ]
-            CFBeta: [ 0, 6 ]
-            CFCharlie: [ 0, 6 ]
-            CFDelta: [ 0, 6 ]
+            CFAdventurer: [ 0, 40 ]
+            CFVillager: [ -1, -1 ]
+            CFVillain: [ 0, 1 ]
             CFMerchant: [ -1, -1 ]
             CFArcaneResearcher: [ -1, -1 ]
             CFArcaneArtificer: [ -1, -1 ]

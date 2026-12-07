@@ -221,7 +221,7 @@ public sealed partial class CFCompanionSystem : EntitySystem
     /// <summary>Spawns an ally beside <paramref name="summoner"/> and gives it that creature's company.</summary>
     public EntityUid Summon(EntityUid summoner, string prototype)
     {
-        var uid = Spawn(prototype, Transform(summoner).Coordinates);
+        var uid = SpawnAttachedTo(prototype, Transform(summoner).Coordinates);
         Bind(summoner, uid);
         return uid;
     }

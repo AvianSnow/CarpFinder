@@ -41,7 +41,7 @@ public sealed class CFBattleFormVisualsTest : GameTest
     {
         var map = await CFDevMap.Load(Pair, Footprint);
         var hero = EntityUid.Invalid;
-        await Server.WaitPost(() => hero = SEntMan.SpawnEntity("CFFormVisualsHero", map.Local(0, 0)));
+        await Server.WaitPost(() => hero = SEntMan.SpawnAttachedTo("CFFormVisualsHero", map.Local(0, 0)));
         await Pair.RunTicksSync(10);
 
         var before = 0;
@@ -52,7 +52,7 @@ public sealed class CFBattleFormVisualsTest : GameTest
 
         await Server.WaitPost(() =>
         {
-            var action = SEntMan.SpawnEntity("CFAnimalForm", MapCoordinates.Nullspace);
+            var action = SEntMan.Spawn("CFAnimalForm", MapCoordinates.Nullspace);
             var pick = new CFModeImmediateCastEvent(hero, Cat);
             SEntMan.EventBus.RaiseLocalEvent(action, ref pick);
         });

@@ -50,12 +50,14 @@ public sealed class CFKoboldTrapperTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
 
-    private EntityUid Mob(string id, int x) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Mob(string id, int x) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private int Hp(EntityUid uid) => SEntMan.GetComponent<CFCombatantComponent>(uid).CurrentHp;
 
@@ -170,7 +172,7 @@ public sealed class CFKoboldTrapperTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var encounters = SEntMan.System<CFGOAPEncounterSystem>();
-            var uid = SEntMan.SpawnEntity("CFEncounterSpawner", _map.Local(3, 0));
+            var uid = SEntMan.SpawnAttachedTo("CFEncounterSpawner", _map.Local(3, 0));
             var spawner = SEntMan.GetComponent<CFGOAPEncounterSpawnerComponent>(uid);
             spawner.Encounter = "KoboldAmbush";
             encounters.Spawn((uid, spawner));
@@ -197,7 +199,7 @@ public sealed class CFKoboldTrapperTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var encounters = SEntMan.System<CFGOAPEncounterSystem>();
-            var uid = SEntMan.SpawnEntity("CFEncounterSpawner", _map.Local(3, 0));
+            var uid = SEntMan.SpawnAttachedTo("CFEncounterSpawner", _map.Local(3, 0));
             var spawner = SEntMan.GetComponent<CFGOAPEncounterSpawnerComponent>(uid);
             spawner.Encounter = "KoboldAmbush";
             encounters.Spawn((uid, spawner));
@@ -443,7 +445,7 @@ public sealed class CFKoboldTrapperTest : GameTest
 
         await Server.WaitPost(() =>
         {
-            var uid = SEntMan.SpawnEntity("CFEncounterSpawner", _map.Local(0, 0));
+            var uid = SEntMan.SpawnAttachedTo("CFEncounterSpawner", _map.Local(0, 0));
             spawner = SEntMan.GetComponent<CFGOAPEncounterSpawnerComponent>(uid);
             spawner.Encounter = "KoboldAmbush";
             SEntMan.System<CFGOAPEncounterSystem>().Spawn((uid, spawner));

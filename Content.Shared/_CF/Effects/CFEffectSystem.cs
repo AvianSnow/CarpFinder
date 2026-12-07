@@ -609,7 +609,8 @@ public sealed partial class CFEffectSystem : EntitySystem
         {
             CFDcSource.Class => CFCasting.ClassDc(_prototypes, combat, abilities),
             CFDcSource.Fixed => CFCasting.Fixed(check.FixedDc),
-            _ => CFCasting.Spellcasting(_prototypes, combat, abilities),
+            _ => CFCasting.Spellcasting(_prototypes, combat, abilities,
+                CFCastingEntries.For(EntityManager, user, CompOrNull<Content.Shared.CF.Spells.CFSpellComponent>(source)?.Entry ?? string.Empty)),
         };
 
         var context = new CFEffectContextEvent(user);

@@ -52,6 +52,14 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
     [DataField]
     public ProtoId<CFFeatPrototype>? ClassFeatLevel4;
 
+    /// <summary>Level 2 archetype feat, from the Free Archetype variant. Checked by <see cref="CFArchetypes.Fits"/>.</summary>
+    [DataField]
+    public ProtoId<CFFeatPrototype>? ArchetypeFeatLevel2;
+
+    /// <summary>Level 4 archetype feat.</summary>
+    [DataField]
+    public ProtoId<CFFeatPrototype>? ArchetypeFeatLevel4;
+
     /// <summary>Level 5 ancestry feat. It can be an ancestry feat of level 5 or lower.</summary>
     [DataField]
     public ProtoId<CFFeatPrototype>? AncestryFeatLevel5;
@@ -146,7 +154,7 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
     public List<string> PetGear = new();
 
     /// <summary>
-    /// Copies bought past the first, per job and loadout: read it through <c>CFCoins.CopiesOf</c>. The first copy is the
+    /// Copies bought past the first, by loadout id: read it through <c>CFCoins.CopiesOf</c>. The first copy is the
     /// stock loadout, which is equipped at spawn. These go in the character's hands and bag. It comes from a client, so
     /// spawning checks it against the purse.
     /// </summary>
@@ -175,6 +183,8 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
             ClassFeat = ClassFeat,
             ClassFeatLevel2 = ClassFeatLevel2,
             ClassFeatLevel4 = ClassFeatLevel4,
+            ArchetypeFeatLevel2 = ArchetypeFeatLevel2,
+            ArchetypeFeatLevel4 = ArchetypeFeatLevel4,
             AncestryFeatLevel5 = AncestryFeatLevel5,
             SkillFeatLevel2 = SkillFeatLevel2,
             GeneralFeatLevel3 = GeneralFeatLevel3,
@@ -216,6 +226,8 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
                && ClassFeat == other.ClassFeat
                && ClassFeatLevel2 == other.ClassFeatLevel2
                && ClassFeatLevel4 == other.ClassFeatLevel4
+               && ArchetypeFeatLevel2 == other.ArchetypeFeatLevel2
+               && ArchetypeFeatLevel4 == other.ArchetypeFeatLevel4
                && AncestryFeatLevel5 == other.AncestryFeatLevel5
                && SkillFeatLevel2 == other.SkillFeatLevel2
                && GeneralFeatLevel3 == other.GeneralFeatLevel3
@@ -264,6 +276,8 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
         hash.Add(ClassFeat);
         hash.Add(ClassFeatLevel2);
         hash.Add(ClassFeatLevel4);
+        hash.Add(ArchetypeFeatLevel2);
+        hash.Add(ArchetypeFeatLevel4);
         hash.Add(Languages.Count);
         hash.Add(SkillFeatLevel2);
         hash.Add(GeneralFeatLevel3);

@@ -48,13 +48,13 @@ public sealed class CFDungeonCoreTest : GameTest
 
         await Server.WaitPost(() =>
         {
-            first = SEntMan.SpawnEntity("CFDungeonCoreTestHero", map.Local(0, 0));
-            second = SEntMan.SpawnEntity("CFDungeonCoreTestHero", map.Local(1, 0));
+            first = SEntMan.SpawnAttachedTo("CFDungeonCoreTestHero", map.Local(0, 0));
+            second = SEntMan.SpawnAttachedTo("CFDungeonCoreTestHero", map.Local(1, 0));
 
             SEntMan.System<SharedMapSystem>().CreateMap(out var other);
-            elsewhere = SEntMan.SpawnEntity("CFDungeonCoreTestHero", new MapCoordinates(0, 0, other));
+            elsewhere = SEntMan.Spawn("CFDungeonCoreTestHero", new MapCoordinates(0, 0, other));
 
-            core = SEntMan.SpawnEntity("CFDungeonCore", map.Local(3, 0));
+            core = SEntMan.SpawnAttachedTo("CFDungeonCore", map.Local(3, 0));
 
             // What a mapper does with VV before saving a player-made adventure.
             SEntMan.GetComponent<CFDungeonCoreComponent>(core).Xp = 37;

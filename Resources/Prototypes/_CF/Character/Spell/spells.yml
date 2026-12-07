@@ -662,6 +662,21 @@
   criticalFailure: Attitude improves by two steps.
 
 - type: cfSpell
+  id: Enfeeble
+  name: Enfeeble
+  rank: 1
+  traditions: [Arcane, Divine, Occult]
+  range: 30 feet
+  targets: 1 creature
+  defense: Fortitude
+  duration: Varies
+  summary: You sap the target's strength, depending on its Fortitude save.
+  criticalSuccess: The target is unaffected.
+  success: The creature is enfeebled 1 until the start of your next turn.
+  failure: The creature is enfeebled 2 for 1 minute.
+  criticalFailure: The creature is enfeebled 3 for 1 minute.
+
+- type: cfSpell
   id: Invisibility
   name: Invisibility
   rank: 2

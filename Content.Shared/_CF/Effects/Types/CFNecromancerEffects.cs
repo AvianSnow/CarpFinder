@@ -1,3 +1,4 @@
+using Content.Shared.CF.Spells;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
@@ -20,7 +21,7 @@ public sealed partial class CFConsumeThrallEffect : CFEffect
     {
         var transform = entities.System<SharedTransformSystem>();
         if (entities.System<CFThrallSystem>().Nearest(args.User, transform.GetMapCoordinates(args.User), Feet) is not { } thrall
-            || !entities.TryGetComponent(args.User, out CFSpellbookComponent? book))
+            || !entities.TryGetComponent(args.User, out CFFocusPoolComponent? book))
         {
             return;
         }

@@ -70,7 +70,7 @@ public sealed class CFEffectPipelineTest : GameTest
     /// <summary>Spawns a test creature in the center of grid tile (x, y).</summary>
     private EntityUid Mob(int x, int y)
     {
-        return SEntMan.SpawnEntity("CFEffectTestMob", Local(x, y));
+        return SEntMan.SpawnAttachedTo("CFEffectTestMob", Local(x, y));
     }
 
     private int Hp(EntityUid uid)
@@ -80,7 +80,7 @@ public sealed class CFEffectPipelineTest : GameTest
 
     private EntityUid Spell(string prototype, int? fixedDc = null)
     {
-        var action = SEntMan.SpawnEntity(prototype, MapCoordinates.Nullspace);
+        var action = SEntMan.Spawn(prototype, MapCoordinates.Nullspace);
         if (fixedDc is { } dc)
         {
             var check = SEntMan.GetComponent<CFCheckComponent>(action);
@@ -119,7 +119,7 @@ public sealed class CFEffectPipelineTest : GameTest
         {
             caster = Mob(0, 0);
             target = Mob(3, 0);
-            var book = SEntMan.EnsureComponent<CFSpellbookComponent>(caster);
+            var book = CFCastingEntries.EnsureMain(SEntMan.EnsureComponent<CFSpellbookComponent>(caster));
             book.Slots = new List<int> { 0, 1 };
             book.Expended = new List<int> { 0, 0 };
             spell = Spell("CFForceBarrage");

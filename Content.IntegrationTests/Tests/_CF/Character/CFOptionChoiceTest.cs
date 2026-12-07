@@ -33,7 +33,7 @@ public sealed class CFOptionChoiceTest : GameTest
     private EntityUid Built(string ancestry, CFCharacterBuildData build)
     {
         var species = Server.ProtoMan.Index<CFAncestryPrototype>(ancestry).Species;
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies(species).WithCFBuild(build));
         return hero;
     }

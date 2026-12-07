@@ -236,3 +236,26 @@
 - type: Tag
   id: CFRecipeCauldron
 
+
+# Hand-mapped rooms a generated dungeon or crypt can use: a stock dungeonRoom with one of these tags.
+- type: Tag
+  id: CFDungeonPrefab
+
+- type: Tag
+  id: CFCryptPrefab
+
+# Hand-mapped village buildings, by type: a stock dungeonRoom in the village atlas with one of these tags.
+- type: Tag
+  id: CFVillageTavern
+
+- type: Tag
+  id: CFVillageTemple
+
+- type: Tag
+  id: CFVillageStore
+
+- type: Tag
+  id: CFVillageWorkshop
+
+- type: Tag
+  id: CFVillageHouse

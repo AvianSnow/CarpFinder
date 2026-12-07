@@ -238,7 +238,7 @@ public sealed partial class CFChasmEdgeSystem : EntitySystem
     private EntityUid? ChasmAt(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
         EntityUid? found = null;
-        var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+        var anchored = _map.GetAnchoredEntities(gridUid, grid, tile);
         while (anchored.MoveNext(out var other))
         {
             if (_chasmQuery.HasComp(other.Value))
@@ -319,9 +319,13 @@ public sealed partial class CFChasmEdgeSystem : EntitySystem
         return best;
     }
 
-    private bool Solid(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    /// <summary>
+    /// Whether a creature can stand on a tile of a grid: not a chasm or lava, and not walled up. Grab an Edge pulls
+    /// onto such a tile, here and in <see cref="Void.CFVoidSystem"/>. The tile's own floor is not checked.
+    /// </summary>
+    public bool Solid(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+        var anchored = _map.GetAnchoredEntities(gridUid, grid, tile);
         var catwalk = false;
         var chasm = false;
         while (anchored.MoveNext(out var other))

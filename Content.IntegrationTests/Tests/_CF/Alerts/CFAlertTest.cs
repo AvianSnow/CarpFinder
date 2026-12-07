@@ -62,8 +62,8 @@ public sealed class CFAlertTest : GameTest
         var map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFAlertHero", map.Local(0, 0));
-            var bed = SEntMan.SpawnEntity("CFWoodenBed", map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
+            var bed = SEntMan.SpawnAttachedTo("CFWoodenBed", map.Local(0, 0));
             var buckle = SEntMan.System<SharedBuckleSystem>();
 
             Assert.That(Showing(hero, CFRestAlertSystem.SleepAlert), Is.False, "Nothing to sleep in yet.");

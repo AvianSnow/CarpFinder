@@ -35,7 +35,9 @@ public sealed class CFCoverTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFCoverTestHero
@@ -43,6 +45,8 @@ public sealed class CFCoverTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -52,7 +56,7 @@ public sealed class CFCoverTest : GameTest
 
     private EntityUid Spawn(string id, int x, float up = 0f)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0).Offset(new Vector2(0f, up)));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0).Offset(new Vector2(0f, up)));
     }
 
     private void Wall(int x)

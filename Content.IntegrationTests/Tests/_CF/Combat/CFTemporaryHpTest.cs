@@ -38,7 +38,7 @@ public sealed class CFTemporaryHpTest : GameTest
 
     private CFTemporaryHpSystem TempHp => SEntMan.System<CFTemporaryHpSystem>();
 
-    private EntityUid Hero() => SEntMan.SpawnEntity("CFTempHpTestHero", _map.Local(0, 0));
+    private EntityUid Hero() => SEntMan.SpawnAttachedTo("CFTempHpTestHero", _map.Local(0, 0));
 
     private CFCombatantComponent Combat(EntityUid uid) => SEntMan.GetComponent<CFCombatantComponent>(uid);
 

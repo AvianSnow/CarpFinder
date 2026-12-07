@@ -47,7 +47,9 @@ public sealed class CFGoblinWarriorTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
@@ -98,7 +100,7 @@ public sealed class CFGoblinWarriorTest : GameTest
         var damage = 0;
         await Server.WaitPost(() =>
         {
-            var mob = SEntMan.SpawnEntity(id, _map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
             var weapon = Weapon(mob);
             hasWeapon = weapon.IsValid();
             if (!hasWeapon)
@@ -147,7 +149,7 @@ public sealed class CFGoblinWarriorTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var mob = SEntMan.SpawnEntity(id, _map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
             var armor = SEntMan.System<CFArmorSystem>();
             var book = Server.ProtoMan.Index<EntityPrototype>(id);
             Assert.That(book.TryComp<CFCombatantComponent>(out var printed, SEntMan.ComponentFactory));
@@ -172,7 +174,7 @@ public sealed class CFGoblinWarriorTest : GameTest
         await Server.WaitPost(() =>
         {
             config.SetCVar(CCVars.NPCEnabled, false);
-            mob = SEntMan.SpawnEntity(Melee, _map.Local(0, 0));
+            mob = SEntMan.SpawnAttachedTo(Melee, _map.Local(0, 0));
         });
 
         await Pair.RunTicksSync(1800);
@@ -199,8 +201,8 @@ public sealed class CFGoblinWarriorTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
-            var mob = SEntMan.SpawnEntity(id, _map.Local(0, 0));
-            SEntMan.SpawnEntity("CFGoblinWarriorTestHero", _map.Local(4, 0));
+            var mob = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
+            SEntMan.SpawnAttachedTo("CFGoblinWarriorTestHero", _map.Local(4, 0));
 
             var goap = SEntMan.GetComponent<CFGOAPComponent>(mob);
             var system = SEntMan.System<CFGOAPSystem>();
@@ -225,8 +227,8 @@ public sealed class CFGoblinWarriorTest : GameTest
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity(Melee, _map.Local(0, 0));
-            hero = SEntMan.SpawnEntity("CFGoblinWarriorTestHero", _map.Local(4, 0));
+            mob = SEntMan.SpawnAttachedTo(Melee, _map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("CFGoblinWarriorTestHero", _map.Local(4, 0));
             Wake(mob, hero);
         });
 
@@ -246,8 +248,8 @@ public sealed class CFGoblinWarriorTest : GameTest
         var start = 0;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity(Ranged, _map.Local(0, 0));
-            hero = SEntMan.SpawnEntity("CFGoblinWarriorTestHero", _map.Local(5, 0));
+            mob = SEntMan.SpawnAttachedTo(Ranged, _map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("CFGoblinWarriorTestHero", _map.Local(5, 0));
             start = SEntMan.GetComponent<CFArrowSupplyComponent>(mob).Arrows;
             Wake(mob, hero);
         });

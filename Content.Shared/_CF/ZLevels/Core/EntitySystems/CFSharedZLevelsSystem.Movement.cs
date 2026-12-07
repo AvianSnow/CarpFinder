@@ -51,22 +51,34 @@ public abstract partial class CFSharedZLevelsSystem
                 if (!ZPhysicsQuery.TryComp(uid, out var zComp))
                     continue;
 
-                RequestCacheMovement((uid, zComp));
+                RequestCacheMovement((uid, zComp), groundChanged: true);
                 RefreshBody((uid, zComp));
             }
         }
     }
 
-    private void RequestCacheMovement(Entity<CFZPhysicsComponent> entity, bool force = true)
+    /// <param name="groundChanged">
+    /// CarpFinder: the floor under the body may be different although it is on the same tile: the tile was changed,
+    /// the body changed level, or it has only just appeared.
+    /// </param>
+    private void RequestCacheMovement(Entity<CFZPhysicsComponent> entity, bool force = true, bool groundChanged = false)
     {
         var tile = _transform.GetGridOrMapTilePosition(entity);
 
         if (tile == entity.Comp.CachedTile && !force)
             return;
 
+        var moved = tile != entity.Comp.CachedTile;
         entity.Comp.CachedTile = tile;
         entity.Comp.CachedGroundHeight = ComputeGroundHeightInternal((entity, entity), out var sticky);
         entity.Comp.CachedStickyGround = sticky;
+
+        // CarpFinder: the void fall (CFVoidSystem) checks a body only when it comes over a new tile, not every tick.
+        if (moved || groundChanged)
+        {
+            var ev = new CFZTileEnteredEvent();
+            RaiseLocalEvent(entity, ref ev);
+        }
     }
 
     [SubscribeLocalEvent]
@@ -81,7 +93,7 @@ public abstract partial class CFSharedZLevelsSystem
     [SubscribeLocalEvent]
     private void OnZLevelMapMove(Entity<CFZPhysicsComponent> ent, ref CFZLevelMapMoveEvent args)
     {
-        RequestCacheMovement(ent);
+        RequestCacheMovement(ent, groundChanged: true);
     }
 
     /// <summary>
@@ -122,7 +134,7 @@ public abstract partial class CFSharedZLevelsSystem
             var gridTile = _map.WorldToTile(gridUid, grid, worldPos);
 
             //Check all types of ZHeight entities
-            var query = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, gridTile);
+            var query = _map.GetAnchoredEntities(gridUid, grid, gridTile);
             while (query.MoveNext(out var uid))
             {
                 if (!_zHighGroundQuery.TryComp(uid, out var heightComp))
@@ -433,6 +445,14 @@ public struct CFZLevelMapMoveEvent(int offset, int level)
 
     public int CurrentZLevel = level;
 }
+
+/// <summary>
+/// CarpFinder: raised on a body with <see cref="CFZPhysicsComponent"/> when it comes over a new tile, or when the floor
+/// under it may have changed (the tile was changed, it moved level, it was just spawned). Raised wherever vertical
+/// physics runs, which is the server unless client simulation is on.
+/// </summary>
+[ByRefEvent]
+public struct CFZTileEnteredEvent;
 
 /// <summary>
 /// Is triggered when an entity falls to the lower z-levels under the force of gravity

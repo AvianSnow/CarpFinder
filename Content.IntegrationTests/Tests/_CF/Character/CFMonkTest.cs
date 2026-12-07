@@ -1,3 +1,4 @@
+using Content.Shared.CF.Spells;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
@@ -45,7 +46,9 @@ public sealed class CFMonkTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
@@ -54,7 +57,7 @@ public sealed class CFMonkTest : GameTest
 
     private EntityUid Spawn()
     {
-        return SEntMan.SpawnEntity("CFMonkTestHero", _map.Local(0, 0));
+        return SEntMan.SpawnAttachedTo("CFMonkTestHero", _map.Local(0, 0));
     }
 
     private bool HasAction(EntityUid hero, string id)
@@ -91,7 +94,7 @@ public sealed class CFMonkTest : GameTest
             rush = HasAction(hero, "CFQiRush");
             upheaval = HasAction(hero, "CFInnerUpheaval");
             harmonize = HasAction(hero, "CFHarmonizeSelf");
-            focus = SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusPoints;
+            focus = SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusPoints;
         });
 
         Assert.Multiple(() =>

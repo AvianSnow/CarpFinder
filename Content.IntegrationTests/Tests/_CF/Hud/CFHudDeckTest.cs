@@ -41,7 +41,7 @@ public sealed class CFHudDeckTest : GameTest
 
     private EntityUid Built(CFCharacterBuildData build)
     {
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
         return hero;
     }
@@ -73,9 +73,10 @@ public sealed class CFHudDeckTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Built(Witch("Bless", "Bless"));
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             var spells = SEntMan.System<CFSpellSystem>();
-            var spell = SEntMan.GetComponent<CFSpellComponent>(Action(hero, "CFBless"));
+            var blessAction = Action(hero, "CFBless");
+            Entity<CFSpellComponent> spell = (blessAction, SEntMan.GetComponent<CFSpellComponent>(blessAction));
 
             Assert.That(book.Prepared);
             Assert.That(CFPreparedSpells.Charges(book, "Bless"), Is.EqualTo((2, 2)));
@@ -101,7 +102,7 @@ public sealed class CFHudDeckTest : GameTest
             var build = new CFCharacterBuildData { Class = "Bard" };
             build.Spells.Add(new CFSpellPick { Rank = 1, Index = 0, Spell = "Bless" });
             var hero = Built(build);
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
 
             Assert.That(book.Prepared, Is.False);
             CastBless(hero);
@@ -117,10 +118,10 @@ public sealed class CFHudDeckTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Built(Witch("Bless", "Charm"));
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             var plan = new List<CFPreparedSlot> { new("Charm", 1), new("Charm", 1) };
 
-            Assert.That(SEntMan.System<CFSpellPreparationSystem>().TrySetPlan((hero, book), plan));
+            Assert.That(SEntMan.System<CFSpellPreparationSystem>().TrySetPlan((hero, SEntMan.GetComponent<CFSpellbookComponent>(hero)), plan));
             Assert.That(CFPreparedSpells.Charges(book, "Bless"), Is.EqualTo((1, 1)), "Nothing changes yet.");
 
             SEntMan.System<CFLongRestSystem>().LongRest(hero);
@@ -139,11 +140,11 @@ public sealed class CFHudDeckTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Built(Witch("Bless"));
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             var planned = book.PlannedSlots.Count;
             var plan = new List<CFPreparedSlot> { new("Fireball", 1) };
 
-            Assert.That(SEntMan.System<CFSpellPreparationSystem>().TrySetPlan((hero, book), plan), Is.False);
+            Assert.That(SEntMan.System<CFSpellPreparationSystem>().TrySetPlan((hero, SEntMan.GetComponent<CFSpellbookComponent>(hero)), plan), Is.False);
             Assert.That(book.PlannedSlots, Has.Count.EqualTo(planned));
         });
     }
@@ -179,7 +180,7 @@ public sealed class CFHudDeckTest : GameTest
         {
             foreach (var id in Basic)
             {
-                var action = CEntMan.SpawnEntity(id, MapCoordinates.Nullspace);
+                var action = CEntMan.Spawn(id, MapCoordinates.Nullspace);
                 Assert.That(CEntMan.HasComponent<SpriteComponent>(action), id);
                 CEntMan.DeleteEntity(action);
             }
@@ -188,9 +189,9 @@ public sealed class CFHudDeckTest : GameTest
 
     private EntityUid Carrier(out EntityUid bag)
     {
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         var inventory = SEntMan.System<InventorySystem>();
-        bag = SEntMan.SpawnEntity(Bag, _map.Local(0, 0));
+        bag = SEntMan.SpawnAttachedTo(Bag, _map.Local(0, 0));
         Assert.That(inventory.TryEquip(hero, bag, "back", silent: true, force: true));
         return hero;
     }
@@ -208,7 +209,7 @@ public sealed class CFHudDeckTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Carrier(out var bag);
-            var potion = SEntMan.SpawnEntity(Potion, _map.Local(0, 0));
+            var potion = SEntMan.SpawnAttachedTo(Potion, _map.Local(0, 0));
             IntoBag(bag, potion);
 
             var quick = SEntMan.System<CFQuickItemSystem>();
@@ -230,10 +231,10 @@ public sealed class CFHudDeckTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
             var inventory = SEntMan.System<InventorySystem>();
-            var suit = SEntMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", _map.Local(0, 0));
-            var potion = SEntMan.SpawnEntity(Potion, _map.Local(0, 0));
+            var suit = SEntMan.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", _map.Local(0, 0));
+            var potion = SEntMan.SpawnAttachedTo(Potion, _map.Local(0, 0));
             Assert.That(inventory.TryEquip(hero, suit, "jumpsuit", silent: true, force: true));
             Assert.That(inventory.TryEquip(hero, potion, "pocket1", silent: true, force: true));
 
@@ -251,9 +252,9 @@ public sealed class CFHudDeckTest : GameTest
             var hero = Carrier(out var bag);
             var hands = SEntMan.System<SharedHandsSystem>();
             while (hands.CountFreeHands(hero) > 0)
-                Assert.That(hands.TryPickupAnyHand(hero, SEntMan.SpawnEntity(Potion, _map.Local(0, 0))));
+                Assert.That(hands.TryPickupAnyHand(hero, SEntMan.SpawnAttachedTo(Potion, _map.Local(0, 0))));
 
-            var potion = SEntMan.SpawnEntity(Potion, _map.Local(0, 0));
+            var potion = SEntMan.SpawnAttachedTo(Potion, _map.Local(0, 0));
             IntoBag(bag, potion);
             Assert.That(SEntMan.System<CFQuickItemSystem>().TryDraw(hero, potion), Is.False);
             Assert.That(hands.IsHolding(hero, potion), Is.False);
@@ -268,7 +269,7 @@ public sealed class CFHudDeckTest : GameTest
         {
             var hero = Carrier(out _);
             var other = Carrier(out var theirBag);
-            var potion = SEntMan.SpawnEntity(Potion, _map.Local(0, 0));
+            var potion = SEntMan.SpawnAttachedTo(Potion, _map.Local(0, 0));
             IntoBag(theirBag, potion);
 
             Assert.That(SEntMan.System<CFQuickItemSystem>().TryDraw(hero, potion), Is.False);
@@ -310,7 +311,7 @@ public sealed class CFHudDeckTest : GameTest
         await Server.WaitPost(() =>
         {
             hero = Carrier(out var bag);
-            potion = SEntMan.SpawnEntity(Potion, _map.Local(0, 0));
+            potion = SEntMan.SpawnAttachedTo(Potion, _map.Local(0, 0));
             IntoBag(bag, potion);
         });
         await Pair.RunTicksSync(5);

@@ -99,7 +99,7 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         Dirty(mob, combat);
         Dirty(mob, options);
         Apply(mob, feat.Grants, $"feat:{feat.ID}");
-        ApplyOptionPicks(mob, feat.ID);
+        ApplyOptionPicks(mob, feat.ID, feat.Choices);
     }
 
     /// <summary>Whether <see cref="ApplyFeat"/> has given this feat.</summary>
@@ -228,21 +228,41 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
     }
 
     /// <summary>Adds a spell's action, if the character does not have it yet. False if the spell has no action entity.</summary>
-    public bool GrantSpell(EntityUid mob, ProtoId<CFSpellPrototype> spell)
+    /// <param name="entry">
+    /// The casting entry the spell is cast from (<see cref="CFCastingEntry.Id"/>). Empty for a spell given outside any
+    /// entry. An action the character already has keeps the entry it has.
+    /// </param>
+    public bool GrantSpell(EntityUid mob, ProtoId<CFSpellPrototype> spell, string entry = "")
     {
         var action = "CF" + spell.Id;
         if (!_prototypes.HasIndex<EntityPrototype>(action))
             return false;
 
         GrantAction(mob, action);
+        if (entry.Length == 0)
+            return true;
+
+        foreach (var existing in _actions.GetActions(mob))
+        {
+            if (MetaData(existing).EntityPrototype?.ID != action
+                || !TryComp(existing, out CFSpellComponent? data)
+                || data.Entry.Length > 0)
+            {
+                continue;
+            }
+
+            data.Entry = entry;
+            Dirty(existing.Owner, data);
+        }
+
         return true;
     }
 
     public void AddFocusPoints(EntityUid mob, int count)
     {
-        var book = EnsureComp<CFSpellbookComponent>(mob);
-        book.FocusPoints = Math.Min(CFFocusSystem.MaxFocusPoints, book.FocusPoints + count);
-        Dirty(mob, book);
+        var pool = EnsureComp<CFFocusPoolComponent>(mob);
+        pool.FocusPoints = Math.Min(CFFocusSystem.MaxFocusPoints, pool.FocusPoints + count);
+        Dirty(mob, pool);
         GrantAction(mob, "CFActRefocus");
     }
 
@@ -256,10 +276,7 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         }
 
         GrantSpell(mob, spell);
-        var book = EnsureComp<CFSpellbookComponent>(mob);
-        book.FocusPoints = Math.Min(CFFocusSystem.MaxFocusPoints, book.FocusPoints + 1);
-        Dirty(mob, book);
-        GrantAction(mob, "CFActRefocus");
+        AddFocusPoints(mob, 1);
     }
 
     /// <summary>Adds an action, unless another option has already granted it.</summary>
@@ -275,10 +292,24 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
     }
 
     /// <summary>Gives what the player chose for an option, once that option is gained.</summary>
-    public void ApplyOptionPicks(EntityUid mob, string source)
+    /// <param name="choices">The option's choices, so a cantrip pick can go into the casting entry its choice names.</param>
+    public void ApplyOptionPicks(EntityUid mob, string source, IReadOnlyList<CFOptionChoice>? choices = null)
     {
         if (!TryComp(mob, out CFExperienceComponent? xp))
             return;
+
+        // Which choice each slot of the option belongs to. A choice with a count of 2 fills two slots.
+        var bySlot = new List<CFOptionChoice>();
+        if (choices != null)
+        {
+            foreach (var choice in choices)
+            {
+                for (var i = 0; i < choice.Count; i++)
+                {
+                    bySlot.Add(choice);
+                }
+            }
+        }
 
         foreach (var pick in xp.OptionPicks)
         {
@@ -288,10 +319,10 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             if (pick.Value.StartsWith(CFOptionChoices.SignaturePrefix, StringComparison.Ordinal))
             {
                 var signature = pick.Value[CFOptionChoices.SignaturePrefix.Length..];
-                if (TryComp(mob, out CFSpellbookComponent? book) && !book.SignatureSpells.Contains(signature))
+                if (CFCastingEntries.TryMain(EntityManager, mob, out var book) && !book.SignatureSpells.Contains(signature))
                 {
                     book.SignatureSpells.Add(signature);
-                    Dirty(mob, book);
+                    CFCastingEntries.Dirty(EntityManager, mob);
                 }
 
                 continue;
@@ -303,7 +334,12 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
 
             if (_prototypes.HasIndex<CFSpellPrototype>(pick.Value))
             {
-                GrantSpell(mob, pick.Value);
+                var asked = pick.Slot >= 0 && pick.Slot < bySlot.Count ? bySlot[pick.Slot] : null;
+                if (asked is { Kind: CFOptionChoiceKind.Spell })
+                    EntityManager.System<CFSpellbookSystem>().Learn(mob, pick.Value, asked.Entry, Math.Max(1, asked.SpellRank));
+                else
+                    GrantSpell(mob, pick.Value, asked?.Entry ?? string.Empty);
+
                 continue;
             }
 

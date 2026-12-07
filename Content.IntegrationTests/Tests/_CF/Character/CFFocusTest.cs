@@ -42,7 +42,9 @@ public sealed class CFFocusTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFFocusHero
@@ -50,6 +52,8 @@ public sealed class CFFocusTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -58,7 +62,7 @@ public sealed class CFFocusTest : GameTest
 
     private EntityUid Spawn(string id, int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private Entity<ActionComponent> Action(EntityUid hero, string id)
@@ -67,9 +71,9 @@ public sealed class CFFocusTest : GameTest
             .First(action => SEntMan.GetComponent<MetaDataComponent>(action).EntityPrototype?.ID == id);
     }
 
-    private CFSpellbookComponent Book(EntityUid hero)
+    private CFFocusPoolComponent Book(EntityUid hero)
     {
-        return SEntMan.GetComponent<CFSpellbookComponent>(hero);
+        return SEntMan.GetComponent<CFFocusPoolComponent>(hero);
     }
 
     private void Cast(EntityUid hero, EntityUid target)
@@ -84,7 +88,7 @@ public sealed class CFFocusTest : GameTest
 
     private EntityUid Built(CFCharacterBuildData build)
     {
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
         return hero;
     }

@@ -35,12 +35,17 @@ public sealed class CFLongRestTest : GameTest
     wounded: 2
   - type: CFAbilityScore
   - type: CFSpellbook
-    slots: [ 5, 2, 1 ]
-    expended: [ 0, 2, 1 ]
+    entries:
+    - id: main
+      slots: [ 5, 2, 1 ]
+      expended: [ 0, 2, 1 ]
+  - type: CFFocusPool
     focusPoints: 1
     focusSpent: 1
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: MobHuman
@@ -53,13 +58,15 @@ public sealed class CFLongRestTest : GameTest
   - type: CFAbilityScore
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
 
     private void AssertTired(EntityUid hero)
     {
-        var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+        var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
         Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).CurrentHp, Is.EqualTo(5));
         Assert.That(book.Expended, Is.EqualTo(new List<int> { 0, 2, 1 }));
     }
@@ -70,8 +77,8 @@ public sealed class CFLongRestTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFRestHero", _map.Local(0, 0));
-            var bed = SEntMan.SpawnEntity("CFWoodenBed", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFRestHero", _map.Local(0, 0));
+            var bed = SEntMan.SpawnAttachedTo("CFWoodenBed", _map.Local(0, 0));
             var sleeping = SEntMan.System<SleepingSystem>();
 
             Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(hero, hero, bed));
@@ -80,13 +87,13 @@ public sealed class CFLongRestTest : GameTest
             Assert.That(sleeping.TrySleeping(hero));
 
             var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
-            var book = SEntMan.GetComponent<CFSpellbookComponent>(hero);
+            var book = CFCastingEntries.EnsureMain(SEntMan.GetComponent<CFSpellbookComponent>(hero));
             Assert.Multiple(() =>
             {
                 Assert.That(combat.CurrentHp, Is.EqualTo(20));
                 Assert.That(combat.Wounded, Is.Zero);
                 Assert.That(book.Expended, Is.EqualTo(new List<int> { 0, 0, 0 }));
-                Assert.That(book.FocusSpent, Is.Zero);
+                Assert.That(SEntMan.GetComponent<Content.Shared.CF.Spells.CFFocusPoolComponent>(hero).FocusSpent, Is.Zero);
                 Assert.That(SEntMan.HasComponent<SleepingComponent>(hero), "A rest does not wake them.");
             });
         });
@@ -94,8 +101,8 @@ public sealed class CFLongRestTest : GameTest
 
     private EntityUid HeroInBed()
     {
-        var hero = SEntMan.SpawnEntity("CFRestHero", _map.Local(0, 0));
-        var bed = SEntMan.SpawnEntity("CFWoodenBed", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFRestHero", _map.Local(0, 0));
+        var bed = SEntMan.SpawnAttachedTo("CFWoodenBed", _map.Local(0, 0));
         Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(hero, hero, bed));
         return hero;
     }
@@ -107,7 +114,7 @@ public sealed class CFLongRestTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = HeroInBed();
-            var foe = SEntMan.SpawnEntity("CFRestFoe", _map.Local(1, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFRestFoe", _map.Local(1, 0));
             var sleeping = SEntMan.System<SleepingSystem>();
 
             Assert.That(sleeping.TrySleeping(hero), Is.False);
@@ -127,8 +134,8 @@ public sealed class CFLongRestTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFRestHero", _map.Local(0, 0));
-            SEntMan.SpawnEntity("CFRestFoe", _map.Local(1, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFRestHero", _map.Local(0, 0));
+            SEntMan.SpawnAttachedTo("CFRestFoe", _map.Local(1, 0));
 
             Assert.That(SEntMan.System<SleepingSystem>().TrySleeping(hero));
         });
@@ -167,7 +174,7 @@ public sealed class CFLongRestTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFRestHero", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFRestHero", _map.Local(0, 0));
 
             Assert.That(SEntMan.System<SleepingSystem>().TrySleeping(hero));
 
@@ -181,7 +188,7 @@ public sealed class CFLongRestTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFRestHero", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFRestHero", _map.Local(0, 0));
             var dying = SEntMan.System<CFDyingSystem>();
             var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
             SEntMan.System<Content.Shared.CF.Effects.CFEffectSystem>().DealDamage(hero, hero, 1000, "Slashing", false);

@@ -38,7 +38,9 @@ public sealed class CFTumbleTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFTumbleHero
@@ -46,6 +48,8 @@ public sealed class CFTumbleTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -55,14 +59,14 @@ public sealed class CFTumbleTest : GameTest
 
     private EntityUid Hero(int dexterity = Extreme)
     {
-        var hero = SEntMan.SpawnEntity("CFTumbleHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFTumbleHero", _map.Local(0, 0));
         SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers[CFAbility.Dexterity] = dexterity;
         return hero;
     }
 
     private EntityUid Beside(string id)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(0, 0).Offset(new Vector2(0.6f, 0f)));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(0, 0).Offset(new Vector2(0.6f, 0f)));
     }
 
     private float Stamina(EntityUid mob)

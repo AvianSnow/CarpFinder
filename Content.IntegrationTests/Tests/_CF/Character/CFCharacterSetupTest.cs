@@ -35,7 +35,7 @@ namespace Content.IntegrationTests.Tests.CF.Character;
 [TestOf(typeof(CFCharacterRequirements))]
 public sealed class CFCharacterSetupTest : GameTest
 {
-    private const string Job = "CFAlpha";
+    private const string Job = "CFAdventurer";
     private const string Potion = "CFLoadoutHealingPotion";
     private const string PotionItem = "CFHealingPotionMinor";
 
@@ -56,10 +56,10 @@ public sealed class CFCharacterSetupTest : GameTest
     private HumanoidCharacterProfile WithPotions(int copies)
     {
         var profile = Complete();
-        var role = new RoleLoadout("JobCFAlpha");
+        var role = new RoleLoadout(CFLoadouts.Role);
         role.SelectedLoadouts["CFGearBasics"] = new List<Loadout> { new() { Prototype = Potion } };
         var build = profile.CFBuild.Clone();
-        CFCoins.SetCopies(build, "JobCFAlpha", Potion, copies);
+        CFCoins.SetCopies(build, Potion, copies);
         return profile.WithLoadout(role).WithCFBuild(build);
     }
 
@@ -133,8 +133,8 @@ public sealed class CFCharacterSetupTest : GameTest
         await Server.WaitPost(() =>
         {
             var profile = WithPotions(2);
-            copies = CFCoins.AffordableCopies(profile, Job, Prototypes, out left);
-            remaining = CFCoins.Remaining(profile, Job, Prototypes);
+            copies = CFCoins.AffordableCopies(profile, Prototypes, out left);
+            remaining = CFCoins.Remaining(profile, Prototypes);
             expected = CFCoins.StartingCopper(1) - PotionPrice * 3;
         });
 
@@ -147,26 +147,95 @@ public sealed class CFCharacterSetupTest : GameTest
     }
 
     [Test]
-    public async Task ExtraCopiesBelongToOneJob()
+    public async Task EveryJobSharesWhatWasBought()
     {
-        int alpha = 0, beta = -1;
-        List<(string Item, int Count)> copies = default!;
+        var roles = new List<string>();
         await Server.WaitPost(() =>
         {
-            var profile = WithPotions(2);
-            alpha = CFCoins.CopiesOf(profile.CFBuild, "JobCFAlpha", Potion);
-            beta = CFCoins.CopiesOf(profile.CFBuild, "JobCFBeta", Potion);
-
-            var role = new RoleLoadout("JobCFBeta");
-            role.SelectedLoadouts["CFGearBasics"] = new List<Loadout> { new() { Prototype = Potion } };
-            copies = CFCoins.AffordableCopies(profile.WithLoadout(role), "CFBeta", Prototypes, out _);
+            foreach (var group in Prototypes.EnumeratePrototypes<CFJobGroupPrototype>())
+            {
+                foreach (var job in group.Roles)
+                {
+                    roles.Add(CFLoadouts.RoleFor(job, Prototypes));
+                }
+            }
         });
 
         Assert.Multiple(() =>
         {
-            Assert.That(alpha, Is.EqualTo(2));
-            Assert.That(beta, Is.Zero);
-            Assert.That(copies, Is.Empty, "The other job owns the loadout but bought no spares.");
+            Assert.That(roles, Is.Not.Empty);
+            Assert.That(roles, Is.All.EqualTo(CFLoadouts.Role));
+            Assert.That(Prototypes.HasIndex<RoleLoadoutPrototype>(CFLoadouts.Role));
+        });
+    }
+
+    /// <summary>A character saved with the Alpha job and its own loadout keeps the job, the gear and the spare copies.</summary>
+    [Test]
+    public async Task AnOldCharacterKeepsItsJobAndGear()
+    {
+        var jobs = new Dictionary<ProtoId<JobPrototype>, JobPriority> { ["CFBeta"] = JobPriority.High, ["CFAlpha"] = JobPriority.Low };
+        var loadouts = new Dictionary<string, RoleLoadout>();
+        var build = new CFCharacterBuildData();
+        await Server.WaitPost(() =>
+        {
+            var beta = new RoleLoadout("JobCFBeta");
+            beta.SelectedLoadouts["CFGearBasics"] = new List<Loadout> { new() { Prototype = Potion } };
+            loadouts["JobCFBeta"] = beta;
+            loadouts["JobCFAlpha"] = new RoleLoadout("JobCFAlpha");
+            build.LoadoutCopies["JobCFBeta/" + Potion] = 2;
+            build.LoadoutCopies["JobCFAlpha/" + Potion] = 7;
+
+            CFLoadouts.Migrate(jobs, loadouts, build);
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(jobs.Keys.Select(job => job.Id), Is.EquivalentTo(new[] { Job }));
+            Assert.That(jobs[Job], Is.EqualTo(JobPriority.High));
+            Assert.That(loadouts.Keys, Is.EquivalentTo(new[] { CFLoadouts.Role }));
+            Assert.That(loadouts[CFLoadouts.Role].Role.Id, Is.EqualTo(CFLoadouts.Role));
+            Assert.That(loadouts[CFLoadouts.Role].SelectedLoadouts["CFGearBasics"].Single().Prototype.Id, Is.EqualTo(Potion));
+            Assert.That(build.LoadoutCopies, Is.EquivalentTo(new Dictionary<string, int> { [Potion] = 2 }));
+        });
+    }
+
+    /// <summary>
+    /// Bought gear that finds no free hand is hung on the body or packed, and only then left on the ground.
+    /// </summary>
+    [Test]
+    public async Task BoughtGearIsWornOrPackedBeforeItIsDropped()
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2));
+        await Server.WaitAssertion(() =>
+        {
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            SEntMan.System<StationSpawningSystem>().EquipStartingGear(mob, new ProtoId<StartingGearPrototype>("CFCommonClothes"));
+            var shop = SEntMan.System<Content.Server.CF.Shop.CFShopSystem>();
+            var inventory = SEntMan.System<InventorySystem>();
+            var hands = SEntMan.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>();
+            var containers = SEntMan.System<Robust.Shared.Containers.SharedContainerSystem>();
+
+            var swords = new List<EntityUid>();
+            for (var i = 0; i < 3; i++)
+            {
+                var sword = SEntMan.SpawnAttachedTo("CFLongsword", map.Local(0, 0));
+                shop.Give(mob, sword, wear: true);
+                swords.Add(sword);
+            }
+
+            var potion = SEntMan.SpawnAttachedTo(PotionItem, map.Local(0, 0));
+            shop.Give(mob, potion, wear: true);
+
+            inventory.TryGetSlotEntity(mob, "belt", out var belt);
+            inventory.TryGetSlotEntity(mob, "back", out var bag);
+            Assert.Multiple(() =>
+            {
+                Assert.That(hands.IsHolding(mob, swords[0]), "The first two go in the hands.");
+                Assert.That(hands.IsHolding(mob, swords[1]));
+                Assert.That(belt, Is.EqualTo(swords[2]), "The third hangs from the belt.");
+                Assert.That(containers.TryGetContainingContainer(potion, out var holder) ? holder.Owner : EntityUid.Invalid,
+                    Is.Not.EqualTo(EntityUid.Invalid), "The potion is on the body or in the bag, not on the ground.");
+            });
         });
     }
 
@@ -174,17 +243,17 @@ public sealed class CFCharacterSetupTest : GameTest
     public async Task BuyingInTheLobbyLeavesSomethingToSave()
     {
         HumanoidCharacterProfile saved = default!;
-        await Server.WaitPost(() => saved = Complete().WithLoadout(new RoleLoadout("JobCFAlpha")));
+        await Server.WaitPost(() => saved = Complete().WithLoadout(new RoleLoadout(CFLoadouts.Role)));
         await Client.WaitAssertion(() =>
         {
             var session = Client.ResolveDependency<Robust.Client.Player.IPlayerManager>().LocalSession;
             var editing = saved.Clone();
-            Assert.That(CFBuilderRole.TryGet(editing, null, session, Client.ProtoMan, out _, out var role));
+            Assert.That(CFBuilderRole.TryGet(editing, session, Client.ProtoMan, out _, out var role));
             Assert.That(role.AddLoadout("CFWeaponsMelee", "CFLoadoutBattleAxe", Client.ProtoMan));
 
             var bought = editing.WithLoadout(role);
             Assert.That(bought.MemberwiseEquals(saved), Is.False, "The editor sees a change, so Save lights up.");
-            Assert.That(saved.Loadouts["JobCFAlpha"].SelectedLoadouts.Values.SelectMany(picks => picks)
+            Assert.That(saved.Loadouts[CFLoadouts.Role].SelectedLoadouts.Values.SelectMany(picks => picks)
                 .Any(pick => pick.Prototype == "CFLoadoutBattleAxe"), Is.False, "The saved profile is untouched.");
         });
     }
@@ -196,7 +265,7 @@ public sealed class CFCharacterSetupTest : GameTest
         int left = -1, expected = 0;
         await Server.WaitPost(() =>
         {
-            copies = CFCoins.AffordableCopies(WithPotions(int.MaxValue), Job, Prototypes, out left);
+            copies = CFCoins.AffordableCopies(WithPotions(int.MaxValue), Prototypes, out left);
             expected = Math.Min(CFCoins.MaxCopies, (CFCoins.StartingCopper(1) - PotionPrice) / PotionPrice);
         });
 
@@ -218,7 +287,6 @@ public sealed class CFCharacterSetupTest : GameTest
             var tab = new BuilderShopTab();
             tab.Rebuild(
                 profile,
-                null,
                 Client.ResolveDependency<IPlayerManager>().LocalSession,
                 IoCManager.Instance,
                 Client.ProtoMan,
@@ -238,7 +306,7 @@ public sealed class CFCharacterSetupTest : GameTest
         {
             var serialization = Server.ResolveDependency<ISerializationManager>();
             build = new CFCharacterBuildData();
-            CFCoins.SetCopies(build, "JobCFAlpha", Potion, 4);
+            CFCoins.SetCopies(build, Potion, 4);
             build.BonusSkillFeats[3] = "CFAssurance";
             build.BonusSkillIncreases[2] = "Athletics";
 
@@ -267,7 +335,7 @@ public sealed class CFCharacterSetupTest : GameTest
                 }
             }
 
-            var mob = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
             SEntMan.System<StationSpawningSystem>().EquipStartingGear(mob, new ProtoId<StartingGearPrototype>("CFCommonClothes"));
             var inventory = SEntMan.System<InventorySystem>();
             foreach (var slot in new[] { "jumpsuit", "shoes", "back" })
@@ -290,7 +358,7 @@ public sealed class CFCharacterSetupTest : GameTest
         var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2));
         await Server.WaitAssertion(() =>
         {
-            var mob = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
             SEntMan.System<StationSpawningSystem>().EquipStartingGear(mob, new ProtoId<StartingGearPrototype>("CFCommonClothes"));
 
             var wallet = SEntMan.System<Content.Server.CF.Character.CFCharacterSpawnSystem>().GiveWallet(mob, 1234);
@@ -312,7 +380,7 @@ public sealed class CFCharacterSetupTest : GameTest
         int tenths = 0, water = 0, nutriment = 0;
         await Server.WaitPost(() =>
         {
-            var mob = SEntMan.SpawnEntity("MobHuman", map.Local(0, 0));
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
             SEntMan.System<StationSpawningSystem>().EquipStartingGear(mob, new ProtoId<StartingGearPrototype>("CFCommonClothes"));
             SEntMan.System<InventorySystem>().TryGetSlotEntity(mob, "back", out var kit);
 

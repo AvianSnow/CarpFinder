@@ -41,7 +41,9 @@ public sealed class CFSkillActionTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFSkillActionTestHero
@@ -49,6 +51,8 @@ public sealed class CFSkillActionTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -58,7 +62,7 @@ public sealed class CFSkillActionTest : GameTest
     /// <summary>A hero who cannot fail, or with <paramref name="modifier"/> negative cannot succeed, at anything.</summary>
     private EntityUid Hero(int x, int modifier = Extreme)
     {
-        var hero = SEntMan.SpawnEntity("CFSkillActionTestHero", _map.Local(x, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFSkillActionTestHero", _map.Local(x, 0));
         var scores = SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers;
         foreach (var ability in new[] { CFAbility.Strength, CFAbility.Dexterity, CFAbility.Constitution, CFAbility.Intelligence, CFAbility.Wisdom, CFAbility.Charisma })
         {
@@ -75,8 +79,8 @@ public sealed class CFSkillActionTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Hero(0);
-            var foe = SEntMan.SpawnEntity("CFSkillActionTestFoe", _map.Local(1, 0));
-            var loot = SEntMan.SpawnEntity("CFRation", _map.Local(1, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFSkillActionTestFoe", _map.Local(1, 0));
+            var loot = SEntMan.SpawnAttachedTo("CFRation", _map.Local(1, 0));
             var inventory = SEntMan.System<InventorySystem>();
             Assert.That(inventory.TryEquip(foe, loot, "pocket1", silent: true, force: true));
 
@@ -143,7 +147,7 @@ public sealed class CFSkillActionTest : GameTest
             Assert.That(SEntMan.GetComponent<CFAfflictionsComponent>(patient).Active[0].TreatBonus, Is.InRange(2, 4));
             Assert.That(Skills.Treat(hero, hero, CFConditionKind.Poisoned), Is.Null, "Nothing to treat on a healthy creature.");
 
-            var shieldUid = SEntMan.SpawnEntity("CFSteelShield", _map.Local(0, 0));
+            var shieldUid = SEntMan.SpawnAttachedTo("CFSteelShield", _map.Local(0, 0));
             var shield = SEntMan.GetComponent<CFShieldComponent>(shieldUid);
             shield.Hp = 4;
             Skills.Repair(hero, (shieldUid, shield));

@@ -4,11 +4,17 @@ using System.Numerics;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Adventure;
+using Content.Server.CF.Outdoors;
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
+using Content.Shared.Decals;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Parallax.Biomes.Layers;
 using Content.Shared.Shuttles.Components;
@@ -16,6 +22,7 @@ using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.GameStates;
 using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
@@ -45,7 +52,7 @@ public sealed class CFAirshipVoyageTest : GameTest
             await Server.WaitPost(() =>
             {
                 var site = SProtoMan.Index(adventure.Planet!.Value);
-                job = SEntMan.System<CFPlanetSystem>().Generate(site, level, 4, 1234);
+                job = SEntMan.System<CFPlanetSystem>().Generate(site, level, 4, 1234, adventure.Site);
             });
             await TickUntil(() => job.IsCompleted, 600);
             var built = await job;
@@ -96,6 +103,69 @@ public sealed class CFAirshipVoyageTest : GameTest
                 });
 
                 SEntMan.DeleteEntity(planet.Map);
+            });
+        }
+    }
+
+    /// <summary>
+    /// The biome grows nothing and lays no decals on the ground kept clear for the landing pad, so each planet strews
+    /// its own decals over it: only decals from its set, and none under the site's roof.
+    /// </summary>
+    [Test]
+    public async Task ThePadIsStrewnWithThePlanetsDecals()
+    {
+        var planets = SProtoMan.EnumeratePrototypes<CFPlanetSitePrototype>().Where(p => p.Decals != null).ToList();
+        Assert.That(planets, Is.Not.Empty);
+
+        foreach (var site in planets)
+        {
+            Task<CFPlanet?> job = default!;
+            await Server.WaitPost(() => job = SEntMan.System<CFPlanetSystem>().Generate(site, 2, 4, 77));
+            await TickUntil(() => job.IsCompleted, 600);
+            var built = await job;
+
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(built, Is.Not.Null, $"{site.ID} built.");
+                var map = built!.Value.Map;
+                var grid = SEntMan.GetComponent<MapGridComponent>(map);
+                var roofs = SEntMan.System<SharedRoofSystem>();
+                SEntMan.TryGetComponent(map, out RoofComponent roof);
+                var set = SProtoMan.Index(site.Decals!.Value).Layers.SelectMany(l => l.Decals).Select(d => d.Id).ToHashSet();
+
+                var onPad = 0;
+                var foreign = new List<string>();
+                var underRoof = 0;
+                var chunks = SEntMan.AllEntityQueryEnumerator<ChunkEntityComponent, DecalChunkComponent>();
+                while (chunks.MoveNext(out _, out var chunk, out var decals))
+                {
+                    if (chunk.Root != map)
+                        continue;
+
+                    foreach (var decal in decals.Decals.Values)
+                    {
+                        var tile = new Vector2i((int) MathF.Round(decal.Coordinates.X), (int) MathF.Round(decal.Coordinates.Y));
+                        if (roof != null && roofs.IsRooved((map, grid, roof), tile) && !SProtoMan.Index(SProtoMan.Index(site.Site).Decals!.Value)
+                                .Layers.SelectMany(l => l.Decals).Any(d => d.Id == decal.Id))
+                            underRoof++;
+
+                        if (Math.Abs(tile.X) >= CFPlanetSystem.LandingRadius || Math.Abs(tile.Y) >= CFPlanetSystem.LandingRadius)
+                            continue;
+
+                        onPad++;
+                        if (!set.Contains(decal.Id))
+                            foreign.Add(decal.Id);
+                    }
+                }
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(onPad, Is.GreaterThan(20), $"{site.ID}'s landing pad is strewn with decals.");
+                    Assert.That(foreign, Is.Empty, $"{site.ID}'s pad has only its own decals: {string.Join(", ", foreign.Distinct().Take(5))}");
+                    Assert.That(underRoof, Is.Zero, $"{site.ID} lays none of its own under the site's roof.");
+                });
+
+                SEntMan.DeleteEntity(map);
             });
         }
     }
@@ -248,6 +318,58 @@ public sealed class CFAirshipVoyageTest : GameTest
         });
     }
 
+    /// <summary>
+    /// What used to happen: the map a ship crosses during a jump had no air, the open deck leaked into it, and the
+    /// crew suffocated on the way.
+    /// </summary>
+    [Test]
+    public async Task TheDeckKeepsItsAirDuringTheJump()
+    {
+        await QuickJumps();
+        await Server.WaitPost(() => Server.CfgMan.SetCVar(CCVars.FTLTravelTime, 10f));
+        var (navigator, airship, _) = await LoadAirship(sky: true);
+        await Pair.RunTicksSync(60);
+        await AssertDeckHasAir(airship, "before the jump");
+
+        await Server.WaitPost(() => Pick(navigator, "MeadowWarren"));
+        await TickUntil(() => SEntMan.HasComponent<FTLMapComponent>(SEntMan.GetComponent<TransformComponent>(airship).MapUid), 600);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.HasComponent<FTLMapComponent>(SEntMan.GetComponent<TransformComponent>(airship).MapUid),
+                "The airship is on the jump map."));
+
+        await Pair.RunSeconds(8);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.HasComponent<FTLMapComponent>(SEntMan.GetComponent<TransformComponent>(airship).MapUid),
+                "The airship is still jumping."));
+        await AssertDeckHasAir(airship, "during the jump");
+
+        await WaitFor(navigator, CFVoyage.Landed);
+        await Pair.RunTicksSync(60);
+        await AssertDeckHasAir(airship, "after landing");
+    }
+
+    private async Task AssertDeckHasAir(EntityUid airship, string when)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.TryGetComponent(airship, out GridAtmosphereComponent air), "The airship has its own air.");
+            var floor = 0;
+            var thin = new List<Vector2i>();
+            foreach (var (indices, tile) in air.Tiles)
+            {
+                if (tile.Air == null || tile.MapAtmosphere)
+                    continue;
+
+                floor++;
+                if (tile.Air.GetMoles(Gas.Oxygen) < 15f)
+                    thin.Add(indices);
+            }
+
+            Assert.That(floor, Is.GreaterThan(0), "The airship has a deck with air on it.");
+            Assert.That(thin, Is.Empty, $"Deck with too little oxygen {when}: {string.Join(" ", thin.Take(10))}");
+        });
+    }
+
     /// <summary>Setting down on a player-made planet map crushes whatever is anchored under the hull.</summary>
     [Test]
     public async Task LandingOnAPlayerMadeMapClearsTheSpot()
@@ -311,7 +433,7 @@ public sealed class CFAirshipVoyageTest : GameTest
             // Off the airship, on the ground of the adventure, then up one floor as stairs or a ladder would take it.
             var hull = SEntMan.GetComponent<TransformComponent>(airship);
             var ground = new EntityCoordinates(comp.Planet!.Value, SEntMan.System<SharedTransformSystem>().GetWorldPosition(hull) + new Vector2(0f, 20f));
-            climber = SEntMan.SpawnEntity("MobHuman", ground);
+            climber = SEntMan.SpawnAttachedTo("MobHuman", ground);
             Assert.That(zLevels.TryMove(climber, 1), "A creature on the ground can move up a floor.");
         });
 
@@ -446,7 +568,8 @@ public sealed class CFAirshipVoyageTest : GameTest
     }
 
     /// <summary>Loads the test airship on a new sky map. Returns its navigator, its grid and the map.</summary>
-    private async Task<(EntityUid Navigator, EntityUid Airship, EntityUid Home)> LoadAirship()
+    /// <param name="sky">The home map gets the sky world's air and void, as a real one has.</param>
+    private async Task<(EntityUid Navigator, EntityUid Airship, EntityUid Home)> LoadAirship(bool sky = false)
     {
         EntityUid navigator = default;
         EntityUid airship = default;
@@ -455,6 +578,9 @@ public sealed class CFAirshipVoyageTest : GameTest
         await Server.WaitPost(() =>
         {
             home = SEntMan.System<SharedMapSystem>().CreateMap(out var mapId);
+            if (sky)
+                SEntMan.System<CFOutdoorsSystem>().ApplySkyWorld(home);
+
             Assert.That(SEntMan.System<MapLoaderSystem>().TryLoadGrid(mapId, Ship, out var grid), $"Failed to load {Ship}");
             airship = grid!.Value;
 

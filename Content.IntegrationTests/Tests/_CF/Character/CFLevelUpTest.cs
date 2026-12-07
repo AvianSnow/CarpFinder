@@ -43,7 +43,7 @@ public sealed class CFLevelUpTest : GameTest
 
     private EntityUid Hero(CFCharacterBuildData build)
     {
-        var hero = SEntMan.SpawnEntity("CFLevelUpTestHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFLevelUpTestHero", _map.Local(0, 0));
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
         return hero;
     }

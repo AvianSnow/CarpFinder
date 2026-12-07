@@ -1,20 +1,27 @@
-# Witch hexes (Player Core). A hex is a spell whose cfSpell has the Hex trait: CFSpellSystem lets a caster cast one every
+# Witch hexes (Player Core). A hex is a spell whose action has CFHexSpell and whose cfSpell has the Hex trait: CFSpellSystem lets a caster cast one every
 # 6 seconds, and CFWitchSystem runs the familiar's gift when one is cast. Hex cantrips cost nothing. The rules sustain most
 # of these for up to a minute: here each simply lasts its minute.
+- type: entity
+  abstract: true
+  id: CFBaseHexCantrip
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    rank: 0
+  - type: CFHexSpell
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [ CFSpellTarget, CFBaseHexCantrip ]
   id: CFStokeTheHeart
   name: Stoke the Heart
   description: "A hex cantrip. A creature within 30 feet gets +2 status to damage rolls for a minute, and 1 more at levels 5 and 9. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: StokeTheHeart
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Allies
@@ -34,7 +41,7 @@
 - type: cfSpell
   id: StokeTheHeart
   name: Stoke the Heart
-  rank: 1
+  rank: 0
   traits: [Cantrip, Concentrate, Emotion, Hex]
   actionCost: One
   range: 30 feet
@@ -44,18 +51,15 @@
   heightened: "The bonus increases by 1 every 2 ranks."
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [ CFSpellTarget, CFBaseHexCantrip ]
   id: CFDiscernSecrets
   name: Discern Secrets
   description: "A hex cantrip. A creature within 30 feet gets +1 status to Perception and skill checks for a minute. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: DiscernSecrets
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Allies
@@ -75,7 +79,7 @@
 - type: cfSpell
   id: DiscernSecrets
   name: Discern Secrets
-  rank: 1
+  rank: 0
   traits: [Cantrip, Hex, Manipulate]
   actionCost: One
   range: 30 feet
@@ -84,18 +88,15 @@
   summary: "The target gains a +1 status bonus to Perception and skill checks. The free Recall Knowledge, Seek or Sense Motive is TBA."
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [ CFSpellTarget, CFBaseHexCantrip ]
   id: CFEvilEye
   name: Evil Eye
   description: "A hex cantrip. A creature within 30 feet rolls Will: sickened 1 for a minute on a failure, sickened 2 on a critical failure. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: EvilEye
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Enemies
@@ -117,7 +118,7 @@
 - type: cfSpell
   id: EvilEye
   name: Evil Eye
-  rank: 1
+  rank: 0
   traits: [Cantrip, Curse, Hex, Manipulate]
   actionCost: One
   range: 30 feet
@@ -127,18 +128,15 @@
   defense: Will
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [ CFSpellTarget, CFBaseHexCantrip ]
   id: CFClingingIce
   name: Clinging Ice
   description: "A hex cantrip. 1d4 cold to a creature within 30 feet, basic Reflex. On a failure it also loses 5 feet of Speed for a minute, 10 on a critical failure. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: ClingingIce
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Enemies
@@ -170,7 +168,7 @@
 - type: cfSpell
   id: ClingingIce
   name: Clinging Ice
-  rank: 1
+  rank: 0
   traits: [Cantrip, Cold, Hex, Manipulate]
   actionCost: One
   range: 30 feet
@@ -181,18 +179,15 @@
   heightened: "Damage increases by 1d4 per rank."
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [ CFSpellTarget, CFBaseHexCantrip ]
   id: CFNudgeFate
   name: Nudge Fate
   description: "A hex cantrip. For a minute, the next saving throw or skill check a creature within 30 feet would fail by 1 gets +1 status, once. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: NudgeFate
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Allies
@@ -205,7 +200,7 @@
 - type: cfSpell
   id: NudgeFate
   name: Nudge Fate
-  rank: 1
+  rank: 0
   traits: [Cantrip, Concentrate, Hex]
   actionCost: One
   range: 30 feet
@@ -214,18 +209,15 @@
   summary: "When the target fails a save or skill check that a +1 status bonus would improve, it gets that bonus, and the spell ends. Attack rolls are TBA."
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [ CFSpellTarget, CFBaseHexCantrip ]
   id: CFShroudOfNight
   name: Shroud of Night
   description: "A hex cantrip. A creature within 30 feet rolls Will. On a failure it is dazzled for a minute: everything is concealed to it. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: ShroudOfNight
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Enemies
@@ -245,7 +237,7 @@
 - type: cfSpell
   id: ShroudOfNight
   name: Shroud of Night
-  rank: 1
+  rank: 0
   traits: [Cantrip, Darkness, Hex, Manipulate]
   actionCost: One
   range: 30 feet
@@ -255,18 +247,15 @@
   defense: Will
 
 - type: entity
-  parent: CFSpellTarget
+  parent: [ CFSpellTarget, CFBaseHexCantrip ]
   id: CFWildingWord
   name: Wilding Word
   description: "A hex cantrip. A creature within 30 feet rolls Will. Unless it critically succeeds it takes -2 to attack rolls against you for a minute. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
-    group: Spell
-    spellRank: 0
     actions: 1
   - type: CFSpell
     spell: WildingWord
-    rank: 0
   - type: CFTargeting
     rangeFeet: 30
     filter: Enemies
@@ -287,7 +276,7 @@
 - type: cfSpell
   id: WildingWord
   name: Wilding Word
-  rank: 1
+  rank: 0
   traits: [Cantrip, Hex, Mental]
   actionCost: One
   range: 30 feet
@@ -327,6 +316,7 @@
       heightenFlat: 2
   - type: EntityTargetAction
     canTargetSelf: true
+  - type: CFHexSpell
 
 - type: cfSpell
   id: LifeBoost
@@ -387,6 +377,7 @@
       modeTraits: [ Aberration, Animal, Beast, Celestial, Construct, Dragon, Elemental, Fey, Fiend, Fungus, Monitor, Ooze, Plant, Undead ]
   - type: EntityTargetAction
     canTargetSelf: true
+  - type: CFHexSpell
 
 - type: cfSpell
   id: BloodWard
@@ -459,6 +450,7 @@
       stat: Will
       value: -1
       durationSeconds: 60
+  - type: CFHexSpell
 
 - type: cfSpell
   id: VeilOfDreams

@@ -3,7 +3,6 @@ using Content.Shared.CF.Shop;
 using Content.Shared.Clothing;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
-using Content.Shared.Roles;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Player;
@@ -20,7 +19,6 @@ public sealed class LoadoutCategoryTabController
     private readonly string _category;
 
     private HumanoidCharacterProfile? _profile;
-    private JobPrototype? _jobOverride;
     private ICommonSession? _session;
     private IPrototypeManager? _prototypes;
     private Action<HumanoidCharacterProfile>? _onChanged;
@@ -33,7 +31,6 @@ public sealed class LoadoutCategoryTabController
 
     public void Rebuild(
         HumanoidCharacterProfile? profile,
-        JobPrototype? jobOverride,
         ICommonSession? session,
         IDependencyCollection? collection,
         IPrototypeManager prototypes,
@@ -43,7 +40,6 @@ public sealed class LoadoutCategoryTabController
         _ = collection;
         _ = getProfile;
         _profile = profile;
-        _jobOverride = jobOverride;
         _session = session;
         _prototypes = prototypes;
         _onChanged = onChanged;
@@ -65,7 +61,7 @@ public sealed class LoadoutCategoryTabController
         if (_profile == null || _prototypes == null)
             return;
 
-        if (!CFBuilderRole.TryGet(_profile, _jobOverride, _session, _prototypes, out var roleProto, out var roleLoadout))
+        if (!CFBuilderRole.TryGet(_profile, _session, _prototypes, out var roleProto, out var roleLoadout))
         {
             _groups.AddChild(new Label
             {
@@ -101,7 +97,7 @@ public sealed class LoadoutCategoryTabController
                 if (!_prototypes.TryIndex(pick.Prototype, out var loadout))
                     continue;
 
-                _groups.AddChild(OwnedRow(roleProto.ID, group.ID, loadout));
+                _groups.AddChild(OwnedRow(group.ID, loadout));
             }
         }
 
@@ -122,7 +118,7 @@ public sealed class LoadoutCategoryTabController
         }
     }
 
-    private Control OwnedRow(string roleId, string groupId, LoadoutPrototype loadout)
+    private Control OwnedRow(string groupId, LoadoutPrototype loadout)
     {
         var row = new BoxContainer
         {
@@ -132,7 +128,7 @@ public sealed class LoadoutCategoryTabController
         };
 
         var name = IoCManager.Resolve<IEntityManager>().System<LoadoutSystem>().GetName(loadout);
-        var copies = CFCoins.CopiesOf(_profile!.CFBuild, roleId, loadout.ID);
+        var copies = CFCoins.CopiesOf(_profile!.CFBuild, loadout.ID);
         row.AddChild(new Label
         {
             Text = copies > 0 ? $"{name} x{copies + 1}" : name,
@@ -153,27 +149,27 @@ public sealed class LoadoutCategoryTabController
         };
         var id = loadout.ID;
         var capturedGroup = groupId;
-        sell.OnPressed += _ => Commit(roleId, id, capturedGroup);
+        sell.OnPressed += _ => Commit(id, capturedGroup);
         row.AddChild(sell);
         return row;
     }
 
-    private void Commit(string roleId, string loadoutId, string groupId)
+    private void Commit(string loadoutId, string groupId)
     {
         if (_profile == null || _prototypes == null || _onChanged == null)
             return;
 
         // Spare copies are sold first, and the last one is the loadout itself.
-        var copies = CFCoins.CopiesOf(_profile.CFBuild, roleId, loadoutId);
+        var copies = CFCoins.CopiesOf(_profile.CFBuild, loadoutId);
         if (copies > 0)
         {
             var build = _profile.CFBuild.Clone();
-            CFCoins.SetCopies(build, roleId, loadoutId, copies - 1);
+            CFCoins.SetCopies(build, loadoutId, copies - 1);
             _onChanged(_profile.WithCFBuild(build));
             return;
         }
 
-        if (!CFBuilderRole.TryGet(_profile, _jobOverride, _session, _prototypes, out _, out var roleLoadout))
+        if (!CFBuilderRole.TryGet(_profile, _session, _prototypes, out _, out var roleLoadout))
             return;
 
         if (!roleLoadout.RemoveLoadout(groupId, loadoutId, _prototypes))

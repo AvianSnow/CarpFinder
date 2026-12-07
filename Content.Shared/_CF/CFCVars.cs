@@ -6,6 +6,13 @@ namespace Content.Shared.CF;
 [CVarDefs]
 public sealed partial class CFCVars : CVars
 {
+    /// <summary>
+    /// GM Core's Free Archetype variant: every character gets a feat slot at levels 2 and 4 that only takes archetype
+    /// feats. Clients read it too, to draw the Level Up tab.
+    /// </summary>
+    public static readonly CVarDef<bool> FreeArchetype =
+        CVarDef.Create("cf.free_archetype", true, CVar.SERVER | CVar.REPLICATED);
+
     /// <summary>A character needs an ancestry, background, class and job before it can ready up or join.</summary>
     public static readonly CVarDef<bool> RequireCompleteCharacter =
         CVarDef.Create("cf.require_complete_character", true, CVar.SERVERONLY);

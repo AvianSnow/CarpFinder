@@ -1,0 +1,73 @@
+# The cliff face round a floating island. CFIslandCliffsSystem sets these round any grid with CFIslandCliffs as it is
+# map initialised, so mappers do not place them. Each stands on the island tile at the edge and its sprite is offset one
+# tile out, over the sky, where there is no floor to stand on: the offset turns with the piece. Only for show, with no
+# physics, so it blocks nothing and is not clicked.
+# The sprite is CP14's dirt cliff, by Jaraten, CC-BY-SA-4.0, in Textures/_CP14.
+
+- type: entity
+  id: CFIslandCliff
+  name: cliff
+  description: The edge of the island, and a long way down.
+  suffix: Island edge
+  categories: [ ForkFiltered ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  # Unrotated: the island is to the north, and the face hangs over the sky tile south of it.
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: _CP14/Structures/Fences/cliff_dirt.rsi
+    state: cliff
+    offset: 0,-1
+  - type: Icon
+    sprite: _CP14/Structures/Fences/cliff_dirt.rsi
+    state: cliff
+
+- type: entity
+  parent: CFIslandCliff
+  id: CFIslandCliffOuterCorner
+  suffix: Island outer corner
+  components:
+  # Unrotated: the island is to the north-west, so it draws on the sky tile south-east of it.
+  - type: Sprite
+    state: corner
+    offset: 1,-1
+  - type: Icon
+    state: corner
+
+- type: entity
+  parent: CFIslandCliff
+  id: CFIslandCliffInnerCorner
+  suffix: Island inner corner
+  components:
+  # Unrotated: the island is to the south and east, and it stands on the tile to the south.
+  - type: Sprite
+    state: smallcorner
+    offset: 0,1
+  - type: Icon
+    state: smallcorner
+
+# The same pieces round a raised patch of earth on a cave's stone floor (patchCliff on a CFCaveGenerator), laid by
+# the cave's shaper. They stand on the earth and draw on the floor below it, and only look like a step.
+- type: entity
+  parent: CFIslandCliff
+  id: CFEarthBank
+  name: earth bank
+  description: A step up onto packed earth.
+  suffix: Cave patch edge
+
+- type: entity
+  parent: CFIslandCliffOuterCorner
+  id: CFEarthBankOuterCorner
+  name: earth bank
+  description: A step up onto packed earth.
+  suffix: Cave patch outer corner
+
+- type: entity
+  parent: CFIslandCliffInnerCorner
+  id: CFEarthBankInnerCorner
+  name: earth bank
+  description: A step up onto packed earth.
+  suffix: Cave patch inner corner

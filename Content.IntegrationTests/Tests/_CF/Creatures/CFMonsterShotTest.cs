@@ -71,6 +71,8 @@ public sealed class CFMonsterShotTest : GameTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
   - type: ActionGrant
     actions:
     - CFMonsterShotTestTongue
@@ -89,6 +91,8 @@ public sealed class CFMonsterShotTest : GameTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
   - type: ActionGrant
     actions:
     - CFMonsterShotTestWeb
@@ -105,7 +109,9 @@ public sealed class CFMonsterShotTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
@@ -121,8 +127,8 @@ public sealed class CFMonsterShotTest : GameTest
         var prey = default(EntityUid);
         await Server.WaitAssertion(() =>
         {
-            spinner = SEntMan.SpawnEntity("CFMonsterShotTestSpinner", _map.Local(0, 0));
-            prey = SEntMan.SpawnEntity("CFMonsterShotTestPrey", _map.Local(4, 0));
+            spinner = SEntMan.SpawnAttachedTo("CFMonsterShotTestSpinner", _map.Local(0, 0));
+            prey = SEntMan.SpawnAttachedTo("CFMonsterShotTestPrey", _map.Local(4, 0));
         });
 
         // The action is granted as the creature appears.
@@ -174,9 +180,9 @@ public sealed class CFMonsterShotTest : GameTest
         var far = default(EntityUid);
         await Server.WaitAssertion(() =>
         {
-            spinner = SEntMan.SpawnEntity("CFMonsterShotTestSpinner", _map.Local(0, 0));
-            near = SEntMan.SpawnEntity("CFMonsterShotTestPrey", _map.Local(1, 0));
-            far = SEntMan.SpawnEntity("CFMonsterShotTestPrey", _map.Local(7, 1));
+            spinner = SEntMan.SpawnAttachedTo("CFMonsterShotTestSpinner", _map.Local(0, 0));
+            near = SEntMan.SpawnAttachedTo("CFMonsterShotTestPrey", _map.Local(1, 0));
+            far = SEntMan.SpawnAttachedTo("CFMonsterShotTestPrey", _map.Local(7, 1));
         });
 
         await Pair.RunTicksSync(5);
@@ -196,8 +202,8 @@ public sealed class CFMonsterShotTest : GameTest
         var prey = default(EntityUid);
         await Server.WaitAssertion(() =>
         {
-            frog = SEntMan.SpawnEntity("CFMonsterShotTestFrog", _map.Local(0, 0));
-            prey = SEntMan.SpawnEntity("CFMonsterShotTestPrey", _map.Local(2, 0));
+            frog = SEntMan.SpawnAttachedTo("CFMonsterShotTestFrog", _map.Local(0, 0));
+            prey = SEntMan.SpawnAttachedTo("CFMonsterShotTestPrey", _map.Local(2, 0));
         });
 
         await Pair.RunTicksSync(5);

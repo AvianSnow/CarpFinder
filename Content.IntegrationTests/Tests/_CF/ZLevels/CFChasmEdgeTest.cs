@@ -47,7 +47,7 @@ public sealed class CFChasmEdgeTest : GameTest
 
     private Entity<CFChasmEdgeComponent> Chasm()
     {
-        var chasm = SEntMan.SpawnEntity("FloorChasmEntity", _map.Local(0, 0));
+        var chasm = SEntMan.SpawnAttachedTo("FloorChasmEntity", _map.Local(0, 0));
         var edge = SEntMan.GetComponent<CFChasmEdgeComponent>(chasm);
         edge.Grace = TimeSpan.FromSeconds(1);
         return (chasm, edge);
@@ -68,7 +68,7 @@ public sealed class CFChasmEdgeTest : GameTest
     private EntityUid Human(float x, float y, int dexterity)
     {
         var local = _map.Local(0, 0);
-        var mob = SEntMan.SpawnEntity("CFChasmTestHuman", local.Offset(new System.Numerics.Vector2(x, y)));
+        var mob = SEntMan.SpawnAttachedTo("CFChasmTestHuman", local.Offset(new System.Numerics.Vector2(x, y)));
         SEntMan.GetComponent<CFAbilityScoreComponent>(mob).AbilityModifiers[CFAbility.Dexterity] = dexterity;
         // With no class, a save is the Commoner's unless it is printed, as a monster's is.
         SEntMan.GetComponent<CFCombatantComponent>(mob).PrintedReflex = dexterity;
@@ -107,6 +107,29 @@ public sealed class CFChasmEdgeTest : GameTest
             Assert.That(Fell(mob), Is.False, "Stock dropped anything whose body touched the chasm at all.");
             Assert.That(Slipping(mob), Is.False);
             Assert.That(SEntMan.System<SharedGravitySystem>().IsWeightless(mob), Is.False);
+        });
+    }
+
+    /// <summary>The cave generator's plank bridge carries a creature over the chasm: nobody slips on it.</summary>
+    [Test]
+    public async Task ABridgeOverTheChasmIsSafe()
+    {
+        await Setup();
+        EntityUid mob = default;
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.SpawnAttachedTo("CFBridgeWooden", _map.Local(0, 0));
+            // Its centre is right over the chasm, on the bridge.
+            mob = Human(0f, 0f, dexterity: -30);
+        });
+
+        await Seconds(3);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Fell(mob), Is.False);
+            Assert.That(Slipping(mob), Is.False);
         });
     }
 

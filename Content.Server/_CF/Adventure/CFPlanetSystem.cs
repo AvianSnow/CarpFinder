@@ -1,9 +1,12 @@
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.Server.CF.Outdoors;
 using Content.Server.CF.ZLevels.Core;
 using Content.Server.Parallax;
 using Content.Shared.CF.Adventure;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Maps;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
@@ -23,7 +26,7 @@ namespace Content.Server.CF.Adventure;
 public sealed partial class CFPlanetSystem : EntitySystem
 {
     /// <summary>The radius of the cleared landing pad, in tiles. The airship lands at its middle.</summary>
-    public const int LandingRadius = 24;
+    public const int LandingRadius = 15;
 
     /// <summary>What a random adventure puts at its deepest point.</summary>
     public static readonly EntProtoId DungeonCore = "CFDungeonCore";
@@ -48,6 +51,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFZLevelsSystem _zLevels = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private SharedRoofSystem _roof = default!;
 
     /// <summary>
     /// Loads a player-made adventure's map. On a map whose ground is the map itself (a planet), the airship lands at
@@ -204,7 +208,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
         var crushed = new List<EntityUid>();
         foreach (var index in under)
         {
-            var anchored = _maps.GetAnchoredEntitiesEnumerator(map, ground, index);
+            var anchored = _maps.GetAnchoredEntities(map, ground, index);
             while (anchored.MoveNext(out var uid))
             {
                 crushed.Add(uid.Value);
@@ -217,8 +221,16 @@ public sealed partial class CFPlanetSystem : EntitySystem
         }
     }
 
-    /// <summary>Builds the planet on a new map. Returns null, with the map deleted, if its site came out too small.</summary>
-    public async Task<CFPlanet?> Generate(CFPlanetSitePrototype planet, int level, int partySize, int seed)
+    /// <summary>
+    /// Builds the planet on a new map, with the planet's own site, or <paramref name="siteId"/> in its place.
+    /// Returns null, with the map deleted, if its site came out too small.
+    /// </summary>
+    public async Task<CFPlanet?> Generate(
+        CFPlanetSitePrototype planet,
+        int level,
+        int partySize,
+        int seed,
+        ProtoId<CFAdventureSitePrototype>? siteId = null)
     {
         var map = _maps.CreateMap(out _);
         _meta.SetEntityName(map, Loc.GetString(planet.Name));
@@ -228,11 +240,13 @@ public sealed partial class CFPlanetSystem : EntitySystem
         _biome.EnsurePlanet(map, _prototypes.Index(planet.Biome), seed, mapLight: planet.Light);
         var grid = Comp<MapGridComponent>(map);
 
-        Reserve(map, grid, Box2.CenteredAround(Vector2.Zero, new Vector2(LandingRadius * 2)));
+        // Everything reserved is kept clear of the biome's plants, rocks and decals, so it is strewn with decals later.
+        var cleared = new HashSet<Vector2i>();
+        Reserve(map, grid, Box2.CenteredAround(Vector2.Zero, new Vector2(LandingRadius * 2)), cleared);
 
         var direction = new Angle(_random.NextDouble() * Math.Tau).ToVec();
         var middle = (direction * planet.SiteDistance).Floored();
-        var site = _prototypes.Index(planet.Site);
+        var site = _prototypes.Index(siteId ?? planet.Site);
         var layout = await _sites.GenerateOn(site, (map, grid), middle, Vector2i.Zero, level, partySize, seed);
 
         if (TerminatingOrDeleted(map))
@@ -246,8 +260,18 @@ public sealed partial class CFPlanetSystem : EntitySystem
 
         // The biome spawns its plants and rocks on any tile not marked as changed, floor or not.
         // Mark the whole site, and a road from the pad to the entrance, so nothing grows in the way.
-        Reserve(map, grid, new Box2(built.Bounds.Left, built.Bounds.Bottom, built.Bounds.Right, built.Bounds.Top));
-        ClearPath(map, grid, Vector2.Zero, built.Entrance);
+        // A site in parts (a mega dungeon) keeps only its parts and the ways between them clear, not the ground between.
+        foreach (var part in built.Areas ?? new List<Box2i> { built.Bounds })
+        {
+            Reserve(map, grid, new Box2(part.Left, part.Bottom, part.Right, part.Top), cleared);
+        }
+
+        ClearPath(map, grid, Vector2.Zero, built.Entrance, cleared);
+
+        var ownDecals = built.Decorated
+            ?? (!site.Roofed && site.Decals != null ? new List<Box2i> { built.Bounds } : new List<Box2i>());
+        if (planet.Decals is { } decals)
+            _sites.Decorate((map, grid), decals, Bare((map, grid), cleared, ownDecals), seed + 2);
 
         // The goal: break it at the end of the dungeon for the adventure's XP.
         SpawnAtPosition(DungeonCore, _maps.GridTileToLocal(map, grid, built.Deepest));
@@ -259,16 +283,39 @@ public sealed partial class CFPlanetSystem : EntitySystem
             _maps.GridTileToLocal(map, grid, built.Deepest));
     }
 
-    private void Reserve(EntityUid map, MapGridComponent grid, Box2 area)
+    private void Reserve(EntityUid map, MapGridComponent grid, Box2 area, HashSet<Vector2i> cleared)
     {
         _biome.ReserveTiles(map, area, new List<(Vector2i, Tile)>(), mapGrid: grid);
+        foreach (var tile in _maps.GetLocalTilesIntersecting(map, grid, area, false))
+        {
+            cleared.Add(tile.GridIndices);
+        }
+    }
+
+    /// <summary>
+    /// The ground kept clear that nothing else decorates: not under a site's roof, and not inside a site that is open
+    /// to the sky and strews its own decals over itself (<paramref name="ownDecals"/>).
+    /// </summary>
+    private IEnumerable<Vector2i> Bare(Entity<MapGridComponent> grid, HashSet<Vector2i> cleared, List<Box2i> ownDecals)
+    {
+        TryComp(grid, out RoofComponent? roof);
+        foreach (var tile in cleared)
+        {
+            if (roof != null && _roof.IsRooved((grid, grid.Comp, roof), tile))
+                continue;
+
+            if (ownDecals.Any(box => box.Contains(tile)))
+                continue;
+
+            yield return tile;
+        }
     }
 
     /// <summary>
     /// Lays a cobblestone road from <paramref name="from"/>, where the airship lands, to the tile <paramref name="to"/>,
     /// the site's entrance, so the party can follow it. The ground either side is reserved too, so nothing grows on it.
     /// </summary>
-    private void ClearPath(EntityUid map, MapGridComponent grid, Vector2 from, Vector2i to)
+    private void ClearPath(EntityUid map, MapGridComponent grid, Vector2 from, Vector2i to, HashSet<Vector2i> cleared)
     {
         var end = new Vector2(to.X + 0.5f, to.Y + 0.5f);
         var steps = (int) MathF.Ceiling((end - from).Length());
@@ -276,7 +323,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
         for (var i = 0; i <= steps; i++)
         {
             var point = Vector2.Lerp(from, end, i / (float) Math.Max(1, steps));
-            Reserve(map, grid, Box2.CenteredAround(point, new Vector2(PathHalfWidth * 2)));
+            Reserve(map, grid, Box2.CenteredAround(point, new Vector2(PathHalfWidth * 2)), cleared);
 
             var centre = new Vector2i((int) MathF.Floor(point.X), (int) MathF.Floor(point.Y));
             for (var x = -RoadHalfWidth; x <= RoadHalfWidth; x++)

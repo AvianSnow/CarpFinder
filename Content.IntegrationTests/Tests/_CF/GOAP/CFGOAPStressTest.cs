@@ -67,7 +67,9 @@ public sealed class CFGOAPStressTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     public enum Mode
@@ -160,7 +162,7 @@ public sealed class CFGOAPStressTest : GameTest
                 {
                     var tile = free[random.Next(free.Count)];
                     heroTiles.Add(tile);
-                    heroes.Add(entities.SpawnEntity("CFStressTestHero", Centre(grid, tile)));
+                    heroes.Add(entities.SpawnAttachedTo("CFStressTestHero", Centre(grid, tile)));
                 }
             }
 
@@ -172,7 +174,7 @@ public sealed class CFGOAPStressTest : GameTest
                 var options = fight
                     ? free.Where(t => Near(t, heroTiles[i % Heroes])).ToList()
                     : free;
-                var mob = entities.SpawnEntity("CFStressTestKobold", Centre(grid, options[random.Next(options.Count)]));
+                var mob = entities.SpawnAttachedTo("CFStressTestKobold", Centre(grid, options[random.Next(options.Count)]));
                 if (stock)
                     CFStockAi.MakeStock(entities, mob);
 

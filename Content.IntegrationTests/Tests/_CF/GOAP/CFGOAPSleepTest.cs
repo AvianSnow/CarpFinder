@@ -41,6 +41,8 @@ public sealed class CFGOAPSleepTest : GameTest
   - type: CFCombatOptions
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: MobHuman
@@ -54,7 +56,9 @@ public sealed class CFGOAPSleepTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 ";
 
     private CFDevMap _map = default!;
@@ -77,7 +81,7 @@ public sealed class CFGOAPSleepTest : GameTest
             // With NPCs off nothing thinks, so nobody moves and only the sleep system touches whether it is awake.
             // With them on, the brain really runs, so the test can see whether it picks up again after waking.
             Server.CfgMan.SetCVar(CCVars.NPCEnabled, npcs);
-            _boss = SEntMan.SpawnEntity("CFGOAPSleepTestBoss", _map.Local(0, 0));
+            _boss = SEntMan.SpawnAttachedTo("CFGOAPSleepTestBoss", _map.Local(0, 0));
             var goap = SEntMan.GetComponent<CFGOAPComponent>(_boss);
             goap.WakeFeet = 10f;
             goap.SleepDelay = TimeSpan.FromSeconds(sleepSeconds);
@@ -86,11 +90,11 @@ public sealed class CFGOAPSleepTest : GameTest
                 // Only walking and swinging, so a Demoralize from across the room does not stand in for a fight.
                 goap.Actions.Remove("Demoralize");
                 goap.Actions.Remove("Feint");
-                var sword = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
+                var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
                 Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(_boss, sword, checkActionBlocker: false));
             }
 
-            _hero = SEntMan.SpawnEntity("CFGOAPSleepTestHero", _map.Local(heroX, 0));
+            _hero = SEntMan.SpawnAttachedTo("CFGOAPSleepTestHero", _map.Local(heroX, 0));
             Server.PlayerMan.SetAttachedEntity(Pair.Player!, _hero);
 
             // With the brain running, a hero it could see would keep it awake. It starts as a friend and turns
@@ -109,7 +113,7 @@ public sealed class CFGOAPSleepTest : GameTest
 
     private async Task TurnHostile()
     {
-        await Server.WaitPost(() => SetFaction("Alpha"));
+        await Server.WaitPost(() => SetFaction("Neutral"));
     }
 
     private sealed record Brain(bool Awake, string Goal, int HeroHp, string Facts);

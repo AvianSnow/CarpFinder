@@ -52,7 +52,9 @@ public sealed class CFPsychicTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFPsychicSage
@@ -68,6 +70,8 @@ public sealed class CFPsychicTest : GameTest
       Charisma: 0
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 # Cold does nothing to it, so only the Oscillating Wave's fire turn hurts.
 - type: entity
@@ -92,7 +96,7 @@ public sealed class CFPsychicTest : GameTest
 
     private CFBonusSystem Bonuses => SEntMan.System<CFBonusSystem>();
 
-    private EntityUid Spawn(string id = "CFPsychicSage", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFPsychicSage", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private EntityUid Psychic(params string[] minds)
     {
@@ -154,7 +158,7 @@ public sealed class CFPsychicTest : GameTest
 
             will = Bonuses.Total(ally, CFBonusStat.Will, traits: new() { "Emotion" });
             frightened = SEntMan.GetComponent<CFConditionComponent>(ally).Frightened;
-            focus = SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusSpent;
+            focus = SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusSpent;
         });
 
         Assert.Multiple(() =>
@@ -187,7 +191,7 @@ public sealed class CFPsychicTest : GameTest
             // Intelligence 40: the save fails, so the beacon lands. The flat check to target a concealed creature can miss.
             for (var i = 0; i < 10 && !Psi.IsBeaconed(foe); i++)
             {
-                SEntMan.GetComponent<CFSpellbookComponent>(hero).FocusSpent = 0;
+                SEntMan.GetComponent<CFFocusPoolComponent>(hero).FocusSpent = 0;
                 Arm(hero, "CFActAmpHomingBeacon");
                 Psi.NoteCast(hero, daze);
                 variant = Psi.FeatAmp(daze);

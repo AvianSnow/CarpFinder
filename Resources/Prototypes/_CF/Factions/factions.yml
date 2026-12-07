@@ -1,62 +1,32 @@
-# Adventure companies are a party with their own members and with each other. Players fight each other only
-# when both turn PvP on (`pvp` command, CFPvpComponent), whatever their factions say.
-# Neutral creatures do not hunt each other or the companies. Attacks against neutral creatures are still allowed.
-
-- type: cfFaction
-  id: Alpha
-  name: cf-faction-alpha
-  jobs:
-  - CFAlpha
-  party:
-  - Beta
-  - Charlie
-  - Delta
-
-- type: cfFaction
-  id: Beta
-  name: cf-faction-beta
-  jobs:
-  - CFBeta
-  party:
-  - Alpha
-  - Charlie
-  - Delta
-
-- type: cfFaction
-  id: Charlie
-  name: cf-faction-charlie
-  jobs:
-  - CFCharlie
-  party:
-  - Alpha
-  - Beta
-  - Delta
-
-- type: cfFaction
-  id: Delta
-  name: cf-faction-delta
-  jobs:
-  - CFDelta
-  party:
-  - Alpha
-  - Beta
-  - Charlie
-
-# Wild creatures. They hunt every adventure company and leave each other alone.
-- type: cfFaction
-  id: Monster
-  name: cf-faction-monster
-  opposition:
-  - Alpha
-  - Beta
-  - Charlie
-  - Delta
-
+# Everyone starts Neutral: any job not listed under another faction. Two Neutral creatures may hurt each other
+# unless they share a party (CFPartyComponent), which is the only protection between players.
 - type: cfFaction
   id: Neutral
   name: cf-faction-neutral
   same: Neutral
+
+# Wild creatures. They hunt everyone who is Neutral, leave each other alone, and side with Villains.
+- type: cfFaction
+  id: Monster
+  name: cf-faction-monster
+  opposition:
+  - Neutral
+  party:
+  - Villain
+
+# The antagonist job. Hostile to everyone who is Neutral, and monsters leave it alone.
+- type: cfFaction
+  id: Villain
+  name: cf-faction-villain
   jobs:
-  - CFMerchant
-  - CFArcaneResearcher
-  - CFArcaneArtificer
+  - CFVillain
+  opposition:
+  - Neutral
+  party:
+  - Monster
+
+# Things nobody hunts, such as the training dummy. It can still be struck.
+- type: cfFaction
+  id: Bystander
+  name: cf-faction-bystander
+  same: Neutral

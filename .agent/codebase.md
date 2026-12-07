@@ -35,7 +35,8 @@ Everything below is under `Content.Shared/_CF/`.
 | `Companions/` | Pet data and math. The AI is server-side. | `CFPetMath` |
 | `DamageTypes/` | `cfDamageType` and its link to SS14 damage | `CFDamageTypes` |
 | `Effects/` | Target, roll a check, apply effects. Bonuses and resistances. | `CFEffectSystem`, `CFBonusSystem` |
-| `Factions/` | Party, Opposition, Neutral. Player characters fight each other only when both have PvP on (`CFPvpComponent`, the `pvp` command) | `CFFactionSystem` |
+| `Factions/` | Party, Opposition, Neutral. Everyone is Neutral but monsters and Villains, and two Neutral players can fight unless they share a party | `CFFactionSystem` |
+| `Party/` | The party a creature is in: the only protection between players, shared XP, and what a companion inherits from its owner. Every Adventurer is in one until the party menu is built | `CFPartySystem`, `CFPartyComponent` |
 | `Hazards/` | Traps: noticing, triggering, disabling, and creatures that build them | `CFHazardSystem`, `CFTrapLayerSystem` |
 | `Items/` | Item level, rarity, Bulk, encumbrance (a holstered weapon or shield counts half), drawing a carried consumable to a free hand (no longer on the HUD) | `CFEncumbranceSystem`, `CFQuickItemSystem` |
 | `Detection/` | Remaster Hide, Sneak, Seek and Create a Diversion. Each creature's view of a sneaker. The drawing is client-side. Keener senses for Seek and flat checks are `CFSeekSense`. | `CFStealthSystem`, `CFStealthComponent` |
@@ -49,13 +50,14 @@ Everything below is under `Content.Shared/_CF/`.
 | `Gathering/` | Chopping and mining with no attack roll: `CFWorkTool` on the hatchet, battle axe and pick, `CFWorkable` on trees, rocks, cave walls and ore veins. Breaking any object, by tool or by Strikes, goes through `CFObjectBreakSystem` in `Combat/`, which the server answers by walking the object's damage thresholds from the lowest up | `CFToolWorkSystem`, `CFObjectBreakSystem` |
 | `Farming/` | Plant, seed and harvest data. The logic is server-side. | `CFFarmingSystem` |
 | `Cooking/` | The mortar, mixing flour into water, pots and pans that cook a dish from what is in them, serving it, and barrels that brew. A fire heats what is on it from `Content.Server/_CF/Temperature/CFFireHeaterSystem`; clicking the fire with food or a pot sets it on top (`CFCookingSurfaceSystem`), and an empty mug on a tap fills (`CFTapSystem`). | `CFSharedCookerSystem`, `CFFermenterSystem`, `CFMortarSystem` |
-| `Adventure/` | Site prototypes, encounter and treasure tables. Generation is server-side. | `CFEncounterRules`, `CFAdventureSiteSystem` |
+| `Adventure/` | Airship voyages, planets, and generated sites: caves, dungeons, crypts, villages and forests. The layouts are pure shapers under `Generation/`, built on a map by `Content.Server/_CF/Adventure/CFAdventureSiteSystem`. Room kinds (`siteRoom`), decals (`siteDecals`), encounter budgets and treasure crates. See `adventures.md` | `CFAdventureSiteSystem`, `CFPlanetSystem`, `CFSiteShape`, `CFRoomDresser`, `CFEncounterRules` |
 | `Languages/` | What a creature speaks and understands, and what it sounds like otherwise. Chat asks per listener, and a speaker always understands itself. The language menu is client-side, after Starlight's. | `CFLanguageSystem`, `CFLanguageRules` |
 | `Magic/` | Light, Detect Magic, Read Aura, and what counts as magical | `CFMagicSenseSystem` |
 | `Scene/` | DM narration and player-started skill checks. The logic is server-side. | `CFSceneSystem` |
-| `ZLevels/` | CrystallEdge's z-levels, ported with eshhhed's permission: a stack of maps drawn one over another, vertical physics (`CFZPhysics`) that falls through empty tiles, look up, flight, wall ladders, roofs and weather by level, speech heard a level away. The Player Core fall damage, our stairs and ladders, and chasm edges are ours. See `zlevels.md`. | `CFSharedZLevelsSystem`, `CFZLevelDamageSystem`, `CFFallRules`, `CFChasmEdgeSystem` |
+| `ZLevels/` | CrystallEdge's z-levels, ported with eshhhed's permission: a stack of maps drawn one over another, vertical physics (`CFZPhysics`) that falls through empty tiles, look up, flight, wall ladders, roofs and weather by level, speech heard a level away. The Player Core fall damage, our stairs and ladders, chasm edges and the void under the open sky are ours. See `zlevels.md`. | `CFSharedZLevelsSystem`, `CFZLevelDamageSystem`, `CFFallRules`, `CFChasmEdgeSystem`, `CFVoidSystem` |
 | `Crafting/` | Recipes with a category, formulas and the handbook per category, Craft DCs. The workbench logic is server-side. | `CFCraftingRules`, `CFWorkbenchSystem` |
 | `Preferences/` | The build stored on `HumanoidCharacterProfile` | `CFCharacterBuildData` |
+| `Quests/` | Fetch quests on a quest board (`CFQuestBoard`): the `quest` prototype, the board's posted quests and its window's messages. Taking, printing the paper, handing in and paying are server-side in `Content.Server/_CF/Quests/CFQuestBoardSystem`, after stock's cargo bounty console | `CFQuestPrototype`, `CFQuestBoardComponent` |
 | `Shop/` | Coins, prices, the wallet, the merchant's counter and the guild pallets. Selling and coin logic are server-side. | `CFCoins`, `CFWalletSystem`, `CFMerchantSystem`, `CFCoinSystem` |
 | `Spells/` | Paying for a cast, prepared charges, spellshapes, Prestidigitation | `CFSpellSystem`, `CFPreparedSpells`, `CFSpellshapeSystem` |
 | `Traits/` | `cfTrait` prototypes and `CFTrait` | `CFTraitPrototype` |
@@ -157,6 +159,8 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Sleep button on the alerts panel, the column on the right with the temperature and pressure icons, shown while buckled to a bed | Long rest: full hit points, spell slots and focus. Refused with an enemy close by, and once per 15 minutes. Asleep, the button is Wake. The stock Sleep and Wake actions are kept off the hotbar | `CFRestAlertSystem`, `CFLongRestSystem` |
 | Look up button on the same panel, shown when there is a level above | The level above is drawn where its floor is open or transparent. Click again to look back down. Ghosts, which have no alerts panel, keep the `CFActionToggleLookUp` action | `CFSharedZLevelsSystem.RefreshLookAlert` |
 | Speech bubble button on the top bar | The language menu: choose which language you speak (free). It has no key | `CFLanguageMenuUIController`, `CFLanguageSystem` |
+| Click a quest board with an empty hand | Its window: Take a quest (the paper goes to a free hand), Print again, Give up | `CFQuestBoardSystem.TryTake` |
+| Click a quest board with an item, or right-click it with the item: Hand in for a quest | Counts the item, part of a stack, or what a sack holds toward the quests the user's party took there. The last of a quest pays its coins and XP | `CFQuestBoardSystem.TryHandIn` |
 | Examine tab, information icon | Recall Knowledge (1 action) | `CFManeuverSystem.TryRecall` |
 | Use in hand (Z), melee weapon, as a Swashbuckler who knows more than one finisher | The weapon is set to the next finisher (free). The hand status shows which. A shield still raises, and a weapon with `CFDamageMode` still changes type | `CFFinisherSystem.Next` |
 | Alt+Z with a melee weapon, with panache | The finisher the weapon is set to, at the enemy being aimed at. Confident Finisher until it is switched | `CFFinisherSystem.TryUse` |
@@ -248,11 +252,13 @@ All edits carry `// CarpFinder` markers, so `grep -rn CarpFinder Content.Client 
 
 | Area | Files | Why |
 |---|---|---|
-| Spell targeting | `Content.Client/Actions/ActionsSystem.cs`, `Outline/TargetOutlineSystem.cs` | Click the outlined creature; do not outline through walls or past 90 feet |
+| Spell targeting | `Content.Client/Actions/ActionsSystem.cs`, `Outline/TargetOutlineSystem.cs`, `UserInterface/Systems/Actions/ActionUIController.cs` | Click the outlined creature; do not outline through walls or past 90 feet; do not outline or pick a creature the spell cannot be cast on, such as a party member under a harmful spell (`CFEffectTargetingSystem.Allowed`) |
+| Loadouts | `Content.Shared/Station/Systems/StationSpawningSystem.cs`, `Content.Client/Lobby/UI/ProfileEditorControls/ProfilePreviewSpriteView.Humanoid.cs`, `Content.Shared/Preferences/HumanoidCharacterProfile.cs` | Every CF job shares one role loadout (`CFLoadouts.RoleFor`), and an old profile is migrated to it |
 | Spell requests | `Content.Shared/Actions/ActionEvents.cs`, `SharedActionsSystem.cs` | Bolt count and mode on the perform request |
 | Radial wheel and hotbar | `SimpleRadialMenu.xaml.cs`, `ActionUIController.cs` (also the number keys on deck tabs), `ActionButtonContainer.cs`, `EmotesUIController.cs`, `HandsUIController.cs` | The CF wheel and action HUD: the deck's buttons and lock, greying a spent spell, the item status panels (each hand's panel only follows that hand) |
 | Game screens | `DefaultGameScreen.xaml(.cs)`, `SeparatedChatGameScreen.xaml(.cs)` | Puts `CFGameHud` bottom centre and lifts the bag windows above it |
 | Hotbar | `Resources/Prototypes/Actions/types.yml` | `ActionSleep` and `ActionWake` have `autoPopulate: false`: they are buttons on the alerts panel (`CFRestAlertSystem`), and the hotbar is already full |
+| Premade heroes | `Content.Client/Lobby/UI/CharacterSetupGui.xaml.cs` | A "Premade heroes..." button under the character list (`CFPremadeHeroButton`) adds a ready-made hero as a new slot |
 | Joining a round | `Content.Server/GameTicking/ServerGameTicker.Lobby.cs`, `ServerGameTicker.Spawning.cs` | An unfinished character cannot ready up or spawn |
 | Respawn | `Content.Server/GameTicking/Commands/RespawnCommand.cs`, `Resources/engineCommandPerms.yml` | Anyone can `respawn` themselves back to the lobby for a new character. Only a moderator can name someone else. The old body drops everything it carried and is deleted, which gives its job slot back. Bodies are also found by player (`CFPlayerBodyComponent.User`) |
 | Language menu | `Content.Client/UserInterface/Systems/MenuBar/Widgets/GameTopMenuBar.xaml`, `GameTopMenuBarUIController.cs` | A speech bubble button on the top bar opens `CFLanguageMenuWindow` |
@@ -264,7 +270,7 @@ All edits carry `// CarpFinder` markers, so `grep -rn CarpFinder Content.Client 
 | Characters | `HumanoidCharacterProfile.cs`, `HumanoidVisualLayers.cs` | The PF2e build; pelvis layer for split bodies |
 | NPCs | `Content.Server/NPC/Systems/NPCUtilitySystem.cs` | Faction hostility |
 | Temperature | `TemperatureSystem.cs`, `SharedTemperatureSystem.cs` | Cooking heats the surface first |
-| Air | `Content.Server/Atmos/EntitySystems/AtmosphereSystem.Processing.cs` | Floor saved with the sky's unchanging air gets air of its own, or a wall on it stops a Debug server |
+| Air | `Content.Server/Atmos/EntitySystems/AtmosphereSystem.Processing.cs` | Floor saved with the sky's unchanging air gets air of its own, or a wall on it stops a Debug server. New floor under a breathable sky starts with the sky's air, not vacuum, so a ruin or island grid has air |
 | Fire | `Content.Client/Atmos/EntitySystems/FireVisualizerSystem.cs` | Do not spawn the light during `ComponentInit`: it crashed a Debug client that first saw something already burning |
 | Icons | `SharedStatusIconSystem.cs` | Partial for the flanked icon |
 | Ghosts | `Resources/Prototypes/Entities/Mobs/Player/observer.yml` | Z-level Move up and Move down actions (`CFZLevelGhostMover`), and a `CFZPhysics` that never falls |
@@ -283,7 +289,7 @@ The character editor and character window are swapped with csproj `Compile Remov
 
 ## Prototype kinds
 
-`adventureSite`, `cookingRecipe`, `craftingRecipe`, `cfAbility`, `cfAbilitySkill`, `cfAncestry`, `cfBackground`, `cfClass`, `cfClassChoice`, `cfDamageType`, `cfDeity`, `cfDomain`, `cfFaction`, `cfFeat`, `cfGoapAction`, `cfGoapGoal`, `cfGoapProfile`, `encounter`, `goapTactics`, `cfHeritage`, `cfIkon`, `cfJobGroup`, `cfRune`, `language`, `cfMaterial`, `cfPet`, `cfPetGear`, `cfPropertyRune`, `cfSpell`, `cfTrait`.
+`adventure`, `adventureSite`, `planetSite`, `siteRoom`, `siteDecals`, `archetype`, `cookingRecipe`, `craftingRecipe`, `cfAbility`, `cfAbilitySkill`, `cfAncestry`, `cfBackground`, `cfClass`, `cfClassChoice`, `cfDamageType`, `cfDeity`, `cfDomain`, `cfFaction`, `cfFeat`, `cfGoapAction`, `cfGoapGoal`, `cfGoapProfile`, `encounter`, `goapTactics`, `cfHeritage`, `cfIkon`, `cfJobGroup`, `cfRune`, `language`, `cfMaterial`, `cfPet`, `cfPetGear`, `cfPropertyRune`, `cfSpell`, `cfTrait`, `premadeHero`, `quest`.
 
 Radial actions are entities in `Resources/Prototypes/_CF/Actions/activities.yml`, and each spell is an action entity in `Resources/Prototypes/_CF/Spells/{0,1,2,3}/`. Feats with `pendingAction: true` have data but no behaviour yet.
 
@@ -305,7 +311,8 @@ Radial actions are entities in `Resources/Prototypes/_CF/Actions/activities.yml`
 | `/Maps/Nonstations/meteor-arena.yml` | The arena all integration tests load, through `CFDevMap` |
 | `CFMobKoboldTrapper` | A GOAP leader that shoots, lays traps and draws a hammer when cornered. Set a spawner's `encounter` to `KoboldAmbush` for it and three warriors |
 | Any monster | Ghosts can take every monster above from the ghost role menu, through `CFMonsterGhostRole` |
-| `CFDragonDungeon` | The round map: a two-level dungeon on z-levels (`Maps/_CF/Adventure/DragonDungeon/`, `Prototypes/_CF/Maps/dragondungeon.yml`). `cf_znetwork_gamemap_mapping CFDragonDungeon` opens the whole stack in the editor |
+| `CFSkyCastle` | The round map since 3 December 2026: a castle on a floating island (`Maps/_CF/SkyCastle.yml`, `Prototypes/_CF/Maps/skycastle.yml`), with four small airships moored at its docks by `CFAirshipBerth` markers, and an airship yard console (`CFAirshipYard`) on each dock where a player calls one airship of their own. `mapping CFSkyCastle` opens it, with the markers and no ships |
+| `CFDragonDungeon` | The round map until then, now an adventure on the navigator and a `forcemap`: a two-level dungeon on z-levels (`Maps/_CF/Adventure/DragonDungeon/`, `Prototypes/_CF/Maps/dragondungeon.yml`). `cf_znetwork_gamemap_mapping CFDragonDungeon` opens the whole stack in the editor |
 | `CFZLevelTest` | A two-level map (`forcemap CFZLevelTest`): a hole (an empty tile) down to a cellar, and CrystallEdge's stone staircase (`CFZLevelStairsStone`) and wall ladder (`CFWoodenLadder`) climbing out of it, with the cellar listed in the station's `CFStationZLevels.mapsBelow` |
 | `CFEncounterSpawner` | Spawns an `encounter` when a player comes within `triggerFeet` (90). Edit it in VV as an aghost: `mobs` takes ids separated by commas, and `amount` is how many (`CFMobWolf` and 2 is two wolves; 0 is one of each typed mob). Left alone it is `SmallGroup`, four kobold warriors |
 | `CFEncounterSpawnerKoboldTribe` | Spawns the `KoboldTribe` encounter at once: five warriors and a trapper that live round the nearest fire, farm, store food and ask strangers for food. `/Maps/_CF/KoboldSocietyTest2.yml` has one. See `society.md` |

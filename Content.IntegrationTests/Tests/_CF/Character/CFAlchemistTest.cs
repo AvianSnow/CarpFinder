@@ -51,7 +51,9 @@ public sealed class CFAlchemistTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFAlchemistTestHero
@@ -59,6 +61,8 @@ public sealed class CFAlchemistTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -67,12 +71,12 @@ public sealed class CFAlchemistTest : GameTest
 
     private EntityUid Spawn(string id = "CFAlchemistTestHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private EntityUid Build(string cls, string choice)
     {
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         var build = new CFCharacterBuildData { Class = cls };
         build.ClassChoices.Add(choice);
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCFBuild(build));

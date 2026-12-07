@@ -14,8 +14,11 @@
     basePowerLoad: 0
   - type: ApcPowerReceiver
     needsPower: false
+  # TheShuEd's crystal engine. Its frames are ordered so the crystal points where stock's nozzle is: north at
+  # rotation 0, the side that must face open sky. The crystal glows while the thruster is on, and stock's plume
+  # shows a tile out from it while it pushes.
   - type: Sprite
-    sprite: Structures/Shuttles/thruster.rsi
+    sprite: _CF/Structures/Airship/thruster.rsi
     layers:
     - state: base
       map: ["enum.ThrusterVisualLayers.Base"]
@@ -23,7 +26,8 @@
       map: ["enum.ThrusterVisualLayers.ThrustOn"]
       shader: unshaded
       visible: false
-    - state: thrust_burn_unshaded
+    - sprite: Structures/Shuttles/thruster.rsi
+      state: thrust_burn_unshaded
       map: ["enum.ThrusterVisualLayers.ThrustingUnshaded"]
       shader: unshaded
       visible: false
@@ -78,18 +82,26 @@
   - type: PowerCharge
     idlePower: 0
     activePower: 1
+  # Crystall Edge's capacitor. It has one state, so every charge state shows it. Stock's visualizer needs a Core
+  # layer to set: this one is fully transparent, so nothing is drawn twice.
+  - type: GravityGenerator
+    spriteMap:
+      broken: base
+      unpowered: base
+      off: base
+      on: base
+    coreStartupState: base
+    coreIdleState: base
+    coreActivatingState: base
+    coreActivatedState: base
   - type: Sprite
-    sprite: Structures/Machines/gravity_generator_mini.rsi
-    snapCardinals: true
+    sprite: _CE/Structures/Industrial/Power/Generator/capacitor.rsi
     layers:
-    - state: on
+    - state: base
       map: ["enum.GravityGeneratorVisualLayers.Base"]
-    - sprite: Structures/Machines/gravity_generator_core.rsi
-      state: activated
-      shader: unshaded
+    - state: base
+      color: "#ffffff00"
       map: ["enum.GravityGeneratorVisualLayers.Core"]
-      scale: "0.4,0.4"
-      offset: "0,0.2"
   - type: Fixtures
     fixtures:
       fix1:
@@ -109,10 +121,22 @@
   description: Steers the airship. It needs no power.
   categories: [ ForkFiltered ]
   components:
+  # A ship's wheel, by Sevarihk. One layer: stock's other computer layers are left out.
+  - type: Sprite
+    sprite: _CF/Structures/Airship/steeringwheel.rsi
+    layers:
+    - map: ["enum.ComputerVisualLayers.Frame"]
   - type: ComputerVisuals
-    stateScreen: shuttle
+    stateFrame: base
+    stateKeyboard: null
+    stateScreen: null
+    stateKeys: null
+    statePanel: null
   - type: ApcPowerReceiver
     needsPower: false
+  # Wood does not glow.
+  - type: PointLight
+    energy: 0
 
 # Picks an encounter level, builds a planet for it and jumps the airship there and home (CFAirshipNavigatorSystem).
 - type: entity
@@ -123,8 +147,19 @@
   categories: [ ForkFiltered ]
   components:
   - type: CFAirshipNavigator
+  # Crystall Edge's machine frame: the box, its plating, and the core on top, which glows.
+  - type: Sprite
+    sprite: _CE/Structures/Industrial/machine_frame.rsi
+    layers:
+    - map: ["enum.ComputerVisualLayers.Frame"]
+    - state: plating
+    - map: ["enum.ComputerVisualLayers.Screen"]
   - type: ComputerVisuals
-    stateScreen: avionics-systems
+    stateFrame: box
+    stateKeyboard: null
+    stateScreen: box_core
+    stateKeys: null
+    statePanel: null
   - type: ApcPowerReceiver
     needsPower: false
   - type: ActivatableUI
@@ -137,3 +172,111 @@
     radius: 1.5
     energy: 1.6
     color: "#e6b84a"
+
+# Lists every airship prototype and loads the one picked into the nearest empty sky beside the island it stands on
+# (CFAirshipYardSystem). Map it on a dock, where the sky beside it is free.
+- type: entity
+  id: CFAirshipYard
+  parent: BaseComputer
+  name: airship yard console
+  description: Calls an airship alongside from the yard's list. It needs no power.
+  categories: [ ForkFiltered ]
+  components:
+  - type: CFAirshipYard
+  - type: Sprite
+    sprite: _CE/Structures/Industrial/machine_frame.rsi
+    layers:
+    - map: ["enum.ComputerVisualLayers.Frame"]
+    - state: plating
+    - map: ["enum.ComputerVisualLayers.Screen"]
+  - type: ComputerVisuals
+    stateFrame: box
+    stateKeyboard: null
+    stateScreen: box_core
+    stateKeys: null
+    statePanel: null
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: ActivatableUI
+    key: enum.CFAirshipYardUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.CFAirshipYardUiKey.Key:
+        type: CFAirshipYardBoundUserInterface
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#6ab8e6"
+
+# A wing on the airship's side, by Sevarihk: only for looks. It stands across three tiles, the middle one where it is
+# placed, and stops walkers as a fence does, low enough to climb over.
+- type: entity
+  id: CFBaseAirshipWing
+  parent: BaseStructure
+  abstract: true
+  name: airship wing
+  description: A sail of canvas on wooden spars, spread from the airship's side.
+  categories: [ ForkFiltered ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Sprite
+    sprite: _CF/Structures/Airship/wing.rsi
+    drawdepth: Mobs
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.45,-0.3,1.45,0.3"
+        density: 1000
+        layer:
+        - LowImpassable
+        - MidImpassable
+  - type: Climbable
+    delay: 2.5
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        path:
+          "/Audio/Weapons/boxingpunch1.ogg"
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFWoodenPlanks1:
+            min: 1
+            max: 3
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  id: CFAirshipWingLeft
+  parent: CFBaseAirshipWing
+  suffix: Left
+  components:
+  - type: Sprite
+    state: left
+
+- type: entity
+  id: CFAirshipWingRight
+  parent: CFBaseAirshipWing
+  suffix: Right
+  components:
+  - type: Sprite
+    state: right

@@ -65,15 +65,17 @@ public sealed class CFActionOverlay : Control
         if (!entities.TryGetComponent(action, out CFSpellComponent? spell))
             return;
 
-        overlay._castable = entities.System<CFSpellSystem>().HasSlot(user, spell);
-        if (!spell.Focus && entities.TryGetComponent(user, out CFSpellbookComponent? attuned) && CFApparitions.UsesSlot(attuned, spell.Spell, spell.Rank))
+        overlay._castable = entities.System<CFSpellSystem>().HasSlot(user, (action, spell));
+        if (!spell.Focus
+            && entities.TryGetComponent(user, out CFApparitionsComponent? attuned)
+            && CFApparitions.UsesSlot(attuned, CFCastingEntries.For(entities, user, spell.Entry), spell.Spell, spell.Rank))
         {
             overlay._ready = CFApparitions.Left(attuned, spell.Rank);
             overlay._total = CFApparitions.Total(attuned, spell.Rank);
             return;
         }
 
-        if (spell.Focus || !entities.TryGetComponent(user, out CFSpellbookComponent? book) || !CFPreparedSpells.UsesCharges(book, spell.Spell))
+        if (spell.Focus || !CFCastingEntries.TryFor(entities, user, spell.Entry, out var book) || !CFPreparedSpells.UsesCharges(book, spell.Spell))
             return;
 
         (overlay._ready, overlay._total) = CFPreparedSpells.Charges(book, spell.Spell);

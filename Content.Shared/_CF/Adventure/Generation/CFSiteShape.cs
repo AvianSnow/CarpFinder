@@ -1,0 +1,199 @@
+using Content.Shared.Maps;
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared.CF.Adventure.Generation;
+
+/// <summary>
+/// What a site generator made, before anything is on the grid: tiles, where a creature can walk, what stands where,
+/// and the rooms. The server lays it out in one go. It has no game state, so layouts can be tested without a map.
+/// </summary>
+public sealed class CFSiteShape
+{
+    /// <summary>The tile to lay at each position, in grid tiles. Tiles a stock layout already laid are not listed.</summary>
+    public readonly Dictionary<Vector2i, ProtoId<ContentTileDefinition>> Tiles = new();
+
+    /// <summary>
+    /// Every tile that belongs to the site, walkable or not (water, a chasm). A walled-in site is walled round these.
+    /// </summary>
+    public readonly HashSet<Vector2i> Floor = new();
+
+    /// <summary>Floor a creature can stand on. Encounters, treasure and the core only go here.</summary>
+    public readonly HashSet<Vector2i> Walkable = new();
+
+    /// <summary>
+    /// Tiles a creature can cross but nothing is put on: shallow water, bridges. They join the site up,
+    /// but no encounter, crate or core is placed there.
+    /// </summary>
+    public readonly HashSet<Vector2i> Crossable = new();
+
+    /// <summary>
+    /// Tiles shut inside the site that nobody can reach, such as a hole the floor goes round. A walled-in site fills
+    /// them with its wall, so they read as solid rock rather than a patch of ground behind the walls.
+    /// </summary>
+    public readonly HashSet<Vector2i> Rock = new();
+
+    /// <summary>
+    /// Tiles a stock layout laid that are not part of the site after all. They go back to the ground the map had:
+    /// the planet's own, or nothing on a map without one.
+    /// </summary>
+    public readonly HashSet<Vector2i> Cleared = new();
+
+    /// <summary>Wall tiles that get something other than the site's wall, such as a wall with ore in it.</summary>
+    public readonly Dictionary<Vector2i, EntProtoId> WallOverrides = new();
+
+    /// <summary>
+    /// Open ground that belongs to the site, such as a yard between houses. It gets <see cref="Ground"/> only where the
+    /// map has no tile there, so a planet keeps its own grass.
+    /// </summary>
+    public readonly HashSet<Vector2i> GroundTiles = new();
+
+    /// <summary>The tile laid on <see cref="GroundTiles"/> where the map has none.</summary>
+    public ProtoId<ContentTileDefinition>? Ground;
+
+    /// <summary>
+    /// The tiles the site covers, for a site with no wall round it: a planet keeps its trees and rocks out of these.
+    /// Left null, it is the bounds of <see cref="Floor"/>.
+    /// </summary>
+    public Box2i? Extent;
+
+    /// <summary>Everything spawned on the tiles: walls, doors, furniture, trees.</summary>
+    public readonly List<CFSitePlacement> Entities = new();
+
+    /// <summary>Tiles something solid stands on, so treasure crates are not put there.</summary>
+    public readonly HashSet<Vector2i> Occupied = new();
+
+    /// <summary>
+    /// Floor dug off the main site, such as a mineshaft off a cave (<see cref="CFCaveAnnexShaper"/>). The entrance,
+    /// the encounters and the core are kept out of it, so it stays a side trip.
+    /// </summary>
+    public readonly HashSet<Vector2i> Annexed = new();
+
+    /// <summary>
+    /// Where a boss keeps its treasure, such as a lair's (<see cref="CFLairShaper"/>). It gets a severe encounter's
+    /// treasure, on top of any encounters the site has.
+    /// </summary>
+    public Vector2i? Hoard;
+
+    /// <summary>Rooms, if the layout has any. Encounters then go room by room.</summary>
+    public readonly List<CFSiteRoom> Rooms = new();
+
+    /// <summary>
+    /// Whether the site gets a wall round every edge of its floor, as a cave or a dungeon does.
+    /// Houses and forests stand on open ground and do not.
+    /// </summary>
+    public bool WallIn = true;
+
+    /// <summary>Whether a creature can stand on or cross the tile, with nothing in the way.</summary>
+    public bool Open(Vector2i tile)
+    {
+        return (Walkable.Contains(tile) || Crossable.Contains(tile)) && !Occupied.Contains(tile);
+    }
+
+    /// <summary>
+    /// Whether something solid on <paramref name="tile"/> leaves the open tiles around it joined round the ring,
+    /// so nothing that could be walked past before is cut off by it.
+    /// </summary>
+    public bool SafeToBlock(Vector2i tile)
+    {
+        if (!Walkable.Contains(tile) || Occupied.Contains(tile))
+            return false;
+
+        var ring = CFSiteTiles.Ring;
+        var runs = 0;
+        var any = false;
+        for (var i = 0; i < ring.Length; i++)
+        {
+            var here = Open(tile + ring[i]);
+            var before = Open(tile + ring[(i + ring.Length - 1) % ring.Length]);
+            any |= here;
+            if (here && !before)
+                runs++;
+        }
+
+        return any && runs <= 1;
+    }
+
+    /// <summary>A tile in a passage one or two tiles wide, across or along.</summary>
+    public bool Narrow(Vector2i tile)
+    {
+        return Span(tile, new Vector2i(1, 0)) <= 2 || Span(tile, new Vector2i(0, 1)) <= 2;
+    }
+
+    /// <summary>How many open tiles in a row pass through <paramref name="tile"/> along <paramref name="axis"/>, up to 5.</summary>
+    private int Span(Vector2i tile, Vector2i axis)
+    {
+        var count = 1;
+        for (var k = 1; k <= 2 && Open(tile + axis * k); k++)
+        {
+            count++;
+        }
+
+        for (var k = 1; k <= 2 && Open(tile - axis * k); k++)
+        {
+            count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// How to turn a door on <paramref name="tile"/> so it sits in its wall. A door's sprite shows its face at no turn,
+    /// which suits a wall running east and west, with the way through north and south. With the way through east and
+    /// west instead, the wall runs north and south, and the door is turned a quarter so its side shows.
+    /// </summary>
+    public Angle DoorRotation(Vector2i tile)
+    {
+        bool Ground(Vector2i t) => Floor.Contains(t) || Walkable.Contains(t) || Crossable.Contains(t)
+            || GroundTiles.Contains(t) || Tiles.ContainsKey(t) && !WallOverrides.ContainsKey(t);
+
+        var eastWest = Ground(tile + new Vector2i(1, 0)) && Ground(tile + new Vector2i(-1, 0));
+        var northSouth = Ground(tile + new Vector2i(0, 1)) && Ground(tile + new Vector2i(0, -1));
+        return eastWest && !northSouth ? Angle.FromDegrees(90) : Angle.Zero;
+    }
+
+    /// <summary>Spawns <paramref name="id"/> on <paramref name="tile"/>, which counts as taken when <paramref name="solid"/>.</summary>
+    public void Place(Vector2i tile, EntProtoId id, bool solid = true, Angle rotation = default)
+    {
+        Entities.Add(new CFSitePlacement(tile, id, rotation));
+        if (solid)
+            Occupied.Add(tile);
+    }
+}
+
+/// <summary>One entity a site generator places.</summary>
+public readonly record struct CFSitePlacement(Vector2i Tile, EntProtoId Id, Angle Rotation);
+
+/// <summary>A room of a site: its floor, and whether monsters may wait in it.</summary>
+public sealed class CFSiteRoom
+{
+    /// <summary>The room's floor, walls not included. Its right and top edges are exclusive.</summary>
+    public Box2i Bounds;
+
+    /// <summary>Whether an encounter can be placed here. A narrow cell or a hall that is only a way through says no.</summary>
+    public bool Encounter = true;
+
+    /// <summary>The crate an encounter's treasure is put in here, in place of the site's.</summary>
+    public EntProtoId? LootCrate;
+
+    /// <summary>The kind it was furnished as, if any.</summary>
+    public string? Kind;
+
+    /// <summary>
+    /// The way to the room's back wall, where rows stand (a bar, pews, an altar). Left null, a side is picked at random.
+    /// </summary>
+    public Vector2i? Back;
+
+    public CFSiteRoom(Box2i bounds, bool encounter = true)
+    {
+        Bounds = bounds;
+        Encounter = encounter;
+    }
+
+    /// <summary>The floor tile nearest the room's middle.</summary>
+    public Vector2i Centre => new((Bounds.Left + Bounds.Right - 1) / 2, (Bounds.Bottom + Bounds.Top - 1) / 2);
+
+    public bool Contains(Vector2i tile)
+    {
+        return tile.X >= Bounds.Left && tile.X < Bounds.Right && tile.Y >= Bounds.Bottom && tile.Y < Bounds.Top;
+    }
+}

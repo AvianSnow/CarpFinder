@@ -39,7 +39,7 @@ public sealed class CFConditionValuesTest : GameTest
 
     private CFConditionSystem Conditions => SEntMan.System<CFConditionSystem>();
 
-    private EntityUid Hero() => SEntMan.SpawnEntity("CFConditionValuesHero", _map.Local(0, 0));
+    private EntityUid Hero() => SEntMan.SpawnAttachedTo("CFConditionValuesHero", _map.Local(0, 0));
 
     private void Give(EntityUid hero, CFConditionKind kind, int value = 1, float seconds = 60f)
     {

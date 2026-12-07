@@ -42,7 +42,9 @@ public sealed class CFInvestigatorTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFInvestigatorTestHero
@@ -55,13 +57,15 @@ public sealed class CFInvestigatorTest : GameTest
     currentHp: 5000
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
 
     private EntityUid Spawn(string id = "CFInvestigatorTestHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     /// <summary>Stores a middling stratagem roll against a fresh foe and Strikes it. Returns the damage dealt and the foe.</summary>

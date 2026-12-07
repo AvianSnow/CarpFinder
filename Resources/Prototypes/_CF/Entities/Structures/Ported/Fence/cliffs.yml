@@ -29,6 +29,9 @@
         layer:
         - TableLayer
   - type: Climbable
+  # Added by hand: mappers hang these over the empty tiles at an island's edge, where the engine cannot anchor them.
+  # Left loose, they were pushed off into the void. This keeps them static where they were put.
+  - type: CFHoldsPlace
 
 - type: entity
   parent: CFCliff

@@ -1,0 +1,116 @@
+# Fetch quests for the quest board (CFQuestBoard). Each pays more than the goods it asks for would sell for at full
+# price (CFQuestBoardTest checks), so a quest is always worth doing. XP follows the Player Core accomplishments:
+# minor 10, moderate 30.
+
+- type: quest
+  id: Firewood
+  name: cf-quest-firewood
+  description: cf-quest-firewood-desc
+  xp: 10
+  reward: 200 # 2 gp; the logs are worth 1 gp
+  items:
+  - name: cf-quest-item-logs
+    amount: 5
+    entities: [ CFWoodLog ]
+
+- type: quest
+  id: Planks
+  name: cf-quest-planks
+  description: cf-quest-planks-desc
+  xp: 20
+  reward: 450 # the planks are worth 2 gp 5 sp
+  items:
+  - name: cf-quest-item-planks
+    amount: 10
+    entities: [ CFWoodenPlanks1 ]
+
+- type: quest
+  id: IronForTheSmith
+  name: cf-quest-iron-bars
+  description: cf-quest-iron-bars-desc
+  xp: 30
+  reward: 500 # the bars are worth 3 gp
+  items:
+  - name: cf-quest-item-iron-bars
+    amount: 3
+    entities: [ CFIronBar1 ]
+
+- type: quest
+  id: IronOre
+  name: cf-quest-iron-ore
+  description: cf-quest-iron-ore-desc
+  xp: 20
+  reward: 450 # the ore is worth 3 gp
+  items:
+  - name: cf-quest-item-iron-ore
+    amount: 5
+    entities: [ CFOreIron1 ]
+
+- type: quest
+  id: Leather
+  name: cf-quest-leather
+  description: cf-quest-leather-desc
+  xp: 30
+  reward: 500 # the leather is worth 3 gp
+  items:
+  - name: cf-quest-item-leather
+    amount: 3
+    entities: [ CFLeather1 ]
+
+- type: quest
+  id: Furs
+  name: cf-quest-furs
+  description: cf-quest-furs-desc
+  xp: 30
+  reward: 500 # the furs are worth 3 gp
+  items:
+  - name: cf-quest-item-furs
+    amount: 2
+    entities: [ CFFur ]
+
+- type: quest
+  id: BreadForThePoor
+  name: cf-quest-bread
+  description: cf-quest-bread-desc
+  xp: 10
+  reward: 100 # the loaves are worth 3 sp
+  items:
+  - name: cf-quest-item-bread
+    amount: 3
+    entities: [ CFFoodBread ]
+
+- type: quest
+  id: HealersHerbs
+  name: cf-quest-herbs
+  description: cf-quest-herbs-desc
+  xp: 20
+  reward: 300 # the herbs are worth 1 gp 4 sp
+  items:
+  - name: cf-quest-item-dayflin
+    amount: 3
+    entities: [ CFDayflin ]
+  - name: cf-quest-item-agaric
+    amount: 1
+    entities: [ CFAgaricMushroom ]
+
+- type: quest
+  id: HealingPotion
+  name: cf-quest-potion
+  description: cf-quest-potion-desc
+  xp: 30
+  reward: 700 # the potion is worth 4 gp
+  items:
+  - name: cf-quest-item-healing-potion
+    amount: 1
+    entities: [ CFHealingPotionMinor ]
+
+- type: quest
+  id: CopperForTheMint
+  name: cf-quest-copper
+  description: cf-quest-copper-desc
+  xp: 10
+  reward: 200 # the ore is worth 1 gp
+  items:
+  - name: cf-quest-item-copper-ore
+    amount: 5
+    entities: [ CFOreCopper1 ]

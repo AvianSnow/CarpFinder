@@ -201,7 +201,7 @@ public sealed partial class CFOutdoorsWorldSystem : EntitySystem
                 && _random.Prob(effects.ExtinguishChance)
                 && _outdoors.IsExposed(uid))
             {
-                _flammable.Extinguish(uid, flammable);
+                _flammable.TryExtinguish((uid, flammable));
             }
         }
     }

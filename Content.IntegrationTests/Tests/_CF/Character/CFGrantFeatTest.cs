@@ -50,7 +50,7 @@ public sealed class CFGrantFeatTest : GameTest
     private EntityUid Built(string ancestry, CFCharacterBuildData build)
     {
         var species = Server.ProtoMan.Index<CFAncestryPrototype>(ancestry).Species;
-        var hero = SEntMan.SpawnEntity("MobHuman", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
         SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies(species).WithCFBuild(build));
         return hero;
     }
@@ -214,7 +214,7 @@ public sealed class CFGrantFeatTest : GameTest
         int first = 0, second = 0, afterRest = 0;
         await Server.WaitPost(() =>
         {
-            var hero = SEntMan.SpawnEntity("CFGrantFeatHero", _map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFGrantFeatHero", _map.Local(0, 0));
             var features = SEntMan.System<CFCharacterFeatureSystem>();
             features.SetOption(hero, CFCombatOption.ToughToKill);
             features.SetOption(hero, CFCombatOption.Diehard);

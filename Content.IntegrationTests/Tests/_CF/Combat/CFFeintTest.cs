@@ -36,7 +36,9 @@ public sealed class CFFeintTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFFeintTestHero
@@ -44,6 +46,8 @@ public sealed class CFFeintTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 
 - type: entity
   parent: CFLongsword
@@ -63,7 +67,7 @@ public sealed class CFFeintTest : GameTest
 
     private EntityUid Spawn(int x, string id = "CFFeintTestHero")
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private void Option(EntityUid mob, CFCombatOption option)
@@ -212,8 +216,8 @@ public sealed class CFFeintTest : GameTest
             combat.ProficiencyRanks["Sword"] = CFProficiencyRank.Master;
 
             var weapons = SEntMan.System<CFWeaponSystem>();
-            var longsword = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
-            var exotic = SEntMan.SpawnEntity("CFFeintTestAdvancedSword", _map.Local(0, 0));
+            var longsword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
+            var exotic = SEntMan.SpawnAttachedTo("CFFeintTestAdvancedSword", _map.Local(0, 0));
             weapons.TryStats(longsword, out var longStats);
             weapons.TryStats(exotic, out var exoticStats);
             martial = weapons.Rank(combat, longStats);

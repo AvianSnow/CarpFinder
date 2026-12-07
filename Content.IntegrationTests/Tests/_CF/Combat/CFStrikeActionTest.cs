@@ -67,7 +67,9 @@ public sealed class CFStrikeActionTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFStrikeActionHero
@@ -75,13 +77,15 @@ public sealed class CFStrikeActionTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
 
     private EntityUid Spawn(string id, int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private Entity<ActionComponent> Grant(EntityUid hero, string id)
@@ -364,8 +368,8 @@ public sealed class CFStrikeActionTest : GameTest
             var spells = SEntMan.System<CFSpellSystem>();
             var strikes = SEntMan.System<CFStrikeSystem>();
             var features = SEntMan.System<CFCharacterFeatureSystem>();
-            var cantrip = SEntMan.GetComponent<CFSpellComponent>(SEntMan.SpawnEntity("CFElectricArc", Robust.Shared.Map.MapCoordinates.Nullspace));
-            var fear = SEntMan.GetComponent<CFSpellComponent>(SEntMan.SpawnEntity("CFFear", Robust.Shared.Map.MapCoordinates.Nullspace));
+            var cantrip = SEntMan.GetComponent<CFSpellComponent>(SEntMan.Spawn("CFElectricArc", Robust.Shared.Map.MapCoordinates.Nullspace));
+            var fear = SEntMan.GetComponent<CFSpellComponent>(SEntMan.Spawn("CFFear", Robust.Shared.Map.MapCoordinates.Nullspace));
 
             var wizard = Spawn("CFStrikeActionHero");
             features.Apply(wizard, Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFBespellStrikesWizard")).Grants, "feat:CFBespellStrikesWizard");
@@ -413,7 +417,7 @@ public sealed class CFStrikeActionTest : GameTest
             var hero = Spawn("CFStrikeActionHero");
             Hold(hero, "CFLongsword");
             var first = Spawn("CFStrikeActionFoe", 1);
-            var beside = SEntMan.SpawnEntity("CFStrikeActionFoe", _map.Local(1, 1));
+            var beside = SEntMan.SpawnAttachedTo("CFStrikeActionFoe", _map.Local(1, 1));
             var distant = Spawn("CFStrikeActionFoe", 5);
 
             Use(hero, Grant(hero, "CFActSwipe"), first);

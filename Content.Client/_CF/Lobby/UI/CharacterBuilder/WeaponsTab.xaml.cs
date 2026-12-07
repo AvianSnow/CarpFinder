@@ -22,14 +22,13 @@ public sealed partial class WeaponsTab : BoxContainer
 
     public void Rebuild(
         HumanoidCharacterProfile? profile,
-        JobPrototype? jobOverride,
         ICommonSession? session,
         IDependencyCollection? collection,
         IPrototypeManager prototypes,
         Func<HumanoidCharacterProfile?> getProfile,
         Action<HumanoidCharacterProfile> onChanged)
     {
-        _controller.Rebuild(profile, jobOverride, session, collection, prototypes, getProfile, onChanged);
+        _controller.Rebuild(profile, session, collection, prototypes, getProfile, onChanged);
     }
 
     public void Apply(HumanoidCharacterProfile profile)

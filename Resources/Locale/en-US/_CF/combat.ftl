@@ -63,8 +63,6 @@ cf-cond-enlarged = Enlarged
 cf-cond-resist = Resist { $amount } { $type }
 cf-cond-weakness = Weakness { $amount } { $type }
 cf-cond-darkvision = Darkvision
-cf-cond-quickened = Quickened
-cf-cond-slowed = Slowed
 cf-cond-flat-miss = The attack fails to connect.
 cf-cond-cannot-harm = You stay your hand.
 
@@ -78,7 +76,6 @@ cf-act-demoralize-fail = They are not impressed.
 cf-act-feint = Feinted
 cf-act-feint-fail = The feint fails.
 cf-act-panache = Panache
-cf-act-trip-fail = You fail to trip them.
 cf-act-shove = Shoved
 cf-act-shove-fail = You fail to shove them.
 cf-act-trip = Tripped

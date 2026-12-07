@@ -48,7 +48,9 @@ public sealed class CFRunesmithTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFRunesmithHero
@@ -69,6 +71,8 @@ public sealed class CFRunesmithTest : GameTest
       Charisma: 0
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -79,7 +83,7 @@ public sealed class CFRunesmithTest : GameTest
 
     private CFRuneSystem Runes => SEntMan.System<CFRuneSystem>();
 
-    private EntityUid Spawn(string id = "CFRunesmithHero", int x = 0) => SEntMan.SpawnEntity(id, _map.Local(x, 0));
+    private EntityUid Spawn(string id = "CFRunesmithHero", int x = 0) => SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
 
     private void GiveFeat(EntityUid hero, string id)
     {

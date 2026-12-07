@@ -40,7 +40,9 @@ public sealed class CFCriticalSpecializationTest : GameTest
   - type: CFCombatOptions
   - type: CFActionPool
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFCritSpecTestHero
@@ -51,6 +53,8 @@ public sealed class CFCriticalSpecializationTest : GameTest
       Strength: 0
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -61,16 +65,16 @@ public sealed class CFCriticalSpecializationTest : GameTest
 
     private EntityUid Hero(int level = 5)
     {
-        var hero = SEntMan.SpawnEntity("CFCritSpecTestHero", _map.Local(0, 0));
+        var hero = SEntMan.SpawnAttachedTo("CFCritSpecTestHero", _map.Local(0, 0));
         SEntMan.GetComponent<CFCombatantComponent>(hero).Level = level;
         return hero;
     }
 
-    private EntityUid Foe(int x = 1) => SEntMan.SpawnEntity("CFCritSpecTestFoe", _map.Local(x, 0));
+    private EntityUid Foe(int x = 1) => SEntMan.SpawnAttachedTo("CFCritSpecTestFoe", _map.Local(x, 0));
 
     private CFStrikeWeaponStats Stats(string weapon)
     {
-        var item = SEntMan.SpawnEntity(weapon, _map.Local(0, 0));
+        var item = SEntMan.SpawnAttachedTo(weapon, _map.Local(0, 0));
         SEntMan.System<CFWeaponSystem>().TryStats(item, out var stats);
         return stats;
     }
@@ -184,7 +188,7 @@ public sealed class CFCriticalSpecializationTest : GameTest
             var hero = Hero();
             var axe = Stats("CFBattleAxe");
             var first = Foe();
-            var second = SEntMan.SpawnEntity("CFCritSpecTestFoe", _map.Local(1, 1));
+            var second = SEntMan.SpawnAttachedTo("CFCritSpecTestFoe", _map.Local(1, 1));
             var before = Hp(second);
 
             Crits.Apply(hero, first, axe, CFWeaponGroup.Axe, 12);
@@ -309,7 +313,7 @@ public sealed class CFCriticalSpecializationTest : GameTest
         await Server.WaitPost(() =>
         {
             var hero = Hero();
-            var item = SEntMan.SpawnEntity("CFLongsword", _map.Local(0, 0));
+            var item = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
             SEntMan.System<CFWeaponSystem>().TryStats(item, out var sword);
             var strikes = SEntMan.System<CFStrikeSystem>();
 

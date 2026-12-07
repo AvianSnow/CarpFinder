@@ -214,6 +214,18 @@ public sealed partial class CFSpellsTab : BoxContainer
         _popup?.RoomsChanged();
     }
 
+    /// <summary>Takes a spell out of the plan, so the slot is free for another. What is prepared today stays until the rest.</summary>
+    private void ClearSlot(int rank, int index)
+    {
+        if (!_slots.TryGetValue(rank, out var row) || index < 0 || index >= row.Count || row[index] == null)
+            return;
+
+        row[index] = null;
+        SendPlan();
+        Rebuild();
+        _popup?.RoomsChanged();
+    }
+
     private void TryPrepare(string spellId)
     {
         var spell = Find(spellId);
@@ -338,7 +350,7 @@ public sealed partial class CFSpellsTab : BoxContainer
 
     private Control RankSection(int rank, List<string?> slots)
     {
-        var body = Section(rank, slots.Count);
+        var body = Section(rank, slots.Count, removable: rank > 0);
         for (var i = 0; i < slots.Count; i++)
         {
             var slot = new CFSpellSlotTarget
@@ -350,8 +362,11 @@ public sealed partial class CFSpellsTab : BoxContainer
             };
             var id = slots[i];
             var spell = id == null ? null : Find(id);
+            var index = i;
             if (spell == null)
-                slot.AddChild(EmptyRow());
+                slot.AddChild(EmptyRow(removable: rank > 0));
+            else if (rank > 0)
+                slot.AddChild(SpellRow(spell, CanCast(spell), () => ClearSlot(rank, index)));
             else
                 slot.AddChild(SpellRow(spell, CanCast(spell)));
             body.AddChild(slot);
@@ -369,7 +384,7 @@ public sealed partial class CFSpellsTab : BoxContainer
         return Wrap(body);
     }
 
-    private BoxContainer Section(int rank, int max)
+    private BoxContainer Section(int rank, int max, bool removable = false)
     {
         var body = new BoxContainer
         {
@@ -393,7 +408,7 @@ public sealed partial class CFSpellsTab : BoxContainer
             Text = Loc.GetString("cf-sheet-spells-slots", ("remaining", Math.Max(0, max - Spent(rank))), ("max", max)),
         });
         body.AddChild(header);
-        body.AddChild(ColumnHeader());
+        body.AddChild(ColumnHeader(removable));
         return body;
     }
 
@@ -408,7 +423,8 @@ public sealed partial class CFSpellsTab : BoxContainer
         return panel;
     }
 
-    private Control SpellRow(CFSheetSpell spell, bool canCast)
+    /// <param name="remove">For a planned slot: what the row's remove button does. Null leaves the button out.</param>
+    private Control SpellRow(CFSheetSpell spell, bool canCast, Action? remove = null)
     {
         var row = Row();
         row.AddChild(FlexLabel(CFSpellSlots.ActionSymbols(spell.ActionCost) + "  " + spell.Name, gold: true));
@@ -426,10 +442,28 @@ public sealed partial class CFSpellsTab : BoxContainer
         var captured = spell;
         cast.OnPressed += _ => Cast(captured);
         row.AddChild(cast);
+        if (remove != null)
+        {
+            var clear = new Button
+            {
+                Text = "✕",
+                ToolTip = Loc.GetString("cf-sheet-spells-remove"),
+                SetWidth = RemoveWidth,
+                MinWidth = RemoveWidth,
+                MaxWidth = RemoveWidth,
+                HorizontalExpand = false,
+            };
+            clear.OnPressed += _ => remove();
+            row.AddChild(clear);
+        }
+
         return row;
     }
 
-    private Control EmptyRow()
+    /// <summary>The width of a planned slot's remove button, and of the gap that keeps the other rows in line with it.</summary>
+    private const float RemoveWidth = 32;
+
+    private Control EmptyRow(bool removable = false)
     {
         var row = Row();
         row.AddChild(FlexLabel(Loc.GetString("cf-sheet-spells-empty-slot"), gold: false));
@@ -444,6 +478,9 @@ public sealed partial class CFSpellsTab : BoxContainer
             HorizontalExpand = false,
             Disabled = true,
         });
+        if (removable)
+            row.AddChild(FixedLabel("", RemoveWidth));
+
         return row;
     }
 
@@ -459,13 +496,16 @@ public sealed partial class CFSpellsTab : BoxContainer
         };
     }
 
-    private static Control ColumnHeader()
+    private static Control ColumnHeader(bool removable = false)
     {
         var row = Row();
         row.AddChild(FlexLabel(Loc.GetString("cf-sheet-spells-col-name"), gold: false));
         row.AddChild(FixedLabel(Loc.GetString("cf-sheet-spells-col-defense"), 120));
         row.AddChild(FixedLabel(Loc.GetString("cf-sheet-spells-col-range"), 140));
         row.AddChild(FixedLabel("", 72));
+        if (removable)
+            row.AddChild(FixedLabel("", RemoveWidth));
+
         return row;
     }
 
@@ -545,10 +585,10 @@ public sealed partial class CFSpellsTab : BoxContainer
         if (!_entities.TryGetComponent<CFCombatantComponent>(entity, out var combatant))
             return;
 
-        if (combatant.ClassId == null || !_prototypes.TryIndex(combatant.ClassId, out CFClassPrototype? cls) || cls.Spellcasting == null)
+        // The main casting entry: the class's own, or an archetype's for a class that does not cast.
+        if (!CFCastingEntries.TryMain(_entities, entity, out var casting))
             return;
 
-        var casting = cls.Spellcasting;
         _prepared = casting.Prepared;
         PrepareButton.Visible = _prepared;
 
@@ -572,7 +612,7 @@ public sealed partial class CFSpellsTab : BoxContainer
                 row.Add(null);
 
             var used = 0;
-            if (rank.Key > 0 && _entities.TryGetComponent<CFSpellbookComponent>(_entity, out var book))
+            if (rank.Key > 0 && CFCastingEntries.TryMain(_entities, _entity, out var book))
             {
                 foreach (var planned in book.PlannedSlots)
                 {
@@ -602,7 +642,7 @@ public sealed partial class CFSpellsTab : BoxContainer
     private List<KeyValuePair<int, int>> RankCounts()
     {
         var ranks = new List<KeyValuePair<int, int>>();
-        if (_entities.TryGetComponent<CFSpellbookComponent>(_entity, out var book))
+        if (CFCastingEntries.TryMain(_entities, _entity, out var book))
         {
             // Divine Font's spare slots cannot be prepared.
             var slots = book.Prepared ? book.PreparableSlots : book.Slots;
@@ -620,7 +660,7 @@ public sealed partial class CFSpellsTab : BoxContainer
 
     private int SlotCount(int rank)
     {
-        if (!_entities.TryGetComponent<CFSpellbookComponent>(_entity, out var book))
+        if (!CFCastingEntries.TryMain(_entities, _entity, out var book))
             return 0;
 
         if (rank < 0 || rank >= book.Slots.Count)
@@ -631,7 +671,7 @@ public sealed partial class CFSpellsTab : BoxContainer
 
     private int Spent(int rank)
     {
-        if (rank <= 0 || !_entities.TryGetComponent<CFSpellbookComponent>(_entity, out var book))
+        if (rank <= 0 || !CFCastingEntries.TryMain(_entities, _entity, out var book))
             return 0;
 
         if (rank >= book.Expended.Count)
@@ -643,13 +683,13 @@ public sealed partial class CFSpellsTab : BoxContainer
     private bool CanCast(CFSheetSpell spell)
     {
         return !_entities.TryGetComponent<CFSpellComponent>(spell.Action, out var data)
-               || _entities.System<CFSpellSystem>().HasSlot(_entity, data);
+               || _entities.System<CFSpellSystem>().HasSlot(_entity, (spell.Action, data));
     }
 
     private string Signature()
     {
         var spent = "0";
-        if (_entities.TryGetComponent<CFSpellbookComponent>(_entity, out var book))
+        if (CFCastingEntries.TryMain(_entities, _entity, out var book))
         {
             var parts = new List<string>();
             foreach (var value in book.Expended)

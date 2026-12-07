@@ -38,7 +38,9 @@ public sealed class CFChampionCauseTest : GameTest
   - type: CFActionPool
     maxActions: 30
   - type: CFFaction
-    faction: Alpha
+    faction: Neutral
+  - type: CFParty
+    party: Adventurers
 
 - type: entity
   parent: CFCauseHero
@@ -46,6 +48,8 @@ public sealed class CFChampionCauseTest : GameTest
   components:
   - type: CFFaction
     faction: Monster
+  - type: CFParty
+    party: ''
 ";
 
     private CFDevMap _map = default!;
@@ -54,7 +58,7 @@ public sealed class CFChampionCauseTest : GameTest
 
     private EntityUid Spawn(string id = "CFCauseHero", int x = 0)
     {
-        return SEntMan.SpawnEntity(id, _map.Local(x, 0));
+        return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
     private EntityUid Champion(string cause)

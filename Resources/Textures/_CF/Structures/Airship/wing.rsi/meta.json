@@ -1,0 +1,17 @@
+{
+    "version": 1,
+    "license": "CC-BY-4.0",
+    "copyright": "Made by Sevarihk",
+    "size": {
+        "x": 96,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "left"
+        },
+        {
+            "name": "right"
+        }
+    ]
+}

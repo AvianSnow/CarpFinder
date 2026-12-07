@@ -8,6 +8,7 @@ using Content.Shared.CF.Companions;
 using Content.Shared.CF.Shop;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Factions;
+using Content.Shared.CF.Party;
 using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Scent;
 using Robust.Shared.GameObjects;
@@ -46,6 +47,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     private readonly HashSet<Entity<Content.Shared.Item.ItemComponent>> _dropped = new();
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private CFFactionSystem _factions = default!;
+    [Dependency] private CFPartySystem _party = default!;
     [Dependency] private CFActionPoolSystem _actionPool = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private CFCompanionSystem _companions = default!;
@@ -53,6 +55,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private CFCharacterFeatureSystem _features = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
+    [Dependency] private Content.Shared.CF.Spells.CFSpellbookSystem _spellbooks = default!;
     [Dependency] private Content.Shared.Mobs.Systems.MobStateSystem _mobState = default!;
     [Dependency] private Content.Server.CF.Shop.CFShopSystem _shop = default!;
     [Dependency] private Content.Server.CF.Shop.CFCoinSystem _coins = default!;
@@ -69,7 +72,19 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         ApplyBuild(args.Mob, args.Profile);
         GrantPurse(args.Mob, args.Profile, args.JobId);
         _factions.AssignJob(args.Mob, args.JobId);
-        EnsureComp<CFPvpComponent>(args.Mob);
+        EnsureComp<CFPlayerCharacterComponent>(args.Mob);
+
+        // Both come from the job's special, which runs before this event.
+        if (TryComp(args.Mob, out CFJoinsPartyComponent? joins))
+            _party.Join(args.Mob, joins.Party);
+
+        // XP without the levels: the player takes each on the Level Up tab, so no pick is skipped.
+        if (TryComp(args.Mob, out CFStartingXpComponent? starting) && TryComp(args.Mob, out CFExperienceComponent? xp))
+        {
+            xp.Xp += Math.Max(0, starting.Xp);
+            Dirty(args.Mob, xp);
+        }
+
         SpawnCompanion(args.Mob, args.Profile);
     }
 
@@ -125,7 +140,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             return;
 
         var prototype = _prototypes.HasIndex<EntityPrototype>(pet.Entity) ? pet.Entity : "CFSummon";
-        var companion = Spawn(prototype, Transform(mob).Coordinates.Offset(new Vector2(1f, 0f)));
+        var companion = SpawnAttachedTo(prototype, Transform(mob).Coordinates.Offset(new Vector2(1f, 0f)));
         _companions.Bind(mob, companion);
         if (TryComp(companion, out CFCompanionComponent? bound))
         {
@@ -165,7 +180,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             if (!_prototypes.HasIndex<EntityPrototype>(gear.Entity))
                 continue;
 
-            Spawn(gear.Entity, Transform(mob).Coordinates);
+            SpawnAttachedTo(gear.Entity, Transform(mob).Coordinates);
         }
     }
 
@@ -185,7 +200,8 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
 
     /// <summary>
     /// Stock puts a bought item in a hand and leaves it at the character's feet when both are full, which is where a third
-    /// weapon or a pouch of rounds ended up. By now the backpack is on, so what lies there goes into it.
+    /// weapon or a pouch of rounds ended up. By now the clothes and backpack are on, so what lies there is worn (belt,
+    /// neck, suit storage, pockets) or goes into the bag, and only what fits nowhere is left on the ground.
     /// </summary>
     private void PickUpBought(EntityUid mob)
     {
@@ -197,19 +213,19 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             if (HasComp<CFItemPriceComponent>(item)
                 && MetaData(item).CreationTick == MetaData(mob).CreationTick
                 && Transform(item).ParentUid == Transform(mob).ParentUid)
-                _shop.Give(mob, item);
+                _shop.Give(mob, item, wear: true);
         }
     }
 
     private void GrantPurse(EntityUid mob, Content.Shared.Preferences.HumanoidCharacterProfile profile, string? jobId)
     {
         PickUpBought(mob);
-        var copies = CFCoins.AffordableCopies(profile, jobId, _prototypes, out var left);
+        var copies = CFCoins.AffordableCopies(profile, _prototypes, out var left);
         foreach (var (item, count) in copies)
         {
             for (var i = 0; i < count; i++)
             {
-                _shop.GiveOne(mob, item);
+                _shop.GiveOne(mob, item, wear: true);
             }
         }
 
@@ -221,7 +237,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     /// </summary>
     public EntityUid GiveWallet(EntityUid mob, int copper)
     {
-        var wallet = Spawn(WalletPrototype, Transform(mob).Coordinates);
+        var wallet = SpawnAttachedTo(WalletPrototype, Transform(mob).Coordinates);
         if (!_inventory.TryEquip(mob, wallet, "pocket1", silent: true, force: true)
             && !_inventory.TryEquip(mob, wallet, "pocket2", silent: true, force: true))
             _shop.Give(mob, wallet);
@@ -305,6 +321,8 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         xp.ClassFeatLevel2 = ChoiceFeat(checkedBuild, checkedBuild.ClassFeatLevel2);
         xp.ClassFeatLevel4 = ChoiceFeat(checkedBuild, checkedBuild.ClassFeatLevel4);
         xp.AncestryFeatLevel5 = IdOf(checkedBuild.AncestryFeatLevel5);
+        xp.ArchetypeFeatLevel2 = ArchetypeFeat(checkedBuild, ancestryId, 2);
+        xp.ArchetypeFeatLevel4 = ArchetypeFeat(checkedBuild, ancestryId, 4);
         xp.SkillFeatLevel2 = QualifiedFeat(checkedBuild, ancestryId, checkedBuild.SkillFeatLevel2, 2, skillSlot: true);
         xp.GeneralFeatLevel3 = QualifiedFeat(checkedBuild, ancestryId, checkedBuild.GeneralFeatLevel3, 3, skillSlot: false);
         xp.SkillFeatLevel4 = QualifiedFeat(checkedBuild, ancestryId, checkedBuild.SkillFeatLevel4, 4, skillSlot: true);
@@ -330,6 +348,21 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             ? CFLanguageRules.LevelFivePick(_prototypes, ancestry, checkedBuild.Languages, modifiers)?.Id
             : null;
         Dirty(mob, xp);
+    }
+
+    /// <summary>The archetype feat in a level's slot, if the variant is on, it fits the slot and the build qualifies for it.</summary>
+    private string? ArchetypeFeat(CFCharacterBuildData build, string? ancestryId, int level)
+    {
+        if (!CFArchetypes.FreeArchetype()
+            || CFArchetypes.Slot(build, level) is not { } id
+            || !_prototypes.TryIndex(id, out CFFeatPrototype? feat)
+            || !CFArchetypes.Fits(_prototypes, build, feat, level)
+            || !CFSkills.MeetsPrerequisites(_prototypes, build, ancestryId, feat, level))
+        {
+            return null;
+        }
+
+        return feat.ID;
     }
 
     /// <summary>The feat, if it fits the slot and the build meets its skill requirement by that level.</summary>
@@ -387,7 +420,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         var allowed = CFSpellSlots.Allowed(_prototypes, profile.CFBuild);
         foreach (var pick in CFSpellSlots.Within(allowed, casting.AllSlotsAt(1), _prototypes))
         {
-            _features.GrantSpell(mob, pick.Spell);
+            _features.GrantSpell(mob, pick.Spell, CFCastingEntries.ClassEntry(cls.ID));
         }
     }
 
@@ -397,8 +430,13 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     /// </summary>
     public void GrowSpellbook(EntityUid mob, CFClassPrototype cls, int level, CFExperienceComponent xp)
     {
-        if (cls.Spellcasting is not { } casting || !TryComp(mob, out CFSpellbookComponent? book))
+        var entry = CFCastingEntries.ClassEntry(cls.ID);
+        if (cls.Spellcasting is not { } casting
+            || !TryComp(mob, out CFSpellbookComponent? comp)
+            || CFCastingEntries.Find(comp, entry) is not { } book)
+        {
             return;
+        }
 
         var before = casting.AllSlotsAt(level - 1);
         var after = casting.AllSlotsAt(level);
@@ -408,7 +446,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             if (known.Exists(old => old.Rank == pick.Rank && old.Index == pick.Index))
                 continue;
 
-            _features.GrantSpell(mob, pick.Spell);
+            _features.GrantSpell(mob, pick.Spell, entry);
             if (pick.Rank <= 0)
                 continue;
 
@@ -427,7 +465,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
 
         // Divine Font's slots move up to the new highest rank, so Heal and Harm heighten with the cleric.
         book.Slots = new List<int>(after);
-        AddFontSlots(book);
+        _spellbooks.AddFontSlots(mob, book);
 
         book.PreparableSlots = new List<int>(after);
         while (book.Expended.Count < book.Slots.Count)
@@ -435,7 +473,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             book.Expended.Add(0);
         }
 
-        Dirty(mob, book);
+        Dirty(mob, comp);
     }
 
     /// <summary>
@@ -448,8 +486,16 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         if (casting == null)
             return;
 
-        var book = EnsureComp<CFSpellbookComponent>(mob);
-        book.Slots.Clear();
+        // The class's entry is made first, so it is the main one. Entries from grants are added after it.
+        var comp = EnsureComp<CFSpellbookComponent>(mob);
+        comp.Entries.Clear();
+        var book = new CFCastingEntry
+        {
+            Id = CFCastingEntries.ClassEntry(cls!.ID),
+            Tradition = CFClassChoices.Tradition(_prototypes, profile.CFBuild, casting.Tradition),
+            Ability = casting.Ability,
+        };
+        comp.Entries.Add(book);
         book.Slots.Add(casting.Cantrips);
         book.Slots.AddRange(casting.Slots);
 
@@ -467,45 +513,14 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
 
         ApplyPrepared(book, profile, casting);
 
-        book.FocusPoints = casting.FocusPoints;
-        book.FocusSpent = 0;
-        if (cls != null && cls.ID == "Cleric" && book.Slots.Count > 1 && TryComp(mob, out CFAbilityScoreComponent? scores))
-        {
-            // Divine Font: extra slots of the highest rank, for what the deity offers.
-            book.FontSlots = Math.Max(1, scores.GetModifier(CFAbility.Charisma));
-            AddFontSlots(book);
-            if (CFClassChoices.SelectedDeity(_prototypes, profile.CFBuild) is { DivineFont.Count: > 0 } deity)
-            {
-                book.SpareSlotSpells.AddRange(deity.DivineFont);
-            }
-            else
-            {
-                book.SpareSlotSpells.Add("Heal");
-                book.SpareSlotSpells.Add("Harm");
-            }
-        }
-
-        Dirty(mob, book);
-    }
-
-    private static void AddFontSlots(CFSpellbookComponent book)
-    {
-        if (book.FontSlots <= 0)
-            return;
-
-        for (var rank = book.Slots.Count - 1; rank > 0; rank--)
-        {
-            if (book.Slots[rank] <= 0)
-                continue;
-
-            book.Slots[rank] += book.FontSlots;
-            return;
-        }
+        // A character built a second time starts its class state over. Divine Font comes back with the Cleric's feature.
+        RemComp<Content.Shared.CF.Spells.CFDivineFontComponent>(mob);
+        Dirty(mob, comp);
     }
 
     /// <summary>A prepared caster starts with one charge per spell picked in the lobby, and plans the same for its next long rest.</summary>
     private void ApplyPrepared(
-        CFSpellbookComponent book,
+        CFCastingEntry book,
         Content.Shared.Preferences.HumanoidCharacterProfile profile,
         CFSpellcasting casting)
     {
