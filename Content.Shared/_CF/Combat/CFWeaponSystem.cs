@@ -1,6 +1,9 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
+using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Traits;
+using Content.Shared.Examine;
+using Content.Shared.Weapons.Melee;
 using Content.Shared.Wieldable.Components;
 using Robust.Shared.Prototypes;
 
@@ -14,6 +17,54 @@ public sealed partial class CFWeaponSystem : EntitySystem
 {
     [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+
+    [SubscribeLocalEvent]
+    private void OnStartup(Entity<CFWeaponComponent> ent, ref ComponentStartup args)
+    {
+        // A CF Strike replaces stock melee damage, so stock's damage verb would show numbers that never land.
+        if (TryComp(ent, out MeleeWeaponComponent? melee))
+            melee.Hidden = true;
+    }
+
+    /// <summary>
+    /// The weapon's damage and the examiner's proficiency with it, under the description. The damage adds the
+    /// examiner's attribute modifier as a Strike would, so it reads what this creature would roll.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnExamined(Entity<CFWeaponComponent> ent, ref ExaminedEvent args)
+    {
+        if (!TryStats(ent, out var stats) || stats.DamageDice <= 0 || stats.DamageDie <= 0)
+            return;
+
+        var typeName = CFDamageTypes.TryResolve(_prototypes, stats.DamageType, out var damageType)
+            ? Loc.GetString(damageType.Name)
+            : stats.DamageType;
+
+        TryComp(args.Examiner, out CFCombatantComponent? combat);
+        var modifier = 0;
+        if (TryComp(args.Examiner, out CFAbilityScoreComponent? abilities))
+        {
+            var finesseDexterity = CompOrNull<CFCombatOptionsComponent>(args.Examiner)?.FinesseDexterity == true;
+            modifier = CFMelee.DamageBonus(abilities, stats, combat, finesseDexterity);
+        }
+
+        using (args.PushGroup(nameof(CFWeaponSystem), 1))
+        {
+            args.PushMarkup(Loc.GetString("cf-weapon-examine-damage",
+                ("dice", stats.DamageDice),
+                ("die", stats.DamageDie),
+                ("modifier", modifier == 0 ? string.Empty : modifier.ToString("+0;-0")),
+                ("type", typeName)));
+
+            if (combat == null)
+                return;
+
+            var rank = Rank(combat, stats);
+            args.PushMarkup(Loc.GetString("cf-weapon-examine-proficiency",
+                ("rank", rank.ToString()),
+                ("category", ent.Comp.Category.ToString())));
+        }
+    }
 
     public CFWeaponTraits Traits(EntityUid weapon)
     {
