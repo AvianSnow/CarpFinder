@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
@@ -108,6 +109,46 @@ public sealed class CFRunesmithTest : GameTest
     }
 
     private int RunesOn(EntityUid bearer) => SEntMan.GetComponentOrNull<CFRuneBearerComponent>(bearer)?.Runes.Count ?? 0;
+
+    /// <summary>
+    /// Tracing a rune on the Runesmith, on a creature on the next tile or diagonally beside it costs 1 action, and on one
+    /// with an empty square between them 2. Next to is measured edge to edge, as a melee swing is: measured centre to
+    /// centre, a creature that could be punched was sometimes too far, and the trace cost 2.
+    /// </summary>
+    [Test]
+    public async Task TracingNextToTheTargetCostsOneAction()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        int self = 0, beside = 0, diagonal = 0, far = 0;
+        await Server.WaitPost(() =>
+        {
+            var hero = Runesmith("Rune1Atryl");
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            var action = Action(hero, "CFActTraceAtryl");
+
+            int Cost(EntityUid target)
+            {
+                pool.Stamina = 3f * pool.StaminaPerAction;
+                Actions.PerformAction(hero, action, new CFActivityTargetEvent { Target = target });
+                return (int) MathF.Round((3f * pool.StaminaPerAction - pool.Stamina) / pool.StaminaPerAction);
+            }
+
+            self = Cost(hero);
+            beside = Cost(Spawn("CFRunesmithFoe", 1));
+            // Diagonally beside it, a little off the middle of its tile: 1.7 tiles centre to centre, which the old
+            // centre to centre rule (1.5 tiles) called far, though a fist reaches it.
+            diagonal = Cost(SEntMan.SpawnAttachedTo("CFRunesmithFoe", _map.Local(1, 1).Offset(new System.Numerics.Vector2(0.2f, 0.2f))));
+            far = Cost(Spawn("CFRunesmithFoe", 2));
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(self, Is.EqualTo(1), "Tracing on oneself is 1 action.");
+            Assert.That(beside, Is.EqualTo(1), "A creature on the next tile is next to the Runesmith.");
+            Assert.That(diagonal, Is.EqualTo(1), "A creature diagonally beside the Runesmith is next to it.");
+            Assert.That(far, Is.EqualTo(2), "With an empty square between them the trace is from afar.");
+        });
+    }
 
     /// <summary>Engraving Strike traces the chosen rune on a hit, and a rune the Runesmith does not know traces nothing.</summary>
     [Test]

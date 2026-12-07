@@ -11,6 +11,7 @@ using Content.Shared.CF.Factions;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Traits;
 using Content.Shared.Interaction;
+using Content.Shared.Physics;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
@@ -98,7 +99,11 @@ public sealed partial class CFEffectSystem : EntitySystem
         return PassesFilter(user, target, targeting?.Filter ?? CFTargetFilter.Enemies, selfAllowed: true);
     }
 
-    /// <summary>How far a source reaches, in feet. No limit when it has no range.</summary>
+    /// <summary>
+    /// How far a source reaches, in feet. No limit when it has no range. A touch with no extra range is
+    /// <see cref="TouchFeet"/>, measured centre to centre where a point is the target: a creature is asked
+    /// <see cref="Adjacent"/> instead.
+    /// </summary>
     private float MaxFeet(EntityUid source, EntityUid user, CFTargetingComponent targeting)
     {
         var extra = _spellshapes.ExtraRangeFeet(source, user);
@@ -119,6 +124,37 @@ public sealed partial class CFEffectSystem : EntitySystem
         return targeting.RangeFeet > 0 ? targeting.RangeFeet + extra : float.MaxValue;
     }
 
+    /// <summary>Whether the source only reaches a creature next to the user: a touch no spellshape has lengthened.</summary>
+    private bool TouchOnly(EntityUid source, EntityUid user, CFTargetingComponent targeting)
+    {
+        if (_spellshapes.ExtraRangeFeet(source, user) > 0)
+            return false;
+
+        if (TryComp(source, out CFModeChoiceComponent? mode) && mode.ChosenOption() is { } chosen)
+        {
+            if (chosen.Touch)
+                return true;
+
+            if (chosen.RangeFeet > 0)
+                return false;
+        }
+
+        return targeting.Touch;
+    }
+
+    /// <summary>
+    /// Whether two creatures stand next to each other, for a touch or anything else that asks for an adjacent
+    /// target (tracing a rune for 1 action). Measured from the edge of one body to the edge of the other, as a
+    /// melee swing is, so whatever a fist can hit counts. Measured centre to centre, a creature on the next tile
+    /// diagonally, or one that had just stepped, was "too far" although it could be punched. Walls are not
+    /// checked here. A creature is always next to itself.
+    /// </summary>
+    public bool Adjacent(EntityUid user, EntityUid target)
+    {
+        return user == target
+               || _interaction.InRangeUnobstructed(user, target, AdjacentFeet / CFAreaGrid.FeetPerTile, CollisionGroup.None);
+    }
+
     public bool InRange(EntityUid source, EntityUid user, EntityUid target)
     {
         if (!TryComp(source, out CFTargetingComponent? targeting))
@@ -130,7 +166,12 @@ public sealed partial class CFEffectSystem : EntitySystem
             return false;
 
         var feet = (from.Position - to.Position).Length() * CFAreaGrid.FeetPerTile;
-        if (feet > MaxFeet(source, user, targeting) + 0.05f)
+        if (TouchOnly(source, user, targeting))
+        {
+            if (!Adjacent(user, target))
+                return false;
+        }
+        else if (feet > MaxFeet(source, user, targeting) + 0.05f)
             return false;
 
         return !targeting.LineOfEffect
@@ -485,8 +526,16 @@ public sealed partial class CFEffectSystem : EntitySystem
 
     #region Checks
 
-    /// <summary>The next tile over, measured to a creature standing diagonally from the user.</summary>
+    /// <summary>The next tile over, measured centre to centre to a point diagonally from the user.</summary>
     private const float TouchFeet = 7.5f;
+
+    /// <summary>
+    /// The widest gap between two bodies, edge to edge, that still counts as next to each other: 5 feet and a
+    /// foot to spare for a creature that moved while the click went to the server. Between two bodies of the
+    /// usual 0.35 tile radius that is 1.9 tiles centre to centre, so a creature diagonally beside the user is next
+    /// to it with room to spare, and one with an empty square between (2 tiles) is not.
+    /// </summary>
+    public const float AdjacentFeet = 6f;
 
     [Dependency] private CFAuraSystem _auras = default!;
     [Dependency] private Content.Shared.CF.Cover.CFCoverSystem _cover = default!;
