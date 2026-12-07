@@ -5,9 +5,8 @@
   description: One or two creatures take 1d4 electricity plus your spellcasting modifier. A Reflex save applies.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
     layers:
-    - state: spell_default
+    - texture: _CF/SpellIcons/0/electricarc.png
   - type: CFRadialSlot
     group: Spell
     spellRank: 0
