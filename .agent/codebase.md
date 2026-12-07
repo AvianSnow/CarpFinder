@@ -252,7 +252,7 @@ All edits carry `// CarpFinder` markers, so `grep -rn CarpFinder Content.Client 
 
 | Area | Files | Why |
 |---|---|---|
-| Spell targeting | `Content.Client/Actions/ActionsSystem.cs`, `Outline/TargetOutlineSystem.cs`, `UserInterface/Systems/Actions/ActionUIController.cs` | Click the outlined creature; do not outline through walls or past 90 feet; do not outline or pick a creature the spell cannot be cast on, such as a party member under a harmful spell (`CFEffectTargetingSystem.Allowed`) |
+| Spell targeting | `Content.Client/Actions/ActionsSystem.cs`, `Outline/TargetOutlineSystem.cs`, `UserInterface/Systems/Actions/ActionUIController.cs` | Click the outlined creature; do not outline through walls or past 90 feet; do not outline or pick a creature the spell cannot be cast on, such as a party member under a harmful spell (`CFEffectTargetingSystem.Allowed`); a touch spell outlines green as far as `CFEffectSystem.Adjacent` reaches |
 | Loadouts | `Content.Shared/Station/Systems/StationSpawningSystem.cs`, `Content.Client/Lobby/UI/ProfileEditorControls/ProfilePreviewSpriteView.Humanoid.cs`, `Content.Shared/Preferences/HumanoidCharacterProfile.cs` | Every CF job shares one role loadout (`CFLoadouts.RoleFor`), and an old profile is migrated to it |
 | Spell requests | `Content.Shared/Actions/ActionEvents.cs`, `SharedActionsSystem.cs` | Bolt count and mode on the perform request |
 | Radial wheel and hotbar | `SimpleRadialMenu.xaml.cs`, `ActionUIController.cs` (also the number keys on deck tabs), `ActionButtonContainer.cs`, `EmotesUIController.cs`, `HandsUIController.cs` | The CF wheel and action HUD: the deck's buttons and lock, greying a spent spell, the item status panels (each hand's panel only follows that hand) |

@@ -303,7 +303,6 @@ public sealed partial class CFRaiseShieldEffect : CFEffect
 /// <summary>Attaching item runes and etched runes at a workbench, and tracing and invoking a Runesmith's runes.</summary>
 public sealed partial class CFRuneSystem : EntitySystem
 {
-    private const float AdjacentTiles = 1.5f;
     private static readonly TimeSpan SongWait = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(0.25);
     private static readonly TimeSpan TraceLasts = TimeSpan.FromSeconds(12);
@@ -716,8 +715,7 @@ public sealed partial class CFRuneSystem : EntitySystem
 
         // The wheel has already charged 1 action. Tracing from further away than next to the target is 2, unless a
         // Rune-Singer sings it, once per 10 minutes.
-        var user = _transform.GetWorldPosition(args.Performer);
-        var far = (user - _transform.GetWorldPosition(args.Target)).Length() > AdjacentTiles;
+        var far = !_effects.Adjacent(args.Performer, args.Target);
         if (_net.IsServer && far)
         {
             var smith = CompOrNull<CFRunesmithComponent>(args.Performer);
