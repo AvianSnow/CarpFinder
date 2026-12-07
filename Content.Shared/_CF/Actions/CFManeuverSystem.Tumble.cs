@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Preferences;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
@@ -108,7 +109,7 @@ public sealed partial class CFManeuverSystem
         tumble.NextTumble = now + TumbleInterval;
         RaiseNetworkEvent(new CFTumbleSpinEvent(GetNetEntity(user)), Filter.Pvs(user));
 
-        var degree = _conditions.RollSkill(user, target, "Acrobatics", CFAbility.Dexterity, CFDefenseType.Reflex);
+        var degree = _conditions.RollSkill(user, target, "Acrobatics", CFAbility.Dexterity, CFDefenseType.Reflex, also: CFBonusStat.TumbleThrough);
         if (degree is not (CFDegree.Success or CFDegree.CriticalSuccess))
         {
             _physics.SetLinearVelocity(user, Vector2.Zero);

@@ -150,7 +150,7 @@ public sealed partial class CFChasmEdgeSystem : EntitySystem
         var edge = CompOrNull<CFChasmEdgeComponent>(chasm);
         ent.Comp.SlipEnds = now + (edge?.Grace ?? TimeSpan.FromSeconds(4));
         ent.Comp.GrabDc = edge?.GrabDc ?? 10;
-        ent.Comp.LeapFeet = edge?.LeapFeet ?? 10;
+        ent.Comp.LeapFeet = (edge?.LeapFeet ?? 10) + (CompOrNull<CFSafeFallComponent>(ent)?.GlideFeet ?? 0);
 
         // It catches itself, so it does not sail on into the hole with the speed it walked in at.
         _physics.SetLinearVelocity(ent, Vector2.Zero, body: body);

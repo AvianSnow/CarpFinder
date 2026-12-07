@@ -1,0 +1,15 @@
+# CarpFinder: homebrew mothfolk ancestry feat, made for CarpFinder's players. See Character/Ancestry/mothfolk.yml.
+- type: cfFeat
+  id: CFWingBeatGust
+  name: cf-feat-wing-beat-gust
+  description: cf-feat-wing-beat-gust-desc
+  ancestry: Mothfolk
+  level: 1
+  traits:
+    - "Air"
+    - "Manipulate"
+    - "Mothfolk"
+  action: Action
+  grants:
+    - !type:CFGrantAction
+      action: CFActWingBeatGust

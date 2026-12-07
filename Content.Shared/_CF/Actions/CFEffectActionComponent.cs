@@ -16,6 +16,10 @@ public sealed partial class CFEffectActionComponent : Component
     [DataField]
     public bool NeedsMediumOrHeavyArmor;
 
+    /// <summary>Needs no heavy armor worn and not encumbered, as Swift Flutter does.</summary>
+    [DataField]
+    public bool NeedsLightLoad;
+
     /// <summary>Needs both hands empty, as Rabid Sprint does.</summary>
     [DataField]
     public bool NeedsBothHandsFree;

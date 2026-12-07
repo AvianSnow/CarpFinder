@@ -135,6 +135,12 @@ public enum CFBonusStat : byte
 
     /// <summary>Attack rolls of ranged Strikes only, on top of <see cref="AttackRoll"/> (Cover Fire).</summary>
     RangedAttackRoll,
+
+    /// <summary>
+    /// Acrobatics checks to Tumble Through only (Hummingbird Mothfolk). Counts as one stat with
+    /// <see cref="SkillChecks"/> for stacking.
+    /// </summary>
+    TumbleThrough,
 }
 
 /// <summary>Bonuses of the same type do not stack: the highest bonus and the worst penalty of each type apply.</summary>

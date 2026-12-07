@@ -123,13 +123,20 @@ public sealed partial class CFStealthSystem : EntitySystem
     /// <summary>An imprecise sense, such as scent, finds the square of a creature it cannot see.</summary>
     private bool SensesNearby(EntityUid observer, EntityUid creature)
     {
-        if (!TryComp(observer, out CFSensesComponent? senses) || senses.ImpreciseFeet <= 0)
+        if (!TryComp(observer, out CFSensesComponent? senses))
+            return false;
+
+        var feet = senses.ImpreciseFeet;
+        if (senses.BriefFeet > feet && _timing.CurTime < senses.BriefUntil)
+            feet = senses.BriefFeet;
+
+        if (feet <= 0)
             return false;
 
         var from = _transform.GetMapCoordinates(observer);
         var to = _transform.GetMapCoordinates(creature);
         return from.MapId == to.MapId
-               && (from.Position - to.Position).Length() * CFAreaGrid.FeetPerTile <= senses.ImpreciseFeet;
+               && (from.Position - to.Position).Length() * CFAreaGrid.FeetPerTile <= feet;
     }
 
     public bool IsUnseenBy(EntityUid creature, EntityUid observer)

@@ -311,6 +311,7 @@ cf-trait-fleshwarp = Fleshwarp
 cf-trait-kitsune = Kitsune
 cf-trait-sprite = Sprite
 cf-trait-strix = Strix
+cf-trait-mothfolk = Mothfolk
 cf-trait-fey = Fey
 cf-trait-aberration = Aberration
 cf-trait-amphibious = Amphibious
@@ -322,6 +323,8 @@ cf-trait-unusual-anatomy = Unusual Anatomy
 cf-trait-change-shape = Change Shape
 cf-trait-magical-strikes = Magical Strikes
 cf-trait-wings = Wings
+cf-trait-flutter-glide = Flutter-Glide: no fall hurts you, and you reach 5 feet further to grab an edge
+cf-trait-phototaxis = Phototaxis: -1 circumstance to saves against light and visual effects
 
 cf-ancestry-human = Human
 cf-ancestry-human-description = Humans are a varied people, and their talent is adaptability.
@@ -369,6 +372,8 @@ cf-ancestry-sprite = Sprite
 cf-ancestry-sprite-description = Sprites are tiny fey, quick, curious, and touched by magic.
 cf-ancestry-strix = Strix
 cf-ancestry-strix-description = Strix are winged people, loyal to their own and light on their feet.
+cf-ancestry-mothfolk = Mothfolk
+cf-ancestry-mothfolk-description = Mothfolk are winged, fuzzy people drawn to light. Their wings are too delicate to carry them far, but no fall hurts them, and they reach further to catch an edge. Bright flashes upset them: -1 circumstance to saves against light and visual effects. They eat cotton and nothing else, and set out with three bolls of it. Homebrew, made for CarpFinder.
 
 cf-department-adventures = Adventures
 cf-department-adventures-description = Adventuring party members.

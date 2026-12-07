@@ -49,6 +49,15 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             return;
         }
 
+        if (ent.Comp.NeedsLightLoad
+            && (_armor.TryGetWornArmor(args.User, out var worn) && worn.Comp.Category == CFArmorCategory.Heavy
+                || CompOrNull<Content.Shared.CF.Items.CFEncumbranceComponent>(args.User)?.Encumbered == true))
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-act-needs-light-load");
+            return;
+        }
+
         if (ent.Comp.NeedsBloodMagic && !EntityManager.System<Content.Shared.CF.Spells.CFBloodMagicSystem>().Recent(args.User))
         {
             args.Cancelled = true;

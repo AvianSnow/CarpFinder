@@ -1261,16 +1261,20 @@ public sealed partial class HumanoidProfileEditor
 
         if (ancestry != null)
         {
-            var defaultName = ancestry.Species.Id is "Human" or "Dwarf"
-                ? Loc.GetString(_prototypeManager.Index<SpeciesPrototype>(ancestry.Species).Name)
-                : Loc.GetString("cf-sprite-humanoid");
+            var defaultName = ancestry.BodyName is { } bodyName
+                ? Loc.GetString(bodyName)
+                : ancestry.Species.Id is "Human" or "Dwarf"
+                    ? Loc.GetString(_prototypeManager.Index<SpeciesPrototype>(ancestry.Species).Name)
+                    : Loc.GetString("cf-sprite-humanoid");
             options.Add(new Pf2eListEntry
             {
                 Id = ancestry.Species,
                 Name = defaultName,
                 Rarity = CFRarity.Common,
                 Traits = Loc.GetString(ancestry.Name),
-                Description = WithSpriteCredits(Loc.GetString("cf-sprite-humanoid-desc"), "Mobs/Species/Human/parts.rsi"),
+                Description = WithSpriteCredits(
+                    Loc.GetString(ancestry.BodyDescription?.Id ?? "cf-sprite-humanoid-desc"),
+                    ancestry.BodyParts ?? "Mobs/Species/Human/parts.rsi"),
             });
 
             var heritageId = Profile.CFBuild.Heritage?.Id;
@@ -1915,6 +1919,8 @@ public sealed partial class HumanoidProfileEditor
             var spriteMatch = spriteAncestry?.Sprites.FirstOrDefault(sprite => sprite.Species == Profile.Species);
             if (spriteMatch != null)
                 spriteName = Loc.GetString(spriteMatch.Name);
+            else if (spriteAncestry?.BodyName is { } bodyName)
+                spriteName = Loc.GetString(bodyName);
             else if (Profile.Species.Id is "Human" or "Dwarf")
                 spriteName = ancestry;
         }
