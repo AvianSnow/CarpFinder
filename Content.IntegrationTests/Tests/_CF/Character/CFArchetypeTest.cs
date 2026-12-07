@@ -14,6 +14,7 @@ using Content.Shared.CF.Spells;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests.CF.Character;
 
@@ -207,6 +208,37 @@ public sealed class CFArchetypeTest : GameTest
             finally
             {
                 Server.CfgMan.SetCVar(CFCVars.FreeArchetype, true);
+            }
+        });
+    }
+
+    /// <summary>
+    /// The spell window a dedication's cantrips open on: the bloodline's tradition once one is picked, any of the bloodlines' before,
+    /// and only cantrips of that tradition. The rank 1 spell of Basic Sorcerer Spellcasting reads the dedication's pick.
+    /// </summary>
+    [Test]
+    public async Task ADedicationsSpellPicksFollowItsTradition()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var cantrips = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFSorcererDedication")).Choices[1];
+            var spell = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFBasicSorcererSpellcasting")).Choices[0];
+            var build = Scholar("Bard");
+
+            var open = CFOptionChoices.SpellTraditions(cantrips, build, "CFSorcererDedication");
+            Assert.That(open, Has.Count.GreaterThan(1), "With no bloodline picked, any bloodline's tradition will do");
+
+            Name(build, "CFSorcererDedication", "BloodlineDraconicArcane");
+            Assert.That(CFOptionChoices.SpellTraditions(cantrips, build, "CFSorcererDedication"), Is.EqualTo(new[] { CFSpellTradition.Arcane }));
+            Assert.That(CFOptionChoices.SpellTraditions(spell, build, "CFBasicSorcererSpellcasting"), Is.EqualTo(new[] { CFSpellTradition.Arcane }));
+
+            var offered = CFOptionChoices.Allowed(Server.ProtoMan, cantrips, build, "Human", "CFSorcererDedication");
+            Assert.That(offered, Is.Not.Empty);
+            foreach (var id in offered)
+            {
+                var proto = Server.ProtoMan.Index<CFSpellPrototype>(id);
+                Assert.That(proto.Rank, Is.Zero, $"{id} is not a cantrip");
+                Assert.That(proto.HasTradition(CFSpellTradition.Arcane), $"{id} is not arcane");
             }
         });
     }
