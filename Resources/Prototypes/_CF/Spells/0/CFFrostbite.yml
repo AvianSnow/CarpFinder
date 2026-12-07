@@ -5,9 +5,8 @@
   description: The target takes 1d4 cold plus your spellcasting modifier. Fortitude save.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
     layers:
-    - state: spell_default
+    - texture: _CF/SpellIcons/0/frostbite.png
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

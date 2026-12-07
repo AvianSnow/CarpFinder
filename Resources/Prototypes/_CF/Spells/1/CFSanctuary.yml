@@ -5,9 +5,8 @@
   description: A creature must succeed at a Will save to attack the target.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
     layers:
-    - state: shield
+    - texture: _CF/SpellIcons/1/sanctuary.png
   - type: CFRadialSlot
     group: Spell
     spellRank: 1
