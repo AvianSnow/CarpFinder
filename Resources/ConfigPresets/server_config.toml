@@ -60,6 +60,9 @@ see_own_notes = false
 admins_count_for_max_players = false
 # Should admins be displayed on the player count? Just subtracts active admins from the player count. This is hub rule safe.
 admins_count_in_playercount = true
+# Id of the Discord channel linked to admin chat, both ways. Keep it private to admins in Discord: it is also the
+# only channel the kick and ban commands work in. Needs the bot ([discord] token and guild_id).
+chat_discord_channel_id = ""
 
 [server]
 # Change this to have the changelog and rules "last seen" date stored separately from other servers.
@@ -132,16 +135,41 @@ telegram = ""
 discord = "https://discord.gg/AQg6nUbhch"
 
 [discord]
-# Webhook URLs are secrets and this file is public on GitHub: leave them empty here.
-# Set them on the server machine as environment variables, with each "." written as "__":
-#   ROBUST_CVAR_discord__round_update_webhook   round starting, started and ended
-#   ROBUST_CVAR_cf__discord_chat_webhook        "the server is up", and what players' characters say
+# The webhook URLs and the bot token are secrets, and this file is public on GitHub: never commit a real one.
+# Fill them in on the server machine's own copy of this file, or leave them empty and set an environment variable
+# there, which wins over this file: the cvar's name with each "." written as "__", after "ROBUST_CVAR_"
+# (ROBUST_CVAR_discord__token, ROBUST_CVAR_cf__discord_chat_webhook).
+#
+# The token of the Discord bot, a secret. The bot is what reads Discord: OOC and admin chat typed there, and the
+# admins' commands. Make it in the Discord developer portal, turn on its "Message Content" and "Server Members"
+# intents and invite it to the server. Only read at startup, so restart after changing it.
+token = ""
+# The Discord server's id. The bot does not connect without it.
+guild_id = ""
+# What a command to the bot starts with.
+prefix = "!"
 # Discord webhook to send ahelp messages to.
 ahelp_webhook = ""
 # Discord webhook to send round restart messages to.
 round_update_webhook = ""
 # Role ID to ping when the round ends.
 round_end_role = ""
+
+[ooc]
+# Id of the Discord channel linked to OOC: what is typed there is OOC in game, and game OOC is posted there.
+# The channel of cf.discord_chat_webhook works. Needs the bot ([discord] token and guild_id).
+discord_channel_id = ""
+
+[cf]
+# Discord webhook that is told "the server is up", who joins and leaves, and what players' characters say. A secret.
+discord_chat_webhook = ""
+# Id of the Discord role that may kick and ban from the admin chat channel (admin.chat_discord_channel_id).
+# There, someone with the role can type:
+#   !players                      who is on the server
+#   !kick name reason             kick a player who is on
+#   !ban name time reason         ban a player, on or not. Time is minutes, or 2h, 7d. 0 is permanent
+# "name" is the account name, as !players lists it. Empty turns the commands off.
+discord_admin_role_id = ""
 
 [adminlogs]
 # Name of the server within the admin logs.
