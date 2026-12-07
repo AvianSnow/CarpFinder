@@ -414,6 +414,9 @@ public sealed partial class CFLevelUpTab : BoxContainer
 
     private Control OptionRow(CFOptionSlot slot)
     {
+        if (slot.Choice.Kind is CFOptionChoiceKind.Cantrip or CFOptionChoiceKind.Spell)
+            return SpellOptionRow(slot);
+
         var current = _build!.OptionPicks.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value;
         var allowed = CFOptionChoices.Allowed(_prototypes, slot.Choice, _build, _ancestryId, slot.Source);
         if (slot.Choice.Kind == CFOptionChoiceKind.Feat)
@@ -441,6 +444,56 @@ public sealed partial class CFLevelUpTab : BoxContainer
             Changed();
         };
         return Row(Loc.GetString(slot.SourceName), button);
+    }
+
+    /// <summary>
+    /// A cantrip or spell an option teaches, such as a dedication's, picked in the spell window on the option's tradition
+    /// rather than from a list.
+    /// </summary>
+    private Control SpellOptionRow(CFOptionSlot slot)
+    {
+        var current = _build!.OptionPicks.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value;
+        var allowed = CFOptionChoices.Allowed(_prototypes, slot.Choice, _build, _ancestryId, slot.Source);
+
+        // The option's other slots keep what they picked: the same spell cannot fill two of them.
+        var taken = _build.OptionPicks
+            .Where(p => p.Source == slot.Source && p.Slot != slot.Slot)
+            .Select(p => p.Value)
+            .ToHashSet();
+        allowed.RemoveAll(taken.Contains);
+
+        var name = current != null && allowed.Contains(current) && _prototypes.TryIndex<CFSpellPrototype>(current, out var spell)
+            ? spell.Name
+            : Loc.GetString("cf-levelup-choose");
+        var rank = slot.Choice.Kind == CFOptionChoiceKind.Spell ? Math.Max(1, slot.Choice.SpellRank) : 0;
+        var button = new Button { Text = name, ClipText = true };
+        button.OnPressed += _ =>
+        {
+            if (_build == null)
+                return;
+
+            var traditions = CFOptionChoices.SpellTraditions(slot.Choice, _build, slot.Source);
+            var selected = current != null && allowed.Contains(current) ? current : null;
+            var popup = new SpellSelectionPopup(rank, traditions, _prototypes, selected, allowed);
+            popup.OnSpellAccepted += id =>
+            {
+                _build?.OptionPicks.RemoveAll(p => p.Source == slot.Source && p.Slot == slot.Slot);
+                _build?.OptionPicks.Add(new CFOptionPick { Source = slot.Source, Slot = slot.Slot, Value = id });
+                Changed();
+            };
+            popup.OnSpellCleared += () =>
+            {
+                _build?.OptionPicks.RemoveAll(p => p.Source == slot.Source && p.Slot == slot.Slot);
+                Changed();
+            };
+            popup.OpenCentered();
+        };
+
+        var source = Loc.GetString(slot.SourceName);
+        var label = rank == 0
+            ? Loc.GetString("cf-levelup-option-cantrip", ("source", source))
+            : Loc.GetString("cf-levelup-option-spell", ("source", source), ("rank", rank));
+        return Row(label, button);
     }
 
     private string OptionLabel(string value)

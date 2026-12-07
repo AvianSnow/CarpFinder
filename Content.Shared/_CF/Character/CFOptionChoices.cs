@@ -193,17 +193,7 @@ public static class CFOptionChoices
                 : CFSkills.Column1.Concat(CFSkills.Column2).Concat(CFSkills.Column3).ToList();
         }
 
-        var traditions = choice.Traditions;
-        if (choice.TraditionByPick.Count > 0)
-        {
-            // The list follows the option's named pick. With none made yet, any of its traditions will do.
-            traditions = choice.TraditionByPick.Values.Distinct().ToList();
-            var from = choice.TraditionSource ?? source;
-            var named = build?.OptionPicks.FirstOrDefault(pick =>
-                pick.Source == from && pick.Value.StartsWith(NamedPrefix, StringComparison.Ordinal));
-            if (named != null && choice.TraditionByPick.TryGetValue(named.Value[NamedPrefix.Length..], out var picked))
-                traditions = new List<CFSpellTradition> { picked };
-        }
+        var traditions = SpellTraditions(choice, build, source);
 
         // A cantrip, or for a Spell choice a common spell of its rank.
         var rank = choice.Kind == CFOptionChoiceKind.Spell ? Math.Max(1, choice.SpellRank) : 0;
@@ -216,7 +206,26 @@ public static class CFOptionChoices
             .ToList();
     }
 
-    /// <summary>Whether a feat is of the kind and level a <see cref="CFOptionChoiceKind.Feat"/> choice offers. Prerequisites are not checked here.</summary>
+    /// <summary>
+    /// The traditions a <see cref="CFOptionChoiceKind.Cantrip"/> or <see cref="CFOptionChoiceKind.Spell"/> choice draws from. An empty
+    /// list means any. With <see cref="CFOptionChoice.TraditionByPick"/> it follows the option's named pick, and with none made yet
+    /// any of its traditions will do.
+    /// </summary>
+    /// <param name="source">The option the choice belongs to, whose named pick it follows unless it names another.</param>
+    public static List<CFSpellTradition> SpellTraditions(CFOptionChoice choice, CFCharacterBuildData? build, string? source)
+    {
+        if (choice.TraditionByPick.Count == 0)
+            return choice.Traditions.ToList();
+
+        var from = choice.TraditionSource ?? source;
+        var named = build?.OptionPicks.FirstOrDefault(pick =>
+            pick.Source == from && pick.Value.StartsWith(NamedPrefix, StringComparison.Ordinal));
+        if (named != null && choice.TraditionByPick.TryGetValue(named.Value[NamedPrefix.Length..], out var picked))
+            return new List<CFSpellTradition> { picked };
+
+        return choice.TraditionByPick.Values.Distinct().ToList();
+    }
+
     /// <summary>
     /// The domains a domain feat can pick: every domain for Splinter Faith itself, the four Splinter Faith picked when the
     /// build has it, or else the deity's.
@@ -242,6 +251,7 @@ public static class CFOptionChoices
         return CFClassChoices.SelectedDeity(prototypes, build)?.Domains.Select(domain => domain.Id).ToList() ?? new List<string>();
     }
 
+    /// <summary>Whether a feat is of the kind and level a <see cref="CFOptionChoiceKind.Feat"/> choice offers. Prerequisites are not checked here.</summary>
     public static bool FeatFits(CFOptionChoice choice, CFFeatPrototype feat, string? classId, string? ancestryId)
     {
         if (choice.FeatTrait is { } trait && !feat.Traits.Contains(trait))
