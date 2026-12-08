@@ -243,6 +243,64 @@ public sealed class CFEffectPipelineTest : GameTest
         });
     }
 
+    /// <summary>Electric Arc draws a line to the creature it is cast at, and one from there to the second it reaches.</summary>
+    [Test]
+    public async Task ElectricArcDrawsALineToEachTarget()
+    {
+        await CreateFloor();
+        await Server.WaitAssertion(() =>
+        {
+            var caster = Mob(0, 0);
+            var first = Mob(2, 0);
+            var second = Mob(2, 3);
+
+            SEntMan.System<CFEffectSystem>().DeliverToTarget(Spell("CFElectricArc", AlwaysFailDc), caster, first);
+
+            Assert.That(Hp(first), Is.LessThan(StartHp));
+            Assert.That(Hp(second), Is.LessThan(StartHp));
+
+            var lengths = new List<float>();
+            var starts = new List<System.TimeSpan>();
+            var query = SEntMan.AllEntityQueryEnumerator<CFBeamVfxComponent>();
+            while (query.MoveNext(out _, out var beam))
+            {
+                lengths.Add(beam.Length);
+                starts.Add(beam.StartsAt);
+            }
+
+            lengths.Sort();
+            Assert.That(lengths, Has.Count.EqualTo(2));
+            Assert.That(lengths[0], Is.EqualTo(2f).Within(0.01f), "From the caster to the first.");
+            Assert.That(lengths[1], Is.EqualTo(3f).Within(0.01f), "From the first to the second, not from the caster.");
+            Assert.That(starts[0], Is.Not.EqualTo(starts[1]), "The second line follows the first.");
+
+            // The caster steps back two tiles, and its line has to stretch with it.
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(caster, Local(-2, 0));
+        });
+
+        await Pair.RunTicksSync(3);
+        await Server.WaitAssertion(() =>
+        {
+            var transform = SEntMan.System<SharedTransformSystem>();
+            var lengths = new List<float>();
+            var query = SEntMan.AllEntityQueryEnumerator<CFBeamVfxComponent>();
+            while (query.MoveNext(out var uid, out var beam))
+            {
+                lengths.Add(beam.Length);
+                if (beam.Length > 3.5f)
+                {
+                    var middle = transform.ToMapCoordinates(Local(0, 0)).Position;
+                    Assert.That((transform.GetWorldPosition(uid) - middle).Length(), Is.LessThan(0.01f), "It sits half way between them.");
+                }
+            }
+
+            lengths.Sort();
+            Assert.That(lengths, Has.Count.EqualTo(2));
+            Assert.That(lengths[0], Is.EqualTo(3f).Within(0.01f), "The line between the two targets did not change.");
+            Assert.That(lengths[1], Is.EqualTo(4f).Within(0.01f), "The caster's line follows the caster.");
+        });
+    }
+
     /// <summary>Heal: 1d8+8 on an ally, no check.</summary>
     [Test]
     public async Task HealRestoresHitPoints()

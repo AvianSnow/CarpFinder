@@ -17,6 +17,8 @@
   - type: CFAreaFill
     tile: CFFillSparks
     spreadSeconds: 0.15
+  - type: CFBeamVisual
+    beam: CFVfxLightningBeam
   - type: CFAreaEffect
     shape: Line
     sizeFeet: 120
