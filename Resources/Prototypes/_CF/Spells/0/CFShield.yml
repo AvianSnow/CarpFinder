@@ -5,8 +5,9 @@
   description: +1 circumstance bonus to AC. The shield can block 5 damage once, then the spell ends.
   components:
   - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - texture: _CF/SpellIcons/0/shield.png
+    - state: shield
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

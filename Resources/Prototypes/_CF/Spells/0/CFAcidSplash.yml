@@ -5,8 +5,9 @@
   description: A glob of acid. Spell attack, 1d6 acid.
   components:
   - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - texture: _CF/SpellIcons/0/acidsplash.png
+    - state: acidsplash
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

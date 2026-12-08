@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-SA-4.0",
+  "copyright": "acidsplash, daze, electricarc, figment, forbiddingward, frostbite, guidance, light and shield made by birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder). ignition, telekineticprojectile and voidwarp created by .kreks, modified by TheShuEd, and later modified by birdie412.",
+  "states": [
+    {
+      "name": "acidsplash"
+    },
+    {
+      "name": "daze"
+    },
+    {
+      "name": "electricarc"
+    },
+    {
+      "name": "figment"
+    },
+    {
+      "name": "forbiddingward"
+    },
+    {
+      "name": "frostbite"
+    },
+    {
+      "name": "guidance"
+    },
+    {
+      "name": "ignition"
+    },
+    {
+      "name": "light"
+    },
+    {
+      "name": "shield"
+    },
+    {
+      "name": "telekineticprojectile"
+    },
+    {
+      "name": "voidwarp"
+    }
+  ]
+}

@@ -5,8 +5,9 @@
   description: Mental damage equal to your spellcasting modifier. Will save.
   components:
   - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - texture: _CF/SpellIcons/0/daze.png
+    - state: daze
   - type: CFRadialSlot
     group: Spell
     spellRank: 0
