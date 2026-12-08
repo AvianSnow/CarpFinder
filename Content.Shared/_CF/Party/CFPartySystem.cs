@@ -4,7 +4,7 @@ namespace Content.Shared.CF.Party;
 
 /// <summary>
 /// Who is in a party with whom. <c>CFFactionSystem.CanHarm</c> and <c>GetAlliance</c> ask here first, so nothing else
-/// needs to. The party menu, when it is built, calls <see cref="TryFindByName"/> and <see cref="JoinWith"/>.
+/// needs to. The party menu (<c>CFPartyMenuServerSystem</c>) calls <see cref="TryFindByName"/> and <see cref="JoinWith"/>.
 /// </summary>
 public sealed partial class CFPartySystem : EntitySystem
 {
@@ -44,7 +44,43 @@ public sealed partial class CFPartySystem : EntitySystem
             return;
 
         comp.Party = party;
+        comp.Leader = false;
         Dirty(mob, comp);
+    }
+
+    /// <summary>Who leads the party, if anyone does.</summary>
+    public EntityUid? LeaderOf(string party)
+    {
+        if (party.Length == 0)
+            return null;
+
+        var query = EntityQueryEnumerator<CFPartyComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (comp.Leader && comp.Party == party)
+                return uid;
+        }
+
+        return null;
+    }
+
+    /// <summary>Makes the creature the one leader of the party it is in.</summary>
+    public void SetLeader(EntityUid mob)
+    {
+        var party = _partyQuery.CompOrNull(mob)?.Party ?? string.Empty;
+        if (party.Length == 0)
+            return;
+
+        var query = EntityQueryEnumerator<CFPartyComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            var leads = uid == mob;
+            if (comp.Party != party || comp.Leader == leads)
+                continue;
+
+            comp.Leader = leads;
+            Dirty(uid, comp);
+        }
     }
 
     /// <summary>

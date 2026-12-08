@@ -1,0 +1,83 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               x:Class="Content.Client.CF.Party.CFPartyMenuWindow"
+               Title="{Loc 'cf-party-menu-title'}"
+               MinSize="400 320"
+               SetSize="460 480">
+    <BoxContainer Orientation="Vertical"
+                  SeparationOverride="6">
+        <!-- The banner: "Party" and the name of the one the player is in. It cannot be changed. -->
+        <PanelContainer StyleClasses="PdaBorderRect">
+            <BoxContainer Orientation="Horizontal"
+                          SeparationOverride="8"
+                          Margin="6 4">
+                <Label Text="{Loc 'cf-party-menu-banner'}"
+                       StyleClasses="LabelHeading"
+                       VerticalAlignment="Center" />
+                <Label Name="PartyNameLabel"
+                       Access="Public"
+                       StyleClasses="LabelHeading"
+                       ClipText="True"
+                       HorizontalExpand="True"
+                       VerticalAlignment="Center" />
+            </BoxContainer>
+        </PanelContainer>
+
+        <!-- A new party: the player alone, as its leader. Nobody is pulled out of the old one. -->
+        <BoxContainer Orientation="Horizontal"
+                      SeparationOverride="6">
+            <Label Text="{Loc 'cf-party-menu-new'}"
+                   VerticalAlignment="Center" />
+            <LineEdit Name="NewPartyEdit"
+                      Access="Public"
+                      HorizontalExpand="True"
+                      PlaceHolder="{Loc 'cf-party-menu-new-placeholder'}" />
+            <Button Name="NewPartyButton"
+                    Access="Public"
+                    Text="{Loc 'cf-party-menu-create'}"
+                    ToolTip="{Loc 'cf-party-menu-new-tooltip'}"
+                    MinWidth="80"
+                    HorizontalExpand="False" />
+        </BoxContainer>
+
+        <BoxContainer Orientation="Horizontal"
+                      SeparationOverride="6">
+            <LineEdit Name="InviteEdit"
+                      Access="Public"
+                      HorizontalExpand="True"
+                      PlaceHolder="{Loc 'cf-party-menu-invite-placeholder'}" />
+            <Button Name="InviteButton"
+                    Access="Public"
+                    Text="{Loc 'cf-party-menu-invite'}"
+                    MinWidth="80"
+                    HorizontalExpand="False" />
+        </BoxContainer>
+
+        <!-- How the last request went. Hidden while there is nothing to say. -->
+        <Label Name="NoticeLabel"
+               Access="Public"
+               ClipText="True"
+               Visible="False"
+               FontColorOverride="#C8C8C8" />
+
+        <!-- Filled in code: invites this player has not answered. -->
+        <BoxContainer Name="InviteList"
+                      Access="Public"
+                      Orientation="Vertical"
+                      SeparationOverride="2"
+                      Visible="False" />
+
+        <ScrollContainer HorizontalExpand="True"
+                         VerticalExpand="True"
+                         HScrollEnabled="False"
+                         VScrollEnabled="True"
+                         MinHeight="60">
+            <!-- Filled in code: one CFPartyMemberRow per member. -->
+            <BoxContainer Name="MemberList"
+                          Access="Public"
+                          Orientation="Vertical"
+                          HorizontalExpand="True"
+                          SeparationOverride="4" />
+        </ScrollContainer>
+    </BoxContainer>
+</DefaultWindow>

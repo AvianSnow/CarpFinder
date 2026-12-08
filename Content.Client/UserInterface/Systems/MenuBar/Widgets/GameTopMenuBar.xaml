@@ -83,6 +83,16 @@
         HorizontalExpand="True"
         AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
         />
+    <!-- The party menu, beside it. -->
+    <ui:MenuButton
+        Name="CFPartyButton"
+        Access="Internal"
+        Icon="{xe:Tex '/Textures/_CF/Interface/party.png'}"
+        ToolTip="{Loc 'cf-party-menu-tooltip'}"
+        MinSize="42 64"
+        HorizontalExpand="True"
+        AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
+        />
     <!-- CarpFinder end -->
     <ui:MenuButton
         Name="AdminButton"
