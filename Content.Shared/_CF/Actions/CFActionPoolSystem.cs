@@ -236,6 +236,77 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         return slot.Group == CFRadialGroup.Spell ? 2 : 1;
     }
 
+    /// <summary>
+    /// The cost icon for an action's button: what it costs before any choice is made. An action whose modes or bolts
+    /// cost different amounts is <see cref="CFCostIcon.Variable"/>. An action with no radial slot has none.
+    /// </summary>
+    public CFCostIcon CostIcon(EntityUid action)
+    {
+        if (!TryComp(action, out CFRadialSlotComponent? slot))
+            return CFCostIcon.None;
+
+        if (slot.CostIcon != CFCostIcon.Auto)
+            return slot.CostIcon;
+
+        if (slot.Group == CFRadialGroup.Reaction)
+            return CFCostIcon.Reaction;
+
+        if (slot.Group == CFRadialGroup.Free)
+            return CFCostIcon.Free;
+
+        if (TryComp(action, out CFProjectileDeliveryComponent? bolts) && bolts.IsVolley)
+            return CFCostIcon.Variable;
+
+        var own = OwnCostIcon(action, slot);
+        if (!TryComp(action, out CFModeChoiceComponent? choice))
+            return own;
+
+        // A mode that names no cost uses the action's own.
+        var seen = CFCostIcon.Auto;
+        foreach (var mode in choice.Modes)
+        {
+            var cost = mode.Actions > 0 ? FromCount(mode.Actions) : own;
+            if (seen != CFCostIcon.Auto && cost != seen)
+                return CFCostIcon.Variable;
+
+            seen = cost;
+        }
+
+        return seen == CFCostIcon.Auto ? own : seen;
+    }
+
+    private CFCostIcon OwnCostIcon(EntityUid action, CFRadialSlotComponent slot)
+    {
+        if (slot.Actions > 0)
+            return FromCount(slot.Actions);
+
+        if (slot.Group != CFRadialGroup.Spell)
+            return CFCostIcon.One;
+
+        if (!TryComp(action, out CFSpellComponent? spell) || !_prototypes.TryIndex(spell.Spell, out CFSpellPrototype? proto))
+            return CFCostIcon.Two;
+
+        return proto.ActionCost switch
+        {
+            CFSpellActionCost.One => CFCostIcon.One,
+            CFSpellActionCost.Three => CFCostIcon.Three,
+            CFSpellActionCost.Free => CFCostIcon.Free,
+            CFSpellActionCost.Reaction => CFCostIcon.Reaction,
+            CFSpellActionCost.Variable => CFCostIcon.Variable,
+            _ => CFCostIcon.Two,
+        };
+    }
+
+    private static CFCostIcon FromCount(int actions)
+    {
+        return actions switch
+        {
+            <= 1 => CFCostIcon.One,
+            2 => CFCostIcon.Two,
+            _ => CFCostIcon.Three,
+        };
+    }
+
     [SubscribeLocalEvent]
     private void OnMapInit(Entity<CFActionPoolComponent> ent, ref MapInitEvent args)
     {

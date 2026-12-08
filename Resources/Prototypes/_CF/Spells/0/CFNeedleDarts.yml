@@ -5,9 +5,9 @@
   description: Spell attack for 3d4 piercing. The darts follow the creature you aim at.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - state: magicmissile
+    - state: needledarts
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

@@ -14,6 +14,7 @@
     actions: 0
     tab: Common
     wheel: false
+    costIcon: One
 
 - type: entity
   abstract: true
@@ -28,6 +29,7 @@
     actions: 0
     tab: Common
     wheel: false
+    costIcon: One
 
 - type: entity
   parent: CFActBasicTarget

@@ -9,6 +9,7 @@
   - type: CFRadialSlot
     group: Free
     actions: 0
+    costIcon: None
   - type: CFReloadAction
 
 - type: entity
@@ -22,6 +23,7 @@
   - type: CFRadialSlot
     group: Free
     actions: 0
+    costIcon: One
   - type: CFReloadAction
     then: Demoralize
 
@@ -34,6 +36,7 @@
   - type: CFRadialSlot
     group: Free
     actions: 0
+    costIcon: One
   - type: CFReloadAction
     then: Hide
 
@@ -46,5 +49,6 @@
   - type: CFRadialSlot
     group: Free
     actions: 0
+    costIcon: One
   - type: CFReloadAction
     then: Maneuver

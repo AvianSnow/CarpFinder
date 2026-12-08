@@ -3,19 +3,23 @@ using System.Numerics;
 using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Spells;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
+using Robust.Shared.Utility;
 
 namespace Content.Client.CF.Hud;
 
 /// <summary>
 /// Drawn over an action button. A spell that cannot be cast is darkened, and a prepared spell shows how many charges are
-/// left (x2) with one node per charge prepared.
+/// left (x2) with one node per charge prepared. Every action with a cost shows it: one, two or three actions, one to three,
+/// a free action or a reaction.
 /// </summary>
 public sealed class CFActionOverlay : Control
 {
     private const string FontPath = "/Fonts/NotoSans/NotoSans-Bold.ttf";
+    private static readonly ResPath CostIcons = new("/Textures/_CF/Actions/Icons.rsi");
     private const float Node = 7f;
     private const float NodeGap = 2f;
 
@@ -28,6 +32,7 @@ public sealed class CFActionOverlay : Control
     private bool _castable = true;
     private int _ready;
     private int _total;
+    private Texture? _cost;
 
     private CFActionOverlay()
     {
@@ -56,7 +61,12 @@ public sealed class CFActionOverlay : Control
         overlay._castable = true;
         overlay._ready = 0;
         overlay._total = 0;
-        if (button.Action is not { } action || caster is not { } user)
+        overlay._cost = null;
+        if (button.Action is not { } action)
+            return;
+
+        overlay._cost = CostTexture(entities.System<CFActionPoolSystem>().CostIcon(action));
+        if (caster is not { } user)
             return;
 
         if (entities.TryGetComponent(action, out CFDailyUsesComponent? daily) && daily.Spent)
@@ -81,9 +91,36 @@ public sealed class CFActionOverlay : Control
         (overlay._ready, overlay._total) = CFPreparedSpells.Charges(book, spell.Spell);
     }
 
+    /// <summary>The state in the cost icon sheet for a cost, or null for none.</summary>
+    public static string? CostState(CFCostIcon cost)
+    {
+        return cost switch
+        {
+            CFCostIcon.One => "1action",
+            CFCostIcon.Two => "2action",
+            CFCostIcon.Three => "3action",
+            CFCostIcon.Variable => "123actions",
+            CFCostIcon.Free => "freeaction",
+            CFCostIcon.Reaction => "reaction",
+            _ => null,
+        };
+    }
+
+    private static Texture? CostTexture(CFCostIcon cost)
+    {
+        if (CostState(cost) is not { } state)
+            return null;
+
+        var sprites = IoCManager.Resolve<IEntityManager>().System<SpriteSystem>();
+        return sprites.Frame0(new SpriteSpecifier.Rsi(CostIcons, state));
+    }
+
     protected override void Draw(DrawingHandleScreen handle)
     {
         var box = PixelSizeBox;
+        if (_cost != null)
+            handle.DrawTextureRect(_cost, box);
+
         if (!_castable)
             handle.DrawRect(box, Dim);
 

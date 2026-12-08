@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "123actions"
+    },
+    {
+      "name": "1action"
+    },
+    {
+      "name": "2action"
+    },
+    {
+      "name": "3action"
+    },
+    {
+      "name": "freeaction"
+    },
+    {
+      "name": "reaction"
+    }
+  ]
+}
