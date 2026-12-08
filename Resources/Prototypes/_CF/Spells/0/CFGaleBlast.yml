@@ -35,3 +35,9 @@
   - type: CFHeighten
     baseRank: 1
     interval: 2
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/space_wind.ogg
+      params:
+        volume: -4
+        variation: 0.1

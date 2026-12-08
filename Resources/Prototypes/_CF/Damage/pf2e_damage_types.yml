@@ -1,6 +1,7 @@
 # Pathfinder 2e Remaster damage types (cfDamageType).
 # ss14Type is only written to stock SS14 objects (doors, crates). Carpfinder HP is the source of truth for creatures.
 # stockTypes is the other way: stock damage of that type on a creature becomes this CF type (CFStockDamageSystem).
+# spellSound is what a spell dealing that damage sounds like as it is cast. A spell can set its own with CFSpellSound.
 # Lookups ignore case, so existing `damageType: slashing` strings resolve to Slashing.
 
 # Physical
@@ -8,6 +9,11 @@
 - type: cfDamageType
   id: Bludgeoning
   name: cf-damage-bludgeoning
+  spellSound:
+    path: /Audio/_CP14/Effects/dash.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Physical
   ss14Type: Blunt
   stockTypes: [ Blunt ]
@@ -19,6 +25,11 @@
 - type: cfDamageType
   id: Piercing
   name: cf-damage-piercing
+  spellSound:
+    path: /Audio/_CP14/Effects/dash.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Physical
   ss14Type: Piercing
   stockTypes: [ Piercing ]
@@ -30,6 +41,11 @@
 - type: cfDamageType
   id: Slashing
   name: cf-damage-slashing
+  spellSound:
+    path: /Audio/_CP14/Effects/dash.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Physical
   ss14Type: Slash
   stockTypes: [ Slash ]
@@ -43,6 +59,11 @@
 - type: cfDamageType
   id: Acid
   name: cf-damage-acid
+  spellSound:
+    path: /Audio/Effects/Fluids/splash.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Energy
   ss14Type: Caustic
   stockTypes: [ Caustic ]
@@ -52,6 +73,11 @@
 - type: cfDamageType
   id: Cold
   name: cf-damage-cold
+  spellSound:
+    path: /Audio/_CP14/Effects/snowball.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Energy
   ss14Type: Cold
   stockTypes: [ Cold ]
@@ -60,6 +86,11 @@
 - type: cfDamageType
   id: Electricity
   name: cf-damage-electricity
+  spellSound:
+    path: /Audio/Effects/Lightning/lightningshock.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Energy
   ss14Type: Shock
   stockTypes: [ Shock ]
@@ -69,6 +100,11 @@
 - type: cfDamageType
   id: Fire
   name: cf-damage-fire
+  spellSound:
+    path: /Audio/Magic/fireball.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Energy
   ss14Type: Heat
   stockTypes: [ Heat ]
@@ -78,6 +114,11 @@
 - type: cfDamageType
   id: Force
   name: cf-damage-force
+  spellSound:
+    path: /Audio/Magic/forcewall.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Energy
   ss14Type: Blunt
   color: "#DA70D6"
@@ -85,6 +126,11 @@
 - type: cfDamageType
   id: Sonic
   name: cf-damage-sonic
+  spellSound:
+    path: /Audio/Magic/rumble.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Energy
   ss14Type: Blunt
   color: "#50A0FF"
@@ -92,6 +138,11 @@
 - type: cfDamageType
   id: Vitality
   name: cf-damage-vitality
+  spellSound:
+    path: /Audio/Effects/holy.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Energy
   ss14Type: Holy
   color: "#FFDC50"
@@ -100,6 +151,11 @@
 - type: cfDamageType
   id: Void
   name: cf-damage-void
+  spellSound:
+    path: /Audio/Magic/ethereal_enter.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Energy
   ss14Type: Cellular
   stockTypes: [ Cellular ]
@@ -111,6 +167,11 @@
 - type: cfDamageType
   id: Mental
   name: cf-damage-mental
+  spellSound:
+    path: /Audio/Magic/staff_change.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Other
   ss14Type: Blunt
   color: "#FF69B4"
@@ -118,6 +179,11 @@
 - type: cfDamageType
   id: Spirit
   name: cf-damage-spirit
+  spellSound:
+    path: /Audio/Magic/ethereal_exit.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Other
   ss14Type: Holy
   color: "#E6E6FA"
@@ -125,6 +191,11 @@
 - type: cfDamageType
   id: Poison
   name: cf-damage-poison
+  spellSound:
+    path: /Audio/Animals/snake_hiss.ogg
+    params:
+      volume: -4
+      variation: 0.1
   category: Other
   ss14Type: Poison
   stockTypes: [ Poison ]

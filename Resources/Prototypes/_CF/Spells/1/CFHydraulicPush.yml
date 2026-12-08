@@ -38,3 +38,9 @@
       spreadSeconds: 0
   - type: CFHeighten
     baseRank: 1
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/Fluids/watersplash.ogg
+      params:
+        volume: -4
+        variation: 0.1

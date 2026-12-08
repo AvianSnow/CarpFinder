@@ -33,3 +33,9 @@
     landed:
     - !type:CFApplyConditionEffect
       condition: Prone
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/Fluids/splat.ogg
+      params:
+        volume: -4
+        variation: 0.1

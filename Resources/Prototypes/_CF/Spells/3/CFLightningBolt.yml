@@ -33,3 +33,9 @@
       heightenDice: 1
   - type: CFHeighten
     baseRank: 3
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/Lightning/lightningbolt.ogg
+      params:
+        volume: -4
+        variation: 0.1
