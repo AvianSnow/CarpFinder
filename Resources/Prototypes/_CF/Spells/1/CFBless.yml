@@ -5,8 +5,9 @@
   description: You and allies within 15 feet gain +1 to attack rolls.
   components:
   - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
     layers:
-    - texture: _CF/SpellIcons/1/bless.png
+    - state: bless
   - type: CFRadialSlot
     group: Spell
     spellRank: 1

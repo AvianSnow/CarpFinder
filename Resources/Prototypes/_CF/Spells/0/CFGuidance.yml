@@ -5,8 +5,9 @@
   description: The target gains a +1 status bonus to attack rolls.
   components:
   - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - texture: _CF/SpellIcons/0/guidance.png
+    - state: guidance
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

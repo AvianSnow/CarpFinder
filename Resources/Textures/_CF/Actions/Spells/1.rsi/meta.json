@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-SA-4.0",
+  "copyright": "bless and sanctuary made by birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder). heal and soothe created by .kreks, modified by TheShuEd, and later modified by birdie412.",
+  "states": [
+    {
+      "name": "bless"
+    },
+    {
+      "name": "heal"
+    },
+    {
+      "name": "sanctuary"
+    },
+    {
+      "name": "soothe"
+    }
+  ]
+}

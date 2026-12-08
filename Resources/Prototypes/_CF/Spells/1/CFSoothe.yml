@@ -5,9 +5,9 @@
   description: Restores 1d10+4 Hit Points, 1d10+4 more per rank, and gives +2 status to saves against mental effects for a minute.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/1.rsi
     layers:
-    - state: spell_default
+    - state: soothe
   - type: CFRadialSlot
     group: Spell
     spellRank: 1
