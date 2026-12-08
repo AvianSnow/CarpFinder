@@ -33,3 +33,9 @@
       heightenDice: 2
   - type: CFHeighten
     baseRank: 3
+  - type: CFSpellSound
+    impact:
+      collection: ExplosionSmall
+      params:
+        volume: -4
+        variation: 0.1

@@ -26,3 +26,9 @@
       - { rank: 1, prototype: CFSummonedGiantRat }
       - { rank: 2, prototype: CFSummonedWolf }
       - { rank: 3, prototype: CFSummonedBoar }
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/teleport_arrival.ogg
+      params:
+        volume: -4
+        variation: 0.1

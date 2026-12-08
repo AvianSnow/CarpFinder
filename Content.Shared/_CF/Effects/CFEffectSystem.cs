@@ -211,6 +211,7 @@ public sealed partial class CFEffectSystem : EntitySystem
         }
 
         _vfx.Beam(source, user, target);
+        _vfx.Impact(source, target);
         ResolveTarget(source, user, target);
         var extra = (targeting?.ExtraTargets ?? 0) + (_psi.Amped(source)?.AmpExtraTargets ?? 0);
         if (targeting != null && extra > 0)
@@ -297,6 +298,9 @@ public sealed partial class CFEffectSystem : EntitySystem
             RunDegreeEffects(source, BuildArgs(source, user, null, spot, null, out _), landed: true);
             return 0;
         }
+
+        // A burst or a square starts where it is aimed, the other shapes at the user.
+        _vfx.Impact(source, area.Shape is CFAreaShape.Burst or CFAreaShape.Square ? aim : _transform.GetMapCoordinates(user));
 
         // An area that fills with gas, fire or liquid spreads from where it starts, and has its own way of rolling.
         if (_gas.TryStart((source, null), user, aim))

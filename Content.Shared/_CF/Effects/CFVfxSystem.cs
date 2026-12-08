@@ -1,6 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Traits;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
@@ -49,19 +52,101 @@ public sealed partial class CFVfxSystem : EntitySystem
         ("Light", Color.FromHex("#FFF0B0")),
     };
 
+    private static readonly AudioParams SpellAudio = AudioParams.Default.WithVolume(-4f).WithVariation(0.1f);
+
+    private static readonly SoundSpecifier ArcaneSound = new SoundPathSpecifier("/Audio/Magic/blink.ogg", SpellAudio);
+    private static readonly SoundSpecifier HealingSound = new SoundPathSpecifier("/Audio/Magic/staff_healing.ogg", SpellAudio);
+    private static readonly SoundSpecifier MindSound = new SoundPathSpecifier("/Audio/Magic/staff_change.ogg", SpellAudio);
+    private static readonly SoundSpecifier FearSound = new SoundPathSpecifier("/Audio/_CP14/Effects/surprise.ogg", SpellAudio);
+    private static readonly SoundSpecifier IllusionSound = new SoundPathSpecifier("/Audio/Magic/staff_animation.ogg", SpellAudio);
+    private static readonly SoundSpecifier PoisonSound = new SoundPathSpecifier("/Audio/Animals/snake_hiss.ogg", SpellAudio);
+    private static readonly SoundSpecifier DarkSound = new SoundPathSpecifier("/Audio/Magic/ethereal_enter.ogg", SpellAudio);
+    private static readonly SoundSpecifier UnholySound = new SoundPathSpecifier("/Audio/Effects/demon_attack1.ogg", SpellAudio);
+    private static readonly SoundSpecifier HolySound = new SoundPathSpecifier("/Audio/Effects/holy.ogg", SpellAudio);
+
+    /// <summary>
+    /// What a spell that deals no damage sounds like as it is cast. The first trait it has from this list decides.
+    /// A spell that deals damage takes the sound of its damage type (<see cref="CFDamageTypePrototype.SpellSound"/>).
+    /// </summary>
+    private static readonly (ProtoId<CFTraitPrototype> Trait, SoundSpecifier Sound)[] TraitSounds =
+    {
+        ("Healing", HealingSound),
+        ("Vitality", HealingSound),
+        ("Fear", FearSound),
+        ("Mental", MindSound),
+        ("Emotion", MindSound),
+        ("Sleep", MindSound),
+        ("Illusion", IllusionSound),
+        ("Poison", PoisonSound),
+        ("Curse", DarkSound),
+        ("Void", DarkSound),
+        ("Darkness", DarkSound),
+        ("Unholy", UnholySound),
+        ("Holy", HolySound),
+        ("Light", HolySound),
+    };
+
     /// <summary>Two creatures closer than this have no line between them.</summary>
     private const float MinBeamLength = 0.1f;
 
     [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
-    /// <summary>Shows others that this creature has cast the spell.</summary>
+    /// <summary>Shows others that this creature has cast the spell, and lets them hear it.</summary>
     public void Cast(EntityUid caster, EntityUid spell)
     {
         Play(caster, CastEffect, SpellColor(spell));
+
+        if (_net.IsServer && !TerminatingOrDeleted(caster) && CastSound(spell) is { } sound)
+            _audio.PlayPvs(sound, caster);
+    }
+
+    /// <summary>The source has landed on this creature: its <see cref="CFSpellSoundComponent.Impact"/> is heard there.</summary>
+    public void Impact(EntityUid source, EntityUid target)
+    {
+        if (_net.IsServer && !TerminatingOrDeleted(target) && CompOrNull<CFSpellSoundComponent>(source)?.Impact is { } sound)
+            _audio.PlayPvs(sound, target);
+    }
+
+    /// <summary>The same at a point, for where an area starts.</summary>
+    public void Impact(EntityUid source, MapCoordinates where)
+    {
+        if (!_net.IsServer || where.MapId == MapId.Nullspace || CompOrNull<CFSpellSoundComponent>(source)?.Impact is not { } sound)
+            return;
+
+        _audio.PlayPvs(sound, _transform.ToCoordinates(where));
+    }
+
+    /// <summary>
+    /// What a spell sounds like as it is cast: its own <see cref="CFSpellSoundComponent.Cast"/>, else the sound of
+    /// the damage it deals, else of the kind of magic it is. Null for one that is silent.
+    /// </summary>
+    public SoundSpecifier? CastSound(EntityUid spell)
+    {
+        if (TryComp(spell, out CFSpellSoundComponent? own))
+        {
+            if (own.Silent)
+                return null;
+
+            if (own.Cast != null)
+                return own.Cast;
+        }
+
+        if (TryDamageType(spell, out var type))
+            return type.SpellSound ?? ArcaneSound;
+
+        var traits = _effects.SourceTraits(spell);
+        foreach (var (trait, sound) in TraitSounds)
+        {
+            if (traits.Contains(trait))
+                return sound;
+        }
+
+        return ArcaneSound;
     }
 
     /// <summary>A save spell has been aimed at this creature.</summary>
@@ -164,16 +249,8 @@ public sealed partial class CFVfxSystem : EntitySystem
     /// <summary>The colour of a spell: its damage type if it deals damage, otherwise what kind of magic it is.</summary>
     public Color SpellColor(EntityUid spell)
     {
-        if (TryComp(spell, out CFDegreeEffectsComponent? lists)
-            && (TryDamageColor(lists.Effects, out var color)
-                || TryDamageColor(lists.Landed, out color)
-                || TryDamageColor(lists.Failure, out color)
-                || TryDamageColor(lists.CriticalFailure, out color)
-                || TryDamageColor(lists.Success, out color)
-                || TryDamageColor(lists.CriticalSuccess, out color)))
-        {
-            return color;
-        }
+        if (TryDamageType(spell, out var type))
+            return type.Color;
 
         var traits = _effects.SourceTraits(spell);
         foreach (var (trait, traitColor) in TraitColors)
@@ -185,18 +262,28 @@ public sealed partial class CFVfxSystem : EntitySystem
         return ArcaneColor;
     }
 
-    private bool TryDamageColor(IEnumerable<CFEffect> effects, out Color color)
+    /// <summary>The damage a source deals: the first damage effect in its lists.</summary>
+    private bool TryDamageType(EntityUid spell, [NotNullWhen(true)] out CFDamageTypePrototype? type)
+    {
+        type = null;
+        return TryComp(spell, out CFDegreeEffectsComponent? lists)
+               && (TryDamageType(lists.Effects, out type)
+                   || TryDamageType(lists.Landed, out type)
+                   || TryDamageType(lists.Failure, out type)
+                   || TryDamageType(lists.CriticalFailure, out type)
+                   || TryDamageType(lists.Success, out type)
+                   || TryDamageType(lists.CriticalSuccess, out type));
+    }
+
+    private bool TryDamageType(IEnumerable<CFEffect> effects, [NotNullWhen(true)] out CFDamageTypePrototype? type)
     {
         foreach (var effect in effects)
         {
-            if (effect is CFDamageEffect damage && _prototypes.TryIndex<CFDamageTypePrototype>(damage.DamageType, out var type))
-            {
-                color = type.Color;
+            if (effect is CFDamageEffect damage && _prototypes.TryIndex<CFDamageTypePrototype>(damage.DamageType, out type))
                 return true;
-            }
         }
 
-        color = default;
+        type = null;
         return false;
     }
 
