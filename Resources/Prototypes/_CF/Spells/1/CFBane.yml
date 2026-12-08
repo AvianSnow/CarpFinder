@@ -5,9 +5,7 @@
   description: Enemies that fail a Will save take -1 to attack rolls and saves.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
-    layers:
-    - state: spell_default
+    sprite: _CF/Actions/Spells/1.rsibane
   - type: CFRadialSlot
     group: Spell
     spellRank: 1
