@@ -24,9 +24,12 @@ public static class CFDeckSorter
     /// <summary>The Spells tab's sub-tab after the ten ranks.</summary>
     public const int FocusGroup = 11;
 
-    /// <returns>Null for what is not listed on a tab, which is a reaction, or anything from stock.</returns>
-    public static CFDeckPlace? Place(CFRadialSlotComponent? slot, CFSpellComponent? spell)
+    /// <returns>Null for what is not listed on a tab: a reaction, a spellshape (a toggle button of its own), or anything from stock.</returns>
+    public static CFDeckPlace? Place(CFRadialSlotComponent? slot, CFSpellComponent? spell, bool spellshape = false)
     {
+        if (spellshape)
+            return null;
+
         if (spell != null)
             return new CFDeckPlace(CFDeckTab.Spells, spell.Focus ? FocusGroup : Math.Clamp(spell.Rank, 0, 10));
 

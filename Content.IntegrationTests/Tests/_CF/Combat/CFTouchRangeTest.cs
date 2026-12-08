@@ -72,7 +72,6 @@ public sealed class CFTouchRangeTest : GameTest
             var hero = Spawn(0, 0);
             var shape = SEntMan.EnsureComponent<CFActiveSpellshapeComponent>(hero);
             shape.Shape = "CFActReachSpell";
-            shape.Expires = Server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromSeconds(60);
             near = effects.InRange(spell, hero, Spawn(6, 0));
             far = effects.InRange(spell, hero, Spawn(7, 0));
         });

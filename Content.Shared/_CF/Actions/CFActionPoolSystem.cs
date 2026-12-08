@@ -29,6 +29,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     /// <summary>An NPC that has not tried to attack for this long after it finished thinking starts over.</summary>
     private static readonly TimeSpan ThinkingLapse = TimeSpan.FromSeconds(0.5);
 
+    [Dependency] private CFSpellshapeSystem _spellshapes = default!;
     [Dependency] private CFShieldSystem _shields = default!;
     [Dependency] private Content.Shared.CF.Cover.CFCoverSystem _cover = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
@@ -208,9 +209,19 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         return (int) MathF.Floor(Math.Max(0f, pool.Stamina) / pool.StaminaPerAction);
     }
 
+    /// <summary>What <paramref name="action"/> costs <paramref name="user"/>: its own cost, and one more for a spell while a spellshape is on.</summary>
+    public int ActionCount(EntityUid action, EntityUid user)
+    {
+        return ActionCount(action) + _spellshapes.Surcharge(user, action);
+    }
+
     /// <summary>How many actions a radial activity costs. Free activities and reactions cost nothing.</summary>
     public int ActionCount(EntityUid action)
     {
+        // A spellshape is a toggle. Its action is paid with each spell cast while it is on.
+        if (HasComp<CFSpellshapeComponent>(action))
+            return 0;
+
         // A volley costs one action per bolt, paid on the opening click.
         if (TryComp(action, out CFProjectileDeliveryComponent? bolts) && bolts.IsVolley)
             return bolts.PayThisShot ? bolts.ClampedBolts : 0;
@@ -240,6 +251,22 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     /// The cost icon for an action's button: what it costs before any choice is made. An action whose modes or bolts
     /// cost different amounts is <see cref="CFCostIcon.Variable"/>. An action with no radial slot has none.
     /// </summary>
+    /// <param name="user">Who would use it: a spell costs one more while this creature has a spellshape on.</param>
+    public CFCostIcon CostIcon(EntityUid action, EntityUid? user)
+    {
+        var icon = CostIcon(action);
+        if (user is not { } caster || _spellshapes.Surcharge(caster, action) <= 0)
+            return icon;
+
+        return icon switch
+        {
+            CFCostIcon.Free => CFCostIcon.One,
+            CFCostIcon.One => CFCostIcon.Two,
+            CFCostIcon.Two => CFCostIcon.Three,
+            _ => icon,
+        };
+    }
+
     public CFCostIcon CostIcon(EntityUid action)
     {
         if (!TryComp(action, out CFRadialSlotComponent? slot))
@@ -452,7 +479,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         if (!TryComp(args.User, out CFActionPoolComponent? pool))
             return;
 
-        var count = ActionCount(ent);
+        var count = ActionCount(ent, args.User);
         if (count <= 0 || CanAfford(pool, count))
             return;
 
@@ -466,7 +493,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         if (!_timing.IsFirstTimePredicted || !TryComp(args.Performer, out CFActionPoolComponent? pool))
             return;
 
-        TrySpend(args.Performer, pool, ActionCount(ent));
+        TrySpend(args.Performer, pool, ActionCount(ent, args.Performer));
         _stealth.Reveal(args.Performer);
     }
 
