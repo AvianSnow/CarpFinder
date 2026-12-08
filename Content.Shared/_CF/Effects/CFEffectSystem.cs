@@ -210,6 +210,7 @@ public sealed partial class CFEffectSystem : EntitySystem
             return;
         }
 
+        _vfx.Beam(source, user, target);
         ResolveTarget(source, user, target);
         var extra = (targeting?.ExtraTargets ?? 0) + (_psi.Amped(source)?.AmpExtraTargets ?? 0);
         if (targeting != null && extra > 0)
@@ -221,6 +222,8 @@ public sealed partial class CFEffectSystem : EntitySystem
         var origin = _transform.GetMapCoordinates(user);
         var reach = Math.Max(1f, targeting.RangeFeet / CFAreaGrid.FeetPerTile);
         var left = extra;
+        var previous = first;
+        var link = 0;
         foreach (var uid in _lookup.GetEntitiesInRange(origin, reach))
         {
             if (uid == user || uid == first || !HasComp<MobStateComponent>(uid))
@@ -229,6 +232,8 @@ public sealed partial class CFEffectSystem : EntitySystem
             if (!PassesFilter(user, uid, targeting.Filter, selfAllowed: false) || !InRange(source, user, uid))
                 continue;
 
+            _vfx.Beam(source, previous, uid, ++link);
+            previous = uid;
             ResolveTarget(source, user, uid);
             if (--left <= 0)
                 return;

@@ -96,3 +96,38 @@
     lifetime: 1.5
   - type: EmitSoundOnSpawn
     sound: /Audio/Effects/smoke.ogg
+
+# A line of lightning between two creatures, spawned by CFVfxSystem.Beam. The client tiles it along the line.
+- type: entity
+  id: CFVfxLightningBeam
+  name: lightning
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: TimedDespawn
+    lifetime: 2.5
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Sprite
+    drawdepth: Effects
+    sprite: Effects/lightning.rsi
+    visible: false
+    layers:
+    - state: lightning_1
+      shader: unshaded
+  - type: CFBeamVfx
+    duration: 1.2
+    states:
+    - lightning_1
+    - lightning_2
+    - lightning_3
+    - lightning_4
+    - lightning_5
+    - lightning_6
+    - lightning_7
+    - lightning_8
+    - lightning_9
+    - lightning_10
+    - lightning_11
+    - lightning_12

@@ -17,6 +17,8 @@
   - type: CFTargeting
     rangeFeet: 30
     extraTargets: 1
+  - type: CFBeamVisual
+    beam: CFVfxLightningBeam
   - type: CFCheck
     defense: Reflex
   - type: CFDegreeEffects
