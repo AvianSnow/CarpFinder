@@ -209,7 +209,6 @@ public sealed class CFBattleFormTest : GameTest
             var hero = Druid(5);
             var shape = SEntMan.EnsureComponent<CFActiveSpellshapeComponent>(hero);
             shape.Shape = "CFActFormControl";
-            shape.Expires = SGameTiming.CurTime + TimeSpan.FromSeconds(30);
 
             bear = Pick(hero, Bear);
             pest = Pick(hero, Pest);
@@ -222,7 +221,7 @@ public sealed class CFBattleFormTest : GameTest
             Assert.That(bear, Is.False, "Rank 3 less 2 is rank 1, which only has the pest.");
             Assert.That(pest, Is.True);
             Assert.That(lasts, Is.EqualTo(TimeSpan.FromHours(1)));
-            Assert.That(shapeLeft, Is.False, "The spellshape is used up.");
+            Assert.That(shapeLeft, Is.True, "The spellshape stays on until it is turned off.");
         });
     }
 }

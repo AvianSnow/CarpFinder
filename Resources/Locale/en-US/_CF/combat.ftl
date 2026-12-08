@@ -135,8 +135,12 @@ cf-reaction-name-youre-next = You're Next
 cf-reaction-scars-of-steel = Scars of Steel
 cf-reaction-guardians-deflection = Guardian's Deflection
 cf-reaction-step = You Step clear.
-cf-spellshape-ready = { $name } is ready for your next spell.
-cf-spellshape-lost = Your spellshape fades.
+cf-spellshape-on = { $actions ->
+    [0] { $name } is on.
+    [1] { $name } is on. Your spells cost 1 more action.
+   *[other] { $name } is on. Your spells cost { $actions } more actions.
+}
+cf-spellshape-off = { $name } is off.
 cf-strike-action-needs-prey = That is not the creature you are hunting.
 cf-strike-action-needs-prone = The target has to be prone.
 cf-strike-action-needs-panache = You need panache for that.

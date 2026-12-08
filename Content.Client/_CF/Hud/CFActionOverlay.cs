@@ -65,7 +65,7 @@ public sealed class CFActionOverlay : Control
         if (button.Action is not { } action)
             return;
 
-        overlay._cost = CostTexture(entities.System<CFActionPoolSystem>().CostIcon(action));
+        overlay._cost = CostTexture(entities.System<CFActionPoolSystem>().CostIcon(action, caster));
         if (caster is not { } user)
             return;
 

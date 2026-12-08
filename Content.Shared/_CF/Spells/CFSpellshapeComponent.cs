@@ -1,16 +1,21 @@
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared.CF.Spells;
 
 /// <summary>
-/// Makes an action a spellshape: it changes the next spell the creature casts. Parent an action on
-/// <c>CFActSpellshapeBase</c> and grant it with <c>CFGrantAction</c>. <see cref="CFSpellshapeSystem"/> runs it.
+/// Makes an action a spellshape: a toggle that changes every spell the creature casts while it is on, each for one more
+/// action. Parent an action on <c>CFActSpellshapeBase</c> and grant it with <c>CFGrantAction</c>.
+/// <see cref="CFSpellshapeSystem"/> runs it.
 /// </summary>
 [RegisterComponent]
 public sealed partial class CFSpellshapeComponent : Component
 {
+    /// <summary>It turns itself off after one spell, for a spellshape with a limit on how often (Grasping Spirits Spell).</summary>
+    [DataField]
+    public bool Once;
+
     /// <summary>Added to the range of a spell that has one (Reach Spell).</summary>
     [DataField]
     public int ExtraRangeFeet;
@@ -64,6 +69,10 @@ public sealed partial class CFSpellshapeComponent : Component
     public bool Vampiric;
 }
 
+/// <summary>Sent by a client to turn off its spellshape, from the HUD's spellshape buttons.</summary>
+[Serializable, NetSerializable]
+public sealed class CFSpellshapeOffEvent : EntityEventArgs;
+
 /// <summary>The creature's last spell was cast with Vampiric Spell. <see cref="Most"/> is the most it has dealt one creature.</summary>
 [RegisterComponent]
 public sealed partial class CFVampiricPendingComponent : Component
@@ -83,17 +92,15 @@ public sealed partial class CFSnowdriftPendingComponent : Component
     public TimeSpan Until;
 }
 
-/// <summary>On a creature that has used a spellshape and not yet cast the spell.</summary>
+/// <summary>On a creature whose spellshape is on. It stays until the creature turns it off or turns another on.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CFActiveSpellshapeComponent : Component
 {
-    /// <summary>The action prototype of the spellshape waiting for a spell.</summary>
+    /// <summary>The action prototype of the spellshape that is on.</summary>
     [DataField, AutoNetworkedField]
     public EntProtoId Shape;
 
+    /// <summary>The actions each spell costs on top of its own while this is on. 0 for a free one, such as Amp.</summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan Expires;
-
-    /// <summary>The spellshape's own action is paid for on this tick, and that must not end it.</summary>
-    public GameTick SetTick;
+    public int Cost;
 }
