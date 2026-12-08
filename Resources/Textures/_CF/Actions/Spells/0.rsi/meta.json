@@ -5,13 +5,16 @@
     "y": 32
   },
   "license": "CC-BY-SA-4.0",
-  "copyright": "acidsplash, daze, electricarc, figment, forbiddingward, frostbite, guidance, light and shield made by birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder). ignition, telekineticprojectile and voidwarp created by .kreks, modified by TheShuEd, and later modified by birdie412.",
+  "copyright": "acidsplash, daze, electricarc, figment, forbiddingward, frostbite, detectmagic, galeblast, guidance, knowtheway, light, needledarts, shield, stabilize, tanglevine and warpstep made by birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder). ignition, telekineticprojectile and voidwarp created by .kreks, modified by TheShuEd, and later modified by birdie412.",
   "states": [
     {
       "name": "acidsplash"
     },
     {
       "name": "daze"
+    },
+    {
+      "name": "detectmagic"
     },
     {
       "name": "electricarc"
@@ -26,22 +29,40 @@
       "name": "frostbite"
     },
     {
+      "name": "galeblast"
+    },
+    {
       "name": "guidance"
     },
     {
       "name": "ignition"
     },
     {
+      "name": "knowtheway"
+    },
+    {
       "name": "light"
     },
     {
+      "name": "needledarts"
+    },
+    {
       "name": "shield"
+    },
+    {
+      "name": "stabilize"
+    },
+    {
+      "name": "tanglevine"
     },
     {
       "name": "telekineticprojectile"
     },
     {
       "name": "voidwarp"
+    },
+    {
+      "name": "warpstep"
     }
   ]
 }

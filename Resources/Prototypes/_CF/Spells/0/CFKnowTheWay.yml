@@ -5,9 +5,9 @@
   description: An arrow appears beside you, pointing north, however the world is turned.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - state: spell_default
+    - state: knowtheway
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

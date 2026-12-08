@@ -139,5 +139,6 @@
   - type: CFRadialSlot
     group: Free
     actions: 0
+    costIcon: One
   - type: CFReloadAction
     then: RecallKnowledge

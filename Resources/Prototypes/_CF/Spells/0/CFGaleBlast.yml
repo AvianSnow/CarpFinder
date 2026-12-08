@@ -5,9 +5,9 @@
   description: Wind in a 5-foot emanation. Fortitude save, 1d6 bludgeoning, and a push on a failure.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - state: spell_default
+    - state: galeblast
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

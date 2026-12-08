@@ -1,13 +1,13 @@
-- type: entity
+﻿- type: entity
   parent: CFSpellInstant
   id: CFWarpStep
   name: Warp Step
   description: +5 feet status bonus to your Speed for 6 seconds. Amped, +10 feet.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - state: spell_default
+    - state: warpstep
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

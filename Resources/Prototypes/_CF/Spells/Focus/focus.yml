@@ -77,6 +77,7 @@
   - type: CFRadialSlot
     group: Free
     tab: Focus
+    costIcon: None
 
 # Untamed Form: Pest Form at rank 1, Animal Form's shapes from rank 2 (level 3), with Animal Form's rank 3 numbers at level 5.
 - type: entity
