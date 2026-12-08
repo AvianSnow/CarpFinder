@@ -609,9 +609,13 @@ What was left open when each of these was built. The finished parts are in `road
 
 Built on 6 December 2026 (`CFPartyTest`), not played yet: `/pvp` is gone, everyone but monsters and Villains is Neutral, and a party is the only protection between players. See "Factions and parties" in `character-builder.md`.
 
-- [ ] The party menu: search a player by in-game name and add them (`CFPartySystem.TryFindByName`, `JoinWith`), leave, and see who is in it. Until then every Adventurer is in the `Adventurers` party through `CFJoinsParty` on the job, and nobody else can join one.
+- [ ] The party menu, built on 8 December 2026 (`CFPartyMenuTest`, `CFPartyMenuUiTest`), not played yet. A button on the top bar beside the language button opens `CFPartyMenuWindow`: the party's name, a "New party" box, an invite box that takes a name or the one part of a name only one character has, invites waiting for an answer with Accept and Decline, and a card per member (`CFPartyMemberRow`: portrait, name, a Leader mark, level and class, Alive, Dying or Dead, and Remove, or Leave on your own). The server half is `CFPartyMenuServerSystem`, which sends the window its state once a second while it is open.
+    - The user's decisions, 8 December 2026: every Adventurer still starts in the `Adventurers` party (`CFJoinsParty` on the job, at round start and on a late join), so they cannot hurt each other. A party cannot be renamed. "New party" starts one with its maker alone in it, as its leader (`CFPartyComponent.Leader`), and takes nobody along. A party a job gives (`CFPartyMenuServerSystem.JobParty`) has no leader: nobody is removed from it, and its name cannot be taken.
+    - Our choices: an invite adds nobody until it is accepted. Only the leader invites to a party and removes from it; anyone leaves. In a job's party anyone invites, which is the way back into `Adventurers`. A leader who leaves, or whose body is gone, is followed by the first player character by name (`Leader`). A name another party has is refused.
+    - Left out: handing leadership to someone, and disbanding. A member out of sight has an empty portrait, because their body is not on the client. No key opens the menu. Hit Points are not shown on a card.
+    - [ ] Not played yet: two real clients inviting, accepting and removing, and how the portraits and the icon look.
 - [ ] Befriending a monster in the world: `JoinWith` puts it in the party, but nothing calls it yet, and its GOAP brain still has its own goals.
-- [ ] Nothing asks before someone is added, and nothing stops a Villain being added.
+- [ ] Nothing stops a Villain being invited, or inviting. The one invited has to accept.
 - [ ] The Villain spawns beside the party (the old Delta spawn point on every map) until its point is moved in `mapping`. It is a job, not a stock antagonist: no antag preference, mind role or round-end summary.
 - [ ] A spell the server refuses for its target now costs nothing. Not tested through the action system, only `CanTarget`.
 
