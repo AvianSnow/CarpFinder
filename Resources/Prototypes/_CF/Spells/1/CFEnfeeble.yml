@@ -5,7 +5,9 @@
   description: The target's strength is drained from their body.
   components:
   - type: Sprite
-    sprite: _CF/Actions/Spells/1.rsienfeeble
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: enfeeble
   - type: CFRadialSlot
     group: Spell
     spellRank: 1

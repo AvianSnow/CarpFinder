@@ -5,7 +5,9 @@
   description: The target takes 2d4 mental damage. Will save.
   components:
   - type: Sprite
-    sprite: _CF/Actions/Spells/1.rsiphantompain
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: phantompain
   - type: CFRadialSlot
     group: Spell
     spellRank: 1

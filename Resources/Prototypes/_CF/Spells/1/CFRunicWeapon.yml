@@ -5,7 +5,9 @@
   description: Strikes with this creature's weapon deal one extra damage die.
   components:
   - type: Sprite
-    sprite: _CF/Actions/Spells/1.rsirunicweapon
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: runicweapon
   - type: CFRadialSlot
     group: Spell
     spellRank: 1
