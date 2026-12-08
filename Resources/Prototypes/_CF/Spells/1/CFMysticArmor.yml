@@ -5,7 +5,9 @@
   description: You gain a +1 item bonus to AC.
   components:
   - type: Sprite
-    sprite: _CF/Actions/Spells/1.rsimysticarmor
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: mysticarmor
   - type: CFRadialSlot
     group: Spell
     spellRank: 1

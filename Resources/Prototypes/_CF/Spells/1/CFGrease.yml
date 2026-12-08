@@ -5,7 +5,9 @@
   description: A slick 10-foot patch. A failed Reflex save knocks the creature prone.
   components:
   - type: Sprite
-    sprite: _CF/Actions/Spells/1.rsigrease
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: grease
   - type: CFRadialSlot
     group: Spell
     spellRank: 1

@@ -5,7 +5,9 @@
   description: A 60-foot line of wind. Fortitude save, 2d6 bludgeoning, and a push on a failure.
   components:
   - type: Sprite
-    sprite: _CF/Actions/Spells/1.rsigustofwind
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: gustofwind
   - type: CFRadialSlot
     group: Spell
     spellRank: 1

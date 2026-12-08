@@ -5,7 +5,9 @@
   description: Spell attack, 3d6 bludgeoning, and a push on a hit.
   components:
   - type: Sprite
-    sprite: _CF/Actions/Spells/1.rsihydraulicpush
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: hydraulicpush
   - type: CFRadialSlot
     group: Spell
     spellRank: 1

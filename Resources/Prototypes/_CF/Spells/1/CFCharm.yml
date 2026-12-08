@@ -5,7 +5,9 @@
   description: On a failed Will save the target's attitude toward you improves.
   components:
   - type: Sprite
-    sprite: _CF/Actions/Spells/1.rsicharm
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: charm
   - type: CFRadialSlot
     group: Spell
     spellRank: 1

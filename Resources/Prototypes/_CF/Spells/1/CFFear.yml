@@ -5,7 +5,9 @@
   description: The target must succeed at a Will save or become frightened.
   components:
   - type: Sprite
-    sprite: _CF/Actions/Spells/1.rsifear
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: fear
   - type: CFRadialSlot
     group: Spell
     spellRank: 1
