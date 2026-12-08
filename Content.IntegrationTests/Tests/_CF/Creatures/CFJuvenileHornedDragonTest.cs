@@ -153,7 +153,7 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
         await Client.WaitPost(() =>
         {
             var cache = Client.ResolveDependency<IResourceCache>();
-            if (!cache.TryGetResource<RSIResource>(new ResPath("/Textures/_CF/Mobs/Monsters/Dragon/horned_dragon.rsi"), out var rsi))
+            if (!cache.TryGetResource<RSIResource>(new ResPath("/Textures/_CF/Mobs/Monster/Dragon/horned_dragon.rsi"), out var rsi))
                 return;
 
             hasAlive = rsi.RSI.TryGetState("alive", out var alive);
