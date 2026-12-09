@@ -2,6 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Client.UserInterface.Systems.Character.Windows;
+using Content.IntegrationTests.Tests.CF;
+using Content.Server.CF.Character;
+using Content.Shared.CF.Character;
+using Robust.Shared.GameObjects;
 using Content.Client.Lobby;
 using Content.Client.Lobby.UI;
 using Content.IntegrationTests.Fixtures;
@@ -181,7 +186,7 @@ public sealed class CFSmallScreenTest : GameTest
     /// Lists what reaches past the window's right or bottom edge. What is inside a scroll container can be
     /// scrolled to, so only the container itself is checked.
     /// </summary>
-    private static void FindOutside(Control control, UIBox2 box, string what, List<string> outside)
+    internal static void FindOutside(Control control, UIBox2 box, string what, List<string> outside)
     {
         foreach (var child in control.Children)
         {
@@ -204,7 +209,7 @@ public sealed class CFSmallScreenTest : GameTest
         }
     }
 
-    private static IEnumerable<T> Descendants<T>(Control control) where T : Control
+    internal static IEnumerable<T> Descendants<T>(Control control) where T : Control
     {
         foreach (var child in control.Children)
         {
@@ -214,5 +219,150 @@ public sealed class CFSmallScreenTest : GameTest
             foreach (var deeper in Descendants<T>(child))
                 yield return deeper;
         }
+    }
+}
+
+/// <summary>
+/// The in-game character window on a small screen: the sheet, spells, reactions, shop, Level Up and Daily tabs
+/// all have to stay inside it. The Level Up tab is where feats are picked after level 1.
+/// </summary>
+[TestFixture]
+[TestOf(typeof(CharacterWindow))]
+public sealed class CFSmallScreenSheetTest : GameTest
+{
+    private static readonly Box2i Footprint = new(-1, -1, 2, 2);
+
+    public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: entity
+  parent: MobHuman
+  id: CFSmallScreenTestHero
+  components:
+  - type: CFCombatant
+    level: 1
+  - type: CFAbilityScore
+";
+
+    [Test]
+    public async Task TheSheetFitsASteamDeck()
+    {
+        await CheckFits(new Vector2(1280, 800));
+    }
+
+    [Test]
+    public async Task TheSheetFitsASteamDeckAtALargerScale()
+    {
+        await CheckFits(new Vector2(1024, 640));
+    }
+
+    [Test]
+    public async Task AWindowLargerThanTheScreenShrinksToIt()
+    {
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        await Client.WaitAssertion(() =>
+        {
+            var window = new CharacterWindow();
+            try
+            {
+                Assert.That(window.MinSize.X, Is.LessThanOrEqualTo(1024), "It can be made to fit a small screen.");
+                Assert.That(window.MinSize.Y, Is.LessThanOrEqualTo(640));
+
+                window.SetSize = ui.WindowRoot.Size + new Vector2(200, 200);
+                window.OpenCentered();
+                Assert.That(window.SetSize, Is.EqualTo(ui.WindowRoot.Size), "Opened, it is no larger than the screen.");
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    private async Task CheckFits(Vector2 screen)
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var outside = new List<string>();
+
+        // Each hero a level further on, so the Level Up tab asks for every kind of pick.
+        var heroes = new List<(string Name, EntityUid Uid)>();
+        await Server.WaitPost(() =>
+        {
+            var prototypes = Server.ProtoMan;
+            var markings = Server.ResolveDependency<MarkingManager>();
+            var spawn = SEntMan.System<CFCharacterSpawnSystem>();
+            var experience = SEntMan.System<CFExperienceSystem>();
+            var index = 0;
+            foreach (var hero in prototypes.EnumeratePrototypes<CFPremadeHeroPrototype>().OrderBy(h => h.ID))
+            {
+                var uid = SEntMan.SpawnAttachedTo("CFSmallScreenTestHero", map.Local(0, 0));
+                spawn.ApplyBuild(uid, CFPremadeHeroes.CreateProfile(prototypes, markings, hero));
+                var levels = index++ % 4;
+                for (var i = 0; i < levels; i++)
+                    experience.AddXpAndLevelUp(uid, CFExperienceComponent.XpPerLevel);
+                experience.AddXp(uid, CFExperienceComponent.XpPerLevel);
+                heroes.Add(($"{hero.ID} at level {levels + 1}", uid));
+            }
+        });
+        await Pair.RunTicksSync(10);
+
+        var levelUpTabsSeen = 0;
+        CharacterWindow window = null!;
+        await Client.WaitPost(() =>
+        {
+            window = new CharacterWindow();
+            window.OpenCentered();
+            window.SetSize = screen;
+            LayoutContainer.SetPosition(window, Vector2.Zero);
+            window.SetShopVisible(true);
+            window.SetDailyVisible(true);
+        });
+
+        try
+        {
+            foreach (var (name, uid) in heroes)
+            {
+                var clientHero = CEntMan.GetEntity(SEntMan.GetNetEntity(uid));
+                Assert.That(CEntMan.HasComponent<CFExperienceComponent>(clientHero), Is.True, "The hero reached the client.");
+
+                for (var tab = 0; tab < 7; tab++)
+                {
+                    var index = tab;
+                    await Client.WaitPost(() =>
+                    {
+                        window.SheetTab.Update(clientHero);
+                        window.SpellsTab.Update(clientHero);
+                        window.ReactionsTab.Update(clientHero);
+                        window.LevelUpTab.Update(clientHero);
+                        window.DailyTab.Update(clientHero);
+                        window.Tabs.CurrentTab = index;
+                    });
+                    await Pair.RunTicksSync(3);
+                    await Client.WaitPost(() =>
+                    {
+                        var box = UIBox2.FromDimensions(window.GlobalPosition, window.Size);
+                        CFSmallScreenTest.FindOutside(window, box, $"{name}, tab {index}", outside);
+
+                        if (window.Tabs.GetChild(index) == window.LevelUpTab)
+                        {
+                            Assert.That(window.LevelUpTab.Width, Is.GreaterThan(100), "The tab was laid out.");
+                            var picks = CFSmallScreenTest.Descendants<Button>(window.LevelUpTab).Count(b => b.Visible);
+                            Assert.That(picks, Is.GreaterThan(1), $"{name} has a level to take, so the tab shows its picks.");
+                            levelUpTabsSeen++;
+                        }
+                    });
+                }
+            }
+        }
+        finally
+        {
+            await Client.WaitPost(() => window.Close());
+        }
+
+        Assert.That(levelUpTabsSeen, Is.EqualTo(heroes.Count), "Every hero's Level Up tab was looked at.");
+        Assert.That(outside, Is.Empty,
+            $"At {screen.X} by {screen.Y}, these are cut off by the edge of the window:\n{string.Join("\n", outside.Take(30))}");
     }
 }

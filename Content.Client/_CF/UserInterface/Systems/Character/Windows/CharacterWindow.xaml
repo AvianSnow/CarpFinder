@@ -6,8 +6,8 @@
     xmlns:cf="clr-namespace:Content.Client.CF.Character"
     x:Class="Content.Client.UserInterface.Systems.Character.Windows.CharacterWindow"
     Title="{Loc 'character-info-title'}"
-    MinWidth="980"
-    MinHeight="720">
+    SetSize="980 720"
+    MinSize="760 520">
     <TabContainer Name="Tabs" Access="Public" HorizontalExpand="True" VerticalExpand="True">
         <cf:CFCharacterSheetTab Name="SheetTab" Access="Public"/>
         <cf:CFSpellsTab Name="SpellsTab" Access="Public"/>
