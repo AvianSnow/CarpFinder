@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Robust.Client.Graphics;
@@ -112,6 +113,16 @@ public sealed partial class MenuButton : ContainerButton
     private void UpdateChildColors()
     {
         if (_buttonIcon == null || _buttonLabel == null) return;
+
+        // CarpFinder: a UI theme colours the icon and label through the icon-color style property
+        if (TryGetStyleProperty<Color>(CFStyleProperty.IconColor, out var iconColor))
+        {
+            _buttonIcon.ModulateSelfOverride = iconColor;
+            _buttonLabel.ModulateSelfOverride = iconColor;
+            return;
+        }
+        // CarpFinder end
+
         switch (DrawMode)
         {
             case DrawModeEnum.Normal:

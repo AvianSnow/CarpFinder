@@ -4,17 +4,15 @@
               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
               xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls"
               xmlns:builder="clr-namespace:Content.Client.CF.Lobby.UI.CharacterBuilder"
+              xmlns:body="clr-namespace:Content.Client.CF.Lobby.UI.Body"
+              xmlns:cfcontrols="clr-namespace:Content.Client.CF.UserInterface.Controls"
               x:Class="Content.Client.Lobby.UI.HumanoidProfileEditor"
               Orientation="Vertical"
               HorizontalExpand="True">
     <BoxContainer Name="CharacterBuilderHeader" Orientation="Horizontal" SeparationOverride="10" Margin="10 10 10 0" HorizontalExpand="True">
         <PanelContainer StyleClasses="PanelDeep" HorizontalExpand="True">
             <BoxContainer Name="CharacterBuilderStats" Orientation="Vertical" Margin="8" SeparationOverride="8" HorizontalExpand="True">
-                <BoxContainer Name="CharacterBuilderNameRow" Orientation="Horizontal" HorizontalExpand="True">
-                    <Label Text="{Loc 'humanoid-profile-editor-name-label'}" />
-                    <LineEdit Name="NameEdit" MinSize="270 0" HorizontalExpand="True" VerticalAlignment="Center" Margin="5 0 0 0" />
-                </BoxContainer>
-                <RichTextLabel Name="WarningLabel" HorizontalExpand="False" MaxWidth="640" HorizontalAlignment="Left" />
+                <Label Name="CharacterNameHeading" StyleClasses="LabelHeading" ClipText="True" />
                 <BoxContainer Name="CharacterBuilderAttributes" Orientation="Horizontal" SeparationOverride="12">
                     <Label Name="SizeLabel" />
                     <Label Name="SpeedLabel" />
@@ -52,19 +50,26 @@
                     <controls:Separator StyleClasses="LowDivider" Margin="2 0 3 0" Orientation="Vertical" MinHeight="5"/>
                     <Button Name="SpriteRotateRight" Text="▶" StyleClasses="OpenLeft" />
                 </BoxContainer>
+                <Button Name="ShowClothes" Pressed="True" ToggleMode="True" Text="{Loc 'cf-editor-show-clothes'}" HorizontalAlignment="Center" />
             </BoxContainer>
 
         </PanelContainer>
         <PanelContainer Name="ProfileHighlight" StyleClasses="PanelDeep" MinWidth="150">
             <BoxContainer Name="CharacterSave" Orientation="Vertical" HorizontalAlignment="Center" Margin="4" SeparationOverride="4">
-                <BoxContainer Name="CharacterBuilderActions" Orientation="Vertical" HorizontalExpand="True">
+                <BoxContainer Name="CharacterBuilderActions" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="4">
                     <Button Name="SaveButton" Text="{Loc 'humanoid-profile-editor-save-button'}"/>
                     <Button Name="ResetButton" Disabled="True" Text="{Loc 'humanoid-profile-editor-reset-button'}"/>
-                    <Button Name="ImportButton" Text="{Loc 'humanoid-profile-editor-import-button'}"/>
-                    <Button Name="ExportButton" Text="{Loc 'humanoid-profile-editor-export-button'}"/>
-                    <Button Name="ExportImageButton" Text="{Loc 'humanoid-profile-editor-export-image-button'}"/>
-                    <Button Name="OpenImagesButton" Text="{Loc 'humanoid-profile-editor-open-image-button'}"/>
+                    <cfcontrols:CFDropdownButton Name="MoreButton" Text="•••" ToolTip="{Loc 'cf-editor-more'}" />
                 </BoxContainer>
+                <!-- Moved into the ••• menu when the editor is built -->
+                <Control Visible="False">
+                    <BoxContainer Name="MoreMenu" Orientation="Vertical" MinWidth="160">
+                        <Button Name="ImportButton" Text="{Loc 'humanoid-profile-editor-import-button'}"/>
+                        <Button Name="ExportButton" Text="{Loc 'humanoid-profile-editor-export-button'}"/>
+                        <Button Name="ExportImageButton" Text="{Loc 'humanoid-profile-editor-export-image-button'}"/>
+                        <Button Name="OpenImagesButton" Text="{Loc 'humanoid-profile-editor-open-image-button'}"/>
+                    </BoxContainer>
+                </Control>
             </BoxContainer>
         </PanelContainer>
 
@@ -76,7 +81,7 @@
                 <PanelContainer Name="ABC" StyleClasses="PanelDeep" HorizontalExpand="True">
                     <BoxContainer Name="CharacterBuilderChoices" Orientation="Vertical"  SeparationOverride="4" HorizontalExpand="True" >
                         <Button Name="AncestryButton" ToggleMode="True" HorizontalExpand="True" />
-                        <Button Name="SpriteSlot" ToggleMode="True" Text="{Loc 'cf-character-builder-sprite-slot'}" HorizontalExpand="True" />
+                        <Button Name="SpriteSlot" ToggleMode="True" Text="{Loc 'cf-character-builder-body-slot'}" HorizontalExpand="True" />
                         <Button Name="BackgroundButton" ToggleMode="True" HorizontalExpand="True" />
                         <Button Name="ClassButton" ToggleMode="True" HorizontalExpand="True" />
                         <Button Name="JobButton" ToggleMode="True" HorizontalExpand="True" />
@@ -156,56 +161,50 @@
         <BoxContainer Name="BuilderContent" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Name="EditorPane" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
                 <TabContainer Name="TabContainer" VerticalExpand="True">
-                    <BoxContainer Name="DetailsTabPage" Orientation="Vertical">
-                        <ScrollContainer VerticalExpand="True">
-                            <BoxContainer Name="DetailsContent" Orientation="Vertical">
-                                <BoxContainer Name="DetailsSkin" Margin="10" HorizontalExpand="True" Orientation="Vertical">
-                                    <Label Text="{Loc 'humanoid-profile-editor-skin-color-label'}" />
-                                    <Slider HorizontalExpand="True" Name="Skin" MinValue="0" MaxValue="100" Value="20" />
-                                    <BoxContainer Name="RgbSkinColorContainer" Visible="False" Orientation="Vertical" HorizontalExpand="True"></BoxContainer>
+                    <BoxContainer Name="AppearanceTabPage" Orientation="Vertical">
+                        <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                            <BoxContainer Name="AppearanceContent" Access="Public" Orientation="Vertical" Margin="10" SeparationOverride="8">
+                                <BoxContainer Name="AppearanceName" HorizontalExpand="True" SeparationOverride="6">
+                                    <Label Text="{Loc 'humanoid-profile-editor-name-label'}" MinWidth="110" />
+                                    <LineEdit Name="NameEdit" MinSize="270 0" HorizontalExpand="True" VerticalAlignment="Center" />
+                                    <Button Name="NameRandomButton" Text="{Loc 'cf-editor-random-name'}" />
                                 </BoxContainer>
-                                <BoxContainer Name="DetailsEyes" Margin="10" Orientation="Vertical">
-                                    <Label Text="{Loc 'humanoid-profile-editor-eyes-label'}" />
-                                    <humanoid:EyeColorPicker Name="EyeColorPicker" />
+                                <RichTextLabel Name="WarningLabel" HorizontalExpand="False" MaxWidth="640" HorizontalAlignment="Left" />
+                                <BoxContainer Name="AppearanceAge" HorizontalExpand="True" SeparationOverride="6">
+                                    <Label Text="{Loc 'humanoid-profile-editor-age-label'}" MinWidth="110" />
+                                    <LineEdit Name="AgeEdit" MinSize="60 0" />
                                 </BoxContainer>
-                                <BoxContainer Name="DetailsMarkings" Margin="10" Orientation="Vertical" MinHeight="400" VerticalExpand="True">
-                                    <humanoid:MarkingPicker Name="Markings" HorizontalExpand="True" VerticalExpand="True" MinHeight="400" />
+                                <BoxContainer Name="AppearanceSex" HorizontalExpand="True" SeparationOverride="6">
+                                    <Label Text="{Loc 'humanoid-profile-editor-sex-label'}" MinWidth="110" />
+                                    <cfcontrols:CFSegmentedButtons Name="SexButton" />
                                 </BoxContainer>
-                                <BoxContainer Name="DetailsIdentity" Margin="10" Orientation="Vertical" HorizontalExpand="True">
-                                    <BoxContainer Name="DetailsAge" HorizontalExpand="True">
-                                        <Label Text="{Loc 'humanoid-profile-editor-age-label'}" />
-                                        <Control HorizontalExpand="True"/>
-                                        <LineEdit Name="AgeEdit" MinSize="40 0" HorizontalAlignment="Right" />
-                                    </BoxContainer>
-                                    <BoxContainer Name="DetailsSex" HorizontalExpand="True">
-                                        <Label Text="{Loc 'humanoid-profile-editor-sex-label'}" />
-                                        <Control HorizontalExpand="True"/>
-                                        <OptionButton Name="SexButton" HorizontalAlignment="Right" />
-                                    </BoxContainer>
-                                    <BoxContainer Name="DetailsVoice" HorizontalExpand="True">
-                                        <Label Text="{Loc 'humanoid-profile-editor-voice-label'}" />
-                                        <Control HorizontalExpand="True" />
-                                        <OptionButton Name="VoiceButton" HorizontalAlignment="Right" />
-                                    </BoxContainer>
-                                    <BoxContainer Name="DetailsPronouns" HorizontalExpand="True">
-                                        <Label Text="{Loc 'humanoid-profile-editor-pronouns-label'}" />
-                                        <Control HorizontalExpand="True"/>
-                                        <OptionButton Name="PronounsButton" HorizontalAlignment="Right" />
-                                    </BoxContainer>
-                                    <BoxContainer Name="DetailsClothing" HorizontalExpand="True">
-                                        <Label Text="{Loc 'humanoid-profile-editor-clothing'}" />
-                                        <Control HorizontalExpand="True"/>
-                                        <Button Name="ShowClothes" Pressed="True" ToggleMode="True" Text="{Loc 'humanoid-profile-editor-clothing-show'}" HorizontalAlignment="Right" />
-                                    </BoxContainer>
-                                    <BoxContainer Name="DetailsSpawnPriority" HorizontalExpand="True">
-                                        <Label Text="{Loc 'humanoid-profile-editor-spawn-priority-label'}" />
-                                        <Control HorizontalExpand="True"/>
-                                        <OptionButton Name="SpawnPriorityButton" HorizontalAlignment="Right" />
+                                <BoxContainer Name="AppearancePronouns" HorizontalExpand="True" SeparationOverride="6">
+                                    <Label Text="{Loc 'humanoid-profile-editor-pronouns-label'}" MinWidth="110" />
+                                    <cfcontrols:CFSegmentedButtons Name="PronounsButton" />
+                                </BoxContainer>
+                                <BoxContainer Name="SizeSlot" Orientation="Vertical">
+                                    <BoxContainer Name="SizeRows" Orientation="Vertical" SeparationOverride="4">
+                                        <Label Name="SizeHeading" StyleClasses="LabelKeyText" />
+                                        <BoxContainer Name="HeightRow" HorizontalExpand="True" SeparationOverride="6">
+                                            <Label Name="HeightLabel" Text="{Loc 'cf-editor-height'}" MinWidth="110" />
+                                            <Slider Name="HeightSlider" HorizontalExpand="True" MinWidth="80" VerticalAlignment="Center" />
+                                            <LineEdit Name="HeightEdit" MinSize="50 0" />
+                                            <Label Text="{Loc 'cf-editor-cm'}" />
+                                            <Button Name="HeightReset" Text="↺" ToolTip="{Loc 'cf-editor-size-reset'}" />
+                                        </BoxContainer>
+                                        <BoxContainer Name="WeightRow" HorizontalExpand="True" SeparationOverride="6">
+                                            <Label Name="WeightLabel" Text="{Loc 'cf-editor-weight'}" MinWidth="110" />
+                                            <Slider Name="WeightSlider" HorizontalExpand="True" MinWidth="80" VerticalAlignment="Center" />
+                                            <LineEdit Name="WeightEdit" MinSize="50 0" />
+                                            <Label Text="{Loc 'cf-editor-kg'}" />
+                                            <Button Name="WeightReset" Text="↺" ToolTip="{Loc 'cf-editor-size-reset'}" />
+                                        </BoxContainer>
                                     </BoxContainer>
                                 </BoxContainer>
                             </BoxContainer>
                         </ScrollContainer>
                     </BoxContainer>
+                    <body:CFBodyTab Name="BodyTab" />
                     <builder:BuilderShopTab Name="ShopTab" />
                     <builder:WeaponsTab Name="WeaponsTab" />
                     <builder:DefenseTab Name="DefenseTab" />
@@ -213,6 +212,10 @@
                     <builder:SpellsTab Name="SpellsTab" />
                     <builder:PetTab Name="PetTab" />
                 </TabContainer>
+                <!-- Accept while the Body button has the ABCJ panel hidden: brings it back -->
+                <BoxContainer Name="LookFooter" Access="Public" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0 6 0 0" Visible="False">
+                    <Button Name="LookAcceptButton" Text="{Loc 'cf-character-builder-accept'}" MinWidth="120" />
+                </BoxContainer>
             </BoxContainer>
             <builder:Pf2eSelectionView Name="SelectionView" Visible="False" HorizontalExpand="True" VerticalExpand="True" />
             <builder:BoostAssignmentView Name="BoostView" Visible="False" HorizontalExpand="True" VerticalExpand="True" />
@@ -225,11 +228,25 @@
                 <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
                     <BoxContainer Name="JobList" Orientation="Vertical" HorizontalExpand="True" Margin="4" />
                 </ScrollContainer>
-                <BoxContainer Name="JobFooter" Orientation="Horizontal" HorizontalAlignment="Right" SeparationOverride="6">
+                <BoxContainer Name="JobFooter" Orientation="Horizontal" HorizontalExpand="True" SeparationOverride="6">
+                    <Label Text="{Loc 'humanoid-profile-editor-spawn-priority-label'}" VerticalAlignment="Center" />
+                    <OptionButton Name="SpawnPriorityButton" />
+                    <Control HorizontalExpand="True" />
                     <Button Name="JobAcceptButton" Text="{Loc 'cf-character-builder-accept'}" />
                     <Button Name="JobCancelButton" Text="{Loc 'cf-character-builder-cancel'}" />
                 </BoxContainer>
             </BoxContainer>
+            <!-- The Body Sprite section of the Body tab, moved there when the editor is built -->
+            <Control Visible="False">
+                <BoxContainer Name="BodySpriteSection" Orientation="Vertical" VerticalExpand="True" SeparationOverride="6">
+                    <body:CFBodySpritePicker Name="BodySpritePicker" />
+                    <RichTextLabel Name="BodySpriteCredits" />
+                    <BoxContainer Name="BodyVoice" HorizontalExpand="True" SeparationOverride="6">
+                        <Label Text="{Loc 'humanoid-profile-editor-voice-label'}" MinWidth="110" />
+                        <OptionButton Name="VoiceButton" />
+                    </BoxContainer>
+                </BoxContainer>
+            </Control>
         </BoxContainer>
     </BoxContainer>
 </BoxContainer>

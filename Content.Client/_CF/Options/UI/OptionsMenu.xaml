@@ -1,0 +1,22 @@
+<!-- CarpFinder overlay of the stock options window (see lobby-overlay.md): a sidebar of sections, after Starlight
+     (https://github.com/ss14Starlight/space-station-14), with an Interface section. -->
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:tabs="clr-namespace:Content.Client.Options.UI.Tabs"
+               xmlns:cftabs="clr-namespace:Content.Client.CF.Options.UI.Tabs"
+               xmlns:cf="clr-namespace:Content.Client.CF.UserInterface.Controls"
+               x:Class="Content.Client.Options.UI.OptionsMenu"
+               Title="{Loc 'ui-options-title'}"
+               MinSize="800 450"
+               SetSize="960 600">
+    <cf:CFSectionNav Name="Sections" Access="Public" />
+    <BoxContainer Name="Pages" Visible="False">
+        <tabs:MiscTab Name="MiscTab" />
+        <cftabs:CFInterfaceTab Name="InterfaceTab" />
+        <tabs:GraphicsTab Name="GraphicsTab" />
+        <tabs:KeyRebindTab Name="KeyRebindTab" />
+        <tabs:AudioTab Name="AudioTab" />
+        <tabs:AccessibilityTab Name="AccessibilityTab" />
+        <tabs:AdminOptionsTab Name="AdminOptionsTab" />
+    </BoxContainer>
+</DefaultWindow>

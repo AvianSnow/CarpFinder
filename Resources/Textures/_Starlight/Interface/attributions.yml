@@ -7,3 +7,15 @@
   license: "CC-BY-SA-3.0"
   copyright: "Made by Sparlight (GitHub) for Space Station 14, taken from Starlight"
   source: "https://github.com/ss14Starlight/space-station-14"
+- files: ["StyleThemes/Cosmic/window.png", "StyleThemes/Cosmic/header.png", "StyleThemes/Flesh/window.png", "StyleThemes/Flesh/header.png", "StyleThemes/Holo/window.png", "StyleThemes/Holo/header.png", "StyleThemes/Holo/button.png", "StyleThemes/Industrial/window.png", "StyleThemes/Industrial/header.png", "StyleThemes/Industrial/button.png", "StyleThemes/PDA/window.png", "StyleThemes/PDA/header.png", "StyleThemes/Ribbon/window.png", "StyleThemes/Ribbon/header.png", "StyleThemes/Rosewood/window.png", "StyleThemes/Rosewood/header.png", "StyleThemes/WorldMachine/window.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "UI theme frames from Starlight, which licenses its non-code assets under CC-BY-SA 3.0"
+  source: "https://github.com/ss14Starlight/space-station-14"
+- files: ["Nano/checkbox_checked_white.png", "Nano/checkbox_unchecked_white.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "White checkboxes for tinting by UI theme, from Starlight"
+  source: "https://github.com/ss14Starlight/space-station-14"
+- files: ["Nano/maximize.png", "Nano/restore.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Window maximize and restore icons, from Starlight"
+  source: "https://github.com/ss14Starlight/space-station-14"

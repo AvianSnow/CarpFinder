@@ -16,7 +16,6 @@ public sealed partial class HumanoidProfileEditor
 {
     public event Action<List<ProtoId<GuideEntryPrototype>>>? OnOpenGuidebook;
 
-    private ColorSelectorSliders _rgbSkinColorSelector;
     private List<EmoteSoundsPrototype> _voices = new();
 
     private void UpdateGenderControls()
@@ -68,17 +67,6 @@ public sealed partial class HumanoidProfileEditor
             SexButton.SelectId((int)sexes[0]);
     }
 
-    private void UpdateEyePickers()
-    {
-        if (Profile == null)
-        {
-            return;
-        }
-
-        _markingsModel.SetOrganEyeColor(Profile.Appearance.EyeColor);
-        EyeColorPicker.SetData(Profile.Appearance.EyeColor);
-    }
-
     private void UpdateVoiceControls()
     {
         if (Profile == null)
@@ -104,43 +92,6 @@ public sealed partial class HumanoidProfileEditor
             {
                 VoiceButton.SelectId(i);
             }
-        }
-    }
-
-    private void UpdateSkinColor()
-    {
-        if (Profile == null)
-            return;
-
-        var skin = _prototypeManager.Index<SpeciesPrototype>(Profile.Species).SkinColoration;
-        var strategy = _prototypeManager.Index(skin).Strategy;
-
-        switch (strategy.InputType)
-        {
-            case SkinColorationStrategyInput.Unary:
-                {
-                    if (!Skin.Visible)
-                    {
-                        Skin.Visible = true;
-                        RgbSkinColorContainer.Visible = false;
-                    }
-
-                    Skin.Value = strategy.ToUnary(Profile.Appearance.SkinColor);
-
-                    break;
-                }
-            case SkinColorationStrategyInput.Color:
-                {
-                    if (!RgbSkinColorContainer.Visible)
-                    {
-                        Skin.Visible = false;
-                        RgbSkinColorContainer.Visible = true;
-                    }
-
-                    _rgbSkinColorSelector.Color = strategy.ClosestSkinColor(Profile.Appearance.SkinColor);
-
-                    break;
-                }
         }
     }
 
@@ -187,7 +138,7 @@ public sealed partial class HumanoidProfileEditor
     private void SetSpecies(string newSpecies)
     {
         Profile = Profile?.WithSpecies(newSpecies);
-        OnSkinColorOnValueChanged(); // Species may have special color prefs, make sure to update it.
+        ClampSkinColor(); // CarpFinder: species may have special color prefs, make sure to update it.
         _markingsModel.OrganData = _markingManager.GetMarkingData(newSpecies);
         _markingsModel.ValidateMarkings();
         // In case there's job restrictions for the species
@@ -197,6 +148,9 @@ public sealed partial class HumanoidProfileEditor
         UpdateSexControls(); // update sex for new species
         UpdateVoiceControls();
         UpdateBuilderSummary();
+        UpdateSizeControls();
+        RefreshBodySprites();
+        _bodyBackend.Refresh();
         ReloadPreview();
     }
 
@@ -230,6 +184,7 @@ public sealed partial class HumanoidProfileEditor
         UpdateGenderControls();
         UpdateVoiceControls();
         _markingsModel.SetOrganSexes(newSex);
+        _bodyBackend.Refresh();
         ReloadPreview();
     }
 
@@ -249,49 +204,5 @@ public sealed partial class HumanoidProfileEditor
     {
         Profile = Profile?.WithSpawnPriorityPreference(newSpawnPriority);
         SetDirty();
-    }
-
-    private void OnSkinColorOnValueChanged()
-    {
-        if (Profile is null) return;
-
-        var skin = _prototypeManager.Index<SpeciesPrototype>(Profile.Species).SkinColoration;
-        var strategy = _prototypeManager.Index(skin).Strategy;
-
-        switch (strategy.InputType)
-        {
-            case SkinColorationStrategyInput.Unary:
-                {
-                    if (!Skin.Visible)
-                    {
-                        Skin.Visible = true;
-                        RgbSkinColorContainer.Visible = false;
-                    }
-
-                    var color = strategy.FromUnary(Skin.Value);
-
-                    _markingsModel.SetOrganSkinColor(color);
-                    Profile = Profile.WithCharacterAppearance(Profile.Appearance.WithSkinColor(color));
-
-                    break;
-                }
-            case SkinColorationStrategyInput.Color:
-                {
-                    if (!RgbSkinColorContainer.Visible)
-                    {
-                        Skin.Visible = false;
-                        RgbSkinColorContainer.Visible = true;
-                    }
-
-                    var color = strategy.ClosestSkinColor(_rgbSkinColorSelector.Color);
-
-                    _markingsModel.SetOrganSkinColor(color);
-                    Profile = Profile.WithCharacterAppearance(Profile.Appearance.WithSkinColor(color));
-
-                    break;
-                }
-        }
-
-        ReloadProfilePreview();
     }
 }

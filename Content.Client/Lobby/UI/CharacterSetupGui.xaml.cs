@@ -39,15 +39,17 @@ namespace Content.Client.Lobby.UI
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
 
-            var panelTex = _resourceCache.GetTexture("/Textures/Interface/Nano/button.svg.96dpi.png");
-            var back = new StyleBoxTexture
-            {
-                Texture = panelTex,
-                Modulate = new Color(37, 37, 42)
-            };
-            back.SetPatchMargin(StyleBox.Margin.All, 10);
-
-            BackgroundPanel.PanelOverride = back;
+            // CarpFinder: no grey box behind it: the window it opens in draws the background
+            // var panelTex = _resourceCache.GetTexture("/Textures/Interface/Nano/button.svg.96dpi.png");
+            // var back = new StyleBoxTexture
+            // {
+            //     Texture = panelTex,
+            //     Modulate = new Color(37, 37, 42)
+            // };
+            // back.SetPatchMargin(StyleBox.Margin.All, 10);
+            //
+            // BackgroundPanel.PanelOverride = back;
+            // CarpFinder end
 
             _createNewCharacterButton = new Button
             {

@@ -560,6 +560,18 @@ Order: cover and light first (A2, A1), because every Strike and every Stealth ch
 
 What was left open when each of these was built. The finished parts are in `roadmapold.md` under the same names.
 
+### UI themes and the options menu
+
+Ported from Starlight on 9 December 2026 (`CFStyleThemeTest`), not played yet. Seventeen colour themes: Starlight's sixteen and our own Hearthwood (dark wood, brass and parchment), the default. An accent and a second accent can be set by hand. The options menu has a sidebar, its options in cards, and an Interface tab with the theme, the HUD theme and layout, chat opacity and the separated chat's width. Chat fades over any theme, its text staying solid, on the separated screen as well. The separated chat is exactly as wide as the setting (300 to 900, default 610, the width the top bar needs on one row); narrower, the top bar wraps. Fixed on 9 December 2026 after the first play, where neither worked (`CFSeparatedChatTest`). The CF HUD's frames and backdrops follow the theme; hit points, conditions and the deck's tab colours do not.
+
+- Left out: pop-out and pinned windows, key badges on the top bar, and every option for a Starlight system we do not have.
+- The lobby in Starlight's layout, 9 December 2026 (`CFLobbyTest`), not played yet: translucent cards over the lobby art at a lobby opacity setting, no grey box behind the chat, a chat column dragged wider by its edge and folded by its header, and the character card with the sprite, name, ancestry, class and level. Customize opens character setup in a window with a maximize button. Left out: Starlight's job priority columns and window, the antagonist checkbox, its server hub, and the pop-out window.
+- [ ] Not played yet: the lobby over its art at several opacities, dragging the chat wider, the Customize window (maximize, closing with unsaved changes).
+- The character editor in Starlight's style, 9 December 2026 (`CFLobbyTest`, `CFBodyEditorBackendTest`, `CFBodySizeTest`), not played yet. An Appearance tab of name, age, sex, pronouns and size; a Body tab with a clickable layered body, marking cards and colours, opening on the Body Sprite cards in place of the old Sprite list; Height and Weight sliders kept within the PF2e size, and a body drawn at that size in game and in the lobby preview. Left out: glowing markings, Starlight's colour picker (the stock sliders stand in), its cybernetics section, and a size that changes reach or space.
+- [ ] Not played yet: clicking parts on the body, adding and dragging markings, colours, a kobold's ears and snout, the size sliders, and a Small goblin drawn smaller in game.
+- [ ] Not played yet: switching themes live, every theme over the CF HUD, chat at 0 and full opacity on both screens.
+- [ ] Next (step 4 of the plan): Starlight's lighting and screen effects (tonemap, bloom, vignette, light bounce, colour grading, graphics presets), with the post-processing run once on the top z-level pass.
+
 ### Spell visuals
 
 - [ ] The two bombs (`CFBomb`) splash by lookup and draw nothing on the floor. A lingering fill ends if its source is deleted, so a bomb that should leave a zone with a save needs the zone to keep its own check and effects.
@@ -888,7 +900,6 @@ A creature on a one-tile bridge between lava shook in place and never crossed, a
 
 - `CFGOAPObstacleTest.PatienceDependsOnThePersonality` fails about half the time, measured on 9 November 2026 on the commit before the HUD (7 of 15) and with the HUD (8 of 16). After 7 seconds the default mob should be working on the locked door, but its `Obstacle` is another entity created later in the test, or null. What that entity is has not been looked at. The decision log is printed when the test fails. It is the same setup as the locked door notes in `ai-testing.md`, which may or may not be the same cause.
 - `CFGOAPEncounterTest.ItChoosesToFlankThenRunsThenHides` is unreliable, alone as well as in a full run: 1 failure in 2 runs alone on 24 November 2026. The message, caught that day: the plan starts with `Close` where the test expects `TakeFlank`. It runs no game ticks, so the cause is in the planner's choice between the two, not in movement. Not looked into further.
-- `CFEconomyTest.ShopTabFollowsAccess` fails: `SetShopVisible(false)` leaves the Shop tab visible. Found on 10 November 2026 and not looked into. It is client UI, not the AI.
 - `RainWatersExposedCrops` is unreliable, not just in a full run. On 6 November 2026 it showed as `Skipped` in two full runs, then failed once and passed once on its own. The failure message was not captured, so the cause is unknown. It only touches weather and plants, not the AI.
 - `CFProneTest.NpcWithNoRoomKeepsTryingToStand` fails now and then. The same error also hit `NpcStandsOnceItHasAnAction`: an NPC's stand-up attempt adds a `StatusEffectContainerComponent` to a mob that is already being deleted, and the assert surfaces in the next test's setup. Left alone on purpose. It only affects stock NPCs now. GOAP NPCs are the only ones planned to crawl away, and that is not built.
 

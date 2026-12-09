@@ -33,6 +33,8 @@ public sealed partial class CharacterWindow : DefaultWindow
             Tabs.CurrentTab = 0;
 
         Tabs.SetTabVisible(DailyTabIndex, visible);
+        // The tab buttons are only laid out again on a measure, which showing or hiding a tab does not ask for.
+        Tabs.InvalidateMeasure();
     }
 
     /// <summary>The shop is for merchants. Leaves the tab if it is the one being hidden.</summary>
@@ -42,5 +44,7 @@ public sealed partial class CharacterWindow : DefaultWindow
             Tabs.CurrentTab = 0;
 
         Tabs.SetTabVisible(ShopTabIndex, visible);
+        // The tab buttons are only laid out again on a measure, which showing or hiding a tab does not ask for.
+        Tabs.InvalidateMeasure();
     }
 }

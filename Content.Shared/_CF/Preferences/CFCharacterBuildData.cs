@@ -169,6 +169,14 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
     [DataField]
     public Dictionary<int, string> BonusSkillIncreases = new();
 
+    /// <summary>How tall the body is drawn, as a sprite scale. 0 is the middle of the character's size. Read it through <see cref="CFBodySize.Of"/>, which keeps it within the size.</summary>
+    [DataField]
+    public float Height;
+
+    /// <summary>How broad the body is drawn, as a scale of its width. 0 is 1. Read it through <see cref="CFBodySize.Of"/>.</summary>
+    [DataField]
+    public float Width;
+
     public CFCharacterBuildData Clone()
     {
         return new CFCharacterBuildData
@@ -208,6 +216,8 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
             LoadoutCopies = new Dictionary<string, int>(LoadoutCopies),
             BonusSkillFeats = new Dictionary<int, string>(BonusSkillFeats),
             BonusSkillIncreases = new Dictionary<int, string>(BonusSkillIncreases),
+            Height = Height,
+            Width = Width,
         };
     }
 
@@ -253,7 +263,9 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
                && BonusSkillFeats.Count == other.BonusSkillFeats.Count
                && BonusSkillFeats.All(pair => other.BonusSkillFeats.GetValueOrDefault(pair.Key) == pair.Value)
                && BonusSkillIncreases.Count == other.BonusSkillIncreases.Count
-               && BonusSkillIncreases.All(pair => other.BonusSkillIncreases.GetValueOrDefault(pair.Key) == pair.Value);
+               && BonusSkillIncreases.All(pair => other.BonusSkillIncreases.GetValueOrDefault(pair.Key) == pair.Value)
+               && Height.Equals(other.Height)
+               && Width.Equals(other.Width);
     }
 
     public override bool Equals(object? obj)

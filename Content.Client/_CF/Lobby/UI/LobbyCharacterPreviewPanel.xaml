@@ -1,0 +1,29 @@
+<!-- CarpFinder: the lobby's character card body, in place of the stock panel. The card it sits in has the heading. -->
+<Control
+    xmlns="https://spacestation14.io"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls"
+    x:Class="Content.Client.Lobby.UI.LobbyCharacterPreviewPanel">
+    <BoxContainer Orientation="Vertical">
+        <BoxContainer Name="Loaded" Orientation="Vertical" Visible="False" SeparationOverride="4">
+            <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                <PanelContainer StyleClasses="SpritePreview">
+                    <profile:ProfilePreviewSpriteView Name="ProfilePreviewSpriteView"
+                                                      OverrideDirection="South"
+                                                      Scale="3 3"
+                                                      SetSize="96 96"
+                                                      Stretch="Fill"
+                                                      Access="Public" />
+                </PanelContainer>
+                <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center" SeparationOverride="2">
+                    <Label Name="CharacterName" StyleClasses="LabelHeading" ClipText="True" />
+                    <Label Name="CharacterBuild" StyleClasses="LabelSubText" ClipText="True" />
+                    <Label Name="CharacterLevel" StyleClasses="LabelSubText" ClipText="True" />
+                </BoxContainer>
+            </BoxContainer>
+            <Button Name="CharacterSetup" Text="{Loc 'lobby-character-preview-panel-character-setup-button'}"
+                    HorizontalExpand="True" Margin="0 4 0 0" />
+        </BoxContainer>
+        <Label Name="Unloaded" Text="{Loc 'lobby-character-preview-panel-unloaded-preferences-label'}" />
+    </BoxContainer>
+</Control>
