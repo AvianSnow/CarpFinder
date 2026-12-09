@@ -22,20 +22,20 @@
             <!-- CarpFinder end -->
             <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="0">
                 <!-- CarpFinder: Stats, Remarks and Rules sit under the character list, as in Starlight's editor -->
-                <BoxContainer Orientation="Vertical" SetWidth="325" Margin="5 5 5 0">
+                <BoxContainer Orientation="Vertical" SetWidth="230" Margin="5 5 5 0">
                     <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                         <BoxContainer Name="Characters" Orientation="Vertical" />
                     </ScrollContainer>
                     <PanelContainer StyleClasses="LowDivider" />
-                    <GridContainer Columns="2" HSeparationOverride="4" VSeparationOverride="4" Margin="0 5">
-                        <Button Name="StatsButton" HorizontalExpand="True" ClipText="True"
-                                Text="{Loc 'character-setup-gui-character-setup-stats-button'}" />
+                    <BoxContainer Orientation="Vertical" SeparationOverride="4" Margin="0 5">
                         <Button Name="RulesButton" HorizontalExpand="True" ClipText="True"
                                 Text="{Loc 'character-setup-gui-character-setup-rules-button'}" />
+                        <Button Name="StatsButton" HorizontalExpand="True" ClipText="True"
+                                Text="{Loc 'character-setup-gui-character-setup-stats-button'}" />
                         <cc:CommandButton Name="AdminRemarksButton" HorizontalExpand="True" ClipText="True"
                                           Command="adminremarks"
                                           Text="{Loc 'character-setup-gui-character-setup-adminremarks-button'}" />
-                    </GridContainer>
+                    </BoxContainer>
                 </BoxContainer>
                 <!-- CarpFinder end -->
                 <PanelContainer MinSize="2 0" StyleClasses="highlight">
