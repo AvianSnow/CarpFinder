@@ -12,8 +12,14 @@
     <BoxContainer Name="CharacterBuilderHeader" Orientation="Horizontal" SeparationOverride="10" Margin="10 10 10 0" HorizontalExpand="True">
         <PanelContainer StyleClasses="PanelDeep" HorizontalExpand="True">
             <BoxContainer Name="CharacterBuilderStats" Orientation="Vertical" Margin="8" SeparationOverride="8" HorizontalExpand="True">
-                <Label Name="CharacterNameHeading" StyleClasses="LabelHeading" ClipText="True" />
-                <BoxContainer Name="CharacterBuilderAttributes" Orientation="Horizontal" SeparationOverride="12">
+                <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                    <!-- Shows and hides the character list beside the editor -->
+                    <Button Name="CharacterListButton" Access="Public" ToggleMode="True" Text="{Loc 'cf-editor-characters'}"
+                            ToolTip="{Loc 'cf-editor-characters-tooltip'}" VerticalAlignment="Center" />
+                    <Label Name="CharacterNameHeading" StyleClasses="LabelHeading" ClipText="True" HorizontalExpand="True" VerticalAlignment="Center" />
+                </BoxContainer>
+                <!-- Two rows, so a narrow window never pushes Save out of view -->
+                <GridContainer Name="CharacterBuilderAttributes" Columns="4" HSeparationOverride="12" VSeparationOverride="2">
                     <Label Name="SizeLabel" />
                     <Label Name="SpeedLabel" />
                     <Label Name="StrLabel" />
@@ -22,7 +28,7 @@
                     <Label Name="IntLabel" />
                     <Label Name="WisLabel" />
                     <Label Name="ChaLabel" />
-                </BoxContainer>
+                </GridContainer>
                 <BoxContainer Name="CharacterBuilderCombat" Orientation="Horizontal" SeparationOverride="12">
                     <PanelContainer Name="CharacterBuilderAc" StyleClasses="PanelDark" MinSize="48 48">
                         <BoxContainer Name="CharacterBuilderAcInner" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -45,12 +51,12 @@
         <PanelContainer Name="SpriteViewer" StyleClasses="PanelDeep" MinWidth="150">
             <BoxContainer Name="CharacterBuilderSprite" Orientation="Vertical" HorizontalAlignment="Center" Margin="4" SeparationOverride="4">
                 <profile:ProfilePreviewSpriteView Name="SpriteView" Scale="3 3" HorizontalAlignment="Center" />
+                <!-- One row, to keep the header short -->
                 <BoxContainer Name="CharacterBuilderSpriteRotate" Orientation="Horizontal" HorizontalAlignment="Center">
                     <Button Name="SpriteRotateLeft" Text="◀" StyleClasses="OpenRight" />
-                    <controls:Separator StyleClasses="LowDivider" Margin="2 0 3 0" Orientation="Vertical" MinHeight="5"/>
+                    <Button Name="ShowClothes" Pressed="True" ToggleMode="True" Text="{Loc 'cf-editor-show-clothes'}" StyleClasses="OpenBoth" />
                     <Button Name="SpriteRotateRight" Text="▶" StyleClasses="OpenLeft" />
                 </BoxContainer>
-                <Button Name="ShowClothes" Pressed="True" ToggleMode="True" Text="{Loc 'cf-editor-show-clothes'}" HorizontalAlignment="Center" />
             </BoxContainer>
 
         </PanelContainer>

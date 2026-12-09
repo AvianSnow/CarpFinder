@@ -2,6 +2,8 @@
 
 cf-editor-appearance-tab = Appearance
 cf-editor-body-tab = Body
+cf-editor-characters = ◀ Characters
+cf-editor-characters-tooltip = Show or hide your list of characters. Picking a character hides it.
 cf-editor-body-sprite = Body Sprite
 cf-editor-more = Import and export
 cf-editor-random-name = Random

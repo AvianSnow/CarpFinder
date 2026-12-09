@@ -22,7 +22,8 @@
             <!-- CarpFinder end -->
             <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="0">
                 <!-- CarpFinder: Stats, Remarks and Rules sit under the character list, as in Starlight's editor -->
-                <BoxContainer Orientation="Vertical" SetWidth="230" Margin="5 5 5 0">
+                <!-- CarpFinder: the list can be hidden, to give the builder the whole width -->
+                <BoxContainer Name="CharacterList" Access="Public" Orientation="Vertical" SetWidth="230" Margin="5 5 5 0">
                     <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                         <BoxContainer Name="Characters" Orientation="Vertical" />
                     </ScrollContainer>
@@ -38,7 +39,7 @@
                     </BoxContainer>
                 </BoxContainer>
                 <!-- CarpFinder end -->
-                <PanelContainer MinSize="2 0" StyleClasses="highlight">
+                <PanelContainer Name="CharacterListDivider" Access="Public" MinSize="2 0" StyleClasses="highlight">
                 </PanelContainer>
                 <BoxContainer Name="CharEditor" HorizontalExpand="True" />
             </BoxContainer>

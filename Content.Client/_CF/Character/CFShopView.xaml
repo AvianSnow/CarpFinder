@@ -10,7 +10,7 @@
     <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="10">
 
         <!-- Filters -->
-        <PanelContainer StyleClasses="BackgroundDark" MinWidth="260" VerticalExpand="True">
+        <PanelContainer StyleClasses="BackgroundDark" MinWidth="220" VerticalExpand="True">
             <ScrollContainer VerticalExpand="True" HorizontalExpand="True">
                 <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8">
 
