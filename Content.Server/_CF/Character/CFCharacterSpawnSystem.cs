@@ -263,6 +263,14 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         combatant.BackgroundId = profile.CFBuild.Background?.Id;
         combatant.KeyAbility = sheet.Class == null ? null : CFClassChoices.KeyAbility(_prototypes, profile.CFBuild, sheet.Class);
         _armor.RefreshArmorClass(mob);
+
+        // The build comes from a client, so its size is kept within the PF2e size here.
+        var (height, width) = CFBodySize.Of(_prototypes, profile.Species, profile.CFBuild);
+        var bodySize = EnsureComp<CFBodySizeComponent>(mob);
+        bodySize.Height = height;
+        bodySize.Width = width;
+        Dirty(mob, bodySize);
+
         var ancestryId = sheet.Ancestry?.ID;
         var classId = sheet.Class?.ID;
         // The build comes from a client, so a feat it cannot have goes before anything reads it.

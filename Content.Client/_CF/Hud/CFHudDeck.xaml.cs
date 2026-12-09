@@ -75,6 +75,14 @@ public sealed partial class CFHudDeck : Control
 
     public bool Pinned => PinButton.Pressed;
 
+    /// <summary>
+    /// Takes the frame colours of the UI theme again.
+    /// </summary>
+    public void ApplyTheme()
+    {
+        Frame.PanelOverride = CFHudPalette.Frame();
+    }
+
     /// <summary>An action or a divider is being dragged, so the deck must not close.</summary>
     public bool IsDragging => Controller.IsDragging || Divider0.Dragging || Divider1.Dragging;
 
@@ -86,12 +94,7 @@ public sealed partial class CFHudDeck : Control
         IoCManager.InjectDependencies(this);
         MouseFilter = MouseFilterMode.Stop;
 
-        Frame.PanelOverride = new StyleBoxFlat
-        {
-            BackgroundColor = new Color(32, 32, 38, 225),
-            BorderColor = new Color(96, 96, 104, 220),
-            BorderThickness = new Thickness(1),
-        };
+        ApplyTheme();
 
         AddTab(CFDeckTab.All, TabAll, new Color(84, 60, 112), new Color(150, 116, 196));
         AddTab(CFDeckTab.Common, TabCommon, new Color(46, 120, 52), new Color(96, 176, 88));

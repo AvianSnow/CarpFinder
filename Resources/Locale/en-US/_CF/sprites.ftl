@@ -1,7 +1,5 @@
-cf-character-builder-sprite-slot = Sprite: Humanoid
-cf-character-builder-sprite-selected = Sprite: { $name }
-cf-character-builder-title-sprite = Sprite:
-cf-character-builder-filter-all-sprites = All Sprites
+cf-character-builder-body-slot = Body: Humanoid
+cf-character-builder-body-selected = Body: { $name }
 
 cf-sprite-humanoid = Humanoid
 cf-sprite-humanoid-desc = The standard humanoid body.

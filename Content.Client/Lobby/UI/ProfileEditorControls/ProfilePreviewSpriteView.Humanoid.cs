@@ -25,6 +25,7 @@ public sealed partial class ProfilePreviewSpriteView
             return;
 
         EntMan.System<SharedVisualBodySystem>().ApplyProfileTo(PreviewDummy, humanoid);
+        ApplyCFBodySize(humanoid); // CarpFinder: the build's height and width
     }
 
     /// <summary>
@@ -50,6 +51,7 @@ public sealed partial class ProfilePreviewSpriteView
             var dummy = _prototypeManager.Index(humanoid.Species).DollPrototype;
             PreviewDummy = EntMan.SpawnEntity(dummy, MapCoordinates.Nullspace);
             EntMan.System<SharedVisualBodySystem>().ApplyProfileTo(PreviewDummy, humanoid);
+            ApplyCFBodySize(humanoid); // CarpFinder: the build's height and width
         }
         else
         {

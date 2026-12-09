@@ -138,6 +138,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
     public void OnStateExited(LobbyState state)
     {
         PreviewPanel?.SetLoaded(false);
+        CloseCharacterSetupWindow(); // CarpFinder: character setup is a window over the lobby
         _profileEditor?.Dispose();
         _characterSetup?.Dispose();
 
@@ -173,11 +174,13 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         {
             PreviewPanel.ProfilePreviewSpriteView.ClearPreview();
             PreviewPanel.SetSummaryText(string.Empty);
+            PreviewPanel.SetProfile(null); // CarpFinder: the lobby card shows the build
             return;
         }
 
         PreviewPanel.ProfilePreviewSpriteView.LoadPreview(humanoid);
         PreviewPanel.SetSummaryText(humanoid.Summary);
+        PreviewPanel.SetProfile(humanoid); // CarpFinder: the lobby card shows the build
     }
 
     private void RefreshProfileEditor()
@@ -215,6 +218,8 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         {
             lobbyGui.SwitchState(LobbyGui.LobbyGuiState.Default);
         }
+
+        CloseCharacterSetupWindow(); // CarpFinder: character setup is a window over the lobby
     }
 
     private void OpenSavePanel()
@@ -270,16 +275,10 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
 
         _characterSetup.CloseButton.OnPressed += _ =>
         {
-            // Open the save panel if we have unsaved changes.
-            if (_profileEditor.Profile != null && _profileEditor.IsDirty)
-            {
-                OpenSavePanel();
-
-                return;
-            }
-
-            // Reset sliders etc.
-            CloseProfileEditor();
+            // CarpFinder: the same question the window asks when it is closed
+            if (!RequestCloseCharacterSetup())
+                CloseProfileEditor();
+            // CarpFinder end
         };
 
         _profileEditor.Save += SaveProfile;

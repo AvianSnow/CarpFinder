@@ -78,6 +78,29 @@ Same pattern for the in-game character menu (`C`):
 - `CFShopView` is the shop body. The character menu embeds it as a tab. `CFShopWindow` hosts the same view when a merchant opens a popup.
 - The shop lists non-abstract `CF*` entity prototypes that have `Item`. The footer shows the coins in the player's wallet as pp / gp / sp / cp (10 of a coin rolls into the next). Accept sends `CFShopPurchaseEvent` only when the wallet covers the cart. The server spends coins from the wallet and puts each item in an empty hand, then the backpack (`back` storage), then on the ground around the player, or on a guild buy pallet when the merchant stands beside one. Unpriced items cannot be bought.
 
+## Options menu overlay
+
+Starlight's options menu (9 December 2026), the same way:
+
+- Stock: `Content.Client/Options/UI/OptionsMenu.*`, `OptionSlider.*`, `OptionDropDown.*`, `Tabs/MiscTab.*`, `Tabs/AccessibilityTab.*` are swapped out whole (Compile, EmbeddedResource and AdditionalFiles Remove). `Tabs/GraphicsTab.xaml`, `AudioTab.xaml` and `AdminOptionsTab.xaml` are swapped out as XAML only: their stock code-behind still compiles, against the control names our XAML generates, so keep every `Name` when editing them.
+- CF: `Content.Client/_CF/Options/UI/`, each with `x:Class` set to the stock type. `OptionsMenu` is a `CFSectionNav` sidebar (`Sections`, which `OptionsUIController` uses to open a tab). `Tabs/CFInterfaceTab` is new: theme, accents, classic styling, HUD theme and layout, chat opacity, separated chat width.
+- `KeyRebindTab` stays stock, because it carries a marked edit. UI scale stays on the Graphics tab.
+
+## Lobby overlay and the character setup window
+
+Starlight's lobby layout (9 December 2026), the same way:
+
+- Stock: `Content.Client/Lobby/UI/LobbyGui.*` and `LobbyCharacterPreviewPanel.*` are swapped out whole. CF: `Content.Client/_CF/Lobby/UI/LobbyGui.xaml(.cs)` and `LobbyCharacterPreviewPanel.xaml(.cs)`, with `x:Class` set to the stock types and every member `LobbyState`, `LobbyUIController` and `AHelpUIController` read kept by name. Add a new one there, never a renamed one.
+- Layout: a top bar (`LobbyTopBar`), the character card and server info on the left (`LobbyCard`), votes in the middle, and the chat column on the right, dragged wider by `CFResizeHandle` (`ui.lobby_chat_width`) and folded with its header (`ui.lobby_chat_collapsed`). `RightSide` is a plain `Control`: only the chat's own `ChatPanel` is drawn behind the chat, so its opacity shows the lobby art. The ready panel is `HubPanel`.
+- `CFFlatLobbySheetlet` draws the cards, bar and ready panel in the theme's background at `ui.lobby_opacity` (Interface tab, Lobby card); changing it rebuilds the sheet.
+- The character card shows the sprite, name, ancestry, class and level: `SetProfile`, called from a marked line in `LobbyUIController.RefreshLobbyPreview`.
+- Customize opens a window, never a second lobby screen: `LobbyGui.SwitchState(CharacterSetup)` calls `LobbyUIController.OpenCharacterSetupWindow` (`Content.Client/_CF/Lobby/LobbyUIController.CF.cs`). There is one `CharacterSetupGui`: it waits in the hidden `CharacterSetupState` and moves into `CFCharacterSetupWindow` while that is open. Closing with unsaved changes asks first (`RequestCloseCharacterSetup`, stock's save panel); `CloseCharacterSetupWindow` shuts it without asking. A maximize button fills the screen and is remembered (`ui.character_setup_maximized`). Starlight's pop-out to a desktop window is left out.
+- Marked edits: `CharacterSetupGui.xaml(.cs)` (no grey box, a public `HeaderBar` the window hides, Stats, Remarks and Rules under the character list), `LobbyUIController.cs` (the window opens and shuts with the editor, the card gets the profile), `LobbyState.cs` (the server's right panel width no longer sizes the chat).
+
+## The editor's Appearance and Body tabs
+
+Starlight's Body tab, ported on 9 December 2026 into `Content.Client/_CF/Lobby/UI/Body/` as `CFBodyTab`, `CFBodyPreviewControl`, `CFBodyPartPreviewControl`, `CFMarkingCard`, `CFBodySpritePicker` and `CFVirtualGridContainer`, styled by `CFFlatCharacterEditorSheetlet`. The editor's partial `HumanoidProfileEditor.Body.cs` builds it, the Body Sprite section and the size rows. Tab 0 is Appearance and tab 1 Body; the PF2e tabs follow and only show after Accept. The preview in the header hides while Body is open, and the dummy is loaded without clothes for that tab (`SetPreviewEntity`). Colour editing uses the stock `ColorSelectorSliders`, not Starlight's picker. Glowing markings are left out.
+
 ## Verify
 
 ```bash

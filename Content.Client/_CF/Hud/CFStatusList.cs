@@ -28,9 +28,9 @@ public sealed class CFStatusList : PanelContainer
 {
     private const int Columns = 4;
 
-    private static readonly StyleBoxFlat Backdrop = new()
+    private readonly StyleBoxFlat _backdrop = new()
     {
-        BackgroundColor = new Color(16, 16, 20, 170),
+        BackgroundColor = CFHudPalette.Backdrop,
         ContentMarginLeftOverride = 6,
         ContentMarginRightOverride = 6,
     };
@@ -53,6 +53,14 @@ public sealed class CFStatusList : PanelContainer
         AddChild(_grid);
     }
 
+    /// <summary>
+    /// Takes the backdrop colour of the UI theme again.
+    /// </summary>
+    public void ApplyTheme()
+    {
+        _backdrop.BackgroundColor = CFHudPalette.Backdrop;
+    }
+
     public void Set(List<CFHudStatus> statuses)
     {
         var key = string.Join('|', statuses.Select(status => $"{status.Text}:{status.Good}"));
@@ -70,6 +78,6 @@ public sealed class CFStatusList : PanelContainer
             });
         }
 
-        PanelOverride = statuses.Count > 0 ? Backdrop : Nothing;
+        PanelOverride = statuses.Count > 0 ? _backdrop : Nothing;
     }
 }

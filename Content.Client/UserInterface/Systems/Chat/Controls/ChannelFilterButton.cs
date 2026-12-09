@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using System.Numerics;
 using Content.Client.Resources;
 using Robust.Client.ResourceManagement;
@@ -47,6 +48,15 @@ public sealed class ChannelFilterButton : ChatPopupButton<ChannelFilterPopup>
     private void UpdateChildColors()
     {
         if (_textureRect == null) return;
+
+        // CarpFinder: a UI theme colours the icon through the icon-color style property
+        if (TryGetStyleProperty<Color>(CFStyleProperty.IconColor, out var iconColor))
+        {
+            _textureRect.ModulateSelfOverride = iconColor;
+            return;
+        }
+        // CarpFinder end
+
         switch (DrawMode)
         {
             case DrawModeEnum.Normal:
