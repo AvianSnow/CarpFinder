@@ -42,7 +42,9 @@
   skinColoration: Hues
 
 - type: entity
-  parent: BaseSpeciesAppearance
+  parent:
+  - CFInventoryFeroxi
+  - BaseSpeciesAppearance
   id: CFAppearanceFeroxi
   categories: [HideSpawnMenu]
   save: false
@@ -158,8 +160,8 @@
 
 - type: entity
   parent:
-  - BaseSpeciesAppearance
   - CFInventoryHarpy
+  - BaseSpeciesAppearance
   id: CFAppearanceHarpy
   categories: [HideSpawnMenu]
   save: false
@@ -216,7 +218,7 @@
       sprite: _DV/Mobs/Species/Harpy/parts.rsi
   - type: VisualOrganMarkings
     markingData:
-      group: Human
+      group: CFHarpy
 
 - type: entity
   parent: [OrganBaseChestSexed, OrganBaseTorso, OrganCFHarpyExternal]
@@ -249,6 +251,11 @@
 - type: entity
   parent: [OrganBaseArmRight, OrganCFHarpyExternal]
   id: OrganCFHarpyArmRight
+  components:
+  - type: VisualOrganMarkings
+    markingData:
+      layers:
+      - Wings
 
 - type: entity
   parent: [OrganBaseHandLeft, OrganCFHarpyExternal]
@@ -275,7 +282,9 @@
   id: OrganCFHarpyFootRight
 
 - type: entity
-  parent: BaseSpeciesAppearance
+  parent:
+  - CFInventoryTajaran
+  - BaseSpeciesAppearance
   id: CFAppearanceTajaran
   categories: [HideSpawnMenu]
   save: false
@@ -295,7 +304,7 @@
       FootLeft: OrganCFTajaranFootLeft
       FootRight: OrganCFTajaranFootRight
       Brain: OrganHumanBrain
-      Eyes: OrganHumanEyes
+      Eyes: OrganCFTajaranEyes
       Tongue: OrganHumanTongue
       Appendix: OrganHumanAppendix
       Ears: OrganHumanEars
@@ -390,7 +399,9 @@
   id: OrganCFTajaranFootRight
 
 - type: entity
-  parent: BaseSpeciesAppearance
+  parent:
+  - CFInventoryIPC
+  - BaseSpeciesAppearance
   id: CFAppearanceIPC
   categories: [HideSpawnMenu]
   save: false

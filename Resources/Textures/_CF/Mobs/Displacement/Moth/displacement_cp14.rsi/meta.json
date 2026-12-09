@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Displacement map made by CarpFinder's .agent/port-scripts/displacements.py from Mobs/Species/Moth/parts.rsi, for clothes drawn for _CE/Mobs/Species/Human/parts.rsi. That body: https://github.com/tgstation/tgstation/commit/1d0eadcb126fc3581eed33490f4be2a88157af58, modified by https://github.com/PixelTheKermit, eyelid* by qrwas (GitHub).",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "load": {
+    "srgb": false
+  },
+  "states": [
+    {
+      "name": "body",
+      "directions": 4
+    },
+    {
+      "name": "feet",
+      "directions": 4
+    },
+    {
+      "name": "hands",
+      "directions": 4
+    },
+    {
+      "name": "head",
+      "directions": 4
+    },
+    {
+      "name": "torso",
+      "directions": 4
+    },
+    {
+      "name": "upper",
+      "directions": 4
+    }
+  ]
+}

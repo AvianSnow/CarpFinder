@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Displacement map made by CarpFinder's .agent/port-scripts/displacements.py from _Starlight/Mobs/Species/Rodentia/parts.rsi, for clothes drawn for _CE/Mobs/Species/Human/parts.rsi. That body: Taken from Delta-V at commit https://github.com/DeltaV-Station/Delta-v/tree/f49142ca8d7ceac483094444c372e849309dc02b/Resources/Textures/DeltaV/Mobs/Species/Rodentia/parts.rsi. Sprites created by portfiend. Modified by Zeyria",
+  "size": {
+    "x": 48,
+    "y": 48
+  },
+  "load": {
+    "srgb": false
+  },
+  "states": [
+    {
+      "name": "body",
+      "directions": 4
+    },
+    {
+      "name": "feet",
+      "directions": 4
+    },
+    {
+      "name": "hands",
+      "directions": 4
+    },
+    {
+      "name": "head",
+      "directions": 4
+    },
+    {
+      "name": "torso",
+      "directions": 4
+    },
+    {
+      "name": "upper",
+      "directions": 4
+    }
+  ]
+}
