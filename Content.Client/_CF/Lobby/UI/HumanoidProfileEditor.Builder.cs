@@ -365,7 +365,7 @@ public sealed partial class HumanoidProfileEditor
         OpenSkillView();
     }
 
-    private void ClosePicker()
+    internal void ClosePicker()
     {
         _pickerOpen = false;
         _pendingId = null;
@@ -417,7 +417,7 @@ public sealed partial class HumanoidProfileEditor
         _pickerOpen = true;
     }
 
-    private void ShowJobSelection()
+    internal void ShowJobSelection()
     {
         _selection = BuilderSelection.Job;
         _pickerOpen = false;
@@ -586,7 +586,7 @@ public sealed partial class HumanoidProfileEditor
         }
     }
 
-    private void ShowAncestrySelection()
+    internal void ShowAncestrySelection()
     {
         _selection = BuilderSelection.Ancestry;
         _prdUrl = AncestryPrd;
@@ -644,7 +644,7 @@ public sealed partial class HumanoidProfileEditor
         OpenPicker();
     }
 
-    private void ShowBackgroundSelection()
+    internal void ShowBackgroundSelection()
     {
         _selection = BuilderSelection.Background;
         _prdUrl = BackgroundPrd;
@@ -673,7 +673,7 @@ public sealed partial class HumanoidProfileEditor
         OpenPicker();
     }
 
-    private void ShowClassSelection()
+    internal void ShowClassSelection()
     {
         _selection = BuilderSelection.Class;
         _prdUrl = ClassPrd;
@@ -744,7 +744,7 @@ public sealed partial class HumanoidProfileEditor
         return build;
     }
 
-    private void ShowAncestryFeatSelection(int maxLevel)
+    internal void ShowAncestryFeatSelection(int maxLevel)
     {
         if (Profile == null)
             return;
@@ -796,7 +796,7 @@ public sealed partial class HumanoidProfileEditor
         OpenPicker();
     }
 
-    private void ShowClassFeatSelection(int maxLevel)
+    internal void ShowClassFeatSelection(int maxLevel)
     {
         if (Profile == null)
             return;
@@ -1051,7 +1051,7 @@ public sealed partial class HumanoidProfileEditor
         OpenBoostView();
     }
 
-    private void ShowHeritageSelection()
+    internal void ShowHeritageSelection()
     {
         if (Profile == null)
             return;
@@ -1204,7 +1204,7 @@ public sealed partial class HumanoidProfileEditor
         OpenPicker();
     }
 
-    private void ShowDeitySelection()
+    internal void ShowDeitySelection()
     {
         if (Profile == null)
             return;
@@ -1293,7 +1293,7 @@ public sealed partial class HumanoidProfileEditor
         return null;
     }
 
-    private void ShowBoostAssignment()
+    internal void ShowBoostAssignment()
     {
         if (Profile == null)
             return;
@@ -1462,7 +1462,7 @@ public sealed partial class HumanoidProfileEditor
         SetBuild(build);
     }
 
-    private void ShowSkillTraining()
+    internal void ShowSkillTraining()
     {
         _skillMode = SkillAssignMode.Background;
         var build = CurrentBuild();
@@ -1516,7 +1516,7 @@ public sealed partial class HumanoidProfileEditor
         OpenSkillView();
     }
 
-    private void ShowLanguages()
+    internal void ShowLanguages()
     {
         if (Profile == null)
             return;
@@ -1614,7 +1614,7 @@ public sealed partial class HumanoidProfileEditor
                + (CFLanguageRules.LevelFiveLanguage(modifiers, build.AbilityBoostsLevel5) ? 1 : 0);
     }
 
-    private void ShowClassSkill()
+    internal void ShowClassSkill()
     {
         _skillMode = SkillAssignMode.Class;
         var build = CurrentBuild();

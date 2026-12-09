@@ -272,6 +272,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         _profileEditor.OnOpenGuidebook += _guide.OpenHelp;
 
         _characterSetup = new CharacterSetupGui(_profileEditor);
+        SetUpCharacterList(_characterSetup, _profileEditor); // CarpFinder: the character list can be hidden
 
         _characterSetup.CloseButton.OnPressed += _ =>
         {

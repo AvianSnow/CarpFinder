@@ -78,6 +78,12 @@ public sealed partial class CFCVars
         CVarDef.Create("ui.character_setup_maximized", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
+    /// The character list is shown beside the character editor. Picking a character hides it.
+    /// </summary>
+    public static readonly CVarDef<bool> CharacterListShown =
+        CVarDef.Create("ui.character_list_shown", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
     /// Which colour model the colour picker shows numbers for: 0 is RGB, 1 HSV, 2 HSL and 3 grayscale. From Starlight.
     /// </summary>
     public static readonly CVarDef<int> ColorPickerMode =

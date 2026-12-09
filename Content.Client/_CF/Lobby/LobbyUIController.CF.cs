@@ -38,7 +38,7 @@ public sealed partial class LobbyUIController
         {
             Title = Loc.GetString("character-setup-gui-character-setup-label"),
             SetSize = new Vector2(1200, 720),
-            MinSize = new Vector2(960, 560),
+            MinSize = new Vector2(800, 520),
         };
         window.Contents.AddChild(characterGui);
 
@@ -56,7 +56,10 @@ public sealed partial class LobbyUIController
         _characterSetupWindow = window;
         window.OpenCentered();
 
-        if (_configurationManager.GetCVar(CFCVars.CharacterSetupMaximized))
+        // A screen the window does not fit on, such as a Steam Deck's 1280 by 800: fill it. Not remembered.
+        var roomy = window.Parent is not { } screen
+                    || screen.Size.X >= window.SetSize.X + SmallScreenMargin && screen.Size.Y >= window.SetSize.Y + SmallScreenMargin;
+        if (!roomy || _configurationManager.GetCVar(CFCVars.CharacterSetupMaximized))
             window.SetMaximized(true);
 
         window.MaximizedChanged += maximized =>
@@ -64,6 +67,41 @@ public sealed partial class LobbyUIController
             _configurationManager.SetCVar(CFCVars.CharacterSetupMaximized, maximized);
             _configurationManager.SaveToFile();
         };
+    }
+
+    /// <summary>
+    /// A window this close to the screen's size opens filling it.
+    /// </summary>
+    private const float SmallScreenMargin = 100;
+
+    /// <summary>
+    /// The Characters button in the editor's header shows and hides the character list. Picking a character
+    /// hides it, so the builder has the whole width, and the choice is remembered.
+    /// </summary>
+    private void SetUpCharacterList(CharacterSetupGui gui, HumanoidProfileEditor editor)
+    {
+        ShowCharacterList(_configurationManager.GetCVar(CFCVars.CharacterListShown), remember: false);
+        editor.CharacterListButton.OnToggled += args => ShowCharacterList(args.Pressed);
+        gui.SelectCharacter += _ => ShowCharacterList(false);
+    }
+
+    /// <summary>
+    /// Shows or hides the character list beside the editor.
+    /// </summary>
+    public void ShowCharacterList(bool shown, bool remember = true)
+    {
+        if (_characterSetup is not { } gui || _profileEditor is not { } editor)
+            return;
+
+        gui.CharacterList.Visible = shown;
+        gui.CharacterListDivider.Visible = shown;
+        editor.CharacterListButton.Pressed = shown;
+
+        if (remember && _configurationManager.GetCVar(CFCVars.CharacterListShown) != shown)
+        {
+            _configurationManager.SetCVar(CFCVars.CharacterListShown, shown);
+            _configurationManager.SaveToFile();
+        }
     }
 
     /// <summary>
