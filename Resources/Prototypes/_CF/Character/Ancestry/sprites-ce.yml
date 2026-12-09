@@ -1790,7 +1790,9 @@
   defaultSkinTone: "#34a223"
 
 - type: entity
-  parent: BaseSpeciesAppearance
+  parent:
+  - CFInventoryKoboldAnimal
+  - BaseSpeciesAppearance
   id: CFAppearanceKoboldAnimal
   categories: [HideSpawnMenu]
   save: false

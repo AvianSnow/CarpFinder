@@ -273,7 +273,8 @@ All edits carry `// CarpFinder` markers, so `grep -rn CarpFinder Content.Client 
 | Keys | `Resources/keybinds.yml`, `Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs` | Default keys and rebind rows for CarpFinder's own key functions (Trip, Long Jump, High Jump) |
 | Melee | `Content.Client/Weapons/Melee/MeleeWeaponSystem.cs`, `MeleeWeaponSystem.Effects.cs` | Right-click maneuvers for shields and trait weapons, left-click aim assist, a swing animation half as long |
 | Crafting menu | `Content.Client/Construction/ConstructionSystem.cs`, `Content.Server/Construction/ConstructionSystem.Initial.cs` | The stock menu needs training in Crafting |
-| Characters | `HumanoidCharacterProfile.cs`, `HumanoidVisualLayers.cs` | The PF2e build; pelvis layer for split bodies |
+| Characters | `HumanoidCharacterProfile.cs`, `HumanoidVisualLayers.cs`, `Resources/Prototypes/Body/species_appearance.yml` | The PF2e build; pelvis layer for split bodies; a `Wings` layer over everything worn, for harpy wings |
+| Clothes on bodies | `Resources/Prototypes/Body/Species/human.yml`, `dwarf.yml`, `Content.Client/Clothing/ClientClothingSystem.cs` | `AppearanceHuman` and `AppearanceDwarf` bend clothes with maps made for CP14 art (`CFInventoryHumanCP14`, `CFInventoryDwarfCP14`), and the stock female jumpsuit map is gone. A clothing layer's own RSI path is looked up rooted, as stock's fallback already was, which logged `must be rooted` |
 | NPCs | `Content.Server/NPC/Systems/NPCUtilitySystem.cs` | Faction hostility |
 | Temperature | `TemperatureSystem.cs`, `SharedTemperatureSystem.cs` | Cooking heats the surface first |
 | Air | `Content.Server/Atmos/EntitySystems/AtmosphereSystem.Processing.cs` | Floor saved with the sky's unchanging air gets air of its own, or a wall on it stops a Debug server. New floor under a breathable sky starts with the sky's air, not vacuum, so a ruin or island grid has air |

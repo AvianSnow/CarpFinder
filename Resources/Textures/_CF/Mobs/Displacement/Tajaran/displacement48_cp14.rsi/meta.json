@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Displacement map made by CarpFinder's .agent/port-scripts/displacements.py from _Goobstation/Mobs/Species/Tajaran/parts.rsi, for clothes drawn for _CE/Mobs/Species/Human/parts.rsi. That body: Creator was not supplied, oldest reference tracked to Cael Aislinn in commit https://github.com/ParadiseSS13/Paradise/commit/9e4539fdce01f00ed7e47ca1174a1470ac5fe77c. Small changes made by SX-7. Names are as provided, sans torso_f front which is a combined version of modified torso_m front, and modified torso_f",
+  "size": {
+    "x": 48,
+    "y": 48
+  },
+  "load": {
+    "srgb": false
+  },
+  "states": [
+    {
+      "name": "body",
+      "directions": 4
+    },
+    {
+      "name": "feet",
+      "directions": 4
+    },
+    {
+      "name": "hands",
+      "directions": 4
+    },
+    {
+      "name": "head",
+      "directions": 4
+    },
+    {
+      "name": "torso",
+      "directions": 4
+    },
+    {
+      "name": "upper",
+      "directions": 4
+    }
+  ]
+}

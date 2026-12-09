@@ -209,7 +209,7 @@ public sealed class CFLobbyTest : GameTest
 
                 var prototypes = Client.ResolveDependency<IPrototypeManager>();
                 var hero = CFPremadeHeroes.CreateProfile(prototypes, Client.ResolveDependency<MarkingManager>(),
-                    prototypes.Index<CFPremadeHeroPrototype>("Valeros"));
+                    prototypes.Index(new ProtoId<CFPremadeHeroPrototype>("Valeros")));
                 editor.SetProfile(hero, 0);
 
                 Assert.That(tabs.GetTabVisible(2), Is.True, "A finished character gets the shop and the rest.");

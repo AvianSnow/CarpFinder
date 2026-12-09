@@ -30,7 +30,7 @@
   skinColoration: Hues
 
 - type: entity
-  parent: AppearanceMoth
+  parent: [ CFInventoryMothCP14, AppearanceMoth ]
   id: CFAppearanceMothfolk
   categories: [HideSpawnMenu]
   save: false
