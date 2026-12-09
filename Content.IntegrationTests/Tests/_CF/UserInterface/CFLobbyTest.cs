@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.Client.CF.Lobby.UI.Body;
 using Content.Client.CF.Stylesheets;
 using Content.Client.CF.UserInterface.Controls;
+using Content.Client.CF.UserInterface.PopOut;
 using Content.Shared.CF.Preferences;
 using Content.Shared.Humanoid.Markings;
 using Robust.Shared.Prototypes;
@@ -134,6 +135,56 @@ public sealed class CFLobbyTest : GameTest
             Assert.That(window.IsOpen, Is.False);
             Assert.That(gui.Parent, Is.Not.SameAs(window.Contents), "The gui is taken back, not disposed with it.");
             Assert.That(gui.HeaderBar.Visible, Is.True);
+        });
+    }
+
+    [Test]
+    public async Task TheWindowPopsOutToTheDesktopAndComesBack()
+    {
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var controller = ui.GetUIController<LobbyUIController>();
+
+        await Client.WaitPost(() => controller.OpenCharacterSetupWindow());
+        await Client.WaitRunTicks(1);
+
+        CharacterSetupGui gui = null!;
+        CFPopOutWindow window = null!;
+        await Client.WaitAssertion(() =>
+        {
+            window = ui.WindowRoot.Children.OfType<CFPopOutWindow>()
+                .Single(w => Descendants<CharacterSetupGui>(w).Any());
+            gui = Descendants<CharacterSetupGui>(window).Single();
+
+            window.PopOut();
+
+            Assert.That(window.IsOpen, Is.False, "The in-game window is gone.");
+            Assert.That(window.IsPoppedOut, Is.True);
+            Assert.That(gui.Disposed, Is.False, "The same editor moved over, with its state.");
+            Assert.That(gui.Root, Is.Not.Null.And.Not.SameAs(ui.RootControl), "It is in a desktop window of its own.");
+            Assert.That(gui.HeaderBar.Visible, Is.True, "A desktop window has no title bar of ours, so the header is back.");
+
+            // Customize again must not open a second editor.
+            controller.OpenCharacterSetupWindow();
+            Assert.That(ui.WindowRoot.Children.OfType<CFPopOutWindow>().Any(w => w.IsOpen), Is.False);
+            Assert.That(gui.Root, Is.Not.SameAs(ui.RootControl));
+        });
+
+        await Client.WaitPost(() => controller.CloseCharacterSetupWindow());
+        await Client.WaitRunTicks(2);
+
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(window.IsPoppedOut, Is.False, "Closing shuts the desktop window too.");
+            Assert.That(gui.Disposed, Is.False, "The editor is taken back, not lost with the desktop window.");
+            // With a lobby screen up it waits there; this client has none, so it waits with no parent.
+            Assert.That(gui.Root, Is.Null.Or.SameAs(ui.RootControl), "It left the desktop window.");
+
+            // And it opens in game again.
+            controller.OpenCharacterSetupWindow();
+            var again = ui.WindowRoot.Children.OfType<CFPopOutWindow>()
+                .Single(w => Descendants<CharacterSetupGui>(w).Any());
+            Assert.That(Descendants<CharacterSetupGui>(again).Single(), Is.SameAs(gui));
+            controller.CloseCharacterSetupWindow();
         });
     }
 

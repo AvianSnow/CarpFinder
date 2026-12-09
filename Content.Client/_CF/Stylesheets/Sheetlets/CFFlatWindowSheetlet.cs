@@ -1,4 +1,5 @@
 // Ported from Starlight (https://github.com/ss14Starlight/space-station-14), its UI themes.
+using Content.Client.CF.UserInterface.PopOut;
 using Content.Client.Stylesheets;
 using Content.Shared.CF.UserInterface;
 using Content.Client.Stylesheets.Sheetlets;
@@ -78,6 +79,9 @@ public sealed class CFFlatWindowSheetlet : Sheetlet<NanotrasenStylesheet>
         rules.AddRange([
             .. ChromeButton(DefaultWindow.StyleClassWindowCloseButton, proto.TextMuted, theme.Negative.Text),
             .. ChromeButton(FancyWindow.StyleClassWindowHelpButton, proto.TextMuted, proto.Text),
+            // Pop out and maximize, beside the close button.
+            E<TextureButton>().Class(CFPopOutHelper.HeaderButtonStyleClass).Margin(3),
+            .. ChromeButton(CFPopOutHelper.HeaderButtonStyleClass, proto.TextMuted, proto.Text),
 
             E<Label>().Class("WindowFooterText").FontColor(proto.TextMuted),
         ]);

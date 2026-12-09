@@ -1,12 +1,12 @@
 // Ported from Starlight (https://github.com/ss14Starlight/space-station-14), its character editor window.
-// Changed for CarpFinder: a plain window with a maximize button, without Starlight's pop out to a desktop window.
+// It has a maximize button, and a pop out button that moves the editor into a desktop window.
 using System.Linq;
 using System.Numerics;
+using Content.Client.CF.UserInterface.PopOut;
 using Content.Client.Lobby.UI;
 using Content.Shared.CF;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -23,9 +23,10 @@ public sealed partial class LobbyUIController
     /// </summary>
     public void OpenCharacterSetupWindow()
     {
-        if (_characterSetupWindow is { IsOpen: true })
+        if (_characterSetupWindow is { } open && (open.IsOpen || open.IsPoppedOut))
         {
-            _characterSetupWindow.MoveToFront();
+            if (open.IsOpen)
+                open.MoveToFront();
             return;
         }
 
@@ -41,9 +42,9 @@ public sealed partial class LobbyUIController
         };
         window.Contents.AddChild(characterGui);
 
-        window.OnClose += () =>
+        window.OnFinalClose += () =>
         {
-            // Take the gui back, so it is not disposed with the window.
+            // Take the gui back, so it is not disposed with the window, in game or on the desktop.
             characterGui.Orphan();
             if (_stateManager.CurrentState is LobbyState lobby)
                 lobby.Lobby?.CharacterSetupState.AddChild(characterGui);
@@ -87,8 +88,10 @@ public sealed partial class LobbyUIController
         window?.ForceClose();
     }
 
-    private sealed class CFCharacterSetupWindow : DefaultWindow
+    private sealed class CFCharacterSetupWindow : CFPopOutWindow
     {
+        protected override Control PopOutContent => _gui;
+
         private const string MaximizeIcon = "/Textures/_Starlight/Interface/Nano/maximize.png";
         private const string RestoreIcon = "/Textures/_Starlight/Interface/Nano/restore.png";
 
@@ -97,7 +100,6 @@ public sealed partial class LobbyUIController
 
         private TextureButton? _maximizeButton;
         private bool _maximized;
-        private bool _forceClose;
         private Vector2 _restorePosition;
         private Vector2 _restoreSize;
         private Vector2 _fittedTo;
@@ -112,9 +114,10 @@ public sealed partial class LobbyUIController
             _gui = gui;
             _requestClose = requestClose;
 
-            // The window has its own title and close button.
+            // The window has its own title and close button. A desktop window has neither.
             gui.HeaderBar.Visible = false;
-            OnClose += () => _gui.HeaderBar.Visible = true;
+            OnPopOut += () => _gui.HeaderBar.Visible = true;
+            OnFinalClose += () => _gui.HeaderBar.Visible = true;
 
             AddMaximizeButton();
         }
@@ -126,8 +129,7 @@ public sealed partial class LobbyUIController
 
             _maximizeButton = new TextureButton
             {
-                // Coloured like the close button beside it.
-                StyleClasses = { StyleClassWindowCloseButton },
+                StyleClasses = { CFPopOutHelper.HeaderButtonStyleClass },
                 TexturePath = MaximizeIcon,
                 VerticalAlignment = VAlignment.Center,
                 ToolTip = Loc.GetString("cf-window-maximize"),
@@ -135,8 +137,8 @@ public sealed partial class LobbyUIController
             };
             _maximizeButton.OnPressed += _ => SetMaximized(!_maximized);
             header.AddChild(_maximizeButton);
-            // Before the close button.
-            _maximizeButton.SetPositionInParent(header.ChildCount - 2);
+            // Before the pop out and close buttons.
+            _maximizeButton.SetPositionInParent(header.ChildCount - 3);
         }
 
         public void SetMaximized(bool maximized)
@@ -183,20 +185,8 @@ public sealed partial class LobbyUIController
         }
 
         /// <summary>
-        /// Shuts the window without asking about unsaved changes, once they are saved or thrown away.
+        /// Asks about unsaved changes, for the in-game window and the desktop one alike.
         /// </summary>
-        public void ForceClose()
-        {
-            _forceClose = true;
-            Close();
-        }
-
-        public override void Close()
-        {
-            if (!_forceClose && _requestClose())
-                return;
-
-            base.Close();
-        }
+        protected override bool CancelClose() => _requestClose();
     }
 }

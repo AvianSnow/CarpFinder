@@ -1,4 +1,5 @@
 // Ported from Starlight (https://github.com/ss14Starlight/space-station-14), the body tab of the character editor.
+using Content.Client.CF.UserInterface.ColorPicker;
 using System.Linq;
 using System.Numerics;
 using Content.Shared.Humanoid;
@@ -555,9 +556,9 @@ public sealed partial class CFBodyTab : Control, ICFMarkingCardDragHost
         }
         else
         {
-            // CarpFinder: the stock sliders, in place of Starlight's own colour picker.
-            var picker = new ColorSelectorSliders { Color = color.Value, SelectorType = ColorSelectorSliders.ColorSelectorType.Hsv };
-            picker.OnColorChanged += value => backend.SetColor(color.Id, color.Constrain?.Invoke(value) ?? value);
+            // The picker clamps to what the colour allows, and darkens what it does not.
+            var picker = new CFColorPicker { Constrain = color.Constrain, Color = color.Value };
+            picker.OnColorChanged += value => backend.SetColor(color.Id, value);
             ColorEditor.AddChild(picker);
         }
     }
