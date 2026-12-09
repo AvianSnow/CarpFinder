@@ -76,4 +76,16 @@ public sealed partial class CFCVars
     /// </summary>
     public static readonly CVarDef<bool> CharacterSetupMaximized =
         CVarDef.Create("ui.character_setup_maximized", false, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Which colour model the colour picker shows numbers for: 0 is RGB, 1 HSV, 2 HSL and 3 grayscale. From Starlight.
+    /// </summary>
+    public static readonly CVarDef<int> ColorPickerMode =
+        CVarDef.Create("ui.color_picker_mode", 1, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// The colour picker's saved colours: one hex colour per slot, separated by commas, an empty slot left empty.
+    /// </summary>
+    public static readonly CVarDef<string> ColorPickerSaved =
+        CVarDef.Create("ui.color_picker_saved", "", CVar.CLIENTONLY | CVar.ARCHIVE);
 }
