@@ -74,6 +74,21 @@ public sealed class CFSiteShape
     /// </summary>
     public Vector2i? Hoard;
 
+    /// <summary>
+    /// Where the way in should be, such as the start of a forest's trail. Left null, or not on free floor the site's
+    /// walk reaches, the server picks the tile nearest the party's approach.
+    /// </summary>
+    public Vector2i? Entrance;
+
+    /// <summary>For a stage of a mega dungeon, where its way out on the far side should be, such as a trail's end.</summary>
+    public Vector2i? Exit;
+
+    /// <summary>
+    /// Where the dungeon core should go, such as the clearing a forest's trail leads to. The room holding it is then the
+    /// last to get an encounter. Left null, the core goes to the deepest room by walking distance.
+    /// </summary>
+    public Vector2i? Goal;
+
     /// <summary>Rooms, if the layout has any. Encounters then go room by room.</summary>
     public readonly List<CFSiteRoom> Rooms = new();
 
