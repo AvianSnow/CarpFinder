@@ -182,6 +182,24 @@ public sealed partial class CFExperienceSystem : EntitySystem
     }
 
     /// <summary>
+    /// XP for one character alone: nobody in its party shares it. With <paramref name="bypassModifiers"/> the amount
+    /// is given as it is, which is what XP taken back out of a Phylactery needs. Without it, a character behind its
+    /// party's highest level gains double, as it would from a shared award. Returns what was given.
+    /// </summary>
+    public int GrantSoloXp(EntityUid mob, int amount, bool bypassModifiers = true)
+    {
+        if (amount <= 0 || !TryComp(mob, out CFCombatantComponent? combat) || !HasComp<CFExperienceComponent>(mob))
+            return 0;
+
+        var grant = amount;
+        if (!bypassModifiers && combat.Level < PartyLevel(mob))
+            grant = (int) Math.Min((long) amount * 2, int.MaxValue);
+
+        AddXp(mob, grant);
+        return grant;
+    }
+
+    /// <summary>
     /// Takes the next level, if the character has the XP for it. <paramref name="picks"/> holds the player's picks for
     /// that level, from the Level Up tab. They came from a client, so only that level's are read and each is checked,
     /// as at spawn. With none, the character takes the picks it already has, which is what tests do.

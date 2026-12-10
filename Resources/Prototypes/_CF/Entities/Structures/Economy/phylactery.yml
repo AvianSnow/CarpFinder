@@ -1,0 +1,39 @@
+# A vessel that banks a character's XP and coins between rounds, one vault for each class. See CFPhylacterySystem.
+- type: entity
+  id: CFPhylactery
+  parent: BaseStructure
+  name: phylactery
+  description: A vessel that holds what you have learned and earned until you come back for it. It takes a tenth of what you give it, sends you back to where you began, and lets a little more slip away each day it is left alone.
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: Mobs
+    sprite: _CP14/Structures/Specific/Vampire/heart_orb.rsi
+    state: orb1
+  - type: PointLight
+    radius: 2.5
+    energy: 1.5
+    color: "#c05a8a"
+  - type: InteractionOutline
+  - type: Clickable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 500
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: ActivatableUI
+    key: enum.CFPhylacteryUiKey.Key
+    requireActiveHand: false
+  - type: UserInterface
+    interfaces:
+      enum.CFPhylacteryUiKey.Key:
+        type: CFPhylacteryBoundUserInterface
+  - type: CFPhylactery

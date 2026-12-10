@@ -746,6 +746,47 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.ToTable("blacklist", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.CFPhylacteryVault", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("phylactery_vaults_id");
+
+                    b.Property<string>("ClassId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("class_id");
+
+                    b.Property<DateTime>("LastDecayProcessedUtc")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("last_decay_processed_utc");
+
+                    b.Property<DateTime>("LastTimerResetUtc")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("last_timer_reset_utc");
+
+                    b.Property<long>("StoredGold")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("stored_gold");
+
+                    b.Property<long>("StoredXp")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("stored_xp");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("PK_phylactery_vaults");
+
+                    b.HasIndex("UserId", "ClassId")
+                        .IsUnique();
+
+                    b.ToTable("phylactery_vaults", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.ConnectionLog", b =>
                 {
                     b.Property<int>("Id")

@@ -59,6 +59,10 @@ public sealed partial class CFGrantInnovationWeapon : CFGrant
                 inventor.WeaponTraits.Add(trait);
         }
 
+        // A build run again on the same body already has its innovation, which knows itself by its own component.
+        if (entities.HasComponent<CFRebuildingComponent>(args.Mob))
+            return;
+
         var item = entities.System<CFInventorSystem>().MakeWeapon(args.Mob, inventor, baseWeapon);
         Stow(entities, args.Mob, item);
     }

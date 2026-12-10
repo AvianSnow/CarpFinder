@@ -1,0 +1,45 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               x:Class="Content.Client.CF.Phylactery.CFPhylacteryWindow"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               Title="{Loc 'cf-phylactery-window-title'}"
+               SetSize="460 600"
+               MinSize="380 360">
+    <ScrollContainer HScrollEnabled="False" ReserveScrollbarSpace="True" VerticalExpand="True">
+        <BoxContainer Orientation="Vertical" Margin="4" SeparationOverride="4" HorizontalExpand="True">
+            <Label Name="ClassLabel" FontColorOverride="#d8b45a" />
+
+            <!-- The vault of the character's class. -->
+            <Label Name="VaultHeader" StyleClasses="LabelHeading" />
+            <Label Name="VaultXp" />
+            <Label Name="VaultCoins" />
+            <Label Name="VaultDecay" />
+            <Button Name="RestoreButton" Text="{Loc 'cf-phylactery-window-restore'}" />
+
+            <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
+
+            <Label Text="{Loc 'cf-phylactery-window-deposit-header'}" StyleClasses="LabelHeading" />
+            <Label Name="DepositXp" />
+            <Label Name="DepositCoins" />
+            <Button Name="DepositButton" Text="{Loc 'cf-phylactery-window-deposit'}" />
+            <BoxContainer Name="ConfirmBox" Orientation="Vertical" SeparationOverride="4" Visible="False">
+                <RichTextLabel Name="ConfirmText" />
+                <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                    <Button Name="ConfirmButton" Text="{Loc 'cf-phylactery-window-confirm'}" HorizontalExpand="True"
+                            StyleClasses="negative" />
+                    <Button Name="CancelButton" Text="{Loc 'cf-phylactery-window-cancel'}" HorizontalExpand="True" />
+                </BoxContainer>
+            </BoxContainer>
+
+            <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
+
+            <Label Text="{Loc 'cf-phylactery-window-withdraw-header'}" StyleClasses="LabelHeading" />
+            <Button Name="WithdrawButton" Text="{Loc 'cf-phylactery-window-withdraw'}" />
+
+            <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
+
+            <Label Text="{Loc 'cf-phylactery-window-others-header'}" StyleClasses="LabelHeading" />
+            <BoxContainer Name="OtherVaults" Orientation="Vertical" />
+            <Label Name="NoOthersLabel" Text="{Loc 'cf-phylactery-window-others-none'}" FontColorOverride="#a0a0a0" />
+        </BoxContainer>
+    </ScrollContainer>
+</DefaultWindow>
