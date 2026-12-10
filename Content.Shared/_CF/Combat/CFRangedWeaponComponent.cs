@@ -13,13 +13,13 @@ public sealed partial class CFRangedWeaponComponent : Component
     [DataField, AutoNetworkedField]
     public int RangeIncrementFeet = 100;
 
-    /// <summary>Actions spent reloading after each shot, on top of the Strike itself (crossbow 1, heavy crossbow 2).</summary>
+    /// <summary>
+    /// Actions it takes to load (crossbow 1, heavy crossbow 2). With 0 (a bow) the next round is nocked by itself after
+    /// each shot. Otherwise the player loads it with use in hand, paying this. A monster with
+    /// <see cref="CFArrowSupplyComponent"/> pays it with each shot instead. See <see cref="CFReloadSystem"/>.
+    /// </summary>
     [DataField, AutoNetworkedField]
     public int Reload;
-
-    /// <summary>A slinger's reload has already paid for the next shot's reload.</summary>
-    [DataField, AutoNetworkedField]
-    public bool ReloadPrepaid;
 
     /// <summary>A misfire has jammed it. It cannot be loaded or fired until the jam is cleared, which takes 1 action.</summary>
     [DataField, AutoNetworkedField]

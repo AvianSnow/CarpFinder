@@ -125,6 +125,8 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Throw a weapon with the thrown trait | Ranged Strike at the first living enemy it touches (1 action). It flies to the cursor, up to six range increments | `CFStrikeSystem.OnThrownHit`, `CFWeaponSystem.ThrowRange` |
 | Use in hand (Z), shield | Raise (1 action) or lower (free) | `CFShieldSystem.OnUseInHand` |
 | Pull the trigger of a jammed firearm, or reload it | Clears the jam (1 action). It does not fire | `CFGunslingerSystem.TryClear` |
+| Shoot a bow (reload 0) | 1 action. The next arrow is nocked from what the archer carries 0.1 seconds later, for free | `CFReloadSystem.ScheduleNock` |
+| Use in hand (Z) or Alt+Z, empty crossbow or firearm, or click it with a round | Loads it from what the user carries, for its reload in actions (crossbow 1, heavy crossbow 2). A loaded one is wielded as before. Shots cost 1 action | `CFReloadSystem` |
 | Use in hand (Z), weapon with `CFDamageMode` | Next damage type (1 action). The hand status shows which is set | `CFDamageModeSystem` |
 | Pull a living enemy | Grapple (1 action). The pull only starts if it lands. | `CFManeuverSystem.OnPullAttempt` |
 | Pull a friend, ally, downed creature, or object | Stock free pull | |

@@ -374,7 +374,7 @@ public sealed partial class CFTacticSystem : EntitySystem
                 _shields.SetRaised(shield, true);
 
             if (ent.Comp.Reloads)
-                _reload.TryReload(member, prepaid: false);
+                _reload.TryReload(member, free: true);
 
             if (ent.Comp.EasesFrightened)
                 _conditions.ReduceFrightened(member, 1);

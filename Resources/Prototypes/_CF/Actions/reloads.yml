@@ -4,19 +4,20 @@
   parent: CFActivityInstant
   id: CFActReload
   name: Reload
-  description: Load your held crossbow or firearm from what you carry. Its next shot pays for the reload.
+  description: Load your held crossbow or firearm from what you carry, for its reload in actions. Use in hand (Z) does the same.
   components:
+  # Pays the weapon's own reload in CFReloadSystem (1 for most, 2 for a heavy crossbow).
   - type: CFRadialSlot
     group: Free
     actions: 0
-    costIcon: None
+    costIcon: One
   - type: CFReloadAction
 
 - type: entity
   parent: CFActivityTarget
   id: CFActRaconteursReload
   name: Raconteur's Reload
-  description: Demoralize an enemy and load your weapon. The next shot does not pay for a reload.
+  description: Demoralize an enemy and load your weapon. The reload is free.
   components:
   - type: TargetAction
     range: 6.25
@@ -31,7 +32,7 @@
   parent: CFActivityInstant
   id: CFActCoveredReload
   name: Covered Reload
-  description: Hide and load your weapon. The next shot does not pay for a reload.
+  description: Hide and load your weapon. The reload is free.
   components:
   - type: CFRadialSlot
     group: Free
@@ -44,7 +45,7 @@
   parent: CFActivityTarget
   id: CFActClearAPath
   name: Clear a Path
-  description: Shove an enemy in reach and load your weapon. The next shot does not pay for a reload.
+  description: Shove an enemy in reach and load your weapon. The reload is free.
   components:
   - type: CFRadialSlot
     group: Free

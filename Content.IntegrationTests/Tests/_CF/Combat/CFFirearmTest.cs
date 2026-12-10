@@ -1,3 +1,4 @@
+using System;
 using Robust.Shared.Prototypes;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
@@ -9,6 +10,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -116,11 +118,11 @@ public sealed class CFFirearmTest : GameTest
             hands.TryPickupAnyHand(hero, gun);
 
             empty = Slot(gun).HasItem;
-            noAmmo = reload.TryReload(hero, prepaid: false);
+            noAmmo = reload.TryReload(hero, free: true);
 
             var round = SpawnHere("CFFirearmRound");
             hands.TryPickupAnyHand(hero, round);
-            loaded = reload.TryReload(hero, prepaid: false);
+            loaded = reload.TryReload(hero, free: true);
             roundGone = Slot(gun).Item == round;
         });
 
@@ -134,29 +136,135 @@ public sealed class CFFirearmTest : GameTest
     }
 
     [Test]
-    public async Task ASlingersReloadPrepaysTheNextShot()
+    public async Task AReloadCostsTheWeaponsReloadAndAFreeOneNothing()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
-        bool plain = true, prepaid = false;
+        int paid = -1, free = -1, heavy = -1;
+        bool freeLoaded = false, heavyLoaded = false;
         await Server.WaitPost(() =>
         {
             var hero = SpawnHere("CFFirearmHero");
             var reload = SEntMan.System<CFReloadSystem>();
-            var gun = SpawnHere("CFFlintlockPistol");
-            SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, gun);
-            var ranged = SEntMan.GetComponent<CFRangedWeaponComponent>(gun);
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            var gun = HoldEmpty(hero, "CFFlintlockPistol");
 
-            reload.TryReload(hero, prepaid: false);
-            plain = ranged.ReloadPrepaid;
-            reload.TryReload(hero, prepaid: true);
-            prepaid = ranged.ReloadPrepaid;
+            var before = pool.Stamina;
+            reload.TryReload(hero, free: false);
+            paid = (int) Math.Round(before - pool.Stamina);
+
+            Empty(gun);
+            Hand(hero, "CFFirearmRound");
+            before = pool.Stamina;
+            reload.TryReload(hero, free: true);
+            freeLoaded = Slot(gun).HasItem;
+            free = (int) Math.Round(before - pool.Stamina);
+
+            SEntMan.DeleteEntity(gun);
+            var crossbow = HoldEmpty(hero, "CFHeavyCrossbow", "CFBolt");
+            before = pool.Stamina;
+            reload.TryReload(hero, free: false);
+            heavy = (int) Math.Round(before - pool.Stamina);
+            heavyLoaded = Slot(crossbow).HasItem;
         });
 
         Assert.Multiple(() =>
         {
-            Assert.That(plain, Is.False);
-            Assert.That(prepaid, Is.True);
+            Assert.That(paid, Is.EqualTo(1), "A flintlock pistol's reload is 1.");
+            Assert.That(freeLoaded, Is.True);
+            Assert.That(free, Is.Zero, "A reload inside another action is free.");
+            Assert.That(heavyLoaded, Is.True);
+            Assert.That(heavy, Is.EqualTo(2), "A heavy crossbow's reload is 2.");
         });
+    }
+
+    [Test]
+    public async Task UseInHandLoadsAnEmptyCrossbowAndStockInsertIsRefused()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        bool stockInsert = true, used = false, clicked = false;
+        int spent = -1;
+        await Server.WaitPost(() =>
+        {
+            var hero = SpawnHere("CFFirearmHero");
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            var interaction = SEntMan.System<SharedInteractionSystem>();
+            var crossbow = HoldEmpty(hero, "CFCrossbow", "CFBolt");
+            var bolt = SpawnHere("CFBolt");
+
+            stockInsert = SEntMan.System<ItemSlotsSystem>().TryInsert(crossbow, Slot(crossbow), bolt, hero);
+
+            var before = pool.Stamina;
+            interaction.UseInHandInteraction(hero, crossbow, checkUseDelay: false);
+            used = Slot(crossbow).HasItem;
+            spent = (int) Math.Round(before - pool.Stamina);
+
+            Empty(crossbow);
+            var another = Hand(hero, "CFBolt");
+            interaction.InteractUsing(hero, another, crossbow, SEntMan.GetComponent<TransformComponent>(crossbow).Coordinates);
+            clicked = Slot(crossbow).Item == another;
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stockInsert, Is.False, "A player's own insert would load it for free.");
+            Assert.That(used, Is.True, "Z loads it from the bolt in the other hand.");
+            Assert.That(spent, Is.EqualTo(1), "A crossbow's reload is 1 action.");
+            Assert.That(clicked, Is.True, "Clicking it with a bolt loads that bolt.");
+        });
+    }
+
+    [Test]
+    public async Task ABowNocksItsNextArrowByItself()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid bow = default, hero = default;
+        float before = 0;
+        await Server.WaitPost(() =>
+        {
+            hero = SpawnHere("CFFirearmHero");
+            bow = HoldEmpty(hero, "CFLongbow", "CFArrow");
+            before = SEntMan.GetComponent<CFActionPoolComponent>(hero).Stamina;
+            SEntMan.System<CFReloadSystem>().ScheduleNock(bow, hero);
+        });
+
+        await Pair.RunTicksSync(10);
+
+        bool nocked = false;
+        float after = 0;
+        await Server.WaitPost(() =>
+        {
+            nocked = Slot(bow).HasItem;
+            after = SEntMan.GetComponent<CFActionPoolComponent>(hero).Stamina;
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(nocked, Is.True, "The arrow in the other hand went on the bow.");
+            Assert.That(after, Is.GreaterThanOrEqualTo(before), "Nocking a bow is free.");
+        });
+    }
+
+    /// <summary>Puts the weapon in the hero's hand with nothing loaded, and a round of <paramref name="round"/> in the other.</summary>
+    private EntityUid HoldEmpty(EntityUid hero, string id, string round = "CFFirearmRound")
+    {
+        var gun = SpawnHere(id);
+        Empty(gun);
+        SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, gun);
+        Hand(hero, round);
+        return gun;
+    }
+
+    private EntityUid Hand(EntityUid hero, string id)
+    {
+        var item = SpawnHere(id);
+        SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, item);
+        return item;
+    }
+
+    private void Empty(EntityUid gun)
+    {
+        if (SEntMan.System<ItemSlotsSystem>().TryEject(gun, "projectiles", null, out var ejected))
+            SEntMan.DeleteEntity(ejected);
     }
 
     [Test]

@@ -229,6 +229,10 @@ cf-damage-mode-changed = Now dealing {$type}.
 cf-damage-mode-examine = It is set to deal {$type} damage.
 cf-reload-no-weapon = You are not holding anything to load.
 cf-reload-no-ammo = You have no ammunition for that.
+cf-reload-verb = { $actions ->
+    [one] Reload (1 action)
+   *[other] Reload ({ $actions } actions)
+}
 cf-strike-action-needs-ignored-taunt = That enemy has not ignored your Taunt.
 cf-strike-action-needs-ranged = You need a ranged weapon in hand.
 cf-strike-action-needs-ammo = Your weapon is not loaded.

@@ -642,6 +642,12 @@ Built on 6 December 2026 (`CFPartyTest`), not played yet: `/pvp` is gone, everyo
 - [ ] The Villain spawns beside the party (the old Delta spawn point on every map) until its point is moved in `mapping`. It is a job, not a stock antagonist: no antag preference, mind role or round-end summary.
 - [ ] A spell the server refuses for its target now costs nothing. Not tested through the action system, only `CanTarget`.
 
+### Reloading, 10 December 2026
+
+Changed at the user's request (`CFFirearmTest`), not played yet. A shot costs 1 action, where it cost 1 plus the weapon's reload. A bow (reload 0) nocks its next arrow from the archer's quiver, hands or bag 0.1 seconds after each shot, for free. A crossbow, firearm or sling (reload 1 or more) is loaded with use in hand (Z), Alt+Z, or by clicking it with a round, and that costs its reload in actions; stock's free insert is refused for them. Reloads inside other actions (the slingers' reloads, Risky Reload, Reloading Strike, a Commander's tactic, the Deft epithet) stay free. A monster with `CFArrowSupply` is unchanged: nocked at once, the reload paid with the shot.
+
+- [ ] Not played yet: Z on an empty two-handed crossbow loads it rather than wielding it, so a second Z wields it. Clearing a jam and loading with one Z costs both (2 actions for a firearm).
+
 ### Players' fixes, 10 December 2026
 
 Not played yet (`CFBrokenGlassTest`, `CFGunslingerTest.BlastLockOpensALockAndAMissMakesItHarder`).

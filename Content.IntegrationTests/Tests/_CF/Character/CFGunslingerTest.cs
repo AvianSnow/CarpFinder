@@ -159,15 +159,15 @@ public sealed class CFGunslingerTest : GameTest
             var hero = Spawn("CFGunslingerTestHero");
             Wear(hero, "CFFirearmRoundPouchFilled", "belt");
             var gun = HoldEmpty(hero, "CFFlintlockPistol");
-            fromPouch = Reload.TryReload(hero, prepaid: false) && Loaded(gun);
+            fromPouch = Reload.TryReload(hero, free: true) && Loaded(gun);
 
             var other = Spawn("CFGunslingerTestHero", 1);
             Wear(other, "CFFirearmRoundPouchFilled", "belt");
             HoldEmpty(other, "CFFlintlockPistol");
             Hands.TryPickupAnyHand(other, Spawn("CFDagger"));
-            withDagger = Reload.TryReload(other, prepaid: false);
+            withDagger = Reload.TryReload(other, free: true);
             SEntMan.GetComponent<CFCombatOptionsComponent>(other).DualWeaponReload = true;
-            withFeat = Reload.TryReload(other, prepaid: false);
+            withFeat = Reload.TryReload(other, free: true);
         });
 
         Assert.Multiple(() =>
@@ -196,7 +196,7 @@ public sealed class CFGunslingerTest : GameTest
 
             var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
             before = (int) pool.Stamina;
-            cleared = Reload.TryReload(hero, prepaid: false) && !Guns.IsJammed(gun) && Loaded(gun);
+            cleared = Reload.TryReload(hero, free: true) && !Guns.IsJammed(gun) && Loaded(gun);
             after = (int) pool.Stamina;
 
             var bow = Spawn("CFCrossbow");
