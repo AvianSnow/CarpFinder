@@ -84,21 +84,10 @@
   id: CFBaseWindowFrameBroken
   parent: CFBaseWindowFrame
   abstract: true
-  description: Broken window. You can get in, but the sharp splinters will tear your skin.
+  description: Broken window. You can climb through, but linger on the glass and you may trip, or cut yourself.
   components:
-  - type: StepTrigger
-    requiredTriggeredSpeed: 0
-    intersectRatio: 0.2
-  - type: Slippery
-    slipSound:
-      collection: GlassCrack
-    slipData:
-      launchForwardsMultiplier: 0
-  - type: TriggerOnStepTrigger
-  - type: DamageOnTrigger
-    damage:
-      types:
-        Slash: 10
+  # CarpFinder: a Reflex save after two seconds of touching it, in place of stock's instant slip (CFBrokenGlassSystem).
+  - type: CFBrokenGlass
   - type: Fixtures
     fixtures:
       fix1:
@@ -109,7 +98,7 @@
         - FullTileMask
         layer:
         - HalfWallLayer
-      slips: # For stun & damage
+      slips: # Being inside the frame counts as touching the glass
         shape:
           !type:PhysShapeAabb
           bounds: "-0.3,-0.3,0.3,0.3"

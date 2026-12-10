@@ -11,6 +11,8 @@
   - type: Fixtures
     fixtures:
       fix1:
+        # CarpFinder: an empty frame, built or left by a smashed door, does not stop anyone walking through it.
+        hard: false
         shape:
           !type:PhysShapeAabb
           bounds: "-0.49,-0.49,0.49,0.49"
