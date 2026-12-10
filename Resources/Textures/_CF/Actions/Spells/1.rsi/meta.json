@@ -5,7 +5,7 @@
     "y": 32
   },
   "license": "CC-BY-SA-4.0",
-  "copyright": "bless, breathfire, command, forcebarage and sanctuary made by birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder). heal and soothe created by .kreks, modified by TheShuEd, and later modified by birdie412. bane, charm, enfeeble, fear, grease, gustofwind, harm, hydraulicpush, mysticarmor, phantompain, runicweapon and summonanimal made by birdie412 for CarpFinder, using icons created by .kreks and TheShuEd for CrystallPunk 14 (https://github.com/crystallpunk-14/crystall-punk-14).",
+  "copyright": "bless, breathfire, command, forcebarage and sanctuary made by birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder). heal and soothe created by .kreks, modified by TheShuEd, and later modified by birdie412. bane, charm, enfeeble, fear, grease, gustofwind, harm, hydraulicpush, mysticarmor, phantompain, runicweapon and summonanimal made by birdie412 for CarpFinder, using icons created by .kreks and TheShuEd for CrystallPunk 14 (https://github.com/crystallpunk-14/crystall-punk-14). dizzyingcolors recoloured from charm, grimtendrils recoloured from enfeeble, runicbody recoloured from mysticarmor, illomen recoloured from fear, protectortree recoloured from tanglevine for CarpFinder, as stand-ins until art of their own.",
   "states": [
     {
       "name": "bane"
@@ -23,6 +23,9 @@
       "name": "command"
     },
     {
+      "name": "dizzyingcolors"
+    },
+    {
       "name": "enfeeble"
     },
     {
@@ -33,6 +36,9 @@
     },
     {
       "name": "grease"
+    },
+    {
+      "name": "grimtendrils"
     },
     {
       "name": "gustofwind"
@@ -47,10 +53,19 @@
       "name": "hydraulicpush"
     },
     {
+      "name": "illomen"
+    },
+    {
       "name": "mysticarmor"
     },
     {
       "name": "phantompain"
+    },
+    {
+      "name": "protectortree"
+    },
+    {
+      "name": "runicbody"
     },
     {
       "name": "runicweapon"

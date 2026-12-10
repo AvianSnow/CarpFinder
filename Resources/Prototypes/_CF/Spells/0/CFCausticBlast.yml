@@ -1,0 +1,39 @@
+- type: entity
+  parent: CFSpellArea
+  id: CFCausticBlast
+  name: Caustic Blast
+  description: A glob of acid bursts in a 5-foot burst. Reflex save, 1d8 acid.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: causticblast
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: CausticBlast
+    rank: 0
+  - type: CFTargeting
+    rangeFeet: 30
+  - type: CFAreaEffect
+    shape: Burst
+    sizeFeet: 5
+  - type: CFCheck
+    defense: Reflex
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 8
+      damageType: Acid
+      heightenDice: 1
+    criticalFailure:
+    - !type:CFDamageEffect
+      damageType: Acid
+      scaleByDegree: false
+      persistentFlat: 1
+      heightenPersistentFlat: 1
+  - type: CFHeighten
+    baseRank: 1
+    interval: 2

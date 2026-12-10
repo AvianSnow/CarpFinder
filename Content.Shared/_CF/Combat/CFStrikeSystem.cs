@@ -526,7 +526,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         // Item bonuses do not stack: weapon potency or a spell's item bonus, whichever is higher.
         var otherItem = _bonuses.TotalOfType(user, CFBonusStat.AttackRoll, CFBonusType.Item);
-        return bonus + _bonuses.Total(user, CFBonusStat.AttackRoll) - otherItem + Math.Max(otherItem, weapon.Potency)
+        var potency = weapon.Traits.Unarmed ? Math.Max(weapon.Potency, _bonuses.Total(user, CFBonusStat.UnarmedPotency)) : weapon.Potency;
+        return bonus + _bonuses.Total(user, CFBonusStat.AttackRoll) - otherItem + Math.Max(otherItem, potency)
                + _bonuses.AgainstSource(user, CFBonusStat.AttackRoll, target);
     }
 
@@ -841,6 +842,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         // Runic weapon (a spell) and a striking rune do not stack: the higher number of extra dice applies.
         var spellDice = _bonuses.Total(user, CFBonusStat.WeaponDice);
+        if (weapon.Traits.Unarmed)
+            spellDice = Math.Max(spellDice, _bonuses.Total(user, CFBonusStat.UnarmedDice));
         if (spellDice > weapon.Striking)
             rolled = rolled with { DamageDice = rolled.DamageDice + spellDice - weapon.Striking, Striking = spellDice };
 
@@ -939,9 +942,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 attackBonus += Math.Max(0, attackerAbilities.GetModifier(CFAbility.Intelligence) - used);
             }
         }
-        else if (_bonuses.TryConsumeFortune(user))
+        else
         {
-            d20 = Math.Max(d20, _random.Next(1, 21));
+            d20 = _bonuses.RollWithFortune(user, _random, d20, _bonuses.TryConsumeFortune(user));
         }
 
         var degree = CFDegrees.DegreeOfSuccess(d20, attackBonus, targetAc);

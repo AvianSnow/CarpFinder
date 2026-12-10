@@ -28,6 +28,17 @@ public sealed partial class CFBonusesComponent : Component
     [DataField]
     public TimeSpan SaveFortuneUntil;
 
+    /// <summary>
+    /// Until this time the next attack roll or skill check is rolled twice and the lower result used (Ill Omen).
+    /// A fortune effect on the same roll cancels it.
+    /// </summary>
+    [DataField]
+    public TimeSpan MisfortuneUntil;
+
+    /// <summary>Every such roll until <see cref="MisfortuneUntil"/>, not only the next one (Ill Omen's critical failure).</summary>
+    [DataField]
+    public bool MisfortuneLasts;
+
     /// <summary>Non-zero while quickened or slowed has replaced the action cap.</summary>
     [DataField]
     public int ActionCap;
@@ -141,6 +152,12 @@ public enum CFBonusStat : byte
     /// <see cref="SkillChecks"/> for stacking.
     /// </summary>
     TumbleThrough,
+
+    /// <summary>The potency of unarmed attacks: an item bonus to their attack rolls that does not add to a weapon's (Runic Body).</summary>
+    UnarmedPotency,
+
+    /// <summary>Extra damage dice on unarmed attacks, as a striking rune would give (Runic Body). The highest applies.</summary>
+    UnarmedDice,
 }
 
 /// <summary>Bonuses of the same type do not stack: the highest bonus and the worst penalty of each type apply.</summary>

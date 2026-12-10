@@ -131,3 +131,25 @@
     - lightning_10
     - lightning_11
     - lightning_12
+
+# Protector Tree: a small birch that stands for a minute, blocks the way and gives cover. Taking Strikes meant for an
+# ally beside it is TBA. It drops no logs.
+- type: entity
+  parent: CFFloraTreeBirchSmall
+  id: CFProtectorTreeGrown
+  name: protector tree
+  description: A young tree grown by magic in an instant. It will wither away soon.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CFMaterial
+    material: ProtectorTree
+  - type: TimedDespawn
+    lifetime: 60
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 10
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]

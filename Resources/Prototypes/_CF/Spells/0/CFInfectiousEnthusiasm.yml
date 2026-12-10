@@ -1,0 +1,48 @@
+# The rules give the bonus to the caster, and let an ally within 30 feet spend an action to gain it too. Here every
+# ally within 30 feet gets it at once, and skill checks are every skill, where the rules name Charisma skills.
+- type: entity
+  parent: CFSpellArea
+  id: CFInfectiousEnthusiasm
+  name: Infectious Enthusiasm
+  description: You and allies within 30 feet gain +1 to attack rolls, Will saves or skill checks for 6 seconds.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: infectiousenthusiasm
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: InfectiousEnthusiasm
+    rank: 0
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-enthusiasm-attack }
+    - { value: 2, name: cf-mode-enthusiasm-will }
+    - { value: 3, name: cf-mode-enthusiasm-skills }
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 30
+    includeSelf: true
+    filter: Allies
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFBonusEffect
+      onlyModes: [ 1 ]
+      stat: AttackRoll
+      type: Status
+      value: 1
+      durationSeconds: 6
+    - !type:CFBonusEffect
+      onlyModes: [ 2 ]
+      stat: Will
+      type: Status
+      value: 1
+      durationSeconds: 6
+    - !type:CFBonusEffect
+      onlyModes: [ 3 ]
+      stat: SkillChecks
+      type: Status
+      value: 1
+      durationSeconds: 6

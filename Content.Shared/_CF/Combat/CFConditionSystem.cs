@@ -1238,7 +1238,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (ability == CFAbility.Dexterity)
             mod -= Clumsy(user);
 
-        var d20 = _random.Next(1, 21);
+        var d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: false);
         total = d20 + mod;
         return _reactions.AnswerSkillCheck(user, skill, d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc));
     }
