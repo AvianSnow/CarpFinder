@@ -127,6 +127,30 @@ public sealed partial class CFShopView : BoxContainer
 
     public int ListingCount => _listings.Count;
 
+    /// <summary>Raises every price to <paramref name="percent"/> of itself, as a greedy shopkeeper sells.</summary>
+    public void Markup(int percent)
+    {
+        var raised = new List<CFShopListing>(_listings.Count);
+        foreach (var listing in _listings)
+        {
+            raised.Add(new CFShopListing
+            {
+                Id = listing.Id,
+                Icon = listing.Icon,
+                Name = listing.Name,
+                Description = listing.Description,
+                Level = listing.Level,
+                Rarity = listing.Rarity,
+                Category = listing.Category,
+                CostCopper = CFCoins.Markup(listing.CostCopper, percent),
+                Traits = listing.Traits,
+                Armor = listing.Armor,
+            });
+        }
+
+        SetListings(raised);
+    }
+
     public void HideCancel()
     {
         CancelButton.Visible = false;

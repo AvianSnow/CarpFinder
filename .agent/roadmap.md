@@ -650,6 +650,13 @@ Not played yet (`CFBrokenGlassTest`, `CFGunslingerTest.BlastLockOpensALockAndAMi
 - A door frame, left by a smashed door or built, no longer blocks anyone (`hard: false`), and GOAP treats it as open floor. Fixed with it: the birch windowed door broke to a node not in its graph, and the iron windowed door named the plain door's node.
 - [ ] A mirrored door still breaks into the plain frame. An ordinary shot at a door only damages the door; only Blast Lock touches the lock.
 
+### Urist ShopKeeper, 10 December 2026
+
+Built at the user's request (`CFShopkeeperTest`), not played yet. Most rounds have Adventurers and no Merchant, so a shopkeeper with no player stands on each station's merchant spawn point while no merchant is in the game: a plain human man named Urist ShopKeeper, with a random face. Clicking him opens the merchant's shop at double the price. When a merchant joins he says "Well, I take my leave." and vanishes in a puff of smoke 2.5 seconds later. When the merchant leaves the game, dies or ghosts, he comes back 30 seconds later. He greets whoever opens the shop, says goodbye after a sale, and says one of twelve idle lines every 60 to 90 seconds while a player is within 8 tiles, never more than one line a minute (the user's lines, `shopkeeper.ftl`). Nobody can harm him.
+
+- Our choices: "in the game" is a living body with shop access and a connected player, so a merchant who disconnects counts as gone. He sells everything the merchant can, and buys nothing. He is a Bystander: monsters do not hunt him, and a hit on him is refused.
+- [ ] Not played yet: his look, the smoke, the lines in chat, and buying from him in a real client. He can still be shoved, grabbed and stripped of his clothes.
+
 ### Respawning and SSD players
 
 - [ ] Drop the wallet too, once it exists (1).

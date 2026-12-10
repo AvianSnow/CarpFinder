@@ -1,0 +1,50 @@
+# The shopkeeper who stands in for a merchant while none is playing (CFShopkeeperServerSystem). He appears on the
+# merchant spawn point, sells the merchant's shop at double the price, and leaves in a puff of smoke when a merchant
+# joins. Nobody can harm him. His lines are in shopkeeper.ftl.
+
+- type: startingGear
+  id: CFShopkeeperGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    shoes: CFClothingCommonShoes
+
+- type: entity
+  parent: MobHuman
+  id: CFMobUristShopkeeper
+  name: Urist ShopKeeper
+  description: A greedy merchant who sells anything, at twice what it is worth.
+  components:
+  - type: CFShopkeeper
+    markup: 200
+    greetings:
+    - cf-shopkeeper-greet-1
+    - cf-shopkeeper-greet-2
+    - cf-shopkeeper-greet-3
+    idle:
+    - cf-shopkeeper-pitch-1
+    - cf-shopkeeper-pitch-2
+    - cf-shopkeeper-pitch-3
+    - cf-shopkeeper-haggle-1
+    - cf-shopkeeper-haggle-2
+    - cf-shopkeeper-haggle-3
+    - cf-shopkeeper-haggle-4
+    - cf-shopkeeper-loot-1
+    - cf-shopkeeper-loot-2
+    - cf-shopkeeper-loot-3
+    - cf-shopkeeper-threat-1
+    - cf-shopkeeper-threat-2
+    farewells:
+    - cf-shopkeeper-farewell-1
+    - cf-shopkeeper-farewell-2
+  - type: CFFaction
+    faction: Bystander
+  - type: Loadout
+    prototypes: [ CFShopkeeperGear ]
+  - type: UserInterface
+    interfaces:
+      enum.HumanoidMarkingModifierKey.Key:
+        type: HumanoidMarkingModifierBoundUserInterface
+      enum.StrippingUiKey.Key:
+        type: StrippableBoundUserInterface
+      enum.CFShopkeeperUiKey.Key:
+        type: CFShopkeeperBoundUserInterface
