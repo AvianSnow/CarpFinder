@@ -37,7 +37,7 @@
         node: CFIronDoorFrame
   - type: Construction
     graph: CFIronDoor
-    node: CFIronDoor
+    node: CFIronDoorWindowed
 
 - type: entity
   id: CFIronDoorWindowedMirrored
@@ -49,4 +49,4 @@
     closedSpriteState: closed_mirrored
   - type: Construction
     graph: CFIronDoor
-    node: CFIronDoorMirrored
+    node: CFIronDoorWindowedMirrored

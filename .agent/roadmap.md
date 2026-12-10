@@ -638,6 +638,15 @@ Built on 6 December 2026 (`CFPartyTest`), not played yet: `/pvp` is gone, everyo
 - [ ] The Villain spawns beside the party (the old Delta spawn point on every map) until its point is moved in `mapping`. It is a job, not a stock antagonist: no antag preference, mind role or round-end summary.
 - [ ] A spell the server refuses for its target now costs nothing. Not tested through the action system, only `CanTarget`.
 
+### Players' fixes, 10 December 2026
+
+Not played yet (`CFBrokenGlassTest`, `CFGunslingerTest.BlastLockOpensALockAndAMissMakesItHarder`).
+
+- A broken window no longer knocks anyone prone at a touch: after 2 seconds in contact a creature rolls Reflex DC 15, and again every 2 seconds it stays. A failure is prone, a critical failure is prone and 1 slashing damage (`CFBrokenGlass`). Stock's 10 Slash on every touch is gone.
+- Blast Lock opens a lock outright on any success, breaks it, and swings a door open (the user's choice). The rules count a success as one of the successes picking needs. Force Open swings the door open too.
+- A door frame, left by a smashed door or built, no longer blocks anyone (`hard: false`), and GOAP treats it as open floor. Fixed with it: the birch windowed door broke to a node not in its graph, and the iron windowed door named the plain door's node.
+- [ ] A mirrored door still breaks into the plain frame. An ordinary shot at a door only damages the door; only Blast Lock touches the lock.
+
 ### Respawning and SSD players
 
 - [ ] Drop the wallet too, once it exists (1).
