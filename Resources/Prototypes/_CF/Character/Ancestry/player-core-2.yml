@@ -64,14 +64,53 @@
   dollPrototype: CFAppearanceTripkee
   skinColoration: HumanToned
 
+# The human body, with a head and torso in the CFCatfolk marking group, so it can wear cat ears and a tail.
 - type: entity
   parent: AppearanceHuman
   id: CFAppearanceCatfolk
   categories: [HideSpawnMenu]
   save: false
   components:
+  - type: InitialBody
+    organs:
+      Torso: OrganCFCatfolkTorso
+      Head: OrganCFCatfolkHead
+      ArmLeft: OrganHumanArmLeft
+      ArmRight: OrganHumanArmRight
+      HandRight: OrganHumanHandRight
+      HandLeft: OrganHumanHandLeft
+      LegLeft: OrganHumanLegLeft
+      LegRight: OrganHumanLegRight
+      FootLeft: OrganHumanFootLeft
+      FootRight: OrganHumanFootRight
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganHumanHeart
+      Stomach: OrganHumanStomach
+      Liver: OrganHumanLiver
+      Kidneys: OrganHumanKidneys
   - type: HumanoidProfile
     species: CF-Catfolk
+
+- type: entity
+  parent: OrganHumanTorso
+  id: OrganCFCatfolkTorso
+  components:
+  - type: VisualOrganMarkings
+    markingData:
+      group: CFCatfolk
+
+- type: entity
+  parent: OrganHumanHead
+  id: OrganCFCatfolkHead
+  components:
+  - type: VisualOrganMarkings
+    markingData:
+      group: CFCatfolk
 
 - type: entity
   parent:

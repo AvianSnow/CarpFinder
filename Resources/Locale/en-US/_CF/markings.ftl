@@ -176,3 +176,22 @@ marking-CFHarpyLegsDefault-thighs = Thighs
 marking-CFHarpyFeetDefault = Avian Feet
 marking-CFHarpyFeetDefault-feet = Feet
 marking-CFHarpyFeetDefault-talons = Talons
+
+marking-CFCatfolkEars = Cat Ears
+marking-CFCatfolkEars-ears_cat_outer = Outer Ear
+marking-CFCatfolkEars-ears_cat_inner = Inner Ear
+
+marking-CFCatfolkTail = Cat Tail
+marking-CFCatfolkTail-tail_cat = Tail
+
+marking-FelionoidEars = Felionoid Ears
+marking-FelionoidEars-ears = Ears
+
+marking-FelionoidEarsRound = Felionoid Ears (Round)
+marking-FelionoidEarsRound-ears_round = Ears
+
+marking-FelionoidTail = Felionoid Tail
+marking-FelionoidTail-tail_behind = Tail
+
+marking-FelionoidTailAnimated = Felionoid Tail (Wagging)
+marking-FelionoidTailAnimated-tail_wagging = Tail
