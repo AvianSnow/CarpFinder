@@ -904,6 +904,10 @@ public sealed partial class CFGrantItem : CFGrant
     /// <summary>Goes in the backpack, else on the ground at the character's feet.</summary>
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
+        // A build run again on the same body already has this gear.
+        if (entities.HasComponent<CFRebuildingComponent>(args.Mob))
+            return;
+
         var coordinates = entities.GetComponent<TransformComponent>(args.Mob).Coordinates;
         var inventory = entities.System<InventorySystem>();
         var storage = entities.System<SharedStorageSystem>();

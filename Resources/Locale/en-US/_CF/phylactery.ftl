@@ -1,0 +1,36 @@
+cf-phylactery-window-title = Phylactery
+cf-phylactery-window-class = Class: { $class }
+cf-phylactery-window-no-class = This character has no class, so it has no vault.
+cf-phylactery-window-class-none = none
+cf-phylactery-window-vault-header = Active vault ({ $class })
+cf-phylactery-window-vault-xp = XP stored: { $xp } XP
+cf-phylactery-window-vault-coins = Coin stored: { $coins }
+cf-phylactery-window-vault-decay = Next -1% decay in: { $time }
+cf-phylactery-window-no-timer = --
+cf-phylactery-window-no-coins = 0 cp
+cf-phylactery-window-decay-due = due now
+cf-phylactery-window-time-hours = { $hours }h { $minutes }m
+cf-phylactery-window-time-minutes = { $minutes }m { $seconds }s
+cf-phylactery-window-restore = Restore timer (24h)
+cf-phylactery-window-deposit-header = Deposit (10% fee, resets character to level 1)
+cf-phylactery-window-deposit-xp = Your XP: { $have } -> +{ $kept } XP (fee: { $fee })
+cf-phylactery-window-deposit-coins = Your coin: { $have } -> +{ $kept } (fee: { $fee })
+cf-phylactery-window-deposit = Deposit XP and coin...
+cf-phylactery-window-confirm-text = Are you sure? [color=#e05a5a][bold]This sends your character back to level 1.[/bold][/color] All your XP and every coin you carry go into the vault, less the 10% fee. You lose your feats, spells, spell slots and class features above level 1, and anything you have summoned. Your gear stays.
+cf-phylactery-window-confirm = Yes, deposit and reset
+cf-phylactery-window-cancel = Cancel
+cf-phylactery-window-withdraw-header = Withdraw
+cf-phylactery-window-withdraw = Withdraw all to self
+cf-phylactery-window-others-header = Other banked classes (read-only)
+cf-phylactery-window-others-none = Nothing banked for another class.
+cf-phylactery-window-other = { $class }: { $xp } XP | { $coins } | Decay: { $time }
+
+cf-phylactery-no-class = The phylactery does not answer you.
+cf-phylactery-cannot-reset = You are in no state to give yourself to the phylactery.
+cf-phylactery-nothing-to-deposit = You have no XP and no coin to give.
+cf-phylactery-empty = Your vault is empty.
+cf-phylactery-busy = The phylactery is still working on your last request.
+cf-phylactery-failed = The phylactery falters. Nothing was taken.
+cf-phylactery-deposited = The phylactery takes { $xp } XP and { $coins }. You are level 1 again.
+cf-phylactery-withdrawn = The phylactery returns { $xp } XP and { $coins }.
+cf-phylactery-timer-restored = The phylactery's light steadies. The next decay is a day away.

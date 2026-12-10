@@ -51,6 +51,7 @@ namespace Content.Server.Database
         public DbSet<IPIntelCache> IPIntelCache { get; set; } = null!;
         public DbSet<CustomVoteLog> CustomVoteLog { get; set; } = null!;
         public DbSet<CustomVoteLogOption> CustomVoteLogOption { get; set; } = null!;
+        public DbSet<CFPhylacteryVault> CFPhylacteryVault { get; set; } = null!; // CarpFinder: XP and coins banked in a Phylactery
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -299,6 +300,7 @@ namespace Content.Server.Database
 
             ModelBan.OnModelCreating(modelBuilder);
             ModelCustomVoteLog.OnModelCreating(modelBuilder);
+            ModelCF.OnModelCreating(modelBuilder); // CarpFinder: our own tables
         }
 
         public virtual IQueryable<AdminLog> SearchLogs(IQueryable<AdminLog> query, string searchText)

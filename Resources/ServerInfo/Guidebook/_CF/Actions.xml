@@ -78,6 +78,12 @@ Press the speech bubble button on the top bar to open the language menu, and cho
 ## Parties
 Press the party button on the top bar, beside the speech bubble, to open the party menu. Members of a party cannot hurt each other and share experience. Anyone outside it can be hurt. Every Adventurer starts in the Adventurers party. Type a name beside New party and press Create to start a party of your own: you leave the one you were in, nobody comes with you, and you lead the new one. Its leader invites by typing a character's name and pressing Invite: they are asked, and join when they accept in their own party menu. Only the leader removes a member, and anyone can leave. Nobody is removed from the Adventurers party, and anyone in it can invite someone back.
 
+## The phylactery
+Click a phylactery with an empty hand to open it. It keeps experience and coin between rounds, in one vault for each class, and only a character of that class can reach its vault.
+- [bold]Deposit:[/bold] all your XP and every coin you carry go in, less a tenth. You are level 1 again: your later feats, spells and class features are gone, and so is anything you summoned. Your gear stays.
+- [bold]Withdraw:[/bold] everything in your class's vault comes back to you alone. Take your levels again on the Level Up tab.
+- [bold]Decay:[/bold] a vault loses a hundredth for each full day it is left. Restore timer starts the day over, and does not give back what is already lost.
+
 ## Still on the wheel
 Spells, Leap, Rage, Flurry of Blows, Spellstrike, Sudden Charge, and Point-Blank Stance.
 </Document>
