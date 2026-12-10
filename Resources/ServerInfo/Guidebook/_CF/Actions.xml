@@ -61,6 +61,7 @@ These have no button. Change the keys under Options, Controls, CarpFinder.
 - [bold]Buckle into a bed, then click the Sleep icon on the right of the screen, under the temperature and pressure icons:[/bold] a long rest. It restores your Hit Points, spell slots and focus points. While you sleep the icon is Wake: click it to get up.
 - [bold]Click the Look up icon on the right of the screen:[/bold] when there is a level above you, it shows that level wherever its floor is open. Click it again to look back down.
 - [bold]Examine a creature, then the information icon:[/bold] Recall Knowledge. You get one try per creature.
+- [bold]Examine a magic item, then the Identify Magic icon:[/bold] 3 actions and a secret Arcana, Nature, Occultism or Religion check, if you are trained in one. Until you do, an uncommon or rare magic item hides its description, and no magic item shows what it heals or its runes. A failure waits for a long rest.
 
 ## Feats that use these controls
 - [bold]Double Slice, Twin Feint:[/bold] right-click one creature with a melee weapon in each hand. 2 actions.
