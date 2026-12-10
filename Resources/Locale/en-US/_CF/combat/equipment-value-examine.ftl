@@ -5,10 +5,31 @@ cf-weapon-examine-proficiency = { $category ->
         [Martial] Martial weapon
         [Advanced] Advanced weapon
        *[other] Unarmed attack
-    }: { $rank ->
-        [Untrained] [color=red]you are untrained with it[/color], so your level is not added to attack rolls.
-        [Trained] you are [color=white]trained[/color] with it.
-        [Expert] you are [color=lightblue]an expert[/color] with it.
-        [Master] you are [color=violet]a master[/color] with it.
-       *[Legendary] you are [color=gold]legendary[/color] with it.
+    }: { $rankText }
+
+# The examiner's rank, one word, passed as $rankText to weapons and armor.
+cf-examine-rank = { $rank ->
+        [Untrained] [color=red]Untrained[/color]
+        [Trained] [color=white]Trained[/color]
+        [Expert] [color=lightblue]Expert[/color]
+        [Master] [color=violet]Master[/color]
+       *[Legendary] [color=gold]Legendary[/color]
+    }
+
+# $details is the joined cf-armor-examine-* parts below, each starting with ", ".
+cf-armor-examine-stats = AC: [color=white]+{ $ac }[/color]{ $details }
+cf-armor-examine-dex-cap = , Dex cap [color=white]+{ $cap }[/color]
+cf-armor-examine-check-penalty = , check penalty [color=orange]{ $penalty }[/color]
+cf-armor-examine-speed-penalty = , Speed [color=orange]{ $penalty } feet[/color]
+cf-armor-examine-strength = , Strength [color=white]+{ $strength }[/color]
+cf-armor-examine-proficiency = { $category ->
+        [Unarmored] Clothing
+        [Light] Light armor
+        [Medium] Medium armor
+       *[Heavy] Heavy armor
+    }: { $rankText }
+
+cf-shield-examine-block = Shield Block: { $known ->
+        [true] [color=white]Known[/color]
+       *[false] [color=red]Not known[/color]
     }
