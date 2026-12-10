@@ -151,6 +151,12 @@ public static class CFCoins
         return copper * Math.Clamp(percent, 0, 100) / 100;
     }
 
+    /// <summary>A price raised to <paramref name="percent"/> of itself, as a greedy shopkeeper asks. Never below it.</summary>
+    public static int Markup(int copper, int percent)
+    {
+        return Math.Max(copper, (int) Math.Ceiling(copper * (double) percent / 100));
+    }
+
     /// <summary>The coin stacks, largest first, with what one coin of each is worth.</summary>
     public static readonly (ProtoId<StackPrototype> Stack, int Copper)[] Denominations =
     {

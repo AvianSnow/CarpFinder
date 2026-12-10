@@ -58,7 +58,7 @@ Everything below is under `Content.Shared/_CF/`.
 | `Crafting/` | Recipes with a category, formulas and the handbook per category, Craft DCs. The workbench logic is server-side. | `CFCraftingRules`, `CFWorkbenchSystem` |
 | `Preferences/` | The build stored on `HumanoidCharacterProfile` | `CFCharacterBuildData` |
 | `Quests/` | Fetch quests on a quest board (`CFQuestBoard`): the `quest` prototype, the board's posted quests and its window's messages. Taking, printing the paper, handing in and paying are server-side in `Content.Server/_CF/Quests/CFQuestBoardSystem`, after stock's cargo bounty console | `CFQuestPrototype`, `CFQuestBoardComponent` |
-| `Shop/` | Coins, prices, the wallet, the merchant's counter and the guild pallets. Selling and coin logic are server-side. | `CFCoins`, `CFWalletSystem`, `CFMerchantSystem`, `CFCoinSystem` |
+| `Shop/` | Coins, prices, the wallet, the merchant's counter and the guild pallets, and the shopkeeper who stands in for a merchant. Selling, coin logic and the shopkeeper's comings and goings are server-side. | `CFCoins`, `CFWalletSystem`, `CFMerchantSystem`, `CFCoinSystem`, `CFShopkeeperServerSystem` |
 | `Spells/` | Paying for a cast, prepared charges, spellshapes, Prestidigitation | `CFSpellSystem`, `CFPreparedSpells`, `CFSpellshapeSystem` |
 | `Traits/` | `cfTrait` prototypes and `CFTrait` | `CFTraitPrototype` |
 | `Terrain/` | Difficult terrain: what makes a tile slow, and who ignores which cause. A Step cannot be taken in it | `CFTerrainSystem`, `CFDifficultTerrainComponent` |
@@ -160,6 +160,7 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Look up button on the same panel, shown when there is a level above | The level above is drawn where its floor is open or transparent. Click again to look back down. Ghosts, which have no alerts panel, keep the `CFActionToggleLookUp` action | `CFSharedZLevelsSystem.RefreshLookAlert` |
 | Speech bubble button on the top bar | The language menu: choose which language you speak (free). It has no key | `CFLanguageMenuUIController`, `CFLanguageSystem` |
 | Party button on the top bar, beside the speech bubble | The party menu: start a new party and lead it, invite a player by name (they Accept or Decline in their own menu), remove a member as its leader, or leave (free). Adventurers start in the `Adventurers` party, which has no leader and nobody is removed from. It has no key | `CFPartyMenuUIController`, `CFPartyMenuServerSystem` |
+| Click Urist ShopKeeper with an empty hand, or use him (E) | The merchant's shop at double the price. He stands on the merchant spawn point while no merchant is in the game | `CFShopkeeperSystem`, `CFShopkeeperServerSystem` |
 | Click a quest board with an empty hand | Its window: Take a quest (the paper goes to a free hand), Print again, Give up | `CFQuestBoardSystem.TryTake` |
 | Click a quest board with an item, or right-click it with the item: Hand in for a quest | Counts the item, part of a stack, or what a sack holds toward the quests the user's party took there. The last of a quest pays its coins and XP | `CFQuestBoardSystem.TryHandIn` |
 | Examine tab, information icon | Recall Knowledge (1 action) | `CFManeuverSystem.TryRecall` |

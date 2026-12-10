@@ -67,10 +67,20 @@ public sealed partial class CFShopSystem : EntitySystem
         if (!HasComp<CFShopAccessComponent>(user))
             return;
 
+        Buy(user, ev.Lines, 100, BuyPalletNear(user));
+    }
+
+    /// <summary>
+    /// Buys the lines at <paramref name="percent"/> of their price, from the user's wallet. They land on
+    /// <paramref name="pallet"/> when there is one, otherwise on the user. How many items were bought, 0 when the
+    /// wallet was short or nothing could be.
+    /// </summary>
+    public int Buy(EntityUid user, List<CFShopPurchaseLine> lines, int percent, EntityUid? pallet = null)
+    {
         var plan = new List<(string Prototype, int Count)>();
         var total = 0;
         var remaining = MaxItems;
-        foreach (var line in ev.Lines)
+        foreach (var line in lines)
         {
             if (remaining <= 0)
                 break;
@@ -85,6 +95,8 @@ public sealed partial class CFShopSystem : EntitySystem
             if (unit <= 0)
                 continue;
 
+            unit = CFCoins.Markup(unit, percent);
+
             var count = Math.Clamp(line.Quantity, 1, remaining);
             total += unit * count;
             plan.Add((line.Prototype, count));
@@ -92,15 +104,14 @@ public sealed partial class CFShopSystem : EntitySystem
         }
 
         if (plan.Count == 0)
-            return;
+            return 0;
 
         if (!_coins.TrySpend(user, total))
         {
             _popup.PopupEntity(Loc.GetString("cf-shop-short"), user, user);
-            return;
+            return 0;
         }
 
-        var pallet = BuyPalletNear(user);
         var given = 0;
         foreach (var (prototype, count) in plan)
         {
@@ -120,6 +131,8 @@ public sealed partial class CFShopSystem : EntitySystem
             var message = pallet != null ? "cf-shop-bought-pallet" : "cf-shop-bought";
             _popup.PopupEntity(Loc.GetString(message, ("count", given)), user, user);
         }
+
+        return given;
     }
 
     /// <summary>A Merchants' Guild buy pallet within reach of the user, where orders are delivered.</summary>
