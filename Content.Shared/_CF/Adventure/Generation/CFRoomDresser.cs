@@ -16,10 +16,13 @@ public static class CFRoomDresser
         CFSiteRoomPrototype kind,
         HashSet<Vector2i> doorways,
         HashSet<Vector2i> hung,
-        System.Random random)
+        System.Random random,
+        HashSet<Vector2i>? keepClear = null)
     {
         var bounds = room.Bounds;
         var clear = Clearance(doorways);
+        if (keepClear != null)
+            clear.UnionWith(keepClear);
 
         var tiles = new List<Vector2i>();
         for (var x = bounds.Left; x < bounds.Right; x++)

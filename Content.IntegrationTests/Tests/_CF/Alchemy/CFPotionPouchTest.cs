@@ -33,7 +33,7 @@ public sealed class CFPotionPouchTest : GameTest
 
     private CFDevMap _map = default!;
 
-    private EntityUid Spawn(string id)
+    private EntityUid SpawnHere(string id)
     {
         return SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
     }
@@ -42,7 +42,7 @@ public sealed class CFPotionPouchTest : GameTest
 
     private bool Put(EntityUid pouch, string id)
     {
-        var item = Spawn(id);
+        var item = SpawnHere(id);
         var put = Storage.Insert(pouch, item, out _, playSound: false);
         if (!put)
             SEntMan.DeleteEntity(item);
@@ -60,14 +60,14 @@ public sealed class CFPotionPouchTest : GameTest
         {
             foreach (var (id, _) in Pouches)
             {
-                var pouch = Spawn(id);
+                var pouch = SpawnHere(id);
                 var count = 0;
                 while (count < 20 && Put(pouch, "CFHealingPotionMinor"))
                     count++;
                 held[id] = count;
             }
 
-            var tiny = Spawn("CFPotionPouchTiny");
+            var tiny = SpawnHere("CFPotionPouchTiny");
             foreach (var other in new[] { "CFElixirOfLifeMinor", "CFInvisibilityPotion" })
             {
                 if (!Put(tiny, other))
@@ -76,7 +76,7 @@ public sealed class CFPotionPouchTest : GameTest
 
             foreach (var other in new[] { "CFAlchemistsFireLesser", "CFLeshyFruit", "CFCopperCoin1", "CFArrow" })
             {
-                if (Put(Spawn("CFPotionPouchLarge"), other))
+                if (Put(SpawnHere("CFPotionPouchLarge"), other))
                     refused.Add("took " + other);
             }
         });
@@ -103,10 +103,10 @@ public sealed class CFPotionPouchTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var inventory = SEntMan.System<InventorySystem>();
-            var hero = Spawn("MobHuman");
-            inventory.TryEquip(hero, Spawn("CFClothingCommonOutfit"), "jumpsuit", silent: true, force: true);
-            walletInPocket = inventory.TryEquip(hero, Spawn("CFWallet"), "pocket1", silent: true);
-            inPocket = inventory.TryEquip(hero, Spawn("CFPotionPouchLarge"), "pocket2", silent: true);
+            var hero = SpawnHere("MobHuman");
+            inventory.TryEquip(hero, SpawnHere("CFClothingCommonOutfit"), "jumpsuit", silent: true, force: true);
+            walletInPocket = inventory.TryEquip(hero, SpawnHere("CFWallet"), "pocket1", silent: true);
+            inPocket = inventory.TryEquip(hero, SpawnHere("CFPotionPouchLarge"), "pocket2", silent: true);
 
             // What the lobby shop charges for each pouch's loadout.
             foreach (var (id, _) in Pouches)
@@ -135,9 +135,9 @@ public sealed class CFPotionPouchTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            rounds = SEntMan.GetComponent<StorageComponent>(Spawn("CFFirearmRoundPouchFilled")).Container.ContainedEntities.Count;
-            arrows = SEntMan.GetComponent<StorageComponent>(Spawn("CFQuiverFilled")).Container.ContainedEntities.Count;
-            bolts = SEntMan.GetComponent<StorageComponent>(Spawn("CFBoltCaseFilled")).Container.ContainedEntities.Count;
+            rounds = SEntMan.GetComponent<StorageComponent>(SpawnHere("CFFirearmRoundPouchFilled")).Container.ContainedEntities.Count;
+            arrows = SEntMan.GetComponent<StorageComponent>(SpawnHere("CFQuiverFilled")).Container.ContainedEntities.Count;
+            bolts = SEntMan.GetComponent<StorageComponent>(SpawnHere("CFBoltCaseFilled")).Container.ContainedEntities.Count;
         });
 
         Assert.Multiple(() =>
