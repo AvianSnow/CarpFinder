@@ -11,6 +11,7 @@ using Robust.Shared.Prototypes;
 using Content.Shared.Preferences;
 using Content.Client.Lobby;
 using Content.Client.Lobby.UI;
+using Content.Client.Lobby.UI.ProfileEditorControls;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF;
@@ -337,6 +338,119 @@ public sealed class CFLobbyTest : GameTest
                 controller.CloseCharacterSetupWindow();
             });
         }
+    }
+
+    [Test]
+    public async Task TheExpandButtonGivesTheTabsTheWholeWindow()
+    {
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var controller = ui.GetUIController<LobbyUIController>();
+
+        await Client.WaitPost(() => controller.OpenCharacterSetupWindow());
+        await Client.WaitRunTicks(1);
+
+        try
+        {
+            await Client.WaitAssertion(() =>
+            {
+                var window = ui.WindowRoot.Children.OfType<DefaultWindow>()
+                    .Single(w => Descendants<CharacterSetupGui>(w).Any());
+                var gui = Descendants<CharacterSetupGui>(window).Single();
+                var editor = Descendants<HumanoidProfileEditor>(window).Single();
+                var header = Descendants<BoxContainer>(editor).Single(b => b.Name == "CharacterBuilderHeader");
+                var summary = Descendants<PanelContainer>(editor).Single(p => p.Name == "CharacterBuilderSummaryPanel");
+                var tabs = Descendants<TabContainer>(editor).First();
+                editor.SetProfile(HumanoidCharacterProfile.DefaultWithSpecies("Human"), 0);
+                controller.ShowCharacterList(true, remember: false);
+                Assert.That(header.Visible && summary.Visible && gui.CharacterList.Visible, Is.True);
+
+                editor.SetTabsExpanded(true);
+                Assert.That(editor.TabsExpanded, Is.True);
+                Assert.That(header.Visible, Is.False, "The header makes way.");
+                Assert.That(summary.Visible, Is.False, "The ABCJ panel makes way.");
+                Assert.That(gui.CharacterList.Visible, Is.False, "The character list makes way.");
+                var save = Descendants<Button>(editor).Single(b => b.Name == "SaveButton");
+                Assert.That(save.VisibleInTree, Is.True, "Save stays in reach, beside the tabs.");
+
+                // The tabs take the room: wider than the window less the ABCJ panel.
+                editor.Measure(new Vector2(1200, 720));
+                editor.Arrange(UIBox2.FromDimensions(Vector2.Zero, new Vector2(1200, 720)));
+                Assert.That(tabs.Width, Is.GreaterThan(1200 - summary.MinWidth));
+
+                // Leaving the Body button's wide view keeps the tabs expanded.
+                editor.ShowBodyTab();
+                editor.LeaveBodyFocus();
+                Assert.That(summary.Visible, Is.False, "The ABCJ panel stays hidden while the tabs fill the window.");
+
+                editor.SetTabsExpanded(false);
+                Assert.That(header.Visible, Is.True);
+                Assert.That(summary.Visible, Is.True);
+                Assert.That(save.VisibleInTree, Is.True, "Save is back in the header.");
+                Assert.That(Ancestors(save).Contains(header), Is.True);
+            });
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                ui.WindowRoot.Children.OfType<CharacterSetupGuiSavePanel>().SingleOrDefault()?.Close();
+                controller.CloseCharacterSetupWindow();
+            });
+        }
+    }
+
+    [Test]
+    public async Task TheAppearanceTabShowsTheBodyLarge()
+    {
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var controller = ui.GetUIController<LobbyUIController>();
+
+        await Client.WaitPost(() => controller.OpenCharacterSetupWindow());
+        await Client.WaitRunTicks(1);
+
+        try
+        {
+            await Client.WaitAssertion(() =>
+            {
+                var window = ui.WindowRoot.Children.OfType<DefaultWindow>()
+                    .Single(w => Descendants<CharacterSetupGui>(w).Any());
+                var editor = Descendants<HumanoidProfileEditor>(window).Single();
+                var tabs = Descendants<TabContainer>(editor).First();
+                var body = Descendants<CFBodyTab>(editor).Single();
+                var appearance = Descendants<PanelContainer>(editor).Single(p => p.Name == "AppearancePreview");
+                var header = Descendants<PanelContainer>(editor).Single(p => p.Name == "SpriteViewer");
+                var sprite = Descendants<ProfilePreviewSpriteView>(editor).Single();
+                var clothes = Descendants<Button>(editor).Single(b => b.Name == "ShowClothes");
+                editor.SetProfile(HumanoidCharacterProfile.DefaultWithSpecies("Human"), 0);
+
+                tabs.CurrentTab = 0;
+                Assert.That(Ancestors(sprite).Contains(appearance), Is.True, "The body is on the Appearance tab.");
+                Assert.That(Ancestors(clothes).Contains(appearance), Is.True, "With Show clothes and the arrows.");
+                Assert.That(sprite.Scale.X, Is.EqualTo(7), "As large as the Body tab draws it.");
+                Assert.That(header.Visible, Is.False, "The header does not show it twice.");
+
+                tabs.CurrentTab = body.GetPositionInParent();
+                Assert.That(Ancestors(sprite).Contains(header), Is.True, "Other tabs have it back in the header.");
+                Assert.That(sprite.Scale.X, Is.EqualTo(3));
+
+                tabs.CurrentTab = 0;
+                Assert.That(Ancestors(sprite).Contains(appearance), Is.True);
+            });
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                ui.WindowRoot.Children.OfType<CharacterSetupGuiSavePanel>().SingleOrDefault()?.Close();
+                controller.CloseCharacterSetupWindow();
+            });
+        }
+    }
+
+    private static IEnumerable<Control> Ancestors(Control control)
+    {
+        for (var parent = control.Parent; parent != null; parent = parent.Parent)
+            yield return parent;
     }
 
     private static IEnumerable<T> Descendants<T>(Control control) where T : Control

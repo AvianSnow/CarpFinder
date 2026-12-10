@@ -83,6 +83,9 @@ public sealed partial class LobbyUIController
         ShowCharacterList(_configurationManager.GetCVar(CFCVars.CharacterListShown), remember: false);
         editor.CharacterListButton.OnToggled += args => ShowCharacterList(args.Pressed);
         gui.SelectCharacter += _ => ShowCharacterList(false);
+        // Tabs that fill the window take the list's room too, and give it back as it was.
+        editor.TabsExpandedChanged += expanded =>
+            ShowCharacterList(!expanded && _configurationManager.GetCVar(CFCVars.CharacterListShown), remember: false);
     }
 
     /// <summary>

@@ -103,6 +103,14 @@ Starlight's lobby layout (9 December 2026), the same way:
 
 Starlight's Body tab, ported on 9 December 2026 into `Content.Client/_CF/Lobby/UI/Body/` as `CFBodyTab`, `CFBodyPreviewControl`, `CFBodyPartPreviewControl`, `CFMarkingCard`, `CFBodySpritePicker` and `CFVirtualGridContainer`, styled by `CFFlatCharacterEditorSheetlet`. The editor's partial `HumanoidProfileEditor.Body.cs` builds it, the Body Sprite section and the size rows. Tab 0 is Appearance and tab 1 Body; the PF2e tabs follow and only show after Accept. The preview in the header hides while Body is open, and the dummy is loaded without clothes for that tab (`SetPreviewEntity`). A colour is edited with `CFColorPicker` (Starlight's picker, `Content.Client/_CF/UserInterface/ColorPicker/`): a square, a hue bar, RGB, HSV, HSL or grey sliders, a hex box and a grid of 32 saved colours. A colour's `Constrain` goes to the picker, which darkens what is not allowed. Skin tones on a tone scale keep their one slider. Glowing markings are left out.
 
+## The Appearance tab's body
+
+While the Appearance tab is open, the header's preview (the body, the rotate arrows and Show clothes) moves into a panel beside its fields and is drawn at scale 7, as large as the Body tab draws its body; the header's preview panel hides meanwhile. Any other tab puts it back in the header at scale 3 (`HumanoidProfileEditor.Preview.cs`, `RefreshPreviewPlace`). `CFLobbyTest.TheAppearanceTabShowsTheBodyLarge` checks it.
+
+## The expand button
+
+A button left of the editor's tab row (`ExpandTabsButton`, `HumanoidProfileEditor.Expand.cs`, 10 December 2026) makes the tabs fill the window: it hides the editor's header, the ABCJ panel and the character list, and pressed again brings them back, the list as `ui.character_list_shown` has it. Save, Reset and ••• move to the right end of the tab row meanwhile (`ExpandedActions`, laid over the tab row). It is not remembered. While it is on, the Body button's wide view leaving does not bring the ABCJ panel back: `RefreshSummaryPanel` asks both. The lobby hides the list through `TabsExpandedChanged`. `CFLobbyTest.TheExpandButtonGivesTheTabsTheWholeWindow` checks it.
+
 ## Verify
 
 ```bash

@@ -166,58 +166,70 @@
         </PanelContainer>
         <BoxContainer Name="BuilderContent" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Name="EditorPane" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
-                <TabContainer Name="TabContainer" VerticalExpand="True">
-                    <BoxContainer Name="AppearanceTabPage" Orientation="Vertical">
-                        <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
-                            <BoxContainer Name="AppearanceContent" Access="Public" Orientation="Vertical" Margin="10" SeparationOverride="8">
-                                <BoxContainer Name="AppearanceName" HorizontalExpand="True" SeparationOverride="6">
-                                    <Label Text="{Loc 'humanoid-profile-editor-name-label'}" MinWidth="110" />
-                                    <LineEdit Name="NameEdit" MinSize="270 0" HorizontalExpand="True" VerticalAlignment="Center" />
-                                    <Button Name="NameRandomButton" Text="{Loc 'cf-editor-random-name'}" />
-                                </BoxContainer>
-                                <RichTextLabel Name="WarningLabel" HorizontalExpand="False" MaxWidth="640" HorizontalAlignment="Left" />
-                                <BoxContainer Name="AppearanceAge" HorizontalExpand="True" SeparationOverride="6">
-                                    <Label Text="{Loc 'humanoid-profile-editor-age-label'}" MinWidth="110" />
-                                    <LineEdit Name="AgeEdit" MinSize="60 0" />
-                                </BoxContainer>
-                                <BoxContainer Name="AppearanceSex" HorizontalExpand="True" SeparationOverride="6">
-                                    <Label Text="{Loc 'humanoid-profile-editor-sex-label'}" MinWidth="110" />
-                                    <cfcontrols:CFSegmentedButtons Name="SexButton" />
-                                </BoxContainer>
-                                <BoxContainer Name="AppearancePronouns" HorizontalExpand="True" SeparationOverride="6">
-                                    <Label Text="{Loc 'humanoid-profile-editor-pronouns-label'}" MinWidth="110" />
-                                    <cfcontrols:CFSegmentedButtons Name="PronounsButton" />
-                                </BoxContainer>
-                                <BoxContainer Name="SizeSlot" Orientation="Vertical">
-                                    <BoxContainer Name="SizeRows" Orientation="Vertical" SeparationOverride="4">
-                                        <Label Name="SizeHeading" StyleClasses="LabelKeyText" />
-                                        <BoxContainer Name="HeightRow" HorizontalExpand="True" SeparationOverride="6">
-                                            <Label Name="HeightLabel" Text="{Loc 'cf-editor-height'}" MinWidth="110" />
-                                            <Slider Name="HeightSlider" HorizontalExpand="True" MinWidth="80" VerticalAlignment="Center" />
-                                            <LineEdit Name="HeightEdit" MinSize="50 0" />
-                                            <Label Text="{Loc 'cf-editor-cm'}" />
-                                            <Button Name="HeightReset" Text="↺" ToolTip="{Loc 'cf-editor-size-reset'}" />
+                <!-- The button left of the tab row hides the header and the ABCJ panel, so the tabs fill the window -->
+                <BoxContainer Name="TabRow" Orientation="Horizontal" VerticalExpand="True" SeparationOverride="2">
+                    <TextureButton Name="ExpandTabsButton" StyleClasses="CFWindowHeaderButton" VerticalAlignment="Top" />
+                    <Control HorizontalExpand="True" VerticalExpand="True">
+                        <TabContainer Name="TabContainer" HorizontalExpand="True" VerticalExpand="True">
+                            <BoxContainer Name="AppearanceTabPage" Orientation="Horizontal">
+                                <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
+                                    <BoxContainer Name="AppearanceContent" Access="Public" Orientation="Vertical" Margin="10" SeparationOverride="8">
+                                        <BoxContainer Name="AppearanceName" HorizontalExpand="True" SeparationOverride="6">
+                                            <Label Text="{Loc 'humanoid-profile-editor-name-label'}" MinWidth="110" />
+                                            <LineEdit Name="NameEdit" MinSize="270 0" HorizontalExpand="True" VerticalAlignment="Center" />
+                                            <Button Name="NameRandomButton" Text="{Loc 'cf-editor-random-name'}" />
                                         </BoxContainer>
-                                        <BoxContainer Name="WeightRow" HorizontalExpand="True" SeparationOverride="6">
-                                            <Label Name="WeightLabel" Text="{Loc 'cf-editor-weight'}" MinWidth="110" />
-                                            <Slider Name="WeightSlider" HorizontalExpand="True" MinWidth="80" VerticalAlignment="Center" />
-                                            <LineEdit Name="WeightEdit" MinSize="50 0" />
-                                            <Label Text="{Loc 'cf-editor-kg'}" />
-                                            <Button Name="WeightReset" Text="↺" ToolTip="{Loc 'cf-editor-size-reset'}" />
+                                        <RichTextLabel Name="WarningLabel" HorizontalExpand="False" MaxWidth="640" HorizontalAlignment="Left" />
+                                        <BoxContainer Name="AppearanceAge" HorizontalExpand="True" SeparationOverride="6">
+                                            <Label Text="{Loc 'humanoid-profile-editor-age-label'}" MinWidth="110" />
+                                            <LineEdit Name="AgeEdit" MinSize="60 0" />
+                                        </BoxContainer>
+                                        <BoxContainer Name="AppearanceSex" HorizontalExpand="True" SeparationOverride="6">
+                                            <Label Text="{Loc 'humanoid-profile-editor-sex-label'}" MinWidth="110" />
+                                            <cfcontrols:CFSegmentedButtons Name="SexButton" />
+                                        </BoxContainer>
+                                        <BoxContainer Name="AppearancePronouns" HorizontalExpand="True" SeparationOverride="6">
+                                            <Label Text="{Loc 'humanoid-profile-editor-pronouns-label'}" MinWidth="110" />
+                                            <cfcontrols:CFSegmentedButtons Name="PronounsButton" />
+                                        </BoxContainer>
+                                        <BoxContainer Name="SizeSlot" Orientation="Vertical">
+                                            <BoxContainer Name="SizeRows" Orientation="Vertical" SeparationOverride="4">
+                                                <Label Name="SizeHeading" StyleClasses="LabelKeyText" />
+                                                <BoxContainer Name="HeightRow" HorizontalExpand="True" SeparationOverride="6">
+                                                    <Label Name="HeightLabel" Text="{Loc 'cf-editor-height'}" MinWidth="110" />
+                                                    <Slider Name="HeightSlider" HorizontalExpand="True" MinWidth="80" VerticalAlignment="Center" />
+                                                    <LineEdit Name="HeightEdit" MinSize="50 0" />
+                                                    <Label Text="{Loc 'cf-editor-cm'}" />
+                                                    <Button Name="HeightReset" Text="↺" ToolTip="{Loc 'cf-editor-size-reset'}" />
+                                                </BoxContainer>
+                                                <BoxContainer Name="WeightRow" HorizontalExpand="True" SeparationOverride="6">
+                                                    <Label Name="WeightLabel" Text="{Loc 'cf-editor-weight'}" MinWidth="110" />
+                                                    <Slider Name="WeightSlider" HorizontalExpand="True" MinWidth="80" VerticalAlignment="Center" />
+                                                    <LineEdit Name="WeightEdit" MinSize="50 0" />
+                                                    <Label Text="{Loc 'cf-editor-kg'}" />
+                                                    <Button Name="WeightReset" Text="↺" ToolTip="{Loc 'cf-editor-size-reset'}" />
+                                                </BoxContainer>
+                                            </BoxContainer>
                                         </BoxContainer>
                                     </BoxContainer>
-                                </BoxContainer>
+                                </ScrollContainer>
+                                <!-- The body, drawn as large as the Body tab draws it. The header's preview moves here while this tab is open -->
+                                <PanelContainer Name="AppearancePreview" StyleClasses="PanelDeep" Margin="0 10 10 10" VerticalAlignment="Top">
+                                    <BoxContainer Name="AppearancePreviewSlot" Orientation="Vertical" Margin="8" />
+                                </PanelContainer>
                             </BoxContainer>
-                        </ScrollContainer>
-                    </BoxContainer>
-                    <body:CFBodyTab Name="BodyTab" />
-                    <builder:BuilderShopTab Name="ShopTab" />
-                    <builder:WeaponsTab Name="WeaponsTab" />
-                    <builder:DefenseTab Name="DefenseTab" />
-                    <builder:GearTab Name="GearTab" />
-                    <builder:SpellsTab Name="SpellsTab" />
-                    <builder:PetTab Name="PetTab" />
-                </TabContainer>
+                            <body:CFBodyTab Name="BodyTab" />
+                            <builder:BuilderShopTab Name="ShopTab" />
+                            <builder:WeaponsTab Name="WeaponsTab" />
+                            <builder:DefenseTab Name="DefenseTab" />
+                            <builder:GearTab Name="GearTab" />
+                            <builder:SpellsTab Name="SpellsTab" />
+                            <builder:PetTab Name="PetTab" />
+                        </TabContainer>
+                        <!-- Save, Reset and ••• while the header is hidden, at the right end of the tab row -->
+                        <BoxContainer Name="ExpandedActions" Orientation="Horizontal" SeparationOverride="4" HorizontalAlignment="Right" VerticalAlignment="Top" Visible="False" />
+                    </Control>
+                </BoxContainer>
                 <!-- Accept while the Body button has the ABCJ panel hidden: brings it back -->
                 <BoxContainer Name="LookFooter" Access="Public" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0 6 0 0" Visible="False">
                     <Button Name="LookAcceptButton" Text="{Loc 'cf-character-builder-accept'}" MinWidth="120" />
