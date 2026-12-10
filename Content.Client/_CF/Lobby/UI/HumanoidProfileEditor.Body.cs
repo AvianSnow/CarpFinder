@@ -67,7 +67,7 @@ public sealed partial class HumanoidProfileEditor
 
         TabContainer.OnTabChanged += _ =>
         {
-            SpriteViewer.Visible = !BodyTabVisible;
+            RefreshPreviewPlace();
             // A tab other than Appearance and Body brings the ABCJ panel back.
             if (_bodyFocus && !LookTabVisible)
                 SetBodyFocus(false);
@@ -76,6 +76,8 @@ public sealed partial class HumanoidProfileEditor
         };
 
         InitializeSize();
+        InitializeExpand();
+        RefreshPreviewPlace();
     }
 
     /// <summary>
@@ -113,7 +115,7 @@ public sealed partial class HumanoidProfileEditor
     private void SetBodyFocus(bool focus)
     {
         _bodyFocus = focus;
-        CharacterBuilderSummaryPanel.Visible = !focus;
+        RefreshSummaryPanel();
         LookFooter.Visible = focus;
     }
 

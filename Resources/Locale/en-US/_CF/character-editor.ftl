@@ -37,3 +37,5 @@ body-editor-picked-limited = Picked: {$count}/{$max}{$min ->
     [0] {""}
    *[other] , at least {$min}
 }
+cf-editor-expand-tabs = Fill the window with the tabs: hides the header, the ABCJ panel and the character list.
+cf-editor-collapse-tabs = Bring back the header, the ABCJ panel and the character list.
