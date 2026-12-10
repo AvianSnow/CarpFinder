@@ -20,6 +20,7 @@ public sealed class CFRoomsShaperTest
     private static readonly EntProtoId Chair = "TestChair";
     private static readonly EntProtoId Banner = "TestBanner";
     private static readonly EntProtoId Pillar = "TestPillar";
+    private static readonly EntProtoId Shelf = "TestShelf";
 
     private static CFRoomsGenerator Generator(float prefabChance = 0f)
     {
@@ -43,6 +44,11 @@ public sealed class CFRoomsShaperTest
                 Items = new List<CFRoomItem>
                 {
                     new() { Spot = CFRoomSpot.Wall, Min = 4, Max = 12, Entities = new List<EntProtoId> { Crate } },
+                    new()
+                    {
+                        Spot = CFRoomSpot.Wall, Min = 1, Max = 3, Facing = CFRoomFacing.Out,
+                        Entities = new List<EntProtoId> { Shelf },
+                    },
                     new()
                     {
                         Spot = CFRoomSpot.Centre, Min = 1, Max = 4, Entities = new List<EntProtoId> { Table },
@@ -126,6 +132,48 @@ public sealed class CFRoomsShaperTest
             Assert.That(shape.DoorRotation(door.Tile), Is.EqualTo(eastWest ? Angle.FromDegrees(90) : Angle.Zero),
                 $"The door at {door.Tile} is turned to its wall.");
         }
+    }
+
+    /// <summary>
+    /// Chairs round a table face it, as &gt;o&lt;, and a shelf set out with <c>facing: Out</c> has its back to a wall.
+    /// A rotation's world vector is the way the thing faces: south at no turn.
+    /// </summary>
+    [Test]
+    public void ChairsFaceTheirTableAndShelvesHaveTheirBackToTheWall([Range(0, 20)] int seed)
+    {
+        var shape = Build(seed, out _);
+        var tables = shape.Entities.Where(e => e.Id == Table).Select(e => e.Tile).ToHashSet();
+        var chairs = shape.Entities.Where(e => e.Id == Chair).ToList();
+        var shelves = shape.Entities.Where(e => e.Id == Shelf).ToList();
+        var crates = shape.Entities.Where(e => e.Id == Crate).ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(chairs, Is.Not.Empty);
+            Assert.That(shelves, Is.Not.Empty);
+            foreach (var chair in chairs)
+            {
+                Assert.That(tables, Does.Contain(chair.Tile + Step(chair.Rotation)),
+                    $"The chair at {chair.Tile} faces its table.");
+            }
+
+            foreach (var shelf in shelves)
+            {
+                var behind = shelf.Tile - Step(shelf.Rotation);
+                Assert.That(shape.Floor, Does.Not.Contain(behind), $"The shelf at {shelf.Tile} has its back to a wall.");
+                Assert.That(shape.Floor, Does.Contain(shelf.Tile + Step(shelf.Rotation)),
+                    $"The shelf at {shelf.Tile} faces into the room.");
+            }
+
+            Assert.That(crates.All(c => c.Rotation == Angle.Zero), "A crate with no facing is not turned.");
+        });
+    }
+
+    /// <summary>The tile one step the way a rotation faces.</summary>
+    private static Vector2i Step(Angle rotation)
+    {
+        var vector = rotation.ToWorldVec();
+        return new Vector2i((int) MathF.Round(vector.X), (int) MathF.Round(vector.Y));
     }
 
     [Test]

@@ -725,9 +725,12 @@ public static class CFHouseShaper
         var west = Wall(tile - new Vector2i(1, 0));
         var north = Wall(tile + new Vector2i(0, 1));
         var south = Wall(tile - new Vector2i(0, 1));
+        // Where an inner wall meets this one. A doorway at the inner wall's end counts as that wall, or the tile beside
+        // its door could fall and leave the door standing in a hole.
         foreach (var side in CFSiteTiles.Cardinal)
         {
-            if (building.InnerWalls.Contains(tile + side))
+            var next = tile + side;
+            if (building.InnerWalls.Contains(next) || next != building.Door && building.Doorways.Contains(next))
                 return false;
         }
 
