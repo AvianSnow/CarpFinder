@@ -114,6 +114,14 @@ public sealed partial class CFPhylacteryRitualComponent : Component
     public TimeSpan NextLaugh;
 }
 
+/// <summary>What a Phylactery shows.</summary>
+[Serializable, NetSerializable]
+public enum CFPhylacteryVisuals : byte
+{
+    /// <summary>Someone is in its ritual: the blood runs.</summary>
+    Active,
+}
+
 /// <summary>The ritual ran its time, or was broken off.</summary>
 [Serializable, NetSerializable]
 public sealed partial class CFPhylacteryRitualDoAfterEvent : SimpleDoAfterEvent;

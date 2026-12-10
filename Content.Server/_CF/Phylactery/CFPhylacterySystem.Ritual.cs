@@ -20,6 +20,7 @@ public sealed partial class CFPhylacterySystem
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private CFVfxSystem _vfx = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFSigilVfxSystem _sigils = default!;
 
@@ -97,6 +98,8 @@ public sealed partial class CFPhylacterySystem
         ritual.DoAfter = id.Value.Index;
         Dirty(mob, ritual);
 
+        _appearance.SetData(ent, CFPhylacteryVisuals.Active, true);
+
         // The show: a sigil under the character, smoke, and a first bolt and laugh at once.
         var place = Transform(mob).Coordinates;
         ritual.Sigil = _sigils.Spawn(ent.Comp.Sigil, place, ent.Comp.RitualTime);
@@ -159,6 +162,10 @@ public sealed partial class CFPhylacterySystem
         if (ent.Comp.Sigil is { } sigil)
             _sigils.End(sigil);
 
+        // The blood stops when the last one in its ritual is done.
+        if (!TerminatingOrDeleted(ent.Comp.Phylactery) && !OthersInRitual(ent))
+            _appearance.SetData(ent.Comp.Phylactery, CFPhylacteryVisuals.Active, false);
+
         if (ent.Comp.Hold is not { } hold)
             return;
 
@@ -202,6 +209,18 @@ public sealed partial class CFPhylacterySystem
             // It hurts, whatever else the character could or could not do just now.
             _chat.TryEmoteWithChat(uid, ScreamEmote, ChatTransmitRange.Normal, ignoreActionBlocker: true, forceEmote: true);
         }
+    }
+
+    private bool OthersInRitual(Entity<CFPhylacteryRitualComponent> ent)
+    {
+        var query = EntityQueryEnumerator<CFPhylacteryRitualComponent>();
+        while (query.MoveNext(out var uid, out var other))
+        {
+            if (uid != ent.Owner && other.Phylactery == ent.Comp.Phylactery)
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>Lightning from the Phylactery to the character, with sparks where it lands. Only for show.</summary>

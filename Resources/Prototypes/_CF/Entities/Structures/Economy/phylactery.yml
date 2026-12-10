@@ -8,8 +8,21 @@
   - type: Sprite
     noRot: true
     drawdepth: Mobs
-    sprite: _CP14/Structures/Specific/Vampire/heart_orb.rsi
-    state: orb1
+    sprite: Structures/Furniture/Altars/Cults/heaven.rsi
+    layers:
+    - state: full
+    # The blood runs while someone is giving themselves to it (CFPhylacteryVisuals.Active).
+    - state: blood
+      shader: unshaded
+      visible: false
+      map: [ "blood" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CFPhylacteryVisuals.Active:
+        blood:
+          True: { visible: true }
+          False: { visible: false }
   - type: PointLight
     radius: 2.5
     energy: 1.5
