@@ -61,9 +61,15 @@ public sealed partial class CFWeaponSystem : EntitySystem
 
             var rank = Rank(combat, stats);
             args.PushMarkup(Loc.GetString("cf-weapon-examine-proficiency",
-                ("rank", rank.ToString()),
+                ("rankText", RankText(rank)),
                 ("category", ent.Comp.Category.ToString())));
         }
+    }
+
+    /// <summary>A proficiency rank as one coloured word, for examine text.</summary>
+    public static string RankText(CFProficiencyRank rank)
+    {
+        return Robust.Shared.Localization.Loc.GetString("cf-examine-rank", ("rank", rank.ToString()));
     }
 
     public CFWeaponTraits Traits(EntityUid weapon)
