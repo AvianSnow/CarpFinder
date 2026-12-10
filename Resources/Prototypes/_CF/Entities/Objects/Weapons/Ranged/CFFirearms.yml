@@ -252,15 +252,28 @@
     tags:
     - CFFirearmRound
 
+# Crystall Edge's pouch. Not a quiver child any more: the quiver's fill layers have no states in this sprite.
 - type: entity
-  parent: ClothingBeltQuiver
+  parent: ClothingBeltStorageBase
   id: CFFirearmRoundPouchFilled
   name: round pouch
   description: A pouch of ten rounds for a firearm.
   components:
+  - type: Sprite
+    sprite: /Textures/_CE/Clothing/Belt/Generic/pouch.rsi
+    state: icon
+  - type: Clothing
+    sprite: /Textures/_CE/Clothing/Belt/Generic/pouch.rsi
+  - type: Item
+    size: Small
+    shape:
+    - 0,0,0,1
   - type: CFItemPrice
     copper: 10
   - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,7,3
     whitelist:
       tags:
       - CFFirearmRound
