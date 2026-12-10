@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
@@ -211,6 +212,28 @@ public sealed class CFAreaFillTest : GameTest
             Assert.That(runnerProne, "Running on it does.");
             Assert.That(left, Is.Zero, "The grease goes when the spell ends.");
         });
+    }
+
+    /// <summary>Lightning Bolt draws one line of lightning from the caster, the way it was aimed, as far as it reaches.</summary>
+    [Test]
+    public async Task LightningBoltDrawsItsLine()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        var lengths = new List<float>();
+        await Server.WaitPost(() =>
+        {
+            var caster = SEntMan.SpawnAttachedTo("CFFillTestHero", _map.Local(0, 0));
+            SEntMan.System<CFEffectSystem>().ResolveArea(Spell("CFLightningBolt"), caster, Aim(3, 0));
+
+            var query = SEntMan.AllEntityQueryEnumerator<CFBeamVfxComponent>();
+            while (query.MoveNext(out _, out var beam))
+            {
+                lengths.Add(beam.Length);
+            }
+        });
+
+        Assert.That(lengths, Has.Count.EqualTo(1));
+        Assert.That(lengths[0], Is.GreaterThan(3f), "It goes on past where it was aimed, as far as the line reached.");
     }
 
     /// <summary>A splash is only seen: one puddle where it lands.</summary>

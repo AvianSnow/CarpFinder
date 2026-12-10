@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-SA-4.0",
+  "copyright": "acidsplash, daze, electricarc, figment, forbiddingward, frostbite, detectmagic, galeblast, guidance, knowtheway, light, needledarts, shield, stabilize, tanglevine and warpstep made by birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder). ignition, telekineticprojectile and voidwarp created by .kreks, modified by TheShuEd, and later modified by birdie412. causticblast recoloured from acidsplash, divinelance recoloured from light, gougingclaw recoloured from needledarts, hauntinghymn recoloured from galeblast, spout recoloured from hydraulicpush, rousingsplash recoloured from stabilize, infectiousenthusiasm recoloured from guidance for CarpFinder, as stand-ins until art of their own.",
+  "states": [
+    {
+      "name": "acidsplash"
+    },
+    {
+      "name": "causticblast"
+    },
+    {
+      "name": "daze"
+    },
+    {
+      "name": "detectmagic"
+    },
+    {
+      "name": "divinelance"
+    },
+    {
+      "name": "electricarc"
+    },
+    {
+      "name": "figment"
+    },
+    {
+      "name": "forbiddingward"
+    },
+    {
+      "name": "frostbite"
+    },
+    {
+      "name": "galeblast"
+    },
+    {
+      "name": "gougingclaw"
+    },
+    {
+      "name": "guidance"
+    },
+    {
+      "name": "hauntinghymn"
+    },
+    {
+      "name": "ignition"
+    },
+    {
+      "name": "infectiousenthusiasm"
+    },
+    {
+      "name": "knowtheway"
+    },
+    {
+      "name": "light"
+    },
+    {
+      "name": "needledarts"
+    },
+    {
+      "name": "rousingsplash"
+    },
+    {
+      "name": "shield"
+    },
+    {
+      "name": "spout"
+    },
+    {
+      "name": "stabilize"
+    },
+    {
+      "name": "tanglevine"
+    },
+    {
+      "name": "telekineticprojectile"
+    },
+    {
+      "name": "voidwarp"
+    },
+    {
+      "name": "warpstep"
+    }
+  ]
+}

@@ -40,6 +40,10 @@ public sealed partial class CFDamageTypePrototype : IPrototype
     [DataField]
     public SoundSpecifier? HitSound;
 
+    /// <summary>What a spell that deals this damage sounds like as it is cast (<c>CFVfxSystem.CastSound</c>).</summary>
+    [DataField]
+    public SoundSpecifier? SpellSound;
+
     /// <summary>
     /// Other spellings that resolve to this type, such as SS14 names (<c>slash</c>, <c>heat</c>)
     /// or pre-remaster names (<c>positive</c>, <c>negative</c>).

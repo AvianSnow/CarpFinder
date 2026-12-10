@@ -145,3 +145,148 @@
     bulk: 3
   - type: CFItemPrice
     copper: 1800
+
+# The iconics' armor the game had none of. The vests are CP14's and fit CP14 bodies; scale mail and sankeit are from the
+# Starlight import, drawn for the stock SS14 body.
+
+- type: entity
+  parent: ClothingOuterBase
+  id: CFPaddedArmor
+  name: padded armor
+  description: Layers of quilted cloth.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _CP14/Clothing/OuterClothing/Roles/General/brown_2.rsi
+    state: icon
+  - type: Clothing
+    sprite: _CP14/Clothing/OuterClothing/Roles/General/brown_2.rsi
+  - type: CFArmor
+    category: Light
+    group: Cloth
+    acBonus: 1
+    dexCap: 3
+    checkPenalty: 0
+    speedPenalty: 0
+    strength: 0
+  - type: CFTrait
+    traits:
+    - Comfort
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItemPrice
+    copper: 20
+
+- type: entity
+  parent: ClothingOuterBase
+  id: CFStuddedLeather
+  name: studded leather armor
+  description: Leather armor set with metal studs.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _CP14/Clothing/OuterClothing/Roles/General/brown_3.rsi
+    state: icon
+  - type: Clothing
+    sprite: _CP14/Clothing/OuterClothing/Roles/General/brown_3.rsi
+  - type: CFArmor
+    category: Light
+    group: Leather
+    acBonus: 2
+    dexCap: 3
+    checkPenalty: -1
+    speedPenalty: 0
+    strength: 1
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 1
+  - type: CFItemPrice
+    copper: 300
+
+- type: entity
+  parent: ClothingOuterBase
+  id: CFScaleMail
+  name: scale mail
+  description: Overlapping metal scales laced to a backing.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _Starlight/Clothing/OuterClothing/Armor/forged.rsi
+    state: icon
+  - type: Clothing
+    sprite: _Starlight/Clothing/OuterClothing/Armor/forged.rsi
+  - type: CFArmor
+    category: Medium
+    group: Composite
+    acBonus: 3
+    dexCap: 2
+    checkPenalty: -2
+    speedPenalty: -5
+    strength: 2
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 2
+  - type: CFItemPrice
+    copper: 400
+
+# Nahoa's is made of leaves: CP14's green vest.
+- type: entity
+  parent: ClothingOuterBase
+  id: CFLatticeArmor
+  name: lattice armor
+  description: A lattice of interlocking pieces over a padded coat.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _CP14/Clothing/OuterClothing/Roles/General/green.rsi
+    state: icon
+  - type: Clothing
+    sprite: _CP14/Clothing/OuterClothing/Roles/General/green.rsi
+  - type: CFArmor
+    category: Medium
+    group: Chain
+    acBonus: 4
+    dexCap: 1
+    checkPenalty: -2
+    speedPenalty: -5
+    strength: 3
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 2
+  - type: CFItemPrice
+    copper: 900
+
+- type: entity
+  parent: ClothingOuterBase
+  id: CFSankeit
+  name: sankeit
+  description: Light armor of lacquered wooden slats.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _Starlight/Clothing/OuterClothing/Armor/improvised.rsi
+    state: icon
+  - type: Clothing
+    sprite: _Starlight/Clothing/OuterClothing/Armor/improvised.rsi
+  - type: CFArmor
+    category: Light
+    group: Wood
+    acBonus: 2
+    dexCap: 3
+    checkPenalty: -1
+    speedPenalty: 0
+    strength: 1
+  - type: CFTrait
+    traits:
+    - Laminar
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 1
+  - type: CFItemPrice
+    copper: 500

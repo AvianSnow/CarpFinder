@@ -6,6 +6,7 @@ using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
 using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
+using Content.Shared.Examine;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Movement.Systems;
@@ -154,6 +155,37 @@ public sealed partial class CFArmorSystem : EntitySystem
         var runes = worn != null ? CompOrNull<CFArmorRunesComponent>(worn.Value) : null;
         _bonuses.SetEquipmentBonus(mob, CFEquipmentBonusSlot.ArmorPotency, CFBonusStat.ArmorClass, runes?.Potency ?? 0);
         _bonuses.SetEquipmentBonus(mob, CFEquipmentBonusSlot.ArmorResilient, CFBonusStat.Saves, runes?.Resilient ?? 0);
+    }
+
+    /// <summary>
+    /// The armor's numbers and the examiner's proficiency with it, under the description, as a weapon shows its own.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnExamined(Entity<CFArmorComponent> ent, ref ExaminedEvent args)
+    {
+        var armor = ent.Comp;
+        var details = string.Empty;
+        if (armor.DexCap is { } cap)
+            details += Loc.GetString("cf-armor-examine-dex-cap", ("cap", cap));
+        if (armor.CheckPenalty < 0)
+            details += Loc.GetString("cf-armor-examine-check-penalty", ("penalty", armor.CheckPenalty));
+        if (armor.SpeedPenalty < 0)
+            details += Loc.GetString("cf-armor-examine-speed-penalty", ("penalty", armor.SpeedPenalty));
+        if (armor.Strength is { } strength && (armor.CheckPenalty < 0 || armor.SpeedPenalty < 0))
+            details += Loc.GetString("cf-armor-examine-strength", ("strength", strength));
+
+        using (args.PushGroup(nameof(CFArmorSystem), 1))
+        {
+            args.PushMarkup(Loc.GetString("cf-armor-examine-stats", ("ac", armor.AcBonus), ("details", details)));
+
+            if (!TryComp(args.Examiner, out CFCombatantComponent? combat))
+                return;
+
+            var rank = CFDefense.ArmorRank(_prototypes, combat, armor.Proficiency);
+            args.PushMarkup(Loc.GetString("cf-armor-examine-proficiency",
+                ("rankText", CFWeaponSystem.RankText(rank)),
+                ("category", armor.Category.ToString())));
+        }
     }
 
     [SubscribeLocalEvent]

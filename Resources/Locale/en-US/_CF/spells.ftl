@@ -101,6 +101,8 @@ cf-mode-osteo-dagger = Dagger
 cf-mode-osteo-dagger-desc = A +1 striking dagger of bone.
 cf-mode-osteo-longsword = Longsword
 cf-mode-osteo-longsword-desc = A +1 striking longsword of bone. A Reaper is trained with it.
+cf-mode-spin-silk-rope = Silk rope
+cf-mode-spin-silk-cloth = Two rolls of cloth
 
 # Resist Energy: the energy, picked from the action wheel.
 cf-mode-resist-acid = Acid
@@ -152,3 +154,10 @@ cf-mode-kinetic-ram-2 = 2 actions: 30 feet, harder
 cf-mode-kinetic-ram-2-desc = One creature within 30 feet is pushed 20 feet on a failed Fortitude save. On a critical failure it is pushed 40 feet, knocked prone and takes 1d6 bludgeoning.
 cf-mode-kinetic-ram-3 = 3 actions: everyone around you
 cf-mode-kinetic-ram-3-desc = Every creature within 5 feet of you is pushed 10 feet on a failed Fortitude save, 20 on a critical failure.
+
+# Gouging Claw and Infectious Enthusiasm
+cf-mode-gouging-slashing = Slashing
+cf-mode-gouging-piercing = Piercing
+cf-mode-enthusiasm-attack = Attack rolls
+cf-mode-enthusiasm-will = Will saves
+cf-mode-enthusiasm-skills = Skill checks

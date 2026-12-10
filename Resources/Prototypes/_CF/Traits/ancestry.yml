@@ -224,6 +224,12 @@
   summary: "An ancestry or heritage trait."
 
 - type: cfTrait
+  id: Mothfolk
+  name: Mothfolk
+  category: Ancestry
+  summary: "An ancestry or heritage trait. Homebrew, made for CarpFinder's players."
+
+- type: cfTrait
   id: Kobold
   name: Kobold
   category: Ancestry

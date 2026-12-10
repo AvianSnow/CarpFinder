@@ -362,10 +362,15 @@ namespace Content.Shared.Examine
             var hasDescription = false;
             var metadata = MetaData(entity);
 
+            // CarpFinder: a magic item the examiner has not identified shows another description
+            var cfDescription = new Content.Shared.CF.Magic.CFExamineDescriptionEvent(examiner.Value, metadata.EntityDescription);
+            RaiseLocalEvent(entity, ref cfDescription);
+            // CarpFinder end
+
             //Add an entity description if one is declared
-            if (!string.IsNullOrEmpty(metadata.EntityDescription))
+            if (!string.IsNullOrEmpty(cfDescription.Description)) // CarpFinder: the description the examiner sees
             {
-                message.AddMarkupOrThrow(metadata.EntityDescription);
+                message.AddMarkupOrThrow(cfDescription.Description); // CarpFinder: the description the examiner sees
                 hasDescription = true;
             }
 

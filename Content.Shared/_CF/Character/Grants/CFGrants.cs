@@ -1,3 +1,5 @@
+using System.Linq;
+using Robust.Shared.Containers;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Companions;
@@ -923,6 +925,44 @@ public sealed partial class CFGrantItem : CFGrant
     }
 }
 
+/// <summary>
+/// Swaps one of the body's organs for <see cref="Organ"/>, which takes the place of the organ of its category, as
+/// Chitinous Nibbler swaps a mothfolk's cotton-only stomach for one that takes cloth and rations too. Stock's stomach
+/// cannot be changed from outside, and an organ is a networked entity, so the client predicts eating with the new one.
+/// </summary>
+public sealed partial class CFGrantOrgan : CFGrant
+{
+    [DataField(required: true)]
+    public EntProtoId Organ;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        if (!entities.TryGetComponent(args.Mob, out Content.Shared.Body.BodyComponent? body) || body.Organs is not { } organs)
+            return;
+
+        var prototype = IoCManager.Resolve<IPrototypeManager>().Index(Organ);
+        if (!prototype.TryComp<Content.Shared.Body.OrganComponent>(out var organ, entities.ComponentFactory)
+            || organ.Category is not { } category)
+            return;
+
+        foreach (var old in organs.ContainedEntities.ToArray())
+        {
+            if (!entities.TryGetComponent(old, out Content.Shared.Body.OrganComponent? oldOrgan) || oldOrgan.Category != category)
+                continue;
+
+            // Granted twice, by a feat taken again at a level: keep the one there.
+            if (entities.GetComponent<MetaDataComponent>(old).EntityPrototype?.ID == Organ.Id)
+                return;
+
+            entities.DeleteEntity(old);
+        }
+
+        var spawned = entities.SpawnAtPosition(Organ, entities.GetComponent<TransformComponent>(args.Mob).Coordinates);
+        if (!entities.System<SharedContainerSystem>().Insert(spawned, organs))
+            entities.DeleteEntity(spawned);
+    }
+}
+
 /// <summary>An action on the wheel or hotbar.</summary>
 public sealed partial class CFGrantAction : CFGrant
 {
@@ -1006,19 +1046,32 @@ public sealed partial class CFGrantSafeFall : CFGrant
     [DataField]
     public int FeetLess;
 
+    /// <summary>Also glides this many feet: Grab an Edge reaches that much further (Flutter-Glide).</summary>
+    [DataField]
+    public int GlideFeet;
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
+        var had = entities.TryGetComponent(args.Mob, out CFSafeFallComponent? before);
+        var unhurt = had && !before!.HalfDistance && !before.NeedsFreeHand && before.FeetLess == 0;
         var safe = entities.EnsureComponent<CFSafeFallComponent>(args.Mob);
+        safe.GlideFeet = Math.Max(safe.GlideFeet, GlideFeet);
 
-        // Cat Fall on a creature that already falls better keeps the better fall.
+        // Cat Fall on a creature that already falls better keeps the better fall. One no fall hurts would lose that:
+        // any shorter distance still counts as a fall.
         if (FeetLess > 0)
         {
-            safe.FeetLess = Math.Max(safe.FeetLess, FeetLess);
+            if (!unhurt)
+                safe.FeetLess = Math.Max(safe.FeetLess, FeetLess);
             return;
         }
 
         safe.NeedsFreeHand = NeedsFreeHand;
         safe.HalfDistance = HalfDistance;
+
+        // No fall hurts, whenever Cat Fall came: its shorter fall no longer matters.
+        if (!HalfDistance && !NeedsFreeHand)
+            safe.FeetLess = 0;
     }
 }
 

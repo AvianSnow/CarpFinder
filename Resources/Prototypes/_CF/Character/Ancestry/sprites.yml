@@ -121,7 +121,9 @@
   defaultSkinTone: "#5a3f2d"
 
 - type: entity
-  parent: BaseSpeciesAppearance
+  parent:
+  - CFInventoryElfPointed
+  - BaseSpeciesAppearance
   id: CFAppearanceElfPointed
   categories: [HideSpawnMenu]
   save: false
@@ -226,8 +228,8 @@
 
 - type: entity
   parent:
-  - BaseSpeciesAppearance
   - CFInventoryGoblin
+  - BaseSpeciesAppearance
   id: CFAppearanceGoblinGreen
   categories: [HideSpawnMenu]
   save: false
@@ -246,7 +248,7 @@
       FootLeft: OrganCFGoblinGreenFootLeft
       FootRight: OrganCFGoblinGreenFootRight
       Brain: OrganHumanBrain
-      Eyes: OrganHumanEyes
+      Eyes: OrganCFGoblinGreenEyes
       Tongue: OrganHumanTongue
       Appendix: OrganHumanAppendix
       Ears: OrganHumanEars
@@ -333,8 +335,8 @@
 
 - type: entity
   parent:
-  - BaseSpeciesAppearance
   - CFInventoryFelionoid
+  - BaseSpeciesAppearance
   id: CFAppearanceFelionoid
   categories: [HideSpawnMenu]
   save: false
@@ -353,7 +355,7 @@
       FootLeft: OrganCFFelionoidFootLeft
       FootRight: OrganCFFelionoidFootRight
       Brain: OrganHumanBrain
-      Eyes: OrganHumanEyes
+      Eyes: OrganCFFelionoidEyes
       Tongue: OrganHumanTongue
       Appendix: OrganHumanAppendix
       Ears: OrganHumanEars
@@ -440,8 +442,8 @@
 
 - type: entity
   parent:
-  - BaseSpeciesAppearance
   - CFInventoryRodentia
+  - BaseSpeciesAppearance
   id: CFAppearanceRodentia
   categories: [HideSpawnMenu]
   save: false
@@ -460,7 +462,7 @@
       FootLeft: OrganCFRodentiaFootLeft
       FootRight: OrganCFRodentiaFootRight
       Brain: OrganHumanBrain
-      Eyes: OrganHumanEyes
+      Eyes: OrganCFRodentiaEyes
       Tongue: OrganHumanTongue
       Appendix: OrganHumanAppendix
       Ears: OrganHumanEars
@@ -546,7 +548,9 @@
   id: OrganCFRodentiaFootRight
 
 - type: entity
-  parent: BaseSpeciesAppearance
+  parent:
+  - CFInventoryShadekin
+  - BaseSpeciesAppearance
   id: CFAppearanceShadekin
   categories: [HideSpawnMenu]
   save: false
@@ -651,8 +655,8 @@
 
 - type: entity
   parent:
-  - BaseSpeciesAppearance
   - CFInventoryResomi
+  - BaseSpeciesAppearance
   id: CFAppearanceResomi
   categories: [HideSpawnMenu]
   save: false
@@ -671,7 +675,7 @@
       FootLeft: OrganCFResomiFootLeft
       FootRight: OrganCFResomiFootRight
       Brain: OrganHumanBrain
-      Eyes: OrganHumanEyes
+      Eyes: OrganCFResomiEyes
       Tongue: OrganHumanTongue
       Appendix: OrganHumanAppendix
       Ears: OrganHumanEars
@@ -758,8 +762,8 @@
 
 - type: entity
   parent:
-  - BaseSpeciesAppearance
   - CFInventoryAvali
+  - BaseSpeciesAppearance
   id: CFAppearanceAvali
   categories: [HideSpawnMenu]
   save: false
@@ -865,8 +869,8 @@
 
 - type: entity
   parent:
-  - BaseSpeciesAppearance
   - CFInventoryVox
+  - BaseSpeciesAppearance
   id: CFAppearanceVox
   categories: [HideSpawnMenu]
   save: false
@@ -885,7 +889,7 @@
       FootLeft: OrganCFVoxFootLeft
       FootRight: OrganCFVoxFootRight
       Brain: OrganHumanBrain
-      Eyes: OrganHumanEyes
+      Eyes: OrganCFVoxEyes
       Tongue: OrganHumanTongue
       Appendix: OrganHumanAppendix
       Ears: OrganHumanEars
@@ -977,8 +981,8 @@
 
 - type: entity
   parent:
-  - BaseSpeciesAppearance
   - CFInventoryReptilian
+  - BaseSpeciesAppearance
   id: CFAppearanceReptilian
   categories: [HideSpawnMenu]
   save: false
@@ -1082,7 +1086,9 @@
   id: OrganCFReptilianFootRight
 
 - type: entity
-  parent: BaseSpeciesAppearance
+  parent:
+  - CFInventoryHumanCP14
+  - BaseSpeciesAppearance
   id: CFAppearanceDiona
   categories: [HideSpawnMenu]
   save: false
@@ -1187,8 +1193,8 @@
 
 - type: entity
   parent:
-  - BaseSpeciesAppearance
   - CFInventoryVulp
+  - BaseSpeciesAppearance
   id: CFAppearanceVulp
   categories: [HideSpawnMenu]
   save: false

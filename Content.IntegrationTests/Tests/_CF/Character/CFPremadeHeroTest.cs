@@ -24,14 +24,22 @@ public sealed class CFPremadeHeroTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, DummyTicker = false, InLobby = true };
 
-    private static readonly string[] Iconics = { "Valeros", "Kyra", "Ezren", "Merisiel", "Seoni", "Harsk", "Fumbus" };
+    internal static readonly string[] Iconics =
+    {
+        "Valeros", "Kyra", "Ezren", "Merisiel", "Seoni", "Harsk", "Fumbus",
+        "Lem", "Lini", "Feiya",
+        "Amiri", "Seelah", "Quinn", "Sajan", "Korakai", "Jirelle",
+        "Droven", "Nhalmika", "Mios", "Thaleon",
+        "Ulka", "Grimmyr", "Nahoa", "Samo",
+        "Ija", "Pallemi", "Seltyiel", "Usharak",
+    };
 
     [Test]
-    public async Task TheSevenIconicsAreOffered()
+    public async Task EveryIconicIsOfferedInOrder()
     {
         List<string> ids = default!;
         await Client.WaitPost(() => ids = CFPremadeHeroes.All(Client.ProtoMan).Select(hero => hero.ID).ToList());
-        Assert.That(ids, Is.EqualTo(Iconics), "All seven, in the order the list shows them.");
+        Assert.That(ids, Is.EqualTo(Iconics), "Every hero, in the order the list shows them.");
     }
 
     [Test]
@@ -66,7 +74,7 @@ public sealed class CFPremadeHeroTest : GameTest
             foreach (var missing in CFCharacterRequirements.Missing(prototypes, saved))
                 Check(false, $"cannot join: {missing}");
 
-            Check(build.Equals(wanted), "validation changed the build");
+            Check(build.Equals(wanted), $"validation changed the build: {string.Join(", ", ChangedFields(wanted, build))}");
             Check(build.OptionPicks.Count == wanted.OptionPicks.Count,
                 $"option picks dropped: {string.Join(", ", wanted.OptionPicks.Except(build.OptionPicks).Select(p => $"{p.Source}#{p.Slot}={p.Value}"))}");
             Check(build.ClassChoices.SequenceEqual(wanted.ClassChoices), "subclass picks dropped");
@@ -128,5 +136,31 @@ public sealed class CFPremadeHeroTest : GameTest
         });
 
         Assert.That(problems, Is.Empty, $"{id} is not a finished character.");
+    }
+
+    /// <summary>The fields of a build that validation changed, with what each became.</summary>
+    private static IEnumerable<string> ChangedFields(CFCharacterBuildData wanted, CFCharacterBuildData saved)
+    {
+        foreach (var field in typeof(CFCharacterBuildData).GetFields())
+        {
+            var before = Describe(field.GetValue(wanted));
+            var after = Describe(field.GetValue(saved));
+            if (before != after)
+                yield return $"{field.Name} {before} -> {after}";
+        }
+    }
+
+    private static string Describe(object value)
+    {
+        return value switch
+        {
+            null => "null",
+            string text => text,
+            CFOptionPick pick => $"{pick.Source}#{pick.Slot}={pick.Value}",
+            CFSpellPick spell => $"{spell.Rank}/{spell.Index}={spell.Spell}",
+            System.Collections.IDictionary map => "{" + string.Join(", ", map.Keys.Cast<object>().Select(key => $"{key}={map[key]}")) + "}",
+            System.Collections.IEnumerable list => "[" + string.Join(", ", list.Cast<object>().Select(Describe)) + "]",
+            _ => value.ToString(),
+        };
     }
 }

@@ -38,6 +38,24 @@ public sealed class CFGearPortTest : GameTest
     [TestCase("CFCrossbow", 1, 8, "Piercing", 300, 1f)]
     [TestCase("CFHeavyCrossbow", 1, 10, "Piercing", 400, 2f)]
     [TestCase("CFDart", 1, 4, "Piercing", 1, 0f)]
+    [TestCase("CFClub", 1, 6, "Bludgeoning", 1, 1f)]
+    [TestCase("CFStaff", 1, 4, "Bludgeoning", 1, 1f)]
+    [TestCase("CFSling", 1, 6, "Bludgeoning", 1, 0.1f)]
+    [TestCase("CFJavelin", 1, 6, "Piercing", 10, 0.1f)]
+    [TestCase("CFBastardSword", 1, 8, "Slashing", 400, 1f)]
+    [TestCase("CFShortsword", 1, 6, "Piercing", 90, 0.1f)]
+    [TestCase("CFMainGauche", 1, 4, "Piercing", 50, 0.1f)]
+    [TestCase("CFClanDagger", 1, 4, "Piercing", 200, 0.1f)]
+    [TestCase("CFSwordCane", 1, 6, "Piercing", 500, 1f)]
+    [TestCase("CFTempleSword", 1, 8, "Slashing", 200, 1f)]
+    [TestCase("CFWarGavel", 1, 6, "Bludgeoning", 20, 1f)]
+    [TestCase("CFKhakkhara", 1, 6, "Bludgeoning", 200, 1f)]
+    [TestCase("CFFlail", 1, 6, "Bludgeoning", 80, 1f)]
+    [TestCase("CFWarFlail", 1, 10, "Bludgeoning", 200, 2f)]
+    [TestCase("CFGlaive", 1, 8, "Slashing", 100, 2f)]
+    [TestCase("CFHalberd", 1, 10, "Piercing", 200, 2f)]
+    [TestCase("CFDwarvenWarAxe", 1, 8, "Slashing", 300, 2f)]
+    [TestCase("CFDwarvenScattergun", 1, 8, "Piercing", 1000, 2f)]
     public async Task WeaponMatchesTheBook(string id, int dice, int die, string type, int copper, float bulk)
     {
         await Server.WaitAssertion(() =>
@@ -59,6 +77,11 @@ public sealed class CFGearPortTest : GameTest
     [TestCase("CFChainMail", 4, 1, -2, -5, 3)]
     [TestCase("CFBreastplate", 4, 1, -2, -5, 3)]
     [TestCase("CFHalfPlate", 5, 1, -3, -10, 3)]
+    [TestCase("CFPaddedArmor", 1, 3, 0, 0, 0)]
+    [TestCase("CFStuddedLeather", 2, 3, -1, 0, 1)]
+    [TestCase("CFScaleMail", 3, 2, -2, -5, 2)]
+    [TestCase("CFLatticeArmor", 4, 1, -2, -5, 3)]
+    [TestCase("CFSankeit", 2, 3, -1, 0, 1)]
     public async Task ArmorMatchesTheBook(string id, int ac, int dex, int check, int speed, int strength)
     {
         await Server.WaitAssertion(() =>

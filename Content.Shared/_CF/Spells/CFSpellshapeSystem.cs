@@ -12,9 +12,9 @@ using Robust.Shared.Timing;
 namespace Content.Shared.CF.Spells;
 
 /// <summary>
-/// Spellshapes. One changes the next spell, and is lost if the creature spends an action on anything else first, or if
-/// a round goes by, the real-time stand-in for the end of its turn. <see cref="CFEffectSystem"/> asks here for the extra range
-/// and area, and <see cref="CFSpellSystem"/> uses the spellshape up once the spell is cast.
+/// Spellshapes. One is a toggle: while it is on it changes every spell the creature casts, and each of those spells costs
+/// its extra action (<see cref="Surcharge"/>). It stays on until it is turned off or another is turned on.
+/// <see cref="CFEffectSystem"/> asks here for the extra range and area.
 /// </summary>
 public sealed partial class CFSpellshapeSystem : EntitySystem
 {
@@ -26,24 +26,6 @@ public sealed partial class CFSpellshapeSystem : EntitySystem
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private CFTemporaryHpSystem _tempHp = default!;
-
-    public override void Update(float frameTime)
-    {
-        base.Update(frameTime);
-        if (!_net.IsServer)
-            return;
-
-        var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<CFActiveSpellshapeComponent>();
-        while (query.MoveNext(out var uid, out var active))
-        {
-            if (now >= active.Expires)
-            {
-                _popup.PopupEntity(Loc.GetString("cf-spellshape-lost"), uid, uid);
-                End(uid, active);
-            }
-        }
-    }
 
     public int ExtraRangeFeet(EntityUid source, EntityUid user)
     {
@@ -205,15 +187,36 @@ public sealed partial class CFSpellshapeSystem : EntitySystem
         return Current(user) is { Subtle: true };
     }
 
-    /// <summary>The spell has been cast, so the spellshape is used up.</summary>
+    /// <summary>The spell has been cast. A spellshape stays on, unless it is one that works once.</summary>
     public void Consume(EntityUid user)
     {
-        if (!TryComp(user, out CFActiveSpellshapeComponent? active))
-            return;
+        // Deferred, so the spell's own payment straight after this still finds the extra action to charge.
+        if (TryComp(user, out CFActiveSpellshapeComponent? active) && Current(user) is { Once: true })
+            End(user, active);
+    }
 
-        // At once, not deferred: the spell's own cost is charged straight after this, and must not read as another action.
-        _features.SetActionToggled(user, active.Shape, false);
-        RemComp(user, active);
+    /// <summary>
+    /// The actions <paramref name="spell"/> costs on top of its own because of the spellshape <paramref name="user"/> has
+    /// on. A volley pays it once, with its first bolt.
+    /// </summary>
+    public int Surcharge(EntityUid user, EntityUid spell)
+    {
+        if (!HasComp<CFSpellComponent>(spell) || !TryComp(user, out CFActiveSpellshapeComponent? active))
+            return 0;
+
+        if (TryComp(spell, out CFProjectileDeliveryComponent? bolts) && bolts.IsVolley && !bolts.PayThisShot)
+            return 0;
+
+        return Math.Max(0, active.Cost);
+    }
+
+    /// <summary>The spellshape action prototype that is on, or null.</summary>
+    public EntProtoId? ActiveShape(EntityUid user)
+    {
+        if (TryComp(user, out CFActiveSpellshapeComponent? active) && active.Shape != default)
+            return active.Shape;
+
+        return null;
     }
 
     private CFSpellshapeComponent? Current(EntityUid user)
@@ -233,12 +236,34 @@ public sealed partial class CFSpellshapeSystem : EntitySystem
                || proto.Duration.Contains("instant", StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>The client asks to turn off the spellshape that is on.</summary>
+    public void RequestOff()
+    {
+        if (_net.IsClient)
+            RaiseNetworkEvent(new CFSpellshapeOffEvent());
+    }
+
+    /// <summary>Turns off the spellshape that is on, if there is one.</summary>
+    public void TurnOff(EntityUid user)
+    {
+        if (TryComp(user, out CFActiveSpellshapeComponent? active))
+            End(user, active);
+    }
+
+    [SubscribeNetworkEvent]
+    private void OnOff(CFSpellshapeOffEvent ev, EntitySessionEventArgs args)
+    {
+        if (_net.IsServer && args.SenderSession.AttachedEntity is { } user)
+            TurnOff(user);
+    }
+
     private void End(EntityUid user, CFActiveSpellshapeComponent active)
     {
         _features.SetActionToggled(user, active.Shape, false);
         RemCompDeferred(user, active);
     }
 
+    /// <summary>Using a spellshape's action turns it on, in place of any other, or off again if it was on. It costs nothing itself.</summary>
     [SubscribeLocalEvent]
     private void OnPerform(Entity<CFSpellshapeComponent> ent, ref CFActivityInstantEvent args)
     {
@@ -250,25 +275,22 @@ public sealed partial class CFSpellshapeSystem : EntitySystem
             return;
 
         var user = args.Performer;
+        var name = MetaData(ent).EntityName;
+        if (TryComp(user, out CFActiveSpellshapeComponent? on) && on.Shape == proto.ID)
+        {
+            End(user, on);
+            _popup.PopupEntity(Loc.GetString("cf-spellshape-off", ("name", name)), user, user);
+            return;
+        }
+
         var active = EnsureComp<CFActiveSpellshapeComponent>(user);
         if (active.Shape != default && active.Shape != proto.ID)
             _features.SetActionToggled(user, active.Shape, false);
 
         active.Shape = proto.ID;
-        active.Expires = _timing.CurTime + CFBonusSystem.Round;
-        active.SetTick = _timing.CurTick;
+        active.Cost = TryComp(ent, out CFRadialSlotComponent? slot) && slot.Group == CFRadialGroup.Free ? 0 : Math.Max(1, slot?.Actions ?? 1);
         Dirty(user, active);
         _features.SetActionToggled(user, proto.ID, true);
-        _popup.PopupEntity(Loc.GetString("cf-spellshape-ready", ("name", MetaData(ent).EntityName)), user, user);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnActionsSpent(Entity<CFActiveSpellshapeComponent> ent, ref CFActionsSpentEvent args)
-    {
-        if (!_net.IsServer || ent.Comp.SetTick == _timing.CurTick)
-            return;
-
-        _popup.PopupEntity(Loc.GetString("cf-spellshape-lost"), ent, ent);
-        End(ent, ent.Comp);
+        _popup.PopupEntity(Loc.GetString("cf-spellshape-on", ("name", name), ("actions", active.Cost)), user, user);
     }
 }

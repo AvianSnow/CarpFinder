@@ -43,6 +43,20 @@ public sealed partial class CFAncestryPrototype : IPrototype
     [DataField]
     public List<CFAncestrySprite> Sprites = new();
 
+    /// <summary>
+    /// What the sprite picker calls <see cref="Species"/>, when that body is not the standard humanoid one, as the
+    /// mothfolk's stock moth body. Left out, it is "Humanoid".
+    /// </summary>
+    [DataField]
+    public LocId? BodyName;
+
+    [DataField]
+    public LocId? BodyDescription;
+
+    /// <summary>The parts RSI of <see cref="Species"/>, whose license and copyright the sprite picker shows.</summary>
+    [DataField]
+    public string? BodyParts;
+
     public bool OwnsSpecies(string speciesId)
     {
         if (Species.Id == speciesId)

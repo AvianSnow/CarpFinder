@@ -69,6 +69,10 @@
   - type: FlavorProfile
     flavors:
     - meaty
+  - type: Tag
+    tags:
+    - FoodSnack
+    - CFRation # dry enough for a mothfolk with Chitinous Nibbler
   - type: CFItem
     level: 0
   - type: CFBulk

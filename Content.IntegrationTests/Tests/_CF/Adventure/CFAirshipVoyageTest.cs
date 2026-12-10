@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -21,6 +22,7 @@ using Content.Shared.Shuttles.Components;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Map.Components;
 using Robust.Shared.GameStates;
 using Robust.Shared.Maths;
@@ -33,6 +35,8 @@ namespace Content.IntegrationTests.Tests.CF.Adventure;
 public sealed class CFAirshipVoyageTest : GameTest
 {
     private static readonly ResPath Ship = new("/Maps/_CF/Airships/CFTestAirship.yml");
+
+    private static readonly ProtoId<CFAdventurePrototype> Wolfwood = "Wolfwood";
 
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
 
@@ -105,6 +109,71 @@ public sealed class CFAirshipVoyageTest : GameTest
                 SEntMan.DeleteEntity(planet.Map);
             });
         }
+    }
+
+    /// <summary>
+    /// In a forest the cobblestone road from the landing pad ends where a dirt trail begins, and the trail leads to the
+    /// clearing the dungeon core is in, so a party that keeps to the road and the trail cannot get lost.
+    /// </summary>
+    [Test]
+    public async Task AForestTrailTakesTheRoadOnToTheCore()
+    {
+        var adventure = SProtoMan.Index(Wolfwood);
+        Task<CFPlanet?> job = default!;
+        await Server.WaitPost(() =>
+        {
+            var site = SProtoMan.Index(adventure.Planet!.Value);
+            job = SEntMan.System<CFPlanetSystem>().Generate(site, adventure.Level, 4, 4321, adventure.Site);
+        });
+        await TickUntil(() => job.IsCompleted, 600);
+        var built = await job;
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(built, Is.Not.Null, "The forest built.");
+            var planet = built!.Value;
+            var grid = SEntMan.GetComponent<MapGridComponent>(planet.Map);
+            var maps = SEntMan.System<SharedMapSystem>();
+            var core = maps.CoordinatesToTile(planet.Map, grid, planet.Deepest);
+
+            // Walk from the landing point over road and trail only.
+            var seen = new HashSet<Vector2i> { Vector2i.Zero };
+            var open = new Queue<Vector2i>();
+            open.Enqueue(Vector2i.Zero);
+            var reached = false;
+            var dirt = 0;
+            while (open.TryDequeue(out var tile))
+            {
+                if (Math.Abs(tile.X - core.X) + Math.Abs(tile.Y - core.Y) <= 8)
+                {
+                    reached = true;
+                    break;
+                }
+
+                foreach (var step in new[] { new Vector2i(1, 0), new Vector2i(-1, 0), new Vector2i(0, 1), new Vector2i(0, -1) })
+                {
+                    var next = tile + step;
+                    if (seen.Count > 20000 || !seen.Add(next))
+                        continue;
+
+                    var name = TileName(maps.GetTileRef(planet.Map, grid, next).Tile);
+                    if (name is not ("CFFloorCobblestone" or "CFFloorDirt"))
+                        continue;
+
+                    if (name == "CFFloorDirt")
+                        dirt++;
+                    open.Enqueue(next);
+                }
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(dirt, Is.GreaterThan(50), "There is a dirt trail on from the road.");
+                Assert.That(reached, Is.True, "Road and trail lead from the landing point to the core's clearing.");
+            });
+
+            SEntMan.DeleteEntity(planet.Map);
+        });
     }
 
     /// <summary>

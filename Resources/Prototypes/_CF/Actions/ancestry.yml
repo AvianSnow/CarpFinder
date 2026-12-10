@@ -418,3 +418,94 @@
       durationSeconds: 6
     - !type:CFFreeStepEffect
       durationSeconds: 3
+
+# Mothfolk (homebrew, Character/Ancestry/mothfolk.yml).
+
+# Antennae Sense: imprecise tremorsense 15 feet for 6 seconds.
+- type: entity
+  parent: CFActivityInstant
+  id: CFActAntennaeSense
+  name: Antennae Sense
+  description: Your antennae read the air. For 6 seconds you know where every creature within 15 feet is, even one you could not find. It is still hidden to you, but no longer undetected.
+  components:
+  - type: CFEffectAction
+  - type: CFTrait
+    traits:
+    - Concentrate
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBriefSenseEffect
+      rangeFeet: 15
+      durationSeconds: 6
+
+# Wing-Beat Gust: small flames within 5 feet go out, and gas and smoke there blow away.
+- type: entity
+  parent: CFActivityInstant
+  id: CFActWingBeatGust
+  name: Wing-Beat Gust
+  description: A snap of your wings. Torches, candles and anyone burning within 5 feet go out, and gas or smoke there blows away. A hearth is too big a fire.
+  components:
+  - type: CFEffectAction
+  - type: CFTrait
+    traits:
+    - Air
+    - Manipulate
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFGustEffect
+      feet: 5
+
+# Dazzling Scale Cloud: a 10-foot emanation, Fortitude against your class DC, once per 10 minutes.
+- type: entity
+  parent: CFActivityInstant
+  id: CFActDazzlingScaleCloud
+  name: Dazzling Scale Cloud
+  description: "Two actions, once per 10 minutes. Enemies within 10 feet make a Fortitude save against your class DC. Failure: dazzled for 6 seconds. Critical failure: blinded for 6 seconds and dazzled for a minute."
+  components:
+  - type: Action
+    useDelay: 600
+  - type: CFRadialSlot
+    group: Action
+    actions: 2
+  - type: CFEffectAction
+  - type: CFTrait
+    traits:
+    - Concentrate
+    - Manipulate
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 10
+  - type: CFCheck
+    defense: Fortitude
+    dcSource: Class
+  - type: CFDegreeEffects
+    failure:
+    - !type:CFApplyConditionEffect
+      condition: Dazzled
+      value: 1
+      durationSeconds: 6
+    criticalFailure:
+    - !type:CFApplyConditionEffect
+      condition: Blinded
+      durationSeconds: 6
+    - !type:CFApplyConditionEffect
+      condition: Dazzled
+      value: 1
+      durationSeconds: 60
+
+# Swift Flutter: a short flight over gaps and rough ground.
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSwiftFlutter
+  name: Swift Flutter
+  description: You beat your wings and vault 10 feet the way you face, over a 5-foot gap or rough ground. Not in heavy armor or while encumbered.
+  components:
+  - type: CFEffectAction
+    needsLightLoad: true
+  - type: CFTrait
+    traits:
+    - Move
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFLeapEffect
+      feet: 10

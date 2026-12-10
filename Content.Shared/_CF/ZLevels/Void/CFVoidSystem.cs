@@ -264,7 +264,7 @@ public sealed partial class CFVoidSystem : EntitySystem
     {
         ent.Comp.SlipEnds = now + voidComp.Grace;
         ent.Comp.GrabDc = voidComp.GrabDc;
-        ent.Comp.LeapFeet = voidComp.LeapFeet;
+        ent.Comp.LeapFeet = voidComp.LeapFeet + (CompOrNull<CFSafeFallComponent>(ent)?.GlideFeet ?? 0);
         ent.Comp.Slipping = true;
         Dirty(ent);
         _gravity.RefreshWeightless(ent.Owner);

@@ -1,0 +1,45 @@
+- type: entity
+  parent: CFSpellArea
+  id: CFDizzyingColors
+  name: Dizzying Colors
+  description: A 15-foot cone of whirling colours. Will save, or dazzled, blinded and stunned.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: dizzyingcolors
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+  - type: CFSpell
+    spell: DizzyingColors
+    rank: 1
+  - type: CFAreaEffect
+    shape: Cone
+    sizeFeet: 15
+  - type: CFCheck
+    defense: Will
+    basicSave: false
+  - type: CFDegreeEffects
+    success:
+    - !type:CFApplyConditionEffect
+      condition: Dazzled
+      durationSeconds: 6
+    failure:
+    - !type:CFApplyConditionEffect
+      condition: Stunned
+      value: 1
+    - !type:CFApplyConditionEffect
+      condition: Blinded
+      durationSeconds: 6
+    - !type:CFApplyConditionEffect
+      condition: Dazzled
+      durationSeconds: 60
+    # Stunned for a round: every action of the next 6 seconds.
+    criticalFailure:
+    - !type:CFApplyConditionEffect
+      condition: Stunned
+      value: 3
+    - !type:CFApplyConditionEffect
+      condition: Blinded
+      durationSeconds: 60

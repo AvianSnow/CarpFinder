@@ -62,6 +62,8 @@
     - map: [ "head" ]
     - map: [ "pocket1" ]
     - map: [ "pocket2" ]
+    # CarpFinder: wings, over everything worn
+    - map: [ "enum.HumanoidVisualLayers.Wings" ]
 
     # Extra stuff
     - map: ["enum.HumanoidVisualLayers.Handcuffs"]

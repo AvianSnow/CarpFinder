@@ -1,3 +1,4 @@
+using Content.Shared.CF.Shop;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Party;
@@ -94,6 +95,10 @@ public sealed partial class CFFactionSystem : EntitySystem
     public bool CanHarm(EntityUid attacker, EntityUid target)
     {
         if (attacker == target)
+            return false;
+
+        // The shopkeeper who stands in for a merchant is the one shop players have: nobody harms him.
+        if (HasComp<CFShopkeeperComponent>(target))
             return false;
 
         // A confused creature has no allies.

@@ -34,6 +34,8 @@
   description: "A young goblin dog companion. It is built to be ridden. When it matures, it can stay Medium."
   suffix: Companion
   components:
+  - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
+    templateId: CFPet
   - type: NpcFactionMember
     factions:
     - Passive

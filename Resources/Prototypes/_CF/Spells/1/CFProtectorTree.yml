@@ -1,0 +1,23 @@
+- type: entity
+  parent: CFSpellArea
+  id: CFProtectorTree
+  name: Protector Tree
+  description: A tree grows on the spot for a minute. It blocks the way and gives cover.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: protectortree
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+  - type: CFSpell
+    spell: ProtectorTree
+    rank: 1
+  - type: CFTargeting
+    rangeFeet: 30
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFSpawnEffect
+      prototype: CFProtectorTreeGrown
+      at: Position

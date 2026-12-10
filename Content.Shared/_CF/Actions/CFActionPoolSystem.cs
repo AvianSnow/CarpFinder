@@ -29,6 +29,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     /// <summary>An NPC that has not tried to attack for this long after it finished thinking starts over.</summary>
     private static readonly TimeSpan ThinkingLapse = TimeSpan.FromSeconds(0.5);
 
+    [Dependency] private CFSpellshapeSystem _spellshapes = default!;
     [Dependency] private CFShieldSystem _shields = default!;
     [Dependency] private Content.Shared.CF.Cover.CFCoverSystem _cover = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
@@ -208,9 +209,19 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         return (int) MathF.Floor(Math.Max(0f, pool.Stamina) / pool.StaminaPerAction);
     }
 
+    /// <summary>What <paramref name="action"/> costs <paramref name="user"/>: its own cost, and one more for a spell while a spellshape is on.</summary>
+    public int ActionCount(EntityUid action, EntityUid user)
+    {
+        return ActionCount(action) + _spellshapes.Surcharge(user, action);
+    }
+
     /// <summary>How many actions a radial activity costs. Free activities and reactions cost nothing.</summary>
     public int ActionCount(EntityUid action)
     {
+        // A spellshape is a toggle. Its action is paid with each spell cast while it is on.
+        if (HasComp<CFSpellshapeComponent>(action))
+            return 0;
+
         // A volley costs one action per bolt, paid on the opening click.
         if (TryComp(action, out CFProjectileDeliveryComponent? bolts) && bolts.IsVolley)
             return bolts.PayThisShot ? bolts.ClampedBolts : 0;
@@ -234,6 +245,93 @@ public sealed partial class CFActionPoolSystem : EntitySystem
             return Count(proto.ActionCost);
 
         return slot.Group == CFRadialGroup.Spell ? 2 : 1;
+    }
+
+    /// <summary>
+    /// The cost icon for an action's button: what it costs before any choice is made. An action whose modes or bolts
+    /// cost different amounts is <see cref="CFCostIcon.Variable"/>. An action with no radial slot has none.
+    /// </summary>
+    /// <param name="user">Who would use it: a spell costs one more while this creature has a spellshape on.</param>
+    public CFCostIcon CostIcon(EntityUid action, EntityUid? user)
+    {
+        var icon = CostIcon(action);
+        if (user is not { } caster || _spellshapes.Surcharge(caster, action) <= 0)
+            return icon;
+
+        return icon switch
+        {
+            CFCostIcon.Free => CFCostIcon.One,
+            CFCostIcon.One => CFCostIcon.Two,
+            CFCostIcon.Two => CFCostIcon.Three,
+            _ => icon,
+        };
+    }
+
+    public CFCostIcon CostIcon(EntityUid action)
+    {
+        if (!TryComp(action, out CFRadialSlotComponent? slot))
+            return CFCostIcon.None;
+
+        if (slot.CostIcon != CFCostIcon.Auto)
+            return slot.CostIcon;
+
+        if (slot.Group == CFRadialGroup.Reaction)
+            return CFCostIcon.Reaction;
+
+        if (slot.Group == CFRadialGroup.Free)
+            return CFCostIcon.Free;
+
+        if (TryComp(action, out CFProjectileDeliveryComponent? bolts) && bolts.IsVolley)
+            return CFCostIcon.Variable;
+
+        var own = OwnCostIcon(action, slot);
+        if (!TryComp(action, out CFModeChoiceComponent? choice))
+            return own;
+
+        // A mode that names no cost uses the action's own.
+        var seen = CFCostIcon.Auto;
+        foreach (var mode in choice.Modes)
+        {
+            var cost = mode.Actions > 0 ? FromCount(mode.Actions) : own;
+            if (seen != CFCostIcon.Auto && cost != seen)
+                return CFCostIcon.Variable;
+
+            seen = cost;
+        }
+
+        return seen == CFCostIcon.Auto ? own : seen;
+    }
+
+    private CFCostIcon OwnCostIcon(EntityUid action, CFRadialSlotComponent slot)
+    {
+        if (slot.Actions > 0)
+            return FromCount(slot.Actions);
+
+        if (slot.Group != CFRadialGroup.Spell)
+            return CFCostIcon.One;
+
+        if (!TryComp(action, out CFSpellComponent? spell) || !_prototypes.TryIndex(spell.Spell, out CFSpellPrototype? proto))
+            return CFCostIcon.Two;
+
+        return proto.ActionCost switch
+        {
+            CFSpellActionCost.One => CFCostIcon.One,
+            CFSpellActionCost.Three => CFCostIcon.Three,
+            CFSpellActionCost.Free => CFCostIcon.Free,
+            CFSpellActionCost.Reaction => CFCostIcon.Reaction,
+            CFSpellActionCost.Variable => CFCostIcon.Variable,
+            _ => CFCostIcon.Two,
+        };
+    }
+
+    private static CFCostIcon FromCount(int actions)
+    {
+        return actions switch
+        {
+            <= 1 => CFCostIcon.One,
+            2 => CFCostIcon.Two,
+            _ => CFCostIcon.Three,
+        };
     }
 
     [SubscribeLocalEvent]
@@ -324,7 +422,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnShotAttempt(Entity<CFActionPoolComponent> ent, ref ShotAttemptedEvent args)
     {
-        if (!CanAfford(ent.Comp, ShotCost(args.Used)))
+        if (!CanAfford(ent.Comp, ShotCost(args.Used, ent)))
         {
             args.Cancel();
             PopupEmpty(ent.Owner, ent.Comp);
@@ -342,12 +440,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
             return;
 
         pool.ThinkingUntil = TimeSpan.Zero;
-        TrySpend(args.User, pool, ShotCost(weapon));
-        if (TryComp(weapon, out CFRangedWeaponComponent? ranged) && ranged.ReloadPrepaid)
-        {
-            ranged.ReloadPrepaid = false;
-            Dirty(weapon, ranged);
-        }
+        TrySpend(args.User, pool, ShotCost(weapon, args.User));
 
         _stealth.RevealAfterShot(args.User);
     }
@@ -369,10 +462,16 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         _stealth.RevealAfterShot(ent);
     }
 
-    /// <summary>A shot is one Strike action plus the weapon's reload (crossbow 1, heavy crossbow 2).</summary>
-    private int ShotCost(EntityUid weapon)
+    /// <summary>
+    /// A shot is one Strike action. The reload is paid when the weapon is loaded (<see cref="CFReloadSystem"/>), except
+    /// by a monster whose <see cref="CFArrowSupplyComponent"/> nocks the next round at once: it pays the reload with the shot.
+    /// </summary>
+    private int ShotCost(EntityUid weapon, EntityUid user)
     {
-        return TryComp(weapon, out CFRangedWeaponComponent? ranged) && !ranged.ReloadPrepaid ? 1 + Math.Max(0, ranged.Reload) : 1;
+        if (!HasComp<CFArrowSupplyComponent>(user) || !TryComp(weapon, out CFRangedWeaponComponent? ranged))
+            return 1;
+
+        return 1 + Math.Max(0, ranged.Reload);
     }
 
     [SubscribeLocalEvent]
@@ -381,7 +480,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         if (!TryComp(args.User, out CFActionPoolComponent? pool))
             return;
 
-        var count = ActionCount(ent);
+        var count = ActionCount(ent, args.User);
         if (count <= 0 || CanAfford(pool, count))
             return;
 
@@ -395,7 +494,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         if (!_timing.IsFirstTimePredicted || !TryComp(args.Performer, out CFActionPoolComponent? pool))
             return;
 
-        TrySpend(args.Performer, pool, ActionCount(ent));
+        TrySpend(args.Performer, pool, ActionCount(ent, args.Performer));
         _stealth.Reveal(args.Performer);
     }
 

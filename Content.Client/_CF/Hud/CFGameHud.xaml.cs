@@ -36,9 +36,7 @@ public sealed partial class CFGameHud : UIWidget
         StatusPanelRight.SetSide(HandLocation.Right);
         StatusPanelLeft.SetSide(HandLocation.Left);
 
-        LeftPanel.PanelOverride = Dark();
-        BarPanel.PanelOverride = Dark();
-        PipPanel.PanelOverride = new StyleBoxFlat { BackgroundColor = new Color(12, 12, 16, 230) };
+        ApplyTheme();
         HpBar.Fill = new Color(176, 28, 32);
         TempBar.Fill = new Color(36, 96, 196);
 
@@ -115,13 +113,28 @@ public sealed partial class CFGameHud : UIWidget
         DeckClip.Openness = _openness;
     }
 
-    private static StyleBoxFlat Dark()
+    protected override void EnteredTree()
     {
-        return new StyleBoxFlat
-        {
-            BackgroundColor = new Color(32, 32, 38, 225),
-            BorderColor = new Color(96, 96, 104, 220),
-            BorderThickness = new Thickness(1),
-        };
+        base.EnteredTree();
+        CFHudPalette.Changed += ApplyTheme;
+        ApplyTheme();
+    }
+
+    protected override void ExitedTree()
+    {
+        base.ExitedTree();
+        CFHudPalette.Changed -= ApplyTheme;
+    }
+
+    /// <summary>
+    /// Takes the frame and backdrop colours of the UI theme again.
+    /// </summary>
+    private void ApplyTheme()
+    {
+        LeftPanel.PanelOverride = CFHudPalette.Frame();
+        BarPanel.PanelOverride = CFHudPalette.Frame();
+        PipPanel.PanelOverride = new StyleBoxFlat { BackgroundColor = CFHudPalette.Well };
+        Deck.ApplyTheme();
+        Status.ApplyTheme();
     }
 }

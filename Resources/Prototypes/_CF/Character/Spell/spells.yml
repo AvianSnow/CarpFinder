@@ -209,7 +209,7 @@
   id: TangleVine
   name: Tangle Vine
   rank: 0
-  traditions: [Primal]
+  traditions: [Arcane, Primal]
   traits: [Attack, Cantrip, Concentrate, Manipulate, Plant, Wood]
   actionCost: Two
   components: Somatic, verbal
@@ -1001,3 +1001,190 @@
   success: Unaffected.
   failure: Pushed 10 feet, or 20 with 2 actions.
   criticalFailure: Pushed 20 feet, or 40 with 2 actions, and then also prone with 1d6 bludgeoning.
+
+# Spells the iconic premade heroes cast, added on 10 December 2026.
+
+- type: cfSpell
+  id: CausticBlast
+  name: Caustic Blast
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Acid, Cantrip, Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  area: 5-foot burst
+  defense: Basic Reflex
+  summary: A glob of acid bursts, dealing 1d8 acid damage to each creature in the area.
+  criticalSuccess: No damage.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage, and 1 persistent acid damage.
+  heightened: The damage increases by 1d8 and the persistent damage by 1 at 3rd rank and every 2 ranks after.
+
+- type: cfSpell
+  id: DivineLance
+  name: Divine Lance
+  rank: 0
+  traditions: [Divine]
+  traits: [Attack, Cantrip, Concentrate, Manipulate, Sanctified, Spirit]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 60 feet
+  targets: 1 creature
+  defense: Spell attack
+  summary: A beam of divine energy deals 2d4 spirit damage on a hit, double on a critical hit.
+  heightened: The damage increases by 1d4 for each rank above 1st.
+
+- type: cfSpell
+  id: GougingClaw
+  name: Gouging Claw
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Attack, Cantrip, Concentrate, Manipulate, Morph]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 creature
+  defense: Spell attack
+  summary: Your limb becomes a claw. On a hit it deals 2d6 slashing or piercing damage, as you choose, and 2 persistent bleed damage. A critical hit doubles both.
+  heightened: The damage increases by 1d6 and the persistent bleed by 1 for each rank above 1st.
+
+- type: cfSpell
+  id: HauntingHymn
+  name: Haunting Hymn
+  rank: 0
+  traditions: [Divine, Occult]
+  traits: [Auditory, Cantrip, Concentrate, Manipulate, Sonic]
+  actionCost: Two
+  components: Somatic, verbal
+  area: 15-foot cone
+  defense: Basic Fortitude
+  summary: A dissonant note deals 1d8 sonic damage to each creature in the cone.
+  criticalSuccess: No damage.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage, and deafened for 1 minute.
+  heightened: The damage increases by 1d8 at 3rd rank and every 2 ranks after.
+
+- type: cfSpell
+  id: Spout
+  name: Spout
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Cantrip, Concentrate, Manipulate, Water]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  area: 5-foot square
+  defense: Basic Reflex
+  summary: Water bursts up from the ground, dealing 2d4 bludgeoning damage to the creature there.
+  criticalSuccess: No damage.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage, and off-guard for 6 seconds.
+  heightened: The damage increases by 1d4 for each rank above 1st.
+
+- type: cfSpell
+  id: RousingSplash
+  name: Rousing Splash
+  rank: 0
+  traditions: [Divine, Primal]
+  traits: [Cantrip, Concentrate, Manipulate, Water]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 60 feet
+  targets: 1 creature
+  duration: 1 minute
+  summary: Cold water wakes an ally up. It gains 1d4 temporary Hit Points and tries at once to end persistent acid and fire damage, with the easier DC of help.
+  heightened: The temporary Hit Points increase by 1d4 for each rank above 1st.
+
+- type: cfSpell
+  id: InfectiousEnthusiasm
+  name: Infectious Enthusiasm
+  rank: 0
+  traditions: [Arcane, Occult]
+  traits: [Cantrip, Concentrate, Emotion, Manipulate, Mental]
+  actionCost: One
+  components: Verbal
+  area: 30-foot emanation
+  duration: 6 seconds
+  summary: "Choose attack rolls, Will saves or skill checks: you and your allies within 30 feet gain a +1 status bonus to them. The rules give it to you and let an ally spend an action to share it; here every ally in reach gets it at once, and it covers every skill, where the rules name Charisma skills."
+  heightened: The bonus lasts longer at higher ranks (TBA).
+
+- type: cfSpell
+  id: DizzyingColors
+  name: Dizzying Colors
+  rank: 1
+  traditions: [Arcane, Occult]
+  traits: [Concentrate, Illusion, Incapacitation, Manipulate, Visual]
+  actionCost: Two
+  components: Somatic, verbal
+  area: 15-foot cone
+  defense: Will
+  summary: A flash of whirling colours dazes the creatures in the cone.
+  criticalSuccess: Unaffected.
+  success: Dazzled for 6 seconds.
+  failure: Stunned 1, blinded for 6 seconds and dazzled for 1 minute.
+  criticalFailure: Stunned for 6 seconds and blinded for 1 minute.
+
+- type: cfSpell
+  id: GrimTendrils
+  name: Grim Tendrils
+  rank: 1
+  traditions: [Arcane, Occult]
+  traits: [Concentrate, Manipulate, Void]
+  actionCost: Two
+  components: Somatic, verbal
+  area: 30-foot line
+  defense: Fortitude
+  summary: Tendrils of darkness deal 2d4 void damage to living creatures in the line, and 1 persistent bleed damage.
+  criticalSuccess: Unaffected.
+  success: Half damage and no bleed.
+  failure: Full damage and the bleed.
+  criticalFailure: Double damage and double bleed.
+  heightened: The damage increases by 2d4 and the persistent bleed by 1 for each rank above 1st.
+
+- type: cfSpell
+  id: RunicBody
+  name: Runic Body
+  rank: 1
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 willing creature
+  duration: 1 minute
+  summary: Glowing runes cover the creature. Its unarmed attacks count as +1 striking weapons, with a +1 item bonus to attack rolls and one more damage die.
+  heightened: Greater runes at higher ranks (TBA).
+
+- type: cfSpell
+  id: IllOmen
+  name: Ill Omen
+  rank: 1
+  traditions: [Occult]
+  traits: [Concentrate, Curse, Manipulate, Misfortune]
+  actionCost: One
+  components: Verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Will
+  summary: Bad luck follows the target.
+  criticalSuccess: Unaffected.
+  success: Unaffected.
+  failure: For 6 seconds, the target's next attack roll or skill check is rolled twice and the lower result used.
+  criticalFailure: For 6 seconds, every attack roll and skill check the target makes is rolled twice and the lower result used.
+
+- type: cfSpell
+  id: ProtectorTree
+  name: Protector Tree
+  rank: 1
+  traditions: [Primal]
+  traits: [Concentrate, Manipulate, Plant, Wood]
+  actionCost: Three
+  components: Material, somatic, verbal
+  range: 30 feet
+  duration: 1 minute
+  summary: "A tree with AC 10 and 10 Hit Points grows on a free square for 1 minute. It blocks the way and gives cover. TBA: taking Strikes meant for allies beside it."
+  heightened: The tree has 10 more Hit Points for each rank above 1st (TBA).

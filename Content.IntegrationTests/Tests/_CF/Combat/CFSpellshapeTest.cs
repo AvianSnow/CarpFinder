@@ -230,76 +230,102 @@ public sealed class CFSpellshapeTest : GameTest
     }
 
     [Test]
-    public async Task CastingUsesItUpAndPaysNormally()
+    public async Task ItStaysOnAndEachSpellCostsOneMore()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
-        var waiting = true;
-        float before = 0, after = 0;
-        await Server.WaitPost(() =>
+        await Server.WaitAssertion(() =>
         {
             var hero = Hero();
-            Use(hero, Grant(hero, Reach));
             var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
-            before = pool.Stamina;
+            var pools = SEntMan.System<CFActionPoolSystem>();
+            var reach = Grant(hero, Reach);
+            var cast = Grant(hero, Cast);
+            Assert.That(reach.Comp.AutoPopulate, Is.False, "It is a toggle button on the Spells tab, not a hotbar slot.");
+            Assert.That(SEntMan.GetComponent<CFRadialSlotComponent>(reach).Wheel, Is.False);
+            Assert.That(pools.CostIcon(cast, hero), Is.EqualTo(CFCostIcon.Two));
+
+            var start = pool.Stamina;
+            Use(hero, reach);
+            Assert.That(Waiting(hero));
+            Assert.That(pool.Stamina, Is.EqualTo(start), "Turning it on costs nothing.");
+            Assert.That(pools.CostIcon(cast, hero), Is.EqualTo(CFCostIcon.Three), "The spell's icon shows the extra action.");
+            Assert.That(pools.CostIcon(reach, hero), Is.Not.EqualTo(CFCostIcon.Three));
+
+            Use(hero, cast);
+            Assert.That(pool.Stamina, Is.EqualTo(start - 3f), "Two for the spell and one for Reach Spell.");
+            Assert.That(Waiting(hero), "It is still on for the next spell.");
+
+            pools.TrySpendActions(hero, 1);
+            Assert.That(Waiting(hero), "Another action does not end it.");
+
+            Shapes.TurnOff(hero);
+        });
+
+        await Pair.RunTicksSync(2);
+        await Server.WaitAssertion(() =>
+        {
+            var query = SEntMan.AllEntityQueryEnumerator<CFActiveSpellshapeComponent>();
+            Assert.That(query.MoveNext(out _, out _), Is.False, "Turned off.");
+        });
+    }
+
+    [Test]
+    public async Task UsingItAgainTurnsItOffAndAnotherReplacesIt()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Hero();
+            var reach = Grant(hero, Reach);
+            var widen = Grant(hero, "CFActWidenSpell");
+            Use(hero, reach);
+            Use(hero, widen);
+            Assert.That(Shapes.ActiveShape(hero)?.Id, Is.EqualTo("CFActWidenSpell"), "One at a time.");
+            SEntMan.System<SharedActionsSystem>().ClearCooldown(widen.Owner);
+            Use(hero, widen);
+        });
+
+        await Pair.RunTicksSync(2);
+        await Server.WaitAssertion(() => Assert.That(Waiting(hero), Is.False, "Used again, it is off."));
+    }
+
+    [Test]
+    public async Task ItDoesNotFadeWithTime()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            hero = Hero();
+            Use(hero, Grant(hero, Reach));
+        });
+
+        await Pair.RunSeconds(8f);
+        await Server.WaitAssertion(() => Assert.That(Waiting(hero)));
+    }
+
+    [Test]
+    public async Task ASpellshapeThatWorksOnceTurnsOffAfterItsSpell()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
+        float start = 0f, after = 0f;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Hero();
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            start = pool.Stamina;
+            Use(hero, Grant(hero, "CFActGraspingSpiritsSpell"));
             Use(hero, Grant(hero, Cast));
-            waiting = Waiting(hero);
             after = pool.Stamina;
         });
 
-        Assert.Multiple(() =>
-        {
-            Assert.That(waiting, Is.False);
-            Assert.That(after, Is.EqualTo(before - 2f));
-        });
-    }
-
-    [Test]
-    public async Task AnyOtherActionLosesIt()
-    {
-        _map = await CFDevMap.Load(Pair, Footprint);
-        EntityUid hero = default;
-        await Server.WaitPost(() =>
-        {
-            hero = Hero();
-            Use(hero, Grant(hero, Reach));
-        });
-
         await Pair.RunTicksSync(2);
-
-        var stillThere = false;
-        await Server.WaitPost(() =>
+        await Server.WaitAssertion(() =>
         {
-            stillThere = Waiting(hero);
-            SEntMan.System<CFActionPoolSystem>().TrySpendActions(hero, 1);
+            Assert.That(after, Is.EqualTo(start - 3f), "Its one spell still pays the extra action.");
+            Assert.That(Waiting(hero), Is.False);
         });
-
-        await Pair.RunTicksSync(2);
-
-        var after = true;
-        await Server.WaitPost(() => after = Waiting(hero));
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(stillThere, Is.True);
-            Assert.That(after, Is.False);
-        });
-    }
-
-    [Test]
-    public async Task ItFadesAfterARound()
-    {
-        _map = await CFDevMap.Load(Pair, Footprint);
-        EntityUid hero = default;
-        await Server.WaitPost(() =>
-        {
-            hero = Hero();
-            Use(hero, Grant(hero, Reach));
-        });
-
-        await Pair.RunSeconds(6.5f);
-
-        var after = true;
-        await Server.WaitPost(() => after = Waiting(hero));
-        Assert.That(after, Is.False);
     }
 }

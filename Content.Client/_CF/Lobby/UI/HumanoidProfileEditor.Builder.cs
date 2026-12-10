@@ -19,12 +19,13 @@ namespace Content.Client.Lobby.UI;
 public sealed partial class HumanoidProfileEditor
 {
     private const int DetailsTab = 0;
-    private const int ShopTabIndex = 1;
-    private const int WeaponsTabIndex = 2;
-    private const int DefenseTabIndex = 3;
-    private const int GearTabIndex = 4;
-    private const int SpellsTabIndex = 5;
-    private const int PetTabIndex = 6;
+    private const int BodyTabIndex = 1;
+    private const int ShopTabIndex = 2;
+    private const int WeaponsTabIndex = 3;
+    private const int DefenseTabIndex = 4;
+    private const int GearTabIndex = 5;
+    private const int SpellsTabIndex = 6;
+    private const int PetTabIndex = 7;
 
     private enum BuilderSelection
     {
@@ -33,7 +34,6 @@ public sealed partial class HumanoidProfileEditor
         Class,
         Job,
         Heritage,
-        Sprite,
         AncestryFeat,
         ClassFeat,
         ClassFeatLevel2,
@@ -112,7 +112,7 @@ public sealed partial class HumanoidProfileEditor
         Level4FeatSlot.OnPressed += _ => ShowClassFeatSelection(4);
         AncestryFeatSlot.OnPressed += _ => ShowAncestryFeatSelection(1);
         Level5FeatSlot.OnPressed += _ => ShowAncestryFeatSelection(5);
-        SpriteSlot.OnPressed += _ => ShowSpriteSelection();
+        SpriteSlot.OnPressed += _ => ShowBodyTab();
         DeitySlot.OnPressed += _ => ShowDeitySelection();
 
         SkillView.OnClosed += ClosePicker;
@@ -132,7 +132,8 @@ public sealed partial class HumanoidProfileEditor
         Level5SkillIncreaseSlot.OnPressed += _ => ShowSkillIncrease(5);
         Level5BoostsSlot.OnPressed += _ => ShowLevelBoosts();
 
-        TabContainer.SetTabTitle(DetailsTab, Loc.GetString("cf-character-builder-details-tab"));
+        TabContainer.SetTabTitle(DetailsTab, Loc.GetString("cf-editor-appearance-tab"));
+        TabContainer.SetTabTitle(BodyTabIndex, Loc.GetString("cf-editor-body-tab"));
         TabContainer.SetTabTitle(ShopTabIndex, Loc.GetString("cf-character-builder-shop-tab"));
         TabContainer.SetTabTitle(WeaponsTabIndex, Loc.GetString("cf-character-builder-weapons-tab"));
         TabContainer.SetTabTitle(DefenseTabIndex, Loc.GetString("cf-character-builder-defense-tab"));
@@ -156,7 +157,21 @@ public sealed partial class HumanoidProfileEditor
         LevelsHeading.Visible = _setupAccepted;
         LevelsScroll.Visible = _setupAccepted;
         if (!SelectionView.Visible && !BoostView.Visible && !SkillView.Visible && !JobPane.Visible)
-            EditorPane.Visible = _setupAccepted;
+            EditorPane.Visible = true;
+
+        // Before Accept only the Appearance and Body tabs show, so a new player can name the character and pick a body.
+        for (var tab = ShopTabIndex; tab < TabContainer.ChildCount; tab++)
+        {
+            if (tab != PetTabIndex)
+                TabContainer.SetTabVisible(tab, _setupAccepted);
+        }
+
+        ApplyPetTab();
+        if (!_setupAccepted && TabContainer.CurrentTab >= ShopTabIndex)
+            TabContainer.CurrentTab = DetailsTab;
+
+        // The tab buttons are only laid out again on a measure, which hiding or showing a tab does not ask for.
+        TabContainer.InvalidateMeasure();
     }
 
     private void AcceptCharacter()
@@ -198,6 +213,9 @@ public sealed partial class HumanoidProfileEditor
         Profile = Profile.WithCFBuild(build);
         SetDirty();
         UpdateBuilderSummary();
+        // A heritage can change the size and the body sprites on offer.
+        UpdateSizeControls();
+        RefreshBodySprites();
     }
 
     private void AcceptPicker()
@@ -347,7 +365,7 @@ public sealed partial class HumanoidProfileEditor
         OpenSkillView();
     }
 
-    private void ClosePicker()
+    internal void ClosePicker()
     {
         _pickerOpen = false;
         _pendingId = null;
@@ -355,7 +373,7 @@ public sealed partial class HumanoidProfileEditor
         BoostView.Visible = false;
         SkillView.Visible = false;
         JobPane.Visible = false;
-        EditorPane.Visible = _setupAccepted;
+        EditorPane.Visible = true;
         AncestryButton.Pressed = false;
         BackgroundButton.Pressed = false;
         ClassButton.Pressed = false;
@@ -399,7 +417,7 @@ public sealed partial class HumanoidProfileEditor
         _pickerOpen = true;
     }
 
-    private void ShowJobSelection()
+    internal void ShowJobSelection()
     {
         _selection = BuilderSelection.Job;
         _pickerOpen = false;
@@ -450,9 +468,6 @@ public sealed partial class HumanoidProfileEditor
                 SetBuild(build);
                 break;
             }
-            case BuilderSelection.Sprite:
-                SetSpecies(id);
-                break;
             case BuilderSelection.Background:
             {
                 var next = CurrentBuild();
@@ -571,7 +586,7 @@ public sealed partial class HumanoidProfileEditor
         }
     }
 
-    private void ShowAncestrySelection()
+    internal void ShowAncestrySelection()
     {
         _selection = BuilderSelection.Ancestry;
         _prdUrl = AncestryPrd;
@@ -629,7 +644,7 @@ public sealed partial class HumanoidProfileEditor
         OpenPicker();
     }
 
-    private void ShowBackgroundSelection()
+    internal void ShowBackgroundSelection()
     {
         _selection = BuilderSelection.Background;
         _prdUrl = BackgroundPrd;
@@ -658,7 +673,7 @@ public sealed partial class HumanoidProfileEditor
         OpenPicker();
     }
 
-    private void ShowClassSelection()
+    internal void ShowClassSelection()
     {
         _selection = BuilderSelection.Class;
         _prdUrl = ClassPrd;
@@ -729,7 +744,7 @@ public sealed partial class HumanoidProfileEditor
         return build;
     }
 
-    private void ShowAncestryFeatSelection(int maxLevel)
+    internal void ShowAncestryFeatSelection(int maxLevel)
     {
         if (Profile == null)
             return;
@@ -781,7 +796,7 @@ public sealed partial class HumanoidProfileEditor
         OpenPicker();
     }
 
-    private void ShowClassFeatSelection(int maxLevel)
+    internal void ShowClassFeatSelection(int maxLevel)
     {
         if (Profile == null)
             return;
@@ -1036,7 +1051,7 @@ public sealed partial class HumanoidProfileEditor
         OpenBoostView();
     }
 
-    private void ShowHeritageSelection()
+    internal void ShowHeritageSelection()
     {
         if (Profile == null)
             return;
@@ -1189,7 +1204,7 @@ public sealed partial class HumanoidProfileEditor
         OpenPicker();
     }
 
-    private void ShowDeitySelection()
+    internal void ShowDeitySelection()
     {
         if (Profile == null)
             return;
@@ -1235,69 +1250,6 @@ public sealed partial class HumanoidProfileEditor
         return Loc.GetString("cf-character-builder-choice-trained", ("skills", string.Join(", ", names)));
     }
 
-    private void ShowSpriteSelection()
-    {
-        if (Profile == null)
-            return;
-
-        _selection = BuilderSelection.Sprite;
-        _prdUrl = AncestryPrd;
-        AncestryButton.Pressed = false;
-        BackgroundButton.Pressed = false;
-        ClassButton.Pressed = false;
-        JobButton.Pressed = false;
-        HeritageSlot.Pressed = false;
-        SpriteSlot.Pressed = true;
-        AncestryFeatSlot.Pressed = false;
-        ClassFeatSlot.Pressed = false;
-        Level2FeatSlot.Pressed = false;
-        Level4FeatSlot.Pressed = false;
-        Level5FeatSlot.Pressed = false;
-
-        var ancestry = CFAttributeMath.FindAncestry(_prototypeManager, Profile.Species);
-        var selected = Profile.Species.Id;
-        _pendingId = selected;
-        var options = new List<Pf2eListEntry>();
-
-        if (ancestry != null)
-        {
-            var defaultName = ancestry.Species.Id is "Human" or "Dwarf"
-                ? Loc.GetString(_prototypeManager.Index<SpeciesPrototype>(ancestry.Species).Name)
-                : Loc.GetString("cf-sprite-humanoid");
-            options.Add(new Pf2eListEntry
-            {
-                Id = ancestry.Species,
-                Name = defaultName,
-                Rarity = CFRarity.Common,
-                Traits = Loc.GetString(ancestry.Name),
-                Description = WithSpriteCredits(Loc.GetString("cf-sprite-humanoid-desc"), "Mobs/Species/Human/parts.rsi"),
-            });
-
-            var heritageId = Profile.CFBuild.Heritage?.Id;
-            foreach (var sprite in ancestry.Sprites.OrderBy(sprite => Loc.GetString(sprite.Name), StringComparer.CurrentCultureIgnoreCase))
-            {
-                if (sprite.Heritage is { } required && required.Id != heritageId)
-                    continue;
-
-                options.Add(new Pf2eListEntry
-                {
-                    Id = sprite.Species,
-                    Name = Loc.GetString(sprite.Name),
-                    Rarity = CFRarity.Common,
-                    Traits = Loc.GetString(ancestry.Name),
-                    Description = WithSpriteCredits(Loc.GetString(sprite.Description), sprite.Parts),
-                });
-            }
-        }
-
-        SelectionView.Show(
-            Loc.GetString("cf-character-builder-title-sprite"),
-            Loc.GetString("cf-character-builder-filter-all-sprites"),
-            options,
-            selected);
-        OpenPicker();
-    }
-
     /// <summary>Appends the parts RSI license and copyright so the picker shows who drew the sprite.</summary>
     private string WithSpriteCredits(string description, string? rsiPath)
     {
@@ -1341,7 +1293,7 @@ public sealed partial class HumanoidProfileEditor
         return null;
     }
 
-    private void ShowBoostAssignment()
+    internal void ShowBoostAssignment()
     {
         if (Profile == null)
             return;
@@ -1510,7 +1462,7 @@ public sealed partial class HumanoidProfileEditor
         SetBuild(build);
     }
 
-    private void ShowSkillTraining()
+    internal void ShowSkillTraining()
     {
         _skillMode = SkillAssignMode.Background;
         var build = CurrentBuild();
@@ -1564,7 +1516,7 @@ public sealed partial class HumanoidProfileEditor
         OpenSkillView();
     }
 
-    private void ShowLanguages()
+    internal void ShowLanguages()
     {
         if (Profile == null)
             return;
@@ -1662,7 +1614,7 @@ public sealed partial class HumanoidProfileEditor
                + (CFLanguageRules.LevelFiveLanguage(modifiers, build.AbilityBoostsLevel5) ? 1 : 0);
     }
 
-    private void ShowClassSkill()
+    internal void ShowClassSkill()
     {
         _skillMode = SkillAssignMode.Class;
         var build = CurrentBuild();
@@ -1915,10 +1867,12 @@ public sealed partial class HumanoidProfileEditor
             var spriteMatch = spriteAncestry?.Sprites.FirstOrDefault(sprite => sprite.Species == Profile.Species);
             if (spriteMatch != null)
                 spriteName = Loc.GetString(spriteMatch.Name);
+            else if (spriteAncestry?.BodyName is { } bodyName)
+                spriteName = Loc.GetString(bodyName);
             else if (Profile.Species.Id is "Human" or "Dwarf")
                 spriteName = ancestry;
         }
-        SpriteSlot.Text = Loc.GetString("cf-character-builder-sprite-selected", ("name", spriteName));
+        SpriteSlot.Text = Loc.GetString("cf-character-builder-body-selected", ("name", spriteName));
 
         var boostComplete = IsBoostAssignmentComplete(build);
         SetAbilitiesButton.Text = boostComplete
@@ -2052,10 +2006,11 @@ public sealed partial class HumanoidProfileEditor
 
     private void ApplyPetTab()
     {
-        var show = PetTab.Rebuild(Profile, _prototypeManager, SetBuild);
+        var show = PetTab.Rebuild(Profile, _prototypeManager, SetBuild) && _setupAccepted;
         TabContainer.SetTabVisible(PetTab, show);
         if (!show && TabContainer.CurrentTab == PetTabIndex)
             TabContainer.CurrentTab = DetailsTab;
+        TabContainer.InvalidateMeasure();
     }
 
     private static string SaveLine(string saveLoc, bool trained, int bonus)

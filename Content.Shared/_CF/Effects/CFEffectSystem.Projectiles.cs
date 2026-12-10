@@ -95,6 +95,7 @@ public sealed partial class CFEffectSystem
         if (!Exists(homing.Target) || !Exists(homing.Source))
             return;
 
+        _vfx.Impact(homing.Source, homing.Target);
         if (CanTarget(homing.Source, homing.User, homing.Target))
             ResolveTarget(homing.Source, homing.User, homing.Target);
     }

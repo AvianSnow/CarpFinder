@@ -5,9 +5,9 @@
   description: Spell attack, 3d6 bludgeoning, and a push on a hit.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/1.rsi
     layers:
-    - state: spell_default
+    - state: hydraulicpush
   - type: CFRadialSlot
     group: Spell
     spellRank: 1
@@ -38,3 +38,9 @@
       spreadSeconds: 0
   - type: CFHeighten
     baseRank: 1
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/Fluids/watersplash.ogg
+      params:
+        volume: -4
+        variation: 0.1

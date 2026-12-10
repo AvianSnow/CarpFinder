@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Effects.Areas;
 using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -22,6 +23,7 @@ public sealed partial class CFBreathGasSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFAreaFillSystem _fills = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
 
     /// <summary>How many thicknesses a tile of cloud is drawn in.</summary>
     public const int Levels = 6;
@@ -89,6 +91,29 @@ public sealed partial class CFBreathGasSystem : EntitySystem
         var uid = Spawn();
         AddComp(uid, cloud);
         return true;
+    }
+
+    /// <summary>
+    /// Blows the gas off every tile within <paramref name="feet"/> of a point (Wing-Beat Gust). Gas from tiles further
+    /// out still spreads back in, as it would.
+    /// </summary>
+    public void Disperse(MapCoordinates at, float feet)
+    {
+        var tiles = feet / CFAreaGrid.FeetPerTile;
+        var query = EntityQueryEnumerator<CFBreathCloudComponent>();
+        while (query.MoveNext(out var cloud))
+        {
+            if (!TryComp(cloud.Grid, out MapGridComponent? grid) || Transform(cloud.Grid).MapID != at.MapId)
+                continue;
+
+            var centre = _maps.WorldToTile(cloud.Grid, grid, at.Position);
+            for (var i = 0; i < cloud.Tiles.Count; i++)
+            {
+                var tile = cloud.Tiles[i];
+                if (Math.Max(Math.Abs(tile.X - centre.X), Math.Abs(tile.Y - centre.Y)) <= tiles)
+                    cloud.Gas[i] = 0f;
+            }
+        }
     }
 
     public override void Update(float frameTime)

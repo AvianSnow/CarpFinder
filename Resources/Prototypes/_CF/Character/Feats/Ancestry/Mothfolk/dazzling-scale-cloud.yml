@@ -1,0 +1,15 @@
+# CarpFinder: homebrew mothfolk ancestry feat, made for CarpFinder's players. See Character/Ancestry/mothfolk.yml.
+- type: cfFeat
+  id: CFDazzlingScaleCloud
+  name: cf-feat-dazzling-scale-cloud
+  description: cf-feat-dazzling-scale-cloud-desc
+  ancestry: Mothfolk
+  level: 5
+  traits:
+    - "Concentrate"
+    - "Manipulate"
+    - "Mothfolk"
+  action: Action
+  grants:
+    - !type:CFGrantAction
+      action: CFActDazzlingScaleCloud

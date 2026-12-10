@@ -39,6 +39,8 @@
   description: "A young moth companion. Echolocation cannot detect it."
   suffix: Companion
   components:
+  - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
+    templateId: CFPet
   - type: NpcFactionMember
     factions:
     - Passive

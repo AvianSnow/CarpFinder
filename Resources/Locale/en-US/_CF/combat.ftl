@@ -28,6 +28,7 @@ cf-material-hazard = Simple hazard
 cf-material-dungeon-core = Dungeon core crystal
 cf-material-thin-glass = Thin Wood / Glass
 cf-material-wood = Wood / Leather
+cf-material-protector-tree = Living wood
 cf-material-stone = Stone
 cf-material-iron-steel = Iron or Steel
 cf-material-structure = Structure (Stone / Metal)
@@ -56,6 +57,7 @@ cf-cond-fleeing = Fleeing
 cf-cond-restrained = Restrained
 cf-cond-slowed = Slowed
 cf-cond-quickened = Quickened
+cf-cond-misfortune = Ill omen: the next roll goes badly
 cf-cond-cannot-cast = You cannot cast like this.
 cf-cond-immune = Immune
 cf-cond-blinded = Blinded
@@ -135,8 +137,12 @@ cf-reaction-name-youre-next = You're Next
 cf-reaction-scars-of-steel = Scars of Steel
 cf-reaction-guardians-deflection = Guardian's Deflection
 cf-reaction-step = You Step clear.
-cf-spellshape-ready = { $name } is ready for your next spell.
-cf-spellshape-lost = Your spellshape fades.
+cf-spellshape-on = { $actions ->
+    [0] { $name } is on.
+    [1] { $name } is on. Your spells cost 1 more action.
+   *[other] { $name } is on. Your spells cost { $actions } more actions.
+}
+cf-spellshape-off = { $name } is off.
 cf-strike-action-needs-prey = That is not the creature you are hunting.
 cf-strike-action-needs-prone = The target has to be prone.
 cf-strike-action-needs-panache = You need panache for that.
@@ -223,6 +229,10 @@ cf-damage-mode-changed = Now dealing {$type}.
 cf-damage-mode-examine = It is set to deal {$type} damage.
 cf-reload-no-weapon = You are not holding anything to load.
 cf-reload-no-ammo = You have no ammunition for that.
+cf-reload-verb = { $actions ->
+    [one] Reload (1 action)
+   *[other] Reload ({ $actions } actions)
+}
 cf-strike-action-needs-ignored-taunt = That enemy has not ignored your Taunt.
 cf-strike-action-needs-ranged = You need a ranged weapon in hand.
 cf-strike-action-needs-ammo = Your weapon is not loaded.
@@ -256,6 +266,8 @@ cf-stance-leave = You leave your stance.
 cf-stance-too-soon = You changed stance too recently.
 cf-stance-needs-unarmored = You cannot do that in armor.
 cf-act-needs-armor = You need to be wearing medium or heavy armor.
+cf-act-needs-light-load = Not in heavy armor or while encumbered.
+cf-act-wing-gust-popup = Your wings snap a gust of wind.
 cf-stance-needs-ranged = You need a ranged weapon in hand.
 cf-stance-needs-melee = You need a melee weapon in hand.
 cf-stance-needs-free-hand = You need a hand free.

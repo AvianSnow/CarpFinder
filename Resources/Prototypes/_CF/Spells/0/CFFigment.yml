@@ -5,9 +5,9 @@
   description: You conjure the image of a random item at a spot you can see. It vanishes if anyone tries to take it, and fades after a minute.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - state: spell_default
+    - state: figment
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

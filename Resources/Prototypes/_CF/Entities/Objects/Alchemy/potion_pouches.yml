@@ -1,0 +1,103 @@
+# Padded pouches that hold potions and elixirs and nothing else. Each is Small, so it fits in a pocket beside the wallet,
+# and can also be worn on the belt. CP14's potion pouch sprite.
+# Prices are ours: Player Core's belt pouch (4 cp, 4 light items) and bandolier (1 sp, 8 items), a little more for the
+# padding that keeps glass whole.
+
+- type: entity
+  parent: BaseStorageItem
+  id: CFBasePotionPouch
+  abstract: true
+  name: potion pouch
+  description: A padded pouch with a loop for each vial. It holds potions and elixirs, and nothing else.
+  components:
+  - type: Sprite
+    sprite: /Textures/_CP14/Clothing/Belt/potions_pouch.rsi
+    layers:
+    - state: icon
+    - map: [ "enum.StorageContainerVisualLayers.Fill" ]
+      visible: false
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: /Textures/_CP14/Clothing/Belt/potions_pouch.rsi
+    slots: [ belt ]
+    quickEquip: false
+    equipSound:
+      path: /Audio/Items/belt_equip.ogg
+  - type: Storage
+    maxItemSize: Tiny
+    quickInsert: true
+    areaInsert: false
+    storageOpenSound:
+      collection: storageRustle
+    storageInsertSound:
+      collection: storageRustle
+    # Every potion and elixir has CFDrinkEffects, except the healing potion, which has the Potion tag.
+    whitelist:
+      components:
+      - CFDrinkEffects
+      tags:
+      - CFPotion
+  - type: Appearance
+  - type: StorageContainerVisuals
+    maxFillLevels: 2
+    fillBaseName: fill-
+  - type: Dumpable
+  - type: CFItem
+    level: 0
+
+- type: entity
+  parent: CFBasePotionPouch
+  id: CFPotionPouchTiny
+  name: tiny potion pouch
+  description: A padded pouch with four loops for vials. It holds potions and elixirs, and nothing else.
+  components:
+  - type: Storage
+    grid:
+    - 0,0,1,1
+  - type: CFBulk
+    bulk: 0
+  - type: CFItemPrice
+    copper: 5
+
+- type: entity
+  parent: CFBasePotionPouch
+  id: CFPotionPouchSmall
+  name: small potion pouch
+  description: A padded pouch with six loops for vials. It holds potions and elixirs, and nothing else.
+  components:
+  - type: Storage
+    grid:
+    - 0,0,2,1
+  - type: CFBulk
+    bulk: 0
+  - type: CFItemPrice
+    copper: 8
+
+- type: entity
+  parent: CFBasePotionPouch
+  id: CFPotionPouchMedium
+  name: medium potion pouch
+  description: A padded pouch with eight loops for vials. It holds potions and elixirs, and nothing else.
+  components:
+  - type: Storage
+    grid:
+    - 0,0,3,1
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItemPrice
+    copper: 10 # 1 sp
+
+- type: entity
+  parent: CFBasePotionPouch
+  id: CFPotionPouchLarge
+  name: large potion pouch
+  description: A padded pouch with ten loops for vials. It holds potions and elixirs, and nothing else.
+  components:
+  - type: Storage
+    grid:
+    - 0,0,4,1
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItemPrice
+    copper: 15 # 1 sp 5 cp

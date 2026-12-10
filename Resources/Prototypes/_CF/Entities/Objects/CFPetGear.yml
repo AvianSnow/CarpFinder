@@ -1,30 +1,54 @@
-# Items placed beside a character who chose them on the pet sheet.
+# Gear chosen on the pet sheet. What the pet can wear is put on it when it spawns, and the rest is left beside its
+# master (CFCharacterSpawnSystem.SpawnCompanion).
 
+# Saddlebags go on a pet's back (the CFPet inventory template), two bags either side. Anyone who could not harm the pet
+# opens them from its right-click menu (CFSaddlebagsSystem). PetOnly keeps them off a person's back.
 - type: entity
-  parent: BaseItem
+  parent: ClothingBackpack
   id: CFPetSaddlebagsItem
   name: saddlebags
   description: A pair of bags a companion can carry.
   components:
   - type: Sprite
-    sprite: Clothing/Back/Backpacks/backpack.rsi
+    sprite: Clothing/Back/Specific/petbag.rsi
     state: icon
-  - type: Item
-    size: Normal
-    sprite: Clothing/Back/Backpacks/backpack.rsi
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - back
+  - type: Storage
+    grid:
+    - 1,0,2,0
+    - 0,1,2,3
+    - 6,0,7,0
+    - 6,1,8,3
+    maxItemSize: Normal
+  - type: CFSaddlebags
+  - type: Tag
+    tags:
+    - CFPetWearable
+    - PetOnly
 
+# Worn on a pet's neck. The worn sprite is the corgi collar, drawn for a dog's body.
 - type: entity
-  parent: BaseItem
+  parent: ClothingNeckBase
   id: CFPetCollarItem
   name: collar
   description: A fitted collar with a name plate.
   components:
   - type: Sprite
-    sprite: Clothing/Neck/Ties/redtie.rsi
-    state: icon
+    sprite: _Starlight/Objects/Devices/dog_collar.rsi
+    state: pda
   - type: Item
     size: Tiny
-    sprite: Clothing/Neck/Ties/redtie.rsi
+  - type: Clothing
+    sprite: _Starlight/Objects/Devices/dog_collar.rsi
+    clothingVisuals:
+      neck:
+      - state: equipped-BELT
+  - type: Tag
+    tags:
+    - CFPetWearable
 
 - type: entity
   parent: BaseItem

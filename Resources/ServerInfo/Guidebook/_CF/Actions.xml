@@ -61,6 +61,7 @@ These have no button. Change the keys under Options, Controls, CarpFinder.
 - [bold]Buckle into a bed, then click the Sleep icon on the right of the screen, under the temperature and pressure icons:[/bold] a long rest. It restores your Hit Points, spell slots and focus points. While you sleep the icon is Wake: click it to get up.
 - [bold]Click the Look up icon on the right of the screen:[/bold] when there is a level above you, it shows that level wherever its floor is open. Click it again to look back down.
 - [bold]Examine a creature, then the information icon:[/bold] Recall Knowledge. You get one try per creature.
+- [bold]Examine a magic item, then the Identify Magic icon:[/bold] 3 actions and a secret Arcana, Nature, Occultism or Religion check, if you are trained in one. Until you do, an uncommon or rare magic item hides its description, and no magic item shows what it heals or its runes. A failure waits for a long rest.
 
 ## Feats that use these controls
 - [bold]Double Slice, Twin Feint:[/bold] right-click one creature with a melee weapon in each hand. 2 actions.
@@ -73,6 +74,9 @@ These have no button. Change the keys under Options, Controls, CarpFinder.
 
 ## Languages
 Press the speech bubble button on the top bar to open the language menu, and choose the language you speak. You always read your own words. Anyone else who does not know the language hears nonsense, and the same word always sounds the same. Your ancestry teaches you some languages, and each point of Intelligence adds one more.
+
+## Parties
+Press the party button on the top bar, beside the speech bubble, to open the party menu. Members of a party cannot hurt each other and share experience. Anyone outside it can be hurt. Every Adventurer starts in the Adventurers party. Type a name beside New party and press Create to start a party of your own: you leave the one you were in, nobody comes with you, and you lead the new one. Its leader invites by typing a character's name and pressing Invite: they are asked, and join when they accept in their own party menu. Only the leader removes a member, and anyone can leave. Nobody is removed from the Adventurers party, and anyone in it can invite someone back.
 
 ## Still on the wheel
 Spells, Leap, Rage, Flurry of Blows, Spellstrike, Sudden Charge, and Point-Blank Stance.

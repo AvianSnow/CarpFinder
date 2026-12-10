@@ -23,18 +23,49 @@ public sealed partial class SpellSelectionPopup : DefaultWindow
     private readonly int? _rank;
     private readonly IPrototypeManager _prototypes;
     private readonly List<CFSpellPrototype> _spells = new();
+    private readonly HashSet<string>? _only;
     private CFSpellTradition _tradition;
     private string? _selectedId;
     private bool _suppress;
     private ButtonGroup _listGroup = new();
 
     public SpellSelectionPopup(int? rank, CFSpellTradition tradition, IPrototypeManager prototypes, string? selectedId)
+        : this(rank, new[] { tradition }, prototypes, selectedId)
+    {
+    }
+
+    /// <param name="traditions">The tabs that can be chosen. Empty means all four.</param>
+    /// <param name="only">When set, only these spells are listed, whatever their rank: the caller has already picked them.</param>
+    public SpellSelectionPopup(
+        int? rank,
+        IReadOnlyList<CFSpellTradition> traditions,
+        IPrototypeManager prototypes,
+        string? selectedId,
+        IReadOnlyCollection<string>? only = null)
     {
         RobustXamlLoader.Load(this);
         _rank = rank;
-        _tradition = tradition;
         _prototypes = prototypes;
         _selectedId = selectedId;
+        _only = only?.ToHashSet();
+
+        var open = traditions.Count > 0
+            ? traditions.ToList()
+            : new List<CFSpellTradition> { CFSpellTradition.Arcane, CFSpellTradition.Divine, CFSpellTradition.Occult, CFSpellTradition.Primal };
+        var tradition = open[0];
+        if (selectedId != null && prototypes.TryIndex<CFSpellPrototype>(selectedId, out var current))
+        {
+            foreach (var candidate in open)
+            {
+                if (current.HasTradition(candidate))
+                {
+                    tradition = candidate;
+                    break;
+                }
+            }
+        }
+
+        _tradition = tradition;
 
         Title = rank switch
         {
@@ -71,17 +102,17 @@ public sealed partial class SpellSelectionPopup : DefaultWindow
         PressTradition(tradition);
         _suppress = false;
 
-        // A character only casts from its own tradition, so the other tabs are shown but cannot be chosen.
-        TabArcane.Disabled = tradition != CFSpellTradition.Arcane;
-        TabDivine.Disabled = tradition != CFSpellTradition.Divine;
-        TabOccult.Disabled = tradition != CFSpellTradition.Occult;
-        TabPrimal.Disabled = tradition != CFSpellTradition.Primal;
+        // A character only casts from its own traditions, so the other tabs are shown but cannot be chosen.
+        TabArcane.Disabled = !open.Contains(CFSpellTradition.Arcane);
+        TabDivine.Disabled = !open.Contains(CFSpellTradition.Divine);
+        TabOccult.Disabled = !open.Contains(CFSpellTradition.Occult);
+        TabPrimal.Disabled = !open.Contains(CFSpellTradition.Primal);
         RebuildList();
     }
 
     private void SetTradition(CFSpellTradition tradition)
     {
-        if (_suppress || tradition != _tradition)
+        if (_suppress || tradition == _tradition)
             return;
 
         _tradition = tradition;
@@ -156,6 +187,9 @@ public sealed partial class SpellSelectionPopup : DefaultWindow
     {
         if (!spell.HasTradition(_tradition))
             return false;
+
+        if (_only != null)
+            return _only.Contains(spell.ID);
 
         if (_rank is null or CFSpellSlots.BonusRank)
             return true;

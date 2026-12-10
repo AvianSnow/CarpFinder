@@ -7,6 +7,7 @@ using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
 using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
+using Content.Shared.Examine;
 using Content.Shared.Inventory;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
@@ -244,6 +245,34 @@ public sealed class CFItemRulesTest : GameTest
             shields.Block(mob, shield, 12);
             Assert.That(shield.Comp.CurrentHp, Is.EqualTo(6));
             Assert.That(shield.Comp.Broken, "At or below Broken Threshold 10.");
+        });
+    }
+
+    [Test]
+    public async Task ArmorAndShieldsShowTheirNumbersAndTheExaminersProficiency()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var examine = SEntMan.System<ExamineSystemShared>();
+            var mob = Human();
+
+            var plate = SEntMan.SpawnAttachedTo("CFItemTestFullPlate", _map.Local(0, 0));
+            var text = examine.GetExamineText(plate, mob).ToMarkup();
+            Assert.That(text, Does.Contain("AC: [color=white]+6[/color]"));
+            Assert.That(text, Does.Contain("Speed [color=orange]-10 feet[/color]"));
+            Assert.That(text, Does.Contain("Strength [color=white]+4[/color]"));
+            Assert.That(text, Does.Contain("Heavy armor: [color=red]Untrained[/color]"), "No class gives heavy armor.");
+
+            var item = SEntMan.SpawnAttachedTo("CFSteelShield", _map.Local(0, 0));
+            text = examine.GetExamineText(item, mob).ToMarkup();
+            Assert.That(text, Does.Contain("Shield: +2 AC"));
+            Assert.That(text, Does.Contain("Shield Block: [color=red]Not known[/color]"));
+
+            SEntMan.EnsureComponent<CFCombatOptionsComponent>(mob).ShieldBlock = true;
+            text = examine.GetExamineText(item, mob).ToMarkup();
+            Assert.That(text, Does.Contain("Shield Block: [color=white]Known[/color]"));
+            Assert.That(text, Does.Not.Contain("your level"), "The untrained note is one word now.");
         });
     }
 

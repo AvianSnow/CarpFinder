@@ -41,6 +41,8 @@ cf-levelup-bonus-skill-increase = Extra skill increase
 cf-levelup-boosts = Ability boosts
 cf-levelup-boosts-pick = Ability boosts (pick { $count })
 cf-levelup-language = Language
+cf-levelup-option-cantrip = { $source }: cantrip
+cf-levelup-option-spell = { $source }: rank { $rank } spell
 
 # The character sheet's Daily tab.
 cf-sheet-daily-tab = Daily

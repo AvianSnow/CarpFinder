@@ -200,7 +200,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int seed)
     {
         var facing = axis ?? (approach is { } toward ? Cardinal(position - toward) : new Vector2i(0, 1));
-        var (shape, stamps) = await Shape(site, grid, position, facing, seed);
+        var (shape, stamps) = await Shape(site, grid, position, facing, approach, exit, seed);
         if (TerminatingOrDeleted(grid))
             return null;
 
@@ -233,20 +233,21 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         Vector2i? way = null;
         if (axis is { } along)
         {
-            entrance = Toward(Edge(main, shape, -along), position, -along, approach ?? position);
+            entrance = Preferred(shape.Entrance, main) ?? Toward(Edge(main, shape, -along), position, -along, approach ?? position);
             if (approach != null)
                 doors.Add((entrance, entrance - along * FarAway));
 
             if (exit)
             {
-                var out_ = Toward(Edge(main, shape, along), position, along, position);
+                var out_ = Preferred(shape.Exit, main) ?? Toward(Edge(main, shape, along), position, along, position);
                 doors.Add((out_, out_ + along * FarAway));
                 way = out_;
             }
         }
         else
         {
-            entrance = approach is { } from ? Nearest(main, from) : _random.Pick(main.ToList());
+            entrance = Preferred(shape.Entrance, main)
+                ?? (approach is { } from ? Nearest(main, from) : _random.Pick(main.ToList()));
             if (approach is { } from2)
                 doors.Add((entrance, from2));
         }
@@ -259,6 +260,12 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
         var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, encounters, way);
         return new BuiltStage(new CFSiteLayout(entrance, deepest, bounds) { Exit = way }, shape, Claimed(shape));
+    }
+
+    /// <summary>The tile the shaper asked for, if it is free floor the site's walk reaches.</summary>
+    private static Vector2i? Preferred(Vector2i? tile, HashSet<Vector2i> main)
+    {
+        return tile is { } wanted && main.Contains(wanted) ? wanted : null;
     }
 
     /// <summary>A point this far off is as good as the direction it lies in.</summary>
@@ -345,6 +352,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         Entity<MapGridComponent> grid,
         Vector2i position,
         Vector2i axis,
+        Vector2i? approach,
+        bool exit,
         int seed)
     {
         var shape = new CFSiteShape();
@@ -352,7 +361,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         switch (site.Generator)
         {
             case CFForestGenerator forest:
-                CFForestShaper.Shape(forest, forest.Rooms.Select(id => _prototypes.Index(id)).ToList(), seed, position, shape);
+                CFForestShaper.Shape(forest, forest.Rooms.Select(id => _prototypes.Index(id)).ToList(), seed, position, shape,
+                    axis, approach, exit);
                 break;
             case CFHousesGenerator houses:
                 var roomKinds = houses.Buildings
@@ -1010,6 +1020,16 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         if (count > 0 && rooms.Count >= count)
         {
             rooms.Sort((a, b) => rank[a.Middle].CompareTo(rank[b.Middle]));
+
+            // A room the shaper named as the goal (the clearing a forest's trail leads to) is the deepest, whatever
+            // the walk says: the core and the last encounter go there.
+            if (shape.Goal is { } goal && rooms.FindIndex(r => r.Room.Contains(goal)) is var g and >= 0)
+            {
+                var named = rooms[g];
+                rooms.RemoveAt(g);
+                rooms.Add(named);
+            }
+
             var (lastRoom, deepest) = rooms[^1];
             for (var i = 0; i < count; i++)
             {
@@ -1029,7 +1049,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             spots.Add(new EncounterSpot(order[order.Count * (i + 1) / (count + 1)], null));
         }
 
-        return (spots, order[^1]);
+        return (spots, shape.Goal is { } end && walkable.Contains(end) && rank.ContainsKey(end) ? end : order[^1]);
     }
 
     /// <summary>The free walkable tile of a room nearest its middle.</summary>

@@ -319,3 +319,16 @@ cf-heritage-undine = Undine
 cf-heritage-undine-desc = Water in the blood. You can breathe underwater and you have a swim Speed. TBA
 cf-heritage-beastkin = Beastkin
 cf-heritage-beastkin-desc = An animal lives in your lineage. You can take beastkin feats and show that animal's traits. TBA
+
+cf-heritage-luna-mothfolk = Luna Mothfolk
+cf-heritage-luna-mothfolk-desc = Pale wings that shimmer with magic. You are trained in Arcana, and you cast Prestidigitation or Light at will as an innate primal cantrip. Light stands in for dancing lights, which the game does not have.
+cf-pick-lunaprestidigitation = Prestidigitation
+cf-pick-lunalight = Light
+cf-heritage-deaths-head-mothfolk = Death's-Head Mothfolk
+cf-heritage-deaths-head-mothfolk-desc = A skull on your thorax and a sharp, unsettling squeak. You are trained in Intimidation and gain the Intimidating Glare feat.
+cf-heritage-silkweaver-mothfolk = Silkweaver Mothfolk
+cf-heritage-silkweaver-mothfolk-desc = You are trained in Crafting. Spin Silk, once a day on your wheel: a silk rope, or two rolls of cloth that bind wounds, into your hands.
+cf-heritage-hummingbird-mothfolk = Hummingbird Mothfolk
+cf-heritage-hummingbird-mothfolk-desc = Rapid wingbeats. Your Speed is 30 feet, and you get +1 circumstance to Acrobatics to Tumble Through.
+cf-heritage-woolly-bear-mothfolk = Woolly Bear Mothfolk
+cf-heritage-woolly-bear-mothfolk-desc = Thick insulating fuzz. Cold resistance equal to half your level (at least 1), and cold weather is one step less severe for you.

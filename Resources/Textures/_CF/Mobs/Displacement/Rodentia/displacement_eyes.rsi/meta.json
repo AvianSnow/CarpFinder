@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Displacement map made by CarpFinder's .agent/port-scripts/displacements.py from _Starlight/Mobs/Species/Rodentia/parts.rsi, for the stock eyes. That body: Taken from Delta-V at commit https://github.com/DeltaV-Station/Delta-v/tree/f49142ca8d7ceac483094444c372e849309dc02b/Resources/Textures/DeltaV/Mobs/Species/Rodentia/parts.rsi. Sprites created by portfiend. Modified by Zeyria",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "load": {
+    "srgb": false
+  },
+  "states": [
+    {
+      "name": "eyes",
+      "directions": 4
+    }
+  ]
+}

@@ -1,16 +1,23 @@
-# Spellshapes. Each changes the next spell. What one does is data on CFSpellshape, and CFSpellshapeSystem runs it.
+# Spellshapes. One is a toggle button on the HUD's Spells tab (CFSpellshapeRow): while it is on it changes every spell
+# cast, and each spell costs 1 more action. It is kept off the wheel, the deck's lists and the numbered hotbar. What one
+# does is data on CFSpellshape, and CFSpellshapeSystem runs it.
 
 - type: entity
   abstract: true
   parent: CFActivityInstant
   id: CFActSpellshapeBase
   categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    autoPopulate: false
+  - type: CFRadialSlot
+    wheel: false
 
 - type: entity
   parent: CFActSpellshapeBase
   id: CFActReachSpell
   name: Reach Spell
-  description: Your next spell with a range reaches 30 feet further. Lost if you spend an action on anything else first.
+  description: While on, your spells with a range reach 30 feet further. Each spell you cast while it is on costs 1 more action.
   components:
   - type: CFSpellshape
     extraRangeFeet: 30
@@ -19,7 +26,7 @@
   parent: CFActSpellshapeBase
   id: CFActFormControl
   name: Form Control
-  description: Your next Untamed Form is 2 ranks lower, at least rank 1, and lasts an hour. Lost if you spend an action on anything else first.
+  description: While on, your Untamed Form is 2 ranks lower, at least rank 1, and lasts an hour. Each spell you cast while it is on costs 1 more action.
   components:
   - type: CFSpellshape
     formControl: true
@@ -28,7 +35,7 @@
   parent: CFActSpellshapeBase
   id: CFActWidenSpell
   name: Widen Spell
-  description: Your next burst, cone or line spell with no duration gets bigger. Lost if you spend an action on anything else first.
+  description: While on, your burst, cone and line spells with no duration get bigger. Each spell you cast while it is on costs 1 more action.
   components:
   - type: CFSpellshape
     widens: true
@@ -37,7 +44,7 @@
   parent: CFActSpellshapeBase
   id: CFActConcealSpell
   name: Conceal Spell
-  description: Your next spell is barely noticeable, so it does not set off reactions. Lost if you spend an action on anything else first.
+  description: While on, your spells are barely noticeable, so they do not set off reactions. Each spell you cast while it is on costs 1 more action.
   components:
   - type: CFSpellshape
     subtle: true
@@ -46,7 +53,7 @@
   parent: CFActSpellshapeBase
   id: CFActMelodiousSpell
   name: Melodious Spell
-  description: You weave your next spell into a performance, so it does not set off reactions. Lost if you spend an action on anything else first.
+  description: While on, you weave your spells into a performance, so they do not set off reactions. Each spell you cast while it is on costs 1 more action.
   components:
   - type: CFSpellshape
     subtle: true
@@ -55,7 +62,7 @@
   parent: CFActSpellshapeBase
   id: CFActCrypticSpell
   name: Cryptic Spell
-  description: You hide your next spell in the sounds of nature, so it does not set off reactions. Lost if you spend an action on anything else first.
+  description: While on, you hide your spells in the sounds of nature, so they do not set off reactions. Each spell you cast while it is on costs 1 more action.
   components:
   - type: CFSpellshape
     subtle: true
@@ -64,7 +71,7 @@
   parent: CFActSpellshapeBase
   id: CFActAmp
   name: Amp
-  description: Your next psi cantrip is amped, and spends a Focus Point as you cast it.
+  description: While on, each psi cantrip you cast is amped, and spends a Focus Point as you cast it.
   components:
   - type: CFRadialSlot
     group: Free
@@ -76,7 +83,7 @@
   parent: CFActSpellshapeBase
   id: CFActEnergyAblation
   name: Energy Ablation
-  description: If your next spell deals acid, cold, electricity, fire, force, sonic, vitality or void damage, you gain resistance to that energy equal to the spell's rank for 6 seconds. Lost if you spend an action on anything else first.
+  description: While on, when you cast a spell that deals acid, cold, electricity, fire, force, sonic, vitality or void damage, you gain resistance to that energy equal to the spell's rank for 6 seconds. Each spell you cast while it is on costs 1 more action.
   components:
   - type: CFSpellshape
     energyAblation: true
@@ -85,7 +92,7 @@
   parent: CFActSpellshapeBase
   id: CFActSpiritualExpansionSpell
   name: Spiritual Expansion Spell
-  description: Your next burst, cone or line spell with no duration gets bigger. Lost if you spend an action on anything else first.
+  description: While on, your burst, cone and line spells with no duration get bigger. Each spell you cast while it is on costs 1 more action.
   components:
   - type: CFSpellshape
     widens: true
@@ -94,19 +101,20 @@
   parent: CFActSpellshapeBase
   id: CFActGraspingSpiritsSpell
   name: Grasping Spirits Spell
-  description: Your next spell with a range reaches 30 feet further. Once per 10 minutes. Lost if you spend an action on anything else first.
+  description: Your next spell with a range reaches 30 feet further and costs 1 more action. It turns off after that spell. Once per 10 minutes.
   components:
   - type: Action
     useDelay: 600
   - type: CFSpellshape
     extraRangeFeet: 30
+    once: true
 
 # Player Core, page 131.
 - type: entity
   parent: CFActSpellshapeBase
   id: CFActSnowdriftSpell
   name: Snowdrift Spell
-  description: If your next spell has the air, water or cold trait and not fire, the ground under and around the first creature it affects fills with snow, difficult terrain for 6 seconds. Lost if you spend an action on anything else first.
+  description: While on, when you cast a spell with the air, water or cold trait and not fire, the ground under and around the first creature it affects fills with snow, difficult terrain for 6 seconds. Each spell you cast while it is on costs 1 more action.
   components:
   - type: CFSpellshape
     snowdrift: true
@@ -116,7 +124,7 @@
   parent: CFActSpellshapeBase
   id: CFActDivineInfusion
   name: Divine Infusion
-  description: If your next spell is Heal or Harm restoring Hit Points to one creature, its melee Strikes deal 1d6 more vitality or void damage for 6 seconds, 2d6 from rank 5. Lost if you spend an action on anything else first.
+  description: While on, when you cast Heal or Harm to restore Hit Points to one creature, its melee Strikes deal 1d6 more vitality or void damage for 6 seconds, 2d6 from rank 5. Each spell you cast while it is on costs 1 more action.
   components:
   - type: CFSpellshape
     divineInfusion: true
@@ -126,7 +134,7 @@
   parent: CFActSpellshapeBase
   id: CFActAmpMentalBalm
   name: "Amp: Mental Balm"
-  description: Your next psi cantrip on yourself or an ally is amped with soothing waves instead of its own amp. Each ally it reaches gets +2 status to Will saves against emotion effects for a minute, and stops being frightened or stupefied. Spends a Focus Point.
+  description: While on, each psi cantrip you cast on yourself or an ally is amped with soothing waves instead of its own amp. Each ally it reaches gets +2 status to Will saves against emotion effects for a minute, and stops being frightened or stupefied. Each spends a Focus Point.
   components:
   - type: CFRadialSlot
     group: Free
@@ -139,7 +147,7 @@
   parent: CFActSpellshapeBase
   id: CFActAmpHomingBeacon
   name: "Amp: Homing Beacon"
-  description: "Your next psi cantrip is amped with a beacon instead of its own amp. An enemy it hits or that fails its save is seen: invisible becomes only concealed, concealed becomes plain, and it cannot hide again for a minute. Spends a Focus Point."
+  description: "While on, each psi cantrip you cast is amped with a beacon instead of its own amp. An enemy it hits or that fails its save is seen: invisible becomes only concealed, concealed becomes plain, and it cannot hide again for a minute. Each spends a Focus Point."
   components:
   - type: CFRadialSlot
     group: Free
@@ -153,7 +161,7 @@
   parent: CFActSpellshapeBase
   id: CFActVampiricSpell
   name: Vampiric Spell
-  description: If your next spell deals damage, you gain temporary Hit Points for a minute equal to half the most it deals one creature. Lost if you spend an action on anything else first.
+  description: While on, when you cast a spell that deals damage, you gain temporary Hit Points for a minute equal to half the most it deals one creature. Each spell you cast while it is on costs 1 more action.
   components:
   - type: CFSpellshape
     vampiric: true

@@ -39,6 +39,8 @@
   description: A cat familiar. It keeps close to its master and does not fight.
   suffix: Familiar
   components:
+  - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
+    templateId: CFPet
   - type: NpcFactionMember
     factions:
     - Passive
@@ -59,6 +61,8 @@
   description: A raven familiar. It keeps close to its master and does not fight. It is drawn as a parrot until there is raven art.
   suffix: Familiar
   components:
+  - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
+    templateId: CFPet
   - type: NpcFactionMember
     factions:
     - Passive
@@ -79,6 +83,8 @@
   description: A owl familiar. It keeps close to its master and does not fight. It is drawn as a parrot until there is owl art.
   suffix: Familiar
   components:
+  - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
+    templateId: CFPet
   - type: NpcFactionMember
     factions:
     - Passive
@@ -139,6 +145,8 @@
   description: A fox familiar. It keeps close to its master and does not fight.
   suffix: Familiar
   components:
+  - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
+    templateId: CFPet
   - type: NpcFactionMember
     factions:
     - Passive

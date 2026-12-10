@@ -5,9 +5,9 @@
   description: Pick a one-word order, then a creature that understands you. On a failed Will save it obeys for 6 seconds, or 12 on a critical failure. Approach walks it to you, Drop makes it let go of what it holds, Fall knocks it prone, Flee sends it running from you, and Halt holds it in place.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/1.rsi
     layers:
-    - state: spell_default
+    - state: command
   - type: CFRadialSlot
     group: Spell
     spellRank: 1

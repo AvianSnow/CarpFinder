@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Displacement map made by CarpFinder's .agent/port-scripts/displacements.py from _Starlight/Mobs/Species/Resomi/parts.rsi, for clothes drawn for _CE/Mobs/Species/Human/parts.rsi. That body: Resomi sprites originally created by MistakeNot4982 for Baystation12. https://github.com/Baystation12/Baystation12/pull/10972. Touchups by Salem and additional modifications by Huaqas (GitHub).",
+  "size": {
+    "x": 48,
+    "y": 48
+  },
+  "load": {
+    "srgb": false
+  },
+  "states": [
+    {
+      "name": "body",
+      "directions": 4
+    },
+    {
+      "name": "feet",
+      "directions": 4
+    },
+    {
+      "name": "hands",
+      "directions": 4
+    },
+    {
+      "name": "head",
+      "directions": 4
+    },
+    {
+      "name": "torso",
+      "directions": 4
+    },
+    {
+      "name": "upper",
+      "directions": 4
+    }
+  ]
+}

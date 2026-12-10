@@ -1,7 +1,5 @@
-cf-character-builder-sprite-slot = Sprite: Humanoid
-cf-character-builder-sprite-selected = Sprite: { $name }
-cf-character-builder-title-sprite = Sprite:
-cf-character-builder-filter-all-sprites = All Sprites
+cf-character-builder-body-slot = Body: Humanoid
+cf-character-builder-body-selected = Body: { $name }
 
 cf-sprite-humanoid = Humanoid
 cf-sprite-humanoid-desc = The standard humanoid body.
@@ -28,6 +26,8 @@ cf-sprite-diona = Diona
 cf-sprite-diona-desc = A plant body of bark and vines.
 cf-sprite-vulp = Vulpkanin
 cf-sprite-vulp-desc = A fox-like body with a muzzle, ears, and a tail.
+cf-sprite-moth = Moth
+cf-sprite-moth-desc = A moth body with wings and feathery antennae.
 cf-sprite-feroxi = Feroxi
 cf-sprite-feroxi-desc = A shark-like body with fins.
 cf-sprite-tajaran = Tajaran

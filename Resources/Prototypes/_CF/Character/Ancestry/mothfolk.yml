@@ -1,0 +1,242 @@
+# Mothfolk: a homebrew ancestry, asked for by CarpFinder's players (7 December 2026). Not from a Pathfinder book.
+# They wear stock SS14's moth body (Mobs/Species/Moth/parts.rsi), with its wing and antenna markings.
+# Their stomach takes cotton and nothing else; Chitinous Nibbler swaps it for one that also takes clothes and rations.
+# Their feats are in Feats/Ancestry/Mothfolk/, and the actions they give in Actions/ancestry.yml.
+
+- type: species
+  id: CF-Mothfolk
+  name: cf-ancestry-mothfolk
+  roundStart: true
+  prototype: CFMobMothfolk
+  dollPrototype: CFAppearanceMothfolk
+  skinColoration: Hues
+  defaultSkinTone: "#ffda93"
+  maleFirstNames: NamesMothFirstMale
+  femaleFirstNames: NamesMothFirstFemale
+  lastNames: NamesMothLast
+  defaultSoundsBySex:
+    - UnisexMoth
+    - UnisexMoth
+    - UnisexMoth
+  voices:
+    - UnisexMoth
+
+- type: species
+  id: CF-Mothfolk-Infernal
+  name: cf-sprite-ce-infernal
+  roundStart: false
+  prototype: CFMobInfernal
+  dollPrototype: CFAppearanceInfernal
+  skinColoration: Hues
+
+- type: entity
+  parent: [ CFInventoryMothCP14, AppearanceMoth ]
+  id: CFAppearanceMothfolk
+  categories: [HideSpawnMenu]
+  save: false
+  name: mothfolk appearance
+  components:
+  - type: InitialBody
+    organs:
+      Torso: OrganMothTorso
+      Head: OrganMothHead
+      ArmLeft: OrganMothArmLeft
+      ArmRight: OrganMothArmRight
+      HandRight: OrganMothHandRight
+      HandLeft: OrganMothHandLeft
+      LegLeft: OrganMothLegLeft
+      LegRight: OrganMothLegRight
+      FootLeft: OrganMothFootLeft
+      FootRight: OrganMothFootRight
+      Brain: OrganMothBrain
+      Eyes: OrganMothEyes
+      Tongue: OrganMothTongue
+      Appendix: OrganMothAppendix
+      Ears: OrganMothEars
+      Lungs: OrganMothLungs
+      Heart: OrganMothHeart
+      Stomach: OrganCFMothfolkStomach
+      Liver: OrganMothLiver
+      Kidneys: OrganMothKidneys
+  - type: HumanoidProfile
+    species: CF-Mothfolk
+
+# Stock MobMoth's heat and cold damage, fire weakness and weightless flying are left out: CarpFinder has its own
+# temperature rules, and the sky has no gravity, where a moth would drift free of the void.
+- type: entity
+  parent:
+  - CFAppearanceMothfolk
+  - BaseSpeciesMobOrganic
+  id: CFMobMothfolk
+  name: mothfolk
+  components:
+  - type: HumanoidProfile
+    species: CF-Mothfolk
+  - type: CF-Species
+    species: CF-Mothfolk
+  - type: CFAtmosphereImmunity
+  - type: Speech
+    speechVerb: Moth
+    allowedEmotes: ['Chitter', 'Squeak', 'Flap']
+  - type: TypingIndicator
+    proto: moth
+  - type: Vocal
+    emoteSounds: UnisexMoth
+  - type: BodyEmotes
+    soundsId: MothBodyEmotes
+  - type: MothAccent
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: InsectBlood
+        Quantity: 600
+  - type: DamageVisuals
+    damageOverlayGroups:
+      Brute:
+        sprite: Mobs/Effects/brute_damage.rsi
+        color: "#808A51"
+      Burn:
+        sprite: Mobs/Effects/burn_damage.rsi
+
+# Cotton only. Water, mugs and potions still go down: drinks are not digested as food.
+- type: entity
+  parent: OrganMothStomach
+  id: OrganCFMothfolkStomach
+  components:
+  - type: Stomach
+    specialDigestible:
+      tags:
+      - CFCotton
+
+# Chitinous Nibbler: cotton, anything made of cloth, and dry rations.
+- type: entity
+  parent: OrganMothStomach
+  id: OrganCFMothfolkNibblerStomach
+  components:
+  - type: Stomach
+    specialDigestible:
+      tags:
+      - CFCotton
+      - ClothMade
+      - CFRation
+
+- type: cfAncestry
+  id: Mothfolk
+  name: cf-ancestry-mothfolk
+  description: cf-ancestry-mothfolk-description
+  species: CF-Mothfolk
+  bodyName: cf-sprite-moth
+  bodyDescription: cf-sprite-moth-desc
+  bodyParts: Mobs/Species/Moth/parts.rsi
+  sprites:
+  - species: CF-Mothfolk-Infernal
+    name: cf-sprite-ce-infernal
+    description: cf-sprite-ce-infernal-desc
+    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    heritage: Nephilim
+  rarity: Uncommon
+  hitPoints: 6
+  size: Medium
+  speed: 25
+  abilityBoosts:
+  - Dexterity
+  - Wisdom
+  - Free
+  abilityFlaws:
+  - Constitution
+  languages:
+  - Common
+  - Fey # the remaster's name for Sylvan
+  traits:
+  - cf-trait-mothfolk
+  - cf-trait-humanoid
+  - cf-trait-low-light-vision
+  - cf-trait-flutter-glide
+  - cf-trait-phototaxis
+  grants:
+  - !type:CFGrantSense
+    sense: LowLightVision
+  # Flutter-Glide: no fall hurts, and Grab an Edge reaches 5 feet further over a chasm or the void.
+  - !type:CFGrantSafeFall
+    glideFeet: 5
+  # Phototaxis.
+  - !type:CFGrantBonus
+    stat: Saves
+    type: Circumstance
+    value: -1
+    trait: Light
+  - !type:CFGrantBonus
+    stat: Saves
+    type: Circumstance
+    value: -1
+    trait: Visual
+  # Rations are no use to them, so they set out with cotton.
+  - !type:CFGrantItem
+    item: CFCotton
+    count: 3
+
+- type: cfHeritage
+  id: LunaMothfolk
+  name: cf-heritage-luna-mothfolk
+  description: cf-heritage-luna-mothfolk-desc
+  ancestries: [Mothfolk]
+  trainedSkills:
+  - Arcana
+  choices:
+  - kind: Named
+    options: [ LunaPrestidigitation, LunaLight ]
+  grants:
+  - !type:CFGrantChosen
+    options:
+      LunaPrestidigitation:
+      - !type:CFGrantSpell
+        spell: Prestidigitation
+      LunaLight:
+      - !type:CFGrantSpell
+        spell: Light
+
+- type: cfHeritage
+  id: DeathsHeadMothfolk
+  name: cf-heritage-deaths-head-mothfolk
+  description: cf-heritage-deaths-head-mothfolk-desc
+  ancestries: [Mothfolk]
+  trainedSkills:
+  - Intimidation
+  grants:
+  - !type:CFGrantFeat
+    feat: CFIntimidatingGlare
+
+- type: cfHeritage
+  id: SilkweaverMothfolk
+  name: cf-heritage-silkweaver-mothfolk
+  description: cf-heritage-silkweaver-mothfolk-desc
+  ancestries: [Mothfolk]
+  trainedSkills:
+  - Crafting
+  grants:
+  - !type:CFGrantAction
+    action: CFActSpinSilk
+
+- type: cfHeritage
+  id: HummingbirdMothfolk
+  name: cf-heritage-hummingbird-mothfolk
+  description: cf-heritage-hummingbird-mothfolk-desc
+  ancestries: [Mothfolk]
+  speed: 30
+  grants:
+  - !type:CFGrantBonus
+    stat: TumbleThrough
+    type: Circumstance
+    value: 1
+
+- type: cfHeritage
+  id: WoollyBearMothfolk
+  name: cf-heritage-woolly-bear-mothfolk
+  description: cf-heritage-woolly-bear-mothfolk-desc
+  ancestries: [Mothfolk]
+  grants:
+  - !type:CFGrantResistance
+    damageType: Cold
+    halfLevel: true
+  - !type:CFGrantTemperatureTolerance
+    cold: 1

@@ -7,9 +7,9 @@
   - type: TargetAction
     repeat: true
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/1.rsi
     layers:
-    - state: magicmissile
+    - state: forcebarage
   - type: CFRadialSlot
     group: Spell
     spellRank: 1

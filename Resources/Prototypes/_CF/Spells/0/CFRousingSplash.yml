@@ -1,0 +1,43 @@
+- type: entity
+  parent: CFSpellTarget
+  id: CFRousingSplash
+  name: Rousing Splash
+  description: Cold water on an ally. 1d4 temporary Hit Points, and a chance to put out burning and acid.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: rousingsplash
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: RousingSplash
+    rank: 0
+  - type: CFTargeting
+    rangeFeet: 60
+    filter: Allies
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFTemporaryHpEffect
+      dice: 1
+      die: 4
+      heightenDice: 1
+      durationSeconds: 60
+    # The easier DC of an assisted flat check.
+    - !type:CFRecoverPersistentEffect
+      damageType: Acid
+      dc: 10
+    - !type:CFRecoverPersistentEffect
+      damageType: Fire
+      dc: 10
+  - type: CFHeighten
+    baseRank: 1
+  - type: EntityTargetAction
+    canTargetSelf: true
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/Fluids/watersplash.ogg
+      params:
+        volume: -4
+        variation: 0.1

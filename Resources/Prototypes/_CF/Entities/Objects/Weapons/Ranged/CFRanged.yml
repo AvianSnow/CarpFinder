@@ -182,8 +182,9 @@
     - Propulsive
   - type: CFBulk
     bulk: 0.1
+  # The rules give a sling away. The shop will not list anything at 0, so it costs 1 copper.
   - type: CFItemPrice
-    copper: 0
+    copper: 1
 
 - type: entity
   parent: CFArrow
@@ -201,6 +202,15 @@
   name: bolt case
   description: A case of crossbow bolts.
   components:
+  # Crystall Edge's quiver, as the arrow quiver has.
+  - type: Sprite
+    sprite: /Textures/_CE/Clothing/Belt/quiver.rsi
+    layers:
+    - state: icon
+    - map: [ "enum.StorageContainerVisualLayers.Fill" ]
+      visible: false
+  - type: Clothing
+    sprite: /Textures/_CE/Clothing/Belt/quiver.rsi
   - type: CFItemPrice
     copper: 10
   - type: Storage

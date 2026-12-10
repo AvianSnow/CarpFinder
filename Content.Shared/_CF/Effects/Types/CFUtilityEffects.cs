@@ -93,6 +93,27 @@ public sealed partial class CFLeapEffect : CFEffect
     }
 }
 
+/// <summary>
+/// An imprecise sense for a moment, as Antennae Sense's tremorsense: a creature inside <see cref="RangeFeet"/> that the
+/// user could not find is hidden to it, so it knows the square. On the user.
+/// </summary>
+public sealed partial class CFBriefSenseEffect : CFEffect
+{
+    [DataField(required: true)]
+    public int RangeFeet;
+
+    [DataField]
+    public float DurationSeconds = 6f;
+
+    public override void Apply(IEntityManager entities, CFEffectArgs args)
+    {
+        var senses = entities.EnsureComponent<Content.Shared.CF.Character.CFSensesComponent>(args.User);
+        senses.BriefFeet = RangeFeet;
+        senses.BriefUntil = IoCManager.Resolve<Robust.Shared.Timing.IGameTiming>().CurTime + TimeSpan.FromSeconds(DurationSeconds);
+        entities.Dirty(args.User, senses);
+    }
+}
+
 /// <summary>A free Recall Knowledge about the target, as part of another action (Combat Assessment).</summary>
 public sealed partial class CFRecallEffect : CFEffect
 {
@@ -184,9 +205,13 @@ public sealed partial class CFSpawnEffect : CFEffect
     [DataField]
     public bool ToHand;
 
+    /// <summary>Only for these modes of the source's <c>CFModeChoice</c> (Spin Silk: rope or cloth). Empty is every mode.</summary>
+    [DataField]
+    public List<byte> OnlyModes = new();
+
     public override void Apply(IEntityManager entities, CFEffectArgs args)
     {
-        if (CFEffectAnchors.Resolve(entities, args, At) is not { } coords)
+        if (!args.ModeFits(OnlyModes) || CFEffectAnchors.Resolve(entities, args, At) is not { } coords)
             return;
 
         var count = Count + HeightenCount * args.HeightenSteps;

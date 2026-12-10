@@ -350,7 +350,8 @@
 
 # A forest: thickets and open woods, clearings where things camp or lair, and earth ridges winding across with a
 # cliff on their south side and ways over (CFForestGenerator). Encounters wait in the clearings, the core in the
-# deepest. Forest is the green woods; SnowForest the same under snow, for the tundra.
+# deepest, and a dirt trail winds from the road's end to it like a small maze. Forest is the green woods; SnowForest
+# the same under snow, for the tundra.
 - type: adventureSite
   id: Forest
   generator: !type:CFForestGenerator

@@ -1,0 +1,166 @@
+using Content.IntegrationTests.Fixtures;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Magic;
+using Content.Shared.CF.Preferences;
+using Content.Shared.Examine;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Maths;
+
+namespace Content.IntegrationTests.Tests.CF.Magic;
+
+/// <summary>
+/// Identify Magic from the examine button: an unidentified uncommon item hides its description, a success shows it
+/// with what the item heals or which runes it carries, and a failure waits for a long rest.
+/// </summary>
+[TestFixture]
+[TestOf(typeof(CFIdentifySystem))]
+public sealed class CFIdentifyTest : GameTest
+{
+    private static readonly Box2i Footprint = new(-1, -1, 2, 2);
+
+    public override PoolSettings PoolSettings => new() { Connected = false };
+
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: entity
+  parent: MobHuman
+  id: CFIdentifyTestHuman
+  components:
+  - type: CFCombatant
+    level: 1
+    armorClass: 10
+    maxHp: 20
+    currentHp: 20
+  - type: CFAbilityScore
+
+- type: entity
+  parent: CFHealingPotionMinor
+  id: CFIdentifyTestPotion
+  description: A test potion that heals.
+  components:
+  - type: CFItem
+    level: 1
+    rarity: Uncommon
+";
+
+    private CFDevMap _map = default!;
+
+    private EntityUid Human(int intelligence, bool arcana)
+    {
+        var mob = SEntMan.SpawnAttachedTo("CFIdentifyTestHuman", _map.Local(0, 0));
+        SEntMan.GetComponent<CFAbilityScoreComponent>(mob).AbilityModifiers[CFAbility.Intelligence] = intelligence;
+        if (arcana)
+            SEntMan.GetComponent<CFCombatantComponent>(mob).TrainedSkills.Add("Arcana");
+
+        return mob;
+    }
+
+    private string Examine(EntityUid item, EntityUid examiner)
+    {
+        return SEntMan.System<ExamineSystemShared>().GetExamineText(item, examiner).ToMarkup();
+    }
+
+    [Test]
+    public async Task AnUncommonPotionIsHiddenUntilIdentified()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var identify = SEntMan.System<CFIdentifySystem>();
+            var mob = Human(30, arcana: true);
+            var potion = SEntMan.SpawnAttachedTo("CFIdentifyTestPotion", _map.Local(0, 0));
+
+            var text = Examine(potion, mob);
+            Assert.That(text, Does.Contain("some sort of potion"));
+            Assert.That(text, Does.Not.Contain("A test potion that heals."));
+            Assert.That(text, Does.Contain("not identified"));
+            Assert.That(text, Does.Not.Contain("Heals"));
+
+            var degree = identify.TryIdentify(mob, potion);
+            Assert.That(degree, Is.Not.Null);
+            Assert.That(degree!.Value.IsSuccess(), "+30 Intelligence beats a level 1 DC even on a 1.");
+
+            text = Examine(potion, mob);
+            Assert.That(text, Does.Contain("A test potion that heals."));
+            Assert.That(text, Does.Contain("identified as"));
+            Assert.That(text, Does.Contain("Heals [color=white]1d8"));
+            Assert.That(identify.TryIdentify(mob, potion), Is.Null, "Nothing more to learn.");
+
+            // Another of the same kind is known too, and the minor healing potion, being common, was never hidden.
+            var second = SEntMan.SpawnAttachedTo("CFIdentifyTestPotion", _map.Local(0, 0));
+            Assert.That(identify.Knows(mob, second));
+            var common = SEntMan.SpawnAttachedTo("CFHealingPotionMinor", _map.Local(0, 0));
+            Assert.That(Examine(common, Human(0, arcana: false)), Does.Not.Contain("some sort of potion"));
+        });
+    }
+
+    [Test]
+    public async Task UntrainedCannotTryAndAFailureWaitsForALongRest()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var identify = SEntMan.System<CFIdentifySystem>();
+            var potion = SEntMan.SpawnAttachedTo("CFIdentifyTestPotion", _map.Local(0, 0));
+
+            var untrained = Human(30, arcana: false);
+            Assert.That(identify.TryIdentify(untrained, potion), Is.Null);
+            Assert.That(identify.Knows(untrained, potion), Is.False);
+
+            // -30 cannot succeed: a 20 only lifts a critical failure to a failure.
+            var dunce = Human(-30, arcana: true);
+            var degree = identify.TryIdentify(dunce, potion);
+            Assert.That(degree, Is.EqualTo(CFDegree.Failure).Or.EqualTo(CFDegree.CriticalFailure));
+
+            var knowledge = SEntMan.GetComponent<CFMagicKnowledgeComponent>(dunce);
+            var kind = identify.KindOf(potion);
+            if (degree == CFDegree.Failure)
+            {
+                Assert.That(knowledge.Failed, Does.Contain(kind));
+                Assert.That(identify.TryIdentify(dunce, potion), Is.Null, "No second try before a long rest.");
+                identify.ForgetFailures(dunce);
+                Assert.That(knowledge.Failed, Is.Empty);
+            }
+            else
+            {
+                // A critical failure believes it is some other potion, and reads as that one.
+                Assert.That(knowledge.Known[kind], Is.Not.EqualTo(kind));
+                Assert.That(Examine(potion, dunce), Does.Not.Contain("A test potion that heals."));
+                Assert.That(Examine(potion, dunce), Does.Contain("identified as"));
+            }
+        });
+    }
+
+    [Test]
+    public async Task StrikingDiceAndRunesShowOnceIdentified()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var identify = SEntMan.System<CFIdentifySystem>();
+            var mob = Human(30, arcana: true);
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
+            var runes = SEntMan.EnsureComponent<CFWeaponRunesComponent>(sword);
+            runes.Potency = 1;
+            runes.Striking = 1;
+
+            Assert.That(SEntMan.System<CFWeaponSystem>().TryStats(sword, out var stats));
+            var text = Examine(sword, mob);
+            Assert.That(text, Does.Contain($"Damage: [color=white]{stats.DamageDice - 1}d"), "The striking die is hidden.");
+            Assert.That(text, Does.Contain("not identified"));
+            Assert.That(text, Does.Not.Contain("Runes"));
+
+            Assert.That(identify.TryIdentify(mob, sword)!.Value.IsSuccess());
+            text = Examine(sword, mob);
+            Assert.That(text, Does.Contain($"Damage: [color=white]{stats.DamageDice}d"));
+            Assert.That(text, Does.Contain("Runes: [color=violet]+1 striking"));
+
+            // A plain longsword is not magic: nothing to identify.
+            var plain = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
+            Assert.That(identify.Knows(mob, plain));
+            Assert.That(Examine(plain, mob), Does.Not.Contain("Magic:"));
+        });
+    }
+}

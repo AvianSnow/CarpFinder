@@ -5,9 +5,9 @@
   description: "Pick 1, 2 or 3 actions. 1: touch, 1d8 Hit Points. 2: 30 feet, 1d8+8. 3: every creature in a 30-foot emanation, 1d8. Undead take the 1d8 as vitality damage instead, basic Fortitude."
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/1.rsi
     layers:
-    - state: spell_default
+    - state: heal
   - type: CFRadialSlot
     group: Spell
     spellRank: 1
