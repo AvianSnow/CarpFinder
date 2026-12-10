@@ -229,6 +229,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             }
         }
 
+        _shop.HoldShield(mob);
         GiveWallet(mob, left);
     }
 
