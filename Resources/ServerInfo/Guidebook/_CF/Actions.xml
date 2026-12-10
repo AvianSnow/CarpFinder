@@ -81,6 +81,7 @@ Press the party button on the top bar, beside the speech bubble, to open the par
 ## The phylactery
 Click a phylactery with an empty hand to open it. It keeps experience and coin between rounds, in one vault for each class, and only a character of that class can reach its vault.
 - [bold]Deposit:[/bold] all your XP and every coin you carry go in, less a tenth. You are level 1 again: your later feats, spells and class features are gone, and so is anything you summoned. Your gear stays.
+- [bold]The ritual:[/bold] a deposit asks once more, then takes 12 seconds. You fall prone, the phylactery holds you there, and it hurts enough to scream. Cancel, closing the window, dying or being dragged away breaks it, and nothing is taken.
 - [bold]Withdraw:[/bold] everything in your class's vault comes back to you alone. Take your levels again on the Level Up tab.
 - [bold]Decay:[/bold] a vault loses a hundredth for each full day it is left. Restore timer starts the day over, and does not give back what is already lost.
 

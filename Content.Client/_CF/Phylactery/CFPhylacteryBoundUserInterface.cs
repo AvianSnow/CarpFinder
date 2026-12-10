@@ -12,7 +12,8 @@ public sealed class CFPhylacteryBoundUserInterface(EntityUid owner, Enum uiKey) 
         base.Open();
 
         _window = this.CreateWindow<CFPhylacteryWindow>();
-        _window.OnDeposit += () => SendMessage(new CFPhylacteryDepositMessage());
+        _window.OnStartDeposit += () => SendMessage(new CFPhylacteryStartDepositMessage());
+        _window.OnCancelDeposit += () => SendMessage(new CFPhylacteryCancelDepositMessage());
         _window.OnWithdraw += () => SendMessage(new CFPhylacteryWithdrawMessage());
         _window.OnRestoreTimer += () => SendMessage(new CFPhylacteryRestoreTimerMessage());
     }

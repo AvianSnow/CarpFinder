@@ -268,4 +268,123 @@ public sealed class CFPhylacteryTest : GameTest
             Assert.That(SEntMan.GetComponent<CFExperienceComponent>(hero).Xp, Is.EqualTo(500));
         });
     }
+
+    /// <summary>A level 3 hero with coins beside a Phylactery, with the ritual begun.</summary>
+    private async Task<(Entity<CFPhylacteryComponent> Phylactery, EntityUid Hero)> BeginRitual(NetUserId user)
+    {
+        Entity<CFPhylacteryComponent> phylactery = default;
+        var hero = EntityUid.Invalid;
+        await Server.WaitAssertion(() =>
+        {
+            phylactery = Phylactery();
+            hero = Hero("Fighter");
+            Spawner.GiveWallet(hero, 500);
+            SEntMan.System<CFExperienceSystem>().AddXpAndLevelUp(hero, 2500);
+        });
+
+        await RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Phylacteries.StartRitual(phylactery, hero, user), Is.True);
+            Assert.That(Phylacteries.StartRitual(phylactery, hero, user), Is.False, "One ritual at a time.");
+        });
+
+        return (phylactery, hero);
+    }
+
+    [Test]
+    public async Task TheRitualHoldsTheCharacterDownAndBanksWhenItsTimeIsUp()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var user = new NetUserId(Guid.NewGuid());
+        var (_, hero) = await BeginRitual(user);
+        var conditions = SEntMan.System<CFConditionSystem>();
+
+        await RunSeconds(6);
+
+        await Server.WaitAssertion(() =>
+        {
+            var ritual = SEntMan.GetComponent<CFPhylacteryRitualComponent>(hero);
+            var condition = SEntMan.GetComponent<CFConditionComponent>(hero);
+            Assert.Multiple(() =>
+            {
+                Assert.That(conditions.IsProne(hero), Is.True, "Down, and it cannot stand.");
+                Assert.That(condition.Grabber, Is.EqualTo(ritual.Hold), "Held by the phylactery.");
+                Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).Level, Is.EqualTo(3), "Nothing is taken yet.");
+                Assert.That(Wallets.Carried(hero), Is.EqualTo(500));
+                Assert.That(Done(Db.CFGetPhylacteryVaults(user.UserId, DateTime.UtcNow)), Is.Empty);
+            });
+        });
+
+        await RunSeconds(8);
+
+        await Server.WaitAssertion(() =>
+        {
+            var vault = Done(Db.CFGetPhylacteryVaults(user.UserId, DateTime.UtcNow)).Single();
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.HasComponent<CFPhylacteryRitualComponent>(hero), Is.False);
+                Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).Level, Is.EqualTo(1));
+                Assert.That(Wallets.Carried(hero), Is.EqualTo(0));
+                Assert.That(vault.Xp, Is.EqualTo(2250));
+                Assert.That(vault.Copper, Is.EqualTo(450));
+                Assert.That(SEntMan.GetComponentOrNull<CFConditionComponent>(hero)?.Grabber, Is.Null, "Let go.");
+            });
+        });
+    }
+
+    [Test]
+    public async Task CancellingTheRitualLetsGoAndTakesNothing()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var user = new NetUserId(Guid.NewGuid());
+        var (_, hero) = await BeginRitual(user);
+
+        await RunSeconds(3);
+
+        EntityUid? hold = null;
+        await Server.WaitAssertion(() =>
+        {
+            hold = SEntMan.GetComponent<CFPhylacteryRitualComponent>(hero).Hold;
+            Phylacteries.CancelRitual(hero);
+        });
+
+        await RunSeconds(12);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.HasComponent<CFPhylacteryRitualComponent>(hero), Is.False);
+                Assert.That(SEntMan.GetComponent<CFConditionComponent>(hero).Grabber, Is.Null);
+                Assert.That(hold is { } held && SEntMan.EntityExists(held), Is.False, "What held it is gone.");
+                Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).Level, Is.EqualTo(3));
+                Assert.That(Wallets.Carried(hero), Is.EqualTo(500));
+                Assert.That(Done(Db.CFGetPhylacteryVaults(user.UserId, DateTime.UtcNow)), Is.Empty);
+            });
+        });
+    }
+
+    [Test]
+    public async Task BeingTakenOutOfReachBreaksTheRitual()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var user = new NetUserId(Guid.NewGuid());
+        var (_, hero) = await BeginRitual(user);
+
+        await RunSeconds(2);
+        await Server.WaitPost(() => SEntMan.System<SharedTransformSystem>().SetCoordinates(hero, _map.Local(3, 0)));
+        await RunSeconds(12);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.HasComponent<CFPhylacteryRitualComponent>(hero), Is.False);
+                Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).Level, Is.EqualTo(3));
+                Assert.That(Done(Db.CFGetPhylacteryVaults(user.UserId, DateTime.UtcNow)), Is.Empty);
+            });
+        });
+    }
 }

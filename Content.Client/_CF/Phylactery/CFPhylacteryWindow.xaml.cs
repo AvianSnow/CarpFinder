@@ -9,6 +9,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -16,17 +17,26 @@ namespace Content.Client.CF.Phylactery;
 
 /// <summary>
 /// A Phylactery's window: the vault of the character's class with its decay countdown, what a deposit would bank
-/// after the fee, a withdraw button, and the player's vaults for other classes, which it can only look at.
+/// after the fee, a withdraw button, and the player's vaults for other classes, which it can only look at. A deposit
+/// asks once more in a window of its own, then shows the ritual as a bar that fills, with a Cancel button beside it.
 /// </summary>
 [GenerateTypedNameReferences]
 public sealed partial class CFPhylacteryWindow : DefaultWindow
 {
+    /// <summary>How many lines <c>cf-phylactery-ritual-line-N</c> the locale has.</summary>
+    private const int RitualLines = 20;
+
+    /// <summary>A new line in the bar this often, so a 12 second ritual shows four.</summary>
+    private static readonly TimeSpan LineTime = TimeSpan.FromSeconds(3);
+
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
-    public event Action? OnDeposit;
+    public event Action? OnStartDeposit;
+    public event Action? OnCancelDeposit;
     public event Action? OnWithdraw;
     public event Action? OnRestoreTimer;
 
@@ -42,6 +52,12 @@ public sealed partial class CFPhylacteryWindow : DefaultWindow
     private readonly List<(Label Label, CFPhylacteryVaultRow Row)> _otherRows = new();
     private float _sinceRefresh;
 
+    private DefaultWindow? _confirm;
+
+    /// <summary>The ritual the bar is showing, by when it began, and the lines picked for it.</summary>
+    private TimeSpan? _ritualStart;
+    private readonly List<int> _ritualOrder = new();
+
     public CFPhylacteryWindow()
     {
         RobustXamlLoader.Load(this);
@@ -49,15 +65,10 @@ public sealed partial class CFPhylacteryWindow : DefaultWindow
 
         RestoreButton.OnPressed += _ => Send(OnRestoreTimer);
         WithdrawButton.OnPressed += _ => Send(OnWithdraw);
-        DepositButton.OnPressed += _ => ShowConfirm(true);
-        CancelButton.OnPressed += _ => ShowConfirm(false);
-        ConfirmButton.OnPressed += _ =>
-        {
-            ShowConfirm(false);
-            Send(OnDeposit);
-        };
+        DepositButton.OnPressed += _ => OpenConfirm();
+        CancelRitualButton.OnPressed += _ => OnCancelDeposit?.Invoke();
+        OnClose += () => _confirm?.Close();
 
-        ConfirmText.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("cf-phylactery-window-confirm-text")));
         Refresh();
     }
 
@@ -99,23 +110,119 @@ public sealed partial class CFPhylacteryWindow : DefaultWindow
         request?.Invoke();
     }
 
-    private void ShowConfirm(bool show)
+    /// <summary>Asks once more, in a window of its own. Confirm begins the ritual; Back only closes it.</summary>
+    private void OpenConfirm()
     {
-        ConfirmBox.Visible = show;
-        DepositButton.Visible = !show;
+        if (_confirm is { IsOpen: true })
+        {
+            _confirm.MoveToFront();
+            return;
+        }
+
+        var text = new RichTextLabel { MaxWidth = 380 };
+        text.SetMessage(FormattedMessage.FromMarkupOrThrow(Loc.GetString("cf-phylactery-window-confirm-text")));
+
+        var confirm = new Button
+        {
+            Text = Loc.GetString("cf-phylactery-window-confirm"),
+            HorizontalExpand = true,
+            StyleClasses = { "negative" },
+        };
+
+        var back = new Button
+        {
+            Text = Loc.GetString("cf-phylactery-window-back"),
+            HorizontalExpand = true,
+        };
+
+        var buttons = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            SeparationOverride = 4,
+        };
+        buttons.AddChild(confirm);
+        buttons.AddChild(back);
+
+        var box = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 8,
+            Margin = new Thickness(8),
+        };
+        box.AddChild(text);
+        box.AddChild(buttons);
+
+        var window = new DefaultWindow { Title = Loc.GetString("cf-phylactery-window-confirm-title") };
+        window.Contents.AddChild(box);
+
+        confirm.OnPressed += _ =>
+        {
+            window.Close();
+            Send(OnStartDeposit);
+        };
+        back.OnPressed += _ => window.Close();
+
+        _confirm = window;
+        window.OpenCentered();
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
 
-        // The countdown ticks in seconds, and the character's XP and coins change as it plays.
+        // The bar fills smoothly, so it is drawn every frame. The rest ticks in seconds.
+        UpdateRitual();
+
         _sinceRefresh += args.DeltaSeconds;
         if (_sinceRefresh < 0.25f)
             return;
 
         _sinceRefresh = 0f;
         Refresh();
+    }
+
+    /// <summary>The ritual the player's character is in, which the server puts on it as a component.</summary>
+    private CFPhylacteryRitualComponent? Ritual()
+    {
+        return _player.LocalEntity is { } mob && _entities.TryGetComponent(mob, out CFPhylacteryRitualComponent? ritual)
+            ? ritual
+            : null;
+    }
+
+    private void UpdateRitual()
+    {
+        var ritual = Ritual();
+        RitualBox.Visible = ritual != null;
+        DepositButton.Visible = ritual == null;
+        if (ritual == null)
+        {
+            _ritualStart = null;
+            return;
+        }
+
+        // A new ritual picks its lines once, none of them twice.
+        if (_ritualStart != ritual.StartedAt)
+        {
+            _ritualStart = ritual.StartedAt;
+            _ritualOrder.Clear();
+            for (var i = 1; i <= RitualLines; i++)
+            {
+                _ritualOrder.Add(i);
+            }
+
+            _random.Shuffle(_ritualOrder);
+            _confirm?.Close();
+        }
+
+        var elapsed = _timing.CurTime - ritual.StartedAt;
+        if (elapsed < TimeSpan.Zero)
+            elapsed = TimeSpan.Zero;
+
+        var total = Math.Max(0.1, ritual.Duration.TotalSeconds);
+        RitualBar.Value = (float) Math.Clamp(elapsed.TotalSeconds / total, 0.0, 1.0);
+
+        var line = (int) (elapsed.Ticks / LineTime.Ticks) % _ritualOrder.Count;
+        RitualText.Text = Loc.GetString($"cf-phylactery-ritual-line-{_ritualOrder[line]}");
     }
 
     private void Refresh()
@@ -170,12 +277,13 @@ public sealed partial class CFPhylacteryWindow : DefaultWindow
             ("kept", Coins(CFPhylacteryRules.AfterFee(copper))),
             ("fee", Coins(CFPhylacteryRules.Fee(copper))));
 
-        var usable = _classId != null && !_waiting;
+        // Nothing else can be asked of the Phylactery while the ritual runs.
+        var inRitual = Ritual() != null;
+        var usable = _classId != null && !_waiting && !inRitual;
         var nothing = xp <= 0 && copper <= 0;
         DepositButton.Disabled = !usable || nothing;
-        ConfirmButton.Disabled = !usable || nothing;
-        if (nothing && ConfirmBox.Visible)
-            ShowConfirm(false);
+        if ((nothing || inRitual) && _confirm is { IsOpen: true })
+            _confirm.Close();
 
         WithdrawButton.Disabled = !usable || active == null;
         RestoreButton.Disabled = !usable || active == null;
