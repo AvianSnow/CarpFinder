@@ -1,10 +1,12 @@
 using Content.Server.Chat.Systems;
+using Content.Server.CF.GOAP;
 using Content.Server.Station.Systems;
 using Content.Shared.Body;
 using Content.Shared.CF.Shop;
 using Content.Shared.Chat;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
+using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Preferences;
 using Robust.Server.GameObjects;
@@ -19,7 +21,8 @@ namespace Content.Server.CF.Shop;
 /// The shopkeeper who stands in for a merchant. While no merchant is playing, one stands on each station's merchant
 /// spawn point and sells the merchant's shop at a markup. When a merchant joins, they say goodbye and vanish in smoke.
 /// When the merchant leaves the game, dies or ghosts, the shopkeeper comes back after a while. They say a line when
-/// the shop is opened, after a sale, and now and then to anyone near, never more than one a minute.
+/// the shop is opened, after a sale, and now and then to anyone near, never more than one a minute. His brain walks
+/// him about near the spawn point, and stops while someone has his shop open, or he would walk out of their reach.
 /// </summary>
 public sealed partial class CFShopkeeperServerSystem : EntitySystem
 {
@@ -40,6 +43,8 @@ public sealed partial class CFShopkeeperServerSystem : EntitySystem
     [Dependency] private HumanoidProfileSystem _humanoid = default!;
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
     [Dependency] private CFShopSystem _shop = default!;
+    [Dependency] private CFGOAPDriverSystem _brain = default!;
+    [Dependency] private RotateToFaceSystem _rotate = default!;
 
     private TimeSpan _nextCheck;
 
@@ -74,7 +79,20 @@ public sealed partial class CFShopkeeperServerSystem : EntitySystem
         if (!Equals(args.UiKey, CFShopkeeperUiKey.Key))
             return;
 
+        _brain.Pause(ent.Owner);
+        _rotate.TryFaceCoordinates(ent, _transform.GetWorldPosition(args.Actor));
         TrySay(ent, ent.Comp.Greetings);
+    }
+
+    /// <summary>Back to strolling once nobody has the shop open.</summary>
+    [SubscribeLocalEvent]
+    private void OnClosed(Entity<CFShopkeeperComponent> ent, ref BoundUIClosedEvent args)
+    {
+        if (!Equals(args.UiKey, CFShopkeeperUiKey.Key) || ent.Comp.LeaveAt != null)
+            return;
+
+        if (!_ui.IsUiOpen(ent.Owner, CFShopkeeperUiKey.Key))
+            _brain.Resume(ent.Owner);
     }
 
     [SubscribeLocalEvent]
@@ -162,6 +180,10 @@ public sealed partial class CFShopkeeperServerSystem : EntitySystem
 
         var coords = Transform(spawn).Coordinates;
         spawn.Comp.Current = SpawnAtPosition(spawn.Comp.Shopkeeper, coords);
+
+        // The spawn point is his home, whatever happens before his brain first thinks.
+        if (TryComp(spawn.Comp.Current, out CFGOAPComponent? brain))
+            brain.Home = coords;
         if (TryComp(spawn.Comp.Current, out CFShopkeeperComponent? arrived))
             SpawnAtPosition(arrived.Puff, coords);
     }
@@ -189,6 +211,7 @@ public sealed partial class CFShopkeeperServerSystem : EntitySystem
             return;
 
         _ui.CloseUis(ent.Owner);
+        _brain.Pause(ent.Owner);
         Say(ent, ent.Comp.Leave);
         ent.Comp.LeaveAt = _timing.CurTime + LeaveDelay;
     }

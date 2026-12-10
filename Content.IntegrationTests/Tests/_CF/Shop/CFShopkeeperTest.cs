@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
+using Content.Server.CF.GOAP;
 using Content.Server.CF.Shop;
 using Content.Server.Station.Systems;
 using Content.Shared.Maps;
@@ -7,7 +8,9 @@ using Content.Shared.CF.Factions;
 using Content.Shared.CF.Shop;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.SSDIndicator;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -173,6 +176,58 @@ public sealed class CFShopkeeperTest : GameTest
             Assert.That(spawn.Comp.Current, Is.Not.Null, "The merchant left the game, so he came back.");
             Assert.That(spawn.Comp.Current, Is.Not.EqualTo(first));
             Assert.That(SEntMan.Deleted(spawn.Comp.Current!.Value), Is.False);
+        });
+    }
+
+    /// <summary>He strolls about his home and comes back, and does not look like a player who left.</summary>
+    [Test]
+    public async Task HeStrollsNearHome()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-3, -3, 4, 4));
+        Entity<CFShopkeeperComponent> keeper = default;
+        MapCoordinates home = default;
+        await Server.WaitPost(() =>
+        {
+            keeper = Keeper();
+            var brain = SEntMan.GetComponent<CFGOAPComponent>(keeper);
+            brain.NeverSleeps = true;
+            home = SEntMan.System<SharedTransformSystem>().GetMapCoordinates(keeper);
+            Assert.That(SEntMan.GetComponent<SSDIndicatorComponent>(keeper).IsSSD, Is.False, "No sleep icon, and never asleep.");
+        });
+
+        var farthest = 0f;
+        for (var i = 0; i < 30; i++)
+        {
+            await RunSeconds(2f);
+            await Server.WaitAssertion(() =>
+            {
+                var here = SEntMan.System<SharedTransformSystem>().GetMapCoordinates(keeper);
+                var distance = (here.Position - home.Position).Length();
+                farthest = MathF.Max(farthest, distance);
+                Assert.That(distance, Is.LessThan(5.5f), "He keeps near his spawn point.");
+            });
+        }
+
+        Assert.That(farthest, Is.GreaterThan(0.75f), "In a minute he walked about.");
+    }
+
+    /// <summary>While his shop is open he stands still, or he would walk out of the customer's reach.</summary>
+    [Test]
+    public async Task HeStandsStillWhileTheShopIsOpen()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var keeper = Keeper();
+            var buyer = Human();
+            var brain = SEntMan.GetComponent<CFGOAPComponent>(keeper);
+            var ui = SEntMan.System<SharedUserInterfaceSystem>();
+
+            SEntMan.System<SharedInteractionSystem>().InteractHand(buyer, keeper);
+            Assert.That(brain.Paused, "The shop is open: he waits.");
+
+            ui.CloseUi(keeper.Owner, CFShopkeeperUiKey.Key, buyer);
+            Assert.That(brain.Paused, Is.False, "Nobody is shopping: he strolls again.");
         });
     }
 
