@@ -5,3 +5,13 @@
   - /Audio/_CP14/Voice/Carcat/carcat_laugh2.ogg
   - /Audio/_CP14/Voice/Carcat/carcat_laugh3.ogg
 
+# What laughs while a phylactery takes a character apart. Stock laughs, played slow and low (CFPhylactery.laughSound).
+- type: soundCollection
+  id: CFPhylacteryLaugh
+  files:
+  - /Audio/Voice/Human/manlaugh1.ogg
+  - /Audio/Voice/Human/manlaugh2.ogg
+  - /Audio/Voice/Cluwne/cluwnelaugh1.ogg
+  - /Audio/Voice/Cluwne/cluwnelaugh2.ogg
+  - /Audio/Voice/Cluwne/cluwnelaugh3.ogg
+  - /Audio/Voice/Silicon/syndieborg_laugh.ogg

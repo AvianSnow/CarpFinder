@@ -153,3 +153,65 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+
+# A red sigil that draws itself on the ground, stays a while and comes apart (CFSigilVfxSystem.Spawn). The frames
+# are 128 pixels, four tiles, so it is drawn at three quarters to cover three, and under whoever stands on it.
+# Art: Animated Sigil by Heosphorus, https://heosphorus.itch.io/animated-sigil, CC-BY-SA-4.0.
+- type: entity
+  id: CFVfxEvilSigil
+  name: sigil
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Sprite
+    drawdepth: FloorObjects
+    noRot: true
+    sprite: _CF/Effects/Magic/evilsummon.rsi
+    scale: 0.75, 0.75
+    visible: false
+    layers:
+    - state: "1"
+      shader: unshaded
+  - type: PointLight
+    radius: 2.5
+    energy: 1.2
+    color: "#ff3030"
+  - type: CFSigilVfx
+    appear:
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    - "5"
+    - "6"
+    - "7"
+    - "8"
+    - "9"
+    - "10"
+    - "11"
+    - "12"
+    - "13"
+    hold:
+    - "14"
+    - "15"
+    - "16"
+    - "17"
+    - "18"
+    - "19"
+    - "20"
+    vanish:
+    - "21"
+    - "22"
+    - "23"
+    - "24"
+    - "25"
+    - "26"
+    - "27"
+    - "28"
+    - "29"
+    - "30"
+    - "31"
+    - "32"

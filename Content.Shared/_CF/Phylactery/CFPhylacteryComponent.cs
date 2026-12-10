@@ -36,6 +36,40 @@ public sealed partial class CFPhylacteryComponent : Component
     /// <summary>The character must stay this close to the Phylactery, in tiles.</summary>
     [DataField]
     public float RitualRange = 2f;
+
+    /// <summary>The sigil drawn under the character for the ritual. It needs a <c>CFSigilVfx</c>.</summary>
+    [DataField]
+    public EntProtoId Sigil = "CFVfxEvilSigil";
+
+    /// <summary>How often lightning leaps from the Phylactery to the character. It draws its <c>CFBeamVisual</c>.</summary>
+    [DataField]
+    public TimeSpan BoltInterval = TimeSpan.FromSeconds(1.5);
+
+    /// <summary>What a bolt leaves on the character.</summary>
+    [DataField]
+    public EntProtoId Sparks = "EffectSparks";
+
+    [DataField]
+    public SoundSpecifier BoltSound = new SoundPathSpecifier("/Audio/Effects/Lightning/lightningshock.ogg");
+
+    /// <summary>How often something laughs.</summary>
+    [DataField]
+    public TimeSpan LaughInterval = TimeSpan.FromSeconds(4);
+
+    [DataField]
+    public SoundSpecifier LaughSound = new SoundCollectionSpecifier("CFPhylacteryLaugh");
+
+    /// <summary>Heard as the ritual takes hold.</summary>
+    [DataField]
+    public SoundSpecifier RitualSound = new SoundPathSpecifier("/Audio/Effects/demon_consume.ogg");
+
+    /// <summary>The puff of smoke on the character as the ritual begins and as it is done.</summary>
+    [DataField]
+    public EntProtoId Smoke = "CFSummonPuff";
+
+    /// <summary>The last bolt, as the character is taken apart.</summary>
+    [DataField]
+    public SoundSpecifier FinishSound = new SoundPathSpecifier("/Audio/Effects/Lightning/lightningbolt.ogg");
 }
 
 /// <summary>
@@ -68,6 +102,16 @@ public sealed partial class CFPhylacteryRitualComponent : Component
 
     [ViewVariables]
     public TimeSpan NextScream;
+
+    /// <summary>The sigil under the character.</summary>
+    [ViewVariables]
+    public EntityUid? Sigil;
+
+    [ViewVariables]
+    public TimeSpan NextBolt;
+
+    [ViewVariables]
+    public TimeSpan NextLaugh;
 }
 
 /// <summary>The ritual ran its time, or was broken off.</summary>

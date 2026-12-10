@@ -1,5 +1,6 @@
 using Content.Server.Chat.Systems;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Phylactery;
 using Content.Shared.Chat;
 using Content.Shared.DoAfter;
@@ -18,6 +19,9 @@ public sealed partial class CFPhylacterySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private CFVfxSystem _vfx = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private CFSigilVfxSystem _sigils = default!;
 
     private const string ScreamEmote = "Scream";
 
@@ -92,6 +96,14 @@ public sealed partial class CFPhylacterySystem
 
         ritual.DoAfter = id.Value.Index;
         Dirty(mob, ritual);
+
+        // The show: a sigil under the character, smoke, and a first bolt and laugh at once.
+        var place = Transform(mob).Coordinates;
+        ritual.Sigil = _sigils.Spawn(ent.Comp.Sigil, place, ent.Comp.RitualTime);
+        ritual.NextBolt = now;
+        ritual.NextLaugh = now + TimeSpan.FromSeconds(0.5);
+        Spawn(ent.Comp.Smoke, _transform.GetMapCoordinates(mob));
+        _audio.PlayPvs(ent.Comp.RitualSound, ent);
         _popup.PopupEntity(Loc.GetString("cf-phylactery-ritual-begins"), mob, mob, Content.Shared.Popups.PopupType.LargeCaution);
         return true;
     }
@@ -122,6 +134,14 @@ public sealed partial class CFPhylacterySystem
             return;
 
         var source = new Entity<CFPhylacteryComponent>(phylactery, comp);
+        if (!cancelled)
+        {
+            // One last bolt, and the character is lost in smoke as it is taken apart.
+            Bolt(source, ent);
+            Spawn(comp.Smoke, _transform.GetMapCoordinates(ent));
+            _audio.PlayPvs(comp.FinishSound, ent);
+        }
+
         if (cancelled)
         {
             _popup.PopupEntity(Loc.GetString("cf-phylactery-ritual-broken"), ent, ent);
@@ -136,6 +156,9 @@ public sealed partial class CFPhylacterySystem
     [SubscribeLocalEvent]
     private void OnRitualShutdown(Entity<CFPhylacteryRitualComponent> ent, ref ComponentShutdown args)
     {
+        if (ent.Comp.Sigil is { } sigil)
+            _sigils.End(sigil);
+
         if (ent.Comp.Hold is not { } hold)
             return;
 
@@ -155,15 +178,38 @@ public sealed partial class CFPhylacterySystem
         var query = EntityQueryEnumerator<CFPhylacteryRitualComponent>();
         while (query.MoveNext(out var uid, out var ritual))
         {
+            if (TryComp(ritual.Phylactery, out CFPhylacteryComponent? phylactery))
+            {
+                if (now >= ritual.NextBolt)
+                {
+                    ritual.NextBolt = now + phylactery.BoltInterval;
+                    Bolt((ritual.Phylactery, phylactery), uid);
+                }
+
+                if (now >= ritual.NextLaugh)
+                {
+                    ritual.NextLaugh = now + phylactery.LaughInterval;
+                    _audio.PlayPvs(phylactery.LaughSound, ritual.Phylactery);
+                }
+            }
+
             if (now < ritual.NextScream)
                 continue;
 
-            var interval = CompOrNull<CFPhylacteryComponent>(ritual.Phylactery)?.ScreamInterval ?? TimeSpan.FromSeconds(2);
+            var interval = phylactery?.ScreamInterval ?? TimeSpan.FromSeconds(2);
             ritual.NextScream = now + interval;
 
             // It hurts, whatever else the character could or could not do just now.
             _chat.TryEmoteWithChat(uid, ScreamEmote, ChatTransmitRange.Normal, ignoreActionBlocker: true, forceEmote: true);
         }
+    }
+
+    /// <summary>Lightning from the Phylactery to the character, with sparks where it lands. Only for show.</summary>
+    private void Bolt(Entity<CFPhylacteryComponent> ent, EntityUid mob)
+    {
+        _vfx.Beam(ent, ent, mob);
+        Spawn(ent.Comp.Sparks, _transform.GetMapCoordinates(mob));
+        _audio.PlayPvs(ent.Comp.BoltSound, mob);
     }
 
     /// <summary>Whether the character could deposit now. Says why not.</summary>

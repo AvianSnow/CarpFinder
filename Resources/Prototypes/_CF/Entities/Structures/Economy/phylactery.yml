@@ -37,6 +37,14 @@
       enum.CFPhylacteryUiKey.Key:
         type: CFPhylacteryBoundUserInterface
   - type: CFPhylactery
+    laughSound:
+      collection: CFPhylacteryLaugh
+      params:
+        pitch: 0.6
+        volume: 3
+  # The lightning it throws at whoever it is taking apart (CFVfxSystem.Beam).
+  - type: CFBeamVisual
+    beam: CFVfxLightningBeam
 
 # What holds a character down while it gives itself to a phylactery. It is not seen, and nothing Escapes it: it
 # lets go when the ritual ends. See CFPhylacterySystem.StartRitual.
