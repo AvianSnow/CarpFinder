@@ -1,6 +1,16 @@
 # The shopkeeper who stands in for a merchant while none is playing (CFShopkeeperServerSystem). He appears on the
 # merchant spawn point, sells the merchant's shop at double the price, and leaves in a puff of smoke when a merchant
-# joins. Nobody can harm him. His lines are in shopkeeper.ftl.
+# joins. Nobody can harm him. His lines are in shopkeeper.ftl. A GOAP brain that only idles walks him about near the
+# spawn point, his home, and he stands still while someone has his shop open.
+
+# Strolls, and stands a while between strolls.
+- type: cfGoapProfile
+  id: Shopkeeper
+  maxSpeed: 0.55
+  wanderDistance: 3
+  wanderRestMin: 4
+  wanderRestMax: 10
+  fleeHealth: 0
 
 - type: startingGear
   id: CFShopkeeperGear
@@ -9,7 +19,7 @@
     shoes: CFClothingCommonShoes
 
 - type: entity
-  parent: MobHuman
+  parent: [ MobHuman, CFGOAPBrain ]
   id: CFMobUristShopkeeper
   name: Urist ShopKeeper
   description: A greedy merchant who sells anything, at twice what it is worth.
@@ -38,6 +48,16 @@
     - cf-shopkeeper-farewell-2
   - type: CFFaction
     faction: Bystander
+  # Stock marks a body with no player as a player who left: a sleep icon, and asleep on the floor after a while.
+  - type: SSDIndicator
+    isSSD: false
+  # Walks and rests within a few tiles of his spawn point, and goes back when he strays. Nothing else.
+  - type: CFGOAP
+    profile: Shopkeeper
+    homeRange: 4
+    keepOwnLists: true
+    goals: [ PutOutFire, GoHome, Idle ]
+    actions: [ PutOutFire, GoHome, Wander ]
   - type: Loadout
     prototypes: [ CFShopkeeperGear ]
   - type: UserInterface
