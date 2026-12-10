@@ -422,7 +422,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnShotAttempt(Entity<CFActionPoolComponent> ent, ref ShotAttemptedEvent args)
     {
-        if (!CanAfford(ent.Comp, ShotCost(args.Used)))
+        if (!CanAfford(ent.Comp, ShotCost(args.Used, ent)))
         {
             args.Cancel();
             PopupEmpty(ent.Owner, ent.Comp);
@@ -440,12 +440,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
             return;
 
         pool.ThinkingUntil = TimeSpan.Zero;
-        TrySpend(args.User, pool, ShotCost(weapon));
-        if (TryComp(weapon, out CFRangedWeaponComponent? ranged) && ranged.ReloadPrepaid)
-        {
-            ranged.ReloadPrepaid = false;
-            Dirty(weapon, ranged);
-        }
+        TrySpend(args.User, pool, ShotCost(weapon, args.User));
 
         _stealth.RevealAfterShot(args.User);
     }
@@ -467,10 +462,16 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         _stealth.RevealAfterShot(ent);
     }
 
-    /// <summary>A shot is one Strike action plus the weapon's reload (crossbow 1, heavy crossbow 2).</summary>
-    private int ShotCost(EntityUid weapon)
+    /// <summary>
+    /// A shot is one Strike action. The reload is paid when the weapon is loaded (<see cref="CFReloadSystem"/>), except
+    /// by a monster whose <see cref="CFArrowSupplyComponent"/> nocks the next round at once: it pays the reload with the shot.
+    /// </summary>
+    private int ShotCost(EntityUid weapon, EntityUid user)
     {
-        return TryComp(weapon, out CFRangedWeaponComponent? ranged) && !ranged.ReloadPrepaid ? 1 + Math.Max(0, ranged.Reload) : 1;
+        if (!HasComp<CFArrowSupplyComponent>(user) || !TryComp(weapon, out CFRangedWeaponComponent? ranged))
+            return 1;
+
+        return 1 + Math.Max(0, ranged.Reload);
     }
 
     [SubscribeLocalEvent]
