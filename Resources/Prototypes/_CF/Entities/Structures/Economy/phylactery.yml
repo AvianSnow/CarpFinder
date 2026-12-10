@@ -37,3 +37,16 @@
       enum.CFPhylacteryUiKey.Key:
         type: CFPhylacteryBoundUserInterface
   - type: CFPhylactery
+
+# What holds a character down while it gives itself to a phylactery. It is not seen, and nothing Escapes it: it
+# lets go when the ritual ends. See CFPhylacterySystem.StartRitual.
+- type: entity
+  id: CFPhylacteryHold
+  name: the phylactery's grip
+  description: It does not let go until it is done.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CFStickyHold
+    escapeDc: 99
+  - type: TimedDespawn
+    lifetime: 120

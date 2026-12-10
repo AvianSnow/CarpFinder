@@ -1,4 +1,8 @@
+using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
+using Robust.Shared.GameStates;
+using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.CF.Phylactery;
@@ -16,7 +20,59 @@ public sealed partial class CFPhylacteryComponent : Component
 
     [DataField]
     public SoundSpecifier WithdrawSound = new SoundCollectionSpecifier("CFCoins");
+
+    /// <summary>How long the deposit ritual takes. The character is held down and screaming for all of it.</summary>
+    [DataField]
+    public TimeSpan RitualTime = TimeSpan.FromSeconds(12);
+
+    /// <summary>How often the character screams during the ritual.</summary>
+    [DataField]
+    public TimeSpan ScreamInterval = TimeSpan.FromSeconds(2);
+
+    /// <summary>What holds the character down during the ritual. Nothing gets out of it.</summary>
+    [DataField]
+    public EntProtoId Hold = "CFPhylacteryHold";
+
+    /// <summary>The character must stay this close to the Phylactery, in tiles.</summary>
+    [DataField]
+    public float RitualRange = 2f;
 }
+
+/// <summary>
+/// On a character giving itself to a Phylactery. For as long as it is there the character lies prone, cannot stand,
+/// is held fast and screams. The deposit happens when the ritual's time is up; ending it sooner banks nothing.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class CFPhylacteryRitualComponent : Component
+{
+    /// <summary>When it began, in game time. The window fills its bar from here.</summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan StartedAt;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan Duration = TimeSpan.FromSeconds(12);
+
+    [ViewVariables]
+    public EntityUid Phylactery;
+
+    /// <summary>The player it is banked for. Kept from the start, so the deposit goes to whoever began it.</summary>
+    [ViewVariables]
+    public NetUserId User;
+
+    /// <summary>The thing holding the character down.</summary>
+    [ViewVariables]
+    public EntityUid? Hold;
+
+    [ViewVariables]
+    public ushort DoAfter;
+
+    [ViewVariables]
+    public TimeSpan NextScream;
+}
+
+/// <summary>The ritual ran its time, or was broken off.</summary>
+[Serializable, NetSerializable]
+public sealed partial class CFPhylacteryRitualDoAfterEvent : SimpleDoAfterEvent;
 
 [Serializable, NetSerializable]
 public enum CFPhylacteryUiKey : byte
@@ -50,9 +106,16 @@ public sealed class CFPhylacteryVaultsMessage(string? classId, List<CFPhylactery
     public readonly List<CFPhylacteryVaultRow> Vaults = vaults;
 }
 
-/// <summary>Bank all the character's XP and coins, less the fee, and go back to level 1.</summary>
+/// <summary>
+/// The player confirmed a deposit: begin the ritual. When it has run its time the character's XP and coins are banked,
+/// less the fee, and it goes back to level 1.
+/// </summary>
 [Serializable, NetSerializable]
-public sealed class CFPhylacteryDepositMessage : BoundUserInterfaceMessage;
+public sealed class CFPhylacteryStartDepositMessage : BoundUserInterfaceMessage;
+
+/// <summary>Break the ritual off. Nothing is banked.</summary>
+[Serializable, NetSerializable]
+public sealed class CFPhylacteryCancelDepositMessage : BoundUserInterfaceMessage;
 
 /// <summary>Take everything out of the vault of the character's class.</summary>
 [Serializable, NetSerializable]

@@ -21,13 +21,13 @@
             <Label Name="DepositXp" />
             <Label Name="DepositCoins" />
             <Button Name="DepositButton" Text="{Loc 'cf-phylactery-window-deposit'}" />
-            <BoxContainer Name="ConfirmBox" Orientation="Vertical" SeparationOverride="4" Visible="False">
-                <RichTextLabel Name="ConfirmText" />
-                <BoxContainer Orientation="Horizontal" SeparationOverride="4">
-                    <Button Name="ConfirmButton" Text="{Loc 'cf-phylactery-window-confirm'}" HorizontalExpand="True"
-                            StyleClasses="negative" />
-                    <Button Name="CancelButton" Text="{Loc 'cf-phylactery-window-cancel'}" HorizontalExpand="True" />
-                </BoxContainer>
+            <!-- The ritual: a bar that fills over its time, with a line of text in it, and a way out. -->
+            <BoxContainer Name="RitualBox" Orientation="Horizontal" SeparationOverride="4" Visible="False">
+                <Control HorizontalExpand="True" MinHeight="28">
+                    <ProgressBar Name="RitualBar" MinValue="0" MaxValue="1" Value="0" />
+                    <Label Name="RitualText" Align="Center" VAlign="Center" ClipText="True" />
+                </Control>
+                <Button Name="CancelRitualButton" Text="{Loc 'cf-phylactery-window-cancel'}" />
             </BoxContainer>
 
             <PanelContainer StyleClasses="LowDivider" Margin="0 4" />

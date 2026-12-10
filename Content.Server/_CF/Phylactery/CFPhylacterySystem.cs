@@ -44,13 +44,6 @@ public sealed partial class CFPhylacterySystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnDeposit(Entity<CFPhylacteryComponent> ent, ref CFPhylacteryDepositMessage args)
-    {
-        if (TryUser(args.Actor, out var user))
-            Run(ent, args.Actor, user, Deposit(ent, args.Actor, user));
-    }
-
-    [SubscribeLocalEvent]
     private void OnWithdraw(Entity<CFPhylacteryComponent> ent, ref CFPhylacteryWithdrawMessage args)
     {
         if (TryUser(args.Actor, out var user))
