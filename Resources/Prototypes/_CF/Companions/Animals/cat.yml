@@ -42,6 +42,8 @@
   description: "A young cat companion. It deals 1d4 extra precision damage to off-guard creatures."
   suffix: Companion
   components:
+  - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
+    templateId: CFPet
   - type: NpcFactionMember
     factions:
     - Passive

@@ -52,6 +52,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private CFCompanionSystem _companions = default!;
     [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private CFCharacterFeatureSystem _features = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
@@ -180,8 +181,28 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             if (!_prototypes.HasIndex<EntityPrototype>(gear.Entity))
                 continue;
 
-            SpawnAttachedTo(gear.Entity, Transform(mob).Coordinates);
+            var item = SpawnAttachedTo(gear.Entity, Transform(companion).Coordinates);
+            if (!WearPetGear(companion, item))
+                _transform.SetCoordinates(item, Transform(mob).Coordinates);
         }
+    }
+
+    /// <summary>
+    /// Puts a piece of pet gear on the pet, in the first of its slots that takes it: the collar on the neck, the
+    /// saddlebags on the back. What it cannot wear stays at its master's feet.
+    /// </summary>
+    public bool WearPetGear(EntityUid pet, EntityUid item)
+    {
+        if (!_inventory.TryGetSlots(pet, out var slots))
+            return false;
+
+        foreach (var slot in slots)
+        {
+            if (_inventory.TryEquip(pet, item, slot.Name, silent: true))
+                return true;
+        }
+
+        return false;
     }
 
     private CFPetPrototype? FirstPet(CFPetKind kind)

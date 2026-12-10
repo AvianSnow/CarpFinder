@@ -41,6 +41,8 @@
   description: "A young war pig companion. It is built to be ridden."
   suffix: Companion
   components:
+  - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
+    templateId: CFPet
   - type: NpcFactionMember
     factions:
     - Passive

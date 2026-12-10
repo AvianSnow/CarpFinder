@@ -43,6 +43,8 @@
   description: "A young bird companion."
   suffix: Companion
   components:
+  - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
+    templateId: CFPet
   - type: NpcFactionMember
     factions:
     - Passive

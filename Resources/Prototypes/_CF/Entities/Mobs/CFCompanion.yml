@@ -33,6 +33,11 @@
       hand:
         location: Middle
   - type: ComplexInteraction
+  # A collar on the neck and saddlebags on the back (InventoryTemplates/pet.yml). A body whose stock parent has an
+  # inventory of its own names CFPet again, since that parent's template wins.
+  - type: Inventory
+    templateId: CFPet
+  - type: InventorySlots
   - type: Strippable
   - type: UserInterface
     interfaces:
@@ -93,6 +98,8 @@
   description: An eidolon, animal companion, familiar, or summon. It fights for its summoner, and goes for the creature they point at first.
   suffix: Companion
   components:
+  - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
+    templateId: CFPet
   - type: NpcFactionMember
     factions:
     - Passive
