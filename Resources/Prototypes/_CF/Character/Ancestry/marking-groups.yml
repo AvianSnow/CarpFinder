@@ -30,6 +30,21 @@
       required: true
       default: [ FelionoidTail ]
 
+# The humanoid catfolk and the Tajaran body. Stock cat ears and tail as copies (markings/catfolk.yml),
+# and the Felionoid ears and tails, which fit the human head as well.
+- type: markingsGroup
+  parent: Human
+  id: CFCatfolk
+  limits:
+    enum.HumanoidVisualLayers.HeadTop:
+      limit: 1
+      required: true
+      default: [ CFCatfolkEars ]
+    enum.HumanoidVisualLayers.Tail:
+      limit: 1
+      required: true
+      default: [ CFCatfolkTail ]
+
 - type: markingsGroup
   parent: Human
   id: CFResomi

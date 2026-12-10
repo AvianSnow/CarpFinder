@@ -1,0 +1,38 @@
+# CarpFinder: stock SS14's cat ears and tail, offered on the humanoid catfolk and the Tajaran body.
+# They are copies with ids of their own, so the stock marking file stays as upstream has it. Stock puts
+# the ears on the Special layer, which the Human group leaves at zero: here they are on HeadTop.
+
+- type: marking
+  id: CFCatfolkEars
+  bodyPart: HeadTop
+  groupWhitelist: [CFCatfolk]
+  coloring:
+    default:
+      type: !type:CategoryColoring
+        category: Hair
+      fallbackTypes:
+      - !type:SkinColoring {}
+  sprites:
+  - sprite: Mobs/Customization/cat_parts.rsi
+    state: ears_cat_outer
+  - sprite: Mobs/Customization/cat_parts.rsi
+    state: ears_cat_inner
+    coloring:
+      type: !type:SimpleColoring
+        color: '#FFFFFF'
+
+- type: marking
+  id: CFCatfolkTail
+  bodyPart: Tail
+  groupWhitelist: [CFCatfolk]
+  coloring:
+    default:
+      type: !type:CategoryColoring
+        category: Hair
+      fallbackTypes:
+      - !type:CategoryColoring
+        category: FacialHair
+      - !type:SkinColoring {}
+  sprites:
+  - sprite: Mobs/Customization/cat_parts.rsi
+    state: tail_cat
