@@ -658,6 +658,12 @@ Built at the user's request (`CFShopkeeperTest`), not played yet. Most rounds ha
 - Fixed the same day, from play: he had stock's SSD sleep icon and fell asleep on the floor, as a body with no player does (`isSSD: false` on his `SSDIndicator`). He now strolls: a GOAP brain with only `Idle` and `GoHome` (the `Shopkeeper` profile: slow, 3 tiles at most, resting 4 to 10 seconds) keeps him within 4 tiles of the spawn point, which is his home. While someone has his shop open his brain is paused and he faces them, or he would walk out of their reach.
 - [ ] Not played yet: his stroll, the smoke, the lines in chat, and buying from him in a real client. He can still be shoved, grabbed and stripped of his clothes.
 
+### Potion pouches, 10 December 2026
+
+Built at the user's request (`CFPotionPouchTest`), not played yet. Four padded pouches on CP14's potion pouch sprite (`Objects/Alchemy/potion_pouches.yml`): tiny (4 vials, 5 cp), small (6, 8 cp), medium (8, 1 sp), large (10, 15 cp), priced from Player Core's belt pouch and bandolier. They hold only what has `CFDrinkEffects` or the `CFPotion` tag, so every potion and elixir and no bomb. Each is Small, so it fits a pocket, and can be worn on the belt. Bought in the lobby (Adventuring Gear) it goes in the second pocket, beside the wallet. The round pouch is on Crystall Edge's pouch sprite and the arrow quiver and the bolt case on its quiver.
+
+- [ ] Not played yet: the sprites in a real client. No crafting recipe for the pouches.
+
 ### Respawning and SSD players
 
 - [ ] Drop the wallet too, once it exists (1).

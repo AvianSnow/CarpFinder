@@ -27,6 +27,27 @@
   inhand:
     - CFHealingPotionMinor
 
+# A potion pouch goes in the second pocket, beside the wallet (CFCharacterSpawnSystem.GiveWallet takes the first).
+- type: loadout
+  id: CFLoadoutPotionPouchTiny
+  equipment:
+    pocket2: CFPotionPouchTiny
+
+- type: loadout
+  id: CFLoadoutPotionPouchSmall
+  equipment:
+    pocket2: CFPotionPouchSmall
+
+- type: loadout
+  id: CFLoadoutPotionPouchMedium
+  equipment:
+    pocket2: CFPotionPouchMedium
+
+- type: loadout
+  id: CFLoadoutPotionPouchLarge
+  equipment:
+    pocket2: CFPotionPouchLarge
+
 - type: loadout
   id: CFLoadoutThievesToolkit
   inhand:
@@ -336,6 +357,10 @@
   editorTab: Gear
   loadouts:
     - CFLoadoutHealingPotion
+    - CFLoadoutPotionPouchTiny
+    - CFLoadoutPotionPouchSmall
+    - CFLoadoutPotionPouchMedium
+    - CFLoadoutPotionPouchLarge
     - CFLoadoutThievesToolkit
     - CFLoadoutHealersToolkit
     - CFLoadoutCrowbar
