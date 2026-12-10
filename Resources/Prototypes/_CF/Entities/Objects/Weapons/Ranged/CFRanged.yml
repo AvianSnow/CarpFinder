@@ -182,8 +182,9 @@
     - Propulsive
   - type: CFBulk
     bulk: 0.1
+  # The rules give a sling away. The shop will not list anything at 0, so it costs 1 copper.
   - type: CFItemPrice
-    copper: 0
+    copper: 1
 
 - type: entity
   parent: CFArrow

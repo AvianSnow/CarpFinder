@@ -1,0 +1,44 @@
+- type: entity
+  parent: CFSpellArea
+  id: CFGrimTendrils
+  name: Grim Tendrils
+  description: A 30-foot line of dark tendrils. Fortitude save, 2d4 void and persistent bleed, to the living only.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: grimtendrils
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+  - type: CFSpell
+    spell: GrimTendrils
+    rank: 1
+  - type: CFAreaEffect
+    shape: Line
+    sizeFeet: 30
+  # Not a basic save in the rules, but its damage follows one: none, half, full, double. The bleed is set by degree below.
+  - type: CFCheck
+    defense: Fortitude
+    harmedBy: Void
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 2
+      die: 4
+      damageType: Void
+      heightenDice: 2
+    failure:
+    - !type:CFDamageEffect
+      damageType: Bleed
+      scaleByDegree: false
+      persistentFlat: 1
+      heightenPersistentFlat: 1
+    criticalFailure:
+    - !type:CFDamageEffect
+      damageType: Bleed
+      scaleByDegree: false
+      persistentFlat: 2
+      heightenPersistentFlat: 2
+  - type: CFHeighten
+    baseRank: 1

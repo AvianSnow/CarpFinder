@@ -766,9 +766,7 @@ public sealed partial class CFEffectSystem : EntitySystem
             _actions.CountAttack(user);
         }
 
-        var d20 = _random.Next(1, 21);
-        if (_bonuses.TryConsumeFortune(user))
-            d20 = Math.Max(d20, _random.Next(1, 21));
+        var d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), _bonuses.TryConsumeFortune(user));
 
         return AttackDegree(user, target, d20, attackBonus, armorClass);
     }

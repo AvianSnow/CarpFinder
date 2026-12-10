@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Afk;
+using Content.Server.CF.Preferences;
 using Content.Server.Database;
 using Content.Shared.Body;
 using Content.Shared.Chat.Prototypes;
@@ -23,6 +24,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Utility;
 
@@ -45,6 +47,7 @@ namespace Content.Server.Preferences.Managers
         [Dependency] private IPrototypeManager _prototypeManager = default!;
         [Dependency] private MarkingManager _marking = default!;
         [Dependency] private ISerializationManager _serialization = default!;
+        [Dependency] private IRobustRandom _random = default!; // CarpFinder: a random premade hero for a new account
 
         // Cache player prefs on the server so we don't need as much async hell related to them.
         private readonly Dictionary<NetUserId, PlayerPrefData> _cachedPlayerPrefs =
@@ -410,7 +413,7 @@ namespace Content.Server.Preferences.Managers
                 {
                     PrefsLoaded = true,
                     Prefs = new PlayerPreferences(
-                        new[] { new KeyValuePair<int, HumanoidCharacterProfile>(0, HumanoidCharacterProfile.Random()) },
+                        new[] { new KeyValuePair<int, HumanoidCharacterProfile>(0, CFNewAccountProfile.Create(_prototypeManager, _marking, _random) ?? HumanoidCharacterProfile.Random()) }, // CarpFinder: a guest starts as a premade hero
                         0, Color.Transparent, [])
                 };
 
@@ -522,6 +525,11 @@ namespace Content.Server.Preferences.Managers
                 //Randomize species and set job priorities from cvar
                 var profile = HumanoidCharacterProfile.Random(speciesToBlacklist);
                 profile = profile.WithJobFromCvar(_cfg);
+
+                // CarpFinder: a new account starts as a random premade hero, which can ready up at once
+                if (CFNewAccountProfile.Create(_prototypeManager, _marking, _random) is { } hero)
+                    profile = hero;
+                // CarpFinder end
 
                 return await _db.InitPrefsAsync(userId, profile, cancel);
             }

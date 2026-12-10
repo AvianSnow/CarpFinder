@@ -1,0 +1,47 @@
+- type: entity
+  parent: CFSpellTarget
+  id: CFGougingClaw
+  name: Gouging Claw
+  description: Your hand becomes a claw. Spell attack by touch, 2d6 slashing or piercing and 2 persistent bleed.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: gougingclaw
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: GougingClaw
+    rank: 0
+  - type: CFTargeting
+    rangeFeet: 5
+    touch: true
+  - type: CFCheck
+    defense: ArmorClass
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-gouging-slashing, damageType: Slashing }
+    - { value: 2, name: cf-mode-gouging-piercing, damageType: Piercing }
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      onlyModes: [ 1 ]
+      dice: 2
+      die: 6
+      damageType: Slashing
+      heightenDice: 1
+      persistentFlat: 2
+      heightenPersistentFlat: 1
+      persistentType: Bleed
+    - !type:CFDamageEffect
+      onlyModes: [ 2 ]
+      dice: 2
+      die: 6
+      damageType: Piercing
+      heightenDice: 1
+      persistentFlat: 2
+      heightenPersistentFlat: 1
+      persistentType: Bleed
+  - type: CFHeighten
+    baseRank: 1

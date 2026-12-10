@@ -344,8 +344,9 @@ All 62 spells in the catalog have an action and an effect. What is left is spell
 - [ ] **5.3 Bless and Bane as auras** that follow the caster for a minute. They are one pulse today.
 - [ ] **5.4 Summon spells** (3.10). Summon Animal is in. The others are not.
 - [ ] **5.5 Spells other options name and the game lacks.**
-    - Animist apparitions: Mending, Knock, Ghostly Weapon, Protector Tree, Gentle Breeze, Safe Passage, Deja Vu, Curse of Lost Time, Telekinetic Hand, Ill Omen, Veil of Privacy, Message, Blistering Invective, Hypercognition, Caustic Blast, Grim Tendrils, Acid Grip, Aqueous Orb, Create Food, Enthrall, Dizzying Colors, Hypnotize, Slashing Gust, Tailwind, Propulsive Breeze, Wall of Wind, Puff of Poison, Stupefy, Gouging Claw, Runic Body, Vomit Swarm, Wall of Thorns, Interposing Earth, Exploding Earth, Rousing Splash, Mist, Crashing Wave. Lurker, Shepherd, Speaker and Stalker teach nothing yet.
-    - Sorcerer: caustic blast, illusory disguise. Bard: phantasmal minion. Heritages and ancestry feats: ghost sound, spout.
+    - [x] Built on 10 December 2026 for the premade heroes (`CFIconicSpellTest`), not played yet: Caustic Blast, Divine Lance, Gouging Claw, Haunting Hymn, Spout, Rousing Splash, Infectious Enthusiasm, Dizzying Colors, Grim Tendrils, Runic Body, Ill Omen and Protector Tree. Ill Omen brought misfortune (`CFMisfortuneEffect`), and Runic Body runes on unarmed Strikes (`UnarmedPotency`, `UnarmedDice`). Protector Tree is a small tree for a minute with 10 Hit Points, where the rules make it soak blows aimed at allies beside it: that part is `TBA`. Acid Splash, the legacy cantrip Caustic Blast replaces, is still in the catalog because saved characters may have it. Each icon is an existing one recoloured.
+    - Animist apparitions: Mending, Knock, Ghostly Weapon, Gentle Breeze, Safe Passage, Deja Vu, Curse of Lost Time, Telekinetic Hand, Veil of Privacy, Message, Blistering Invective, Hypercognition, Acid Grip, Aqueous Orb, Create Food, Enthrall, Hypnotize, Slashing Gust, Tailwind, Propulsive Breeze, Wall of Wind, Puff of Poison, Stupefy, Vomit Swarm, Wall of Thorns, Interposing Earth, Exploding Earth, Mist, Crashing Wave. Lurker, Shepherd, Speaker and Stalker teach nothing yet.
+    - Sorcerer: illusory disguise. Bard: phantasmal minion. Heritages and ancestry feats: ghost sound.
     - Psychic: telekinetic hand, message, forbidden thought, warp step, distortion lens.
     - Walls (Wall of Wind, Wall of Thorns) and a teleport are new shapes for the effect pipeline.
 - [ ] **5.6 Focus spells that are missing.** The Witch's greater and major lesson hexes, Sorcerer advanced bloodline spells, Oracle advanced revelations, domains beyond the 21 our deities have, Whispering Quiet, Ranger warden spells, Summoner link spells (3), the Champion's two-action versions.
@@ -663,6 +664,16 @@ Built at the user's request (`CFShopkeeperTest`), not played yet. Most rounds ha
 Built at the user's request (`CFPotionPouchTest`), not played yet. Four padded pouches on CP14's potion pouch sprite (`Objects/Alchemy/potion_pouches.yml`): tiny (4 vials, 5 cp), small (6, 8 cp), medium (8, 1 sp), large (10, 15 cp), priced from Player Core's belt pouch and bandolier. They hold only what has `CFDrinkEffects` or the `CFPotion` tag, so every potion and elixir and no bomb. Each is Small, so it fits a pocket, and can be worn on the belt. Bought in the lobby (Adventuring Gear) it goes in the second pocket, beside the wallet. The round pouch is on Crystall Edge's pouch sprite and the arrow quiver and the bolt case on its quiver.
 
 - [ ] Not played yet: the sprites in a real client. No crafting recipe for the pouches.
+
+### Premade heroes and a hero for each new player, 10 December 2026
+
+Built at the user's request (`CFPremadeHeroTest`, `CFPremadeHeroSpawnTest`, `CFNewAccountProfileTest`), not played yet. The Premade heroes window offers all 28 remaster iconics, from Paizo's level 1 pregen sheets: the first seven were fixed to their sheets' gear and spells (their substitutions were the "wrong items" players saw: no spawn bug was found), and 21 are new. Yoon is left out (no Kineticist). A new account or a guest starts with a random hero in slot 1, where stock gave a random character with no class that could not ready up.
+
+- New gear for them, priced from Player Core and sold in the lobby shop: club, javelin, bastard sword, shortsword, main-gauche, clan dagger, sword cane, temple sword, war gavel, khakkhara, glaive, halberd, dwarven war axe and dwarven scattergun, and padded, studded leather, scale mail, lattice armor and sankeit. The staff, sling and club cost nothing in the rules and are 1 cp, as the shop refuses an unpriced item.
+- Our changes from the sheets: each is written above the hero. The common ones: languages the game lacks, lineage feats the game lacks, a level 1 class feat for classes the remaster gives none, a class skill dropped where the background trains a class skill and the builder gives nothing back, and the exemplar's and magus's key attribute being fixed. Usharak, a lizardfolk, has Intelligence +3, since the builder has no two free boosts in place of the flaw.
+- [ ] Not played yet: joining with a fresh account, and each hero's gear and spells in a real client. The new armor is Starlight art drawn for the stock body: check it on Human, Dwarf, Orc and Android.
+- [ ] Not in the game, so left off the heroes: scrolls, toolkits other than the healer's and thieves', the gauntlet, the dread ampoule, acid flasks, bowling stones, the commander's banner as an item.
+- [ ] A lizardfolk, android or other ancestry with a flaw cannot take two free boosts instead, which the remaster allows.
 
 ### Respawning and SSD players
 

@@ -1,0 +1,565 @@
+# CarpFinder: weapons the remaster iconics carry that the game had none of. Printed Player Core, Guns & Gears and War of
+# Immortals rows, checked in CFGearPortTest. Sprites are Crystall Edge's, CP14's and the Starlight import's, each kept in
+# its own folder with its meta.json licence. holsters.py writes the Clothing blocks.
+
+# The rules give a club away. The shop will not list anything at 0, so it costs 1 copper.
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFClub
+  name: club
+  description: A heavy length of wood.
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/Tools/Weapons/Melee/Club/wooden.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _CE/Objects/Tools/Weapons/Melee/Club/wooden.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CE/Objects/Tools/Weapons/Melee/Club/wooden.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CE/Objects/Tools/Weapons/Melee/Club/wooden.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CE/Objects/Tools/Weapons/Melee/Club/wooden.rsi
+        state: equipped-NECK
+  - type: MeleeWeapon
+    soundHit:
+      collection: MetalThud
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Bludgeoning
+    category: Simple
+    group: Club
+    hands: One
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - Thrown10
+  - type: CFItemPrice
+    copper: 1
+  - type: LandAtCursor
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFJavelin
+  name: javelin
+  description: A light spear made for throwing.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/steel_spear.rsi
+    state: spear
+  - type: Item
+    size: Normal
+    sprite: _Starlight/Objects/Weapons/Melee/steel_spear.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/steel_spear.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _Starlight/Objects/Weapons/Melee/steel_spear.rsi
+        state: equipped-BACKPACK
+      neck:
+      - sprite: _Starlight/Objects/Weapons/Melee/steel_spear.rsi
+        state: equipped-BACKPACK
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Piercing
+    category: Simple
+    group: Dart
+    hands: One
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Thrown30
+  - type: CFItemPrice
+    copper: 10
+  - type: ThrowingAngle
+    angle: -45
+  - type: LandAtCursor
+  # CFStrikeSystem sticks it in what a Strike hits, as the spear.
+  - type: EmbeddableProjectile
+    embedOnThrow: false
+    removalTime: 1.5
+
+# Starlight's sprite has no two-handed state, so it is held the same way wielded.
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFBastardSword
+  name: bastard sword
+  description: A broad sword with a long grip, for one hand or two.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/tidebreaker.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _Starlight/Objects/Weapons/Melee/tidebreaker.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/tidebreaker.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _Starlight/Objects/Weapons/Melee/tidebreaker.rsi
+        state: equipped-BACKPACK
+      neck:
+      - sprite: _Starlight/Objects/Weapons/Melee/tidebreaker.rsi
+        state: equipped-BACKPACK
+  - type: CFWeapon
+    damageDie: 8
+    damageType: Slashing
+    category: Martial
+    group: Sword
+    hands: One
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - TwoHandD12
+  - type: CFItemPrice
+    copper: 400
+  - type: Wieldable
+    wieldedInhandPrefix: null
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFShortsword
+  name: shortsword
+  description: A blade about two feet long.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/forged_sword.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _Starlight/Objects/Weapons/Melee/forged_sword.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/forged_sword.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _Starlight/Objects/Weapons/Melee/forged_sword.rsi
+        state: equipped-BACKPACK
+      neck:
+      - sprite: _Starlight/Objects/Weapons/Melee/forged_sword.rsi
+        state: equipped-BACKPACK
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Piercing
+    category: Martial
+    group: Sword
+    hands: One
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Agile
+    - Finesse
+    - VersatileS
+  - type: CFItemPrice
+    copper: 90
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFMainGauche
+  name: main-gauche
+  description: A parrying dagger with a broad guard to protect the hand.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/finka.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: _Starlight/Objects/Weapons/Melee/finka.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/finka.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: _Starlight/Objects/Weapons/Melee/finka.rsi
+        state: equipped-BELT
+      neck:
+      - sprite: _Starlight/Objects/Weapons/Melee/finka.rsi
+        state: equipped-BELT
+  - type: CFWeapon
+    damageDie: 4
+    damageType: Piercing
+    category: Martial
+    group: Knife
+    hands: One
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Agile
+    - Disarm
+    - Finesse
+    - Parry
+    - VersatileS
+  - type: CFItemPrice
+    copper: 50
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFClanDagger
+  name: clan dagger
+  description: A broad dwarven dagger, weapon, tool and mark of a clan.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/switchblade.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: _Starlight/Objects/Weapons/Melee/switchblade.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/switchblade.rsi
+    slots:
+    - belt
+    - back
+    - neck
+  - type: CFWeapon
+    damageDie: 4
+    damageType: Piercing
+    category: Simple
+    group: Knife
+    hands: One
+  - type: CFItem
+    rarity: Uncommon
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Agile
+    - Dwarf
+    - Parry
+    - VersatileB
+  - type: CFItemPrice
+    copper: 200
+
+# Starlight's cane is a stun baton: its "off" inhand states are the cane at rest.
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFSwordCane
+  name: sword cane
+  description: A thin blade hidden in a walking stick.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/cane_nt.rsi
+    state: cane-nt
+  - type: Item
+    size: Normal
+    heldPrefix: off
+    sprite: _Starlight/Objects/Weapons/Melee/cane_nt.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/cane_nt.rsi
+    slots:
+    - belt
+    - back
+    - neck
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Piercing
+    category: Martial
+    group: Sword
+    hands: One
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - Agile
+    - Concealable
+    - Finesse
+  - type: CFItemPrice
+    copper: 500
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFTempleSword
+  name: temple sword
+  description: A heavy sword with a hooked blade, made for monks.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/ares.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _Starlight/Objects/Weapons/Melee/ares.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/ares.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _Starlight/Objects/Weapons/Melee/ares.rsi
+        state: equipped-BACKPACK
+      neck:
+      - sprite: _Starlight/Objects/Weapons/Melee/ares.rsi
+        state: equipped-BACKPACK
+  - type: CFWeapon
+    damageDie: 8
+    damageType: Slashing
+    category: Martial
+    group: Sword
+    hands: One
+  - type: CFItem
+    rarity: Uncommon
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - Monk
+    - Trip
+  - type: CFItemPrice
+    copper: 200
+
+# The gavel sprite has no inhand states: it is held as CP14's hammer.
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFWarGavel
+  name: war gavel
+  description: A heavy wooden hammer head set with teeth.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Tools/gavelhammer.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+        state: equipped-BELT
+      neck:
+      - sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+        state: equipped-BELT
+  - type: MeleeWeapon
+    soundHit:
+      collection: MetalThud
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Bludgeoning
+    category: Simple
+    group: Club
+    hands: One
+  - type: CFItem
+    rarity: Uncommon
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - VersatileP
+  - type: CFItemPrice
+    copper: 20
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFKhakkhara
+  name: khakkhara
+  description: A monk's staff topped by a ring hung with smaller rings that jingle as it moves.
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/Tools/Weapons/Melee/Staff/wooden.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _CE/Objects/Tools/Weapons/Melee/Staff/wooden.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CE/Objects/Tools/Weapons/Melee/Staff/wooden.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CE/Objects/Tools/Weapons/Melee/Staff/wooden.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CE/Objects/Tools/Weapons/Melee/Staff/wooden.rsi
+        state: equipped-NECK
+  - type: MeleeWeapon
+    soundHit:
+      collection: MetalThud
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Bludgeoning
+    category: Martial
+    group: Club
+    hands: One
+  - type: CFItem
+    rarity: Uncommon
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - Monk
+    - Shove
+    - TwoHandD10
+    - VersatileP
+  - type: CFItemPrice
+    copper: 200
+  - type: Wieldable
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFGlaive
+  name: glaive
+  description: A long single-edged blade on a seven-foot pole.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/marriage_axe.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _Starlight/Objects/Weapons/Melee/marriage_axe-inhands.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/marriage_axe.rsi
+    slots:
+    - belt
+    - back
+    - neck
+  - type: CFWeapon
+    damageDie: 8
+    damageType: Slashing
+    category: Martial
+    group: Polearm
+    hands: Two
+  - type: CFBulk
+    bulk: 2
+  - type: CFTrait
+    traits:
+    - DeadlyD8
+    - Forceful
+    - Reach
+  - type: CFItemPrice
+    copper: 100
+  - type: Wieldable
+    wieldedInhandPrefix: null
+  - type: MeleeRequiresWield
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFHalberd
+  name: halberd
+  description: A long spike with an axe blade, on a five-foot shaft.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/x09_headsman.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _Starlight/Objects/Weapons/Melee/x09_headsman.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/x09_headsman.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _Starlight/Objects/Weapons/Melee/x09_headsman.rsi
+        state: equipped-BACKPACK
+      neck:
+      - sprite: _Starlight/Objects/Weapons/Melee/x09_headsman.rsi
+        state: equipped-BACKPACK
+  - type: CFWeapon
+    damageDie: 10
+    damageType: Piercing
+    category: Martial
+    group: Polearm
+    hands: Two
+  - type: CFBulk
+    bulk: 2
+  - type: CFTrait
+    traits:
+    - Reach
+    - VersatileS
+  - type: CFItemPrice
+    copper: 200
+  - type: Wieldable
+  - type: MeleeRequiresWield
+
+# CP14's war axe, darkened, until there is dwarven art.
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFDwarvenWarAxe
+  name: dwarven war axe
+  description: The dwarves' favoured axe, with a large ornate head on a thick handle, for one hand or two.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi
+    state: icon
+    color: "#9c8f86"
+  - type: Item
+    size: Large
+    sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi
+        state: equipped-NECK
+  - type: CFWeapon
+    damageDie: 8
+    damageType: Slashing
+    category: Advanced
+    group: Axe
+    hands: One
+  - type: CFItem
+    rarity: Uncommon
+  - type: CFBulk
+    bulk: 2
+  - type: CFTrait
+    traits:
+    - Dwarf
+    - Sweep
+    - TwoHandD12
+  - type: CFItemPrice
+    copper: 300
+  - type: Wieldable

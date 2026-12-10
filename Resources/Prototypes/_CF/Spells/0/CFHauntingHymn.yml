@@ -1,0 +1,35 @@
+- type: entity
+  parent: CFSpellArea
+  id: CFHauntingHymn
+  name: Haunting Hymn
+  description: A 15-foot cone of dissonant sound. Fortitude save, 1d8 sonic.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: hauntinghymn
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: HauntingHymn
+    rank: 0
+  - type: CFAreaEffect
+    shape: Cone
+    sizeFeet: 15
+  - type: CFCheck
+    defense: Fortitude
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 8
+      damageType: Sonic
+      heightenDice: 1
+    criticalFailure:
+    - !type:CFApplyConditionEffect
+      condition: Deafened
+      durationSeconds: 60
+  - type: CFHeighten
+    baseRank: 1
+    interval: 2

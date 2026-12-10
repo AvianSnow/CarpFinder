@@ -154,3 +154,10 @@ cf-mode-kinetic-ram-2 = 2 actions: 30 feet, harder
 cf-mode-kinetic-ram-2-desc = One creature within 30 feet is pushed 20 feet on a failed Fortitude save. On a critical failure it is pushed 40 feet, knocked prone and takes 1d6 bludgeoning.
 cf-mode-kinetic-ram-3 = 3 actions: everyone around you
 cf-mode-kinetic-ram-3-desc = Every creature within 5 feet of you is pushed 10 feet on a failed Fortitude save, 20 on a critical failure.
+
+# Gouging Claw and Infectious Enthusiasm
+cf-mode-gouging-slashing = Slashing
+cf-mode-gouging-piercing = Piercing
+cf-mode-enthusiasm-attack = Attack rolls
+cf-mode-enthusiasm-will = Will saves
+cf-mode-enthusiasm-skills = Skill checks

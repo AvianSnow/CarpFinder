@@ -785,7 +785,11 @@
     bulk: 1
   - type: CFTrait
     traits:
+    - Monk
     - TwoHandD8
+  # The rules give a staff away. The shop will not list anything at 0, so it costs 1 copper.
+  - type: CFItemPrice
+    copper: 1
   - type: Wieldable
 
 - type: entity

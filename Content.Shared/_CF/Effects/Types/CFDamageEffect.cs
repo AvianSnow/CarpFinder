@@ -68,6 +68,10 @@ public sealed partial class CFDamageEffect : CFEffect
     [DataField]
     public int PersistentFlat;
 
+    /// <summary>More flat persistent damage per heighten step (Caustic Blast, Gouging Claw, Grim Tendrils).</summary>
+    [DataField]
+    public int HeightenPersistentFlat;
+
     /// <summary>Flat persistent damage of this much of the user's level, at least 1: 0.5 for half the level (Oil Fire).</summary>
     [DataField]
     public float PersistentFlatPerLevel;
@@ -113,7 +117,7 @@ public sealed partial class CFDamageEffect : CFEffect
             entities.System<Content.Shared.CF.Spells.CFSpellshapeSystem>().NoteDamage(args.User, args.Source, amount);
         }
 
-        var persistentFlat = PersistentFlat;
+        var persistentFlat = PersistentFlat + HeightenPersistentFlat * args.HeightenSteps;
         if (PersistentFlatPerLevel > 0f)
             persistentFlat += Math.Max(1, (int) (userLevel * PersistentFlatPerLevel));
 

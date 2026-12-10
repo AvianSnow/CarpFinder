@@ -1,0 +1,49 @@
+- type: entity
+  parent: CFSpellArea
+  id: CFSpout
+  name: Spout
+  description: Water bursts up from a 5-foot square. Reflex save, 2d4 bludgeoning.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: spout
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: Spout
+    rank: 0
+  - type: CFTargeting
+    rangeFeet: 30
+  - type: CFAreaEffect
+    shape: Square
+    sizeFeet: 5
+  - type: CFCheck
+    defense: Reflex
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 2
+      die: 4
+      damageType: Bludgeoning
+      heightenDice: 1
+    landed:
+    - !type:CFFillEffect
+      shape: Square
+      sizeFeet: 5
+      reagent: CFConjuredWater
+      unitsPerTile: 15
+      spreadSeconds: 0
+    criticalFailure:
+    - !type:CFApplyConditionEffect
+      condition: OffGuard
+      durationSeconds: 6
+  - type: CFHeighten
+    baseRank: 1
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/Fluids/watersplash.ogg
+      params:
+        volume: -4
+        variation: 0.1

@@ -98,3 +98,13 @@
   brokenThreshold: 15
   damageModifierSets: []
   damageContainers: []
+
+# Protector Tree's tree: 10 Hit Points and no Hardness, as the spell prints. Higher ranks add 10 each in the rules (TBA).
+- type: cfMaterial
+  id: ProtectorTree
+  name: cf-material-protector-tree
+  hardness: 0
+  hitPoints: 10
+  brokenThreshold: 0
+  damageModifierSets: []
+  damageContainers: []
