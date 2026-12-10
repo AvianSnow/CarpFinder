@@ -21,6 +21,7 @@ public sealed class CFHouseShaperTest
     private static readonly EntProtoId Well = "TestWell";
     private static readonly EntProtoId Tree = "TestTree";
     private static readonly EntProtoId Bed = "TestBed";
+    private static readonly EntProtoId Pew = "TestPew";
 
     private static CFHousesGenerator Generator()
     {
@@ -62,7 +63,11 @@ public sealed class CFHouseShaperTest
             Items = new List<CFRoomItem>
             {
                 new() { Spot = CFRoomSpot.Wall, Min = 2, Max = 6, Entities = new List<EntProtoId> { Bed } },
-                new() { Spot = CFRoomSpot.Row, Inset = 1, Min = 3, Max = 9, Entities = new List<EntProtoId> { Bed } },
+                new()
+                {
+                    Spot = CFRoomSpot.Row, Inset = 1, Min = 3, Max = 9, Facing = CFRoomFacing.In,
+                    Entities = new List<EntProtoId> { Pew },
+                },
                 new() { Spot = CFRoomSpot.Anywhere, Min = 1, Max = 3, Entities = new List<EntProtoId> { Bed } },
             },
         };
@@ -188,6 +193,69 @@ public sealed class CFHouseShaperTest
 
             Assert.That(shape.Rooms.Count(r => r.Kind == "Back"), Is.GreaterThanOrEqualTo(2),
                 "The hall has two rooms behind its front room.");
+        });
+    }
+
+    /// <summary>
+    /// A house's door is turned to sit in its wall: the walls stand on floor tiles, which once made every door look as
+    /// if it had floor all round and left it unturned. Its two sides along the wall are wall, the two across are not.
+    /// </summary>
+    [Test]
+    public void DoorsAreTurnedToSitInTheirWall([Range(0, 20)] int seed)
+    {
+        var shape = Build(seed);
+        var walls = TilesOf(shape, Wall, Frame, Window);
+        var doors = shape.Entities.Where(e => e.Id == Door).Select(e => e.Tile).ToList();
+        Assert.That(doors, Is.Not.Empty);
+
+        Assert.Multiple(() =>
+        {
+            foreach (var door in doors)
+            {
+                var turned = shape.DoorRotation(door) == Angle.FromDegrees(90);
+                var along = turned ? new Vector2i(0, 1) : new Vector2i(1, 0);
+                var through = turned ? new Vector2i(1, 0) : new Vector2i(0, 1);
+                string What(Vector2i t) => $"{t} wall {walls.Contains(t)}, walkable {shape.Walkable.Contains(t)}";
+                var around = string.Join("; ", CFSiteTiles.Cardinal.Select(s => What(door + s)));
+                Assert.That(walls, Does.Contain(door + along).And.Contain(door - along),
+                    $"The door at {door} has wall on both sides along its wall. Around it: {around}");
+                Assert.That(walls, Does.Not.Contain(door + through).And.Not.Contain(door - through),
+                    $"The door at {door} opens both ways through its wall.");
+            }
+        });
+    }
+
+    /// <summary>Houses face the street every way, so some doors are in walls running north and south.</summary>
+    [Test]
+    public void SomeDoorsAreTurnedAQuarter()
+    {
+        var turned = 0;
+        for (var seed = 0; seed <= 20; seed++)
+        {
+            var shape = Build(seed);
+            turned += shape.Entities.Count(e => e.Id == Door && shape.DoorRotation(e.Tile) != Angle.Zero);
+        }
+
+        Assert.That(turned, Is.GreaterThan(0));
+    }
+
+    /// <summary>A row with <c>facing: In</c>, such as the nave's pews, faces the room's back wall.</summary>
+    [Test]
+    public void ARowFacesTheBackWall([Range(0, 10)] int seed)
+    {
+        var shape = Build(seed);
+        var pews = shape.Entities.Where(e => e.Id == Pew).ToList();
+        Assert.That(pews, Is.Not.Empty);
+
+        Assert.Multiple(() =>
+        {
+            foreach (var pew in pews)
+            {
+                var room = shape.Rooms.Single(r => r.Contains(pew.Tile));
+                var vector = pew.Rotation.ToWorldVec();
+                var facing = new Vector2i((int) System.MathF.Round(vector.X), (int) System.MathF.Round(vector.Y));
+                Assert.That(facing, Is.EqualTo(room.Back), $"The pew at {pew.Tile} faces the back wall.");
+            }
         });
     }
 

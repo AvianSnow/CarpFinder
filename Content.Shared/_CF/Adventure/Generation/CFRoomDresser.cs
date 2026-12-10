@@ -4,8 +4,9 @@ namespace Content.Shared.CF.Adventure.Generation;
 
 /// <summary>
 /// Sets out a room's things by its <see cref="CFSiteRoomPrototype"/>: crates against the walls, a table in the middle
-/// with chairs round it, torches on the walls. Doorways are kept clear, and nothing solid cuts the room in two.
-/// Pure, like the shapers that call it.
+/// with chairs round it facing it, torches on the walls. A thing with a <see cref="CFRoomItem.Facing"/> is turned by
+/// the wall it stands against, so a bookshelf has its back to the wall. Doorways are kept clear, and nothing solid cuts
+/// the room in two. Pure, like the shapers that call it.
 /// </summary>
 public static class CFRoomDresser
 {
@@ -70,7 +71,7 @@ public static class CFRoomDresser
                 if (item.Solid && !shape.SafeToBlock(tile))
                     continue;
 
-                shape.Place(tile, Pick(item.Entities, random), solid: true);
+                shape.Place(tile, Pick(item.Entities, random), solid: true, Turn(item.Facing, WallSide(shape, bounds, tile)));
                 placed++;
 
                 if (item.Beside.Count == 0)
@@ -88,7 +89,8 @@ public static class CFRoomDresser
                         continue;
                     }
 
-                    shape.Place(next, Pick(item.Beside, random), solid: true);
+                    // Turned to face what it is beside: a chair west of its table faces east.
+                    shape.Place(next, Pick(item.Beside, random), solid: true, CFSiteTiles.Facing(side));
                     beside++;
                 }
             }
@@ -141,7 +143,7 @@ public static class CFRoomDresser
             if (item.Solid && !shape.SafeToBlock(tile))
                 continue;
 
-            shape.Place(tile, Pick(item.Entities, random), item.Solid);
+            shape.Place(tile, Pick(item.Entities, random), item.Solid, Turn(item.Facing, back));
             placed++;
         }
     }
@@ -259,6 +261,41 @@ public static class CFRoomDresser
             CFRoomSpot.Anywhere => true,
             _ => false,
         };
+    }
+
+    /// <summary>
+    /// How to turn a thing against the wall one step <paramref name="wall"/> from it: its back to it for
+    /// <see cref="CFRoomFacing.Out"/>, toward it for <see cref="CFRoomFacing.In"/>. Not at all with no wall.
+    /// </summary>
+    public static Angle Turn(CFRoomFacing facing, Vector2i? wall)
+    {
+        return facing switch
+        {
+            CFRoomFacing.Out when wall is { } side => CFSiteTiles.Facing(side),
+            CFRoomFacing.In when wall is { } side => CFSiteTiles.Facing(-side),
+            _ => Angle.Zero,
+        };
+    }
+
+    /// <summary>
+    /// The wall a tile on the room's edge stands against: a real wall beside it if there is one, otherwise the side of
+    /// the room it is on. Null for a tile off every edge.
+    /// </summary>
+    private static Vector2i? WallSide(CFSiteShape shape, Box2i bounds, Vector2i tile)
+    {
+        if (WallBeside(shape, bounds, tile) is { } wall)
+            return wall;
+
+        if (tile.Y == bounds.Top - 1)
+            return new Vector2i(0, 1);
+        if (tile.Y == bounds.Bottom)
+            return new Vector2i(0, -1);
+        if (tile.X == bounds.Right - 1)
+            return new Vector2i(1, 0);
+        if (tile.X == bounds.Left)
+            return new Vector2i(-1, 0);
+
+        return null;
     }
 
     /// <summary>The way to a wall beside a tile on the room's edge, if there is one there and not a doorway.</summary>

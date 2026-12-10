@@ -1,10 +1,10 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 295.0.2
+  engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/03/2026 09:44:05
+  time: 12/10/2026 08:51:29
   entityCount: 193
 maps: []
 grids:
@@ -31,6 +31,24 @@ entities:
       name: grid
     - type: Transform
       parent: invalid
+    - type: Physics
+      fixedRotation: False
+      bodyType: Dynamic
+      bodyStatus: InAir
+    - type: Roof
+      data:
+        -1,-2: 13889242538054778880
+        0,-2: 18410503204342071296
+        -1,-1: 13889313183836979392
+        0,-1: 18446744073709551615
+        1,-1: 2242545357980376863
+        1,-2: 2238007539826425856
+        0,0: 18374686479671623679
+        -1,0: 551911719104
+        1,0: 217018310901305119
+        0,1: 124214631267580
+        1,1: 16974595
+    - type: ExplosionAirtightGrid
     - type: MapGrid
       chunks:
         -1,-1:
@@ -73,14 +91,17 @@ entities:
           ind: 1,1
           tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
+    - type: TileHistory
+      chunkHistory: {}
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: GridAtmosphere
+      version: 2
+      data:
+        chunkSize: 4
+    - type: RadiationGridResistance
     - type: Broadphase
-    - type: Physics
-      fixedRotation: False
-      bodyType: Dynamic
-      bodyStatus: InAir
-    - type: Fixtures
-      fixtures: {}
-    - type: GridSplitNode
+    - type: CFIslandCliffs
     - type: ChunkContainer
       chunkEntities:
       - 188
@@ -89,89 +110,59 @@ entities:
       - 191
       - 192
       - 193
-    - type: OccluderTree
     - type: SpreaderGrid
-    - type: Shuttle
-      dampingModifier: 0.25
-    - type: CFIslandCliffs
-    - type: GridPathfinding
+    - type: GasTileOverlay
     - type: Gravity
       inherent: True
       gravityShakeSound: !type:SoundPathSpecifier
         path: /Audio/Effects/alert.ogg
       enabled: True
-    - type: TileHistory
-      chunkHistory: {}
-    - type: GridAtmosphere
-      version: 2
-      data:
-        chunkSize: 4
-    - type: GasTileOverlay
-    - type: ExplosionAirtightGrid
-    - type: RadiationGridResistance
-    - type: Roof
-      data:
-        -1,-2: 13889242538054778880
-        0,-2: 18410503204342071296
-        -1,-1: 13889313183836979392
-        0,-1: 18446744073709551615
-        1,-1: 2242545357980376863
-        1,-2: 2238007539826425856
-        0,0: 18374686479671623679
-        -1,0: 551911719104
-        1,0: 217018310901305119
-        0,1: 124214631267580
-        1,1: 16974595
+    - type: GridSplitNode
+    - type: Fixtures
+      fixtures: {}
+    - type: OccluderTree
 - proto: CFAlchemistsFireLesser
   entities:
-  - uid: 170
+  - uid: 174
     components:
     - type: Transform
-      parent: 169
+      parent: 170
     - type: Physics
       canCollide: False
-  - uid: 173
-    components:
-    - type: Transform
-      parent: 169
-    - type: Physics
-      canCollide: False
-  - uid: 185
-    components:
-    - type: Transform
-      parent: 181
-    - type: Physics
-      canCollide: False
-- proto: CFArtPaintingCarcat
+- proto: CFAntidoteLesser
   entities:
+  - uid: 181
+    components:
+    - type: Transform
+      parent: 180
+    - type: Physics
+      canCollide: False
   - uid: 183
     components:
     - type: Transform
-      parent: 181
+      parent: 180
     - type: Physics
       canCollide: False
-- proto: CFArtPaintingEzik
-  entities:
   - uid: 184
     components:
     - type: Transform
-      parent: 181
+      parent: 180
     - type: Physics
       canCollide: False
-- proto: CFArtPaintingPot
+- proto: CFArtPaintingFishing
   entities:
-  - uid: 171
+  - uid: 182
     components:
     - type: Transform
-      parent: 169
+      parent: 180
     - type: Physics
       canCollide: False
-- proto: CFBottledLightningLesser
+- proto: CFArtPaintingGoblin
   entities:
   - uid: 172
     components:
     - type: Transform
-      parent: 169
+      parent: 170
     - type: Physics
       canCollide: False
 - proto: CFCrystalQuartzWater
@@ -181,46 +172,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 6.5,3.5
-- proto: CFGoldCoin1
-  entities:
-  - uid: 167
-    components:
-    - type: Transform
-      parent: 1
-      pos: 5.5,-4.5
-    - type: Stack
-      count: 9
-  - uid: 174
-    components:
-    - type: Transform
-      parent: 169
-    - type: Stack
-      count: 2
-    - type: Physics
-      canCollide: False
-  - uid: 180
-    components:
-    - type: Transform
-      parent: 1
-      pos: 1.5,-5.5
-    - type: Stack
-      count: 2
-  - uid: 186
-    components:
-    - type: Transform
-      parent: 181
-    - type: Stack
-      count: 6
-    - type: Physics
-      canCollide: False
-- proto: CFHealingPotionMinor
-  entities:
-  - uid: 182
-    components:
-    - type: Transform
-      parent: 181
-    - type: Physics
-      canCollide: False
 - proto: CFEarthBank
   entities:
   - uid: 24
@@ -451,71 +402,87 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 10.5,-3.5
+- proto: CFGoldCoin1
+  entities:
+  - uid: 168
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,-4.5
+    - type: Stack
+      count: 9
+  - uid: 175
+    components:
+    - type: Transform
+      parent: 170
+    - type: Physics
+      canCollide: False
+    - type: Stack
+      count: 2
+  - uid: 179
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-5.5
+    - type: Stack
+      count: 2
+  - uid: 185
+    components:
+    - type: Transform
+      parent: 180
+    - type: Physics
+      canCollide: False
+    - type: Stack
+      count: 6
 - proto: CFLargeWoodenCrate
   entities:
-  - uid: 169
+  - uid: 170
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-6.5
-    - type: Storage
-      storedItems:
-        170:
-          position: 0,0
-          _rotation: South
-        171:
-          position: 1,0
-          _rotation: South
-        172:
-          position: 2,0
-          _rotation: South
-        173:
-          position: 3,0
-          _rotation: South
-        174:
-          position: 4,0
-          _rotation: South
-        175:
-          position: 5,0
-          _rotation: South
     - type: ContainerContainer
       containers:
         storagebase: !type:Container
           ents:
-          - 170
           - 171
           - 172
           - 173
           - 174
           - 175
+          - 176
           showEnts: False
           occludes: True
-  - uid: 181
+    - type: Storage
+      storedItems:
+        171:
+          position: 0,0
+          _rotation: South
+        172:
+          position: 4,0
+          _rotation: South
+        173:
+          position: 5,0
+          _rotation: South
+        174:
+          position: 6,0
+          _rotation: South
+        175:
+          position: 7,0
+          _rotation: South
+        176:
+          position: 5,1
+          _rotation: South
+  - uid: 180
     components:
     - type: Transform
       parent: 1
       pos: 0.5,-4.5
-    - type: Storage
-      storedItems:
-        182:
-          position: 0,0
-          _rotation: South
-        183:
-          position: 1,0
-          _rotation: South
-        184:
-          position: 2,0
-          _rotation: South
-        185:
-          position: 3,0
-          _rotation: South
-        186:
-          position: 4,0
-          _rotation: South
     - type: ContainerContainer
       containers:
         storagebase: !type:Container
           ents:
+          - 181
           - 182
           - 183
           - 184
@@ -523,13 +490,41 @@ entities:
           - 186
           showEnts: False
           occludes: True
+    - type: Storage
+      storedItems:
+        181:
+          position: 0,0
+          _rotation: South
+        182:
+          position: 1,0
+          _rotation: South
+        183:
+          position: 2,0
+          _rotation: South
+        184:
+          position: 3,0
+          _rotation: South
+        185:
+          position: 4,0
+          _rotation: South
+        186:
+          position: 5,0
+          _rotation: South
 - proto: CFPlatinumCoin1
   entities:
-  - uid: 179
+  - uid: 178
     components:
     - type: Transform
       parent: 1
       pos: 1.5,-5.5
+- proto: CFPotionOfEmergencyEscape
+  entities:
+  - uid: 173
+    components:
+    - type: Transform
+      parent: 170
+    - type: Physics
+      canCollide: False
 - proto: CFRockSmall
   entities:
   - uid: 64
@@ -571,27 +566,19 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 1.5,-5.5
+      pos: 5.5,-4.5
     - type: ConditionalSpawner
       prototypes:
       - CFMobHuntingSpider
-  - uid: 176
+  - uid: 167
     components:
     - type: Transform
       parent: 1
       pos: 1.5,-5.5
     - type: ConditionalSpawner
       prototypes:
-      - CFKoboldWarrior
+      - CFMobGrizzlyBear
   - uid: 177
-    components:
-    - type: Transform
-      parent: 1
-      pos: 1.5,-5.5
-    - type: ConditionalSpawner
-      prototypes:
-      - CFKoboldWarrior
-  - uid: 178
     components:
     - type: Transform
       parent: 1
@@ -606,24 +593,40 @@ entities:
       pos: 5.5,-4.5
     - type: ConditionalSpawner
       prototypes:
-      - CFMobBoar
+      - CFMobGiantRat
+- proto: CFShortbow
+  entities:
+  - uid: 171
+    components:
+    - type: Transform
+      parent: 170
+    - type: Physics
+      canCollide: False
 - proto: CFSilverCoin1
   entities:
-  - uid: 168
+  - uid: 169
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-4.5
     - type: Stack
       count: 2
-  - uid: 175
+  - uid: 176
     components:
     - type: Transform
-      parent: 169
-    - type: Stack
-      count: 3
+      parent: 170
     - type: Physics
       canCollide: False
+    - type: Stack
+      count: 3
+  - uid: 186
+    components:
+    - type: Transform
+      parent: 180
+    - type: Physics
+      canCollide: False
+    - type: Stack
+      count: 5
 - proto: CFSpiderWeb
   entities:
   - uid: 78
@@ -1101,9 +1104,6 @@ entities:
   entities:
   - uid: 188
     components:
-    - type: ChunkEntity
-      root: 1
-      chunk: -1,-1
     - type: DecalChunk
       decals:
         version: 1
@@ -1112,10 +1112,11 @@ entities:
             id: Basalt4
           decals:
             0: -0.92953223,-1.1830304
-  - uid: 189
-    components:
     - type: ChunkEntity
       root: 1
+      chunk: -1,-1
+  - uid: 189
+    components:
     - type: DecalChunk
       maxDecalId: 16
       decals:
@@ -1165,11 +1166,10 @@ entities:
             id: Basalt9
           decals:
             16: 15.154536,12.11003
-  - uid: 190
-    components:
     - type: ChunkEntity
       root: 1
-      chunk: 0,-1
+  - uid: 190
+    components:
     - type: DecalChunk
       maxDecalId: 16
       decals:
@@ -1213,11 +1213,11 @@ entities:
           decals:
             3: 6.113212,-2.0626595
             5: 10.1627445,-1.1751101
-  - uid: 191
-    components:
     - type: ChunkEntity
       root: 1
-      chunk: -1,0
+      chunk: 0,-1
+  - uid: 191
+    components:
     - type: DecalChunk
       maxDecalId: 3
       decals:
@@ -1236,11 +1236,11 @@ entities:
           decals:
             1: -3.82865,15.911468
             2: -1.8952197,4.1202803
-  - uid: 192
-    components:
     - type: ChunkEntity
       root: 1
-      chunk: -1,1
+      chunk: -1,0
+  - uid: 192
+    components:
     - type: DecalChunk
       decals:
         version: 1
@@ -1249,11 +1249,11 @@ entities:
             id: Basalt4
           decals:
             0: -1.8578233,16.192114
-  - uid: 193
-    components:
     - type: ChunkEntity
       root: 1
-      chunk: 0,1
+      chunk: -1,1
+  - uid: 193
+    components:
     - type: DecalChunk
       decals:
         version: 1
@@ -1262,6 +1262,9 @@ entities:
             id: Basalt2
           decals:
             0: 13.802377,16.061491
+    - type: ChunkEntity
+      root: 1
+      chunk: 0,1
 - proto: FloorWaterEntity
   entities:
   - uid: 2
