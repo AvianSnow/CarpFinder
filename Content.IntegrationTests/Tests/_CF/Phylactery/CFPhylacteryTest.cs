@@ -9,6 +9,7 @@ using Content.Server.Database;
 using Content.Shared.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.Phylactery;
 using Content.Shared.CF.Preferences;
@@ -311,6 +312,8 @@ public sealed class CFPhylacteryTest : GameTest
             {
                 Assert.That(conditions.IsProne(hero), Is.True, "Down, and it cannot stand.");
                 Assert.That(condition.Grabber, Is.EqualTo(ritual.Hold), "Held by the phylactery.");
+                Assert.That(ritual.Sigil is { } drawn && SEntMan.HasComponent<CFSigilVfxComponent>(drawn), Is.True, "A sigil under it.");
+                Assert.That(SEntMan.Count<CFBeamVfxComponent>(), Is.GreaterThan(0), "Lightning from the phylactery.");
                 Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).Level, Is.EqualTo(3), "Nothing is taken yet.");
                 Assert.That(Wallets.Carried(hero), Is.EqualTo(500));
                 Assert.That(Done(Db.CFGetPhylacteryVaults(user.UserId, DateTime.UtcNow)), Is.Empty);
@@ -344,9 +347,11 @@ public sealed class CFPhylacteryTest : GameTest
         await RunSeconds(3);
 
         EntityUid? hold = null;
+        EntityUid? sigil = null;
         await Server.WaitAssertion(() =>
         {
             hold = SEntMan.GetComponent<CFPhylacteryRitualComponent>(hero).Hold;
+            sigil = SEntMan.GetComponent<CFPhylacteryRitualComponent>(hero).Sigil;
             Phylacteries.CancelRitual(hero);
         });
 
@@ -359,6 +364,8 @@ public sealed class CFPhylacteryTest : GameTest
                 Assert.That(SEntMan.HasComponent<CFPhylacteryRitualComponent>(hero), Is.False);
                 Assert.That(SEntMan.GetComponent<CFConditionComponent>(hero).Grabber, Is.Null);
                 Assert.That(hold is { } held && SEntMan.EntityExists(held), Is.False, "What held it is gone.");
+                Assert.That(sigil, Is.Not.Null);
+                Assert.That(sigil is { } drawn && SEntMan.EntityExists(drawn), Is.False, "The sigil came apart.");
                 Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).Level, Is.EqualTo(3));
                 Assert.That(Wallets.Carried(hero), Is.EqualTo(500));
                 Assert.That(Done(Db.CFGetPhylacteryVaults(user.UserId, DateTime.UtcNow)), Is.Empty);
