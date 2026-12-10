@@ -294,12 +294,17 @@ public sealed class CFPhylacteryTest : GameTest
         return (phylactery, hero);
     }
 
+    private bool Bleeding(EntityUid phylactery)
+    {
+        return SEntMan.System<SharedAppearanceSystem>().TryGetData<bool>(phylactery, CFPhylacteryVisuals.Active, out var active) && active;
+    }
+
     [Test]
     public async Task TheRitualHoldsTheCharacterDownAndBanksWhenItsTimeIsUp()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
         var user = new NetUserId(Guid.NewGuid());
-        var (_, hero) = await BeginRitual(user);
+        var (phylactery, hero) = await BeginRitual(user);
         var conditions = SEntMan.System<CFConditionSystem>();
 
         await RunSeconds(6);
@@ -314,6 +319,7 @@ public sealed class CFPhylacteryTest : GameTest
                 Assert.That(condition.Grabber, Is.EqualTo(ritual.Hold), "Held by the phylactery.");
                 Assert.That(ritual.Sigil is { } drawn && SEntMan.HasComponent<CFSigilVfxComponent>(drawn), Is.True, "A sigil under it.");
                 Assert.That(SEntMan.Count<CFBeamVfxComponent>(), Is.GreaterThan(0), "Lightning from the phylactery.");
+                Assert.That(Bleeding(phylactery), Is.True, "Its blood runs.");
                 Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).Level, Is.EqualTo(3), "Nothing is taken yet.");
                 Assert.That(Wallets.Carried(hero), Is.EqualTo(500));
                 Assert.That(Done(Db.CFGetPhylacteryVaults(user.UserId, DateTime.UtcNow)), Is.Empty);
@@ -342,7 +348,7 @@ public sealed class CFPhylacteryTest : GameTest
     {
         _map = await CFDevMap.Load(Pair, Footprint);
         var user = new NetUserId(Guid.NewGuid());
-        var (_, hero) = await BeginRitual(user);
+        var (phylactery, hero) = await BeginRitual(user);
 
         await RunSeconds(3);
 
@@ -365,6 +371,7 @@ public sealed class CFPhylacteryTest : GameTest
                 Assert.That(SEntMan.GetComponent<CFConditionComponent>(hero).Grabber, Is.Null);
                 Assert.That(hold is { } held && SEntMan.EntityExists(held), Is.False, "What held it is gone.");
                 Assert.That(sigil, Is.Not.Null);
+                Assert.That(Bleeding(phylactery), Is.False, "The blood stops.");
                 Assert.That(sigil is { } drawn && SEntMan.EntityExists(drawn), Is.False, "The sigil came apart.");
                 Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).Level, Is.EqualTo(3));
                 Assert.That(Wallets.Carried(hero), Is.EqualTo(500));
@@ -378,7 +385,7 @@ public sealed class CFPhylacteryTest : GameTest
     {
         _map = await CFDevMap.Load(Pair, Footprint);
         var user = new NetUserId(Guid.NewGuid());
-        var (_, hero) = await BeginRitual(user);
+        var (phylactery, hero) = await BeginRitual(user);
 
         await RunSeconds(2);
         await Server.WaitPost(() => SEntMan.System<SharedTransformSystem>().SetCoordinates(hero, _map.Local(3, 0)));
