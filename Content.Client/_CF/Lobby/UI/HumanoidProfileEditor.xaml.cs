@@ -105,7 +105,7 @@ namespace Content.Client.Lobby.UI
 
             _maxNameLength = _cfgManager.GetCVar(CCVars.MaxNameLength);
 
-            Markings.SetModel(_markingsModel);
+            MoreButton.SetContent(MoreMenu); // CarpFinder: import and export live under the ••• button
 
             ImportButton.OnPressed += args =>
             {
@@ -142,6 +142,7 @@ namespace Content.Client.Lobby.UI
             #region Name
 
             NameEdit.OnTextChanged += args => { SetName(args.Text); };
+            NameRandomButton.OnPressed += _ => RandomizeName(); // CarpFinder
             NameEdit.IsValid = args => args.Length <= _maxNameLength;
             WarningLabel.SetMarkup($"[color=red]{Loc.GetString("humanoid-profile-editor-naming-rules-warning")}[/color]");
 
@@ -198,22 +199,6 @@ namespace Content.Client.Lobby.UI
 
             RefreshSpecies();
 
-            #region Skin
-
-            Skin.OnValueChanged += _ =>
-            {
-                OnSkinColorOnValueChanged();
-            };
-
-            RgbSkinColorContainer.AddChild(_rgbSkinColorSelector = new ColorSelectorSliders());
-            _rgbSkinColorSelector.SelectorType = ColorSelectorSliders.ColorSelectorType.Hsv; // defaults color selector to HSV
-            _rgbSkinColorSelector.OnColorChanged += _ =>
-            {
-                OnSkinColorOnValueChanged();
-            };
-
-            #endregion
-
             #region SpawnPriority
 
             foreach (var value in Enum.GetValues<SpawnPriorityPreference>())
@@ -228,20 +213,6 @@ namespace Content.Client.Lobby.UI
             };
 
             #endregion SpawnPriority
-
-            #region Eyes
-
-            EyeColorPicker.OnEyeColorPicked += newColor =>
-            {
-                if (Profile is null)
-                    return;
-                Profile = Profile.WithCharacterAppearance(
-                    Profile.Appearance.WithEyeColor(newColor));
-                _markingsModel.SetOrganEyeColor(Profile.Appearance.EyeColor);
-                ReloadProfilePreview();
-            };
-
-            #endregion Eyes
 
             #endregion Appearance
 
@@ -275,6 +246,7 @@ namespace Content.Client.Lobby.UI
             };
 
             SetupCharacterBuilder();
+            InitializeBody(); // CarpFinder: the Body tab
             IsDirty = false;
         }
 
@@ -302,7 +274,9 @@ namespace Content.Client.Lobby.UI
             if (Profile == null)
                 return;
 
-            SpriteView.LoadPreview(Profile, null, ShowClothes.Pressed);
+            // CarpFinder: no clothes while the Body tab is open, and that tab draws the same dummy.
+            SpriteView.LoadPreview(Profile, null, ShowClothes.Pressed && !BodyTabVisible);
+            BodyTab.SetPreviewEntity(SpriteView.PreviewDummy);
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();
@@ -332,18 +306,22 @@ namespace Content.Client.Lobby.UI
             UpdateSexControls();
             UpdateVoiceControls();
             UpdateGenderControls();
-            UpdateSkinColor();
             UpdateSpawnPriorityControls();
             UpdateAgeEdit();
-            UpdateEyePickers();
             UpdateSaveButton();
             UpdateMarkings();
+            // CarpFinder: the Body tab and the size rows
+            UpdateSizeControls();
+            RefreshBodySprites();
+            BodyTab.ResetSelection();
+            _bodyBackend.Refresh();
 
             RefreshLoadouts();
             RefreshSpecies();
             UpdateBuilderSummary(); // CarpFinder: refresh PF2e summary from profile
             _setupAccepted = Profile != null && CFCharacterRequirements.Missing(_prototypeManager, Profile).Count == 0;
             ClosePicker();
+            SetBodyFocus(false); // CarpFinder: another character opens with the ABCJ panel
             ApplySetupStage();
             ReloadPreview();
         }

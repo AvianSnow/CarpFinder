@@ -5,9 +5,9 @@
   description: An orb of light floats with a creature or object. Cast it on your own light to dismiss it.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - state: spell_default
+    - state: light
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

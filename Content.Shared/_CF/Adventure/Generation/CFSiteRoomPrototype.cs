@@ -69,7 +69,18 @@ public sealed partial class CFRoomItem
     [DataField]
     public bool Solid = true;
 
-    /// <summary>Things set on the free tiles beside each one, such as chairs round a table.</summary>
+    /// <summary>
+    /// Which way it is turned, by the wall it stands against: the nearest wall for <see cref="CFRoomSpot.Wall"/> and
+    /// <see cref="CFRoomSpot.Corner"/>, the room's back wall for a <see cref="CFRoomSpot.Row"/>. Only for things whose
+    /// sprite has four directions: a sprite with one is turned as a picture, so a bed would lie on its side.
+    /// </summary>
+    [DataField]
+    public CFRoomFacing Facing = CFRoomFacing.None;
+
+    /// <summary>
+    /// Things set on the free tiles beside each one, such as chairs round a table. Each is turned to face it, so their
+    /// sprites need four directions.
+    /// </summary>
     [DataField]
     public List<EntProtoId> Beside = new();
 
@@ -80,6 +91,19 @@ public sealed partial class CFRoomItem
     /// <summary>For a <see cref="CFRoomSpot.Row"/>: how many tiles in from the room's back wall the row runs.</summary>
     [DataField]
     public int Inset;
+}
+
+/// <summary>Which way a thing in a room is turned, by the wall it stands against.</summary>
+public enum CFRoomFacing : byte
+{
+    /// <summary>Not turned: it faces south, as its sprite is drawn.</summary>
+    None,
+
+    /// <summary>Its back to the wall, facing into the room: a bookshelf, a cabinet, a bench along the wall.</summary>
+    Out,
+
+    /// <summary>Facing the wall: a pew facing the altar against the back wall.</summary>
+    In,
 }
 
 /// <summary>Where in a room a thing goes.</summary>

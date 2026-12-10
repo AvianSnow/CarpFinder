@@ -38,5 +38,8 @@ namespace Content.Shared.Humanoid
 
         // CarpFinder: pelvis, drawn under the chest. Used when a body sprite splits the torso into chest and groin.
         Groin,
+
+        // CarpFinder: wings, drawn over everything worn (DeltaV's RArmExtension). Harpy wings go here.
+        Wings,
     }
 }

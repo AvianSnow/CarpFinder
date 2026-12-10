@@ -5,9 +5,9 @@
   description: An ally gains a +1 status bonus to AC.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - state: shield
+    - state: forbiddingward
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

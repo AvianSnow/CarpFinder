@@ -74,6 +74,21 @@ public sealed class CFSiteShape
     /// </summary>
     public Vector2i? Hoard;
 
+    /// <summary>
+    /// Where the way in should be, such as the start of a forest's trail. Left null, or not on free floor the site's
+    /// walk reaches, the server picks the tile nearest the party's approach.
+    /// </summary>
+    public Vector2i? Entrance;
+
+    /// <summary>For a stage of a mega dungeon, where its way out on the far side should be, such as a trail's end.</summary>
+    public Vector2i? Exit;
+
+    /// <summary>
+    /// Where the dungeon core should go, such as the clearing a forest's trail leads to. The room holding it is then the
+    /// last to get an encounter. Left null, the core goes to the deepest room by walking distance.
+    /// </summary>
+    public Vector2i? Goal;
+
     /// <summary>Rooms, if the layout has any. Encounters then go room by room.</summary>
     public readonly List<CFSiteRoom> Rooms = new();
 
@@ -139,16 +154,31 @@ public sealed class CFSiteShape
     /// <summary>
     /// How to turn a door on <paramref name="tile"/> so it sits in its wall. A door's sprite shows its face at no turn,
     /// which suits a wall running east and west, with the way through north and south. With the way through east and
-    /// west instead, the wall runs north and south, and the door is turned a quarter so its side shows.
+    /// west instead, the wall runs north and south, and the door is turned a quarter so its side shows. The way through
+    /// is the axis with more open tiles beside the door, so a door with floor on one side only still turns right.
     /// </summary>
     public Angle DoorRotation(Vector2i tile)
     {
-        bool Ground(Vector2i t) => Floor.Contains(t) || Walkable.Contains(t) || Crossable.Contains(t)
-            || GroundTiles.Contains(t) || Tiles.ContainsKey(t) && !WallOverrides.ContainsKey(t);
+        var eastWest = OpenBeside(tile + new Vector2i(1, 0)) + OpenBeside(tile + new Vector2i(-1, 0));
+        var northSouth = OpenBeside(tile + new Vector2i(0, 1)) + OpenBeside(tile + new Vector2i(0, -1));
+        return eastWest > northSouth ? Angle.FromDegrees(90) : Angle.Zero;
+    }
 
-        var eastWest = Ground(tile + new Vector2i(1, 0)) && Ground(tile + new Vector2i(-1, 0));
-        var northSouth = Ground(tile + new Vector2i(0, 1)) && Ground(tile + new Vector2i(0, -1));
-        return eastWest && !northSouth ? Angle.FromDegrees(90) : Angle.Zero;
+    /// <summary>
+    /// Whether a tile beside a door can be walked into: floor, ground or a crossing, with no wall on it. A wall a
+    /// shaper placed on a floor tile, as a house's are, is solid and on no walkable list; furniture keeps its tile
+    /// walkable, so it does not count as wall.
+    /// </summary>
+    private int OpenBeside(Vector2i tile)
+    {
+        if (WallOverrides.ContainsKey(tile))
+            return 0;
+
+        var walkable = Walkable.Contains(tile) || Crossable.Contains(tile);
+        if (Occupied.Contains(tile) && !walkable)
+            return 0;
+
+        return walkable || Floor.Contains(tile) || GroundTiles.Contains(tile) ? 1 : 0;
     }
 
     /// <summary>Spawns <paramref name="id"/> on <paramref name="tile"/>, which counts as taken when <paramref name="solid"/>.</summary>

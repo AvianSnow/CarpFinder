@@ -36,6 +36,15 @@
     <!-- CF Carpfinder character sheet overlays the stock Character window. -->
     <Compile Remove="UserInterface\Systems\Character\CharacterUIController.cs" />
     <Compile Remove="UserInterface\Systems\Character\Windows\CharacterWindow.xaml.cs" />
+    <!-- CF options menu (sidebar, cards, Interface tab) overlays the stock one. See lobby-overlay.md. -->
+    <Compile Remove="Options\UI\OptionsMenu.xaml.cs" />
+    <Compile Remove="Options\UI\OptionSlider.xaml.cs" />
+    <Compile Remove="Options\UI\OptionDropDown.xaml.cs" />
+    <Compile Remove="Options\UI\Tabs\MiscTab.xaml.cs" />
+    <Compile Remove="Options\UI\Tabs\AccessibilityTab.xaml.cs" />
+    <!-- CF lobby (Starlight's layout) and its character card overlay the stock ones. See lobby-overlay.md. -->
+    <Compile Remove="Lobby\UI\LobbyGui.xaml.cs" />
+    <Compile Remove="Lobby\UI\LobbyCharacterPreviewPanel.xaml.cs" />
   </ItemGroup>
   <Import Project="..\RobustToolbox\MSBuild\Robust.Properties.targets" />
   <Import Project="..\RobustToolbox\MSBuild\XamlIL.targets" />
@@ -43,8 +52,28 @@
   <ItemGroup>
     <EmbeddedResource Remove="Lobby\UI\HumanoidProfileEditor.xaml" />
     <AdditionalFiles Remove="Lobby\UI\HumanoidProfileEditor.xaml" />
+    <EmbeddedResource Remove="Lobby\UI\LobbyGui.xaml" />
+    <AdditionalFiles Remove="Lobby\UI\LobbyGui.xaml" />
+    <EmbeddedResource Remove="Lobby\UI\LobbyCharacterPreviewPanel.xaml" />
+    <AdditionalFiles Remove="Lobby\UI\LobbyCharacterPreviewPanel.xaml" />
     <EmbeddedResource Remove="UserInterface\Systems\Character\Windows\CharacterWindow.xaml" />
     <AdditionalFiles Remove="UserInterface\Systems\Character\Windows\CharacterWindow.xaml" />
+    <EmbeddedResource Remove="Options\UI\OptionsMenu.xaml" />
+    <AdditionalFiles Remove="Options\UI\OptionsMenu.xaml" />
+    <EmbeddedResource Remove="Options\UI\OptionSlider.xaml" />
+    <AdditionalFiles Remove="Options\UI\OptionSlider.xaml" />
+    <EmbeddedResource Remove="Options\UI\OptionDropDown.xaml" />
+    <AdditionalFiles Remove="Options\UI\OptionDropDown.xaml" />
+    <EmbeddedResource Remove="Options\UI\Tabs\MiscTab.xaml" />
+    <AdditionalFiles Remove="Options\UI\Tabs\MiscTab.xaml" />
+    <EmbeddedResource Remove="Options\UI\Tabs\AccessibilityTab.xaml" />
+    <AdditionalFiles Remove="Options\UI\Tabs\AccessibilityTab.xaml" />
+    <EmbeddedResource Remove="Options\UI\Tabs\GraphicsTab.xaml" />
+    <AdditionalFiles Remove="Options\UI\Tabs\GraphicsTab.xaml" />
+    <EmbeddedResource Remove="Options\UI\Tabs\AudioTab.xaml" />
+    <AdditionalFiles Remove="Options\UI\Tabs\AudioTab.xaml" />
+    <EmbeddedResource Remove="Options\UI\Tabs\AdminOptionsTab.xaml" />
+    <AdditionalFiles Remove="Options\UI\Tabs\AdminOptionsTab.xaml" />
   </ItemGroup>
   <Import Project="..\RobustToolbox\MSBuild\Robust.EntitySystemSubscriptionsGenerator.targets" />
 </Project>

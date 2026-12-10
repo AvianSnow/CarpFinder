@@ -269,25 +269,19 @@ public sealed partial class ChatUIController : UIController
 
     private void SetChatWindowOpacity(float opacity)
     {
+        // CarpFinder: on the separated screen the panel round the chat is faded too, or the slider shows nothing there
+        if (UIManager.ActiveScreen is SeparatedChatGameScreen separated)
+            separated.SetChatOpacity(opacity);
+
         var chatBox = UIManager.ActiveScreen?.GetWidget<ChatBox>() ?? UIManager.ActiveScreen?.GetWidget<ResizableChatBox>();
 
         var panel = chatBox?.ChatWindowPanel;
         if (panel is null)
             return;
 
-        Color color;
-        if (panel.PanelOverride is StyleBoxFlat styleBoxFlat)
-            color = styleBoxFlat.BackgroundColor;
-        else if (panel.TryGetStyleProperty<StyleBox>(PanelContainer.StylePropertyPanel, out var style)
-                 && style is StyleBoxFlat propStyleBoxFlat)
-            color = propStyleBoxFlat.BackgroundColor;
-        else
-            color = Color.FromHex("#25252ADD");
-
-        panel.PanelOverride = new StyleBoxFlat
-        {
-            BackgroundColor = color.WithAlpha(opacity)
-        };
+        // CarpFinder: fade the themed panel, whatever it is drawn with, instead of replacing it with a flat box.
+        // After Starlight. The text and input are children, so they stay opaque.
+        panel.ModulateSelfOverride = Color.White.WithAlpha(opacity);
     }
 
     public void SetMainChat(bool setting)

@@ -25,13 +25,27 @@
     - Wheat
     - CFWheat
 
+# Edible only to a stomach that asks for it by tag: the mothfolk's, which eats nothing else.
 - type: entity
   id: CFCotton
-  parent: BaseItem
+  parent: FoodBase
   name: cotton
   description: A plant raw fiber used to make cotton fabric.
   categories: [ ForkFiltered ]
   components:
+  - type: Edible
+    requiresSpecialDigestion: true
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Fiber
+        Quantity: 40 # Fiber fills half as much as Nutriment: as filling as a ration's 20
+  - type: FlavorProfile
+    flavors:
+    - fiber
+  - type: Tag
+    tags:
+    - CFCotton
   - type: CFItemPrice
     copper: 50 # KCTG: Cotton
     fullResale: true

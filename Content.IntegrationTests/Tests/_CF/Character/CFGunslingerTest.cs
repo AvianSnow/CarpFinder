@@ -12,6 +12,7 @@ using Content.Shared.CF.Effects;
 using Content.Shared.CF.Locks;
 using Content.Shared.CF.Shop;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Doors.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Lock;
@@ -158,15 +159,15 @@ public sealed class CFGunslingerTest : GameTest
             var hero = Spawn("CFGunslingerTestHero");
             Wear(hero, "CFFirearmRoundPouchFilled", "belt");
             var gun = HoldEmpty(hero, "CFFlintlockPistol");
-            fromPouch = Reload.TryReload(hero, prepaid: false) && Loaded(gun);
+            fromPouch = Reload.TryReload(hero, free: true) && Loaded(gun);
 
             var other = Spawn("CFGunslingerTestHero", 1);
             Wear(other, "CFFirearmRoundPouchFilled", "belt");
             HoldEmpty(other, "CFFlintlockPistol");
             Hands.TryPickupAnyHand(other, Spawn("CFDagger"));
-            withDagger = Reload.TryReload(other, prepaid: false);
+            withDagger = Reload.TryReload(other, free: true);
             SEntMan.GetComponent<CFCombatOptionsComponent>(other).DualWeaponReload = true;
-            withFeat = Reload.TryReload(other, prepaid: false);
+            withFeat = Reload.TryReload(other, free: true);
         });
 
         Assert.Multiple(() =>
@@ -195,7 +196,7 @@ public sealed class CFGunslingerTest : GameTest
 
             var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
             before = (int) pool.Stamina;
-            cleared = Reload.TryReload(hero, prepaid: false) && !Guns.IsJammed(gun) && Loaded(gun);
+            cleared = Reload.TryReload(hero, free: true) && !Guns.IsJammed(gun) && Loaded(gun);
             after = (int) pool.Stamina;
 
             var bow = Spawn("CFCrossbow");
@@ -356,33 +357,40 @@ public sealed class CFGunslingerTest : GameTest
         });
     }
 
+    /// <summary>One successful shot breaks the lock and swings the door open (our change: the rules count successes).</summary>
     [Test]
     public async Task BlastLockOpensALockAndAMissMakesItHarder()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
         int penalty = 0;
-        bool open = false;
+        bool stillLocked = false, unlocked = false, broken = false;
+        EntityUid door = default;
         await Server.WaitPost(() =>
         {
             var hero = Spawn("CFGunslingerTestHero", 1);
             var locks = SEntMan.System<CFLockSystem>();
-            var door = SEntMan.SpawnAttachedTo("CFWoodDoorLocked", _map.Local(0, 0));
+            door = SEntMan.SpawnAttachedTo("CFWoodDoorLocked", _map.Local(0, 0));
             var comp = SEntMan.GetComponent<CFLockComponent>(door);
             locks.TryBlast((door, comp), hero, -500);
             penalty = comp.BlastPenalty;
+            stillLocked = SEntMan.System<LockSystem>().IsLocked(door);
 
-            for (var i = 0; i < 10 && SEntMan.System<LockSystem>().IsLocked(door); i++)
-            {
-                locks.TryBlast((door, comp), hero, 500);
-            }
-
-            open = !SEntMan.System<LockSystem>().IsLocked(door);
+            locks.TryBlast((door, comp), hero, 500);
+            unlocked = !SEntMan.System<LockSystem>().IsLocked(door);
+            broken = comp.Broken;
         });
 
-        Assert.Multiple(() =>
+        await Pair.RunSeconds(2);
+        await Server.WaitAssertion(() =>
         {
-            Assert.That(penalty, Is.AnyOf(2, 4), "A miss: 4 for a critical failure, 2 when a natural 20 made it a failure");
-            Assert.That(open, Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(penalty, Is.AnyOf(2, 4), "A miss: 4 for a critical failure, 2 when a natural 20 made it a failure");
+                Assert.That(stillLocked, Is.True);
+                Assert.That(unlocked, Is.True, "One success opens it.");
+                Assert.That(broken, Is.True);
+                Assert.That(SEntMan.GetComponent<DoorComponent>(door).State, Is.EqualTo(DoorState.Open), "The door swings open.");
+            });
         });
     }
 }

@@ -36,10 +36,11 @@ namespace Content.Client.Stylesheets
             UnusedSheetlets = [..tys];
 
             Stylesheets = new Dictionary<string, Stylesheet>();
-            SheetNanotrasen = Init(new NanotrasenStylesheet(new BaseStylesheet.NoConfig(), this));
+            SheetNanotrasen = Init(new NanotrasenStylesheet(ResolveStyleTheme(), this)); // CarpFinder: UI themes
             SheetSystem = Init(new SystemStylesheet(new BaseStylesheet.NoConfig(), this));
 
             _userInterfaceManager.Stylesheet = SheetNanotrasen;
+            InitializeStyleTheme(); // CarpFinder: UI themes
 
             // warn about unused sheetlets
             if (UnusedSheetlets.Count > 0)

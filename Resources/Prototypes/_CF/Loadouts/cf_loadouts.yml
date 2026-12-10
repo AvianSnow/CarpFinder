@@ -27,6 +27,27 @@
   inhand:
     - CFHealingPotionMinor
 
+# A potion pouch goes in the second pocket, beside the wallet (CFCharacterSpawnSystem.GiveWallet takes the first).
+- type: loadout
+  id: CFLoadoutPotionPouchTiny
+  equipment:
+    pocket2: CFPotionPouchTiny
+
+- type: loadout
+  id: CFLoadoutPotionPouchSmall
+  equipment:
+    pocket2: CFPotionPouchSmall
+
+- type: loadout
+  id: CFLoadoutPotionPouchMedium
+  equipment:
+    pocket2: CFPotionPouchMedium
+
+- type: loadout
+  id: CFLoadoutPotionPouchLarge
+  equipment:
+    pocket2: CFPotionPouchLarge
+
 - type: loadout
   id: CFLoadoutThievesToolkit
   inhand:
@@ -273,6 +294,157 @@
   equipment:
     outerClothing: CFHalfPlate
 
+# Gear the remaster iconics carry (premade_heroes.yml).
+- type: loadout
+  id: CFLoadoutClub
+  inhand:
+    - CFClub
+
+- type: loadout
+  id: CFLoadoutStaff
+  inhand:
+    - CFStaff
+
+- type: loadout
+  id: CFLoadoutJavelin
+  inhand:
+    - CFJavelin
+
+- type: loadout
+  id: CFLoadoutBastardSword
+  inhand:
+    - CFBastardSword
+
+- type: loadout
+  id: CFLoadoutShortsword
+  inhand:
+    - CFShortsword
+
+- type: loadout
+  id: CFLoadoutMainGauche
+  inhand:
+    - CFMainGauche
+
+- type: loadout
+  id: CFLoadoutClanDagger
+  inhand:
+    - CFClanDagger
+
+- type: loadout
+  id: CFLoadoutSwordCane
+  inhand:
+    - CFSwordCane
+
+- type: loadout
+  id: CFLoadoutTempleSword
+  inhand:
+    - CFTempleSword
+
+- type: loadout
+  id: CFLoadoutWarGavel
+  inhand:
+    - CFWarGavel
+
+- type: loadout
+  id: CFLoadoutKhakkhara
+  inhand:
+    - CFKhakkhara
+
+- type: loadout
+  id: CFLoadoutFlail
+  inhand:
+    - CFFlail
+
+- type: loadout
+  id: CFLoadoutWarFlail
+  inhand:
+    - CFWarFlail
+
+- type: loadout
+  id: CFLoadoutGlaive
+  inhand:
+    - CFGlaive
+
+- type: loadout
+  id: CFLoadoutHalberd
+  inhand:
+    - CFHalberd
+
+- type: loadout
+  id: CFLoadoutDwarvenWarAxe
+  inhand:
+    - CFDwarvenWarAxe
+
+- type: loadout
+  id: CFLoadoutSling
+  inhand:
+    - CFSling
+
+- type: loadout
+  id: CFLoadoutDwarvenScattergun
+  inhand:
+    - CFDwarvenScattergun
+
+- type: loadout
+  id: CFLoadoutElixirOfLife
+  inhand:
+    - CFElixirOfLifeMinor
+
+- type: loadout
+  id: CFLoadoutAntidote
+  inhand:
+    - CFAntidoteLesser
+
+- type: loadout
+  id: CFLoadoutCheetahsElixir
+  inhand:
+    - CFCheetahsElixirLesser
+
+- type: loadout
+  id: CFLoadoutDarkvisionElixir
+  inhand:
+    - CFDarkvisionElixirLesser
+
+- type: loadout
+  id: CFLoadoutAlchemistsFire
+  inhand:
+    - CFAlchemistsFireLesser
+
+- type: loadout
+  id: CFLoadoutBottledLightning
+  inhand:
+    - CFBottledLightningLesser
+
+- type: loadout
+  id: CFLoadoutHoodedLantern
+  inhand:
+    - CFHoodedLantern
+
+- type: loadout
+  id: CFLoadoutPaddedArmor
+  equipment:
+    outerClothing: CFPaddedArmor
+
+- type: loadout
+  id: CFLoadoutStuddedLeather
+  equipment:
+    outerClothing: CFStuddedLeather
+
+- type: loadout
+  id: CFLoadoutScaleMail
+  equipment:
+    outerClothing: CFScaleMail
+
+- type: loadout
+  id: CFLoadoutLatticeArmor
+  equipment:
+    outerClothing: CFLatticeArmor
+
+- type: loadout
+  id: CFLoadoutSankeit
+  equipment:
+    outerClothing: CFSankeit
+
 - type: loadoutGroup
   id: CFWeaponsMelee
   name: cf-loadout-group-weapons
@@ -307,6 +479,24 @@
     - CFLoadoutRoundPouch
     - CFLoadoutQuiver
     - CFLoadoutBoltCase
+    - CFLoadoutClub
+    - CFLoadoutStaff
+    - CFLoadoutJavelin
+    - CFLoadoutBastardSword
+    - CFLoadoutShortsword
+    - CFLoadoutMainGauche
+    - CFLoadoutClanDagger
+    - CFLoadoutSwordCane
+    - CFLoadoutTempleSword
+    - CFLoadoutWarGavel
+    - CFLoadoutKhakkhara
+    - CFLoadoutFlail
+    - CFLoadoutWarFlail
+    - CFLoadoutGlaive
+    - CFLoadoutHalberd
+    - CFLoadoutDwarvenWarAxe
+    - CFLoadoutSling
+    - CFLoadoutDwarvenScattergun
 
 - type: loadoutGroup
   id: CFDefenseArmor
@@ -326,6 +516,11 @@
     - CFLoadoutChainMail
     - CFLoadoutBreastplate
     - CFLoadoutHalfPlate
+    - CFLoadoutPaddedArmor
+    - CFLoadoutStuddedLeather
+    - CFLoadoutScaleMail
+    - CFLoadoutLatticeArmor
+    - CFLoadoutSankeit
 
 - type: loadoutGroup
   id: CFGearBasics
@@ -336,6 +531,17 @@
   editorTab: Gear
   loadouts:
     - CFLoadoutHealingPotion
+    - CFLoadoutElixirOfLife
+    - CFLoadoutAntidote
+    - CFLoadoutCheetahsElixir
+    - CFLoadoutDarkvisionElixir
+    - CFLoadoutAlchemistsFire
+    - CFLoadoutBottledLightning
+    - CFLoadoutHoodedLantern
+    - CFLoadoutPotionPouchTiny
+    - CFLoadoutPotionPouchSmall
+    - CFLoadoutPotionPouchMedium
+    - CFLoadoutPotionPouchLarge
     - CFLoadoutThievesToolkit
     - CFLoadoutHealersToolkit
     - CFLoadoutCrowbar

@@ -1,0 +1,14 @@
+# CarpFinder: homebrew mothfolk ancestry feat, made for CarpFinder's players. See Character/Ancestry/mothfolk.yml.
+- type: cfFeat
+  id: CFSwiftFlutter
+  name: cf-feat-swift-flutter
+  description: cf-feat-swift-flutter-desc
+  ancestry: Mothfolk
+  level: 5
+  traits:
+    - "Move"
+    - "Mothfolk"
+  action: Action
+  grants:
+    - !type:CFGrantAction
+      action: CFActSwiftFlutter

@@ -1,0 +1,14 @@
+# CarpFinder: homebrew mothfolk ancestry feat, made for CarpFinder's players. See Character/Ancestry/mothfolk.yml.
+- type: cfFeat
+  id: CFAntennaeSense
+  name: cf-feat-antennae-sense
+  description: cf-feat-antennae-sense-desc
+  ancestry: Mothfolk
+  level: 1
+  traits:
+    - "Concentrate"
+    - "Mothfolk"
+  action: Action
+  grants:
+    - !type:CFGrantAction
+      action: CFActAntennaeSense

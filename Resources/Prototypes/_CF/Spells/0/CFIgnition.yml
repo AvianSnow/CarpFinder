@@ -5,9 +5,9 @@
   description: A jet of flame. Spell attack, 2d6 fire.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - state: fireball
+    - state: ignition
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

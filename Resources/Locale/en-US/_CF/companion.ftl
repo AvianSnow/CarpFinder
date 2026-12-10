@@ -11,3 +11,4 @@ cf-commander-attack = Your minions turn on them.
 cf-ghost-kobold-trapper-name = Kobold trapper
 cf-ghost-kobold-trapper-desc = Lead a kobold ambush. Shoot from a distance, build traps, and point at an adventurer to send your warriors after them.
 cf-ghost-kobold-trapper-rules = You are a monster in this encounter. Fight the adventurers. Your warriors fight on their own, and go for whoever you point at.
+cf-saddlebags-open = Open saddlebags

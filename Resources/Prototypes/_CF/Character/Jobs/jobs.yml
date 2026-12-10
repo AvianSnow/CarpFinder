@@ -16,7 +16,8 @@
 - type: playTimeTracker
   id: JobCFArcaneArtificer
 
-# Every Adventurer is in one party until the party menu exists (CFJoinsParty).
+# Every Adventurer starts in one party, so they cannot hurt each other (CFJoinsParty). Nobody is removed from it
+# and its name cannot be taken: a player who wants another party starts one from the party menu.
 - type: job
   id: CFAdventurer
   name: cf-job-adventurer

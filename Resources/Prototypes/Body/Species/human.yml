@@ -50,18 +50,14 @@
       required: false
 
 - type: entity
-  parent: BaseSpeciesAppearance
+  # CarpFinder: clothes are CP14 art, so the body bends them with maps made for it (displacements.py). The stock female
+  # jumpsuit map is dropped: set here, it would beat the parent's.
+  parent: [ CFInventoryHumanCP14, BaseSpeciesAppearance ]
+  # CarpFinder end
   id: AppearanceHuman
   categories: [ HideSpawnMenu ]
   name: human appearance
   components:
-  - type: Inventory
-    femaleDisplacements:
-      jumpsuit:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Human/displacement.rsi
-            state: jumpsuit-female
   - type: InitialBody
     organs:
       Torso: OrganHumanTorso

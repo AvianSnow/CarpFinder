@@ -10,7 +10,7 @@
 # charged, and goes for anyone it sees or is hurt by anywhere in its lair, which reaches 30 tiles from that spot. Past
 # the edge of the lair it turns back at once. It used to wait for whoever came within 3 tiles, so casters stood off and
 # shot it where it sat (changed 26 November 2026).
-# Sprite: _CF/Mobs/Monsters/Dragon/horned_dragon.rsi, made for CarpFinder, 64x64, so it is drawn about two tiles wide.
+# Sprite: _CF/Mobs/Monster/Dragon/horned_dragon.rsi, made for CarpFinder, 64x64, so it is drawn about two tiles wide.
 - type: entity
   parent: [CFBaseCreature]
   id: CFMobJuvenileHornedDragon
@@ -24,7 +24,7 @@
       drawdepth: Mobs
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CF/Mobs/Monsters/Dragon/horned_dragon.rsi
+          sprite: _CF/Mobs/Monster/Dragon/horned_dragon.rsi
           state: alive
     - type: DamageStateVisuals
       states:

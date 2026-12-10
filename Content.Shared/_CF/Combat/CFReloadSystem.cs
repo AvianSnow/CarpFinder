@@ -1,13 +1,18 @@
 using Content.Shared.CF.Actions;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
 using Content.Shared.Storage;
+using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Whitelist;
+using Content.Shared.Wieldable;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
+using Robust.Shared.Timing;
 
 namespace Content.Shared.CF.Combat;
 
@@ -23,12 +28,31 @@ public sealed partial class CFReloadActionComponent : Component
 }
 
 /// <summary>
-/// Loads a held crossbow or firearm from carried ammunition. Shots pay for their reload as they are fired, so loading itself is
-/// free. A slinger's reload has already paid for it, which <see cref="CFRangedWeaponComponent.ReloadPrepaid"/> remembers.
+/// A weapon with reload 0 (a bow) that has just been shot. <see cref="CFReloadSystem"/> nocks the next round from what
+/// <see cref="User"/> carries at <see cref="At"/>. Server only.
+/// </summary>
+[RegisterComponent]
+public sealed partial class CFPendingNockComponent : Component
+{
+    [DataField]
+    public EntityUid User;
+
+    [DataField]
+    public TimeSpan At;
+}
+
+/// <summary>
+/// Loads a held bow, crossbow or firearm from carried ammunition. A shot costs 1 action. A weapon with reload 0 nocks its
+/// next round by itself, for free, a moment after each shot. Anything with a reload is loaded by the player, with use in
+/// hand (Z), the Reload alternative verb (Alt+Z) or by clicking it with a round, and that costs its reload in actions.
+/// A reload that comes inside another action (a slinger's reload, Reloading Strike, a tactic) is free.
 /// </summary>
 public sealed partial class CFReloadSystem : EntitySystem
 {
     private const string Slot = "projectiles";
+
+    /// <summary>How soon a bow has its next arrow after a shot.</summary>
+    private static readonly TimeSpan NockDelay = TimeSpan.FromSeconds(0.1);
 
     /// <summary>A bag in a bag is as deep as anyone reaches in a fight.</summary>
     private const int MaxDepth = 2;
@@ -42,17 +66,35 @@ public sealed partial class CFReloadSystem : EntitySystem
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private CFManeuverSystem _maneuvers = default!;
     [Dependency] private CFGunslingerSystem _gunslinger = default!;
+    [Dependency] private CFActionPoolSystem _pool = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
-    /// <summary>Loads the held weapon if it is empty. With <paramref name="prepaid"/>, its next shot does not pay for a reload.</summary>
+    /// <summary>Loads the held weapon if it is empty.</summary>
+    /// <param name="free">
+    /// The reload comes inside another action, which has paid for it. Otherwise it costs the weapon's reload in actions.
+    /// </param>
     /// <param name="needsHand">
     /// A one-handed weapon is loaded with the other hand, so that hand has to be empty, or holding the round. Reloading
     /// Strike does without, and so does Dual-Weapon Reload with a one-handed weapon there.
     /// </param>
-    public bool TryReload(EntityUid user, bool prepaid, bool needsHand = true)
+    public bool TryReload(EntityUid user, bool free, bool needsHand = true)
     {
-        if (!TryHeld(user, out var gun, out var ranged) || !_slots.TryGetSlot(gun, Slot, out var slot))
+        if (!TryHeld(user, out var gun, out var ranged))
         {
             _popup.PopupEntity(Loc.GetString("cf-reload-no-weapon"), user, user);
+            return false;
+        }
+
+        return TryLoad(user, (gun, ranged), free, needsHand, null);
+    }
+
+    /// <summary>Loads this weapon from what the user carries, or with <paramref name="round"/> when it is given.</summary>
+    private bool TryLoad(EntityUid user, Entity<CFRangedWeaponComponent> gun, bool free, bool needsHand, EntityUid? round, bool quiet = false)
+    {
+        if (!_slots.TryGetSlot(gun.Owner, Slot, out var slot))
+        {
+            if (!quiet)
+                _popup.PopupEntity(Loc.GetString("cf-reload-no-weapon"), user, user);
             return false;
         }
 
@@ -61,25 +103,90 @@ public sealed partial class CFReloadSystem : EntitySystem
             return false;
 
         if (slot.HasItem)
-        {
-            Prepay(gun, ranged, prepaid);
             return true;
-        }
 
         if (needsHand && !HandFree(user, gun, slot))
         {
-            _popup.PopupEntity(Loc.GetString("cf-reload-needs-hand"), user, user);
+            if (!quiet)
+                _popup.PopupEntity(Loc.GetString("cf-reload-needs-hand"), user, user);
             return false;
         }
 
-        if (!TryFindRound(user, slot, out var round) || !_slots.TryInsert(gun, slot, round, user))
+        if (round is not { } found || !Fits(found, slot))
         {
-            _popup.PopupEntity(Loc.GetString("cf-reload-no-ammo"), user, user);
+            if (!TryFindRound(user, slot, out found))
+            {
+                _popup.PopupEntity(Loc.GetString("cf-reload-no-ammo"), user, user);
+                return false;
+            }
+        }
+
+        var cost = free ? 0 : Math.Max(0, gun.Comp.Reload);
+        if (!_pool.CanAffordActions(user, cost))
+        {
+            _pool.TrySpendActions(user, cost);
             return false;
         }
 
-        Prepay(gun, ranged, prepaid);
+        // No user, so the insert is ours and not one that has to pay (OnInsertAttempt).
+        if (!_slots.TryInsert(gun, slot, found, null))
+        {
+            if (!quiet)
+                _popup.PopupEntity(Loc.GetString("cf-reload-no-ammo"), user, user);
+            return false;
+        }
+
+        if (cost > 0)
+            _pool.TrySpendActions(user, cost, stealthy: true);
+
         return true;
+    }
+
+    /// <summary>
+    /// A weapon with reload 0 has been shot, or had its round taken by a Strike action. Its next round is nocked shortly,
+    /// for free, if <paramref name="user"/> still holds it then and carries one.
+    /// </summary>
+    public void ScheduleNock(EntityUid weapon, EntityUid user)
+    {
+        if (!_net.IsServer
+            || !TryComp(weapon, out CFRangedWeaponComponent? ranged)
+            || ranged.Reload > 0
+            || !HasComp<ContainerAmmoProviderComponent>(weapon))
+        {
+            return;
+        }
+
+        var pending = EnsureComp<CFPendingNockComponent>(weapon);
+        pending.User = user;
+        pending.At = _timing.CurTime + NockDelay;
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        if (!_net.IsServer)
+            return;
+
+        var now = _timing.CurTime;
+        var done = new List<EntityUid>();
+        var query = EntityQueryEnumerator<CFPendingNockComponent, CFRangedWeaponComponent>();
+        while (query.MoveNext(out var uid, out var pending, out var ranged))
+        {
+            if (now < pending.At)
+                continue;
+
+            done.Add(uid);
+            var user = pending.User;
+            if (!Exists(user) || !_hands.IsHolding(user, uid) || ranged.Jammed)
+                continue;
+
+            TryLoad(user, (uid, ranged), free: true, needsHand: true, round: null, quiet: true);
+        }
+
+        foreach (var uid in done)
+        {
+            RemComp<CFPendingNockComponent>(uid);
+        }
     }
 
     /// <summary>Whether the user has a hand to load this weapon with. A two-handed one lends one of its own.</summary>
@@ -101,15 +208,6 @@ public sealed partial class CFReloadSystem : EntitySystem
         }
 
         return true;
-    }
-
-    private void Prepay(EntityUid gun, CFRangedWeaponComponent ranged, bool prepaid)
-    {
-        if (!prepaid)
-            return;
-
-        ranged.ReloadPrepaid = true;
-        Dirty(gun, ranged);
     }
 
     private bool TryHeld(EntityUid user, out EntityUid gun, out CFRangedWeaponComponent ranged)
@@ -193,7 +291,7 @@ public sealed partial class CFReloadSystem : EntitySystem
     {
         if (ent.Comp.Then is not { } then)
         {
-            TryReload(user, prepaid: false);
+            TryReload(user, free: false);
             return;
         }
 
@@ -201,7 +299,79 @@ public sealed partial class CFReloadSystem : EntitySystem
             return;
 
         _maneuvers.TryUse(user, then, target);
-        TryReload(user, prepaid: true);
+        TryReload(user, free: true);
+    }
+
+    /// <summary>Whether this is a weapon the player loads by hand, and it needs loading or clearing now.</summary>
+    private bool NeedsLoading(Entity<CFRangedWeaponComponent> gun)
+    {
+        return gun.Comp.Reload > 0
+            && _slots.TryGetSlot(gun.Owner, Slot, out var slot)
+            && (gun.Comp.Jammed || !slot.HasItem);
+    }
+
+    /// <summary>
+    /// Use in hand (Z) loads an empty crossbow or firearm, or clears a jam. A loaded one goes on to stock: a two-handed
+    /// weapon is wielded.
+    /// </summary>
+    [SubscribeLocalEvent(before: [typeof(SharedWieldableSystem)])]
+    private void OnUseInHand(Entity<CFRangedWeaponComponent> ent, ref UseInHandEvent args)
+    {
+        if (args.Handled || !NeedsLoading(ent))
+            return;
+
+        args.Handled = true;
+        if (_net.IsServer)
+            TryLoad(args.User, ent, free: false, needsHand: true, round: null);
+    }
+
+    /// <summary>Alt+Z on an empty crossbow or firearm: the same reload as use in hand.</summary>
+    [SubscribeLocalEvent]
+    private void OnAltVerbs(Entity<CFRangedWeaponComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null || !NeedsLoading(ent))
+            return;
+
+        var user = args.User;
+        var gun = ent;
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString("cf-reload-verb", ("actions", ent.Comp.Reload)),
+            Priority = 20,
+            Act = () =>
+            {
+                if (_net.IsServer)
+                    TryLoad(user, gun, free: false, needsHand: true, round: null);
+            },
+        });
+    }
+
+    /// <summary>Clicking a crossbow or firearm with a round loads it as a reload, paid for, rather than for free.</summary>
+    [SubscribeLocalEvent(before: [typeof(ItemSlotsSystem)])]
+    private void OnInteractUsing(Entity<CFRangedWeaponComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled
+            || ent.Comp.Reload <= 0
+            || !_slots.TryGetSlot(ent.Owner, Slot, out var slot)
+            || !Fits(args.Used, slot))
+        {
+            return;
+        }
+
+        args.Handled = true;
+        if (_net.IsServer)
+            TryLoad(args.User, ent, free: false, needsHand: true, round: args.Used);
+    }
+
+    /// <summary>
+    /// Nobody loads a crossbow or firearm through stock's insert, which would be free: every load by a player goes
+    /// through <see cref="TryLoad"/>, which inserts with no user.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnInsertAttempt(Entity<CFRangedWeaponComponent> ent, ref ItemSlotInsertAttemptEvent args)
+    {
+        if (args.User != null && ent.Comp.Reload > 0 && args.SlotEntity == ent.Owner)
+            args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]

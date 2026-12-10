@@ -632,7 +632,7 @@ public sealed partial class CFIkonSystem : EntitySystem
 
                 break;
             case CFEpithet.Deft:
-                _reload.TryReload(user, prepaid: true);
+                _reload.TryReload(user, free: true);
                 break;
             case CFEpithet.Mournful:
                 if (NearestEnemy(user, 30, enemy => CompOrNull<CFMournfulDazzledComponent>(enemy) is not { } dazzled || _timing.CurTime >= dazzled.Until) is { } mourned)

@@ -5,6 +5,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Preferences;
 using Content.Shared.Doors;
 using Content.Shared.Doors.Components;
+using Content.Shared.Doors.Systems;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
@@ -47,6 +48,7 @@ public sealed partial class CFLockSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private LockSystem _lock = default!;
+    [Dependency] private SharedDoorSystem _doors = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -240,8 +242,9 @@ public sealed partial class CFLockSystem : EntitySystem
     }
 
     /// <summary>
-    /// Blast Lock: an attack roll with a firearm against the lock's DC. Successes add up as picking does, and a miss
-    /// makes the lock harder to pick or blast. The caller pays for the action and the round.
+    /// Blast Lock: an attack roll with a firearm against the lock's DC. Any success breaks the lock and swings its door
+    /// open, where the rules count it as one or two of the successes picking needs (the user's choice, 10 December
+    /// 2026). A miss makes the lock harder to pick or blast. The caller pays for the action and the round.
     /// </summary>
     public bool TryBlast(Entity<CFLockComponent> ent, EntityUid user, int modifier)
     {
@@ -253,14 +256,14 @@ public sealed partial class CFLockSystem : EntitySystem
         var total = d20 + modifier;
         var degree = CFDegrees.DegreeOfSuccess(d20, modifier, ent.Comp.Dc);
         PopupRoll(user, Loc.GetString("cf-lock-blast"), total, degree);
+        ent.Comp.Tampered = true;
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
-                ent.Comp.Successes += 2;
-                break;
             case CFDegree.Success:
-                ent.Comp.Successes += 1;
-                break;
+                ent.Comp.Broken = true;
+                Open(ent, user, swing: true);
+                return true;
             case CFDegree.Failure:
                 ent.Comp.BlastPenalty = Math.Max(ent.Comp.BlastPenalty, 2);
                 break;
@@ -269,13 +272,8 @@ public sealed partial class CFLockSystem : EntitySystem
                 break;
         }
 
-        ent.Comp.Tampered = true;
         Dirty(ent);
-        if (ent.Comp.Successes < ent.Comp.SuccessesNeeded)
-            return false;
-
-        Open(ent, user);
-        return true;
+        return false;
     }
 
     /// <summary>
@@ -308,11 +306,11 @@ public sealed partial class CFLockSystem : EntitySystem
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
-                Open(ent, user);
+                Open(ent, user, swing: true);
                 return true;
             case CFDegree.Success:
                 ent.Comp.Broken = true;
-                Open(ent, user);
+                Open(ent, user, swing: true);
                 return true;
             case CFDegree.CriticalFailure:
                 ent.Comp.JammedBy.Add(user);
@@ -323,11 +321,16 @@ public sealed partial class CFLockSystem : EntitySystem
         return false;
     }
 
-    private void Open(Entity<CFLockComponent> ent, EntityUid user)
+    /// <summary>
+    /// Unlocks it. With <paramref name="swing"/>, a door that was forced or blasted open also swings open.
+    /// </summary>
+    private void Open(Entity<CFLockComponent> ent, EntityUid user, bool swing = false)
     {
         ent.Comp.Successes = 0;
         Dirty(ent);
         _lock.Unlock(ent, user);
+        if (swing && TryComp(ent, out DoorComponent? door))
+            _doors.TryOpen(ent, door, user);
     }
 
     private bool IsTrained(EntityUid user, string skill)

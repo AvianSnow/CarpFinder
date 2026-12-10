@@ -24,3 +24,9 @@
       condition: Invisible
   - type: EntityTargetAction
     canTargetSelf: true
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/stealthoff.ogg
+      params:
+        volume: -4
+        variation: 0.1

@@ -376,6 +376,37 @@ public sealed partial class CFBonusSystem : EntitySystem
         return true;
     }
 
+    /// <summary>The next attack roll or skill check, or every one with <paramref name="lasts"/>, is rolled twice and the lower kept.</summary>
+    public void GrantMisfortune(EntityUid uid, float seconds, bool lasts)
+    {
+        var comp = EnsureComp<CFBonusesComponent>(uid);
+        comp.MisfortuneUntil = _timing.CurTime + TimeSpan.FromSeconds(Math.Max(1f, seconds));
+        comp.MisfortuneLasts = lasts;
+    }
+
+    /// <summary>True when the roll being made now is rolled twice and the lower kept. Uses up a misfortune for one roll.</summary>
+    public bool TryConsumeMisfortune(EntityUid uid)
+    {
+        if (!TryComp(uid, out CFBonusesComponent? comp) || comp.MisfortuneUntil <= _timing.CurTime)
+            return false;
+
+        if (!comp.MisfortuneLasts)
+            comp.MisfortuneUntil = TimeSpan.Zero;
+
+        return true;
+    }
+
+    /// <summary>A d20 with fortune and misfortune applied: both together cancel out.</summary>
+    public int RollWithFortune(EntityUid uid, IRobustRandom random, int d20, bool fortune)
+    {
+        var misfortune = TryConsumeMisfortune(uid);
+        if (fortune == misfortune)
+            return d20;
+
+        var other = random.Next(1, 21);
+        return fortune ? Math.Max(d20, other) : Math.Min(d20, other);
+    }
+
     /// <summary>Quickened (4) or slowed (2) until the time runs out, then back to 3 actions.</summary>
     public void SetActionCap(EntityUid uid, int cap, float seconds)
     {

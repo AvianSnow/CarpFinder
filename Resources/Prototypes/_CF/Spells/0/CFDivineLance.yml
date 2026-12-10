@@ -1,0 +1,31 @@
+- type: entity
+  parent: CFSpellProjectile
+  id: CFDivineLance
+  name: Divine Lance
+  description: A beam of divine energy. Spell attack, 2d4 spirit.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: divinelance
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: DivineLance
+    rank: 0
+  - type: CFTargeting
+    rangeFeet: 60
+  - type: CFCheck
+    defense: ArmorClass
+  - type: CFProjectileDelivery
+    boltPrototype: CFSpellBoltVitality
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 2
+      die: 4
+      damageType: Spirit
+      heightenDice: 1
+  - type: CFHeighten
+    baseRank: 1

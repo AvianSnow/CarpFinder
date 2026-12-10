@@ -19,7 +19,10 @@
                 <Button Name="PinButton" MinSize="26 26" ToggleMode="True" ToolTip="{Loc 'cf-hud-deck-pin'}" />
             </BoxContainer>
             <BoxContainer Name="RankRow" Orientation="Horizontal" SeparationOverride="2" Visible="False" />
-            <hud:CFSpellPips Name="Trackers" Visible="False" />
+            <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                <hud:CFSpellshapeRow Name="Shapes" />
+                <hud:CFSpellPips Name="Trackers" HorizontalExpand="True" Visible="False" />
+            </BoxContainer>
             <BoxContainer Name="Sections" Orientation="Horizontal" HorizontalAlignment="Center" Visible="False">
                 <BoxContainer Name="BasicSection" Orientation="Vertical" SeparationOverride="2">
                     <Label ClipText="True" Text="{Loc 'cf-hud-deck-section-basic'}" ToolTip="{Loc 'cf-hud-deck-section-basic'}" MouseFilter="Stop" />

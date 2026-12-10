@@ -5,9 +5,9 @@
   description: A 15-foot cone of fire. Reflex save, 2d6 fire.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/1.rsi
     layers:
-    - state: fireball
+    - state: breathfire
   - type: CFRadialSlot
     group: Spell
     spellRank: 1

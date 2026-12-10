@@ -931,6 +931,11 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         if (EntityManager.TryGetComponent(uid, out CFTargetingComponent? targeting) && targeting.RangeFeet > 0)
             range = targeting.RangeFeet / CFAreaGrid.FeetPerTile;
 
+        // CarpFinder: a touch reaches whoever stands next to the caster, edge to edge (CFEffectSystem.Adjacent). The
+        // outline measures centre to centre, so add the two bodies' half widths.
+        if (targeting is { Touch: true })
+            range = Content.Shared.CF.Effects.CFEffectSystem.AdjacentFeet / CFAreaGrid.FeetPerTile + 0.7f;
+
         // CarpFinder: a creature the spell cannot be cast on is not outlined: no friend under a harmful spell.
         if (targeting != null && attachedEnt is { } caster)
         {

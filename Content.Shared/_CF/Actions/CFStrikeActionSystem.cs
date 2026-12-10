@@ -243,7 +243,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             if (!TryHeldRanged(user, out var shot, out var bow))
                 return;
 
-            if (action.ReloadsFirst && (!_reload.TryReload(user, prepaid: false) || !Loaded(bow)))
+            if (action.ReloadsFirst && (!_reload.TryReload(user, free: true) || !Loaded(bow)))
                 return;
 
             string? bombType = null;
@@ -286,12 +286,12 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
 
             // A second shot needs a second arrow nocked, at the same target or at someone else.
             var next = action.Twice ? target : FindSecond(user, target, action);
-            if (next is { } aim && _reload.TryReload(user, prepaid: true) && TryHeldRanged(user, out shot, out bow))
+            if (next is { } aim && _reload.TryReload(user, free: true) && TryHeldRanged(user, out shot, out bow))
             {
                 void Again(CFDegree degree, int damage) => RunEffects(ent, user, aim, degree, damage);
                 SpendArrow(user, bow);
                 _strikes.PerformStrike(user, aim, shot, bow, melee: false, attackPenalty: action.AttackBonus, fixedMap: action.Twice ? null : shotMap, resolved: Again);
-                _reload.TryReload(user, prepaid: true);
+                _reload.TryReload(user, free: true);
             }
 
             return;
@@ -363,7 +363,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             _taunts.Taunt(user, target);
 
         if (action.Reloads)
-            _reload.TryReload(user, prepaid: true, needsHand: false);
+            _reload.TryReload(user, free: true, needsHand: false);
 
         if (action.RechargesSpellstrike)
             _activities.RechargeSpellstrike(user);
@@ -597,5 +597,8 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             if (arrow is { } entity)
                 Del(entity);
         }
+
+        // A bow nocks its next arrow by itself, as after any shot.
+        _reload.ScheduleNock(bow, user);
     }
 }

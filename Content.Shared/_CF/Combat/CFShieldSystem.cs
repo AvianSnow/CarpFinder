@@ -201,12 +201,22 @@ public sealed partial class CFShieldSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnExamine(Entity<CFShieldComponent> ent, ref ExaminedEvent args)
     {
-        args.PushMarkup(Loc.GetString(
-            ent.Comp.Broken ? "cf-shield-examine-broken" : "cf-shield-examine",
-            ("hp", ent.Comp.CurrentHp),
-            ("max", ent.Comp.MaxHp),
-            ("bt", ent.Comp.BrokenThreshold),
-            ("hardness", ent.Comp.Hardness),
-            ("ac", ent.Comp.AcBonus)));
+        using (args.PushGroup(nameof(CFShieldSystem), 2))
+        {
+            args.PushMarkup(Loc.GetString(
+                ent.Comp.Broken ? "cf-shield-examine-broken" : "cf-shield-examine",
+                ("hp", ent.Comp.CurrentHp),
+                ("max", ent.Comp.MaxHp),
+                ("bt", ent.Comp.BrokenThreshold),
+                ("hardness", ent.Comp.Hardness),
+                ("ac", ent.Comp.AcBonus)));
+
+            // A shield has no proficiency of its own: what tells a creature apart with one is Shield Block.
+            if (HasComp<CFCombatantComponent>(args.Examiner))
+            {
+                var known = CompOrNull<CFCombatOptionsComponent>(args.Examiner)?.ShieldBlock == true;
+                args.PushMarkup(Loc.GetString("cf-shield-examine-block", ("known", known ? "true" : "false")));
+            }
+        }
     }
 }

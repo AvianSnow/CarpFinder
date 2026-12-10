@@ -31,6 +31,28 @@ public sealed partial class CFRadialSlotComponent : Component
     /// <summary>False keeps it off the radial wheel, for actions that already have a stock input.</summary>
     [DataField, AutoNetworkedField]
     public bool Wheel = true;
+
+    /// <summary>
+    /// The cost icon the HUD draws over this action. Auto works it out from the cost. Set it for an action that pays in
+    /// its own system and so sits in the Free group (the basic actions), or None for one with no cost in actions.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public CFCostIcon CostIcon = CFCostIcon.Auto;
+}
+
+/// <summary>What an action costs, as the HUD shows it on the action's button.</summary>
+public enum CFCostIcon : byte
+{
+    Auto,
+    None,
+    One,
+    Two,
+    Three,
+    Free,
+    Reaction,
+
+    /// <summary>One to three actions, picked as it is used.</summary>
+    Variable,
 }
 
 public enum CFDeckSection : byte

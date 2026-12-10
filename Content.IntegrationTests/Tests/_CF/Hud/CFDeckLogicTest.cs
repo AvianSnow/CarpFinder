@@ -275,6 +275,10 @@ public sealed class CFDeckLogicTest
             Assert.That(CFDeckSorter.Place(refocus, null), Is.EqualTo(new CFDeckPlace(CFDeckTab.Spells, CFDeckSorter.FocusGroup)));
             Assert.That(CFDeckSorter.Place(reaction, null), Is.Null);
             Assert.That(CFDeckSorter.Place(null, null), Is.Null, "Stock actions only live on Custom.");
+            Assert.That(CFDeckSorter.Place(feat, null, spellshape: true), Is.Null, "A spellshape is a toggle button, not a slot.");
+            Assert.That(CFSpellshapeRow.ShortName("Reach Spell"), Is.EqualTo("Reach"));
+            Assert.That(CFSpellshapeRow.ShortName("Amp"), Is.EqualTo("Amp"));
+            Assert.That(CFSpellshapeRow.ShortName("Divine Infusion"), Is.EqualTo("Divine Infusion"));
             Assert.That(CFDeckSorter.Place(feat, new CFSpellComponent { Rank = 2 }), Is.EqualTo(new CFDeckPlace(CFDeckTab.Spells, 2)));
             Assert.That(CFDeckSorter.Place(feat, new CFSpellComponent()), Is.EqualTo(new CFDeckPlace(CFDeckTab.Spells, 0)));
             Assert.That(CFDeckSorter.Place(feat, new CFSpellComponent { Focus = true }), Is.EqualTo(new CFDeckPlace(CFDeckTab.Spells, CFDeckSorter.FocusGroup)));

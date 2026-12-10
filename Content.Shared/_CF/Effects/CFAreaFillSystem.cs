@@ -66,6 +66,7 @@ public sealed partial class CFAreaFillSystem : EntitySystem
         }
 
         var active = Begin(source, user, grid, from, reached, fill.Fill);
+        DrawBeam(source, user, aim, grid, reached);
         if (fill.Rolls == CFFillRolls.WhenFilled)
         {
             active.RollWhenFilled = true;
@@ -74,6 +75,32 @@ public sealed partial class CFAreaFillSystem : EntitySystem
 
         affected = Roll(active, grid, reached);
         return true;
+    }
+
+    /// <summary>
+    /// A line with a <see cref="CFBeamVisualComponent"/> also draws it, from the user the way it was aimed and as
+    /// far as the furthest tile it reached, so it stops where a wall stopped the line.
+    /// </summary>
+    private void DrawBeam(EntityUid source, EntityUid user, MapCoordinates aim, Entity<MapGridComponent> grid, List<Vector2i> reached)
+    {
+        if (!HasComp<CFBeamVisualComponent>(source)
+            || CompOrNull<CFAreaEffectComponent>(source)?.Shape != CFAreaShape.Line)
+        {
+            return;
+        }
+
+        var start = _transform.GetMapCoordinates(user);
+        var way = aim.Position - start.Position;
+        if (start.MapId != aim.MapId || way.LengthSquared() < 0.0001f)
+            return;
+
+        var length = 0f;
+        foreach (var tile in reached)
+        {
+            length = Math.Max(length, (_maps.GridTileToWorldPos(grid, grid.Comp, tile) - start.Position).Length());
+        }
+
+        _vfx.Beam(source, start, new MapCoordinates(start.Position + Vector2.Normalize(way) * length, start.MapId));
     }
 
     /// <summary>Something only seen, around a point: what a bomb or a glob of acid leaves where it lands.</summary>

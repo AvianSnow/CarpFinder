@@ -259,3 +259,13 @@
 
 - type: Tag
   id: CFVillageHouse
+
+# Mothfolk eat cotton, and nothing else unless a feat widens it.
+- type: Tag
+  id: CFCotton
+
+- type: Tag
+  id: CFRation
+
+- type: Tag
+  id: CFPetWearable # The CFPet inventory template's whitelist: the collar and saddlebags a pet can wear.

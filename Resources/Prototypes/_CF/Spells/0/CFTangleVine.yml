@@ -5,9 +5,9 @@
   description: Spell attack for 2d4 bludgeoning. A hit immobilizes the target.
   components:
   - type: Sprite
-    sprite: Objects/Magic/magicactions.rsi
+    sprite: _CF/Actions/Spells/0.rsi
     layers:
-    - state: spell_default
+    - state: tanglevine
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

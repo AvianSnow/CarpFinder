@@ -59,6 +59,7 @@ public sealed partial class CFHudDeck : Control
     private readonly List<Entity<ActionComponent>> _features = new();
     private readonly SortedDictionary<int, List<Entity<ActionComponent>>> _spellGroups = new();
     private readonly List<EntityUid> _listed = new();
+    private readonly List<(EntityUid Action, string Prototype, string Name, string Description)> _shapes = new();
     private readonly string[] _shownKeys = new string[ListKey + 1];
 
     private ActionUIController? _controller;
@@ -74,6 +75,14 @@ public sealed partial class CFHudDeck : Control
 
     public bool Pinned => PinButton.Pressed;
 
+    /// <summary>
+    /// Takes the frame colours of the UI theme again.
+    /// </summary>
+    public void ApplyTheme()
+    {
+        Frame.PanelOverride = CFHudPalette.Frame();
+    }
+
     /// <summary>An action or a divider is being dragged, so the deck must not close.</summary>
     public bool IsDragging => Controller.IsDragging || Divider0.Dragging || Divider1.Dragging;
 
@@ -85,12 +94,7 @@ public sealed partial class CFHudDeck : Control
         IoCManager.InjectDependencies(this);
         MouseFilter = MouseFilterMode.Stop;
 
-        Frame.PanelOverride = new StyleBoxFlat
-        {
-            BackgroundColor = new Color(32, 32, 38, 225),
-            BorderColor = new Color(96, 96, 104, 220),
-            BorderThickness = new Thickness(1),
-        };
+        ApplyTheme();
 
         AddTab(CFDeckTab.All, TabAll, new Color(84, 60, 112), new Color(150, 116, 196));
         AddTab(CFDeckTab.Common, TabCommon, new Color(46, 120, 52), new Color(96, 176, 88));
@@ -115,6 +119,7 @@ public sealed partial class CFHudDeck : Control
             PinChanged?.Invoke(args.Pressed);
         };
         Trackers.RankPressed += rank => SelectSpellGroup(rank);
+        Shapes.Pressed += ToggleShape;
         Divider0.Moved = steps => MoveDivider(0, steps);
         Divider1.Moved = steps => MoveDivider(1, steps);
         BasicPager.PageChanged += page => BasicGrid.Page = page;
@@ -351,10 +356,32 @@ public sealed partial class CFHudDeck : Control
         _config.SaveToFile();
     }
 
+    /// <summary>A spellshape button: on uses the spellshape's action, which costs nothing itself, and off drops it.</summary>
+    private void ToggleShape(EntityUid action, bool wasOn)
+    {
+        if (wasOn)
+            _entities.System<CFSpellshapeSystem>().RequestOff();
+        else if (_entities.TryGetComponent(action, out ActionComponent? comp))
+            _entities.System<ActionsSystem>().TriggerAction((action, comp));
+
+        _refresh = 0f;
+    }
+
+    private void ShowShapes()
+    {
+        var shown = _tab is CFDeckTab.All or CFDeckTab.Spells;
+        if (!shown)
+            _shapes.Clear();
+
+        var active = _player.LocalEntity is { } player ? _entities.System<CFSpellshapeSystem>().ActiveShape(player)?.Id : null;
+        Shapes.Set(_shapes, active);
+    }
+
     private void RefreshContents()
     {
         var actions = _entities.System<ActionsSystem>();
         CollectActions(actions);
+        ShowShapes();
 
         switch (_tab)
         {
@@ -387,11 +414,16 @@ public sealed partial class CFHudDeck : Control
         _common.Clear();
         _features.Clear();
         _spellGroups.Clear();
+        _shapes.Clear();
         foreach (var action in actions.GetClientActions())
         {
             _entities.TryGetComponent(action, out CFRadialSlotComponent? slot);
             _entities.TryGetComponent(action, out CFSpellComponent? spell);
-            if (CFDeckSorter.Place(slot, spell) is not { } place)
+            var shape = _entities.HasComponent<CFSpellshapeComponent>(action);
+            if (shape && _entities.TryGetComponent(action, out MetaDataComponent? meta) && meta.EntityPrototype is { } proto)
+                _shapes.Add((action, proto.ID, meta.EntityName, meta.EntityDescription));
+
+            if (CFDeckSorter.Place(slot, spell, shape) is not { } place)
                 continue;
 
             switch (place.Tab)
@@ -410,6 +442,7 @@ public sealed partial class CFHudDeck : Control
             }
         }
 
+        _shapes.Sort((left, right) => string.Compare(left.Name, right.Name, StringComparison.CurrentCulture));
         SortByName(_common);
         SortByName(_features);
         foreach (var group in _spellGroups.Values)

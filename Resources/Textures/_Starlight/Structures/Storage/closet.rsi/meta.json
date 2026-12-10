@@ -1,0 +1,239 @@
+{
+    "version": 1,
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "copyright": "State based copyright",
+    "license": "CC-BY-SA-3.0",
+    "states": [
+        {
+            "name": "generic",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "generic_door",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "generic_icon",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "generic_open",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "bssecure_door",
+            "copyright": "Taken from tgstation. resprited by CatBG (Discord:catbg)"
+        },
+        {
+            "name": "bssecure",
+            "copyright": "Taken from tgstation. resprited by CatBG (Discord:catbg)"
+        },
+        {
+            "name": "bssecure_open",
+            "copyright": "Taken from tgstation. resprited by CatBG (Discord:catbg)"
+        },
+        {
+            "name": "welded",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "unlocked",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "locked",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "sparking",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "miner",
+            "copyright": "Taken from tgstation. resprited by Conflee"
+        },
+        {
+            "name": "miner_door",
+            "copyright": "Taken from tgstation. resprited by Conflee"
+        },
+        {
+            "name": "miner_open",
+            "copyright": "Taken from tgstation. resprited by Conflee"
+        },
+        {
+            "name": "panel_open",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "salvagelead",
+            "copyright": "Taken from tgstation. resprited by mikeysaurus"
+        },
+        {
+            "name": "salvagelead_door",
+            "copyright": "Taken from tgstation. resprited by mikeysaurus"
+        },
+        {
+            "name": "salvagelead_open",
+            "copyright": "Taken from tgstation. resprited by mikeysaurus"
+        },
+        {
+            "name": "janitor",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "janitor_door",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "janitor_open",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "ntr",
+            "copyright": "Taken from tgstation, resprited into NTR by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "ntr_door",
+            "copyright": "Taken from tgstation, resprited into NTR by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "nanotrasen-black_open",
+            "copyright": "Taken from tgstation, resprited into NanoTrasen Black by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "magi",
+            "copyright": "Taken from tgstation, resprited into Magi by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "magi_door",
+            "copyright": "Taken from tgstation, resprited into Magi by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "bso",
+            "copyright": "Taken from tgstation, resprited into BSO by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "bso_door",
+            "copyright": "Taken from tgstation, resprited into BSO by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "iaa",
+            "copyright": "Taken from tgstation, resprited into IAA by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "iaa_door",
+            "copyright": "Taken from tgstation, resprited into IAA by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "nct",
+            "copyright": "Taken from tgstation, resprited into NCT by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "nct_door",
+            "copyright": "Taken from tgstation, resprited into NCT by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "cargo",
+            "copyright": "Taken from tgstation, resprited into Cargo by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "cargo_door",
+            "copyright": "Taken from tgstation, resprited into Cargo by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "cargo_open",
+            "copyright": "Taken from tgstation, resprited into Cargo by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "mail",
+            "copyright": "Taken from tgstation, resprited into Mail by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "mail_door",
+            "copyright": "Taken from tgstation, resprited into Mail by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "mail_open",
+            "copyright": "Taken from tgstation, resprited into Mail by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "medical_open",
+            "copyright": "Taken from tgstation"
+        },
+        {
+            "name": "robosurgeon-black_open",
+            "copyright": "Taken from tgstation, resprited into robosurgeon by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "surgeon",
+            "copyright": "Taken from tgstation, resprited into Surgeon by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "surgeon_door",
+            "copyright": "Taken from tgstation, resprited into Surgeon by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "coroner",
+            "copyright": "Taken from tgstation, resprited into Coroner by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "coroner_door",
+            "copyright": "Taken from tgstation, resprited into Coroner by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "coroner_open",
+            "copyright": "Taken from tgstation, resprited into Coroner by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "virologist",
+            "copyright": "Taken from tgstation, resprited into Virologist by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "virologist_door",
+            "copyright": "Taken from tgstation, resprited into Virologist by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "geneticist",
+            "copyright": "Taken from tgstation, resprited into Geneticist by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "geneticist_door",
+            "copyright": "Taken from tgstation, resprited into Geneticist by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "roboticist",
+            "copyright": "Taken from tgstation, resprited into Roboticist by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "roboticist_door",
+            "copyright": "Taken from tgstation, resprited into Roboticist by wonderfulnewworld (GitHub)"
+        },
+        {
+            "name": "gunnerysergeant",
+            "copyright": "Taken from tgstation, resprited into Gunnery Sergeant by AnyTap (GitHub)"
+        },
+        {
+            "name": "gunnerysergeant_door",
+            "copyright": "Taken from tgstation, resprited into Gunnery Sergeant by AnyTap (GitHub)"
+        },
+        {
+            "name": "gunnerysergeant_open",
+            "copyright": "Taken from tgstation, resprited into Gunnery Sergeant by AnyTap (GitHub)"
+        },
+        {
+            "name": "salvagemedic",
+            "copyright": "Taken from tgstation, resprited into SalvageMedic by mikeysaurus"
+        },
+        {
+            "name": "salvagemedic_door",
+            "copyright": "Taken from tgstation, resprited into SalvageMedic by mikeysaurus"
+        },
+        {
+            "name": "salvagemedic_open",
+            "copyright": "Taken from tgstation, resprited into SalvageMedic by mikeysaurus"
+        }
+    ]
+}

@@ -100,3 +100,33 @@
     - !type:CFSpawnEffect
       prototype: CFLeshyFruit
       at: Target
+
+# Silkweaver Mothfolk: once a day, spin a silk rope or two rolls of cloth to bandage with.
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSpinSilk
+  name: Spin Silk
+  description: Once a day. Your spinnerets give a silk rope, or two rolls of cloth that bind wounds, into your hands.
+  components:
+  - type: CFDailyUses
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-spin-silk-rope }
+    - { value: 2, name: cf-mode-spin-silk-cloth }
+  - type: CFEffectAction
+  - type: CFTrait
+    traits:
+    - Manipulate
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFSpawnEffect
+      prototype: CFRope
+      at: User
+      toHand: true
+      onlyModes: [ 1 ]
+    - !type:CFSpawnEffect
+      prototype: CFCloth1
+      at: User
+      count: 2
+      toHand: true
+      onlyModes: [ 2 ]

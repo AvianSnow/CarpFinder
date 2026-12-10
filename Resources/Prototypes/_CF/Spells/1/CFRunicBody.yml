@@ -1,0 +1,32 @@
+- type: entity
+  parent: CFSpellTarget
+  id: CFRunicBody
+  name: Runic Body
+  description: For a minute, the creature's unarmed attacks are +1 striking.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: runicbody
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+  - type: CFSpell
+    spell: RunicBody
+    rank: 1
+  - type: CFTargeting
+    rangeFeet: 5
+    touch: true
+    filter: Allies
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFBonusEffect
+      stat: UnarmedPotency
+      type: Item
+      value: 1
+    - !type:CFBonusEffect
+      stat: UnarmedDice
+      type: Item
+      value: 1
+  - type: EntityTargetAction
+    canTargetSelf: true

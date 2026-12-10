@@ -1,0 +1,9 @@
+# CarpFinder: homebrew mothfolk ancestry feat, made for CarpFinder's players. See Character/Ancestry/mothfolk.yml.
+- type: cfFeat
+  id: CFLightSipper
+  name: cf-feat-light-sipper
+  description: cf-feat-light-sipper-desc
+  ancestry: Mothfolk
+  level: 5
+  traits:
+    - "Mothfolk"

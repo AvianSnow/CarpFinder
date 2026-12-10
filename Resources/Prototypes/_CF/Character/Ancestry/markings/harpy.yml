@@ -1,0 +1,431 @@
+# CarpFinder: the harpy's ears, tails, chest and leg feathers and wings, from DeltaV (_DV and _EE, at commit
+# 96ebe074d068a2c454fec4563a50c45c4a180e5b, CC-BY-SA-3.0, credits in each meta.json). Wings go on our Wings layer,
+# where DeltaV has RArmExtension. Drawn for the DeltaV harpy body, so they are not displaced.
+
+- type: marking
+  id: CFHarpyEarsDefault
+  bodyPart: HeadTop
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type: !type:CategoryColoring
+        category: Hair
+      fallbackTypes:
+      - !type:SimpleColoring
+        color: "#964b00"
+  sprites:
+  - sprite: _DV/Mobs/Customization/Harpy/harpy_ears.rsi
+    state: harpy_ears_default
+
+- type: marking
+  id: CFHarpyTailPhoenix
+  bodyPart: Tail
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type: !type:CategoryColoring
+        category: Hair
+      fallbackTypes:
+      - !type:SimpleColoring
+        color: "#964b00"
+  sprites:
+  - sprite: _DV/Mobs/Customization/Harpy/harpy_tails.rsi
+    state: phoenix_tail
+
+- type: marking
+  id: CFHarpyTailRooster
+  bodyPart: Tail
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type: !type:CategoryColoring
+        category: Hair
+      fallbackTypes:
+      - !type:SimpleColoring
+  sprites:
+  - sprite: _DV/Mobs/Customization/Harpy/harpy_tails.rsi
+    state: rooster_tail
+
+- type: marking
+  id: CFHarpyTailFinch
+  bodyPart: Tail
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type: !type:CategoryColoring
+        category: Hair
+      fallbackTypes:
+      - !type:SimpleColoring
+  sprites:
+  - sprite: _DV/Mobs/Customization/Harpy/harpy_tails36x32.rsi
+    state: finch_tail
+
+- type: marking
+  id: CFHarpyChestDefault
+  bodyPart: Chest
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type: !type:CategoryColoring
+        category: Hair
+      fallbackTypes:
+      - !type:SimpleColoring
+        color: "#964b00"
+  sprites:
+  - sprite: _DV/Mobs/Customization/Harpy/harpy_chest.rsi
+    state: upper
+  - sprite: _DV/Mobs/Customization/Harpy/harpy_chest.rsi
+    state: lower
+
+- type: marking
+  id: CFHarpyLegsDefault
+  bodyPart: LLeg
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type: !type:CategoryColoring
+        category: Hair
+      fallbackTypes:
+      - !type:SimpleColoring
+        color: "#964b00"
+  sprites:
+  - sprite: _DV/Mobs/Customization/Harpy/harpy_legs.rsi
+    state: thighs
+
+- type: marking
+  id: CFHarpyFeetDefault
+  bodyPart: RFoot
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      fallbackTypes:
+      - !type:SimpleColoring
+        color: "#964b00"
+  sprites:
+  - sprite: _DV/Mobs/Customization/Harpy/harpy_legs.rsi
+    state: feet
+  - sprite: _DV/Mobs/Customization/Harpy/harpy_legs.rsi
+    state: talons
+
+- type: marking
+  id: CFHarpyWingDefaultHuescale
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+          color: "#964b00"
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: huescale_harpy
+
+- type: marking
+  id: CFHarpyWingDefaultWhitescale
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+          color: "#964b00"
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: whitescale_harpy
+
+- type: marking
+  id: CFHarpyWingClassic
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+          color: "#964b00"
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: classic_harpy
+
+- type: marking
+  id: CFHarpyWingFoldedHuescale
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+          color: "#964b00"
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: huescale_harpy_folded
+
+- type: marking
+  id: CFHarpyWingFoldedWhitescale
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+          color: "#964b00"
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: whitescale_harpy_folded
+
+- type: marking
+  id: CFHarpyWingOwlHuescale
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+          color: "#964b00"
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: huescale_harpy_wing_owl
+
+- type: marking
+  id: CFHarpyWingOwlWhitescale
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+          color: "#964b00"
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: whitescale_harpy_wing_owl
+
+- type: marking
+  id: CFHarpyEarsLarge
+  bodyPart: HeadTop
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+          color: "#964b00"
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_ears.rsi
+      state: harpy_ears_large
+
+- type: marking
+  id: CFHarpyTailForkedWhitescale
+  bodyPart: Tail
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_tails.rsi
+      state: whitescale_forked_tailfin
+
+- type: marking
+  id: CFHarpyTailForkedHuescale
+  bodyPart: Tail
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_tails.rsi
+      state: huescale_forked_tailfin
+
+- type: marking
+  id: CFHarpyTailPeacock
+  bodyPart: Tail
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_tails48x48.rsi
+      state: peacock_tail_feathers
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_tails48x48.rsi
+      state: peacock_tail_eyes
+
+- type: marking
+  id: CFHarpyTailHaven
+  bodyPart: Tail
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_tails.rsi
+      state: haven_tone_1
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_tails.rsi
+      state: haven_tone_2
+
+- type: marking
+  id: CFHarpyTailForkedLong
+  bodyPart: Tail
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_tails.rsi
+      state: forked_long
+
+- type: marking
+  id: CFHarpyTailSwallow
+  bodyPart: Tail
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  coloring:
+    default:
+      type:
+        !type:CategoryColoring
+          category: Hair
+      fallbackTypes:
+        - !type:SimpleColoring
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_tails.rsi
+      state: swallow_tail
+
+- type: marking
+  id: CFHarpyWing2ToneClassic
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: harpy_2tone_1
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: harpy_2tone_2
+
+- type: marking
+  id: CFHarpyWing3ToneClassic
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: harpy_3tone_1
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: harpy_3tone_2
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: harpy_3tone_3
+
+- type: marking
+  id: CFHarpyWingSpeckledClassic
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: harpy_speckled_1
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: harpy_speckled_2
+
+- type: marking
+  id: CFHarpyWingUndertoneClassic
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: harpy_undertone_1
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: harpy_undertone_2
+
+- type: marking
+  id: CFHarpyWingTipsClassic
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: harpy_wingtip_1
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: harpy_wingtip_2
+
+- type: marking
+  id: CFHarpyWingBat
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: bat_wings_tone_1
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: bat_wings_tone_2
+
+- type: marking
+  id: CFHarpyWingBionic
+  bodyPart: Wings
+  groupWhitelist: [CFHarpy]
+  canBeDisplaced: false
+  sprites:
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: bionic_wings_tone_1
+    - sprite: _EE/Mobs/Customization/Harpy/harpy_wings.rsi
+      state: bionic_wings_tone_2
+      shader: unshaded

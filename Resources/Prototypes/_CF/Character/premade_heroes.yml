@@ -49,7 +49,8 @@
       slot: 0
       value: CFReactiveShieldFighter
 
-# The iconic worships Sarenrae. Our sun goddess is Solhara, so the Fire domain is Sun and the scimitar is Solhara's spear.
+# The iconic worships Sarenrae. Our sun goddess is Solhara, so the Fire domain is Sun, and her focus spell is Dazzling
+# Flash where the sheet has Fire Ray. The sheet's minor healing potion does not fit in the starting coin with the rest.
 - type: premadeHero
   id: Kyra
   characterName: Kyra
@@ -67,7 +68,9 @@
     color: "#1c120c"
   job: CFAdventurer
   gear:
-  - CFLoadoutSpear
+  - CFLoadoutScimitar
+  - CFLoadoutSling
+  - CFLoadoutQuiver
   - CFLoadoutChainShirt
   - CFLoadoutHealersToolkit
   build:
@@ -93,15 +96,15 @@
       value: Sun
     spells:
     - { rank: 0, index: 0, spell: Daze }
-    - { rank: 0, index: 1, spell: Guidance }
-    - { rank: 0, index: 2, spell: Light }
-    - { rank: 0, index: 3, spell: Stabilize }
-    - { rank: 0, index: 4, spell: VitalityLash }
+    - { rank: 0, index: 1, spell: DivineLance }
+    - { rank: 0, index: 2, spell: Guidance }
+    - { rank: 0, index: 3, spell: Light }
+    - { rank: 0, index: 4, spell: Stabilize }
     - { rank: 1, index: 0, spell: Bless }
     - { rank: 1, index: 1, spell: Sanctuary }
 
-# The game has no staff to buy, so Ezren carries a dagger. The iconic's third spellshape feat is a raven familiar here,
-# because Reach Spell and Widen Spell are the only level 1 spellshapes.
+# Unified Magical Theory's extra feat is a raven familiar here, because Reach Spell and Widen Spell are the only level 1
+# spellshapes and he has both. The scroll of Grim Tendrils and the wayfinder are not in the game.
 - type: premadeHero
   id: Ezren
   characterName: Ezren
@@ -121,8 +124,8 @@
     color: "#9a9a9a"
   job: CFAdventurer
   gear:
-  - CFLoadoutDagger
-  - CFLoadoutHealingPotion
+  - CFLoadoutStaff
+  - CFLoadoutElixirOfLife
   build:
     class: Wizard
     heritage: SkilledHuman
@@ -138,6 +141,8 @@
     classFeat: CFReachSpellWizard
     languages: [ Draconic, Dwarven, Elven, Goblin ]
     petId: CFFamiliarRaven
+    loadoutCopies:
+      CFLoadoutElixirOfLife: 1
     optionPicks:
     - source: SkilledHuman
       slot: 0
@@ -150,7 +155,7 @@
       value: CFWidenSpellWizard
     spells:
     - { rank: 0, index: 0, spell: ElectricArc }
-    - { rank: 0, index: 1, spell: AcidSplash }
+    - { rank: 0, index: 1, spell: CausticBlast }
     - { rank: 0, index: 2, spell: DetectMagic }
     - { rank: 0, index: 3, spell: Light }
     - { rank: 0, index: 4, spell: Shield }
@@ -196,8 +201,12 @@
     bonusSkillFeats:
       1: CFCatFall
     languages: [ Halfling ]
+    # The sheet has nine daggers to throw. Four are plenty to carry here, and caltrops are not in the game.
+    loadoutCopies:
+      CFLoadoutDagger: 3
 
-# Seoni's iconic rank 1 spells (Dizzying Colors, Grim Tendrils) are not in the game: she has Breathe Fire, Sleep and Fear.
+# Her fifth cantrip is Light, since Forbidding Ward comes from Adapted Cantrip. Two minor elixirs of life fit in the
+# starting coin, not the sheet's three.
 - type: premadeHero
   id: Seoni
   characterName: Seoni
@@ -212,10 +221,11 @@
   eyeColor: "#2e2a4a"
   job: CFAdventurer
   gear:
+  - CFLoadoutStaff
   - CFLoadoutCrossbow
   - CFLoadoutBoltCase
-  - CFLoadoutDagger
-  - CFLoadoutHealingPotion
+  - CFLoadoutAntidote
+  - CFLoadoutElixirOfLife
   build:
     class: Sorcerer
     heritage: SkilledHuman
@@ -230,6 +240,8 @@
     ancestryFeat: CFAdaptedCantrip
     classFeat: CFReachSpellSorcerer
     languages: [ Draconic ]
+    loadoutCopies:
+      CFLoadoutElixirOfLife: 1
     optionPicks:
     - source: SkilledHuman
       slot: 0
@@ -239,15 +251,14 @@
       value: ForbiddingWard
     spells:
     - { rank: 0, index: 0, spell: Frostbite }
-    - { rank: 0, index: 1, spell: AcidSplash }
+    - { rank: 0, index: 1, spell: CausticBlast }
     - { rank: 0, index: 2, spell: Shield }
-    - { rank: 0, index: 3, spell: ElectricArc }
+    - { rank: 0, index: 3, spell: DetectMagic }
     - { rank: 0, index: 4, spell: Light }
-    - { rank: 1, index: 0, spell: BreatheFire }
-    - { rank: 1, index: 1, spell: Sleep }
-    - { rank: 1, index: 2, spell: Fear }
+    - { rank: 1, index: 0, spell: DizzyingColors }
+    - { rank: 1, index: 1, spell: ForceBarrage }
+    - { rank: 1, index: 2, spell: GrimTendrils }
 
-# No dwarven war axe or studded leather to buy: a battle axe and leather armor stand in.
 - type: premadeHero
   id: Harsk
   characterName: Harsk
@@ -269,9 +280,10 @@
   gear:
   - CFLoadoutHeavyCrossbow
   - CFLoadoutBoltCase
-  - CFLoadoutBattleAxe
+  - CFLoadoutDwarvenWarAxe
+  - CFLoadoutClanDagger
   - CFLoadoutHatchet
-  - CFLoadoutLeatherArmor
+  - CFLoadoutStuddedLeather
   build:
     class: Ranger
     heritage: StrongBloodedDwarf
@@ -286,6 +298,8 @@
     ancestryFeat: CFDwarvenWeaponFamiliarity
     classFeat: CFMonsterHunter
 
+# The sheet's lesser acid flasks are not in the game, and only two of its four alchemist's fires and none of its cheetah's
+# elixir fit in the starting coin beside the rest. He makes more bombs with Quick Alchemy.
 - type: premadeHero
   id: Fumbus
   characterName: Fumbus
@@ -302,7 +316,9 @@
   gear:
   - CFLoadoutDogslicer
   - CFLoadoutLeatherArmor
-  - CFLoadoutHealingPotion
+  - CFLoadoutAlchemistsFire
+  - CFLoadoutElixirOfLife
+  - CFLoadoutThievesToolkit
   build:
     class: Alchemist
     heritage: CharhideGoblin
@@ -317,3 +333,992 @@
     ancestryFeat: CFGoblinWeaponFamiliarity
     classFeat: CFQuickBomber
     languages: [ Draconic, Dwarven, Halfling, Orcish ]
+    loadoutCopies:
+      CFLoadoutAlchemistsFire: 1
+
+# Remaster bards choose no class feat at level 1, but the game offers one, so Lem takes Reach Spell. Diabolic
+# is not a language here: he speaks Gnomish. The game gives him a lute for his anthem, so the sheet's flute and dread
+# ampoule are left out, and Society is the class skill Performance's overlap with his background cannot give back.
+- type: premadeHero
+  id: Lem
+  characterName: Lem
+  summary: cf-premade-lem-summary
+  flavorText: cf-premade-lem-flavor
+  order: 7
+  species: CF-Halfling
+  sex: Male
+  gender: Male
+  age: 32
+  skinColor: "#c99a74"
+  eyeColor: "#4a3020"
+  markings:
+  - id: HumanHairBedhead
+    color: "#3b2414"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutShortsword
+  - CFLoadoutShortbow
+  - CFLoadoutQuiver
+  - CFLoadoutPaddedArmor
+  - CFLoadoutThievesToolkit
+  build:
+    class: Bard
+    heritage: GutsyHalfling
+    background: cf-background-entertainer
+    classChoices: [ MuseMaestro ]
+    ancestryFreeBoosts: [ Charisma ]
+    backgroundBoost: Charisma
+    backgroundFreeBoost: Dexterity
+    freeBoosts: [ Charisma, Dexterity, Constitution, Intelligence ]
+    backgroundTrainedSkills: [ Performance, Lore ]
+    classTrainedSkills: [ Acrobatics, Deception, Diplomacy, Stealth, Thievery ]
+    ancestryFeat: CFHalflingLuck
+    classFeat: CFReachSpellBard
+    languages: [ Gnomish ]
+    spells:
+    - { rank: 0, index: 0, spell: Daze }
+    - { rank: 0, index: 1, spell: Figment }
+    - { rank: 0, index: 2, spell: Light }
+    - { rank: 0, index: 3, spell: Prestidigitation }
+    - { rank: 0, index: 4, spell: TelekineticProjectile }
+    - { rank: 1, index: 0, spell: Charm }
+    - { rank: 1, index: 1, spell: Fear }
+
+# Droogami, her snow leopard, is a cat. The animal order already gives Animal Companion, so the class feat the game offers
+# at level 1 is Reach Spell. Diplomacy is left out: the overlap of Nature between her order and background gives it here
+# in the rules, not in the builder.
+- type: premadeHero
+  id: Lini
+  characterName: Lini
+  summary: cf-premade-lini-summary
+  flavorText: cf-premade-lini-flavor
+  order: 8
+  species: CF-Gnome
+  sex: Female
+  gender: Female
+  age: 27
+  skinColor: "#e8c4a6"
+  eyeColor: "#3f7a3a"
+  markings:
+  - id: HumanHairBraided
+    color: "#c2451e"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutSickle
+  - CFLoadoutSling
+  - CFLoadoutQuiver
+  - CFLoadoutBuckler
+  - CFLoadoutPaddedArmor
+  - CFLoadoutHealersToolkit
+  - CFLoadoutAntidote
+  - CFLoadoutHealingPotion
+  build:
+    class: Druid
+    heritage: SensateGnome
+    background: cf-background-herbalist
+    classChoices: [ OrderAnimal ]
+    ancestryFreeBoosts: [ Wisdom ]
+    backgroundBoost: Wisdom
+    backgroundFreeBoost: Dexterity
+    freeBoosts: [ Wisdom, Constitution, Dexterity, Charisma ]
+    backgroundTrainedSkills: [ Nature, Lore ]
+    classTrainedSkills: [ Stealth, Survival ]
+    ancestryFeat: CFGnomeObsession
+    classFeat: CFReachSpellDruid
+    petId: CFPetCat
+    petName: Droogami
+    optionPicks:
+    - source: "class:Druid:Voice of Nature"
+      slot: 0
+      value: CFAnimalEmpathy
+    spells:
+    - { rank: 0, index: 0, spell: DetectMagic }
+    - { rank: 0, index: 1, spell: ElectricArc }
+    - { rank: 0, index: 2, spell: Ignition }
+    - { rank: 0, index: 3, spell: Stabilize }
+    - { rank: 0, index: 4, spell: TangleVine }
+    - { rank: 1, index: 0, spell: Heal }
+    - { rank: 1, index: 1, spell: RunicBody }
+
+# Remaster witches choose no class feat at level 1, but the game offers one, so Feiya takes Reach Spell beside the Cackle
+# Natural Ambition gives her. Aklo, Skald and Tien are not languages here. Thievery is left out: her patron and her
+# background both train Occultism, which the rules make up for and the builder does not. Her second prepared spell is
+# Ill Omen, and Phase Familiar and the scroll of Pet Cache are not in the game.
+- type: premadeHero
+  id: Feiya
+  characterName: Feiya
+  summary: cf-premade-feiya-summary
+  flavorText: cf-premade-feiya-flavor
+  order: 9
+  species: Human
+  sex: Female
+  gender: Female
+  age: 24
+  skinColor: "#e3c3a8"
+  eyeColor: "#2b2b2b"
+  markings:
+  - id: HumanHairLongBedhead
+    color: "#141414"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutStaff
+  - CFLoadoutDagger
+  - CFLoadoutCrossbow
+  - CFLoadoutBoltCase
+  - CFLoadoutHealersToolkit
+  build:
+    class: Witch
+    heritage: VersatileHuman
+    background: cf-background-cultist
+    classChoices: [ PatronResentment ]
+    ancestryFreeBoosts: [ Intelligence, Dexterity ]
+    backgroundBoost: Intelligence
+    backgroundFreeBoost: Wisdom
+    freeBoosts: [ Intelligence, Dexterity, Wisdom, Constitution ]
+    backgroundTrainedSkills: [ Occultism, Lore ]
+    classTrainedSkills: [ Arcana, Crafting, Medicine, Nature, Religion, Stealth, Survival ]
+    ancestryFeat: CFNaturalAmbition
+    classFeat: CFReachSpellWitch
+    languages: [ Goblin, Jotun, Draconic, Elven ]
+    petId: CFFamiliarCat
+    petName: Daji
+    optionPicks:
+    - source: VersatileHuman
+      slot: 0
+      value: CFOddityIdentification
+    - source: CFNaturalAmbition
+      slot: 0
+      value: CFCackle
+    spells:
+    - { rank: 0, index: 0, spell: DetectMagic }
+    - { rank: 0, index: 1, spell: ForbiddingWard }
+    - { rank: 0, index: 2, spell: Light }
+    - { rank: 0, index: 3, spell: Shield }
+    - { rank: 0, index: 4, spell: TelekineticProjectile }
+    - { rank: 1, index: 0, spell: Soothe }
+    - { rank: 1, index: 1, spell: IllOmen }
+
+# Her Large bastard sword is the giant instinct's oversized longsword, the closest of the three it offers. Hallit is not
+# a language here.
+- type: premadeHero
+  id: Amiri
+  characterName: Amiri
+  summary: cf-premade-amiri-summary
+  flavorText: cf-premade-amiri-flavor
+  order: 10
+  species: Human
+  sex: Female
+  gender: Female
+  age: 26
+  skinColor: "#e0b896"
+  eyeColor: "#3a5a7a"
+  markings:
+  - id: HumanHairLongBedhead2
+    color: "#3b2414"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutJavelin
+  - CFLoadoutHideArmor
+  - CFLoadoutElixirOfLife
+  build:
+    class: Barbarian
+    heritage: VersatileHuman
+    background: cf-background-hunter
+    classChoices: [ InstinctGiant ]
+    ancestryFreeBoosts: [ Strength, Constitution ]
+    backgroundBoost: Dexterity
+    backgroundFreeBoost: Strength
+    freeBoosts: [ Strength, Dexterity, Constitution, Charisma ]
+    backgroundTrainedSkills: [ Survival, Lore ]
+    classTrainedSkills: [ Acrobatics, Intimidation, Nature ]
+    ancestryFeat: CFNaturalAmbition
+    classFeat: CFSuddenChargeBarbarian
+    loadoutCopies:
+      CFLoadoutJavelin: 3
+      CFLoadoutElixirOfLife: 1
+    optionPicks:
+    - source: VersatileHuman
+      slot: 0
+      value: CFDiehard
+    - source: InstinctGiant
+      slot: 0
+      value: pick:GiantLongsword
+    - source: CFNaturalAmbition
+      slot: 0
+      value: CFRagingIntimidation
+
+# Iomedae is Keth here: justice and duty, and the longsword. Champions here use Dexterity as their key attribute, so her
+# Charisma is +2, not the sheet's +3, and her Wisdom +1.
+- type: premadeHero
+  id: Seelah
+  characterName: Seelah
+  summary: cf-premade-seelah-summary
+  flavorText: cf-premade-seelah-flavor
+  order: 11
+  species: Human
+  sex: Female
+  gender: Female
+  age: 29
+  skinColor: "#5a3a26"
+  eyeColor: "#2a1a10"
+  markings:
+  - id: HumanHairBun
+    color: "#140c08"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutLongsword
+  - CFLoadoutSteelShield
+  - CFLoadoutScaleMail
+  - CFLoadoutShortbow
+  - CFLoadoutQuiver
+  - CFLoadoutElixirOfLife
+  build:
+    class: Champion
+    heritage: SkilledHuman
+    background: cf-background-street-urchin
+    deity: Keth
+    classChoices: [ CauseJustice, DevotionLayOnHands ]
+    ancestryFreeBoosts: [ Strength, Charisma ]
+    backgroundBoost: Constitution
+    backgroundFreeBoost: Strength
+    freeBoosts: [ Strength, Charisma, Constitution, Wisdom ]
+    backgroundTrainedSkills: [ Thievery, Lore ]
+    classTrainedSkills: [ Athletics, Diplomacy ]
+    ancestryFeat: CFNaturalSkill
+    classFeat: CFNimbleReprisal
+    optionPicks:
+    - source: SkilledHuman
+      slot: 0
+      value: Crafting
+    - source: CFNaturalSkill
+      slot: 0
+      value: Intimidation
+    - source: CFNaturalSkill
+      slot: 1
+      value: Stealth
+
+# Kelish, Mwangi and Osiriani are not languages here. The lesser acid flasks are not in the game.
+- type: premadeHero
+  id: Quinn
+  characterName: Quinn
+  summary: cf-premade-quinn-summary
+  flavorText: cf-premade-quinn-flavor
+  order: 12
+  species: Human
+  sex: Male
+  gender: Male
+  age: 27
+  skinColor: "#4a2e1e"
+  eyeColor: "#2a1a10"
+  markings:
+  - id: HumanHairBuzzcut
+    color: "#0e0a08"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutSwordCane
+  - CFLoadoutCrossbow
+  - CFLoadoutBoltCase
+  - CFLoadoutStuddedLeather
+  build:
+    class: Investigator
+    heritage: SkilledHuman
+    background: cf-background-barrister
+    classChoices: [ MethodEmpiricism ]
+    ancestryFreeBoosts: [ Intelligence, Strength ]
+    backgroundBoost: Intelligence
+    backgroundFreeBoost: Wisdom
+    freeBoosts: [ Intelligence, Strength, Dexterity, Charisma ]
+    backgroundTrainedSkills: [ Diplomacy, Lore ]
+    classTrainedSkills: [ Arcana, Crafting, Deception, Medicine, Nature, Performance, Religion, Stealth ]
+    ancestryFeat: CFCooperativeNature
+    classFeat: CFKnownWeaknesses
+    languages: [ Dwarven, Elven, Gnomish, Halfling ]
+    optionPicks:
+    - source: SkilledHuman
+      slot: 0
+      value: Thievery
+    - source: MethodEmpiricism
+      slot: 0
+      value: Occultism
+
+# Vudrani is not a language here, and his background gives no Cat Fall. Two elixirs of life do not fit beside the darts
+# and bottled lightning: he has one.
+- type: premadeHero
+  id: Sajan
+  characterName: Sajan
+  summary: cf-premade-sajan-summary
+  flavorText: cf-premade-sajan-flavor
+  order: 13
+  species: Human
+  sex: Male
+  gender: Male
+  age: 33
+  skinColor: "#8a5a3a"
+  eyeColor: "#1a1008"
+  markings:
+  - id: HumanHairTopknot
+    color: "#0e0a08"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutTempleSword
+  - CFLoadoutDart
+  - CFLoadoutBottledLightning
+  - CFLoadoutElixirOfLife
+  build:
+    class: Monk
+    heritage: VersatileHuman
+    background: cf-background-martial-disciple
+    ancestryFreeBoosts: [ Dexterity, Strength ]
+    backgroundBoost: Dexterity
+    backgroundFreeBoost: Wisdom
+    freeBoosts: [ Dexterity, Strength, Constitution, Wisdom ]
+    backgroundTrainedSkills: [ Acrobatics, Lore ]
+    classTrainedSkills: [ Athletics, Diplomacy, Religion, Stealth ]
+    ancestryFeat: CFNaturalAmbition
+    classFeat: CFQiSpells
+    loadoutCopies:
+      CFLoadoutDart: 7
+      CFLoadoutBottledLightning: 1
+    optionPicks:
+    - source: VersatileHuman
+      slot: 0
+      value: CFWeaponProficiency
+    - source: CFNaturalAmbition
+      slot: 0
+      value: CFTigerStance
+    - source: CFQiSpells
+      slot: 0
+      value: pick:QiRush
+
+# The tempest mystery gives Electric Arc, Thunderstrike and Foretell Harm, so the class feat the game offers is Reach
+# Spell and his third rank 1 spell is Bless. The scroll of Runic Weapon is not in the game.
+- type: premadeHero
+  id: Korakai
+  characterName: Korakai
+  summary: cf-premade-korakai-summary
+  flavorText: cf-premade-korakai-flavor
+  order: 14
+  species: CF-Tengu
+  sex: Male
+  gender: Male
+  age: 31
+  skinColor: "#2a2a30"
+  eyeColor: "#d9a521"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutKhakkhara
+  - CFLoadoutSling
+  - CFLoadoutQuiver
+  - CFLoadoutChainShirt
+  - CFLoadoutElixirOfLife
+  build:
+    class: Oracle
+    heritage: SkybornTengu
+    background: cf-background-cook
+    classChoices: [ MysteryTempest ]
+    ancestryFreeBoosts: [ Charisma ]
+    backgroundBoost: Constitution
+    backgroundFreeBoost: Charisma
+    freeBoosts: [ Charisma, Dexterity, Strength, Wisdom ]
+    backgroundTrainedSkills: [ Survival, Lore ]
+    classTrainedSkills: [ Athletics, Crafting, Diplomacy ]
+    ancestryFeat: CFTenguWeaponFamiliarity
+    classFeat: CFReachSpellOracle
+    spells:
+    - { rank: 0, index: 0, spell: DetectMagic }
+    - { rank: 0, index: 1, spell: Guidance }
+    - { rank: 0, index: 2, spell: Light }
+    - { rank: 0, index: 3, spell: Shield }
+    - { rank: 0, index: 4, spell: VitalityLash }
+    - { rank: 1, index: 0, spell: Heal }
+    - { rank: 1, index: 1, spell: Fear }
+    - { rank: 1, index: 2, spell: Bless }
+
+# A half-elf is a human with the Aiuvarin heritage. Elf feats are not open to Aiuvarin yet, so General Training's Fleet
+# stands in for Nimble Elf: both are 5 feet more Speed. Mwangi is not a language here, the dueling cape is not in the
+# game, and four daggers fit in the starting coin, not five.
+- type: premadeHero
+  id: Jirelle
+  characterName: Jirelle
+  summary: cf-premade-jirelle-summary
+  flavorText: cf-premade-jirelle-flavor
+  order: 15
+  species: Human
+  sex: Female
+  gender: Female
+  age: 28
+  skinColor: "#7a4a2e"
+  eyeColor: "#4a6a2a"
+  markings:
+  - id: HumanHairCurls
+    color: "#1c120c"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutRapier
+  - CFLoadoutMainGauche
+  - CFLoadoutDagger
+  - CFLoadoutBuckler
+  - CFLoadoutLeatherArmor
+  - CFLoadoutThievesToolkit
+  - CFLoadoutHealingPotion
+  build:
+    class: Swashbuckler
+    heritage: Aiuvarin
+    background: cf-background-sailor
+    classChoices: [ StyleFencer ]
+    ancestryFreeBoosts: [ Dexterity, Charisma ]
+    backgroundBoost: Dexterity
+    backgroundFreeBoost: Strength
+    freeBoosts: [ Dexterity, Charisma, Constitution, Wisdom ]
+    backgroundTrainedSkills: [ Athletics, Lore ]
+    classTrainedSkills: [ Diplomacy, Society, Stealth, Thievery ]
+    ancestryFeat: CFGeneralTraining
+    classFeat: CFGoadingFeint
+    loadoutCopies:
+      CFLoadoutDagger: 3
+    optionPicks:
+    - source: CFGeneralTraining
+      slot: 0
+      value: CFFleet
+
+# Whirp is the construct companion. The sheet names no starting modification, so Whirp has Wonder Gears. Natural
+# Ambition gives Explosive Leap. The basic prosthesis is only flavour.
+- type: premadeHero
+  id: Droven
+  characterName: Droven
+  summary: cf-premade-droven-summary
+  flavorText: cf-premade-droven-flavor
+  order: 16
+  species: Human
+  sex: Male
+  gender: Male
+  age: 34
+  skinColor: "#9a8f6a"
+  eyeColor: "#3a2a1a"
+  markings:
+  - id: HumanHairCrewcut
+    color: "#1c1c1c"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutWarhammer
+  - CFLoadoutDagger
+  - CFLoadoutCrossbow
+  - CFLoadoutBoltCase
+  - CFLoadoutHideArmor
+  build:
+    class: Inventor
+    heritage: Dromaar
+    background: cf-background-tinker
+    classChoices: [ InnovationConstruct, ModConstructWonderGears ]
+    ancestryFreeBoosts: [ Intelligence, Strength ]
+    backgroundBoost: Intelligence
+    backgroundFreeBoost: Strength
+    freeBoosts: [ Intelligence, Strength, Dexterity, Constitution ]
+    backgroundTrainedSkills: [ Crafting, Lore ]
+    classTrainedSkills: [ Arcana, Athletics, Occultism, Society, Stealth, Thievery, Nature ]
+    ancestryFeat: CFNaturalAmbition
+    classFeat: CFBuiltInTools
+    languages: [ Fey, Goblin, Orcish, Dwarven ]
+    petId: CFPetConstruct
+    petName: Whirp
+    optionPicks:
+    - source: CFNaturalAmbition
+      slot: 0
+      value: CFExplosiveLeap
+
+# Her dwarven scattergun costs 10 gp, so leather armor stands in for the studded leather the coin no longer covers. The
+# reinforced stock is not in the game.
+- type: premadeHero
+  id: Nhalmika
+  characterName: Nhalmika
+  summary: cf-premade-nhalmika-summary
+  flavorText: cf-premade-nhalmika-flavor
+  order: 17
+  species: Dwarf
+  sex: Female
+  gender: Female
+  age: 54
+  skinColor: "#a86a4a"
+  eyeColor: "#2a1a10"
+  markings:
+  - id: HumanHairBraided
+    color: "#8a2a14"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutDwarvenScattergun
+  - CFLoadoutRoundPouch
+  - CFLoadoutClanDagger
+  - CFLoadoutLeatherArmor
+  build:
+    class: Gunslinger
+    heritage: ForgeDwarf
+    background: cf-background-martial-disciple
+    classChoices: [ WayVanguard ]
+    ancestryFreeBoosts: [ Strength ]
+    backgroundBoost: Dexterity
+    backgroundFreeBoost: Strength
+    freeBoosts: [ Dexterity, Strength, Constitution, Wisdom ]
+    backgroundTrainedSkills: [ Acrobatics, Lore ]
+    classTrainedSkills: [ Crafting, Medicine, Society ]
+    ancestryFeat: CFExplosiveSavant
+    classFeat: CFCoverFire
+
+# Aklo, Chthonian and Necril are not languages here. The pick is the sheet's, and the leg brace only flavour. A
+# thaumaturge's second implement comes at level 5: his is the tome.
+- type: premadeHero
+  id: Mios
+  characterName: Mios
+  summary: cf-premade-mios-summary
+  flavorText: cf-premade-mios-flavor
+  order: 18
+  species: Human
+  sex: Male
+  gender: Male
+  age: 41
+  skinColor: "#d9b394"
+  eyeColor: "#4a4a5a"
+  markings:
+  - id: HumanHairCombover
+    color: "#6a5a4a"
+  - id: HumanFacialHairFullbeard
+    color: "#6a5a4a"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutPick
+  - CFLoadoutDagger
+  - CFLoadoutHideArmor
+  - CFLoadoutHoodedLantern
+  build:
+    class: Thaumaturge
+    heritage: VersatileHuman
+    background: cf-background-scholar
+    classChoices: [ ImplementLantern, SecondImplementTome ]
+    ancestryFreeBoosts: [ Charisma, Strength ]
+    backgroundBoost: Intelligence
+    backgroundFreeBoost: Charisma
+    freeBoosts: [ Charisma, Intelligence, Strength, Constitution ]
+    backgroundTrainedSkills: [ Arcana, Lore ]
+    classTrainedSkills: [ Deception, Diplomacy, Occultism, Religion, Nature ]
+    ancestryFeat: CFNaturalAmbition
+    classFeat: CFDiverseLore
+    languages: [ Dwarven, Elven ]
+    loadoutCopies:
+      CFLoadoutDagger: 1
+    optionPicks:
+    - source: VersatileHuman
+      slot: 0
+      value: CFArcaneSense
+    - source: CFNaturalAmbition
+      slot: 0
+      value: CFRoottoLife
+
+# Remaster psychics choose no class feat at level 1; the game offers one, so he has Mental Buffer. Kelish and Mwangi
+# are not languages here. Figment, Shield and Imaginary Weapon come from the Tangible Dream, so his other cantrips are
+# Daze and Detect Magic.
+- type: premadeHero
+  id: Thaleon
+  characterName: Thaleon
+  summary: cf-premade-thaleon-summary
+  flavorText: cf-premade-thaleon-flavor
+  order: 19
+  species: CF-Elf
+  sex: Male
+  gender: Male
+  age: 102
+  skinColor: "#e9d2bc"
+  eyeColor: "#5a7a9a"
+  markings:
+  - id: HumanHairLongBedhead
+    color: "#d9c27a"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutShortsword
+  - CFLoadoutDagger
+  - CFLoadoutElixirOfLife
+  build:
+    class: Psychic
+    heritage: SeerElf
+    background: cf-background-nomad
+    classChoices: [ ConsciousTheTangibleDream, SubconsciousWanderingReverie ]
+    ancestryFreeBoosts: [ Charisma ]
+    backgroundBoost: Constitution
+    backgroundFreeBoost: Charisma
+    freeBoosts: [ Charisma, Intelligence, Dexterity, Wisdom ]
+    backgroundTrainedSkills: [ Survival, Lore ]
+    classTrainedSkills: [ Crafting, Diplomacy, Medicine, Society, Deception ]
+    ancestryFeat: CFNimbleElf
+    classFeat: CFMentalBuffer
+    languages: [ Gnomish, Halfling ]
+    loadoutCopies:
+      CFLoadoutDagger: 1
+      CFLoadoutElixirOfLife: 2
+    spells:
+    - { rank: 0, index: 0, spell: PhaseBolt }
+    - { rank: 0, index: 1, spell: Prestidigitation }
+    - { rank: 0, index: 2, spell: WarpStep }
+    - { rank: 0, index: 3, spell: Daze }
+    - { rank: 0, index: 4, spell: DetectMagic }
+    - { rank: 1, index: 0, spell: DizzyingColors }
+
+# Belkzen Lore is one more Lore here, so the background's Lore stands for it. Her fourth language is cut off on the
+# sheet: Jotun stands for it. Ten boosts on the sheet do not fit the nine a build has, so Constitution stays at +0.
+# The commander's banner and tactics folio are not items; the repair toolkit is left out to fit her coin.
+- type: premadeHero
+  id: Ulka
+  characterName: Ulka
+  summary: cf-premade-ulka-summary
+  flavorText: cf-premade-ulka-flavor
+  order: 20
+  species: CF-Orc
+  sex: Female
+  gender: Female
+  age: 29
+  skinColor: "#7a8f5a"
+  eyeColor: "#8a3a2a"
+  markings:
+  - id: HumanHairBraided
+    color: "#1e1a18"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutHalberd
+  - CFLoadoutBreastplate
+  - CFLoadoutDagger
+  build:
+    class: Commander
+    heritage: HoldScarredOrc
+    background: cf-background-warrior
+    classChoices: [ TacticFirstGatherToMe, TacticSecondPincerAttack, TacticThirdStrikeHard ]
+    ancestryFreeBoosts: [ Intelligence, Strength ]
+    backgroundBoost: Strength
+    backgroundFreeBoost: Intelligence
+    freeBoosts: [ Intelligence, Strength, Dexterity, Charisma ]
+    backgroundTrainedSkills: [ Intimidation, Lore ]
+    classTrainedSkills: [ Acrobatics, Athletics, Crafting, Diplomacy, Occultism, Survival ]
+    ancestryFeat: CFOrcFerocity
+    classFeat: CFCombatAssessmentCommander
+    languages: [ Dwarven, Elven, Goblin, Jotun ]
+    loadoutCopies:
+      CFLoadoutDagger: 1
+
+# Grimmyr is a jotunborn, which the game does not have: he is an orc with the Hold-Scarred heritage, and Orc Ferocity
+# stands for Caretaker's Intuition. Jotun is a language here, but an orc of Intelligence +0 learns none, so he speaks
+# Common and Orcish. Wisdom is +1 where the sheet has +2, since an orc's boosts are spent differently. Five class
+# skills do not fit three picks: Diplomacy and Religion are left out. The gauntlets are not in the game.
+- type: premadeHero
+  id: Grimmyr
+  characterName: Grimmyr
+  summary: cf-premade-grimmyr-summary
+  flavorText: cf-premade-grimmyr-flavor
+  order: 21
+  species: CF-Orc
+  sex: Male
+  gender: Male
+  age: 34
+  skinColor: "#8a9aa8"
+  eyeColor: "#3a5a7a"
+  markings:
+  - id: HumanHairLongBedhead2
+    color: "#c8c8c8"
+  - id: HumanFacialHairFullbeard
+    color: "#c8c8c8"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutWarFlail
+  - CFLoadoutBreastplate
+  - CFLoadoutDagger
+  build:
+    class: Guardian
+    heritage: HoldScarredOrc
+    background: cf-background-nomad
+    classChoices: []
+    ancestryFreeBoosts: [ Strength, Constitution ]
+    backgroundBoost: Constitution
+    backgroundFreeBoost: Strength
+    freeBoosts: [ Strength, Constitution, Wisdom, Dexterity ]
+    backgroundTrainedSkills: [ Survival, Lore ]
+    classTrainedSkills: [ Intimidation, Medicine, Nature ]
+    ancestryFeat: CFOrcFerocity
+    classFeat: CFLongDistanceTaunt
+    loadoutCopies:
+      CFLoadoutDagger: 1
+
+# The exemplar's key attribute is Dexterity here, so Strength is +3 where the sheet has +4, and Dexterity +1 comes
+# from the class. Pitborn is a nephilim lineage feat the game lacks: General Training gives Combat Climber, the
+# sheet's other skill feat, in its place, and Survival is the class skill left out for it. Okaiyan is not a language
+# here. His epithet comes at level 3 in the rules; the game asks for it at level 1, so he has Brave. The noble branch
+# is a plain spear, the skybearer's belt has no item, and bowling stones are left out.
+- type: premadeHero
+  id: Nahoa
+  characterName: Nahoa
+  summary: cf-premade-nahoa-summary
+  flavorText: cf-premade-nahoa-flavor
+  order: 22
+  species: Human
+  sex: Male
+  gender: Male
+  age: 24
+  skinColor: "#8a5a3a"
+  eyeColor: "#2a1a12"
+  markings:
+  - id: HumanHairCurls
+    color: "#1a1210"
+  - id: HumanFacialHairFullbeard
+    color: "#1a1210"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutSpear
+  - CFLoadoutClub
+  - CFLoadoutLatticeArmor
+  - CFLoadoutElixirOfLife
+  build:
+    class: Exemplar
+    heritage: Nephilim
+    background: cf-background-laborer
+    classChoices: [ FirstNobleBranch, SecondScarOfTheSurvivor, ThirdSkybearersBelt, EpithetBrave ]
+    ancestryFreeBoosts: [ Strength, Constitution ]
+    backgroundBoost: Strength
+    backgroundFreeBoost: Constitution
+    freeBoosts: [ Strength, Constitution, Charisma, Wisdom ]
+    backgroundTrainedSkills: [ Athletics, Lore ]
+    classTrainedSkills: [ Acrobatics, Diplomacy, Intimidation ]
+    ancestryFeat: CFGeneralTraining
+    classFeat: CFEnergizedSpark
+    optionPicks:
+    - source: CFGeneralTraining
+      slot: 0
+      value: CFCombatClimber
+    - source: CFEnergizedSpark
+      slot: 0
+      value: Electricity
+
+# Musetouched is a nephilim lineage feat the game lacks: Natural Skill trains Occultism and Society, which the sheet
+# has. The Seer practice already gives Apparition Sense, so her class feat is Channeler's Stance. Tangle Vine and
+# Hydraulic Push come from her apparitions. Skald and Varki are not languages here.
+- type: premadeHero
+  id: Samo
+  characterName: Samo
+  summary: cf-premade-samo-summary
+  flavorText: cf-premade-samo-flavor
+  order: 23
+  species: Human
+  sex: Female
+  gender: Female
+  age: 31
+  skinColor: "#e0c0a0"
+  eyeColor: "#4a6a8a"
+  markings:
+  - id: HumanHairBun
+    color: "#a05a2a"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutWarGavel
+  - CFLoadoutDagger
+  - CFLoadoutSankeit
+  - CFLoadoutHealersToolkit
+  - CFLoadoutElixirOfLife
+  build:
+    class: Animist
+    heritage: Nephilim
+    background: cf-background-acolyte
+    classChoices: [ PracticeSeer, PrimaryCustodian, SecondVanguard ]
+    ancestryFreeBoosts: [ Wisdom, Dexterity ]
+    backgroundBoost: Wisdom
+    backgroundFreeBoost: Dexterity
+    freeBoosts: [ Wisdom, Dexterity, Strength, Intelligence ]
+    backgroundTrainedSkills: [ Religion, Diplomacy ]
+    classTrainedSkills: [ Medicine, Nature, Survival ]
+    ancestryFeat: CFNaturalSkill
+    classFeat: CFChannelersStance
+    languages: [ Jotun ]
+    optionPicks:
+    - source: CFNaturalSkill
+      slot: 0
+      value: Occultism
+    - source: CFNaturalSkill
+      slot: 1
+      value: Society
+    spells:
+    - { rank: 0, index: 0, spell: DivineLance }
+    - { rank: 0, index: 1, spell: Guidance }
+    - { rank: 1, index: 0, spell: Fear }
+
+# Her dragon eidolon makes her an arcane caster. Kibwani and Mwangi are not languages here, so Elven stands in.
+# Her Skilled Human pick is Stealth, and Survival is left out: the dragon trains Arcana, which her background also
+# gives, and the builder adds no pick for the overlap.
+- type: premadeHero
+  id: Ija
+  characterName: Ija
+  summary: cf-premade-ija-summary
+  flavorText: cf-premade-ija-flavor
+  order: 24
+  species: Human
+  sex: Female
+  gender: Female
+  age: 22
+  skinColor: "#5a3a2a"
+  eyeColor: "#2a1a12"
+  markings:
+  - id: HumanHairBraid
+    color: "#121010"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutStaff
+  - CFLoadoutHealingPotion
+  build:
+    class: Summoner
+    heritage: SkilledHuman
+    background: cf-background-scholar
+    classChoices: [ EidolonDragon, EidolonKeyStrength, EidolonAttackPiercing ]
+    ancestryFreeBoosts: [ Charisma, Constitution ]
+    backgroundBoost: Intelligence
+    backgroundFreeBoost: Charisma
+    freeBoosts: [ Charisma, Constitution, Intelligence, Wisdom ]
+    backgroundTrainedSkills: [ Arcana, Lore ]
+    classTrainedSkills: [ Acrobatics, Diplomacy, Nature, Occultism, Society ]
+    ancestryFeat: CFNaturalAmbition
+    classFeat: CFAdvancedWeaponry
+    languages: [ Draconic, Elven ]
+    optionPicks:
+    - source: SkilledHuman
+      slot: 0
+      value: Stealth
+    - source: CFNaturalAmbition
+      slot: 0
+      value: CFGliderForm
+    - source: CFAdvancedWeaponry
+      slot: 0
+      value: pick:VersatileS
+    spells:
+    - { rank: 0, index: 0, spell: DetectMagic }
+    - { rank: 0, index: 1, spell: ElectricArc }
+    - { rank: 0, index: 2, spell: Figment }
+    - { rank: 0, index: 3, spell: InfectiousEnthusiasm }
+    - { rank: 0, index: 4, spell: Spout }
+    - { rank: 1, index: 0, spell: ForceBarrage }
+
+# Pallemi is an automaton, which the game does not have: he is an android with the Warrior heritage. Androids have no
+# ancestry feats yet, so Reinforced Chassis is left out, and the android's Charisma flaw leaves him at +0. Empyrean is
+# not a language here. His background trains Crafting, which the class also gives, so Stealth is the class skill left
+# out. A runesmith knows six runes in the game's list, where the rules give four at level 1: Holtrik and Atryl are the
+# two more. The artisan's and repair toolkits are not items.
+- type: premadeHero
+  id: Pallemi
+  characterName: Pallemi
+  summary: cf-premade-pallemi-summary
+  flavorText: cf-premade-pallemi-flavor
+  order: 25
+  species: CF-Android
+  sex: Male
+  gender: Male
+  age: 60
+  skinColor: "#b8b0a0"
+  eyeColor: "#4ac0e0"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutGlaive
+  - CFLoadoutHealingPotion
+  build:
+    class: Runesmith
+    heritage: WarriorAndroid
+    background: cf-background-mechanic
+    classChoices: [ Rune1Esvadir, Rune2Lyskel, Rune3Ranshu, Rune4Zohk, Rune5Holtrik, Rune6Atryl ]
+    ancestryFreeBoosts: [ Strength ]
+    backgroundBoost: Intelligence
+    backgroundFreeBoost: Strength
+    freeBoosts: [ Intelligence, Constitution, Wisdom, Charisma ]
+    backgroundTrainedSkills: [ Crafting, Lore ]
+    classTrainedSkills: [ Arcana, Athletics, Diplomacy, Nature, Occultism, Society ]
+    classFeat: CFEngravingStrike
+    languages: [ Dwarven, Draconic, Elven, Gnomish ]
+
+# Remaster magi choose no class feat at level 1; the game offers one, so he has Magus's Analysis. Diabolic is not a
+# language here. The scroll of sure strike is not an item.
+- type: premadeHero
+  id: Seltyiel
+  characterName: Seltyiel
+  summary: cf-premade-seltyiel-summary
+  flavorText: cf-premade-seltyiel-flavor
+  order: 26
+  species: Human
+  sex: Male
+  gender: Male
+  age: 27
+  skinColor: "#e8d0c0"
+  eyeColor: "#8a2a3a"
+  markings:
+  - id: HumanHairLongBedhead
+    color: "#e8e8f0"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutScimitar
+  - CFLoadoutHideArmor
+  - CFLoadoutHealingPotion
+  build:
+    class: Magus
+    heritage: Aiuvarin
+    background: cf-background-prisoner
+    classChoices: [ StudyLaughingShadow ]
+    ancestryFreeBoosts: [ Strength, Charisma ]
+    backgroundBoost: Strength
+    backgroundFreeBoost: Constitution
+    freeBoosts: [ Strength, Dexterity, Charisma, Intelligence ]
+    backgroundTrainedSkills: [ Stealth, Lore ]
+    classTrainedSkills: [ Athletics, Deception, Intimidation ]
+    ancestryFeat: CFHaughtyObstinacy
+    classFeat: CFMagussAnalysis
+    languages: [ Draconic ]
+    spells:
+    - { rank: 0, index: 0, spell: DetectMagic }
+    - { rank: 0, index: 1, spell: ElectricArc }
+    - { rank: 0, index: 2, spell: GougingClaw }
+    - { rank: 0, index: 3, spell: Shield }
+    - { rank: 0, index: 4, spell: TangleVine }
+    - { rank: 1, index: 0, spell: Thunderstrike }
+
+# A lizardfolk has an Intelligence flaw and the game has no choice of two free boosts in its place, so Usharak's
+# Intelligence is +3, not +4: he trains five class skills (Nature and Survival are left out) and learns three
+# languages. Boggard is not a language here. Harm is not an occult spell, so his rank 1 spell is Grim Tendrils.
+# Remaster necromancers choose no class feat at level 1; the game offers one, so he has Death Speaker. Detect Magic
+# comes from Bone Magic. The scroll of bone shield is not an item.
+- type: premadeHero
+  id: Usharak
+  characterName: Usharak
+  summary: cf-premade-usharak-summary
+  flavorText: cf-premade-usharak-flavor
+  order: 27
+  species: CF-Lizardfolk
+  sex: Male
+  gender: Male
+  age: 38
+  skinColor: "#4a6a3a"
+  eyeColor: "#d0a020"
+  job: CFAdventurer
+  gear:
+  - CFLoadoutClub
+  - CFLoadoutLeatherArmor
+  - CFLoadoutHealingPotion
+  build:
+    class: Necromancer
+    heritage: WetlanderLizardfolk
+    background: cf-background-astrologer
+    classChoices: [ FascinationBone, MethodPuppeteer ]
+    ancestryFreeBoosts: [ Intelligence ]
+    backgroundBoost: Intelligence
+    backgroundFreeBoost: Dexterity
+    freeBoosts: [ Intelligence, Constitution, Dexterity, Wisdom ]
+    backgroundTrainedSkills: [ Occultism, Lore ]
+    classTrainedSkills: [ Arcana, Crafting, Diplomacy, Medicine, Religion ]
+    ancestryFeat: CFBoneMagic
+    classFeat: CFDeathSpeaker
+    languages: [ Elven, Draconic, Goblin ]
+    optionPicks:
+    - source: CFBoneMagic
+      slot: 0
+      value: DetectMagic
+    spells:
+    - { rank: 0, index: 0, spell: Daze }
+    - { rank: 0, index: 1, spell: HauntingHymn }
+    - { rank: 0, index: 2, spell: Light }
+    - { rank: 0, index: 3, spell: Shield }
+    - { rank: 0, index: 4, spell: VoidWarp }
+    - { rank: 1, index: 0, spell: GrimTendrils }

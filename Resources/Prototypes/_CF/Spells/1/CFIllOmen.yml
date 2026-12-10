@@ -1,0 +1,29 @@
+- type: entity
+  parent: CFSpellTarget
+  id: CFIllOmen
+  name: Ill Omen
+  description: Will save, or the target's next attack roll or skill check is rolled twice and the lower kept.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: illomen
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+  - type: CFSpell
+    spell: IllOmen
+    rank: 1
+  - type: CFTargeting
+    rangeFeet: 30
+  - type: CFCheck
+    defense: Will
+    basicSave: false
+  - type: CFDegreeEffects
+    failure:
+    - !type:CFMisfortuneEffect
+      durationSeconds: 6
+    criticalFailure:
+    - !type:CFMisfortuneEffect
+      durationSeconds: 6
+      lasts: true

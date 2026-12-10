@@ -1,0 +1,48 @@
+<!-- The Interface section of the options menu: colour theme, HUD and chat. After Starlight's UI tab
+     (https://github.com/ss14Starlight/space-station-14). -->
+<Control xmlns="https://spacestation14.io"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         xmlns:ui="clr-namespace:Content.Client.Options.UI"
+         xmlns:cfui="clr-namespace:Content.Client.CF.Options.UI"
+         x:Class="Content.Client.CF.Options.UI.Tabs.CFInterfaceTab">
+    <BoxContainer Orientation="Vertical">
+        <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False">
+            <BoxContainer Margin="0 0 8 8" Orientation="Vertical">
+                <Label StyleClasses="LabelKeyText" Text="{Loc 'ui-options-style-theme'}" Margin="0 0 0 4" />
+                <PanelContainer StyleClasses="InsetPanel" Margin="0 0 0 12">
+                    <BoxContainer Orientation="Vertical" Margin="10 8" SeparationOverride="10">
+                        <cfui:CFStyleThemePicker Name="ThemePicker" />
+                        <cfui:CFAccentPicker Name="AccentPicker" />
+                        <cfui:CFAccentPicker Name="SecondaryAccentPicker" />
+                        <CheckBox Name="ClassicDecorCheckBox" Text="{Loc 'ui-options-classic-styling'}" />
+                    </BoxContainer>
+                </PanelContainer>
+
+                <Label StyleClasses="LabelKeyText" Text="{Loc 'ui-options-ui-style'}" Margin="0 0 0 4" />
+                <PanelContainer StyleClasses="InsetPanel" Margin="0 0 0 12">
+                    <BoxContainer Orientation="Vertical" Margin="10 6" SeparationOverride="4">
+                        <ui:OptionDropDown Name="DropDownHudTheme" Title="{Loc 'ui-options-hud-theme'}" />
+                        <ui:OptionDropDown Name="DropDownHudLayout" Title="{Loc 'ui-options-hud-layout'}" />
+                    </BoxContainer>
+                </PanelContainer>
+
+                <Label StyleClasses="LabelKeyText" Text="{Loc 'ui-options-chat-label'}" Margin="0 0 0 4" />
+                <PanelContainer StyleClasses="InsetPanel">
+                    <BoxContainer Orientation="Vertical" Margin="10 6" SeparationOverride="4">
+                        <ui:OptionSlider Name="ChatWindowOpacitySlider" Title="{Loc 'ui-options-chat-window-opacity'}" />
+                        <ui:OptionSlider Name="SeparatedChatWidthSlider" Title="{Loc 'ui-options-chat-width'}" />
+                    </BoxContainer>
+                </PanelContainer>
+            </BoxContainer>
+            <BoxContainer Orientation="Vertical">
+                <Label StyleClasses="LabelKeyText" Text="{Loc 'cf-options-lobby-label'}" Margin="0 0 0 4" />
+                <PanelContainer StyleClasses="InsetPanel">
+                    <BoxContainer Orientation="Vertical" Margin="10 6" SeparationOverride="4">
+                        <ui:OptionSlider Name="LobbyOpacitySlider" Title="{Loc 'cf-options-lobby-opacity'}" />
+                    </BoxContainer>
+                </PanelContainer>
+            </BoxContainer>
+        </ScrollContainer>
+        <ui:OptionsTabControlRow Name="Control" Access="Public" />
+    </BoxContainer>
+</Control>

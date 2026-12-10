@@ -404,6 +404,43 @@ public sealed partial class CFForestGenerator : CFSiteGenerator
     /// <summary>Ground laid where the map has none, as on a map that is only the site. A planet's own ground is kept.</summary>
     [DataField]
     public ProtoId<ContentTileDefinition> Ground = "CFFloorGrass";
+
+    /// <summary>
+    /// The trail from the forest's edge, where the road from the landing pad ends, to the clearing where the dungeon
+    /// core waits (or, in a mega dungeon, on to the far edge). It winds like a small maze, with dead ends off it.
+    /// Null for no trail.
+    /// </summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition>? Trail = "CFFloorDirt";
+
+    /// <summary>How wide the trail is, in tiles.</summary>
+    [DataField]
+    public int TrailWidth = 2;
+
+    /// <summary>
+    /// The side of a cell of the maze the trail is cut from, in tiles. Smaller cells make more, shorter turns.
+    /// </summary>
+    [DataField]
+    public int TrailCell = 8;
+
+    /// <summary>
+    /// How much longer than the straight way, counted in cells, the trail should be: 1 is nearly straight. Of several
+    /// mazes tried, the one closest to this is kept.
+    /// </summary>
+    [DataField]
+    public float TrailWinding = 1.6f;
+
+    /// <summary>The chance each cell along the trail has a side path off it that leads nowhere.</summary>
+    [DataField]
+    public float TrailBranchChance = 0.35f;
+
+    /// <summary>The most cells a side path runs before it ends.</summary>
+    [DataField]
+    public int TrailBranchLength = 3;
+
+    /// <summary>The chance of a tree on a tile beside the trail, where that is more than the woods around it.</summary>
+    [DataField]
+    public float TrailHedge = 0.25f;
 }
 
 /// <summary>A kind of building in a village, and the rooms it has.</summary>

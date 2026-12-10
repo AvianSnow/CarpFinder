@@ -51,9 +51,13 @@ public sealed partial class CFBonusEffect : CFEffect
     [DataField]
     public int HeightenValue;
 
+    /// <summary>Only in these modes of the source's <c>CFModeChoice</c>. Empty means every mode (Infectious Enthusiasm).</summary>
+    [DataField]
+    public List<byte> OnlyModes = new();
+
     public override void Apply(IEntityManager entities, CFEffectArgs args)
     {
-        if ((OnUser ? args.User : args.Target) is not { } target)
+        if (!args.ModeFits(OnlyModes) || (OnUser ? args.User : args.Target) is not { } target)
             return;
 
         var value = Value + HeightenValue * args.HeightenSteps;
@@ -92,6 +96,26 @@ public sealed partial class CFFortuneEffect : CFEffect
             entities.System<CFBonusSystem>().GrantSaveFortune(target, DurationSeconds);
         else
             entities.System<CFBonusSystem>().GrantFortune(target, DurationSeconds);
+    }
+}
+
+/// <summary>The target's next attack roll or skill check is rolled twice and the lower kept (Ill Omen).</summary>
+public sealed partial class CFMisfortuneEffect : CFEffect
+{
+    [DataField]
+    public float DurationSeconds = 6f;
+
+    /// <summary>Every attack roll and skill check until it runs out, not only the next.</summary>
+    [DataField]
+    public bool Lasts;
+
+    public override void Apply(IEntityManager entities, CFEffectArgs args)
+    {
+        if (args.Target is not { } target)
+            return;
+
+        entities.System<CFBonusSystem>().GrantMisfortune(target, DurationSeconds, Lasts);
+        entities.System<SharedPopupSystem>().PopupEntity(Loc.GetString("cf-cond-misfortune"), target);
     }
 }
 

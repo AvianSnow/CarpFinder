@@ -1,6 +1,7 @@
 using Content.Shared.Atmos.Components;
 using Content.Shared.CF.Cooking;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Placeable;
 using Content.Shared.Temperature.Components;
 using Content.Shared.Temperature.Systems;
@@ -38,7 +39,8 @@ public sealed partial class CFFireHeaterSystem : EntitySystem
 
     private void Heat(EntityUid placed, CFFireHeaterComponent heater)
     {
-        if (TerminatingOrDeleted(placed))
+        // A fire cooks what is set on it, never a creature, even one small enough to be an item.
+        if (TerminatingOrDeleted(placed) || HasComp<MobStateComponent>(placed))
             return;
 
         var target = heater.SolutionDegrees;

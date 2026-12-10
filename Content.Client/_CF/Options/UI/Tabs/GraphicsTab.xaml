@@ -1,0 +1,59 @@
+<!-- CarpFinder overlay of the stock Graphics tab's layout: options in cards, after Starlight
+     (https://github.com/ss14Starlight/space-station-14). The code behind is stock, so every name stays. -->
+<Control xmlns="https://spacestation14.io"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         xmlns:ui="clr-namespace:Content.Client.Options.UI"
+         x:Class="Content.Client.Options.UI.Tabs.GraphicsTab">
+    <BoxContainer Orientation="Vertical">
+        <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+            <BoxContainer Orientation="Vertical" Margin="0 0 8 8">
+                <Label Text="{Loc 'ui-options-display-label'}" StyleClasses="LabelKeyText" Margin="0 0 0 4" />
+                <PanelContainer StyleClasses="InsetPanel" Margin="0 0 0 12">
+                    <BoxContainer Orientation="Vertical" Margin="10 6" SeparationOverride="4">
+                        <CheckBox Name="FullscreenCheckBox" Text="{Loc 'ui-options-fullscreen'}" />
+                        <CheckBox Name="VSyncCheckBox" Text="{Loc 'ui-options-vsync'}" />
+                        <BoxContainer Name="MaxFpsContainer"
+                                      Orientation="Horizontal"
+                                      ToolTip="{Loc 'ui-options-max-fps-tooltip'}">
+                            <Label Text="{Loc 'ui-options-max-fps'}" HorizontalExpand="True" VAlign="Center" />
+                            <ui:OptionIntInput Name="MaxFpsInput" MinWidth="160" />
+                            <Button Name="MaxFpsDisplayRateButton"
+                                    Text="{Loc 'ui-options-max-fps-display-rate'}"
+                                    Margin="8 0 0 0" />
+                        </BoxContainer>
+                        <CheckBox Name="FpsCounterCheckBox" Text="{Loc 'ui-options-fps-counter'}" />
+                    </BoxContainer>
+                </PanelContainer>
+
+                <Label Text="{Loc 'ui-options-quality-label'}" StyleClasses="LabelKeyText" Margin="0 0 0 4" />
+                <PanelContainer StyleClasses="InsetPanel" Margin="0 0 0 12">
+                    <BoxContainer Orientation="Vertical" Margin="10 6" SeparationOverride="4">
+                        <ui:OptionDropDown Name="DropDownLightingQuality" Title="{Loc 'ui-options-lighting-label'}" />
+                        <CheckBox Name="ViewportLowResCheckBox" Text="{Loc 'ui-options-vp-low-res'}" />
+                        <CheckBox Name="ParallaxLowQualityCheckBox" Text="{Loc 'ui-options-parallax-low-quality'}" />
+                        <CheckBox Name="AmbientOcclusionCheckBox" Text="{Loc 'ui-options-ambient-occlusion'}" />
+                        <ui:OptionSlider Name="SharpnessSlider" Title="{Loc 'ui-options-sharpness'}" />
+                    </BoxContainer>
+                </PanelContainer>
+
+                <Label Text="{Loc 'ui-options-interface-label'}" StyleClasses="LabelKeyText" Margin="0 0 0 4" />
+                <PanelContainer StyleClasses="InsetPanel">
+                    <BoxContainer Orientation="Vertical" Margin="10 6" SeparationOverride="4">
+                        <ui:OptionDropDown Name="DropDownUIScale" Title="{Loc 'ui-options-scale-label'}" />
+                        <CheckBox Name="ViewportStretchCheckBox" Text="{Loc 'ui-options-vp-stretch'}" />
+                        <ui:OptionSlider Name="ViewportScaleSlider" Title="{Loc ui-options-vp-scale}" />
+                        <ui:OptionSlider Name="ViewportWidthSlider" Title="{Loc ui-options-vp-width}" />
+                        <CheckBox Name="IntegerScalingCheckBox"
+                                  Text="{Loc 'ui-options-vp-integer-scaling'}"
+                                  ToolTip="{Loc 'ui-options-vp-integer-scaling-tooltip'}" />
+                        <ui:OptionDropDown Name="DropDownFilterMode" Title="{Loc 'ui-options-filter-label'}" />
+                        <CheckBox Name="ViewportVerticalFitCheckBox"
+                                  Text="{Loc 'ui-options-vp-vertical-fit'}"
+                                  ToolTip="{Loc 'ui-options-vp-vertical-fit-tooltip'}" />
+                    </BoxContainer>
+                </PanelContainer>
+            </BoxContainer>
+        </ScrollContainer>
+        <ui:OptionsTabControlRow Name="Control" Access="Public" />
+    </BoxContainer>
+</Control>

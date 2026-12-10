@@ -147,17 +147,22 @@
   categories: [ ForkFiltered ]
   components:
   - type: CFAirshipNavigator
-  # Crystall Edge's machine frame: the box, its plating, and the core on top, which glows.
+  # TheShuEd's map projector: the base, the hologram over it (the Screen layer, which the computer visualizer makes
+  # unshaded) and the island it shows on top of both. The frame is 46 pixels tall with the base at its bottom, so the
+  # sprite is raised 7 pixels to stand on its tile. Drawn with the mobs so the tall hologram sorts by height.
   - type: Sprite
-    sprite: _CE/Structures/Industrial/machine_frame.rsi
+    sprite: _CE/Structures/Industrial/map_projector_powernet.rsi
+    drawdepth: Mobs
+    offset: 0,0.21875
     layers:
     - map: ["enum.ComputerVisualLayers.Frame"]
-    - state: plating
     - map: ["enum.ComputerVisualLayers.Screen"]
+    - state: island
+      shader: unshaded
   - type: ComputerVisuals
-    stateFrame: box
+    stateFrame: base
     stateKeyboard: null
-    stateScreen: box_core
+    stateScreen: holo
     stateKeys: null
     statePanel: null
   - type: ApcPowerReceiver
@@ -208,18 +213,23 @@
     energy: 1.6
     color: "#6ab8e6"
 
-# A wing on the airship's side, by Sevarihk: only for looks. It stands across three tiles, the middle one where it is
-# placed, and stops walkers as a fence does, low enough to climb over.
+# A wing on the airship's side, by Sevarihk. It stands across three tiles, the middle one where it is placed, and stops
+# walkers as a fence does, low enough to climb over. Anchored on an airship it is a thruster that pushes all four ways
+# and a gyroscope in one (CFAirshipWing), with no power and nothing drawn while it works: a small airship needs nothing
+# else to fly. Each wing pushes a tenth as hard as a thruster and turns a fortieth as hard as a gyroscope.
 - type: entity
   id: CFBaseAirshipWing
   parent: BaseStructure
   abstract: true
   name: airship wing
-  description: A sail of canvas on wooden spars, spread from the airship's side.
+  description: A sail of canvas on wooden spars, spread from the airship's side. It catches the wind to push and turn the ship.
   categories: [ ForkFiltered ]
   placement:
     mode: SnapgridCenter
   components:
+  - type: CFAirshipWing
+    thrust: 16000
+    angularThrust: 80000
   - type: Transform
     anchored: true
   - type: Physics

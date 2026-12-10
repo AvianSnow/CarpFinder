@@ -101,6 +101,15 @@
   name: quiver
   description: A quiver packed with arrows for a longbow or shortbow.
   components:
+    # Crystall Edge's quiver, with three fill levels as stock's has.
+    - type: Sprite
+      sprite: /Textures/_CE/Clothing/Belt/quiver.rsi
+      layers:
+      - state: icon
+      - map: [ "enum.StorageContainerVisualLayers.Fill" ]
+        visible: false
+    - type: Clothing
+      sprite: /Textures/_CE/Clothing/Belt/quiver.rsi
     - type: CFItemPrice
       copper: 10
     - type: EntityTableContainerFill

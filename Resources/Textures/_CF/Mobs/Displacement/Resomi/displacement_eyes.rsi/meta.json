@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Displacement map made by CarpFinder's .agent/port-scripts/displacements.py from _Starlight/Mobs/Species/Resomi/parts.rsi, for the stock eyes. That body: Resomi sprites originally created by MistakeNot4982 for Baystation12. https://github.com/Baystation12/Baystation12/pull/10972. Touchups by Salem and additional modifications by Huaqas (GitHub).",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "load": {
+    "srgb": false
+  },
+  "states": [
+    {
+      "name": "eyes",
+      "directions": 4
+    }
+  ]
+}

@@ -4,6 +4,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Popups;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.Shop;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
@@ -67,10 +68,20 @@ public sealed partial class CFShopSystem : EntitySystem
         if (!HasComp<CFShopAccessComponent>(user))
             return;
 
+        Buy(user, ev.Lines, 100, BuyPalletNear(user));
+    }
+
+    /// <summary>
+    /// Buys the lines at <paramref name="percent"/> of their price, from the user's wallet. They land on
+    /// <paramref name="pallet"/> when there is one, otherwise on the user. How many items were bought, 0 when the
+    /// wallet was short or nothing could be.
+    /// </summary>
+    public int Buy(EntityUid user, List<CFShopPurchaseLine> lines, int percent, EntityUid? pallet = null)
+    {
         var plan = new List<(string Prototype, int Count)>();
         var total = 0;
         var remaining = MaxItems;
-        foreach (var line in ev.Lines)
+        foreach (var line in lines)
         {
             if (remaining <= 0)
                 break;
@@ -85,6 +96,8 @@ public sealed partial class CFShopSystem : EntitySystem
             if (unit <= 0)
                 continue;
 
+            unit = CFCoins.Markup(unit, percent);
+
             var count = Math.Clamp(line.Quantity, 1, remaining);
             total += unit * count;
             plan.Add((line.Prototype, count));
@@ -92,15 +105,14 @@ public sealed partial class CFShopSystem : EntitySystem
         }
 
         if (plan.Count == 0)
-            return;
+            return 0;
 
         if (!_coins.TrySpend(user, total))
         {
             _popup.PopupEntity(Loc.GetString("cf-shop-short"), user, user);
-            return;
+            return 0;
         }
 
-        var pallet = BuyPalletNear(user);
         var given = 0;
         foreach (var (prototype, count) in plan)
         {
@@ -120,6 +132,8 @@ public sealed partial class CFShopSystem : EntitySystem
             var message = pallet != null ? "cf-shop-bought-pallet" : "cf-shop-bought";
             _popup.PopupEntity(Loc.GetString(message, ("count", given)), user, user);
         }
+
+        return given;
     }
 
     /// <summary>A Merchants' Guild buy pallet within reach of the user, where orders are delivered.</summary>
@@ -170,6 +184,105 @@ public sealed partial class CFShopSystem : EntitySystem
         var offset = DropOffsets[_drop % DropOffsets.Length];
         _drop++;
         _transform.SetCoordinates(spawned, Transform(user).Coordinates.Offset(offset));
+    }
+
+    /// <summary>
+    /// Bought gear is handed out loadout by loadout, weapons first, so a sword and a bow can fill both hands before the
+    /// shield comes, which then hangs on the neck where the HUD does not show it. Someone carrying a shield holds it, in
+    /// the hand that does not hold a one-handed melee weapon; what that hand held is worn or packed instead. A hand on a
+    /// two-handed weapon is left alone.
+    /// </summary>
+    public void HoldShield(EntityUid user)
+    {
+        if (!TryComp(user, out HandsComponent? hands))
+            return;
+
+        string? free = null;
+        string? ranged = null;
+        string? other = null;
+        string? secondMelee = null;
+        var melee = 0;
+        foreach (var hand in _hands.EnumerateHands((user, hands)))
+        {
+            if (!_hands.TryGetHeldItem((user, hands), hand, out var held))
+            {
+                free ??= hand;
+                continue;
+            }
+
+            if (HasComp<CFShieldComponent>(held))
+                return;
+
+            if (TryComp(held, out CFWeaponComponent? weapon) && weapon.Hands == CFWeaponHands.Two)
+                return;
+
+            if (HasComp<CFMeleeWeaponComponent>(held) && !HasComp<CFRangedWeaponComponent>(held))
+            {
+                if (++melee > 1)
+                    secondMelee ??= hand;
+            }
+            else if (HasComp<CFRangedWeaponComponent>(held))
+            {
+                ranged ??= hand;
+            }
+            else
+            {
+                other ??= hand;
+            }
+        }
+
+        var target = free ?? ranged ?? other ?? secondMelee;
+        if (target == null || FindCarriedShield(user) is not { } shield)
+            return;
+
+        // Off the neck or out of the bag first, so the slot it leaves is there for what the hand gives up.
+        if (shield.Slot is { } slot)
+            _inventory.TryUnequip(user, slot, silent: true, force: true);
+
+        EntityUid? displaced = null;
+        if (_hands.TryGetHeldItem((user, hands), target, out var current))
+        {
+            displaced = current;
+            _hands.TryDrop((user, hands), target, checkActionBlocker: false, doDropInteraction: false);
+        }
+
+        if (!_hands.TryPickup(user, shield.Item, target, checkActionBlocker: false, handsComp: hands))
+        {
+            Give(user, shield.Item, wear: true);
+            if (displaced is { } back)
+                _hands.TryPickup(user, back, target, checkActionBlocker: false, handsComp: hands);
+            return;
+        }
+
+        if (displaced is { } item)
+            Give(user, item, wear: true);
+    }
+
+    /// <summary>A shield worn in a slot (Slot set) or packed in the bag (Slot null).</summary>
+    private (EntityUid Item, string? Slot)? FindCarriedShield(EntityUid user)
+    {
+        foreach (var slot in WearSlots)
+        {
+            if (_inventory.TryGetSlotEntity(user, slot, out var worn) && HasComp<CFShieldComponent>(worn))
+                return (worn.Value, slot);
+        }
+
+        if (_inventory.TryGetSlotEntity(user, BackSlot, out var back))
+        {
+            if (HasComp<CFShieldComponent>(back))
+                return (back.Value, BackSlot);
+
+            if (TryComp(back.Value, out StorageComponent? storage))
+            {
+                foreach (var packed in storage.Container.ContainedEntities)
+                {
+                    if (HasComp<CFShieldComponent>(packed))
+                        return (packed, null);
+                }
+            }
+        }
+
+        return null;
     }
 
     private bool TryPutInHand(EntityUid user, EntityUid item)

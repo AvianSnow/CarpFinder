@@ -252,15 +252,28 @@
     tags:
     - CFFirearmRound
 
+# Crystall Edge's pouch. Not a quiver child any more: the quiver's fill layers have no states in this sprite.
 - type: entity
-  parent: ClothingBeltQuiver
+  parent: ClothingBeltStorageBase
   id: CFFirearmRoundPouchFilled
   name: round pouch
   description: A pouch of ten rounds for a firearm.
   components:
+  - type: Sprite
+    sprite: /Textures/_CE/Clothing/Belt/Generic/pouch.rsi
+    state: icon
+  - type: Clothing
+    sprite: /Textures/_CE/Clothing/Belt/Generic/pouch.rsi
+  - type: Item
+    size: Small
+    shape:
+    - 0,0,0,1
   - type: CFItemPrice
     copper: 10
   - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,7,3
     whitelist:
       tags:
       - CFFirearmRound
@@ -278,3 +291,52 @@
         - id: CFFirearmRound
         - id: CFFirearmRound
         - id: CFFirearmRound
+
+# Nhalmika's gun. Starlight's forged shotgun has no inhand states: it is held as the blunderbuss.
+- type: entity
+  parent: CFBaseFirearmTwoHanded
+  id: CFDwarvenScattergun
+  name: dwarven scattergun
+  description: A dwarven firearm full of shot. 1d8 piercing, range 50 feet, concussive, kickback, scatter 10 feet, reload 1.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Guns/Shotguns/forged_shotgun.rsi
+    state: icon
+  - type: Item
+    sprite: Objects/Weapons/Guns/Shotguns/blunderbuss.rsi
+  - type: CFWeapon
+    damageDie: 8
+    damageType: Piercing
+    category: Advanced
+    group: Firearm
+    hands: Two
+  - type: CFRangedWeapon
+    rangeIncrementFeet: 50
+    reload: 1
+  - type: CFTrait
+    traits:
+    - Concussive
+    - Dwarf
+    - Kickback
+    - Scatter10
+  - type: CFItem
+    level: 1
+    rarity: Uncommon
+  - type: CFBulk
+    bulk: 2
+  - type: CFItemPrice
+    copper: 1000
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Guns/Shotguns/forged_shotgun.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _Starlight/Objects/Weapons/Guns/Shotguns/forged_shotgun.rsi
+        state: equipped-BACKPACK
+      neck:
+      - sprite: _Starlight/Objects/Weapons/Guns/Shotguns/forged_shotgun.rsi
+        state: equipped-BACKPACK
