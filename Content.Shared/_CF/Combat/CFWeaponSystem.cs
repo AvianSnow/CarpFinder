@@ -1,6 +1,7 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.DamageTypes;
+using Content.Shared.CF.Magic;
 using Content.Shared.CF.Traits;
 using Content.Shared.Examine;
 using Content.Shared.Weapons.Melee;
@@ -17,6 +18,7 @@ public sealed partial class CFWeaponSystem : EntitySystem
 {
     [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private CFIdentifySystem _identify = default!;
 
     [SubscribeLocalEvent]
     private void OnStartup(Entity<CFWeaponComponent> ent, ref ComponentStartup args)
@@ -50,8 +52,13 @@ public sealed partial class CFWeaponSystem : EntitySystem
 
         using (args.PushGroup(nameof(CFWeaponSystem), 1))
         {
+            // Striking runes add dice nobody sees until the weapon is identified.
+            var dice = stats.DamageDice;
+            if (stats.Striking > 0 && !_identify.Knows(args.Examiner, ent))
+                dice -= stats.Striking;
+
             args.PushMarkup(Loc.GetString("cf-weapon-examine-damage",
-                ("dice", stats.DamageDice),
+                ("dice", dice),
                 ("die", stats.DamageDie),
                 ("modifier", modifier == 0 ? string.Empty : modifier.ToString("+0;-0")),
                 ("type", typeName)));

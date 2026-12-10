@@ -5,6 +5,7 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Factions;
+using Content.Shared.CF.Magic;
 using Content.Shared.CF.Spells;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
@@ -38,6 +39,7 @@ public sealed partial class CFLongRestSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CFCharacterSpawnSystem _spawn = default!;
+    [Dependency] private CFIdentifySystem _identify = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _nearby = new();
 
@@ -111,6 +113,7 @@ public sealed partial class CFLongRestSystem : EntitySystem
         _daily.Restore(mob);
         _dailyChoices.Apply(mob);
         _runes.RestoreTattoo(mob);
+        _identify.ForgetFailures(mob);
 
         if (TryComp(mob, out CFSpellbookComponent? books))
         {

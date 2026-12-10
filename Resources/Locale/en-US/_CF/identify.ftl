@@ -1,0 +1,28 @@
+# Identify Magic, from the button in a magic item's examine text.
+cf-identify-verb = Identify Magic
+cf-identify-verb-message = Identify Magic (3 actions): a secret check with Arcana, Nature, Occultism or Religion against the item's DC.
+cf-identify-untrained = You need to be trained in Arcana, Nature, Occultism or Religion to identify magic.
+cf-identify-failed-today = You could not make sense of this magic. You can try again after a long rest.
+cf-identify-failure = You cannot make sense of its magic. You can try again after a long rest.
+cf-identify-success = You identify it: { $name }.
+
+cf-identify-unknown-potion = It's some sort of potion. You're not sure what it does.
+cf-identify-unknown-item = It's a magic item of some sort. You're not sure what it does.
+
+cf-identify-examine-unknown = Magic: [color=gray]not identified[/color]
+cf-identify-examine-known = Magic: identified as [color=violet]{ $name }[/color]
+# $bonus is already signed ("+4"), or empty when it is 0.
+cf-identify-examine-heal = Heals [color=white]{ $dice }d{ $die }{ $bonus }[/color] Hit Points.
+cf-identify-examine-runes = Runes: [color=violet]{ $runes }[/color]
+
+cf-identify-rune-potency = +{ $value }
+cf-identify-rune-striking = { $grade ->
+        [1] striking
+        [2] greater striking
+       *[3] major striking
+    }
+cf-identify-rune-resilient = { $grade ->
+        [1] resilient
+        [2] greater resilient
+       *[3] major resilient
+    }
