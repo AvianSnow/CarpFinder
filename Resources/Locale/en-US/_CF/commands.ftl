@@ -4,7 +4,7 @@ cf-ghost-respawn-tooltip = Back to the lobby to make a new character. Your old b
 
 cf-new-life-title = New Life
 cf-new-life-text =
-    [bold]Warning: you are about to respawn.[/bold]
+    {"["}bold]Warning: you are about to respawn.[/bold]
     Do you agree to follow the New Life rule?
 
     - I agree my memories are completely wiped.
