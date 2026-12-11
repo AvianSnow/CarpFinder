@@ -19,6 +19,7 @@ namespace Content.Client.CF.Phylactery;
 /// A Phylactery's window: the vault of the character's class with its decay countdown, what a deposit would bank
 /// after the fee, a withdraw button, and the player's vaults for other classes, which it can only look at. A deposit
 /// asks once more in a window of its own, then shows the ritual as a bar that fills, with a Cancel button beside it.
+/// A withdrawal is a shorter ritual with a bar that empties.
 /// </summary>
 [GenerateTypedNameReferences]
 public sealed partial class CFPhylacteryWindow : DefaultWindow
@@ -26,8 +27,11 @@ public sealed partial class CFPhylacteryWindow : DefaultWindow
     /// <summary>How many lines <c>cf-phylactery-ritual-line-N</c> the locale has.</summary>
     private const int RitualLines = 20;
 
-    /// <summary>A new line in the bar this often, so a 12 second ritual shows four.</summary>
-    private static readonly TimeSpan LineTime = TimeSpan.FromSeconds(3);
+    /// <summary>How many lines <c>cf-phylactery-withdraw-line-N</c> the locale has.</summary>
+    private const int WithdrawLines = 12;
+
+    /// <summary>A ritual shows this many lines over its time: a new one every 3 seconds of a 12 second deposit.</summary>
+    private const int LinesShown = 4;
 
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IPlayerManager _player = default!;
@@ -67,6 +71,7 @@ public sealed partial class CFPhylacteryWindow : DefaultWindow
         WithdrawButton.OnPressed += _ => Send(OnWithdraw);
         DepositButton.OnPressed += _ => OpenConfirm();
         CancelRitualButton.OnPressed += _ => OnCancelDeposit?.Invoke();
+        CancelWithdrawButton.OnPressed += _ => OnCancelDeposit?.Invoke();
         OnClose += () => _confirm?.Close();
 
         Refresh();
@@ -192,8 +197,11 @@ public sealed partial class CFPhylacteryWindow : DefaultWindow
     private void UpdateRitual()
     {
         var ritual = Ritual();
-        RitualBox.Visible = ritual != null;
-        DepositButton.Visible = ritual == null;
+        var withdraw = ritual is { Withdraw: true };
+        RitualBox.Visible = ritual != null && !withdraw;
+        DepositButton.Visible = ritual == null || withdraw;
+        WithdrawRitualBox.Visible = withdraw;
+        WithdrawButton.Visible = !withdraw;
         if (ritual == null)
         {
             _ritualStart = null;
@@ -205,7 +213,7 @@ public sealed partial class CFPhylacteryWindow : DefaultWindow
         {
             _ritualStart = ritual.StartedAt;
             _ritualOrder.Clear();
-            for (var i = 1; i <= RitualLines; i++)
+            for (var i = 1; i <= (withdraw ? WithdrawLines : RitualLines); i++)
             {
                 _ritualOrder.Add(i);
             }
@@ -219,9 +227,18 @@ public sealed partial class CFPhylacteryWindow : DefaultWindow
             elapsed = TimeSpan.Zero;
 
         var total = Math.Max(0.1, ritual.Duration.TotalSeconds);
-        RitualBar.Value = (float) Math.Clamp(elapsed.TotalSeconds / total, 0.0, 1.0);
+        var done = (float) Math.Clamp(elapsed.TotalSeconds / total, 0.0, 1.0);
+        var line = (int) (elapsed.TotalSeconds / (total / LinesShown)) % _ritualOrder.Count;
 
-        var line = (int) (elapsed.Ticks / LineTime.Ticks) % _ritualOrder.Count;
+        // A withdrawal is the deposit backwards, so its bar starts full and empties.
+        if (withdraw)
+        {
+            WithdrawRitualBar.Value = 1f - done;
+            WithdrawRitualText.Text = Loc.GetString($"cf-phylactery-withdraw-line-{_ritualOrder[line]}");
+            return;
+        }
+
+        RitualBar.Value = done;
         RitualText.Text = Loc.GetString($"cf-phylactery-ritual-line-{_ritualOrder[line]}");
     }
 
@@ -244,6 +261,7 @@ public sealed partial class CFPhylacteryWindow : DefaultWindow
         VaultXp.Text = Loc.GetString("cf-phylactery-window-vault-xp", ("xp", active?.Xp ?? 0));
         VaultCoins.Text = Loc.GetString("cf-phylactery-window-vault-coins", ("coins", Coins(active?.Copper ?? 0)));
         VaultDecay.Text = Loc.GetString("cf-phylactery-window-vault-decay",
+            ("percent", active?.NextPercent ?? CFPhylacteryRules.DecayStepPercent),
             ("time", active == null ? Loc.GetString("cf-phylactery-window-no-timer") : Countdown(active.UntilDecay - elapsed)));
 
         foreach (var (label, row) in _otherRows)
@@ -252,6 +270,7 @@ public sealed partial class CFPhylacteryWindow : DefaultWindow
                 ("class", ClassName(row.ClassId)),
                 ("xp", row.Xp),
                 ("coins", Coins(row.Copper)),
+                ("percent", row.NextPercent),
                 ("time", Countdown(row.UntilDecay - elapsed)));
         }
 

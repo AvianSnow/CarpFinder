@@ -25,7 +25,8 @@ public abstract partial class ServerDbBase
 
     /// <summary>
     /// Adds to the vault of one class, making it if the player has none. The amounts are what goes in, after any fee.
-    /// A vault that was empty starts its countdown now; one that held something keeps the countdown it had.
+    /// A vault that was empty starts its countdown now; one that held something keeps the countdown it had, and the
+    /// rate Soul Decay had reached.
     /// </summary>
     public async Task<List<CFPhylacteryVaultRecord>> CFDepositPhylactery(Guid user, string classId, long xp, long copper, DateTime nowUtc)
     {
@@ -75,7 +76,8 @@ public abstract partial class ServerDbBase
     }
 
     /// <summary>
-    /// Starts the countdown of one class's vault over. The decay it already owed is taken first, and is not given back.
+    /// Starts the countdown of one class's vault over, and Soul Decay back at its first step. What it already owed is
+    /// taken first, and is not given back.
     /// </summary>
     public async Task<List<CFPhylacteryVaultRecord>> CFRestorePhylacteryTimer(Guid user, string classId, DateTime nowUtc)
     {
@@ -114,7 +116,8 @@ public abstract partial class ServerDbBase
 
             // SQLite hands a time back with no kind. Everything stored here is UTC.
             var processed = DateTime.SpecifyKind(vault.LastDecayProcessedUtc, DateTimeKind.Utc);
-            if (CFPhylacteryRules.ApplyLazyDecay(ref xp, ref copper, ref processed, nowUtc))
+            var reset = DateTime.SpecifyKind(vault.LastTimerResetUtc, DateTimeKind.Utc);
+            if (CFPhylacteryRules.ApplyLazyDecay(ref xp, ref copper, ref processed, reset, nowUtc))
             {
                 vault.StoredXp = xp;
                 vault.StoredGold = copper;

@@ -215,3 +215,48 @@
     - "30"
     - "31"
     - "32"
+
+# The same sigil run backwards: it gathers from its last state, and undraws itself as its time ends. A phylactery
+# draws it under a character taking its soul back.
+- type: entity
+  id: CFVfxEvilSigilReversed
+  parent: CFVfxEvilSigil
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: CFSigilVfx
+    appear:
+    - "32"
+    - "31"
+    - "30"
+    - "29"
+    - "28"
+    - "27"
+    - "26"
+    - "25"
+    - "24"
+    - "23"
+    - "22"
+    - "21"
+    hold:
+    - "20"
+    - "19"
+    - "18"
+    - "17"
+    - "16"
+    - "15"
+    - "14"
+    vanish:
+    - "13"
+    - "12"
+    - "11"
+    - "10"
+    - "9"
+    - "8"
+    - "7"
+    - "6"
+    - "5"
+    - "4"
+    - "3"
+    - "2"
+    - "1"

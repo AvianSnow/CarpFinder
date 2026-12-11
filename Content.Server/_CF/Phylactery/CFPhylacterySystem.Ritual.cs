@@ -12,6 +12,8 @@ namespace Content.Server.CF.Phylactery;
 /// <summary>
 /// The deposit ritual: 12 seconds on the ground, held fast and screaming, before anything is banked. It is a stock
 /// do-after on the character, so leaving, dying or being dragged off breaks it, and so do Cancel and closing the window.
+/// A withdrawal is the same ritual run backwards, and shorter: the sigil undraws itself, the lightning runs from the
+/// character to the Phylactery, the sounds play in reverse, and it hurts as much: the character is prone, held and screaming, with a "weh" at each scream.
 /// </summary>
 public sealed partial class CFPhylacterySystem
 {
@@ -51,10 +53,14 @@ public sealed partial class CFPhylacterySystem
     /// <summary>
     /// Begins the ritual for a character that could deposit now: it goes prone and cannot stand, is held where it
     /// lies, and screams until the ritual's time is up or it is broken off. False if it cannot begin.
+    /// With <paramref name="withdraw"/> it is the ritual that gives the vault back.
     /// </summary>
-    public bool StartRitual(Entity<CFPhylacteryComponent> ent, EntityUid mob, NetUserId user)
+    public bool StartRitual(Entity<CFPhylacteryComponent> ent, EntityUid mob, NetUserId user, bool withdraw = false)
     {
-        if (HasComp<CFPhylacteryRitualComponent>(mob) || !MayDeposit(ent, mob))
+        if (HasComp<CFPhylacteryRitualComponent>(mob))
+            return false;
+
+        if (withdraw ? !MayWithdraw(ent, mob) : !MayDeposit(ent, mob))
             return false;
 
         if (_busy.Contains(user))
@@ -64,11 +70,13 @@ public sealed partial class CFPhylacterySystem
         }
 
         var now = _timing.CurTime;
+        var time = withdraw ? ent.Comp.WithdrawTime : ent.Comp.RitualTime;
         var ritual = AddComp<CFPhylacteryRitualComponent>(mob);
         ritual.Phylactery = ent;
         ritual.User = user;
         ritual.StartedAt = now;
-        ritual.Duration = ent.Comp.RitualTime;
+        ritual.Duration = time;
+        ritual.Withdraw = withdraw;
         ritual.NextScream = now;
 
         // Down first: being knocked over must not count as moving away.
@@ -81,7 +89,7 @@ public sealed partial class CFPhylacterySystem
 
         _conditions.ApplyGrabbed(mob, hold);
 
-        var args = new DoAfterArgs(EntityManager, mob, ent.Comp.RitualTime, new CFPhylacteryRitualDoAfterEvent(), eventTarget: mob, target: ent)
+        var args = new DoAfterArgs(EntityManager, mob, time, new CFPhylacteryRitualDoAfterEvent(), eventTarget: mob, target: ent)
         {
             BreakOnMove = true,
             BreakOnDamage = false,
@@ -100,12 +108,20 @@ public sealed partial class CFPhylacterySystem
 
         _appearance.SetData(ent, CFPhylacteryVisuals.Active, true);
 
-        // The show: a sigil under the character, smoke, and a first bolt and laugh at once.
+        // The show: a sigil under the character, smoke, and a first bolt and laugh at once. A withdrawal begins
+        // where a deposit ends, with the thunder, and its sigil is the deposit's with the last state first.
         var place = Transform(mob).Coordinates;
-        ritual.Sigil = _sigils.Spawn(ent.Comp.Sigil, place, ent.Comp.RitualTime);
+        ritual.Sigil = _sigils.Spawn(withdraw ? ent.Comp.WithdrawSigil : ent.Comp.Sigil, place, time);
         ritual.NextBolt = now;
         ritual.NextLaugh = now + TimeSpan.FromSeconds(0.5);
         Spawn(ent.Comp.Smoke, _transform.GetMapCoordinates(mob));
+        if (withdraw)
+        {
+            _audio.PlayPvs(ent.Comp.ReversedFinishSound, mob);
+            _popup.PopupEntity(Loc.GetString("cf-phylactery-withdraw-begins"), mob, mob, Content.Shared.Popups.PopupType.Large);
+            return true;
+        }
+
         _audio.PlayPvs(ent.Comp.RitualSound, ent);
         _popup.PopupEntity(Loc.GetString("cf-phylactery-ritual-begins"), mob, mob, Content.Shared.Popups.PopupType.LargeCaution);
         return true;
@@ -129,6 +145,7 @@ public sealed partial class CFPhylacterySystem
         var phylactery = ent.Comp.Phylactery;
         var user = ent.Comp.User;
         var cancelled = args.Cancelled;
+        var withdraw = ent.Comp.Withdraw;
 
         // Let go before the deposit: the reset that follows starts from a character nothing holds.
         RemComp<CFPhylacteryRitualComponent>(ent);
@@ -137,22 +154,19 @@ public sealed partial class CFPhylacterySystem
             return;
 
         var source = new Entity<CFPhylacteryComponent>(phylactery, comp);
-        if (!cancelled)
-        {
-            // One last bolt, and the character is lost in smoke as it is taken apart.
-            Bolt(source, ent);
-            Spawn(comp.Smoke, _transform.GetMapCoordinates(ent));
-            _audio.PlayPvs(comp.FinishSound, ent);
-        }
-
         if (cancelled)
         {
-            _popup.PopupEntity(Loc.GetString("cf-phylactery-ritual-broken"), ent, ent);
+            _popup.PopupEntity(Loc.GetString(withdraw ? "cf-phylactery-withdraw-broken" : "cf-phylactery-ritual-broken"), ent, ent);
             _ = Refresh(source, ent, user);
             return;
         }
 
-        Run(source, ent, user, Deposit(source, ent, user));
+        // One last bolt, and the character is lost in smoke: as it is taken apart, or as it is made whole.
+        Bolt(source, ent, withdraw);
+        Spawn(comp.Smoke, _transform.GetMapCoordinates(ent));
+        _audio.PlayPvs(withdraw ? comp.ReversedRitualSound : comp.FinishSound, ent);
+
+        Run(source, ent, user, withdraw ? Withdraw(source, ent, user) : Deposit(source, ent, user));
     }
 
     /// <summary>However the ritual ends, what held the character lets go.</summary>
@@ -190,13 +204,13 @@ public sealed partial class CFPhylacterySystem
                 if (now >= ritual.NextBolt)
                 {
                     ritual.NextBolt = now + phylactery.BoltInterval;
-                    Bolt((ritual.Phylactery, phylactery), uid);
+                    Bolt((ritual.Phylactery, phylactery), uid, ritual.Withdraw);
                 }
 
                 if (now >= ritual.NextLaugh)
                 {
                     ritual.NextLaugh = now + phylactery.LaughInterval;
-                    _audio.PlayPvs(phylactery.LaughSound, ritual.Phylactery);
+                    _audio.PlayPvs(ritual.Withdraw ? phylactery.ReversedLaughSound : phylactery.LaughSound, ritual.Phylactery);
                 }
             }
 
@@ -208,6 +222,10 @@ public sealed partial class CFPhylacterySystem
 
             // It hurts, whatever else the character could or could not do just now.
             _chat.TryEmoteWithChat(uid, ScreamEmote, ChatTransmitRange.Normal, ignoreActionBlocker: true, forceEmote: true);
+
+            // A soul going back in is heard too.
+            if (ritual.Withdraw && phylactery != null)
+                _audio.PlayPvs(phylactery.WithdrawCrySound, uid);
         }
     }
 
@@ -223,12 +241,33 @@ public sealed partial class CFPhylacterySystem
         return false;
     }
 
-    /// <summary>Lightning from the Phylactery to the character, with sparks where it lands. Only for show.</summary>
-    private void Bolt(Entity<CFPhylacteryComponent> ent, EntityUid mob)
+    /// <summary>
+    /// Lightning from the Phylactery to the character, with sparks where it lands. Reversed, it leaps from the
+    /// character to the Phylactery. Only for show.
+    /// </summary>
+    private void Bolt(Entity<CFPhylacteryComponent> ent, EntityUid mob, bool reversed = false)
     {
+        if (reversed)
+        {
+            _vfx.Beam(ent, mob, ent);
+            Spawn(ent.Comp.Sparks, _transform.GetMapCoordinates(ent));
+            _audio.PlayPvs(ent.Comp.ReversedBoltSound, ent);
+            return;
+        }
+
         _vfx.Beam(ent, ent, mob);
         Spawn(ent.Comp.Sparks, _transform.GetMapCoordinates(mob));
         _audio.PlayPvs(ent.Comp.BoltSound, mob);
+    }
+
+    /// <summary>Whether the character has a vault to ask for. What is in it is only known when it is emptied.</summary>
+    private bool MayWithdraw(Entity<CFPhylacteryComponent> ent, EntityUid mob)
+    {
+        if (TryGetClass(mob, out _))
+            return true;
+
+        _popup.PopupEntity(Loc.GetString("cf-phylactery-no-class"), ent, mob);
+        return false;
     }
 
     /// <summary>Whether the character could deposit now. Says why not.</summary>
