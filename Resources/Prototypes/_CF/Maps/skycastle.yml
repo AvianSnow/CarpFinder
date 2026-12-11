@@ -2,12 +2,20 @@
 # The ground must stay a grid on a map, never a map-grid: stock switches off any ship on a map-grid,
 # which is how it treats planets.
 # Four small airships are moored at the docks at round start, one at each CFAirshipBerth marker in the map file.
-# The markers show in the editor (mapping CFSkyCastle), the ships only in a round.
+# The markers show in the editor, the ships only in a round.
+# It has three levels on z-levels, saved with cf_znetwork_save as one map per level: SkyCastle0.yml is the island
+# (depth 0, the station grid), SkyCastle1.yml the castle's upper floor and SkyCastle2.yml its roof.
+# Reopen the whole stack in the editor with: cf_znetwork_gamemap_mapping CFSkyCastle
+# The one-level castle it replaced is /Maps/_CF/OldSkyCastle.yml.
 - type: gameMap
   id: CFSkyCastle
   mapName: Sky Castle
-  mapPath: /Maps/_CF/SkyCastle.yml
+  mapPath: /Maps/_CF/Islands/SkyCastle/SkyCastle0.yml
   minPlayers: 0
+  # Stock shifts and turns a round map's grids at random. The levels above are loaded where they were saved,
+  # so the island must stay where it was saved too, or no stair meets its opening.
+  maxRandomOffset: 0
+  randomRotation: false
   stations:
     # The id the island grid's BecomesStation has in the map file.
     SkyStation:
@@ -21,6 +29,11 @@
             CFVillager: [ -1, -1 ]
             CFVillain: [ 0, 1 ]
             CFMerchant: [ 1, 1 ]
+        # The levels above the island, lowest first. Each needs a MapAtmosphere of its own in its file.
+        - type: CFStationZLevels
+          mapsAbove:
+            - /Maps/_CF/Islands/SkyCastle/SkyCastle1.yml
+            - /Maps/_CF/Islands/SkyCastle/SkyCastle2.yml
         # Floating ruins put near the island at round start, from Resources/Maps/_CF/Ruins/ (made with cf_saveruin).
         # Each brings its own monsters (CFRuinMonsterSpawner), and they stay on their ruin: open sky lies between.
         # The castle is the safe harbour, so it has no CFWildSpawner and nothing else that spawns a monster.
