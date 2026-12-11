@@ -213,6 +213,7 @@
     sprite: /Textures/_CE/Clothing/Belt/quiver.rsi
   - type: CFItemPrice
     copper: 10
+    category: Ammunition
   - type: Storage
     whitelist:
       tags:

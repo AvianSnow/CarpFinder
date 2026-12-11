@@ -10,6 +10,11 @@
     sprite: _CP14/Objects/Fun/plushies.rsi
   - type: Item
     size: Normal
+  # Ours, by hand: 3 gp. A plushie is sewn from about 2 gp of cloth and cotton, and a merchant pays half its price,
+  # so sewing them to sell loses money.
+  - type: CFItemPrice
+    copper: 300
+    category: Fun
   - type: EmitSoundOnUse
     sound:
       collection: ToySqueak

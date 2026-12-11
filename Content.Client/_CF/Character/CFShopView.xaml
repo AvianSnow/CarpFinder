@@ -46,6 +46,7 @@
                                 <CheckBox Name="ChkContainer" Text="{Loc 'cf-shop-cat-container'}"/>
                                 <CheckBox Name="ChkEquipment" Text="{Loc 'cf-shop-cat-equipment'}"/>
                                 <CheckBox Name="ChkFood" Text="{Loc 'cf-shop-cat-food'}"/>
+                                <CheckBox Name="ChkFun" Text="{Loc 'cf-shop-cat-fun'}"/>
                                 <CheckBox Name="ChkKit" Text="{Loc 'cf-shop-cat-kit'}"/>
                                 <CheckBox Name="ChkMaterial" Text="{Loc 'cf-shop-cat-material'}"/>
                                 <CheckBox Name="ChkShield" Text="{Loc 'cf-shop-cat-shield'}"/>
