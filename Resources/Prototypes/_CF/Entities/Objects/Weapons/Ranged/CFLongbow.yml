@@ -94,6 +94,9 @@
     # Ten arrows are light Bulk, so one arrow is negligible.
     - type: CFBulk
       bulk: 0
+    # Player Core: 10 arrows, 10 bolts or 10 rounds cost 1 sp. The bolt and the firearm round inherit this.
+    - type: CFItemPrice
+      copper: 1
 
 - type: entity
   parent: ClothingBeltQuiver
@@ -112,6 +115,7 @@
       sprite: /Textures/_CE/Clothing/Belt/quiver.rsi
     - type: CFItemPrice
       copper: 10
+      category: Ammunition
     - type: EntityTableContainerFill
       containers:
         storagebase: !type:AllSelector

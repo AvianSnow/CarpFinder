@@ -270,6 +270,7 @@
     - 0,0,0,1
   - type: CFItemPrice
     copper: 10
+    category: Ammunition
   - type: Storage
     maxItemSize: Small
     grid:

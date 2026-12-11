@@ -3,21 +3,6 @@ using Content.Shared.CF.Shop;
 
 namespace Content.Client.CF.Character;
 
-public enum CFShopCategory
-{
-    Ammunition,
-    Armor,
-    Consumable,
-    Container,
-    Equipment,
-    Food,
-    Kit,
-    Material,
-    Shield,
-    Treasure,
-    Weapon,
-}
-
 /// <summary>One row in the shop table. Prices are copper: 10 cp = 1 sp, 10 sp = 1 gp, 10 gp = 1 pp.</summary>
 public sealed class CFShopListing
 {

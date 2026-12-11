@@ -24,6 +24,7 @@ cf-shop-cat-consumable = Consumable
 cf-shop-cat-container = Container
 cf-shop-cat-equipment = Equipment
 cf-shop-cat-food = Food
+cf-shop-cat-fun = Fun
 cf-shop-cat-kit = Kit
 cf-shop-cat-material = Materials
 cf-shop-cat-shield = Shield

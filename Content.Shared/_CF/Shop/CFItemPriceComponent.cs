@@ -13,4 +13,11 @@ public sealed partial class CFItemPriceComponent : Component
     /// </summary>
     [DataField]
     public bool FullResale;
+
+    /// <summary>
+    /// Which of the shop's filters lists it, when the shop would guess wrong: a full quiver is ammunition, not a
+    /// container. Left out, the shop works it out from the item's other components.
+    /// </summary>
+    [DataField]
+    public CFShopCategory? Category;
 }
