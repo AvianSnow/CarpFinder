@@ -3,6 +3,7 @@
 // CarpFinder changes: CF names and namespaces, and whatever each file's comments say.
 
 using Content.Server.CF.ZLevels.Core.Components;
+using Content.Server.CF.ZLevels.Mapping;
 using Content.Server.Station.Events;
 using Content.Server.Station.Systems;
 using Content.Shared.CF.ZLevels.Core.Components;
@@ -24,6 +25,7 @@ public sealed partial class CFZLevelsSystem : CFSharedZLevelsSystem
     [Dependency] private ServerStationSystem _station = default!;
 
     [Dependency] private EntityQuery<MapGridComponent> _mapGridQuery = default!;
+    [Dependency] private CFZLevelSettleSystem _settle = default!; // CarpFinder
 
     public override void Initialize()
     {
@@ -123,6 +125,9 @@ public sealed partial class CFZLevelsSystem : CFSharedZLevelsSystem
             if (grid.Owner != map)
                 _station.AddGridToStation(station, grid);
         }
+
+        // A level's grids are part of the world: a ship that rams one stops against it.
+        _settle.AnchorLoaded(map, grids);
     }
 
     /// <summary>

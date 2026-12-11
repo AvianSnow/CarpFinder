@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Adventure;
@@ -106,6 +107,67 @@ public sealed class CFAnchoredGridTest : GameTest
             SEntMan.EventBus.RaiseLocalEvent(island.Owner, ref ev, true);
             Assert.That(SEntMan.GetComponent<PhysicsComponent>(island).BodyType, Is.EqualTo(BodyType.Static),
                 "The anchor holds again once FTL is done.");
+        });
+    }
+
+    /// <summary>
+    /// A ship that rams a level hard breaks none of its tiles, and the level does not split: a roof that does not
+    /// touch the rest of its grid once drifted off as a grid of its own.
+    /// </summary>
+    [Test]
+    public async Task AHardRamBreaksNothingAndSplitsNothingOff()
+    {
+        EntityUid level = default, ship = default;
+        MapId map = default;
+        var tilesBefore = 0;
+
+        await Server.WaitPost(() =>
+        {
+            Maps.CreateMap(out map);
+
+            // A floor, and apart from it a strip of roof, on one grid, as a castle level has them.
+            level = Grid(map, -2, 2, Vector2.Zero);
+            var grid = SEntMan.GetComponent<MapGridComponent>(level);
+            var plating = Server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+            for (var y = -2; y <= 2; y++)
+            {
+                Maps.SetTile(level, grid, new Vector2i(-6, y), new Tile(plating.TileId));
+            }
+
+            SEntMan.System<CFAnchoredGridSystem>().Anchor(level);
+            tilesBefore = Maps.GetAllTiles(level, grid).Count();
+
+            // A ship much heavier than the strip comes at it from the west, fast.
+            ship = Grid(map, -4, 4, new Vector2(-24f, 0f));
+            SEntMan.System<SharedPhysicsSystem>().SetLinearVelocity(ship, new Vector2(40f, 0f));
+        });
+
+        await Pair.RunTicksSync(60);
+
+        var tilesAfterRam = 0;
+        await Server.WaitPost(() =>
+        {
+            var grid = SEntMan.GetComponent<MapGridComponent>(level);
+            tilesAfterRam = Maps.GetAllTiles(level, grid).Count();
+
+            // A tile broken all the same, by a heavier ship or a bomb, sets off stock's check for a split.
+            Maps.SetTile(level, grid, new Vector2i(2, 2), Tile.Empty);
+        });
+
+        await Pair.RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var grid = SEntMan.GetComponent<MapGridComponent>(level);
+            Assert.Multiple(() =>
+            {
+                Assert.That(grid.CanSplit, Is.False, "An anchored grid never splits.");
+                Assert.That(tilesAfterRam, Is.EqualTo(tilesBefore), "The ram broke no tile of it.");
+                // The ship may break apart; a piece of the level would be anchored, by the split handler.
+                Assert.That(Maps.GetAllGrids(map).Count(g => SEntMan.HasComponent<CFAnchoredGridComponent>(g)),
+                    Is.EqualTo(1), "Nothing split off the level.");
+                Assert.That(SEntMan.System<SharedTransformSystem>().GetWorldPosition(level).Length(), Is.LessThan(0.01f), "It did not move.");
+            });
         });
     }
 }
