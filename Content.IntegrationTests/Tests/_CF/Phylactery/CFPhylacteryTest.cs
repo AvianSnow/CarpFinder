@@ -216,13 +216,14 @@ public sealed class CFPhylacteryTest : GameTest
             SEntMan.System<CFExperienceSystem>().AddXpAndLevelUp(hero, 2500);
             Assert.That(Done(Phylacteries.Deposit(phylactery, hero, user, Start)), Is.True);
 
-            // Two days and an hour later, two hundredths are gone and the third day is an hour old.
+            // Two days and an hour later, 1% and then 2% are gone and the third day is an hour old.
             var later = Start + TimeSpan.FromHours(49);
             var vault = Done(Db.CFGetPhylacteryVaults(user.UserId, later)).Single();
             Assert.Multiple(() =>
             {
-                Assert.That(vault.Xp, Is.EqualTo(2204));
-                Assert.That(vault.Copper, Is.EqualTo(440));
+                Assert.That(vault.Xp, Is.EqualTo(2182));
+                Assert.That(vault.Copper, Is.EqualTo(436));
+                Assert.That(CFPhylacteryRules.NextPercent(vault.LastTimerResetUtc, vault.LastDecayProcessedUtc), Is.EqualTo(3));
                 Assert.That(CFPhylacteryRules.UntilDecay(vault.LastDecayProcessedUtc, later), Is.EqualTo(TimeSpan.FromHours(23)));
             });
 
@@ -231,7 +232,8 @@ public sealed class CFPhylacteryTest : GameTest
             vault = Done(Db.CFGetPhylacteryVaults(user.UserId, later)).Single();
             Assert.Multiple(() =>
             {
-                Assert.That(vault.Xp, Is.EqualTo(2204));
+                Assert.That(vault.Xp, Is.EqualTo(2182));
+                Assert.That(CFPhylacteryRules.NextPercent(vault.LastTimerResetUtc, vault.LastDecayProcessedUtc), Is.EqualTo(1), "Back to 1%.");
                 Assert.That(CFPhylacteryRules.UntilDecay(vault.LastDecayProcessedUtc, later), Is.EqualTo(TimeSpan.FromHours(24)));
                 Assert.That(vault.LastTimerResetUtc, Is.EqualTo(later));
             });
@@ -243,7 +245,7 @@ public sealed class CFPhylacteryTest : GameTest
             vault = Done(Db.CFGetPhylacteryVaults(user.UserId, evenLater)).Single();
             Assert.Multiple(() =>
             {
-                Assert.That(vault.Xp, Is.EqualTo(2294));
+                Assert.That(vault.Xp, Is.EqualTo(2272));
                 Assert.That(CFPhylacteryRules.UntilDecay(vault.LastDecayProcessedUtc, evenLater), Is.EqualTo(TimeSpan.FromHours(19)));
             });
         });
@@ -398,6 +400,109 @@ public sealed class CFPhylacteryTest : GameTest
                 Assert.That(SEntMan.HasComponent<CFPhylacteryRitualComponent>(hero), Is.False);
                 Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).Level, Is.EqualTo(3));
                 Assert.That(Done(Db.CFGetPhylacteryVaults(user.UserId, DateTime.UtcNow)), Is.Empty);
+            });
+        });
+    }
+
+    [Test]
+    public async Task AWithdrawalIsTheRitualBackwardsAndGivesWhenItsTimeIsUp()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var user = new NetUserId(Guid.NewGuid());
+        Entity<CFPhylacteryComponent> phylactery = default;
+        var heir = EntityUid.Invalid;
+        var conditions = SEntMan.System<CFConditionSystem>();
+
+        await Server.WaitAssertion(() =>
+        {
+            phylactery = Phylactery();
+            var fighter = Hero("Fighter", 2);
+            Spawner.GiveWallet(fighter, 1000);
+            SEntMan.System<CFExperienceSystem>().AddXp(fighter, 400);
+            Assert.That(Done(Phylacteries.Deposit(phylactery, fighter, user, DateTime.UtcNow)), Is.True);
+            SEntMan.DeleteEntity(fighter);
+
+            heir = Hero("Fighter");
+            Spawner.GiveWallet(heir, 0);
+        });
+
+        await RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Phylacteries.StartRitual(phylactery, heir, user, withdraw: true), Is.True);
+            Assert.That(Phylacteries.StartRitual(phylactery, heir, user), Is.False, "One ritual at a time.");
+        });
+
+        await RunSeconds(3);
+
+        await Server.WaitAssertion(() =>
+        {
+            var ritual = SEntMan.GetComponent<CFPhylacteryRitualComponent>(heir);
+            var sigil = ritual.Sigil is { } drawn ? SEntMan.GetComponentOrNull<CFSigilVfxComponent>(drawn) : null;
+            Assert.Multiple(() =>
+            {
+                Assert.That(ritual.Withdraw, Is.True);
+                Assert.That(SEntMan.GetComponent<CFConditionComponent>(heir).Grabber, Is.EqualTo(ritual.Hold), "Held, as in a deposit.");
+                Assert.That(ritual.Hold, Is.Not.Null);
+                Assert.That(conditions.IsProne(heir), Is.True, "And down.");
+                Assert.That(sigil, Is.Not.Null, "A sigil under it.");
+                Assert.That(sigil?.Appear[0], Is.EqualTo("32"), "Drawn from its last state.");
+                Assert.That(sigil?.Vanish[^1], Is.EqualTo("1"), "And undrawn to its first.");
+                Assert.That(SEntMan.Count<CFBeamVfxComponent>(), Is.GreaterThan(0), "Lightning to the phylactery.");
+                Assert.That(Bleeding(phylactery), Is.True, "Its blood runs.");
+                Assert.That(SEntMan.GetComponent<CFExperienceComponent>(heir).Xp, Is.EqualTo(0), "Nothing is given yet.");
+                Assert.That(Wallets.Carried(heir), Is.EqualTo(0));
+                Assert.That(Done(Db.CFGetPhylacteryVaults(user.UserId, DateTime.UtcNow)), Has.Count.EqualTo(1));
+            });
+        });
+
+        await RunSeconds(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.HasComponent<CFPhylacteryRitualComponent>(heir), Is.False);
+                Assert.That(SEntMan.GetComponent<CFExperienceComponent>(heir).Xp, Is.EqualTo(360));
+                Assert.That(Wallets.Carried(heir), Is.EqualTo(900));
+                Assert.That(Done(Db.CFGetPhylacteryVaults(user.UserId, DateTime.UtcNow)), Is.Empty);
+                Assert.That(Bleeding(phylactery), Is.False, "The blood stops.");
+            });
+        });
+    }
+
+    [Test]
+    public async Task CancellingAWithdrawalLeavesTheVaultAsItWas()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var user = new NetUserId(Guid.NewGuid());
+        var heir = EntityUid.Invalid;
+
+        await Server.WaitAssertion(() =>
+        {
+            var phylactery = Phylactery();
+            var fighter = Hero("Fighter", 2);
+            Spawner.GiveWallet(fighter, 1000);
+            Assert.That(Done(Phylacteries.Deposit(phylactery, fighter, user, DateTime.UtcNow)), Is.True);
+            SEntMan.DeleteEntity(fighter);
+
+            heir = Hero("Fighter");
+            Spawner.GiveWallet(heir, 0);
+            Assert.That(Phylacteries.StartRitual(phylactery, heir, user, withdraw: true), Is.True);
+        });
+
+        await RunSeconds(2);
+        await Server.WaitPost(() => Phylacteries.CancelRitual(heir));
+        await RunSeconds(8);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.HasComponent<CFPhylacteryRitualComponent>(heir), Is.False);
+                Assert.That(Wallets.Carried(heir), Is.EqualTo(0));
+                Assert.That(Done(Db.CFGetPhylacteryVaults(user.UserId, DateTime.UtcNow)).Single().Copper, Is.EqualTo(900));
             });
         });
     }

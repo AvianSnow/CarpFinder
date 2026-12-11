@@ -3,7 +3,7 @@
   id: CFPhylactery
   parent: BaseStructure
   name: phylactery
-  description: A vessel that holds what you have learned and earned until you come back for it. It takes a tenth of what you give it, sends you back to where you began, and lets a little more slip away each day it is left alone.
+  description: A vessel that holds what you have learned and earned until you come back for it. It takes a tenth of what you give it, sends you back to where you began, and Soul Decay takes more of the rest each day it is left alone.
   components:
   - type: Sprite
     noRot: true
@@ -52,6 +52,12 @@
   - type: CFPhylactery
     laughSound:
       collection: CFPhylacteryLaugh
+      params:
+        pitch: 0.6
+        volume: 3
+    # A withdrawal is the same show backwards: these are the same laughs, reversed.
+    reversedLaughSound:
+      collection: CFPhylacteryLaughReversed
       params:
         pitch: 0.6
         volume: 3

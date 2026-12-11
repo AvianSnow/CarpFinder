@@ -46,8 +46,9 @@ public sealed partial class CFPhylacterySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnWithdraw(Entity<CFPhylacteryComponent> ent, ref CFPhylacteryWithdrawMessage args)
     {
-        if (TryUser(args.Actor, out var user))
-            Run(ent, args.Actor, user, Withdraw(ent, args.Actor, user));
+        // A refusal sends the vaults again, so the window gets its buttons back.
+        if (TryUser(args.Actor, out var user) && !StartRitual(ent, args.Actor, user, withdraw: true))
+            _ = Refresh(ent, args.Actor, user);
     }
 
     [SubscribeLocalEvent]
@@ -360,7 +361,8 @@ public sealed partial class CFPhylacterySystem : EntitySystem
                 vault.ClassId,
                 vault.Xp,
                 vault.Copper,
-                CFPhylacteryRules.UntilDecay(vault.LastDecayProcessedUtc, now)));
+                CFPhylacteryRules.UntilDecay(vault.LastDecayProcessedUtc, now),
+                CFPhylacteryRules.NextPercent(vault.LastTimerResetUtc, vault.LastDecayProcessedUtc)));
         }
 
         TryGetClass(mob, out var classId);

@@ -70,11 +70,42 @@ public sealed partial class CFPhylacteryComponent : Component
     /// <summary>The last bolt, as the character is taken apart.</summary>
     [DataField]
     public SoundSpecifier FinishSound = new SoundPathSpecifier("/Audio/Effects/Lightning/lightningbolt.ogg");
+
+    /// <summary>
+    /// How long the withdrawal ritual takes. It is the deposit's show run backwards: the sigil undraws itself, the
+    /// lightning runs from the character to the Phylactery, and every sound is played in reverse.
+    /// </summary>
+    [DataField]
+    public TimeSpan WithdrawTime = TimeSpan.FromSeconds(6);
+
+    /// <summary>The sigil under a character taking its soul back: <see cref="Sigil"/>, last state first.</summary>
+    [DataField]
+    public EntProtoId WithdrawSigil = "CFVfxEvilSigilReversed";
+
+    [DataField]
+    public SoundSpecifier ReversedBoltSound = new SoundPathSpecifier("/Audio/_CF/Phylactery/lightningshock_reversed.ogg");
+
+    [DataField]
+    public SoundSpecifier ReversedLaughSound = new SoundCollectionSpecifier("CFPhylacteryLaughReversed");
+
+    /// <summary><see cref="FinishSound"/> backwards, heard as a withdrawal begins.</summary>
+    [DataField]
+    public SoundSpecifier ReversedFinishSound = new SoundPathSpecifier("/Audio/_CF/Phylactery/lightningbolt_reversed.ogg");
+
+    /// <summary>Heard from the character with each scream of a withdrawal.</summary>
+    [DataField]
+    public SoundSpecifier WithdrawCrySound = new SoundPathSpecifier("/Audio/Items/Toys/weh.ogg");
+
+    /// <summary><see cref="RitualSound"/> backwards, heard as a withdrawal is done.</summary>
+    [DataField]
+    public SoundSpecifier ReversedRitualSound = new SoundPathSpecifier("/Audio/_CF/Phylactery/demon_consume_reversed.ogg");
 }
 
 /// <summary>
 /// On a character giving itself to a Phylactery. For as long as it is there the character lies prone, cannot stand,
 /// is held fast and screams. The deposit happens when the ritual's time is up; ending it sooner banks nothing.
+/// With <see cref="Withdraw"/> it is the ritual that gives a vault back, which hurts as much: the vault is only
+/// emptied when its time is up.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CFPhylacteryRitualComponent : Component
@@ -85,6 +116,10 @@ public sealed partial class CFPhylacteryRitualComponent : Component
 
     [DataField, AutoNetworkedField]
     public TimeSpan Duration = TimeSpan.FromSeconds(12);
+
+    /// <summary>It is a withdrawal: the same show, run backwards.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Withdraw;
 
     [ViewVariables]
     public EntityUid Phylactery;
@@ -134,14 +169,17 @@ public enum CFPhylacteryUiKey : byte
 
 /// <summary>One class's vault as the window shows it.</summary>
 [Serializable, NetSerializable]
-public sealed class CFPhylacteryVaultRow(string classId, long xp, long copper, TimeSpan untilDecay)
+public sealed class CFPhylacteryVaultRow(string classId, long xp, long copper, TimeSpan untilDecay, int nextPercent)
 {
     public readonly string ClassId = classId;
     public readonly long Xp = xp;
     public readonly long Copper = copper;
 
-    /// <summary>How long until it next loses a hundredth, counted from when this was sent.</summary>
+    /// <summary>How long until Soul Decay next takes from it, counted from when this was sent.</summary>
     public readonly TimeSpan UntilDecay = untilDecay;
+
+    /// <summary>The hundredths it takes then.</summary>
+    public readonly int NextPercent = nextPercent;
 }
 
 /// <summary>
@@ -169,7 +207,10 @@ public sealed class CFPhylacteryStartDepositMessage : BoundUserInterfaceMessage;
 [Serializable, NetSerializable]
 public sealed class CFPhylacteryCancelDepositMessage : BoundUserInterfaceMessage;
 
-/// <summary>Take everything out of the vault of the character's class.</summary>
+/// <summary>
+/// Begin the ritual that takes everything out of the vault of the character's class. It is given when the ritual
+/// has run its time; <see cref="CFPhylacteryCancelDepositMessage"/> breaks it off.
+/// </summary>
 [Serializable, NetSerializable]
 public sealed class CFPhylacteryWithdrawMessage : BoundUserInterfaceMessage;
 

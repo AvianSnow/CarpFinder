@@ -1,0 +1,25 @@
+# Stock sounds played backwards (ffmpeg areverse), for a phylactery's withdrawal ritual.
+- files: ["manlaugh1_reversed.ogg", "manlaugh2_reversed.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station. Reversed for CarpFinder."
+  source: "https://github.com/tgstation/tgstation/commit/3d049e69fe71a0be2133005e65ea469135d648c8"
+
+- files: ["cluwnelaugh1_reversed.ogg", "cluwnelaugh2_reversed.ogg", "cluwnelaugh3_reversed.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "Evil Laughs 3 Pack by Nanakisan. Modified by brainfood1183 (Github), shortened, converted from WAV to OGG and downmixed to 1 channel. Reversed for CarpFinder."
+  source: "https://freesound.org/people/Nanakisan/packs/15544/"
+
+- files: ["syndieborg_laugh_reversed.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken from vultraz168 freesound.org and modified by https://github.com/MilenVolf. Reversed for CarpFinder."
+  source: "https://freesound.org/people/vultraz168/sounds/334665/"
+
+- files: ["lightningshock_reversed.ogg", "lightningbolt_reversed.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station. Reversed for CarpFinder."
+  source: "https://github.com/tgstation/tgstation/pull/9701/"
+
+- files: ["demon_consume_reversed.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station. Reversed for CarpFinder."
+  source: "https://github.com/tgstation/tgstation/commit/d4f678a1772007ff8d7eddd21cf7218c8e07bfc0"

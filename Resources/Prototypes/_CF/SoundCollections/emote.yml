@@ -15,3 +15,14 @@
   - /Audio/Voice/Cluwne/cluwnelaugh2.ogg
   - /Audio/Voice/Cluwne/cluwnelaugh3.ogg
   - /Audio/Voice/Silicon/syndieborg_laugh.ogg
+
+# The same laughs played backwards, for a withdrawal (CFPhylactery.reversedLaughSound).
+- type: soundCollection
+  id: CFPhylacteryLaughReversed
+  files:
+  - /Audio/_CF/Phylactery/manlaugh1_reversed.ogg
+  - /Audio/_CF/Phylactery/manlaugh2_reversed.ogg
+  - /Audio/_CF/Phylactery/cluwnelaugh1_reversed.ogg
+  - /Audio/_CF/Phylactery/cluwnelaugh2_reversed.ogg
+  - /Audio/_CF/Phylactery/cluwnelaugh3_reversed.ogg
+  - /Audio/_CF/Phylactery/syndieborg_laugh_reversed.ogg

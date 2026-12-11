@@ -82,8 +82,8 @@ Press the party button on the top bar, beside the speech bubble, to open the par
 Click a phylactery with an empty hand to open it. It keeps experience and coin between rounds, in one vault for each class, and only a character of that class can reach its vault.
 - [bold]Deposit:[/bold] all your XP and every coin you carry go in, less a tenth. You are level 1 again: your later feats, spells and class features are gone, and so is anything you summoned. Your gear stays.
 - [bold]The ritual:[/bold] a deposit asks once more, then takes 12 seconds. You fall prone, the phylactery holds you there, and it hurts enough to scream. Cancel, closing the window, dying or being dragged away breaks it, and nothing is taken.
-- [bold]Withdraw:[/bold] everything in your class's vault comes back to you alone. Take your levels again on the Level Up tab.
-- [bold]Decay:[/bold] a vault loses a hundredth for each full day it is left. Restore timer starts the day over, and does not give back what is already lost.
+- [bold]Withdraw:[/bold] a 6 second ritual, the deposit's run backwards, and it hurts as much: you lie prone, held and screaming until the bar has emptied. Cancel or closing the window breaks it off and the vault stays as it was. Then everything in your class's vault comes back to you alone. Take your levels again on the Level Up tab.
+- [bold]Soul Decay:[/bold] a vault left alone loses 1% after the first full day, 2% after the second, 3% after the third, and so on. Restore timer starts the day over and puts Soul Decay back to 1%; it does not give back what is already lost. Withdrawing ends it.
 
 ## Still on the wheel
 Spells, Leap, Rage, Flurry of Blows, Spellstrike, Sudden Charge, and Point-Blank Stance.
