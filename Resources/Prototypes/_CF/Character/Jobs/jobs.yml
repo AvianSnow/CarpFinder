@@ -42,11 +42,16 @@
   startingGear: CFCommonClothes
 
 # The antagonist. Its faction is Villain (factions.yml), and it starts with the XP for level 5.
+# A player needs 24 hours played on the server first: stock's role timers (game.role_timers) lock the job in the
+# lobby and the late-join list and say how long is left, and the server refuses it at round start and on a join.
 - type: job
   id: CFVillain
   name: cf-job-villain
   description: cf-job-villain-desc
   playTimeTracker: JobCFVillain
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 24h
   icon: JobIconPassenger
   supervisors: job-supervisors-nobody
   startingGear: CFCommonClothes
