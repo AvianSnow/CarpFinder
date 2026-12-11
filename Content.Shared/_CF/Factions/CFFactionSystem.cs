@@ -11,8 +11,9 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.CF.Factions;
 
 /// <summary>
-/// Who can hurt whom. Party members (<see cref="CFPartySystem"/>) cannot damage each other. Factions say the rest:
-/// Opposition is hunted, and Neutrals do not hunt other Neutrals but may still be struck.
+/// Who can hurt whom. Party members (<see cref="CFPartySystem"/>) cannot damage each other, and two players of
+/// different parties only while both parties have PvP on. Factions say the rest: Opposition is hunted, and Neutrals
+/// do not hunt other Neutrals but may still be struck.
 /// </summary>
 public sealed partial class CFFactionSystem : EntitySystem
 {
@@ -68,6 +69,8 @@ public sealed partial class CFFactionSystem : EntitySystem
         args.PushMarkup(Loc.GetString("cf-faction-examine", ("faction", Loc.GetString(faction.Name))));
         if (_party.PartyOf(ent) is { Length: > 0 } party)
             args.PushMarkup(Loc.GetString("cf-party-examine", ("party", party)));
+        if (_party.IsPlayerSide(ent) && _party.Pvp(ent))
+            args.PushMarkup(Loc.GetString("cf-party-pvp-examine"));
     }
 
     public void AssignJob(EntityUid mob, string? jobId)
@@ -89,8 +92,8 @@ public sealed partial class CFFactionSystem : EntitySystem
     }
 
     /// <summary>
-    /// False for two members of one party, and for two creatures whose factions make them a party, such as monsters and
-    /// Villains. Everyone else can be hurt, two player characters included.
+    /// False for two members of one party, for two creatures whose factions make them a party, such as monsters and
+    /// Villains, and for two players unless both their parties have PvP on. Everyone else can be hurt.
     /// </summary>
     public bool CanHarm(EntityUid attacker, EntityUid target)
     {
@@ -111,9 +114,18 @@ public sealed partial class CFFactionSystem : EntitySystem
         if (attacker == target)
             return false;
 
-        // A party is the only protection between players: anyone outside it can be hurt.
+        // Nobody hurts their own party.
         if (_party.SameParty(attacker, target))
             return false;
+
+        // Two players, or what they own, fight only while both their parties have PvP on. A Villain is the players'
+        // enemy by faction, and needs no switch.
+        if (_party.IsPlayerSide(attacker)
+            && _party.IsPlayerSide(target)
+            && GetAlliance(_party.OwnerOf(attacker), _party.OwnerOf(target)) != CFAlliance.Opposition)
+        {
+            return _party.Pvp(attacker) && _party.Pvp(target);
+        }
 
         if (!HasComp<CFFactionComponent>(attacker) || !HasComp<CFFactionComponent>(target))
             return true;

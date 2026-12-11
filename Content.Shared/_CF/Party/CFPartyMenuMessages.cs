@@ -10,6 +10,9 @@ public static class CFPartyRules
     /// <summary>Pending invites one character can hold. Later ones are refused.</summary>
     public const int MaxInvites = 10;
 
+    /// <summary>How long PvP stays on after it is switched off, so nobody switches their way out of a fight.</summary>
+    public const int PvpOffSeconds = 30;
+
     /// <summary>A name as it will be stored, or null when it cannot be one. It comes from a client.</summary>
     public static string? CleanName(string? name)
     {
@@ -64,6 +67,9 @@ public sealed class CFPartyInviteState
 
     /// <summary>The inviter's party. Empty when accepting would make a new one.</summary>
     public string Party = string.Empty;
+
+    /// <summary>The inviter's party has PvP on, and accepting turns it on for the one who joins.</summary>
+    public bool Pvp;
 }
 
 /// <summary>Server to client: everything the party menu shows. Sent on request and after each thing the menu asks.</summary>
@@ -84,6 +90,18 @@ public sealed class CFPartyStateEvent : EntityEventArgs
 
     /// <summary>The player may remove other members: only a party's leader. Anyone can leave.</summary>
     public bool CanRemove;
+
+    /// <summary>PvP is on for the player's party, or for the player alone when they have none.</summary>
+    public bool Pvp;
+
+    /// <summary>Seconds until PvP turns off, after it was asked to. 0 when it is not turning off.</summary>
+    public int PvpOffIn;
+
+    /// <summary>The player may switch PvP: they lead the party or have none. Never in a party a job gives.</summary>
+    public bool CanSetPvp;
+
+    /// <summary>Why the player may not switch PvP, in words. Empty when they may.</summary>
+    public string PvpHint = string.Empty;
 
     public List<CFPartyMemberState> Members = new();
     public List<CFPartyInviteState> Invites = new();
@@ -128,4 +146,14 @@ public sealed class CFPartyRemoveEvent : EntityEventArgs
 public sealed class CFPartyNewEvent : EntityEventArgs
 {
     public string Name = string.Empty;
+}
+
+/// <summary>
+/// Client to server: switch PvP for the sender's party, or for the sender alone when they have none. On is at once,
+/// and also keeps on a PvP that was turning off. Off takes <see cref="CFPartyRules.PvpOffSeconds"/>.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class CFPartySetPvpEvent : EntityEventArgs
+{
+    public bool On;
 }

@@ -18,6 +18,16 @@ cf-party-menu-accept = Accept
 cf-party-menu-decline = Decline
 cf-party-menu-invited-to = {$name} invites you to {$party}
 cf-party-menu-invited-new = {$name} invites you to a new party
+cf-party-menu-invited-pvp = {$invite} (PvP on)
+
+cf-party-menu-pvp = PvP
+cf-party-menu-pvp-on = On
+cf-party-menu-pvp-off = Off
+cf-party-menu-pvp-turning-off = On, off in {$seconds} s
+cf-party-menu-pvp-turn-on = Turn on
+cf-party-menu-pvp-turn-off = Turn off
+cf-party-menu-pvp-keep = Keep on
+cf-party-menu-pvp-tooltip = Players of two parties can only hurt each other while both parties have PvP on. Nobody hurts their own party. Turning it off takes a while.
 
 cf-party-status-alive = Alive
 cf-party-status-dying = Dying
@@ -48,6 +58,11 @@ cf-party-notice-created = You started {$party} and lead it.
 cf-party-notice-job-party = Nobody is removed from {$party}. Anyone can leave it.
 cf-party-notice-leader-invites = Only the leader, {$name}, invites to this party.
 cf-party-notice-leader-removes = Only the leader, {$name}, removes members.
+cf-party-notice-pvp-on = PvP is on. Anyone else with PvP on can hurt you, and you them.
+cf-party-notice-pvp-turning-off = PvP turns off in {$seconds} seconds.
+cf-party-notice-pvp-job-party = PvP is always off in {$party}. Start a party of your own to turn it on.
+cf-party-notice-pvp-leader = Only the leader, {$name}, switches PvP for this party.
+cf-party-notice-pvp-first = Turn your PvP off first: that party has it off.
 
 ## Popups on the other player.
 
@@ -56,3 +71,6 @@ cf-party-popup-joined = {$name} joined your party.
 cf-party-popup-declined = {$name} declined your invite.
 cf-party-popup-removed = {$name} removed you from {$party}.
 cf-party-popup-leader = You now lead {$party}.
+cf-party-popup-pvp-on = PvP is on for your party!
+cf-party-popup-pvp-turning-off = PvP turns off in {$seconds} seconds.
+cf-party-popup-pvp-off = PvP is off.

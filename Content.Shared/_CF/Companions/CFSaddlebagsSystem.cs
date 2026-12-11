@@ -71,9 +71,12 @@ public sealed partial class CFSaddlebagsSystem : EntitySystem
         return pet;
     }
 
-    /// <summary>Whether <paramref name="user"/> may open the bags <paramref name="pet"/> wears: anyone but the pet itself who could not harm it.</summary>
+    /// <summary>
+    /// Whether <paramref name="user"/> may open the bags <paramref name="pet"/> wears: its owner and its party. Not
+    /// everyone who cannot harm it, which with PvP off is every stranger.
+    /// </summary>
     public bool MayOpen(EntityUid user, EntityUid pet)
     {
-        return user != pet && !_factions.CanHarm(user, pet);
+        return user != pet && _factions.GetAlliance(user, pet) == CFAlliance.Party;
     }
 }
