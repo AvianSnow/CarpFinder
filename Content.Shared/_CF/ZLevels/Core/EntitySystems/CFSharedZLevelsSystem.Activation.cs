@@ -113,6 +113,29 @@ public abstract partial class CFSharedZLevelsSystem
         DirtyField(entity, entity.Comp, nameof(CFZPhysicsComponent.CurrentZLevel));
     }
 
+    /// <summary>
+    /// CarpFinder: tells everything riding a grid which level it is on now. A grid that changes level (an airship)
+    /// takes its passengers along without their parent changing, so nothing else would tell them.
+    /// </summary>
+    [PublicAPI]
+    public void ResyncChildren(EntityUid parent)
+    {
+        var children = Transform(parent).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (ZPhysicsQuery.TryComp(child, out var physics))
+            {
+                SyncCurrentZLevel((child, physics));
+
+                // What is carried or worn travels with its holder and has no ground of its own.
+                if (IsLoose(Transform(child)))
+                    RequestCacheMovement((child, physics), groundChanged: true);
+            }
+
+            ResyncChildren(child);
+        }
+    }
+
     [PublicAPI]
     public void WakeBody(Entity<CFZPhysicsComponent?> entity)
     {
