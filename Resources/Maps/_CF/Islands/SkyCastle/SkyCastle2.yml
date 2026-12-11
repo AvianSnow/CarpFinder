@@ -5,11 +5,11 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/11/2026 10:47:41
-  entityCount: 1
+  entityCount: 2
 maps:
 - 1
 grids:
-- 1
+- 2
 orphans: []
 nullspace: []
 tilemap:
@@ -23,8 +23,32 @@ entities:
     - type: MetaData
       name: skycastle2 [2]
     - type: Transform
+    - type: Broadphase
+    - type: GridTree
+    - type: OccluderTree
+    - type: MapAtmosphere
+      space: False
+      mixture:
+        temperature: 288.15
+        volume: 2500
+        moles:
+          Oxygen: 21.824879
+          Nitrogen: 82.10312
+        immutable: True
+    - type: Map
+      mapPaused: True
+    - type: ChunkContainer
+      chunkEntities: []
+  - uid: 2
+    components:
+    - type: MetaData
+      name: level grid
+    - type: Transform
+      parent: 1
     - type: Physics
-      canCollide: False
+      bodyStatus: OnGround
+      fixedRotation: True
+      bodyType: Static
     - type: Fixtures
       fixtures: {}
     - type: MapGrid
@@ -61,19 +85,9 @@ entities:
     - type: SpreaderGrid
       updateAccumulator: 0.93349075
     - type: Broadphase
-    - type: GridTree
     - type: Roof
       data: {}
     - type: OccluderTree
-    - type: MapAtmosphere
-      space: False
-      mixture:
-        temperature: 288.15
-        volume: 2500
-        moles:
-          Oxygen: 21.824879
-          Nitrogen: 82.10312
-        immutable: True
-    - type: Map
-      mapPaused: True
+    - type: Shuttle
+    - type: CFAnchoredGrid
 ...

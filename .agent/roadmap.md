@@ -663,6 +663,25 @@ Not played yet (`CFBrokenGlassTest`, `CFGunslingerTest.BlastLockOpensALockAndAMi
 - A door frame, left by a smashed door or built, no longer blocks anyone (`hard: false`), and GOAP treats it as open floor. Fixed with it: the birch windowed door broke to a node not in its graph, and the iron windowed door named the plain door's node.
 - [ ] A mirrored door still breaks into the plain frame. An ordinary shot at a door only damages the door; only Blast Lock touches the lock.
 
+### Airships between z-levels, and helm speed modes, 11 December 2026
+
+Built at the user's request (`CFAirshipLevelTest`, `CFHelmControlsTest`), not played yet. The helm's Nav screen has an up and a down arrow: the airship rises or sinks one z-level after a 3 second climb (the user's choice over an instant change), with everyone aboard told and nobody steering meanwhile. "Can't go up." or "Can't go down." where there is no level, on a map with none too. Refused while docked, and when floor or another ship is in the way on that level. Under it are three speed buttons, Docking (3), Cruise (12) and Full (the ship's own top speed): our own, since Starlight turned out to have no cruise or docking control.
+
+- A ship now starts in Cruise, so it tops out at 12 tiles a second where it was 60 before. The three numbers are guesses, on `CFAirshipHelmComponent`.
+- Fixed later the same day: a ship on level 1 or 2 drifted through the Sky Castle's upper floors, because those levels were maps that were their own grid, which the engine never checks a ship against. They are now maps holding a real grid (`zlevel_grids.py`).
+- Left out: no cooldown between climbs, no sound or animation, and the navigator's voyage does not wait for a climb (a voyage begun during one cancels it). A ship that comes home from a voyage arrives on the island's level, wherever it left from. The arrows show on stock shuttle consoles too.
+- [ ] Not played yet: the buttons in a real client, the view from the deck as the level changes, walking off a ship onto the castle's upper floor, and whether 3 and 12 feel right.
+
+### Anchored grids, level grids and the view below, 11 December 2026
+
+Built at the user's request (`CFAnchoredGridTest`, `CFZLevelViewTest`, `CFSkyCastleTest`), not played yet, and the tests not yet run.
+
+- An airship that rammed the castle island shoved it away: every grid that is not a map is a dynamic `Shuttle`. The island, the grid beside it, the castle's upper floors and every sky ruin now have `CFAnchoredGrid`, which keeps them static (stock's station anchor does the same). Airships never have it, and landing on a planet is as before.
+- The castle's upper floors (`SkyCastle1.yml`, `SkyCastle2.yml`) were maps that were their own grid, which ships flew through. They are maps holding a grid now, converted by `.agent/port-scripts/zlevel_grids.py`, and the station adds every grid of a level (`CFZLevelsSystem.AddLevelGrids`).
+- From an upper level the floor below showed but nothing standing on it: crates, walls, trees, cliffs, decals. The server's eyes on other levels were only rebuilt on events. `CFZLevelsSystem.MendEyes` now checks them against where the player stands, the tick after a change of map and once a second for everyone. That was not the cause: `CFZLevelViewTest` passes on the old code too. On the real castle the server sends everything on the island near a player on level 1, and the client has it in its sprite trees (`OnTheCastleTheIslandBelowIsSent`), so what is missing is lost while drawing. Not found: hard FOV, the blur, the fog and the parallax were read and ruled out. The mending is kept, as it heals a missed event.
+- [ ] Not played yet: looking down from level 1 in a real client; ramming the island and an upper floor; the upper floors in `cf_znetwork_gamemap_mapping CFSkyCastle`, which has not opened them since the conversion.
+- [ ] Not tested: a ship driven at an upper floor in the castle itself; `CFAnchoredGridTest` rams an anchored grid on a bare map.
+
 ### Airship dock, 11 December 2026
 
 A prototype at the user's request (`CFAirshipDockTest`), not played yet. `CFAirshipDock` is a wooden gate with stock's `Docking`: two docks on two grids, clamp to clamp, dock by stock's rules from the helm's docking view, and both gates open until undocked. It needs no power. The sprite is `_CF/Structures/Airship/dock.rsi` with stock's docking clamp drawn on the tile outside the gate.

@@ -137,6 +137,7 @@ entities:
       enabled: True
     - type: Shuttle
       dampingModifier: 0.25
+    - type: CFAnchoredGrid
     - type: GridPathfinding
     - type: BecomesStation
       id: SkyStation
@@ -191,6 +192,7 @@ entities:
       enabled: True
     - type: Shuttle
       dampingModifier: 0.25
+    - type: CFAnchoredGrid
     - type: GridPathfinding
     - type: SpreaderGrid
     - type: Broadphase
