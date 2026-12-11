@@ -20,6 +20,7 @@ public sealed partial class ScalingViewport
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private ITileDefinitionManager _tile = default!;
+    [Dependency] private IOverlayManager _overlayManager = default!;
 
     private CFClientZLevelsSystem? _zLevels;
     private SharedMapSystem? _mapSystem;
@@ -137,41 +138,78 @@ public sealed partial class ScalingViewport
                 break;
         }
 
-        //From the lowest depth to the highest, render each level
-        for (var depth = lowestDepth; depth <= lookUp; depth++)
+        // CarpFinder: the engine's placement overlay (spawn panel, construction ghost) reads the mouse's grid on the
+        // player's own level and the eye's map, so on another level's pass it throws every frame. It only belongs
+        // on the player's level, so it sits out the other passes.
+        var placement = lowestDepth != 0 || lookUp != 0 ? FindPlacementOverlay() : null;
+
+        try
         {
-            if (depth == 0)
-                viewport.Eye = _fallbackEye;
-            else
+            //From the lowest depth to the highest, render each level
+            for (var depth = lowestDepth; depth <= lookUp; depth++)
             {
-                if (!_zLevels.TryMapOffset(playerXform.MapUid.Value, depth, out var mapUidBelow))
-                    continue;
-
-                if (!_mapQuery.Value.TryComp(mapUidBelow, out var mapComp))
-                    continue;
-
-                Angle rotation = _fallbackEye.Rotation * -1;
-                var offset = rotation.ToWorldVec() * CFClientZLevelsSystem.ZLevelOffset * depth;
-
-                viewport.Eye = new ZEye(lowestDepth, depth, lookUp)
+                if (depth == 0)
+                    viewport.Eye = _fallbackEye;
+                else
                 {
-                    Position = new MapCoordinates(_fallbackEye.Position.Position, mapComp.MapId),
-                    DrawFov = _fallbackEye.DrawFov && depth >= 0,
-                    DrawLight = _fallbackEye.DrawLight,
-                    Offset = _fallbackEye.Offset + offset,
-                    Rotation = _fallbackEye.Rotation,
-                    Scale = _fallbackEye.Scale,
-                };
-            }
+                    if (!_zLevels.TryMapOffset(playerXform.MapUid.Value, depth, out var mapUidBelow))
+                        continue;
 
-            viewport.ClearColor = depth == lowestDepth ? Color.Black : null;
-            viewport.Render();
+                    if (!_mapQuery.Value.TryComp(mapUidBelow, out var mapComp))
+                        continue;
+
+                    Angle rotation = _fallbackEye.Rotation * -1;
+                    var offset = rotation.ToWorldVec() * CFClientZLevelsSystem.ZLevelOffset * depth;
+
+                    viewport.Eye = new ZEye(lowestDepth, depth, lookUp)
+                    {
+                        Position = new MapCoordinates(_fallbackEye.Position.Position, mapComp.MapId),
+                        DrawFov = _fallbackEye.DrawFov && depth >= 0,
+                        DrawLight = _fallbackEye.DrawLight,
+                        Offset = _fallbackEye.Offset + offset,
+                        Rotation = _fallbackEye.Rotation,
+                        Scale = _fallbackEye.Scale,
+                    };
+                }
+
+                if (placement != null)
+                {
+                    if (depth == 0)
+                        _overlayManager.AddOverlay(placement);
+                    else
+                        _overlayManager.RemoveOverlay(placement);
+                }
+
+                viewport.ClearColor = depth == lowestDepth ? Color.Black : null;
+                viewport.Render();
+            }
+        }
+        finally
+        {
+            if (placement != null)
+                _overlayManager.AddOverlay(placement);
         }
 
         // Restore the Eye
         Eye = _fallbackEye;
         viewport.Eye = Eye;
     }
+
+    /// <summary>
+    /// The engine's placement overlay. Its type is internal, so it is found by name.
+    /// </summary>
+    private Overlay? FindPlacementOverlay()
+    {
+        foreach (var overlay in _overlayManager.AllOverlays)
+        {
+            if (overlay.GetType().FullName == PlacementOverlayType)
+                return overlay;
+        }
+
+        return null;
+    }
+
+    private const string PlacementOverlayType = "Robust.Client.Placement.PlacementManager+PlacementOverlay";
 
     public sealed partial class ZEye(int lowest, int depth, int high) : Robust.Shared.Graphics.Eye
     {
