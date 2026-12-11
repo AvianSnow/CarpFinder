@@ -23,6 +23,22 @@
             </BoxContainer>
         </PanelContainer>
 
+        <!-- PvP: two parties fight only while both have it on. The leader switches it, or a player with no party. -->
+        <BoxContainer Orientation="Horizontal"
+                      SeparationOverride="6">
+            <Label Text="{Loc 'cf-party-menu-pvp'}"
+                   VerticalAlignment="Center" />
+            <Label Name="PvpStatusLabel"
+                   Access="Public"
+                   ClipText="True"
+                   HorizontalExpand="True"
+                   VerticalAlignment="Center" />
+            <Button Name="PvpButton"
+                    Access="Public"
+                    MinWidth="80"
+                    HorizontalExpand="False" />
+        </BoxContainer>
+
         <!-- A new party: the player alone, as its leader. Nobody is pulled out of the old one. -->
         <BoxContainer Orientation="Horizontal"
                       SeparationOverride="6">

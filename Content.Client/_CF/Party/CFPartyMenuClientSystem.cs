@@ -36,6 +36,11 @@ public sealed partial class CFPartyMenuClientSystem : EntitySystem
         RaiseNetworkEvent(new CFPartyNewEvent { Name = name });
     }
 
+    public void SetPvp(bool on)
+    {
+        RaiseNetworkEvent(new CFPartySetPvpEvent { On = on });
+    }
+
     [SubscribeNetworkEvent]
     private void OnState(CFPartyStateEvent ev)
     {

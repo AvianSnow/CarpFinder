@@ -72,7 +72,6 @@ public sealed class CFPartyMenuTest : GameTest
             {
                 Assert.That(menu.Invite(asha, "Borin Menutest", out _), Is.False, "One invite at a time.");
                 Assert.That(party.PartyOf(borin), Is.Empty, "Asked, not added.");
-                Assert.That(factions.CanHarm(asha, borin), Is.True);
                 Assert.That(menu.BuildState(borin).Invites, Has.Count.EqualTo(1));
                 Assert.That(menu.BuildState(borin).Invites[0].Name, Is.EqualTo("Asha Menutest"));
                 Assert.That(menu.BuildState(asha).Members, Has.Count.EqualTo(1), "Alone, the list is yourself.");
@@ -214,6 +213,132 @@ public sealed class CFPartyMenuTest : GameTest
                 Assert.That(party.PartyOf(first), Is.EqualTo("Adventurers"));
                 Assert.That(party.LeaderOf("Adventurers"), Is.Null);
             });
+        });
+    }
+
+    /// <summary>
+    /// The leader switches PvP, or a player with no party. Nobody does in a job's party. On is at once, off takes
+    /// its time, and neither leaving nor joining a party with it off gets a player out sooner.
+    /// </summary>
+    [Test]
+    public async Task TheLeaderSwitchesPvpAndOffTakesItsTime()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid leader = default, member = default, loner = default, adventurer = default;
+        await Server.WaitAssertion(() =>
+        {
+            var menu = SEntMan.System<CFPartyMenuServerSystem>();
+            var party = SEntMan.System<CFPartySystem>();
+            var factions = SEntMan.System<CFFactionSystem>();
+            var meta = SEntMan.System<MetaDataSystem>();
+            leader = SEntMan.SpawnAttachedTo("CFPartyMenuTestPlayer", map.Local(0, 0));
+            member = SEntMan.SpawnAttachedTo("CFPartyMenuTestPlayer", map.Local(1, 0));
+            loner = SEntMan.SpawnAttachedTo("CFPartyMenuTestPlayer", map.Local(0, 1));
+            adventurer = SEntMan.SpawnAttachedTo("CFPartyMenuTestPlayer", map.Local(1, 1));
+            meta.SetEntityName(leader, "Edda Pvptest");
+            meta.SetEntityName(member, "Finn Pvptest");
+            meta.SetEntityName(loner, "Gera Pvptest");
+            meta.SetEntityName(adventurer, "Hale Pvptest");
+
+            party.Join(adventurer, "Adventurers");
+            Assert.That(menu.NewParty(leader, "Pvptest Wolves", out _), Is.True);
+            Assert.That(menu.Invite(leader, "Finn Pvptest", out _), Is.True);
+            Assert.That(menu.Answer(member, leader, true, out _), Is.True);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(menu.SetPvp(adventurer, true, out _), Is.False, "Always off in a job's party.");
+                Assert.That(menu.BuildState(adventurer).CanSetPvp, Is.False);
+                Assert.That(menu.BuildState(adventurer).PvpHint, Is.Not.Empty);
+                Assert.That(menu.SetPvp(member, true, out _), Is.False, "Only the leader switches it.");
+                Assert.That(menu.BuildState(member).CanSetPvp, Is.False);
+                Assert.That(menu.BuildState(leader).CanSetPvp, Is.True);
+                Assert.That(menu.BuildState(loner).CanSetPvp, Is.True, "With no party, the switch is your own.");
+                Assert.That(menu.SetPvp(leader, false, out _), Is.False, "It is off already.");
+            });
+
+            Assert.That(menu.SetPvp(leader, true, out _), Is.True);
+            Assert.That(menu.SetPvp(loner, true, out _), Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(menu.BuildState(member).Pvp, Is.True, "On for the whole party.");
+                Assert.That(factions.CanHarm(loner, member), Is.True);
+                Assert.That(factions.CanHarm(member, loner), Is.True);
+                Assert.That(factions.CanHarm(leader, member), Is.False);
+                Assert.That(factions.CanHarm(loner, adventurer), Is.False);
+                Assert.That(menu.SetPvp(leader, true, out _), Is.False, "It is on already.");
+            });
+
+            // An invite from a party with PvP off is no way out, and the invite is kept for later.
+            Assert.That(menu.Invite(adventurer, "Gera Pvptest", out _), Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(menu.Answer(loner, adventurer, true, out _), Is.False);
+                Assert.That(party.PartyOf(loner), Is.Empty);
+                Assert.That(menu.BuildState(loner).Invites, Has.Count.EqualTo(1));
+            });
+
+            Assert.That(menu.SetPvp(leader, false, out _), Is.True);
+            var state = menu.BuildState(member);
+            Assert.Multiple(() =>
+            {
+                Assert.That(state.Pvp, Is.True, "Still on while it counts down.");
+                Assert.That(state.PvpOffIn, Is.InRange(1, CFPartyRules.PvpOffSeconds));
+                Assert.That(factions.CanHarm(loner, member), Is.True);
+                Assert.That(menu.SetPvp(leader, false, out _), Is.False, "It is turning off already.");
+            });
+
+            // Asking for on again keeps it on.
+            Assert.That(menu.SetPvp(leader, true, out _), Is.True);
+            Assert.That(menu.BuildState(member).PvpOffIn, Is.Zero);
+
+            // A member who leaves while it turns off takes the countdown along.
+            Assert.That(menu.SetPvp(leader, false, out _), Is.True);
+            Assert.That(menu.Remove(member, member, out _), Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(party.PartyOf(member), Is.Empty);
+                Assert.That(factions.CanHarm(loner, member), Is.True);
+            });
+
+            // Do not wait the half minute out.
+            foreach (var uid in new[] { leader, member })
+            {
+                var comp = SEntMan.GetComponent<CFPartyComponent>(uid);
+                comp.PvpOffAt = TimeSpan.FromTicks(1);
+            }
+        });
+
+        await Pair.RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var menu = SEntMan.System<CFPartyMenuServerSystem>();
+            var party = SEntMan.System<CFPartySystem>();
+            var factions = SEntMan.System<CFFactionSystem>();
+            Assert.Multiple(() =>
+            {
+                Assert.That(party.Pvp(leader), Is.False);
+                Assert.That(party.Pvp(member), Is.False);
+                Assert.That(party.PartyOf(leader), Is.EqualTo("Pvptest Wolves"), "The party itself is untouched.");
+                Assert.That(factions.CanHarm(loner, member), Is.False);
+                Assert.That(factions.CanHarm(loner, leader), Is.False);
+                Assert.That(menu.BuildState(leader).Pvp, Is.False);
+            });
+
+            // With it off, the invite from before can be taken.
+            Assert.That(menu.SetPvp(loner, false, out _), Is.True);
+            SEntMan.GetComponent<CFPartyComponent>(loner).PvpOffAt = TimeSpan.FromTicks(1);
+        });
+
+        await Pair.RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var menu = SEntMan.System<CFPartyMenuServerSystem>();
+            var party = SEntMan.System<CFPartySystem>();
+            Assert.That(menu.Answer(loner, adventurer, true, out _), Is.True);
+            Assert.That(party.PartyOf(loner), Is.EqualTo("Adventurers"));
         });
     }
 }
