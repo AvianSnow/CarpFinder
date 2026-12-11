@@ -113,8 +113,7 @@
 - Flags: MODERATOR
   Commands:
   - kick
-# CarpFinder: respawn is open to everyone, and RespawnCommand lets only moderators name someone else.
-#  - respawn
+  - respawn # CarpFinder: moderators only. Players respawn from the ghost's Respawn button (CFRespawnSystem)
 
 - Flags: HOST
   Commands:
@@ -144,4 +143,3 @@
   - "|"
   - loglevel
   - oldhelp
-  - respawn # CarpFinder: players can send themselves back to the lobby

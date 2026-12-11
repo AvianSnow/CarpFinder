@@ -14,7 +14,6 @@ namespace Content.Server.GameTicking.Commands
         [Dependency] private IPlayerLocator _locator = default!;
         [Dependency] private ServerGameTicker _gameTicker = default!;
         [Dependency] private MindSystem _mind = default!;
-        [Dependency] private Content.Server.Administration.Managers.IAdminManager _admin = default!; // CarpFinder: players may respawn themselves
 
         public override string Command => "respawn";
 
@@ -50,16 +49,6 @@ namespace Content.Server.GameTicking.Commands
 
                 userId = located.UserId;
             }
-
-            // CarpFinder: anyone can respawn, for a new character, but only a moderator can respawn someone else.
-            if (player != null
-                && userId != player.UserId
-                && !_admin.HasAdminFlag(player, Content.Shared.Administration.AdminFlags.Moderator))
-            {
-                shell.WriteError(Loc.GetString("cf-cmd-respawn-only-self"));
-                return;
-            }
-            // CarpFinder end
 
             if (!_player.TryGetSessionById(userId, out var targetPlayer))
             {

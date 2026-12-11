@@ -36,26 +36,57 @@ public sealed partial class GhostGui : UIWidget
         RespawnButton.OnPressed += _ => OnRespawnPressed(); // CarpFinder: back to the lobby for a new character
     }
 
-    // CarpFinder: back to the lobby for a new character. The first press asks, the second respawns.
-    private bool _respawnArmed;
+    // CarpFinder: back to the lobby for a new character. A new ghost waits first, and the New Life window asks.
+    private Content.Client.CF.Ghost.CFNewLifeWindow? _newLife;
+    private int _respawnSeconds = -1;
+
+    private static int RespawnSecondsLeft()
+    {
+        var entities = IoCManager.Resolve<IEntityManager>();
+        var mob = IoCManager.Resolve<Robust.Client.Player.IPlayerManager>().LocalEntity;
+        var left = entities.System<Content.Shared.CF.Respawn.CFRespawnTimerSystem>().Remaining(mob);
+        return (int) Math.Ceiling(left.TotalSeconds);
+    }
 
     private void OnRespawnPressed()
     {
-        if (!_respawnArmed)
+        if (RespawnSecondsLeft() > 0)
+            return;
+
+        if (_newLife is { IsOpen: true })
         {
-            _respawnArmed = true;
-            RespawnButton.Text = Loc.GetString("cf-ghost-respawn-confirm");
+            _newLife.MoveToFront();
             return;
         }
 
-        _respawnArmed = false;
-        RespawnButton.Text = Loc.GetString("cf-ghost-respawn-button");
-        IoCManager.Resolve<Robust.Client.Console.IClientConsoleHost>().ExecuteCommand("respawn");
+        _newLife = new Content.Client.CF.Ghost.CFNewLifeWindow();
+        _newLife.Agreed += phrase => IoCManager.Resolve<IEntityManager>()
+            .RaisePredictiveEvent(new Content.Shared.CF.Respawn.CFRespawnRequestEvent { Phrase = phrase });
+        _newLife.OpenCentered();
+    }
+
+    protected override void FrameUpdate(Robust.Shared.Timing.FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+
+        if (!Visible)
+            return;
+
+        var seconds = RespawnSecondsLeft();
+        if (seconds == _respawnSeconds)
+            return;
+
+        _respawnSeconds = seconds;
+        RespawnButton.Disabled = seconds > 0;
+        RespawnButton.Text = seconds > 0
+            ? Loc.GetString("cf-ghost-respawn-wait", ("seconds", seconds))
+            : Loc.GetString("cf-ghost-respawn-button");
     }
     // CarpFinder end
 
     public void Hide()
     {
+        _newLife?.Close(); // CarpFinder: the New Life window goes with the ghost
         TargetWindow.Close();
         Visible = false;
     }

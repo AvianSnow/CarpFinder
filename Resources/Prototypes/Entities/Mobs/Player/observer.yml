@@ -39,6 +39,7 @@
   description: Boo!
   categories: [ HideSpawnMenu ]
   components:
+  - type: CFRespawnTimer # CarpFinder: a new ghost waits a minute before it may respawn
   - type: CFZLevelGhostMover # CarpFinder: ghosts and admins move between levels
   - type: CFZPhysics # CarpFinder: a ghost has a height, but never falls or climbs stairs
     autoStep: false
