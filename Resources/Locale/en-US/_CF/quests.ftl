@@ -48,6 +48,8 @@ cf-quest-potion = A potion for the watch
 cf-quest-potion-desc = The watch captain wants a healing potion on hand before the next patrol.
 cf-quest-copper = Copper for the mint
 cf-quest-copper-desc = The mint is short of copper to strike coins from.
+cf-quest-lost-adventurer = Find Ash And Fib
+cf-quest-lost-adventurer-desc = Two adventurers went missing in the forest,  Ash and Fib, try find em!
 
 cf-quest-item-logs = wood logs
 cf-quest-item-planks = wooden planks
@@ -60,3 +62,4 @@ cf-quest-item-dayflin = yellow dayflin
 cf-quest-item-agaric = fly agaric
 cf-quest-item-healing-potion = minor healing potion
 cf-quest-item-copper-ore = copper ore
+cf-quest-item-lost-adventurer = lost adventurer
