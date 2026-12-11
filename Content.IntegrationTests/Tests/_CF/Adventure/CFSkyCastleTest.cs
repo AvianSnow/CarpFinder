@@ -369,16 +369,30 @@ public sealed class CFSkyCastleTest : GameTest
                 Assert.That(SEntMan.GetComponent<MetaDataComponent>(level).EntityPaused, Is.False, "A level is not paused.");
             }
 
-            // Floor on the upper levels, which are their own grids, breathes.
-            foreach (var level in new[] { first.Owner, second.Owner })
+            // The upper levels are maps holding a grid each, which ships meet and cannot shove.
+            foreach (var levelMap in new[] { first.Owner, second.Owner })
             {
+                Assert.That(SEntMan.HasComponent<MapGridComponent>(levelMap), Is.False,
+                    $"{SEntMan.ToPrettyString(levelMap)} is a map holding a grid, not a grid itself.");
+                var level = LevelGrid(levelMap);
+                Assert.That(SEntMan.HasComponent<CFAnchoredGridComponent>(level), $"{SEntMan.ToPrettyString(level)} is anchored.");
+                Assert.That(SEntMan.GetComponent<PhysicsComponent>(level).BodyType, Is.EqualTo(BodyType.Static));
+            }
+
+            Assert.That(SEntMan.HasComponent<CFAnchoredGridComponent>(island), "The island is anchored.");
+            Assert.That(SEntMan.GetComponent<PhysicsComponent>(island).BodyType, Is.EqualTo(BodyType.Static));
+
+            // Floor on the upper levels breathes.
+            foreach (var levelMap in new[] { first.Owner, second.Owner })
+            {
+                var level = LevelGrid(levelMap);
                 var grid = SEntMan.GetComponent<MapGridComponent>(level);
                 var floor = 0;
                 var tiles = maps.GetAllTiles(level, grid);
                 while (tiles.MoveNext(out var tile))
                 {
                     floor++;
-                    var mix = atmos.GetTileMixture(level, level, tile.Value.GridIndices);
+                    var mix = atmos.GetTileMixture(level, levelMap, tile.Value.GridIndices);
                     // A tile under a wall has none, which is not vacuum.
                     if (mix != null)
                     {
@@ -391,7 +405,8 @@ public sealed class CFSkyCastleTest : GameTest
             }
 
             var islandGrid = SEntMan.GetComponent<MapGridComponent>(island);
-            var above = SEntMan.GetComponent<MapGridComponent>(first.Owner);
+            var aboveGrid = LevelGrid(first.Owner);
+            var above = SEntMan.GetComponent<MapGridComponent>(aboveGrid);
             var stairs = 0;
             var query = SEntMan.AllEntityQueryEnumerator<CFZLevelHighGroundComponent, TransformComponent>();
             while (query.MoveNext(out var uid, out _, out var xform))
@@ -403,11 +418,28 @@ public sealed class CFSkyCastleTest : GameTest
                 var world = xforms.GetWorldPosition(uid);
                 Assert.That(maps.GetTileRef(island, islandGrid, maps.WorldToTile(island, islandGrid, world)).Tile.IsEmpty,
                     Is.False, $"{SEntMan.ToPrettyString(uid)} stands on floor.");
-                Assert.That(maps.GetTileRef(first.Owner, above, maps.WorldToTile(first.Owner, above, world)).Tile.IsEmpty,
+                Assert.That(maps.GetTileRef(aboveGrid, above, maps.WorldToTile(aboveGrid, above, world)).Tile.IsEmpty,
                     $"The tile above {SEntMan.ToPrettyString(uid)} is open.");
             }
 
             Assert.That(stairs, Is.GreaterThan(0), "The castle has stairs up.");
         });
+    }
+
+    /// <summary>The one grid on a level's map, or the map itself when the level is a map that is a grid.</summary>
+    private EntityUid LevelGrid(EntityUid map)
+    {
+        if (SEntMan.HasComponent<MapGridComponent>(map))
+            return map;
+
+        var query = SEntMan.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.ParentUid == map)
+                return uid;
+        }
+
+        Assert.Fail($"{SEntMan.ToPrettyString(map)} holds no grid.");
+        return default;
     }
 }

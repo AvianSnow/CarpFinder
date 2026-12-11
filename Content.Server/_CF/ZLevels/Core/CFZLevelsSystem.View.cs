@@ -40,7 +40,7 @@ public sealed partial class CFZLevelsSystem
     [SubscribeLocalEvent]
     private void OnMapNetworkUpdated(Entity<CFZMapNetworkComponent> ent, ref CFZLevelMapNetworkUpdatedEvent args)
     {
-        var query = EntityQueryEnumerator<CFZLevelViewerComponent, TransformComponent>();
+        var query = AllEntityQuery<CFZLevelViewerComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var viewer, out var xform))
         {
             if (xform.MapUid is not { } mapUid ||
@@ -52,18 +52,26 @@ public sealed partial class CFZLevelsSystem
         }
     }
 
+    /// <summary>
+    /// CarpFinder: the eyes are mended from where each viewer stands, not only rebuilt on events. A viewer whose map
+    /// changed is mended on the next tick; everyone else once a second, when the eyes are also moved to follow.
+    /// </summary>
     private void UpdateView(float frameTime)
     {
-        if (_timing.CurTime < _nextZLevelViewerUpdate)
-            return;
-        _nextZLevelViewerUpdate = _timing.CurTime + _zLevelViewerUpdateRate;
+        var follow = _timing.CurTime >= _nextZLevelViewerUpdate;
+        if (follow)
+            _nextZLevelViewerUpdate = _timing.CurTime + _zLevelViewerUpdateRate;
 
-        var query = EntityQueryEnumerator<CFZLevelViewerComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var viewer, out var xform))
+        var query = AllEntityQuery<CFZLevelViewerComponent, ActorComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var viewer, out var actor, out var xform))
         {
-            var worldPosition = _transform.GetWorldPosition(xform);
+            if (!follow && !viewer.EyesDirty)
+                continue;
 
-            foreach (var eye in viewer.Eyes)
+            MendEyes((uid, viewer), actor, xform);
+
+            var worldPosition = _transform.GetWorldPosition(xform);
+            foreach (var eye in viewer.Eyes.Values)
             {
                 if (TerminatingOrDeleted(eye))
                     continue;
@@ -91,11 +99,7 @@ public sealed partial class CFZLevelsSystem
         _actions.RemoveAction(ent.Comp.ActionEntity);
         ClearLookAlert(ent); // CarpFinder
         _meta.RemoveFlag(ent, MetaDataFlags.ExtraTransformEvents);
-
-        foreach (var eye in ent.Comp.Eyes)
-        {
-            QueueDel(eye);
-        }
+        ClearEyes(ent.Comp); // CarpFinder
     }
 
     [SubscribeLocalEvent]
@@ -117,52 +121,83 @@ public sealed partial class CFZLevelsSystem
         UpdateViewer(ent);
     }
 
+    /// <summary>
+    /// CarpFinder: marks a viewer's eyes to be built again on the next tick. Never spawned here: this runs in the
+    /// middle of a parent change, and an eye spawned then once joined the children the engine was walking.
+    /// </summary>
     private void UpdateViewer(Entity<CFZLevelViewerComponent> ent)
     {
-        var eyes = ent.Comp.Eyes;
-        foreach (var eye in ent.Comp.Eyes)
-        {
-            if (!TerminatingOrDeleted(eye))
-                QueueDel(eye);
-        }
-        eyes.Clear();
+        ent.Comp.EyesMap = null;
+        ent.Comp.EyesDirty = true;
+    }
 
-        RefreshLookAlert(ent); // CarpFinder: the level above may have come or gone
-
-        if (!TryComp<ActorComponent>(ent, out var actor))
-            return;
-
-        var xform = Transform(ent);
+    /// <summary>
+    /// CarpFinder: makes the viewer's eyes match the levels around the map it stands on: one eye on each level below
+    /// and above within rendering range, each subscribed to the viewer's session. An eye that is gone, on the wrong
+    /// map or no longer subscribed is made again; one for a level that no longer exists is removed.
+    /// </summary>
+    private void MendEyes(Entity<CFZLevelViewerComponent> ent, ActorComponent actor, TransformComponent xform)
+    {
+        ent.Comp.EyesDirty = false;
         var map = xform.MapUid;
+
+        if (ent.Comp.EyesMap != map)
+        {
+            ClearEyes(ent.Comp);
+            ent.Comp.EyesMap = map;
+            RefreshLookAlert(ent); // the level above may have come or gone
+        }
 
         if (map is null)
             return;
 
+        var session = actor.PlayerSession;
         var globalPos = _transform.GetWorldPosition(xform);
 
-        for (var i = 1; i <= MaxZLevelsBelowRendering; i++)
-        {
-            if (!TryMapOffset(map.Value, -i, out var mapUidBelow))
-                break;
-
-            var newEye = SpawnAtPosition(_zEyeProto, new EntityCoordinates(mapUidBelow, globalPos));
-
-            Transform(newEye).GridTraversal = false;
-            _viewSubscriber.AddViewSubscriber(newEye, actor.PlayerSession);
-            eyes.Add(newEye);
-        }
-
         // We constantly load the upper z-levels for the client so that you can quickly look up and climb stairs without PVS lag.
-        for (var i = 1; i <= MaxZLevelsAboveRendering; i++)
+        for (var offset = -MaxZLevelsBelowRendering; offset <= MaxZLevelsAboveRendering; offset++)
         {
-            if (!TryMapOffset(map.Value, i, out var mapUidAbove))
-                break;
+            if (offset == 0)
+                continue;
 
-            var newEye = SpawnAtPosition(_zEyeProto, new EntityCoordinates(mapUidAbove, globalPos));
+            EntityUid? target = TryMapOffset(map.Value, offset, out var level) ? level.Owner : null;
 
+            if (ent.Comp.Eyes.TryGetValue(offset, out var eye))
+            {
+                if (target != null &&
+                    !TerminatingOrDeleted(eye) &&
+                    Transform(eye).MapUid == target &&
+                    session.ViewSubscriptions.Contains(eye))
+                {
+                    continue;
+                }
+
+                if (!TerminatingOrDeleted(eye))
+                    QueueDel(eye);
+
+                ent.Comp.Eyes.Remove(offset);
+            }
+
+            if (target is not { } targetMap)
+                continue;
+
+            // Attached to the map itself, never to a grid found there: someone riding an airship between levels
+            // would otherwise have their eye put on the ship.
+            var newEye = SpawnAttachedTo(_zEyeProto, new EntityCoordinates(targetMap, globalPos));
             Transform(newEye).GridTraversal = false;
-            _viewSubscriber.AddViewSubscriber(newEye, actor.PlayerSession);
-            eyes.Add(newEye);
+            _viewSubscriber.AddViewSubscriber(newEye, session);
+            ent.Comp.Eyes[offset] = newEye;
         }
+    }
+
+    private void ClearEyes(CFZLevelViewerComponent viewer)
+    {
+        foreach (var eye in viewer.Eyes.Values)
+        {
+            if (!TerminatingOrDeleted(eye))
+                QueueDel(eye);
+        }
+
+        viewer.Eyes.Clear();
     }
 }

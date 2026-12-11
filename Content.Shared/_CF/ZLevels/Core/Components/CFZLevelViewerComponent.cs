@@ -16,7 +16,16 @@ namespace Content.Shared.CF.ZLevels.Core.Components;
 [Access(typeof(CFSharedZLevelsSystem))]
 public sealed partial class CFZLevelViewerComponent : Component
 {
-    public HashSet<EntityUid> Eyes = new();
+    // CarpFinder: the eyes keyed by how many levels away they are (-1 is the level below), and the map they were made
+    // for. The server checks them against where the viewer stands and mends them, so a missed event cannot leave a
+    // player who climbed a level with no eye on the level under them.
+    public Dictionary<int, EntityUid> Eyes = new();
+
+    public EntityUid? EyesMap;
+
+    /// <summary>CarpFinder: set when the viewer's map changes; the eyes are mended on the next tick.</summary>
+    public bool EyesDirty = true;
+    // CarpFinder end
 
     /// <summary>
     /// We can look at 1 z-level up.

@@ -606,6 +606,9 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         MonstersToSpawners(grid);
         EnsureComp<ShuttleComponent>(grid);
 
+        // A ruin is part of the sky, not a ship: an airship that rams it stops instead of shoving it away.
+        EnsureComp<CFAnchoredGridComponent>(grid);
+
         // Stock roofs a whole grid that is not a map (ImplicitRoof), which kept daylight off the rim and a village's
         // yards too. A roof of its own covers only what the site roofed, and stock drops the implicit one as it loads.
         EnsureComp<RoofComponent>(grid);

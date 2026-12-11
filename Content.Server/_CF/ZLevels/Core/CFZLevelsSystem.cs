@@ -74,7 +74,7 @@ public sealed partial class CFZLevelsSystem : CFSharedZLevelsSystem
         var depth = ent.Comp.MapsBelow.Count * -1;
         foreach (var mapBelow in ent.Comp.MapsBelow)
         {
-            if (!_mapLoader.TryLoadMap(mapBelow, out var mapEnt, out _))
+            if (!_mapLoader.TryLoadMap(mapBelow, out var mapEnt, out var grids))
             {
                 Log.Error($"Failed to load map for Station zNetwork at depth {depth}!");
                 continue;
@@ -83,8 +83,7 @@ public sealed partial class CFZLevelsSystem : CFSharedZLevelsSystem
             Log.Info($"Created map {mapEnt.Value.Comp.MapId} for Station zNetwork at level {depth}");
             _map.InitializeMap(mapEnt.Value.Comp.MapId);
             _meta.SetEntityName(mapEnt.Value, $"{stationName} [{depth}]");
-            if (_mapGridQuery.HasComp(mapEnt.Value)) //Adding zlevel map to station, if it is planetmap
-                _station.AddGridToStation(ent, mapEnt.Value);
+            AddLevelGrids(ent, mapEnt.Value, grids); // CarpFinder: a level may be a map holding grids
             dict.Add(mapEnt.Value, depth);
             depth++;
         }
@@ -93,7 +92,7 @@ public sealed partial class CFZLevelsSystem : CFSharedZLevelsSystem
         depth = 1;
         foreach (var mapAbove in ent.Comp.MapsAbove)
         {
-            if (!_mapLoader.TryLoadMap(mapAbove, out var mapEnt, out _))
+            if (!_mapLoader.TryLoadMap(mapAbove, out var mapEnt, out var grids))
             {
                 Log.Error($"Failed to load map for Station zNetwork at depth {depth}!");
                 continue;
@@ -102,13 +101,28 @@ public sealed partial class CFZLevelsSystem : CFSharedZLevelsSystem
             Log.Info($"Created map {mapEnt.Value.Comp.MapId} for Station zNetwork at level {depth}");
             _map.InitializeMap(mapEnt.Value.Comp.MapId);
             _meta.SetEntityName(mapEnt.Value, $"{stationName} [{depth}]");
-            if (_mapGridQuery.HasComp(mapEnt.Value)) //Adding zlevel map to station, if it is planetmap
-                _station.AddGridToStation(ent, mapEnt.Value);
+            AddLevelGrids(ent, mapEnt.Value, grids); // CarpFinder: a level may be a map holding grids
             dict.Add(mapEnt.Value, depth);
             depth++;
         }
 
         TryAddMapsIntoNetwork(stationNetwork, dict);
+    }
+
+    /// <summary>
+    /// CarpFinder: adds a level's grids to the station. A planet level is a map that is its own grid. A level saved as
+    /// a map holding grids, as the Sky Castle's upper floors are, adds each grid it loaded.
+    /// </summary>
+    private void AddLevelGrids(EntityUid station, EntityUid map, HashSet<Entity<MapGridComponent>> grids)
+    {
+        if (_mapGridQuery.HasComp(map))
+            _station.AddGridToStation(station, map);
+
+        foreach (var grid in grids)
+        {
+            if (grid.Owner != map)
+                _station.AddGridToStation(station, grid);
+        }
     }
 
     /// <summary>
