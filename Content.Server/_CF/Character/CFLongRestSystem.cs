@@ -40,6 +40,7 @@ public sealed partial class CFLongRestSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CFCharacterSpawnSystem _spawn = default!;
     [Dependency] private CFIdentifySystem _identify = default!;
+    [Dependency] private Content.Server.CF.Resurrection.CFResurrectionSystem _resurrection = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _nearby = new();
 
@@ -114,6 +115,7 @@ public sealed partial class CFLongRestSystem : EntitySystem
         _dailyChoices.Apply(mob);
         _runes.RestoreTattoo(mob);
         _identify.ForgetFailures(mob);
+        _resurrection.EndSickness(mob);
 
         if (TryComp(mob, out CFSpellbookComponent? books))
         {

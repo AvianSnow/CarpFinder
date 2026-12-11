@@ -193,3 +193,9 @@
   name: Intelligent
   category: Common
   summary: "An item with its own mind."
+
+- type: cfTrait
+  id: Ritual
+  name: Ritual
+  category: Common
+  summary: "A ritual: magic worked with a skill check and a cost, not from a spell slot."
