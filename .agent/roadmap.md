@@ -663,6 +663,15 @@ Not played yet (`CFBrokenGlassTest`, `CFGunslingerTest.BlastLockOpensALockAndAMi
 - A door frame, left by a smashed door or built, no longer blocks anyone (`hard: false`), and GOAP treats it as open floor. Fixed with it: the birch windowed door broke to a node not in its graph, and the iron windowed door named the plain door's node.
 - [ ] A mirrored door still breaks into the plain frame. An ordinary shot at a door only damages the door; only Blast Lock touches the lock.
 
+### Airship dock, 11 December 2026
+
+A prototype at the user's request (`CFAirshipDockTest`), not played yet. `CFAirshipDock` is a wooden gate with stock's `Docking`: two docks on two grids, clamp to clamp, dock by stock's rules from the helm's docking view, and both gates open until undocked. It needs no power. The sprite is `_CF/Structures/Airship/dock.rsi` with stock's docking clamp drawn on the tile outside the gate.
+
+- Fixed the same day, from play: a dock placed in a running round was on no helm's docking view, because stock only sends a helm its dock list on docking, undocking and FTL. `CFDockListSystem` sends it when a dock appears, and a marked line in `DockingSystem.OnAnchorChange` when one is anchored or unanchored. A shut dock also blocked light and sight: it has no occluder now and the glass airlock's collision layer.
+- Left out: an opening and closing animation (the art has none yet), a construction recipe, and bolts, so a docked gate can be shut by hand. No map or saved airship has one yet.
+- [ ] Not played yet: the sprite and clamp in a real client in all four directions, and docking an airship to the Sky Castle from the helm.
+- [ ] Place docks on the Sky Castle's quays and the saved airships in `mapping`.
+
 ### Resurrection Gem, 11 December 2026
 
 Built at the user's request (`CFResurrectionTest`), not played yet. A `CFResurrectionGem` (100 gp, a neck item, sold by the merchant and the shopkeeper) is the Resurrect ritual (Player Core p. 394) in an item. In hand it is used on a dead player character: a 12 second ritual, then one check. Worn on the neck it rolls for its wearer the moment before death (`CFAboutToDieEvent`). Resurrect is in the catalog as a rank 5 spell with the new `Ritual` trait and no tradition: cast, it makes a gem for 75 gp from the wallet, for a caster of level 8 or more.
@@ -974,6 +983,8 @@ A creature on a one-tile bridge between lava shook in place and never crossed, a
 - The YAML linter (`dotnet run --project Content.YAMLLinter -c Tools`) reports 190 errors, seen on 17 November 2026 and not looked into. Most are guidebook entries that do not exist, stock ones and those named in `_CF/Guidebook/newplayer.yml`. `_CF/Entities/Effects/scent.yml` sets `icon` and `iconOn` on `Action`, which has no such fields. `CFMapAirTest.RoundMap` names an unknown prototype kind.
 
 - Three tests fail on every run, seen on 26 November 2026 and checked against the commit before the GOAP driver, where they fail the same way. Not looked into. `CFAncestryFeatActionTest.AbsorbStrengthNeedsADeadEnemy`: the temporary Hit Points are 0, not the dead enemy's level 3. `CFWave4Test.EffectActionsWork`: Nudge the Scales heals 0, not 4. `CFEffectPipelineTest.WillSaveAppliesConditionByDegree` (shows as `Skipped`): a critical failure against Fear is frightened 3, which is the remaster rule built on 24 November 2026, so the test is stale. `CFNecromancerTest.MasteryHurtsEnemiesAndInvertHarmHealsAllies` failed once in a full run that day and passed alone twice.
+
+- All three `CFSkyCastleTest` tests fail, seen on 11 December 2026: since `623c9103c7` ("update skycastle.yml") the map file holds two grids where the test expects the island alone, and a saved `ThrownItem` with an invalid entity reference logs an error on load. Not fixed: the map needs saving again from `mapping`.
 
 - `CFCharacterSetupTest.OnlyAFinishedCharacterCanReadyUp` fails on every run, seen on 10 December 2026: it expects a new player's first character to be unfinished, and since `5fb85c64cf` a new account starts with a finished premade hero, so the first ready-up succeeds. The test is stale. Not fixed.
 
