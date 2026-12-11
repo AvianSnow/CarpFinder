@@ -225,6 +225,30 @@ public sealed partial class CFSpawnEffect : CFEffect
 }
 
 /// <summary>
+/// Makes an item for the user at a price in coins, as the Resurrect spell makes its gem. The server takes the coins
+/// (<c>CFResurrectionSystem.TryConjure</c>), and nothing is made for a user who is of too low a level or cannot pay.
+/// </summary>
+public sealed partial class CFConjureItemEffect : CFEffect
+{
+    [DataField(required: true)]
+    public EntProtoId Prototype;
+
+    /// <summary>The price, in copper, taken from the user's wallet.</summary>
+    [DataField]
+    public int Copper;
+
+    /// <summary>The level the user must have reached.</summary>
+    [DataField]
+    public int MinLevel;
+
+    public override void Apply(IEntityManager entities, CFEffectArgs args)
+    {
+        var request = new Content.Shared.CF.Resurrection.CFConjureItemRequestEvent(args.User, Prototype, Copper, MinLevel);
+        entities.EventBus.RaiseEvent(EventSource.Local, ref request);
+    }
+}
+
+/// <summary>
 /// Calls a creature to fight for the user, at the aimed spot or beside the user, for a while. The spell's rank picks
 /// which: the last entry of <see cref="Creatures"/> it reaches. The creature is bound to the user as a companion, so it
 /// fights the user's enemies and can be pointed at a target. It stays its time with no input, as every sustained spell

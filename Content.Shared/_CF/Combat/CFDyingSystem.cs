@@ -177,7 +177,9 @@ public sealed partial class CFDyingSystem : EntitySystem
 
         var dying = fromCriticalHit ? 2 : 1;
         dying += combatant.Wounded;
-        SetDying(target, combatant, dying, origin, knockedOut: true);
+        if (SetDying(target, combatant, dying, origin, knockedOut: true))
+            return false;
+
         SyncSs14Critical(target, origin);
         _reactions.AnswerAllyDropped(target);
         PopupPvs(Loc.GetString("cf-combat-dying-gain", ("value", combatant.Dying)), target, PopupType.MediumCaution);
@@ -200,14 +202,18 @@ public sealed partial class CFDyingSystem : EntitySystem
         {
             // Stabilized / unconscious at 0 HP — taking damage puts you back into dying.
             var dying = 1 + combatant.Wounded;
-            SetDying(target, combatant, dying, origin, knockedOut: false);
+            if (SetDying(target, combatant, dying, origin, knockedOut: false))
+                return;
+
             SyncSs14Critical(target, origin);
             PopupPvs(Loc.GetString("cf-combat-dying-gain", ("value", combatant.Dying)), target, PopupType.MediumCaution);
             return;
         }
 
         var increase = criticalHit ? 2 : 1;
-        SetDying(target, combatant, combatant.Dying + increase, origin, knockedOut: false);
+        if (SetDying(target, combatant, combatant.Dying + increase, origin, knockedOut: false))
+            return;
+
         PopupPvs(Loc.GetString("cf-combat-dying-increase", ("value", combatant.Dying)), target, PopupType.MediumCaution);
     }
 
@@ -360,6 +366,32 @@ public sealed partial class CFDyingSystem : EntitySystem
         ForceAlive(target, healer);
     }
 
+    /// <summary>
+    /// Brings a dead creature back to life, or one at the point of death back from it: no dying, no wounded, full Hit
+    /// Points or 1, the stock damage cleared. Does nothing to a creature that is alive and well.
+    /// </summary>
+    public void Resurrect(EntityUid target, bool fullHp, EntityUid? healer = null)
+    {
+        if (!TryComp(target, out CFCombatantComponent? combatant))
+            return;
+
+        if (!_mobState.IsDead(target) && combatant.CurrentHp > 0)
+            return;
+
+        combatant.Dying = 0;
+        combatant.Wounded = 0;
+        combatant.CurrentHp = fullHp ? Math.Max(1, combatant.MaxHp) : 1;
+        Dirty(target, combatant);
+        RemCompDeferred<CFDyingTrackerComponent>(target);
+
+        ClearSs14Trauma(target);
+        ForceAlive(target, healer);
+        SyncSs14FromHp(target, combatant);
+
+        var revived = new CFCombatantRevivedEvent();
+        RaiseLocalEvent(target, ref revived);
+    }
+
     public bool IsDown(CFCombatantComponent combatant) => combatant.CurrentHp <= 0;
 
     public bool IsDying(CFCombatantComponent combatant) => combatant.Dying > 0;
@@ -406,7 +438,8 @@ public sealed partial class CFDyingSystem : EntitySystem
             uid,
             PopupType.Medium);
 
-        SetDying(uid, combatant, combatant.Dying + delta, origin: null, knockedOut: false);
+        if (SetDying(uid, combatant, combatant.Dying + delta, origin: null, knockedOut: false))
+            return;
 
         if (combatant.Dying <= 0)
         {
@@ -416,7 +449,8 @@ public sealed partial class CFDyingSystem : EntitySystem
         }
     }
 
-    private void SetDying(
+    /// <returns>True when the value would have killed and something saved the creature at the last moment.</returns>
+    private bool SetDying(
         EntityUid target,
         CFCombatantComponent combatant,
         int value,
@@ -439,10 +473,7 @@ public sealed partial class CFDyingSystem : EntitySystem
         Dirty(target, combatant);
 
         if (combatant.Dying >= DeathValue(target))
-        {
-            Die(target, combatant, origin);
-            return;
-        }
+            return !Die(target, combatant, origin);
 
         if (combatant.Dying > 0)
         {
@@ -458,6 +489,8 @@ public sealed partial class CFDyingSystem : EntitySystem
         {
             RemCompDeferred<CFDyingTrackerComponent>(target);
         }
+
+        return false;
     }
 
     private void LoseDying(EntityUid target, CFCombatantComponent combatant, bool gainWounded)
@@ -478,8 +511,15 @@ public sealed partial class CFDyingSystem : EntitySystem
             Die(target, combatant, origin);
     }
 
-    private void Die(EntityUid target, CFCombatantComponent combatant, EntityUid? origin)
+    /// <returns>False when something saved the creature at the last moment.</returns>
+    private bool Die(EntityUid target, CFCombatantComponent combatant, EntityUid? origin)
     {
+        // A last chance, such as a worn Resurrection Gem. Whoever cancels has already set the creature on its feet.
+        var last = new CFAboutToDieEvent(origin);
+        RaiseLocalEvent(target, ref last);
+        if (last.Cancelled)
+            return false;
+
         // Clear dying — the creature is dead, not dying. Stabilize must not apply.
         combatant.Dying = 0;
         combatant.CurrentHp = 0;
@@ -494,6 +534,8 @@ public sealed partial class CFDyingSystem : EntitySystem
             var defeated = new CFCreatureDefeatedEvent(killer, combatant.Level);
             RaiseLocalEvent(target, ref defeated);
         }
+
+        return true;
     }
 
     private void PopupPvs(string message, EntityUid target, PopupType type)
@@ -634,7 +676,14 @@ public sealed partial class CFDyingSystem : EntitySystem
 }
 
 /// <summary>
-/// Raised after a rejuvenate restores this creature's Carpfinder hit points.
+/// Raised on a creature the moment before it dies. A handler that sets <see cref="Cancelled"/> has saved it, and has
+/// already put it back on its feet (<see cref="CFDyingSystem.Resurrect"/>).
+/// </summary>
+[ByRefEvent]
+public record struct CFAboutToDieEvent(EntityUid? Origin, bool Cancelled = false);
+
+/// <summary>
+/// Raised after a rejuvenate or a resurrection restores this creature's Carpfinder hit points.
 /// </summary>
 [ByRefEvent]
 public readonly record struct CFCombatantRevivedEvent;

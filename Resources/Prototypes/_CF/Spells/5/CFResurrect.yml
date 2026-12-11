@@ -1,0 +1,25 @@
+# Resurrect, a rank 5 ritual (Player Core p. 394). https://2e.aonprd.com/Rituals.aspx?ID=123
+# Here the ritual is the Resurrection Gem: casting this makes one for 75 gp, for a caster of level 8 or more.
+# Nobody learns it from a slot yet. Given with GrantSpell it is at will, and the coins are its limit.
+- type: entity
+  parent: CFSpellInstant
+  id: CFResurrect
+  name: Resurrect
+  description: For 75 gp from your wallet, a resurrection gem forms in your hand. You must be level 8.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Clothing/Neck/Misc/sun_amulet.rsi
+    layers:
+    - state: icon
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 5
+  - type: CFSpell
+    spell: Resurrect
+    rank: 5
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFConjureItemEffect
+      prototype: CFResurrectionGem
+      copper: 7500
+      minLevel: 8
