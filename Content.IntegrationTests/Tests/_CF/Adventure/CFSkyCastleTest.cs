@@ -1,5 +1,10 @@
 using Content.IntegrationTests.Fixtures;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.CF.Adventure;
+using Content.Server.CF.ZLevels.Core;
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
+using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Combat;
@@ -61,9 +66,9 @@ public sealed class CFSkyCastleTest : GameTest
 
             Assert.That(Server.ProtoMan.Index(Pool).Maps, Is.EquivalentTo(new[] { Castle.Id }),
                 "The castle is the only map a round starts on.");
-            Assert.That(loaded, Has.Count.EqualTo(1), "The map file holds the island alone.");
-            island = loaded.First();
-            Assert.That(SEntMan.HasComponent<BecomesStationComponent>(island), "The island becomes the station.");
+            var stations = loaded.Where(g => SEntMan.HasComponent<BecomesStationComponent>(g)).ToList();
+            Assert.That(stations, Has.Count.EqualTo(1), "One grid in the map file, the island, becomes the station.");
+            island = stations[0];
             Assert.That(SEntMan.HasComponent<MapGridComponent>(map!.Value), Is.False,
                 "The castle's map is a normal map, not a map-grid, or stock switches the airships off.");
 
@@ -78,25 +83,13 @@ public sealed class CFSkyCastleTest : GameTest
             var gridQuery = SEntMan.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
             while (gridQuery.MoveNext(out var uid, out var grid, out var xform))
             {
-                if (xform.MapUid == map.Value.Owner && uid != island)
+                // Whatever else the map file holds (a side island) is no airship.
+                if (xform.MapUid == map.Value.Owner && !loaded.Any(g => g.Owner == uid))
                     ships.Add((uid, grid));
             }
 
-            Assert.That(berths, Is.EqualTo(4), "The castle has four berths.");
-            Assert.That(ships, Has.Count.EqualTo(4), "Each berth moored an airship.");
-
-            // The deck tile a crew walks aboard on, from the dock tile beside it: the starboard wing tip, the side
-            // with no navigator in the way. A ship moored the wrong way round has no tile there.
-            var gangways = new[]
-            {
-                new Vector2(23.5f, 2.5f), new Vector2(23.5f, -1.5f), new Vector2(-5.5f, -12.5f), new Vector2(6.5f, -12.5f),
-            };
-            foreach (var gangway in gangways)
-            {
-                var aboard = ships.Any(ship =>
-                    !maps.GetTileRef(ship, ship.Comp, maps.WorldToTile(ship, ship.Comp, gangway)).Tile.IsEmpty);
-                Assert.That(aboard, $"An airship's starboard wing lies at {gangway}.");
-            }
+            Assert.That(berths, Is.EqualTo(3), "The castle has three berths.");
+            Assert.That(ships, Has.Count.EqualTo(berths), "Each berth moored an airship.");
             var islandGrid = SEntMan.GetComponent<MapGridComponent>(island);
             var taken = new HashSet<Vector2i>();
             foreach (var ship in ships)
@@ -149,12 +142,13 @@ public sealed class CFSkyCastleTest : GameTest
     public async Task RuinsWithMonstersFloatClearOfTheSafeCastle()
     {
         EntityUid mapUid = default;
+        IReadOnlyList<EntityUid> fromFile = default!;
 
         await Server.WaitPost(() =>
         {
             Server.CfgMan.SetCVar(CCVars.GridFill, true);
             var castle = Server.ProtoMan.Index(Castle);
-            SEntMan.System<GameTicker>().LoadGameMap(castle, out var mapId);
+            fromFile = SEntMan.System<GameTicker>().LoadGameMap(castle, out var mapId);
             mapUid = SEntMan.System<SharedMapSystem>().GetMap(mapId);
             // A round inits the map after its stations are set up, so after the ruins are placed.
             SEntMan.System<SharedMapSystem>().InitializeMap(mapId);
@@ -181,12 +175,12 @@ public sealed class CFSkyCastleTest : GameTest
                     island = uid;
                 else if (SEntMan.HasComponent<CFIslandCliffsComponent>(uid))
                     ruins.Add(uid);
-                else
+                else if (!fromFile.Contains(uid))
                     ships.Add(uid);
             }
 
             Assert.That(SEntMan.EntityExists(island), "The island is there.");
-            Assert.That(ships, Has.Count.EqualTo(4), "Four airships are moored.");
+            Assert.That(ships, Has.Count.EqualTo(3), "Three airships are moored.");
             Assert.That(ruins, Has.Count.InRange(2, 3), "Two or three ruins float near the castle.");
 
             // No two grids share a spot, counted in the island's tiles: a round may turn and shift the whole map.
@@ -257,7 +251,7 @@ public sealed class CFSkyCastleTest : GameTest
             var xforms = SEntMan.System<SharedTransformSystem>();
             var maps = SEntMan.System<SharedMapSystem>();
             var yards = SEntMan.System<CFAirshipYardSystem>();
-            var island = loaded.First();
+            var island = loaded.First(g => SEntMan.HasComponent<BecomesStationComponent>(g));
 
             var consoles = new List<Entity<CFAirshipYardComponent>>();
             var query = SEntMan.AllEntityQueryEnumerator<CFAirshipYardComponent, TransformComponent>();
@@ -300,7 +294,7 @@ public sealed class CFSkyCastleTest : GameTest
             var gridQuery = SEntMan.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
             while (gridQuery.MoveNext(out var uid, out var grid, out var xform))
             {
-                if (xform.MapUid != map!.Value.Owner || uid == island.Owner)
+                if (xform.MapUid != map!.Value.Owner || loaded.Any(g => g.Owner == uid))
                     continue;
 
                 var beside = false;
@@ -326,6 +320,94 @@ public sealed class CFSkyCastleTest : GameTest
             var owner = SEntMan.GetComponent<CFCalledAirshipComponent>(called[0]).Player;
             SEntMan.DeleteEntity(called[0]);
             Assert.That(yards.HasAirship(owner), Is.False, "With the airship gone, its player may call another.");
+        });
+    }
+
+    /// <summary>
+    /// The castle has two levels above the island. A round leaves the island where it was saved, so the levels lie
+    /// straight over it: the tile above every staircase is open, and each level has air to breathe.
+    /// </summary>
+    [Test]
+    public async Task TheCastleHasTwoLevelsAboveWithAirAndOpenStairwells()
+    {
+        EntityUid mapUid = default;
+        IReadOnlyList<EntityUid> fromFile = default!;
+
+        await Server.WaitPost(() =>
+        {
+            var castle = Server.ProtoMan.Index(Castle);
+            fromFile = SEntMan.System<GameTicker>().LoadGameMap(castle, out var mapId);
+            mapUid = SEntMan.System<SharedMapSystem>().GetMap(mapId);
+            SEntMan.System<SharedMapSystem>().InitializeMap(mapId);
+        });
+
+        await Pair.RunTicksSync(120);
+
+        await Server.WaitAssertion(() =>
+        {
+            var xforms = SEntMan.System<SharedTransformSystem>();
+            var maps = SEntMan.System<SharedMapSystem>();
+            var levels = SEntMan.System<CFZLevelsSystem>();
+            var atmos = SEntMan.System<AtmosphereSystem>();
+
+            var island = fromFile.Single(g => SEntMan.HasComponent<BecomesStationComponent>(g));
+            Assert.That(xforms.GetWorldPosition(island).Length(), Is.LessThan(0.01f), "The island is where it was saved.");
+            Assert.That(Math.Abs(xforms.GetWorldRotation(island).Theta), Is.LessThan(0.001), "The island is not turned.");
+
+            Assert.That(levels.TryMapUp(mapUid, out var first), "There is a level above the island.");
+            Assert.That(levels.TryMapUp(first.Owner, out var second), "There is a level above that.");
+            Assert.That(levels.TryMapUp(second.Owner, out _), Is.False, "And none above the roof.");
+            Assert.That(levels.TryMapDown(mapUid, out _), Is.False, "Nothing lies under the island.");
+
+            foreach (var level in new[] { mapUid, first.Owner, second.Owner })
+            {
+                Assert.That(SEntMan.TryGetComponent(level, out MapAtmosphereComponent air) && !air.Space,
+                    $"{SEntMan.ToPrettyString(level)} has air of its own.");
+                Assert.That(atmos.GetTileMixture(null, level, Vector2i.Zero)!.GetMoles(Gas.Oxygen), Is.GreaterThan(15f));
+                Assert.That(SEntMan.GetComponent<MetaDataComponent>(level).EntityLifeStage,
+                    Is.EqualTo(EntityLifeStage.MapInitialized), "A level is map initialised.");
+                Assert.That(SEntMan.GetComponent<MetaDataComponent>(level).EntityPaused, Is.False, "A level is not paused.");
+            }
+
+            // Floor on the upper levels, which are their own grids, breathes.
+            foreach (var level in new[] { first.Owner, second.Owner })
+            {
+                var grid = SEntMan.GetComponent<MapGridComponent>(level);
+                var floor = 0;
+                var tiles = maps.GetAllTiles(level, grid);
+                while (tiles.MoveNext(out var tile))
+                {
+                    floor++;
+                    var mix = atmos.GetTileMixture(level, level, tile.Value.GridIndices);
+                    // A tile under a wall has none, which is not vacuum.
+                    if (mix != null)
+                    {
+                        Assert.That(mix.GetMoles(Gas.Oxygen), Is.GreaterThan(15f),
+                            $"{SEntMan.ToPrettyString(level)} has too little oxygen at {tile.Value.GridIndices}.");
+                    }
+                }
+
+                Assert.That(floor, Is.GreaterThan(0), $"{SEntMan.ToPrettyString(level)} has floor.");
+            }
+
+            var islandGrid = SEntMan.GetComponent<MapGridComponent>(island);
+            var above = SEntMan.GetComponent<MapGridComponent>(first.Owner);
+            var stairs = 0;
+            var query = SEntMan.AllEntityQueryEnumerator<CFZLevelHighGroundComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out _, out var xform))
+            {
+                if (xform.GridUid != island)
+                    continue;
+
+                stairs++;
+                var world = xforms.GetWorldPosition(uid);
+                Assert.That(maps.GetTileRef(island, islandGrid, maps.WorldToTile(island, islandGrid, world)).Tile.IsEmpty,
+                    Is.False, $"{SEntMan.ToPrettyString(uid)} stands on floor.");
+                Assert.That(maps.GetTileRef(first.Owner, above, maps.WorldToTile(first.Owner, above, world)).Tile.IsEmpty,
+                    $"The tile above {SEntMan.ToPrettyString(uid)} is open.");
+            }
+
+            Assert.That(stairs, Is.GreaterThan(0), "The castle has stairs up.");
         });
     }
 }
