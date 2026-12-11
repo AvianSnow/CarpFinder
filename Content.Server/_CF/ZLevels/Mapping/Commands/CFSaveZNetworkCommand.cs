@@ -1,6 +1,7 @@
 // Ported from CrystallEdge's z-level system (https://github.com/crystallpunk-14/crystall-edge),
 // with permission from eshhhed. CrystallEdge sublicenses it under the MIT License.
-// CarpFinder changes: CF names and namespaces, and whatever each file's comments say.
+// CarpFinder changes: CF names and namespaces, and whatever each file's comments say. Here: each level is
+// settled before it is saved, so a grid painted after cf_znetwork_combine is saved anchored too.
 
 using Content.Server.Administration;
 using Content.Shared.CF.ZLevels.Core.Components;
@@ -20,6 +21,7 @@ public sealed partial class CFSaveZNetworkCommand : LocalizedEntityCommands
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private MapSystem _map = default!;
     [Dependency] private MapLoaderSystem _mapLoader = default!;
+    [Dependency] private CFZLevelSettleSystem _settle = default!;
 
     public override string Command => "cf_znetwork_save";
     public override string Description => "Save all zNetwork maps to default server folder";
@@ -92,6 +94,9 @@ public sealed partial class CFSaveZNetworkCommand : LocalizedEntityCommands
                 shell.WriteError($"Map {mapId} is already initialized, cannot save initialized maps!");
                 return;
             }
+
+            // CarpFinder: grids painted since the levels were combined are anchored as well. Air is left alone.
+            _settle.Settle(mapUid.Value, fillAir: false, ungrid: false);
 
             var savePath = new ResPath($"/ZNetworkSaves/{args[1]}/{args[1]}{depth}.yml");
             shell.WriteLine(Loc.GetString("cmd-savemap-attempt", ("mapId", mapId), ("path", savePath)));

@@ -59,7 +59,7 @@ public sealed class CFZLevelViewTest : GameTest
     private bool EyeOn(EntityUid map)
     {
         return Pair.Player!.ViewSubscriptions.Any(eye =>
-            SEntMan.TryGetComponent(eye, out TransformComponent? xform) && xform.MapUid == map);
+            SEntMan.TryGetComponent(eye, out TransformComponent xform) && xform.MapUid == map);
     }
 
     /// <summary>Whether the client has the server's entity, somewhere other than nullspace.</summary>
@@ -67,7 +67,7 @@ public sealed class CFZLevelViewTest : GameTest
     {
         var net = SEntMan.GetNetEntity(serverUid);
         return CEntMan.TryGetEntity(net, out var local) &&
-               CEntMan.TryGetComponent(local, out TransformComponent? xform) &&
+               CEntMan.TryGetComponent(local, out TransformComponent xform) &&
                xform.MapID != MapId.Nullspace;
     }
 
@@ -244,7 +244,7 @@ public sealed class CFZLevelViewTest : GameTest
             {
                 var local = CEntMan.GetEntity(SEntMan.GetNetEntity(uid));
                 // A hidden sprite, as a spawn point marker has, is never drawn on any level.
-                if (!CEntMan.TryGetComponent(local, out SpriteComponent? sprite) || !sprite.Visible)
+                if (!CEntMan.TryGetComponent(local, out SpriteComponent sprite) || !sprite.Visible)
                     continue;
 
                 if (!drawn.Contains(local))
