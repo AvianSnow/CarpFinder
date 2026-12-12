@@ -58,7 +58,12 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
             return;
 
         var grid = args.Entity;
+        if (TerminatingOrDeleted(grid.Owner))
+            return;
+
         if (!XformQuery.TryComp(grid.Owner, out var xform) || xform.MapUid is not { } map)
+            return;
+        if (TerminatingOrDeleted(map))
             return;
         if (!ZMapQuery.TryComp(map, out var zLevelMapComp) || !Shelters(grid.Owner, map))
             return;
