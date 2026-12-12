@@ -1,9 +1,9 @@
 // Ported from CrystallEdge's z-level system (https://github.com/crystallpunk-14/crystall-edge),
 // with permission from eshhhed. CrystallEdge sublicenses it under the MIT License.
-// CarpFinder changes: CF names and namespaces, and whatever each file's comments say.
+// CarpFinder changes: CF names and namespaces, and whatever each file's comments say. Heights are drawn eased
+// (CFZHeightSmoothing) and only for bodies marked with CFZVisualHeightComponent, not every body every frame.
 
 using System.Numerics;
-using Robust.Shared.Analyzers;
 using Content.Client.CF.ZLevels.Core.Overlays;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
@@ -12,8 +12,8 @@ using Content.Shared.StatusEffectNew.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Components;
 
 namespace Content.Client.CF.ZLevels.Core;
 
@@ -24,6 +24,7 @@ public sealed partial class CFClientZLevelsSystem : CFSharedZLevelsSystem
 {
     [Dependency] private IOverlayManager _overlay = default!;
     [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private EntityQuery<CFZVisualHeightComponent> _visualQuery = default!;
 
     public override void Initialize()
     {
@@ -36,21 +37,60 @@ public sealed partial class CFClientZLevelsSystem : CFSharedZLevelsSystem
     private void OnEyeOffset(Entity<CFZPhysicsComponent> ent, ref GetEyeOffsetEvent args)
     {
         Angle rotation = _eye.CurrentEye.Rotation * -1;
-        var localPosition = GetVisualLocalPosition(ent, ent.Comp, Transform(ent), ZPhysicsQuery);
+        var localPosition = VisualHeight(ent, ent.Comp, Transform(ent), ZPhysicsQuery, _visualQuery);
         var offset = rotation.RotateVec(new Vector2(0, localPosition * ZLevelOffset));
         args.Offset += offset;
     }
 
     /// <summary>
-    /// Entities riding/parented onto another Z-physics body (e.g. a rider buckled to a flying vehicle)
-    /// never step their own LocalPosition, so they must visually follow the parent's height instead.
+    /// CarpFinder: a height came from the server. A body off its floor is marked to be drawn, and the client's own
+    /// body is woken when the server set it moving (a jump, a ladder, flight), so its height is predicted again.
     /// </summary>
-    internal static float GetVisualLocalPosition(EntityUid uid, CFZPhysicsComponent zPhys, TransformComponent xform, EntityQuery<CFZPhysicsComponent> zPhysicsQuery)
+    [SubscribeLocalEvent]
+    private void OnHeightState(Entity<CFZPhysicsComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (ent.Comp.LocalPosition != 0f)
+            MarkVisual(ent);
+
+        if (Simulated(ent) && (ent.Comp.Velocity != 0f || ent.Comp.LocalPosition != ent.Comp.CachedGroundHeight))
+            WakeBody(ent.AsNullable());
+    }
+
+    /// <summary>CarpFinder: the client predicted a height for its own body.</summary>
+    protected override void OnHeightStepped(Entity<CFZPhysicsComponent> ent)
+    {
+        if (ent.Comp.LocalPosition != 0f)
+            MarkVisual(ent);
+    }
+
+    private void MarkVisual(Entity<CFZPhysicsComponent> ent)
+    {
+        if (_visualQuery.HasComp(ent))
+            return;
+
+        var visual = AddComp<CFZVisualHeightComponent>(ent);
+        visual.VisualLevel = ent.Comp.CurrentZLevel;
+    }
+
+    /// <summary>
+    /// The height a body is drawn at. A rider (parented onto another body with vertical physics) never steps its own
+    /// height, so it follows the body it rides.
+    /// </summary>
+    internal static float VisualHeight(
+        EntityUid uid,
+        CFZPhysicsComponent zPhys,
+        TransformComponent xform,
+        EntityQuery<CFZPhysicsComponent> zPhysicsQuery,
+        EntityQuery<CFZVisualHeightComponent> visualQuery)
     {
         if (xform.ParentUid != xform.MapUid && zPhysicsQuery.TryComp(xform.ParentUid, out var parentZPhys))
-            return parentZPhys.LocalPosition;
+        {
+            return visualQuery.TryComp(xform.ParentUid, out var parentVisual)
+                ? parentVisual.VisualPosition
+                : parentZPhys.LocalPosition;
+        }
 
-        return zPhys.LocalPosition;
+        return visualQuery.TryComp(uid, out var visual) ? visual.VisualPosition : zPhys.LocalPosition;
     }
 
     [SubscribeLocalEvent]
@@ -84,16 +124,22 @@ public sealed partial class CFClientZLevelsSystem : CFSharedZLevelsSystem
 internal sealed partial class CFClientZLevelsPreAnimSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
-    [Dependency] private EntityQuery<MapGridComponent> _mapGridQuery = default!;
     [Dependency] private EntityQuery<CFZPhysicsComponent> _zPhysQuery = default!;
+    [Dependency] private EntityQuery<CFZVisualHeightComponent> _visualQuery = default!;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
+    [Dependency] private EntityQuery<StatusEffectComponent> _statusQuery = default!;
 
     /// <summary>
     /// Per-frame scratch, rebuilt every <see cref="FrameUpdate"/>: entities whose Z visuals need touching this frame.
     /// Shared with <see cref="CFClientZLevelsPostAnimSystem"/> so both passes work on the same small set.
     /// </summary>
     internal readonly HashSet<EntityUid> ZVisualEntities = new();
+
+    /// <summary>Riders to mark and settled bodies to unmark, applied after the marker query is walked.</summary>
+    private readonly List<EntityUid> _toMark = new();
+    private readonly List<EntityUid> _toUnmark = new();
 
     public override void Initialize()
     {
@@ -103,28 +149,30 @@ internal sealed partial class CFClientZLevelsPreAnimSystem : EntitySystem
 
     public override void FrameUpdate(float frameTime)
     {
-        // Most Z-physics entities rest at Z = 0 and need no visual changes, so only collect the ones that have
-        // height, still carry Z visuals from last frame (to reset them once), or ride on a body that has height.
         ZVisualEntities.Clear();
 
-        var candidates = EntityQueryEnumerator<CFZPhysicsComponent>();
-        while (candidates.MoveNext(out var uid, out var zPhys))
+        // CarpFinder: ease each marked body's drawn height toward its networked one first, so riders read the eased
+        // height of what they ride.
+        var query = EntityQueryEnumerator<CFZVisualHeightComponent, CFZPhysicsComponent>();
+        while (query.MoveNext(out var uid, out var visual, out var zPhys))
         {
-            if (zPhys.LocalPosition == 0f && !zPhys.VisualZApplied)
-                continue;
+            if (_physicsQuery.TryComp(uid, out var physics) && physics.Predict)
+            {
+                visual.VisualPosition = zPhys.LocalPosition;
+                visual.VisualLevel = zPhys.CurrentZLevel;
+            }
+            else
+            {
+                if (visual.VisualLevel != zPhys.CurrentZLevel)
+                {
+                    visual.VisualPosition -= zPhys.CurrentZLevel - visual.VisualLevel;
+                    visual.VisualLevel = zPhys.CurrentZLevel;
+                }
+
+                visual.VisualPosition = CFZHeightSmoothing.Step(visual.VisualPosition, zPhys.LocalPosition, frameTime);
+            }
 
             ZVisualEntities.Add(uid);
-
-            if (zPhys.LocalPosition == 0f || !_xformQuery.TryComp(uid, out var bodyXform) || bodyXform.ChildCount == 0)
-                continue;
-
-            // Riders never step their own LocalPosition, they follow this body's height, see GetVisualLocalPosition.
-            var children = bodyXform.ChildEnumerator;
-            while (children.MoveNext(out var child))
-            {
-                if (_zPhysQuery.HasComp(child))
-                    ZVisualEntities.Add(child);
-            }
         }
 
         // Phase 1 (per render frame): strip any Z left from last frame so the animation player
@@ -132,28 +180,53 @@ internal sealed partial class CFClientZLevelsPreAnimSystem : EntitySystem
         foreach (var uid in ZVisualEntities)
         {
             if (!_zPhysQuery.TryComp(uid, out var zPhys) ||
-                !_spriteQuery.TryComp(uid, out var sprite) ||
                 !_xformQuery.TryComp(uid, out var xform))
                 continue;
 
-            var localPosition = CFClientZLevelsSystem.GetVisualLocalPosition(uid, zPhys, xform, _zPhysQuery);
-            _sprite.SetOffset((uid, sprite), zPhys.SpriteOffsetDefault);
-            _sprite.SetDrawDepth((uid, sprite), localPosition > 0 ? (int)Shared.DrawDepth.DrawDepth.OverMobs : zPhys.DrawDepthDefault);
-            zPhys.VisualZApplied = localPosition != 0f;
+            var height = CFClientZLevelsSystem.VisualHeight(uid, zPhys, xform, _zPhysQuery, _visualQuery);
+
+            if (_spriteQuery.TryComp(uid, out var sprite))
+            {
+                _sprite.SetOffset((uid, sprite), zPhys.SpriteOffsetDefault);
+                _sprite.SetDrawDepth((uid, sprite), height > 0 ? (int)Shared.DrawDepth.DrawDepth.OverMobs : zPhys.DrawDepthDefault);
+            }
+
+            zPhys.VisualZApplied = height != 0f;
+
+            // Riders follow this body's height; status effects drawn on it are offset by it.
+            var zOffset = new Vector2(0, height * CFSharedZLevelsSystem.ZLevelOffset);
+            var children = xform.ChildEnumerator;
+            while (children.MoveNext(out var child))
+            {
+                if (height != 0f && _zPhysQuery.HasComp(child) && !_visualQuery.HasComp(child))
+                    _toMark.Add(child);
+
+                if (_statusQuery.HasComp(child) && _spriteQuery.TryComp(child, out var childSprite))
+                    _sprite.SetOffset((child, childSprite), zOffset);
+            }
+
+            if (height == 0f &&
+                zPhys.LocalPosition == 0f &&
+                _visualQuery.TryComp(uid, out var visual) &&
+                visual.VisualPosition == 0f)
+            {
+                _toUnmark.Add(uid);
+            }
         }
 
-        // Set parent-synced status effect offsets to the parent's current Z value each frame — prevents accumulation.
-        var syncQuery = EntityQueryEnumerator<StatusEffectComponent, SpriteComponent, TransformComponent>();
-        while (syncQuery.MoveNext(out var uid, out _, out var sprite, out var xform))
+        foreach (var uid in _toMark)
         {
-            var parent = xform.ParentUid;
-            if (_mapGridQuery.HasComp(parent))
-                continue;
-            if (!_zPhysQuery.TryComp(parent, out var parentZPhys))
-                continue;
-            var zOffset = new Vector2(0, parentZPhys.LocalPosition * CFSharedZLevelsSystem.ZLevelOffset);
-            _sprite.SetOffset((uid, sprite), zOffset);
+            if (!_visualQuery.HasComp(uid) && _zPhysQuery.TryComp(uid, out var zPhys))
+                AddComp<CFZVisualHeightComponent>(uid).VisualLevel = zPhys.CurrentZLevel;
         }
+
+        foreach (var uid in _toUnmark)
+        {
+            RemComp<CFZVisualHeightComponent>(uid);
+        }
+
+        _toMark.Clear();
+        _toUnmark.Clear();
     }
 }
 
@@ -170,6 +243,7 @@ internal sealed partial class CFClientZLevelsPostAnimSystem : EntitySystem
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private CFClientZLevelsPreAnimSystem _preAnim = default!;
     [Dependency] private EntityQuery<CFZPhysicsComponent> _zPhysQuery = default!;
+    [Dependency] private EntityQuery<CFZVisualHeightComponent> _visualQuery = default!;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
 
@@ -193,7 +267,7 @@ internal sealed partial class CFClientZLevelsPostAnimSystem : EntitySystem
                 !_xformQuery.TryComp(uid, out var xform))
                 continue;
 
-            var localPosition = CFClientZLevelsSystem.GetVisualLocalPosition(uid, zPhys, xform, _zPhysQuery);
+            var localPosition = CFClientZLevelsSystem.VisualHeight(uid, zPhys, xform, _zPhysQuery, _visualQuery);
 
             if (localPosition == 0f)
                 continue;

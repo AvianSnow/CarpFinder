@@ -3,6 +3,7 @@
 // CarpFinder changes: CF names and namespaces, and whatever each file's comments say.
 
 using Content.Shared.CF;
+using Content.Shared.CF.ZLevels.Core;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.CCVar;
 using Content.Shared.Maps;
@@ -120,7 +121,7 @@ public sealed partial class CFClientTileVolumeSystem : EntitySystem
             {
                 var indices = origin + new Vector2i(x, y);
                 if (!_map.TryGetTileRef(grid.Owner, grid.Comp, indices, out var tileRef) ||
-                    CFZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tileDef))
+                    CFZLevelOpenings.IsOpeningTile(tileRef.Tile, _tileDef))
                 {
                     continue;
                 }
@@ -131,7 +132,7 @@ public sealed partial class CFClientTileVolumeSystem : EntitySystem
 
                 for (var dir = 0; dir < CFTileVolumeDirection.Count; dir++)
                 {
-                    if (!CFZLevelOpeningCache.IsOpeningTile(grid, indices + CFTileVolumeDirection.Offsets[dir], _map, _tileDef))
+                    if (!CFZLevelOpenings.IsOpeningTile(grid, indices + CFTileVolumeDirection.Offsets[dir], _map, _tileDef))
                         continue;
 
                     masks[dir] |= bit;

@@ -30,8 +30,6 @@ public sealed partial class CFZLevelsSystem : CFSharedZLevelsSystem
     public override void Initialize()
     {
         base.Initialize();
-
-        InitView();
     }
 
     [SubscribeLocalEvent]
@@ -76,9 +74,11 @@ public sealed partial class CFZLevelsSystem : CFSharedZLevelsSystem
         var depth = ent.Comp.MapsBelow.Count * -1;
         foreach (var mapBelow in ent.Comp.MapsBelow)
         {
+            // CarpFinder: a level that fails to load leaves its depth empty, so the levels after it keep theirs.
             if (!_mapLoader.TryLoadMap(mapBelow, out var mapEnt, out var grids))
             {
                 Log.Error($"Failed to load map for Station zNetwork at depth {depth}!");
+                depth++;
                 continue;
             }
 
@@ -94,9 +94,11 @@ public sealed partial class CFZLevelsSystem : CFSharedZLevelsSystem
         depth = 1;
         foreach (var mapAbove in ent.Comp.MapsAbove)
         {
+            // CarpFinder: a level that fails to load leaves its depth empty, so the levels after it keep theirs.
             if (!_mapLoader.TryLoadMap(mapAbove, out var mapEnt, out var grids))
             {
                 Log.Error($"Failed to load map for Station zNetwork at depth {depth}!");
+                depth++;
                 continue;
             }
 

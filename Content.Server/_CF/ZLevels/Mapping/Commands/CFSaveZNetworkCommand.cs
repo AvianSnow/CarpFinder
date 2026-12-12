@@ -96,7 +96,7 @@ public sealed partial class CFSaveZNetworkCommand : LocalizedEntityCommands
             }
 
             // CarpFinder: grids painted since the levels were combined are anchored as well. Air is left alone.
-            _settle.Settle(mapUid.Value, fillAir: false, ungrid: false);
+            _settle.Settle(mapUid, fillAir: false, ungrid: false);
 
             var savePath = new ResPath($"/ZNetworkSaves/{args[1]}/{args[1]}{depth}.yml");
             shell.WriteLine(Loc.GetString("cmd-savemap-attempt", ("mapId", mapId), ("path", savePath)));

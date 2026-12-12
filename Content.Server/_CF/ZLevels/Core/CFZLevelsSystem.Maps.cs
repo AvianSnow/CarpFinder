@@ -69,31 +69,6 @@ public sealed partial class CFZLevelsSystem
             mapComponent.Depth = depth;
             mapComponent.NetworkUid = network;
 
-            // A neighbour processed earlier in this same call already has its CFZMapComponent, so its
-            // reverse pointer is set here; a neighbour processed later will set it the other way round
-            // when its own turn comes — either order ends up with both pointers correct.
-            if (network.Comp.ZLevels.TryGetValue(depth + 1, out var aboveMapUid) && aboveMapUid is { } aboveUid)
-            {
-                mapComponent.MapAbove = aboveUid;
-
-                if (TryComp<CFZMapComponent>(aboveUid, out var aboveMapComponent))
-                {
-                    aboveMapComponent.MapBelow = mapUid;
-                    Dirty(aboveUid, aboveMapComponent);
-                }
-            }
-
-            if (network.Comp.ZLevels.TryGetValue(depth - 1, out var belowMapUid) && belowMapUid is { } belowUid)
-            {
-                mapComponent.MapBelow = belowUid;
-
-                if (TryComp<CFZMapComponent>(belowUid, out var belowMapComponent))
-                {
-                    belowMapComponent.MapAbove = mapUid;
-                    Dirty(belowUid, belowMapComponent);
-                }
-            }
-
             Dirty(mapUid, mapComponent);
             addedAny = true;
 
@@ -104,7 +79,7 @@ public sealed partial class CFZLevelsSystem
         if (!addedAny)
             return success;
 
-        RebuildSortedCache(network);
+        Dirty(network);
 
         RaiseLocalEvent(network.Owner, new CFZLevelMapNetworkUpdatedEvent(network.Owner), broadcast: true);
 
@@ -140,33 +115,14 @@ public sealed partial class CFZLevelsSystem
         if (removed.Count == 0)
             return success;
 
-        // Unlink only once every slot is cleared, otherwise removing a contiguous block of maps would
-        // leave a survivor pointing at a map that is also on its way out.
-        // A hole in the network stays a real hole: traversal stops at it instead of silently
-        // skipping over to the next occupied depth.
-        foreach (var (mapUid, depth) in removed)
+        // A hole in the network stays a real hole: traversal stops at it instead of skipping to the next depth.
+        foreach (var (mapUid, _) in removed)
         {
-            if (network.Comp.ZLevels.TryGetValue(depth + 1, out var aboveMapUid) &&
-                aboveMapUid is { } aboveUid &&
-                TryComp<CFZMapComponent>(aboveUid, out var aboveMapComponent))
-            {
-                aboveMapComponent.MapBelow = null;
-                Dirty(aboveUid, aboveMapComponent);
-            }
-
-            if (network.Comp.ZLevels.TryGetValue(depth - 1, out var belowMapUid) &&
-                belowMapUid is { } belowUid &&
-                TryComp<CFZMapComponent>(belowUid, out var belowMapComponent))
-            {
-                belowMapComponent.MapAbove = null;
-                Dirty(belowUid, belowMapComponent);
-            }
-
             if (!TerminatingOrDeleted(mapUid))
                 RemComp<CFZMapComponent>(mapUid);
         }
 
-        RebuildSortedCache(network);
+        Dirty(network);
 
         foreach (var (mapUid, depth) in removed)
         {
@@ -188,11 +144,10 @@ public sealed partial class CFZLevelsSystem
         mapUid = EntityUid.Invalid;
 
         if (!Resolve(network, ref network.Comp, false) ||
-            !network.Comp.ZLevels.TryGetValue(depth, out var uid) ||
-            uid is not { } validUid)
+            !network.Comp.ZLevels.TryGetValue(depth, out var uid))
             return false;
 
-        mapUid = validUid;
+        mapUid = uid;
         return true;
     }
 
@@ -210,60 +165,10 @@ public sealed partial class CFZLevelsSystem
 
         foreach (var (_, mapUid) in zNet.ZLevels)
         {
-            if (mapUid != null)
-                QueueDel(mapUid.Value);
+            QueueDel(mapUid);
         }
 
         QueueDel(networkUid);
-    }
-
-    /// <summary>
-    /// Rebuilds the dense depth-indexed lookup from <see cref="CFZMapNetworkComponent.ZLevels"/>.
-    /// A network holds a handful of maps, so a full rebuild on every composition change is cheap —
-    /// and it is what keeps the cache honest when maps are removed instead of only ever appended.
-    /// </summary>
-    private void RebuildSortedCache(Entity<CFZMapNetworkComponent> network)
-    {
-        var comp = network.Comp;
-        var list = comp.SortedZLevels;
-
-        list.Clear();
-
-        var min = int.MaxValue;
-        var max = int.MinValue;
-
-        foreach (var (depth, mapUid) in comp.ZLevels)
-        {
-            if (mapUid is not { } uid || !uid.IsValid())
-                continue;
-
-            if (depth < min)
-                min = depth;
-
-            if (depth > max)
-                max = depth;
-        }
-
-        // No occupied depths left — collapse to the empty state instead of keeping stale bounds.
-        if (min > max)
-        {
-            comp.SortedMin = 0;
-            comp.SortedMax = 0;
-            Dirty(network);
-            return;
-        }
-
-        for (var depth = min; depth <= max; depth++)
-        {
-            list.Add(comp.ZLevels.TryGetValue(depth, out var mapUid) && mapUid is { } uid && uid.IsValid()
-                ? uid
-                : EntityUid.Invalid);
-        }
-
-        comp.SortedMin = min;
-        comp.SortedMax = max;
-
-        Dirty(network);
     }
 }
 

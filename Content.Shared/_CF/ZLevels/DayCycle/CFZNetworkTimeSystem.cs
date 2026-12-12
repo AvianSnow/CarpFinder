@@ -31,9 +31,9 @@ public sealed partial class CFZNetworkTimeSystem : EntitySystem
         if (!Resolve(network, ref network.Comp))
             return;
 
-        foreach (var (_, map) in network.Comp.ZLevels)
+        foreach (var (_, mapUid) in network.Comp.ZLevels)
         {
-            if (map is not { } mapUid || !TryComp<LightCycleComponent>(mapUid, out var lightCycle))
+            if (!TryComp<LightCycleComponent>(mapUid, out var lightCycle))
                 continue;
 
             var elapsed = _timing.CurTime
@@ -54,9 +54,9 @@ public sealed partial class CFZNetworkTimeSystem : EntitySystem
         if (!Resolve(network, ref network.Comp))
             return;
 
-        foreach (var (_, map) in network.Comp.ZLevels)
+        foreach (var (_, mapUid) in network.Comp.ZLevels)
         {
-            if (map is not { } mapUid || !TryComp<LightCycleComponent>(mapUid, out var lightCycle))
+            if (!TryComp<LightCycleComponent>(mapUid, out var lightCycle))
                 continue;
 
             var newOffset = Wrap(lightCycle.Offset + delta, lightCycle.Duration);

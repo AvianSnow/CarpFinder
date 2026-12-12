@@ -95,96 +95,74 @@ public abstract partial class CFSharedZLevelsSystem
     }
 
     /// <summary>
-    /// Returns a list of all maps above the specified map. The closest map at the top is returned first.
+    /// CarpFinder: the lowest and highest depth that hold a map. False for a network with no maps.
+    /// </summary>
+    [PublicAPI]
+    public bool TryGetLevelBounds(Entity<CFZMapNetworkComponent?> network, out int min, out int max)
+    {
+        min = 0;
+        max = 0;
+
+        if (!Resolve(network, ref network.Comp, false) || network.Comp.ZLevels.Count == 0)
+            return false;
+
+        min = int.MaxValue;
+        max = int.MinValue;
+        foreach (var depth in network.Comp.ZLevels.Keys)
+        {
+            min = Math.Min(min, depth);
+            max = Math.Max(max, depth);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Returns every map above the specified map, the closest first, up to the first depth with no map.
     /// </summary>
     [PublicAPI]
     public List<EntityUid> GetAllMapsAbove(Entity<CFZMapComponent> entity)
     {
-        if (!_zNetworkQuery.TryComp(entity.Comp.NetworkUid, out var network) || entity.Comp.Depth >= network.SortedMax)
-            return new List<EntityUid>();
-
-        var startIndex = entity.Comp.Depth < network.SortedMin ? 0 : entity.Comp.Depth - network.SortedMin + 1;
-        var estimatedCount = network.SortedZLevels.Count - startIndex;
-        var result = new List<EntityUid>(estimatedCount);
-        var zLevels = network.SortedZLevels;
-
-        for (var i = startIndex; i < zLevels.Count; i++)
-        {
-            var uid = zLevels[i];
-            if (uid == EntityUid.Invalid)
-                continue;
-
-            if (_zMapQuery.HasComp(uid))
-                result.Add(uid);
-        }
-
+        var result = new List<EntityUid>();
+        GetAllMapsAbove(entity, result);
         return result;
     }
 
-    /// <summary>
-    /// Returns a list of all maps above the specified map. The closest map at the top is returned first.
-    /// </summary>
+    /// <inheritdoc cref="GetAllMapsAbove(Entity{CFZMapComponent})"/>
     [PublicAPI]
     public void GetAllMapsAbove(Entity<CFZMapComponent> entity, List<EntityUid> result)
     {
         result.Clear();
-
-        if (!_zNetworkQuery.TryComp(entity.Comp.NetworkUid, out var network) || entity.Comp.Depth >= network.SortedMax)
-            return;
-
-        var startIndex = entity.Comp.Depth < network.SortedMin ? 0 : entity.Comp.Depth - network.SortedMin + 1;
-        var zLevels = network.SortedZLevels;
-
-        for (var i = startIndex; i < zLevels.Count; i++)
-        {
-            var uid = zLevels[i];
-
-            if (uid.IsValid() && _zMapQuery.HasComp(uid))
-                result.Add(uid);
-        }
+        CollectMaps(entity, 1, result);
     }
 
     /// <summary>
-    /// Returns a list of all maps below the specified map. The closest map at the bottom is returned first.
+    /// Returns every map below the specified map, the closest first, down to the first depth with no map.
     /// </summary>
     [PublicAPI]
     public List<EntityUid> GetAllMapsBelow(Entity<CFZMapComponent> entity)
     {
-        if (!_zNetworkQuery.TryComp(entity.Comp.NetworkUid, out var network) || entity.Comp.Depth <= network.SortedMin)
-            return new List<EntityUid>();
-
-        var endIndex = entity.Comp.Depth - network.SortedMin;
-        var result = new List<EntityUid>(endIndex);
-        var zLevels = network.SortedZLevels;
-
-        // Iterate backwards for nearest-first ordering.
-        for (var i = endIndex - 1; i >= 0; i--)
-        {
-            var uid = zLevels[i];
-            if (uid == EntityUid.Invalid)
-                continue;
-
-            if (_zMapQuery.HasComp(uid))
-                result.Add(uid);
-        }
-
+        var result = new List<EntityUid>();
+        CollectMaps(entity, -1, result);
         return result;
+    }
+
+    private void CollectMaps(Entity<CFZMapComponent> entity, int step, List<EntityUid> result)
+    {
+        if (!_zNetworkQuery.TryComp(entity.Comp.NetworkUid, out var network))
+            return;
+
+        for (var depth = entity.Comp.Depth + step; network.ZLevels.TryGetValue(depth, out var map); depth += step)
+        {
+            if (_zMapQuery.HasComp(map))
+                result.Add(map);
+        }
     }
 
     private Entity<CFZMapComponent>? MapOffset(Entity<CFZMapComponent?> entity, int offset)
     {
         if (!Resolve(entity, ref entity.Comp, false))
             return null;
-
-        var target = offset switch
-        {
-            1 => entity.Comp.MapAbove,
-            -1 => entity.Comp.MapBelow,
-            _ => null,
-        };
-
-        if (target is not null && _zMapQuery.TryComp(target.Value, out var component))
-            return (target.Value, component);
 
         if (!_zNetworkQuery.TryComp(entity.Comp.NetworkUid, out var network))
             return null;
@@ -193,7 +171,7 @@ public abstract partial class CFSharedZLevelsSystem
             return null;
 
         return _zMapQuery.TryComp(targetId, out var comp)
-            ? (targetId.Value, comp)
+            ? (targetId, comp)
             : null;
     }
 }

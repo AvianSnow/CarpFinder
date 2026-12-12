@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.ZLevels.Core.Components;
@@ -121,11 +122,12 @@ public sealed partial class CFHelmControls : BoxContainer
         }
         else if (_entities.TryGetComponent(map, out CFZMapComponent? level) &&
                  _entities.TryGetComponent(level.NetworkUid, out CFZMapNetworkComponent? network) &&
-                 network.SortedZLevels.Count > 0)
+                 network.ZLevels.Count > 0)
         {
+            var lowest = network.ZLevels.Keys.Min();
             LevelLabel.Text = Loc.GetString("cf-helm-level",
-                ("level", level.Depth - network.SortedMin + 1),
-                ("levels", network.SortedZLevels.Count));
+                ("level", level.Depth - lowest + 1),
+                ("levels", network.ZLevels.Keys.Max() - lowest + 1));
         }
         else
         {

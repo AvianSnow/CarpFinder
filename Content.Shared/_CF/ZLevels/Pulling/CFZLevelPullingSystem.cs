@@ -7,8 +7,11 @@ using Robust.Shared.Analyzers;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.ActionBlocker;
+using Content.Shared.CF.Combat;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.CF.ZLevels.Pulling;
@@ -19,6 +22,8 @@ public sealed partial class CFZLevelPullingSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private CFConditionSystem _conditions = default!;
 
     private EntityQuery<CFZLevelPullingTransitionComponent> _transitionQuery;
     private EntityQuery<CFZPhysicsComponent> _zPhysicsQuery;
@@ -53,20 +58,14 @@ public sealed partial class CFZLevelPullingSystem : EntitySystem
                 continue;
             }
 
-            // Move entity towards target position (saved position of puller at transition start)
-            var currentPos = _transform.GetWorldPosition(uid);
-            var direction = (comp.TargetPosition - currentPos).Normalized();
-            var distance = (comp.TargetPosition - currentPos).Length();
-            var moveDistance = comp.TransitionSpeed * frameTime;
-
-            if (moveDistance >= distance)
-            {
-                _transform.SetWorldPosition(uid, comp.TargetPosition);
-            }
-            else
-            {
-                _transform.SetWorldPosition(uid, currentPos + direction * moveDistance);
-            }
+            // Walked towards where the puller crossed, by physics, so a wall in the way stops it: it used to be
+            // set along a straight line, through anything (CarpFinder).
+            var offset = comp.TargetPosition - _transform.GetWorldPosition(uid);
+            var distance = offset.Length();
+            var velocity = distance < 0.05f
+                ? Vector2.Zero
+                : offset / distance * MathF.Min(comp.TransitionSpeed, distance / MathF.Max(frameTime, 0.001f));
+            _physics.SetLinearVelocity(uid, velocity);
         }
     }
 
@@ -89,10 +88,14 @@ public sealed partial class CFZLevelPullingSystem : EntitySystem
         transComp.TargetPuller = ent;
         transComp.StartPosition = _transform.GetWorldPosition(pulledEntity);
         transComp.TargetPosition = pullerPos;  // Save puller's position at the moment of transition
-        transComp.TargetZLevel = args.CurrentZLevel + args.Offset;
+        // The event already holds the level being moved to: adding the offset again aimed one level too far, and
+        // the pull only came back if the walk timed out on the right map (CarpFinder).
+        transComp.TargetZLevel = args.CurrentZLevel;
+        transComp.WasGrabbed = _conditions.IsGrabbing(ent, pulledEntity);
 
         var distance = Vector2.Distance(transComp.StartPosition, transComp.TargetPosition);
-        var duration = TimeSpan.FromSeconds(distance / transComp.TransitionSpeed);
+        // Room to spare: a walk by physics can be slowed, where the old straight line never was.
+        var duration = TimeSpan.FromSeconds(distance / transComp.TransitionSpeed * 2f + 0.5f);
         transComp.NextTransition = _timing.CurTime + duration;
 
         Dirty(pulledEntity, transComp);
@@ -129,28 +132,24 @@ public sealed partial class CFZLevelPullingSystem : EntitySystem
     /// </summary>
     private void TryResumePulling(EntityUid uid, CFZLevelPullingTransitionComponent comp)
     {
-        // Check if puller still exists
-        if (!Exists(comp.TargetPuller))
+        // A mob with no player has no friction, so the walk would carry on forever.
+        if (TryComp<PhysicsComponent>(uid, out var body))
+            _physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
+
+        var puller = comp.TargetPuller;
+        if (puller is not { } p
+            || !Exists(p)
+            || Transform(uid).MapUid != Transform(p).MapUid
+            || !_actionBlocker.CanInteract(p, uid))
         {
             RemComp<CFZLevelPullingTransitionComponent>(uid);
             return;
         }
 
-        // Check if both entities are on the same map
-        if (Transform(uid).MapUid != Transform(comp.TargetPuller.Value).MapUid)
-        {
-            RemComp<CFZLevelPullingTransitionComponent>(uid);
-            return;
-        }
+        // The component is still on: the Grapple roll steps aside for a pull carried across a level.
+        if (_pulling.TryStartPull(p, uid) && comp.WasGrabbed)
+            _conditions.ApplyGrabbed(uid, p);
 
-        if (!_actionBlocker.CanInteract(comp.TargetPuller.Value, uid))
-        {
-            RemComp<CFZLevelPullingTransitionComponent>(uid);
-            return;
-        }
-
-        // Try to resume pulling from the puller
-        _pulling.TryStartPull(comp.TargetPuller.Value, uid);
         RemComp<CFZLevelPullingTransitionComponent>(uid);
     }
 }

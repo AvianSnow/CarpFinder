@@ -47,6 +47,12 @@ public sealed partial class CFZLevelPullingTransitionComponent : Component
     public TimeSpan? NextTransition;
 
     /// <summary>
+    /// The puller held this creature in a grab as it left, so the resumed pull is the same hold, with no new roll.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool WasGrabbed;
+
+    /// <summary>
     /// How fast the entity moves during z-level transition (units per second).
     /// </summary>
     [DataField]

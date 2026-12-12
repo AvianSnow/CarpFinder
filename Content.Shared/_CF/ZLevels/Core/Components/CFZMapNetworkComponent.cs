@@ -14,8 +14,11 @@ namespace Content.Shared.CF.ZLevels.Core.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CFZMapNetworkComponent : Component
 {
+    /// <summary>
+    /// CarpFinder: the one record of which map is at which depth. A depth with no map is a hole; nothing skips it.
+    /// </summary>
     [ViewVariables, AutoNetworkedField]
-    public readonly Dictionary<int, EntityUid?> ZLevels = new();
+    public readonly Dictionary<int, EntityUid> ZLevels = new();
 
     /// <summary>
     /// Shared components for all zLevels maps
@@ -24,17 +27,8 @@ public sealed partial class CFZMapNetworkComponent : Component
     public ComponentRegistry Components = new();
 
     /// <remarks>
-    /// Reversed version of <see cref="ZLevels"/>
+    /// Reversed version of <see cref="ZLevels"/>, written only where <see cref="ZLevels"/> is.
     /// </remarks>
     [ViewVariables, AutoNetworkedField]
     public readonly Dictionary<EntityUid, int> ZLevelByEntity = new();
-
-    [ViewVariables, AutoNetworkedField]
-    public readonly List<EntityUid> SortedZLevels = new();
-
-    [ViewVariables, AutoNetworkedField]
-    public int SortedMin = 0;
-
-    [ViewVariables, AutoNetworkedField]
-    public int SortedMax = 0;
 }

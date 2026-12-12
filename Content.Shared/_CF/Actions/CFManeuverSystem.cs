@@ -25,6 +25,8 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
+using Content.Shared.CF.ZLevels.Pulling;
+
 namespace Content.Shared.CF.Actions;
 
 public enum CFManeuver : byte
@@ -211,6 +213,10 @@ public sealed partial class CFManeuverSystem : EntitySystem
     {
         var user = args.PullerUid;
         if (args.PulledUid != ent.Owner || !HasStats(user) || !_mobState.IsAlive(ent, ent.Comp) || !_factions.CanHarm(user, ent))
+            return;
+
+        // CarpFinder: a pull carried across a level is not a new Grapple (CFZLevelPullingSystem keeps the hold).
+        if (TryComp<CFZLevelPullingTransitionComponent>(ent, out var carried) && carried.TargetPuller == user)
             return;
 
         // The client waits for the server to start the pull.

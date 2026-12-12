@@ -62,6 +62,13 @@ public sealed class CFZLevelViewTest : GameTest
             SEntMan.TryGetComponent(eye, out TransformComponent xform) && xform.MapUid == map);
     }
 
+    /// <summary>Whether something has a hard fixture, so a body cannot stand where it is.</summary>
+    private bool Solid(EntityUid uid)
+    {
+        return SEntMan.TryGetComponent(uid, out Robust.Shared.Physics.FixturesComponent fixtures) &&
+               fixtures.Fixtures.Values.Any(f => f.Hard);
+    }
+
     /// <summary>Whether the client has the server's entity, somewhere other than nullspace.</summary>
     private bool ClientSees(EntityUid serverUid)
     {
@@ -116,6 +123,241 @@ public sealed class CFZLevelViewTest : GameTest
         await Client.WaitAssertion(() =>
         {
             Assert.That(ClientSees(thing), "What stands on the level below reaches the client.");
+        });
+    }
+
+    /// <summary>The player's eye on that map, or null.</summary>
+    private EntityUid? EyeFor(EntityUid map)
+    {
+        foreach (var eye in Pair.Player!.ViewSubscriptions)
+        {
+            if (SEntMan.TryGetComponent(eye, out TransformComponent xform) && xform.MapUid == map)
+                return eye;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Changing level keeps every eye still wanted: the eye on the bottom level is the same one after a step down
+    /// from the top, and only the level just left gets a new eye.
+    /// </summary>
+    [Test]
+    public async Task ChangingLevelKeepsTheEyesItCanReuse()
+    {
+        (EntityUid Map, Entity<MapGridComponent> Grid) bottom = default, middle = default, top = default;
+        EntityUid hero = default;
+        EntityUid? bottomEye = null;
+
+        await Server.WaitPost(() =>
+        {
+            bottom = Level();
+            middle = Level();
+            top = Level();
+            var network = Levels.CreateMapNetwork();
+            Assert.That(Levels.TryAddMapsIntoNetwork(network,
+                new Dictionary<EntityUid, int> { { bottom.Map, 0 }, { middle.Map, 1 }, { top.Map, 2 } }));
+
+            hero = SEntMan.SpawnAtPosition("MobHuman", Maps.GridTileToLocal(top.Grid, top.Grid.Comp, Vector2i.Zero));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            bottomEye = EyeFor(bottom.Map);
+            Assert.That(bottomEye, Is.Not.Null, "From the top level the player has an eye on the bottom one.");
+            Assert.That(EyeFor(top.Map), Is.Null, "No eye on the level the player stands on.");
+            Assert.That(Levels.TryMove(hero, -1), "The hero moves down a level.");
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(EyeFor(bottom.Map), Is.EqualTo(bottomEye), "The bottom level's eye is kept.");
+            Assert.That(EyeFor(top.Map), Is.Not.Null, "The level just left now has an eye.");
+            Assert.That(EyeFor(middle.Map), Is.Null, "No eye on the level the player stands on.");
+        });
+    }
+
+    /// <summary>
+    /// The client simulates only its own body: a crate dropped through a hole is never marked awake there, so the
+    /// client's physics step never walks it.
+    /// </summary>
+    [Test]
+    public async Task TheClientWakesNoBodyItDoesNotPredict()
+    {
+        (EntityUid Map, Entity<MapGridComponent> Grid) low = default, high = default;
+        EntityUid crate = default;
+
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            high = Level();
+            Combine(low.Map, high.Map);
+            var hero = SEntMan.SpawnAtPosition("MobHuman", Maps.GridTileToLocal(low.Grid, low.Grid.Comp, new Vector2i(-2, -2)));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+            Maps.SetTile(high.Grid.Owner, high.Grid.Comp, new Vector2i(2, 2), Tile.Empty);
+            crate = SEntMan.SpawnAtPosition("CFSmallWoodenCrate", Maps.GridTileToLocal(high.Grid, high.Grid.Comp, new Vector2i(2, 2)));
+        });
+
+        var everAwake = false;
+        for (var t = 0; t < 60; t++)
+        {
+            await Pair.RunTicksSync(1);
+            await Client.WaitPost(() =>
+            {
+                if (CEntMan.TryGetEntity(SEntMan.GetNetEntity(crate), out var local) &&
+                    CEntMan.HasComponent<CFZActiveComponent>(local.Value))
+                    everAwake = true;
+            });
+        }
+
+        Assert.That(everAwake, Is.False, "The server alone steps a body the client does not predict.");
+    }
+
+    /// <summary>
+    /// The player's own body, resting and asleep on the client, wakes there when the server launches it, so its
+    /// height is predicted again and not drawn from raw states.
+    /// </summary>
+    [Test]
+    public async Task TheClientWakesItsOwnBodyWhenTheServerLaunchesIt()
+    {
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            var low = Level();
+            var high = Level();
+            Combine(low.Map, high.Map);
+            hero = SEntMan.SpawnAtPosition("MobHuman", Maps.GridTileToLocal(low.Grid, low.Grid.Comp, Vector2i.Zero));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+        });
+
+        await Pair.RunTicksSync(150);
+
+        EntityUid local = default;
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(CEntMan.TryGetEntity(SEntMan.GetNetEntity(hero), out var found));
+            local = found!.Value;
+            Assert.That(CEntMan.HasComponent<CFZActiveComponent>(local), Is.False, "At rest the body sleeps.");
+        });
+
+        await Server.WaitPost(() => SEntMan.System<Content.Shared.CF.ZLevels.Core.EntitySystems.CFSharedZLevelsSystem>()
+            .SetZVelocity(hero, 3f));
+
+        var woke = false;
+        for (var t = 0; t < 10 && !woke; t++)
+        {
+            await Pair.RunTicksSync(1);
+            await Client.WaitPost(() => woke = CEntMan.HasComponent<CFZActiveComponent>(local));
+        }
+
+        Assert.That(woke, "Launched by the server, the body is awake on the client again.");
+    }
+
+    /// <summary>
+    /// With prediction off the client still steps no body it does not predict: a crate held in mid-air on the client
+    /// stays where the server last put it.
+    /// </summary>
+    [Test]
+    public async Task OutsidePredictionTheClientStepsNothing()
+    {
+        (EntityUid Map, Entity<MapGridComponent> Grid) low = default, high = default;
+        EntityUid crate = default;
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            high = Level();
+            Combine(low.Map, high.Map);
+            var hero = SEntMan.SpawnAtPosition("MobHuman", Maps.GridTileToLocal(low.Grid, low.Grid.Comp, new Vector2i(-2, -2)));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+            crate = SEntMan.SpawnAtPosition("CFSmallWoodenCrate", Maps.GridTileToLocal(low.Grid, low.Grid.Comp, new Vector2i(2, 2)));
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(CEntMan.TryGetEntity(SEntMan.GetNetEntity(crate), out var found));
+            var local = found!.Value;
+            var z = CEntMan.GetComponent<CFZPhysicsComponent>(local);
+            z.LocalPosition = 0.5f;
+            CEntMan.EnsureComponent<CFZActiveComponent>(local);
+            var zLevels = CEntMan.System<Content.Shared.CF.ZLevels.Core.EntitySystems.CFSharedZLevelsSystem>();
+            for (var i = 0; i < 10; i++)
+            {
+                zLevels.StepBodies(prediction: false, 1f / 30f);
+            }
+
+            Assert.That(z.LocalPosition, Is.EqualTo(0.5f), "The client did not move a body it does not predict.");
+        });
+    }
+
+    /// <summary>
+    /// The client draws another body's height eased, and only while it is off its floor: a crate that falls a level
+    /// is marked on the client as it falls and unmarked once it has landed.
+    /// </summary>
+    [Test]
+    public async Task TheClientDrawsAFallingBodyAndForgetsItOnceLanded()
+    {
+        (EntityUid Map, Entity<MapGridComponent> Grid) low = default, high = default;
+        EntityUid crate = default;
+
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            high = Level();
+            Combine(low.Map, high.Map);
+
+            var hero = SEntMan.SpawnAtPosition("MobHuman", Maps.GridTileToLocal(low.Grid, low.Grid.Comp, Vector2i.Zero));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitPost(() =>
+        {
+            Maps.SetTile(high.Grid.Owner, high.Grid.Comp, new Vector2i(2, 2), Tile.Empty);
+            crate = SEntMan.SpawnAtPosition("CFSmallWoodenCrate", Maps.GridTileToLocal(high.Grid, high.Grid.Comp, new Vector2i(2, 2)));
+        });
+
+        var marked = false;
+        for (var i = 0; i < 60 && !marked; i++)
+        {
+            await Pair.RunTicksSync(1);
+            await Client.WaitPost(() =>
+            {
+                if (CEntMan.TryGetEntity(SEntMan.GetNetEntity(crate), out var local))
+                    marked |= CEntMan.HasComponent<Content.Client.CF.ZLevels.Core.CFZVisualHeightComponent>(local);
+            });
+        }
+
+        await Pair.RunTicksSync(90);
+
+        // A headless test client renders no frames, so half a second of them is run here: the drawn height eases
+        // down to the floor, and a settled body is let go.
+        await Client.WaitPost(() =>
+        {
+            for (var i = 0; i < 30; i++)
+            {
+                CEntMan.FrameUpdate(1f / 60f);
+            }
+        });
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(crate).MapUid, Is.EqualTo(low.Map), "The crate fell.");
+        });
+
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(marked, "While it fell the client drew its height.");
+            Assert.That(CEntMan.TryGetEntity(SEntMan.GetNetEntity(crate), out var local));
+            Assert.That(CEntMan.HasComponent<Content.Client.CF.ZLevels.Core.CFZVisualHeightComponent>(local!.Value), Is.False,
+                "Landed, it is no longer visited every frame.");
         });
     }
 
@@ -179,18 +421,25 @@ public sealed class CFZLevelViewTest : GameTest
             // A floor tile of the upper level with island floor under it.
             var islandGrid = SEntMan.GetComponent<MapGridComponent>(island);
             EntityCoordinates? spot = null;
+            int upperGrids = 0, upperTiles = 0, overIsland = 0;
             var grids = SEntMan.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
             while (spot == null && grids.MoveNext(out var gridUid, out var grid, out var xform))
             {
                 if (xform.MapUid != upper)
                     continue;
 
+                upperGrids++;
                 var tiles = Maps.GetAllTiles(gridUid, grid);
                 while (tiles.MoveNext(out var tile))
                 {
+                    upperTiles++;
                     var world = Maps.GridTileToWorldPos(gridUid, grid, tile.Value.GridIndices);
-                    if (!Maps.GetTileRef(island, islandGrid, Maps.WorldToTile(island, islandGrid, world)).Tile.IsEmpty &&
-                        !Maps.GetAnchoredEntities(gridUid, grid, tile.Value.GridIndices).Any())
+                    var under = !Maps.GetTileRef(island, islandGrid, Maps.WorldToTile(island, islandGrid, world)).Tile.IsEmpty;
+                    if (under)
+                        overIsland++;
+
+                    // A roof or a carpet is anchored there too, and stops nobody: only something solid rules it out.
+                    if (under && !Maps.GetAnchoredEntities(gridUid, grid, tile.Value.GridIndices).Any(Solid))
                     {
                         spot = Maps.GridTileToLocal(gridUid, grid, tile.Value.GridIndices);
                         break;
@@ -198,7 +447,8 @@ public sealed class CFZLevelViewTest : GameTest
                 }
             }
 
-            Assert.That(spot, Is.Not.Null, "The upper floor lies over the island somewhere.");
+            Assert.That(spot, Is.Not.Null,
+                $"The upper floor lies over the island somewhere: {upperGrids} grids, {upperTiles} tiles, {overIsland} over island floor.");
             var hero = SEntMan.SpawnAtPosition("MobHuman", spot!.Value);
             Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
 

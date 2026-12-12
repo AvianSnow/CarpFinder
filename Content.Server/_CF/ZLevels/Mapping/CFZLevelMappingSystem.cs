@@ -24,7 +24,7 @@ public sealed partial class CFZLevelMappingSystem : EntitySystem
             var hasInitializedMaps = false;
             foreach (var existingMapUid in args.Network.Comp.ZLevels.Values)
             {
-                if (existingMapUid.HasValue && _map.IsInitialized(existingMapUid.Value))
+                if (_map.IsInitialized(existingMapUid))
                 {
                     hasInitializedMaps = true;
                     break;

@@ -12,7 +12,6 @@ public abstract partial class CFSharedZLevelsSystem
 
     public const float ZGravityForce = 9.8f;
     private const float ZVelocityLimit = 20.0f;
-    private const int MaxStepsPerFrame = 10;
 
     /// <summary>
     /// The minimum speed required to trigger LandEvent events.

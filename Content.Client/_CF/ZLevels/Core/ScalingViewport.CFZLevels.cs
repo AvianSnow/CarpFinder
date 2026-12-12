@@ -6,7 +6,6 @@ using System.Numerics;
 using Content.Client.CF.ZLevels.Core;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
-using Content.Shared.Maps;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Graphics;
@@ -19,11 +18,9 @@ public sealed partial class ScalingViewport
 {
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private ITileDefinitionManager _tile = default!;
     [Dependency] private IOverlayManager _overlayManager = default!;
 
     private CFClientZLevelsSystem? _zLevels;
-    private SharedMapSystem? _mapSystem;
 
     private EntityQuery<TransformComponent>? _xformQuery;
     private EntityQuery<MapComponent>? _mapQuery;
@@ -31,61 +28,27 @@ public sealed partial class ScalingViewport
     private IEye? _fallbackEye;
 
     /// <summary>
-    /// We are looking for at least one empty tile on the screen.
-    /// This is used to ensure that it makes sense to draw the z-planes and that they are visible.
+    /// Whether anything on screen can be seen through to the level under that one, so it is worth drawing.
+    /// CarpFinder: asks every grid in view (<see cref="CFSharedZLevelsSystem.HasOpeningInView"/>), with no allocation.
     /// </summary>
     public bool TryFindEmptyTiles(EntityUid mapUid)
     {
-        if (_xformQuery is null || !_xformQuery.Value.TryComp(mapUid, out var xform))
+        if (_zLevels is null)
             return true;
 
         var drawBox = GetDrawBox();
-        var mapId = xform.MapID;
+        var a = _eyeManager.ScreenToMap(drawBox.BottomLeft).Position;
+        var b = _eyeManager.ScreenToMap(drawBox.BottomRight).Position;
+        var c = _eyeManager.ScreenToMap(drawBox.TopLeft).Position;
+        var d = _eyeManager.ScreenToMap(drawBox.TopRight).Position;
 
-        var corners = new[]
-        {
-            _eyeManager.ScreenToMap(drawBox.BottomLeft).Position,
-            _eyeManager.ScreenToMap(drawBox.BottomRight).Position,
-            _eyeManager.ScreenToMap(drawBox.TopLeft).Position,
-            _eyeManager.ScreenToMap(drawBox.TopRight).Position
-        };
+        var view = new Box2(
+            MathF.Min(MathF.Min(a.X, b.X), MathF.Min(c.X, d.X)),
+            MathF.Min(MathF.Min(a.Y, b.Y), MathF.Min(c.Y, d.Y)),
+            MathF.Max(MathF.Max(a.X, b.X), MathF.Max(c.X, d.X)),
+            MathF.Max(MathF.Max(a.Y, b.Y), MathF.Max(c.Y, d.Y)));
 
-        float minX = float.MaxValue, minY = float.MaxValue;
-        float maxX = float.MinValue, maxY = float.MinValue;
-
-        foreach (var c in corners)
-        {
-            if (c.X < minX)
-                minX = c.X;
-            if (c.Y < minY)
-                minY = c.Y;
-            if (c.X > maxX)
-                maxX = c.X;
-            if (c.Y > maxY)
-                maxY = c.Y;
-        }
-
-        var mapCoordsBottomLeft = new MapCoordinates(new Vector2(minX, minY), mapId);
-        var mapCoordsTopRight = new MapCoordinates(new Vector2(maxX, maxY), mapId);
-
-        if (_mapSystem is null || !_mapSystem.TryFindGridAt(mapUid, mapCoordsBottomLeft.Position, out var gridUid, out var grid))
-            return true;
-
-        var tileBottomLeft = _mapSystem.TileIndicesFor(gridUid, grid, mapCoordsBottomLeft);
-        var tileTopRight = _mapSystem.TileIndicesFor(gridUid, grid, mapCoordsTopRight);
-
-        for (var x = tileBottomLeft.X - 1; x <= tileTopRight.X + 1; x++)
-        {
-            for (var y = tileBottomLeft.Y - 1; y <= tileTopRight.Y + 1; y++)
-            {
-                var tile = _mapSystem.GetTileRef(gridUid, grid, new Vector2i(x, y));
-                var tileDef = (ContentTileDefinition)_tile[tile.Tile.TypeId];
-                if (tileDef.Transparent || tile.Tile.IsEmpty)
-                    return true;
-            }
-        }
-
-        return false;
+        return _zLevels.HasOpeningInView(mapUid, view);
     }
 
     private void RenderZLevels(IClydeViewport viewport)
@@ -101,7 +64,6 @@ public sealed partial class ScalingViewport
 
         // Cache systems and components
         _zLevels ??= _entityManager.System<CFClientZLevelsSystem>();
-        _mapSystem ??= _entityManager.System<SharedMapSystem>();
 
         if (_player.LocalEntity is null)
             return;

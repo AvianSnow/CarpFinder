@@ -10,6 +10,7 @@ using Content.Shared.Maps;
 using Content.Shared.Toggleable;
 using JetBrains.Annotations;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.ZLevels.Core.EntitySystems;
@@ -138,117 +139,63 @@ public abstract partial class CFSharedZLevelsSystem
         return !((ContentTileDefinition)TilDefMan[tileRef.Tile.TypeId]).Transparent;
     }
 
-    public bool TryFindZShotOpening(
-        EntityUid sourceMap,
-        EntityUid targetMap,
-        int offset,
-        Vector2 from,
-        Vector2 to,
-        out Vector2 opening,
-        bool preferOpeningAwayFromSource = false,
-        float maxSourceDistanceFromOpeningEdgeTiles = float.PositiveInfinity)
+    private List<Entity<MapGridComponent>> _viewGrids = new();
+    private readonly List<Matrix3x2> _viewGridInverse = new();
+
+    /// <summary>
+    /// CarpFinder: whether anything in that world box of a level can be seen through to the levels under it, a tile
+    /// beyond each edge included. Each spot is looked at across every grid in view: it is open when no grid has floor
+    /// there, or one has a transparent tile. It replaced a search of the one grid under the box's corner, which
+    /// missed openings on any other grid and took another grid's floor for open sky. It allocates nothing.
+    /// </summary>
+    public bool HasOpeningInView(EntityUid map, Box2 worldAabb)
     {
-        opening = default;
-        if (offset == 0)
-            return false;
-
-        var openingMap = offset < 0 ? sourceMap : targetMap;
-        if (!_gridQuery.TryComp(openingMap, out var grid))
-            return false;
-
-        var sourceTile = preferOpeningAwayFromSource
-            ? _map.WorldToTile(openingMap, grid, from)
-            : default;
-
-        var fallbackOpening = Vector2.Zero;
-        var hasFallbackOpening = false;
-
-        var maxSourceDistanceFromOpeningCenter = float.IsPositiveInfinity(maxSourceDistanceFromOpeningEdgeTiles)
-            ? float.PositiveInfinity
-            : grid.TileSize * (0.5f + Math.Max(0f, maxSourceDistanceFromOpeningEdgeTiles));
-
-        var maxSourceDistanceSquared = maxSourceDistanceFromOpeningCenter * maxSourceDistanceFromOpeningCenter;
-        var selectedOpening = Vector2.Zero;
-
-        var localFrom = _map.WorldToLocal(openingMap, grid, from) / grid.TileSize;
-        var localTo = _map.WorldToLocal(openingMap, grid, to) / grid.TileSize;
-
-        var localDelta = localTo - localFrom;
-
-        var currentTile = new Vector2i((int) MathF.Floor(localFrom.X), (int) MathF.Floor(localFrom.Y));
-        var endTile = new Vector2i((int) MathF.Floor(localTo.X), (int) MathF.Floor(localTo.Y));
-
-        var stepX = Math.Sign(localDelta.X);
-        var stepY = Math.Sign(localDelta.Y);
-
-        var tDeltaX = stepX == 0 ? float.PositiveInfinity : MathF.Abs(1f / localDelta.X);
-        var tDeltaY = stepY == 0 ? float.PositiveInfinity : MathF.Abs(1f / localDelta.Y);
-
-        var nextBoundaryX = stepX > 0 ? currentTile.X + 1f : currentTile.X;
-        var nextBoundaryY = stepY > 0 ? currentTile.Y + 1f : currentTile.Y;
-
-        var tMaxX = stepX == 0 ? float.PositiveInfinity : (nextBoundaryX - localFrom.X) / localDelta.X;
-        var tMaxY = stepY == 0 ? float.PositiveInfinity : (nextBoundaryY - localFrom.Y) / localDelta.Y;
-
-        while (true)
-        {
-            if (TryUseOpeningTile(currentTile))
-            {
-                opening = selectedOpening;
-                return true;
-            }
-
-            if (currentTile == endTile)
-                break;
-
-            if (tMaxX < tMaxY)
-            {
-                currentTile += new Vector2i(stepX, 0);
-                tMaxX += tDeltaX;
-                continue;
-            }
-
-            if (tMaxY < tMaxX)
-            {
-                currentTile += new Vector2i(0, stepY);
-                tMaxY += tDeltaY;
-                continue;
-            }
-
-            currentTile += new Vector2i(stepX, stepY);
-            tMaxX += tDeltaX;
-            tMaxY += tDeltaY;
-        }
-
-        if (!hasFallbackOpening)
-            return false;
-
-        opening = fallbackOpening;
-        return true;
-
-        bool TryUseOpeningTile(Vector2i tile)
-        {
-            if (_map.TryGetTileRef(openingMap, grid, tile, out var tileRef) && !CFZLevelOpeningCache.IsOpeningTile(tileRef.Tile, TilDefMan))
-                return false;
-
-            var openingCenter = _map.ToCenterCoordinates(openingMap, tile, grid).Position;
-            if (Vector2.DistanceSquared(from, openingCenter) > maxSourceDistanceSquared)
-                return false;
-
-            if (preferOpeningAwayFromSource && tile == sourceTile)
-            {
-                if (hasFallbackOpening)
-                    return false;
-
-                fallbackOpening = openingCenter;
-                hasFallbackOpening = true;
-
-                return false;
-            }
-
-            selectedOpening = openingCenter;
+        var view = worldAabb.Enlarged(1f);
+        _viewGrids.Clear();
+        _map.FindGridsIntersecting(map, view, ref _viewGrids, approx: true, includeMap: true);
+        if (_viewGrids.Count == 0)
             return true;
+
+        _viewGridInverse.Clear();
+        foreach (var grid in _viewGrids)
+        {
+            _viewGridInverse.Add(_transform.GetInvWorldMatrix(grid.Owner));
         }
+
+        var minX = (int) MathF.Floor(view.Left);
+        var minY = (int) MathF.Floor(view.Bottom);
+        var maxX = (int) MathF.Floor(view.Right);
+        var maxY = (int) MathF.Floor(view.Top);
+
+        for (var x = minX; x <= maxX; x++)
+        {
+            for (var y = minY; y <= maxY; y++)
+            {
+                var spot = new Vector2(x + 0.5f, y + 0.5f);
+                var covered = false;
+                for (var i = 0; i < _viewGrids.Count; i++)
+                {
+                    var grid = _viewGrids[i];
+                    var local = Vector2.Transform(spot, _viewGridInverse[i]);
+                    var indices = new Vector2i(
+                        (int) MathF.Floor(local.X / grid.Comp.TileSize),
+                        (int) MathF.Floor(local.Y / grid.Comp.TileSize));
+
+                    if (!_map.TryGetTileRef(grid.Owner, grid.Comp, indices, out var tileRef) || tileRef.Tile.IsEmpty)
+                        continue;
+
+                    if (CFZLevelOpenings.IsOpeningTile(tileRef.Tile, TilDefMan))
+                        return true;
+
+                    covered = true;
+                }
+
+                if (!covered)
+                    return true;
+            }
+        }
+
+        return false;
     }
 }
 

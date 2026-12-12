@@ -8,14 +8,6 @@ namespace Content.Shared.CF;
 /// </summary>
 public sealed partial class CFCVars
 {
-    /// <summary>How many times a second vertical physics steps. Positions between levels are integrated at this rate.</summary>
-    public static readonly CVarDef<int> ZLevelsPhysicsTickRate =
-        CVarDef.Create("cf.zlevels.physics_tick_rate", 60, CVar.ARCHIVE);
-
-    /// <summary>Whether the client simulates vertical physics itself, for prediction.</summary>
-    public static readonly CVarDef<bool> ZLevelsPhysicsClientSimulation =
-        CVarDef.Create("cf.zlevels.physics_client_simulation", true, CVar.ARCHIVE | CVar.CLIENT);
-
     /// <summary>Draws a lip under tile edges bordering an opening into the level below, giving floors visual thickness.</summary>
     public static readonly CVarDef<bool> ZLevelsRenderingTileVolume =
         CVarDef.Create("cf.zlevels.rendering_tile_volume", true, CVar.ARCHIVE | CVar.CLIENTONLY);

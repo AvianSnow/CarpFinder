@@ -23,7 +23,6 @@ public abstract partial class CFSharedZLevelsSystem : EntitySystem
 {
     [Dependency] private INetManager _net = null!;
     [Dependency] private IGameTiming _timing = null!;
-    [Dependency] private IConfigurationManager _config = null!;
 
     [Dependency] private SharedPhysicsSystem _physicsSystem = null!;
     [Dependency] private SharedTransformSystem _transform = null!;
@@ -40,17 +39,23 @@ public abstract partial class CFSharedZLevelsSystem : EntitySystem
     [Dependency] private EntityQuery<TransformComponent> _transformQuery = default!;
 
     [Dependency] private EntityQuery<CFZMapComponent> _zMapQuery = default!;
+    [Dependency] private EntityQuery<CFZActiveComponent> _activeQuery = default!;
     [Dependency] private EntityQuery<CFZMapNetworkComponent> _zNetworkQuery = default!;
     [Dependency] private EntityQuery<CFZLevelHighGroundComponent> _zHighGroundQuery = default!;
 
-    private bool _clientSimulation;
-    private TimeSpan _fixedTimestep;
-
-    public override void Initialize()
+    /// <summary>
+    /// CarpFinder: whether this side steps the body's vertical physics. The server steps every body; the client only
+    /// the ones it predicts (its own), and takes everyone else's height from the server.
+    /// </summary>
+    protected bool Simulated(EntityUid uid)
     {
-        base.Initialize();
+        return _net.IsServer || _physicsQuery.TryComp(uid, out var physics) && physics.Predict;
+    }
 
-        _config.OnValueChanged(CFCVars.ZLevelsPhysicsClientSimulation, i => _clientSimulation = i, true);
-        _config.OnValueChanged(CFCVars.ZLevelsPhysicsTickRate, i => _fixedTimestep = TimeSpan.FromSeconds(1d / i), true);
+    /// <summary>
+    /// CarpFinder: called after each body's step on the side that stepped it. The client marks it for drawing.
+    /// </summary>
+    protected virtual void OnHeightStepped(Entity<CFZPhysicsComponent> ent)
+    {
     }
 }
