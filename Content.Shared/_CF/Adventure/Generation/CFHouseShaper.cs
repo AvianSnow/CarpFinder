@@ -87,8 +87,17 @@ public static partial class CFHouseShaper
         /// <summary>From a plan: the open tiles a stair or ladder from below comes through.</summary>
         public readonly HashSet<Vector2i> Holes = new();
 
-        /// <summary>From a plan: the ground floor's holes down to a basement, laid as floor until basements are built.</summary>
+        /// <summary>
+        /// From a plan: the ground floor's holes down to its basement. They are laid as floor with the rest, and dug
+        /// open when the basement is (<see cref="Basements"/>); where it is not, they stay floor.
+        /// </summary>
         public readonly HashSet<Vector2i> CellarHoles = new();
+
+        /// <summary>From a plan, where the village is raised: the basement it draws, one level below the ground.</summary>
+        public Building? DrawnBasement;
+
+        /// <summary>Its basement, drawn or dug, once it is laid on the level below the ground.</summary>
+        public Building? Basement;
 
         public readonly List<CFPlanFurniture> Furniture = new();
         public readonly List<CFHouseStair> PlanStairs = new();
@@ -136,6 +145,9 @@ public static partial class CFHouseShaper
         IReadOnlyDictionary<string, CFBuildingPlanEntry>? plans = null)
     {
         var random = new System.Random(seed);
+
+        // Basements roll on a stream of their own, so the rest of a village comes out as it did before it had any.
+        var cellars = new System.Random(seed * 31 + 7919);
         var book = new PlanBook(plans, raise);
         shape.WallIn = false;
         shape.Ground = gen.Ground;
@@ -181,6 +193,7 @@ public static partial class CFHouseShaper
         // Then the openings: storeys and their stairs, balconies and bridges, each marking what must stay clear.
         if (raise)
         {
+            Basements(gen, kinds, buildings, shape, cellars);
             Storeys(gen, kinds, buildings, shape, random);
             Balconies(gen, buildings, shape, random);
             Bridges(gen, buildings, shape, random);
@@ -215,6 +228,13 @@ public static partial class CFHouseShaper
                 DressPlan(kinds, building, shape, random);
             else if (building.PrefabTag == null)
                 Dress(kinds, building, shape, hung, random);
+        }
+
+        // The basements, those always built first, so their rooms come first for encounters: a tavern's cellar and a
+        // temple's crypt before a house's root cellar.
+        foreach (var building in buildings.OrderByDescending(b => b.Type.BasementChance))
+        {
+            DressBasement(kinds, building, shape, cellars);
         }
 
         foreach (var building in buildings)
@@ -1014,7 +1034,7 @@ public static partial class CFHouseShaper
             for (var y = building.Footprint.Bottom; y < building.Footprint.Top; y++)
             {
                 var tile = new Vector2i(x, y);
-                if (building.PlanId != null && !building.Built.Contains(tile))
+                if (building.PlanId != null && !building.Built.Contains(tile) || shape.Holes.Contains(tile))
                     continue;
 
                 var nearGap = gaps.Any(gap => Math.Abs(gap.X - tile.X) <= 1 && Math.Abs(gap.Y - tile.Y) <= 1);

@@ -42,6 +42,7 @@ public sealed partial class CFAdventureSiteSystem
         var areas = new List<Box2i>();
         var decorated = new List<Box2i>();
         var upper = new Dictionary<int, EntityUid>();
+        var holes = new HashSet<Vector2i>();
         var far = 0;
         for (var i = 0; i < mega.Stages.Count; i++)
         {
@@ -89,6 +90,9 @@ public sealed partial class CFAdventureSiteSystem
                 }
             }
 
+            if (built.Layout.Holes is { } stageHoles)
+                holes.UnionWith(stageHoles);
+
             var near = built.Claimed.Min(t => Dot(t, axis));
             if (i > 0 && near <= far)
                 Log.Error($"Mega dungeon {site.ID}'s stage {i}, {stageSite.ID}, reaches back past the one before: give it more reach.");
@@ -130,6 +134,7 @@ public sealed partial class CFAdventureSiteSystem
             Gates = stages[0].Layout.Gates,
             Decorated = decorated,
             LevelMaps = upper.Count > 0 ? upper : null,
+            Holes = holes.Count > 0 ? holes : null,
             ArriveFrom = stages[0].Layout.ArriveFrom,
             Floor = stages[0].Layout.ArriveFrom != null ? floor : null,
         };

@@ -262,6 +262,8 @@
       materials: [ Wood, Stone ]
       plans: [ TavernNarrowCornerInn, TavernRoadsideCoachingHouse, TavernDocksideDive ]
       planChance: 0.5
+      basementChance: 1
+      basement: Cellar
     - name: Temple
       prefabTag: CFVillageTemple
       min: 1
@@ -275,6 +277,8 @@
       materials: [ Stone ]
       plans: [ ChapelWaysideShrine, ChurchParish, ChurchAbbey ]
       planChance: 0.5
+      basementChance: 1
+      basement: Crypt
     - name: Store
       prefabTag: CFVillageStore
       min: 1
@@ -307,6 +311,8 @@
       storeys: [ 0.55, 0.3, 0.15 ]
       plans: [ HousePeasantCottage, HouseTownhouse, HouseFamilyHomestead ]
       planChance: 0.5
+      basementChance: 0.3
+      basement: RootCellar
     materials:
     - name: Wood
       wall: CFWallWooden
@@ -353,6 +359,15 @@
       roofRamp: CFZLevelStairsRoofBlue
       roofRampCorner: CFZLevelStairsRoofBlueCorner
       roofRampInnerCorner: CFZLevelStairsRoofBlueCornerInner
+    # Basements: a tavern's cellar, a temple's crypt and some houses' root cellars, one level down, only where the
+    # village is raised. An encounter moved down takes the room's own creatures (site_rooms.yml).
+    basementMaterial:
+      name: Cellar
+      wall: CFWallStonebrickOld
+      floors: [ CFFloorStonebricks, CFFloorDirt ]
+      stairs: CFZLevelStairsStone
+      ladder: CFWoodenLadder
+    basementEncounters: 1
     # Upper storeys, only built where the caller asks (planets and the mega dungeon's village).
     upperRooms: [ UpperBedroom, UpperStoreroom, UpperLoft ]
     upperEncounters: 2

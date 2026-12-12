@@ -283,6 +283,19 @@ public sealed partial class CFPlanetSystem : EntitySystem
 
         ClearPath(map, grid, Vector2.Zero, built.Entrance, cleared, built.ArriveFrom, built.Floor);
 
+        // The holes down to a village's basements: reserving fills an empty tile with the biome's ground, so each is
+        // reserved and then opened again. Reserved, the biome never grows it back.
+        if (built.Holes is { Count: > 0 } holes)
+        {
+            foreach (var hole in holes)
+            {
+                Reserve(map, grid, new Box2(hole.X + 0.25f, hole.Y + 0.25f, hole.X + 0.75f, hole.Y + 0.75f), cleared);
+            }
+
+            _maps.SetTiles(map, grid, holes.Select(hole => (hole, Tile.Empty)).ToList());
+            cleared.ExceptWith(holes);
+        }
+
         var ownDecals = built.Decorated
             ?? (!site.Roofed && site.Decals != null ? new List<Box2i> { built.Bounds } : new List<Box2i>());
         if (planet.Decals is { } decals)
@@ -300,7 +313,8 @@ public sealed partial class CFPlanetSystem : EntitySystem
     }
 
     /// <summary>
-    /// Links a planet and the upper levels its site raised into one z-network, the planet at depth 0.
+    /// Links a planet and the other levels its site raised into one z-network, the planet at depth 0, its storeys above
+    /// and its basements below.
     /// Returns the network, or null with the upper levels and the network deleted.
     /// </summary>
     private EntityUid? LinkLevels(EntityUid planet, Dictionary<int, EntityUid> upper)
