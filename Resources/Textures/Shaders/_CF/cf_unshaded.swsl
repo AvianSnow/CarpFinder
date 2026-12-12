@@ -1,0 +1,6 @@
+// CarpFinder: draws its texture as it is, with no lighting, for something already lit (a copy of the screen).
+light_mode unshaded;
+
+void fragment() {
+    COLOR = zTexture(UV);
+}

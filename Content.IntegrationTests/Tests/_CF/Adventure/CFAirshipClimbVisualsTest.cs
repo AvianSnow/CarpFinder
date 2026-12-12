@@ -1,9 +1,11 @@
 using System.Numerics;
 using Content.Client.CF.Adventure;
 using Content.IntegrationTests.Fixtures;
+using Content.Shared.CF;
 using Content.Shared.CF.Adventure;
 using Content.Shared.Maps;
 using Robust.Client.GameObjects;
+using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -188,5 +190,90 @@ public sealed class CFAirshipClimbVisualsTest : GameTest
             Assert.That(sprite.Scale.X, Is.EqualTo(setScale.X).Within(0.0001f),
                 "The scale set during the climb is the one it keeps.");
         });
+    }
+
+    /// <summary>
+    /// The player's setting chooses how a sinking ship is drawn: on, it shrinks below its own size (what lies under it
+    /// painted over its floor); off, it shrinks from large back to its size and never below.
+    /// </summary>
+    [Test]
+    public async Task TheSettingChoosesHowASinkingShipIsDrawn()
+    {
+        EntityUid ship = default, crate = default;
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            maps.CreateMap(out var mapId);
+            var grid = maps.CreateGridEntity(mapId);
+            ship = grid.Owner;
+            var plating = Server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                {
+                    maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, y), new Tile(plating.TileId));
+                }
+            }
+
+            var hero = SEntMan.SpawnAtPosition("MobHuman", maps.GridTileToLocal(grid.Owner, grid.Comp, Vector2i.Zero));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+            crate = SEntMan.SpawnAtPosition("CFSmallWoodenCrate", maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(2, 0)));
+        });
+
+        await Pair.RunTicksSync(30);
+        await Frames(5);
+
+        var config = Client.ResolveDependency<IConfigurationManager>();
+        var before = config.GetCVar(CFCVars.AirshipShrinkInPlace);
+        try
+        {
+            EntityUid local = default;
+            Vector2 baseScale = default;
+            await Client.WaitPost(() =>
+            {
+                Assert.That(CEntMan.TryGetEntity(SEntMan.GetNetEntity(crate), out var found));
+                local = found!.Value;
+                baseScale = CEntMan.GetComponent<SpriteComponent>(local).Scale;
+                config.SetCVar(CFCVars.AirshipShrinkInPlace, true);
+            });
+
+            await Sink(ship);
+            await Client.WaitAssertion(() => Assert.That(CEntMan.GetComponent<SpriteComponent>(local).Scale.X,
+                Is.LessThan(baseScale.X), "With the setting on, the sinking ship is drawn below its own size."));
+
+            await Server.WaitPost(() => SEntMan.RemoveComponent<CFAirshipClimbComponent>(ship));
+            await Pair.RunTicksSync(5);
+            await Frames(30);
+            await Client.WaitPost(() => config.SetCVar(CFCVars.AirshipShrinkInPlace, false));
+
+            await Sink(ship);
+            await Client.WaitAssertion(() => Assert.That(CEntMan.GetComponent<SpriteComponent>(local).Scale.X,
+                Is.GreaterThan(baseScale.X), "With it off, it shrinks from large and is never drawn below its size."));
+
+            await Server.WaitPost(() => SEntMan.RemoveComponent<CFAirshipClimbComponent>(ship));
+            await Pair.RunTicksSync(5);
+            await Frames(30);
+        }
+        finally
+        {
+            await Client.WaitPost(() => config.SetCVar(CFCVars.AirshipShrinkInPlace, before));
+        }
+    }
+
+    /// <summary>Starts a sinking climb on the ship and runs it halfway.</summary>
+    private async Task Sink(EntityUid ship)
+    {
+        await Server.WaitPost(() =>
+        {
+            var timing = Server.ResolveDependency<IGameTiming>();
+            var climb = SEntMan.AddComponent<CFAirshipClimbComponent>(ship);
+            climb.Offset = -1;
+            climb.Duration = TimeSpan.FromSeconds(3);
+            climb.EndsAt = timing.CurTime + climb.Duration;
+            SEntMan.Dirty(ship, climb);
+        });
+
+        await Pair.RunTicksSync(45);
+        await Frames(30);
     }
 }

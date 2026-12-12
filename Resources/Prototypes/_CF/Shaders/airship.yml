@@ -1,0 +1,17 @@
+# Paints a copy of the screen where the stencil holds the tiles, unlit, since what it copies was lit already.
+# A shrinking airship's real floor is covered with what lies under it (CFAirshipClimbFloorOverlay).
+- type: shader
+  id: CFStencilEqualDrawUnshaded
+  kind: source
+  path: "/Textures/Shaders/_CF/cf_unshaded.swsl"
+  stencil:
+    ref: 1
+    op: Keep
+    func: Equal
+
+# Copies the screen pixel for pixel into a render target of the same size, by screen position, so it holds the
+# screen as it is laid out (CFAirshipClimbCaptureOverlay).
+- type: shader
+  id: CFScreenCopy
+  kind: source
+  path: "/Textures/Shaders/_CF/cf_screen_copy.swsl"

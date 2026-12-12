@@ -35,6 +35,13 @@
                 </PanelContainer>
             </BoxContainer>
             <BoxContainer Orientation="Vertical">
+                <Label StyleClasses="LabelKeyText" Text="{Loc 'cf-options-airships-label'}" Margin="0 0 0 4" />
+                <PanelContainer StyleClasses="InsetPanel" Margin="0 0 0 12">
+                    <BoxContainer Orientation="Vertical" Margin="10 6" SeparationOverride="4">
+                        <CheckBox Name="AirshipShrinkCheckBox" Text="{Loc 'cf-options-airship-shrink'}" />
+                        <Label Text="{Loc 'cf-options-airship-shrink-desc'}" FontColorOverride="#A0A0A0" />
+                    </BoxContainer>
+                </PanelContainer>
                 <Label StyleClasses="LabelKeyText" Text="{Loc 'cf-options-lobby-label'}" Margin="0 0 0 4" />
                 <PanelContainer StyleClasses="InsetPanel">
                     <BoxContainer Orientation="Vertical" Margin="10 6" SeparationOverride="4">
