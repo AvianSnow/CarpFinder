@@ -54,7 +54,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
             if (pool.Stamina >= max || regen <= 0f)
             {
                 pool.RegenProgress = 0f;
-                // A full pool is a new turn. MAP does not clear on a partial refill.
+                // A full pool is a new turn, and what is left of MAP clears. A partial refill only takes a stage off.
                 if (pool.Stamina >= max && (pool.MapAttacks != 0 || pool.Flourished))
                 {
                     pool.MapAttacks = 0;
@@ -72,7 +72,15 @@ public sealed partial class CFActionPoolSystem : EntitySystem
 
             var gained = (int) (pool.RegenProgress / regen);
             pool.RegenProgress -= gained * regen;
+            var before = pool.Stamina;
             pool.Stamina = Math.Min(max, pool.Stamina + gained);
+
+            // Each action regained takes one stage off MAP. The count is capped first,
+            // so three attacks and one action back is -5, not -10.
+            var actionsBack = ActionsRegained(pool, before, pool.Stamina);
+            if (actionsBack > 0 && pool.MapAttacks > 0)
+                pool.MapAttacks = Math.Max(0, Math.Min(pool.MapAttacks, CFMelee.MaxMapStage) - actionsBack);
+
             var refilled = pool.Stamina >= max;
             if (refilled)
             {
@@ -84,6 +92,17 @@ public sealed partial class CFActionPoolSystem : EntitySystem
             if (refilled)
                 RaiseLocalEvent(uid, new CFTurnRefilledEvent());
         }
+    }
+
+    /// <summary>How many whole actions became ready going from <paramref name="before"/> to <paramref name="after"/> stamina.</summary>
+    private static int ActionsRegained(CFActionPoolComponent pool, float before, float after)
+    {
+        if (pool.StaminaPerAction <= 0f)
+            return 0;
+
+        var was = (int) MathF.Floor(Math.Max(0f, before) / pool.StaminaPerAction + 0.001f);
+        var now = (int) MathF.Floor(Math.Max(0f, after) / pool.StaminaPerAction + 0.001f);
+        return Math.Max(0, now - was);
     }
 
     /// <summary>Seconds this creature takes to regain a point: players and NPCs recover at different speeds.</summary>
@@ -135,7 +154,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
 
     /// <summary>
     /// Penalty for the next attack roll. <paramref name="agile"/> uses −4/−8 instead of −5/−10.
-    /// The first attack since the pool was full is +0.
+    /// The first attack since the pool was full is +0, and each action regained takes one stage off.
     /// </summary>
     public int MapPenalty(EntityUid uid, bool agile, CFActionPoolComponent? pool = null)
     {

@@ -39,6 +39,7 @@ public sealed partial class CFActionPoolComponent : Component
     /// <summary>
     /// Strikes and spell attacks already made since this pool was last full.
     /// A cantrip or other action with no attack roll does not increase it.
+    /// One stage comes back with each action regained (capped at 2 first), and all of it when the pool is full.
     /// The next strike takes −5/−10, or −4/−8 when the weapon is agile.
     /// </summary>
     [DataField, AutoNetworkedField]
