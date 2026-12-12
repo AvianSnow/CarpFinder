@@ -297,6 +297,17 @@ public sealed partial class CFHousesGenerator : CFSiteGenerator
     [DataField]
     public float RubbleChance = 0.04f;
 
+    /// <summary>
+    /// The room kinds an upper storey is split into, each picked at random. Left empty, no building has an upper
+    /// storey. They must be among the kinds the shaper is given.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<CFSiteRoomPrototype>> UpperRooms = new();
+
+    /// <summary>How many of the site's encounters stand upstairs, where there is an upper room for them.</summary>
+    [DataField]
+    public int UpperEncounters;
+
     /// <summary>The streets and the square.</summary>
     [DataField]
     public ProtoId<ContentTileDefinition> Street = "CFFloorCobblestone";
@@ -500,6 +511,13 @@ public sealed partial class CFBuildingType
     /// <summary>The chance each building of this type is a hand-mapped one, when any fits.</summary>
     [DataField]
     public float PrefabChance = 0.5f;
+
+    /// <summary>
+    /// How likely it is to have 1, 2 or 3 storeys, in that order. Left empty, it always has 1. Only used where the
+    /// shaper is asked to raise buildings.
+    /// </summary>
+    [DataField]
+    public List<float> Storeys = new();
 }
 
 /// <summary>What one building is built of.</summary>
@@ -536,6 +554,10 @@ public sealed partial class CFHouseMaterial
 
     [DataField]
     public EntProtoId? Roof;
+
+    /// <summary>The stair that climbs to the storey above. A material with none cannot be built upward.</summary>
+    [DataField]
+    public EntProtoId? Stairs;
 }
 
 /// <summary>Things scattered over open ground at a chance per tile.</summary>
