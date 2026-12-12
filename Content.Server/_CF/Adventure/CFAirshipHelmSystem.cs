@@ -159,8 +159,18 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         var climb = AddComp<CFAirshipClimbComponent>(ship);
         climb.Offset = offset;
         climb.EndsAt = _timing.CurTime + ClimbTime;
+        climb.Duration = ClimbTime;
         climb.Helm = console;
         Dirty(ship, climb);
+
+        // A sinking ship moves at once, and its climb is drawn shrinking back to size on the level below: drawn
+        // smaller than itself on the old level, its real floor would show round it (CFAirshipClimbScale).
+        if (!up && !MoveShip(ship, offset))
+        {
+            RemComp<CFAirshipClimbComponent>(ship);
+            shuttle.Enabled = true;
+            return Refuse(console, user, BlockedDown, out refusal);
+        }
 
         _popup.PopupEntity(Loc.GetString(up ? "cf-airship-level-rising" : "cf-airship-level-sinking"),
             console, Filter.BroadcastGrid(ship), true, PopupType.Medium);
@@ -191,8 +201,8 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         if (TryComp(ship, out ShuttleComponent? shuttle))
             shuttle.Enabled = true;
 
-        // A voyage that began meanwhile has the ship now.
-        if (HasComp<FTLComponent>(ship))
+        // A voyage that began meanwhile has the ship now. A sinking ship moved as its climb began.
+        if (HasComp<FTLComponent>(ship) || offset < 0)
             return;
 
         if (xform.MapUid is not { } map || !_levels.TryMapOffset(map, offset, out var target))
@@ -210,16 +220,23 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
             return;
         }
 
+        MoveShip(ship, offset);
+    }
+
+    /// <summary>Takes the ship and everything aboard to the level so many levels away, standing still.</summary>
+    private bool MoveShip(EntityUid ship, int offset)
+    {
         Halt(ship);
 
         if (!_levels.TryMove(ship, offset))
-            return;
+            return false;
 
         Halt(ship);
 
         // Those aboard kept their parent, the ship, so nothing told them they changed level.
         _levels.ResyncChildren(ship);
         _consoles.RefreshShuttleConsoles(ship);
+        return true;
     }
 
     /// <summary>A climb that is cut short, by deleting the component or the ship, still gives the helm back.</summary>
