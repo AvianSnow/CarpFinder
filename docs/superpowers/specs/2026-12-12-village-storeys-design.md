@@ -10,7 +10,7 @@ Generated villages (the `Houses` site, `CFHousesGenerator` / `CFHouseShaper`) ar
 
 - Some village buildings get a second storey, a few a third. Never more than 3 storeys.
 - Stairs inside lead up a storey. Upper storeys are walled, have rooms with furniture, and the top one is roofed.
-- Some upper storeys get a balcony on the street side, with railings.
+- Some upper storeys get a balcony on the street side, open at the edge.
 - 2 to 4 bridges per village join the upper storeys of two buildings facing each other across a street or alley.
 - Monsters spawn on second (and third) storeys as well as on the ground, with the treasure their encounter brings.
 - It works wherever a village is generated onto a planet: the Houses adventures and the village stage of the mega dungeon.
@@ -81,7 +81,7 @@ The user handed over how it is built; approach 1 is our call, because it reuses 
 
 ### Tests
 
-- Pure shaper (`CFHouseShaperTest`): no building above 3 storeys; every upper storey has a stair below it whose tile is open above, with floor beyond it on the climbing side and railings round the rest; no upper floor tile is missing inside a footprint; every bridge is straight, joins two upper storeys at the same depth, and has a doorway at each end; balconies are only over street or yard; `upperEncounters` fit in upper rooms.
+- Pure shaper (`CFHouseShaperTest`): no building above 3 storeys; every upper storey has a stair below it whose tile is open above, with floor beyond it on the climbing side and nothing furnished beside the hole; no upper floor tile is missing inside a footprint; every bridge is straight, joins two upper storeys at the same depth, and has a doorway at each end; balconies are only over street or yard; `upperEncounters` fit in upper rooms.
 - Real site (`CFAdventureSiteTest` or a new `CFVillageStoreyTest`): a Houses site on a planet makes linked upper levels in one network with the planet map at depth 0; at least one creature stands on level 1; deleting the destination deletes every level. Use a fixed seed known to raise buildings.
 
 ## Left to the builder
