@@ -29,10 +29,10 @@ public static partial class CFHouseShaper
                 continue;
 
             var depth = building.Storeys;
-            if (!shape.Upper.TryGetValue(depth, out var roof))
-                shape.Upper[depth] = roof = new CFSiteShape { WallIn = false };
+            if (!shape.Levels.TryGetValue(depth, out var roof))
+                shape.Levels[depth] = roof = new CFSiteShape { WallIn = false };
 
-            var top = shape.Upper.GetValueOrDefault(depth - 1);
+            var top = shape.Levels.GetValueOrDefault(depth - 1);
             var box = building.Footprint;
             var gaps = building.Gaps;
             var ridge = new Box2i(box.Left + 1, box.Bottom + 1, box.Right - 1, box.Top - 1);

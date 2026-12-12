@@ -81,8 +81,8 @@ public static partial class CFHouseShaper
 
         for (var s = 1; s < levels.Count; s++)
         {
-            if (!shape.Upper.TryGetValue(s, out var up))
-                shape.Upper[s] = up = new CFSiteShape { WallIn = false };
+            if (!shape.Levels.TryGetValue(s, out var up))
+                shape.Levels[s] = up = new CFSiteShape { WallIn = false };
 
             Realize(gen, kinds, levels[s], building.Material, up, climbs[s - 1].Tile, random);
             if (s < climbs.Count)

@@ -170,7 +170,7 @@ public static partial class CFHouseShaper
             {
                 if (depth == 0)
                     shape.KeepClear.UnionWith(clear);
-                else if (shape.Upper.TryGetValue(depth, out var up))
+                else if (shape.Levels.TryGetValue(depth, out var up))
                     up.KeepClear.UnionWith(clear);
             }
         }
@@ -852,7 +852,7 @@ public static partial class CFHouseShaper
 
         for (var depth = 1; depth < building.Storeys; depth++)
         {
-            if (!building.Levels.TryGetValue(depth, out var level) || !shape.Upper.TryGetValue(depth, out var up))
+            if (!building.Levels.TryGetValue(depth, out var level) || !shape.Levels.TryGetValue(depth, out var up))
                 continue;
 
             var clear = building.Clear.GetValueOrDefault(depth);

@@ -163,7 +163,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     /// so a party walking in from that point gets inside. Without one, the entrance is anywhere and the wall is closed.
     /// Returns null if the layout came out too small; the caller then throws the map away.
     /// With <paramref name="upperLevels"/>, a village raises some buildings two or three storeys, each level above the
-    /// ground on a sky map of its own (<see cref="CFSiteLayout.UpperMaps"/>), which the caller links as z-levels.
+    /// ground on a sky map of its own (<see cref="CFSiteLayout.LevelMaps"/>), which the caller links as z-levels.
     /// </summary>
     public async Task<CFSiteLayout?> GenerateOn(
         CFAdventureSitePrototype site,
@@ -247,7 +247,10 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
             if (exit)
             {
-                var out_ = Preferred(shape.Exit, main) ?? Toward(Edge(main, shape, along), position, along, position);
+                // A village leaves down a street too: a gate facing on along the axis, before the edge's best tile.
+                var out_ = PickGate(shape, main, position, approach, axis, exit: true)?.Tile
+                    ?? Preferred(shape.Exit, main)
+                    ?? Toward(Edge(main, shape, along), position, along, position);
                 doors.Add((out_, out_ + along * FarAway));
                 way = out_;
             }
@@ -272,20 +275,21 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         // single encounter keeps it there. The XP budget is the same.
         var threats = encounters ?? site.Encounters;
         var upstairs = new List<CFThreat>();
-        var raised = upperLevels && shape.Upper.Count > 0;
+        var raised = upperLevels && shape.Levels.Count > 0;
         if (raised && site.Generator is CFHousesGenerator houses)
         {
-            var up = Math.Min(Math.Min(houses.UpperEncounters, UpperEncounterRooms(shape).Count), Math.Max(0, threats.Count - 1));
+            var up = Math.Min(Math.Min(houses.UpperEncounters, LevelEncounterRooms(shape).Count), Math.Max(0, threats.Count - 1));
             upstairs.AddRange(threats.Skip(threats.Count - up));
             threats = threats.Take(threats.Count - up).ToList();
         }
 
         var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, threats, way);
-        var upper = raised ? BuildUpper(site, grid, shape, upstairs, partyLevel, partySize) : null;
+        var upper = raised ? BuildLevels(site, grid, shape, upstairs, partyLevel, partySize) : null;
         var layout = new CFSiteLayout(entrance, deepest, bounds)
         {
             Exit = way,
-            UpperMaps = upper,
+            Gates = shape.Gates,
+            LevelMaps = upper,
             ArriveFrom = gate?.Out,
             Floor = gate != null ? shape.Floor : null,
         };
@@ -303,14 +307,21 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         HashSet<Vector2i> main,
         Vector2i position,
         Vector2i? approach,
-        Vector2i? axis)
+        Vector2i? axis,
+        bool exit = false)
     {
         var gates = shape.Gates.Where(g => main.Contains(g.Tile)).ToList();
         if (axis is { } along)
-            gates = gates.Where(g => g.Out == -along).ToList();
+            gates = gates.Where(g => g.Out == (exit ? along : -along)).ToList();
 
         if (gates.Count == 0)
             return null;
+
+        if (exit && axis is { } forward)
+        {
+            var onward = Toward(gates.Select(g => g.Tile).ToHashSet(), position, forward, position);
+            return gates.First(g => g.Tile == onward);
+        }
 
         if (axis is { } back)
         {
@@ -1539,7 +1550,10 @@ public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, 
     /// The levels above the ground a raised village built, by depth (1 is the first storey up), each a sky map holding
     /// one grid at the origin. Null when nothing was raised. The caller links them as z-levels, or deletes them.
     /// </summary>
-    public Dictionary<int, EntityUid>? UpperMaps { get; init; }
+    public Dictionary<int, EntityUid>? LevelMaps { get; init; }
+
+    /// <summary>The street mouths of the site's shape (<see cref="CFSiteShape.Gates"/>), null for a site with none.</summary>
+    public List<(Vector2i Tile, Vector2i Out)>? Gates { get; init; }
 
     /// <summary>
     /// When the entrance is the mouth of a street (<see cref="CFSiteShape.Gates"/>), the way out of the site there:

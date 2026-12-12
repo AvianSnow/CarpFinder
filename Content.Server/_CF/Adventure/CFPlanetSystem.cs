@@ -251,7 +251,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
 
         if (TerminatingOrDeleted(map))
         {
-            _sites.DeleteUpper(layout?.UpperMaps);
+            _sites.DeleteLevels(layout?.LevelMaps);
             return null;
         }
 
@@ -263,9 +263,9 @@ public sealed partial class CFPlanetSystem : EntitySystem
 
         // A raised village's storeys and roofs are levels above the planet.
         EntityUid? network = null;
-        if (built.UpperMaps is { Count: > 0 } upper)
+        if (built.LevelMaps is { Count: > 0 } upper)
         {
-            network = LinkUpper(map, upper);
+            network = LinkLevels(map, upper);
             if (network == null)
             {
                 Del(map);
@@ -303,7 +303,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
     /// Links a planet and the upper levels its site raised into one z-network, the planet at depth 0.
     /// Returns the network, or null with the upper levels and the network deleted.
     /// </summary>
-    private EntityUid? LinkUpper(EntityUid planet, Dictionary<int, EntityUid> upper)
+    private EntityUid? LinkLevels(EntityUid planet, Dictionary<int, EntityUid> upper)
     {
         var name = Name(planet);
         var levels = new Dictionary<EntityUid, int> { { planet, 0 } };
@@ -319,7 +319,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
             return network;
 
         Log.Error($"Planet {name}'s upper levels could not be linked.");
-        _sites.DeleteUpper(upper);
+        _sites.DeleteLevels(upper);
         Del(network);
         return null;
     }

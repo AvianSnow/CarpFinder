@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.Atmos.Components;
 using Content.Server.CF.Adventure;
+using Content.Server.CF.Outdoors;
+using Content.Server.Parallax;
 using Content.Shared.CF.Adventure;
 using Content.Shared.Doors.Components;
 using Robust.Shared.Containers;
@@ -168,6 +170,48 @@ public sealed class CFMegaDungeonTest : GameTest
         });
 
         await Server.WaitPost(() => SEntMan.DeleteEntity(planet.Map));
+    }
+
+    /// <summary>
+    /// The village's way on to the next stage starts at a street mouth facing on along the axis, as the way in does,
+    /// and not at whatever floor lies furthest on.
+    /// </summary>
+    [Test]
+    public async Task TheWayOnLeavesDownAStreet([Range(1, 6)] int seed)
+    {
+        Task<CFSiteLayout?> job = default!;
+        EntityUid map = default;
+        await Server.WaitPost(() =>
+        {
+            var planet = SProtoMan.Index(Meadow);
+            map = SEntMan.System<SharedMapSystem>().CreateMap(out _);
+            SEntMan.System<CFOutdoorsSystem>().ApplySkyWorld(map);
+            SEntMan.System<BiomeSystem>().EnsurePlanet(map, SProtoMan.Index(planet.Biome), seed, mapLight: planet.Light);
+            job = SEntMan.System<CFAdventureSiteSystem>().GenerateOn(SProtoMan.Index(Mega),
+                (map, SEntMan.GetComponent<MapGridComponent>(map)), new Vector2i(80, 0), Vector2i.Zero, 3, 4, seed);
+        });
+        for (var i = 0; i < 2000 && !job.IsCompleted; i++)
+        {
+            await Pair.RunTicksSync(5);
+        }
+
+        Assert.That(job.IsCompleted, "The mega dungeon finished building.");
+        var layout = await job;
+        Assert.That(layout, Is.Not.Null, "The mega dungeon built.");
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(layout!.Value.Exit, Is.Not.Null, "The village has a way on.");
+            Assert.That(layout.Value.Gates, Is.Not.Null.And.Not.Empty, "The village has street mouths.");
+            Assert.That(layout.Value.Gates!, Does.Contain((layout.Value.Exit!.Value, new Vector2i(1, 0))),
+                "The way on starts at a street mouth facing along the axis.");
+        });
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<CFAdventureSiteSystem>().DeleteLevels(layout!.Value.LevelMaps);
+            SEntMan.DeleteEntity(map);
+        });
     }
 
     private static bool CFAround(HashSet<Vector2i> reached, Vector2i tile)

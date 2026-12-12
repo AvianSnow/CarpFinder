@@ -434,8 +434,8 @@ public sealed class CFVillageStoreyTest : GameTest
         var raised = await alone;
         await Server.WaitPost(() =>
         {
-            Assert.That(raised?.UpperMaps, Is.Not.Null.And.Not.Empty, "The village stage raises buildings on its own.");
-            SEntMan.System<CFAdventureSiteSystem>().DeleteUpper(raised!.Value.UpperMaps);
+            Assert.That(raised?.LevelMaps, Is.Not.Null.And.Not.Empty, "The village stage raises buildings on its own.");
+            SEntMan.System<CFAdventureSiteSystem>().DeleteLevels(raised!.Value.LevelMaps);
             SEntMan.DeleteEntity(aloneMap);
         });
         await Pair.RunTicksSync(10);
@@ -493,12 +493,12 @@ public sealed class CFVillageStoreyTest : GameTest
         {
             Assert.That(built, Is.Not.Null, "The mega dungeon built.");
             var layout = built!.Value;
-            Assert.That(layout.UpperMaps, Is.Not.Null.And.ContainKey(1), "Its village raised buildings.");
+            Assert.That(layout.LevelMaps, Is.Not.Null.And.ContainKey(1), "Its village raised buildings.");
             var village = layout.Areas![0];
 
             var maps = SEntMan.System<SharedMapSystem>();
             var ground = SEntMan.GetComponent<MapGridComponent>(map);
-            var upper = GridsOn(layout.UpperMaps![1])[0];
+            var upper = GridsOn(layout.LevelMaps![1])[0];
             var upperComp = SEntMan.GetComponent<MapGridComponent>(upper);
 
             var tiles = 0;
@@ -524,10 +524,10 @@ public sealed class CFVillageStoreyTest : GameTest
 
             // The village's encounters are split: at least one stays on the ground, and some wait upstairs.
             Assert.That(Monsters(map, village), Is.Not.Empty, "Monsters wait on the village's ground.");
-            Assert.That(layout.UpperMaps!.Values.SelectMany(m => Monsters(m, null)), Is.Not.Empty,
+            Assert.That(layout.LevelMaps!.Values.SelectMany(m => Monsters(m, null)), Is.Not.Empty,
                 "Monsters wait upstairs in the village.");
 
-            SEntMan.System<CFAdventureSiteSystem>().DeleteUpper(layout.UpperMaps);
+            SEntMan.System<CFAdventureSiteSystem>().DeleteLevels(layout.LevelMaps);
             SEntMan.DeleteEntity(map);
         });
     }
@@ -706,7 +706,28 @@ public sealed class CFVillageStoreyTest : GameTest
         var built = await job;
         Assert.That(built, Is.Not.Null, "The village built.");
         if (mustRaise)
+        {
             Assert.That(built!.Value.Network, Is.Not.Null, $"Seed {seed} raises buildings.");
+
+            // The ordinary village also lays a stair, not merely a network of levels. A site of one-storey houses
+            // (a named site) raises only roofs and has none.
+            if (site == null)
+            {
+                var stairs = 0;
+                var village = (CFHousesGenerator) SProtoMan.Index(Houses).Generator;
+                var stairIds = village.Materials.Where(m => m.Stairs != null).Select(m => m.Stairs!.Value.Id).ToHashSet();
+                await Server.WaitPost(() =>
+                {
+                    var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent>();
+                    while (query.MoveNext(out _, out var meta))
+                    {
+                        if (meta.EntityPrototype?.ID is { } id && stairIds.Contains(id))
+                            stairs++;
+                    }
+                });
+                Assert.That(stairs, Is.GreaterThan(0), $"Seed {seed} lays a stair.");
+            }
+        }
         return built.Value;
     }
 
