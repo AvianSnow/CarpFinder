@@ -1793,24 +1793,30 @@ public sealed class CFHouseShaperTest
                 var name = $"Seed {seed}: {placed.Id} at {box}";
                 Assert.That(flat.Any(t => Inside(box, t)), Is.False, $"{name} has no flat roof.");
 
-                // Every tile of it with something built on its top storey has the roof over it, apart from a few lost.
-                var built = new HashSet<Vector2i>();
-                var roofed = 0;
+                // Its top tier, the highest storey with anything built on it, is roofed on the level above over at least
+                // half of what that storey covers, apart from a few tiles lost.
+                bool BuiltOn(CFSiteShape on, Vector2i t) => on.Tiles.TryGetValue(t, out var tileId) && tileId.Id != RoofFloor;
+                var tiles = new List<Vector2i>();
                 for (var x = box.Left; x < box.Right; x++)
                 {
                     for (var y = box.Bottom; y < box.Top; y++)
-                    {
-                        var tile = new Vector2i(x, y);
-                        if (!shape.Floor.Contains(tile) && !shape.Occupied.Contains(tile))
-                            continue;
-
-                        built.Add(tile);
-                        if (shape.Levels.Values.Any(l => l.Tiles.GetValueOrDefault(tile).Id == RoofFloor))
-                            roofed++;
-                    }
+                        tiles.Add(new Vector2i(x, y));
                 }
 
-                Assert.That(roofed * 2, Is.GreaterThanOrEqualTo(built.Count), $"{name} is roofed over ({roofed}/{built.Count}).");
+                var topDepth = 0;
+                foreach (var (depth, level) in shape.Levels)
+                {
+                    if (depth > topDepth && tiles.Any(t => BuiltOn(level, t)))
+                        topDepth = depth;
+                }
+
+                var top = Level(shape, topDepth);
+                var tier = tiles.Where(t => BuiltOn(top, t)).ToList();
+                var roof = shape.Levels.GetValueOrDefault(topDepth + 1);
+                var roofed = roof == null ? 0 : tier.Count(t => roof.Tiles.GetValueOrDefault(t).Id == RoofFloor);
+                Assert.That(tier, Is.Not.Empty, $"{name} has a top tier.");
+                Assert.That(roofed * 2, Is.GreaterThanOrEqualTo(tier.Count),
+                    $"{name}'s top tier on depth {topDepth} is roofed over ({roofed}/{tier.Count}).");
 
                 // Every room on the ground is reached from the street through the front door.
                 var reached = Reached(shape, placed.Door + placed.Front);
@@ -1842,7 +1848,7 @@ public sealed class CFHouseShaperTest
     /// it steps off onto above the wall.
     /// </summary>
     [Test]
-    public void SmallBuildingsRiseByLadder()
+    public void ALadderOnlyMaterialRisesByLadder()
     {
         // A village whose material has a ladder and no stair, so no stair spot is ever found: every building that rises
         // falls back to a ladder on an inner wall, or loses the storey.

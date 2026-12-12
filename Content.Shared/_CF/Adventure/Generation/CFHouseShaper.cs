@@ -172,13 +172,7 @@ public static partial class CFHouseShaper
                 continue;
             }
 
-            if (building.PlanId != null)
-            {
-                ShellPlan(gen, kinds, building, shape, random);
-                continue;
-            }
-
-            if (raise)
+            if (raise && building.PlanId == null)
                 building.Storeys = RollStoreys(building.Type, random);
 
             Shell(gen, kinds, building, shape, random);
@@ -745,7 +739,8 @@ public static partial class CFHouseShaper
     }
 
     /// <summary>
-    /// Shells one building: floor, walls and their ruin, windows and the doors, and its rooms put in the shape. It is
+    /// Shells one building, procedural or from a plan: its material, then its ground floor laid by
+    /// <see cref="LayLevel"/> (floor, walls and their ruin, windows and the doors), and its rooms put in the shape. It is
     /// neither roofed nor furnished: that waits until the stairs, balconies and bridges are known.
     /// </summary>
     private static void Shell(
@@ -755,112 +750,26 @@ public static partial class CFHouseShaper
         CFSiteShape shape,
         System.Random random)
     {
-        var allowed = building.Type.Materials.Count > 0
-            ? gen.Materials.Where(m => building.Type.Materials.Contains(m.Name)).ToList()
-            : gen.Materials;
-        if (allowed.Count == 0)
-            allowed = gen.Materials;
-
+        var drawn = building.PlanId != null;
+        var allowed = drawn ? PlanMaterials(gen, building) : TypeMaterials(gen, building.Type);
         var material = allowed[random.Next(allowed.Count)];
         building.Material = material;
-        var floor = material.Floors[random.Next(material.Floors.Count)];
-
-        ProtoId<ContentTileDefinition> FloorTile(ProtoId<ContentTileDefinition> whole)
+        if (drawn)
         {
-            return material.BrokenFloors.Count > 0 && random.NextDouble() < gen.BrokenFloorChance
-                ? material.BrokenFloors[random.Next(material.BrokenFloors.Count)]
-                : whole;
-        }
-
-        // The rooms' floors: the kind's own, or the building's.
-        var roomFloors = new Dictionary<Box2i, ProtoId<ContentTileDefinition>>();
-        foreach (var (bounds, kindId) in building.Rooms)
-        {
-            roomFloors[bounds] = kinds.TryGetValue(kindId, out var kind) && kind.Floors.Count > 0
-                ? kind.Floors[random.Next(kind.Floors.Count)]
-                : floor;
-        }
-
-        foreach (var tile in CFSiteTiles.Sorted(building.Inside))
-        {
-            var whole = floor;
-            foreach (var (bounds, tileFloor) in roomFloors)
+            foreach (var level in building.Levels.Values)
             {
-                if (In(bounds, tile))
-                    whole = tileFloor;
+                level.Material = material;
             }
 
-            shape.Tiles[tile] = FloorTile(whole);
-            shape.Floor.Add(tile);
-            shape.Walkable.Add(tile);
+            shape.Plans.Add(new CFPlacedPlan(building.PlanId!, building.Footprint, building.Front, building.Door));
         }
 
-        // Every room is walled off from the next, with a door in the doorway between them.
-        foreach (var tile in CFSiteTiles.Sorted(building.Doorways))
+        LayLevel(gen, kinds, building, material, shape, ground: true, drawn, hole: null, random);
+
+        // The way down to a basement is kept clear for when there is one.
+        foreach (var hole in building.CellarHoles)
         {
-            shape.Tiles[tile] = floor;
-            shape.Floor.Add(tile);
-            if (tile == building.Door)
-                continue;
-
-            if (material.Doors.Count > 0)
-            {
-                shape.Crossable.Add(tile);
-                shape.Place(tile, material.Doors[random.Next(material.Doors.Count)], solid: false);
-            }
-            else
-            {
-                shape.Walkable.Add(tile);
-            }
-        }
-
-        // The front door, or an empty doorway where it has gone.
-        if (material.Doors.Count > 0 && random.NextDouble() >= gen.MissingDoorChance)
-        {
-            shape.Crossable.Add(building.Door);
-            shape.Place(building.Door, material.Doors[random.Next(material.Doors.Count)], solid: false);
-        }
-        else
-        {
-            shape.Walkable.Add(building.Door);
-        }
-
-        var gaps = building.Gaps;
-        foreach (var tile in CFSiteTiles.Sorted(building.Walls))
-        {
-            if (tile == building.Door)
-                continue;
-
-            shape.Tiles[tile] = floor;
-            var straight = Straight(building, tile);
-            var byDoor = Math.Abs(tile.X - building.Door.X) + Math.Abs(tile.Y - building.Door.Y) <= 1;
-            var roll = random.NextDouble();
-            if (straight && !byDoor && roll < gen.GapChance)
-            {
-                // Fallen: the gap can be walked through.
-                gaps.Add(tile);
-                shape.Tiles[tile] = FloorTile(floor);
-                shape.Floor.Add(tile);
-                shape.Walkable.Add(tile);
-                continue;
-            }
-
-            roll -= gen.GapChance;
-            EntProtoId wall;
-            if (straight && material.Frame is { } frame && roll < gen.FrameChance)
-                wall = frame;
-            else if (straight && material.Window is { } window && roll < gen.FrameChance + gen.WindowChance)
-                wall = material.BrokenWindow is { } broken && random.NextDouble() < gen.BrokenWindowChance ? broken : window;
-            else
-                wall = material.Wall;
-
-            shape.Place(tile, wall, solid: true);
-        }
-
-        foreach (var tile in CFSiteTiles.Sorted(building.InnerWalls))
-        {
-            shape.Tiles[tile] = floor;
-            shape.Place(tile, material.Wall, solid: true);
+            KeepClear(building, 0, Around(hole));
         }
 
         foreach (var (bounds, kindId) in building.Rooms)
@@ -875,6 +784,219 @@ public static partial class CFHouseShaper
             shape.Rooms.Add(room);
             building.GroundRooms.Add(room);
         }
+    }
+
+    /// <summary>The materials a type may be built of: those it names, or any.</summary>
+    private static List<CFHouseMaterial> TypeMaterials(CFHousesGenerator gen, CFBuildingType type)
+    {
+        var allowed = type.Materials.Count > 0
+            ? gen.Materials.Where(m => type.Materials.Contains(m.Name)).ToList()
+            : gen.Materials;
+        return allowed.Count == 0 ? gen.Materials : allowed;
+    }
+
+    /// <summary>
+    /// Lays one level of a building on <paramref name="on"/>, the ground or a storey, procedural or from a plan
+    /// (<paramref name="drawn"/>): floors by room kind, some broken; a door in each doorway but the open ones; on the
+    /// ground the front door, which may be gone; the outer walls, which on the ground may have fallen, and may be
+    /// stripped to frames or, where nobody drew the windows, be windows; and the inner walls. Painted walls stand whole.
+    /// A storey's <paramref name="hole"/>, the tile a procedural stair comes up through, and its doorways get no floor
+    /// tile of their own.
+    /// </summary>
+    private static void LayLevel(
+        CFHousesGenerator gen,
+        IReadOnlyDictionary<string, CFSiteRoomPrototype> kinds,
+        Building level,
+        CFHouseMaterial material,
+        CFSiteShape on,
+        bool ground,
+        bool drawn,
+        Vector2i? hole,
+        System.Random random)
+    {
+        var floor = material.Floors[random.Next(material.Floors.Count)];
+        var roomFloor = RoomFloors(kinds, level, floor, random);
+
+        foreach (var tile in CFSiteTiles.Sorted(level.Inside))
+        {
+            if (!ground && (tile == hole || level.Doorways.Contains(tile)))
+                continue;
+
+            on.Tiles[tile] = BrokenFloor(gen, material, roomFloor(tile), random);
+            on.Floor.Add(tile);
+            on.Walkable.Add(tile);
+        }
+
+        // Every room is walled off from the next, with a door in the doorway between them.
+        foreach (var tile in CFSiteTiles.Sorted(level.Doorways))
+        {
+            on.Tiles[tile] = floor;
+            on.Floor.Add(tile);
+            if (ground && tile == level.Door)
+                continue;
+
+            PlaceDoor(level, material, on, tile, random);
+        }
+
+        // The front door, or an empty doorway where it has gone.
+        if (ground)
+        {
+            if (!level.OpenWays.Contains(level.Door) && material.Doors.Count > 0 && random.NextDouble() >= gen.MissingDoorChance)
+            {
+                on.Crossable.Add(level.Door);
+                on.Place(level.Door, material.Doors[random.Next(material.Doors.Count)], solid: false);
+            }
+            else
+            {
+                on.Walkable.Add(level.Door);
+            }
+        }
+
+        foreach (var tile in CFSiteTiles.Sorted(level.Walls))
+        {
+            if (ground && tile == level.Door)
+                continue;
+
+            on.Tiles[tile] = floor;
+            LayWall(gen, level, material, on, tile, ground, drawn, floor, random);
+        }
+
+        foreach (var tile in CFSiteTiles.Sorted(level.InnerWalls))
+        {
+            on.Tiles[tile] = floor;
+            on.Place(tile, level.Windows.Contains(tile) ? Window(gen, material, random) : material.Wall, solid: true);
+        }
+    }
+
+    /// <summary>A door in a doorway, or an open way where the plan drew one or the material has no doors.</summary>
+    private static void PlaceDoor(Building level, CFHouseMaterial material, CFSiteShape on, Vector2i tile, System.Random random)
+    {
+        if (!level.OpenWays.Contains(tile) && material.Doors.Count > 0)
+        {
+            on.Crossable.Add(tile);
+            on.Place(tile, material.Doors[random.Next(material.Doors.Count)], solid: false);
+        }
+        else
+        {
+            on.Walkable.Add(tile);
+        }
+    }
+
+    /// <summary>
+    /// One outer wall tile: a window where a plan drew one; on the ground, a straight wall away from the front door may
+    /// have fallen into a walkable gap; a straight wall may be a bare frame, or a window where no plan drew the windows;
+    /// else the wall. A painted wall is never straight, so it stands.
+    /// </summary>
+    private static void LayWall(
+        CFHousesGenerator gen,
+        Building level,
+        CFHouseMaterial material,
+        CFSiteShape on,
+        Vector2i tile,
+        bool ground,
+        bool drawn,
+        ProtoId<ContentTileDefinition> floor,
+        System.Random random)
+    {
+        if (level.Windows.Contains(tile))
+        {
+            on.Place(tile, Window(gen, material, random), solid: true);
+            return;
+        }
+
+        var straight = !level.Paintings.ContainsKey(tile) && Straight(level, tile);
+        var roll = random.NextDouble();
+        if (ground)
+        {
+            var byDoor = Math.Abs(tile.X - level.Door.X) + Math.Abs(tile.Y - level.Door.Y) <= 1;
+            if (straight && !byDoor && roll < gen.GapChance)
+            {
+                // Fallen: the gap can be walked through.
+                level.Gaps.Add(tile);
+                on.Tiles[tile] = BrokenFloor(gen, material, floor, random);
+                on.Floor.Add(tile);
+                on.Walkable.Add(tile);
+                return;
+            }
+
+            roll -= gen.GapChance;
+        }
+
+        EntProtoId wall;
+        if (straight && material.Frame is { } frame && roll < gen.FrameChance)
+            wall = frame;
+        else if (!drawn && straight && material.Window != null && roll < gen.FrameChance + gen.WindowChance)
+            wall = Window(gen, material, random);
+        else
+            wall = material.Wall;
+
+        on.Place(tile, wall, solid: true);
+    }
+
+    /// <summary>A window, broken now and then, or the wall where the material has none.</summary>
+    private static EntProtoId Window(CFHousesGenerator gen, CFHouseMaterial material, System.Random random)
+    {
+        if (material.Window is not { } window)
+            return material.Wall;
+
+        return material.BrokenWindow is { } broken && random.NextDouble() < gen.BrokenWindowChance ? broken : window;
+    }
+
+    /// <summary>The floor, or now and then one of the material's broken floors in its place.</summary>
+    private static ProtoId<ContentTileDefinition> BrokenFloor(
+        CFHousesGenerator gen,
+        CFHouseMaterial material,
+        ProtoId<ContentTileDefinition> whole,
+        System.Random random)
+    {
+        return material.BrokenFloors.Count > 0 && random.NextDouble() < gen.BrokenFloorChance
+            ? material.BrokenFloors[random.Next(material.BrokenFloors.Count)]
+            : whole;
+    }
+
+    /// <summary>
+    /// The floor of each tile of a level: its room kind's, drawn once per room, or the building's. A plan's room is
+    /// the tiles it was filled over; a procedural room its bounds, the last room listed winning.
+    /// </summary>
+    private static Func<Vector2i, ProtoId<ContentTileDefinition>> RoomFloors(
+        IReadOnlyDictionary<string, CFSiteRoomPrototype> kinds,
+        Building level,
+        ProtoId<ContentTileDefinition> floor,
+        System.Random random)
+    {
+        var floors = new List<ProtoId<ContentTileDefinition>>();
+        foreach (var (_, kindId) in level.Rooms)
+        {
+            floors.Add(kinds.TryGetValue(kindId, out var kind) && kind.Floors.Count > 0
+                ? kind.Floors[random.Next(kind.Floors.Count)]
+                : floor);
+        }
+
+        if (level.RoomTiles.Count > 0)
+        {
+            var byTile = new Dictionary<Vector2i, ProtoId<ContentTileDefinition>>();
+            for (var i = 0; i < level.RoomTiles.Count && i < floors.Count; i++)
+            {
+                foreach (var at in level.RoomTiles[i])
+                {
+                    byTile[at] = floors[i];
+                }
+            }
+
+            return tile => byTile.GetValueOrDefault(tile, floor);
+        }
+
+        return tile =>
+        {
+            var whole = floor;
+            for (var i = 0; i < floors.Count; i++)
+            {
+                if (In(level.Rooms[i].Bounds, tile))
+                    whole = floors[i];
+            }
+
+            return whole;
+        };
     }
 
     /// <summary>The share of roof that has fallen in within a tile of a fallen wall, flat or pitched.</summary>
