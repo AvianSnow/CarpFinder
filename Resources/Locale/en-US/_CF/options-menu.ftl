@@ -37,4 +37,4 @@ ui-options-chat-label = Chat
 ui-options-chat-width = Separated chat width
 cf-options-airships-label = Airships
 cf-options-airship-shrink = Airships shrink as they sink
-cf-options-airship-shrink-desc = A sinking airship is drawn smaller than itself, with what lies beneath shown round it. Costs more to draw: turn it off on a slow machine.
+cf-options-airship-shrink-desc = A sinking airship is drawn smaller than itself, and while any airship climbs its real floor is hidden under what lies beneath it. Costs more to draw: turn it off on a slow machine.

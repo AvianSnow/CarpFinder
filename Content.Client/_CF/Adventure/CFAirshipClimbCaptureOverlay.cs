@@ -11,11 +11,11 @@ using Robust.Shared.Prototypes;
 namespace Content.Client.CF.Adventure;
 
 /// <summary>
-/// Copies the screen just after the sky is drawn, in the pass of a level holding an airship that shrinks in place:
+/// Copies the screen just after the sky is drawn, in the pass of a level holding a climbing airship whose real floor is covered:
 /// at that moment the screen holds what lies under the ship, the levels below already drawn by the z-level render loop
 /// or the sky. <see cref="CFAirshipClimbFloorOverlay"/> paints it over the ship's real floor. The engine's own screen
 /// copy is shared and later effects overwrite it, so it is copied at once into a target of our own, one per viewport.
-/// Nothing is copied while no ship shrinks in view.
+/// Nothing is copied while no such ship is in view.
 /// </summary>
 public sealed partial class CFAirshipClimbCaptureOverlay : Overlay
 {
@@ -43,13 +43,13 @@ public sealed partial class CFAirshipClimbCaptureOverlay : Overlay
         ZIndex = ParallaxSystem.ParallaxZIndex + 1;
     }
 
-    /// <summary>Whether a ship on that map is drawn below its own size now.</summary>
-    public bool AnyShrinking(MapId map)
+    /// <summary>Whether a ship on that map is drawn at another size now, with its real floor to cover.</summary>
+    public bool AnyCovered(MapId map)
     {
         var query = _entities.EntityQueryEnumerator<CFAirshipClimbComponent, MapGridComponent, TransformComponent>();
         while (query.MoveNext(out _, out var climb, out _, out var xform))
         {
-            if (xform.MapID == map && _visuals.ShrinksInPlace(climb) && _visuals.FactorOf(climb) < 1f)
+            if (xform.MapID == map && _visuals.CoversFloors && _visuals.FactorOf(climb) != 1f)
                 return true;
         }
 
@@ -75,8 +75,8 @@ public sealed partial class CFAirshipClimbCaptureOverlay : Overlay
         var cached = _copies.GetForViewport(args.Viewport, static _ => new CachedCopy());
         cached.Map = MapId.Nullspace;
 
-        // Asked before the engine copies the screen, so nothing is copied for a pass with no shrinking ship.
-        return AnyShrinking(args.MapId);
+        // Asked before the engine copies the screen, so nothing is copied for a pass with no ship to cover.
+        return AnyCovered(args.MapId);
     }
 
     protected override void Draw(in OverlayDrawArgs args)

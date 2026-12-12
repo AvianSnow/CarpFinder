@@ -5,6 +5,7 @@ using Content.Shared.CF;
 using Content.Shared.CF.Adventure;
 using Content.Shared.Maps;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -260,14 +261,74 @@ public sealed class CFAirshipClimbVisualsTest : GameTest
         }
     }
 
+    [Test]
+    public async Task WithTheSettingOnARisingShipCoversItsRealFloor()
+    {
+        EntityUid ship = default;
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            maps.CreateMap(out var mapId);
+            var grid = maps.CreateGridEntity(mapId);
+            ship = grid.Owner;
+            var plating = Server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+            for (var x = -2; x <= 2; x++)
+            {
+                maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, 0), new Tile(plating.TileId));
+            }
+
+            var hero = SEntMan.SpawnAtPosition("MobHuman", maps.GridTileToLocal(grid.Owner, grid.Comp, Vector2i.Zero));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+        });
+
+        await Pair.RunTicksSync(30);
+        await Frames(5);
+
+        var config = Client.ResolveDependency<IConfigurationManager>();
+        var capture = Client.ResolveDependency<IOverlayManager>().GetOverlay<CFAirshipClimbCaptureOverlay>();
+        var before = config.GetCVar(CFCVars.AirshipShrinkInPlace);
+        try
+        {
+            await Client.WaitPost(() => config.SetCVar(CFCVars.AirshipShrinkInPlace, true));
+            await Climb(ship, 1);
+            await Client.WaitAssertion(() => Assert.That(capture.AnyCovered(MapOf(ship)), Is.True,
+                "Grown, a ship with notches would show its real floor in them: it is covered too."));
+
+            await Server.WaitPost(() => SEntMan.RemoveComponent<CFAirshipClimbComponent>(ship));
+            await Pair.RunTicksSync(5);
+            await Frames(30);
+            await Client.WaitPost(() => config.SetCVar(CFCVars.AirshipShrinkInPlace, false));
+
+            await Climb(ship, 1);
+            await Client.WaitAssertion(() => Assert.That(capture.AnyCovered(MapOf(ship)), Is.False,
+                "With the setting off nothing is copied or covered."));
+
+            await Server.WaitPost(() => SEntMan.RemoveComponent<CFAirshipClimbComponent>(ship));
+            await Pair.RunTicksSync(5);
+            await Frames(30);
+        }
+        finally
+        {
+            await Client.WaitPost(() => config.SetCVar(CFCVars.AirshipShrinkInPlace, before));
+        }
+    }
+
+    private MapId MapOf(EntityUid ship)
+    {
+        return CEntMan.GetComponent<TransformComponent>(CEntMan.GetEntity(SEntMan.GetNetEntity(ship))).MapID;
+    }
+
     /// <summary>Starts a sinking climb on the ship and runs it halfway.</summary>
-    private async Task Sink(EntityUid ship)
+    private Task Sink(EntityUid ship) => Climb(ship, -1);
+
+    /// <summary>Starts a climb on the ship, up or down, and runs it halfway.</summary>
+    private async Task Climb(EntityUid ship, int offset)
     {
         await Server.WaitPost(() =>
         {
             var timing = Server.ResolveDependency<IGameTiming>();
             var climb = SEntMan.AddComponent<CFAirshipClimbComponent>(ship);
-            climb.Offset = -1;
+            climb.Offset = offset;
             climb.Duration = TimeSpan.FromSeconds(3);
             climb.EndsAt = timing.CurTime + climb.Duration;
             SEntMan.Dirty(ship, climb);
