@@ -685,6 +685,16 @@ Built at the user's request (`CFAnchoredGridTest`, `CFZLevelViewTest`, `CFSkyCas
 - Fixed the same evening, from play: an airship rammed the roof on level 1 and the roof floated away. The impact broke tiles, and stock split the roof, which touches nothing else on its grid, into a new grid that was not anchored. An anchored grid now takes no tile damage from a ship and never splits (`CFAnchoredGridTest.AHardRamBreaksNothingAndSplitsNothingOff`). The level grids are also anchored again as a round loads them, and `cf_znetwork_combine` anchors every grid of every level and fills it with air (`CFZNetworkCombineTest`).
 - [ ] Not played yet: ramming the castle's roof again.
 
+### Village storeys, 12 December 2026
+
+Built at the user's request (`CFHouseShaperTest`, `CFVillageStoreyTest`), not played yet. Villages on planets and the mega dungeon's village get buildings of 2 or 3 storeys with stairs, ruined upper floors with holes, balconies, one-tile bridges between upper storeys, monsters upstairs and pitched roofs on a level of their own, all linked as z-levels (ground 0, storeys 1 and 2, the roof one level above the top storey). How it works is in "Storeys, balconies and bridges" in `adventures.md`.
+
+- Our choices: no railings anywhere (the user's), holes and missing bridge planks drop whoever stands there, bridges never land on balconies, at least one encounter of a stage stays on the ground, and an airship may rise beside upper floors where its hull does not overlap them.
+- Along the way `CFZLevelsRoofSystem` was fixed to roof from levels that are maps holding grids, which the Sky Castle's upper floors are too (`zlevels.md`).
+- Left out: sky ruins stay flat, no cellars, no railings by choice. Roofs are never cleared by a full recalculation, and a hole in an upper floor un-roofs whatever is below, even a roof a site laid itself.
+- [ ] Not played yet: the corner roof ramps' look, the stairs in a real client, falling through holes, bridges, and the village seen from an airship.
+- [ ] Monsters upstairs do not follow a party across levels (6e). To be patched.
+
 ### Airship dock, 11 December 2026
 
 A prototype at the user's request (`CFAirshipDockTest`), not played yet. `CFAirshipDock` is a wooden gate with stock's `Docking`: two docks on two grids, clamp to clamp, dock by stock's rules from the helm's docking view, and both gates open until undocked. It needs no power. The sprite is `_CF/Structures/Airship/dock.rsi` with stock's docking clamp drawn on the tile outside the gate.
@@ -903,6 +913,7 @@ The labels are the sections of Phase 6 in `roadmapold.md`, which has the design.
 **6e. Wayfinding / topological hint nodes**
 
 - [ ] Stairs/hole nodes link to the next Z-level. `linked` exists, but nothing follows it yet, so pursuit stops at the stairs.
+- [ ] Monsters in a village's upper storeys do not follow across levels, nor does anything chase a party up the stairs. To be patched.
 
 **6f. Personalities**
 
@@ -1000,6 +1011,7 @@ A creature on a one-tile bridge between lava shook in place and never crossed, a
 
 ## Known bugs
 
+- Found on 12 December 2026 and not fixed: deleting a planet while stock's dungeon job is still generating a cave throws a `NullReferenceException` in `CFSharedZLevelsSystem.OnTileChanged` (`Movement.cs`, line 49). It was there before the village storeys.
 - Fixed on 15 November 2026: a Debug server stopped at round start in `AtmosphereSystem.ShuntTileVolume`. The Dragon Run map held 63 floor tiles saved with the sky's unchanging air, from flooring over open sky in the editor, and a wall stood on one. See "Air is not worked out while a map is paused" in `ss14rules.md`. Tests: `CFMapAirTest`. Starlight was checked for a fix and has none: its atmos is older and has no `ShuntTileVolume`.
 
 - The YAML linter (`dotnet run --project Content.YAMLLinter -c Tools`) reports 190 errors, seen on 17 November 2026 and not looked into. Most are guidebook entries that do not exist, stock ones and those named in `_CF/Guidebook/newplayer.yml`. `_CF/Entities/Effects/scent.yml` sets `icon` and `iconOn` on `Action`, which has no such fields. `CFMapAirTest.RoundMap` names an unknown prototype kind.

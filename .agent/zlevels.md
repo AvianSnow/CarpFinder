@@ -25,7 +25,7 @@ Everything is under `_CF/ZLevels/` on each side.
 | `Ghost/` | `CFZLevelGhostMover`: the Move up and Move down actions, on the observer |
 | `Ladder/` | `CFLadder`: a wall-mounted ladder whose sensor the climber walks into to climb (`CFWoodenLadder`, `Resources/Prototypes/_CF/ZLevels/ladders.yml`). Ours beside it: `CFLadderCheck` and the server's `CFLadderCheckSystem`, the Player Core Climb check |
 | `Pulling/` | A pulled thing walks, by physics, to where its puller crossed and follows it to the new level. The pull then resumes with no new Grapple (`CFManeuverSystem.OnPullAttempt` steps aside while `CFZLevelPullingTransition` is on), and a grab the puller held is put back (`WasGrabbed`). Test: `CFZLevelTest.AGrabCarriedUpALevelHoldsWithoutANewRoll` |
-| `Roof/` | A tile on a level above roofs the tiles below (`RoofComponent`) and shields them from weather (`CFZLevelRoof`). Server-side |
+| `Roof/` | A tile on a level above roofs the tiles below (`RoofComponent`) and shields them from weather (`CFZLevelRoof`). Server-side. Since 12 December 2026 it also works for levels that are maps holding grids: every grid with `CFAnchoredGrid` casts and receives roofs and weather by world tile, and `OnTileChanged` is broadcast |
 | `Throwing/` | A thrown item or a shot projectile is left alone by vertical physics until it lands |
 | `Tiles/` | A tool with `CFZLevelToolTile` takes apart the ceiling while looking up |
 | `Weather/`, `DayCycle/` | One weather and one time of day for the whole stack (`cf_znetwork_weather`, `cf_znetwork_time_set`), and `CFStationWeather`, a weather graph for the station |
@@ -127,6 +127,7 @@ The code is MIT, sublicensed by CrystallEdge, and the header of every ported fil
 
 ## Known gaps
 
+- 12 December 2026: `CFZLevelsRoofSystem` used to work only for levels whose map is itself a grid, and its directed `TileChangedEvent` subscription never ran. It now roofs from levels that are maps holding grids, which every village storey and the Sky Castle's upper floors are (`CFVillageStoreyTest`). Gaps: a full recalculation never clears roofs, and a hole broken in an upper floor un-roofs whatever is below, including a roof a site laid itself.
 - Reported 11 December 2026: from an upper level of the Sky Castle the floor below shows but not what stands on it (crates, walls, trees, cliffs, decals). The server sends those things and the client holds them in its sprite trees (`CFZLevelViewTest.OnTheCastleTheIslandBelowIsSent`), so they are lost in drawing. Hard FOV, `CFZLevelBlurOverlay`, `CFZLevelFogOverlay` and the parallax were ruled out by reading. Not yet seen since the upper floors became real grids.
 - The chat relay speaks as an entity with no `CFLanguages`, so a line heard from another level comes through in the common tongue whatever the speaker spoke.
 - GOAP knows nothing of levels: a path never goes up or down stairs (roadmap 6e). Stock pathfinding sees a staircase as a tile with a thin wall at its top and a slowdown on it.
