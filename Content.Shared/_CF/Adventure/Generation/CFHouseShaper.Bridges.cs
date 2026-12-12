@@ -30,7 +30,7 @@ public static partial class CFHouseShaper
                 if (random.NextDouble() >= gen.BalconyChance || !building.Levels.TryGetValue(depth, out var level))
                     continue;
 
-                var up = shape.Upper[depth];
+                var up = shape.Levels[depth];
                 var front = building.Front;
                 var along = new Vector2i(front.Y, front.X);
                 var spots = new List<Vector2i>();
@@ -152,7 +152,7 @@ public static partial class CFHouseShaper
         {
             foreach (var depth in depths)
             {
-                if (!lo.Levels.TryGetValue(depth, out var loLevel) || !shape.Upper.TryGetValue(depth, out var up))
+                if (!lo.Levels.TryGetValue(depth, out var loLevel) || !shape.Levels.TryGetValue(depth, out var up))
                     continue;
 
                 foreach (var wall in CFSiteTiles.Sorted(loLevel.Walls))
@@ -229,7 +229,7 @@ public static partial class CFHouseShaper
         System.Random random)
     {
         var (depth, lo, wall, outward) = (option.Depth, option.Lo, option.Wall, option.Out);
-        var up = shape.Upper[depth];
+        var up = shape.Levels[depth];
         var line = new List<Vector2i>();
         var at = wall + outward;
         while (!balconies.Contains((depth, at)))
@@ -295,7 +295,7 @@ public static partial class CFHouseShaper
         if (!lo.Levels.TryGetValue(depth, out var loLevel) || !hi.Levels.TryGetValue(depth, out var hiLevel))
             return false;
 
-        var up = shape.Upper[depth];
+        var up = shape.Levels[depth];
         var step = eastWest ? new Vector2i(1, 0) : new Vector2i(0, 1);
 
         // The rows (or columns) both buildings reach, and the walls on them that can take a doorway.

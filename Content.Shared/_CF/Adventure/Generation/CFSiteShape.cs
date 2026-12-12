@@ -112,10 +112,10 @@ public sealed class CFSiteShape
     public bool WallIn = true;
 
     /// <summary>
-    /// The storeys of raised buildings, by depth above the ground (1 is the first storey up), in ground grid
+    /// The levels of a building other than the ground, by depth (1 is the first storey up, -1 the first below), in ground grid
     /// coordinates. An upper shape has <see cref="WallIn"/> off and no <see cref="Ground"/>.
     /// </summary>
-    public readonly Dictionary<int, CFSiteShape> Upper = new();
+    public readonly Dictionary<int, CFSiteShape> Levels = new();
 
     /// <summary>Every stair that climbs from one storey of a raised building to the next, on every level.</summary>
     public readonly List<CFHouseStair> Stairs = new();

@@ -67,20 +67,20 @@ public sealed partial class CFAdventureSiteSystem
                 partyLevel, partySize, seed + 1009 * (i + 1), upperLevels);
             if (TerminatingOrDeleted(grid))
             {
-                DeleteUpper(upper);
-                DeleteUpper(built?.Layout.UpperMaps);
+                DeleteLevels(upper);
+                DeleteLevels(built?.Layout.LevelMaps);
                 return null;
             }
 
             if (built == null)
             {
                 Log.Warning($"Mega dungeon {site.ID} lost its stage {i}, {stageSite.ID}.");
-                DeleteUpper(upper);
+                DeleteLevels(upper);
                 return null;
             }
 
             // Two stages never both raise buildings; if they did, the first keeps its levels.
-            if (built.Layout.UpperMaps is { } stageUpper)
+            if (built.Layout.LevelMaps is { } stageUpper)
             {
                 foreach (var (depth, map) in stageUpper)
                 {
@@ -126,8 +126,10 @@ public sealed partial class CFAdventureSiteSystem
         return new CFSiteLayout(stages[0].Layout.Entrance, stages[^1].Layout.Deepest, bounds)
         {
             Areas = areas,
+            Exit = stages[0].Layout.Exit,
+            Gates = stages[0].Layout.Gates,
             Decorated = decorated,
-            UpperMaps = upper.Count > 0 ? upper : null,
+            LevelMaps = upper.Count > 0 ? upper : null,
             ArriveFrom = stages[0].Layout.ArriveFrom,
             Floor = stages[0].Layout.ArriveFrom != null ? floor : null,
         };

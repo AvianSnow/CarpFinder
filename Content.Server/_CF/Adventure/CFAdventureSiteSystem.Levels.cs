@@ -21,12 +21,12 @@ public sealed partial class CFAdventureSiteSystem
     /// its middle. Only floor that is walkable, has a tile and has nothing standing on it counts, so nobody stands
     /// over a hole.
     /// </summary>
-    private static List<(int Depth, CFSiteRoom Room, Vector2i Spot)> UpperEncounterRooms(CFSiteShape shape)
+    private static List<(int Depth, CFSiteRoom Room, Vector2i Spot)> LevelEncounterRooms(CFSiteShape shape)
     {
         var rooms = new List<(int Depth, CFSiteRoom Room, Vector2i Spot)>();
-        foreach (var depth in shape.Upper.Keys.OrderBy(d => d))
+        foreach (var depth in shape.Levels.Keys.OrderBy(d => d))
         {
-            var up = shape.Upper[depth];
+            var up = shape.Levels[depth];
             var free = UpperFree(up);
             foreach (var room in up.Rooms)
             {
@@ -49,7 +49,7 @@ public sealed partial class CFAdventureSiteSystem
     /// light, holding one anchored grid with inherent gravity, laid from its shape. The <paramref name="upstairs"/>
     /// encounters are spread over the upper rooms that can take one, with their treasure. Returns the maps by depth.
     /// </summary>
-    private Dictionary<int, EntityUid> BuildUpper(
+    private Dictionary<int, EntityUid> BuildLevels(
         CFAdventureSitePrototype site,
         Entity<MapGridComponent> ground,
         CFSiteShape shape,
@@ -64,7 +64,7 @@ public sealed partial class CFAdventureSiteSystem
         TryComp(groundMap, out LightCycleComponent? groundCycle);
         TryComp(groundMap, out SunShadowCycleComponent? groundShadow);
 
-        foreach (var depth in shape.Upper.Keys.OrderBy(d => d))
+        foreach (var depth in shape.Levels.Keys.OrderBy(d => d))
         {
             var map = _maps.CreateMap(out var mapId);
             made[depth] = map;
@@ -118,11 +118,11 @@ public sealed partial class CFAdventureSiteSystem
             EnsureComp<RoofComponent>(grid);
             RemComp<ImplicitRoofComponent>(grid);
 
-            Lay(grid, shape.Upper[depth]);
+            Lay(grid, shape.Levels[depth]);
             grids[depth] = grid;
         }
 
-        var rooms = UpperEncounterRooms(shape);
+        var rooms = LevelEncounterRooms(shape);
         if (upstairs.Count == 0 || rooms.Count == 0)
             return made;
 
@@ -132,7 +132,7 @@ public sealed partial class CFAdventureSiteSystem
         {
             // Spread along the rooms, so with fewer encounters than rooms the higher ones get some too.
             var (depth, room, spot) = rooms[rooms.Count * (i + 1) / upstairs.Count - 1];
-            var up = shape.Upper[depth];
+            var up = shape.Levels[depth];
             var grid = grids[depth];
             if (!taken.TryGetValue(depth, out var used))
                 taken[depth] = used = new HashSet<Vector2i>(up.Occupied);
@@ -156,7 +156,7 @@ public sealed partial class CFAdventureSiteSystem
     }
 
     /// <summary>Deletes the upper levels a site built, as a site that failed after making them must.</summary>
-    public void DeleteUpper(Dictionary<int, EntityUid>? maps)
+    public void DeleteLevels(Dictionary<int, EntityUid>? maps)
     {
         if (maps == null)
             return;

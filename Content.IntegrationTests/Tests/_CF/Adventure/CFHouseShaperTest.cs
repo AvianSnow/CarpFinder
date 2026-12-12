@@ -113,7 +113,7 @@ public sealed class CFHouseShaperTest
     /// <summary>A balcony or a bridge hangs off a building and is not part of it: remember its tiles.</summary>
     private static void Hang(CFSiteShape shape)
     {
-        foreach (var (depth, level) in shape.Upper)
+        foreach (var (depth, level) in shape.Levels)
         {
             var apart = new HashSet<Vector2i>();
             foreach (var (at, tiles) in shape.Balconies.Concat(shape.Bridges))
@@ -130,7 +130,7 @@ public sealed class CFHouseShaperTest
 
     private static CFSiteShape Level(CFSiteShape ground, int depth)
     {
-        return depth == 0 ? ground : ground.Upper[depth];
+        return depth == 0 ? ground : ground.Levels[depth];
     }
 
     private static HashSet<Vector2i> Walls(CFSiteShape shape)
@@ -178,7 +178,7 @@ public sealed class CFHouseShaperTest
 
         Assert.Multiple(() =>
         {
-            Assert.That(flat.Upper, Is.Empty);
+            Assert.That(flat.Levels, Is.Empty);
             Assert.That(flat.Stairs, Is.Empty);
             Assert.That(flat.Tiles, Is.EquivalentTo(plain.Tiles));
             Assert.That(flat.Entities, Is.EqualTo(plain.Entities));
@@ -243,7 +243,7 @@ public sealed class CFHouseShaperTest
             foreach (var stair in shape.Stairs)
             {
                 var lo = Level(shape, stair.Depth);
-                Assert.That(shape.Upper.ContainsKey(stair.Depth + 1), $"A level above the stair at {stair.Tile}.");
+                Assert.That(shape.Levels.ContainsKey(stair.Depth + 1), $"A level above the stair at {stair.Tile}.");
                 var hi = Level(shape, stair.Depth + 1);
                 var arrival = stair.Tile + stair.Climb;
                 Assert.That(hi.Floor.Contains(stair.Tile), Is.False, "The stair's tile is open above.");
@@ -258,10 +258,10 @@ public sealed class CFHouseShaperTest
                     $"One stair from depth {stair.Depth} in the building at {box}.");
             }
 
-            foreach (var depth in shape.Upper.Keys)
+            foreach (var depth in shape.Levels.Keys)
             {
                 // A level with only roofs on it is reached by walking up a roof, not by a stair.
-                if (Roofs(shape.Upper[depth]).Count > 0 && shape.Upper[depth].Floor.All(t => shape.Upper[depth].Tiles.GetValueOrDefault(t).Id == RoofFloor))
+                if (Roofs(shape.Levels[depth]).Count > 0 && shape.Levels[depth].Floor.All(t => shape.Levels[depth].Tiles.GetValueOrDefault(t).Id == RoofFloor))
                     continue;
 
                 Assert.That(shape.Stairs.Any(s => s.Depth == depth - 1), $"Level {depth} is reached by a stair.");
@@ -408,7 +408,7 @@ public sealed class CFHouseShaperTest
     {
         var shape = BuildRaised(seed);
         var levels = new List<CFSiteShape> { shape };
-        levels.AddRange(shape.Upper.Values);
+        levels.AddRange(shape.Levels.Values);
         var chairs = 0;
         Assert.Multiple(() =>
         {
@@ -438,7 +438,7 @@ public sealed class CFHouseShaperTest
         var shape = BuildRaised(seed);
         var boxes = Buildings(shape);
         var levels = new List<CFSiteShape> { shape };
-        levels.AddRange(shape.Upper.Values);
+        levels.AddRange(shape.Levels.Values);
         Assert.Multiple(() =>
         {
             foreach (var level in levels)
@@ -453,7 +453,7 @@ public sealed class CFHouseShaperTest
 
             foreach (var (depth, tiles) in shape.Balconies.Concat(shape.Bridges))
             {
-                var level = shape.Upper[depth];
+                var level = shape.Levels[depth];
                 var own = tiles.ToHashSet();
                 foreach (var tile in tiles)
                 {
@@ -552,7 +552,7 @@ public sealed class CFHouseShaperTest
         foreach (var tiles in footprints)
         {
             var storeys = 1;
-            foreach (var level in shape.Upper.Values)
+            foreach (var level in shape.Levels.Values)
             {
                 if (level.Tiles.Any(t => tiles.Contains(t.Key) && t.Value != RoofFloor))
                     storeys++;
@@ -583,7 +583,7 @@ public sealed class CFHouseShaperTest
             foreach (var building in buildings)
             {
                 var box = CFSiteTiles.Bounds(building.Tiles);
-                var roofed = shape.Upper.TryGetValue(building.Storeys, out var roof)
+                var roofed = shape.Levels.TryGetValue(building.Storeys, out var roof)
                     ? building.Tiles.Count(t => roof.Tiles.GetValueOrDefault(t).Id == RoofFloor)
                     : 0;
                 Assert.That(roofed * 2, Is.GreaterThanOrEqualTo(building.Tiles.Count),
@@ -616,7 +616,7 @@ public sealed class CFHouseShaperTest
         {
             foreach (var building in GroundBuildings(shape))
             {
-                var pitched = shape.Upper.Values.Any(level => building.Tiles.Any(t => level.Tiles.GetValueOrDefault(t).Id == RoofFloor));
+                var pitched = shape.Levels.Values.Any(level => building.Tiles.Any(t => level.Tiles.GetValueOrDefault(t).Id == RoofFloor));
                 if (!pitched)
                     continue;
 
@@ -649,7 +649,7 @@ public sealed class CFHouseShaperTest
                     continue;
 
                 measured++;
-                var roof = shape.Upper[1];
+                var roof = shape.Levels[1];
                 foreach (var tile in building.Tiles)
                 {
                     var missing = roof.Tiles.GetValueOrDefault(tile).Id != RoofFloor;
@@ -683,7 +683,7 @@ public sealed class CFHouseShaperTest
         {
             foreach (var stair in shape.Stairs.Where(s => s.Depth == 0))
             {
-                var box = Footprint(shape.Upper[1], stair.Tile + stair.Climb);
+                var box = Footprint(shape.Levels[1], stair.Tile + stair.Climb);
                 Assert.That(roofs.Any(r => Inside(box, r)), Is.False, $"No roof on the raised building at {box}.");
             }
         });
@@ -699,7 +699,7 @@ public sealed class CFHouseShaperTest
             foreach (var stair in shape.Stairs)
             {
                 var depth = stair.Depth + 1;
-                var level = shape.Upper[depth];
+                var level = shape.Levels[depth];
                 var arrival = stair.Tile + stair.Climb;
                 var box = Footprint(level, arrival);
                 if (!boxes.TryGetValue(depth, out var list))
@@ -729,7 +729,7 @@ public sealed class CFHouseShaperTest
 
             foreach (var (depth, list) in boxes)
             {
-                foreach (var room in shape.Upper[depth].Rooms)
+                foreach (var room in shape.Levels[depth].Rooms)
                 {
                     Assert.That(list.Any(b => Inside(b, room.Centre)), $"The room at {room.Bounds} is in a raised building.");
                 }
@@ -805,7 +805,7 @@ public sealed class CFHouseShaperTest
             foreach (var stair in shape.Stairs)
             {
                 var depth = stair.Depth + 1;
-                var level = shape.Upper[depth];
+                var level = shape.Levels[depth];
                 var arrival = stair.Tile + stair.Climb;
                 var box = Footprint(level, arrival);
                 var reached = Reached(level, arrival);
@@ -830,7 +830,7 @@ public sealed class CFHouseShaperTest
         var shape = BuildRuined(seed);
         Assert.Multiple(() =>
         {
-            foreach (var (depth, level) in shape.Upper)
+            foreach (var (depth, level) in shape.Levels)
             {
                 var walls = Walls(level);
                 foreach (var entity in level.Entities.Where(e => !walls.Contains(e.Tile)))
@@ -1173,14 +1173,14 @@ public sealed class CFHouseShaperTest
         var roofs = 0;
         Assert.Multiple(() =>
         {
-            foreach (var (depth, level) in shape.Upper)
+            foreach (var (depth, level) in shape.Levels)
             {
                 foreach (var box in Roofs(level))
                 {
                     roofs++;
-                    var storey = depth == 1 ? shape : shape.Upper[depth - 1];
+                    var storey = depth == 1 ? shape : shape.Levels[depth - 1];
                     Assert.That(storey.Floor.Any(t => Inside(box, t)), $"Roof at {box} on depth {depth} has a storey under it.");
-                    Assert.That(shape.Upper.TryGetValue(depth + 1, out var over) && over.Floor.Any(t => Inside(box, t)), Is.False,
+                    Assert.That(shape.Levels.TryGetValue(depth + 1, out var over) && over.Floor.Any(t => Inside(box, t)), Is.False,
                         $"Nothing above the roof at {box}.");
 
                     for (var x = box.Left; x < box.Right; x++)
@@ -1218,7 +1218,7 @@ public sealed class CFHouseShaperTest
         var west = new Vector2i(-1, 0);
         Assert.Multiple(() =>
         {
-            foreach (var level in shape.Upper.Values)
+            foreach (var level in shape.Levels.Values)
             {
                 foreach (var box in Roofs(level))
                 {
@@ -1241,7 +1241,7 @@ public sealed class CFHouseShaperTest
         var checkedCorners = 0;
         Assert.Multiple(() =>
         {
-            foreach (var level in shape.Upper.Values)
+            foreach (var level in shape.Levels.Values)
             {
                 foreach (var box in Roofs(level))
                 {
@@ -1270,7 +1270,7 @@ public sealed class CFHouseShaperTest
     public void MaxDepthIsFour([Range(0, 19)] int seed)
     {
         var shape = BuildRoofed(seed, 0.12f);
-        Assert.That(shape.Upper.Keys, Is.All.InRange(1, 4));
+        Assert.That(shape.Levels.Keys, Is.All.InRange(1, 4));
     }
 
     [Test]
@@ -1279,7 +1279,7 @@ public sealed class CFHouseShaperTest
         var shape = BuildRoofed(seed, 0.5f);
         Assert.Multiple(() =>
         {
-            foreach (var level in shape.Upper.Values)
+            foreach (var level in shape.Levels.Values)
             {
                 foreach (var e in level.Entities.Where(e => e.Id == Ramp || e.Id == RampCorner))
                 {
@@ -1294,7 +1294,7 @@ public sealed class CFHouseShaperTest
     {
         var boxes = new List<Box2i>();
         var levels = new List<CFSiteShape> { ground };
-        levels.AddRange(ground.Upper.Values);
+        levels.AddRange(ground.Levels.Values);
         foreach (var level in levels)
         {
             var left = Walls(level);
@@ -1359,7 +1359,7 @@ public sealed class CFHouseShaperTest
             foreach (var (depth, tiles) in shape.Balconies)
             {
                 any = true;
-                var level = shape.Upper[depth];
+                var level = shape.Levels[depth];
                 var touches = false;
                 foreach (var tile in tiles)
                 {
@@ -1390,7 +1390,7 @@ public sealed class CFHouseShaperTest
             var boxes = Buildings(shape);
             foreach (var (depth, tiles) in shape.Bridges)
             {
-                var level = shape.Upper[depth];
+                var level = shape.Levels[depth];
                 var step = tiles[1] - tiles[0];
                 Assert.That(Math.Abs(step.X) + Math.Abs(step.Y), Is.EqualTo(1), $"Seed {seed}: a bridge is not in a line.");
                 for (var i = 1; i < tiles.Count; i++)
@@ -1449,7 +1449,7 @@ public sealed class CFHouseShaperTest
             var shape = BuildRaised(seed);
             foreach (var (depth, tiles) in shape.Bridges)
             {
-                var level = shape.Upper[depth];
+                var level = shape.Levels[depth];
                 var boxes = RoomFootprints(level);
                 var walls = Walls(level);
                 var step = tiles[1] - tiles[0];
@@ -1497,7 +1497,7 @@ public sealed class CFHouseShaperTest
             var boxes = Buildings(shape);
             foreach (var (depth, tiles) in shape.Bridges)
             {
-                var level = shape.Upper[depth];
+                var level = shape.Levels[depth];
                 var balconies = shape.Balconies.Where(b => b.Depth == depth).SelectMany(b => b.Tiles).ToHashSet();
                 var step = tiles[1] - tiles[0];
                 foreach (var end in new[] { tiles[0] - step, tiles[^1] + step })
