@@ -148,7 +148,7 @@ public sealed partial class CFAdventureSiteSystem
             var free = UpperFree(up);
             var area = new HashSet<Vector2i>(up.Walkable);
             area.UnionWith(up.Crossable);
-            SpawnTreasure(site, grid, area, free, used, new EncounterSpot(spot, room),
+            SpawnTreasure(site, grid, area, free, used, up.KeepClear, new EncounterSpot(spot, room),
                 CFEncounterRules.TreasureCopper(partyLevel, threat), partyLevel);
         }
 

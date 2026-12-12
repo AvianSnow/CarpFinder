@@ -363,10 +363,9 @@ public static partial class CFHouseShaper
     }
 
     /// <summary>
-    /// Whether a doorway can be cut in an outer wall tile of an upper storey: a straight stretch of wall, with
-    /// floor on the tile just inside (nothing is furnished yet, and that tile is kept clear when it is), and clear of
-    /// the stairs. <paramref name="outward"/> is the way
-    /// out of the building through it.
+    /// Whether a doorway can be cut in an outer wall tile of an upper storey: a straight stretch of wall, with floor on
+    /// the tile just inside (nothing is furnished yet, and that tile is kept clear when it is), and clear of the
+    /// stairs. <paramref name="outward"/> is the way out of the building through it.
     /// </summary>
     private static bool CanOpen(
         Building building,
@@ -409,6 +408,8 @@ public static partial class CFHouseShaper
             var arrival = stair.Tile + stair.Climb;
             foreach (var near in Around(wall))
             {
+                // A stair's ring must be inside its building, so a stair never stands beside an outer wall and only
+                // the arrival test can refuse a doorway now. The stair test is kept in case that rule ever loosens.
                 if (near == stair.Tile || near == arrival)
                     return false;
             }

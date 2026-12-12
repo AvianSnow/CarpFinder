@@ -95,6 +95,10 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
         var grids = new List<Entity<MapGridComponent>>();
         foreach (var mapBelow in mapsBelow)
         {
+            // A level being deleted, as a planet is when the airship goes home, is left alone.
+            if (TerminatingOrDeleted(mapBelow))
+                continue;
+
             LevelGrids(mapBelow, grids);
             for (var i = 0; i < covers.Length; i++)
             {
@@ -103,7 +107,7 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
                 var weatherBelow = false;
                 foreach (var below in grids)
                 {
-                    if (!Reaches(below, cover.World))
+                    if (TerminatingOrDeleted(below) || !Reaches(below, cover.World))
                         continue;
 
                     var index = GridTile(below, cover.World);
