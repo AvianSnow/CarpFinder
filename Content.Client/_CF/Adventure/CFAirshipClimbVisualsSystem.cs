@@ -64,6 +64,12 @@ public sealed partial class CFAirshipClimbVisualsSystem : EntitySystem
             ShrinksInPlace(climb));
     }
 
+    /// <summary>
+    /// Whether climbing ships have their real floor painted over with what lies under it, so a ship drawn larger shows
+    /// none of it in its notches and one drawn smaller none round it. Part of the same setting: it costs a screen copy.
+    /// </summary>
+    public bool CoversFloors => _shrinkInPlace;
+
     /// <summary>Whether this ship is drawn below its own size, its real floor covered by what lies under it.</summary>
     public bool ShrinksInPlace(CFAirshipClimbComponent climb)
     {

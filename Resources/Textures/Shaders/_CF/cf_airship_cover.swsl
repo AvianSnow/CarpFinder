@@ -1,0 +1,9 @@
+light_mode unshaded;
+
+// The screen copy, faded out by the blurred mask of what is covered, so the cover blends into the sky round it.
+uniform sampler2D MASK;
+
+void fragment() {
+    highp vec4 color = zTexture(UV);
+    COLOR = vec4(color.rgb, color.a * texture(MASK, UV).a);
+}
