@@ -43,3 +43,4 @@ cmd-cf_znetwork_time_add-help = Usage: cf_znetwork_time_add <network net entity>
 cmd-cf_znetwork_time_set-help = Usage: cf_znetwork_time_set <network net entity> <seconds or hh:mm:ss>
 cmd-cf_showzleveldebug-desc = Shows the height, ground distance and vertical speed of everything vertical physics is moving.
 cmd-cf_showzleveldebug-help = Usage: cf_showzleveldebug
+cf-ledge-teeter = You teeter over the drop! Get across, or grab hold!

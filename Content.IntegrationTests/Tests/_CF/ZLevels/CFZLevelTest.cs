@@ -63,6 +63,17 @@ public sealed class CFZLevelTest : GameTest
   - type: CFAbilityScore
 
 - type: entity
+  parent: CFZTestHero
+  id: CFZTestFaller
+  components:
+  - type: CFCombatant
+    level: 1
+    armorClass: 10
+    maxHp: 500
+    currentHp: 500
+    printedReflex: -60
+
+- type: entity
   parent: CFSpellArea
   id: CFZTestBlast
   components:
@@ -149,6 +160,15 @@ public sealed class CFZLevelTest : GameTest
         return SEntMan.SpawnAtPosition("CFZTestHero", At(map, x, y));
     }
 
+    /// <summary>A hero that always fails Grab an Edge, so it falls once its ledge grace is over.</summary>
+    private EntityUid Faller(MapId map, int x = 0, int y = 0)
+    {
+        return SEntMan.SpawnAtPosition("CFZTestFaller", At(map, x, y));
+    }
+
+    private Task Seconds(float seconds) =>
+        Pair.RunTicksSync((int) (Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().TickRate * seconds));
+
     private MapId MapOf(EntityUid uid) => SEntMan.GetComponent<TransformComponent>(uid).MapID;
 
     private int Health(EntityUid uid) => SEntMan.GetComponent<CFCombatantComponent>(uid).CurrentHp;
@@ -233,12 +253,13 @@ public sealed class CFZLevelTest : GameTest
             var high = Level();
             Combine(low, high);
             Open(high, 0, 0);
-            hero = Hero(high, 3, 3);
+            hero = Faller(high, 3, 3);
             SEntMan.System<SharedTransformSystem>().SetCoordinates(hero, At(high, 0, 0));
             SEntMan.System<SharedPhysicsSystem>().WakeBody(hero);
         });
 
-        await Pair.RunTicksSync(60);
+        // A second over the hole before it falls (CFLedgeGraceSystem).
+        await Seconds(3.5f);
 
         await Server.WaitAssertion(() =>
         {
@@ -261,14 +282,14 @@ public sealed class CFZLevelTest : GameTest
             high = Level(half: 40);
             Combine(low, high);
             Open(high, holeX, 0);
-            hero = Hero(high, 0, 0);
+            hero = Faller(high, 0, 0);
             var transform = SEntMan.System<SharedTransformSystem>();
             transform.SetWorldRotation(hero, new Vector2(1f, 0f).ToWorldAngle());
             SEntMan.System<SharedPhysicsSystem>().WakeBody(hero);
             SEntMan.System<CFActivitySystem>().Leap(hero);
         });
 
-        await Pair.RunTicksSync(90);
+        await Seconds(4.5f);
 
         await Server.WaitAssertion(() =>
         {
@@ -291,7 +312,7 @@ public sealed class CFZLevelTest : GameTest
             hero = Hero(sky);
         });
 
-        await Pair.RunTicksSync(90);
+        await Seconds(4.5f);
 
         await Server.WaitAssertion(() =>
         {
