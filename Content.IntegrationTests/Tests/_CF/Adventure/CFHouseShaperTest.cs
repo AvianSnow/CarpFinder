@@ -796,6 +796,39 @@ public sealed class CFHouseShaperTest
         });
     }
 
+    /// <summary>A corner stair's high point is its north-east at rotation 0, so each corner ramp must turn it to the ridge.</summary>
+    [Test]
+    public void CornerRampsHaveTheirHighPointOnTheRidge([Range(0, 9)] int seed)
+    {
+        var shape = BuildRoofed(seed, 0f);
+        var checkedCorners = 0;
+        Assert.Multiple(() =>
+        {
+            foreach (var level in shape.Upper.Values)
+            {
+                foreach (var box in Roofs(level))
+                {
+                    var corners = new[]
+                    {
+                        (new Vector2i(box.Left, box.Bottom), new Vector2i(1, 1)),
+                        (new Vector2i(box.Right - 1, box.Bottom), new Vector2i(-1, 1)),
+                        (new Vector2i(box.Left, box.Top - 1), new Vector2i(1, -1)),
+                        (new Vector2i(box.Right - 1, box.Top - 1), new Vector2i(-1, -1)),
+                    };
+                    foreach (var (tile, inward) in corners)
+                    {
+                        var ramp = level.Entities.Single(e => e.Tile == tile);
+                        var turns = (int) Math.Round(ramp.Rotation.Degrees / 90.0) % 4;
+                        turns = (turns + 4) % 4;
+                        Assert.That(CFCliffRim.Turn(new Vector2i(1, 1), turns), Is.EqualTo(inward), $"Corner {tile} high point.");
+                        checkedCorners++;
+                    }
+                }
+            }
+        });
+        Assert.That(checkedCorners, Is.GreaterThan(0));
+    }
+
     [Test]
     public void MaxDepthIsFour([Range(0, 19)] int seed)
     {
