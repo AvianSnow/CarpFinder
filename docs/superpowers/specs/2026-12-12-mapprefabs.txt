@@ -1,0 +1,483 @@
+### Map Legend
+
+```text
+# = Wall                 . = Floor                + = Door (Closed)
+/ = Door (Open/Arch)     = = Window               ^ = Stairs Up
+v = Stairs Down          B = Bed                  T = Table / Counter
+C = Chair / Pew          S = Shelf / Storage      H = Hearth / Stove
+A = Altar / Podium       ~ = Water / Basin        * = Light / Brazier
+
+```
+
+---
+
+### 1. Taverns (Multi-Floor)
+
+#### Tavern A: The Narrow Corner Inn (2 Floors + Cellar)
+
+*A tight urban footprint with a bustling taproom below and four cramped guest rooms above.*
+
+**Ground Floor (Taproom)**
+
+```text
+###=###=###
+#H..T.....#
+#...T.CC..#
+#...T.TT..#
+#.....CC..=
++.........#
+#..CC.....#
+#..TT...^.#
+###=###=###
+
+```
+
+**Second Floor (Guest Quarters)**
+
+```text
+###=###=###
+#B.S#B.S#.#
+#...#...#.#
+##+##+##+.#
+#.......v.#
+##+##+#####
+#...#...#
+#B.S#B.S#
+###=###=#
+
+```
+
+**Cellar (Storage)**
+
+```text
+#####
+#SSS#
+#..^#
+#SSS#
+#####
+
+```
+
+---
+
+#### Tavern B: The Roadside Coaching House (2 Floors)
+
+*A wider layout featuring a central hearth, private booth, and a lofted hallway.*
+
+**Ground Floor (Common Room & Kitchen)**
+
+```text
+####=####=####
+#H..S#.......#
+#T..T+..CC...=
+#....#..TT...#
+###+##.......#
+#...*...TT...#
+=.......CC..^#
+#..CC........#
+####+####=####
+
+```
+
+**Second Floor (Innkeeper & Guests)**
+
+```text
+####=####=####
+#B..S#.......#
+#....+..B..S.#
+######.......=
+#B..S#....v..#
+#....+.......#
+=....####+####
+#B..S#B.....S#
+####=####=####
+
+```
+
+---
+
+#### Tavern C: The Dockside Dive (2 Floors)
+
+*An L-shaped building with an outdoor-facing bar counter and a bunkhouse upper level.*
+
+**Ground Floor (Taproom)**
+
+```text
+###=###=###
+#H...T....#
+#S...T.CC.=
+#....T.TT.#
+###+####+##
+#.........#
++...CC....=
+#...TT..^.#
+###=###=###
+
+```
+
+**Second Floor (Bunkhouse & Private Room)**
+
+```text
+###=###=###
+#B.B#.....#
+#...+.B.S.=
+#B.B#.....#
+#####..v..#
+#B..S#....#
+=....+....=
+#....#B..S#
+###=###=###
+
+```
+
+---
+
+### 2. Residential Houses (Multi-Floor)
+
+#### House A: The Peasant Cottage (1 Floor + Attic Loft)
+
+*A compact single-room ground floor with a ladder leading to a sleeping loft.*
+
+**Ground Floor (Living & Kitchen)**
+
+```text
+###=###
+#H..T.#
+#S..C.=
+#.....#
+#..^..#
+#CC...#
+###+###
+
+```
+
+**Attic Loft (Sleeping Area)**
+
+```text
+###=###
+#B...B#
+#.....#
+#S.v.S#
+#######
+
+```
+
+---
+
+#### House B: The Townhouse (2 Floors)
+
+*A narrow, two-story merchant or artisan home with separated living and sleeping spaces.*
+
+**Ground Floor (Living Room & Kitchen)**
+
+```text
+###=###=###
+#H..T.#...#
+#S..C.+.C.=
+#.....#.T.#
+###+###.C.#
+#.....#...#
++..^..+...=
+#.....#...#
+###=###=###
+
+```
+
+**Second Floor (Two Bedrooms)**
+
+```text
+###=###=###
+#B...S#...#
+#.....+.B.=
+#.....#.S.#
+###+###...#
+#..v..#...#
+#.....#...#
+###=###=###
+
+```
+
+---
+
+#### House C: The Family Homestead (2 Floors + Basement)
+
+*A sturdy square house with a wrap-around layout, three bedrooms, and a root cellar.*
+
+**Ground Floor (Kitchen, Dining & Parlor)**
+
+```text
+####=####=####
+#H...S#..CC..#
+#T....+..TT..=
+#.....#......#
+###+######+###
+#............#
++...CC...^...=
+#...TT.......#
+####=####=####
+
+```
+
+**Second Floor (Master & Children's Rooms)**
+
+```text
+####=####=####
+#B...S#B....S#
+#.....#......=
+#.....#......#
+###+######+###
+#............#
+=..B..+..v...#
+#..S..#......#
+####=####=####
+
+```
+
+**Basement (Root Cellar)**
+
+```text
+######
+#S..S#
+#..^.#
+#S..S#
+######
+
+```
+
+---
+
+### 3. Churches & Chapels (Multi-Floor)
+
+#### Chapel A: The Wayside Shrine (1 Floor + Bell Tower)
+
+*A small stone sanctuary with a single nave and a narrow ladder up to the belfry.*
+
+**Ground Floor (Sanctuary)**
+
+```text
+  ###=###
+  #..A..#
+###.*.*.###
+#..CC.CC..#
+=..CC.CC..=
+#..CC.CC..#
+#.........#
+###..+..###
+  #..^..#
+  ###+###
+
+```
+
+**Bell Tower (Belfry)**
+
+```text
+  ###=###
+  #..*..#
+  =..v..=
+  ###=###
+
+```
+
+---
+
+#### Church B: The Parish Church (2 Floors + Crypt)
+
+*Features a main hall with a side vestry, an upper choir loft, and stairs down to a small crypt.*
+
+**Ground Floor (Nave & Vestry)**
+
+```text
+####=####=####
+#S..#..A..#..#
+#...+.*.*.+^.#
+#...#.....#v.#
+#####.....####
+#...CC...CC..#
+=...CC...CC..=
+#...CC...CC..#
+#............#
+#####++#######
+
+```
+
+**Second Floor (Choir Loft & Priest's Quarters)**
+
+```text
+####=####=####
+#B..S#.......#
+#....+.CC.CC.v
+#....#.......#
+##############
+
+```
+
+**Crypt (Tombs)**
+
+```text
+#########
+#S..S..S#
+#......^#
+#S..S..S#
+#########
+
+```
+
+---
+
+#### Church C: The Abbey Chapel (2 Floors)
+
+*A cross-shaped layout with side alcoves, a central altar, and an upper scriptorium/gallery.*
+
+**Ground Floor (Cruciform Sanctuary)**
+
+```text
+   ###=###
+   #..A..#
+####.*.*.####
+#~..#...#..S#
+=...+...+...=
+#...#...#...#
+####.CC..####
+   #.CC..#
+   =..^..=
+   #.....#
+   ###+###
+
+```
+
+**Second Floor (Upper Gallery & Study)**
+
+```text
+   ###=###
+   #T...S#
+####.C.C.####
+#S..#...#..S#
+=...+...v...=
+#B..#...#...#
+#############
+
+```
+
+---
+
+### 4. Modular Room Prefabs (Mix & Match)
+
+Use these 5x5 and 7x5 modular blocks to swap out or expand rooms inside larger procedural buildings.
+
+#### Bedrooms
+
+* **Cramped Single (5x5)**
+
+```text
+##=##
+#B.S#
+#...#
+#...#
+##+##
+
+```
+
+* **Twin Bunk Room (5x5)**
+
+```text
+##=##
+#B.B#
+#...#
+#B.B#
+##+##
+
+```
+
+* **Master Suite (7x5)**
+
+```text
+###=###
+#B...S#
+#B...C#
+#....T#
+###+###
+
+```
+
+#### Kitchens & Pantries
+
+* **Galley Kitchen (5x5)**
+
+```text
+##=##
+#H.S#
+#...#
+#T.T#
+##+##
+
+```
+
+* **Hearth & Prep Room (7x5)**
+
+```text
+###=###
+#H...~#
+#....S#
+#T.T.S#
+###+###
+
+```
+
+#### Living & Common Areas
+
+* **Small Parlor (5x5)**
+
+```text
+##=##
+#C.C#
+#T..#
+#C.S#
+##+##
+
+```
+
+* **Dining Alcove (7x5)**
+
+```text
+###=###
+#..C..#
+#.TTT.#
+#..C..#
+###+###
+
+```
+
+#### Utility & Connectors
+
+* **Stairwell Core (5x5)**
+
+```text
+#####
+#^.v#
+#...#
+#...#
+##+##
+
+```
+
+* **Washroom / Privy (5x5)**
+
+```text
+##=##
+#~..#
+#...#
+#..S#
+##+##
+
+```
+
+* **Guard / Storage Closet (5x5)**
+
+```text
+#####
+#S.S#
+#...#
+#S.S#
+##+##
+
+```
