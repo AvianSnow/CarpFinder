@@ -60,6 +60,9 @@ public sealed partial class CFAdventureSiteSystem
         var made = new Dictionary<int, EntityUid>();
         var grids = new Dictionary<int, Entity<MapGridComponent>>();
         TryComp(Transform(ground).MapUid, out MapLightComponent? groundLight);
+        var groundMap = Transform(ground).MapUid;
+        TryComp(groundMap, out LightCycleComponent? groundCycle);
+        TryComp(groundMap, out SunShadowCycleComponent? groundShadow);
 
         foreach (var depth in shape.Upper.Keys.OrderBy(d => d))
         {
@@ -71,6 +74,33 @@ public sealed partial class CFAdventureSiteSystem
                 var light = EnsureComp<MapLightComponent>(map);
                 light.AmbientLightColor = groundLight.AmbientLightColor;
                 Dirty(map, light);
+            }
+
+            // The day is applied from these, so a level without them keeps its colour while the street goes dark.
+            if (groundCycle != null)
+            {
+                var cycle = EnsureComp<LightCycleComponent>(map);
+                cycle.OriginalColor = groundCycle.OriginalColor;
+                cycle.Duration = groundCycle.Duration;
+                cycle.Offset = groundCycle.Offset;
+                cycle.Enabled = groundCycle.Enabled;
+                cycle.InitialOffset = false;
+                cycle.MinLightLevel = groundCycle.MinLightLevel;
+                cycle.MaxLightLevel = groundCycle.MaxLightLevel;
+                cycle.ClipLight = groundCycle.ClipLight;
+                cycle.ClipLevel = groundCycle.ClipLevel;
+                cycle.MinLevel = groundCycle.MinLevel;
+                cycle.MaxLevel = groundCycle.MaxLevel;
+                Dirty(map, cycle);
+            }
+
+            if (groundShadow != null)
+            {
+                var shadow = EnsureComp<SunShadowCycleComponent>(map);
+                shadow.Duration = groundShadow.Duration;
+                shadow.Offset = groundShadow.Offset;
+                shadow.Directions = new List<SunShadowCycleDirection>(groundShadow.Directions);
+                Dirty(map, shadow);
             }
 
             var grid = _maps.CreateGridEntity(mapId);

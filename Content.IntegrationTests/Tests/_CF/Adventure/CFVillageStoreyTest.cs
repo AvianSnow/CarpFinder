@@ -117,6 +117,32 @@ public sealed class CFVillageStoreyTest : GameTest
         });
     }
 
+    /// <summary>Every upper level keeps the planet's day, or it would stay bright upstairs while the street is dark.</summary>
+    [Test]
+    public async Task UpperLevelsFollowThePlanetsDay()
+    {
+        var planet = await BuildVillage();
+
+        await Server.WaitAssertion(() =>
+        {
+            var groundCycle = SEntMan.GetComponent<LightCycleComponent>(planet.Map);
+            var groundShadow = SEntMan.GetComponent<SunShadowCycleComponent>(planet.Map);
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            foreach (var (depth, map) in levels)
+            {
+                if (depth == 0)
+                    continue;
+
+                Assert.That(SEntMan.TryGetComponent(map, out LightCycleComponent? cycle), $"Level {depth} has a light cycle.");
+                Assert.That(cycle!.Duration, Is.EqualTo(groundCycle.Duration), $"Level {depth}'s day is as long.");
+                Assert.That(cycle.Offset, Is.EqualTo(groundCycle.Offset), $"Level {depth}'s day is at the same time.");
+                Assert.That(SEntMan.TryGetComponent(map, out SunShadowCycleComponent? shadow), $"Level {depth} has a sun shadow cycle.");
+                Assert.That(shadow!.Duration, Is.EqualTo(groundShadow.Duration));
+                Assert.That(shadow.Offset, Is.EqualTo(groundShadow.Offset));
+            }
+        });
+    }
+
     /// <summary>
     /// An upper floor roofs the ground under it, so a raised house's ground floor is dark and dry, and a pitched roof
     /// roofs the storey under it. Open ground stays open.
@@ -311,6 +337,31 @@ public sealed class CFVillageStoreyTest : GameTest
     [Test]
     public async Task AFailedVillageLeavesNoUpperMaps()
     {
+        // First the same village stage alone: it must raise buildings, or the failure below proves nothing.
+        Task<CFSiteLayout?> alone = default!;
+        EntityUid aloneMap = default;
+        await Server.WaitPost(() =>
+        {
+            aloneMap = PlanetMap(MegaSeed);
+            alone = SEntMan.System<CFAdventureSiteSystem>().GenerateOn(SProtoMan.Index(Houses),
+                (aloneMap, SEntMan.GetComponent<MapGridComponent>(aloneMap)), new Vector2i(80, 0), Vector2i.Zero, 3, 4,
+                MegaSeed + 1009, upperLevels: true);
+        });
+
+        for (var i = 0; i < 600 && !alone.IsCompleted; i++)
+        {
+            await Pair.RunTicksSync(5);
+        }
+
+        var raised = await alone;
+        await Server.WaitPost(() =>
+        {
+            Assert.That(raised?.UpperMaps, Is.Not.Null.And.Not.Empty, "The village stage raises buildings on its own.");
+            SEntMan.System<CFAdventureSiteSystem>().DeleteUpper(raised!.Value.UpperMaps);
+            SEntMan.DeleteEntity(aloneMap);
+        });
+        await Pair.RunTicksSync(10);
+
         var before = 0;
         Task<CFSiteLayout?> job = default!;
 
