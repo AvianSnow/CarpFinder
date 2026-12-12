@@ -446,9 +446,17 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                     axis, approach, exit);
                 break;
             case CFHousesGenerator houses:
+                var plans = new Dictionary<string, CFBuildingPlanEntry>();
+                foreach (var planId in houses.Buildings.SelectMany(building => building.Plans).Distinct())
+                {
+                    var plan = _prototypes.Index(planId);
+                    plans[planId.Id] = new CFBuildingPlanEntry(plan, _prototypes.Index(plan.Legend));
+                }
+
                 var roomKinds = houses.Buildings
                     .SelectMany(building => building.Rooms)
                     .Concat(houses.UpperRooms)
+                    .Concat(plans.Values.SelectMany(entry => entry.Plan.RoomKinds.Values))
                     .Distinct()
                     .ToDictionary(id => id.Id, id => _prototypes.Index(id));
                 var buildings = new Dictionary<string, List<DungeonRoomPrototype>>();
@@ -461,7 +469,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 var sizes = buildings.ToDictionary(
                     kv => kv.Key,
                     kv => (IReadOnlyList<Vector2i>) kv.Value.Select(room => room.Size).ToList());
-                foreach (var stamp in CFHouseShaper.Shape(houses, roomKinds, sizes, seed, position, shape, raise: upperLevels))
+                foreach (var stamp in CFHouseShaper.Shape(houses, roomKinds, sizes, seed, position, shape, raise: upperLevels, plans: plans))
                 {
                     stamps.Add((buildings[stamp.Tag][stamp.Index], stamp.Footprint, stamp.Rotation));
                 }

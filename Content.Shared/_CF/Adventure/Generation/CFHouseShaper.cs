@@ -66,6 +66,36 @@ public static partial class CFHouseShaper
 
         /// <summary>The balcony tiles this building hung, per depth, so a bridge knows whose balcony it lands on.</summary>
         public readonly Dictionary<int, HashSet<Vector2i>> Balconies = new();
+
+        /// <summary>For a building laid from a plan, the plan's id. Its levels below hold what the plan drew.</summary>
+        public string? PlanId;
+
+        public CFBuildingPlanEntry Plan;
+
+        /// <summary>From a plan: every tile drawn on this level that is not a space, walls and holes included.</summary>
+        public readonly HashSet<Vector2i> Built = new();
+
+        /// <summary>From a plan: the windows, which are also among the walls.</summary>
+        public readonly HashSet<Vector2i> Windows = new();
+
+        /// <summary>From a plan: the open doorways with no door in them, which are also among the doorways.</summary>
+        public readonly HashSet<Vector2i> OpenWays = new();
+
+        /// <summary>From a plan: each painted wall, and the way from it into the room the painting faces.</summary>
+        public readonly Dictionary<Vector2i, Vector2i> Paintings = new();
+
+        /// <summary>From a plan: the open tiles a stair or ladder from below comes through.</summary>
+        public readonly HashSet<Vector2i> Holes = new();
+
+        /// <summary>From a plan: the ground floor's holes down to a basement, laid as floor until basements are built.</summary>
+        public readonly HashSet<Vector2i> CellarHoles = new();
+
+        public readonly List<CFPlanFurniture> Furniture = new();
+        public readonly List<CFHouseStair> PlanStairs = new();
+        public readonly List<CFHouseLadder> PlanLadders = new();
+
+        /// <summary>From a plan: each room's floor, holes included, by the room it is in.</summary>
+        public readonly List<HashSet<Vector2i>> RoomTiles = new();
     }
 
     /// <summary>Marks tiles of the building at a depth to be left empty by furniture and rubble.</summary>
@@ -102,9 +132,11 @@ public static partial class CFHouseShaper
         int seed,
         Vector2i middle,
         CFSiteShape shape,
-        bool raise = false)
+        bool raise = false,
+        IReadOnlyDictionary<string, CFBuildingPlanEntry>? plans = null)
     {
         var random = new System.Random(seed);
+        var book = new PlanBook(plans, raise);
         shape.WallIn = false;
         shape.Ground = gen.Ground;
 
@@ -115,7 +147,7 @@ public static partial class CFHouseShaper
         var streets = new HashSet<Vector2i>();
         var rows = Streets(gen, area, middle, streets, shape.Gates, random);
 
-        var buildings = Place(gen, area, rows, streets, prefabs, random);
+        var buildings = Place(gen, area, rows, streets, prefabs, book, random);
         var footprints = new HashSet<Vector2i>();
         foreach (var building in buildings)
         {
@@ -137,6 +169,12 @@ public static partial class CFHouseShaper
             {
                 stamps.Add(new Stamp(tag, building.PrefabIndex, building.Footprint, Turn(building.Front)));
                 Prefab(building, shape);
+                continue;
+            }
+
+            if (building.PlanId != null)
+            {
+                ShellPlan(gen, kinds, building, shape, random);
                 continue;
             }
 
@@ -179,7 +217,9 @@ public static partial class CFHouseShaper
         var hung = new HashSet<Vector2i>();
         foreach (var building in buildings)
         {
-            if (building.PrefabTag == null)
+            if (building.PlanId != null)
+                DressPlan(kinds, building, shape, random);
+            else if (building.PrefabTag == null)
                 Dress(kinds, building, shape, hung, random);
         }
 
@@ -369,6 +409,7 @@ public static partial class CFHouseShaper
         List<Row> rows,
         HashSet<Vector2i> streets,
         IReadOnlyDictionary<string, IReadOnlyList<Vector2i>> prefabs,
+        PlanBook book,
         System.Random random)
     {
         var buildings = new List<Building>();
@@ -406,7 +447,7 @@ public static partial class CFHouseShaper
                         if (counts.GetValueOrDefault(type.Name) >= type.Max)
                             continue;
 
-                        if (TryBuilding(gen, area, row, type, streets, taken, prefabs, random) is not { } building)
+                        if (TryBuilding(gen, area, row, type, streets, taken, prefabs, book, random) is not { } building)
                             continue;
 
                         buildings.Add(building);
@@ -468,6 +509,7 @@ public static partial class CFHouseShaper
         HashSet<Vector2i> streets,
         HashSet<Vector2i> taken,
         IReadOnlyDictionary<string, IReadOnlyList<Vector2i>> prefabs,
+        PlanBook book,
         System.Random random)
     {
         // A hand-mapped building of this type, now and then, if one fits what is left of the row.
@@ -490,13 +532,33 @@ public static partial class CFHouseShaper
             }
         }
 
-        var width = prefabTag != null ? prefabs[prefabTag][prefabIndex].X : random.Next(type.MinWidth, type.MaxWidth + 1);
-        var depth = prefabTag != null ? prefabs[prefabTag][prefabIndex].Y : random.Next(type.MinDepth, type.MaxDepth + 1);
+        // Else one drawn by hand, now and then, if one fits.
+        string? planId = null;
+        if (prefabTag == null)
+            planId = PickPlan(gen, type, row.Left, book, random);
+
+        int width, depth;
+        if (prefabTag != null)
+        {
+            width = prefabs[prefabTag][prefabIndex].X;
+            depth = prefabs[prefabTag][prefabIndex].Y;
+        }
+        else if (planId != null)
+        {
+            width = book.Parsed[planId].Width;
+            depth = book.Parsed[planId].Height;
+        }
+        else
+        {
+            width = random.Next(type.MinWidth, type.MaxWidth + 1);
+            depth = random.Next(type.MinDepth, type.MaxDepth + 1);
+        }
+
         if (width > row.Left)
             return null;
 
-        // A hand-mapped building stands right on the street, since only its mapper knows where its door is.
-        var setback = prefabTag == null && random.NextDouble() < gen.SetbackChance ? 1 : 0;
+        // A hand-mapped or hand-drawn building stands right on the street, its front door on the street's edge.
+        var setback = prefabTag == null && planId == null && random.NextDouble() < gen.SetbackChance ? 1 : 0;
         var start = row.Cursor + row.Out * setback;
         var corner = start + row.Along * (width - 1) + row.Out * (depth - 1);
         var footprint = new Box2i(
@@ -534,6 +596,13 @@ public static partial class CFHouseShaper
 
         if (prefabTag != null)
         {
+            AddRect(taken, footprint);
+            return building;
+        }
+
+        if (planId != null)
+        {
+            LayPlan(gen, building, planId, book, random);
             AddRect(taken, footprint);
             return building;
         }
@@ -823,6 +892,9 @@ public static partial class CFHouseShaper
             for (var y = building.Footprint.Bottom; y < building.Footprint.Top; y++)
             {
                 var tile = new Vector2i(x, y);
+                if (building.PlanId != null && !building.Built.Contains(tile))
+                    continue;
+
                 var nearGap = gaps.Any(gap => Math.Abs(gap.X - tile.X) <= 1 && Math.Abs(gap.Y - tile.Y) <= 1);
                 if (random.NextDouble() >= (nearGap ? FallenRoofByGap : gen.RoofHoleChance))
                     shape.Place(tile, roof, solid: false);

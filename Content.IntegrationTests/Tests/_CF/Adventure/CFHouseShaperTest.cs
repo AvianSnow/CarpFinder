@@ -1542,4 +1542,401 @@ public sealed class CFHouseShaperTest
             }
         }
     }
+    private static readonly EntProtoId Ladder = "TestLadder";
+    private static readonly EntProtoId Painting = "TestPainting";
+    private static readonly EntProtoId Shelf = "TestShelf";
+    private static readonly EntProtoId Altar = "TestAltar";
+
+    /// <summary>
+    /// Three plans after the catalog's: an inn with a stair and a cellar (which the shaper leaves out for now), a cottage
+    /// with a ladder to its loft, and a shrine that is not a rectangle, with a ladder up its tower.
+    /// </summary>
+    private static Dictionary<string, CFBuildingPlanEntry> Plans()
+    {
+        var legend = new CFBuildingPlanLegendPrototype
+        {
+            Furniture = new Dictionary<char, List<EntProtoId>>
+            {
+                ['B'] = new() { Bed },
+                ['T'] = new() { Table },
+                ['C'] = new() { Chair },
+                ['S'] = new() { Shelf },
+                ['H'] = new() { Shelf },
+                ['A'] = new() { Altar },
+                ['*'] = new() { Altar },
+            },
+            Painting = new List<EntProtoId> { Painting },
+        };
+
+        CFBuildingPlanEntry Entry(Dictionary<int, List<string>> floors)
+        {
+            var plan = new CFBuildingPlanPrototype
+            {
+                Floors = floors,
+                RoomKinds = new Dictionary<char, ProtoId<CFSiteRoomPrototype>> { ['1'] = "Front", ['2'] = "Upper", ['4'] = "Back" },
+            };
+            Assert.That(CFBuildingPlans.Validate(plan, legend), Is.Empty, "The test plan is sound.");
+            return new CFBuildingPlanEntry(plan, legend);
+        }
+
+        return new Dictionary<string, CFBuildingPlanEntry>
+        {
+            ["TestInn"] = Entry(new Dictionary<int, List<string>>
+            {
+                [0] = new()
+                {
+                    "###=#P#=###",
+                    "#H..T....S#",
+                    "#1..T.....#",
+                    "#...T..v..#",
+                    "#.CC......=",
+                    "+.TT......#",
+                    "#.CC.^..CT#",
+                    "#.TT....CT#",
+                    "###=#+#=###",
+                },
+                [1] = new()
+                {
+                    "#P=#####=P#",
+                    "#B2#...#2B#",
+                    "#..+...+..#",
+                    "#S.#...#.S#",
+                    "####...####",
+                    "#S.#...#.S#",
+                    "#..+.v.+..#",
+                    "#B2#...#2B#",
+                    "###=###=###",
+                },
+                [-1] = new()
+                {
+                    "           ",
+                    "    #######",
+                    "    #S...S#",
+                    "    #S4^.S#",
+                    "    #S...S#",
+                    "    #######",
+                    "           ",
+                    "           ",
+                    "           ",
+                },
+            }),
+            ["TestCottage"] = Entry(new Dictionary<int, List<string>>
+            {
+                [0] = new()
+                {
+                    "###=###",
+                    "#H..T.#",
+                    "#S..C.=",
+                    "P1.##.#",
+                    "#..L..#",
+                    "#CC...#",
+                    "###+###",
+                },
+                [1] = new()
+                {
+                    "###=###",
+                    "#B...B#",
+                    "P2....#",
+                    "#.....#",
+                    "#S.v.S#",
+                    "#######",
+                    "       ",
+                },
+            }),
+            ["TestShrine"] = Entry(new Dictionary<int, List<string>>
+            {
+                [0] = new()
+                {
+                    "  ###=###  ",
+                    "  #..A..#  ",
+                    "###.*.*.###",
+                    "#..CC.CC..#",
+                    "=..CC.CC..=",
+                    "P..CC.CC..P",
+                    "#1........#",
+                    "######+####",
+                    "  #.L...#  ",
+                    "  #.....#  ",
+                    "  #.....#  ",
+                    "  ###+###  ",
+                },
+                [1] = new()
+                {
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "  ###=###  ",
+                    "  #...*.#  ",
+                    "  =.v...=  ",
+                    "  #.....#  ",
+                    "  #.....#  ",
+                    "  ###=###  ",
+                },
+            }),
+        };
+    }
+
+    /// <summary>The raised village, its hall always and its houses half the time laid from a plan.</summary>
+    private static CFHousesGenerator PlanGenerator()
+    {
+        var gen = RaisedGenerator();
+        gen.Materials[0].Ladder = Ladder;
+        gen.Buildings[0].Plans = new List<ProtoId<CFBuildingPlanPrototype>> { "TestInn", "TestShrine" };
+        gen.Buildings[0].PlanChance = 1f;
+        gen.Buildings[1].Plans = new List<ProtoId<CFBuildingPlanPrototype>> { "TestCottage", "TestInn" };
+        gen.Buildings[1].PlanChance = 0.5f;
+        return gen;
+    }
+
+    private static CFSiteShape BuildPlanned(int seed, CFHousesGenerator gen = null)
+    {
+        var shape = new CFSiteShape();
+        CFHouseShaper.Shape(gen ?? PlanGenerator(), Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true, plans: Plans());
+        Hang(shape);
+        return shape;
+    }
+
+    private static Vector2i Step(Angle angle)
+    {
+        var vector = angle.ToWorldVec();
+        return new Vector2i((int) MathF.Round(vector.X), (int) MathF.Round(vector.Y));
+    }
+
+    [Test]
+    public void PlansAreTurnedToFaceTheStreet([Range(0, 19)] int seed)
+    {
+        var gen = PlanGenerator();
+        var shape = BuildPlanned(seed, gen);
+        Assert.That(shape.Plans, Is.Not.Empty, $"Seed {seed}: the hall is laid from a plan.");
+        Assert.Multiple(() =>
+        {
+            foreach (var placed in shape.Plans)
+            {
+                var box = placed.Footprint;
+                Assert.That(Inside(box, placed.Door), $"Seed {seed}: {placed.Id}'s door at {placed.Door} is in its footprint {box}.");
+                Assert.That(Inside(box, placed.Door + placed.Front), Is.False,
+                    $"Seed {seed}: {placed.Id}'s door at {placed.Door} is on the side facing {placed.Front}.");
+                Assert.That(shape.Tiles.GetValueOrDefault(placed.Door + placed.Front), Is.EqualTo(gen.Street),
+                    $"Seed {seed}: {placed.Id}'s front door at {placed.Door} opens on the street.");
+                Assert.That(shape.Entities.Any(e => e.Tile == placed.Door && e.Id == Door) || shape.Walkable.Contains(placed.Door),
+                    $"Seed {seed}: {placed.Id} has a door or a doorway at {placed.Door}.");
+                Assert.That(shape.Levels.Keys.Where(d => d < 0), Is.Empty, $"Seed {seed}: no basement is built yet.");
+
+                // Its hole down to the cellar is laid as floor until basements are built.
+                foreach (var stair in shape.Stairs.Where(s => Inside(box, s.Tile)))
+                {
+                    var lo = Level(shape, stair.Depth);
+                    var hi = Level(shape, stair.Depth + 1);
+                    Assert.That(hi.Walkable.Contains(stair.Tile + stair.Climb),
+                        $"Seed {seed}: the stair at {stair.Tile} in {placed.Id} arrives on floor above.");
+                    Assert.That(hi.Floor.Contains(stair.Tile), Is.False, $"Seed {seed}: the hole over {stair.Tile} is open.");
+                    Assert.That(lo.Entities.Any(e => e.Tile == stair.Tile && e.Id == Stairs
+                        && Math.Abs(Angle.ShortestDistance(e.Rotation, CFHouseShaper.Turn(-stair.Climb)).Degrees) < 1),
+                        $"Seed {seed}: the stair at {stair.Tile} in {placed.Id} is set facing up.");
+                    foreach (var near in Around(stair.Tile).Where(t => t != stair.Tile))
+                    {
+                        Assert.That(lo.Walkable.Contains(near) && !lo.Occupied.Contains(near) && !lo.Entities.Any(e => e.Tile == near),
+                            $"Seed {seed}: {near} in the ring of the stair at {stair.Tile} in {placed.Id} is plain floor.");
+                        Assert.That(hi.Floor.Contains(near) && !hi.Occupied.Contains(near),
+                            $"Seed {seed}: {near} round the hole over the stair at {stair.Tile} in {placed.Id} is clear floor.");
+                    }
+                }
+            }
+        });
+    }
+
+    /// <summary>Some plans stand on streets running north and south, so their drawing is turned a quarter.</summary>
+    [Test]
+    public void SomePlansAreTurnedAQuarter()
+    {
+        var fronts = new HashSet<Vector2i>();
+        for (var seed = 0; seed < 20; seed++)
+        {
+            foreach (var placed in BuildPlanned(seed).Plans)
+                fronts.Add(placed.Front);
+        }
+
+        Assert.That(fronts, Is.EquivalentTo(CFSiteTiles.Cardinal), "Plans face the street every way.");
+    }
+
+    /// <summary>
+    /// Plan buildings go through the same passes as the rest: stair rings and the hole's ring kept clear, crates kept off
+    /// them, a pitched roof over every plan building and no flat one, and every room reached on foot.
+    /// </summary>
+    [Test]
+    public void PlanBuildingsPassTheSharedChecks([Range(0, 19)] int seed)
+    {
+        var shape = BuildPlanned(seed);
+        var flat = TilesOf(shape, Roof);
+        Assert.Multiple(() =>
+        {
+            foreach (var stair in shape.Stairs)
+            {
+                var lo = Level(shape, stair.Depth);
+                var hi = Level(shape, stair.Depth + 1);
+                foreach (var near in Around(stair.Tile))
+                {
+                    Assert.That(lo.KeepClear.Contains(near), $"Seed {seed}: {near} by the stair at {stair.Tile} is kept clear.");
+                    Assert.That(hi.KeepClear.Contains(near), $"Seed {seed}: {near} round the hole over {stair.Tile} is kept clear.");
+                }
+
+                foreach (var near in Around(stair.Tile + stair.Climb))
+                    Assert.That(hi.KeepClear.Contains(near), $"Seed {seed}: {near} by the arrival of {stair.Tile} is kept clear.");
+            }
+
+            foreach (var placed in shape.Plans)
+            {
+                var box = placed.Footprint;
+                var name = $"Seed {seed}: {placed.Id} at {box}";
+                Assert.That(flat.Any(t => Inside(box, t)), Is.False, $"{name} has no flat roof.");
+
+                // Every tile of it with something built on its top storey has the roof over it, apart from a few lost.
+                var built = new HashSet<Vector2i>();
+                var roofed = 0;
+                for (var x = box.Left; x < box.Right; x++)
+                {
+                    for (var y = box.Bottom; y < box.Top; y++)
+                    {
+                        var tile = new Vector2i(x, y);
+                        if (!shape.Floor.Contains(tile) && !shape.Occupied.Contains(tile))
+                            continue;
+
+                        built.Add(tile);
+                        if (shape.Levels.Values.Any(l => l.Tiles.GetValueOrDefault(tile).Id == RoofFloor))
+                            roofed++;
+                    }
+                }
+
+                Assert.That(roofed * 2, Is.GreaterThanOrEqualTo(built.Count), $"{name} is roofed over ({roofed}/{built.Count}).");
+
+                // Every room on the ground is reached from the street through the front door.
+                var reached = Reached(shape, placed.Door + placed.Front);
+                foreach (var room in shape.Rooms.Where(r => Inside(box, r.Centre)))
+                    Assert.That(reached.Any(room.Contains), $"{name}: the room at {room.Bounds} is reached from the street.");
+
+                // Every room above is reached from where the way up arrives.
+                foreach (var (depth, level) in shape.Levels)
+                {
+                    var arrivals = shape.Stairs.Where(s => s.Depth == depth - 1 && Inside(box, s.Tile)).Select(s => s.Tile + s.Climb)
+                        .Concat(shape.Ladders.Where(l => l.Depth == depth - 1 && Inside(box, l.Tile)).Select(l => l.StepOff))
+                        .ToList();
+                    if (arrivals.Count == 0)
+                        continue;
+
+                    var up = new HashSet<Vector2i>();
+                    foreach (var arrival in arrivals)
+                        up.UnionWith(Reached(level, arrival));
+
+                    foreach (var room in level.Rooms.Where(r => Inside(box, r.Centre)))
+                        Assert.That(up.Any(room.Contains), $"{name}: the room at {room.Bounds} on depth {depth} is reached.");
+                }
+            }
+        });
+    }
+
+    /// <summary>
+    /// A building too small to ring a stair rises by a ladder instead: on a wall, with floor before it, and the floor
+    /// it steps off onto above the wall.
+    /// </summary>
+    [Test]
+    public void SmallBuildingsRiseByLadder()
+    {
+        // A village whose material has a ladder and no stair, so no stair spot is ever found: every building that rises
+        // falls back to a ladder on an inner wall, or loses the storey.
+        var gen = RaisedGenerator();
+        gen.Materials[0].Stairs = null;
+        gen.Materials[0].Ladder = Ladder;
+        gen.Buildings[1].MinDepth = 10;
+        gen.Buildings[1].MaxDepth = 12;
+        var ladders = 0;
+        Assert.Multiple(() =>
+        {
+            for (var seed = 0; seed < 20; seed++)
+            {
+                var shape = new CFSiteShape();
+                CFHouseShaper.Shape(gen, Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true);
+                foreach (var ladder in shape.Ladders)
+                {
+                    ladders++;
+                    CheckLadder(shape, ladder, $"Seed {seed}");
+                }
+            }
+        });
+
+        Assert.That(ladders, Is.GreaterThan(0), "Some building rises by a ladder.");
+    }
+
+    private static void CheckLadder(CFSiteShape shape, CFHouseLadder ladder, string what)
+    {
+        var lo = Level(shape, ladder.Depth);
+        var hi = Level(shape, ladder.Depth + 1);
+        var side = new Vector2i(ladder.Facing.Y, -ladder.Facing.X);
+        var name = $"{what}: the ladder at {ladder.Tile} on depth {ladder.Depth} facing {ladder.Facing}";
+        Assert.That(lo.Entities.Any(e => e.Tile == ladder.Tile + ladder.Facing && e.Id == Wall), $"{name} hangs on a wall.");
+        Assert.That(lo.Entities.Any(e => e.Tile == ladder.Tile && e.Id == Ladder && Step(e.Rotation) == -ladder.Facing),
+            $"{name} is set facing its wall.");
+        foreach (var tile in new[] { ladder.Approach, ladder.Tile + side, ladder.Tile - side })
+        {
+            Assert.That(lo.Walkable.Contains(tile) && !lo.Occupied.Contains(tile), $"{name} has clear floor at {tile} beside it.");
+            Assert.That(lo.KeepClear.Contains(tile), $"{name} keeps {tile} clear.");
+        }
+
+        Assert.That(hi.Floor.Contains(ladder.Tile), Is.False, $"{name} has its hole above.");
+        foreach (var tile in new[] { ladder.StepOff, ladder.StepOff + side, ladder.StepOff - side })
+        {
+            Assert.That(hi.Walkable.Contains(tile) && !hi.Occupied.Contains(tile), $"{name} steps off onto clear floor at {tile}.");
+            Assert.That(hi.KeepClear.Contains(tile), $"{name} keeps {tile} clear above.");
+        }
+    }
+
+    [Test]
+    public void PlanLaddersFaceTheirWall()
+    {
+        var ladders = 0;
+        Assert.Multiple(() =>
+        {
+            for (var seed = 0; seed < 20; seed++)
+            {
+                var shape = BuildPlanned(seed);
+                foreach (var ladder in shape.Ladders)
+                {
+                    if (!shape.Plans.Any(p => Inside(p.Footprint, ladder.Tile)))
+                        continue;
+
+                    ladders++;
+                    CheckLadder(shape, ladder, $"Seed {seed}");
+                }
+            }
+        });
+
+        Assert.That(ladders, Is.GreaterThan(0), "Some plan has a ladder.");
+    }
+
+    /// <summary>Plans are drawn with paintings, and each hangs on its wall from the floor in front of it.</summary>
+    [Test]
+    public void PlanPaintingsHangOnTheirWalls([Range(0, 9)] int seed)
+    {
+        var shape = BuildPlanned(seed);
+        var levels = new List<CFSiteShape> { shape };
+        levels.AddRange(shape.Levels.Values);
+        var paintings = 0;
+        Assert.Multiple(() =>
+        {
+            foreach (var level in levels)
+            {
+                foreach (var painting in level.Entities.Where(e => e.Id == Painting))
+                {
+                    paintings++;
+                    var wall = painting.Tile - Step(painting.Rotation);
+                    Assert.That(level.Floor.Contains(painting.Tile), $"Seed {seed}: the painting at {painting.Tile} is in a room.");
+                    Assert.That(level.Entities.Any(e => e.Tile == wall && e.Id == Wall), $"Seed {seed}: the painting at {painting.Tile} hangs on the wall at {wall}.");
+                }
+            }
+        });
+
+        Assert.That(paintings, Is.GreaterThan(0), $"Seed {seed}: a plan has paintings.");
+    }
 }

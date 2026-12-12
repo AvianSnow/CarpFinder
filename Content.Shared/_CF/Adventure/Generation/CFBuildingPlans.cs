@@ -249,7 +249,8 @@ public static class CFBuildingPlans
 
     /// <summary>
     /// Every walkable tile on the level must reach a door to the outside, a stair, a ladder or a hole, walking over
-    /// floor, furniture, doors and doorways.
+    /// floor, furniture, doors and doorways. A door on the outer edge is a way out only on the ground floor: upstairs it
+    /// opens onto the air. A hole is somewhere to arrive from, not floor to walk across.
     /// </summary>
     private static void CheckReach(Grid grid, CFBuildingPlanLegendPrototype legend, int depth, List<string> problems)
     {
@@ -261,9 +262,11 @@ public static class CFBuildingPlans
             if (!Walkable(legend, mark))
                 continue;
 
-            walkable.Add(tile);
+            if (mark != 'v')
+                walkable.Add(tile);
+
             var anchor = mark is '^' or 'v' or 'L'
-                || mark is '+' or '/' && Ways.Any(w => grid.At(depth, tile + w) == ' ');
+                || depth == 0 && mark is '+' or '/' && Ways.Any(w => grid.At(depth, tile + w) == ' ');
             if (anchor && seen.Add(tile))
                 queue.Enqueue(tile);
         }
@@ -483,16 +486,5 @@ public readonly record struct CFPlanFurniture(Vector2i Tile, char Mark, IReadOnl
 /// <summary>A painted wall: the wall tile, and the way from it into the room the painting faces.</summary>
 public readonly record struct CFPlanPainting(Vector2i Tile, Vector2i Inside);
 
-/// <summary>
-/// A wall ladder: the tile it stands on, the way to the wall it hangs on, and the depth of the level it stands on. The
-/// tile above it on the next level is open; a climber comes over the top onto <see cref="StepOff"/>, the tile above the
-/// wall, because it climbs by walking into the wall (<see cref="Content.Shared.CF.ZLevels.Ladder.CFLadderSystem"/>).
-/// </summary>
-public readonly record struct CFHouseLadder(Vector2i Tile, Vector2i Facing, int Depth)
-{
-    /// <summary>Where the climber steps off, on the level above.</summary>
-    public Vector2i StepOff => Tile + Facing;
-
-    /// <summary>Where the climber comes to the ladder from, on its own level.</summary>
-    public Vector2i Approach => Tile - Facing;
-}
+/// <summary>A plan as the shaper takes it: the drawing, and the legend its letters are read with.</summary>
+public readonly record struct CFBuildingPlanEntry(CFBuildingPlanPrototype Plan, CFBuildingPlanLegendPrototype Legend);

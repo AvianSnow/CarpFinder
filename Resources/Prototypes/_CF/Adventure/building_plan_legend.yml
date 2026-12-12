@@ -8,6 +8,8 @@
   furniture:
     B: [ CFWoodenBed ]
     T: [ CFTableWooden ]
+    # A tavern's bar: the counter the tavern hall already sets out.
+    K: [ CFTableWoodenCounter ]
     # Chair or pew: the catalog uses C for both. Chairs and stools in a house or tavern; a church plan whose pews
     # should be benches can name a legend of its own.
     C: [ CFChairWooden, CFStoolWooden ]
@@ -17,8 +19,25 @@
     A: [ CFStatueAngelMarble, CFStatueAngelLimestone ]
     "~": [ CFBarrelWater ]
     "*": [ CFCandelabraIgnited ]
+  # No skull in a home: it hangs only in churches and crypts.
+  painting:
+  - CFWallmountPaintingCandle
+  - CFWallmountPaintingWoman
+  - CFWallmountPaintingSaint
+
+# A church's: C is a pew, the bench the nave already sets out, and the paintings are a church's.
+- type: buildingPlanLegend
+  id: Church
+  furniture:
+    B: [ CFWoodenBed ]
+    T: [ CFTableWooden ]
+    C: [ CFBenchWood ]
+    S: [ CFBookshelfWoodenFilled, CFBookshelfWooden, CFWoodenCabinet, CFWoodenCloset ]
+    H: [ CFFurnace ]
+    A: [ CFStatueAngelMarble, CFStatueAngelLimestone ]
+    "~": [ CFBarrelWater ]
+    "*": [ CFCandelabraIgnited ]
   painting:
   - CFWallmountPaintingSkull
   - CFWallmountPaintingCandle
-  - CFWallmountPaintingWoman
   - CFWallmountPaintingSaint

@@ -380,7 +380,7 @@ public static partial class CFHouseShaper
         out Vector2i outward)
     {
         outward = default;
-        if (!level.Walls.Contains(wall) || !Straight(level, wall))
+        if (!level.Walls.Contains(wall) || !Straight(level, wall) || level.Paintings.ContainsKey(wall))
             return false;
 
         var found = 0;
@@ -414,6 +414,18 @@ public static partial class CFHouseShaper
                 // A stair's ring must be inside its building, so a stair never stands beside an outer wall and only
                 // the arrival test can refuse a doorway now. The stair test is kept in case that rule ever loosens.
                 if (near == stair.Tile || near == arrival)
+                    return false;
+            }
+        }
+
+        foreach (var ladder in ground.Ladders)
+        {
+            if (ladder.Depth != depth - 1 && ladder.Depth != depth)
+                continue;
+
+            foreach (var near in Around(wall))
+            {
+                if (near == ladder.Tile || near == ladder.StepOff)
                     return false;
             }
         }

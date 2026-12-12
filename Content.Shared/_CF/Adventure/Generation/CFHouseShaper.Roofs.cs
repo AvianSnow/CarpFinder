@@ -15,7 +15,8 @@ public static partial class CFHouseShaper
     /// material's roof tile, the ring of the footprint is ramped, each ramp standing on its own tile and climbing inward,
     /// and what is inside the ring is a flat, walkable ridge. Over a raised building a tile is left out now and then over
     /// a hole in the top storey's floor. Over a building of one storey the roof falls in as its flat roof would have:
-    /// mostly within a tile of a fallen wall. A material with no roof tile keeps its flat roof and is left alone.
+    /// mostly within a tile of a fallen wall. A material with no roof tile keeps its flat roof and is left alone. A
+    /// building from a plan is roofed tile by tile over its highest floor (<see cref="PlanRoofs"/>).
     /// </summary>
     private static void PitchedRoofs(CFHousesGenerator gen, List<Building> buildings, CFSiteShape shape, System.Random random)
     {
@@ -23,6 +24,12 @@ public static partial class CFHouseShaper
         {
             if (building.PrefabTag != null)
                 continue;
+
+            if (building.PlanId != null)
+            {
+                PlanRoofs(gen, building, shape, random);
+                continue;
+            }
 
             var material = building.Material;
             if (material.RoofTile is not { } floor)
