@@ -186,3 +186,60 @@ Fix each item. Use a test where one is named.
 
   Then run the Release build and expect `Build succeeded`. Delete the build folders.
 - [ ] **Step 4: Commit** "Village storeys: the leftover minor fixes", in one or two commits.
+
+### Task 3: The landing road joins the village's streets
+
+The user's report, 12 December 2026: "the cobble stone street should connect to the airship cobblestone street, at
+this moment they dont".
+
+**Why the road misses:** on a planet, `CFAdventureSiteSystem` picks a village's entrance with no axis. It takes
+`Nearest(main, approach)`, the walkable tile nearest the landing pad, which is usually a yard corner and not a street.
+`CFPlanetSystem.ClearPath` then lays a straight 3-wide cobblestone road from the pad to that tile. In the mega
+dungeon, the village is stage 0 and its entrance comes from `Toward(...)` on the edge, which has the same problem.
+
+**Files:**
+- Modify: `Content.Shared/_CF/Adventure/Generation/CFSiteShape.cs`
+- Modify: `Content.Shared/_CF/Adventure/Generation/CFHouseShaper.cs` (`Streets`/`Shape`)
+- Modify: `Content.Server/_CF/Adventure/CFAdventureSiteSystem.cs` (entrance choice)
+- Modify: `Content.Server/_CF/Adventure/CFPlanetSystem.cs` (`ClearPath`)
+- Test: `Content.IntegrationTests/Tests/_CF/Adventure/CFAirshipVoyageTest.cs`, `CFHouseShaperTest.cs`
+
+**Interfaces:**
+- Produces `public readonly List<(Vector2i Tile, Vector2i Out)> Gates = new();` on `CFSiteShape`. Each gate is a
+  street's mouth: the middle tile of a street where it meets the village's edge, and the way out of the village there.
+
+**Behaviour:**
+- **Gates:** `CFHouseShaper` records a gate at the end of each main street (four) and of each side street, where the
+  street meets the area's edge.
+- **Picking the entrance:** when a shape has gates and no `shape.Entrance`, the server uses a gate.
+  - With no axis (a planet), it takes the gate nearest the approach.
+  - With an axis (a mega dungeon stage), it takes the gate whose `Out` is `-along`, or the best by the existing
+    `Toward` scoring.
+  - The chosen tile must be in `main`. Otherwise it falls back to today's rule.
+- **The road comes in straight down the street.** `ClearPath` takes an optional `Vector2i? arriveFrom`, the gate's
+  `Out`.
+  - With it, the road goes from the pad to a point a fixed number of tiles outside the gate along `Out`, then straight
+    in to the gate. Use `RoadLeadIn = 8`; the name and value are the builder's call, as a const.
+  - So the cobblestone joins the street end to end, 3 wide on 3 wide.
+- **The road keeps off the site.** It never lays a tile on the site's own floor: buildings, streets and yards stay as
+  the site laid them. The road stops where it meets them. This needs the site's floor or bounds on `CFSiteLayout`, or
+  a skip set passed in; that choice is the builder's.
+- **Everything else is unchanged.** Caves, dungeons, crypts and forests have no gates and keep their entrance rule as
+  it is.
+
+- [ ] **Step 1: Write the failing tests.**
+  - `CFHouseShaperTest.EveryMainStreetEndsInAGate` (`[Range(0, 9)]`): the shape has at least 4 gates. Each gate tile is
+    a street tile on the area's edge, and `tile + Out` lies outside the area.
+  - `CFAirshipVoyageTest.AVillageRoadJoinsItsStreets`, modelled on `AForestTrailTakesTheRoadOnToTheCore`. Generate the
+    adventure that builds the Houses site on a planet, then flood-fill from the landing point over tiles of the road's
+    and the street's tile types only. Assert it reaches the village's well or plaza: the village's `middle`, or the
+    tiles next to the well entity.
+  - If the mega dungeon's village needs its own check, add `CFMegaDungeonTest` coverage the same way, from the landing
+    point to the first stage's plaza.
+- [ ] **Step 2: Run them.** They fail.
+- [ ] **Step 3: Implement** as above.
+- [ ] **Step 4: Run** these classes, one call each: `CFHouseShaperTest`, `CFAirshipVoyageTest`, `CFMegaDungeonTest`,
+  `CFVillageStoreyTest`, `CFAdventureSiteTest`.
+- [ ] **Step 5: Update the docs.** In `.agent/adventures.md`, a village's road comes in down one of its streets. Add the
+  same as a line in the roadmap's village storeys entry.
+- [ ] **Step 6: Commit** "The landing road comes in down a village street".
