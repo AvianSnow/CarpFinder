@@ -5,6 +5,7 @@ using Content.Server.Shuttles.Systems;
 using Content.Shared.CF.Adventure;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Systems;
@@ -131,7 +132,7 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         if (xform.GridUid is not { } ship ||
             !TryComp(ship, out MapGridComponent? grid) ||
             !TryComp(ship, out ShuttleComponent? shuttle) ||
-            HasComp<FTLComponent>(ship) ||
+            Jumping(ship) ||
             xform.MapUid is not { } map)
         {
             return false;
@@ -202,7 +203,7 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
             shuttle.Enabled = true;
 
         // A voyage that began meanwhile has the ship now. A sinking ship moved as its climb began.
-        if (HasComp<FTLComponent>(ship) || offset < 0)
+        if (Jumping(ship) || offset < 0)
             return;
 
         if (xform.MapUid is not { } map || !_levels.TryMapOffset(map, offset, out var target))
@@ -245,6 +246,15 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     {
         if (!TerminatingOrDeleted(ent) && TryComp(ent, out ShuttleComponent? shuttle))
             shuttle.Enabled = true;
+    }
+
+    /// <summary>
+    /// Whether the ship is in a jump. Stock keeps <see cref="FTLComponent"/> on a ship for its cooldown after it
+    /// lands, a minute by default, only to hold off the next jump: the ship is home and may change level.
+    /// </summary>
+    private bool Jumping(EntityUid ship)
+    {
+        return TryComp(ship, out FTLComponent? ftl) && ftl.State is not (FTLState.Cooldown or FTLState.Available);
     }
 
     private void Halt(EntityUid ship)
