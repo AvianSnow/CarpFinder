@@ -1,16 +1,15 @@
 # A climbing airship's real floor is covered with what lies under it (CFAirshipClimbFloorOverlay).
 
-# Paints the screen copy through a soft mask, unlit, since what it copies was lit already.
+# Paints the screen copy in a soft patch per tile, unlit, since what it copies was lit already, and not where the
+# stencil marks another grid's floor.
 - type: shader
   id: CFAirshipCover
   kind: source
   path: "/Textures/Shaders/_CF/cf_airship_cover.swsl"
-
-# Blurs the mask one way at a time, so the cover fades out where the floor's shadow does.
-- type: shader
-  id: CFMaskBlur
-  kind: source
-  path: "/Textures/Shaders/_CF/cf_mask_blur.swsl"
+  stencil:
+    ref: 1
+    op: Keep
+    func: NotEqual
 
 # Copies the screen pixel for pixel into a render target of the same size, by screen position, so it holds the
 # screen as it is laid out (CFAirshipClimbCaptureOverlay).
