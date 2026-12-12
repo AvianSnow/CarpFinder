@@ -232,12 +232,16 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             main = walkable;
 
         // A doorway is opened at the entrance on the side facing a point far off the way the party comes from.
+        // A village is come into at the mouth of one of its streets, so the road from outside meets the street.
         var doors = new List<(Vector2i Door, Vector2i Approach)>();
+        var gate = shape.Entrance == null ? PickGate(shape, main, position, approach, axis) : null;
         Vector2i entrance;
         Vector2i? way = null;
         if (axis is { } along)
         {
-            entrance = Preferred(shape.Entrance, main) ?? Toward(Edge(main, shape, -along), position, -along, approach ?? position);
+            entrance = gate?.Tile
+                ?? Preferred(shape.Entrance, main)
+                ?? Toward(Edge(main, shape, -along), position, -along, approach ?? position);
             if (approach != null)
                 doors.Add((entrance, entrance - along * FarAway));
 
@@ -250,7 +254,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
         else
         {
-            entrance = Preferred(shape.Entrance, main)
+            entrance = gate?.Tile
+                ?? Preferred(shape.Entrance, main)
                 ?? (approach is { } from ? Nearest(main, from) : _random.Pick(main.ToList()));
             if (approach is { } from2)
                 doors.Add((entrance, from2));
@@ -277,8 +282,53 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
         var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, threats, way);
         var upper = raised ? BuildUpper(site, grid, shape, upstairs, partyLevel, partySize) : null;
-        var layout = new CFSiteLayout(entrance, deepest, bounds) { Exit = way, UpperMaps = upper };
+        var layout = new CFSiteLayout(entrance, deepest, bounds)
+        {
+            Exit = way,
+            UpperMaps = upper,
+            ArriveFrom = gate?.Out,
+            Floor = gate != null ? shape.Floor : null,
+        };
         return new BuiltStage(layout, shape, Claimed(shape));
+    }
+
+    /// <summary>
+    /// The street mouth a village is come into at (<see cref="CFSiteShape.Gates"/>), on free floor the site's walk
+    /// reaches. With no <paramref name="axis"/> it is the one nearest <paramref name="approach"/>. With one, as a stage
+    /// of a mega dungeon, it is one facing back along the axis, the best lined up by <see cref="Toward"/>. Null when
+    /// the site has no such gate, and the usual rule picks the entrance.
+    /// </summary>
+    private static (Vector2i Tile, Vector2i Out)? PickGate(
+        CFSiteShape shape,
+        HashSet<Vector2i> main,
+        Vector2i position,
+        Vector2i? approach,
+        Vector2i? axis)
+    {
+        var gates = shape.Gates.Where(g => main.Contains(g.Tile)).ToList();
+        if (axis is { } along)
+            gates = gates.Where(g => g.Out == -along).ToList();
+
+        if (gates.Count == 0)
+            return null;
+
+        if (axis is { } back)
+        {
+            var best = Toward(gates.Select(g => g.Tile).ToHashSet(), position, -back, approach ?? position);
+            return gates.First(g => g.Tile == best);
+        }
+
+        if (approach is not { } from)
+            return null;
+
+        var nearest = gates[0];
+        foreach (var candidate in gates)
+        {
+            if (DistanceSquared(candidate.Tile, from) < DistanceSquared(nearest.Tile, from))
+                nearest = candidate;
+        }
+
+        return nearest;
     }
 
     /// <summary>The tile the shaper asked for, if it is free floor the site's walk reaches.</summary>
@@ -1490,4 +1540,16 @@ public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, 
     /// one grid at the origin. Null when nothing was raised. The caller links them as z-levels, or deletes them.
     /// </summary>
     public Dictionary<int, EntityUid>? UpperMaps { get; init; }
+
+    /// <summary>
+    /// When the entrance is the mouth of a street (<see cref="CFSiteShape.Gates"/>), the way out of the site there:
+    /// a road from outside comes in along it, so it meets the street end to end. Null otherwise.
+    /// </summary>
+    public Vector2i? ArriveFrom { get; init; }
+
+    /// <summary>
+    /// With <see cref="ArriveFrom"/>, the site's own floor (its streets and buildings), which a road from outside keeps
+    /// off, so it stops where it meets them.
+    /// </summary>
+    public HashSet<Vector2i>? Floor { get; init; }
 }

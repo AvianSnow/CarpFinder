@@ -113,7 +113,7 @@ public static partial class CFHouseShaper
         shape.Extent = area;
 
         var streets = new HashSet<Vector2i>();
-        var rows = Streets(gen, area, middle, streets, random);
+        var rows = Streets(gen, area, middle, streets, shape.Gates, random);
 
         var buildings = Place(gen, area, rows, streets, prefabs, random);
         var footprints = new HashSet<Vector2i>();
@@ -280,7 +280,13 @@ public static partial class CFHouseShaper
     /// <summary>
     /// Lays the square and the streets, and returns the rows of building places along them, nearest the square first.
     /// </summary>
-    private static List<Row> Streets(CFHousesGenerator gen, Box2i area, Vector2i middle, HashSet<Vector2i> streets, System.Random random)
+    private static List<Row> Streets(
+        CFHousesGenerator gen,
+        Box2i area,
+        Vector2i middle,
+        HashSet<Vector2i> streets,
+        List<(Vector2i Tile, Vector2i Out)> gates,
+        System.Random random)
     {
         var plaza = gen.PlazaSize / 2;
         var width = gen.StreetWidth / 2;
@@ -298,6 +304,9 @@ public static partial class CFHouseShaper
                     streets.Add(middle + along * k + across * w);
                 }
             }
+
+            // The street's mouth at the village's edge, where a road from outside can come in.
+            gates.Add((middle + along * reach, along));
 
             // A row on each side, starting past the square.
             foreach (var side in new[] { across, -across })
@@ -332,6 +341,8 @@ public static partial class CFHouseShaper
                         streets.Add(tile);
                 }
             }
+
+            gates.Add((start + direction * reach, direction));
 
             foreach (var side in new[] { across, -across })
             {

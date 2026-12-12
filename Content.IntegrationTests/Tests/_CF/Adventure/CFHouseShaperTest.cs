@@ -185,6 +185,37 @@ public sealed class CFHouseShaperTest
         });
     }
 
+    /// <summary>
+    /// Each main street, and each side street, ends in a gate on the village's edge, facing out of it, so the road from
+    /// the landing pad can come in down a street.
+    /// </summary>
+    [Test]
+    public void EveryMainStreetEndsInAGate([Range(0, 9)] int seed)
+    {
+        var gen = Generator();
+        var shape = new CFSiteShape();
+        CFHouseShaper.Shape(gen, Kinds(), NoPrefabs, seed, Vector2i.Zero, shape);
+        var area = shape.Extent!.Value;
+
+        Assert.That(shape.Gates, Has.Count.GreaterThanOrEqualTo(4), $"Seed {seed}: a gate at the end of every main street.");
+        Assert.Multiple(() =>
+        {
+            foreach (var (tile, way) in shape.Gates)
+            {
+                Assert.That(shape.Tiles.TryGetValue(tile, out var laid) && laid == gen.Street, Is.True,
+                    $"Seed {seed}: the gate at {tile} is on a street.");
+                Assert.That(area.Contains(tile, false), Is.True, $"Seed {seed}: the gate at {tile} is in the village.");
+                Assert.That(area.Contains(tile + way, false), Is.False,
+                    $"Seed {seed}: the gate at {tile} is on the edge, its way out ({way}) leading out of the village.");
+            }
+
+            foreach (var way in CFSiteTiles.Cardinal)
+            {
+                Assert.That(shape.Gates.Any(g => g.Out == way), Is.True, $"Seed {seed}: a main street ends going {way}.");
+            }
+        });
+    }
+
     [Test]
     public void NoBuildingRisesAboveThreeStoreys()
     {

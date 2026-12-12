@@ -86,6 +86,13 @@ public sealed class CFSiteShape
     /// </summary>
     public Vector2i? Entrance;
 
+    /// <summary>
+    /// The mouths of a village's streets (<see cref="CFHouseShaper"/>): the middle tile of each street where it meets the
+    /// village's edge, and the way out of the village there. With no <see cref="Entrance"/>, the server takes the way in
+    /// at one of these, and the road from the landing pad comes in down that street.
+    /// </summary>
+    public readonly List<(Vector2i Tile, Vector2i Out)> Gates = new();
+
     /// <summary>For a stage of a mega dungeon, where its way out on the far side should be, such as a trail's end.</summary>
     public Vector2i? Exit;
 

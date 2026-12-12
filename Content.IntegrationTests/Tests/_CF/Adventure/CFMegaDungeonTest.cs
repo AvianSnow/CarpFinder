@@ -106,6 +106,70 @@ public sealed class CFMegaDungeonTest : GameTest
         await Server.WaitPost(() => SEntMan.DeleteEntity(planet.Map));
     }
 
+    /// <summary>
+    /// The cobblestone road from the landing pad comes into the village, the first stage, down one of its streets, so a
+    /// party that keeps to the cobbles walks from the landing point to the well in its square.
+    /// </summary>
+    [Test]
+    public async Task TheLandingRoadJoinsTheVillageStreets()
+    {
+        Task<CFPlanet?> job = default!;
+        await Server.WaitPost(() =>
+            job = SEntMan.System<CFPlanetSystem>().Generate(SProtoMan.Index(Meadow), 3, 4, 3, Mega));
+        for (var i = 0; i < 2000 && !job.IsCompleted; i++)
+        {
+            await Pair.RunTicksSync(5);
+        }
+
+        Assert.That(job.IsCompleted, "The mega dungeon finished building.");
+        var built = await job;
+        Assert.That(built, Is.Not.Null, "The mega dungeon built.");
+        var planet = built!.Value;
+
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var grid = SEntMan.GetComponent<MapGridComponent>(planet.Map);
+            var tiles = Server.ResolveDependency<ITileDefinitionManager>();
+            var wells = new HashSet<Vector2i>();
+            var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            while (query.MoveNext(out _, out var meta, out var xform))
+            {
+                if (xform.MapUid == planet.Map && meta.EntityPrototype?.ID == "CFStoneWellBroken")
+                    wells.Add(maps.CoordinatesToTile(planet.Map, grid, xform.Coordinates));
+            }
+
+            Assert.That(wells, Is.Not.Empty, "The village has its well.");
+
+            var seen = new HashSet<Vector2i> { Vector2i.Zero };
+            var open = new Queue<Vector2i>();
+            open.Enqueue(Vector2i.Zero);
+            var reached = false;
+            while (open.TryDequeue(out var tile))
+            {
+                if (wells.Any(w => System.Math.Abs(w.X - tile.X) + System.Math.Abs(w.Y - tile.Y) <= 1))
+                {
+                    reached = true;
+                    break;
+                }
+
+                foreach (var step in new[] { new Vector2i(1, 0), new Vector2i(-1, 0), new Vector2i(0, 1), new Vector2i(0, -1) })
+                {
+                    var next = tile + step;
+                    if (seen.Count > 40000 || !seen.Add(next))
+                        continue;
+
+                    if (tiles[maps.GetTileRef(planet.Map, grid, next).Tile.TypeId].ID == "CFFloorCobblestone")
+                        open.Enqueue(next);
+                }
+            }
+
+            Assert.That(reached, Is.True, "Road and street lead from the landing point to the village's well.");
+        });
+
+        await Server.WaitPost(() => SEntMan.DeleteEntity(planet.Map));
+    }
+
     private static bool CFAround(HashSet<Vector2i> reached, Vector2i tile)
     {
         for (var x = -1; x <= 1; x++)
