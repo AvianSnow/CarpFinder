@@ -1211,6 +1211,47 @@ public sealed class CFHouseShaperTest
     }
 
     [Test]
+    public void SomeBridgeEndsOnABalcony()
+    {
+        var found = false;
+        for (var seed = 0; seed < 60 && !found; seed++)
+        {
+            var shape = BuildRaised(seed);
+            foreach (var (depth, tiles) in shape.Bridges)
+            {
+                var balconies = shape.Balconies.Where(b => b.Depth == depth).SelectMany(b => b.Tiles).ToHashSet();
+                var step = tiles[1] - tiles[0];
+                if (balconies.Contains(tiles[^1] + step) || balconies.Contains(tiles[0] - step))
+                    found = true;
+            }
+        }
+
+        Assert.That(found, Is.True, "Some bridge ends on a balcony.");
+    }
+
+    [Test]
+    public void EveryBridgeEndLandsSomewhere()
+    {
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var shape = BuildRaised(seed);
+            var boxes = Buildings(shape);
+            foreach (var (depth, tiles) in shape.Bridges)
+            {
+                var level = shape.Upper[depth];
+                var balconies = shape.Balconies.Where(b => b.Depth == depth).SelectMany(b => b.Tiles).ToHashSet();
+                var step = tiles[1] - tiles[0];
+                foreach (var end in new[] { tiles[0] - step, tiles[^1] + step })
+                {
+                    var stand = balconies.Contains(end)
+                        || (IsDoorway(level, boxes, end) && (level.Walkable.Contains(end) || level.Crossable.Contains(end)));
+                    Assert.That(stand, Is.True, $"Seed {seed}: a bridge end at {end} on depth {depth} lands nowhere.");
+                }
+            }
+        }
+    }
+
+    [Test]
     public void MostVillagesHaveABridge()
     {
         var with = 0;

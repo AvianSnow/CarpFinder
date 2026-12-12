@@ -85,7 +85,8 @@ public static partial class CFHouseShaper
     /// planks one tile wide. Pairs are taken nearest first, up to a random count between
     /// <see cref="CFHousesGenerator.MinBridges"/> and <see cref="CFHousesGenerator.MaxBridges"/>, each bridge
     /// on a row both buildings have a doorway-able wall on. A bridge never crosses a building or a balcony, and now
-    /// and then loses a plank from its middle.
+    /// and then loses a plank from its middle. A bridge may also run from a building's wall to another building's
+    /// balcony, a straight walk of at least 2 open tiles that opens a doorway only at its own end.
     /// </summary>
     private static void Bridges(CFHousesGenerator gen, List<Building> buildings, CFSiteShape shape, System.Random random)
     {
@@ -133,19 +134,131 @@ public static partial class CFHouseShaper
             }
         }
 
-        options.Sort((a, b) => a.Gap.CompareTo(b.Gap));
+        // Every walk from a raised building's wall out to a balcony of another building.
+        var onBalcony = new List<(int Gap, int Depth, Building Lo, Vector2i Wall, Vector2i Out)>();
+        foreach (var lo in raised)
+        {
+            var depths = new SortedSet<int>();
+            foreach (var (balconyDepth, _) in shape.Balconies)
+            {
+                depths.Add(balconyDepth);
+            }
+
+            foreach (var depth in depths)
+            {
+                if (!lo.Levels.TryGetValue(depth, out var loLevel) || !shape.Upper.TryGetValue(depth, out var up))
+                    continue;
+
+                foreach (var wall in CFSiteTiles.Sorted(loLevel.Walls))
+                {
+                    if (!CanOpen(lo, loLevel, up, shape, depth, wall, out var outward))
+                        continue;
+
+                    var open = 0;
+                    var at = wall + outward;
+                    var landed = false;
+                    while (open <= gen.BridgeMaxLength)
+                    {
+                        if (balconies.Contains((depth, at)))
+                        {
+                            landed = !AdjacentTo(lo, at);
+                            break;
+                        }
+
+                        if (taken.Contains(at) || !InArea(shape, at))
+                            break;
+
+                        open++;
+                        at += outward;
+                    }
+
+                    if (landed && open >= 2 && open <= gen.BridgeMaxLength)
+                        onBalcony.Add((open, depth, lo, wall, outward));
+                }
+            }
+        }
+
+        var all = new List<(int Gap, int Which)>();
+        for (var i = 0; i < options.Count; i++)
+        {
+            all.Add((options[i].Gap, i));
+        }
+
+        for (var i = 0; i < onBalcony.Count; i++)
+        {
+            all.Add((onBalcony[i].Gap, options.Count + i));
+        }
+
+        all.Sort((a, b) => a.Gap != b.Gap ? a.Gap.CompareTo(b.Gap) : a.Which.CompareTo(b.Which));
 
         var wanted = gen.MinBridges + random.Next(Math.Max(0, gen.MaxBridges - gen.MinBridges) + 1);
         var used = new HashSet<(int, Vector2i)>();
         var count = 0;
-        foreach (var option in options)
+        foreach (var (_, which) in all)
         {
             if (count >= wanted)
                 break;
 
-            if (TryBridge(gen, shape, option, taken, balconies, used, random))
+            var ok = which < options.Count
+                ? TryBridge(gen, shape, options[which], taken, balconies, used, random)
+                : TryBalconyBridge(gen, shape, onBalcony[which - options.Count], taken, balconies, used, random);
+            if (ok)
                 count++;
         }
+    }
+
+    /// <summary>Whether a tile touches the building's footprint on a side, as the inner row of its balcony does.</summary>
+    private static bool AdjacentTo(Building building, Vector2i tile)
+    {
+        foreach (var side in CFSiteTiles.Cardinal)
+        {
+            if (In(building.Footprint, tile + side))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool TryBalconyBridge(
+        CFHousesGenerator gen,
+        CFSiteShape shape,
+        (int Gap, int Depth, Building Lo, Vector2i Wall, Vector2i Out) option,
+        HashSet<Vector2i> taken,
+        HashSet<(int, Vector2i)> balconies,
+        HashSet<(int, Vector2i)> used,
+        System.Random random)
+    {
+        var (_, depth, lo, wall, outward) = option;
+        var up = shape.Upper[depth];
+        var line = new List<Vector2i>();
+        var at = wall + outward;
+        while (!balconies.Contains((depth, at)))
+        {
+            if (taken.Contains(at) || used.Contains((depth, at)) || !InArea(shape, at))
+                return false;
+
+            line.Add(at);
+            at += outward;
+        }
+
+        if (line.Count < 2)
+            return false;
+
+        OpenDoorway(lo, up, depth, wall, random);
+        var missing = line.Count >= 3 && random.NextDouble() < gen.BridgeHoleChance ? 1 + random.Next(line.Count - 2) : -1;
+        for (var i = 0; i < line.Count; i++)
+        {
+            used.Add((depth, line[i]));
+            if (i == missing)
+                continue;
+
+            up.Tiles[line[i]] = gen.BridgeTiles[random.Next(gen.BridgeTiles.Count)];
+            up.Floor.Add(line[i]);
+            up.Crossable.Add(line[i]);
+        }
+
+        shape.Bridges.Add((depth, line));
+        return true;
     }
 
     private static void AddOptions(
