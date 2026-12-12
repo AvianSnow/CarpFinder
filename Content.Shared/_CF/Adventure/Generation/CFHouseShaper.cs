@@ -158,6 +158,19 @@ public static partial class CFHouseShaper
                 FlatRoof(gen, building, shape, random);
         }
 
+        // Every stair, balcony and bridge is placed, so each level's clear tiles are final: the server keeps crates and
+        // the core off them as well.
+        foreach (var building in buildings)
+        {
+            foreach (var (depth, clear) in building.Clear)
+            {
+                if (depth == 0)
+                    shape.KeepClear.UnionWith(clear);
+                else if (shape.Upper.TryGetValue(depth, out var up))
+                    up.KeepClear.UnionWith(clear);
+            }
+        }
+
         // Only now is anything furnished, so nothing has to be taken away again to make room.
         var hung = new HashSet<Vector2i>();
         foreach (var building in buildings)

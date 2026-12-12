@@ -13,6 +13,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Serialization.Manager;
 
 namespace Content.IntegrationTests.Tests.CF.ZLevels;
 
@@ -140,6 +141,23 @@ public sealed class CFZLevelRoofCastTest : GameTest
 
             Maps.SetTile(above, new Vector2i(3, 0), Plating);
             AssertNothingRoofed(far, "after a tile change above");
+        });
+    }
+
+    /// <summary>The cast record is saved with its grid, so a saved level can still take its cast roofs back.</summary>
+    [Test]
+    public async Task TheCastRecordIsSaved()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var serialization = Server.ResolveDependency<ISerializationManager>();
+            var cast = new CFZLevelCastRoofComponent();
+            cast.Cast.Add(new Vector2i(3, -2));
+            cast.Cast.Add(new Vector2i(0, 7));
+
+            var node = serialization.WriteValue(cast, notNullableOverride: true);
+            var read = serialization.Read<CFZLevelCastRoofComponent>(node, notNullableOverride: true);
+            Assert.That(read.Cast, Is.EquivalentTo(cast.Cast), "The cast tiles come back from a save.");
         });
     }
 

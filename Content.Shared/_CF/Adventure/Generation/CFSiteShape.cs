@@ -69,6 +69,12 @@ public sealed class CFSiteShape
     public readonly HashSet<Vector2i> Annexed = new();
 
     /// <summary>
+    /// Floor on this level that must stay free of treasure crates and the dungeon core: the ring round each stair, its
+    /// arrival and the hole above it (<see cref="CFHouseShaper"/>). Creatures may still stand there.
+    /// </summary>
+    public readonly HashSet<Vector2i> KeepClear = new();
+
+    /// <summary>
     /// Where a boss keeps its treasure, such as a lair's (<see cref="CFLairShaper"/>). It gets a severe encounter's
     /// treasure, on top of any encounters the site has.
     /// </summary>

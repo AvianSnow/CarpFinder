@@ -82,6 +82,12 @@ public sealed class CFVillageStoreyTest : GameTest
     /// <summary>Found while writing the test: the mega dungeon's village stage (its seed is this plus 1009) raises buildings two levels and bridges them.</summary>
     private const int MegaSeed = 3;
 
+    /// <summary>
+    /// The villages checked for crates and cores in a stair's ring. Before the fix, seeds 2, 3 and 7 put a crate in a
+    /// ring, on the ground and on upper levels.
+    /// </summary>
+    private static readonly int[] RingSeeds = { 1, 2, 3, 4, 5, 6, 7, 8 };
+
     private static readonly HashSet<string> RoofTiles = new() { "CFRoofRed", "CFRoofGreen", "CFRoofBlue" };
 
     [Test]
@@ -489,11 +495,136 @@ public sealed class CFVillageStoreyTest : GameTest
         });
     }
 
-    private async Task<CFPlanet> BuildVillage()
+    /// <summary>
+    /// Every stair keeps one tile of floor all round it, on its own storey and round its hole above: no treasure crate
+    /// and no dungeon core is set there, on the ground or upstairs. The arrival is one of those tiles.
+    /// </summary>
+    [Test]
+    public async Task NoCrateOrCoreStandsBesideAStair()
+    {
+        var stairsSeen = 0;
+        var cratesSeen = 0;
+        var wrong = new List<string>();
+        foreach (var seed in RingSeeds)
+        {
+            var planet = await BuildVillage(seed, mustRaise: false);
+            if (planet.Network == null)
+                continue;
+
+            await Server.WaitPost(() =>
+            {
+                var (stairs, crates, bad) = InStairRings(planet);
+                stairsSeen += stairs;
+                cratesSeen += crates;
+                wrong.AddRange(bad.Select(b => $"seed {seed}: {b}"));
+                SEntMan.System<CFPlanetSystem>().DeleteDestination(planet.Map, planet.Network);
+            });
+            await Pair.RunTicksSync(5);
+        }
+
+        Assert.That(stairsSeen, Is.GreaterThan(0), "The villages lay stairs.");
+        Assert.That(cratesSeen, Is.GreaterThan(0), "The villages have treasure crates.");
+        Assert.That(wrong, Is.Empty, $"Nothing stands in a stair's ring: {string.Join(", ", wrong)}");
+    }
+
+    /// <summary>
+    /// The stairs, the treasure crates and what stands in a stair's ring (crates and the core) on a built village's
+    /// levels.
+    /// </summary>
+    private (int Stairs, int Crates, List<string> Wrong) InStairRings(CFPlanet planet)
+    {
+        var maps = SEntMan.System<SharedMapSystem>();
+        var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+        var village = (CFHousesGenerator) SProtoMan.Index(Houses).Generator;
+
+        var stairIds = village.Materials.Where(m => m.Stairs != null).Select(m => m.Stairs!.Value.Id).ToHashSet();
+        var crateIds = new HashSet<string> { SProtoMan.Index(Houses).LootCrate.Id };
+        foreach (var room in SProtoMan.EnumeratePrototypes<CFSiteRoomPrototype>())
+        {
+            if (room.LootCrate is { } crate)
+                crateIds.Add(crate.Id);
+        }
+
+        // Each level's grid: the planet is its own ground grid, an upper level holds one.
+        var grids = new Dictionary<int, Entity<MapGridComponent>>();
+        foreach (var (depth, map) in levels)
+        {
+            var uid = depth == 0 ? map : GridsOn(map)[0];
+            grids[depth] = (uid, SEntMan.GetComponent<MapGridComponent>(uid));
+        }
+
+        Vector2i? TileOf(int depth, EntityUid uid)
+        {
+            var xform = SEntMan.GetComponent<TransformComponent>(uid);
+            if (!grids.TryGetValue(depth, out var grid) || xform.MapUid != levels[depth])
+                return null;
+
+            return maps.CoordinatesToTile(grid, grid.Comp, xform.Coordinates);
+        }
+
+        // The ring round each stair, on its storey and on the one above, where its hole is.
+        var ring = new Dictionary<int, HashSet<Vector2i>>();
+        var stairs = 0;
+        var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var meta, out _))
+        {
+            if (meta.EntityPrototype?.ID is not { } id || !stairIds.Contains(id))
+                continue;
+
+            foreach (var depth in levels.Keys)
+            {
+                if (TileOf(depth, uid) is not { } tile)
+                    continue;
+
+                stairs++;
+                foreach (var level in new[] { depth, depth + 1 })
+                {
+                    if (!ring.TryGetValue(level, out var set))
+                        ring[level] = set = new HashSet<Vector2i>();
+
+                    for (var x = -1; x <= 1; x++)
+                    {
+                        for (var y = -1; y <= 1; y++)
+                        {
+                            if (x != 0 || y != 0)
+                                set.Add(tile + new Vector2i(x, y));
+                        }
+                    }
+                }
+            }
+        }
+
+        var crates = 0;
+        var wrong = new List<string>();
+        query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var meta, out _))
+        {
+            var isCore = SEntMan.HasComponent<CFDungeonCoreComponent>(uid);
+            var isCrate = meta.EntityPrototype?.ID is { } id && crateIds.Contains(id);
+            if (!isCore && !isCrate)
+                continue;
+
+            foreach (var depth in levels.Keys)
+            {
+                if (TileOf(depth, uid) is not { } tile)
+                    continue;
+
+                if (isCrate)
+                    crates++;
+
+                if (ring.TryGetValue(depth, out var set) && set.Contains(tile))
+                    wrong.Add($"{(isCore ? "core" : meta.EntityPrototype!.ID)} at {tile} on level {depth}");
+            }
+        }
+
+        return (stairs, crates, wrong);
+    }
+
+    private async Task<CFPlanet> BuildVillage(int seed = VillageSeed, bool mustRaise = true)
     {
         Task<CFPlanet?> job = default!;
         await Server.WaitPost(() =>
-            job = SEntMan.System<CFPlanetSystem>().Generate(SProtoMan.Index(Meadow), 2, 4, VillageSeed, Houses));
+            job = SEntMan.System<CFPlanetSystem>().Generate(SProtoMan.Index(Meadow), 2, 4, seed, Houses));
         for (var i = 0; i < 600 && !job.IsCompleted; i++)
         {
             await Pair.RunTicksSync(5);
@@ -502,7 +633,8 @@ public sealed class CFVillageStoreyTest : GameTest
         Assert.That(job.IsCompleted, "The village finished building.");
         var built = await job;
         Assert.That(built, Is.Not.Null, "The village built.");
-        Assert.That(built!.Value.Network, Is.Not.Null, $"Seed {VillageSeed} raises buildings.");
+        if (mustRaise)
+            Assert.That(built!.Value.Network, Is.Not.Null, $"Seed {seed} raises buildings.");
         return built.Value;
     }
 

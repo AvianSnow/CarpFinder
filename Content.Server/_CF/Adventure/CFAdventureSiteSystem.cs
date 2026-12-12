@@ -989,7 +989,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 SpawnAtPosition(creature, coordinates);
             }
 
-            SpawnTreasure(site, grid, area, walkable, taken, spot, CFEncounterRules.TreasureCopper(partyLevel, threat), partyLevel);
+            SpawnTreasure(site, grid, area, walkable, taken, shape.KeepClear, spot, CFEncounterRules.TreasureCopper(partyLevel, threat), partyLevel);
         }
 
         // A boss's hoard: a severe encounter's treasure where it keeps it.
@@ -997,7 +997,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         {
             taken.Add(hoard);
             var spot = new EncounterSpot(hoard, null);
-            SpawnTreasure(site, grid, area, walkable, taken, spot, CFEncounterRules.TreasureCopper(partyLevel, CFThreat.Severe), partyLevel);
+            SpawnTreasure(site, grid, area, walkable, taken, shape.KeepClear, spot, CFEncounterRules.TreasureCopper(partyLevel, CFThreat.Severe), partyLevel);
         }
 
         // Traps go where people walk through: corridors, when the site has rooms.
@@ -1055,6 +1055,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             }
 
             var (lastRoom, deepest) = rooms[^1];
+            deepest = OffKeepClear(shape, walkable, deepest, lastRoom);
             for (var i = 0; i < count; i++)
             {
                 var (room, middle) = rooms[rooms.Count * (i + 1) / count - 1];
@@ -1073,7 +1074,31 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             spots.Add(new EncounterSpot(order[order.Count * (i + 1) / (count + 1)], null));
         }
 
-        return (spots, shape.Goal is { } end && walkable.Contains(end) && rank.ContainsKey(end) ? end : order[^1]);
+        var last = shape.Goal is { } end && walkable.Contains(end) && rank.ContainsKey(end) ? end : order[^1];
+        return (spots, OffKeepClear(shape, walkable, last, null));
+    }
+
+    /// <summary>
+    /// <paramref name="tile"/>, or if the shaper keeps it clear (the ring round a stair) the nearest free walkable tile
+    /// that it does not, inside <paramref name="room"/> when the room has one. The core goes there.
+    /// </summary>
+    private static Vector2i OffKeepClear(CFSiteShape shape, HashSet<Vector2i> walkable, Vector2i tile, CFSiteRoom? room)
+    {
+        if (!shape.KeepClear.Contains(tile))
+            return tile;
+
+        var free = walkable.Where(t => !shape.KeepClear.Contains(t) && !shape.Occupied.Contains(t)).ToHashSet();
+        if (free.Count == 0)
+            return tile;
+
+        if (room != null)
+        {
+            var inRoom = free.Where(room.Contains).ToHashSet();
+            if (inRoom.Count > 0)
+                return Nearest(inRoom, tile);
+        }
+
+        return Nearest(free, tile);
     }
 
     /// <summary>The free walkable tile of a room nearest its middle.</summary>
@@ -1248,6 +1273,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         HashSet<Vector2i> area,
         HashSet<Vector2i> walkable,
         HashSet<Vector2i> taken,
+        HashSet<Vector2i> keepClear,
         EncounterSpot spot,
         int copper,
         int partyLevel)
@@ -1259,7 +1285,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         if (copper - coins <= 0)
             return;
 
-        var tile = CrateTile(area, walkable, taken, spot);
+        var tile = CrateTile(area, walkable, taken, keepClear, spot);
         taken.Add(tile);
         var crate = SpawnAtPosition(spot.Room?.LootCrate ?? site.LootCrate, _maps.GridTileToLocal(grid, grid.Comp, tile));
         FillCrate(crate, copper - coins, partyLevel, site);
@@ -1267,9 +1293,15 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
     /// <summary>
     /// A tile for the treasure crate: two to five steps from the encounter, inside its room if it has one,
-    /// against a wall where possible, and on nothing else.
+    /// against a wall where possible, and on nothing else. Never on a tile the shaper keeps clear, such as the ring
+    /// round a stair: failing all else, the nearest free tile anywhere.
     /// </summary>
-    private static Vector2i CrateTile(HashSet<Vector2i> area, HashSet<Vector2i> walkable, HashSet<Vector2i> taken, EncounterSpot spot)
+    private static Vector2i CrateTile(
+        HashSet<Vector2i> area,
+        HashSet<Vector2i> walkable,
+        HashSet<Vector2i> taken,
+        HashSet<Vector2i> keepClear,
+        EncounterSpot spot)
     {
         Vector2i? fallback = null;
         var distance = new Dictionary<Vector2i, int> { { spot.Tile, 0 } };
@@ -1278,7 +1310,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         while (open.TryDequeue(out var tile))
         {
             var steps = distance[tile];
-            if (steps >= 2 && walkable.Contains(tile) && !taken.Contains(tile) && (spot.Room == null || spot.Room.Contains(tile)))
+            if (steps >= 2 && walkable.Contains(tile) && !taken.Contains(tile) && !keepClear.Contains(tile)
+                && (spot.Room == null || spot.Room.Contains(tile)))
             {
                 var againstWall = false;
                 foreach (var offset in Neighbours)
@@ -1307,7 +1340,13 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             }
         }
 
-        return fallback ?? spot.Tile;
+        if (fallback != null)
+            return fallback.Value;
+
+        if (!keepClear.Contains(spot.Tile))
+            return spot.Tile;
+
+        return Nearest(walkable.Where(t => !taken.Contains(t) && !keepClear.Contains(t)).ToHashSet(), spot.Tile);
     }
 
     /// <summary>
