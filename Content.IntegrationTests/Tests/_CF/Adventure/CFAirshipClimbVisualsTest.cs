@@ -1,0 +1,192 @@
+using System.Numerics;
+using Content.Client.CF.Adventure;
+using Content.IntegrationTests.Fixtures;
+using Content.Shared.CF.Adventure;
+using Content.Shared.Maps;
+using Robust.Client.GameObjects;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
+using Robust.Shared.Timing;
+
+namespace Content.IntegrationTests.Tests.CF.Adventure;
+
+/// <summary>
+/// A climbing airship is drawn scaled on the client, with everything on it scaled and pushed out from its middle so
+/// it keeps its place on the drawn deck, and is drawn as before once the climb is over.
+/// </summary>
+[TestFixture]
+[TestOf(typeof(CFAirshipClimbVisualsSystem))]
+public sealed class CFAirshipClimbVisualsTest : GameTest
+{
+    public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    private async Task Frames(int count)
+    {
+        await Client.WaitPost(() =>
+        {
+            for (var i = 0; i < count; i++)
+            {
+                CEntMan.FrameUpdate(1f / 60f);
+            }
+        });
+    }
+
+    [Test]
+    public async Task AClimbingShipIsDrawnLargerAndThenAsBefore()
+    {
+        EntityUid ship = default, crate = default;
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            maps.CreateMap(out var mapId);
+            var grid = maps.CreateGridEntity(mapId);
+            ship = grid.Owner;
+            var plating = Server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                {
+                    maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, y), new Tile(plating.TileId));
+                }
+            }
+
+            var hero = SEntMan.SpawnAtPosition("MobHuman", maps.GridTileToLocal(grid.Owner, grid.Comp, Vector2i.Zero));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+            crate = SEntMan.SpawnAtPosition("CFSmallWoodenCrate", maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(2, 0)));
+        });
+
+        await Pair.RunTicksSync(30);
+        await Frames(5);
+
+        EntityUid local = default;
+        Vector2 baseScale = default, baseOffset = default;
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(CEntMan.TryGetEntity(SEntMan.GetNetEntity(crate), out var found));
+            local = found!.Value;
+            var sprite = CEntMan.GetComponent<SpriteComponent>(local);
+            baseScale = sprite.Scale;
+            baseOffset = sprite.Offset;
+        });
+
+        await Server.WaitPost(() =>
+        {
+            var timing = Server.ResolveDependency<IGameTiming>();
+            var climb = SEntMan.AddComponent<CFAirshipClimbComponent>(ship);
+            climb.Offset = 1;
+            climb.Duration = TimeSpan.FromSeconds(3);
+            climb.EndsAt = timing.CurTime + climb.Duration;
+            SEntMan.Dirty(ship, climb);
+        });
+
+        await Pair.RunTicksSync(45);
+        await Frames(30);
+
+        await Client.WaitAssertion(() =>
+        {
+            var sprite = CEntMan.GetComponent<SpriteComponent>(local);
+            Assert.That(sprite.Scale.X, Is.GreaterThan(baseScale.X), "Halfway up the crate is drawn larger.");
+            Assert.That(sprite.Scale.Y, Is.GreaterThan(baseScale.Y));
+            Assert.That(sprite.Offset.X, Is.GreaterThan(baseOffset.X), "And pushed east, out from the middle.");
+        });
+
+        await Server.WaitPost(() => SEntMan.RemoveComponent<CFAirshipClimbComponent>(ship));
+        await Pair.RunTicksSync(5);
+        await Frames(30);
+
+        await Client.WaitAssertion(() =>
+        {
+            var sprite = CEntMan.GetComponent<SpriteComponent>(local);
+            Assert.That(sprite.Scale.X, Is.EqualTo(baseScale.X).Within(0.0001f), "Over, it is its own size again.");
+            Assert.That(sprite.Scale.Y, Is.EqualTo(baseScale.Y).Within(0.0001f));
+            Assert.That(sprite.Offset.X, Is.EqualTo(baseOffset.X).Within(0.0001f), "And back in its place.");
+            Assert.That(sprite.Offset.Y, Is.EqualTo(baseOffset.Y).Within(0.0001f));
+            Assert.That(CEntMan.HasComponent<CFAirshipClimbScaledComponent>(local), Is.False);
+        });
+    }
+
+    /// <summary>
+    /// Through a climb the marker stays on what it scaled, the camera of a player off the ship's middle is pushed with
+    /// their body, and a scale another system sets meanwhile (a body's size, a thrown item landing) is what the sprite
+    /// keeps when the climb is over.
+    /// </summary>
+    [Test]
+    public async Task TheClimbKeepsItsMarkerFollowsTheCameraAndHonoursAScaleSetMeanwhile()
+    {
+        EntityUid ship = default, crate = default, hero = default;
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            maps.CreateMap(out var mapId);
+            var grid = maps.CreateGridEntity(mapId);
+            ship = grid.Owner;
+            var plating = Server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+            for (var x = -3; x <= 3; x++)
+            {
+                for (var y = -3; y <= 3; y++)
+                {
+                    maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, y), new Tile(plating.TileId));
+                }
+            }
+
+            hero = SEntMan.SpawnAtPosition("MobHuman", maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(3, 0)));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+            crate = SEntMan.SpawnAtPosition("CFSmallWoodenCrate", maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(-2, 0)));
+        });
+
+        await Pair.RunTicksSync(30);
+        await Frames(5);
+
+        await Server.WaitPost(() =>
+        {
+            var timing = Server.ResolveDependency<IGameTiming>();
+            var climb = SEntMan.AddComponent<CFAirshipClimbComponent>(ship);
+            climb.Offset = 1;
+            climb.Duration = TimeSpan.FromSeconds(3);
+            climb.EndsAt = timing.CurTime + climb.Duration;
+            SEntMan.Dirty(ship, climb);
+        });
+
+        await Pair.RunTicksSync(45);
+        await Frames(10);
+
+        EntityUid localCrate = default, localHero = default;
+        CFAirshipClimbScaledComponent marker = default!;
+        var setScale = new Vector2(1.5f, 1.5f);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(CEntMan.TryGetEntity(SEntMan.GetNetEntity(crate), out var c));
+            Assert.That(CEntMan.TryGetEntity(SEntMan.GetNetEntity(hero), out var h));
+            localCrate = c!.Value;
+            localHero = h!.Value;
+            marker = CEntMan.GetComponent<CFAirshipClimbScaledComponent>(localCrate);
+            Assert.That(CEntMan.GetComponent<EyeComponent>(localHero).Offset.X, Is.GreaterThan(0.01f),
+                "The camera follows the body pushed east, off the ship's middle.");
+
+            // Another system sets the crate's scale outright in the middle of the climb.
+            CEntMan.System<SpriteSystem>().SetScale(localCrate, setScale);
+        });
+
+        await Frames(10);
+
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(CEntMan.GetComponent<CFAirshipClimbScaledComponent>(localCrate), Is.SameAs(marker),
+                "The marker is kept frame to frame, not taken off and put back.");
+            Assert.That(CEntMan.GetComponent<EyeComponent>(localHero).Offset.X, Is.GreaterThan(0.01f));
+        });
+
+        await Server.WaitPost(() => SEntMan.RemoveComponent<CFAirshipClimbComponent>(ship));
+        await Pair.RunTicksSync(5);
+        await Frames(10);
+
+        await Client.WaitAssertion(() =>
+        {
+            var sprite = CEntMan.GetComponent<SpriteComponent>(localCrate);
+            Assert.That(sprite.Scale.X, Is.EqualTo(setScale.X).Within(0.0001f),
+                "The scale set during the climb is the one it keeps.");
+        });
+    }
+}

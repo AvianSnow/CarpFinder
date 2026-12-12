@@ -43,8 +43,9 @@ public sealed partial class CFAirshipHelmComponent : Component
 }
 
 /// <summary>
-/// On an airship while it rises or sinks a level. Nobody steers it meanwhile, and when the time is up
-/// <c>CFAirshipHelmSystem</c> moves it to the level above or below.
+/// On an airship while it rises or sinks a level. Nobody steers it meanwhile. A sinking ship is moved to the level below
+/// as this is added, a rising one to the level above when the time is up (<c>CFAirshipHelmSystem</c>). The client
+/// draws the ship scaled through it (<see cref="CFAirshipClimbScale"/>).
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class CFAirshipClimbComponent : Component
@@ -55,6 +56,10 @@ public sealed partial class CFAirshipClimbComponent : Component
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan EndsAt;
+
+    /// <summary>How long the whole climb takes, so the client can tell how far along it is and draw it to scale.</summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan Duration;
 
     /// <summary>The helm the order came from, where a refusal at the end is shown.</summary>
     [DataField]

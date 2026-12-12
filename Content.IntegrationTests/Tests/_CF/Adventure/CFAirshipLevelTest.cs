@@ -159,6 +159,12 @@ public sealed class CFAirshipLevelTest : GameTest
             Assert.That(helm.TryBegin(helms[ships[0]], null, true, out var why), Is.False);
             Assert.That(why, Is.EqualTo(CFAirshipHelmSystem.NoneUp), "Nothing lies above the roof.");
             Assert.That(helm.TryBegin(helms[ships[0]], null, false, out why), $"And it can sink again: {why}");
+
+            // Sinking moves the ship at once: the climb that follows is drawn shrinking back to size on the level below.
+            Assert.That(SEntMan.GetComponent<TransformComponent>(ships[0]).MapUid, Is.EqualTo(first),
+                "A sinking ship is on the level below at once.");
+            Assert.That(SEntMan.HasComponent<CFAirshipClimbComponent>(ships[0]), "Its climb still runs.");
+            Assert.That(SEntMan.GetComponent<ShuttleComponent>(ships[0]).Enabled, Is.False, "Nobody steers it meanwhile.");
         });
 
         await RunMarked("seconds 3", 120);
@@ -166,6 +172,8 @@ public sealed class CFAirshipLevelTest : GameTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.GetComponent<TransformComponent>(ships[0]).MapUid, Is.EqualTo(first), "The ship sank a level.");
+            Assert.That(SEntMan.HasComponent<CFAirshipClimbComponent>(ships[0]), Is.False);
+            Assert.That(SEntMan.GetComponent<ShuttleComponent>(ships[0]).Enabled, "The helm answers again.");
         });
     }
 
