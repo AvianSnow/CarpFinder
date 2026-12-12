@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.Graphics;
+using Content.Client.Light.EntitySystems;
 using Content.Client.Resources;
 using Content.Shared.CF.Adventure;
 using Content.Shared.Maps;
@@ -19,7 +20,7 @@ namespace Content.Client.CF.Adventure;
 /// copy from each tile's own sprite, with the edge pieces the engine draws round each tile (<see cref="CFAirshipFloorTiles"/>).
 /// With the setting on, the real floor and the ring of edge pieces round it are first painted over with what lies under
 /// them, from <see cref="CFAirshipClimbCaptureOverlay"/>, through a soft mask that fades out a tile beyond, so it blends
-/// into the floor's shadow and the sky round it: a ship drawn larger shows none of its real floor in its notches, one
+/// into the floor's shadow and the sky round it, and lies under the floor of every other grid: a ship drawn larger shows none of its real floor in its notches, one
 /// drawn smaller none round it. Tile rotation and mirroring are left out: a climb lasts three seconds.
 /// </summary>
 public sealed partial class CFAirshipClimbFloorOverlay : Overlay
@@ -40,6 +41,7 @@ public sealed partial class CFAirshipClimbFloorOverlay : Overlay
     private readonly SharedMapSystem _maps;
     private readonly CFAirshipClimbVisualsSystem _visuals;
     private readonly CFAirshipClimbCaptureOverlay _capture;
+    private readonly GridStencilSystem _stencil;
 
     // Reused each frame, so a climb allocates nothing but the lookups' closures.
     private readonly List<Vector2i> _floor = new();
@@ -59,6 +61,7 @@ public sealed partial class CFAirshipClimbFloorOverlay : Overlay
         _transform = _entities.System<SharedTransformSystem>();
         _maps = _entities.System<SharedMapSystem>();
         _visuals = _entities.System<CFAirshipClimbVisualsSystem>();
+        _stencil = _entities.System<GridStencilSystem>();
         _info = EdgeInfo;
         _cover = _prototypes.Index(CoverShader).InstanceUnique();
         _blur = _prototypes.Index(BlurShader).InstanceUnique();
@@ -122,7 +125,7 @@ public sealed partial class CFAirshipClimbFloorOverlay : Overlay
     /// Paints what lies under each climbing ship over its real floor tiles and the ring of edge pieces round them, from
     /// the copy taken in this pass, so none of it shows beside the floor drawn scaled on top. The copy goes through a
     /// mask of those cells, grown by a tile and blurred, so it fades out where the floor's shadow does instead of
-    /// stopping at a hard line. Unlit: the copy was lit already.
+    /// stopping at a hard line, and it lies under every other grid's floor. Unlit: the copy was lit already.
     /// </summary>
     private void CoverRealFloors(in OverlayDrawArgs args)
     {
@@ -173,10 +176,19 @@ public sealed partial class CFAirshipClimbFloorOverlay : Overlay
         Blur(handle, masks.A!, masks.B!, new Vector2(step / size.X, 0f));
         Blur(handle, masks.B!, masks.A!, new Vector2(0f, step / size.Y));
 
+        // The floor of every grid in view that is not being covered: the cover lies under it, soft edge and all.
+        var others = _stencil.GetTileStencil(args,
+            "cf-airship-cover-others",
+            "cf-airship-cover-others",
+            (grid, _) => !_entities.HasComponent<CFAirshipClimbComponent>(grid.Owner));
+
+        // Drawn as the mask over the world, as the engine's stencils are, with the copy read at each pixel's own place
+        // on the screen: the two cannot come out mirrored against each other.
         handle.SetTransform(Matrix3x2.Identity);
-        _cover.SetParameter("MASK", masks.A!.Texture);
+        _cover.SetParameter("COPY", copy);
+        _cover.SetParameter("OTHERS", others.Texture);
         handle.UseShader(_cover);
-        handle.DrawTextureRect(copy, args.WorldBounds);
+        handle.DrawTextureRect(masks.A!.Texture, args.WorldBounds);
         handle.UseShader(null);
     }
 
