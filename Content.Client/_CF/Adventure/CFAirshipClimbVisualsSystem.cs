@@ -136,7 +136,8 @@ public sealed partial class CFAirshipClimbVisualsSystem : EntitySystem
         var scaled = EnsureComp<CFAirshipClimbScaledComponent>(ent);
         var (worldPos, worldRot) = _transform.GetWorldPositionRotation(ent.Comp2);
         var worldPush = (worldPos - centre) * (factor - 1f);
-        var pushed = ent.Comp1.NoRotation ? worldPush : new Angle(-worldRot).RotateVec(worldPush);
+        var pushed = CFAirshipSpritePush.Local(worldPush, worldRot, _eye.CurrentEye.Rotation, ent.Comp1.NoRotation,
+            ent.Comp1.SnapCardinals);
 
         scaled.BaseScale = ent.Comp1.Scale;
         scaled.BaseOffset = ent.Comp1.Offset;
@@ -150,12 +151,14 @@ public sealed partial class CFAirshipClimbVisualsSystem : EntitySystem
         _sprite.SetScale((ent, ent.Comp1), scaled.WrittenScale);
     }
 
-    /// <summary>The camera of a player aboard follows their body to where it is drawn, so it stays centred.</summary>
+    /// <summary>
+    /// The camera of a player aboard follows their body to where it is drawn, so it stays centred. An eye's offset is
+    /// in world space, as the push is.
+    /// </summary>
     [SubscribeLocalEvent]
     private void OnEyeOffset(Entity<CFAirshipClimbScaledComponent> ent, ref GetEyeOffsetEvent args)
     {
-        Angle rotation = _eye.CurrentEye.Rotation * -1;
-        args.Offset += rotation.RotateVec(ent.Comp.WorldPush);
+        args.Offset += ent.Comp.WorldPush;
     }
 }
 
