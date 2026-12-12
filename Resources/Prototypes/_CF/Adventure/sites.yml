@@ -278,6 +278,7 @@
       minDepth: 9
       maxDepth: 10
       rooms: [ Shop, Storage ]
+      storeys: [ 0.55, 0.3, 0.15 ]
     - name: Workshop
       prefabTag: CFVillageWorkshop
       min: 1
@@ -288,6 +289,7 @@
       maxDepth: 10
       rooms: [ WorkshopHall, Storage ]
       materials: [ Stone, Wood ]
+      storeys: [ 0.55, 0.3, 0.15 ]
     - name: House
       prefabTag: CFVillageHouse
       weight: 3
@@ -296,6 +298,7 @@
       minDepth: 9
       maxDepth: 11
       rooms: [ LivingRoom, Bedroom, Kitchen ]
+      storeys: [ 0.55, 0.3, 0.15 ]
     materials:
     - name: Wood
       wall: CFWallWooden
@@ -306,6 +309,11 @@
       floors: [ CFFloorOakWoodPlanks, CFFloorRedWoodPlanks, CFFloorDarkWoodPlanks ]
       brokenFloors: [ CFFloorOakWoodPlanksBroken, CFFloorWoodPlanksBurned, CFFloorWoodPlanksBigBurned ]
       roof: CFRoofWooden
+      stairs: CFZLevelStairsWooden
+      roofTile: CFRoofRed
+      roofRamp: CFZLevelStairsRoofRed
+      roofRampCorner: CFZLevelStairsRoofRedCorner
+      roofRampInnerCorner: CFZLevelStairsRoofRedCornerInner
     - name: Birch
       wall: CFWallWoodenBirch
       frame: CFWallFrameWoodenBirch
@@ -315,6 +323,11 @@
       floors: [ CFFloorBirchWoodPlanks, CFFloorBirchWoodPlanksBig ]
       brokenFloors: [ CFFloorBirchWoodPlanksBroken, CFFloorWoodPlanksBurned ]
       roof: CFRoofWoodenBirch
+      stairs: CFZLevelStairsWooden
+      roofTile: CFRoofGreen
+      roofRamp: CFZLevelStairsRoofGreen
+      roofRampCorner: CFZLevelStairsRoofGreenCorner
+      roofRampInnerCorner: CFZLevelStairsRoofGreenCornerInner
     - name: Stone
       wall: CFWallStonebrickOld
       frame: CFWallFrameStonebrick
@@ -324,6 +337,21 @@
       floors: [ CFFloorStonebricks, CFFloorOakWoodPlanks ]
       brokenFloors: [ CFFloorStonebricksSmallCarved1, CFFloorOakWoodPlanksBroken ]
       roof: CFRoofStone
+      stairs: CFZLevelStairsStone
+      roofTile: CFRoofBlue
+      roofRamp: CFZLevelStairsRoofBlue
+      roofRampCorner: CFZLevelStairsRoofBlueCorner
+      roofRampInnerCorner: CFZLevelStairsRoofBlueCornerInner
+    # Upper storeys, only built where the caller asks (planets and the mega dungeon's village).
+    upperRooms: [ UpperBedroom, UpperStoreroom, UpperLoft ]
+    upperEncounters: 2
+    floorHoleChance: 0.06
+    balconyChance: 0.35
+    minBridges: 2
+    maxBridges: 4
+    bridgeMaxLength: 8
+    bridgeHoleChance: 0.15
+    bridgeTiles: [ CFFloorOakWoodPlanks, CFFloorBirchWoodPlanks ]
     rubble: [ CFStoneBlock1, CFWoodenPlanks1, CFDirtBlock1, CFBaseBoneRemains ]
     well: CFStoneWellBroken
     yard:

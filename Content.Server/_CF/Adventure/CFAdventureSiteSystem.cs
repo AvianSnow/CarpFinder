@@ -162,6 +162,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     /// With an <paramref name="approach"/>, the entrance is the floor tile nearest it and the wall is left open there,
     /// so a party walking in from that point gets inside. Without one, the entrance is anywhere and the wall is closed.
     /// Returns null if the layout came out too small; the caller then throws the map away.
+    /// With <paramref name="upperLevels"/>, a village raises some buildings two or three storeys, each level above the
+    /// ground on a sky map of its own (<see cref="CFSiteLayout.UpperMaps"/>), which the caller links as z-levels.
     /// </summary>
     public async Task<CFSiteLayout?> GenerateOn(
         CFAdventureSitePrototype site,
@@ -170,12 +172,13 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         Vector2i? approach,
         int partyLevel,
         int partySize,
-        int seed)
+        int seed,
+        bool upperLevels = false)
     {
         if (site.Generator is CFMegaGenerator mega)
-            return await GenerateMega(site, mega, grid, position, approach, partyLevel, partySize, seed);
+            return await GenerateMega(site, mega, grid, position, approach, partyLevel, partySize, seed, upperLevels);
 
-        var stage = await BuildStage(site, grid, position, approach, null, false, null, partyLevel, partySize, seed);
+        var stage = await BuildStage(site, grid, position, approach, null, false, null, partyLevel, partySize, seed, upperLevels);
         return stage?.Layout;
     }
 
@@ -197,10 +200,11 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         IReadOnlyList<CFThreat>? encounters,
         int partyLevel,
         int partySize,
-        int seed)
+        int seed,
+        bool upperLevels = false)
     {
         var facing = axis ?? (approach is { } toward ? Cardinal(position - toward) : new Vector2i(0, 1));
-        var (shape, stamps) = await Shape(site, grid, position, facing, approach, exit, seed);
+        var (shape, stamps) = await Shape(site, grid, position, facing, approach, exit, seed, upperLevels);
         if (TerminatingOrDeleted(grid))
             return null;
 
@@ -258,8 +262,22 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         if (site.Roofed && shape.WallIn)
             Roof(grid, shape);
 
-        var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, encounters, way);
-        return new BuiltStage(new CFSiteLayout(entrance, deepest, bounds) { Exit = way }, shape, Claimed(shape));
+        // Some of the encounters wait upstairs, as many as the generator asks and there are upper rooms for, taken
+        // off the end of the list so the hardest go up. The XP budget is the same.
+        var threats = encounters ?? site.Encounters;
+        var upstairs = new List<CFThreat>();
+        var raised = upperLevels && shape.Upper.Count > 0;
+        if (raised && site.Generator is CFHousesGenerator houses)
+        {
+            var up = Math.Min(Math.Min(houses.UpperEncounters, UpperEncounterRooms(shape).Count), threats.Count);
+            upstairs.AddRange(threats.Skip(threats.Count - up));
+            threats = threats.Take(threats.Count - up).ToList();
+        }
+
+        var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, threats, way);
+        var upper = raised ? BuildUpper(site, grid, shape, upstairs, partyLevel, partySize) : null;
+        var layout = new CFSiteLayout(entrance, deepest, bounds) { Exit = way, UpperMaps = upper };
+        return new BuiltStage(layout, shape, Claimed(shape));
     }
 
     /// <summary>The tile the shaper asked for, if it is free floor the site's walk reaches.</summary>
@@ -354,7 +372,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         Vector2i axis,
         Vector2i? approach,
         bool exit,
-        int seed)
+        int seed,
+        bool upperLevels)
     {
         var shape = new CFSiteShape();
         var stamps = new List<(DungeonRoomPrototype Room, Box2i Footprint, Angle Rotation)>();
@@ -367,6 +386,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             case CFHousesGenerator houses:
                 var roomKinds = houses.Buildings
                     .SelectMany(building => building.Rooms)
+                    .Concat(houses.UpperRooms)
                     .Distinct()
                     .ToDictionary(id => id.Id, id => _prototypes.Index(id));
                 var buildings = new Dictionary<string, List<DungeonRoomPrototype>>();
@@ -379,7 +399,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 var sizes = buildings.ToDictionary(
                     kv => kv.Key,
                     kv => (IReadOnlyList<Vector2i>) kv.Value.Select(room => room.Size).ToList());
-                foreach (var stamp in CFHouseShaper.Shape(houses, roomKinds, sizes, seed, position, shape))
+                foreach (var stamp in CFHouseShaper.Shape(houses, roomKinds, sizes, seed, position, shape, raise: upperLevels))
                 {
                     stamps.Add((buildings[stamp.Tag][stamp.Index], stamp.Footprint, stamp.Rotation));
                 }
@@ -1419,4 +1439,10 @@ public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, 
     /// Left null, the site's own rule decides.
     /// </summary>
     public List<Box2i>? Decorated { get; init; }
+
+    /// <summary>
+    /// The levels above the ground a raised village built, by depth (1 is the first storey up), each a sky map holding
+    /// one grid at the origin. Null when nothing was raised. The caller links them as z-levels, or deletes them.
+    /// </summary>
+    public Dictionary<int, EntityUid>? UpperMaps { get; init; }
 }

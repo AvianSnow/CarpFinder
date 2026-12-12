@@ -247,15 +247,30 @@ public sealed partial class CFPlanetSystem : EntitySystem
         var direction = new Angle(_random.NextDouble() * Math.Tau).ToVec();
         var middle = (direction * planet.SiteDistance).Floored();
         var site = _prototypes.Index(siteId ?? planet.Site);
-        var layout = await _sites.GenerateOn(site, (map, grid), middle, Vector2i.Zero, level, partySize, seed);
+        var layout = await _sites.GenerateOn(site, (map, grid), middle, Vector2i.Zero, level, partySize, seed, upperLevels: true);
 
         if (TerminatingOrDeleted(map))
+        {
+            _sites.DeleteUpper(layout?.UpperMaps);
             return null;
+        }
 
         if (layout is not { } built)
         {
             Del(map);
             return null;
+        }
+
+        // A raised village's storeys and roofs are levels above the planet.
+        EntityUid? network = null;
+        if (built.UpperMaps is { Count: > 0 } upper)
+        {
+            network = LinkUpper(map, upper);
+            if (network == null)
+            {
+                Del(map);
+                return null;
+            }
         }
 
         // The biome spawns its plants and rocks on any tile not marked as changed, floor or not.
@@ -280,7 +295,33 @@ public sealed partial class CFPlanetSystem : EntitySystem
             map,
             new EntityCoordinates(map, Vector2.Zero),
             _maps.GridTileToLocal(map, grid, built.Entrance),
-            _maps.GridTileToLocal(map, grid, built.Deepest));
+            _maps.GridTileToLocal(map, grid, built.Deepest),
+            network);
+    }
+
+    /// <summary>
+    /// Links a planet and the upper levels its site raised into one z-network, the planet at depth 0.
+    /// Returns the network, or null with the upper levels and the network deleted.
+    /// </summary>
+    private EntityUid? LinkUpper(EntityUid planet, Dictionary<int, EntityUid> upper)
+    {
+        var name = Name(planet);
+        var levels = new Dictionary<EntityUid, int> { { planet, 0 } };
+        foreach (var (depth, level) in upper)
+        {
+            _meta.SetEntityName(level, $"{name} [{depth}]");
+            levels[level] = depth;
+        }
+
+        var network = _zLevels.CreateMapNetwork();
+        _meta.SetEntityName(network, $"Adventure z-network: {name}");
+        if (_zLevels.TryAddMapsIntoNetwork(network, levels))
+            return network;
+
+        Log.Error($"Planet {name}'s upper levels could not be linked.");
+        _sites.DeleteUpper(upper);
+        Del(network);
+        return null;
     }
 
     private void Reserve(EntityUid map, MapGridComponent grid, Box2 area, HashSet<Vector2i> cleared)
@@ -352,9 +393,13 @@ public sealed partial class CFPlanetSystem : EntitySystem
 /// </summary>
 public readonly record struct CFDestination(EntityUid Map, EntityCoordinates? Landing, EntityUid? Beside, EntityUid? Network = null);
 
-/// <summary>A built planet: its map, where an airship lands, the site's entrance, and its deepest point.</summary>
+/// <summary>
+/// A built planet: its map, where an airship lands, the site's entrance, its deepest point, and the z-network that links
+/// it to the upper levels of a raised village, if its site raised one.
+/// </summary>
 public readonly record struct CFPlanet(
     EntityUid Map,
     EntityCoordinates Landing,
     EntityCoordinates Entrance,
-    EntityCoordinates Deepest);
+    EntityCoordinates Deepest,
+    EntityUid? Network = null);
