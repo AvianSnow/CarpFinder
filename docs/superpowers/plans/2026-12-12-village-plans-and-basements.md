@@ -266,3 +266,46 @@ The legend is as in the spec. A space means nothing on that level.
   - the gaps.
 - [ ] **Step 2:** Run the Release build and every class named in this plan, and expect them all to pass.
 - [ ] **Step 3:** Commit "Docs: village floor plans and basements".
+
+---
+
+## Addendum: ladders, at the user's request (12 December 2026)
+
+The user asked: "could we include Ladders aswell for a couple of the buildings structures, like the belltower and attic".
+
+**The ladder.** The game has CrystallEdge's wall ladder (`CFWoodenLadder`, `Resources/Prototypes/_CF/ZLevels/ladders.yml`;
+`CFLadderSystem` in `Content.Shared/_CF/ZLevels/Ladder/`; how it works is in `.agent/zlevels.md`):
+- It stands on a floor tile and hangs on the wall its rotation points at (north at rotation 0).
+- The tile straight above it on the level above is left open.
+- A creature walks into the wall to climb, and steps into the opening from above to climb down.
+
+**Ladder rules.** A ladder needs a wall, so it cannot have the stair's full ring. Its own rules:
+- **Lower level:** the ladder tile is plain floor with a wall at `tile + facing`. `tile - facing` and the two side tiles
+  are plain floor, kept clear. That is the way up to it.
+- **Upper level:** the tile above the ladder is open (the hole). The tile you step off onto is floor, kept clear. Read
+  `CFLadderSystem` to find which tile that is, and its two neighbours on the hole's open side. No hole is cut beside it.
+
+These amend the tasks above:
+
+- **Task 2:**
+  - The legend gets `L`, "a ladder here, on the wall it faces, climbing to the level above". Its hole on the level above
+    is `v`, as for a stair. `facing` is worked out as the side with a wall, and a plan with no wall beside the `L` is
+    invalid.
+  - `Validate` applies the ladder rules above instead of the stair ring.
+  - `CFParsedPlan` lists ladders with their facing.
+  - Add `ParsesALadder` and `RejectsALadderWithNoWall`.
+- **Task 3:**
+  - The Wayside Shrine's bell tower and the Peasant Cottage's attic loft use `L` in place of `^`.
+  - The Parish Church's choir loft may use one too, if it fits better than a stair.
+  - Plan buildings place `CFWoodenLadder` turned to face its wall, with `KeepClear` from the ladder rules.
+  - **Procedural fallback:** a procedural building that finds no stair spot for a storey tries a ladder spot by the
+    ladder rules before giving that storey up. That is a ladder on an inner or outer wall, in any room. So a small
+    house can still rise, by a ladder, to an attic or loft.
+  - Ladders live in `CFSiteShape` beside the stairs: `Ladders`, a list of `(Tile, Facing, Depth)`.
+  - Add these tests in `CFHouseShaperTest`:
+    - `SmallBuildingsRiseByLadder`: over 20 seeds at least one ladder appears, and every ladder has its wall, its
+      approach and its upper step-off.
+    - `PlanLaddersFaceTheirWall`.
+- **Task 4:** a basement may use a ladder only where a stair does not fit. Tavern cellars, crypts and root cellars try a
+  stair first.
+- **Task 6:** the docs cover ladders.
