@@ -562,6 +562,22 @@ public sealed partial class CFHouseMaterial
     /// <summary>The stair that climbs to the storey above. A material with none cannot be built upward.</summary>
     [DataField]
     public EntProtoId? Stairs;
+
+    /// <summary>The floor of a raised building's pitched roof, on the level above its top storey.</summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition>? RoofTile;
+
+    /// <summary>The straight ramp round a pitched roof's edge. Unturned it climbs north.</summary>
+    [DataField]
+    public EntProtoId? RoofRamp;
+
+    /// <summary>The outer corner ramp of a pitched roof.</summary>
+    [DataField]
+    public EntProtoId? RoofRampCorner;
+
+    /// <summary>The inner corner ramp of a pitched roof, for a footprint that is not a rectangle.</summary>
+    [DataField]
+    public EntProtoId? RoofRampInnerCorner;
 }
 
 /// <summary>Things scattered over open ground at a chance per tile.</summary>

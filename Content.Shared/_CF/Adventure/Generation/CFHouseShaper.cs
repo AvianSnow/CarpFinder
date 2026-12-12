@@ -120,7 +120,10 @@ public static partial class CFHouseShaper
         }
 
         if (raise)
+        {
             Storeys(gen, kinds, buildings, shape, random);
+            PitchedRoofs(gen, buildings, shape, random);
+        }
 
         if (gen.Well is { } well)
         {
