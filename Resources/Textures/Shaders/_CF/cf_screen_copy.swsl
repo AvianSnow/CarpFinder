@@ -1,7 +1,9 @@
 light_mode unshaded;
 
+// Copies the screen pixel for pixel. The screen is read at this pixel's own place, FRAGCOORD over the target's size:
+// the engine's SCREEN_UV is spread across the drawn quad between corners it sets, not read per pixel.
 uniform sampler2D SCREEN_TEXTURE;
 
 void fragment() {
-    COLOR = zTextureSpec(SCREEN_TEXTURE, SCREEN_UV);
+    COLOR = zTextureSpec(SCREEN_TEXTURE, FRAGCOORD.xy * SCREEN_PIXEL_SIZE);
 }
