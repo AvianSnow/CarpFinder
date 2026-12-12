@@ -3,9 +3,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Adventure.Generation;
 using Robust.Shared.Maths;
+using Robust.Shared.IoC;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.Manager;
 
 namespace Content.IntegrationTests.Tests.CF.Adventure;
 
@@ -206,6 +209,28 @@ public sealed class CFBuildingPlanTest
         Assert.That(problems, Has.Count.EqualTo(1), string.Join("\n", problems));
         Assert.That(problems[0], Does.Contain("reach no"));
     }
+
+    /// <summary>
+    /// A door in an upper floor's outer wall opens onto thin air, so a room reached only through it is cut off: only the
+    /// ground floor's doors lead out.
+    /// </summary>
+    [Test]
+    public void AnUpperDoorToNothingIsNoWayOut()
+    {
+        var upper = new List<string>
+        {
+            "#########",
+            "#....#..#",
+            "P....#..#",
+            "#..v.#..+",
+            "#....#..#",
+            "#S...#..#",
+            "####=####",
+        };
+        var problems = CFBuildingPlans.Validate(Plan(Ground(), upper), Legend());
+        Assert.That(problems, Has.Count.EqualTo(1), string.Join("\n", problems));
+        Assert.That(problems[0], Does.Contain("on floor 1 reach no"));
+    }
 }
 
 /// <summary>The building plans in the game's prototypes.</summary>
@@ -229,13 +254,100 @@ public sealed class CFBuildingPlanPrototypeTest : GameTest
         });
     }
 
+    /// <summary>
+    /// The real village, every building of a type with plans laid from one: each plan's front door opens on the street,
+    /// every stair has its ring and its arrival above, every ladder its wall, and taverns, houses and churches all
+    /// come from the catalog over the seeds.
+    /// </summary>
+    [Test]
+    public async Task TheCatalogBuildsInAVillage()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var site = SProtoMan.Index(new ProtoId<CFAdventureSitePrototype>("Houses"));
+            var gen = IoCManager.Resolve<ISerializationManager>().CreateCopy((CFHousesGenerator) site.Generator, notNullableOverride: true);
+            foreach (var type in gen.Buildings)
+            {
+                type.PlanChance = 1f;
+            }
+
+            var plans = new Dictionary<string, CFBuildingPlanEntry>();
+            var kinds = new Dictionary<string, CFSiteRoomPrototype>();
+            foreach (var id in gen.Buildings.SelectMany(b => b.Rooms).Concat(gen.UpperRooms))
+                kinds[id.Id] = SProtoMan.Index(id);
+
+            foreach (var id in gen.Buildings.SelectMany(b => b.Plans))
+            {
+                var plan = SProtoMan.Index(id);
+                plans[id.Id] = new CFBuildingPlanEntry(plan, SProtoMan.Index(plan.Legend));
+                foreach (var kind in plan.RoomKinds.Values)
+                    kinds[kind.Id] = SProtoMan.Index(kind);
+            }
+
+            Assert.That(plans, Is.Not.Empty, "The village's building types list plans.");
+            var laid = new HashSet<string>();
+            for (var seed = 0; seed < 12; seed++)
+            {
+                var shape = new CFSiteShape();
+                CFHouseShaper.Shape(gen, kinds, new Dictionary<string, IReadOnlyList<Vector2i>>(), seed, Vector2i.Zero, shape,
+                    raise: true, plans: plans);
+
+                Assert.Multiple(() =>
+                {
+                    foreach (var placed in shape.Plans)
+                    {
+                        laid.Add(placed.Id);
+                        Assert.That(shape.Tiles.GetValueOrDefault(placed.Door + placed.Front), Is.EqualTo(gen.Street),
+                            $"Seed {seed}: {placed.Id}'s front door at {placed.Door} opens on the street.");
+                    }
+
+                    foreach (var stair in shape.Stairs)
+                    {
+                        var lo = stair.Depth == 0 ? shape : shape.Levels[stair.Depth];
+                        var hi = shape.Levels[stair.Depth + 1];
+                        Assert.That(hi.Walkable.Contains(stair.Tile + stair.Climb),
+                            $"Seed {seed}: the stair at {stair.Tile} on depth {stair.Depth} arrives on floor.");
+                        Assert.That(hi.Floor.Contains(stair.Tile), Is.False, $"Seed {seed}: the hole over {stair.Tile} is open.");
+                        for (var dx = -1; dx <= 1; dx++)
+                        {
+                            for (var dy = -1; dy <= 1; dy++)
+                            {
+                                var near = stair.Tile + new Vector2i(dx, dy);
+                                if (near == stair.Tile)
+                                    continue;
+
+                                Assert.That(lo.Walkable.Contains(near) && !lo.Occupied.Contains(near),
+                                    $"Seed {seed}: {near} by the stair at {stair.Tile} on depth {stair.Depth} is clear floor.");
+                            }
+                        }
+                    }
+
+                    foreach (var ladder in shape.Ladders)
+                    {
+                        var lo = ladder.Depth == 0 ? shape : shape.Levels[ladder.Depth];
+                        var hi = shape.Levels[ladder.Depth + 1];
+                        Assert.That(lo.Occupied.Contains(ladder.Tile + ladder.Facing),
+                            $"Seed {seed}: the ladder at {ladder.Tile} has its wall.");
+                        Assert.That(hi.Walkable.Contains(ladder.StepOff),
+                            $"Seed {seed}: the ladder at {ladder.Tile} is stepped off onto floor.");
+                    }
+                });
+            }
+
+            Assert.That(laid.Any(id => id.StartsWith("Tavern")), $"A tavern is laid from a plan: {string.Join(", ", laid)}");
+            Assert.That(laid.Any(id => id.StartsWith("House")), $"A house is laid from a plan: {string.Join(", ", laid)}");
+            Assert.That(laid.Any(id => id.StartsWith("Chapel") || id.StartsWith("Church")),
+                $"A church is laid from a plan: {string.Join(", ", laid)}");
+        });
+    }
+
     [Test]
     public async Task TheDefaultLegendNamesRealThings()
     {
         await Server.WaitAssertion(() =>
         {
             var legend = SProtoMan.Index(new ProtoId<CFBuildingPlanLegendPrototype>("Default"));
-            Assert.That(legend.Furniture.Keys, Is.EquivalentTo("BTCSHA~*".ToCharArray()));
+            Assert.That(legend.Furniture.Keys, Is.EquivalentTo("BTKCSHA~*".ToCharArray()));
             Assert.That(legend.Painting, Is.Not.Empty);
             foreach (var id in legend.Furniture.Values.SelectMany(l => l).Concat(legend.Painting))
                 Assert.That(SProtoMan.HasIndex<EntityPrototype>(id), Is.True, $"{id} is an entity.");

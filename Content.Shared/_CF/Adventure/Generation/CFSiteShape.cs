@@ -120,6 +120,12 @@ public sealed class CFSiteShape
     /// <summary>Every stair that climbs from one storey of a raised building to the next, on every level.</summary>
     public readonly List<CFHouseStair> Stairs = new();
 
+    /// <summary>Every wall ladder that climbs from one storey of a building to the next, on every level.</summary>
+    public readonly List<CFHouseLadder> Ladders = new();
+
+    /// <summary>The buildings laid from a hand-drawn plan (<see cref="CFBuildingPlanPrototype"/>), in ground grid tiles.</summary>
+    public readonly List<CFPlacedPlan> Plans = new();
+
     /// <summary>The tiles of every bridge between two upper storeys, in order from one end to the other, with the level they are on. A tile left out by a hole is still listed.</summary>
     public readonly List<(int Depth, List<Vector2i> Tiles)> Bridges = new();
 
@@ -223,6 +229,25 @@ public sealed class CFSiteShape
 /// and the storey it stands on (0 for the ground).
 /// </summary>
 public readonly record struct CFHouseStair(Vector2i Tile, Vector2i Climb, int Depth);
+
+/// <summary>
+/// A wall ladder: the tile it stands on, the way to the wall it hangs on, and the depth of the level it stands on. The
+/// tile above it on the next level is open; a climber comes over the top onto <see cref="StepOff"/>, the tile above the
+/// wall, because it climbs by walking into the wall (<see cref="Content.Shared.CF.ZLevels.Ladder.CFLadderSystem"/>).
+/// </summary>
+public readonly record struct CFHouseLadder(Vector2i Tile, Vector2i Facing, int Depth)
+{
+    /// <summary>Where the climber steps off, on the level above.</summary>
+    public Vector2i StepOff => Tile + Facing;
+
+    /// <summary>Where the climber comes to the ladder from, on its own level.</summary>
+    public Vector2i Approach => Tile - Facing;
+}
+
+/// <summary>
+/// A building laid from a plan: its plan's id, the tiles it covers, the way from it to its street, and its front door.
+/// </summary>
+public readonly record struct CFPlacedPlan(string Id, Box2i Footprint, Vector2i Front, Vector2i Door);
 
 /// <summary>One entity a site generator places.</summary>
 public readonly record struct CFSitePlacement(Vector2i Tile, EntProtoId Id, Angle Rotation);

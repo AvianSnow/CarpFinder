@@ -242,7 +242,9 @@
 # a store and a workshop stand nearest the square, then houses. Each building has its type's rooms, front room on
 # the street. Walls have fallen or been stripped to frames, windows are broken, roofs have holes, and things have
 # moved in. Encounters wait inside, the core in the room farthest in. Half the time a building is one mapped by hand
-# in the village atlas (prefabTag, Resources/Maps/_CF/Village/village_buildings.yml), when any is mapped.
+# in the village atlas (prefabTag, Resources/Maps/_CF/Village/village_buildings.yml), when any is mapped. Otherwise,
+# half the time a tavern, temple or house is one drawn by hand (plans, building_plans.yml), turned to face its street;
+# one with storeys only where the village has upper levels. A building too small to ring a stair climbs by a ladder.
 - type: adventureSite
   id: Houses
   generator: !type:CFHousesGenerator
@@ -258,6 +260,8 @@
       rooms: [ TavernHall, Kitchen, Storage ]
       frontShare: 0.6
       materials: [ Wood, Stone ]
+      plans: [ TavernNarrowCornerInn, TavernRoadsideCoachingHouse, TavernDocksideDive ]
+      planChance: 0.5
     - name: Temple
       prefabTag: CFVillageTemple
       min: 1
@@ -269,6 +273,8 @@
       rooms: [ Nave, PriestBedroom ]
       frontShare: 0.7
       materials: [ Stone ]
+      plans: [ ChapelWaysideShrine, ChurchParish, ChurchAbbey ]
+      planChance: 0.5
     - name: Store
       prefabTag: CFVillageStore
       min: 1
@@ -299,6 +305,8 @@
       maxDepth: 11
       rooms: [ LivingRoom, Bedroom, Kitchen ]
       storeys: [ 0.55, 0.3, 0.15 ]
+      plans: [ HousePeasantCottage, HouseTownhouse, HouseFamilyHomestead ]
+      planChance: 0.5
     materials:
     - name: Wood
       wall: CFWallWooden
@@ -310,6 +318,7 @@
       brokenFloors: [ CFFloorOakWoodPlanksBroken, CFFloorWoodPlanksBurned, CFFloorWoodPlanksBigBurned ]
       roof: CFRoofWooden
       stairs: CFZLevelStairsWooden
+      ladder: CFWoodenLadder
       roofTile: CFRoofRed
       roofRamp: CFZLevelStairsRoofRed
       roofRampCorner: CFZLevelStairsRoofRedCorner
@@ -324,6 +333,7 @@
       brokenFloors: [ CFFloorBirchWoodPlanksBroken, CFFloorWoodPlanksBurned ]
       roof: CFRoofWoodenBirch
       stairs: CFZLevelStairsWooden
+      ladder: CFWoodenLadder
       roofTile: CFRoofGreen
       roofRamp: CFZLevelStairsRoofGreen
       roofRampCorner: CFZLevelStairsRoofGreenCorner
@@ -338,6 +348,7 @@
       brokenFloors: [ CFFloorStonebricksSmallCarved1, CFFloorOakWoodPlanksBroken ]
       roof: CFRoofStone
       stairs: CFZLevelStairsStone
+      ladder: CFWoodenLadder
       roofTile: CFRoofBlue
       roofRamp: CFZLevelStairsRoofBlue
       roofRampCorner: CFZLevelStairsRoofBlueCorner

@@ -549,6 +549,17 @@ public sealed partial class CFBuildingType
     /// </summary>
     [DataField]
     public List<float> Storeys = new();
+
+    /// <summary>
+    /// Buildings drawn by hand (<see cref="CFBuildingPlanPrototype"/>) that a building of this type may be laid from,
+    /// turned to face the street. One with storeys above the ground is only laid where the shaper is asked to raise.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<CFBuildingPlanPrototype>> Plans = new();
+
+    /// <summary>The chance each building of this type is laid from one of its <see cref="Plans"/>, when any fits.</summary>
+    [DataField]
+    public float PlanChance = 0.5f;
 }
 
 /// <summary>What one building is built of.</summary>
@@ -589,6 +600,13 @@ public sealed partial class CFHouseMaterial
     /// <summary>The stair that climbs to the storey above. A material with none cannot be built upward.</summary>
     [DataField]
     public EntProtoId? Stairs;
+
+    /// <summary>
+    /// The wall ladder that climbs to the storey above where a stair does not fit, or where a plan draws one. A
+    /// material with neither cannot be built upward.
+    /// </summary>
+    [DataField]
+    public EntProtoId? Ladder;
 
     /// <summary>The floor of a raised building's pitched roof, on the level above its top storey.</summary>
     [DataField]
