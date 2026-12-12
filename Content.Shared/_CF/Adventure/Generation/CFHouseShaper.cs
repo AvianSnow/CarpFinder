@@ -51,6 +51,27 @@ public static partial class CFHouseShaper
 
         /// <summary>What it is built of, set when it is built.</summary>
         public CFHouseMaterial Material = default!;
+
+        /// <summary>The ground walls that fell, set when it is shelled.</summary>
+        public readonly HashSet<Vector2i> Gaps = new();
+
+        /// <summary>
+        /// Per depth, the tiles that furniture and rubble must leave empty: round each stair, its arrival and the hole
+        /// above it, and just inside each doorway cut for a balcony or a bridge. Depth 0 is the ground.
+        /// </summary>
+        public readonly Dictionary<int, HashSet<Vector2i>> Clear = new();
+
+        /// <summary>Its ground rooms, put in the shape when it is shelled and furnished afterwards.</summary>
+        public readonly List<CFSiteRoom> GroundRooms = new();
+    }
+
+    /// <summary>Marks tiles of the building at a depth to be left empty by furniture and rubble.</summary>
+    private static void KeepClear(Building building, int depth, IEnumerable<Vector2i> tiles)
+    {
+        if (!building.Clear.TryGetValue(depth, out var clear))
+            building.Clear[depth] = clear = new HashSet<Vector2i>();
+
+        clear.UnionWith(tiles);
     }
 
     /// <summary>One side of one street, walked outward from the square, where buildings are put in a row.</summary>
@@ -105,7 +126,7 @@ public static partial class CFHouseShaper
             shape.Walkable.Add(tile);
         }
 
-        var hung = new HashSet<Vector2i>();
+        // First the shells: floors, walls, doors and fallen walls, with nothing in them yet.
         var stamps = new List<Stamp>();
         foreach (var building in buildings)
         {
@@ -119,16 +140,40 @@ public static partial class CFHouseShaper
             if (raise)
                 building.Storeys = RollStoreys(building.Type, random);
 
-            Build(gen, kinds, building, shape, hung, random);
+            Shell(gen, kinds, building, shape, random);
         }
 
+        // Then the openings: storeys and their stairs, balconies and bridges, each marking what must stay clear.
         if (raise)
         {
             Storeys(gen, kinds, buildings, shape, random);
             Balconies(gen, buildings, shape, random);
             Bridges(gen, buildings, shape, random);
-            PitchedRoofs(gen, buildings, shape, random);
         }
+
+        // A building that stayed one storey, whether or not it tried to rise, gets its flat roof.
+        foreach (var building in buildings)
+        {
+            if (building.PrefabTag == null && building.Storeys <= 1)
+                FlatRoof(gen, building, shape, random);
+        }
+
+        // Only now is anything furnished, so nothing has to be taken away again to make room.
+        var hung = new HashSet<Vector2i>();
+        foreach (var building in buildings)
+        {
+            if (building.PrefabTag == null)
+                Dress(kinds, building, shape, hung, random);
+        }
+
+        foreach (var building in buildings)
+        {
+            if (building.PrefabTag == null)
+                Rubble(gen, building, shape, random);
+        }
+
+        if (raise)
+            PitchedRoofs(gen, buildings, shape, random);
 
         if (gen.Well is { } well)
         {
@@ -602,13 +647,15 @@ public static partial class CFHouseShaper
         return true;
     }
 
-    /// <summary>Lays one building: floor, walls and their ruin, windows, the door, the roof, and its furnished rooms.</summary>
-    private static void Build(
+    /// <summary>
+    /// Shells one building: floor, walls and their ruin, windows and the doors, and its rooms put in the shape. It is
+    /// neither roofed nor furnished: that waits until the stairs, balconies and bridges are known.
+    /// </summary>
+    private static void Shell(
         CFHousesGenerator gen,
         IReadOnlyDictionary<string, CFSiteRoomPrototype> kinds,
         Building building,
         CFSiteShape shape,
-        HashSet<Vector2i> hung,
         System.Random random)
     {
         var allowed = building.Type.Materials.Count > 0
@@ -681,7 +728,7 @@ public static partial class CFHouseShaper
             shape.Walkable.Add(building.Door);
         }
 
-        var gaps = new HashSet<Vector2i>();
+        var gaps = building.Gaps;
         foreach (var tile in CFSiteTiles.Sorted(building.Walls))
         {
             if (tile == building.Door)
@@ -719,24 +766,6 @@ public static partial class CFHouseShaper
             shape.Place(tile, material.Wall, solid: true);
         }
 
-        // The roof, fallen in here and there, and mostly where the wall is down.
-        if (material.Roof is { } roof && building.Storeys <= 1)
-        {
-            for (var x = building.Footprint.Left; x < building.Footprint.Right; x++)
-            {
-                for (var y = building.Footprint.Bottom; y < building.Footprint.Top; y++)
-                {
-                    var tile = new Vector2i(x, y);
-                    var nearGap = gaps.Any(gap => Math.Abs(gap.X - tile.X) <= 1 && Math.Abs(gap.Y - tile.Y) <= 1);
-                    if (random.NextDouble() >= (nearGap ? 0.6 : gen.RoofHoleChance))
-                        shape.Place(tile, roof, solid: false);
-                }
-            }
-        }
-
-        // The rooms, furnished, with their back wall away from the street.
-        var doorways = new HashSet<Vector2i>(building.Doorways);
-        doorways.UnionWith(gaps);
         foreach (var (bounds, kindId) in building.Rooms)
         {
             kinds.TryGetValue(kindId, out var kind);
@@ -747,18 +776,83 @@ public static partial class CFHouseShaper
                 Back = -building.Front,
             };
             shape.Rooms.Add(room);
-            if (kind != null)
-                CFRoomDresser.Dress(shape, room, kind, doorways, hung, random);
+            building.GroundRooms.Add(room);
+        }
+    }
+
+    /// <summary>The flat roof of a building of one storey, fallen in here and there, and mostly where the wall is down.</summary>
+    private static void FlatRoof(CFHousesGenerator gen, Building building, CFSiteShape shape, System.Random random)
+    {
+        if (building.Material.Roof is not { } roof)
+            return;
+
+        var gaps = building.Gaps;
+        for (var x = building.Footprint.Left; x < building.Footprint.Right; x++)
+        {
+            for (var y = building.Footprint.Bottom; y < building.Footprint.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                var nearGap = gaps.Any(gap => Math.Abs(gap.X - tile.X) <= 1 && Math.Abs(gap.Y - tile.Y) <= 1);
+                if (random.NextDouble() >= (nearGap ? 0.6 : gen.RoofHoleChance))
+                    shape.Place(tile, roof, solid: false);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Furnishes every room of a building, ground and upper storeys, its back wall away from the street, leaving the
+    /// building's <see cref="Building.Clear"/> tiles empty on each.
+    /// </summary>
+    private static void Dress(
+        IReadOnlyDictionary<string, CFSiteRoomPrototype> kinds,
+        Building building,
+        CFSiteShape shape,
+        HashSet<Vector2i> hung,
+        System.Random random)
+    {
+        var doorways = new HashSet<Vector2i>(building.Doorways);
+        doorways.UnionWith(building.Gaps);
+        var groundClear = building.Clear.GetValueOrDefault(0);
+        foreach (var room in building.GroundRooms)
+        {
+            if (room.Kind is { } kindId && kinds.TryGetValue(kindId, out var kind))
+                CFRoomDresser.Dress(shape, room, kind, doorways, hung, random, groundClear);
         }
 
-        // Rubble last, so nothing is set on top of it.
-        if (gen.Rubble.Count > 0)
+        for (var depth = 1; depth < building.Storeys; depth++)
         {
-            foreach (var tile in CFSiteTiles.Sorted(building.Inside))
+            if (!building.Levels.TryGetValue(depth, out var level) || !shape.Upper.TryGetValue(depth, out var up))
+                continue;
+
+            var clear = building.Clear.GetValueOrDefault(depth);
+            var upHung = new HashSet<Vector2i>();
+            foreach (var (bounds, kindId) in level.Rooms)
             {
-                if (!shape.Occupied.Contains(tile) && random.NextDouble() < gen.RubbleChance)
-                    shape.Place(tile, gen.Rubble[random.Next(gen.Rubble.Count)], solid: false);
+                kinds.TryGetValue(kindId, out var kind);
+                var room = new CFSiteRoom(bounds, kind?.Encounter ?? true)
+                {
+                    Kind = kindId,
+                    LootCrate = kind?.LootCrate,
+                    Back = -building.Front,
+                };
+                up.Rooms.Add(room);
+                if (kind != null)
+                    CFRoomDresser.Dress(up, room, kind, level.Doorways, upHung, random, clear);
             }
+        }
+    }
+
+    /// <summary>Rubble last on the ground floor, so nothing is set on top of it, and none where the way must stay clear.</summary>
+    private static void Rubble(CFHousesGenerator gen, Building building, CFSiteShape shape, System.Random random)
+    {
+        if (gen.Rubble.Count == 0)
+            return;
+
+        var clear = building.Clear.GetValueOrDefault(0);
+        foreach (var tile in CFSiteTiles.Sorted(building.Inside))
+        {
+            if (!shape.Occupied.Contains(tile) && clear?.Contains(tile) != true && random.NextDouble() < gen.RubbleChance)
+                shape.Place(tile, gen.Rubble[random.Next(gen.Rubble.Count)], solid: false);
         }
     }
 
