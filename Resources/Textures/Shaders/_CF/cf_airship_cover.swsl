@@ -1,9 +1,14 @@
 light_mode unshaded;
 
-// The screen copy, faded out by the blurred mask of what is covered, so the cover blends into the sky round it.
-uniform sampler2D MASK;
+// Drawn as the blurred mask of what is covered, over the world: TEXTURE is the mask, laid out as the world is drawn.
+// COPY is the screen copy, read at this pixel's own place on the screen, so neither can come out mirrored.
+// OTHERS holds the floor of every other grid in view, laid out as the mask is: the cover, soft edge and all, lies
+// under them and never paints over their floor.
+uniform sampler2D COPY;
+uniform sampler2D OTHERS;
 
 void fragment() {
-    highp vec4 color = zTexture(UV);
-    COLOR = vec4(color.rgb, color.a * texture(MASK, UV).a);
+    highp float mask = zTexture(UV).a * (1.0 - texture(OTHERS, UV).a);
+    highp vec4 color = zTextureSpec(COPY, SCREEN_UV);
+    COLOR = vec4(color.rgb, color.a * mask);
 }
