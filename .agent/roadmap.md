@@ -1011,7 +1011,7 @@ A creature on a one-tile bridge between lava shook in place and never crossed, a
 
 ## Known bugs
 
-- Found on 12 December 2026 and not fixed: deleting a planet while stock's dungeon job is still generating a cave throws a `NullReferenceException` in `CFSharedZLevelsSystem.OnTileChanged` (`Movement.cs`, line 49). It was there before the village storeys.
+- Fixed on 12 December 2026: deleting a planet while stock's dungeon job was still generating threw a `NullReferenceException` in `CFSharedZLevelsSystem.OnTileChanged`; it and the roof system's handler now ignore a grid or map being deleted (`CFZLevelTileChangeTest`).
 - Fixed on 15 November 2026: a Debug server stopped at round start in `AtmosphereSystem.ShuntTileVolume`. The Dragon Run map held 63 floor tiles saved with the sky's unchanging air, from flooring over open sky in the editor, and a wall stood on one. See "Air is not worked out while a map is paused" in `ss14rules.md`. Tests: `CFMapAirTest`. Starlight was checked for a fix and has none: its atmos is older and has no `ShuntTileVolume`.
 
 - The YAML linter (`dotnet run --project Content.YAMLLinter -c Tools`) reports 190 errors, seen on 17 November 2026 and not looked into. Most are guidebook entries that do not exist, stock ones and those named in `_CF/Guidebook/newplayer.yml`. `_CF/Entities/Effects/scent.yml` sets `icon` and `iconOn` on `Action`, which has no such fields. `CFMapAirTest.RoundMap` names an unknown prototype kind.

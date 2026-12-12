@@ -46,7 +46,15 @@ public abstract partial class CFSharedZLevelsSystem
     private void OnTileChanged(ref TileChangedEvent args)
     {
         var grid = args.Entity;
-        var mapId = Transform(grid).MapID;
+
+        // Stock's dungeon job keeps writing tiles to a planet grid while the planet is being deleted.
+        if (TerminatingOrDeleted(grid.Owner) || !TryComp(grid.Owner, out TransformComponent? gridXform))
+            return;
+
+        var mapId = gridXform.MapID;
+        if (mapId == MapId.Nullspace)
+            return;
+
         foreach (var change in args.Changes)
         {
             if (change.NewTile.IsEmpty == change.OldTile.IsEmpty)
