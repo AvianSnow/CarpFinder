@@ -68,11 +68,11 @@ public sealed partial class CFVariantizeZNetworkCommand : LocalizedEntityCommand
                 continue;
             }
 
-            foreach (var tile in _map.GetAllTiles(mapUid.Value, gridComp))
+            foreach (var tile in _map.GetAllTiles(mapUid, gridComp))
             {
                 var def = _turf.GetContentTileDefinition(tile);
                 var newTile = new Tile(tile.Tile.TypeId, tile.Tile.Flags, _tile.PickVariant(def), tile.Tile.RotationMirroring);
-                _map.SetTile(mapUid.Value, gridComp, tile.GridIndices, newTile);
+                _map.SetTile(mapUid, gridComp, tile.GridIndices, newTile);
             }
         }
     }

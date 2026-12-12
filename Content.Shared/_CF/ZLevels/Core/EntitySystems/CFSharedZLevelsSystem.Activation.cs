@@ -12,9 +12,9 @@ namespace Content.Shared.CF.ZLevels.Core.EntitySystems;
 
 public abstract partial class CFSharedZLevelsSystem
 {
-    private readonly List<EntityUid> _activeBodies = new();
-
-    public IReadOnlyList<EntityUid> ActiveBodies => _activeBodies;
+    /// <summary>CarpFinder: whether the body's vertical physics is being stepped.</summary>
+    [PublicAPI]
+    public bool IsAwake(EntityUid uid) => _activeQuery.HasComp(uid);
 
     [SubscribeLocalEvent]
     private void OnMapInit(Entity<CFZPhysicsComponent> entity, ref MapInitEvent args)
@@ -142,16 +142,18 @@ public abstract partial class CFSharedZLevelsSystem
         if (!Resolve(entity, ref entity.Comp, false))
             return;
 
-        if (_activeBodies.Contains(entity))
+        if (_activeQuery.HasComp(entity))
+            return;
+
+        // CarpFinder: a client never steps a body it does not predict, so it never wakes one either.
+        if (!Simulated(entity))
             return;
 
         if (!_transformQuery.TryComp(entity, out var xform) || !CanBeActive(entity, xform))
             return;
 
-        entity.Comp.Sleeping = false;
         entity.Comp.SleepTimer = 0f;
-
-        _activeBodies.Add(entity);
+        EnsureComp<CFZActiveComponent>(entity);
     }
 
     [PublicAPI]
@@ -160,10 +162,10 @@ public abstract partial class CFSharedZLevelsSystem
         if (!Resolve(entity, ref entity.Comp, false))
             return;
 
-        entity.Comp.Sleeping = true;
         entity.Comp.SleepTimer = 0f;
 
-        _activeBodies.Remove(entity);
+        if (_activeQuery.HasComp(entity) && !TerminatingOrDeleted(entity))
+            RemComp<CFZActiveComponent>(entity);
     }
 
     [PublicAPI]

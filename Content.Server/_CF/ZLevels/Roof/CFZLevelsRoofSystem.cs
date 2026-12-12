@@ -108,9 +108,7 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
         List<EntityUid> sortedMaps = new();
         foreach (var mapUid in network.Comp.ZLevels
                      .OrderByDescending(kv => kv.Key) // depth sorting
-                     .Select(kv => kv.Value)
-                     .Where(uid => uid.HasValue)
-                     .Select(uid => uid!.Value))
+                     .Select(kv => kv.Value))
         {
             sortedMaps.Add(mapUid);
         }

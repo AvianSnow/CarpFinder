@@ -14,8 +14,10 @@ namespace Content.Shared.CF.ZLevels.Core.EntitySystems;
 
 public abstract partial class CFSharedZLevelsSystem
 {
-    private TimeSpan _accumulatedTime = TimeSpan.Zero;
-    private readonly List<EntityUid> _dirtyMovementBodies = new();
+    /// <summary>Bodies that moved since the last step. Holds nothing between steps.</summary>
+    private readonly HashSet<EntityUid> _dirtyMovementBodies = new();
+
+    private readonly List<EntityUid> _dirtyScratch = new();
 
     /// <summary>
     /// Returns the last cached distance to the floor.
@@ -31,22 +33,31 @@ public abstract partial class CFSharedZLevelsSystem
         return target.Comp.LocalPosition - target.Comp.CachedGroundHeight;
     }
 
-    [SubscribeLocalEvent]
-    private void OnTileChanged(Entity<CFZMapComponent> ent, ref TileChangedEvent args)
-    {
-        if (!TryComp<MapGridComponent>(args.Entity, out var grid))
-            return;
+    /// <summary>Scratch for <see cref="OnTileChanged"/>. Holds nothing between calls.</summary>
+    private readonly HashSet<EntityUid> _onChangedTile = new();
 
+    /// <summary>
+    /// CarpFinder: a broadcast, because a level that is a map holding grids changes its tiles on a grid, never on the
+    /// map. Only a tile that became floor or stopped being floor changes the ground. Each body on it has its ground
+    /// worked out again and hears <see cref="CFZTileEnteredEvent"/>, which is how the void learns of a floor taken
+    /// up under something.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnTileChanged(ref TileChangedEvent args)
+    {
+        var grid = args.Entity;
+        var mapId = Transform(grid).MapID;
         foreach (var change in args.Changes)
         {
-            var mapCoords = _map.GridTileToWorld(args.Entity, grid, change.GridIndices);
-            var half = grid.TileSizeHalfVector;
-            var min = mapCoords.Position - half;
-            var max = mapCoords.Position + half;
-            var aabb = new Box2(min, max);
+            if (change.NewTile.IsEmpty == change.OldTile.IsEmpty)
+                continue;
 
-            var entities = _lookup.GetEntitiesIntersecting(mapCoords.MapId, aabb, LookupFlags.Uncontained);
-            foreach (var uid in entities)
+            // A map-wide box: what stood on a tile that was taken up is no longer in the grid's own lookup.
+            _onChangedTile.Clear();
+            var centre = _map.GridTileToWorldPos(grid.Owner, grid.Comp, change.GridIndices);
+            var box = Box2.CenteredAround(centre, grid.Comp.TileSizeVector);
+            _lookup.GetEntitiesIntersecting(mapId, box, _onChangedTile, LookupFlags.Uncontained);
+            foreach (var uid in _onChangedTile)
             {
                 if (!ZPhysicsQuery.TryComp(uid, out var zComp))
                     continue;
@@ -84,9 +95,6 @@ public abstract partial class CFSharedZLevelsSystem
     [SubscribeLocalEvent]
     private void OnMoveEvent(Entity<CFZPhysicsComponent> entity, ref MoveEvent args)
     {
-        if (_dirtyMovementBodies.Contains(entity))
-            return;
-
         _dirtyMovementBodies.Add(entity);
     }
 
@@ -121,8 +129,10 @@ public abstract partial class CFSharedZLevelsSystem
         {
             if (floor != 0) //Select map below
             {
+                // CarpFinder: with no level below, the body stands at this level's height. What happens over
+                // nothing is the void's business (CFVoidSystem), not a fall that is tried every tick.
                 if (!TryMapOffset((checkingMap.Owner, checkingMap.Comp), -floor, out var tempCheckingMap))
-                    return -(floor - 1) - 0.1f; //So we still chasming down, but visually walking on same level
+                    return -(floor - 1);
 
                 checkingMap = tempCheckingMap;
             }
@@ -133,53 +143,30 @@ public abstract partial class CFSharedZLevelsSystem
 
             var gridTile = _map.WorldToTile(gridUid, grid, worldPos);
 
-            //Check all types of ZHeight entities
+            // CarpFinder: the highest piece of high ground on the tile counts, not whichever is found first.
+            var gridLocal = _map.WorldToLocal(gridUid, grid, worldPos) / grid.TileSize;
+            var local = new Vector2((gridLocal.X % 1 + 1) % 1, (gridLocal.Y % 1 + 1) % 1);
+            float? best = null;
+            var bestSticky = false;
+
             var query = _map.GetAnchoredEntities(gridUid, grid, gridTile);
             while (query.MoveNext(out var uid))
             {
-                if (!_zHighGroundQuery.TryComp(uid, out var heightComp))
+                if (!_zHighGroundQuery.TryComp(uid, out var heightComp) || heightComp.HeightCurve.Count == 0)
                     continue;
 
-                var dir = Transform(uid.Value).LocalRotation.GetCardinalDir();
-
-                var gridLocal = _map.WorldToLocal(gridUid, grid, worldPos);
-                var local = new Vector2((gridLocal.X % 1 + 1) % 1, (gridLocal.Y % 1 + 1) % 1);
-
-                var t = dir switch
-                {
-                    Direction.East => heightComp.Corner ? (local.X + 1f - local.Y) / 2f : local.X,
-                    Direction.West => heightComp.Corner ? (1f - local.X + local.Y) / 2f : 1f - local.X,
-                    Direction.North => heightComp.Corner ? (local.X + local.Y) / 2f : local.Y,
-                    Direction.South => heightComp.Corner ? (1f - local.X + 1f - local.Y) / 2f : 1f - local.Y,
-                    _ => 0.5f,
-                };
-
-                t = float.Clamp(t, 0f, 1f);
-
-                var curve = heightComp.HeightCurve;
-                if (curve.Count == 0)
+                var height = HighGroundHeight(heightComp, Transform(uid.Value).LocalRotation.GetCardinalDir(), local);
+                if (best != null && height <= best)
                     continue;
 
-                if (curve.Count == 1)
-                {
-                    var groundY = curve[0];
-                    // groundHeight is negative downwards: -floor + groundY
-                    return -floor + groundY;
-                }
+                best = height;
+                bestSticky = heightComp.Stick && target.Comp.Velocity < 0 && target.Comp.Velocity > -2f;
+            }
 
-                var step = 1f / (curve.Count - 1);
-                var index = (int)(t / step);
-                var frac = (t - index * step) / step;
-
-                var y0 = curve[Math.Clamp(index, 0, curve.Count - 1)];
-                var y1 = curve[Math.Clamp(index + 1, 0, curve.Count - 1)];
-
-                var groundYInterp = MathHelper.Lerp(y0, y1, frac);
-
-                if (target.Comp.Velocity < 0 && target.Comp.Velocity > -2f && heightComp.Stick)
-                    stickyGround = true;
-
-                return -floor + groundYInterp;
+            if (best is { } ground)
+            {
+                stickyGround = bestSticky;
+                return -floor + ground;
             }
 
             //No ZEntities found, check floor tiles
@@ -189,6 +176,34 @@ public abstract partial class CFSharedZLevelsSystem
         }
 
         return -maxFloors;
+    }
+
+    /// <summary>The height of a piece of high ground (stairs, a ramp) at a point inside its tile, 0 to 1 each way.</summary>
+    private static float HighGroundHeight(CFZLevelHighGroundComponent heightComp, Direction dir, Vector2 local)
+    {
+        var curve = heightComp.HeightCurve;
+        if (curve.Count == 1)
+            return curve[0];
+
+        var t = dir switch
+        {
+            Direction.East => heightComp.Corner ? (local.X + 1f - local.Y) / 2f : local.X,
+            Direction.West => heightComp.Corner ? (1f - local.X + local.Y) / 2f : 1f - local.X,
+            Direction.North => heightComp.Corner ? (local.X + local.Y) / 2f : local.Y,
+            Direction.South => heightComp.Corner ? (1f - local.X + 1f - local.Y) / 2f : 1f - local.Y,
+            _ => 0.5f,
+        };
+
+        t = float.Clamp(t, 0f, 1f);
+
+        var step = 1f / (curve.Count - 1);
+        var index = (int)(t / step);
+        var frac = (t - index * step) / step;
+
+        var y0 = curve[Math.Clamp(index, 0, curve.Count - 1)];
+        var y1 = curve[Math.Clamp(index + 1, 0, curve.Count - 1)];
+
+        return MathHelper.Lerp(y0, y1, frac);
     }
 
     /// <summary>
@@ -218,32 +233,8 @@ public abstract partial class CFSharedZLevelsSystem
     }
 
     /// <summary>
-    /// Checks whether there is a ceiling above the specified entity (tiles on the layer above).
-    /// If there are no Z-levels above, false will be returned.
-    /// </summary>
-    [PublicAPI]
-    public bool HasTileAbove(Vector2i indices, Entity<CFZMapComponent?> map)
-    {
-        if (!Resolve(map, ref map.Comp, false))
-            return false;
-
-        if (!TryMapUp(map, out var mapAboveUid))
-            return false;
-
-        if (!_gridQuery.TryComp(mapAboveUid, out var mapAboveGrid))
-            return false;
-
-        if (_map.TryGetTileRef(mapAboveUid, mapAboveGrid, indices, out var tileRef) &&
-            !tileRef.Tile.IsEmpty)
-            return true;
-
-        return false;
-    }
-
-    /// <summary>
     /// Checks whether any grid on the map above has a non-empty tile at the given world position.
-    /// World-position overload; see also <see cref="HasTileAbove(EntityUid, Entity{CFZMapComponent?}?)"/>
-    /// and <see cref="HasTileAbove(Vector2i, Entity{CFZMapComponent?})"/>.
+    /// World-position overload of <see cref="HasTileAbove(EntityUid, Entity{CFZMapComponent?}?)"/>.
     /// </summary>
     [PublicAPI]
     public bool HasTileAbove(Vector2 worldPos, Entity<CFZMapComponent?> currentMap)
@@ -383,28 +374,16 @@ public abstract partial class CFSharedZLevelsSystem
         return TryMove(ent, -1);
     }
 
-    [PublicAPI]
-    public bool TryMoveDownOrChasm(EntityUid ent)
-    {
-        if (TryMoveDown(ent))
-            return true;
-
-        if (Transform(ent).MapUid is { } map)
-        {
-            var ev = new CFZLevelFallOutOfBoundsEvent(ent);
-            RaiseLocalEvent(map, ref ev);
-        }
-
-        return false;
-    }
-
     private void UpdateDirtyMovement()
     {
-        for (var i = _dirtyMovementBodies.Count - 1; i >= 0; i--)
-        {
-            var uid = _dirtyMovementBodies[i];
+        // Copied first: what the tile-entered event sets off may move a body, which would add to the set.
+        _dirtyScratch.Clear();
+        _dirtyScratch.AddRange(_dirtyMovementBodies);
+        _dirtyMovementBodies.Clear();
 
-            if (!ZPhysicsQuery.TryComp(uid, out var component))
+        foreach (var uid in _dirtyScratch)
+        {
+            if (!Simulated(uid) || !ZPhysicsQuery.TryComp(uid, out var component))
                 continue;
 
             var entity = (uid, component);
@@ -412,7 +391,7 @@ public abstract partial class CFSharedZLevelsSystem
             RefreshBody(entity);
         }
 
-        _dirtyMovementBodies.Clear();
+        _dirtyScratch.Clear();
     }
 }
 
@@ -428,6 +407,7 @@ public struct CFZLevelBeforeMapMoveEvent(int offset, int level)
     /// </summary>
     public int Offset = offset;
 
+    /// <summary>The level being moved to.</summary>
     public int CurrentZLevel = level;
 }
 
@@ -461,27 +441,7 @@ public struct CFZTileEnteredEvent;
 public struct CFZLevelFallMapEvent;
 
 /// <summary>
-///Called upon the essence before attempting to fall into the abyss
-/// </summary>
-public sealed class CFZLevelChasmAttempt(EntityUid falled) : CancellableEntityEventArgs, IInventoryRelayEvent
-{
-    public EntityUid Falled = falled;
-    public SlotFlags TargetSlots => SlotFlags.All;
-}
-
-/// <summary>
-/// Raised on a map entity when an entity standing on it fails to move one Z-level down (there's
-/// nothing lower in the stack). Purely a notification — the core Z-level system has no opinion on
-/// whether this is lethal. See <see cref="Content.Shared.CF.ZLevels.Chasm.CFZLevelChasmComponent"/>.
-/// </summary>
-[ByRefEvent]
-public struct CFZLevelFallOutOfBoundsEvent(EntityUid player)
-{
-    public EntityUid Player = player;
-}
-
-/// <summary>
-/// It is called on an entity when it hits the floor or ceiling with force.
+/// It is called on an entity when it lands on the floor with force.
 /// </summary>
 /// <param name="impactPower">The speed at the moment of impact. Always positive</param>
 [ByRefEvent]
@@ -490,6 +450,17 @@ public struct CFZLevelHitEvent(float impactPower)
     /// <summary>
     /// The speed at the moment of impact. Always positive
     /// </summary>
+    public float ImpactPower = impactPower;
+}
+
+/// <summary>
+/// CarpFinder: raised on an entity that rises into a ceiling with force. Unlike <see cref="CFZLevelHitEvent"/> it is
+/// not a fall, so nothing deals fall damage for it.
+/// </summary>
+/// <param name="impactPower">The speed at the moment of impact. Always positive</param>
+[ByRefEvent]
+public struct CFZLevelCeilingHitEvent(float impactPower)
+{
     public float ImpactPower = impactPower;
 }
 

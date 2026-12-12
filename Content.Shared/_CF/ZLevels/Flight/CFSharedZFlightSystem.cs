@@ -37,23 +37,6 @@ public abstract partial class CFSharedZFlightSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnFlightChasmAttempt(Entity<CFZFlyerComponent> ent, ref CFZLevelChasmAttempt args)
-    {
-        if (!ent.Comp.Active || args.Cancelled)
-            return;
-
-        args.Cancel();
-
-        if (!ZPhyzQuery.TryComp(ent.Owner, out var zPhys))
-            return;
-
-        _zLevel.SetZPosition((ent.Owner, zPhys), 0f);
-
-        if (zPhys.Velocity < 0)
-            _zLevel.SetZVelocity((ent.Owner, zPhys), 0f);
-    }
-
-    [SubscribeLocalEvent]
     private void CheckWeightless(Entity<CFZFlyerComponent> ent, ref IsWeightlessEvent args)
     {
         if (!ent.Comp.Active || args.Handled)

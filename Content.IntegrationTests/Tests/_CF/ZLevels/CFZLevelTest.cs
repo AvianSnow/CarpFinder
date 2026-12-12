@@ -21,6 +21,8 @@ using Content.Shared.CF.ZLevels.Ghost;
 using Content.Shared.CF.ZLevels.Ladder;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Maps;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -193,6 +195,33 @@ public sealed class CFZLevelTest : GameTest
         });
     }
 
+    /// <summary>Taking a level out of the middle of a stack leaves a hole: nothing skips over it.</summary>
+    [Test]
+    public async Task RemovingAMiddleLevelLeavesAHole()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var low = Level();
+            var mid = Level();
+            var high = Level();
+            var network = Levels.CreateMapNetwork();
+            var depths = new Dictionary<EntityUid, int>
+            {
+                { Maps.GetMapOrInvalid(low), 0 },
+                { Maps.GetMapOrInvalid(mid), 1 },
+                { Maps.GetMapOrInvalid(high), 2 },
+            };
+            Assert.That(Levels.TryAddMapsIntoNetwork(network, depths));
+
+            Assert.That(Levels.TryRemoveMapsFromNetwork(network, new[] { Maps.GetMapOrInvalid(mid) }));
+
+            Assert.That(Offset(low, 1), Is.Null);
+            Assert.That(Offset(high, -1), Is.Null);
+            Assert.That(Levels.TryGetLevelBounds(network.AsNullable(), out var min, out var max));
+            Assert.That((min, max), Is.EqualTo((0, 2)));
+        });
+    }
+
     [Test]
     public async Task SteppingInAHoleFallsAndHurts()
     {
@@ -319,6 +348,83 @@ public sealed class CFZLevelTest : GameTest
     }
 
     /// <summary>
+    /// A level here is a map holding a grid, as the Sky Castle's are. Its tiles change on the grid, not on the map,
+    /// and what rests on a tile that is taken up must still fall.
+    /// </summary>
+    [Test]
+    public async Task TakingUpTheFloorDropsWhatRestsOnIt()
+    {
+        MapId low = default;
+        MapId high = default;
+        EntityUid crate = default;
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            high = Level();
+            Combine(low, high);
+            crate = SEntMan.SpawnAtPosition("CFSmallWoodenCrate", At(high, 0, 0));
+        });
+
+        await Pair.RunTicksSync(60);
+        await Server.WaitPost(() => Open(high, 0, 0));
+        await Pair.RunTicksSync(60);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(crate), Is.EqualTo(low), "The crate falls through the hole left under it.");
+        });
+    }
+
+    /// <summary>
+    /// Rising into a ceiling is not a fall. The creature drops one level back to its floor, which is 10 feet.
+    /// </summary>
+    [Test]
+    public async Task HittingTheCeilingDoesNoFallDamage()
+    {
+        MapId low = default;
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            Combine(low, Level());
+            hero = Hero(low);
+        });
+
+        await Pair.RunTicksSync(30);
+        await Server.WaitPost(() => Levels.SetZVelocity(hero, 8f));
+        await Pair.RunTicksSync(90);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(hero), Is.EqualTo(low), "The floor above holds it back.");
+            Assert.That(Health(hero), Is.EqualTo(Hp - OneLevel), "Only the 10-foot drop back down hurts.");
+        });
+    }
+
+    /// <summary>A map being edited in mapping is paused, and nothing on it may fall away while it is.</summary>
+    [Test]
+    public async Task NothingFallsOnAPausedMap()
+    {
+        MapId air = default;
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            var bottom = Level();
+            air = Level(floor: false);
+            Combine(bottom, air);
+            Maps.SetPaused(air, true);
+            hero = Hero(air);
+        });
+
+        await Pair.RunTicksSync(60);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(hero), Is.EqualTo(air));
+        });
+    }
+
+    /// <summary>
     /// CrystallEdge's stairs: a stone ramp on the lower level at the tile given, climbing north, with the tile above
     /// its top left open on the upper level.
     /// </summary>
@@ -359,6 +465,142 @@ public sealed class CFZLevelTest : GameTest
             Assert.That(MapOf(hero), Is.EqualTo(high), "The top of the ramp is the floor of the level above.");
             Assert.That(Health(hero), Is.EqualTo(Hp), "Stairs do not hurt.");
             Assert.That(SEntMan.HasComponent<KnockedDownComponent>(hero), Is.False);
+        });
+    }
+
+    /// <summary>
+    /// A grab is not lost on the stairs: the pull carried up a level resumes as the same hold, with no new Grapple,
+    /// which a grabber with no actions left could not make.
+    /// </summary>
+    [Test]
+    public async Task AGrabCarriedUpALevelHoldsWithoutANewRoll()
+    {
+        MapId high = default;
+        EntityUid puller = default;
+        EntityUid target = default;
+        await Server.WaitPost(() =>
+        {
+            var low = Level();
+            high = Level();
+            Combine(low, high);
+            Stairs(low, high, 0, 0);
+
+            puller = Hero(low, 0, -1);
+            target = Hero(low, 0, -2);
+
+            var pulling = SEntMan.System<PullingSystem>();
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(puller);
+            pool.NpcRegenSeconds = 10000f;
+            pool.RegenSeconds = 10000f;
+            for (var i = 0; i < 40 && !conditions.IsGrabbing(puller, target); i++)
+            {
+                pool.Stamina = pool.MaxActions;
+                conditions.ReleaseGrab(puller);
+                pulling.TryStartPull(puller, target);
+            }
+
+            Assert.That(conditions.IsGrabbing(puller, target), "The grab is made before the climb.");
+
+            // A creature with no player tries to Escape every 6 seconds, and the roll could win: not what is tested.
+            SEntMan.GetComponent<CFConditionComponent>(target).NextEscape = TimeSpan.MaxValue;
+
+            pool.Stamina = 0f;
+            Step(puller, 0, 0, 0.45f);
+            Assert.That(Levels.TryMoveUp(puller));
+            Step(target, 0, 0, 0.45f);
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(target), Is.EqualTo(high), "The one being pulled comes up the stairs too.");
+            Assert.That(SEntMan.System<CFConditionSystem>().IsGrabbing(puller, target),
+                "The hold carries over without a roll the grabber could not pay for.");
+            Assert.That(SEntMan.GetComponent<PullerComponent>(puller).Pulling, Is.EqualTo(target));
+        });
+    }
+
+    /// <summary>
+    /// The pass on the Grapple roll is the climbing grabber's alone: while the one it held is carried up, anyone else
+    /// who pulls it still has to win a grab, which a creature with no actions cannot pay for.
+    /// </summary>
+    [Test]
+    public async Task OnlyTheClimbingGrabberSkipsTheRoll()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var low = Level();
+            var high = Level();
+            Combine(low, high);
+            Stairs(low, high, 0, 0);
+
+            var puller = Hero(low, 0, -1);
+            var target = Hero(low, 0, -2);
+            var stranger = Hero(low, 1, -2);
+
+            var pulling = SEntMan.System<PullingSystem>();
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(puller);
+            for (var i = 0; i < 40 && !conditions.IsGrabbing(puller, target); i++)
+            {
+                pool.Stamina = pool.MaxActions;
+                conditions.ReleaseGrab(puller);
+                pulling.TryStartPull(puller, target);
+            }
+
+            Assert.That(conditions.IsGrabbing(puller, target), "The grab is made before the climb.");
+            Step(puller, 0, 0, 0.45f);
+            Assert.That(Levels.TryMoveUp(puller));
+            Assert.That(SEntMan.HasComponent<Content.Shared.CF.ZLevels.Pulling.CFZLevelPullingTransitionComponent>(target));
+
+            var strangerPool = SEntMan.GetComponent<CFActionPoolComponent>(stranger);
+            strangerPool.NpcRegenSeconds = 10000f;
+            strangerPool.RegenSeconds = 10000f;
+            strangerPool.Stamina = 0f;
+            Assert.That(pulling.TryStartPull(stranger, target), Is.False,
+                "A stranger with no actions cannot take the creature without a Grapple.");
+        });
+    }
+
+    /// <summary>
+    /// The renderer draws the levels below only where something can be seen through. Every grid in view counts: a
+    /// lattice on a small grid over a floored one is an opening, and the floor of one grid covers the open sky past
+    /// the edge of another. The old search looked only at the grid under the view's corner.
+    /// </summary>
+    [Test]
+    public async Task AnOpeningOnAnyGridInViewCounts()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var level = Level(half: 12);
+            var map = Maps.GetMapOrInvalid(level);
+            var zLevels = SEntMan.System<CFSharedZLevelsSystem>();
+            var tiles = Server.ResolveDependency<ITileDefinitionManager>();
+
+            // A small grid over the big one's floor, east of the middle: plating, with a lattice at its middle.
+            var side = Maps.CreateGridEntity(level);
+            SEntMan.System<SharedTransformSystem>().SetWorldPosition(side, new Vector2(5f, 0f));
+            for (var x = 0; x <= 2; x++)
+            {
+                for (var y = 0; y <= 2; y++)
+                {
+                    var tile = (x, y) == (1, 1) ? tiles["Lattice"] : tiles["Plating"];
+                    Maps.SetTile(side.Owner, side.Comp, new Vector2i(x, y), new Tile(tile.TileId));
+                }
+            }
+
+            Assert.That(zLevels.HasOpeningInView(map, new Box2(-4f, -4f, 2f, 4f)), Is.False,
+                "Floor right across the view hides the levels below.");
+            Assert.That(zLevels.HasOpeningInView(map, new Box2(-4f, -4f, 9f, 4f)), Is.True,
+                "The lattice on the small grid shows them, though the view's corner is on the big one.");
+
+            Maps.SetTile(side.Owner, side.Comp, new Vector2i(1, 1), new Tile(tiles["Plating"].TileId));
+            Assert.That(zLevels.HasOpeningInView(map, new Box2(-4f, -4f, 9f, 4f)), Is.False,
+                "Round the small grid the big one's floor covers what would be open sky past its edge.");
+            Assert.That(zLevels.HasOpeningInView(map, new Box2(8f, -4f, 15f, 4f)), Is.True,
+                "Past the big grid's edge there is open sky.");
         });
     }
 
