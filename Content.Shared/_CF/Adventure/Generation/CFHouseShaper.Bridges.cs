@@ -76,6 +76,10 @@ public static partial class CFHouseShaper
                 }
 
                 shape.Balconies.Add((depth, tiles));
+                if (!building.Balconies.TryGetValue(depth, out var own))
+                    building.Balconies[depth] = own = new HashSet<Vector2i>();
+
+                own.UnionWith(tiles);
             }
         }
     }
@@ -86,7 +90,8 @@ public static partial class CFHouseShaper
     /// <see cref="CFHousesGenerator.MinBridges"/> and <see cref="CFHousesGenerator.MaxBridges"/>, each bridge
     /// on a row both buildings have a doorway-able wall on. A bridge never crosses a building or a balcony, and now
     /// and then loses a plank from its middle. A bridge may also run from a building's wall to another building's
-    /// balcony, a straight walk of at least 2 open tiles that opens a doorway only at its own end.
+    /// balcony, a straight walk of at least 2 open tiles that opens a doorway only at its own end. Who hung a balcony is
+    /// recorded on its building (<see cref="Building.Balconies"/>), so a bridge never lands on its own building's.
     /// </summary>
     private static void Bridges(CFHousesGenerator gen, List<Building> buildings, CFSiteShape shape, System.Random random)
     {
@@ -99,12 +104,20 @@ public static partial class CFHouseShaper
             AddRect(taken, building.Footprint);
         }
 
+        // Every balcony tile, and the building that hung it.
         var balconies = new HashSet<(int, Vector2i)>();
-        foreach (var (depth, tiles) in shape.Balconies)
+        var owners = new Dictionary<(int, Vector2i), Building>();
+        var depths = new SortedSet<int>();
+        foreach (var building in buildings)
         {
-            foreach (var tile in tiles)
+            foreach (var (depth, tiles) in building.Balconies)
             {
-                balconies.Add((depth, tile));
+                depths.Add(depth);
+                foreach (var tile in tiles)
+                {
+                    balconies.Add((depth, tile));
+                    owners[(depth, tile)] = building;
+                }
             }
         }
 
@@ -115,8 +128,8 @@ public static partial class CFHouseShaper
                 raised.Add(building);
         }
 
-        // Every pair that faces across a gap: (gap, depth, west or south building, east or north building, along x).
-        var options = new List<(int Gap, int Depth, Building Lo, Building Hi, bool EastWest)>();
+        // Every pair that faces across a gap: the west or south building is lo, the east or north one hi.
+        var options = new List<BridgeOption>();
         foreach (var lo in raised)
         {
             foreach (var hi in raised)
@@ -134,16 +147,9 @@ public static partial class CFHouseShaper
             }
         }
 
-        // Every walk from a raised building's wall out to a balcony of another building.
-        var onBalcony = new List<(int Gap, int Depth, Building Lo, Vector2i Wall, Vector2i Out)>();
+        // Every walk from a raised building's wall out to a balcony another building hung.
         foreach (var lo in raised)
         {
-            var depths = new SortedSet<int>();
-            foreach (var (balconyDepth, _) in shape.Balconies)
-            {
-                depths.Add(balconyDepth);
-            }
-
             foreach (var depth in depths)
             {
                 if (!lo.Levels.TryGetValue(depth, out var loLevel) || !shape.Upper.TryGetValue(depth, out var up))
@@ -159,9 +165,9 @@ public static partial class CFHouseShaper
                     var landed = false;
                     while (open <= gen.BridgeMaxLength)
                     {
-                        if (balconies.Contains((depth, at)))
+                        if (owners.TryGetValue((depth, at), out var owner))
                         {
-                            landed = !AdjacentTo(lo, at);
+                            landed = owner != lo;
                             break;
                         }
 
@@ -173,62 +179,56 @@ public static partial class CFHouseShaper
                     }
 
                     if (landed && open >= 2 && open <= gen.BridgeMaxLength)
-                        onBalcony.Add((open, depth, lo, wall, outward));
+                        options.Add(new BridgeOption(options.Count, open, depth, lo, null, false, wall, outward));
                 }
             }
         }
 
-        var all = new List<(int Gap, int Which)>();
-        for (var i = 0; i < options.Count; i++)
-        {
-            all.Add((options[i].Gap, i));
-        }
-
-        for (var i = 0; i < onBalcony.Count; i++)
-        {
-            all.Add((onBalcony[i].Gap, options.Count + i));
-        }
-
-        all.Sort((a, b) => a.Gap != b.Gap ? a.Gap.CompareTo(b.Gap) : a.Which.CompareTo(b.Which));
+        // Shortest first; between two of a length, the one found first.
+        options.Sort((a, b) => a.Gap != b.Gap ? a.Gap.CompareTo(b.Gap) : a.Order.CompareTo(b.Order));
 
         var wanted = gen.MinBridges + random.Next(Math.Max(0, gen.MaxBridges - gen.MinBridges) + 1);
         var used = new HashSet<(int, Vector2i)>();
         var count = 0;
-        foreach (var (_, which) in all)
+        foreach (var option in options)
         {
             if (count >= wanted)
                 break;
 
-            var ok = which < options.Count
-                ? TryBridge(gen, shape, options[which], taken, balconies, used, random)
-                : TryBalconyBridge(gen, shape, onBalcony[which - options.Count], taken, balconies, used, random);
+            var ok = option.Hi != null
+                ? TryBridge(gen, shape, option, taken, balconies, used, random)
+                : TryBalconyBridge(gen, shape, option, taken, balconies, used, random);
             if (ok)
                 count++;
         }
     }
 
-    /// <summary>Whether a tile touches the building's footprint on a side, as the inner row of its balcony does.</summary>
-    private static bool AdjacentTo(Building building, Vector2i tile)
-    {
-        foreach (var side in CFSiteTiles.Cardinal)
-        {
-            if (In(building.Footprint, tile + side))
-                return true;
-        }
-
-        return false;
-    }
+    /// <summary>
+    /// A bridge that could be laid: between two buildings facing across a gap (<see cref="Hi"/> set, along
+    /// <see cref="EastWest"/>), or from <see cref="Wall"/> of <see cref="Lo"/> out along <see cref="Out"/> to another
+    /// building's balcony (<see cref="Hi"/> null). <see cref="Gap"/> is its length in open tiles, and
+    /// <see cref="Order"/> the order it was found in.
+    /// </summary>
+    private readonly record struct BridgeOption(
+        int Order,
+        int Gap,
+        int Depth,
+        Building Lo,
+        Building? Hi,
+        bool EastWest,
+        Vector2i Wall,
+        Vector2i Out);
 
     private static bool TryBalconyBridge(
         CFHousesGenerator gen,
         CFSiteShape shape,
-        (int Gap, int Depth, Building Lo, Vector2i Wall, Vector2i Out) option,
+        BridgeOption option,
         HashSet<Vector2i> taken,
         HashSet<(int, Vector2i)> balconies,
         HashSet<(int, Vector2i)> used,
         System.Random random)
     {
-        var (_, depth, lo, wall, outward) = option;
+        var (depth, lo, wall, outward) = (option.Depth, option.Lo, option.Wall, option.Out);
         var up = shape.Upper[depth];
         var line = new List<Vector2i>();
         var at = wall + outward;
@@ -262,7 +262,7 @@ public static partial class CFHouseShaper
     }
 
     private static void AddOptions(
-        List<(int Gap, int Depth, Building Lo, Building Hi, bool EastWest)> options,
+        List<BridgeOption> options,
         Building lo,
         Building hi,
         int gap,
@@ -275,20 +275,23 @@ public static partial class CFHouseShaper
         var shared = Math.Min(lo.Storeys, hi.Storeys);
         for (var depth = 1; depth < shared; depth++)
         {
-            options.Add((gap, depth, lo, hi, eastWest));
+            options.Add(new BridgeOption(options.Count, gap, depth, lo, hi, eastWest, default, default));
         }
     }
 
     private static bool TryBridge(
         CFHousesGenerator gen,
         CFSiteShape shape,
-        (int Gap, int Depth, Building Lo, Building Hi, bool EastWest) option,
+        BridgeOption option,
         HashSet<Vector2i> taken,
         HashSet<(int, Vector2i)> balconies,
         HashSet<(int, Vector2i)> used,
         System.Random random)
     {
-        var (_, depth, lo, hi, eastWest) = option;
+        var (depth, lo, eastWest) = (option.Depth, option.Lo, option.EastWest);
+        if (option.Hi is not { } hi)
+            return false;
+
         if (!lo.Levels.TryGetValue(depth, out var loLevel) || !hi.Levels.TryGetValue(depth, out var hiLevel))
             return false;
 

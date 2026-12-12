@@ -3,7 +3,8 @@
 // CarpFinder changes: CF names and namespaces, and whatever each file's comments say. Roofs and weather are carried
 // down from every anchored grid of a level by world tile, as a level may be a map holding grids. Each lower grid
 // remembers the roofs it was cast (CFZLevelCastRoofComponent), and only those are taken away, so a roof a site laid
-// itself stays; a grid whose bounds do not reach a tile gets neither its roof nor its weather.
+// itself stays; a grid whose bounds do not reach a tile gets neither its roof nor its weather. A level that leaves its
+// network loses the roofs cast on it.
 
 using System.Linq;
 using Content.Server.CF.Adventure;
@@ -56,7 +57,7 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
     /// grid with the roof marker: a level in the sky is a map holding a grid. Tiles are carried down by where they are
     /// in the world, so the grids of two levels need not line up. A roof is cast with <see cref="CastRoof"/> and taken
     /// away with <see cref="UncastRoof"/>, so a roof this system did not lay is never cleared, and a grid whose bounds
-    /// do not reach the tile is left alone (<see cref="Reaches"/>).
+    /// do not reach the tile is left alone (<see cref="ReachBox"/>).
     /// </summary>
     [SubscribeLocalEvent]
     private void OnTileChanged(ref TileChangedEvent args)
@@ -93,6 +94,7 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
 
         // Nearest first: each level's own tile re-shields everything further down.
         var grids = new List<Entity<MapGridComponent>>();
+        var boxes = new List<Box2?>();
         foreach (var mapBelow in mapsBelow)
         {
             // A level being deleted, as a planet is when the airship goes home, is left alone.
@@ -100,14 +102,21 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
                 continue;
 
             LevelGrids(mapBelow, grids);
+            boxes.Clear();
+            foreach (var below in grids)
+            {
+                boxes.Add(ReachBox(below));
+            }
+
             for (var i = 0; i < covers.Length; i++)
             {
                 ref var cover = ref covers[i];
                 var shadowBelow = false;
                 var weatherBelow = false;
-                foreach (var below in grids)
+                for (var g = 0; g < grids.Count; g++)
                 {
-                    if (TerminatingOrDeleted(below) || !Reaches(below, cover.World))
+                    var below = grids[g];
+                    if (TerminatingOrDeleted(below) || !Reaches(boxes[g], cover.World))
                         continue;
 
                     var index = GridTile(below, cover.World);
@@ -177,18 +186,52 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
     }
 
     /// <summary>
-    /// CarpFinder: whether a grid's bounds reach a world tile's centre. A grid elsewhere on the level, such as another
-    /// island far off, is neither roofed nor shielded from weather by a floor it does not lie under. A level that is
-    /// itself a grid (a planet) reaches everywhere: its bounds only cover the chunks loaded so far, and a biome loads
-    /// the ground under a village's storeys after they are built.
+    /// CarpFinder: un-roofs everything cast on the grids of a level that leaves its network, as nothing above it can
+    /// roof it any more. The recalculation that follows only reaches the levels still in the network.
     /// </summary>
-    private bool Reaches(Entity<MapGridComponent> grid, Vector2i world)
+    [SubscribeLocalEvent]
+    private void OnRemovedFromNetwork(Entity<MapComponent> ent, ref CFMapRemovedFromZNetworkEvent args)
+    {
+        var grids = new List<Entity<MapGridComponent>>();
+        LevelGrids(ent.Owner, grids);
+        foreach (var grid in grids)
+        {
+            if (TerminatingOrDeleted(grid) || !TryComp<CFZLevelCastRoofComponent>(grid, out var cast) || cast.Cast.Count == 0)
+                continue;
+
+            if (RoofQuery.TryComp(grid, out var roof))
+            {
+                foreach (var index in cast.Cast)
+                {
+                    Roof.SetRoof((grid, grid.Comp, roof), index, false);
+                }
+            }
+
+            cast.Cast.Clear();
+        }
+    }
+
+    /// <summary>
+    /// CarpFinder: the world box a grid's bounds cover, worked out once per grid per pass, or null for a level that is
+    /// itself a grid (a planet), which reaches everywhere: its bounds only cover the chunks loaded so far, and a biome
+    /// loads the ground under a village's storeys after they are built.
+    /// </summary>
+    private Box2? ReachBox(Entity<MapGridComponent> grid)
     {
         if (HasComp<MapComponent>(grid))
-            return true;
+            return null;
 
-        var bounds = _transform.GetWorldMatrix(grid).TransformBox(grid.Comp.LocalAABB);
-        return bounds.Contains(new Vector2(world.X + 0.5f, world.Y + 0.5f));
+        return _transform.GetWorldMatrix(grid).TransformBox(grid.Comp.LocalAABB);
+    }
+
+    /// <summary>
+    /// CarpFinder: whether a grid's world box (<see cref="ReachBox"/>) reaches a world tile's centre. A grid elsewhere on
+    /// the level, such as another island far off, is neither roofed nor shielded from weather by a floor it does not
+    /// lie under.
+    /// </summary>
+    private static bool Reaches(Box2? box, Vector2i world)
+    {
+        return box is not { } bounds || bounds.Contains(new Vector2(world.X + 0.5f, world.Y + 0.5f));
     }
 
     private bool Shelters(EntityUid grid, EntityUid map)
@@ -206,7 +249,7 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
     /// <summary>CarpFinder: the tile of a grid that lies on a world tile.</summary>
     private Vector2i GridTile(Entity<MapGridComponent> grid, Vector2i world)
     {
-        return Map.WorldToTile(grid, grid.Comp, new System.Numerics.Vector2(world.X + 0.5f, world.Y + 0.5f));
+        return Map.WorldToTile(grid, grid.Comp, new Vector2(world.X + 0.5f, world.Y + 0.5f));
     }
 
     /// <summary>
@@ -215,7 +258,7 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
     /// this system cast before (<see cref="CFZLevelCastRoofComponent"/>) is taken away first and then cast again, so a
     /// level or grid that is gone leaves no roof behind, while a roof a generated site laid itself (its caves and
     /// crypts on the planet under a village's storeys) is never touched. A grid whose bounds do not reach a tile gets
-    /// neither roof nor weather from it (<see cref="Reaches"/>).
+    /// neither roof nor weather from it (<see cref="ReachBox"/>).
     /// </summary>
     private void RecalculateMapRoofs(Entity<CFZMapNetworkComponent> network)
     {
@@ -264,10 +307,11 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
             {
                 // Everything accumulated from the levels above covers this one, including its empty tiles
                 // (e.g. an atrium hole under a glass roof).
+                var box = ReachBox(grid);
                 var roofComp = EnsureComp<RoofComponent>(grid);
                 foreach (var world in _roofMap)
                 {
-                    if (Reaches(grid, world))
+                    if (Reaches(box, world))
                         CastRoof(grid, GridTile(grid, world));
                 }
 
@@ -279,7 +323,7 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
                     Dirty(grid, zRoof);
                     foreach (var world in _weatherMap)
                     {
-                        if (Reaches(grid, world))
+                        if (Reaches(box, world))
                             SetWeatherBlocked((grid, zRoof), GridTile(grid, world), true);
                     }
                 }

@@ -63,6 +63,9 @@ public static partial class CFHouseShaper
 
         /// <summary>Its ground rooms, put in the shape when it is shelled and furnished afterwards.</summary>
         public readonly List<CFSiteRoom> GroundRooms = new();
+
+        /// <summary>The balcony tiles this building hung, per depth, so a bridge knows whose balcony it lands on.</summary>
+        public readonly Dictionary<int, HashSet<Vector2i>> Balconies = new();
     }
 
     /// <summary>Marks tiles of the building at a depth to be left empty by furniture and rubble.</summary>
