@@ -128,6 +128,8 @@ public sealed partial class CFAdventureSiteSystem
             Areas = areas,
             Decorated = decorated,
             UpperMaps = upper.Count > 0 ? upper : null,
+            ArriveFrom = stages[0].Layout.ArriveFrom,
+            Floor = stages[0].Layout.ArriveFrom != null ? floor : null,
         };
     }
 

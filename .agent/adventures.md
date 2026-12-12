@@ -46,6 +46,15 @@ Players lost their way in the forest, so since 10 December 2026 a dirt trail (`t
 - **What it does to the rest:** it cuts through any ridge or climb it meets. No tree, bush, cliff face, undergrowth or clearing furniture goes on it (`keepClear` on `CFRoomDresser.Dress`), and trees stand beside it at `trailHedge` at least. It ends just inside the goal clearing's rim, leaving its floor to what furnishes it.
 - Tests: `CFForestShaperTest` (from the edge into the goal clearing, nothing on it, winding about 1.3 times or more on average with dead ends, lined up with the party, through to the far edge as a stage), `CFAirshipVoyageTest.AForestTrailTakesTheRoadOnToTheCore` (walks from the landing point over cobblestone and dirt alone to the core's clearing).
 
+## The road into a village
+
+Since 12 December 2026 a village's road comes in down one of its streets, where it used to end at whatever tile of the village lay nearest the pad, often a yard corner, and never met the streets.
+
+- **Gates:** `CFHouseShaper` records `CFSiteShape.Gates`, each street's mouth: the middle tile of the street where it meets the village's edge, and the way out there (`Out`). Every main street has one, four in all, and a side street has one at its far end.
+- **The entrance:** when a shape has gates and no `Entrance`, `BuildStage` picks one on free floor the site's walk reaches (`PickGate`): on a planet the one nearest the pad, in a mega dungeon one facing back along the axis, the best lined up by `Toward`. With none it falls back to the usual rule. The gate's `Out` and the site's floor come back on `CFSiteLayout.ArriveFrom` and `Floor` (in a mega dungeon, every stage's floor).
+- **The road:** `CFPlanetSystem.ClearPath` goes from the pad to a point `RoadLeadIn` (8) tiles out from the gate along `Out`, then straight in, so the 3-wide cobblestone meets the 3-wide street end to end. It lays nothing on the site's own floor (streets and buildings), so it stops where it meets them; it may still cross a yard. Caves, dungeons, crypts and forests have no gates, and their road is as before.
+- Tests: `CFHouseShaperTest.EveryMainStreetEndsInAGate`, `CFAirshipVoyageTest.AVillageRoadJoinsItsStreets` and `CFMegaDungeonTest.TheLandingRoadJoinsTheVillageStreets` (each walks from the landing point over cobblestone alone to the well).
+
 ## Mines off a cave
 
 A `CFCaveGenerator`'s `annexes` are dug into the rock round the cave once it is shaped, dressed and given its ore (`CFCaveAnnexShaper.Dig`), each at its `chance`. They are after stock's Lavaland mineshaft, mining outpost and miner's tomb (`Resources/Maps/Lavaland/`), made over with picks, planks and lanterns. Nothing is copied from those maps.

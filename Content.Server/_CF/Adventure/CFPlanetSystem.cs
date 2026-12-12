@@ -281,7 +281,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
             Reserve(map, grid, new Box2(part.Left, part.Bottom, part.Right, part.Top), cleared);
         }
 
-        ClearPath(map, grid, Vector2.Zero, built.Entrance, cleared);
+        ClearPath(map, grid, Vector2.Zero, built.Entrance, cleared, built.ArriveFrom, built.Floor);
 
         var ownDecals = built.Decorated
             ?? (!site.Roofed && site.Decals != null ? new List<Box2i> { built.Bounds } : new List<Box2i>());
@@ -352,26 +352,49 @@ public sealed partial class CFPlanetSystem : EntitySystem
         }
     }
 
+    /// <summary>How far out from a street's mouth a road turns to come straight in down the street.</summary>
+    private const int RoadLeadIn = 8;
+
     /// <summary>
     /// Lays a cobblestone road from <paramref name="from"/>, where the airship lands, to the tile <paramref name="to"/>,
     /// the site's entrance, so the party can follow it. The ground either side is reserved too, so nothing grows on it.
+    /// With <paramref name="arriveFrom"/>, the way out of a village at the street the entrance is on, the road goes to a
+    /// point <see cref="RoadLeadIn"/> tiles out that way and then straight in, so it meets the street end to end. It lays
+    /// nothing on <paramref name="keepOff"/>, the site's own floor.
     /// </summary>
-    private void ClearPath(EntityUid map, MapGridComponent grid, Vector2 from, Vector2i to, HashSet<Vector2i> cleared)
+    private void ClearPath(
+        EntityUid map,
+        MapGridComponent grid,
+        Vector2 from,
+        Vector2i to,
+        HashSet<Vector2i> cleared,
+        Vector2i? arriveFrom = null,
+        HashSet<Vector2i>? keepOff = null)
     {
         var end = new Vector2(to.X + 0.5f, to.Y + 0.5f);
-        var steps = (int) MathF.Ceiling((end - from).Length());
-        var road = new HashSet<Vector2i>();
-        for (var i = 0; i <= steps; i++)
-        {
-            var point = Vector2.Lerp(from, end, i / (float) Math.Max(1, steps));
-            Reserve(map, grid, Box2.CenteredAround(point, new Vector2(PathHalfWidth * 2)), cleared);
+        var points = new List<Vector2> { from };
+        if (arriveFrom is { } way)
+            points.Add(end + new Vector2(way.X, way.Y) * RoadLeadIn);
+        points.Add(end);
 
-            var centre = new Vector2i((int) MathF.Floor(point.X), (int) MathF.Floor(point.Y));
-            for (var x = -RoadHalfWidth; x <= RoadHalfWidth; x++)
+        var road = new HashSet<Vector2i>();
+        for (var leg = 1; leg < points.Count; leg++)
+        {
+            var start = points[leg - 1];
+            var stop = points[leg];
+            var steps = (int) MathF.Ceiling((stop - start).Length());
+            for (var i = 0; i <= steps; i++)
             {
-                for (var y = -RoadHalfWidth; y <= RoadHalfWidth; y++)
+                var point = Vector2.Lerp(start, stop, i / (float) Math.Max(1, steps));
+                Reserve(map, grid, Box2.CenteredAround(point, new Vector2(PathHalfWidth * 2)), cleared);
+
+                var centre = new Vector2i((int) MathF.Floor(point.X), (int) MathF.Floor(point.Y));
+                for (var x = -RoadHalfWidth; x <= RoadHalfWidth; x++)
                 {
-                    road.Add(centre + new Vector2i(x, y));
+                    for (var y = -RoadHalfWidth; y <= RoadHalfWidth; y++)
+                    {
+                        road.Add(centre + new Vector2i(x, y));
+                    }
                 }
             }
         }
@@ -380,6 +403,9 @@ public sealed partial class CFPlanetSystem : EntitySystem
         var tiles = new List<(Vector2i, Tile)>();
         foreach (var index in road)
         {
+            if (keepOff != null && keepOff.Contains(index))
+                continue;
+
             tiles.Add((index, cobblestone));
         }
 
