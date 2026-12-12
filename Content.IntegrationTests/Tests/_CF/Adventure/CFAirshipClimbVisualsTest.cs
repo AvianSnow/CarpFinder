@@ -4,8 +4,10 @@ using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF;
 using Content.Shared.CF.Adventure;
 using Content.Shared.Maps;
+using Content.Shared.Movement.Systems;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -311,6 +313,151 @@ public sealed class CFAirshipClimbVisualsTest : GameTest
         {
             await Client.WaitPost(() => config.SetCVar(CFCVars.AirshipShrinkInPlace, before));
         }
+    }
+
+    /// <summary>A five-by-five ship with a crate on it, and the player aboard or standing on a grid of their own beside it.</summary>
+    private async Task<(EntityUid Ship, EntityUid Crate)> ShipWithPlayer(bool aboard)
+    {
+        EntityUid ship = default, crate = default;
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            maps.CreateMap(out var mapId);
+            var grid = maps.CreateGridEntity(mapId);
+            ship = grid.Owner;
+            var plating = Server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                {
+                    maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, y), new Tile(plating.TileId));
+                }
+            }
+
+            crate = SEntMan.SpawnAtPosition("CFSmallWoodenCrate", maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(2, 0)));
+
+            var stand = grid;
+            if (!aboard)
+            {
+                stand = maps.CreateGridEntity(mapId);
+                SEntMan.System<SharedTransformSystem>().SetWorldPosition(stand.Owner, new Vector2(20f, 0f));
+                maps.SetTile(stand.Owner, stand.Comp, Vector2i.Zero, new Tile(plating.TileId));
+            }
+
+            var hero = SEntMan.SpawnAtPosition("MobHuman", maps.GridTileToLocal(stand.Owner, stand.Comp, Vector2i.Zero));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+        });
+
+        await Pair.RunTicksSync(30);
+        await Frames(5);
+        return (ship, crate);
+    }
+
+    private EyeComponent LocalEye(out EntityUid local)
+    {
+        local = Client.ResolveDependency<IPlayerManager>().LocalEntity!.Value;
+        return CEntMan.GetComponent<EyeComponent>(local);
+    }
+
+    private async Task EndClimb(EntityUid ship)
+    {
+        await Server.WaitPost(() => SEntMan.RemoveComponent<CFAirshipClimbComponent>(ship));
+        await Pair.RunTicksSync(5);
+        await Frames(30);
+    }
+
+    [Test]
+    public async Task ACrewSeesTheWorldScaleRoundItsShip()
+    {
+        var (ship, _) = await ShipWithPlayer(aboard: true);
+        var chosen = Vector2.Zero;
+        await Client.WaitPost(() => chosen = LocalEye(out _).Zoom);
+
+        await Climb(ship, 1);
+        await Client.WaitAssertion(() =>
+        {
+            var eye = LocalEye(out var local);
+            var factor = CEntMan.GetComponent<CFAirshipClimbScaledComponent>(local).Factor;
+            Assert.Multiple(() =>
+            {
+                Assert.That(factor, Is.GreaterThan(1f), "The ship is drawn larger as it rises.");
+                Assert.That(eye.Eye!.Zoom.X, Is.EqualTo(chosen.X * factor).Within(0.0001f),
+                    "Aboard, the camera draws everything at the ship's scale the other way, so the ship looks as ever and the world shrinks away.");
+                Assert.That(eye.Zoom, Is.EqualTo(chosen), "The player's own zoom is not touched.");
+            });
+        });
+
+        await EndClimb(ship);
+        await Client.WaitAssertion(() =>
+        {
+            var eye = LocalEye(out _);
+            Assert.That(eye.Eye!.Zoom, Is.EqualTo(eye.Zoom), "Once the climb is over the camera is as before.");
+        });
+    }
+
+    [Test]
+    public async Task AnOnlookerSeesTheShipScaleAndTheWorldStay()
+    {
+        var (ship, crate) = await ShipWithPlayer(aboard: false);
+        EntityUid local = default;
+        var baseScale = Vector2.Zero;
+        await Client.WaitPost(() =>
+        {
+            Assert.That(CEntMan.TryGetEntity(SEntMan.GetNetEntity(crate), out var found));
+            local = found!.Value;
+            baseScale = CEntMan.GetComponent<SpriteComponent>(local).Scale;
+        });
+
+        await Climb(ship, 1);
+        await Client.WaitAssertion(() =>
+        {
+            var eye = LocalEye(out _);
+            Assert.Multiple(() =>
+            {
+                Assert.That(CEntMan.GetComponent<SpriteComponent>(local).Scale.X, Is.GreaterThan(baseScale.X),
+                    "From outside, the ship is seen growing as it rises.");
+                Assert.That(eye.Eye!.Zoom, Is.EqualTo(eye.Zoom), "Someone not aboard sees the world as ever.");
+            });
+        });
+
+        await EndClimb(ship);
+    }
+
+    [Test]
+    public async Task TheCrewsOwnZoomIsKept()
+    {
+        var (ship, _) = await ShipWithPlayer(aboard: true);
+        await Server.WaitPost(() =>
+        {
+            var hero = Server.PlayerMan.GetSessionById(Pair.Player!.UserId).AttachedEntity!.Value;
+            SEntMan.System<SharedContentEyeSystem>().SetZoom(hero, new Vector2(0.75f));
+        });
+        await Pair.RunTicksSync(60);
+        await Frames(30);
+
+        var chosen = Vector2.Zero;
+        await Client.WaitPost(() => chosen = LocalEye(out _).Zoom);
+        Assert.That(chosen.X, Is.EqualTo(0.75f).Within(0.01f), "The player zoomed in before the climb.");
+
+        await Climb(ship, 1);
+        await Client.WaitAssertion(() =>
+        {
+            var eye = LocalEye(out var local);
+            var factor = CEntMan.GetComponent<CFAirshipClimbScaledComponent>(local).Factor;
+            Assert.That(eye.Eye!.Zoom.X, Is.EqualTo(chosen.X * factor).Within(0.0001f),
+                "The climb scales the zoom the player chose, not the default.");
+        });
+
+        await EndClimb(ship);
+        await Client.WaitAssertion(() =>
+        {
+            var eye = LocalEye(out _);
+            Assert.Multiple(() =>
+            {
+                Assert.That(eye.Zoom.X, Is.EqualTo(chosen.X).Within(0.0001f), "The player's zoom is as they left it.");
+                Assert.That(eye.Eye!.Zoom, Is.EqualTo(eye.Zoom));
+            });
+        });
     }
 
     private MapId MapOf(EntityUid ship)

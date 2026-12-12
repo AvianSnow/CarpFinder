@@ -143,6 +143,7 @@ public sealed partial class CFAirshipClimbVisualsSystem : EntitySystem
         scaled.WrittenScale = scaled.BaseScale * factor;
         scaled.WrittenOffset = scaled.BaseOffset + pushed;
         scaled.WorldPush = worldPush;
+        scaled.Factor = factor;
         scaled.Applied = true;
 
         _sprite.SetOffset((ent, ent.Comp1), scaled.WrittenOffset);
