@@ -122,7 +122,7 @@ public static partial class CFHouseShaper
             if (!shape.Levels.TryGetValue(s, out var up))
                 shape.Levels[s] = up = new CFSiteShape { WallIn = false };
 
-            Realize(gen, kinds, levels[s], building.Material, up, climbs[s - 1].Tile, random);
+            Realize(gen, kinds, levels[s], building.Material, up, climbs[s - 1].Tile, drawn: false, random);
             if (s < climbs.Count)
                 PlaceClimb(shape, up, building.Material, climbs[s], ladders[s], s);
 
@@ -422,78 +422,10 @@ public static partial class CFHouseShaper
         Building level,
         CFHouseMaterial material,
         CFSiteShape up,
-        Vector2i hole,
+        Vector2i? hole,
+        bool drawn,
         System.Random random)
     {
-        var floor = material.Floors[random.Next(material.Floors.Count)];
-
-        ProtoId<ContentTileDefinition> FloorTile(ProtoId<ContentTileDefinition> whole)
-        {
-            return material.BrokenFloors.Count > 0 && random.NextDouble() < gen.BrokenFloorChance
-                ? material.BrokenFloors[random.Next(material.BrokenFloors.Count)]
-                : whole;
-        }
-
-        var roomFloors = new Dictionary<Box2i, ProtoId<ContentTileDefinition>>();
-        foreach (var (bounds, kindId) in level.Rooms)
-        {
-            roomFloors[bounds] = kinds.TryGetValue(kindId, out var kind) && kind.Floors.Count > 0
-                ? kind.Floors[random.Next(kind.Floors.Count)]
-                : floor;
-        }
-
-        foreach (var tile in CFSiteTiles.Sorted(level.Inside))
-        {
-            if (tile == hole || level.Doorways.Contains(tile))
-                continue;
-
-            var whole = floor;
-            foreach (var (bounds, tileFloor) in roomFloors)
-            {
-                if (In(bounds, tile))
-                    whole = tileFloor;
-            }
-
-            up.Tiles[tile] = FloorTile(whole);
-            up.Floor.Add(tile);
-            up.Walkable.Add(tile);
-        }
-
-        foreach (var tile in CFSiteTiles.Sorted(level.Doorways))
-        {
-            up.Tiles[tile] = floor;
-            up.Floor.Add(tile);
-            if (material.Doors.Count > 0)
-            {
-                up.Crossable.Add(tile);
-                up.Place(tile, material.Doors[random.Next(material.Doors.Count)], solid: false);
-            }
-            else
-            {
-                up.Walkable.Add(tile);
-            }
-        }
-
-        foreach (var tile in CFSiteTiles.Sorted(level.Walls))
-        {
-            up.Tiles[tile] = floor;
-            var straight = Straight(level, tile);
-            var roll = random.NextDouble();
-            EntProtoId wall;
-            if (straight && material.Frame is { } frame && roll < gen.FrameChance)
-                wall = frame;
-            else if (straight && material.Window is { } window && roll < gen.FrameChance + gen.WindowChance)
-                wall = material.BrokenWindow is { } broken && random.NextDouble() < gen.BrokenWindowChance ? broken : window;
-            else
-                wall = material.Wall;
-
-            up.Place(tile, wall, solid: true);
-        }
-
-        foreach (var tile in CFSiteTiles.Sorted(level.InnerWalls))
-        {
-            up.Tiles[tile] = floor;
-            up.Place(tile, material.Wall, solid: true);
-        }
+        LayLevel(gen, kinds, level, material, up, ground: false, drawn, hole, random);
     }
 }

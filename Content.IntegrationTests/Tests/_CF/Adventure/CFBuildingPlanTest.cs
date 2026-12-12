@@ -286,6 +286,7 @@ public sealed class CFBuildingPlanPrototypeTest : GameTest
 
             Assert.That(plans, Is.Not.Empty, "The village's building types list plans.");
             var laid = new HashSet<string>();
+            var fronts = new HashSet<Vector2i>();
             for (var seed = 0; seed < 12; seed++)
             {
                 var shape = new CFSiteShape();
@@ -297,6 +298,7 @@ public sealed class CFBuildingPlanPrototypeTest : GameTest
                     foreach (var placed in shape.Plans)
                     {
                         laid.Add(placed.Id);
+                        fronts.Add(placed.Front);
                         Assert.That(shape.Tiles.GetValueOrDefault(placed.Door + placed.Front), Is.EqualTo(gen.Street),
                             $"Seed {seed}: {placed.Id}'s front door at {placed.Door} opens on the street.");
                     }
@@ -334,6 +336,7 @@ public sealed class CFBuildingPlanPrototypeTest : GameTest
                 });
             }
 
+            Assert.That(fronts, Is.EquivalentTo(CFSiteTiles.Cardinal), "The catalog is turned to face streets every way.");
             Assert.That(laid.Any(id => id.StartsWith("Tavern")), $"A tavern is laid from a plan: {string.Join(", ", laid)}");
             Assert.That(laid.Any(id => id.StartsWith("House")), $"A house is laid from a plan: {string.Join(", ", laid)}");
             Assert.That(laid.Any(id => id.StartsWith("Chapel") || id.StartsWith("Church")),
@@ -342,15 +345,20 @@ public sealed class CFBuildingPlanPrototypeTest : GameTest
     }
 
     [Test]
-    public async Task TheDefaultLegendNamesRealThings()
+    public async Task EveryLegendNamesRealThings()
     {
         await Server.WaitAssertion(() =>
         {
             var legend = SProtoMan.Index(new ProtoId<CFBuildingPlanLegendPrototype>("Default"));
             Assert.That(legend.Furniture.Keys, Is.EquivalentTo("BTKCSHA~*".ToCharArray()));
-            Assert.That(legend.Painting, Is.Not.Empty);
-            foreach (var id in legend.Furniture.Values.SelectMany(l => l).Concat(legend.Painting))
-                Assert.That(SProtoMan.HasIndex<EntityPrototype>(id), Is.True, $"{id} is an entity.");
+
+            // Every legend, the church's included, names only real entities.
+            foreach (var each in SProtoMan.EnumeratePrototypes<CFBuildingPlanLegendPrototype>())
+            {
+                Assert.That(each.Painting, Is.Not.Empty, $"{each.ID} has paintings.");
+                foreach (var id in each.Furniture.Values.SelectMany(l => l).Concat(each.Painting))
+                    Assert.That(SProtoMan.HasIndex<EntityPrototype>(id), Is.True, $"{each.ID}: {id} is an entity.");
+            }
         });
     }
 }
