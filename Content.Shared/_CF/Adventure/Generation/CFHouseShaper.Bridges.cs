@@ -65,7 +65,7 @@ public static partial class CFHouseShaper
                 if (!clear)
                     continue;
 
-                OpenDoorway(building, up, wall, random);
+                OpenDoorway(building, up, depth, wall, random);
                 var floors = building.Material.Floors;
                 foreach (var tile in tiles)
                 {
@@ -219,8 +219,8 @@ public static partial class CFHouseShaper
         var first = eastWest ? new Vector2i(lo.Footprint.Right - 1, pick) : new Vector2i(pick, lo.Footprint.Top - 1);
         var last = eastWest ? new Vector2i(hi.Footprint.Left, pick) : new Vector2i(pick, hi.Footprint.Bottom);
 
-        OpenDoorway(lo, up, first, random);
-        OpenDoorway(hi, up, last, random);
+        OpenDoorway(lo, up, depth, first, random);
+        OpenDoorway(hi, up, depth, last, random);
 
         var line = new List<Vector2i>();
         for (var at = first + step; at != last; at += step)
@@ -251,7 +251,8 @@ public static partial class CFHouseShaper
 
     /// <summary>
     /// Whether a doorway can be cut in an outer wall tile of an upper storey: a straight stretch of wall, with
-    /// open floor on the tile just inside (what stands there is moved away when it is cut), and clear of the stairs. <paramref name="outward"/> is the way
+    /// floor on the tile just inside (nothing is furnished yet, and that tile is kept clear when it is), and clear of
+    /// the stairs. <paramref name="outward"/> is the way
     /// out of the building through it.
     /// </summary>
     private static bool CanOpen(
@@ -304,21 +305,20 @@ public static partial class CFHouseShaper
     }
 
     /// <summary>
-    /// Cuts the doorway: the wall (or window) goes, the floor stays, whatever stood against it on the inside goes too,
-    /// and half the time a door stands in it.
+    /// Cuts the doorway: the wall (or window) goes, the floor stays, and half the time a door stands in it. Nothing is
+    /// furnished yet, so nothing else is taken away: the doorway and the tile just inside it are kept clear for when
+    /// the rooms are.
     /// </summary>
-    private static void OpenDoorway(Building building, CFSiteShape up, Vector2i wall, System.Random random)
+    private static void OpenDoorway(Building building, CFSiteShape up, int depth, Vector2i wall, System.Random random)
     {
+        // The wall entity itself, laid with the storey, is what the doorway replaces.
         up.Entities.RemoveAll(e => e.Tile == wall);
         up.Occupied.Remove(wall);
+        KeepClear(building, depth, new[] { wall });
         foreach (var side in CFSiteTiles.Cardinal)
         {
             if (!In(building.Footprint, wall + side))
-            {
-                var inside = wall - side;
-                up.Entities.RemoveAll(e => e.Tile == inside);
-                up.Occupied.Remove(inside);
-            }
+                KeepClear(building, depth, new[] { wall - side });
         }
 
         up.Floor.Add(wall);

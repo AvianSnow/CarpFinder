@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Shared.Maps;
 using Robust.Shared.Prototypes;
 
@@ -13,8 +12,8 @@ public static partial class CFHouseShaper
     /// <summary>
     /// Raises every building that rolled more than one storey. Each storey is laid out like the ground floor (its rooms
     /// from the generator's upper room kinds, no front door and no fallen walls), and a stair joins each to the one
-    /// below: in a back room, against an inner wall, climbing away from it. A building with nowhere for a stair loses
-    /// that storey and the ones above it.
+    /// below: in any room, ringed by a tile of empty floor on both storeys. A building with nowhere for a stair loses
+    /// that storey and the ones above it, and is roofed flat later like any building of one storey.
     /// </summary>
     private static void Storeys(
         CFHousesGenerator gen,
@@ -32,26 +31,6 @@ public static partial class CFHouseShaper
             building.Storeys = 1;
             if (building.Material.Stairs is { } stairs && gen.UpperRooms.Count > 0)
                 Raise(gen, kinds, building, wanted, stairs, shape, random);
-
-            // A building that could not rise had its roof left off, so it gets one now.
-            if (building.Storeys == 1)
-                Reroof(gen, building, shape, random);
-        }
-    }
-
-    private static void Reroof(CFHousesGenerator gen, Building building, CFSiteShape shape, System.Random random)
-    {
-        if (building.Material.Roof is not { } roof)
-            return;
-
-        var box = building.Footprint;
-        for (var x = box.Left; x < box.Right; x++)
-        {
-            for (var y = box.Bottom; y < box.Top; y++)
-            {
-                if (random.NextDouble() >= gen.RoofHoleChance)
-                    shape.Place(new Vector2i(x, y), roof, solid: false);
-            }
         }
     }
 
@@ -64,9 +43,9 @@ public static partial class CFHouseShaper
         CFSiteShape shape,
         System.Random random)
     {
-        // levels[0] is the ground floor. clears[n] are the tiles of level n that nothing may be set on.
+        // levels[0] is the ground floor. Nothing is furnished yet: each stair marks the tiles round it, its arrival and
+        // the hole above it to be left empty when the rooms are.
         var levels = new List<Building> { building };
-        var clears = new List<HashSet<Vector2i>> { new() };
         var climbs = new List<(Vector2i Tile, Vector2i Climb)>();
 
         for (var s = 1; s < wanted; s++)
@@ -74,29 +53,18 @@ public static partial class CFHouseShaper
             if (LayUpper(gen, building, s < wanted - 1, random) is not { } upper)
                 break;
 
-            var lo = levels[s - 1];
-            var spots = StairSpots(lo, upper, s == 1 ? shape : null, clears[s - 1]);
+            var spots = StairSpots(building, levels[s - 1], upper, s - 1);
             if (spots.Count == 0)
                 break;
 
             var spot = spots[random.Next(spots.Count)];
-            var around = new HashSet<Vector2i>(Around(spot.Tile));
-            around.UnionWith(Around(spot.Tile + spot.Climb));
-
-            // The ground floor is already furnished: what stands in the stair's way is taken away.
-            if (s == 1)
+            foreach (var depth in new[] { s - 1, s })
             {
-                shape.Entities.RemoveAll(e => around.Contains(e.Tile) && lo.Inside.Contains(e.Tile));
-                foreach (var near in around)
-                {
-                    if (lo.Inside.Contains(near))
-                        shape.Occupied.Remove(near);
-                }
+                KeepClear(building, depth, Around(spot.Tile));
+                KeepClear(building, depth, Around(spot.Tile + spot.Climb));
             }
 
-            clears[s - 1].UnionWith(around);
             levels.Add(upper);
-            clears.Add(new HashSet<Vector2i>(around));
             climbs.Add(spot);
         }
 
@@ -109,7 +77,6 @@ public static partial class CFHouseShaper
             building.Levels[s] = levels[s];
         }
 
-        // The stair on the ground, now the ground is dressed and the spot is known to be free.
         PlaceStair(shape, shape, climbs[0], 0, stairs);
 
         for (var s = 1; s < levels.Count; s++)
@@ -124,21 +91,6 @@ public static partial class CFHouseShaper
             var arrived = climbs[s - 1];
             (Vector2i Tile, Vector2i Climb)? leaving = s < climbs.Count ? climbs[s] : null;
             CutHoles(gen, levels[s], up, arrived, leaving, random);
-
-            var hung = new HashSet<Vector2i>();
-            foreach (var (bounds, kindId) in levels[s].Rooms)
-            {
-                kinds.TryGetValue(kindId, out var kind);
-                var room = new CFSiteRoom(bounds, kind?.Encounter ?? true)
-                {
-                    Kind = kindId,
-                    LootCrate = kind?.LootCrate,
-                    Back = -building.Front,
-                };
-                up.Rooms.Add(room);
-                if (kind != null)
-                    CFRoomDresser.Dress(up, room, kind, levels[s].Doorways, hung, random, clears[s]);
-            }
         }
     }
 
@@ -289,14 +241,14 @@ public static partial class CFHouseShaper
     }
 
     /// <summary>
-    /// Where a stair from <paramref name="lo"/> up to <paramref name="hi"/> can go: a tile in a back room of the lower
-    /// storey against an inner wall, climbing away from it, with its arrival tile above and only floor or wall in
-    /// the tiles round either (the ground floor's furniture there is cleared once a spot is chosen). <paramref name="ground"/> is the shape of the lower storey if it is already dressed.
+    /// Where a stair from <paramref name="lo"/> (at depth <paramref name="loDepth"/>) up to <paramref name="hi"/> can go:
+    /// a tile in any room of the lower storey, climbing any way, with a ring of plain floor round it on both storeys.
     /// </summary>
-    private static List<(Vector2i Tile, Vector2i Climb)> StairSpots(Building lo, Building hi, CFSiteShape? ground, HashSet<Vector2i> loClear)
+    private static List<(Vector2i Tile, Vector2i Climb)> StairSpots(Building building, Building lo, Building hi, int loDepth)
     {
+        var loClear = building.Clear.GetValueOrDefault(loDepth) ?? new HashSet<Vector2i>();
         var spots = new List<(Vector2i, Vector2i)>();
-        for (var r = 1; r < lo.Rooms.Count; r++)
+        for (var r = 0; r < lo.Rooms.Count; r++)
         {
             var bounds = lo.Rooms[r].Bounds;
             for (var x = bounds.Left; x < bounds.Right; x++)
@@ -306,7 +258,7 @@ public static partial class CFHouseShaper
                     var tile = new Vector2i(x, y);
                     foreach (var climb in CFSiteTiles.Cardinal)
                     {
-                        if (lo.InnerWalls.Contains(tile - climb) && Fits(lo, hi, ground, loClear, tile, climb))
+                        if (Fits(lo, hi, building.Gaps, loClear, tile, climb))
                             spots.Add((tile, climb));
                     }
                 }
@@ -316,31 +268,25 @@ public static partial class CFHouseShaper
         return spots;
     }
 
-    private static bool Fits(Building lo, Building hi, CFSiteShape? ground, HashSet<Vector2i> loClear, Vector2i tile, Vector2i climb)
+    /// <summary>
+    /// Whether a stair fits at <paramref name="tile"/> climbing <paramref name="climb"/>. Below, it and the eight
+    /// round it are room floor: no doorway, no fallen wall, and clear of the hole and arrival of the stair below. Above,
+    /// the hole and the eight round it (the arrival among them) are room floor with no doorway.
+    /// </summary>
+    private static bool Fits(Building lo, Building hi, HashSet<Vector2i> gaps, HashSet<Vector2i> loClear, Vector2i tile, Vector2i climb)
     {
-        var arrival = tile + climb;
-        bool Floor(Building level, Vector2i t) => level.Inside.Contains(t) && !level.Doorways.Contains(t);
-
-        if (!Floor(lo, tile) || !Floor(lo, arrival) || !Floor(hi, tile) || !Floor(hi, arrival))
-            return false;
-
-        var side = new Vector2i(climb.Y, climb.X);
-        bool Open(Vector2i t) => Floor(lo, t) && (ground == null || ground.Walkable.Contains(t));
-        if (!Open(tile + side) && !Open(tile - side))
-            return false;
-
-        if (ground != null
-            && (!ground.Walkable.Contains(tile) || !ground.Walkable.Contains(arrival)))
+        foreach (var near in Around(tile))
         {
-            return false;
-        }
-
-        foreach (var near in Around(tile).Concat(Around(arrival)))
-        {
-            if (loClear.Contains(near) || lo.Doorways.Contains(near) || hi.Doorways.Contains(near))
+            if (!lo.Inside.Contains(near) || lo.Doorways.Contains(near) || gaps.Contains(near) || loClear.Contains(near))
                 return false;
 
-            if (ground != null && !lo.Walls.Contains(near) && !lo.InnerWalls.Contains(near) && !ground.Walkable.Contains(near))
+            if (!hi.Inside.Contains(near) || hi.Doorways.Contains(near))
+                return false;
+        }
+
+        foreach (var near in Around(tile + climb))
+        {
+            if (loClear.Contains(near) || lo.Doorways.Contains(near) || hi.Doorways.Contains(near))
                 return false;
         }
 

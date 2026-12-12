@@ -23,6 +23,8 @@ public sealed class CFHouseShaperTest
     private static readonly EntProtoId Bed = "TestBed";
     private static readonly EntProtoId Pew = "TestPew";
     private static readonly EntProtoId Stairs = "TestStairs";
+    private static readonly EntProtoId Table = "TestTable";
+    private static readonly EntProtoId Chair = "TestChair";
     private static readonly EntProtoId Ramp = "TestRoofRamp";
     private static readonly EntProtoId RampCorner = "TestRoofRampCorner";
     private static readonly EntProtoId RampInner = "TestRoofRampInner";
@@ -74,6 +76,11 @@ public sealed class CFHouseShaperTest
                     Entities = new List<EntProtoId> { Pew },
                 },
                 new() { Spot = CFRoomSpot.Anywhere, Min = 1, Max = 3, Entities = new List<EntProtoId> { Bed } },
+                new()
+                {
+                    Spot = CFRoomSpot.Centre, Min = 1, Max = 2, Entities = new List<EntProtoId> { Table },
+                    Beside = new List<EntProtoId> { Chair }, BesideMax = 4,
+                },
             },
         };
         return new Dictionary<string, CFSiteRoomPrototype> { { "Front", kind }, { "Back", kind }, { "Upper", kind } };
@@ -262,6 +269,213 @@ public sealed class CFHouseShaperTest
                 }
             }
         });
+    }
+
+    /// <summary>The tile and the eight about it.</summary>
+    private static IEnumerable<Vector2i> Around(Vector2i tile)
+    {
+        for (var x = -1; x <= 1; x++)
+        {
+            for (var y = -1; y <= 1; y++)
+            {
+                yield return tile + new Vector2i(x, y);
+            }
+        }
+    }
+
+    /// <summary>Every tile a room of the level covers.</summary>
+    private static HashSet<Vector2i> RoomTiles(CFSiteShape level)
+    {
+        var tiles = new HashSet<Vector2i>();
+        foreach (var room in level.Rooms)
+        {
+            for (var x = room.Bounds.Left; x < room.Bounds.Right; x++)
+            {
+                for (var y = room.Bounds.Bottom; y < room.Bounds.Top; y++)
+                {
+                    tiles.Add(new Vector2i(x, y));
+                }
+            }
+        }
+
+        return tiles;
+    }
+
+    /// <summary>
+    /// Every stair stands in a ring of plain empty floor on its own storey: room floor, walkable, with nothing on it, and
+    /// no doorway, gap or door among the eight tiles round it.
+    /// </summary>
+    [Test]
+    public void EveryStairHasARingOfFloor([Range(0, 19)] int seed)
+    {
+        var shape = BuildRaised(seed);
+        Assert.Multiple(() =>
+        {
+            foreach (var stair in shape.Stairs)
+            {
+                var level = Level(shape, stair.Depth);
+                var rooms = RoomTiles(level);
+                foreach (var near in Around(stair.Tile))
+                {
+                    if (near == stair.Tile)
+                        continue;
+
+                    var what = $"Seed {seed}: {near} beside the stair at {stair.Tile} on depth {stair.Depth}";
+                    Assert.That(level.Floor.Contains(near) && level.Walkable.Contains(near), $"{what} is walkable floor.");
+                    Assert.That(level.Occupied.Contains(near), Is.False, $"{what} is not occupied.");
+                    Assert.That(rooms.Contains(near), $"{what} is in a room, not a doorway or gap.");
+                    Assert.That(level.Entities.Where(e => e.Tile == near).Select(e => e.Id), Is.Empty, $"{what} has nothing on it.");
+                }
+            }
+        });
+    }
+
+    [Test]
+    public void TheLowEndOfEveryStairFacesOpenFloor([Range(0, 19)] int seed)
+    {
+        var shape = BuildRaised(seed);
+        Assert.Multiple(() =>
+        {
+            foreach (var stair in shape.Stairs)
+            {
+                var level = Level(shape, stair.Depth);
+                var low = stair.Tile - stair.Climb;
+                Assert.That(level.Floor.Contains(low) && level.Walkable.Contains(low) && !level.Occupied.Contains(low),
+                    $"Seed {seed}: the low end {low} of the stair at {stair.Tile} on depth {stair.Depth} is open floor.");
+            }
+        });
+    }
+
+    [Test]
+    public void TheHoleAboveEveryStairIsRingedWithFloor([Range(0, 19)] int seed)
+    {
+        var shape = BuildRaised(seed);
+        Assert.Multiple(() =>
+        {
+            foreach (var stair in shape.Stairs)
+            {
+                var above = Level(shape, stair.Depth + 1);
+                Assert.That(above.Floor.Contains(stair.Tile), Is.False, $"Seed {seed}: the hole over {stair.Tile} is open.");
+                foreach (var near in Around(stair.Tile))
+                {
+                    if (near == stair.Tile)
+                        continue;
+
+                    Assert.That(above.Floor.Contains(near) && !above.Occupied.Contains(near),
+                        $"Seed {seed}: {near} round the hole over the stair at {stair.Tile} on depth {stair.Depth + 1} is clear floor.");
+                }
+            }
+        });
+    }
+
+    [Test]
+    public void NoChairWithoutATable([Range(0, 19)] int seed)
+    {
+        var shape = BuildRaised(seed);
+        var levels = new List<CFSiteShape> { shape };
+        levels.AddRange(shape.Upper.Values);
+        var chairs = 0;
+        Assert.Multiple(() =>
+        {
+            foreach (var level in levels)
+            {
+                var tables = TilesOf(level, Table);
+                foreach (var chair in TilesOf(level, Chair))
+                {
+                    chairs++;
+                    Assert.That(CFSiteTiles.Cardinal.Any(step => tables.Contains(chair + step)),
+                        $"Seed {seed}: the chair at {chair} has its table beside it.");
+                }
+            }
+        });
+        Assert.That(chairs, Is.GreaterThan(0), "Some room has chairs.");
+    }
+
+    /// <summary>
+    /// The tile just inside a doorway cut for a balcony or a bridge is left empty when the rooms are furnished, rather
+    /// than cleared after.
+    /// </summary>
+    [Test]
+    public void NothingWasDeletedToMakeRoom([Range(0, 19)] int seed)
+    {
+        var shape = BuildRaised(seed);
+        var boxes = Buildings(shape);
+        Assert.Multiple(() =>
+        {
+            foreach (var (depth, tiles) in shape.Balconies.Concat(shape.Bridges))
+            {
+                var level = shape.Upper[depth];
+                var own = tiles.ToHashSet();
+                foreach (var tile in tiles)
+                {
+                    foreach (var step in CFSiteTiles.Cardinal)
+                    {
+                        var doorway = tile + step;
+                        if (own.Contains(doorway) || !IsDoorway(level, boxes, doorway))
+                            continue;
+
+                        var inside = doorway + step;
+                        Assert.That(level.Walkable.Contains(inside), $"Seed {seed}: {inside} inside the doorway at {doorway} on depth {depth} is walkable.");
+                        Assert.That(level.Entities.Where(e => e.Tile == inside).Select(e => e.Id), Is.Empty,
+                            $"Seed {seed}: {inside} inside the doorway at {doorway} on depth {depth} is empty.");
+                    }
+                }
+            }
+        });
+    }
+
+    /// <summary>
+    /// A house that wanted to rise and could not (no stairs in its material) has the same ruined roof as one that never
+    /// tried: fallen in mostly where its wall is down.
+    /// </summary>
+    [Test]
+    public void AFailedBuildingHasARuinedRoofLikeItsNeighbours()
+    {
+        var gen = RaisedGenerator();
+        gen.Materials[0].Stairs = null;
+        gen.MissingDoorChance = 0f;
+        gen.GapChance = 0.2f;
+        gen.Buildings[0].Min = 0;
+        gen.Buildings[0].Max = 0;
+
+        var withGaps = 0;
+        int nearTiles = 0, nearMissing = 0, farTiles = 0, farMissing = 0;
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var shape = new CFSiteShape();
+            CFHouseShaper.Shape(gen, Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true);
+            Assert.That(shape.Upper, Is.Empty, $"Seed {seed}: nothing rose.");
+
+            var rooms = RoomTiles(shape);
+            var built = shape.Entities.Where(e => e.Id == Wall || e.Id == Frame || e.Id == Window || e.Id == Door)
+                .Select(e => e.Tile).ToHashSet();
+            var footprint = shape.Tiles.Where(t => t.Value == "TestFloor").Select(t => t.Key).ToHashSet();
+            var gaps = footprint.Where(t => !rooms.Contains(t) && !built.Contains(t)).ToHashSet();
+            if (gaps.Count > 0)
+                withGaps++;
+
+            var roofs = TilesOf(shape, Roof);
+            foreach (var tile in footprint)
+            {
+                var near = Around(tile).Any(gaps.Contains);
+                if (near)
+                {
+                    nearTiles++;
+                    if (!roofs.Contains(tile))
+                        nearMissing++;
+                }
+                else
+                {
+                    farTiles++;
+                    if (!roofs.Contains(tile))
+                        farMissing++;
+                }
+            }
+        }
+
+        Assert.That(withGaps, Is.GreaterThan(0), "Some house has a fallen wall.");
+        Assert.That((double) nearMissing / nearTiles, Is.GreaterThan((double) farMissing / farTiles + 0.2),
+            $"The roof is missing more by a fallen wall ({nearMissing}/{nearTiles}) than elsewhere ({farMissing}/{farTiles}).");
     }
 
     [Test]
