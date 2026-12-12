@@ -38,6 +38,12 @@ public sealed class CFSiteShape
     /// </summary>
     public readonly HashSet<Vector2i> Cleared = new();
 
+    /// <summary>
+    /// Tiles left open on this level, holes down to the level below, such as the way down to a village's cellar. They
+    /// are in none of the other sets, and the map's own ground is taken away there too, so a planet's grass is gone.
+    /// </summary>
+    public readonly HashSet<Vector2i> Holes = new();
+
     /// <summary>Wall tiles that get something other than the site's wall, such as a wall with ore in it.</summary>
     public readonly Dictionary<Vector2i, EntProtoId> WallOverrides = new();
 

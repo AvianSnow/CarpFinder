@@ -10,8 +10,8 @@ namespace Content.Shared.CF.Adventure.Generation;
 /// turned so the drawing's bottom row faces the street, and it then goes through the same passes as a procedural one:
 /// its walls fall and its windows break on the ground floor, its upper floors lose tiles, it gets balconies and
 /// bridges, its stairs keep their rings clear of crates, and it is roofed. Only the furniture is the plan's own, laid
-/// where it is drawn in place of a room kind's. Floors below the ground (basements) are left out for now, and the
-/// hole down to one is laid as floor. Pure, like the rest of the shaper.
+/// where it is drawn in place of a room kind's. A floor drawn below the ground is its basement, laid where the village
+/// is raised (<see cref="Basements"/>); elsewhere the hole down to it is laid as floor. Pure, like the rest of the shaper.
 /// </summary>
 public static partial class CFHouseShaper
 {
@@ -25,6 +25,9 @@ public static partial class CFHouseShaper
 
         /// <summary>Whether the village has upper levels: a plan with storeys is only laid where it does.</summary>
         public readonly bool Raise;
+
+        /// <summary>For each plan that draws no basement, whether a cellar can be dug under it, once asked.</summary>
+        public readonly Dictionary<string, bool> CellarFits = new();
 
         public PlanBook(IReadOnlyDictionary<string, CFBuildingPlanEntry>? plans, bool raise)
         {
@@ -62,6 +65,10 @@ public static partial class CFHouseShaper
             if (PlanMaterials(gen, type, parsed).Count == 0)
                 continue;
 
+            // A type that always has a basement only takes a plan that draws one, or that one can be dug under.
+            if (book.Raise && type.BasementChance >= 1f && !parsed.Levels.ContainsKey(-1) && !CellarFits(gen, type, id.Id, book))
+                continue;
+
             usable.Add((id.Id, parsed));
         }
 
@@ -76,6 +83,38 @@ public static partial class CFHouseShaper
         }
 
         return fitting.Count == 0 ? null : fitting[random.Next(fitting.Count)];
+    }
+
+    /// <summary>
+    /// Whether a cellar can be dug under a plan that draws none: its ground floor laid unturned on its own, and a stair
+    /// or ladder spot looked for as <see cref="DigCellar"/> looks. Turning the plan changes no spot, and nothing a plan
+    /// building's ground floor gets before its basement (fallen walls, the doors) is in the way of one.
+    /// </summary>
+    private static bool CellarFits(CFHousesGenerator gen, CFBuildingType type, string id, PlanBook book)
+    {
+        if (book.CellarFits.TryGetValue(id, out var fits))
+            return fits;
+
+        var parsed = book.Parsed[id];
+        var building = new Building
+        {
+            Footprint = new Box2i(0, 0, parsed.Width, parsed.Height),
+            Front = new Vector2i(0, -1),
+            Type = type,
+            PlanId = id,
+            Plan = book.Entries[id],
+        };
+
+        fits = false;
+        if (parsed.Levels.TryGetValue(0, out var ground))
+        {
+            FillPlanLevel(gen, building, building, ground, 0, new System.Random(0));
+            var cellar = CellarTiles(building);
+            fits = CellarStairSpots(building, cellar).Count > 0 || CellarLadderSpots(building, cellar).Count > 0;
+        }
+
+        book.CellarFits[id] = fits;
+        return fits;
     }
 
     /// <summary>The type's materials that have the stair and the ladder the plan draws on its floors from the ground up.</summary>
@@ -141,8 +180,24 @@ public static partial class CFHouseShaper
         var top = 0;
         foreach (var (depth, drawn) in parsed.Levels.OrderBy(l => l.Key))
         {
+            // A basement only where the village is raised: elsewhere the hole down to it stays floor.
             if (depth < 0)
+            {
+                if (depth == -1 && book.Raise)
+                {
+                    building.DrawnBasement = new Building
+                    {
+                        Footprint = building.Footprint,
+                        Front = building.Front,
+                        Type = building.Type,
+                        PlanId = id,
+                        Plan = building.Plan,
+                    };
+                    FillPlanLevel(gen, building, building.DrawnBasement, drawn, depth, random);
+                }
+
                 continue;
+            }
 
             var level = building;
             if (depth > 0)
@@ -235,7 +290,7 @@ public static partial class CFHouseShaper
             roomFloor.Add(tile);
             if (depth == 0)
             {
-                // The way down to a basement, which is not built yet: plain floor until it is.
+                // The way down to the basement: laid as floor, and dug open if the basement is built.
                 level.Inside.Add(World(tile));
                 level.CellarHoles.Add(World(tile));
             }
@@ -302,7 +357,12 @@ public static partial class CFHouseShaper
             var world = region.Select(World).ToHashSet();
             ProtoId<CFSiteRoomPrototype> kind;
             var digit = CFSiteTiles.Sorted(region).Where(marks.ContainsKey).Select(t => marks[t]).FirstOrDefault();
-            if (digit != default && building.Plan.Plan.RoomKinds.TryGetValue(digit, out var named))
+            if (depth < 0 && building.Type.Basement is { } basement)
+            {
+                // A basement is its type's: a tavern's a cellar, a temple's a crypt, whatever the drawing names it.
+                kind = basement;
+            }
+            else if (digit != default && building.Plan.Plan.RoomKinds.TryGetValue(digit, out var named))
             {
                 kind = named;
             }
@@ -490,43 +550,7 @@ public static partial class CFHouseShaper
                 }
             }
 
-            var tables = level.Furniture.Where(f => f.Mark == 'T').Select(f => f.Tile).ToHashSet();
-            foreach (var piece in level.Furniture)
-            {
-                if (piece.Entities.Count == 0 || clear.Contains(piece.Tile) || !on.Walkable.Contains(piece.Tile)
-                    || on.Occupied.Contains(piece.Tile))
-                {
-                    continue;
-                }
-
-                var rotation = Angle.Zero;
-                if (piece.Mark == 'C')
-                {
-                    rotation = CFRoomDresser.Turn(CFRoomFacing.In, -building.Front);
-                    foreach (var side in CFSiteTiles.Cardinal)
-                    {
-                        if (tables.Contains(piece.Tile + side))
-                        {
-                            rotation = CFSiteTiles.Facing(side);
-                            break;
-                        }
-                    }
-                }
-                else
-                {
-                    foreach (var side in CFSiteTiles.Cardinal)
-                    {
-                        var next = piece.Tile + side;
-                        if (level.Walls.Contains(next) || level.InnerWalls.Contains(next))
-                        {
-                            rotation = CFSiteTiles.Facing(side);
-                            break;
-                        }
-                    }
-                }
-
-                on.Place(piece.Tile, piece.Entities[random.Next(piece.Entities.Count)], solid: piece.Mark != '*', rotation);
-            }
+            PlaceDrawnFurniture(building, level, on, clear, random);
 
             if (paintings.Count == 0)
                 continue;
@@ -539,6 +563,57 @@ public static partial class CFHouseShaper
 
                 on.Place(tile, paintings[random.Next(paintings.Count)], solid: false, CFSiteTiles.Facing(-inside));
             }
+        }
+    }
+
+    /// <summary>
+    /// Sets out what a plan draws on one level, where it is drawn: nothing where the way must stay clear, nor on floor
+    /// that has fallen away. A chair faces the table beside it, or the building's back like a pew; anything else against
+    /// a wall has its back to it.
+    /// </summary>
+    private static void PlaceDrawnFurniture(
+        Building building,
+        Building level,
+        CFSiteShape on,
+        HashSet<Vector2i> clear,
+        System.Random random)
+    {
+        var tables = level.Furniture.Where(f => f.Mark == 'T').Select(f => f.Tile).ToHashSet();
+        foreach (var piece in level.Furniture)
+        {
+            if (piece.Entities.Count == 0 || clear.Contains(piece.Tile) || !on.Walkable.Contains(piece.Tile)
+                || on.Occupied.Contains(piece.Tile))
+            {
+                continue;
+            }
+
+            var rotation = Angle.Zero;
+            if (piece.Mark == 'C')
+            {
+                rotation = CFRoomDresser.Turn(CFRoomFacing.In, -building.Front);
+                foreach (var side in CFSiteTiles.Cardinal)
+                {
+                    if (tables.Contains(piece.Tile + side))
+                    {
+                        rotation = CFSiteTiles.Facing(side);
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                foreach (var side in CFSiteTiles.Cardinal)
+                {
+                    var next = piece.Tile + side;
+                    if (level.Walls.Contains(next) || level.InnerWalls.Contains(next))
+                    {
+                        rotation = CFSiteTiles.Facing(side);
+                        break;
+                    }
+                }
+            }
+
+            on.Place(piece.Tile, piece.Entities[random.Next(piece.Entities.Count)], solid: piece.Mark != '*', rotation);
         }
     }
 }

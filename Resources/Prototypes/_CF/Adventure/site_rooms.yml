@@ -500,6 +500,81 @@
     solid: false
     entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
 
+# Basements, one level under a village's buildings (CFBuildingType basement). An encounter moved into one is made of
+# the room's own creatures.
+
+# A tavern's cellar: its barrels of drink, shelves and crates, and the rats that live among them.
+- type: siteRoom
+  id: Cellar
+  minSize: 3
+  floors: [ CFFloorDirt, CFFloorStonebricks ]
+  creatures: Rats
+  items:
+  - spot: Wall
+    min: 2
+    max: 5
+    entities: [ CFCraneBarrel, CFCraneBarrelSmall, CFCraneBarrelSmall, CFBarrelWater ]
+  - spot: Wall
+    min: 0
+    max: 2
+    entities: [ CFWoodenCabinet, CFSmallWoodenCrateJunk, CFLargeWoodenCrateJunk ]
+  - spot: WallMount
+    min: 0
+    max: 2
+    entities: [ CFWallmountBarShelfA, CFWallmountBarShelfB ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
+
+# A temple's crypt: coffins, some with what is left of their dead, a sarcophagus, candles, and the dead walking.
+- type: siteRoom
+  id: Crypt
+  minSize: 3
+  floors: [ CFFloorStonebricks, CFFloorStonebricksSquareCarved ]
+  lootCrate: CFCrateCoffin
+  creatures: Undead
+  items:
+  - spot: Centre
+    min: 0
+    max: 1
+    entities: [ CFSarcophagus ]
+  - spot: Wall
+    min: 2
+    max: 4
+    entities: [ CFCrateCoffin, CFCrateCoffinRemains, CFCrateCoffinRemains ]
+  - spot: Corner
+    min: 1
+    max: 2
+    solid: false
+    entities: [ CFCandelabraIgnited ]
+  - spot: WallMount
+    min: 0
+    max: 1
+    entities: [ CFWallmountTorchIgnited ]
+
+# A house's root cellar: crates and barrels of stores, a shelf or two, and rats.
+- type: siteRoom
+  id: RootCellar
+  minSize: 3
+  floors: [ CFFloorDirt ]
+  creatures: Rats
+  items:
+  - spot: Wall
+    min: 1
+    max: 4
+    entities: [ CFSmallWoodenCrateJunk, CFLargeWoodenCrateJunk, CFCraneBarrelSmall, CFBarrelWater ]
+  - spot: Wall
+    min: 0
+    max: 1
+    entities: [ CFWoodenCabinet ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
+
 # The tavern's hall: a bar across the back with taps behind it, tables out front.
 - type: siteRoom
   id: TavernHall

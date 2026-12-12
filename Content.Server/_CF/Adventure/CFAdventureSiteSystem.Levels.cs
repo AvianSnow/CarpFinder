@@ -5,12 +5,14 @@ using Content.Shared.Gravity;
 using Content.Shared.Light.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.CF.Adventure;
 
 /// <summary>
-/// The upper storeys of a raised village: one sky map per level above the ground, each holding one anchored grid at
-/// the origin, so its tiles line up with the ground grid's. Upstairs encounters wait in their rooms.
+/// The levels of a raised village other than the ground: one sky map per level, each holding one anchored grid at the
+/// origin, so its tiles line up with the ground grid's. Its storeys are above the ground, its basements below, roofed
+/// over and dark. Upstairs and basement encounters wait in their rooms.
 /// </summary>
 public sealed partial class CFAdventureSiteSystem
 {
@@ -24,7 +26,7 @@ public sealed partial class CFAdventureSiteSystem
     private static List<(int Depth, CFSiteRoom Room, Vector2i Spot)> LevelEncounterRooms(CFSiteShape shape)
     {
         var rooms = new List<(int Depth, CFSiteRoom Room, Vector2i Spot)>();
-        foreach (var depth in shape.Levels.Keys.OrderBy(d => d))
+        foreach (var depth in shape.Levels.Keys.Where(d => d > 0).OrderBy(d => d))
         {
             var up = shape.Levels[depth];
             var free = UpperFree(up);
@@ -38,6 +40,30 @@ public sealed partial class CFAdventureSiteSystem
         return rooms;
     }
 
+    /// <summary>
+    /// The basement rooms an encounter can wait in, in the order the shaper listed them (a tavern's cellar and a
+    /// temple's crypt first), each with the free floor tile nearest its middle that is in no stair's ring.
+    /// </summary>
+    private static List<(CFSiteRoom Room, Vector2i Spot)> BasementEncounterRooms(CFSiteShape shape)
+    {
+        var rooms = new List<(CFSiteRoom Room, Vector2i Spot)>();
+        if (!shape.Levels.TryGetValue(BasementDepth, out var under))
+            return rooms;
+
+        var free = UpperFree(under);
+        free.ExceptWith(under.KeepClear);
+        foreach (var room in under.Rooms)
+        {
+            if (room.Encounter && NearestIn(room, free, under.Occupied) is { } spot)
+                rooms.Add((room, spot));
+        }
+
+        return rooms;
+    }
+
+    /// <summary>The level a village's basements are on.</summary>
+    private const int BasementDepth = -1;
+
     /// <summary>The floor of an upper level a creature or a crate can be set on.</summary>
     private static HashSet<Vector2i> UpperFree(CFSiteShape up)
     {
@@ -45,15 +71,18 @@ public sealed partial class CFAdventureSiteSystem
     }
 
     /// <summary>
-    /// Builds every level of <paramref name="shape"/>'s upper storeys, lowest first: a sky map with the ground map's
-    /// light, holding one anchored grid with inherent gravity, laid from its shape. The <paramref name="upstairs"/>
-    /// encounters are spread over the upper rooms that can take one, with their treasure. Returns the maps by depth.
+    /// Builds every level of <paramref name="shape"/> other than the ground, lowest first: a sky map holding one
+    /// anchored grid with inherent gravity, laid from its shape. A storey has the ground map's light and day; a basement
+    /// is roofed all over, so no daylight reaches it. The <paramref name="upstairs"/> encounters are spread over the
+    /// upper rooms that can take one, and the <paramref name="below"/> encounters go one to a basement room, made from
+    /// that room's own creatures, each with its treasure. Returns the maps by depth.
     /// </summary>
     private Dictionary<int, EntityUid> BuildLevels(
         CFAdventureSitePrototype site,
         Entity<MapGridComponent> ground,
         CFSiteShape shape,
         List<CFThreat> upstairs,
+        List<CFThreat> below,
         int partyLevel,
         int partySize)
     {
@@ -69,7 +98,8 @@ public sealed partial class CFAdventureSiteSystem
             var map = _maps.CreateMap(out var mapId);
             made[depth] = map;
             _outdoors.ApplySkyWorld(map);
-            if (groundLight != null)
+            var underground = depth < 0;
+            if (groundLight != null && !underground)
             {
                 var light = EnsureComp<MapLightComponent>(map);
                 light.AmbientLightColor = groundLight.AmbientLightColor;
@@ -77,7 +107,7 @@ public sealed partial class CFAdventureSiteSystem
             }
 
             // The day is applied from these, so a level without them keeps its colour while the street goes dark.
-            if (groundCycle != null)
+            if (groundCycle != null && !underground)
             {
                 var cycle = EnsureComp<LightCycleComponent>(map);
                 cycle.OriginalColor = groundCycle.OriginalColor;
@@ -94,7 +124,7 @@ public sealed partial class CFAdventureSiteSystem
                 Dirty(map, cycle);
             }
 
-            if (groundShadow != null)
+            if (groundShadow != null && !underground)
             {
                 var shadow = EnsureComp<SunShadowCycleComponent>(map);
                 shadow.Duration = groundShadow.Duration;
@@ -120,39 +150,81 @@ public sealed partial class CFAdventureSiteSystem
 
             Lay(grid, shape.Levels[depth]);
             grids[depth] = grid;
+
+            // Under the ground it is dark: every tile and the wall round it roofed, so the sky's light stays out.
+            if (underground)
+                Roof(grid, shape.Levels[depth]);
+        }
+
+        var creatures = CreaturesFor(site);
+        var taken = new Dictionary<int, HashSet<Vector2i>>();
+        var cellars = BasementEncounterRooms(shape);
+        for (var i = 0; i < below.Count && i < cellars.Count; i++)
+        {
+            var (room, spot) = cellars[i];
+            SpawnEncounter(site, shape.Levels[BasementDepth], grids[BasementDepth], BasementDepth, room, spot, below[i],
+                RoomCreatures(room) ?? creatures, taken, partyLevel, partySize);
         }
 
         var rooms = LevelEncounterRooms(shape);
         if (upstairs.Count == 0 || rooms.Count == 0)
             return made;
 
-        var creatures = CreaturesFor(site);
-        var taken = new Dictionary<int, HashSet<Vector2i>>();
         for (var i = 0; i < upstairs.Count; i++)
         {
             // Spread along the rooms, so with fewer encounters than rooms the higher ones get some too.
             var (depth, room, spot) = rooms[rooms.Count * (i + 1) / upstairs.Count - 1];
-            var up = shape.Levels[depth];
-            var grid = grids[depth];
-            if (!taken.TryGetValue(depth, out var used))
-                taken[depth] = used = new HashSet<Vector2i>(up.Occupied);
-
-            used.Add(spot);
-            var coordinates = _maps.GridTileToLocal(grid, grid.Comp, spot);
-            var threat = upstairs[i];
-            foreach (var creature in PlanEncounter(creatures, threat, partyLevel, partySize))
-            {
-                SpawnAtPosition(creature, coordinates);
-            }
-
-            var free = UpperFree(up);
-            var area = new HashSet<Vector2i>(up.Walkable);
-            area.UnionWith(up.Crossable);
-            SpawnTreasure(site, grid, area, free, used, up.KeepClear, new EncounterSpot(spot, room),
-                CFEncounterRules.TreasureCopper(partyLevel, threat), partyLevel);
+            SpawnEncounter(site, shape.Levels[depth], grids[depth], depth, room, spot, upstairs[i], creatures, taken,
+                partyLevel, partySize);
         }
 
         return made;
+    }
+
+    /// <summary>One encounter on a level other than the ground, made from <paramref name="pool"/>, with its treasure.</summary>
+    private void SpawnEncounter(
+        CFAdventureSitePrototype site,
+        CFSiteShape level,
+        Entity<MapGridComponent> grid,
+        int depth,
+        CFSiteRoom room,
+        Vector2i spot,
+        CFThreat threat,
+        IReadOnlyList<EntProtoId> pool,
+        Dictionary<int, HashSet<Vector2i>> taken,
+        int partyLevel,
+        int partySize)
+    {
+        if (!taken.TryGetValue(depth, out var used))
+            taken[depth] = used = new HashSet<Vector2i>(level.Occupied);
+
+        used.Add(spot);
+        var coordinates = _maps.GridTileToLocal(grid, grid.Comp, spot);
+        foreach (var creature in PlanEncounter(pool, threat, partyLevel, partySize))
+        {
+            SpawnAtPosition(creature, coordinates);
+        }
+
+        var free = UpperFree(level);
+        var area = new HashSet<Vector2i>(level.Walkable);
+        area.UnionWith(level.Crossable);
+        SpawnTreasure(site, grid, area, free, used, level.KeepClear, new EncounterSpot(spot, room),
+            CFEncounterRules.TreasureCopper(partyLevel, threat), partyLevel);
+    }
+
+    /// <summary>The creatures a room's kind names for its encounters, each once in a fixed order, or null for the site's.</summary>
+    private List<EntProtoId>? RoomCreatures(CFSiteRoom room)
+    {
+        if (room.Kind is not { } kindId
+            || !_prototypes.TryIndex<CFSiteRoomPrototype>(kindId, out var kind)
+            || kind.Creatures is not { } poolId)
+        {
+            return null;
+        }
+
+        var list = Pool(poolId).ToList();
+        list.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+        return list;
     }
 
     /// <summary>Deletes the upper levels a site built, as a site that failed after making them must.</summary>

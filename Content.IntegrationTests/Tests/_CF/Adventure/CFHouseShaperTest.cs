@@ -1723,9 +1723,8 @@ public sealed class CFHouseShaperTest
                     $"Seed {seed}: {placed.Id}'s front door at {placed.Door} opens on the street.");
                 Assert.That(shape.Entities.Any(e => e.Tile == placed.Door && e.Id == Door) || shape.Walkable.Contains(placed.Door),
                     $"Seed {seed}: {placed.Id} has a door or a doorway at {placed.Door}.");
-                Assert.That(shape.Levels.Keys.Where(d => d < 0), Is.Empty, $"Seed {seed}: no basement is built yet.");
 
-                // Its hole down to the cellar is laid as floor until basements are built.
+                // Every stair in it, its cellar's included, has its hole above and its rings.
                 foreach (var stair in shape.Stairs.Where(s => Inside(box, s.Tile)))
                 {
                     var lo = Level(shape, stair.Depth);
@@ -1987,5 +1986,156 @@ public sealed class CFHouseShaperTest
         });
 
         Assert.That(paintings, Is.GreaterThan(0), $"Seed {seed}: a plan has paintings.");
+    }
+
+    private static readonly EntProtoId CellarWall = "TestCellarWall";
+
+    /// <summary>
+    /// A raised village with a tavern that always has a cellar (half the time laid from the inn's plan, which draws
+    /// one), a temple that always has a crypt, and houses that have a root cellar three times in ten.
+    /// </summary>
+    private static CFHousesGenerator BasementGenerator()
+    {
+        var gen = RaisedGenerator();
+        gen.Materials[0].Ladder = Ladder;
+        gen.Buildings = new List<CFBuildingType>
+        {
+            new()
+            {
+                Name = "Tavern", Min = 1, Max = 1, MinWidth = 11, MaxWidth = 13, MinDepth = 10, MaxDepth = 12,
+                Rooms = new List<ProtoId<CFSiteRoomPrototype>> { "Tavern", "Back" },
+                Plans = new List<ProtoId<CFBuildingPlanPrototype>> { "TestInn" }, PlanChance = 0.5f,
+                BasementChance = 1f, Basement = "Cellar",
+            },
+            new()
+            {
+                Name = "Temple", Min = 1, Max = 1, MinWidth = 9, MaxWidth = 11, MinDepth = 12, MaxDepth = 14,
+                Rooms = new List<ProtoId<CFSiteRoomPrototype>> { "Temple" },
+                BasementChance = 1f, Basement = "Crypt",
+            },
+            new()
+            {
+                Name = "House", MinWidth = 7, MaxWidth = 9, MinDepth = 8, MaxDepth = 10,
+                Rooms = new List<ProtoId<CFSiteRoomPrototype>> { "Front", "Back" },
+                Storeys = new List<float> { 1, 1, 1 },
+                BasementChance = 0.3f, Basement = "RootCellar",
+            },
+        };
+        gen.BasementMaterial = new CFHouseMaterial
+        {
+            Name = "Cellar", Wall = CellarWall, Stairs = Stairs, Ladder = Ladder,
+            Floors = new List<ProtoId<Content.Shared.Maps.ContentTileDefinition>> { "TestCellarFloor" },
+        };
+        return gen;
+    }
+
+    private static Dictionary<string, CFSiteRoomPrototype> BasementKinds()
+    {
+        var kinds = Kinds();
+        foreach (var id in new[] { "Tavern", "Temple", "Cellar", "Crypt", "RootCellar" })
+            kinds[id] = kinds["Front"];
+
+        return kinds;
+    }
+
+    private static CFSiteShape BuildWithBasements(int seed, bool raise = true)
+    {
+        var shape = new CFSiteShape();
+        CFHouseShaper.Shape(BasementGenerator(), BasementKinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: raise, plans: Plans());
+        Hang(shape);
+        return shape;
+    }
+
+    /// <summary>The ground footprints of the buildings whose rooms include one of <paramref name="kinds"/>, or laid from <paramref name="plan"/>.</summary>
+    private static List<Box2i> BuildingsOf(CFSiteShape shape, string plan, params string[] kinds)
+    {
+        var boxes = shape.Plans.Where(p => p.Id == plan).Select(p => p.Footprint).ToList();
+        foreach (var box in RoomFootprints(shape))
+        {
+            if (shape.Plans.Any(p => p.Footprint.Left < box.Right && box.Left < p.Footprint.Right
+                    && p.Footprint.Bottom < box.Top && box.Bottom < p.Footprint.Top))
+                continue;
+
+            if (shape.Rooms.Any(r => r.Kind != null && kinds.Contains(r.Kind) && Inside(box, r.Centre)))
+                boxes.Add(box);
+        }
+
+        return boxes;
+    }
+
+    /// <summary>
+    /// Every tavern has a cellar and every temple a crypt: a level below the ground with a room of its kind under the
+    /// building, and a stair up from it whose hole is in the ground floor, ringed with plain floor on both levels.
+    /// </summary>
+    [Test]
+    public void TavernsAndTemplesHaveBasements([Range(0, 19)] int seed)
+    {
+        var shape = BuildWithBasements(seed);
+        Assert.That(shape.Levels.ContainsKey(-1), $"Seed {seed}: the village has a level below the ground.");
+        var under = shape.Levels[-1];
+        var buildings = BuildingsOf(shape, "TestInn", "Tavern").Select(b => (Box: b, Kind: "Cellar"))
+            .Concat(BuildingsOf(shape, "-", "Temple").Select(b => (Box: b, Kind: "Crypt")))
+            .ToList();
+        Assert.That(buildings, Has.Count.EqualTo(2), $"Seed {seed}: a tavern and a temple.");
+
+        Assert.Multiple(() =>
+        {
+            foreach (var (box, kind) in buildings)
+            {
+                var name = $"Seed {seed}: the building at {box}";
+                Assert.That(under.Rooms.Any(r => r.Kind == kind && Inside(box, r.Centre)), $"{name} has a {kind} below it.");
+                var stairs = shape.Stairs.Where(s => s.Depth == -1 && Inside(box, s.Tile)).ToList();
+                Assert.That(stairs, Has.Count.EqualTo(1), $"{name} has one stair up from its {kind}.");
+                foreach (var stair in stairs)
+                {
+                    Assert.That(shape.Floor.Contains(stair.Tile) || shape.Tiles.ContainsKey(stair.Tile), Is.False,
+                        $"{name}: the hole over the stair at {stair.Tile} is open on the ground.");
+                    Assert.That(shape.Walkable.Contains(stair.Tile + stair.Climb), $"{name}: the stair arrives on the ground's floor.");
+                    Assert.That(under.Entities.Any(e => e.Tile == stair.Tile && e.Id == Stairs
+                        && Math.Abs(Angle.ShortestDistance(e.Rotation, CFHouseShaper.Turn(-stair.Climb)).Degrees) < 1),
+                        $"{name}: the stair at {stair.Tile} is set facing up.");
+                    foreach (var near in Around(stair.Tile).Where(t => t != stair.Tile))
+                    {
+                        Assert.That(under.Walkable.Contains(near) && !under.Occupied.Contains(near) && !under.Entities.Any(e => e.Tile == near),
+                            $"{name}: {near} in the ring of the stair at {stair.Tile} below is plain floor.");
+                        Assert.That(shape.Floor.Contains(near) && !shape.Occupied.Contains(near) && !shape.Entities.Any(e => e.Tile == near),
+                            $"{name}: {near} round the hole at {stair.Tile} on the ground is clear floor.");
+                        Assert.That(under.KeepClear.Contains(near) && shape.KeepClear.Contains(near),
+                            $"{name}: {near} by the stair at {stair.Tile} is kept clear on both levels.");
+                    }
+                }
+            }
+        });
+    }
+
+    /// <summary>A procedural house has a root cellar now and then, at its type's chance of three in ten.</summary>
+    [Test]
+    public void HousesSometimesHaveACellar()
+    {
+        var houses = 0;
+        var cellars = 0;
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var shape = BuildWithBasements(seed);
+            var under = shape.Levels.GetValueOrDefault(-1);
+            foreach (var box in BuildingsOf(shape, "-", "Front"))
+            {
+                houses++;
+                if (under != null && under.Rooms.Any(r => r.Kind == "RootCellar" && Inside(box, r.Centre)))
+                    cellars++;
+            }
+        }
+
+        Assert.That(houses, Is.GreaterThan(40), "The villages have procedural houses.");
+        Assert.That(cellars, Is.InRange(houses / 10, houses * 6 / 10), $"{cellars} of {houses} houses have a root cellar.");
+    }
+
+    /// <summary>A village that is not raised, as a sky ruin is, stays flat: nothing below the ground either.</summary>
+    [Test]
+    public void NoBasementsOnSkyRuins([Range(0, 9)] int seed)
+    {
+        var shape = BuildWithBasements(seed, raise: false);
+        Assert.That(shape.Levels.Keys.Where(d => d < 0), Is.Empty, $"Seed {seed}: no level below the ground.");
+        Assert.That(shape.Stairs.Where(s => s.Depth < 0), Is.Empty, $"Seed {seed}: no stair up from below.");
     }
 }

@@ -41,6 +41,13 @@ public sealed partial class CFSiteRoomPrototype : IPrototype
     [DataField]
     public EntProtoId? LootCrate;
 
+    /// <summary>
+    /// The creatures an encounter placed in this room is made of, in place of the site's: rats in a cellar, the undead
+    /// in a crypt. Left null, the site's.
+    /// </summary>
+    [DataField]
+    public ProtoId<CFCreaturePoolPrototype>? Creatures;
+
     /// <summary>What is set out in the room, in order.</summary>
     [DataField]
     public List<CFRoomItem> Items = new();

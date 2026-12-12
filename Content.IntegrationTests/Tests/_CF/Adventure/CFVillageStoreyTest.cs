@@ -22,6 +22,8 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Physics.Systems;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests.CF.Adventure;
@@ -95,6 +97,69 @@ public sealed class CFVillageStoreyTest : GameTest
   wall: CFWallWooden
   encounters: [ Low, Low, Moderate ]
   creatures: [ Villagers ]
+
+# A tavern with its cellar and a temple with its crypt, nothing upstairs, and two of its three encounters below.
+- type: adventureSite
+  id: CFTestCellarVillage
+  generator: !type:CFHousesGenerator
+    buildings:
+    - name: Tavern
+      min: 1
+      max: 1
+      minWidth: 11
+      maxWidth: 13
+      minDepth: 10
+      maxDepth: 12
+      rooms: [ TavernHall, Kitchen ]
+      basementChance: 1
+      basement: Cellar
+    - name: Temple
+      min: 1
+      max: 1
+      minWidth: 9
+      maxWidth: 11
+      minDepth: 12
+      maxDepth: 14
+      rooms: [ Nave ]
+      basementChance: 1
+      basement: Crypt
+    - name: House
+      minWidth: 7
+      maxWidth: 9
+      minDepth: 9
+      maxDepth: 10
+      rooms: [ LivingRoom, Bedroom ]
+    materials:
+    - name: Stone
+      wall: CFWallStonebrickOld
+      doors: [ CFWoodenDoor ]
+      floors: [ CFFloorStonebricks ]
+      roof: CFRoofStone
+      stairs: CFZLevelStairsStone
+      ladder: CFWoodenLadder
+    basementMaterial:
+      name: Cellar
+      wall: CFWallStonebrickOld
+      floors: [ CFFloorStonebricks ]
+      stairs: CFZLevelStairsStone
+      ladder: CFWoodenLadder
+    basementEncounters: 2
+    well: CFStoneWellBroken
+  wall: CFWallWooden
+  encounters: [ Low, Low, Low ]
+  creatures: [ Villagers ]
+
+- type: entity
+  parent: MobHuman
+  id: CFBasementTestFaller
+  components:
+  - type: CFCombatant
+    level: 1
+    armorClass: 10
+    maxHp: 500
+    currentHp: 500
+    printedReflex: -60
+  - type: CFAbilityScore
 ";
 
     private static readonly ProtoId<CFPlanetSitePrototype> Meadow = "Meadow";
@@ -103,6 +168,8 @@ public sealed class CFVillageStoreyTest : GameTest
     private static readonly ProtoId<CFAdventureSitePrototype> SkyRuinVillage = "SkyRuinVillage";
     private static readonly ProtoId<CFAdventureSitePrototype> VillageThenTooSmall = "CFTestVillageThenTooSmall";
     private static readonly ProtoId<CFAdventureSitePrototype> FlatVillage = "CFTestFlatVillage";
+    private static readonly ProtoId<CFAdventureSitePrototype> CellarVillage = "CFTestCellarVillage";
+    private static readonly EntProtoId BasementStairs = "CFZLevelStairsStone";
     private static readonly ResPath Ship = new("/Maps/_CF/Airships/CFTestAirship.yml");
 
     /// <summary>
@@ -133,7 +200,7 @@ public sealed class CFVillageStoreyTest : GameTest
             var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
             Assert.That(levels[0], Is.EqualTo(planet.Map), "The planet is the ground level.");
             Assert.That(levels.Keys.Where(d => d > 0), Is.Not.Empty, "It has levels above the ground.");
-            Assert.That(levels.Keys, Has.All.GreaterThanOrEqualTo(0), "Nothing lies below a village.");
+            Assert.That(levels.Keys, Has.All.GreaterThanOrEqualTo(-1), "Nothing lies more than one level below a village.");
 
             foreach (var (depth, map) in levels)
             {
@@ -168,7 +235,8 @@ public sealed class CFVillageStoreyTest : GameTest
             var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
             foreach (var (depth, map) in levels)
             {
-                if (depth == 0)
+                // A basement is underground, where no day reaches.
+                if (depth <= 0)
                     continue;
 
                 Assert.That(SEntMan.TryGetComponent(map, out LightCycleComponent cycle), $"Level {depth} has a light cycle.");
@@ -272,6 +340,157 @@ public sealed class CFVillageStoreyTest : GameTest
 
             Assert.That(open, Is.Empty, $"The ground under each roof is roofed: {string.Join(", ", open.Take(5))}");
         });
+    }
+
+    /// <summary>
+    /// A cellar is a level of its own below the planet, roofed all over so no daylight gets in. Its stair's hole is an
+    /// empty tile of the planet's ground, and a creature that walks onto it falls into the cellar.
+    /// </summary>
+    [Test]
+    public async Task ABasementIsBelowThePlanet()
+    {
+        var planet = await BuildVillage(site: CellarVillage, mustRaise: false);
+        EntityUid basement = default;
+        EntityUid hero = default;
+        Vector2i hole = default;
+        Vector2i climb = default;
+
+        await Server.WaitPost(() =>
+        {
+            Assert.That(planet.Network, Is.Not.Null, "A village with a cellar links its levels.");
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            Assert.That(levels.ContainsKey(-1), "There is a level below the planet.");
+            basement = levels[-1];
+
+            var maps = SEntMan.System<SharedMapSystem>();
+            var roofs = SEntMan.System<SharedRoofSystem>();
+            var grids = GridsOn(basement);
+            Assert.That(grids, Has.Count.EqualTo(1), "The basement level holds one grid.");
+            var grid = grids[0];
+            var gridComp = SEntMan.GetComponent<MapGridComponent>(grid);
+            var roof = SEntMan.GetComponent<RoofComponent>(grid);
+            var ground = SEntMan.GetComponent<MapGridComponent>(planet.Map);
+
+            var stairs = Stairs(basement, BasementStairs);
+            Assert.That(stairs, Is.Not.Empty, "A stair climbs out of the basement.");
+            var holes = stairs.Select(s => maps.CoordinatesToTile(grid, gridComp, SEntMan.GetComponent<TransformComponent>(s).Coordinates)).ToList();
+
+            var open = new List<Vector2i>();
+            foreach (var tile in maps.GetAllTiles(grid, gridComp))
+            {
+                if (!holes.Contains(tile.GridIndices) && !roofs.IsRooved((grid, gridComp, roof), tile.GridIndices))
+                    open.Add(tile.GridIndices);
+            }
+
+            Assert.That(open, Is.Empty, $"The basement is roofed all over: {string.Join(", ", open.Take(5))}");
+
+            hole = holes[0];
+            Assert.That(maps.GetTileRef(planet.Map, ground, hole).Tile.IsEmpty, $"The ground over the stair at {hole} is open.");
+
+            // The way the stair climbs, from how it is turned: its top is on the ground, beside the hole.
+            var rotation = SEntMan.GetComponent<TransformComponent>(stairs[0]).LocalRotation;
+            climb = CFSiteTiles.Cardinal.First(c =>
+                rotation.EqualsApprox(CFHouseShaper.Turn(-c), 0.01) ||
+                (rotation.Reduced() - CFHouseShaper.Turn(-c).Reduced()).Reduced().EqualsApprox(Angle.Zero, 0.01));
+
+            // On the arrival, at the top of the stair, as a creature that came up it would stand.
+            hero = SEntMan.SpawnAtPosition("CFBasementTestFaller", maps.GridTileToLocal(planet.Map, ground, hole + climb));
+        });
+
+        await Pair.RunTicksSync(15);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(hero).MapUid, Is.EqualTo(planet.Map), "It stands on the ground.");
+        });
+
+        // Onto the hole and down the stair, a bit at a time, as a walker would.
+        for (var along = 0.45f; along >= -0.45f; along -= 0.15f)
+        {
+            var at = along;
+            await Server.WaitPost(() => StepTo(planet, hero, hole, climb, at));
+            await Pair.RunTicksSync(5);
+        }
+
+        await Server.WaitPost(() => StepTo(planet, hero, hole - climb, climb, 0f));
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(hero).MapUid, Is.EqualTo(basement),
+                "Walking onto the hole and down the stair takes the creature into the basement.");
+        });
+    }
+
+    /// <summary>
+    /// Encounters moved down take their creatures from their room's pool: giant rats in a tavern's cellar, the undead
+    /// in a temple's crypt. None waits in the ring round a stair.
+    /// </summary>
+    [Test]
+    public async Task CellarRatsAndCryptSkeletons()
+    {
+        var planet = await BuildVillage(site: CellarVillage, mustRaise: false);
+
+        await Server.WaitAssertion(() =>
+        {
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            var basement = levels[-1];
+            var grid = GridsOn(basement)[0];
+            var gridComp = SEntMan.GetComponent<MapGridComponent>(grid);
+            var maps = SEntMan.System<SharedMapSystem>();
+            Vector2i TileOf(EntityUid uid) => maps.CoordinatesToTile(grid, gridComp, SEntMan.GetComponent<TransformComponent>(uid).Coordinates);
+
+            var undead = SEntMan.System<CFAdventureSiteSystem>().Pool("Undead");
+            var monsters = Monsters(basement, null);
+            var ids = monsters.Select(m => SEntMan.GetComponent<MetaDataComponent>(m).EntityPrototype!.ID).ToList();
+            Assert.That(ids, Has.Some.EqualTo("CFMobGiantRat"), "Giant rats wait in the cellar.");
+            Assert.That(ids.Where(id => undead.Contains(id)), Is.Not.Empty, "The undead wait in the crypt.");
+            Assert.That(ids.Where(id => id != "CFMobGiantRat" && !undead.Contains(id)), Is.Empty,
+                $"Nothing else waits below: {string.Join(", ", ids)}");
+
+            var rings = new HashSet<Vector2i>();
+            foreach (var stair in Stairs(basement, BasementStairs))
+            {
+                var tile = TileOf(stair);
+                for (var x = -1; x <= 1; x++)
+                {
+                    for (var y = -1; y <= 1; y++)
+                        rings.Add(tile + new Vector2i(x, y));
+                }
+            }
+
+            Assert.That(monsters.Select(TileOf).Where(rings.Contains), Is.Empty, "No monster waits in a stair's ring.");
+            Assert.That(Monsters(planet.Map, null), Is.Not.Empty, "At least one encounter stays on the ground.");
+        });
+    }
+
+    /// <summary>
+    /// Puts the creature on the level it is on, at <paramref name="tile"/> moved <paramref name="along"/> of a tile the
+    /// way <paramref name="climb"/> points, as a walker would be there.
+    /// </summary>
+    private void StepTo(CFPlanet planet, EntityUid hero, Vector2i tile, Vector2i climb, float along)
+    {
+        var xform = SEntMan.GetComponent<TransformComponent>(hero);
+        var map = xform.MapUid!.Value;
+        var maps = SEntMan.System<SharedMapSystem>();
+        var grid = map == planet.Map ? map : GridsOn(map)[0];
+        var at = maps.GridTileToLocal(grid, SEntMan.GetComponent<MapGridComponent>(grid), tile)
+            .Offset(new Vector2(climb.X, climb.Y) * along);
+        SEntMan.System<SharedTransformSystem>().SetCoordinates(hero, at);
+        SEntMan.System<SharedPhysicsSystem>().WakeBody(hero);
+    }
+
+    /// <summary>The entities of one prototype on a map.</summary>
+    private List<EntityUid> Stairs(EntityUid map, EntProtoId id)
+    {
+        var found = new List<EntityUid>();
+        var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var meta, out var xform))
+        {
+            if (xform.MapUid == map && meta.EntityPrototype?.ID == id.Id)
+                found.Add(uid);
+        }
+
+        return found;
     }
 
     [Test]

@@ -271,25 +271,31 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             Roof(grid, shape);
 
         // Some of the encounters wait upstairs, as many as the generator asks and there are upper rooms for, taken
-        // off the end of the list so the hardest go up. At least one always stays on the ground, so a stage with a
-        // single encounter keeps it there. The XP budget is the same.
+        // off the end of the list so the hardest go up, and then some below, in the basements, the next from the end.
+        // They are moved, never added. At least one always stays on the ground, so a stage with a single encounter
+        // keeps it there. The XP budget is the same.
         var threats = encounters ?? site.Encounters;
         var upstairs = new List<CFThreat>();
+        var below = new List<CFThreat>();
         var raised = upperLevels && shape.Levels.Count > 0;
         if (raised && site.Generator is CFHousesGenerator houses)
         {
             var up = Math.Min(Math.Min(houses.UpperEncounters, LevelEncounterRooms(shape).Count), Math.Max(0, threats.Count - 1));
+            var down = Math.Min(Math.Min(houses.BasementEncounters, BasementEncounterRooms(shape).Count),
+                Math.Max(0, threats.Count - 1 - up));
             upstairs.AddRange(threats.Skip(threats.Count - up));
-            threats = threats.Take(threats.Count - up).ToList();
+            below.AddRange(threats.Skip(threats.Count - up - down).Take(down));
+            threats = threats.Take(threats.Count - up - down).ToList();
         }
 
         var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, threats, way);
-        var upper = raised ? BuildLevels(site, grid, shape, upstairs, partyLevel, partySize) : null;
+        var upper = raised ? BuildLevels(site, grid, shape, upstairs, below, partyLevel, partySize) : null;
         var layout = new CFSiteLayout(entrance, deepest, bounds)
         {
             Exit = way,
             Gates = shape.Gates,
             LevelMaps = upper,
+            Holes = shape.Holes.Count > 0 ? shape.Holes : null,
             ArriveFrom = gate?.Out,
             Floor = gate != null ? shape.Floor : null,
         };
@@ -456,6 +462,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 var roomKinds = houses.Buildings
                     .SelectMany(building => building.Rooms)
                     .Concat(houses.UpperRooms)
+                    .Concat(houses.Buildings.Where(building => building.Basement != null).Select(building => building.Basement!.Value))
                     .Concat(plans.Values.SelectMany(entry => entry.Plan.RoomKinds.Values))
                     .Distinct()
                     .ToDictionary(id => id.Id, id => _prototypes.Index(id));
@@ -632,6 +639,10 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
             _maps.SetTiles(grid, grid.Comp, tiles);
         }
+
+        // Holes down to the level below take the map's own ground away too.
+        if (shape.Holes.Count > 0)
+            _maps.SetTiles(grid, grid.Comp, shape.Holes.Select(hole => (hole, Tile.Empty)).ToList());
 
         // A door is turned to sit in its wall, as a mapper would turn it, unless the shaper turned it already.
         var doors = new Dictionary<EntProtoId, bool>();
@@ -1555,10 +1566,15 @@ public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, 
     public List<Box2i>? Decorated { get; init; }
 
     /// <summary>
-    /// The levels above the ground a raised village built, by depth (1 is the first storey up), each a sky map holding
-    /// one grid at the origin. Null when nothing was raised. The caller links them as z-levels, or deletes them.
+    /// The levels other than the ground a raised village built, by depth (1 is the first storey up, -1 its basements),
+    /// each a sky map holding one grid at the origin. Null when nothing was raised. The caller links them as z-levels, or deletes them.
     /// </summary>
     public Dictionary<int, EntityUid>? LevelMaps { get; init; }
+
+    /// <summary>
+    /// The ground tiles left open as holes down to a basement. A planet keeps its biome from growing them back.
+    /// </summary>
+    public HashSet<Vector2i>? Holes { get; init; }
 
     /// <summary>The street mouths of the site's shape (<see cref="CFSiteShape.Gates"/>), null for a site with none.</summary>
     public List<(Vector2i Tile, Vector2i Out)>? Gates { get; init; }

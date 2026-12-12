@@ -339,6 +339,20 @@ public sealed partial class CFHousesGenerator : CFSiteGenerator
     [DataField]
     public int UpperEncounters;
 
+    /// <summary>
+    /// What basements are built of: their walls, floors, and the stair or ladder up. Left null, a building's own
+    /// material.
+    /// </summary>
+    [DataField]
+    public CFHouseMaterial? BasementMaterial;
+
+    /// <summary>
+    /// The most of the site's encounters moved down into basements, where there is a basement room for them. They are
+    /// moved, never added, and at least one stays on the ground.
+    /// </summary>
+    [DataField]
+    public int BasementEncounters;
+
     /// <summary>The streets and the square.</summary>
     [DataField]
     public ProtoId<ContentTileDefinition> Street = "CFFloorCobblestone";
@@ -560,6 +574,17 @@ public sealed partial class CFBuildingType
     /// <summary>The chance each building of this type is laid from one of its <see cref="Plans"/>, when any fits.</summary>
     [DataField]
     public float PlanChance = 0.5f;
+
+    /// <summary>
+    /// The chance a building of this type has a basement, one level below the ground, where the shaper is asked to
+    /// raise. A plan that draws a basement always has it.
+    /// </summary>
+    [DataField]
+    public float BasementChance;
+
+    /// <summary>The room kind its basement is furnished as, such as a cellar or a crypt.</summary>
+    [DataField]
+    public ProtoId<CFSiteRoomPrototype>? Basement;
 }
 
 /// <summary>What one building is built of.</summary>
