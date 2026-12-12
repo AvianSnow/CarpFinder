@@ -263,13 +263,14 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             Roof(grid, shape);
 
         // Some of the encounters wait upstairs, as many as the generator asks and there are upper rooms for, taken
-        // off the end of the list so the hardest go up. The XP budget is the same.
+        // off the end of the list so the hardest go up. At least one always stays on the ground, so a stage with a
+        // single encounter keeps it there. The XP budget is the same.
         var threats = encounters ?? site.Encounters;
         var upstairs = new List<CFThreat>();
         var raised = upperLevels && shape.Upper.Count > 0;
         if (raised && site.Generator is CFHousesGenerator houses)
         {
-            var up = Math.Min(Math.Min(houses.UpperEncounters, UpperEncounterRooms(shape).Count), threats.Count);
+            var up = Math.Min(Math.Min(houses.UpperEncounters, UpperEncounterRooms(shape).Count), Math.Max(0, threats.Count - 1));
             upstairs.AddRange(threats.Skip(threats.Count - up));
             threats = threats.Take(threats.Count - up).ToList();
         }

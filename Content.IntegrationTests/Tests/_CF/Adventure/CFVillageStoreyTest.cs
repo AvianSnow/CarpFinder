@@ -142,6 +142,7 @@ public sealed class CFVillageStoreyTest : GameTest
             }
 
             Assert.That(upstairs, Is.Not.Empty, "Monsters wait on the first upper storey, standing on its floor.");
+            Assert.That(Monsters(planet.Map, null), Is.Not.Empty, "Monsters wait on the ground as well.");
         });
     }
 
@@ -337,6 +338,11 @@ public sealed class CFVillageStoreyTest : GameTest
             Assert.That(overBuildings, Is.GreaterThanOrEqualTo(tiles * 7 / 10),
                 $"Upper floors stand over buildings: {overBuildings} of {tiles}.");
 
+            // The village's encounters are split: at least one stays on the ground, and some wait upstairs.
+            Assert.That(Monsters(map, village), Is.Not.Empty, "Monsters wait on the village's ground.");
+            Assert.That(layout.UpperMaps!.Values.SelectMany(m => Monsters(m, null)), Is.Not.Empty,
+                "Monsters wait upstairs in the village.");
+
             SEntMan.System<CFAdventureSiteSystem>().DeleteUpper(layout.UpperMaps);
             SEntMan.DeleteEntity(map);
         });
@@ -402,6 +408,26 @@ public sealed class CFVillageStoreyTest : GameTest
         SEntMan.System<CFOutdoorsSystem>().ApplySkyWorld(map);
         SEntMan.System<BiomeSystem>().EnsurePlanet(map, SProtoMan.Index(planet.Biome), seed, mapLight: planet.Light);
         return map;
+    }
+
+    /// <summary>The monsters on a map with no player in them, inside <paramref name="area"/> if one is given.</summary>
+    private List<EntityUid> Monsters(EntityUid map, Box2i? area)
+    {
+        var monsters = new List<EntityUid>();
+        var query = SEntMan.AllEntityQueryEnumerator<CFCombatantComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapUid != map || SEntMan.HasComponent<ActorComponent>(uid) || SEntMan.HasComponent<CFDungeonCoreComponent>(uid))
+                continue;
+
+            var at = SEntMan.System<SharedTransformSystem>().GetWorldPosition(uid);
+            if (area is { } box && !box.Contains(new Vector2i((int) System.MathF.Floor(at.X), (int) System.MathF.Floor(at.Y))))
+                continue;
+
+            monsters.Add(uid);
+        }
+
+        return monsters;
     }
 
     private List<EntityUid> GridsOn(EntityUid map)
