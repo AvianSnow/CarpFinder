@@ -15,6 +15,7 @@ using Content.Shared.Temperature.Components;
 using Content.Shared.Temperature.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Spawners;
 
 namespace Content.Shared.CF.Spells;
 
@@ -24,6 +25,9 @@ namespace Content.Shared.CF.Spells;
 public sealed partial class CFPrestidigitationSystem : EntitySystem
 {
     private const float CookTemperature = 420f;
+
+    /// <summary>How long a thing Make conjures lasts before it fades.</summary>
+    public static readonly TimeSpan MadeLifetime = TimeSpan.FromMinutes(5);
 
     private static readonly ProtoId<TagPrototype> RawTag = "Raw";
     private static readonly ProtoId<FlavorPrototype> MagicalFlavor = "cfMagical";
@@ -165,7 +169,16 @@ public sealed partial class CFPrestidigitationSystem : EntitySystem
         if (pick == null)
             return false;
 
+        // One made thing at a time: making another takes the last one away.
+        var maker = EnsureComp<CFPrestidigitationMakerComponent>(user);
+        if (maker.Made is { } old && !TerminatingOrDeleted(old))
+            QueueDel(old);
+
         var spawned = SpawnAttachedTo(pick.Value, Transform(user).Coordinates);
+        EnsureComp<CFConjuredItemComponent>(spawned);
+        EnsureComp<TimedDespawnComponent>(spawned).Lifetime = (float) MadeLifetime.TotalSeconds;
+        maker.Made = spawned;
+
         var held = _hands.TryPickupAnyHand(user, spawned, checkActionBlocker: false, animate: false);
         _popup.PopupEntity(
             Loc.GetString(held ? "cf-spell-prestidigitation-made" : "cf-spell-prestidigitation-made-ground"),
@@ -186,5 +199,19 @@ public sealed partial class CFPrestidigitationSystem : EntitySystem
 /// </summary>
 [RegisterComponent]
 public sealed partial class CFPrestidigitationComponent : Component
+{
+}
+
+/// <summary>On a caster: the one thing their Prestidigitation's Make last conjured, taken away when they make another.</summary>
+[RegisterComponent]
+public sealed partial class CFPrestidigitationMakerComponent : Component
+{
+    [DataField]
+    public EntityUid? Made;
+}
+
+/// <summary>A thing Prestidigitation made. It fades after a while, and nobody buys it.</summary>
+[RegisterComponent]
+public sealed partial class CFConjuredItemComponent : Component
 {
 }
