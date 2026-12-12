@@ -388,6 +388,50 @@ public sealed class CFAirshipVoyageTest : GameTest
     }
 
     /// <summary>
+    /// What a player found: after a voyage to a planet and home, the helm could no longer take the airship up or down
+    /// the levels of its home.
+    /// </summary>
+    [Test]
+    public async Task AfterAVoyageTheHelmStillChangesLevel()
+    {
+        await QuickJumps();
+        var (navigator, airship, home) = await LoadAirship();
+
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var levels = SEntMan.System<Content.Server.CF.ZLevels.Core.CFZLevelsSystem>();
+            var above = maps.CreateMap(out _);
+            var network = levels.CreateMapNetwork();
+            Assert.That(levels.TryAddMapsIntoNetwork(network, new Dictionary<EntityUid, int> { [home] = 0, [above] = 1 }));
+        });
+
+        await Server.WaitPost(() => Pick(navigator, "MeadowWarren"));
+        await WaitFor(navigator, CFVoyage.Landed);
+        await TickUntil(() => !SEntMan.HasComponent<FTLComponent>(airship), 600);
+
+        // Home with stock's own cooldown: the ship keeps its FTL component for a minute after it lands.
+        await Server.WaitPost(() =>
+        {
+            Server.CfgMan.SetCVar(CCVars.FTLCooldown, 60f);
+            var message = new CFAirshipNavigatorReturnMessage { Actor = navigator };
+            SEntMan.EventBus.RaiseLocalEvent(navigator, message);
+        });
+        await WaitFor(navigator, CFVoyage.Home);
+        await Pair.RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(airship).MapUid, Is.EqualTo(home), "The airship is home.");
+            Assert.That(SEntMan.GetComponent<FTLComponent>(airship).State, Is.EqualTo(Content.Shared.Shuttles.Systems.FTLState.Cooldown),
+                "It is cooling down after the jump.");
+            var began = SEntMan.System<CFAirshipHelmSystem>().TryBegin(navigator, null, true, out var refusal);
+            Assert.That(began, $"The helm takes it up a level after the voyage. Refusal: {refusal ?? "none given"}; " +
+                $"climbing {SEntMan.HasComponent<CFAirshipClimbComponent>(airship)}, ftl {SEntMan.HasComponent<FTLComponent>(airship)}");
+        });
+    }
+
+    /// <summary>
     /// What used to happen: the map a ship crosses during a jump had no air, the open deck leaked into it, and the
     /// crew suffocated on the way.
     /// </summary>
