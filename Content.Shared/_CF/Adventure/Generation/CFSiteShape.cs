@@ -98,6 +98,15 @@ public sealed class CFSiteShape
     /// </summary>
     public bool WallIn = true;
 
+    /// <summary>
+    /// The storeys of raised buildings, by depth above the ground (1 is the first storey up), in ground grid
+    /// coordinates. An upper shape has <see cref="WallIn"/> off and no <see cref="Ground"/>.
+    /// </summary>
+    public readonly Dictionary<int, CFSiteShape> Upper = new();
+
+    /// <summary>Every stair that climbs from one storey of a raised building to the next, on every level.</summary>
+    public readonly List<CFHouseStair> Stairs = new();
+
     /// <summary>Whether a creature can stand on or cross the tile, with nothing in the way.</summary>
     public bool Open(Vector2i tile)
     {
@@ -189,6 +198,12 @@ public sealed class CFSiteShape
             Occupied.Add(tile);
     }
 }
+
+/// <summary>
+/// A stair up: the tile it stands on, the way it climbs (the creature arrives on <c>Tile + Climb</c> one level up),
+/// and the storey it stands on (0 for the ground).
+/// </summary>
+public readonly record struct CFHouseStair(Vector2i Tile, Vector2i Climb, int Depth);
 
 /// <summary>One entity a site generator places.</summary>
 public readonly record struct CFSitePlacement(Vector2i Tile, EntProtoId Id, Angle Rotation);

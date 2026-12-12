@@ -12,7 +12,7 @@ namespace Content.Shared.CF.Adventure.Generation;
 /// walls fallen or stripped to frames, windows broken, floors broken or burned, roofs fallen in, rubble.
 /// Pure: the same seed gives the same village.
 /// </summary>
-public static class CFHouseShaper
+public static partial class CFHouseShaper
 {
     /// <summary>
     /// A hand-mapped building to stamp: the tag and index of its prefab among those given, the tiles it covers, and
@@ -42,6 +42,12 @@ public static class CFHouseShaper
         public string? PrefabTag;
 
         public int PrefabIndex = -1;
+
+        /// <summary>How many storeys it has, ground included. Above 1 only where the shaper was asked to raise.</summary>
+        public int Storeys = 1;
+
+        /// <summary>What it is built of, set when it is built.</summary>
+        public CFHouseMaterial Material = default!;
     }
 
     /// <summary>One side of one street, walked outward from the square, where buildings are put in a row.</summary>
@@ -68,7 +74,8 @@ public static class CFHouseShaper
         IReadOnlyDictionary<string, IReadOnlyList<Vector2i>> prefabs,
         int seed,
         Vector2i middle,
-        CFSiteShape shape)
+        CFSiteShape shape,
+        bool raise = false)
     {
         var random = new System.Random(seed);
         shape.WallIn = false;
@@ -106,8 +113,14 @@ public static class CFHouseShaper
                 continue;
             }
 
+            if (raise)
+                building.Storeys = RollStoreys(building.Type, random);
+
             Build(gen, kinds, building, shape, hung, random);
         }
+
+        if (raise)
+            Storeys(gen, kinds, buildings, shape, random);
 
         if (gen.Well is { } well)
         {
@@ -132,6 +145,30 @@ public static class CFHouseShaper
 
         Scatter(gen, shape, yard, footprints, streets, random);
         return stamps;
+    }
+
+    /// <summary>Rolls 1, 2 or 3 storeys by the type's weights. A type with none is always 1, and rolls nothing.</summary>
+    private static int RollStoreys(CFBuildingType type, System.Random random)
+    {
+        var count = Math.Min(3, type.Storeys.Count);
+        var total = 0f;
+        for (var i = 0; i < count; i++)
+        {
+            total += Math.Max(0f, type.Storeys[i]);
+        }
+
+        if (total <= 0f)
+            return 1;
+
+        var roll = random.NextDouble() * total;
+        for (var i = 0; i < count; i++)
+        {
+            roll -= Math.Max(0f, type.Storeys[i]);
+            if (roll < 0)
+                return i + 1;
+        }
+
+        return 1;
     }
 
     /// <summary>The turn that brings a front mapped facing south round to face <paramref name="front"/>.</summary>
@@ -420,7 +457,7 @@ public static class CFHouseShaper
             return building;
         }
 
-        if (!Lay(building, random))
+        if (!Lay(building, building.Type.Rooms, random))
             return null;
 
         AddRect(taken, footprint);
@@ -441,7 +478,7 @@ public static class CFHouseShaper
     /// <summary>
     /// Splits the inside into the type's rooms (the front one by the street, the rest behind it), and picks the door.
     /// </summary>
-    private static bool Lay(Building building, System.Random random)
+    private static bool Lay(Building building, IReadOnlyList<ProtoId<CFSiteRoomPrototype>> kinds, System.Random random)
     {
         var box = building.Footprint;
         AddRect(building.Inside, new Box2i(box.Left + 1, box.Bottom + 1, box.Right - 1, box.Top - 1));
@@ -480,7 +517,6 @@ public static class CFHouseShaper
             return new Box2i(Math.Min(p.X, q.X), Math.Min(p.Y, q.Y), Math.Max(p.X, q.X) + 1, Math.Max(p.Y, q.Y) + 1);
         }
 
-        var kinds = building.Type.Rooms;
         var back = kinds.Count - 1;
         var frontDepth = Math.Clamp((int) Math.Round(v * building.Type.FrontShare), SmallestRoom, v);
         var backDepth = v - frontDepth - 1;
@@ -574,6 +610,7 @@ public static class CFHouseShaper
             allowed = gen.Materials;
 
         var material = allowed[random.Next(allowed.Count)];
+        building.Material = material;
         var floor = material.Floors[random.Next(material.Floors.Count)];
 
         ProtoId<ContentTileDefinition> FloorTile(ProtoId<ContentTileDefinition> whole)
@@ -675,7 +712,7 @@ public static class CFHouseShaper
         }
 
         // The roof, fallen in here and there, and mostly where the wall is down.
-        if (material.Roof is { } roof)
+        if (material.Roof is { } roof && building.Storeys <= 1)
         {
             for (var x = building.Footprint.Left; x < building.Footprint.Right; x++)
             {
