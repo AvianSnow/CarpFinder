@@ -598,6 +598,69 @@
     solid: false
     entities: [ CFCandleIgnited ]
 
+# The rooms of a raised building's upper storeys (upperRooms on CFHousesGenerator): where the household slept and kept
+# its things, out of the street's sight.
+- type: siteRoom
+  id: UpperBedroom
+  minSize: 3
+  items:
+  - spot: Wall
+    min: 1
+    max: 2
+    entities: [ CFWoodenBed ]
+  - spot: Corner
+    min: 0
+    max: 1
+    facing: Out
+    entities: [ CFWoodenCloset ]
+  - spot: Corner
+    min: 0
+    max: 1
+    entities: [ CFWoodenChestJunk ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFCandle, CFCarpetRed, CFCarpetBlue ]
+
+- type: siteRoom
+  id: UpperStoreroom
+  minSize: 3
+  items:
+  - spot: Wall
+    min: 2
+    max: 4
+    entities: [ CFSmallWoodenCrateJunk, CFLargeWoodenCrateJunk, CFWoodenChestJunk ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
+
+- type: siteRoom
+  id: UpperLoft
+  minSize: 3
+  items:
+  - spot: Wall
+    min: 0
+    max: 1
+    entities: [ CFWoodenBed ]
+  - spot: Wall
+    min: 1
+    max: 2
+    facing: Out
+    entities: [ CFBookshelfWooden, CFBookshelfWoodenFilled, CFWoodenCabinet ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFWoodenPallet, CFCarpetGreen ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1 ]
+
 # The store's shop: a counter across the back for the shopkeeper, showcases and shelves.
 - type: siteRoom
   id: Shop

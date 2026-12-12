@@ -1,0 +1,490 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using System.Threading.Tasks;
+using Content.IntegrationTests.Fixtures;
+using Content.Server.CF.Adventure;
+using Content.Server.CF.Outdoors;
+using Content.Server.Parallax;
+using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Adventure.Generation;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.Gravity;
+using Content.Shared.Maps;
+using Content.Shared.Wall;
+using Robust.Shared.EntitySerialization.Systems;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
+
+namespace Content.IntegrationTests.Tests.CF.Adventure;
+
+/// <summary>
+/// A village on a planet with buildings of two or three storeys: its upper floors and roofs are maps of their own,
+/// linked to the planet as z-levels, with monsters upstairs, and all of it goes when the airship goes home.
+/// </summary>
+[TestFixture]
+[TestOf(typeof(CFAdventureSiteSystem))]
+public sealed class CFVillageStoreyTest : GameTest
+{
+    public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
+
+    // A mega dungeon whose second stage is a dungeon too small to use, so it fails after its village is built.
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: adventureSite
+  id: CFTestTooSmallDungeon
+  generator: !type:CFRoomsGenerator
+    size: 3
+    minRoom: 3
+    maxRoom: 3
+    rooms: [ Storeroom ]
+  wall: CFWallStonebrick
+  encounters: [ Low ]
+  creatures: [ Vermin ]
+
+- type: adventureSite
+  id: CFTestVillageThenTooSmall
+  generator: !type:CFMegaGenerator
+    stages:
+    - site: Houses
+      reach: 29
+      encounters: [ Low, Moderate ]
+    - site: CFTestTooSmallDungeon
+      link: Corridor
+      gap: 6
+      reach: 10
+  wall: CFWallStone
+  encounters: [ Low ]
+  creatures: [ Vermin ]
+";
+
+    private static readonly ProtoId<CFPlanetSitePrototype> Meadow = "Meadow";
+    private static readonly ProtoId<CFAdventureSitePrototype> Houses = "Houses";
+    private static readonly ProtoId<CFAdventureSitePrototype> Mega = "MegaDungeon";
+    private static readonly ProtoId<CFAdventureSitePrototype> SkyRuinVillage = "SkyRuinVillage";
+    private static readonly ProtoId<CFAdventureSitePrototype> VillageThenTooSmall = "CFTestVillageThenTooSmall";
+    private static readonly ResPath Ship = new("/Maps/_CF/Airships/CFTestAirship.yml");
+
+    /// <summary>
+    /// Found while writing the test: this village raises buildings to three levels above the ground (a third storey's
+    /// roof at depth 3), bridges two of them and hangs three balconies.
+    /// </summary>
+    private const int VillageSeed = 1;
+
+    /// <summary>Found while writing the test: the mega dungeon's village stage (its seed is this plus 1009) raises buildings two levels and bridges them.</summary>
+    private const int MegaSeed = 3;
+
+    private static readonly HashSet<string> RoofTiles = new() { "CFRoofRed", "CFRoofGreen", "CFRoofBlue" };
+
+    [Test]
+    public async Task AVillageLinksItsUpperLevels()
+    {
+        var planet = await BuildVillage();
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(planet.Network, Is.Not.Null, "A raised village links its levels.");
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            Assert.That(levels[0], Is.EqualTo(planet.Map), "The planet is the ground level.");
+            Assert.That(levels.Keys.Where(d => d > 0), Is.Not.Empty, "It has levels above the ground.");
+            Assert.That(levels.Keys, Has.All.GreaterThanOrEqualTo(0), "Nothing lies below a village.");
+
+            foreach (var (depth, map) in levels)
+            {
+                if (depth == 0)
+                    continue;
+
+                var grids = GridsOn(map);
+                Assert.That(grids, Has.Count.EqualTo(1), $"Level {depth} holds one grid.");
+                Assert.That(SEntMan.HasComponent<MapGridComponent>(map), Is.False, $"Level {depth} is a map holding a grid, not a map-grid.");
+                Assert.That(SEntMan.HasComponent<CFAnchoredGridComponent>(grids[0]), $"Level {depth}'s grid is anchored.");
+                var gravity = SEntMan.GetComponent<GravityComponent>(grids[0]);
+                Assert.That(gravity.Inherent && gravity.Enabled, $"Level {depth}'s grid has inherent gravity.");
+            }
+
+            var top = levels[levels.Keys.Max()];
+            var topGrid = GridsOn(top)[0];
+            Assert.That(TileNames(topGrid).Any(RoofTiles.Contains), "The top level is a roof.");
+            Assert.That(Ramps(top), Is.Not.Empty, "The roof has ramps.");
+        });
+    }
+
+    [Test]
+    public async Task UpstairsMonstersStandOnUpperFloor()
+    {
+        var planet = await BuildVillage();
+        await Pair.RunTicksSync(60);
+
+        await Server.WaitAssertion(() =>
+        {
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            var first = levels[1];
+            var grid = GridsOn(first)[0];
+            var gridComp = SEntMan.GetComponent<MapGridComponent>(grid);
+            var maps = SEntMan.System<SharedMapSystem>();
+
+            var upstairs = new List<EntityUid>();
+            var query = SEntMan.AllEntityQueryEnumerator<CFCombatantComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out _, out var xform))
+            {
+                if (xform.MapUid != first || SEntMan.HasComponent<ActorComponent>(uid))
+                    continue;
+
+                var tile = maps.CoordinatesToTile(grid, gridComp, xform.Coordinates);
+                if (!maps.GetTileRef(grid, gridComp, tile).Tile.IsEmpty)
+                    upstairs.Add(uid);
+            }
+
+            Assert.That(upstairs, Is.Not.Empty, "Monsters wait on the first upper storey, standing on its floor.");
+        });
+    }
+
+    [Test]
+    public async Task GoingHomeDeletesEveryLevel()
+    {
+        var planet = await BuildVillage();
+        List<EntityUid> maps = default!;
+
+        await Server.WaitPost(() =>
+        {
+            maps = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels.Values.ToList();
+            SEntMan.System<CFPlanetSystem>().DeleteDestination(planet.Map, planet.Network);
+        });
+
+        await Pair.RunTicksSync(10);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(maps, Has.Count.GreaterThan(1));
+            Assert.That(maps.Where(m => !SEntMan.Deleted(m)), Is.Empty, "Every level of the village is gone.");
+            Assert.That(SEntMan.Deleted(planet.Network!.Value), "And its network.");
+        });
+    }
+
+    [Test]
+    public async Task ACreatureOnTheRoofStaysOnTheRoof()
+    {
+        var planet = await BuildVillage();
+        EntityUid top = default;
+        EntityUid hero = default;
+
+        await Server.WaitPost(() =>
+        {
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            top = levels[levels.Keys.Max()];
+            var ramp = Ramps(top).First();
+            hero = SEntMan.SpawnAtPosition("MobHuman", SEntMan.GetComponent<TransformComponent>(ramp).Coordinates);
+        });
+
+        await Pair.RunTicksSync(60);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.Deleted(hero), Is.False, "The hero is still there.");
+            Assert.That(SEntMan.GetComponent<TransformComponent>(hero).MapUid, Is.EqualTo(top),
+                "A ramp at the top of the stack lifts nobody into a level that is not there.");
+        });
+    }
+
+    [Test]
+    public async Task AShipRisesOnlyWhereNoUpperFloorIsInTheWay()
+    {
+        var planet = await BuildVillage();
+
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var xforms = SEntMan.System<SharedTransformSystem>();
+            var helm = SEntMan.System<CFAirshipHelmSystem>();
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            var first = levels[1];
+            var upper = GridsOn(first)[0];
+            var upperComp = SEntMan.GetComponent<MapGridComponent>(upper);
+            var floor = new HashSet<Vector2i>();
+            foreach (var tile in maps.GetAllTiles(upper, upperComp))
+            {
+                floor.Add(tile.GridIndices);
+            }
+
+            maps.CreateMap(out var mapId);
+            Assert.That(SEntMan.System<MapLoaderSystem>().TryLoadGrid(mapId, Ship, out var loaded), $"{Ship} loads.");
+            var ship = loaded!.Value;
+            var shipTiles = maps.GetAllTiles(ship, ship.Comp).Select(t => t.GridIndices).ToList();
+            var anchor = shipTiles[0];
+
+            // Sets the ship's first tile over the given tile of the upper level's grid.
+            void Put(Vector2i over)
+            {
+                var target = maps.GridTileToWorldPos(upper, upperComp, over);
+                var now = maps.GridTileToWorldPos(ship, ship.Comp, anchor);
+                xforms.SetWorldPosition(ship, xforms.GetWorldPosition(ship) + (target - now));
+            }
+
+            Put(floor.First());
+            Assert.That(helm.Blocked(ship, first), "A ship under an upper floor cannot rise into it.");
+
+            // Open air beside the buildings: a spot where none of the ship's tiles has upper floor over it.
+            var box = upperComp.LocalAABB;
+            Vector2i? open = null;
+            for (var x = (int) box.Left - 40; x < box.Right + 40 && open == null; x += 2)
+            {
+                for (var y = (int) box.Bottom - 40; y < box.Top + 40 && open == null; y += 2)
+                {
+                    var spot = new Vector2i(x, y);
+                    if (shipTiles.All(t => !floor.Contains(spot + t - anchor)))
+                        open = spot;
+                }
+            }
+
+            Assert.That(open, Is.Not.Null, "There is open air near the village.");
+            Put(open!.Value);
+            Assert.That(helm.Blocked(ship, first), Is.False, "Over open yard the ship can rise.");
+        });
+    }
+
+    /// <summary>
+    /// A mega dungeon whose village raises buildings and whose next stage then comes out too small: it fails, and the
+    /// village's upper levels go with it. The village stage is the real Houses site with the mega seed, which raises.
+    /// </summary>
+    [Test]
+    public async Task AFailedVillageLeavesNoUpperMaps()
+    {
+        var before = 0;
+        Task<CFSiteLayout?> job = default!;
+
+        await Server.WaitPost(() =>
+        {
+            before = AnchoredLevels();
+            var map = PlanetMap(MegaSeed);
+            job = SEntMan.System<CFAdventureSiteSystem>().GenerateOn(SProtoMan.Index(VillageThenTooSmall),
+                (map, SEntMan.GetComponent<MapGridComponent>(map)), new Vector2i(80, 0), Vector2i.Zero, 3, 4, MegaSeed,
+                upperLevels: true);
+        });
+
+        for (var i = 0; i < 600 && !job.IsCompleted; i++)
+        {
+            await Pair.RunTicksSync(5);
+        }
+
+        Assert.That(job.IsCompleted, "The mega dungeon gave up.");
+        Assert.That(await job, Is.Null, "Its second stage is too small, so it fails.");
+        await Pair.RunTicksSync(10);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(AnchoredLevels(), Is.EqualTo(before), "No upper level is left behind.");
+        });
+    }
+
+    [Test]
+    public async Task TheMegaVillageHasUpperFloorsOverItsBuildings()
+    {
+        EntityUid map = default;
+        Task<CFSiteLayout?> job = default!;
+
+        await Server.WaitPost(() =>
+        {
+            map = PlanetMap(MegaSeed);
+            job = SEntMan.System<CFAdventureSiteSystem>().GenerateOn(SProtoMan.Index(Mega),
+                (map, SEntMan.GetComponent<MapGridComponent>(map)), new Vector2i(80, 0), Vector2i.Zero, 3, 4, MegaSeed,
+                upperLevels: true);
+        });
+
+        for (var i = 0; i < 2000 && !job.IsCompleted; i++)
+        {
+            await Pair.RunTicksSync(5);
+        }
+
+        Assert.That(job.IsCompleted, "The mega dungeon finished building.");
+        var built = await job;
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(built, Is.Not.Null, "The mega dungeon built.");
+            var layout = built!.Value;
+            Assert.That(layout.UpperMaps, Is.Not.Null.And.ContainKey(1), "Its village raised buildings.");
+            var village = layout.Areas![0];
+
+            var maps = SEntMan.System<SharedMapSystem>();
+            var ground = SEntMan.GetComponent<MapGridComponent>(map);
+            var upper = GridsOn(layout.UpperMaps![1])[0];
+            var upperComp = SEntMan.GetComponent<MapGridComponent>(upper);
+
+            var tiles = 0;
+            var overBuildings = 0;
+            var outside = new List<Vector2i>();
+            foreach (var tile in maps.GetAllTiles(upper, upperComp))
+            {
+                var index = tile.GridIndices;
+                tiles++;
+                if (!village.Contains(index))
+                    outside.Add(index);
+
+                if (IsBuilding((map, ground), index))
+                    overBuildings++;
+            }
+
+            Assert.That(tiles, Is.GreaterThan(0), "The first storey has floor.");
+            Assert.That(outside, Is.Empty, $"Every upper floor tile is over the village: {string.Join(", ", outside.Take(5))}");
+
+            // Bridges and balconies hang over the street; everything else stands on a building's walls and floor.
+            Assert.That(overBuildings, Is.GreaterThanOrEqualTo(tiles * 7 / 10),
+                $"Upper floors stand over buildings: {overBuildings} of {tiles}.");
+
+            SEntMan.System<CFAdventureSiteSystem>().DeleteUpper(layout.UpperMaps);
+            SEntMan.DeleteEntity(map);
+        });
+    }
+
+    [Test]
+    public async Task AFlatRuinStaysFlat()
+    {
+        var before = 0;
+        Task<Entity<MapGridComponent>?> job = default!;
+
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            maps.CreateMap(out var mapId, runMapInit: false);
+
+            // The dungeon atlases a village's hand-mapped buildings come from are maps too, made the first time
+            // they are looked at: look first, so they are counted.
+            var sites = SEntMan.System<CFAdventureSiteSystem>();
+            foreach (var type in ((CFHousesGenerator) SProtoMan.Index(SkyRuinVillage).Generator).Buildings)
+            {
+                sites.PrefabRooms(type.PrefabTag);
+            }
+
+            before = MapCount();
+            job = SEntMan.System<CFAdventureSiteSystem>().BuildRuin(SProtoMan.Index(SkyRuinVillage), 2, 3, mapId);
+        });
+
+        for (var i = 0; i < 600 && !job.IsCompleted; i++)
+        {
+            await Pair.RunTicksSync(5);
+        }
+
+        Assert.That(await job, Is.Not.Null, "The ruin builds.");
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapCount(), Is.EqualTo(before), "A ruin is built flat, with no upper levels.");
+        });
+    }
+
+    private async Task<CFPlanet> BuildVillage()
+    {
+        Task<CFPlanet?> job = default!;
+        await Server.WaitPost(() =>
+            job = SEntMan.System<CFPlanetSystem>().Generate(SProtoMan.Index(Meadow), 2, 4, VillageSeed, Houses));
+        for (var i = 0; i < 600 && !job.IsCompleted; i++)
+        {
+            await Pair.RunTicksSync(5);
+        }
+
+        Assert.That(job.IsCompleted, "The village finished building.");
+        var built = await job;
+        Assert.That(built, Is.Not.Null, "The village built.");
+        Assert.That(built!.Value.Network, Is.Not.Null, $"Seed {VillageSeed} raises buildings.");
+        return built.Value;
+    }
+
+    /// <summary>A planet map as <see cref="CFPlanetSystem.Generate"/> makes one, with nothing on it yet.</summary>
+    private EntityUid PlanetMap(int seed)
+    {
+        var planet = SProtoMan.Index(Meadow);
+        var map = SEntMan.System<SharedMapSystem>().CreateMap(out _);
+        SEntMan.System<CFOutdoorsSystem>().ApplySkyWorld(map);
+        SEntMan.System<BiomeSystem>().EnsurePlanet(map, SProtoMan.Index(planet.Biome), seed, mapLight: planet.Light);
+        return map;
+    }
+
+    private List<EntityUid> GridsOn(EntityUid map)
+    {
+        var grids = new List<EntityUid>();
+        var query = SEntMan.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (uid != map && xform.MapUid == map)
+                grids.Add(uid);
+        }
+
+        return grids;
+    }
+
+    /// <summary>How many maps hold an anchored grid, as upper levels do.</summary>
+    private int AnchoredLevels()
+    {
+        var levels = new HashSet<EntityUid>();
+        var query = SEntMan.AllEntityQueryEnumerator<CFAnchoredGridComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (!SEntMan.Deleted(uid) && xform.MapUid is { } owner && owner != uid)
+                levels.Add(owner);
+        }
+
+        return levels.Count;
+    }
+
+    private int MapCount()
+    {
+        var count = 0;
+        var query = SEntMan.AllEntityQueryEnumerator<MapComponent>();
+        while (query.MoveNext(out _, out _))
+        {
+            count++;
+        }
+
+        return count;
+    }
+
+    private List<EntityUid> Ramps(EntityUid map)
+    {
+        var ramps = new List<EntityUid>();
+        var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var meta, out var xform))
+        {
+            if (xform.MapUid == map && meta.EntityPrototype?.ID.StartsWith("CFZLevelStairsRoof") == true)
+                ramps.Add(uid);
+        }
+
+        return ramps;
+    }
+
+    private IEnumerable<string> TileNames(EntityUid grid)
+    {
+        var maps = SEntMan.System<SharedMapSystem>();
+        var tiles = Server.ResolveDependency<ITileDefinitionManager>();
+        foreach (var tile in maps.GetAllTiles(grid, SEntMan.GetComponent<MapGridComponent>(grid)))
+        {
+            yield return tiles[tile.Tile.TypeId].ID;
+        }
+    }
+
+    /// <summary>Whether a building stands on the ground tile: a wall on it, or a building's floor.</summary>
+    private bool IsBuilding(Entity<MapGridComponent> ground, Vector2i index)
+    {
+        var maps = SEntMan.System<SharedMapSystem>();
+        var tile = maps.GetTileRef(ground, ground.Comp, index).Tile;
+        if (tile.IsEmpty)
+            return false;
+
+        var id = Server.ResolveDependency<ITileDefinitionManager>()[tile.TypeId].ID;
+        if (id.Contains("Planks") || id.Contains("Stonebricks"))
+            return true;
+
+        var anchored = maps.GetAnchoredEntities(ground, ground.Comp, index);
+        while (anchored.MoveNext(out var uid))
+        {
+            if (SEntMan.HasComponent<WallComponent>(uid))
+                return true;
+        }
+
+        return false;
+    }
+}
