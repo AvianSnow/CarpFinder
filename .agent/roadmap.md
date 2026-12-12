@@ -689,9 +689,10 @@ Built at the user's request (`CFAnchoredGridTest`, `CFZLevelViewTest`, `CFSkyCas
 
 Built at the user's request (`CFHouseShaperTest`, `CFVillageStoreyTest`), not played yet. Villages on planets and the mega dungeon's village get buildings of 2 or 3 storeys with stairs, ruined upper floors with holes, balconies, one-tile bridges between upper storeys, monsters upstairs and pitched roofs on a level of their own, all linked as z-levels (ground 0, storeys 1 and 2, the roof one level above the top storey). How it works is in "Storeys, balconies and bridges" in `adventures.md`.
 
-- Our choices: no railings anywhere (the user's), holes and missing bridge planks drop whoever stands there, bridges never land on balconies, at least one encounter of a stage stays on the ground, and an airship may rise beside upper floors where its hull does not overlap them.
+- Our choices: no railings anywhere (the user's), holes and missing bridge planks drop whoever stands there, at least one encounter of a stage stays on the ground, and an airship may rise beside upper floors where its hull does not overlap them.
 - Along the way `CFZLevelsRoofSystem` was fixed to roof from levels that are maps holding grids, which the Sky Castle's upper floors are too (`zlevels.md`).
-- Left out: sky ruins stay flat, no cellars, no railings by choice. Roofs are never cleared by a full recalculation, and a hole in an upper floor un-roofs whatever is below, even a roof a site laid itself.
+- Left out: sky ruins stay flat, no cellars, no railings by choice.
+- Fixed on 12 December 2026, not played yet: the shaper now shells, opens (stairs, balconies, bridges) and then dresses, so nothing is deleted to make room, and every stair has a ring of plain floor on its storey and round its hole. Bridges may end on another building's balcony. The z-system remembers the roofs it cast (`CFZLevelCastRoofComponent`): a full recalculation clears them, and a hole above leaves a site's own roof alone. Left open: a lower level detached from a network keeps its cast roofs, a site roof laid after a cast on the same tile is not protected, and a balcony's owner is inferred by adjacency.
 - [ ] Not played yet: the corner roof ramps' look, the stairs in a real client, falling through holes, bridges, and the village seen from an airship.
 - [ ] Monsters upstairs do not follow a party across levels (6e). To be patched.
 

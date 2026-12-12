@@ -133,10 +133,10 @@ public sealed class CFVillageStoreyTest : GameTest
                 if (depth == 0)
                     continue;
 
-                Assert.That(SEntMan.TryGetComponent(map, out LightCycleComponent? cycle), $"Level {depth} has a light cycle.");
+                Assert.That(SEntMan.TryGetComponent(map, out LightCycleComponent cycle), $"Level {depth} has a light cycle.");
                 Assert.That(cycle!.Duration, Is.EqualTo(groundCycle.Duration), $"Level {depth}'s day is as long.");
                 Assert.That(cycle.Offset, Is.EqualTo(groundCycle.Offset), $"Level {depth}'s day is at the same time.");
-                Assert.That(SEntMan.TryGetComponent(map, out SunShadowCycleComponent? shadow), $"Level {depth} has a sun shadow cycle.");
+                Assert.That(SEntMan.TryGetComponent(map, out SunShadowCycleComponent shadow), $"Level {depth} has a sun shadow cycle.");
                 Assert.That(shadow!.Duration, Is.EqualTo(groundShadow.Duration));
                 Assert.That(shadow.Offset, Is.EqualTo(groundShadow.Offset));
             }
