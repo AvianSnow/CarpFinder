@@ -46,6 +46,9 @@ public static partial class CFHouseShaper
         /// <summary>How many storeys it has, ground included. Above 1 only where the shaper was asked to raise.</summary>
         public int Storeys = 1;
 
+        /// <summary>The layout of each upper storey, by depth (1 is the first storey up), once it has been raised.</summary>
+        public readonly Dictionary<int, Building> Levels = new();
+
         /// <summary>What it is built of, set when it is built.</summary>
         public CFHouseMaterial Material = default!;
     }
@@ -122,6 +125,8 @@ public static partial class CFHouseShaper
         if (raise)
         {
             Storeys(gen, kinds, buildings, shape, random);
+            Balconies(gen, buildings, shape, random);
+            Bridges(gen, buildings, shape, random);
             PitchedRoofs(gen, buildings, shape, random);
         }
 

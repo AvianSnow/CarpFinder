@@ -99,8 +99,27 @@ public sealed class CFHouseShaperTest
     {
         var shape = new CFSiteShape();
         CFHouseShaper.Shape(RaisedGenerator(), Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true);
+        Hang(shape);
         return shape;
     }
+
+    /// <summary>A balcony or a bridge hangs off a building and is not part of it: remember its tiles.</summary>
+    private static void Hang(CFSiteShape shape)
+    {
+        foreach (var (depth, level) in shape.Upper)
+        {
+            var apart = new HashSet<Vector2i>();
+            foreach (var (at, tiles) in shape.Balconies.Concat(shape.Bridges))
+            {
+                if (at == depth)
+                    apart.UnionWith(tiles);
+            }
+
+            Apart.Add(level, apart);
+        }
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CFSiteShape, HashSet<Vector2i>> Apart = new();
 
     private static CFSiteShape Level(CFSiteShape ground, int depth)
     {
@@ -118,13 +137,14 @@ public sealed class CFHouseShaperTest
         var seen = new HashSet<Vector2i> { tile };
         var queue = new Queue<Vector2i>();
         queue.Enqueue(tile);
+        Apart.TryGetValue(level, out var apart);
         while (queue.Count > 0)
         {
             var at = queue.Dequeue();
             foreach (var step in CFSiteTiles.Cardinal)
             {
                 var next = at + step;
-                if (level.Floor.Contains(next) && seen.Add(next))
+                if (level.Floor.Contains(next) && (apart == null || !apart.Contains(next)) && seen.Add(next))
                     queue.Enqueue(next);
             }
         }
@@ -313,6 +333,7 @@ public sealed class CFHouseShaperTest
         gen.FloorHoleChance = 0.3f;
         var shape = new CFSiteShape();
         CFHouseShaper.Shape(gen, Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true);
+        Hang(shape);
         return shape;
     }
 
@@ -850,5 +871,161 @@ public sealed class CFHouseShaperTest
                 }
             }
         });
+    }
+
+    /// <summary>The inclusive boxes of every building, from its connected walls on the ground and on each upper level.</summary>
+    private static List<Box2i> Buildings(CFSiteShape ground)
+    {
+        var boxes = new List<Box2i>();
+        var levels = new List<CFSiteShape> { ground };
+        levels.AddRange(ground.Upper.Values);
+        foreach (var level in levels)
+        {
+            var left = Walls(level);
+            while (left.Count > 0)
+            {
+                var start = left.First();
+                var seen = new HashSet<Vector2i> { start };
+                var queue = new Queue<Vector2i>();
+                queue.Enqueue(start);
+                while (queue.Count > 0)
+                {
+                    var at = queue.Dequeue();
+                    for (var dx = -1; dx <= 1; dx++)
+                    {
+                        for (var dy = -1; dy <= 1; dy++)
+                        {
+                            var next = at + new Vector2i(dx, dy);
+                            if (left.Contains(next) && seen.Add(next))
+                                queue.Enqueue(next);
+                        }
+                    }
+                }
+
+                left.ExceptWith(seen);
+                boxes.Add(new Box2i(seen.Min(t => t.X), seen.Min(t => t.Y), seen.Max(t => t.X), seen.Max(t => t.Y)));
+            }
+        }
+
+        return boxes;
+    }
+
+    private static bool InBox(Box2i box, Vector2i tile)
+    {
+        return tile.X >= box.Left && tile.X <= box.Right && tile.Y >= box.Bottom && tile.Y <= box.Top;
+    }
+
+    private static bool OnEdge(Box2i box, Vector2i tile)
+    {
+        return InBox(box, tile) && (tile.X == box.Left || tile.X == box.Right || tile.Y == box.Bottom || tile.Y == box.Top);
+    }
+
+    /// <summary>A doorway in the outer wall of a building on a level: floor on the box's edge with no wall on it.</summary>
+    private static bool IsDoorway(CFSiteShape level, List<Box2i> boxes, Vector2i tile)
+    {
+        return level.Floor.Contains(tile)
+            && boxes.Any(b => OnEdge(b, tile))
+            && !level.Entities.Any(e => e.Tile == tile && (e.Id == Wall || e.Id == Frame || e.Id == Window));
+    }
+
+    [Test]
+    public void BalconiesHangOverTheStreet()
+    {
+        var any = false;
+        for (var seed = 0; seed < 30; seed++)
+        {
+            var shape = BuildRaised(seed);
+            var boxes = Buildings(shape);
+            foreach (var (depth, tiles) in shape.Balconies)
+            {
+                any = true;
+                var level = shape.Upper[depth];
+                var touches = false;
+                foreach (var tile in tiles)
+                {
+                    Assert.That(boxes.Any(b => InBox(b, tile)), Is.False, $"Seed {seed}: balcony tile {tile} is in a building.");
+                    Assert.That(shape.Floor.Contains(tile) || shape.GroundTiles.Contains(tile), Is.True,
+                        $"Seed {seed}: balcony tile {tile} is not over ground.");
+                    Assert.That(level.Floor.Contains(tile), Is.True, $"Seed {seed}: balcony tile {tile} has no floor.");
+                    foreach (var step in CFSiteTiles.Cardinal)
+                    {
+                        if (!tiles.Contains(tile + step) && IsDoorway(level, boxes, tile + step))
+                            touches = true;
+                    }
+                }
+
+                Assert.That(touches, Is.True, $"Seed {seed}: a balcony on depth {depth} has no doorway.");
+            }
+        }
+
+        Assert.That(any, Is.True, "Some village has a balcony.");
+    }
+
+    [Test]
+    public void BridgesAreStraightAndJoinTwoStoreys()
+    {
+        for (var seed = 0; seed < 30; seed++)
+        {
+            var shape = BuildRaised(seed);
+            var boxes = Buildings(shape);
+            foreach (var (depth, tiles) in shape.Bridges)
+            {
+                var level = shape.Upper[depth];
+                var step = tiles[1] - tiles[0];
+                Assert.That(Math.Abs(step.X) + Math.Abs(step.Y), Is.EqualTo(1), $"Seed {seed}: a bridge is not in a line.");
+                for (var i = 1; i < tiles.Count; i++)
+                {
+                    Assert.That(tiles[i] - tiles[i - 1], Is.EqualTo(step), $"Seed {seed}: a bridge bends.");
+                }
+
+                var balconies = shape.Balconies.Where(b => b.Depth == depth).SelectMany(b => b.Tiles).ToHashSet();
+                var before = tiles[0] - step;
+                var after = tiles[^1] + step;
+                var ends = new[] { before, after };
+                var homes = new List<int>();
+                foreach (var end in ends)
+                {
+                    Assert.That(IsDoorway(level, boxes, end) || balconies.Contains(end), Is.True,
+                        $"Seed {seed}: a bridge end at {end} is not a doorway.");
+                    var home = boxes.FindIndex(b => OnEdge(b, end) || OnEdge(b, end + step) || OnEdge(b, end - step));
+                    homes.Add(home);
+                }
+
+                Assert.That(homes[0], Is.Not.EqualTo(homes[1]), $"Seed {seed}: a bridge joins a building to itself.");
+            }
+        }
+    }
+
+    [Test]
+    public void MostVillagesHaveABridge()
+    {
+        var with = 0;
+        for (var seed = 0; seed < 30; seed++)
+        {
+            var shape = BuildRaised(seed);
+            if (shape.Bridges.Count > 0)
+                with++;
+
+            Assert.That(shape.Bridges, Has.Count.LessThanOrEqualTo(RaisedGenerator().MaxBridges), $"Seed {seed}: too many bridges.");
+        }
+
+        Assert.That(with, Is.GreaterThanOrEqualTo(21), "At least 70% of villages have a bridge.");
+    }
+
+    [Test]
+    public void BridgesStayOffOtherBuildings()
+    {
+        for (var seed = 0; seed < 30; seed++)
+        {
+            var shape = BuildRaised(seed);
+            var boxes = Buildings(shape);
+            foreach (var (depth, tiles) in shape.Bridges.Concat(shape.Balconies))
+            {
+                foreach (var tile in tiles)
+                {
+                    Assert.That(boxes.Any(b => InBox(b, tile)), Is.False, $"Seed {seed}: {tile} on depth {depth} is in a building.");
+                }
+            }
+        }
     }
 }

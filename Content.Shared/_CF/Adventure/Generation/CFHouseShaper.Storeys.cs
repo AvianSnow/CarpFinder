@@ -104,6 +104,10 @@ public static partial class CFHouseShaper
             return;
 
         building.Storeys = levels.Count;
+        for (var s = 1; s < levels.Count; s++)
+        {
+            building.Levels[s] = levels[s];
+        }
 
         // The stair on the ground, now the ground is dressed and the spot is known to be free.
         PlaceStair(shape, shape, climbs[0], 0, stairs);
