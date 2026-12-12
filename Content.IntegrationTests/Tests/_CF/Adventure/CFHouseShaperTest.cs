@@ -1898,6 +1898,49 @@ public sealed class CFHouseShaperTest
         }
     }
 
+    /// <summary>
+    /// A hole drawn in a plan's top floor may show through the roof as a gap, as a procedural one does: with every hole
+    /// sure to gap, the roof is missing over each drawn hole a stair or ladder comes up through; with none, it is there.
+    /// </summary>
+    [Test]
+    public void ARoofGapsOverADrawnHole([Values(0f, 1f)] float chance)
+    {
+        var checkedHoles = 0;
+        Assert.Multiple(() =>
+        {
+            for (var seed = 0; seed < 20; seed++)
+            {
+                var gen = PlanGenerator();
+                gen.RoofHoleChance = chance;
+                var shape = BuildPlanned(seed, gen);
+                var climbs = shape.Stairs.Select(st => (st.Tile, st.Depth)).Concat(shape.Ladders.Select(l => (l.Tile, l.Depth)));
+                foreach (var (tile, depth) in climbs)
+                {
+                    if (!shape.Plans.Any(p => Inside(p.Footprint, tile)))
+                        continue;
+
+                    // Only a hole in the top floor: the level above it has no roof yet, or only roof.
+                    var roof = shape.Levels.GetValueOrDefault(depth + 2);
+                    if (roof == null || !roof.Tiles.Values.Any(t => t.Id == RoofFloor))
+                        continue;
+
+                    if (roof.Tiles.TryGetValue(tile, out var over) && over.Id != RoofFloor)
+                        continue;
+
+                    if (shape.Levels.Keys.Any(d => d > depth + 2 && shape.Levels[d].Tiles.ContainsKey(tile)))
+                        continue;
+
+                    checkedHoles++;
+                    var roofed = roof.Tiles.GetValueOrDefault(tile).Id == RoofFloor;
+                    Assert.That(roofed, Is.EqualTo(chance == 0f),
+                        $"Seed {seed}: the roof over the hole at {tile} on depth {depth + 1} is {(roofed ? "there" : "missing")}.");
+                }
+            }
+        });
+
+        Assert.That(checkedHoles, Is.GreaterThan(0), "Some drawn hole lies under a roof.");
+    }
+
     [Test]
     public void PlanLaddersFaceTheirWall()
     {

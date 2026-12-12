@@ -143,7 +143,8 @@ public static partial class CFHouseShaper
             if (top != null)
             {
                 // A hole in the top storey's floor may show through the roof as a gap in it.
-                var hole = topLevel.Inside.Contains(tile) && !top.Floor.Contains(tile);
+                // A plan's drawn holes are kept apart from its inside; a procedural building has none.
+                var hole = topLevel.Inside.Contains(tile) && !top.Floor.Contains(tile) || topLevel.Holes.Contains(tile);
                 if (hole && random.NextDouble() < gen.RoofHoleChance)
                     continue;
             }
