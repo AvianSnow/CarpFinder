@@ -23,6 +23,10 @@ public sealed class CFHouseShaperTest
     private static readonly EntProtoId Bed = "TestBed";
     private static readonly EntProtoId Pew = "TestPew";
     private static readonly EntProtoId Stairs = "TestStairs";
+    private static readonly EntProtoId Ramp = "TestRoofRamp";
+    private static readonly EntProtoId RampCorner = "TestRoofRampCorner";
+    private static readonly EntProtoId RampInner = "TestRoofRampInner";
+    private const string RoofFloor = "TestRoofFloor";
 
     private static CFHousesGenerator Generator()
     {
@@ -83,6 +87,10 @@ public sealed class CFHouseShaperTest
         var gen = Generator();
         gen.Buildings[1].Storeys = new List<float> { 0, 1, 1 };
         gen.Materials[0].Stairs = Stairs;
+        gen.Materials[0].RoofTile = RoofFloor;
+        gen.Materials[0].RoofRamp = Ramp;
+        gen.Materials[0].RoofRampCorner = RampCorner;
+        gen.Materials[0].RoofRampInnerCorner = RampInner;
         gen.UpperRooms = new List<ProtoId<CFSiteRoomPrototype>> { "Upper" };
         return gen;
     }
@@ -194,6 +202,10 @@ public sealed class CFHouseShaperTest
 
             foreach (var depth in shape.Upper.Keys)
             {
+                // A level with only roofs on it is reached by walking up a roof, not by a stair.
+                if (Roofs(shape.Upper[depth]).Count > 0 && shape.Upper[depth].Floor.All(t => shape.Upper[depth].Tiles.GetValueOrDefault(t).Id == RoofFloor))
+                    continue;
+
                 Assert.That(shape.Stairs.Any(s => s.Depth == depth - 1), $"Level {depth} is reached by a stair.");
             }
         });
@@ -663,5 +675,147 @@ public sealed class CFHouseShaperTest
         var b = Build(17);
         Assert.That(a.Entities, Is.EqualTo(b.Entities));
         Assert.That(a.Walkable.SetEquals(b.Walkable));
+    }
+
+    /// <summary>The roofs on a level, each as the box of its connected roof floor.</summary>
+    private static List<Box2i> Roofs(CFSiteShape level)
+    {
+        var tiles = level.Tiles.Where(t => t.Value == RoofFloor).Select(t => t.Key).ToHashSet();
+        var seen = new HashSet<Vector2i>();
+        var boxes = new List<Box2i>();
+        foreach (var start in tiles)
+        {
+            if (!seen.Add(start))
+                continue;
+
+            var queue = new Queue<Vector2i>();
+            queue.Enqueue(start);
+            var left = start.X;
+            var right = start.X;
+            var bottom = start.Y;
+            var top = start.Y;
+            while (queue.Count > 0)
+            {
+                var at = queue.Dequeue();
+                left = Math.Min(left, at.X);
+                right = Math.Max(right, at.X);
+                bottom = Math.Min(bottom, at.Y);
+                top = Math.Max(top, at.Y);
+                foreach (var step in CFSiteTiles.Cardinal)
+                {
+                    if (tiles.Contains(at + step) && seen.Add(at + step))
+                        queue.Enqueue(at + step);
+                }
+            }
+
+            boxes.Add(new Box2i(left, bottom, right + 1, top + 1));
+        }
+
+        return boxes;
+    }
+
+    private static CFSiteShape BuildRoofed(int seed, float chance)
+    {
+        var gen = RaisedGenerator();
+        gen.RoofHoleChance = chance;
+        var shape = new CFSiteShape();
+        CFHouseShaper.Shape(gen, Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true);
+        return shape;
+    }
+
+    private static bool Faces(CFSiteShape level, Vector2i tile, EntProtoId id, Vector2i climb)
+    {
+        return level.Entities.Any(e => e.Tile == tile && e.Id == id
+            && Math.Abs(Angle.ShortestDistance(e.Rotation, CFHouseShaper.Turn(-climb)).Degrees) < 1);
+    }
+
+    [Test]
+    public void RaisedBuildingsHaveAPitchedRoofAbove([Range(0, 19)] int seed)
+    {
+        var shape = BuildRoofed(seed, 0f);
+        var roofs = 0;
+        Assert.Multiple(() =>
+        {
+            foreach (var (depth, level) in shape.Upper)
+            {
+                foreach (var box in Roofs(level))
+                {
+                    roofs++;
+                    var storey = depth == 1 ? shape : shape.Upper[depth - 1];
+                    Assert.That(storey.Floor.Any(t => Inside(box, t)), $"Roof at {box} on depth {depth} has a storey under it.");
+                    Assert.That(shape.Upper.TryGetValue(depth + 1, out var over) && over.Floor.Any(t => Inside(box, t)), Is.False,
+                        $"Nothing above the roof at {box}.");
+
+                    for (var x = box.Left; x < box.Right; x++)
+                    {
+                        for (var y = box.Bottom; y < box.Top; y++)
+                        {
+                            var tile = new Vector2i(x, y);
+                            var edgeX = x == box.Left || x == box.Right - 1;
+                            var edgeY = y == box.Bottom || y == box.Top - 1;
+                            var ramp = level.Entities.Where(e => e.Tile == tile).Select(e => e.Id).ToList();
+                            if (edgeX && edgeY)
+                                Assert.That(ramp, Is.EqualTo(new List<EntProtoId> { RampCorner }), $"Corner {tile}.");
+                            else if (edgeX || edgeY)
+                                Assert.That(ramp, Is.EqualTo(new List<EntProtoId> { Ramp }), $"Edge {tile}.");
+                            else
+                                Assert.That(ramp, Is.Empty, $"Ridge {tile}.");
+
+                            Assert.That(level.Walkable.Contains(tile), Is.EqualTo(!edgeX && !edgeY), $"Walkable {tile}.");
+                            Assert.That(level.Occupied.Contains(tile), Is.EqualTo(edgeX || edgeY), $"Occupied {tile}.");
+                        }
+                    }
+                }
+            }
+        });
+        Assert.That(roofs, Is.GreaterThan(0), "Some house is roofed.");
+    }
+
+    [Test]
+    public void RampsSlopeDownOutward([Range(0, 9)] int seed)
+    {
+        var shape = BuildRoofed(seed, 0f);
+        var north = new Vector2i(0, 1);
+        var south = new Vector2i(0, -1);
+        var east = new Vector2i(1, 0);
+        var west = new Vector2i(-1, 0);
+        Assert.Multiple(() =>
+        {
+            foreach (var level in shape.Upper.Values)
+            {
+                foreach (var box in Roofs(level))
+                {
+                    var midX = (box.Left + box.Right) / 2;
+                    var midY = (box.Bottom + box.Top) / 2;
+                    Assert.That(Faces(level, new Vector2i(midX, box.Bottom), Ramp, north), $"South edge of {box} climbs north.");
+                    Assert.That(Faces(level, new Vector2i(midX, box.Top - 1), Ramp, south), $"North edge of {box} climbs south.");
+                    Assert.That(Faces(level, new Vector2i(box.Left, midY), Ramp, east), $"West edge of {box} climbs east.");
+                    Assert.That(Faces(level, new Vector2i(box.Right - 1, midY), Ramp, west), $"East edge of {box} climbs west.");
+                }
+            }
+        });
+    }
+
+    [Test]
+    public void MaxDepthIsFour([Range(0, 19)] int seed)
+    {
+        var shape = BuildRoofed(seed, 0.12f);
+        Assert.That(shape.Upper.Keys, Is.All.InRange(1, 4));
+    }
+
+    [Test]
+    public void NoRoofOverAMissingCeiling([Range(0, 19)] int seed)
+    {
+        var shape = BuildRoofed(seed, 0.5f);
+        Assert.Multiple(() =>
+        {
+            foreach (var level in shape.Upper.Values)
+            {
+                foreach (var e in level.Entities.Where(e => e.Id == Ramp || e.Id == RampCorner))
+                {
+                    Assert.That(level.Tiles.GetValueOrDefault(e.Tile).Id, Is.EqualTo(RoofFloor), $"A ramp at {e.Tile} stands on roof floor.");
+                }
+            }
+        });
     }
 }
