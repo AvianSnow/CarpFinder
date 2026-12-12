@@ -107,6 +107,12 @@ public sealed class CFSiteShape
     /// <summary>Every stair that climbs from one storey of a raised building to the next, on every level.</summary>
     public readonly List<CFHouseStair> Stairs = new();
 
+    /// <summary>The tiles of every bridge between two upper storeys, in order from one end to the other, with the level they are on. A tile left out by a hole is still listed.</summary>
+    public readonly List<(int Depth, List<Vector2i> Tiles)> Bridges = new();
+
+    /// <summary>The tiles of every balcony hung over the street, with the level they are on.</summary>
+    public readonly List<(int Depth, List<Vector2i> Tiles)> Balconies = new();
+
     /// <summary>Whether a creature can stand on or cross the tile, with nothing in the way.</summary>
     public bool Open(Vector2i tile)
     {

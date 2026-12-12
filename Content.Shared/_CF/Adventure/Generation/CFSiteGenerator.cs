@@ -308,6 +308,33 @@ public sealed partial class CFHousesGenerator : CFSiteGenerator
     [DataField]
     public List<ProtoId<CFSiteRoomPrototype>> UpperRooms = new();
 
+    /// <summary>The chance an upper storey has a balcony over the street.</summary>
+    [DataField]
+    public float BalconyChance = 0.35f;
+
+    /// <summary>The fewest bridges tried between upper storeys of different buildings.</summary>
+    [DataField]
+    public int MinBridges = 2;
+
+    /// <summary>The most bridges between upper storeys.</summary>
+    [DataField]
+    public int MaxBridges = 4;
+
+    /// <summary>The most tiles of open air a bridge crosses.</summary>
+    [DataField]
+    public int BridgeMaxLength = 8;
+
+    /// <summary>The chance a bridge is missing one of its middle planks.</summary>
+    [DataField]
+    public float BridgeHoleChance = 0.15f;
+
+    /// <summary>The planks a bridge is laid with, one picked at random for each tile.</summary>
+    [DataField]
+    public List<ProtoId<ContentTileDefinition>> BridgeTiles = new()
+    {
+        "CFFloorOakWoodPlanks", "CFFloorRedWoodPlanksBroken", "CFFloorDarkWoodPlanks", "CFFloorBirchWoodPlanksBroken",
+    };
+
     /// <summary>How many of the site's encounters stand upstairs, where there is an upper room for them.</summary>
     [DataField]
     public int UpperEncounters;
