@@ -21,6 +21,9 @@ public sealed partial class CFAirshipClimbScaledComponent : Component
     /// <summary>The push in world space, for the camera of the player who owns this body.</summary>
     public Vector2 WorldPush;
 
+    /// <summary>The scale the ship and this body are drawn at this frame, for the camera of the player who owns it.</summary>
+    public float Factor = 1f;
+
     /// <summary>Whether the apply pass wrote the sprite this frame. One it did not reach is taken off.</summary>
     public bool Applied;
 }
