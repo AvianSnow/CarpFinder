@@ -182,13 +182,15 @@ public sealed partial class CFAirshipClimbFloorOverlay : Overlay
             "cf-airship-cover-others",
             (grid, _) => !_entities.HasComponent<CFAirshipClimbComponent>(grid.Owner));
 
-        // Drawn as the mask over the world, as the engine's stencils are, with the copy read at each pixel's own place
-        // on the screen: the two cannot come out mirrored against each other.
+        // Drawn over the whole view, with every texture read at each pixel's own place on the screen. Drawn as a
+        // texture over the rotated world bounds, the mask came out upside down against the copy in play whenever the
+        // camera was turned, as it is on a ship turned a quarter, where the camera follows the ship.
         handle.SetTransform(Matrix3x2.Identity);
         _cover.SetParameter("COPY", copy);
+        _cover.SetParameter("MASK", masks.A!.Texture);
         _cover.SetParameter("OTHERS", others.Texture);
         handle.UseShader(_cover);
-        handle.DrawTextureRect(masks.A!.Texture, args.WorldBounds);
+        handle.DrawRect(args.WorldBounds, Color.White);
         handle.UseShader(null);
     }
 

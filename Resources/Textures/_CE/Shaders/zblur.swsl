@@ -4,13 +4,16 @@ uniform highp vec3 BLUR_COLOR;
 const highp float darken_strength = 0.3; // Darkness level 0.0 to 1.0
 const highp float blur_radius = 2.0; // Blur radius from 0.0 to 10.0
 
+// CarpFinder: the screen is read at this pixel's own place on the screen (SCREEN_UV), not at the drawn rectangle's
+// UV. The overlay draws over the rotated world bounds, and there UV runs against the screen whenever the camera is
+// turned: every level below was drawn upside down with a camera turned a quarter, as aboard a ship turned a quarter.
 void fragment() {
-    highp vec4 color = texture(SCREEN_TEXTURE, UV);
+    highp vec4 color = texture(SCREEN_TEXTURE, SCREEN_UV);
 
     highp vec4 blurred_color = vec4(0.0);
     for (lowp int x = -1; x <= 1; x++) {
         for (lowp int y = -1; y <= 1; y++) {
-            blurred_color += texture(SCREEN_TEXTURE, UV + vec2(x, y) * SCREEN_PIXEL_SIZE * blur_radius);
+            blurred_color += texture(SCREEN_TEXTURE, SCREEN_UV + vec2(x, y) * SCREEN_PIXEL_SIZE * blur_radius);
         }
     }
     blurred_color /= 9.0;
