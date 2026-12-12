@@ -1,5 +1,7 @@
 using Content.Shared.CF.Harvest;
+using Content.Shared.CF.Magic;
 using Content.Shared.CF.Shop;
+using Content.Shared.CF.Spells;
 using Content.Shared.Item;
 using Content.Shared.Placeable;
 using Content.Shared.Popups;
@@ -51,6 +53,10 @@ public sealed partial class CFMerchantSystem : EntitySystem
 
         // Coins are money, not goods.
         if (HasComp<CFCoinComponent>(item))
+            return 0;
+
+        // A Figment or a toy Prestidigitation made is magic that will not last, and buys nothing.
+        if (HasComp<CFIllusionComponent>(item) || HasComp<CFConjuredItemComponent>(item))
             return 0;
 
         // A harvested part is worth what its monster and the harvest made it, not its prototype's price.
