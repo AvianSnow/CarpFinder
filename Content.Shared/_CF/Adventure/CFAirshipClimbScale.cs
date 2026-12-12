@@ -2,21 +2,32 @@ namespace Content.Shared.CF.Adventure;
 
 /// <summary>
 /// How large a climbing airship is drawn. Rising, it grows toward the camera; sinking, it has already moved down a
-/// level and shrinks back to its size there. It is never drawn smaller than itself, so its drawn floor always covers
-/// the real one. No game state: the client draws from it.
+/// level and shrinks back to its size there. Unless it shrinks in place, it is never drawn smaller than itself, so its
+/// drawn floor covers the real one. No game state: the client draws from it.
 /// </summary>
 public static class CFAirshipClimbScale
 {
     /// <summary>The largest a climbing ship is drawn: at the top of a rise and the start of a sink.</summary>
     public const float MaxScale = 1.25f;
 
+    /// <summary>The smallest a ship shrinking in place is drawn, at the end of a sink.</summary>
+    public const float MinScale = 0.8f;
+
     /// <param name="offset">1 rising, -1 sinking.</param>
     /// <param name="progress">How far through the climb, 0 to 1. Clamped.</param>
-    public static float Factor(int offset, float progress)
+    /// <param name="shrinkInPlace">
+    /// A sinking ship shrinks below its own size, from 1 to <see cref="MinScale"/>, with what lies under it painted
+    /// over its real floor (the client setting <c>cf.airship_shrink_in_place</c>). Otherwise it shrinks from
+    /// <see cref="MaxScale"/> back to 1 and never shows its real floor. Rising is the same either way.
+    /// </param>
+    public static float Factor(int offset, float progress, bool shrinkInPlace = false)
     {
         var t = Math.Clamp(progress, 0f, 1f);
-        return offset > 0
-            ? 1f + (MaxScale - 1f) * t
+        if (offset > 0)
+            return 1f + (MaxScale - 1f) * t;
+
+        return shrinkInPlace
+            ? 1f - (1f - MinScale) * t
             : MaxScale - (MaxScale - 1f) * t;
     }
 

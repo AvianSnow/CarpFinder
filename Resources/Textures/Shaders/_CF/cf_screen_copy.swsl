@@ -1,0 +1,7 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+
+void fragment() {
+    COLOR = zTextureSpec(SCREEN_TEXTURE, SCREEN_UV);
+}

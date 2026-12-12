@@ -1,10 +1,12 @@
 using System.Numerics;
 using Content.Client.CF.ZLevels.Core;
 using Content.Client.Movement.Systems;
+using Content.Shared.CF;
 using Content.Shared.CF.Adventure;
 using Content.Shared.Camera;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Shared.Configuration;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
 
@@ -22,6 +24,7 @@ public sealed partial class CFAirshipClimbVisualsSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
@@ -31,25 +34,40 @@ public sealed partial class CFAirshipClimbVisualsSystem : EntitySystem
     private readonly List<EntityUid> _stack = new();
     private readonly List<EntityUid> _gone = new();
 
+    /// <summary>The player's setting, <see cref="CFCVars.AirshipShrinkInPlace"/>.</summary>
+    private bool _shrinkInPlace;
+
     public override void Initialize()
     {
         base.Initialize();
         UpdatesAfter.Add(typeof(CFClientZLevelsPostAnimSystem));
         // The camera reads the push: it must be there before the eye offset is worked out this frame.
         UpdatesBefore.Add(typeof(ContentEyeSystem));
-        _overlays.AddOverlay(new CFAirshipClimbFloorOverlay());
+        Subs.CVar(_cfg, CFCVars.AirshipShrinkInPlace, value => _shrinkInPlace = value, true);
+
+        var capture = new CFAirshipClimbCaptureOverlay();
+        _overlays.AddOverlay(capture);
+        _overlays.AddOverlay(new CFAirshipClimbFloorOverlay(capture));
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
         _overlays.RemoveOverlay<CFAirshipClimbFloorOverlay>();
+        _overlays.RemoveOverlay<CFAirshipClimbCaptureOverlay>();
     }
 
     /// <summary>How large the ship is drawn now, 1 when it is not climbing.</summary>
     public float FactorOf(CFAirshipClimbComponent climb)
     {
-        return CFAirshipClimbScale.Factor(climb.Offset, CFAirshipClimbScale.Progress(_timing.CurTime, climb));
+        return CFAirshipClimbScale.Factor(climb.Offset, CFAirshipClimbScale.Progress(_timing.CurTime, climb),
+            ShrinksInPlace(climb));
+    }
+
+    /// <summary>Whether this ship is drawn below its own size, its real floor covered by what lies under it.</summary>
+    public bool ShrinksInPlace(CFAirshipClimbComponent climb)
+    {
+        return _shrinkInPlace && climb.Offset < 0;
     }
 
     public override void FrameUpdate(float frameTime)

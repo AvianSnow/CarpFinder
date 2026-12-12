@@ -65,6 +65,7 @@ public sealed partial class CFInterfaceTab : Control
         Control.AddOptionPercentSlider(CCVars.ChatWindowOpacity, ChatWindowOpacitySlider);
         Control.AddOptionSlider(CFCVars.ChatSeparatedMinWidth, SeparatedChatWidthSlider, 300, 900);
         Control.AddOptionPercentSlider(CFCVars.LobbyOpacity, LobbyOpacitySlider);
+        Control.AddOptionCheckBox(CFCVars.AirshipShrinkInPlace, AirshipShrinkCheckBox);
 
         Control.Initialize();
     }
