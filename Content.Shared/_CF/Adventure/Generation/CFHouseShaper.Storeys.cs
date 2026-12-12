@@ -117,6 +117,10 @@ public static partial class CFHouseShaper
             if (s < climbs.Count)
                 PlaceStair(shape, up, climbs[s], s, stairs);
 
+            var arrived = climbs[s - 1];
+            (Vector2i Tile, Vector2i Climb)? leaving = s < climbs.Count ? climbs[s] : null;
+            CutHoles(gen, levels[s], up, arrived, leaving, random);
+
             var hung = new HashSet<Vector2i>();
             foreach (var (bounds, kindId) in levels[s].Rooms)
             {
@@ -132,6 +136,106 @@ public static partial class CFHouseShaper
                     CFRoomDresser.Dress(up, room, kind, levels[s].Doorways, hung, random, clears[s]);
             }
         }
+    }
+
+    /// <summary>
+    /// Ruins an upper floor: each inside tile may fall away at <see cref="CFHousesGenerator.FloorHoleChance"/>, unless that
+    /// would leave a room unreachable on foot from the arrival of the stair below, or cut off the stair up. Nothing
+    /// within a tile of either stair's tile or arrival is touched.
+    /// </summary>
+    private static void CutHoles(
+        CFHousesGenerator gen,
+        Building level,
+        CFSiteShape up,
+        (Vector2i Tile, Vector2i Climb) arrived,
+        (Vector2i Tile, Vector2i Climb)? leaving,
+        System.Random random)
+    {
+        if (gen.FloorHoleChance <= 0)
+            return;
+
+        var arrival = arrived.Tile + arrived.Climb;
+        var protect = new HashSet<Vector2i>(Around(arrived.Tile));
+        protect.UnionWith(Around(arrival));
+        if (leaving is { } up2)
+        {
+            protect.UnionWith(Around(up2.Tile));
+            protect.UnionWith(Around(up2.Tile + up2.Climb));
+        }
+
+        foreach (var tile in CFSiteTiles.Sorted(level.Inside))
+        {
+            if (protect.Contains(tile) || level.Doorways.Contains(tile) || !up.Floor.Contains(tile))
+                continue;
+
+            if (random.NextDouble() >= gen.FloorHoleChance)
+                continue;
+
+            if (!StillReaches(level, up, arrival, leaving?.Tile, tile))
+                continue;
+
+            up.Floor.Remove(tile);
+            up.Walkable.Remove(tile);
+            up.Tiles.Remove(tile);
+        }
+    }
+
+    /// <summary>
+    /// Whether, without <paramref name="hole"/>, all the floor and every room of the level still has a tile reached on foot from
+    /// <paramref name="arrival"/> and the stair up (if any) still has a reached tile beside it.
+    /// </summary>
+    private static bool StillReaches(Building level, CFSiteShape up, Vector2i arrival, Vector2i? stair, Vector2i hole)
+    {
+        var reached = new HashSet<Vector2i> { arrival };
+        var queue = new Queue<Vector2i>();
+        queue.Enqueue(arrival);
+        while (queue.Count > 0)
+        {
+            var at = queue.Dequeue();
+            foreach (var step in CFSiteTiles.Cardinal)
+            {
+                var next = at + step;
+                if (next != hole && (up.Walkable.Contains(next) || up.Crossable.Contains(next)) && reached.Add(next))
+                    queue.Enqueue(next);
+            }
+        }
+
+        // No pocket of floor is left stranded behind a hole, either.
+        foreach (var tile in level.Inside)
+        {
+            if (tile != hole && up.Walkable.Contains(tile) && !reached.Contains(tile))
+                return false;
+        }
+
+        foreach (var (bounds, _) in level.Rooms)
+        {
+            var any = false;
+            foreach (var tile in reached)
+            {
+                if (In(bounds, tile))
+                {
+                    any = true;
+                    break;
+                }
+            }
+
+            if (!any)
+                return false;
+        }
+
+        if (stair is { } at2)
+        {
+            var beside = false;
+            foreach (var step in CFSiteTiles.Cardinal)
+            {
+                if (reached.Contains(at2 + step))
+                    beside = true;
+            }
+
+            return beside;
+        }
+
+        return true;
     }
 
     private static void PlaceStair(CFSiteShape ground, CFSiteShape on, (Vector2i Tile, Vector2i Climb) stair, int depth, EntProtoId id)

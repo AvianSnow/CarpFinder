@@ -286,6 +286,10 @@ public sealed partial class CFHousesGenerator : CFSiteGenerator
     [DataField]
     public float BrokenFloorChance = 0.2f;
 
+    /// <summary>The share of an upper storey's floor that has fallen away, where no room is cut off by it.</summary>
+    [DataField]
+    public float FloorHoleChance = 0.06f;
+
     /// <summary>The share of roof that has fallen in. Over a gap in the wall it is far more.</summary>
     [DataField]
     public float RoofHoleChance = 0.12f;
