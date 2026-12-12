@@ -319,7 +319,7 @@ public sealed partial class CFVoidSystem : EntitySystem
     }
 
     /// <summary>Grab an Edge is a reaction. A creature that does not track reactions always has one.</summary>
-    private bool TrySpendReaction(EntityUid uid)
+    public bool TrySpendReaction(EntityUid uid)
     {
         return !HasComp<CFCombatOptionsComponent>(uid) || _conditions.TrySpendReaction(uid, CFReactions.Edge);
     }
@@ -340,7 +340,7 @@ public sealed partial class CFVoidSystem : EntitySystem
     /// The nearest floor tile within <paramref name="feet"/>, on any grid of the map, that a creature can stand on and
     /// reach with nothing in the way.
     /// </summary>
-    private EntityCoordinates? FindLedge(EntityUid uid, TransformComponent xform, float feet)
+    public EntityCoordinates? FindLedge(EntityUid uid, TransformComponent xform, float feet)
     {
         var origin = _transform.GetMapCoordinates(uid, xform);
         var range = feet / 5f;
