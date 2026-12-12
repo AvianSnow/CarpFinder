@@ -874,6 +874,7 @@ Smaller gaps found while building the earlier phases. Take them when the system 
 - [ ] Damage type fields are still strings on pets (`CFPetPrototype.Damage`). Spells and weapons use `ProtoId<CFDamageTypePrototype>` with PascalCase ids. Convert pets when companions are next touched.
 - [ ] 16 `_CF` systems subscribe in `Initialize()` instead of with `[SubscribeLocalEvent]` attributes. Convert each one when that system is next touched, not as a bulk change.
 - [ ] Attack-trait maneuvers (Shove, Disarm, Grapple, Escape) should count toward MAP.
+- [ ] MAP comes back one stage per action regained, built on 12 December 2026 at the user's request (`CFMapPenaltyTest.EachActionRegainedTakesAStageOff`), not played yet. Before, it only cleared when the pool was full. A cantrip such as Shield never added to it, before or since. Balance: attacking as fast as actions return now settles at −5 rather than −10, for monsters too, so waiting out MAP (`discipline`, 6j) is worth less. Check both in play.
 - [ ] A visible raised state. Today it is a popup and an examine line. The riot shield RSI has no raised sprite.
 - [ ] Only the spear flies point first and sticks in a target. The dagger, hatchet, light hammer and dart reach the cursor and Strike, but spin and drop. Each needs a `ThrowingAngle` to suit its sprite.
 - [ ] A spear bounces off walls, where a stock spear sticks in them.

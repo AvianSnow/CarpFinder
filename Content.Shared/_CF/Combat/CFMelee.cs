@@ -27,13 +27,16 @@ public static class CFMelee
     /// <summary>A ranged Strike cannot reach past this many range increments.</summary>
     public const int MaxRangeIncrements = 6;
 
+    /// <summary>The highest MAP stage: the third and later attacks all take it.</summary>
+    public const int MaxMapStage = 2;
+
     /// <summary>
-    /// Multiple Attack Penalty for an attack roll. <paramref name="attacksAlreadyMade"/> is how many
-    /// attack rolls this creature has made since its action pool was last full.
+    /// Multiple Attack Penalty for an attack roll. <paramref name="attacksAlreadyMade"/> is the stage: attack
+    /// rolls made since the action pool was last full, less one for each action regained since.
     /// </summary>
     public static int MapPenalty(int attacksAlreadyMade, bool agile)
     {
-        var step = Math.Clamp(attacksAlreadyMade, 0, 2);
+        var step = Math.Clamp(attacksAlreadyMade, 0, MaxMapStage);
         if (agile)
             return step == 0 ? 0 : step == 1 ? -4 : -8;
 

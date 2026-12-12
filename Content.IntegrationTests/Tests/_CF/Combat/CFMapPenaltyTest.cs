@@ -1,7 +1,11 @@
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
+using Content.Shared.Actions;
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Spells;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
@@ -30,6 +34,14 @@ public sealed class CFMapPenaltyTest : GameTest
     currentHp: 20
   - type: CFAbilityScore
   - type: CFCombatOptions
+
+- type: entity
+  parent: CFMapHero
+  id: CFMapRegenHero
+  components:
+  - type: CFActionPool
+    maxActions: 3
+    npcRegenSeconds: 1
 ";
 
     private CFDevMap _map = default!;
@@ -68,6 +80,78 @@ public sealed class CFMapPenaltyTest : GameTest
 
             Assert.That(Strikes.NextStrikeMapPenalty(Hero(1)), Is.EqualTo(-4), "Fists are agile.");
             Assert.That(Strikes.NextStrikeMapPenalty(Hero(1, "CFLongbow")), Is.EqualTo(-5), "A bow is not fists.");
+        });
+    }
+
+    /// <summary>
+    /// Attack, then a cantrip with no attack roll, then one action back: the cantrip leaves MAP alone,
+    /// and the action regained takes its stage off.
+    /// </summary>
+    [Test]
+    public async Task EachActionRegainedTakesAStageOff()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var pools = SEntMan.System<CFActionPoolSystem>();
+        var actions = SEntMan.System<SharedActionsSystem>();
+        EntityUid hero = default;
+
+        await Server.WaitAssertion(() =>
+        {
+            hero = SEntMan.SpawnAttachedTo("CFMapRegenHero", _map.Local(0, 0));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
+            Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, sword, checkActionBlocker: false));
+            Assert.That(SEntMan.System<CFCharacterFeatureSystem>().GrantSpell(hero, "Shield"));
+
+            // A Strike: one action, one stage.
+            Assert.That(pools.TrySpendActions(hero, 1));
+            pools.CountAttack(hero);
+            Assert.That(Strikes.NextStrikeMapPenalty(hero), Is.EqualTo(-5));
+
+            // Shield: one more action, and no attack roll.
+            var shield = actions.GetActions(hero)
+                .First(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == "CFShield");
+            actions.PerformAction(hero, shield, new CFSpellCastInstantEvent());
+
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            Assert.Multiple(() =>
+            {
+                Assert.That(pools.ReadyCount(hero), Is.EqualTo(1), "Shield cost an action.");
+                Assert.That(pool.MapAttacks, Is.EqualTo(1), "Shield made no attack roll.");
+                Assert.That(Strikes.NextStrikeMapPenalty(hero), Is.EqualTo(-5));
+                Assert.That(pools.MapPenalty(hero, agile: true), Is.EqualTo(-4));
+            });
+        });
+
+        // One action back, of three: not a full pool, and MAP is gone all the same.
+        await Pair.RunSeconds(1.2f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(pools.ReadyCount(hero), Is.EqualTo(2));
+                Assert.That(Strikes.NextStrikeMapPenalty(hero), Is.Zero);
+            });
+
+            // Three attacks and no actions left: one back is -5, not -10.
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            pool.Stamina = 0f;
+            pool.RegenProgress = 0f;
+            pool.MapAttacks = 3;
+        });
+
+        await Pair.RunSeconds(1.2f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(pools.ReadyCount(hero), Is.EqualTo(1));
+            Assert.That(Strikes.NextStrikeMapPenalty(hero), Is.EqualTo(-5), "The third stage is the second.");
+        });
+
+        // A second action back clears the rest, still short of a full pool.
+        await Pair.RunSeconds(1f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(pools.ReadyCount(hero), Is.EqualTo(2));
+            Assert.That(Strikes.NextStrikeMapPenalty(hero), Is.Zero);
         });
     }
 }
