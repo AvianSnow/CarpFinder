@@ -149,6 +149,52 @@ public sealed class CFVillageStoreyTest : GameTest
   encounters: [ Low, Low, Low ]
   creatures: [ Villagers ]
 
+# Upstairs and below compete for two encounters, as the real village's would with fewer: one stays on the ground, the
+# other goes below, not up.
+- type: adventureSite
+  id: CFTestCrowdedCellarVillage
+  generator: !type:CFHousesGenerator
+    buildings:
+    - name: Tavern
+      min: 1
+      max: 1
+      minWidth: 11
+      maxWidth: 13
+      minDepth: 10
+      maxDepth: 12
+      rooms: [ TavernHall, Kitchen ]
+      basementChance: 1
+      basement: Cellar
+    - name: House
+      min: 2
+      minWidth: 7
+      maxWidth: 9
+      minDepth: 9
+      maxDepth: 10
+      rooms: [ LivingRoom, Bedroom ]
+      storeys: [ 0, 1 ]
+    materials:
+    - name: Stone
+      wall: CFWallStonebrickOld
+      doors: [ CFWoodenDoor ]
+      floors: [ CFFloorStonebricks ]
+      roof: CFRoofStone
+      stairs: CFZLevelStairsStone
+      ladder: CFWoodenLadder
+    basementMaterial:
+      name: Cellar
+      wall: CFWallStonebrickOld
+      floors: [ CFFloorStonebricks ]
+      stairs: CFZLevelStairsStone
+      ladder: CFWoodenLadder
+    basementEncounters: 1
+    upperRooms: [ UpperBedroom ]
+    upperEncounters: 2
+    well: CFStoneWellBroken
+  wall: CFWallWooden
+  encounters: [ Low, Moderate ]
+  creatures: [ Villagers ]
+
 - type: entity
   parent: MobHuman
   id: CFBasementTestFaller
@@ -169,6 +215,7 @@ public sealed class CFVillageStoreyTest : GameTest
     private static readonly ProtoId<CFAdventureSitePrototype> VillageThenTooSmall = "CFTestVillageThenTooSmall";
     private static readonly ProtoId<CFAdventureSitePrototype> FlatVillage = "CFTestFlatVillage";
     private static readonly ProtoId<CFAdventureSitePrototype> CellarVillage = "CFTestCellarVillage";
+    private static readonly ProtoId<CFAdventureSitePrototype> CrowdedCellarVillage = "CFTestCrowdedCellarVillage";
     private static readonly EntProtoId BasementStairs = "CFZLevelStairsStone";
     private static readonly ResPath Ship = new("/Maps/_CF/Airships/CFTestAirship.yml");
 
@@ -440,11 +487,12 @@ public sealed class CFVillageStoreyTest : GameTest
             Vector2i TileOf(EntityUid uid) => maps.CoordinatesToTile(grid, gridComp, SEntMan.GetComponent<TransformComponent>(uid).Coordinates);
 
             var undead = SEntMan.System<CFAdventureSiteSystem>().Pool("Undead");
+            var rats = SEntMan.System<CFAdventureSiteSystem>().Pool("Rats");
             var monsters = Monsters(basement, null);
             var ids = monsters.Select(m => SEntMan.GetComponent<MetaDataComponent>(m).EntityPrototype!.ID).ToList();
-            Assert.That(ids, Has.Some.EqualTo("CFMobGiantRat"), "Giant rats wait in the cellar.");
+            Assert.That(ids.Where(id => rats.Contains(id) && !undead.Contains(id)), Is.Not.Empty, "Rats and vermin wait in the cellar.");
             Assert.That(ids.Where(id => undead.Contains(id)), Is.Not.Empty, "The undead wait in the crypt.");
-            Assert.That(ids.Where(id => id != "CFMobGiantRat" && !undead.Contains(id)), Is.Empty,
+            Assert.That(ids.Where(id => !rats.Contains(id) && !undead.Contains(id)), Is.Empty,
                 $"Nothing else waits below: {string.Join(", ", ids)}");
 
             var rings = new HashSet<Vector2i>();
@@ -460,6 +508,129 @@ public sealed class CFVillageStoreyTest : GameTest
 
             Assert.That(monsters.Select(TileOf).Where(rings.Contains), Is.Empty, "No monster waits in a stair's ring.");
             Assert.That(Monsters(planet.Map, null), Is.Not.Empty, "At least one encounter stays on the ground.");
+        });
+    }
+
+    /// <summary>
+    /// With two encounters, one stays on the ground and the other goes to the tavern's cellar, though the village has
+    /// upper rooms that ask for two: a cellar comes before an upper floor.
+    /// </summary>
+    [Test]
+    public async Task ABasementComesBeforeUpstairs()
+    {
+        var planet = await BuildVillage(site: CrowdedCellarVillage, mustRaise: false);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(planet.Network, Is.Not.Null, "The village is raised.");
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            Assert.That(levels.Keys.Any(d => d > 0), "The houses have upper floors, which ask for encounters.");
+            Assert.That(levels.ContainsKey(-1), "The tavern has its cellar.");
+            Assert.That(Monsters(levels[-1], null), Is.Not.Empty, "The tavern's cellar gets its encounter.");
+            foreach (var (depth, map) in levels.Where(kv => kv.Key > 0))
+                Assert.That(Monsters(map, null), Is.Empty, $"Nothing is left for level {depth}.");
+            Assert.That(Monsters(planet.Map, null), Is.Not.Empty, "One encounter stays on the ground.");
+        });
+    }
+
+    /// <summary>
+    /// The real village, raised, over many seeds and with hand-mapped buildings of every kind on offer: every tavern
+    /// has its cellar and every temple its crypt. A raised tavern or temple takes no prefab, which has no basement; a
+    /// flat village still does.
+    /// </summary>
+    [Test]
+    public async Task EveryRealTavernAndTempleHasABasement()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var gen = (CFHousesGenerator) SProtoMan.Index(Houses).Generator;
+            var plans = new Dictionary<string, CFBuildingPlanEntry>();
+            foreach (var planId in gen.Buildings.SelectMany(b => b.Plans).Distinct())
+            {
+                var plan = SProtoMan.Index(planId);
+                plans[planId.Id] = new CFBuildingPlanEntry(plan, SProtoMan.Index(plan.Legend));
+            }
+
+            var kinds = gen.Buildings.SelectMany(b => b.Rooms)
+                .Concat(gen.UpperRooms)
+                .Concat(gen.Buildings.Where(b => b.Basement != null).Select(b => b.Basement!.Value))
+                .Concat(plans.Values.SelectMany(e => e.Plan.RoomKinds.Values))
+                .Distinct()
+                .ToDictionary(id => id.Id, id => SProtoMan.Index(id));
+
+            // A hand-mapped building of every kind, in the sizes the real ones have.
+            var prefabs = new Dictionary<string, IReadOnlyList<Vector2i>>();
+            foreach (var type in gen.Buildings)
+            {
+                if (type.PrefabTag is { } tag)
+                    prefabs[tag] = new List<Vector2i> { new(type.MinWidth, type.MinDepth), new(type.MaxWidth, type.MaxDepth) };
+            }
+
+            var tavern = gen.Buildings.Single(b => b.Name == "Tavern");
+            var temple = gen.Buildings.Single(b => b.Name == "Temple");
+            var flatPrefabs = 0;
+            Assert.Multiple(() =>
+            {
+                for (var seed = 0; seed < 40; seed++)
+                {
+                    var shape = new CFSiteShape();
+                    var stamps = CFHouseShaper.Shape(gen, kinds, prefabs, seed, Vector2i.Zero, shape, raise: true, plans: plans);
+                    Assert.That(stamps.Where(s => s.Tag == tavern.PrefabTag || s.Tag == temple.PrefabTag), Is.Empty,
+                        $"Seed {seed}: a raised tavern or temple is not hand-mapped.");
+
+                    var under = shape.Levels.GetValueOrDefault(-1);
+                    var taverns = shape.Plans.Count(p => tavern.Plans.Any(id => id.Id == p.Id))
+                        + (shape.Rooms.Any(r => r.Kind == "TavernHall") ? 1 : 0);
+                    var temples = shape.Plans.Count(p => temple.Plans.Any(id => id.Id == p.Id))
+                        + (shape.Rooms.Any(r => r.Kind == "Nave") ? 1 : 0);
+                    Assert.That(taverns, Is.GreaterThan(0), $"Seed {seed}: the village has a tavern.");
+                    Assert.That(temples, Is.GreaterThan(0), $"Seed {seed}: the village has a temple.");
+                    Assert.That(under?.Rooms.Any(r => r.Kind == "Cellar") ?? false, $"Seed {seed}: the tavern has its cellar.");
+                    Assert.That(under?.Rooms.Any(r => r.Kind == "Crypt") ?? false, $"Seed {seed}: the temple has its crypt.");
+
+                    var flat = new CFSiteShape();
+                    flatPrefabs += CFHouseShaper.Shape(gen, kinds, prefabs, seed, Vector2i.Zero, flat, raise: false, plans: plans)
+                        .Count(s => s.Tag == tavern.PrefabTag || s.Tag == temple.PrefabTag);
+                }
+            });
+
+            Assert.That(flatPrefabs, Is.GreaterThan(0), "A flat village still takes hand-mapped taverns and temples.");
+        });
+    }
+
+    /// <summary>The real village, raised on a planet, puts an encounter in its cellars and keeps one on the ground.</summary>
+    [Test]
+    public async Task TheVillagesCellarHasItsEncounter()
+    {
+        var planet = await BuildVillage();
+
+        await Server.WaitAssertion(() =>
+        {
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            Assert.That(levels.ContainsKey(-1), "The village has a level below the ground.");
+            Assert.That(Monsters(levels[-1], null), Is.Not.Empty, "Something waits below.");
+            Assert.That(Monsters(planet.Map, null), Is.Not.Empty, "One encounter stays on the ground.");
+        });
+    }
+
+    /// <summary>
+    /// A party of level 5 is past what giant rats can make an encounter of, and the cellar still has one: from the
+    /// vermin in its pool, or else from the site's own.
+    /// </summary>
+    [Test]
+    public async Task ACellarHasCreaturesForAPartyOfLevelFive()
+    {
+        var planet = await BuildVillage(site: CellarVillage, mustRaise: false, level: 5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            var below = Monsters(levels[-1], null);
+            Assert.That(below.Count, Is.GreaterThanOrEqualTo(2), $"Both the cellar and the crypt are occupied at level 5: {below.Count} monsters.");
+            var undead = SEntMan.System<CFAdventureSiteSystem>().Pool("Undead");
+            var ids = below.Select(m => SEntMan.GetComponent<MetaDataComponent>(m).EntityPrototype!.ID).ToList();
+            Assert.That(ids.Where(id => !undead.Contains(id)), Is.Not.Empty,
+                $"Something that is not undead waits in the cellar: {string.Join(", ", ids)}");
         });
     }
 
@@ -911,11 +1082,11 @@ public sealed class CFVillageStoreyTest : GameTest
         return (stairs, crates, wrong);
     }
 
-    private async Task<CFPlanet> BuildVillage(int seed = VillageSeed, bool mustRaise = true, ProtoId<CFAdventureSitePrototype>? site = null)
+    private async Task<CFPlanet> BuildVillage(int seed = VillageSeed, bool mustRaise = true, ProtoId<CFAdventureSitePrototype>? site = null, int level = 2)
     {
         Task<CFPlanet?> job = default!;
         await Server.WaitPost(() =>
-            job = SEntMan.System<CFPlanetSystem>().Generate(SProtoMan.Index(Meadow), 2, 4, seed, site ?? Houses));
+            job = SEntMan.System<CFPlanetSystem>().Generate(SProtoMan.Index(Meadow), level, 4, seed, site ?? Houses));
         for (var i = 0; i < 600 && !job.IsCompleted; i++)
         {
             await Pair.RunTicksSync(5);

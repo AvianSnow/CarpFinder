@@ -163,7 +163,7 @@ public sealed partial class CFAdventureSiteSystem
         {
             var (room, spot) = cellars[i];
             SpawnEncounter(site, shape.Levels[BasementDepth], grids[BasementDepth], BasementDepth, room, spot, below[i],
-                RoomCreatures(room) ?? creatures, taken, partyLevel, partySize);
+                RoomCreatures(room) ?? creatures, taken, partyLevel, partySize, fallback: creatures);
         }
 
         var rooms = LevelEncounterRooms(shape);
@@ -193,14 +193,22 @@ public sealed partial class CFAdventureSiteSystem
         IReadOnlyList<EntProtoId> pool,
         Dictionary<int, HashSet<Vector2i>> taken,
         int partyLevel,
-        int partySize)
+        int partySize,
+        IReadOnlyList<EntProtoId>? fallback = null)
     {
         if (!taken.TryGetValue(depth, out var used))
             taken[depth] = used = new HashSet<Vector2i>(level.Occupied);
 
         used.Add(spot);
         var coordinates = _maps.GridTileToLocal(grid, grid.Comp, spot);
-        foreach (var creature in PlanEncounter(pool, threat, partyLevel, partySize))
+
+        // A room's own pool may hold nothing near the party's level (rats for a party of level 5): the encounter was
+        // moved there, never added, so it is then made from the site's pool rather than lost.
+        var plan = PlanEncounter(pool, threat, partyLevel, partySize);
+        if (plan.Count == 0 && fallback != null && !ReferenceEquals(fallback, pool))
+            plan = PlanEncounter(fallback, threat, partyLevel, partySize);
+
+        foreach (var creature in plan)
         {
             SpawnAtPosition(creature, coordinates);
         }
