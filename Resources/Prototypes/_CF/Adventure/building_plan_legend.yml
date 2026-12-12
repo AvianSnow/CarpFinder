@@ -1,0 +1,24 @@
+# What the furniture letters of a hand-drawn building plan (buildingPlan) stand for. The structure marks (# = + / . ^ v
+# L P and space) and the room digits are fixed in code: see CFBuildingPlans. Every letter here is furniture that is
+# already set out by the village room kinds in site_rooms.yml; one of the list is picked for each tile drawn with it.
+# P hangs one of the wall-mounted paintings on the wall's inner side.
+
+- type: buildingPlanLegend
+  id: Default
+  furniture:
+    B: [ CFWoodenBed ]
+    T: [ CFTableWooden ]
+    # Chair or pew: the catalog uses C for both. Chairs and stools in a house or tavern; a church plan whose pews
+    # should be benches can name a legend of its own.
+    C: [ CFChairWooden, CFStoolWooden ]
+    S: [ CFBookshelfWoodenFilled, CFBookshelfWooden, CFWoodenCabinet, CFWoodenCloset ]
+    H: [ CFFurnace ]
+    # Altar or podium: the angel statues the nave already uses as its altar.
+    A: [ CFStatueAngelMarble, CFStatueAngelLimestone ]
+    "~": [ CFBarrelWater ]
+    "*": [ CFCandelabraIgnited ]
+  painting:
+  - CFWallmountPaintingSkull
+  - CFWallmountPaintingCandle
+  - CFWallmountPaintingWoman
+  - CFWallmountPaintingSaint
