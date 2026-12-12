@@ -11,6 +11,8 @@ using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.Gravity;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Maps;
 using Content.Shared.Wall;
 using Robust.Shared.EntitySerialization.Systems;
@@ -112,6 +114,59 @@ public sealed class CFVillageStoreyTest : GameTest
             var topGrid = GridsOn(top)[0];
             Assert.That(TileNames(topGrid).Any(RoofTiles.Contains), "The top level is a roof.");
             Assert.That(Ramps(top), Is.Not.Empty, "The roof has ramps.");
+        });
+    }
+
+    /// <summary>
+    /// An upper floor roofs the ground under it, so a raised house's ground floor is dark and dry, and a pitched roof
+    /// roofs the storey under it. Open ground stays open.
+    /// </summary>
+    [Test]
+    public async Task UpperFloorsRoofTheLevelsBelow()
+    {
+        var planet = await BuildVillage();
+
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var roofs = SEntMan.System<SharedRoofSystem>();
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            var ground = SEntMan.GetComponent<MapGridComponent>(planet.Map);
+            var groundRoof = SEntMan.GetComponent<RoofComponent>(planet.Map);
+
+            var first = GridsOn(levels[1])[0];
+            var firstComp = SEntMan.GetComponent<MapGridComponent>(first);
+            var open = new List<Vector2i>();
+            foreach (var tile in maps.GetAllTiles(first, firstComp))
+            {
+                if (!roofs.IsRooved((planet.Map, ground, groundRoof), tile.GridIndices))
+                    open.Add(tile.GridIndices);
+            }
+
+            Assert.That(open, Is.Empty, $"The ground under the first storey is roofed: {string.Join(", ", open.Take(5))}");
+            Assert.That(roofs.IsRooved((planet.Map, ground, groundRoof), Vector2i.Zero), Is.False,
+                "The landing pad, out in the open, is not.");
+
+            var topDepth = levels.Keys.Max();
+            var top = GridsOn(levels[topDepth])[0];
+            var below = GridsOn(levels[topDepth - 1])[0];
+            var belowComp = SEntMan.GetComponent<MapGridComponent>(below);
+            var belowRoof = SEntMan.GetComponent<RoofComponent>(below);
+            var tiles = Server.ResolveDependency<ITileDefinitionManager>();
+            var under = new List<Vector2i>();
+            var roofTiles = 0;
+            foreach (var tile in maps.GetAllTiles(top, SEntMan.GetComponent<MapGridComponent>(top)))
+            {
+                if (!RoofTiles.Contains(tiles[tile.Tile.TypeId].ID))
+                    continue;
+
+                roofTiles++;
+                if (!roofs.IsRooved((below, belowComp, belowRoof), tile.GridIndices))
+                    under.Add(tile.GridIndices);
+            }
+
+            Assert.That(roofTiles, Is.GreaterThan(0), "The top level has a pitched roof.");
+            Assert.That(under, Is.Empty, $"The storey under the pitched roof is roofed: {string.Join(", ", under.Take(5))}");
         });
     }
 
