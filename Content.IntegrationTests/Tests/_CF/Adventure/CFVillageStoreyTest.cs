@@ -64,6 +64,37 @@ public sealed class CFVillageStoreyTest : GameTest
   wall: CFWallStone
   encounters: [ Low ]
   creatures: [ Vermin ]
+
+# A village whose houses never rise: its only upper level is their pitched roofs, with no room on it.
+- type: adventureSite
+  id: CFTestFlatVillage
+  generator: !type:CFHousesGenerator
+    buildings:
+    - name: House
+      minWidth: 7
+      maxWidth: 10
+      minDepth: 9
+      maxDepth: 11
+      rooms: [ LivingRoom, Bedroom ]
+    materials:
+    - name: Wood
+      wall: CFWallWooden
+      window: CFWindowWooden
+      brokenWindow: CFWindowWoodenBroken
+      doors: [ CFWoodenDoor ]
+      floors: [ CFFloorOakWoodPlanks ]
+      roof: CFRoofWooden
+      stairs: CFZLevelStairsWooden
+      roofTile: CFRoofRed
+      roofRamp: CFZLevelStairsRoofRed
+      roofRampCorner: CFZLevelStairsRoofRedCorner
+      roofRampInnerCorner: CFZLevelStairsRoofRedCornerInner
+    upperRooms: [ UpperBedroom ]
+    upperEncounters: 2
+    well: CFStoneWellBroken
+  wall: CFWallWooden
+  encounters: [ Low, Low, Moderate ]
+  creatures: [ Villagers ]
 ";
 
     private static readonly ProtoId<CFPlanetSitePrototype> Meadow = "Meadow";
@@ -71,6 +102,7 @@ public sealed class CFVillageStoreyTest : GameTest
     private static readonly ProtoId<CFAdventureSitePrototype> Mega = "MegaDungeon";
     private static readonly ProtoId<CFAdventureSitePrototype> SkyRuinVillage = "SkyRuinVillage";
     private static readonly ProtoId<CFAdventureSitePrototype> VillageThenTooSmall = "CFTestVillageThenTooSmall";
+    private static readonly ProtoId<CFAdventureSitePrototype> FlatVillage = "CFTestFlatVillage";
     private static readonly ResPath Ship = new("/Maps/_CF/Airships/CFTestAirship.yml");
 
     /// <summary>
@@ -199,6 +231,46 @@ public sealed class CFVillageStoreyTest : GameTest
 
             Assert.That(roofTiles, Is.GreaterThan(0), "The top level has a pitched roof.");
             Assert.That(under, Is.Empty, $"The storey under the pitched roof is roofed: {string.Join(", ", under.Take(5))}");
+        });
+    }
+
+    /// <summary>
+    /// A village whose houses all keep one storey still gets their pitched roofs, on a level of roofs alone. It has no
+    /// room, so every monster waits on the ground, and the ground under each roof is roofed.
+    /// </summary>
+    [Test]
+    public async Task OneStoreyHousesGetAPitchedRoofLevel()
+    {
+        var planet = await BuildVillage(site: FlatVillage);
+        await Pair.RunTicksSync(60);
+
+        await Server.WaitAssertion(() =>
+        {
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels;
+            Assert.That(levels.Keys.OrderBy(d => d), Is.EqualTo(new[] { 0, 1 }), "The ground and a level of roofs.");
+
+            var roofLevel = levels[1];
+            var grid = GridsOn(roofLevel)[0];
+            var names = TileNames(grid).ToList();
+            Assert.That(names, Is.Not.Empty, "The roof level has floor.");
+            Assert.That(names, Is.All.Matches<string>(RoofTiles.Contains), "It is all roof.");
+            Assert.That(Ramps(roofLevel), Is.Not.Empty, "The roofs have ramps.");
+
+            Assert.That(Monsters(roofLevel, null), Is.Empty, "Nothing waits on the roofs.");
+            Assert.That(Monsters(planet.Map, null), Is.Not.Empty, "The monsters wait on the ground.");
+
+            var maps = SEntMan.System<SharedMapSystem>();
+            var roofs = SEntMan.System<SharedRoofSystem>();
+            var ground = SEntMan.GetComponent<MapGridComponent>(planet.Map);
+            var groundRoof = SEntMan.GetComponent<RoofComponent>(planet.Map);
+            var open = new List<Vector2i>();
+            foreach (var tile in maps.GetAllTiles(grid, SEntMan.GetComponent<MapGridComponent>(grid)))
+            {
+                if (!roofs.IsRooved((planet.Map, ground, groundRoof), tile.GridIndices))
+                    open.Add(tile.GridIndices);
+            }
+
+            Assert.That(open, Is.Empty, $"The ground under each roof is roofed: {string.Join(", ", open.Take(5))}");
         });
     }
 
@@ -620,11 +692,11 @@ public sealed class CFVillageStoreyTest : GameTest
         return (stairs, crates, wrong);
     }
 
-    private async Task<CFPlanet> BuildVillage(int seed = VillageSeed, bool mustRaise = true)
+    private async Task<CFPlanet> BuildVillage(int seed = VillageSeed, bool mustRaise = true, ProtoId<CFAdventureSitePrototype>? site = null)
     {
         Task<CFPlanet?> job = default!;
         await Server.WaitPost(() =>
-            job = SEntMan.System<CFPlanetSystem>().Generate(SProtoMan.Index(Meadow), 2, 4, seed, Houses));
+            job = SEntMan.System<CFPlanetSystem>().Generate(SProtoMan.Index(Meadow), 2, 4, seed, site ?? Houses));
         for (var i = 0; i < 600 && !job.IsCompleted; i++)
         {
             await Pair.RunTicksSync(5);
