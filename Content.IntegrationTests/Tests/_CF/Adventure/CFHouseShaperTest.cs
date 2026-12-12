@@ -295,6 +295,135 @@ public sealed class CFHouseShaperTest
         });
     }
 
+    private static CFSiteShape BuildRuined(int seed)
+    {
+        var gen = RaisedGenerator();
+        gen.FloorHoleChance = 0.3f;
+        var shape = new CFSiteShape();
+        CFHouseShaper.Shape(gen, Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true);
+        return shape;
+    }
+
+    private static HashSet<Vector2i> Reached(CFSiteShape level, Vector2i from)
+    {
+        var open = new HashSet<Vector2i>(level.Walkable);
+        open.UnionWith(level.Crossable);
+        var reached = new HashSet<Vector2i> { from };
+        var queue = new Queue<Vector2i>();
+        queue.Enqueue(from);
+        while (queue.Count > 0)
+        {
+            var at = queue.Dequeue();
+            foreach (var step in CFSiteTiles.Cardinal)
+            {
+                if (open.Contains(at + step) && reached.Add(at + step))
+                    queue.Enqueue(at + step);
+            }
+        }
+
+        return reached;
+    }
+
+    [Test]
+    public void UpperFloorsHaveHoles()
+    {
+        var holes = 0;
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var shape = BuildRuined(seed);
+            foreach (var stair in shape.Stairs)
+            {
+                var level = Level(shape, stair.Depth + 1);
+                var arrival = stair.Tile + stair.Climb;
+                var box = Footprint(level, arrival);
+                var walls = Walls(level);
+                var stairHoles = shape.Stairs.Where(s => s.Depth == stair.Depth).Select(s => s.Tile).ToHashSet();
+                for (var x = box.Left; x < box.Right; x++)
+                {
+                    for (var y = box.Bottom; y < box.Top; y++)
+                    {
+                        var tile = new Vector2i(x, y);
+                        if (!level.Floor.Contains(tile) && !walls.Contains(tile) && !stairHoles.Contains(tile))
+                            holes++;
+                    }
+                }
+            }
+        }
+
+        Assert.That(holes, Is.GreaterThan(0), "Some upper floor has a hole in it.");
+    }
+
+    [Test]
+    public void HolesNeverCutARoomOff([Range(0, 19)] int seed)
+    {
+        var shape = BuildRuined(seed);
+        Assert.Multiple(() =>
+        {
+            foreach (var stair in shape.Stairs)
+            {
+                var depth = stair.Depth + 1;
+                var level = shape.Upper[depth];
+                var arrival = stair.Tile + stair.Climb;
+                var box = Footprint(level, arrival);
+                var reached = Reached(level, arrival);
+
+                foreach (var room in level.Rooms.Where(r => Inside(box, r.Centre)))
+                {
+                    Assert.That(reached.Any(room.Contains), $"The room at {room.Bounds} on level {depth} can be walked to.");
+                }
+
+                foreach (var next in shape.Stairs.Where(s => s.Depth == depth && Inside(box, s.Tile)))
+                {
+                    Assert.That(CFSiteTiles.Cardinal.Any(step => reached.Contains(next.Tile + step)),
+                        $"The stair at {next.Tile} on level {depth} can be walked up to.");
+                }
+            }
+        });
+    }
+
+    [Test]
+    public void NoHoleUnderFurnitureOrByTheStairs([Range(0, 19)] int seed)
+    {
+        var shape = BuildRuined(seed);
+        Assert.Multiple(() =>
+        {
+            foreach (var (depth, level) in shape.Upper)
+            {
+                var walls = Walls(level);
+                foreach (var entity in level.Entities.Where(e => !walls.Contains(e.Tile)))
+                {
+                    Assert.That(level.Floor.Contains(entity.Tile), $"{entity.Id} at {entity.Tile} on level {depth} stands on floor.");
+                }
+            }
+
+            foreach (var stair in shape.Stairs)
+            {
+                var arrival = stair.Tile + stair.Climb;
+                for (var depth = Math.Max(1, stair.Depth); depth <= stair.Depth + 1; depth++)
+                {
+                    var level = Level(shape, depth);
+                    var walls = Walls(level);
+                    var box = Footprint(level, depth == stair.Depth + 1 ? arrival : stair.Tile);
+                    var holes = shape.Stairs.Where(s => s.Depth == depth - 1).Select(s => s.Tile).ToHashSet();
+                    foreach (var centre in new[] { stair.Tile, arrival })
+                    {
+                        for (var dx = -1; dx <= 1; dx++)
+                        {
+                            for (var dy = -1; dy <= 1; dy++)
+                            {
+                                var tile = centre + new Vector2i(dx, dy);
+                                if (!Inside(box, tile) || walls.Contains(tile) || holes.Contains(tile))
+                                    continue;
+
+                                Assert.That(level.Floor.Contains(tile), $"No hole at {tile} on level {depth}, beside the stair at {stair.Tile}.");
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
     private static CFSiteShape Build(int seed)
     {
         var shape = new CFSiteShape();
