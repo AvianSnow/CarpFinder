@@ -8,11 +8,14 @@
   id: Undead
   traits: [ Undead ]
 
-# What lives in a village's cellars, among the barrels.
+# What lives in a village's cellars, among the barrels: rats, and the vermin of the damp, so a party of any level
+# finds something there.
 - type: creaturePool
   id: Rats
+  includes: [ Vermin ]
   creatures:
   - CFMobGiantRat
+  - CFMobGiantBat
 
 # Small things that live in dark, damp places.
 - type: creaturePool

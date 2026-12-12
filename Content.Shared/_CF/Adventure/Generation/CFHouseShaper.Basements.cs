@@ -134,6 +134,11 @@ public static partial class CFHouseShaper
         var ladders = stairs.Count == 0 && material.Ladder != null
             ? CellarLadderSpots(building, cellar)
             : new List<(Vector2i Tile, Vector2i Climb)>();
+
+        // A building that always has a basement (a tavern, a temple) still gets one where even the ladder's sides on
+        // the ground floor are taken: then only its hole and the floor stepped off onto must be plain.
+        if (stairs.Count == 0 && ladders.Count == 0 && material.Ladder != null && building.Type.BasementChance >= 1f)
+            ladders = CellarLadderSpots(building, cellar, narrow: true);
         if (stairs.Count == 0 && ladders.Count == 0)
             return;
 
@@ -297,9 +302,12 @@ public static partial class CFHouseShaper
     /// Where a wall ladder up from a cellar can go, where no stair fits: a tile of the cellar with cellar before it, at
     /// its sides and at its facing, where a pillar of wall is set to hang it on, so long as the pillar cuts no part of
     /// the cellar off. On the ground floor its hole, and the tile over the pillar the climber steps off onto with the two
-    /// at its sides, are plain room floor.
+    /// at its sides, are plain room floor; when <paramref name="narrow"/>, the hole and the tile stepped off onto alone.
     /// </summary>
-    private static List<(Vector2i Tile, Vector2i Climb)> CellarLadderSpots(Building building, HashSet<Vector2i> cellar)
+    private static List<(Vector2i Tile, Vector2i Climb)> CellarLadderSpots(
+        Building building,
+        HashSet<Vector2i> cellar,
+        bool narrow = false)
     {
         var blocked = GroundBlocked(building);
         var spots = new List<(Vector2i Tile, Vector2i Climb)>();
@@ -310,7 +318,7 @@ public static partial class CFHouseShaper
                 var side = new Vector2i(facing.Y, -facing.X);
                 var pillar = tile + facing;
                 var below = new[] { tile, tile - facing, tile + side, tile - side, pillar };
-                var above = new[] { tile, pillar, pillar + side, pillar - side };
+                var above = narrow ? new[] { tile, pillar } : new[] { tile, pillar, pillar + side, pillar - side };
                 if (!below.All(cellar.Contains) || !above.All(t => PlainGround(building, blocked, t)))
                     continue;
 

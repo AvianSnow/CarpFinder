@@ -270,21 +270,23 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         if (site.Roofed && shape.WallIn)
             Roof(grid, shape);
 
-        // Some of the encounters wait upstairs, as many as the generator asks and there are upper rooms for, taken
-        // off the end of the list so the hardest go up, and then some below, in the basements, the next from the end.
-        // They are moved, never added. At least one always stays on the ground, so a stage with a single encounter
-        // keeps it there. The XP budget is the same.
+        // Some of the encounters wait below, in the basements, as many as the generator asks and there are cellars for,
+        // and then some upstairs from what is left: a tavern's cellar or a church's crypt is never left empty for an
+        // upper floor. Both are taken off the end of the list, the hardest first. They are moved, never added. At
+        // least one always stays on the ground, so a stage with a single encounter keeps it there. The XP budget is
+        // the same.
         var threats = encounters ?? site.Encounters;
         var upstairs = new List<CFThreat>();
         var below = new List<CFThreat>();
         var raised = upperLevels && shape.Levels.Count > 0;
         if (raised && site.Generator is CFHousesGenerator houses)
         {
-            var up = Math.Min(Math.Min(houses.UpperEncounters, LevelEncounterRooms(shape).Count), Math.Max(0, threats.Count - 1));
             var down = Math.Min(Math.Min(houses.BasementEncounters, BasementEncounterRooms(shape).Count),
-                Math.Max(0, threats.Count - 1 - up));
-            upstairs.AddRange(threats.Skip(threats.Count - up));
-            below.AddRange(threats.Skip(threats.Count - up - down).Take(down));
+                Math.Max(0, threats.Count - 1));
+            var up = Math.Min(Math.Min(houses.UpperEncounters, LevelEncounterRooms(shape).Count),
+                Math.Max(0, threats.Count - 1 - down));
+            below.AddRange(threats.Skip(threats.Count - down));
+            upstairs.AddRange(threats.Skip(threats.Count - down - up).Take(up));
             threats = threats.Take(threats.Count - up - down).ToList();
         }
 

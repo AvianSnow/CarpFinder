@@ -526,10 +526,13 @@ public static partial class CFHouseShaper
         PlanBook book,
         System.Random random)
     {
-        // A hand-mapped building of this type, now and then, if one fits what is left of the row.
+        // A hand-mapped building of this type, now and then, if one fits what is left of the row. Not in a raised
+        // village for a type that always has a basement (a tavern, a temple): a prefab has none, so it takes a plan or
+        // the generated layout instead. A flat village or a sky ruin draws as it always did.
         string? prefabTag = null;
         var prefabIndex = -1;
-        if (type.PrefabTag is { } tag && prefabs.TryGetValue(tag, out var sizes) && sizes.Count > 0
+        var needsBasement = book.Raise && type.BasementChance >= 1f;
+        if (!needsBasement && type.PrefabTag is { } tag && prefabs.TryGetValue(tag, out var sizes) && sizes.Count > 0
             && random.NextDouble() < type.PrefabChance)
         {
             var fitting = new List<int>();
