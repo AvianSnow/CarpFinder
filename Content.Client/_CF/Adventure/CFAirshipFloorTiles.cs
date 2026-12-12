@@ -71,4 +71,20 @@ public static class CFAirshipFloorTiles
             }
         }
     }
+
+    /// <summary>
+    /// How far an edge piece's image is turned as it is drawn. Every edge image is drawn facing south (south-east for a
+    /// corner), and the engine turns it into place as it loads the tile atlas (<c>ClydeTileDefinitionManager</c>);
+    /// counterclockwise, as the world is seen.
+    /// </summary>
+    public static Angle EdgeRotation(Direction direction)
+    {
+        return direction switch
+        {
+            Direction.East or Direction.NorthEast => new Angle(MathF.PI / 2f),
+            Direction.North or Direction.NorthWest => new Angle(MathF.PI),
+            Direction.West or Direction.SouthWest => new Angle(MathF.PI * 1.5f),
+            _ => Angle.Zero,
+        };
+    }
 }

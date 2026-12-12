@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Content.Client.CF.Adventure;
@@ -86,5 +87,20 @@ public sealed class CFAirshipFloorTilesTest
         });
 
         Assert.That(pieces.Any(p => p.Cell == Vector2i.Zero || p.Cell == new Vector2i(1, 0)), Is.False);
+    }
+
+    [TestCase(Direction.South, 0f)]
+    [TestCase(Direction.SouthEast, 0f)]
+    [TestCase(Direction.East, 0.5f)]
+    [TestCase(Direction.NorthEast, 0.5f)]
+    [TestCase(Direction.North, 1f)]
+    [TestCase(Direction.NorthWest, 1f)]
+    [TestCase(Direction.West, 1.5f)]
+    [TestCase(Direction.SouthWest, 1.5f)]
+    public void EachEdgePieceIsTurnedAsTheEngineTurnsIt(Direction direction, float halfTurns)
+    {
+        // The engine keeps every edge image drawn facing south (south-east for a corner) and turns it into place as
+        // it loads the tile atlas (ClydeTileDefinitionManager), counterclockwise as the world is seen.
+        Assert.That(CFAirshipFloorTiles.EdgeRotation(direction).Theta, Is.EqualTo(halfTurns * MathF.PI).Within(0.0001));
     }
 }

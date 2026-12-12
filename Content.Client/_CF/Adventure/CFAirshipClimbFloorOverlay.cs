@@ -98,7 +98,9 @@ public sealed partial class CFAirshipClimbFloorOverlay : Overlay
                 if (!_tiles[piece.TileType].EdgeSprites.TryGetValue(piece.Direction, out var edge))
                     continue;
 
-                handle.DrawTextureRect(_cache.GetTexture(edge), Quad(piece.Cell, size));
+                var quad = Quad(piece.Cell, size);
+                var turned = new Box2Rotated(quad, CFAirshipFloorTiles.EdgeRotation(piece.Direction), quad.Center);
+                handle.DrawTextureRect(_cache.GetTexture(edge), turned);
             }
         }
 
