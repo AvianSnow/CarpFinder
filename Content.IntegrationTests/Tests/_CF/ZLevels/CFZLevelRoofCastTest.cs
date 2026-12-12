@@ -144,6 +144,35 @@ public sealed class CFZLevelRoofCastTest : GameTest
         });
     }
 
+    /// <summary>
+    /// A level taken out of its network keeps nothing the levels above cast on it, and keeps a roof its own site laid.
+    /// </summary>
+    [Test]
+    public async Task ALevelLeavingTheNetworkLosesItsCastRoofs()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var low = Maps.CreateMap(out var lowId);
+            var high = Maps.CreateMap(out var highId);
+            var below = LevelGrid(lowId);
+            var cast = Vector2i.Zero;
+            var own = new Vector2i(2, 0);
+            Maps.SetTile(below, cast, Plating);
+            Maps.SetTile(below, own, Plating);
+            Roofs.SetRoof((below, below.Comp, SEntMan.EnsureComponent<RoofComponent>(below)), own, true);
+
+            var network = Combine(low, high);
+            var above = LevelGrid(highId);
+            Maps.SetTile(above, cast, Plating);
+            Maps.SetTile(above, own, Plating);
+            Assert.That(Rooved(below, cast), "The floor above roofs the tile below it.");
+
+            Assert.That(Levels.TryRemoveMapsFromNetwork(network, new[] { low }));
+            Assert.That(Rooved(below, cast), Is.False, "A level that leaves the network loses the roof cast on it.");
+            Assert.That(Rooved(below, own), "The roof its own site laid stays.");
+        });
+    }
+
     /// <summary>The cast record is saved with its grid, so a saved level can still take its cast roofs back.</summary>
     [Test]
     public async Task TheCastRecordIsSaved()

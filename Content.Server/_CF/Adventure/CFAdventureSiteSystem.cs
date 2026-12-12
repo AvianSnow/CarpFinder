@@ -1080,7 +1080,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
     /// <summary>
     /// <paramref name="tile"/>, or if the shaper keeps it clear (the ring round a stair) the nearest free walkable tile
-    /// that it does not, inside <paramref name="room"/> when the room has one. The core goes there.
+    /// that it does not: inside <paramref name="room"/> when the room has one, else inside any room of the site, so the
+    /// core stays indoors, and only then anywhere. The core goes there.
     /// </summary>
     private static Vector2i OffKeepClear(CFSiteShape shape, HashSet<Vector2i> walkable, Vector2i tile, CFSiteRoom? room)
     {
@@ -1097,6 +1098,10 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             if (inRoom.Count > 0)
                 return Nearest(inRoom, tile);
         }
+
+        var inAnyRoom = free.Where(t => shape.Rooms.Any(r => r.Contains(t))).ToHashSet();
+        if (inAnyRoom.Count > 0)
+            return Nearest(inAnyRoom, tile);
 
         return Nearest(free, tile);
     }

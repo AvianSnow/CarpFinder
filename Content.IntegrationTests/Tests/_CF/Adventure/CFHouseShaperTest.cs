@@ -238,6 +238,9 @@ public sealed class CFHouseShaperTest
         });
     }
 
+    /// <summary>
+    /// Nothing stands in the ring round a stair on its own storey, nor round the hole and the arrival above it.
+    /// </summary>
     [Test]
     public void NothingStandsBesideTheStairHole([Range(0, 19)] int seed)
     {
@@ -251,11 +254,12 @@ public sealed class CFHouseShaperTest
                 {
                     var level = Level(shape, depth);
                     var walls = Walls(level);
+                    var centres = depth == stair.Depth ? new[] { stair.Tile } : new[] { stair.Tile, arrival };
                     for (var dx = -1; dx <= 1; dx++)
                     {
                         for (var dy = -1; dy <= 1; dy++)
                         {
-                            foreach (var centre in new[] { stair.Tile, arrival })
+                            foreach (var centre in centres)
                             {
                                 var tile = centre + new Vector2i(dx, dy);
                                 if (tile == stair.Tile && depth == stair.Depth)
@@ -393,15 +397,29 @@ public sealed class CFHouseShaperTest
 
     /// <summary>
     /// The tile just inside a doorway cut for a balcony or a bridge is left empty when the rooms are furnished, rather
-    /// than cleared after.
+    /// than cleared after; and nothing a room kind set out was taken away afterwards to make room for a stair or a
+    /// doorway: on every level every chair still has the table it was set beside. The shaper before the three passes
+    /// (e5d0538ad5) furnished first and then cleared round each stair, which left seed 13 a chair with no table.
     /// </summary>
     [Test]
-    public void NothingWasDeletedToMakeRoom([Range(0, 19)] int seed)
+    public void NothingWasDeletedToMakeRoom([Range(0, 59)] int seed)
     {
         var shape = BuildRaised(seed);
         var boxes = Buildings(shape);
+        var levels = new List<CFSiteShape> { shape };
+        levels.AddRange(shape.Upper.Values);
         Assert.Multiple(() =>
         {
+            foreach (var level in levels)
+            {
+                var tables = TilesOf(level, Table);
+                foreach (var chair in TilesOf(level, Chair))
+                {
+                    Assert.That(CFSiteTiles.Cardinal.Any(step => tables.Contains(chair + step)),
+                        $"Seed {seed}: the chair at {chair} still has its table beside it.");
+                }
+            }
+
             foreach (var (depth, tiles) in shape.Balconies.Concat(shape.Bridges))
             {
                 var level = shape.Upper[depth];
@@ -415,7 +433,8 @@ public sealed class CFHouseShaperTest
                             continue;
 
                         var inside = doorway + step;
-                        Assert.That(level.Walkable.Contains(inside), $"Seed {seed}: {inside} inside the doorway at {doorway} on depth {depth} is walkable.");
+                        Assert.That(level.Walkable.Contains(inside),
+                            $"Seed {seed}: {inside} inside the doorway at {doorway} ({level.Tiles.GetValueOrDefault(doorway).Id}) on depth {depth} is walkable.");
                         Assert.That(level.Entities.Where(e => e.Tile == inside).Select(e => e.Id), Is.Empty,
                             $"Seed {seed}: {inside} inside the doorway at {doorway} on depth {depth} is empty.");
                     }
@@ -424,22 +443,82 @@ public sealed class CFHouseShaperTest
         });
     }
 
+    /// <summary>
+    /// The footprint of every building on a level, with exclusive right and top, from the level's rooms. The rooms of one
+    /// building lie a single inner wall apart, and the rooms of two buildings at least two walls apart, as each footprint
+    /// has its own wall ring, so two touching buildings never merge. The footprint is the group's rooms grown by the ring.
+    /// </summary>
+    private static List<Box2i> RoomFootprints(CFSiteShape level)
+    {
+        var bounds = level.Rooms.Select(r => r.Bounds).ToList();
+        var group = Enumerable.Range(0, bounds.Count).ToArray();
+        int Find(int i) => group[i] == i ? i : group[i] = Find(group[i]);
+        for (var i = 0; i < bounds.Count; i++)
+        {
+            for (var j = i + 1; j < bounds.Count; j++)
+            {
+                var a = bounds[i];
+                var b = bounds[j];
+                var dx = Math.Max(0, Math.Max(b.Left - a.Right, a.Left - b.Right));
+                var dy = Math.Max(0, Math.Max(b.Bottom - a.Top, a.Bottom - b.Top));
+                if (Math.Max(dx, dy) <= 1)
+                    group[Find(i)] = Find(j);
+            }
+        }
+
+        var boxes = new List<Box2i>();
+        foreach (var members in Enumerable.Range(0, bounds.Count).GroupBy(Find))
+        {
+            boxes.Add(new Box2i(
+                members.Min(i => bounds[i].Left) - 1,
+                members.Min(i => bounds[i].Bottom) - 1,
+                members.Max(i => bounds[i].Right) + 1,
+                members.Max(i => bounds[i].Top) + 1));
+        }
+
+        return boxes;
+    }
+
+    /// <summary>Whether a tile is on the wall ring of a footprint with exclusive right and top.</summary>
+    private static bool OnRing(Box2i box, Vector2i tile)
+    {
+        return Inside(box, tile)
+            && (tile.X == box.Left || tile.X == box.Right - 1 || tile.Y == box.Bottom || tile.Y == box.Top - 1);
+    }
+
     /// <summary>A building on the ground: its floor tiles, walls included, how many storeys it has, and its fallen walls.</summary>
     private sealed record GroundBuilding(HashSet<Vector2i> Tiles, int Storeys, HashSet<Vector2i> Gaps);
 
     /// <summary>
-    /// Every building of the village, found from the ground floor. Its storeys are the ground and each level above that
-    /// has floor other than roof over it, and a gap is a tile of its outer ring with no wall, window or door on it.
+    /// Every building of the village, found from its ground rooms. The rooms of one building lie a single inner wall
+    /// apart, and the rooms of two buildings at least two walls apart, as each footprint has its own wall ring, so
+    /// rooms are grouped by that and two touching buildings never merge. The footprint is the group's rooms grown by
+    /// its wall ring. Its storeys are the ground and each level above that has floor other than roof over it, and a gap
+    /// is a tile of the footprint in no room and with no wall, window or door on it.
     /// </summary>
     private static List<GroundBuilding> GroundBuildings(CFSiteShape shape)
     {
-        var floor = shape.Tiles.Where(t => t.Value == "TestFloor").Select(t => t.Key).ToHashSet();
         var rooms = RoomTiles(shape);
         var built = shape.Entities.Where(e => e.Id == Wall || e.Id == Frame || e.Id == Window || e.Id == Door)
             .Select(e => e.Tile).ToHashSet();
 
+        var footprints = new List<HashSet<Vector2i>>();
+        foreach (var box in RoomFootprints(shape))
+        {
+            var tiles = new HashSet<Vector2i>();
+            for (var x = box.Left; x < box.Right; x++)
+            {
+                for (var y = box.Bottom; y < box.Top; y++)
+                {
+                    tiles.Add(new Vector2i(x, y));
+                }
+            }
+
+            footprints.Add(tiles);
+        }
+
         var result = new List<GroundBuilding>();
-        foreach (var tiles in CFSiteTiles.Parts(floor))
+        foreach (var tiles in footprints)
         {
             var storeys = 1;
             foreach (var level in shape.Upper.Values)
@@ -455,7 +534,13 @@ public sealed class CFHouseShaperTest
         return result;
     }
 
-    /// <summary>Every building, one storey or three, has the pitched roof on the level above its top storey.</summary>
+    /// <summary>
+    /// Every building, one storey or three, has the pitched roof on the level above its top storey, over at least half
+    /// its footprint. A roof tile is lost at <c>RoofHoleChance</c> (0.12) away from a fallen wall and at 0.6 within a
+    /// tile of one; with this village's <c>GapChance</c> of 0.1 a footprint keeps about four fifths of its roof, and
+    /// even a house whose every straight wall tile fell would keep over a third, so half is never broken by chance
+    /// over these seeds while a roof laid over only a corner, or none, fails.
+    /// </summary>
     [Test]
     public void EveryBuildingHasAPitchedRoofAbove([Range(0, 19)] int seed)
     {
@@ -467,11 +552,27 @@ public sealed class CFHouseShaperTest
             foreach (var building in buildings)
             {
                 var box = CFSiteTiles.Bounds(building.Tiles);
-                Assert.That(shape.Upper.TryGetValue(building.Storeys, out var roof)
-                        && building.Tiles.Any(t => roof.Tiles.GetValueOrDefault(t).Id == RoofFloor),
-                    $"The building at {box.Min}..{box.Max} of {building.Storeys} storeys has a pitched roof above it.");
+                var roofed = shape.Upper.TryGetValue(building.Storeys, out var roof)
+                    ? building.Tiles.Count(t => roof.Tiles.GetValueOrDefault(t).Id == RoofFloor)
+                    : 0;
+                Assert.That(roofed * 2, Is.GreaterThanOrEqualTo(building.Tiles.Count),
+                    $"The building at {box.Min}..{box.Max} of {building.Storeys} storeys has a pitched roof over half of it ({roofed}/{building.Tiles.Count}).");
             }
         });
+    }
+
+    /// <summary>Two buildings whose footprints touch are found as two, each with its own footprint.</summary>
+    [Test]
+    public void TouchingBuildingsAreFoundApart()
+    {
+        var shape = new CFSiteShape();
+        // Two 5 by 5 footprints side by side, walls touching: rooms (1..4, 1..4) and (6..9, 1..4), exclusive.
+        shape.Rooms.Add(new CFSiteRoom(new Box2i(1, 1, 4, 4)));
+        shape.Rooms.Add(new CFSiteRoom(new Box2i(6, 1, 9, 4)));
+        var found = GroundBuildings(shape);
+        Assert.That(found, Has.Count.EqualTo(2));
+        Assert.That(found.Select(b => b.Tiles.Count), Is.All.EqualTo(25));
+        Assert.That(found[0].Tiles.Overlaps(found[1].Tiles), Is.False);
     }
 
     /// <summary>A building with a pitched roof has no flat roof on its ground tiles as well.</summary>
@@ -1204,10 +1305,14 @@ public sealed class CFHouseShaperTest
         return InBox(box, tile) && (tile.X == box.Left || tile.X == box.Right || tile.Y == box.Bottom || tile.Y == box.Top);
     }
 
-    /// <summary>A doorway in the outer wall of a building on a level: floor on the box's edge with no wall on it.</summary>
+    /// <summary>
+    /// A doorway in the outer wall of a building on a level: floor on the box's edge with no wall on it. The boxes come
+    /// from every level, so a pitched roof's tile over a lower building's edge is not one.
+    /// </summary>
     private static bool IsDoorway(CFSiteShape level, List<Box2i> boxes, Vector2i tile)
     {
         return level.Floor.Contains(tile)
+            && level.Tiles.GetValueOrDefault(tile).Id != RoofFloor
             && boxes.Any(b => OnEdge(b, tile))
             && !level.Entities.Any(e => e.Tile == tile && (e.Id == Wall || e.Id == Frame || e.Id == Window));
     }
@@ -1297,6 +1402,59 @@ public sealed class CFHouseShaperTest
         }
 
         Assert.That(found, Is.True, "Some bridge ends on a balcony.");
+    }
+
+    /// <summary>
+    /// A bridge that ends on a balcony never ends on one of the building it starts from. The balcony's building is the one
+    /// whose footprint holds the balcony's doorway, the wall tile beside it that is now open; the bridge's is the one
+    /// whose footprint holds the doorway at its other end.
+    /// </summary>
+    [Test]
+    public void ABridgeNeverEndsOnItsOwnBuildingsBalcony()
+    {
+        var checkedAny = false;
+        for (var seed = 0; seed < 60; seed++)
+        {
+            var shape = BuildRaised(seed);
+            foreach (var (depth, tiles) in shape.Bridges)
+            {
+                var level = shape.Upper[depth];
+                var boxes = RoomFootprints(level);
+                var walls = Walls(level);
+                var step = tiles[1] - tiles[0];
+                foreach (var (landing, start) in new[] { (tiles[^1] + step, tiles[0] - step), (tiles[0] - step, tiles[^1] + step) })
+                {
+                    var balcony = shape.Balconies.FirstOrDefault(b => b.Depth == depth && b.Tiles.Contains(landing)).Tiles;
+                    if (balcony == null)
+                        continue;
+
+                    checkedAny = true;
+                    var own = balcony.ToHashSet();
+                    var balconyDoors = new HashSet<Vector2i>();
+                    foreach (var tile in balcony)
+                    {
+                        foreach (var side in CFSiteTiles.Cardinal)
+                        {
+                            var door = tile + side;
+                            if (!own.Contains(door) && level.Floor.Contains(door) && !walls.Contains(door)
+                                && boxes.Any(b => OnRing(b, door)))
+                            {
+                                balconyDoors.Add(door);
+                            }
+                        }
+                    }
+
+                    var owners = boxes.Where(b => balconyDoors.Any(d => OnRing(b, d))).ToList();
+                    var starts = boxes.Where(b => OnRing(b, start)).ToList();
+                    Assert.That(owners, Has.Count.EqualTo(1), $"Seed {seed}: the balcony at {landing} on depth {depth} has one building.");
+                    Assert.That(starts, Has.Count.EqualTo(1), $"Seed {seed}: the bridge from {start} on depth {depth} starts at one building.");
+                    Assert.That(owners[0], Is.Not.EqualTo(starts[0]),
+                        $"Seed {seed}: the bridge from {start} lands on a balcony at {landing} of its own building {starts[0]} on depth {depth}.");
+                }
+            }
+        }
+
+        Assert.That(checkedAny, "Some bridge ends on a balcony.");
     }
 
     [Test]

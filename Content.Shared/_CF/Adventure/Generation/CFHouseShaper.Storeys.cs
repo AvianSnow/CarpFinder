@@ -43,8 +43,8 @@ public static partial class CFHouseShaper
         CFSiteShape shape,
         System.Random random)
     {
-        // levels[0] is the ground floor. Nothing is furnished yet: each stair marks the tiles round it, its arrival and
-        // the hole above it to be left empty when the rooms are.
+        // levels[0] is the ground floor. Nothing is furnished yet: each stair marks the tiles round it, and round the
+        // hole and the arrival above it, to be left empty when the rooms are.
         var levels = new List<Building> { building };
         var climbs = new List<(Vector2i Tile, Vector2i Climb)>();
 
@@ -57,12 +57,12 @@ public static partial class CFHouseShaper
             if (spots.Count == 0)
                 break;
 
+            // On its own storey the stair has a ring of empty floor round it. Above, the hole has its ring, and the
+            // arrival its own, so there is room to walk off the top.
             var spot = spots[random.Next(spots.Count)];
-            foreach (var depth in new[] { s - 1, s })
-            {
-                KeepClear(building, depth, Around(spot.Tile));
-                KeepClear(building, depth, Around(spot.Tile + spot.Climb));
-            }
+            KeepClear(building, s - 1, Around(spot.Tile));
+            KeepClear(building, s, Around(spot.Tile));
+            KeepClear(building, s, Around(spot.Tile + spot.Climb));
 
             levels.Add(upper);
             climbs.Add(spot);
