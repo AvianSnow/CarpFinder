@@ -151,10 +151,11 @@ public static partial class CFHouseShaper
             Bridges(gen, buildings, shape, random);
         }
 
-        // A building that stayed one storey, whether or not it tried to rise, gets its flat roof.
+        // A building that stayed one storey gets its flat roof, unless the village has upper levels and its material a
+        // roof tile: then it gets the pitched roof above instead, as every raised building does.
         foreach (var building in buildings)
         {
-            if (building.PrefabTag == null && building.Storeys <= 1)
+            if (building.PrefabTag == null && building.Storeys <= 1 && !(raise && building.Material.RoofTile != null))
                 FlatRoof(gen, building, shape, random);
         }
 
@@ -793,6 +794,9 @@ public static partial class CFHouseShaper
         }
     }
 
+    /// <summary>The share of roof that has fallen in within a tile of a fallen wall, flat or pitched.</summary>
+    private const double FallenRoofByGap = 0.6;
+
     /// <summary>The flat roof of a building of one storey, fallen in here and there, and mostly where the wall is down.</summary>
     private static void FlatRoof(CFHousesGenerator gen, Building building, CFSiteShape shape, System.Random random)
     {
@@ -806,7 +810,7 @@ public static partial class CFHouseShaper
             {
                 var tile = new Vector2i(x, y);
                 var nearGap = gaps.Any(gap => Math.Abs(gap.X - tile.X) <= 1 && Math.Abs(gap.Y - tile.Y) <= 1);
-                if (random.NextDouble() >= (nearGap ? 0.6 : gen.RoofHoleChance))
+                if (random.NextDouble() >= (nearGap ? FallenRoofByGap : gen.RoofHoleChance))
                     shape.Place(tile, roof, solid: false);
             }
         }

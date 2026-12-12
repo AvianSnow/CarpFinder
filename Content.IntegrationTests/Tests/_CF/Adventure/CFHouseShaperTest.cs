@@ -424,56 +424,120 @@ public sealed class CFHouseShaperTest
         });
     }
 
+    /// <summary>A building on the ground: its floor tiles, walls included, how many storeys it has, and its fallen walls.</summary>
+    private sealed record GroundBuilding(HashSet<Vector2i> Tiles, int Storeys, HashSet<Vector2i> Gaps);
+
     /// <summary>
-    /// A house that wanted to rise and could not (no stairs in its material) has the same ruined roof as one that never
-    /// tried: fallen in mostly where its wall is down.
+    /// Every building of the village, found from the ground floor. Its storeys are the ground and each level above that
+    /// has floor other than roof over it, and a gap is a tile of its outer ring with no wall, window or door on it.
+    /// </summary>
+    private static List<GroundBuilding> GroundBuildings(CFSiteShape shape)
+    {
+        var floor = shape.Tiles.Where(t => t.Value == "TestFloor").Select(t => t.Key).ToHashSet();
+        var rooms = RoomTiles(shape);
+        var built = shape.Entities.Where(e => e.Id == Wall || e.Id == Frame || e.Id == Window || e.Id == Door)
+            .Select(e => e.Tile).ToHashSet();
+
+        var result = new List<GroundBuilding>();
+        foreach (var tiles in CFSiteTiles.Parts(floor))
+        {
+            var storeys = 1;
+            foreach (var level in shape.Upper.Values)
+            {
+                if (level.Tiles.Any(t => tiles.Contains(t.Key) && t.Value != RoofFloor))
+                    storeys++;
+            }
+
+            var gaps = tiles.Where(t => !rooms.Contains(t) && !built.Contains(t)).ToHashSet();
+            result.Add(new GroundBuilding(tiles, storeys, gaps));
+        }
+
+        return result;
+    }
+
+    /// <summary>Every building, one storey or three, has the pitched roof on the level above its top storey.</summary>
+    [Test]
+    public void EveryBuildingHasAPitchedRoofAbove([Range(0, 19)] int seed)
+    {
+        var shape = BuildRaised(seed);
+        var buildings = GroundBuildings(shape);
+        Assert.Multiple(() =>
+        {
+            Assert.That(buildings.Any(b => b.Storeys == 1), "Some building has one storey.");
+            foreach (var building in buildings)
+            {
+                var box = CFSiteTiles.Bounds(building.Tiles);
+                Assert.That(shape.Upper.TryGetValue(building.Storeys, out var roof)
+                        && building.Tiles.Any(t => roof.Tiles.GetValueOrDefault(t).Id == RoofFloor),
+                    $"The building at {box.Min}..{box.Max} of {building.Storeys} storeys has a pitched roof above it.");
+            }
+        });
+    }
+
+    /// <summary>A building with a pitched roof has no flat roof on its ground tiles as well.</summary>
+    [Test]
+    public void NoFlatRoofUnderAPitchedOne([Range(0, 19)] int seed)
+    {
+        var shape = BuildRaised(seed);
+        var flat = TilesOf(shape, Roof);
+        Assert.Multiple(() =>
+        {
+            foreach (var building in GroundBuildings(shape))
+            {
+                var pitched = shape.Upper.Values.Any(level => building.Tiles.Any(t => level.Tiles.GetValueOrDefault(t).Id == RoofFloor));
+                if (!pitched)
+                    continue;
+
+                var box = CFSiteTiles.Bounds(building.Tiles);
+                Assert.That(building.Tiles.Overlaps(flat), Is.False, $"No flat roof under the pitched one at {box.Min}..{box.Max}.");
+            }
+        });
+    }
+
+    /// <summary>
+    /// The pitched roof of a building of one storey has fallen in mostly where its wall is down, as the flat roof did,
+    /// measured on each such building that has a fallen wall.
     /// </summary>
     [Test]
-    public void AFailedBuildingHasARuinedRoofLikeItsNeighbours()
+    public void AOneStoreyRoofFallsInByAFallenWall()
     {
         var gen = RaisedGenerator();
-        gen.Materials[0].Stairs = null;
         gen.MissingDoorChance = 0f;
         gen.GapChance = 0.2f;
-        gen.Buildings[0].Min = 0;
-        gen.Buildings[0].Max = 0;
 
-        var withGaps = 0;
+        var measured = 0;
         int nearTiles = 0, nearMissing = 0, farTiles = 0, farMissing = 0;
         for (var seed = 0; seed < 20; seed++)
         {
             var shape = new CFSiteShape();
             CFHouseShaper.Shape(gen, Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true);
-            Assert.That(shape.Upper, Is.Empty, $"Seed {seed}: nothing rose.");
-
-            var rooms = RoomTiles(shape);
-            var built = shape.Entities.Where(e => e.Id == Wall || e.Id == Frame || e.Id == Window || e.Id == Door)
-                .Select(e => e.Tile).ToHashSet();
-            var footprint = shape.Tiles.Where(t => t.Value == "TestFloor").Select(t => t.Key).ToHashSet();
-            var gaps = footprint.Where(t => !rooms.Contains(t) && !built.Contains(t)).ToHashSet();
-            if (gaps.Count > 0)
-                withGaps++;
-
-            var roofs = TilesOf(shape, Roof);
-            foreach (var tile in footprint)
+            foreach (var building in GroundBuildings(shape))
             {
-                var near = Around(tile).Any(gaps.Contains);
-                if (near)
+                if (building.Storeys != 1 || building.Gaps.Count == 0)
+                    continue;
+
+                measured++;
+                var roof = shape.Upper[1];
+                foreach (var tile in building.Tiles)
                 {
-                    nearTiles++;
-                    if (!roofs.Contains(tile))
-                        nearMissing++;
-                }
-                else
-                {
-                    farTiles++;
-                    if (!roofs.Contains(tile))
-                        farMissing++;
+                    var missing = roof.Tiles.GetValueOrDefault(tile).Id != RoofFloor;
+                    if (Around(tile).Any(building.Gaps.Contains))
+                    {
+                        nearTiles++;
+                        if (missing)
+                            nearMissing++;
+                    }
+                    else
+                    {
+                        farTiles++;
+                        if (missing)
+                            farMissing++;
+                    }
                 }
             }
         }
 
-        Assert.That(withGaps, Is.GreaterThan(0), "Some house has a fallen wall.");
+        Assert.That(measured, Is.GreaterThan(0), "Some building of one storey has a fallen wall.");
         Assert.That((double) nearMissing / nearTiles, Is.GreaterThan((double) farMissing / farTiles + 0.2),
             $"The roof is missing more by a fallen wall ({nearMissing}/{nearTiles}) than elsewhere ({farMissing}/{farTiles}).");
     }
@@ -949,10 +1013,16 @@ public sealed class CFHouseShaperTest
         return boxes;
     }
 
+    /// <summary>
+    /// A raised village whose roofs fall in with this chance. With none, no wall falls either: a roof of one storey falls in
+    /// by a fallen wall whatever the chance.
+    /// </summary>
     private static CFSiteShape BuildRoofed(int seed, float chance)
     {
         var gen = RaisedGenerator();
         gen.RoofHoleChance = chance;
+        if (chance == 0f)
+            gen.GapChance = 0f;
         var shape = new CFSiteShape();
         CFHouseShaper.Shape(gen, Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true);
         return shape;

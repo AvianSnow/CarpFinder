@@ -1,24 +1,27 @@
+using System.Linq;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Adventure.Generation;
 
 /// <summary>
-/// The pitched roof of a raised building: a level of its own above the top storey, floored over the footprint, with
-/// ramps round its edge that slope up to a flat ridge. Pure, like the rest of the shaper.
+/// The pitched roof of a building in a village that has upper levels: a level of its own above the top storey, floored
+/// over the footprint, with ramps round its edge that slope up to a flat ridge. Pure, like the rest of the shaper.
 /// </summary>
 public static partial class CFHouseShaper
 {
     /// <summary>
-    /// Roofs every raised building. The roof level is the one above its top storey, so depth <c>Storeys</c>. The whole
-    /// footprint is floored with the material's roof tile (less a tile now and then over a hole in the top storey's
-    /// floor), the ring of the footprint is ramped, each ramp standing on its own tile and climbing inward, and what is
-    /// inside the ring is a flat, walkable ridge. A building that stayed one storey keeps its flat roof and is left alone.
+    /// Roofs every building whose material has a roof tile, one storey or three. The roof level is the one above its top
+    /// storey, so depth <c>Storeys</c>: 1 for a building of one storey. The whole footprint is floored with the
+    /// material's roof tile, the ring of the footprint is ramped, each ramp standing on its own tile and climbing inward,
+    /// and what is inside the ring is a flat, walkable ridge. Over a raised building a tile is left out now and then over
+    /// a hole in the top storey's floor. Over a building of one storey the roof falls in as its flat roof would have:
+    /// mostly within a tile of a fallen wall. A material with no roof tile keeps its flat roof and is left alone.
     /// </summary>
     private static void PitchedRoofs(CFHousesGenerator gen, List<Building> buildings, CFSiteShape shape, System.Random random)
     {
         foreach (var building in buildings)
         {
-            if (building.PrefabTag != null || building.Storeys <= 1)
+            if (building.PrefabTag != null)
                 continue;
 
             var material = building.Material;
@@ -31,6 +34,7 @@ public static partial class CFHouseShaper
 
             var top = shape.Upper.GetValueOrDefault(depth - 1);
             var box = building.Footprint;
+            var gaps = building.Gaps;
             var ridge = new Box2i(box.Left + 1, box.Bottom + 1, box.Right - 1, box.Top - 1);
 
             // The footprint's right and top edges are exclusive, as everywhere in the shaper.
@@ -45,10 +49,20 @@ public static partial class CFHouseShaper
                     if (!InRidge(tile))
                         rim.Add(tile);
 
-                    // A hole in the top storey's floor may show through the roof as a gap in it.
-                    var hole = top != null && building.Inside.Contains(tile) && !top.Floor.Contains(tile);
-                    if (hole && random.NextDouble() < gen.RoofHoleChance)
-                        continue;
+                    if (top != null)
+                    {
+                        // A hole in the top storey's floor may show through the roof as a gap in it.
+                        var hole = building.Inside.Contains(tile) && !top.Floor.Contains(tile);
+                        if (hole && random.NextDouble() < gen.RoofHoleChance)
+                            continue;
+                    }
+                    else
+                    {
+                        // Over the ground floor the roof has fallen in, mostly by a fallen wall, as a flat roof does.
+                        var nearGap = gaps.Any(gap => Math.Abs(gap.X - tile.X) <= 1 && Math.Abs(gap.Y - tile.Y) <= 1);
+                        if (random.NextDouble() < (nearGap ? FallenRoofByGap : gen.RoofHoleChance))
+                            continue;
+                    }
 
                     roof.Tiles[tile] = floor;
                     roof.Floor.Add(tile);
