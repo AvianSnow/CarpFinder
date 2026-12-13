@@ -286,6 +286,10 @@ public sealed partial class CFHousesGenerator : CFSiteGenerator
     [DataField]
     public float BrokenFloorChance = 0.2f;
 
+    /// <summary>The share of an upper storey's floor that has fallen away, where no room is cut off by it.</summary>
+    [DataField]
+    public float FloorHoleChance = 0.06f;
+
     /// <summary>The share of roof that has fallen in. Over a gap in the wall it is far more.</summary>
     [DataField]
     public float RoofHoleChance = 0.12f;
@@ -296,6 +300,69 @@ public sealed partial class CFHousesGenerator : CFSiteGenerator
 
     [DataField]
     public float RubbleChance = 0.04f;
+
+    /// <summary>
+    /// The room kinds an upper storey is split into, each picked at random. Left empty, no building has an upper
+    /// storey. They must be among the kinds the shaper is given.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<CFSiteRoomPrototype>> UpperRooms = new();
+
+    /// <summary>The chance an upper storey has a balcony over the street.</summary>
+    [DataField]
+    public float BalconyChance = 0.35f;
+
+    /// <summary>The fewest bridges tried between upper storeys of different buildings.</summary>
+    [DataField]
+    public int MinBridges = 2;
+
+    /// <summary>The most bridges between upper storeys.</summary>
+    [DataField]
+    public int MaxBridges = 4;
+
+    /// <summary>The most tiles of open air a bridge crosses.</summary>
+    [DataField]
+    public int BridgeMaxLength = 8;
+
+    /// <summary>The chance a bridge is missing one of its middle planks.</summary>
+    [DataField]
+    public float BridgeHoleChance = 0.15f;
+
+    /// <summary>The planks a bridge is laid with, one picked at random for each tile.</summary>
+    [DataField]
+    public List<ProtoId<ContentTileDefinition>> BridgeTiles = new()
+    {
+        "CFFloorOakWoodPlanks", "CFFloorRedWoodPlanksBroken", "CFFloorDarkWoodPlanks", "CFFloorBirchWoodPlanksBroken",
+    };
+
+    /// <summary>How many of the site's encounters stand upstairs, where there is an upper room for them.</summary>
+    [DataField]
+    public int UpperEncounters;
+
+    /// <summary>
+    /// What basements are built of: their walls, floors, and the stair or ladder up. Left null, a building's own
+    /// material.
+    /// </summary>
+    [DataField]
+    public CFHouseMaterial? BasementMaterial;
+
+    /// <summary>
+    /// The most of the site's encounters moved down into basements, where there is a basement room for them. They are
+    /// moved, never added, and at least one stays on the ground.
+    /// </summary>
+    [DataField]
+    public int BasementEncounters;
+
+    /// <summary>
+    /// The most tunnels dug between basements, each joining the two whose doorways are nearest, and each basement in one
+    /// at most. A pair no tunnel fits between gets none.
+    /// </summary>
+    [DataField]
+    public int BasementTunnels;
+
+    /// <summary>The floor a tunnel between basements is dug with.</summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition> TunnelFloor = "CFFloorDirt";
 
     /// <summary>The streets and the square.</summary>
     [DataField]
@@ -500,6 +567,50 @@ public sealed partial class CFBuildingType
     /// <summary>The chance each building of this type is a hand-mapped one, when any fits.</summary>
     [DataField]
     public float PrefabChance = 0.5f;
+
+    /// <summary>
+    /// How likely it is to have 1, 2 or 3 storeys, in that order. Left empty, it always has 1. Only used where the
+    /// shaper is asked to raise buildings.
+    /// </summary>
+    [DataField]
+    public List<float> Storeys = new();
+
+    /// <summary>
+    /// Buildings drawn by hand (<see cref="CFBuildingPlanPrototype"/>) that a building of this type may be laid from,
+    /// turned to face the street. One with storeys above the ground is only laid where the shaper is asked to raise.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<CFBuildingPlanPrototype>> Plans = new();
+
+    /// <summary>The chance each building of this type is laid from one of its <see cref="Plans"/>, when any fits.</summary>
+    [DataField]
+    public float PlanChance = 0.5f;
+
+    /// <summary>
+    /// The chance a building of this type has a basement, one level below the ground, where the shaper is asked to
+    /// raise. A plan that draws a basement always has it.
+    /// </summary>
+    [DataField]
+    public float BasementChance;
+
+    /// <summary>
+    /// The narrowest room its procedural rooms are split down to, in tiles across. A building too small for all its
+    /// rooms at this size leaves the last ones out. A house takes 2, for its pantry, washroom and cramped bedroom.
+    /// </summary>
+    [DataField]
+    public int SmallestRoom = 3;
+
+    /// <summary>
+    /// Whether the ground floor's back rooms are drawn at random from <see cref="Rooms"/> (the front room stays the
+    /// first), each from the kinds left that suit its size best: the biggest <c>minSize</c> that still fits it. Off,
+    /// they are taken in order, a kind too big for its room passed over for the next that fits.
+    /// </summary>
+    [DataField]
+    public bool MixBackRooms;
+
+    /// <summary>The room kind its basement is furnished as, such as a cellar or a crypt.</summary>
+    [DataField]
+    public ProtoId<CFSiteRoomPrototype>? Basement;
 }
 
 /// <summary>What one building is built of.</summary>
@@ -536,6 +647,33 @@ public sealed partial class CFHouseMaterial
 
     [DataField]
     public EntProtoId? Roof;
+
+    /// <summary>The stair that climbs to the storey above. A material with none cannot be built upward.</summary>
+    [DataField]
+    public EntProtoId? Stairs;
+
+    /// <summary>
+    /// The wall ladder that climbs to the storey above where a stair does not fit, or where a plan draws one. A
+    /// material with neither cannot be built upward.
+    /// </summary>
+    [DataField]
+    public EntProtoId? Ladder;
+
+    /// <summary>The floor of a raised building's pitched roof, on the level above its top storey.</summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition>? RoofTile;
+
+    /// <summary>The straight ramp round a pitched roof's edge. Unturned it climbs north.</summary>
+    [DataField]
+    public EntProtoId? RoofRamp;
+
+    /// <summary>The outer corner ramp of a pitched roof.</summary>
+    [DataField]
+    public EntProtoId? RoofRampCorner;
+
+    /// <summary>The inner corner ramp of a pitched roof, for a footprint that is not a rectangle.</summary>
+    [DataField]
+    public EntProtoId? RoofRampInnerCorner;
 }
 
 /// <summary>Things scattered over open ground at a chance per tile.</summary>

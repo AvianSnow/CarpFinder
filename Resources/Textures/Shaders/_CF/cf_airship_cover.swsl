@@ -1,0 +1,18 @@
+light_mode unshaded;
+
+// One tile of a climbing ship's cover, drawn into the world as a patch a tile larger all round: solid over the tile
+// in the middle third, fading out to the patch's edge, so the patches of a ship blend into one soft-edged cover.
+// COPY is the screen copy of what lies under the ship, read at this pixel's own place on the screen: FRAGCOORD over
+// the target's size. The engine's SCREEN_UV is spread across the drawn quad between corners it sets, so on a small
+// patch it would run over the whole screen.
+uniform sampler2D COPY;
+
+const highp float MARGIN = 0.3333333;
+
+void fragment() {
+    highp vec2 outside = max(abs(UV - vec2(0.5)) - vec2(0.5 - MARGIN), vec2(0.0)) / MARGIN;
+    highp float cover = 1.0 - clamp(length(outside), 0.0, 1.0);
+    cover = cover * cover * (3.0 - 2.0 * cover);
+    highp vec4 color = zTextureSpec(COPY, FRAGCOORD.xy * SCREEN_PIXEL_SIZE);
+    COLOR = vec4(color.rgb, color.a * cover);
+}

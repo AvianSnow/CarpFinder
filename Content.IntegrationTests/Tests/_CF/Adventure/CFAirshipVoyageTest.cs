@@ -38,6 +38,8 @@ public sealed class CFAirshipVoyageTest : GameTest
 
     private static readonly ProtoId<CFAdventurePrototype> Wolfwood = "Wolfwood";
 
+    private static readonly ProtoId<CFAdventurePrototype> Hamlet = "AbandonedHamlet";
+
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
 
     /// <summary>Every random adventure builds its planet, with a clear pad and creatures that fit its level.</summary>
@@ -94,11 +96,10 @@ public sealed class CFAirshipVoyageTest : GameTest
                     Assert.That(planet.Deepest, Is.Not.EqualTo(planet.Entrance), $"{adventure.ID}'s site has depth.");
                     Assert.That(cores, Has.Count.EqualTo(1), $"{adventure.ID} has one dungeon core.");
 
-                    var halfway = (planet.Landing.Position + planet.Entrance.Position) / 2f;
-                    var roadTile = maps.GetTileRef(planet.Map, grid, maps.CoordinatesToTile(planet.Map, grid,
-                        new EntityCoordinates(planet.Map, halfway))).Tile;
-                    Assert.That(TileName(roadTile), Is.EqualTo("CFFloorCobblestone"),
-                        $"{adventure.ID} has a cobblestone road halfway from the landing to the entrance.");
+                    // The road may bend to come in down a village street, so walk it rather than look halfway.
+                    var entrance = maps.CoordinatesToTile(planet.Map, grid, planet.Entrance);
+                    Assert.That(CobblesReach(planet.Map, grid, maps, entrance), Is.True,
+                        $"{adventure.ID} has a cobblestone road from the landing to the entrance.");
                     Assert.That(cores.Select(c => SEntMan.GetComponent<TransformComponent>(c).Coordinates.Position),
                         Has.Member(planet.Deepest.Position), $"{adventure.ID}'s core is at its deepest point.");
                     Assert.That(creatures, Is.Not.Empty, $"{adventure.ID} has encounters.");
@@ -174,6 +175,95 @@ public sealed class CFAirshipVoyageTest : GameTest
 
             SEntMan.DeleteEntity(planet.Map);
         });
+    }
+
+    /// <summary>
+    /// In a village the cobblestone road from the landing pad comes in down one of its streets, so a party that keeps
+    /// to the cobbles walks from the landing point to the well in the square.
+    /// </summary>
+    [Test]
+    public async Task AVillageRoadJoinsItsStreets([Values(4321, 77)] int seed)
+    {
+        var adventure = SProtoMan.Index(Hamlet);
+        Task<CFPlanet?> job = default!;
+        await Server.WaitPost(() =>
+        {
+            var site = SProtoMan.Index(adventure.Planet!.Value);
+            job = SEntMan.System<CFPlanetSystem>().Generate(site, adventure.Level, 4, seed, adventure.Site);
+        });
+        await TickUntil(() => job.IsCompleted, 600);
+        var built = await job;
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(built, Is.Not.Null, "The village built.");
+            var planet = built!.Value;
+            var grid = SEntMan.GetComponent<MapGridComponent>(planet.Map);
+            var maps = SEntMan.System<SharedMapSystem>();
+            Assert.That(ReachesWell(planet.Map, grid, maps), Is.True,
+                $"Seed {seed}: road and street lead from the landing point to the well.");
+            SEntMan.DeleteEntity(planet.Map);
+        });
+    }
+
+    /// <summary>Whether a walk from the landing point over cobblestone alone reaches <paramref name="target"/>.</summary>
+    private bool CobblesReach(EntityUid map, MapGridComponent grid, SharedMapSystem maps, Vector2i target)
+    {
+        var seen = new HashSet<Vector2i> { Vector2i.Zero };
+        var open = new Queue<Vector2i>();
+        open.Enqueue(Vector2i.Zero);
+        while (open.TryDequeue(out var tile))
+        {
+            if (tile == target)
+                return true;
+
+            foreach (var step in new[] { new Vector2i(1, 0), new Vector2i(-1, 0), new Vector2i(0, 1), new Vector2i(0, -1) })
+            {
+                var next = tile + step;
+                if (seen.Count > 40000 || !seen.Add(next))
+                    continue;
+
+                if (TileName(maps.GetTileRef(map, grid, next).Tile) == "CFFloorCobblestone")
+                    open.Enqueue(next);
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether a walk from the landing point over cobblestone alone reaches a tile beside a village's well.</summary>
+    private bool ReachesWell(EntityUid map, MapGridComponent grid, SharedMapSystem maps)
+    {
+        var wells = new HashSet<Vector2i>();
+        var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+        while (query.MoveNext(out _, out var meta, out var xform))
+        {
+            if (xform.MapUid == map && meta.EntityPrototype?.ID == "CFStoneWellBroken")
+                wells.Add(maps.CoordinatesToTile(map, grid, xform.Coordinates));
+        }
+
+        Assert.That(wells, Is.Not.Empty, "The village has its well.");
+
+        var seen = new HashSet<Vector2i> { Vector2i.Zero };
+        var open = new Queue<Vector2i>();
+        open.Enqueue(Vector2i.Zero);
+        while (open.TryDequeue(out var tile))
+        {
+            if (wells.Any(w => Math.Abs(w.X - tile.X) + Math.Abs(w.Y - tile.Y) <= 1))
+                return true;
+
+            foreach (var step in new[] { new Vector2i(1, 0), new Vector2i(-1, 0), new Vector2i(0, 1), new Vector2i(0, -1) })
+            {
+                var next = tile + step;
+                if (seen.Count > 40000 || !seen.Add(next))
+                    continue;
+
+                if (TileName(maps.GetTileRef(map, grid, next).Tile) == "CFFloorCobblestone")
+                    open.Enqueue(next);
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -385,6 +475,137 @@ public sealed class CFAirshipVoyageTest : GameTest
                 Assert.That(SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator).Planet, Is.Null);
             });
         });
+    }
+
+    /// <summary>
+    /// What a player found: after a voyage to a planet and home, the helm could no longer take the airship up or down
+    /// the levels of its home.
+    /// </summary>
+    [Test]
+    public async Task AfterAVoyageTheHelmStillChangesLevel()
+    {
+        await QuickJumps();
+        var (navigator, airship, home) = await LoadAirship();
+
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var levels = SEntMan.System<Content.Server.CF.ZLevels.Core.CFZLevelsSystem>();
+            var above = maps.CreateMap(out _);
+            var network = levels.CreateMapNetwork();
+            Assert.That(levels.TryAddMapsIntoNetwork(network, new Dictionary<EntityUid, int> { [home] = 0, [above] = 1 }));
+        });
+
+        await Server.WaitPost(() => Pick(navigator, "MeadowWarren"));
+        await WaitFor(navigator, CFVoyage.Landed);
+        await TickUntil(() => !SEntMan.HasComponent<FTLComponent>(airship), 600);
+
+        // Home with stock's own cooldown: the ship keeps its FTL component for a minute after it lands.
+        await Server.WaitPost(() =>
+        {
+            Server.CfgMan.SetCVar(CCVars.FTLCooldown, 60f);
+            var message = new CFAirshipNavigatorReturnMessage { Actor = navigator };
+            SEntMan.EventBus.RaiseLocalEvent(navigator, message);
+        });
+        await WaitFor(navigator, CFVoyage.Home);
+        await Pair.RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(airship).MapUid, Is.EqualTo(home), "The airship is home.");
+            Assert.That(SEntMan.GetComponent<FTLComponent>(airship).State, Is.EqualTo(Content.Shared.Shuttles.Systems.FTLState.Cooldown),
+                "It is cooling down after the jump.");
+            var began = SEntMan.System<CFAirshipHelmSystem>().TryBegin(navigator, null, true, out var refusal);
+            Assert.That(began, $"The helm takes it up a level after the voyage. Refusal: {refusal ?? "none given"}; " +
+                $"climbing {SEntMan.HasComponent<CFAirshipClimbComponent>(airship)}, ftl {SEntMan.HasComponent<FTLComponent>(airship)}");
+        });
+    }
+
+    /// <summary>
+    /// What used to happen: stock sets a ship down as a static body when it jumps onto a planet, and a climb never
+    /// changed that, so a ship that rose a level above a planet could not be steered there.
+    /// </summary>
+    [Test]
+    public async Task AboveAPlanetTheShipCanBeSteered()
+    {
+        await QuickJumps();
+        var (navigator, airship, _) = await LoadAirship();
+        var planet = await LandWithALevelAbove(navigator, airship);
+
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(airship).BodyType,
+                Is.EqualTo(Robust.Shared.Physics.BodyType.Static), "Stock sets the ship down on the planet."));
+
+        await Server.WaitAssertion(() =>
+        {
+            var began = SEntMan.System<CFAirshipHelmSystem>().TryBegin(navigator, null, true, out var refusal);
+            Assert.That(began, $"The helm takes it up off the planet. Refusal: {refusal ?? "none given"}");
+        });
+        await Pair.RunSeconds(4);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(airship).MapUid, Is.Not.EqualTo(planet),
+                "The ship rose a level.");
+            Assert.That(SEntMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(airship).BodyType,
+                Is.EqualTo(Robust.Shared.Physics.BodyType.Dynamic), "Above the planet the ship flies again.");
+        });
+    }
+
+    /// <summary>
+    /// What used to happen: the planet's ground is the map's own grid, which counted as floor in the way, so a ship
+    /// that rose off a planet could never sink back onto it.
+    /// </summary>
+    [Test]
+    public async Task AShipSinksBackOntoThePlanetAndLands()
+    {
+        await QuickJumps();
+        var (navigator, airship, _) = await LoadAirship();
+        var planet = await LandWithALevelAbove(navigator, airship);
+
+        await Server.WaitPost(() => Assert.That(
+            SEntMan.System<CFAirshipHelmSystem>().TryBegin(navigator, null, true, out _), "The ship rises."));
+        await Pair.RunSeconds(4);
+
+        await Server.WaitAssertion(() =>
+        {
+            var began = SEntMan.System<CFAirshipHelmSystem>().TryBegin(navigator, null, false, out var refusal);
+            Assert.That(began, $"The helm takes it back down onto the planet. Refusal: {refusal ?? "none given"}");
+        });
+        await Pair.RunSeconds(4);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(airship).MapUid, Is.EqualTo(planet),
+                "The ship is back on the planet.");
+            Assert.That(SEntMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(airship).BodyType,
+                Is.EqualTo(Robust.Shared.Physics.BodyType.Static), "It is set down on the ground, as after a jump.");
+        });
+    }
+
+    /// <summary>Sails to a planet, waits out the jump's cooldown, and makes sure there is a level above it.</summary>
+    private async Task<EntityUid> LandWithALevelAbove(EntityUid navigator, EntityUid airship)
+    {
+        await Server.WaitPost(() => Pick(navigator, "MeadowWarren"));
+        await WaitFor(navigator, CFVoyage.Landed);
+        await TickUntil(() => !SEntMan.HasComponent<FTLComponent>(airship), 600);
+
+        var planet = EntityUid.Invalid;
+        await Server.WaitPost(() =>
+        {
+            planet = SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator).Planet!.Value;
+            var levels = SEntMan.System<Content.Server.CF.ZLevels.Core.CFZLevelsSystem>();
+            if (levels.TryMapOffset(planet, 1, out _))
+                return;
+
+            var above = SEntMan.System<SharedMapSystem>().CreateMap(out _);
+            SEntMan.System<CFOutdoorsSystem>().ApplySkyWorld(above);
+            var network = levels.CreateMapNetwork();
+            Assert.That(levels.TryAddMapsIntoNetwork(network, new Dictionary<EntityUid, int> { [planet] = 0, [above] = 1 }),
+                "The planet gets a level above it.");
+        });
+
+        return planet;
     }
 
     /// <summary>

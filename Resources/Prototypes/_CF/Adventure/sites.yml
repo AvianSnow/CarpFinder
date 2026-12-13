@@ -242,7 +242,9 @@
 # a store and a workshop stand nearest the square, then houses. Each building has its type's rooms, front room on
 # the street. Walls have fallen or been stripped to frames, windows are broken, roofs have holes, and things have
 # moved in. Encounters wait inside, the core in the room farthest in. Half the time a building is one mapped by hand
-# in the village atlas (prefabTag, Resources/Maps/_CF/Village/village_buildings.yml), when any is mapped.
+# in the village atlas (prefabTag, Resources/Maps/_CF/Village/village_buildings.yml), when any is mapped. Otherwise,
+# half the time a tavern, temple or house is one drawn by hand (plans, building_plans.yml), turned to face its street;
+# one with storeys only where the village has upper levels. A building too small to ring a stair climbs by a ladder.
 - type: adventureSite
   id: Houses
   generator: !type:CFHousesGenerator
@@ -258,6 +260,10 @@
       rooms: [ TavernHall, Kitchen, Storage ]
       frontShare: 0.6
       materials: [ Wood, Stone ]
+      plans: [ TavernNarrowCornerInn, TavernRoadsideCoachingHouse, TavernDocksideDive ]
+      planChance: 0.5
+      basementChance: 1
+      basement: Cellar
     - name: Temple
       prefabTag: CFVillageTemple
       min: 1
@@ -269,6 +275,10 @@
       rooms: [ Nave, PriestBedroom ]
       frontShare: 0.7
       materials: [ Stone ]
+      plans: [ ChapelWaysideShrine, ChurchParish, ChurchAbbey ]
+      planChance: 0.5
+      basementChance: 1
+      basement: Crypt
     - name: Store
       prefabTag: CFVillageStore
       min: 1
@@ -278,6 +288,7 @@
       minDepth: 9
       maxDepth: 10
       rooms: [ Shop, Storage ]
+      storeys: [ 0.55, 0.3, 0.15 ]
     - name: Workshop
       prefabTag: CFVillageWorkshop
       min: 1
@@ -288,6 +299,7 @@
       maxDepth: 10
       rooms: [ WorkshopHall, Storage ]
       materials: [ Stone, Wood ]
+      storeys: [ 0.55, 0.3, 0.15 ]
     - name: House
       prefabTag: CFVillageHouse
       weight: 3
@@ -295,7 +307,18 @@
       maxWidth: 10
       minDepth: 9
       maxDepth: 11
-      rooms: [ LivingRoom, Bedroom, Kitchen ]
+      # Split small: the front room by the street, then as many back rooms as fit behind it, two tiles across at least.
+      # Each back room is drawn from the kinds that suit its size: those with the biggest room block that fits it (a
+      # bedroom or kitchen in a five-wide one, any kind with a three-by-three block in a three-by-three one), else a
+      # cramped bedroom, washroom or pantry (minSize 2) where it is two across. A wide house may give one back room five.
+      smallestRoom: 2
+      mixBackRooms: true
+      rooms: [ LivingRoom, Kitchen, Bedroom, Parlor, CrampedBedroom, Washroom, Pantry ]
+      storeys: [ 0.55, 0.3, 0.15 ]
+      plans: [ HousePeasantCottage, HouseTownhouse, HouseFamilyHomestead ]
+      planChance: 0.5
+      basementChance: 0.3
+      basement: RootCellar
     materials:
     - name: Wood
       wall: CFWallWooden
@@ -306,6 +329,12 @@
       floors: [ CFFloorOakWoodPlanks, CFFloorRedWoodPlanks, CFFloorDarkWoodPlanks ]
       brokenFloors: [ CFFloorOakWoodPlanksBroken, CFFloorWoodPlanksBurned, CFFloorWoodPlanksBigBurned ]
       roof: CFRoofWooden
+      stairs: CFZLevelStairsWooden
+      ladder: CFWoodenLadder
+      roofTile: CFRoofRed
+      roofRamp: CFZLevelStairsRoofRed
+      roofRampCorner: CFZLevelStairsRoofRedCorner
+      roofRampInnerCorner: CFZLevelStairsRoofRedCornerInner
     - name: Birch
       wall: CFWallWoodenBirch
       frame: CFWallFrameWoodenBirch
@@ -315,6 +344,12 @@
       floors: [ CFFloorBirchWoodPlanks, CFFloorBirchWoodPlanksBig ]
       brokenFloors: [ CFFloorBirchWoodPlanksBroken, CFFloorWoodPlanksBurned ]
       roof: CFRoofWoodenBirch
+      stairs: CFZLevelStairsWooden
+      ladder: CFWoodenLadder
+      roofTile: CFRoofGreen
+      roofRamp: CFZLevelStairsRoofGreen
+      roofRampCorner: CFZLevelStairsRoofGreenCorner
+      roofRampInnerCorner: CFZLevelStairsRoofGreenCornerInner
     - name: Stone
       wall: CFWallStonebrickOld
       frame: CFWallFrameStonebrick
@@ -324,6 +359,34 @@
       floors: [ CFFloorStonebricks, CFFloorOakWoodPlanks ]
       brokenFloors: [ CFFloorStonebricksSmallCarved1, CFFloorOakWoodPlanksBroken ]
       roof: CFRoofStone
+      stairs: CFZLevelStairsStone
+      ladder: CFWoodenLadder
+      roofTile: CFRoofBlue
+      roofRamp: CFZLevelStairsRoofBlue
+      roofRampCorner: CFZLevelStairsRoofBlueCorner
+      roofRampInnerCorner: CFZLevelStairsRoofBlueCornerInner
+    # Basements: a tavern's cellar, a temple's crypt and some houses' root cellars, one level down, only where the
+    # village is raised. An encounter moved down takes the room's own creatures (site_rooms.yml). Two go down, to the
+    # tavern's cellar and the temple's crypt, which come first; of four, one goes up and one stays on the ground.
+    basementMaterial:
+      name: Cellar
+      wall: CFWallStonebrickOld
+      floors: [ CFFloorStonebricks, CFFloorDirt ]
+      stairs: CFZLevelStairsStone
+      ladder: CFWoodenLadder
+    basementEncounters: 2
+    # Two pairs of basements, the nearest, may be joined by a dirt tunnel three wide, where one fits between them.
+    basementTunnels: 2
+    # Upper storeys, only built where the caller asks (planets and the mega dungeon's village).
+    upperRooms: [ UpperBedroom, UpperStoreroom, UpperLoft ]
+    upperEncounters: 2
+    floorHoleChance: 0.06
+    balconyChance: 0.35
+    minBridges: 2
+    maxBridges: 4
+    bridgeMaxLength: 8
+    bridgeHoleChance: 0.15
+    bridgeTiles: [ CFFloorOakWoodPlanks, CFFloorBirchWoodPlanks ]
     rubble: [ CFStoneBlock1, CFWoodenPlanks1, CFDirtBlock1, CFBaseBoneRemains ]
     well: CFStoneWellBroken
     yard:

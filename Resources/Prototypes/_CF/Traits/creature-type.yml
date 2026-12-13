@@ -124,6 +124,12 @@
   summary: "This creature can breathe water and air."
 
 - type: cfTrait
+  id: Flying
+  name: Flying
+  category: CreatureType
+  summary: "This creature flies. It never falls through an opening to the level below."
+
+- type: cfTrait
   id: Aquatic
   name: Aquatic
   category: CreatureType

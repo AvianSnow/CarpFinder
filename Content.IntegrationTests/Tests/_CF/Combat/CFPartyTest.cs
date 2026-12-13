@@ -12,8 +12,8 @@ using Robust.Shared.Maths;
 namespace Content.IntegrationTests.Tests.CF.Combat;
 
 /// <summary>
-/// A party is the only protection between players. Everyone starts Neutral, monsters hunt them, and a Villain stands
-/// with the monsters.
+/// Nobody hurts their own party, and players of two parties fight only while both have PvP on. Everyone starts
+/// Neutral, monsters hunt them, and a Villain stands with the monsters.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(CFPartySystem))]
@@ -60,7 +60,7 @@ public sealed class CFPartyTest : GameTest
 ";
 
     [Test]
-    public async Task OnlyAPartyProtectsPlayersFromEachOther()
+    public async Task PlayersFightOnlyWhileBothPartiesHavePvpOn()
     {
         var map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
@@ -70,11 +70,26 @@ public sealed class CFPartyTest : GameTest
             var first = SEntMan.SpawnAttachedTo("CFPartyTestPlayer", map.Local(0, 0));
             var second = SEntMan.SpawnAttachedTo("CFPartyTestPlayer", map.Local(1, 0));
             var third = SEntMan.SpawnAttachedTo("CFPartyTestPlayer", map.Local(0, 1));
+            var monster = SEntMan.SpawnAttachedTo("CFPartyTestMonster", map.Local(1, 1));
 
             Assert.Multiple(() =>
             {
-                Assert.That(factions.CanHarm(first, second), Is.True, "Nobody starts in a party.");
+                Assert.That(factions.CanHarm(first, second), Is.False, "PvP starts off, party or none.");
                 Assert.That(factions.GetAlliance(first, second), Is.EqualTo(CFAlliance.Neutral));
+                Assert.That(factions.CanHarm(monster, first), Is.True, "A monster needs no switch.");
+                Assert.That(factions.CanHarm(first, monster), Is.True);
+            });
+
+            // A player in no party is a party of one.
+            party.SetPvp(first, true);
+            Assert.That(factions.CanHarm(first, second), Is.False, "One side is not enough.");
+            party.SetPvp(second, true);
+            Assert.Multiple(() =>
+            {
+                Assert.That(factions.CanHarm(first, second), Is.True);
+                Assert.That(factions.CanHarm(second, first), Is.True);
+                Assert.That(factions.CanHarm(first, third), Is.False, "The third has it off.");
+                Assert.That(factions.CanHarm(third, first), Is.False);
             });
 
             party.JoinWith(second, first);
@@ -82,15 +97,34 @@ public sealed class CFPartyTest : GameTest
             {
                 Assert.That(party.PartyOf(first), Is.Not.Empty, "Adding someone makes the party.");
                 Assert.That(party.PartyOf(second), Is.EqualTo(party.PartyOf(first)));
-                Assert.That(factions.CanHarm(first, second), Is.False);
+                Assert.That(factions.CanHarm(first, second), Is.False, "Never inside a party, PvP on or not.");
                 Assert.That(factions.CanHarm(second, first), Is.False);
                 Assert.That(factions.GetAlliance(first, second), Is.EqualTo(CFAlliance.Party));
-                Assert.That(factions.CanHarm(first, third), Is.True, "The third is not in it.");
                 Assert.That(party.Members(party.PartyOf(first)), Is.EquivalentTo(new[] { first, second }));
             });
 
+            // The switch is the party's: one call moves every member, and a new member takes it.
+            party.SetPvp(third, true);
+            Assert.That(factions.CanHarm(third, second), Is.True);
+            party.SetPvp(first, false);
+            Assert.Multiple(() =>
+            {
+                Assert.That(party.Pvp(second), Is.False);
+                Assert.That(factions.CanHarm(third, second), Is.False);
+                Assert.That(factions.CanHarm(third, first), Is.False);
+            });
+
+            party.SetPvp(first, true);
             party.Leave(second);
-            Assert.That(factions.CanHarm(first, second), Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(party.PartyOf(second), Is.Empty);
+                Assert.That(party.Pvp(second), Is.True, "Leaving is no way out of a fight.");
+                Assert.That(factions.CanHarm(first, second), Is.True, "Out of the party, and both still have it on.");
+            });
+
+            party.SetPvp(second, false);
+            Assert.That(factions.CanHarm(first, second), Is.False);
         });
     }
 
@@ -146,7 +180,15 @@ public sealed class CFPartyTest : GameTest
             Assert.Multiple(() =>
             {
                 Assert.That(factions.CanHarm(owner, pet), Is.False, "Even with no party.");
+                Assert.That(factions.CanHarm(friend, pet), Is.False, "It has its owner's PvP switch, which is off.");
+            });
+
+            party.SetPvp(owner, true);
+            party.SetPvp(friend, true);
+            Assert.Multiple(() =>
+            {
                 Assert.That(factions.CanHarm(friend, pet), Is.True);
+                Assert.That(factions.CanHarm(pet, friend), Is.True);
             });
 
             party.JoinWith(friend, owner);

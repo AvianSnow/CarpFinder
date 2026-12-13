@@ -1,0 +1,69 @@
+# What the furniture letters of a hand-drawn building plan (buildingPlan) stand for. The structure marks (# = + / . ^ v
+# L P and space) and the room digits are fixed in code: see CFBuildingPlans. Every letter here is furniture that is
+# already set out by the village room kinds in site_rooms.yml; one of the list is picked for each tile drawn with it.
+# P hangs one of the wall-mounted paintings on the wall's inner side.
+
+- type: buildingPlanLegend
+  id: Default
+  furniture:
+    B: [ CFWoodenBed ]
+    T: [ CFTableWooden ]
+    # A tavern's bar: the counter the tavern hall already sets out.
+    K: [ CFTableWoodenCounter ]
+    # Chair or pew: the catalog uses C for both. Chairs and stools in a house or tavern; a church plan whose pews
+    # should be benches can name a legend of its own.
+    C: [ CFChairWooden, CFStoolWooden ]
+    S: [ CFBookshelfWoodenFilled, CFBookshelfWooden, CFWoodenCabinet, CFWoodenCloset ]
+    H: [ CFFurnace ]
+    # Altar or podium: the angel statues the nave already uses as its altar.
+    A: [ CFStatueAngelMarble, CFStatueAngelLimestone ]
+    "~": [ CFBarrelWater ]
+    "*": [ CFCandelabraIgnited ]
+  # No skull in a home: it hangs only in churches and crypts.
+  painting:
+  - CFWallmountPaintingCandle
+  - CFWallmountPaintingWoman
+  - CFWallmountPaintingSaint
+
+# A church's: C is a pew, the bench the nave already sets out, and the paintings are a church's.
+- type: buildingPlanLegend
+  id: Church
+  furniture:
+    B: [ CFWoodenBed ]
+    T: [ CFTableWooden ]
+    C: [ CFBenchWood ]
+    S: [ CFBookshelfWoodenFilled, CFBookshelfWooden, CFWoodenCabinet, CFWoodenCloset ]
+    H: [ CFFurnace ]
+    A: [ CFStatueAngelMarble, CFStatueAngelLimestone ]
+    "~": [ CFBarrelWater ]
+    "*": [ CFCandelabraIgnited ]
+  painting:
+  - CFWallmountPaintingSkull
+  - CFWallmountPaintingCandle
+  - CFWallmountPaintingSaint
+
+# A kitchen room layout's (siteRoom Kitchen, layoutLegend): its counters (T) are the cooking table the kitchen's items
+# set out, so a laid-out kitchen is still one to cook in.
+- type: buildingPlanLegend
+  id: Kitchen
+  furniture:
+    B: [ CFWoodenBed ]
+    T: [ CFWorkbenchCooking ]
+    C: [ CFChairWooden, CFStoolWooden ]
+    S: [ CFBookshelfWoodenFilled, CFBookshelfWooden, CFWoodenCabinet, CFWoodenCloset ]
+    H: [ CFFurnace ]
+    "~": [ CFBarrelWater ]
+    "*": [ CFCandelabraIgnited ]
+  painting:
+  - CFWallmountPaintingCandle
+  - CFWallmountPaintingWoman
+  - CFWallmountPaintingSaint
+
+# A pantry room layout's (siteRoom Pantry, layoutLegend): its stores (S) are a cabinet, crates and barrels of food,
+# what the pantry's items set out, not bookshelves.
+- type: buildingPlanLegend
+  id: Pantry
+  furniture:
+    S: [ CFWoodenCabinet, CFSmallWoodenCrateJunk, CFCraneBarrelSmall, CFBarrelWater ]
+  painting:
+  - CFWallmountPaintingCandle

@@ -38,6 +38,12 @@ public sealed class CFSiteShape
     /// </summary>
     public readonly HashSet<Vector2i> Cleared = new();
 
+    /// <summary>
+    /// Tiles left open on this level, holes down to the level below, such as the way down to a village's cellar. They
+    /// are in none of the other sets, and the map's own ground is taken away there too, so a planet's grass is gone.
+    /// </summary>
+    public readonly HashSet<Vector2i> Holes = new();
+
     /// <summary>Wall tiles that get something other than the site's wall, such as a wall with ore in it.</summary>
     public readonly Dictionary<Vector2i, EntProtoId> WallOverrides = new();
 
@@ -69,6 +75,18 @@ public sealed class CFSiteShape
     public readonly HashSet<Vector2i> Annexed = new();
 
     /// <summary>
+    /// Floor on this level that must stay free of treasure crates and the dungeon core: the ring round each stair, its
+    /// arrival and the hole above it (<see cref="CFHouseShaper"/>). Creatures may still stand there.
+    /// </summary>
+    public readonly HashSet<Vector2i> KeepClear = new();
+
+    /// <summary>
+    /// Wall tiles nothing can hang on, such as a bare frame: a torch or painting mounted there would find no wall and
+    /// fall away, so <see cref="CFRoomDresser"/> hangs nothing on them.
+    /// </summary>
+    public readonly HashSet<Vector2i> Bare = new();
+
+    /// <summary>
     /// Where a boss keeps its treasure, such as a lair's (<see cref="CFLairShaper"/>). It gets a severe encounter's
     /// treasure, on top of any encounters the site has.
     /// </summary>
@@ -79,6 +97,13 @@ public sealed class CFSiteShape
     /// walk reaches, the server picks the tile nearest the party's approach.
     /// </summary>
     public Vector2i? Entrance;
+
+    /// <summary>
+    /// The mouths of a village's streets (<see cref="CFHouseShaper"/>): the middle tile of each street where it meets the
+    /// village's edge, and the way out of the village there. With no <see cref="Entrance"/>, the server takes the way in
+    /// at one of these, and the road from the landing pad comes in down that street.
+    /// </summary>
+    public readonly List<(Vector2i Tile, Vector2i Out)> Gates = new();
 
     /// <summary>For a stage of a mega dungeon, where its way out on the far side should be, such as a trail's end.</summary>
     public Vector2i? Exit;
@@ -97,6 +122,39 @@ public sealed class CFSiteShape
     /// Houses and forests stand on open ground and do not.
     /// </summary>
     public bool WallIn = true;
+
+    /// <summary>
+    /// The levels of a building other than the ground, by depth (1 is the first storey up, -1 the first below), in ground grid
+    /// coordinates. An upper shape has <see cref="WallIn"/> off and no <see cref="Ground"/>.
+    /// </summary>
+    public readonly Dictionary<int, CFSiteShape> Levels = new();
+
+    /// <summary>Every stair that climbs from one storey of a raised building to the next, on every level.</summary>
+    public readonly List<CFHouseStair> Stairs = new();
+
+    /// <summary>Every wall ladder that climbs from one storey of a building to the next, on every level.</summary>
+    public readonly List<CFHouseLadder> Ladders = new();
+
+    /// <summary>
+    /// Each storey a procedural building was rolled to rise to, in order: whether a stair could go anywhere, and what
+    /// climbs to it in the end. A storey the building lost is listed with nothing, and the ones above it are not.
+    /// </summary>
+    public readonly List<CFHouseRise> Rises = new();
+
+    /// <summary>The buildings laid from a hand-drawn plan (<see cref="CFBuildingPlanPrototype"/>), in ground grid tiles.</summary>
+    public readonly List<CFPlacedPlan> Plans = new();
+
+    /// <summary>The tiles of every bridge between two upper storeys, in order from one end to the other, with the level they are on. A tile left out by a hole is still listed.</summary>
+    public readonly List<(int Depth, List<Vector2i> Tiles)> Bridges = new();
+
+    /// <summary>The tiles of every balcony hung over the street, with the level they are on.</summary>
+    public readonly List<(int Depth, List<Vector2i> Tiles)> Balconies = new();
+
+    /// <summary>
+    /// Every tunnel dug between two basements (<see cref="CFHouseShaper"/>), with the level it is on: its floor, and
+    /// the doorway it opens through in each cellar's wall. Its tiles are also on that level's floor.
+    /// </summary>
+    public readonly List<CFSiteTunnel> Tunnels = new();
 
     /// <summary>Whether a creature can stand on or cross the tile, with nothing in the way.</summary>
     public bool Open(Vector2i tile)
@@ -190,6 +248,51 @@ public sealed class CFSiteShape
     }
 }
 
+/// <summary>
+/// A stair up: the tile it stands on, the way it climbs (the creature arrives on <c>Tile + Climb</c> one level up),
+/// and the storey it stands on (0 for the ground).
+/// </summary>
+public readonly record struct CFHouseStair(Vector2i Tile, Vector2i Climb, int Depth);
+
+/// <summary>
+/// A wall ladder: the tile it stands on, the way to the wall it hangs on, and the depth of the level it stands on. The
+/// tile above it on the next level is open; a climber comes over the top onto <see cref="StepOff"/>, the tile above the
+/// wall, because it climbs by walking into the wall (<see cref="Content.Shared.CF.ZLevels.Ladder.CFLadderSystem"/>).
+/// </summary>
+public readonly record struct CFHouseLadder(Vector2i Tile, Vector2i Facing, int Depth)
+{
+    /// <summary>Where the climber steps off, on the level above.</summary>
+    public Vector2i StepOff => Tile + Facing;
+
+    /// <summary>Where the climber comes to the ladder from, on its own level.</summary>
+    public Vector2i Approach => Tile - Facing;
+}
+
+/// <summary>
+/// One storey a procedural building was rolled to rise to: its footprint, the depth climbed from, whether any try found a
+/// stair spot, and what climbs to it: a stair, a ladder, or nothing (the storey was lost).
+/// </summary>
+public readonly record struct CFHouseRise(Box2i Footprint, int Depth, bool StairSpot, CFHouseClimb Climb);
+
+/// <summary>What climbs to a storey of a raised building.</summary>
+public enum CFHouseClimb : byte
+{
+    None,
+    Stair,
+    Ladder,
+}
+
+/// <summary>
+/// A tunnel between two basements: the level it is on, its floor tiles, and the doorway it opens through at each end,
+/// a tile of a cellar's wall left open.
+/// </summary>
+public readonly record struct CFSiteTunnel(int Depth, IReadOnlyList<Vector2i> Tiles, Vector2i From, Vector2i To);
+
+/// <summary>
+/// A building laid from a plan: its plan's id, the tiles it covers, the way from it to its street, and its front door.
+/// </summary>
+public readonly record struct CFPlacedPlan(string Id, Box2i Footprint, Vector2i Front, Vector2i Door);
+
 /// <summary>One entity a site generator places.</summary>
 public readonly record struct CFSitePlacement(Vector2i Tile, EntProtoId Id, Angle Rotation);
 
@@ -212,6 +315,12 @@ public sealed class CFSiteRoom
     /// The way to the room's back wall, where rows stand (a bar, pews, an altar). Left null, a side is picked at random.
     /// </summary>
     public Vector2i? Back;
+
+    /// <summary>Whether it was furnished from one of its kind's layouts rather than its items.</summary>
+    public bool LaidOut;
+
+    /// <summary>Where it was laid out from, the index of the drawing in its kind's layouts. Null when not laid out.</summary>
+    public int? Layout;
 
     public CFSiteRoom(Box2i bounds, bool encounter = true)
     {

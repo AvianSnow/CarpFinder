@@ -17,6 +17,7 @@ public sealed partial class NavScreen : BoxContainer
 
     private EntityUid? _consoleEntity; // Entity of controlling console
     private EntityUid? _shuttleEntity;
+    private readonly Content.Client.CF.Adventure.CFHelmControls _cfHelm = new(); // CarpFinder: level arrows and speed modes
 
     public NavScreen()
     {
@@ -35,6 +36,11 @@ public sealed partial class NavScreen : BoxContainer
 
         ArrivalDockToggle.OnToggled += OnArrivalDockTogglePressed;
         ArrivalDockToggle.Pressed = NavRadar.ShowArrivalDocks;
+
+        // CarpFinder: the helm's level arrows and speed modes, above stock's readouts
+        RightDisplayNav.AddChild(_cfHelm);
+        _cfHelm.SetPositionFirst();
+        // CarpFinder end
     }
 
     public void SetShuttle(EntityUid? shuttle)
@@ -46,6 +52,7 @@ public sealed partial class NavScreen : BoxContainer
     {
         _consoleEntity = console;
         NavRadar.SetConsole(console);
+        _cfHelm.SetConsole(console); // CarpFinder: the helm's level arrows and speed modes
     }
 
     private void OnIFFTogglePressed(BaseButton.ButtonEventArgs args)

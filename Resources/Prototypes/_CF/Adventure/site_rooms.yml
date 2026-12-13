@@ -408,10 +408,19 @@
 # Village buildings (CFHousesGenerator). Each building type names its rooms: the first is the front room on the
 # street, the rest behind it. In a building, a room's back wall is the one away from the street, so a Row is a bar
 # across the back of a tavern with the kitchen door behind it, or pews facing the altar.
+#
+# layouts: the catalog's modular room blocks (docs/superpowers/specs/2026-12-12-mapprefabs.txt), their insides only,
+# read with the Default building plan legend (building_plan_legend.yml). A room whose inside is at least a drawing's size
+# is laid out from it, the biggest drawing first, its top row against the back wall at the offset that lands the most
+# pieces, and then only hangs its wall-mounted items. A drawing that would land fewer than three quarters of its pieces
+# (stair rings, doorways) is not used, and the room takes its items.
 
 - type: siteRoom
   id: LivingRoom
   minSize: 3
+  # The Dining Alcove.
+  layouts:
+  - [ "..C..", ".TTT.", "..C.." ]
   items:
   - spot: Centre
     min: 1
@@ -434,10 +443,19 @@
     max: 2
     solid: false
     entities: [ CFCobwebLeft1, CFCobwebRight1 ]
+  - spot: WallMount
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFWallmountPaintingCandle, CFWallmountPaintingWoman, CFWallmountPaintingSaint ]
 
 - type: siteRoom
   id: Bedroom
   minSize: 3
+  # The Twin Bunk Room and the Master Suite.
+  layouts:
+  - [ "B.B", "...", "B.B" ]
+  - [ "B...S", "B...C", "....T" ]
   items:
   - spot: Wall
     min: 1
@@ -457,10 +475,20 @@
     max: 1
     solid: false
     entities: [ CFCandle, CFCarpetRed, CFCarpetBlue ]
+  - spot: WallMount
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFWallmountPaintingCandle, CFWallmountPaintingWoman, CFWallmountPaintingSaint ]
 
 - type: siteRoom
   id: Kitchen
   minSize: 3
+  # The Galley Kitchen and the Hearth & Prep Room, their counters cooking tables.
+  layoutLegend: Kitchen
+  layouts:
+  - [ "H.S", "...", "T.T" ]
+  - [ "H...~", "....S", "T.T.S" ]
   items:
   - spot: Wall
     min: 1
@@ -500,6 +528,194 @@
     solid: false
     entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
 
+# The smaller rooms of a house (CFBuildingType smallestRoom 2): a narrow pantry, washroom or bedroom fits two tiles, and
+# takes a three-by-three back room too, for its three-by-three block.
+
+# A pantry: stores against the walls. The Guard / Storage Closet.
+- type: siteRoom
+  id: Pantry
+  minSize: 2
+  # Its stores (S) are cabinets, crates and barrels, not the Default legend's bookshelves.
+  layoutLegend: Pantry
+  layouts:
+  - [ "S.S", "...", "S.S" ]
+  items:
+  - spot: Wall
+    min: 1
+    max: 3
+    entities: [ CFSmallWoodenCrateJunk, CFCraneBarrelSmall, CFBarrelWater ]
+  - spot: Wall
+    min: 0
+    max: 1
+    facing: Out
+    entities: [ CFWoodenCabinet ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
+
+# A washroom: a water barrel to wash from and a cabinet. The Washroom / Privy.
+- type: siteRoom
+  id: Washroom
+  minSize: 2
+  layouts:
+  - [ "~..", "...", "..S" ]
+  items:
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFBarrelWater ]
+  - spot: Corner
+    min: 0
+    max: 1
+    facing: Out
+    entities: [ CFWoodenCabinet ]
+
+# A parlor: chairs round a small table, a shelf. The Small Parlor.
+- type: siteRoom
+  id: Parlor
+  minSize: 3
+  layouts:
+  - [ "C.C", "T..", "C.S" ]
+  items:
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFTableWoodenRound ]
+    beside: [ CFChairWooden ]
+    besideMax: 2
+  - spot: Wall
+    min: 0
+    max: 1
+    facing: Out
+    entities: [ CFBookshelfWoodenFilled, CFBookshelfWooden, CFBenchWood ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFCarpetRed, CFCarpetGreen ]
+  - spot: WallMount
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFWallmountPaintingCandle, CFWallmountPaintingWoman, CFWallmountPaintingSaint ]
+
+# A bedroom with room for one bed. The Cramped Single.
+- type: siteRoom
+  id: CrampedBedroom
+  minSize: 2
+  layouts:
+  - [ "B.S", "...", "..." ]
+  items:
+  - spot: Wall
+    min: 1
+    max: 1
+    entities: [ CFWoodenBed ]
+  - spot: Corner
+    min: 0
+    max: 1
+    entities: [ CFWoodenChestJunk ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFCandle ]
+  - spot: WallMount
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFWallmountPaintingCandle, CFWallmountPaintingWoman, CFWallmountPaintingSaint ]
+
+# A stairwell: bare floor for a stair to stand in. The Stairwell Core, whose stairs are left to the shaper.
+- type: siteRoom
+  id: Stairwell
+  minSize: 2
+  encounter: false
+  layouts:
+  - [ "...", "...", "..." ]
+  items:
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1 ]
+
+# Basements, one level under a village's buildings (CFBuildingType basement). An encounter moved into one is made of
+# the room's own creatures.
+
+# A tavern's cellar: its barrels of drink, shelves and crates, and the rats that live among them.
+- type: siteRoom
+  id: Cellar
+  minSize: 3
+  floors: [ CFFloorDirt, CFFloorStonebricks ]
+  creatures: Rats
+  items:
+  - spot: Wall
+    min: 2
+    max: 5
+    entities: [ CFCraneBarrel, CFCraneBarrelSmall, CFCraneBarrelSmall, CFBarrelWater ]
+  - spot: Wall
+    min: 0
+    max: 2
+    entities: [ CFWoodenCabinet, CFSmallWoodenCrateJunk, CFLargeWoodenCrateJunk ]
+  - spot: WallMount
+    min: 0
+    max: 2
+    entities: [ CFWallmountBarShelfA, CFWallmountBarShelfB ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
+
+# A temple's crypt: coffins, some with what is left of their dead, a sarcophagus, candles, and the dead walking.
+- type: siteRoom
+  id: Crypt
+  minSize: 3
+  floors: [ CFFloorStonebricks, CFFloorStonebricksSquareCarved ]
+  lootCrate: CFCrateCoffin
+  creatures: Undead
+  items:
+  - spot: Centre
+    min: 0
+    max: 1
+    entities: [ CFSarcophagus ]
+  - spot: Wall
+    min: 2
+    max: 4
+    entities: [ CFCrateCoffin, CFCrateCoffinRemains, CFCrateCoffinRemains ]
+  - spot: Corner
+    min: 1
+    max: 2
+    solid: false
+    entities: [ CFCandelabraIgnited ]
+  - spot: WallMount
+    min: 0
+    max: 1
+    entities: [ CFWallmountTorchIgnited ]
+
+# A house's root cellar: crates and barrels of stores, a shelf or two, and rats.
+- type: siteRoom
+  id: RootCellar
+  minSize: 3
+  floors: [ CFFloorDirt ]
+  creatures: Rats
+  items:
+  - spot: Wall
+    min: 1
+    max: 4
+    entities: [ CFSmallWoodenCrateJunk, CFLargeWoodenCrateJunk, CFCraneBarrelSmall, CFBarrelWater ]
+  - spot: Wall
+    min: 0
+    max: 1
+    entities: [ CFWoodenCabinet ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
+
 # The tavern's hall: a bar across the back with taps behind it, tables out front.
 - type: siteRoom
   id: TavernHall
@@ -532,6 +748,11 @@
     max: 3
     solid: false
     entities: [ CFSteelBeerMug ]
+  - spot: WallMount
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFWallmountPaintingCandle, CFWallmountPaintingWoman, CFWallmountPaintingSaint ]
 
 # The temple's nave: an altar against the far wall, candles beside it, rows of pews facing it.
 - type: siteRoom
@@ -573,6 +794,11 @@
     max: 2
     solid: false
     entities: [ CFCandleIgnited ]
+  - spot: WallMount
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFWallmountPaintingSkull, CFWallmountPaintingCandle, CFWallmountPaintingSaint ]
 
 # Where the temple's priest slept.
 - type: siteRoom
@@ -597,6 +823,69 @@
     max: 1
     solid: false
     entities: [ CFCandleIgnited ]
+
+# The rooms of a raised building's upper storeys (upperRooms on CFHousesGenerator): where the household slept and kept
+# its things, out of the street's sight.
+- type: siteRoom
+  id: UpperBedroom
+  minSize: 3
+  items:
+  - spot: Wall
+    min: 1
+    max: 2
+    entities: [ CFWoodenBed ]
+  - spot: Corner
+    min: 0
+    max: 1
+    facing: Out
+    entities: [ CFWoodenCloset ]
+  - spot: Corner
+    min: 0
+    max: 1
+    entities: [ CFWoodenChestJunk ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFCandle, CFCarpetRed, CFCarpetBlue ]
+
+- type: siteRoom
+  id: UpperStoreroom
+  minSize: 3
+  items:
+  - spot: Wall
+    min: 2
+    max: 4
+    entities: [ CFSmallWoodenCrateJunk, CFLargeWoodenCrateJunk, CFWoodenChestJunk ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
+
+- type: siteRoom
+  id: UpperLoft
+  minSize: 3
+  items:
+  - spot: Wall
+    min: 0
+    max: 1
+    entities: [ CFWoodenBed ]
+  - spot: Wall
+    min: 1
+    max: 2
+    facing: Out
+    entities: [ CFBookshelfWooden, CFBookshelfWoodenFilled, CFWoodenCabinet ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFWoodenPallet, CFCarpetGreen ]
+  - spot: Corner
+    min: 0
+    max: 2
+    solid: false
+    entities: [ CFCobwebLeft1, CFCobwebRight1 ]
 
 # The store's shop: a counter across the back for the shopkeeper, showcases and shelves.
 - type: siteRoom

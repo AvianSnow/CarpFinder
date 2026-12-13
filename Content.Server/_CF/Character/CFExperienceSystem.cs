@@ -1,17 +1,22 @@
 using Content.Server.CF.Companions;
+using Content.Shared.CF;
 using Content.Shared.CF.Languages;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Hazards;
 using Content.Shared.CF.Preferences;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.CF.Character;
 
 /// <summary>
 /// Gives a company's characters the same XP. Anyone below that company's highest level gains double until they catch up.
+/// An award for a kill, a hazard or a quest goes to the party members near it (<see cref="Recipients"/>), is worked out
+/// from their highest level, and shrinks for a party larger than four (<see cref="CFExperienceAwards.PartySizeMultiplier"/>).
 /// </summary>
 public sealed partial class CFExperienceSystem : EntitySystem
 {
@@ -22,6 +27,9 @@ public sealed partial class CFExperienceSystem : EntitySystem
     [Dependency] private CFCharacterFeatureSystem _features = default!;
     [Dependency] private CFCompanionSystem _companions = default!;
     [Dependency] private CFLevelUpReportSystem _reports = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     /// <summary>Every party with someone in it.</summary>
     public IEnumerable<string> Parties()
@@ -97,27 +105,30 @@ public sealed partial class CFExperienceSystem : EntitySystem
     }
 
     /// <summary>
-    /// XP for overcoming a hazard, by its level against the party level (the highest level in the company).
-    /// The whole company gets it. A creature with no company gets it alone. Hazards more than 4 levels
-    /// below the party are worth nothing.
+    /// XP for overcoming a hazard, by its level against the party level (the highest level among those who share it).
+    /// Hazards more than 4 levels below the party are worth nothing. Returns what each character got.
     /// </summary>
     public int AwardHazard(EntityUid user, int hazardLevel, bool complex)
     {
-        CFExperienceAwards.TryHazard(complex, hazardLevel - PartyLevel(user), out var xp);
-        return Award(user, xp);
+        return Award(user, partyLevel => CFExperienceAwards.HazardXp(complex, hazardLevel - partyLevel));
     }
 
     /// <summary>XP for defeating a creature, by its level against the party level. Shared like hazard XP.</summary>
     public int AwardCreature(EntityUid user, int creatureLevel)
     {
-        CFExperienceAwards.TryAdversary(creatureLevel - PartyLevel(user), out var xp);
-        return Award(user, xp);
+        return Award(user, partyLevel => CFExperienceAwards.CreatureXp(creatureLevel - partyLevel));
     }
 
-    /// <summary>XP for an accomplishment, such as a finished quest. Shared with the party like hazard XP.</summary>
+    /// <summary>XP for a quest of this level and tier, against the party level. Shared like hazard XP.</summary>
+    public int AwardQuest(EntityUid user, int questLevel, CFQuestTier tier)
+    {
+        return Award(user, partyLevel => CFExperienceAwards.QuestXp(tier, questLevel - partyLevel));
+    }
+
+    /// <summary>A fixed accomplishment award, shared like hazard XP. The party share still applies.</summary>
     public int AwardAccomplishment(EntityUid user, int xp)
     {
-        return Award(user, xp);
+        return Award(user, _ => xp);
     }
 
     private int PartyLevel(EntityUid user)
@@ -131,23 +142,82 @@ public sealed partial class CFExperienceSystem : EntitySystem
         return partyLevel;
     }
 
-    /// <summary>The user's party: its highest level, and how many characters are in it. Alone, a party of one.</summary>
+    /// <summary>
+    /// The user's whole party: its highest level, and how many characters are in it. Alone, a party of one. Encounter
+    /// building reads this; awards use <see cref="Recipients"/>.
+    /// </summary>
     public (int Level, int Size) Party(EntityUid user)
     {
         return (PartyLevel(user), Math.Max(1, Companions(_party.PartyOf(user)).Count));
     }
 
-    /// <summary>XP is shared with the party. A character in none earns it alone.</summary>
-    private int Award(EntityUid user, int xp)
+    /// <summary>
+    /// Who shares an award earned by <paramref name="user"/>: the character who earned it (the owner, when a
+    /// companion, summon or thrall did the deed) and every living member of its party within
+    /// <c>cf.xp_share_range</c> tiles of <paramref name="user"/> on the same map. Members elsewhere neither gain nor
+    /// count toward the party's size.
+    /// </summary>
+    public List<EntityUid> Recipients(EntityUid user)
     {
-        if (xp <= 0)
+        var recipients = new List<EntityUid>();
+        var owner = _party.OwnerOf(user);
+        if (CanGain(owner))
+            recipients.Add(owner);
+
+        var party = _party.PartyOf(owner);
+        if (party.Length == 0)
+            return recipients;
+
+        var origin = _transform.GetMapCoordinates(user);
+        var range = _config.GetCVar(CFCVars.XpShareRange);
+        foreach (var member in Companions(party))
+        {
+            if (member == owner || _mobState.IsDead(member))
+                continue;
+
+            var position = _transform.GetMapCoordinates(member);
+            if (position.MapId != origin.MapId || (position.Position - origin.Position).Length() > range)
+                continue;
+
+            recipients.Add(member);
+        }
+
+        return recipients;
+    }
+
+    /// <summary>Each character's share of an award in a party of <paramref name="size"/>, by the cvars.</summary>
+    public double PartyShare(int size)
+    {
+        return CFExperienceAwards.PartySizeMultiplier(size,
+            CFExperienceAwards.ParseScaling(_config.GetCVar(CFCVars.XpPartyScaling)),
+            _config.GetCVar(CFCVars.XpPartyBaseline),
+            _config.GetCVar(CFCVars.XpPartyFlatPercent),
+            _config.GetCVar(CFCVars.XpPartyMinPercent));
+    }
+
+    private bool CanGain(EntityUid uid)
+    {
+        return HasComp<CFExperienceComponent>(uid) && HasComp<CFCombatantComponent>(uid);
+    }
+
+    /// <summary>
+    /// Finds who shares an award, works out its XP from their highest level, takes the party share, and gives it,
+    /// double to anyone behind. Returns what each character got before that doubling.
+    /// </summary>
+    private int Award(EntityUid user, Func<int, int> xpAtPartyLevel)
+    {
+        var recipients = Recipients(user);
+        if (recipients.Count == 0)
             return 0;
 
-        var party = _party.PartyOf(user);
-        if (party.Length > 0 && AwardParty(party, xp).Count > 0)
-            return xp;
+        var partyLevel = 1;
+        foreach (var uid in recipients)
+        {
+            partyLevel = Math.Max(partyLevel, Comp<CFCombatantComponent>(uid).Level);
+        }
 
-        AddXp(user, xp);
+        var xp = CFExperienceAwards.Scale(xpAtPartyLevel(partyLevel), PartyShare(recipients.Count));
+        AwardGroup(recipients, xp);
         return xp;
     }
 
@@ -155,6 +225,10 @@ public sealed partial class CFExperienceSystem : EntitySystem
     private void OnCreatureDefeated(Entity<CFCombatantComponent> ent, ref CFCreatureDefeatedEvent args)
     {
         AwardCreature(args.Killer, args.Level);
+
+        // Only one system may answer the event on the creature, so whatever else counts kills hears it from here.
+        var slain = new CFCreatureSlainEvent(ent, args.Killer, args.Level);
+        RaiseLocalEvent(ref slain);
     }
 
     [SubscribeLocalEvent]
@@ -179,6 +253,24 @@ public sealed partial class CFExperienceSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("cf-xp-level-ready", ("level", combat.Level + 1)), mob, mob, PopupType.Large);
 
         Dirty(mob, xp);
+    }
+
+    /// <summary>
+    /// XP for one character alone: nobody in its party shares it. With <paramref name="bypassModifiers"/> the amount
+    /// is given as it is, which is what XP taken back out of a Phylactery needs. Without it, a character behind its
+    /// party's highest level gains double, as it would from a shared award. Returns what was given.
+    /// </summary>
+    public int GrantSoloXp(EntityUid mob, int amount, bool bypassModifiers = true)
+    {
+        if (amount <= 0 || !TryComp(mob, out CFCombatantComponent? combat) || !HasComp<CFExperienceComponent>(mob))
+            return 0;
+
+        var grant = amount;
+        if (!bypassModifiers && combat.Level < PartyLevel(mob))
+            grant = (int) Math.Min((long) amount * 2, int.MaxValue);
+
+        AddXp(mob, grant);
+        return grant;
     }
 
     /// <summary>
@@ -386,3 +478,10 @@ public sealed partial class CFExperienceSystem : EntitySystem
         return feats;
     }
 }
+
+/// <summary>
+/// Broadcast when <see cref="Killer"/> has defeated <see cref="Target"/> and its XP is given, for anything that counts
+/// kills, such as a kill quest.
+/// </summary>
+[ByRefEvent]
+public readonly record struct CFCreatureSlainEvent(EntityUid Target, EntityUid Killer, int Level);

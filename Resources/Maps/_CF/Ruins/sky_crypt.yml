@@ -99,6 +99,7 @@ entities:
         chunkSize: 4
     - type: RadiationGridResistance
     - type: Broadphase
+    - type: CFAnchoredGrid
     - type: CFIslandCliffs
     - type: ChunkContainer
       chunkEntities: []

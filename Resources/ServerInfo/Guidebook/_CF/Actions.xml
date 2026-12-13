@@ -76,7 +76,21 @@ These have no button. Change the keys under Options, Controls, CarpFinder.
 Press the speech bubble button on the top bar to open the language menu, and choose the language you speak. You always read your own words. Anyone else who does not know the language hears nonsense, and the same word always sounds the same. Your ancestry teaches you some languages, and each point of Intelligence adds one more.
 
 ## Parties
-Press the party button on the top bar, beside the speech bubble, to open the party menu. Members of a party cannot hurt each other and share experience. Anyone outside it can be hurt. Every Adventurer starts in the Adventurers party. Type a name beside New party and press Create to start a party of your own: you leave the one you were in, nobody comes with you, and you lead the new one. Its leader invites by typing a character's name and pressing Invite: they are asked, and join when they accept in their own party menu. Only the leader removes a member, and anyone can leave. Nobody is removed from the Adventurers party, and anyone in it can invite someone back.
+Press the party button on the top bar, beside the speech bubble, to open the party menu. Members of a party cannot hurt each other and share experience. Players of two parties can hurt each other only while both parties have PvP on: the party's leader switches it in the PvP row of the menu, and a player with no party switches their own. It turns on at once and takes 30 seconds to turn off. It is always off in the Adventurers party. Monsters and the Villain can always be fought. Every Adventurer starts in the Adventurers party. Type a name beside New party and press Create to start a party of your own: you leave the one you were in, nobody comes with you, and you lead the new one. Its leader invites by typing a character's name and pressing Invite: they are asked, and join when they accept in their own party menu. Only the leader removes a member, and anyone can leave. Nobody is removed from the Adventurers party, and anyone in it can invite someone back.
+
+## The phylactery
+Click a phylactery with an empty hand to open it. It keeps experience and coin between rounds, in one vault for each class, and only a character of that class can reach its vault.
+- [bold]Deposit:[/bold] all your XP and every coin you carry go in, less a tenth. You are level 1 again: your later feats, spells and class features are gone, and so is anything you summoned. Your gear stays.
+- [bold]The ritual:[/bold] a deposit asks once more, then takes 12 seconds. You fall prone, the phylactery holds you there, and it hurts enough to scream. Cancel, closing the window, dying or being dragged away breaks it, and nothing is taken.
+- [bold]Withdraw:[/bold] a 6 second ritual, the deposit's run backwards, and it hurts as much: you lie prone, held and screaming until the bar has emptied. Cancel or closing the window breaks it off and the vault stays as it was. Then everything in your class's vault comes back to you alone. Take your levels again on the Level Up tab.
+- [bold]Soul Decay:[/bold] a vault left alone loses 1% after the first full day, 2% after the second, 3% after the third, and so on. Restore timer starts the day over and puts Soul Decay back to 1%; it does not give back what is already lost. Withdrawing ends it.
+
+## The resurrection gem
+A resurrection gem costs 100 gp and brings a dead adventurer back. You need training in Religion, Medicine or Society, and you roll the best of them once against DC 12.
+- [bold]In hand:[/bold] click a dead adventurer with it. The ritual takes 12 seconds, and moving or dropping the gem breaks it. If they have left their body as a ghost, they are asked whether they want to return.
+- [bold]Round your neck:[/bold] the moment you would die, the gem rolls for you with your own skill, once.
+- [bold]The roll:[/bold] a critical success brings them back with full Hit Points. A success brings them back with 1, and clumsy 1, drained 1 and enfeebled 1 until they take a long rest. A failure does nothing and the gem is kept. A critical failure shatters the gem. The gem is spent on a success.
+A ghost who has already respawned has no body left to return to.
 
 ## Still on the wheel
 Spells, Leap, Rage, Flurry of Blows, Spellstrike, Sudden Charge, and Point-Blank Stance.

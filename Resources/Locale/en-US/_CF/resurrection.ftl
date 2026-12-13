@@ -1,0 +1,15 @@
+cf-resurrect-verb = Resurrect
+cf-resurrect-not-dead = The gem only answers the dead, and only adventurers.
+cf-resurrect-untrained = You need training in Religion, Medicine or Society to use the gem.
+cf-resurrect-begin = The gem begins to glow over { THE($target) }.
+cf-resurrect-calling = The gem calls the soul back. It waits for an answer.
+cf-resurrect-no-soul = No soul answers. The gem is unspent.
+cf-resurrect-refused = The soul does not wish to return. The gem is unspent.
+cf-resurrect-broken = The ritual is broken. The gem is unspent.
+cf-resurrect-roll = Resurrect ({ $skill }): { $total } vs DC { $dc }. { $result }
+cf-resurrect-criticalsuccess = Critical success! Life returns in full.
+cf-resurrect-success = Success. Life returns, weakly.
+cf-resurrect-failure = Failure. Nothing happens.
+cf-resurrect-criticalfailure = Critical failure! The gem shatters.
+cf-conjure-level = You must be level { $level } to cast this.
+cf-conjure-coins = You need { $price } in your wallet.

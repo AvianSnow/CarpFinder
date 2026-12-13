@@ -149,13 +149,17 @@ public sealed partial class CFTripEffect : CFEffect
     [DataField]
     public bool SuccessIsCritical;
 
+    /// <summary>How the Trip uses the multiple attack penalty. After a Strike in the same action, <c>WithStrike</c> (Slam Down).</summary>
+    [DataField]
+    public Content.Shared.CF.Actions.CFAttackMap AttackMap = Content.Shared.CF.Actions.CFAttackMap.Count;
+
     public override void Apply(IEntityManager entities, CFEffectArgs args)
     {
         if (args.Target is not { } target || target == args.User)
             return;
 
         var conditions = entities.System<CFConditionSystem>();
-        var degree = conditions.RollSkill(args.User, target, "Athletics", Content.Shared.CF.Preferences.CFAbility.Strength, Content.Shared.CF.Checks.CFDefenseType.Reflex, attackTrait: true);
+        var degree = conditions.RollSkill(args.User, target, "Athletics", Content.Shared.CF.Preferences.CFAbility.Strength, Content.Shared.CF.Checks.CFDefenseType.Reflex, attackTrait: true, map: AttackMap);
         if (SuccessIsCritical && degree == Content.Shared.CF.Checks.CFDegree.Success)
             degree = Content.Shared.CF.Checks.CFDegree.CriticalSuccess;
 
@@ -221,6 +225,30 @@ public sealed partial class CFSpawnEffect : CFEffect
             if (ToHand)
                 entities.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(args.User, spawned, animate: false);
         }
+    }
+}
+
+/// <summary>
+/// Makes an item for the user at a price in coins, as the Resurrect spell makes its gem. The server takes the coins
+/// (<c>CFResurrectionSystem.TryConjure</c>), and nothing is made for a user who is of too low a level or cannot pay.
+/// </summary>
+public sealed partial class CFConjureItemEffect : CFEffect
+{
+    [DataField(required: true)]
+    public EntProtoId Prototype;
+
+    /// <summary>The price, in copper, taken from the user's wallet.</summary>
+    [DataField]
+    public int Copper;
+
+    /// <summary>The level the user must have reached.</summary>
+    [DataField]
+    public int MinLevel;
+
+    public override void Apply(IEntityManager entities, CFEffectArgs args)
+    {
+        var request = new Content.Shared.CF.Resurrection.CFConjureItemRequestEvent(args.User, Prototype, Copper, MinLevel);
+        entities.EventBus.RaiseEvent(EventSource.Local, ref request);
     }
 }
 

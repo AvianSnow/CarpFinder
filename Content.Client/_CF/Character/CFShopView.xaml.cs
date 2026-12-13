@@ -214,6 +214,7 @@ public sealed partial class CFShopView : BoxContainer
         yield return ChkContainer;
         yield return ChkEquipment;
         yield return ChkFood;
+        yield return ChkFun;
         yield return ChkKit;
         yield return ChkMaterial;
         yield return ChkShield;
@@ -337,6 +338,7 @@ public sealed partial class CFShopView : BoxContainer
         if (ChkContainer.Pressed) set.Add(CFShopCategory.Container);
         if (ChkEquipment.Pressed) set.Add(CFShopCategory.Equipment);
         if (ChkFood.Pressed) set.Add(CFShopCategory.Food);
+        if (ChkFun.Pressed) set.Add(CFShopCategory.Fun);
         if (ChkKit.Pressed) set.Add(CFShopCategory.Kit);
         if (ChkMaterial.Pressed) set.Add(CFShopCategory.Material);
         if (ChkShield.Pressed) set.Add(CFShopCategory.Shield);
@@ -588,6 +590,10 @@ public sealed partial class CFShopView : BoxContainer
 
     private static CFShopCategory Category(EntityPrototype proto, IComponentFactory factory)
     {
+        proto.TryComp<CFItemPriceComponent>(out var price, factory);
+        if (price?.Category is { } set)
+            return set;
+
         if (proto.TryComp<ProjectileComponent>(out _, factory))
             return CFShopCategory.Ammunition;
 
@@ -614,6 +620,10 @@ public sealed partial class CFShopView : BoxContainer
         if (proto.Components.ContainsKey("Material")
             || proto.Components.ContainsKey("Stack") && !proto.Components.ContainsKey("CFCoin"))
             return CFShopCategory.Material;
+
+        // Art objects, gems and the like: worth their price to any buyer, and no raw material.
+        if (price is { FullResale: true })
+            return CFShopCategory.Treasure;
 
         if (proto.TryComp<StorageComponent>(out _, factory))
             return CFShopCategory.Container;

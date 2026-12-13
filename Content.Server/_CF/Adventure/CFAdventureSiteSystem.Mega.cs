@@ -14,7 +14,9 @@ public sealed partial class CFAdventureSiteSystem
     /// Builds each stage of a mega dungeon in turn along the way from <paramref name="approach"/> to
     /// <paramref name="position"/>: the first round the position, each after it past the one before with its gap
     /// between, lined up with the way out of the one before. Then carves the link into each stage after the first.
-    /// The entrance is the first stage's, and the deepest point is the last stage's.
+    /// The entrance is the first stage's, and the deepest point is the last stage's. With
+    /// <paramref name="upperLevels"/>, a stage that raises buildings (the village) builds its upper levels, and those of
+    /// every stage are gathered by depth; if the mega dungeon fails after, they are deleted.
     /// </summary>
     private async Task<CFSiteLayout?> GenerateMega(
         CFAdventureSitePrototype site,
@@ -24,7 +26,8 @@ public sealed partial class CFAdventureSiteSystem
         Vector2i? approach,
         int partyLevel,
         int partySize,
-        int seed)
+        int seed,
+        bool upperLevels = false)
     {
         if (mega.Stages.Count == 0)
             return null;
@@ -38,6 +41,8 @@ public sealed partial class CFAdventureSiteSystem
         var floor = new HashSet<Vector2i>();
         var areas = new List<Box2i>();
         var decorated = new List<Box2i>();
+        var upper = new Dictionary<int, EntityUid>();
+        var holes = new HashSet<Vector2i>();
         var far = 0;
         for (var i = 0; i < mega.Stages.Count; i++)
         {
@@ -60,15 +65,38 @@ public sealed partial class CFAdventureSiteSystem
             }
 
             var built = await BuildStage(stageSite, grid, middle, stageApproach, axis, !last, stage.Encounters,
-                partyLevel, partySize, seed + 1009 * (i + 1));
+                partyLevel, partySize, seed + 1009 * (i + 1), upperLevels);
             if (TerminatingOrDeleted(grid))
+            {
+                DeleteLevels(upper);
+                DeleteLevels(built?.Layout.LevelMaps);
                 return null;
+            }
 
             if (built == null)
             {
                 Log.Warning($"Mega dungeon {site.ID} lost its stage {i}, {stageSite.ID}.");
+                DeleteLevels(upper);
                 return null;
             }
+
+            // Two stages never both raise buildings; if they did, the first keeps its levels.
+            var lostBasement = false;
+            if (built.Layout.LevelMaps is { } stageUpper)
+            {
+                foreach (var (depth, map) in stageUpper)
+                {
+                    if (upper.TryAdd(depth, map))
+                        continue;
+
+                    QueueDel(map);
+                    lostBasement |= depth < 0;
+                }
+            }
+
+            // A stage whose basement was thrown away keeps its ground whole: its holes would lead nowhere.
+            if (built.Layout.Holes is { } stageHoles && !lostBasement)
+                holes.UnionWith(stageHoles);
 
             var near = built.Claimed.Min(t => Dot(t, axis));
             if (i > 0 && near <= far)
@@ -107,7 +135,13 @@ public sealed partial class CFAdventureSiteSystem
         return new CFSiteLayout(stages[0].Layout.Entrance, stages[^1].Layout.Deepest, bounds)
         {
             Areas = areas,
+            Exit = stages[0].Layout.Exit,
+            Gates = stages[0].Layout.Gates,
             Decorated = decorated,
+            LevelMaps = upper.Count > 0 ? upper : null,
+            Holes = holes.Count > 0 ? holes : null,
+            ArriveFrom = stages[0].Layout.ArriveFrom,
+            Floor = stages[0].Layout.ArriveFrom != null ? floor : null,
         };
     }
 

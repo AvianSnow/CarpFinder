@@ -25,6 +25,8 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
+using Content.Shared.CF.ZLevels.Pulling;
+
 namespace Content.Shared.CF.Actions;
 
 public enum CFManeuver : byte
@@ -148,10 +150,10 @@ public sealed partial class CFManeuverSystem : EntitySystem
         return maneuver;
     }
 
-    private void Shove(EntityUid user, EntityUid target)
+    private void Shove(EntityUid user, EntityUid target, CFAttackMap map = CFAttackMap.Count)
     {
         var bonus = _activities.ManeuverBonus(user, t => t.Shove);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus, map: map);
         switch (degree)
         {
             case CFDegree.CriticalFailure:
@@ -179,7 +181,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
     private void Disarm(EntityUid user, EntityUid target)
     {
         var bonus = _activities.ManeuverBonus(user, t => t.Disarm);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus, map: CFAttackMap.Count);
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
@@ -213,6 +215,10 @@ public sealed partial class CFManeuverSystem : EntitySystem
         if (args.PulledUid != ent.Owner || !HasStats(user) || !_mobState.IsAlive(ent, ent.Comp) || !_factions.CanHarm(user, ent))
             return;
 
+        // CarpFinder: a pull carried across a level is not a new Grapple (CFZLevelPullingSystem keeps the hold).
+        if (TryComp<CFZLevelPullingTransitionComponent>(ent, out var carried) && carried.TargetPuller == user)
+            return;
+
         // The client waits for the server to start the pull.
         if (!_net.IsServer)
         {
@@ -230,7 +236,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
             return false;
 
         var bonus = _activities.ManeuverBonus(user, t => t.Grapple);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus, map: CFAttackMap.Count);
         if (degree == CFDegree.CriticalFailure)
         {
             _conditions.ApplyGrabbed(user, target);

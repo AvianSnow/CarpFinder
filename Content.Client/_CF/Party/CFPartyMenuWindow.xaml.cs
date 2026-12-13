@@ -5,6 +5,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
+using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 
 namespace Content.Client.CF.Party;
@@ -29,6 +30,12 @@ public sealed partial class CFPartyMenuWindow : DefaultWindow
     private float _untilRefresh;
     private float _noticeLeft;
 
+    // What the PvP button asks for when pressed.
+    private bool _pvpAsk = true;
+
+    // Means danger, so it does not follow the theme.
+    private static readonly Color PvpOnColor = Color.FromHex("#E05A4F");
+
     public CFPartyMenuWindow()
     {
         RobustXamlLoader.Load(this);
@@ -41,6 +48,30 @@ public sealed partial class CFPartyMenuWindow : DefaultWindow
 
         InviteEdit.OnTextEntered += _ => SendInvite();
         InviteButton.OnPressed += _ => SendInvite();
+
+        PvpButton.OnPressed += _ => _menu.SetPvp(_pvpAsk);
+        ShowPvp(new CFPartyStateEvent());
+    }
+
+    /// <summary>
+    /// The PvP row: whether it is on, the countdown while it turns off, and a button that asks for the other state.
+    /// While it turns off the button keeps it on instead.
+    /// </summary>
+    public void ShowPvp(CFPartyStateEvent state)
+    {
+        var turningOff = state.Pvp && state.PvpOffIn > 0;
+        _pvpAsk = !state.Pvp || turningOff;
+
+        PvpStatusLabel.Text = turningOff
+            ? Loc.GetString("cf-party-menu-pvp-turning-off", ("seconds", state.PvpOffIn))
+            : Loc.GetString(state.Pvp ? "cf-party-menu-pvp-on" : "cf-party-menu-pvp-off");
+        PvpStatusLabel.FontColorOverride = state.Pvp ? PvpOnColor : null;
+
+        PvpButton.Text = Loc.GetString(turningOff
+            ? "cf-party-menu-pvp-keep"
+            : state.Pvp ? "cf-party-menu-pvp-turn-off" : "cf-party-menu-pvp-turn-on");
+        PvpButton.Disabled = !state.CanUse || !state.CanSetPvp;
+        PvpButton.ToolTip = state.PvpHint.Length > 0 ? state.PvpHint : Loc.GetString("cf-party-menu-pvp-tooltip");
     }
 
     protected override void EnteredTree()
@@ -114,6 +145,8 @@ public sealed partial class CFPartyMenuWindow : DefaultWindow
         InviteButton.Disabled = !canInvite;
         InviteButton.ToolTip = canInvite || !state.CanUse ? null : Loc.GetString("cf-party-menu-invite-leader-only");
 
+        ShowPvp(state);
+
         if (state.Notice.Length > 0)
         {
             NoticeLabel.Text = state.Notice;
@@ -163,11 +196,15 @@ public sealed partial class CFPartyMenuWindow : DefaultWindow
             Margin = new Thickness(6, 2),
         };
 
+        var text = invite.Party.Length > 0
+            ? Loc.GetString("cf-party-menu-invited-to", ("name", invite.Name), ("party", invite.Party))
+            : Loc.GetString("cf-party-menu-invited-new", ("name", invite.Name));
+        if (invite.Pvp)
+            text = Loc.GetString("cf-party-menu-invited-pvp", ("invite", text));
+
         row.AddChild(new Label
         {
-            Text = invite.Party.Length > 0
-                ? Loc.GetString("cf-party-menu-invited-to", ("name", invite.Name), ("party", invite.Party))
-                : Loc.GetString("cf-party-menu-invited-new", ("name", invite.Name)),
+            Text = text,
             ClipText = true,
             HorizontalExpand = true,
         });
@@ -202,7 +239,7 @@ public sealed partial class CFPartyMenuWindow : DefaultWindow
         text.Append('\n');
         foreach (var invite in state.Invites)
         {
-            text.Append(invite.From.Id).Append('\t').Append(invite.Name).Append('\t').Append(invite.Party).Append('\n');
+            text.Append(invite.From.Id).Append('\t').Append(invite.Name).Append('\t').Append(invite.Party).Append('\t').Append(invite.Pvp).Append('\n');
         }
 
         return text.ToString();

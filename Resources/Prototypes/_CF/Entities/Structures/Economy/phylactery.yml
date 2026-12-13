@@ -1,0 +1,79 @@
+# A vessel that banks a character's XP and coins between rounds, one vault for each class. See CFPhylacterySystem.
+- type: entity
+  id: CFPhylactery
+  parent: BaseStructure
+  name: phylactery
+  description: A vessel that holds what you have learned and earned until you come back for it. It takes a tenth of what you give it, sends you back to where you began, and Soul Decay takes more of the rest each day it is left alone.
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: Mobs
+    sprite: Structures/Furniture/Altars/Cults/heaven.rsi
+    layers:
+    - state: full
+    # The blood runs while someone is giving themselves to it (CFPhylacteryVisuals.Active).
+    - state: blood
+      shader: unshaded
+      visible: false
+      map: [ "blood" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CFPhylacteryVisuals.Active:
+        blood:
+          True: { visible: true }
+          False: { visible: false }
+  - type: PointLight
+    radius: 2.5
+    energy: 1.5
+    color: "#c05a8a"
+  - type: InteractionOutline
+  - type: Clickable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 500
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: ActivatableUI
+    key: enum.CFPhylacteryUiKey.Key
+    requireActiveHand: false
+  - type: UserInterface
+    interfaces:
+      enum.CFPhylacteryUiKey.Key:
+        type: CFPhylacteryBoundUserInterface
+  - type: CFPhylactery
+    laughSound:
+      collection: CFPhylacteryLaugh
+      params:
+        pitch: 0.6
+        volume: 3
+    # A withdrawal is the same show backwards: these are the same laughs, reversed.
+    reversedLaughSound:
+      collection: CFPhylacteryLaughReversed
+      params:
+        pitch: 0.6
+        volume: 3
+  # The lightning it throws at whoever it is taking apart (CFVfxSystem.Beam).
+  - type: CFBeamVisual
+    beam: CFVfxLightningBeam
+
+# What holds a character down while it gives itself to a phylactery. It is not seen, and nothing Escapes it: it
+# lets go when the ritual ends. See CFPhylacterySystem.StartRitual.
+- type: entity
+  id: CFPhylacteryHold
+  name: the phylactery's grip
+  description: It does not let go until it is done.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CFStickyHold
+    escapeDc: 99
+  - type: TimedDespawn
+    lifetime: 120

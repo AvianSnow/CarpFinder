@@ -52,6 +52,51 @@ public sealed partial class CFWalletSystem : EntitySystem
         return TryGetWallet(user, out var wallet) ? Contents(wallet.Value) : 0;
     }
 
+    /// <summary>
+    /// Every stack of coins the character carries, wherever it is: in the wallet, loose in a hand or a pocket, or
+    /// inside a bag, and a bag inside that.
+    /// </summary>
+    public List<EntityUid> CarriedCoins(EntityUid user)
+    {
+        var found = new List<EntityUid>();
+        foreach (var item in _inventory.GetHandOrInventoryEntities(user))
+        {
+            Collect(item, found, 0);
+        }
+
+        return found;
+    }
+
+    /// <summary>All the coins the character carries, in copper. See <see cref="CarriedCoins"/>.</summary>
+    public int Carried(EntityUid user)
+    {
+        var total = 0L;
+        foreach (var coins in CarriedCoins(user))
+        {
+            total += CoinValue(coins);
+        }
+
+        return (int) Math.Min(total, int.MaxValue);
+    }
+
+    private void Collect(EntityUid item, List<EntityUid> found, int depth)
+    {
+        if (HasComp<CFCoinComponent>(item))
+        {
+            found.Add(item);
+            return;
+        }
+
+        // Bags in bags end somewhere. The limit is only against a loop that should not exist.
+        if (depth >= 8 || !TryComp(item, out StorageComponent? storage))
+            return;
+
+        foreach (var inside in storage.Container.ContainedEntities)
+        {
+            Collect(inside, found, depth + 1);
+        }
+    }
+
     /// <summary>The coins in one wallet, in copper.</summary>
     public int Contents(EntityUid wallet)
     {

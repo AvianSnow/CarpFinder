@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.Atmos.Components;
 using Content.Server.CF.Adventure;
+using Content.Server.CF.Outdoors;
+using Content.Server.Parallax;
 using Content.Shared.CF.Adventure;
 using Content.Shared.Doors.Components;
 using Robust.Shared.Containers;
@@ -104,6 +106,112 @@ public sealed class CFMegaDungeonTest : GameTest
         });
 
         await Server.WaitPost(() => SEntMan.DeleteEntity(planet.Map));
+    }
+
+    /// <summary>
+    /// The cobblestone road from the landing pad comes into the village, the first stage, down one of its streets, so a
+    /// party that keeps to the cobbles walks from the landing point to the well in its square.
+    /// </summary>
+    [Test]
+    public async Task TheLandingRoadJoinsTheVillageStreets()
+    {
+        Task<CFPlanet?> job = default!;
+        await Server.WaitPost(() =>
+            job = SEntMan.System<CFPlanetSystem>().Generate(SProtoMan.Index(Meadow), 3, 4, 3, Mega));
+        for (var i = 0; i < 2000 && !job.IsCompleted; i++)
+        {
+            await Pair.RunTicksSync(5);
+        }
+
+        Assert.That(job.IsCompleted, "The mega dungeon finished building.");
+        var built = await job;
+        Assert.That(built, Is.Not.Null, "The mega dungeon built.");
+        var planet = built!.Value;
+
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var grid = SEntMan.GetComponent<MapGridComponent>(planet.Map);
+            var tiles = Server.ResolveDependency<ITileDefinitionManager>();
+            var wells = new HashSet<Vector2i>();
+            var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            while (query.MoveNext(out _, out var meta, out var xform))
+            {
+                if (xform.MapUid == planet.Map && meta.EntityPrototype?.ID == "CFStoneWellBroken")
+                    wells.Add(maps.CoordinatesToTile(planet.Map, grid, xform.Coordinates));
+            }
+
+            Assert.That(wells, Is.Not.Empty, "The village has its well.");
+
+            var seen = new HashSet<Vector2i> { Vector2i.Zero };
+            var open = new Queue<Vector2i>();
+            open.Enqueue(Vector2i.Zero);
+            var reached = false;
+            while (open.TryDequeue(out var tile))
+            {
+                if (wells.Any(w => System.Math.Abs(w.X - tile.X) + System.Math.Abs(w.Y - tile.Y) <= 1))
+                {
+                    reached = true;
+                    break;
+                }
+
+                foreach (var step in new[] { new Vector2i(1, 0), new Vector2i(-1, 0), new Vector2i(0, 1), new Vector2i(0, -1) })
+                {
+                    var next = tile + step;
+                    if (seen.Count > 40000 || !seen.Add(next))
+                        continue;
+
+                    if (tiles[maps.GetTileRef(planet.Map, grid, next).Tile.TypeId].ID == "CFFloorCobblestone")
+                        open.Enqueue(next);
+                }
+            }
+
+            Assert.That(reached, Is.True, "Road and street lead from the landing point to the village's well.");
+        });
+
+        await Server.WaitPost(() => SEntMan.DeleteEntity(planet.Map));
+    }
+
+    /// <summary>
+    /// The village's way on to the next stage starts at a street mouth facing on along the axis, as the way in does,
+    /// and not at whatever floor lies furthest on.
+    /// </summary>
+    [Test]
+    public async Task TheWayOnLeavesDownAStreet([Range(1, 6)] int seed)
+    {
+        Task<CFSiteLayout?> job = default!;
+        EntityUid map = default;
+        await Server.WaitPost(() =>
+        {
+            var planet = SProtoMan.Index(Meadow);
+            map = SEntMan.System<SharedMapSystem>().CreateMap(out _);
+            SEntMan.System<CFOutdoorsSystem>().ApplySkyWorld(map);
+            SEntMan.System<BiomeSystem>().EnsurePlanet(map, SProtoMan.Index(planet.Biome), seed, mapLight: planet.Light);
+            job = SEntMan.System<CFAdventureSiteSystem>().GenerateOn(SProtoMan.Index(Mega),
+                (map, SEntMan.GetComponent<MapGridComponent>(map)), new Vector2i(80, 0), Vector2i.Zero, 3, 4, seed);
+        });
+        for (var i = 0; i < 2000 && !job.IsCompleted; i++)
+        {
+            await Pair.RunTicksSync(5);
+        }
+
+        Assert.That(job.IsCompleted, "The mega dungeon finished building.");
+        var layout = await job;
+        Assert.That(layout, Is.Not.Null, "The mega dungeon built.");
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(layout!.Value.Exit, Is.Not.Null, "The village has a way on.");
+            Assert.That(layout.Value.Gates, Is.Not.Null.And.Not.Empty, "The village has street mouths.");
+            Assert.That(layout.Value.Gates!, Does.Contain((layout.Value.Exit!.Value, new Vector2i(1, 0))),
+                "The way on starts at a street mouth facing along the axis.");
+        });
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<CFAdventureSiteSystem>().DeleteLevels(layout!.Value.LevelMaps);
+            SEntMan.DeleteEntity(map);
+        });
     }
 
     private static bool CFAround(HashSet<Vector2i> reached, Vector2i tile)

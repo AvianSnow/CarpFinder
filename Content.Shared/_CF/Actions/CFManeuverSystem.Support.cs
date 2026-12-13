@@ -46,7 +46,7 @@ public sealed partial class CFManeuverSystem
         if (!_net.IsServer || !HasStats(user) || !_actions.TrySpendActions(user, 1))
             return false;
 
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, map: CFAttackMap.Count);
         if (degree.IsSuccess())
             return true;
 

@@ -40,7 +40,7 @@ public sealed partial class CFRemoveMapFromZNetworkCommand : LocalizedEntityComm
                 var depthOptions = new List<CompletionOption>();
                 foreach (var (depth, mapUid) in levelComp.ZLevels)
                 {
-                    var name = mapUid is { } uid ? _entities.GetComponent<MetaDataComponent>(uid).EntityName : "empty";
+                    var name = _entities.GetComponent<MetaDataComponent>(mapUid).EntityName;
                     depthOptions.Add(new CompletionOption(depth.ToString(), name));
                 }
                 return CompletionResult.FromHintOptions(depthOptions, "depth");

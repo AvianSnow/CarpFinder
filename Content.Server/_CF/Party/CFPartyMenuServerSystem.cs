@@ -7,6 +7,7 @@ using Content.Shared.Popups;
 using Content.Shared.Roles;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Server.CF.Party;
 
@@ -20,6 +21,7 @@ public sealed partial class CFPartyMenuServerSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     [EventSubscription]
     private void OnRequest(CFPartyRequestStateEvent msg, EntitySessionEventArgs args)
@@ -65,6 +67,98 @@ public sealed partial class CFPartyMenuServerSystem : EntitySystem
 
         NewParty(user, msg.Name, out var notice);
         Send(args.SenderSession, notice);
+    }
+
+    [EventSubscription]
+    private void OnSetPvp(CFPartySetPvpEvent msg, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } user)
+            return;
+
+        SetPvp(user, msg.On, out var notice);
+        Send(args.SenderSession, notice);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var now = _timing.CurTime;
+        var query = EntityQueryEnumerator<CFPartyComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (!comp.Pvp || comp.PvpOffAt == TimeSpan.Zero || comp.PvpOffAt > now)
+                continue;
+
+            _party.EndPvp(uid);
+            _popup.PopupEntity(Loc.GetString("cf-party-popup-pvp-off"), uid, uid, PopupType.Medium);
+        }
+    }
+
+    /// <summary>
+    /// Switches PvP for the user's party, or for the user alone when they have none. Only a party's leader does, and
+    /// nobody in a party a job gives, such as Adventurers. On is at once, and keeps on a PvP that was turning off.
+    /// Off takes <see cref="CFPartyRules.PvpOffSeconds"/>, so it is no way out of a fight.
+    /// </summary>
+    public bool SetPvp(EntityUid user, bool on, out string notice)
+    {
+        if (!CanUse(user))
+        {
+            notice = Loc.GetString("cf-party-notice-no-body");
+            return false;
+        }
+
+        var party = PartyOn(user);
+        if (PvpHint(user, party) is { Length: > 0 } hint)
+        {
+            notice = hint;
+            return false;
+        }
+
+        notice = string.Empty;
+        var isOn = _party.Pvp(user);
+        var turningOff = isOn && CompOrNull<CFPartyComponent>(user)?.PvpOffAt != TimeSpan.Zero;
+        if (on)
+        {
+            if (isOn && !turningOff)
+                return false;
+
+            _party.SetPvp(user, true);
+            foreach (var member in _party.PvpGroup(user))
+            {
+                _popup.PopupEntity(Loc.GetString("cf-party-popup-pvp-on"), member, member, PopupType.MediumCaution);
+            }
+
+            notice = Loc.GetString("cf-party-notice-pvp-on");
+            return true;
+        }
+
+        if (!isOn || turningOff)
+            return false;
+
+        _party.SetPvpOffAt(user, _timing.CurTime + TimeSpan.FromSeconds(CFPartyRules.PvpOffSeconds));
+        foreach (var member in _party.PvpGroup(user))
+        {
+            _popup.PopupEntity(Loc.GetString("cf-party-popup-pvp-turning-off", ("seconds", CFPartyRules.PvpOffSeconds)),
+                member, member, PopupType.Medium);
+        }
+
+        notice = Loc.GetString("cf-party-notice-pvp-turning-off", ("seconds", CFPartyRules.PvpOffSeconds));
+        return true;
+    }
+
+    /// <summary>Why this character may not switch PvP, in words, or an empty string when they may.</summary>
+    private string PvpHint(EntityUid user, string party)
+    {
+        if (party.Length == 0)
+            return string.Empty;
+
+        if (JobParty(party) is { } job)
+            return Loc.GetString("cf-party-notice-pvp-job-party", ("party", job));
+
+        return Leader(party) == user
+            ? string.Empty
+            : Loc.GetString("cf-party-notice-pvp-leader", ("name", LeaderName(party)));
     }
 
     private void Send(ICommonSession session, string notice)
@@ -165,6 +259,15 @@ public sealed partial class CFPartyMenuServerSystem : EntitySystem
         if (!MayInvite(from, theirs))
         {
             notice = Loc.GetString("cf-party-notice-invite-gone");
+            return false;
+        }
+
+        // Joining takes the party's PvP switch, and a party with it off would be a way out of a fight.
+        if (_party.Pvp(user) && !_party.Pvp(from))
+        {
+            invites = EnsureComp<CFPartyInvitesComponent>(user);
+            invites.From.Add(from);
+            notice = Loc.GetString("cf-party-notice-pvp-first");
             return false;
         }
 
@@ -349,6 +452,12 @@ public sealed partial class CFPartyMenuServerSystem : EntitySystem
         var leader = Leader(state.Party);
         state.CanInvite = MayInvite(uid, state.Party);
         state.CanRemove = leader == uid;
+        state.Pvp = _party.Pvp(uid);
+        state.PvpHint = PvpHint(uid, state.Party);
+        state.CanSetPvp = state.PvpHint.Length == 0;
+        if (state.Pvp && CompOrNull<CFPartyComponent>(uid)?.PvpOffAt is { } offAt && offAt != TimeSpan.Zero)
+            state.PvpOffIn = Math.Max(1, (int) Math.Ceiling((offAt - _timing.CurTime).TotalSeconds));
+
         if (state.Party.Length == 0)
         {
             state.Members.Add(MemberState(uid, uid));
@@ -374,6 +483,7 @@ public sealed partial class CFPartyMenuServerSystem : EntitySystem
                 From = GetNetEntity(from),
                 Name = Name(from),
                 Party = _party.PartyOf(from),
+                Pvp = _party.Pvp(from),
             });
         }
 

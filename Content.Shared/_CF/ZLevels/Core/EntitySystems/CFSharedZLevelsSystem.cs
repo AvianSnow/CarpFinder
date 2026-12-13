@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.Actions;
 using Content.Shared.CCVar;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
 using JetBrains.Annotations;
 using Robust.Shared.Configuration;
@@ -23,7 +24,6 @@ public abstract partial class CFSharedZLevelsSystem : EntitySystem
 {
     [Dependency] private INetManager _net = null!;
     [Dependency] private IGameTiming _timing = null!;
-    [Dependency] private IConfigurationManager _config = null!;
 
     [Dependency] private SharedPhysicsSystem _physicsSystem = null!;
     [Dependency] private SharedTransformSystem _transform = null!;
@@ -40,17 +40,29 @@ public abstract partial class CFSharedZLevelsSystem : EntitySystem
     [Dependency] private EntityQuery<TransformComponent> _transformQuery = default!;
 
     [Dependency] private EntityQuery<CFZMapComponent> _zMapQuery = default!;
+    [Dependency] private EntityQuery<CFZActiveComponent> _activeQuery = default!;
     [Dependency] private EntityQuery<CFZMapNetworkComponent> _zNetworkQuery = default!;
     [Dependency] private EntityQuery<CFZLevelHighGroundComponent> _zHighGroundQuery = default!;
 
-    private bool _clientSimulation;
-    private TimeSpan _fixedTimestep;
+    // CarpFinder: a planet's ground, whose empty tiles drop nothing into the level below unless dug on purpose.
+    [Dependency] private EntityQuery<BiomeComponent> _biomeQuery = default!;
 
-    public override void Initialize()
+    // CarpFinder: the holes a site dug through a planet's ground on purpose, the only empty tiles there that are a way down.
+    [Dependency] private EntityQuery<CFZLevelDugHolesComponent> _dugHolesQuery = default!;
+
+    /// <summary>
+    /// CarpFinder: whether this side steps the body's vertical physics. The server steps every body; the client only
+    /// the ones it predicts (its own), and takes everyone else's height from the server.
+    /// </summary>
+    protected bool Simulated(EntityUid uid)
     {
-        base.Initialize();
+        return _net.IsServer || _physicsQuery.TryComp(uid, out var physics) && physics.Predict;
+    }
 
-        _config.OnValueChanged(CFCVars.ZLevelsPhysicsClientSimulation, i => _clientSimulation = i, true);
-        _config.OnValueChanged(CFCVars.ZLevelsPhysicsTickRate, i => _fixedTimestep = TimeSpan.FromSeconds(1d / i), true);
+    /// <summary>
+    /// CarpFinder: called after each body's step on the side that stepped it. The client marks it for drawing.
+    /// </summary>
+    protected virtual void OnHeightStepped(Entity<CFZPhysicsComponent> ent)
+    {
     }
 }

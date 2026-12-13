@@ -1,0 +1,35 @@
+# Resurrection Gem: the Resurrect ritual (Player Core p. 394) in an item. Ours, not from a book.
+# https://2e.aonprd.com/Rituals.aspx?ID=123
+# Our changes: the gem is the whole cost, one creature rolls once with the best of Religion, Medicine and Society it is
+# trained in, the DC is a flat 12, and the ritual takes 12 seconds. See CFResurrectionSystem.
+# The sprite is Starlight's sun amulet, in its own folder with its licence.
+
+- type: entity
+  parent: ClothingNeckBase
+  id: CFResurrectionGem
+  name: resurrection gem
+  description: A gem on a chain that holds one soul's way back. Use it on a dead adventurer to call them back to life, or wear it round your neck and it will try to do the same for you as you die. It needs training in Religion, Medicine or Society.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Clothing/Neck/Misc/sun_amulet.rsi
+  - type: Clothing
+    sprite: _Starlight/Clothing/Neck/Misc/sun_amulet.rsi
+  - type: Item
+    size: Tiny
+  - type: Tag
+    tags:
+    - CFMagical
+    - CFHealing
+  - type: CFTrait
+    traits:
+    - Magical
+    - Healing
+  - type: CFItem
+    level: 1
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFResurrectionGem
+  - type: StaticPrice
+    price: 1000
+  - type: CFItemPrice
+    copper: 10000 # 100 gp

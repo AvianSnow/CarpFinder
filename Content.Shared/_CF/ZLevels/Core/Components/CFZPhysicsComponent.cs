@@ -10,7 +10,7 @@ namespace Content.Shared.CF.ZLevels.Core.Components;
 /// <summary>
 /// Allows an entity to move up and down the z-levels by gravity or jumping
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true)]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true, raiseAfterAutoHandleState: true)]
 public sealed partial class CFZPhysicsComponent : Component
 {
     /// <summary>
@@ -112,9 +112,6 @@ public sealed partial class CFZPhysicsComponent : Component
 
     [DataField]
     public float SleepTimer;
-
-    [ViewVariables]
-    public bool Sleeping;
 
     [DataField]
     public float SleepThreshold = 0.3f;

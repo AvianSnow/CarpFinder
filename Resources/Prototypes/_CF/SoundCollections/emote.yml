@@ -5,3 +5,24 @@
   - /Audio/_CP14/Voice/Carcat/carcat_laugh2.ogg
   - /Audio/_CP14/Voice/Carcat/carcat_laugh3.ogg
 
+# What laughs while a phylactery takes a character apart. Stock laughs, played slow and low (CFPhylactery.laughSound).
+- type: soundCollection
+  id: CFPhylacteryLaugh
+  files:
+  - /Audio/Voice/Human/manlaugh1.ogg
+  - /Audio/Voice/Human/manlaugh2.ogg
+  - /Audio/Voice/Cluwne/cluwnelaugh1.ogg
+  - /Audio/Voice/Cluwne/cluwnelaugh2.ogg
+  - /Audio/Voice/Cluwne/cluwnelaugh3.ogg
+  - /Audio/Voice/Silicon/syndieborg_laugh.ogg
+
+# The same laughs played backwards, for a withdrawal (CFPhylactery.reversedLaughSound).
+- type: soundCollection
+  id: CFPhylacteryLaughReversed
+  files:
+  - /Audio/_CF/Phylactery/manlaugh1_reversed.ogg
+  - /Audio/_CF/Phylactery/manlaugh2_reversed.ogg
+  - /Audio/_CF/Phylactery/cluwnelaugh1_reversed.ogg
+  - /Audio/_CF/Phylactery/cluwnelaugh2_reversed.ogg
+  - /Audio/_CF/Phylactery/cluwnelaugh3_reversed.ogg
+  - /Audio/_CF/Phylactery/syndieborg_laugh_reversed.ogg

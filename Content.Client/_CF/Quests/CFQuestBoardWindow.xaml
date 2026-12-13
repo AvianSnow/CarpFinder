@@ -6,6 +6,10 @@
                MinSize="420 320">
     <BoxContainer Orientation="Vertical" Margin="4">
         <Label Text="{Loc 'cf-quest-window-hint'}" FontColorOverride="#a0a0a0" />
+        <BoxContainer Orientation="Horizontal" HorizontalExpand="True" SeparationOverride="4" Margin="0 4 0 0">
+            <OptionButton Name="SortButton" HorizontalExpand="True" />
+            <OptionButton Name="LevelButton" HorizontalExpand="True" />
+        </BoxContainer>
         <ScrollContainer VerticalExpand="True" HScrollEnabled="False" ReserveScrollbarSpace="True" Margin="0 4 0 0">
             <BoxContainer Name="QuestList" Orientation="Vertical" HorizontalExpand="True" />
         </ScrollContainer>

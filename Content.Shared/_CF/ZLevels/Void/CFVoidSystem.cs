@@ -48,7 +48,6 @@ public sealed partial class CFVoidSystem : EntitySystem
     [Dependency] private CFChasmEdgeSystem _chasmEdge = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFSharedZLevelsSystem _zLevels = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
@@ -71,31 +70,6 @@ public sealed partial class CFVoidSystem : EntitySystem
     {
         if (_net.IsServer)
             Check(ent);
-    }
-
-    /// <summary>A floor taken up under something: it may now be over the void.</summary>
-    [SubscribeLocalEvent]
-    private void OnTileChanged(ref TileChangedEvent args)
-    {
-        if (!_net.IsServer)
-            return;
-
-        var gridUid = args.Entity.Owner;
-        var grid = args.Entity.Comp;
-        var mapId = Transform(gridUid).MapID;
-        foreach (var change in args.Changes)
-        {
-            if (!change.NewTile.IsEmpty)
-                continue;
-
-            var centre = _map.GridTileToWorldPos(gridUid, grid, change.GridIndices);
-            var box = Box2.CenteredAround(centre, grid.TileSizeVector);
-            foreach (var uid in _lookup.GetEntitiesIntersecting(mapId, box, LookupFlags.Uncontained))
-            {
-                if (_zPhysicsQuery.TryComp(uid, out var z))
-                    Check((uid, z));
-            }
-        }
     }
 
     /// <summary>Starts watching a body that has come over the void.</summary>
@@ -345,7 +319,7 @@ public sealed partial class CFVoidSystem : EntitySystem
     }
 
     /// <summary>Grab an Edge is a reaction. A creature that does not track reactions always has one.</summary>
-    private bool TrySpendReaction(EntityUid uid)
+    public bool TrySpendReaction(EntityUid uid)
     {
         return !HasComp<CFCombatOptionsComponent>(uid) || _conditions.TrySpendReaction(uid, CFReactions.Edge);
     }
@@ -366,7 +340,7 @@ public sealed partial class CFVoidSystem : EntitySystem
     /// The nearest floor tile within <paramref name="feet"/>, on any grid of the map, that a creature can stand on and
     /// reach with nothing in the way.
     /// </summary>
-    private EntityCoordinates? FindLedge(EntityUid uid, TransformComponent xform, float feet)
+    public EntityCoordinates? FindLedge(EntityUid uid, TransformComponent xform, float feet)
     {
         var origin = _transform.GetMapCoordinates(uid, xform);
         var range = feet / 5f;

@@ -10,6 +10,7 @@ public sealed partial class CFPartySystem : EntitySystem
 {
     [Dependency] private EntityQuery<CFPartyComponent> _partyQuery = default!;
     [Dependency] private EntityQuery<CFCompanionComponent> _companionQuery = default!;
+    [Dependency] private EntityQuery<CFPlayerCharacterComponent> _playerQuery = default!;
 
     private int _nextParty;
 
@@ -36,12 +37,97 @@ public sealed partial class CFPartySystem : EntitySystem
                && partyA.Party == partyB.Party;
     }
 
-    /// <summary>Puts the creature in a party, leaving the one it was in.</summary>
+    /// <summary>The creature itself, or the owner of a companion, eidolon, thrall or summon.</summary>
+    public EntityUid OwnerOf(EntityUid uid)
+    {
+        return Leader(uid);
+    }
+
+    /// <summary>True for a player's character and for what it owns.</summary>
+    public bool IsPlayerSide(EntityUid uid)
+    {
+        return _playerQuery.HasComp(Leader(uid));
+    }
+
+    /// <summary>Whether the creature's party has PvP on. A companion has its owner's.</summary>
+    public bool Pvp(EntityUid uid)
+    {
+        return _partyQuery.TryComp(Leader(uid), out var party) && party.Pvp;
+    }
+
+    /// <summary>Everyone who shares the creature's PvP switch: its party's members, or the creature alone.</summary>
+    public List<EntityUid> PvpGroup(EntityUid mob)
+    {
+        var party = _partyQuery.CompOrNull(mob)?.Party ?? string.Empty;
+        if (party.Length > 0)
+            return Members(party);
+
+        return new List<EntityUid> { mob };
+    }
+
+    /// <summary>Turns PvP on or off at once for the creature's whole party, or for the creature alone when it has none.</summary>
+    public void SetPvp(EntityUid mob, bool on)
+    {
+        foreach (var member in PvpGroup(mob))
+        {
+            if (!on)
+            {
+                EndPvp(member);
+                continue;
+            }
+
+            var comp = EnsureComp<CFPartyComponent>(member);
+            comp.Pvp = true;
+            comp.PvpOffAt = TimeSpan.Zero;
+            Dirty(member, comp);
+        }
+    }
+
+    /// <summary>Has PvP turn off at that time for the creature's whole party, or for the creature alone.</summary>
+    public void SetPvpOffAt(EntityUid mob, TimeSpan at)
+    {
+        foreach (var member in PvpGroup(mob))
+        {
+            if (!_partyQuery.TryComp(member, out var comp) || !comp.Pvp)
+                continue;
+
+            comp.PvpOffAt = at;
+            Dirty(member, comp);
+        }
+    }
+
+    /// <summary>Turns PvP off on this one creature. A character in no party then has nothing left to remember.</summary>
+    public void EndPvp(EntityUid mob)
+    {
+        if (!_partyQuery.TryComp(mob, out var comp))
+            return;
+
+        comp.Pvp = false;
+        comp.PvpOffAt = TimeSpan.Zero;
+        Dirty(mob, comp);
+        if (comp.Party.Length == 0)
+            RemCompDeferred<CFPartyComponent>(mob);
+    }
+
+    /// <summary>
+    /// Puts the creature in a party, leaving the one it was in. It takes the party's PvP switch as the members have
+    /// it, and brings its own to a party nobody is in yet.
+    /// </summary>
     public void Join(EntityUid mob, string party)
     {
         var comp = EnsureComp<CFPartyComponent>(mob);
         if (comp.Party == party)
             return;
+
+        foreach (var member in Members(party))
+        {
+            if (member == mob || !_partyQuery.TryComp(member, out var theirs))
+                continue;
+
+            comp.Pvp = theirs.Pvp;
+            comp.PvpOffAt = theirs.PvpOffAt;
+            break;
+        }
 
         comp.Party = party;
         comp.Leader = false;
@@ -99,9 +185,21 @@ public sealed partial class CFPartySystem : EntitySystem
         Join(mob, party);
     }
 
+    /// <summary>Takes the creature out of its party. PvP that was on stays on for it, alone, until it is turned off.</summary>
     public void Leave(EntityUid mob)
     {
-        RemComp<CFPartyComponent>(mob);
+        if (!_partyQuery.TryComp(mob, out var comp))
+            return;
+
+        if (!comp.Pvp)
+        {
+            RemComp<CFPartyComponent>(mob);
+            return;
+        }
+
+        comp.Party = string.Empty;
+        comp.Leader = false;
+        Dirty(mob, comp);
     }
 
     /// <summary>Every creature with this party on it. A member's companions are not listed.</summary>

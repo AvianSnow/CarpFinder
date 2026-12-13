@@ -1188,3 +1188,20 @@
   duration: 1 minute
   summary: "A tree with AC 10 and 10 Hit Points grows on a free square for 1 minute. It blocks the way and gives cover. TBA: taking Strikes meant for allies beside it."
   heightened: The tree has 10 more Hit Points for each rank above 1st (TBA).
+
+# A ritual, kept in the spell catalog with the Ritual trait and no tradition, so no slot offers it. Here it makes the
+# Resurrection Gem, which does the raising (CFResurrectionSystem).
+- type: cfSpell
+  id: Resurrect
+  name: Resurrect
+  rank: 5
+  rarity: Uncommon
+  traits: [Healing, Ritual]
+  actionCost: Two
+  components: A gem worth 75 gp
+  targets: You
+  summary: "For 75 gp from your wallet, a resurrection gem forms in your hand. You must be level 8. The gem raises a dead adventurer with one check of Religion, Medicine or Society against DC 12."
+  criticalSuccess: The target returns with full Hit Points.
+  success: The target returns with 1 Hit Point, clumsy 1, drained 1 and enfeebled 1 until a long rest.
+  failure: Nothing happens, and the gem is kept.
+  criticalFailure: The gem shatters.

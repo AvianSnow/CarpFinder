@@ -1,0 +1,371 @@
+# Buildings drawn by hand for villages (buildingPlan), read by CFBuildingPlans and laid by CFHouseShaper. A building
+# type lists the plans it may use (plans, planChance on CFBuildingType in sites.yml); the rest stay procedural.
+#
+# How to read one: each floor is a list of rows, top to bottom, with the front door on the bottom row of floor 0, the
+# street side. Floor -1 is a basement, 1 to 3 the storeys above. Every floor is drawn the same size, padded with
+# spaces where it has nothing. # wall, = window, + door, / open doorway, . floor, ^ a stair up, v the hole a stair or
+# ladder from below comes through, L a ladder on the wall beside it, P a wall with a painting on its inner side, a
+# digit a floor tile naming its room's kind (roomKinds), and a letter of the legend a piece of furniture
+# (building_plan_legend.yml). A stair stands in a 3 by 3 ring of plain floor (. or a digit) on its own floor, and its
+# hole in one on the floor above. A ladder hangs on an inner wall, with plain floor before it and at its sides, and
+# plain floor over the wall above, where the climber steps off.
+#
+# These are the user's catalog (docs/superpowers/specs/2026-12-12-mapprefabs.txt), adapted to those rules. The comment
+# above each says what changed and where. Coordinates are (x, y) from the bottom left of the drawing.
+#
+# Basements (floor -1) are kept as drawn, apart from what the stair rules ask. Until basements are built the shaper
+# ignores floor -1 and lays the hole above it as plain floor.
+
+# Tavern A, the Narrow Corner Inn: a taproom below, four cramped guest rooms above, a cellar under the taproom.
+# Changed from the catalog:
+# - Ground: the front door moved to the bottom row at (5,0); the west door stays. The stair moved from (8,1), against
+#   the front wall, to (5,2), with the tables moved off its ring. The bar is kept, drawn as counters (K) where the
+#   catalog drew tables; the hole down to the cellar is at (7,5) in the open floor. A painting over the bar at (5,8).
+# - Upper: the one-tile hallway could not ring the hole, so the rooms were redrawn: a landing three wide down the
+#   middle (x 4 to 6) with the hole at (5,2), and four guest rooms of 2 by 3, two each side, with paintings in the two
+#   top ones.
+# - Cellar: widened to 8 by 3 inside, west under the taproom, so its stair at (7,5) has its ring and an encounter has
+#   floor beside it; the shelves along both ends. Its room digit went: a basement is always its type's (a cellar).
+- type: buildingPlan
+  id: TavernNarrowCornerInn
+  roomKinds:
+    "1": TavernHall
+    "2": UpperBedroom
+  floors:
+    0:
+    - "###=#P#=###"
+    - "#H..K....S#"
+    - "#1..K.....#"
+    - "#...K..v..#"
+    - "#.CC......="
+    - "+.TT......#"
+    - "#.CC.^..CT#"
+    - "#.TT....CT#"
+    - "###=#+#=###"
+    1:
+    - "#P=#####=P#"
+    - "#B2#...#2B#"
+    - "#..+...+..#"
+    - "#S.#...#.S#"
+    - "####...####"
+    - "#S.#...#.S#"
+    - "#..+.v.+..#"
+    - "#B2#...#2B#"
+    - "###=###=###"
+    -1:
+    - "           "
+    - " ##########"
+    - " #S......S#"
+    - " #.....^.S#"
+    - " #S......S#"
+    - " ##########"
+    - "           "
+    - "           "
+    - "           "
+
+# Tavern B, the Roadside Coaching House: a common room with a kitchen behind, the innkeeper and guests above.
+# Changed from the catalog:
+# - Ground: the stair moved from (12,2), against the east wall, to (11,4) in the middle of the common room's east side.
+#   A painting on the east wall at (13,3). The catalog drew no bar: a counter (K) of three now stands along the
+#   common room's north wall at (6,7) to (8,7).
+# - Upper: the hole moved from (10,4) to (11,4), over the stair, and the shelf at (11,6) went to (12,7), off the
+#   arrival's ring. A painting in the west bedroom at (0,6).
+- type: buildingPlan
+  id: TavernRoadsideCoachingHouse
+  roomKinds:
+    "1": TavernHall
+    "2": Kitchen
+    "3": UpperBedroom
+  floors:
+    0:
+    - "####=####=####"
+    - "#H..S#KKK....#"
+    - "#T..T+..CC...="
+    - "#2...#..TT...#"
+    - "###+##.....^.#"
+    - "#...*...TT...P"
+    - "=.......CC...#"
+    - "#1.CC........#"
+    - "####+####=####"
+    1:
+    - "####=####=####"
+    - "#B..S#......S#"
+    - "P3...+..B....#"
+    - "######.......="
+    - "#B..S#.....v.#"
+    - "#3...+.......#"
+    - "=....####+####"
+    - "#B..S#B.....S#"
+    - "####=####=####"
+
+# Tavern C, the Dockside Dive: a bar room at the back, a taproom at the front, a bunkhouse above.
+# Changed from the catalog:
+# - Ground: a front door added on the bottom row at (5,0); the west door stays. The stair moved from (8,1), against the
+#   front wall, to (8,2), and the front tables moved west so the door opens onto floor. The bar is counters (K) where
+#   the catalog drew tables. A painting at (8,8).
+# - Upper: the hole moved from (7,4) to (8,2), over the stair, so the south-east room and the old landing are one room
+#   now. Its shelf moved from (9,1) to (6,3), off the hole's ring. A painting in the bunkhouse at (0,6).
+- type: buildingPlan
+  id: TavernDocksideDive
+  roomKinds:
+    "1": TavernHall
+    "3": UpperBedroom
+  floors:
+    0:
+    - "###=###=P##"
+    - "#H...K....#"
+    - "#S...K.CC.="
+    - "#1...K.TT.#"
+    - "###+####+##"
+    - "#1........#"
+    - "+.CC....^.="
+    - "#.TT......#"
+    - "###=#+#=###"
+    1:
+    - "###=###=###"
+    - "#B.B#.....#"
+    - "P3..+.B.S.="
+    - "#B.B#.....#"
+    - "#####.....#"
+    - "#B..S#S...#"
+    - "=3...+..v.="
+    - "#....#B..3#"
+    - "###=###=###"
+
+# House A, the Peasant Cottage: one room below, a sleeping loft above reached by a ladder.
+# Changed from the catalog:
+# - Ground: the stair at (3,2) became a ladder (the user's wish) hanging on a short chimney wall at (3,3) and (4,3),
+#   since a ladder needs an inner wall with floor above it. A painting on the west wall at (0,3).
+# - Loft: over the back five rows only, its south wall at y 1 over the cottage's floor. The hole at (3,2) is under the
+#   ladder, and the climber steps off over the chimney wall at (3,3). Its rows were padded to the cottage's height,
+#   and a painting hangs at (0,4).
+- type: buildingPlan
+  id: HousePeasantCottage
+  roomKinds:
+    "1": LivingRoom
+    "2": UpperLoft
+  floors:
+    0:
+    - "###=###"
+    - "#H..T.#"
+    - "#S..C.="
+    - "P1.##.#"
+    - "#..L..#"
+    - "#CC...#"
+    - "###+###"
+    1:
+    - "###=###"
+    - "#B...B#"
+    - "P2....#"
+    - "#.....#"
+    - "#S.v.S#"
+    - "#######"
+    - "       "
+
+# House B, the Townhouse: a kitchen, a living room and a parlor below, two bedrooms above.
+# Changed from the catalog:
+# - Ground: a front door on the bottom row at (3,0); the west door stays. A painting in the parlor at (10,4).
+# - Upper: drawn nine rows high like the ground, so the south-west room is three rows deep and rings the hole at (3,2)
+#   over the stair. The catalog's eight rows left it two. A painting in the north-west bedroom at (0,6).
+- type: buildingPlan
+  id: HouseTownhouse
+  roomKinds:
+    "1": LivingRoom
+    "2": Kitchen
+    "3": Bedroom
+  floors:
+    0:
+    - "###=###=###"
+    - "#H..T.#...#"
+    - "#S..C.+.C.="
+    - "#2....#.T.#"
+    - "###+###.C.P"
+    - "#1....#...#"
+    - "+..^..+.1.="
+    - "#.....#...#"
+    - "###+###=###"
+    1:
+    - "###=###=###"
+    - "#B...S#...#"
+    - "P3....+.B.="
+    - "#.....#.S.#"
+    - "###+###.3.#"
+    - "#.....#...#"
+    - "#..v..#...#"
+    - "#.....#...#"
+    - "###=###=###"
+
+# House C, the Family Homestead: kitchen, dining room and parlor below, three bedrooms above, a root cellar.
+# Changed from the catalog:
+# - Ground: a front door on the bottom row at (6,0); the west door stays. The hole down to the cellar is at (3,6) in
+#   the kitchen, ringed with floor. A painting in the parlor at (8,8).
+# - Upper: unchanged but for a painting in the master bedroom at (0,6).
+# - Cellar: widened to 8 by 3 inside, east under the kitchen and parlor, so its stair at (3,6) under the kitchen's hole
+#   has its ring and an encounter has floor beside it. Its room digit went: a basement is always its type's.
+- type: buildingPlan
+  id: HouseFamilyHomestead
+  roomKinds:
+    "1": LivingRoom
+    "2": Kitchen
+    "3": Bedroom
+  floors:
+    0:
+    - "####=###P=####"
+    - "#H...S#..CC..#"
+    - "#T.v..+..TT..="
+    - "#2....#1.....#"
+    - "###+######+###"
+    - "#1...........#"
+    - "+...CC...^...="
+    - "#...TT.......#"
+    - "####=#+##=####"
+    1:
+    - "####=####=####"
+    - "#B...S#B....S#"
+    - "P3....#3.....="
+    - "#.....#......#"
+    - "###+######+###"
+    - "#............#"
+    - "=..B..+..v...#"
+    - "#..S..#......#"
+    - "####=####=####"
+    -1:
+    - "##########    "
+    - "#S......S#    "
+    - "#S.^.....#    "
+    - "#S......S#    "
+    - "##########    "
+    - "              "
+    - "              "
+    - "              "
+    - "              "
+
+# Chapel A, the Wayside Shrine: a small nave, and a ladder in the tower up to the belfry.
+# Changed from the catalog:
+# - Ground: the tower at the front is three rows deep (it was one), so the shrine is two rows taller. The stair became
+#   a ladder (the user's wish) at (4,3), hanging on the wall between the tower and the nave, and the way into the nave
+#   is a door at (6,4). Paintings on the nave's side walls at (0,6) and (10,6).
+# - Belfry: over the tower and the wall behind it, so the climber steps off over that wall at (4,4). Its hole is at
+#   (4,3), and the candelabra moved to (6,4). Padded to the shrine's size.
+- type: buildingPlan
+  id: ChapelWaysideShrine
+  legend: Church
+  roomKinds:
+    "5": Nave
+  floors:
+    0:
+    - "  ###=###  "
+    - "  #..A..#  "
+    - "###.*.*.###"
+    - "#..CC.CC..#"
+    - "=..CC.CC..="
+    - "P..CC.CC..P"
+    - "#5........#"
+    - "######+####"
+    - "  #.L...#  "
+    - "  #.....#  "
+    - "  #.....#  "
+    - "  ###+###  "
+    1:
+    - "           "
+    - "           "
+    - "           "
+    - "           "
+    - "           "
+    - "           "
+    - "  ###=###  "
+    - "  #...*.#  "
+    - "  =.v...=  "
+    - "  #.....#  "
+    - "  #.....#  "
+    - "  ###=###  "
+
+# Church B, the Parish Church: a nave and chancel, a stairwell up to the choir loft and the priest's room, and a
+# stairwell down to the crypt.
+# Changed from the catalog:
+# - Ground: the two side rooms were two tiles wide, too narrow to ring a stair, so the chancel was narrowed to four
+#   tiles and each side room is 3 by 3. The east one holds the stair up at (11,7), the west one the hole down to the
+#   crypt at (2,7); both lost their shelves to the rings. Paintings on the nave's side walls at (0,2) and (13,2), and
+#   over the altar at (5,9).
+# - Loft: drawn over the chancel and side rooms, its hole at (11,7) over the stair (the catalog had it in the east
+#   wall). The priest's room is west, the choir east, with benches.
+# - Crypt: widened to 9 by 3 inside, the stair at (2,7) under the hole with its ring, the coffins drawn as S as in the
+#   catalog. Its room digit went: a basement is always its type's (a crypt).
+- type: buildingPlan
+  id: ChurchParish
+  legend: Church
+  roomKinds:
+    "5": Nave
+    "6": PriestBedroom
+  floors:
+    0:
+    - "####=P###=####"
+    - "#...#..A.#...#"
+    - "#.v.+*..*+.^.#"
+    - "#...#....#...#"
+    - "#####....#####"
+    - "#...CC..CC...#"
+    - "P...CC..CC...P"
+    - "#...CC..CC...#"
+    - "#5...........#"
+    - "#####++#######"
+    1:
+    - "####=####=####"
+    - "#B.S#.CC.....#"
+    - "#6..+.CC...v.="
+    - "#S..#........#"
+    - "##############"
+    - "              "
+    - "              "
+    - "              "
+    - "              "
+    - "              "
+    -1:
+    - "###########   "
+    - "#...S.S.S.#   "
+    - "#.^.......#   "
+    - "#...S.S.S.#   "
+    - "###########   "
+    - "              "
+    - "              "
+    - "              "
+    - "              "
+    - "              "
+
+# Church C, the Abbey Chapel: a cruciform nave with side alcoves, a gallery and study above.
+# Changed from the catalog:
+# - Ground: the pews moved up to the crossing at (4,4) to (8,4), off the stair's ring at (6,2). A painting by the door
+#   at (3,1).
+# - Upper: the gallery now runs over the whole south arm, so its hole at (6,2) is over the stair; the catalog drew the
+#   hole at (8,2) in the east alcove's wall. A painting in the study at (3,9).
+- type: buildingPlan
+  id: ChurchAbbey
+  legend: Church
+  roomKinds:
+    "5": Nave
+    "6": PriestBedroom
+  floors:
+    0:
+    - "   ###=###   "
+    - "   #..A..#   "
+    - "####.*.*.####"
+    - "#~..#...#..S#"
+    - "=...+...+...="
+    - "#...#...#...#"
+    - "####CC.CC####"
+    - "   #5....#   "
+    - "   =..^..=   "
+    - "   P.....#   "
+    - "   ###+###   "
+    1:
+    - "   ###=###   "
+    - "   PT6..S#   "
+    - "####.C.C.####"
+    - "#S..#...#..S#"
+    - "=...+...+...="
+    - "#B..#...#...#"
+    - "####.....####"
+    - "   #.....#   "
+    - "   =..v..=   "
+    - "   #.....#   "
+    - "   #######   "

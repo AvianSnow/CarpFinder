@@ -10,63 +10,64 @@ namespace Content.Shared.CF.ZLevels.Core.EntitySystems;
 
 public abstract partial class CFSharedZLevelsSystem
 {
-    public int UpdateCalls { get; private set; }
+    /// <summary>The awake bodies of one step. Holds nothing between steps.</summary>
+    private readonly List<EntityUid> _stepScratch = new();
 
-    public override void Update(float frameTime)
-    {
-        base.Update(frameTime);
-
-        UpdateCalls = 0;
-
-        if (_net.IsClient && !_clientSimulation)
-            return;
-
-        _accumulatedTime += TimeSpan.FromSeconds(frameTime);
-
-        var steps = 0;
-        while (_accumulatedTime >= _fixedTimestep && steps < MaxStepsPerFrame)
-        {
-            UpdateZPhysics((float) _fixedTimestep.TotalSeconds);
-            _accumulatedTime -= _fixedTimestep;
-
-            steps++;
-        }
-    }
-
-    private void UpdateZPhysics(float frameTime)
+    /// <summary>
+    /// CarpFinder: one step of vertical physics, run by <see cref="CFZPhysicsController"/> after each physics solve.
+    /// With <paramref name="prediction"/> (the client) only predicted bodies are stepped, a body never changes level
+    /// (the server does that, and the height below 0 or above 1 waits for it), and events with side effects are
+    /// raised only the first time a tick is predicted.
+    /// </summary>
+    public void StepBodies(bool prediction, float frameTime)
     {
         UpdateDirtyMovement();
 
-        for (var i = _activeBodies.Count - 1; i >= 0; i--)
+        // CarpFinder: an entity query over the awake marker skips paused maps. It is gathered first, because stepping
+        // a body can wake or put to sleep others (a level change re-parents it), which adds or removes the marker.
+        _stepScratch.Clear();
+        var query = EntityQueryEnumerator<CFZActiveComponent>();
+        while (query.MoveNext(out var uid, out _))
         {
-            var uid = _activeBodies[i];
+            _stepScratch.Add(uid);
+        }
 
+        foreach (var uid in _stepScratch)
+        {
             if (!ZPhysicsQuery.TryComp(uid, out var zPhysicsComponent) ||
                 !_transformQuery.TryComp(uid, out var xform) ||
-                !_physicsQuery.TryComp(uid, out var physics))
+                !_physicsQuery.TryComp(uid, out var physics) ||
+                !_activeQuery.HasComp(uid))
+                continue;
+
+            // CarpFinder: the server steps every body and a client only those it predicts. One the client does not
+            // predict is the server's to move, so a stray marker on it is dropped.
+            if (!Simulated(uid))
             {
-                _activeBodies.RemoveAt(i);
+                SleepBody(uid);
                 continue;
             }
 
             if (!_zMapQuery.HasComp(xform.MapUid) || !IsLoose(xform))
             {
-                _activeBodies.RemoveAt(i);
+                SleepBody(uid);
                 continue;
             }
 
-            ProcessZPhysics((uid, zPhysicsComponent, physics), frameTime);
+            ProcessZPhysics((uid, zPhysicsComponent, physics), frameTime, prediction);
+            OnHeightStepped((uid, zPhysicsComponent));
         }
+
+        _stepScratch.Clear();
     }
 
-    private void ProcessZPhysics(Entity<CFZPhysicsComponent, PhysicsComponent> entity, float frameTime)
+    private void ProcessZPhysics(Entity<CFZPhysicsComponent, PhysicsComponent> entity, float frameTime, bool prediction)
     {
         var zPhysicsComponent = entity.Comp1;
+        var raise = !prediction || _timing.IsFirstTimePredicted;
 
         if (zPhysicsComponent.Disabled)
             return;
-
-        UpdateCalls++;
 
         var oldVelocity = zPhysicsComponent.Velocity;
         var oldHeight = zPhysicsComponent.LocalPosition;
@@ -95,7 +96,7 @@ public abstract partial class CFSharedZLevelsSystem
         {
             if (distanceToGround <= 0.05f)
             {
-                if (float.Abs(zPhysicsComponent.Velocity) >= ImpactVelocityLimit)
+                if (raise && float.Abs(zPhysicsComponent.Velocity) >= ImpactVelocityLimit)
                 {
                     var hitEv = new CFZLevelHitEvent(-zPhysicsComponent.Velocity);
                     RaiseLocalEvent(entity, ref hitEv);
@@ -116,9 +117,10 @@ public abstract partial class CFSharedZLevelsSystem
             }
         }
 
-        if (zPhysicsComponent.LocalPosition < 0)
+        // Level changes are the server's alone, prediction or not: with prediction off a client also steps unpredicted.
+        if (_net.IsServer && zPhysicsComponent.LocalPosition < 0)
         {
-            if (TryMoveDownOrChasm(entity))
+            if (TryMoveDown(entity))
             {
                 zPhysicsComponent.LocalPosition += 1;
                 if (zPhysicsComponent is { CachedStickyGround: false, Fallable: true })
@@ -133,21 +135,18 @@ public abstract partial class CFSharedZLevelsSystem
         {
             if (HasTileAbove(entity))
             {
-                if (float.Abs(zPhysicsComponent.Velocity) >= ImpactVelocityLimit)
+                // CarpFinder: meeting a ceiling is not a landing, so it raises its own event and deals no fall damage.
+                if (raise && float.Abs(zPhysicsComponent.Velocity) >= ImpactVelocityLimit)
                 {
-                    var hitEv = new CFZLevelHitEvent(zPhysicsComponent.Velocity);
-                    RaiseLocalEvent(entity, ref hitEv);
-
-                    var land = new LandEvent(null, true);
-                    RaiseLocalEvent(entity, ref land);
+                    var ceilingEv = new CFZLevelCeilingHitEvent(zPhysicsComponent.Velocity);
+                    RaiseLocalEvent(entity, ref ceilingEv);
                 }
                 zPhysicsComponent.LocalPosition = 1;
                 zPhysicsComponent.Velocity = -zPhysicsComponent.Velocity * zPhysicsComponent.Bounciness;
             }
-            else
+            else if (_net.IsServer && TryMoveUp(entity))
             {
-                if (TryMoveUp(entity))
-                    zPhysicsComponent.LocalPosition -= 1;
+                zPhysicsComponent.LocalPosition -= 1;
             }
         }
 
@@ -166,15 +165,19 @@ public abstract partial class CFSharedZLevelsSystem
             if (entity.Comp2.BodyStatus != targetStatus)
             {
                 _physicsSystem.SetBodyStatus(entity, entity.Comp2, targetStatus);
-                var statusEv = new CFZBodyStatusChangedEvent(targetStatus);
-                RaiseLocalEvent(entity, ref statusEv);
+                if (raise)
+                {
+                    var statusEv = new CFZBodyStatusChangedEvent(targetStatus);
+                    RaiseLocalEvent(entity, ref statusEv);
+                }
             }
         }
 
-        SleepUpdate((entity, entity.Comp1), frameTime);
+        SleepUpdate((entity, entity.Comp1), frameTime, raise);
     }
 
-    private void SleepUpdate(Entity<CFZPhysicsComponent> entity, float frameTime)
+    /// <param name="counts">False on a re-run of a predicted tick, which must not add to the rest time again.</param>
+    private void SleepUpdate(Entity<CFZPhysicsComponent> entity, float frameTime, bool counts)
     {
         var distanceToGround = entity.Comp.LocalPosition - entity.Comp.CachedGroundHeight;
         var almostStopped = float.Abs(entity.Comp.Velocity) < entity.Comp.SleepThreshold && float.Abs(distanceToGround) <= 0.01f;
@@ -185,10 +188,16 @@ public abstract partial class CFSharedZLevelsSystem
             return;
         }
 
-        entity.Comp.SleepTimer += frameTime;
+        if (counts)
+            entity.Comp.SleepTimer += frameTime;
+
         if (entity.Comp.SleepTimer < entity.Comp.TimeToSleep)
             return;
 
+        // CarpFinder: changes under 0.001 are not sent, so the resting height is sent as it is. Otherwise the client
+        // could keep a sliver of height and draw the body off its floor for good.
+        DirtyField(entity, entity.Comp, nameof(CFZPhysicsComponent.LocalPosition));
+        DirtyField(entity, entity.Comp, nameof(CFZPhysicsComponent.Velocity));
         SleepBody((entity, entity));
     }
 }

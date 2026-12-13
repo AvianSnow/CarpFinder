@@ -792,6 +792,49 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.ToTable("blacklist", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.CFPhylacteryVault", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("phylactery_vaults_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClassId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("class_id");
+
+                    b.Property<DateTime>("LastDecayProcessedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_decay_processed_utc");
+
+                    b.Property<DateTime>("LastTimerResetUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_timer_reset_utc");
+
+                    b.Property<long>("StoredGold")
+                        .HasColumnType("bigint")
+                        .HasColumnName("stored_gold");
+
+                    b.Property<long>("StoredXp")
+                        .HasColumnType("bigint")
+                        .HasColumnName("stored_xp");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("PK_phylactery_vaults");
+
+                    b.HasIndex("UserId", "ClassId")
+                        .IsUnique();
+
+                    b.ToTable("phylactery_vaults", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.ConnectionLog", b =>
                 {
                     b.Property<int>("Id")

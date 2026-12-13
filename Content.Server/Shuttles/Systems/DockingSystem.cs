@@ -95,6 +95,8 @@ public sealed partial class DockingSystem : SharedDockingSystem
         {
             Undock(entity);
         }
+
+        _console.RefreshShuttleConsoles(); // CarpFinder: a dock anchored or unanchored shows in, or leaves, every helm's dock list
     }
 
     [SubscribeLocalEvent]

@@ -85,10 +85,10 @@ public sealed partial class CFManeuverSystem
     /// Resolves a Trip that is already paid for. A success knocks the target prone, a critical success also deals 1d6
     /// bludgeoning damage, and a critical failure puts the user on the ground.
     /// </summary>
-    private bool Trip(EntityUid user, EntityUid target)
+    private bool Trip(EntityUid user, EntityUid target, CFAttackMap map = CFAttackMap.Count)
     {
         var bonus = _activities.ManeuverBonus(user, t => t.Trip);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus, map: map);
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
@@ -138,12 +138,12 @@ public sealed partial class CFManeuverSystem
         switch (kind)
         {
             case CFFollowUp.Knockdown:
-                return Trip(user, target);
+                return Trip(user, target, CFAttackMap.AfterStrike);
             case CFFollowUp.Push:
-                Shove(user, target);
+                Shove(user, target, CFAttackMap.AfterStrike);
                 return true;
             default:
-                var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true);
+                var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, map: CFAttackMap.AfterStrike);
                 if (!degree.IsSuccess())
                     return false;
 

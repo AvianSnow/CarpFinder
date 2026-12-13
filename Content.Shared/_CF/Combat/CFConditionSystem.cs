@@ -1170,6 +1170,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// A skill check against a target's defense DC (10 + their save or Perception).
     /// Worn armor's check penalty applies unless <paramref name="attackTrait"/> (Trip, Shove, Grapple, Disarm).
     /// <paramref name="itemBonus"/> is a weapon's potency when it has the matching maneuver trait.
+    /// <paramref name="map"/> is how a check with the attack trait takes and adds to the multiple attack penalty.
     /// </summary>
     public CFDegree RollSkill(
         EntityUid user,
@@ -1179,12 +1180,16 @@ public sealed partial class CFConditionSystem : EntitySystem
         CFDefenseType defense,
         bool attackTrait = false,
         int itemBonus = 0,
-        CFBonusStat? also = null)
+        CFBonusStat? also = null,
+        CFAttackMap map = CFAttackMap.None)
     {
         if (!TryComp(user, out CFCombatantComponent? combat) || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return CFDegree.Failure;
 
         var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + SkillBonus(user, skill, also), Frightened(user));
+        if (attackTrait)
+            mod += _actions.TakeAttackMap(user, map);
+
         mod += _armor.CheckPenalty(user, skill, ability, attackTrait) + TakeAid(user);
         if (ability == CFAbility.Strength)
             mod -= Value(user, CFConditionKind.Enfeebled);
