@@ -14,7 +14,8 @@ public static partial class CFHouseShaper
     /// Raises every building that rolled more than one storey. Each storey is laid out like the ground floor (its rooms
     /// from the generator's upper room kinds, no front door and no fallen walls), and a stair joins each to the one
     /// below: in any room, ringed by a tile of empty floor on both storeys. Where no stair fits, a wall ladder does, if
-    /// the material has one (<see cref="LadderSpots"/>). A building with nowhere for either loses that storey and the
+    /// the material has one: on an inner wall (<see cref="LadderSpots"/>), else on a pillar of wall raised for it in a
+    /// room (<see cref="PillarSpots"/>). A building with nowhere for either loses that storey and the
     /// ones above it, and is roofed flat later like any building of one storey. A building laid from a plan has the
     /// storeys, stairs and ladders its plan drew (<see cref="RaisePlan"/>).
     /// </summary>
@@ -43,7 +44,7 @@ public static partial class CFHouseShaper
         }
     }
 
-    /// <summary>How many times an upper storey is laid again when no stair or ladder reaches it.</summary>
+    /// <summary>How many times an upper storey is laid again when no stair or ladder reaches it, before a last try as a loft.</summary>
     private const int UpperAttempts = 4;
 
     private static void Raise(
@@ -64,12 +65,16 @@ public static partial class CFHouseShaper
         for (var s = 1; s < wanted; s++)
         {
             // The storey above is laid afresh a few times when nothing climbs to it: its walls fall elsewhere each time.
+            // The last time it is one room, a loft, which in a small house leaves room for a ladder or a stair where
+            // walls between little rooms left none.
             Building? upper = null;
             var spots = new List<(Vector2i Tile, Vector2i Climb)>();
             var ladder = false;
-            for (var attempt = 0; attempt < UpperAttempts && spots.Count == 0; attempt++)
+            var stairSpot = false;
+            var pillar = false;
+            for (var attempt = 0; attempt <= UpperAttempts && spots.Count == 0; attempt++)
             {
-                if (LayUpper(gen, kinds, building, s < wanted - 1, random) is not { } tried)
+                if (LayUpper(gen, kinds, building, s < wanted - 1, random, loft: attempt == UpperAttempts) is not { } tried)
                     break;
 
                 upper = tried;
@@ -77,19 +82,34 @@ public static partial class CFHouseShaper
                 if (building.Material.Stairs != null)
                     spots = StairSpots(building, levels[s - 1], upper, s - 1);
 
+                stairSpot |= spots.Count > 0;
                 if (spots.Count == 0 && building.Material.Ladder != null)
                 {
                     spots = LadderSpots(building, levels[s - 1], upper, s - 1);
                     ladder = true;
+                    pillar = false;
+                    if (spots.Count == 0)
+                    {
+                        spots = PillarSpots(building, levels[s - 1], upper, s - 1, shape, s >= 2 ? climbs[s - 2].Tile : null);
+                        pillar = spots.Count > 0;
+                    }
                 }
             }
 
             if (upper == null || spots.Count == 0)
+            {
+                shape.Rises.Add(new CFHouseRise(building.Footprint, s - 1, stairSpot, CFHouseClimb.None));
                 break;
+            }
+
+            shape.Rises.Add(new CFHouseRise(building.Footprint, s - 1, stairSpot, ladder ? CFHouseClimb.Ladder : CFHouseClimb.Stair));
 
             var spot = spots[random.Next(spots.Count)];
             if (ladder)
             {
+                if (pillar)
+                    RaisePillar(building, levels[s - 1], shape, spot.Tile + spot.Climb, s - 1);
+
                 KeepLadderClear(building, new CFHouseLadder(spot.Tile, spot.Climb, s - 1));
             }
             else
@@ -169,7 +189,8 @@ public static partial class CFHouseShaper
     /// Where a wall ladder from <paramref name="lo"/> up to <paramref name="hi"/> can go, for a building no stair fits:
     /// a tile of a room below with a wall at its facing, plain room floor before it and at its sides, and above the
     /// tile open to cut the hole in and plain room floor over the wall and at its sides to step off onto. An outer wall
-    /// never fits, since above it is outer wall again, so a ladder hangs on an inner wall.
+    /// never fits, since above it is outer wall again, so a ladder hangs on an inner wall, or on a pillar
+    /// (<see cref="PillarSpots"/>).
     /// </summary>
     private static List<(Vector2i Tile, Vector2i Climb)> LadderSpots(Building building, Building lo, Building hi, int loDepth)
     {
@@ -205,6 +226,100 @@ public static partial class CFHouseShaper
         }
 
         return spots;
+    }
+
+    /// <summary>
+    /// Where a ladder can go against a pillar of wall raised for it in a room below, for a building with no inner wall
+    /// to hang one on, as a cellar's ladder does: the pillar and the ladder's tile on plain room floor outside every ring,
+    /// the tile before it and the two at its sides plain room floor too (they may share a ring, being only kept empty),
+    /// the room still joined round the pillar and the pillar beside no doorway or fallen wall; above, the tile open to
+    /// cut the hole in and plain room floor over the pillar and at its sides to step off onto. A pillar is raised after
+    /// the walls fell, so it never falls.
+    /// </summary>
+    private static List<(Vector2i Tile, Vector2i Climb)> PillarSpots(
+        Building building,
+        Building lo,
+        Building hi,
+        int loDepth,
+        CFSiteShape shape,
+        Vector2i? hole)
+    {
+        var loClear = building.Clear.GetValueOrDefault(loDepth) ?? new HashSet<Vector2i>();
+        var spots = new List<(Vector2i, Vector2i)>();
+
+        // Plain floor: no hole (the one the climb below comes up through, or on the ground one dug down to a basement).
+        // The ladder and its pillar keep off every ring; the floor before the ladder and at its sides is only to be
+        // left empty, so it may share another climb's ring, which is empty floor too.
+        bool Plain(Vector2i t) => lo.Inside.Contains(t) && !lo.Doorways.Contains(t) && !building.Gaps.Contains(t)
+            && t != hole && (loDepth != 0 || shape.Walkable.Contains(t));
+        bool Below(Vector2i t) => Plain(t) && !loClear.Contains(t);
+        bool Above(Vector2i t) => hi.Inside.Contains(t) && !hi.Doorways.Contains(t);
+
+        // The fallen walls and the front door are the ground's; a storey's way in is the stair or ladder below.
+        bool ByAWay(Vector2i t)
+        {
+            foreach (var step in CFSiteTiles.Cardinal)
+            {
+                var next = t + step;
+                if (lo.Doorways.Contains(next) || loDepth == 0 && (building.Gaps.Contains(next) || next == lo.Door))
+                    return true;
+            }
+
+            return false;
+        }
+
+        for (var r = 0; r < lo.Rooms.Count; r++)
+        {
+            var bounds = lo.Rooms[r].Bounds;
+            var room = new HashSet<Vector2i>();
+            for (var x = bounds.Left; x < bounds.Right; x++)
+            {
+                for (var y = bounds.Bottom; y < bounds.Top; y++)
+                {
+                    if (lo.Inside.Contains(new Vector2i(x, y)))
+                        room.Add(new Vector2i(x, y));
+                }
+            }
+
+            foreach (var tile in CFSiteTiles.Sorted(room))
+            {
+                foreach (var facing in CFSiteTiles.Cardinal)
+                {
+                    var pillar = tile + facing;
+                    var side = new Vector2i(facing.Y, -facing.X);
+                    if (!room.Contains(pillar) || !Below(pillar) || ByAWay(pillar))
+                        continue;
+
+                    if (!(Below(tile) && Plain(tile - facing) && Plain(tile + side) && Plain(tile - side)))
+                        continue;
+
+                    if (!(Above(tile) && Above(pillar) && Above(pillar + side) && Above(pillar - side)))
+                        continue;
+
+                    if (!Joined(room, pillar))
+                        continue;
+
+                    spots.Add((tile, facing));
+                }
+            }
+        }
+
+        return spots;
+    }
+
+    /// <summary>
+    /// Raises a ladder's pillar of wall on <paramref name="lo"/>. The ground is already laid, so there the wall goes
+    /// straight into the shape; an upper storey is laid later, and lays it as an inner wall.
+    /// </summary>
+    private static void RaisePillar(Building building, Building lo, CFSiteShape shape, Vector2i pillar, int depth)
+    {
+        lo.Inside.Remove(pillar);
+        lo.InnerWalls.Add(pillar);
+        if (depth != 0)
+            return;
+
+        shape.Walkable.Remove(pillar);
+        shape.Place(pillar, building.Material.Wall, solid: true);
     }
 
     /// <summary>
@@ -333,16 +448,17 @@ public static partial class CFHouseShaper
 
     /// <summary>
     /// One upper storey's layout over the same footprint: the generator's upper rooms (two or three unless it is the top
-    /// storey, which may be one), split as the ground floor is. It has no front door.
+    /// storey, which may be one, or one for a <paramref name="loft"/>), split as the ground floor is. It has no front door.
     /// </summary>
     private static Building? LayUpper(
         CFHousesGenerator gen,
         IReadOnlyDictionary<string, CFSiteRoomPrototype> kinds,
         Building ground,
         bool needBack,
-        System.Random random)
+        System.Random random,
+        bool loft = false)
     {
-        var count = needBack ? 2 + random.Next(2) : 1 + random.Next(3);
+        var count = loft ? 1 : needBack ? 2 + random.Next(2) : 1 + random.Next(3);
         var rooms = new List<ProtoId<CFSiteRoomPrototype>>();
         for (var i = 0; i < count; i++)
         {

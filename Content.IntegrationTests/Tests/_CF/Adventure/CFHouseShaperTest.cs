@@ -1907,6 +1907,56 @@ public sealed class CFHouseShaperTest
         Assert.That(ladders, Is.GreaterThan(0), "Some building rises by a ladder.");
     }
 
+    /// <summary>
+    /// Small houses, with a stair and a ladder to their material: most storeys that no stair spot reaches rise by a
+    /// ladder, on an inner wall or a pillar raised for it, never on a wall that fell or a frame, never in a stair's ring.
+    /// </summary>
+    [Test]
+    public void SmallHousesRiseByLadder()
+    {
+        var gen = RaisedGenerator();
+        gen.Materials[0].Ladder = Ladder;
+        gen.Buildings[1].MinWidth = 7;
+        gen.Buildings[1].MaxWidth = 8;
+        gen.Buildings[1].MinDepth = 8;
+        gen.Buildings[1].MaxDepth = 9;
+        var noStair = 0;
+        var byLadder = 0;
+        Assert.Multiple(() =>
+        {
+            for (var seed = 0; seed < 40; seed++)
+            {
+                var shape = new CFSiteShape();
+                CFHouseShaper.Shape(gen, Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true);
+                foreach (var rise in shape.Rises.Where(r => !r.StairSpot))
+                {
+                    noStair++;
+                    if (rise.Climb == CFHouseClimb.Ladder)
+                        byLadder++;
+                }
+
+                foreach (var ladder in shape.Ladders)
+                {
+                    var what = $"Seed {seed}";
+                    CheckLadder(shape, ladder, what);
+                    var lo = Level(shape, ladder.Depth);
+                    var wall = ladder.Tile + ladder.Facing;
+                    Assert.That(lo.Walkable.Contains(wall) || lo.Bare.Contains(wall), Is.False,
+                        $"{what}: the wall of the ladder at {ladder.Tile} has not fallen and is no frame.");
+                    foreach (var stair in shape.Stairs.Where(st => st.Depth == ladder.Depth))
+                    {
+                        Assert.That(System.Math.Abs(stair.Tile.X - ladder.Tile.X) <= 1 && System.Math.Abs(stair.Tile.Y - ladder.Tile.Y) <= 1, Is.False,
+                            $"{what}: the ladder at {ladder.Tile} is not in the ring of the stair at {stair.Tile}.");
+                    }
+                }
+            }
+        });
+
+        Assert.That(noStair, Is.GreaterThan(0), "Some storey has no stair spot.");
+        Assert.That(byLadder * 4, Is.GreaterThanOrEqualTo(noStair * 3),
+            $"{byLadder} of {noStair} storeys with no stair spot rise by a ladder.");
+    }
+
     private static void CheckLadder(CFSiteShape shape, CFHouseLadder ladder, string what)
     {
         var lo = Level(shape, ladder.Depth);
