@@ -11,7 +11,7 @@ namespace Content.Server.CF.Planet;
 /// <summary>
 /// Raises the hills and grows the trees of the planet below (stage 2), one chunk at a time with the ground. A hill is a
 /// block of walls on the surface, dirt at its edge and stone inside, with the meadow on its top on the grid a level up,
-/// a cliff round that top and dirt-cliff ramps up its south side. A tree is a wooden trunk with a crown of leaves on
+/// a cliff round that top and dirt-cliff ramps up its sides. A tree is a wooden trunk with a crown of leaves on
 /// the level above it. <see cref="CFPlanetTerrain"/> plans it all.
 /// </summary>
 public sealed partial class CFPlanetBelowSystem
@@ -41,8 +41,8 @@ public sealed partial class CFPlanetBelowSystem
             for (var y = box.Bottom; y < box.Top; y++)
             {
                 var tile = new Vector2i(x, y);
-                if (plan.Ramps.Contains(tile))
-                    Place(comp.Ramp, surface, tile, flora: false);
+                if (plan.Ramps.TryGetValue(tile, out var up))
+                    Place(comp.Ramp, surface, tile, flora: false, CFPlanetTerrain.RampRotation(up));
 
                 if (!plan.Hills.Contains(tile))
                     continue;
@@ -75,7 +75,7 @@ public sealed partial class CFPlanetBelowSystem
             // The cliff round each hill's top, but never drawn over a way up.
             foreach (var piece in CFCliffRim.Pieces(terrain.IsHill, low))
             {
-                if (!CFPlanetRules.InBox(box, piece.Host) || plan.Ramps.Contains(CFCliffRim.DrawnOn(piece)))
+                if (!CFPlanetRules.InBox(box, piece.Host) || plan.Ramps.ContainsKey(CFCliffRim.DrawnOn(piece)))
                     continue;
 
                 var proto = piece.Piece switch
@@ -145,10 +145,13 @@ public sealed partial class CFPlanetBelowSystem
     }
 
     /// <summary>Spawns something anchored on a tile of a grid.</summary>
-    private void Place(EntProtoId proto, Entity<MapGridComponent> grid, Vector2i tile, bool flora)
+    private void Place(EntProtoId proto, Entity<MapGridComponent> grid, Vector2i tile, bool flora, Angle rotation = default)
     {
         var uid = Spawn(proto, _maps.GridTileToLocal(grid, grid.Comp, tile));
         var xform = Transform(uid);
+        if (rotation != Angle.Zero)
+            _transform.SetLocalRotation(uid, rotation, xform);
+
         if (!xform.Anchored)
             _transform.AnchorEntity((uid, xform), grid, tile);
 

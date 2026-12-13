@@ -436,11 +436,12 @@ public sealed class CFPlanetBelowTest : GameTest
         {
             var terrain = new CFPlanetTerrain(seed, comp.Terrain, new List<Box2i> { landing });
             var plan = terrain.Plan(box);
-            if (plan.Caves.Count > 0 && plan.Ramps.Count > 0 && plan.Trees.Any(t => t.OnHill) && plan.Trees.Any(t => !t.OnHill))
+            if (plan.Caves.Count > 0 && plan.Ramps.Values.Distinct().Count() == 4 && plan.Trees.Any(t => t.OnHill) &&
+                plan.Trees.Any(t => !t.OnHill))
                 return (seed, plan, terrain);
         }
 
-        Assert.Fail("No seed under 400 raises everything.");
+        Assert.Fail("No seed under 400 raises everything, with ways up facing all four ways.");
         return default;
     }
 
@@ -451,8 +452,7 @@ public sealed class CFPlanetBelowTest : GameTest
         var (_, planet) = await MakePlanet(seed, comp => comp.LoadMargin = 0);
         await Built(planet);
 
-        EntityUid climber = default;
-        var ramp = plan.Ramps.First();
+        var climbers = new Dictionary<EntityUid, Vector2i>();
         await Server.WaitAssertion(() =>
         {
             var maps = SEntMan.System<SharedMapSystem>();
@@ -498,10 +498,21 @@ public sealed class CFPlanetBelowTest : GameTest
                         Assert.That(found, Does.Contain(wall), $"Its edge at {hill} is dirt.");
                 }
 
-                foreach (var way in plan.Ramps)
+                foreach (var (way, up) in plan.Ramps)
                 {
                     Assert.That(On(surface, ground, way), Does.Contain("CFZLevelStairsDirtCliff"), $"A dirt cliff climbs from {way}.");
                     Assert.That(Floor(raised, raisedGrid, way), Is.False, $"The way up at {way} opens onto the hill.");
+
+                    var anchored = maps.GetAnchoredEntities(surface, ground, way);
+                    while (anchored.MoveNext(out var uid))
+                    {
+                        if (SEntMan.GetComponent<MetaDataComponent>(uid.Value).EntityPrototype?.ID != "CFZLevelStairsDirtCliff")
+                            continue;
+
+                        var turned = SEntMan.GetComponent<TransformComponent>(uid.Value).LocalRotation;
+                        Assert.That(turned.EqualsApprox(CFPlanetTerrain.RampRotation(up), 0.001),
+                            $"The dirt cliff at {way} is turned to climb {up}.");
+                    }
                 }
 
                 foreach (var tree in plan.Trees)
@@ -516,18 +527,30 @@ public sealed class CFPlanetBelowTest : GameTest
                 }
             });
 
-            // Someone at the foot of a way up.
-            var at = maps.GridTileToLocal(surface, ground, ramp).Offset(new Vector2(0f, 0.45f));
-            climber = SEntMan.SpawnAtPosition("CFPlanetTestFaller", at);
-            SEntMan.System<SharedPhysicsSystem>().WakeBody(climber);
+            // Someone near the top of one way up of each heading, as the stairs tests put a walker.
+            var physics = SEntMan.System<SharedPhysicsSystem>();
+            foreach (var heading in new[] { new Vector2i(0, 1), new Vector2i(1, 0), new Vector2i(0, -1), new Vector2i(-1, 0) })
+            {
+                var (way, up) = plan.Ramps.First(pair => pair.Value == heading);
+                var at = maps.GridTileToLocal(surface, ground, way).Offset(new Vector2(up.X, up.Y) * 0.45f);
+                var climber = SEntMan.SpawnAtPosition("CFPlanetTestFaller", at);
+                physics.WakeBody(climber);
+                climbers[climber] = up;
+            }
         });
 
         await Pair.RunTicksSync(30);
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.GetComponent<TransformComponent>(climber).MapUid, Is.EqualTo(Level(planet, -2)),
-                "The dirt cliff carries a walker up onto the hill.");
+            Assert.Multiple(() =>
+            {
+                foreach (var (climber, up) in climbers)
+                {
+                    Assert.That(SEntMan.GetComponent<TransformComponent>(climber).MapUid, Is.EqualTo(Level(planet, -2)),
+                        $"The dirt cliff climbing {up} carries a walker up onto the hill.");
+                }
+            });
         });
     }
 }

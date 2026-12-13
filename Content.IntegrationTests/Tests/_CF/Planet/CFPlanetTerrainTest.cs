@@ -82,7 +82,7 @@ public sealed class CFPlanetTerrainTest
         foreach (var seed in Seeds)
         {
             var plan = Terrain(seed).Plan(new Box2i(-64, -64, 64, 64));
-            foreach (var tile in plan.Hills.Concat(plan.Ramps).Concat(plan.Trees.SelectMany(t => CFPlanetTerrain.Crown(t.Trunk, 2))))
+            foreach (var tile in plan.Hills.Concat(plan.Ramps.Keys).Concat(plan.Trees.SelectMany(t => CFPlanetTerrain.Crown(t.Trunk, 2))))
             {
                 Assert.That(CFPlanetRules.InBox(Landing, tile), Is.False, $"Seed {seed}: {tile} is on the landing field.");
             }
@@ -96,33 +96,59 @@ public sealed class CFPlanetTerrainTest
         {
             var terrain = Terrain(seed);
             var plan = terrain.Plan(Region);
-            foreach (var ramp in plan.Ramps)
+            foreach (var (ramp, up) in plan.Ramps)
             {
-                var top = ramp + new Vector2i(0, 1);
+                var top = ramp + up;
                 Assert.Multiple(() =>
                 {
+                    Assert.That(Sides, Does.Contain(up), $"Seed {seed}: the ramp at {ramp} climbs one way, straight.");
                     Assert.That(plan.Hills, Does.Not.Contain(ramp), $"Seed {seed}: the ramp at {ramp} stands on open ground.");
                     Assert.That(plan.Hills, Does.Contain(top), "It climbs onto a hill.");
-                    Assert.That(terrain.IsHill(top + new Vector2i(0, 1)), "With hill beyond.");
+                    Assert.That(terrain.IsHill(top + up), "With hill beyond.");
                     Assert.That(plan.Caves, Does.Not.Contain(top), "Not into a cave.");
                 });
             }
 
-            // Each hill part that has a south edge with room below it inside the region has a ramp.
+            // Each hill part with room for a way up on any side inside the region has one.
             foreach (var part in PartsOf(plan.Hills))
             {
-                var room = part.Any(tile => !plan.Caves.Contains(tile) && !plan.Caves.Contains(tile + new Vector2i(0, 1)) &&
-                                            terrain.IsHill(tile + new Vector2i(0, 1)) &&
-                                            !terrain.IsHill(tile + new Vector2i(0, -1)) &&
-                                            !terrain.Kept(tile + new Vector2i(0, -1)) &&
-                                            CFPlanetRules.InBox(Region, tile + new Vector2i(0, -1)));
+                var room = part.Any(tile => !plan.Caves.Contains(tile) && Sides.Any(side =>
+                    !terrain.IsHill(tile + side) && !terrain.Kept(tile + side) &&
+                    CFPlanetRules.InBox(Region, tile + side) &&
+                    terrain.IsHill(tile - side) && !plan.Caves.Contains(tile - side)));
                 if (!room)
                     continue;
 
-                Assert.That(part.Any(tile => plan.Ramps.Contains(tile + new Vector2i(0, -1))),
+                Assert.That(part.Any(tile => Sides.Any(side => plan.Ramps.TryGetValue(tile + side, out var up) && up == -side)),
                     $"Seed {seed}: the hill part at {part[0]} has a way up.");
             }
         }
+    }
+
+    [Test]
+    public void WaysUpFaceEveryDirection()
+    {
+        var ways = new HashSet<Vector2i>();
+        foreach (var seed in Seeds)
+        {
+            ways.UnionWith(Terrain(seed).Plan(Region).Ramps.Values);
+        }
+
+        Assert.That(ways, Is.EquivalentTo(Sides), "Over many seeds, ramps climb north, east, south and west.");
+    }
+
+    [TestCase(0, 1, 0d)]
+    [TestCase(-1, 0, 90d)]
+    [TestCase(0, -1, 180d)]
+    [TestCase(1, 0, -90d)]
+    public void ARampTurnsToClimbItsWay(int x, int y, double degrees)
+    {
+        var angle = CFPlanetTerrain.RampRotation(new Vector2i(x, y));
+        Assert.That(angle.Degrees, Is.EqualTo(degrees).Within(0.001));
+        // Turned that way, the ramp's own north points up the slope.
+        var north = angle.RotateVec(new System.Numerics.Vector2(0, 1));
+        Assert.That(north.X, Is.EqualTo(x).Within(0.001));
+        Assert.That(north.Y, Is.EqualTo(y).Within(0.001));
     }
 
     [Test]
@@ -162,7 +188,7 @@ public sealed class CFPlanetTerrainTest
 
                     Assert.That(plan.Hills.Contains(tile), Is.EqualTo(tree.OnHill),
                         $"Seed {seed}: a tree on a hill keeps its crown over it, one on the ground off every hill.");
-                    Assert.That(plan.Ramps.Contains(tile), Is.False, "No crown over a way up.");
+                    Assert.That(plan.Ramps.ContainsKey(tile), Is.False, "No crown over a way up.");
                 }
 
                 Assert.That(plan.Caves.Contains(tree.Trunk), Is.False);

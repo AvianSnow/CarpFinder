@@ -53,8 +53,11 @@ public sealed class CFRegionTerrain
     /// <summary>Hill tiles dug out into a cave: no wall on the surface, the hill's top still over them.</summary>
     public readonly HashSet<Vector2i> Caves = new();
 
-    /// <summary>Tiles below a hill's south edge with a dirt-cliff ramp climbing north onto it.</summary>
-    public readonly HashSet<Vector2i> Ramps = new();
+    /// <summary>
+    /// Open tiles beside a hill's edge with a dirt-cliff ramp on them, and the way each climbs: one step from its tile
+    /// onto the hill.
+    /// </summary>
+    public readonly Dictionary<Vector2i, Vector2i> Ramps = new();
 
     public readonly List<CFPlanetTree> Trees = new();
 
@@ -179,7 +182,7 @@ public sealed class CFPlanetTerrain
         PlantTrees(plan, box);
 
         plan.Reserved.UnionWith(plan.Hills);
-        plan.Reserved.UnionWith(plan.Ramps);
+        plan.Reserved.UnionWith(plan.Ramps.Keys);
         foreach (var tree in plan.Trees)
         {
             if (!tree.OnHill)
@@ -305,44 +308,58 @@ public sealed class CFPlanetTerrain
     }
 
     /// <summary>
-    /// Ways up a hill part: dirt-cliff ramps on the open tile below a south edge, climbing north onto a hill tile with
-    /// hill beyond it, one and one more for every <see cref="CFPlanetTerrainSettings.RampEvery"/> tiles.
+    /// Ways up a hill part: dirt-cliff ramps on an open tile beside an edge, on any side, climbing onto the edge tile
+    /// with hill beyond it the same way, one and one more for every <see cref="CFPlanetTerrainSettings.RampEvery"/>
+    /// tiles.
     /// </summary>
     private void PlaceRamps(List<Vector2i> part, CFRegionTerrain plan, Box2i box)
     {
-        var candidates = new List<Vector2i>();
+        var candidates = new List<(Vector2i Foot, Vector2i Up)>();
         foreach (var tile in part)
         {
-            var below = tile + new Vector2i(0, -1);
-            if (plan.Caves.Contains(tile) || plan.Caves.Contains(tile + new Vector2i(0, 1)) ||
-                IsHill(below) || Kept(below) || !CFPlanetRules.InBox(box, below) ||
-                !IsHill(tile + new Vector2i(0, 1)))
-            {
+            if (plan.Caves.Contains(tile))
                 continue;
-            }
 
-            candidates.Add(below);
+            foreach (var side in Sides)
+            {
+                // The foot is the open tile on this side, and the ramp climbs back the other way, onto the hill.
+                var foot = tile + side;
+                var up = -side;
+                var beyond = tile + up;
+                if (IsHill(foot) || Kept(foot) || !CFPlanetRules.InBox(box, foot) || plan.Ramps.ContainsKey(foot) ||
+                    !IsHill(beyond) || plan.Caves.Contains(beyond))
+                {
+                    continue;
+                }
+
+                candidates.Add((foot, up));
+            }
         }
 
-        candidates.Sort((a, b) => Roll(a, 21).CompareTo(Roll(b, 21)));
+        candidates.Sort((a, b) =>
+        {
+            var order = Roll(a.Foot, 21).CompareTo(Roll(b.Foot, 21));
+            return order != 0 ? order : Roll(a.Up, 22).CompareTo(Roll(b.Up, 22));
+        });
+
         var wanted = 1 + part.Count / Math.Max(1, _settings.RampEvery);
         var placed = new List<Vector2i>();
-        foreach (var ramp in candidates)
+        foreach (var (foot, up) in candidates)
         {
             if (wanted == 0)
                 break;
 
-            var crowded = false;
+            var crowded = plan.Ramps.ContainsKey(foot);
             foreach (var other in placed)
             {
-                crowded |= Math.Abs(other.X - ramp.X) + Math.Abs(other.Y - ramp.Y) < 6;
+                crowded |= Math.Abs(other.X - foot.X) + Math.Abs(other.Y - foot.Y) < 6;
             }
 
             if (crowded)
                 continue;
 
-            plan.Ramps.Add(ramp);
-            placed.Add(ramp);
+            plan.Ramps[foot] = up;
+            placed.Add(foot);
             wanted--;
         }
     }
@@ -401,12 +418,18 @@ public sealed class CFPlanetTerrain
     {
         foreach (var tile in Crown(trunk, radius))
         {
-            if (plan.Hills.Contains(tile) || plan.Ramps.Contains(tile))
+            if (plan.Hills.Contains(tile) || plan.Ramps.ContainsKey(tile))
                 return false;
         }
 
-        // Not on a ramp's foot, nor in the way onto one.
-        return !plan.Ramps.Contains(trunk + new Vector2i(0, 1)) && !plan.Ramps.Contains(trunk + new Vector2i(0, -1));
+        // Not in the way onto a ramp, on any side of it.
+        foreach (var side in Sides)
+        {
+            if (plan.Ramps.ContainsKey(trunk + side))
+                return false;
+        }
+
+        return true;
     }
 
     private bool HillTreeFits(Vector2i trunk, int radius, CFRegionTerrain plan)
@@ -419,6 +442,24 @@ public sealed class CFPlanetTerrain
         }
 
         return !plan.Caves.Contains(trunk) && !IsEdge(trunk);
+    }
+
+    /// <summary>
+    /// The rotation that turns a ramp to climb <paramref name="up"/>: unturned it climbs north, and a turn is
+    /// counter-clockwise, so a quarter turn climbs west.
+    /// </summary>
+    public static Angle RampRotation(Vector2i up)
+    {
+        if (up == new Vector2i(-1, 0))
+            return new Angle(Math.PI / 2);
+
+        if (up == new Vector2i(0, -1))
+            return new Angle(Math.PI);
+
+        if (up == new Vector2i(1, 0))
+            return new Angle(-Math.PI / 2);
+
+        return Angle.Zero;
     }
 
     /// <summary>The tiles of a crown: a disc round the trunk, the trunk's own tile included.</summary>
