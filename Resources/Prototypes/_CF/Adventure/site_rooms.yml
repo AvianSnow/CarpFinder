@@ -410,8 +410,10 @@
 # across the back of a tavern with the kitchen door behind it, or pews facing the altar.
 #
 # layouts: the catalog's modular room blocks (docs/superpowers/specs/2026-12-12-mapprefabs.txt), their insides only,
-# read with the Default building plan legend (building_plan_legend.yml). A room whose inside is exactly a drawing's size
-# is laid out from it, its top row against the back wall, and then only hangs its wall-mounted items.
+# read with the Default building plan legend (building_plan_legend.yml). A room whose inside is at least a drawing's size
+# is laid out from it, the biggest drawing first, its top row against the back wall at the offset that lands the most
+# pieces, and then only hangs its wall-mounted items. A drawing that would land fewer than three quarters of its pieces
+# (stair rings, doorways) is not used, and the room takes its items.
 
 - type: siteRoom
   id: LivingRoom
@@ -526,7 +528,8 @@
     solid: false
     entities: [ CFCobwebLeft1, CFCobwebRight1, CFCobwebLeft2, CFCobwebRight2 ]
 
-# The smaller rooms of a house (CFBuildingType smallestRoom 2): a narrow pantry, washroom or bedroom fits two tiles.
+# The smaller rooms of a house (CFBuildingType smallestRoom 2): a narrow pantry, washroom or bedroom fits two tiles, and
+# takes a three-by-three back room too, for its three-by-three block.
 
 # A pantry: stores against the walls. The Guard / Storage Closet.
 - type: siteRoom

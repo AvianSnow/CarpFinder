@@ -299,6 +299,9 @@ public sealed class CFSiteRoom
     /// <summary>Whether it was furnished from one of its kind's layouts rather than its items.</summary>
     public bool LaidOut;
 
+    /// <summary>Where it was laid out from, the index of the drawing in its kind's layouts. Null when not laid out.</summary>
+    public int? Layout;
+
     public CFSiteRoom(Box2i bounds, bool encounter = true)
     {
         Bounds = bounds;

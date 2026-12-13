@@ -35,8 +35,8 @@ public static class CFRoomDresser
             }
         }
 
-        // A room the size of its kind's layout is laid out from it, and then only hangs its wall-mounted things.
-        var laidOut = legend != null && TryLayout(shape, room, kind, legend, clear, keepClear, random);
+        // A room big enough for one of its kind's layouts is laid out from it, and then only hangs its wall-mounted things.
+        var laidOut = legend != null && TryLayout(shape, room, kind, legend, clear, random);
         room.LaidOut = laidOut;
 
         foreach (var item in kind.Items)
@@ -110,13 +110,14 @@ public static class CFRoomDresser
     }
 
     /// <summary>
-    /// Lays a room out from its kind's <see cref="CFSiteRoomPrototype.Layouts"/>, read with the building plan parser
-    /// (<see cref="CFBuildingPlans.Parse"/>) and <paramref name="legend"/>, if the room's inside is exactly the
-    /// drawing's size either way round. The drawing is turned so its top row is against the room's back wall, or failing
-    /// that a side wall, or the front. A chair faces a table beside it, or the back wall; anything else against a wall
-    /// has its back to it. False, and nothing set out, where it does not fit, or where a piece would stand on a tile in
-    /// <paramref name="keepClear"/> (a stair's ring, a ladder's way, a hole): the room then takes its items. A piece that
-    /// would block a doorway or cut the room in two is left out on its own.
+    /// Lays a room out from one of its kind's <see cref="CFSiteRoomPrototype.Layouts"/>, read with the building plan
+    /// parser (<see cref="CFBuildingPlans.Parse"/>) and <paramref name="legend"/>. A drawing fits a room at least its
+    /// size either way round: it stands against the back wall where it fits that way, or else against a side wall, its
+    /// top row on the wall, at the offset along it that lands the most pieces (the centre first). A piece does not land
+    /// on a tile kept clear (a doorway's clearance, a stair's ring, a ladder's way), one already taken, or where
+    /// something solid would cut the room in two. A drawing that would land fewer than three quarters of its pieces is
+    /// not used, so a room is never left half laid: the next drawing is tried, bigger ones first, and with none the
+    /// room takes its items. The drawing used is recorded on the room (<see cref="CFSiteRoom.Layout"/>).
     /// </summary>
     private static bool TryLayout(
         CFSiteShape shape,
@@ -124,117 +125,182 @@ public static class CFRoomDresser
         CFSiteRoomPrototype kind,
         CFBuildingPlanLegendPrototype legend,
         HashSet<Vector2i> clear,
-        HashSet<Vector2i>? keepClear,
         System.Random random)
     {
         if (kind.Layouts.Count == 0)
             return false;
 
         var back = room.Back ?? CFSiteTiles.Cardinal[random.Next(CFSiteTiles.Cardinal.Length)];
-        var order = new List<List<string>>(kind.Layouts);
-        Shuffle(order, random);
-        foreach (var rows in order)
+
+        // The biggest drawings first, those of one size in a random order.
+        var order = new List<int>();
+        for (var i = 0; i < kind.Layouts.Count; i++)
         {
-            if (TryLayout(shape, room, rows, back, legend, clear, keepClear, random))
-                return true;
+            order.Add(i);
+        }
+
+        Shuffle(order, random);
+        order = order.OrderByDescending(i => LayoutArea(kind.Layouts[i])).ToList();
+        foreach (var index in order)
+        {
+            if (BestPlacement(shape, room, kind.Layouts[index], back, legend, clear) is not { } placement)
+                continue;
+
+            var tables = placement.Landed.Where(p => p.Piece.Mark == 'T').Select(p => p.Tile).ToHashSet();
+            foreach (var (tile, piece) in placement.Landed)
+            {
+                var rotation = DrawnFacing(piece.Mark, tile, tables, placement.Top, WallBeside(shape, room.Bounds, tile));
+                shape.Place(tile, piece.Entities[random.Next(piece.Entities.Count)], piece.Mark != '*', rotation);
+            }
+
+            room.Layout = index;
+            return true;
         }
 
         return false;
     }
 
-    /// <summary>Lays the room out from one drawing, if it fits: see the overload that takes the kind.</summary>
-    private static bool TryLayout(
+    /// <summary>How many tiles a drawing covers, or 0 for one with no rows.</summary>
+    public static int LayoutArea(List<string> rows)
+    {
+        return rows.Count == 0 ? 0 : rows.Count * rows[0].Length;
+    }
+
+    /// <summary>
+    /// Whether a drawing of <paramref name="across"/> by <paramref name="deep"/> fits a room of
+    /// <paramref name="width"/> by <paramref name="height"/>, either way round.
+    /// </summary>
+    public static bool LayoutFits(int across, int deep, int width, int height)
+    {
+        return across <= width && deep <= height || across <= height && deep <= width;
+    }
+
+    /// <summary>
+    /// The placement of one drawing in the room that lands the most pieces, the back wall and the centre winning a tie,
+    /// with the pieces it lands; null where it fits nowhere or lands fewer than three quarters of its pieces.
+    /// </summary>
+    private static (Vector2i Top, List<(Vector2i Tile, CFPlanFurniture Piece)> Landed)? BestPlacement(
         CFSiteShape shape,
         CFSiteRoom room,
         List<string> rows,
         Vector2i back,
         CFBuildingPlanLegendPrototype legend,
-        HashSet<Vector2i> clear,
-        HashSet<Vector2i>? keepClear,
-        System.Random random)
+        HashSet<Vector2i> clear)
     {
         if (rows.Count == 0)
-            return false;
+            return null;
 
         var across = rows[0].Length;
         var deep = rows.Count;
         if (across == 0 || rows.Any(r => r.Length != across))
-            return false;
-
-        var bounds = room.Bounds;
-        var sides = new[] { back, new Vector2i(back.Y, -back.X), new Vector2i(-back.Y, back.X), -back };
-        Vector2i? wall = null;
-        foreach (var side in sides)
-        {
-            // Across the drawing is along this wall, and its depth away from it.
-            var along = side.X != 0 ? bounds.Height : bounds.Width;
-            var depth = side.X != 0 ? bounds.Width : bounds.Height;
-            if (along == across && depth == deep)
-            {
-                wall = side;
-                break;
-            }
-        }
-
-        if (wall is not { } top)
-            return false;
-
-        // Facing the top wall, the drawing's left is to the left: its columns run along `right`.
-        var right = new Vector2i(top.Y, -top.X);
-        var topLine = int.MinValue;
-        var leftLine = int.MaxValue;
-        for (var x = bounds.Left; x < bounds.Right; x++)
-        {
-            for (var y = bounds.Bottom; y < bounds.Top; y++)
-            {
-                var tile = new Vector2i(x, y);
-                topLine = Math.Max(topLine, Dot(tile, top));
-                leftLine = Math.Min(leftLine, Dot(tile, right));
-            }
-        }
-
-        var grid = new Dictionary<Vector2i, Vector2i>();
-        for (var x = bounds.Left; x < bounds.Right; x++)
-        {
-            for (var y = bounds.Bottom; y < bounds.Top; y++)
-            {
-                var tile = new Vector2i(x, y);
-                grid[new Vector2i(Dot(tile, right) - leftLine, topLine - Dot(tile, top))] = tile;
-            }
-        }
+            return null;
 
         var drawn = CFBuildingPlans.Parse(new Dictionary<int, List<string>> { [0] = rows }, legend);
         if (!drawn.Levels.TryGetValue(0, out var level))
-            return false;
+            return null;
 
         // The parser counts rows up from the bottom of the drawing; here row 0 is its top, against the wall.
-        var pieces = new List<(Vector2i Tile, CFPlanFurniture Piece)>();
-        foreach (var piece in level.Furniture)
+        // Chairs last: one set beside a table before the table is there can look, to the tile-by-tile check, as if it
+        // cut the room in two.
+        var pieces = level.Furniture.Where(p => p.Entities.Count > 0)
+            .Select(p => (Column: p.Tile.X, Row: deep - 1 - p.Tile.Y, Piece: p))
+            .OrderBy(p => p.Piece.Mark == 'C' ? 1 : 0)
+            .ToList();
+
+        var bounds = room.Bounds;
+        (Vector2i Top, List<(Vector2i, CFPlanFurniture)> Landed)? best = null;
+        // Against the back wall where it fits that way round; else against either side wall, turned a quarter.
+        var backAlong = back.X != 0 ? bounds.Height : bounds.Width;
+        var backDepth = back.X != 0 ? bounds.Width : bounds.Height;
+        var sides = backAlong >= across && backDepth >= deep
+            ? new[] { back }
+            : new[] { new Vector2i(back.Y, -back.X), new Vector2i(-back.Y, back.X) };
+        foreach (var top in sides)
         {
-            if (!grid.TryGetValue(new Vector2i(piece.Tile.X, deep - 1 - piece.Tile.Y), out var tile))
-                return false;
-
-            if (keepClear != null && keepClear.Contains(tile))
-                return false;
-
-            pieces.Add((tile, piece));
-        }
-
-        var tables = pieces.Where(p => p.Piece.Mark == 'T').Select(p => p.Tile).ToHashSet();
-        foreach (var (tile, piece) in pieces)
-        {
-            var solid = piece.Mark != '*';
-            if (piece.Entities.Count == 0 || clear.Contains(tile) || shape.Occupied.Contains(tile)
-                || !shape.Walkable.Contains(tile) || solid && !shape.SafeToBlock(tile))
-            {
+            // Across the drawing is along this wall, and its depth away from it.
+            var along = top.X != 0 ? bounds.Height : bounds.Width;
+            var depth = top.X != 0 ? bounds.Width : bounds.Height;
+            if (along < across || depth < deep)
                 continue;
+
+            // Facing the top wall, the drawing's left is to the left: its columns run along `right`.
+            var right = new Vector2i(top.Y, -top.X);
+            var topLine = int.MinValue;
+            var leftLine = int.MaxValue;
+            for (var x = bounds.Left; x < bounds.Right; x++)
+            {
+                for (var y = bounds.Bottom; y < bounds.Top; y++)
+                {
+                    var tile = new Vector2i(x, y);
+                    topLine = Math.Max(topLine, Dot(tile, top));
+                    leftLine = Math.Min(leftLine, Dot(tile, right));
+                }
             }
 
-            var rotation = DrawnFacing(piece.Mark, tile, tables, top, WallBeside(shape, bounds, tile));
-            shape.Place(tile, piece.Entities[random.Next(piece.Entities.Count)], solid, rotation);
+            foreach (var offset in Offsets(along - across))
+            {
+                var landed = new List<(Vector2i, CFPlanFurniture)>();
+                var taken = new List<Vector2i>();
+                var waiting = new List<(Vector2i Tile, CFPlanFurniture Piece)>();
+                foreach (var (column, row, piece) in pieces)
+                {
+                    var tile = top * (topLine - row) + right * (leftLine + offset + column);
+                    if (!clear.Contains(tile) && !shape.Occupied.Contains(tile) && shape.Walkable.Contains(tile))
+                        waiting.Add((tile, piece));
+                }
+
+                // A piece that would cut the room is tried again once the rest stand, which can close the gap it saw.
+                for (var pass = 0; pass < 2; pass++)
+                {
+                    for (var i = 0; i < waiting.Count; i++)
+                    {
+                        var (tile, piece) = waiting[i];
+                        var solid = piece.Mark != '*';
+                        if (solid && !shape.SafeToBlock(tile))
+                            continue;
+
+                        // Taken for now, so the next piece is judged with this one standing.
+                        landed.Add((tile, piece));
+                        waiting.RemoveAt(i--);
+                        if (solid)
+                        {
+                            shape.Occupied.Add(tile);
+                            taken.Add(tile);
+                        }
+                    }
+                }
+
+                foreach (var tile in taken)
+                {
+                    shape.Occupied.Remove(tile);
+                }
+
+                if (best == null || landed.Count > best.Value.Landed.Count)
+                    best = (top, landed);
+            }
         }
 
-        return true;
+        if (best is not { } found || found.Landed.Count * 4 < pieces.Count * 3)
+            return null;
+
+        return found;
+    }
+
+    /// <summary>The offsets along a wall with <paramref name="slack"/> tiles to spare, the centre first, then outward.</summary>
+    private static List<int> Offsets(int slack)
+    {
+        var offsets = new List<int>();
+        var centre = slack / 2;
+        offsets.Add(centre);
+        for (var step = 1; offsets.Count <= slack; step++)
+        {
+            if (centre + step <= slack)
+                offsets.Add(centre + step);
+            if (centre - step >= 0)
+                offsets.Add(centre - step);
+        }
+
+        return offsets;
     }
 
     /// <summary>

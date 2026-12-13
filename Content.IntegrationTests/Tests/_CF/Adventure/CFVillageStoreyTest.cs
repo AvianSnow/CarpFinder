@@ -663,6 +663,82 @@ public sealed class CFVillageStoreyTest : GameTest
         });
     }
 
+    /// <summary>
+    /// The catalog's room blocks, by the kind that draws them and their place in its <c>layouts</c>: Dining Alcove,
+    /// Twin Bunk Room, Master Suite, Galley Kitchen, Hearth &amp; Prep Room, Storage Closet, Washroom/Privy, Small Parlor,
+    /// Cramped Single and Stairwell Core.
+    /// </summary>
+    private static readonly (string Kind, int Index)[] CatalogBlocks =
+    {
+        ("LivingRoom", 0), ("Bedroom", 0), ("Bedroom", 1), ("Kitchen", 0), ("Kitchen", 1),
+        ("Pantry", 0), ("Washroom", 0), ("Parlor", 0), ("CrampedBedroom", 0), ("Stairwell", 0),
+    };
+
+    /// <summary>
+    /// Over 40 seeds of the real raised village, every catalog room block is laid in some room, now that a block fits
+    /// any room at least its size and a house's back rooms can be five across, or three for a small kind. The one
+    /// exception is the Stairwell Core: no building lists the Stairwell kind, so it has no room to be laid in.
+    /// </summary>
+    [Test]
+    public async Task EveryCatalogBlockAppears()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var gen = (CFHousesGenerator) SProtoMan.Index(Houses).Generator;
+            var plans = new Dictionary<string, CFBuildingPlanEntry>();
+            foreach (var planId in gen.Buildings.SelectMany(b => b.Plans).Distinct())
+            {
+                var plan = SProtoMan.Index(planId);
+                plans[planId.Id] = new CFBuildingPlanEntry(plan, SProtoMan.Index(plan.Legend));
+            }
+
+            var kinds = gen.Buildings.SelectMany(b => b.Rooms)
+                .Concat(gen.UpperRooms)
+                .Concat(gen.Buildings.Where(b => b.Basement != null).Select(b => b.Basement!.Value))
+                .Concat(plans.Values.SelectMany(e => e.Plan.RoomKinds.Values))
+                .Distinct()
+                .ToDictionary(id => id.Id, id => SProtoMan.Index(id));
+            var legends = kinds.Values.Where(k => k.Layouts.Count > 0).Select(k => k.LayoutLegend).Distinct()
+                .ToDictionary(id => id.Id, id => SProtoMan.Index(id));
+
+            // Every block is where the list says, and the Stairwell is the only kind no building uses.
+            foreach (var (kind, index) in CatalogBlocks)
+                Assert.That(SProtoMan.Index<CFSiteRoomPrototype>(kind).Layouts.Count, Is.GreaterThan(index), $"{kind} draws block {index}.");
+
+            Assert.That(kinds.ContainsKey("Stairwell"), Is.False, "No building lists the Stairwell, so its block cannot be laid.");
+
+            var laid = new Dictionary<(string, int), int>();
+            var sizes = new Dictionary<(string, int), HashSet<string>>();
+            for (var seed = 0; seed < 40; seed++)
+            {
+                var shape = new CFSiteShape();
+                CFHouseShaper.Shape(gen, kinds, new Dictionary<string, IReadOnlyList<Vector2i>>(), seed, Vector2i.Zero, shape,
+                    raise: true, plans: plans, legends: legends);
+                foreach (var room in shape.Rooms.Concat(shape.Levels.Values.SelectMany(l => l.Rooms)))
+                {
+                    if (room.Kind == null || room.Layout is not { } index)
+                        continue;
+
+                    var key = (room.Kind, index);
+                    laid[key] = laid.GetValueOrDefault(key) + 1;
+                    if (!sizes.TryGetValue(key, out var set))
+                        sizes[key] = set = new HashSet<string>();
+
+                    set.Add($"{room.Bounds.Width}x{room.Bounds.Height}");
+                }
+            }
+
+            var report = string.Join("; ", CatalogBlocks.Select(b =>
+                $"{b.Kind}[{b.Index}] {laid.GetValueOrDefault(b)} in {string.Join(" ", sizes.GetValueOrDefault(b) ?? new HashSet<string>())}"));
+            TestContext.Out.WriteLine($"Blocks laid over 40 villages: {report}.");
+            Assert.Multiple(() =>
+            {
+                foreach (var block in CatalogBlocks.Where(b => b.Kind != "Stairwell"))
+                    Assert.That(laid.GetValueOrDefault(block), Is.GreaterThan(0), $"{block.Kind}[{block.Index}] is laid somewhere: {report}.");
+            });
+        });
+    }
+
     /// <summary>Whether <paramref name="room"/> lies behind <paramref name="front"/>, one wall away and within its span.</summary>
     private static bool Behind(Box2i front, Box2i room)
     {
