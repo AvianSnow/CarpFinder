@@ -176,6 +176,26 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         Dirty(uid, pool);
     }
 
+    /// <summary>
+    /// The penalty for a check with the attack trait that is not a Strike, counting it as an attack where
+    /// <paramref name="map"/> says so. A maneuver made with a hand or a weapon is never agile here.
+    /// </summary>
+    public int TakeAttackMap(EntityUid uid, CFAttackMap map)
+    {
+        if (map == CFAttackMap.None || !TryComp(uid, out CFActionPoolComponent? pool))
+            return 0;
+
+        // The Strike just made has already counted, so its penalty is one stage back.
+        var stage = map is CFAttackMap.WithStrike or CFAttackMap.AfterStrike
+            ? Math.Max(0, pool.MapAttacks - 1)
+            : pool.MapAttacks;
+        var penalty = CFMelee.MapPenalty(stage, agile: false);
+        if (map != CFAttackMap.AfterStrike)
+            CountAttack(uid, pool);
+
+        return penalty;
+    }
+
     /// <summary>Drops one attack off the multiple-attack count. Exacting Strike uses this on a miss.</summary>
     public void UndoAttack(EntityUid uid, CFActionPoolComponent? pool = null)
     {

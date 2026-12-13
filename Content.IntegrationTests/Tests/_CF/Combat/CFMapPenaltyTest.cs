@@ -83,6 +83,53 @@ public sealed class CFMapPenaltyTest : GameTest
         });
     }
 
+    /// <summary>Shove, Trip, Grapple and Disarm take the penalty and count, as Strikes do.</summary>
+    [Test]
+    public async Task ManeuversCountTowardIt()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var pools = SEntMan.System<CFActionPoolSystem>();
+            var maneuvers = SEntMan.System<CFManeuverSystem>();
+            var hero = SEntMan.SpawnAttachedTo("CFMapRegenHero", _map.Local(0, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFMapHero", _map.Local(1, 0));
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            pool.MaxActions = 10;
+            pool.Stamina = 10f;
+
+            maneuvers.TryTrip(hero, foe);
+            Assert.That(pool.MapAttacks, Is.EqualTo(1), "A Trip counts.");
+
+            maneuvers.TryGrapple(hero, foe);
+            Assert.That(pool.MapAttacks, Is.EqualTo(2), "A Grapple counts.");
+
+            // An empty hand Shoves someone holding nothing, and Disarms someone holding something.
+            Assert.That(maneuvers.TryManeuver(hero, foe), Is.EqualTo(CFManeuver.Shove));
+            Assert.That(pool.MapAttacks, Is.EqualTo(3), "A Shove counts.");
+
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", SEntMan.GetComponent<TransformComponent>(foe).Coordinates);
+            Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(foe, sword, checkActionBlocker: false));
+            Assert.That(maneuvers.TryManeuver(hero, foe), Is.EqualTo(CFManeuver.Disarm));
+            Assert.That(pool.MapAttacks, Is.EqualTo(4), "A Disarm counts.");
+
+            // What each takes, from the stage it starts at.
+            pool.MapAttacks = 0;
+            Assert.Multiple(() =>
+            {
+                Assert.That(pools.TakeAttackMap(hero, CFAttackMap.Count), Is.Zero, "The first attack has no penalty.");
+                Assert.That(pools.TakeAttackMap(hero, CFAttackMap.Count), Is.EqualTo(-5), "A maneuver is never agile.");
+                Assert.That(pool.MapAttacks, Is.EqualTo(2));
+                Assert.That(pools.TakeAttackMap(hero, CFAttackMap.WithStrike), Is.EqualTo(-5), "Slam Down's Trip takes its Strike's penalty...");
+                Assert.That(pool.MapAttacks, Is.EqualTo(3), "...and still counts.");
+                Assert.That(pools.TakeAttackMap(hero, CFAttackMap.AfterStrike), Is.EqualTo(-10), "A monster's Knockdown takes its Strike's...");
+                Assert.That(pool.MapAttacks, Is.EqualTo(3), "...and does not count.");
+                Assert.That(pools.TakeAttackMap(hero, CFAttackMap.None), Is.Zero, "A tactic's Shove takes none.");
+                Assert.That(pool.MapAttacks, Is.EqualTo(3));
+            });
+        });
+    }
+
     /// <summary>
     /// Attack, then a cantrip with no attack roll, then one action back: the cantrip leaves MAP alone,
     /// and the action regained takes its stage off.

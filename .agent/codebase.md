@@ -253,7 +253,7 @@ Rangers, Thaumaturges, and Investigators mark with the stock point gesture, thro
 
 ## Known gaps in maneuvers
 
-- Shove, Disarm, Grapple, and Escape do not count toward MAP.
+- Escape does not count toward MAP. Shove, Trip, Disarm, Grapple and Reposition do since 12 December 2026: `map` on `CFConditionSystem.RollSkill` (`CFAttackMap`). A maneuver is never agile, and a Commander's tactic takes no MAP.
 - Shove's optional Stride after the target is not automatic. The player walks after them.
 - PF2e lets you drop a shove or disarm weapon on a critical failure to take a plain failure instead. The critical failure always applies here.
 - Disarm's −2 applies to all the target's attacks, not only those with that item.
