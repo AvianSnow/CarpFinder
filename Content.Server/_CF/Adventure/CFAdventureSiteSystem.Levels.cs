@@ -196,17 +196,24 @@ public sealed partial class CFAdventureSiteSystem
         int partySize,
         IReadOnlyList<EntProtoId>? fallback = null)
     {
-        if (!taken.TryGetValue(depth, out var used))
-            taken[depth] = used = new HashSet<Vector2i>(level.Occupied);
-
-        used.Add(spot);
-        var coordinates = _maps.GridTileToLocal(grid, grid.Comp, spot);
-
         // A room's own pool may hold nothing near the party's level (rats for a party of level 5): the encounter was
         // moved there, never added, so it is then made from the site's pool rather than lost.
         var plan = PlanEncounter(pool, threat, partyLevel, partySize);
         if (plan.Count == 0 && fallback != null && !ReferenceEquals(fallback, pool))
             plan = PlanEncounter(fallback, threat, partyLevel, partySize);
+
+        // No monster, no treasure: a crate guarded by nothing is not this encounter's.
+        if (plan.Count == 0)
+        {
+            Log.Warning($"Site {site.ID}: no creature fits a {threat} encounter for a party of level {partyLevel} on level {depth}; it is left out.");
+            return;
+        }
+
+        if (!taken.TryGetValue(depth, out var used))
+            taken[depth] = used = new HashSet<Vector2i>(level.Occupied);
+
+        used.Add(spot);
+        var coordinates = _maps.GridTileToLocal(grid, grid.Comp, spot);
 
         foreach (var creature in plan)
         {

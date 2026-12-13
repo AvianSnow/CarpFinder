@@ -532,6 +532,8 @@
 - type: siteRoom
   id: Pantry
   minSize: 2
+  # Its stores (S) are cabinets, crates and barrels, not the Default legend's bookshelves.
+  layoutLegend: Pantry
   layouts:
   - [ "S.S", "...", "S.S" ]
   items:

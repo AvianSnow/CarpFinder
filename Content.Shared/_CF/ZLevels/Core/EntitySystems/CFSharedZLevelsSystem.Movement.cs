@@ -183,6 +183,14 @@ public abstract partial class CFSharedZLevelsSystem
                 return -floor; // tile ground has groundY == 0 -> -floor
         }
 
+        // CarpFinder: a planet's ground (a map with a biome) empties tiles of its own, wherever a chunk far from
+        // players is unloaded. Once a village links a basement level under the whole planet, every such tile would
+        // drop what stands on it into that level's void. On a planet, then, an empty tile is only a way down where the
+        // level below has floor or a stair right under it, as a basement's stair hole has; elsewhere the body stands
+        // at this level's height, as it did before there was a level below.
+        if (_biomeQuery.HasComp(xform.MapUid))
+            return 0;
+
         return -maxFloors;
     }
 

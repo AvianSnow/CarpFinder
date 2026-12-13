@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.Actions;
 using Content.Shared.CCVar;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
 using JetBrains.Annotations;
 using Robust.Shared.Configuration;
@@ -42,6 +43,9 @@ public abstract partial class CFSharedZLevelsSystem : EntitySystem
     [Dependency] private EntityQuery<CFZActiveComponent> _activeQuery = default!;
     [Dependency] private EntityQuery<CFZMapNetworkComponent> _zNetworkQuery = default!;
     [Dependency] private EntityQuery<CFZLevelHighGroundComponent> _zHighGroundQuery = default!;
+
+    // CarpFinder: a planet's ground, whose empty tiles drop nothing into a level below with no floor there.
+    [Dependency] private EntityQuery<BiomeComponent> _biomeQuery = default!;
 
     /// <summary>
     /// CarpFinder: whether this side steps the body's vertical physics. The server steps every body; the client only
