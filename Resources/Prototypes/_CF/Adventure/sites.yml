@@ -411,6 +411,94 @@
   loot: [ CFLootCommon ]
   art: [ CFLootArtObjects ]
 
+# Goblin Cellars: one ruined farmhouse in three layers, its old cellar under the ground, the house, and its pitched
+# roof on the level above. Goblins have moved into the cellar: all the encounters but one wait down there, made of the
+# cellar's own creatures. A village of a single building, with no square or well.
+- type: adventureSite
+  id: Farmstead
+  generator: !type:CFHousesGenerator
+    size: 30
+    plazaSize: 3
+    sideStreetChance: 0
+    setbackChance: 0
+    maxBuildings: 1
+    buildings:
+    - name: Farmhouse
+      min: 1
+      max: 1
+      minWidth: 9
+      maxWidth: 12
+      minDepth: 9
+      maxDepth: 11
+      rooms: [ LivingRoom, Kitchen, Bedroom ]
+      materials: [ Wood, Stone ]
+      basementChance: 1
+      basement: GoblinCellar
+    materials:
+    - name: Wood
+      wall: CFWallWooden
+      frame: CFWallFrameWooden
+      window: CFWindowWooden
+      brokenWindow: CFWindowWoodenBroken
+      doors: [ CFWoodenDoor ]
+      floors: [ CFFloorOakWoodPlanks, CFFloorRedWoodPlanks ]
+      brokenFloors: [ CFFloorOakWoodPlanksBroken, CFFloorWoodPlanksBurned, CFFloorWoodPlanksBigBurned ]
+      roof: CFRoofWooden
+      stairs: CFZLevelStairsWooden
+      ladder: CFWoodenLadder
+      roofTile: CFRoofRed
+      roofRamp: CFZLevelStairsRoofRed
+      roofRampCorner: CFZLevelStairsRoofRedCorner
+      roofRampInnerCorner: CFZLevelStairsRoofRedCornerInner
+    - name: Stone
+      wall: CFWallStonebrickOld
+      frame: CFWallFrameStonebrick
+      window: CFWindowStoneBrick
+      brokenWindow: CFWindowStoneBrickBroken
+      doors: [ CFWoodenDoor ]
+      floors: [ CFFloorStonebricks, CFFloorOakWoodPlanks ]
+      brokenFloors: [ CFFloorStonebricksSmallCarved1, CFFloorOakWoodPlanksBroken ]
+      roof: CFRoofStone
+      stairs: CFZLevelStairsStone
+      ladder: CFWoodenLadder
+      roofTile: CFRoofBlue
+      roofRamp: CFZLevelStairsRoofBlue
+      roofRampCorner: CFZLevelStairsRoofBlueCorner
+      roofRampInnerCorner: CFZLevelStairsRoofBlueCornerInner
+    basementMaterial:
+      name: Cellar
+      wall: CFWallStonebrickOld
+      floors: [ CFFloorStonebricks, CFFloorDirt ]
+      stairs: CFZLevelStairsStone
+      ladder: CFWoodenLadder
+    basementEncounters: 3
+    # A ruin: more of it fallen than a village's houses.
+    windowChance: 0.2
+    brokenWindowChance: 0.9
+    gapChance: 0.12
+    frameChance: 0.15
+    missingDoorChance: 0.6
+    brokenFloorChance: 0.35
+    roofHoleChance: 0.3
+    rubbleChance: 0.08
+    rubble: [ CFStoneBlock1, CFWoodenPlanks1, CFDirtBlock1, CFBaseBoneRemains ]
+    yard:
+    - chance: 0.03
+      entities: [ CFFloraTreeDead, CFFloraTreeDeadSmall, CFFloraTreeGreen ]
+    - chance: 0.06
+      solid: false
+      entities: [ CFHighBush ]
+  wall: CFWallWooden
+  decals: Village
+  encounters:
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures: [ Goblins ]
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+
 # A forest: thickets and open woods, clearings where things camp or lair, and earth ridges winding across with a
 # cliff on their south side and ways over (CFForestGenerator). Encounters wait in the clearings, the core in the
 # deepest, and a dirt trail winds from the road's end to it like a small maze. Forest is the green woods; SnowForest
