@@ -502,7 +502,13 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
                 break;
             case CFCaveGenerator cave:
+                // Stock's dungeon job lets the grid split when it is done. An anchored level grid must not: its pieces
+                // would drift off as grids of their own, and each split deletes chunks the clients have not heard of yet.
+                var couldSplit = grid.Comp.CanSplit;
                 var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(cave.Layout), grid, grid.Comp, position, seed);
+                if (!TerminatingOrDeleted(grid))
+                    grid.Comp.CanSplit = couldSplit;
+
                 var blob = new HashSet<Vector2i>();
                 foreach (var dungeon in dungeons)
                 {

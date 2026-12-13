@@ -740,4 +740,73 @@ public sealed class CFPlanetBelowTest : GameTest
             });
         });
     }
+
+    [Test]
+    public async Task ACaveGoesOneFloorDownUnderAMouth()
+    {
+        var (_, planet) = await MakePlanet(16, comp =>
+        {
+            comp.LoadMargin = 0;
+            comp.SiteChance = 1f;
+            comp.Sites.Add(new CFPlanetSiteChance
+            {
+                Site = "Cave", Descends = true, Floors = 1, Halls = new() { CFDescentHall.CaveMouth },
+            });
+            comp.Terrain.HillThreshold = 2f;
+            comp.Terrain.TreeChance = 0f;
+        });
+
+        await Server.WaitPost(() => Planets.Queue(planet, new Vector2(300.5f, 10.5f)));
+        await Built(planet);
+
+        EntityUid climber = default;
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            Assert.That(planet.Comp.Descents, Has.Count.EqualTo(1), "The cave went under the ground.");
+            var descent = planet.Comp.Descents[0];
+            Assert.That(descent.Floors, Has.Count.EqualTo(1), "One floor down.");
+
+            var surface = planet.Comp.SurfaceMap!.Value;
+            var grid = SEntMan.GetComponent<MapGridComponent>(surface);
+            var hall = CFPlanetDescent.Hall(descent.Entry, CFDescentHall.CaveMouth);
+            Assert.Multiple(() =>
+            {
+                foreach (var wall in hall.Walls)
+                {
+                    var anchored = maps.GetAnchoredEntities(surface, grid, wall);
+                    var ids = new List<string>();
+                    while (anchored.MoveNext(out var uid))
+                        ids.Add(SEntMan.GetComponent<MetaDataComponent>(uid.Value).EntityPrototype?.ID ?? "");
+                    Assert.That(ids, Does.Contain("CFWallDirt"), $"The mouth is earth at {wall}.");
+                }
+
+                var door = maps.GetAnchoredEntities(surface, grid, hall.Door);
+                Assert.That(door.MoveNext(out _), Is.False, "The way into the mouth is open.");
+                Assert.That(HasGround(planet, hall.Door), "And has ground.");
+                foreach (var open in descent.Entry.Opening)
+                {
+                    Assert.That(HasGround(planet, open), Is.False, $"The surface is open at {open}.");
+                }
+
+                Assert.That(SEntMan.System<EntityLookupSystem>()
+                    .GetLocalEntitiesIntersecting(surface, descent.Entry.Tile, 0f, LookupFlags.All)
+                    .Any(uid => SEntMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == "CFStairOutline"),
+                    "A rail stands round the opening.");
+            });
+
+            var floor = descent.Floors[0];
+            var floorGrid = SEntMan.GetComponent<MapGridComponent>(floor);
+            var at = maps.GridTileToLocal(floor, floorGrid, descent.Entry.Tile)
+                .Offset(new Vector2(descent.Entry.Climb.X, descent.Entry.Climb.Y) * 0.45f);
+            climber = SEntMan.SpawnAtPosition("CFPlanetTestFaller", at);
+            SEntMan.System<SharedPhysicsSystem>().WakeBody(climber);
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<TransformComponent>(climber).MapUid, Is.EqualTo(planet.Comp.SurfaceMap),
+                "The stair carries a walker up out of the cave."));
+    }
 }

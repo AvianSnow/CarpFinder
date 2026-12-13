@@ -29,18 +29,24 @@ public sealed partial class CFPlanetBelowSystem
     }
 
     /// <summary>
-    /// Builds a site that goes down: each floor, then the stairs, from the bottom of the first floor up. Returns the
-    /// surface building's box as the site's, for the ground to keep clear, or null when not even the first floor and
-    /// its way up could be built. A floor below the last stair that fitted is thrown away.
+    /// Builds a site that goes down: up to <paramref name="floors"/> floors on the levels under the surface, each the
+    /// site built again a level harder, then the stairs between them, then <paramref name="hall"/> on the surface over
+    /// the first. A floor below the last stair that fitted is thrown away. Null when not even the first floor and its
+    /// way up could be built, with nothing left behind.
     /// </summary>
-    private async Task<CFSiteLayout?> BuildDescent(
-        CFPlanetBelowComponent comp,
-        CFPlanetRegionJob job,
+    public async Task<CFDescentResult?> BuildDescent(
+        Entity<CFPlanetBelowComponent> ent,
+        Vector2i region,
+        int level,
+        int seed,
         CFAdventureSitePrototype site,
-        Vector2i middle)
+        Vector2i middle,
+        CFDescentHall hall,
+        int floors)
     {
-        var floors = new List<Entity<MapGridComponent>>();
-        for (var i = 0; i < comp.DeepMaps.Count; i++)
+        var comp = ent.Comp;
+        var built = new List<(Entity<MapGridComponent> Grid, Vector2i Deepest)>();
+        for (var i = 0; i < Math.Min(floors, comp.DeepMaps.Count); i++)
         {
             var map = comp.DeepMaps[i];
             if (TerminatingOrDeleted(map))
@@ -49,69 +55,91 @@ public sealed partial class CFPlanetBelowSystem
             var grid = LevelGrid(map);
             var gridComp = Comp<MapGridComponent>(grid);
             var layout = await _sites.GenerateOn(site, (grid, gridComp), middle, null,
-                CFPlanetDescent.FloorLevel(job.Level, i), CFEncounterRules.BaseParty, job.Seed + 7919 * (i + 1));
+                CFPlanetDescent.FloorLevel(level, i), CFEncounterRules.BaseParty, seed + 7919 * (i + 1));
 
             if (TerminatingOrDeleted(grid) || TerminatingOrDeleted(map))
                 break;
 
-            if (layout == null)
+            if (layout is not { } laid)
             {
                 QueueDel(grid);
                 break;
             }
 
             _sites.DigOut(map, (grid, gridComp));
-            floors.Add((grid, gridComp));
+            built.Add(((grid, gridComp), laid.Deepest));
         }
 
-        if (floors.Count == 0)
-            return null;
-
-        var free = floors.Select(Free).ToList();
-        if (CFPlanetDescent.FindEntry(free[0], middle) is not { } entry)
+        if (built.Count == 0 || comp.SurfaceMap is not { } surfaceMap || !TryComp(surfaceMap, out MapGridComponent? surfaceGrid))
         {
-            Log.Warning($"The crypt in region {job.Region} of the planet below has no room for its way up.");
-            foreach (var floor in floors)
+            foreach (var (grid, _) in built)
             {
-                QueueDel(floor);
+                QueueDel(grid);
             }
 
             return null;
         }
 
-        SetStair(comp, floors[0], free[0], entry);
-        var built = new CFPlanetDescentBuilt { Region = job.Region, Entry = entry };
-        built.Floors.Add(floors[0]);
+        var free = built.Select(b => Free(b.Grid)).ToList();
+        if (CFPlanetDescent.FindEntry(free[0], middle) is not { } entry)
+        {
+            Log.Warning($"The {site.ID} in region {region} of the planet below has no room for its way up.");
+            foreach (var (grid, _) in built)
+            {
+                QueueDel(grid);
+            }
+
+            return null;
+        }
+
+        SetStair(comp, built[0].Grid, free[0], entry);
+        var record = new CFPlanetDescentBuilt { Region = region, Entry = entry };
+        record.Floors.Add(built[0].Grid);
 
         var from = entry.Tile;
-        for (var i = 1; i < floors.Count; i++)
+        var kept = 1;
+        for (var i = 1; i < built.Count; i++)
         {
             if (CFPlanetDescent.FindStair(free[i - 1], free[i], from) is not { } stair)
             {
-                Log.Warning($"Floor {i + 1} of the crypt in region {job.Region} of the planet below has no stair up, so it and those under it are left out.");
-                for (var j = i; j < floors.Count; j++)
+                Log.Warning($"Floor {i + 1} of the {site.ID} in region {region} of the planet below has no stair up, so it and those under it are left out.");
+                for (var j = i; j < built.Count; j++)
                 {
-                    QueueDel(floors[j]);
+                    QueueDel(built[j].Grid);
                 }
 
                 break;
             }
 
-            SetStair(comp, floors[i], free[i], stair);
-            Open(floors[i - 1], stair);
-            Place(comp.DescentRail, floors[i - 1], stair.Tile, false, stair.Rotation);
+            SetStair(comp, built[i].Grid, free[i], stair);
+            Open(built[i - 1].Grid, stair);
+            Place(comp.DescentRail, built[i - 1].Grid, stair.Tile, false, stair.Rotation);
             from = stair.Tile;
-            built.Stairs.Add(stair);
-            built.Floors.Add(floors[i]);
+            record.Stairs.Add(stair);
+            record.Floors.Add(built[i].Grid);
+            kept++;
         }
 
-        comp.Descents.Add(built);
+        comp.Descents.Add(record);
 
-        job.Entry = entry;
-        job.Hall = CFPlanetDescent.Hall(entry, job.HallKind);
-        return new CFSiteLayout(entry.Arrival, from, job.Hall.Bounds)
+        // The way down stays open: the ground's tiles are never laid over it.
+        var plan = CFPlanetDescent.Hall(entry, hall);
+        comp.Holes.UnionWith(entry.Opening);
+        SetHall(comp, (surfaceMap, surfaceGrid), hall, plan, entry);
+
+        var deepest = built[kept - 1];
+        return new CFDescentResult(entry, plan, deepest.Grid, deepest.Deepest, kept);
+    }
+
+    /// <summary>A built descent as a site's layout: the building's box is what the ground keeps clear.</summary>
+    private static async Task<CFSiteLayout?> DescentLayout(Task<CFDescentResult?> building)
+    {
+        if (await building is not { } result)
+            return null;
+
+        return new CFSiteLayout(result.Entry.Arrival, result.Deepest, result.Hall.Bounds)
         {
-            Areas = new List<Box2i> { job.Hall.Bounds },
+            Areas = new List<Box2i> { result.Hall.Bounds },
         };
     }
 
@@ -172,9 +200,13 @@ public sealed partial class CFPlanetBelowSystem
     private void SetHall(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, CFDescentHall kind,
         CFDescentHallPlan hall, CFDescentStair entry)
     {
-        var temple = kind == CFDescentHall.Temple;
-        var floor = new Tile(_tiles[temple ? comp.TempleFloor : comp.HallFloor].TileId);
-        var wall = temple ? comp.TempleWall : comp.HallWall;
+        var (floorId, wall) = kind switch
+        {
+            CFDescentHall.Temple => (comp.TempleFloor, comp.TempleWall),
+            CFDescentHall.CaveMouth => (comp.CaveFloor, comp.CaveWall),
+            _ => (comp.HallFloor, comp.HallWall),
+        };
+        var floor = new Tile(_tiles[floorId].TileId);
 
         for (var x = hall.Bounds.Left; x < hall.Bounds.Right; x++)
         {
@@ -192,8 +224,17 @@ public sealed partial class CFPlanetBelowSystem
             Place(wall, surface, tile, false);
         }
 
-        Place(comp.HallDoor, surface, hall.Door, false, entry.Rotation);
+        // A cave's mouth is only a way in, with no door.
+        if (kind != CFDescentHall.CaveMouth)
+            Place(comp.HallDoor, surface, hall.Door, false, entry.Rotation);
+
         Open(surface, entry);
         Place(comp.DescentRail, surface, entry.Tile, false, entry.Rotation);
     }
 }
+
+/// <summary>
+/// A site built under the planet: the stair up from its first floor, the building over it, and the deepest floor kept,
+/// with the site's deepest point on it, where the dungeon core goes.
+/// </summary>
+public sealed record CFDescentResult(CFDescentStair Entry, CFDescentHallPlan Hall, EntityUid DeepestGrid, Vector2i Deepest, int Floors);

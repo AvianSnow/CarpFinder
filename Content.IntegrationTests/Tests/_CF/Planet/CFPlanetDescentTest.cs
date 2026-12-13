@@ -71,7 +71,7 @@ public sealed class CFPlanetDescentTest
     [Test]
     public void TheBuildingWallsTheWayDownInWithTheDoorPastTheArrival()
     {
-        foreach (var kind in new[] { CFDescentHall.Mausoleum, CFDescentHall.Chapel, CFDescentHall.Temple })
+        foreach (var kind in new[] { CFDescentHall.Mausoleum, CFDescentHall.Chapel, CFDescentHall.Temple, CFDescentHall.CaveMouth })
         {
             foreach (var way in Ways)
             {
@@ -111,10 +111,10 @@ public sealed class CFPlanetDescentTest
             }
         }
 
-        var widths = new[] { CFDescentHall.Mausoleum, CFDescentHall.Chapel, CFDescentHall.Temple }
+        var widths = new[] { CFDescentHall.Mausoleum, CFDescentHall.Chapel, CFDescentHall.Temple, CFDescentHall.CaveMouth }
             .Select(kind => CFPlanetDescent.Hall(new CFDescentStair(Vector2i.Zero, new Vector2i(0, 1)), kind).Bounds.Width)
             .ToArray();
-        Assert.That(widths, Is.EqualTo(new[] { 5, 7, 9 }), "3, 5 and 7 tiles inside, and the walls.");
+        Assert.That(widths, Is.EqualTo(new[] { 5, 7, 9, 5 }), "3, 5, 7 and 3 tiles inside, and the walls.");
     }
 
     [Test]

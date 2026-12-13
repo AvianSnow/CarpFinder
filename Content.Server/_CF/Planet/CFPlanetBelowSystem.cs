@@ -269,7 +269,10 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             job.Site = site.Site;
             job.Descends = site.Descends && site.Halls.Count > 0 && comp.DeepMaps.Count > 0;
             if (job.Descends)
+            {
                 job.HallKind = site.Halls[random.Next(site.Halls.Count)];
+                job.Floors = site.Floors;
+            }
             break;
         }
 
@@ -297,7 +300,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             }
 
             if (comp.Queue.Count > 0)
-                Work(comp, (surface, grid));
+                Work((uid, comp), (surface, grid));
         }
     }
 
@@ -318,8 +321,9 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
     }
 
     /// <summary>The next step of the first region in the queue: its site, then one chunk of its ground.</summary>
-    private void Work(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface)
+    private void Work(Entity<CFPlanetBelowComponent> ent, Entity<MapGridComponent> surface)
     {
+        var (uid, comp) = ent;
         var job = comp.Queue[0];
         var box = BoxOf(comp, job.Region);
 
@@ -328,7 +332,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             var site = _prototypes.Index(siteId);
             var middle = (box.BottomLeft + box.TopRight) / 2;
             job.Building = job.Descends
-                ? BuildDescent(comp, job, site, middle)
+                ? DescentLayout(BuildDescent((uid, comp), job.Region, job.Level, job.Seed, site, middle, job.HallKind, job.Floors))
                 : _sites.GenerateOn(site, surface, middle, comp.Centre, Math.Max(1, job.Level),
                     CFEncounterRules.BaseParty, job.Seed);
         }
@@ -376,13 +380,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         Grow(comp, surface, laid, tile => job.Plan.Reserved.Contains(tile) || Kept(job.Keep, tile));
 
         if (job.NextChunk >= perSide * perSide)
-        {
-            // The ground is all laid, so nothing lays grass over the way down any more.
-            if (job.Hall is { } hall && job.Entry is { } entry)
-                SetHall(comp, surface, job.HallKind, hall, entry);
-
             comp.Queue.RemoveAt(0);
-        }
     }
 
     /// <summary>Lays the template's ground on every empty tile of the box, and returns what it laid.</summary>
@@ -395,8 +393,11 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             for (var y = box.Bottom; y < box.Top; y++)
             {
                 var index = new Vector2i(x, y);
-                if (_maps.TryGetTileRef(grid, grid.Comp, index, out var existing) && !existing.Tile.IsEmpty)
+                if (_maps.TryGetTileRef(grid, grid.Comp, index, out var existing) && !existing.Tile.IsEmpty ||
+                    comp.Holes.Contains(index))
+                {
                     continue;
+                }
 
                 if (_biome.TryGetTile(index, layers, comp.Seed, (Entity<MapGridComponent>?) null, out var tile))
                     tiles.Add((index, tile.Value));

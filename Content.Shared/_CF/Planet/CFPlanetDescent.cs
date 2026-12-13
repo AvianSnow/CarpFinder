@@ -14,6 +14,9 @@ public enum CFDescentHall : byte
 
     /// <summary>7 tiles inside, in marble.</summary>
     Temple,
+
+    /// <summary>A cave's way in: a knoll of earth, 3 tiles inside, with no door.</summary>
+    CaveMouth,
 }
 
 /// <summary>
@@ -127,7 +130,7 @@ public static class CFPlanetDescent
     {
         var (half, length) = kind switch
         {
-            CFDescentHall.Mausoleum => (1, 4),
+            CFDescentHall.Mausoleum or CFDescentHall.CaveMouth => (1, 4),
             CFDescentHall.Chapel => (2, 5),
             _ => (3, 6),
         };

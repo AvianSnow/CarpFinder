@@ -124,6 +124,10 @@ public sealed partial class CFPlanetBelowComponent : Component
     [DataField]
     public EntProtoId HallDoor = "CFIronDoor";
 
+    /// <summary>The walls of a cave's mouth. Its floor is <see cref="CaveFloor"/>.</summary>
+    [DataField]
+    public EntProtoId CaveWall = "CFWallDirt";
+
     /// <summary>The round's seed.</summary>
     [ViewVariables]
     public int Seed;
@@ -152,6 +156,10 @@ public sealed partial class CFPlanetBelowComponent : Component
     /// <summary>Every crypt and dungeon built under the surface, for admins and tests.</summary>
     [ViewVariables]
     public List<CFPlanetDescentBuilt> Descents = new();
+
+    /// <summary>Surface tiles left open on purpose, over the stairs down: the ground is never laid on them.</summary>
+    [ViewVariables]
+    public HashSet<Vector2i> Holes = new();
 
     /// <summary>Every region begun, built or being built.</summary>
     [ViewVariables]
@@ -182,6 +190,10 @@ public sealed partial class CFPlanetSiteChance
     [DataField]
     public bool Descends;
 
+    /// <summary>How many floors down it goes, one on each level under the surface, as many as there are.</summary>
+    [DataField]
+    public int Floors = 3;
+
     /// <summary>The buildings the way down may stand in, one picked at random.</summary>
     [DataField]
     public List<CFDescentHall> Halls = new() { CFDescentHall.Mausoleum, CFDescentHall.Chapel, CFDescentHall.Temple };
@@ -201,11 +213,7 @@ public sealed class CFPlanetRegionJob
 
     public CFDescentHall HallKind;
 
-    /// <summary>The surface building over a site that goes down, set on the surface when the region's ground is laid.</summary>
-    public CFDescentHallPlan? Hall;
-
-    /// <summary>The stair from the first floor up to the surface, under <see cref="Hall"/>.</summary>
-    public CFDescentStair? Entry;
+    public int Floors;
 
     /// <summary>Tiles the ground leaves alone: the site's, and the landing field.</summary>
     public List<Box2i> Keep = new();
