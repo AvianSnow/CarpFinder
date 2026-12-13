@@ -522,6 +522,93 @@ public sealed class CFAirshipVoyageTest : GameTest
     }
 
     /// <summary>
+    /// What used to happen: stock sets a ship down as a static body when it jumps onto a planet, and a climb never
+    /// changed that, so a ship that rose a level above a planet could not be steered there.
+    /// </summary>
+    [Test]
+    public async Task AboveAPlanetTheShipCanBeSteered()
+    {
+        await QuickJumps();
+        var (navigator, airship, _) = await LoadAirship();
+        var planet = await LandWithALevelAbove(navigator, airship);
+
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(airship).BodyType,
+                Is.EqualTo(Robust.Shared.Physics.BodyType.Static), "Stock sets the ship down on the planet."));
+
+        await Server.WaitAssertion(() =>
+        {
+            var began = SEntMan.System<CFAirshipHelmSystem>().TryBegin(navigator, null, true, out var refusal);
+            Assert.That(began, $"The helm takes it up off the planet. Refusal: {refusal ?? "none given"}");
+        });
+        await Pair.RunSeconds(4);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(airship).MapUid, Is.Not.EqualTo(planet),
+                "The ship rose a level.");
+            Assert.That(SEntMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(airship).BodyType,
+                Is.EqualTo(Robust.Shared.Physics.BodyType.Dynamic), "Above the planet the ship flies again.");
+        });
+    }
+
+    /// <summary>
+    /// What used to happen: the planet's ground is the map's own grid, which counted as floor in the way, so a ship
+    /// that rose off a planet could never sink back onto it.
+    /// </summary>
+    [Test]
+    public async Task AShipSinksBackOntoThePlanetAndLands()
+    {
+        await QuickJumps();
+        var (navigator, airship, _) = await LoadAirship();
+        var planet = await LandWithALevelAbove(navigator, airship);
+
+        await Server.WaitPost(() => Assert.That(
+            SEntMan.System<CFAirshipHelmSystem>().TryBegin(navigator, null, true, out _), "The ship rises."));
+        await Pair.RunSeconds(4);
+
+        await Server.WaitAssertion(() =>
+        {
+            var began = SEntMan.System<CFAirshipHelmSystem>().TryBegin(navigator, null, false, out var refusal);
+            Assert.That(began, $"The helm takes it back down onto the planet. Refusal: {refusal ?? "none given"}");
+        });
+        await Pair.RunSeconds(4);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(airship).MapUid, Is.EqualTo(planet),
+                "The ship is back on the planet.");
+            Assert.That(SEntMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(airship).BodyType,
+                Is.EqualTo(Robust.Shared.Physics.BodyType.Static), "It is set down on the ground, as after a jump.");
+        });
+    }
+
+    /// <summary>Sails to a planet, waits out the jump's cooldown, and makes sure there is a level above it.</summary>
+    private async Task<EntityUid> LandWithALevelAbove(EntityUid navigator, EntityUid airship)
+    {
+        await Server.WaitPost(() => Pick(navigator, "MeadowWarren"));
+        await WaitFor(navigator, CFVoyage.Landed);
+        await TickUntil(() => !SEntMan.HasComponent<FTLComponent>(airship), 600);
+
+        var planet = EntityUid.Invalid;
+        await Server.WaitPost(() =>
+        {
+            planet = SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator).Planet!.Value;
+            var levels = SEntMan.System<Content.Server.CF.ZLevels.Core.CFZLevelsSystem>();
+            if (levels.TryMapOffset(planet, 1, out _))
+                return;
+
+            var above = SEntMan.System<SharedMapSystem>().CreateMap(out _);
+            SEntMan.System<CFOutdoorsSystem>().ApplySkyWorld(above);
+            var network = levels.CreateMapNetwork();
+            Assert.That(levels.TryAddMapsIntoNetwork(network, new Dictionary<EntityUid, int> { [planet] = 0, [above] = 1 }),
+                "The planet gets a level above it.");
+        });
+
+        return planet;
+    }
+
+    /// <summary>
     /// What used to happen: the map a ship crosses during a jump had no air, the open deck leaked into it, and the
     /// crew suffocated on the way.
     /// </summary>

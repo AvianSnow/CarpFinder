@@ -7,6 +7,7 @@ using Content.Server.Parallax;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.ZLevels;
 using Content.Shared.Light.Components;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Maps;
 using Robust.Shared.EntitySerialization;
@@ -219,6 +220,29 @@ public sealed partial class CFPlanetSystem : EntitySystem
         foreach (var uid in crushed)
         {
             QueueDel(uid);
+        }
+    }
+
+    /// <summary>
+    /// Keeps a planet's biome from growing trees, rocks and plants inside a ship that has come down on its ground: each
+    /// tile under the hull is reserved, as the landing pad is. Nothing already standing there is touched.
+    /// </summary>
+    public void ReserveUnder(EntityUid airship, EntityUid map)
+    {
+        if (!TryComp(map, out MapGridComponent? ground) || !HasComp<BiomeComponent>(map) ||
+            !TryComp(airship, out MapGridComponent? hull))
+        {
+            return;
+        }
+
+        var matrix = _transform.GetWorldMatrix(airship);
+        var tiles = _maps.GetAllTiles(airship, hull);
+        var reserved = new List<(Vector2i, Tile)>();
+        while (tiles.MoveNext(out var tile))
+        {
+            var centre = Vector2.Transform(new Vector2(tile!.Value.GridIndices.X + 0.5f, tile.Value.GridIndices.Y + 0.5f), matrix);
+            reserved.Clear();
+            _biome.ReserveTiles(map, Box2.CenteredAround(centre, new Vector2(0.5f)), reserved, mapGrid: ground);
         }
     }
 
