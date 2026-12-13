@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
@@ -141,6 +142,69 @@ public sealed class CFVoyageWorldTest : GameTest
             Assert.That(Grids(roofLevel).Any(g => !world.Comp.LevelGrids.Contains(g.Owner) &&
                                                   SEntMan.System<SharedMapSystem>().GetAllTiles(g, g.Comp).MoveNext(out _)),
                 "Its roof is on the level above the ground.");
+        });
+    }
+
+    /// <summary>
+    /// The ground laid round a site before it is built is grown like the rest: plants and rocks stand round a crypt's
+    /// building, not a bare square of grass.
+    /// </summary>
+    [Test]
+    public async Task TheGroundRoundASiteIsGrown()
+    {
+        var (_, world) = await Voyage(Barrow, 101);
+        await Server.WaitAssertion(() =>
+        {
+            var middle = world.Comp.Descents[0].Entry.Tile;
+            var surface = world.Comp.SurfaceMap!.Value;
+            var grid = SEntMan.GetComponent<MapGridComponent>(surface);
+            var maps = SEntMan.System<SharedMapSystem>();
+            var near = 0;
+            var query = SEntMan.AllEntityQueryEnumerator<CFPlanetFloraComponent, MetaDataComponent, TransformComponent>();
+            while (query.MoveNext(out _, out _, out var meta, out var xform))
+            {
+                if (xform.MapUid != surface || (meta.EntityPrototype?.ID ?? "").StartsWith("CFWall"))
+                    continue;
+
+                var tile = maps.CoordinatesToTile(surface, grid, xform.Coordinates);
+                if (Math.Abs(tile.X - middle.X) <= 40 && Math.Abs(tile.Y - middle.Y) <= 40 &&
+                    !world.Comp.Keep.Any(k => k.Contains(tile)))
+                {
+                    near++;
+                }
+            }
+
+            Assert.That(near, Is.GreaterThan(10), "Plants and rocks grow round the crypt's building.");
+        });
+    }
+
+    /// <summary>
+    /// The ground laid round the farmstead once its region is built must leave the opening over the cellar's stair open:
+    /// it is the only way down to the goblins.
+    /// </summary>
+    [Test]
+    public async Task TheCellarStairStaysOpenUnderTheGround()
+    {
+        var (_, world) = await Voyage(Cellars, 102);
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var surface = world.Comp.SurfaceMap!.Value;
+            var ground = SEntMan.GetComponent<MapGridComponent>(surface);
+            var stairs = new List<Vector2i>();
+            foreach (var cellar in Grids(Level(world, -6)).Where(g => g.Owner != world.Comp.DeepMaps[0]))
+            {
+                var tiles = maps.GetAllTiles(cellar, cellar.Comp);
+                while (tiles.MoveNext(out var tile))
+                {
+                    if (Anchored(cellar, tile.Value.GridIndices).Any(id => id.Contains("Stairs")))
+                        stairs.Add(tile.Value.GridIndices);
+                }
+            }
+
+            Assert.That(stairs, Is.Not.Empty, "The cellar has a stair up.");
+            Assert.That(stairs.Where(t => maps.GetTileRef(surface, ground, t).Tile.IsEmpty), Is.Not.Empty,
+                "The ground over the cellar's stair is open.");
         });
     }
 

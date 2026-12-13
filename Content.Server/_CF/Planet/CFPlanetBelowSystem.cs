@@ -376,6 +376,10 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
 #pragma warning restore RA0004
             if (built is { } layout)
             {
+                // The site's own openings, over a cellar's stair: the ground laid round it must leave them open.
+                if (layout.Holes is { } holes)
+                    comp.Holes.UnionWith(holes);
+
                 foreach (var area in layout.Areas ?? new List<Box2i> { layout.Bounds })
                 {
                     job.Keep.Add(new Box2i(area.BottomLeft - new Vector2i(SiteMargin, SiteMargin),
@@ -402,11 +406,32 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         var origin = box.BottomLeft + new Vector2i(chunk % perSide, chunk / perSide) * ChunkSize;
         var chunkBox = new Box2i(origin, origin + new Vector2i(ChunkSize, ChunkSize));
         var laid = LayTiles(comp, surface, chunkBox);
+        if (comp.Unsown.Count > 0)
+            Sow(comp, surface, chunkBox, laid);
+
         Raise(comp, surface, job.Terrain!, job.Plan, chunkBox);
         Grow(comp, surface, laid, tile => job.Plan.Reserved.Contains(tile) || Kept(job.Keep, tile) || comp.KeepTiles.Contains(tile));
 
         if (job.NextChunk >= perSide * perSide)
             comp.Queue.RemoveAt(0);
+    }
+
+    /// <summary>Adds to <paramref name="laid"/> the ground in the box that was laid early and not yet grown.</summary>
+    private void Sow(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, Box2i box,
+        List<(Vector2i Index, Tile Tile)> laid)
+    {
+        for (var x = box.Left; x < box.Right; x++)
+        {
+            for (var y = box.Bottom; y < box.Top; y++)
+            {
+                var index = new Vector2i(x, y);
+                if (comp.Unsown.Remove(index) && _maps.TryGetTileRef(surface, surface.Comp, index, out var tile) &&
+                    !tile.Tile.IsEmpty)
+                {
+                    laid.Add((index, tile.Tile));
+                }
+            }
+        }
     }
 
     /// <summary>Lays the template's ground on every empty tile of the box, and returns what it laid.</summary>

@@ -76,7 +76,10 @@ public sealed partial class CFPlanetBelowSystem
 
         // The site is built on ground, so nothing it leaves open is a hole into the earth.
         var half = VoyageSiteGround / 2;
-        LayTiles(comp, surface, new Box2i(middle - new Vector2i(half, half), middle + new Vector2i(half, half)));
+        foreach (var (index, _) in LayTiles(comp, surface, new Box2i(middle - new Vector2i(half, half), middle + new Vector2i(half, half))))
+        {
+            comp.Unsown.Add(index);
+        }
 
         var site = _prototypes.Index(adventure.Site ?? planet.Site);
         var region = CFPlanetRules.RegionOf(middle - comp.Centre, comp.RegionSize);
@@ -109,6 +112,10 @@ public sealed partial class CFPlanetBelowSystem
                 DeleteVoyage(comp, top);
                 return null;
             }
+
+            // The site's own openings, over a cellar's stair: the ground laid round it must leave them open.
+            if (built.Holes is { } holes)
+                comp.Holes.UnionWith(holes);
 
             if (world.Keep == CFVoyageKeep.Clearings && built.Clear is { } clear)
             {

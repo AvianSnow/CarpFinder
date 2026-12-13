@@ -185,6 +185,12 @@ public sealed partial class CFPlanetBelowComponent : Component
     [ViewVariables]
     public HashSet<Vector2i> Holes = new();
 
+    /// <summary>
+    /// Ground laid before its region was built, round a voyage's site: grown with plants and rocks when its chunk is.
+    /// </summary>
+    [ViewVariables]
+    public HashSet<Vector2i> Unsown = new();
+
     /// <summary>Every region begun, built or being built.</summary>
     [ViewVariables]
     public HashSet<Vector2i> Started = new();

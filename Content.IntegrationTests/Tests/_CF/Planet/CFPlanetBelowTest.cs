@@ -813,7 +813,7 @@ public sealed class CFPlanetBelowTest : GameTest
     [Test]
     public async Task AVillageOnThePlanetHasItsStoreysAndCellars()
     {
-        var (top, planet) = await MakePlanet(17, comp =>
+        var (top, planet) = await MakePlanet(18, comp =>
         {
             comp.LoadMargin = 0;
             comp.SiteChance = 1f;
@@ -871,6 +871,28 @@ public sealed class CFPlanetBelowTest : GameTest
                 Assert.That(HasTiledGrid(planet.Comp.DeepMaps[0], new List<EntityUid>()), "A cellar is dug into the earth below.");
                 Assert.That(newMaps, Is.Empty, "The village made no level of its own.");
             });
+
+            // The ground laid round the village after it is built leaves the openings over its cellars' stairs.
+            var surface = planet.Comp.SurfaceMap!.Value;
+            var ground = SEntMan.GetComponent<MapGridComponent>(surface);
+            var stairs = new List<Vector2i>();
+            var grids = SEntMan.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
+            while (grids.MoveNext(out var uid, out var grid, out var xform))
+            {
+                if (uid == planet.Comp.DeepMaps[0] || xform.MapUid != planet.Comp.DeepMaps[0])
+                    continue;
+
+                var anchored = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+                while (anchored.MoveNext(out _, out var meta, out var at))
+                {
+                    if (at.GridUid == uid && at.Anchored && (meta.EntityPrototype?.ID ?? "").Contains("Stairs"))
+                        stairs.Add(maps.CoordinatesToTile(uid, grid, at.Coordinates));
+                }
+            }
+
+            Assert.That(stairs, Is.Not.Empty, "A cellar has a stair up.");
+            Assert.That(stairs.Where(t => maps.GetTileRef(surface, ground, t).Tile.IsEmpty), Is.Not.Empty,
+                "The ground over a cellar's stair is open.");
         });
     }
 }
