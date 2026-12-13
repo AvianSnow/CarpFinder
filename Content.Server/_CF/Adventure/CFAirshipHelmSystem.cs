@@ -3,6 +3,7 @@ using Content.Server.CF.ZLevels.Core;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Planet;
 using Content.Shared.Physics;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
@@ -259,6 +260,10 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         {
             _shuttles.Disable(ship);
             _planets.ReserveUnder(ship, map);
+
+            // The planet below the castle grows no more once laid, so the hull crushes what grew there instead.
+            if (HasComp<CFPlanetGroundComponent>(map))
+                _planets.ClearLanding(ship, map, floraOnly: true);
         }
         else
         {
@@ -346,7 +351,8 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
 
         // A planet's ground is the map's own grid, and a ship sinks onto it as it lands after a jump: only what
         // stands on it (a wall, a tree, a rock) is in the way.
-        var ground = HasComp<BiomeComponent>(targetMap) && HasComp<MapGridComponent>(targetMap)
+        var ground = (HasComp<BiomeComponent>(targetMap) || HasComp<CFPlanetGroundComponent>(targetMap)) &&
+                     HasComp<MapGridComponent>(targetMap)
             ? targetMap
             : (EntityUid?) null;
 
@@ -377,6 +383,10 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         var anchored = _maps.GetAnchoredEntities(grid, grid.Comp, tile);
         while (anchored.MoveNext(out var uid))
         {
+            // Trees and rocks of the planet below are crushed as the ship sets down (CFPlanetSystem.ClearLanding).
+            if (HasComp<CFPlanetFloraComponent>(uid))
+                continue;
+
             if (TryComp(uid, out PhysicsComponent? body) && body.CanCollide && body.Hard &&
                 (body.CollisionLayer & (int) CollisionGroup.Impassable) != 0)
             {

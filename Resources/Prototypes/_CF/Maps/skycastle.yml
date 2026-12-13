@@ -34,6 +34,18 @@
           mapsAbove:
             - /Maps/_CF/Islands/SkyCastle/SkyCastle1.yml
             - /Maps/_CF/Islands/SkyCastle/SkyCastle2.yml
+        # The planet below: two levels of open sky, then ground laid region by region as players come near, new every
+        # round. A region's level goes by its distance from the spot under the castle. cf.planet_below turns it off.
+        - type: CFPlanetBelow
+          sites:
+            - site: Forest
+              weight: 3
+            - site: Cave
+              weight: 2
+            - site: Houses
+              weight: 2
+            - site: Dungeon
+            - site: Crypt
         # Floating ruins put near the island at round start, from Resources/Maps/_CF/Ruins/ (made with cf_saveruin).
         # Each brings its own monsters (CFRuinMonsterSpawner), and they stay on their ruin: open sky lies between.
         # The castle is the safe harbour, so it has no CFWildSpawner and nothing else that spawns a monster.

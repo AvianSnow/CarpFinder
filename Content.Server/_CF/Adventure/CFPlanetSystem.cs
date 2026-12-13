@@ -5,6 +5,7 @@ using Content.Server.CF.Outdoors;
 using Content.Server.CF.ZLevels.Core;
 using Content.Server.Parallax;
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Planet;
 using Content.Shared.CF.ZLevels;
 using Content.Shared.Light.Components;
 using Content.Shared.Parallax.Biomes;
@@ -184,9 +185,11 @@ public sealed partial class CFPlanetSystem : EntitySystem
 
     /// <summary>
     /// Removes everything anchored to the ground under an airship that has just set down on a map-grid, and one tile
-    /// around it: the hull crushes rocks and plants as it lands. Mobs and loose items are left alone.
+    /// around it: the hull crushes rocks and plants as it lands. Mobs and loose items are left alone. With
+    /// <paramref name="floraOnly"/>, only what the planet below grew (<see cref="CFPlanetFloraComponent"/>) is crushed:
+    /// anything players or a site put there stays.
     /// </summary>
-    public void ClearLanding(EntityUid airship, EntityUid map)
+    public void ClearLanding(EntityUid airship, EntityUid map, bool floraOnly = false)
     {
         if (!TryComp(map, out MapGridComponent? ground) || !TryComp(airship, out MapGridComponent? hull))
             return;
@@ -213,7 +216,8 @@ public sealed partial class CFPlanetSystem : EntitySystem
             var anchored = _maps.GetAnchoredEntities(map, ground, index);
             while (anchored.MoveNext(out var uid))
             {
-                crushed.Add(uid.Value);
+                if (!floraOnly || HasComp<CFPlanetFloraComponent>(uid))
+                    crushed.Add(uid.Value);
             }
         }
 

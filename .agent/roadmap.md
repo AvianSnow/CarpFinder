@@ -593,6 +593,15 @@ Done at the user's request (`CFNewArtTest`), not played yet. The CE wall and win
 - [ ] Not played yet: every repointed wall in a client, the thin door's frame as it opens, and edge fences turned on a map.
 - [ ] Left out: the diagonal stone brick wall (needs diagonal physics), a silver vein (no silver ore item), recipes for anything new, and the old smoothing fences on CE art (the castle is mapped with them). Birch and spruce wall frames now share one frame sheet. Broken windows keep CP14 art. The new pieces are in no generator yet: that is parts 2 to 4 (crypts three floors down, three-layer forests, the endless planet), each to be designed.
 
+### The planet below the Sky Castle, 13 December 2026
+
+Stage 1 built at the user's request (`CFPlanetBelowTest`, `CFPlanetRulesTest`), not played yet. A planet lies three levels under the castle, new every round, laid region by region as players come near, its levels fixed by distance from the spot under the castle (0 to 1 near, 2 to 3, then 4 to 5). Falling off the island lands on it for about 115 damage, and an airship sinks onto it level by level. See "The planet below the Sky Castle" in `adventures.md`; design `docs/superpowers/specs/2026-12-13-planet-below-design.md`.
+
+- [ ] Not played yet: the fall from the island in a real client, an airship sinking through the sky levels, how long a region takes to appear, and how the surface looks from the castle.
+- [ ] Stage 2: raised ground of dirt and stone on depth -2 ringed by cliffs and climbed by the dirt-cliff stairs, and trees of wooden-wall trunks with leaf blocks reaching into -1.
+- [ ] Stage 3: crypts and dungeons three floors down (-4 to -6) under a mausoleum, chapel or temple.
+- [ ] Left out: monsters outside sites, unloading far regions, anything telling players a region's level. The ring borders, site mix and site chance are guesses.
+
 ### Spell visuals
 
 - [ ] The two bombs (`CFBomb`) splash by lookup and draw nothing on the floor. A lingering fill ends if its source is deleted, so a bomb that should leave a zone with a save needs the zone to keep its own check and effects.

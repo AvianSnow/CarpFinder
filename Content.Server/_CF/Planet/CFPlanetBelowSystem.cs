@@ -1,0 +1,382 @@
+using System.Linq;
+using System.Numerics;
+using Content.Server.CF.Adventure;
+using Content.Server.CF.Outdoors;
+using Content.Server.CF.ZLevels.Core;
+using Content.Server.CF.ZLevels.Core.Components;
+using Content.Server.Decals;
+using Content.Server.Station.Events;
+using Content.Server.Station.Systems;
+using Content.Shared.CF;
+using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Planet;
+using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.CF.ZLevels.Void;
+using Content.Shared.Ghost;
+using Content.Shared.Ghost.Components;
+using Content.Shared.Gravity;
+using Content.Shared.Light.Components;
+using Content.Shared.Parallax.Biomes;
+using Robust.Shared.Configuration;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
+using Robust.Shared.Timing;
+
+namespace Content.Server.CF.Planet;
+
+/// <summary>
+/// Builds the planet below a station that has <see cref="CFPlanetBelowComponent"/>: two maps of open sky under the
+/// station's own, then a surface whose ground is laid region by region as players come near, from the tiles, plants,
+/// rocks and decals of a biome template, with no biome on the map. A region away from the station may hold a site,
+/// built flat with its encounters at the region's level, which goes by its distance from the spot under the station.
+/// Built regions stay for the round.
+/// </summary>
+public sealed partial class CFPlanetBelowSystem : EntitySystem
+{
+    /// <summary>The side of a chunk of ground laid in one tick.</summary>
+    public const int ChunkSize = 32;
+
+    /// <summary>Tiles round a site that the ground's plants and rocks keep clear of.</summary>
+    private const int SiteMargin = 2;
+
+    private static readonly TimeSpan ScanEvery = TimeSpan.FromSeconds(1);
+
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedBiomeSystem _biome = default!;
+    [Dependency] private CFAdventureSiteSystem _sites = default!;
+    [Dependency] private CFOutdoorsSystem _outdoors = default!;
+    [Dependency] private CFZLevelsSystem _zLevels = default!;
+    [Dependency] private DecalSystem _decals = default!;
+    [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private ServerStationSystem _station = default!;
+
+    [SubscribeLocalEvent(after: [typeof(CFZLevelsSystem)])]
+    private void OnStationPostInit(Entity<CFPlanetBelowComponent> ent, ref StationPostInitEvent args)
+    {
+        if (!_cfg.GetCVar(CFCVars.PlanetBelow))
+            return;
+
+        if (_station.GetLargestGrid(ent.Owner) is not { } grid || Transform(grid).MapUid is not { } map ||
+            !TryComp(grid, out MapGridComponent? gridComp))
+        {
+            Log.Error($"Station {ToPrettyString(ent)} has no grid to put a planet under.");
+            return;
+        }
+
+        var centre = _transform.GetWorldMatrix(grid).TransformBox(gridComp.LocalAABB).Center;
+        var network = TryComp(ent, out CFStationZLevelsComponent? levels) ? levels.ZNetworkEntity : null;
+        Begin(ent, map, centre, _random.Next(), network);
+    }
+
+    /// <summary>
+    /// Puts the planet under <paramref name="stationMap"/>, which is depth 0 of <paramref name="network"/>, or of a new
+    /// network when there is none. The regions round the spot under <paramref name="centre"/> are queued at once.
+    /// </summary>
+    public void Begin(Entity<CFPlanetBelowComponent> ent, EntityUid stationMap, Vector2 centre, int seed, EntityUid? network = null)
+    {
+        var comp = ent.Comp;
+        comp.Seed = seed;
+        comp.Centre = new Vector2i((int) MathF.Floor(centre.X), (int) MathF.Floor(centre.Y));
+
+        Entity<CFZMapNetworkComponent> net;
+        if (network is { } existing && TryComp(existing, out CFZMapNetworkComponent? netComp))
+        {
+            net = (existing, netComp);
+        }
+        else
+        {
+            net = _zLevels.CreateMapNetwork();
+            _zLevels.TryAddMapsIntoNetwork(net, new Dictionary<EntityUid, int> { { stationMap, 0 } });
+        }
+
+        comp.Network = net;
+        var levels = new Dictionary<EntityUid, int>();
+        for (var depth = -1; depth > comp.SurfaceDepth; depth--)
+        {
+            var sky = _maps.CreateMap(out _);
+            _meta.SetEntityName(sky, Loc.GetString("cf-planet-below-sky"));
+            _outdoors.ApplySkyWorld(sky);
+
+            // The first level under the station stands for the long drop to the ground.
+            if (depth == -1)
+                EnsureComp<CFLongDropComponent>(sky);
+
+            levels[sky] = depth;
+        }
+
+        var surface = CreateSurface(comp);
+        levels[surface] = comp.SurfaceDepth;
+        comp.SurfaceMap = surface;
+
+        if (!_zLevels.TryAddMapsIntoNetwork(net, levels))
+            Log.Error($"Could not put the planet below under {ToPrettyString(stationMap)}: its depths are taken.");
+
+        Queue(ent, centre);
+    }
+
+    /// <summary>A map that is its own grid, lit and breathable like a planet, with no biome and no void under it.</summary>
+    private EntityUid CreateSurface(CFPlanetBelowComponent comp)
+    {
+        var map = _maps.CreateMap(out _);
+        _meta.SetEntityName(map, Loc.GetString("cf-planet-below-surface"));
+        _outdoors.ApplySkyWorld(map);
+
+        // Nothing lies under the ground, so nothing on it falls anywhere.
+        RemComp<CFVoidComponent>(map);
+
+        EnsureComp<MapGridComponent>(map);
+        EnsureComp<CFPlanetGroundComponent>(map);
+
+        var gravity = EnsureComp<GravityComponent>(map);
+        gravity.Enabled = true;
+        gravity.Inherent = true;
+        Dirty(map, gravity);
+
+        // As stock's planets: daylight, a sky overhead, and the sun moving across it.
+        var light = EnsureComp<MapLightComponent>(map);
+        light.AmbientLightColor = Color.FromHex("#D8B059");
+        Dirty(map, light);
+        EnsureComp<RoofComponent>(map);
+        EnsureComp<LightCycleComponent>(map);
+        EnsureComp<SunShadowComponent>(map);
+        EnsureComp<SunShadowCycleComponent>(map);
+
+        return map;
+    }
+
+    /// <summary>Queues every region not yet begun within <see cref="CFPlanetBelowComponent.LoadMargin"/> of a world point.</summary>
+    public void Queue(Entity<CFPlanetBelowComponent> ent, Vector2 world)
+    {
+        var comp = ent.Comp;
+        var local = world - comp.Centre;
+        foreach (var region in CFPlanetRules.RegionsNear(local, comp.RegionSize, comp.LoadMargin))
+        {
+            if (!comp.Started.Add(region))
+                continue;
+
+            comp.Queue.Add(Plan(comp, region));
+        }
+    }
+
+    /// <summary>The level of a region, fixed by the distance of its middle from the spot under the station.</summary>
+    public int LevelOf(CFPlanetBelowComponent comp, Vector2i region)
+    {
+        var distance = CFPlanetRules.RegionMiddle(region, comp.RegionSize).Length();
+        return CFPlanetRules.LevelAt(distance, comp.Rings, CFPlanetRules.RegionSeed(comp.Seed, region));
+    }
+
+    /// <summary>The tiles of a region, on the surface's grid.</summary>
+    public Box2i BoxOf(CFPlanetBelowComponent comp, Vector2i region)
+    {
+        var box = CFPlanetRules.RegionBox(region, comp.RegionSize);
+        return new Box2i(box.BottomLeft + comp.Centre, box.TopRight + comp.Centre);
+    }
+
+    /// <summary>Whether any region is still being built.</summary>
+    public bool Busy(CFPlanetBelowComponent comp)
+    {
+        return comp.Queue.Count > 0;
+    }
+
+    private CFPlanetRegionJob Plan(CFPlanetBelowComponent comp, Vector2i region)
+    {
+        var seed = CFPlanetRules.RegionSeed(comp.Seed, region);
+        var job = new CFPlanetRegionJob
+        {
+            Region = region,
+            Seed = seed,
+            Level = LevelOf(comp, region),
+        };
+
+        var landing = new Box2i(comp.Centre - new Vector2i(comp.LandingRadius, comp.LandingRadius),
+            comp.Centre + new Vector2i(comp.LandingRadius, comp.LandingRadius));
+        job.Keep.Add(landing);
+
+        // The regions round the spot under the station hold no site: that is where everyone comes down.
+        var distance = CFPlanetRules.RegionMiddle(region, comp.RegionSize).Length();
+        if (distance < comp.RegionSize || comp.Sites.Count == 0)
+            return job;
+
+        var random = new System.Random(seed);
+        if (random.NextDouble() >= comp.SiteChance)
+            return job;
+
+        var total = comp.Sites.Sum(site => site.Weight);
+        var roll = random.NextDouble() * total;
+        foreach (var site in comp.Sites)
+        {
+            roll -= site.Weight;
+            if (roll > 0)
+                continue;
+
+            job.Site = site.Site;
+            break;
+        }
+
+        job.Site ??= comp.Sites[^1].Site;
+        return job;
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var query = EntityQueryEnumerator<CFPlanetBelowComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (comp.SurfaceMap is not { } surface || TerminatingOrDeleted(surface) ||
+                !TryComp(surface, out MapGridComponent? grid))
+            {
+                continue;
+            }
+
+            if (_timing.CurTime >= comp.NextScan)
+            {
+                comp.NextScan = _timing.CurTime + ScanEvery;
+                ScanPlayers((uid, comp));
+            }
+
+            if (comp.Queue.Count > 0)
+                Work(comp, (surface, grid));
+        }
+    }
+
+    /// <summary>Queues the regions near every player with a body on any level of the planet's network.</summary>
+    private void ScanPlayers(Entity<CFPlanetBelowComponent> ent)
+    {
+        var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();
+        while (players.MoveNext(out var uid, out _, out var xform))
+        {
+            if (HasComp<GhostComponent>(uid) || xform.MapUid is not { } map ||
+                !_zLevels.TryGetMapNetwork(map, out var network) || network.Owner != ent.Comp.Network)
+            {
+                continue;
+            }
+
+            Queue(ent, _transform.GetWorldPosition(xform));
+        }
+    }
+
+    /// <summary>The next step of the first region in the queue: its site, then one chunk of its ground.</summary>
+    private void Work(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface)
+    {
+        var job = comp.Queue[0];
+        var box = BoxOf(comp, job.Region);
+
+        if (job.Site is { } siteId && job.Building == null)
+        {
+            var site = _prototypes.Index(siteId);
+            var middle = (box.BottomLeft + box.TopRight) / 2;
+            job.Building = _sites.GenerateOn(site, surface, middle, comp.Centre, Math.Max(1, job.Level),
+                CFEncounterRules.BaseParty, job.Seed);
+        }
+
+        if (job.Building is { } building)
+        {
+            if (!building.IsCompleted)
+                return;
+
+            job.Building = null;
+            job.Site = null;
+            // The task has finished, so reading its result cannot block.
+#pragma warning disable RA0004
+            var built = building.IsCompletedSuccessfully ? building.Result : null;
+#pragma warning restore RA0004
+            if (built is { } layout)
+            {
+                foreach (var area in layout.Areas ?? new List<Box2i> { layout.Bounds })
+                {
+                    job.Keep.Add(new Box2i(area.BottomLeft - new Vector2i(SiteMargin, SiteMargin),
+                        area.TopRight + new Vector2i(SiteMargin, SiteMargin)));
+                }
+            }
+            else
+            {
+                Log.Warning($"A site in region {job.Region} of the planet below came out too small, so it has none.");
+            }
+
+            return;
+        }
+
+        var perSide = comp.RegionSize / ChunkSize;
+        var chunk = job.NextChunk++;
+        var origin = box.BottomLeft + new Vector2i(chunk % perSide, chunk / perSide) * ChunkSize;
+        LayGround(comp, surface, new Box2i(origin, origin + new Vector2i(ChunkSize, ChunkSize)), job.Keep);
+
+        if (job.NextChunk >= perSide * perSide)
+            comp.Queue.RemoveAt(0);
+    }
+
+    /// <summary>
+    /// Lays the template's ground on every empty tile of the box, and its plants, rocks and decals on every tile of it
+    /// outside <paramref name="keep"/> that has nothing anchored on it. What is spawned is marked as flora, which a
+    /// landing airship crushes.
+    /// </summary>
+    public void LayGround(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, Box2i box, List<Box2i> keep)
+    {
+        var layers = _prototypes.Index(comp.Surface).Layers;
+        var tiles = new List<(Vector2i, Tile)>();
+        for (var x = box.Left; x < box.Right; x++)
+        {
+            for (var y = box.Bottom; y < box.Top; y++)
+            {
+                var index = new Vector2i(x, y);
+                if (_maps.TryGetTileRef(surface, surface.Comp, index, out var existing) && !existing.Tile.IsEmpty)
+                    continue;
+
+                if (_biome.TryGetTile(index, layers, comp.Seed, (Entity<MapGridComponent>?) null, out var tile))
+                    tiles.Add((index, tile.Value));
+            }
+        }
+
+        _maps.SetTiles(surface, surface.Comp, tiles);
+
+        foreach (var (index, tile) in tiles)
+        {
+            if (Kept(keep, index))
+                continue;
+
+            var anchored = _maps.GetAnchoredEntities(surface, surface.Comp, index);
+            if (anchored.MoveNext(out _))
+                continue;
+
+            if (_biome.TryGetEntity(index, layers, tile, comp.Seed, (Entity<MapGridComponent>?) surface, out var proto))
+            {
+                var spawned = Spawn(proto, _maps.GridTileToLocal(surface, surface.Comp, index));
+                var xform = Transform(spawned);
+                if (!xform.Anchored)
+                    _transform.AnchorEntity((spawned, xform), surface, index);
+
+                EnsureComp<CFPlanetFloraComponent>(spawned);
+                continue;
+            }
+
+            if (!_biome.TryGetDecals(index, layers, comp.Seed, (Entity<MapGridComponent>?) surface, out var decals))
+                continue;
+
+            foreach (var decal in decals)
+            {
+                _decals.TryAddDecal(decal.ID, new EntityCoordinates(surface, decal.Position), out _);
+            }
+        }
+    }
+
+    private static bool Kept(List<Box2i> keep, Vector2i index)
+    {
+        foreach (var box in keep)
+        {
+            if (box.Contains(index, closedRegion: false))
+                return true;
+        }
+
+        return false;
+    }
+}

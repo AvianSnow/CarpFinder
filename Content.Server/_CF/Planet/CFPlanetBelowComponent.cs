@@ -1,0 +1,108 @@
+using System.Numerics;
+using System.Threading.Tasks;
+using Content.Server.CF.Adventure;
+using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Planet;
+using Content.Shared.Parallax.Biomes;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server.CF.Planet;
+
+/// <summary>
+/// On a station that has a planet below it (the Sky Castle): two levels of open sky, then a surface generated region by
+/// region as players come near, new every round. A region's level, and so its monsters, is fixed by its distance from
+/// the spot under the station: <see cref="Rings"/>. <c>CFPlanetBelowSystem</c> builds it; <c>cf.planet_below</c>
+/// turns it off.
+/// </summary>
+[RegisterComponent]
+public sealed partial class CFPlanetBelowComponent : Component
+{
+    /// <summary>The biome template whose tiles, plants, rocks and decals the surface is made of. No biome is put on the map.</summary>
+    [DataField]
+    public ProtoId<BiomeTemplatePrototype> Surface = "CFPlanetMeadow";
+
+    /// <summary>The side of a region, in tiles. A site is built inside one region, so it must be larger than any site.</summary>
+    [DataField]
+    public int RegionSize = 128;
+
+    /// <summary>A region is built once a player on any level comes this many tiles from its edge.</summary>
+    [DataField]
+    public int LoadMargin = 64;
+
+    /// <summary>Half the side of the clear landing field at the middle of the region under the station.</summary>
+    [DataField]
+    public int LandingRadius = 15;
+
+    /// <summary>Levels by distance from the spot under the station, nearest first. The last holds everything beyond.</summary>
+    [DataField]
+    public List<CFPlanetRing> Rings = new()
+    {
+        new CFPlanetRing { MaxDistance = 192, MinLevel = 0, MaxLevel = 1 },
+        new CFPlanetRing { MaxDistance = 448, MinLevel = 2, MaxLevel = 3 },
+        new CFPlanetRing { MinLevel = 4, MaxLevel = 5 },
+    };
+
+    /// <summary>The chance that a region away from the station holds a site.</summary>
+    [DataField]
+    public float SiteChance = 0.35f;
+
+    /// <summary>The sites a region may hold, by weight. Built flat, with their encounters at the region's level.</summary>
+    [DataField]
+    public List<CFPlanetSiteChance> Sites = new();
+
+    /// <summary>The depth of the surface. The levels between it and the station are open sky.</summary>
+    [DataField]
+    public int SurfaceDepth = -3;
+
+    /// <summary>The round's seed.</summary>
+    [ViewVariables]
+    public int Seed;
+
+    /// <summary>The tile under the station's middle, in the surface's grid: region (0, 0) starts here.</summary>
+    [ViewVariables]
+    public Vector2i Centre;
+
+    [ViewVariables]
+    public EntityUid? SurfaceMap;
+
+    [ViewVariables]
+    public EntityUid? Network;
+
+    /// <summary>Every region begun, built or being built.</summary>
+    [ViewVariables]
+    public HashSet<Vector2i> Started = new();
+
+    /// <summary>Regions waiting to be built, the first being built now.</summary>
+    [ViewVariables]
+    public List<CFPlanetRegionJob> Queue = new();
+
+    /// <summary>When players are next looked for.</summary>
+    [ViewVariables]
+    public TimeSpan NextScan;
+}
+
+[DataDefinition]
+public sealed partial class CFPlanetSiteChance
+{
+    [DataField(required: true)]
+    public ProtoId<CFAdventureSitePrototype> Site;
+
+    [DataField]
+    public float Weight = 1f;
+}
+
+/// <summary>A region being built: its site first, if it has one, then its ground one chunk a tick.</summary>
+public sealed class CFPlanetRegionJob
+{
+    public Vector2i Region;
+    public int Seed;
+    public int Level;
+    public ProtoId<CFAdventureSitePrototype>? Site;
+    public Task<CFSiteLayout?>? Building;
+
+    /// <summary>Tiles the ground leaves alone: the site's, and the landing field.</summary>
+    public List<Box2i> Keep = new();
+
+    /// <summary>The next chunk of the region to lay, counted row by row.</summary>
+    public int NextChunk;
+}

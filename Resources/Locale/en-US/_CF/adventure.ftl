@@ -121,3 +121,7 @@ cf-airship-level-blocked-up = Something is in the way above.
 cf-airship-level-blocked-down = Something is in the way below.
 cf-airship-level-rising = The airship begins to rise.
 cf-airship-level-sinking = The airship begins to sink.
+
+# The planet below the Sky Castle (CFPlanetBelowSystem).
+cf-planet-below-sky = Open sky
+cf-planet-below-surface = The planet below
