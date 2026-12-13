@@ -230,35 +230,39 @@ public static class CFRoomDresser
                 continue;
             }
 
-            Angle rotation;
-            if (piece.Mark == 'C')
-            {
-                rotation = Turn(CFRoomFacing.In, top);
-                foreach (var side in CFSiteTiles.Cardinal)
-                {
-                    if (tables.Contains(tile + side))
-                    {
-                        // Facing(d) turns a thing to face -d, so a chair with its table to the north is Facing(south).
-                        rotation = CFSiteTiles.Facing(-side);
-                        break;
-                    }
-                }
-            }
-            else if (piece.Mark is 'S' or 'H')
-            {
-                // Shelves, cabinets and the furnace have four directions: their backs to the wall, as the items have.
-                rotation = Turn(CFRoomFacing.Out, WallBeside(shape, bounds, tile));
-            }
-            else
-            {
-                // A bed, table, barrel or statue has one: turned, its picture would turn and a bed lie on its side.
-                rotation = Angle.Zero;
-            }
-
+            var rotation = DrawnFacing(piece.Mark, tile, tables, top, WallBeside(shape, bounds, tile));
             shape.Place(tile, piece.Entities[random.Next(piece.Entities.Count)], solid, rotation);
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// How a piece of furniture drawn in a legend's letters is turned, in a room layout or a building plan. A chair
+    /// (<c>C</c>) faces a table (<paramref name="tables"/>) beside it, or else the back wall (<paramref name="back"/>),
+    /// like a pew. Shelves, cabinets and the furnace (<c>S</c>, <c>H</c>), whose sprites have four directions, have their
+    /// backs to the wall beside them (<paramref name="wall"/>), as the room items with <c>facing: Out</c> do. Anything
+    /// else (a bed, a table, a barrel, a statue) has one direction and is not turned: turned, its picture would turn and
+    /// a bed would lie on its side.
+    /// </summary>
+    public static Angle DrawnFacing(char mark, Vector2i tile, IReadOnlySet<Vector2i> tables, Vector2i back, Vector2i? wall)
+    {
+        switch (mark)
+        {
+            case 'C':
+                foreach (var side in CFSiteTiles.Cardinal)
+                {
+                    // Facing(d) turns a thing to face -d, so a chair with its table to the north is Facing(south).
+                    if (tables.Contains(tile + side))
+                        return CFSiteTiles.Facing(-side);
+                }
+
+                return Turn(CFRoomFacing.In, back);
+            case 'S' or 'H':
+                return Turn(CFRoomFacing.Out, wall);
+            default:
+                return Angle.Zero;
+        }
     }
 
     private static int Dot(Vector2i a, Vector2i b)
