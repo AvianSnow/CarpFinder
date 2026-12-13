@@ -135,6 +135,12 @@ public sealed class CFSiteShape
     /// <summary>Every wall ladder that climbs from one storey of a building to the next, on every level.</summary>
     public readonly List<CFHouseLadder> Ladders = new();
 
+    /// <summary>
+    /// Each storey a procedural building was rolled to rise to, in order: whether a stair could go anywhere, and what
+    /// climbs to it in the end. A storey the building lost is listed with nothing, and the ones above it are not.
+    /// </summary>
+    public readonly List<CFHouseRise> Rises = new();
+
     /// <summary>The buildings laid from a hand-drawn plan (<see cref="CFBuildingPlanPrototype"/>), in ground grid tiles.</summary>
     public readonly List<CFPlacedPlan> Plans = new();
 
@@ -260,6 +266,20 @@ public readonly record struct CFHouseLadder(Vector2i Tile, Vector2i Facing, int 
 
     /// <summary>Where the climber comes to the ladder from, on its own level.</summary>
     public Vector2i Approach => Tile - Facing;
+}
+
+/// <summary>
+/// One storey a procedural building was rolled to rise to: its footprint, the depth climbed from, whether any try found a
+/// stair spot, and what climbs to it: a stair, a ladder, or nothing (the storey was lost).
+/// </summary>
+public readonly record struct CFHouseRise(Box2i Footprint, int Depth, bool StairSpot, CFHouseClimb Climb);
+
+/// <summary>What climbs to a storey of a raised building.</summary>
+public enum CFHouseClimb : byte
+{
+    None,
+    Stair,
+    Ladder,
 }
 
 /// <summary>
