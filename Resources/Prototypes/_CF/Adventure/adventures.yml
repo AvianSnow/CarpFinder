@@ -13,6 +13,13 @@
   description: cf-adventure-overgrown-hollow-desc
   level: 1
   planet: Meadow
+  # Built as a small planet below: steep hills, and the cave one floor down under a mouth of earth.
+  world:
+    floors: 1
+    halls: [ CaveMouth ]
+    terrain:
+      hillThreshold: 0.15
+      highThreshold: 0.35
 
 - type: adventure
   id: MeadowWarren
@@ -50,7 +57,9 @@
   description: cf-adventure-goblin-cellars-desc
   level: 1
   planet: Meadow
-  site: Dungeon
+  site: Farmstead
+  # The ruined farmstead: the cellar under the ground, the house, and its roof above.
+  world: {}
 
 - type: adventure
   id: HobgoblinHold
@@ -69,6 +78,10 @@
   level: 2
   planet: Meadow
   site: Crypt
+  # Three floors down under a mausoleum or a chapel.
+  world:
+    floors: 3
+    halls: [ Mausoleum, Chapel ]
 
 - type: adventure
   id: FrozenOssuary
@@ -104,7 +117,13 @@
   description: cf-adventure-wolfwood-desc
   level: 1
   planet: Meadow
-  site: Forest
+  site: WorldForest
+  # The forest's clearings and trail, with the world's own trees of trunks and leaves dense round them.
+  world:
+    keep: Clearings
+    terrain:
+      treeSpacing: 4
+      treeChance: 0.8
 
 - type: adventure
   id: PinewoodRidges

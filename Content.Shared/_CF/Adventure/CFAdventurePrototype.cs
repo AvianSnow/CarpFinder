@@ -38,6 +38,13 @@ public sealed partial class CFAdventurePrototype : IPrototype
     [DataField]
     public ProtoId<CFAdventureSitePrototype>? Site;
 
+    /// <summary>
+    /// A random adventure built as a small planet below: the airship arrives in open sky over hills and trees, and the
+    /// site may go down under the ground. Left out, the old flat planet is built.
+    /// </summary>
+    [DataField]
+    public CFVoyageWorld? World;
+
     /// <summary>A player-made adventure: the map file to load.</summary>
     [DataField]
     public ResPath? Map;

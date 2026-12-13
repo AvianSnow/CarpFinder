@@ -107,10 +107,10 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             _meta.SetEntityName(sky, Loc.GetString("cf-planet-below-sky"));
             _outdoors.ApplySkyWorld(sky);
 
-            Daylight(sky);
+            Daylight(sky, comp.Light);
 
             // The first level under the station stands for the long drop to the ground.
-            if (depth == -1)
+            if (depth == -1 && comp.LongDrop)
                 EnsureComp<CFLongDropComponent>(sky);
 
             // The hills' tiers and trees' crowns stand on grids of their own on the levels just above the ground.
@@ -138,7 +138,8 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         if (!_zLevels.TryAddMapsIntoNetwork(net, levels))
             Log.Error($"Could not put the planet below under {ToPrettyString(stationMap)}: its depths are taken.");
 
-        Queue(ent, centre);
+        if (comp.QueueOnBegin)
+            Queue(ent, centre);
     }
 
     /// <summary>
@@ -190,15 +191,15 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         Dirty(map, gravity);
 
         EnsureComp<RoofComponent>(map);
-        Daylight(map);
+        Daylight(map, comp.Light);
         return map;
     }
 
     /// <summary>As stock's planets: daylight, and the sun moving across the sky.</summary>
-    private void Daylight(EntityUid map)
+    private void Daylight(EntityUid map, Color colour)
     {
         var light = EnsureComp<MapLightComponent>(map);
-        light.AmbientLightColor = Color.FromHex("#D8B059");
+        light.AmbientLightColor = colour;
         Dirty(map, light);
         EnsureComp<LightCycleComponent>(map);
         EnsureComp<SunShadowComponent>(map);
@@ -239,6 +240,9 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
     /// <summary>The level of a region, fixed by the distance of its middle from the spot under the station.</summary>
     public int LevelOf(CFPlanetBelowComponent comp, Vector2i region)
     {
+        if (comp.FixedLevel is { } fixedLevel)
+            return fixedLevel;
+
         var distance = CFPlanetRules.RegionMiddle(region, comp.RegionSize).Length();
         return CFPlanetRules.LevelAt(distance, comp.Rings, CFPlanetRules.RegionSeed(comp.Seed, region));
     }
@@ -269,6 +273,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         var landing = new Box2i(comp.Centre - new Vector2i(comp.LandingRadius, comp.LandingRadius),
             comp.Centre + new Vector2i(comp.LandingRadius, comp.LandingRadius));
         job.Keep.Add(landing);
+        job.Keep.AddRange(comp.Keep);
 
         // The regions round the spot under the station hold no site: that is where everyone comes down.
         var distance = CFPlanetRules.RegionMiddle(region, comp.RegionSize).Length();
@@ -387,7 +392,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
 
         if (job.Plan == null)
         {
-            job.Terrain = new CFPlanetTerrain(comp.Seed, comp.Terrain, job.Keep, comp.LevelGrids.Count);
+            job.Terrain = new CFPlanetTerrain(comp.Seed, comp.Terrain, job.Keep, comp.LevelGrids.Count, comp.KeepTiles);
             job.Plan = job.Terrain.Plan(box);
             return;
         }
@@ -398,7 +403,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         var chunkBox = new Box2i(origin, origin + new Vector2i(ChunkSize, ChunkSize));
         var laid = LayTiles(comp, surface, chunkBox);
         Raise(comp, surface, job.Terrain!, job.Plan, chunkBox);
-        Grow(comp, surface, laid, tile => job.Plan.Reserved.Contains(tile) || Kept(job.Keep, tile));
+        Grow(comp, surface, laid, tile => job.Plan.Reserved.Contains(tile) || Kept(job.Keep, tile) || comp.KeepTiles.Contains(tile));
 
         if (job.NextChunk >= perSide * perSide)
             comp.Queue.RemoveAt(0);

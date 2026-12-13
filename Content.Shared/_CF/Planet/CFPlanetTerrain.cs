@@ -119,6 +119,7 @@ public sealed class CFPlanetTerrain
     private readonly int _seed;
     private readonly CFPlanetTerrainSettings _settings;
     private readonly IReadOnlyList<Box2i> _keep;
+    private readonly IReadOnlySet<Vector2i>? _keepTiles;
     private readonly int _maxTier;
     private readonly int _levels;
     private readonly FastNoiseLite _noise = new();
@@ -128,11 +129,13 @@ public sealed class CFPlanetTerrain
 
     /// <param name="keep">Tiles that stay as they are: sites and the landing field. Right and top exclusive.</param>
     /// <param name="levels">How many levels there are above the surface for tops and crowns.</param>
-    public CFPlanetTerrain(int seed, CFPlanetTerrainSettings settings, IReadOnlyList<Box2i> keep, int levels = 4)
+    public CFPlanetTerrain(int seed, CFPlanetTerrainSettings settings, IReadOnlyList<Box2i> keep, int levels = 4,
+        IReadOnlySet<Vector2i>? keepTiles = null)
     {
         _seed = seed;
         _settings = settings;
         _keep = keep;
+        _keepTiles = keepTiles;
         _levels = Math.Max(0, levels);
         _maxTier = Math.Clamp(Math.Min(settings.MaxTier, _levels), 0, 8);
         _noise.SetSeed(seed);
@@ -153,6 +156,9 @@ public sealed class CFPlanetTerrain
     /// <summary>Whether a tile is kept clear.</summary>
     public bool Kept(Vector2i tile)
     {
+        if (_keepTiles != null && _keepTiles.Contains(tile))
+            return true;
+
         foreach (var box in _keep)
         {
             if (CFPlanetRules.InBox(box, tile))

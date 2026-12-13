@@ -557,6 +557,67 @@
   loot: [ CFLootCommon ]
   art: [ CFLootArtObjects ]
 
+# The forests of an adventure built as a world (Wolfwood, Pinewood Ridges): the clearings, trail and undergrowth of
+# Forest and SnowForest, with none of their own trees and no ridges, for the world's own trees of trunks and leaves
+# and its hills grow round the clearings and the trail.
+- type: adventureSite
+  id: WorldForest
+  generator: !type:CFForestGenerator
+    trees: [ ]
+    thicketDensity: 0
+    woodsDensity: 0
+    minRidges: 0
+    maxRidges: 0
+    undergrowth:
+    - chance: 0.08
+      solid: false
+      entities: [ CFHighBush ]
+    - chance: 0.006
+      solid: false
+      entities: [ CFGatherableBloodFlower, CFGatherableDayflin, CFGatherableWildSage ]
+    rooms: [ ForestCamp, ForestShrine, ForestDen, ForestGlade ]
+  wall: CFWallDirt
+  decals: Forest
+  encounters:
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures: [ ForestBeasts, Goblins ]
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 2
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+
+- type: adventureSite
+  id: WorldSnowForest
+  generator: !type:CFForestGenerator
+    trees: [ ]
+    thicketDensity: 0
+    woodsDensity: 0
+    minRidges: 0
+    maxRidges: 0
+    undergrowth:
+    - chance: 0.03
+      solid: false
+      entities: [ CFSnowdrift ]
+    ground: CFFloorSnow
+    rooms: [ ForestCamp, ForestShrine, ForestDen, ForestGlade ]
+  wall: CFWallDirt
+  decals: SnowForest
+  encounters:
+  - Low
+  - Moderate
+  - Moderate
+  - Severe
+  creatures: [ SnowBeasts ]
+  hazards:
+  - CFSpikeTrapMonster
+  hazardCount: 2
+  loot: [ CFLootCommon ]
+  art: [ CFLootArtObjects ]
+
 # Sky ruins: small sites for floating islands round the Sky Station. cf_saveruin builds one as a ruin (an island of
 # earth round it) and saves it, for Resources/Maps/_CF/Ruins/, where the station's GridSpawn scatters them. Kept
 # small, so an island stays an island.

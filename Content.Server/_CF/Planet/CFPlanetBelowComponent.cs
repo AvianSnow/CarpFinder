@@ -128,6 +128,30 @@ public sealed partial class CFPlanetBelowComponent : Component
     [DataField]
     public EntProtoId CaveWall = "CFWallDirt";
 
+    /// <summary>Every region at this level, whatever its distance: an adventure's world is at the adventure's level.</summary>
+    [DataField]
+    public int? FixedLevel;
+
+    /// <summary>Whether the first level under the top stands for the long drop to the ground, as under the castle.</summary>
+    [DataField]
+    public bool LongDrop = true;
+
+    /// <summary>The colour of daylight on every level.</summary>
+    [DataField]
+    public Color Light = Color.FromHex("#D8B059");
+
+    /// <summary>Whether <c>Begin</c> queues the regions round the middle at once. A voyage builds its site first.</summary>
+    [DataField]
+    public bool QueueOnBegin = true;
+
+    /// <summary>Boxes every region keeps its hills, trees and plants off: a voyage's site and its building.</summary>
+    [ViewVariables]
+    public List<Box2i> Keep = new();
+
+    /// <summary>Tiles every region keeps its hills, trees and plants off: a forest's clearings and trail, and a road.</summary>
+    [ViewVariables]
+    public HashSet<Vector2i> KeepTiles = new();
+
     /// <summary>The round's seed.</summary>
     [ViewVariables]
     public int Seed;

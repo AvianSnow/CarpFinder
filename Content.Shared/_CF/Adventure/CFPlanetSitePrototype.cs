@@ -1,3 +1,4 @@
+using Content.Shared.CF.Planet;
 using Content.Shared.Parallax.Biomes;
 using Robust.Shared.Prototypes;
 
@@ -37,4 +38,26 @@ public sealed partial class CFPlanetSitePrototype : IPrototype
     /// <summary>How far the site's middle is from the landing pad, in tiles. Keep it past the pad and the layout's size.</summary>
     [DataField]
     public int SiteDistance = 64;
+
+    /// <summary>On an adventure built as a world: a hill's wall where it borders open ground.</summary>
+    [DataField]
+    public EntProtoId HillEdge = "CFWallDirt";
+
+    /// <summary>On an adventure built as a world: a hill's wall inside, round its caves.</summary>
+    [DataField]
+    public EntProtoId HillStone = "CFWallStone";
+
+    /// <summary>On an adventure built as a world: the trunks of its trees, by wood.</summary>
+    [DataField]
+    public List<EntProtoId> Trunks = new() { "CFWallWooden", "CFWallWoodenBirch", "CFWallWoodenSpruce" };
+
+    [DataField]
+    public EntProtoId Leaves = "CFWallLeaf";
+
+    [DataField]
+    public EntProtoId AutumnLeaves = "CFWallLeafAutumn";
+
+    /// <summary>On an adventure built as a world: its hills and trees, unless the adventure sets its own.</summary>
+    [DataField]
+    public CFPlanetTerrainSettings Terrain = new();
 }
