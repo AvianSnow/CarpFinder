@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.Server.CF.Adventure;
@@ -81,10 +82,11 @@ public sealed partial class CFPlanetBelowSystem
         var region = CFPlanetRules.RegionOf(middle - comp.Centre, comp.RegionSize);
         Vector2i entrance;
         EntityCoordinates deepest;
+        IReadOnlySet<Vector2i>? keepOff;
         if (world.Floors > 0)
         {
             var hall = world.Halls.Count > 0 ? world.Halls[random.Next(world.Halls.Count)] : CFDescentHall.Mausoleum;
-            if (await BuildDescent(ent, region, adventure.Level, seed, site, middle, hall, world.Floors) is not { } descent ||
+            if (await BuildDescent(ent, region, adventure.Level, seed, site, middle, hall, world.Floors, Vector2i.Zero) is not { } descent ||
                 TerminatingOrDeleted(top))
             {
                 DeleteVoyage(comp, top);
@@ -92,6 +94,7 @@ public sealed partial class CFPlanetBelowSystem
             }
 
             comp.Keep.Add(Grown(descent.Hall.Bounds, SiteMargin));
+            keepOff = new HashSet<Vector2i>(descent.Hall.Floor.Concat(descent.Hall.Walls)) { descent.Hall.Door };
             // The road comes to the building's door, from outside.
             entrance = descent.Hall.Door + descent.Entry.Climb;
             var deepestGrid = Comp<MapGridComponent>(descent.DeepestGrid);
@@ -121,9 +124,10 @@ public sealed partial class CFPlanetBelowSystem
 
             entrance = built.Entrance;
             deepest = _maps.GridTileToLocal(surface, surface.Comp, built.Deepest);
+            keepOff = built.Floor;
         }
 
-        LayRoad(comp, surface, entrance);
+        LayRoad(comp, surface, entrance, keepOff);
 
         // The goal: break it at the end of the site for the adventure's XP.
         SpawnAtPosition(CFPlanetSystem.DungeonCore, deepest);
@@ -139,9 +143,11 @@ public sealed partial class CFPlanetBelowSystem
 
     /// <summary>
     /// A cobblestone road from the landing to <paramref name="entrance"/>, laid on the ground and kept, with a verge
-    /// either side, clear of hills and trees.
+    /// either side, clear of hills and trees. It lays nothing on <paramref name="keepOff"/>, the site's own floor, nor
+    /// over a way down.
     /// </summary>
-    private void LayRoad(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, Vector2i entrance)
+    private void LayRoad(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, Vector2i entrance,
+        IReadOnlySet<Vector2i>? keepOff)
     {
         var from = new Vector2(0.5f, 0.5f);
         var to = new Vector2(entrance.X + 0.5f, entrance.Y + 0.5f);
@@ -168,12 +174,8 @@ public sealed partial class CFPlanetBelowSystem
         var tiles = new List<(Vector2i, Tile)>();
         foreach (var tile in road)
         {
-            // The road stops at what the site laid: it never paves a floor or a way down.
-            if (comp.Holes.Contains(tile) || !_maps.GetTileRef(surface, surface.Comp, tile).Tile.IsEmpty &&
-                InAnyBox(comp.Keep, tile))
-            {
+            if (comp.Holes.Contains(tile) || keepOff != null && keepOff.Contains(tile))
                 continue;
-            }
 
             tiles.Add((tile, cobblestone));
         }
@@ -193,16 +195,5 @@ public sealed partial class CFPlanetBelowSystem
     private static Box2i Grown(Box2i box, int by)
     {
         return new Box2i(box.BottomLeft - new Vector2i(by, by), box.TopRight + new Vector2i(by, by));
-    }
-
-    private static bool InAnyBox(List<Box2i> boxes, Vector2i tile)
-    {
-        foreach (var box in boxes)
-        {
-            if (CFPlanetRules.InBox(box, tile))
-                return true;
-        }
-
-        return false;
     }
 }

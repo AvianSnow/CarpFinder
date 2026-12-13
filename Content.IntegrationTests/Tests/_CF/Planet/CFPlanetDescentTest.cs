@@ -69,6 +69,25 @@ public sealed class CFPlanetDescentTest
     }
 
     [Test]
+    public void TheDoorFacesTheWayInWhereTheFloorAllows()
+    {
+        var floor = Box(-20, -20, 20, 20);
+        foreach (var (from, way) in new[]
+                 {
+                     (new Vector2i(0, 100), new Vector2i(0, 1)), (new Vector2i(100, 0), new Vector2i(1, 0)),
+                     (new Vector2i(0, -100), new Vector2i(0, -1)), (new Vector2i(-100, 3), new Vector2i(-1, 0)),
+                 })
+        {
+            var entry = CFPlanetDescent.FindEntry(floor, Vector2i.Zero, from);
+            Assert.That(entry!.Value.Climb, Is.EqualTo(way), $"From {from} the stair climbs toward it, so the door faces it.");
+        }
+
+        // A corridor running east and west cannot face north: it takes what it has.
+        var corridor = Box(-5, 0, 5, 1);
+        Assert.That(CFPlanetDescent.FindEntry(corridor, Vector2i.Zero, new Vector2i(0, 100)), Is.Not.Null);
+    }
+
+    [Test]
     public void TheBuildingWallsTheWayDownInWithTheDoorPastTheArrival()
     {
         foreach (var kind in new[] { CFDescentHall.Mausoleum, CFDescentHall.Chapel, CFDescentHall.Temple, CFDescentHall.CaveMouth })

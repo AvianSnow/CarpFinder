@@ -602,6 +602,13 @@ Stage 1 built at the user's request (`CFPlanetBelowTest`, `CFPlanetRulesTest`), 
 - [ ] Stage 3, built the same day (`CFPlanetDescentTest`, `CFPlanetBelowTest.ACryptGoesThreeFloorsDownUnderABuilding`), not played yet: a crypt or dungeon goes three floors down (-8 to -10), each floor the site built again one level harder, dug out of unbreakable earth, with stone stairs lined up under railed openings, under a mausoleum, chapel or temple on the surface. Not played: the walk down in a real client, how dark the floors are, and the buildings' look. Left out: monsters following between floors, a boss on the last floor, more than one way down. A crypt whose floors have no room for a stair loses the floors under it.
 - [ ] Left out: monsters outside sites, unloading far regions, anything telling players a region's level. The ring borders, site mix and site chance are guesses.
 
+### Voyage worlds, 14 December 2026
+
+Built at the user's request (`CFVoyageWorldTest`, `CFAirshipVoyageTest`, `CFFarmsteadTest`), not played yet. Every generated adventure on the navigator is now a small planet below: the ship arrives in open sky and sinks to the ground, with hills, slopes, caves and trees round the site, at the adventure's own level. Crypts and dungeons (Barrow of the Nameless, Frozen Ossuary, Hobgoblin Hold) go three floors down under a building; caves (Overgrown Hollow, Meadow Warren and the rest) one floor down under a mouth of earth; Goblin Cellars is a ruined farmhouse over a goblin cellar under its roof; Wolfwood and Pinewood Ridges grow z-level trees round their trail. See "Voyage worlds" in `adventures.md`.
+
+- [ ] Not played yet: a whole voyage in a real client, sinking to the ground, the walk down a crypt, and how long a world takes to build.
+- [ ] Left out: Dragon's Descent, Dragon Run and the Dragon Dungeon are as they were. The shared room dresser can put a bed in a small room's only doorway (seen in the farmhouse). Monsters do not follow between floors.
+
 ### Spell visuals
 
 - [ ] The two bombs (`CFBomb`) splash by lookup and draw nothing on the floor. A lingering fill ends if its source is deleted, so a bomb that should leave a zone with a save needs the zone to keep its own check and effects.

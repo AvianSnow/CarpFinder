@@ -42,7 +42,8 @@ public sealed partial class CFPlanetBelowSystem
         CFAdventureSitePrototype site,
         Vector2i middle,
         CFDescentHall hall,
-        int floors)
+        int floors,
+        Vector2i? toward = null)
     {
         var comp = ent.Comp;
         var built = new List<(Entity<MapGridComponent> Grid, Vector2i Deepest)>();
@@ -81,7 +82,7 @@ public sealed partial class CFPlanetBelowSystem
         }
 
         var free = built.Select(b => Free(b.Grid)).ToList();
-        if (CFPlanetDescent.FindEntry(free[0], middle) is not { } entry)
+        if (CFPlanetDescent.FindEntry(free[0], middle, toward) is not { } entry)
         {
             Log.Warning($"The {site.ID} in region {region} of the planet below has no room for its way up.");
             foreach (var (grid, _) in built)

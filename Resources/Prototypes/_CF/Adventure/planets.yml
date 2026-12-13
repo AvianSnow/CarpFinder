@@ -15,6 +15,9 @@
   site: Cave
   decals: SnowForest
   light: "#BFD5E8"
+  # In a world: hills faced with snow, and spruce trees.
+  hillEdge: CFWallSnow
+  trunks: [ CFWallWoodenSpruce ]
 
 - type: planetSite
   id: Badlands
@@ -23,3 +26,7 @@
   site: Cave
   decals: Badlands
   light: "#E6C48B"
+  # In a world: hills of bare stone, and few trees.
+  hillEdge: CFWallStone
+  terrain:
+    treeChance: 0.1

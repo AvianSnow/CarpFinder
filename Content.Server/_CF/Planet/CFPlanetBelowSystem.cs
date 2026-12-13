@@ -358,7 +358,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             var site = _prototypes.Index(siteId);
             var middle = (box.BottomLeft + box.TopRight) / 2;
             job.Building = job.Descends
-                ? DescentLayout(BuildDescent((uid, comp), job.Region, job.Level, job.Seed, site, middle, job.HallKind, job.Floors))
+                ? DescentLayout(BuildDescent((uid, comp), job.Region, job.Level, job.Seed, site, middle, job.HallKind, job.Floors, comp.Centre))
                 : _sites.GenerateOn(site, surface, middle, comp.Centre, Math.Max(1, job.Level),
                     CFEncounterRules.BaseParty, job.Seed, upperLevels: true, levelMaps: WorldLevels(comp, EntityManager));
         }

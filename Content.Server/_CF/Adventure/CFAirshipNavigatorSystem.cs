@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Content.Server.CF.Character;
+using Content.Server.CF.Planet;
 using Content.Server.Shuttles.Events;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.CF.Adventure;
@@ -29,6 +30,7 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
     [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private CFExperienceSystem _experience = default!;
     [Dependency] private CFPlanetSystem _planets = default!;
+    [Dependency] private CFPlanetBelowSystem _below = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     public override void Update(float frameTime)
@@ -193,7 +195,10 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
         {
             var site = _prototypes.Index(adventure.Planet!.Value);
             var partySize = _experience.Party(user).Size;
-            var planet = await _planets.Generate(site, adventure.Level, partySize, _random.Next(), adventure.Site);
+            // An adventure with a world is a small planet below: sky to sink through, hills, and the site.
+            var planet = adventure.World != null
+                ? await _below.BuildVoyage(adventure, site, partySize, _random.Next())
+                : await _planets.Generate(site, adventure.Level, partySize, _random.Next(), adventure.Site);
             destination = planet is { } built ? new CFDestination(built.Map, built.Landing, null, built.Network) : null;
         }
 

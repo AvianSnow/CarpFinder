@@ -54,13 +54,15 @@ public static class CFPlanetDescent
 
     /// <summary>
     /// The stair up from the first floor to the surface: on two free tiles of <paramref name="floor"/> in a line, the
-    /// nearest to <paramref name="middle"/>. The surface building is set round it, so the surface asks nothing.
-    /// Null when the floor has no two free tiles in a line.
+    /// nearest to <paramref name="middle"/>. With <paramref name="toward"/>, where the party comes from, one that climbs
+    /// that way is taken first, so the building's door, past the arrival, faces it. The surface building is set round
+    /// the stair, so the surface asks nothing. Null when the floor has no two free tiles in a line.
     /// </summary>
-    public static CFDescentStair? FindEntry(IReadOnlySet<Vector2i> floor, Vector2i middle)
+    public static CFDescentStair? FindEntry(IReadOnlySet<Vector2i> floor, Vector2i middle, Vector2i? toward = null)
     {
+        var preferred = toward is { } point ? Cardinal(point - middle) : (Vector2i?) null;
         CFDescentStair? best = null;
-        var bestDistance = long.MaxValue;
+        var bestScore = (Facing: false, Distance: long.MaxValue);
         foreach (var tile in floor.OrderBy(t => t.X).ThenBy(t => t.Y))
         {
             foreach (var way in Ways)
@@ -69,16 +71,26 @@ public static class CFPlanetDescent
                 if (!floor.Contains(stair.Approach))
                     continue;
 
+                var facing = preferred == way;
                 var distance = Distance(tile, middle);
-                if (distance >= bestDistance)
+                if (best != null && (bestScore.Facing && !facing || bestScore.Facing == facing && distance >= bestScore.Distance))
                     continue;
 
                 best = stair;
-                bestDistance = distance;
+                bestScore = (facing, distance);
             }
         }
 
         return best;
+    }
+
+    /// <summary>The way along the longer axis of <paramref name="offset"/>: north, east, south or west.</summary>
+    private static Vector2i Cardinal(Vector2i offset)
+    {
+        if (Math.Abs(offset.X) > Math.Abs(offset.Y))
+            return new Vector2i(Math.Sign(offset.X), 0);
+
+        return new Vector2i(0, offset.Y >= 0 ? 1 : -1);
     }
 
     /// <summary>
