@@ -20,9 +20,6 @@ public static partial class CFHouseShaper
     /// </summary>
     public readonly record struct Stamp(string Tag, int Index, Box2i Footprint, Angle Rotation);
 
-    /// <summary>The smallest room, in tiles across. A building too small for all its rooms leaves the last ones out.</summary>
-    private const int SmallestRoom = 3;
-
     private sealed class Building
     {
         public Box2i Footprint;
@@ -142,7 +139,8 @@ public static partial class CFHouseShaper
         Vector2i middle,
         CFSiteShape shape,
         bool raise = false,
-        IReadOnlyDictionary<string, CFBuildingPlanEntry>? plans = null)
+        IReadOnlyDictionary<string, CFBuildingPlanEntry>? plans = null,
+        IReadOnlyDictionary<string, CFBuildingPlanLegendPrototype>? legends = null)
     {
         var random = new System.Random(seed);
 
@@ -227,7 +225,7 @@ public static partial class CFHouseShaper
             if (building.PlanId != null)
                 DressPlan(kinds, building, shape, random);
             else if (building.PrefabTag == null)
-                Dress(kinds, building, shape, hung, random);
+                Dress(kinds, legends, building, shape, hung, random);
         }
 
         // The basements, those always built first, so their rooms come first for encounters: a tavern's cellar and a
@@ -663,7 +661,8 @@ public static partial class CFHouseShaper
         var alongStreet = front.Y != 0;
         var u = alongStreet ? box.Width - 2 : box.Height - 2;
         var v = alongStreet ? box.Height - 2 : box.Width - 2;
-        if (u < SmallestRoom || v < SmallestRoom)
+        var smallest = building.Type.SmallestRoom;
+        if (u < smallest || v < smallest)
             return false;
 
         Vector2i World(int a, int b)
@@ -685,18 +684,18 @@ public static partial class CFHouseShaper
         }
 
         var back = kinds.Count - 1;
-        var frontDepth = Math.Clamp((int) Math.Round(v * building.Type.FrontShare), SmallestRoom, v);
+        var frontDepth = Math.Clamp((int) Math.Round(v * building.Type.FrontShare), smallest, v);
         var backDepth = v - frontDepth - 1;
-        while (back > 0 && (backDepth < SmallestRoom || u < back * SmallestRoom + back - 1))
+        while (back > 0 && (backDepth < smallest || u < back * smallest + back - 1))
         {
-            if (backDepth < SmallestRoom && v >= SmallestRoom * 2 + 1)
+            if (backDepth < smallest && v >= smallest * 2 + 1)
             {
-                frontDepth = v - SmallestRoom - 1;
-                backDepth = SmallestRoom;
+                frontDepth = v - smallest - 1;
+                backDepth = smallest;
                 continue;
             }
 
-            back = backDepth < SmallestRoom ? 0 : back - 1;
+            back = backDepth < smallest ? 0 : back - 1;
         }
 
         int frontRoomWidth;
@@ -947,7 +946,10 @@ public static partial class CFHouseShaper
 
         EntProtoId wall;
         if (straight && material.Frame is { } frame && roll < gen.FrameChance)
+        {
             wall = frame;
+            on.Bare.Add(tile);
+        }
         else if (!drawn && straight && material.Window != null && roll < gen.FrameChance + gen.WindowChance)
             wall = Window(gen, material, random);
         else
@@ -1053,6 +1055,7 @@ public static partial class CFHouseShaper
     /// </summary>
     private static void Dress(
         IReadOnlyDictionary<string, CFSiteRoomPrototype> kinds,
+        IReadOnlyDictionary<string, CFBuildingPlanLegendPrototype>? legends,
         Building building,
         CFSiteShape shape,
         HashSet<Vector2i> hung,
@@ -1064,7 +1067,7 @@ public static partial class CFHouseShaper
         foreach (var room in building.GroundRooms)
         {
             if (room.Kind is { } kindId && kinds.TryGetValue(kindId, out var kind))
-                CFRoomDresser.Dress(shape, room, kind, doorways, hung, random, groundClear);
+                CFRoomDresser.Dress(shape, room, kind, doorways, hung, random, groundClear, LegendOf(legends, kind));
         }
 
         for (var depth = 1; depth < building.Storeys; depth++)
@@ -1085,9 +1088,19 @@ public static partial class CFHouseShaper
                 };
                 up.Rooms.Add(room);
                 if (kind != null)
-                    CFRoomDresser.Dress(up, room, kind, level.Doorways, upHung, random, clear);
+                    CFRoomDresser.Dress(up, room, kind, level.Doorways, upHung, random, clear, LegendOf(legends, kind));
             }
         }
+    }
+
+    /// <summary>The legend a kind's layout is read with, if it has a layout and the legend was given.</summary>
+    private static CFBuildingPlanLegendPrototype? LegendOf(
+        IReadOnlyDictionary<string, CFBuildingPlanLegendPrototype>? legends,
+        CFSiteRoomPrototype kind)
+    {
+        return kind.Layouts.Count > 0 && legends != null && legends.TryGetValue(kind.LayoutLegend.Id, out var legend)
+            ? legend
+            : null;
     }
 
     /// <summary>Rubble last on the ground floor, so nothing is set on top of it, and none where the way must stay clear.</summary>

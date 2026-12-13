@@ -307,7 +307,9 @@
       maxWidth: 10
       minDepth: 9
       maxDepth: 11
-      rooms: [ LivingRoom, Bedroom, Kitchen ]
+      # Split small: the front room by the street, then as many of the rest as fit behind it, two tiles across at least.
+      smallestRoom: 2
+      rooms: [ LivingRoom, Kitchen, Bedroom, Pantry, Parlor, Washroom, CrampedBedroom ]
       storeys: [ 0.55, 0.3, 0.15 ]
       plans: [ HousePeasantCottage, HouseTownhouse, HouseFamilyHomestead ]
       planChance: 0.5

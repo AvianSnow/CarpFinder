@@ -51,6 +51,21 @@ public sealed partial class CFSiteRoomPrototype : IPrototype
     /// <summary>What is set out in the room, in order.</summary>
     [DataField]
     public List<CFRoomItem> Items = new();
+
+    /// <summary>
+    /// Drawings of the room's inside, each a list of rows from its back wall to its front, in the letters of a building
+    /// plan's legend (<see cref="LayoutLegend"/>): <c>.</c> is floor, a letter a piece of furniture. Where a village
+    /// room's inside is exactly a drawing's size, either way round, <see cref="CFRoomDresser"/> lays it out from that
+    /// drawing (one picked at random among those that fit), turned so its top row is against the back wall, in place of
+    /// <see cref="Items"/>; only the wall-mounted items are still hung. Elsewhere, and where a piece would stand on a
+    /// tile that must be kept clear, the room takes its items.
+    /// </summary>
+    [DataField]
+    public List<List<string>> Layouts = new();
+
+    /// <summary>What the letters of <see cref="Layouts"/> stand for.</summary>
+    [DataField]
+    public ProtoId<CFBuildingPlanLegendPrototype> LayoutLegend = "Default";
 }
 
 /// <summary>Some of one kind of thing in a room.</summary>

@@ -2138,4 +2138,198 @@ public sealed class CFHouseShaperTest
         Assert.That(shape.Levels.Keys.Where(d => d < 0), Is.Empty, $"Seed {seed}: no level below the ground.");
         Assert.That(shape.Stairs.Where(s => s.Depth < 0), Is.Empty, $"Seed {seed}: no stair up from below.");
     }
+
+    /// <summary>The house's rooms in the Houses site: the front room, then the rooms behind it.</summary>
+    private static readonly string[] HouseRooms =
+        { "LivingRoom", "Kitchen", "Bedroom", "Pantry", "Parlor", "Washroom", "CrampedBedroom" };
+
+    /// <summary>A village of houses only, sized and split as the Houses site's are.</summary>
+    private static CFHousesGenerator HouseGenerator()
+    {
+        var gen = Generator();
+        gen.Buildings = new List<CFBuildingType>
+        {
+            new()
+            {
+                Name = "House", MinWidth = 7, MaxWidth = 10, MinDepth = 9, MaxDepth = 11, SmallestRoom = 2,
+                Rooms = HouseRooms.Select(id => new ProtoId<CFSiteRoomPrototype>(id)).ToList(),
+            },
+        };
+        return gen;
+    }
+
+    /// <summary>
+    /// A house is split into more, smaller rooms: over 20 villages, the procedural houses have at least three rooms on
+    /// the ground on average, and some room is only two tiles across.
+    /// </summary>
+    [Test]
+    public void HousesHaveMoreSmallerRooms()
+    {
+        var kinds = Kinds();
+        foreach (var id in HouseRooms)
+        {
+            kinds[id] = kinds["Front"];
+        }
+
+        var houses = 0;
+        var rooms = 0;
+        var narrowest = int.MaxValue;
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var shape = new CFSiteShape();
+            CFHouseShaper.Shape(HouseGenerator(), kinds, NoPrefabs, seed, Vector2i.Zero, shape);
+            foreach (var room in shape.Rooms.Where(r => r.Kind != null && HouseRooms.Contains(r.Kind)))
+            {
+                rooms++;
+                if (room.Kind == HouseRooms[0])
+                    houses++;
+
+                narrowest = Math.Min(narrowest, Math.Min(room.Bounds.Width, room.Bounds.Height));
+            }
+        }
+
+        Assert.That(houses, Is.GreaterThan(20), "The villages have houses.");
+        Assert.That(rooms / (double) houses, Is.GreaterThanOrEqualTo(3), $"{rooms} rooms in {houses} houses.");
+        Assert.That(narrowest, Is.EqualTo(2), "Some room is two tiles across.");
+    }
+
+    private static readonly EntProtoId LayoutBed = "TestLayoutBed";
+
+    /// <summary>A legend for room layouts: a bed, a shelf, a table and a chair.</summary>
+    private static CFBuildingPlanLegendPrototype LayoutLegend()
+    {
+        return new CFBuildingPlanLegendPrototype
+        {
+            Furniture = new Dictionary<char, List<EntProtoId>>
+            {
+                ['B'] = new() { LayoutBed },
+                ['S'] = new() { Shelf },
+                ['T'] = new() { Table },
+                ['C'] = new() { Chair },
+            },
+        };
+    }
+
+    /// <summary>A kind with a five-by-three layout, a bed against the wall as its items, and a painting.</summary>
+    private static CFSiteRoomPrototype LayoutKind()
+    {
+        return new CFSiteRoomPrototype
+        {
+            Layouts = new List<List<string>> { new() { ".B.S.", ".....", "..TC." } },
+            Items = new List<CFRoomItem>
+            {
+                new() { Spot = CFRoomSpot.Wall, Min = 2, Max = 2, Entities = new List<EntProtoId> { Bed } },
+                new() { Spot = CFRoomSpot.WallMount, Min = 1, Max = 1, Solid = false, Entities = new List<EntProtoId> { Painting } },
+            },
+        };
+    }
+
+    /// <summary>A walled room of <paramref name="bounds"/> on its own, its back wall at <paramref name="back"/>.</summary>
+    private static (CFSiteShape Shape, CFSiteRoom Room) LoneRoom(Box2i bounds, Vector2i back)
+    {
+        var shape = new CFSiteShape();
+        for (var x = bounds.Left; x < bounds.Right; x++)
+        {
+            for (var y = bounds.Bottom; y < bounds.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                shape.Floor.Add(tile);
+                shape.Walkable.Add(tile);
+            }
+        }
+
+        return (shape, new CFSiteRoom(bounds) { Back = back });
+    }
+
+    /// <summary>
+    /// A room whose inside is exactly its kind's layout, turned, is laid from the layout: each piece on its tile with
+    /// the drawing's top row against the back wall, a chair facing its table and the rest with their backs to the
+    /// wall, and none of the kind's items but the painting. A room of another size takes the items, and so does one
+    /// where a piece would stand on a tile that must be kept clear.
+    /// </summary>
+    [Test]
+    public void ALayoutIsUsedWhereItFits()
+    {
+        var east = new Vector2i(1, 0);
+        var west = new Vector2i(-1, 0);
+
+        // Three across and five deep, its back wall to the east: the drawing's top row runs down the east side.
+        var (shape, room) = LoneRoom(new Box2i(0, 0, 3, 5), east);
+        CFRoomDresser.Dress(shape, room, LayoutKind(), new HashSet<Vector2i>(), new HashSet<Vector2i>(), new System.Random(1),
+            legend: LayoutLegend());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(shape.Entities.Where(e => e.Id == LayoutBed).Select(e => (e.Tile, e.Rotation)),
+                Is.EquivalentTo(new[] { (new Vector2i(2, 3), CFRoomDresser.Turn(CFRoomFacing.Out, east)) }), "The bed is on the back wall.");
+            Assert.That(shape.Entities.Where(e => e.Id == Shelf).Select(e => (e.Tile, e.Rotation)),
+                Is.EquivalentTo(new[] { (new Vector2i(2, 1), CFRoomDresser.Turn(CFRoomFacing.Out, east)) }), "The shelf is on the back wall.");
+            Assert.That(shape.Entities.Where(e => e.Id == Table).Select(e => (e.Tile, e.Rotation)),
+                Is.EquivalentTo(new[] { (new Vector2i(0, 2), CFRoomDresser.Turn(CFRoomFacing.Out, west)) }), "The table is by the front.");
+            Assert.That(shape.Entities.Where(e => e.Id == Chair).Select(e => (e.Tile, e.Rotation)),
+                Is.EquivalentTo(new[] { (new Vector2i(0, 1), CFSiteTiles.Facing(new Vector2i(0, 1))) }), "The chair faces its table.");
+            Assert.That(shape.Entities.Where(e => e.Id == Bed), Is.Empty, "The kind's items are not set out.");
+            Assert.That(shape.Entities.Count(e => e.Id == Painting), Is.EqualTo(1), "The painting still hangs.");
+        });
+
+        // The same kind in a room of another size takes its items.
+        var (other, otherRoom) = LoneRoom(new Box2i(0, 0, 4, 5), east);
+        CFRoomDresser.Dress(other, otherRoom, LayoutKind(), new HashSet<Vector2i>(), new HashSet<Vector2i>(), new System.Random(1),
+            legend: LayoutLegend());
+        Assert.That(other.Entities.Count(e => e.Id == Bed), Is.EqualTo(2), "A room of another size takes the items.");
+        Assert.That(other.Entities.Where(e => e.Id == Shelf || e.Id == LayoutBed), Is.Empty, "A room of another size is not laid out.");
+
+        // And so does one where a piece would stand on a tile kept clear, such as a stair's ring.
+        var (kept, keptRoom) = LoneRoom(new Box2i(0, 0, 3, 5), east);
+        CFRoomDresser.Dress(kept, keptRoom, LayoutKind(), new HashSet<Vector2i>(), new HashSet<Vector2i>(), new System.Random(1),
+            new HashSet<Vector2i> { new(2, 1) }, LayoutLegend());
+        Assert.That(kept.Entities.Where(e => e.Id == Shelf || e.Id == LayoutBed), Is.Empty, "A piece on a kept-clear tile drops the layout.");
+        Assert.That(kept.Entities.Count(e => e.Id == Bed), Is.EqualTo(2), "That room takes its items instead.");
+
+        // The other way round, its back wall to the north: the top row runs along the north side, west to east.
+        var (north, northRoom) = LoneRoom(new Box2i(0, 0, 5, 3), new Vector2i(0, 1));
+        CFRoomDresser.Dress(north, northRoom, LayoutKind(), new HashSet<Vector2i>(), new HashSet<Vector2i>(), new System.Random(1),
+            legend: LayoutLegend());
+        Assert.That(north.Entities.Where(e => e.Id == LayoutBed).Select(e => e.Tile), Is.EquivalentTo(new[] { new Vector2i(1, 2) }));
+        Assert.That(north.Entities.Where(e => e.Id == Table).Select(e => e.Tile), Is.EquivalentTo(new[] { new Vector2i(2, 0) }));
+    }
+
+    /// <summary>
+    /// Homes hang paintings: over 20 villages whose rooms have a painting among their wall-mounted things, some painting
+    /// is set out, and each hangs from a room's floor on a wall or a window, never on a frame, a door or open air.
+    /// </summary>
+    [Test]
+    public void PaintingsHangInHomes()
+    {
+        var kinds = Kinds();
+        var painted = new CFSiteRoomPrototype
+        {
+            Items = new List<CFRoomItem>(kinds["Front"].Items)
+            {
+                new() { Spot = CFRoomSpot.WallMount, Min = 0, Max = 1, Solid = false, Entities = new List<EntProtoId> { Painting } },
+            },
+        };
+        kinds["Front"] = painted;
+        kinds["Back"] = painted;
+
+        var paintings = 0;
+        Assert.Multiple(() =>
+        {
+            for (var seed = 0; seed < 20; seed++)
+            {
+                var shape = new CFSiteShape();
+                CFHouseShaper.Shape(Generator(), kinds, NoPrefabs, seed, Vector2i.Zero, shape);
+                foreach (var painting in shape.Entities.Where(e => e.Id == Painting))
+                {
+                    paintings++;
+                    var wall = painting.Tile - Step(painting.Rotation);
+                    Assert.That(shape.Floor.Contains(painting.Tile), $"Seed {seed}: the painting at {painting.Tile} is in a room.");
+                    Assert.That(shape.Entities.Any(e => e.Tile == wall && (e.Id == Wall || e.Id == Window)),
+                        $"Seed {seed}: the painting at {painting.Tile} hangs on a wall at {wall}.");
+                }
+            }
+        });
+
+        Assert.That(paintings, Is.GreaterThan(0), "Some home has a painting.");
+    }
 }

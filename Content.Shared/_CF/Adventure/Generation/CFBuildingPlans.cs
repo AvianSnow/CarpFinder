@@ -39,7 +39,13 @@ public static class CFBuildingPlans
 
     public static CFParsedPlan Parse(CFBuildingPlanPrototype plan, CFBuildingPlanLegendPrototype legend)
     {
-        var grid = new Grid(plan.Floors);
+        return Parse(plan.Floors, legend);
+    }
+
+    /// <summary>Reads floors drawn as a plan's are, by depth, such as a room kind's layout as depth 0.</summary>
+    public static CFParsedPlan Parse(IReadOnlyDictionary<int, List<string>> floors, CFBuildingPlanLegendPrototype legend)
+    {
+        var grid = new Grid(floors);
         var parsed = new CFParsedPlan { Width = grid.Width, Height = grid.Height };
 
         foreach (var depth in grid.Depths)
