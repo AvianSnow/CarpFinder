@@ -317,8 +317,14 @@ public static partial class CFHouseShaper
 
         if (depth == 0)
         {
-            var door = drawn.Doors.Where(t => t.Y == 0).OrderBy(t => t.X).First();
-            building.Door = World(door);
+            var frontDoors = drawn.Doors.Where(t => t.Y == 0).OrderBy(t => t.X).ToList();
+            if (frontDoors.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    $"Building plan {building.Plan.Plan.ID} has no front door on the bottom row of its ground floor.");
+            }
+
+            building.Door = World(frontDoors[0]);
         }
 
         // Each room is the floor its walls and doors close in. A room digit names its kind; a room with none takes the

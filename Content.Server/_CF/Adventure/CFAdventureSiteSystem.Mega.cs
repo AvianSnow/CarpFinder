@@ -81,16 +81,21 @@ public sealed partial class CFAdventureSiteSystem
             }
 
             // Two stages never both raise buildings; if they did, the first keeps its levels.
+            var lostBasement = false;
             if (built.Layout.LevelMaps is { } stageUpper)
             {
                 foreach (var (depth, map) in stageUpper)
                 {
-                    if (!upper.TryAdd(depth, map))
-                        QueueDel(map);
+                    if (upper.TryAdd(depth, map))
+                        continue;
+
+                    QueueDel(map);
+                    lostBasement |= depth < 0;
                 }
             }
 
-            if (built.Layout.Holes is { } stageHoles)
+            // A stage whose basement was thrown away keeps its ground whole: its holes would lead nowhere.
+            if (built.Layout.Holes is { } stageHoles && !lostBasement)
                 holes.UnionWith(stageHoles);
 
             var near = built.Claimed.Min(t => Dot(t, axis));

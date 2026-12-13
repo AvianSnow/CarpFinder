@@ -24,13 +24,13 @@
 # - Upper: the one-tile hallway could not ring the hole, so the rooms were redrawn: a landing three wide down the
 #   middle (x 4 to 6) with the hole at (5,2), and four guest rooms of 2 by 3, two each side, with paintings in the two
 #   top ones.
-# - Cellar: widened to 5 by 3 inside so its stair at (7,5) has its ring, the shelves along both sides.
+# - Cellar: widened to 8 by 3 inside, west under the taproom, so its stair at (7,5) has its ring and an encounter has
+#   floor beside it; the shelves along both ends. Its room digit went: a basement is always its type's (a cellar).
 - type: buildingPlan
   id: TavernNarrowCornerInn
   roomKinds:
     "1": TavernHall
     "2": UpperBedroom
-    "4": Storage
   floors:
     0:
     - "###=#P#=###"
@@ -54,11 +54,11 @@
     - "###=###=###"
     -1:
     - "           "
-    - "    #######"
-    - "    #S...S#"
-    - "    #S4^.S#"
-    - "    #S...S#"
-    - "    #######"
+    - " ##########"
+    - " #S......S#"
+    - " #.....^.S#"
+    - " #S......S#"
+    - " ##########"
     - "           "
     - "           "
     - "           "
@@ -200,14 +200,14 @@
 # - Ground: a front door on the bottom row at (6,0); the west door stays. The hole down to the cellar is at (3,6) in
 #   the kitchen, ringed with floor. A painting in the parlor at (8,8).
 # - Upper: unchanged but for a painting in the master bedroom at (0,6).
-# - Cellar: widened to 5 by 3 inside so its stair at (3,6) has its ring, under the kitchen's hole.
+# - Cellar: widened to 8 by 3 inside, east under the kitchen and parlor, so its stair at (3,6) under the kitchen's hole
+#   has its ring and an encounter has floor beside it. Its room digit went: a basement is always its type's.
 - type: buildingPlan
   id: HouseFamilyHomestead
   roomKinds:
     "1": LivingRoom
     "2": Kitchen
     "3": Bedroom
-    "4": Storage
   floors:
     0:
     - "####=###P=####"
@@ -230,11 +230,11 @@
     - "#..S..#......#"
     - "####=####=####"
     -1:
-    - "#######       "
-    - "#S...S#       "
-    - "#S.^.S#       "
-    - "#S4..S#       "
-    - "#######       "
+    - "##########    "
+    - "#S......S#    "
+    - "#S.^.....#    "
+    - "#S......S#    "
+    - "##########    "
     - "              "
     - "              "
     - "              "
@@ -290,14 +290,13 @@
 # - Loft: drawn over the chancel and side rooms, its hole at (11,7) over the stair (the catalog had it in the east
 #   wall). The priest's room is west, the choir east, with benches.
 # - Crypt: widened to 9 by 3 inside, the stair at (2,7) under the hole with its ring, the coffins drawn as S as in the
-#   catalog.
+#   catalog. Its room digit went: a basement is always its type's (a crypt).
 - type: buildingPlan
   id: ChurchParish
   legend: Church
   roomKinds:
     "5": Nave
     "6": PriestBedroom
-    "4": Storage
   floors:
     0:
     - "####=P###=####"
@@ -324,7 +323,7 @@
     -1:
     - "###########   "
     - "#...S.S.S.#   "
-    - "#.^...4...#   "
+    - "#.^.......#   "
     - "#...S.S.S.#   "
     - "###########   "
     - "              "

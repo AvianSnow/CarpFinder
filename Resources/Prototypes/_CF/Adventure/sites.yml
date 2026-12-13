@@ -365,14 +365,15 @@
       roofRampCorner: CFZLevelStairsRoofBlueCorner
       roofRampInnerCorner: CFZLevelStairsRoofBlueCornerInner
     # Basements: a tavern's cellar, a temple's crypt and some houses' root cellars, one level down, only where the
-    # village is raised. An encounter moved down takes the room's own creatures (site_rooms.yml).
+    # village is raised. An encounter moved down takes the room's own creatures (site_rooms.yml). Two go down, to the
+    # tavern's cellar and the temple's crypt, which come first; of four, one goes up and one stays on the ground.
     basementMaterial:
       name: Cellar
       wall: CFWallStonebrickOld
       floors: [ CFFloorStonebricks, CFFloorDirt ]
       stairs: CFZLevelStairsStone
       ladder: CFWoodenLadder
-    basementEncounters: 1
+    basementEncounters: 2
     # Upper storeys, only built where the caller asks (planets and the mega dungeon's village).
     upperRooms: [ UpperBedroom, UpperStoreroom, UpperLoft ]
     upperEncounters: 2

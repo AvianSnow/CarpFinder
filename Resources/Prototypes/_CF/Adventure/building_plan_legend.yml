@@ -58,3 +58,12 @@
   - CFWallmountPaintingCandle
   - CFWallmountPaintingWoman
   - CFWallmountPaintingSaint
+
+# A pantry room layout's (siteRoom Pantry, layoutLegend): its stores (S) are a cabinet, crates and barrels of food,
+# what the pantry's items set out, not bookshelves.
+- type: buildingPlanLegend
+  id: Pantry
+  furniture:
+    S: [ CFWoodenCabinet, CFSmallWoodenCrateJunk, CFCraneBarrelSmall, CFBarrelWater ]
+  painting:
+  - CFWallmountPaintingCandle
