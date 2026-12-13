@@ -14,7 +14,7 @@
   - type: Sprite
     snapCardinals: true
     drawdepth: FloorTiles
-    sprite: _CP14/Structures/Specific/Farming/seedbed.rsi
+    sprite: _CF/Structures/Specific/Farming/seedbed.rsi
   - type: InteractionOutline
   - type: Clickable
   - type: Physics
@@ -70,7 +70,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: grow-1
-      sprite: _CP14/Structures/Flora/Farm/cabbage.rsi
+      sprite: _CF/Structures/Flora/Farm/cabbage.rsi
       map: ["enum.CFPlantVisualLayers.Base"]
   - type: CFPlantGatherable
     loot: !type:AllSelector
@@ -96,7 +96,7 @@
       visible: false
     - state: grow-1
       offset: 0, 0.5
-      sprite: _CP14/Structures/Flora/Farm/cotton.rsi
+      sprite: _CF/Structures/Flora/Farm/cotton.rsi
       map: ["enum.CFPlantVisualLayers.Base"]
   - type: CFPlantGatherable
     loot: !type:AllSelector
@@ -120,7 +120,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: grow-1
-      sprite: _CP14/Structures/Flora/Farm/cucumber.rsi
+      sprite: _CF/Structures/Flora/Farm/cucumber.rsi
       map: ["enum.CFPlantVisualLayers.Base"]
   - type: CFPlantGatherable
     deleteAfterHarvest: false
@@ -147,7 +147,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: grow-1
-      sprite: _CP14/Structures/Flora/Farm/onion.rsi
+      sprite: _CF/Structures/Flora/Farm/onion.rsi
       map: ["enum.CFPlantVisualLayers.Base"]
   - type: CFPlantGatherable
     loot: !type:AllSelector
@@ -168,7 +168,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: grow-1
-      sprite: _CP14/Structures/Flora/Farm/pepper.rsi
+      sprite: _CF/Structures/Flora/Farm/pepper.rsi
       map: ["enum.CFPlantVisualLayers.Base"]
   - type: CFPlant
     growthPerUpdate: 0.06
@@ -196,7 +196,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: grow-1
-      sprite: _CP14/Structures/Flora/Farm/potato.rsi
+      sprite: _CF/Structures/Flora/Farm/potato.rsi
       map: ["enum.CFPlantVisualLayers.Base"]
   - type: CFPlant
     growthSteps: 5
@@ -219,7 +219,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: grow-1
-      sprite: _CP14/Structures/Flora/Farm/pumpkin.rsi
+      sprite: _CF/Structures/Flora/Farm/pumpkin.rsi
       map: ["enum.CFPlantVisualLayers.Base"]
   - type: CFPlantGatherable
     loot: !type:AllSelector
@@ -243,7 +243,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: grow-1
-      sprite: _CP14/Structures/Flora/Farm/sage.rsi
+      sprite: _CF/Structures/Flora/Farm/sage.rsi
       map: ["enum.CFPlantVisualLayers.Base"]
   - type: CFPlant
     growthSteps: 4
@@ -269,7 +269,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: grow-1
-      sprite: _CP14/Structures/Flora/Farm/tomatoes.rsi
+      sprite: _CF/Structures/Flora/Farm/tomatoes.rsi
       map: ["enum.CFPlantVisualLayers.Base"]
   - type: CFPlantGatherable
     deleteAfterHarvest: false
@@ -296,7 +296,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: grow-1
-      sprite: _CP14/Structures/Flora/Farm/wheat.rsi
+      sprite: _CF/Structures/Flora/Farm/wheat.rsi
       map: ["enum.CFPlantVisualLayers.Base"]
   - type: CFPlant
     growthSteps: 5

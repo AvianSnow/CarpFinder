@@ -437,10 +437,21 @@ public sealed class CFVillageStoreyTest : GameTest
             Assert.That(stairs, Is.Not.Empty, "A stair climbs out of the basement.");
             var holes = stairs.Select(s => maps.CoordinatesToTile(grid, gridComp, SEntMan.GetComponent<TransformComponent>(s).Coordinates)).ToList();
 
+            // A stair's opening above runs two tiles, its own and the one before its foot: daylight comes down both.
+            var opening = new HashSet<Vector2i>();
+            for (var i = 0; i < stairs.Count; i++)
+            {
+                var turned = SEntMan.GetComponent<TransformComponent>(stairs[i]).LocalRotation;
+                var way = CFSiteTiles.Cardinal.First(c =>
+                    (turned.Reduced() - CFHouseShaper.Turn(-c).Reduced()).Reduced().EqualsApprox(Angle.Zero, 0.01)
+                    || turned.EqualsApprox(CFHouseShaper.Turn(-c), 0.01));
+                opening.UnionWith(CFHouseShaper.StairOpening(holes[i], way));
+            }
+
             var open = new List<Vector2i>();
             foreach (var tile in maps.GetAllTiles(grid, gridComp))
             {
-                if (!holes.Contains(tile.GridIndices) && !roofs.IsRooved((grid, gridComp, roof), tile.GridIndices))
+                if (!opening.Contains(tile.GridIndices) && !roofs.IsRooved((grid, gridComp, roof), tile.GridIndices))
                     open.Add(tile.GridIndices);
             }
 

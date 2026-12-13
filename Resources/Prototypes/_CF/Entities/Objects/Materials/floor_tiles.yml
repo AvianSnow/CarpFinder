@@ -1,0 +1,135 @@
+# Floor tiles for the stone brick patterns and glass (Tiles/added.yml). Their icons are CrystallEdge's, in
+# _CE/Objects/tile.rsi: there is no copy under _CF yet.
+
+- type: entity
+  parent: CFFloorTileBase
+  id: CFFloorTileStonebricksLong
+  name: long stonebrick floor tile
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/tile.rsi
+    state: stonebricks_long
+  - type: Item
+    sprite: _CE/Objects/tile.rsi
+  - type: FloorTile
+    outputs:
+    - CFFloorStonebricksLong
+  - type: Stack
+    stackType: CFFloorTileStonebricksLong
+  - type: PhysicalComposition
+    materialComposition:
+      CFStone: 5
+
+- type: entity
+  parent: CFFloorTileBase
+  id: CFFloorTileStonebricksMedium
+  name: medium stonebrick floor tile
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/tile.rsi
+    state: stonebricks_medium
+  - type: Item
+    sprite: _CE/Objects/tile.rsi
+  - type: FloorTile
+    outputs:
+    - CFFloorStonebricksMedium
+  - type: Stack
+    stackType: CFFloorTileStonebricksMedium
+  - type: PhysicalComposition
+    materialComposition:
+      CFStone: 5
+
+- type: entity
+  parent: CFFloorTileBase
+  id: CFFloorTileStonebricksDiamond
+  name: diamond stonebrick floor tile
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/tile.rsi
+    state: stonebricks_diamond
+  - type: Item
+    sprite: _CE/Objects/tile.rsi
+  - type: FloorTile
+    outputs:
+    - CFFloorStonebricksDiamond
+  - type: Stack
+    stackType: CFFloorTileStonebricksDiamond
+  - type: PhysicalComposition
+    materialComposition:
+      CFStone: 5
+
+- type: entity
+  parent: CFFloorTileBase
+  id: CFFloorTileStonebricksSquarePattern
+  name: square pattern stonebrick floor tile
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/tile.rsi
+    state: stonebricks_square_pattern
+  - type: Item
+    sprite: _CE/Objects/tile.rsi
+  - type: FloorTile
+    outputs:
+    - CFFloorStonebricksSquarePattern
+  - type: Stack
+    stackType: CFFloorTileStonebricksSquarePattern
+  - type: PhysicalComposition
+    materialComposition:
+      CFStone: 5
+
+- type: entity
+  parent: CFFloorTileBase
+  id: CFFloorTileStonebricksMediumCircles
+  name: circled stonebrick floor tile
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/tile.rsi
+    state: stonebricks_medium_circles
+  - type: Item
+    sprite: _CE/Objects/tile.rsi
+  - type: FloorTile
+    outputs:
+    - CFFloorStonebricksMediumCircles
+  - type: Stack
+    stackType: CFFloorTileStonebricksMediumCircles
+  - type: PhysicalComposition
+    materialComposition:
+      CFStone: 5
+
+- type: entity
+  parent: CFFloorTileBase
+  id: CFFloorTileStonebricksSmallCircles
+  name: small circled stonebrick floor tile
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/tile.rsi
+    state: stonebricks_small_circles
+  - type: Item
+    sprite: _CE/Objects/tile.rsi
+  - type: FloorTile
+    outputs:
+    - CFFloorStonebricksSmallCircles
+  - type: Stack
+    stackType: CFFloorTileStonebricksSmallCircles
+  - type: PhysicalComposition
+    materialComposition:
+      CFStone: 5
+
+- type: entity
+  parent: CFFloorTileBase
+  id: CFFloorTileGlass
+  name: glass floor tile
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/tile.rsi
+    state: glass
+  - type: Item
+    sprite: _CE/Objects/tile.rsi
+  - type: FloorTile
+    outputs:
+    - CFFloorGlass
+  - type: Stack
+    stackType: CFFloorTileGlass
+  - type: PhysicalComposition
+    materialComposition:
+      CFGlass: 5

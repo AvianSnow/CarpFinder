@@ -18,11 +18,11 @@
   # Unrotated: the island is to the north, and the face hangs over the sky tile south of it.
   - type: Sprite
     drawdepth: FloorObjects
-    sprite: _CP14/Structures/Fences/cliff_dirt.rsi
+    sprite: _CF/Structures/Fences/cliff_dirt.rsi
     state: cliff
     offset: 0,-1
   - type: Icon
-    sprite: _CP14/Structures/Fences/cliff_dirt.rsi
+    sprite: _CF/Structures/Fences/cliff_dirt.rsi
     state: cliff
 
 - type: entity

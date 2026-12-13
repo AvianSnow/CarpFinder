@@ -11,7 +11,7 @@
   description: A piece of cloth pinned to the wall.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Decoration/flags_wallmount.rsi
+    sprite: _CF/Structures/Decoration/flags_wallmount.rsi
   - type: Damageable
     damageModifierSet: CFWood
   - type: Injurable

@@ -247,7 +247,7 @@
   description: A light, delicate flower that grows on open water. It is said to carry the air with it, and its brews carry the drinker.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Flora/water_lilies.rsi
+    sprite: _CF/Structures/Flora/water_lilies.rsi
     state: lily_icon
   - type: Solution
     id: food

@@ -7,9 +7,9 @@
   description: A marble brick wall with a glass window in it.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Windows/marble_bricks_window.rsi
+    sprite: _CF/Structures/Windows/marble_bricks_window.rsi
   - type: Icon
-    sprite: _CP14/Structures/Windows/marble_bricks_window.rsi
+    sprite: _CF/Structures/Windows/marble_bricks_window.rsi
     state: full
   - type: Destructible
     thresholds:
@@ -39,9 +39,9 @@
   parent: CFBaseWindowFrame
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Windows/marble_bricks_window_frame.rsi
+    sprite: _CF/Structures/Windows/marble_bricks_window_frame.rsi
   - type: Icon
-    sprite: _CP14/Structures/Windows/marble_bricks_window_frame.rsi
+    sprite: _CF/Structures/Windows/marble_bricks_window_frame.rsi
   - type: Damageable
     damageModifierSet: CFRockStructural
   - type: Injurable
@@ -76,9 +76,9 @@
   - CFWindowFrameMarbleBrick
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Windows/marble_bricks_window_broken.rsi
+    sprite: _CF/Structures/Windows/marble_bricks_window_broken.rsi
   - type: Icon
-    sprite: _CP14/Structures/Windows/marble_bricks_window_broken.rsi
+    sprite: _CF/Structures/Windows/marble_bricks_window_broken.rsi
   - type: Construction
     graph: CFWindowMarbleBrick
     node: CFWindowMarbleBrickBroken

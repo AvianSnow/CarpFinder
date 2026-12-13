@@ -10,7 +10,7 @@
   components:
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Decoration/statue_gob.rsi
+    sprite: _CF/Structures/Decoration/statue_gob.rsi
     layers:
     - state: gob
     - state: wire
@@ -128,7 +128,7 @@
   components:
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Decoration/angel_statue.rsi
+    sprite: _CF/Structures/Decoration/angel_statue.rsi
     layers:
     - state: statue1
     drawdepth: Mobs
@@ -196,7 +196,7 @@
   components:
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Decoration/stone_head_high.rsi
+    sprite: _CF/Structures/Decoration/stone_head_high.rsi
     layers:
     - state: statue_head_h
     drawdepth: Mobs
@@ -241,7 +241,7 @@
   suffix: Low
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Decoration/stone_head_low.rsi
+    sprite: _CF/Structures/Decoration/stone_head_low.rsi
     layers:
     - state: statue_head_l
 
@@ -254,7 +254,7 @@
   components:
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Decoration/wizard_statue.rsi
+    sprite: _CF/Structures/Decoration/wizard_statue.rsi
     layers:
     - state: statue_wizard
     drawdepth: Mobs

@@ -6,7 +6,7 @@
   - type: Sprite
     state: bank
   - type: CFWallpaper
-    rsiPath: _CP14/Structures/Wallpaper/wallpaper_bank.rsi
+    rsiPath: _CF/Structures/Wallpaper/wallpaper_bank.rsi
   - type: Stack
     stackType: CFWallpaperBank
 
@@ -18,7 +18,7 @@
   - type: Sprite
     state: bank2
   - type: CFWallpaper
-    rsiPath: _CP14/Structures/Wallpaper/wallpaper_bank2.rsi
+    rsiPath: _CF/Structures/Wallpaper/wallpaper_bank2.rsi
   - type: Stack
     stackType: CFWallpaperBank2
 

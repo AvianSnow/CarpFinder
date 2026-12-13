@@ -10,7 +10,7 @@
   - type: Clickable
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Flora/royal_pumpkin.rsi
+    sprite: _CF/Structures/Flora/royal_pumpkin.rsi
     drawdepth: Mobs
     state: royal_pumpkin
   - type: FlavorProfile

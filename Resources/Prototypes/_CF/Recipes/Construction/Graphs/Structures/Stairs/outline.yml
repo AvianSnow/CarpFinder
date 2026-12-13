@@ -1,0 +1,29 @@
+# A stair rail is nailed up from planks over a stairwell and pried back down. It is optional: a builder adds one for a
+# tighter stairwell.
+
+- type: constructionGraph
+  id: CFStairOutline
+  start: start
+  graph:
+    - node: start
+      edges:
+        - to: CFStairOutline
+          completed:
+            - !type:SnapToGrid
+          steps:
+            - material: CFWoodenPlanks
+              amount: 3
+              doAfter: 3
+
+    - node: CFStairOutline
+      entity: CFStairOutline
+      edges:
+        - to: start
+          completed:
+            - !type:SpawnPrototype
+              prototype: CFWoodenPlanks1
+              amount: 2
+            - !type:DeleteEntity {}
+          steps:
+            - tool: Prying
+              doAfter: 2

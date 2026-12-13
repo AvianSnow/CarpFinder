@@ -26,7 +26,7 @@
   components:
   - type: Appearance
   - type: Sprite
-    sprite: _CP14/Structures/Wallmount/wallmount_bar_shelf.rsi
+    sprite: _CF/Structures/Wallmount/wallmount_bar_shelf.rsi
     layers:
     - state: shelf
     - state: bottleA-0

@@ -17,10 +17,10 @@
           "/Audio/Weapons/slash.ogg"
   - type: Sprite
     drawdepth: FloorTiles
-    sprite: _CP14/Structures/Dungeon/floor_web.rsi
+    sprite: _CF/Structures/Dungeon/floor_web.rsi
     color: "#ffffffdd"
   - type: Icon
-    sprite: _CP14/Structures/Dungeon/floor_web.rsi
+    sprite: _CF/Structures/Dungeon/floor_web.rsi
     state: full
   - type: IconSmooth
     key: web
@@ -92,7 +92,7 @@
   - type: Sprite
     drawdepth: Mobs
     snapCardinals: true
-    sprite: _CP14/Structures/Dungeon/web_cocoon.rsi
+    sprite: _CF/Structures/Dungeon/web_cocoon.rsi
     layers:
       - state: full
         map: ["random"]

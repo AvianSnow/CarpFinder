@@ -11,7 +11,7 @@
   - type: Item
     size: Tiny
   - type: Sprite
-    sprite: _CP14/Structures/Flora/Crystal/crystal_shard.rsi
+    sprite: _CF/Structures/Flora/Crystal/crystal_shard.rsi
     layers:
       - state: shard0
         map: ["random"]

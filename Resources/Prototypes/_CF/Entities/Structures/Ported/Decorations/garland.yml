@@ -10,7 +10,7 @@
   description: Carefully crafted sparkling crystals tied on a string. For a festive attitude.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Decoration/garland_wallmount.rsi
+    sprite: _CF/Structures/Decoration/garland_wallmount.rsi
   - type: Damageable
     damageModifierSet: Glass
   - type: Injurable

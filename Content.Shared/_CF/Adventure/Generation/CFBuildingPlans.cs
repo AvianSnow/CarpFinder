@@ -83,7 +83,7 @@ public static class CFBuildingPlans
                         break;
                     case '^':
                         level.Floor.Add(tile);
-                        level.Stairs.Add(new CFHouseStair(tile, BestClimb(grid, depth, tile) ?? Ways[0], depth));
+                        level.Stairs.Add(new CFHouseStair(tile, BestClimb(grid, depth, tile) ?? Ways[0], depth, Drawn: true));
                         break;
                     case 'L':
                         level.Floor.Add(tile);

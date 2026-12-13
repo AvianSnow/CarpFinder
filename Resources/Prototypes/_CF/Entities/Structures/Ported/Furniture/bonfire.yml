@@ -9,7 +9,7 @@
   components:
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Furniture/bonfire.rsi
+    sprite: _CF/Structures/Furniture/bonfire.rsi
     layers:
       - state: base
       - state: full-1
@@ -34,7 +34,7 @@
     maxFillLevels: 2
     fillBaseName: full
   - type: FireVisuals
-    sprite: _CP14/Structures/Furniture/bonfire.rsi
+    sprite: _CF/Structures/Furniture/bonfire.rsi
     normalState: burning
   - type: Storage
     grid:

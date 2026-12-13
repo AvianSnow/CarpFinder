@@ -25,7 +25,7 @@
         mask:
         - TableMask
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/wooden_bed.rsi
+    sprite: _CF/Structures/Furniture/wooden_bed.rsi
     state: icon
     noRot: true
   - type: Strap
@@ -67,7 +67,7 @@
   parent: CFWoodenBed
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/birch_bed.rsi
+    sprite: _CF/Structures/Furniture/birch_bed.rsi
     state: icon
     noRot: true
   - type: Destructible

@@ -48,9 +48,9 @@
   suffix: Wooden
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Fence/wooden.rsi
+    sprite: _CF/Structures/Fence/wooden.rsi
   - type: Icon
-    sprite: _CP14/Structures/Fence/wooden.rsi
+    sprite: _CF/Structures/Fence/wooden.rsi
   - type: Damageable
     damageModifierSet: Wood
   - type: Injurable
@@ -81,9 +81,9 @@
   suffix: Wooden Birch
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Fence/wooden_birch.rsi
+    sprite: _CF/Structures/Fence/wooden_birch.rsi
   - type: Icon
-    sprite: _CP14/Structures/Fence/wooden_birch.rsi
+    sprite: _CF/Structures/Fence/wooden_birch.rsi
   - type: Construction
     graph: CFFenceGateWooden
     node: CFFenceGateWooden

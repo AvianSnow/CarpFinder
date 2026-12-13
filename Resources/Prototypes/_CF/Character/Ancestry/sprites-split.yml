@@ -94,10 +94,10 @@
   abstract: true
   components:
   - type: Sprite
-    sprite: _DV/Mobs/Species/Feroxi/parts.rsi
+    sprite: _CF/Mobs/Species/Feroxi/parts.rsi
   - type: VisualOrgan
     data:
-      sprite: _DV/Mobs/Species/Feroxi/parts.rsi
+      sprite: _CF/Mobs/Species/Feroxi/parts.rsi
   - type: VisualOrganMarkings
     markingData:
       group: Human
@@ -121,10 +121,10 @@
   id: OrganCFFeroxiGroin
   components:
   - type: Sprite
-    sprite: _DV/Mobs/Species/Feroxi/parts.rsi
+    sprite: _CF/Mobs/Species/Feroxi/parts.rsi
   - type: VisualOrgan
     data:
-      sprite: _DV/Mobs/Species/Feroxi/parts.rsi
+      sprite: _CF/Mobs/Species/Feroxi/parts.rsi
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFFeroxiExternal]
@@ -212,10 +212,10 @@
   abstract: true
   components:
   - type: Sprite
-    sprite: _DV/Mobs/Species/Harpy/parts.rsi
+    sprite: _CF/Mobs/Species/Harpy/parts.rsi
   - type: VisualOrgan
     data:
-      sprite: _DV/Mobs/Species/Harpy/parts.rsi
+      sprite: _CF/Mobs/Species/Harpy/parts.rsi
   - type: VisualOrganMarkings
     markingData:
       group: CFHarpy
@@ -239,10 +239,10 @@
   id: OrganCFHarpyGroin
   components:
   - type: Sprite
-    sprite: _DV/Mobs/Species/Harpy/parts.rsi
+    sprite: _CF/Mobs/Species/Harpy/parts.rsi
   - type: VisualOrgan
     data:
-      sprite: _DV/Mobs/Species/Harpy/parts.rsi
+      sprite: _CF/Mobs/Species/Harpy/parts.rsi
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFHarpyExternal]

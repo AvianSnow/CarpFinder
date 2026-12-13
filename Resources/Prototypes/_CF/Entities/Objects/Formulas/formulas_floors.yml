@@ -1,0 +1,65 @@
+# Formulas for the floor tiles in Crafting/recipes_floors.yml. Level 0 and common, so the Building handbook also
+# teaches them.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileStonebricksLong
+  name: formula (long stonebrick)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileStonebricksLong
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileStonebricksMedium
+  name: formula (medium stonebrick)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileStonebricksMedium
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileStonebricksDiamond
+  name: formula (diamond stonebrick)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileStonebricksDiamond
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileStonebricksSquarePattern
+  name: formula (square pattern stonebrick)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileStonebricksSquarePattern
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileStonebricksMediumCircles
+  name: formula (circled stonebrick)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileStonebricksMediumCircles
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileStonebricksSmallCircles
+  name: formula (small circled stonebrick)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileStonebricksSmallCircles
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileGlass
+  name: formula (glass floor tile)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileGlass

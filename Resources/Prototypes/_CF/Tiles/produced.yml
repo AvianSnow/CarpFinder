@@ -2,7 +2,7 @@
   editorHidden: false
   id: CFFloorFoundation
   name: cf-tiles-foundation
-  sprite: /Textures/_CP14/Tiles/foundation.png
+  sprite: /Textures/_CF/Tiles/foundation.png
   variants: 14
   placementVariants:
   - 1.0
@@ -33,7 +33,7 @@
   editorHidden: false
   id: CFFloorStonebricks
   name: cf-tiles-stonebricks
-  sprite: /Textures/_CP14/Tiles/Stonebricks/stonebricks.png
+  sprite: /Textures/_CF/Tiles/Stonebricks/stonebricks.png
   variants: 9
   placementVariants:
   - 1.0
@@ -47,14 +47,14 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/Stonebricks/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/Stonebricks/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/Stonebricks/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/Stonebricks/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/Stonebricks/double_edge_S.png
-    East: /Textures/_CP14/Tiles/Stonebricks/double_edge_E.png
-    North: /Textures/_CP14/Tiles/Stonebricks/double_edge_N.png
-    West: /Textures/_CP14/Tiles/Stonebricks/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Stonebricks/double_edge_S.png
+    East: /Textures/_CF/Tiles/Stonebricks/double_edge_E.png
+    North: /Textures/_CF/Tiles/Stonebricks/double_edge_N.png
+    West: /Textures/_CF/Tiles/Stonebricks/double_edge_W.png
   baseTurf: CFFloorFoundation
   isSubfloor: false
   footstepSounds:
@@ -68,7 +68,7 @@
   editorHidden: false
   id: CFFloorStonebricksSnowed
   name: cf-tiles-stonebricks
-  sprite: /Textures/_CP14/Tiles/Stonebricks/snowstonebricks.png
+  sprite: /Textures/_CF/Tiles/Stonebricks/snowstonebricks.png
   variants: 9
   placementVariants:
   - 1.0
@@ -82,14 +82,14 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/Stonebricks/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/Stonebricks/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/Stonebricks/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/Stonebricks/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/Stonebricks/double_edge_S.png
-    East: /Textures/_CP14/Tiles/Stonebricks/double_edge_E.png
-    North: /Textures/_CP14/Tiles/Stonebricks/double_edge_N.png
-    West: /Textures/_CP14/Tiles/Stonebricks/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Stonebricks/double_edge_S.png
+    East: /Textures/_CF/Tiles/Stonebricks/double_edge_E.png
+    North: /Textures/_CF/Tiles/Stonebricks/double_edge_N.png
+    West: /Textures/_CF/Tiles/Stonebricks/double_edge_W.png
   baseTurf: CFFloorFoundation
   isSubfloor: false
   footstepSounds:
@@ -103,20 +103,20 @@
   editorHidden: false
   id: CFFloorStonebricksSmallCarved1
   name: cf-tiles-stonebricks-small-carved1
-  sprite: /Textures/_CP14/Tiles/Stonebricks/stonebricks_small_carved_1.png
+  sprite: /Textures/_CF/Tiles/Stonebricks/stonebricks_small_carved_1.png
   variants: 1
   placementVariants:
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/Stonebricks/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/Stonebricks/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/Stonebricks/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/Stonebricks/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/Stonebricks/double_edge_S.png
-    East: /Textures/_CP14/Tiles/Stonebricks/double_edge_E.png
-    North: /Textures/_CP14/Tiles/Stonebricks/double_edge_N.png
-    West: /Textures/_CP14/Tiles/Stonebricks/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Stonebricks/double_edge_S.png
+    East: /Textures/_CF/Tiles/Stonebricks/double_edge_E.png
+    North: /Textures/_CF/Tiles/Stonebricks/double_edge_N.png
+    West: /Textures/_CF/Tiles/Stonebricks/double_edge_W.png
   baseTurf: CFFloorFoundation
   isSubfloor: false
   footstepSounds:
@@ -130,20 +130,20 @@
   editorHidden: false
   id: CFFloorStonebricksSmallCarved2
   name: cf-tiles-stonebricks-small-carved2
-  sprite: /Textures/_CP14/Tiles/Stonebricks/stonebricks_small_carved_2.png
+  sprite: /Textures/_CF/Tiles/Stonebricks/stonebricks_small_carved_2.png
   variants: 1
   placementVariants:
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/Stonebricks/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/Stonebricks/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/Stonebricks/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/Stonebricks/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/Stonebricks/double_edge_S.png
-    East: /Textures/_CP14/Tiles/Stonebricks/double_edge_E.png
-    North: /Textures/_CP14/Tiles/Stonebricks/double_edge_N.png
-    West: /Textures/_CP14/Tiles/Stonebricks/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Stonebricks/double_edge_S.png
+    East: /Textures/_CF/Tiles/Stonebricks/double_edge_E.png
+    North: /Textures/_CF/Tiles/Stonebricks/double_edge_N.png
+    West: /Textures/_CF/Tiles/Stonebricks/double_edge_W.png
   baseTurf: CFFloorFoundation
   isSubfloor: false
   footstepSounds:
@@ -157,7 +157,7 @@
   editorHidden: false
   id: CFFloorStonebricksSquareCarved
   name: cf-tiles-stonebricks-square-carved
-  sprite: /Textures/_CP14/Tiles/Stonebricks/stonebricks_square_carved.png
+  sprite: /Textures/_CF/Tiles/Stonebricks/stonebricks_square_carved.png
   variants: 4
   placementVariants:
   - 1.0
@@ -166,14 +166,14 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/Stonebricks/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/Stonebricks/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/Stonebricks/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/Stonebricks/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/Stonebricks/double_edge_S.png
-    East: /Textures/_CP14/Tiles/Stonebricks/double_edge_E.png
-    North: /Textures/_CP14/Tiles/Stonebricks/double_edge_N.png
-    West: /Textures/_CP14/Tiles/Stonebricks/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Stonebricks/double_edge_S.png
+    East: /Textures/_CF/Tiles/Stonebricks/double_edge_E.png
+    North: /Textures/_CF/Tiles/Stonebricks/double_edge_N.png
+    West: /Textures/_CF/Tiles/Stonebricks/double_edge_W.png
   baseTurf: CFFloorFoundation
   isSubfloor: false
   footstepSounds:
@@ -187,7 +187,7 @@
   editorHidden: false
   id: CFFloorMarble
   name: cf-tiles-stonebricks-marble
-  sprite: /Textures/_CP14/Tiles/Marble/marble.png
+  sprite: /Textures/_CF/Tiles/Marble/marble.png
   variants: 6
   placementVariants:
   - 1.0
@@ -198,7 +198,7 @@
   - 1.0
   edgeSpritePriority: 102
   edgeSprites:
-    South: /Textures/_CP14/Tiles/Marble/double_edge_S.png
+    South: /Textures/_CF/Tiles/Marble/double_edge_S.png
   baseTurf: CFFloorFoundation
   isSubfloor: false
   footstepSounds:
@@ -212,7 +212,7 @@
   editorHidden: false
   id: CFFloorMarbleSmallbricks
   name: cf-tiles-stonebricks-marble
-  sprite: /Textures/_CP14/Tiles/Marble/small_bricks.png
+  sprite: /Textures/_CF/Tiles/Marble/small_bricks.png
   variants: 9
   placementVariants:
   - 1.0
@@ -226,7 +226,7 @@
   - 1.0
   edgeSpritePriority: 102
   edgeSprites:
-    South: /Textures/_CP14/Tiles/Marble/double_edge_S.png
+    South: /Textures/_CF/Tiles/Marble/double_edge_S.png
   baseTurf: CFFloorFoundation
   isSubfloor: false
   footstepSounds:
@@ -240,21 +240,21 @@
   editorHidden: false
   id: CFFloorDirtSeedbed
   name: cf-tiles-dirt-seedbed
-  sprite: /Textures/_CP14/Tiles/DirtSeedBag/seedbed.png
+  sprite: /Textures/_CF/Tiles/DirtSeedBag/seedbed.png
   variants: 2
   placementVariants:
   - 1.0
   - 1.0
   edgeSpritePriority: 100
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/DirtSeedBag/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/DirtSeedBag/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/DirtSeedBag/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/DirtSeedBag/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/DirtSeedBag/double_edge_S.png
-    East: /Textures/_CP14/Tiles/DirtSeedBag/double_edge_E.png
-    North: /Textures/_CP14/Tiles/DirtSeedBag/double_edge_N.png
-    West: /Textures/_CP14/Tiles/DirtSeedBag/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/DirtSeedBag/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/DirtSeedBag/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/DirtSeedBag/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/DirtSeedBag/single_edge_SW.png
+    South: /Textures/_CF/Tiles/DirtSeedBag/double_edge_S.png
+    East: /Textures/_CF/Tiles/DirtSeedBag/double_edge_E.png
+    North: /Textures/_CF/Tiles/DirtSeedBag/double_edge_N.png
+    West: /Textures/_CF/Tiles/DirtSeedBag/double_edge_W.png
   baseTurf: CFFloorDirt
   deconstructTools: [ CFDigging ]
   itemDrop: CFDirtEffect

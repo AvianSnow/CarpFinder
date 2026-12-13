@@ -132,7 +132,7 @@
   - species: CF-Mothfolk-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 6

@@ -285,7 +285,7 @@ public sealed class CFHouseShaperTest
                 {
                     var level = Level(shape, depth);
                     var walls = Walls(level);
-                    var centres = depth == stair.Depth ? new[] { stair.Tile } : new[] { stair.Tile, arrival };
+                    var centres = depth == stair.Depth ? new[] { stair.Tile } : stair.Opening.Append(arrival).ToArray();
                     for (var dx = -1; dx <= 1; dx++)
                     {
                         for (var dy = -1; dy <= 1; dy++)
@@ -296,6 +296,7 @@ public sealed class CFHouseShaperTest
                                 if (tile == stair.Tile && depth == stair.Depth)
                                     continue;
 
+                                // The stair's own opening is open: nothing is on it, there being nothing to stand on.
                                 Assert.That(level.Occupied.Contains(tile) && !walls.Contains(tile), Is.False,
                                     $"Nothing at {tile} on level {depth}, beside the stair at {stair.Tile}.");
                             }
@@ -381,26 +382,123 @@ public sealed class CFHouseShaperTest
         });
     }
 
+    /// <summary>
+    /// The opening over every stair is two tiles, the stair's and the one before its foot, laid along the way it climbs,
+    /// and the ten tiles round them are clear floor, the arrival among them:
+    /// <code>
+    /// ####
+    /// #>>#
+    /// ####
+    /// </code>
+    /// turned to the stair's way.
+    /// </summary>
     [Test]
-    public void TheHoleAboveEveryStairIsRingedWithFloor([Range(0, 19)] int seed)
+    public void TheOpeningAboveEveryStairIsTwoTilesRingedWithFloor([Range(0, 19)] int seed)
     {
         var shape = BuildRaised(seed);
         Assert.Multiple(() =>
         {
             foreach (var stair in shape.Stairs)
             {
-                var above = Level(shape, stair.Depth + 1);
-                Assert.That(above.Floor.Contains(stair.Tile), Is.False, $"Seed {seed}: the hole over {stair.Tile} is open.");
-                foreach (var near in Around(stair.Tile))
-                {
-                    if (near == stair.Tile)
-                        continue;
+                CheckOpening(Level(shape, stair.Depth + 1), stair, $"Seed {seed}");
+            }
+        });
+    }
 
-                    Assert.That(above.Floor.Contains(near) && !above.Occupied.Contains(near),
-                        $"Seed {seed}: {near} round the hole over the stair at {stair.Tile} on depth {stair.Depth + 1} is clear floor.");
+    /// <summary>Over enough seeds, stairs climb all four ways, and each way's opening is the two tiles behind its arrival.</summary>
+    [Test]
+    public void StairOpeningsFollowEveryWayAStairClimbs()
+    {
+        var ways = new HashSet<Vector2i>();
+        for (var seed = 0; seed < 40 && ways.Count < 4; seed++)
+        {
+            var shape = BuildRaised(seed);
+            foreach (var stair in shape.Stairs)
+            {
+                ways.Add(stair.Climb);
+                CheckOpening(Level(shape, stair.Depth + 1), stair, $"Seed {seed}");
+            }
+        }
+
+        Assert.That(ways, Is.EquivalentTo(CFSiteTiles.Cardinal), "Stairs climb north, south, east and west.");
+    }
+
+    /// <summary>
+    /// Every stair the shaper places has a rail round its opening, on the level above, on the stair's tile and turned as
+    /// the stair is, so its open end faces the arrival. A drawn stair's one-tile opening gets none.
+    /// </summary>
+    [Test]
+    public void EveryPlacedStairHasARailTurnedWithIt([Range(0, 9)] int seed)
+    {
+        var shape = BuildRaised(seed);
+        Assert.Multiple(() =>
+        {
+            foreach (var stair in shape.Stairs)
+            {
+                var rails = Level(shape, stair.Depth + 1).Entities
+                    .Where(e => e.Tile == stair.Tile && e.Id == new EntProtoId("CFStairOutline"))
+                    .ToList();
+
+                if (stair.Drawn)
+                {
+                    Assert.That(rails, Is.Empty, $"Seed {seed}: the drawn stair at {stair.Tile} has no rail.");
+                    continue;
+                }
+
+                Assert.That(rails, Has.Count.EqualTo(1), $"Seed {seed}: the stair at {stair.Tile} has one rail above it.");
+                if (rails.Count == 1)
+                {
+                    Assert.That(rails[0].Rotation, Is.EqualTo(CFHouseShaper.Turn(-stair.Climb)),
+                        $"Seed {seed}: the rail at {stair.Tile} is turned as its stair, climbing {stair.Climb}.");
                 }
             }
         });
+    }
+
+    [Test]
+    public void TheOpeningLiesAlongTheClimb()
+    {
+        Assert.Multiple(() =>
+        {
+            var tile = new Vector2i(5, 5);
+            foreach (var (climb, back) in new[]
+                     {
+                         (new Vector2i(0, 1), new Vector2i(5, 4)),
+                         (new Vector2i(0, -1), new Vector2i(5, 6)),
+                         (new Vector2i(1, 0), new Vector2i(4, 5)),
+                         (new Vector2i(-1, 0), new Vector2i(6, 5)),
+                     })
+            {
+                var stair = new CFHouseStair(tile, climb, 0);
+                Assert.That(stair.Opening, Is.EquivalentTo(new[] { tile, back }), $"Climbing {climb}, the opening runs back from the arrival.");
+                Assert.That(stair.Opening, Does.Not.Contain(tile + climb), $"Climbing {climb}, the arrival is never open.");
+                Assert.That(new CFHouseStair(tile, climb, 0, Drawn: true).Opening, Is.EqualTo(new[] { tile }),
+                    "A drawn stair's opening is what its plan drew.");
+            }
+        });
+    }
+
+    /// <summary>
+    /// The stair's opening is open above, its arrival is floor, and the block round the opening is clear floor of the
+    /// building: never a wall, a doorway or anything placed.
+    /// </summary>
+    private static void CheckOpening(CFSiteShape above, CFHouseStair stair, string what)
+    {
+        var opening = stair.Opening;
+        Assert.That(opening, Has.Length.EqualTo(stair.Drawn ? 1 : 2),
+            $"{what}: the stair at {stair.Tile} has a two-tile opening, or the one its plan drew.");
+        foreach (var open in opening)
+        {
+            Assert.That(above.Floor.Contains(open) || above.Tiles.ContainsKey(open), Is.False,
+                $"{what}: {open} over the stair at {stair.Tile} climbing {stair.Climb} is open.");
+        }
+
+        Assert.That(above.Walkable.Contains(stair.Tile + stair.Climb), $"{what}: the arrival of the stair at {stair.Tile} is floor.");
+        foreach (var near in opening.SelectMany(Around).Distinct().Where(t => !opening.Contains(t)))
+        {
+            Assert.That(above.Floor.Contains(near) && !above.Occupied.Contains(near),
+                $"{what}: {near} round the opening over the stair at {stair.Tile} climbing {stair.Climb} on depth {stair.Depth + 1} is clear floor.");
+        }
     }
 
     [Test]
@@ -780,7 +878,7 @@ public sealed class CFHouseShaperTest
                 var arrival = stair.Tile + stair.Climb;
                 var box = Footprint(level, arrival);
                 var walls = Walls(level);
-                var stairHoles = shape.Stairs.Where(s => s.Depth == stair.Depth).Select(s => s.Tile).ToHashSet();
+                var stairHoles = shape.Stairs.Where(s => s.Depth == stair.Depth).SelectMany(s => s.Opening).ToHashSet();
                 for (var x = box.Left; x < box.Right; x++)
                 {
                     for (var y = box.Bottom; y < box.Top; y++)
@@ -833,7 +931,8 @@ public sealed class CFHouseShaperTest
             foreach (var (depth, level) in shape.Levels)
             {
                 var walls = Walls(level);
-                foreach (var entity in level.Entities.Where(e => !walls.Contains(e.Tile)))
+                // A stair rail stands over the opening it rails, by design.
+                foreach (var entity in level.Entities.Where(e => !walls.Contains(e.Tile) && e.Id != new EntProtoId("CFStairOutline")))
                 {
                     Assert.That(level.Floor.Contains(entity.Tile), $"{entity.Id} at {entity.Tile} on level {depth} stands on floor.");
                 }
@@ -847,7 +946,7 @@ public sealed class CFHouseShaperTest
                     var level = Level(shape, depth);
                     var walls = Walls(level);
                     var box = Footprint(level, depth == stair.Depth + 1 ? arrival : stair.Tile);
-                    var holes = shape.Stairs.Where(s => s.Depth == depth - 1).Select(s => s.Tile).ToHashSet();
+                    var holes = shape.Stairs.Where(s => s.Depth == depth - 1).SelectMany(s => s.Opening).ToHashSet();
                     foreach (var centre in new[] { stair.Tile, arrival })
                     {
                         for (var dx = -1; dx <= 1; dx++)
@@ -1946,7 +2045,7 @@ public sealed class CFHouseShaperTest
                     // The rings kept on the ladder's level: round a stair on it, and round the hole and the arrival of a
                     // stair from the level below. Neither the ladder nor its wall stands in one.
                     var rings = shape.Stairs.Where(st => st.Depth == ladder.Depth).Select(st => st.Tile)
-                        .Concat(shape.Stairs.Where(st => st.Depth == ladder.Depth - 1).SelectMany(st => new[] { st.Tile, st.Tile + st.Climb }));
+                        .Concat(shape.Stairs.Where(st => st.Depth == ladder.Depth - 1).SelectMany(st => st.Opening.Append(st.Tile + st.Climb)));
                     foreach (var middle in rings)
                     {
                         foreach (var tile in new[] { ladder.Tile, wall })
@@ -2236,8 +2335,7 @@ public sealed class CFHouseShaperTest
                 Assert.That(stairs, Has.Count.EqualTo(1), $"{name} has one stair up from its {kind}.");
                 foreach (var stair in stairs)
                 {
-                    Assert.That(shape.Floor.Contains(stair.Tile) || shape.Tiles.ContainsKey(stair.Tile), Is.False,
-                        $"{name}: the hole over the stair at {stair.Tile} is open on the ground.");
+                    CheckOpening(shape, stair, name);
                     Assert.That(shape.Walkable.Contains(stair.Tile + stair.Climb), $"{name}: the stair arrives on the ground's floor.");
                     Assert.That(under.Entities.Any(e => e.Tile == stair.Tile && e.Id == Stairs
                         && Math.Abs(Angle.ShortestDistance(e.Rotation, CFHouseShaper.Turn(-stair.Climb)).Degrees) < 1),
@@ -2246,8 +2344,11 @@ public sealed class CFHouseShaperTest
                     {
                         Assert.That(under.Walkable.Contains(near) && !under.Occupied.Contains(near) && !under.Entities.Any(e => e.Tile == near),
                             $"{name}: {near} in the ring of the stair at {stair.Tile} below is plain floor.");
-                        Assert.That(shape.Floor.Contains(near) && !shape.Occupied.Contains(near) && !shape.Entities.Any(e => e.Tile == near),
-                            $"{name}: {near} round the hole at {stair.Tile} on the ground is clear floor.");
+                        if (!stair.Opening.Contains(near))
+                        {
+                            Assert.That(shape.Floor.Contains(near) && !shape.Occupied.Contains(near) && !shape.Entities.Any(e => e.Tile == near),
+                                $"{name}: {near} round the hole at {stair.Tile} on the ground is clear floor.");
+                        }
                         Assert.That(under.KeepClear.Contains(near) && shape.KeepClear.Contains(near),
                             $"{name}: {near} by the stair at {stair.Tile} is kept clear on both levels.");
                     }

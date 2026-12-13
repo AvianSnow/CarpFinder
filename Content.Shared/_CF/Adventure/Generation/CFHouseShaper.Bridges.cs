@@ -413,7 +413,7 @@ public static partial class CFHouseShaper
             {
                 // A stair's ring must be inside its building, so a stair never stands beside an outer wall and only
                 // the arrival test can refuse a doorway now. The stair test is kept in case that rule ever loosens.
-                if (near == stair.Tile || near == arrival)
+                if (near == arrival || Array.IndexOf(stair.Opening, near) >= 0)
                     return false;
             }
         }

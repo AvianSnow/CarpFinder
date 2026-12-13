@@ -302,7 +302,7 @@ public static partial class CFHouseShaper
 
         foreach (var stair in drawn.Stairs)
         {
-            level.PlanStairs.Add(new CFHouseStair(World(stair.Tile), PlanWay(front, stair.Climb), depth));
+            level.PlanStairs.Add(new CFHouseStair(World(stair.Tile), PlanWay(front, stair.Climb), depth, Drawn: true));
         }
 
         foreach (var ladder in drawn.Ladders)
@@ -466,7 +466,7 @@ public static partial class CFHouseShaper
             if (!shape.Levels.TryGetValue(depth, out var up))
                 shape.Levels[depth] = up = new CFSiteShape { WallIn = false };
 
-            Realize(gen, kinds, building.Levels[depth], material, up, hole: null, drawn: true, random);
+            Realize(gen, kinds, building.Levels[depth], material, up, holes: null, drawn: true, random);
         }
 
         for (var depth = 0; depth < building.Storeys - 1; depth++)
@@ -475,7 +475,7 @@ public static partial class CFHouseShaper
             var on = depth == 0 ? shape : shape.Levels[depth];
             foreach (var stair in level.PlanStairs)
             {
-                PlaceStair(shape, on, (stair.Tile, stair.Climb), depth, material.Stairs!.Value);
+                PlaceStair(shape, on, (stair.Tile, stair.Climb), depth, material.Stairs!.Value, drawn: true);
                 KeepClear(building, depth, Around(stair.Tile));
                 KeepClear(building, depth + 1, Around(stair.Tile));
                 KeepClear(building, depth + 1, Around(stair.Tile + stair.Climb));

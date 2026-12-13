@@ -262,6 +262,13 @@ public sealed partial class CFHousesGenerator : CFSiteGenerator
     [DataField(required: true)]
     public List<CFHouseMaterial> Materials = new();
 
+    /// <summary>
+    /// The rail laid round the opening above every stair the shaper places (not a drawn plan's, whose opening is one
+    /// tile), turned with the stair. Null lays none.
+    /// </summary>
+    [DataField]
+    public EntProtoId? StairOutline = "CFStairOutline";
+
     /// <summary>The share of outer wall, not counting corners, that is window.</summary>
     [DataField]
     public float WindowChance = 0.15f;

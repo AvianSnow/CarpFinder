@@ -1,4 +1,4 @@
-# Goblins from Monster Core, on the Crystall Edge goblin body (_CE/Mobs/Species/Goblin/parts.rsi). Numbers are the printed
+# Goblins from Monster Core, on the Crystall Edge goblin body (_CF/Mobs/Species/Goblin/parts.rsi). Numbers are the printed
 # stat blocks. How to add one: .agent/importcreatures.md.
 
 - type: startingGear

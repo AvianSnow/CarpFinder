@@ -9,10 +9,10 @@
   components:
   - type: Sprite
     snapCardinals: true
-    sprite: _CP14/Structures/Furniture/workbench.rsi
+    sprite: _CF/Structures/Furniture/workbench.rsi
     state: filler
   - type: Icon
-    sprite: _CP14/Structures/Furniture/workbench.rsi
+    sprite: _CF/Structures/Furniture/workbench.rsi
     state: filler
   - type: ActivatableUI
     key: enum.CFWorkbenchUiKey.Key
@@ -123,10 +123,10 @@
   components:
   - type: Sprite
     snapCardinals: false
-    sprite: _CP14/Structures/Specific/Blacksmith/anvil.rsi
+    sprite: _CF/Structures/Specific/Blacksmith/anvil.rsi
     state: icon
   - type: Icon
-    sprite: _CP14/Structures/Specific/Blacksmith/anvil.rsi
+    sprite: _CF/Structures/Specific/Blacksmith/anvil.rsi
     state: icon
   - type: Damageable
     damageModifierSet: Metallic
@@ -146,13 +146,13 @@
   - type: Sprite
     snapCardinals: false
     drawdepth: Mobs
-    sprite: _CP14/Structures/Specific/Blacksmith/furnace.rsi
+    sprite: _CF/Structures/Specific/Blacksmith/furnace.rsi
     layers:
     - state: base
     - state: fire
       shader: unshaded
   - type: Icon
-    sprite: _CP14/Structures/Specific/Blacksmith/furnace.rsi
+    sprite: _CF/Structures/Specific/Blacksmith/furnace.rsi
     state: base
   - type: Damageable
     damageModifierSet: Metallic

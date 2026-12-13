@@ -1,6 +1,6 @@
 # CrystallEdge's stairs (https://github.com/crystallpunk-14/crystall-edge), with permission from eshhhed. A ramp
 # with CFZLevelHighGround that a creature walks up and down between two levels, in place of the CP14 teleport
-# stairs. The sprites are CrystallEdge's, CC-BY-SA-4.0, and stay in Resources/Textures/_CE.
+# stairs. The sprites are CrystallEdge's, CC-BY-SA-4.0, in Resources/Textures/_CF/Structures/Stairs.
 #
 # Mapping: the stairs stand on a floor tile of the lower level, and the tile straight above them on the level
 # above is left empty. The ramp climbs towards the side the sprite rises to: north with no rotation. Whoever
@@ -148,7 +148,7 @@
   - type: PlacementReplacement
     key: walls
   - type: Sprite
-    sprite: _CE/Structures/Architecture/Stairs/frame.rsi
+    sprite: _CF/Structures/Stairs/frame.rsi
     state: straight
     drawdepth: Mobs
   - type: Physics
@@ -236,7 +236,7 @@
   name: wooden stairs
   components:
   - type: Sprite
-    sprite: _CE/Structures/Architecture/Stairs/wooden.rsi
+    sprite: _CF/Structures/Stairs/wooden.rsi
   - type: Damageable
     damageModifierSet: CFWoodStructural
   - type: Injurable
@@ -301,7 +301,7 @@
   name: stone stairs
   components:
   - type: Sprite
-    sprite: _CE/Structures/Architecture/Stairs/stone.rsi
+    sprite: _CF/Structures/Stairs/stone.rsi
   - type: Damageable
     damageModifierSet: CFRockStructural
   - type: Injurable

@@ -12,7 +12,7 @@
       drawdepth: Mobs
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CP14/Mobs/Animals/bear.rsi
+          sprite: _CF/Mobs/Animals/bear.rsi
           state: live
     - type: DamageStateVisuals
       states:

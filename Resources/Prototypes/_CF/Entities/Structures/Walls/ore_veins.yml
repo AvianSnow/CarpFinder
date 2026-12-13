@@ -5,9 +5,9 @@
   description: A solid stone natural wall. You can see the sharp flecks of copper in it.
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_copper.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_copper.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_copper.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_copper.rsi
     - type: Destructible
       thresholds:
         - trigger: !type:DamageTrigger
@@ -38,9 +38,9 @@
   description: A solid stone natural wall. You can see the sharp flecks of iron in it.
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_iron.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_iron.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_iron.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_iron.rsi
     - type: Destructible
       thresholds:
         - trigger: !type:DamageTrigger
@@ -72,9 +72,9 @@
   description: A solid stone natural wall. You see the tantalizing particles of gold in it.
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_gold.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_gold.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_gold.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_gold.rsi
     - type: Destructible
       thresholds:
         - trigger: !type:DamageTrigger
@@ -113,9 +113,9 @@
   description: A solid stone natural wall. You see the tantalizing particles of mithril in it.
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_mithril.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_mithril.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_mithril.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_mithril.rsi
     - type: Destructible
       thresholds:
         - trigger: !type:DamageTrigger
@@ -151,9 +151,9 @@
   description: A solid stone natural wall. You see the tantalizing particles of coal in it.
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_coal.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_coal.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_coal.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_coal.rsi
     - type: Destructible
       thresholds:
         - trigger: !type:DamageTrigger

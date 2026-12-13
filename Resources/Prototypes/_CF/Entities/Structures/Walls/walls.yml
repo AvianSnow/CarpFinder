@@ -66,9 +66,9 @@
   parent: CFBaseWall
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/wooden_palisad.rsi
+      sprite: _CF/Structures/Walls/wooden_palisad.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/wooden_palisad.rsi
+      sprite: _CF/Structures/Walls/wooden_palisad.rsi
     - type: IconSmooth
       key: CFWall
       states:

@@ -92,7 +92,7 @@ public sealed class CFBuildingPlanTest
             Assert.That(ground.Floor, Does.Contain(new Vector2i(3, 3)), "A stair stands on floor.");
 
             // East has four tiles of open floor above and two below; north two and two.
-            Assert.That(ground.Stairs, Is.EquivalentTo(new[] { new CFHouseStair(new Vector2i(3, 3), new Vector2i(1, 0), 0) }));
+            Assert.That(ground.Stairs, Is.EquivalentTo(new[] { new CFHouseStair(new Vector2i(3, 3), new Vector2i(1, 0), 0, Drawn: true) }));
 
             Assert.That(ground.Furniture.Select(f => (f.Tile, f.Mark)),
                 Is.EquivalentTo(new[] { (new Vector2i(1, 5), 'B'), (new Vector2i(7, 1), 'T') }));

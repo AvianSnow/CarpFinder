@@ -6,7 +6,7 @@
   editorHidden: false
   id: CFFloorMarbleCave
   name: marble-cave
-  sprite: /Textures/_CP14/Tiles/marble_cave.png
+  sprite: /Textures/_CF/Tiles/marble_cave.png
   variants: 14
   placementVariants:
   - 1.0
@@ -55,7 +55,7 @@
   editorHidden: false
   id: CFFloorDirt
   name: cf-tiles-dirt
-  sprite: /Textures/_CP14/Tiles/Dirt/cavedrought.png
+  sprite: /Textures/_CF/Tiles/Dirt/cavedrought.png
   variants: 16
   placementVariants:
   - 1.0
@@ -76,14 +76,14 @@
   - 1.0
   edgeSpritePriority: 1
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/Dirt/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/Dirt/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/Dirt/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/Dirt/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/Dirt/double_edge_S.png
-    East: /Textures/_CP14/Tiles/Dirt/double_edge_E.png
-    North: /Textures/_CP14/Tiles/Dirt/double_edge_N.png
-    West: /Textures/_CP14/Tiles/Dirt/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/Dirt/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Dirt/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Dirt/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Dirt/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Dirt/double_edge_S.png
+    East: /Textures/_CF/Tiles/Dirt/double_edge_E.png
+    North: /Textures/_CF/Tiles/Dirt/double_edge_N.png
+    West: /Textures/_CF/Tiles/Dirt/double_edge_W.png
   baseTurf: CFFloorBase
   deconstructTools: [ CFDigging ]
   itemDrop: CFRandomDirtLootSpawner
@@ -97,7 +97,7 @@
   editorHidden: false
   id: CFFloorCobblestone
   name: cf-tiles-cobblestone
-  sprite: /Textures/_CP14/Tiles/Cobblestone/cobble.png
+  sprite: /Textures/_CF/Tiles/Cobblestone/cobble.png
   variants: 5
   placementVariants:
   - 1.0
@@ -107,14 +107,14 @@
   - 1.0
   edgeSpritePriority: 2
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/Cobblestone/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/Cobblestone/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/Cobblestone/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/Cobblestone/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/Cobblestone/double_edge_S.png
-    East: /Textures/_CP14/Tiles/Cobblestone/double_edge_E.png
-    North: /Textures/_CP14/Tiles/Cobblestone/double_edge_N.png
-    West: /Textures/_CP14/Tiles/Cobblestone/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/Cobblestone/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Cobblestone/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Cobblestone/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Cobblestone/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Cobblestone/double_edge_S.png
+    East: /Textures/_CF/Tiles/Cobblestone/double_edge_E.png
+    North: /Textures/_CF/Tiles/Cobblestone/double_edge_N.png
+    West: /Textures/_CF/Tiles/Cobblestone/double_edge_W.png
   baseTurf: CFFloorDirt
   deconstructTools: [ CFDigging ]
   itemDrop: CFRandomStoneLootSpawner
@@ -128,7 +128,7 @@
   id: CFFloorMycelium
   editorHidden: false
   name: cf-tiles-mycelium
-  sprite: /Textures/_CP14/Tiles/Mycelium/tile.png
+  sprite: /Textures/_CF/Tiles/Mycelium/tile.png
   variants: 12
   placementVariants:
   - 1.0
@@ -145,10 +145,10 @@
   - 1.0
   edgeSpritePriority: 3
   edgeSprites:
-    South: /Textures/_CP14/Tiles/Mycelium/double_edge_S.png
-    East: /Textures/_CP14/Tiles/Mycelium/double_edge_E.png
-    North: /Textures/_CP14/Tiles/Mycelium/double_edge_N.png
-    West: /Textures/_CP14/Tiles/Mycelium/double_edge_W.png
+    South: /Textures/_CF/Tiles/Mycelium/double_edge_S.png
+    East: /Textures/_CF/Tiles/Mycelium/double_edge_E.png
+    North: /Textures/_CF/Tiles/Mycelium/double_edge_N.png
+    West: /Textures/_CF/Tiles/Mycelium/double_edge_W.png
   baseTurf: CFFloorDirt
   deconstructTools: [ CFDigging ]
   itemDrop: CFRandomDirtLootSpawner
@@ -162,7 +162,7 @@
   id: CFFloorMyceliumLight
   editorHidden: false
   name: cf-tiles-mycelium-light
-  sprite: /Textures/_CP14/Tiles/MyceliumLight/tile.png
+  sprite: /Textures/_CF/Tiles/MyceliumLight/tile.png
   variants: 12
   placementVariants:
   - 1.0
@@ -179,10 +179,10 @@
   - 1.0
   edgeSpritePriority: 4
   edgeSprites:
-    South: /Textures/_CP14/Tiles/MyceliumLight/double_edge_S.png
-    East: /Textures/_CP14/Tiles/MyceliumLight/double_edge_E.png
-    North: /Textures/_CP14/Tiles/MyceliumLight/double_edge_N.png
-    West: /Textures/_CP14/Tiles/MyceliumLight/double_edge_W.png
+    South: /Textures/_CF/Tiles/MyceliumLight/double_edge_S.png
+    East: /Textures/_CF/Tiles/MyceliumLight/double_edge_E.png
+    North: /Textures/_CF/Tiles/MyceliumLight/double_edge_N.png
+    West: /Textures/_CF/Tiles/MyceliumLight/double_edge_W.png
   baseTurf: CFFloorDirt
   deconstructTools: [ CFDigging ]
   itemDrop: CFRandomDirtLootSpawner
@@ -196,7 +196,7 @@
   editorHidden: false
   id: CFFloorSand
   name: cf-tiles-sand
-  sprite: /Textures/_CP14/Tiles/Sand/sand.png
+  sprite: /Textures/_CF/Tiles/Sand/sand.png
   variants: 5
   placementVariants:
   - 1.0
@@ -206,14 +206,14 @@
   - 1.0
   edgeSpritePriority: 5
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/Sand/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/Sand/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/Sand/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/Sand/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/Sand/double_edge_S.png
-    East: /Textures/_CP14/Tiles/Sand/double_edge_E.png
-    North: /Textures/_CP14/Tiles/Sand/double_edge_N.png
-    West: /Textures/_CP14/Tiles/Sand/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/Sand/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Sand/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Sand/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Sand/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Sand/double_edge_S.png
+    East: /Textures/_CF/Tiles/Sand/double_edge_E.png
+    North: /Textures/_CF/Tiles/Sand/double_edge_N.png
+    West: /Textures/_CF/Tiles/Sand/double_edge_W.png
   baseTurf: CFFloorBase
   deconstructTools: [ CFDigging ]
   itemDrop: CFDirtEffect #TODO sand variant

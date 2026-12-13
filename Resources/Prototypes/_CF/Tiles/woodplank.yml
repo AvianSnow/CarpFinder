@@ -4,7 +4,7 @@
   editorHidden: false
   id: CFFloorRedWoodPlanks
   name: cf-tiles-red-woodplanks
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_woodplanks.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_woodplanks.png
   variants: 4
   placementVariants:
   - 1.0
@@ -13,15 +13,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
+  baseTurf: CFFloorPlanks
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
   isSubfloor: false
@@ -35,7 +35,7 @@
   editorHidden: false
   id: CFFloorRedWoodPlanksBig
   name: cf-tiles-red-woodplanks-big
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_woodplanks_big.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_woodplanks_big.png
   variants: 4
   placementVariants:
   - 1.0
@@ -44,15 +44,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
@@ -66,7 +66,7 @@
   editorHidden: false
   id: CFFloorRedWoodPlanksCruciform
   name: cf-tiles-red-woodplanks-cruciform
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_woodplanks_cruciform.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_woodplanks_cruciform.png
   variants: 4
   placementVariants:
   - 1.0
@@ -75,15 +75,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
@@ -97,7 +97,7 @@
   editorHidden: false
   id: CFFloorRedWoodPlanksStairways
   name: cf-tiles-red-woodplanks-stairways
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_woodplanks_stairways.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_woodplanks_stairways.png
   variants: 4
   placementVariants:
   - 1.0
@@ -106,15 +106,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
@@ -130,7 +130,7 @@
   editorHidden: false
   id: CFFloorRedWoodPlanksBroken
   name: cf-tiles-red-woodplanks-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_woodplanks_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_woodplanks_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -139,15 +139,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -160,7 +160,7 @@
   editorHidden: false
   id: CFFloorRedWoodPlanksBigBroken
   name: cf-tiles-red-woodplanks-big-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_woodplanks_big_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_woodplanks_big_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -169,15 +169,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -190,7 +190,7 @@
   editorHidden: false
   id: CFFloorRedWoodPlanksCruciformBroken
   name: cf-tiles-red-woodplanks-cruciform-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_woodplanks_cruciform_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_woodplanks_cruciform_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -199,15 +199,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -220,7 +220,7 @@
   editorHidden: false
   id: CFFloorRedWoodPlanksStairwaysBroken
   name: cf-tiles-red-woodplanks-stairways-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_woodplanks_stairways_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_woodplanks_stairways_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -229,15 +229,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/RedWood/red_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -256,7 +256,7 @@
   editorHidden: false
   id: CFFloorBirchWoodPlanks
   name: cf-tiles-birch-woodplanks
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_woodplanks.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_woodplanks.png
   variants: 4
   placementVariants:
   - 1.0
@@ -265,15 +265,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFFloorTileBirchWoodplanks
@@ -287,7 +287,7 @@
   editorHidden: false
   id: CFFloorBirchWoodPlanksBig
   name: cf-tiles-birch-woodplanks-big
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_woodplanks_big.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_woodplanks_big.png
   variants: 4
   placementVariants:
   - 1.0
@@ -296,15 +296,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFFloorTileBirchWoodplanksBig
@@ -318,7 +318,7 @@
   editorHidden: false
   id: CFFloorBirchWoodPlanksCruciform
   name: cf-tiles-birch-woodplanks-cruciform
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_woodplanks_cruciform.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_woodplanks_cruciform.png
   variants: 4
   placementVariants:
   - 1.0
@@ -327,15 +327,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFFloorTileBirchWoodplanksCruciform
@@ -349,7 +349,7 @@
   editorHidden: false
   id: CFFloorBirchWoodPlanksStairways
   name: cf-tiles-birch-woodplanks-stairways
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_woodplanks_stairways.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_woodplanks_stairways.png
   variants: 4
   placementVariants:
   - 1.0
@@ -358,15 +358,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFFloorTileBirchWoodplanksStairs
@@ -382,7 +382,7 @@
   editorHidden: false
   id: CFFloorBirchWoodPlanksBroken
   name: cf-tiles-birch-woodplanks-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_woodplanks_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_woodplanks_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -391,15 +391,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -412,7 +412,7 @@
   editorHidden: false
   id: CFFloorBirchWoodPlanksBigBroken
   name: cf-tiles-birch-woodplanks-big-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_woodplanks_big_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_woodplanks_big_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -421,15 +421,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -442,7 +442,7 @@
   editorHidden: false
   id: CFFloorBirchWoodPlanksCruciformBroken
   name: cf-tiles-birch-woodplanks-cruciform-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_woodplanks_cruciform_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_woodplanks_cruciform_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -451,15 +451,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -472,7 +472,7 @@
   editorHidden: false
   id: CFFloorBirchWoodPlanksStairwaysBroken
   name: cf-tiles-birch-woodplanks-stairways-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_woodplanks_stairways_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_woodplanks_stairways_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -481,15 +481,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -508,7 +508,7 @@
   editorHidden: false
   id: CFFloorOakWoodPlanks
   name: cf-tiles-oak-woodplanks
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_woodplanks.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_woodplanks.png
   variants: 4
   placementVariants:
   - 1.0
@@ -517,15 +517,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFFloorTileOakWoodplanks
@@ -539,7 +539,7 @@
   editorHidden: false
   id: CFFloorOakWoodPlanksBig
   name: cf-tiles-oak-woodplanks-big
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_woodplanks_big.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_woodplanks_big.png
   variants: 4
   placementVariants:
   - 1.0
@@ -548,15 +548,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFFloorTileOakWoodplanksBig
@@ -570,7 +570,7 @@
   editorHidden: false
   id: CFFloorOakWoodPlanksCruciform
   name: cf-tiles-oak-woodplanks-cruciform
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_woodplanks_cruciform.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_woodplanks_cruciform.png
   variants: 4
   placementVariants:
   - 1.0
@@ -579,15 +579,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFFloorTileOakWoodplanksCruciform
@@ -601,7 +601,7 @@
   editorHidden: false
   id: CFFloorOakWoodPlanksStairways
   name: cf-tiles-oak-woodplanks-stairways
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_woodplanks_stairways.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_woodplanks_stairways.png
   variants: 4
   placementVariants:
   - 1.0
@@ -610,15 +610,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFFloorTileOakWoodplanksStairs
@@ -634,7 +634,7 @@
   editorHidden: false
   id: CFFloorOakWoodPlanksBroken
   name: cf-tiles-oak-woodplanks-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_woodplanks_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_woodplanks_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -643,15 +643,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -664,7 +664,7 @@
   editorHidden: false
   id: CFFloorOakWoodPlanksBigBroken
   name: cf-tiles-oak-woodplanks-big-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_woodplanks_big_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_woodplanks_big_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -673,15 +673,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -694,7 +694,7 @@
   editorHidden: false
   id: CFFloorOakWoodPlanksCruciformBroken
   name: cf-tiles-oak-woodplanks-cruciform-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_woodplanks_cruciform_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_woodplanks_cruciform_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -703,15 +703,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -724,7 +724,7 @@
   editorHidden: false
   id: CFFloorOakWoodPlanksStairwaysBroken
   name: cf-tiles-oak-woodplanks-stairways-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_woodplanks_stairways_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_woodplanks_stairways_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -733,15 +733,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/OakWood/oak_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -760,7 +760,7 @@
   editorHidden: false
   id: CFFloorDarkWoodPlanks
   name: cf-tiles-dark-woodplanks
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_woodplanks.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_woodplanks.png
   variants: 4
   placementVariants:
   - 1.0
@@ -769,15 +769,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
@@ -791,7 +791,7 @@
   editorHidden: false
   id: CFFloorDarkWoodPlanksBig
   name: cf-tiles-dark-woodplanks-big
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_woodplanks_big.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_woodplanks_big.png
   variants: 4
   placementVariants:
   - 1.0
@@ -800,15 +800,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
@@ -822,7 +822,7 @@
   editorHidden: false
   id: CFFloorDarkWoodPlanksCruciform
   name: cf-tiles-dark-woodplanks-cruciform
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_woodplanks_cruciform.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_woodplanks_cruciform.png
   variants: 4
   placementVariants:
   - 1.0
@@ -831,15 +831,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
@@ -853,7 +853,7 @@
   editorHidden: false
   id: CFFloorDarkWoodPlanksStairways
   name: cf-tiles-dark-woodplanks-stairways
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_woodplanks_stairways.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_woodplanks_stairways.png
   variants: 4
   placementVariants:
   - 1.0
@@ -862,15 +862,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
@@ -886,7 +886,7 @@
   editorHidden: false
   id: CFFloorDarkWoodPlanksBroken
   name: cf-tiles-dark-woodplanks-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_woodplanks_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_woodplanks_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -895,15 +895,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -916,7 +916,7 @@
   editorHidden: false
   id: CFFloorDarkWoodPlanksBigBroken
   name: cf-tiles-dark-woodplanks-big-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_woodplanks_big_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_woodplanks_big_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -925,15 +925,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -946,7 +946,7 @@
   editorHidden: false
   id: CFFloorDarkWoodPlanksCruciformBroken
   name: cf-tiles-dark-woodplanks-cruciform-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_woodplanks_cruciform_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_woodplanks_cruciform_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -955,15 +955,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -976,7 +976,7 @@
   editorHidden: false
   id: CFFloorDarkWoodPlanksStairwaysBroken
   name: cf-tiles-dark-woodplanks-stairways-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_woodplanks_stairways_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_woodplanks_stairways_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -985,15 +985,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -1011,18 +1011,18 @@
   editorHidden: false
   id: CFFloorWoodPlanksBurned
   name: cf-tiles-woodplanks-burned
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/Burned/woodplanks_burned.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/Burned/woodplanks_burned.png
   edgeSpritePriority: 100
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -1034,18 +1034,18 @@
   editorHidden: false
   id: CFFloorWoodPlanksBigBurned
   name: cf-tiles-woodplanks-big-burned
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/Burned/woodplanks_big_burned.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/Burned/woodplanks_big_burned.png
   edgeSpritePriority: 100
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -1057,18 +1057,18 @@
   editorHidden: false
   id: CFFloorWoodPlanksCruciformBurned
   name: cf-tiles-woodplanks-cruciform-burned
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/Burned/woodplanks_cruciform_burned.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/Burned/woodplanks_cruciform_burned.png
   edgeSpritePriority: 100
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -1080,18 +1080,18 @@
   editorHidden: false
   id: CFFloorWoodPlanksStairwaysBurned
   name: cf-tiles-woodplanks-stairways-burned
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/Burned/woodplanks_stairways_burned.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/Burned/woodplanks_stairways_burned.png
   edgeSpritePriority: 100
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/Burned/single_edge_burned_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/Burned/double_edge_burned_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/Burned/single_edge_burned_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/Burned/double_edge_burned_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -1105,7 +1105,7 @@
   editorHidden: false
   id: CFFloorLucensWoodPlanks
   name: cf-tiles-lucens-woodplanks
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_woodplanks.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_woodplanks.png
   variants: 4
   placementVariants:
   - 1.0
@@ -1114,15 +1114,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
+  baseTurf: CFFloorPlanks
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
   isSubfloor: false
@@ -1136,7 +1136,7 @@
   editorHidden: false
   id: CFFloorLucensWoodPlanksBig
   name: cf-tiles-lucens-woodplanks-big
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_big.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_big.png
   variants: 4
   placementVariants:
   - 1.0
@@ -1145,15 +1145,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
@@ -1167,7 +1167,7 @@
   editorHidden: false
   id: CFFloorLucensWoodPlanksCruciform
   name: cf-tiles-lucens-woodplanks-cruciform
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_cruciform.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_cruciform.png
   variants: 4
   placementVariants:
   - 1.0
@@ -1176,15 +1176,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
@@ -1198,7 +1198,7 @@
   editorHidden: false
   id: CFFloorLucensWoodPlanksStairways
   name: cf-tiles-lucens-woodplanks-stairways
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_stairways.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_stairways.png
   variants: 4
   placementVariants:
   - 1.0
@@ -1207,15 +1207,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   itemDrop: CFWoodenPlanks1
@@ -1231,7 +1231,7 @@
   editorHidden: false
   id: CFFloorLucensWoodPlanksBroken
   name: cf-tiles-lucens-woodplanks-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -1240,15 +1240,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -1261,7 +1261,7 @@
   editorHidden: false
   id: CFFloorLucensWoodPlanksBigBroken
   name: cf-tiles-lucens-woodplanks-big-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_big_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_big_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -1270,15 +1270,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -1291,7 +1291,7 @@
   editorHidden: false
   id: CFFloorLucensWoodPlanksCruciformBroken
   name: cf-tiles-lucens-woodplanks-cruciform-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_cruciform_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_cruciform_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -1300,15 +1300,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -1321,7 +1321,7 @@
   editorHidden: false
   id: CFFloorLucensWoodPlanksStairwaysBroken
   name: cf-tiles-lucens-woodplanks-stairways-broken
-  sprite: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_stairways_broken.png
+  sprite: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_woodplanks_stairways_broken.png
   variants: 4
   placementVariants:
   - 1.0
@@ -1330,15 +1330,15 @@
   - 1.0
   edgeSpritePriority: 101
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
-    South: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
-    East: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
-    North: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
-    West: /Textures/_CP14/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
-  baseTurf: CFFloorFoundation
+    SouthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_single_edge_SW.png
+    South: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_S.png
+    East: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_E.png
+    North: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_N.png
+    West: /Textures/_CF/Tiles/WoodPlanks/LucensWood/lucens_double_edge_W.png
+  baseTurf: CFFloorPlanks
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:

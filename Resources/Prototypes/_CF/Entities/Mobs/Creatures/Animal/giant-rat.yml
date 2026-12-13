@@ -13,7 +13,7 @@
       drawdepth: SmallMobs
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CP14/Mobs/Pets/rat.rsi
+          sprite: _CF/Mobs/Pets/rat.rsi
           state: rat
     - type: DamageStateVisuals
       states:

@@ -7,7 +7,7 @@
   description: Have you ever heard how infected mushrooms sound?
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Flora/tree_mushroom.rsi
+    sprite: _CF/Structures/Flora/tree_mushroom.rsi
     offset: 0,0.9
     layers:
     - state: 1_log

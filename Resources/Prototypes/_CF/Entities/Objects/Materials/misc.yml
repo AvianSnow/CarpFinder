@@ -70,7 +70,7 @@
     shape:
     - 0,0,0,1
   - type: Sprite
-    sprite: _CP14/Structures/Dungeon/demiplan_rift_core.rsi
+    sprite: _CF/Structures/Dungeon/demiplan_rift_core.rsi
     layers:
       - state: core1
         map: ["random"]

@@ -14,7 +14,7 @@
   editorHidden: false
   id: CFFloorBase
   name: cf-tiles-base
-  sprite: /Textures/_CP14/Tiles/cave.png
+  sprite: /Textures/_CF/Tiles/cave.png
   variants: 14
   placementVariants:
   - 1.0

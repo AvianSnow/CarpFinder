@@ -1,0 +1,558 @@
+# Tiles for art in Textures/_CF/Tiles that had none (13 December 2026). Each sprite's licence is in the
+# attributions.yml beside it. Natural ground first, then floors laid on a foundation.
+
+# CrystallEdge's autumn grass, as the other grasses (grass.yml).
+- type: tile
+  id: CFFloorGrassAutumn
+  editorHidden: false
+  name: cf-tiles-grass-autumn
+  sprite: /Textures/_CF/Tiles/GrassAutumn/grass.png
+  variants: 6
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 6
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/GrassAutumn/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/GrassAutumn/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/GrassAutumn/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/GrassAutumn/single_edge_SW.png
+    South: /Textures/_CF/Tiles/GrassAutumn/double_edge_S.png
+    East: /Textures/_CF/Tiles/GrassAutumn/double_edge_E.png
+    North: /Textures/_CF/Tiles/GrassAutumn/double_edge_N.png
+    West: /Textures/_CF/Tiles/GrassAutumn/double_edge_W.png
+  baseTurf: CFFloorDirt
+  deconstructTools: [ CFDigging ]
+  itemDrop: CFRandomDirtLootSpawner
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepGrass
+  heatCapacity: 10000
+  weather: true
+
+- type: tile
+  id: CFFloorGrassAutumnLight
+  editorHidden: false
+  name: cf-tiles-grass-autumn-light
+  sprite: /Textures/_CF/Tiles/GrassAutumnLight/grass.png
+  variants: 6
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 7
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/GrassAutumnLight/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/GrassAutumnLight/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/GrassAutumnLight/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/GrassAutumnLight/single_edge_SW.png
+    South: /Textures/_CF/Tiles/GrassAutumnLight/double_edge_S.png
+    East: /Textures/_CF/Tiles/GrassAutumnLight/double_edge_E.png
+    North: /Textures/_CF/Tiles/GrassAutumnLight/double_edge_N.png
+    West: /Textures/_CF/Tiles/GrassAutumnLight/double_edge_W.png
+  baseTurf: CFFloorDirt
+  deconstructTools: [ CFDigging ]
+  itemDrop: CFRandomDirtLootSpawner
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepGrass
+  heatCapacity: 10000
+  weather: true
+
+- type: tile
+  id: CFFloorGrassAutumnTall
+  editorHidden: false
+  name: cf-tiles-grass-autumn-tall
+  sprite: /Textures/_CF/Tiles/GrassAutumnTall/grass.png
+  variants: 6
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 8
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/GrassAutumnTall/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/GrassAutumnTall/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/GrassAutumnTall/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/GrassAutumnTall/single_edge_SW.png
+    South: /Textures/_CF/Tiles/GrassAutumnTall/double_edge_S.png
+    East: /Textures/_CF/Tiles/GrassAutumnTall/double_edge_E.png
+    North: /Textures/_CF/Tiles/GrassAutumnTall/double_edge_N.png
+    West: /Textures/_CF/Tiles/GrassAutumnTall/double_edge_W.png
+  baseTurf: CFFloorDirt
+  deconstructTools: [ CFDigging ]
+  itemDrop: CFRandomDirtLootSpawner
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepGrass
+  heatCapacity: 10000
+  weather: true
+
+# CrystallEdge's snow, a second look beside CP14's (natural.yml), slowing as its counterpart does.
+- type: tile
+  id: CFFloorSnowCE
+  editorHidden: false
+  name: cf-tiles-snow-ce
+  sprite: /Textures/_CF/Tiles/Snow/snow.png
+  variants: 6
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 1002
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/Snow/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Snow/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Snow/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Snow/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Snow/double_edge_S.png
+    East: /Textures/_CF/Tiles/Snow/double_edge_E.png
+    North: /Textures/_CF/Tiles/Snow/double_edge_N.png
+    West: /Textures/_CF/Tiles/Snow/double_edge_W.png
+  baseTurf: CFFloorDirt
+  deconstructTools: [ CFDigging ]
+  itemDrop: CFRandomSnowLootSpawner
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepSnow
+  heatCapacity: 10000
+  weather: true
+
+- type: tile
+  id: CFFloorSnowDeepCE
+  cfDifficultTerrain: Snow
+  editorHidden: false
+  name: cf-tiles-snow-deep-ce
+  sprite: /Textures/_CF/Tiles/SnowDeep/snow.png
+  variants: 6
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 1001
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/SnowDeep/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/SnowDeep/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/SnowDeep/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/SnowDeep/single_edge_SW.png
+    South: /Textures/_CF/Tiles/SnowDeep/double_edge_S.png
+    East: /Textures/_CF/Tiles/SnowDeep/double_edge_E.png
+    North: /Textures/_CF/Tiles/SnowDeep/double_edge_N.png
+    West: /Textures/_CF/Tiles/SnowDeep/double_edge_W.png
+  baseTurf: CFFloorDirt
+  deconstructTools: [ CFDigging ]
+  itemDrop: CFRandomSnowLootSpawner
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepSnow
+  heatCapacity: 10000
+  weather: true
+
+- type: tile
+  id: CFFloorSnowDeepDeepCE
+  cfDifficultTerrain: Snow
+  cfGreaterDifficultTerrain: true
+  editorHidden: false
+  name: cf-tiles-snow-deep-deep-ce
+  sprite: /Textures/_CF/Tiles/SnowDeepDeep/snow.png
+  variants: 6
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 1000
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/SnowDeepDeep/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/SnowDeepDeep/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/SnowDeepDeep/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/SnowDeepDeep/single_edge_SW.png
+    South: /Textures/_CF/Tiles/SnowDeepDeep/double_edge_S.png
+    East: /Textures/_CF/Tiles/SnowDeepDeep/double_edge_E.png
+    North: /Textures/_CF/Tiles/SnowDeepDeep/double_edge_N.png
+    West: /Textures/_CF/Tiles/SnowDeepDeep/double_edge_W.png
+  baseTurf: CFFloorDirt
+  deconstructTools: [ CFDigging ]
+  itemDrop: CFRandomSnowLootSpawner
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepSnow
+  heatCapacity: 10000
+  weather: true
+
+# Stone brick patterns, with the stone brick edges, laid and pried like stonebricks (produced.yml).
+- type: tile
+  id: CFFloorStonebricksLong
+  editorHidden: false
+  name: cf-tiles-stonebricks-long
+  sprite: /Textures/_CF/Tiles/Stonebricks/stonebricks_long.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Stonebricks/double_edge_S.png
+    East: /Textures/_CF/Tiles/Stonebricks/double_edge_E.png
+    North: /Textures/_CF/Tiles/Stonebricks/double_edge_N.png
+    West: /Textures/_CF/Tiles/Stonebricks/double_edge_W.png
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepAsteroid
+  heatCapacity: 10000
+  weather: true
+  deconstructTools: [ Prying ]
+  itemDrop: CFFloorTileStonebricksLong
+
+- type: tile
+  id: CFFloorStonebricksMedium
+  editorHidden: false
+  name: cf-tiles-stonebricks-medium
+  sprite: /Textures/_CF/Tiles/Stonebricks/stonebricks_medium.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Stonebricks/double_edge_S.png
+    East: /Textures/_CF/Tiles/Stonebricks/double_edge_E.png
+    North: /Textures/_CF/Tiles/Stonebricks/double_edge_N.png
+    West: /Textures/_CF/Tiles/Stonebricks/double_edge_W.png
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepAsteroid
+  heatCapacity: 10000
+  weather: true
+  deconstructTools: [ Prying ]
+  itemDrop: CFFloorTileStonebricksMedium
+
+- type: tile
+  id: CFFloorStonebricksDiamond
+  editorHidden: false
+  name: cf-tiles-stonebricks-diamond
+  sprite: /Textures/_CF/Tiles/Stonebricks/stonebricks_diamond.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Stonebricks/double_edge_S.png
+    East: /Textures/_CF/Tiles/Stonebricks/double_edge_E.png
+    North: /Textures/_CF/Tiles/Stonebricks/double_edge_N.png
+    West: /Textures/_CF/Tiles/Stonebricks/double_edge_W.png
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepAsteroid
+  heatCapacity: 10000
+  weather: true
+  deconstructTools: [ Prying ]
+  itemDrop: CFFloorTileStonebricksDiamond
+
+- type: tile
+  id: CFFloorStonebricksSquarePattern
+  editorHidden: false
+  name: cf-tiles-stonebricks-square-pattern
+  sprite: /Textures/_CF/Tiles/Stonebricks/stonebricks_square_pattern.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Stonebricks/double_edge_S.png
+    East: /Textures/_CF/Tiles/Stonebricks/double_edge_E.png
+    North: /Textures/_CF/Tiles/Stonebricks/double_edge_N.png
+    West: /Textures/_CF/Tiles/Stonebricks/double_edge_W.png
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepAsteroid
+  heatCapacity: 10000
+  weather: true
+  deconstructTools: [ Prying ]
+  itemDrop: CFFloorTileStonebricksSquarePattern
+
+- type: tile
+  id: CFFloorStonebricksMediumCircles
+  editorHidden: false
+  name: cf-tiles-stonebricks-medium-circles
+  sprite: /Textures/_CF/Tiles/Stonebricks/stonebricks_medium_circles.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Stonebricks/double_edge_S.png
+    East: /Textures/_CF/Tiles/Stonebricks/double_edge_E.png
+    North: /Textures/_CF/Tiles/Stonebricks/double_edge_N.png
+    West: /Textures/_CF/Tiles/Stonebricks/double_edge_W.png
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepAsteroid
+  heatCapacity: 10000
+  weather: true
+  deconstructTools: [ Prying ]
+  itemDrop: CFFloorTileStonebricksMediumCircles
+
+- type: tile
+  id: CFFloorStonebricksSmallCircles
+  editorHidden: false
+  name: cf-tiles-stonebricks-small-circles
+  sprite: /Textures/_CF/Tiles/Stonebricks/stonebricks_small_circles.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  edgeSprites:
+    SouthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Stonebricks/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Stonebricks/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Stonebricks/double_edge_S.png
+    East: /Textures/_CF/Tiles/Stonebricks/double_edge_E.png
+    North: /Textures/_CF/Tiles/Stonebricks/double_edge_N.png
+    West: /Textures/_CF/Tiles/Stonebricks/double_edge_W.png
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepAsteroid
+  heatCapacity: 10000
+  weather: true
+  deconstructTools: [ Prying ]
+  itemDrop: CFFloorTileStonebricksSmallCircles
+
+# Glass, laid from glass floor tiles.
+- type: tile
+  id: CFFloorGlass
+  editorHidden: false
+  name: cf-tiles-glass
+  sprite: /Textures/_CF/Tiles/glass.png
+  variants: 1
+  placementVariants:
+  - 1.0
+  edgeSpritePriority: 101
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepFloor
+  heatCapacity: 10000
+  weather: true
+  deconstructTools: [ Prying ]
+  itemDrop: CFFloorTileGlass
+
+# No floor tile item has art for these yet, so they are for mapping only: nothing lays them, and they drop
+# nothing and cannot be pried up.
+- type: tile
+  id: CFFloorConcreteBig
+  editorHidden: false
+  name: cf-tiles-concrete-big
+  sprite: /Textures/_CF/Tiles/Concrete/big.png
+  variants: 1
+  placementVariants:
+  - 1.0
+  edgeSpritePriority: 101
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepAsteroid
+  heatCapacity: 10000
+  weather: true
+
+- type: tile
+  id: CFFloorConcreteBricks
+  editorHidden: false
+  name: cf-tiles-concrete-bricks
+  sprite: /Textures/_CF/Tiles/Concrete/bricks.png
+  variants: 9
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepAsteroid
+  heatCapacity: 10000
+  weather: true
+
+- type: tile
+  id: CFFloorSandstone
+  editorHidden: false
+  name: cf-tiles-sandstone
+  sprite: /Textures/_CF/Tiles/sandstone.png
+  variants: 6
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepAsteroid
+  heatCapacity: 10000
+  weather: true
+
+- type: tile
+  id: CFFloorIronPlating
+  editorHidden: false
+  name: cf-tiles-iron-plating
+  sprite: /Textures/_CF/Tiles/iron_plating.png
+  variants: 3
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepPlating
+  heatCapacity: 10000
+  weather: true
+
+- type: tile
+  id: CFFloorIronRods
+  editorHidden: false
+  name: cf-tiles-iron-rods
+  sprite: /Textures/_CF/Tiles/iron_rods.png
+  variants: 3
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepCatwalk
+  heatCapacity: 10000
+  weather: true
+
+- type: tile
+  id: CFFloorBrassPlating
+  editorHidden: false
+  name: cf-tiles-brass-plating
+  sprite: /Textures/_CF/Tiles/brass_plating.png
+  variants: 3
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepPlating
+  heatCapacity: 10000
+  weather: true
+
+- type: tile
+  id: CFFloorBrassRods
+  editorHidden: false
+  name: cf-tiles-brass-rods
+  sprite: /Textures/_CF/Tiles/brass_rods.png
+  variants: 3
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 101
+  baseTurf: CFFloorFoundation
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepCatwalk
+  heatCapacity: 10000
+  weather: true
+
+# The plank subfloor every wooden floor is laid on, as stock's lattice is under plating: a wooden plank used on
+# a foundation lays it, a wooden floor tile goes on it, and prying a wooden floor leaves it. Prying it gives the
+# plank back and leaves the foundation.
+- type: tile
+  id: CFFloorPlanks
+  editorHidden: false
+  name: cf-tiles-planks
+  sprite: /Textures/_CF/Tiles/WoodPlanks/planks.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 100
+  baseTurf: CFFloorFoundation
+  isSubfloor: true
+  deconstructTools: [ Prying ]
+  itemDrop: CFWoodenPlanks1
+  footstepSounds:
+    collection: FootstepWood
+  heatCapacity: 10000
+  weather: true

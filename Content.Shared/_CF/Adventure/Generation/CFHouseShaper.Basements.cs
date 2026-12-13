@@ -98,12 +98,12 @@ public static partial class CFHouseShaper
 
         level.Material = material;
         var under = Underground(shape);
-        LayLevel(gen, kinds, level, material, under, ground: false, drawn: true, hole: null, random);
+        LayLevel(gen, kinds, level, material, under, ground: false, drawn: true, holes: null, random);
 
         foreach (var stair in level.PlanStairs)
         {
-            PlaceStair(shape, under, (stair.Tile, stair.Climb), BasementDepth, material.Stairs!.Value);
-            KeepBasementStairClear(building, stair.Tile, stair.Climb);
+            PlaceStair(shape, under, (stair.Tile, stair.Climb), BasementDepth, material.Stairs!.Value, drawn: true);
+            KeepBasementStairClear(building, stair.Tile, stair.Climb, drawn: true);
             Dig(shape, stair.Tile);
         }
 
@@ -181,7 +181,7 @@ public static partial class CFHouseShaper
         level.Rooms.Add((LargestRect(room), kind));
 
         var under = Underground(shape);
-        LayLevel(gen, kinds, level, material, under, ground: false, drawn: true, hole: null, random);
+        LayLevel(gen, kinds, level, material, under, ground: false, drawn: true, holes: null, random);
         if (ladder)
         {
             var placed = new CFHouseLadder(spot.Tile, spot.Climb, BasementDepth);
@@ -194,15 +194,22 @@ public static partial class CFHouseShaper
             KeepBasementStairClear(building, spot.Tile, spot.Climb);
         }
 
-        Dig(shape, spot.Tile);
+        // A ladder comes up through its one tile, a stair through its two-tile opening.
+        foreach (var open in ClimbOpening(spot, ladder))
+        {
+            Dig(shape, open);
+        }
         building.Basement = level;
     }
 
-    /// <summary>A basement stair's rings: round it below, and round its hole and its arrival on the ground.</summary>
-    private static void KeepBasementStairClear(Building building, Vector2i tile, Vector2i climb)
+    /// <summary>
+    /// A basement stair's rings: round it below, and round its opening and its arrival on the ground. A drawn stair's
+    /// opening is the one tile its plan drew; any other's is two tiles (<see cref="StairOpening"/>).
+    /// </summary>
+    private static void KeepBasementStairClear(Building building, Vector2i tile, Vector2i climb, bool drawn = false)
     {
         KeepClear(building, BasementDepth, Around(tile));
-        KeepClear(building, 0, Around(tile));
+        KeepClear(building, 0, drawn ? Around(tile) : AroundOpening(tile, climb));
         KeepClear(building, 0, Around(tile + climb));
     }
 
@@ -275,7 +282,8 @@ public static partial class CFHouseShaper
     /// <summary>
     /// Where a stair up from a cellar can go: a tile whose ring is in the cellar, and whose ring on the ground floor is
     /// plain room floor, clear of doorways, fallen walls and anything kept clear, climbing any way whose arrival's ring
-    /// keeps off what is kept clear and the doorways.
+    /// keeps off what is kept clear and the doorways, and whose opening's far ring, round the tile before its foot, is
+    /// plain room floor too.
     /// </summary>
     private static List<(Vector2i Tile, Vector2i Climb)> CellarStairSpots(Building building, HashSet<Vector2i> cellar)
     {
@@ -289,6 +297,10 @@ public static partial class CFHouseShaper
             foreach (var climb in CFSiteTiles.Cardinal)
             {
                 if (Around(tile + climb).Any(t => blocked.Contains(t) || building.Doorways.Contains(t)))
+                    continue;
+
+                // The two-tile opening on the ground floor is ringed by plain room floor, so it never reaches a wall.
+                if (!Around(tile - climb).All(t => PlainGround(building, blocked, t)))
                     continue;
 
                 spots.Add((tile, climb));

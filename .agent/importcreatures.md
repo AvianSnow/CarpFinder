@@ -31,7 +31,7 @@ Each monster has a file of its own, named after it, in the folder of its creatur
 - When the first parent is a stock mob with its own `HTN`, such as `MobBaseKobold`, nothing needs doing about it: the brain removes the HTN as it initialises (`CFGOAPDriverSystem`).
 - `CFBaseMonster` gives `InputMover`, `MobMover`, `NpcFactionMember` with `SimpleHostile`, and `CFFaction` with `Monster`. On a stock body the body's copy wins, so set `NpcFactionMember` and `GhostRole` again on the monster if the body has them.
 - Monster parts: `CFBaseMonster` has `CFHarvestable`. List what the body gives in its `parts` (meat, leather, bone; or nothing, for generic monster parts), never a `ToolRefinable` and never `BaseSlicingRefinableButchering`. What they are worth comes from the level.
-- Sprites: stock bodies come from the species. Other art stays in its fork folder with its `meta.json`. An RSI with `idle` and `moving` states walks through `SpriteMovement`, and its layer needs the `movement` map as well. See `CFMobHuntingSpider`.
+- Sprites: stock bodies come from the species. Other art is used from its copy under `Resources/Textures/_CF`, with its `meta.json`, or from its fork folder until it is copied. An RSI with `idle` and `moving` states walks through `SpriteMovement`, and its layer needs the `movement` map as well. See `CFMobHuntingSpider`.
 
 ## Ghost role
 

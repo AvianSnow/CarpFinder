@@ -3,6 +3,11 @@ using System.Collections.Generic;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.ZLevels.Core;
+using Content.Shared.CF.Adventure.Generation;
+using Content.Shared.Physics;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Collision.Shapes;
+using Robust.Shared.Physics.Components;
 using Content.Server.CF.ZLevels.Ladder;
 using Content.Shared.GameTicking;
 using Content.Shared.Gravity;
@@ -695,6 +700,111 @@ public sealed class CFZLevelTest : GameTest
             Assert.That(MapOf(hero), Is.EqualTo(low), "The foot of the ramp is the lower level.");
             Assert.That(Health(hero), Is.EqualTo(Hp), "Walking down is not a fall.");
             Assert.That(SEntMan.HasComponent<KnockedDownComponent>(hero), Is.False);
+        });
+    }
+
+    /// <summary>
+    /// A stair rail over a two-tile opening, turned for a stair climbing <paramref name="climb"/>: its sides and its
+    /// far end are rails a creature cannot cross, and its arrival end and both open tiles are clear. It holds its place
+    /// over the empty tiles.
+    /// </summary>
+    [TestCase(0, 1)]
+    [TestCase(1, 0)]
+    [TestCase(0, -1)]
+    [TestCase(-1, 0)]
+    public async Task AStairRailClosesItsSidesAndFarEndInEveryDirection(int climbX, int climbY)
+    {
+        var climb = new Vector2i(climbX, climbY);
+        var side = new Vector2i(climb.Y, -climb.X);
+        EntityUid rail = default;
+        await Server.WaitPost(() =>
+        {
+            var high = Level();
+            Open(high, 0, 0);
+            Open(high, -climb.X, -climb.Y);
+            rail = SEntMan.SpawnAtPosition("CFStairOutline", At(high, 0, 0));
+            SEntMan.System<SharedTransformSystem>().SetLocalRotation(rail, CFHouseShaper.Turn(-climb));
+        });
+
+        await Pair.RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var xform = SEntMan.System<SharedTransformSystem>();
+            var matrix = xform.GetWorldMatrix(rail);
+            var boxes = new List<Box2>();
+            foreach (var fixture in SEntMan.GetComponent<FixturesComponent>(rail).Fixtures.Values)
+            {
+                Assert.That(fixture.Hard, $"Climbing {climb}: each rail is hard.");
+                Assert.That(fixture.CollisionLayer & (int) CollisionGroup.MobMask, Is.Not.Zero,
+                    $"Climbing {climb}: a walking creature is stopped by the rail.");
+                // The loader turns each box into a polygon: the rail is the box round its corners in the world.
+                var poly = (PolygonShape) fixture.Shape;
+                var first = Vector2.Transform(poly.Vertices[0], matrix);
+                var box = new Box2(first, first);
+                for (var i = 1; i < poly.VertexCount; i++)
+                {
+                    box = box.ExtendToContain(Vector2.Transform(poly.Vertices[i], matrix));
+                }
+
+                boxes.Add(box);
+            }
+
+            var centre = xform.GetWorldPosition(rail);
+            var back = centre - (Vector2) climb;
+            bool Railed(Vector2 point) => boxes.Exists(box => box.Contains(point));
+            Vector2 Off(Vector2 at, Vector2i way) => at + (Vector2) way * 0.46f;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Railed(Off(centre, side)) && Railed(Off(centre, -side)),
+                    $"Climbing {climb}: both sides of the stair's tile are railed.");
+                Assert.That(Railed(Off(back, side)) && Railed(Off(back, -side)),
+                    $"Climbing {climb}: both sides of the tile behind it are railed.");
+                Assert.That(Railed(Off(back, -climb)), $"Climbing {climb}: the far end is railed.");
+                Assert.That(Railed(Off(centre, climb)), Is.False, $"Climbing {climb}: the end at the arrival is open.");
+                Assert.That(Railed(centre) || Railed(back), Is.False, $"Climbing {climb}: the middle of the opening is open.");
+                Assert.That(SEntMan.GetComponent<PhysicsComponent>(rail).BodyType, Is.EqualTo(BodyType.Static),
+                    $"Climbing {climb}: it holds its place over the open tiles.");
+            });
+        });
+    }
+
+    /// <summary>A rail round the opening does not stop anyone walking in from the arrival and down the stairs.</summary>
+    [Test]
+    public async Task AStairRailLetsYouWalkInAndDown()
+    {
+        MapId low = default;
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            var high = Level();
+            Combine(low, high);
+            Stairs(low, high, 0, 0);
+            Open(high, 0, -1);
+            SEntMan.SpawnAtPosition("CFStairOutline", At(high, 0, 0));
+
+            hero = Hero(high, 0, 2);
+            Step(hero, 0, 0, 0.45f);
+        });
+
+        await Pair.RunTicksSync(15);
+
+        for (var north = 0.3f; north >= -0.45f; north -= 0.15f)
+        {
+            var at = north;
+            await Server.WaitPost(() => Step(hero, 0, 0, at));
+            await Pair.RunTicksSync(5);
+        }
+
+        await Server.WaitPost(() => Step(hero, 0, -1, 0f));
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(hero), Is.EqualTo(low), "Through the open end and down the ramp to the lower level.");
+            Assert.That(Health(hero), Is.EqualTo(Hp), "Walking down past the rail is not a fall.");
         });
     }
 

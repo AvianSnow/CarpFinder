@@ -273,7 +273,7 @@
   components:
   - type: Sprite
     drawdepth: FloorObjects
-    sprite: _CP14/Structures/Flora/snowdrift.rsi
+    sprite: _CF/Structures/Flora/snowdrift.rsi
     layers:
     - state: full
       color: "#8a6a48"

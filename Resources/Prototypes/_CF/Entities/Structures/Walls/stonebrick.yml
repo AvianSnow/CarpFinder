@@ -6,10 +6,10 @@
   parent: CFBaseWallFrame
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/bricks_stone_wall.rsi
+      sprite: _CF/Structures/Walls/bricks_stone_wall.rsi
       state: frame
     - type: Icon
-      sprite: _CP14/Structures/Walls/bricks_stone_wall.rsi
+      sprite: _CF/Structures/Walls/bricks_stone_wall.rsi
       state: frame
     - type: Construction
       graph: CFWallStoneBrick
@@ -42,9 +42,9 @@
   parent: CFBaseWall
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/bricks_stone_wall.rsi
+      sprite: _CF/Structures/Walls/bricks_stone_wall.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/bricks_stone_wall.rsi
+      sprite: _CF/Structures/Walls/bricks_stone_wall.rsi
     - type: IconSmooth
       states:
         - !type:CornerSpriteSmoothing
@@ -86,10 +86,10 @@
   parent: CFBaseWallFrame
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/marblebricks_stone_wall.rsi
+      sprite: _CF/Structures/Walls/marblebricks_stone_wall.rsi
       state: frame
     - type: Icon
-      sprite: _CP14/Structures/Walls/marblebricks_stone_wall.rsi
+      sprite: _CF/Structures/Walls/marblebricks_stone_wall.rsi
       state: frame
     - type: Construction
       graph: CFWallMarbleBrick
@@ -122,9 +122,9 @@
   parent: CFBaseWall
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/marblebricks_stone_wall.rsi
+      sprite: _CF/Structures/Walls/marblebricks_stone_wall.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/marblebricks_stone_wall.rsi
+      sprite: _CF/Structures/Walls/marblebricks_stone_wall.rsi
     - type: IconSmooth
       states:
         - !type:CornerSpriteSmoothing
@@ -164,9 +164,9 @@
   parent: CFBaseWall
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/brick_stone_old_wall.rsi
+      sprite: _CF/Structures/Walls/brick_stone_old_wall.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/brick_stone_old_wall.rsi
+      sprite: _CF/Structures/Walls/brick_stone_old_wall.rsi
     - type: IconSmooth
       states:
         - !type:CornerSpriteSmoothing

@@ -1,6 +1,7 @@
 # CrystallEdge's dirt cliff: a bank of earth that climbs like the stairs (see stairs.yml), for the slopes of an
-# island or a sunken garden. Mappers place it; it is not built, as in CrystallEdge. Dug through, it leaves dirt.
-# The sprite is CrystallEdge's, CC-BY-SA-4.0, in Textures/_CE.
+# island or a sunken garden. Mappers place it, and it is built from dirt with no frame, being earth all through
+# (the CFZLevelDirtCliff graph): a shovel digs it back to dirt, and so does breaking it.
+# The sprite is CrystallEdge's, CC-BY-SA-4.0, in Textures/_CF/Structures/Stairs.
 
 - type: entity
   id: CFZLevelStairsDirtCliffBase
@@ -9,7 +10,7 @@
   description: A bank of earth, steep but climbable.
   components:
   - type: Sprite
-    sprite: _CE/Structures/Architecture/Stairs/dirt_cliff.rsi
+    sprite: _CF/Structures/Stairs/dirt_cliff.rsi
   - type: Damageable
     damageModifierSet: CFRock
   - type: Injurable
@@ -38,6 +39,10 @@
   - CFZLevelStairsBase
   - CFZLevelStairsDirtCliffBase
   id: CFZLevelStairsDirtCliff
+  components:
+  - type: Construction
+    graph: CFZLevelDirtCliff
+    node: CFZLevelStairsDirtCliff
 
 - type: entity
   parent:
@@ -45,6 +50,10 @@
   - CFZLevelStairsDirtCliffBase
   id: CFZLevelStairsDirtCliffCorner
   suffix: Corner
+  components:
+  - type: Construction
+    graph: CFZLevelDirtCliff
+    node: CFZLevelStairsDirtCliffCorner
 
 - type: entity
   parent:
@@ -52,3 +61,7 @@
   - CFZLevelStairsDirtCliffBase
   id: CFZLevelStairsDirtCliffCornerInner
   suffix: Inner Corner
+  components:
+  - type: Construction
+    graph: CFZLevelDirtCliff
+    node: CFZLevelStairsDirtCliffCornerInner

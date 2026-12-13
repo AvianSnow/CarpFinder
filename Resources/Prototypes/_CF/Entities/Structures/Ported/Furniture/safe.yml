@@ -12,7 +12,7 @@
   - type: CFLock
     forceDc: 30
   - type: Sprite
-    sprite: _CP14/Structures/Storage/Dressers/vault.rsi
+    sprite: _CF/Structures/Storage/Dressers/vault.rsi
     state: base
   - type: Damageable
     damageModifierSet: CFMetallicStructural
