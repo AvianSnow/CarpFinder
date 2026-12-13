@@ -2172,6 +2172,175 @@ public sealed class CFHouseShaperTest
         Assert.That(shape.Stairs.Where(s => s.Depth < 0), Is.Empty, $"Seed {seed}: no stair up from below.");
     }
 
+    private const string TunnelFloor = "CFFloorDirt";
+
+    /// <summary>The basement village, with up to two pairs of basements joined by tunnels.</summary>
+    private static CFSiteShape BuildWithTunnels(int seed)
+    {
+        var gen = BasementGenerator();
+        gen.BasementTunnels = 2;
+        var shape = new CFSiteShape();
+        CFHouseShaper.Shape(gen, BasementKinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true, plans: Plans());
+        Hang(shape);
+        return shape;
+    }
+
+    /// <summary>The tiles on a level a creature can walk through: floor with nothing solid on it, a door's tile included.</summary>
+    private static HashSet<Vector2i> Passable(CFSiteShape level)
+    {
+        var open = new HashSet<Vector2i>(level.Walkable);
+        open.UnionWith(level.Crossable);
+        open.ExceptWith(level.Occupied);
+        return open;
+    }
+
+    private static HashSet<Vector2i> FloodFrom(HashSet<Vector2i> open, Vector2i from)
+    {
+        var reached = new HashSet<Vector2i> { from };
+        var queue = new Queue<Vector2i>();
+        queue.Enqueue(from);
+        while (queue.Count > 0)
+        {
+            var at = queue.Dequeue();
+            foreach (var step in CFSiteTiles.Cardinal)
+            {
+                if (open.Contains(at + step) && reached.Add(at + step))
+                    queue.Enqueue(at + step);
+            }
+        }
+
+        return reached;
+    }
+
+    /// <summary>
+    /// Over 20 villages with two or more basements (every one has a tavern and a temple), most join a pair by a tunnel.
+    /// Every tunnel is 3 wide, dirt floor, and opens at each end through a doorway in a cellar's wall into that cellar's
+    /// floor: the two cellars are apart without it and joined with it.
+    /// </summary>
+    [Test]
+    public void BasementsAreJoinedByTunnels()
+    {
+        var withTunnel = 0;
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var shape = BuildWithTunnels(seed);
+            var under = shape.Levels[-1];
+            Assert.That(under.Rooms.Count(r => r.Kind is "Cellar" or "Crypt"), Is.GreaterThanOrEqualTo(2),
+                $"Seed {seed}: a tavern's cellar and a temple's crypt.");
+            if (shape.Tunnels.Count > 0)
+                withTunnel++;
+
+            Assert.That(shape.Tunnels, Has.Count.LessThanOrEqualTo(2), $"Seed {seed}: at most two tunnels.");
+            var open = Passable(under);
+            foreach (var tunnel in shape.Tunnels)
+            {
+                var name = $"Seed {seed}: the tunnel from {tunnel.From} to {tunnel.To}";
+                var tiles = tunnel.Tiles.ToHashSet();
+                Assert.That(tunnel.Depth, Is.EqualTo(-1), $"{name} is on the basement level.");
+                Assert.That(tiles, Is.Not.Empty, $"{name} has tiles.");
+
+                foreach (var tile in tiles)
+                {
+                    Assert.That(under.Tiles.GetValueOrDefault(tile).Id, Is.EqualTo(TunnelFloor), $"{name}: {tile} is dirt floor.");
+                    Assert.That(under.Walkable.Contains(tile) && !under.Entities.Any(e => e.Tile == tile),
+                        $"{name}: {tile} is bare floor.");
+
+                    // 3 wide: in a run of exactly three across, or in a 3 by 3 block (a bend), and never wider.
+                    var across = new[] { new Vector2i(1, 0), new Vector2i(0, 1) }.Any(axis => Run(tiles, tile, axis) == 3);
+                    var block = Around(tile).Any(c => Around(c).All(tiles.Contains));
+                    Assert.That(across || block, $"{name}: {tile} is in a part three tiles wide.");
+                    Assert.That(Enumerable.Range(0, 4).All(dx => Enumerable.Range(0, 4).All(dy => tiles.Contains(tile + new Vector2i(dx, dy)))),
+                        Is.False, $"{name}: nothing at {tile} is four tiles wide.");
+                }
+
+                var ends = new List<HashSet<Vector2i>>();
+                foreach (var door in new[] { tunnel.From, tunnel.To })
+                {
+                    Assert.That(open.Contains(door) && !tiles.Contains(door), $"{name}: the doorway at {door} is open.");
+                    Assert.That(CFSiteTiles.Cardinal.Count(s => tiles.Contains(door + s)), Is.EqualTo(1),
+                        $"{name}: the doorway at {door} opens onto the tunnel.");
+                    var inside = CFSiteTiles.Cardinal.Select(s => door + s)
+                        .Where(t => !tiles.Contains(t) && open.Contains(t) && under.Rooms.Any(r => r.Contains(t)))
+                        .ToList();
+                    Assert.That(inside, Has.Count.EqualTo(1), $"{name}: the doorway at {door} opens into a cellar's floor.");
+
+                    // The cellar, without the tunnel and its doorways.
+                    var apart = new HashSet<Vector2i>(open);
+                    apart.ExceptWith(tiles);
+                    apart.Remove(tunnel.From);
+                    apart.Remove(tunnel.To);
+                    ends.Add(inside.Count == 1 ? FloodFrom(apart, inside[0]) : new HashSet<Vector2i>());
+                }
+
+                Assert.That(ends[0].Overlaps(ends[1]), Is.False, $"{name} joins two cellars that were apart.");
+                var joined = FloodFrom(open, tiles.First());
+                Assert.That(ends.All(e => e.Count > 0 && e.IsSubsetOf(joined)), $"{name} reaches both cellars' floors.");
+            }
+        }
+
+        Assert.That(withTunnel, Is.GreaterThan(10), $"{withTunnel} of 20 villages have a tunnel.");
+    }
+
+    /// <summary>How many tiles of <paramref name="tiles"/> in a row pass through <paramref name="tile"/> along <paramref name="axis"/>.</summary>
+    private static int Run(HashSet<Vector2i> tiles, Vector2i tile, Vector2i axis)
+    {
+        var count = 1;
+        for (var at = tile + axis; tiles.Contains(at); at += axis)
+        {
+            count++;
+        }
+
+        for (var at = tile - axis; tiles.Contains(at); at -= axis)
+        {
+            count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// No tunnel tile lies on a stair's ring or a ladder's clearance below, on a hole, or on any cellar: no room's floor
+    /// and nothing placed there, so it never cuts through a third basement.
+    /// </summary>
+    [Test]
+    public void ATunnelCutsNoRingOrOtherCellar([Range(0, 19)] int seed)
+    {
+        var shape = BuildWithTunnels(seed);
+        var under = shape.Levels[-1];
+        var forbidden = new HashSet<Vector2i>(shape.Holes);
+        foreach (var stair in shape.Stairs.Where(s => s.Depth == -1))
+        {
+            forbidden.UnionWith(Around(stair.Tile));
+        }
+
+        foreach (var ladder in shape.Ladders.Where(l => l.Depth == -1))
+        {
+            var side = new Vector2i(ladder.Facing.Y, -ladder.Facing.X);
+            forbidden.UnionWith(new[] { ladder.Tile, ladder.Approach, ladder.Tile + side, ladder.Tile - side, ladder.StepOff });
+        }
+
+        Assert.Multiple(() =>
+        {
+            foreach (var tunnel in shape.Tunnels)
+            {
+                foreach (var tile in tunnel.Tiles)
+                {
+                    var name = $"Seed {seed}: {tile} of the tunnel from {tunnel.From} to {tunnel.To}";
+                    Assert.That(forbidden.Contains(tile), Is.False, $"{name} is on no stair ring, ladder clearance or hole.");
+                    Assert.That(under.Rooms.Any(r => r.Contains(tile)), Is.False, $"{name} is in no cellar.");
+                    Assert.That(under.Entities.Any(e => e.Tile == tile), Is.False, $"{name} has nothing on it, no cellar wall.");
+                }
+
+                foreach (var other in shape.Tunnels.Where(t => t != tunnel))
+                {
+                    Assert.That(tunnel.Tiles.Intersect(other.Tiles), Is.Empty, $"Seed {seed}: two tunnels do not cross.");
+                    Assert.That(new[] { other.From, other.To }.Intersect(new[] { tunnel.From, tunnel.To }), Is.Empty,
+                        $"Seed {seed}: no cellar has two tunnels.");
+                }
+            }
+        });
+    }
+
     /// <summary>The house's rooms in the Houses site: the front room, then the rooms behind it.</summary>
     private static readonly string[] HouseRooms =
         { "LivingRoom", "Kitchen", "Bedroom", "Pantry", "Parlor", "Washroom", "CrampedBedroom" };

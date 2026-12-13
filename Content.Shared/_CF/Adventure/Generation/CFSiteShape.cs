@@ -144,6 +144,12 @@ public sealed class CFSiteShape
     /// <summary>The tiles of every balcony hung over the street, with the level they are on.</summary>
     public readonly List<(int Depth, List<Vector2i> Tiles)> Balconies = new();
 
+    /// <summary>
+    /// Every tunnel dug between two basements (<see cref="CFHouseShaper"/>), with the level it is on: its floor, and
+    /// the doorway it opens through in each cellar's wall. Its tiles are also on that level's floor.
+    /// </summary>
+    public readonly List<CFSiteTunnel> Tunnels = new();
+
     /// <summary>Whether a creature can stand on or cross the tile, with nothing in the way.</summary>
     public bool Open(Vector2i tile)
     {
@@ -255,6 +261,12 @@ public readonly record struct CFHouseLadder(Vector2i Tile, Vector2i Facing, int 
     /// <summary>Where the climber comes to the ladder from, on its own level.</summary>
     public Vector2i Approach => Tile - Facing;
 }
+
+/// <summary>
+/// A tunnel between two basements: the level it is on, its floor tiles, and the doorway it opens through at each end,
+/// a tile of a cellar's wall left open.
+/// </summary>
+public readonly record struct CFSiteTunnel(int Depth, IReadOnlyList<Vector2i> Tiles, Vector2i From, Vector2i To);
 
 /// <summary>
 /// A building laid from a plan: its plan's id, the tiles it covers, the way from it to its street, and its front door.

@@ -192,6 +192,7 @@ public static partial class CFHouseShaper
         if (raise)
         {
             Basements(gen, kinds, buildings, shape, cellars);
+            Tunnels(gen, buildings, shape);
             Storeys(gen, kinds, buildings, shape, random);
             Balconies(gen, buildings, shape, random);
             Bridges(gen, buildings, shape, random);
