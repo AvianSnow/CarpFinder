@@ -224,7 +224,9 @@
   - type: CFFlourish
   - type: CFStrikeAction
     onHit:
+    # Both count toward the multiple attack penalty, but it rises only after both.
     - !type:CFTripEffect
+      attackMap: WithStrike
 
 # Unsteadying Strike: the target is easier to Shove, Grapple, Reposition and Disarm.
 - type: entity

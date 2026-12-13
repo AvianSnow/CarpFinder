@@ -150,10 +150,10 @@ public sealed partial class CFManeuverSystem : EntitySystem
         return maneuver;
     }
 
-    private void Shove(EntityUid user, EntityUid target)
+    private void Shove(EntityUid user, EntityUid target, CFAttackMap map = CFAttackMap.Count)
     {
         var bonus = _activities.ManeuverBonus(user, t => t.Shove);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus, map: map);
         switch (degree)
         {
             case CFDegree.CriticalFailure:
@@ -181,7 +181,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
     private void Disarm(EntityUid user, EntityUid target)
     {
         var bonus = _activities.ManeuverBonus(user, t => t.Disarm);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus, map: CFAttackMap.Count);
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
@@ -236,7 +236,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
             return false;
 
         var bonus = _activities.ManeuverBonus(user, t => t.Grapple);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus, map: CFAttackMap.Count);
         if (degree == CFDegree.CriticalFailure)
         {
             _conditions.ApplyGrabbed(user, target);
