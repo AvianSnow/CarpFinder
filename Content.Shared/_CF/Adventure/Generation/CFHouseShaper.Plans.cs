@@ -518,8 +518,7 @@ public static partial class CFHouseShaper
     /// <summary>
     /// Furnishes a building from a plan where its plan draws things, on every level laid, and hangs its paintings from
     /// the floor in front of their walls. Nothing goes where the way must stay clear, nor on floor that has fallen
-    /// away. A chair faces the table beside it, or the building's back like a pew; anything else against a wall has its
-    /// back to it. The upper rooms are put in their level's shape here, as a procedural building's are.
+    /// away. Pieces are turned as <see cref="CFRoomDresser.DrawnFacing"/> says. The upper rooms are put in their level's shape here, as a procedural building's are.
     /// </summary>
     private static void DressPlan(
         IReadOnlyDictionary<string, CFSiteRoomPrototype> kinds,
@@ -568,8 +567,9 @@ public static partial class CFHouseShaper
 
     /// <summary>
     /// Sets out what a plan draws on one level, where it is drawn: nothing where the way must stay clear, nor on floor
-    /// that has fallen away. A chair faces the table beside it, or the building's back like a pew; anything else against
-    /// a wall has its back to it.
+    /// that has fallen away. Each piece is turned as <see cref="CFRoomDresser.DrawnFacing"/> says: a chair faces the
+    /// table beside it, or the building's back like a pew; a shelf, cabinet or furnace has its back to the wall; the rest
+    /// are not turned.
     /// </summary>
     private static void PlaceDrawnFurniture(
         Building building,
@@ -587,32 +587,18 @@ public static partial class CFHouseShaper
                 continue;
             }
 
-            var rotation = Angle.Zero;
-            if (piece.Mark == 'C')
+            Vector2i? wall = null;
+            foreach (var side in CFSiteTiles.Cardinal)
             {
-                rotation = CFRoomDresser.Turn(CFRoomFacing.In, -building.Front);
-                foreach (var side in CFSiteTiles.Cardinal)
+                var next = piece.Tile + side;
+                if (level.Walls.Contains(next) || level.InnerWalls.Contains(next))
                 {
-                    if (tables.Contains(piece.Tile + side))
-                    {
-                        rotation = CFSiteTiles.Facing(side);
-                        break;
-                    }
-                }
-            }
-            else
-            {
-                foreach (var side in CFSiteTiles.Cardinal)
-                {
-                    var next = piece.Tile + side;
-                    if (level.Walls.Contains(next) || level.InnerWalls.Contains(next))
-                    {
-                        rotation = CFSiteTiles.Facing(side);
-                        break;
-                    }
+                    wall = side;
+                    break;
                 }
             }
 
+            var rotation = CFRoomDresser.DrawnFacing(piece.Mark, piece.Tile, tables, -building.Front, wall);
             on.Place(piece.Tile, piece.Entities[random.Next(piece.Entities.Count)], solid: piece.Mark != '*', rotation);
         }
     }

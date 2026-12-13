@@ -1699,6 +1699,39 @@ public sealed class CFHouseShaperTest
         return shape;
     }
 
+    /// <summary>
+    /// What a plan draws is turned by the room layouts' rule: a chair beside a table faces it, and a bed (whose sprite
+    /// has one direction) is never turned, in plans laid facing every way.
+    /// </summary>
+    [Test]
+    public void DrawnChairsFaceTheirTablesAndBedsStayUnturned([Range(0, 19)] int seed)
+    {
+        var shape = BuildPlanned(seed);
+        var levels = new List<CFSiteShape> { shape };
+        levels.AddRange(shape.Levels.Values);
+        Assert.Multiple(() =>
+        {
+            foreach (var level in levels)
+            {
+                var tables = TilesOf(level, Table);
+                foreach (var chair in level.Entities.Where(e => e.Id == Chair))
+                {
+                    var beside = CFSiteTiles.Cardinal.Where(side => tables.Contains(chair.Tile + side)).ToList();
+                    if (beside.Count == 0)
+                        continue;
+
+                    Assert.That(beside.Any(side => chair.Rotation.EqualsApprox(CFSiteTiles.Facing(-side))),
+                        $"Seed {seed}: the chair at {chair.Tile} faces a table beside it (turned {chair.Rotation}).");
+                }
+
+                foreach (var bed in level.Entities.Where(e => e.Id == Bed))
+                {
+                    Assert.That(bed.Rotation.EqualsApprox(Angle.Zero), $"Seed {seed}: the bed at {bed.Tile} is not turned ({bed.Rotation}).");
+                }
+            }
+        });
+    }
+
     private static Vector2i Step(Angle angle)
     {
         var vector = angle.ToWorldVec();
