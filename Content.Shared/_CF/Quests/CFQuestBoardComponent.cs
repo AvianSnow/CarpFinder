@@ -5,8 +5,9 @@ using Robust.Shared.Serialization;
 namespace Content.Shared.CF.Quests;
 
 /// <summary>
-/// A board of fetch quests. A player takes one in its window and gets a paper with it written down. Using the
-/// things it asks for on the board hands them in, and the last of them pays the coins and the XP.
+/// A board of quests. A player takes one in its window and gets a paper with it written down. Using the things it
+/// asks for on the board hands them in, kills by the taker's company count toward it, and the last of either pays the
+/// coins and the XP.
 /// </summary>
 [RegisterComponent]
 public sealed partial class CFQuestBoardComponent : Component
@@ -15,9 +16,9 @@ public sealed partial class CFQuestBoardComponent : Component
     [DataField]
     public List<ProtoId<CFQuestPrototype>> Pool = new();
 
-    /// <summary>How many quests the board holds at once, taken or not.</summary>
+    /// <summary>How many quests the board holds at once, taken or not. Enough that the window's level filter has a choice.</summary>
     [DataField]
-    public int Posted = 4;
+    public int Posted = 8;
 
     /// <summary>What a taken quest is written on.</summary>
     [DataField]
@@ -64,6 +65,14 @@ public sealed partial class CFQuestEntry
     /// <summary>How many of each of the quest's items have been handed in, in the order of its list.</summary>
     [DataField]
     public List<int> Delivered = new();
+
+    /// <summary>How many of each of the quest's kills are done, in the order of its list.</summary>
+    [DataField]
+    public List<int> Slain = new();
+
+    /// <summary>Whether its items have been put in a generated site's crate since it was last taken.</summary>
+    [DataField]
+    public bool Seeded;
 }
 
 [Serializable, NetSerializable]
@@ -74,13 +83,20 @@ public enum CFQuestBoardUiKey : byte
 
 /// <summary>One quest as the window shows it.</summary>
 [Serializable, NetSerializable]
-public sealed class CFQuestRow(int id, ProtoId<CFQuestPrototype> quest, NetEntity? taker, string? takerName, int[] delivered)
+public sealed class CFQuestRow(
+    int id,
+    ProtoId<CFQuestPrototype> quest,
+    NetEntity? taker,
+    string? takerName,
+    int[] delivered,
+    int[] slain)
 {
     public readonly int Id = id;
     public readonly ProtoId<CFQuestPrototype> Quest = quest;
     public readonly NetEntity? Taker = taker;
     public readonly string? TakerName = takerName;
     public readonly int[] Delivered = delivered;
+    public readonly int[] Slain = slain;
 }
 
 [Serializable, NetSerializable]

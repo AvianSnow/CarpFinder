@@ -1,127 +1,176 @@
-# Fetch quests for the quest board (CFQuestBoard). Each pays more than the goods it asks for would sell for at full
-# price (CFQuestBoardTest checks), so a quest is always worth doing. XP follows the Player Core accomplishments:
-# minor 10, moderate 30.
+# Quests for the quest board (CFQuestBoard).
+#
+# XP is not written here: each quest has a level and a tier, and the party gets the Player Core accomplishment award
+# for that tier (minor 10, moderate 30, major 80) scaled by the quest's level against the party's, and shared by the
+# party's size (CFExperienceAwards.QuestXp, CFExperienceSystem.AwardQuest).
+#
+# Fetch quests only ask for stock SS14 toys and plushies, never anything the merchant sells, a loadout gives or a bench
+# crafts, so nothing can be bought and handed straight back in (CFQuestBoardTest checks). Taking one puts the toy in
+# the treasure crate of the next site an airship generates (CFQuestBoardSystem.TakeSeeds). Each still pays more than
+# the toy is worth.
+#
+# Kill quests count the creatures the taker's company slays (children of the listed prototypes count too), and pay
+# on the last kill, wherever it happens.
+
+# Fetch quests
 
 - type: quest
-  id: Firewood
-  name: cf-quest-firewood
-  description: cf-quest-firewood-desc
-  xp: 110
-  reward: 200 # 2 gp; the logs are worth 1 gp
+  id: LostLizardPlush
+  name: cf-quest-lizard-plush
+  description: cf-quest-lizard-plush-desc
+  level: 1
+  tier: Minor
+  reward: 150
   items:
-    - name: cf-quest-item-logs
-      amount: 5
-      entities: [CFWoodLog]
+    - name: cf-quest-item-lizard-plush
+      entities: [PlushieLizard]
 
 - type: quest
-  id: Planks
-  name: cf-quest-planks
-  description: cf-quest-planks-desc
-  xp: 120
-  reward: 450 # the planks are worth 2 gp 5 sp
+  id: MillersDuck
+  name: cf-quest-rubber-duck
+  description: cf-quest-rubber-duck-desc
+  level: 1
+  tier: Minor
+  reward: 120
   items:
-    - name: cf-quest-item-planks
-      amount: 10
-      entities: [CFWoodenPlanks1]
+    - name: cf-quest-item-rubber-duck
+      entities: [ToyRubberDuck]
 
 - type: quest
-  id: IronForTheSmith
-  name: cf-quest-iron-bars
-  description: cf-quest-iron-bars-desc
-  xp: 130
-  reward: 500 # the bars are worth 3 gp
+  id: MothChildsPlush
+  name: cf-quest-moth-plush
+  description: cf-quest-moth-plush-desc
+  level: 1
+  tier: Minor
+  reward: 150
   items:
-    - name: cf-quest-item-iron-bars
-      amount: 3
-      entities: [CFIronBar1]
+    - name: cf-quest-item-moth-plush
+      entities: [PlushieMoth]
 
 - type: quest
-  id: IronOre
-  name: cf-quest-iron-ore
-  description: cf-quest-iron-ore-desc
-  xp: 130
-  reward: 450 # the ore is worth 3 gp
+  id: BeekeepersCharm
+  name: cf-quest-bee-plush
+  description: cf-quest-bee-plush-desc
+  level: 2
+  tier: Minor
+  reward: 200
   items:
-    - name: cf-quest-item-iron-ore
-      amount: 5
-      entities: [CFOreIron1]
+    - name: cf-quest-item-bee-plush
+      entities: [PlushieBee]
 
 - type: quest
-  id: Leather
-  name: cf-quest-leather
-  description: cf-quest-leather-desc
-  xp: 130
-  reward: 500 # the leather is worth 3 gp
+  id: FishermansLuckyShark
+  name: cf-quest-shark-plush
+  description: cf-quest-shark-plush-desc
+  level: 2
+  tier: Moderate
+  reward: 300
   items:
-    - name: cf-quest-item-leather
-      amount: 3
-      entities: [CFLeather1]
+    - name: cf-quest-item-shark-plush
+      entities: [PlushieSharkBlue]
 
 - type: quest
-  id: Furs
-  name: cf-quest-furs
-  description: cf-quest-furs-desc
-  xp: 130
-  reward: 500 # the furs are worth 3 gp
+  id: SnakeCharmersSnake
+  name: cf-quest-snake-plush
+  description: cf-quest-snake-plush-desc
+  level: 3
+  tier: Moderate
+  reward: 400
   items:
-    - name: cf-quest-item-furs
-      amount: 2
-      entities: [CFFur]
+    - name: cf-quest-item-snake-plush
+      entities: [PlushieSnake]
 
 - type: quest
-  id: BreadForThePoor
-  name: cf-quest-bread
-  description: cf-quest-bread-desc
-  xp: 130
-  reward: 100 # the loaves are worth 3 sp
+  id: WizardsPenguin
+  name: cf-quest-penguin-plush
+  description: cf-quest-penguin-plush-desc
+  level: 3
+  tier: Moderate
+  reward: 400
   items:
-    - name: cf-quest-item-bread
-      amount: 3
-      entities: [CFFoodBread]
+    - name: cf-quest-item-penguin-plush
+      entities: [PlushiePenguin]
 
 - type: quest
-  id: HealersHerbs
-  name: cf-quest-herbs
-  description: cf-quest-herbs-desc
-  xp: 130
-  reward: 300 # the herbs are worth 1 gp 4 sp
+  id: TheGuildCarp
+  name: cf-quest-carp-plush
+  description: cf-quest-carp-plush-desc
+  level: 4
+  tier: Moderate
+  reward: 600
   items:
-    - name: cf-quest-item-dayflin
-      amount: 3
-      entities: [CFDayflin]
-    - name: cf-quest-item-agaric
-      amount: 1
-      entities: [CFAgaricMushroom]
-
-- type: quest
-  id: HealingPotion
-  name: cf-quest-potion
-  description: cf-quest-potion-desc
-  xp: 130
-  reward: 700 # the potion is worth 4 gp
-  items:
-    - name: cf-quest-item-healing-potion
-      amount: 1
-      entities: [CFHealingPotionMinor]
-
-- type: quest
-  id: CopperForTheMint
-  name: cf-quest-copper
-  description: cf-quest-copper-desc
-  xp: 130
-  reward: 200 # the ore is worth 1 gp
-  items:
-    - name: cf-quest-item-copper-ore
-      amount: 5
-      entities: [CFOreCopper1]
+    - name: cf-quest-item-carp-plush
+      entities: [PlushieCarp]
 
 - type: quest
   id: FindLostAdventurer
   name: cf-quest-lost-adventurer
   description: cf-quest-lost-adventurer-desc
-  xp: 1300
+  level: 3
+  tier: Major
   reward: 2000
   items:
     - name: cf-quest-item-lost-adventurer
-      amount: 1
       entities: [SalvageHumanCorpse] # a stand-in until Ash and Fib have bodies of their own
+      seed: false # a body is not put in a treasure crate
+
+# Kill quests
+
+- type: quest
+  id: AvengeTheVillage
+  name: cf-quest-skeletons
+  description: cf-quest-skeletons-desc
+  level: 2
+  tier: Moderate
+  reward: 400
+  kills:
+    - name: cf-quest-kill-skeletons
+      amount: 3
+      entities: [CFMobSkeletonguardMelee, CFMobSkeletonguardRanged, CFMobSkeletalChampion]
+
+- type: quest
+  id: WolvesAtTheFold
+  name: cf-quest-wolves
+  description: cf-quest-wolves-desc
+  level: 1
+  tier: Moderate
+  reward: 250
+  kills:
+    - name: cf-quest-kill-wolves
+      amount: 4
+      entities: [CFMobWolf, CFMobDireWolf]
+
+- type: quest
+  id: LayTheDead
+  name: cf-quest-zombies
+  description: cf-quest-zombies-desc
+  level: 1
+  tier: Moderate
+  reward: 250
+  kills:
+    - name: cf-quest-kill-zombies
+      amount: 5
+      entities: [CFMobZombieShambler, CFMobPlagueZombie]
+
+- type: quest
+  id: KoboldRaiders
+  name: cf-quest-kobolds
+  description: cf-quest-kobolds-desc
+  level: 1
+  tier: Moderate
+  reward: 250
+  kills:
+    - name: cf-quest-kill-kobolds
+      amount: 4
+      entities: [CFKoboldWarrior]
+
+- type: quest
+  id: SlayTheHornedDragon
+  name: cf-quest-dragon
+  description: cf-quest-dragon-desc
+  level: 4
+  tier: Major
+  reward: 3000
+  kills:
+    - name: cf-quest-kill-dragon
+      entities: [CFMobJuvenileHornedDragon]
