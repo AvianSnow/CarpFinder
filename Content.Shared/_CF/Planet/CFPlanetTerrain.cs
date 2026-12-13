@@ -19,11 +19,11 @@ public sealed partial class CFPlanetTerrainSettings
     public float HighThreshold = 0.5f;
 
     /// <summary>
-    /// The most tiers a hill rises. Each tier's top is a level up, so this is also capped by how many sky levels lie
-    /// between the surface and the castle.
+    /// The most tiers a hill rises. Each tier's top is a level up, so this is also capped by how many levels the
+    /// planet has above its surface.
     /// </summary>
     [DataField]
-    public int MaxTier = 2;
+    public int MaxTier = 3;
 
     /// <summary>The side of the lattice trees are planted on: at most one tree in each cell.</summary>
     [DataField]
@@ -120,6 +120,7 @@ public sealed class CFPlanetTerrain
     private readonly CFPlanetTerrainSettings _settings;
     private readonly IReadOnlyList<Box2i> _keep;
     private readonly int _maxTier;
+    private readonly int _levels;
     private readonly FastNoiseLite _noise = new();
     private readonly Dictionary<Vector2i, float> _noiseCache = new();
     private readonly Dictionary<(Vector2i, int), bool> _tierCache = new();
@@ -127,12 +128,13 @@ public sealed class CFPlanetTerrain
 
     /// <param name="keep">Tiles that stay as they are: sites and the landing field. Right and top exclusive.</param>
     /// <param name="levels">How many levels there are above the surface for tops and crowns.</param>
-    public CFPlanetTerrain(int seed, CFPlanetTerrainSettings settings, IReadOnlyList<Box2i> keep, int levels = 2)
+    public CFPlanetTerrain(int seed, CFPlanetTerrainSettings settings, IReadOnlyList<Box2i> keep, int levels = 4)
     {
         _seed = seed;
         _settings = settings;
         _keep = keep;
-        _maxTier = Math.Clamp(Math.Min(settings.MaxTier, levels), 0, 8);
+        _levels = Math.Max(0, levels);
+        _maxTier = Math.Clamp(Math.Min(settings.MaxTier, _levels), 0, 8);
         _noise.SetSeed(seed);
         _noise.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
         _noise.SetFrequency(settings.HillFrequency);
@@ -144,6 +146,9 @@ public sealed class CFPlanetTerrain
 
     /// <summary>The highest tier a hill may rise to here.</summary>
     public int MaxTier => _maxTier;
+
+    /// <summary>How many levels there are above the surface: a tree's crown must be on one of them.</summary>
+    public int Levels => _levels;
 
     /// <summary>Whether a tile is kept clear.</summary>
     public bool Kept(Vector2i tile)
@@ -558,8 +563,8 @@ public sealed class CFPlanetTerrain
     {
         level = Height(trunk);
 
-        // The crown is a level up, which must still be under the castle.
-        if (level + 1 > _maxTier)
+        // The crown is a level up, which must be one the planet has.
+        if (level + 1 > _levels)
             return false;
 
         foreach (var tile in Crown(trunk, radius))

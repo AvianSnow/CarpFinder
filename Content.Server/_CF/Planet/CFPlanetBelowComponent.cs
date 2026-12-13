@@ -53,7 +53,7 @@ public sealed partial class CFPlanetBelowComponent : Component
 
     /// <summary>The depth of the surface. The levels between it and the station are open sky.</summary>
     [DataField]
-    public int SurfaceDepth = -3;
+    public int SurfaceDepth = -7;
 
     /// <summary>How the hills rise and the trees grow.</summary>
     [DataField]
@@ -111,13 +111,12 @@ public sealed partial class CFPlanetBelowComponent : Component
     [ViewVariables]
     public EntityUid? Network;
 
-    /// <summary>The grid a level above the surface holding the hills' tops and the crowns of trees on the ground.</summary>
+    /// <summary>
+    /// The grids of the levels above the surface that hold hills and trees, the first a level up: each tier's walls
+    /// and top, and the crowns of the trees standing a level below. One more than the tallest tier.
+    /// </summary>
     [ViewVariables]
-    public EntityUid? RaisedGrid;
-
-    /// <summary>The grid two levels above the surface holding the crowns of trees on hills.</summary>
-    [ViewVariables]
-    public EntityUid? CanopyGrid;
+    public List<EntityUid> LevelGrids = new();
 
     /// <summary>Every region begun, built or being built.</summary>
     [ViewVariables]

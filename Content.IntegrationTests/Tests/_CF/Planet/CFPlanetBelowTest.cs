@@ -117,9 +117,22 @@ public sealed class CFPlanetBelowTest : GameTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(Level(planet, 0), Is.EqualTo(top), "The castle's map is depth 0.");
+            Assert.That(planet.Comp.SurfaceDepth, Is.EqualTo(-7), "The ground is seven levels under the castle.");
             var high = Level(planet, -1);
             var low = Level(planet, -2);
-            var surface = Level(planet, -3);
+            var surface = Level(planet, planet.Comp.SurfaceDepth);
+            for (var depth = -1; depth > planet.Comp.SurfaceDepth; depth--)
+            {
+                Assert.That(SEntMan.HasComponent<CFPlanetGroundComponent>(Level(planet, depth)), Is.False, $"Depth {depth} is sky.");
+            }
+
+            // Grids for three tiers and the crowns over the third, on the levels just above the ground.
+            Assert.That(planet.Comp.LevelGrids, Has.Count.EqualTo(4));
+            for (var i = 0; i < planet.Comp.LevelGrids.Count; i++)
+            {
+                Assert.That(SEntMan.GetComponent<TransformComponent>(planet.Comp.LevelGrids[i]).MapUid,
+                    Is.EqualTo(Level(planet, planet.Comp.SurfaceDepth + 1 + i)));
+            }
 
             Assert.Multiple(() =>
             {
@@ -295,14 +308,14 @@ public sealed class CFPlanetBelowTest : GameTest
             SEntMan.System<SharedPhysicsSystem>().WakeBody(faller);
         });
 
-        await Seconds(8);
+        await Seconds(14);
 
         await Server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.GetComponent<TransformComponent>(faller).MapUid, Is.EqualTo(planet.Comp.SurfaceMap),
                 "It fell all the way to the ground.");
             var hp = SEntMan.GetComponent<CFCombatantComponent>(faller).CurrentHp;
-            Assert.That(Hp - hp, Is.GreaterThanOrEqualTo(100), "Three levels and the long drop: over 200 feet.");
+            Assert.That(Hp - hp, Is.EqualTo((70 + 200) / 2), "Seven levels and the long drop: 270 feet.");
             Assert.That(SEntMan.HasComponent<CFLongFallComponent>(faller), Is.False, "The extra feet were spent on landing.");
         });
     }
@@ -316,7 +329,7 @@ public sealed class CFPlanetBelowTest : GameTest
         EntityUid faller = default;
         await Server.WaitPost(() =>
         {
-            faller = SEntMan.SpawnAtPosition("CFPlanetTestFaller", new EntityCoordinates(Level(planet, -2), new Vector2(5.5f, 5.5f)));
+            faller = SEntMan.SpawnAtPosition("CFPlanetTestFaller", new EntityCoordinates(Level(planet, planet.Comp.SurfaceDepth + 1), new Vector2(5.5f, 5.5f)));
             SEntMan.System<SharedPhysicsSystem>().WakeBody(faller);
         });
 
@@ -345,7 +358,7 @@ public sealed class CFPlanetBelowTest : GameTest
         EntityUid tree = default;
         await Server.WaitPost(() =>
         {
-            var sky = Level(planet, -2);
+            var sky = Level(planet, planet.Comp.SurfaceDepth + 1);
             var mapId = SEntMan.GetComponent<MapComponent>(sky).MapId;
             Assert.That(SEntMan.System<MapLoaderSystem>().TryLoadGrid(mapId, Ship, out var grid, offset: new Vector2(20, 20)),
                 $"Failed to load {Ship}");
@@ -437,7 +450,7 @@ public sealed class CFPlanetBelowTest : GameTest
         var box = new Box2i(0, 0, comp.RegionSize, comp.RegionSize);
         for (var seed = 1; seed < 600; seed++)
         {
-            var terrain = new CFPlanetTerrain(seed, comp.Terrain, new List<Box2i> { landing }, -1 - comp.SurfaceDepth);
+            var terrain = new CFPlanetTerrain(seed, comp.Terrain, new List<Box2i> { landing }, CFPlanetBelowSystem.GridLevels(comp));
             var plan = terrain.Plan(box);
             var headings = plan.Slopes.Values
                 .Where(s => s.Level == 0 && s.Piece == CFSlopePiece.Straight)
@@ -445,7 +458,8 @@ public sealed class CFPlanetBelowTest : GameTest
                 .Distinct()
                 .Count();
 
-            if (plan.Pits.Count > 0 && plan.Heights.Values.Contains(2) && headings == 4 &&
+            if (plan.Pits.Count > 0 && plan.Heights.Values.Contains(3) && headings == 4 &&
+                plan.Slopes.Values.Any(s => s.Level == 2 && s.Piece == CFSlopePiece.Straight) &&
                 plan.Trees.Any(t => t.OnHill) && plan.Trees.Any(t => !t.OnHill) &&
                 plan.Slopes.Values.Any(s => s.Level == 1 && s.Piece == CFSlopePiece.Straight))
             {
@@ -453,7 +467,7 @@ public sealed class CFPlanetBelowTest : GameTest
             }
         }
 
-        Assert.Fail("No seed under 600 raises everything.");
+        Assert.Fail("No seed under 600 raises everything, three tiers included.");
         return default;
     }
 
@@ -470,10 +484,8 @@ public sealed class CFPlanetBelowTest : GameTest
         {
             var maps = SEntMan.System<SharedMapSystem>();
             var surface = planet.Comp.SurfaceMap!.Value;
-            var grids = new[] { surface, planet.Comp.RaisedGrid!.Value, planet.Comp.CanopyGrid!.Value };
-
-            Assert.That(SEntMan.GetComponent<TransformComponent>(grids[1]).MapUid, Is.EqualTo(Level(planet, -2)));
-            Assert.That(SEntMan.GetComponent<TransformComponent>(grids[2]).MapUid, Is.EqualTo(Level(planet, -1)));
+            var grids = new List<EntityUid> { surface };
+            grids.AddRange(planet.Comp.LevelGrids);
 
             List<(string Id, EntityUid Uid)> On(int level, Vector2i tile)
             {
@@ -507,7 +519,7 @@ public sealed class CFPlanetBelowTest : GameTest
                     for (var level = 1; level < height; level++)
                     {
                         Assert.That(Floor(level, hill) && On(level, hill).Any(e => e.Id.StartsWith("CFWall")),
-                            $"The second tier at {hill} is solid on the level under its top.");
+                            $"The tier at {hill} is solid on level {level}, under its top.");
                     }
 
                     Assert.That(Floor(height, hill), Is.EqualTo(!plan.Pits.Contains(hill)),
@@ -552,8 +564,11 @@ public sealed class CFPlanetBelowTest : GameTest
                 starts.Add((pair.Key, pair.Value));
             }
 
-            var upper = plan.Slopes.First(p => p.Value.Level == 1 && p.Value.Piece == CFSlopePiece.Straight);
-            starts.Add((upper.Key, upper.Value));
+            foreach (var tier in new[] { 1, 2 })
+            {
+                var upper = plan.Slopes.First(p => p.Value.Level == tier && p.Value.Piece == CFSlopePiece.Straight);
+                starts.Add((upper.Key, upper.Value));
+            }
 
             foreach (var (tile, slope) in starts)
             {
@@ -579,7 +594,7 @@ public sealed class CFPlanetBelowTest : GameTest
             {
                 foreach (var (climber, level) in climbers)
                 {
-                    Assert.That(SEntMan.GetComponent<TransformComponent>(climber).MapUid, Is.EqualTo(Level(planet, -2 + level)),
+                    Assert.That(SEntMan.GetComponent<TransformComponent>(climber).MapUid, Is.EqualTo(Level(planet, planet.Comp.SurfaceDepth + 1 + level)),
                         $"The slope from level {level} carries a walker up a level.");
                 }
             });

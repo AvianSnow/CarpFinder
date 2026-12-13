@@ -29,6 +29,7 @@ public sealed class CFPlanetTerrainTest
     {
         var hills = 0;
         var high = 0;
+        var highest = 0;
         var trees = 0;
         var caves = 0;
         var pits = 0;
@@ -37,6 +38,7 @@ public sealed class CFPlanetTerrainTest
             var plan = Terrain(seed).Plan(Region);
             hills += plan.Heights.Count;
             high += plan.Heights.Values.Count(h => h == 2);
+            highest += plan.Heights.Values.Count(h => h == 3);
             trees += plan.Trees.Count;
             caves += plan.Caves.Count > 0 ? 1 : 0;
             pits += plan.Pits.Count;
@@ -47,6 +49,7 @@ public sealed class CFPlanetTerrainTest
             Assert.That(hills, Is.GreaterThan(30 * 128 * 128 / 50), "Hills cover a fair share of the ground.");
             Assert.That(hills, Is.LessThan(30 * 128 * 128 / 2), "But not most of it.");
             Assert.That(high, Is.GreaterThan(0), "Some hills rise a second tier.");
+            Assert.That(highest, Is.GreaterThan(0), "And some a third.");
             Assert.That(trees, Is.GreaterThan(30 * 50), "Trees grow.");
             Assert.That(caves, Is.GreaterThan(5), "Some hills have caves.");
             Assert.That(pits, Is.GreaterThan(0), "Some caves have a pit over them.");
@@ -239,7 +242,7 @@ public sealed class CFPlanetTerrainTest
             var crowns = new HashSet<Vector2i>();
             foreach (var tree in plan.Trees)
             {
-                Assert.That(tree.Level + 1, Is.LessThanOrEqualTo(terrain.MaxTier), "The crown is a level under the castle.");
+                Assert.That(tree.Level + 1, Is.LessThanOrEqualTo(terrain.Levels), "The crown is on a level the planet has.");
                 foreach (var tile in CFPlanetTerrain.Crown(tree.Trunk, 2))
                 {
                     Assert.That(CFPlanetRules.InBox(Region, tile), $"Seed {seed}: the crown of {tree.Trunk} stays in the region.");

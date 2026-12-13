@@ -8,7 +8,7 @@ namespace Content.Server.CF.Planet;
 /// <summary>
 /// Raises the hills and grows the trees of the planet below (stage 2), one chunk at a time with the ground. A hill is
 /// a block of walls on the surface, dirt at its edge and stone inside, with the meadow on its top on the grid a level
-/// up; a second tier is walls on that grid and its top a level higher. Every tile beside higher ground has a
+/// up; each tier above the first is walls on the level under its top, and its top a level higher. Every tile beside higher ground has a
 /// dirt-cliff slope climbing onto it, so each tier is ringed by a bank of earth that can be walked up anywhere. A tree
 /// is a wooden trunk with a crown of leaves a level above it. <see cref="CFPlanetTerrain"/> plans it all.
 /// </summary>
@@ -17,13 +17,9 @@ public sealed partial class CFPlanetBelowSystem
     /// <summary>The grid a number of levels above the surface: 0 is the surface itself.</summary>
     private Entity<MapGridComponent>? GridAt(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, int level)
     {
-        EntityUid? uid = level switch
-        {
-            0 => surface.Owner,
-            1 => comp.RaisedGrid,
-            2 => comp.CanopyGrid,
-            _ => null,
-        };
+        EntityUid? uid = level == 0 ? surface.Owner
+            : level >= 1 && level <= comp.LevelGrids.Count ? comp.LevelGrids[level - 1]
+            : null;
 
         return uid is { } grid && TryComp(grid, out MapGridComponent? gridComp) ? (grid, gridComp) : null;
     }

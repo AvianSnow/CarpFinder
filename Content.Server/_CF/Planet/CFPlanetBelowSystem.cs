@@ -100,6 +100,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
 
         comp.Network = net;
         var levels = new Dictionary<EntityUid, int>();
+        var grids = new SortedDictionary<int, EntityUid>();
         for (var depth = -1; depth > comp.SurfaceDepth; depth--)
         {
             var sky = _maps.CreateMap(out _);
@@ -112,14 +113,14 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             if (depth == -1)
                 EnsureComp<CFLongDropComponent>(sky);
 
-            // The hills' tops and trees' crowns stand on a grid of their own a level or two above the ground.
-            if (depth == comp.SurfaceDepth + 1)
-                comp.RaisedGrid = LevelGrid(sky);
-            else if (depth == comp.SurfaceDepth + 2)
-                comp.CanopyGrid = LevelGrid(sky);
+            // The hills' tiers and trees' crowns stand on grids of their own on the levels just above the ground.
+            if (depth - comp.SurfaceDepth <= GridLevels(comp))
+                grids[depth - comp.SurfaceDepth] = LevelGrid(sky);
 
             levels[sky] = depth;
         }
+
+        comp.LevelGrids = new List<EntityUid>(grids.Values);
 
         var surface = CreateSurface(comp);
         levels[surface] = comp.SurfaceDepth;
@@ -129,6 +130,15 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             Log.Error($"Could not put the planet below under {ToPrettyString(stationMap)}: its depths are taken.");
 
         Queue(ent, centre);
+    }
+
+    /// <summary>
+    /// How many levels above the surface get a grid for hills and trees: one for each tier and one for the crowns of
+    /// trees on the highest, as far as there are levels under the station.
+    /// </summary>
+    public static int GridLevels(CFPlanetBelowComponent comp)
+    {
+        return Math.Clamp(comp.Terrain.MaxTier + 1, 0, -1 - comp.SurfaceDepth);
     }
 
     /// <summary>A map that is its own grid, lit and breathable like a planet, with no biome and no void under it.</summary>
@@ -338,7 +348,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
 
         if (job.Plan == null)
         {
-            job.Terrain = new CFPlanetTerrain(comp.Seed, comp.Terrain, job.Keep, -1 - comp.SurfaceDepth);
+            job.Terrain = new CFPlanetTerrain(comp.Seed, comp.Terrain, job.Keep, comp.LevelGrids.Count);
             job.Plan = job.Terrain.Plan(box);
             return;
         }
