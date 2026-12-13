@@ -7,9 +7,9 @@
   description: A stone brick wall with a glass window in it.
   components:
   - type: Sprite
-    sprite: _CF/Structures/Windows/stone_bricks_window.rsi
+    sprite: _CF/Structures/Windows/stone.rsi
   - type: Icon
-    sprite: _CF/Structures/Windows/stone_bricks_window.rsi
+    sprite: _CF/Structures/Windows/stone.rsi
     state: full
   - type: Destructible
     thresholds:
@@ -39,9 +39,9 @@
   parent: CFBaseWindowFrame
   components:
   - type: Sprite
-    sprite: _CF/Structures/Windows/stone_bricks_window_frame.rsi
+    sprite: _CF/Structures/Windows/stone_frame.rsi
   - type: Icon
-    sprite: _CF/Structures/Windows/stone_bricks_window_frame.rsi
+    sprite: _CF/Structures/Windows/stone_frame.rsi
   - type: Damageable
     damageModifierSet: CFRockStructural
   - type: Injurable

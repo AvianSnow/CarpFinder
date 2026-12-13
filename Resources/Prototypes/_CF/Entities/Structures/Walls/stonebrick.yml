@@ -164,9 +164,9 @@
   parent: CFBaseWall
   components:
     - type: Sprite
-      sprite: _CF/Structures/Walls/brick_stone_old_wall.rsi
+      sprite: _CF/Structures/Walls/bricks_stone.rsi
     - type: Icon
-      sprite: _CF/Structures/Walls/brick_stone_old_wall.rsi
+      sprite: _CF/Structures/Walls/bricks_stone.rsi
     - type: IconSmooth
       states:
         - !type:CornerSpriteSmoothing

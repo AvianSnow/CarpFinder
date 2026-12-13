@@ -586,6 +586,13 @@ Ported from Starlight on 9 December 2026 (`CFStyleThemeTest`), not played yet. S
 - [ ] Not played yet: switching themes live, every theme over the CF HUD, chat at 0 and full opacity on both screens.
 - [ ] Next (step 4 of the plan): Starlight's lighting and screen effects (tonemap, bloom, vignette, light bounce, colour grading, graphics presets), with the post-processing run once on the top z-level pass.
 
+### Crystall Edge art, 13 December 2026
+
+Done at the user's request (`CFNewArtTest`), not played yet. The CE wall and window sheets copied into `_CF` had CP14's corner numbering and were swapped. Cave stone, its coal, gold, iron and strong veins, dirt, snow, leaf, the three wooden walls (birch is `light`, spruce `dark`), the old stone brick wall, the wooden and stone windows and frames, the ice block, and the snow and ice tiles now use them. Most of these are the same art as before; the snow wall, windows, frames and tiles are new art. Added: brown brick, decorated wooden and autumn leaf walls, a gem vein, rich iron, gold, coal, gem and crystal veins (`Ore/core_*`), green and purple stone windows, a thin iron window and door, and eleven edge fences and gates. Design: `docs/superpowers/specs/2026-12-13-cf-art-registration-design.md`.
+
+- [ ] Not played yet: every repointed wall in a client, the thin door's frame as it opens, and edge fences turned on a map.
+- [ ] Left out: the diagonal stone brick wall (needs diagonal physics), a silver vein (no silver ore item), recipes for anything new, and the old smoothing fences on CE art (the castle is mapped with them). Birch and spruce wall frames now share one frame sheet. Broken windows keep CP14 art. The new pieces are in no generator yet: that is parts 2 to 4 (crypts three floors down, three-layer forests, the endless planet), each to be designed.
+
 ### Spell visuals
 
 - [ ] The two bombs (`CFBomb`) splash by lookup and draw nothing on the floor. A lingering fill ends if its source is deleted, so a bomb that should leave a zone with a save needs the zone to keep its own check and effects.

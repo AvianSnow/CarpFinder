@@ -9,9 +9,9 @@
   description: A wooden wall with a glass window in it.
   components:
   - type: Sprite
-    sprite: _CF/Structures/Windows/wooden_window.rsi
+    sprite: _CF/Structures/Windows/wooden.rsi
   - type: Icon
-    sprite: _CF/Structures/Windows/wooden_window.rsi
+    sprite: _CF/Structures/Windows/wooden.rsi
   - type: Destructible
     thresholds:
     - trigger:
@@ -72,9 +72,9 @@
   - CFBaseFlammable
   components:
   - type: Sprite
-    sprite: _CF/Structures/Windows/wooden_window_frame.rsi
+    sprite: _CF/Structures/Windows/wooden_frame.rsi
   - type: Icon
-    sprite: _CF/Structures/Windows/wooden_window_frame.rsi
+    sprite: _CF/Structures/Windows/wooden_frame.rsi
   - type: Damageable
     damageModifierSet: CFWoodStructural
   - type: Injurable

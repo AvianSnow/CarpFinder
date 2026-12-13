@@ -37,7 +37,7 @@
   id: CFFloorIce
   editorHidden: false
   name: tiles-ice
-  sprite: /Textures/_CP14/Tiles/ice.png
+  sprite: /Textures/_CF/Tiles/ice.png
   variants: 4
   placementVariants:
   - 1.0
@@ -229,7 +229,7 @@
   cfGreaterDifficultTerrain: true
   editorHidden: false
   name: cf-tiles-snow-deep-deep
-  sprite: /Textures/_CP14/Tiles/SnowDeepDeep/snow.png
+  sprite: /Textures/_CF/Tiles/SnowDeepDeep/snow.png
   variants: 6
   placementVariants:
   - 1.0
@@ -240,14 +240,14 @@
   - 1.0
   edgeSpritePriority: 1000 # Because snowfall!
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/SnowDeepDeep/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/SnowDeepDeep/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/SnowDeepDeep/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/SnowDeepDeep/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/SnowDeepDeep/double_edge_S.png
-    East: /Textures/_CP14/Tiles/SnowDeepDeep/double_edge_E.png
-    North: /Textures/_CP14/Tiles/SnowDeepDeep/double_edge_N.png
-    West: /Textures/_CP14/Tiles/SnowDeepDeep/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/SnowDeepDeep/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/SnowDeepDeep/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/SnowDeepDeep/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/SnowDeepDeep/single_edge_SW.png
+    South: /Textures/_CF/Tiles/SnowDeepDeep/double_edge_S.png
+    East: /Textures/_CF/Tiles/SnowDeepDeep/double_edge_E.png
+    North: /Textures/_CF/Tiles/SnowDeepDeep/double_edge_N.png
+    West: /Textures/_CF/Tiles/SnowDeepDeep/double_edge_W.png
   baseTurf: CFFloorDirt
   deconstructTools: [ CFDigging ]
   itemDrop: CFRandomSnowLootSpawner
@@ -262,7 +262,7 @@
   cfDifficultTerrain: Snow
   editorHidden: false
   name: cf-tiles-snow-deep
-  sprite: /Textures/_CP14/Tiles/SnowDeep/snow.png
+  sprite: /Textures/_CF/Tiles/SnowDeep/snow.png
   variants: 6
   placementVariants:
   - 1.0
@@ -273,14 +273,14 @@
   - 1.0
   edgeSpritePriority: 1001 # Because snowfall!
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/SnowDeep/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/SnowDeep/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/SnowDeep/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/SnowDeep/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/SnowDeep/double_edge_S.png
-    East: /Textures/_CP14/Tiles/SnowDeep/double_edge_E.png
-    North: /Textures/_CP14/Tiles/SnowDeep/double_edge_N.png
-    West: /Textures/_CP14/Tiles/SnowDeep/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/SnowDeep/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/SnowDeep/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/SnowDeep/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/SnowDeep/single_edge_SW.png
+    South: /Textures/_CF/Tiles/SnowDeep/double_edge_S.png
+    East: /Textures/_CF/Tiles/SnowDeep/double_edge_E.png
+    North: /Textures/_CF/Tiles/SnowDeep/double_edge_N.png
+    West: /Textures/_CF/Tiles/SnowDeep/double_edge_W.png
   baseTurf: CFFloorSnowDeepDeep
   deconstructTools: [ CFDigging ]
   itemDrop: CFRandomSnowLootSpawner
@@ -294,7 +294,7 @@
   id: CFFloorSnow
   editorHidden: false
   name: cf-tiles-snow
-  sprite: /Textures/_CP14/Tiles/Snow/snow.png
+  sprite: /Textures/_CF/Tiles/Snow/snow.png
   variants: 6
   placementVariants:
   - 1.0
@@ -305,14 +305,14 @@
   - 1.0
   edgeSpritePriority: 1002 # Because snowfall!
   edgeSprites:
-    SouthEast: /Textures/_CP14/Tiles/Snow/single_edge_SE.png
-    NorthEast: /Textures/_CP14/Tiles/Snow/single_edge_NE.png
-    NorthWest: /Textures/_CP14/Tiles/Snow/single_edge_NW.png
-    SouthWest: /Textures/_CP14/Tiles/Snow/single_edge_SW.png
-    South: /Textures/_CP14/Tiles/Snow/double_edge_S.png
-    East: /Textures/_CP14/Tiles/Snow/double_edge_E.png
-    North: /Textures/_CP14/Tiles/Snow/double_edge_N.png
-    West: /Textures/_CP14/Tiles/Snow/double_edge_W.png
+    SouthEast: /Textures/_CF/Tiles/Snow/single_edge_SE.png
+    NorthEast: /Textures/_CF/Tiles/Snow/single_edge_NE.png
+    NorthWest: /Textures/_CF/Tiles/Snow/single_edge_NW.png
+    SouthWest: /Textures/_CF/Tiles/Snow/single_edge_SW.png
+    South: /Textures/_CF/Tiles/Snow/double_edge_S.png
+    East: /Textures/_CF/Tiles/Snow/double_edge_E.png
+    North: /Textures/_CF/Tiles/Snow/double_edge_N.png
+    West: /Textures/_CF/Tiles/Snow/double_edge_W.png
   baseTurf: CFFloorSnowDeep
   deconstructTools: [ CFDigging ]
   itemDrop: CFRandomSnowLootSpawner

@@ -7,9 +7,9 @@
   description: Smooth and translucent ice.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Windows/ice_block.rsi
+    sprite: _CF/Structures/Windows/ice_block.rsi
   - type: Icon
-    sprite: _CP14/Structures/Windows/ice_block.rsi
+    sprite: _CF/Structures/Windows/ice_block.rsi
     state: full
   - type: Destructible
     thresholds:
@@ -46,10 +46,10 @@
   components:
   - type: Sprite
     drawdepth: Mobs
-    sprite: _CP14/Structures/Windows/ice_block.rsi
+    sprite: _CF/Structures/Windows/ice_block.rsi
     color: "#5eabeb"
   - type: Icon
-    sprite: _CP14/Structures/Windows/ice_block.rsi
+    sprite: _CF/Structures/Windows/ice_block.rsi
     state: full
   - type: IconSmooth
     key: CFwindow

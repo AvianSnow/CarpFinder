@@ -1,0 +1,457 @@
+# Crystall Edge's fences (Textures/_CF/Structures/Fences, CC-BY-SA-4.0, credits in each meta.json), added 13 December
+# 2026. These are edge fences: each stands on one edge of its tile, south at rotation 0, and blocks only that strip,
+# as a stock directional window does. Turn one to move it. Our older fences, which fill their tile and join their
+# neighbours (Ported/Fence), stay as they are, since the castle and the dungeon are mapped with them.
+
+- type: entity
+  abstract: true
+  parent: BaseStructure
+  id: CFBaseEdgeFence
+  categories: [ ForkFiltered ]
+  name: fence
+  description: A low fence along one side of the tile.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Window
+  components:
+  - type: Transform
+    anchored: true
+    noRot: false
+  - type: Physics
+    bodyType: Static
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - state: fence
+  - type: Icon
+    state: fence
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        path:
+          "/Audio/Weapons/boxingpunch1.ogg"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,-0.28125"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - LowImpassable
+        - MidImpassable
+  - type: Climbable
+    delay: 2.5
+
+- type: entity
+  abstract: true
+  parent: CFBaseEdgeFence
+  id: CFBaseEdgeFenceBig
+  name: big fence
+  description: A tall fence along one side of the tile.
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,-0.28125"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - LowImpassable
+        - MidImpassable
+        - HighImpassable
+        - InteractImpassable
+  - type: Climbable
+    delay: 6
+
+- type: entity
+  abstract: true
+  id: CFEdgeGate
+  components:
+  - type: Sprite
+    layers:
+    - state: door_closed
+      map: ["enum.DoorVisualLayers.Base"]
+  - type: Icon
+    state: door_closed
+  - type: InteractionOutline
+  - type: Appearance
+  - type: Door
+    openSpriteState: door_opened
+    closedSpriteState: door_closed
+    canPry: false
+    occludes: false
+    changeAirtight: false
+    bumpOpen: false
+    clickOpen: true
+    canCrush: false
+    closeTimeOne: 0
+    closeTimeTwo: 0
+    openTimeOne: 0
+    openTimeTwo: 0
+    closedDrawDepth: Mobs
+    openDrawDepth: Mobs
+    openingAnimationTime: 0
+    closingAnimationTime: 0
+    openSound:
+      path: /Audio/Effects/door_open.ogg
+    closeSound:
+      path: /Audio/Effects/door_close.ogg
+
+- type: entity
+  parent:
+  - CFBaseEdgeFence
+  - CFBaseFlammableSpreading
+  id: CFEdgeFenceWooden
+  suffix: Wooden
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Fences/wooden.rsi
+  - type: Icon
+    sprite: _CF/Structures/Fences/wooden.rsi
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFWoodenPlanks1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - CFEdgeGate
+  - CFBaseEdgeFence
+  - CFBaseFlammableSpreading
+  id: CFEdgeGateWooden
+  suffix: Wooden, gate
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Fences/wooden.rsi
+  - type: Icon
+    sprite: _CF/Structures/Fences/wooden.rsi
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFWoodenPlanks1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - CFBaseEdgeFenceBig
+  - CFBaseFlammableSpreading
+  id: CFEdgeFenceWoodenBig
+  suffix: Wooden, big
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Fences/wooden_big.rsi
+  - type: Icon
+    sprite: _CF/Structures/Fences/wooden_big.rsi
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFWoodenPlanks1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - CFEdgeGate
+  - CFBaseEdgeFenceBig
+  - CFBaseFlammableSpreading
+  id: CFEdgeGateWoodenBig
+  suffix: Wooden, big gate
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Fences/wooden_big.rsi
+  - type: Icon
+    sprite: _CF/Structures/Fences/wooden_big.rsi
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFWoodenPlanks1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - CFBaseEdgeFence
+  id: CFEdgeFenceIron
+  suffix: Iron
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Fences/iron.rsi
+  - type: Icon
+    sprite: _CF/Structures/Fences/iron.rsi
+  - type: Damageable
+    damageModifierSet: CFMetallicStructural
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/metal_break1.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFIronBar1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - CFBaseEdgeFenceBig
+  id: CFEdgeFenceIronBig
+  suffix: Iron, big
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Fences/iron_big.rsi
+  - type: Icon
+    sprite: _CF/Structures/Fences/iron_big.rsi
+  - type: Damageable
+    damageModifierSet: CFMetallicStructural
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/metal_break1.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFIronBar1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - CFEdgeGate
+  - CFBaseEdgeFenceBig
+  id: CFEdgeGateIronBig
+  suffix: Iron, big gate
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Fences/iron_big.rsi
+  - type: Icon
+    sprite: _CF/Structures/Fences/iron_big.rsi
+  - type: Damageable
+    damageModifierSet: CFMetallicStructural
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/metal_break1.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFIronBar1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - CFBaseEdgeFenceBig
+  id: CFEdgeFenceIronWindow
+  suffix: Iron, window
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Fences/iron_window.rsi
+  - type: Icon
+    sprite: _CF/Structures/Fences/iron_window.rsi
+  - type: Damageable
+    damageModifierSet: CFMetallicStructural
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/metal_break1.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFIronBar1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - CFBaseEdgeFence
+  id: CFEdgeFenceBrass
+  suffix: Brass
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Fences/brass.rsi
+  - type: Icon
+    sprite: _CF/Structures/Fences/brass.rsi
+  - type: Damageable
+    damageModifierSet: CFMetallicStructural
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/metal_break1.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFBrassBar1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - CFBaseEdgeFenceBig
+  id: CFEdgeFenceBrassBig
+  suffix: Brass, big
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Fences/brass_big.rsi
+  - type: Icon
+    sprite: _CF/Structures/Fences/brass_big.rsi
+  - type: Damageable
+    damageModifierSet: CFMetallicStructural
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/metal_break1.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFBrassBar1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - CFBaseEdgeFence
+  - CFBaseFlammableSpreading
+  id: CFEdgeFencePoles
+  suffix: Poles
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Fences/poles.rsi
+    layers:
+    - state: icon
+  - type: Icon
+    sprite: _CF/Structures/Fences/poles.rsi
+    state: icon
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFWoodenPlanks1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]

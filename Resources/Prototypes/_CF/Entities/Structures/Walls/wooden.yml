@@ -7,10 +7,10 @@
 
   components:
     - type: Sprite
-      sprite: _CF/Structures/Walls/wooden_wall.rsi
+      sprite: _CF/Structures/Walls/Wooden/frame.rsi
       state: frame
     - type: Icon
-      sprite: _CF/Structures/Walls/wooden_wall.rsi
+      sprite: _CF/Structures/Walls/Wooden/frame.rsi
       state: frame
     - type: Construction
       graph: CFWallWooden
@@ -41,7 +41,7 @@
   parent: CFBaseWall
   components:
     - type: Sprite
-      sprite: _CF/Structures/Walls/wooden_wall.rsi
+      sprite: _CF/Structures/Walls/Wooden/wooden.rsi
     - type: IconSmooth
       key: CFWall
       states:
@@ -49,7 +49,7 @@
           mask: [CFWall]
           base: wood
     - type: Icon
-      sprite: _CF/Structures/Walls/wooden_wall.rsi
+      sprite: _CF/Structures/Walls/Wooden/wooden.rsi
       state: full
     - type: Damageable
       damageModifierSet: WoodMod
@@ -83,9 +83,9 @@
   parent: CFWallFrameWooden
   components:
     - type: Sprite
-      sprite: _CF/Structures/Walls/wooden_wall_birch.rsi
+      sprite: _CF/Structures/Walls/Wooden/frame.rsi
     - type: Icon
-      sprite: _CF/Structures/Walls/wooden_wall_birch.rsi
+      sprite: _CF/Structures/Walls/Wooden/frame.rsi
     - type: Construction
       graph: CFWallWoodenBirch
       node: CFWallFrameWoodenBirch
@@ -110,9 +110,9 @@
   parent: CFWallWooden
   components:
     - type: Sprite
-      sprite: _CF/Structures/Walls/wooden_wall_birch.rsi
+      sprite: _CF/Structures/Walls/Wooden/light.rsi
     - type: Icon
-      sprite: _CF/Structures/Walls/wooden_wall_birch.rsi
+      sprite: _CF/Structures/Walls/Wooden/light.rsi
     - type: Construction
       graph: CFWallWoodenBirch
       node: CFWallWoodenBirch
@@ -141,9 +141,9 @@
   parent: CFWallFrameWooden
   components:
     - type: Sprite
-      sprite: _CF/Structures/Walls/wooden_wall_spruce.rsi
+      sprite: _CF/Structures/Walls/Wooden/frame.rsi
     - type: Icon
-      sprite: _CF/Structures/Walls/wooden_wall_spruce.rsi
+      sprite: _CF/Structures/Walls/Wooden/frame.rsi
     - type: Construction
       graph: CFWallWoodenSpruce
       node: CFWallFrameWoodenSpruce
@@ -168,9 +168,9 @@
   parent: CFWallWooden
   components:
     - type: Sprite
-      sprite: _CF/Structures/Walls/wooden_wall_spruce.rsi
+      sprite: _CF/Structures/Walls/Wooden/dark.rsi
     - type: Icon
-      sprite: _CF/Structures/Walls/wooden_wall_spruce.rsi
+      sprite: _CF/Structures/Walls/Wooden/dark.rsi
     - type: Construction
       graph: CFWallWoodenSpruce
       node: CFWallWoodenSpruce

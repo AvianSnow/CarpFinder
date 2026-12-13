@@ -1,0 +1,263 @@
+# Walls, veins and ore cores on Crystall Edge's art (Textures/_CF/Structures/Walls, CC-BY-SA-4.0, credits in each
+# meta.json), added 13 December 2026. A core is a rich vein: the same wall, about twice the ore.
+# Not registered: bricks_stone_diagonal.rsi, a diagonal wall piece, which needs diagonal physics and joins first.
+
+- type: entity
+  id: CFWallBrickBrown
+  name: brown brick wall
+  parent: CFWallStonebrickOld
+  components:
+    - type: Sprite
+      sprite: _CF/Structures/Walls/bricks_brown.rsi
+    - type: Icon
+      sprite: _CF/Structures/Walls/bricks_brown.rsi
+    - type: IconSmooth
+      states:
+        - !type:CornerSpriteSmoothing
+          mask: [CFWall]
+          base: bricksA
+
+- type: entity
+  id: CFWallWoodenDecorated
+  name: decorated wooden wall
+  parent: CFWallWooden
+  components:
+    - type: Sprite
+      sprite: _CF/Structures/Walls/Wooden/wooden_decorated.rsi
+    - type: Icon
+      sprite: _CF/Structures/Walls/Wooden/wooden_decorated.rsi
+
+- type: entity
+  id: CFWallLeafAutumn
+  name: autumn leaf wall
+  parent: CFWallLeaf
+  components:
+    - type: Sprite
+      sprite: _CF/Structures/Walls/leaf_autumn.rsi
+    - type: Icon
+      sprite: _CF/Structures/Walls/leaf_autumn.rsi
+
+- type: entity
+  id: CFWallStoneGemOre
+  suffix: gem ore
+  parent: CFWallStone
+  description: A solid stone natural wall. Something glitters deep in it.
+  components:
+    - type: Sprite
+      sprite: _CF/Structures/Walls/cave_stone_diamond.rsi
+    - type: Icon
+      sprite: _CF/Structures/Walls/cave_stone_diamond.rsi
+    - type: Destructible
+      thresholds:
+        - trigger: !type:DamageTrigger
+            damage: 150
+          behaviors:
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+        - trigger: !type:DamageTrigger
+            damage: 50
+          behaviors:
+            - !type:PlaySoundBehavior
+              sound:
+                path: /Audio/Effects/break_stone.ogg
+                params:
+                  volume: -6
+            - !type:SpawnEntitiesBehavior
+              spawn:
+                CFStoneBlock1:
+                  min: 2
+                  max: 4
+                CFGemRuby:
+                  min: 0
+                  max: 1
+                CFGemSapphire:
+                  min: 0
+                  max: 1
+                CFGemEmerald:
+                  min: 0
+                  max: 1
+                CFGemTopaz:
+                  min: 1
+                  max: 1
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+
+- type: entity
+  id: CFWallStoneIronCore
+  suffix: rich iron ore
+  parent: CFWallStoneIronOre
+  description: A thick seam of iron runs right through this stone.
+  components:
+    - type: Sprite
+      sprite: _CF/Structures/Walls/Ore/core_iron.rsi
+    - type: Icon
+      sprite: _CF/Structures/Walls/Ore/core_iron.rsi
+    - type: Destructible
+      thresholds:
+        - trigger: !type:DamageTrigger
+            damage: 150
+          behaviors:
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+        - trigger: !type:DamageTrigger
+            damage: 50
+          behaviors:
+            - !type:PlaySoundBehavior
+              sound:
+                path: /Audio/Effects/break_stone.ogg
+                params:
+                  volume: -6
+            - !type:SpawnEntitiesBehavior
+              spawn:
+                CFOreIron1:
+                  min: 8
+                  max: 12
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+
+- type: entity
+  id: CFWallStoneGoldCore
+  suffix: rich gold ore
+  parent: CFWallStoneGoldOre
+  description: A thick seam of gold runs right through this stone.
+  components:
+    - type: Sprite
+      sprite: _CF/Structures/Walls/Ore/core_gold.rsi
+    - type: Icon
+      sprite: _CF/Structures/Walls/Ore/core_gold.rsi
+    - type: Destructible
+      thresholds:
+        - trigger: !type:DamageTrigger
+            damage: 150
+          behaviors:
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+        - trigger: !type:DamageTrigger
+            damage: 50
+          behaviors:
+            - !type:PlaySoundBehavior
+              sound:
+                path: /Audio/Effects/break_stone.ogg
+                params:
+                  volume: -6
+            - !type:SpawnEntitiesBehavior
+              spawn:
+                CFOreGold1:
+                  min: 6
+                  max: 12
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+
+- type: entity
+  id: CFWallStoneCoalCore
+  suffix: rich coal ore
+  parent: CFWallStoneCoalOre
+  description: A thick seam of coal runs right through this stone.
+  components:
+    - type: Sprite
+      sprite: _CF/Structures/Walls/Ore/core_coal.rsi
+    - type: Icon
+      sprite: _CF/Structures/Walls/Ore/core_coal.rsi
+    - type: Destructible
+      thresholds:
+        - trigger: !type:DamageTrigger
+            damage: 150
+          behaviors:
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+        - trigger: !type:DamageTrigger
+            damage: 50
+          behaviors:
+            - !type:PlaySoundBehavior
+              sound:
+                path: /Audio/Effects/break_stone.ogg
+                params:
+                  volume: -6
+            - !type:SpawnEntitiesBehavior
+              spawn:
+                CFOreCoal1:
+                  min: 6
+                  max: 10
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+
+- type: entity
+  id: CFWallStoneGemCore
+  suffix: rich gem ore
+  parent: CFWallStoneGemOre
+  description: A solid stone natural wall, crusted with gems.
+  components:
+    - type: Sprite
+      sprite: _CF/Structures/Walls/Ore/core_diamond.rsi
+    - type: Icon
+      sprite: _CF/Structures/Walls/Ore/core_diamond.rsi
+    - type: Destructible
+      thresholds:
+        - trigger: !type:DamageTrigger
+            damage: 150
+          behaviors:
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+        - trigger: !type:DamageTrigger
+            damage: 50
+          behaviors:
+            - !type:PlaySoundBehavior
+              sound:
+                path: /Audio/Effects/break_stone.ogg
+                params:
+                  volume: -6
+            - !type:SpawnEntitiesBehavior
+              spawn:
+                CFStoneBlock1:
+                  min: 2
+                  max: 4
+                CFGemRuby:
+                  min: 0
+                  max: 2
+                CFGemSapphire:
+                  min: 0
+                  max: 2
+                CFGemEmerald:
+                  min: 0
+                  max: 2
+                CFGemTopaz:
+                  min: 1
+                  max: 2
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+
+- type: entity
+  id: CFWallStoneCrystalCore
+  suffix: crystal
+  parent: CFWallStone
+  description: A solid stone natural wall, split by quartz crystals.
+  components:
+    - type: Sprite
+      sprite: _CF/Structures/Walls/Ore/core_crystal.rsi
+    - type: Icon
+      sprite: _CF/Structures/Walls/Ore/core_crystal.rsi
+    - type: Destructible
+      thresholds:
+        - trigger: !type:DamageTrigger
+            damage: 150
+          behaviors:
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+        - trigger: !type:DamageTrigger
+            damage: 50
+          behaviors:
+            - !type:PlaySoundBehavior
+              sound:
+                path: /Audio/Effects/break_stone.ogg
+                params:
+                  volume: -6
+            - !type:SpawnEntitiesBehavior
+              spawn:
+                CFStoneBlock1:
+                  min: 2
+                  max: 4
+                CFCrystalShardQuartz:
+                  min: 2
+                  max: 4
+            - !type:DoActsBehavior
+              acts: ["Destruction"]

@@ -1,0 +1,180 @@
+# Pieces on Crystall Edge's art (CC-BY-SA-4.0, credits in each meta.json), added 13 December 2026.
+#
+# Thin pieces stand on one edge of their tile, south at rotation 0, as a stock directional window does: the hard
+# fixture covers only that strip (-0.5,-0.5 to 0.5,-0.28125), and air is blocked to the south alone. Turn one to
+# move it to another edge. CFNewArtTest.ThinPiecesBlockOneEdge checks it.
+
+- type: entity
+  abstract: true
+  parent: BaseStructure
+  id: CFBaseThinPiece
+  categories: [ ForkFiltered ]
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Window
+  components:
+  - type: Transform
+    anchored: true
+    noRot: false
+  - type: Physics
+    bodyType: Static
+  - type: Sprite
+    drawdepth: Mobs
+  - type: Airtight
+    noAirWhenFullyAirBlocked: false
+    airBlockedDirection:
+    - South
+  - type: Damageable
+    damageModifierSet: CFMetallicStructural
+  - type: Injurable
+    damageContainer: Inorganic
+
+- type: entity
+  parent: CFBaseThinPiece
+  id: CFThinWindowIron
+  name: thin iron window
+  description: A pane of glass in a slender iron frame along one side of the tile.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/ThinWindows/iron.rsi
+    layers:
+    - state: frame_window
+    - state: window
+  - type: Icon
+    sprite: _CF/Structures/ThinWindows/iron.rsi
+    state: window
+  - type: Tag
+    tags:
+    - Window
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        collection: GlassSmack
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,-0.28125"
+        density: 1500
+        mask:
+        - FullTileMask
+        layer:
+        - GlassLayer
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFGlassShard:
+            min: 1
+            max: 1
+          CFIronBar1:
+            min: 0
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: CFBaseThinPiece
+  id: CFThinDoorIron
+  name: thin iron door
+  description: A narrow iron door set along one side of the tile.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/ThinWindows/iron.rsi
+    layers:
+    - state: frame_closed
+      map: ["frame"]
+    - state: door_closed
+      map: ["enum.DoorVisualLayers.Base"]
+  - type: Icon
+    sprite: _CF/Structures/ThinWindows/iron.rsi
+    state: door_closed
+  - type: InteractionOutline
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.DoorVisuals.State:
+        frame:
+          Open: { state: frame_opened }
+          Opening: { state: frame_opened }
+          Closed: { state: frame_closed }
+          Closing: { state: frame_closed }
+  - type: Door
+    openSpriteState: door_opened
+    closedSpriteState: door_closed
+    canPry: false
+    occludes: false
+    bumpOpen: false
+    clickOpen: true
+    canCrush: false
+    closeTimeOne: 0
+    closeTimeTwo: 0
+    openTimeOne: 0
+    openTimeTwo: 0
+    closedDrawDepth: Mobs
+    openDrawDepth: Mobs
+    openingAnimationTime: 0
+    closingAnimationTime: 0
+    openSound:
+      path: /Audio/Effects/door_open.ogg
+    closeSound:
+      path: /Audio/Effects/door_close.ogg
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,-0.28125"
+        density: 100
+        mask:
+        - FullTileMask
+        layer:
+        - AirlockLayer
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/metal_break1.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFIronBar1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# Stone windows in Crystall Edge's green and purple stone. Breaking one leaves the plain stone window's broken frame.
+- type: entity
+  parent: CFWindowStoneBrick
+  id: CFWindowStoneGreen
+  name: green stone window
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Windows/stone_green.rsi
+  - type: Icon
+    sprite: _CF/Structures/Windows/stone_green.rsi
+    state: full
+
+- type: entity
+  parent: CFWindowStoneBrick
+  id: CFWindowStonePurple
+  name: purple stone window
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Windows/stone_purple.rsi
+  - type: Icon
+    sprite: _CF/Structures/Windows/stone_purple.rsi
+    state: full
