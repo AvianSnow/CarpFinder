@@ -353,6 +353,17 @@ public sealed partial class CFHousesGenerator : CFSiteGenerator
     [DataField]
     public int BasementEncounters;
 
+    /// <summary>
+    /// The most tunnels dug between basements, each joining the two whose doorways are nearest, and each basement in one
+    /// at most. A pair no tunnel fits between gets none.
+    /// </summary>
+    [DataField]
+    public int BasementTunnels;
+
+    /// <summary>The floor a tunnel between basements is dug with.</summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition> TunnelFloor = "CFFloorDirt";
+
     /// <summary>The streets and the square.</summary>
     [DataField]
     public ProtoId<ContentTileDefinition> Street = "CFFloorCobblestone";

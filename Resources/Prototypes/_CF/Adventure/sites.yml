@@ -374,6 +374,8 @@
       stairs: CFZLevelStairsStone
       ladder: CFWoodenLadder
     basementEncounters: 2
+    # Two pairs of basements, the nearest, may be joined by a dirt tunnel three wide, where one fits between them.
+    basementTunnels: 2
     # Upper storeys, only built where the caller asks (planets and the mega dungeon's village).
     upperRooms: [ UpperBedroom, UpperStoreroom, UpperLoft ]
     upperEncounters: 2

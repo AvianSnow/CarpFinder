@@ -359,6 +359,229 @@ public static partial class CFHouseShaper
         return reached.Count == tiles.Count - 1;
     }
 
+    /// <summary>A place a tunnel can open into a basement: the wall tile left open, the way out through it, and the floor inside.</summary>
+    private readonly record struct TunnelDoor(Building Building, Vector2i Wall, Vector2i Out, Vector2i Inside);
+
+    /// <summary>
+    /// Digs up to <see cref="CFHousesGenerator.BasementTunnels"/> tunnels between basements, each joining the two whose
+    /// doorways are nearest of those not yet joined, so a basement is in one tunnel at most. A tunnel is three tiles
+    /// wide, of the generator's tunnel floor, straight or with one bend, and opens at each end through a gap in a straight
+    /// stretch of a cellar's outer wall. It keeps off every basement, every hole, everything kept clear below (the rings
+    /// of the stairs, the ladders' clearances) and every other tunnel and its sides; a pair no tunnel fits between gets
+    /// none. Its floor is kept clear, so no crate or encounter is put there, and it is in no room. It needs no wall of
+    /// its own: the level's earth stands beside it. Deterministic, so it draws on no random stream.
+    /// </summary>
+    private static void Tunnels(CFHousesGenerator gen, List<Building> buildings, CFSiteShape shape)
+    {
+        if (gen.BasementTunnels <= 0 || !shape.Levels.TryGetValue(BasementDepth, out var under))
+            return;
+
+        var cellars = buildings.Where(b => b.Basement != null).ToList();
+        if (cellars.Count < 2)
+            return;
+
+        var blocked = new HashSet<Vector2i>(shape.Holes);
+        blocked.UnionWith(under.Floor);
+        blocked.UnionWith(under.Tiles.Keys);
+        blocked.UnionWith(under.Occupied);
+        blocked.UnionWith(under.KeepClear);
+        foreach (var placed in under.Entities)
+        {
+            blocked.Add(placed.Tile);
+        }
+
+        foreach (var building in buildings)
+        {
+            if (building.Clear.TryGetValue(BasementDepth, out var clear))
+                blocked.UnionWith(clear);
+
+            if (building.Basement is { } level)
+            {
+                blocked.UnionWith(level.Inside);
+                blocked.UnionWith(level.Walls);
+                blocked.UnionWith(level.InnerWalls);
+            }
+        }
+
+        var doors = cellars.Select(b => TunnelDoors(b, under)).ToList();
+        var joined = new HashSet<int>();
+        for (var dug = 0; dug < gen.BasementTunnels; dug++)
+        {
+            (int Length, int A, int B, TunnelDoor From, TunnelDoor To, List<Vector2i> Tiles)? best = null;
+            for (var a = 0; a < cellars.Count; a++)
+            {
+                if (joined.Contains(a))
+                    continue;
+
+                for (var b = a + 1; b < cellars.Count; b++)
+                {
+                    if (joined.Contains(b))
+                        continue;
+
+                    foreach (var from in doors[a])
+                    {
+                        foreach (var to in doors[b])
+                        {
+                            // Nearest doorways first: no route can be shorter than the walk between them.
+                            var apart = Math.Abs(from.Wall.X - to.Wall.X) + Math.Abs(from.Wall.Y - to.Wall.Y);
+                            if (best is { } so && apart >= so.Length)
+                                continue;
+
+                            if (TunnelRoute(from, to, blocked, shape) is { } tiles && (best == null || tiles.Count < best.Value.Length))
+                                best = (tiles.Count, a, b, from, to, tiles);
+                        }
+                    }
+                }
+            }
+
+            if (best is not { } found)
+                return;
+
+            joined.Add(found.A);
+            joined.Add(found.B);
+            DigTunnel(gen, under, found.From, found.To, found.Tiles, shape);
+
+            // A later tunnel keeps a tile of earth from this one, and off its doorways.
+            foreach (var tile in found.Tiles.Concat(new[] { found.From.Wall, found.To.Wall }))
+            {
+                blocked.UnionWith(Around(tile));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Where a tunnel can open into a basement: a tile of its outer wall in a straight stretch, with nothing beyond it
+    /// that is the basement's, and plain floor of one of its rooms just inside, kept clear of nothing and no doorway.
+    /// </summary>
+    private static List<TunnelDoor> TunnelDoors(Building building, CFSiteShape under)
+    {
+        var level = building.Basement!;
+        var clear = building.Clear.GetValueOrDefault(BasementDepth) ?? new HashSet<Vector2i>();
+        var doors = new List<TunnelDoor>();
+        foreach (var wall in CFSiteTiles.Sorted(level.Walls))
+        {
+            if (level.Paintings.ContainsKey(wall) || level.Doorways.Contains(wall))
+                continue;
+
+            foreach (var outward in CFSiteTiles.Cardinal)
+            {
+                var inside = wall - outward;
+                var beyond = wall + outward;
+                var side = new Vector2i(outward.Y, -outward.X);
+                if (!level.Inside.Contains(inside) || level.Doorways.Contains(inside) || clear.Contains(inside)
+                    || !under.Walkable.Contains(inside) || under.Occupied.Contains(inside)
+                    || !level.Rooms.Any(r => In(r.Bounds, inside)))
+                {
+                    continue;
+                }
+
+                if (level.Inside.Contains(beyond) || level.Walls.Contains(beyond) || level.InnerWalls.Contains(beyond))
+                    continue;
+
+                if (!level.Walls.Contains(wall + side) || !level.Walls.Contains(wall - side))
+                    continue;
+
+                doors.Add(new TunnelDoor(building, wall, outward, inside));
+            }
+        }
+
+        return doors;
+    }
+
+    /// <summary>
+    /// The floor of a tunnel three wide from one doorway to another, straight where they face each other in line, or
+    /// with one bend where they face across each other, each end running straight out of its doorway first. Null where
+    /// neither fits, or a tile of it is blocked or outside the village.
+    /// </summary>
+    private static List<Vector2i>? TunnelRoute(TunnelDoor from, TunnelDoor to, HashSet<Vector2i> blocked, CFSiteShape shape)
+    {
+        var start = from.Wall + from.Out;
+        var end = to.Wall + to.Out;
+        var tiles = new HashSet<Vector2i>();
+
+        void Segment(Vector2i a, Vector2i b, Vector2i step)
+        {
+            var side = new Vector2i(step.Y, -step.X);
+            for (var at = a; ; at += step)
+            {
+                tiles.Add(at - side);
+                tiles.Add(at);
+                tiles.Add(at + side);
+                if (at == b)
+                    break;
+            }
+        }
+
+        static int Dot(Vector2i a, Vector2i b) => a.X * b.X + a.Y * b.Y;
+
+        if (from.Out == -to.Out)
+        {
+            // Straight: the two doorways face each other on one line.
+            var offset = end - start;
+            if (Dot(offset, new Vector2i(from.Out.Y, -from.Out.X)) != 0 || Dot(offset, from.Out) < 0)
+                return null;
+
+            Segment(start, end, from.Out);
+        }
+        else if (Dot(from.Out, to.Out) == 0)
+        {
+            // One bend: out of each doorway at least a tile, to the corner where the two lines meet.
+            var corner = from.Out.X != 0 ? new Vector2i(end.X, start.Y) : new Vector2i(start.X, end.Y);
+            if (Dot(corner - start, from.Out) < 1 || Dot(corner - end, to.Out) < 1)
+                return null;
+
+            Segment(start, corner, from.Out);
+            Segment(end, corner, to.Out);
+            tiles.UnionWith(Around(corner));
+        }
+        else
+        {
+            return null;
+        }
+
+        foreach (var tile in tiles)
+        {
+            if (blocked.Contains(tile) || shape.Extent is { } area && !In(area, tile))
+                return null;
+        }
+
+        return CFSiteTiles.Sorted(tiles);
+    }
+
+    /// <summary>
+    /// Digs a tunnel: its floor laid and kept clear, and at each end the wall tile taken away for a plain gap, with the
+    /// floor just inside kept clear so nothing is set in the way.
+    /// </summary>
+    private static void DigTunnel(
+        CFHousesGenerator gen,
+        CFSiteShape under,
+        TunnelDoor from,
+        TunnelDoor to,
+        List<Vector2i> tiles,
+        CFSiteShape shape)
+    {
+        foreach (var tile in tiles)
+        {
+            under.Tiles[tile] = gen.TunnelFloor;
+            under.Floor.Add(tile);
+            under.Walkable.Add(tile);
+            under.KeepClear.Add(tile);
+        }
+
+        foreach (var door in new[] { from, to })
+        {
+            under.Entities.RemoveAll(e => e.Tile == door.Wall);
+            under.Occupied.Remove(door.Wall);
+            under.Tiles[door.Wall] = gen.TunnelFloor;
+            under.Floor.Add(door.Wall);
+            under.Walkable.Add(door.Wall);
+            door.Building.Basement!.Doorways.Add(door.Wall);
+            KeepClear(door.Building, BasementDepth, new[] { door.Wall, door.Inside });
+        }
+
+        shape.Tunnels.Add(new CFSiteTunnel(BasementDepth, tiles, from.Wall, to.Wall));
+    }
+
     /// <summary>
     /// Furnishes a building's basement: what its plan draws there first, then its room kind's things, leaving the
     /// rings round its stair and the way to its ladder empty. Its rooms go into the level's shape here.

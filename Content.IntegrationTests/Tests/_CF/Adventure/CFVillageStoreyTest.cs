@@ -10,11 +10,13 @@ using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.Doors.Components;
 using Content.Shared.Gravity;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Maps;
 using Content.Shared.Parallax.Biomes;
+using Content.Shared.Physics;
 using Content.Shared.Wall;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
@@ -22,6 +24,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Player;
+using Robust.Shared.Physics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
@@ -229,6 +232,9 @@ public sealed class CFVillageStoreyTest : GameTest
 
     /// <summary>Found while writing the test: the mega dungeon's village stage (its seed is this plus 1009) raises buildings two levels and bridges them.</summary>
     private const int MegaSeed = 3;
+
+    /// <summary>Found while writing the test: the real village on this seed digs a tunnel between two cellars.</summary>
+    private const int TunnelSeed = 1;
 
     /// <summary>
     /// The villages checked for crates and cores in a stair's ring. Before the fix, seeds 2, 3 and 7 put a crate in a
@@ -919,6 +925,155 @@ public sealed class CFVillageStoreyTest : GameTest
     }
 
     /// <summary>The real village, raised on a planet, puts an encounter in its cellars and keeps one on the ground.</summary>
+    /// <summary>
+    /// The real village joins basements with dirt tunnels: over 20 seeds most of its villages dig one, under the
+    /// streets and yards between two cellars.
+    /// </summary>
+    [Test]
+    public async Task TheRealVillageDigsTunnels()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var gen = (CFHousesGenerator) SProtoMan.Index(Houses).Generator;
+            Assert.That(gen.BasementTunnels, Is.EqualTo(2), "The village digs up to two tunnels.");
+            var plans = new Dictionary<string, CFBuildingPlanEntry>();
+            foreach (var planId in gen.Buildings.SelectMany(b => b.Plans).Distinct())
+            {
+                var plan = SProtoMan.Index(planId);
+                plans[planId.Id] = new CFBuildingPlanEntry(plan, SProtoMan.Index(plan.Legend));
+            }
+
+            var kinds = gen.Buildings.SelectMany(b => b.Rooms)
+                .Concat(gen.UpperRooms)
+                .Concat(gen.Buildings.Where(b => b.Basement != null).Select(b => b.Basement!.Value))
+                .Concat(plans.Values.SelectMany(e => e.Plan.RoomKinds.Values))
+                .Distinct()
+                .ToDictionary(id => id.Id, id => SProtoMan.Index(id));
+
+            var withTunnel = 0;
+            for (var seed = 0; seed < 20; seed++)
+            {
+                var shape = new CFSiteShape();
+                CFHouseShaper.Shape(gen, kinds, new Dictionary<string, IReadOnlyList<Vector2i>>(), seed, Vector2i.Zero, shape,
+                    raise: true, plans: plans);
+                if (shape.Tunnels.Count > 0)
+                    withTunnel++;
+            }
+
+            Assert.That(withTunnel, Is.GreaterThan(10), $"{withTunnel} of 20 real villages dig a tunnel.");
+        });
+    }
+
+    /// <summary>
+    /// The real village, raised on a planet, builds its tunnels on the basement level: dirt floor dug out of the earth,
+    /// roofed, under the open ground between buildings, and a creature can walk along one from a cellar's way up to
+    /// another cellar's, which are apart without it.
+    /// </summary>
+    [Test]
+    public async Task ATunnelJoinsTwoCellarsOnTheEarthLevel()
+    {
+        var planet = await BuildVillage(seed: TunnelSeed);
+        await Server.WaitAssertion(() =>
+        {
+            var basement = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels[-1];
+            var maps = SEntMan.System<SharedMapSystem>();
+            var roofs = SEntMan.System<SharedRoofSystem>();
+            var tiles = Server.ResolveDependency<ITileDefinitionManager>();
+            var grids = GridsOn(basement);
+            Assert.That(grids, Has.Count.EqualTo(1), "The basement level holds one grid.");
+            var grid = grids[0];
+            var gridComp = SEntMan.GetComponent<MapGridComponent>(grid);
+            var roof = SEntMan.GetComponent<RoofComponent>(grid);
+            var earth = SEntMan.GetComponent<MapGridComponent>(basement);
+            var ground = (planet.Map, SEntMan.GetComponent<MapGridComponent>(planet.Map));
+
+            var passable = new HashSet<Vector2i>();
+            foreach (var tile in maps.GetAllTiles(grid, gridComp))
+            {
+                if (!BlocksWalking((grid, gridComp), tile.GridIndices))
+                    passable.Add(tile.GridIndices);
+            }
+
+            // Every building on the ground is roofed by the floor or the roof above it: a tunnel's floor under ground that
+            // is open to the sky is under a street or a yard.
+            var groundRoof = SEntMan.GetComponent<RoofComponent>(planet.Map);
+            var tunnel = passable.Where(t => !roofs.IsRooved((ground.Item1, ground.Item2, groundRoof), t)).ToHashSet();
+            Assert.That(tunnel, Is.Not.Empty, $"Seed {TunnelSeed}: a tunnel runs under the open ground.");
+            foreach (var tile in tunnel)
+            {
+                var id = tiles[maps.GetTileRef(grid, gridComp, tile).Tile.TypeId].ID;
+                Assert.That(id, Is.EqualTo("CFFloorDirt"), $"The tunnel at {tile} is dirt floor.");
+                Assert.That(maps.GetTileRef(basement, earth, tile).Tile.IsEmpty, $"The tunnel at {tile} is dug out of the earth.");
+                Assert.That(roofs.IsRooved((grid, gridComp, roof), tile), $"The tunnel at {tile} is roofed.");
+            }
+
+            // The ways up out of the cellars, and the floor a creature reaches from each.
+            var ways = Stairs(basement, BasementStairs).Concat(Stairs(basement, "CFWoodenLadder"))
+                .Select(u => maps.CoordinatesToTile(grid, gridComp, SEntMan.GetComponent<TransformComponent>(u).Coordinates))
+                .ToList();
+            var joined = Flood(passable, tunnel.First());
+            var apart = new HashSet<Vector2i>(passable);
+            apart.ExceptWith(tunnel);
+            var reached = ways
+                .Select(w => Around(w).Where(t => apart.Contains(t) && joined.Contains(t)).Select(t => Flood(apart, t)).FirstOrDefault())
+                .Where(r => r != null)
+                .ToList();
+            var pairs = reached.SelectMany((a, i) => reached.Skip(i + 1).Select(b => (a, b))).Count(p => !p.a!.Overlaps(p.b!));
+            Assert.That(pairs, Is.GreaterThan(0),
+                $"Seed {TunnelSeed}: the tunnel joins the ways up out of two cellars that are apart without it ({ways.Count} ways up).");
+        });
+    }
+
+    /// <summary>The tile and the eight about it.</summary>
+    private static IEnumerable<Vector2i> Around(Vector2i tile)
+    {
+        for (var x = -1; x <= 1; x++)
+        {
+            for (var y = -1; y <= 1; y++)
+            {
+                yield return tile + new Vector2i(x, y);
+            }
+        }
+    }
+
+    private static HashSet<Vector2i> Flood(HashSet<Vector2i> open, Vector2i from)
+    {
+        var reached = new HashSet<Vector2i> { from };
+        var queue = new Queue<Vector2i>();
+        queue.Enqueue(from);
+        while (queue.Count > 0)
+        {
+            var at = queue.Dequeue();
+            foreach (var step in CFSiteTiles.Cardinal)
+            {
+                if (open.Contains(at + step) && reached.Add(at + step))
+                    queue.Enqueue(at + step);
+            }
+        }
+
+        return reached;
+    }
+
+    /// <summary>Whether something anchored on the tile stops a creature walking: a wall, or a hard body that is not a door.</summary>
+    private bool BlocksWalking(Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        var maps = SEntMan.System<SharedMapSystem>();
+        var anchored = maps.GetAnchoredEntities(grid, grid.Comp, tile);
+        while (anchored.MoveNext(out var uid))
+        {
+            if (SEntMan.HasComponent<WallComponent>(uid))
+                return true;
+
+            if (SEntMan.HasComponent<DoorComponent>(uid) || !SEntMan.TryGetComponent<FixturesComponent>(uid, out var fixtures))
+                continue;
+
+            if (fixtures.Fixtures.Values.Any(f => f.Hard && (f.CollisionLayer & (int) CollisionGroup.MobMask) != 0))
+                return true;
+        }
+
+        return false;
+    }
+
     [Test]
     public async Task TheVillagesCellarHasItsEncounter()
     {
