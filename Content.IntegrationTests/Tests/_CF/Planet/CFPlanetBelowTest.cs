@@ -134,6 +134,13 @@ public sealed class CFPlanetBelowTest : GameTest
                     Is.EqualTo(Level(planet, planet.Comp.SurfaceDepth + 1 + i)));
             }
 
+            // Three levels of earth under the ground, for crypts and dungeons.
+            Assert.That(planet.Comp.DeepMaps, Has.Count.EqualTo(3));
+            for (var i = 0; i < planet.Comp.DeepMaps.Count; i++)
+            {
+                Assert.That(Level(planet, planet.Comp.SurfaceDepth - 1 - i), Is.EqualTo(planet.Comp.DeepMaps[i]));
+            }
+
             Assert.Multiple(() =>
             {
                 Assert.That(SEntMan.HasComponent<CFLongDropComponent>(high), "The first level of sky stands for the long drop.");
@@ -606,6 +613,131 @@ public sealed class CFPlanetBelowTest : GameTest
         {
             Assert.That(SEntMan.GetComponent<TransformComponent>(faller).MapUid, Is.EqualTo(planet.Comp.SurfaceMap),
                 "The pit drops into the cave below.");
+        });
+    }
+
+    [Test]
+    public async Task ACryptGoesThreeFloorsDownUnderABuilding()
+    {
+        var (_, planet) = await MakePlanet(16, comp =>
+        {
+            comp.LoadMargin = 0;
+            comp.SiteChance = 1f;
+            comp.Sites.Add(new CFPlanetSiteChance { Site = "Crypt", Descends = true, Halls = new() { CFDescentHall.Mausoleum } });
+            comp.Terrain.HillThreshold = 2f;
+            comp.Terrain.TreeChance = 0f;
+        });
+
+        await Server.WaitPost(() => Planets.Queue(planet, new Vector2(300.5f, 10.5f)));
+        await Built(planet);
+
+        var climbers = new Dictionary<EntityUid, EntityUid>();
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            Assert.That(planet.Comp.Descents, Has.Count.EqualTo(1), "The far region's crypt went under the ground.");
+            var descent = planet.Comp.Descents[0];
+            Assert.That(descent.Floors, Has.Count.EqualTo(3), "Three floors down.");
+            Assert.That(descent.Stairs, Has.Count.EqualTo(2), "With a stair up from the second and the third.");
+
+            var surface = planet.Comp.SurfaceMap!.Value;
+            var surfaceGrid = SEntMan.GetComponent<MapGridComponent>(surface);
+            string[] On(EntityUid grid, Vector2i tile)
+            {
+                var gridComp = SEntMan.GetComponent<MapGridComponent>(grid);
+                var anchored = maps.GetAnchoredEntities(grid, gridComp, tile);
+                var ids = new List<string>();
+                while (anchored.MoveNext(out var uid))
+                {
+                    ids.Add(SEntMan.GetComponent<MetaDataComponent>(uid.Value).EntityPrototype?.ID ?? "");
+                }
+
+                return ids.ToArray();
+            }
+
+            // The rail is held in place over the open tile, not anchored: nothing can be anchored to an empty tile.
+            bool Rail(EntityUid grid, Vector2i tile) =>
+                SEntMan.System<EntityLookupSystem>().GetLocalEntitiesIntersecting(grid, tile, 0f, LookupFlags.All)
+                    .Any(uid => SEntMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == "CFStairOutline");
+
+            bool Floor(EntityUid grid, Vector2i tile) =>
+                !maps.GetTileRef(grid, SEntMan.GetComponent<MapGridComponent>(grid), tile).Tile.IsEmpty;
+
+            // The building on the surface: walled, with a door, open over the stair, and floor to arrive on.
+            var hall = CFPlanetDescent.Hall(descent.Entry, CFDescentHall.Mausoleum);
+            Assert.Multiple(() =>
+            {
+                foreach (var wall in hall.Walls)
+                {
+                    Assert.That(On(surface, wall), Does.Contain("CFWallStonebrick"), $"The mausoleum has a wall at {wall}.");
+                }
+
+                Assert.That(On(surface, hall.Door), Does.Contain("CFIronDoor"), "And a door.");
+                foreach (var open in descent.Entry.Opening)
+                {
+                    Assert.That(Floor(surface, open), Is.False, $"The surface is open at {open}, over the stair.");
+                }
+
+                Assert.That(Floor(surface, descent.Entry.Arrival), "There is floor to arrive on.");
+                Assert.That(Rail(surface, descent.Entry.Tile), "A rail stands round the opening.");
+                Assert.That(On(descent.Floors[0], descent.Entry.Tile), Does.Contain("CFZLevelStairsStone"), "A stair climbs from the first floor.");
+
+                // Each floor is on its own level, with a stair up under an opening in the floor above.
+                for (var i = 0; i < descent.Floors.Count; i++)
+                {
+                    Assert.That(SEntMan.GetComponent<TransformComponent>(descent.Floors[i]).MapUid,
+                        Is.EqualTo(Level(planet, planet.Comp.SurfaceDepth - 1 - i)), $"Floor {i + 1} is a level further down.");
+                }
+
+                for (var i = 0; i < descent.Stairs.Count; i++)
+                {
+                    var stair = descent.Stairs[i];
+                    var lower = descent.Floors[i + 1];
+                    var upper = descent.Floors[i];
+                    Assert.That(On(lower, stair.Tile), Does.Contain("CFZLevelStairsStone"), $"Floor {i + 2} has its stair.");
+                    foreach (var open in stair.Opening)
+                    {
+                        Assert.That(Floor(upper, open), Is.False, $"Floor {i + 1} is open over it at {open}.");
+                    }
+
+                    Assert.That(Floor(upper, stair.Arrival), $"And has floor to arrive on at {stair.Arrival}.");
+                    Assert.That(Rail(upper, stair.Tile), "With a rail round the opening.");
+                }
+            });
+
+            // Someone near the top of each stair, who should come out on the level above.
+            var physics = SEntMan.System<SharedPhysicsSystem>();
+            var all = new List<(EntityUid Grid, CFDescentStair Stair, EntityUid Above)>
+            {
+                (descent.Floors[0], descent.Entry, surface),
+            };
+            for (var i = 0; i < descent.Stairs.Count; i++)
+            {
+                all.Add((descent.Floors[i + 1], descent.Stairs[i], SEntMan.GetComponent<TransformComponent>(descent.Floors[i]).MapUid!.Value));
+            }
+
+            foreach (var (grid, stair, above) in all)
+            {
+                var gridComp = SEntMan.GetComponent<MapGridComponent>(grid);
+                var at = maps.GridTileToLocal(grid, gridComp, stair.Tile).Offset(new Vector2(stair.Climb.X, stair.Climb.Y) * 0.45f);
+                var climber = SEntMan.SpawnAtPosition("CFPlanetTestFaller", at);
+                physics.WakeBody(climber);
+                climbers[climber] = above;
+            }
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                foreach (var (climber, above) in climbers)
+                {
+                    Assert.That(SEntMan.GetComponent<TransformComponent>(climber).MapUid, Is.EqualTo(above),
+                        "A stair carries a walker up to the level above.");
+                }
+            });
         });
     }
 }

@@ -97,6 +97,33 @@ public sealed partial class CFPlanetBelowComponent : Component
     [DataField]
     public EntProtoId AutumnLeaves = "CFWallLeafAutumn";
 
+    /// <summary>How many floors a crypt or dungeon goes down, one on each level under the surface.</summary>
+    [DataField]
+    public int DescentFloors = 3;
+
+    /// <summary>The stair between two floors, and from the first floor up to the surface.</summary>
+    [DataField]
+    public EntProtoId DescentStair = "CFZLevelStairsStone";
+
+    /// <summary>The rail round the opening above a stair.</summary>
+    [DataField]
+    public EntProtoId DescentRail = "CFStairOutline";
+
+    [DataField]
+    public EntProtoId HallWall = "CFWallStonebrick";
+
+    [DataField]
+    public ProtoId<ContentTileDefinition> HallFloor = "CFFloorStonebricks";
+
+    [DataField]
+    public EntProtoId TempleWall = "CFWallMarbleBrick";
+
+    [DataField]
+    public ProtoId<ContentTileDefinition> TempleFloor = "CFFloorMarble";
+
+    [DataField]
+    public EntProtoId HallDoor = "CFIronDoor";
+
     /// <summary>The round's seed.</summary>
     [ViewVariables]
     public int Seed;
@@ -117,6 +144,14 @@ public sealed partial class CFPlanetBelowComponent : Component
     /// </summary>
     [ViewVariables]
     public List<EntityUid> LevelGrids = new();
+
+    /// <summary>The levels under the surface, the first a level down: earth that crypts and dungeons are dug into.</summary>
+    [ViewVariables]
+    public List<EntityUid> DeepMaps = new();
+
+    /// <summary>Every crypt and dungeon built under the surface, for admins and tests.</summary>
+    [ViewVariables]
+    public List<CFPlanetDescentBuilt> Descents = new();
 
     /// <summary>Every region begun, built or being built.</summary>
     [ViewVariables]
@@ -139,6 +174,17 @@ public sealed partial class CFPlanetSiteChance
 
     [DataField]
     public float Weight = 1f;
+
+    /// <summary>
+    /// Built three floors under the ground, one on each level below the surface, with a building on the surface over
+    /// the way down (<see cref="Halls"/>), instead of flat on the ground. For crypts and dungeons.
+    /// </summary>
+    [DataField]
+    public bool Descends;
+
+    /// <summary>The buildings the way down may stand in, one picked at random.</summary>
+    [DataField]
+    public List<CFDescentHall> Halls = new() { CFDescentHall.Mausoleum, CFDescentHall.Chapel, CFDescentHall.Temple };
 }
 
 /// <summary>A region being built: its site first, if it has one, then its ground one chunk a tick.</summary>
@@ -150,6 +196,17 @@ public sealed class CFPlanetRegionJob
     public ProtoId<CFAdventureSitePrototype>? Site;
     public Task<CFSiteLayout?>? Building;
 
+    /// <summary>Whether the site goes down under the ground, and in which building.</summary>
+    public bool Descends;
+
+    public CFDescentHall HallKind;
+
+    /// <summary>The surface building over a site that goes down, set on the surface when the region's ground is laid.</summary>
+    public CFDescentHallPlan? Hall;
+
+    /// <summary>The stair from the first floor up to the surface, under <see cref="Hall"/>.</summary>
+    public CFDescentStair? Entry;
+
     /// <summary>Tiles the ground leaves alone: the site's, and the landing field.</summary>
     public List<Box2i> Keep = new();
 
@@ -160,4 +217,16 @@ public sealed class CFPlanetRegionJob
 
     /// <summary>The next chunk of the region to lay, counted row by row.</summary>
     public int NextChunk;
+}
+
+/// <summary>
+/// A crypt or dungeon built under the planet: its region, the stair up from its first floor to the surface, and the
+/// stairs up from each floor below to the one above, the first from the second floor. One grid a floor.
+/// </summary>
+public sealed class CFPlanetDescentBuilt
+{
+    public Vector2i Region;
+    public CFDescentStair Entry;
+    public List<CFDescentStair> Stairs = new();
+    public List<EntityUid> Floors = new();
 }

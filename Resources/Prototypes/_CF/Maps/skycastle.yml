@@ -45,7 +45,11 @@
             - site: Houses
               weight: 2
             - site: Dungeon
+              descends: true
+              halls: [ Temple, Chapel ]
             - site: Crypt
+              descends: true
+              halls: [ Mausoleum, Chapel ]
         # Floating ruins put near the island at round start, from Resources/Maps/_CF/Ruins/ (made with cf_saveruin).
         # Each brings its own monsters (CFRuinMonsterSpawner), and they stay on their ruin: open sky lies between.
         # The castle is the safe harbour, so it has no CFWildSpawner and nothing else that spawns a monster.

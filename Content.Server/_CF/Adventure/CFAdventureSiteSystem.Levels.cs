@@ -203,7 +203,7 @@ public sealed partial class CFAdventureSiteSystem
     /// The biome is on the map, not the level's grid, since stock only loads a biome's chunks round players whose map
     /// has it, and only on a biome that is itself a grid.
     /// </summary>
-    private void FillWithEarth(EntityUid map)
+    internal void FillWithEarth(EntityUid map)
     {
         RemComp<CFVoidComponent>(map);
         EnsureComp<MapGridComponent>(map);
@@ -224,20 +224,24 @@ public sealed partial class CFAdventureSiteSystem
     /// a tunnel, a wall, a stair's ring or a hole, and leaves each empty on the earth's grid: the level's own grid
     /// holds them. Reserving fills an empty tile with the biome's floor, so each is emptied again, as a planet's holes are.
     /// </summary>
-    private void DigOut(EntityUid map, Entity<MapGridComponent> grid, CFSiteShape level)
+    internal void DigOut(EntityUid map, Entity<MapGridComponent> grid, CFSiteShape? level = null)
     {
         if (!TryComp(map, out MapGridComponent? earth))
             return;
 
-        var dug = new HashSet<Vector2i>(level.Tiles.Keys);
-        dug.UnionWith(level.Floor);
-        dug.UnionWith(level.Walkable);
-        dug.UnionWith(level.Crossable);
-        dug.UnionWith(level.Holes);
-        dug.UnionWith(level.KeepClear);
-        foreach (var placement in level.Entities)
+        var dug = new HashSet<Vector2i>();
+        if (level != null)
         {
-            dug.Add(placement.Tile);
+            dug.UnionWith(level.Tiles.Keys);
+            dug.UnionWith(level.Floor);
+            dug.UnionWith(level.Walkable);
+            dug.UnionWith(level.Crossable);
+            dug.UnionWith(level.Holes);
+            dug.UnionWith(level.KeepClear);
+            foreach (var placement in level.Entities)
+            {
+                dug.Add(placement.Tile);
+            }
         }
 
         // Everything the level's grid was laid with, in world tiles: the grid is at the origin, but go by the world.

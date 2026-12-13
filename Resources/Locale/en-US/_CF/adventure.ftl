@@ -124,4 +124,5 @@ cf-airship-level-sinking = The airship begins to sink.
 
 # The planet below the Sky Castle (CFPlanetBelowSystem).
 cf-planet-below-sky = Open sky
+cf-planet-below-deep = Deep earth
 cf-planet-below-surface = The planet below

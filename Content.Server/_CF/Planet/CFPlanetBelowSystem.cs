@@ -122,6 +122,15 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
 
         comp.LevelGrids = new List<EntityUid>(grids.Values);
 
+        // Under the surface, earth for crypts and dungeons to be dug into.
+        comp.DeepMaps.Clear();
+        for (var floor = 1; floor <= comp.DescentFloors; floor++)
+        {
+            var deep = DeepMap();
+            comp.DeepMaps.Add(deep);
+            levels[deep] = comp.SurfaceDepth - floor;
+        }
+
         var surface = CreateSurface(comp);
         levels[surface] = comp.SurfaceDepth;
         comp.SurfaceMap = surface;
@@ -258,6 +267,9 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
                 continue;
 
             job.Site = site.Site;
+            job.Descends = site.Descends && site.Halls.Count > 0 && comp.DeepMaps.Count > 0;
+            if (job.Descends)
+                job.HallKind = site.Halls[random.Next(site.Halls.Count)];
             break;
         }
 
@@ -315,8 +327,10 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         {
             var site = _prototypes.Index(siteId);
             var middle = (box.BottomLeft + box.TopRight) / 2;
-            job.Building = _sites.GenerateOn(site, surface, middle, comp.Centre, Math.Max(1, job.Level),
-                CFEncounterRules.BaseParty, job.Seed);
+            job.Building = job.Descends
+                ? BuildDescent(comp, job, site, middle)
+                : _sites.GenerateOn(site, surface, middle, comp.Centre, Math.Max(1, job.Level),
+                    CFEncounterRules.BaseParty, job.Seed);
         }
 
         if (job.Building is { } building)
@@ -362,7 +376,13 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         Grow(comp, surface, laid, tile => job.Plan.Reserved.Contains(tile) || Kept(job.Keep, tile));
 
         if (job.NextChunk >= perSide * perSide)
+        {
+            // The ground is all laid, so nothing lays grass over the way down any more.
+            if (job.Hall is { } hall && job.Entry is { } entry)
+                SetHall(comp, surface, job.HallKind, hall, entry);
+
             comp.Queue.RemoveAt(0);
+        }
     }
 
     /// <summary>Lays the template's ground on every empty tile of the box, and returns what it laid.</summary>
