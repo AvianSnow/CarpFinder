@@ -57,6 +57,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ServerStationSystem _station = default!;
+    [Dependency] private CFAnchoredGridSystem _anchored = default!;
 
     [SubscribeLocalEvent(after: [typeof(CFZLevelsSystem)])]
     private void OnStationPostInit(Entity<CFPlanetBelowComponent> ent, ref StationPostInitEvent args)
@@ -105,9 +106,17 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             _meta.SetEntityName(sky, Loc.GetString("cf-planet-below-sky"));
             _outdoors.ApplySkyWorld(sky);
 
+            Daylight(sky);
+
             // The first level under the station stands for the long drop to the ground.
             if (depth == -1)
                 EnsureComp<CFLongDropComponent>(sky);
+
+            // The hills' tops and trees' crowns stand on a grid of their own a level or two above the ground.
+            if (depth == comp.SurfaceDepth + 1)
+                comp.RaisedGrid = LevelGrid(sky);
+            else if (depth == comp.SurfaceDepth + 2)
+                comp.CanopyGrid = LevelGrid(sky);
 
             levels[sky] = depth;
         }
@@ -140,16 +149,37 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         gravity.Inherent = true;
         Dirty(map, gravity);
 
-        // As stock's planets: daylight, a sky overhead, and the sun moving across it.
+        EnsureComp<RoofComponent>(map);
+        Daylight(map);
+        return map;
+    }
+
+    /// <summary>As stock's planets: daylight, and the sun moving across the sky.</summary>
+    private void Daylight(EntityUid map)
+    {
         var light = EnsureComp<MapLightComponent>(map);
         light.AmbientLightColor = Color.FromHex("#D8B059");
         Dirty(map, light);
-        EnsureComp<RoofComponent>(map);
         EnsureComp<LightCycleComponent>(map);
         EnsureComp<SunShadowComponent>(map);
         EnsureComp<SunShadowCycleComponent>(map);
+    }
 
-        return map;
+    /// <summary>
+    /// A grid at the map's origin, so its tiles are the surface's, standing still like any level: gravity of its own,
+    /// anchored against a ship that rams it, and no roof over the whole of it.
+    /// </summary>
+    private EntityUid LevelGrid(EntityUid map)
+    {
+        var grid = _maps.CreateGridEntity(Comp<MapComponent>(map).MapId);
+        var gravity = EnsureComp<GravityComponent>(grid);
+        gravity.Inherent = true;
+        gravity.Enabled = true;
+        Dirty(grid, gravity);
+        _anchored.Anchor(grid);
+        EnsureComp<RoofComponent>(grid);
+        RemComp<ImplicitRoofComponent>(grid);
+        return grid;
     }
 
     /// <summary>Queues every region not yet begun within <see cref="CFPlanetBelowComponent.LoadMargin"/> of a world point.</summary>
@@ -306,21 +336,27 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             return;
         }
 
+        if (job.Plan == null)
+        {
+            job.Terrain = new CFPlanetTerrain(comp.Seed, comp.Terrain, job.Keep);
+            job.Plan = job.Terrain.Plan(box);
+            return;
+        }
+
         var perSide = comp.RegionSize / ChunkSize;
         var chunk = job.NextChunk++;
         var origin = box.BottomLeft + new Vector2i(chunk % perSide, chunk / perSide) * ChunkSize;
-        LayGround(comp, surface, new Box2i(origin, origin + new Vector2i(ChunkSize, ChunkSize)), job.Keep);
+        var chunkBox = new Box2i(origin, origin + new Vector2i(ChunkSize, ChunkSize));
+        var laid = LayTiles(comp, surface, chunkBox);
+        Raise(comp, surface, job.Terrain!, job.Plan, chunkBox);
+        Grow(comp, surface, laid, tile => job.Plan.Reserved.Contains(tile) || Kept(job.Keep, tile));
 
         if (job.NextChunk >= perSide * perSide)
             comp.Queue.RemoveAt(0);
     }
 
-    /// <summary>
-    /// Lays the template's ground on every empty tile of the box, and its plants, rocks and decals on every tile of it
-    /// outside <paramref name="keep"/> that has nothing anchored on it. What is spawned is marked as flora, which a
-    /// landing airship crushes.
-    /// </summary>
-    public void LayGround(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, Box2i box, List<Box2i> keep)
+    /// <summary>Lays the template's ground on every empty tile of the box, and returns what it laid.</summary>
+    public List<(Vector2i Index, Tile Tile)> LayTiles(CFPlanetBelowComponent comp, Entity<MapGridComponent> grid, Box2i box)
     {
         var layers = _prototypes.Index(comp.Surface).Layers;
         var tiles = new List<(Vector2i, Tile)>();
@@ -329,7 +365,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             for (var y = box.Bottom; y < box.Top; y++)
             {
                 var index = new Vector2i(x, y);
-                if (_maps.TryGetTileRef(surface, surface.Comp, index, out var existing) && !existing.Tile.IsEmpty)
+                if (_maps.TryGetTileRef(grid, grid.Comp, index, out var existing) && !existing.Tile.IsEmpty)
                     continue;
 
                 if (_biome.TryGetTile(index, layers, comp.Seed, (Entity<MapGridComponent>?) null, out var tile))
@@ -337,43 +373,59 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             }
         }
 
-        _maps.SetTiles(surface, surface.Comp, tiles);
+        _maps.SetTiles(grid, grid.Comp, tiles);
+        return tiles;
+    }
 
+    /// <summary>
+    /// Grows the template's plants, rocks and decals on the tiles given, except where <paramref name="skip"/> says and
+    /// where something is already anchored. What is spawned is marked as flora, which a landing airship crushes.
+    /// </summary>
+    public void Grow(CFPlanetBelowComponent comp, Entity<MapGridComponent> grid, List<(Vector2i Index, Tile Tile)> tiles,
+        Func<Vector2i, bool> skip)
+    {
+        var layers = _prototypes.Index(comp.Surface).Layers;
         foreach (var (index, tile) in tiles)
         {
-            if (Kept(keep, index))
+            if (skip(index))
                 continue;
 
-            var anchored = _maps.GetAnchoredEntities(surface, surface.Comp, index);
+            var anchored = _maps.GetAnchoredEntities(grid, grid.Comp, index);
             if (anchored.MoveNext(out _))
                 continue;
 
-            if (_biome.TryGetEntity(index, layers, tile, comp.Seed, (Entity<MapGridComponent>?) surface, out var proto))
+            if (_biome.TryGetEntity(index, layers, tile, comp.Seed, (Entity<MapGridComponent>?) grid, out var proto))
             {
-                var spawned = Spawn(proto, _maps.GridTileToLocal(surface, surface.Comp, index));
+                var spawned = Spawn(proto, _maps.GridTileToLocal(grid, grid.Comp, index));
                 var xform = Transform(spawned);
                 if (!xform.Anchored)
-                    _transform.AnchorEntity((spawned, xform), surface, index);
+                    _transform.AnchorEntity((spawned, xform), grid, index);
 
                 EnsureComp<CFPlanetFloraComponent>(spawned);
                 continue;
             }
 
-            if (!_biome.TryGetDecals(index, layers, comp.Seed, (Entity<MapGridComponent>?) surface, out var decals))
+            if (!_biome.TryGetDecals(index, layers, comp.Seed, (Entity<MapGridComponent>?) grid, out var decals))
                 continue;
 
             foreach (var decal in decals)
             {
-                _decals.TryAddDecal(decal.ID, new EntityCoordinates(surface, decal.Position), out _);
+                _decals.TryAddDecal(decal.ID, new EntityCoordinates(grid, decal.Position), out _);
             }
         }
+    }
+
+    /// <summary>Lays a chunk of ground and grows it, with no hills or trees. For tests.</summary>
+    public void LayGround(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, Box2i box, List<Box2i> keep)
+    {
+        Grow(comp, surface, LayTiles(comp, surface, box), tile => Kept(keep, tile));
     }
 
     private static bool Kept(List<Box2i> keep, Vector2i index)
     {
         foreach (var box in keep)
         {
-            if (box.Contains(index, closedRegion: false))
+            if (CFPlanetRules.InBox(box, index))
                 return true;
         }
 

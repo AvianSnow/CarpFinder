@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Content.Server.CF.Adventure;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Planet;
+using Content.Shared.Maps;
 using Content.Shared.Parallax.Biomes;
 using Robust.Shared.Prototypes;
 
@@ -54,6 +55,40 @@ public sealed partial class CFPlanetBelowComponent : Component
     [DataField]
     public int SurfaceDepth = -3;
 
+    /// <summary>How the hills rise and the trees grow.</summary>
+    [DataField]
+    public CFPlanetTerrainSettings Terrain = new();
+
+    /// <summary>A hill's wall where it borders open ground.</summary>
+    [DataField]
+    public EntProtoId HillEdge = "CFWallDirt";
+
+    /// <summary>A hill's wall inside, round its caves.</summary>
+    [DataField]
+    public EntProtoId HillStone = "CFWallStone";
+
+    /// <summary>Ore veins that stand in for some of the stone inside a hill.</summary>
+    [DataField]
+    public List<EntProtoId> Ores = new() { "CFWallStoneIronOre", "CFWallStoneCoalOre", "CFWallStoneCopperOre", "CFWallStoneGoldOre" };
+
+    /// <summary>The floor of a cave dug into a hill.</summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition> CaveFloor = "CFFloorDirt";
+
+    /// <summary>The way up a hill: a ramp climbing north from the tile below its south edge.</summary>
+    [DataField]
+    public EntProtoId Ramp = "CFZLevelStairsDirtCliff";
+
+    /// <summary>Trunks by wood: plain, birch, spruce.</summary>
+    [DataField]
+    public List<EntProtoId> Trunks = new() { "CFWallWooden", "CFWallWoodenBirch", "CFWallWoodenSpruce" };
+
+    [DataField]
+    public EntProtoId Leaves = "CFWallLeaf";
+
+    [DataField]
+    public EntProtoId AutumnLeaves = "CFWallLeafAutumn";
+
     /// <summary>The round's seed.</summary>
     [ViewVariables]
     public int Seed;
@@ -67,6 +102,14 @@ public sealed partial class CFPlanetBelowComponent : Component
 
     [ViewVariables]
     public EntityUid? Network;
+
+    /// <summary>The grid a level above the surface holding the hills' tops and the crowns of trees on the ground.</summary>
+    [ViewVariables]
+    public EntityUid? RaisedGrid;
+
+    /// <summary>The grid two levels above the surface holding the crowns of trees on hills.</summary>
+    [ViewVariables]
+    public EntityUid? CanopyGrid;
 
     /// <summary>Every region begun, built or being built.</summary>
     [ViewVariables]
@@ -102,6 +145,11 @@ public sealed class CFPlanetRegionJob
 
     /// <summary>Tiles the ground leaves alone: the site's, and the landing field.</summary>
     public List<Box2i> Keep = new();
+
+    /// <summary>The region's hills, caves, ways up and trees, planned once its site is built.</summary>
+    public CFPlanetTerrain? Terrain;
+
+    public CFRegionTerrain? Plan;
 
     /// <summary>The next chunk of the region to lay, counted row by row.</summary>
     public int NextChunk;

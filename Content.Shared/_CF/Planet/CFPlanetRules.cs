@@ -38,6 +38,12 @@ public static class CFPlanetRules
         return near;
     }
 
+    /// <summary>Whether a tile lies in a box of tiles, left and bottom included, right and top not.</summary>
+    public static bool InBox(Box2i box, Vector2i tile)
+    {
+        return tile.X >= box.Left && tile.X < box.Right && tile.Y >= box.Bottom && tile.Y < box.Top;
+    }
+
     /// <summary>The middle of a region, in tiles from the spot under the castle.</summary>
     public static Vector2 RegionMiddle(Vector2i region, int size)
     {

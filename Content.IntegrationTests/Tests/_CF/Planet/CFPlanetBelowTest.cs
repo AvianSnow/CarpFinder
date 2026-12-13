@@ -222,6 +222,10 @@ public sealed class CFPlanetBelowTest : GameTest
             comp.LoadMargin = 0;
             comp.SiteChance = 1f;
             comp.Sites.Add(new CFPlanetSiteChance { Site = "Cave" });
+
+            // No hills or trees, so whatever stands that the ground did not grow is the site's.
+            comp.Terrain.HillThreshold = 2f;
+            comp.Terrain.TreeChance = 0f;
         });
 
         await Server.WaitAssertion(() =>
@@ -420,6 +424,110 @@ public sealed class CFPlanetBelowTest : GameTest
             }
 
             Assert.That(found, "The castle has a planet below it, sharing its network.");
+        });
+    }
+
+    /// <summary>A seed whose region under the castle has a cave, a way up and trees on the ground and on a hill.</summary>
+    private static (int Seed, CFRegionTerrain Plan, CFPlanetTerrain Terrain) Hilly(CFPlanetBelowComponent comp)
+    {
+        var landing = new Box2i(-comp.LandingRadius, -comp.LandingRadius, comp.LandingRadius, comp.LandingRadius);
+        var box = new Box2i(0, 0, comp.RegionSize, comp.RegionSize);
+        for (var seed = 1; seed < 400; seed++)
+        {
+            var terrain = new CFPlanetTerrain(seed, comp.Terrain, new List<Box2i> { landing });
+            var plan = terrain.Plan(box);
+            if (plan.Caves.Count > 0 && plan.Ramps.Count > 0 && plan.Trees.Any(t => t.OnHill) && plan.Trees.Any(t => !t.OnHill))
+                return (seed, plan, terrain);
+        }
+
+        Assert.Fail("No seed under 400 raises everything.");
+        return default;
+    }
+
+    [Test]
+    public async Task HillsRiseAndTreesReachTheLevelAbove()
+    {
+        var (seed, plan, terrain) = Hilly(new CFPlanetBelowComponent());
+        var (_, planet) = await MakePlanet(seed, comp => comp.LoadMargin = 0);
+        await Built(planet);
+
+        EntityUid climber = default;
+        var ramp = plan.Ramps.First();
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var surface = planet.Comp.SurfaceMap!.Value;
+            var ground = SEntMan.GetComponent<MapGridComponent>(surface);
+            var raised = planet.Comp.RaisedGrid!.Value;
+            var raisedGrid = SEntMan.GetComponent<MapGridComponent>(raised);
+            var canopy = planet.Comp.CanopyGrid!.Value;
+            var canopyGrid = SEntMan.GetComponent<MapGridComponent>(canopy);
+
+            Assert.That(SEntMan.GetComponent<TransformComponent>(raised).MapUid, Is.EqualTo(Level(planet, -2)));
+            Assert.That(SEntMan.GetComponent<TransformComponent>(canopy).MapUid, Is.EqualTo(Level(planet, -1)));
+
+            List<string> On(EntityUid grid, MapGridComponent comp, Vector2i tile)
+            {
+                var found = new List<string>();
+                var anchored = maps.GetAnchoredEntities(grid, comp, tile);
+                while (anchored.MoveNext(out var uid))
+                {
+                    found.Add(SEntMan.GetComponent<MetaDataComponent>(uid.Value).EntityPrototype?.ID ?? "");
+                }
+
+                return found;
+            }
+
+            bool Floor(EntityUid grid, MapGridComponent comp, Vector2i tile) => !maps.GetTileRef(grid, comp, tile).Tile.IsEmpty;
+
+            Assert.Multiple(() =>
+            {
+                foreach (var hill in plan.Hills)
+                {
+                    Assert.That(Floor(raised, raisedGrid, hill), $"The hill at {hill} has a top a level up.");
+                    if (plan.Caves.Contains(hill))
+                    {
+                        Assert.That(On(surface, ground, hill), Has.None.StartsWith("CFWall"), $"The cave at {hill} is dug out.");
+                        continue;
+                    }
+
+                    var wall = terrain.IsEdge(hill) ? "CFWallDirt" : null;
+                    var found = On(surface, ground, hill);
+                    Assert.That(found.Any(id => id.StartsWith("CFWall")), $"The hill at {hill} is solid on the ground: {string.Join(", ", found)}.");
+                    if (wall != null)
+                        Assert.That(found, Does.Contain(wall), $"Its edge at {hill} is dirt.");
+                }
+
+                foreach (var way in plan.Ramps)
+                {
+                    Assert.That(On(surface, ground, way), Does.Contain("CFZLevelStairsDirtCliff"), $"A dirt cliff climbs from {way}.");
+                    Assert.That(Floor(raised, raisedGrid, way), Is.False, $"The way up at {way} opens onto the hill.");
+                }
+
+                foreach (var tree in plan.Trees)
+                {
+                    var (under, underGrid, above, aboveGrid) = tree.OnHill
+                        ? (raised, raisedGrid, canopy, canopyGrid)
+                        : (surface, ground, raised, raisedGrid);
+                    Assert.That(On(under, underGrid, tree.Trunk).Any(id => id.StartsWith("CFWallWooden")),
+                        $"The tree at {tree.Trunk} has a wooden trunk.");
+                    Assert.That(On(above, aboveGrid, tree.Trunk).Any(id => id.StartsWith("CFWallLeaf")),
+                        $"And leaves a level above it.");
+                }
+            });
+
+            // Someone at the foot of a way up.
+            var at = maps.GridTileToLocal(surface, ground, ramp).Offset(new Vector2(0f, 0.45f));
+            climber = SEntMan.SpawnAtPosition("CFPlanetTestFaller", at);
+            SEntMan.System<SharedPhysicsSystem>().WakeBody(climber);
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(climber).MapUid, Is.EqualTo(Level(planet, -2)),
+                "The dirt cliff carries a walker up onto the hill.");
         });
     }
 }
