@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using System.Linq;
+using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Tests.CF;
+using Content.Server.CF.Character;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Party;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Maths;
+
+namespace Content.IntegrationTests.Tests.CF.Character;
+
+/// <summary>
+/// A kill's XP goes to the party members near it, worked out from their level, and shrinks for more than four of
+/// them. Members far away neither gain nor count.
+/// </summary>
+[TestFixture]
+[TestOf(typeof(CFExperienceSystem))]
+public sealed class CFPartyXpTest : GameTest
+{
+    private static readonly Box2i Footprint = new(-1, -1, 3, 1);
+
+    public override PoolSettings PoolSettings => new() { Connected = false };
+
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: entity
+  parent: MobHuman
+  id: CFPartyXpTestHero
+  components:
+  - type: CFCombatant
+    level: 1
+  - type: CFAbilityScore
+  - type: CFExperience
+";
+
+    private CFDevMap _map = default!;
+
+    private CFExperienceSystem Experience => SEntMan.System<CFExperienceSystem>();
+
+    private List<EntityUid> Party(string name, int size, int x = 1)
+    {
+        var party = SEntMan.System<CFPartySystem>();
+        var members = new List<EntityUid>();
+        for (var i = 0; i < size; i++)
+        {
+            var mob = SEntMan.SpawnAttachedTo("CFPartyXpTestHero", _map.Local(x, 0));
+            party.Join(mob, name);
+            members.Add(mob);
+        }
+
+        return members;
+    }
+
+    private int Xp(EntityUid mob) => SEntMan.GetComponent<CFExperienceComponent>(mob).Xp;
+
+    [Test]
+    public async Task FourShareInFullAndSixShareFourSixths()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var four = Party("XpTestFour", 4);
+            Assert.That(Experience.AwardCreature(four[0], 1), Is.EqualTo(40));
+            Assert.That(four.Select(Xp), Is.All.EqualTo(40), "Four is the baseline: everyone gets the whole 40.");
+
+            var six = Party("XpTestSix", 6);
+            Assert.That(Experience.AwardCreature(six[0], 1), Is.EqualTo(27));
+            Assert.That(six.Select(Xp), Is.All.EqualTo(27), "Six get 4/6 of 40 each, rounded.");
+
+            var alone = Party("XpTestAlone", 1);
+            Assert.That(Experience.AwardCreature(alone[0], 1), Is.EqualTo(40), "Alone is no better than four.");
+
+            Assert.That(Experience.AwardQuest(six[0], 1, CFQuestTier.Moderate), Is.EqualTo(20),
+                "A quest's award is shared the same way: 4/6 of 30.");
+        });
+    }
+
+    [Test]
+    public async Task MembersFarAwayNeitherGainNorCount()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var near = Party("XpTestSpread", 4);
+            var far = Party("XpTestSpread", 2, x: 80);
+
+            Assert.That(Experience.Recipients(near[0]), Has.Count.EqualTo(4),
+                "The two 80 tiles away are past the 60 tile range.");
+            Assert.That(Experience.AwardCreature(near[0], 1), Is.EqualTo(40),
+                "Four near the kill is the baseline, whatever the party's whole size.");
+            Assert.That(near.Select(Xp), Is.All.EqualTo(40));
+            Assert.That(far.Select(Xp), Is.All.EqualTo(0));
+        });
+    }
+
+    [Test]
+    public async Task TheLevelIsTheNearPartysHighest()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var party = Party("XpTestLevels", 2);
+            SEntMan.GetComponent<Content.Shared.CF.Combat.CFCombatantComponent>(party[1]).Level = 3;
+
+            // A level 1 creature is 2 below the party's level 3: 20 XP. The level 1 character is behind and gets double.
+            Assert.That(Experience.AwardCreature(party[0], 1), Is.EqualTo(20));
+            Assert.That(Xp(party[1]), Is.EqualTo(20));
+            Assert.That(Xp(party[0]), Is.EqualTo(40));
+        });
+    }
+}
