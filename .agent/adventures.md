@@ -115,6 +115,9 @@ Added on 12 December 2026 (`CFBuildingPlanTest`, `CFHouseShaperTest`, `CFVillage
     - Stairs fit nearly every storey of the real village: over 40 seeds 7 of 124 climbs found no stair spot, and 6 of those rise by ladder (13 December 2026; 3 before pillars). Ladders in play still come mostly from the cottage and the shrine.
     - No rat barrel exists. Cellars use barrels and a rat encounter.
     - Basements stop at depth -1.
+    - The earth under a village is only spawned near players on the basement level. Nobody has seen the earth, a tunnel or a cellar in a client yet.
+    - Tunnels have no rubble, cobwebs or doors, only plain gap doorways, and at most one bend.
+    - The smallest houses (6 to 7 wide, 7 to 8 deep) rise by ladder only 73% of the time with a pillar. The rest stay one storey.
     - Monsters still do not chase across levels (roadmap 6e). A cellar's creatures stay down and a party that climbs out is not followed.
     - Solid furniture in a tight plan (the inn's bar corner, the guest rooms) is counted walkable by `Validate`, so it may wall off a tile.
     - A room's bounds for encounters and crates are the largest rectangle in an L-shaped plan room, so it offers fewer spots.

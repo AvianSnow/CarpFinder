@@ -71,7 +71,7 @@ A map with `CFVoid` (`Content.Shared/_CF/ZLevels/Void/`) drops into the void: ev
 - An item is lost at once: stock's chasm animation (`ChasmFallingComponent`, kept from deleting it itself), then `CFVoidFalling` deletes it.
 - A creature slips (`CFVoidSlip`): it stops, walks as on the ground for the map's `grace` (2 seconds), and then spends its reaction on Grab an Edge, Reflex against `grabDc` (10), onto the nearest floor within `leapFeet` (10) on any grid. Otherwise it falls and is deleted with everything it carried, which gives a player's job slot back.
 - A ghost, anything with `CanMoveInAir` or `MovementIgnoreGravity` never falls. Something thrown or shot (`Disabled` on its `CFZPhysics`), leaping (`InAir`), flying (`CFZFlyer`) or on a jetpack waits until it comes down.
-- A planet with a biome never drops anything, since its ground is generated as players come near.
+- A planet with a biome drops a body only through a hole the site dug on purpose (`CFZLevelDugHolesComponent`, a basement stair or ladder hole), since its ground is generated as players come near and a chunk that unloads leaves empty tiles. The village basement level has no `CFVoid`: it is solid earth (`CFBasementEarthFill`, see "The earth round basements" in `adventures.md`), and no airship may sink into it.
 - `CFHoldsPlace` keeps something mapped over an empty tile static, as CP14's cliffs at an island's edge. The engine cannot anchor anything to an empty tile, and leaves it a loose dynamic body.
 
 Test: `CFVoidTest`.
