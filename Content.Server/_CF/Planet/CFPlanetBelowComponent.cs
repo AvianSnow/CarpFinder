@@ -75,9 +75,17 @@ public sealed partial class CFPlanetBelowComponent : Component
     [DataField]
     public ProtoId<ContentTileDefinition> CaveFloor = "CFFloorDirt";
 
-    /// <summary>The way up a hill: a ramp climbing north from the tile below its south edge.</summary>
+    /// <summary>The straight slope round a hill, turned to climb onto it.</summary>
     [DataField]
     public EntProtoId Ramp = "CFZLevelStairsDirtCliff";
+
+    /// <summary>The slope round the outside of a hill's corner.</summary>
+    [DataField]
+    public EntProtoId RampCorner = "CFZLevelStairsDirtCliffCorner";
+
+    /// <summary>The slope in the inside of a hill's bend.</summary>
+    [DataField]
+    public EntProtoId RampInner = "CFZLevelStairsDirtCliffCornerInner";
 
     /// <summary>Trunks by wood: plain, birch, spruce.</summary>
     [DataField]

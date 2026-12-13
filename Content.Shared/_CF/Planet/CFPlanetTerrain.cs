@@ -14,6 +14,17 @@ public sealed partial class CFPlanetTerrainSettings
     [DataField]
     public float HillThreshold = 0.35f;
 
+    /// <summary>The noise above which a hill rises a second tier, where there is room on its first.</summary>
+    [DataField]
+    public float HighThreshold = 0.5f;
+
+    /// <summary>
+    /// The most tiers a hill rises. Each tier's top is a level up, so this is also capped by how many sky levels lie
+    /// between the surface and the castle.
+    /// </summary>
+    [DataField]
+    public int MaxTier = 2;
+
     /// <summary>The side of the lattice trees are planted on: at most one tree in each cell.</summary>
     [DataField]
     public int TreeSpacing = 7;
@@ -30,60 +41,98 @@ public sealed partial class CFPlanetTerrainSettings
     [DataField]
     public int CaveMinSize = 120;
 
-    /// <summary>A hill part gets one way up, and another for every this many tiles.</summary>
+    /// <summary>The chance a cave's chamber has a pit in the hill's top above it, which drops into it.</summary>
     [DataField]
-    public int RampEvery = 300;
+    public float PitChance = 0.5f;
 
     /// <summary>The chance a stone tile inside a hill is an ore vein.</summary>
     [DataField]
     public float OreChance = 0.04f;
 }
 
-/// <summary>A tree: a wooden trunk, and a crown of leaves on the level above it.</summary>
-/// <param name="OnHill">The trunk stands on a hill's top, a level up, so its crown is two levels up.</param>
+/// <summary>A dirt-cliff piece: a straight slope, the outside of a bend, or the inside of one.</summary>
+public enum CFSlopePiece : byte
+{
+    Straight,
+    Outer,
+    Inner,
+}
+
+/// <summary>
+/// A piece of the slope that rings a hill tier: on the tile's own top, <see cref="Level"/> levels above the surface,
+/// climbing <see cref="Up"/>, a side for a straight piece and a diagonal for a corner.
+/// </summary>
+public readonly record struct CFPlanetSlope(int Level, CFSlopePiece Piece, Vector2i Up)
+{
+    public Angle Rotation => Piece == CFSlopePiece.Straight
+        ? CFPlanetTerrain.RampRotation(Up)
+        : CFPlanetTerrain.CornerRotation(Up);
+}
+
+/// <summary>A tree: a wooden trunk on its tile's top, and a crown of leaves a level above it.</summary>
+/// <param name="Level">The level of the trunk above the surface: 0 on the ground, 1 on a hill's first tier.</param>
 /// <param name="Wood">Which wood: 0 plain, 1 birch, 2 spruce.</param>
-public readonly record struct CFPlanetTree(Vector2i Trunk, bool OnHill, int Wood, bool Autumn);
+public readonly record struct CFPlanetTree(Vector2i Trunk, int Level, int Wood, bool Autumn)
+{
+    public bool OnHill => Level > 0;
+}
 
 /// <summary>What one region of the planet below raises and grows, in the surface's tiles.</summary>
 public sealed class CFRegionTerrain
 {
-    /// <summary>Every hill tile in the region, caves included: each has floor a level up.</summary>
-    public readonly HashSet<Vector2i> Hills = new();
+    /// <summary>The tier of every hill tile in the region: how many levels up its top is.</summary>
+    public readonly Dictionary<Vector2i, int> Heights = new();
 
-    /// <summary>Hill tiles dug out into a cave: no wall on the surface, the hill's top still over them.</summary>
+    /// <summary>Hill tiles dug out into a cave on the surface: no wall there, the hill's top still over them.</summary>
     public readonly HashSet<Vector2i> Caves = new();
 
-    /// <summary>
-    /// Open tiles beside a hill's edge with a dirt-cliff ramp on them, and the way each climbs: one step from its tile
-    /// onto the hill.
-    /// </summary>
-    public readonly Dictionary<Vector2i, Vector2i> Ramps = new();
+    /// <summary>Open tiles in front of a cave's mouth, which the slope leaves flat so the way in is clear.</summary>
+    public readonly HashSet<Vector2i> CaveMouths = new();
+
+    /// <summary>Tiles of a first tier's top left open over a cave's chamber: a pit that drops into it.</summary>
+    public readonly HashSet<Vector2i> Pits = new();
+
+    /// <summary>The slope round every tier, by tile. A tile has at most one, on its own top.</summary>
+    public readonly Dictionary<Vector2i, CFPlanetSlope> Slopes = new();
 
     public readonly List<CFPlanetTree> Trees = new();
 
-    /// <summary>Surface tiles the ground's own plants and rocks keep off: hills, caves, ramps and trunks.</summary>
+    /// <summary>Surface tiles the ground's own plants and rocks keep off: hills, slopes, cave mouths and trunks.</summary>
     public readonly HashSet<Vector2i> Reserved = new();
+
+    /// <summary>Hill tiles of any tier.</summary>
+    public IEnumerable<Vector2i> Hills => Heights.Keys;
+
+    public int HeightOf(Vector2i tile) => Heights.GetValueOrDefault(tile);
 }
 
 /// <summary>
-/// The hills, caves, ways up and trees of the planet below, from the round's seed alone, with no game state. A tile
-/// is a hill by noise of its own position, so regions built apart agree on what lies between them.
+/// The hills, caves, slopes and trees of the planet below, from the round's seed alone, with no game state. A tile's
+/// tier comes from noise of its own position, so regions built apart agree on what lies between them, and every tile
+/// beside higher ground gets the slope that climbs onto it.
 /// </summary>
 public sealed class CFPlanetTerrain
 {
     private static readonly Vector2i[] Sides = { new(0, 1), new(1, 0), new(0, -1), new(-1, 0) };
+    private static readonly Vector2i[] Diagonals = { new(1, 1), new(1, -1), new(-1, -1), new(-1, 1) };
 
     private readonly int _seed;
     private readonly CFPlanetTerrainSettings _settings;
     private readonly IReadOnlyList<Box2i> _keep;
+    private readonly int _maxTier;
     private readonly FastNoiseLite _noise = new();
+    private readonly Dictionary<Vector2i, float> _noiseCache = new();
+    private readonly Dictionary<(Vector2i, int), bool> _tierCache = new();
+    private readonly Dictionary<(Vector2i, int), bool> _candidateCache = new();
 
     /// <param name="keep">Tiles that stay as they are: sites and the landing field. Right and top exclusive.</param>
-    public CFPlanetTerrain(int seed, CFPlanetTerrainSettings settings, IReadOnlyList<Box2i> keep)
+    /// <param name="levels">How many levels there are above the surface for tops and crowns.</param>
+    public CFPlanetTerrain(int seed, CFPlanetTerrainSettings settings, IReadOnlyList<Box2i> keep, int levels = 2)
     {
         _seed = seed;
         _settings = settings;
         _keep = keep;
+        _maxTier = Math.Clamp(Math.Min(settings.MaxTier, levels), 0, 8);
         _noise.SetSeed(seed);
         _noise.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
         _noise.SetFrequency(settings.HillFrequency);
@@ -92,6 +141,9 @@ public sealed class CFPlanetTerrain
     }
 
     public CFPlanetTerrainSettings Settings => _settings;
+
+    /// <summary>The highest tier a hill may rise to here.</summary>
+    public int MaxTier => _maxTier;
 
     /// <summary>Whether a tile is kept clear.</summary>
     public bool Kept(Vector2i tile)
@@ -105,45 +157,109 @@ public sealed class CFPlanetTerrain
         return false;
     }
 
-    private bool Raw(Vector2i tile)
+    private float Noise(Vector2i tile)
     {
-        return !Kept(tile) && _noise.GetNoise(tile.X, tile.Y) > _settings.HillThreshold;
+        if (!_noiseCache.TryGetValue(tile, out var value))
+        {
+            value = _noise.GetNoise(tile.X, tile.Y);
+            _noiseCache[tile] = value;
+        }
+
+        return value;
+    }
+
+    private float Threshold(int tier)
+    {
+        return tier <= 1 ? _settings.HillThreshold : _settings.HighThreshold + (tier - 2) * 0.15f;
+    }
+
+    private bool Raw(Vector2i tile, int tier)
+    {
+        return !Kept(tile) && Noise(tile) > Threshold(tier);
     }
 
     /// <summary>
-    /// Whether a tile is a hill: high in the noise, not kept, and part of a 2 by 2 block of such tiles, so no hill is a
-    /// single tile wide anywhere.
+    /// Whether a tile rises to a tier: a candidate for it, and part of a 2 by 2 block of candidates, so no tier is a
+    /// single tile wide.
     /// </summary>
-    public bool IsHill(Vector2i tile)
+    public bool IsTier(Vector2i tile, int tier)
     {
-        if (!Raw(tile))
+        if (tier <= 0)
+            return true;
+
+        if (tier > _maxTier)
             return false;
 
-        for (var dx = -1; dx <= 0; dx++)
+        if (_tierCache.TryGetValue((tile, tier), out var known))
+            return known;
+
+        var result = false;
+        if (Candidate(tile, tier))
         {
-            for (var dy = -1; dy <= 0; dy++)
+            for (var dx = -1; dx <= 0 && !result; dx++)
             {
-                var corner = tile + new Vector2i(dx, dy);
-                if (Raw(corner) && Raw(corner + new Vector2i(1, 0)) && Raw(corner + new Vector2i(0, 1)) &&
-                    Raw(corner + new Vector2i(1, 1)))
+                for (var dy = -1; dy <= 0 && !result; dy++)
                 {
-                    return true;
+                    var corner = tile + new Vector2i(dx, dy);
+                    result = Candidate(corner, tier) && Candidate(corner + new Vector2i(1, 0), tier) &&
+                             Candidate(corner + new Vector2i(0, 1), tier) && Candidate(corner + new Vector2i(1, 1), tier);
                 }
             }
         }
 
-        return false;
+        _tierCache[(tile, tier)] = result;
+        return result;
     }
 
-    /// <summary>Whether a hill tile borders open ground on a side, which shows its dirt.</summary>
-    public bool IsEdge(Vector2i tile)
+    /// <summary>
+    /// Whether a tile could rise to a tier: high in the noise, not kept, and above the first tier with the tier below
+    /// it all round for two tiles, room for that tier's slope and a step beside it.
+    /// </summary>
+    private bool Candidate(Vector2i tile, int tier)
     {
-        if (!IsHill(tile))
+        if (_candidateCache.TryGetValue((tile, tier), out var known))
+            return known;
+
+        var result = Raw(tile, tier);
+        if (result && tier > 1)
+        {
+            for (var dx = -2; dx <= 2 && result; dx++)
+            {
+                for (var dy = -2; dy <= 2 && result; dy++)
+                {
+                    result = IsTier(tile + new Vector2i(dx, dy), tier - 1);
+                }
+            }
+        }
+
+        _candidateCache[(tile, tier)] = result;
+        return result;
+    }
+
+    /// <summary>How many levels up a tile's top is: 0 for open ground.</summary>
+    public int Height(Vector2i tile)
+    {
+        var height = 0;
+        while (height < _maxTier && IsTier(tile, height + 1))
+        {
+            height++;
+        }
+
+        return height;
+    }
+
+    /// <summary>Whether a tile is a hill of any tier.</summary>
+    public bool IsHill(Vector2i tile) => IsTier(tile, 1);
+
+    /// <summary>Whether a tile is at the edge of a tier, beside something lower on a side, which shows its dirt.</summary>
+    public bool IsEdge(Vector2i tile, int tier = 1)
+    {
+        if (!IsTier(tile, tier))
             return false;
 
         foreach (var side in Sides)
         {
-            if (!IsHill(tile + side))
+            if (!IsTier(tile + side, tier))
                 return true;
         }
 
@@ -157,7 +273,7 @@ public sealed class CFPlanetTerrain
         return (hash & 0xFFFFFF) / (float) 0x1000000;
     }
 
-    /// <summary>Plans the hills, caves, ways up and trees of the tiles of <paramref name="box"/>, right and top exclusive.</summary>
+    /// <summary>Plans the hills, caves, slopes and trees of the tiles of <paramref name="box"/>, right and top exclusive.</summary>
     public CFRegionTerrain Plan(Box2i box)
     {
         var plan = new CFRegionTerrain();
@@ -166,23 +282,38 @@ public sealed class CFPlanetTerrain
             for (var y = box.Bottom; y < box.Top; y++)
             {
                 var tile = new Vector2i(x, y);
-                if (IsHill(tile))
-                    plan.Hills.Add(tile);
+                var height = Height(tile);
+                if (height > 0)
+                    plan.Heights[tile] = height;
             }
         }
 
-        foreach (var part in Parts(plan.Hills))
+        foreach (var part in Parts(new HashSet<Vector2i>(plan.Heights.Keys)))
         {
             if (part.Count >= _settings.CaveMinSize)
                 Dig(part, plan, box);
+        }
 
-            PlaceRamps(part, plan, box);
+        for (var x = box.Left; x < box.Right; x++)
+        {
+            for (var y = box.Bottom; y < box.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                if (SlopeAt(tile, plan) is { } slope)
+                    plan.Slopes[tile] = slope;
+            }
         }
 
         PlantTrees(plan, box);
 
-        plan.Reserved.UnionWith(plan.Hills);
-        plan.Reserved.UnionWith(plan.Ramps.Keys);
+        plan.Reserved.UnionWith(plan.Heights.Keys);
+        plan.Reserved.UnionWith(plan.CaveMouths);
+        foreach (var (tile, slope) in plan.Slopes)
+        {
+            if (slope.Level == 0)
+                plan.Reserved.Add(tile);
+        }
+
         foreach (var tree in plan.Trees)
         {
             if (!tree.OnHill)
@@ -190,6 +321,47 @@ public sealed class CFPlanetTerrain
         }
 
         return plan;
+    }
+
+    /// <summary>
+    /// The slope on a tile's top, if anything beside it is higher: a straight piece toward a higher side, the inside
+    /// of a bend between two higher sides, the outside of one toward a higher corner. Never on kept ground or in front
+    /// of a cave's mouth, nor on a pit.
+    /// </summary>
+    private CFPlanetSlope? SlopeAt(Vector2i tile, CFRegionTerrain plan)
+    {
+        if (Kept(tile) || plan.CaveMouths.Contains(tile) || plan.Pits.Contains(tile))
+            return null;
+
+        var height = Height(tile);
+        var higher = new List<Vector2i>();
+        foreach (var side in Sides)
+        {
+            if (Height(tile + side) > height)
+                higher.Add(side);
+        }
+
+        if (higher.Count == 1)
+            return new CFPlanetSlope(height, CFSlopePiece.Straight, higher[0]);
+
+        if (higher.Count == 2 && higher[0] + higher[1] != Vector2i.Zero)
+            return new CFPlanetSlope(height, CFSlopePiece.Inner, higher[0] + higher[1]);
+
+        // A tile between higher ground on opposite sides, or on three: climb one way, by chance.
+        if (higher.Count >= 2)
+            return new CFPlanetSlope(height, CFSlopePiece.Straight, higher[(int) (Roll(tile, 51) * higher.Count) % higher.Count]);
+
+        var corners = new List<Vector2i>();
+        foreach (var diagonal in Diagonals)
+        {
+            if (Height(tile + diagonal) > height)
+                corners.Add(diagonal);
+        }
+
+        if (corners.Count == 0)
+            return null;
+
+        return new CFPlanetSlope(height, CFSlopePiece.Outer, corners[(int) (Roll(tile, 52) * corners.Count) % corners.Count]);
     }
 
     /// <summary>The hill tiles in groups that touch on a side.</summary>
@@ -243,7 +415,11 @@ public sealed class CFPlanetTerrain
         return true;
     }
 
-    /// <summary>Digs a cave in from one edge: a winding tunnel a tile wide that ends in a small chamber.</summary>
+    /// <summary>
+    /// Digs a cave in from one edge: a short tunnel a tile wide, then a chamber up to 6 by 5 where there is room, with
+    /// a wall of hill left all round. Its mouth's open tile is kept flat, and a chamber under a first tier may have a
+    /// pit in the top over its middle.
+    /// </summary>
     private void Dig(List<Vector2i> part, CFRegionTerrain plan, Box2i box)
     {
         // The entrance: an edge tile with open ground on exactly one side, and hill inside it.
@@ -263,7 +439,7 @@ public sealed class CFPlanetTerrain
                 }
             }
 
-            if (count != 1 || Kept(tile + open) || !Inside(tile - open, box))
+            if (count != 1 || Kept(tile + open) || !CFPlanetRules.InBox(box, tile + open) || !Inside(tile - open, box))
                 continue;
 
             var roll = Roll(tile, 11);
@@ -279,8 +455,10 @@ public sealed class CFPlanetTerrain
             return;
 
         plan.Caves.Add(start);
+        plan.CaveMouths.Add(start - way);
+
         var at = start;
-        var length = 10 + (int) (Roll(start, 12) * 16);
+        var length = 2 + (int) (Roll(start, 12) * 5);
         for (var step = 0; step < length; step++)
         {
             var turn = Roll(at, 13 + step);
@@ -295,78 +473,56 @@ public sealed class CFPlanetTerrain
             plan.Caves.Add(at);
         }
 
-        // The chamber at the end, where there is room.
-        for (var dx = -1; dx <= 1; dx++)
+        // The chamber, centred a little beyond the tunnel's end, where there is room.
+        var width = 3 + (int) (Roll(start, 14) * 4);
+        var depth = 3 + (int) (Roll(start, 15) * 3);
+        var middle = at + way * (depth / 2);
+        var across = new Vector2i(Math.Abs(way.Y), Math.Abs(way.X));
+        var along = new Vector2i(Math.Abs(way.X), Math.Abs(way.Y));
+        var chamber = new List<Vector2i>();
+        for (var a = -(width / 2); a < width - width / 2; a++)
         {
-            for (var dy = -1; dy <= 1; dy++)
+            for (var d = -(depth / 2); d < depth - depth / 2; d++)
             {
-                var tile = at + new Vector2i(dx, dy);
+                var tile = middle + across * a + along * d;
                 if (Inside(tile, box))
-                    plan.Caves.Add(tile);
+                    chamber.Add(tile);
             }
         }
-    }
 
-    /// <summary>
-    /// Ways up a hill part: dirt-cliff ramps on an open tile beside an edge, on any side, climbing onto the edge tile
-    /// with hill beyond it the same way, one and one more for every <see cref="CFPlanetTerrainSettings.RampEvery"/>
-    /// tiles.
-    /// </summary>
-    private void PlaceRamps(List<Vector2i> part, CFRegionTerrain plan, Box2i box)
-    {
-        var candidates = new List<(Vector2i Foot, Vector2i Up)>();
-        foreach (var tile in part)
+        // Only what joins the tunnel is dug.
+        var grew = true;
+        while (grew)
         {
-            if (plan.Caves.Contains(tile))
-                continue;
-
-            foreach (var side in Sides)
+            grew = false;
+            foreach (var tile in chamber)
             {
-                // The foot is the open tile on this side, and the ramp climbs back the other way, onto the hill.
-                var foot = tile + side;
-                var up = -side;
-                var beyond = tile + up;
-                if (IsHill(foot) || Kept(foot) || !CFPlanetRules.InBox(box, foot) || plan.Ramps.ContainsKey(foot) ||
-                    !IsHill(beyond) || plan.Caves.Contains(beyond))
-                {
+                if (plan.Caves.Contains(tile))
                     continue;
-                }
 
-                candidates.Add((foot, up));
+                foreach (var side in Sides)
+                {
+                    if (!plan.Caves.Contains(tile + side))
+                        continue;
+
+                    plan.Caves.Add(tile);
+                    grew = true;
+                    break;
+                }
             }
         }
 
-        candidates.Sort((a, b) =>
+        if (plan.HeightOf(middle) == 1 && plan.Caves.Contains(middle) && middle != start &&
+            Roll(start, 16) < _settings.PitChance)
         {
-            var order = Roll(a.Foot, 21).CompareTo(Roll(b.Foot, 21));
-            return order != 0 ? order : Roll(a.Up, 22).CompareTo(Roll(b.Up, 22));
-        });
-
-        var wanted = 1 + part.Count / Math.Max(1, _settings.RampEvery);
-        var placed = new List<Vector2i>();
-        foreach (var (foot, up) in candidates)
-        {
-            if (wanted == 0)
-                break;
-
-            var crowded = plan.Ramps.ContainsKey(foot);
-            foreach (var other in placed)
-            {
-                crowded |= Math.Abs(other.X - foot.X) + Math.Abs(other.Y - foot.Y) < 6;
-            }
-
-            if (crowded)
-                continue;
-
-            plan.Ramps[foot] = up;
-            placed.Add(foot);
-            wanted--;
+            plan.Pits.Add(middle);
         }
     }
 
     /// <summary>
-    /// One tree to a lattice cell, by chance, its crown wholly inside the region and clear of everything kept. A tree on
-    /// the ground keeps its crown off every hill and every way up; a tree on a hill stands well inside it.
+    /// One tree to a lattice cell, by chance, its crown wholly inside the region and clear of everything kept. A tree
+    /// stands on the top of its tile, its crown a level up, and only where that level exists; the crown lies over
+    /// ground of its own height, away from every change of height, slope and pit.
     /// </summary>
     private void PlantTrees(CFRegionTerrain plan, Box2i box)
     {
@@ -389,63 +545,44 @@ public sealed class CFPlanetTerrain
 
                 var offset = new Vector2i(radius + (int) (Roll(cell, 32) * room), radius + (int) (Roll(cell, 33) * room));
                 var trunk = cell * spacing + offset;
-                if (!Fits(trunk, radius, box))
+                if (!TreeFits(trunk, radius, plan, box, out var level))
                     continue;
 
-                var onHill = IsHill(trunk);
-                if (onHill ? !HillTreeFits(trunk, radius, plan) : !GroundTreeFits(trunk, radius, plan))
-                    continue;
-
-                var wood = (int) (Roll(cell, 34) * 3);
-                plan.Trees.Add(new CFPlanetTree(trunk, onHill, Math.Min(wood, 2), Roll(cell, 35) < 0.2f));
+                var wood = Math.Min((int) (Roll(cell, 34) * 3), 2);
+                plan.Trees.Add(new CFPlanetTree(trunk, level, wood, Roll(cell, 35) < 0.2f));
             }
         }
     }
 
-    /// <summary>Whether the crown lies wholly in the region and off everything kept.</summary>
-    private bool Fits(Vector2i trunk, int radius, Box2i box)
+    private bool TreeFits(Vector2i trunk, int radius, CFRegionTerrain plan, Box2i box, out int level)
     {
+        level = Height(trunk);
+
+        // The crown is a level up, which must still be under the castle.
+        if (level + 1 > _maxTier)
+            return false;
+
         foreach (var tile in Crown(trunk, radius))
         {
-            if (!CFPlanetRules.InBox(box, tile) || Kept(tile))
+            if (!CFPlanetRules.InBox(box, tile) || Kept(tile) || Height(tile) != level || plan.Pits.Contains(tile) ||
+                plan.CaveMouths.Contains(tile) || plan.Slopes.ContainsKey(tile))
+            {
                 return false;
+            }
+
+            // Nothing beside the crown is higher or lower, so no slope climbs into it and it overhangs no edge.
+            foreach (var side in Sides)
+            {
+                if (Height(tile + side) != level)
+                    return false;
+            }
         }
 
         return true;
-    }
-
-    private bool GroundTreeFits(Vector2i trunk, int radius, CFRegionTerrain plan)
-    {
-        foreach (var tile in Crown(trunk, radius))
-        {
-            if (plan.Hills.Contains(tile) || plan.Ramps.ContainsKey(tile))
-                return false;
-        }
-
-        // Not in the way onto a ramp, on any side of it.
-        foreach (var side in Sides)
-        {
-            if (plan.Ramps.ContainsKey(trunk + side))
-                return false;
-        }
-
-        return true;
-    }
-
-    private bool HillTreeFits(Vector2i trunk, int radius, CFRegionTerrain plan)
-    {
-        // Well inside the hill, so its top is solid round the trunk and the crown hangs over it.
-        foreach (var tile in Crown(trunk, radius))
-        {
-            if (!plan.Hills.Contains(tile))
-                return false;
-        }
-
-        return !plan.Caves.Contains(trunk) && !IsEdge(trunk);
     }
 
     /// <summary>
-    /// The rotation that turns a ramp to climb <paramref name="up"/>: unturned it climbs north, and a turn is
+    /// The rotation that turns a straight ramp to climb <paramref name="up"/>: unturned it climbs north, and a turn is
     /// counter-clockwise, so a quarter turn climbs west.
     /// </summary>
     public static Angle RampRotation(Vector2i up)
@@ -457,6 +594,24 @@ public sealed class CFPlanetTerrain
             return new Angle(Math.PI);
 
         if (up == new Vector2i(1, 0))
+            return new Angle(-Math.PI / 2);
+
+        return Angle.Zero;
+    }
+
+    /// <summary>
+    /// The rotation that turns a corner piece to rise toward the diagonal <paramref name="up"/>: unturned it rises
+    /// toward the north-east, and a quarter turn counter-clockwise toward the north-west.
+    /// </summary>
+    public static Angle CornerRotation(Vector2i up)
+    {
+        if (up == new Vector2i(-1, 1))
+            return new Angle(Math.PI / 2);
+
+        if (up == new Vector2i(-1, -1))
+            return new Angle(Math.PI);
+
+        if (up == new Vector2i(1, -1))
             return new Angle(-Math.PI / 2);
 
         return Angle.Zero;

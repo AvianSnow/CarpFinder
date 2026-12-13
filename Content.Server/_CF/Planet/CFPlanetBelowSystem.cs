@@ -338,7 +338,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
 
         if (job.Plan == null)
         {
-            job.Terrain = new CFPlanetTerrain(comp.Seed, comp.Terrain, job.Keep);
+            job.Terrain = new CFPlanetTerrain(comp.Seed, comp.Terrain, job.Keep, -1 - comp.SurfaceDepth);
             job.Plan = job.Terrain.Plan(box);
             return;
         }
