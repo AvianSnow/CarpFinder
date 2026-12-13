@@ -62,7 +62,9 @@ public static class CFRoomDresser
 
                 if (item.Spot == CFRoomSpot.WallMount)
                 {
-                    if (hung.Contains(tile) || clear.Contains(tile) || WallBeside(shape, bounds, tile) is not { } wall
+                    // Only on floor: a ladder's pillar stands inside the room's bounds, and a hole is no place either.
+                    if (hung.Contains(tile) || clear.Contains(tile) || !shape.Walkable.Contains(tile)
+                        || WallBeside(shape, bounds, tile) is not { } wall
                         || shape.Bare.Contains(tile + wall))
                     {
                         continue;

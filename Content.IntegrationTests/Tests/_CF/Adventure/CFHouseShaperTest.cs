@@ -1943,10 +1943,17 @@ public sealed class CFHouseShaperTest
                     var wall = ladder.Tile + ladder.Facing;
                     Assert.That(lo.Walkable.Contains(wall) || lo.Bare.Contains(wall), Is.False,
                         $"{what}: the wall of the ladder at {ladder.Tile} has not fallen and is no frame.");
-                    foreach (var stair in shape.Stairs.Where(st => st.Depth == ladder.Depth))
+                    // The rings kept on the ladder's level: round a stair on it, and round the hole and the arrival of a
+                    // stair from the level below. Neither the ladder nor its wall stands in one.
+                    var rings = shape.Stairs.Where(st => st.Depth == ladder.Depth).Select(st => st.Tile)
+                        .Concat(shape.Stairs.Where(st => st.Depth == ladder.Depth - 1).SelectMany(st => new[] { st.Tile, st.Tile + st.Climb }));
+                    foreach (var middle in rings)
                     {
-                        Assert.That(System.Math.Abs(stair.Tile.X - ladder.Tile.X) <= 1 && System.Math.Abs(stair.Tile.Y - ladder.Tile.Y) <= 1, Is.False,
-                            $"{what}: the ladder at {ladder.Tile} is not in the ring of the stair at {stair.Tile}.");
+                        foreach (var tile in new[] { ladder.Tile, wall })
+                        {
+                            Assert.That(System.Math.Abs(middle.X - tile.X) <= 1 && System.Math.Abs(middle.Y - tile.Y) <= 1, Is.False,
+                                $"{what}: {tile} of the ladder at {ladder.Tile} on depth {ladder.Depth} is not in the ring round {middle}.");
+                        }
                     }
                 }
             }
@@ -1955,6 +1962,64 @@ public sealed class CFHouseShaperTest
         Assert.That(noStair, Is.GreaterThan(0), "Some storey has no stair spot.");
         Assert.That(byLadder * 4, Is.GreaterThanOrEqualTo(noStair * 3),
             $"{byLadder} of {noStair} storeys with no stair spot rise by a ladder.");
+    }
+
+    /// <summary>
+    /// A pillar raised for a ladder holds its wall and nothing else: no furniture, wall mount or rubble is set on it, on
+    /// the ground or a storey, and it is neither walkable nor free, so no encounter, crate or core lands there. The
+    /// rooms here hang paintings too, which a pillar by an outer wall once took.
+    /// </summary>
+    [Test]
+    public void NothingElseStandsOnALadderPillar([Values(true, false)] bool stairs)
+    {
+        // With stairs most ground storeys climb by one, so the pillars are upstairs; with ladders alone, on the ground.
+        var gen = RaisedGenerator();
+        if (!stairs)
+            gen.Materials[0].Stairs = null;
+
+        gen.Materials[0].Ladder = Ladder;
+        gen.Buildings[1].MinWidth = 6;
+        gen.Buildings[1].MaxWidth = 7;
+        gen.Buildings[1].MinDepth = 7;
+        gen.Buildings[1].MaxDepth = 8;
+        gen.Rubble = new List<EntProtoId> { Shelf };
+        gen.RubbleChance = 0.3f;
+        var kinds = Kinds();
+        foreach (var kind in kinds.Values.Distinct())
+        {
+            kind.Items.Add(new CFRoomItem { Spot = CFRoomSpot.WallMount, Min = 4, Max = 8, Entities = new List<EntProtoId> { Painting } });
+        }
+
+        var ground = 0;
+        var upper = 0;
+        Assert.Multiple(() =>
+        {
+            for (var seed = 0; seed < 40; seed++)
+            {
+                var shape = new CFSiteShape();
+                CFHouseShaper.Shape(gen, kinds, NoPrefabs, seed, Vector2i.Zero, shape, raise: true);
+                foreach (var ladder in shape.Ladders.Where(l => l.Depth >= 0))
+                {
+                    var lo = Level(shape, ladder.Depth);
+                    var pillar = ladder.Tile + ladder.Facing;
+                    if (!lo.Rooms.Any(r => r.Contains(pillar)))
+                        continue;
+
+                    if (ladder.Depth == 0)
+                        ground++;
+                    else
+                        upper++;
+
+                    var on = lo.Entities.Where(e => e.Tile == pillar).Select(e => e.Id.Id).ToList();
+                    Assert.That(on, Is.EqualTo(new[] { Wall.Id }),
+                        $"Seed {seed}: the pillar at {pillar} on depth {ladder.Depth} holds only its wall, not {string.Join(", ", on)}.");
+                    Assert.That(lo.Occupied.Contains(pillar) && !lo.Walkable.Contains(pillar),
+                        $"Seed {seed}: the pillar at {pillar} on depth {ladder.Depth} is taken and not walkable.");
+                }
+            }
+        });
+
+        Assert.That(stairs ? upper : ground, Is.GreaterThan(0), stairs ? "Some upper storey has a pillar." : "Some ground storey has a pillar.");
     }
 
     private static void CheckLadder(CFSiteShape shape, CFHouseLadder ladder, string what)

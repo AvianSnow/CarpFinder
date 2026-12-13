@@ -74,8 +74,9 @@ public static partial class CFHouseShaper
             var pillar = false;
             for (var attempt = 0; attempt <= UpperAttempts && spots.Count == 0; attempt++)
             {
+                // A layout that does not fit is tried again like one nothing climbs to, so the loft still gets its turn.
                 if (LayUpper(gen, kinds, building, s < wanted - 1, random, loft: attempt == UpperAttempts) is not { } tried)
-                    break;
+                    continue;
 
                 upper = tried;
                 ladder = false;
