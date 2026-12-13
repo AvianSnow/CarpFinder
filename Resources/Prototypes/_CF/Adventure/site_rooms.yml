@@ -482,7 +482,8 @@
 - type: siteRoom
   id: Kitchen
   minSize: 3
-  # The Galley Kitchen and the Hearth & Prep Room.
+  # The Galley Kitchen and the Hearth & Prep Room, their counters cooking tables.
+  layoutLegend: Kitchen
   layouts:
   - [ "H.S", "...", "T.T" ]
   - [ "H...~", "....S", "T.T.S" ]
@@ -569,7 +570,7 @@
 # A parlor: chairs round a small table, a shelf. The Small Parlor.
 - type: siteRoom
   id: Parlor
-  minSize: 2
+  minSize: 3
   layouts:
   - [ "C.C", "T..", "C.S" ]
   items:

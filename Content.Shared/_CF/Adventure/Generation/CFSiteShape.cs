@@ -284,6 +284,9 @@ public sealed class CFSiteRoom
     /// </summary>
     public Vector2i? Back;
 
+    /// <summary>Whether it was furnished from one of its kind's layouts rather than its items.</summary>
+    public bool LaidOut;
+
     public CFSiteRoom(Box2i bounds, bool encounter = true)
     {
         Bounds = bounds;

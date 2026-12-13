@@ -157,7 +157,7 @@ public static partial class CFHouseShaper
         var streets = new HashSet<Vector2i>();
         var rows = Streets(gen, area, middle, streets, shape.Gates, random);
 
-        var buildings = Place(gen, area, rows, streets, prefabs, book, random);
+        var buildings = Place(gen, kinds, area, rows, streets, prefabs, book, random);
         var footprints = new HashSet<Vector2i>();
         foreach (var building in buildings)
         {
@@ -417,6 +417,7 @@ public static partial class CFHouseShaper
     /// </summary>
     private static List<Building> Place(
         CFHousesGenerator gen,
+        IReadOnlyDictionary<string, CFSiteRoomPrototype> roomKinds,
         Box2i area,
         List<Row> rows,
         HashSet<Vector2i> streets,
@@ -459,7 +460,7 @@ public static partial class CFHouseShaper
                         if (counts.GetValueOrDefault(type.Name) >= type.Max)
                             continue;
 
-                        if (TryBuilding(gen, area, row, type, streets, taken, prefabs, book, random) is not { } building)
+                        if (TryBuilding(gen, roomKinds, area, row, type, streets, taken, prefabs, book, random) is not { } building)
                             continue;
 
                         buildings.Add(building);
@@ -515,6 +516,7 @@ public static partial class CFHouseShaper
     /// <summary>A building of the type at the row's cursor, if it fits clear of the streets and the other buildings.</summary>
     private static Building? TryBuilding(
         CFHousesGenerator gen,
+        IReadOnlyDictionary<string, CFSiteRoomPrototype> roomKinds,
         Box2i area,
         Row row,
         CFBuildingType type,
@@ -622,7 +624,7 @@ public static partial class CFHouseShaper
             return building;
         }
 
-        if (!Lay(building, building.Type.Rooms, random))
+        if (!Lay(building, building.Type.Rooms, random, roomKinds, building.Type.MixBackRooms))
             return null;
 
         AddRect(taken, footprint);
@@ -643,7 +645,12 @@ public static partial class CFHouseShaper
     /// <summary>
     /// Splits the inside into the type's rooms (the front one by the street, the rest behind it), and picks the door.
     /// </summary>
-    private static bool Lay(Building building, IReadOnlyList<ProtoId<CFSiteRoomPrototype>> kinds, System.Random random)
+    private static bool Lay(
+        Building building,
+        IReadOnlyList<ProtoId<CFSiteRoomPrototype>> kinds,
+        System.Random random,
+        IReadOnlyDictionary<string, CFSiteRoomPrototype>? roomKinds = null,
+        bool mix = false)
     {
         var box = building.Footprint;
         AddRect(building.Inside, new Box2i(box.Left + 1, box.Bottom + 1, box.Right - 1, box.Top - 1));
@@ -719,9 +726,16 @@ public static partial class CFHouseShaper
 
             widths[back - 1] += u - (back - 1) - share * back;
             var a = 0;
+            var left = new List<ProtoId<CFSiteRoomPrototype>>();
+            for (var i = 1; i < kinds.Count; i++)
+            {
+                left.Add(kinds[i]);
+            }
+
             for (var i = 0; i < back; i++)
             {
-                building.Rooms.Add((Rect(a, frontDepth + 1, a + widths[i], v), kinds[i + 1]));
+                var kind = BackKind(left, Math.Min(widths[i], backDepth), roomKinds, mix, random);
+                building.Rooms.Add((Rect(a, frontDepth + 1, a + widths[i], v), kind));
                 var doorway = a + random.Next(widths[i]);
                 for (var k = a; k < a + widths[i]; k++)
                 {
@@ -758,6 +772,61 @@ public static partial class CFHouseShaper
         building.Door = World(along, 0) + front;
         building.Doorways.Add(building.Door);
         return true;
+    }
+
+    /// <summary>
+    /// The kind of a back room whose shorter side is <paramref name="size"/>, taken out of <paramref name="left"/>.
+    /// Mixed, one at random of those that fit with the biggest <c>minSize</c>; else the first that fits. Where none
+    /// fits, or the kinds are not known, the first left.
+    /// </summary>
+    private static ProtoId<CFSiteRoomPrototype> BackKind(
+        List<ProtoId<CFSiteRoomPrototype>> left,
+        int size,
+        IReadOnlyDictionary<string, CFSiteRoomPrototype>? roomKinds,
+        bool mix,
+        System.Random random)
+    {
+        int MinSize(ProtoId<CFSiteRoomPrototype> id) =>
+            roomKinds != null && roomKinds.TryGetValue(id.Id, out var kind) ? kind.MinSize : 0;
+
+        var index = 0;
+        if (mix)
+        {
+            var best = -1;
+            var fitting = new List<int>();
+            for (var i = 0; i < left.Count; i++)
+            {
+                var min = MinSize(left[i]);
+                if (min > size || min < best)
+                    continue;
+
+                if (min > best)
+                {
+                    best = min;
+                    fitting.Clear();
+                }
+
+                fitting.Add(i);
+            }
+
+            if (fitting.Count > 0)
+                index = fitting[random.Next(fitting.Count)];
+        }
+        else
+        {
+            for (var i = 0; i < left.Count; i++)
+            {
+                if (MinSize(left[i]) <= size)
+                {
+                    index = i;
+                    break;
+                }
+            }
+        }
+
+        var chosen = left[index];
+        left.RemoveAt(index);
+        return chosen;
     }
 
     /// <summary>

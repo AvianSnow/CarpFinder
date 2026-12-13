@@ -37,6 +37,7 @@ public static class CFRoomDresser
 
         // A room the size of its kind's layout is laid out from it, and then only hangs its wall-mounted things.
         var laidOut = legend != null && TryLayout(shape, room, kind, legend, clear, keepClear, random);
+        room.LaidOut = laidOut;
 
         foreach (var item in kind.Items)
         {
@@ -237,14 +238,21 @@ public static class CFRoomDresser
                 {
                     if (tables.Contains(tile + side))
                     {
-                        rotation = CFSiteTiles.Facing(side);
+                        // Facing(d) turns a thing to face -d, so a chair with its table to the north is Facing(south).
+                        rotation = CFSiteTiles.Facing(-side);
                         break;
                     }
                 }
             }
+            else if (piece.Mark is 'S' or 'H')
+            {
+                // Shelves, cabinets and the furnace have four directions: their backs to the wall, as the items have.
+                rotation = Turn(CFRoomFacing.Out, WallBeside(shape, bounds, tile));
+            }
             else
             {
-                rotation = Turn(CFRoomFacing.Out, WallBeside(shape, bounds, tile));
+                // A bed, table, barrel or statue has one: turned, its picture would turn and a bed lie on its side.
+                rotation = Angle.Zero;
             }
 
             shape.Place(tile, piece.Entities[random.Next(piece.Entities.Count)], solid, rotation);

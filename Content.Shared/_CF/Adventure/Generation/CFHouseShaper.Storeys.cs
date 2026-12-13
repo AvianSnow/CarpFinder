@@ -69,7 +69,7 @@ public static partial class CFHouseShaper
             var ladder = false;
             for (var attempt = 0; attempt < UpperAttempts && spots.Count == 0; attempt++)
             {
-                if (LayUpper(gen, building, s < wanted - 1, random) is not { } tried)
+                if (LayUpper(gen, kinds, building, s < wanted - 1, random) is not { } tried)
                     break;
 
                 upper = tried;
@@ -335,7 +335,12 @@ public static partial class CFHouseShaper
     /// One upper storey's layout over the same footprint: the generator's upper rooms (two or three unless it is the top
     /// storey, which may be one), split as the ground floor is. It has no front door.
     /// </summary>
-    private static Building? LayUpper(CFHousesGenerator gen, Building ground, bool needBack, System.Random random)
+    private static Building? LayUpper(
+        CFHousesGenerator gen,
+        IReadOnlyDictionary<string, CFSiteRoomPrototype> kinds,
+        Building ground,
+        bool needBack,
+        System.Random random)
     {
         var count = needBack ? 2 + random.Next(2) : 1 + random.Next(3);
         var rooms = new List<ProtoId<CFSiteRoomPrototype>>();
@@ -352,7 +357,7 @@ public static partial class CFHouseShaper
             Material = ground.Material,
         };
 
-        if (!Lay(level, rooms, random))
+        if (!Lay(level, rooms, random, kinds))
             return null;
 
         level.Doorways.Remove(level.Door);
