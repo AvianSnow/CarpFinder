@@ -14,6 +14,7 @@ using Content.Shared.Gravity;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Maps;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Wall;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
@@ -217,6 +218,7 @@ public sealed class CFVillageStoreyTest : GameTest
     private static readonly ProtoId<CFAdventureSitePrototype> CellarVillage = "CFTestCellarVillage";
     private static readonly ProtoId<CFAdventureSitePrototype> CrowdedCellarVillage = "CFTestCrowdedCellarVillage";
     private static readonly EntProtoId BasementStairs = "CFZLevelStairsStone";
+    private static readonly ProtoId<BiomeTemplatePrototype> BasementEarth = "CFBasementEarthFill";
     private static readonly ResPath Ship = new("/Maps/_CF/Airships/CFTestAirship.yml");
 
     /// <summary>
@@ -256,7 +258,14 @@ public sealed class CFVillageStoreyTest : GameTest
 
                 var grids = GridsOn(map);
                 Assert.That(grids, Has.Count.EqualTo(1), $"Level {depth} holds one grid.");
-                Assert.That(SEntMan.HasComponent<MapGridComponent>(map), Is.False, $"Level {depth} is a map holding a grid, not a map-grid.");
+                // A storey must not be a map-grid, or an airship flies through it. Under the ground the map is the
+                // grid of the earth round the basements (a biome, which stock only loads on a map-grid), and no ship
+                // may go down into it (NoShipSinksIntoTheEarth).
+                if (depth > 0)
+                    Assert.That(SEntMan.HasComponent<MapGridComponent>(map), Is.False, $"Level {depth} is a map holding a grid, not a map-grid.");
+                else
+                    Assert.That(SEntMan.TryGetComponent(map, out BiomeComponent earth) && earth.Template == BasementEarth,
+                        $"Level {depth} is dug out of the basement earth.");
                 Assert.That(SEntMan.HasComponent<CFAnchoredGridComponent>(grids[0]), $"Level {depth}'s grid is anchored.");
                 var gravity = SEntMan.GetComponent<GravityComponent>(grids[0]);
                 Assert.That(gravity.Inherent && gravity.Enabled, $"Level {depth}'s grid has inherent gravity.");
@@ -860,6 +869,55 @@ public sealed class CFVillageStoreyTest : GameTest
         });
     }
 
+    /// <summary>
+    /// Earth lies under the whole planet once a player is below, so floor under an emptied planet tile is no reason to
+    /// fall: only a hole the site dug on purpose (a basement's stair or ladder hole) is a way down. A creature and an
+    /// item on a tile emptied far from the village stay on the planet, though the basement level has floor under them.
+    /// </summary>
+    [Test]
+    public async Task AnEmptiedPlanetTileOverEarthDropsNothing()
+    {
+        var planet = await BuildVillage(site: CellarVillage, mustRaise: false);
+        EntityUid mob = default;
+        EntityUid item = default;
+        Vector2i tile = default;
+
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var ground = SEntMan.GetComponent<MapGridComponent>(planet.Map);
+            tile = maps.CoordinatesToTile(planet.Map, ground, planet.Landing) + new Vector2i(3, 3);
+            mob = SEntMan.SpawnAtPosition("CFBasementTestFaller", maps.GridTileToLocal(planet.Map, ground, tile));
+            item = SEntMan.SpawnAtPosition("CFWoodenPlanks1", maps.GridTileToLocal(planet.Map, ground, tile));
+        });
+
+        await Pair.RunTicksSync(15);
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var ground = SEntMan.GetComponent<MapGridComponent>(planet.Map);
+            var basement = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels[-1];
+
+            // Earth floor under it, as the basement's ground is wherever a player has been near.
+            var under = GridsOn(basement)[0];
+            var underGrid = SEntMan.GetComponent<MapGridComponent>(under);
+            var world = maps.GridTileToWorldPos(planet.Map, ground, tile);
+            var dirt = new Tile(Server.ResolveDependency<ITileDefinitionManager>()["CFFloorDirt"].TileId);
+            maps.SetTile(under, underGrid, maps.TileIndicesFor(under, underGrid,
+                new MapCoordinates(world, SEntMan.GetComponent<TransformComponent>(basement).MapID)), dirt);
+            maps.SetTile(planet.Map, ground, tile, Tile.Empty);
+        });
+
+        await Pair.RunTicksSync(300);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.Deleted(mob), Is.False, "The creature is not lost.");
+            Assert.That(SEntMan.GetComponent<TransformComponent>(mob).MapUid, Is.EqualTo(planet.Map), "The creature stays on the planet.");
+            Assert.That(SEntMan.Deleted(item), Is.False, "The item is not lost.");
+            Assert.That(SEntMan.GetComponent<TransformComponent>(item).MapUid, Is.EqualTo(planet.Map), "The item stays on the planet.");
+        });
+    }
+
     /// <summary>The real village, raised on a planet, puts an encounter in its cellars and keeps one on the ground.</summary>
     [Test]
     public async Task TheVillagesCellarHasItsEncounter()
@@ -1059,6 +1117,23 @@ public sealed class CFVillageStoreyTest : GameTest
             Assert.That(open, Is.Not.Null, "There is open air near the village.");
             Put(open!.Value);
             Assert.That(helm.Blocked(ship, first), Is.False, "Over open yard the ship can rise.");
+        });
+    }
+
+    /// <summary>Under a village is earth: no airship may sink from the planet into its basement level.</summary>
+    [Test]
+    public async Task NoShipSinksIntoTheEarth()
+    {
+        var planet = await BuildVillage(site: CellarVillage, mustRaise: false);
+
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var basement = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels[-1];
+            maps.CreateMap(out var mapId);
+            Assert.That(SEntMan.System<MapLoaderSystem>().TryLoadGrid(mapId, Ship, out var loaded), $"{Ship} loads.");
+            Assert.That(SEntMan.System<CFAirshipHelmSystem>().Blocked(loaded!.Value, basement),
+                "A ship cannot go down into the earth under a village, where the earth would grow through it.");
         });
     }
 

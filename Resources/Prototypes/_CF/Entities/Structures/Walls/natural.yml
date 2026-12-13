@@ -142,6 +142,27 @@
       graph: CFWallDirt
       node: WallDirt
 
+# The earth round a village's basements (the CFBasementEarthFill biome): the earth wall's look, and nothing breaks it.
+# No Damageable, so no Strike or spell gives it Hit Points, not workable with a pick, and CFIndestructible keeps
+# CFObjectBreakSystem off it.
+- type: entity
+  id: CFWallDirtIndestructible
+  name: packed earth
+  parent: CFBaseWall
+  suffix: Indestructible
+  description: Earth packed so hard by the weight above that no tool bites into it.
+  components:
+    - type: Sprite
+      sprite: _CP14/Structures/Walls/Natural/dirt_wall.rsi
+    - type: Icon
+      sprite: _CP14/Structures/Walls/Natural/dirt_wall.rsi
+    - type: IconSmooth
+      states:
+        - !type:CornerSpriteSmoothing
+          mask: [CFWall]
+          base: wall
+    - type: CFIndestructible
+
 - type: entity
   id: CFWallLeaf
   parent:

@@ -31,6 +31,10 @@ public sealed partial class CFCombatBridgeSystem : EntitySystem
         isObject = false;
         combatant = default!;
 
+        // Unbreakable: nothing gives it Hit Points to lose.
+        if (HasComp<CFIndestructibleComponent>(target))
+            return false;
+
         // Already has CF combat stats (player, training dummy, previously struck target).
         if (TryComp(target, out CFCombatantComponent? existing))
         {
