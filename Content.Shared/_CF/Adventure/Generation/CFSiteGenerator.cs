@@ -589,6 +589,14 @@ public sealed partial class CFBuildingType
     [DataField]
     public int SmallestRoom = 3;
 
+    /// <summary>
+    /// Whether the ground floor's back rooms are drawn at random from <see cref="Rooms"/> (the front room stays the
+    /// first), each from the kinds left that suit its size best: the biggest <c>minSize</c> that still fits it. Off,
+    /// they are taken in order, a kind too big for its room passed over for the next that fits.
+    /// </summary>
+    [DataField]
+    public bool MixBackRooms;
+
     /// <summary>The room kind its basement is furnished as, such as a cellar or a crypt.</summary>
     [DataField]
     public ProtoId<CFSiteRoomPrototype>? Basement;

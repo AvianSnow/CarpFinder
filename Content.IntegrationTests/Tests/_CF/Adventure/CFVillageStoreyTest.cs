@@ -602,6 +602,52 @@ public sealed class CFVillageStoreyTest : GameTest
         });
     }
 
+    /// <summary>
+    /// Over the real village's seeds, every kind the House lists is given to some procedural house, and some house room
+    /// is furnished from one of the catalog's room layouts.
+    /// </summary>
+    [Test]
+    public async Task EveryHouseRoomKindAppearsAndSomeAreLaidOut()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var gen = (CFHousesGenerator) SProtoMan.Index(Houses).Generator;
+            var kinds = gen.Buildings.SelectMany(b => b.Rooms)
+                .Concat(gen.UpperRooms)
+                .Distinct()
+                .ToDictionary(id => id.Id, id => SProtoMan.Index(id));
+            var legends = kinds.Values.Where(k => k.Layouts.Count > 0).Select(k => k.LayoutLegend).Distinct()
+                .ToDictionary(id => id.Id, id => SProtoMan.Index(id));
+            var house = gen.Buildings.Single(b => b.Name == "House");
+            var seen = new Dictionary<string, int>();
+            var laidOut = new Dictionary<string, int>();
+            var noPrefabs = new Dictionary<string, IReadOnlyList<Vector2i>>();
+            for (var seed = 0; seed < 20; seed++)
+            {
+                var shape = new CFSiteShape();
+                CFHouseShaper.Shape(gen, kinds, noPrefabs, seed, Vector2i.Zero, shape, legends: legends);
+                var fronts = shape.Rooms.Where(r => r.Kind == house.Rooms[0].Id).Select(r => r.Bounds).ToList();
+                foreach (var room in shape.Rooms.Where(r => r.Kind != null
+                             && (r.Kind == house.Rooms[0].Id || fronts.Any(f => Behind(f, r.Bounds)))))
+                {
+                    seen[room.Kind!] = seen.GetValueOrDefault(room.Kind!) + 1;
+                    if (room.LaidOut)
+                        laidOut[room.Kind!] = laidOut.GetValueOrDefault(room.Kind!) + 1;
+                }
+            }
+
+            var counts = string.Join(", ", seen.Select(kv => $"{kv.Key} {kv.Value}"));
+            Assert.Multiple(() =>
+            {
+                foreach (var id in house.Rooms)
+                    Assert.That(seen.ContainsKey(id.Id), $"Some house has a {id.Id}: {counts}.");
+            });
+
+            Assert.That(laidOut, Is.Not.Empty, $"Some house room is laid out from the catalog: {counts}.");
+            TestContext.Out.WriteLine($"Rooms: {counts}. Laid out: {string.Join(", ", laidOut.Select(kv => $"{kv.Key} {kv.Value}"))}.");
+        });
+    }
+
     /// <summary>Whether <paramref name="room"/> lies behind <paramref name="front"/>, one wall away and within its span.</summary>
     private static bool Behind(Box2i front, Box2i room)
     {

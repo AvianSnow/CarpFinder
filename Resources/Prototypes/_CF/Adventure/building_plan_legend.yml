@@ -41,3 +41,20 @@
   - CFWallmountPaintingSkull
   - CFWallmountPaintingCandle
   - CFWallmountPaintingSaint
+
+# A kitchen room layout's (siteRoom Kitchen, layoutLegend): its counters (T) are the cooking table the kitchen's items
+# set out, so a laid-out kitchen is still one to cook in.
+- type: buildingPlanLegend
+  id: Kitchen
+  furniture:
+    B: [ CFWoodenBed ]
+    T: [ CFWorkbenchCooking ]
+    C: [ CFChairWooden, CFStoolWooden ]
+    S: [ CFBookshelfWoodenFilled, CFBookshelfWooden, CFWoodenCabinet, CFWoodenCloset ]
+    H: [ CFFurnace ]
+    "~": [ CFBarrelWater ]
+    "*": [ CFCandelabraIgnited ]
+  painting:
+  - CFWallmountPaintingCandle
+  - CFWallmountPaintingWoman
+  - CFWallmountPaintingSaint

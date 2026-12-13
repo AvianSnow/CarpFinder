@@ -2251,7 +2251,6 @@ public sealed class CFHouseShaperTest
     public void ALayoutIsUsedWhereItFits()
     {
         var east = new Vector2i(1, 0);
-        var west = new Vector2i(-1, 0);
 
         // Three across and five deep, its back wall to the east: the drawing's top row runs down the east side.
         var (shape, room) = LoneRoom(new Box2i(0, 0, 3, 5), east);
@@ -2261,13 +2260,14 @@ public sealed class CFHouseShaperTest
         Assert.Multiple(() =>
         {
             Assert.That(shape.Entities.Where(e => e.Id == LayoutBed).Select(e => (e.Tile, e.Rotation)),
-                Is.EquivalentTo(new[] { (new Vector2i(2, 3), CFRoomDresser.Turn(CFRoomFacing.Out, east)) }), "The bed is on the back wall.");
+                Is.EquivalentTo(new[] { (new Vector2i(2, 3), Angle.Zero) }), "The bed is on the back wall, unturned (one direction).");
             Assert.That(shape.Entities.Where(e => e.Id == Shelf).Select(e => (e.Tile, e.Rotation)),
                 Is.EquivalentTo(new[] { (new Vector2i(2, 1), CFRoomDresser.Turn(CFRoomFacing.Out, east)) }), "The shelf is on the back wall.");
             Assert.That(shape.Entities.Where(e => e.Id == Table).Select(e => (e.Tile, e.Rotation)),
-                Is.EquivalentTo(new[] { (new Vector2i(0, 2), CFRoomDresser.Turn(CFRoomFacing.Out, west)) }), "The table is by the front.");
+                Is.EquivalentTo(new[] { (new Vector2i(0, 2), Angle.Zero) }), "The table is by the front, unturned.");
             Assert.That(shape.Entities.Where(e => e.Id == Chair).Select(e => (e.Tile, e.Rotation)),
-                Is.EquivalentTo(new[] { (new Vector2i(0, 1), CFSiteTiles.Facing(new Vector2i(0, 1))) }), "The chair faces its table.");
+                Is.EquivalentTo(new[] { (new Vector2i(0, 1), CFSiteTiles.Facing(new Vector2i(0, -1))) }),
+                "The chair faces its table, north of it: a thing turned Facing(d) faces -d, as a beside chair is.");
             Assert.That(shape.Entities.Where(e => e.Id == Bed), Is.Empty, "The kind's items are not set out.");
             Assert.That(shape.Entities.Count(e => e.Id == Painting), Is.EqualTo(1), "The painting still hangs.");
         });
