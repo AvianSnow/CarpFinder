@@ -3,12 +3,14 @@ using Content.Server.CF.ZLevels.Core;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.CF.Adventure;
+using Content.Shared.Physics;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
@@ -37,6 +39,8 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ShuttleConsoleSystem _consoles = default!;
     [Dependency] private CFZLevelsSystem _levels = default!;
+    [Dependency] private ShuttleSystem _shuttles = default!;
+    [Dependency] private CFPlanetSystem _planets = default!;
 
     public override void Initialize()
     {
@@ -234,11 +238,32 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
             return false;
 
         Halt(ship);
+        SetDown(ship);
 
         // Those aboard kept their parent, the ship, so nothing told them they changed level.
         _levels.ResyncChildren(ship);
         _consoles.RefreshShuttleConsoles(ship);
         return true;
+    }
+
+    /// <summary>
+    /// Sets the ship down on a planet's ground, or lets it fly anywhere else, as stock does at the end of a jump
+    /// (<c>ShuttleSystem</c>'s FTL arrival): a planet's ground is the map's own grid, and a ship on it is a static
+    /// body that cannot be steered. Without this a ship that jumped to a planet stayed static on every level it rose
+    /// to, and one that sank onto the ground stayed free to fly through it. On the ground the biome is kept from
+    /// growing trees and rocks inside the hull.
+    /// </summary>
+    private void SetDown(EntityUid ship)
+    {
+        if (Transform(ship).MapUid is { } map && HasComp<MapGridComponent>(map))
+        {
+            _shuttles.Disable(ship);
+            _planets.ReserveUnder(ship, map);
+        }
+        else
+        {
+            _shuttles.Enable(ship);
+        }
     }
 
     /// <summary>A climb that is cut short, by deleting the component or the ship, still gives the helm back.</summary>
@@ -319,6 +344,12 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         if (near.Count == 0)
             return false;
 
+        // A planet's ground is the map's own grid, and a ship sinks onto it as it lands after a jump: only what
+        // stands on it (a wall, a tree, a rock) is in the way.
+        var ground = HasComp<BiomeComponent>(targetMap) && HasComp<MapGridComponent>(targetMap)
+            ? targetMap
+            : (EntityUid?) null;
+
         foreach (var tile in _maps.GetAllTiles(ship, ship.Comp))
         {
             var world = _maps.GridTileToWorldPos(ship, ship.Comp, tile.GridIndices);
@@ -329,8 +360,27 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
                     continue;
 
                 var there = _maps.WorldToTile(other, other.Comp, world);
-                if (!_maps.GetTileRef(other, other.Comp, there).Tile.IsEmpty)
+                if (_maps.GetTileRef(other, other.Comp, there).Tile.IsEmpty)
+                    continue;
+
+                if (other.Owner != ground || Obstructed(other, there))
                     return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether something hard is anchored on the tile, which a landing ship would come down on.</summary>
+    private bool Obstructed(Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        var anchored = _maps.GetAnchoredEntities(grid, grid.Comp, tile);
+        while (anchored.MoveNext(out var uid))
+        {
+            if (TryComp(uid, out PhysicsComponent? body) && body.CanCollide && body.Hard &&
+                (body.CollisionLayer & (int) CollisionGroup.Impassable) != 0)
+            {
+                return true;
             }
         }
 
