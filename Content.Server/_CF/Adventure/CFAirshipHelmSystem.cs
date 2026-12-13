@@ -3,6 +3,7 @@ using Content.Server.CF.ZLevels.Core;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.CF.Adventure;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -292,6 +293,10 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     public bool Blocked(Entity<MapGridComponent> ship, EntityUid targetMap)
     {
         if (!TryComp(targetMap, out MapComponent? mapComp))
+            return true;
+
+        // Under a village is earth that grows wherever a player is near, through a ship's own floor as well.
+        if (TryComp(targetMap, out BiomeComponent? earth) && earth.Template == CFAdventureSiteSystem.BasementEarth)
             return true;
 
         var bounds = _transform.GetWorldMatrix(ship).TransformBox(ship.Comp.LocalAABB);

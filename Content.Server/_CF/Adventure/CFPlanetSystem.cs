@@ -5,6 +5,7 @@ using Content.Server.CF.Outdoors;
 using Content.Server.CF.ZLevels.Core;
 using Content.Server.Parallax;
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.ZLevels;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Maps;
@@ -294,6 +295,11 @@ public sealed partial class CFPlanetSystem : EntitySystem
 
             _maps.SetTiles(map, grid, holes.Select(hole => (hole, Tile.Empty)).ToList());
             cleared.ExceptWith(holes);
+
+            // Dug on purpose: on a planet these are the only empty tiles a body falls through.
+            var dug = EnsureComp<CFZLevelDugHolesComponent>(map);
+            dug.Holes.UnionWith(holes);
+            Dirty(map, dug);
         }
 
         var ownDecals = built.Decorated

@@ -67,3 +67,19 @@
     - CFWallStoneCopperOre
     - CFWallStoneIronOre
     - CFWallStoneGoldOre
+
+# The ground of a village's basement level: dirt floor under unbreakable earth on every tile, as CP14's
+# CP14CavesIndestructibleFill. The cellars, crypts and tunnels are reserved and dug out of it
+# (CFAdventureSiteSystem.BuildLevels). It only spawns near players on that level.
+- type: biomeTemplate
+  id: CFBasementEarthFill
+  layers:
+  - !type:BiomeTileLayer
+    threshold: -1.0
+    tile: CFFloorDirt
+  - !type:BiomeEntityLayer
+    threshold: -1
+    allowedTiles:
+    - CFFloorDirt
+    entities:
+    - CFWallDirtIndestructible

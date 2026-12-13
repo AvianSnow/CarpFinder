@@ -44,8 +44,11 @@ public abstract partial class CFSharedZLevelsSystem : EntitySystem
     [Dependency] private EntityQuery<CFZMapNetworkComponent> _zNetworkQuery = default!;
     [Dependency] private EntityQuery<CFZLevelHighGroundComponent> _zHighGroundQuery = default!;
 
-    // CarpFinder: a planet's ground, whose empty tiles drop nothing into a level below with no floor there.
+    // CarpFinder: a planet's ground, whose empty tiles drop nothing into the level below unless dug on purpose.
     [Dependency] private EntityQuery<BiomeComponent> _biomeQuery = default!;
+
+    // CarpFinder: the holes a site dug through a planet's ground on purpose, the only empty tiles there that are a way down.
+    [Dependency] private EntityQuery<CFZLevelDugHolesComponent> _dugHolesQuery = default!;
 
     /// <summary>
     /// CarpFinder: whether this side steps the body's vertical physics. The server steps every body; the client only

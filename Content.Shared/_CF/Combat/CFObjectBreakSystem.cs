@@ -16,6 +16,9 @@ public sealed partial class CFObjectBreakSystem : EntitySystem
 
     public void Break(EntityUid? user, EntityUid target)
     {
+        if (HasComp<CFIndestructibleComponent>(target))
+            return;
+
         var ev = new CFBreakObjectEvent(user);
         RaiseLocalEvent(target, ref ev);
         if (Gone(target))

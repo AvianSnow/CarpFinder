@@ -5,7 +5,13 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Adventure;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Adventure.Generation;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
+using Content.Shared.CF.Gathering;
 using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.CF.ZLevels.Void;
+using Content.Shared.Maps;
+using Content.Shared.Wall;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -29,6 +35,26 @@ public sealed class CFBasementHoleTest : GameTest
     // Defined in CFVillageStoreyTest's test prototypes.
     private static readonly ProtoId<CFAdventureSitePrototype> CellarVillage = "CFTestCellarVillage";
     private static readonly EntProtoId BasementStairs = "CFZLevelStairsStone";
+    private static readonly EntProtoId Earth = "CFWallDirtIndestructible";
+
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: entity
+  parent: MobHuman
+  id: CFBasementTestDigger
+  components:
+  - type: CFCombatant
+    thinkingTimer: 0
+    level: 5
+    armorClass: 12
+    maxHp: 50
+    currentHp: 50
+  - type: CFAbilityScore
+    abilityModifiers:
+      Strength: 40
+  - type: CFCombatOptions
+  - type: CFActionPool
+";
 
     [Test]
     public async Task TheHoleStaysOpenWhileAPlayerIsNear()
@@ -78,6 +104,152 @@ public sealed class CFBasementHoleTest : GameTest
         });
         await Pair.RunTicksSync(120);
         await Server.WaitAssertion(() => AssertOpen(planet.Map, hole, "after its chunk was unloaded and loaded again"));
+    }
+
+    /// <summary>
+    /// The basement level is dug out of earth that nothing breaks: beside a cellar's outer wall, where a player stands
+    /// near, lies earth floor under an indestructible earth wall, which Strikes, a pick, a spell and a forced break all
+    /// leave standing. There is no void on the level.
+    /// </summary>
+    [Test]
+    public async Task TheBasementSitsInUnbreakableEarth()
+    {
+        var planet = await BuildCellarVillage();
+        var (basement, wall, outside, digger) = await StandByACellarWall(planet);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<CFVoidComponent>(basement), Is.False, "There is no void round a basement.");
+            var earth = EarthAt(basement, outside);
+            Assert.That(earth, Is.Not.Null, $"An earth wall stands behind the cellar wall, at {outside}.");
+
+            var strikes = SEntMan.System<CFStrikeSystem>();
+            var pick = SEntMan.SpawnAtPosition("CFPick", SEntMan.GetComponent<TransformComponent>(digger).Coordinates);
+            Assert.That(SEntMan.System<CFWeaponSystem>().TryStats(pick, out var pickStats), "A pick has Strike stats.");
+            for (var i = 0; i < 20; i++)
+            {
+                strikes.PerformStrike(digger, earth!.Value, strikes.UnarmedStats(digger), digger, melee: true, countMap: false, fixedMap: 0);
+                strikes.PerformStrike(digger, earth.Value, pickStats, pick, melee: true, countMap: false, fixedMap: 0);
+                SEntMan.System<CFToolWorkSystem>().TryWork(digger, pick, earth.Value);
+                SEntMan.System<CFEffectSystem>().DealDamage(digger, earth.Value, 500, "Fire", critical: true);
+            }
+
+            SEntMan.System<CFObjectBreakSystem>().Break(digger, earth!.Value);
+            Assert.That(SEntMan.Deleted(earth.Value) || SEntMan.IsQueuedForDeletion(earth.Value), Is.False,
+                "Nothing breaks the earth wall.");
+            Assert.That(SEntMan.GetComponent<TransformComponent>(earth.Value).Anchored, "The earth wall stays where it is.");
+            Assert.That(SEntMan.HasComponent<CFIndestructibleComponent>(earth.Value), "The earth wall says it cannot be broken.");
+            Assert.That(SEntMan.Deleted(wall), Is.False, "The cellar wall beside it was not touched.");
+        });
+    }
+
+    /// <summary>A cellar wall that is broken shows earth behind it, never empty space.</summary>
+    [Test]
+    public async Task BrokenCellarWallsShowEarth()
+    {
+        var planet = await BuildCellarVillage();
+        var (basement, wall, outside, _) = await StandByACellarWall(planet);
+
+        await Server.WaitPost(() => SEntMan.DeleteEntity(wall));
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(EarthAt(basement, outside), Is.Not.Null, $"Earth stands behind the broken cellar wall, at {outside}.");
+            var maps = SEntMan.System<SharedMapSystem>();
+            var ground = SEntMan.GetComponent<MapGridComponent>(basement);
+            var tile = maps.GetTileRef(basement, ground, maps.TileIndicesFor(basement, ground,
+                new MapCoordinates(new Vector2(outside.X + 0.5f, outside.Y + 0.5f), SEntMan.GetComponent<TransformComponent>(basement).MapID)));
+            Assert.That(tile.Tile.IsEmpty, Is.False, "The ground behind it is earth, not empty.");
+            Assert.That(Server.ResolveDependency<ITileDefinitionManager>()[tile.Tile.TypeId].ID, Is.EqualTo("CFFloorDirt"), "The earth's floor is dirt.");
+        });
+    }
+
+    private async Task<CFPlanet> BuildCellarVillage()
+    {
+        Task<CFPlanet?> job = default!;
+        await Server.WaitPost(() =>
+            job = SEntMan.System<CFPlanetSystem>().Generate(SProtoMan.Index(Meadow), 2, 4, 1, CellarVillage));
+        for (var i = 0; i < 600 && !job.IsCompleted; i++)
+        {
+            await Pair.RunTicksSync(5);
+        }
+
+        Assert.That(job.IsCompleted, "The village finished building.");
+        var planet = await job;
+        Assert.That(planet, Is.Not.Null, "The village built.");
+        return planet!.Value;
+    }
+
+    /// <summary>
+    /// Finds a cellar's outer wall on the basement level, with the world tile just outside it where the cellar's grid
+    /// has no tile, and puts a player beside it so the level's ground loads there.
+    /// </summary>
+    private async Task<(EntityUid Basement, EntityUid Wall, Vector2i Outside, EntityUid Digger)> StandByACellarWall(CFPlanet planet)
+    {
+        EntityUid basement = default;
+        EntityUid wall = default;
+        Vector2i outside = default;
+        EntityUid digger = default;
+
+        await Server.WaitPost(() =>
+        {
+            basement = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels[-1];
+            var maps = SEntMan.System<SharedMapSystem>();
+            var xforms = SEntMan.System<SharedTransformSystem>();
+            var found = false;
+            var query = SEntMan.AllEntityQueryEnumerator<WallComponent, TransformComponent>();
+            while (!found && query.MoveNext(out var uid, out _, out var xform))
+            {
+                if (xform.MapUid != basement || xform.GridUid is not { } gridUid || gridUid == basement || !xform.Anchored)
+                    continue;
+
+                var grid = SEntMan.GetComponent<MapGridComponent>(gridUid);
+                var tile = maps.CoordinatesToTile(gridUid, grid, xform.Coordinates);
+                foreach (var step in CFSiteTiles.Cardinal)
+                {
+                    var next = tile + step;
+                    var inside = tile - step;
+                    if (!maps.GetTileRef(gridUid, grid, next).Tile.IsEmpty
+                        || maps.GetTileRef(gridUid, grid, inside).Tile.IsEmpty
+                        || maps.GetAnchoredEntities(gridUid, grid, inside).Any(e => SEntMan.HasComponent<WallComponent>(e)))
+                    {
+                        continue;
+                    }
+
+                    wall = uid;
+                    var world = maps.GridTileToWorldPos(gridUid, grid, next);
+                    outside = new Vector2i((int) MathF.Floor(world.X), (int) MathF.Floor(world.Y));
+                    digger = SEntMan.SpawnAtPosition("CFBasementTestDigger", maps.GridTileToLocal(gridUid, grid, inside));
+                    found = true;
+                    break;
+                }
+            }
+
+            Assert.That(found, "A cellar on the basement level has an outer wall with a room behind it.");
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, digger);
+        });
+
+        await Pair.RunTicksSync(60);
+        return (basement, wall, outside, digger);
+    }
+
+    /// <summary>The earth wall anchored at a world tile of the basement level, if any.</summary>
+    private EntityUid? EarthAt(EntityUid basement, Vector2i world)
+    {
+        if (!SEntMan.TryGetComponent(basement, out MapGridComponent ground))
+            return null;
+
+        var maps = SEntMan.System<SharedMapSystem>();
+        var mapId = SEntMan.GetComponent<TransformComponent>(basement).MapID;
+        var index = maps.TileIndicesFor(basement, ground, new MapCoordinates(new Vector2(world.X + 0.5f, world.Y + 0.5f), mapId));
+        foreach (var uid in maps.GetAnchoredEntities(basement, ground, index))
+        {
+            if (SEntMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == Earth.Id)
+                return uid;
+        }
+
+        return null;
     }
 
     private void AssertOpen(EntityUid map, Vector2i hole, string when)

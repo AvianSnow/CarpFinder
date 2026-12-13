@@ -1,8 +1,11 @@
 using System.Linq;
+using Content.Server.Parallax;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Adventure.Generation;
+using Content.Shared.CF.ZLevels.Void;
 using Content.Shared.Gravity;
 using Content.Shared.Light.Components;
+using Content.Shared.Parallax.Biomes;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -12,11 +15,15 @@ namespace Content.Server.CF.Adventure;
 /// <summary>
 /// The levels of a raised village other than the ground: one sky map per level, each holding one anchored grid at the
 /// origin, so its tiles line up with the ground grid's. Its storeys are above the ground, its basements below, roofed
-/// over and dark. Upstairs and basement encounters wait in their rooms.
+/// over and dark, dug out of unbreakable earth. Upstairs and basement encounters wait in their rooms.
 /// </summary>
 public sealed partial class CFAdventureSiteSystem
 {
     [Dependency] private CFAnchoredGridSystem _anchored = default!;
+    [Dependency] private BiomeSystem _biomes = default!;
+
+    /// <summary>The ground of a basement level: dirt floor under unbreakable earth, on every tile not dug out.</summary>
+    public static readonly ProtoId<BiomeTemplatePrototype> BasementEarth = "CFBasementEarthFill";
 
     /// <summary>
     /// The upper rooms an encounter can wait in, level by level from the lowest, each with the free floor tile nearest
@@ -99,6 +106,11 @@ public sealed partial class CFAdventureSiteSystem
             made[depth] = map;
             _outdoors.ApplySkyWorld(map);
             var underground = depth < 0;
+
+            // Under the ground there is earth, not sky: the map itself is the earth's grid, set up before the level's
+            // own grid exists, so the biome finds nothing on it to reserve.
+            if (underground)
+                FillWithEarth(map);
             if (groundLight != null && !underground)
             {
                 var light = EnsureComp<MapLightComponent>(map);
@@ -152,8 +164,12 @@ public sealed partial class CFAdventureSiteSystem
             grids[depth] = grid;
 
             // Under the ground it is dark: every tile and the wall round it roofed, so the sky's light stays out.
+            // The earth never grows where the level is dug.
             if (underground)
+            {
                 Roof(grid, shape.Levels[depth]);
+                DigOut(map, grid, shape.Levels[depth]);
+            }
         }
 
         var creatures = CreaturesFor(site);
@@ -179,6 +195,73 @@ public sealed partial class CFAdventureSiteSystem
         }
 
         return made;
+    }
+
+    /// <summary>
+    /// Makes a basement level's map the grid of its earth: a biome of dirt floor under an unbreakable earth wall on every
+    /// tile (<see cref="BasementEarth"/>), spawned only near players on the level, as a planet's ground is. No void.
+    /// The biome is on the map, not the level's grid, since stock only loads a biome's chunks round players whose map
+    /// has it, and only on a biome that is itself a grid.
+    /// </summary>
+    private void FillWithEarth(EntityUid map)
+    {
+        RemComp<CFVoidComponent>(map);
+        EnsureComp<MapGridComponent>(map);
+        var biome = Factory.GetComponent<BiomeComponent>();
+        _biomes.SetSeed(map, biome, 0, false);
+        _biomes.SetTemplate(map, biome, _prototypes.Index(BasementEarth), false);
+        AddComp(map, biome, true);
+        Dirty(map, biome);
+
+        var gravity = EnsureComp<GravityComponent>(map);
+        gravity.Inherent = true;
+        gravity.Enabled = true;
+        Dirty(map, gravity);
+    }
+
+    /// <summary>
+    /// Reserves in the earth every tile <paramref name="level"/> uses, so the biome never grows into a cellar, a crypt,
+    /// a tunnel, a wall, a stair's ring or a hole, and leaves each empty on the earth's grid: the level's own grid
+    /// holds them. Reserving fills an empty tile with the biome's floor, so each is emptied again, as a planet's holes are.
+    /// </summary>
+    private void DigOut(EntityUid map, Entity<MapGridComponent> grid, CFSiteShape level)
+    {
+        if (!TryComp(map, out MapGridComponent? earth))
+            return;
+
+        var dug = new HashSet<Vector2i>(level.Tiles.Keys);
+        dug.UnionWith(level.Floor);
+        dug.UnionWith(level.Walkable);
+        dug.UnionWith(level.Crossable);
+        dug.UnionWith(level.Holes);
+        dug.UnionWith(level.KeepClear);
+        foreach (var placement in level.Entities)
+        {
+            dug.Add(placement.Tile);
+        }
+
+        // Everything the level's grid was laid with, in world tiles: the grid is at the origin, but go by the world.
+        var world = new HashSet<Vector2i>();
+        foreach (var tile in dug)
+        {
+            world.Add(_maps.TileIndicesFor(map, earth, _maps.GridTileToLocal(grid, grid.Comp, tile)));
+        }
+
+        var tiles = _maps.GetAllTiles(grid, grid.Comp);
+        while (tiles.MoveNext(out var tileRef))
+        {
+            world.Add(_maps.TileIndicesFor(map, earth, _maps.GridTileToLocal(grid, grid.Comp, tileRef.Value.GridIndices)));
+        }
+
+        var scratch = new List<(Vector2i, Tile)>();
+        foreach (var tile in world)
+        {
+            scratch.Clear();
+            _biomes.ReserveTiles(map, new Box2(tile.X + 0.25f, tile.Y + 0.25f, tile.X + 0.75f, tile.Y + 0.75f), scratch,
+                mapGrid: earth);
+        }
+
+        _maps.SetTiles(map, earth, world.Select(tile => (tile, Tile.Empty)).ToList());
     }
 
     /// <summary>One encounter on a level other than the ground, made from <paramref name="pool"/>, with its treasure.</summary>

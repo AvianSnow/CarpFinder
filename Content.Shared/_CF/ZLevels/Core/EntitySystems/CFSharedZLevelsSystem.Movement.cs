@@ -137,6 +137,13 @@ public abstract partial class CFSharedZLevelsSystem
         {
             if (floor != 0) //Select map below
             {
+                // CarpFinder: a planet's ground (a map with a biome) empties tiles of its own wherever a chunk far from
+                // players is unloaded, and the earth round a village's basements lies under the whole planet. On such
+                // a map an empty tile is a way down only where the site dug a hole on purpose, over a basement's stair
+                // or ladder; anywhere else the body stands at this level's height, as on ground.
+                if (_biomeQuery.HasComp(checkingMap) && !IsDugHole(checkingMap, worldPos))
+                    return -(floor - 1);
+
                 // CarpFinder: with no level below, the body stands at this level's height. What happens over
                 // nothing is the void's business (CFVoidSystem), not a fall that is tried every tick.
                 if (!TryMapOffset((checkingMap.Owner, checkingMap.Comp), -floor, out var tempCheckingMap))
@@ -183,15 +190,20 @@ public abstract partial class CFSharedZLevelsSystem
                 return -floor; // tile ground has groundY == 0 -> -floor
         }
 
-        // CarpFinder: a planet's ground (a map with a biome) empties tiles of its own, wherever a chunk far from
-        // players is unloaded. Once a village links a basement level under the whole planet, every such tile would
-        // drop what stands on it into that level's void. On a planet, then, an empty tile is only a way down where the
-        // level below has floor or a stair right under it, as a basement's stair hole has; elsewhere the body stands
-        // at this level's height, as it did before there was a level below.
+        // CarpFinder: a hole dug through a planet's ground with nothing under it holds the body at this level's height.
         if (_biomeQuery.HasComp(xform.MapUid))
             return 0;
 
         return -maxFloors;
+    }
+
+    /// <summary>CarpFinder: whether a site dug the tile of <paramref name="map"/> at a point on purpose, as a way down.</summary>
+    private bool IsDugHole(EntityUid map, Vector2 worldPos)
+    {
+        if (!_dugHolesQuery.TryComp(map, out var dug) || dug.Holes.Count == 0 || !_gridQuery.TryComp(map, out var grid))
+            return false;
+
+        return dug.Holes.Contains(_map.WorldToTile(map, grid, worldPos));
     }
 
     /// <summary>The height of a piece of high ground (stairs, a ramp) at a point inside its tile, 0 to 1 each way.</summary>
