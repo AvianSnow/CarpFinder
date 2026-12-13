@@ -809,4 +809,68 @@ public sealed class CFPlanetBelowTest : GameTest
             Assert.That(SEntMan.GetComponent<TransformComponent>(climber).MapUid, Is.EqualTo(planet.Comp.SurfaceMap),
                 "The stair carries a walker up out of the cave."));
     }
+
+    [Test]
+    public async Task AVillageOnThePlanetHasItsStoreysAndCellars()
+    {
+        var (top, planet) = await MakePlanet(17, comp =>
+        {
+            comp.LoadMargin = 0;
+            comp.SiteChance = 1f;
+            comp.Sites.Add(new CFPlanetSiteChance { Site = "Houses" });
+            comp.Terrain.HillThreshold = 2f;
+            comp.Terrain.TreeChance = 0f;
+        });
+
+        var mapsBefore = new HashSet<EntityUid>();
+        await Server.WaitPost(() =>
+        {
+            var q = SEntMan.AllEntityQueryEnumerator<MapComponent>();
+            while (q.MoveNext(out var uid, out _))
+                mapsBefore.Add(uid);
+            Planets.Queue(planet, new Vector2(300.5f, 10.5f));
+        });
+        await Built(planet);
+
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            bool HasTiledGrid(EntityUid map, ICollection<EntityUid> except)
+            {
+                var q = SEntMan.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
+                while (q.MoveNext(out var uid, out var grid, out var xform))
+                {
+                    if (uid == map || xform.MapUid != map || except.Contains(uid))
+                        continue;
+
+                    var tiles = maps.GetAllTiles(uid, grid);
+                    if (tiles.MoveNext(out _))
+                        return true;
+                }
+
+                return false;
+            }
+
+            var newMaps = new List<string>();
+            var q2 = SEntMan.AllEntityQueryEnumerator<MapComponent>();
+            while (q2.MoveNext(out var uid, out _))
+            {
+                // A level would be a world with air of its own; stock keeps the hand-mapped rooms' atlas loaded on a
+                // bare map, which is not one.
+                if (!mapsBefore.Contains(uid) && !SEntMan.IsQueuedForDeletion(uid) &&
+                    SEntMan.HasComponent<Content.Shared.Atmos.Components.MapAtmosphereComponent>(uid))
+                {
+                    newMaps.Add(SEntMan.ToPrettyString(uid).ToString());
+                }
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(HasTiledGrid(Level(planet, planet.Comp.SurfaceDepth + 1), planet.Comp.LevelGrids),
+                    "A storey stands on the planet's first level up, beside the hills' grid.");
+                Assert.That(HasTiledGrid(planet.Comp.DeepMaps[0], new List<EntityUid>()), "A cellar is dug into the earth below.");
+                Assert.That(newMaps, Is.Empty, "The village made no level of its own.");
+            });
+        });
+    }
 }

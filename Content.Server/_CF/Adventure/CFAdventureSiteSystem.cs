@@ -165,7 +165,9 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     /// so a party walking in from that point gets inside. Without one, the entrance is anywhere and the wall is closed.
     /// Returns null if the layout came out too small; the caller then throws the map away.
     /// With <paramref name="upperLevels"/>, a village raises some buildings two or three storeys, each level above the
-    /// ground on a sky map of its own (<see cref="CFSiteLayout.LevelMaps"/>), which the caller links as z-levels.
+    /// ground on a sky map of its own (<see cref="CFSiteLayout.LevelMaps"/>), which the caller links as z-levels, or, with
+    /// <paramref name="levelMaps"/>, on grids on those maps of a world already linked (depth 1 the first storey, -1 a
+    /// basement): then <see cref="CFSiteLayout.LevelMaps"/> holds only the maps it had to make.
     /// </summary>
     public async Task<CFSiteLayout?> GenerateOn(
         CFAdventureSitePrototype site,
@@ -175,12 +177,14 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int partyLevel,
         int partySize,
         int seed,
-        bool upperLevels = false)
+        bool upperLevels = false,
+        IReadOnlyDictionary<int, EntityUid>? levelMaps = null)
     {
         if (site.Generator is CFMegaGenerator mega)
             return await GenerateMega(site, mega, grid, position, approach, partyLevel, partySize, seed, upperLevels);
 
-        var stage = await BuildStage(site, grid, position, approach, null, false, null, partyLevel, partySize, seed, upperLevels);
+        var stage = await BuildStage(site, grid, position, approach, null, false, null, partyLevel, partySize, seed, upperLevels,
+            levelMaps);
         return stage?.Layout;
     }
 
@@ -203,7 +207,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int partyLevel,
         int partySize,
         int seed,
-        bool upperLevels = false)
+        bool upperLevels = false,
+        IReadOnlyDictionary<int, EntityUid>? levelMaps = null)
     {
         var facing = axis ?? (approach is { } toward ? Cardinal(position - toward) : new Vector2i(0, 1));
         var (shape, stamps) = await Shape(site, grid, position, facing, approach, exit, seed, upperLevels);
@@ -293,7 +298,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
 
         var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, threats, way);
-        var upper = raised ? BuildLevels(site, grid, shape, upstairs, below, partyLevel, partySize) : null;
+        var upper = raised ? BuildLevels(site, grid, shape, upstairs, below, partyLevel, partySize, levelMaps) : null;
         var layout = new CFSiteLayout(entrance, deepest, bounds)
         {
             Exit = way,

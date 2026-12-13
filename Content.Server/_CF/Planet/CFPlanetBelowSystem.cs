@@ -142,6 +142,27 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
     }
 
     /// <summary>
+    /// The planet's own levels by depth from its surface, for a site's storeys and basements: 1 up to one for each level
+    /// grid above the surface, and -1 down to the deepest level of earth.
+    /// </summary>
+    public static Dictionary<int, EntityUid> WorldLevels(CFPlanetBelowComponent comp, IEntityManager entities)
+    {
+        var levels = new Dictionary<int, EntityUid>();
+        for (var i = 0; i < comp.LevelGrids.Count; i++)
+        {
+            if (entities.GetComponentOrNull<TransformComponent>(comp.LevelGrids[i])?.MapUid is { } map)
+                levels[i + 1] = map;
+        }
+
+        for (var i = 0; i < comp.DeepMaps.Count; i++)
+        {
+            levels[-1 - i] = comp.DeepMaps[i];
+        }
+
+        return levels;
+    }
+
+    /// <summary>
     /// How many levels above the surface get a grid for hills and trees: one for each tier and one for the crowns of
     /// trees on the highest, as far as there are levels under the station.
     /// </summary>
@@ -334,7 +355,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             job.Building = job.Descends
                 ? DescentLayout(BuildDescent((uid, comp), job.Region, job.Level, job.Seed, site, middle, job.HallKind, job.Floors))
                 : _sites.GenerateOn(site, surface, middle, comp.Centre, Math.Max(1, job.Level),
-                    CFEncounterRules.BaseParty, job.Seed);
+                    CFEncounterRules.BaseParty, job.Seed, upperLevels: true, levelMaps: WorldLevels(comp, EntityManager));
         }
 
         if (job.Building is { } building)
