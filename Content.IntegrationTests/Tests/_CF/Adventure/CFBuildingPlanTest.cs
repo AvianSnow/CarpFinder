@@ -305,8 +305,9 @@ public sealed class CFBuildingPlanPrototypeTest : GameTest
 
                     foreach (var stair in shape.Stairs)
                     {
+                        // A basement's stair or ladder is at depth -1, and climbs to the ground.
                         var lo = stair.Depth == 0 ? shape : shape.Levels[stair.Depth];
-                        var hi = shape.Levels[stair.Depth + 1];
+                        var hi = stair.Depth + 1 == 0 ? shape : shape.Levels[stair.Depth + 1];
                         Assert.That(hi.Walkable.Contains(stair.Tile + stair.Climb),
                             $"Seed {seed}: the stair at {stair.Tile} on depth {stair.Depth} arrives on floor.");
                         Assert.That(hi.Floor.Contains(stair.Tile), Is.False, $"Seed {seed}: the hole over {stair.Tile} is open.");
@@ -326,8 +327,9 @@ public sealed class CFBuildingPlanPrototypeTest : GameTest
 
                     foreach (var ladder in shape.Ladders)
                     {
+                        // A basement's stair or ladder is at depth -1, and climbs to the ground.
                         var lo = ladder.Depth == 0 ? shape : shape.Levels[ladder.Depth];
-                        var hi = shape.Levels[ladder.Depth + 1];
+                        var hi = ladder.Depth + 1 == 0 ? shape : shape.Levels[ladder.Depth + 1];
                         Assert.That(lo.Occupied.Contains(ladder.Tile + ladder.Facing),
                             $"Seed {seed}: the ladder at {ladder.Tile} has its wall.");
                         Assert.That(hi.Walkable.Contains(ladder.StepOff),

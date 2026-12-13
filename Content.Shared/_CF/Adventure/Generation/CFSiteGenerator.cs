@@ -582,6 +582,13 @@ public sealed partial class CFBuildingType
     [DataField]
     public float BasementChance;
 
+    /// <summary>
+    /// The narrowest room its procedural rooms are split down to, in tiles across. A building too small for all its
+    /// rooms at this size leaves the last ones out. A house takes 2, for its pantry, washroom and cramped bedroom.
+    /// </summary>
+    [DataField]
+    public int SmallestRoom = 3;
+
     /// <summary>The room kind its basement is furnished as, such as a cellar or a crypt.</summary>
     [DataField]
     public ProtoId<CFSiteRoomPrototype>? Basement;

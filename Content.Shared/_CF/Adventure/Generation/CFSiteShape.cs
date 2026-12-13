@@ -81,6 +81,12 @@ public sealed class CFSiteShape
     public readonly HashSet<Vector2i> KeepClear = new();
 
     /// <summary>
+    /// Wall tiles nothing can hang on, such as a bare frame: a torch or painting mounted there would find no wall and
+    /// fall away, so <see cref="CFRoomDresser"/> hangs nothing on them.
+    /// </summary>
+    public readonly HashSet<Vector2i> Bare = new();
+
+    /// <summary>
     /// Where a boss keeps its treasure, such as a lair's (<see cref="CFLairShaper"/>). It gets a severe encounter's
     /// treasure, on top of any encounters the site has.
     /// </summary>

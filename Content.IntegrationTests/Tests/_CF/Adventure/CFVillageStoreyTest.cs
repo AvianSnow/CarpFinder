@@ -534,6 +534,85 @@ public sealed class CFVillageStoreyTest : GameTest
     }
 
     /// <summary>
+    /// The real village's procedural houses are split into three rooms or more on average, its homes hang paintings on
+    /// walls and windows (never on a bare frame, which nothing can hang on), and every room layout is drawn in its
+    /// legend's letters, each row as long as the first.
+    /// </summary>
+    [Test]
+    public async Task RealHousesAreSplitSmallAndHangPaintings()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var gen = (CFHousesGenerator) SProtoMan.Index(Houses).Generator;
+            var kinds = gen.Buildings.SelectMany(b => b.Rooms)
+                .Concat(gen.UpperRooms)
+                .Concat(gen.Buildings.Where(b => b.Basement != null).Select(b => b.Basement!.Value))
+                .Distinct()
+                .ToDictionary(id => id.Id, id => SProtoMan.Index(id));
+            var legends = kinds.Values.Where(k => k.Layouts.Count > 0).Select(k => k.LayoutLegend).Distinct()
+                .ToDictionary(id => id.Id, id => SProtoMan.Index(id));
+            var house = gen.Buildings.Single(b => b.Name == "House");
+            var walls = gen.Materials.SelectMany(m => new[] { m.Wall, m.Window, m.BrokenWindow })
+                .Where(id => id != null).Select(id => id!.Value).ToHashSet();
+
+            Assert.Multiple(() =>
+            {
+                foreach (var kind in kinds.Values)
+                {
+                    foreach (var layout in kind.Layouts)
+                    {
+                        var legend = legends[kind.LayoutLegend.Id];
+                        Assert.That(layout.All(row => row.Length == layout[0].Length), $"{kind.ID}: every row of a layout is as long.");
+                        Assert.That(layout.SelectMany(row => row).All(c => c == '.' || legend.Furniture.ContainsKey(c)),
+                            $"{kind.ID}: a layout is drawn in its legend's letters.");
+                    }
+                }
+            });
+
+            var houses = 0;
+            var rooms = 0;
+            var paintings = 0;
+            var noPrefabs = new Dictionary<string, IReadOnlyList<Vector2i>>();
+            Assert.Multiple(() =>
+            {
+                for (var seed = 0; seed < 20; seed++)
+                {
+                    var shape = new CFSiteShape();
+                    CFHouseShaper.Shape(gen, kinds, noPrefabs, seed, Vector2i.Zero, shape, legends: legends);
+                    // A house's rooms: its front room, and those behind it, across its one dividing wall.
+                    var fronts = shape.Rooms.Where(r => r.Kind == house.Rooms[0].Id).Select(r => r.Bounds).ToList();
+                    houses += fronts.Count;
+                    rooms += fronts.Count + shape.Rooms.Count(r => r.Kind != house.Rooms[0].Id && fronts.Any(f => Behind(f, r.Bounds)));
+                    foreach (var painting in shape.Entities.Where(e => e.Id.Id.StartsWith("CFWallmountPainting")))
+                    {
+                        paintings++;
+                        var angle = painting.Rotation.ToWorldVec();
+                        var step = new Vector2i((int) MathF.Round(angle.X), (int) MathF.Round(angle.Y));
+                        var wall = painting.Tile - step;
+                        Assert.That(shape.Floor.Contains(painting.Tile), $"Seed {seed}: the painting at {painting.Tile} is in a room.");
+                        Assert.That(shape.Entities.Any(e => e.Tile == wall && walls.Contains(e.Id)),
+                            $"Seed {seed}: the painting at {painting.Tile} hangs on a wall or window at {wall}.");
+                    }
+                }
+            });
+
+            Assert.That(houses, Is.GreaterThan(20), "The villages have procedural houses.");
+            Assert.That(rooms / (double) houses, Is.GreaterThanOrEqualTo(3), $"{rooms} rooms in {houses} houses.");
+            Assert.That(paintings, Is.GreaterThan(0), "Some home hangs a painting.");
+        });
+    }
+
+    /// <summary>Whether <paramref name="room"/> lies behind <paramref name="front"/>, one wall away and within its span.</summary>
+    private static bool Behind(Box2i front, Box2i room)
+    {
+        var acrossX = room.Left >= front.Left && room.Right <= front.Right
+            && (room.Bottom == front.Top + 1 || room.Top == front.Bottom - 1);
+        var acrossY = room.Bottom >= front.Bottom && room.Top <= front.Top
+            && (room.Left == front.Right + 1 || room.Right == front.Left - 1);
+        return acrossX || acrossY;
+    }
+
+    /// <summary>
     /// The real village, raised, over many seeds and with hand-mapped buildings of every kind on offer: every tavern
     /// has its cellar and every temple its crypt. A raised tavern or temple takes no prefab, which has no basement; a
     /// flat village still does.

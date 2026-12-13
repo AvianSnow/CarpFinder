@@ -468,6 +468,11 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                     .Concat(plans.Values.SelectMany(entry => entry.Plan.RoomKinds.Values))
                     .Distinct()
                     .ToDictionary(id => id.Id, id => _prototypes.Index(id));
+                var legends = roomKinds.Values
+                    .Where(kind => kind.Layouts.Count > 0)
+                    .Select(kind => kind.LayoutLegend)
+                    .Distinct()
+                    .ToDictionary(id => id.Id, id => _prototypes.Index(id));
                 var buildings = new Dictionary<string, List<DungeonRoomPrototype>>();
                 foreach (var type in houses.Buildings)
                 {
@@ -478,7 +483,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 var sizes = buildings.ToDictionary(
                     kv => kv.Key,
                     kv => (IReadOnlyList<Vector2i>) kv.Value.Select(room => room.Size).ToList());
-                foreach (var stamp in CFHouseShaper.Shape(houses, roomKinds, sizes, seed, position, shape, raise: upperLevels, plans: plans))
+                foreach (var stamp in CFHouseShaper.Shape(houses, roomKinds, sizes, seed, position, shape, raise: upperLevels, plans: plans,
+                    legends: legends))
                 {
                     stamps.Add((buildings[stamp.Tag][stamp.Index], stamp.Footprint, stamp.Rotation));
                 }
