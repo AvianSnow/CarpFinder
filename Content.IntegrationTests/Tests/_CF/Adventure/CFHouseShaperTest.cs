@@ -2474,18 +2474,18 @@ public sealed class CFHouseShaperTest
             Assert.That(shape.Entities.Count(e => e.Id == Painting), Is.EqualTo(1), "The painting still hangs.");
         });
 
-        // The same kind in a room of another size takes its items.
-        var (other, otherRoom) = LoneRoom(new Box2i(0, 0, 4, 5), east);
+        // The same kind in a room too small for the drawing either way round takes its items.
+        var (other, otherRoom) = LoneRoom(new Box2i(0, 0, 3, 4), east);
         CFRoomDresser.Dress(other, otherRoom, LayoutKind(), new HashSet<Vector2i>(), new HashSet<Vector2i>(), new System.Random(1),
             legend: LayoutLegend());
-        Assert.That(other.Entities.Count(e => e.Id == Bed), Is.EqualTo(2), "A room of another size takes the items.");
-        Assert.That(other.Entities.Where(e => e.Id == Shelf || e.Id == LayoutBed), Is.Empty, "A room of another size is not laid out.");
+        Assert.That(other.Entities.Count(e => e.Id == Bed), Is.EqualTo(2), "A room too small for the drawing takes the items.");
+        Assert.That(other.Entities.Where(e => e.Id == Shelf || e.Id == LayoutBed), Is.Empty, "A room too small is not laid out.");
 
-        // And so does one where a piece would stand on a tile kept clear, such as a stair's ring.
+        // And so does one where too many pieces would stand on tiles kept clear, such as a stair's ring: two of four.
         var (kept, keptRoom) = LoneRoom(new Box2i(0, 0, 3, 5), east);
         CFRoomDresser.Dress(kept, keptRoom, LayoutKind(), new HashSet<Vector2i>(), new HashSet<Vector2i>(), new System.Random(1),
-            new HashSet<Vector2i> { new(2, 1) }, LayoutLegend());
-        Assert.That(kept.Entities.Where(e => e.Id == Shelf || e.Id == LayoutBed), Is.Empty, "A piece on a kept-clear tile drops the layout.");
+            new HashSet<Vector2i> { new(2, 1), new(2, 3) }, LayoutLegend());
+        Assert.That(kept.Entities.Where(e => e.Id == Shelf || e.Id == LayoutBed), Is.Empty, "Pieces on kept-clear tiles drop the layout.");
         Assert.That(kept.Entities.Count(e => e.Id == Bed), Is.EqualTo(2), "That room takes its items instead.");
 
         // The other way round, its back wall to the north: the top row runs along the north side, west to east.
@@ -2494,6 +2494,93 @@ public sealed class CFHouseShaperTest
             legend: LayoutLegend());
         Assert.That(north.Entities.Where(e => e.Id == LayoutBed).Select(e => e.Tile), Is.EquivalentTo(new[] { new Vector2i(1, 2) }));
         Assert.That(north.Entities.Where(e => e.Id == Table).Select(e => e.Tile), Is.EquivalentTo(new[] { new Vector2i(2, 0) }));
+    }
+
+    /// <summary>A kind with one three-by-three drawing (a bed and a shelf on the back wall, a table and its chair) and a bed as its item.</summary>
+    private static CFSiteRoomPrototype SmallBlockKind()
+    {
+        return new CFSiteRoomPrototype
+        {
+            Layouts = new List<List<string>> { new() { "B.S", "...", ".TC" } },
+            Items = new List<CFRoomItem>
+            {
+                new() { Spot = CFRoomSpot.Wall, Min = 1, Max = 1, Entities = new List<EntProtoId> { Bed } },
+            },
+        };
+    }
+
+    /// <summary>
+    /// A three-by-three block in a room five across and four deep lands every piece, against the back wall and centred
+    /// along it, and the rest of the room is plain floor.
+    /// </summary>
+    [Test]
+    public void ABlockFitsALargerRoom()
+    {
+        var north = new Vector2i(0, 1);
+        var (shape, room) = LoneRoom(new Box2i(0, 0, 5, 4), north);
+        CFRoomDresser.Dress(shape, room, SmallBlockKind(), new HashSet<Vector2i>(), new HashSet<Vector2i>(), new System.Random(1),
+            legend: LayoutLegend());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(room.LaidOut, "The room is laid out from the block.");
+            Assert.That(room.Layout, Is.EqualTo(0), "From its first drawing.");
+            Assert.That(shape.Entities.Select(e => (e.Tile, e.Id)), Is.EquivalentTo(new[]
+            {
+                (new Vector2i(1, 3), LayoutBed),
+                (new Vector2i(3, 3), Shelf),
+                (new Vector2i(2, 1), Table),
+                (new Vector2i(3, 1), Chair),
+            }), "Every piece lands, the top row on the back wall and the block centred; nothing else is set out.");
+            Assert.That(shape.Entities.Single(e => e.Id == Chair).Rotation, Is.EqualTo(CFSiteTiles.Facing(new Vector2i(1, 0))),
+                "The chair faces its table to its west.");
+        });
+    }
+
+    /// <summary>
+    /// A block that would lose half its pieces to tiles kept clear (a stair's ring) is not laid half: the room takes its
+    /// items. Losing one of four, three quarters still land, and the block is used.
+    /// </summary>
+    [Test]
+    public void ASparseBlockFallsBackToItems()
+    {
+        var kind = new CFSiteRoomPrototype
+        {
+            Layouts = new List<List<string>> { new() { "B.B", "...", "B.B" } },
+            Items = new List<CFRoomItem>
+            {
+                new() { Spot = CFRoomSpot.Wall, Min = 1, Max = 1, Entities = new List<EntProtoId> { Bed } },
+            },
+        };
+
+        var north = new Vector2i(0, 1);
+        var ring = new HashSet<Vector2i>();
+        for (var y = 0; y < 3; y++)
+        {
+            ring.Add(new Vector2i(0, y));
+            ring.Add(new Vector2i(1, y));
+        }
+
+        var (sparse, sparseRoom) = LoneRoom(new Box2i(0, 0, 3, 3), north);
+        CFRoomDresser.Dress(sparse, sparseRoom, kind, new HashSet<Vector2i>(), new HashSet<Vector2i>(), new System.Random(1),
+            ring, LayoutLegend());
+        Assert.Multiple(() =>
+        {
+            Assert.That(sparseRoom.LaidOut, Is.False, "Half the block cannot land, so it is not used.");
+            Assert.That(sparse.Entities.Where(e => e.Id == LayoutBed), Is.Empty, "No half-laid block.");
+            Assert.That(sparse.Entities.Count(e => e.Id == Bed), Is.EqualTo(1), "The room takes its items instead.");
+        });
+
+        var (most, mostRoom) = LoneRoom(new Box2i(0, 0, 3, 3), north);
+        CFRoomDresser.Dress(most, mostRoom, kind, new HashSet<Vector2i>(), new HashSet<Vector2i>(), new System.Random(1),
+            new HashSet<Vector2i> { new(0, 0) }, LayoutLegend());
+        Assert.Multiple(() =>
+        {
+            Assert.That(mostRoom.LaidOut, "Three of four pieces land, which is enough.");
+            Assert.That(most.Entities.Where(e => e.Id == LayoutBed).Select(e => e.Tile),
+                Is.EquivalentTo(new[] { new Vector2i(0, 2), new Vector2i(2, 2), new Vector2i(2, 0) }));
+            Assert.That(most.Entities.Where(e => e.Id == Bed), Is.Empty, "Its items are not set out.");
+        });
     }
 
     /// <summary>

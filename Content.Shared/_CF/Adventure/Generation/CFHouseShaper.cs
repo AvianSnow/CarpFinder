@@ -733,9 +733,16 @@ public static partial class CFHouseShaper
                 left.Add(kinds[i]);
             }
 
+            // Mixed, one back room may be as wide as a wide block (a five-by-three suite), the rest split as before.
+            if (mix && roomKinds != null && WideSlots(left, roomKinds, widths, u, backDepth, smallest, random) is { } wide)
+            {
+                widths = wide;
+                back = widths.Length;
+            }
+
             for (var i = 0; i < back; i++)
             {
-                var kind = BackKind(left, Math.Min(widths[i], backDepth), roomKinds, mix, random);
+                var kind = BackKind(left, widths[i], backDepth, roomKinds, mix, random);
                 building.Rooms.Add((Rect(a, frontDepth + 1, a + widths[i], v), kind));
                 var doorway = a + random.Next(widths[i]);
                 for (var k = a; k < a + widths[i]; k++)
@@ -776,22 +783,125 @@ public static partial class CFHouseShaper
     }
 
     /// <summary>
-    /// The kind of a back room whose shorter side is <paramref name="size"/>, taken out of <paramref name="left"/>.
-    /// Mixed, one at random of those that fit with the biggest <c>minSize</c>; else the first that fits. Where none
-    /// fits, or the kinds are not known, the first left.
+    /// The back rooms' widths with one of them as wide as the widest block of the kinds <paramref name="left"/> that is
+    /// wider than the usual split and fits <paramref name="depth"/> deep, when the rest of the row still holds another
+    /// room at least <paramref name="smallest"/> across, so a house keeps three rooms; half the time. Null otherwise.
+    /// </summary>
+    private static int[]? WideSlots(
+        List<ProtoId<CFSiteRoomPrototype>> left,
+        IReadOnlyDictionary<string, CFSiteRoomPrototype> roomKinds,
+        int[] widths,
+        int u,
+        int depth,
+        int smallest,
+        System.Random random)
+    {
+        var usual = widths.Max();
+        var wide = 0;
+        foreach (var id in left)
+        {
+            if (!roomKinds.TryGetValue(id.Id, out var kind))
+                continue;
+
+            foreach (var rows in kind.Layouts)
+            {
+                if (rows.Count == 0)
+                    continue;
+
+                var across = rows[0].Length;
+                if (across > usual && across <= u && rows.Count <= depth)
+                    wide = Math.Max(wide, across);
+            }
+        }
+
+        if (wide == 0)
+            return null;
+
+        var rest = u - wide - 1;
+        var others = rest >= smallest ? Math.Min(widths.Length - 1, (rest + 1) / (smallest + 1)) : 0;
+        if (others < 1 || random.Next(2) != 0)
+            return null;
+
+        var result = new int[others + 1];
+        var share = (rest - (others - 1)) / others;
+        var at = random.Next(2) == 0 ? 0 : others;
+        for (var i = 0; i <= others; i++)
+        {
+            if (i == at)
+            {
+                result[i] = wide;
+                continue;
+            }
+
+            result[i] = share;
+        }
+
+        // What is left over goes to the last of the narrow rooms.
+        var last = at == others ? others - 1 : others;
+        result[last] += rest - (others - 1) - share * others;
+        return result;
+    }
+
+    /// <summary>
+    /// The kind of a back room <paramref name="width"/> by <paramref name="depth"/>, taken out of <paramref name="left"/>.
+    /// Mixed, one at random of the kinds with the biggest layout that fits the room (so a five-wide room is a suite or a
+    /// hearth kitchen, and a small kind with a three-by-three block may take a three-by-three room); where no layout
+    /// fits, one at random of those with the biggest <c>minSize</c> that fits its shorter side. Not mixed, the first
+    /// that fits. Where none fits, or the kinds are not known, the first left.
     /// </summary>
     private static ProtoId<CFSiteRoomPrototype> BackKind(
         List<ProtoId<CFSiteRoomPrototype>> left,
-        int size,
+        int width,
+        int depth,
         IReadOnlyDictionary<string, CFSiteRoomPrototype>? roomKinds,
         bool mix,
         System.Random random)
     {
+        var size = Math.Min(width, depth);
         int MinSize(ProtoId<CFSiteRoomPrototype> id) =>
             roomKinds != null && roomKinds.TryGetValue(id.Id, out var kind) ? kind.MinSize : 0;
 
+        int BlockArea(ProtoId<CFSiteRoomPrototype> id)
+        {
+            if (roomKinds == null || !roomKinds.TryGetValue(id.Id, out var kind))
+                return 0;
+
+            var area = 0;
+            foreach (var rows in kind.Layouts)
+            {
+                if (rows.Count > 0 && CFRoomDresser.LayoutFits(rows[0].Length, rows.Count, width, depth))
+                    area = Math.Max(area, CFRoomDresser.LayoutArea(rows));
+            }
+
+            return area;
+        }
+
         var index = 0;
+        var biggest = 0;
+        var withBlock = new List<int>();
         if (mix)
+        {
+            for (var i = 0; i < left.Count; i++)
+            {
+                var area = BlockArea(left[i]);
+                if (area == 0 || area < biggest)
+                    continue;
+
+                if (area > biggest)
+                {
+                    biggest = area;
+                    withBlock.Clear();
+                }
+
+                withBlock.Add(i);
+            }
+        }
+
+        if (withBlock.Count > 0)
+        {
+            index = withBlock[random.Next(withBlock.Count)];
+        }
+        else if (mix)
         {
             var best = -1;
             var fitting = new List<int>();
