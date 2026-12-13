@@ -55,9 +55,9 @@ public static class CFExperienceAwards
     {
         return tier switch
         {
-            CFQuestTier.Minor => 10,
-            CFQuestTier.Major => 80,
-            _ => 30,
+            CFQuestTier.Minor => 100,
+            CFQuestTier.Major => 800,
+            _ => 300,
         };
     }
 
@@ -121,15 +121,15 @@ public static class CFExperienceAwards
 
         xp = relativeLevel switch
         {
-            -4 => 2,
-            -3 => 3,
-            -2 => 4,
-            -1 => 6,
-            0 => 8,
-            1 => 12,
-            2 => 16,
-            3 => 24,
-            4 => 32,
+            -4 => 20,
+            -3 => 30,
+            -2 => 40,
+            -1 => 60,
+            0 => 80,
+            1 => 120,
+            2 => 160,
+            3 => 240,
+            4 => 320,
             _ => 0,
         };
         return relativeLevel is >= MinRelative and <= MaxRelative;
