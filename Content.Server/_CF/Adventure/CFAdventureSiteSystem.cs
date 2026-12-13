@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.CF.Character;
 using Content.Server.CF.Outdoors;
+using Content.Server.CF.Quests;
 using Content.Server.Decals;
 using Content.Server.Procedural;
 using Content.Server.Spawners.Components;
@@ -74,6 +75,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private CFQuestBoardSystem _quests = default!;
     [Dependency] private DungeonSystem _dungeon = default!;
     [Dependency] private LinkedEntitySystem _links = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -1443,8 +1445,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     }
 
     /// <summary>
-    /// Fills a treasure crate with <paramref name="copper"/> worth: up to <see cref="MaxCrateItems"/> items the party
-    /// could use and the share can pay for, each an art object <see cref="CFAdventureSitePrototype.ArtPercent"/> of the
+    /// Fills a treasure crate with the items of quests taken since the last crate (<see cref="CFQuestBoardSystem.TakeSeeds"/>),
+    /// then <paramref name="copper"/> worth: up to <see cref="MaxCrateItems"/> items the party could use and the share can pay for, each an art object <see cref="CFAdventureSitePrototype.ArtPercent"/> of the
     /// time and otherwise from the loot, picked by their chance in the tables, then coins for the rest.
     /// </summary>
     public void FillCrate(EntityUid crate, int copper, int partyLevel, CFAdventureSitePrototype site)
@@ -1453,6 +1455,13 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         var art = Candidates(site.Art, partyLevel);
 
         var coordinates = Transform(crate).Coordinates;
+
+        // What a taken fetch quest wants lies in the next crate found, so it can be brought back.
+        foreach (var seed in _quests.TakeSeeds())
+        {
+            Stow(crate, SpawnAtPosition(seed, coordinates));
+        }
+
         var left = copper;
         for (var i = 0; i < MaxCrateItems; i++)
         {

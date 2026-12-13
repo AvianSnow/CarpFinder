@@ -1,7 +1,10 @@
 using System.Linq;
 using Content.Server.CF.Character;
 using Content.Server.CF.Shop;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.Factions;
+using Content.Shared.CF.Party;
 using Content.Shared.CF.Quests;
 using Content.Shared.CF.Shop;
 using Content.Shared.Hands.EntitySystems;
@@ -24,8 +27,9 @@ using Robust.Shared.Utility;
 namespace Content.Server.CF.Quests;
 
 /// <summary>
-/// Runs quest boards: posts quests, writes the paper for one a player takes, takes in what is handed over, and pays
-/// coins and XP when a quest is done. Built after stock's cargo bounty console.
+/// Runs quest boards: posts quests, writes the paper for one a player takes, takes in what is handed over, counts the
+/// kills of the taker's company, puts a taken quest's items in the next generated site's crate, and pays coins and XP
+/// when a quest is done. Built after stock's cargo bounty console.
 /// </summary>
 public sealed partial class CFQuestBoardSystem : EntitySystem
 {
@@ -44,6 +48,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFExperienceSystem _experience = default!;
     [Dependency] private CFCoinSystem _coins = default!;
+    [Dependency] private CFPartySystem _party = default!;
 
     /// <summary>The board sprite has paper for 0 to 4 open quests.</summary>
     private const int MaxPaperLevel = 4;
@@ -83,6 +88,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
 
         entry.Taker = null;
         entry.TakerName = null;
+        entry.Seeded = false;
         _popup.PopupEntity(Loc.GetString("cf-quest-abandoned", ("quest", QuestName(entry))), ent, args.Actor);
         UpdateUi(ent);
     }
@@ -221,12 +227,24 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         if (wanted.Whitelist != null && _whitelist.IsValid(wanted.Whitelist, item))
             return true;
 
-        if (wanted.Entities.Count == 0 || MetaData(item).EntityPrototype is not { } prototype)
+        return IsOneOf(item, wanted.Entities);
+    }
+
+    /// <summary>Whether <paramref name="creature"/> is one of those <paramref name="wanted"/> asks to be slain.</summary>
+    public bool Matches(CFQuestKill wanted, EntityUid creature)
+    {
+        return IsOneOf(creature, wanted.Entities);
+    }
+
+    /// <summary>Whether the entity's prototype is one of <paramref name="ids"/> or a child of one.</summary>
+    private bool IsOneOf(EntityUid uid, List<EntProtoId> ids)
+    {
+        if (ids.Count == 0 || MetaData(uid).EntityPrototype is not { } prototype)
             return false;
 
         foreach (var parent in _prototypes.EnumerateParents<EntityPrototype>(prototype, includeSelf: true))
         {
-            foreach (var id in wanted.Entities)
+            foreach (var id in ids)
             {
                 if (parent.ID == id.Id)
                     return true;
@@ -234,6 +252,98 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Counts a kill toward every taken quest the killer's company holds that wants it, once each. Finishing the last
+    /// of a quest pays it at once, to the killer's owner when that is a character, else to the taker.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnCreatureSlain(ref CFCreatureSlainEvent args)
+    {
+        var killer = _party.OwnerOf(args.Killer);
+        var query = EntityQueryEnumerator<CFQuestBoardComponent>();
+        var done = new List<(Entity<CFQuestBoardComponent> Board, CFQuestEntry Entry, CFQuestPrototype Quest)>();
+        while (query.MoveNext(out var uid, out var board))
+        {
+            var changed = false;
+            foreach (var entry in board.Quests)
+            {
+                if (entry.Taker == null || !MayWorkOn(killer, entry)
+                    || !_prototypes.TryIndex(entry.Quest, out var quest) || quest.Kills.Count == 0)
+                {
+                    continue;
+                }
+
+                Pad(entry, quest);
+                for (var i = 0; i < quest.Kills.Count; i++)
+                {
+                    var kill = quest.Kills[i];
+                    if (entry.Slain[i] >= kill.Amount || !Matches(kill, args.Target))
+                        continue;
+
+                    entry.Slain[i]++;
+                    changed = true;
+                    _popup.PopupEntity(Loc.GetString("cf-quest-slain",
+                            ("quest", Loc.GetString(quest.Name)),
+                            ("slain", entry.Slain[i]),
+                            ("amount", kill.Amount),
+                            ("what", Loc.GetString(kill.Name))),
+                        killer, killer);
+
+                    if (IsDone(quest, entry))
+                        done.Add(((uid, board), entry, quest));
+
+                    // One kill fills one line of a quest.
+                    break;
+                }
+            }
+
+            if (changed)
+                UpdateUi((uid, board));
+        }
+
+        foreach (var (board, entry, quest) in done)
+        {
+            var payee = HasComp<CFExperienceComponent>(killer) || entry.Taker is not { } taker || Deleted(taker)
+                ? killer
+                : taker;
+            Complete(board, payee, entry, quest);
+        }
+    }
+
+    /// <summary>
+    /// The items of every quest taken since it was last seeded, marking each seeded. A generated site's treasure
+    /// crate calls this and holds what it returns, so a fetch quest's plushie can be found.
+    /// </summary>
+    public List<EntProtoId> TakeSeeds()
+    {
+        var seeds = new List<EntProtoId>();
+        var query = EntityQueryEnumerator<CFQuestBoardComponent>();
+        while (query.MoveNext(out _, out var board))
+        {
+            foreach (var entry in board.Quests)
+            {
+                if (entry.Taker == null || entry.Seeded || !_prototypes.TryIndex(entry.Quest, out var quest))
+                    continue;
+
+                entry.Seeded = true;
+                Pad(entry, quest);
+                for (var i = 0; i < quest.Items.Count; i++)
+                {
+                    var item = quest.Items[i];
+                    if (!item.Seed || item.Entities.Count == 0)
+                        continue;
+
+                    for (var n = entry.Delivered[i]; n < item.Amount; n++)
+                    {
+                        seeds.Add(item.Entities[0]);
+                    }
+                }
+            }
+        }
+
+        return seeds;
     }
 
     /// <summary>The item itself, then whatever is in it.</summary>
@@ -260,12 +370,17 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         return count;
     }
 
-    /// <summary>One count per item, in case the quest's list grew after it was posted.</summary>
+    /// <summary>One count per item and kill, in case the quest's lists grew after it was posted.</summary>
     private static void Pad(CFQuestEntry entry, CFQuestPrototype quest)
     {
         while (entry.Delivered.Count < quest.Items.Count)
         {
             entry.Delivered.Add(0);
+        }
+
+        while (entry.Slain.Count < quest.Kills.Count)
+        {
+            entry.Slain.Add(0);
         }
     }
 
@@ -277,14 +392,22 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
                 return false;
         }
 
+        for (var i = 0; i < quest.Kills.Count; i++)
+        {
+            if (entry.Slain[i] < quest.Kills[i].Amount)
+                return false;
+        }
+
         return true;
     }
 
     private void Complete(Entity<CFQuestBoardComponent> ent, EntityUid user, CFQuestEntry entry, CFQuestPrototype quest)
     {
-        ent.Comp.Quests.Remove(entry);
+        if (!ent.Comp.Quests.Remove(entry))
+            return;
+
         _coins.Pay(user, quest.Reward);
-        _experience.AwardAccomplishment(user, quest.Xp);
+        _experience.AwardQuest(user, quest.Level, quest.Tier);
         _audio.PlayPvs(ent.Comp.CompleteSound, ent);
         _popup.PopupEntity(Loc.GetString("cf-quest-complete",
                 ("quest", Loc.GetString(quest.Name)),
@@ -332,19 +455,39 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         msg.PushNewline();
         msg.AddText(Loc.GetString(quest.Description));
         msg.PushNewline();
-        msg.PushNewline();
-        msg.AddMarkupOrThrow($"[bold]{FormattedMessage.EscapeText(Loc.GetString("cf-quest-paper-bring"))}[/bold]");
-        msg.PushNewline();
-        foreach (var item in quest.Items)
+        if (quest.Items.Count > 0)
         {
-            msg.AddText(Loc.GetString("cf-quest-paper-item", ("amount", item.Amount), ("item", Loc.GetString(item.Name))));
             msg.PushNewline();
+            msg.AddMarkupOrThrow($"[bold]{FormattedMessage.EscapeText(Loc.GetString("cf-quest-paper-bring"))}[/bold]");
+            msg.PushNewline();
+            foreach (var item in quest.Items)
+            {
+                msg.AddText(Loc.GetString("cf-quest-paper-item", ("amount", item.Amount), ("item", Loc.GetString(item.Name))));
+                msg.PushNewline();
+            }
+        }
+
+        if (quest.Kills.Count > 0)
+        {
+            msg.PushNewline();
+            msg.AddMarkupOrThrow($"[bold]{FormattedMessage.EscapeText(Loc.GetString("cf-quest-paper-slay"))}[/bold]");
+            msg.PushNewline();
+            foreach (var kill in quest.Kills)
+            {
+                msg.AddText(Loc.GetString("cf-quest-paper-item", ("amount", kill.Amount), ("item", Loc.GetString(kill.Name))));
+                msg.PushNewline();
+            }
         }
 
         msg.PushNewline();
+        // The XP for the taker's level as the paper is printed; a party of more than four nearby shares less.
+        var mine = entry.Taker is { } taker ? CompOrNull<CFCombatantComponent>(taker)?.Level ?? 1 : 1;
         msg.AddText(Loc.GetString("cf-quest-paper-reward",
             ("reward", CFCoins.FormatPrice(quest.Reward)),
-            ("xp", quest.Xp)));
+            ("xp", CFExperienceAwards.QuestXp(quest.Tier, quest.Level - mine)),
+            ("mine", mine),
+            ("tier", Loc.GetString(CFQuestText.TierKey(quest.Tier))),
+            ("level", quest.Level)));
         msg.PushNewline();
         msg.AddText(Loc.GetString("cf-quest-paper-taker", ("name", entry.TakerName ?? string.Empty)));
         return msg.ToMarkup();
@@ -372,11 +515,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
                 Quest = pick,
             };
 
-            for (var i = 0; i < quest.Items.Count; i++)
-            {
-                entry.Delivered.Add(0);
-            }
-
+            Pad(entry, quest);
             ent.Comp.Quests.Add(entry);
         }
 
@@ -415,7 +554,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
                 open++;
 
             rows.Add(new CFQuestRow(entry.Id, entry.Quest, GetNetEntity(entry.Taker), entry.TakerName,
-                entry.Delivered.ToArray()));
+                entry.Delivered.ToArray(), entry.Slain.ToArray()));
         }
 
         // One paper pinned on the board for each quest nobody has taken.

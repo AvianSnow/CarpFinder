@@ -1,17 +1,27 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
+using Content.Client.CF.Quests;
+using Content.Server.CF.Adventure;
 using Content.Server.CF.Quests;
 using Content.Server.CF.Shop;
+using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Party;
 using Content.Shared.CF.Quests;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Paper;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
+using Robust.Shared.Containers;
+using Robust.Shared.IoC;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests.CF.Quests;
 
@@ -40,17 +50,63 @@ public sealed class CFQuestBoardTest : GameTest
 
 - type: quest
   id: QuestTestBarsAndLogs
-  name: cf-quest-iron-bars
-  description: cf-quest-iron-bars-desc
-  xp: 30
+  name: cf-quest-lizard-plush
+  description: cf-quest-lizard-plush-desc
+  level: 1
+  tier: Moderate
   reward: 500
   items:
-  - name: cf-quest-item-iron-bars
+  - name: cf-quest-item-lizard-plush
     amount: 3
     entities: [ CFIronBar1 ]
-  - name: cf-quest-item-logs
+    seed: false
+  - name: cf-quest-item-rubber-duck
     amount: 2
     entities: [ CFWoodLog ]
+    seed: false
+
+- type: quest
+  id: QuestTestPlush
+  name: cf-quest-lizard-plush
+  description: cf-quest-lizard-plush-desc
+  level: 1
+  tier: Minor
+  reward: 150
+  items:
+  - name: cf-quest-item-lizard-plush
+    entities: [ PlushieLizard ]
+
+- type: quest
+  id: QuestTestRats
+  name: cf-quest-wolves
+  description: cf-quest-wolves-desc
+  level: 1
+  tier: Moderate
+  reward: 250
+  kills:
+  - name: cf-quest-kill-wolves
+    amount: 2
+    entities: [ CFQuestTestRat ]
+
+- type: entity
+  parent: CFMobGiantRat
+  id: CFQuestTestRat
+
+- type: entity
+  parent: CFQuestBoard
+  id: CFQuestTestPlushBoard
+  components:
+  - type: CFQuestBoard
+    posted: 1
+    pool: [ QuestTestPlush ]
+
+- type: entity
+  parent: CFQuestBoard
+  id: CFQuestTestKillBoard
+  components:
+  - type: CFQuestBoard
+    posted: 1
+    pool: [ QuestTestRats ]
 
 - type: entity
   parent: CFQuestBoard
@@ -100,7 +156,7 @@ public sealed class CFQuestBoardTest : GameTest
             var paper = SEntMan.System<SharedHandsSystem>().EnumerateHeld(mob)
                 .FirstOrDefault(SEntMan.HasComponent<PaperComponent>);
             Assert.That(paper, Is.Not.EqualTo(EntityUid.Invalid), "The taker is handed the quest's paper.");
-            Assert.That(SEntMan.GetComponent<PaperComponent>(paper).Content, Does.Contain("iron bars"));
+            Assert.That(SEntMan.GetComponent<PaperComponent>(paper).Content, Does.Contain("lizard plush"));
 
             Assert.That(Board.TryHandIn(board, mob, bars));
             Assert.That(SEntMan.GetComponent<StackComponent>(bars).Count, Is.EqualTo(2),
@@ -121,7 +177,8 @@ public sealed class CFQuestBoardTest : GameTest
             Assert.That(SEntMan.GetComponent<StorageComponent>(sack).Container.ContainedEntities, Is.Empty);
 
             Assert.That(Coins.Total(mob), Is.EqualTo(1500), "The quest paid 5 gp.");
-            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(mob).Xp, Is.EqualTo(30));
+            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(mob).Xp, Is.EqualTo(30),
+                "A moderate quest of the character's own level, done alone, is worth 30 XP.");
             Assert.That(board.Comp.Quests, Does.Not.Contain(entry));
             Assert.That(board.Comp.Quests, Has.Count.EqualTo(1), "A new quest is posted in its place.");
             Assert.That(board.Comp.Quests[0].Taker, Is.Null);
@@ -143,7 +200,18 @@ public sealed class CFQuestBoardTest : GameTest
                     if (quest.ID.Contains("Test"))
                         continue;
 
-                    Assert.That(quest.Items, Is.Not.Empty, quest.ID);
+                    Assert.That(quest.Items.Count + quest.Kills.Count, Is.Positive, $"{quest.ID} asks for nothing.");
+                    Assert.That(quest.Level, Is.InRange(-1, 25), quest.ID);
+                    foreach (var kill in quest.Kills)
+                    {
+                        Assert.That(kill.Amount, Is.Positive, quest.ID);
+                        Assert.That(kill.Entities, Is.Not.Empty, quest.ID);
+                        foreach (var id in kill.Entities)
+                        {
+                            Assert.That(Server.ProtoMan.HasIndex<EntityPrototype>(id.Id), $"{quest.ID} wants {id} slain, which does not exist.");
+                        }
+                    }
+
                     var worth = 0;
                     foreach (var item in quest.Items)
                     {
@@ -162,6 +230,236 @@ public sealed class CFQuestBoardTest : GameTest
                     Assert.That(quest.Reward, Is.GreaterThan(worth),
                         $"{quest.ID} pays {quest.Reward} cp for goods worth {worth} cp.");
                 }
+            });
+        });
+    }
+
+    /// <summary>
+    /// The exploit this closes: buying goods and handing them straight in. No quest may ask for anything the merchant
+    /// lists (every CF item, by <c>CFShopView.ScanItems</c>), a CF character's loadouts give, or a bench crafts, nor for a child of one.
+    /// </summary>
+    [Test]
+    public async Task NoQuestItemCanBeBoughtGivenOrCrafted()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var protos = Server.ProtoMan;
+            var factory = SEntMan.ComponentFactory;
+            var wanted = new Dictionary<string, string>();
+            foreach (var quest in protos.EnumeratePrototypes<CFQuestPrototype>())
+            {
+                if (quest.ID.Contains("Test"))
+                    continue;
+
+                foreach (var item in quest.Items)
+                {
+                    foreach (var id in item.Entities)
+                    {
+                        Assert.That(protos.HasIndex<EntityPrototype>(id.Id), $"{quest.ID} asks for {id}, which does not exist.");
+                        wanted[id.Id] = quest.ID;
+                    }
+                }
+            }
+
+            // Whether the prototype is a wanted item, or a child of one, which the board would also take.
+            string Wanted(string id)
+            {
+                if (!protos.TryIndex<EntityPrototype>(id, out var proto))
+                    return null;
+
+                foreach (var parent in protos.EnumerateParents<EntityPrototype>(proto, includeSelf: true))
+                {
+                    if (wanted.TryGetValue(parent.ID, out var quest))
+                        return quest;
+                }
+
+                return null;
+            }
+
+            Assert.Multiple(() =>
+            {
+                foreach (var proto in protos.EnumeratePrototypes<EntityPrototype>())
+                {
+                    if (proto.Abstract || !proto.ID.StartsWith("CF", StringComparison.Ordinal)
+                        || !proto.TryComp<Content.Shared.Item.ItemComponent>(out _, factory))
+                    {
+                        continue;
+                    }
+
+                    Assert.That(Wanted(proto.ID), Is.Null, $"The merchant sells {proto.ID}, which a quest wants.");
+                }
+
+                void CheckGear(Content.Shared.Roles.IEquipmentLoadout gear, string source)
+                {
+                    var ids = new List<string>();
+                    ids.AddRange(gear.Equipment.Values.Select(e => e.Id));
+                    ids.AddRange(gear.Inhand.Select(e => e.Id));
+                    ids.AddRange(gear.Storage.Values.SelectMany(l => l).Select(e => e.Id));
+                    foreach (var id in ids)
+                    {
+                        Assert.That(Wanted(id), Is.Null, $"{source} gives {id}, which a quest wants.");
+                    }
+                }
+
+                // Every CF job buys from this one role loadout (CFLoadouts.RoleFor). Stock's trinkets have plushies, but
+                // no CF character can reach them.
+                var role = protos.Index<Content.Shared.Preferences.Loadouts.RoleLoadoutPrototype>(Content.Shared.CF.Shop.CFLoadouts.Role);
+                var loadouts = role.Groups
+                    .SelectMany(g => protos.Index(g).Loadouts)
+                    .Select(l => protos.Index(l));
+                foreach (var loadout in loadouts)
+                {
+                    CheckGear(loadout, $"Loadout {loadout.ID}");
+                    if (loadout.StartingGear is { } gear && protos.TryIndex(gear, out var starting))
+                        CheckGear(starting, $"Loadout {loadout.ID}");
+                }
+
+                foreach (var recipe in protos.EnumeratePrototypes<Content.Shared.CF.Crafting.CFCraftingRecipePrototype>())
+                {
+                    Assert.That(Wanted(recipe.Result.Id), Is.Null, $"Recipe {recipe.ID} crafts {recipe.Result}, which a quest wants.");
+                }
+            });
+        });
+    }
+
+    /// <summary>
+    /// Taking a fetch quest puts its toy in the next generated crate, once. Giving it up and taking it again
+    /// seeds it again.
+    /// </summary>
+    [Test]
+    public async Task ATakenQuestsItemLiesInTheNextCrate()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            // Quests other tests left taken on a reused server are seeded and out of the way first.
+            Board.TakeSeeds();
+
+            var uid = SEntMan.SpawnAttachedTo("CFQuestTestPlushBoard", _map.Local(0, 0));
+            var board = new Entity<CFQuestBoardComponent>(uid, SEntMan.GetComponent<CFQuestBoardComponent>(uid));
+            var entry = board.Comp.Quests[0];
+            Assert.That(Board.TakeSeeds(), Is.Empty, "Nothing is seeded for a quest nobody took.");
+
+            var mob = Human();
+            Assert.That(Board.TryTake(board, mob, entry.Id));
+
+            var site = Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>("Cave"));
+            var crate = SEntMan.SpawnAttachedTo(site.LootCrate, _map.Local(2, 0));
+            SEntMan.System<CFAdventureSiteSystem>().FillCrate(crate, 0, 1, site);
+
+            var containers = SEntMan.System<SharedContainerSystem>();
+            var inCrate = containers.GetAllContainers(crate)
+                .SelectMany(c => c.ContainedEntities)
+                .Where(e => SEntMan.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == "PlushieLizard")
+                .ToList();
+            Assert.That(inCrate, Has.Count.EqualTo(1), "The crate holds the plush the quest wants.");
+            Assert.That(Board.Matches(Server.ProtoMan.Index(entry.Quest).Items[0], inCrate[0]));
+
+            Assert.That(Board.TakeSeeds(), Is.Empty, "A quest is seeded once.");
+
+            Board.TryHandIn(board, mob, inCrate[0]);
+            Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "The found plush finishes the quest.");
+            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(mob).Xp, Is.EqualTo(10),
+                "A minor quest of the character's level is 10 XP.");
+        });
+    }
+
+    /// <summary>
+    /// Kills by the taker and the taker's party count toward a kill quest, once each; a stranger's do not. The last
+    /// kill pays the killer and shares the quest's XP with the party.
+    /// </summary>
+    [Test]
+    public async Task KillsByTheCompanyCountAndTheLastPays()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var uid = SEntMan.SpawnAttachedTo("CFQuestTestKillBoard", _map.Local(0, 0));
+            var board = new Entity<CFQuestBoardComponent>(uid, SEntMan.GetComponent<CFQuestBoardComponent>(uid));
+            var entry = board.Comp.Quests[0];
+
+            var taker = Human();
+            var ally = Human();
+            var stranger = Human();
+            var party = SEntMan.System<CFPartySystem>();
+            party.Join(taker, "QuestTestKillers");
+            party.Join(ally, "QuestTestKillers");
+
+            Assert.That(Board.TryTake(board, taker, entry.Id));
+
+            void Kill(EntityUid killer)
+            {
+                var rat = SEntMan.SpawnAttachedTo("CFQuestTestRat", _map.Local(2, 0));
+                var level = SEntMan.GetComponent<CFCombatantComponent>(rat).Level;
+                var defeated = new CFCreatureDefeatedEvent(killer, level);
+                SEntMan.EventBus.RaiseLocalEvent(rat, ref defeated);
+            }
+
+            Kill(stranger);
+            Assert.That(entry.Slain, Is.EqualTo(new[] { 0 }), "A stranger's kill is not the company's.");
+
+            Kill(ally);
+            Assert.That(entry.Slain, Is.EqualTo(new[] { 1 }), "An ally's kill counts.");
+
+            var coins = Coins.Total(ally);
+            var xpBefore = SEntMan.GetComponent<CFExperienceComponent>(taker).Xp;
+            Kill(ally);
+            Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "The second kill finishes it.");
+            Assert.That(Coins.Total(ally), Is.EqualTo(coins + 250), "The killer is paid.");
+
+            var ratProto = Server.ProtoMan.Index(new EntProtoId("CFQuestTestRat"));
+            ratProto.TryComp<CFCombatantComponent>(out var ratCombat, SEntMan.ComponentFactory);
+            var creature = CFExperienceAwards.CreatureXp(ratCombat!.Level - 1);
+            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(taker).Xp - xpBefore, Is.EqualTo(creature + 30),
+                "The taker shares the rat's XP and the quest's 30.");
+            Assert.That(board.Comp.Quests, Has.Count.EqualTo(1), "A new quest is posted in its place.");
+        });
+    }
+
+    /// <summary>
+    /// The window filters by level, as the airship navigator does, with a choice for quests around the viewer's own
+    /// level, and shows each quest's XP for the viewer's level.
+    /// </summary>
+    [Test]
+    public async Task TheWindowFiltersByLevelAndShowsXpForTheViewer()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var window = new CFQuestBoardWindow { ViewerLevel = 2 };
+            CFQuestRow Row(int id, string quest) => new(id, new ProtoId<CFQuestPrototype>(quest), null, null, new int[1], new int[1]);
+            var state = new CFQuestBoardState(new List<CFQuestRow>
+            {
+                Row(1, "SlayTheHornedDragon"), // level 4, major
+                Row(2, "LostLizardPlush"), // level 1, minor
+                Row(3, "BeekeepersCharm"), // level 2, minor
+                Row(4, "SnakeCharmersSnake"), // level 3, moderate
+                Row(5, "TheGuildCarp"), // level 4, moderate
+            });
+            window.UpdateState(state);
+
+            Assert.That(window.Shown().Select(r => r.Id), Is.EqualTo(new[] { 2, 3, 4, 1, 5 }),
+                "All levels, low to high, then by name.");
+
+            window.SelectLevel(CFQuestBoardWindow.AroundMine);
+            Assert.That(window.Shown().Select(r => r.Id), Is.EquivalentTo(new[] { 2, 3, 4 }),
+                "Around level 2 is levels 1 to 3.");
+
+            window.SelectLevel(4);
+            Assert.That(window.Shown().Select(r => r.Id), Is.EquivalentTo(new[] { 1, 5 }));
+
+            window.SelectLevel(CFQuestBoardWindow.AllLevels);
+            window.SelectSort(1);
+            Assert.That(window.Shown().First().Id, Is.AnyOf(1, 5), "High to low starts at level 4.");
+
+            var protos = IoCManager.Resolve<IPrototypeManager>();
+            Assert.Multiple(() =>
+            {
+                Assert.That(window.XpFor(protos.Index(new ProtoId<CFQuestPrototype>("SlayTheHornedDragon"))), Is.EqualTo(160),
+                    "A major quest 2 levels above is twice 80.");
+                Assert.That(window.XpFor(protos.Index(new ProtoId<CFQuestPrototype>("BeekeepersCharm"))), Is.EqualTo(10),
+                    "A minor quest of the viewer's level is 10.");
+                Assert.That(window.XpFor(protos.Index(new ProtoId<CFQuestPrototype>("LostLizardPlush"))), Is.EqualTo(8),
+                    "A minor quest a level below is three quarters of 10, rounded.");
             });
         });
     }
