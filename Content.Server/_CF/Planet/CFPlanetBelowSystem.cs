@@ -1,3 +1,4 @@
+using Content.Shared.CF.Lighting;
 using System.Linq;
 using System.Numerics;
 using Content.Server.CF.Adventure;
@@ -201,7 +202,10 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         var light = EnsureComp<MapLightComponent>(map);
         light.AmbientLightColor = colour;
         Dirty(map, light);
-        EnsureComp<LightCycleComponent>(map);
+        // Moonlight at night, so the ground drawn below a ship or the castle is dim, not black.
+        var cycle = EnsureComp<LightCycleComponent>(map);
+        cycle.MinLightLevel = CFLightSystem.Moonlight;
+        Dirty(map, cycle);
         EnsureComp<SunShadowComponent>(map);
         EnsureComp<SunShadowCycleComponent>(map);
     }

@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
+using Content.Shared.CF.Lighting;
+using Content.Shared.Light.Components;
 using Content.Server.CF.Adventure;
 using Content.Server.CF.Planet;
 using Content.Server.CF.ZLevels.Core;
@@ -164,6 +166,26 @@ public sealed class CFPlanetBelowTest : GameTest
                     var anchored = maps.GetAnchoredEntities(surface, surfaceGrid, new Vector2i(x, y));
                     Assert.That(anchored.MoveNext(out _), Is.False, $"Tile {x}, {y} of the landing field is clear.");
                 }
+            }
+        });
+    }
+
+    /// <summary>
+    /// Night under the castle is moonlight: the sky levels and the ground keep a floor of light, so a level drawn below
+    /// is dim at night, not black, for eyes without darkvision.
+    /// </summary>
+    [Test]
+    public async Task NightOnThePlanetIsMoonlit()
+    {
+        var (_, planet) = await MakePlanet(11, comp => comp.LoadMargin = 0);
+        await Built(planet);
+
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var depth in new[] { -1, -4, planet.Comp.SurfaceDepth })
+            {
+                var cycle = SEntMan.GetComponent<LightCycleComponent>(Level(planet, depth));
+                Assert.That(cycle.MinLightLevel, Is.EqualTo(CFLightSystem.Moonlight), $"Depth {depth} has moonlight at night.");
             }
         });
     }
