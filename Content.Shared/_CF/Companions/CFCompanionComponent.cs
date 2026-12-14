@@ -1,4 +1,5 @@
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Companions;
 
@@ -34,6 +35,10 @@ public sealed partial class CFCompanionComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool Peaceful;
+
+    /// <summary>How far it chases, set by its master (<c>CFCompanionSystem.SetStance</c>).</summary>
+    [DataField, AutoNetworkedField]
+    public ProtoId<CFCompanionStancePrototype> Stance = "Defensive";
 
     /// <summary>The <c>cfPet</c> this ally was made from, which it levels by. Empty for a summon with no table.</summary>
     [DataField]

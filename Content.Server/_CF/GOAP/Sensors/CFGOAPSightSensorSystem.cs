@@ -30,6 +30,9 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     /// <summary>How close someone has to come before a creature sent against something turns to fight them.</summary>
     private const float SiegeEngageTiles = 2.5f;
 
+    /// <summary>A creature it gave up on is fought again once it comes this close to the companion's master, in tiles.</summary>
+    private const float GivenUpMasterTiles = 2f;
+
     /// <summary>The creature a companion's master pointed at beats any score tactics give, while it can be seen.</summary>
     private const float PointedScore = 1_000_000f;
 
@@ -46,6 +49,8 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     [Dependency] private CFGOAPTribeSystem _tribes = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
     [Dependency] private Content.Shared.CF.Combat.CFTauntSystem _taunts = default!;
+    [Dependency] private CFGOAPLairSensorSystem _lair = default!;
+    [Dependency] private Content.Server.CF.Companions.CFCompanionSystem _companions = default!;
 
     [SubscribeLocalEvent]
     private void OnSense(ref CFGOAPSenseEvent args)
@@ -110,7 +115,8 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     private bool TryGetFelt(EntityUid uid, out EntityUid felt)
     {
         felt = CompOrNull<CFGOAPSteeringComponent>(uid)?.Felt ?? default;
-        return felt.IsValid() && !TerminatingOrDeleted(felt) && !_tribes.AtPeaceWith(uid, felt);
+        return felt.IsValid() && !TerminatingOrDeleted(felt) && !_tribes.AtPeaceWith(uid, felt)
+               && !_lair.IsGivenUp(uid, felt);
     }
 
     /// <summary>A creature its tribe has made peace with is not hunted or looked for any more.</summary>
@@ -145,7 +151,18 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
 
             // A companion goes for real enemies by itself, and for anything else only when its master points at it.
             var pointedAt = companion != null && mob.Owner == companion.Target;
+
+            // A creature it gave up chasing is left alone for a while, unless it comes within reach or at its master,
+            // or its master sends it there again.
+            if (!pointedAt && _lair.IsGivenUp(uid, mob) && !InReach(uid, mob, here.Position)
+                && !NearMaster(companion, mob, GivenUpMasterTiles))
+                continue;
+
             if (companion != null && !pointedAt && _factions.GetAlliance(uid, mob) != CFAlliance.Opposition)
+                continue;
+
+            // A companion on guard only fights what comes close to its master or itself. An order is still an order.
+            if (companion != null && !pointedAt && !NearGuarded(uid, companion, mob, here))
                 continue;
 
             var distance = (_transform.GetMapCoordinates(mob).Position - here.Position).Length();
@@ -167,6 +184,29 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         }
 
         return best > float.MinValue;
+    }
+
+    private bool NearGuarded(EntityUid uid, CFCompanionComponent companion, EntityUid mob, MapCoordinates here)
+    {
+        var guard = _companions.GuardTiles(companion);
+        if (guard <= 0f)
+            return true;
+
+        if ((_transform.GetMapCoordinates(mob).Position - here.Position).Length() <= guard)
+            return true;
+
+        return NearMaster(companion, mob, guard);
+    }
+
+    /// <summary>Whether the creature stands within this many tiles of the companion's master. False with no master.</summary>
+    private bool NearMaster(CFCompanionComponent? companion, EntityUid mob, float tiles)
+    {
+        if (companion == null || !Exists(companion.Summoner))
+            return false;
+
+        var master = _transform.GetMapCoordinates(companion.Summoner);
+        var position = _transform.GetMapCoordinates(mob);
+        return master.MapId == position.MapId && (position.Position - master.Position).Length() <= tiles;
     }
 
     /// <summary>

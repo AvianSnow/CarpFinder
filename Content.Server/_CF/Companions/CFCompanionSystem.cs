@@ -19,6 +19,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Pointing;
 using Content.Shared.Popups;
 using Content.Shared.Throwing;
+using Content.Shared.Verbs;
 using Robust.Shared.Containers;
 
 namespace Content.Server.CF.Companions;
@@ -49,6 +50,9 @@ public sealed partial class CFCompanionSystem : EntitySystem
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFGOAPDriverSystem _driver = default!;
+
+    /// <summary>The submenu its master picks a stance from.</summary>
+    public static readonly VerbCategory StanceCategory = new("cf-verb-category-stance", null);
 
     private readonly List<(EntityUid Companion, EntityUid Item)> _pendingGives = new();
     private readonly HashSet<EntityUid> _thrown = new();
@@ -148,6 +152,66 @@ public sealed partial class CFCompanionSystem : EntitySystem
 
         if (FindSummoner(ent) is { } nearest)
             Bind(nearest, ent);
+    }
+
+    /// <summary>
+    /// Puts the companion in a stance: its leash, how long it keeps after a runner, and for Guard how close an enemy must
+    /// come before it fights.
+    /// </summary>
+    public void SetStance(EntityUid companion, ProtoId<CFCompanionStancePrototype> stance)
+    {
+        if (!TryComp(companion, out CFCompanionComponent? comp) || !_prototypes.TryIndex(stance, out var proto))
+            return;
+
+        comp.Stance = stance;
+        Dirty(companion, comp);
+
+        if (TryComp(companion, out CFGOAPLairComponent? lair))
+        {
+            lair.LeashTiles = proto.LeashTiles;
+            lair.OrderLeashTiles = proto.OrderLeashTiles;
+            lair.ChaseTime = proto.ChaseTime;
+            lair.GiveUpSeconds = proto.GiveUpSeconds;
+        }
+
+        ThinkNow(companion);
+    }
+
+    /// <summary>
+    /// How far from its master or itself an enemy must be before this companion leaves it alone, in tiles. 0 when its
+    /// stance does not guard.
+    /// </summary>
+    public float GuardTiles(CFCompanionComponent comp)
+    {
+        return _prototypes.TryIndex(comp.Stance, out var stance) ? stance.GuardTiles : 0f;
+    }
+
+    /// <summary>Its master picks a stance from its right-click menu. Nobody else sees the choice.</summary>
+    [SubscribeLocalEvent]
+    private void OnGetVerbs(Entity<CFCompanionComponent> ent, ref GetVerbsEvent<Verb> args)
+    {
+        if (args.User != ent.Comp.Summoner || !args.CanInteract)
+            return;
+
+        var companion = ent.Owner;
+        var user = args.User;
+        foreach (var stance in _prototypes.EnumeratePrototypes<CFCompanionStancePrototype>())
+        {
+            var id = stance.ID;
+            var name = Loc.GetString(stance.Name);
+            args.Verbs.Add(new Verb
+            {
+                Text = name,
+                Category = StanceCategory,
+                Priority = -stance.Order,
+                Disabled = ent.Comp.Stance == id,
+                Act = () =>
+                {
+                    SetStance(companion, id);
+                    _popup.PopupEntity(Loc.GetString("cf-companion-stance-set", ("stance", name)), companion, user);
+                },
+            });
+        }
     }
 
     /// <summary>Sends a companion at a creature.</summary>
@@ -294,6 +358,7 @@ public sealed partial class CFCompanionSystem : EntitySystem
         {
             lair.Returning = false;
             lair.AwaySince = null;
+            CFGOAPLairSensorSystem.ClearGiveUp(lair);
         }
 
         if (TryComp(companion, out CFGOAPComponent? brain))

@@ -1049,6 +1049,17 @@ A creature on a one-tile bridge between lava shook in place and never crossed, a
 - [ ] Not checked: a creature on arrows clipping a dangerous tile at a corner, now that the circle has no speed lead there and the fan ignores dangerous tiles there.
 - [ ] `ItBreaksGlassAndClimbsThroughTheFrame` failed 2 runs in 15 after this, both in a process where `TripKnocksProneAndACriticalFailureDropsTheTripper` also failed, and passed 8 of 8 alone. `CFHazardTest.SteppingOnItSetsItOff` failed once in a full run and passed 4 of 4 alone. Neither failure message was caught.
 
+**6q. GOAP layers, companion fixes and stairs (14 December 2026)**
+
+Design `docs/superpowers/specs/2026-12-14-goap-layers-design.md`, plan `docs/superpowers/plans/2026-12-14-goap-layers.md`: seven chunks, built on the existing GOAP, each tried in game before the next.
+
+- [ ] Chunk 1, companion fixes, built (`CFCompanionBehaviourTest`), not played yet. A companion held by a friend's Treat Wounds no longer struggles free. An order has a 20 tile leash from the master. A target that keeps running for 6 seconds is given up and left alone for 15. Stances on the companion's right-click menu: Defensive, Aggressive, Guard. See Companions in `goap.md`.
+- [ ] Chunk 2, stairs: plans cross levels by stairs; companions also by ladders and holes, and appear beside their master in smoke after 10 seconds with no way.
+- [ ] Chunk 3, blackboard, directives (a small HTN of tactical phases), response curves on target scores, intelligence by the Intelligence modifier.
+- [ ] Chunk 4, turn chaining: a 2 or 3 action burst on a full pool.
+- [ ] Chunk 5, casting with no player, the cleric companion as a real Cleric build that levels with its master, every companion kind matching its master's level, the Save spells toggle.
+- [ ] Chunk 6, the owlbear. Chunk 7, the goblin ambush leader.
+
 **Debug code to remove**
 
 - [ ] The decision log, once the AI has settled. `goap.md` lists the steps.

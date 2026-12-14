@@ -309,9 +309,22 @@ public sealed partial class CFManeuverSystem : EntitySystem
             if (!cond.Grabbed || now < cond.NextEscape || HasComp<ActorComponent>(uid))
                 continue;
 
+            // A friend holding it still, as a healer giving Treat Wounds does, is not fought off.
+            if (IsFriendlyHold(uid, cond))
+                continue;
+
             cond.NextEscape = now + NpcEscapeInterval;
             TryEscape((uid, cond));
         }
+    }
+
+    /// <summary>
+    /// The creature is held by someone who could not harm it: a healer giving Treat Wounds, or an ally dragging it to
+    /// safety. A creature without a player never tries to Escape such a hold.
+    /// </summary>
+    public bool IsFriendlyHold(EntityUid grabbed, CFConditionComponent cond)
+    {
+        return cond.Grabbed && cond.Grabber is { } grabber && Exists(grabber) && !_factions.CanHarm(grabber, grabbed);
     }
 
     /// <summary>
