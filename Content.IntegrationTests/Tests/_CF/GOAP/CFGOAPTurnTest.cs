@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.GOAP;
 using Content.Server.CF.GOAP.Steps;
@@ -193,7 +194,7 @@ public sealed class CFGOAPTurnTest : GameTest
             var pool = SEntMan.GetComponent<CFActionPoolComponent>(rat);
             pool.Stamina = CFActionPoolSystem.MaxStamina(pool);
             var turn = SEntMan.EnsureComponent<CFGOAPTurnComponent>(rat);
-            turn.Parts.Add(CFGOAPTurnPart.Strike);
+            turn.Parts.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Strike, 1f, 1f, 1f, Attack: true));
             turn.PartStarted = true;
 
             // Standing up, Escape or a monster's Grab after its hit all spend an action, and none of them is the Strike.
@@ -218,5 +219,23 @@ public sealed class CFGOAPTurnTest : GameTest
         var full = FirstFull(samples, max);
         Assert.That(drop, Is.GreaterThan(0), "It attacks.");
         Assert.That(full < 0 || drop < full, "It spends an action as soon as it has one, as before.");
+    }
+
+    [Test]
+    public async Task OutOfReachItClosesForATurn()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var (rat, hero) = Scene("CFTestTurns");
+            var xform = SEntMan.System<SharedTransformSystem>();
+            xform.SetWorldPosition(hero, xform.GetWorldPosition(rat) + new Vector2(3f, 0f));
+            var brain = new Entity<CFGOAPComponent>(rat, SEntMan.GetComponent<CFGOAPComponent>(rat));
+            var goap = SEntMan.System<CFGOAPSystem>();
+            goap.Start(brain);
+            goap.Think(brain);
+            Assert.That(brain.Comp.Plan.Select(p => p.Id), Is.EqualTo(new[] { "Close", "FightTurn" }),
+                "A turn's Strikes are counted before it is in reach, so it walks in to make them. The plan: "
+                + string.Join(", ", brain.Comp.Plan.Select(p => p.Id)));
+        });
     }
 }

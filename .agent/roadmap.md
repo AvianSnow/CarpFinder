@@ -551,7 +551,7 @@ Order: cover and light first (A2, A1), because every Strike and every Stealth ch
     - Left out: the giant centipede (no art) and the black bear (it is only in the legacy Bestiary 2). No monster flies, burrows, climbs or swims. Zombie Bite, the ghoul's Consume Flesh, Ghoul Whispers and Swift Leap, the viper's Coil, Lurching Charge, Worry, the shadow's light vulnerability and doubled resistance to non-magical damage.
     - [ ] Chunk 3: hydra, werewolf, ore crab, the mole, fungus creatures, slimes, and the other CP14 monster sprites, each on the nearest Monster Core stat block.
     - [ ] Chunk 4: orcs, goblin commando, hobgoblin archer, kobold scout, bandits, and the casters (goblin pyro, war chanter, kobold cavern mage), which need a `Cast` step for the AI.
-- [ ] Monsters that cast spells (`goap-weights.md`).
+- [ ] Monsters that cast spells (`goap-weights.md`). The casting itself is built (6q chunk 5); no monster has spells to cast yet.
 - [ ] Elite and weak adjustments, and an encounter budget by party level.
 - [ ] Swarms and troops. Complex hazards and haunts are under Later.
 
@@ -1058,7 +1058,8 @@ Design `docs/superpowers/specs/2026-12-14-goap-layers-design.md`, plan `docs/sup
     - Left out: monsters do not use ladders or holes; a companion going down a ladder takes the fall; corner stairs are not ways.
 - [ ] Chunk 3, built (`CFGOAPDirectiveTest`, `CFGOAPCurveTest`, `CFGOAPIntelligenceTest`), not played yet. Directives (a tree of tactical phases over the combat goals, on a blackboard built each think), response-curve considerations on target scores, and intelligence tiers by the Intelligence modifier: a dim creature charges through fire but not lava, and only one of average wit or better picks out casters. No creature uses them yet: the owlbear, the leader and the cleric will. Fire is now a danger every other GOAP creature steers round. See Directives, Considerations and Intelligence in `goap.md`.
 - [ ] Chunk 4, turn chaining, built (`CFGOAPTurnPlannerTest`, `CFGOAPTurnTest`), not played yet. `turnChaining: true` on tactics: the creature waits for a full pool, then spends it in one planned burst (Strikes with MAP in order, a Feint before them, the shield up after). No creature uses it yet. Also from chunk 3's review: a burning creature beside a fire rolls again, a fire only closes its own tile, a dim creature's noise is held 4 seconds per foe, tactics keep their own `insight`, and Grab an Edge takes hold of a burning tile. See Turns in `goap.md`.
-- [ ] Chunk 5, casting with no player, the cleric companion as a real Cleric build that levels with its master, every companion kind matching its master's level, the Save spells toggle.
+- [ ] Chunk 5, built (`CFGOAPSpellTest`, `CFClericCompanionTest`), not played yet. A creature with no player casts its spell actions as part of a turn, worth what their effects do: healing by how hurt a friend is, stabilizing the dying, damage, bonuses in a fight. A caster heals friends between fights too (`AidAlly`). A caster companion has a Save spells switch under Stance. The cleric companion (`CFCompanionCleric`, spawned, bound to the nearest player) is a Cleric build that takes every level its master has. Divine Font now gives the Heal or Harm action itself, so a Cleric who did not also pick Heal can use the font. See Spells and Companions in `goap.md`.
+    - Left out: aimed areas, conditions and persistent damage are not weighed, nor elemental immunities, friendly fire or moving behind cover before casting. There is no way to hire the cleric in play.
 - [ ] Chunk 6, the owlbear. Chunk 7, the goblin ambush leader.
 
 **Debug code to remove**

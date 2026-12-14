@@ -1,10 +1,15 @@
 using Content.Server.CF.GOAP.Combat;
 using Content.Server.CF.GOAP.Tactics;
 using Content.Shared.CF.Actions;
+using Content.Shared.Actions;
+using Content.Shared.Actions.Components;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
+using Content.Shared.CF.Spells;
 using Content.Shared.CF.GOAP;
 using Content.Shared.CombatMode;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Timing;
@@ -30,33 +35,50 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
     [Dependency] private CFMonsterAttackSystem _attacks = default!;
     [Dependency] private CFShieldSystem _shields = default!;
     [Dependency] private SharedMeleeWeaponSystem _melee = default!;
+    [Dependency] private SharedActionsSystem _actionSystem = default!;
+    [Dependency] private CFSpellSystem _spells = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
 
     protected override CFGOAPStep Kind => CFGOAPStep.Turn;
 
     public override void Begin(Entity<CFGOAPComponent> ent, CFGOAPActionPrototype action)
     {
-        EnsureComp<CFGOAPTurnComponent>(ent).Parts.Clear();
-        if (ent.Comp.Target is not { } target)
+        var turn = EnsureComp<CFGOAPTurnComponent>(ent);
+        turn.Parts.Clear();
+        turn.Done = false;
+        if (action.AidOnly || ent.Comp.Target is not { } target)
             return;
 
         _combatMode.SetInCombatMode(ent, true);
-        Steering.Engage(ent, target);
+
+        // A turn in reach keeps beside its foe. A caster's turn from afar stays where it is.
+        if (!action.FromRange)
+            Steering.Engage(ent, target);
     }
 
     public override bool Run(Entity<CFGOAPComponent> ent, CFGOAPActionPrototype action)
     {
-        if (ent.Comp.Target is not { } target || TerminatingOrDeleted(target))
+        // A fight needs its foe. An aid turn needs nobody in particular.
+        EntityUid? target = ent.Comp.Target is { } foe && !TerminatingOrDeleted(foe) ? foe : null;
+        if (!action.AidOnly && target == null)
             return true;
 
         var turn = EnsureComp<CFGOAPTurnComponent>(ent);
         if (turn.Index >= turn.Parts.Count)
         {
             Drop(ent, turn);
-            if (_actions.ReadyCount(ent) < FullPool(ent) || !_tactics.PlanTurn(ent, turn.Parts, out _))
+            if (turn.Done)
+                return true;
+
+            if (_actions.ReadyCount(ent) < FullPool(ent))
                 return false;
+
+            if (!_tactics.PlanTurn(ent, turn.Parts, out _, action.AidOnly, !action.FromRange))
+                return action.AidOnly;
 
             turn.Index = 0;
             turn.PartStarted = false;
+            turn.Done = action.AidOnly;
         }
 
         RunPart(ent, turn, target);
@@ -69,9 +91,17 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
         RemComp<CFGOAPTurnComponent>(ent);
     }
 
-    private void RunPart(Entity<CFGOAPComponent> ent, CFGOAPTurnComponent turn, EntityUid target)
+    private void RunPart(Entity<CFGOAPComponent> ent, CFGOAPTurnComponent turn, EntityUid? foe)
     {
-        var part = turn.Parts[turn.Index];
+        var option = turn.Parts[turn.Index];
+        var part = option.Part;
+        if (part != CFGOAPTurnPart.Cast && foe == null)
+        {
+            Drop(ent, turn);
+            return;
+        }
+
+        var target = foe ?? default;
         var now = _timing.CurTime;
         if (!turn.PartStarted)
         {
@@ -125,7 +155,54 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
 
                 Next(ent, turn);
                 break;
+
+            case CFGOAPTurnPart.Cast:
+                if (option.Cast is { } cast && Cast(ent, cast))
+                    Next(ent, turn);
+                else
+                    Drop(ent, turn);
+                break;
         }
+    }
+
+    /// <summary>
+    /// Casts through the same action a player clicks, so the actions, the slot and the spell's own rules are the real
+    /// ones. The mode is set on the wheel first, as a player's pick is.
+    /// </summary>
+    private bool Cast(EntityUid uid, CFGOAPCastChoice cast)
+    {
+        if (TerminatingOrDeleted(cast.Spell)
+            || cast.Target is { } aimed && (TerminatingOrDeleted(aimed) || _mobState.IsDead(aimed))
+            || !TryComp(cast.Spell, out ActionComponent? action)
+            || !TryComp(cast.Spell, out CFSpellComponent? spell)
+            || !_spells.HasSlot(uid, (cast.Spell, spell))
+            || !_actions.CanAffordActions(uid, cast.Actions))
+        {
+            return false;
+        }
+
+        if (cast.Mode != 0 && TryComp(cast.Spell, out CFModeChoiceComponent? modes))
+            modes.Chosen = cast.Mode;
+
+        BaseActionEvent ev;
+        if (HasComp<EntityTargetActionComponent>(cast.Spell))
+        {
+            if (cast.Target is not { } target)
+                return false;
+
+            ev = new CFSpellCastTargetEvent { Target = target };
+        }
+        else if (HasComp<WorldTargetActionComponent>(cast.Spell))
+        {
+            ev = new CFSpellCastAreaEvent { Target = Transform(uid).Coordinates };
+        }
+        else
+        {
+            ev = new CFSpellCastInstantEvent();
+        }
+
+        _actionSystem.PerformAction(uid, (cast.Spell, action), ev);
+        return ev.Handled;
     }
 
     /// <summary>
@@ -136,7 +213,7 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
     private void OnSwing(Entity<CFGOAPTurnComponent> ent, ref MeleeAttackEvent args)
     {
         var turn = ent.Comp;
-        if (!turn.PartStarted || turn.Index >= turn.Parts.Count || turn.Parts[turn.Index] != CFGOAPTurnPart.Strike)
+        if (!turn.PartStarted || turn.Index >= turn.Parts.Count || turn.Parts[turn.Index].Part != CFGOAPTurnPart.Strike)
             return;
 
         turn.Paid = true;

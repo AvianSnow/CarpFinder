@@ -183,6 +183,17 @@ public sealed class CFSpellSlotTest : GameTest
     }
 
     [Test]
+    public async Task DivineFontGivesTheFontSpellToCast()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Caster("Cleric", new List<CFSpellPick> { Pick(1, 0, "Bless"), Pick(1, 1, "Bless") });
+            Assert.That(Knows(hero, "CFHeal"), "The font's slots are for Heal, so the Cleric can cast it.");
+        });
+    }
+
+    [Test]
     public async Task AnimistApparitionSlotsFollowTheirOwnTable()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

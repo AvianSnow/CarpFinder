@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Content.Server.CF.GOAP.Tactics;
 
 namespace Content.IntegrationTests.Tests.CF.GOAP;
@@ -23,9 +24,9 @@ public sealed class CFGOAPTurnPlannerTest
 
     private static List<CFGOAPTurnPart> Plan(int actions, int stage, params CFGOAPTurnOption[] options)
     {
-        var parts = new List<CFGOAPTurnPart>();
+        var parts = new List<CFGOAPTurnOption>();
         CFGOAPTurnPlanner.TryPlan(actions, stage, options, parts, out _);
-        return parts;
+        return parts.ConvertAll(p => p.Part);
     }
 
     [Test]
@@ -80,9 +81,27 @@ public sealed class CFGOAPTurnPlannerTest
     }
 
     [Test]
+    public void ASpellCostsWhatItTakes()
+    {
+        var heal = new CFGOAPTurnOption(CFGOAPTurnPart.Cast, 2.5f, 2.5f, 2.5f, Once: true, Cost: 2);
+        Assert.That(Plan(3, 0, Strike(1f, 0.6f, 0.3f), heal), Is.EquivalentTo(new[] { CFGOAPTurnPart.Cast, CFGOAPTurnPart.Strike }),
+            "A two-action spell and one Strike fill three actions.");
+        Assert.That(Plan(1, 0, heal), Is.Empty, "It does not fit in one action.");
+    }
+
+    [Test]
+    public void OneSpellFromASlotATurn()
+    {
+        var healA = new CFGOAPTurnOption(CFGOAPTurnPart.Cast, 2f, 2f, 2f, Once: true, Cost: 1, Slot: true);
+        var healB = new CFGOAPTurnOption(CFGOAPTurnPart.Cast, 1.9f, 1.9f, 1.9f, Once: true, Cost: 2, Slot: true);
+        Assert.That(Plan(3, 0, Strike(0.5f, 0.3f, 0.1f), healA, healB).Count(p => p == CFGOAPTurnPart.Cast), Is.EqualTo(1),
+            "A turn never counts on two slots: the second might not be there.");
+    }
+
+    [Test]
     public void NothingWorthDoingIsNoPlan()
     {
-        var parts = new List<CFGOAPTurnPart>();
+        var parts = new List<CFGOAPTurnOption>();
         var options = new[] { Strike(0f, 0f, 0f), Flat(CFGOAPTurnPart.Feint, 0.5f, needsStrikeAfter: true) };
         Assert.That(CFGOAPTurnPlanner.TryPlan(3, 0, options, parts, out var score), Is.False);
         Assert.That(parts, Is.Empty);

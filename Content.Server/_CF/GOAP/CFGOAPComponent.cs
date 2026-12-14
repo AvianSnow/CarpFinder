@@ -50,17 +50,21 @@ public sealed partial class CFGOAPComponent : Component
     [DataField]
     public List<ProtoId<CFGOAPGoalPrototype>> Goals = new()
     {
-        "PutOutFire", "RaiseShield", "KillTarget", "StayAlive", "Heal", "ArmSelf", "HuntTarget", "Investigate", "StayWithMaster", "GoHome", "Idle",
+        "PutOutFire", "RaiseShield", "AidAlly", "KillTarget", "StayAlive", "Heal", "ArmSelf", "HuntTarget", "Investigate", "StayWithMaster", "GoHome", "Idle",
     };
 
     [DataField]
     public List<ProtoId<CFGOAPActionPrototype>> Actions = new()
     {
-        "Breathe", "FightTurn", "Strike", "Shoot", "Close", "Demoralize", "Feint", "RaiseShield", "HoldBack", "Flee", "FightBack", "PickUpWeapon", "PickUpHealing", "DrinkHealing",
+        "Breathe", "FightTurn", "CastTurn", "AidTurn", "Strike", "Shoot", "Close", "Demoralize", "Feint", "RaiseShield", "HoldBack", "Flee", "FightBack", "PickUpWeapon", "PickUpHealing", "DrinkHealing",
         "FollowScent", "GoToLkp", "CheckNode", "LookAround", "GoHome", "Wander", "Follow", "PutOutFire",
     };
 
     public ulong Facts;
+
+    /// <summary>Its Multiple Attack Penalty stage (0 to 2) at its last think. A change replans, as a fact's does.</summary>
+    [ViewVariables]
+    public int MapStage;
 
     /// <summary>The creature it is after. It keeps this after losing sight of it, to know whose trail to follow.</summary>
     public EntityUid? Target;

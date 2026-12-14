@@ -67,6 +67,7 @@ public sealed partial class CFCharacterResetSystem : EntitySystem
         "CFStartingXp",
         "CFVoidFalling",
         "CFVoidSlip",
+        "CFZActive",
         "CFZFlyer",
         "CFZLevelViewer",
         "CFZPhysics",

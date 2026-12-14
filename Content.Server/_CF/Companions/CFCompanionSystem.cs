@@ -19,6 +19,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Pointing;
 using Content.Shared.Popups;
 using Content.Shared.Throwing;
+using Content.Shared.CF.Character;
 using Content.Shared.Verbs;
 using Robust.Shared.Containers;
 
@@ -38,6 +39,7 @@ public sealed partial class CFCompanionSystem : EntitySystem
     private const float PickupRange = 0.6f;
     private const int FetchGiveUp = 45;
 
+    [Dependency] private Content.Server.CF.Character.CFExperienceSystem _experience = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedCombatModeSystem _combat = default!;
@@ -232,6 +234,25 @@ public sealed partial class CFCompanionSystem : EntitySystem
                 },
             });
         }
+
+        // A caster can be told to keep its spell slots for when a friend is dying.
+        if (!HasComp<CFSpellbookComponent>(companion))
+            return;
+
+        var saving = ent.Comp.SaveSpells;
+        args.Verbs.Add(new Verb
+        {
+            Text = Loc.GetString("cf-companion-save-spells"),
+            Message = Loc.GetString(saving ? "cf-companion-save-spells-on" : "cf-companion-save-spells-off"),
+            Category = StanceCategory,
+            Priority = -100,
+            Act = () =>
+            {
+                ent.Comp.SaveSpells = !saving;
+                Dirty(companion, ent.Comp);
+                _popup.PopupEntity(Loc.GetString(saving ? "cf-companion-save-spells-stopped" : "cf-companion-save-spells-started"), companion, user);
+            },
+        });
     }
 
     /// <summary>Sends a companion at a creature.</summary>
@@ -326,7 +347,25 @@ public sealed partial class CFCompanionSystem : EntitySystem
         var query = EntityQueryEnumerator<CFCompanionComponent, CFCombatantComponent>();
         while (query.MoveNext(out var uid, out var companion, out var combat))
         {
-            if (companion.Summoner != owner || !_prototypes.TryIndex<CFPetPrototype>(companion.PetId, out var pet))
+            if (companion.Summoner != owner)
+                continue;
+
+            // A companion that is a character (the cleric) takes each level by the same level up a player does, from
+            // the picks its build already holds. It never loses one.
+            if (string.IsNullOrEmpty(companion.PetId) && TryComp(uid, out CFExperienceComponent? experience) && experience.Build != null)
+            {
+                while (combat.Level < ownerCombat.Level)
+                {
+                    var before = combat.Level;
+                    _experience.AddXpAndLevelUp(uid, CFExperienceComponent.XpPerLevel);
+                    if (combat.Level == before)
+                        break;
+                }
+
+                continue;
+            }
+
+            if (!_prototypes.TryIndex<CFPetPrototype>(companion.PetId, out var pet))
                 continue;
 
             var build = CompOrNull<Content.Shared.CF.Character.CFExperienceComponent>(owner)?.Build?.Clone() ?? new CFCharacterBuildData();

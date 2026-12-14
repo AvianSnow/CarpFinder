@@ -16,6 +16,7 @@ public static class CFPremadeHeroes
     public static List<CFPremadeHeroPrototype> All(IPrototypeManager prototypes)
     {
         return prototypes.EnumeratePrototypes<CFPremadeHeroPrototype>()
+            .Where(hero => hero.Listed)
             .OrderBy(hero => hero.Order)
             .ThenBy(hero => hero.CharacterName)
             .ToList();

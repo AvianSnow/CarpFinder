@@ -149,9 +149,11 @@ public enum CFGOAPFact : ulong
     /// <summary>It kept to its master. Only the StayWithMaster goal wants it, so a companion always has that to do.</summary>
     WithMaster = 1ul << 44,
 
-    // Multiple Attack Penalty. It is what most changes the worth of a Strike, so a change in it has to replan.
-    Attacked = 1 << 26,
-    AttackedTwice = 1 << 27,
+    // Helping friends with spells.
+    /// <summary>A friend in sight needs a spell it has: a dying ally, or a badly hurt one.</summary>
+    AllyInNeed = 1 << 26,
+    /// <summary>It has done what it could for its friends. Only an action gives it.</summary>
+    Aided = 1 << 27,
 }
 
 /// <summary>What running an action does.</summary>
@@ -360,6 +362,19 @@ public sealed partial class CFGOAPActionPrototype : IPrototype
     /// <summary>What <see cref="CFGOAPStep.Maneuver"/> does.</summary>
     [DataField]
     public CFBasicAction Maneuver;
+
+    /// <summary>
+    /// A <see cref="CFGOAPStep.Turn"/> that only casts for friends, needs no target, and is over after one burst.
+    /// </summary>
+    [DataField]
+    public bool AidOnly;
+
+    /// <summary>
+    /// A <see cref="CFGOAPStep.Turn"/> made from where it stands, as a caster's: it does not keep beside its foe, and
+    /// only plans a Strike once the foe is in reach. Any other turn plans its Strikes as if in reach, since its plan gets there.
+    /// </summary>
+    [DataField]
+    public bool FromRange;
 
     /// <summary><see cref="CFGOAPStep.TakeFood"/> takes from the tribe's stores, not from the ground.</summary>
     [DataField]

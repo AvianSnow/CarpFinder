@@ -1,6 +1,7 @@
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.GOAP;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Factions;
 using Content.Shared.Mobs.Components;
 
 namespace Content.Server.CF.GOAP;
@@ -76,6 +77,10 @@ public sealed partial class CFGOAPSystem
                 board.CasterSeen |= HasComp<CFSpellbookComponent>(other.Owner);
                 continue;
             }
+
+            // A stranger it only cannot harm (a player with PvP off, a shopkeeper) is no ally of its own.
+            if (_factions.GetAlliance(ent, other.Owner) != CFAlliance.Party)
+                continue;
 
             board.AlliesNear++;
             if (_mobState.IsCritical(other.Owner, other.Comp))

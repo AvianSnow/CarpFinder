@@ -8,7 +8,11 @@ public sealed partial class CFGOAPTurnComponent : Component
 {
     /// <summary>The parts of this burst, in order.</summary>
     [ViewVariables]
-    public List<CFGOAPTurnPart> Parts = new();
+    public List<CFGOAPTurnOption> Parts = new();
+
+    /// <summary>A burst of an aid turn has been spent, so the step is over.</summary>
+    [ViewVariables]
+    public bool Done;
 
     /// <summary>The part it is on.</summary>
     [ViewVariables]

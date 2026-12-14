@@ -1,0 +1,394 @@
+using Content.Shared.Actions;
+using Content.Shared.Actions.Components;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
+using Content.Shared.CF.Effects;
+using Content.Shared.CF.Effects.Types;
+using Content.Shared.CF.Factions;
+using Content.Shared.CF.GOAP;
+using Content.Shared.CF.Spells;
+using Content.Shared.Examine;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
+
+namespace Content.Server.CF.GOAP.Tactics;
+
+/// <summary>
+/// One cast a brain could make now: the spell action, the mode picked on its wheel (0 for none), who it is aimed at (none
+/// for a spell cast on itself or around it), how many actions it costs and what it is worth per action, where a clean
+/// Strike is 1.
+/// </summary>
+public readonly record struct CFGOAPCastChoice(EntityUid Spell, byte Mode, EntityUid? Target, int Actions, float Value);
+
+/// <summary>
+/// What a spell is worth, read from the spell's own data: each effect it would have on each creature it would touch,
+/// with the odds of its check, counted for friends and against foes, less what the slot costs. No code per spell.
+/// </summary>
+public sealed partial class CFGOAPTacticsSystem
+{
+    /// <summary>How far round itself it looks for someone to cast at, in tiles: 60 feet.</summary>
+    private const float CastSearchTiles = 12f;
+
+    /// <summary>What a damage spell is measured against when the caster has no Strike of its own to compare.</summary>
+    private const float ReferenceDamage = 6f;
+
+    /// <summary>The odds a save spell gets through, for now: saves are not judged one by one yet.</summary>
+    private const float SaveLands = 0.55f;
+
+    /// <summary>
+    /// How badly a creature needs healing by the share of its Hit Points it is missing: 90% missing ≈ 0.95,
+    /// 20% missing ≈ 0.1.
+    /// </summary>
+    private static readonly CFGOAPCurve NeedCurve = new() { Kind = CFGOAPCurveKind.Logistic, Exponent = 1.5f };
+
+    [Dependency] private SharedActionsSystem _actionSystem = default!;
+    [Dependency] private CFActionPoolSystem _pool = default!;
+    [Dependency] private CFBonusSystem _bonuses = default!;
+    [Dependency] private CFEffectSystem _effects = default!;
+    [Dependency] private CFSpellSystem _spells = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+
+    /// <summary>How much dearer a slot is while a companion saves its spells, unless a friend is dying.</summary>
+    private const float SaveSpellsCost = 4f;
+
+    private readonly List<EntityUid> _castCandidates = new();
+    private readonly List<CFGOAPCastChoice> _aidChoices = new();
+
+    /// <summary>Whether some spell it could cast for its friends now is worth at least its tactics' <c>aidAt</c>.</summary>
+    public bool FriendsNeedAid(Entity<CFGOAPComponent> ent)
+    {
+        var tactics = TacticsOf(ent.Comp);
+        CastChoices(ent, _aidChoices, alliesOnly: true);
+        foreach (var choice in _aidChoices)
+        {
+            if (choice.Value >= tactics.AidAt)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Every cast it could make now, each with its worth. <paramref name="alliesOnly"/> leaves out casts at foes.</summary>
+    public void CastChoices(Entity<CFGOAPComponent> ent, List<CFGOAPCastChoice> choices, bool alliesOnly = false)
+    {
+        choices.Clear();
+        var tactics = TacticsOf(ent.Comp);
+        var fighting = (ent.Comp.Facts & (ulong) CFGOAPFact.TargetVisible) != 0
+                       && ent.Comp.Target is { } foe
+                       && !TerminatingOrDeleted(foe);
+        Candidates(ent);
+        var anyoneDying = _castCandidates.Exists(c => Dying(c) && Friend(ent, c));
+
+        foreach (var action in _actionSystem.GetActions(ent))
+        {
+            if (!TryComp(action, out CFSpellComponent? spell)
+                || _actionSystem.IsCooldownActive(action.Comp)
+                || !_spells.HasSlot(ent, (action, spell)))
+            {
+                continue;
+            }
+
+            var cost = SlotCost(ent, tactics, spell, anyoneDying);
+            if (TryComp(action, out CFModeChoiceComponent? modes) && modes.Modes.Count > 0)
+            {
+                var before = modes.Chosen;
+                foreach (var mode in modes.Modes)
+                {
+                    // An area picked on the wheel is not judged yet, nor a mode the caster lacks the feat for.
+                    if (mode.AreaShape != null || mode.TargetsObject || !CFModeRequirements.Met(EntityManager, ent, mode))
+                        continue;
+
+                    modes.Chosen = mode.Value;
+                    var actions = mode.Actions > 0 ? mode.Actions : _pool.ActionCount(action, ent);
+                    Judge(ent, action, mode.Value, actions, cost, tactics, fighting, alliesOnly, choices);
+                }
+
+                modes.Chosen = before;
+                continue;
+            }
+
+            Judge(ent, action, 0, _pool.ActionCount(action, ent), cost, tactics, fighting, alliesOnly, choices);
+        }
+    }
+
+    private void Judge(
+        Entity<CFGOAPComponent> ent,
+        EntityUid action,
+        byte mode,
+        int actions,
+        float cost,
+        CFGOAPTacticsPrototype tactics,
+        bool fighting,
+        bool alliesOnly,
+        List<CFGOAPCastChoice> choices)
+    {
+        actions = Math.Max(1, actions);
+
+        // Cast on itself, or round itself, as Bless is. An emanation aimed at a point still centres on the caster.
+        // Other areas aimed at a point (a burst) are not judged yet.
+        var emanation = TryComp(action, out CFAreaEffectComponent? shape) && shape.Shape == CFAreaShape.Emanation;
+        if (HasComp<WorldTargetActionComponent>(action) && !emanation)
+            return;
+
+        if (HasComp<InstantActionComponent>(action) || emanation)
+        {
+            var total = 0f;
+            if (TryComp(action, out CFAreaEffectComponent? area))
+            {
+                var tiles = Math.Max(1, area.SizeFeet) / 5f;
+                foreach (var other in _castCandidates)
+                {
+                    var touched = other == ent.Owner
+                        ? area.IncludeSelf
+                        : (_transform.GetWorldPosition(other) - _transform.GetWorldPosition(ent)).Length() <= tiles + 0.5f
+                          && PassesArea(ent, other, area.Filter);
+                    if (touched)
+                        total += Worth(ent, action, mode, other, tactics, fighting);
+                }
+            }
+            else
+            {
+                total = Worth(ent, action, mode, ent, tactics, fighting);
+            }
+
+            if (total > 0f)
+                choices.Add(new CFGOAPCastChoice(action, mode, null, actions, (total - cost) / actions));
+            return;
+        }
+
+        if (!HasComp<EntityTargetActionComponent>(action))
+            return;
+
+        foreach (var other in _castCandidates)
+        {
+            var foe = Foe(ent, other);
+            if (alliesOnly && foe
+                || !foe && !Friend(ent, other)
+                || !_effects.CanTarget(action, ent, other)
+                || !_effects.InRange(action, ent, other)
+                || other != ent.Owner && !_examine.InRangeUnOccluded(ent, other, CastSearchTiles))
+            {
+                continue;
+            }
+
+            var worth = Worth(ent, action, mode, other, tactics, fighting);
+            if (worth > 0f)
+                choices.Add(new CFGOAPCastChoice(action, mode, other, actions, (worth - cost) / actions));
+        }
+    }
+
+    private bool PassesArea(EntityUid user, EntityUid other, CFTargetFilter filter)
+    {
+        return filter switch
+        {
+            CFTargetFilter.Allies => Friend(user, other),
+            CFTargetFilter.Enemies => _factions.CanHarm(user, other),
+            _ => true,
+        };
+    }
+
+    /// <summary>The living, and the dying, it could cast at: itself and every creature near.</summary>
+    private void Candidates(EntityUid uid)
+    {
+        _castCandidates.Clear();
+        _castCandidates.Add(uid);
+        foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(uid), CastSearchTiles))
+        {
+            if (other.Owner != uid && !_mobState.IsDead(other))
+                _castCandidates.Add(other);
+        }
+    }
+
+    /// <summary>
+    /// The creature it fights, as its Strikes would: the target its senses chose, and only that one. Another creature it
+    /// could harm, a bystander or a foe it has not picked, is neither friend nor foe to its spells.
+    /// </summary>
+    private bool Foe(Entity<CFGOAPComponent> ent, EntityUid other)
+    {
+        return other != ent.Owner && other == ent.Comp.Target && _factions.CanHarm(ent, other);
+    }
+
+    /// <summary>
+    /// Someone it casts for: itself, or one of its own side (its party, its master, its faction's friends). A stranger it
+    /// only cannot harm, such as a player with PvP off, is neither friend nor foe.
+    /// </summary>
+    private bool Friend(EntityUid uid, EntityUid other)
+    {
+        return other == uid || _factions.GetAlliance(uid, other) == CFAlliance.Party;
+    }
+
+    private bool Dying(EntityUid uid)
+    {
+        return TryComp(uid, out CFCombatantComponent? combat) && combat.Dying > 0;
+    }
+
+    /// <summary>What a slot spends: nothing for a cantrip, more for each rank, more again while it saves its spells.</summary>
+    private float SlotCost(EntityUid uid, CFGOAPTacticsPrototype tactics, CFSpellComponent spell, bool anyoneDying)
+    {
+        if (spell.Focus)
+            return tactics.FocusCost;
+
+        if (spell.Rank <= 0)
+            return 0f;
+
+        var cost = tactics.SlotCost * spell.Rank;
+        if (!anyoneDying && CompOrNull<CFCompanionComponent>(uid)?.SaveSpells == true)
+            cost *= SaveSpellsCost;
+
+        return cost;
+    }
+
+    /// <summary>
+    /// What one cast does for or against one creature: every effect it would have, by the odds of its check, counted
+    /// up for a friend and down for a foe.
+    /// </summary>
+    private float Worth(Entity<CFGOAPComponent> ent, EntityUid action, byte mode, EntityUid target, CFGOAPTacticsPrototype tactics, bool fighting)
+    {
+        if (!TryComp(action, out CFDegreeEffectsComponent? lists))
+            return 0f;
+
+        var foe = Foe(ent, target);
+        if (!foe && !Friend(ent, target))
+            return 0f;
+
+        var check = CompOrNull<CFCheckComponent>(action);
+        var args = _effects.BuildArgs(action, ent, target, null, check, out var stats);
+        var lands = Lands(ent, check, stats, target, tactics);
+        var total = 0f;
+        foreach (var effect in lists.Effects)
+        {
+            // Damage on every target still scales by the degree: a miss deals none, a critical hit double.
+            var scale = effect is CFDamageEffect { ScaleByDegree: true } ? lands : 1f;
+            total += EffectWorth(ent, effect, args, mode, target, foe, scale, tactics, fighting);
+        }
+
+        foreach (var effect in lists.Landed)
+        {
+            total += EffectWorth(ent, effect, args, mode, target, foe, lands, tactics, fighting);
+        }
+
+        return total;
+    }
+
+    /// <summary>The share of the time it goes the caster's way: a hit, critical hits counting double, or a failed save.</summary>
+    private float Lands(Entity<CFGOAPComponent> ent, CFCheckComponent? check, CFCastingStats stats, EntityUid target, CFGOAPTacticsPrototype tactics)
+    {
+        if (check == null || check.Defense == CFDefenseType.None)
+            return 1f;
+
+        if (check.Defense == CFDefenseType.ArmorClass)
+        {
+            var ac = CompOrNull<CFCombatantComponent>(target)?.ArmorClass ?? 10;
+            var judged = CFGOAPOdds.JudgedDc(stats.AttackBonus, ac, Insight(ent, tactics, Tier(ent)));
+            return CFGOAPOdds.HitValue(stats.AttackBonus, judged);
+        }
+
+        return SaveLands;
+    }
+
+    private float EffectWorth(
+        Entity<CFGOAPComponent> ent,
+        CFEffect effect,
+        CFEffectArgs args,
+        byte mode,
+        EntityUid target,
+        bool foe,
+        float lands,
+        CFGOAPTacticsPrototype tactics,
+        bool fighting)
+    {
+        switch (effect)
+        {
+            case CFVitalEnergyEffect vital:
+                return VitalWorth(ent, vital, args, mode, target, foe, tactics);
+
+            case CFStabilizeEffect:
+                return !foe && Dying(target) ? tactics.Rescue : 0f;
+
+            case CFDamageEffect damage:
+            {
+                if (damage.OnlyModes.Count > 0 && !damage.OnlyModes.Contains(mode))
+                    return 0f;
+
+                var dice = damage.Dice + damage.HeightenDice * args.HeightenSteps;
+                var average = dice * (damage.Die + 1) / 2f + damage.Flat + damage.HeightenFlat * args.HeightenSteps;
+                var value = tactics.Strike * average * lands / OwnDamage(ent);
+                return foe ? value : -value;
+            }
+
+            case CFBonusEffect bonus:
+            {
+                // A blessing is for a fight, and only for someone who has no such help already.
+                if (!fighting || bonus.Value <= 0 || _bonuses.Total(target, bonus.Stat) > 0)
+                    return 0f;
+
+                return foe ? -tactics.Buff * lands : tactics.Buff * lands;
+            }
+
+            default:
+                return 0f;
+        }
+    }
+
+    private float VitalWorth(
+        Entity<CFGOAPComponent> ent,
+        CFVitalEnergyEffect vital,
+        CFEffectArgs args,
+        byte mode,
+        EntityUid target,
+        bool foe,
+        CFGOAPTacticsPrototype tactics)
+    {
+        if (!TryComp(target, out CFCombatantComponent? combat))
+            return 0f;
+
+        var dice = vital.Dice + vital.HeightenDice * args.HeightenSteps;
+        var flat = vital.HealingFlatMode == 0 || vital.HealingFlatMode == mode
+            ? vital.HealingFlat + vital.HeightenHealingFlat * args.HeightenSteps
+            : 0;
+        var rolled = dice * (vital.Die + 1) / 2f;
+        var average = rolled + flat;
+
+        if (CFVitalEnergies.HealsFor(EntityManager, ent, target, vital.Energy))
+        {
+            if (foe)
+                return -tactics.Heal * 0.5f;
+
+            // Healing brings the dying back to their feet, which is a rescue.
+            if (combat.Dying > 0)
+                return tactics.Rescue;
+
+            var missing = combat.MaxHp - combat.CurrentHp;
+            if (missing <= 0 || combat.MaxHp <= 0)
+                return 0f;
+
+            var need = NeedCurve.Evaluate(missing / (float) combat.MaxHp);
+            return tactics.Heal * need * Math.Min(1f, missing / Math.Max(1f, average));
+        }
+
+        if (CFVitalEnergies.HarmsFor(EntityManager, ent, target, vital.Energy))
+        {
+            // The healing flat is healing only: harm is the dice.
+            var value = tactics.Strike * rolled * SaveLands / OwnDamage(ent);
+            return foe ? value : -value;
+        }
+
+        return 0f;
+    }
+
+    /// <summary>A spell that rolls an attack, which counts toward Multiple Attack Penalty.</summary>
+    private bool IsSpellAttack(EntityUid spell)
+    {
+        return CompOrNull<CFCheckComponent>(spell)?.Defense == CFDefenseType.ArmorClass;
+    }
+
+    /// <summary>What one of its own Strikes deals on average, to weigh a spell's damage against.</summary>
+    private float OwnDamage(Entity<CFGOAPComponent> ent)
+    {
+        return TryPreview(ent, out _, out var strike) && strike.AverageDamage > 0f ? strike.AverageDamage : ReferenceDamage;
+    }
+}

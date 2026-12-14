@@ -55,6 +55,15 @@
   onlyWhen: [ TargetVisible ]
   notWhen: [ Parleying ]
 
+# A friend needs one of its spells (CFGOAPAllySensorSystem): a dying ally, one badly hurt, friends to bless. Above a
+# fight, below keeping itself alive.
+- type: cfGoapGoal
+  id: AidAlly
+  combat: true
+  wants: [ Aided ]
+  priority: 5.5
+  onlyWhen: [ AllyInNeed ]
+
 - type: cfGoapGoal
   id: HuntTarget
   combat: true
@@ -155,6 +164,24 @@
   valuedBy: Turn
   needs: [ TargetVisible, TargetInReach, HasWeapon ]
   gives: [ TargetHurt ]
+
+# A turn of spells from wherever it stands, for a caster that fights in turns. FightTurn is the same once in reach.
+- type: cfGoapAction
+  id: CastTurn
+  step: Turn
+  valuedBy: Turn
+  fromRange: true
+  needs: [ TargetVisible ]
+  gives: [ TargetHurt ]
+
+# One burst of spells for its friends, and done.
+- type: cfGoapAction
+  id: AidTurn
+  step: Turn
+  valuedBy: Turn
+  aidOnly: true
+  needs: [ AllyInNeed ]
+  gives: [ Aided ]
 
 # Under a Strike's cost of 1, so an archer keeps shooting even with an enemy beside it.
 - type: cfGoapAction

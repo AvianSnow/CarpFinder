@@ -262,7 +262,8 @@ public sealed class CFGOAPEncounterTest : CFGOAPLoggedTest
 
             Goap.Think(brain);
             Assert.That(brain.Comp.Plan.Select(p => p.Id), Is.EqualTo(new[] { "TakeFlank", "FightTurnFlanked" }),
-                "Turns take the place of single Strikes, flanked or not.");
+                "Turns take the place of single Strikes, flanked or not. The plan: "
+                + string.Join(", ", brain.Comp.Plan.Select(p => p.Id)));
         });
     }
 

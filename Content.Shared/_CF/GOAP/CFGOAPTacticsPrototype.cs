@@ -97,6 +97,35 @@ public sealed partial class CFGOAPTacticsPrototype : IPrototype, IInheritingProt
     [DataField]
     public bool TurnChaining;
 
+    /// <summary>
+    /// What healing is worth, where a clean Strike is 1: this times how badly the creature needs it, by the share of
+    /// its Hit Points it is missing. 0 never heals anyone else.
+    /// </summary>
+    [DataField]
+    public float Heal = 1.5f;
+
+    /// <summary>What bringing a dying friend back is worth, with Heal or Stabilize.</summary>
+    [DataField]
+    public float Rescue = 4f;
+
+    /// <summary>What a bonus such as Bless is worth on each friend it reaches, in a fight.</summary>
+    [DataField]
+    public float Buff = 0.3f;
+
+    /// <summary>What a spell slot costs to spend, for each rank of the slot. A cantrip costs nothing.</summary>
+    [DataField]
+    public float SlotCost = 0.3f;
+
+    /// <summary>
+    /// What a spell for its friends has to be worth per action before it stops fighting to help them (the AidAlly goal).
+    /// </summary>
+    [DataField]
+    public float AidAt = 0.4f;
+
+    /// <summary>What a Focus Point costs to spend.</summary>
+    [DataField]
+    public float FocusCost = 0.2f;
+
     /// <summary>What raising a shield at the end of a turn is worth, where a clean Strike is 1.</summary>
     [DataField]
     public float TurnShield = 0.3f;

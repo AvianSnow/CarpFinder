@@ -27,7 +27,7 @@ The method is the part worth keeping. For each thing it could do, the AI simulat
 | Weapon pickup | Rearming | Already there: `ArmSelf` and `PickUpWeapon` |
 | Seeking hidden targets | Searching | Already there: last known position, scent and nodes |
 | End position, height, darkness | Where to stand | **Not built.** Needs a position score. Darkness waits for the `Light` layer |
-| Damage, heal, DoT, HoT, control, boost, each on self, ally, enemy, neutral | **Spell choice** | **Planned.** Most of the 227 are here |
+| Damage, heal, DoT, HoT, control, boost, each on self, ally, enemy, neutral | **Spell choice** | **Built in part** (14 December 2026): damage, healing by a curve of missing Hit Points, stabilizing and bonuses, by effect type (`CFGOAPTacticsSystem.Spells.cs`). Conditions, persistent damage and aimed areas are not weighed yet |
 | Status remove, overwrite, fail | **Spell choice** | **Planned** |
 | Resource replenish, cooldown, free action | **Spell choice** | **Planned**, as slots, focus and cantrips |
 | Boost and roll bonus weights | **Spell choice** | **Planned**, through `CFBonusEffect` |

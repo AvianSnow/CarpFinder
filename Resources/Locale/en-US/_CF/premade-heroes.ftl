@@ -91,3 +91,5 @@ cf-premade-seltyiel-flavor = A half-elf who escaped a cruel master with stolen m
 
 cf-premade-usharak-summary = A lizardfolk necromancer who raises thralls of bone. Create thralls around your enemies and blast through them; keep your distance and let the dead do the fighting.
 cf-premade-usharak-flavor = A stargazer from the marshes who learned to speak with the bones of his ancestors. Usharak is calm, curious and unsettlingly polite.
+
+cf-premade-companion-cleric-summary = A cleric of the sun goddess who follows the hero she is sent to, heals the worst hurt first, brings the dying back and blesses the fight.

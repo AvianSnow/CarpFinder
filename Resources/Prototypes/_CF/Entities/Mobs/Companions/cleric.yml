@@ -1,0 +1,44 @@
+- type: startingGear
+  id: CFClericCompanionGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    shoes: CFClothingCommonShoes
+    outerClothing: CFChainShirt
+  inhand:
+  - CFScimitar
+
+# A cleric who follows a hero: not a stat block but a Cleric build (Character/companion_heroes.yml), applied and
+# levelled as a player's is (CFBuildCompanion). Spawn it beside a player character and it follows them. It fights in
+# turns and casts with no player: Heal and Stabilize for the hurt and the dying, Bless before a fight, Divine Lance
+# from afar. Its master switches Save spells and its stance from its right-click menu. A real way to hire one is not built.
+- type: entity
+  parent: [ MobHuman, CFGOAPBrain ]
+  id: CFCompanionCleric
+  name: cleric companion
+  description: A cleric of the sun goddess, sworn to keep someone alive.
+  components:
+  - type: CFBuildCompanion
+    hero: CompanionCleric
+  - type: CFCompanion
+  - type: CombatMode
+  - type: CFGOAP
+    homeRange: 3
+    tactics: ClericCompanion
+    directives: ClericCompanion
+    intelligence: Default
+    goals: [ PutOutFire, AidAlly, KillTarget, StayAlive, ArmSelf, HuntTarget, StayWithMaster, GoHome, Idle ]
+    actions: [ AidTurn, CastTurn, FightTurn, Close, Flee, FightBack, PickUpWeapon, FollowScent, GoToLkp, LookAround, GoHome, Wander, Follow, PutOutFire ]
+  - type: CFGOAPLair
+    engageTiles: 12
+    leashTiles: 10
+    chaseTime: 20
+    orderLeashTiles: 20
+    giveUpSeconds: 6
+    ignoreGivenUpFor: 15
+  - type: CFFaction
+    faction: Neutral
+  - type: NpcFactionMember
+    factions:
+    - Passive
+  - type: Loadout
+    prototypes: [ CFClericCompanionGear ]

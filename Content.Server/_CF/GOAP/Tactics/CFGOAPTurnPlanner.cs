@@ -7,6 +7,9 @@ public enum CFGOAPTurnPart : byte
     Demoralize,
     Feint,
     RaiseShield,
+
+    /// <summary>A spell, with its target and mode in <see cref="CFGOAPTurnOption.Cast"/>.</summary>
+    Cast,
 }
 
 /// <summary>
@@ -15,6 +18,8 @@ public enum CFGOAPTurnPart : byte
 /// <paramref name="NeedsStrikeAfter"/> parts are worth nothing without a Strike after them, as a Feint, and only as much
 /// as that Strike is worth where it stands: their value is for helping a clean Strike.
 /// <paramref name="Last"/> parts end the turn, as a shield raised once the swinging is done.
+/// <paramref name="Cost"/> is in actions: a spell may take 2. A <paramref name="Cast"/> says which spell, at whom.
+/// <paramref name="Slot"/> parts spend a spell slot or Focus Point: a turn has one at most, since a second might not be there.
 /// </summary>
 public readonly record struct CFGOAPTurnOption(
     CFGOAPTurnPart Part,
@@ -24,7 +29,10 @@ public readonly record struct CFGOAPTurnOption(
     bool Attack = false,
     bool Once = false,
     bool NeedsStrikeAfter = false,
-    bool Last = false)
+    bool Last = false,
+    int Cost = 1,
+    CFGOAPCastChoice? Cast = null,
+    bool Slot = false)
 {
     public float ValueAt(int stage)
     {
@@ -41,11 +49,11 @@ public static class CFGOAPTurnPlanner
     private const float Epsilon = 0.0001f;
 
     /// <summary>
-    /// The best sequence of at most <paramref name="actions"/> parts, starting at MAP stage <paramref name="stage"/>,
-    /// written to <paramref name="parts"/>. The highest total wins, and the shorter on a tie. False when nothing is
+    /// The best sequence of parts costing at most <paramref name="actions"/>, starting at MAP stage
+    /// <paramref name="stage"/>, written to <paramref name="parts"/>. The highest total wins, and the shorter on a tie. False when nothing is
     /// worth doing.
     /// </summary>
-    public static bool TryPlan(int actions, int stage, IReadOnlyList<CFGOAPTurnOption> options, List<CFGOAPTurnPart> parts, out float score)
+    public static bool TryPlan(int actions, int stage, IReadOnlyList<CFGOAPTurnOption> options, List<CFGOAPTurnOption> parts, out float score)
     {
         parts.Clear();
         var best = new List<int>();
@@ -56,7 +64,7 @@ public static class CFGOAPTurnPlanner
         score = bestScore;
         foreach (var index in best)
         {
-            parts.Add(options[index].Part);
+            parts.Add(options[index]);
         }
 
         return parts.Count > 0;
@@ -84,13 +92,25 @@ public static class CFGOAPTurnPlanner
 
         for (var i = 0; i < options.Count; i++)
         {
-            if (options[i].Once && current.Contains(i))
+            var cost = Math.Max(1, options[i].Cost);
+            if (cost > left || options[i].Once && current.Contains(i) || options[i].Slot && HasSlotPart(options, current))
                 continue;
 
             current.Add(i);
-            Search(left - 1, stage, options, current, best, ref bestScore);
+            Search(left - cost, stage, options, current, best, ref bestScore);
             current.RemoveAt(current.Count - 1);
         }
+    }
+
+    private static bool HasSlotPart(IReadOnlyList<CFGOAPTurnOption> options, List<int> current)
+    {
+        foreach (var index in current)
+        {
+            if (options[index].Slot)
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>What a sequence is worth, or nothing when any part of it is worth nothing where it stands.</summary>

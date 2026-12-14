@@ -242,27 +242,37 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
             case CFGOAPValue.HoldBack:
                 return tactics.Discipline > 0f ? 1f : 0f;
             case CFGOAPValue.Turn:
-                return tactics.TurnChaining ? TurnValue(ent) : 0f;
+                return tactics.TurnChaining ? TurnValue(ent, action.AidOnly, !action.FromRange) : 0f;
             default:
                 return 1f;
         }
     }
 
     /// <summary>The best turn it could make on a full pool, per action, so it weighs against a single Strike.</summary>
-    private float TurnValue(Entity<CFGOAPComponent> ent)
+    private float TurnValue(Entity<CFGOAPComponent> ent, bool aidOnly = false, bool inReach = false)
     {
-        var parts = new List<CFGOAPTurnPart>();
-        return PlanTurn(ent, parts, out var score) ? score / parts.Count : 0f;
+        var parts = new List<CFGOAPTurnOption>();
+        if (!PlanTurn(ent, parts, out var score, aidOnly, inReach))
+            return 0f;
+
+        var actions = 0;
+        foreach (var part in parts)
+        {
+            actions += Math.Max(1, part.Cost);
+        }
+
+        return score / actions;
     }
 
     /// <summary>
     /// Plans the next turn for a full pool, from no Multiple Attack Penalty, as a burst begins: the parts go in
-    /// <paramref name="parts"/>. False when nothing is worth doing.
+    /// <paramref name="parts"/>. False when nothing is worth doing. <paramref name="inReach"/> plans Strikes as if the
+    /// target were in reach, for a turn whose plan gets it there.
     /// </summary>
-    public bool PlanTurn(Entity<CFGOAPComponent> ent, List<CFGOAPTurnPart> parts, out float score)
+    public bool PlanTurn(Entity<CFGOAPComponent> ent, List<CFGOAPTurnOption> parts, out float score, bool aidOnly = false, bool inReach = false)
     {
         var options = new List<CFGOAPTurnOption>();
-        TurnOptions(ent, options);
+        TurnOptions(ent, options, aidOnly, inReach);
         return CFGOAPTurnPlanner.TryPlan(FullPool(ent), 0, options, parts, out score);
     }
 
@@ -277,12 +287,34 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
             : (int) MathF.Floor(CFActionPoolSystem.MaxStamina(pool) / pool.StaminaPerAction + 0.001f);
     }
 
-    /// <summary>The parts it could make in a turn against its target, each valued by the same odds as on its own.</summary>
-    public void TurnOptions(Entity<CFGOAPComponent> ent, List<CFGOAPTurnOption> options)
+    /// <summary>
+    /// The parts it could make in a turn, each valued by the same odds as on its own: against its target, and the spells
+    /// it could cast at anyone. <paramref name="aidOnly"/> keeps to spells for its friends, and
+    /// <paramref name="inReach"/> offers a Strike before the target is in reach.
+    /// </summary>
+    public void TurnOptions(Entity<CFGOAPComponent> ent, List<CFGOAPTurnOption> options, bool aidOnly = false, bool inReach = false)
     {
         options.Clear();
         var tactics = TacticsOf(ent.Comp);
-        if (TryPreview(ent, out _, out var strike) && _strikes.TryMeleeWeapon(ent, out var weapon, out _))
+        var casts = new List<CFGOAPCastChoice>();
+        CastChoices(ent, casts, aidOnly);
+        foreach (var cast in casts)
+        {
+            if (cast.Value <= 0f)
+                continue;
+
+            var worth = cast.Value * cast.Actions;
+            var slot = TryComp(cast.Spell, out CFSpellComponent? spell) && (spell.Focus || spell.Rank > 0);
+            options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Cast, worth, worth, worth, Attack: IsSpellAttack(cast.Spell), Once: true, Cost: cast.Actions, Cast: cast, Slot: slot));
+        }
+
+        if (aidOnly)
+            return;
+
+        // A Strike is only offered with the target in reach, or for a turn whose plan closes to it first: a caster that
+        // fights from afar does not plan to swing.
+        inReach |= (ent.Comp.Facts & (ulong) CFGOAPFact.TargetInReach) != 0;
+        if (inReach && TryPreview(ent, out _, out var strike) && _strikes.TryMeleeWeapon(ent, out var weapon, out _))
         {
             var dc = CFGOAPOdds.JudgedDc(strike.Attack, strike.ArmorClass, Insight(ent, tactics, Tier(ent)));
             float At(int stage)

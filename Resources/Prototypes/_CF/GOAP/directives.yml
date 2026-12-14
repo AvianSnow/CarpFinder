@@ -1,0 +1,21 @@
+# Tactical phases (see Directives in .agent/goap.md). Each think a creature walks its tree to the first leaf whose
+# conditions hold, and that leaf says which combat goals it may pick and which it leans to.
+
+# The cleric companion: a friend dying comes before anything, a friend badly hurt before the fight, and otherwise it
+# fights, which with its spells means blessing and healing as much as striking.
+- type: goapDirectives
+  id: ClericCompanion
+  root:
+    id: Cleric
+    children:
+    - id: Emergency
+      when:
+      - !type:CFGOAPCondAllyDying
+      goals: [ AidAlly ]
+    - id: StabilizeCritical
+      when:
+      - !type:CFGOAPCondAllyBelow
+        fraction: 0.25
+      boost:
+        AidAlly: 2
+    - id: Support

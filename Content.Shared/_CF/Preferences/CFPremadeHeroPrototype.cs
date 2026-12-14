@@ -35,6 +35,13 @@ public sealed partial class CFPremadeHeroPrototype : IPrototype
     [DataField]
     public int Order;
 
+    /// <summary>
+    /// Offered in the Premade heroes window. A build kept for a companion that is a character, as the cleric
+    /// companion is, sets this false.
+    /// </summary>
+    [DataField]
+    public bool Listed = true;
+
     [DataField(required: true)]
     public ProtoId<SpeciesPrototype> Species;
 

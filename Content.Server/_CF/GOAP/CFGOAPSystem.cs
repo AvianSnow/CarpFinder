@@ -1,3 +1,4 @@
+using Content.Shared.CF.Actions;
 using Content.Server.CF.GOAP.Influence;
 using Content.Server.CF.GOAP.Sensors;
 using Content.Server.CF.GOAP.Steering;
@@ -148,9 +149,14 @@ public sealed partial class CFGOAPSystem : EntitySystem
         var directiveBefore = ent.Comp.Directive;
         var directive = ResolveDirective(ent);
 
+        // Multiple Attack Penalty is what most changes the worth of a Strike, so a change in its stage has to replan.
+        var mapBefore = ent.Comp.MapStage;
+        ent.Comp.MapStage = CompOrNull<CFActionPoolComponent>(ent) is { } pool ? Math.Min(pool.MapAttacks, 2) : 0;
+
         var goal = Obeying(ent, out var plan) ? ObeyGoal : ChooseGoal(ent, directive, out plan);
         if (goal == ent.Comp.Goal
             && before == ent.Comp.Facts
+            && mapBefore == ent.Comp.MapStage
             && directiveBefore == ent.Comp.Directive
             && ent.Comp.Step < ent.Comp.Plan.Count)
             return;

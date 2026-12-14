@@ -38,12 +38,5 @@ public sealed partial class CFGOAPBodySensorSystem : EntitySystem
         if (TryComp(uid, out FlammableComponent? fire) && fire.OnFire && !_steering.IsDangerUnderfoot(args.Here))
             args.Facts |= CFGOAPFact.OnFire;
 
-        if (TryComp(uid, out CFActionPoolComponent? pool))
-        {
-            if (pool.MapAttacks >= 1)
-                args.Facts |= CFGOAPFact.Attacked;
-            if (pool.MapAttacks >= 2)
-                args.Facts |= CFGOAPFact.AttackedTwice;
-        }
     }
 }
