@@ -28,7 +28,7 @@ public sealed class CFHelmControlsTest : GameTest
             {
                 Assert.That(helm.DesiredSize.X, Is.LessThanOrEqualTo(PanelWidth + 0.5f), "It asks for no more than the panel is wide.");
 
-                foreach (var button in new[] { helm.UpButton, helm.DownButton, helm.DockingButton, helm.CruiseButton, helm.FullButton })
+                foreach (var button in new[] { helm.UpButton, helm.DownButton, helm.LandButton, helm.DockingButton, helm.CruiseButton, helm.FullButton })
                 {
                     var right = button.GlobalPosition.X - helm.GlobalPosition.X + button.Width;
                     Assert.That(right, Is.LessThanOrEqualTo(PanelWidth + 0.5f), $"{button.Text} is inside the panel.");
@@ -42,6 +42,8 @@ public sealed class CFHelmControlsTest : GameTest
                 // With no helm to send from, nothing can be pressed.
                 Assert.That(helm.UpButton.Disabled);
                 Assert.That(helm.DockingButton.Disabled);
+                Assert.That(helm.LandButton.Disabled);
+                Assert.That(helm.LandButton.Text, Is.EqualTo(Robust.Shared.Localization.Loc.GetString("cf-helm-land")), "Off the ground the button lands.");
                 Assert.That(helm.LevelLabel.Text, Is.EqualTo(Robust.Shared.Localization.Loc.GetString("cf-helm-no-levels")));
             });
         });

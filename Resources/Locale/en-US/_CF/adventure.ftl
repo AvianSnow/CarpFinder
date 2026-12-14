@@ -121,6 +121,15 @@ cf-airship-level-blocked-up = Something is in the way above.
 cf-airship-level-blocked-down = Something is in the way below.
 cf-airship-level-rising = The airship begins to rise.
 cf-airship-level-sinking = The airship begins to sink.
+cf-helm-land = Land
+cf-helm-take-off = Take off
+cf-helm-land-tooltip = Set the airship down on the ground below, however far down it is.
+cf-helm-take-off-tooltip = Lift the airship off the ground, up above the hills and trees.
+cf-airship-land-no-ground = There is no ground below to land on.
+cf-airship-land-landed = The airship is already on the ground.
+cf-airship-land-not-landed = The airship is not on the ground.
+cf-airship-land-hole = There is no solid ground under the whole hull here.
+cf-airship-land-way-down = The hull would cover stairs, a slope or a ladder below.
 
 # The planet below the Sky Castle (CFPlanetBelowSystem).
 cf-planet-below-sky = Open sky

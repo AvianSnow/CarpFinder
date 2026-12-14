@@ -694,6 +694,8 @@ Built at the user's request (`CFAirshipLevelTest`, `CFHelmControlsTest`), not pl
 - A ship now starts in Cruise, so it tops out at 12 tiles a second where it was 60 before. The three numbers are guesses, on `CFAirshipHelmComponent`.
 - Fixed later the same day: a ship on level 1 or 2 drifted through the Sky Castle's upper floors, because those levels were maps that were their own grid, which the engine never checks a ship against. They are now maps holding a real grid (`zlevel_grids.py`).
 - Left out: no cooldown between climbs, no sound or animation, and the navigator's voyage does not wait for a climb (a voyage begun during one cancels it). A ship that comes home from a voyage arrives on the island's level, wherever it left from. The arrows show on stock shuttle consoles too.
+- Land and Take off, 14 December 2026 (`CFAirshipLandingTest`), not played yet: one button under the arrows sets the ship down on the ground below in one 3 second climb, and lifts it back above a planet's hills and trees. A landing is refused over holes, unlaid ground, walls, stairs, slopes and ladders, and when a level between is in the way. Arrival over a voyage world is unchanged: the open sky at the top, free to fly.
+    - Left out: no sign on the nav screen of where the hull would come down, and the climb takes 3 seconds however many levels it crosses.
 - [ ] Not played yet: the buttons in a real client, the view from the deck as the level changes, walking off a ship onto the castle's upper floor, and whether 3 and 12 feel right.
 
 ### Anchored grids, level grids and the view below, 11 December 2026
