@@ -32,6 +32,7 @@
 # Above KillTarget, and below anything that keeps it alive.
 - type: cfGoapGoal
   id: RaiseShield
+  combat: true
   wants: [ ShieldUp ]
   priority: 5.8
   onlyWhen: [ ShieldReady, TargetVisible, ActionsLeft ]
@@ -48,6 +49,7 @@
 # Not while its tribe is still talking to the target (society.yml).
 - type: cfGoapGoal
   id: KillTarget
+  combat: true
   wants: [ TargetHurt ]
   priority: 5
   onlyWhen: [ TargetVisible ]
@@ -55,6 +57,7 @@
 
 - type: cfGoapGoal
   id: HuntTarget
+  combat: true
   wants: [ TargetVisible ]
   priority: 3
   notWhen: [ TargetVisible ]
@@ -74,12 +77,14 @@
 
 - type: cfGoapGoal
   id: ArmSelf
+  combat: true
   wants: [ HasWeapon ]
   priority: 6
   notWhen: [ HasWeapon ]
 
 - type: cfGoapGoal
   id: Regroup
+  combat: true
   wants: [ Regrouped ]
   priority: 2
   onlyWhen: [ AlliesNearby ]
@@ -110,6 +115,7 @@
 # With no trail or node to go on, it still goes and looks at the place.
 - type: cfGoapGoal
   id: Investigate
+  combat: true
   wants: [ Investigated ]
   priority: 2.5
   onlyWhen: [ KnowsLkp ]

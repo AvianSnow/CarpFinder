@@ -144,6 +144,7 @@
 # Backs off from what comes close. Cornered ends this: there is nowhere left to back off to.
 - type: cfGoapGoal
   id: KeepDistance
+  combat: true
   wants: [ Safe ]
   priority: 6.4
   onlyWhen: [ TooClose ]
@@ -151,12 +152,14 @@
 
 - type: cfGoapGoal
   id: DrawSidearm
+  combat: true
   wants: [ SidearmDrawn ]
   priority: 6.5
   onlyWhen: [ ShouldDraw ]
 
 - type: cfGoapGoal
   id: LayTrap
+  combat: true
   wants: [ TrapLaid ]
   priority: 5.5
   onlyWhen: [ CanLayTrap ]

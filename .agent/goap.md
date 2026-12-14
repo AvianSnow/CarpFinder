@@ -201,6 +201,30 @@ A flow field reaches 20 tiles. For a known place further off, `CFGOAPSteeringSys
 
 **Home.** `CFGOAPComponent.Home` is set the first time a brain starts, relative to the grid. With nothing to do it may wander up to `HomeRange` (8 tiles). Past that the `GoHome` goal walks it right back, to within `HomeArrival`, on its own field so a group's shared one is left alone. Going home runs the whole way, so a creature does not stop at the edge of its range.
 
+## Directives
+
+Built on 14 December 2026 (`CFGOAPDirectiveTest`), not played yet. A creature's tactical phases: `directives` on `CFGOAP` names a `goapDirectives` prototype, a tree of `CFGOAPDirective`s. Unset fights as before.
+
+- Each think, after the sensors and reflexes, `CFGOAPSystem.ResolveDirective` builds a `CFGOAPBlackboard` (enemies and allies within 6 tiles by faction, outnumbered ratio, own and lowest ally Hit Points, dying allies, actions left, MAP stage, a caster near, time since it took a target) and walks the tree: at each level the first child whose `when` conditions all hold, down to a leaf (`CFGOAPDirectiveTree.Resolve`). Conditions are `!type:CFGOAPCond*`: `Outnumbered`, `AllyBelow`, `AllyDying`, `SelfBelow`, `HasFact`, `NotFact`, `SinceFightStart`.
+- The leaf's `goals` are the only combat goals it may pick (unset: all; empty: none), `boost` adds priority to named goals, and `tactics` replaces its tactics while it holds (`DirectiveTactics`). Only goals with `combat: true` are filtered: `RaiseShield`, `KillTarget`, `HuntTarget`, `ArmSelf`, `Regroup`, `Investigate`, `KeepDistance`, `DrawSidearm`, `LayTrap`. Fleeing, hiding, healing, fire, going home, a lair, a companion's following and the tribe's chores always pass.
+- A changed directive forces a replan. The decision log writes `directive <id>`.
+- The blackboard counts by range and faction, not by sight.
+
+## Considerations
+
+`considerations` on `goapTactics`: response curves added to `CFGOAPTargetScore.Score` after the old weights, which keep their meaning. Each is an `input` (`CFGOAPInput`: `MissingHp`, `LowAc`, `Proximity`, `IsCaster`, `Cover`, `ClusterDensity`, `ThreatensMaster`, each 0 to 1), a `curve` (`CFGOAPCurve`: `Linear`, `Quadratic`, `Exponential`, `Logistic`, `Step`, with `slope`, `exponent`, `xShift`, `yShift`, clamped) and a `weight`. `CFGOAPTacticsSystem.ScoreTarget` works out only the inputs a creature's tactics use. `LowAc` is read only with insight 0.5 or more, else 0.5. Tests: `CFGOAPCurveTest`.
+
+## Intelligence
+
+`intelligence` on `CFGOAP` names a `goapIntelligence` prototype (`Default`, `Prototypes/_CF/GOAP/intelligence.yml`): tiers by the Intelligence modifier, the highest reached wins (`CFGOAPTacticsSystem.Tier`). Unset is as before. Tests: `CFGOAPIntelligenceTest`.
+
+- −4 or less: `ignoresHazards` (fire and other `CFDangerousTile` with `temporary: true` are neither danger nor wall to it, through `CFGOAPSteeringComponent.IgnoresHazards`; lava, chasms and the void still are) and score noise ±30% through `IRobustRandom`.
+- −3 to −1: noise ±15%.
+- 0 and up: `weighsCasters` (the `casters` weight and `IsCaster` input count). Below it a caster is just another foe.
+- Every tier takes insight from Wisdom (`insightFromWisdom`): +3 or more reads armor (insight 1), below it 0.
+- Since 14 December 2026 `CFFire` is a temporary dangerous tile, so every GOAP creature not in the lowest tier steers round fire and its fields avoid it.
+- The +1 and +2 gates (holding a reaction, friendly fire, standing outside reach) come with casting.
+
 ## Levels
 
 Built on 14 December 2026 (`CFGOAPLevelTest`), not played yet. A brain crosses z-levels of one stack by stairs, and a companion also by ladders and holes.

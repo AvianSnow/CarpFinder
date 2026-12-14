@@ -79,6 +79,9 @@ public sealed partial class CFGOAPSteeringSystem
     /// </summary>
     private CFGOAPBlocker Classify(EntityUid uid, EntityUid other)
     {
+        if (IgnoredDanger(uid, other))
+            return CFGOAPBlocker.None;
+
         if (TryComp(other, out DoorComponent? door))
         {
             if (door.State is DoorState.Open or DoorState.Opening)
@@ -130,7 +133,7 @@ public sealed partial class CFGOAPSteeringSystem
         // Past the edge of the island there is nothing to stand on.
         if (!_maps.TryGetTileRef(grid, gridComp, tile, out var tileRef)
             || tileRef.Tile.IsEmpty
-            || IsDangerous(_maps.GridTileToWorld(grid, gridComp, tile)))
+            || IsDangerous(_maps.GridTileToWorld(grid, gridComp, tile), uid))
             return CFGOAPFlowFieldBuilder.Blocked;
 
         // Everything hard on the tile, not just what is Impassable: tables are not, and a crate is not even anchored.

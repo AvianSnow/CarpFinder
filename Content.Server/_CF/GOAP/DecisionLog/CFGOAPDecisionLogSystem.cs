@@ -93,6 +93,12 @@ public sealed partial class CFGOAPDecisionLogSystem : EntitySystem
 
     private void WatchPlan(CFGOAPDecisionLogComponent log, CFGOAPComponent goap)
     {
+        if (goap.Directive != log.Directive)
+        {
+            log.Directive = goap.Directive;
+            Add(log, $"directive {goap.Directive ?? "none"}");
+        }
+
         if (goap.Goal != log.Goal)
         {
             log.Goal = goap.Goal;

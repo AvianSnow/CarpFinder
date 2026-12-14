@@ -142,9 +142,17 @@ public sealed partial class CFGOAPSystem : EntitySystem
         RaiseLocalEvent(ref sense);
         ent.Comp.Facts = (ulong) sense.Facts;
         CheckReflexes(ent);
+        if (TryComp(ent, out CFGOAPSteeringComponent? wits))
+            wits.IgnoresHazards = _tactics.Tier(ent)?.IgnoresHazards ?? false;
 
-        var goal = Obeying(ent, out var plan) ? ObeyGoal : ChooseGoal(ent, out plan);
-        if (goal == ent.Comp.Goal && before == ent.Comp.Facts && ent.Comp.Step < ent.Comp.Plan.Count)
+        var directiveBefore = ent.Comp.Directive;
+        var directive = ResolveDirective(ent);
+
+        var goal = Obeying(ent, out var plan) ? ObeyGoal : ChooseGoal(ent, directive, out plan);
+        if (goal == ent.Comp.Goal
+            && before == ent.Comp.Facts
+            && directiveBefore == ent.Comp.Directive
+            && ent.Comp.Step < ent.Comp.Plan.Count)
             return;
 
         // A plan that still starts the same way keeps running, so a fact flipping does not restart a walk.
@@ -187,7 +195,10 @@ public sealed partial class CFGOAPSystem : EntitySystem
     }
 
     /// <summary>The best goal that a plan exists for. A forced goal comes first while it lasts.</summary>
-    private ProtoId<CFGOAPGoalPrototype>? ChooseGoal(Entity<CFGOAPComponent> ent, out List<ProtoId<CFGOAPActionPrototype>> plan)
+    private ProtoId<CFGOAPGoalPrototype>? ChooseGoal(
+        Entity<CFGOAPComponent> ent,
+        CFGOAPDirective? directive,
+        out List<ProtoId<CFGOAPActionPrototype>> plan)
     {
         var profile = Profile(ent);
         var options = Options(ent, profile);
@@ -199,7 +210,10 @@ public sealed partial class CFGOAPSystem : EntitySystem
         foreach (var id in ent.Comp.Goals)
         {
             var goal = _prototypes.Index(id);
-            var priority = Priority(ent, goal, profile, health);
+            if (directive != null && !DirectiveAllows(directive, goal))
+                continue;
+
+            var priority = Priority(ent, goal, profile, health) + (directive?.Boost.GetValueOrDefault(id) ?? 0f);
             if (priority <= bestPriority || !Applies(ent, goal, profile, health))
                 continue;
 

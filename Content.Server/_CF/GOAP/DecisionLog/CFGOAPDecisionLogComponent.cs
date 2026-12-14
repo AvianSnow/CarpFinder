@@ -21,6 +21,7 @@ public sealed partial class CFGOAPDecisionLogComponent : Component
     // What it last wrote down. The system compares these against the brain to see what changed.
 
     public ProtoId<CFGOAPGoalPrototype>? Goal;
+    public string? Directive;
     public string Plan = string.Empty;
     public int Step;
     public bool StepStarted;

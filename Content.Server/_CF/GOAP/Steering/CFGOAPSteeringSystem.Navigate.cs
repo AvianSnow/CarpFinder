@@ -407,7 +407,7 @@ public sealed partial class CFGOAPSteeringSystem
         if (Transform(uid).GridUid is not { } grid
             || !TryComp(grid, out MapGridComponent? gridComp)
             || !TryComp(uid, out CFGOAPSteeringComponent? steering))
-            return !IsDangerous(point);
+            return !IsDangerous(point, uid);
 
         var tile = _maps.WorldToTile(grid, gridComp, point.Position);
         return TileCost(uid, FieldOf((uid, steering)), grid, gridComp, tile) == 0;

@@ -42,6 +42,13 @@ public sealed partial class CFGOAPTacticsPrototype : IPrototype, IInheritingProt
     [DataField]
     public float Commitment = 0.5f;
 
+    /// <summary>
+    /// Response curves added to a target's score, after the weights above, which keep their meaning. Each takes one
+    /// thing it can tell about the target (<see cref="CFGOAPInput"/>), from 0 to 1.
+    /// </summary>
+    [DataField]
+    public List<CFGOAPConsideration> Considerations = new();
+
     /// <summary>Score for a creature that casts spells.</summary>
     [DataField]
     public float Casters;

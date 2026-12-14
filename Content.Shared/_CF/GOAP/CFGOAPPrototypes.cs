@@ -308,6 +308,13 @@ public sealed partial class CFGOAPGoalPrototype : IPrototype
     public bool BelowFleeHealth;
 
     /// <summary>
+    /// A fighting goal, which a directive may leave out (<see cref="CFGOAPDirective.Goals"/>). Fleeing, healing, fire,
+    /// going home and chores are not.
+    /// </summary>
+    [DataField]
+    public bool Combat;
+
+    /// <summary>
     /// Nothing is going on. It thinks once a second instead of twice, casts no long rays to spot enemies, since its
     /// sight sensor does that, and its feelers only look where something is near.
     /// </summary>

@@ -20,6 +20,26 @@ public sealed partial class CFGOAPComponent : Component
     [DataField]
     public ProtoId<CFGOAPTacticsPrototype> Tactics = "Default";
 
+    /// <summary>What its wits let it do, by its Intelligence modifier (<c>goapIntelligence</c>). Unset is as before.</summary>
+    [DataField]
+    public ProtoId<CFGOAPIntelligencePrototype>? Intelligence;
+
+    /// <summary>Its tactical phases (<c>goapDirectives</c>). Unset fights as every brain did before them.</summary>
+    [DataField]
+    public ProtoId<CFGOAPDirectivesPrototype>? Directives;
+
+    /// <summary>The directive that held on its last think, by its id.</summary>
+    [ViewVariables]
+    public string? Directive;
+
+    /// <summary>Tactics that directive puts in place of <see cref="Tactics"/>.</summary>
+    [ViewVariables]
+    public ProtoId<CFGOAPTacticsPrototype>? DirectiveTactics;
+
+    /// <summary>Since when it has had a target, for directives that wait on the fight.</summary>
+    [ViewVariables]
+    public TimeSpan? FightSince;
+
     /// <summary>
     /// It fights unlike any group it joins, as a leader such as the kobold trapper does, so an encounter leaves its
     /// personality, tactics and lists alone. Without this, an encounter's settings replace the monster's own.

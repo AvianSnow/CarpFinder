@@ -697,6 +697,9 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
         _lookup.GetLocalEntitiesIntersecting(grid, area, _panicFound, LookupFlags.Static | LookupFlags.Sensors);
         foreach (var other in _panicFound)
         {
+            if (IgnoredDanger(ent, other))
+                continue;
+
             var dangerous = HasComp<CFDangerousTileComponent>(other);
             if (!TryComp(other, out PhysicsComponent? body) || !dangerous && !(body.Hard && body.BodyType == BodyType.Static))
                 continue;
@@ -814,6 +817,9 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
 
         if (HasComp<MobStateComponent>(other))
             return _mobState.IsAlive(other) && !(ent.Comp.FeltMobs == CFGOAPFeltMobs.Chase && _factions.CanHarm(ent, other));
+
+        if (IgnoredDanger(ent, other))
+            return false;
 
         if (HasComp<CFDangerousTileComponent>(other))
             return true;
@@ -996,6 +1002,9 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
                    && _stealth.Detection(other, uid) != CFDetection.Undetected;
         }
 
+        if (IgnoredDanger(uid, other))
+            return false;
+
         if (HasComp<CFDangerousTileComponent>(other))
             return true;
 
@@ -1028,10 +1037,31 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
         return best < 0 ? Vector2.Zero : toWorld.RotateVec(CFGOAPSteeringMath.Directions[best]);
     }
 
-    /// <summary>Whether a point is on a dangerous tile.</summary>
-    public bool IsDangerous(MapCoordinates point)
+    /// <summary>
+    /// Whether a point is on a dangerous tile. With a creature, a temporary danger such as fire does not count for one
+    /// too dim to fear it (<see cref="CFGOAPSteeringComponent.IgnoresHazards"/>).
+    /// </summary>
+    public bool IsDangerous(MapCoordinates point, EntityUid? creature = null)
     {
-        return _lookup.GetEntitiesInRange<CFDangerousTileComponent>(point, TileHalfWidth, TileLookup).Count > 0;
+        var ignores = creature is { } uid && IgnoresHazards(uid);
+        foreach (var danger in _lookup.GetEntitiesInRange<CFDangerousTileComponent>(point, TileHalfWidth, TileLookup))
+        {
+            if (!ignores || !danger.Comp.Temporary)
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool IgnoresHazards(EntityUid uid)
+    {
+        return CompOrNull<CFGOAPSteeringComponent>(uid)?.IgnoresHazards ?? false;
+    }
+
+    /// <summary>A temporary danger this creature is too dim to fear: neither danger nor wall to it.</summary>
+    private bool IgnoredDanger(EntityUid uid, EntityUid other)
+    {
+        return TryComp(other, out CFDangerousTileComponent? danger) && danger.Temporary && IgnoresHazards(uid);
     }
 
     [SubscribeLocalEvent]
