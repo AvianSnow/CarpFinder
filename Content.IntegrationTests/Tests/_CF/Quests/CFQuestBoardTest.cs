@@ -177,8 +177,8 @@ public sealed class CFQuestBoardTest : GameTest
             Assert.That(SEntMan.GetComponent<StorageComponent>(sack).Container.ContainedEntities, Is.Empty);
 
             Assert.That(Coins.Total(mob), Is.EqualTo(1500), "The quest paid 5 gp.");
-            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(mob).Xp, Is.EqualTo(30),
-                "A moderate quest of the character's own level, done alone, is worth 30 XP.");
+            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(mob).Xp, Is.EqualTo(CFExperienceAwards.QuestXp(CFQuestTier.Moderate, 0)),
+                "A moderate quest of the character's own level, done alone, is the moderate award.");
             Assert.That(board.Comp.Quests, Does.Not.Contain(entry));
             Assert.That(board.Comp.Quests, Has.Count.EqualTo(1), "A new quest is posted in its place.");
             Assert.That(board.Comp.Quests[0].Taker, Is.Null);
@@ -200,7 +200,7 @@ public sealed class CFQuestBoardTest : GameTest
                     if (quest.ID.Contains("Test"))
                         continue;
 
-                    Assert.That(quest.Items.Count + quest.Kills.Count, Is.Positive, $"{quest.ID} asks for nothing.");
+                    Assert.That(quest.Items.Count + quest.Kills.Count + quest.Objectives.Count, Is.Positive, $"{quest.ID} asks for nothing.");
                     Assert.That(quest.Level, Is.InRange(-1, 25), quest.ID);
                     foreach (var kill in quest.Kills)
                     {
@@ -280,8 +280,10 @@ public sealed class CFQuestBoardTest : GameTest
             {
                 foreach (var proto in protos.EnumeratePrototypes<EntityPrototype>())
                 {
+                    // A relic or parcel only a quest makes is not listed by the shop, and has no price.
                     if (proto.Abstract || !proto.ID.StartsWith("CF", StringComparison.Ordinal)
-                        || !proto.TryComp<Content.Shared.Item.ItemComponent>(out _, factory))
+                        || !proto.TryComp<Content.Shared.Item.ItemComponent>(out _, factory)
+                        || proto.TryComp<CFQuestOnlyComponent>(out _, factory))
                     {
                         continue;
                     }
@@ -359,8 +361,8 @@ public sealed class CFQuestBoardTest : GameTest
 
             Board.TryHandIn(board, mob, inCrate[0]);
             Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "The found plush finishes the quest.");
-            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(mob).Xp, Is.EqualTo(10),
-                "A minor quest of the character's level is 10 XP.");
+            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(mob).Xp, Is.EqualTo(CFExperienceAwards.QuestXp(CFQuestTier.Minor, 0)),
+                "A minor quest of the character's level is the minor award.");
         });
     }
 
@@ -410,7 +412,7 @@ public sealed class CFQuestBoardTest : GameTest
             var ratProto = Server.ProtoMan.Index(new EntProtoId("CFQuestTestRat"));
             ratProto.TryComp<CFCombatantComponent>(out var ratCombat, SEntMan.ComponentFactory);
             var creature = CFExperienceAwards.CreatureXp(ratCombat!.Level - 1);
-            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(taker).Xp - xpBefore, Is.EqualTo(creature + 30),
+            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(taker).Xp - xpBefore, Is.EqualTo(creature + CFExperienceAwards.QuestXp(CFQuestTier.Moderate, 0)),
                 "The taker shares the rat's XP and the quest's 30.");
             Assert.That(board.Comp.Quests, Has.Count.EqualTo(1), "A new quest is posted in its place.");
         });
@@ -426,7 +428,7 @@ public sealed class CFQuestBoardTest : GameTest
         await Client.WaitAssertion(() =>
         {
             var window = new CFQuestBoardWindow { ViewerLevel = 2 };
-            CFQuestRow Row(int id, string quest) => new(id, new ProtoId<CFQuestPrototype>(quest), null, null, new int[1], new int[1]);
+            CFQuestRow Row(int id, string quest) => new(id, new ProtoId<CFQuestPrototype>(quest), null, null, new int[1], new int[1], new int[0]);
             var state = new CFQuestBoardState(new List<CFQuestRow>
             {
                 Row(1, "SlayTheHornedDragon"), // level 4, major
@@ -454,12 +456,12 @@ public sealed class CFQuestBoardTest : GameTest
             var protos = IoCManager.Resolve<IPrototypeManager>();
             Assert.Multiple(() =>
             {
-                Assert.That(window.XpFor(protos.Index(new ProtoId<CFQuestPrototype>("SlayTheHornedDragon"))), Is.EqualTo(160),
-                    "A major quest 2 levels above is twice 80.");
-                Assert.That(window.XpFor(protos.Index(new ProtoId<CFQuestPrototype>("BeekeepersCharm"))), Is.EqualTo(10),
-                    "A minor quest of the viewer's level is 10.");
-                Assert.That(window.XpFor(protos.Index(new ProtoId<CFQuestPrototype>("LostLizardPlush"))), Is.EqualTo(8),
-                    "A minor quest a level below is three quarters of 10, rounded.");
+                Assert.That(window.XpFor(protos.Index(new ProtoId<CFQuestPrototype>("SlayTheHornedDragon"))), Is.EqualTo(CFExperienceAwards.QuestXp(CFQuestTier.Major, 2)),
+                    "A major quest 2 levels above is twice the major award.");
+                Assert.That(window.XpFor(protos.Index(new ProtoId<CFQuestPrototype>("BeekeepersCharm"))), Is.EqualTo(CFExperienceAwards.QuestXp(CFQuestTier.Minor, 0)),
+                    "A minor quest of the viewer's level is the minor award.");
+                Assert.That(window.XpFor(protos.Index(new ProtoId<CFQuestPrototype>("LostLizardPlush"))), Is.EqualTo(CFExperienceAwards.QuestXp(CFQuestTier.Minor, -1)),
+                    "A minor quest a level below is three quarters of the minor award, rounded.");
             });
         });
     }

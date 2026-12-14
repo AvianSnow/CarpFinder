@@ -1,3 +1,4 @@
+using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Character;
 using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
@@ -41,6 +42,79 @@ public sealed partial class CFQuestPrototype : IPrototype
     /// <summary>What has to be slain by the taker's company. Every entry has to be filled.</summary>
     [DataField]
     public List<CFQuestKill> Kills = new();
+
+    /// <summary>What kind of quest it is, for the board's window. What it asks for is in its lists, not here.</summary>
+    [DataField]
+    public CFQuestKind Kind = CFQuestKind.Fetch;
+
+    /// <summary>
+    /// The adventure the quest takes place in. While it is taken, the airship navigator shows it beside that
+    /// adventure, and when the taker's company sets course there its items, creatures and objectives are put in the
+    /// world as it is built. Null for a quest done wherever.
+    /// </summary>
+    [DataField]
+    public ProtoId<CFAdventurePrototype>? Adventure;
+
+    /// <summary>What the taker is handed with the paper, such as a parcel to deliver.</summary>
+    [DataField]
+    public List<EntProtoId> Carry = new();
+
+    /// <summary>Things to do in the quest's adventure: throw a lever, read a monolith, hand over a parcel.</summary>
+    [DataField]
+    public List<CFQuestObjective> Objectives = new();
+}
+
+/// <summary>The kinds of quest a board posts.</summary>
+public enum CFQuestKind : byte
+{
+    Fetch,
+    Kill,
+    Escort,
+    Delivery,
+    PushTheButton,
+    Defense,
+    Mystery,
+    Lore,
+}
+
+/// <summary>
+/// Something to do in a quest's adventure: <see cref="Amount"/> of <see cref="Target"/> are put in the world as it is
+/// built, and each counts once when a player of the taker's company uses it for <see cref="Seconds"/>. With
+/// <see cref="Wants"/> the user has to hold that item, which is used up (a parcel handed over). Each target can say
+/// one of <see cref="Texts"/> (a clue, an inscription) and wake <see cref="Ambush"/> round it.
+/// </summary>
+[DataDefinition]
+public sealed partial class CFQuestObjective
+{
+    /// <summary>What they are called on the board and the paper, such as "rune-switches thrown".</summary>
+    [DataField(required: true)]
+    public LocId Name;
+
+    [DataField(required: true)]
+    public EntProtoId Target;
+
+    [DataField]
+    public int Amount = 1;
+
+    /// <summary>How long using one takes.</summary>
+    [DataField]
+    public float Seconds = 2f;
+
+    /// <summary>An item the user must hold to use it. It is used up.</summary>
+    [DataField]
+    public EntProtoId? Wants;
+
+    /// <summary>What each target says when used, the first to the first target placed and so on.</summary>
+    [DataField]
+    public List<LocId> Texts = new();
+
+    /// <summary>Creatures that appear round a target as it is used.</summary>
+    [DataField]
+    public List<EntProtoId> Ambush = new();
+
+    /// <summary>Whether it can only be done once the objective before it in the list is done (the culprit after the clues).</summary>
+    [DataField]
+    public bool AfterPrevious;
 }
 
 /// <summary>
@@ -88,6 +162,13 @@ public sealed partial class CFQuestKill
 
     [DataField(required: true)]
     public List<EntProtoId> Entities = new();
+
+    /// <summary>
+    /// Whether the quest's adventure gets <see cref="Amount"/> of the first of <see cref="Entities"/> put in it for the
+    /// taker's company, so the quarry is there to be slain.
+    /// </summary>
+    [DataField]
+    public bool Spawn;
 }
 
 /// <summary>Text both the board's window and its paper show.</summary>

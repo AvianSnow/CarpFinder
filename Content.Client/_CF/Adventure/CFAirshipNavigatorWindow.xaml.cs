@@ -147,6 +147,22 @@ public sealed partial class CFAirshipNavigatorWindow : DefaultWindow
             FontColorOverride = Color.FromHex("#a0a0a0"),
         });
 
+        // Quests taken on a board that take place here.
+        if (_state != null)
+        {
+            foreach (var quest in _state.Quests)
+            {
+                if (quest.Adventure != adventure.ID)
+                    continue;
+
+                text.AddChild(new Label
+                {
+                    Text = Loc.GetString("cf-airship-entry-quest", ("quest", Loc.GetString(quest.Name)), ("taker", quest.Taker)),
+                    FontColorOverride = Color.FromHex("#d8b45a"),
+                });
+            }
+        }
+
         var go = new Button
         {
             Text = Loc.GetString("cf-airship-window-set-course"),

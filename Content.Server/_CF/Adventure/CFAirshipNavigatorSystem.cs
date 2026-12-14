@@ -1,9 +1,11 @@
 using System.Threading.Tasks;
 using Content.Server.CF.Character;
 using Content.Server.CF.Planet;
+using Content.Server.CF.Quests;
 using Content.Server.Shuttles.Events;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Quests;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
@@ -32,6 +34,7 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
     [Dependency] private CFPlanetSystem _planets = default!;
     [Dependency] private CFPlanetBelowSystem _below = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private CFQuestBoardSystem _quests = default!;
 
     public override void Update(float frameTime)
     {
@@ -90,6 +93,17 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
     private void OnUiOpened(Entity<CFAirshipNavigatorComponent> ent, ref BoundUIOpenedEvent args)
     {
         UpdateUi(ent);
+    }
+
+    /// <summary>A quest was taken, given up or done: every navigator shows the quests beside their adventures anew.</summary>
+    [SubscribeLocalEvent]
+    private void OnQuestsChanged(ref CFQuestsChangedEvent args)
+    {
+        var query = EntityQueryEnumerator<CFAirshipNavigatorComponent>();
+        while (query.MoveNext(out var uid, out var navigator))
+        {
+            UpdateUi((uid, navigator));
+        }
     }
 
     [SubscribeLocalEvent]
@@ -200,6 +214,10 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
                 ? await _below.BuildVoyage(adventure, site, partySize, _random.Next())
                 : await _planets.Generate(site, adventure.Level, partySize, _random.Next(), adventure.Site);
             destination = planet is { } built ? new CFDestination(built.Map, built.Landing, null, built.Network) : null;
+
+            // The quests the crew holds here: their item, quarry and objectives go in round the site's deepest point.
+            if (planet is { } world && !TerminatingOrDeleted(world.Map))
+                _quests.PlaceQuests(adventure.ID, world.Map, world.Deepest, user);
         }
 
         if (TerminatingOrDeleted(ent))
@@ -299,7 +317,8 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
 
     private void UpdateUi(Entity<CFAirshipNavigatorComponent> ent)
     {
-        var state = new CFAirshipNavigatorState(ent.Comp.Voyage, ent.Comp.Adventure, ent.Comp.ReturnAt);
+        var state = new CFAirshipNavigatorState(ent.Comp.Voyage, ent.Comp.Adventure, ent.Comp.ReturnAt,
+            _quests.AdventureQuests());
         _ui.SetUiState(ent.Owner, CFAirshipNavigatorUiKey.Key, state);
     }
 }

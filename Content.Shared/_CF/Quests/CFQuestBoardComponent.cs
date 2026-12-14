@@ -1,3 +1,4 @@
+using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -73,6 +74,17 @@ public sealed partial class CFQuestEntry
     /// <summary>Whether its items have been put in a generated site's crate since it was last taken.</summary>
     [DataField]
     public bool Seeded;
+
+    /// <summary>How many of each of the quest's objectives are done, in the order of its list.</summary>
+    [DataField]
+    public List<int> Done = new();
+
+    /// <summary>
+    /// The adventure map the quest's things were put in. While it stands they are not put in again; once the voyage
+    /// is over and it is deleted, the next voyage there puts them in anew.
+    /// </summary>
+    [DataField]
+    public EntityUid? PlacedOn;
 }
 
 [Serializable, NetSerializable]
@@ -89,7 +101,8 @@ public sealed class CFQuestRow(
     NetEntity? taker,
     string? takerName,
     int[] delivered,
-    int[] slain)
+    int[] slain,
+    int[] done)
 {
     public readonly int Id = id;
     public readonly ProtoId<CFQuestPrototype> Quest = quest;
@@ -97,6 +110,7 @@ public sealed class CFQuestRow(
     public readonly string? TakerName = takerName;
     public readonly int[] Delivered = delivered;
     public readonly int[] Slain = slain;
+    public readonly int[] Done = done;
 }
 
 [Serializable, NetSerializable]
@@ -125,3 +139,15 @@ public sealed class CFQuestAbandonMessage(int id) : BoundUserInterfaceMessage
 {
     public readonly int Id = id;
 }
+
+/// <summary>Using a quest's objective, once its do-after is through.</summary>
+[Serializable, NetSerializable]
+public sealed partial class CFQuestObjectiveDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>An item only a quest makes, such as a relic or a parcel: the shop never lists it, and nobody sells it.</summary>
+[RegisterComponent]
+public sealed partial class CFQuestOnlyComponent : Component;
+
+/// <summary>Raised on everything when a quest is taken, given up or done, so the airship navigators show it.</summary>
+[ByRefEvent]
+public readonly record struct CFQuestsChangedEvent;
