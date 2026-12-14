@@ -4,6 +4,7 @@ using Content.Shared.Doors.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Storage;
@@ -142,6 +143,11 @@ public sealed partial class CFQuestBoardSystem
         for (var i = 0; i < quest.Objectives.Count; i++)
         {
             var objective = quest.Objectives[i];
+
+            // A person brought home, or a ward held, is not there to be found again.
+            if ((objective.Escort || objective.Defense != null) && entry.Done[i] >= objective.Amount)
+                continue;
+
             var spots = Spots(centre, objective.Amount, taken);
             for (var n = 0; n < spots.Count; n++)
             {
@@ -177,6 +183,16 @@ public sealed partial class CFQuestBoardSystem
     /// </summary>
     public List<EntityCoordinates> Spots(EntityCoordinates centre, int count, HashSet<Vector2i> taken)
     {
+        return Spots(centre, count, taken, 1, MaxSpotSteps);
+    }
+
+    /// <summary>
+    /// As <see cref="Spots(EntityCoordinates, int, HashSet{Vector2i})"/>, only between <paramref name="minSteps"/> and
+    /// <paramref name="maxSteps"/> steps from the centre where there is such a place, and nearer where there is not.
+    /// </summary>
+    public List<EntityCoordinates> Spots(EntityCoordinates centre, int count, HashSet<Vector2i> taken, int minSteps,
+        int maxSteps)
+    {
         var spots = new List<EntityCoordinates>();
         if (count <= 0)
             return spots;
@@ -196,13 +212,14 @@ public sealed partial class CFQuestBoardSystem
         var open = new Queue<Vector2i>();
         open.Enqueue(start);
         var free = new List<Vector2i>();
+        var near = new List<Vector2i>();
         while (open.TryDequeue(out var tile))
         {
             var steps = distance[tile];
             if (tile != start && !taken.Contains(tile) && Free(gridUid, grid, tile))
-                free.Add(tile);
+                (steps >= minSteps ? free : near).Add(tile);
 
-            if (steps >= MaxSpotSteps)
+            if (steps >= maxSteps)
                 continue;
 
             foreach (var step in Steps)
@@ -217,6 +234,13 @@ public sealed partial class CFQuestBoardSystem
         }
 
         _random.Shuffle(free);
+        if (free.Count < count)
+        {
+            // Too little room that far out: the furthest of the nearer places.
+            near.Sort((a, b) => distance[b].CompareTo(distance[a]));
+            free.AddRange(near);
+        }
+
         var chosen = new List<Vector2i>();
         foreach (var spacing in new[] { SpotSpacing, 1 })
         {
@@ -311,6 +335,10 @@ public sealed partial class CFQuestBoardSystem
         if (args.Handled)
             return;
 
+        // A person or a ward is used with an empty hand, so a healer's toolkit still treats them.
+        if (HasComp<MobStateComponent>(ent) && !Wants(ent))
+            return;
+
         args.Handled = true;
         TryBeginObjective(ent, args.User, args.Used);
     }
@@ -320,6 +348,19 @@ public sealed partial class CFQuestBoardSystem
     {
         if (!args.IsInDetailsRange)
             return;
+
+        if (HasComp<CFQuestEscortComponent>(ent))
+        {
+            args.PushMarkup(Loc.GetString("cf-quest-escort-examine"));
+            return;
+        }
+
+        if (TryComp(ent, out CFQuestDefenseComponent? defense) && Objective(ent) is { Defense: { } hold })
+        {
+            var left = Math.Max(0, (int) Math.Ceiling(hold.Seconds - (_timing.CurTime - defense.StartedAt).TotalSeconds));
+            args.PushMarkup(Loc.GetString("cf-quest-ward-examine", ("seconds", left)));
+            return;
+        }
 
         if (ent.Comp.Used)
         {
@@ -379,10 +420,36 @@ public sealed partial class CFQuestBoardSystem
         }
 
         var (board, entry, quest) = found!.Value;
+        if (objective!.Escort)
+        {
+            StartEscort(ent, user);
+            return true;
+        }
+
+        if (objective.Defense != null)
+        {
+            StartDefense(ent, user, objective.Defense);
+            return true;
+        }
+
+        Count(ent, board, entry, quest, objective, user, used);
+        return true;
+    }
+
+    /// <summary>Counts one of an objective done, says so, wakes its ambush, and finishes the quest with the last.</summary>
+    private void Count(
+        Entity<CFQuestTargetComponent> ent,
+        Entity<CFQuestBoardComponent> board,
+        CFQuestEntry entry,
+        CFQuestPrototype quest,
+        CFQuestObjective objective,
+        EntityUid user,
+        EntityUid? used)
+    {
         ent.Comp.Used = true;
         entry.Done[ent.Comp.Objective]++;
 
-        if (objective!.Wants != null && used is { } item)
+        if (objective.Wants != null && used is { } item)
             Del(item);
 
         var said = ent.Comp.Text is { } text
@@ -403,8 +470,6 @@ public sealed partial class CFQuestBoardSystem
         UpdateUi(board);
         if (IsDone(quest, entry))
             Complete(board, user, entry, quest);
-
-        return true;
     }
 
     /// <summary>
@@ -435,6 +500,15 @@ public sealed partial class CFQuestBoardSystem
 
         if (ent.Comp.Used || entry.Done[ent.Comp.Objective] >= objective.Amount)
             return Loc.GetString("cf-quest-target-already");
+
+        if (HasComp<CFQuestEscortComponent>(ent))
+            return Loc.GetString("cf-quest-escort-already");
+
+        if (HasComp<CFQuestDefenseComponent>(ent))
+            return Loc.GetString("cf-quest-ward-already");
+
+        if (HasComp<MobStateComponent>(ent) && !_mobState.IsAlive(ent))
+            return Loc.GetString("cf-quest-target-fallen");
 
         if (objective.AfterPrevious && ent.Comp.Objective > 0)
         {

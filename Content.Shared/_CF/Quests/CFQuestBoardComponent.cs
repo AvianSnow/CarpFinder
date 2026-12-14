@@ -1,3 +1,4 @@
+using Robust.Shared.GameStates;
 using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
@@ -147,6 +148,14 @@ public sealed partial class CFQuestObjectiveDoAfterEvent : SimpleDoAfterEvent;
 /// <summary>An item only a quest makes, such as a relic or a parcel: the shop never lists it, and nobody sells it.</summary>
 [RegisterComponent]
 public sealed partial class CFQuestOnlyComponent : Component;
+
+/// <summary>
+/// Someone or something a quest has put in the players' care, such as a ward to hold or a person to bring home. No
+/// player, and nothing of a player's, can harm it (<c>CFFactionSystem.CanHarm</c>): only monsters can, so a stray
+/// fireball does not end the quest.
+/// </summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class CFQuestChargeComponent : Component;
 
 /// <summary>Raised on everything when a quest is taken, given up or done, so the airship navigators show it.</summary>
 [ByRefEvent]

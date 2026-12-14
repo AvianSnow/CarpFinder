@@ -228,3 +228,44 @@ cf-quest-sun-tablets-desc = Deep in the Sunscorched Pit lie the tablets of a peo
 cf-quest-text-sun-1 = "We dug for the stone that floats, and sold it to the islands."
 cf-quest-text-sun-2 = "The islands rose higher and stopped buying. We kept digging."
 cf-quest-text-sun-3 = "When the pit was empty, we climbed into the last of the stone and asked it to carry us up."
+
+# Escort
+cf-quest-escort-hermit = The Hermit of Wolfwood
+cf-quest-escort-hermit-desc = Odo the hermit has lived in Wolfwood for forty years, and now he wants out. The wolves have other ideas. Find him and bring him aboard your airship.
+cf-quest-obj-escort-hermit = Odo brought aboard
+cf-quest-text-escort-hermit = Odo settles onto a crate and sighs. "Forty years. Should have left at thirty-nine."
+cf-quest-escort-apprentice = The Runaway Apprentice
+cf-quest-escort-apprentice-desc = An alchemist's apprentice went into the Overgrown Hollow after rare herbs and has not come out. Her master wants her back, herbs or no herbs.
+cf-quest-obj-escort-apprentice = Pell brought aboard
+cf-quest-text-escort-apprentice = Pell empties her satchel onto the deck. It is all weeds. "Don't tell him."
+cf-quest-escort-pilgrim = The Pilgrim in the Barrow
+cf-quest-escort-pilgrim-desc = Brother Anselm went down into the Barrow of the Nameless to pray for the dead. The temple fears the dead have answered. Bring him out alive.
+cf-quest-obj-escort-pilgrim = Brother Anselm brought aboard
+cf-quest-text-escort-pilgrim = Brother Anselm kneels on the deck and gives thanks, mostly to you.
+cf-quest-escort-scout = The Lost Scout
+cf-quest-escort-scout-desc = Ysolde of the castle watch sent one last signal from the Pinewood ridges before she went quiet. She is out of arrows. Go and get her.
+cf-quest-obj-escort-scout = Ysolde brought aboard
+cf-quest-text-escort-scout = Ysolde drops against the rail. "Next time, I'm taking more arrows."
+cf-quest-escort-start = { $name } falls in behind you. Get them to the airship.
+cf-quest-escort-aboard = { $name } is safe aboard and goes below decks.
+cf-quest-escort-lost = { $name } has fallen. The quest "{ $quest }" waits for another voyage.
+cf-quest-escort-already = They are already following someone.
+cf-quest-escort-examine = They are following you to the airship.
+
+# Defense and control
+cf-quest-obj-ward = warding stone held
+cf-quest-ward-hamlet = Hold the Hamlet Ward
+cf-quest-ward-hamlet-desc = The priest has found the old warding stone of the abandoned hamlet. Wake it and the dead for a mile around will come to break it. Hold it until the ward takes, and the hamlet is safe to resettle.
+cf-quest-ward-warren = Ward of the Warren
+cf-quest-ward-warren-desc = The farmers want the Meadow Warren's vermin kept out of their fields for good. There is a warding stone inside. Wake it and keep it standing while everything in the warren comes for it.
+cf-quest-ward-ridge = Hold the Ridge
+cf-quest-ward-ridge-desc = The wolves of the Pinewood ridges have grown bold enough to hunt the trade road. A warding stone on the ridge will push them back, once it has taken hold. They will not let it take hold quietly.
+cf-quest-ward-vigil = The Frozen Vigil
+cf-quest-ward-vigil-desc = The Frozen Ossuary's last warding stone has to be woken and held while it seals the crypt. Everything still walking down there will come to stop it.
+cf-quest-ward-start = The ward wakes! Hold it for { $seconds } seconds.
+cf-quest-ward-wave = Something is coming for the ward.
+cf-quest-ward-held = The ward takes hold. The land about it is quiet.
+cf-quest-ward-lost = The warding stone shatters. The quest "{ $quest }" waits for another voyage.
+cf-quest-ward-already = The ward is already awake. Hold it!
+cf-quest-ward-examine = It is awake. Hold it for { $seconds } more seconds.
+cf-quest-target-fallen = It is too late for that.

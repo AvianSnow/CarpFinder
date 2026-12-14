@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
@@ -397,6 +398,17 @@ public sealed class CFQuestAdventureTest : GameTest
                         {
                             Assert.That(protos.HasIndex<EntityPrototype>(ambush), $"{quest.ID}'s ambush {ambush} does not exist.");
                         }
+
+                        foreach (var mob in objective.Defense?.Waves.SelectMany(w => w.Mobs) ?? Enumerable.Empty<EntProtoId>())
+                        {
+                            Assert.That(protos.HasIndex<EntityPrototype>(mob), $"{quest.ID}'s raider {mob} does not exist.");
+                        }
+
+                        if (objective.Escort || objective.Defense != null)
+                        {
+                            Assert.That(protos.Index<EntityPrototype>(objective.Target).TryComp<CFQuestChargeComponent>(out _, SEntMan.ComponentFactory),
+                                $"{quest.ID}'s {objective.Target} is in the players' care, and must have CFQuestCharge.");
+                        }
                     }
 
                     foreach (var kill in quest.Kills)
@@ -408,8 +420,7 @@ public sealed class CFQuestAdventureTest : GameTest
                     }
                 }
 
-                foreach (var kind in new[] { CFQuestKind.Fetch, CFQuestKind.Kill, CFQuestKind.Delivery,
-                             CFQuestKind.PushTheButton, CFQuestKind.Mystery, CFQuestKind.Lore })
+                foreach (var kind in Enum.GetValues<CFQuestKind>())
                 {
                     Assert.That(kinds, Does.Contain(kind), $"The board has {kind} quests.");
                 }

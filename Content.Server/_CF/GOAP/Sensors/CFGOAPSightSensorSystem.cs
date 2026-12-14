@@ -27,6 +27,9 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
 
     private const float ReachTiles = 1.25f;
 
+    /// <summary>How close someone has to come before a creature sent against something turns to fight them.</summary>
+    private const float SiegeEngageTiles = 2.5f;
+
     /// <summary>The creature a companion's master pointed at beats any score tactics give, while it can be seen.</summary>
     private const float PointedScore = 1_000_000f;
 
@@ -60,7 +63,18 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
 
         if (!TryFindBestEnemy(args.Creature, args.Here, out var seen) && !TryGetFelt(uid, out seen))
         {
+            if (Besiege(args.Creature))
+                return;
+
             ForgetIfAtPeace(args.Creature);
+            return;
+        }
+
+        // Sent against something, it heads there and only stops for whoever gets in its way.
+        if (seen != CompOrNull<CFGOAPSiegeComponent>(uid)?.Target
+            && (_transform.GetMapCoordinates(seen).Position - args.Here.Position).Length() > SiegeEngageTiles
+            && Besiege(args.Creature))
+        {
             return;
         }
 
@@ -119,6 +133,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         var uid = ent.Owner;
         var best = float.MinValue;
         var companion = CompOrNull<CFCompanionComponent>(uid);
+        var siege = CompOrNull<CFGOAPSiegeComponent>(uid);
         foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(here, SightTiles))
         {
             if (mob.Owner == uid
@@ -140,6 +155,10 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
             if (!pointedAt && _taunts.IsTauntedBy(uid, mob))
                 score = PointedScore;
 
+            // What it was sent against comes before anyone else.
+            if (siege != null && mob.Owner == siege.Target)
+                score = PointedScore * 2f;
+
             if (score <= best || !_examine.InRangeUnOccluded(uid, mob, SightTiles))
                 continue;
 
@@ -148,6 +167,25 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         }
 
         return best > float.MinValue;
+    }
+
+    /// <summary>
+    /// A creature sent against something it cannot see heads for where that thing stands, as an encounter's order
+    /// sends it. False when it was sent against nothing, or the thing is gone.
+    /// </summary>
+    private bool Besiege(Entity<CFGOAPComponent> ent)
+    {
+        if (!TryComp(ent, out CFGOAPSiegeComponent? siege)
+            || TerminatingOrDeleted(siege.Target)
+            || !_mobState.IsAlive(siege.Target)
+            || Transform(siege.Target).MapID != Transform(ent).MapID)
+            return false;
+
+        // Arrived and still not in sight: look again from where it stands.
+        if (ent.Comp.Target != siege.Target || ent.Comp.LkpReached)
+            Follow(ent, siege.Target);
+
+        return true;
     }
 
     /// <summary>

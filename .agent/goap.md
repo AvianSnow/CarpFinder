@@ -109,6 +109,10 @@ Built on 13 November 2026 to stop twitching. Tests: `CFGOAPMovementTest`, `CFGOA
 | A leader who fights unlike its group | Give it `keepOwnLists: true` and its own `CFGOAP` lists. `Enlist` puts an encounter's tactics, goals and actions on every other brain. Profile and tactics are only replaced when the encounter names them |
 | An action worth weighing | A `CFGOAPValue`, a case in `CFGOAPTacticsSystem.Value`, and `valuedBy` on the action. Measure it against a clean Strike, which is 1 |
 
+## Sieges
+
+A brain with `CFGOAPSiegeComponent` was sent against one thing, as the waves a quest's ward draws are (`CFQuestBoardSystem.Charges.cs`). `CFGOAPSightSensorSystem` scores that thing above anything else it sees. When it cannot see it, or sees only someone further than 2.5 tiles off, it sets its target and last known position on the thing (`Besiege`) and walks there as an encounter's order sends it. Only creatures are ever targets, so a thing to besiege is built as one: `MobState`, `CFCombatant`, a static body. Whoever sends it sets `NeverSleeps`, or a wave sent from out of earshot dozes off on the way. Removing the component lets it choose for itself again.
+
 ## Rules
 
 - It never cheats. Sensors use sight, the influence maps, the last known position, and nodes. Hiders are found by Seek, never known.

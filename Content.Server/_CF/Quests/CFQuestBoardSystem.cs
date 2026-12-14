@@ -87,6 +87,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         if (Find(ent, args.Id) is not { Taker: not null } entry || !MayWorkOn(args.Actor, entry))
             return;
 
+        Release(ent, entry);
         entry.Taker = null;
         entry.TakerName = null;
         entry.Seeded = false;
@@ -440,6 +441,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         if (!ent.Comp.Quests.Remove(entry))
             return;
 
+        Release(ent, entry);
         Fill(ent);
         Changed();
 

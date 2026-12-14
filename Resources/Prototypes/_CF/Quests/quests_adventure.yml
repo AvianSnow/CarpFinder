@@ -1,7 +1,7 @@
 # Quests that take place in an adventure on the airship's navigator (adventure:). While one is taken, the navigator
 # shows it beside that adventure, and when the taker's company sets course there its relic, quarry and objectives are
 # put in the world round the site's deepest point (CFQuestBoardSystem.PlaceQuests). Each quest's level is its
-# adventure's. Escort and Defense & Control quests are not built yet.
+# adventure's.
 
 # Fetch: a relic only a quest makes, left in a crate in the adventure.
 - type: quest
@@ -417,3 +417,159 @@
     amount: 3
     seconds: 6
     texts: [ cf-quest-text-sun-1, cf-quest-text-sun-2, cf-quest-text-sun-3 ]
+
+# Escort: a person lost in the adventure follows whoever finds them, and counts once aboard an airship. Only monsters
+# can hurt them. If they die, they are put in the adventure again on the next voyage.
+- type: quest
+  id: TheHermitOfWolfwood
+  kind: Escort
+  name: cf-quest-escort-hermit
+  description: cf-quest-escort-hermit-desc
+  adventure: Wolfwood
+  level: 1
+  tier: Moderate
+  reward: 300
+  objectives:
+  - name: cf-quest-obj-escort-hermit
+    target: CFQuestHermit
+    escort: true
+    texts: [ cf-quest-text-escort-hermit ]
+
+- type: quest
+  id: TheRunawayApprentice
+  kind: Escort
+  name: cf-quest-escort-apprentice
+  description: cf-quest-escort-apprentice-desc
+  adventure: OvergrownHollow
+  level: 1
+  tier: Minor
+  reward: 200
+  objectives:
+  - name: cf-quest-obj-escort-apprentice
+    target: CFQuestApprentice
+    escort: true
+    texts: [ cf-quest-text-escort-apprentice ]
+
+- type: quest
+  id: ThePilgrimInTheBarrow
+  kind: Escort
+  name: cf-quest-escort-pilgrim
+  description: cf-quest-escort-pilgrim-desc
+  adventure: BarrowOfTheNameless
+  level: 2
+  tier: Moderate
+  reward: 450
+  objectives:
+  - name: cf-quest-obj-escort-pilgrim
+    target: CFQuestPilgrim
+    escort: true
+    texts: [ cf-quest-text-escort-pilgrim ]
+
+- type: quest
+  id: TheLostScout
+  kind: Escort
+  name: cf-quest-escort-scout
+  description: cf-quest-escort-scout-desc
+  adventure: PinewoodRidges
+  level: 3
+  tier: Moderate
+  reward: 550
+  objectives:
+  - name: cf-quest-obj-escort-scout
+    target: CFQuestScout
+    escort: true
+    texts: [ cf-quest-text-escort-scout ]
+
+# Defense and control: a warding stone that, once woken, draws waves of monsters, and must stand until its time is
+# up. If it falls, it is put in the adventure again on the next voyage.
+- type: quest
+  id: HoldTheHamletWard
+  kind: Defense
+  name: cf-quest-ward-hamlet
+  description: cf-quest-ward-hamlet-desc
+  adventure: AbandonedHamlet
+  level: 1
+  tier: Moderate
+  reward: 300
+  objectives:
+  - name: cf-quest-obj-ward
+    target: CFQuestWardStone
+    seconds: 3
+    defense:
+      seconds: 75
+      waves:
+      - at: 0
+        mobs: [ CFMobZombieShambler, CFMobZombieShambler ]
+      - at: 25
+        mobs: [ CFMobZombieShambler, CFMobZombieShambler ]
+      - at: 50
+        mobs: [ CFMobPlagueZombie, CFMobZombieShambler ]
+
+- type: quest
+  id: WardOfTheWarren
+  kind: Defense
+  name: cf-quest-ward-warren
+  description: cf-quest-ward-warren-desc
+  adventure: MeadowWarren
+  level: 2
+  tier: Moderate
+  reward: 450
+  objectives:
+  - name: cf-quest-obj-ward
+    target: CFQuestWardStone
+    seconds: 3
+    defense:
+      seconds: 90
+      waves:
+      - at: 0
+        mobs: [ CFMobGiantRat, CFMobGiantRat, CFMobGiantRat ]
+      - at: 30
+        mobs: [ CFMobGiantBat, CFMobGiantBat ]
+      - at: 60
+        mobs: [ CFMobGiantRat, CFMobGiantRat, CFMobGiantViper ]
+
+- type: quest
+  id: HoldTheRidge
+  kind: Defense
+  name: cf-quest-ward-ridge
+  description: cf-quest-ward-ridge-desc
+  adventure: PinewoodRidges
+  level: 3
+  tier: Moderate
+  reward: 550
+  objectives:
+  - name: cf-quest-obj-ward
+    target: CFQuestWardStone
+    seconds: 3
+    defense:
+      seconds: 90
+      waves:
+      - at: 0
+        mobs: [ CFMobWolf, CFMobWolf ]
+      - at: 30
+        mobs: [ CFMobWolf, CFMobWolf, CFMobWolf ]
+      - at: 60
+        mobs: [ CFMobDireWolf, CFMobWolf ]
+
+- type: quest
+  id: TheFrozenVigil
+  kind: Defense
+  name: cf-quest-ward-vigil
+  description: cf-quest-ward-vigil-desc
+  adventure: FrozenOssuary
+  level: 4
+  tier: Moderate
+  reward: 800
+  objectives:
+  - name: cf-quest-obj-ward
+    target: CFQuestWardStone
+    seconds: 3
+    defense:
+      seconds: 90
+      waves:
+      - at: 0
+        mobs: [ CFMobSkeletonguardMelee, CFMobSkeletonguardMelee ]
+      - at: 30
+        mobs: [ CFMobBoneHound, CFMobSkeletonguardRanged, CFMobSkeletonguardMelee ]
+      - at: 60
+        mobs: [ CFMobGhoulStalker, CFMobSkeletalChampion ]

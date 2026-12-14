@@ -115,6 +115,44 @@ public sealed partial class CFQuestObjective
     /// <summary>Whether it can only be done once the objective before it in the list is done (the culprit after the clues).</summary>
     [DataField]
     public bool AfterPrevious;
+
+    /// <summary>
+    /// Escort: the target is a person. Using it makes them follow the user as a peaceful companion, and the objective
+    /// counts once they stand aboard an airship. If they die, the quest's things are put in the adventure again on
+    /// the next voyage.
+    /// </summary>
+    [DataField]
+    public bool Escort;
+
+    /// <summary>
+    /// Defense and control: the target is a ward that monsters attack. Using it starts the defense, waves come at it,
+    /// and the objective counts once it has stood for <see cref="CFQuestDefense.Seconds"/>. If it falls, the quest's
+    /// things are put in the adventure again on the next voyage.
+    /// </summary>
+    [DataField]
+    public CFQuestDefense? Defense;
+}
+
+/// <summary>How long a quest's ward must stand, and what comes at it when.</summary>
+[DataDefinition]
+public sealed partial class CFQuestDefense
+{
+    [DataField]
+    public float Seconds = 90f;
+
+    [DataField(required: true)]
+    public List<CFQuestWave> Waves = new();
+}
+
+/// <summary>Creatures that come at a ward <see cref="At"/> seconds after its defense begins.</summary>
+[DataDefinition]
+public sealed partial class CFQuestWave
+{
+    [DataField]
+    public float At;
+
+    [DataField(required: true)]
+    public List<EntProtoId> Mobs = new();
 }
 
 /// <summary>
