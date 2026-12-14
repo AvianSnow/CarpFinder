@@ -72,6 +72,11 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
         if (_graceQuery.HasComp(ent) || _mobState.IsIncapacitated(ent, ent.Comp))
             return;
 
+        // CarpFinder: a companion dropping down a hole after its master means to fall, so it neither teeters nor grabs.
+        if (HasComp<CFDropOnPurposeComponent>(ent))
+            return;
+        // CarpFinder end
+
         var grace = EnsureComp<CFLedgeGraceComponent>(ent);
         grace.Ends = _timing.CurTime + Grace;
         grace.Forever = TryComp<CFTraitComponent>(ent, out var traits) && traits.HasTrait(Flying);

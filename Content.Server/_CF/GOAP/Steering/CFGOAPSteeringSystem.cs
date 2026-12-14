@@ -264,6 +264,9 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
         ent.Comp.FeelCountdown = 0;
         ent.Comp.FeelForced = true;
         ent.Comp.Route.Clear();
+        if (ent.Comp.LevelWay != null)
+            ForgetLevelWay((ent.Owner, ent.Comp));
+
         ApplySpeed((ent.Owner, ent.Comp));
         Halt((ent.Owner, ent.Comp));
     }

@@ -8,19 +8,21 @@ public sealed partial class CFGOAPTrailSensorSystem : EntitySystem
 {
     [Dependency] private CFGOAPSystem _goap = default!;
     [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
+    [Dependency] private Steering.CFGOAPLevelWaySystem _levelWays = default!;
 
     [SubscribeLocalEvent(after: [typeof(CFGOAPSightSensorSystem)])]
     private void OnSense(ref CFGOAPSenseEvent args)
     {
         var ent = args.Creature;
-        if (ent.Comp.Lkp is { } lkp && lkp.MapId == args.Here.MapId)
+        if (ent.Comp.Lkp is { } lkp && (lkp.MapId == args.Here.MapId || _levelWays.CanReach(ent, lkp.MapId)))
         {
             args.Facts |= CFGOAPFact.KnowsLkp;
 
-            if ((lkp.Position - args.Here.Position).Length() <= CFGOAPSystem.LkpArrival + args.Profile.LkpKeepOut)
+            if (lkp.MapId == args.Here.MapId
+                && (lkp.Position - args.Here.Position).Length() <= CFGOAPSystem.LkpArrival + args.Profile.LkpKeepOut)
                 ent.Comp.LkpReached = true;
 
-            if (ent.Comp.LkpReached)
+            if (ent.Comp.LkpReached && lkp.MapId == args.Here.MapId)
                 args.Facts |= CFGOAPFact.AtLkp;
         }
 

@@ -13,7 +13,7 @@ public sealed partial class CFGOAPGoToLkpStepSystem : CFGOAPStepSystem
 
     public override void Begin(Entity<CFGOAPComponent> ent, CFGOAPActionPrototype action)
     {
-        if (ent.Comp.Lkp is { } lkp)
+        if (ent.Comp.Lkp is { } lkp && lkp.MapId == _transform.GetMapId(ent.Owner))
             Steering.MoveTo(ent, lkp.Position);
     }
 
@@ -24,9 +24,10 @@ public sealed partial class CFGOAPGoToLkpStepSystem : CFGOAPStepSystem
 
         var profile = Goap.Profile(ent);
         var here = _transform.GetMapCoordinates(ent);
-        if ((lkp.Position - here.Position).Length() > CFGOAPSystem.LkpArrival + profile.LkpKeepOut)
+        if (lkp.MapId != here.MapId
+            || (lkp.Position - here.Position).Length() > CFGOAPSystem.LkpArrival + profile.LkpKeepOut)
         {
-            Steering.Travel(ent, lkp.Position);
+            Steering.Travel(ent, lkp);
             ent.Comp.StepTime = _timing.CurTime;
             return false;
         }

@@ -33,6 +33,9 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     /// <summary>A creature it gave up on is fought again once it comes this close to the companion's master, in tiles.</summary>
     private const float GivenUpMasterTiles = 2f;
 
+    /// <summary>A target last seen this close to a way's entry, in tiles, went that way when it left the level.</summary>
+    private const float TookWayTiles = 2.5f;
+
     /// <summary>The creature a companion's master pointed at beats any score tactics give, while it can be seen.</summary>
     private const float PointedScore = 1_000_000f;
 
@@ -50,6 +53,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     [Dependency] private CFStealthSystem _stealth = default!;
     [Dependency] private Content.Shared.CF.Combat.CFTauntSystem _taunts = default!;
     [Dependency] private CFGOAPLairSensorSystem _lair = default!;
+    [Dependency] private CFGOAPLevelWaySystem _levelWays = default!;
     [Dependency] private Content.Server.CF.Companions.CFCompanionSystem _companions = default!;
 
     [SubscribeLocalEvent]
@@ -68,6 +72,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
 
         if (!TryFindBestEnemy(args.Creature, args.Here, out var seen) && !TryGetFelt(uid, out seen))
         {
+            TrackUpOrDown(args.Creature, args.Here);
             if (Besiege(args.Creature))
                 return;
 
@@ -109,6 +114,44 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         ent.Comp.Lkp = _transform.GetMapCoordinates(target);
         ent.Comp.LkpReached = false;
         ent.Comp.LkpHeading = CompOrNull<PhysicsComponent>(target)?.LinearVelocity ?? Vector2.Zero;
+    }
+
+    /// <summary>
+    /// Its target has left its level, last seen beside a way up or down toward the level it is on now: it saw where
+    /// they went, as a player watching them climb would, so it looks next at the far end of that way. It never reads
+    /// where the target really is.
+    /// </summary>
+    private void TrackUpOrDown(Entity<CFGOAPComponent> ent, MapCoordinates here)
+    {
+        if (ent.Comp.Target is not { } target
+            || TerminatingOrDeleted(target)
+            || ent.Comp.Lkp is not { } lkp
+            || lkp.MapId != here.MapId)
+            return;
+
+        var there = Transform(target).MapID;
+        if (there == here.MapId || !_levelWays.TryGetOffset(here.MapId, there, out var offset) || Math.Abs(offset) != 1)
+            return;
+
+        var ways = new List<CFGOAPLevelWay>();
+        _levelWays.CollectWays(ent, HasComp<CFCompanionComponent>(ent), ways);
+        CFGOAPLevelWay? best = null;
+        var bestDistance = TookWayTiles;
+        foreach (var way in ways)
+        {
+            var distance = Vector2.Distance(way.Entry, lkp.Position);
+            if (Math.Sign(way.Offset) != Math.Sign(offset) || distance > bestDistance)
+                continue;
+
+            best = way;
+            bestDistance = distance;
+        }
+
+        if (best is not { } taken)
+            return;
+
+        ent.Comp.Lkp = new MapCoordinates(taken.Exit, taken.To);
+        ent.Comp.LkpReached = false;
     }
 
     /// <summary>An enemy its rays touched, which they only do in plain view.</summary>

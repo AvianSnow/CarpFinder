@@ -33,6 +33,7 @@ public sealed partial class CFGOAPSleepSystem : EntitySystem
     [Dependency] private CFGOAPEncounterSystem _encounters = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private Steering.CFGOAPLevelWaySystem _levelWays = default!;
 
     /// <summary>The cvar, cached. Settings are not game state.</summary>
     private bool _enabled;
@@ -134,7 +135,12 @@ public sealed partial class CFGOAPSleepSystem : EntitySystem
         var range = goap.WakeFeet / CFAreaGrid.FeetPerTile;
         foreach (var player in players)
         {
-            if (player.MapId == here.MapId && (player.Position - here.Position).LengthSquared() <= range * range)
+            // A player a level up or down counts too, measured flat, so a monster wakes to follow up a stair.
+            if ((player.Position - here.Position).LengthSquared() > range * range)
+                continue;
+
+            if (player.MapId == here.MapId
+                || _levelWays.TryGetOffset(here.MapId, player.MapId, out var offset) && Math.Abs(offset) == 1)
                 return true;
         }
 

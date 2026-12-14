@@ -140,7 +140,7 @@ public sealed partial class CFLadderSystem : EntitySystem
         var outward = _transform.GetWorldRotation(ladder).ToWorldVec();
 
         float target;
-        if (Vector2.Dot(GetInputDirection(mover), -outward) > ClimbInputThreshold)
+        if (Vector2.Dot(GetInputDirection(ent, mover), -outward) > ClimbInputThreshold) // CarpFinder: AI input too
         {
             target = GetMoveSpeed(ent, mover) * ladder.Comp.ClimbSpeedModifier;
 
@@ -149,7 +149,7 @@ public sealed partial class CFLadderSystem : EntitySystem
         }
         else
         {
-            target = mover.Sprinting ? -ladder.Comp.DescendSpeed : 0f;
+            target = mover.Sprinting || HasComp<CFLadderOnPurposeComponent>(ent) ? -ladder.Comp.DescendSpeed : 0f; // CarpFinder: an AI crossing slides down
         }
 
         if (target <= 0f && zPhys.LocalPosition - zPhys.CachedGroundHeight <= GroundTolerance)
@@ -245,10 +245,16 @@ public sealed partial class CFLadderSystem : EntitySystem
     /// World-space direction of the held movement keys. Built from the networked buttons instead of
     /// <see cref="InputMoverComponent.WishDir"/>, so other players' climbing is simulated the same way on clients.
     /// </summary>
-    private Vector2 GetInputDirection(InputMoverComponent mover)
+    private Vector2 GetInputDirection(EntityUid climber, InputMoverComponent mover)
     {
         var buttons = mover.HeldMoveButtons;
         var dir = Vector2.Zero;
+
+        // CarpFinder: a creature with no player holds no buttons. When its AI means to cross the ladder, it writes this
+        // tick's input instead.
+        if (buttons == MoveButtons.None && HasComp<CFLadderOnPurposeComponent>(climber) && mover.CurTickSprintMovement != Vector2.Zero)
+            return _mover.GetParentGridAngle(mover).RotateVec(mover.CurTickSprintMovement.Normalized());
+        // CarpFinder end
 
         if ((buttons & MoveButtons.Up) != 0)
             dir.Y += 1;

@@ -57,6 +57,7 @@ public sealed partial class CFGOAPSystem : EntitySystem
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
     [Dependency] private CFGOAPSteeringSystem _steering = default!;
+    [Dependency] private CFGOAPLevelWaySystem _levelWays = default!;
     [Dependency] private CFGOAPTacticsSystem _tactics = default!;
 
     /// <summary>Filled in as the step systems start up, and fixed after that. Nothing about a creature is kept here.</summary>
@@ -89,14 +90,16 @@ public sealed partial class CFGOAPSystem : EntitySystem
     }
 
     /// <summary>Where home is now. False if it has none it could walk to, such as one on another level.</summary>
-    public bool TryGetHome(Entity<CFGOAPComponent> ent, out MapCoordinates home)
+    public bool TryGetHome(Entity<CFGOAPComponent> ent, out MapCoordinates home, bool anyLevel = false)
     {
         home = default;
         if (ent.Comp.Home is not { } coordinates || !Exists(coordinates.EntityId))
             return false;
 
         home = _transform.ToMapCoordinates(coordinates);
-        return home.MapId == Transform(ent).MapID;
+        var here = Transform(ent).MapID;
+        // On another level it only counts while some way leads there: a home it cannot get back to is no home.
+        return home.MapId == here || anyLevel && _levelWays.CanReach(ent, home.MapId);
     }
 
     /// <summary>Stops whatever it was doing.</summary>

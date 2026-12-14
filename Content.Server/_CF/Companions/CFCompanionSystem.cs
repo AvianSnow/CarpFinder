@@ -155,6 +155,26 @@ public sealed partial class CFCompanionSystem : EntitySystem
     }
 
     /// <summary>
+    /// A companion with no way to its master, such as on another level with no stair, vanishes in a puff of smoke and
+    /// appears beside them in another, as summons come and go.
+    /// </summary>
+    public void Rejoin(EntityUid companion)
+    {
+        if (!TryComp(companion, out CFCompanionComponent? comp)
+            || !comp.Summoner.IsValid()
+            || TerminatingOrDeleted(comp.Summoner))
+            return;
+
+        SpawnAtPosition(RejoinPuff, _transform.GetMoverCoordinates(companion));
+        var beside = _transform.GetMoverCoordinates(comp.Summoner);
+        _transform.SetCoordinates(companion, beside);
+        SpawnAtPosition(RejoinPuff, beside);
+        ThinkNow(companion);
+    }
+
+    private static readonly EntProtoId RejoinPuff = "CFSummonPuff";
+
+    /// <summary>
     /// Puts the companion in a stance: its leash, how long it keeps after a runner, and for Guard how close an enemy must
     /// come before it fights.
     /// </summary>

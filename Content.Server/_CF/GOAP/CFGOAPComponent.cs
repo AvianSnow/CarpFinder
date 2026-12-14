@@ -132,6 +132,12 @@ public sealed partial class CFGOAPComponent : Component
     /// <summary>It could walk straight to its place behind its master when it last checked.</summary>
     public bool FollowStraight;
 
+    /// <summary>
+    /// Since when a companion following its master to another level has found no way there. After a while it gives up
+    /// walking and appears beside them.
+    /// </summary>
+    public TimeSpan? FollowLostSince;
+
     /// <summary>Allies already seen down, so a reflex fires once for each.</summary>
     public HashSet<EntityUid> FallenAllies = new();
 

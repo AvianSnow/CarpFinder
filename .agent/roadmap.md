@@ -728,7 +728,7 @@ Built at the user's request (`CFHouseShaperTest`, `CFVillageStoreyTest`), not pl
 - [ ] Not played yet: the earth beside cellar walls, walking a tunnel, and a pillar ladder.
 - Two-tile stair openings with a rail, done on 13 December 2026 at the user's request, not played yet (`CFHouseShaperTest`, `CFZLevelTest`): a placed stair opens two tiles above (its own and the one before its foot), and a `CFStairOutline` rail closes the opening's sides and far end, open towards the arrival. Builders may build the rail from planks. Drawn plan stairs keep their one tile and no rail.
 - [ ] Not played yet: walking into the rail, its look over the hole, and building one from the menu over an open tile.
-- [ ] Monsters upstairs do not follow a party across levels (6e). To be patched.
+- [x] Monsters upstairs do not follow a party across levels (6e). Built on 14 December 2026, not played yet: they follow by stairs (6q chunk 2).
 
 ### Airship dock, 11 December 2026
 
@@ -956,8 +956,8 @@ The labels are the sections of Phase 6 in `roadmapold.md`, which has the design.
 
 **6e. Wayfinding / topological hint nodes**
 
-- [ ] Stairs/hole nodes link to the next Z-level. `linked` exists, but nothing follows it yet, so pursuit stops at the stairs.
-- [ ] Monsters in a village's upper storeys do not follow across levels, nor does anything chase a party up the stairs. To be patched.
+- [ ] Stairs/hole nodes link to the next Z-level. `linked` exists, but nothing follows it yet. Pursuit no longer stops at the stairs: GOAP finds stairs itself (6q chunk 2), so the nodes may not be needed.
+- [x] Monsters in a village's upper storeys do not follow across levels, nor does anything chase a party up the stairs. Built on 14 December 2026, not played yet (6q chunk 2).
 
 **6f. Personalities**
 
@@ -1054,7 +1054,8 @@ A creature on a one-tile bridge between lava shook in place and never crossed, a
 Design `docs/superpowers/specs/2026-12-14-goap-layers-design.md`, plan `docs/superpowers/plans/2026-12-14-goap-layers.md`: seven chunks, built on the existing GOAP, each tried in game before the next.
 
 - [ ] Chunk 1, companion fixes, built (`CFCompanionBehaviourTest`), not played yet. A companion held by a friend's Treat Wounds no longer struggles free. An order has a 20 tile leash from the master. A target that keeps running for 6 seconds is given up and left alone for 15. Stances on the companion's right-click menu: Defensive, Aggressive, Guard. See Companions in `goap.md`.
-- [ ] Chunk 2, stairs: plans cross levels by stairs; companions also by ladders and holes, and appear beside their master in smoke after 10 seconds with no way.
+- [ ] Chunk 2, stairs, built (`CFGOAPLevelTest`), not played yet. Brains cross levels by stairs, and follow a target they saw take one. Companions also take ladders up and holes down after their master, and appear beside them in smoke after 10 seconds with no way. See Levels in `goap.md`.
+    - Left out: monsters do not use ladders or holes; a companion going down a ladder takes the fall; corner stairs are not ways.
 - [ ] Chunk 3, blackboard, directives (a small HTN of tactical phases), response curves on target scores, intelligence by the Intelligence modifier.
 - [ ] Chunk 4, turn chaining: a 2 or 3 action burst on a full pool.
 - [ ] Chunk 5, casting with no player, the cleric companion as a real Cleric build that levels with its master, every companion kind matching its master's level, the Save spells toggle.
@@ -1076,6 +1077,8 @@ Design `docs/superpowers/specs/2026-12-14-goap-layers-design.md`, plan `docs/sup
 - Fixed on 11 December 2026: the `CFSkyCastleTest` tests failed because the map file held a second grid and a saved `ThrownItem`. The round map is now the three-level castle in `Maps/_CF/Islands/SkyCastle/`; the thrown bowl's state was taken out of the file by hand, the tests find the island by its `BecomesStation`, and they expect three berths. The test of each airship's gangway tile went with the old dock positions. Levels 1 and 2 were saved with no `MapAtmosphere` and got the island's by hand: saving again keeps it, but a level added later in the editor needs its own. Not played yet: the stairs and the upper floor in a real client.
 
 - `CFCharacterSetupTest.OnlyAFinishedCharacterCanReadyUp` fails on every run, seen on 10 December 2026: it expects a new player's first character to be unfinished, and since `5fb85c64cf` a new account starts with a finished premade hero, so the first ready-up succeeds. The test is stale. Not fixed.
+
+- `CFZLevelTest.OnlyTheClimbingGrabberSkipsTheRoll` failed 1 run in 4 alone on 14 December 2026 ("The grab is made before the climb"): 40 Grapple tries between two equal heroes did not land one. Not looked into.
 
 - `CFZLevelTest.AHardClimbIsAnAthleticsCheckWithFreeHands` and `CriticalFailureOnTheWayDownLetsGo` fail about 1 run in 20, seen on 12 December 2026: each sets Strength to -60 against DC 90 and expects a critical failure, and a natural 20 lifts it to a plain failure. Dice, not the ladder. Not fixed.
 

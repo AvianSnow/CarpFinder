@@ -37,9 +37,10 @@ public sealed partial class CFGOAPCheckNodeStepSystem : CFGOAPStepSystem
             return true;
 
         var at = _transform.GetMapCoordinates(node);
-        if ((at.Position - _transform.GetMapCoordinates(ent).Position).Length() > CFGOAPSystem.LkpArrival)
+        var here = _transform.GetMapCoordinates(ent);
+        if (at.MapId != here.MapId || (at.Position - here.Position).Length() > CFGOAPSystem.LkpArrival)
         {
-            Steering.Travel(ent, at.Position);
+            Steering.Travel(ent, at);
             return false;
         }
 

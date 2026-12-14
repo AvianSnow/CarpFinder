@@ -47,8 +47,9 @@ public sealed partial class CFGOAPLairSensorSystem : EntitySystem
         if (TryComp(creature, out CFCompanionComponent? companion) && companion.Target.IsValid() && !companion.Recalled)
         {
             var pastOrderLeash = lair.OrderLeashTiles > 0
-                                 && _goap.TryGetHome(creature, out var master)
-                                 && (master.Position - args.Here.Position).Length() > lair.OrderLeashTiles;
+                                 && _goap.TryGetHome(creature, out var master, anyLevel: true)
+                                 && (master.MapId != args.Here.MapId
+                                     || (master.Position - args.Here.Position).Length() > lair.OrderLeashTiles);
             if (!pastOrderLeash)
             {
                 lair.AwaySince = null;
@@ -68,8 +69,9 @@ public sealed partial class CFGOAPLairSensorSystem : EntitySystem
         }
 
         lair.AwaySince ??= now;
-        var tooFar = _goap.TryGetHome(creature, out var home)
-                     && (home.Position - args.Here.Position).Length() > lair.LeashTiles;
+        // Another level is always too far: it was led up or down a stair.
+        var tooFar = _goap.TryGetHome(creature, out var home, anyLevel: true)
+                     && (home.MapId != args.Here.MapId || (home.Position - args.Here.Position).Length() > lair.LeashTiles);
         if (tooFar || now - lair.AwaySince.Value >= lair.ChaseTime)
             lair.Returning = true;
 
