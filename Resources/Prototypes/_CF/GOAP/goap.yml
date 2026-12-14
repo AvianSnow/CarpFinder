@@ -147,6 +147,15 @@
   needs: [ TargetVisible, TargetInReach, HasWeapon ]
   gives: [ TargetHurt ]
 
+# A whole turn at once: it waits for a full pool, then spends it in a burst. Only for tactics with turnChaining, which
+# rules out Strike, HoldBack, Demoralize and Feint one at a time.
+- type: cfGoapAction
+  id: FightTurn
+  step: Turn
+  valuedBy: Turn
+  needs: [ TargetVisible, TargetInReach, HasWeapon ]
+  gives: [ TargetHurt ]
+
 # Under a Strike's cost of 1, so an archer keeps shooting even with an enemy beside it.
 - type: cfGoapAction
   id: Shoot

@@ -208,6 +208,9 @@ public enum CFGOAPStep : byte
     /// <summary>A companion keeps behind its master, and stops there when they stop.</summary>
     Follow,
 
+    /// <summary>Wait for a full pool, then spend it in one burst of parts planned for the turn.</summary>
+    Turn,
+
     // A tribe's errands. Each walks to something and does one thing there. See Content.Server/_CF/GOAP/Society.
 
     /// <summary>Eat what it holds until it is full or the food is gone.</summary>
@@ -273,6 +276,9 @@ public enum CFGOAPValue : byte
 
     /// <summary>Waiting for the pool to refill. Only for tactics with any discipline.</summary>
     HoldBack,
+
+    /// <summary>The best turn it could plan, per action. Only for tactics with turn chaining.</summary>
+    Turn,
 }
 
 /// <summary>Something an advanced NPC wants. The highest priority that can be planned for wins.</summary>

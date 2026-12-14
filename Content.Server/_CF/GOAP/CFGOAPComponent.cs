@@ -56,7 +56,7 @@ public sealed partial class CFGOAPComponent : Component
     [DataField]
     public List<ProtoId<CFGOAPActionPrototype>> Actions = new()
     {
-        "Breathe", "Strike", "Shoot", "Close", "Demoralize", "Feint", "RaiseShield", "HoldBack", "Flee", "FightBack", "PickUpWeapon", "PickUpHealing", "DrinkHealing",
+        "Breathe", "FightTurn", "Strike", "Shoot", "Close", "Demoralize", "Feint", "RaiseShield", "HoldBack", "Flee", "FightBack", "PickUpWeapon", "PickUpHealing", "DrinkHealing",
         "FollowScent", "GoToLkp", "CheckNode", "LookAround", "GoHome", "Wander", "Follow", "PutOutFire",
     };
 
@@ -122,6 +122,10 @@ public sealed partial class CFGOAPComponent : Component
 
     /// <summary>When each node was last checked by this creature.</summary>
     public Dictionary<EntityUid, TimeSpan> Checked = new();
+
+    /// <summary>How far off a dim creature's judgement of each foe is, and until when it keeps that idea.</summary>
+    [ViewVariables]
+    public Dictionary<EntityUid, (float Value, TimeSpan Until)> Noise = new();
 
     /// <summary>Nodes checked since it lost the target.</summary>
     public int NodesChecked;

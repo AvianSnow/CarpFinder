@@ -2,7 +2,10 @@ using System.Collections.Generic;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.GOAP;
+using Content.Server.CF.GOAP.Steering;
 using Content.Server.CF.GOAP.Tactics;
+using Content.Shared.Atmos.Components;
+using Content.Shared.CF.ZLevels;
 using Content.Server.CF.Outdoors;
 using Content.Server.CF.ZLevels.Core;
 using Content.Shared.CF.Character;
@@ -41,6 +44,13 @@ public sealed class CFGOAPIntelligenceTest : GameTest
 - type: goapTactics
   id: CFTestHatesCasters
   casters: 5
+
+- type: goapTactics
+  id: CFTestKeenEye
+  insight: 1
+  considerations:
+  - input: LowAc
+    weight: 1
 
 - type: entity
   parent: CFMobGiantRat
@@ -206,22 +216,123 @@ public sealed class CFGOAPIntelligenceTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var (dim, hero, _) = Scene(-4);
-            var first = Score(dim, hero, 7);
-            var again = Score(dim, hero, 7);
-            Assert.That(again, Is.EqualTo(first), "The same seed, the same score.");
-
             var scores = new HashSet<float>();
-            for (var seed = 0; seed < 8; seed++)
+            for (var i = 0; i < 8; i++)
             {
-                scores.Add(Score(dim, hero, seed));
+                var other = SEntMan.SpawnAtPosition("CFWitTestHero", SEntMan.GetComponent<TransformComponent>(hero).Coordinates);
+                scores.Add(Score(dim, other, i));
             }
 
-            Assert.That(scores, Has.Count.GreaterThan(1), "A dim creature's scores wander with the dice.");
+            Assert.That(scores, Has.Count.GreaterThan(1), "A dim creature's judgement of each foe wanders with the dice.");
 
             var steady = SEntMan.SpawnAtPosition("CFWitTestRat", SEntMan.GetComponent<TransformComponent>(dim).Coordinates);
             SEntMan.GetComponent<CFGOAPComponent>(steady).Intelligence = null;
             Assert.That(Score(steady, hero, 1), Is.EqualTo(Score(steady, hero, 2)), "No intelligence, no noise.");
         });
+    }
+
+    [Test]
+    public async Task NoiseHoldsForAWhile()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var (dim, hero, _) = Scene(-4);
+            var first = Score(dim, hero, 7);
+            for (var seed = 0; seed < 6; seed++)
+            {
+                Assert.That(Score(dim, hero, seed), Is.EqualTo(first),
+                    "Rolled again on every think, a dim creature would turn from foe to foe and back.");
+            }
+        });
+    }
+
+    [Test]
+    public async Task TheTacticsOwnInsightStands()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var (keen, soft, hard) = Scene(0, wisdom: 0);
+            SEntMan.GetComponent<CFGOAPComponent>(keen).Tactics = "CFTestKeenEye";
+            SEntMan.GetComponent<CFCombatantComponent>(soft).ArmorClass = 10;
+            SEntMan.GetComponent<CFCombatantComponent>(hard).ArmorClass = 30;
+            Assert.That(Score(keen, soft, 1) - Score(keen, hard, 1), Is.GreaterThan(0.9f),
+                "Wisdom only stands in when the tactics leave insight unset.");
+        });
+    }
+
+    [Test]
+    public async Task AFireOnlyBlocksItsOwnTile()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var map = Level();
+            SEntMan.SpawnAtPosition("CFFire", At(map, 0, 0));
+            var rat = Rat(map, -3, -3, 2);
+            var steering = SEntMan.System<CFGOAPSteeringSystem>();
+            Assert.That(steering.IsWalkable(rat, new MapCoordinates(World(map, 0, 0), map)), Is.False, "Not into the fire.");
+            Assert.That(steering.IsWalkable(rat, new MapCoordinates(World(map, 1, 0), map)), "The tile beside a fire is open.");
+            Assert.That(steering.IsWalkable(rat, new MapCoordinates(World(map, 0, 1), map)), "The tile beside a fire is open.");
+        });
+    }
+
+    [Test]
+    public async Task ASharedFieldGoesRoundTheFireWhoeverBuildsIt()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var map = Level();
+            SEntMan.SpawnAtPosition("CFFire", At(map, 0, 0));
+            var dim = Rat(map, -3, -3, -4);
+            SEntMan.System<CFGOAPSystem>().Think((dim, SEntMan.GetComponent<CFGOAPComponent>(dim)));
+            var steering = SEntMan.System<CFGOAPSteeringSystem>();
+
+            var own = SEntMan.GetComponent<CFGOAPSteeringComponent>(dim).OwnField;
+            steering.BuildField(dim, own, World(map, 3, 3));
+            Assert.That(own.Arrows.ContainsKey(new Vector2i(0, 0)), "Its own field goes through the fire.");
+
+            var shared = new CFGOAPFlowField();
+            steering.BuildField(dim, shared, World(map, 3, 3));
+            Assert.That(shared.Arrows.ContainsKey(new Vector2i(0, 0)), Is.False,
+                "A field the others read too is built as the sharpest of them would want it.");
+        });
+    }
+
+    [Test]
+    public async Task AnEdgeCanBeGrabbedOverAFire()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var map = Level();
+            SEntMan.SpawnAtPosition("CFFire", At(map, 0, 0));
+            var (_, grid) = _levels.Find(l => l.Map == map);
+            Assert.That(SEntMan.System<CFChasmEdgeSystem>().Solid(grid.Owner, grid.Comp, new Vector2i(0, 0)),
+                "A fire on the floor is still floor to catch hold of.");
+        });
+    }
+
+    [Test]
+    public async Task ABurningCreatureBesideAFireStillRolls()
+    {
+        EntityUid rat = default;
+        await Server.WaitPost(() =>
+        {
+            var map = Level();
+            SEntMan.SpawnAtPosition("CFFire", At(map, 1, 0));
+            rat = SEntMan.SpawnAtPosition("CFWitTestRat", new EntityCoordinates(At(map, 0, 0).EntityId, At(map, 0, 0).Position + new Vector2(0.3f, 0f)));
+            SEntMan.GetComponent<CFGOAPComponent>(rat).Intelligence = null;
+            var flammable = SEntMan.EnsureComponent<FlammableComponent>(rat);
+            flammable.FireStacks = 2;
+            flammable.OnFire = true;
+        });
+
+        var facts = CFGOAPFact.None;
+        for (var i = 0; i < 2 * TicksPerSecond / 3; i++)
+        {
+            await Pair.RunTicksSync(3);
+            await Server.WaitPost(() => facts |= (CFGOAPFact) SEntMan.GetComponent<CFGOAPComponent>(rat).Facts);
+        }
+
+        Assert.That(facts.HasFlag(CFGOAPFact.OnFire), "Fire next door is no reason to burn: only standing in it is.");
     }
 
     [Test]

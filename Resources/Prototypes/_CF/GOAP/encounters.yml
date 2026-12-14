@@ -57,6 +57,7 @@
   actions:
   - TakeFlank
   - StrikeFlanked
+  - FightTurnFlanked
   - HideAway
   - WaitHidden
 
@@ -93,6 +94,7 @@
   actions:
   - TakeFlank
   - StrikeFlanked
+  - FightTurnFlanked
 
 # A kobold trapper and the three warriors it sends in. The warriors flank. The trapper keeps its own brain, set on
 # CFMobKoboldTrapper: it stays back, shoots and lays traps. It is last so the first two warriors take opposite sides.
@@ -114,6 +116,7 @@
   actions:
   - TakeFlank
   - StrikeFlanked
+  - FightTurnFlanked
   - HideAway
   - WaitHidden
 
@@ -195,6 +198,15 @@
   gives: [ TargetHurt ]
   cost: 0.4
 
+# The same from the flank for a creature that fights in turns (turnChaining on its tactics). Worth nothing without.
+- type: cfGoapAction
+  id: FightTurnFlanked
+  step: Turn
+  valuedBy: Turn
+  needs: [ TargetVisible, AtFlank, HasWeapon ]
+  gives: [ TargetHurt ]
+  cost: 0.4
+
 - type: cfGoapAction
   id: HideAway
   step: Maneuver
@@ -253,6 +265,7 @@
   actions:
   - TakeFlank
   - StrikeFlanked
+  - FightTurnFlanked
 
 # A nest of vipers.
 - type: encounter

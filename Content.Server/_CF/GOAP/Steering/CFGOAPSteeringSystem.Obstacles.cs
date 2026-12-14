@@ -130,10 +130,14 @@ public sealed partial class CFGOAPSteeringSystem
     /// <summary>What crossing a tile adds to a field. Dangerous tiles are blocked, so the arrows lead around lava.</summary>
     private int TileCost(EntityUid uid, CFGOAPFlowField field, EntityUid grid, MapGridComponent gridComp, Vector2i tile)
     {
+        // Only a creature's own field may lead through fire it is too dim to fear: a group's field is read by all of
+        // them, so it goes round as the sharpest would.
+        var ignoreFire = IgnoresHazards(uid) && CompOrNull<CFGOAPSteeringComponent>(uid)?.OwnField == field;
+
         // Past the edge of the island there is nothing to stand on.
         if (!_maps.TryGetTileRef(grid, gridComp, tile, out var tileRef)
             || tileRef.Tile.IsEmpty
-            || IsDangerous(_maps.GridTileToWorld(grid, gridComp, tile), uid))
+            || IsDangerUnderfoot(_maps.GridTileToWorld(grid, gridComp, tile), ignoreFire))
             return CFGOAPFlowFieldBuilder.Blocked;
 
         // Everything hard on the tile, not just what is Impassable: tables are not, and a crate is not even anchored.

@@ -59,10 +59,14 @@ public sealed partial class CFGOAPTacticsPrototype : IPrototype, IInheritingProt
 
     /// <summary>
     /// How well it sizes a target up, from 0 to 1. At 0 it assumes every fight is an even one, as a beast does. At 1 it
-    /// reads armor and stance as well as a veteran.
+    /// reads armor and stance as well as a veteran. Left unset, a creature with an intelligence that reads Wisdom
+    /// takes it from its Wisdom, and anyone else from <see cref="DefaultInsight"/>.
     /// </summary>
     [DataField]
-    public float Insight = 0.5f;
+    public float? Insight;
+
+    /// <summary>The insight of tactics that leave it unset, for a creature whose intelligence does not read Wisdom.</summary>
+    public const float DefaultInsight = 0.5f;
 
     // What an action is worth. Every one is measured against a clean Strike, which is worth 1.
 
@@ -85,4 +89,15 @@ public sealed partial class CFGOAPTacticsPrototype : IPrototype, IInheritingProt
     /// </summary>
     [DataField]
     public float Discipline = 0.25f;
+
+    /// <summary>
+    /// Fights in turns: it waits for a full pool, then spends it in one burst planned as a whole (Strikes, a Feint
+    /// before them, the shield up after). In place of Strike, HoldBack, Demoralize and Feint one at a time.
+    /// </summary>
+    [DataField]
+    public bool TurnChaining;
+
+    /// <summary>What raising a shield at the end of a turn is worth, where a clean Strike is 1.</summary>
+    [DataField]
+    public float TurnShield = 0.3f;
 }

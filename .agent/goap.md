@@ -218,12 +218,24 @@ Built on 14 December 2026 (`CFGOAPDirectiveTest`), not played yet. A creature's 
 
 `intelligence` on `CFGOAP` names a `goapIntelligence` prototype (`Default`, `Prototypes/_CF/GOAP/intelligence.yml`): tiers by the Intelligence modifier, the highest reached wins (`CFGOAPTacticsSystem.Tier`). Unset is as before. Tests: `CFGOAPIntelligenceTest`.
 
-- −4 or less: `ignoresHazards` (fire and other `CFDangerousTile` with `temporary: true` are neither danger nor wall to it, through `CFGOAPSteeringComponent.IgnoresHazards`; lava, chasms and the void still are) and score noise ±30% through `IRobustRandom`.
+- −4 or less: `ignoresHazards` (fire and other `CFDangerousTile` with `temporary: true` are neither danger nor wall to it, through `CFGOAPSteeringComponent.IgnoresHazards`; lava, chasms and the void still are) and score noise ±30% through `IRobustRandom`. Only its own flow field leads through fire: a group's field, which every member reads, goes round it.
+- The noise for each foe is held 4 seconds (`CFGOAPComponent.Noise`), or a dim creature would turn from one foe to another on every think.
 - −3 to −1: noise ±15%.
 - 0 and up: `weighsCasters` (the `casters` weight and `IsCaster` input count). Below it a caster is just another foe.
-- Every tier takes insight from Wisdom (`insightFromWisdom`): +3 or more reads armor (insight 1), below it 0.
-- Since 14 December 2026 `CFFire` is a temporary dangerous tile, so every GOAP creature not in the lowest tier steers round fire and its fields avoid it.
+- Every tier takes insight from Wisdom (`insightFromWisdom`) when the tactics leave `insight` unset: +3 or more reads armor (insight 1), below it 0. Tactics that set `insight` keep it. A creature with no intelligence and no `insight` has 0.5, as before.
+- Since 14 December 2026 `CFFire` is a temporary dangerous tile, so every GOAP creature not in the lowest tier steers round fire and its fields avoid it. A temporary danger only closes its own tile (`CFGOAPSteeringSystem.IsDangerUnderfoot`), and Grab an Edge still takes hold of a burning tile.
 - The +1 and +2 gates (holding a reaction, friendly fire, standing outside reach) come with casting.
+
+## Turns
+
+`turnChaining: true` on a `goapTactics` makes a creature fight in turns, as the user chose on 14 December 2026: it keeps beside its target while its pool refills, then spends the whole pool in one burst. Nothing sets it in today's data. Tests: `CFGOAPTurnPlannerTest`, `CFGOAPTurnTest`.
+
+- The `FightTurn` action (step `Turn`, `valuedBy: Turn`) is in every brain's default list. It is worth 0 without `turnChaining`. With it, Strike, HoldBack, Demoralize and Feint are worth 0, so the turn is how such a creature fights in reach.
+- `CFGOAPTacticsSystem.PlanTurn` lists what it could do (`TurnOptions`: Strike with its value at each MAP stage, Demoralize, Feint, raising a held shield at `turnShield`), and `CFGOAPTurnPlanner.TryPlan` tries every sequence up to a full pool from stage 0. An attack moves the stage on. A Feint counts only with a Strike after it, scaled by that Strike's worth. A shield goes up last. The best total wins, and the shorter on a tie. A Strike below the tactics' `discipline` is worth nothing, so a third Strike at −10 is often left for the next turn.
+- `CFGOAPTurnStepSystem` runs the parts in order, the state on `CFGOAPTurnComponent`. A Strike lets the melee loop swing until `MeleeAttackEvent` says it swung; an action spent on anything else meanwhile is not it. After the first part `CFActionPoolSystem.SkipThinking` keeps the thinking timer out of the way, and the weapon's `NextAttack` is reset, since a monster's attack rate of 1 would space the burst out to one swing a second.
+- In an encounter `FightTurnFlanked` stands beside `StrikeFlanked`, so a creature that fights in turns still goes to the flank first.
+- A target that steps out of reach mid-burst ends it: the plan becomes Close, and the next burst waits for a full pool. A part that fails, or a Strike not paid in 3 seconds, drops the rest. With its target gone the step ends.
+- Parts still to come: Cast (chunk 5), the owlbear's Screech (chunk 6), and Step (chunk 7), each with the creature that needs it.
 
 ## Levels
 
@@ -291,7 +303,7 @@ A stock HTN mob has no brain, so `CFCommandServerSystem` switches its HTN off wi
 
 `PutOutFire` has the highest priority of any goal, so a burning creature stops what it is doing, even running from a rout. The step calls `FlammableSystem.Resist`, which is what clicking the on fire alert does: 2 seconds paralyzed, which drops what it holds, while the fire dies 15 times as fast. A big fire takes several rolls. `ArmSelf` picks the weapon back up afterwards.
 
-The `OnFire` fact is left off while it stands on a dangerous tile, because a roll on lava only lights it again. It carries on with its plan until it is off.
+The `OnFire` fact is left off while it stands in danger (`IsDangerUnderfoot`: lava or a chasm near it, or fire on its own tile), because a roll there only lights it again. It carries on with its plan until it is off. A fire on the next tile is no reason not to roll.
 
 What burning costs in hit points is not AI. See `CFStockDamageSystem`.
 

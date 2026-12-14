@@ -27,6 +27,9 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
     /// <summary>Below this insight a creature cannot read a target's armor, and takes it to be average.</summary>
     private const float InsightToReadArmor = 0.5f;
 
+    /// <summary>How long a dim creature keeps the same wrong idea of a foe.</summary>
+    private static readonly TimeSpan NoiseHold = TimeSpan.FromSeconds(4);
+
     /// <summary>At this many tiles or more a target counts as far off.</summary>
     private const float ProximityTiles = 12f;
 
@@ -50,6 +53,7 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFGOAPSystem _goap = default!;
     [Dependency] private CFManeuverSystem _maneuvers = default!;
+    [Dependency] private CFShieldSystem _shields = default!;
     [Dependency] private CFStrikeSystem _strikes = default!;
     [Dependency] private CFCoverSystem _cover = default!;
     [Dependency] private CFFactionSystem _factions = default!;
@@ -73,8 +77,11 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
     /// <summary>How well it sizes a target up: its tactics' insight, or its Wisdom when its intelligence says so.</summary>
     private float Insight(Entity<CFGOAPComponent> ent, CFGOAPTacticsPrototype tactics, CFGOAPWitTier? tier)
     {
+        if (tactics.Insight is { } insight)
+            return insight;
+
         if (tier is not { InsightFromWisdom: true })
-            return tactics.Insight;
+            return CFGOAPTacticsPrototype.DefaultInsight;
 
         var wisdom = CompOrNull<CFAbilityScoreComponent>(ent)?.GetModifier(CFAbility.Wisdom) ?? 0;
         return wisdom >= WisdomToReadArmor ? 1f : 0f;
@@ -106,11 +113,31 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
             HasComp<CFCompanionComponent>(target),
             Inputs(ent, tactics, target, tiles, insight, weighsCasters)));
 
-        // A dim creature's judgement wanders. Seeded through the game's random, so a test can pin it.
+        // A dim creature's judgement wanders. Seeded through the game's random, so a test can pin it, and held a while
+        // for each foe, or it would turn from one to the other and back on every think.
         if (tier is { Noise: > 0f })
-            score *= 1f + _random.NextFloat(-tier.Noise, tier.Noise);
+            score *= 1f + Noise(ent, target, tier.Noise);
 
         return score;
+    }
+
+    /// <summary>The wander in its judgement of this foe, rolled again once <see cref="NoiseHold"/> has passed.</summary>
+    private float Noise(Entity<CFGOAPComponent> ent, EntityUid target, float noise)
+    {
+        var now = _timing.CurTime;
+        if (ent.Comp.Noise.TryGetValue(target, out var held) && now < held.Until)
+            return held.Value;
+
+        // Forget foes it has not judged for a while, so the list stays short.
+        foreach (var (other, old) in ent.Comp.Noise)
+        {
+            if (now >= old.Until)
+                ent.Comp.Noise.Remove(other);
+        }
+
+        var value = _random.NextFloat(-noise, noise);
+        ent.Comp.Noise[target] = (value, now + NoiseHold);
+        return value;
     }
 
     /// <summary>A spellcaster: it has a spellbook, or keeps a spell going.</summary>
@@ -199,6 +226,11 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
     public float Value(Entity<CFGOAPComponent> ent, CFGOAPActionPrototype action)
     {
         var tactics = TacticsOf(ent.Comp);
+
+        // A creature that fights in turns does it all through its turn, never one Strike or Feint at a time.
+        if (tactics.TurnChaining && action.ValuedBy is CFGOAPValue.Strike or CFGOAPValue.HoldBack or CFGOAPValue.Demoralize or CFGOAPValue.Feint)
+            return 0f;
+
         switch (action.ValuedBy)
         {
             case CFGOAPValue.Strike:
@@ -209,9 +241,69 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
                 return FeintValue(ent, tactics);
             case CFGOAPValue.HoldBack:
                 return tactics.Discipline > 0f ? 1f : 0f;
+            case CFGOAPValue.Turn:
+                return tactics.TurnChaining ? TurnValue(ent) : 0f;
             default:
                 return 1f;
         }
+    }
+
+    /// <summary>The best turn it could make on a full pool, per action, so it weighs against a single Strike.</summary>
+    private float TurnValue(Entity<CFGOAPComponent> ent)
+    {
+        var parts = new List<CFGOAPTurnPart>();
+        return PlanTurn(ent, parts, out var score) ? score / parts.Count : 0f;
+    }
+
+    /// <summary>
+    /// Plans the next turn for a full pool, from no Multiple Attack Penalty, as a burst begins: the parts go in
+    /// <paramref name="parts"/>. False when nothing is worth doing.
+    /// </summary>
+    public bool PlanTurn(Entity<CFGOAPComponent> ent, List<CFGOAPTurnPart> parts, out float score)
+    {
+        var options = new List<CFGOAPTurnOption>();
+        TurnOptions(ent, options);
+        return CFGOAPTurnPlanner.TryPlan(FullPool(ent), 0, options, parts, out score);
+    }
+
+    /// <summary>How many actions a full pool holds.</summary>
+    private int FullPool(EntityUid uid)
+    {
+        if (!TryComp(uid, out CFActionPoolComponent? pool))
+            return 3;
+
+        return pool.StaminaPerAction <= 0f
+            ? pool.MaxActions
+            : (int) MathF.Floor(CFActionPoolSystem.MaxStamina(pool) / pool.StaminaPerAction + 0.001f);
+    }
+
+    /// <summary>The parts it could make in a turn against its target, each valued by the same odds as on its own.</summary>
+    public void TurnOptions(Entity<CFGOAPComponent> ent, List<CFGOAPTurnOption> options)
+    {
+        options.Clear();
+        var tactics = TacticsOf(ent.Comp);
+        if (TryPreview(ent, out _, out var strike) && _strikes.TryMeleeWeapon(ent, out var weapon, out _))
+        {
+            var dc = CFGOAPOdds.JudgedDc(strike.Attack, strike.ArmorClass, Insight(ent, tactics, Tier(ent)));
+            float At(int stage)
+            {
+                var share = CFGOAPOdds.StrikeShare(strike.Attack, CFMelee.MapPenalty(stage, weapon.Agile), dc);
+                return share < tactics.Discipline ? 0f : share * tactics.Strike;
+            }
+
+            options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Strike, At(0), At(1), At(2), Attack: true));
+        }
+
+        var demoralize = DemoralizeValue(ent, tactics);
+        if (demoralize > 0f)
+            options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Demoralize, demoralize, demoralize, demoralize, Once: true));
+
+        var feint = FeintValue(ent, tactics);
+        if (feint > 0f)
+            options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Feint, feint, feint, feint, Once: true, NeedsStrikeAfter: true));
+
+        if (tactics.TurnShield > 0f && _shields.TryGetUsableShield(ent, out var shield) && !shield.Comp.Raised)
+            options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.RaiseShield, tactics.TurnShield, tactics.TurnShield, tactics.TurnShield, Once: true, Last: true));
     }
 
     private bool TryPreview(Entity<CFGOAPComponent> ent, out EntityUid target, out CFStrikePreview strike)
@@ -227,7 +319,7 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
         if (!TryPreview(ent, out _, out var strike))
             return tactics.Strike;
 
-        var dc = CFGOAPOdds.JudgedDc(strike.Attack, strike.ArmorClass, tactics.Insight);
+        var dc = CFGOAPOdds.JudgedDc(strike.Attack, strike.ArmorClass, Insight(ent, tactics, Tier(ent)));
         var share = CFGOAPOdds.StrikeShare(strike.Attack, strike.Map, dc);
         return share < tactics.Discipline ? 0f : share * tactics.Strike;
     }
@@ -241,8 +333,8 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
             return 0f;
 
         // A success is frightened 1 and a critical success is frightened 2, which is just what hit value counts.
-        var frightened = CFGOAPOdds.HitValue(skill, CFGOAPOdds.JudgedDc(skill, realDc, tactics.Insight));
-        var ac = CFGOAPOdds.JudgedDc(strike.Attack, strike.ArmorClass, tactics.Insight);
+        var frightened = CFGOAPOdds.HitValue(skill, CFGOAPOdds.JudgedDc(skill, realDc, Insight(ent, tactics, Tier(ent))));
+        var ac = CFGOAPOdds.JudgedDc(strike.Attack, strike.ArmorClass, Insight(ent, tactics, Tier(ent)));
         return frightened * CFGOAPOdds.BonusShare(strike.Attack, 1, ac) * FrightenedStrikes * tactics.Frighten;
     }
 
@@ -254,8 +346,8 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
             || !_conditions.TryGetFeintCheck(ent, target, out var skill, out var realDc))
             return 0f;
 
-        var chance = CFGOAPOdds.Chance(skill, CFGOAPOdds.JudgedDc(skill, realDc, tactics.Insight));
-        var ac = CFGOAPOdds.JudgedDc(strike.Attack, strike.ArmorClass, tactics.Insight);
+        var chance = CFGOAPOdds.Chance(skill, CFGOAPOdds.JudgedDc(skill, realDc, Insight(ent, tactics, Tier(ent))));
+        var ac = CFGOAPOdds.JudgedDc(strike.Attack, strike.ArmorClass, Insight(ent, tactics, Tier(ent)));
         return chance * CFGOAPOdds.BonusShare(strike.Attack, OffGuardBonus, ac) * tactics.Feint;
     }
 }

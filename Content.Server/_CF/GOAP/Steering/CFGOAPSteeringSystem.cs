@@ -1053,6 +1053,39 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
         return false;
     }
 
+    /// <summary>
+    /// Whether to stand on this point is to stand in danger: lava or a chasm near it, or a temporary danger such as fire
+    /// on its own tile. A fire next door is not underfoot, so it neither stops a burning creature rolling nor closes the
+    /// tile beside it. <paramref name="ignoreTemporary"/> is for a creature too dim to fear fire.
+    /// </summary>
+    public bool IsDangerUnderfoot(MapCoordinates point, bool ignoreTemporary = false)
+    {
+        Vector2i? tile = null;
+        EntityUid grid = default;
+        MapGridComponent? gridComp = null;
+        foreach (var danger in _lookup.GetEntitiesInRange<CFDangerousTileComponent>(point, TileHalfWidth, TileLookup))
+        {
+            if (!danger.Comp.Temporary)
+                return true;
+
+            if (ignoreTemporary)
+                continue;
+
+            if (tile == null)
+            {
+                if (!_maps.TryFindGridAt(point, out grid, out gridComp))
+                    return true;
+
+                tile = _maps.WorldToTile(grid, gridComp, point.Position);
+            }
+
+            if (_maps.WorldToTile(grid, gridComp!, _transform.GetWorldPosition(danger)) == tile)
+                return true;
+        }
+
+        return false;
+    }
+
     private bool IgnoresHazards(EntityUid uid)
     {
         return CompOrNull<CFGOAPSteeringComponent>(uid)?.IgnoresHazards ?? false;

@@ -417,6 +417,16 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         return TryComp(uid, out CFActionPoolComponent? pool) && StillThinking(uid, pool);
     }
 
+    /// <summary>
+    /// The NPC has already thought this turn through, so its next attack goes without the wait. Called while a burst of
+    /// planned actions runs, so the parts after the first come back to back.
+    /// </summary>
+    public void SkipThinking(EntityUid uid)
+    {
+        if (TryComp(uid, out CFActionPoolComponent? pool))
+            pool.ThinkingUntil = _timing.CurTime;
+    }
+
     /// <summary>The NPC has acted, so its next attack starts a new wait.</summary>
     public void FinishThinking(EntityUid uid)
     {

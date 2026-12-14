@@ -334,7 +334,7 @@ public sealed partial class CFChasmEdgeSystem : EntitySystem
                 catwalk = true;
             else if (_chasmQuery.HasComp(other.Value))
                 chasm = true;
-            else if (HasComp<CFDangerousTileComponent>(other.Value))
+            else if (TryComp(other.Value, out CFDangerousTileComponent? danger) && !danger.Temporary)
                 return false;
             else if (TryComp(other.Value, out PhysicsComponent? body) && body.CanCollide && body.Hard
                      && (body.CollisionLayer & (int) CollisionGroup.Impassable) != 0)
