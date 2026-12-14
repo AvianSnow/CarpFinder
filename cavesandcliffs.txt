@@ -1,0 +1,249 @@
+### Updated Terrain & Cave Legend
+
+```text
+# = Solid Dirt / Plateau (Level 1)       % = High Dirt / Plateau (Level 2)
+& = Peak Dirt / Plateau (Level 3)        . = Flat Ground (Level 0)
+O = Outer Corner (Convex)                I = Inner Corner (Concave)
+
+> = Ramp Ascending East                  < = Ramp Ascending West
+^ = Ramp Ascending North                 v = Ramp Ascending South
+/ \ = Cliff Edge Slope Visuals
+
+[ ] = Cave Entrance / Opening (Ground Level)
+_   = Cave Interior Floor (Underground / Inside Hill)
+@   = Pit / Sinkhole (Top floor drops directly down to Cave Floor)
+
+```
+
+*(Note: Because top plateaus overlap the cave beneath them, each hill is split into **Surface Layer** and **Underground / Interior Layer** aligned on the exact same X/Y grid so `@` on the surface drops straight onto `@` in the cave below.)*
+
+---
+
+### 1. Two-Level Stepped Hills with Caves
+
+#### Hill A: The Hollow Mesa
+
+*An L-shaped hill with an east-facing cave mouth and a skylight sinkhole on the upper terrace.*
+
+**Surface Layer (Levels 0, 1, 2)**
+
+```text
+.......O\/\/\/\/\O........
+......>##########<........
+......>####O\/\/\/I.......
+......>####>%%%%%%<.......
+......O/\/\I%%@%%%<.......
+...........>%%%%%%<.......
+...........O/\/\/\O.......
+
+```
+
+**Cave Layer (Level 0 Interior)**
+
+```text
+..........................
+...........#######........
+..........#_______#.......
+..........#___@___[.......
+..........#_______#.......
+...........#######........
+..........................
+
+```
+
+---
+
+#### Hill B: The Switchback Cavern
+
+*A winding hill path that loops over a deep, multi-chambered grotto with a central drop-in shaft.*
+
+**Surface Layer (Levels 0, 1, 2)**
+
+```text
+....O\/\/\/\/\/\/\/\/\O...
+...>##################<...
+...>####O\/\/\/\/\O###<...
+...>####>%%%%%%%%%<###<...
+...>####>%%%%@%%%%<###<...
+...O/\I#>%%I/\/\/\O###<...
+......^#>%%<..........<...
+......^#O/\O..........<...
+......O/\/\/\/\/\/\/\/\O..
+
+```
+
+**Cave Layer (Level 0 Interior)**
+
+```text
+..........................
+.......###########........
+......#___________#.......
+......#____###____#.......
+......#___#_@_#___#.......
+......#___#___#___#.......
+.......###[...#___#.......
+...............###........
+..........................
+
+```
+
+---
+
+#### Hill C: The Crescent Grotto
+
+*Features a cave entrance tucked inside the inner curve of the C-shape, with a hole on the western ridge.*
+
+**Surface Layer (Levels 0, 1, 2)**
+
+```text
+..O\/\/\/\/\O......O\/\/\O
+.>##########<.....>######<
+.>####O\/\/\I\/\/\/I#####<
+.>##@#>%%%%%%%%%%%%%%%%%%<
+.>####>%%%%O/\/\/\/\/\I##<
+.>####O/\I%<..........O/\O
+.O/\/\/\/I%<..............
+.........O/\O.............
+
+```
+
+**Cave Layer (Level 0 Interior)**
+
+```text
+..........................
+...#######................
+..#_______#...............
+..#_@_____#...............
+..#_______[...............
+...#######................
+..........................
+..........................
+
+```
+
+---
+
+### 2. Three-Level Steep Hills with Deep Caves
+
+#### Hill D: The Sunken Ziggurat
+
+*A three-tier peak with a dangerous pit at the very top (`&`) that plunges all the way down into the central cavern.*
+
+**Surface Layer (Levels 0, 1, 2, 3)**
+
+```text
+......O\/\/\/\/\/\/\/\O.....
+.....>################<.....
+.....>###O\/\/\/\/\O##<.....
+.....>###>%%%%%%%%%<##<.....
+.....>###>%%O\/\/\O<##<.....
+.....>###>%%>&&@&&<<##<.....
+.....>###>%%>&&&&&<<##<.....
+.....>###>%%O/\/\/O<##<.....
+.....>###O/\/\/\/\/O##<.....
+.....O/\/\/\/\^^\/\/\/\O....
+
+```
+
+**Cave Layer (Level 0 Interior)**
+
+```text
+............................
+........############........
+.......#____________#.......
+.......#____________#.......
+.......#_____@______#.......
+.......#____________#.......
+.......#____________#.......
+........#####[######........
+............................
+............................
+
+```
+
+---
+
+#### Hill E: The Twin-Peak Tunnel
+
+*A long ridge with two cave entrances connected by a tunnel, plus a drop-hole under the eastern Level 3 summit.*
+
+**Surface Layer (Levels 0, 1, 2, 3)**
+
+```text
+..O\/\/\/\/\/\/\/\/\/\/\/\/\/\O..
+.>############################<..
+.>###O\/\/\/\O####O\/\/\/\/\O#<..
+.>###>%%%%%%%<####>%%%%%%%%%<#<..
+.>###>%%%%%%%<####>%%O\/\/\O<#<..
+.>###O/\/\/\/O####>%%>&&@&&<<#<..
+.>################>%%O/\/\/O<#<..
+.>################O/\/\/\/\/O#<..
+.O/\/\/\^^\/\/\/\/\/\/\/\/\/\/O..
+
+```
+
+**Cave Layer (Level 0 Interior)**
+
+```text
+.................................
+....########################.....
+...#________________________#....
+...#________########____@___#....
+...#_______#........#_______#....
+....###[###..........###[###.....
+.................................
+.................................
+.................................
+
+```
+
+---
+
+### 3. Modular Cave & Pit Prefabs (Mix & Match)
+
+#### Cave Mouths (Insert into any `O/\/\/\O` or `>####<` Cliff Edge)
+
+* **South-Facing Cave Mouth (5x4)**
+
+```text
+#####
+#___#
+#___#
+##[##
+
+```
+
+* **East-Facing Cave Mouth (4x5)**
+
+```text
+####
+#__#
+#__[
+#__#
+####
+
+```
+
+#### Pit & Skylight Connectors (Align Surface `@` with Cave `@`)
+
+* **Small Pit Chamber (5x5)**
+
+```text
+#####
+#___#
+#_@_#
+#___#
+#####
+
+```
+
+* **Double-Drop Cavern (7x5)**
+
+```text
+#######
+#_____#
+#_@_@_#
+#_____#
+#######
+
+```
