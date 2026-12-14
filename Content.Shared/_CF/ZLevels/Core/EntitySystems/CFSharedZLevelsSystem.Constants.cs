@@ -6,7 +6,7 @@ namespace Content.Shared.CF.ZLevels.Core.EntitySystems;
 
 public abstract partial class CFSharedZLevelsSystem
 {
-    public static int MaxZLevelsBelowRendering = 5;
+    public static int MaxZLevelsBelowRendering = 7; // CarpFinder: 7, so the planet under the Sky Castle shows from the island
     public static int MaxZLevelsAboveRendering = 3;
     public const float ZLevelOffset = 0.7f;
 

@@ -190,6 +190,22 @@ public sealed class CFPlanetBelowTest : GameTest
         });
     }
 
+    /// <summary>
+    /// The planet's surface is near enough to be drawn from the castle island above it:
+    /// the client draws, and the server sends, only so many levels below.
+    /// </summary>
+    [Test]
+    public async Task TheSurfaceIsDrawnFromTheIsland()
+    {
+        var (_, planet) = await MakePlanet(11, comp => comp.LoadMargin = 0);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(-planet.Comp.SurfaceDepth,
+                Is.LessThanOrEqualTo(Content.Shared.CF.ZLevels.Core.EntitySystems.CFSharedZLevelsSystem.MaxZLevelsBelowRendering),
+                "The surface is within the levels drawn below the island.");
+        });
+    }
+
     [Test]
     public async Task ARegionIsBuiltWhereSomeoneStands()
     {
