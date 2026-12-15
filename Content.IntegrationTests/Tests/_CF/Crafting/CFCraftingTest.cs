@@ -404,7 +404,7 @@ public sealed class CFCraftingTest : GameTest
             {
                 new("IronBuckle", 14, true, null),
                 new("Cloth", 14, false, "cf-craft-blocked-untrained"),
-            }));
+            }, new List<CFWorkbenchModularEntry>()));
         });
     }
 }

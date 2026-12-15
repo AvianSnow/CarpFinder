@@ -1,4 +1,8 @@
 using Content.IntegrationTests.Fixtures;
+using Content.Server.CF.Crafting;
+using Content.Shared.CF.Crafting;
+using Content.Shared.Placeable;
+using Robust.Shared.Physics.Systems;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Items;
 using Content.Shared.CF.Modular;
@@ -11,6 +15,7 @@ namespace Content.IntegrationTests.Tests.CF.Modular;
 /// <summary>Cosmetic pieces on armor and weapons: slots, the free choice per slot, and presets.</summary>
 [TestFixture]
 [TestOf(typeof(CFModularSystem))]
+[TestOf(typeof(CFWorkbenchSystem))]
 public sealed class CFModularTest : GameTest
 {
     private static readonly Box2i Footprint = new(-1, -1, 2, 2);
@@ -135,6 +140,86 @@ public sealed class CFModularTest : GameTest
             var vest = Spawn("CFModularTestVestDressed");
             Assert.That(vest.Comp.Installed["Arms"].Id, Is.EqualTo("CFModularTestBracers"));
             Assert.That(vest.Comp.Installed["Legs"].Id, Is.EqualTo("CFModularTestPants"));
+        });
+    }
+
+    /// <summary>A bench with the item on it, after the placer has noticed it.</summary>
+    private async Task<(Entity<CFWorkbenchComponent> Bench, Entity<CFModularComponent> Item)> OnBench(string bench, string item)
+    {
+        Entity<CFWorkbenchComponent> station = default;
+        Entity<CFModularComponent> placed = default;
+        await Server.WaitPost(() =>
+        {
+            var uid = SEntMan.SpawnAttachedTo(bench, _map.Local(0, 0));
+            station = (uid, SEntMan.GetComponent<CFWorkbenchComponent>(uid));
+            placed = Spawn(item);
+            SEntMan.System<SharedPhysicsSystem>().WakeBody(placed);
+        });
+
+        await Pair.RunTicksSync(10);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<ItemPlacerComponent>(station).PlacedEntities, Does.Contain(placed.Owner)));
+        return (station, placed);
+    }
+
+    [Test]
+    public async Task ABenchListsWhatItCanDress()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var (sewing, vest) = await OnBench("CFWorkbenchSewing", "CFModularTestVest");
+        await Server.WaitAssertion(() =>
+        {
+            var workbench = SEntMan.System<CFWorkbenchSystem>();
+            var listed = workbench.Modular(sewing);
+            Assert.That(listed, Has.Count.EqualTo(1));
+            Assert.That(listed[0].Item, Is.EqualTo(SEntMan.GetNetEntity(vest)));
+            Assert.That(listed[0].Slots, Is.EqualTo(vest.Comp.Slots));
+        });
+    }
+
+    [Test]
+    public async Task AnAnvilDoesNotDressLeather()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var (anvil, vest) = await OnBench("CFWorkbenchAnvil", "CFModularTestVest");
+        await Server.WaitAssertion(() =>
+        {
+            var workbench = SEntMan.System<CFWorkbenchSystem>();
+            Assert.That(workbench.Modular(anvil), Is.Empty);
+
+            var actor = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(1, 0));
+            var message = new CFWorkbenchModularMessage(SEntMan.GetNetEntity(vest), "Arms", "CFModularTestBracers")
+                { Actor = actor, UiKey = CFWorkbenchUiKey.Key };
+            SEntMan.EventBus.RaiseLocalEvent(anvil.Owner, message);
+            Assert.That(vest.Comp.Installed, Is.Empty);
+        });
+    }
+
+    [Test]
+    public async Task TheMessageSetsAPieceOnTheRightBench()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var (sewing, vest) = await OnBench("CFWorkbenchSewing", "CFModularTestVest");
+        await Server.WaitAssertion(() =>
+        {
+            var actor = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(1, 0));
+            var set = new CFWorkbenchModularMessage(SEntMan.GetNetEntity(vest), "Arms", "CFModularTestBracers")
+                { Actor = actor, UiKey = CFWorkbenchUiKey.Key };
+            SEntMan.EventBus.RaiseLocalEvent(sewing.Owner, set);
+            Assert.That(vest.Comp.Installed["Arms"].Id, Is.EqualTo("CFModularTestBracers"));
+
+            // An item that is not on this bench is left alone.
+            var elsewhereUid = SEntMan.SpawnAttachedTo("CFModularTestVest", _map.Local(1, 1));
+            Entity<CFModularComponent> elsewhere = (elsewhereUid, SEntMan.GetComponent<CFModularComponent>(elsewhereUid));
+            var far = new CFWorkbenchModularMessage(SEntMan.GetNetEntity(elsewhere), "Arms", "CFModularTestBracers")
+                { Actor = actor, UiKey = CFWorkbenchUiKey.Key };
+            SEntMan.EventBus.RaiseLocalEvent(sewing.Owner, far);
+            Assert.That(elsewhere.Comp.Installed, Is.Empty);
+
+            var clear = new CFWorkbenchModularMessage(SEntMan.GetNetEntity(vest), "Arms", null)
+                { Actor = actor, UiKey = CFWorkbenchUiKey.Key };
+            SEntMan.EventBus.RaiseLocalEvent(sewing.Owner, clear);
+            Assert.That(vest.Comp.Installed, Is.Empty);
         });
     }
 }

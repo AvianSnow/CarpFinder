@@ -4,6 +4,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Items;
+using Content.Shared.CF.Modular;
 using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
 using Content.Shared.DoAfter;
@@ -37,6 +38,7 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
     [Dependency] private CFCraftingSystem _crafting = default!;
     [Dependency] private CFRuneSystem _runes = default!;
     [Dependency] private CFCharacterFeatureSystem _features = default!;
+    [Dependency] private CFModularSystem _modular = default!;
 
     private static readonly ProtoId<CFFeatPrototype> AlchemicalCrafting = "CFAlchemicalCrafting";
     private static readonly ProtoId<CFFeatPrototype> MagicalCrafting = "CFMagicalCrafting";
@@ -197,7 +199,7 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
 
     private void SendState(Entity<CFWorkbenchComponent> ent, EntityUid user)
     {
-        _ui.SetUiState(ent.Owner, CFWorkbenchUiKey.Key, new CFWorkbenchState(Entries(ent, user)));
+        _ui.SetUiState(ent.Owner, CFWorkbenchUiKey.Key, new CFWorkbenchState(Entries(ent, user), Modular(ent)));
     }
 
     /// <summary>The window's list: only recipes this bench makes and this user has learned.</summary>
@@ -213,6 +215,38 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
         }
 
         return entries;
+    }
+
+    /// <summary>The items on the bench whose pieces this bench can change.</summary>
+    public List<CFWorkbenchModularEntry> Modular(Entity<CFWorkbenchComponent> ent)
+    {
+        var entries = new List<CFWorkbenchModularEntry>();
+        foreach (var item in Placed(ent))
+        {
+            if (TryComp(item, out CFModularComponent? modular) && ent.Comp.RecipeTags.Contains(modular.Bench))
+            {
+                entries.Add(new CFWorkbenchModularEntry(
+                    GetNetEntity(item),
+                    modular.Group,
+                    new List<ProtoId<CFModularSlotPrototype>>(modular.Slots),
+                    new Dictionary<ProtoId<CFModularSlotPrototype>, ProtoId<CFModularPartPrototype>>(modular.Installed)));
+            }
+        }
+
+        return entries;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnModularMessage(Entity<CFWorkbenchComponent> ent, ref CFWorkbenchModularMessage args)
+    {
+        if (!TryGetEntity(args.Item, out var item)
+            || !Placed(ent).Contains(item.Value)
+            || !TryComp(item, out CFModularComponent? modular)
+            || !ent.Comp.RecipeTags.Contains(modular.Bench))
+            return;
+
+        if (_modular.TrySet((item.Value, modular), args.Slot, args.Part))
+            RefreshOpenUis(ent);
     }
 
     [SubscribeLocalEvent]
