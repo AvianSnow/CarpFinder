@@ -1,4 +1,9 @@
+using System.Linq;
+using System.Text.Json;
 using Content.IntegrationTests.Fixtures;
+using Robust.Shared.ContentPack;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations;
 using Content.Server.CF.Crafting;
 using Content.Shared.CF.Crafting;
 using Content.Shared.Placeable;
@@ -140,6 +145,51 @@ public sealed class CFModularTest : GameTest
             var vest = Spawn("CFModularTestVestDressed");
             Assert.That(vest.Comp.Installed["Arms"].Id, Is.EqualTo("CFModularTestBracers"));
             Assert.That(vest.Comp.Installed["Legs"].Id, Is.EqualTo("CFModularTestPants"));
+        });
+    }
+
+    [Test]
+    public async Task EveryPartResolvesItsSprite()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var prototypes = Server.ResolveDependency<IPrototypeManager>();
+            var resources = Server.ResolveDependency<IResourceManager>();
+            foreach (var part in prototypes.EnumeratePrototypes<CFModularPartPrototype>())
+            {
+                Assert.That(prototypes.HasIndex(part.Slot), $"{part.ID}: no slot {part.Slot}");
+                if (part.RsiPath is not { } rsi)
+                    continue;
+
+                var meta = SpriteSpecifierSerializer.TextureRoot / rsi / "meta.json";
+                Assert.That(resources.TryContentFileRead(meta, out var stream), $"{part.ID}: no {meta}");
+                using var json = JsonDocument.Parse(stream);
+                var states = json.RootElement.GetProperty("states").EnumerateArray()
+                    .Select(state => state.GetProperty("name").GetString()).ToHashSet();
+                Assert.That(states, Does.Contain(part.IconState), $"{part.ID}: no icon state {part.IconState}");
+                if (part.EquippedState != null)
+                    Assert.That(states, Does.Contain(part.EquippedState), $"{part.ID}: no worn state {part.EquippedState}");
+            }
+        });
+    }
+
+    [Test]
+    public async Task LeatherArmorTakesHanzsPieces()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var modular = SEntMan.System<CFModularSystem>();
+            var armor = Spawn("CFLeatherArmor");
+            Assert.That(armor.Comp.Bench.Id, Is.EqualTo("CFRecipeSewing"));
+            foreach (var (slot, part) in new (string, string)[]
+                     {
+                         ("Arms", "CFLeatherBracers"), ("Arms", "CFLeatherSleeves"), ("Chest", "CFLeatherStraps"),
+                         ("Legs", "CFLeatherPants"), ("Legs", "CFLeatherSkirt"),
+                     })
+            {
+                Assert.That(modular.TrySet(armor, slot, part), $"{part} goes on the {slot}");
+            }
         });
     }
 

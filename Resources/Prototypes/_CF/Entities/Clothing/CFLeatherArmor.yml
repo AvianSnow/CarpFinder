@@ -1,9 +1,19 @@
+# Art: Hanz (hanz5579), CC-BY-SA-3.0.
 - type: entity
-  parent: ClothingOuterCoatBomber
+  parent: ClothingOuterBase
   id: CFLeatherArmor
   name: leather armor
   description: Light leather armor. +1 AC, Dex cap +4, check penalty −1 (none with Strength +0).
   components:
+  - type: Sprite
+    sprite: _CF/Clothing/OuterClothing/LeatherArmor/vest.rsi
+    state: icon
+  - type: Clothing
+    sprite: _CF/Clothing/OuterClothing/LeatherArmor/vest.rsi
+  - type: CFModular
+    group: LeatherArmor
+    bench: CFRecipeSewing
+    slots: [ Arms, Chest, Legs ]
   - type: CFArmor
     category: Light
     group: Leather

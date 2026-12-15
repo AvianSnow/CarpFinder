@@ -7,3 +7,9 @@ cf-modular-slot-inlay = Inlay
 
 cf-modular-examine = Fitted with: {$pieces}.
 cf-modular-test-part = test piece
+
+cf-modular-leather-bracers = leather bracers
+cf-modular-leather-sleeves = leather sleeves
+cf-modular-leather-straps = belts and straps
+cf-modular-leather-pants = leather pants
+cf-modular-leather-skirt = leather skirt

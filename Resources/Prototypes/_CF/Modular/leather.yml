@@ -1,0 +1,47 @@
+# Cosmetic pieces for leather armor (CFLeatherArmor), chosen at the sewing bench.
+# Art: Hanz (hanz5579), CC-BY-SA-3.0.
+
+- type: modularPart
+  id: CFLeatherBracers
+  name: cf-modular-leather-bracers
+  slot: Arms
+  group: LeatherArmor
+  rsiPath: _CF/Clothing/OuterClothing/LeatherArmor/bracers.rsi
+  iconState: icon-vest
+  equippedState: equipped-vest
+
+- type: modularPart
+  id: CFLeatherSleeves
+  name: cf-modular-leather-sleeves
+  slot: Arms
+  group: LeatherArmor
+  rsiPath: _CF/Clothing/OuterClothing/LeatherArmor/sleeves.rsi
+  iconState: icon-vest
+  equippedState: equipped-vest
+
+- type: modularPart
+  id: CFLeatherStraps
+  name: cf-modular-leather-straps
+  slot: Chest
+  group: LeatherArmor
+  rsiPath: _CF/Clothing/OuterClothing/LeatherArmor/straps.rsi
+  iconState: icon-vest
+  equippedState: equipped-vest
+
+- type: modularPart
+  id: CFLeatherPants
+  name: cf-modular-leather-pants
+  slot: Legs
+  group: LeatherArmor
+  rsiPath: _CF/Clothing/OuterClothing/LeatherArmor/pants.rsi
+  iconState: icon-vest
+  equippedState: equipped-vest
+
+- type: modularPart
+  id: CFLeatherSkirt
+  name: cf-modular-leather-skirt
+  slot: Legs
+  group: LeatherArmor
+  rsiPath: _CF/Clothing/OuterClothing/LeatherArmor/skirt.rsi
+  iconState: icon-vest
+  equippedState: equipped-vest
