@@ -68,7 +68,7 @@
             max: 2
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Furniture/lamppost.rsi
+    sprite: _CF/Structures/Furniture/lamppost.rsi
     drawdepth: Mobs
     offset: 0,0.9
   - type: PointLight

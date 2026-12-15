@@ -1,0 +1,27 @@
+<Document>
+# Resurrection
+A resurrection gem brings a dead player character back. It costs 100 gold, from the Merchant or the shopkeeper.
+
+## The ritual
+Hold the gem and click the dead character, or right-click them and choose Resurrect. The ritual takes 12 seconds; moving or dropping the gem breaks it. If the player has left the body as a ghost, they are asked whether to come back, and have 30 seconds to answer.
+
+Then you roll the best of Religion, Medicine or Society that you are trained in, against DC 12:
+
+<Table Columns="2">
+<ColorBox><Box>[bold]Result[/bold]</Box></ColorBox>
+<ColorBox><Box>[bold]What happens[/bold]</Box></ColorBox>
+<ColorBox><Box>Critical success</Box></ColorBox>
+<ColorBox><Box>They rise with full Hit Points.</Box></ColorBox>
+<ColorBox><Box>Success</Box></ColorBox>
+<ColorBox><Box>They rise with 1 Hit Point, clumsy 1, drained 1 and enfeebled 1 until a long rest.</Box></ColorBox>
+<ColorBox><Box>Failure</Box></ColorBox>
+<ColorBox><Box>Nothing happens. Try again.</Box></ColorBox>
+<ColorBox><Box>Critical failure</Box></ColorBox>
+<ColorBox><Box>The gem shatters.</Box></ColorBox>
+</Table>
+
+A success uses up the gem.
+
+## Wearing one
+Wear a gem on your neck and it rolls the same check for you, with your own skill, the moment you would die. A success stops the death. It only tries once.
+</Document>

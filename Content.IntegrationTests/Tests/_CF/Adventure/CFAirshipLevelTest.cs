@@ -250,8 +250,8 @@ public sealed class CFAirshipLevelTest : GameTest
 
     private static void Mark(string what)
     {
-        System.IO.File.AppendAllText("C:/Users/pontu/AppData/Local/Temp/claude/s/349853163957/scratchpad/marks.txt",
-            $"{System.DateTime.Now:HH:mm:ss.fff} {what}\n");
+        // Written to the test's own output: a file path here only existed on one machine.
+        TestContext.Progress.WriteLine($"{System.DateTime.Now:HH:mm:ss.fff} {what}");
     }
 
     /// <summary>A deck tile with nothing anchored on it and deck on all four sides.</summary>

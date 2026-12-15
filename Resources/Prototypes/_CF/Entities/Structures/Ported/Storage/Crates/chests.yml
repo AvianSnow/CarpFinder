@@ -9,10 +9,10 @@
   description: A simple wooden chest for easy storage of junk.
   components:
   - type: Icon
-    sprite: _CP14/Structures/Storage/Crates/chest.rsi
+    sprite: _CF/Structures/Storage/Crates/chest.rsi
     state: icon
   - type: Sprite
-    sprite: _CP14/Structures/Storage/Crates/chest.rsi
+    sprite: _CF/Structures/Storage/Crates/chest.rsi
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
@@ -55,10 +55,10 @@
   description: An old chest. It has seen a lot.
   components:
   - type: Icon
-    sprite: _CP14/Structures/Storage/Crates/chest_old.rsi
+    sprite: _CF/Structures/Storage/Crates/chest_old.rsi
     state: icon
   - type: Sprite
-    sprite: _CP14/Structures/Storage/Crates/chest_old.rsi
+    sprite: _CF/Structures/Storage/Crates/chest_old.rsi
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
@@ -90,10 +90,10 @@
   description: Someone spent a lot of money and effort to decorate this chest with gold. It didn't make the chest more functional, but it did make it beautiful.
   components:
   - type: Icon
-    sprite: _CP14/Structures/Storage/Crates/chest_gold.rsi
+    sprite: _CF/Structures/Storage/Crates/chest_gold.rsi
     state: icon
   - type: Sprite
-    sprite: _CP14/Structures/Storage/Crates/chest_gold.rsi
+    sprite: _CF/Structures/Storage/Crates/chest_gold.rsi
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]

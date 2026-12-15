@@ -9,9 +9,9 @@
   description: A wooden wall with a glass window in it.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Windows/wooden_window.rsi
+    sprite: _CF/Structures/Windows/wooden.rsi
   - type: Icon
-    sprite: _CP14/Structures/Windows/wooden_window.rsi
+    sprite: _CF/Structures/Windows/wooden.rsi
   - type: Destructible
     thresholds:
     - trigger:
@@ -39,9 +39,9 @@
   parent: CFWindowWooden
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Windows/birch_window.rsi
+    sprite: _CF/Structures/Windows/birch_window.rsi
   - type: Icon
-    sprite: _CP14/Structures/Windows/birch_window.rsi
+    sprite: _CF/Structures/Windows/birch_window.rsi
   - type: Destructible
     thresholds:
     - trigger:
@@ -72,9 +72,9 @@
   - CFBaseFlammable
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Windows/wooden_window_frame.rsi
+    sprite: _CF/Structures/Windows/wooden_frame.rsi
   - type: Icon
-    sprite: _CP14/Structures/Windows/wooden_window_frame.rsi
+    sprite: _CF/Structures/Windows/wooden_frame.rsi
   - type: Damageable
     damageModifierSet: CFWoodStructural
   - type: Injurable
@@ -104,9 +104,9 @@
   parent: CFWindowFrameWooden
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Windows/birch_window_frame.rsi
+    sprite: _CF/Structures/Windows/birch_window_frame.rsi
   - type: Icon
-    sprite: _CP14/Structures/Windows/birch_window_frame.rsi
+    sprite: _CF/Structures/Windows/birch_window_frame.rsi
   - type: Destructible
     thresholds:
     - trigger:
@@ -135,9 +135,9 @@
   - CFWindowFrameWooden
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Windows/wooden_window_broken.rsi
+    sprite: _CF/Structures/Windows/wooden_window_broken.rsi
   - type: Icon
-    sprite: _CP14/Structures/Windows/wooden_window_broken.rsi
+    sprite: _CF/Structures/Windows/wooden_window_broken.rsi
   - type: Construction
     graph: CFWindowWooden
     node: CFWindowWoodenBroken
@@ -147,9 +147,9 @@
   parent: CFWindowWoodenBroken
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Windows/birch_window_broken.rsi
+    sprite: _CF/Structures/Windows/birch_window_broken.rsi
   - type: Icon
-    sprite: _CP14/Structures/Windows/birch_window_broken.rsi
+    sprite: _CF/Structures/Windows/birch_window_broken.rsi
   - type: Construction
     graph: CFWindowWooden
     node: CFWindowWoodenBirchBroken

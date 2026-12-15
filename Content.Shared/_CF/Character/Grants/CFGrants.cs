@@ -603,6 +603,16 @@ public sealed partial class CFGrantDivineFont : CFGrant
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         entities.System<CFSpellbookSystem>().GiveDivineFont(args.Mob);
+
+        // The font's slots are only for its spells, so the Cleric can cast them whether or not it picked them too.
+        if (!entities.TryGetComponent(args.Mob, out CFSpellbookComponent? book) || CFCastingEntries.Main(book) is not { } main)
+            return;
+
+        var features = entities.System<CFCharacterFeatureSystem>();
+        foreach (var spell in main.SpareSlotSpells)
+        {
+            features.GrantSpell(args.Mob, spell, main.Id);
+        }
     }
 }
 

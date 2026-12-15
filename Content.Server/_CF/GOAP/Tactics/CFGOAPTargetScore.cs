@@ -11,6 +11,7 @@ namespace Content.Server.CF.GOAP.Tactics;
 /// <param name="HurtMe">It hurt this creature a moment ago.</param>
 /// <param name="IsCaster">It casts spells.</param>
 /// <param name="IsCompanion">It is someone's companion.</param>
+/// <param name="Inputs">What its tactics' considerations read, each from 0 to 1. Missing ones count 0.</param>
 public readonly record struct CFGOAPTargetView(
     float Tiles,
     float Health,
@@ -19,7 +20,8 @@ public readonly record struct CFGOAPTargetView(
     bool IsCurrent,
     bool HurtMe,
     bool IsCaster,
-    bool IsCompanion);
+    bool IsCompanion,
+    IReadOnlyDictionary<CFGOAPInput, float>? Inputs = null);
 
 /// <summary>Scoring a target as plain math, so it tests without a game.</summary>
 public static class CFGOAPTargetScore
@@ -37,6 +39,12 @@ public static class CFGOAPTargetScore
             score += tactics.Casters;
         if (target.IsCompanion)
             score += tactics.Companions;
+
+        foreach (var consideration in tactics.Considerations)
+        {
+            var input = target.Inputs?.GetValueOrDefault(consideration.Input) ?? 0f;
+            score += consideration.Weight * consideration.Curve.Evaluate(input);
+        }
 
         return score;
     }

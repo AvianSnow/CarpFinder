@@ -1,0 +1,33 @@
+<Document>
+# Welcome to Carps & Crypts
+Carps & Crypts is a real-time action role-playing game built on the rules of Pathfinder Second Edition. You make a character, join a round, and go adventuring with other players among floating islands in the sky.
+
+The game is in [color=#EB2D3A]early access[/color]. Report bugs on our Discord server.
+
+<ColorBox OutlineThickness="1" OutlineColor="#8a7a55">
+<Box Margin="6">
+[bold]Before you join[/bold], make a character: click Customize in the lobby. A new account starts with a ready-made hero you can play at once. See [textlink="Character creation" link="CFCharacterCreation"] to build your own.
+</Box>
+</ColorBox>
+
+Follow the server rules. To ask the admins a question or report someone, open admin help with [color=yellow][bold][keybind="OpenAHelp"/][/bold][/color]. This guide opens again with [color=yellow][bold][keybind="OpenGuidebook"/][/bold][/color].
+
+## Basic controls
+- Move with [color=yellow][bold][keybind="MoveUp"/][keybind="MoveLeft"/][keybind="MoveDown"/][keybind="MoveRight"/][/bold][/color]. Hold [color=yellow][bold][keybind="Walk"/][/bold][/color] to walk.
+- Examine something with [color=yellow][bold][keybind="ExamineEntity"/][/bold][/color].
+- Use or pick up things with [color=yellow][bold][keybind="Use"/][/bold][/color]. [color=yellow][bold][keybind="UseSecondary"/][/bold][/color] on anything opens a menu of everything you can do to it, including skill actions such as Steal or Repair.
+- Swap hands with [color=yellow][bold][keybind="SwapHands"/][/bold][/color]. Use what you hold with [color=yellow][bold][keybind="ActivateItemInHand"/][/bold][/color]; a shield goes up, a crossbow loads.
+- Drop what you hold with [color=yellow][bold][keybind="Drop"/][/bold][/color], or throw it with [color=yellow][bold][keybind="ThrowItemInHand"/][/bold][/color].
+- Pull something with [color=yellow][bold][keybind="TryPullObject"/][/bold][/color] and let go with [color=yellow][bold][keybind="ReleasePulledObject"/][/bold][/color]. Pulling a living enemy is a Grapple.
+- Open your character sheet with [color=yellow][bold][keybind="OpenCharacterMenu"/][/bold][/color]. It has your skills, spells, reactions and the Level Up tab.
+- The emote wheel, [color=yellow][bold][keybind="OpenEmotesMenu"/][/bold][/color], also holds your actions and spells.
+
+The [textlink="Actions and controls" link="CFActions"] page lists every fighting input. Options, Controls lists every key and lets you change them.
+
+## Where to read next
+- [textlink="How a round works" link="CFHowToPlay"]: what happens from the lobby to the end of a round.
+- [textlink="Playing" link="CFPlaying"]: actions, Strikes, defense and conditions.
+- [textlink="Magic" link="CFMagic"]: how spells are cast and paid for.
+
+Carps & Crypts is open source, and it changes every day. Join the Discord to report bugs or help make it.
+</Document>

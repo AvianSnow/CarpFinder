@@ -1,0 +1,133 @@
+# Goblin ambush leader. The Goblin Commando from Monster Core (p. 174, creature 1, Small, Goblin Humanoid), made elite,
+# so level 2. The elite numbers are written out here (+2 to AC, attacks, damage, saves, Perception and skills, 10 more
+# Hit Points), not left to CFAdjustment, so the stat block below is what plays. Recall Knowledge DC 18 (Society).
+# Book: AC 17, HP 18, Fort +7, Ref +8, Will +5, Perception +5, horsechopper +8 (1d8+3), shortbow +8 (1d6, deadly d10).
+# Homebrew: Intelligence +1 over the book, a leader's wit, so it picks out casters, and a dogslicer in its pocket in place
+# of the horsechopper, so it has a sidearm to draw. Its arrows are dipped in viper venom.
+# It leads the GoblinAmbush encounter, and works alone too, in phases (directives GoblinLeader): it lays its two traps
+# while the foe is far off, then shoots in turns from cover and out of reach to draw them over the traps, and runs when
+# outnumbered two to one or badly hurt. With its arrows gone it draws the blade.
+# Not in yet: Goblin Scuttle, the horsechopper's reach and trip, and riding a goblin dog.
+- type: startingGear
+  id: CFGoblinAmbushLeaderGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    outerClothing: CFLeatherArmor
+    pocket1: CFDogslicer
+  inhand:
+  - CFShortbow
+
+- type: entity
+  parent: CFMobGoblinWarriorBase
+  id: CFMobGoblinAmbushLeader
+  name: goblin ambush leader
+  description: A goblin with a bow across its knees and a grin full of needle teeth. The others watch it for the signal.
+  components:
+  - type: GhostRole
+    name: cf-ghost-goblin-ambush-leader-name
+    description: cf-ghost-goblin-ambush-leader-desc
+  - type: Loadout
+    prototypes: [ CFGoblinAmbushLeaderGear ]
+  - type: CombatMode
+  - type: CFCombatant
+    level: 2
+    armorClass: 19
+    speedFeet: 25
+    maxHp: 28
+    currentHp: 28
+    printedFortitude: 9
+    printedReflex: 10
+    printedWill: 7
+    printedPerception: 7
+    printedAttack: 10
+    printedDamage: 5
+    # Only reaches the shortbow: printedAttack covers melee. Dex and proficiency give +7 at level 2, and elite +10.
+    strikeAdjustment: 3
+    trainedSkills:
+    - Acrobatics
+    - Athletics
+    - Intimidation
+    - Nature
+    - Stealth
+    printedSkills:
+      Acrobatics: 8
+      Athletics: 8
+      Intimidation: 7
+      Nature: 7
+      Stealth: 8
+  - type: CFAbilityScore
+    abilityModifiers:
+      Strength: 3
+      Dexterity: 3
+      Constitution: 2
+      Intelligence: 0
+      Wisdom: 0
+      Charisma: 2
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      27: Critical
+      28: Dead
+  # One more is already on the bow.
+  - type: CFArrowSupply
+    arrows: 13
+  # Its own homebrew: the venom rides its arrows as well as its blade.
+  - type: CFStrikeRider
+    meleeOnly: false
+    onHit:
+    - !type:CFExposeAfflictionEffect
+      affliction: ViperVenom
+  - type: CFTrapLayer
+    trap: CFConstructedTrap
+    charges: 2
+  - type: ActionGrant
+    actions:
+    - CFActConstructTrap
+  # It leads its group but does not fight like it, so an encounter leaves these lists alone.
+  - type: CFGOAP
+    keepOwnLists: true
+    tactics: GoblinLeader
+    directives: GoblinLeader
+    intelligence: Default
+    goals:
+    - PutOutFire
+    - Withdraw
+    - DrawSidearm
+    - KeepDistance
+    - LayTrap
+    - KillTarget
+    - StayAlive
+    - Heal
+    - ArmSelf
+    - HuntTarget
+    - Investigate
+    - GoHome
+    - Idle
+    - RunAway
+    - GoToGround
+    - StayHidden
+    actions:
+    - CastTurn
+    - FightTurn
+    - Strike
+    - Shoot
+    - Close
+    - HoldBack
+    - Flee
+    - FightBack
+    - PickUpWeapon
+    - PickUpHealing
+    - DrinkHealing
+    - FollowScent
+    - GoToLkp
+    - CheckNode
+    - LookAround
+    - GoHome
+    - Wander
+    - PutOutFire
+    - ConstructTrap
+    - DrawSidearm
+    - HideAway
+    - WaitHidden
+  - type: CFGOAPStandoff
+  - type: CFGOAPCommander

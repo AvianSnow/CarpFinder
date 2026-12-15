@@ -320,4 +320,31 @@ public sealed partial class CFGOAPSteeringComponent : Component
 
     /// <summary>The field of a creature with no group. In a group, the spawner holds one for all of them.</summary>
     public CFGOAPFlowField OwnField = new();
+
+    /// <summary>
+    /// Too dim to fear temporary dangers such as fire: they are neither danger nor wall to it. Lava, chasms and the void
+    /// still are. Set from its intelligence each think.
+    /// </summary>
+    public bool IgnoresHazards;
+
+    /// <summary>The stair, ladder or hole it is heading for, to reach another level.</summary>
+    public CFGOAPLevelWay? LevelWay;
+
+    /// <summary>It has reached <see cref="LevelWay"/>'s entry and is on its way across.</summary>
+    public bool Crossing;
+
+    /// <summary>A way whose entry it has not reached by then is given up.</summary>
+    public TimeSpan ApproachUntil;
+
+    /// <summary>A crossing that has not changed level by then is given up.</summary>
+    public TimeSpan CrossUntil;
+
+    /// <summary>Ways that did not take it anywhere, and until when it leaves each alone.</summary>
+    public Dictionary<Vector2, TimeSpan> SkipWays = new();
+
+    /// <summary>The last trip to another level found no way there.</summary>
+    public bool NoLevelWay;
+
+    /// <summary>When it may look for a way off its level again, which for a companion means scanning for holes.</summary>
+    public TimeSpan NextLevelPick;
 }

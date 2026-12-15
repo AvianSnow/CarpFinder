@@ -1,0 +1,128 @@
+# Owlbear. Creature 4, Large. Bestiary (legacy): there is no remaster owlbear yet, so these are the only printed numbers.
+# Talon (agile) Grabs; Gnaw is a beak Strike against what its talons hold (needsGrabbed), with a DC 22 Will save:
+# sickened 1, and slowed 1 too on a failure. The rules keep it slowed while it stays sickened: here both last 18
+# seconds, since nothing ends sickened early yet. Bloodcurdling Screech is an action of its own (CFActOwlbearScreech).
+# It fights in turns (tactics Owlbear) and is the dim tier of intelligence, Int -4: it charges through fire.
+# Sprite: _CF/Mobs/Monster/Animals/owlbear.rsi, by omsoyk (CC-BY-SA-4.0), 64x64, so it is drawn about two tiles wide.
+- type: entity
+  parent: [CFBaseCreature]
+  id: CFMobOwlbear
+  name: owlbear
+  description: A hulking bear with the head and talons of an owl. It screeches before it charges.
+  components:
+    - type: GhostRole
+      name: cf-ghost-owlbear-name
+      description: cf-ghost-owlbear-desc
+    - type: Sprite
+      drawdepth: Mobs
+      layers:
+        - map: ["enum.DamageStateVisualLayers.Base"]
+          sprite: _CF/Mobs/Monster/Animals/owlbear.rsi
+          state: live
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: live
+        Critical:
+          Base: dead
+        Dead:
+          Base: dead
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 2.5
+      baseSprintSpeed: 4.5
+    - type: CFTrait
+      traits:
+        - Animal
+    # Its territory: it roams within 10 tiles of where it appeared, and chases past that.
+    - type: CFGOAP
+      tactics: Owlbear
+      intelligence: Default
+      homeRange: 10
+    - type: ActionGrant
+      actions:
+        - CFActOwlbearScreech
+    - type: CFSenses
+      lowLightVision: true
+      impreciseFeet: 30
+    - type: CFCombatant
+      level: 4
+      armorClass: 21
+      speedFeet: 25
+      maxHp: 70
+      currentHp: 70
+      printedFortitude: 13
+      printedReflex: 7
+      printedWill: 11
+      printedPerception: 13
+      printedAttack: 14
+      printedDamage: 6
+      printedSkills: { Acrobatics: 7, Athletics: 14, Intimidation: 10 }
+    - type: CFAbilityScore
+      abilityModifiers:
+        Strength: 6
+        Dexterity: 1
+        Constitution: 5
+        Intelligence: -4
+        Wisdom: 3
+        Charisma: 0
+    # Talon first, so it grabs before it gnaws; the beak, as strong but not agile, is for whatever else.
+    - type: CFMonsterAttacks
+      attacks:
+      - name: talon
+        attack: 14
+        die: 10
+        bonus: 6
+        damageType: Piercing
+        traits: [ Agile ]
+        followUp: Grab
+      - name: gnaw
+        attack: 14
+        die: 12
+        bonus: 6
+        damageType: Piercing
+        needsGrabbed: true
+        onHit:
+        - !type:CFSaveOrEffect
+          defense: Will
+          dc: 22
+          success:
+          - !type:CFApplyConditionEffect
+            condition: Sickened
+            value: 1
+            durationSeconds: 18
+          failure:
+          - !type:CFApplyConditionEffect
+            condition: Sickened
+            value: 1
+            durationSeconds: 18
+          - !type:CFApplyConditionEffect
+            condition: Slowed
+            value: 1
+            durationSeconds: 18
+      - name: beak
+        attack: 14
+        die: 12
+        bonus: 6
+        damageType: Piercing
+    - type: CFCombatOptions
+      naturalDice: 1
+      naturalDie: 10
+      naturalType: Piercing
+      naturalAgile: true
+      naturalFinesse: false
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        69: Critical
+        70: Dead
+    - type: CFHarvestable
+      parts:
+        - id: CFFoodMeatMonster
+          amount: 3
+          maxAmount: 4
+        - id: CFLeather1
+          amount: 2
+          maxAmount: 4
+        - id: CFBone1
+          amount: 2
+          maxAmount: 4

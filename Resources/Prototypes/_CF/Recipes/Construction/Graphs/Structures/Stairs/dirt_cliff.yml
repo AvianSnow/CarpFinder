@@ -1,0 +1,68 @@
+# Dirt cliff stairs, built from dirt with no frame, being earth all through, and dug back to dirt with a shovel.
+
+- type: constructionGraph
+  id: CFZLevelDirtCliff
+  start: start
+  graph:
+    - node: start
+      edges:
+        - to: CFZLevelStairsDirtCliff
+          completed:
+            - !type:SnapToGrid
+          steps:
+            - material: CFDirt
+              amount: 2
+              doAfter: 2
+        - to: CFZLevelStairsDirtCliffCorner
+          completed:
+            - !type:SnapToGrid
+          steps:
+            - material: CFDirt
+              amount: 2
+              doAfter: 2
+        - to: CFZLevelStairsDirtCliffCornerInner
+          completed:
+            - !type:SnapToGrid
+          steps:
+            - material: CFDirt
+              amount: 2
+              doAfter: 2
+
+    - node: CFZLevelStairsDirtCliff
+      entity: CFZLevelStairsDirtCliff
+      edges:
+        - to: start
+          completed:
+            - !type:SpawnPrototype
+              prototype: CFDirtBlock1
+              amount: 2
+            - !type:DeleteEntity {}
+          steps:
+            - tool: CFDigging
+              doAfter: 2
+
+    - node: CFZLevelStairsDirtCliffCorner
+      entity: CFZLevelStairsDirtCliffCorner
+      edges:
+        - to: start
+          completed:
+            - !type:SpawnPrototype
+              prototype: CFDirtBlock1
+              amount: 2
+            - !type:DeleteEntity {}
+          steps:
+            - tool: CFDigging
+              doAfter: 2
+
+    - node: CFZLevelStairsDirtCliffCornerInner
+      entity: CFZLevelStairsDirtCliffCornerInner
+      edges:
+        - to: start
+          completed:
+            - !type:SpawnPrototype
+              prototype: CFDirtBlock1
+              amount: 2
+            - !type:DeleteEntity {}
+          steps:
+            - tool: CFDigging
+              doAfter: 2

@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Thaumaturge
+  book: Expanded
   name: cf-class-thaumaturge
   description: cf-class-description-thaumaturge
   hitPoints: 8

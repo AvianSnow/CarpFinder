@@ -1,0 +1,41 @@
+<Document>
+# Crafting
+Things are made at a workbench: an anvil for metal, a sewing table for cloth, a cooking table for food, and so on. Put the materials on the bench and open it. Its window lists the recipes that bench makes and you know, with each one's DC and whether its materials are there.
+
+## Knowing a recipe
+Each category of recipes has a handbook, sold for 5 silver: Tools, Materials, Weapons, Armor, Clothing, Bags, Building, Food, Farming, Alchemy and Goods. Use it in hand to learn every common level 0 recipe of that category. A recipe of a higher level needs its own formula, learned the same way.
+
+## The Crafting check
+You must be trained in Crafting, and you cannot make an item of a higher level than yours. Items of level 9 and up need master Crafting.
+
+Making something takes a few seconds at the bench, then a Crafting check against the item's DC:
+
+<Table Columns="6">
+<ColorBox><Box>[bold]Item level[/bold]</Box></ColorBox>
+<ColorBox><Box>0</Box></ColorBox>
+<ColorBox><Box>1</Box></ColorBox>
+<ColorBox><Box>2</Box></ColorBox>
+<ColorBox><Box>3</Box></ColorBox>
+<ColorBox><Box>4</Box></ColorBox>
+<ColorBox><Box>[bold]DC[/bold]</Box></ColorBox>
+<ColorBox><Box>14</Box></ColorBox>
+<ColorBox><Box>15</Box></ColorBox>
+<ColorBox><Box>16</Box></ColorBox>
+<ColorBox><Box>18</Box></ColorBox>
+<ColorBox><Box>19</Box></ColorBox>
+</Table>
+
+Level 5 is DC 20 and level 6 DC 22. An uncommon item is 2 harder and a rare one 5.
+
+- A success makes the item and uses up the materials.
+- A failure leaves the materials on the bench to try again.
+- A critical failure ruins a tenth of them.
+
+Alchemical items need the Alchemical Crafting feat, and magic potions Magical Crafting.
+
+## Recipes
+- [textlink="Crafting recipes" link="CFCraftingRecipes"]
+- [textlink="Alchemy" link="CFAlchemy"] and [textlink="Runes" link="CFRunes"]
+- [textlink="Cooking" link="CFCooking"] and [textlink="Brewing" link="CFBrewing"]
+- [textlink="Gathering" link="CFGathering"], for the raw materials.
+</Document>

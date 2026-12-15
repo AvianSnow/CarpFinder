@@ -5,7 +5,7 @@
   description: Place goods here to sell them to the merchant, who pays their full worth.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/workbench.rsi
+    sprite: _CF/Structures/Furniture/workbench.rsi
     state: filler
   - type: ActivatableUI
     key: enum.CFMerchantUiKey.Key

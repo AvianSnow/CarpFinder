@@ -4,6 +4,7 @@ using Content.Shared.Bed.Sleep;
 using Content.Shared.Buckle.Components;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Magic;
 using Content.Shared.CF.Spells;
@@ -109,6 +110,26 @@ public sealed partial class CFLongRestSystem : EntitySystem
     public void LongRest(EntityUid mob)
     {
         EnsureComp<CFRestCooldownComponent>(mob).ReadyAt = _timing.CurTime + Cooldown;
+        Rest(mob);
+
+        // A companion rests when its master does: it has no bed of its own, and its slots would never come back.
+        var companions = EntityQueryEnumerator<CFCompanionComponent>();
+        while (companions.MoveNext(out var companion, out var bond))
+        {
+            if (bond.Summoner == mob && companion != mob)
+                Rest(companion);
+        }
+
+        // Rebuilding a destroyed innovation takes a day in the rules. Here the night does it, for every kind of pet.
+        if (TryComp(mob, out CFExperienceComponent? xp) && xp.Build != null && TryComp(mob, out CFCombatantComponent? combat))
+            _spawn.EnsureCompanion(mob, xp.Build, combat.Level);
+
+        _popup.PopupEntity(Loc.GetString("cf-long-rest"), mob, mob);
+    }
+
+    /// <summary>What a night gives back: Hit Points, slots, Focus Points and daily uses.</summary>
+    private void Rest(EntityUid mob)
+    {
         _dying.RestoreFully(mob);
         _reactions.RestoreDaily(mob);
         _daily.Restore(mob);
@@ -147,11 +168,5 @@ public sealed partial class CFLongRestSystem : EntitySystem
             pool.FocusSpent = 0;
             Dirty(mob, pool);
         }
-
-        // Rebuilding a destroyed innovation takes a day in the rules. Here the night does it, for every kind of pet.
-        if (TryComp(mob, out CFExperienceComponent? xp) && xp.Build != null && TryComp(mob, out CFCombatantComponent? combat))
-            _spawn.EnsureCompanion(mob, xp.Build, combat.Level);
-
-        _popup.PopupEntity(Loc.GetString("cf-long-rest"), mob, mob);
     }
 }

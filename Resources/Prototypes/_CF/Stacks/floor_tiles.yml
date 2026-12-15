@@ -1,0 +1,50 @@
+# Stacks of the floor tiles in Entities/Objects/Materials/floor_tiles.yml.
+
+- type: stack
+  id: CFFloorTileStonebricksLong
+  name: cf-stack-floor-stonebricks-long
+  spawn: CFFloorTileStonebricksLong
+  icon: { sprite: _CE/Objects/tile.rsi, state: stonebricks_long }
+  maxCount: 30
+
+- type: stack
+  id: CFFloorTileStonebricksMedium
+  name: cf-stack-floor-stonebricks-medium
+  spawn: CFFloorTileStonebricksMedium
+  icon: { sprite: _CE/Objects/tile.rsi, state: stonebricks_medium }
+  maxCount: 30
+
+- type: stack
+  id: CFFloorTileStonebricksDiamond
+  name: cf-stack-floor-stonebricks-diamond
+  spawn: CFFloorTileStonebricksDiamond
+  icon: { sprite: _CE/Objects/tile.rsi, state: stonebricks_diamond }
+  maxCount: 30
+
+- type: stack
+  id: CFFloorTileStonebricksSquarePattern
+  name: cf-stack-floor-stonebricks-square-pattern
+  spawn: CFFloorTileStonebricksSquarePattern
+  icon: { sprite: _CE/Objects/tile.rsi, state: stonebricks_square_pattern }
+  maxCount: 30
+
+- type: stack
+  id: CFFloorTileStonebricksMediumCircles
+  name: cf-stack-floor-stonebricks-medium-circles
+  spawn: CFFloorTileStonebricksMediumCircles
+  icon: { sprite: _CE/Objects/tile.rsi, state: stonebricks_medium_circles }
+  maxCount: 30
+
+- type: stack
+  id: CFFloorTileStonebricksSmallCircles
+  name: cf-stack-floor-stonebricks-small-circles
+  spawn: CFFloorTileStonebricksSmallCircles
+  icon: { sprite: _CE/Objects/tile.rsi, state: stonebricks_small_circles }
+  maxCount: 30
+
+- type: stack
+  id: CFFloorTileGlass
+  name: cf-stack-floor-glass
+  spawn: CFFloorTileGlass
+  icon: { sprite: _CE/Objects/tile.rsi, state: glass }
+  maxCount: 30

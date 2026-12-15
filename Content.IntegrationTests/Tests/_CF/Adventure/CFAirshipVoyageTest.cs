@@ -42,6 +42,19 @@ public sealed class CFAirshipVoyageTest : GameTest
 
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
 
+    /// <summary>An adventure with no world: a flat planet as voyages were built before, for tests of that planet.</summary>
+    private const string FlatAdventure = "CFTestFlatAdventure";
+
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: adventure
+  id: CFTestFlatAdventure
+  name: cf-adventure-meadow-warren
+  description: cf-adventure-meadow-warren-desc
+  level: 2
+  planet: Meadow
+";
+
     /// <summary>Every random adventure builds its planet, with a clear pad and creatures that fit its level.</summary>
     [Test]
     public async Task EveryRandomAdventureBuilds()
@@ -109,6 +122,74 @@ public sealed class CFAirshipVoyageTest : GameTest
 
                 SEntMan.DeleteEntity(planet.Map);
             });
+        }
+    }
+
+    /// <summary>
+    /// Every adventure with a world builds as a small planet below: a core at its deepest point, creatures on its levels,
+    /// and a cobblestone road on the ground from under the landing to the site's way in.
+    /// </summary>
+    [Test]
+    public async Task EveryWorldAdventureBuildsItsWorld()
+    {
+        var adventures = SProtoMan.EnumeratePrototypes<CFAdventurePrototype>()
+            .Where(a => a.Kind == CFAdventureKind.Random && a.World != null)
+            .ToList();
+        Assert.That(adventures, Has.Count.GreaterThanOrEqualTo(13), "Every generated adventure is a world.");
+
+        foreach (var adventure in adventures)
+        {
+            Task<CFPlanet?> job = default!;
+            await Server.WaitPost(() =>
+            {
+                var site = SProtoMan.Index(adventure.Planet!.Value);
+                job = SEntMan.System<Content.Server.CF.Planet.CFPlanetBelowSystem>().BuildVoyage(adventure, site, 4, 1234);
+            });
+            await TickUntil(() => job.IsCompleted, 1200);
+            var built = await job;
+
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(built, Is.Not.Null, $"{adventure.ID} built.");
+                var planet = built!.Value;
+                Assert.That(planet.Network, Is.Not.Null, $"{adventure.ID}'s levels are linked.");
+                var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevelByEntity.Keys.ToHashSet();
+                var maps = SEntMan.System<SharedMapSystem>();
+
+                var creatures = new List<int>();
+                var query = SEntMan.AllEntityQueryEnumerator<CFCombatantComponent, TransformComponent>();
+                while (query.MoveNext(out var uid, out var combat, out var xform))
+                {
+                    if (xform.MapUid is { } map && levels.Contains(map) && !SEntMan.HasComponent<CFDungeonCoreComponent>(uid))
+                        creatures.Add(combat.Level);
+                }
+
+                var cores = new List<EntityCoordinates>();
+                var coreQuery = SEntMan.AllEntityQueryEnumerator<CFDungeonCoreComponent, TransformComponent>();
+                while (coreQuery.MoveNext(out _, out _, out var xform))
+                {
+                    if (xform.MapUid is { } map && levels.Contains(map))
+                        cores.Add(xform.Coordinates);
+                }
+
+                var surface = planet.Entrance.EntityId;
+                var grid = SEntMan.GetComponent<MapGridComponent>(surface);
+                var entrance = maps.CoordinatesToTile(surface, grid, planet.Entrance);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(levels, Contains.Item(planet.Map), $"{adventure.ID} arrives on one of its levels.");
+                    Assert.That(cores, Has.Count.EqualTo(1), $"{adventure.ID} has one dungeon core.");
+                    Assert.That(cores, Has.Member(planet.Deepest), $"{adventure.ID}'s core is at its deepest point.");
+                    Assert.That(CobblesReach(surface, grid, maps, entrance), Is.True,
+                        $"{adventure.ID} has a cobblestone road from under the landing to its way in.");
+                    Assert.That(creatures, Is.Not.Empty, $"{adventure.ID} has encounters.");
+                    Assert.That(creatures, Has.All.InRange(adventure.Level - 4, adventure.Level + 4),
+                        $"{adventure.ID}'s creatures are within 4 levels of {adventure.Level}.");
+                });
+
+                SEntMan.System<CFPlanetSystem>().DeleteDestination(planet.Map, planet.Network);
+            });
+            await Pair.RunTicksSync(2);
         }
     }
 
@@ -441,6 +522,7 @@ public sealed class CFAirshipVoyageTest : GameTest
         await WaitFor(navigator, CFVoyage.Landed);
 
         EntityUid planet = default;
+        var levels = new List<EntityUid>();
         await Server.WaitAssertion(() =>
         {
             var comp = SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator);
@@ -449,8 +531,12 @@ public sealed class CFAirshipVoyageTest : GameTest
             {
                 Assert.That(comp.Adventure?.Id, Is.EqualTo("MeadowWarren"));
                 Assert.That(SEntMan.GetComponent<TransformComponent>(airship).MapUid, Is.EqualTo(planet),
-                    "The airship stands on the planet.");
-                Assert.That(SEntMan.HasComponent<BiomeComponent>(planet), "The planet has ground.");
+                    "The airship arrives in the world's sky.");
+                Assert.That(SEntMan.HasComponent<Content.Server.CF.Planet.CFPlanetBelowComponent>(planet),
+                    "The world is a small planet below.");
+                Assert.That(comp.Network, Is.Not.Null, "Its levels are linked.");
+                levels = SEntMan.GetComponent<CFZMapNetworkComponent>(comp.Network!.Value).ZLevelByEntity.Keys.ToList();
+                Assert.That(levels, Has.Count.GreaterThan(5), "It has sky, hills, ground and earth below.");
             });
         });
 
@@ -472,6 +558,7 @@ public sealed class CFAirshipVoyageTest : GameTest
                 Assert.That(SEntMan.GetComponent<TransformComponent>(airship).MapUid, Is.EqualTo(home),
                     "The airship is back on the home map.");
                 Assert.That(SEntMan.Deleted(planet), "The planet was deleted.");
+                Assert.That(levels.Where(l => !SEntMan.Deleted(l)), Is.Empty, "Every level of the world was deleted.");
                 Assert.That(SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator).Planet, Is.Null);
             });
         });
@@ -586,7 +673,7 @@ public sealed class CFAirshipVoyageTest : GameTest
     /// <summary>Sails to a planet, waits out the jump's cooldown, and makes sure there is a level above it.</summary>
     private async Task<EntityUid> LandWithALevelAbove(EntityUid navigator, EntityUid airship)
     {
-        await Server.WaitPost(() => Pick(navigator, "MeadowWarren"));
+        await Server.WaitPost(() => Pick(navigator, FlatAdventure));
         await WaitFor(navigator, CFVoyage.Landed);
         await TickUntil(() => !SEntMan.HasComponent<FTLComponent>(airship), 600);
 
@@ -621,7 +708,7 @@ public sealed class CFAirshipVoyageTest : GameTest
         await Pair.RunTicksSync(60);
         await AssertDeckHasAir(airship, "before the jump");
 
-        await Server.WaitPost(() => Pick(navigator, "MeadowWarren"));
+        await Server.WaitPost(() => Pick(navigator, FlatAdventure));
         await TickUntil(() => SEntMan.HasComponent<FTLMapComponent>(SEntMan.GetComponent<TransformComponent>(airship).MapUid), 600);
         await Server.WaitAssertion(() =>
             Assert.That(SEntMan.HasComponent<FTLMapComponent>(SEntMan.GetComponent<TransformComponent>(airship).MapUid),
@@ -767,15 +854,17 @@ public sealed class CFAirshipVoyageTest : GameTest
             comp.ReturnSeconds = 1f;
             planet = comp.Planet!.Value;
 
+            // The core is at the site's deepest point, which may be on a level under the ground.
+            var levels = SEntMan.GetComponent<CFZMapNetworkComponent>(comp.Network!.Value).ZLevelByEntity.Keys.ToHashSet();
             EntityUid? core = null;
             var query = SEntMan.AllEntityQueryEnumerator<CFDungeonCoreComponent, TransformComponent>();
             while (query.MoveNext(out var uid, out _, out var xform))
             {
-                if (xform.MapUid == planet)
+                if (xform.MapUid is { } map && levels.Contains(map))
                     core = uid;
             }
 
-            Assert.That(core, Is.Not.Null, "The planet has a dungeon core.");
+            Assert.That(core, Is.Not.Null, "The world has a dungeon core.");
             SEntMan.System<CFObjectBreakSystem>().Break(null, core!.Value);
             Assert.That(comp.ReturnAt, Is.Not.Null, "Breaking the core started the countdown.");
         });

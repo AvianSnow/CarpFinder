@@ -11,7 +11,7 @@
   components:
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Furniture/target.rsi
+    sprite: _CF/Structures/Furniture/target.rsi
     layers:
       - state: target_stake
       - state: target
@@ -83,7 +83,7 @@
   components:
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Furniture/target.rsi
+    sprite: _CF/Structures/Furniture/target.rsi
     layers:
       - state: target_stake
   - type: Fixtures
@@ -139,7 +139,7 @@
   categories: [ ForkFiltered ]
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/target.rsi
+    sprite: _CF/Structures/Furniture/target.rsi
     layers:
       - state: target_effigy
   - type: DamagePopup

@@ -14,7 +14,7 @@
   components:
   - type: Clickable
   - type: Sprite
-    sprite: _CP14/Structures/Decoration/cobweb.rsi
+    sprite: _CF/Structures/Decoration/cobweb.rsi
     state: cobweb_right1
   - type: Transform
     anchored: true
@@ -47,7 +47,7 @@
   suffix: Left. Corner.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Decoration/cobweb.rsi
+    sprite: _CF/Structures/Decoration/cobweb.rsi
     state: cobweb_left1
 
 - type: entity
@@ -56,7 +56,7 @@
   suffix: Left. Flat.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Decoration/cobweb.rsi
+    sprite: _CF/Structures/Decoration/cobweb.rsi
     state: cobweb_left2
 
 - type: entity
@@ -65,5 +65,5 @@
   suffix: Right. Flat.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Decoration/cobweb.rsi
+    sprite: _CF/Structures/Decoration/cobweb.rsi
     state: cobweb_right2

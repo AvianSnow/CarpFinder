@@ -19,6 +19,8 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Pointing;
 using Content.Shared.Popups;
 using Content.Shared.Throwing;
+using Content.Shared.CF.Character;
+using Content.Shared.Verbs;
 using Robust.Shared.Containers;
 
 namespace Content.Server.CF.Companions;
@@ -37,6 +39,7 @@ public sealed partial class CFCompanionSystem : EntitySystem
     private const float PickupRange = 0.6f;
     private const int FetchGiveUp = 45;
 
+    [Dependency] private Content.Server.CF.Character.CFExperienceSystem _experience = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedCombatModeSystem _combat = default!;
@@ -49,6 +52,9 @@ public sealed partial class CFCompanionSystem : EntitySystem
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFGOAPDriverSystem _driver = default!;
+
+    /// <summary>The submenu its master picks a stance from.</summary>
+    public static readonly VerbCategory StanceCategory = new("cf-verb-category-stance", null);
 
     private readonly List<(EntityUid Companion, EntityUid Item)> _pendingGives = new();
     private readonly HashSet<EntityUid> _thrown = new();
@@ -150,6 +156,105 @@ public sealed partial class CFCompanionSystem : EntitySystem
             Bind(nearest, ent);
     }
 
+    /// <summary>
+    /// A companion with no way to its master, such as on another level with no stair, vanishes in a puff of smoke and
+    /// appears beside them in another, as summons come and go.
+    /// </summary>
+    public void Rejoin(EntityUid companion)
+    {
+        if (!TryComp(companion, out CFCompanionComponent? comp)
+            || !comp.Summoner.IsValid()
+            || TerminatingOrDeleted(comp.Summoner))
+            return;
+
+        SpawnAtPosition(RejoinPuff, _transform.GetMoverCoordinates(companion));
+        var beside = _transform.GetMoverCoordinates(comp.Summoner);
+        _transform.SetCoordinates(companion, beside);
+        SpawnAtPosition(RejoinPuff, beside);
+        ThinkNow(companion);
+    }
+
+    private static readonly EntProtoId RejoinPuff = "CFSummonPuff";
+
+    /// <summary>
+    /// Puts the companion in a stance: its leash, how long it keeps after a runner, and for Guard how close an enemy must
+    /// come before it fights.
+    /// </summary>
+    public void SetStance(EntityUid companion, ProtoId<CFCompanionStancePrototype> stance)
+    {
+        if (!TryComp(companion, out CFCompanionComponent? comp) || !_prototypes.TryIndex(stance, out var proto))
+            return;
+
+        comp.Stance = stance;
+        Dirty(companion, comp);
+
+        if (TryComp(companion, out CFGOAPLairComponent? lair))
+        {
+            lair.LeashTiles = proto.LeashTiles;
+            lair.OrderLeashTiles = proto.OrderLeashTiles;
+            lair.ChaseTime = proto.ChaseTime;
+            lair.GiveUpSeconds = proto.GiveUpSeconds;
+        }
+
+        ThinkNow(companion);
+    }
+
+    /// <summary>
+    /// How far from its master or itself an enemy must be before this companion leaves it alone, in tiles. 0 when its
+    /// stance does not guard.
+    /// </summary>
+    public float GuardTiles(CFCompanionComponent comp)
+    {
+        return _prototypes.TryIndex(comp.Stance, out var stance) ? stance.GuardTiles : 0f;
+    }
+
+    /// <summary>Its master picks a stance from its right-click menu. Nobody else sees the choice.</summary>
+    [SubscribeLocalEvent]
+    private void OnGetVerbs(Entity<CFCompanionComponent> ent, ref GetVerbsEvent<Verb> args)
+    {
+        if (args.User != ent.Comp.Summoner || !args.CanInteract)
+            return;
+
+        var companion = ent.Owner;
+        var user = args.User;
+        foreach (var stance in _prototypes.EnumeratePrototypes<CFCompanionStancePrototype>())
+        {
+            var id = stance.ID;
+            var name = Loc.GetString(stance.Name);
+            args.Verbs.Add(new Verb
+            {
+                Text = name,
+                Category = StanceCategory,
+                Priority = -stance.Order,
+                Disabled = ent.Comp.Stance == id,
+                Act = () =>
+                {
+                    SetStance(companion, id);
+                    _popup.PopupEntity(Loc.GetString("cf-companion-stance-set", ("stance", name)), companion, user);
+                },
+            });
+        }
+
+        // A caster can be told to keep its spell slots for when a friend is dying.
+        if (!HasComp<CFSpellbookComponent>(companion))
+            return;
+
+        var saving = ent.Comp.SaveSpells;
+        args.Verbs.Add(new Verb
+        {
+            Text = Loc.GetString("cf-companion-save-spells"),
+            Message = Loc.GetString(saving ? "cf-companion-save-spells-on" : "cf-companion-save-spells-off"),
+            Category = StanceCategory,
+            Priority = -100,
+            Act = () =>
+            {
+                ent.Comp.SaveSpells = !saving;
+                Dirty(companion, ent.Comp);
+                _popup.PopupEntity(Loc.GetString(saving ? "cf-companion-save-spells-stopped" : "cf-companion-save-spells-started"), companion, user);
+            },
+        });
+    }
+
     /// <summary>Sends a companion at a creature.</summary>
     public void OrderAttack(EntityUid companion, EntityUid target)
     {
@@ -242,7 +347,25 @@ public sealed partial class CFCompanionSystem : EntitySystem
         var query = EntityQueryEnumerator<CFCompanionComponent, CFCombatantComponent>();
         while (query.MoveNext(out var uid, out var companion, out var combat))
         {
-            if (companion.Summoner != owner || !_prototypes.TryIndex<CFPetPrototype>(companion.PetId, out var pet))
+            if (companion.Summoner != owner)
+                continue;
+
+            // A companion that is a character (the cleric) takes each level by the same level up a player does, from
+            // the picks its build already holds. It never loses one.
+            if (string.IsNullOrEmpty(companion.PetId) && TryComp(uid, out CFExperienceComponent? experience) && experience.Build != null)
+            {
+                while (combat.Level < ownerCombat.Level)
+                {
+                    var before = combat.Level;
+                    _experience.AddXpAndLevelUp(uid, CFExperienceComponent.XpPerLevel);
+                    if (combat.Level == before)
+                        break;
+                }
+
+                continue;
+            }
+
+            if (!_prototypes.TryIndex<CFPetPrototype>(companion.PetId, out var pet))
                 continue;
 
             var build = CompOrNull<Content.Shared.CF.Character.CFExperienceComponent>(owner)?.Build?.Clone() ?? new CFCharacterBuildData();
@@ -294,6 +417,7 @@ public sealed partial class CFCompanionSystem : EntitySystem
         {
             lair.Returning = false;
             lair.AwaySince = null;
+            CFGOAPLairSensorSystem.ClearGiveUp(lair);
         }
 
         if (TryComp(companion, out CFGOAPComponent? brain))

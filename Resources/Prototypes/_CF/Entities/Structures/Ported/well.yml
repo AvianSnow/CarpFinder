@@ -11,7 +11,7 @@
     noRot: true
     offset: 0, 0.3
     drawdepth: Mobs
-    sprite: _CP14/Structures/Specific/Farming/well.rsi
+    sprite: _CF/Structures/Specific/Farming/well.rsi
     layers:
     - state: icon
   - type: DrawableSolution
@@ -40,7 +40,7 @@
     noRot: true
     offset: 0, 0.3
     drawdepth: Mobs
-    sprite: _CP14/Structures/Specific/Farming/well.rsi
+    sprite: _CF/Structures/Specific/Farming/well.rsi
     layers:
     - state: broken
   - type: Solution
@@ -62,7 +62,7 @@
     noRot: true
     offset: 0, 0.3
     drawdepth: Mobs
-    sprite: _CP14/Structures/Specific/Farming/well.rsi
+    sprite: _CF/Structures/Specific/Farming/well.rsi
     layers:
     - state: grovelling
   - type: Solution

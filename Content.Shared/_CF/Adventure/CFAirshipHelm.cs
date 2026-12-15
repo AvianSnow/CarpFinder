@@ -79,3 +79,12 @@ public sealed class CFAirshipSpeedMessage(CFAirshipSpeedMode mode) : BoundUserIn
 {
     public readonly CFAirshipSpeedMode Mode = mode;
 }
+
+/// <summary>
+/// A helm's Land button (<see cref="Land"/> true) or Take off button (false), sent on <see cref="ShuttleConsoleUiKey.Key"/>.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class CFAirshipLandMessage(bool land) : BoundUserInterfaceMessage
+{
+    public readonly bool Land = land;
+}

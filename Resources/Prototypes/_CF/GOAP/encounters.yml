@@ -57,6 +57,7 @@
   actions:
   - TakeFlank
   - StrikeFlanked
+  - FightTurnFlanked
   - HideAway
   - WaitHidden
 
@@ -93,6 +94,7 @@
   actions:
   - TakeFlank
   - StrikeFlanked
+  - FightTurnFlanked
 
 # A kobold trapper and the three warriors it sends in. The warriors flank. The trapper keeps its own brain, set on
 # CFMobKoboldTrapper: it stays back, shoots and lays traps. It is last so the first two warriors take opposite sides.
@@ -114,8 +116,39 @@
   actions:
   - TakeFlank
   - StrikeFlanked
+  - FightTurnFlanked
   - HideAway
   - WaitHidden
+
+# A goblin ambush leader and the three it leads: two with blades who flank, one archer. The leader keeps its own brain,
+# set on CFMobGoblinAmbushLeader: traps first, then arrows from cover, and it runs when the fight turns.
+- type: encounter
+  id: GoblinAmbush
+  mobs:
+  - CFMobGoblinWarriorMelee
+  - CFMobGoblinWarriorMelee
+  - CFMobGoblinWarriorRanged
+  - CFMobGoblinAmbushLeader
+  count: 4
+  routAt: 0.25
+  tactics: Skirmisher
+  goals:
+  - RunAway
+  - GoToGround
+  - StayHidden
+  actions:
+  - TakeFlank
+  - StrikeFlanked
+  - FightTurnFlanked
+  - HideAway
+  - WaitHidden
+
+# Runs, whatever its Hit Points: for a directive that says the fight is lost. Combat, so only such a phase picks it.
+- type: cfGoapGoal
+  id: Withdraw
+  combat: true
+  wants: [ Safe ]
+  priority: 7
 
 # Pack goals and actions.
 
@@ -144,6 +177,7 @@
 # Backs off from what comes close. Cornered ends this: there is nowhere left to back off to.
 - type: cfGoapGoal
   id: KeepDistance
+  combat: true
   wants: [ Safe ]
   priority: 6.4
   onlyWhen: [ TooClose ]
@@ -151,12 +185,14 @@
 
 - type: cfGoapGoal
   id: DrawSidearm
+  combat: true
   wants: [ SidearmDrawn ]
   priority: 6.5
   onlyWhen: [ ShouldDraw ]
 
 - type: cfGoapGoal
   id: LayTrap
+  combat: true
   wants: [ TrapLaid ]
   priority: 5.5
   onlyWhen: [ CanLayTrap ]
@@ -188,6 +224,15 @@
   id: StrikeFlanked
   step: Strike
   valuedBy: Strike
+  needs: [ TargetVisible, AtFlank, HasWeapon ]
+  gives: [ TargetHurt ]
+  cost: 0.4
+
+# The same from the flank for a creature that fights in turns (turnChaining on its tactics). Worth nothing without.
+- type: cfGoapAction
+  id: FightTurnFlanked
+  step: Turn
+  valuedBy: Turn
   needs: [ TargetVisible, AtFlank, HasWeapon ]
   gives: [ TargetHurt ]
   cost: 0.4
@@ -250,6 +295,7 @@
   actions:
   - TakeFlank
   - StrikeFlanked
+  - FightTurnFlanked
 
 # A nest of vipers.
 - type: encounter

@@ -12,7 +12,7 @@
   - type: Injurable
     damageContainer: Inorganic
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/chairs.rsi
+    sprite: _CF/Structures/Furniture/chairs.rsi
     state: wooden
   - type: Construction
     graph: CFSeat
@@ -49,7 +49,7 @@
   parent: CFChairWooden
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/chairs.rsi
+    sprite: _CF/Structures/Furniture/chairs.rsi
     state: birch
   - type: Construction
     graph: CFSeat
@@ -87,7 +87,7 @@
   parent: CFChairWooden
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/chairs.rsi
+    sprite: _CF/Structures/Furniture/chairs.rsi
     state: stoolWooden
   - type: Construction
     graph: CFStool
@@ -127,7 +127,7 @@
   parent: CFStoolWooden
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/chairs.rsi
+    sprite: _CF/Structures/Furniture/chairs.rsi
     state: stoolBirch
   - type: Construction
     graph: CFStool

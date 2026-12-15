@@ -9,7 +9,7 @@
   components:
   - type: Clickable
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/pallets.rsi
+    sprite: _CF/Structures/Furniture/pallets.rsi
     snapCardinals: true
     drawdepth: FloorTiles
   - type: Transform

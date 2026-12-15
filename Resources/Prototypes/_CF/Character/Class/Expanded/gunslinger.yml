@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Gunslinger
+  book: Expanded
   name: cf-class-gunslinger
   description: cf-class-description-gunslinger
   hitPoints: 8

@@ -1,0 +1,27 @@
+<Document>
+# Credits and licences
+## Rules
+The rules come from the Pathfinder Second Edition Remaster, read on Archives of Nethys (2e.aonprd.com) and written again in our own words. They are used under the [textlink="ORC License" link="CFLicenseOrc"], which lists every book they come from.
+
+Some rules come from books under the older Open Game License: Pathfinder Bestiary (Second Edition), Pathfinder Gamemastery Guide, Pathfinder Secrets of Magic, Pathfinder Lost Omens Ancestry Guide, and the first editions of Pathfinder Guns & Gears and Pathfinder Dark Archive. Their notices and the licence itself are on the [textlink="Open Game License" link="CFOpenGameLicense"] page.
+
+A few things, such as parts of the logo and some hidden jokes, draw on the fifth edition [textlink="System Reference Document 5.2" link="CFLicenseSrd"].
+
+Pathfinder is a trademark of Paizo Inc. Carps & Crypts is not published, endorsed or approved by Paizo. The names, places, gods and heroes of our world are our own.
+
+## Trade goods
+Prices of raw materials and trade goods come from Kris's Compendium of Trade Goods, used with Kris's permission.
+
+## Code and art
+Carps & Crypts is a fork of Space Station 14, by Space Wizards Federation and its contributors, on the RobustToolbox engine. Code and art also came from these forks of it, each under its own licence:
+
+- crystall-punk-14
+- Crystall Edge. The z-level code is eshhhed's, used with permission.
+- Starlight
+- DeltaV
+- Impstation
+- Einstein Engines
+- Goob Station
+
+The code is under the [textlink="MIT License" link="CFLicenseMit"], and the code from Starlight under its Starlight License. Every sprite and sound keeps its own licence and author in the meta.json or attributions file beside it. Some art may only be used for free, as Carps & Crypts is: see [textlink="Non-commercial art" link="CFLicenseNonCommercial"].
+</Document>

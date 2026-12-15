@@ -82,7 +82,9 @@ public sealed partial class CFAdventureSiteSystem
     /// anchored grid with inherent gravity, laid from its shape. A storey has the ground map's light and day; a basement
     /// is roofed all over, so no daylight reaches it. The <paramref name="upstairs"/> encounters are spread over the
     /// upper rooms that can take one, and the <paramref name="below"/> encounters go one to a basement room, made from
-    /// that room's own creatures, each with its treasure. Returns the maps by depth.
+    /// that room's own creatures, each with its treasure. Returns the maps it made, by depth. With
+    /// <paramref name="levelMaps"/>, a world's own levels by depth from the site's ground, a level is a grid on the given
+    /// map instead, which is left as it is: it already has its air, light and, underground, its earth.
     /// </summary>
     private Dictionary<int, EntityUid> BuildLevels(
         CFAdventureSitePrototype site,
@@ -91,7 +93,8 @@ public sealed partial class CFAdventureSiteSystem
         List<CFThreat> upstairs,
         List<CFThreat> below,
         int partyLevel,
-        int partySize)
+        int partySize,
+        IReadOnlyDictionary<int, EntityUid>? levelMaps = null)
     {
         var made = new Dictionary<int, EntityUid>();
         var grids = new Dictionary<int, Entity<MapGridComponent>>();
@@ -102,10 +105,28 @@ public sealed partial class CFAdventureSiteSystem
 
         foreach (var depth in shape.Levels.Keys.OrderBy(d => d))
         {
+            var underground = depth < 0;
+            if (levelMaps != null && levelMaps.TryGetValue(depth, out var given) && !TerminatingOrDeleted(given))
+            {
+                var onGiven = _maps.CreateGridEntity(Comp<MapComponent>(given).MapId);
+                SetUpLevelGrid(onGiven);
+                Lay(onGiven, shape.Levels[depth]);
+                grids[depth] = onGiven;
+                if (underground)
+                {
+                    Roof(onGiven, shape.Levels[depth]);
+                    DigOut(given, onGiven, shape.Levels[depth]);
+                }
+
+                continue;
+            }
+
+            if (levelMaps != null)
+                Log.Warning($"Site {site.ID} has a level at depth {depth} and the world has none there, so it gets a map of its own.");
+
             var map = _maps.CreateMap(out var mapId);
             made[depth] = map;
             _outdoors.ApplySkyWorld(map);
-            var underground = depth < 0;
 
             // Under the ground there is earth, not sky: the map itself is the earth's grid, set up before the level's
             // own grid exists, so the biome finds nothing on it to reserve.
@@ -146,19 +167,7 @@ public sealed partial class CFAdventureSiteSystem
             }
 
             var grid = _maps.CreateGridEntity(mapId);
-
-            // Inherent, or stock turns it off as the grid starts, having found no gravity generator on it.
-            var gravity = EnsureComp<GravityComponent>(grid);
-            gravity.Inherent = true;
-            gravity.Enabled = true;
-            Dirty(grid, gravity);
-
-            // A storey is part of the world, not a ship: an airship that rams it stops against it.
-            _anchored.Anchor(grid);
-
-            // A roof of its own, empty, so stock does not keep daylight off the whole grid.
-            EnsureComp<RoofComponent>(grid);
-            RemComp<ImplicitRoofComponent>(grid);
+            SetUpLevelGrid(grid);
 
             Lay(grid, shape.Levels[depth]);
             grids[depth] = grid;
@@ -203,7 +212,7 @@ public sealed partial class CFAdventureSiteSystem
     /// The biome is on the map, not the level's grid, since stock only loads a biome's chunks round players whose map
     /// has it, and only on a biome that is itself a grid.
     /// </summary>
-    private void FillWithEarth(EntityUid map)
+    internal void FillWithEarth(EntityUid map)
     {
         RemComp<CFVoidComponent>(map);
         EnsureComp<MapGridComponent>(map);
@@ -220,24 +229,44 @@ public sealed partial class CFAdventureSiteSystem
     }
 
     /// <summary>
+    /// A level's grid stands still like any level: inherent gravity, or stock turns it off having found no generator on
+    /// it; anchored, so an airship that rams it stops against it; and a roof of its own, empty, so stock does not keep
+    /// daylight off the whole grid.
+    /// </summary>
+    private void SetUpLevelGrid(Entity<MapGridComponent> grid)
+    {
+        var gravity = EnsureComp<GravityComponent>(grid);
+        gravity.Inherent = true;
+        gravity.Enabled = true;
+        Dirty(grid, gravity);
+        _anchored.Anchor(grid);
+        EnsureComp<RoofComponent>(grid);
+        RemComp<ImplicitRoofComponent>(grid);
+    }
+
+    /// <summary>
     /// Reserves in the earth every tile <paramref name="level"/> uses, so the biome never grows into a cellar, a crypt,
     /// a tunnel, a wall, a stair's ring or a hole, and leaves each empty on the earth's grid: the level's own grid
     /// holds them. Reserving fills an empty tile with the biome's floor, so each is emptied again, as a planet's holes are.
     /// </summary>
-    private void DigOut(EntityUid map, Entity<MapGridComponent> grid, CFSiteShape level)
+    internal void DigOut(EntityUid map, Entity<MapGridComponent> grid, CFSiteShape? level = null)
     {
         if (!TryComp(map, out MapGridComponent? earth))
             return;
 
-        var dug = new HashSet<Vector2i>(level.Tiles.Keys);
-        dug.UnionWith(level.Floor);
-        dug.UnionWith(level.Walkable);
-        dug.UnionWith(level.Crossable);
-        dug.UnionWith(level.Holes);
-        dug.UnionWith(level.KeepClear);
-        foreach (var placement in level.Entities)
+        var dug = new HashSet<Vector2i>();
+        if (level != null)
         {
-            dug.Add(placement.Tile);
+            dug.UnionWith(level.Tiles.Keys);
+            dug.UnionWith(level.Floor);
+            dug.UnionWith(level.Walkable);
+            dug.UnionWith(level.Crossable);
+            dug.UnionWith(level.Holes);
+            dug.UnionWith(level.KeepClear);
+            foreach (var placement in level.Entities)
+            {
+                dug.Add(placement.Tile);
+            }
         }
 
         // Everything the level's grid was laid with, in world tiles: the grid is at the origin, but go by the world.

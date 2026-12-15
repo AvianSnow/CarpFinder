@@ -71,21 +71,30 @@ public sealed partial class GuidebookSystem : EntitySystem
 
     private void OnGetVerbs(EntityUid uid, GuideHelpComponent component, GetVerbsEvent<ExamineVerb> args)
     {
-        if (component.Guides.Count == 0 || _tags.HasTag(uid, GuideEmbedTag))
+        // CarpFinder: only guides that exist; stock items still name the deleted stock guides
+        var guides = CFExistingGuides(component);
+        if (guides.Count == 0 || _tags.HasTag(uid, GuideEmbedTag))
             return;
 
         args.Verbs.Add(new()
         {
             Text = Loc.GetString("guide-help-verb"),
             Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/information.svg.192dpi.png")),
-            Act = () => OnGuidebookOpen?.Invoke(component.Guides, null, null, component.IncludeChildren, component.Guides[0]),
+            Act = () => OnGuidebookOpen?.Invoke(guides, null, null, component.IncludeChildren, guides[0]),
             ClientExclusive = true,
             CloseMenu = true
         });
+        // CarpFinder end
     }
 
     public void OpenHelp(List<ProtoId<GuideEntryPrototype>> guides)
     {
+        // CarpFinder: only guides that exist; stock windows still name the deleted stock guides
+        guides = CFExistingGuides(guides);
+        if (guides.Count == 0)
+            return;
+        // CarpFinder end
+
         OnGuidebookOpen?.Invoke(guides, null, null, true, guides[0]);
     }
 
@@ -94,10 +103,13 @@ public sealed partial class GuidebookSystem : EntitySystem
         if (!_timing.IsFirstTimePredicted)
             return;
 
-        if (!component.OpenOnActivation || component.Guides.Count == 0 || _tags.HasTag(uid, GuideEmbedTag))
+        // CarpFinder: only guides that exist; stock items still name the deleted stock guides
+        var guides = CFExistingGuides(component);
+        if (!component.OpenOnActivation || guides.Count == 0 || _tags.HasTag(uid, GuideEmbedTag))
             return;
 
-        OnGuidebookOpen?.Invoke(component.Guides, null, null, component.IncludeChildren, component.Guides[0]);
+        OnGuidebookOpen?.Invoke(guides, null, null, component.IncludeChildren, guides[0]);
+        // CarpFinder end
         args.Handled = true;
     }
 

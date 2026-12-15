@@ -1,0 +1,21 @@
+<Document>
+# Brewing
+Barrels brew drinks. Fill a barrel with 10 units of water, then use an ingredient on it to make a mash. The mash ferments into a drink by itself, 1 unit every 3 seconds.
+
+<Table Columns="3">
+<ColorBox><Box>[bold]Use on the barrel[/bold]</Box></ColorBox>
+<ColorBox><Box>[bold]Mash[/bold]</Box></ColorBox>
+<ColorBox><Box>[bold]Drink[/bold]</Box></ColorBox>
+<ColorBox><Box>Wheat</Box></ColorBox>
+<ColorBox><Box>Wort</Box></ColorBox>
+<ColorBox><Box>Beer</Box></ColorBox>
+<ColorBox><Box>Fruit</Box></ColorBox>
+<ColorBox><Box>Must</Box></ColorBox>
+<ColorBox><Box>Wine</Box></ColorBox>
+<ColorBox><Box>Pumpkin</Box></ColorBox>
+<ColorBox><Box>Pumpkin mash</Box></ColorBox>
+<ColorBox><Box>Ale</Box></ColorBox>
+</Table>
+
+Use an empty mug on a barrel with a tap to fill it. Too much to drink leaves you sickened and stupefied.
+</Document>

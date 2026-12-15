@@ -1,0 +1,6 @@
+<Document>
+# Potion recipes
+Every potion, elixir and bomb you can brew. Each card shows the ingredients and the feat it needs.
+
+<CFGuideRecipeList Category="Alchemy"/>
+</Document>

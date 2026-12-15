@@ -32,8 +32,12 @@ public sealed partial class CFGOAPFollowStepSystem : CFGOAPStepSystem
 
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(0.5);
 
+    /// <summary>How long it looks for a way to its master's level before it appears beside them instead.</summary>
+    private static readonly TimeSpan LostFor = TimeSpan.FromSeconds(10);
+
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private Content.Server.CF.Companions.CFCompanionSystem _companions = default!;
 
     protected override CFGOAPStep Kind => CFGOAPStep.Follow;
 
@@ -55,7 +59,11 @@ public sealed partial class CFGOAPFollowStepSystem : CFGOAPStepSystem
         var here = _transform.GetMapCoordinates(ent);
         var masterAt = _transform.GetMapCoordinates(master);
         if (masterAt.MapId != here.MapId)
-            return true;
+            return FollowToLevel(ent, master, masterAt);
+
+        ent.Comp.FollowLostSince = null;
+        if (Steering.FinishLevelTrip(ent))
+            return false;
 
         var velocity = CompOrNull<PhysicsComponent>(master)?.LinearVelocity ?? Vector2.Zero;
         if (velocity.Length() > Walking)
@@ -84,6 +92,30 @@ public sealed partial class CFGOAPFollowStepSystem : CFGOAPStepSystem
         steering.Point = place;
         steering.PointVelocity = velocity;
         return false;
+    }
+
+    /// <summary>
+    /// Its master is on another level. It walks there by stairs, ladders or holes, as a smarter creature than a monster
+    /// can. With no way at all for <see cref="LostFor"/>, it appears beside them in a puff of smoke.
+    /// </summary>
+    private bool FollowToLevel(Entity<CFGOAPComponent> ent, EntityUid master, MapCoordinates masterAt)
+    {
+        Steering.Travel(ent, masterAt, alone: true);
+        if (!Steering.HasNoLevelWay(ent))
+        {
+            ent.Comp.FollowLostSince = null;
+            return false;
+        }
+
+        var now = _timing.CurTime;
+        ent.Comp.FollowLostSince ??= now;
+        if (now - ent.Comp.FollowLostSince.Value < LostFor)
+            return false;
+
+        ent.Comp.FollowLostSince = null;
+        Steering.Stop(ent.Owner);
+        _companions.Rejoin(ent);
+        return true;
     }
 
     /// <summary>

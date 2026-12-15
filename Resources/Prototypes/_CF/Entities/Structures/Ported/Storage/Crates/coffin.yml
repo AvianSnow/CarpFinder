@@ -9,7 +9,7 @@
   description: A comfortable and nice looking coffin to comfortably await your resurrection.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Storage/Crates/coffin.rsi
+    sprite: _CF/Structures/Storage/Crates/coffin.rsi
     layers:
     - state: base
     - state: closed
@@ -17,7 +17,7 @@
     - state: paper
       map: ["enum.PaperLabelVisuals.Layer"]
   - type: Icon
-    sprite: _CP14/Structures/Storage/Crates/coffin.rsi
+    sprite: _CF/Structures/Storage/Crates/coffin.rsi
     state: base
   - type: Damageable
     damageModifierSet: CFWoodStructural

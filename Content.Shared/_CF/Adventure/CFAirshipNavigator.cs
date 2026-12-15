@@ -74,7 +74,8 @@ public enum CFAirshipNavigatorUiKey : byte
 public sealed class CFAirshipNavigatorState(
     CFVoyage voyage,
     ProtoId<CFAdventurePrototype>? adventure,
-    TimeSpan? returnAt)
+    TimeSpan? returnAt,
+    List<CFNavigatorQuest>? quests = null)
     : BoundUserInterfaceState
 {
     public readonly CFVoyage Voyage = voyage;
@@ -82,6 +83,18 @@ public sealed class CFAirshipNavigatorState(
 
     /// <summary>Server time when the airship jumps home by itself, once the dungeon core is broken.</summary>
     public readonly TimeSpan? ReturnAt = returnAt;
+
+    /// <summary>Taken quests that take place in an adventure, shown beside it.</summary>
+    public readonly List<CFNavigatorQuest> Quests = quests ?? new();
+}
+
+/// <summary>A taken quest in an adventure, as the navigator shows it.</summary>
+[Serializable, NetSerializable]
+public sealed class CFNavigatorQuest(ProtoId<CFAdventurePrototype> adventure, LocId name, string taker)
+{
+    public readonly ProtoId<CFAdventurePrototype> Adventure = adventure;
+    public readonly LocId Name = name;
+    public readonly string Taker = taker;
 }
 
 /// <summary>The crew set course for an adventure. It comes from a client, so the server checks it.</summary>

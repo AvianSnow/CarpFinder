@@ -16,16 +16,17 @@ public sealed partial class CFGOAPGoHomeStepSystem : CFGOAPStepSystem
 
     public override bool Run(Entity<CFGOAPComponent> ent, CFGOAPActionPrototype action)
     {
-        if (!Goap.TryGetHome(ent, out var home))
+        if (!Goap.TryGetHome(ent, out var home, anyLevel: true))
             return true;
 
-        if ((home.Position - _transform.GetMapCoordinates(ent).Position).Length() <= CFGOAPSystem.HomeArrival)
+        var here = _transform.GetMapCoordinates(ent);
+        if (home.MapId == here.MapId && (home.Position - here.Position).Length() <= CFGOAPSystem.HomeArrival)
         {
             Steering.Stop(ent.Owner);
             return true;
         }
 
-        Steering.Travel(ent, home.Position, alone: true);
+        Steering.Travel(ent, home, alone: true);
         return false;
     }
 

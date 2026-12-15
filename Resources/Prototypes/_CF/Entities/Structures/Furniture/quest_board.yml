@@ -9,7 +9,7 @@
   - type: Sprite
     snapCardinals: true
     drawdepth: Mobs
-    sprite: _CE/Structures/Furniture/order_board.rsi
+    sprite: _CF/Structures/Furniture/order_board.rsi
     layers:
     - state: base
     - state: paper-0

@@ -91,7 +91,7 @@ public static partial class CFHouseShaper
                     pillar = false;
                     if (spots.Count == 0)
                     {
-                        spots = PillarSpots(building, levels[s - 1], upper, s - 1, shape, s >= 2 ? climbs[s - 2].Tile : null);
+                        spots = PillarSpots(building, levels[s - 1], upper, s - 1, shape, s >= 2 ? ClimbOpening(climbs[s - 2], ladders[s - 2]) : null);
                         pillar = spots.Count > 0;
                     }
                 }
@@ -115,10 +115,10 @@ public static partial class CFHouseShaper
             }
             else
             {
-                // On its own storey the stair has a ring of empty floor round it. Above, the hole has its ring, and the
-                // arrival its own, so there is room to walk off the top.
+                // On its own storey the stair has a ring of empty floor round it. Above, the two-tile opening has its
+                // ring, and the arrival its own, so there is room to walk off the top.
                 KeepClear(building, s - 1, Around(spot.Tile));
-                KeepClear(building, s, Around(spot.Tile));
+                KeepClear(building, s, AroundOpening(spot.Tile, spot.Climb));
                 KeepClear(building, s, Around(spot.Tile + spot.Climb));
             }
 
@@ -143,7 +143,7 @@ public static partial class CFHouseShaper
             if (!shape.Levels.TryGetValue(s, out var up))
                 shape.Levels[s] = up = new CFSiteShape { WallIn = false };
 
-            Realize(gen, kinds, levels[s], building.Material, up, climbs[s - 1].Tile, drawn: false, random);
+            Realize(gen, kinds, levels[s], building.Material, up, ClimbOpening(climbs[s - 1], ladders[s - 1]), drawn: false, random);
             if (s < climbs.Count)
                 PlaceClimb(shape, up, building.Material, climbs[s], ladders[s], s);
 
@@ -243,16 +243,16 @@ public static partial class CFHouseShaper
         Building hi,
         int loDepth,
         CFSiteShape shape,
-        Vector2i? hole)
+        Vector2i[]? holes)
     {
         var loClear = building.Clear.GetValueOrDefault(loDepth) ?? new HashSet<Vector2i>();
         var spots = new List<(Vector2i, Vector2i)>();
 
-        // Plain floor: no hole (the one the climb below comes up through, or on the ground one dug down to a basement).
+        // Plain floor: no hole (the opening the climb below comes up through, or on the ground one dug down to a basement).
         // The ladder and its pillar keep off every ring; the floor before the ladder and at its sides is only to be
         // left empty, so it may share another climb's ring, which is empty floor too.
         bool Plain(Vector2i t) => lo.Inside.Contains(t) && !lo.Doorways.Contains(t) && !building.Gaps.Contains(t)
-            && t != hole && (loDepth != 0 || shape.Walkable.Contains(t));
+            && (holes == null || Array.IndexOf(holes, t) < 0) && (loDepth != 0 || shape.Walkable.Contains(t));
         bool Below(Vector2i t) => Plain(t) && !loClear.Contains(t);
         bool Above(Vector2i t) => hi.Inside.Contains(t) && !hi.Doorways.Contains(t);
 
@@ -343,9 +343,11 @@ public static partial class CFHouseShaper
 
         var arrival = arrived[0].Tile + arrived[0].Climb;
         var protect = new HashSet<Vector2i>();
+        // A stair's opening runs back from its tile to the tile before its foot, so that ring is kept too; for a
+        // ladder, whose climb is the way to its wall, it is only a tile more left whole.
         foreach (var climb in arrived.Concat(leaving))
         {
-            protect.UnionWith(Around(climb.Tile));
+            protect.UnionWith(AroundOpening(climb.Tile, climb.Climb));
             protect.UnionWith(Around(climb.Tile + climb.Climb));
         }
 
@@ -429,10 +431,58 @@ public static partial class CFHouseShaper
         return true;
     }
 
-    private static void PlaceStair(CFSiteShape ground, CFSiteShape on, (Vector2i Tile, Vector2i Climb) stair, int depth, EntProtoId id)
+    private static void PlaceStair(
+        CFSiteShape ground,
+        CFSiteShape on,
+        (Vector2i Tile, Vector2i Climb) stair,
+        int depth,
+        EntProtoId id,
+        bool drawn = false)
     {
         on.Place(stair.Tile, id, solid: true, Turn(-stair.Climb));
-        ground.Stairs.Add(new CFHouseStair(stair.Tile, stair.Climb, depth));
+        ground.Stairs.Add(new CFHouseStair(stair.Tile, stair.Climb, depth, drawn));
+    }
+
+    /// <summary>
+    /// Lays a rail round the opening above every stair the shaper placed, on the level above it, turned as the stair is
+    /// so its open end faces the arrival. It goes on the stair's own tile and reaches back over the other open tile.
+    /// A drawn stair's opening is one tile, which the rail would not fit, so it gets none.
+    /// </summary>
+    private static void OutlineStairs(CFSiteShape shape, EntProtoId outline)
+    {
+        foreach (var stair in shape.Stairs)
+        {
+            if (stair.Drawn)
+                continue;
+
+            var above = stair.Depth + 1;
+            var on = above == 0 ? shape : shape.Levels.GetValueOrDefault(above);
+            on?.Place(stair.Tile, outline, solid: false, Turn(-stair.Climb));
+        }
+    }
+
+    /// <summary>
+    /// The opening one level above a stair the shaper places:the stair's own tile and the one before its foot,
+    /// <c>tile - climb</c>, so the opening runs two tiles along the way it climbs and whoever walks up it has the
+    /// level above open over their head from the foot. The arrival, <c>tile + climb</c>, stays floor.
+    /// </summary>
+    public static Vector2i[] StairOpening(Vector2i tile, Vector2i climb)
+    {
+        return new[] { tile, tile - climb };
+    }
+
+    /// <summary>
+    /// The tiles left open above a climb: a stair's two-tile opening, or the one tile over a ladder.
+    /// </summary>
+    private static Vector2i[] ClimbOpening((Vector2i Tile, Vector2i Climb) climb, bool ladder)
+    {
+        return ladder ? new[] { climb.Tile } : StairOpening(climb.Tile, climb.Climb);
+    }
+
+    /// <summary>The tiles round a stair's opening above it: the 3×4 block round both open tiles.</summary>
+    private static IEnumerable<Vector2i> AroundOpening(Vector2i tile, Vector2i climb)
+    {
+        return Around(tile).Concat(Around(tile - climb)).Distinct();
     }
 
     /// <summary>The tile and the eight about it.</summary>
@@ -511,14 +561,22 @@ public static partial class CFHouseShaper
 
     /// <summary>
     /// Whether a stair fits at <paramref name="tile"/> climbing <paramref name="climb"/>. Below, it and the eight
-    /// round it are room floor: no doorway, no fallen wall, and clear of the hole and arrival of the stair below. Above,
-    /// the hole and the eight round it (the arrival among them) are room floor with no doorway.
+    /// round it are room floor: no doorway, no fallen wall, and clear of the hole and arrival of the stair below, as is
+    /// the ring round the tile before its foot. Above, the two-tile opening (<see cref="StairOpening"/>) and the ten
+    /// round it (the arrival among them) are room floor with no doorway, so the opening is ringed by floor and never
+    /// reaches a wall.
     /// </summary>
     private static bool Fits(Building lo, Building hi, HashSet<Vector2i> gaps, HashSet<Vector2i> loClear, Vector2i tile, Vector2i climb)
     {
         foreach (var near in Around(tile))
         {
             if (!lo.Inside.Contains(near) || lo.Doorways.Contains(near) || gaps.Contains(near) || loClear.Contains(near))
+                return false;
+        }
+
+        foreach (var near in AroundOpening(tile, climb))
+        {
+            if (loClear.Contains(near))
                 return false;
 
             if (!hi.Inside.Contains(near) || hi.Doorways.Contains(near))
@@ -535,8 +593,8 @@ public static partial class CFHouseShaper
     }
 
     /// <summary>
-    /// Lays one upper storey: floors, doors in the doorways, walls with windows and frames, and the open hole where the
-    /// stair from below comes through.
+    /// Lays one upper storey: floors, doors in the doorways, walls with windows and frames, and the open
+    /// <paramref name="holes"/> where the stair or ladder from below comes through.
     /// </summary>
     private static void Realize(
         CFHousesGenerator gen,
@@ -544,10 +602,10 @@ public static partial class CFHouseShaper
         Building level,
         CFHouseMaterial material,
         CFSiteShape up,
-        Vector2i? hole,
+        Vector2i[]? holes,
         bool drawn,
         System.Random random)
     {
-        LayLevel(gen, kinds, level, material, up, ground: false, drawn, hole, random);
+        LayLevel(gen, kinds, level, material, up, ground: false, drawn, holes, random);
     }
 }

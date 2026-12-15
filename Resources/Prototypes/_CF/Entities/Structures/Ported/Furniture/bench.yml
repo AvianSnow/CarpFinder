@@ -17,7 +17,7 @@
     damageContainer: Inorganic
   - type: Rotatable
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/bench.rsi
+    sprite: _CF/Structures/Furniture/bench.rsi
     layers:
     - state: wooden
   - type: Physics
@@ -53,7 +53,7 @@
   parent: CFBenchWood
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/bench.rsi
+    sprite: _CF/Structures/Furniture/bench.rsi
     layers:
     - state: birch
   - type: Construction

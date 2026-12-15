@@ -615,6 +615,31 @@ public sealed partial class CFStrikeSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// The same numbers for a shot with the ranged weapon in hand, from where the two stand. False with no ranged
+    /// weapon in the active hand.
+    /// </summary>
+    public bool TryPreviewRanged(EntityUid user, EntityUid target, out CFStrikePreview preview)
+    {
+        preview = default;
+        if (!TryComp(user, out CFCombatantComponent? combat)
+            || !TryComp(user, out CFAbilityScoreComponent? abilities)
+            || !TryComp(target, out CFCombatantComponent? defender)
+            || !_hands.TryGetActiveItem(user, out var held)
+            || held is not { } gun
+            || !HasComp<CFRangedWeaponComponent>(gun)
+            || !_weapons.TryStats(gun, out var weapon))
+            return false;
+
+        var feet = (_transform.GetWorldPosition(target) - _transform.GetWorldPosition(user)).Length() * CFMelee.FeetPerTile;
+        preview = new CFStrikePreview(
+            StandingAttackBonus(user, target, combat, abilities, weapon, feet, false),
+            _actions.MapPenalty(user, weapon.Agile),
+            ArmorClassAgainst(user, target, defender, melee: false, unseen: false, isObject: false, alreadyDown: false),
+            weapon.DamageDice * (weapon.DamageDie + 1) / 2f + CFMelee.DamageBonus(abilities, weapon, combat));
+        return true;
+    }
+
     public bool TryMeleeWeapon(EntityUid user, out CFStrikeWeaponStats stats, out EntityUid weaponUid)
     {
         if (_hands.TryGetActiveItem(user, out var held)

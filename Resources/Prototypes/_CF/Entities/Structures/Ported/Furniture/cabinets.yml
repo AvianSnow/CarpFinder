@@ -57,7 +57,7 @@
   description: A regular wooden cabinet.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Storage/Dressers/wood_cabinet.rsi
+    sprite: _CF/Structures/Storage/Dressers/wood_cabinet.rsi
     state: icons
   - type: Damageable
     damageModifierSet: CFWood
@@ -87,7 +87,7 @@
   description: an iron cabinet. Sturdy, lockable. You can store your valuables here without fear of some burglar taking it all for himself.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Storage/Dressers/iron_cabinet.rsi
+    sprite: _CF/Structures/Storage/Dressers/iron_cabinet.rsi
     state: icons
   - type: Damageable
     damageModifierSet: CFMetallic

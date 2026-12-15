@@ -1,0 +1,30 @@
+# How far a companion chases, picked by its master from the companion's right-click menu (CFCompanionSystem.SetStance).
+# Defensive is what CFCompanionBase's CFGOAPLair already has.
+
+- type: companionStance
+  id: Defensive
+  name: cf-companion-stance-defensive
+  order: 0
+  leashTiles: 10
+  orderLeashTiles: 20
+  chaseTime: 20
+  giveUpSeconds: 6
+
+- type: companionStance
+  id: Aggressive
+  name: cf-companion-stance-aggressive
+  order: 1
+  leashTiles: 15
+  orderLeashTiles: 30
+  chaseTime: 30
+  giveUpSeconds: 10
+
+- type: companionStance
+  id: Guard
+  name: cf-companion-stance-guard
+  order: 2
+  leashTiles: 4
+  orderLeashTiles: 4
+  chaseTime: 10
+  giveUpSeconds: 3
+  guardTiles: 2

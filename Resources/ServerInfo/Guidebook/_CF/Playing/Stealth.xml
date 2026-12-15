@@ -1,0 +1,23 @@
+<Document>
+# Stealth and light
+## How well a creature is seen
+- [bold]Observed[/bold]: seen plainly.
+- [bold]Concealed[/bold]: seen, but blurred by dim light, fog or a spell. Targeting it needs a 5 or more on a flat check.
+- [bold]Hidden[/bold]: its place is known but it cannot be seen. Targeting it needs an 11 or more, and you are off-guard to its attacks.
+- [bold]Undetected[/bold]: nobody knows where it is.
+
+## Hiding
+Right-click something that gives you cover and choose Hide, or shut yourself in a closet. You need cover or concealment from each creature you hide from, or darkness that it cannot see through. While hidden, walking is Sneaking: it costs an action every couple of seconds and the roll is secret. Running, attacking or most other actions give you away.
+
+To find a hidden creature, point at the ground in combat mode to Seek: you search the area for creatures and traps.
+
+In combat mode, Whistle on the emote wheel to Create a Diversion: enemies you fool lose track of you.
+
+## Light and darkness
+Every place is bright, dim or dark. A creature in dim light is concealed from eyes without low-light vision or darkvision. One in darkness is hidden from eyes without darkvision. Night outdoors is dim. Caves, crypts and dungeons are roofed over and dark inside, so bring a light: your adventurer's kit has a torch and a lighter.
+
+When you stand in dim light or darkness, the condition row above your hit points says so.
+
+## Scent
+Creatures leave a scent trail. A character with the Scent sense has a free Sniff action that shows the trails nearby, each in its own colour. Anyone trained in Survival can right-click themselves and Look for tracks.
+</Document>

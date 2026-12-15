@@ -1,6 +1,6 @@
 # CrystallEdge's roof ramps: the stairs' shapes in red, green and blue roof tile, for the pitched roofs of a
 # house. They climb like the stairs (see stairs.yml), and are built on the same frame from the roof tile of that
-# colour. The sprites are CrystallEdge's (by omsoyk, CC-BY-SA-4.0), in Textures/_CE.
+# colour. The sprites are CrystallEdge's (by omsoyk, CC-BY-SA-4.0), in Textures/_CF/Structures/Stairs.
 
 # Red
 
@@ -11,7 +11,7 @@
   description: Red roof tiles, laid on a slope.
   components:
   - type: Sprite
-    sprite: _CE/Structures/Architecture/Stairs/roof_red.rsi
+    sprite: _CF/Structures/Stairs/roof_red.rsi
   - type: Damageable
     damageModifierSet: CFRock
   - type: Injurable
@@ -79,7 +79,7 @@
   description: Green roof tiles, laid on a slope.
   components:
   - type: Sprite
-    sprite: _CE/Structures/Architecture/Stairs/roof_green.rsi
+    sprite: _CF/Structures/Stairs/roof_green.rsi
   - type: Damageable
     damageModifierSet: CFRock
   - type: Injurable
@@ -147,7 +147,7 @@
   description: Blue roof tiles, laid on a slope.
   components:
   - type: Sprite
-    sprite: _CE/Structures/Architecture/Stairs/roof_blue.rsi
+    sprite: _CF/Structures/Stairs/roof_blue.rsi
   - type: Damageable
     damageModifierSet: CFRock
   - type: Injurable

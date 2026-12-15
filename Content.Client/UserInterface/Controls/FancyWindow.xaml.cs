@@ -150,7 +150,12 @@ namespace Content.Client.UserInterface.Controls
             IEntityManager entityManager,
             EntityUid entity)
         {
-            window.HelpGuidebookIds = entityManager.GetComponentOrNull<GuideHelpComponent>(entity)?.Guides;
+            // CarpFinder: only guides that exist, and no help button when none do; stock entities still name deleted guides
+            var guides = entityManager.GetComponentOrNull<GuideHelpComponent>(entity) is { } help
+                ? entityManager.System<GuidebookSystem>().CFExistingGuides(help)
+                : null;
+            window.HelpGuidebookIds = guides is { Count: > 0 } ? guides : null;
+            // CarpFinder end
         }
     }
 }

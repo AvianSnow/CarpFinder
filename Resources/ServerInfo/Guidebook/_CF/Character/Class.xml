@@ -1,0 +1,22 @@
+<Document>
+# Class
+Your class is what your character does in a fight and out of one. It gives you:
+
+- Hit Points at each level, added to your ancestry's and your Constitution modifier.
+- A key attribute, which sets your class DC and, for a caster, your spells.
+- What you are trained in: weapons, armor, saves, Perception and skills.
+- Class features, which come by themselves as you level.
+- Class feats to choose at levels 2 and 4, and at level 1 for some classes.
+
+## Subclasses
+Most classes ask for a choice at level 1 that shapes the rest: a Rogue's racket, a Barbarian's instinct, a Wizard's school, a Bard's muse, a Witch's patron. The builder gives you a button for each. A Cleric and a Champion also pick a deity.
+
+## Casting classes
+A spellcaster casts from one tradition: arcane, divine, occult or primal. A prepared caster chooses each day which spells fill its slots; a spontaneous caster knows a short list and can cast any of it from any slot of the right rank. See [textlink="Magic" link="CFMagic"].
+
+## The classes
+- [textlink="Player Core classes" link="CFClassCore"]
+- [textlink="More classes" link="CFClassExpanded"], from Player Core 2 and later books.
+
+The Kineticist is not in the game.
+</Document>

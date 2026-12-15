@@ -1,0 +1,575 @@
+# Quests that take place in an adventure on the airship's navigator (adventure:). While one is taken, the navigator
+# shows it beside that adventure, and when the taker's company sets course there its relic, quarry and objectives are
+# put in the world round the site's deepest point (CFQuestBoardSystem.PlaceQuests). Each quest's level is its
+# adventure's.
+
+# Fetch: a relic only a quest makes, left in a crate in the adventure.
+- type: quest
+  id: SignetOfHouseVarn
+  kind: Fetch
+  name: cf-quest-signet
+  description: cf-quest-signet-desc
+  adventure: BarrowOfTheNameless
+  level: 2
+  tier: Moderate
+  reward: 450
+  items:
+  - name: cf-quest-item-signet
+    entities: [ CFQuestRelicSignet ]
+
+- type: quest
+  id: TheAbbotsAmulet
+  kind: Fetch
+  name: cf-quest-amulet
+  description: cf-quest-amulet-desc
+  adventure: FrozenOssuary
+  level: 4
+  tier: Moderate
+  reward: 750
+  items:
+  - name: cf-quest-item-amulet
+    entities: [ CFQuestRelicAmulet ]
+
+- type: quest
+  id: TheLostSurvey
+  kind: Fetch
+  name: cf-quest-survey
+  description: cf-quest-survey-desc
+  adventure: HobgoblinHold
+  level: 3
+  tier: Moderate
+  reward: 550
+  items:
+  - name: cf-quest-item-survey
+    entities: [ CFQuestRelicSurvey ]
+
+- type: quest
+  id: TheChapelBell
+  kind: Fetch
+  name: cf-quest-chapel-bell
+  description: cf-quest-chapel-bell-desc
+  adventure: AbandonedHamlet
+  level: 1
+  tier: Minor
+  reward: 200
+  items:
+  - name: cf-quest-item-chapel-bell
+    entities: [ CFQuestRelicBell ]
+
+# Kill: the quarry is put in the adventure for the company that took it.
+- type: quest
+  id: CellarVermin
+  kind: Kill
+  name: cf-quest-cellar-vermin
+  description: cf-quest-cellar-vermin-desc
+  adventure: GoblinCellars
+  level: 1
+  tier: Minor
+  reward: 180
+  kills:
+  - name: cf-quest-kill-giant-rats
+    amount: 4
+    entities: [ CFMobGiantRat ]
+    spawn: true
+
+- type: quest
+  id: ChampionOfTheBarrow
+  kind: Kill
+  name: cf-quest-barrow-champion
+  description: cf-quest-barrow-champion-desc
+  adventure: BarrowOfTheNameless
+  level: 2
+  tier: Moderate
+  reward: 450
+  kills:
+  - name: cf-quest-kill-skeletal-champion
+    entities: [ CFMobSkeletalChampion ]
+    spawn: true
+
+- type: quest
+  id: GhoulsOfTheOssuary
+  kind: Kill
+  name: cf-quest-ossuary-ghouls
+  description: cf-quest-ossuary-ghouls-desc
+  adventure: FrozenOssuary
+  level: 4
+  tier: Moderate
+  reward: 800
+  kills:
+  - name: cf-quest-kill-ghouls
+    amount: 2
+    entities: [ CFMobGhoulStalker ]
+    spawn: true
+  - name: cf-quest-kill-shadow
+    entities: [ CFMobShadow ]
+    spawn: true
+
+- type: quest
+  id: DirePackOfPinewood
+  kind: Kill
+  name: cf-quest-dire-pack
+  description: cf-quest-dire-pack-desc
+  adventure: PinewoodRidges
+  level: 3
+  tier: Moderate
+  reward: 550
+  kills:
+  - name: cf-quest-kill-dire-wolves
+    amount: 2
+    entities: [ CFMobDireWolf ]
+    spawn: true
+
+- type: quest
+  id: BreakTheWarband
+  kind: Kill
+  name: cf-quest-warband
+  description: cf-quest-warband-desc
+  adventure: HobgoblinHold
+  level: 3
+  tier: Moderate
+  reward: 600
+  kills:
+  - name: cf-quest-kill-hobgoblins
+    amount: 3
+    entities: [ CFMobHobgoblinSoldierMelee, CFMobHobgoblinSoldierRanged ]
+    spawn: true
+
+# Delivery: the parcel is handed over with the paper, and given up at its recipient in the adventure.
+- type: quest
+  id: SaltForTheWarden
+  kind: Delivery
+  name: cf-quest-grave-salt
+  description: cf-quest-grave-salt-desc
+  adventure: BarrowOfTheNameless
+  level: 2
+  tier: Minor
+  reward: 300
+  carry: [ CFQuestParcelSalt ]
+  objectives:
+  - name: cf-quest-obj-grave-salt
+    target: CFQuestWardenTomb
+    wants: CFQuestParcelSalt
+    texts: [ cf-quest-text-grave-salt ]
+
+- type: quest
+  id: LetterToTheHermit
+  kind: Delivery
+  name: cf-quest-hermit-letter
+  description: cf-quest-hermit-letter-desc
+  adventure: Wolfwood
+  level: 1
+  tier: Minor
+  reward: 150
+  carry: [ CFQuestParcelLetter ]
+  objectives:
+  - name: cf-quest-obj-hermit-letter
+    target: CFQuestWaystone
+    wants: CFQuestParcelLetter
+    texts: [ cf-quest-text-hermit-letter ]
+
+- type: quest
+  id: MedicineForSnowbound
+  kind: Delivery
+  name: cf-quest-snowbound-remedy
+  description: cf-quest-snowbound-remedy-desc
+  adventure: SnowboundVillage
+  level: 3
+  tier: Moderate
+  reward: 500
+  carry: [ CFQuestParcelRemedy ]
+  objectives:
+  - name: cf-quest-obj-snowbound-remedy
+    target: CFQuestShrine
+    wants: CFQuestParcelRemedy
+    texts: [ cf-quest-text-snowbound-remedy ]
+
+- type: quest
+  id: DispatchToTheIce
+  kind: Delivery
+  name: cf-quest-ice-dispatch
+  description: cf-quest-ice-dispatch-desc
+  adventure: IceboundCaverns
+  level: 4
+  tier: Moderate
+  reward: 700
+  carry: [ CFQuestParcelDispatch ]
+  objectives:
+  - name: cf-quest-obj-ice-dispatch
+    target: CFQuestWaystone
+    wants: CFQuestParcelDispatch
+    seconds: 3
+    texts: [ cf-quest-text-ice-dispatch ]
+
+# Push the Button: something old to wake, and what wakes with it.
+- type: quest
+  id: ResetTheWards
+  kind: PushTheButton
+  name: cf-quest-reset-wards
+  description: cf-quest-reset-wards-desc
+  adventure: FrozenOssuary
+  level: 4
+  tier: Moderate
+  reward: 750
+  objectives:
+  - name: cf-quest-obj-rune-stones
+    target: CFQuestRuneStone
+    amount: 3
+    seconds: 4
+    texts: [ cf-quest-text-rune-1, cf-quest-text-rune-2, cf-quest-text-rune-3 ]
+    ambush: [ CFMobSkeletonguardMelee ]
+
+- type: quest
+  id: RingTheOldBell
+  kind: PushTheButton
+  name: cf-quest-old-bell
+  description: cf-quest-old-bell-desc
+  adventure: AbandonedHamlet
+  level: 1
+  tier: Minor
+  reward: 180
+  objectives:
+  - name: cf-quest-obj-old-bell
+    target: CFQuestWarningBell
+    seconds: 3
+    texts: [ cf-quest-text-old-bell ]
+    ambush: [ CFMobZombieShambler, CFMobZombieShambler ]
+
+- type: quest
+  id: OpenTheSluices
+  kind: PushTheButton
+  name: cf-quest-sluices
+  description: cf-quest-sluices-desc
+  adventure: MeadowWarren
+  level: 2
+  tier: Moderate
+  reward: 400
+  objectives:
+  - name: cf-quest-obj-sluice-levers
+    target: CFQuestLever
+    amount: 2
+    seconds: 3
+    texts: [ cf-quest-text-sluice-1, cf-quest-text-sluice-2 ]
+    ambush: [ CFMobGiantRat, CFMobGiantRat ]
+
+- type: quest
+  id: RelightTheBeacon
+  kind: PushTheButton
+  name: cf-quest-beacon
+  description: cf-quest-beacon-desc
+  adventure: SunscorchedPit
+  level: 5
+  tier: Moderate
+  reward: 950
+  objectives:
+  - name: cf-quest-obj-beacon
+    target: CFQuestBeaconBrazier
+    seconds: 6
+    texts: [ cf-quest-text-beacon ]
+    ambush: [ CFMobGiantViper, CFMobGiantViper ]
+
+# Mystery: clues first, then what they point to.
+- type: quest
+  id: TheRansackedFarmstead
+  kind: Mystery
+  name: cf-quest-ransacked-farmstead
+  description: cf-quest-ransacked-farmstead-desc
+  adventure: GoblinCellars
+  level: 1
+  tier: Moderate
+  reward: 280
+  objectives:
+  - name: cf-quest-obj-clues
+    target: CFQuestClue
+    amount: 3
+    seconds: 3
+    texts: [ cf-quest-text-farmstead-1, cf-quest-text-farmstead-2, cf-quest-text-farmstead-3 ]
+  - name: cf-quest-obj-stash
+    target: CFQuestCulpritStash
+    seconds: 3
+    afterPrevious: true
+    texts: [ cf-quest-text-farmstead-culprit ]
+
+- type: quest
+  id: WhoBurnedTheHamlet
+  kind: Mystery
+  name: cf-quest-burned-hamlet
+  description: cf-quest-burned-hamlet-desc
+  adventure: AbandonedHamlet
+  level: 1
+  tier: Moderate
+  reward: 280
+  objectives:
+  - name: cf-quest-obj-clues
+    target: CFQuestClue
+    amount: 3
+    seconds: 3
+    texts: [ cf-quest-text-hamlet-1, cf-quest-text-hamlet-2, cf-quest-text-hamlet-3 ]
+  - name: cf-quest-obj-stash
+    target: CFQuestCulpritStash
+    seconds: 3
+    afterPrevious: true
+    texts: [ cf-quest-text-hamlet-culprit ]
+
+- type: quest
+  id: TheMissingPatrol
+  kind: Mystery
+  name: cf-quest-missing-patrol
+  description: cf-quest-missing-patrol-desc
+  adventure: PinewoodRidges
+  level: 3
+  tier: Moderate
+  reward: 550
+  objectives:
+  - name: cf-quest-obj-clues
+    target: CFQuestClue
+    amount: 3
+    seconds: 3
+    texts: [ cf-quest-text-patrol-1, cf-quest-text-patrol-2, cf-quest-text-patrol-3 ]
+  - name: cf-quest-obj-stash
+    target: CFQuestCulpritStash
+    seconds: 3
+    afterPrevious: true
+    texts: [ cf-quest-text-patrol-culprit ]
+    ambush: [ CFMobDireWolf ]
+
+- type: quest
+  id: TheThiefInTheHold
+  kind: Mystery
+  name: cf-quest-thief-in-hold
+  description: cf-quest-thief-in-hold-desc
+  adventure: HobgoblinHold
+  level: 3
+  tier: Moderate
+  reward: 550
+  objectives:
+  - name: cf-quest-obj-clues
+    target: CFQuestClue
+    amount: 3
+    seconds: 3
+    texts: [ cf-quest-text-hold-1, cf-quest-text-hold-2, cf-quest-text-hold-3 ]
+  - name: cf-quest-obj-stash
+    target: CFQuestCulpritStash
+    seconds: 3
+    afterPrevious: true
+    texts: [ cf-quest-text-hold-culprit ]
+
+# Lore: old writing to copy out, slowly.
+- type: quest
+  id: EpitaphsOfTheNameless
+  kind: Lore
+  name: cf-quest-epitaphs
+  description: cf-quest-epitaphs-desc
+  adventure: BarrowOfTheNameless
+  level: 2
+  tier: Moderate
+  reward: 400
+  objectives:
+  - name: cf-quest-obj-epitaphs
+    target: CFQuestEpitaph
+    amount: 3
+    seconds: 6
+    texts: [ cf-quest-text-epitaph-1, cf-quest-text-epitaph-2, cf-quest-text-epitaph-3 ]
+
+- type: quest
+  id: AnnalsOfTheFrostKings
+  kind: Lore
+  name: cf-quest-frost-annals
+  description: cf-quest-frost-annals-desc
+  adventure: FrozenOssuary
+  level: 4
+  tier: Moderate
+  reward: 700
+  objectives:
+  - name: cf-quest-obj-monoliths
+    target: CFQuestMonolith
+    amount: 3
+    seconds: 6
+    texts: [ cf-quest-text-frost-1, cf-quest-text-frost-2, cf-quest-text-frost-3 ]
+
+- type: quest
+  id: StonesOfTheHollow
+  kind: Lore
+  name: cf-quest-hollow-stones
+  description: cf-quest-hollow-stones-desc
+  adventure: OvergrownHollow
+  level: 1
+  tier: Minor
+  reward: 180
+  objectives:
+  - name: cf-quest-obj-monoliths
+    target: CFQuestMonolith
+    amount: 2
+    seconds: 6
+    texts: [ cf-quest-text-hollow-1, cf-quest-text-hollow-2 ]
+
+- type: quest
+  id: TheSunscorchedTablets
+  kind: Lore
+  name: cf-quest-sun-tablets
+  description: cf-quest-sun-tablets-desc
+  adventure: SunscorchedPit
+  level: 5
+  tier: Moderate
+  reward: 900
+  objectives:
+  - name: cf-quest-obj-monoliths
+    target: CFQuestMonolith
+    amount: 3
+    seconds: 6
+    texts: [ cf-quest-text-sun-1, cf-quest-text-sun-2, cf-quest-text-sun-3 ]
+
+# Escort: a person lost in the adventure follows whoever finds them, and counts once aboard an airship. Only monsters
+# can hurt them. If they die, they are put in the adventure again on the next voyage.
+- type: quest
+  id: TheHermitOfWolfwood
+  kind: Escort
+  name: cf-quest-escort-hermit
+  description: cf-quest-escort-hermit-desc
+  adventure: Wolfwood
+  level: 1
+  tier: Moderate
+  reward: 300
+  objectives:
+  - name: cf-quest-obj-escort-hermit
+    target: CFQuestHermit
+    escort: true
+    texts: [ cf-quest-text-escort-hermit ]
+
+- type: quest
+  id: TheRunawayApprentice
+  kind: Escort
+  name: cf-quest-escort-apprentice
+  description: cf-quest-escort-apprentice-desc
+  adventure: OvergrownHollow
+  level: 1
+  tier: Minor
+  reward: 200
+  objectives:
+  - name: cf-quest-obj-escort-apprentice
+    target: CFQuestApprentice
+    escort: true
+    texts: [ cf-quest-text-escort-apprentice ]
+
+- type: quest
+  id: ThePilgrimInTheBarrow
+  kind: Escort
+  name: cf-quest-escort-pilgrim
+  description: cf-quest-escort-pilgrim-desc
+  adventure: BarrowOfTheNameless
+  level: 2
+  tier: Moderate
+  reward: 450
+  objectives:
+  - name: cf-quest-obj-escort-pilgrim
+    target: CFQuestPilgrim
+    escort: true
+    texts: [ cf-quest-text-escort-pilgrim ]
+
+- type: quest
+  id: TheLostScout
+  kind: Escort
+  name: cf-quest-escort-scout
+  description: cf-quest-escort-scout-desc
+  adventure: PinewoodRidges
+  level: 3
+  tier: Moderate
+  reward: 550
+  objectives:
+  - name: cf-quest-obj-escort-scout
+    target: CFQuestScout
+    escort: true
+    texts: [ cf-quest-text-escort-scout ]
+
+# Defense and control: a warding stone that, once woken, draws waves of monsters, and must stand until its time is
+# up. If it falls, it is put in the adventure again on the next voyage.
+- type: quest
+  id: HoldTheHamletWard
+  kind: Defense
+  name: cf-quest-ward-hamlet
+  description: cf-quest-ward-hamlet-desc
+  adventure: AbandonedHamlet
+  level: 1
+  tier: Moderate
+  reward: 300
+  objectives:
+  - name: cf-quest-obj-ward
+    target: CFQuestWardStone
+    seconds: 3
+    defense:
+      seconds: 75
+      waves:
+      - at: 0
+        mobs: [ CFMobZombieShambler, CFMobZombieShambler ]
+      - at: 25
+        mobs: [ CFMobZombieShambler, CFMobZombieShambler ]
+      - at: 50
+        mobs: [ CFMobPlagueZombie, CFMobZombieShambler ]
+
+- type: quest
+  id: WardOfTheWarren
+  kind: Defense
+  name: cf-quest-ward-warren
+  description: cf-quest-ward-warren-desc
+  adventure: MeadowWarren
+  level: 2
+  tier: Moderate
+  reward: 450
+  objectives:
+  - name: cf-quest-obj-ward
+    target: CFQuestWardStone
+    seconds: 3
+    defense:
+      seconds: 90
+      waves:
+      - at: 0
+        mobs: [ CFMobGiantRat, CFMobGiantRat, CFMobGiantRat ]
+      - at: 30
+        mobs: [ CFMobGiantBat, CFMobGiantBat ]
+      - at: 60
+        mobs: [ CFMobGiantRat, CFMobGiantRat, CFMobGiantViper ]
+
+- type: quest
+  id: HoldTheRidge
+  kind: Defense
+  name: cf-quest-ward-ridge
+  description: cf-quest-ward-ridge-desc
+  adventure: PinewoodRidges
+  level: 3
+  tier: Moderate
+  reward: 550
+  objectives:
+  - name: cf-quest-obj-ward
+    target: CFQuestWardStone
+    seconds: 3
+    defense:
+      seconds: 90
+      waves:
+      - at: 0
+        mobs: [ CFMobWolf, CFMobWolf ]
+      - at: 30
+        mobs: [ CFMobWolf, CFMobWolf, CFMobWolf ]
+      - at: 60
+        mobs: [ CFMobDireWolf, CFMobWolf ]
+
+- type: quest
+  id: TheFrozenVigil
+  kind: Defense
+  name: cf-quest-ward-vigil
+  description: cf-quest-ward-vigil-desc
+  adventure: FrozenOssuary
+  level: 4
+  tier: Moderate
+  reward: 800
+  objectives:
+  - name: cf-quest-obj-ward
+    target: CFQuestWardStone
+    seconds: 3
+    defense:
+      seconds: 90
+      waves:
+      - at: 0
+        mobs: [ CFMobSkeletonguardMelee, CFMobSkeletonguardMelee ]
+      - at: 30
+        mobs: [ CFMobBoneHound, CFMobSkeletonguardRanged, CFMobSkeletonguardMelee ]
+      - at: 60
+        mobs: [ CFMobGhoulStalker, CFMobSkeletalChampion ]

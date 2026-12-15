@@ -1,0 +1,21 @@
+<Document>
+# Parties
+A party is the people you fight beside. Party members cannot hurt each other, and they share experience.
+
+Every Adventurer starts in the Adventurers party. Other jobs start in none.
+
+## The party menu
+Open it with the party button on the top bar, beside the speech bubble.
+
+- [bold]New party[/bold] starts a party with you alone in it, as its leader.
+- The leader invites players by name. The other player accepts or declines in their own menu.
+- The leader can remove a member. Anyone can leave.
+- A party a job gave you, such as the Adventurers, has no leader. Anyone in it can invite, and nobody is removed.
+
+Your companions, familiars and summoned creatures are in your party with you.
+
+## PvP
+Two players can only hurt each other when both their parties have PvP switched on. A player in no party has a switch of their own. The leader switches it in the party menu. On takes effect at once; off takes 30 seconds. The Adventurers party always has it off.
+
+Leaving a party with PvP on does not switch it off for you, so you cannot leave a fight that way.
+</Document>

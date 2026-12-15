@@ -7,6 +7,10 @@
   name: Quick Alchemy
   description: Spend a versatile vial to make an alchemical item in your hand. It goes inert after 6 seconds. You have 2 vials plus your Intelligence modifier, and one comes back every 5 minutes.
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Classes/alchemist.rsi
+    layers:
+    - state: quickalchemy
   - type: CFVersatileVials
   - type: LimitedCharges
     maxCharges: 2
@@ -38,6 +42,10 @@
   name: Quick Vial
   description: Make a versatile vial in your hand, at no cost. It is a bomb of 1d6 and 1 splash, 2d6 and 2 from level 4, and goes inert after 6 seconds. Your research field adds other kinds.
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Classes/alchemist.rsi
+    layers:
+    - state: quickvial
   - type: CFModeChoice
     modes:
     - { value: 1, name: cf-mode-vial-acid, actions: 1 }
@@ -66,6 +74,10 @@
   name: Quick Bomber
   description: Make an acid versatile vial and throw it at a creature within 60 feet, all for 1 action.
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Classes/alchemist.rsi
+    layers:
+    - state: quickbomber
   - type: TargetAction
     range: 12.25
   - type: CFEffectAction

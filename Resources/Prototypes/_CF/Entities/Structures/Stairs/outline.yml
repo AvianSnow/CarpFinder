@@ -1,0 +1,90 @@
+# A stair outline: a low rail round the two-tile opening above a staircase, so nobody walks off its sides or its far
+# end by mistake. It stands on the level above, on the stair's own tile, and reaches one tile back over the tile before
+# the stair's foot. The end towards the arrival is open, and so is the middle, so whoever walks in from the arrival
+# still comes down the stair. With no rotation the stair climbs north: the open end is north, the far end south.
+#
+# The art is the user's (StairOutline.png, CC-BY-SA-3.0), in Resources/Textures/_CF/Structures/Stairs.
+#
+# Nothing can be anchored over an empty tile, so CFHoldsPlace keeps it static. It has no CFZPhysics: it would fall
+# through the very opening it rails. The village generator lays one over every stair it places; builders may build
+# one where they want a tighter stairwell, and need not.
+
+- type: entity
+  id: CFStairOutline
+  name: stair rail
+  description: A low wooden rail round a stairwell, to keep feet off its edges.
+  categories: [ ForkFiltered ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Tag
+    tags:
+    - Structure
+  - type: Sprite
+    sprite: _CF/Structures/Stairs/stair_outline.rsi
+    state: outline
+    offset: 0,-0.5
+    snapCardinals: false
+    drawdepth: FloorObjects
+  - type: Icon
+    sprite: _CF/Structures/Stairs/stair_outline.rsi
+    state: outline
+  - type: Physics
+    bodyType: Static
+  # Three thin rails, as tables block: mobs and thrown things, not shots. The open end is the arrival's side.
+  - type: Fixtures
+    fixtures:
+      left:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-1.5,-0.42,0.5"
+        density: 100
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+      right:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "0.42,-1.5,0.5,0.5"
+        density: 100
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+      far:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-1.5,0.5,-1.42"
+        density: 100
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+  - type: CFHoldsPlace
+  - type: Damageable
+    damageModifierSet: CFWood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 25
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFWoodenPlanks1:
+            min: 1
+            max: 2
+  - type: Construction
+    graph: CFStairOutline
+    node: CFStairOutline

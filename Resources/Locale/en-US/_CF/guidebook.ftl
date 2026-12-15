@@ -1,0 +1,124 @@
+## Guidebook page names
+
+guide-entry-cf-new-player = Start here
+guide-entry-cf-how-to-play = How a round works
+guide-entry-cf-character-creation = Making a character
+guide-entry-cf-ancestry = Ancestry
+guide-entry-cf-heritage = Heritage
+guide-entry-cf-background = Background
+guide-entry-cf-class = Class
+guide-entry-cf-class-core = Player Core classes
+guide-entry-cf-class-expanded = More classes
+guide-entry-cf-deities = Deities
+guide-entry-cf-attributes = Attributes
+guide-entry-cf-skills = Skills
+guide-entry-cf-feats = Feats
+guide-entry-cf-gear = Gear and coin
+guide-entry-cf-level-up = Levelling up
+guide-entry-cf-playing = Playing the game
+guide-entry-cf-action-economy = Actions in real time
+guide-entry-cf-strikes = Strikes
+guide-entry-cf-defense = Defense
+guide-entry-cf-conditions = Conditions
+guide-entry-cf-dying = Dying and death
+guide-entry-cf-movement = Moving
+guide-entry-cf-stealth = Stealth and senses
+guide-entry-cf-healing = Healing and rest
+guide-entry-cf-magic = Magic
+guide-entry-cf-cantrips = Cantrips
+guide-entry-cf-spells-by-rank = Spells by rank
+guide-entry-cf-focus-spells = Focus spells
+guide-entry-cf-spellshapes = Spellshapes and sustained spells
+guide-entry-cf-counteracting = Counteracting
+guide-entry-cf-crafting = Crafting
+guide-entry-cf-crafting-recipes = Crafting recipes
+guide-entry-cf-alchemy = Alchemy
+guide-entry-cf-alchemy-recipes = Potion recipes
+guide-entry-cf-runes = Runes
+guide-entry-cf-cooking = Cooking
+guide-entry-cf-cooking-recipes = Cooking recipes
+guide-entry-cf-brewing = Brewing
+guide-entry-cf-gathering = Gathering
+guide-entry-cf-world = The world
+guide-entry-cf-airships = Airships
+guide-entry-cf-voyages = Voyages
+guide-entry-cf-quests = Quests
+guide-entry-cf-parties = Parties
+guide-entry-cf-money = Money and trade
+guide-entry-cf-phylactery = The phylactery
+guide-entry-cf-resurrection = Resurrection
+guide-entry-cf-credits = Credits and licences
+guide-entry-cf-license-orc = ORC License
+guide-entry-cf-license-srd = SRD 5.2
+guide-entry-cf-open-game-license = Open Game License
+guide-entry-cf-license-mit = MIT License
+guide-entry-cf-license-non-commercial = Non-commercial art
+
+## Guidebook lists
+
+cf-guide-rarity-common = Common
+cf-guide-rarity-uncommon = Uncommon
+cf-guide-rarity-rare = Rare
+cf-guide-darkvision = Darkvision
+cf-guide-heritages = Heritages: {$names}
+cf-guide-versatile = Versatile heritage: any ancestry
+cf-guide-skills = Skills: {$names}
+cf-guide-skill-feats = Skill feat: {$names}
+cf-guide-key-attribute = Key attribute: {$name}
+cf-guide-class-hp = Hit Points: {$value} plus your Constitution modifier each level
+cf-guide-class-choices = You choose: {$names}
+cf-guide-class-deity = You follow a deity.
+cf-guide-deity-font = Divine font: {$names}
+cf-guide-deity-weapon = Favored weapon: {$names}
+cf-guide-deity-domains = Domains: {$names}
+cf-guide-cost-one = 1 action
+cf-guide-cost-two = 2 actions
+cf-guide-cost-three = 3 actions
+cf-guide-cost-reaction = Reaction
+cf-guide-cost-free = Free action
+cf-guide-cost-variable = 1 to 3 actions
+cf-guide-tradition-arcane = Arcane
+cf-guide-tradition-divine = Divine
+cf-guide-tradition-occult = Occult
+cf-guide-tradition-primal = Primal
+cf-guide-spell-traits = Traits: {$names}
+cf-guide-spell-range = Range: {$value}
+cf-guide-spell-area = Area: {$value}
+cf-guide-spell-targets = Targets: {$value}
+cf-guide-spell-duration = Duration: {$value}
+cf-guide-spell-defense = Defense: {$value}
+cf-guide-recipe-count = {$name} ×{$count}
+cf-guide-recipe-station = Made at: {$names}
+cf-guide-recipe-time = Takes {$seconds} seconds
+cf-guide-recipe-level = Item level {$level}, Craft DC {$dc}
+cf-guide-recipe-taught = Taught by: {$names}
+cf-guide-recipe-feat = Needs the {$name} feat
+cf-guide-cooking-needs = One of: {$names}
+cf-guide-cooking-without = None of: {$names}
+cf-guide-cooking-reagent = {$amount} units of {$names}
+cf-guide-cooking-unnamed = A dish
+cf-guide-cooking-fallback = What you get when nothing else fits.
+cf-guide-cooking-time = Cooks in {$seconds} seconds on a lit fire
+cf-guide-cookware-meal = Frying pan
+cf-guide-cookware-soup = Cooking pot
+cf-guide-cookware-pie = Pie plate
+
+## Cooking ingredient tags
+
+cf-guide-tag-cfcheese = cheese
+cf-guide-tag-cfdough = dough
+cf-guide-tag-cfegg = egg
+cf-guide-tag-cfmeat = meat
+cf-guide-tag-cfmeatleg = a leg of meat
+cf-guide-tag-cfmeatmonster = monster meat
+cf-guide-tag-cfmeatpig = pork
+cf-guide-tag-cfmeatslice = sliced meat
+cf-guide-tag-cfpotato = potato
+cf-guide-tag-cfpumpkin = pumpkin
+cf-guide-tag-cfsalad = salad
+cf-guide-tag-cfvegetable = vegetable
+
+## Rules
+
+guide-entry-cf-rule-m0 = Medium roleplay rules
+guide-entry-cf-rule-m1 = Do not powergame

@@ -1,0 +1,30 @@
+<Document>
+# Feats
+Feats are the choices that make two characters of the same class different. You get them at set levels:
+
+<Table Columns="2">
+<ColorBox><Box>[bold]Level[/bold]</Box></ColorBox>
+<ColorBox><Box>[bold]Feats[/bold]</Box></ColorBox>
+<ColorBox><Box>1</Box></ColorBox>
+<ColorBox><Box>An ancestry feat, a skill feat from your background, and a class feat if your class has one at level 1</Box></ColorBox>
+<ColorBox><Box>2</Box></ColorBox>
+<ColorBox><Box>A class feat and a skill feat</Box></ColorBox>
+<ColorBox><Box>3</Box></ColorBox>
+<ColorBox><Box>A general feat (a skill feat fits there too)</Box></ColorBox>
+<ColorBox><Box>4</Box></ColorBox>
+<ColorBox><Box>A class feat and a skill feat</Box></ColorBox>
+<ColorBox><Box>5</Box></ColorBox>
+<ColorBox><Box>An ancestry feat</Box></ColorBox>
+</Table>
+
+Some classes give extra skill feats or skill increases. The builder only shows a button for a slot you have.
+
+## Free Archetype
+This server plays with the Free Archetype variant. At levels 2 and 4 you also pick an archetype feat. Level 2 offers a dedication from another class, such as Fighter, Wizard, Sorcerer or Witch, and level 4 offers that archetype's other feats.
+
+## Feats with choices
+Some feats ask a question when you take them: which cantrip, which skill, which energy type. The builder asks then, and keeps a button to change your answer. A feat whose choice can change each day shows up on the Daily tab of your character sheet, and the change happens at your next long rest.
+
+## TBA feats
+A feat marked [bold]TBA[/bold] has its text but no effect yet. Read the note in its description: it says what part is missing.
+</Document>

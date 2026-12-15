@@ -27,6 +27,15 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
 
     private const float ReachTiles = 1.25f;
 
+    /// <summary>How close someone has to come before a creature sent against something turns to fight them.</summary>
+    private const float SiegeEngageTiles = 2.5f;
+
+    /// <summary>A creature it gave up on is fought again once it comes this close to the companion's master, in tiles.</summary>
+    private const float GivenUpMasterTiles = 2f;
+
+    /// <summary>A target last seen this close to a way's entry, in tiles, went that way when it left the level.</summary>
+    private const float TookWayTiles = 2.5f;
+
     /// <summary>The creature a companion's master pointed at beats any score tactics give, while it can be seen.</summary>
     private const float PointedScore = 1_000_000f;
 
@@ -43,6 +52,9 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     [Dependency] private CFGOAPTribeSystem _tribes = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
     [Dependency] private Content.Shared.CF.Combat.CFTauntSystem _taunts = default!;
+    [Dependency] private CFGOAPLairSensorSystem _lair = default!;
+    [Dependency] private CFGOAPLevelWaySystem _levelWays = default!;
+    [Dependency] private Content.Server.CF.Companions.CFCompanionSystem _companions = default!;
 
     [SubscribeLocalEvent]
     private void OnSense(ref CFGOAPSenseEvent args)
@@ -60,7 +72,19 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
 
         if (!TryFindBestEnemy(args.Creature, args.Here, out var seen) && !TryGetFelt(uid, out seen))
         {
+            TrackUpOrDown(args.Creature, args.Here);
+            if (Besiege(args.Creature))
+                return;
+
             ForgetIfAtPeace(args.Creature);
+            return;
+        }
+
+        // Sent against something, it heads there and only stops for whoever gets in its way.
+        if (seen != CompOrNull<CFGOAPSiegeComponent>(uid)?.Target
+            && (_transform.GetMapCoordinates(seen).Position - args.Here.Position).Length() > SiegeEngageTiles
+            && Besiege(args.Creature))
+        {
             return;
         }
 
@@ -92,11 +116,50 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         ent.Comp.LkpHeading = CompOrNull<PhysicsComponent>(target)?.LinearVelocity ?? Vector2.Zero;
     }
 
+    /// <summary>
+    /// Its target has left its level, last seen beside a way up or down toward the level it is on now: it saw where
+    /// they went, as a player watching them climb would, so it looks next at the far end of that way. It never reads
+    /// where the target really is.
+    /// </summary>
+    private void TrackUpOrDown(Entity<CFGOAPComponent> ent, MapCoordinates here)
+    {
+        if (ent.Comp.Target is not { } target
+            || TerminatingOrDeleted(target)
+            || ent.Comp.Lkp is not { } lkp
+            || lkp.MapId != here.MapId)
+            return;
+
+        var there = Transform(target).MapID;
+        if (there == here.MapId || !_levelWays.TryGetOffset(here.MapId, there, out var offset) || Math.Abs(offset) != 1)
+            return;
+
+        var ways = new List<CFGOAPLevelWay>();
+        _levelWays.CollectWays(ent, HasComp<CFCompanionComponent>(ent), ways);
+        CFGOAPLevelWay? best = null;
+        var bestDistance = TookWayTiles;
+        foreach (var way in ways)
+        {
+            var distance = Vector2.Distance(way.Entry, lkp.Position);
+            if (Math.Sign(way.Offset) != Math.Sign(offset) || distance > bestDistance)
+                continue;
+
+            best = way;
+            bestDistance = distance;
+        }
+
+        if (best is not { } taken)
+            return;
+
+        ent.Comp.Lkp = new MapCoordinates(taken.Exit, taken.To);
+        ent.Comp.LkpReached = false;
+    }
+
     /// <summary>An enemy its rays touched, which they only do in plain view.</summary>
     private bool TryGetFelt(EntityUid uid, out EntityUid felt)
     {
         felt = CompOrNull<CFGOAPSteeringComponent>(uid)?.Felt ?? default;
-        return felt.IsValid() && !TerminatingOrDeleted(felt) && !_tribes.AtPeaceWith(uid, felt);
+        return felt.IsValid() && !TerminatingOrDeleted(felt) && !_tribes.AtPeaceWith(uid, felt)
+               && !_lair.IsGivenUp(uid, felt);
     }
 
     /// <summary>A creature its tribe has made peace with is not hunted or looked for any more.</summary>
@@ -119,6 +182,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         var uid = ent.Owner;
         var best = float.MinValue;
         var companion = CompOrNull<CFCompanionComponent>(uid);
+        var siege = CompOrNull<CFGOAPSiegeComponent>(uid);
         foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(here, SightTiles))
         {
             if (mob.Owner == uid
@@ -130,7 +194,18 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
 
             // A companion goes for real enemies by itself, and for anything else only when its master points at it.
             var pointedAt = companion != null && mob.Owner == companion.Target;
+
+            // A creature it gave up chasing is left alone for a while, unless it comes within reach or at its master,
+            // or its master sends it there again.
+            if (!pointedAt && _lair.IsGivenUp(uid, mob) && !InReach(uid, mob, here.Position)
+                && !NearMaster(companion, mob, GivenUpMasterTiles))
+                continue;
+
             if (companion != null && !pointedAt && _factions.GetAlliance(uid, mob) != CFAlliance.Opposition)
+                continue;
+
+            // A companion on guard only fights what comes close to its master or itself. An order is still an order.
+            if (companion != null && !pointedAt && !NearGuarded(uid, companion, mob, here))
                 continue;
 
             var distance = (_transform.GetMapCoordinates(mob).Position - here.Position).Length();
@@ -140,6 +215,10 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
             if (!pointedAt && _taunts.IsTauntedBy(uid, mob))
                 score = PointedScore;
 
+            // What it was sent against comes before anyone else.
+            if (siege != null && mob.Owner == siege.Target)
+                score = PointedScore * 2f;
+
             if (score <= best || !_examine.InRangeUnOccluded(uid, mob, SightTiles))
                 continue;
 
@@ -148,6 +227,48 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         }
 
         return best > float.MinValue;
+    }
+
+    private bool NearGuarded(EntityUid uid, CFCompanionComponent companion, EntityUid mob, MapCoordinates here)
+    {
+        var guard = _companions.GuardTiles(companion);
+        if (guard <= 0f)
+            return true;
+
+        if ((_transform.GetMapCoordinates(mob).Position - here.Position).Length() <= guard)
+            return true;
+
+        return NearMaster(companion, mob, guard);
+    }
+
+    /// <summary>Whether the creature stands within this many tiles of the companion's master. False with no master.</summary>
+    private bool NearMaster(CFCompanionComponent? companion, EntityUid mob, float tiles)
+    {
+        if (companion == null || !Exists(companion.Summoner))
+            return false;
+
+        var master = _transform.GetMapCoordinates(companion.Summoner);
+        var position = _transform.GetMapCoordinates(mob);
+        return master.MapId == position.MapId && (position.Position - master.Position).Length() <= tiles;
+    }
+
+    /// <summary>
+    /// A creature sent against something it cannot see heads for where that thing stands, as an encounter's order
+    /// sends it. False when it was sent against nothing, or the thing is gone.
+    /// </summary>
+    private bool Besiege(Entity<CFGOAPComponent> ent)
+    {
+        if (!TryComp(ent, out CFGOAPSiegeComponent? siege)
+            || TerminatingOrDeleted(siege.Target)
+            || !_mobState.IsAlive(siege.Target)
+            || Transform(siege.Target).MapID != Transform(ent).MapID)
+            return false;
+
+        // Arrived and still not in sight: look again from where it stands.
+        if (ent.Comp.Target != siege.Target || ent.Comp.LkpReached)
+            Follow(ent, siege.Target);
+
+        return true;
     }
 
     /// <summary>

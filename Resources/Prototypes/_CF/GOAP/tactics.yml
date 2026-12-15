@@ -63,3 +63,51 @@
   frighten: 1.5
   feint: 1.5
   discipline: 0.35
+
+# The cleric companion. It fights in turns, so a burst can be Bless and Heal as readily as a Strike, reads armor
+# (Wisdom +4) and saves slots for those who need them.
+- type: goapTactics
+  id: ClericCompanion
+  parent: Default
+  turnChaining: true
+  heal: 2
+  rescue: 5
+  buff: 0.35
+  slotCost: 0.3
+  aidAt: 0.35
+  companions: 0
+
+# The owlbear: mauls whatever is nearest, fights in turns, and screeches when two or more foes are at its side. It
+# does not care who casts or who is hurt.
+- type: goapTactics
+  id: Owlbear
+  parent: Beast
+  wounded: 0
+  finish: 0
+  casters: 0
+  considerations:
+  - input: Proximity
+    weight: 0.8
+  turnChaining: true
+  turnAbilities:
+  - action: CFActOwlbearScreech
+    worth: 1.5
+    minFoes: 2
+    withinTiles: 2
+
+# The goblin ambush leader: fights in turns from range, Steps out of reach and Strides to cover as part of a burst,
+# and goes for the hurt, the easy to hit and casters.
+- type: goapTactics
+  id: GoblinLeader
+  parent: Skirmisher
+  turnChaining: true
+  casters: 1
+  turnStep: 1
+  turnCover: 0.5
+  considerations:
+  - input: MissingHp
+    weight: 0.5
+  - input: LowAc
+    weight: 0.3
+  - input: Cover
+    weight: 0.2

@@ -165,7 +165,9 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     /// so a party walking in from that point gets inside. Without one, the entrance is anywhere and the wall is closed.
     /// Returns null if the layout came out too small; the caller then throws the map away.
     /// With <paramref name="upperLevels"/>, a village raises some buildings two or three storeys, each level above the
-    /// ground on a sky map of its own (<see cref="CFSiteLayout.LevelMaps"/>), which the caller links as z-levels.
+    /// ground on a sky map of its own (<see cref="CFSiteLayout.LevelMaps"/>), which the caller links as z-levels, or, with
+    /// <paramref name="levelMaps"/>, on grids on those maps of a world already linked (depth 1 the first storey, -1 a
+    /// basement): then <see cref="CFSiteLayout.LevelMaps"/> holds only the maps it had to make.
     /// </summary>
     public async Task<CFSiteLayout?> GenerateOn(
         CFAdventureSitePrototype site,
@@ -175,12 +177,14 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int partyLevel,
         int partySize,
         int seed,
-        bool upperLevels = false)
+        bool upperLevels = false,
+        IReadOnlyDictionary<int, EntityUid>? levelMaps = null)
     {
         if (site.Generator is CFMegaGenerator mega)
             return await GenerateMega(site, mega, grid, position, approach, partyLevel, partySize, seed, upperLevels);
 
-        var stage = await BuildStage(site, grid, position, approach, null, false, null, partyLevel, partySize, seed, upperLevels);
+        var stage = await BuildStage(site, grid, position, approach, null, false, null, partyLevel, partySize, seed, upperLevels,
+            levelMaps);
         return stage?.Layout;
     }
 
@@ -203,7 +207,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int partyLevel,
         int partySize,
         int seed,
-        bool upperLevels = false)
+        bool upperLevels = false,
+        IReadOnlyDictionary<int, EntityUid>? levelMaps = null)
     {
         var facing = axis ?? (approach is { } toward ? Cardinal(position - toward) : new Vector2i(0, 1));
         var (shape, stamps) = await Shape(site, grid, position, facing, approach, exit, seed, upperLevels);
@@ -293,7 +298,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
 
         var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, threats, way);
-        var upper = raised ? BuildLevels(site, grid, shape, upstairs, below, partyLevel, partySize) : null;
+        var upper = raised ? BuildLevels(site, grid, shape, upstairs, below, partyLevel, partySize, levelMaps) : null;
         var layout = new CFSiteLayout(entrance, deepest, bounds)
         {
             Exit = way,
@@ -302,8 +307,34 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             Holes = shape.Holes.Count > 0 ? shape.Holes : null,
             ArriveFrom = gate?.Out,
             Floor = gate != null ? shape.Floor : null,
+            Clear = site.Generator is CFForestGenerator ? ForestClear(shape) : null,
         };
         return new BuiltStage(layout, shape, Claimed(shape));
+    }
+
+    /// <summary>A forest's clearings and every tile it laid or set anything on (<see cref="CFSiteLayout.Clear"/>).</summary>
+    private static HashSet<Vector2i> ForestClear(CFSiteShape shape)
+    {
+        var clear = new HashSet<Vector2i>(shape.Tiles.Keys);
+        clear.UnionWith(shape.KeepClear);
+        clear.UnionWith(shape.Occupied);
+        foreach (var placement in shape.Entities)
+        {
+            clear.Add(placement.Tile);
+        }
+
+        foreach (var room in shape.Rooms)
+        {
+            for (var x = room.Bounds.Left; x < room.Bounds.Right; x++)
+            {
+                for (var y = room.Bounds.Bottom; y < room.Bounds.Top; y++)
+                {
+                    clear.Add(new Vector2i(x, y));
+                }
+            }
+        }
+
+        return clear;
     }
 
     /// <summary>
@@ -502,7 +533,13 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
                 break;
             case CFCaveGenerator cave:
+                // Stock's dungeon job lets the grid split when it is done. An anchored level grid must not: its pieces
+                // would drift off as grids of their own, and each split deletes chunks the clients have not heard of yet.
+                var couldSplit = grid.Comp.CanSplit;
                 var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(cave.Layout), grid, grid.Comp, position, seed);
+                if (!TerminatingOrDeleted(grid))
+                    grid.Comp.CanSplit = couldSplit;
+
                 var blob = new HashSet<Vector2i>();
                 foreach (var dungeon in dungeons)
                 {
@@ -1575,6 +1612,12 @@ public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, 
     /// clear of a planet's plants. Left null, it is <see cref="Bounds"/>.
     /// </summary>
     public List<Box2i>? Areas { get; init; }
+
+    /// <summary>
+    /// For a forest, every tile it laid or set anything on, and its clearings: what a world's own hills and trees must
+    /// keep off when they grow through it in place of its trees. Null for any other site.
+    /// </summary>
+    public HashSet<Vector2i>? Clear { get; init; }
 
     /// <summary>
     /// For a site in several parts, the boxes that strew their own decals, so a planet leaves its own off them.

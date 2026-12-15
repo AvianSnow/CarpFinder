@@ -12,7 +12,7 @@
       drawdepth: Mobs
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CP14/Mobs/Animals/frog.rsi
+          sprite: _CF/Mobs/Animals/frog.rsi
           state: frog
     - type: DamageStateVisuals
       states:

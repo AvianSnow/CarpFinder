@@ -15,6 +15,7 @@ public sealed partial class CFGOAPCompanionSensorSystem : EntitySystem
 
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private Steering.CFGOAPLevelWaySystem _levelWays = default!;
 
     [SubscribeLocalEvent(before: [typeof(CFGOAPHomeSensorSystem)])]
     private void OnSense(ref CFGOAPSenseEvent args)
@@ -26,8 +27,16 @@ public sealed partial class CFGOAPCompanionSensorSystem : EntitySystem
         if (!master.IsValid() || TerminatingOrDeleted(master) || _mobState.IsDead(master))
             return;
 
-        if (Transform(master).MapID != Transform(args.Creature).MapID)
+        // A master on another level of the same stack is still its master: it follows them up or down. Home stays
+        // on its own level, where the home goal and the leash can reach it.
+        var masterMap = Transform(master).MapID;
+        if (masterMap != args.Here.MapId)
+        {
+            if (_levelWays.TryGetOffset(args.Here.MapId, masterMap, out _))
+                args.Facts |= CFGOAPFact.HasMaster;
+
             return;
+        }
 
         args.Creature.Comp.Home = _transform.GetMoverCoordinates(master);
         args.Facts |= CFGOAPFact.HasMaster;

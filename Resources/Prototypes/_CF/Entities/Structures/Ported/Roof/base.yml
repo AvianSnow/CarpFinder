@@ -20,9 +20,9 @@
   - type: CFRoof
   - type: Sprite
     drawdepth: Effects
-    sprite: _CP14/Structures/Roof/test.rsi
+    sprite: _CF/Structures/Roof/test.rsi
   - type: Icon
-    sprite: _CP14/Structures/Roof/test.rsi
+    sprite: _CF/Structures/Roof/test.rsi
     state: full
   - type: IconSmooth
     key: CFroof
@@ -43,9 +43,9 @@
   name: wooden roof
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Roof/wooden.rsi
+    sprite: _CF/Structures/Roof/wooden.rsi
   - type: Icon
-    sprite: _CP14/Structures/Roof/wooden.rsi
+    sprite: _CF/Structures/Roof/wooden.rsi
   - type: Damageable
     damageModifierSet: Wood
   - type: Injurable
@@ -75,9 +75,9 @@
   parent: CFRoofWooden
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Roof/birch.rsi
+    sprite: _CF/Structures/Roof/birch.rsi
   - type: Icon
-    sprite: _CP14/Structures/Roof/birch.rsi
+    sprite: _CF/Structures/Roof/birch.rsi
   - type: Destructible
     thresholds:
     - trigger:
@@ -105,9 +105,9 @@
   name: stone roof
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Roof/stone.rsi
+    sprite: _CF/Structures/Roof/stone.rsi
   - type: Icon
-    sprite: _CP14/Structures/Roof/stone.rsi
+    sprite: _CF/Structures/Roof/stone.rsi
   - type: Damageable
     damageModifierSet: Rock
   - type: Injurable
@@ -136,8 +136,8 @@
   name: roof remover debug
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Roof/stone.rsi
+    sprite: _CF/Structures/Roof/stone.rsi
   - type: Icon
-    sprite: _CP14/Structures/Roof/stone.rsi
+    sprite: _CF/Structures/Roof/stone.rsi
   - type: TimedDespawn
     lifetime: 2

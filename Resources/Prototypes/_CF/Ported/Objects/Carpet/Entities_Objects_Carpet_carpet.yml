@@ -10,7 +10,7 @@
   - type: Stack
     count: 1
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/Carpets/icons.rsi
+    sprite: _CF/Structures/Furniture/Carpets/icons.rsi
   - type: StackPrice
     price: 0.5
   - type: SpawnAfterInteract 

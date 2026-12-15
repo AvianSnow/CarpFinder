@@ -15,7 +15,7 @@
       drawdepth: Mobs
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CP14/Mobs/Species/Zombie/parts.rsi
+          sprite: _CF/Mobs/Species/Zombie/parts.rsi
           state: full
     - type: DamageStateVisuals
       states:

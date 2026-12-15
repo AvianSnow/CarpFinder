@@ -5,6 +5,7 @@ using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.Shuttles.Components;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
 
 namespace Content.Client.CF.Adventure;
@@ -20,9 +21,13 @@ public sealed partial class CFHelmControls : BoxContainer
 
     private EntityUid? _console;
 
+    /// <summary>Whether the ship stood on the ground at the last refresh: the button then takes off.</summary>
+    private bool _landed;
+
     public readonly Button UpButton;
     public readonly Button DownButton;
     public readonly Label LevelLabel;
+    public readonly Button LandButton;
     public readonly Button DockingButton;
     public readonly Button CruiseButton;
     public readonly Button FullButton;
@@ -68,6 +73,17 @@ public sealed partial class CFHelmControls : BoxContainer
         levels.AddChild(LevelLabel);
         levels.AddChild(DownButton);
         AddChild(levels);
+
+        // Land on the ground below, or take off from it: one button, whichever the ship can do.
+        LandButton = new Button
+        {
+            Text = Loc.GetString("cf-helm-land"),
+            ToolTip = Loc.GetString("cf-helm-land-tooltip"),
+            HorizontalExpand = true,
+            Margin = new Thickness(3, 0, 3, 3),
+        };
+        LandButton.OnPressed += _ => Send(new CFAirshipLandMessage(!_landed));
+        AddChild(LandButton);
 
         AddChild(Header("cf-helm-speed-header"));
 
@@ -115,6 +131,12 @@ public sealed partial class CFHelmControls : BoxContainer
         var climbing = _entities.TryGetComponent(ship, out CFAirshipClimbComponent? climb);
         UpButton.Disabled = ship == null || climbing;
         DownButton.Disabled = ship == null || climbing;
+
+        // A planet's ground is the map's own grid, and a ship there is set down on it (CFAirshipHelmSystem.IsLanded).
+        _landed = map != null && _entities.HasComponent<MapGridComponent>(map);
+        LandButton.Disabled = ship == null || climbing;
+        LandButton.Text = Loc.GetString(_landed ? "cf-helm-take-off" : "cf-helm-land");
+        LandButton.ToolTip = Loc.GetString(_landed ? "cf-helm-take-off-tooltip" : "cf-helm-land-tooltip");
 
         if (climbing)
         {

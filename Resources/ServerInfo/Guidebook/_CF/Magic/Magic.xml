@@ -1,0 +1,35 @@
+<Document>
+# Magic
+Spells come from four traditions: arcane, divine, occult and primal. Your class decides which you cast from, or a subclass choice does, as a Witch's patron or a Sorcerer's bloodline.
+
+## Casting a spell
+Your spells are actions. Find them on the Spells tab of the deck above your hit points, on the emote wheel, or drag them to the numbered hotbar. A spell's button shows its cost in actions.
+
+- A spell aimed at a creature: click the spell, then the creature. Creatures in range are outlined green, those out of range red.
+- An area spell: click the spell, and an outline of the area follows your cursor. Click again to cast. One tile is 5 feet.
+- A spell with options, such as Heal's one, two or three actions or Force Barrage's bolts, asks on the action wheel first.
+
+A harmful spell will not pick a member of your party, and a cast the target is refused for costs nothing.
+
+## Slots
+A spell of rank 1 or higher uses a spell slot of that rank. Slots come back at a long rest. A spell you have no slot for is greyed out.
+
+- A [bold]prepared caster[/bold] (Cleric, Druid, Witch, Wizard and others) chooses which spells fill its slots. Plan them with Spell Preparation on the Spells tab of your character sheet; the plan takes effect at your next long rest.
+- A [bold]spontaneous caster[/bold] (Bard, Sorcerer, Oracle and others) knows a short list and can cast any spell on it from any slot of its rank. The boxes on the Spells tab count the slots left.
+
+## Spell DCs and attacks
+Your spell DC is 10 plus your key attribute modifier and your proficiency. Your spell attack is a d20 plus the same. Targets save against your DC.
+
+## Heightening
+A spell cast from a higher slot is heightened: many get stronger. Cantrips heighten by themselves to half your level, rounded up.
+
+## Sustained spells
+A spell that the rules make you sustain keeps itself going here, for a minute, with nothing more from you. Only Dispel Magic or a similar counteract ends it early.
+
+## More
+- [textlink="Cantrips" link="CFCantrips"]
+- [textlink="Spells by rank" link="CFSpellsByRank"]
+- [textlink="Focus spells" link="CFFocusSpells"]
+- [textlink="Spellshapes" link="CFSpellshapes"]
+- [textlink="Counteracting" link="CFCounteracting"]
+</Document>

@@ -28,6 +28,9 @@
     engageTiles: 12
     leashTiles: 10
     chaseTime: 20
+    orderLeashTiles: 20 # An order still has a leash, only a longer one.
+    giveUpSeconds: 6 # A creature that keeps getting away is let go.
+    ignoreGivenUpFor: 15
   - type: Hands
     startingHands:
       hand:

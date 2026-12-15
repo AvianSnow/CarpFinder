@@ -1,0 +1,12 @@
+<Document>
+# Heritage
+A heritage narrows your ancestry: a Rock Dwarf is harder to shove, a Whisper Elf hears what others miss. Each ancestry has its own heritages. A heritage that changes Hit Points, Speed, size or darkvision replaces the ancestry's.
+
+Versatile heritages, such as Nephilim, fit any ancestry.
+
+## Versatile heritages
+<CFGuideHeritageList Ancestry="Versatile"/>
+
+## Every heritage
+<CFGuideHeritageList/>
+</Document>

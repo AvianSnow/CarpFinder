@@ -42,6 +42,13 @@ public sealed partial class CFGOAPTacticsPrototype : IPrototype, IInheritingProt
     [DataField]
     public float Commitment = 0.5f;
 
+    /// <summary>
+    /// Response curves added to a target's score, after the weights above, which keep their meaning. Each takes one
+    /// thing it can tell about the target (<see cref="CFGOAPInput"/>), from 0 to 1.
+    /// </summary>
+    [DataField]
+    public List<CFGOAPConsideration> Considerations = new();
+
     /// <summary>Score for a creature that casts spells.</summary>
     [DataField]
     public float Casters;
@@ -52,10 +59,14 @@ public sealed partial class CFGOAPTacticsPrototype : IPrototype, IInheritingProt
 
     /// <summary>
     /// How well it sizes a target up, from 0 to 1. At 0 it assumes every fight is an even one, as a beast does. At 1 it
-    /// reads armor and stance as well as a veteran.
+    /// reads armor and stance as well as a veteran. Left unset, a creature with an intelligence that reads Wisdom
+    /// takes it from its Wisdom, and anyone else from <see cref="DefaultInsight"/>.
     /// </summary>
     [DataField]
-    public float Insight = 0.5f;
+    public float? Insight;
+
+    /// <summary>The insight of tactics that leave it unset, for a creature whose intelligence does not read Wisdom.</summary>
+    public const float DefaultInsight = 0.5f;
 
     // What an action is worth. Every one is measured against a clean Strike, which is worth 1.
 
@@ -78,4 +89,82 @@ public sealed partial class CFGOAPTacticsPrototype : IPrototype, IInheritingProt
     /// </summary>
     [DataField]
     public float Discipline = 0.25f;
+
+    /// <summary>
+    /// Fights in turns: it waits for a full pool, then spends it in one burst planned as a whole (Strikes, a Feint
+    /// before them, the shield up after). In place of Strike, HoldBack, Demoralize and Feint one at a time.
+    /// </summary>
+    [DataField]
+    public bool TurnChaining;
+
+    /// <summary>
+    /// What healing is worth, where a clean Strike is 1: this times how badly the creature needs it, by the share of
+    /// its Hit Points it is missing. 0 never heals anyone else.
+    /// </summary>
+    [DataField]
+    public float Heal = 1.5f;
+
+    /// <summary>What bringing a dying friend back is worth, with Heal or Stabilize.</summary>
+    [DataField]
+    public float Rescue = 4f;
+
+    /// <summary>What a bonus such as Bless is worth on each friend it reaches, in a fight.</summary>
+    [DataField]
+    public float Buff = 0.3f;
+
+    /// <summary>What a spell slot costs to spend, for each rank of the slot. A cantrip costs nothing.</summary>
+    [DataField]
+    public float SlotCost = 0.3f;
+
+    /// <summary>
+    /// What a spell for its friends has to be worth per action before it stops fighting to help them (the AidAlly goal).
+    /// </summary>
+    [DataField]
+    public float AidAt = 0.4f;
+
+    /// <summary>What a Focus Point costs to spend.</summary>
+    [DataField]
+    public float FocusCost = 0.2f;
+
+    /// <summary>What raising a shield at the end of a turn is worth, where a clean Strike is 1.</summary>
+    [DataField]
+    public float TurnShield = 0.3f;
+
+    /// <summary>What stepping out of a foe's reach first is worth, where a clean Strike is 1. 0 never steps.</summary>
+    [DataField]
+    public float TurnStep;
+
+    /// <summary>
+    /// What walking to cover before it shoots is worth, for greater cover from none; less cover is worth a share. 0
+    /// never walks to cover.
+    /// </summary>
+    [DataField]
+    public float TurnCover;
+
+    /// <summary>Actions of its own a creature that fights in turns may use in one, as the owlbear's Screech.</summary>
+    [DataField]
+    public List<CFGOAPTurnAbility> TurnAbilities = new();
+}
+
+/// <summary>
+/// An action the creature has, offered once a turn while enough foes are near: an instant action, such as a screech
+/// around it, used through the action a player would click.
+/// </summary>
+[DataDefinition]
+public sealed partial class CFGOAPTurnAbility
+{
+    /// <summary>The action's prototype. The creature must have one of it, from <c>ActionGrant</c> or a grant.</summary>
+    [DataField(required: true)]
+    public EntProtoId Action;
+
+    /// <summary>What using it is worth, where a clean Strike is 1.</summary>
+    [DataField]
+    public float Worth = 1f;
+
+    /// <summary>How many living creatures it could harm must be within <see cref="WithinTiles"/>.</summary>
+    [DataField]
+    public int MinFoes = 1;
+
+    [DataField]
+    public float WithinTiles = 2f;
 }

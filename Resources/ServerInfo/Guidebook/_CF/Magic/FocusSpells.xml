@@ -1,0 +1,10 @@
+<Document>
+# Focus spells
+Focus spells come from your class, subclass or feats, not from a tradition's list: a Champion's Lay on Hands, a Monk's qi spells, a Witch's hexes, a Wizard's school spell. Each costs a Focus Point instead of a slot, and is heightened to half your level, rounded up.
+
+Your Focus Points are the gems on the Spells tab of the deck. The options that give you focus spells also give you Focus Points, up to three. A long rest refills them. Refocusing takes a real minute and gives one back.
+
+A hex is a focus spell or cantrip a Witch casts. Only one hex can be cast every 6 seconds.
+
+<CFGuideSpellList Focus="true"/>
+</Document>

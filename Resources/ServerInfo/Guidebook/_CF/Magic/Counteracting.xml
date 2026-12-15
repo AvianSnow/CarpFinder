@@ -1,0 +1,23 @@
+<Document>
+# Counteracting
+Some spells end other magic: Dispel Magic, or a reaction that counters a spell as it is cast. That is a counteract check: your spell attack against the DC of the magic you aim at.
+
+How strong a spell you can end depends on how the check goes:
+
+<Table Columns="2">
+<ColorBox><Box>[bold]Result[/bold]</Box></ColorBox>
+<ColorBox><Box>[bold]You end a spell of[/bold]</Box></ColorBox>
+<ColorBox><Box>Critical success</Box></ColorBox>
+<ColorBox><Box>Up to 3 ranks above your counteract rank</Box></ColorBox>
+<ColorBox><Box>Success</Box></ColorBox>
+<ColorBox><Box>Up to 1 rank above</Box></ColorBox>
+<ColorBox><Box>Failure</Box></ColorBox>
+<ColorBox><Box>A lower rank only</Box></ColorBox>
+<ColorBox><Box>Critical failure</Box></ColorBox>
+<ColorBox><Box>Nothing</Box></ColorBox>
+</Table>
+
+Your counteract rank is the rank of the spell you cast.
+
+Cast Dispel Magic on a creature to end a spell an enemy put on it, a spell it is sustaining, or, if it was summoned, the creature itself.
+</Document>

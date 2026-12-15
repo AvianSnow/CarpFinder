@@ -34,16 +34,9 @@ public sealed partial class CFGOAPBodySensorSystem : EntitySystem
         if (_timing.CurTime < args.Creature.Comp.CorneredUntil)
             args.Facts |= CFGOAPFact.Cornered;
 
-        // Rolling on lava only lights it again, so it gets off first.
-        if (TryComp(uid, out FlammableComponent? fire) && fire.OnFire && !_steering.IsDangerous(args.Here))
+        // Rolling on lava, or in the fire itself, only lights it again, so it gets off first. A fire beside it is no reason.
+        if (TryComp(uid, out FlammableComponent? fire) && fire.OnFire && !_steering.IsDangerUnderfoot(args.Here))
             args.Facts |= CFGOAPFact.OnFire;
 
-        if (TryComp(uid, out CFActionPoolComponent? pool))
-        {
-            if (pool.MapAttacks >= 1)
-                args.Facts |= CFGOAPFact.Attacked;
-            if (pool.MapAttacks >= 2)
-                args.Facts |= CFGOAPFact.AttackedTwice;
-        }
     }
 }

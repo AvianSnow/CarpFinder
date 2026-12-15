@@ -196,6 +196,8 @@ public static partial class CFHouseShaper
             Storeys(gen, kinds, buildings, shape, random);
             Balconies(gen, buildings, shape, random);
             Bridges(gen, buildings, shape, random);
+            if (gen.StairOutline is { } outline)
+                OutlineStairs(shape, outline);
         }
 
         // A building that stayed one storey gets its flat roof, unless the village has upper levels and its material a
@@ -966,7 +968,7 @@ public static partial class CFHouseShaper
             shape.Plans.Add(new CFPlacedPlan(building.PlanId!, building.Footprint, building.Front, building.Door));
         }
 
-        LayLevel(gen, kinds, building, material, shape, ground: true, drawn, hole: null, random);
+        LayLevel(gen, kinds, building, material, shape, ground: true, drawn, holes: null, random);
 
         // The way down to a basement is kept clear for when there is one.
         foreach (var hole in building.CellarHoles)
@@ -1002,8 +1004,8 @@ public static partial class CFHouseShaper
     /// (<paramref name="drawn"/>): floors by room kind, some broken; a door in each doorway but the open ones; on the
     /// ground the front door, which may be gone; the outer walls, which on the ground may have fallen, and may be
     /// stripped to frames or, where nobody drew the windows, be windows; and the inner walls. Painted walls stand whole.
-    /// A storey's <paramref name="hole"/>, the tile a procedural stair comes up through, and its doorways get no floor
-    /// tile of their own.
+    /// A storey's <paramref name="holes"/>, the opening a procedural stair or ladder comes up through, and its doorways
+    /// get no floor tile of their own.
     /// </summary>
     private static void LayLevel(
         CFHousesGenerator gen,
@@ -1013,7 +1015,7 @@ public static partial class CFHouseShaper
         CFSiteShape on,
         bool ground,
         bool drawn,
-        Vector2i? hole,
+        Vector2i[]? holes,
         System.Random random)
     {
         var floor = material.Floors[random.Next(material.Floors.Count)];
@@ -1021,7 +1023,7 @@ public static partial class CFHouseShaper
 
         foreach (var tile in CFSiteTiles.Sorted(level.Inside))
         {
-            if (!ground && (tile == hole || level.Doorways.Contains(tile)))
+            if (!ground && (holes != null && Array.IndexOf(holes, tile) >= 0 || level.Doorways.Contains(tile)))
                 continue;
 
             on.Tiles[tile] = BrokenFloor(gen, material, roomFloor(tile), random);

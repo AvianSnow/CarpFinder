@@ -73,7 +73,7 @@
   components:
   - type: CFZPhysics # CarpFinder: falls to the level below when loose over an opening
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/furnace.rsi
+    sprite: _CF/Structures/Furniture/furnace.rsi
     layers:
       - state: base
       - state: fuel1
@@ -107,7 +107,7 @@
           Medium: { visible: true, state: fuel1 }
           Full: { visible: true, state: fuel2 }
   - type: FireVisuals
-    sprite: _CP14/Structures/Furniture/furnace.rsi
+    sprite: _CF/Structures/Furniture/furnace.rsi
     normalState: burning
   - type: Climbable
   - type: Anchorable

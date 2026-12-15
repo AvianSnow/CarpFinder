@@ -215,6 +215,21 @@ public sealed partial class CFCoverSystem : EntitySystem
 
     #region Sight lines
 
+    /// <summary>
+    /// The cover walls give a creature at <paramref name="to"/> from <paramref name="from"/>, as if it stood there: for
+    /// judging a tile it might walk to. <paramref name="self"/> and <paramref name="other"/> are left out of the lines.
+    /// </summary>
+    public CFCover WallsBetween(MapCoordinates from, MapCoordinates to, EntityUid self, EntityUid? other = null)
+    {
+        return from.MapId != to.MapId ? CFCover.Greater : Walls(from, to.Position, self, other);
+    }
+
+    /// <summary>Whether the line between the two centres is clear of walls, so a shot from one reaches the other.</summary>
+    public bool ClearLine(MapCoordinates from, MapCoordinates to, EntityUid self, EntityUid? other = null)
+    {
+        return from.MapId == to.MapId && !LineBlocked(from, to.Position, self, other);
+    }
+
     private CFCover Walls(MapCoordinates from, Vector2 to, EntityUid target, EntityUid? attacker)
     {
         var line = to - from.Position;

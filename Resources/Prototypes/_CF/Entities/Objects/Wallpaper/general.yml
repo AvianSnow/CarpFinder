@@ -8,7 +8,7 @@
   - type: Item
     size: Normal
   - type: Sprite
-    sprite: _CP14/Structures/Wallpaper/icons.rsi
+    sprite: _CF/Structures/Wallpaper/icons.rsi
   - type: Stack
     count: 30
 
@@ -20,7 +20,7 @@
   - type: Sprite
     state: black
   - type: CFWallpaper
-    rsiPath: _CP14/Structures/Wallpaper/wallpaper_black.rsi
+    rsiPath: _CF/Structures/Wallpaper/wallpaper_black.rsi
   - type: Stack
     stackType: CFWallpaperBlack
   - type: PhysicalComposition
@@ -35,7 +35,7 @@
   - type: Sprite
     state: green
   - type: CFWallpaper
-    rsiPath: _CP14/Structures/Wallpaper/wallpaper_green.rsi
+    rsiPath: _CF/Structures/Wallpaper/wallpaper_green.rsi
   - type: Stack
     stackType: CFWallpaperGreen
   - type: PhysicalComposition
@@ -50,7 +50,7 @@
   - type: Sprite
     state: purple
   - type: CFWallpaper
-    rsiPath: _CP14/Structures/Wallpaper/wallpaper_purple.rsi
+    rsiPath: _CF/Structures/Wallpaper/wallpaper_purple.rsi
   - type: Stack
     stackType: CFWallpaperPurple
   - type: PhysicalComposition
@@ -65,7 +65,7 @@
   - type: Sprite
     state: red
   - type: CFWallpaper
-    rsiPath: _CP14/Structures/Wallpaper/wallpaper_red.rsi
+    rsiPath: _CF/Structures/Wallpaper/wallpaper_red.rsi
   - type: Stack
     stackType: CFWallpaperRed
   - type: PhysicalComposition
@@ -80,7 +80,7 @@
   - type: Sprite
     state: white
   - type: CFWallpaper
-    rsiPath: _CP14/Structures/Wallpaper/wallpaper_white.rsi
+    rsiPath: _CF/Structures/Wallpaper/wallpaper_white.rsi
   - type: Stack
     stackType: CFWallpaperWhite
   - type: PhysicalComposition
@@ -95,7 +95,7 @@
   - type: Sprite
     state: white2
   - type: CFWallpaper
-    rsiPath: _CP14/Structures/Wallpaper/wallpaper_white2.rsi
+    rsiPath: _CF/Structures/Wallpaper/wallpaper_white2.rsi
   - type: Stack
     stackType: CFWallpaperWhite2
   - type: PhysicalComposition
@@ -110,7 +110,7 @@
   - type: Sprite
     state: yellow
   - type: CFWallpaper
-    rsiPath: _CP14/Structures/Wallpaper/wallpaper_yellow.rsi
+    rsiPath: _CF/Structures/Wallpaper/wallpaper_yellow.rsi
   - type: Stack
     stackType: CFWallpaperYellow
   - type: PhysicalComposition

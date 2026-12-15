@@ -522,6 +522,8 @@
   name: Transpose Etching
   description: Your newest rune within 30 feet moves onto the creature or item you choose, within 30 feet. Costs 1 action.
   components:
+  - type: CFTargeting
+    filter: All
   - type: TargetAction
     range: 6.5
   - type: EntityTargetAction
@@ -538,6 +540,8 @@
   name: "Artist's Attendance"
   description: Rush up to 50 feet to a creature and trace the rune you chose on it. Costs 2 actions. A flourish.
   components:
+  - type: CFTargeting
+    filter: All
   - type: CFRadialSlot
     actions: 2
   - type: TargetAction

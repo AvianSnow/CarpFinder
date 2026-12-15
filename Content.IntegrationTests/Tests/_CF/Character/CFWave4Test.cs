@@ -391,6 +391,38 @@ public sealed class CFWave4Test : GameTest
         });
     }
 
+    /// <summary>
+    /// An effect action aimed at a creature is refused for a target its CFTargeting rules out, and with none it is for
+    /// enemies only. These heal or help, so a friend must be a target; the ones for any creature take a stranger too.
+    /// </summary>
+    [TestCase("CFActDrainChalice", false)]
+    [TestCase("CFActSipChalice", false)]
+    [TestCase("CFActRestoreTheMind", false)]
+    [TestCase("CFActNudgeScales", true)]
+    [TestCase("CFActSearingRestoration", true)]
+    [TestCase("CFActRootToLife", true)]
+    [TestCase("CFActArtistsAttendance", true)]
+    [TestCase("CFActTransposeEtching", true)]
+    public async Task AHelpfulActionCanBeAimedAtAFriend(string id, bool anyone)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var effects = SEntMan.System<CFEffectSystem>();
+            var user = Spawn();
+            var friend = Spawn("CFWave4Hero", 1);
+            var stranger = Spawn("CFWave4Hero", 2);
+            var parties = SEntMan.System<Content.Shared.CF.Party.CFPartySystem>();
+            parties.Join(user, "CFWave4Party");
+            parties.Join(friend, "CFWave4Party");
+            var action = SEntMan.Spawn(id);
+
+            Assert.That(effects.CanTarget(action, user, friend), $"{id} reaches a friend.");
+            if (anyone)
+                Assert.That(effects.CanTarget(action, user, stranger), $"{id} reaches any creature.");
+        });
+    }
+
     /// <summary>A wrong id in a choice's grants, or a spell with no action, only shows when the grant runs.</summary>
     [Test]
     public async Task EveryNewSubclassOptionCanBeApplied()

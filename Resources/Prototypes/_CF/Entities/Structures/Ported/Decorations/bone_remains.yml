@@ -21,7 +21,7 @@
   components:
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Decoration/bone_remains.rsi
+    sprite: _CF/Structures/Decoration/bone_remains.rsi
     drawdepth: BelowFloor
     layers:
       - state: bone_remains_1
@@ -74,7 +74,7 @@
   components:
   - type: Sprite
     noRot: true
-    sprite: _CP14/Mobs/Monster/bone_hound.rsi
+    sprite: _CF/Mobs/Monster/bone_hound.rsi
     drawdepth: BelowFloor
     layers:
       - state: dead
@@ -120,7 +120,7 @@
   components:
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Decoration/bone_spine.rsi
+    sprite: _CF/Structures/Decoration/bone_spine.rsi
     drawdepth: Mobs
     layers:
       - state: bone_spine
@@ -160,7 +160,7 @@
   components:
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Decoration/bone_dragon.rsi
+    sprite: _CF/Structures/Decoration/bone_dragon.rsi
     layers:
       - state: bone_dragon
   - type: Fixtures

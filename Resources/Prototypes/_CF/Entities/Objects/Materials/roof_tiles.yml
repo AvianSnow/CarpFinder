@@ -1,5 +1,5 @@
 # CrystallEdge's roof tiles: laid as a floor (the CFRoof* tiles) or on a stairs frame as a roof ramp. The sprites
-# are CrystallEdge's, in Textures/_CE (Objects/tile.rsi and Tiles/roof_*.png).
+# are CrystallEdge's, in Textures/_CE/Objects/tile.rsi (the item) and Textures/_CF/Tiles/roof_*.png.
 
 - type: entity
   parent: CFFloorTileBase

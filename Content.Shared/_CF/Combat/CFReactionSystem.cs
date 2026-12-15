@@ -103,6 +103,10 @@ public sealed partial class CFReactionSystem : EntitySystem
         if (!_net.IsServer || !CanAnswerLeftReach(watcher, mover) || !LeftByItself(watcher, mover))
             return;
 
+        // A Step already paid for covers whatever leaving it makes, walked or not: a creature with no player never walks.
+        if (TryComp(mover, out CFActionPoolComponent? covered) && _timing.CurTime < covered.StepCoveredUntil)
+            return;
+
         if (TryComp(mover, out InputMoverComponent? input) && !input.Sprinting && TryPayForStep(mover))
             return;
 
@@ -157,6 +161,26 @@ public sealed partial class CFReactionSystem : EntitySystem
         var moverSpeed = Vector2.Dot(_physics.GetMapLinearVelocity(mover), away);
         var watcherSpeed = Vector2.Dot(_physics.GetMapLinearVelocity(watcher), -away);
         return moverSpeed > 0f && moverSpeed >= watcherSpeed;
+    }
+
+    /// <summary>
+    /// Pays for a Step before it is taken, for a creature with no player: it then leaves reach for
+    /// <paramref name="covers"/> without setting anything off. False if it cannot pay, or the Step would go into
+    /// difficult terrain.
+    /// </summary>
+    public bool TryStep(EntityUid mover, TimeSpan covers)
+    {
+        if (!TryPayForStep(mover))
+            return false;
+
+        if (TryComp(mover, out CFActionPoolComponent? pool))
+        {
+            var until = _timing.CurTime + covers;
+            if (until > pool.StepCoveredUntil)
+                pool.StepCoveredUntil = until;
+        }
+
+        return true;
     }
 
     /// <summary>A Step costs 1 action. False if the mover cannot pay, and is then caught like anyone else.</summary>

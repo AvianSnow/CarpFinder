@@ -3,6 +3,10 @@ using Content.Server.CF.ZLevels.Core;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.CF.Adventure;
+using Content.Server.CF.Planet;
+using Content.Shared.CF.Planet;
+using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.CF.ZLevels.Ladder;
 using Content.Shared.Physics;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
@@ -28,6 +32,14 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     public const string Docked = "cf-airship-level-docked";
     public const string BlockedUp = "cf-airship-level-blocked-up";
     public const string BlockedDown = "cf-airship-level-blocked-down";
+    public const string NoGround = "cf-airship-land-no-ground";
+    public const string Landed = "cf-airship-land-landed";
+    public const string NotLanded = "cf-airship-land-not-landed";
+    public const string GroundMissing = "cf-airship-land-hole";
+    public const string WayDown = "cf-airship-land-way-down";
+
+    /// <summary>How far down Land looks for the ground.</summary>
+    public const int MaxLandLevels = 16;
 
     /// <summary>How long a ship takes to rise or sink one level.</summary>
     public static readonly TimeSpan ClimbTime = TimeSpan.FromSeconds(3);
@@ -52,6 +64,7 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
             subs.Event<BoundUIOpenedEvent>(OnOpened);
             subs.Event<CFAirshipLevelMessage>(OnLevel);
             subs.Event<CFAirshipSpeedMessage>(OnSpeed);
+            subs.Event<CFAirshipLandMessage>(OnLand);
         });
     }
 
@@ -64,6 +77,14 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     private void OnLevel(Entity<ShuttleConsoleComponent> ent, ref CFAirshipLevelMessage args)
     {
         TryBegin(ent, args.Actor, args.Up, out _);
+    }
+
+    private void OnLand(Entity<ShuttleConsoleComponent> ent, ref CFAirshipLandMessage args)
+    {
+        if (args.Land)
+            TryLand(ent, args.Actor, out _);
+        else
+            TryTakeOff(ent, args.Actor, out _);
     }
 
     private void OnSpeed(Entity<ShuttleConsoleComponent> ent, ref CFAirshipSpeedMessage args)
@@ -128,13 +149,111 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     /// Starts the helm's ship rising or sinking one level. It takes <see cref="ClimbTime"/>, and nobody steers it
     /// meanwhile. Refused where there is no level that way, while docked, and when floor or another ship is in the
     /// way there: <paramref name="refusal"/> is then the locale id of the reason, which <paramref name="user"/> is told.
+    /// Sinking onto a planet's ground asks what <see cref="TryLand"/> asks.
     /// </summary>
     public bool TryBegin(EntityUid console, EntityUid? user, bool up, out string? refusal)
     {
+        return TryClimb(console, user, up ? 1 : -1, out refusal);
+    }
+
+    /// <summary>
+    /// Sets the helm's ship down on the ground below, however many levels down it is, in one climb: the planet
+    /// below the castle or a voyage world's. Refused with no ground below, when anything on a level between is in
+    /// the way (a tree's crown, a hill, a roof), and when the ground under the hull is no place to land
+    /// (<see cref="GroundRefusal"/>).
+    /// </summary>
+    public bool TryLand(EntityUid console, EntityUid? user, out string? refusal)
+    {
+        refusal = null;
+        if (Transform(console).MapUid is not { } map)
+            return false;
+
+        if (IsLanded(map))
+            return Refuse(console, user, Landed, out refusal);
+
+        if (GroundOffset(map) is not { } offset)
+            return Refuse(console, user, NoGround, out refusal);
+
+        return TryClimb(console, user, offset, out refusal);
+    }
+
+    /// <summary>
+    /// Lifts the helm's ship off the ground to where it can fly free: over a planet below, the first level above
+    /// all its hills and trees (<see cref="CruisingOffset"/>), or the level above anywhere else.
+    /// </summary>
+    public bool TryTakeOff(EntityUid console, EntityUid? user, out string? refusal)
+    {
+        refusal = null;
+        if (Transform(console).MapUid is not { } map)
+            return false;
+
+        if (!IsLanded(map))
+            return Refuse(console, user, NotLanded, out refusal);
+
+        return TryClimb(console, user, CruisingOffset(map), out refusal);
+    }
+
+    /// <summary>
+    /// Whether a ship on this map is set down on the ground. A planet's ground is the map's own grid, and stock and
+    /// <see cref="SetDown"/> both make a ship static there.
+    /// </summary>
+    public bool IsLanded(EntityUid map)
+    {
+        return HasComp<MapGridComponent>(map);
+    }
+
+    /// <summary>
+    /// How many levels down the ground is from <paramref name="map"/>: the first level below that is a map-grid.
+    /// Null when there is none within <see cref="MaxLandLevels"/>.
+    /// </summary>
+    public int? GroundOffset(EntityUid map)
+    {
+        for (var offset = -1; offset >= -MaxLandLevels; offset--)
+        {
+            if (!_levels.TryMapOffset(map, offset, out var level))
+                return null;
+
+            if (HasComp<MapGridComponent>(level))
+                return offset;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// How many levels a ship on <paramref name="ground"/> rises to take off: past every level a planet below grows
+    /// hills and trees on, so it flies free over all of them, or 1 on ground that is no planet's. Never past the top.
+    /// </summary>
+    public int CruisingOffset(EntityUid ground)
+    {
+        var offset = 1;
+        var planets = EntityQueryEnumerator<CFPlanetBelowComponent>();
+        while (planets.MoveNext(out var planet))
+        {
+            if (planet.SurfaceMap == ground)
+                offset = CFPlanetBelowSystem.GridLevels(planet) + 1;
+        }
+
+        while (offset > 1 && !_levels.TryMapOffset(ground, offset, out _))
+        {
+            offset--;
+        }
+
+        return offset;
+    }
+
+    /// <summary>
+    /// Starts the ship climbing <paramref name="offset"/> levels, up or down. Every level on the way is checked, and
+    /// the ground too when the ship comes to it.
+    /// </summary>
+    private bool TryClimb(EntityUid console, EntityUid? user, int offset, out string? refusal)
+    {
         refusal = null;
         var xform = Transform(console);
+        var up = offset > 0;
 
-        if (xform.GridUid is not { } ship ||
+        if (offset == 0 ||
+            xform.GridUid is not { } ship ||
             !TryComp(ship, out MapGridComponent? grid) ||
             !TryComp(ship, out ShuttleComponent? shuttle) ||
             Jumping(ship) ||
@@ -147,17 +266,15 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         if (HasComp<CFAirshipClimbComponent>(ship))
             return false;
 
-        var offset = up ? 1 : -1;
-
         // This also covers a map that has no levels at all.
-        if (!_levels.TryMapOffset(map, offset, out var target))
+        if (!_levels.TryMapOffset(map, offset, out _))
             return Refuse(console, user, up ? NoneUp : NoneDown, out refusal);
 
         if (IsDocked(ship))
             return Refuse(console, user, Docked, out refusal);
 
-        if (Blocked((ship, grid), target))
-            return Refuse(console, user, up ? BlockedUp : BlockedDown, out refusal);
+        if (ClimbRefusal((ship, grid), map, offset) is { } reason)
+            return Refuse(console, user, reason, out refusal);
 
         Halt(ship);
         shuttle.Enabled = false;
@@ -181,6 +298,61 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString(up ? "cf-airship-level-rising" : "cf-airship-level-sinking"),
             console, Filter.BroadcastGrid(ship), true, PopupType.Medium);
         return true;
+    }
+
+    /// <summary>
+    /// Why the ship, where it floats now on <paramref name="map"/>, cannot climb <paramref name="offset"/> levels:
+    /// the locale id of the reason, or null when it can. Each level on the way must be clear, and a level that is the
+    /// ground (a map-grid) must be a place to land.
+    /// </summary>
+    public string? ClimbRefusal(Entity<MapGridComponent> ship, EntityUid map, int offset)
+    {
+        var step = Math.Sign(offset);
+        for (var at = step; at != offset + step; at += step)
+        {
+            if (!_levels.TryMapOffset(map, at, out var level))
+                return step > 0 ? NoneUp : NoneDown;
+
+            if (Blocked(ship, level))
+                return step > 0 ? BlockedUp : BlockedDown;
+
+            if (step < 0 && IsLanded(level) && GroundRefusal(ship, level) is { } reason)
+                return reason;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Why the ground under the hull, on <paramref name="ground"/>, is no place to set down: no ground under some of
+    /// it (a hole, a way down into a cellar or crypt, or a region not laid yet), or stairs, a slope or a ladder that
+    /// the hull would cover. Walls and the like are <see cref="Blocked"/>'s. Null when it is clear.
+    /// </summary>
+    public string? GroundRefusal(Entity<MapGridComponent> ship, EntityUid ground)
+    {
+        if (!TryComp(ground, out MapGridComponent? groundGrid))
+            return null;
+
+        var matrix = _transform.GetWorldMatrix(ship);
+        var tiles = _maps.GetAllTiles(ship, ship.Comp);
+        while (tiles.MoveNext(out var tile))
+        {
+            var centre = Vector2.Transform(
+                new Vector2(tile!.Value.GridIndices.X + 0.5f, tile.Value.GridIndices.Y + 0.5f) * ship.Comp.TileSize, matrix);
+            var below = _maps.WorldToTile(ground, groundGrid, centre);
+
+            if (_maps.GetTileRef(ground, groundGrid, below).Tile.IsEmpty)
+                return GroundMissing;
+
+            var anchored = _maps.GetAnchoredEntities(ground, groundGrid, below);
+            while (anchored.MoveNext(out var uid))
+            {
+                if (HasComp<CFZLevelHighGroundComponent>(uid) || HasComp<CFLadderComponent>(uid))
+                    return WayDown;
+            }
+        }
+
+        return null;
     }
 
     public override void Update(float frameTime)
@@ -211,11 +383,11 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         if (Jumping(ship) || offset < 0)
             return;
 
-        if (xform.MapUid is not { } map || !_levels.TryMapOffset(map, offset, out var target))
+        if (xform.MapUid is not { } map || !_levels.TryMapOffset(map, offset, out _))
             return;
 
         // Another ship may have come over or under this one while it climbed.
-        if (IsDocked(ship) || Blocked((ship, grid), target))
+        if (IsDocked(ship) || ClimbRefusal((ship, grid), map, offset) != null)
         {
             if (helm is { } at && !TerminatingOrDeleted(at))
             {
@@ -259,6 +431,10 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         {
             _shuttles.Disable(ship);
             _planets.ReserveUnder(ship, map);
+
+            // The planet below the castle grows no more once laid, so the hull crushes what grew there instead.
+            if (HasComp<CFPlanetGroundComponent>(map))
+                _planets.ClearLanding(ship, map, floraOnly: true);
         }
         else
         {
@@ -346,7 +522,8 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
 
         // A planet's ground is the map's own grid, and a ship sinks onto it as it lands after a jump: only what
         // stands on it (a wall, a tree, a rock) is in the way.
-        var ground = HasComp<BiomeComponent>(targetMap) && HasComp<MapGridComponent>(targetMap)
+        var ground = (HasComp<BiomeComponent>(targetMap) || HasComp<CFPlanetGroundComponent>(targetMap)) &&
+                     HasComp<MapGridComponent>(targetMap)
             ? targetMap
             : (EntityUid?) null;
 
@@ -377,6 +554,10 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         var anchored = _maps.GetAnchoredEntities(grid, grid.Comp, tile);
         while (anchored.MoveNext(out var uid))
         {
+            // Trees and rocks of the planet below are crushed as the ship sets down (CFPlanetSystem.ClearLanding).
+            if (HasComp<CFPlanetFloraComponent>(uid))
+                continue;
+
             if (TryComp(uid, out PhysicsComponent? body) && body.CanCollide && body.Hard &&
                 (body.CollisionLayer & (int) CollisionGroup.Impassable) != 0)
             {

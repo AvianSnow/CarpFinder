@@ -11,7 +11,7 @@
   components:
   - type: Sprite
     drawdepth: Mobs
-    sprite: _CP14/Structures/Furniture/bookshelf.rsi
+    sprite: _CF/Structures/Furniture/bookshelf.rsi
     layers:
       - state: base
       - state: book-0

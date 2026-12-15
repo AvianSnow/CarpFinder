@@ -1,0 +1,45 @@
+# Actions monsters have of their own that are neither a Strike nor a ranged attack. A creature with no player uses one
+# as part of a turn (turnAbilities on its tactics, see Turns in .agent/goap.md).
+
+# Bloodcurdling Screech (owlbear, Bestiary): 1 action, an 80-foot emanation, DC 20 Will. The rules make each creature
+# immune for a minute: here the owlbear cannot screech again for a minute. Screeching Advance is left out, since a
+# Stride costs nothing here.
+- type: entity
+  parent: CFActivityInstant
+  id: CFActOwlbearScreech
+  name: Bloodcurdling Screech
+  description: "One action, once a minute. Enemies within 80 feet make a DC 20 Will save. Success: frightened 1. Failure: frightened 2. Critical failure: frightened 3, and fleeing for 6 seconds."
+  components:
+  - type: Action
+    useDelay: 60
+  - type: CFEffectAction
+  - type: CFTrait
+    traits:
+    - Auditory
+    - Emotion
+    - Fear
+    - Mental
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 80
+  - type: CFCheck
+    defense: Will
+    basicSave: false
+    dcSource: Fixed
+    fixedDc: 20
+  - type: CFDegreeEffects
+    success:
+    - !type:CFApplyConditionEffect
+      condition: Frightened
+      value: 1
+    failure:
+    - !type:CFApplyConditionEffect
+      condition: Frightened
+      value: 2
+    criticalFailure:
+    - !type:CFApplyConditionEffect
+      condition: Frightened
+      value: 3
+    - !type:CFApplyConditionEffect
+      condition: Fleeing
+      durationSeconds: 6

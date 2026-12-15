@@ -89,10 +89,10 @@
   components:
   - type: Sprite
     snapCardinals: true
-    sprite: _CP14/Structures/Furniture/Tables/wood.rsi
+    sprite: _CF/Structures/Furniture/Tables/wood.rsi
     state: frame
   - type: Icon
-    sprite: _CP14/Structures/Furniture/Tables/wood.rsi
+    sprite: _CF/Structures/Furniture/Tables/wood.rsi
     state: frame
   - type: Construction
     graph: CFTableWooden
@@ -104,10 +104,10 @@
   components:
   - type: Sprite
     snapCardinals: true
-    sprite: _CP14/Structures/Furniture/Tables/birch.rsi
+    sprite: _CF/Structures/Furniture/Tables/birch.rsi
     state: frame
   - type: Icon
-    sprite: _CP14/Structures/Furniture/Tables/birch.rsi
+    sprite: _CF/Structures/Furniture/Tables/birch.rsi
     state: frame
   - type: Construction
     graph: CFTableWooden
@@ -120,9 +120,9 @@
   description: A simple table made of boards.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/Tables/wood.rsi
+    sprite: _CF/Structures/Furniture/Tables/wood.rsi
   - type: Icon
-    sprite: _CP14/Structures/Furniture/Tables/wood.rsi
+    sprite: _CF/Structures/Furniture/Tables/wood.rsi
     state: full
   - type: Construction
     graph: CFTableWooden
@@ -139,9 +139,9 @@
   id: CFTableWoodenBirch
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/Tables/birch.rsi
+    sprite: _CF/Structures/Furniture/Tables/birch.rsi
   - type: Icon
-    sprite: _CP14/Structures/Furniture/Tables/birch.rsi
+    sprite: _CF/Structures/Furniture/Tables/birch.rsi
     state: full
   - type: Construction
     graph: CFTableWooden
@@ -181,10 +181,10 @@
   components:
   - type: Sprite
     snapCardinals: true
-    sprite: _CP14/Structures/Furniture/Tables/wood.rsi
+    sprite: _CF/Structures/Furniture/Tables/wood.rsi
     state: round
   - type: Icon
-    sprite: _CP14/Structures/Furniture/Tables/wood.rsi
+    sprite: _CF/Structures/Furniture/Tables/wood.rsi
     state: round
   - type: Construction
     graph: CFTableWoodenRound
@@ -198,10 +198,10 @@
   components:
   - type: Sprite
     snapCardinals: true
-    sprite: _CP14/Structures/Furniture/Tables/birch.rsi
+    sprite: _CF/Structures/Furniture/Tables/birch.rsi
     state: round
   - type: Icon
-    sprite: _CP14/Structures/Furniture/Tables/birch.rsi
+    sprite: _CF/Structures/Furniture/Tables/birch.rsi
     state: round
   - type: Construction
     graph: CFTableWoodenBirchRound
@@ -239,9 +239,9 @@
   name: wooden counter
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/Tables/wood_counter.rsi
+    sprite: _CF/Structures/Furniture/Tables/wood_counter.rsi
   - type: Icon
-    sprite: _CP14/Structures/Furniture/Tables/wood_counter.rsi
+    sprite: _CF/Structures/Furniture/Tables/wood_counter.rsi
     state: full
   - type: Construction
     graph: CFTableWooden
@@ -253,9 +253,9 @@
   name: birch counter
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/Tables/birch_counter.rsi
+    sprite: _CF/Structures/Furniture/Tables/birch_counter.rsi
   - type: Icon
-    sprite: _CP14/Structures/Furniture/Tables/birch_counter.rsi
+    sprite: _CF/Structures/Furniture/Tables/birch_counter.rsi
     state: full
   - type: Construction
     graph: CFTableWooden
@@ -272,9 +272,9 @@
   - type: Injurable
     damageContainer: StructuralInorganic
   - type: Sprite
-    sprite: _CP14/Structures/Furniture/Tables/marble.rsi
+    sprite: _CF/Structures/Furniture/Tables/marble.rsi
   - type: Icon
-    sprite: _CP14/Structures/Furniture/Tables/marble.rsi
+    sprite: _CF/Structures/Furniture/Tables/marble.rsi
     state: full
   - type: IconSmooth
     key: state

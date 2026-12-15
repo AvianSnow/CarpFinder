@@ -1,0 +1,12 @@
+<Document>
+# Spellshapes
+A spellshape changes the next spells you cast: Reach Spell adds range, Widen Spell makes an area larger, Amp powers up a psychic's cantrip.
+
+Each spellshape you have is a toggle button on the Spells tab of the deck, left of your Focus Points. Click it to turn it on; it lights up green. While one is on, every spell you cast costs 1 more action, and the spells' buttons show the higher cost. It stays on until you click it again or turn on another. Some spellshapes turn off by themselves after one spell.
+
+<ColorBox OutlineThickness="1" OutlineColor="#8a7a55">
+<Box Margin="6">
+[bold]In Carps & Crypts[/bold], a spellshape is a lasting switch. In the rules it is an action you use before each spell.
+</Box>
+</ColorBox>
+</Document>

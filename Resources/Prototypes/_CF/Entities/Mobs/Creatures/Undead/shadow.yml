@@ -17,7 +17,7 @@
       drawdepth: Mobs
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CE/Mobs/shadow_eater.rsi
+          sprite: _CF/Mobs/shadow_eater.rsi
           state: live
     - type: DamageStateVisuals
       states:

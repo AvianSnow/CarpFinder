@@ -49,6 +49,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
     [Dependency] private CFExperienceSystem _experience = default!;
     [Dependency] private CFCoinSystem _coins = default!;
     [Dependency] private CFPartySystem _party = default!;
+    [Dependency] private CFShopSystem _shop = default!;
 
     /// <summary>The board sprite has paper for 0 to 4 open quests.</summary>
     private const int MaxPaperLevel = 4;
@@ -86,11 +87,13 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         if (Find(ent, args.Id) is not { Taker: not null } entry || !MayWorkOn(args.Actor, entry))
             return;
 
+        Release(ent, entry);
         entry.Taker = null;
         entry.TakerName = null;
         entry.Seeded = false;
         _popup.PopupEntity(Loc.GetString("cf-quest-abandoned", ("quest", QuestName(entry))), ent, args.Actor);
         UpdateUi(ent);
+        Changed();
     }
 
     [SubscribeLocalEvent]
@@ -135,7 +138,19 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         entry.TakerName = Identity.Name(user, EntityManager);
         _popup.PopupEntity(Loc.GetString("cf-quest-taken", ("quest", QuestName(entry))), ent, user);
         Print(ent, user, entry, force: true);
+
+        // What the quest hands over to be carried, such as a parcel to deliver.
+        if (_prototypes.TryIndex(entry.Quest, out var quest))
+        {
+            foreach (var carried in quest.Carry)
+            {
+                // A free hand, else the backpack, else the ground at their feet.
+                _shop.Give(user, SpawnAttachedTo(carried, Transform(user).Coordinates));
+            }
+        }
+
         UpdateUi(ent);
+        Changed();
         return true;
     }
 
@@ -324,8 +339,12 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         {
             foreach (var entry in board.Quests)
             {
-                if (entry.Taker == null || entry.Seeded || !_prototypes.TryIndex(entry.Quest, out var quest))
+                // A quest in an adventure puts its things there instead (PlaceQuests).
+                if (entry.Taker == null || entry.Seeded || !_prototypes.TryIndex(entry.Quest, out var quest)
+                    || quest.Adventure != null)
+                {
                     continue;
+                }
 
                 entry.Seeded = true;
                 Pad(entry, quest);
@@ -382,6 +401,11 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         {
             entry.Slain.Add(0);
         }
+
+        while (entry.Done.Count < quest.Objectives.Count)
+        {
+            entry.Done.Add(0);
+        }
     }
 
     private static bool IsDone(CFQuestPrototype quest, CFQuestEntry entry)
@@ -398,23 +422,57 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
                 return false;
         }
 
+        for (var i = 0; i < quest.Objectives.Count; i++)
+        {
+            if (entry.Done[i] < quest.Objectives[i].Amount)
+                return false;
+        }
+
         return true;
     }
 
+    /// <summary>
+    /// Takes a finished quest off the board, posts another in its place, and pays for it. The board comes first:
+    /// should paying fail, the window still shows the quest gone and the new one posted, rather than the finished quest
+    /// left on the board with every line done.
+    /// </summary>
     private void Complete(Entity<CFQuestBoardComponent> ent, EntityUid user, CFQuestEntry entry, CFQuestPrototype quest)
     {
         if (!ent.Comp.Quests.Remove(entry))
             return;
 
-        _coins.Pay(user, quest.Reward);
-        _experience.AwardQuest(user, quest.Level, quest.Tier);
+        Release(ent, entry);
+        Fill(ent);
+        Changed();
+
+        try
+        {
+            _coins.Pay(user, quest.Reward);
+            _experience.AwardQuest(user, quest.Level, quest.Tier);
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Paying {ToPrettyString(user)} for quest {quest.ID} failed: {e}");
+        }
+
         _audio.PlayPvs(ent.Comp.CompleteSound, ent);
         _popup.PopupEntity(Loc.GetString("cf-quest-complete",
                 ("quest", Loc.GetString(quest.Name)),
                 ("reward", CFCoins.FormatPrice(quest.Reward))),
             ent, user, PopupType.Medium);
 
-        Fill(ent);
+        // Done far from the board, as a kill or an objective is: the one who did it hears too.
+        _popup.PopupEntity(Loc.GetString("cf-quest-complete",
+                ("quest", Loc.GetString(quest.Name)),
+                ("reward", CFCoins.FormatPrice(quest.Reward))),
+            user, user, PopupType.Medium);
+    }
+
+    /// <summary>Tells the airship navigators the taken quests changed.</summary>
+    private void Changed()
+    {
+        var ev = new CFQuestsChangedEvent();
+        RaiseLocalEvent(ref ev);
     }
 
     /// <summary>
@@ -477,6 +535,25 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
                 msg.AddText(Loc.GetString("cf-quest-paper-item", ("amount", kill.Amount), ("item", Loc.GetString(kill.Name))));
                 msg.PushNewline();
             }
+        }
+
+        if (quest.Objectives.Count > 0)
+        {
+            msg.PushNewline();
+            msg.AddMarkupOrThrow($"[bold]{FormattedMessage.EscapeText(Loc.GetString("cf-quest-paper-do"))}[/bold]");
+            msg.PushNewline();
+            foreach (var objective in quest.Objectives)
+            {
+                msg.AddText(Loc.GetString("cf-quest-paper-item", ("amount", objective.Amount), ("item", Loc.GetString(objective.Name))));
+                msg.PushNewline();
+            }
+        }
+
+        if (quest.Adventure is { } where && _prototypes.TryIndex(where, out var adventure))
+        {
+            msg.PushNewline();
+            msg.AddText(Loc.GetString("cf-quest-paper-where", ("adventure", Loc.GetString(adventure.Name))));
+            msg.PushNewline();
         }
 
         msg.PushNewline();
@@ -554,7 +631,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
                 open++;
 
             rows.Add(new CFQuestRow(entry.Id, entry.Quest, GetNetEntity(entry.Taker), entry.TakerName,
-                entry.Delivered.ToArray(), entry.Slain.ToArray()));
+                entry.Delivered.ToArray(), entry.Slain.ToArray(), entry.Done.ToArray()));
         }
 
         // One paper pinned on the board for each quest nobody has taken.

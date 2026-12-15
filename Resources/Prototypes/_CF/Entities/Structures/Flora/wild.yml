@@ -50,7 +50,7 @@
   suffix: Gatherable
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Flora/Wild/blood_flower.rsi
+    sprite: _CF/Structures/Flora/Wild/blood_flower.rsi
     layers:
     - state: world1
       map: ["random"]
@@ -74,7 +74,7 @@
   suffix: Gatherable
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Flora/Wild/blue_amanita.rsi
+    sprite: _CF/Structures/Flora/Wild/blue_amanita.rsi
     layers:
     - state: world1
       map: ["random"]
@@ -100,7 +100,7 @@
   suffix: Gatherable
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Flora/Wild/chromium_slime.rsi
+    sprite: _CF/Structures/Flora/Wild/chromium_slime.rsi
     layers:
     - state: world1
       map: ["random"]
@@ -124,7 +124,7 @@
   suffix: Gatherable
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Flora/Wild/yellow_dayflin.rsi
+    sprite: _CF/Structures/Flora/Wild/yellow_dayflin.rsi
     layers:
     - state: world1
       map: ["random"]
@@ -150,7 +150,7 @@
   suffix: Gatherable
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Flora/Wild/agaric.rsi
+    sprite: _CF/Structures/Flora/Wild/agaric.rsi
     layers:
     - state: world1
       map: ["random"]
@@ -177,7 +177,7 @@
   suffix: Gatherable
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Flora/Wild/lumishroom.rsi
+    sprite: _CF/Structures/Flora/Wild/lumishroom.rsi
     layers:
     - state: world1
       map: ["random"]
@@ -207,7 +207,7 @@
   suffix: Gatherable
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Flora/Wild/silver_needle.rsi
+    sprite: _CF/Structures/Flora/Wild/silver_needle.rsi
     layers:
     - state: world1
       map: ["random"]
@@ -231,7 +231,7 @@
   suffix: Gatherable
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Flora/Wild/wild_sage.rsi
+    sprite: _CF/Structures/Flora/Wild/wild_sage.rsi
     layers:
     - state: world1
       map: ["random"]
@@ -255,7 +255,7 @@
   suffix: Gatherable
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Flora/water_lilies.rsi
+    sprite: _CF/Structures/Flora/water_lilies.rsi
     layers:
     - state: big_flower1
       map: ["random"]

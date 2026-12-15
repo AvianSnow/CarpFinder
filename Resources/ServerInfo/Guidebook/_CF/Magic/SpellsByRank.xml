@@ -1,0 +1,16 @@
+<Document>
+# Spells by rank
+Every spell in the game, by rank. Each card shows the traditions that can cast it. Rituals and focus spells are not listed here.
+
+## Cantrips
+<CFGuideSpellList Rank="0"/>
+
+## Rank 1
+<CFGuideSpellList Rank="1"/>
+
+## Rank 2
+<CFGuideSpellList Rank="2"/>
+
+## Rank 3
+<CFGuideSpellList Rank="3"/>
+</Document>

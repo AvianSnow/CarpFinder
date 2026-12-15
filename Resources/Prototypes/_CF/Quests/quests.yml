@@ -4,10 +4,12 @@
 # for that tier (minor 10, moderate 30, major 80) scaled by the quest's level against the party's, and shared by the
 # party's size (CFExperienceAwards.QuestXp, CFExperienceSystem.AwardQuest).
 #
-# Fetch quests only ask for stock SS14 toys and plushies, never anything the merchant sells, a loadout gives or a bench
-# crafts, so nothing can be bought and handed straight back in (CFQuestBoardTest checks). Taking one puts the toy in
-# the treasure crate of the next site an airship generates (CFQuestBoardSystem.TakeSeeds). Each still pays more than
-# the toy is worth.
+# Fetch quests only ask for stock SS14 toys and plushies, or relics only a quest makes (CFQuestOnly), never anything the
+# merchant sells, a loadout gives or a bench crafts, so nothing can be bought and handed straight back in
+# (CFQuestBoardTest checks). A quest with an adventure puts its toy in a crate there when its taker's company sets course
+# for it (CFQuestBoardSystem.PlaceQuests), and again on every voyage until it is handed in. One with no adventure puts
+# it in the treasure crate of the next site any airship generates (TakeSeeds). Each still pays more than the toy is
+# worth. The quests of every other kind are in quests_adventure.yml.
 #
 # Kill quests count the creatures the taker's company slays (children of the listed prototypes count too), and pay
 # on the last kill, wherever it happens.
@@ -21,6 +23,8 @@
   level: 1
   tier: Minor
   reward: 150
+  kind: Fetch
+  adventure: OvergrownHollow
   items:
     - name: cf-quest-item-lizard-plush
       entities: [PlushieLizard]
@@ -32,6 +36,8 @@
   level: 1
   tier: Minor
   reward: 120
+  kind: Fetch
+  adventure: GoblinCellars
   items:
     - name: cf-quest-item-rubber-duck
       entities: [ToyRubberDuck]
@@ -43,6 +49,8 @@
   level: 1
   tier: Minor
   reward: 150
+  kind: Fetch
+  adventure: Wolfwood
   items:
     - name: cf-quest-item-moth-plush
       entities: [PlushieMoth]
@@ -54,6 +62,8 @@
   level: 2
   tier: Minor
   reward: 200
+  kind: Fetch
+  adventure: MeadowWarren
   items:
     - name: cf-quest-item-bee-plush
       entities: [PlushieBee]
@@ -65,6 +75,8 @@
   level: 2
   tier: Moderate
   reward: 300
+  kind: Fetch
+  adventure: BarrowOfTheNameless
   items:
     - name: cf-quest-item-shark-plush
       entities: [PlushieSharkBlue]
@@ -76,6 +88,8 @@
   level: 3
   tier: Moderate
   reward: 400
+  kind: Fetch
+  adventure: FrostbittenDen
   items:
     - name: cf-quest-item-snake-plush
       entities: [PlushieSnake]
@@ -87,6 +101,8 @@
   level: 3
   tier: Moderate
   reward: 400
+  kind: Fetch
+  adventure: SnowboundVillage
   items:
     - name: cf-quest-item-penguin-plush
       entities: [PlushiePenguin]
@@ -98,6 +114,8 @@
   level: 4
   tier: Moderate
   reward: 600
+  kind: Fetch
+  adventure: IceboundCaverns
   items:
     - name: cf-quest-item-carp-plush
       entities: [PlushieCarp]
@@ -123,6 +141,7 @@
   level: 2
   tier: Moderate
   reward: 400
+  kind: Kill
   kills:
     - name: cf-quest-kill-skeletons
       amount: 3
@@ -135,6 +154,7 @@
   level: 1
   tier: Moderate
   reward: 250
+  kind: Kill
   kills:
     - name: cf-quest-kill-wolves
       amount: 4
@@ -147,6 +167,7 @@
   level: 1
   tier: Moderate
   reward: 250
+  kind: Kill
   kills:
     - name: cf-quest-kill-zombies
       amount: 5
@@ -159,6 +180,7 @@
   level: 1
   tier: Moderate
   reward: 250
+  kind: Kill
   kills:
     - name: cf-quest-kill-kobolds
       amount: 4

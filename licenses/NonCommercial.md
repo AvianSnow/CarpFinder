@@ -1,0 +1,311 @@
+# Non-commercial assets
+
+Carps & Crypts is a free, non-commercial game. The files below are under licences that allow only non-commercial use. They may be shared and changed with credit to their authors, but never sold or used to make money. Anyone who wants to use this project commercially must remove or replace them first. This file is written by `.agent/port-scripts/nc_assets.py`.
+
+## [CC-BY-NC-3.0](https://creativecommons.org/licenses/by-nc/3.0/)
+
+- `Resources/Audio/Items/Artifact/artifact-activation-fail1.ogg`: Created by GabrieleKkj, split and converted by fildrance
+- `Resources/Audio/Items/candle_blowing.ogg`: Created by Bee09, converted to OGG, cropped and converted to mono by TheShuEd
+- `Resources/Audio/Items/pill.ogg`: Combined from '437480__ruanza__swallowing.wav' by user RuanZA and part from '330657__diniunicorn__popping-pills.wav' by user diniunicorn. Sources are https://freesound.org/people/RuanZA/sounds/437480/ and https://freesound.org/people/diniunicorn/sounds/330657/ respectively
+- `Resources/Audio/Voice/Human/cry_female_1.ogg`: Taken from https://freesound.org/. Convert from WAV to OGG, is divided into several parts.
+- `Resources/Audio/Voice/Human/cry_female_2.ogg`: Taken from https://freesound.org/. Convert from WAV to OGG, is divided into several parts.
+- `Resources/Audio/_CP14/Ambience/Antag/vampire.ogg`: by SergeQuadrado of Freesound.org.
+- `Resources/Audio/_CP14/Animals/fairy1.ogg`: By BristolStories offreesound.org. Cropped and mixed from stereo to mono
+- `Resources/Audio/_CP14/Animals/fairy2.ogg`: By BristolStories offreesound.org. Cropped and mixed from stereo to mono
+- `Resources/Audio/_CP14/Animals/fairy3.ogg`: By BristolStories offreesound.org. Cropped and mixed from stereo to mono
+- `Resources/Audio/_CP14/Animals/fairy4.ogg`: By BristolStories offreesound.org. Cropped and mixed from stereo to mono
+- `Resources/Audio/_CP14/Animals/fairy5.ogg`: By BristolStories offreesound.org. Cropped and mixed from stereo to mono
+- `Resources/Audio/_CP14/Animals/fairy_cry.ogg`: By BristolStories offreesound.org. Cropped and mixed from stereo to mono.
+- `Resources/Audio/_CP14/Misc/doom-bell-short.ogg`: Created by Ev-Dawg
+- `Resources/Textures/Clothing/Shoes/Misc/snakeskin.rsi`: Made by Nimfar11 (GitHub) for Space Station 14
+- `Resources/Textures/Structures/Furniture/Memorials/generic_memorial.rsi`: Taken from tgmc at commit https://github.com/tgstation/TerraGov-Marine-Corps/commit/72ad433b2bf198366037852d44b4e8b9fbd5abab
+- `Resources/Textures/_Starlight/LobbyScreens/ivan.webp`: ramblinger. Taken from funky-station (Resources/Textures/LobbyScreens/ivan.webp)
+- `Resources/Textures/_TP/Clothing/Shoes/Boots/TP14darkperformer.rsi`: This sprite features an adaptation of Kasane Teto, ©Crypton Future Media, Inc. 2007, licensed under a CC BY-NC: https://creativecommons.org/licenses/by-nc/3.0/ OG sprites by Middleson5, slightly edited by IamSidzilla
+- `Resources/Textures/_TP/Clothing/Uniforms/Jumpskirt/TP14darkperformer.rsi`: This sprite features an adaptation of Kasane Teto, © Crypton Future Media, Inc. 2007, licensed under a CC BY-NC: https://creativecommons.org/licenses/by-nc/3.0/ OG sprites by Middleson5, slightly edited by IamSidzilla
+
+## [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+
+- `Resources/Audio/Effects/Diseases/monkey1.ogg`: "Howler Monkey - Single, Close, Costa Rica" by TRAVELcandies of Freesound.org
+- `Resources/Audio/Effects/Footsteps/blood1.ogg`: Created by Robinhood76 on freesound.org, modified by EmoGarbage404 (github), background noise removed by Prole0 (Github)
+- `Resources/Audio/Effects/Footsteps/blood2.ogg`: Created by Robinhood76 on freesound.org, modified by EmoGarbage404 (github), background noise removed by Prole0 (Github)
+- `Resources/Audio/Effects/Footsteps/blood3.ogg`: Created by Robinhood76 on freesound.org, modified by EmoGarbage404 (github), background noise removed by Prole0 (Github)
+- `Resources/Audio/Effects/Footsteps/blood4.ogg`: Created by Robinhood76 on freesound.org, modified by EmoGarbage404 (github), background noise removed by Prole0 (Github)
+- `Resources/Audio/Effects/Footsteps/blood5.ogg`: Created by Robinhood76 on freesound.org, modified by EmoGarbage404 (github), background noise removed by Prole0 (Github)
+- `Resources/Audio/Effects/Footsteps/puddle1.ogg`: Created by Robinhood76 on freesound.org, modified by EmoGarbage404 (github)
+- `Resources/Audio/Effects/Footsteps/puddle2.ogg`: Created by Robinhood76 on freesound.org, modified by EmoGarbage404 (github)
+- `Resources/Audio/Effects/Footsteps/puddle3.ogg`: Created by Robinhood76 on freesound.org, modified by EmoGarbage404 (github)
+- `Resources/Audio/Effects/Footsteps/puddle4.ogg`: Created by Robinhood76 on freesound.org, modified by EmoGarbage404 (github)
+- `Resources/Audio/Effects/Footsteps/puddle5.ogg`: Created by Robinhood76 on freesound.org, modified by EmoGarbage404 (github)
+- `Resources/Audio/Effects/metal_break1.ogg`: Created by and released in a sound pack by PNMCarrieRailfan on Freesound.org. Cut, edited and exported to mono .ogg by mirrorcult (github)
+- `Resources/Audio/Effects/metal_break1.ogg`: Created by and released in a sound pack by PNMCarrieRailfan on Freesound.org. Cut, edited and exported to mono .ogg by mirrorcult (github)
+- `Resources/Audio/Effects/metal_break1.ogg`: Created by and released in a sound pack by PNMCarrieRailfan on Freesound.org. Cut, edited and exported to mono .ogg by mirrorcult (github)
+- `Resources/Audio/Effects/metal_break1.ogg`: Created by and released in a sound pack by PNMCarrieRailfan on Freesound.org. Cut, edited and exported to mono .ogg by mirrorcult (github)
+- `Resources/Audio/Effects/metal_break5.ogg`: Created by and released in a sound pack by PNMCarrieRailfan on Freesound.org. Cut, edited and exported to mono .ogg by mirrorcult (github)
+- `Resources/Audio/Effects/metal_crunch.ogg`: Created by PNMCarrieRailfan on Freesound.org. Edited and exported to .ogg by EmoGarbage404 (github)
+- `Resources/Audio/Effects/metal_glass_break1.ogg`: Created by and released in a sound pack by PNMCarrieRailfan on Freesound.org. Cut, edited and exported to mono .ogg by mirrorcult (github)
+- `Resources/Audio/Effects/metal_glass_break2.ogg`: Created by and released in a sound pack by PNMCarrieRailfan on Freesound.org. Cut, edited and exported to mono .ogg by mirrorcult (github)
+- `Resources/Audio/Effects/metal_slam5.ogg`: Created by and released in a sound pack by PNMCarrieRailfan on Freesound.org. Cut, edited and exported to mono .ogg by mirrorcult (github)
+- `Resources/Audio/Effects/tesla.ogg`: Taken from bzakirasantjago via freesound.org and mixed from stereo to mono.
+- `Resources/Audio/Items/flask_close1.ogg`: Original sound by QEDionium on freesound.org. Coverted to ogg and edited by Prole0 (GitHub)
+- `Resources/Audio/Items/soda_shake.ogg`: User mcmast on freesound.org. Converted and edited by Tayrtahn
+- `Resources/Audio/Machines/circuitprinter.ogg`: 170048@virtualwindow.co.za on freesound.org
+- `Resources/Audio/Machines/custom_deny.ogg`: From eris/bay at commit 35bbad6764b14e15c03a816e3e89aa1751660ba9
+- `Resources/Audio/Misc/thief_greeting.ogg`: Taken from SergeQuadrado via freesound.org, edit and mono by TheShuEd
+- `Resources/Audio/Voice/Human/cry_female_3.ogg`: Taken from https://freesound.org/. Convert from WAV to OGG, is divided into several parts.
+- `Resources/Audio/Voice/Human/cry_female_4.ogg`: Taken from https://freesound.org/. Convert from WAV to OGG, is divided into several parts.
+- `Resources/Audio/Weapons/Guns/MagIn/tile_load.ogg`: Created by LloydEvans09
+- `Resources/Audio/Weapons/Guns/Misc/arrow_nock.ogg`: Created by LiamG_SFX, converted to ogg by mirrorcult
+- `Resources/Audio/_CP14/Ambience/Lightning/lightning_far1.ogg`: by GregorQuendel of Freesound.org.
+- `Resources/Audio/_CP14/Ambience/Loops/winds.ogg`: by jgrzinich of Freesound.org.
+- `Resources/Audio/_CP14/Effects/Lurker/ritual2.ogg`: from Freesound by Calamity.chr
+- `Resources/Audio/_CP14/Effects/coin_impact1.ogg`: Created by Timbre on Freesound.org
+- `Resources/Audio/_CP14/Effects/coin_impact2.ogg`: Created by Timbre on Freesound.org
+- `Resources/Audio/_CP14/Effects/coin_impact3.ogg`: Created by Timbre on Freesound.org
+- `Resources/Audio/_CP14/Effects/coin_impact4.ogg`: Created by Timbre on Freesound.org
+- `Resources/Audio/_CP14/Misc/scary-bell-short.ogg`: Created by WesleyExtremeGamer
+- `Resources/Textures/Clothing/Head/Misc/virtual-chimera-wig.rsi`: Kasane Teto © Sen / Oyamano Mayo / TWINDRILL. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Head/Misc/virtual-fan-wig.rsi`: Akita Neru © Smith Hioka / Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Head/Misc/virtual-foreigner-wig.rsi`: Megurine Luka © Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Head/Misc/virtual-ice-wig.rsi`: KAITO © Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Head/Misc/virtual-singer-wig.rsi`: Hatsune Miku © Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Neck/Scarfs/virtual_ice.rsi`: KAITO © Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/OuterClothing/Coats/virtual_ice.rsi`: KAITO © Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Shoes/Boots/virtual_chimera.rsi`: Kasane Teto © Sen / Oyamano Mayo / TWINDRILL. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Shoes/Boots/virtual_fan.rsi`: Akita Neru © Smith Hioka / Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Shoes/Boots/virtual_foreigner.rsi`: Megurine Luka © Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Shoes/Boots/virtual_ice.rsi`: KAITO © Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Shoes/Boots/virtual_singer.rsi`: Hatsune Miku © Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Uniforms/Jumpskirts/Service/virtual_chimera.rsi`: Kasane Teto © Sen / Oyamano Mayo / TWINDRILL. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Uniforms/Jumpskirts/Service/virtual_fan.rsi`: Akita Neru © Smith Hioka / Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Uniforms/Jumpskirts/Service/virtual_foreigner.rsi`: Megurine Luka © Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Uniforms/Jumpskirts/Service/virtual_singer.rsi`: Hatsune Miku © Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Clothing/Uniforms/Jumpsuits/Service/virtual_ice.rsi`: KAITO © Crypton Future Media, Inc. Sprites © matriotic (Discord)
+- `Resources/Textures/Objects/Weapons/Guns/Projectiles/nanite_crystal.rsi`: Sprites by YoungThugSS14 (github)
+- `Resources/Textures/Objects/Weapons/Guns/Projectiles/xeno_toxic.rsi`: https://github.com/tgstation/TerraGov-Marine-Corps/blob/f90afeb849db243c8613dbc4defd040aff689b72/icons/obj/items/projectiles.dmi
+- `Resources/Textures/Objects/Weapons/Guns/Projectiles/xenoborg_guided_missile.rsi`: Made by Samuka-C (github)
+- `Resources/Textures/Objects/Weapons/Guns/Shotguns/sawn_inhands_64x.rsi`: Taken from https://github.com/tgstation/tgstation/ at commit fb2d71495bfe81446159ef528534193d09dd8d34, sawn-inhand states modified from db-inhand by Flareguy
+- `Resources/Textures/Objects/Weapons/Guns/Turrets/xenoturret.rsi`: https://github.com/tgstation/TerraGov-Marine-Corps/blob/f90afeb849db243c8613dbc4defd040aff689b72/icons/Xeno/acidturret.dmi
+- `Resources/Textures/_Starlight/Admeme/ETO/weapons/g36/g36hands.rsi`: State based copyright
+- `Resources/Textures/_Starlight/Admeme/ETO/weapons/m77b1/m77.rsi`: State based copyright
+- `Resources/Textures/_Starlight/Admeme/ETO/weapons/m77b1/m77hands.rsi`: made by The Purple Screen
+- `Resources/Textures/_Starlight/Admeme/ETO/weapons/saiga/saiga.rsi`: State based copyright
+- `Resources/Textures/_Starlight/Admeme/ETO/weapons/saiga/saigainhand.rsi`: State based copyright
+- `Resources/Textures/_Starlight/Interface/Alerts/blood_counter.rsi`: SUNRISE
+- `Resources/Textures/_Starlight/Objects/Weapons/Guns/Rifles/m-52_wielded_x64.rsi`: Made by JustAdler for https://github.com/ss14Starlight/space-station-14
+- `Resources/Textures/_Starlight/Objects/Weapons/Guns/Shotguns/cshotgun.rsi`: Made by JustAdler for https://github.com/ss14Starlight/space-station-14
+- `Resources/Textures/_Starlight/Objects/Weapons/Guns/Shotguns/cshotgun_inhands_64x.rsi`: Made by JustAdler for https://github.com/ss14Starlight/space-station-14
+- `Resources/Textures/_Starlight/Objects/Weapons/Guns/Shotguns/cycler.rsi`: Taken from https://github.com/tgstation/tgstation/ at commit fb2d71495bfe81446159ef528534193d09dd8d34, bolt-open modified from icon.png by Flareguy
+- `Resources/Textures/_Starlight/Objects/Weapons/Guns/Shotguns/forged_shotgun_inhands_64x.rsi`: Taken from https://github.com/tgstation/tgstation/ at commit fb2d71495bfe81446159ef528534193d09dd8d34, wield sprites by RiceMar1244, modifed into 'Forged' sprite by Killer Tamashi
+- `Resources/Textures/_Starlight/Objects/Weapons/Guns/Shotguns/riot.rsi`: Taken from https://github.com/tgstation/tgstation/ at commit fb2d71495bfe81446159ef528534193d09dd8d34, bolt-open modified from icon.png by Flareguy, Resprited for starlight by Romero
+- `Resources/Textures/_Starlight/Objects/Weapons/Guns/Shotguns/riot_inhands_64x.rsi`: Taken from https://github.com/tgstation/tgstation/ at commit fb2d71495bfe81446159ef528534193d09dd8d34, wield sprites by RiceMar1244, Resprited for starlight by Romero
+- `Resources/Textures/_Starlight/Objects/Weapons/Guns/Shotguns/riot_sawn.rsi`: Taken from https://github.com/tgstation/tgstation/ at commit fb2d71495bfe81446159ef528534193d09dd8d34, sprites edited from db_shotgun.rsi by Flareguy
+- `Resources/Textures/_Starlight/Objects/Weapons/Guns/Shotguns/riot_sawn_inhands_64x.rsi`: Made by JustAdler for https://github.com/ss14Starlight/space-station-14
+
+## [CC-BY-NC-SA-3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)
+
+- `Resources/Audio/Ambience/Antag/pirate_start.ogg`: Made by @MIXnikita#1474 (Discord) for SS14
+- `Resources/Audio/Ambience/Antag/zombie_start.ogg`: Made by @MIXnikita#1474 (Discord) for SS14
+- `Resources/Audio/Animals/monkey_scream.ogg`: Taken from goonstation
+- `Resources/Audio/Effects/Footsteps/sound_mecha_powerloader_step.ogg`: Taken from tgstation
+- `Resources/Audio/Effects/box_deploy.ogg`: box_deploy.ogg by Citadel Station 13
+- `Resources/Audio/Effects/chime.ogg`: chime.ogg by Citadel Station 13
+- `Resources/Audio/Effects/pill_insert.ogg`: Amateur foley and audio editing by Bright0.
+- `Resources/Audio/Effects/pill_remove.ogg`: Amateur foley and audio editing by Bright0.
+- `Resources/Audio/Effects/sadtrombone.ogg`: sadtrombone.ogg by Citadel Station 13
+- `Resources/Audio/Effects/tesla_collapse.ogg`: Taken from DragishaRambo21 via freesound.org and mixed from stereo to mono.
+- `Resources/Audio/Jukebox/sector11.ogg`: -Sector11 by MashedByMachines. Converted to mono OGG.
+- `Resources/Audio/Jukebox/title3.ogg`: Title3 by Cuboos. It is a remix of the song 'Tintin on the Moon'. Converted to mono OGG.
+- `Resources/Audio/Lobby/Spac_Stac.ogg`: Spac Stac by Hayabusa. Converted from MP3 to OGG.
+- `Resources/Audio/Lobby/absconditus.ogg`: Absconditus by ZhayTee. Converted from MP3 to OGG.
+- `Resources/Audio/Lobby/atomicamnesiammx.ogg`: Atomic Amnesia MMX by Philip Dyer. Converted from MP3 to OGG.
+- `Resources/Audio/Lobby/comet_haley.ogg`: Comet Haley by Stellardrone. Converted from MP3 to OGG.
+- `Resources/Audio/Lobby/every_light_is_blinking_at_once.ogg`: every light is blinking at once by Sunbeamstress/Lauren Loveless.
+- `Resources/Audio/Lobby/lasers_rip_apart_the_bulkhead.ogg`: lasers rip apart the bulkhead by Sunbeamstress/Lauren Loveless.
+- `Resources/Audio/Lobby/pwmur.ogg`: phoron will make us rich by Sunbeamstress/Lauren Loveless.
+- `Resources/Audio/Lobby/singuloose.ogg`: Singuloose by Janis Schiedková. Converted from MP3 to OGG.
+- `Resources/Audio/Lobby/thunderdome.ogg`: -Sector11 by MashedByMachines. Converted from MP3 to OGG.
+- `Resources/Audio/Lobby/title3.ogg`: Title3 by Cuboos. It is a remix of the song 'Tintin on the Moon'. Converted from MP3 to OGG.
+- `Resources/Audio/Mecha/mechmove03.ogg`: Taken from TG station.
+- `Resources/Audio/Mecha/sound_mecha_hydraulic.ogg`: Taken from TG station.
+- `Resources/Audio/Mecha/sound_mecha_powerloader_step.ogg`: Taken from TG station.
+- `Resources/Audio/Voice/Talk/lizard.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/lizard_ask.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/lizard_exclaim.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/slime.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/slime_ask.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/slime_exclaim.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_1.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_1_ask.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_1_exclaim.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_2.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_2_ask.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_2_exclaim.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_3.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_3_ask.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_3_exclaim.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_4.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_4_ask.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/speak_4_exclaim.ogg`: Goonstation, Modified by Whisper
+- `Resources/Audio/Voice/Talk/vulp.ogg, vulp_ask.ogg, vulp_exclaim.ogg`: pug.ogg (Renamed to vulp.ogg), pug_ask.ogg (Renamed to vulp_ask.ogg, pug_exclaim.ogg (Renamed to vulp_exclaim.ogg) all taken from: https://github.com/goonstation/goonstation/commit/da7c8965c4552ca53af367e6c83a83da2affe790
+- `Resources/Audio/Voice/Vulpkanin/dog_growl4.ogg`: Original sound taken from Paradise Station. Renamed to dog_growl4.ogg
+- `Resources/Audio/Voice/Vulpkanin/dog_growl5.ogg`: Original sound taken from Paradise Station. Renamed to dog_growl5.ogg
+- `Resources/Audio/Voice/Vulpkanin/dog_growl6.ogg`: Original sound taken from Paradise Station. Renamed to dog_growl6.ogg
+- `Resources/Audio/Voice/Vulpkanin/howl.ogg`: Original sound taken from Goonstation. Renamed to howl.ogg
+- `Resources/Audio/Voice/Zombie/zombie-1.ogg`: Zombie 1 by Under7dude. Converted from MP3 to OGG.
+- `Resources/Audio/Voice/Zombie/zombie-2.ogg`: Zombie gargles by Breviceps. Converted from MP3 to OGG.
+- `Resources/Audio/Voice/Zombie/zombie-3.ogg`: Zombie Snarl by gneube. Converted from MP3 to OGG.
+- `Resources/Audio/Weapons/Guns/Misc/selector.ogg`: Taken from tgstation
+- `Resources/Audio/Weapons/Xeno/alien_spitacid.ogg`: Taken from tgstation
+- `Resources/Textures/Clothing/Eyes/Glasses/noir.rsi`: taken from goonstation at commit https://github.com/goonstation/goonstation/commit/9affe47cd1b192f6d1900a64a5b5a07a54251e37
+- `Resources/Textures/Clothing/Head/Soft/bizarresoft.rsi`: Taken from Civ13 from https://github.com/Civ13/Civ13/pull/804, originally ported by Odisurin (GitHub)
+- `Resources/Textures/Clothing/Uniforms/Jumpsuits/Color/rainbow.rsi`: Taken from goonstation at commit https://github.com/goonstation/goonstation/commit/4059e4be90832b02b1228b1bee3db342094e4f1e. In hand sprite scaled down by potato1234_x, monkey made by brainfood1183 (github) for ss14
+- `Resources/Textures/Decals/Overlays/greyscale.rsi`: mirrorcult, texturized by aexxie, slat overlays made by SeaWyrm
+- `Resources/Textures/Interface/Default`: Taken from https://github.com/goonstation/goonstation at commit e77d85d9c1d93aa32da7702737ceeac2b56738ac, slightly modified by PixelTK, ID slots made by YoungThugSS14
+- `Resources/Textures/LobbyScreens/behonker.webp`: InCrah on twitter / @in_crah
+- `Resources/Textures/LobbyScreens/blueprint.webp`: data_redacted on discord
+- `Resources/Textures/LobbyScreens/doomed.webp`: brainfood1183 github
+- `Resources/Textures/LobbyScreens/pharmacy.webp`: Solbusaur#4343 (220208697429852160) on discord
+- `Resources/Textures/LobbyScreens/reclaimer-nuke.webp`: GetOutMarutak,aka.Snicket on Discord/github/Cara/Ko-fi
+- `Resources/Textures/LobbyScreens/robotics.webp`: Veritius#2351 (257233913951289344) on discord / @Veritius on GitHub
+- `Resources/Textures/LobbyScreens/ssxiv.webp`: Abyssal#4842 on discord / @aby_doodles on Twitter
+- `Resources/Textures/LobbyScreens/supermatter.webp`: Veritius#2351 (257233913951289344) on discord / @Veritius on GitHub
+- `Resources/Textures/LobbyScreens/susstation.webp`: Alekshhh github
+- `Resources/Textures/LobbyScreens/warden.webp`: Solbusaur#4343 (220208697429852160) on discord
+- `Resources/Textures/Mobs/Animals/possum_old.rsi`: Taken from goonstation https://github.com/goonstation/goonstation/commit/c98666f47a90d106c7a154cedffc747b3769e933
+- `Resources/Textures/Mobs/Animals/raccoon.rsi`: https://github.com/goonstation/goonstation/commit/c98666f47a90d106c7a154cedffc747b3769e933
+- `Resources/Textures/Mobs/Animals/scurret/scurret.rsi`: Original sprite by Very-Soft (https://github.com/Very-Soft), edits by Hannah 'FairlySadPanda' Dawson. Displacement maps by Hannah 'FairlySadPanda' Dawson. Original creature concept by VIDEOCULT, and used with kind permission.
+- `Resources/Textures/Mobs/Pets/ferret.rsi`: https://github.com/goonstation/goonstation/commit/c98666f47a90d106c7a154cedffc747b3769e933
+- `Resources/Textures/Objects/Consumable/Drinks/alienbrainhemorrhage.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Consumable/Drinks/bronx.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Consumable/Drinks/crushdepth.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Consumable/Drinks/dark&stormy.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Consumable/Drinks/electricshark.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Consumable/Drinks/jackrose.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Consumable/Drinks/junglebird.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Consumable/Drinks/kalimotxo.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Consumable/Drinks/monkeybusiness.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Consumable/Drinks/radler.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Consumable/Drinks/tortuga.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Consumable/Drinks/vampiro.rsi`: Made by SharkSnake98 on Github
+- `Resources/Textures/Objects/Economy/cash.rsi`: Modified by EmoGarbage404 and taken from https://github.com/goonstation/goonstation at commit b951a2c12d967af1295a3e6d33a861e7e1f21299. cash_5k/10k/25k/50k/1M modified by whatston3, cash_100000 modified by Unkn0wnGh0st333.
+- `Resources/Textures/Objects/Fun/Balls/tennisball.rsi`: Created by IproduceWidgets (github)
+- `Resources/Textures/Objects/Fun/Foam/foam_grenade.rsi`: Taken from goonstation at https://github.com/goonstation/goonstation/pull/13630. Inhands by TiniestShark (github)
+- `Resources/Textures/Objects/Fun/Plushies/vulp.rsi`: Sprite by Princess Cheeseballs (github)
+- `Resources/Textures/Objects/Fun/rubber_hammer.rsi`: https://github.com/goonstation/goonstation/commit/be4f220b65aa315165b5f3c2c24eeb5674caf03b#diff-a67180777ae47f2c84f3ebf93c61442bbe34aebcad5b7cbd76feb78f177bcee1
+- `Resources/Textures/Objects/Misc/buffering.rsi`: Created by github user @moonheart08
+- `Resources/Textures/Objects/Misc/chopstick.rsi`: Taken from goonstation at https://github.com/goonstation/goonstation/pull/1179
+- `Resources/Textures/Objects/Misc/killsign.rsi`: Created by github user @moonheart08 | bald, cat, dog, furry, it, nerd, peak, raider, stinky and icon-hidden states edited by ScarKy0(Github)
+- `Resources/Textures/Objects/Power/powersink.rsi`: Drawn by Ubaser. inhands by mubururu_ (github)
+- `Resources/Textures/Objects/Specific/Xenoarchaeology/artifact_fragments.rsi`: Taken from goonstation at commit https://github.com/goonstation/goonstation/commit/8c9738746d1222a80dddff25af1bceda58bbccac and created by Flaborized.
+- `Resources/Textures/Objects/Specific/Xenoarchaeology/item_artifacts.rsi`: Taken from goonstation at commit https://github.com/goonstation/goonstation/commit/8c9738746d1222a80dddff25af1bceda58bbccac and created by Flaborized. ano11/ano11_on created by brainfood#7460. Inhands created by brainfood#7460 and modified by EmoGarbage404 (github)
+- `Resources/Textures/Objects/Specific/Xenoarchaeology/xeno_artifacts.rsi`: Taken from goonstation at commit https://github.com/goonstation/goonstation/commit/8c9738746d1222a80dddff25af1bceda58bbccac and created by Flaborized.
+- `Resources/Textures/Objects/Tools/omnitool.rsi`: Taken from https://github.com/goonstation/goonstation at commit 68aa9d134c07ed345755ff4cc0e11eae531f624e
+- `Resources/Textures/Objects/Weapons/Guns/Battery/energy_magnum.rsi`: Created by BoskiYourk (GitHub), edited by spanky-spanky (GitHub)
+- `Resources/Textures/Objects/Weapons/Guns/Projectiles/projectiles_magnum.rsi`: Created by BoskiYourk (GitHub)
+- `Resources/Textures/Objects/Weapons/Melee/baseball_bat.rsi`: Taken from goonstation and modified by Swept at commit https://github.com/goonstation/goonstation/pull/3555/commits/b24eb6260647c0fcfe858268a26b6160bc50017a, wielded version by Easypoll, vertical icon sprite by TiniestShark
+- `Resources/Textures/Objects/Weapons/Melee/chainsaw.rsi`: Made by Jesse for ss14
+- `Resources/Textures/Objects/Weapons/Melee/fireaxe.rsi`: Taken and modified by Taral from goonstation at commit https://github.com/goonstation/goonstation/pull/2816/commits/b99c5dff45a6527bbf698bc00f7d24b8ca75a806
+- `Resources/Textures/Objects/Weapons/Melee/fireaxeflaming.rsi`: Taken and modified by Taral from goonstation at commit https://github.com/goonstation/goonstation/pull/2816/commits/b99c5dff45a6527bbf698bc00f7d24b8ca75a806 and then further modified by EmoGarbage404
+- `Resources/Textures/Objects/Weapons/Melee/incomplete_bat.rsi`: Taken from goonstation and modified by Swept at commit https://github.com/goonstation/goonstation/pull/3555/commits/b24eb6260647c0fcfe858268a26b6160bc50017a, modified into incomplete version by Vermidia, in-hands by SeamLesss (GitHub), vertical icon sprite by TiniestShark
+- `Resources/Textures/Parallaxes/Asteroids.png`: taken from tgstation on https://github.com/tgstation/tgstation/commit/3df5d3b42bfb6b3b5adba1067ab41f83816255bb from parallax.dmi
+- `Resources/Textures/Parallaxes/XenoParallaxNeb.png`: Made by SlamBamActionman
+- `Resources/Textures/Parallaxes/core_planet.png`: Drawn by Ubaser
+- `Resources/Textures/Parallaxes/gas_giant.png`: made by brainfood1183 (github) for ss14
+- `Resources/Textures/Parallaxes/planet.png`: by Adipemdragon for tgstation, taken at commit 3839e860a7f3102b1488285d3319f61bbfe1fa51 from parallax.dmi
+- `Resources/Textures/Parallaxes/space_map3.png`: Made by SlamBamActionman
+- `Resources/Textures/Structures/Furniture/golden_toilet.rsi`: Made by brainfood1183 (github) for ss14, modified by Nimfar11
+- `Resources/Textures/Structures/Furniture/toilet.rsi`: Made by brainfood1183 (github) for ss14
+- `Resources/Textures/Structures/Piping/Atmospherics/directionalfan.rsi`: Made by SlamBamActionman
+- `Resources/Textures/Structures/Power/Generation/Singularity/collector.rsi`: Taken from goonstation at https://github.com/goonstation/goonstation/commit/cbe076402ed43b1cd861295bbcb95608c453de7a. Edited by chromiumboy
+- `Resources/Textures/Structures/Power/cell_recharger.rsi`: Taken from Goonstation at commit https://github.com/goonstation/goonstation/commit/4f88b9314336631929c9cdddb1567fc08f83bf9e and modified by potato1234x (github), then again by EmoGarbage404 (github) for ss14, in-hands by spanky-spanky (GitHub)
+- `Resources/Textures/Structures/monitors.rsi`: From Goonstation at https://github.com/goonstation/goonstation/commit/ed3b3c552e384bb3eb7056468a125f6a8c661261
+- `Resources/Textures/Tiles/arcadeblue2.png`: by WALPVRGIS for Goonstation, taken at commit 236551b95a5b24917c72f3069223026b2dc4e690 from floors.dmi. carpetoffice modified by AftrLite (GitHub).
+- `Resources/Textures/Tiles/boxing.png`: by WALPVRGIS for Goonstation, taken at commit 236551b95a5b24917c72f3069223026b2dc4e690 from floors.dmi. carpetoffice modified by AftrLite (GitHub).
+- `Resources/Textures/Tiles/carpetclown.png`: by WALPVRGIS for Goonstation, taken at commit 236551b95a5b24917c72f3069223026b2dc4e690 from floors.dmi. carpetoffice modified by AftrLite (GitHub).
+- `Resources/Textures/Tiles/carpetoffice.png`: by WALPVRGIS for Goonstation, taken at commit 236551b95a5b24917c72f3069223026b2dc4e690 from floors.dmi. carpetoffice modified by AftrLite (GitHub).
+- `Resources/Textures/Tiles/cave.png`: Mojave-Sun, taken at commit 0587dd16e28108bdf0b0a28e2caae4319845e861
+- `Resources/Textures/Tiles/chromite.png`: taken at commit 0587dd16e28108bdf0b0a28e2caae4319845e861, and recolored by TheShuEd
+- `Resources/Textures/Tiles/gym.png`: by WALPVRGIS for Goonstation, taken at commit 236551b95a5b24917c72f3069223026b2dc4e690 from floors.dmi. carpetoffice modified by AftrLite (GitHub).
+- `Resources/Textures/_CE/Mobs/rat.rsi`: Created by infrared_baron
+- `Resources/Textures/_CE/Objects/Materials/diamonds.rsi`: Taken from https://github.com/tgstation/tgstation/pull/78524, and recolored by TheShuEd
+- `Resources/Textures/_CE/Objects/Materials/diamonds_ore.rsi`: Taken from https://github.com/tgstation/tgstation/pull/78524, and recolored by TheShuEd
+- `Resources/Textures/_CE/Objects/Materials/stone_heart.rsi`: Created by TheShuEd
+- `Resources/Textures/_CE/Tiles/Concrete/big.png`: Mojave-Sun contributors
+- `Resources/Textures/_CE/Tiles/Concrete/bricks.png`: Mojave-Sun contributors
+- `Resources/Textures/_CF/Mobs/Pets/rat.rsi`: Created by infrared_baron
+- `Resources/Textures/_CF/Mobs/rat.rsi`: Created by infrared_baron
+- `Resources/Textures/_CF/Tiles/Concrete/big.png`: Mojave-Sun contributors
+- `Resources/Textures/_CF/Tiles/Concrete/bricks.png`: Mojave-Sun contributors
+- `Resources/Textures/_CP14/Mobs/Pets/rat.rsi`: Created by infrared_baron
+- `Resources/Textures/_FarHorizons/Interface/FissionGenerator/cargo_icons.rsi`: State based Copyright
+- `Resources/Textures/_FarHorizons/Objects/Power/FissionGenerator/gas_turbine_parts.rsi`: State based Copyright
+- `Resources/Textures/_FarHorizons/Objects/Power/FissionGenerator/nuclear_debris.rsi`: State based Copyright
+- `Resources/Textures/_FarHorizons/Objects/Power/FissionGenerator/reactor_parts.rsi`: State based Copyright
+- `Resources/Textures/_FarHorizons/Structures/Machines/nuclear_centrifuge.rsi`: State based Copyright
+- `Resources/Textures/_FarHorizons/Structures/Power/Generation/FissionGenerator/gas_turbine.rsi`: State based Copyright
+- `Resources/Textures/_FarHorizons/Structures/Power/Generation/FissionGenerator/nuclear_reactor.rsi`: State based Copyright
+- `Resources/Textures/_FarHorizons/Structures/Power/Generation/FissionGenerator/reactor_component_cap.rsi`: State based Copyright
+- `Resources/Textures/_FarHorizons/Structures/Power/Generation/FissionGenerator/small_gas_turbine.rsi`: State based Copyright
+- `Resources/Textures/_FarHorizons/Structures/Power/Generation/FissionGenerator/small_nuclear_reactor.rsi`: State based Copyright
+- `Resources/Textures/_Funkystation/Objects/Weapons/Melee/metal_hydrogen_axe.rsi`: State based Copyright
+- `Resources/Textures/_Starlight/Effects/avali_nanites.rsi`: Made by Zeyria (Discord)
+- `Resources/Textures/_Starlight/Effects/teleportation.rsi`: BDragon1727; from https://bdragon1727.itch.io/free-smoke-fx-pixel-2
+- `Resources/Textures/_Starlight/LobbyScreens/aiderthief.webp`: silkielol
+- `Resources/Textures/_Starlight/LobbyScreens/auroracaelus.webp`: xxhotgirl69
+- `Resources/Textures/_Starlight/LobbyScreens/clown.webp`: m0lem4n
+- `Resources/Textures/_Starlight/LobbyScreens/dispace.webp`: IQlvlZero
+- `Resources/Textures/_Starlight/LobbyScreens/fatefulshift.webp`: rickery
+- `Resources/Textures/_Starlight/LobbyScreens/ipcandmoff.webp`: Doner
+- `Resources/Textures/_Starlight/LobbyScreens/katievssyndie.webp`: ramblinger
+- `Resources/Textures/_Starlight/LobbyScreens/mushroomannihilator.webp`: @zymshok on discord. Taken from Goob-Station (Resources/Textures/LobbyScreens/MushroomAnnihilator.webp)
+- `Resources/Textures/_Starlight/LobbyScreens/positivity.webp`: by Doner, t.me/Doner19
+- `Resources/Textures/_Starlight/LobbyScreens/reflection.webp`: Conflee / Twitter and Discord and Bluesky
+- `Resources/Textures/_Starlight/LobbyScreens/securityshowdown.webp`: TheKillerDumb and Bukkataro on Discord and Twitter
+- `Resources/Textures/_Starlight/LobbyScreens/thesix.webp`: Doner
+- `Resources/Textures/_Starlight/LobbyScreens/trieste-nt.webp`: Conflee / Twitter and Discord and Bluesky
+- `Resources/Textures/_Starlight/LobbyScreens/tritfire_dragon.webp`: Conflee / Twitter and Discord and Bluesky
+- `Resources/Textures/_Starlight/Mobs/Customization/Avali/avali_scream`: Taken from Steam mod / Starbound. Made by Steam user: https://steamcommunity.com/id/wonky2 with permission. And then resprited by Zeyria (Discord)
+- `Resources/Textures/_Starlight/Objects/Consumable/Food/hardcandy.rsi`: Sprites taken from Goonstation at https://github.com/goonstation/goonstation/blob/HEAD/icons/obj/foodNdrink/food_candy.dmi
+- `Resources/Textures/_Starlight/Objects/Materials/ore.rsi`: darkrell, modified by baltdev
+- `Resources/Textures/_Starlight/Objects/Misc/killsign.rsi`: made by neomoth
+- `Resources/Textures/_Starlight/Objects/Misc/soviet_desk_flag.rsi`: Made by BORT for https://github.com/ss14Starlight/space-station-14
+- `Resources/Textures/_Starlight/Objects/Tools/forged_omnitool.rsi`: Made by Killer Tamashi (Discord)
+- `Resources/Textures/_Starlight/Objects/Weapons/Guns/Battery/Energy_Magnum.rsi`: Created by BoskiYourk (GitHub), edited by spanky-spanky (GitHub)
+- `Resources/Textures/_Starlight/Objects/Weapons/Melee/homerun_bat.rsi`: Edited by Conflee. Originals taken from goonstation and modified by Swept at commit https://github.com/goonstation/goonstation/pull/3555/commits/b24eb6260647c0fcfe858268a26b6160bc50017a, wielded version by Easypoll, vertical icon sprite by TiniestShark
+- `Resources/Textures/_Starlight/Structures/Furniture/standing_mic.rsi`: State based copyright
+- `Resources/Textures/_Starlight/Structures/Machines/darkmachines.rsi`: State based copyright
+- `Resources/Textures/_Starlight/Structures/Wallmounts/on_air.rsi`: State based copyright
+
+## [CC-BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+- `Resources/Audio/Animals/fox1.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox10.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox11.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox12.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox13.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox14.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox2.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox3.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox4.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox5.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox6.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox7.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox8.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/fox9.ogg`: Created by fujiwaranao
+- `Resources/Audio/Animals/lizard_happy.ogg`: Provided by DaturoDewitt. Created using transformed and layered samples bundled with Logic Pro X
+- `Resources/Textures/Mobs/Animals/Rodents/buffrat.rsi`: Created by RamZ + eyes added by jamessimo
+- `Resources/Textures/Objects/Consumable/Drinks/glass_clear.rsi`: Created by github user moonheart08. Inhands by TiniestShark (Github)
+- `Resources/Textures/Objects/Consumable/Drinks/glass_coupe_shape.rsi`: Created by github user moonheart08.
+- `Resources/Textures/Objects/Consumable/Drinks/glue-tube.rsi`: Created by discord: brainfood#7460 / github: brainfood1183. Inhands by Tiniest Shark (Github)
+- `Resources/Textures/Objects/Consumable/Drinks/lube-tube.rsi`: Created by discord: brainfood#7460 / github: brainfood1183. Inhands by Tiniest Shark (Github)
+- `Resources/Textures/Objects/Misc/guardian_info.rsi`: original asset provided by https://github.com/CrudeWax
+- `Resources/Textures/Parallaxes/debris_small.png`: Drawn by Southbridge
+- `Resources/Textures/_Starlight/LobbyScreens/blackfeathers.webp`: Gib Schmib
+- `Resources/Textures/_Starlight/LobbyScreens/bombdefusalborg.webp`: By voy0099 on discord, neevoytattoo on instagram
+- `Resources/Textures/_Starlight/LobbyScreens/expedition.webp`: reynir_exe(1016704512221794354) on discord. Taken from Corvax (Resources/Textures/Corvax/LobbyScreens/expedition.webp)
+- `Resources/Textures/_Starlight/LobbyScreens/glubs.webp`: By eniinguuangel
+- `Resources/Textures/_Starlight/LobbyScreens/sole-survivor.webp`: rozycosmic(470913355775737856) on discord. Taken from Corvax (Resources/Textures/Corvax/LobbyScreens/sole-survivor.webp)
+- `Resources/Textures/_Starlight/LobbyScreens/the-mid-round-antags-bane.webp`: By voy0099 on discord
+- `Resources/Textures/_Starlight/LobbyScreens/thelingkiller.webp`: By voy0099 on discord, neevoytattoo on instagram
+- `Resources/Textures/_Starlight/LobbyScreens/turncoats.webp`: By voy0099 on discord, neevoytattoo on instagram
+- `Resources/Textures/_Starlight/LobbyScreens/you-are-not-funny.webp`: prazat911(984407438230945852) on discord

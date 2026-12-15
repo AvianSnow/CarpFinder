@@ -5,7 +5,9 @@
 # A player-made adventure with more than one floor lists the others in mapsAbove (depth 1, 2, ...) and mapsBelow
 # (deepest first), as a gameMap's CFStationZLevels does: they are loaded and linked so stairs and holes reach them.
 
-# Random generated
+# Random generated. One with a world block is built as a small planet below (CFPlanetBelowSystem.BuildVoyage): the
+# airship arrives in open sky and is flown down to the ground, which has hills and trees, and the site may go down
+# under it (floors). Without one, the old flat planet is built (CFPlanetSystem.Generate), as for the mega dungeon.
 
 - type: adventure
   id: OvergrownHollow
@@ -13,6 +15,13 @@
   description: cf-adventure-overgrown-hollow-desc
   level: 1
   planet: Meadow
+  # Built as a small planet below: steep hills, and the cave one floor down under a mouth of earth.
+  world:
+    floors: 1
+    halls: [ CaveMouth ]
+    terrain:
+      hillThreshold: 0.15
+      highThreshold: 0.35
 
 - type: adventure
   id: MeadowWarren
@@ -20,6 +29,13 @@
   description: cf-adventure-meadow-warren-desc
   level: 2
   planet: Meadow
+  # Built as a small planet below: hills, and the cave one floor down under a mouth of earth.
+  world:
+    floors: 1
+    halls: [ CaveMouth ]
+    terrain:
+      hillThreshold: 0.15
+      highThreshold: 0.35
 
 - type: adventure
   id: FrostbittenDen
@@ -27,6 +43,13 @@
   description: cf-adventure-frostbitten-den-desc
   level: 3
   planet: Tundra
+  # Built as a small planet below: hills, and the cave one floor down under a mouth of earth.
+  world:
+    floors: 1
+    halls: [ CaveMouth ]
+    terrain:
+      hillThreshold: 0.15
+      highThreshold: 0.35
 
 - type: adventure
   id: IceboundCaverns
@@ -34,6 +57,13 @@
   description: cf-adventure-icebound-caverns-desc
   level: 4
   planet: Tundra
+  # Built as a small planet below: hills, and the cave one floor down under a mouth of earth.
+  world:
+    floors: 1
+    halls: [ CaveMouth ]
+    terrain:
+      hillThreshold: 0.15
+      highThreshold: 0.35
 
 - type: adventure
   id: SunscorchedPit
@@ -41,8 +71,15 @@
   description: cf-adventure-sunscorched-pit-desc
   level: 5
   planet: Badlands
+  # Built as a small planet below: hills, and the cave one floor down under a mouth of earth.
+  world:
+    floors: 1
+    halls: [ CaveMouth ]
+    terrain:
+      hillThreshold: 0.15
+      highThreshold: 0.35
 
-# Dungeons: rooms and corridors (the Dungeon site), on the planet's ground.
+# Dungeons: rooms and corridors (the Dungeon site) three floors under the ground, and Goblin Cellars' farmstead.
 
 - type: adventure
   id: GoblinCellars
@@ -50,7 +87,9 @@
   description: cf-adventure-goblin-cellars-desc
   level: 1
   planet: Meadow
-  site: Dungeon
+  site: Farmstead
+  # The ruined farmstead: the cellar under the ground, the house, and its roof above.
+  world: {}
 
 - type: adventure
   id: HobgoblinHold
@@ -59,6 +98,10 @@
   level: 3
   planet: Badlands
   site: Dungeon
+  # Three floors down under a temple or a chapel.
+  world:
+    floors: 3
+    halls: [ Temple, Chapel ]
 
 # Crypts: tombs and halls of the dead (the Crypt site).
 
@@ -69,6 +112,10 @@
   level: 2
   planet: Meadow
   site: Crypt
+  # Three floors down under a mausoleum or a chapel.
+  world:
+    floors: 3
+    halls: [ Mausoleum, Chapel ]
 
 - type: adventure
   id: FrozenOssuary
@@ -77,6 +124,10 @@
   level: 4
   planet: Tundra
   site: Crypt
+  # Three floors down under a mausoleum or a chapel.
+  world:
+    floors: 3
+    halls: [ Mausoleum, Chapel ]
 
 # Ruined hamlets: houses on open ground with monsters inside (the Houses site).
 
@@ -87,6 +138,8 @@
   level: 1
   planet: Meadow
   site: Houses
+  # On the ground, its storeys, roofs and cellars on the world's levels.
+  world: {}
 
 - type: adventure
   id: SnowboundVillage
@@ -95,8 +148,10 @@
   level: 3
   planet: Tundra
   site: Houses
+  # On the ground, its storeys, roofs and cellars on the world's levels.
+  world: {}
 
-# Forests: woods with clearings and cliff ridges (the Forest and SnowForest sites).
+# Forests: clearings and a trail (WorldForest, WorldSnowForest) among the world's own trees and hills.
 
 - type: adventure
   id: Wolfwood
@@ -104,7 +159,13 @@
   description: cf-adventure-wolfwood-desc
   level: 1
   planet: Meadow
-  site: Forest
+  site: WorldForest
+  # The forest's clearings and trail, with the world's own trees of trunks and leaves dense round them.
+  world:
+    keep: Clearings
+    terrain:
+      treeSpacing: 4
+      treeChance: 0.8
 
 - type: adventure
   id: PinewoodRidges
@@ -112,7 +173,13 @@
   description: cf-adventure-pinewood-ridges-desc
   level: 3
   planet: Tundra
-  site: SnowForest
+  site: WorldSnowForest
+  # As Wolfwood, under snow.
+  world:
+    keep: Clearings
+    terrain:
+      treeSpacing: 4
+      treeChance: 0.8
 
 # A mega dungeon (mega.yml): a village, a road to a forest, a mineshaft to a cave, a crypt the cave broke into, and
 # a dragon's lair at the end, with a room to rest in by a bonfire before it.

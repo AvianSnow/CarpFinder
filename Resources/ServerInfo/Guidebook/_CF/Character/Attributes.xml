@@ -1,0 +1,35 @@
+<Document>
+# Attributes
+Six attributes describe your character: Strength, Dexterity, Constitution, Intelligence, Wisdom and Charisma. Each is a modifier that starts at +0. A boost raises it by 1 and a flaw lowers it by 1.
+
+<Table Columns="2">
+<ColorBox><Box>[bold]Attribute[/bold]</Box></ColorBox>
+<ColorBox><Box>[bold]What it adds to[/bold]</Box></ColorBox>
+<ColorBox><Box>Strength</Box></ColorBox>
+<ColorBox><Box>Melee attacks and damage, Athletics, how much you carry</Box></ColorBox>
+<ColorBox><Box>Dexterity</Box></ColorBox>
+<ColorBox><Box>Ranged and finesse attacks, AC, Reflex saves, Acrobatics, Stealth, Thievery</Box></ColorBox>
+<ColorBox><Box>Constitution</Box></ColorBox>
+<ColorBox><Box>Hit Points and Fortitude saves</Box></ColorBox>
+<ColorBox><Box>Intelligence</Box></ColorBox>
+<ColorBox><Box>Arcana, Crafting, Lore, Occultism, Society, and an extra skill and language for each point</Box></ColorBox>
+<ColorBox><Box>Wisdom</Box></ColorBox>
+<ColorBox><Box>Perception, Will saves, Medicine, Nature, Religion, Survival</Box></ColorBox>
+<ColorBox><Box>Charisma</Box></ColorBox>
+<ColorBox><Box>Deception, Diplomacy, Intimidation, Performance</Box></ColorBox>
+</Table>
+
+## Boosts at level 1
+- Your ancestry gives its own boosts, sometimes a flaw, and usually a free boost.
+- Your background gives two: one from the two attributes it names, and one free.
+- Your class boosts its key attribute. A class with a choice of key attribute asks which.
+- Then you have four free boosts.
+
+Within each of these steps, every boost must go to a different attribute. No attribute starts above +4.
+
+## Your key attribute
+Your class's key attribute sets your class DC, and for a spellcaster the DC and attack bonus of your spells. Put your best modifier there.
+
+## Boosts at level 5
+Level 5 gives four more boosts. An attribute below +4 rises by 1. One already at +4 or higher gets nothing from it yet: in the rules that boost only counts once a second one arrives, which is past the level cap.
+</Document>

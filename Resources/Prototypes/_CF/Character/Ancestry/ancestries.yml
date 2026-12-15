@@ -11,7 +11,7 @@
   - species: CF-Human-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Common
   hitPoints: 8
@@ -35,11 +35,11 @@
   - species: CF-Dwarf-Edge
     name: cf-sprite-ce-dwarf
     description: cf-sprite-ce-dwarf-desc
-    parts: _CE/Mobs/Species/Dwarf/parts.rsi
+    parts: _CF/Mobs/Species/Dwarf/parts.rsi
   - species: CF-Dwarf-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Common
   hitPoints: 10
@@ -73,11 +73,11 @@
   - species: CF-Goblin-Edge
     name: cf-sprite-ce-goblin
     description: cf-sprite-ce-goblin-desc
-    parts: _CE/Mobs/Species/Goblin/parts.rsi
+    parts: _CF/Mobs/Species/Goblin/parts.rsi
   - species: CF-Goblin-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Common
   hitPoints: 6
@@ -115,7 +115,7 @@
   - species: CF-Elf-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Common
   hitPoints: 6
@@ -147,7 +147,7 @@
   - species: CF-Gnome-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Common
   hitPoints: 8
@@ -180,7 +180,7 @@
   - species: CF-Halfling-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Common
   hitPoints: 6
@@ -217,7 +217,7 @@
   - species: CF-Leshy-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Common
   hitPoints: 8
@@ -249,7 +249,7 @@
   - species: CF-Orc-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Common
   hitPoints: 10
@@ -284,11 +284,11 @@
   - species: CF-Catfolk-Carcat
     name: cf-sprite-ce-carcat
     description: cf-sprite-ce-carcat-desc
-    parts: _CE/Mobs/Species/Carcat/parts.rsi
+    parts: _CF/Mobs/Species/Carcat/parts.rsi
   - species: CF-Catfolk-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 8
@@ -321,7 +321,7 @@
   - species: CF-Hobgoblin-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 8
@@ -351,7 +351,7 @@
   - species: CF-Kholo-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 8
@@ -395,7 +395,7 @@
   - species: CF-Kobold-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 6
@@ -429,7 +429,7 @@
   - species: CF-Lizardfolk-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 8
@@ -469,7 +469,7 @@
   - species: CF-Ratfolk-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 6
@@ -519,15 +519,15 @@
   - species: CF-Tengu-Harpy
     name: cf-sprite-harpy
     description: cf-sprite-harpy-desc
-    parts: _DV/Mobs/Species/Harpy/parts.rsi
+    parts: _CF/Mobs/Species/Harpy/parts.rsi
   - species: CF-Tengu-Carrin
     name: cf-sprite-ce-carrin
     description: cf-sprite-ce-carrin-desc
-    parts: _CE/Mobs/Species/Carrin/parts.rsi
+    parts: _CF/Mobs/Species/Carrin/parts.rsi
   - species: CF-Tengu-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 6
@@ -561,7 +561,7 @@
   - species: CF-Tripkee-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 6
@@ -594,11 +594,11 @@
   - species: CF-Azarketi-Feroxi
     name: cf-sprite-feroxi
     description: cf-sprite-feroxi-desc
-    parts: _DV/Mobs/Species/Feroxi/parts.rsi
+    parts: _CF/Mobs/Species/Feroxi/parts.rsi
   - species: CF-Azarketi-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 8
@@ -637,7 +637,7 @@
   - species: CF-Android-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Rare
   hitPoints: 8
@@ -675,7 +675,7 @@
   - species: CF-Fetchling-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 8
@@ -702,7 +702,7 @@
   - species: CF-Fleshwarp-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Rare
   hitPoints: 10
@@ -736,7 +736,7 @@
   - species: CF-Kitsune-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Uncommon
   hitPoints: 8
@@ -765,7 +765,7 @@
   - species: CF-Sprite-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Rare
   hitPoints: 6
@@ -810,15 +810,15 @@
   - species: CF-Strix-Harpy
     name: cf-sprite-harpy
     description: cf-sprite-harpy-desc
-    parts: _DV/Mobs/Species/Harpy/parts.rsi
+    parts: _CF/Mobs/Species/Harpy/parts.rsi
   - species: CF-Strix-Carrin
     name: cf-sprite-ce-carrin
     description: cf-sprite-ce-carrin-desc
-    parts: _CE/Mobs/Species/Carrin/parts.rsi
+    parts: _CF/Mobs/Species/Carrin/parts.rsi
   - species: CF-Strix-Infernal
     name: cf-sprite-ce-infernal
     description: cf-sprite-ce-infernal-desc
-    parts: _CE/Mobs/Species/Infernal/parts.rsi
+    parts: _CF/Mobs/Species/Infernal/parts.rsi
     heritage: Nephilim
   rarity: Rare
   hitPoints: 8

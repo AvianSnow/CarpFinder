@@ -47,8 +47,8 @@ public sealed class CFAirshipPartVisualsTest : GameTest
         Assert.Multiple(() =>
         {
             Assert.That(helmStates, Is.EqualTo(new[] { "base" }), "The helm is the ship's wheel alone.");
-            Assert.That(navigatorStates, Is.EqualTo(new[] { "box", "plating", "box_core" }),
-                "The navigator is the box, its plating, and the core on top.");
+            Assert.That(navigatorStates, Is.EqualTo(new[] { "base", "holo", "island" }),
+                "The navigator is the map projector: its base, the hologram, and the island on top.");
             Assert.That(gravityStates, Does.Contain("base"), "The gravity engine is the capacitor.");
             Assert.That(thrusterStates, Does.Contain("base"), "The thruster is the crystal engine.");
             Assert.That(leftStates, Is.EqualTo(new[] { "left" }));

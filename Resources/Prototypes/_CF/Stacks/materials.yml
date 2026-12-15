@@ -186,63 +186,63 @@
   id: CFWallpaperBank
   name: cf-stack-wallpaper
   spawn: CFWallpaperBank
-  icon: { sprite: _CP14/Structures/Wallpaper/icons.rsi, state: bank }
+  icon: { sprite: _CF/Structures/Wallpaper/icons.rsi, state: bank }
   maxCount: 30
 
 - type: stack
   id: CFWallpaperBank2
   name: cf-stack-wallpaper
   spawn: CFWallpaperBank2
-  icon: { sprite: _CP14/Structures/Wallpaper/icons.rsi, state: bank2 }
+  icon: { sprite: _CF/Structures/Wallpaper/icons.rsi, state: bank2 }
   maxCount: 30
 
 - type: stack
   id: CFWallpaperBlack
   name: cf-stack-wallpaper
   spawn: CFWallpaperBlack
-  icon: { sprite: _CP14/Structures/Wallpaper/icons.rsi, state: black }
+  icon: { sprite: _CF/Structures/Wallpaper/icons.rsi, state: black }
   maxCount: 30
 
 - type: stack
   id: CFWallpaperGreen
   name: cf-stack-wallpaper
   spawn: CFWallpaperGreen
-  icon: { sprite: _CP14/Structures/Wallpaper/icons.rsi, state: green }
+  icon: { sprite: _CF/Structures/Wallpaper/icons.rsi, state: green }
   maxCount: 30
 
 - type: stack
   id: CFWallpaperPurple
   name: cf-stack-wallpaper
   spawn: CFWallpaperPurple
-  icon: { sprite: _CP14/Structures/Wallpaper/icons.rsi, state: purple }
+  icon: { sprite: _CF/Structures/Wallpaper/icons.rsi, state: purple }
   maxCount: 30
 
 - type: stack
   id: CFWallpaperRed
   name: cf-stack-wallpaper
   spawn: CFWallpaperRed
-  icon: { sprite: _CP14/Structures/Wallpaper/icons.rsi, state: red }
+  icon: { sprite: _CF/Structures/Wallpaper/icons.rsi, state: red }
   maxCount: 30
 
 - type: stack
   id: CFWallpaperWhite
   name: cf-stack-wallpaper
   spawn: CFWallpaperWhite
-  icon: { sprite: _CP14/Structures/Wallpaper/icons.rsi, state: white }
+  icon: { sprite: _CF/Structures/Wallpaper/icons.rsi, state: white }
   maxCount: 30
 
 - type: stack
   id: CFWallpaperWhite2
   name: cf-stack-wallpaper
   spawn: CFWallpaperWhite2
-  icon: { sprite: _CP14/Structures/Wallpaper/icons.rsi, state: white2 }
+  icon: { sprite: _CF/Structures/Wallpaper/icons.rsi, state: white2 }
   maxCount: 30
 
 - type: stack
   id: CFWallpaperYellow
   name: cf-stack-wallpaper
   spawn: CFWallpaperYellow
-  icon: { sprite: _CP14/Structures/Wallpaper/icons.rsi, state: yellow }
+  icon: { sprite: _CF/Structures/Wallpaper/icons.rsi, state: yellow }
   maxCount: 30
 
 - type: stack

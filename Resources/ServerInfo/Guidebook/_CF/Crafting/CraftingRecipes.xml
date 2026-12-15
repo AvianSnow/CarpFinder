@@ -1,0 +1,34 @@
+<Document>
+# Crafting recipes
+Every recipe made at a workbench, by category. Each card shows what goes in, where it is made, how long it takes and its DC.
+
+## Tools
+<CFGuideRecipeList Category="Tools"/>
+
+## Materials
+<CFGuideRecipeList Category="Materials"/>
+
+## Weapons
+<CFGuideRecipeList Category="Weapons"/>
+
+## Armor
+<CFGuideRecipeList Category="Armor"/>
+
+## Clothing
+<CFGuideRecipeList Category="Clothing"/>
+
+## Bags
+<CFGuideRecipeList Category="Bags"/>
+
+## Building
+<CFGuideRecipeList Category="Building"/>
+
+## Food
+<CFGuideRecipeList Category="Food"/>
+
+## Farming
+<CFGuideRecipeList Category="Farming"/>
+
+## Goods
+<CFGuideRecipeList Category="Goods"/>
+</Document>

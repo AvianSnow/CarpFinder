@@ -51,6 +51,21 @@ public sealed partial class CFLightSystem : EntitySystem
     /// <summary>The sun's level, from 0 at midnight, above which it is day. Below it the night sky gives dim light.</summary>
     private const double DayLevel = 0.3;
 
+    /// <summary>
+    /// The light a CarpFinder sky keeps at midnight (<see cref="LightCycleComponent.MinLightLevel"/>): moonlight, so a
+    /// night outdoors, and a level drawn below at night, is dim and never black for eyes without darkvision. Stock's is
+    /// 0. Daylight is clipped at 1.25 (<see cref="LightCycleComponent.ClipLight"/>), so this stays well under it.
+    /// A guess to tune by eye.
+    /// </summary>
+    public const float Moonlight = 0.5f;
+
+    /// <summary>
+    /// Whether the cycle is in daylight at <paramref name="time"/>. Measured above its own night floor, so moonlight
+    /// never counts as day.
+    /// </summary>
+    public static bool IsDaylight(LightCycleComponent cycle, float time) =>
+        SharedLightCycleSystem.CalculateLightLevel(cycle, time) >= Math.Max(0f, cycle.MinLightLevel) + DayLevel;
+
     private const float BrightAmbient = 0.3f;
     private const float DimAmbient = 0.08f;
 
@@ -201,7 +216,7 @@ public sealed partial class CFLightSystem : EntitySystem
                 .TotalSeconds;
 
             // Night outdoors is moonlight: dim, never darkness.
-            return SharedLightCycleSystem.CalculateLightLevel(cycle, time) >= DayLevel ? CFLightLevel.Bright : CFLightLevel.Dim;
+            return IsDaylight(cycle, time) ? CFLightLevel.Bright : CFLightLevel.Dim;
         }
 
         var color = ambient.AmbientLightColor;

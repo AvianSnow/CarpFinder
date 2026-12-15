@@ -529,6 +529,10 @@ public sealed partial class CFShopView : BoxContainer
             if (!proto.TryComp<ItemComponent>(out _, _factory))
                 continue;
 
+            // Relics and parcels only a quest makes are nobody's to sell.
+            if (proto.TryComp<Content.Shared.CF.Quests.CFQuestOnlyComponent>(out _, _factory))
+                continue;
+
             catalog.Add(ToListing(proto, factory: _factory));
         }
 

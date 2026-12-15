@@ -1,0 +1,23 @@
+<Document>
+# How a round works
+A round begins in the lobby. Pick a character, set a job to High, and press Ready. When the round starts you appear in the Sky Castle, a keep on a floating island with airships moored at its docks.
+
+## Jobs
+- [bold]Adventurer[/bold] is the usual job. Every Adventurer starts in one party, the Adventurers, so you cannot hurt each other.
+- [bold]Villager[/bold] is a townsperson, in no party.
+- [bold]Merchant[/bold] runs the shop. While nobody plays one, a shopkeeper with no player stands in and sells at double the price.
+- [bold]Villain[/bold] is the players' enemy. It starts able to take level 5 at once, and it needs 24 hours played on the server first.
+
+## Your character in the round
+Everyone starts the round at level 1, with the gear bought in the lobby and the coins left over. Experience comes from monsters, traps and quests, shared with your party, and every 1000 XP lets you take a level on the Level Up tab of your character sheet. See [textlink="Leveling up" link="CFLevelUp"].
+
+What you earn stays in the round. To keep experience and coins for another round, bank them in a [textlink="phylactery" link="CFPhylactery"].
+
+## Going out
+The castle is safe. Adventure is elsewhere: on ruins floating nearby, on the planet far below, and in places an airship's navigator can take you. The [textlink="World" link="CFWorld"] pages cover airships, voyages and quests.
+
+## Dying and coming back
+At 0 Hit Points you are dying, not dead, and a friend can still save you. See [textlink="Dying" link="CFDying"]. A dead character can be raised with a resurrection gem.
+
+As a ghost you can respawn with the button left of Return to body, once a minute has passed. You agree to the New Life rule first: you play another character, and you remember nothing of your old life. Your old body drops everything it carried.
+</Document>

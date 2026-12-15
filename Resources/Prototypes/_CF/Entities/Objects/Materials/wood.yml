@@ -91,6 +91,12 @@
           Heat: 1
     - type: CFFireplaceFuel
       fuel: 8
+    # Used on a foundation, a plank lays the plank subfloor wooden floors go on, as stock rods lay a lattice.
+    - type: FloorTile
+      outputs:
+        - CFFloorPlanks
+      placeTileSound:
+        collection: FootstepWood
     - type: Appearance
     - type: Stack
       stackType: CFWoodenPlanks

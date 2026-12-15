@@ -44,7 +44,7 @@
   - type: Transform
     anchored: true
   - type: Sprite
-    sprite: _CP14/Structures/Flora/water_lilies.rsi
+    sprite: _CF/Structures/Flora/water_lilies.rsi
     drawdepth: FloorTiles
     layers:
     - state: small1
@@ -78,7 +78,7 @@
   - type: Transform
     anchored: true
   - type: Sprite
-    sprite: _CP14/Structures/Flora/water_reeds.rsi
+    sprite: _CF/Structures/Flora/water_reeds.rsi
     drawdepth: Mobs
     layers:
     - state: small1

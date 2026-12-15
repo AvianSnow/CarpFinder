@@ -10,7 +10,7 @@
   - type: Sprite
     noRot: false
     snapCardinals: true
-    sprite: _CP14/Structures/Storage/dirt_pit.rsi
+    sprite: _CF/Structures/Storage/dirt_pit.rsi
     layers:
     - state: base
     - state: closed

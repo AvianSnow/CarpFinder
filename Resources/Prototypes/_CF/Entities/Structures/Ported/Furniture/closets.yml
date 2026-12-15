@@ -60,7 +60,7 @@
   description: It's a regular wooden closet.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Storage/Dressers/wood_cupboard.rsi
+    sprite: _CF/Structures/Storage/Dressers/wood_cupboard.rsi
     state: icons
   - type: Damageable
     damageModifierSet: CFWood

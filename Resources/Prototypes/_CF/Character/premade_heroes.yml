@@ -1,14 +1,14 @@
 # CarpFinder: premade heroes, offered in the lobby to players still learning the rules. Each is a finished level 1
-# build after the remaster iconics' level 1 sheets, fitted to the options this game has. Once added, a hero is an ordinary
+# build after Paizo's level 1 pregenerated character sheets, fitted to the options this game has. Once added, a hero is an ordinary
 # character slot. CFPremadeHeroTest checks every pick here survives the builder's validation.
 #
-# Where a hero differs from the iconic sheet, the line says why.
+# Where a hero differs from its sheet, the line says why.
 
 - type: premadeHero
-  id: Valeros
-  characterName: Valeros
-  summary: cf-premade-valeros-summary
-  flavorText: cf-premade-valeros-flavor
+  id: Corwin
+  characterName: Corwin
+  summary: cf-premade-corwin-summary
+  flavorText: cf-premade-corwin-flavor
   order: 0
   species: Human
   sex: Male
@@ -49,13 +49,13 @@
       slot: 0
       value: CFReactiveShieldFighter
 
-# The iconic worships Sarenrae. Our sun goddess is Solhara, so the Fire domain is Sun, and her focus spell is Dazzling
+# The sheet's hero worships a sun goddess. Our sun goddess is Solhara, so the Fire domain is Sun, and her focus spell is Dazzling
 # Flash where the sheet has Fire Ray. The sheet's minor healing potion does not fit in the starting coin with the rest.
 - type: premadeHero
-  id: Kyra
-  characterName: Kyra
-  summary: cf-premade-kyra-summary
-  flavorText: cf-premade-kyra-flavor
+  id: Solenne
+  characterName: Solenne
+  summary: cf-premade-solenne-summary
+  flavorText: cf-premade-solenne-flavor
   order: 1
   species: Human
   sex: Female
@@ -106,10 +106,10 @@
 # Unified Magical Theory's extra feat is a raven familiar here, because Reach Spell and Widen Spell are the only level 1
 # spellshapes and he has both. The scroll of Grim Tendrils and the wayfinder are not in the game.
 - type: premadeHero
-  id: Ezren
-  characterName: Ezren
-  summary: cf-premade-ezren-summary
-  flavorText: cf-premade-ezren-flavor
+  id: Aldous
+  characterName: Aldous
+  summary: cf-premade-aldous-summary
+  flavorText: cf-premade-aldous-flavor
   order: 2
   species: Human
   sex: Male
@@ -163,10 +163,10 @@
     - { rank: 1, index: 1, spell: BreatheFire }
 
 - type: premadeHero
-  id: Merisiel
-  characterName: Merisiel
-  summary: cf-premade-merisiel-summary
-  flavorText: cf-premade-merisiel-flavor
+  id: Sylvaine
+  characterName: Sylvaine
+  summary: cf-premade-sylvaine-summary
+  flavorText: cf-premade-sylvaine-flavor
   order: 3
   species: CF-Elf
   sex: Female
@@ -208,10 +208,10 @@
 # Her fifth cantrip is Light, since Forbidding Ward comes from Adapted Cantrip. Two minor elixirs of life fit in the
 # starting coin, not the sheet's three.
 - type: premadeHero
-  id: Seoni
-  characterName: Seoni
-  summary: cf-premade-seoni-summary
-  flavorText: cf-premade-seoni-flavor
+  id: Ysolde
+  characterName: Ysolde
+  summary: cf-premade-ysolde-summary
+  flavorText: cf-premade-ysolde-flavor
   order: 4
   species: Human
   sex: Female
@@ -260,10 +260,10 @@
     - { rank: 1, index: 2, spell: GrimTendrils }
 
 - type: premadeHero
-  id: Harsk
-  characterName: Harsk
-  summary: cf-premade-harsk-summary
-  flavorText: cf-premade-harsk-flavor
+  id: Torvald
+  characterName: Torvald
+  summary: cf-premade-torvald-summary
+  flavorText: cf-premade-torvald-flavor
   order: 5
   species: Dwarf
   sex: Male
@@ -301,10 +301,10 @@
 # The sheet's lesser acid flasks are not in the game, and only two of its four alchemist's fires and none of its cheetah's
 # elixir fit in the starting coin beside the rest. He makes more bombs with Quick Alchemy.
 - type: premadeHero
-  id: Fumbus
-  characterName: Fumbus
-  summary: cf-premade-fumbus-summary
-  flavorText: cf-premade-fumbus-flavor
+  id: Pitchwick
+  characterName: Pitchwick
+  summary: cf-premade-pitchwick-summary
+  flavorText: cf-premade-pitchwick-flavor
   order: 6
   species: CF-Goblin-Green
   sex: Male
@@ -336,14 +336,14 @@
     loadoutCopies:
       CFLoadoutAlchemistsFire: 1
 
-# Remaster bards choose no class feat at level 1, but the game offers one, so Lem takes Reach Spell. Diabolic
+# Remaster bards choose no class feat at level 1, but the game offers one, so Tobin takes Reach Spell. Diabolic
 # is not a language here: he speaks Gnomish. The game gives him a lute for his anthem, so the sheet's flute and dread
 # ampoule are left out, and Society is the class skill Performance's overlap with his background cannot give back.
 - type: premadeHero
-  id: Lem
-  characterName: Lem
-  summary: cf-premade-lem-summary
-  flavorText: cf-premade-lem-flavor
+  id: Tobin
+  characterName: Tobin
+  summary: cf-premade-tobin-summary
+  flavorText: cf-premade-tobin-flavor
   order: 7
   species: CF-Halfling
   sex: Male
@@ -384,14 +384,14 @@
     - { rank: 1, index: 0, spell: Charm }
     - { rank: 1, index: 1, spell: Fear }
 
-# Droogami, her snow leopard, is a cat. The animal order already gives Animal Companion, so the class feat the game offers
+# Frost, her snow leopard, is a cat. The animal order already gives Animal Companion, so the class feat the game offers
 # at level 1 is Reach Spell. Diplomacy is left out: the overlap of Nature between her order and background gives it here
 # in the rules, not in the builder.
 - type: premadeHero
-  id: Lini
-  characterName: Lini
-  summary: cf-premade-lini-summary
-  flavorText: cf-premade-lini-flavor
+  id: Briala
+  characterName: Briala
+  summary: cf-premade-briala-summary
+  flavorText: cf-premade-briala-flavor
   order: 8
   species: CF-Gnome
   sex: Female
@@ -426,7 +426,7 @@
     ancestryFeat: CFGnomeObsession
     classFeat: CFReachSpellDruid
     petId: CFPetCat
-    petName: Droogami
+    petName: Frost
     optionPicks:
     - source: "class:Druid:Voice of Nature"
       slot: 0
@@ -440,15 +440,15 @@
     - { rank: 1, index: 0, spell: Heal }
     - { rank: 1, index: 1, spell: RunicBody }
 
-# Remaster witches choose no class feat at level 1, but the game offers one, so Feiya takes Reach Spell beside the Cackle
-# Natural Ambition gives her. Aklo, Skald and Tien are not languages here. Thievery is left out: her patron and her
+# Remaster witches choose no class feat at level 1, but the game offers one, so Morwenna takes Reach Spell beside the Cackle
+# Natural Ambition gives her. Three of the sheet's languages are not languages here. Thievery is left out: her patron and her
 # background both train Occultism, which the rules make up for and the builder does not. Her second prepared spell is
 # Ill Omen, and Phase Familiar and the scroll of Pet Cache are not in the game.
 - type: premadeHero
-  id: Feiya
-  characterName: Feiya
-  summary: cf-premade-feiya-summary
-  flavorText: cf-premade-feiya-flavor
+  id: Morwenna
+  characterName: Morwenna
+  summary: cf-premade-morwenna-summary
+  flavorText: cf-premade-morwenna-flavor
   order: 9
   species: Human
   sex: Female
@@ -481,7 +481,7 @@
     classFeat: CFReachSpellWitch
     languages: [ Goblin, Jotun, Draconic, Elven ]
     petId: CFFamiliarCat
-    petName: Daji
+    petName: Ember
     optionPicks:
     - source: VersatileHuman
       slot: 0
@@ -498,13 +498,13 @@
     - { rank: 1, index: 0, spell: Soothe }
     - { rank: 1, index: 1, spell: IllOmen }
 
-# Her Large bastard sword is the giant instinct's oversized longsword, the closest of the three it offers. Hallit is not
+# Her Large bastard sword is the giant instinct's oversized longsword, the closest of the three it offers. Her sheet's tribal language is not
 # a language here.
 - type: premadeHero
-  id: Amiri
-  characterName: Amiri
-  summary: cf-premade-amiri-summary
-  flavorText: cf-premade-amiri-flavor
+  id: Brenna
+  characterName: Brenna
+  summary: cf-premade-brenna-summary
+  flavorText: cf-premade-brenna-flavor
   order: 10
   species: Human
   sex: Female
@@ -547,13 +547,13 @@
       slot: 0
       value: CFRagingIntimidation
 
-# Iomedae is Keth here: justice and duty, and the longsword. Champions here use Dexterity as their key attribute, so her
+# The sheet's god of justice is Keth here: justice and duty, and the longsword. Champions here use Dexterity as their key attribute, so her
 # Charisma is +2, not the sheet's +3, and her Wisdom +1.
 - type: premadeHero
-  id: Seelah
-  characterName: Seelah
-  summary: cf-premade-seelah-summary
-  flavorText: cf-premade-seelah-flavor
+  id: Aveline
+  characterName: Aveline
+  summary: cf-premade-aveline-summary
+  flavorText: cf-premade-aveline-flavor
   order: 11
   species: Human
   sex: Female
@@ -597,12 +597,12 @@
       slot: 1
       value: Stealth
 
-# Kelish, Mwangi and Osiriani are not languages here. The lesser acid flasks are not in the game.
+# The sheet's regional languages are not languages here. The lesser acid flasks are not in the game.
 - type: premadeHero
-  id: Quinn
-  characterName: Quinn
-  summary: cf-premade-quinn-summary
-  flavorText: cf-premade-quinn-flavor
+  id: Ellery
+  characterName: Ellery
+  summary: cf-premade-ellery-summary
+  flavorText: cf-premade-ellery-flavor
   order: 12
   species: Human
   sex: Male
@@ -641,13 +641,13 @@
       slot: 0
       value: Occultism
 
-# Vudrani is not a language here, and his background gives no Cat Fall. Two elixirs of life do not fit beside the darts
+# The sheet's regional language is not one here, and his background gives no Cat Fall. Two elixirs of life do not fit beside the darts
 # and bottled lightning: he has one.
 - type: premadeHero
-  id: Sajan
-  characterName: Sajan
-  summary: cf-premade-sajan-summary
-  flavorText: cf-premade-sajan-flavor
+  id: Dariel
+  characterName: Dariel
+  summary: cf-premade-dariel-summary
+  flavorText: cf-premade-dariel-flavor
   order: 13
   species: Human
   sex: Male
@@ -693,10 +693,10 @@
 # The tempest mystery gives Electric Arc, Thunderstrike and Foretell Harm, so the class feat the game offers is Reach
 # Spell and his third rank 1 spell is Bless. The scroll of Runic Weapon is not in the game.
 - type: premadeHero
-  id: Korakai
-  characterName: Korakai
-  summary: cf-premade-korakai-summary
-  flavorText: cf-premade-korakai-flavor
+  id: Corvo
+  characterName: Corvo
+  summary: cf-premade-corvo-summary
+  flavorText: cf-premade-corvo-flavor
   order: 14
   species: CF-Tengu
   sex: Male
@@ -735,13 +735,13 @@
     - { rank: 1, index: 2, spell: Bless }
 
 # A half-elf is a human with the Aiuvarin heritage. Elf feats are not open to Aiuvarin yet, so General Training's Fleet
-# stands in for Nimble Elf: both are 5 feet more Speed. Mwangi is not a language here, the dueling cape is not in the
+# stands in for Nimble Elf: both are 5 feet more Speed. the sheet's regional language is not one here, the dueling cape is not in the
 # game, and four daggers fit in the starting coin, not five.
 - type: premadeHero
-  id: Jirelle
-  characterName: Jirelle
-  summary: cf-premade-jirelle-summary
-  flavorText: cf-premade-jirelle-flavor
+  id: Lisette
+  characterName: Lisette
+  summary: cf-premade-lisette-summary
+  flavorText: cf-premade-lisette-flavor
   order: 15
   species: Human
   sex: Female
@@ -781,13 +781,13 @@
       slot: 0
       value: CFFleet
 
-# Whirp is the construct companion. The sheet names no starting modification, so Whirp has Wonder Gears. Natural
+# Clank is the construct companion. The sheet names no starting modification, so Clank has Wonder Gears. Natural
 # Ambition gives Explosive Leap. The basic prosthesis is only flavour.
 - type: premadeHero
-  id: Droven
-  characterName: Droven
-  summary: cf-premade-droven-summary
-  flavorText: cf-premade-droven-flavor
+  id: Gorrick
+  characterName: Gorrick
+  summary: cf-premade-gorrick-summary
+  flavorText: cf-premade-gorrick-flavor
   order: 16
   species: Human
   sex: Male
@@ -820,7 +820,7 @@
     classFeat: CFBuiltInTools
     languages: [ Fey, Goblin, Orcish, Dwarven ]
     petId: CFPetConstruct
-    petName: Whirp
+    petName: Clank
     optionPicks:
     - source: CFNaturalAmbition
       slot: 0
@@ -829,10 +829,10 @@
 # Her dwarven scattergun costs 10 gp, so leather armor stands in for the studded leather the coin no longer covers. The
 # reinforced stock is not in the game.
 - type: premadeHero
-  id: Nhalmika
-  characterName: Nhalmika
-  summary: cf-premade-nhalmika-summary
-  flavorText: cf-premade-nhalmika-flavor
+  id: Hilde
+  characterName: Hilde
+  summary: cf-premade-hilde-summary
+  flavorText: cf-premade-hilde-flavor
   order: 17
   species: Dwarf
   sex: Female
@@ -866,10 +866,10 @@
 # Aklo, Chthonian and Necril are not languages here. The pick is the sheet's, and the leg brace only flavour. A
 # thaumaturge's second implement comes at level 5: his is the tome.
 - type: premadeHero
-  id: Mios
-  characterName: Mios
-  summary: cf-premade-mios-summary
-  flavorText: cf-premade-mios-flavor
+  id: Wren
+  characterName: Wren
+  summary: cf-premade-wren-summary
+  flavorText: cf-premade-wren-flavor
   order: 18
   species: Human
   sex: Male
@@ -912,14 +912,14 @@
       slot: 0
       value: CFRoottoLife
 
-# Remaster psychics choose no class feat at level 1; the game offers one, so he has Mental Buffer. Kelish and Mwangi
+# Remaster psychics choose no class feat at level 1; the game offers one, so he has Mental Buffer. The sheet's regional languages
 # are not languages here. Figment, Shield and Imaginary Weapon come from the Tangible Dream, so his other cantrips are
 # Daze and Detect Magic.
 - type: premadeHero
-  id: Thaleon
-  characterName: Thaleon
-  summary: cf-premade-thaleon-summary
-  flavorText: cf-premade-thaleon-flavor
+  id: Elarion
+  characterName: Elarion
+  summary: cf-premade-elarion-summary
+  flavorText: cf-premade-elarion-flavor
   order: 19
   species: CF-Elf
   sex: Male
@@ -964,10 +964,10 @@
 # sheet: Jotun stands for it. Ten boosts on the sheet do not fit the nine a build has, so Constitution stays at +0.
 # The commander's banner and tactics folio are not items; the repair toolkit is left out to fit her coin.
 - type: premadeHero
-  id: Ulka
-  characterName: Ulka
-  summary: cf-premade-ulka-summary
-  flavorText: cf-premade-ulka-flavor
+  id: Varga
+  characterName: Varga
+  summary: cf-premade-varga-summary
+  flavorText: cf-premade-varga-flavor
   order: 20
   species: CF-Orc
   sex: Female
@@ -1000,15 +1000,15 @@
     loadoutCopies:
       CFLoadoutDagger: 1
 
-# Grimmyr is a jotunborn, which the game does not have: he is an orc with the Hold-Scarred heritage, and Orc Ferocity
+# Haldor is a giant-kin ancestry on the sheet, which the game does not have: he is an orc with the Hold-Scarred heritage, and Orc Ferocity
 # stands for Caretaker's Intuition. Jotun is a language here, but an orc of Intelligence +0 learns none, so he speaks
 # Common and Orcish. Wisdom is +1 where the sheet has +2, since an orc's boosts are spent differently. Five class
 # skills do not fit three picks: Diplomacy and Religion are left out. The gauntlets are not in the game.
 - type: premadeHero
-  id: Grimmyr
-  characterName: Grimmyr
-  summary: cf-premade-grimmyr-summary
-  flavorText: cf-premade-grimmyr-flavor
+  id: Haldor
+  characterName: Haldor
+  summary: cf-premade-haldor-summary
+  flavorText: cf-premade-haldor-flavor
   order: 21
   species: CF-Orc
   sex: Male
@@ -1048,10 +1048,10 @@
 # here. His epithet comes at level 3 in the rules; the game asks for it at level 1, so he has Brave. The noble branch
 # is a plain spear, the skybearer's belt has no item, and bowling stones are left out.
 - type: premadeHero
-  id: Nahoa
-  characterName: Nahoa
-  summary: cf-premade-nahoa-summary
-  flavorText: cf-premade-nahoa-flavor
+  id: Orrin
+  characterName: Orrin
+  summary: cf-premade-orrin-summary
+  flavorText: cf-premade-orrin-flavor
   order: 22
   species: Human
   sex: Male
@@ -1093,12 +1093,12 @@
 
 # Musetouched is a nephilim lineage feat the game lacks: Natural Skill trains Occultism and Society, which the sheet
 # has. The Seer practice already gives Apparition Sense, so her class feat is Channeler's Stance. Tangle Vine and
-# Hydraulic Push come from her apparitions. Skald and Varki are not languages here.
+# Hydraulic Push come from her apparitions. The sheet's northern languages are not languages here.
 - type: premadeHero
-  id: Samo
-  characterName: Samo
-  summary: cf-premade-samo-summary
-  flavorText: cf-premade-samo-flavor
+  id: Pell
+  characterName: Pell
+  summary: cf-premade-pell-summary
+  flavorText: cf-premade-pell-flavor
   order: 23
   species: Human
   sex: Female
@@ -1142,14 +1142,14 @@
     - { rank: 0, index: 1, spell: Guidance }
     - { rank: 1, index: 0, spell: Fear }
 
-# Her dragon eidolon makes her an arcane caster. Kibwani and Mwangi are not languages here, so Elven stands in.
+# Her dragon eidolon makes her an arcane caster. The sheet's regional languages are not languages here, so Elven stands in.
 # Her Skilled Human pick is Stealth, and Survival is left out: the dragon trains Arcana, which her background also
 # gives, and the builder adds no pick for the overlap.
 - type: premadeHero
-  id: Ija
-  characterName: Ija
-  summary: cf-premade-ija-summary
-  flavorText: cf-premade-ija-flavor
+  id: Imra
+  characterName: Imra
+  summary: cf-premade-imra-summary
+  flavorText: cf-premade-imra-flavor
   order: 24
   species: Human
   sex: Female
@@ -1196,16 +1196,16 @@
     - { rank: 0, index: 4, spell: Spout }
     - { rank: 1, index: 0, spell: ForceBarrage }
 
-# Pallemi is an automaton, which the game does not have: he is an android with the Warrior heritage. Androids have no
+# Anvil is a constructed ancestry on the sheet, which the game does not have: he is an android with the Warrior heritage. Androids have no
 # ancestry feats yet, so Reinforced Chassis is left out, and the android's Charisma flaw leaves him at +0. Empyrean is
 # not a language here. His background trains Crafting, which the class also gives, so Stealth is the class skill left
 # out. A runesmith knows six runes in the game's list, where the rules give four at level 1: Holtrik and Atryl are the
 # two more. The artisan's and repair toolkits are not items.
 - type: premadeHero
-  id: Pallemi
-  characterName: Pallemi
-  summary: cf-premade-pallemi-summary
-  flavorText: cf-premade-pallemi-flavor
+  id: Anvil
+  characterName: Anvil
+  summary: cf-premade-anvil-summary
+  flavorText: cf-premade-anvil-flavor
   order: 25
   species: CF-Android
   sex: Male
@@ -1234,10 +1234,10 @@
 # Remaster magi choose no class feat at level 1; the game offers one, so he has Magus's Analysis. Diabolic is not a
 # language here. The scroll of sure strike is not an item.
 - type: premadeHero
-  id: Seltyiel
-  characterName: Seltyiel
-  summary: cf-premade-seltyiel-summary
-  flavorText: cf-premade-seltyiel-flavor
+  id: Caelan
+  characterName: Caelan
+  summary: cf-premade-caelan-summary
+  flavorText: cf-premade-caelan-flavor
   order: 26
   species: Human
   sex: Male
@@ -1275,16 +1275,16 @@
     - { rank: 0, index: 4, spell: TangleVine }
     - { rank: 1, index: 0, spell: Thunderstrike }
 
-# A lizardfolk has an Intelligence flaw and the game has no choice of two free boosts in its place, so Usharak's
+# A lizardfolk has an Intelligence flaw and the game has no choice of two free boosts in its place, so Ossath's
 # Intelligence is +3, not +4: he trains five class skills (Nature and Survival are left out) and learns three
 # languages. Boggard is not a language here. Harm is not an occult spell, so his rank 1 spell is Grim Tendrils.
 # Remaster necromancers choose no class feat at level 1; the game offers one, so he has Death Speaker. Detect Magic
 # comes from Bone Magic. The scroll of bone shield is not an item.
 - type: premadeHero
-  id: Usharak
-  characterName: Usharak
-  summary: cf-premade-usharak-summary
-  flavorText: cf-premade-usharak-flavor
+  id: Ossath
+  characterName: Ossath
+  summary: cf-premade-ossath-summary
+  flavorText: cf-premade-ossath-flavor
   order: 27
   species: CF-Lizardfolk
   sex: Male

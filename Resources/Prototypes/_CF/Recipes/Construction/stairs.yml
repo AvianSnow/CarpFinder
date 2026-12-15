@@ -192,3 +192,58 @@
   canBuildInImpassable: false
   conditions:
     - !type:TileNotBlocked
+
+# Dirt cliff stairs (Graphs/Structures/Stairs/dirt_cliff.yml).
+
+- type: construction
+  id: CFZLevelStairsDirtCliff
+  graph: CFZLevelDirtCliff
+  startNode: start
+  targetNode: CFZLevelStairsDirtCliff
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+    - !type:TileNotBlocked
+
+- type: construction
+  id: CFZLevelStairsDirtCliffCorner
+  graph: CFZLevelDirtCliff
+  startNode: start
+  targetNode: CFZLevelStairsDirtCliffCorner
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+    - !type:TileNotBlocked
+
+- type: construction
+  id: CFZLevelStairsDirtCliffCornerInner
+  graph: CFZLevelDirtCliff
+  startNode: start
+  targetNode: CFZLevelStairsDirtCliffCornerInner
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+    - !type:TileNotBlocked
+
+# A stair rail (Graphs/Structures/Stairs/outline.yml), built over a stairwell on the level above. The tile there is
+# open, so it may stand where nothing else could. Turn it so its open end faces where the stair arrives.
+
+- type: construction
+  id: CFStairOutline
+  graph: CFStairOutline
+  startNode: start
+  targetNode: CFStairOutline
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+    - !type:TileNotBlocked
+      failIfSpace: false
+      failIfNotSturdy: false

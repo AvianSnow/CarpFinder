@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Magus
+  book: Expanded
   name: cf-class-magus
   description: cf-class-description-magus
   hitPoints: 8

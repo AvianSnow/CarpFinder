@@ -10,7 +10,7 @@
   components:
   - type: Sprite
     drawdepth: Mobs
-    sprite: _CP14/Structures/Flora/Crystal/crystal.rsi
+    sprite: _CF/Structures/Flora/Crystal/crystal.rsi
     layers:
       - state: medium1
         map: ["random"]

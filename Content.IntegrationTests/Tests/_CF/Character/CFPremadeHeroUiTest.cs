@@ -50,8 +50,8 @@ public sealed class CFPremadeHeroUiTest : GameTest
     private static (CFPremadeHeroRow Row, Button Button, RichTextLabel Label, float Height) Build(float width)
     {
         var label = new RichTextLabel();
-        label.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString("cf-premade-ezren-summary")));
-        var button = new Button { Text = Loc.GetString("cf-premade-add", ("name", "Merisiel")), MinWidth = 130 };
+        label.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString("cf-premade-aldous-summary")));
+        var button = new Button { Text = Loc.GetString("cf-premade-add", ("name", "Sylvaine")), MinWidth = 130 };
         var row = new CFPremadeHeroRow(label, button);
 
         row.Measure(new Vector2(width, 4000f));

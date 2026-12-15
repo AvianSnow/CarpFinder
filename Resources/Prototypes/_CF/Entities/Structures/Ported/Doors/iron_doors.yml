@@ -9,7 +9,7 @@
   suffix: Opened
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Doors/iron_door.rsi
+    sprite: _CF/Structures/Doors/iron_door.rsi
     layers:
     - state: closed
       map: ["enum.DoorVisualLayers.Base"]

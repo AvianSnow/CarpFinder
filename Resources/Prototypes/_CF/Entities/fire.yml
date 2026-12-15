@@ -48,6 +48,9 @@
     blacklist:
       tags:
         - Catwalk
+  # Advanced NPCs steer round it, but a dim one charges through.
+  - type: CFDangerousTile
+    temporary: true
   - type: TileEntityEffect
     effects:
     - !type:Ignite

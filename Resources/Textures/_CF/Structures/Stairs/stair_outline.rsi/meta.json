@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Made for CarpFinder (StairOutline.png in this folder), cropped to 32x32 and its steps continued over a second tile",
+    "size": {
+        "x": 32,
+        "y": 64
+    },
+    "states": [
+        {
+            "name": "outline"
+        }
+    ]
+}

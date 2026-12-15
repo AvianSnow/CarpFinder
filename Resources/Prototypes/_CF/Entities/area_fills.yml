@@ -109,7 +109,7 @@
     lifetime: 6
   - type: Sprite
     drawdepth: FloorObjects
-    sprite: _CP14/Structures/Flora/snowdrift.rsi
+    sprite: _CF/Structures/Flora/snowdrift.rsi
     layers:
     - state: full
   - type: CFDifficultTerrain

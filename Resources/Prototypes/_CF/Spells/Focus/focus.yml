@@ -158,6 +158,10 @@
   name: Lay on Hands
   description: A touch heals a creature for 6 Hit Points, or more when heightened. Costs a Focus Point.
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Classes/cleric.rsi
+    layers:
+    - state: layonhands
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

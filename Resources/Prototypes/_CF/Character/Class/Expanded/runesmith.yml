@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Runesmith
+  book: Expanded
   name: cf-class-runesmith
   description: cf-class-description-runesmith
   hitPoints: 8

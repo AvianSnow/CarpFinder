@@ -32,6 +32,11 @@ public sealed class CFGOAPEncounterTest : CFGOAPLoggedTest
 
     [TestPrototypes]
     private const string Prototypes = @"
+- type: goapTactics
+  id: CFGOAPEncounterTestTurns
+  turnChaining: true
+  discipline: 0
+
 - type: entity
   parent: MobHuman
   id: CFGOAPEncounterTestHero
@@ -239,6 +244,26 @@ public sealed class CFGOAPEncounterTest : CFGOAPLoggedTest
             SEntMan.EnsureComponent<CFStealthComponent>(brain).Active = true;
             Goap.Think(brain);
             Assert.That(brain.Comp.Goal?.Id, Is.EqualTo("StayHidden"));
+        });
+    }
+
+    [Test]
+    public async Task ACreatureThatFightsInTurnsStillFlanks()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var spawner = Spawner(1);
+            Hero(5);
+            Encounters.Spawn(spawner);
+            var brain = Brain(spawner.Comp.Members[0]);
+            brain.Comp.Tactics = "CFGOAPEncounterTestTurns";
+            Goap.Start(brain);
+
+            Goap.Think(brain);
+            Assert.That(brain.Comp.Plan.Select(p => p.Id), Is.EqualTo(new[] { "TakeFlank", "FightTurnFlanked" }),
+                "Turns take the place of single Strikes, flanked or not. The plan: "
+                + string.Join(", ", brain.Comp.Plan.Select(p => p.Id)));
         });
     }
 

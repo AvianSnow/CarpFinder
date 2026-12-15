@@ -189,6 +189,7 @@
   actions:
   - TakeFlank
   - StrikeFlanked
+  - FightTurnFlanked
   # Laid down beside them: a mortar for wheat, a bucket for the well, a knife for a loaf, a survival knife for what
   # they hunt, clippers for seeds, and planks for the fire.
   supplies:

@@ -1,0 +1,71 @@
+<Document>
+# Conditions
+Conditions are shown in the row above your hit point bar, with their value. Where the rules say a condition lasts until your next turn, it lasts 6 seconds. Conditions with a value take that much off what they affect, and several status penalties on the same roll do not add up: the worst one counts.
+
+<Table Columns="2">
+<ColorBox><Box>[bold]Condition[/bold]</Box></ColorBox>
+<ColorBox><Box>[bold]What it does here[/bold]</Box></ColorBox>
+<ColorBox><Box>Blinded</Box></ColorBox>
+<ColorBox><Box>You cannot see. Everything is hidden from you.</Box></ColorBox>
+<ColorBox><Box>Clumsy</Box></ColorBox>
+<ColorBox><Box>A penalty equal to its value on AC, Reflex saves and Dexterity skills.</Box></ColorBox>
+<ColorBox><Box>Concealed</Box></ColorBox>
+<ColorBox><Box>Anyone targeting you rolls a flat check and needs 5 or more.</Box></ColorBox>
+<ColorBox><Box>Confused</Box></ColorBox>
+<ColorBox><Box>Off-guard, no reactions, and your melee Strikes land on a random creature in reach. Each time you take damage, a DC 11 flat check ends it.</Box></ColorBox>
+<ColorBox><Box>Controlled</Box></ColorBox>
+<ColorBox><Box>You fight for whoever controls you, and your old friends are now your enemies.</Box></ColorBox>
+<ColorBox><Box>Dazzled</Box></ColorBox>
+<ColorBox><Box>Targeting anything needs a 5 or more on a flat check.</Box></ColorBox>
+<ColorBox><Box>Deafened</Box></ColorBox>
+<ColorBox><Box>-2 to Perception.</Box></ColorBox>
+<ColorBox><Box>Diseased</Box></ColorBox>
+<ColorBox><Box>A disease is running its stages in you. The condition row shows the stage.</Box></ColorBox>
+<ColorBox><Box>Doomed</Box></ColorBox>
+<ColorBox><Box>You die at a lower dying value: dying 4 minus your doomed value.</Box></ColorBox>
+<ColorBox><Box>Drained</Box></ColorBox>
+<ColorBox><Box>A penalty equal to its value on Fortitude saves.</Box></ColorBox>
+<ColorBox><Box>Dying</Box></ColorBox>
+<ColorBox><Box>You are down at 0 Hit Points. See Dying.</Box></ColorBox>
+<ColorBox><Box>Enfeebled</Box></ColorBox>
+<ColorBox><Box>A penalty equal to its value on melee attack and damage rolls and Strength skills.</Box></ColorBox>
+<ColorBox><Box>Fascinated</Box></ColorBox>
+<ColorBox><Box>-2 to Perception and skill checks.</Box></ColorBox>
+<ColorBox><Box>Fatigued</Box></ColorBox>
+<ColorBox><Box>-1 to AC and saves, and you cannot Rage. It lasts a real minute.</Box></ColorBox>
+<ColorBox><Box>Fleeing</Box></ColorBox>
+<ColorBox><Box>You cannot Strike, cast or use activities. You can only move.</Box></ColorBox>
+<ColorBox><Box>Frightened</Box></ColorBox>
+<ColorBox><Box>A penalty equal to its value on every check and DC. It eases by 1 each new turn.</Box></ColorBox>
+<ColorBox><Box>Grabbed</Box></ColorBox>
+<ColorBox><Box>Off-guard and held in place. Press a move key to Escape.</Box></ColorBox>
+<ColorBox><Box>Hidden</Box></ColorBox>
+<ColorBox><Box>Others know where you are but cannot see you. They need an 11 on a flat check to target you.</Box></ColorBox>
+<ColorBox><Box>Immobilized</Box></ColorBox>
+<ColorBox><Box>You cannot move.</Box></ColorBox>
+<ColorBox><Box>Off-guard</Box></ColorBox>
+<ColorBox><Box>-2 to AC.</Box></ColorBox>
+<ColorBox><Box>Paralyzed</Box></ColorBox>
+<ColorBox><Box>You cannot act, and you are off-guard.</Box></ColorBox>
+<ColorBox><Box>Poisoned</Box></ColorBox>
+<ColorBox><Box>A poison is running its stages in you. The condition row shows the stage.</Box></ColorBox>
+<ColorBox><Box>Prone</Box></ColorBox>
+<ColorBox><Box>Off-guard, and -2 to your attack rolls. Press C to stand, for 1 action.</Box></ColorBox>
+<ColorBox><Box>Quickened</Box></ColorBox>
+<ColorBox><Box>One more action in your pool.</Box></ColorBox>
+<ColorBox><Box>Restrained</Box></ColorBox>
+<ColorBox><Box>Immobilized and off-guard, and you cannot Strike, cast or use activities. You can still Escape.</Box></ColorBox>
+<ColorBox><Box>Sickened</Box></ColorBox>
+<ColorBox><Box>A penalty equal to its value on AC, attacks, saves, Perception and skill checks.</Box></ColorBox>
+<ColorBox><Box>Slowed</Box></ColorBox>
+<ColorBox><Box>Its value in actions comes off your pool.</Box></ColorBox>
+<ColorBox><Box>Stunned</Box></ColorBox>
+<ColorBox><Box>You lose that many actions at once.</Box></ColorBox>
+<ColorBox><Box>Stupefied</Box></ColorBox>
+<ColorBox><Box>A penalty equal to its value on Will saves and Perception.</Box></ColorBox>
+<ColorBox><Box>Wounded</Box></ColorBox>
+<ColorBox><Box>You go further toward death each time you drop. A long rest or Treat Wounds clears it.</Box></ColorBox>
+</Table>
+
+See [textlink="Dying" link="CFDying"] for dying and wounded, and [textlink="Stealth and light" link="CFStealth"] for hidden and undetected.
+</Document>

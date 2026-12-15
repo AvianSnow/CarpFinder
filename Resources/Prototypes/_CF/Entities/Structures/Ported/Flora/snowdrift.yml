@@ -14,10 +14,10 @@
   - type: PlacementReplacement
     key: floorTile
   - type: Sprite
-    sprite: _CP14/Structures/Flora/snowdrift.rsi
+    sprite: _CF/Structures/Flora/snowdrift.rsi
     drawdepth: BelowFloor
   - type: Icon
-    sprite: _CP14/Structures/Flora/snowdrift.rsi
+    sprite: _CF/Structures/Flora/snowdrift.rsi
     state: full
   - type: IconSmooth
     key: CFSnowdrift

@@ -1,0 +1,70 @@
+# Builds for companions that are characters, not stat blocks: the cleric companion (Entities/Mobs/Companions/cleric.yml)
+# is this build, applied and levelled exactly as a player's is. listed: false keeps them out of the Premade heroes window.
+#
+# Sister Maren is Solenne's level 1 build (premade_heroes.yml), with a pick in every slot up to level 5:
+# Communal Healing and Directed Channel, Battle Medicine and Continual Recovery, Toughness, Medicine to expert at 3,
+# Religion at 5, the Fighter Dedication and Fighter Resiliency from the Free Archetype, and the spells each level adds.
+- type: premadeHero
+  id: CompanionCleric
+  listed: false
+  characterName: Sister Maren
+  summary: cf-premade-companion-cleric-summary
+  species: Human
+  sex: Female
+  gender: Female
+  age: 34
+  skinColor: "#c99b77"
+  eyeColor: "#4a3a2a"
+  markings:
+  - id: HumanHairBun
+    color: "#3b2a1c"
+  job: CFAdventurer
+  build:
+    class: Cleric
+    heritage: VersatileHuman
+    background: cf-background-acolyte
+    deity: Solhara
+    classChoices: [ DoctrineCloistered ]
+    ancestryFreeBoosts: [ Wisdom, Strength ]
+    backgroundBoost: Wisdom
+    backgroundFreeBoost: Charisma
+    freeBoosts: [ Wisdom, Strength, Dexterity, Intelligence ]
+    backgroundTrainedSkills: [ Religion, Diplomacy ]
+    classTrainedSkills: [ Medicine, Athletics ]
+    ancestryFeat: CFHaughtyObstinacy
+    classFeat: CFHealingHands
+    classFeatLevel2: CFCommunalHealing
+    skillFeatLevel2: CFBattleMedicine
+    archetypeFeatLevel2: CFFighterDedication
+    generalFeatLevel3: CFToughness
+    skillIncreaseLevel3: Medicine
+    classFeatLevel4: CFDirectedChannel
+    skillFeatLevel4: CFContinualRecovery
+    archetypeFeatLevel4: CFFighterResiliency
+    ancestryFeatLevel5: CFCooperativeNature
+    skillIncreaseLevel5: Religion
+    abilityBoostsLevel5: [ Wisdom, Constitution, Dexterity, Strength ]
+    optionPicks:
+    - source: VersatileHuman
+      slot: 0
+      value: CFArmorProficiency
+    - source: CFDomainInitiate
+      slot: 0
+      value: Sun
+    - source: CFFighterDedication
+      slot: 0
+      value: Acrobatics
+    spells:
+    - { rank: 0, index: 0, spell: DivineLance }
+    - { rank: 0, index: 1, spell: Stabilize }
+    - { rank: 0, index: 2, spell: Shield }
+    - { rank: 0, index: 3, spell: Guidance }
+    - { rank: 0, index: 4, spell: Light }
+    - { rank: 1, index: 0, spell: Bless }
+    - { rank: 1, index: 1, spell: Sanctuary }
+    - { rank: 1, index: 2, spell: Bless }
+    - { rank: 2, index: 0, spell: Restoration }
+    - { rank: 2, index: 1, spell: Calm }
+    - { rank: 2, index: 2, spell: Restoration }
+    - { rank: 3, index: 0, spell: Heroism }
+    - { rank: 3, index: 1, spell: Heroism }

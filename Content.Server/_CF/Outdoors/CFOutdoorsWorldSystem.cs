@@ -1,3 +1,4 @@
+using Content.Shared.CF.Lighting;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Weather;
 using Content.Shared.Atmos.Components;
@@ -53,6 +54,7 @@ public sealed partial class CFOutdoorsWorldSystem : EntitySystem
         lightCycle.Duration = TimeSpan.FromHours(cycle);
         lightCycle.Offset = TimeSpan.FromHours((cycle - day) / 2);
         lightCycle.InitialOffset = false;
+        lightCycle.MinLightLevel = CFLightSystem.Moonlight;
         AddComp(ent, lightCycle);
     }
 

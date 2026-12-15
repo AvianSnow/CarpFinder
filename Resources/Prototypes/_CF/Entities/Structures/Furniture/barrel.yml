@@ -44,7 +44,7 @@
             False: { visible: true }
     - type: Sprite
       drawdepth: Mobs
-      sprite: _CP14/Structures/Furniture/Barrels/barrel.rsi
+      sprite: _CF/Structures/Furniture/Barrels/barrel.rsi
       noRot: true
       layers:
         - state: barrel_open

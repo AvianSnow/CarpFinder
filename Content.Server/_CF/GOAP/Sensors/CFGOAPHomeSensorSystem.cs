@@ -16,8 +16,9 @@ public sealed partial class CFGOAPHomeSensorSystem : EntitySystem
     {
         var creature = args.Creature;
         var range = creature.Comp.GoingHome ? CFGOAPSystem.HomeArrival : creature.Comp.HomeRange;
-        if (!_goap.TryGetHome(creature, out var home)
-            || (home.Position - _transform.GetMapCoordinates(creature).Position).Length() <= range)
+        var here = _transform.GetMapCoordinates(creature);
+        if (!_goap.TryGetHome(creature, out var home, anyLevel: true)
+            || home.MapId == here.MapId && (home.Position - here.Position).Length() <= range)
             args.Facts |= CFGOAPFact.AtHome;
     }
 }

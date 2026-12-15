@@ -200,6 +200,30 @@ public sealed partial class CFQuestBoardWindow : DefaultWindow
             });
         }
 
+        for (var i = 0; i < quest.Objectives.Count; i++)
+        {
+            var objective = quest.Objectives[i];
+            var done = i < row.Done.Length ? row.Done[i] : 0;
+            text.AddChild(new Label
+            {
+                Text = Loc.GetString("cf-quest-window-objective",
+                    ("done", done),
+                    ("amount", objective.Amount),
+                    ("what", Loc.GetString(objective.Name))),
+                FontColorOverride = done >= objective.Amount ? Color.FromHex("#7fbf7f") : null,
+            });
+        }
+
+        // Where it takes place: the airship's navigator shows it beside that adventure while it is taken.
+        if (quest.Adventure is { } where && _prototypes.TryIndex(where, out var adventure))
+        {
+            text.AddChild(new Label
+            {
+                Text = Loc.GetString("cf-quest-window-where", ("adventure", Loc.GetString(adventure.Name))),
+                FontColorOverride = Color.FromHex("#8fb8de"),
+            });
+        }
+
         var tier = Loc.GetString(CFQuestText.TierKey(quest.Tier));
         var xp = XpFor(quest);
         text.AddChild(new Label

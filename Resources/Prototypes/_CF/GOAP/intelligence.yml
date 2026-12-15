@@ -1,0 +1,15 @@
+# What a creature's wits let it do, by its Intelligence modifier (PF2e). The highest tier its modifier reaches is used.
+# A brain with no `intelligence` fights as before. The reaction and friendly-fire gates at +1 and +2 come with casting.
+- type: goapIntelligence
+  id: Default
+  tiers:
+  # A beast: charges through fire, and its judgement wanders a good deal.
+  - atLeast: -99
+    ignoresHazards: true
+    noise: 0.3
+  # Dull: fears fire, still a little erratic.
+  - atLeast: -3
+    noise: 0.15
+  # Average and up: steady, and picks out the caster.
+  - atLeast: 0
+    weighsCasters: true

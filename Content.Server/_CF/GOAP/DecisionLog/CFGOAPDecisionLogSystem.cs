@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Text;
 using Content.Server.CF.GOAP.Steering;
+using Content.Server.CF.GOAP.Steps;
 using Content.Shared.CF.GOAP;
 using Robust.Shared.Timing;
 
@@ -87,12 +88,27 @@ public sealed partial class CFGOAPDecisionLogSystem : EntitySystem
             Add(log, $"hurt by {ToPrettyString(goap.HurtBy)}");
         }
 
+        // The parts of a turn as it is planned: the burst it means to spend.
+        var turn = TryComp(uid, out CFGOAPTurnComponent? burst) ? string.Join(", ", burst.Parts.Select(p => p.Part)) : string.Empty;
+        if (turn != log.Turn)
+        {
+            log.Turn = turn;
+            if (turn.Length > 0)
+                Add(log, $"turn {turn}");
+        }
+
         if (TryComp(uid, out CFGOAPSteeringComponent? steering))
             WatchSteering(log, steering);
     }
 
     private void WatchPlan(CFGOAPDecisionLogComponent log, CFGOAPComponent goap)
     {
+        if (goap.Directive != log.Directive)
+        {
+            log.Directive = goap.Directive;
+            Add(log, $"directive {goap.Directive ?? "none"}");
+        }
+
         if (goap.Goal != log.Goal)
         {
             log.Goal = goap.Goal;

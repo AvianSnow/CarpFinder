@@ -1,0 +1,15 @@
+<Document>
+# Playing
+Carps & Crypts runs Pathfinder Second Edition in real time. There are no turns: everyone acts at once, and actions are paid for from a pool that refills by itself. The pages under this one explain how.
+
+## Checks and degrees of success
+Nearly everything is a check: a d20 plus a modifier, against a DC. Beat or meet the DC and you succeed. Beat it by 10 or more and you succeed critically; miss it by 10 or more and you fail critically. A natural 20 makes the result one step better, and a natural 1 one step worse.
+
+An attack roll is a check against the target's AC. A saving throw is the target's check against your DC.
+
+## Where to start
+- [textlink="Actions" link="CFActionEconomy"]: the action pool, reactions, and what "until your next turn" means here.
+- [textlink="Strikes" link="CFStrikes"]: attacking, the multiple attack penalty, critical hits.
+- [textlink="Actions and controls" link="CFActions"]: every input for fighting.
+- [textlink="Defense" link="CFDefense"]: AC, shields, cover, flanking and saves.
+</Document>

@@ -12,7 +12,7 @@
   - type: Sprite
     drawdepth: Mobs
     snapCardinals: true
-    sprite: _CP14/Structures/Storage/glass_showcase.rsi
+    sprite: _CF/Structures/Storage/glass_showcase.rsi
     state: base
   - type: EntityStorage
     isCollidableWhenOpen: true

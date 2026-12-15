@@ -5,9 +5,9 @@
   description: A solid stone natural wall. It has a cave-like coldness to it.
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/cave_stone.rsi
+      sprite: _CF/Structures/Walls/cave_stone.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/cave_stone.rsi
+      sprite: _CF/Structures/Walls/cave_stone.rsi
     - type: IconSmooth
       states:
         - !type:CornerSpriteSmoothing
@@ -54,9 +54,9 @@
   parent: CFWallStone
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/marble_stone.rsi
+      sprite: _CF/Structures/Walls/Natural/marble_stone.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/marble_stone.rsi
+      sprite: _CF/Structures/Walls/Natural/marble_stone.rsi
     - type: Destructible
       thresholds:
         - trigger: !type:DamageTrigger
@@ -88,9 +88,9 @@
   description: An extremely durable stone. Your tools don't seem to be enough to break through it.
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_strong.rsi
+      sprite: _CF/Structures/Walls/cave_stone_strong.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/cave_stone_strong.rsi
+      sprite: _CF/Structures/Walls/cave_stone_strong.rsi
     - type: IconSmooth
       states:
         - !type:CornerSpriteSmoothing
@@ -104,9 +104,9 @@
   description: A tall pile of dirt. Can a house be built from it?
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/dirt_wall.rsi
+      sprite: _CF/Structures/Walls/dirt.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/dirt_wall.rsi
+      sprite: _CF/Structures/Walls/dirt.rsi
     - type: IconSmooth
       states:
         - !type:CornerSpriteSmoothing
@@ -153,9 +153,9 @@
   description: Earth packed so hard by the weight above that no tool bites into it.
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/dirt_wall.rsi
+      sprite: _CF/Structures/Walls/dirt.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/dirt_wall.rsi
+      sprite: _CF/Structures/Walls/dirt.rsi
     - type: IconSmooth
       states:
         - !type:CornerSpriteSmoothing
@@ -171,9 +171,9 @@
   description: Dense, marginal bushes. You can climb through them, but watch out for thorny branches!
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/leaf.rsi
+      sprite: _CF/Structures/Walls/leaf.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/leaf.rsi
+      sprite: _CF/Structures/Walls/leaf.rsi
     - type: IconSmooth
       key: CFWallLeaf
       states:
@@ -252,9 +252,9 @@
   description: A tall pile of snow. Can a house be built from it?
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/snow_wall.rsi
+      sprite: _CF/Structures/Walls/snow.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/snow_wall.rsi
+      sprite: _CF/Structures/Walls/snow.rsi
     - type: IconSmooth
       states:
         - !type:CornerSpriteSmoothing
@@ -300,9 +300,9 @@
   description: The solid form of the interdimensional continuum.
   components:
     - type: Sprite
-      sprite: _CP14/Structures/Walls/Natural/cave_dimensit.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_dimensit.rsi
     - type: Icon
-      sprite: _CP14/Structures/Walls/Natural/cave_dimensit.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_dimensit.rsi
     - type: IconSmooth
       states:
         - !type:CornerSpriteSmoothing

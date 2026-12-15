@@ -149,9 +149,11 @@ public enum CFGOAPFact : ulong
     /// <summary>It kept to its master. Only the StayWithMaster goal wants it, so a companion always has that to do.</summary>
     WithMaster = 1ul << 44,
 
-    // Multiple Attack Penalty. It is what most changes the worth of a Strike, so a change in it has to replan.
-    Attacked = 1 << 26,
-    AttackedTwice = 1 << 27,
+    // Helping friends with spells.
+    /// <summary>A friend in sight needs a spell it has: a dying ally, or a badly hurt one.</summary>
+    AllyInNeed = 1 << 26,
+    /// <summary>It has done what it could for its friends. Only an action gives it.</summary>
+    Aided = 1 << 27,
 }
 
 /// <summary>What running an action does.</summary>
@@ -207,6 +209,9 @@ public enum CFGOAPStep : byte
 
     /// <summary>A companion keeps behind its master, and stops there when they stop.</summary>
     Follow,
+
+    /// <summary>Wait for a full pool, then spend it in one burst of parts planned for the turn.</summary>
+    Turn,
 
     // A tribe's errands. Each walks to something and does one thing there. See Content.Server/_CF/GOAP/Society.
 
@@ -273,6 +278,12 @@ public enum CFGOAPValue : byte
 
     /// <summary>Waiting for the pool to refill. Only for tactics with any discipline.</summary>
     HoldBack,
+
+    /// <summary>The best turn it could plan, per action. Only for tactics with turn chaining.</summary>
+    Turn,
+
+    /// <summary>A shot on its own: as its prototype costs, or ruled out for tactics with turn chaining, which shoot in turns.</summary>
+    Shoot,
 }
 
 /// <summary>Something an advanced NPC wants. The highest priority that can be planned for wins.</summary>
@@ -306,6 +317,13 @@ public sealed partial class CFGOAPGoalPrototype : IPrototype
     /// <summary>Only counts below the profile's <see cref="CFGOAPProfilePrototype.FleeHealth"/>.</summary>
     [DataField]
     public bool BelowFleeHealth;
+
+    /// <summary>
+    /// A fighting goal, which a directive may leave out (<see cref="CFGOAPDirective.Goals"/>). Fleeing, healing, fire,
+    /// going home and chores are not.
+    /// </summary>
+    [DataField]
+    public bool Combat;
 
     /// <summary>
     /// Nothing is going on. It thinks once a second instead of twice, casts no long rays to spot enemies, since its
@@ -347,6 +365,19 @@ public sealed partial class CFGOAPActionPrototype : IPrototype
     /// <summary>What <see cref="CFGOAPStep.Maneuver"/> does.</summary>
     [DataField]
     public CFBasicAction Maneuver;
+
+    /// <summary>
+    /// A <see cref="CFGOAPStep.Turn"/> that only casts for friends, needs no target, and is over after one burst.
+    /// </summary>
+    [DataField]
+    public bool AidOnly;
+
+    /// <summary>
+    /// A <see cref="CFGOAPStep.Turn"/> made from where it stands, as a caster's: it does not keep beside its foe, and
+    /// only plans a Strike once the foe is in reach. Any other turn plans its Strikes as if in reach, since its plan gets there.
+    /// </summary>
+    [DataField]
+    public bool FromRange;
 
     /// <summary><see cref="CFGOAPStep.TakeFood"/> takes from the tribe's stores, not from the ground.</summary>
     [DataField]

@@ -1,3 +1,4 @@
+using Content.Shared.CF.Actions;
 using Content.Server.CF.GOAP.Influence;
 using Content.Server.CF.GOAP.Sensors;
 using Content.Server.CF.GOAP.Steering;
@@ -57,6 +58,7 @@ public sealed partial class CFGOAPSystem : EntitySystem
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
     [Dependency] private CFGOAPSteeringSystem _steering = default!;
+    [Dependency] private CFGOAPLevelWaySystem _levelWays = default!;
     [Dependency] private CFGOAPTacticsSystem _tactics = default!;
 
     /// <summary>Filled in as the step systems start up, and fixed after that. Nothing about a creature is kept here.</summary>
@@ -89,14 +91,16 @@ public sealed partial class CFGOAPSystem : EntitySystem
     }
 
     /// <summary>Where home is now. False if it has none it could walk to, such as one on another level.</summary>
-    public bool TryGetHome(Entity<CFGOAPComponent> ent, out MapCoordinates home)
+    public bool TryGetHome(Entity<CFGOAPComponent> ent, out MapCoordinates home, bool anyLevel = false)
     {
         home = default;
         if (ent.Comp.Home is not { } coordinates || !Exists(coordinates.EntityId))
             return false;
 
         home = _transform.ToMapCoordinates(coordinates);
-        return home.MapId == Transform(ent).MapID;
+        var here = Transform(ent).MapID;
+        // On another level it only counts while some way leads there: a home it cannot get back to is no home.
+        return home.MapId == here || anyLevel && _levelWays.CanReach(ent, home.MapId);
     }
 
     /// <summary>Stops whatever it was doing.</summary>
@@ -139,9 +143,22 @@ public sealed partial class CFGOAPSystem : EntitySystem
         RaiseLocalEvent(ref sense);
         ent.Comp.Facts = (ulong) sense.Facts;
         CheckReflexes(ent);
+        if (TryComp(ent, out CFGOAPSteeringComponent? wits))
+            wits.IgnoresHazards = _tactics.Tier(ent)?.IgnoresHazards ?? false;
 
-        var goal = Obeying(ent, out var plan) ? ObeyGoal : ChooseGoal(ent, out plan);
-        if (goal == ent.Comp.Goal && before == ent.Comp.Facts && ent.Comp.Step < ent.Comp.Plan.Count)
+        var directiveBefore = ent.Comp.Directive;
+        var directive = ResolveDirective(ent);
+
+        // Multiple Attack Penalty is what most changes the worth of a Strike, so a change in its stage has to replan.
+        var mapBefore = ent.Comp.MapStage;
+        ent.Comp.MapStage = CompOrNull<CFActionPoolComponent>(ent) is { } pool ? Math.Min(pool.MapAttacks, 2) : 0;
+
+        var goal = Obeying(ent, out var plan) ? ObeyGoal : ChooseGoal(ent, directive, out plan);
+        if (goal == ent.Comp.Goal
+            && before == ent.Comp.Facts
+            && mapBefore == ent.Comp.MapStage
+            && directiveBefore == ent.Comp.Directive
+            && ent.Comp.Step < ent.Comp.Plan.Count)
             return;
 
         // A plan that still starts the same way keeps running, so a fact flipping does not restart a walk.
@@ -184,7 +201,10 @@ public sealed partial class CFGOAPSystem : EntitySystem
     }
 
     /// <summary>The best goal that a plan exists for. A forced goal comes first while it lasts.</summary>
-    private ProtoId<CFGOAPGoalPrototype>? ChooseGoal(Entity<CFGOAPComponent> ent, out List<ProtoId<CFGOAPActionPrototype>> plan)
+    private ProtoId<CFGOAPGoalPrototype>? ChooseGoal(
+        Entity<CFGOAPComponent> ent,
+        CFGOAPDirective? directive,
+        out List<ProtoId<CFGOAPActionPrototype>> plan)
     {
         var profile = Profile(ent);
         var options = Options(ent, profile);
@@ -196,7 +216,10 @@ public sealed partial class CFGOAPSystem : EntitySystem
         foreach (var id in ent.Comp.Goals)
         {
             var goal = _prototypes.Index(id);
-            var priority = Priority(ent, goal, profile, health);
+            if (directive != null && !DirectiveAllows(directive, goal))
+                continue;
+
+            var priority = Priority(ent, goal, profile, health) + (directive?.Boost.GetValueOrDefault(id) ?? 0f);
             if (priority <= bestPriority || !Applies(ent, goal, profile, health))
                 continue;
 

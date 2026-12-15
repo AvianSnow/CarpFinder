@@ -29,7 +29,7 @@
   description: An unfinished wooden door.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Doors/wooden_frame.rsi
+    sprite: _CF/Structures/Doors/wooden_frame.rsi
     drawdepth: Mobs
     state: closed
   - type: Damageable
@@ -70,7 +70,7 @@
   description: An unfinished wooden birch door.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Doors/wooden_birch_frame.rsi
+    sprite: _CF/Structures/Doors/wooden_birch_frame.rsi
     drawdepth: Mobs
     state: closed
   - type: Damageable
@@ -111,7 +111,7 @@
   description: An unfinished iron door.
   components:
   - type: Sprite
-    sprite: _CP14/Structures/Doors/iron_frame.rsi
+    sprite: _CF/Structures/Doors/iron_frame.rsi
     drawdepth: Mobs
     state: closed
   - type: Damageable

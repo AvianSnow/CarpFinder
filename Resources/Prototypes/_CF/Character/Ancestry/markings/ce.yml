@@ -9,7 +9,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_ears.rsi
+    - sprite: _CF/Mobs/Customization/carcat_ears.rsi
       state: 1
 
 - type: marking
@@ -19,7 +19,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_ears.rsi
+    - sprite: _CF/Mobs/Customization/carcat_ears.rsi
       state: 2
 
 - type: marking
@@ -29,7 +29,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_ears.rsi
+    - sprite: _CF/Mobs/Customization/carcat_ears.rsi
       state: 3
 
 - type: marking
@@ -39,7 +39,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_ears.rsi
+    - sprite: _CF/Mobs/Customization/carcat_ears.rsi
       state: 4
 
 - type: marking
@@ -49,7 +49,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_ears.rsi
+    - sprite: _CF/Mobs/Customization/carcat_ears.rsi
       state: 5
 
 
@@ -60,7 +60,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_nose.rsi
+    - sprite: _CF/Mobs/Customization/carcat_nose.rsi
       state: 1
 
 - type: marking
@@ -70,7 +70,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_nose.rsi
+    - sprite: _CF/Mobs/Customization/carcat_nose.rsi
       state: 2
 
 - type: marking
@@ -80,7 +80,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_nose.rsi
+    - sprite: _CF/Mobs/Customization/carcat_nose.rsi
       state: 3
 
 - type: marking
@@ -90,7 +90,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_nose.rsi
+    - sprite: _CF/Mobs/Customization/carcat_nose.rsi
       state: 4
 
 - type: marking
@@ -100,7 +100,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_nose.rsi
+    - sprite: _CF/Mobs/Customization/carcat_nose.rsi
       state: 5
 
 - type: marking
@@ -110,7 +110,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_nose.rsi
+    - sprite: _CF/Mobs/Customization/carcat_nose.rsi
       state: 6
 
 
@@ -121,7 +121,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_cheek_left
 
 - type: marking
@@ -130,7 +130,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_cheek_right
 
 - type: marking
@@ -139,7 +139,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_chest_left
 
 - type: marking
@@ -148,7 +148,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_chest_right
 
 - type: marking
@@ -157,7 +157,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_cut_left
 
 - type: marking
@@ -166,7 +166,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_cut_right
 
 - type: marking
@@ -175,7 +175,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_eye_left
 
 - type: marking
@@ -184,7 +184,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_eye_right
 
 - type: marking
@@ -193,7 +193,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_eyebrow_left
 
 - type: marking
@@ -202,7 +202,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_eyebrow_right
 
 - type: marking
@@ -211,7 +211,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_half_face_left
 
 - type: marking
@@ -220,7 +220,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_half_face_right
 
 - type: marking
@@ -229,7 +229,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_near_rib_left
 
 - type: marking
@@ -238,7 +238,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_near_rib_right
 
 - type: marking
@@ -247,7 +247,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_scars.rsi
+    - sprite: _CF/Mobs/Customization/carcat_scars.rsi
       state: scar_nose
 
 
@@ -258,7 +258,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_wool/head.rsi
+    - sprite: _CF/Mobs/Customization/carcat_wool/head.rsi
       state: stripes
 
 - type: marking
@@ -267,7 +267,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_wool/torso.rsi
+    - sprite: _CF/Mobs/Customization/carcat_wool/torso.rsi
       state: stripes
 
 - type: marking
@@ -276,7 +276,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_wool/left_hand.rsi
+    - sprite: _CF/Mobs/Customization/carcat_wool/left_hand.rsi
       state: stripes
 
 - type: marking
@@ -285,7 +285,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_wool/right_hand.rsi
+    - sprite: _CF/Mobs/Customization/carcat_wool/right_hand.rsi
       state: stripes
 
 - type: marking
@@ -294,7 +294,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_wool/left_leg.rsi
+    - sprite: _CF/Mobs/Customization/carcat_wool/left_leg.rsi
       state: stripes
 
 - type: marking
@@ -303,7 +303,7 @@
   groupWhitelist: [CFCECarcat]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carcat_wool/right_leg.rsi
+    - sprite: _CF/Mobs/Customization/carcat_wool/right_leg.rsi
       state: stripes
 
 
@@ -360,7 +360,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 1
 
 - type: marking
@@ -369,7 +369,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 2
 
 - type: marking
@@ -378,7 +378,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 3
 
 - type: marking
@@ -387,7 +387,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 4
 
 - type: marking
@@ -396,7 +396,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 5
 
 - type: marking
@@ -405,7 +405,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 6
 
 - type: marking
@@ -414,7 +414,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 7
 
 - type: marking
@@ -423,7 +423,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 8
 
 - type: marking
@@ -432,7 +432,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 9
 
 - type: marking
@@ -441,7 +441,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 10
 
 - type: marking
@@ -450,7 +450,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 11
 
 - type: marking
@@ -459,7 +459,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 12
 
 - type: marking
@@ -468,7 +468,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 13
 
 - type: marking
@@ -477,7 +477,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 14
 
 - type: marking
@@ -486,7 +486,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 15
 
 - type: marking
@@ -495,7 +495,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_beak.rsi
+    - sprite: _CF/Mobs/Customization/carrin_beak.rsi
       state: 16
 
 
@@ -505,7 +505,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_facial_hair.rsi
+    - sprite: _CF/Mobs/Customization/carrin_facial_hair.rsi
       state: 1
 
 - type: marking
@@ -514,7 +514,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_facial_hair.rsi
+  - sprite: _CF/Mobs/Customization/carrin_facial_hair.rsi
     state: 2
 
 
@@ -524,7 +524,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_hair.rsi
+    - sprite: _CF/Mobs/Customization/carrin_hair.rsi
       state: 1
 
 - type: marking
@@ -533,7 +533,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_hair.rsi
+    - sprite: _CF/Mobs/Customization/carrin_hair.rsi
       state: 2
 
 - type: marking
@@ -542,7 +542,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_hair.rsi
+    - sprite: _CF/Mobs/Customization/carrin_hair.rsi
       state: 3
 
 - type: marking
@@ -551,7 +551,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_hair.rsi
+    - sprite: _CF/Mobs/Customization/carrin_hair.rsi
       state: 4
 
 - type: marking
@@ -560,7 +560,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_hair.rsi
+    - sprite: _CF/Mobs/Customization/carrin_hair.rsi
       state: 5
 
 - type: marking
@@ -569,7 +569,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_hair.rsi
+    - sprite: _CF/Mobs/Customization/carrin_hair.rsi
       state: 6
 
 - type: marking
@@ -578,7 +578,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_hair.rsi
+  - sprite: _CF/Mobs/Customization/carrin_hair.rsi
     state: 7
 
 - type: marking
@@ -587,7 +587,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_hair.rsi
+  - sprite: _CF/Mobs/Customization/carrin_hair.rsi
     state: 8
 
 - type: marking
@@ -596,7 +596,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_hair.rsi
+  - sprite: _CF/Mobs/Customization/carrin_hair.rsi
     state: 9
 
 
@@ -606,7 +606,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_head_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_head_markings.rsi
       state: arrows
 
 - type: marking
@@ -615,7 +615,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_head_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_head_markings.rsi
       state: cheeks
 
 - type: marking
@@ -624,7 +624,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_head_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_head_markings.rsi
       state: cheeks2
 
 - type: marking
@@ -633,7 +633,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_head_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_head_markings.rsi
       state: duck_strip
 
 - type: marking
@@ -642,7 +642,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_head_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_head_markings.rsi
       state: full_head
 
 - type: marking
@@ -651,7 +651,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_head_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_head_markings.rsi
       state: glasses
 
 
@@ -661,9 +661,9 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_tail.rsi
+  - sprite: _CF/Mobs/Customization/carrin_tail.rsi
     state: 1_primary
-  - sprite: _CE/Mobs/Customization/carrin_tail.rsi
+  - sprite: _CF/Mobs/Customization/carrin_tail.rsi
     state: 1_secondary
 
 - type: marking
@@ -672,9 +672,9 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_tail.rsi
+  - sprite: _CF/Mobs/Customization/carrin_tail.rsi
     state: 2_primary
-  - sprite: _CE/Mobs/Customization/carrin_tail.rsi
+  - sprite: _CF/Mobs/Customization/carrin_tail.rsi
     state: 2_secondary
 
 - type: marking
@@ -683,7 +683,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_tail.rsi
+  - sprite: _CF/Mobs/Customization/carrin_tail.rsi
     state: 3
 
 - type: marking
@@ -692,7 +692,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_tail.rsi
+  - sprite: _CF/Mobs/Customization/carrin_tail.rsi
     state: 4
 
 - type: marking
@@ -701,7 +701,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_tail.rsi
+  - sprite: _CF/Mobs/Customization/carrin_tail.rsi
     state: 5
 
 
@@ -711,7 +711,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_torso_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_torso_markings.rsi
       state: main
 
 - type: marking
@@ -720,7 +720,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_torso_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_torso_markings.rsi
       state: points
 
 - type: marking
@@ -729,7 +729,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_torso_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_torso_markings.rsi
       state: arrow
 
 - type: marking
@@ -738,11 +738,11 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_torso_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_torso_markings.rsi
       state: 1_standart
-    - sprite: _CE/Mobs/Customization/carrin_torso_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_torso_markings.rsi
       state: 2_standart
-    - sprite: _CE/Mobs/Customization/carrin_torso_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_torso_markings.rsi
       state: 3_standart
 
 - type: marking
@@ -751,9 +751,9 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/carrin_torso_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_torso_markings.rsi
       state: 1_titmouse
-    - sprite: _CE/Mobs/Customization/carrin_torso_markings.rsi
+    - sprite: _CF/Mobs/Customization/carrin_torso_markings.rsi
       state: 2_titmouse
 
 
@@ -763,9 +763,9 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 1_primary
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 1_secondary
 
 - type: marking
@@ -774,9 +774,9 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 2_primary
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 2_secondary
 
 - type: marking
@@ -785,9 +785,9 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 3_primary
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 3_secondary
 
 - type: marking
@@ -796,9 +796,9 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 4_primary
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 4_secondary
 
 - type: marking
@@ -807,9 +807,9 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 5_primary
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 5_secondary
 
 - type: marking
@@ -818,9 +818,9 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 6_primary
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 6_secondary
 
 - type: marking
@@ -829,7 +829,7 @@
   groupWhitelist: [CFCECarrin]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/carrin_wings.rsi
+  - sprite: _CF/Mobs/Customization/carrin_wings.rsi
     state: 7
 
 
@@ -840,7 +840,7 @@
   groupWhitelist: [CFCEElf]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/elf_ears.rsi
+    - sprite: _CF/Mobs/Customization/elf_ears.rsi
       state: ears1
 
 - type: marking
@@ -850,7 +850,7 @@
   groupWhitelist: [CFCEElf]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/elf_ears.rsi
+    - sprite: _CF/Mobs/Customization/elf_ears.rsi
       state: ears2
 
 - type: marking
@@ -860,7 +860,7 @@
   groupWhitelist: [CFCEElf]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/elf_ears.rsi
+    - sprite: _CF/Mobs/Customization/elf_ears.rsi
       state: ears3
 
 - type: marking
@@ -870,7 +870,7 @@
   groupWhitelist: [CFCEElf]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/elf_ears.rsi
+    - sprite: _CF/Mobs/Customization/elf_ears.rsi
       state: ears3_broken
 
 - type: marking
@@ -880,7 +880,7 @@
   groupWhitelist: [CFCEElf]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/elf_ears.rsi
+  - sprite: _CF/Mobs/Customization/elf_ears.rsi
     state: ears4
 
 
@@ -891,7 +891,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_ears.rsi
+    - sprite: _CF/Mobs/Customization/goblin_ears.rsi
       state: ears1
 
 - type: marking
@@ -901,7 +901,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_ears.rsi
+    - sprite: _CF/Mobs/Customization/goblin_ears.rsi
       state: ears2
 
 - type: marking
@@ -911,7 +911,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_ears.rsi
+    - sprite: _CF/Mobs/Customization/goblin_ears.rsi
       state: ears3
 
 
@@ -923,7 +923,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_nose.rsi
+    - sprite: _CF/Mobs/Customization/goblin_nose.rsi
       state: nose1
 
 - type: marking
@@ -933,7 +933,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_nose.rsi
+    - sprite: _CF/Mobs/Customization/goblin_nose.rsi
       state: nose2
 
 - type: marking
@@ -943,7 +943,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_nose.rsi
+    - sprite: _CF/Mobs/Customization/goblin_nose.rsi
       state: nose3
 
 
@@ -954,7 +954,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_cheek_left
 
 - type: marking
@@ -963,7 +963,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_cheek_right
 
 - type: marking
@@ -972,7 +972,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_chest_left
 
 - type: marking
@@ -981,7 +981,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_chest_right
 
 - type: marking
@@ -990,7 +990,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_cut_left
 
 - type: marking
@@ -999,7 +999,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_cut_right
 
 - type: marking
@@ -1008,7 +1008,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_eye_left
 
 - type: marking
@@ -1017,7 +1017,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_eye_right
 
 - type: marking
@@ -1026,7 +1026,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_eyebrow_left
 
 - type: marking
@@ -1035,7 +1035,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_eyebrow_right
 
 - type: marking
@@ -1044,7 +1044,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_half_face_left
 
 - type: marking
@@ -1053,7 +1053,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_half_face_right
 
 - type: marking
@@ -1062,7 +1062,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_near_rib_left
 
 - type: marking
@@ -1071,7 +1071,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_near_rib_right
 
 - type: marking
@@ -1080,7 +1080,7 @@
   groupWhitelist: [CFCEGoblin]
   canBeDisplaced: false
   sprites:
-    - sprite: _CE/Mobs/Customization/goblin_scars.rsi
+    - sprite: _CF/Mobs/Customization/goblin_scars.rsi
       state: scar_nose
 
 
@@ -1096,7 +1096,7 @@
         !type:SimpleColoring
           color: "#543825"
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_body_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_body_bark.rsi
     state: bark1
 
 - type: marking
@@ -1110,7 +1110,7 @@
         !type:SimpleColoring
           color: "#543825"
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_body_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_body_bark.rsi
     state: bark2
 
 - type: marking
@@ -1124,7 +1124,7 @@
         !type:SimpleColoring
           color: "#543825"
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_body_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_body_bark.rsi
     state: bark3
 
 - type: marking
@@ -1138,7 +1138,7 @@
         !type:SimpleColoring
           color: "#d977c2" #Pink flowers!
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_body_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_body_bark.rsi
     state: bark4
 
 - type: marking
@@ -1152,7 +1152,7 @@
         !type:SimpleColoring
           color: "#543825"
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_body_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_body_bark.rsi
     state: bark5
 
 - type: marking
@@ -1166,7 +1166,7 @@
         !type:SimpleColoring
           color: "#d977c2" #Pink flowers!
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_body_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_body_bark.rsi
     state: bark6
 
 
@@ -1182,7 +1182,7 @@
         !type:SimpleColoring
           color: "#543825"
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_head_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_head_bark.rsi
     state: bark1
 
 - type: marking
@@ -1196,7 +1196,7 @@
         !type:SimpleColoring
           color: "#543825"
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_head_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_head_bark.rsi
     state: bark2
 
 - type: marking
@@ -1210,7 +1210,7 @@
         !type:SimpleColoring
           color: "#543825"
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_head_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_head_bark.rsi
     state: bark3
 
 - type: marking
@@ -1224,7 +1224,7 @@
         !type:SimpleColoring
           color: "#543825"
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_head_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_head_bark.rsi
     state: bark4
 
 - type: marking
@@ -1238,7 +1238,7 @@
         !type:SimpleColoring
           color: "#543825"
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_head_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_head_bark.rsi
     state: bark5
 
 - type: marking
@@ -1252,7 +1252,7 @@
         !type:SimpleColoring
           color: "#d977c2" #Pink flowers!
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_head_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_head_bark.rsi
     state: bark6
 
 - type: marking
@@ -1266,7 +1266,7 @@
         !type:SimpleColoring
           color: "#d977c2" #Pink flowers!
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_head_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_head_bark.rsi
     state: bark7
 
 - type: marking
@@ -1280,7 +1280,7 @@
         !type:SimpleColoring
           color: "#543825"
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_head_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_head_bark.rsi
     state: bark8
 
 - type: marking
@@ -1294,7 +1294,7 @@
         !type:SimpleColoring
           color: "#543825"
   sprites:
-  - sprite: _CE/Mobs/Customization/silva_head_bark.rsi
+  - sprite: _CF/Mobs/Customization/silva_head_bark.rsi
     state: bark9
 
 # Infernal horns and tail. Crystall Edge renamed these from the tiefling markings.
@@ -1304,9 +1304,9 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn1
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn1_gradient
 
 - type: marking
@@ -1315,7 +1315,7 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn2
 
 - type: marking
@@ -1324,7 +1324,7 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn3
 
 - type: marking
@@ -1333,7 +1333,7 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn3_broken
 
 - type: marking
@@ -1342,7 +1342,7 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn4
 
 - type: marking
@@ -1351,7 +1351,7 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn5
 
 - type: marking
@@ -1360,7 +1360,7 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn5_broken
 
 - type: marking
@@ -1369,9 +1369,9 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn6
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn6_gradient
 
 - type: marking
@@ -1380,9 +1380,9 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn7
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn7_gradient
 
 - type: marking
@@ -1391,7 +1391,7 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn8
 
 - type: marking
@@ -1400,7 +1400,7 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn9
 
 - type: marking
@@ -1409,9 +1409,9 @@
   groupWhitelist: [CFCEInfernal]
   canBeDisplaced: false
   sprites:
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn10
-  - sprite: _CE/Mobs/Customization/infernal_horns.rsi
+  - sprite: _CF/Mobs/Customization/infernal_horns.rsi
     state: horn10_gradient
 
 - type: marking
@@ -1421,7 +1421,7 @@
   canBeDisplaced: false
   forcedColoring: true
   sprites:
-    - sprite: _CE/Mobs/Customization/infernal_tails.rsi
+    - sprite: _CF/Mobs/Customization/infernal_tails.rsi
       state: tail
 
 - type: marking
@@ -1431,7 +1431,7 @@
   canBeDisplaced: false
   forcedColoring: true
   sprites:
-    - sprite: _CE/Mobs/Customization/infernal_tails.rsi
+    - sprite: _CF/Mobs/Customization/infernal_tails.rsi
       state: tail_spades
 
 
@@ -1446,7 +1446,7 @@
   canBeDisplaced: false
   forcedColoring: true
   sprites:
-    - sprite: _CE/Mobs/Customization/infernal_tails.rsi
+    - sprite: _CF/Mobs/Customization/infernal_tails.rsi
       state: tail_waggin
 
 - type: marking
@@ -1456,5 +1456,5 @@
   canBeDisplaced: false
   forcedColoring: true
   sprites:
-    - sprite: _CE/Mobs/Customization/infernal_tails.rsi
+    - sprite: _CF/Mobs/Customization/infernal_tails.rsi
       state: tail_spades_waggin

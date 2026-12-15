@@ -9,7 +9,7 @@
   - type: Clickable
   - type: Sprite
     noRot: true
-    sprite: _CP14/Structures/Decoration/tombstone.rsi
+    sprite: _CF/Structures/Decoration/tombstone.rsi
     drawdepth: Mobs
     offset: 0,0.3
     layers:

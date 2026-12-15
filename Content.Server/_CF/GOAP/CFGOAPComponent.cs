@@ -20,6 +20,26 @@ public sealed partial class CFGOAPComponent : Component
     [DataField]
     public ProtoId<CFGOAPTacticsPrototype> Tactics = "Default";
 
+    /// <summary>What its wits let it do, by its Intelligence modifier (<c>goapIntelligence</c>). Unset is as before.</summary>
+    [DataField]
+    public ProtoId<CFGOAPIntelligencePrototype>? Intelligence;
+
+    /// <summary>Its tactical phases (<c>goapDirectives</c>). Unset fights as every brain did before them.</summary>
+    [DataField]
+    public ProtoId<CFGOAPDirectivesPrototype>? Directives;
+
+    /// <summary>The directive that held on its last think, by its id.</summary>
+    [ViewVariables]
+    public string? Directive;
+
+    /// <summary>Tactics that directive puts in place of <see cref="Tactics"/>.</summary>
+    [ViewVariables]
+    public ProtoId<CFGOAPTacticsPrototype>? DirectiveTactics;
+
+    /// <summary>Since when it has had a target, for directives that wait on the fight.</summary>
+    [ViewVariables]
+    public TimeSpan? FightSince;
+
     /// <summary>
     /// It fights unlike any group it joins, as a leader such as the kobold trapper does, so an encounter leaves its
     /// personality, tactics and lists alone. Without this, an encounter's settings replace the monster's own.
@@ -30,17 +50,21 @@ public sealed partial class CFGOAPComponent : Component
     [DataField]
     public List<ProtoId<CFGOAPGoalPrototype>> Goals = new()
     {
-        "PutOutFire", "RaiseShield", "KillTarget", "StayAlive", "Heal", "ArmSelf", "HuntTarget", "Investigate", "StayWithMaster", "GoHome", "Idle",
+        "PutOutFire", "RaiseShield", "AidAlly", "KillTarget", "StayAlive", "Heal", "ArmSelf", "HuntTarget", "Investigate", "StayWithMaster", "GoHome", "Idle",
     };
 
     [DataField]
     public List<ProtoId<CFGOAPActionPrototype>> Actions = new()
     {
-        "Breathe", "Strike", "Shoot", "Close", "Demoralize", "Feint", "RaiseShield", "HoldBack", "Flee", "FightBack", "PickUpWeapon", "PickUpHealing", "DrinkHealing",
+        "Breathe", "FightTurn", "CastTurn", "AidTurn", "Strike", "Shoot", "Close", "Demoralize", "Feint", "RaiseShield", "HoldBack", "Flee", "FightBack", "PickUpWeapon", "PickUpHealing", "DrinkHealing",
         "FollowScent", "GoToLkp", "CheckNode", "LookAround", "GoHome", "Wander", "Follow", "PutOutFire",
     };
 
     public ulong Facts;
+
+    /// <summary>Its Multiple Attack Penalty stage (0 to 2) at its last think. A change replans, as a fact's does.</summary>
+    [ViewVariables]
+    public int MapStage;
 
     /// <summary>The creature it is after. It keeps this after losing sight of it, to know whose trail to follow.</summary>
     public EntityUid? Target;
@@ -103,6 +127,10 @@ public sealed partial class CFGOAPComponent : Component
     /// <summary>When each node was last checked by this creature.</summary>
     public Dictionary<EntityUid, TimeSpan> Checked = new();
 
+    /// <summary>How far off a dim creature's judgement of each foe is, and until when it keeps that idea.</summary>
+    [ViewVariables]
+    public Dictionary<EntityUid, (float Value, TimeSpan Until)> Noise = new();
+
     /// <summary>Nodes checked since it lost the target.</summary>
     public int NodesChecked;
 
@@ -131,6 +159,12 @@ public sealed partial class CFGOAPComponent : Component
 
     /// <summary>It could walk straight to its place behind its master when it last checked.</summary>
     public bool FollowStraight;
+
+    /// <summary>
+    /// Since when a companion following its master to another level has found no way there. After a while it gives up
+    /// walking and appears beside them.
+    /// </summary>
+    public TimeSpan? FollowLostSince;
 
     /// <summary>Allies already seen down, so a reflex fires once for each.</summary>
     public HashSet<EntityUid> FallenAllies = new();

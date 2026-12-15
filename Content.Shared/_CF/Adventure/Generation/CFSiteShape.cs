@@ -250,9 +250,18 @@ public sealed class CFSiteShape
 
 /// <summary>
 /// A stair up: the tile it stands on, the way it climbs (the creature arrives on <c>Tile + Climb</c> one level up),
-/// and the storey it stands on (0 for the ground).
+/// and the storey it stands on (0 for the ground). <paramref name="Drawn"/> when a building plan drew it: its opening
+/// above is the <c>v</c> the plan drew.
 /// </summary>
-public readonly record struct CFHouseStair(Vector2i Tile, Vector2i Climb, int Depth);
+public readonly record struct CFHouseStair(Vector2i Tile, Vector2i Climb, int Depth, bool Drawn = false)
+{
+    /// <summary>
+    /// The tiles left open one level up: the stair's own and, for one the shaper placed, the tile before its foot, so
+    /// the opening runs two tiles along the way it climbs (<see cref="CFHouseShaper.StairOpening"/>). The arrival,
+    /// <c>Tile + Climb</c>, is never open: it is stepped off onto.
+    /// </summary>
+    public Vector2i[] Opening => Drawn ? new[] { Tile } : CFHouseShaper.StairOpening(Tile, Climb);
+}
 
 /// <summary>
 /// A wall ladder: the tile it stands on, the way to the wall it hangs on, and the depth of the level it stands on. The
