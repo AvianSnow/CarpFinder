@@ -1,3 +1,4 @@
+using System.Text;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.CF.Party;
@@ -72,9 +73,19 @@ public sealed class CFPartyInviteState
     public bool Pvp;
 }
 
-/// <summary>Server to client: everything the party menu shows. Sent on request and after each thing the menu asks.</summary>
+/// <summary>The party menu, a window on the player's own character.</summary>
 [Serializable, NetSerializable]
-public sealed class CFPartyStateEvent : EntityEventArgs
+public enum CFPartyMenuUiKey : byte
+{
+    Key,
+}
+
+/// <summary>
+/// Server to client: everything the party menu shows. Sent as the window opens and whenever any of it changes,
+/// never on a timer.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class CFPartyMenuState : BoundUserInterfaceState
 {
     /// <summary>False for a body that cannot be in a party from the menu: a ghost, or a monster.</summary>
     public bool CanUse;
@@ -106,36 +117,64 @@ public sealed class CFPartyStateEvent : EntityEventArgs
     public List<CFPartyMemberState> Members = new();
     public List<CFPartyInviteState> Invites = new();
 
-    /// <summary>How the last request went, in words. Empty for a plain refresh.</summary>
-    public string Notice = string.Empty;
+    /// <summary>The member and invite rows as text, to tell whether they need drawing again.</summary>
+    public string RowSignature()
+    {
+        var text = new StringBuilder();
+        text.Append(CanUse).Append(CanRemove).Append('\n').Append(Party).Append('\n');
+        foreach (var member in Members)
+        {
+            text.Append(member.Entity.Id).Append('\t')
+                .Append(member.Name).Append('\t')
+                .Append(member.Info).Append('\t')
+                .Append((int) member.Status).Append('\t')
+                .Append(member.IsSelf).Append(member.IsLeader).Append('\n');
+        }
+
+        text.Append('\n');
+        foreach (var invite in Invites)
+        {
+            text.Append(invite.From.Id).Append('\t').Append(invite.Name).Append('\t')
+                .Append(invite.Party).Append('\t').Append(invite.Pvp).Append('\n');
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>Everything the window shows as text: the server sends nothing when it has not changed.</summary>
+    public string Signature()
+    {
+        return $"{RowSignature()}{CanInvite}{Pvp}{PvpOffIn}{CanSetPvp}\t{PvpHint}";
+    }
 }
 
-/// <summary>Client to server: send the party menu's state.</summary>
+/// <summary>Server to client: how the last request went, in words.</summary>
 [Serializable, NetSerializable]
-public sealed class CFPartyRequestStateEvent : EntityEventArgs
+public sealed class CFPartyNoticeMessage(string notice) : BoundUserInterfaceMessage
 {
+    public readonly string Notice = notice;
 }
 
 /// <summary>Client to server: invite the player character with this name, or the one name it is part of.</summary>
 [Serializable, NetSerializable]
-public sealed class CFPartyInviteEvent : EntityEventArgs
+public sealed class CFPartyInviteMessage(string name) : BoundUserInterfaceMessage
 {
-    public string Name = string.Empty;
+    public readonly string Name = name;
 }
 
 /// <summary>Client to server: accept or decline an invite.</summary>
 [Serializable, NetSerializable]
-public sealed class CFPartyAnswerInviteEvent : EntityEventArgs
+public sealed class CFPartyAnswerInviteMessage(NetEntity from, bool accept) : BoundUserInterfaceMessage
 {
-    public NetEntity From;
-    public bool Accept;
+    public readonly NetEntity From = from;
+    public readonly bool Accept = accept;
 }
 
 /// <summary>Client to server: take this member out of the party the sender leads. Naming yourself is leaving.</summary>
 [Serializable, NetSerializable]
-public sealed class CFPartyRemoveEvent : EntityEventArgs
+public sealed class CFPartyRemoveMessage(NetEntity member) : BoundUserInterfaceMessage
 {
-    public NetEntity Member;
+    public readonly NetEntity Member = member;
 }
 
 /// <summary>
@@ -143,9 +182,9 @@ public sealed class CFPartyRemoveEvent : EntityEventArgs
 /// they were in, and nobody comes with them.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class CFPartyNewEvent : EntityEventArgs
+public sealed class CFPartyNewMessage(string name) : BoundUserInterfaceMessage
 {
-    public string Name = string.Empty;
+    public readonly string Name = name;
 }
 
 /// <summary>
@@ -153,7 +192,7 @@ public sealed class CFPartyNewEvent : EntityEventArgs
 /// and also keeps on a PvP that was turning off. Off takes <see cref="CFPartyRules.PvpOffSeconds"/>.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class CFPartySetPvpEvent : EntityEventArgs
+public sealed class CFPartySetPvpMessage(bool on) : BoundUserInterfaceMessage
 {
-    public bool On;
+    public readonly bool On = on;
 }

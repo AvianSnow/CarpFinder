@@ -3,6 +3,7 @@ using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Party;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Party;
+using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -38,6 +39,37 @@ public sealed class CFPartyMenuTest : GameTest
   - type: CFFaction
     faction: Monster
 ";
+
+    [Test]
+    public async Task TheMenuIsSentOnlyWhenItChanges()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var menu = SEntMan.System<CFPartyMenuServerSystem>();
+            var party = SEntMan.System<CFPartySystem>();
+            var ui = SEntMan.System<UserInterfaceSystem>();
+            var asha = SEntMan.SpawnAttachedTo("CFPartyMenuTestPlayer", map.Local(0, 0));
+            var borin = SEntMan.SpawnAttachedTo("CFPartyMenuTestPlayer", map.Local(1, 0));
+
+            Assert.That(ui.HasUi(asha, CFPartyMenuUiKey.Key), "Every player character carries the party menu.");
+
+            ui.OpenUi(asha, CFPartyMenuUiKey.Key, asha);
+            Assert.That(ui.IsUiOpen(asha, CFPartyMenuUiKey.Key, asha));
+            Assert.That(ui.TryGetUiState<CFPartyMenuState>(asha, CFPartyMenuUiKey.Key, out var first), "Opening sends it.");
+
+            menu.Refresh(asha);
+            ui.TryGetUiState<CFPartyMenuState>(asha, CFPartyMenuUiKey.Key, out var same);
+            Assert.That(same, Is.SameAs(first), "Nothing changed, so nothing is sent.");
+
+            party.Join(borin, "Menutest Band");
+            party.Join(asha, "Menutest Band");
+            menu.Refresh(asha);
+            ui.TryGetUiState<CFPartyMenuState>(asha, CFPartyMenuUiKey.Key, out var changed);
+            Assert.That(changed, Is.Not.SameAs(first), "Joining a party changes the menu.");
+            Assert.That(changed!.Members, Has.Count.EqualTo(2));
+        });
+    }
 
     [Test]
     public async Task AnInviteAddsNobodyUntilItIsAccepted()
