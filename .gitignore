@@ -323,3 +323,7 @@ error.glsl
 # C# Dev Kit cache file
 *.lscache
 RobustToolbox
+
+# CarpFinder: local design notes and Claude Code settings stay off GitHub
+docs/superpowers/
+.claude/
