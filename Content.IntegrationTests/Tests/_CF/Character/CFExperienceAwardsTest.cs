@@ -37,14 +37,14 @@ public sealed class CFExperienceAwardsTest
     {
         Assert.Multiple(() =>
         {
-            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Minor, 0), Is.EqualTo(10));
-            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Moderate, 0), Is.EqualTo(30));
-            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Major, 0), Is.EqualTo(80));
-            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Moderate, 2), Is.EqualTo(60), "Twice as hard as even.");
-            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Moderate, -2), Is.EqualTo(15), "Half of even.");
-            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Moderate, -9), Is.EqualTo(8), "Clamped at -4: a quarter.");
-            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Major, 9), Is.EqualTo(320), "Clamped at +4: four times.");
-            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Minor, -4), Is.EqualTo(3), "Rounded, never 0.");
+            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Minor, 0), Is.EqualTo(100));
+            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Moderate, 0), Is.EqualTo(300));
+            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Major, 0), Is.EqualTo(800));
+            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Moderate, 2), Is.EqualTo(600), "Twice as hard as even.");
+            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Moderate, -2), Is.EqualTo(150), "Half of even.");
+            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Moderate, -9), Is.EqualTo(75), "Clamped at -4: a quarter.");
+            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Major, 9), Is.EqualTo(3200), "Clamped at +4: four times.");
+            Assert.That(CFExperienceAwards.QuestXp(CFQuestTier.Minor, -3), Is.EqualTo(38), "37.5, rounded away from zero.");
         });
     }
 

@@ -25,7 +25,7 @@ public sealed class CFCostIconTest : GameTest
     [TestCase("CFActRage", CFCostIcon.One, TestName = "A one action activity")]
     [TestCase("CFActGrapple", CFCostIcon.One, TestName = "A basic action pays in its own system and still shows its cost")]
     [TestCase("CFActUnleashPsyche", CFCostIcon.Free, TestName = "A free action")]
-    [TestCase("CFActReload", CFCostIcon.None, TestName = "Reload is paid by the next shot")]
+    [TestCase("CFActReload", CFCostIcon.One, TestName = "Reload costs the weapon's reload in actions")]
     [TestCase("CFActRefocus", CFCostIcon.None, TestName = "Refocus takes a minute, not actions")]
     [TestCase("ActionSleep", CFCostIcon.None, TestName = "A stock action has no cost icon")]
     public async Task AnActionShowsWhatItCosts(string prototype, CFCostIcon expected)

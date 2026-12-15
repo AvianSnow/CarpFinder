@@ -50,7 +50,7 @@ public static class CFExperienceAwards
         return false;
     }
 
-    /// <summary>Player Core's accomplishment XP: minor 10, moderate 30, major 80.</summary>
+    /// <summary>Player Core's accomplishment XP times ten: minor 100, moderate 300, major 800.</summary>
     public static int Accomplishment(CFQuestTier tier)
     {
         return tier switch
@@ -102,7 +102,7 @@ public static class CFExperienceAwards
 
     /// <summary>
     /// Quest XP: the tier's award, scaled by the quest's level against the party's as the creature table scales,
-    /// so a moderate quest of the party's level is 30, one 2 above 60 and one 2 below 15. Clamped at -4 and +4: an
+    /// so a moderate quest of the party's level is 300, one 2 above 600 and one 2 below 150. Clamped at -4 and +4: an
     /// easy quest still pays something, unlike a trivial creature.
     /// </summary>
     public static int QuestXp(CFQuestTier tier, int relativeLevel)

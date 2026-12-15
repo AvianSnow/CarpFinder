@@ -1083,8 +1083,6 @@ Design `docs/superpowers/specs/2026-12-14-goap-layers-design.md`, plan `docs/sup
 
 - `CFCharacterSetupTest.OnlyAFinishedCharacterCanReadyUp` fails on every run, seen on 10 December 2026: it expects a new player's first character to be unfinished, and since `5fb85c64cf` a new account starts with a finished premade hero, so the first ready-up succeeds. The test is stale. Not fixed.
 
-- Three stale tests fail on every run, seen on 15 December 2026 and not fixed: `CFAirshipPartVisualsTest.EachPartIsDrawnWithItsOwnSprite` expects the navigator's old box sprite, and d8031b884b moved it onto the map projector. `CFHazardTest.DisarmingGivesTheCompanyHazardXp` expects 8 XP and gets 80, since 5edc9f3830 changed XP awards. `CFCostIconTest` "Reload is paid by the next shot" expects no cost icon, and a Reload has cost actions since the reload change of 10 December 2026. In a full run the last two show as `Skipped`.
-
 - `CFZLevelTest.OnlyTheClimbingGrabberSkipsTheRoll` failed 1 run in 4 alone on 14 December 2026 ("The grab is made before the climb"): 40 Grapple tries between two equal heroes did not land one. Not looked into.
 
 - `CFZLevelTest.AHardClimbIsAnAthleticsCheckWithFreeHands` and `CriticalFailureOnTheWayDownLetsGo` fail about 1 run in 20, seen on 12 December 2026: each sets Strength to -60 against DC 90 and expects a critical failure, and a natural 20 lifts it to a plain failure. Dice, not the ladder. Not fixed.

@@ -151,7 +151,7 @@ public sealed class CFHazardTest : GameTest
     }
 
     /// <summary>
-    /// The spike trap is a simple level 1 hazard. Against a level 1 party that is 8 XP each (GM Core),
+    /// The spike trap is a simple level 1 hazard. Against a level 1 party that is 80 XP each (GM Core's 8, times ten),
     /// for everyone in the disarmer's company. A creature with no company gets it alone.
     /// </summary>
     [Test]
@@ -179,15 +179,15 @@ public sealed class CFHazardTest : GameTest
             Assert.That(trap.Comp.Level, Is.EqualTo(1));
             hazards.TryDisarm(trap, rogue, trap.Comp.Disarm[0]);
 
-            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(rogue).Xp, Is.EqualTo(8));
-            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(friend).Xp, Is.EqualTo(8), "The whole company shares it.");
+            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(rogue).Xp, Is.EqualTo(80));
+            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(friend).Xp, Is.EqualTo(80), "The whole company shares it.");
             Assert.That(SEntMan.GetComponent<CFExperienceComponent>(stranger).Xp, Is.EqualTo(0));
 
             var lone = Trap();
             SEntMan.GetComponent<CFAbilityScoreComponent>(stranger).AbilityModifiers[CFAbility.Dexterity] = 30;
             hazards.TryDisarm(lone, stranger, lone.Comp.Disarm[0]);
-            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(stranger).Xp, Is.EqualTo(8), "No company: the disarmer alone.");
-            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(rogue).Xp, Is.EqualTo(8));
+            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(stranger).Xp, Is.EqualTo(80), "No company: the disarmer alone.");
+            Assert.That(SEntMan.GetComponent<CFExperienceComponent>(rogue).Xp, Is.EqualTo(80));
         });
     }
 
