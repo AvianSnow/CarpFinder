@@ -124,10 +124,12 @@ public sealed class CFGOAPIntelligenceTest : GameTest
 
     private Vector2 World(MapId map, int x, int y) => Xform.ToMapCoordinates(At(map, x, y)).Position;
 
-    private EntityUid Rat(MapId map, int x, int y, int intelligence)
+    private EntityUid Rat(MapId map, int x, int y, int intelligence, string id = "CFWitTestRat")
     {
-        var rat = SEntMan.SpawnAtPosition("CFWitTestRat", At(map, x, y));
-        SEntMan.GetComponent<CFAbilityScoreComponent>(rat).AbilityModifiers[CFAbility.Intelligence] = intelligence;
+        var rat = SEntMan.SpawnAtPosition(id, At(map, x, y));
+        if (id == "CFWitTestRat")
+            SEntMan.GetComponent<CFAbilityScoreComponent>(rat).AbilityModifiers[CFAbility.Intelligence] = intelligence;
+
         return rat;
     }
 
@@ -135,7 +137,7 @@ public sealed class CFGOAPIntelligenceTest : GameTest
     /// A wall of <paramref name="hazard"/> across the room at y = 0 with a gap at the east end, and a rat sent from the
     /// south side to the north. Returns whether it ever stood on the hazard, and whether it got there.
     /// </summary>
-    private async Task<(bool OnHazard, bool Arrived)> Cross(string hazard, int intelligence)
+    private async Task<(bool OnHazard, bool Arrived)> Cross(string hazard, int intelligence, string id = "CFWitTestRat")
     {
         MapId map = default;
         EntityUid rat = default;
@@ -149,7 +151,7 @@ public sealed class CFGOAPIntelligenceTest : GameTest
                 tiles.Add(new Vector2i(x, 0));
             }
 
-            rat = Rat(map, -2, -3, intelligence);
+            rat = Rat(map, -2, -3, intelligence, id);
             var goap = SEntMan.GetComponent<CFGOAPComponent>(rat);
             goap.Lkp = new MapCoordinates(World(map, -2, 3), map);
         });
@@ -176,6 +178,13 @@ public sealed class CFGOAPIntelligenceTest : GameTest
     {
         var (onFire, _) = await Cross("CFFire", -4);
         Assert.That(onFire, "With Intelligence -4 it charges straight through the flames.");
+    }
+
+    [Test]
+    public async Task TheOwlbearWalksThroughFire()
+    {
+        var (onFire, _) = await Cross("CFFire", 0, "CFMobOwlbear");
+        Assert.That(onFire, "The owlbear has Intelligence -4, and charges through the flames.");
     }
 
     [Test]

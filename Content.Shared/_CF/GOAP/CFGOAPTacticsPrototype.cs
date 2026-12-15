@@ -129,4 +129,31 @@ public sealed partial class CFGOAPTacticsPrototype : IPrototype, IInheritingProt
     /// <summary>What raising a shield at the end of a turn is worth, where a clean Strike is 1.</summary>
     [DataField]
     public float TurnShield = 0.3f;
+
+    /// <summary>Actions of its own a creature that fights in turns may use in one, as the owlbear's Screech.</summary>
+    [DataField]
+    public List<CFGOAPTurnAbility> TurnAbilities = new();
+}
+
+/// <summary>
+/// An action the creature has, offered once a turn while enough foes are near: an instant action, such as a screech
+/// around it, used through the action a player would click.
+/// </summary>
+[DataDefinition]
+public sealed partial class CFGOAPTurnAbility
+{
+    /// <summary>The action's prototype. The creature must have one of it, from <c>ActionGrant</c> or a grant.</summary>
+    [DataField(required: true)]
+    public EntProtoId Action;
+
+    /// <summary>What using it is worth, where a clean Strike is 1.</summary>
+    [DataField]
+    public float Worth = 1f;
+
+    /// <summary>How many living creatures it could harm must be within <see cref="WithinTiles"/>.</summary>
+    [DataField]
+    public int MinFoes = 1;
+
+    [DataField]
+    public float WithinTiles = 2f;
 }

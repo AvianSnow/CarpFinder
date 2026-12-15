@@ -73,6 +73,13 @@ public sealed partial class CFMonsterAttack
     [DataField]
     public bool FollowUpFree;
 
+    /// <summary>
+    /// Only against a creature this one holds, as the owlbear's Gnaw on what its talons have. The AI takes it whenever
+    /// it can and never otherwise.
+    /// </summary>
+    [DataField]
+    public bool NeedsGrabbed;
+
     /// <summary>Run on a creature this attack damages: venom, extra acid, a condition.</summary>
     [DataField]
     public List<CFEffect> OnHit = new();
@@ -159,12 +166,30 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
         {
             var from = _transform.GetWorldPosition(ent);
             var to = _transform.GetWorldPosition(aimed);
-            var reaching = BestOf(ent, attack => CFFlanking.InReach(from, to, ReachFeet(attack)));
+
+            // An attack only for what it holds, as Gnaw, comes first whenever it holds the target.
+            if (Holds(ent, aimed))
+            {
+                for (var i = 0; i < ent.Comp.Attacks.Count; i++)
+                {
+                    var attack = ent.Comp.Attacks[i];
+                    if (attack.NeedsGrabbed && CFFlanking.InReach(from, to, ReachFeet(attack)))
+                        return i;
+                }
+            }
+
+            var reaching = BestOf(ent, attack => !attack.NeedsGrabbed && CFFlanking.InReach(from, to, ReachFeet(attack)));
             if (reaching >= 0)
                 return reaching;
         }
 
-        return Math.Max(0, BestOf(ent, _ => true));
+        return Math.Max(0, BestOf(ent, attack => !attack.NeedsGrabbed));
+    }
+
+    /// <summary>Whether this creature holds the target in a grab.</summary>
+    private bool Holds(EntityUid ent, EntityUid target)
+    {
+        return TryComp(target, out CFConditionComponent? cond) && cond.Grabbed && cond.Grabber == ent;
     }
 
     private int BestOf(Entity<CFMonsterAttacksComponent> ent, Func<CFMonsterAttack, bool> fits)
@@ -266,7 +291,9 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
 
         if (TryCurrent(ent, out var attack) && args.Degree.IsSuccess() && _mobState.IsAlive(args.Target))
         {
-            if (args.Damage > 0 && attack.OnHit.Count > 0)
+            // What only bites a held creature (Gnaw) is a plain hit on anything else: a player's pick from the menu,
+            // or a grab that ended before the swing.
+            if (args.Damage > 0 && attack.OnHit.Count > 0 && (!attack.NeedsGrabbed || Holds(ent, args.Target)))
             {
                 _effects.Run(attack.OnHit, new CFEffectArgs
                 {

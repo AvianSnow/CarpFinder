@@ -78,7 +78,12 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
 
             turn.Index = 0;
             turn.PartStarted = false;
+            turn.Continuing = false;
             turn.Done = action.AidOnly;
+        }
+        else if (turn.Index > 0 && !turn.PartStarted && !Replan(ent, turn, action))
+        {
+            return action.AidOnly;
         }
 
         RunPart(ent, turn, target);
@@ -89,6 +94,34 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
     {
         RemComp<CFGOAPMeleeComponent>(ent);
         RemComp<CFGOAPTurnComponent>(ent);
+    }
+
+    /// <summary>
+    /// Something the burst did not plan took actions from it, such as the Grab after a monster's hit. The rest is planned
+    /// again from what is left, at the penalty it stands at. False when nothing is left worth doing.
+    /// </summary>
+    private bool Replan(Entity<CFGOAPComponent> ent, CFGOAPTurnComponent turn, CFGOAPActionPrototype action)
+    {
+        var left = 0;
+        for (var i = turn.Index; i < turn.Parts.Count; i++)
+        {
+            left += Math.Max(1, turn.Parts[i].Cost);
+        }
+
+        var ready = _actions.ReadyCount(ent);
+        if (ready >= left)
+            return true;
+
+        var stage = Math.Min(2, CompOrNull<CFActionPoolComponent>(ent)?.MapAttacks ?? 0);
+        if (ready <= 0 || !_tactics.PlanTurn(ent, turn.Parts, out _, action.AidOnly, !action.FromRange, ready, stage))
+        {
+            Drop(ent, turn);
+            return false;
+        }
+
+        turn.Index = 0;
+        turn.PartStarted = false;
+        return true;
     }
 
     private void RunPart(Entity<CFGOAPComponent> ent, CFGOAPTurnComponent turn, EntityUid? foe)
@@ -115,7 +148,7 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
 
                 // The weapon's own rate would space a burst out to one swing a second, as any monster fights. The
                 // actions are what limit it: a burst spends them as fast as it has them.
-                if (turn.Index > 0 && _melee.TryGetWeapon(ent, out var weaponUid, out var weapon) && weapon.NextAttack > now)
+                if (turn.Continuing && _melee.TryGetWeapon(ent, out var weaponUid, out var weapon) && weapon.NextAttack > now)
                 {
                     weapon.NextAttack = now;
                     DirtyField(weaponUid, weapon, nameof(MeleeWeaponComponent.NextAttack));
@@ -124,7 +157,7 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
         }
 
         // The turn was thought through before the first part, so the rest come back to back.
-        if (turn.Index > 0)
+        if (turn.Continuing)
             _actions.SkipThinking(ent);
 
         switch (part)
@@ -158,6 +191,13 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
 
             case CFGOAPTurnPart.Cast:
                 if (option.Cast is { } cast && Cast(ent, cast))
+                    Next(ent, turn);
+                else
+                    Drop(ent, turn);
+                break;
+
+            case CFGOAPTurnPart.Ability:
+                if (option.Ability is { } ability && UseAbility(ent, ability, option.Cost))
                     Next(ent, turn);
                 else
                     Drop(ent, turn);
@@ -205,6 +245,22 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
         return ev.Handled;
     }
 
+    /// <summary>An instant action of its own, such as a screech, used as a player's click would.</summary>
+    private bool UseAbility(EntityUid uid, EntityUid ability, int cost)
+    {
+        if (TerminatingOrDeleted(ability)
+            || !TryComp(ability, out ActionComponent? action)
+            || _actionSystem.IsCooldownActive(action)
+            || !_actions.CanAffordActions(uid, cost))
+        {
+            return false;
+        }
+
+        var ev = new CFActivityInstantEvent();
+        _actionSystem.PerformAction(uid, (ability, action), ev);
+        return ev.Handled;
+    }
+
     /// <summary>
     /// A Strike part is done once it has swung. An action spent on anything else meanwhile (standing up, Escape, the
     /// Grab after a monster's hit) is not the Strike.
@@ -233,6 +289,7 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
         StopSwinging(uid);
         turn.Index++;
         turn.PartStarted = false;
+        turn.Continuing = true;
     }
 
     /// <summary>The rest of the burst is dropped; the next is planned once the pool is full again.</summary>
@@ -242,6 +299,7 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
         turn.Parts.Clear();
         turn.Index = 0;
         turn.PartStarted = false;
+        turn.Continuing = false;
     }
 
     private int FullPool(EntityUid uid)

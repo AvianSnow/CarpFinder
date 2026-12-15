@@ -337,6 +337,7 @@ Radial actions are entities in `Resources/Prototypes/_CF/Actions/activities.yml`
 | `CFMobGoblinWarriorMelee`, `CFMobGoblinWarriorRanged` | Goblin Warriors on the `_CE` goblin body, with a dogslicer and a shortbow, in `Entities/Mobs/Creatures/Humanoid/goblin-warrior.yml` |
 | `CFMobZombieShambler`, `CFMobPlagueZombie`, `CFMobGhoulStalker`, `CFMobSkeletalChampion`, `CFMobBoneHound`, `CFMobShadow` | Undead, in `Entities/Mobs/Creatures/Undead/`. Encounters `ZombiePack`, `GhoulAndItsDead`, `SkeletalPatrol` |
 | `CFMobGiantBat`, `CFMobViper`, `CFMobGiantViper`, `CFMobGiantMonitorLizard`, `CFMobDireWolf`, `CFMobGiantTarantula` | Beasts, in `Entities/Mobs/Creatures/Animal/`. Encounters `DireWolfPack`, `ViperNest`. The tarantula is level 6 |
+| `CFMobOwlbear` | Level 4, the legacy Bestiary's. It fights in turns of talon, Grab and gnaw, screeches with two foes beside it, and charges through fire (`goap.md`, The owlbear) |
 | `Objects/Weapons/`, `Clothing/CFArmors.yml` | Weapons, shields and armor. Bases are in `Objects/Weapons/_base.yml` |
 | `/Maps/Nonstations/meteor-arena.yml` | The arena all integration tests load, through `CFDevMap` |
 | `CFMobKoboldTrapper` | A GOAP leader that shoots, lays traps and draws a hammer when cornered. Set a spawner's `encounter` to `KoboldAmbush` for it and three warriors |

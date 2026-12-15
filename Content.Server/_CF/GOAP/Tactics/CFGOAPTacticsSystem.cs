@@ -267,13 +267,15 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
     /// <summary>
     /// Plans the next turn for a full pool, from no Multiple Attack Penalty, as a burst begins: the parts go in
     /// <paramref name="parts"/>. False when nothing is worth doing. <paramref name="inReach"/> plans Strikes as if the
-    /// target were in reach, for a turn whose plan gets it there.
+    /// target were in reach, for a turn whose plan gets it there. <paramref name="actions"/> and <paramref name="stage"/>
+    /// plan the rest of a burst that has had actions taken from it.
     /// </summary>
-    public bool PlanTurn(Entity<CFGOAPComponent> ent, List<CFGOAPTurnOption> parts, out float score, bool aidOnly = false, bool inReach = false)
+    public bool PlanTurn(Entity<CFGOAPComponent> ent, List<CFGOAPTurnOption> parts, out float score, bool aidOnly = false, bool inReach = false,
+        int? actions = null, int? stage = null)
     {
         var options = new List<CFGOAPTurnOption>();
         TurnOptions(ent, options, aidOnly, inReach);
-        return CFGOAPTurnPlanner.TryPlan(FullPool(ent), 0, options, parts, out score);
+        return CFGOAPTurnPlanner.TryPlan(actions ?? FullPool(ent), stage ?? 0, options, parts, out score);
     }
 
     /// <summary>How many actions a full pool holds.</summary>
@@ -311,6 +313,12 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
         if (aidOnly)
             return;
 
+        foreach (var ability in tactics.TurnAbilities)
+        {
+            if (ability.Worth > 0f && TryAbility(ent, ability, out var used, out var cost))
+                options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Ability, ability.Worth, ability.Worth, ability.Worth, Once: true, Cost: cost, Ability: used));
+        }
+
         // A Strike is only offered with the target in reach, or for a turn whose plan closes to it first: a caster that
         // fights from afar does not plan to swing.
         inReach |= (ent.Comp.Facts & (ulong) CFGOAPFact.TargetInReach) != 0;
@@ -336,6 +344,37 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
 
         if (tactics.TurnShield > 0f && _shields.TryGetUsableShield(ent, out var shield) && !shield.Comp.Raised)
             options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.RaiseShield, tactics.TurnShield, tactics.TurnShield, tactics.TurnShield, Once: true, Last: true));
+    }
+
+    /// <summary>
+    /// The creature's own action for a turn ability, when it is off cooldown and enough living foes stand within reach
+    /// of it. Its cost is what the action costs.
+    /// </summary>
+    private bool TryAbility(EntityUid uid, CFGOAPTurnAbility ability, out EntityUid used, out int cost)
+    {
+        used = default;
+        cost = 0;
+        foreach (var action in _actionSystem.GetActions(uid))
+        {
+            if (MetaData(action).EntityPrototype?.ID != ability.Action.Id || _actionSystem.IsCooldownActive(action.Comp))
+                continue;
+
+            used = action;
+            cost = Math.Max(1, _pool.ActionCount(action));
+            break;
+        }
+
+        if (!used.IsValid())
+            return false;
+
+        var foes = 0;
+        foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(uid), ability.WithinTiles))
+        {
+            if (other.Owner != uid && _mobState.IsAlive(other) && _factions.CanHarm(uid, other.Owner))
+                foes++;
+        }
+
+        return foes >= Math.Max(1, ability.MinFoes);
     }
 
     private bool TryPreview(Entity<CFGOAPComponent> ent, out EntityUid target, out CFStrikePreview strike)

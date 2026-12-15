@@ -10,6 +10,9 @@ public enum CFGOAPTurnPart : byte
 
     /// <summary>A spell, with its target and mode in <see cref="CFGOAPTurnOption.Cast"/>.</summary>
     Cast,
+
+    /// <summary>An instant action of its own, the action entity in <see cref="CFGOAPTurnOption.Ability"/>.</summary>
+    Ability,
 }
 
 /// <summary>
@@ -20,6 +23,7 @@ public enum CFGOAPTurnPart : byte
 /// <paramref name="Last"/> parts end the turn, as a shield raised once the swinging is done.
 /// <paramref name="Cost"/> is in actions: a spell may take 2. A <paramref name="Cast"/> says which spell, at whom.
 /// <paramref name="Slot"/> parts spend a spell slot or Focus Point: a turn has one at most, since a second might not be there.
+/// An <paramref name="Ability"/> is the creature's own action that the part uses.
 /// </summary>
 public readonly record struct CFGOAPTurnOption(
     CFGOAPTurnPart Part,
@@ -32,7 +36,8 @@ public readonly record struct CFGOAPTurnOption(
     bool Last = false,
     int Cost = 1,
     CFGOAPCastChoice? Cast = null,
-    bool Slot = false)
+    bool Slot = false,
+    EntityUid? Ability = null)
 {
     public float ValueAt(int stage)
     {

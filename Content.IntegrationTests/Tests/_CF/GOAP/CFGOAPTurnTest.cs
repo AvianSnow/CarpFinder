@@ -7,6 +7,7 @@ using Content.Server.CF.GOAP.Steps;
 using Content.Server.CF.GOAP.Tactics;
 using Content.Server.CF.Outdoors;
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Combat;
 using Content.Shared.Gravity;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -61,12 +62,40 @@ public sealed class CFGOAPTurnTest : GameTest
   - type: CFAbilityScore
   - type: CFFaction
     faction: Neutral
+
+- type: entity
+  parent: CFTurnTestRat
+  id: CFTurnTestGrabbingRat
+  components:
+  - type: CFCombatant
+    level: 1
+    maxHp: 500
+    currentHp: 500
+    printedSkills: { Athletics: 60 }
+  - type: CFMonsterAttacks
+    attacks:
+    - name: bite
+      attack: 60
+      die: 4
+      damageType: Piercing
+      followUp: Grab
+
+- type: entity
+  parent: CFTurnTestHero
+  id: CFTurnTestFrailHero
+  components:
+  - type: CFCombatant
+    level: 1
+    armorClass: 5
+    maxHp: 900
+    currentHp: 900
+    printedFortitude: -60
 ";
 
     private SharedMapSystem Maps => SEntMan.System<SharedMapSystem>();
 
     /// <summary>A walled room with a rat whose pool is empty, and a hero beside it.</summary>
-    private (EntityUid Rat, EntityUid Hero) Scene(string tactics)
+    private (EntityUid Rat, EntityUid Hero) Scene(string tactics, string rat = "CFTurnTestRat", string hero = "CFTurnTestHero")
     {
         var mapUid = Maps.CreateMap(out var id);
         SEntMan.System<CFOutdoorsSystem>().ApplySkyWorld(mapUid);
@@ -87,14 +116,14 @@ public sealed class CFGOAPTurnTest : GameTest
             }
         }
 
-        var hero = SEntMan.SpawnAtPosition("CFTurnTestHero", Maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(1, 0)));
-        var rat = SEntMan.SpawnAtPosition("CFTurnTestRat", Maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(0, 0)));
-        SEntMan.GetComponent<CFGOAPComponent>(rat).Tactics = tactics;
-        var pool = SEntMan.EnsureComponent<CFActionPoolComponent>(rat);
+        var heroUid = SEntMan.SpawnAtPosition(hero, Maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(1, 0)));
+        var ratUid = SEntMan.SpawnAtPosition(rat, Maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(0, 0)));
+        SEntMan.GetComponent<CFGOAPComponent>(ratUid).Tactics = tactics;
+        var pool = SEntMan.EnsureComponent<CFActionPoolComponent>(ratUid);
         pool.Stamina = 0f;
         pool.RegenProgress = 0f;
         pool.MapAttacks = 0;
-        return (rat, hero);
+        return (ratUid, heroUid);
     }
 
     /// <summary>The rat's stamina each tick for <paramref name="seconds"/>, and when it was read.</summary>
@@ -183,6 +212,44 @@ public sealed class CFGOAPTurnTest : GameTest
         await Server.WaitPost(() => SEntMan.DeleteEntity(hero));
         var after = await Watch(rat, 1.5f);
         Assert.That(FirstDropAfter(after, 0), Is.EqualTo(-1), "With its target gone it spends nothing more.");
+    }
+
+    [Test]
+    public async Task AGrabReplansTheRest()
+    {
+        EntityUid rat = default;
+        EntityUid hero = default;
+        var max = 0f;
+        await Server.WaitPost(() =>
+        {
+            (rat, hero) = Scene("CFTestTurns", "CFTurnTestGrabbingRat", "CFTurnTestFrailHero");
+            max = CFActionPoolSystem.MaxStamina(SEntMan.GetComponent<CFActionPoolComponent>(rat));
+        });
+
+        // A full pool, then the burst: the bite, its Grab for an action, and one more bite empty it.
+        var samples = await Watch(rat, 12f, s =>
+        {
+            var full = FirstFull(s, max);
+            return full >= 0 && s.FindIndex(full, x => x.Item2 <= 0.05f) > 0;
+        });
+        Assert.That(samples[^1].Stamina, Is.LessThanOrEqualTo(0.05f), "The burst empties the pool.");
+        var first = FirstDropAfter(samples, FirstFull(samples, max));
+        Assert.That((samples[^1].Time - samples[first - 1].Time).TotalSeconds, Is.LessThan(0.8),
+            "The re-planned rest still comes back to back, with no thinking timer or swing cooldown between. "
+            + string.Join(" ", samples.Skip(Math.Max(0, first - 2)).Select(x => $"{x.Time.TotalSeconds:0.0}:{x.Stamina:0.0}")));
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<CFConditionComponent>(hero).Grabbed, Is.True, "The bite grabbed.");
+        });
+
+        await Pair.RunTicksSync(15);
+        await Server.WaitAssertion(() =>
+        {
+            var turn = SEntMan.GetComponent<CFGOAPTurnComponent>(rat);
+            Assert.That(turn.Index, Is.GreaterThanOrEqualTo(turn.Parts.Count),
+                "With the Grab's action spent, the rest was planned again, so no Strike waits on an action it has not got.");
+        });
     }
 
     [Test]

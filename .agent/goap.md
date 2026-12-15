@@ -228,7 +228,7 @@ Built on 14 December 2026 (`CFGOAPDirectiveTest`), not played yet. A creature's 
 
 ## Turns
 
-`turnChaining: true` on a `goapTactics` makes a creature fight in turns, as the user chose on 14 December 2026: it keeps beside its target while its pool refills, then spends the whole pool in one burst. Nothing sets it in today's data. Tests: `CFGOAPTurnPlannerTest`, `CFGOAPTurnTest`.
+`turnChaining: true` on a `goapTactics` makes a creature fight in turns, as the user chose on 14 December 2026: it keeps beside its target while its pool refills, then spends the whole pool in one burst. The cleric companion's and the owlbear's tactics set it. Tests: `CFGOAPTurnPlannerTest`, `CFGOAPTurnTest`.
 
 - The `FightTurn` action (step `Turn`, `valuedBy: Turn`) is in every brain's default list. It is worth 0 without `turnChaining`. With it, Strike, HoldBack, Demoralize and Feint are worth 0, so the turn is how such a creature fights in reach.
 - `CFGOAPTacticsSystem.PlanTurn` lists what it could do (`TurnOptions`: Strike with its value at each MAP stage, Demoralize, Feint, raising a held shield at `turnShield`), and `CFGOAPTurnPlanner.TryPlan` tries every sequence up to a full pool from stage 0. An attack moves the stage on. A Feint counts only with a Strike after it, scaled by that Strike's worth. A shield goes up last. The best total wins, and the shorter on a tie. A Strike below the tactics' `discipline` is worth nothing, so a third Strike at −10 is often left for the next turn.
@@ -236,7 +236,19 @@ Built on 14 December 2026 (`CFGOAPDirectiveTest`), not played yet. A creature's 
 - In an encounter `FightTurnFlanked` stands beside `StrikeFlanked`, so a creature that fights in turns still goes to the flank first.
 - A target that steps out of reach mid-burst ends it: the plan becomes Close, and the next burst waits for a full pool. A part that fails, or a Strike not paid in 3 seconds, drops the rest. With its target gone the step ends.
 - A turn can also Cast (see Spells): a spell part costs the actions the spell takes, so a 2-action Heal and a Strike fill a pool of 3.
-- Parts still to come: the owlbear's Screech (chunk 6) and Step (chunk 7), each with the creature that needs it.
+- **Abilities.** `turnAbilities` on the tactics list actions of the creature's own (`CFGOAPTurnAbility`: `action`, `worth`, `minFoes`, `withinTiles`). One is offered once a turn while it is off cooldown and at least `minFoes` living creatures it could harm are within `withinTiles`; it costs what its action costs, and the step uses it through `PerformAction` with a `CFActivityInstantEvent`, as a player's click. The owlbear's Screech is one.
+- **Re-planning.** Something the burst did not plan can take its actions, such as the Grab a monster makes after a hit (`CFManeuverSystem.FollowUp`). Before each part after the first, the step compares the actions left with what the rest costs, and when they fall short plans the rest again from what is left, at the multiple attack penalty it stands at (`PlanTurn` with `actions` and `stage`). An empty plan ends the burst. The re-planned rest still comes back to back (`CFGOAPTurnComponent.Continuing`).
+- **Gnaw.** A monster attack with `needsGrabbed` is only for a creature it holds (`CFConditionComponent.Grabber`). `CFMonsterAttackSystem.Best` never picks it otherwise, and takes it first whenever it holds the target, so a turn's Strike after a Grab gnaws. Its `onHit` only runs on a creature it holds: picked by a player, or swung once the grab has ended, it is a plain hit.
+- Still to come: Step (chunk 7), with the goblin leader.
+
+## The owlbear
+
+`CFMobOwlbear` (`Entities/Mobs/Creatures/Animal/owlbear.yml`, built 15 December 2026, not played yet) shows the layers on one animal. Tests: `CFOwlbearTest`, and `TheOwlbear*` in the obstacle, level and intelligence tests.
+
+- Tactics `Owlbear`: turns, a `Proximity` consideration and no weight for the hurt, the finishable or casters, so it mauls whatever is nearest. Its burst is talon, the Grab, then gnaw on what it holds; with two foes within 2 tiles it screeches as well (`CFActOwlbearScreech`, `Actions/monster_abilities.yml`).
+- Intelligence −4 puts it in the dim tier: it charges through fire, never lava, and its target scores are noisy.
+- It roams within `homeRange` 10 of where it appeared, smashes what stands between it and a foe it saw, and follows up a stair. It has no directives and no lair: see the rulings in the plan.
+- Its numbers are the legacy Bestiary's, since there is no remaster owlbear. Its sprite is `_CF/Mobs/Monster/Animals/owlbear.rsi`, by omsoyk.
 
 ## Spells
 

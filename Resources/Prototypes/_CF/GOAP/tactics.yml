@@ -76,3 +76,21 @@
   slotCost: 0.3
   aidAt: 0.35
   companions: 0
+
+# The owlbear: mauls whatever is nearest, fights in turns, and screeches when two or more foes are at its side. It
+# does not care who casts or who is hurt.
+- type: goapTactics
+  id: Owlbear
+  parent: Beast
+  wounded: 0
+  finish: 0
+  casters: 0
+  considerations:
+  - input: Proximity
+    weight: 0.8
+  turnChaining: true
+  turnAbilities:
+  - action: CFActOwlbearScreech
+    worth: 1.5
+    minFoes: 2
+    withinTiles: 2

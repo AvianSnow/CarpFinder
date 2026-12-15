@@ -285,6 +285,26 @@ public sealed class CFGOAPLevelTest : GameTest
         Assert.That(await Until(15, () => MapOf(rat) == high), "It follows up the stair the hero took.");
     }
 
+    [Test]
+    public async Task TheOwlbearFollowsUpAStair()
+    {
+        MapId low = default, high = default;
+        EntityUid owlbear = default, hero = default;
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            high = Level();
+            Combine(low, high);
+            Stairs(low, high, 0, 0);
+            owlbear = Spawn("CFMobOwlbear", low, 0, -3);
+            hero = Spawn("CFLevelTestHero", low, 1, -1);
+        });
+
+        Assert.That(await Until(5, () => SEntMan.GetComponent<CFGOAPComponent>(owlbear).Target == hero), "It goes for the hero.");
+        await Server.WaitPost(() => Xform.SetCoordinates(hero, At(high, 0, 2)));
+        Assert.That(await Until(15, () => MapOf(owlbear) == high), "It follows up the stair the hero took.");
+    }
+
     private EntityUid Companion(EntityUid master, MapId map, int x, int y, string id = "CFSummon")
     {
         var companion = Spawn(id, map, x, y);

@@ -14,6 +14,12 @@ public sealed partial class CFGOAPTurnComponent : Component
     [ViewVariables]
     public bool Done;
 
+    /// <summary>
+    /// A part of this burst is done, so the rest come back to back. It stays set when the rest is planned again.
+    /// </summary>
+    [ViewVariables]
+    public bool Continuing;
+
     /// <summary>The part it is on.</summary>
     [ViewVariables]
     public int Index;

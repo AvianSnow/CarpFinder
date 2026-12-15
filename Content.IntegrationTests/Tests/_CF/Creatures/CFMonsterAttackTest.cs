@@ -89,6 +89,40 @@ public sealed class CFMonsterAttackTest : GameTest
     faction: Neutral
   - type: CFParty
     party: Adventurers
+
+- type: entity
+  parent: MobHuman
+  id: CFMonsterAttackTestGnawer
+  components:
+  - type: CFCombatant
+    level: 1
+    armorClass: 15
+    maxHp: 200
+    currentHp: 200
+    thinkingTimer: 0
+  - type: CFAbilityScore
+  - type: CFCombatOptions
+  - type: CFFaction
+    faction: Monster
+  - type: CFParty
+    party: ''
+  - type: CFMonsterAttacks
+    attacks:
+    - name: talon
+      attack: 14
+      die: 10
+      damageType: Piercing
+      traits: [ Agile ]
+      followUp: Grab
+    - name: gnaw
+      attack: 30
+      die: 12
+      damageType: Piercing
+      needsGrabbed: true
+    - name: beak
+      attack: 14
+      die: 12
+      damageType: Piercing
 ";
 
     private CFDevMap _map = default!;
@@ -99,6 +133,29 @@ public sealed class CFMonsterAttackTest : GameTest
     private EntityUid Spawn(string id, int x)
     {
         return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
+    }
+
+    [Test]
+    public async Task GnawIsForTheGrabbed()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var beast = Spawn("CFMonsterAttackTestGnawer", 0);
+            var prey = Spawn("CFMonsterAttackTestPrey", 1);
+            var comp = SEntMan.GetComponent<CFMonsterAttacksComponent>(beast);
+
+            Assert.That(Attacks.Best((beast, comp), prey), Is.Zero, "A free target is not gnawed, though gnaw's bonus is the best.");
+            Assert.That(Attacks.Best((beast, comp)), Is.Not.EqualTo(1), "Nor is anyone when there is no target.");
+
+            Conditions.ApplyGrabbed(prey, beast, 6f);
+            Assert.That(Attacks.Best((beast, comp), prey), Is.EqualTo(1), "What its talons hold, it gnaws.");
+
+            var other = Spawn("CFMonsterAttackTestGnawer", 2);
+            var held = SEntMan.SpawnAttachedTo("CFMonsterAttackTestPrey", _map.Local(0, 1));
+            Conditions.ApplyGrabbed(held, other, 6f);
+            Assert.That(Attacks.Best((beast, comp), held), Is.Not.EqualTo(1), "One held by another is not its to gnaw.");
+        });
     }
 
     [Test]

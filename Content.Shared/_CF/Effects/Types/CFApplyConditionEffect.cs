@@ -100,6 +100,14 @@ public sealed partial class CFSaveOrEffect : CFEffect
     [DataField(required: true)]
     public Content.Shared.CF.Checks.CFDefenseType Defense;
 
+    /// <summary>A printed DC, as a monster ability's. 0 uses the user's class DC.</summary>
+    [DataField]
+    public int Dc;
+
+    /// <summary>Runs on a success, for an ability that still bites when the save is made.</summary>
+    [DataField]
+    public List<CFEffect> Success = new();
+
     [DataField]
     public List<CFEffect> Failure = new();
 
@@ -116,11 +124,13 @@ public sealed partial class CFSaveOrEffect : CFEffect
             IoCManager.Resolve<Robust.Shared.Prototypes.IPrototypeManager>(),
             entities.GetComponentOrNull<Content.Shared.CF.Combat.CFCombatantComponent>(args.User),
             entities.GetComponentOrNull<Content.Shared.CF.Character.CFAbilityScoreComponent>(args.User));
-        var degree = entities.System<Content.Shared.CF.Combat.CFConditionSystem>().RollDefense(target, Defense, stats.Dc, out _, args.Traits);
+        var dc = Dc > 0 ? Dc : stats.Dc;
+        var degree = entities.System<Content.Shared.CF.Combat.CFConditionSystem>().RollDefense(target, Defense, dc, out _, args.Traits);
         var effects = degree switch
         {
             Content.Shared.CF.Checks.CFDegree.CriticalFailure => CriticalFailure.Count > 0 ? CriticalFailure : Failure,
             Content.Shared.CF.Checks.CFDegree.Failure => Failure,
+            Content.Shared.CF.Checks.CFDegree.Success => Success,
             _ => null,
         };
         if (effects != null)

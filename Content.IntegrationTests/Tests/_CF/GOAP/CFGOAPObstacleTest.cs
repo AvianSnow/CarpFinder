@@ -336,6 +336,32 @@ public sealed class CFGOAPObstacleTest : CFGOAPLoggedTest
     }
 
     [Test]
+    public async Task TheOwlbearSmashesABarricade()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid hero = default, door = default;
+        await Server.WaitPost(() =>
+        {
+            (hero, door) = Room("CFObstacleTestLockedDoor");
+            var owlbear = SEntMan.SpawnAttachedTo("CFMobOwlbear", _map.Local(0, 0));
+            Wake(owlbear);
+        });
+
+        var gone = false;
+        for (var i = 0; i < 40 && !gone; i++)
+        {
+            await Pair.RunSeconds(1);
+            await Server.WaitPost(() => gone = Gone(door));
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(gone, "Its talons and beak break down the door between it and the hero.");
+            Config.SetCVar(CCVars.NPCEnabled, false);
+        });
+    }
+
+    [Test]
     public async Task PatienceDependsOnThePersonality()
     {
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
