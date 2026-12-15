@@ -107,4 +107,46 @@ public sealed class CFGOAPTurnPlannerTest
         Assert.That(parts, Is.Empty);
         Assert.That(score, Is.EqualTo(0f));
     }
+
+    private static CFGOAPTurnOption Shot()
+    {
+        return new CFGOAPTurnOption(CFGOAPTurnPart.Shoot, 1f, 0.6f, 0.3f, Attack: true);
+    }
+
+    [Test]
+    public void AFreePartCostsNoAction()
+    {
+        var stride = new CFGOAPTurnOption(CFGOAPTurnPart.Stride, 0.3f, 0.3f, 0.3f, Once: true, Cost: 0, NeedsShotAfter: true);
+        Assert.That(Plan(3, 0, Shot(), stride),
+            Is.EqualTo(new[] { CFGOAPTurnPart.Stride, CFGOAPTurnPart.Shoot, CFGOAPTurnPart.Shoot, CFGOAPTurnPart.Shoot }),
+            "A walk to cover takes no action, so three shots still follow it.");
+    }
+
+    [Test]
+    public void ACoveredStrideNeedsAShotAfter()
+    {
+        var stride = new CFGOAPTurnOption(CFGOAPTurnPart.Stride, 0.3f, 0.3f, 0.3f, Once: true, Cost: 0, NeedsShotAfter: true);
+        Assert.That(Plan(3, 0, Strike(1f, 0.6f, 0.3f), stride), Has.None.EqualTo(CFGOAPTurnPart.Stride),
+            "Cover is for shooting from: with no shot it is not worth the walk.");
+    }
+
+    [Test]
+    public void AStepOnlyOpensATurn()
+    {
+        var step = new CFGOAPTurnOption(CFGOAPTurnPart.Step, 0.6f, 0.6f, 0.6f, Once: true, First: true);
+        var plan = Plan(3, 0, Shot(), step);
+        Assert.That(plan.First(), Is.EqualTo(CFGOAPTurnPart.Step), "It steps out of reach before it shoots, never after. " + string.Join(", ", plan));
+        Assert.That(plan.Count(p => p == CFGOAPTurnPart.Step), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void NoStrikeFollowsAStep()
+    {
+        var step = new CFGOAPTurnOption(CFGOAPTurnPart.Step, 1f, 1f, 1f, Once: true, First: true, NeedsShotAfter: true);
+        var shot = new CFGOAPTurnOption(CFGOAPTurnPart.Shoot, 0.3f, 0.2f, 0.1f, Attack: true);
+        var plan = Plan(3, 0, Strike(0.9f, 0.6f, 0.3f), shot, step);
+        var stepAt = plan.IndexOf(CFGOAPTurnPart.Step);
+        Assert.That(stepAt < 0 || !plan.Skip(stepAt).Contains(CFGOAPTurnPart.Strike),
+            "A Step leaves reach, so no Strike can follow it. " + string.Join(", ", plan));
+    }
 }

@@ -120,6 +120,36 @@
   - HideAway
   - WaitHidden
 
+# A goblin ambush leader and the three it leads: two with blades who flank, one archer. The leader keeps its own brain,
+# set on CFMobGoblinAmbushLeader: traps first, then arrows from cover, and it runs when the fight turns.
+- type: encounter
+  id: GoblinAmbush
+  mobs:
+  - CFMobGoblinWarriorMelee
+  - CFMobGoblinWarriorMelee
+  - CFMobGoblinWarriorRanged
+  - CFMobGoblinAmbushLeader
+  count: 4
+  routAt: 0.25
+  tactics: Skirmisher
+  goals:
+  - RunAway
+  - GoToGround
+  - StayHidden
+  actions:
+  - TakeFlank
+  - StrikeFlanked
+  - FightTurnFlanked
+  - HideAway
+  - WaitHidden
+
+# Runs, whatever its Hit Points: for a directive that says the fight is lost. Combat, so only such a phase picks it.
+- type: cfGoapGoal
+  id: Withdraw
+  combat: true
+  wants: [ Safe ]
+  priority: 7
+
 # Pack goals and actions.
 
 - type: cfGoapGoal

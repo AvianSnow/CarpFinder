@@ -23,6 +23,7 @@ public sealed partial class CFGOAPDecisionLogComponent : Component
     public ProtoId<CFGOAPGoalPrototype>? Goal;
     public string? Directive;
     public string Plan = string.Empty;
+    public string Turn = string.Empty;
     public int Step;
     public bool StepStarted;
     public ulong Facts;

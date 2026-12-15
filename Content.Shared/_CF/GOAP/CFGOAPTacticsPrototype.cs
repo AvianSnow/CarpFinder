@@ -130,6 +130,17 @@ public sealed partial class CFGOAPTacticsPrototype : IPrototype, IInheritingProt
     [DataField]
     public float TurnShield = 0.3f;
 
+    /// <summary>What stepping out of a foe's reach first is worth, where a clean Strike is 1. 0 never steps.</summary>
+    [DataField]
+    public float TurnStep;
+
+    /// <summary>
+    /// What walking to cover before it shoots is worth, for greater cover from none; less cover is worth a share. 0
+    /// never walks to cover.
+    /// </summary>
+    [DataField]
+    public float TurnCover;
+
     /// <summary>Actions of its own a creature that fights in turns may use in one, as the owlbear's Screech.</summary>
     [DataField]
     public List<CFGOAPTurnAbility> TurnAbilities = new();

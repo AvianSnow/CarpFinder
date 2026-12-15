@@ -8,6 +8,9 @@ using Content.Shared.CF.GOAP;
 using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Spells;
 using Content.Shared.Mobs.Components;
+using Content.Server.CF.GOAP.Steering;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -59,6 +62,14 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private CFGOAPSteeringSystem _steering = default!;
+
+    /// <summary>How far it looks for a foe that has it in reach, in tiles.</summary>
+    private const float StepSearchTiles = 3f;
+
+    /// <summary>How far it looks for a tile with more cover, in tiles.</summary>
+    private const int CoverSearchTiles = 3;
 
     private CFGOAPTacticsPrototype TacticsOf(CFGOAPComponent goap)
     {
@@ -228,7 +239,7 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
         var tactics = TacticsOf(ent.Comp);
 
         // A creature that fights in turns does it all through its turn, never one Strike or Feint at a time.
-        if (tactics.TurnChaining && action.ValuedBy is CFGOAPValue.Strike or CFGOAPValue.HoldBack or CFGOAPValue.Demoralize or CFGOAPValue.Feint)
+        if (tactics.TurnChaining && action.ValuedBy is CFGOAPValue.Strike or CFGOAPValue.HoldBack or CFGOAPValue.Demoralize or CFGOAPValue.Feint or CFGOAPValue.Shoot)
             return 0f;
 
         switch (action.ValuedBy)
@@ -258,10 +269,10 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
         var actions = 0;
         foreach (var part in parts)
         {
-            actions += Math.Max(1, part.Cost);
+            actions += CFGOAPTurnPlanner.CostOf(part);
         }
 
-        return score / actions;
+        return score / Math.Max(1, actions);
     }
 
     /// <summary>
@@ -334,6 +345,42 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
             options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Strike, At(0), At(1), At(2), Attack: true));
         }
 
+        // Out of a foe's reach before anything else, then to a tile with more cover to shoot from.
+        // Only with a shot to take from out there: stepping away from a foe it means to stab, or with nothing to loose,
+        // would waste the turn.
+        if (tactics.TurnStep > 0f
+            && (ent.Comp.Facts & (ulong) CFGOAPFact.HasShot) != 0
+            && TryFoeInReach(ent, out _))
+        {
+            options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Step, tactics.TurnStep, tactics.TurnStep, tactics.TurnStep,
+                Once: true, First: true, NeedsShotAfter: true));
+        }
+
+        if (tactics.TurnCover > 0f
+            && (ent.Comp.Facts & (ulong) CFGOAPFact.HasShot) != 0
+            && ent.Comp.Target is { } shotAt
+            && TryCoverSpot(ent, shotAt, out var spot, out var gain))
+        {
+            var worth = tactics.TurnCover * gain;
+            options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Stride, worth, worth, worth, Once: true, Cost: 0, NeedsShotAfter: true, Spot: spot));
+        }
+
+        // A shot, while it has a loaded bow and a line (the shot sensor's HasShot), valued as a Strike is.
+        if ((ent.Comp.Facts & (ulong) CFGOAPFact.HasShot) != 0
+            && ent.Comp.Target is { } aimed
+            && !TerminatingOrDeleted(aimed)
+            && _strikes.TryPreviewRanged(ent, aimed, out var shot))
+        {
+            var dc = CFGOAPOdds.JudgedDc(shot.Attack, shot.ArmorClass, Insight(ent, tactics, Tier(ent)));
+            float ShotAt(int stage)
+            {
+                var share = CFGOAPOdds.StrikeShare(shot.Attack, CFMelee.MapPenalty(stage, false), dc);
+                return share < tactics.Discipline ? 0f : share * tactics.Strike;
+            }
+
+            options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Shoot, ShotAt(0), ShotAt(1), ShotAt(2), Attack: true));
+        }
+
         var demoralize = DemoralizeValue(ent, tactics);
         if (demoralize > 0f)
             options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Demoralize, demoralize, demoralize, demoralize, Once: true));
@@ -344,6 +391,91 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
 
         if (tactics.TurnShield > 0f && _shields.TryGetUsableShield(ent, out var shield) && !shield.Comp.Raised)
             options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.RaiseShield, tactics.TurnShield, tactics.TurnShield, tactics.TurnShield, Once: true, Last: true));
+    }
+
+    /// <summary>The nearest living creature it could be harmed by that has it in reach.</summary>
+    public bool TryFoeInReach(EntityUid uid, out EntityUid foe)
+    {
+        foe = default;
+        var here = _transform.GetWorldPosition(uid);
+        var best = float.MaxValue;
+        foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(uid), StepSearchTiles))
+        {
+            if (other.Owner == uid || !_mobState.IsAlive(other) || !_factions.CanHarm(other.Owner, uid))
+                continue;
+
+            var there = _transform.GetWorldPosition(other);
+            if (!CFFlanking.InReach(there, here, CFFlanking.DefaultReachFeet))
+                continue;
+
+            var distance = (there - here).LengthSquared();
+            if (distance < best)
+            {
+                best = distance;
+                foe = other.Owner;
+            }
+        }
+
+        return foe.IsValid();
+    }
+
+    /// <summary>
+    /// The tile within <see cref="CoverSearchTiles"/> where it would have the most more cover from its target than it
+    /// has now, walls only, with a clear centre line to shoot along and out of the target's reach. The gain is a share
+    /// of greater cover from none.
+    /// </summary>
+    public bool TryCoverSpot(EntityUid uid, EntityUid target, out System.Numerics.Vector2 spot, out float gain)
+    {
+        spot = default;
+        gain = 0f;
+        var xform = Transform(uid);
+        if (xform.GridUid is not { } gridUid || !TryComp(gridUid, out MapGridComponent? grid))
+            return false;
+
+        var from = _transform.GetMapCoordinates(target);
+        var here = _transform.GetMapCoordinates(uid);
+        var now = CoverShare(_cover.WallsBetween(from, here, uid, target));
+        var centre = _maps.TileIndicesFor(gridUid, grid, here);
+        var bestDistance = float.MaxValue;
+        for (var dx = -CoverSearchTiles; dx <= CoverSearchTiles; dx++)
+        {
+            for (var dy = -CoverSearchTiles; dy <= CoverSearchTiles; dy++)
+            {
+                if (dx * dx + dy * dy > CoverSearchTiles * CoverSearchTiles)
+                    continue;
+
+                var tile = centre + new Vector2i(dx, dy);
+                var place = _transform.ToMapCoordinates(_maps.GridTileToLocal(gridUid, grid, tile));
+                var more = CoverShare(_cover.WallsBetween(from, place, uid, target)) - now;
+                if (more <= 0f
+                    || more < gain
+                    || CFFlanking.InReach(from.Position, place.Position, CFFlanking.DefaultReachFeet)
+                    || !_cover.ClearLine(from, place, uid, target)
+                    || !_steering.IsWalkable(uid, place))
+                    continue;
+
+                var distance = (place.Position - here.Position).LengthSquared();
+                if (more > gain || distance < bestDistance)
+                {
+                    gain = more;
+                    bestDistance = distance;
+                    spot = place.Position;
+                }
+            }
+        }
+
+        return gain > 0f;
+    }
+
+    private static float CoverShare(CFCover cover)
+    {
+        return cover switch
+        {
+            CFCover.Lesser => 0.33f,
+            CFCover.Standard => 0.66f,
+            CFCover.Greater => 1f,
+            _ => 0f,
+        };
     }
 
     /// <summary>

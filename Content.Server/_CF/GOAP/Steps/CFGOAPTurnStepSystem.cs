@@ -1,4 +1,5 @@
 using Content.Server.CF.GOAP.Combat;
+using Content.Server.CF.GOAP.Steering;
 using Content.Server.CF.GOAP.Tactics;
 using Content.Shared.CF.Actions;
 using Content.Shared.Actions;
@@ -12,6 +13,11 @@ using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Systems;
+using Content.Shared.Wieldable;
+using Content.Shared.Wieldable.Components;
+using System.Numerics;
 using Robust.Shared.Timing;
 
 namespace Content.Server.CF.GOAP.Steps;
@@ -26,10 +32,20 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
     /// <summary>How long a Strike has to land before the burst is given up.</summary>
     private static readonly TimeSpan PartTimeout = TimeSpan.FromSeconds(3);
 
+    /// <summary>How long a Step out of reach may take before the turn goes on from where it stands.</summary>
+    private static readonly TimeSpan StepTimeout = TimeSpan.FromSeconds(2);
+
+    /// <summary>How far a Step goes, in tiles: out of a 5-foot reach from beside the foe.</summary>
+    private const float StepTiles = 1.5f;
+
+    /// <summary>How near the cover tile counts as there, in tiles.</summary>
+    private const float ArrivedTiles = 0.35f;
+
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedCombatModeSystem _combatMode = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private CFActionPoolSystem _actions = default!;
+    [Dependency] private CFReactionSystem _reactions = default!;
     [Dependency] private CFGOAPTacticsSystem _tactics = default!;
     [Dependency] private CFManeuverSystem _maneuvers = default!;
     [Dependency] private CFMonsterAttackSystem _attacks = default!;
@@ -38,6 +54,9 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
     [Dependency] private SharedActionsSystem _actionSystem = default!;
     [Dependency] private CFSpellSystem _spells = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedWieldableSystem _wieldable = default!;
 
     protected override CFGOAPStep Kind => CFGOAPStep.Turn;
 
@@ -51,9 +70,11 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
 
         _combatMode.SetInCombatMode(ent, true);
 
-        // A turn in reach keeps beside its foe. A caster's turn from afar stays where it is.
+        // A turn in reach keeps beside its foe. A caster's or an archer's turn from afar stays where it is.
         if (!action.FromRange)
             Steering.Engage(ent, target);
+        else
+            Steering.Hold(ent);
     }
 
     public override bool Run(Entity<CFGOAPComponent> ent, CFGOAPActionPrototype action)
@@ -93,6 +114,7 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
     public override void End(Entity<CFGOAPComponent> ent, CFGOAPActionPrototype action)
     {
         RemComp<CFGOAPMeleeComponent>(ent);
+        RemComp<CFGOAPRangedComponent>(ent);
         RemComp<CFGOAPTurnComponent>(ent);
     }
 
@@ -105,7 +127,7 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
         var left = 0;
         for (var i = turn.Index; i < turn.Parts.Count; i++)
         {
-            left += Math.Max(1, turn.Parts[i].Cost);
+            left += CFGOAPTurnPlanner.CostOf(turn.Parts[i]);
         }
 
         var ready = _actions.ReadyCount(ent);
@@ -154,6 +176,31 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
                     DirtyField(weaponUid, weapon, nameof(MeleeWeaponComponent.NextAttack));
                 }
             }
+            else if (part == CFGOAPTurnPart.Step && _tactics.TryFoeInReach(ent, out var threat))
+            {
+                // Paid before it is taken, as a player's Step is: with no player it would count as a Stride and provoke.
+                if (!_reactions.TryStep(ent, StepTimeout))
+                {
+                    Next(ent, turn);
+                    return;
+                }
+
+                var here = _transform.GetWorldPosition(ent);
+                var away = here - _transform.GetWorldPosition(threat);
+                if (away.LengthSquared() < 0.0001f)
+                    away = new Vector2(1f, 0f);
+
+                Steering.MoveTo(ent, here + Vector2.Normalize(away) * StepTiles, CFGOAPFeltMobs.Ignore);
+            }
+            else if (part == CFGOAPTurnPart.Stride && option.Spot is { } spot)
+            {
+                Steering.MoveTo(ent, spot, CFGOAPFeltMobs.Ignore);
+            }
+            else if (part == CFGOAPTurnPart.Shoot)
+            {
+                // The bow keeps its own rate, a shot a second as a player's: a burst of shots takes that long.
+                EnsureComp<CFGOAPRangedComponent>(ent).Target = target;
+            }
         }
 
         // The turn was thought through before the first part, so the rest come back to back.
@@ -163,6 +210,10 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
         switch (part)
         {
             case CFGOAPTurnPart.Strike:
+            case CFGOAPTurnPart.Shoot:
+                if (part == CFGOAPTurnPart.Shoot)
+                    Wield(ent);
+
                 if (turn.Paid)
                     Next(ent, turn);
                 else if (now - turn.PartSince > PartTimeout)
@@ -194,6 +245,25 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
                     Next(ent, turn);
                 else
                     Drop(ent, turn);
+                break;
+
+            case CFGOAPTurnPart.Step:
+                // Out of reach, or long enough trying: the turn goes on from where it stands.
+                if (!_tactics.TryFoeInReach(ent, out _) || now - turn.PartSince > StepTimeout)
+                {
+                    Steering.Hold(ent);
+                    Next(ent, turn);
+                }
+                break;
+
+            case CFGOAPTurnPart.Stride:
+                if (option.Spot is not { } to
+                    || (_transform.GetWorldPosition(ent) - to).Length() <= ArrivedTiles
+                    || now - turn.PartSince > PartTimeout)
+                {
+                    Steering.Hold(ent);
+                    Next(ent, turn);
+                }
                 break;
 
             case CFGOAPTurnPart.Ability:
@@ -284,18 +354,46 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
             RemCompDeferred<CFGOAPMeleeComponent>(uid);
     }
 
+    /// <summary>The ranged loop stops between bursts, and before any part that is not a shot.</summary>
+    private void StopShooting(EntityUid uid)
+    {
+        if (HasComp<CFGOAPRangedComponent>(uid))
+            RemCompDeferred<CFGOAPRangedComponent>(uid);
+    }
+
+    /// <summary>A bow is wielded before it shoots. Tried each tick, since its use delay can refuse the first try.</summary>
+    private void Wield(EntityUid uid)
+    {
+        if (_gun.TryGetGun(uid, out var gun)
+            && TryComp(gun, out WieldableComponent? wieldable)
+            && !wieldable.Wielded)
+            _wieldable.TryWield((gun, wieldable), uid);
+    }
+
+    /// <summary>A Shoot part is done once the shot leaves.</summary>
+    [SubscribeLocalEvent]
+    private void OnShot(Entity<CFGOAPTurnComponent> ent, ref SelfBeforeGunShotEvent args)
+    {
+        var turn = ent.Comp;
+        if (turn.PartStarted && turn.Index < turn.Parts.Count && turn.Parts[turn.Index].Part == CFGOAPTurnPart.Shoot)
+            turn.Paid = true;
+    }
+
     private void Next(EntityUid uid, CFGOAPTurnComponent turn)
     {
         StopSwinging(uid);
         turn.Index++;
         turn.PartStarted = false;
         turn.Continuing = true;
+        if (turn.Index >= turn.Parts.Count || turn.Parts[turn.Index].Part != CFGOAPTurnPart.Shoot)
+            StopShooting(uid);
     }
 
     /// <summary>The rest of the burst is dropped; the next is planned once the pool is full again.</summary>
     private void Drop(EntityUid uid, CFGOAPTurnComponent turn)
     {
         StopSwinging(uid);
+        StopShooting(uid);
         turn.Parts.Clear();
         turn.Index = 0;
         turn.PartStarted = false;

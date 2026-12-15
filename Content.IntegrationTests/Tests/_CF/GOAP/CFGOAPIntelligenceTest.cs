@@ -188,6 +188,14 @@ public sealed class CFGOAPIntelligenceTest : GameTest
     }
 
     [Test]
+    public async Task TheLeaderAvoidsFire()
+    {
+        var (onFire, arrived) = await Cross("CFFire", 0, "CFMobGoblinAmbushLeader");
+        Assert.That(onFire, Is.False, "The goblin leader has Intelligence +0, and goes round the flames.");
+        Assert.That(arrived, "It goes round by the gap.");
+    }
+
+    [Test]
     public async Task ADimCreatureStillAvoidsLava()
     {
         var (onLava, arrived) = await Cross("FloorLavaEntity", -4);

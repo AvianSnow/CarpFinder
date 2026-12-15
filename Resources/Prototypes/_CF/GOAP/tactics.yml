@@ -94,3 +94,20 @@
     worth: 1.5
     minFoes: 2
     withinTiles: 2
+
+# The goblin ambush leader: fights in turns from range, Steps out of reach and Strides to cover as part of a burst,
+# and goes for the hurt, the easy to hit and casters.
+- type: goapTactics
+  id: GoblinLeader
+  parent: Skirmisher
+  turnChaining: true
+  casters: 1
+  turnStep: 1
+  turnCover: 0.5
+  considerations:
+  - input: MissingHp
+    weight: 0.5
+  - input: LowAc
+    weight: 0.3
+  - input: Cover
+    weight: 0.2

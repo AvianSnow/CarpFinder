@@ -13,6 +13,15 @@ public enum CFGOAPTurnPart : byte
 
     /// <summary>An instant action of its own, the action entity in <see cref="CFGOAPTurnOption.Ability"/>.</summary>
     Ability,
+
+    /// <summary>A shot with the ranged weapon in hand.</summary>
+    Shoot,
+
+    /// <summary>A Step away from whoever has it in reach.</summary>
+    Step,
+
+    /// <summary>A walk to the tile in <see cref="CFGOAPTurnOption.Spot"/>, with more cover from the target.</summary>
+    Stride,
 }
 
 /// <summary>
@@ -24,6 +33,9 @@ public enum CFGOAPTurnPart : byte
 /// <paramref name="Cost"/> is in actions: a spell may take 2. A <paramref name="Cast"/> says which spell, at whom.
 /// <paramref name="Slot"/> parts spend a spell slot or Focus Point: a turn has one at most, since a second might not be there.
 /// An <paramref name="Ability"/> is the creature's own action that the part uses.
+/// <paramref name="First"/> parts only open a turn, as a Step out of reach. <paramref name="NeedsShotAfter"/> parts are
+/// worth nothing without a shot later or once an attack is made, as a walk to cover. A <paramref name="Once"/> part with a <paramref name="Cost"/>
+/// of 0 takes no action. <paramref name="Spot"/> is where a Stride goes.
 /// </summary>
 public readonly record struct CFGOAPTurnOption(
     CFGOAPTurnPart Part,
@@ -37,7 +49,10 @@ public readonly record struct CFGOAPTurnOption(
     int Cost = 1,
     CFGOAPCastChoice? Cast = null,
     bool Slot = false,
-    EntityUid? Ability = null)
+    EntityUid? Ability = null,
+    bool First = false,
+    bool NeedsShotAfter = false,
+    System.Numerics.Vector2? Spot = null)
 {
     public float ValueAt(int stage)
     {
@@ -97,14 +112,23 @@ public static class CFGOAPTurnPlanner
 
         for (var i = 0; i < options.Count; i++)
         {
-            var cost = Math.Max(1, options[i].Cost);
-            if (cost > left || options[i].Once && current.Contains(i) || options[i].Slot && HasSlotPart(options, current))
+            var cost = CostOf(options[i]);
+            if (cost > left
+                || options[i].Once && current.Contains(i)
+                || options[i].First && current.Count > 0
+                || options[i].Slot && HasSlotPart(options, current))
                 continue;
 
             current.Add(i);
             Search(left - cost, stage, options, current, best, ref bestScore);
             current.RemoveAt(current.Count - 1);
         }
+    }
+
+    /// <summary>The actions a part takes: none for a free one, at least 1 for any other.</summary>
+    public static int CostOf(CFGOAPTurnOption option)
+    {
+        return option.Cost <= 0 && option.Once ? 0 : Math.Max(1, option.Cost);
     }
 
     private static bool HasSlotPart(IReadOnlyList<CFGOAPTurnOption> options, List<int> current)
@@ -122,22 +146,48 @@ public static class CFGOAPTurnPlanner
     private static float Value(int stage, IReadOnlyList<CFGOAPTurnOption> options, List<int> sequence)
     {
         var total = 0f;
+        var attacked = false;
+        var stepped = false;
         for (var i = 0; i < sequence.Count; i++)
         {
             var option = options[sequence[i]];
+
+            // A Step leaves the foe's reach, so a Strike after it would swing at nothing.
+            if (stepped && option.Part == CFGOAPTurnPart.Strike)
+                return 0f;
+
+            stepped |= option.Part == CFGOAPTurnPart.Step;
             var value = option.ValueAt(stage);
             if (option.NeedsStrikeAfter)
                 value *= NextStrikeShare(options, sequence, i, stage);
+
+            // A walk to cover is made before the shooting starts, not between shots.
+            if (option.NeedsShotAfter && (attacked || !ShotAfter(options, sequence, i)))
+                return 0f;
 
             if (value <= 0f)
                 return 0f;
 
             total += value;
             if (option.Attack)
+            {
                 stage = Math.Min(stage + 1, 2);
+                attacked = true;
+            }
         }
 
         return total;
+    }
+
+    private static bool ShotAfter(IReadOnlyList<CFGOAPTurnOption> options, List<int> sequence, int from)
+    {
+        for (var i = from + 1; i < sequence.Count; i++)
+        {
+            if (options[sequence[i]].Part == CFGOAPTurnPart.Shoot)
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>The next Strike after <paramref name="from"/>, as a share of a clean one, or 0 when none comes.</summary>

@@ -1062,7 +1062,9 @@ Design `docs/superpowers/specs/2026-12-14-goap-layers-design.md`, plan `docs/sup
     - Left out: aimed areas, conditions and persistent damage are not weighed, nor elemental immunities, friendly fire or moving behind cover before casting. There is no way to hire the cleric in play.
 - [ ] Chunk 6, the owlbear, built (`CFOwlbearTest`, `CFGOAPTurnTest.AGrabReplansTheRest`, `CFMonsterAttackTest.GnawIsForTheGrabbed`), not played yet. `CFMobOwlbear` on the legacy Bestiary numbers (no remaster one exists): it mauls the nearest foe in turns of talon, Grab and gnaw, screeches with two foes at its side, charges through fire, smashes doors and follows up stairs. A turn now plans its rest again when a Grab takes an action, and can use an action of the creature's own (`turnAbilities`). `CFSaveOrEffect` takes a printed `dc` and a `success` list. See Turns and The owlbear in `goap.md`.
     - Left out: Screeching Advance (a Stride is free here), and immunity to the screech per creature (the owlbear waits a minute instead). A gnaw a player picks with nothing held is a plain beak.
-- [ ] Chunk 7, the goblin ambush leader.
+- [ ] Chunk 7, the goblin ambush leader, built (`CFGoblinLeaderTest`, `CFGOAPTurnTest`, `CFGOAPTurnPlannerTest`, `CFGOAPIntelligenceTest.TheLeaderAvoidsFire`), not played yet. `CFMobGoblinAmbushLeader`, the Goblin Commando made elite, leads the `GoblinAmbush` encounter in phases: it lays two traps while the foe is far, then shoots in turns from range, Stepping out of reach and Striding to cover as part of the burst, draws its dogslicer when the arrows run out, picks out casters, and withdraws when outnumbered two to one or below 30%. Turns gained `Shoot`, `Step` and `Stride` parts (`turnStep`, `turnCover`), and the decision log writes each burst. See Turns and The goblin ambush leader in `goap.md`.
+    - Our changes from the book: Intelligence +1, a dogslicer in place of the horsechopper, viper venom on its arrows and blade.
+    - Left out: Goblin Scuttle, the horsechopper's reach and trip, a goblin dog to ride.
 
 **Debug code to remove**
 
@@ -1080,6 +1082,8 @@ Design `docs/superpowers/specs/2026-12-14-goap-layers-design.md`, plan `docs/sup
 - Fixed on 11 December 2026: the `CFSkyCastleTest` tests failed because the map file held a second grid and a saved `ThrownItem`. The round map is now the three-level castle in `Maps/_CF/Islands/SkyCastle/`; the thrown bowl's state was taken out of the file by hand, the tests find the island by its `BecomesStation`, and they expect three berths. The test of each airship's gangway tile went with the old dock positions. Levels 1 and 2 were saved with no `MapAtmosphere` and got the island's by hand: saving again keeps it, but a level added later in the editor needs its own. Not played yet: the stairs and the upper floor in a real client.
 
 - `CFCharacterSetupTest.OnlyAFinishedCharacterCanReadyUp` fails on every run, seen on 10 December 2026: it expects a new player's first character to be unfinished, and since `5fb85c64cf` a new account starts with a finished premade hero, so the first ready-up succeeds. The test is stale. Not fixed.
+
+- Three stale tests fail on every run, seen on 15 December 2026 and not fixed: `CFAirshipPartVisualsTest.EachPartIsDrawnWithItsOwnSprite` expects the navigator's old box sprite, and d8031b884b moved it onto the map projector. `CFHazardTest.DisarmingGivesTheCompanyHazardXp` expects 8 XP and gets 80, since 5edc9f3830 changed XP awards. `CFCostIconTest` "Reload is paid by the next shot" expects no cost icon, and a Reload has cost actions since the reload change of 10 December 2026. In a full run the last two show as `Skipped`.
 
 - `CFZLevelTest.OnlyTheClimbingGrabberSkipsTheRoll` failed 1 run in 4 alone on 14 December 2026 ("The grab is made before the climb"): 40 Grapple tries between two equal heroes did not land one. Not looked into.
 

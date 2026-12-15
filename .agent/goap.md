@@ -138,7 +138,7 @@ An agile weapon or an easy target keeps the third swing worthwhile, with no spec
 
 ## Decision log (DEBUG, to be removed)
 
-Every brain gets a `CFGOAPDecisionLogComponent`: the last 64 goal changes, plans, steps, facts by name, targets, nodes, reflexes, being cornered or hurt, obstacles, routes and giving up. It is for debugging only and will be removed, but it is tracked so it reaches GitHub. In a real game, open `CFGOAPDecisionLog` on a creature in VV and read `Entries`. In tests, `CFGOAPLoggedTest` prints it after each test, and the runner shows that for tests that fail.
+Every brain gets a `CFGOAPDecisionLogComponent`: the last 64 directives, goal changes, plans, steps, the parts of each turn, facts by name, targets, nodes, reflexes, being cornered or hurt, obstacles, routes and giving up. It is for debugging only and will be removed, but it is tracked so it reaches GitHub. In a real game, open `CFGOAPDecisionLog` on a creature in VV and read `Entries`. In tests, `CFGOAPLoggedTest` prints it after each test, and the runner shows that for tests that fail.
 
 The folder must not be called `Debug`: `.gitignore` drops any folder with that name, which lost the first copy of this log.
 
@@ -147,7 +147,7 @@ The folder must not be called `Debug`: `.gitignore` drops any folder with that n
 To remove it:
 
 1. Delete `Content.Server/_CF/GOAP/DecisionLog/` and `Content.IntegrationTests/Tests/_CF/GOAP/DecisionLog/`.
-2. In `CFGOAPTest`, `CFGOAPEncounterTest`, `CFGOAPObstacleTest` and `CFGOAPMazeTest`, change `CFGOAPLoggedTest` back to `GameTest` and drop its `using`. Delete `TheDecisionLogKeepsWhatItChose`.
+2. In `CFGOAPTest`, `CFGOAPEncounterTest`, `CFGOAPObstacleTest` and `CFGOAPMazeTest`, change `CFGOAPLoggedTest` back to `GameTest` and drop its `using`. Delete `TheDecisionLogKeepsWhatItChose`. Do the same in `CFGoblinLeaderTest`, and delete its `AllFiveLayersShowInTheLog`.
 3. Delete this section and its line in the layout above, and put the first step of "When a live scenario fails" in `ai-testing.md` back.
 
 ## Getting past things
@@ -228,7 +228,7 @@ Built on 14 December 2026 (`CFGOAPDirectiveTest`), not played yet. A creature's 
 
 ## Turns
 
-`turnChaining: true` on a `goapTactics` makes a creature fight in turns, as the user chose on 14 December 2026: it keeps beside its target while its pool refills, then spends the whole pool in one burst. The cleric companion's and the owlbear's tactics set it. Tests: `CFGOAPTurnPlannerTest`, `CFGOAPTurnTest`.
+`turnChaining: true` on a `goapTactics` makes a creature fight in turns, as the user chose on 14 December 2026: it keeps beside its target while its pool refills, then spends the whole pool in one burst. The cleric companion's, the owlbear's and the goblin leader's tactics set it. Tests: `CFGOAPTurnPlannerTest`, `CFGOAPTurnTest`.
 
 - The `FightTurn` action (step `Turn`, `valuedBy: Turn`) is in every brain's default list. It is worth 0 without `turnChaining`. With it, Strike, HoldBack, Demoralize and Feint are worth 0, so the turn is how such a creature fights in reach.
 - `CFGOAPTacticsSystem.PlanTurn` lists what it could do (`TurnOptions`: Strike with its value at each MAP stage, Demoralize, Feint, raising a held shield at `turnShield`), and `CFGOAPTurnPlanner.TryPlan` tries every sequence up to a full pool from stage 0. An attack moves the stage on. A Feint counts only with a Strike after it, scaled by that Strike's worth. A shield goes up last. The best total wins, and the shorter on a tie. A Strike below the tactics' `discipline` is worth nothing, so a third Strike at −10 is often left for the next turn.
@@ -239,7 +239,10 @@ Built on 14 December 2026 (`CFGOAPDirectiveTest`), not played yet. A creature's 
 - **Abilities.** `turnAbilities` on the tactics list actions of the creature's own (`CFGOAPTurnAbility`: `action`, `worth`, `minFoes`, `withinTiles`). One is offered once a turn while it is off cooldown and at least `minFoes` living creatures it could harm are within `withinTiles`; it costs what its action costs, and the step uses it through `PerformAction` with a `CFActivityInstantEvent`, as a player's click. The owlbear's Screech is one.
 - **Re-planning.** Something the burst did not plan can take its actions, such as the Grab a monster makes after a hit (`CFManeuverSystem.FollowUp`). Before each part after the first, the step compares the actions left with what the rest costs, and when they fall short plans the rest again from what is left, at the multiple attack penalty it stands at (`PlanTurn` with `actions` and `stage`). An empty plan ends the burst. The re-planned rest still comes back to back (`CFGOAPTurnComponent.Continuing`).
 - **Gnaw.** A monster attack with `needsGrabbed` is only for a creature it holds (`CFConditionComponent.Grabber`). `CFMonsterAttackSystem.Best` never picks it otherwise, and takes it first whenever it holds the target, so a turn's Strike after a Grab gnaws. Its `onHit` only runs on a creature it holds: picked by a player, or swung once the grab has ended, it is a plain hit.
-- Still to come: Step (chunk 7), with the goblin leader.
+- **From range.** `CastTurn` (`fromRange: true`, needs only `TargetVisible`) is a turn that does not close in: the creature holds its ground while its pool refills. It carries spells (see Spells) and, while the creature `HasShot`, `Shoot` parts, each valued as a Strike from `CFStrikeSystem.TryPreviewRanged` at its MAP stage. Under turn chaining a single `Shoot` is worth 0, as a single Strike is. A Shoot part puts `CFGOAPRangedComponent` on the creature and wields the bow, and is paid when `SelfBeforeGunShotEvent` says it fired. The bow keeps its own rate of fire (`GunComponent` is access-restricted), so three shots take about two seconds.
+- **Step.** With `turnStep` on the tactics, a turn may open with a Step (`First`: only as the first part) when a creature that could harm it stands in reach (`TryFoeInReach`). It walks straight away from that creature until none is in reach, or for 2 seconds. It is charged as anyone's walk out of reach is (`CFReactionSystem`), so it costs 1 action and provokes nothing.
+- **Stride to cover.** With `turnCover`, a turn may walk to a tile within 3 tiles that has more cover from its target (`TryCoverSpot`: `CFCoverSystem.WallsBetween` and `ClearLine` from that tile, walkable, out of every foe's reach), worth `turnCover` times the gain (lesser 0.33, standard 0.66, greater 1). It costs no action, as a Stride here is free, comes once, and is only worth anything with a shot after it and no attack before it (`NeedsShotAfter`). Both walks steer with `CFGOAPFeltMobs.Ignore`, or a foe the feelers touch pulls it back.
+- The decision log writes `turn <parts>` as a burst is planned.
 
 ## The owlbear
 
@@ -249,6 +252,15 @@ Built on 14 December 2026 (`CFGOAPDirectiveTest`), not played yet. A creature's 
 - Intelligence −4 puts it in the dim tier: it charges through fire, never lava, and its target scores are noisy.
 - It roams within `homeRange` 10 of where it appeared, smashes what stands between it and a foe it saw, and follows up a stair. It has no directives and no lair: see the rulings in the plan.
 - Its numbers are the legacy Bestiary's, since there is no remaster owlbear. Its sprite is `_CF/Mobs/Monster/Animals/owlbear.rsi`, by omsoyk.
+
+## The goblin ambush leader
+
+`CFMobGoblinAmbushLeader` (`Entities/Mobs/Creatures/Humanoid/goblin-ambush-leader.yml`, built 15 December 2026, not played yet) shows every layer on one creature: the Goblin Commando, elite, with Intelligence +0 (+1 over the book, a leader's wit). It leads the `GoblinAmbush` encounter (two goblin warriors with blades, one archer, and it) and keeps its own lists. Tests: `CFGoblinLeaderTest`, `CFGOAPTurnTest`, `TheLeaderAvoidsFire`.
+
+- Directives `GoblinLeader`: `FleeOutnumbered` (two to one within 6 tiles) and `FleeHurt` (below 30%) allow only `Withdraw`, a combat goal that wants `Safe` whatever its Hit Points; `SetTrap` (while `CanLayTrap`) lays its two traps and keeps its distance; `Lure` is the rest: shoot, keep away, draw the dogslicer when the arrows run out.
+- Tactics `GoblinLeader`: turns from range with a Step out of reach (`turnStep` 1) and a Stride to cover (`turnCover` 0.5), `casters` 1, and considerations for the hurt (0.5), the easy to hit (0.3) and those it has cover from (0.2).
+- Intelligence `Default` at +0: it goes round fire and picks out casters.
+- Its arrows carry viper venom (`CFStrikeRider` with `meleeOnly: false`), homebrew.
 
 ## Spells
 

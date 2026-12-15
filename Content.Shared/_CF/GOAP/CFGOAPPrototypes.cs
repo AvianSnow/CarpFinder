@@ -281,6 +281,9 @@ public enum CFGOAPValue : byte
 
     /// <summary>The best turn it could plan, per action. Only for tactics with turn chaining.</summary>
     Turn,
+
+    /// <summary>A shot on its own: as its prototype costs, or ruled out for tactics with turn chaining, which shoot in turns.</summary>
+    Shoot,
 }
 
 /// <summary>Something an advanced NPC wants. The highest priority that can be planned for wins.</summary>

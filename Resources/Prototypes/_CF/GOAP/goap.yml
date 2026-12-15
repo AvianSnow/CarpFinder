@@ -165,7 +165,8 @@
   needs: [ TargetVisible, TargetInReach, HasWeapon ]
   gives: [ TargetHurt ]
 
-# A turn of spells from wherever it stands, for a caster that fights in turns. FightTurn is the same once in reach.
+# A turn of spells and shots from wherever it stands, for a caster or an archer that fights in turns. FightTurn is the
+# same once in reach.
 - type: cfGoapAction
   id: CastTurn
   step: Turn
@@ -187,6 +188,7 @@
 - type: cfGoapAction
   id: Shoot
   step: Shoot
+  valuedBy: Shoot
   needs: [ TargetVisible, HasShot ]
   gives: [ TargetHurt ]
   cost: 0.9

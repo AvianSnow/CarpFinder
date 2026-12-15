@@ -8,6 +8,7 @@ using Content.Server.CF.GOAP.Tactics;
 using Content.Server.CF.Outdoors;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Cover;
 using Content.Shared.Gravity;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -90,12 +91,68 @@ public sealed class CFGOAPTurnTest : GameTest
     maxHp: 900
     currentHp: 900
     printedFortitude: -60
+
+- type: entity
+  parent: CFMobGoblinWarriorRanged
+  id: CFTurnTestArcher
+  components:
+  - type: CFGOAP
+    tactics: CFTestTurns
+    goals: [ KillTarget ]
+    actions: [ CastTurn, FightTurn, Shoot, Strike, HoldBack, Close ]
+  - type: CFCombatant
+    level: 1
+    maxHp: 500
+    currentHp: 500
+    printedAttack: 7
+    strikeAdjustment: 40
+  - type: CFArrowSupply
+    arrows: 30
+
+- type: entity
+  parent: CFTurnTestHero
+  id: CFTurnTestArmouredHero
+  components:
+  - type: CFCombatant
+    level: 1
+    armorClass: 20
+    maxHp: 900
+    currentHp: 900
+
+- type: entity
+  parent: CFTurnTestArmouredHero
+  id: CFTurnTestWatchfulHero
+  components:
+  - type: CFCombatOptions
+    reactiveStrike: true
+
+- type: entity
+  parent: CFTurnTestArcher
+  id: CFTurnTestPlainArcher
+  components:
+  - type: CFCombatant
+    level: 1
+    maxHp: 500
+    currentHp: 500
+    printedAttack: 7
+
+- type: goapTactics
+  id: CFTestTurnsStep
+  turnChaining: true
+  discipline: 0
+  turnStep: 1
+
+- type: goapTactics
+  id: CFTestTurnsCover
+  turnChaining: true
+  discipline: 0
+  turnCover: 0.6
 ";
 
     private SharedMapSystem Maps => SEntMan.System<SharedMapSystem>();
 
     /// <summary>A walled room with a rat whose pool is empty, and a hero beside it.</summary>
-    private (EntityUid Rat, EntityUid Hero) Scene(string tactics, string rat = "CFTurnTestRat", string hero = "CFTurnTestHero")
+    private (EntityUid Rat, EntityUid Hero) Scene(string tactics, string rat = "CFTurnTestRat", string hero = "CFTurnTestHero", int heroX = 1)
     {
         var mapUid = Maps.CreateMap(out var id);
         SEntMan.System<CFOutdoorsSystem>().ApplySkyWorld(mapUid);
@@ -116,7 +173,7 @@ public sealed class CFGOAPTurnTest : GameTest
             }
         }
 
-        var heroUid = SEntMan.SpawnAtPosition(hero, Maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(1, 0)));
+        var heroUid = SEntMan.SpawnAtPosition(hero, Maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(heroX, 0)));
         var ratUid = SEntMan.SpawnAtPosition(rat, Maps.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(0, 0)));
         SEntMan.GetComponent<CFGOAPComponent>(ratUid).Tactics = tactics;
         var pool = SEntMan.EnsureComponent<CFActionPoolComponent>(ratUid);
@@ -251,6 +308,147 @@ public sealed class CFGOAPTurnTest : GameTest
                 "With the Grab's action spent, the rest was planned again, so no Strike waits on an action it has not got.");
         });
     }
+
+    [Test]
+    public async Task AnArcherLoosesItsTurnInABurst()
+    {
+        EntityUid archer = default;
+        var max = 0f;
+        await Server.WaitPost(() =>
+        {
+            (archer, _) = Scene("CFTestTurns", "CFTurnTestArcher", heroX: 3);
+            max = CFActionPoolSystem.MaxStamina(SEntMan.GetComponent<CFActionPoolComponent>(archer));
+        });
+
+        var samples = await Watch(archer, 12f);
+        var full = FirstFull(samples, max);
+        Assert.That(full, Is.GreaterThan(0), "It lets the pool fill rather than shooting with each action.");
+        Assert.That(FirstDropAfter(samples, 0), Is.GreaterThan(full), "Nothing is spent while the pool refills.");
+
+        // Three shots, back to back as fast as the bow looses them: a shot a second.
+        var first = FirstDropAfter(samples, full);
+        Assert.That(first, Is.GreaterThan(0), "Then it shoots.");
+        var shots = 0;
+        for (var i = first; i < samples.Count && (samples[i].Time - samples[first].Time).TotalSeconds <= 2.4; i++)
+        {
+            if (samples[i].Stamina < samples[i - 1].Stamina - 0.01f)
+                shots++;
+        }
+
+        Assert.That(shots, Is.EqualTo(3), "The whole pool goes in one burst. "
+            + string.Join(" ", samples.Skip(Math.Max(0, first - 2)).Take(80).Select(x => $"{x.Time.TotalSeconds:0.0}:{x.Stamina:0.0}")));
+    }
+
+    private float Distance(EntityUid a, EntityUid b)
+    {
+        var xform = SEntMan.System<SharedTransformSystem>();
+        return (xform.GetWorldPosition(a) - xform.GetWorldPosition(b)).Length();
+    }
+
+    [Test]
+    public async Task AnArcherStepsOutOfReachFirst()
+    {
+        EntityUid archer = default, hero = default;
+        await Server.WaitPost(() =>
+        {
+            (archer, hero) = Scene("CFTestTurnsStep", "CFTurnTestPlainArcher", "CFTurnTestArmouredHero", heroX: 1);
+            SEntMan.GetComponent<CFActionPoolComponent>(archer).Stamina = 3f;
+        });
+
+        var farthest = 0f;
+        for (var i = 0; i < 10 * 30 && farthest <= 1.6f; i++)
+        {
+            await Pair.RunTicksSync(1);
+            await Server.WaitPost(() => farthest = Math.Max(farthest, Distance(archer, hero)));
+        }
+
+        var plan = "";
+        await Server.WaitPost(() =>
+        {
+            var brain = new Entity<CFGOAPComponent>(archer, SEntMan.GetComponent<CFGOAPComponent>(archer));
+            var tactics = SEntMan.System<CFGOAPTacticsSystem>();
+            var options = new List<CFGOAPTurnOption>();
+            tactics.TurnOptions(brain, options);
+            plan = string.Join(", ", brain.Comp.Plan.Select(p => p.Id)) + " foeInReach " + tactics.TryFoeInReach(archer, out _)
+                   + " options " + string.Join(", ", options.Select(o => $"{o.Part}:{o.Stage0:0.00}/{o.Stage1:0.00}/{o.Stage2:0.00}"));
+            var parts = new List<CFGOAPTurnOption>();
+            tactics.PlanTurn(brain, parts, out var score);
+            plan += " planned " + string.Join(", ", parts.Select(o => o.Part)) + $" {score:0.00}";
+        });
+        Assert.That(farthest, Is.GreaterThan(1.6f), "It steps back out of the hero's reach before it shoots. Plan: " + plan);
+    }
+
+    [Test]
+    public async Task AStepOutOfReachIsPaidAndProvokesNothing()
+    {
+        EntityUid archer = default, hero = default;
+        await Server.WaitPost(() =>
+        {
+            (archer, hero) = Scene("CFTestTurnsStep", "CFTurnTestPlainArcher", "CFTurnTestWatchfulHero", heroX: 1);
+            SEntMan.GetComponent<CFActionPoolComponent>(archer).Stamina = 3f;
+        });
+
+        var farthest = 0f;
+        for (var i = 0; i < 10 * 30 && farthest <= 1.6f; i++)
+        {
+            await Pair.RunTicksSync(1);
+            await Server.WaitPost(() => farthest = Math.Max(farthest, Distance(archer, hero)));
+        }
+
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(farthest, Is.GreaterThan(1.6f), "It steps back out of reach.");
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(hero).ReactionSpent, Is.Zero,
+                "A Step sets off no Reactive Strike.");
+        });
+    }
+
+    [Test]
+    public async Task AnArcherTakesCoverBeforeItShoots()
+    {
+        EntityUid archer = default, hero = default;
+        var cover = SEntMan.System<CFCoverSystem>();
+        var xform = SEntMan.System<SharedTransformSystem>();
+        await Server.WaitPost(() =>
+        {
+            (archer, hero) = Scene("CFTestTurnsCover", "CFTurnTestArcher", heroX: 3);
+
+            var grid = Transform(archer).GridUid!.Value;
+            var gridComp = SEntMan.GetComponent<MapGridComponent>(grid);
+            // A pillar north-west of the hero: from tile (-1, 1) it covers one of the hero's side lines.
+            SEntMan.SpawnAtPosition("WallSolid", Maps.GridTileToLocal(grid, gridComp, new Vector2i(2, 1)));
+            SEntMan.GetComponent<CFActionPoolComponent>(archer).Stamina = 3f;
+            Assert.That(SEntMan.System<CFGOAPTacticsSystem>().TryCoverSpot(archer, hero, out _, out _), "There is a tile with cover to go to.");
+        });
+
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(cover.WallsBetween(xform.GetMapCoordinates(hero), xform.GetMapCoordinates(archer), archer, hero), Is.EqualTo(CFCover.None),
+                "It starts in the open.");
+        });
+
+        var best = CFCover.None;
+        for (var i = 0; i < 10 * 30 && best < CFCover.Standard; i++)
+        {
+            await Pair.RunTicksSync(1);
+            await Server.WaitPost(() =>
+            {
+                var from = xform.GetMapCoordinates(hero);
+                var at = xform.GetMapCoordinates(archer);
+                if (cover.ClearLine(from, at, archer, hero))
+                    best = (CFCover) Math.Max((int) best, (int) cover.WallsBetween(from, at, archer, hero));
+            });
+        }
+
+        var plan = "";
+        await Server.WaitPost(() => plan = string.Join(", ", SEntMan.GetComponent<CFGOAPComponent>(archer).Plan.Select(p => p.Id))
+            + " at " + xform.GetWorldPosition(archer) + " hero " + xform.GetWorldPosition(hero));
+        Assert.That(best, Is.GreaterThanOrEqualTo(CFCover.Standard), "It walks to where the pillar covers it, and can still shoot from there. Plan: " + plan);
+    }
+
+    private TransformComponent Transform(EntityUid uid) => SEntMan.GetComponent<TransformComponent>(uid);
 
     [Test]
     public async Task OnlyASwingPaysForAStrike()
