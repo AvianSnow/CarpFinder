@@ -4,6 +4,8 @@ using System.Numerics;
 using Content.Client.CF.Crafting;
 using Content.Client.CF.Crafting.Stations;
 using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Tests.CF.UserInterface;
+using Robust.Shared.Maths;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Modular;
 using Robust.Shared.GameObjects;
@@ -60,7 +62,7 @@ public sealed class CFWorkbenchWindowTest : GameTest
                 await Client.WaitPost(() => window.Pick(pick));
                 await Pair.RunTicksSync(3);
                 await Client.WaitPost(() =>
-                    sizes.Add(Descendants<Button>(window.RecipeList).Select(b => b.Size).ToList()));
+                    sizes.Add(Descendants<ContainerButton>(window.RecipeList).Select(b => b.Size).ToList()));
             }
 
             Assert.That(sizes[0], Is.Not.Empty);
@@ -127,6 +129,66 @@ public sealed class CFWorkbenchWindowTest : GameTest
 
             view.Show(null, null, new List<bool>());
             Assert.That(view.Slots, Is.Empty, "Nothing selected, nothing to show.");
+        });
+    }
+
+    [Test]
+    public async Task TheWindowFitsASmallScreen()
+    {
+        CFWorkbenchWindow window = null!;
+        var outside = new List<string>();
+        var recipes = new List<ProtoId<CFCraftingRecipePrototype>>();
+
+        await Client.WaitPost(() =>
+        {
+            var prototypes = Client.ResolveDependency<IPrototypeManager>();
+            var anvil = prototypes.EnumeratePrototypes<CFCraftingRecipePrototype>()
+                .Where(r => r.Tag == "CFRecipeAnvil")
+                .OrderByDescending(r => r.Requirements.Count)
+                .ThenByDescending(r => prototypes.Index(r.Result).Description.Length)
+                .ToList();
+            recipes.AddRange(anvil.Take(3).Select(r => (ProtoId<CFCraftingRecipePrototype>) r.ID));
+
+            window = new CFWorkbenchWindow();
+            window.SetStation(null, new[] { "CFRecipeAnvil" });
+            window.OpenCentered();
+            window.SetSize = new Vector2(760, 520);
+            LayoutContainer.SetPosition(window, Vector2.Zero);
+            window.UpdateState(new CFWorkbenchState(
+                anvil.Select(r => new CFWorkbenchEntry(r.ID, 14, false, null, r.Requirements.Select(_ => false).ToList())).ToList(),
+                new List<CFWorkbenchModularEntry>(), new List<NetEntity>()));
+        });
+
+        try
+        {
+            foreach (var recipe in recipes)
+            {
+                await Client.WaitPost(() => window.Pick(recipe));
+                await Pair.RunTicksSync(3);
+                await Client.WaitPost(() =>
+                    CFSmallScreenTest.FindOutside(window, UIBox2.FromDimensions(window.GlobalPosition, window.Size), recipe.Id, outside));
+            }
+
+            Assert.That(outside, Is.Empty, string.Join("\n", outside));
+            await Client.WaitPost(() => Assert.That(window.Station, Is.TypeOf<CFAnvilStationView>()));
+        }
+        finally
+        {
+            await Client.WaitPost(() => window.Close());
+        }
+    }
+
+    [Test]
+    public async Task TheBarShowsWhatLiesOnTheBench()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var window = new CFWorkbenchWindow();
+            var item = Client.EntMan.Spawn("CFIronBar1");
+            window.UpdateState(new CFWorkbenchState(new List<CFWorkbenchEntry>(), new List<CFWorkbenchModularEntry>(),
+                new List<NetEntity> { Client.EntMan.GetNetEntity(item), NetEntity.Invalid }));
+            Assert.That(window.BenchBar.ChildCount, Is.EqualTo(1), "One item on the bench; one the client has not got is skipped.");
+            window.Close();
         });
     }
 }

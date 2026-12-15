@@ -2,36 +2,49 @@
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                x:Class="Content.Client.CF.Crafting.CFWorkbenchWindow"
                Title="{Loc 'cf-craft-window-title'}"
-               SetSize="720 480"
+               SetSize="740 500"
                MinSize="600 400">
     <TabContainer Name="Tabs" Access="Public">
-        <!-- Craft: a list of fixed width on the left, so selecting a recipe never moves it. -->
-        <BoxContainer Name="CraftTab" Orientation="Horizontal">
-            <BoxContainer Orientation="Vertical" SetWidth="260" Margin="0 0 8 0">
-                <LineEdit Name="SearchBar" PlaceHolder="{Loc 'cf-craft-window-search'}" Margin="0 0 0 4" />
-                <Label Name="EmptyLabel" Text="{Loc 'cf-craft-window-empty'}" Visible="False" />
-                <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
-                    <BoxContainer Name="RecipeList" Access="Public" Orientation="Vertical" HorizontalExpand="True" />
-                </ScrollContainer>
-            </BoxContainer>
-            <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-                <BoxContainer Orientation="Horizontal">
-                    <EntityPrototypeView Name="ItemView" Scale="2,2" SetSize="64 64" />
-                    <RichTextLabel Name="ItemName" VerticalAlignment="Center" Margin="8 0 0 0" HorizontalExpand="True" />
+        <!-- Craft: the recipe book, the bench as a picture, the inspector, and what lies on the bench. -->
+        <BoxContainer Name="CraftTab" Orientation="Vertical">
+            <BoxContainer Orientation="Horizontal" VerticalExpand="True">
+                <!-- A fixed width, so selecting a recipe never moves the list. -->
+                <BoxContainer Orientation="Vertical" SetWidth="220" Margin="0 0 6 0">
+                    <LineEdit Name="SearchBar" PlaceHolder="{Loc 'cf-craft-window-search'}" Margin="0 0 0 4" />
+                    <Label Name="EmptyLabel" Text="{Loc 'cf-craft-window-empty'}" Visible="False" />
+                    <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                        <BoxContainer Name="RecipeList" Access="Public" Orientation="Vertical" HorizontalExpand="True" />
+                    </ScrollContainer>
                 </BoxContainer>
-                <ScrollContainer VerticalExpand="True" HScrollEnabled="False" Margin="0 4 0 4">
-                    <RichTextLabel Name="ItemDescription" HorizontalExpand="True" />
+                <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False">
+                    <BoxContainer Name="StationHolder" Orientation="Vertical" HorizontalExpand="True" />
                 </ScrollContainer>
-                <Label Name="MaterialsLabel" Text="{Loc 'cf-craft-window-materials'}" StyleClasses="LabelSubText" />
-                <BoxContainer Name="Requirements" Orientation="Vertical" Margin="0 0 0 4" />
-                <Label Name="DcLabel" />
-                <Label Name="BlockedLabel" FontColorOverride="#d9534f" Visible="False" />
-                <Button Name="CraftButton" Text="{Loc 'cf-craft-window-craft'}" Disabled="True" SetHeight="32" Margin="0 4 0 0" />
+                <PanelContainer StyleClasses="CraftPanel" SetWidth="190" Margin="6 0 0 0">
+                    <BoxContainer Orientation="Vertical">
+                        <RichTextLabel Name="ItemName" />
+                        <Label Name="DcLabel" StyleClasses="LabelSubText" />
+                        <ScrollContainer VerticalExpand="True" HScrollEnabled="False" Margin="0 4">
+                            <RichTextLabel Name="ItemDescription" HorizontalExpand="True" />
+                        </ScrollContainer>
+                        <Label Name="MaterialsLabel" Text="{Loc 'cf-craft-window-materials'}" StyleClasses="LabelSubText" />
+                        <BoxContainer Name="Requirements" Orientation="Vertical" Margin="0 0 0 4" />
+                        <Label Name="BlockedLabel" FontColorOverride="#d9534f" Visible="False" />
+                        <Button Name="CraftButton" Text="{Loc 'cf-craft-window-craft'}" Disabled="True" SetHeight="32" Margin="0 4 0 0" />
+                    </BoxContainer>
+                </PanelContainer>
             </BoxContainer>
+            <PanelContainer StyleClasses="CraftPanel" Margin="0 6 0 0">
+                <BoxContainer Orientation="Horizontal" SetHeight="44">
+                    <Label Text="{Loc 'cf-craft-window-on-bench'}" StyleClasses="LabelSubText" VerticalAlignment="Center" Margin="0 0 6 0" />
+                    <ScrollContainer HorizontalExpand="True" VScrollEnabled="False">
+                        <BoxContainer Name="BenchBar" Access="Public" Orientation="Horizontal" SeparationOverride="4" />
+                    </ScrollContainer>
+                </BoxContainer>
+            </PanelContainer>
         </BoxContainer>
         <!-- Customize: the items on the bench, then the chosen one large with a dropdown per slot. -->
         <BoxContainer Name="CustomizeTab" Orientation="Horizontal">
-            <BoxContainer Orientation="Vertical" SetWidth="260" Margin="0 0 8 0">
+            <BoxContainer Orientation="Vertical" SetWidth="220" Margin="0 0 8 0">
                 <Label Name="CustomizeEmpty" Text="{Loc 'cf-modular-window-empty'}" />
                 <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                     <BoxContainer Name="ModularList" Access="Public" Orientation="Vertical" HorizontalExpand="True" />
