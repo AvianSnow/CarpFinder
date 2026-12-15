@@ -484,6 +484,10 @@
   name: Drain Bonded Item
   description: Free, once a day. For 6 seconds, one prepared spell you already cast today can be cast again without a slot.
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/focus.rsi
+    layers:
+    - state: drainbondeditem
   - type: CFRadialSlot
     group: Free
     tab: Focus

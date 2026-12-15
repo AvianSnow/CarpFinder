@@ -5,7 +5,16 @@
     "y": 32
   },
   "license": "CC-BY-SA-4.0",
-  "copyright": "Made by Birdie412, Feel free to Remake!"
-
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "dazzlingflash"
+    },
+    {
+      "name": "drainbondeditem"
+    },
+    {
+      "name": "handoftheapprentice"
+    }
   ]
 }

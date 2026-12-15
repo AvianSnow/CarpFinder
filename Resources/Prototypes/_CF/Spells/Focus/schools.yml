@@ -185,6 +185,10 @@
   name: Hand of the Apprentice
   description: "Your held melee weapon flies at a creature within 500 feet and back: a spell attack for the weapon's damage, with your spellcasting modifier in place of Strength. Costs a Focus Point."
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/focus.rsi
+    layers:
+    - state: handoftheapprentice
   - type: CFRadialSlot
     group: Spell
     spellRank: 0

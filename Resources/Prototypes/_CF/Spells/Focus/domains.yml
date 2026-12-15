@@ -8,6 +8,10 @@
   name: Dazzling Flash
   description: "A 15-foot cone of light, Fortitude save. Success: dazzled 6 seconds. Failure: blinded 6 seconds and dazzled a minute. Critical failure: dazzled an hour. Costs a Focus Point."
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/focus.rsi
+    layers:
+    - state: dazzlingflash
   - type: CFRadialSlot
     group: Spell
     spellRank: 0
