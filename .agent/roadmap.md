@@ -594,6 +594,13 @@ Built at the user's request (`CFModularTest`, `CFWorkbenchWindowTest`), not play
 - [ ] Not played yet: the pieces worn in a real client on several bodies, in hand, and the Customize tab.
 - [ ] Later: the same pieces in the lobby shop, and materials and Battlezoo parts (which would change numbers, so they need a design of their own).
 
+### The workbench window as a picture of the bench, 15 December 2026
+
+Built at the user's request, after Pathfinder: Kingmaker's crafting screen (`CFWorkbenchWindowTest`, `CFCraftingTest.EntriesSayWhichMaterialsAreThere`), not played yet. The Craft tab is three columns: recipes (icon, name, DC) in a list of fixed width, the bench drawn in the middle with the chosen recipe's materials in slots (full when they lie on the bench, dimmed when not) and the result where the station makes it, and an inspector with the description, materials, DC and Craft. Along the bottom, what lies on the bench. A bar fills while the craft runs. The anvil has three places and a hammer, the sewing bench a mat with four corners round the result, every other bench a plain grid (`CFCraftStations`, `Content.Client/_CF/Crafting/Stations/`). The user's rule: no new art. The frames are Starlight's Industrial and World Machine window textures (CC-BY-SA-3.0, `_Starlight/Interface/attributions.yml`), unmodified, styled by `CFCraftingSheetlet`.
+
+- [ ] Not played yet: every bench in a real client, in several themes, and the bar during a craft.
+- [ ] Later: tanner, cooking and furnace views, after these two have been seen in game.
+
 ### The guidebook, 15 December 2026
 
 Built at the user's request (`CFGuidebookTest`, `CFGuideEmbedTest`), not played yet past the first eight tasks. A guidebook of our own, nested like Starlight's: New player, Character creation, Playing, Magic, Crafting, World and Credits, with lists drawn from the prototypes (ancestries on their own bodies and dressed, heritages, backgrounds, classes, deities, spells, recipes, dishes) and pages in our own words from the Remaster. The server's rules gained a medium roleplay section. See "The guidebook" in `codebase.md`; design `docs/superpowers/specs/2026-12-15-cf-guidebook-design.md`.
