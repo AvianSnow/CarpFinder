@@ -11,12 +11,8 @@ public sealed partial class CFTailorStationView : CFCraftStationView
     public CFTailorStationView()
     {
         RobustXamlLoader.Load(this);
+        SetParts(Bench, Result, Bar, More);
     }
-
-    protected override SpriteView BenchView => Bench;
-    protected override EntityPrototypeView ResultView => Result;
-    protected override ProgressBar Progress => Bar;
-    protected override BoxContainer Overflow => More;
 
     /// <summary>The four corners of the mat, then the row below it.</summary>
     protected override Control? SlotHome(int index) => index switch

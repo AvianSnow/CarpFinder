@@ -30,6 +30,10 @@ Build the list with `new List<T>()` and `Add`. Array expressions (`new[] { "a" }
 
 `Span<int> x = stackalloc int[4];` compiles to IL the client sandbox cannot verify. The server and integration tests run fine, but the client dies at startup with `ILVerify: Instruction cannot be verified` and `Assembly Content.Shared failed type checks`. Use plain locals or a normal array. Only a real client start catches this, so start the client after adding low-level code.
 
+## A XAML root element must not be an abstract class
+
+A control whose XAML root is its base class (`<stations:CFCraftStationView ...>`, needed so the typed names are generated) makes XamlIL emit a `Build` method that does `new` on that base. If the base is abstract, the client dies at startup with `ILVerify: Cannot construct an instance of abstract class` and `Assembly Content.Client failed type checks`. Integration tests do not run the sandbox, so only a real client start shows it. Make such a base a `[Virtual]` class with virtual members, as `CFCraftStationView` is.
+
 ## Stock damage does not reach CF HP
 
 Anything that calls `TryChangeDamage` writes to the bar, and CF HP never hears of it, so a creature can die with full hit points. `CFStockHeatSystem` catches heat. Cold, suffocation and pressure are not caught yet.

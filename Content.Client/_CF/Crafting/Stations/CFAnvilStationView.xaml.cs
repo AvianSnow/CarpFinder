@@ -14,12 +14,8 @@ public sealed partial class CFAnvilStationView : CFCraftStationView
     public CFAnvilStationView()
     {
         RobustXamlLoader.Load(this);
+        SetParts(Bench, Result, Bar, More);
     }
-
-    protected override SpriteView BenchView => Bench;
-    protected override EntityPrototypeView ResultView => Result;
-    protected override ProgressBar Progress => Bar;
-    protected override BoxContainer Overflow => More;
 
     protected override Control? SlotHome(int index) => index < Places ? Inputs : null;
 }

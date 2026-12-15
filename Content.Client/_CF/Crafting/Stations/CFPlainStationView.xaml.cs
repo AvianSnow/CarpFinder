@@ -11,12 +11,8 @@ public sealed partial class CFPlainStationView : CFCraftStationView
     public CFPlainStationView()
     {
         RobustXamlLoader.Load(this);
+        SetParts(Bench, Result, Bar, More);
     }
-
-    protected override SpriteView BenchView => Bench;
-    protected override EntityPrototypeView ResultView => Result;
-    protected override ProgressBar Progress => Bar;
-    protected override BoxContainer Overflow => More;
 
     /// <summary>Every material goes in the grid.</summary>
     protected override Control? SlotHome(int index) => Inputs;

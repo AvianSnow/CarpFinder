@@ -10,24 +10,36 @@ namespace Content.Client.CF.Crafting.Stations;
 /// full when it lies on the bench and dimmed when it does not; the result sits where the station makes it.
 /// A station view only says where each slot goes.
 /// </summary>
-public abstract class CFCraftStationView : Control
+/// <remarks>
+/// Not abstract: each station's XAML has this class as its root element, and XamlIL then emits a
+/// <c>new CFCraftStationView()</c>, which the client sandbox refuses for an abstract class.
+/// </remarks>
+[Virtual]
+public class CFCraftStationView : Control
 {
     private readonly List<CFCraftSlot> _slots = new();
 
+    private SpriteView? _benchView;
+    private EntityPrototypeView? _resultView;
+    private ProgressBar? _progress;
+    private BoxContainer? _overflow;
+
     public IReadOnlyList<CFCraftSlot> Slots => _slots;
 
-    /// <summary>The bench's own sprite.</summary>
-    protected abstract SpriteView BenchView { get; }
+    /// <summary>
+    /// Called by each station after loading its XAML: the bench's own sprite, where the result goes,
+    /// the progress bar, and where material slots go once the station's own places are full.
+    /// </summary>
+    protected void SetParts(SpriteView bench, EntityPrototypeView result, ProgressBar progress, BoxContainer overflow)
+    {
+        _benchView = bench;
+        _resultView = result;
+        _progress = progress;
+        _overflow = overflow;
+    }
 
-    protected abstract EntityPrototypeView ResultView { get; }
-
-    protected abstract ProgressBar Progress { get; }
-
-    /// <summary>Where material slots go once the station's own places are full.</summary>
-    protected abstract BoxContainer Overflow { get; }
-
-    /// <summary>Where the material at <paramref name="index"/> goes, or null when the station has no place left.</summary>
-    protected abstract Control? SlotHome(int index);
+    /// <summary>Where the material at <paramref name="index"/> goes, or null for the overflow row.</summary>
+    protected virtual Control? SlotHome(int index) => null;
 
     public void Show(EntityUid? bench, CFCraftingRecipePrototype? recipe, IReadOnlyList<bool> met)
     {
@@ -37,8 +49,8 @@ public abstract class CFCraftStationView : Control
         }
 
         _slots.Clear();
-        BenchView.SetEntity(bench);
-        ResultView.SetPrototype(recipe?.Result);
+        _benchView?.SetEntity(bench);
+        _resultView?.SetPrototype(recipe?.Result);
         SetProgress(null);
         if (recipe == null)
             return;
@@ -53,7 +65,7 @@ public abstract class CFCraftStationView : Control
                 requirement.Title(prototypes),
                 missing: i >= met.Count || !met[i]);
 
-            (SlotHome(i) ?? Overflow).AddChild(slot);
+            (SlotHome(i) ?? _overflow ?? (Control) this).AddChild(slot);
             _slots.Add(slot);
         }
     }
@@ -61,7 +73,10 @@ public abstract class CFCraftStationView : Control
     /// <summary>How far the craft running at this bench has got, from 0 to 1, or null when none is.</summary>
     public void SetProgress(float? fraction)
     {
-        Progress.Visible = fraction != null;
-        Progress.Value = fraction ?? 0;
+        if (_progress == null)
+            return;
+
+        _progress.Visible = fraction != null;
+        _progress.Value = fraction ?? 0;
     }
 }
