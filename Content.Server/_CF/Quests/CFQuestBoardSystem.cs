@@ -1,3 +1,5 @@
+using Content.Shared.CF.Paper;
+using System.Text;
 using System.Linq;
 using Content.Server.CF.Character;
 using Content.Server.CF.Shop;
@@ -441,6 +443,8 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         if (!ent.Comp.Quests.Remove(entry))
             return;
 
+        UpdatePapers(ent, entry, completed: true);
+
         Release(ent, entry);
         Fill(ent);
         Changed();
@@ -500,74 +504,124 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         var paper = SpawnAttachedTo(ent.Comp.Paper, Transform(ent).Coordinates);
         _metaData.SetEntityName(paper, Loc.GetString("cf-quest-paper-name", ("quest", Loc.GetString(quest.Name))));
         if (TryComp(paper, out PaperComponent? paperComp))
-            _paper.SetContent((paper, paperComp), PaperText(quest, entry));
+            _paper.SetContent((paper, paperComp), PaperText(quest, entry, completed: false));
+
+        var link = EnsureComp<CFQuestPaperComponent>(paper);
+        link.Board = ent.Owner;
+        link.Entry = entry.Id;
 
         _hands.TryPickupAnyHand(user, paper);
         _audio.PlayPvs(ent.Comp.PrintSound, ent);
     }
 
-    private string PaperText(CFQuestPrototype quest, CFQuestEntry entry)
+    /// <summary>
+    /// A quest's paper, laid out as a task list: a box on each thing to bring, slay or see to, ticked as it is done,
+    /// how far along it is, the details, and a Notes section the board never rewrites.
+    /// </summary>
+    private string PaperText(CFQuestPrototype quest, CFQuestEntry entry, bool completed, string? notes = null)
     {
-        var msg = new FormattedMessage();
-        msg.AddMarkupOrThrow($"[head=2]{FormattedMessage.EscapeText(Loc.GetString(quest.Name))}[/head]");
-        msg.PushNewline();
-        msg.AddText(Loc.GetString(quest.Description));
-        msg.PushNewline();
-        if (quest.Items.Count > 0)
+        static string Esc(string text) => FormattedMessage.EscapeText(text);
+
+        var text = new StringBuilder();
+        text.Append("[head=2]").Append(Esc(Loc.GetString(quest.Name))).Append("[/head]\n");
+        if (completed)
+            text.Append(CFPaperChecks.Tick(true)).Append(" [bold]").Append(Esc(Loc.GetString("cf-quest-paper-completed"))).Append("[/bold]\n");
+
+        text.Append(Esc(Loc.GetString(quest.Description))).Append('\n');
+        text.Append("[head=3]").Append(Esc(Loc.GetString("cf-quest-paper-tasks"))).Append("[/head]\n");
+
+        var n = 0;
+        void Task(string name, int have, int amount, string line)
         {
-            msg.PushNewline();
-            msg.AddMarkupOrThrow($"[bold]{FormattedMessage.EscapeText(Loc.GetString("cf-quest-paper-bring"))}[/bold]");
-            msg.PushNewline();
-            foreach (var item in quest.Items)
-            {
-                msg.AddText(Loc.GetString("cf-quest-paper-item", ("amount", item.Amount), ("item", Loc.GetString(item.Name))));
-                msg.PushNewline();
-            }
+            n++;
+            have = Math.Min(have, amount);
+            text.Append(CFPaperChecks.Tick(completed || have >= amount))
+                .Append(" [bold]").Append(Esc(Loc.GetString("cf-quest-paper-task", ("n", n), ("item", Loc.GetString(name))))).Append("[/bold] ")
+                .Append(Esc(Loc.GetString(line, ("amount", amount), ("have", have))))
+                .Append('\n');
         }
 
-        if (quest.Kills.Count > 0)
+        for (var i = 0; i < quest.Items.Count; i++)
         {
-            msg.PushNewline();
-            msg.AddMarkupOrThrow($"[bold]{FormattedMessage.EscapeText(Loc.GetString("cf-quest-paper-slay"))}[/bold]");
-            msg.PushNewline();
-            foreach (var kill in quest.Kills)
-            {
-                msg.AddText(Loc.GetString("cf-quest-paper-item", ("amount", kill.Amount), ("item", Loc.GetString(kill.Name))));
-                msg.PushNewline();
-            }
+            Task(quest.Items[i].Name, completed ? quest.Items[i].Amount : At(entry.Delivered, i), quest.Items[i].Amount, "cf-quest-paper-task-bring");
         }
 
-        if (quest.Objectives.Count > 0)
+        for (var i = 0; i < quest.Kills.Count; i++)
         {
-            msg.PushNewline();
-            msg.AddMarkupOrThrow($"[bold]{FormattedMessage.EscapeText(Loc.GetString("cf-quest-paper-do"))}[/bold]");
-            msg.PushNewline();
-            foreach (var objective in quest.Objectives)
-            {
-                msg.AddText(Loc.GetString("cf-quest-paper-item", ("amount", objective.Amount), ("item", Loc.GetString(objective.Name))));
-                msg.PushNewline();
-            }
+            Task(quest.Kills[i].Name, completed ? quest.Kills[i].Amount : At(entry.Slain, i), quest.Kills[i].Amount, "cf-quest-paper-task-slay");
         }
 
+        for (var i = 0; i < quest.Objectives.Count; i++)
+        {
+            Task(quest.Objectives[i].Name, completed ? quest.Objectives[i].Amount : At(entry.Done, i), quest.Objectives[i].Amount, "cf-quest-paper-task-do");
+        }
+
+        text.Append("[head=3]").Append(Esc(Loc.GetString("cf-quest-paper-details"))).Append("[/head]\n");
         if (quest.Adventure is { } where && _prototypes.TryIndex(where, out var adventure))
-        {
-            msg.PushNewline();
-            msg.AddText(Loc.GetString("cf-quest-paper-where", ("adventure", Loc.GetString(adventure.Name))));
-            msg.PushNewline();
-        }
+            text.Append("[bullet/]").Append(Esc(Loc.GetString("cf-quest-paper-where", ("adventure", Loc.GetString(adventure.Name))))).Append('\n');
 
-        msg.PushNewline();
         // The XP for the taker's level as the paper is printed; a party of more than four nearby shares less.
         var mine = entry.Taker is { } taker ? CompOrNull<CFCombatantComponent>(taker)?.Level ?? 1 : 1;
-        msg.AddText(Loc.GetString("cf-quest-paper-reward",
+        text.Append("[bullet/]").Append(Esc(Loc.GetString("cf-quest-paper-reward",
             ("reward", CFCoins.FormatPrice(quest.Reward)),
             ("xp", CFExperienceAwards.QuestXp(quest.Tier, quest.Level - mine)),
             ("mine", mine),
             ("tier", Loc.GetString(CFQuestText.TierKey(quest.Tier))),
-            ("level", quest.Level)));
-        msg.PushNewline();
-        msg.AddText(Loc.GetString("cf-quest-paper-taker", ("name", entry.TakerName ?? string.Empty)));
-        return msg.ToMarkup();
+            ("level", quest.Level)))).Append('\n');
+        text.Append("[bullet/]").Append(Esc(Loc.GetString("cf-quest-paper-taker", ("name", entry.TakerName ?? string.Empty)))).Append('\n');
+
+        text.Append(notes ?? NotesSection());
+        return text.ToString();
+    }
+
+    private static int At(List<int> counts, int index)
+    {
+        return index < counts.Count ? counts[index] : 0;
+    }
+
+    /// <summary>Where a quest paper's notes begin: everything from here on is the reader's.</summary>
+    private string NotesHeading()
+    {
+        return $"[head=3]{FormattedMessage.EscapeText(Loc.GetString("cf-quest-paper-notes"))}[/head]";
+    }
+
+    private string NotesSection()
+    {
+        const string line = "[bullet/] ________________________________\n";
+        return NotesHeading() + "\n" + line + line;
+    }
+
+    /// <summary>
+    /// Writes each paper printed for this quest again, as far along as it now is. Whatever a reader wrote under Notes
+    /// stays. A completed quest's papers are ticked through and stop following the board.
+    /// </summary>
+    private void UpdatePapers(EntityUid board, CFQuestEntry entry, bool completed)
+    {
+        if (!_prototypes.TryIndex(entry.Quest, out var quest))
+            return;
+
+        var heading = NotesHeading();
+        var query = EntityQueryEnumerator<CFQuestPaperComponent, PaperComponent>();
+        var finished = new List<EntityUid>();
+        while (query.MoveNext(out var uid, out var link, out var paper))
+        {
+            if (link.Board != board || link.Entry != entry.Id)
+                continue;
+
+            var at = paper.Content.IndexOf(heading, StringComparison.Ordinal);
+            var notes = at >= 0 ? paper.Content[at..] : null;
+            var text = PaperText(quest, entry, completed, notes);
+            if (text != paper.Content && text.Length <= paper.ContentSize)
+                _paper.SetContent((uid, paper), text);
+
+            if (completed)
+                finished.Add(uid);
+        }
+
+        foreach (var uid in finished)
+        {
+            RemComp<CFQuestPaperComponent>(uid);
+        }
     }
 
     /// <summary>Posts quests from the pool until the board is full, never the same one twice at once.</summary>
@@ -630,6 +684,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
             if (entry.Taker == null)
                 open++;
 
+            UpdatePapers(ent, entry, completed: false);
             rows.Add(new CFQuestRow(entry.Id, entry.Quest, GetNetEntity(entry.Taker), entry.TakerName,
                 entry.Delivered.ToArray(), entry.Slain.ToArray(), entry.Done.ToArray()));
         }

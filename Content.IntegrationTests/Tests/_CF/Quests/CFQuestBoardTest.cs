@@ -186,6 +186,42 @@ public sealed class CFQuestBoardTest : GameTest
     }
 
     [Test]
+    public async Task ThePaperTicksEachLineAndTheQuestAsTheyAreDone()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var uid = SEntMan.SpawnAttachedTo("CFQuestTestBoard", _map.Local(0, 0));
+            var board = new Entity<CFQuestBoardComponent>(uid, SEntMan.GetComponent<CFQuestBoardComponent>(uid));
+            var entry = board.Comp.Quests[0];
+            var mob = Human();
+            Assert.That(Board.TryTake(board, mob, entry.Id));
+
+            var paper = SEntMan.System<SharedHandsSystem>().EnumerateHeld(mob)
+                .First(SEntMan.HasComponent<PaperComponent>);
+            string Text() => SEntMan.GetComponent<PaperComponent>(paper).Content;
+
+            Assert.That(Text(), Does.Not.Contain("[tick=done]"), "Nothing is done yet.");
+            Assert.That(Text(), Does.Contain("[tick]"), "Each line has an empty box.");
+            Assert.That(Text(), Does.Contain("0/3"), "And how far along it is.");
+
+            var bars = SEntMan.SpawnAttachedTo("CFIronBar5", _map.Local(1, 0));
+            Assert.That(Board.TryHandIn(board, mob, bars));
+            Assert.That(Text(), Does.Contain("[tick=done]"), "The bars are in: that line is ticked.");
+            Assert.That(Text(), Does.Contain("3/3"));
+            Assert.That(Text(), Does.Contain("[tick]"), "The logs are still missing.");
+
+            var logs = SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(1, 0));
+            var more = SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(1, 0));
+            Assert.That(Board.TryHandIn(board, mob, logs));
+            Assert.That(Board.TryHandIn(board, mob, more));
+            Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "The quest is done and paid.");
+            Assert.That(Text(), Does.Not.Contain("[tick]"), "Every box on the paper is ticked.");
+            Assert.That(Text(), Does.Contain("Quest completed"));
+        });
+    }
+
+    [Test]
     public async Task EveryQuestPaysMoreThanItsGoods()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

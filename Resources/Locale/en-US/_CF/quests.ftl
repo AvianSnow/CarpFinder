@@ -33,9 +33,14 @@ cf-quest-none-taken = Take a quest from the board first.
 cf-quest-slain = { $quest }: { $slain } / { $amount } { $what } slain.
 
 cf-quest-paper-name = quest: { $quest }
-cf-quest-paper-bring = Bring to the quest board:
-cf-quest-paper-item = - { $amount } { $item }
-cf-quest-paper-slay = Slay:
+cf-quest-paper-tasks = Tasks
+cf-quest-paper-task = Task { $n }: { $item }
+cf-quest-paper-task-bring = bring { $amount } to the quest board ({ $have }/{ $amount })
+cf-quest-paper-task-slay = slay { $amount } ({ $have }/{ $amount })
+cf-quest-paper-task-do = see to { $amount } ({ $have }/{ $amount })
+cf-quest-paper-completed = Quest completed
+cf-quest-paper-details = Details
+cf-quest-paper-notes = Notes
 cf-quest-paper-reward = Reward: { $reward } and { $xp } XP at level { $mine } (a level { $level } { $tier } quest)
 cf-quest-paper-taker = Taken by { $name }
 
@@ -96,7 +101,6 @@ cf-quest-kill-dragon = juvenile horned dragon
 # The board, the paper and the navigator, for quests in an adventure.
 cf-quest-window-objective = {$done}/{$amount} {$what}
 cf-quest-window-where = Where: {$adventure} (set course on the airship's navigator)
-cf-quest-paper-do = To do:
 cf-quest-paper-where = Where: {$adventure}. Set course for it on the airship's navigator.
 cf-airship-entry-quest = Quest: {$quest} (taken by {$taker})
 cf-quest-target-not-yours = This is for a quest your company does not hold.
@@ -269,3 +273,4 @@ cf-quest-ward-lost = The warding stone shatters. The quest "{ $quest }" waits fo
 cf-quest-ward-already = The ward is already awake. Hold it!
 cf-quest-ward-examine = It is awake. Hold it for { $seconds } more seconds.
 cf-quest-target-fallen = It is too late for that.
+
