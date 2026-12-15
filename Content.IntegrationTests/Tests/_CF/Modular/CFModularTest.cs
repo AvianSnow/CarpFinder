@@ -289,6 +289,7 @@ public sealed class CFModularClientTest : GameTest
   slot: Arms
   group: CFModularClientTestVest
   rsiPath: _CF/Clothing/OuterClothing/LeatherArmor/bracers.rsi
+  equippedState: equipped-vest
   iconState: icon-vest
 
 - type: entity
@@ -345,6 +346,36 @@ public sealed class CFModularClientTest : GameTest
             var sprites = CEntMan.System<Robust.Client.GameObjects.SpriteSystem>();
             Assert.That(sprites.LayerMapTryGet((client, sprite), "cf-modular-icon-Arms-0", out _, false), Is.False,
                 "Taking the bracers off takes the layer away.");
+        });
+    }
+
+    [Test]
+    public async Task WornPiecesDrawOverTheArmor()
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2));
+        EntityUid mob = default;
+
+        await Server.WaitAssertion(() =>
+        {
+            mob = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, mob);
+            var vest = SEntMan.SpawnAttachedTo("CFModularClientTestVest", map.Local(0, 0));
+            var modular = SEntMan.System<CFModularSystem>();
+            Assert.That(modular.TrySet((vest, SEntMan.GetComponent<CFModularComponent>(vest)), "Arms", "CFModularClientTestBracers"));
+            var inventory = SEntMan.System<Content.Shared.Inventory.InventorySystem>();
+            Assert.That(inventory.TryEquip(mob, vest, "outerClothing", silent: true, force: true));
+        });
+        await Pair.RunTicksSync(20);
+
+        await Client.WaitAssertion(() =>
+        {
+            var wearer = CEntMan.GetEntity(SEntMan.GetNetEntity(mob));
+            var sprite = CEntMan.GetComponent<Robust.Client.GameObjects.SpriteComponent>(wearer);
+            var sprites = CEntMan.System<Robust.Client.GameObjects.SpriteSystem>();
+            Assert.That(sprites.LayerMapTryGet((wearer, sprite), "outerClothing-0", out var armor, false), "The vest is drawn.");
+            Assert.That(sprites.LayerMapTryGet((wearer, sprite), "cf-modular-worn-outerClothing-Arms", out var bracers, false),
+                "The bracers are drawn on the wearer.");
+            Assert.That(bracers, Is.GreaterThan(armor), "The bracers are drawn over the vest, not under it.");
         });
     }
 }

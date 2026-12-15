@@ -1,5 +1,6 @@
 // After CP14's CP14ClientModularCraftSystem (crystall-punk-14), which drew modular items from their parts.
 
+using Content.Client.Clothing;
 using Content.Client.Items.Systems;
 using Content.Shared.CF.Modular;
 using Content.Shared.Clothing;
@@ -95,7 +96,8 @@ public sealed partial class CFClientModularSystem : EntitySystem
         }
     }
 
-    [SubscribeLocalEvent]
+    // After the item's own layers, so the pieces are drawn over them.
+    [SubscribeLocalEvent(after: [typeof(ItemSystem)])]
     private void OnGetInhandVisuals(Entity<CFModularComponent> ent, ref GetInhandVisualsEvent args)
     {
         if (!TryComp(ent, out ItemComponent? item))
@@ -126,7 +128,8 @@ public sealed partial class CFClientModularSystem : EntitySystem
         }
     }
 
-    [SubscribeLocalEvent]
+    // After the clothing's own layers, so the pieces are drawn over the armor.
+    [SubscribeLocalEvent(after: [typeof(ClientClothingSystem)])]
     private void OnGetEquipmentVisuals(Entity<CFModularComponent> ent, ref GetEquipmentVisualsEvent args)
     {
         foreach (var (slot, part) in Parts(ent.Comp))
