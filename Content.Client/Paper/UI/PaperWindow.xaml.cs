@@ -43,19 +43,6 @@ namespace Content.Client.Paper.UI
 
         public event Action<string>? OnSaved;
 
-        // CarpFinder: boxes on paper ([check], [tick])
-        private static readonly Type[] CFPaperTags =
-            [..UserFormattableTags.BaseAllowedTags, typeof(Content.Client.CF.Paper.CFCheckTag), typeof(Content.Client.CF.Paper.CFTickTag)];
-
-        /// <summary>The reader clicked the box at this index.</summary>
-        public event Action<int>? OnCFCheck;
-
-        public void CFCheck(int index)
-        {
-            if (index >= 0)
-                OnCFCheck?.Invoke(index);
-        }
-        // CarpFinder end
 
         private int _MaxInputLength = -1;
         public int MaxInputLength
@@ -286,7 +273,7 @@ namespace Content.Client.Paper.UI
             {
                 msg.AddMarkupPermissive("\r\n");
             }
-            WrittenTextLabel.SetMessage(msg, CFPaperTags, _writtenTextColor); // CarpFinder: boxes on paper
+            WrittenTextLabel.SetMessage(msg, CFPaperTags, _writtenTextColor); // CarpFinder: paperwork tags, PaperWindow.CF.cs
 
             WrittenTextLabel.Visible = !isEditing && state.Text.Length > 0;
             BlankPaperIndicator.Visible = !isEditing && state.Text.Length == 0;

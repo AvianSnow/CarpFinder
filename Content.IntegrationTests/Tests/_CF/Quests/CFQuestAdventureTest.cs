@@ -203,6 +203,8 @@ public sealed class CFQuestAdventureTest : GameTest
             Assert.That(Board.FinishObjective(stone, taker, parcel), "The parcel is handed over at the stone.");
             Assert.That(SEntMan.Deleted(parcel), "The parcel is given up.");
 
+            Assert.That(entry.Ready, "The delivery is done.");
+            Assert.That(CFQuestContracts.SignAndHandIn(SEntMan, board, taker, entry));
             Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "The finished quest leaves the board.");
             Assert.That(board.Comp.Quests, Has.Count.EqualTo(1), "A new quest is posted in its place.");
             Assert.That(board.Comp.Quests[0].Taker, Is.Null);
@@ -239,7 +241,7 @@ public sealed class CFQuestAdventureTest : GameTest
             Assert.That(Board.FinishObjective(levers[0], taker, null), Is.False, "A lever counts once.");
 
             Assert.That(Board.FinishObjective(levers[1], taker, null));
-            Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "The second lever finishes it.");
+            Assert.That(entry.Ready, "The second lever finishes it.");
         });
     }
 
@@ -262,7 +264,7 @@ public sealed class CFQuestAdventureTest : GameTest
             Assert.That(Board.FinishObjective(clues[0], taker, null));
             Assert.That(Board.FinishObjective(clues[1], taker, null));
             Assert.That(Board.FinishObjective(culprit, taker, null), "With the clues, the culprit is found.");
-            Assert.That(board.Comp.Quests, Does.Not.Contain(entry));
+            Assert.That(entry.Ready);
 
             var (loreBoard, lore) = TakenBoard("QuestAdvTestLore", taker);
             Place(taker);
@@ -271,7 +273,7 @@ public sealed class CFQuestAdventureTest : GameTest
                 Assert.That(Board.FinishObjective(stone, taker, null));
             }
 
-            Assert.That(loreBoard.Comp.Quests, Does.Not.Contain(lore), "Both stones copied finishes it.");
+            Assert.That(lore.Ready, "Both stones copied finishes it.");
         });
     }
 
@@ -296,7 +298,7 @@ public sealed class CFQuestAdventureTest : GameTest
                 SEntMan.EventBus.RaiseLocalEvent(rat, ref defeated);
             }
 
-            Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "Slaying them finishes it.");
+            Assert.That(entry.Ready, "Slaying them finishes it.");
         });
     }
 
@@ -336,7 +338,7 @@ public sealed class CFQuestAdventureTest : GameTest
             Place(taker);
             relic = Relics().Single();
             Assert.That(Board.TryHandIn(board, taker, relic), "The relic from the second voyage is handed in.");
-            Assert.That(board.Comp.Quests, Does.Not.Contain(entry));
+            Assert.That(entry.Ready);
         });
     }
 

@@ -469,7 +469,7 @@ public sealed partial class CFQuestBoardSystem
 
         UpdateUi(board);
         if (IsDone(quest, entry))
-            Complete(board, user, entry, quest);
+            MarkReady(board, user, entry, quest);
     }
 
     /// <summary>

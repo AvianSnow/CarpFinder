@@ -1,3 +1,4 @@
+using Content.Server.CF.Paper;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -176,6 +177,12 @@ public sealed class CFQuestBoardTest : GameTest
             Assert.That(Board.TryHandIn(board, mob, sack), "A sack hands in what is in it.");
             Assert.That(SEntMan.GetComponent<StorageComponent>(sack).Container.ContainedEntities, Is.Empty);
 
+            Assert.That(entry.Ready, "Every task is done.");
+            Assert.That(Coins.Total(mob), Is.EqualTo(1000), "Nothing is paid until the contract is handed in.");
+            var unsigned = CFQuestContracts.Contract(SEntMan, board, entry, SEntMan.GetComponent<TransformComponent>(mob).Coordinates);
+            Assert.That(Board.TryHandIn(board, mob, unsigned), Is.False, "An unsigned contract is refused.");
+            Assert.That(CFQuestContracts.SignAndHandIn(SEntMan, board, mob, entry), "A signed one is taken.");
+
             Assert.That(Coins.Total(mob), Is.EqualTo(1500), "The quest paid 5 gp.");
             Assert.That(SEntMan.GetComponent<CFExperienceComponent>(mob).Xp, Is.EqualTo(CFExperienceAwards.QuestXp(CFQuestTier.Moderate, 0)),
                 "A moderate quest of the character's own level, done alone, is the moderate award.");
@@ -215,6 +222,11 @@ public sealed class CFQuestBoardTest : GameTest
             var more = SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(1, 0));
             Assert.That(Board.TryHandIn(board, mob, logs));
             Assert.That(Board.TryHandIn(board, mob, more));
+            Assert.That(Text(), Does.Contain("[tick=done] [bold]All done"), "Every task is done: the contract says to sign it.");
+            Assert.That(Text(), Does.Contain("[signature]"));
+
+            SEntMan.System<CFPaperCheckSystem>().Sign((paper, SEntMan.GetComponent<PaperComponent>(paper)), mob, 0);
+            Assert.That(Board.TryHandIn(board, mob, paper), "The signed contract is handed in.");
             Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "The quest is done and paid.");
             Assert.That(Text(), Does.Not.Contain("[tick]"), "Every box on the paper is ticked.");
             Assert.That(Text(), Does.Contain("Quest completed"));
@@ -396,6 +408,7 @@ public sealed class CFQuestBoardTest : GameTest
             Assert.That(Board.TakeSeeds(), Is.Empty, "A quest is seeded once.");
 
             Board.TryHandIn(board, mob, inCrate[0]);
+            Assert.That(CFQuestContracts.SignAndHandIn(SEntMan, board, mob, entry));
             Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "The found plush finishes the quest.");
             Assert.That(SEntMan.GetComponent<CFExperienceComponent>(mob).Xp, Is.EqualTo(CFExperienceAwards.QuestXp(CFQuestTier.Minor, 0)),
                 "A minor quest of the character's level is the minor award.");
@@ -442,8 +455,10 @@ public sealed class CFQuestBoardTest : GameTest
             var coins = Coins.Total(ally);
             var xpBefore = SEntMan.GetComponent<CFExperienceComponent>(taker).Xp;
             Kill(ally);
-            Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "The second kill finishes it.");
-            Assert.That(Coins.Total(ally), Is.EqualTo(coins + 250), "The killer is paid.");
+            Assert.That(entry.Ready, "The second kill finishes it.");
+            Assert.That(CFQuestContracts.SignAndHandIn(SEntMan, board, ally, entry), "Anyone of the company signs and hands it in.");
+            Assert.That(board.Comp.Quests, Does.Not.Contain(entry));
+            Assert.That(Coins.Total(ally), Is.EqualTo(coins + 250), "The one who hands it in is paid.");
 
             var ratProto = Server.ProtoMan.Index(new EntProtoId("CFQuestTestRat"));
             ratProto.TryComp<CFCombatantComponent>(out var ratCombat, SEntMan.ComponentFactory);

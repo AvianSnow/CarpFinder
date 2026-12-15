@@ -601,6 +601,14 @@ Built at the user's request, after Pathfinder: Kingmaker's crafting screen (`CFW
 - [ ] Not played yet: every bench in a real client, in several themes, and the bar during a craft.
 - [ ] Later: tanner, cooking and furnace views, after these two have been seen in game.
 
+### Paperwork and quest contracts, 15 December 2026
+
+Built at the user's request (`CFPaperCheckTest`, `CFQuestBoardTest`, the quest tests), not played yet. Paper takes Starlight's paperwork tags, done our way: `[check]` a box a reader ticks or crosses, `[form]` a blank to write a line in, `[signature]` signed with the character's name, `[datetime]` the world clock's day and hour, and `[tick]` a box the game fills in. A click sends only which tag it was, so reading a paper is never a way to rewrite it. A quest's paper is now a contract in the user's layout: gold title, issued date, a blank for the adventurer, the briefing, objectives that tick themselves with how far along each is, field notes to fill in, the reward, a signature line and the board's seal. The user's rule: a finished quest is not paid until its contract is signed and handed in at the board. That now holds for kill and adventure quests too, which paid where they were done before.
+
+- Our choices: anyone of the company may sign, and whoever hands it in is paid. The board keeps the contract; other copies are sealed. A lost contract is printed again from the board. Ticking a box or writing a blank needs no pen. The date is the round's day and hour, dawn at 06:00.
+- [ ] Not played yet: every tag in a real client, the blank's popup, how the ☐☑☒ glyphs look in the paper font, and the contract's layout.
+- [ ] Left out: Starlight's dot-matrix and meta tags, custom signatures, and stamping clearing unfilled tags.
+
 ### The guidebook, 15 December 2026
 
 Built at the user's request (`CFGuidebookTest`, `CFGuideEmbedTest`), not played yet past the first eight tasks. A guidebook of our own, nested like Starlight's: New player, Character creation, Playing, Magic, Crafting, World and Credits, with lists drawn from the prototypes (ancestries on their own bodies and dressed, heritages, backgrounds, classes, deities, spells, recipes, dishes) and pages in our own words from the Remaster. The server's rules gained a medium roleplay section. See "The guidebook" in `codebase.md`; design `docs/superpowers/specs/2026-12-15-cf-guidebook-design.md`.

@@ -9,40 +9,75 @@ using Robust.Shared.Utility;
 namespace Content.Client.CF.Paper;
 
 /// <summary>
-/// <c>[check]</c> on paper: a box the reader clicks to cycle empty, ticked and crossed. The idea is Starlight's
-/// <c>CheckTagHandler</c> (CC-BY-SA-3.0 / MIT, Starlight); here the click only tells the server which box it was
-/// (<see cref="CFPaperCheckMessage"/>), never the paper's text.
+/// Paperwork tags, after Starlight's (<c>CheckTagHandler</c>, <c>FormTagHandler</c>, <c>SignatureTagHandler</c>,
+/// <c>DateTimeTagHandler</c>, Starlight). Each draws a small button on the paper; a click tells the server only which
+/// tag it was (<see cref="CFPaperCheckMessage"/> and the rest), never the paper's text.
 /// </summary>
-public sealed class CFCheckTag : IMarkupTagHandler
+public abstract class CFPaperButtonTag : IMarkupTagHandler
 {
-    public string Name => "check";
+    public abstract string Name { get; }
+
+    protected abstract string Text(MarkupNode node);
+
+    protected abstract string Tooltip { get; }
 
     public bool TryCreateControl(MarkupNode node, [NotNullWhen(true)] out Control? control)
     {
-        var state = node.Value.StringValue ?? string.Empty;
-        var box = new CFCheckBox
+        var button = new CFPaperTagButton(Name)
         {
-            Text = CFCheckGlyphs.For(state),
+            Text = Text(node),
             StyleClasses = { "ButtonSquare" },
             Margin = new Thickness(1, 0, 3, 0),
-            ToolTip = Loc.GetString("cf-paper-check-tooltip"),
+            ToolTip = Loc.GetString(Tooltip),
         };
 
-        box.OnPressed += _ =>
+        button.OnPressed += _ =>
         {
-            Control? parent = box.Parent;
+            Control? parent = button.Parent;
             while (parent != null && parent is not PaperWindow)
             {
                 parent = parent.Parent;
             }
 
             if (parent is PaperWindow window)
-                window.CFCheck(CFCheckBox.IndexOf(box));
+                window.CFTagPressed(Name, button.Index(), button);
         };
 
-        control = box;
+        control = button;
         return true;
     }
+}
+
+/// <summary><c>[check]</c>: a box the reader clicks to cycle empty, ticked and crossed.</summary>
+public sealed class CFCheckTag : CFPaperButtonTag
+{
+    public override string Name => "check";
+    protected override string Tooltip => "cf-paper-check-tooltip";
+    protected override string Text(MarkupNode node) => CFCheckGlyphs.For(node.Value.StringValue ?? string.Empty);
+}
+
+/// <summary><c>[form]</c>: a blank the reader writes a line into.</summary>
+public sealed class CFFormTag : CFPaperButtonTag
+{
+    public override string Name => "form";
+    protected override string Tooltip => "cf-paper-form-tooltip";
+    protected override string Text(MarkupNode node) => Loc.GetString("cf-paper-form-button");
+}
+
+/// <summary><c>[signature]</c>: a line the reader signs with their character's name.</summary>
+public sealed class CFSignatureTag : CFPaperButtonTag
+{
+    public override string Name => "signature";
+    protected override string Tooltip => "cf-paper-sign-tooltip";
+    protected override string Text(MarkupNode node) => Loc.GetString("cf-paper-sign-button");
+}
+
+/// <summary><c>[datetime]</c>: a line the reader dates with the world clock's day and hour.</summary>
+public sealed class CFDateTag : CFPaperButtonTag
+{
+    public override string Name => "datetime";
+    protected override string Tooltip => "cf-paper-date-tooltip";
+    protected override string Text(MarkupNode node) => Loc.GetString("cf-paper-date-button");
 }
 
 /// <summary><c>[tick]</c> and <c>[tick=done]</c>: a box the game fills in, as on a quest's paper. Nobody clicks it.</summary>
@@ -61,33 +96,35 @@ public sealed class CFTickTag : IMarkupTagHandler
     }
 }
 
-/// <summary>A clickable box, told apart from other buttons on the paper so they can be counted in order.</summary>
-public sealed class CFCheckBox : Button
+/// <summary>A paperwork button, told apart by its tag so the ones of a kind can be counted in order.</summary>
+public sealed class CFPaperTagButton(string tag) : Button
 {
-    /// <summary>How many clickable boxes come before this one on the page, which is the box's index in the text.</summary>
-    public static int IndexOf(CFCheckBox box)
+    public readonly string Tag = tag;
+
+    /// <summary>How many buttons of this tag come before this one on the page: the tag's index in the paper's text.</summary>
+    public int Index()
     {
-        Control root = box;
+        Control root = this;
         while (root.Parent != null)
         {
             root = root.Parent;
         }
 
         var count = 0;
-        return Count(root, box, ref count) ? count : -1;
+        return Count(root, ref count) ? count : -1;
     }
 
-    private static bool Count(Control control, CFCheckBox target, ref int count)
+    private bool Count(Control control, ref int count)
     {
-        if (control == target)
+        if (control == this)
             return true;
 
-        if (control is CFCheckBox)
+        if (control is CFPaperTagButton other && other.Tag == Tag)
             count++;
 
         foreach (var child in control.Children)
         {
-            if (Count(child, target, ref count))
+            if (Count(child, ref count))
                 return true;
         }
 

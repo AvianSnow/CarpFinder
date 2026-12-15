@@ -264,6 +264,15 @@ public sealed partial class CFQuestBoardWindow : DefaultWindow
                 FontColorOverride = Color.FromHex("#a0a0a0"),
             });
 
+            if (row.Ready)
+            {
+                text.AddChild(new Label
+                {
+                    Text = Loc.GetString("cf-quest-window-ready"),
+                    FontColorOverride = Color.FromHex("#d4af37"),
+                });
+            }
+
             if (_entities.GetEntity(row.Taker.Value) == _player.LocalEntity)
             {
                 var reprint = new Button { Text = Loc.GetString("cf-quest-window-reprint") };

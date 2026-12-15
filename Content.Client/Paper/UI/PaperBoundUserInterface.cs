@@ -23,7 +23,7 @@ public sealed class PaperBoundUserInterface : BoundUserInterface
 
         _window = this.CreateWindow<PaperWindow>();
         _window.OnSaved += InputOnTextEntered;
-        _window.OnCFCheck += index => SendMessage(new Content.Shared.CF.Paper.CFPaperCheckMessage(index)); // CarpFinder: boxes on paper
+        _window.OnCFTag += SendMessage; // CarpFinder: paperwork tags, PaperWindow.CF.cs
 
         if (EntMan.TryGetComponent<PaperComponent>(Owner, out var paper))
         {

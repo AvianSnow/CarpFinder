@@ -191,8 +191,9 @@ public sealed class CFQuestChargeTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "Brought aboard, the quest is done.");
-            Assert.That(SEntMan.System<CFCoinSystem>().Total(taker), Is.EqualTo(100), "The rescuer is paid.");
+            Assert.That(entry.Ready, "Brought aboard, the quest is done.");
+            Assert.That(CFQuestContracts.SignAndHandIn(SEntMan, board, taker, entry), "Its contract, signed, is handed in.");
+            Assert.That(SEntMan.System<CFCoinSystem>().Total(taker), Is.EqualTo(100), "The rescuer hands in the contract and is paid.");
             Assert.That(SEntMan.Deleted(person), "They go below decks.");
         });
     }
@@ -272,8 +273,9 @@ public sealed class CFQuestChargeTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "Held for its time, the quest is done.");
-            Assert.That(SEntMan.System<CFCoinSystem>().Total(taker), Is.EqualTo(100), "The one who woke it is paid.");
+            Assert.That(entry.Ready, "Held for its time, the quest is done.");
+            Assert.That(CFQuestContracts.SignAndHandIn(SEntMan, board, taker, entry), "Its contract, signed, is handed in.");
+            Assert.That(SEntMan.System<CFCoinSystem>().Total(taker), Is.EqualTo(100), "The one who hands it in is paid.");
             foreach (var raider in Rats().Where(r => !before.Contains(r)))
             {
                 Assert.That(SEntMan.HasComponent<CFGOAPSiegeComponent>(raider), Is.False,

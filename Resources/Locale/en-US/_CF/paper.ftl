@@ -1,1 +1,9 @@
 cf-paper-check-tooltip = Click to tick, cross or clear.
+cf-paper-datetime = Day { $day }, { $time }
+cf-paper-form-button = write
+cf-paper-form-tooltip = Click to write here.
+cf-paper-form-placeholder = Write here, then press Enter
+cf-paper-sign-button = sign
+cf-paper-sign-tooltip = Click to sign with your name.
+cf-paper-date-button = date
+cf-paper-date-tooltip = Click to write today's date.
