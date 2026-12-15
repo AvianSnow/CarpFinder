@@ -586,6 +586,14 @@ Ported from Starlight on 9 December 2026 (`CFStyleThemeTest`), not played yet. S
 - [ ] Not played yet: switching themes live, every theme over the CF HUD, chat at 0 and full opacity on both screens.
 - [ ] Next (step 4 of the plan): Starlight's lighting and screen effects (tonemap, bloom, vignette, light bounce, colour grading, graphics presets), with the post-processing run once on the top z-level pass.
 
+### Cosmetic pieces and Hanz's leather armor, 15 December 2026
+
+Built at the user's request (`CFModularTest`, `CFWorkbenchWindowTest`), not played yet. Hanz (hanz5579) drew new leather armor (CC-BY-SA-3.0, `Textures/_CF/Clothing/OuterClothing/LeatherArmor/`), which replaces the bomber jacket sprite on `CFLeatherArmor`; padded armor is unchanged. Its bracers, sleeves, straps, pants and skirt are cosmetic pieces chosen free at the sewing bench, in the workbench window's new Customize tab. The user's decisions: pieces change no number (stats stay with the armor and its runes), and they are a free choice, not items. The window's recipe list no longer resizes when a recipe is picked.
+
+- Left out: no weapon has slots. CP14's guard, grip and inlay art was drawn at an angle for CP14's deleted modular blades and does not line up with our weapons. The slots (`Guard`, `Grip`, `Inlay`) wait for art drawn for our sprites.
+- [ ] Not played yet: the pieces worn in a real client on several bodies, in hand, and the Customize tab.
+- [ ] Later: the same pieces in the lobby shop, and materials and Battlezoo parts (which would change numbers, so they need a design of their own).
+
 ### The guidebook, 15 December 2026
 
 Built at the user's request (`CFGuidebookTest`, `CFGuideEmbedTest`), not played yet past the first eight tasks. A guidebook of our own, nested like Starlight's: New player, Character creation, Playing, Magic, Crafting, World and Credits, with lists drawn from the prototypes (ancestries on their own bodies and dressed, heritages, backgrounds, classes, deities, spells, recipes, dishes) and pages in our own words from the Remaster. The server's rules gained a medium roleplay section. See "The guidebook" in `codebase.md`; design `docs/superpowers/specs/2026-12-15-cf-guidebook-design.md`.
