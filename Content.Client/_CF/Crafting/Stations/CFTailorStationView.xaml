@@ -1,0 +1,28 @@
+<!-- The tailor's cutting table: an oak surface, a green mat, four corner slots round the pattern in the middle. -->
+<stations:CFCraftStationView xmlns="https://spacestation14.io"
+         xmlns:stations="clr-namespace:Content.Client.CF.Crafting.Stations"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         x:Class="Content.Client.CF.Crafting.Stations.CFTailorStationView">
+    <PanelContainer StyleClasses="CraftStationTailor">
+        <BoxContainer Orientation="Vertical">
+            <SpriteView Name="Bench" Scale="2,2" SetSize="64 64" HorizontalAlignment="Center" />
+            <PanelContainer StyleClasses="CraftStationMat" HorizontalAlignment="Center" Margin="0 8 0 0">
+                <GridContainer Columns="3" HSeparationOverride="10" VSeparationOverride="10">
+                    <BoxContainer Name="CornerTopLeft" SetSize="48 48" />
+                    <Control />
+                    <BoxContainer Name="CornerTopRight" SetSize="48 48" />
+                    <Control />
+                    <PanelContainer StyleClasses="CraftSlot" SetSize="64 64">
+                        <EntityPrototypeView Name="Result" Scale="1.75,1.75" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </PanelContainer>
+                    <Control />
+                    <BoxContainer Name="CornerBottomLeft" SetSize="48 48" />
+                    <Control />
+                    <BoxContainer Name="CornerBottomRight" SetSize="48 48" />
+                </GridContainer>
+            </PanelContainer>
+            <ProgressBar Name="Bar" MinValue="0" MaxValue="1" SetHeight="8" Margin="0 6 0 0" Visible="False" />
+            <BoxContainer Name="More" Orientation="Horizontal" SeparationOverride="4" HorizontalAlignment="Center" Margin="0 8 0 0" />
+        </BoxContainer>
+    </PanelContainer>
+</stations:CFCraftStationView>

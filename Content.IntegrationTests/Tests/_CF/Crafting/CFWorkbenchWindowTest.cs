@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Client.CF.Crafting;
+using Content.Client.CF.Crafting.Stations;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Modular;
@@ -93,6 +94,39 @@ public sealed class CFWorkbenchWindowTest : GameTest
             Assert.That(dropdowns[2].SelectedId, Is.Not.EqualTo(0), "The skirt already on shows as chosen.");
 
             window.Close();
+        });
+    }
+
+    [Test]
+    public async Task EachBenchGetsItsStation()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(CFCraftStations.For(new[] { "CFRecipeAnvil" }), Is.TypeOf<CFAnvilStationView>());
+            Assert.That(CFCraftStations.For(new[] { "CFRecipeSewing" }), Is.TypeOf<CFTailorStationView>());
+            Assert.That(CFCraftStations.For(new[] { "CFRecipeWorkbench" }), Is.TypeOf<CFPlainStationView>());
+        });
+    }
+
+    [Test]
+    public async Task ASlotIsDimmedWhenItsMaterialIsMissing()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var prototypes = Client.ResolveDependency<IPrototypeManager>();
+            var recipe = prototypes.EnumeratePrototypes<CFCraftingRecipePrototype>()
+                .First(r => r.Requirements.Count >= 2 && r.Tag == "CFRecipeAnvil");
+            var met = recipe.Requirements.Select((_, i) => i == 0).ToList();
+
+            var view = CFCraftStations.For(new[] { "CFRecipeAnvil" });
+            view.Show(null, recipe, met);
+
+            Assert.That(view.Slots, Has.Count.EqualTo(recipe.Requirements.Count), "One slot per material, overflow included.");
+            Assert.That(view.Slots[0].Missing, Is.False);
+            Assert.That(view.Slots[1].Missing, Is.True);
+
+            view.Show(null, null, new List<bool>());
+            Assert.That(view.Slots, Is.Empty, "Nothing selected, nothing to show.");
         });
     }
 }

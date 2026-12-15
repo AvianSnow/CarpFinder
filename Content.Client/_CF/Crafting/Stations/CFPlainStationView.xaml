@@ -1,0 +1,17 @@
+<!-- Any bench without a station of its own: the bench, its materials in rows, and the result. -->
+<stations:CFCraftStationView xmlns="https://spacestation14.io"
+         xmlns:stations="clr-namespace:Content.Client.CF.Crafting.Stations"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         x:Class="Content.Client.CF.Crafting.Stations.CFPlainStationView">
+    <PanelContainer StyleClasses="CraftStationPlain">
+        <BoxContainer Orientation="Vertical">
+            <SpriteView Name="Bench" Scale="2,2" SetSize="64 64" HorizontalAlignment="Center" />
+            <GridContainer Name="Inputs" Columns="4" HSeparationOverride="4" VSeparationOverride="4" HorizontalAlignment="Center" Margin="0 8 0 0" />
+            <ProgressBar Name="Bar" MinValue="0" MaxValue="1" SetHeight="8" Margin="0 6 0 0" Visible="False" />
+            <PanelContainer StyleClasses="CraftSlot" SetSize="64 64" HorizontalAlignment="Center" Margin="0 8 0 0">
+                <EntityPrototypeView Name="Result" Scale="1.75,1.75" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </PanelContainer>
+            <BoxContainer Name="More" Orientation="Horizontal" Visible="False" />
+        </BoxContainer>
+    </PanelContainer>
+</stations:CFCraftStationView>
