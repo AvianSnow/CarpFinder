@@ -2,25 +2,47 @@
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                x:Class="Content.Client.CF.Crafting.CFWorkbenchWindow"
                Title="{Loc 'cf-craft-window-title'}"
-               SetSize="640 420"
-               MinSize="480 300">
-    <BoxContainer Orientation="Horizontal">
-        <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="0 0 8 0">
-            <LineEdit Name="SearchBar" PlaceHolder="{Loc 'cf-craft-window-search'}" Margin="0 0 0 4" />
-            <Label Name="EmptyLabel" Text="{Loc 'cf-craft-window-empty'}" Visible="False" />
-            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
-                <BoxContainer Name="RecipeList" Orientation="Vertical" HorizontalExpand="True" />
-            </ScrollContainer>
+               SetSize="720 480"
+               MinSize="600 400">
+    <TabContainer Name="Tabs" Access="Public">
+        <!-- Craft: a list of fixed width on the left, so selecting a recipe never moves it. -->
+        <BoxContainer Name="CraftTab" Orientation="Horizontal">
+            <BoxContainer Orientation="Vertical" SetWidth="260" Margin="0 0 8 0">
+                <LineEdit Name="SearchBar" PlaceHolder="{Loc 'cf-craft-window-search'}" Margin="0 0 0 4" />
+                <Label Name="EmptyLabel" Text="{Loc 'cf-craft-window-empty'}" Visible="False" />
+                <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                    <BoxContainer Name="RecipeList" Access="Public" Orientation="Vertical" HorizontalExpand="True" />
+                </ScrollContainer>
+            </BoxContainer>
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                <BoxContainer Orientation="Horizontal">
+                    <EntityPrototypeView Name="ItemView" Scale="2,2" SetSize="64 64" />
+                    <RichTextLabel Name="ItemName" VerticalAlignment="Center" Margin="8 0 0 0" HorizontalExpand="True" />
+                </BoxContainer>
+                <ScrollContainer VerticalExpand="True" HScrollEnabled="False" Margin="0 4 0 4">
+                    <RichTextLabel Name="ItemDescription" HorizontalExpand="True" />
+                </ScrollContainer>
+                <Label Name="MaterialsLabel" Text="{Loc 'cf-craft-window-materials'}" StyleClasses="LabelSubText" />
+                <BoxContainer Name="Requirements" Orientation="Vertical" Margin="0 0 0 4" />
+                <Label Name="DcLabel" />
+                <Label Name="BlockedLabel" FontColorOverride="#d9534f" Visible="False" />
+                <Button Name="CraftButton" Text="{Loc 'cf-craft-window-craft'}" Disabled="True" SetHeight="32" Margin="0 4 0 0" />
+            </BoxContainer>
         </BoxContainer>
-        <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-            <EntityPrototypeView Name="ItemView" Scale="2,2" MinSize="64 64" HorizontalAlignment="Left" />
-            <RichTextLabel Name="ItemName" />
-            <RichTextLabel Name="ItemDescription" VerticalExpand="True" />
-            <Label Text="{Loc 'cf-craft-window-materials'}" Margin="0 4 0 0" />
-            <BoxContainer Name="Requirements" Orientation="Vertical" />
-            <Label Name="DcLabel" />
-            <Label Name="BlockedLabel" FontColorOverride="#d9534f" Visible="False" />
-            <Button Name="CraftButton" Text="{Loc 'cf-craft-window-craft'}" Disabled="True" />
+        <!-- Customize: the items on the bench, then the chosen one large with a dropdown per slot. -->
+        <BoxContainer Name="CustomizeTab" Orientation="Horizontal">
+            <BoxContainer Orientation="Vertical" SetWidth="260" Margin="0 0 8 0">
+                <Label Name="CustomizeEmpty" Text="{Loc 'cf-modular-window-empty'}" />
+                <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                    <BoxContainer Name="ModularList" Access="Public" Orientation="Vertical" HorizontalExpand="True" />
+                </ScrollContainer>
+            </BoxContainer>
+            <BoxContainer Name="ModularDetails" Orientation="Vertical" HorizontalExpand="True" Visible="False">
+                <SpriteView Name="ModularView" Scale="4,4" SetSize="128 128" HorizontalAlignment="Center" />
+                <RichTextLabel Name="ModularName" HorizontalAlignment="Center" Margin="0 4 0 8" />
+                <GridContainer Name="SlotGrid" Access="Public" Columns="2" HorizontalExpand="True" />
+                <Label Text="{Loc 'cf-modular-window-cosmetic'}" StyleClasses="LabelSubText" Margin="0 8 0 0" />
+            </BoxContainer>
         </BoxContainer>
-    </BoxContainer>
+    </TabContainer>
 </DefaultWindow>

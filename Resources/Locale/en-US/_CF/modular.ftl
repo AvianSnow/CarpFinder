@@ -13,3 +13,8 @@ cf-modular-leather-sleeves = leather sleeves
 cf-modular-leather-straps = belts and straps
 cf-modular-leather-pants = leather pants
 cf-modular-leather-skirt = leather skirt
+
+cf-modular-window-tab = Customize
+cf-modular-window-empty = Lay a piece of armor on this bench to change how it looks.
+cf-modular-window-none = None
+cf-modular-window-cosmetic = Pieces only change the look. Changing them is free.

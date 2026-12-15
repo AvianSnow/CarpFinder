@@ -31,3 +31,4 @@ cf-recipe-category-farming = Farming
 cf-recipe-category-alchemy = Alchemy
 cf-recipe-category-goods = Goods
 cf-recipe-category-runes = Runes
+cf-craft-window-tab-craft = Craft

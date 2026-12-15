@@ -13,6 +13,7 @@ public sealed class CFWorkbenchBoundUserInterface(EntityUid owner, Enum uiKey) :
 
         _window = this.CreateWindow<CFWorkbenchWindow>();
         _window.OnCraft += recipe => SendMessage(new CFWorkbenchCraftMessage(recipe));
+        _window.OnPiece += (item, slot, part) => SendMessage(new CFWorkbenchModularMessage(item, slot, part));
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
