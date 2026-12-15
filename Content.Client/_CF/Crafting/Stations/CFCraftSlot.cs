@@ -9,7 +9,7 @@ namespace Content.Client.CF.Crafting.Stations;
 /// <summary>One material at a station: its sprite in a brass frame and how many, dimmed while it is not on the bench.</summary>
 public sealed class CFCraftSlot : PanelContainer
 {
-    public const float Size = 48;
+    public const float SlotSize = 48;
 
     public bool Missing { get; }
 
@@ -17,7 +17,7 @@ public sealed class CFCraftSlot : PanelContainer
     {
         Missing = missing;
         StyleClasses.Add(CFStyleClass.CraftSlot);
-        SetSize = new Vector2(Size, Size);
+        SetSize = new Vector2(SlotSize, SlotSize);
         ToolTip = title;
         Modulate = missing ? Color.White.WithAlpha(0.35f) : Color.White;
 
