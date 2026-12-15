@@ -109,6 +109,9 @@ public sealed class CFCharacterSetupTest : GameTest
         await Server.WaitPost(() =>
         {
             Server.CfgMan.SetCVar(CFCVars.RequireCompleteCharacter, true);
+
+            // A new account starts with a finished premade hero, so the unfinished character is made here.
+            prefs.SetProfile(session.UserId, 0, new HumanoidCharacterProfile()).Wait();
             ticker.ToggleReady(session, true);
             before = ticker.PlayerGameStatuses[session.UserId];
             prefs.SetProfile(session.UserId, 0, Complete()).Wait();

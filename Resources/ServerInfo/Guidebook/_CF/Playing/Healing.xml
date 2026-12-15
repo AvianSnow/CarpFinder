@@ -1,0 +1,36 @@
+<Document>
+# Healing and rest
+## Potions and spells
+Drink a healing potion by using it in hand. Throw one at an ally and it heals them as it breaks; on the floor it leaves a puddle that heals whoever lies in it or drinks from it. Healing spells such as Heal are in [textlink="Magic" link="CFMagic"].
+
+## Treat Wounds
+Click a hurt creature with a healer's toolkit in hand. It takes 12 seconds, spread over 3 actions, and holds the patient still. Then you roll Medicine:
+
+<Table Columns="3">
+<ColorBox><Box>[bold]Rank[/bold]</Box></ColorBox>
+<ColorBox><Box>[bold]DC[/bold]</Box></ColorBox>
+<ColorBox><Box>[bold]Healing[/bold]</Box></ColorBox>
+<ColorBox><Box>Trained</Box></ColorBox>
+<ColorBox><Box>15</Box></ColorBox>
+<ColorBox><Box>2d8</Box></ColorBox>
+<ColorBox><Box>Expert</Box></ColorBox>
+<ColorBox><Box>20</Box></ColorBox>
+<ColorBox><Box>2d8 + 10</Box></ColorBox>
+<ColorBox><Box>Master</Box></ColorBox>
+<ColorBox><Box>30</Box></ColorBox>
+<ColorBox><Box>2d8 + 30</Box></ColorBox>
+<ColorBox><Box>Legendary</Box></ColorBox>
+<ColorBox><Box>40</Box></ColorBox>
+<ColorBox><Box>2d8 + 50</Box></ColorBox>
+</Table>
+
+A critical success heals 4d8 plus the same bonus, and a critical failure deals 1d8 damage. A success also clears wounded. The same patient can be treated again after 3 minutes.
+
+With the Battle Medicine feat, use the toolkit in hand in combat mode to heal the nearest hurt ally for 1 action. Each healer can do that for a patient once an hour.
+
+## Long rest
+Buckle yourself to a bed. A Sleep button appears on the panel of alerts at the right of your screen. Sleeping restores all your Hit Points, spell slots and Focus Points, and clears wounded. You cannot rest with an enemy close by, or more than once every 15 minutes.
+
+## Refocus
+Refocusing takes a minute and gives back a Focus Point. See [textlink="Focus spells" link="CFFocusSpells"].
+</Document>

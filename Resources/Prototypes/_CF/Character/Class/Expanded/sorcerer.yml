@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Sorcerer
+  book: Expanded
   name: cf-class-sorcerer
   description: cf-class-description-sorcerer
   hitPoints: 6

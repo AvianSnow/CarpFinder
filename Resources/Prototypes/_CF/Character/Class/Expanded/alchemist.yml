@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Alchemist
+  book: Expanded
   name: cf-class-alchemist
   description: cf-class-description-alchemist
   hitPoints: 8

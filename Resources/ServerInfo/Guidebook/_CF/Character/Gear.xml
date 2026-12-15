@@ -1,0 +1,21 @@
+<Document>
+# Gear and coin
+A level 1 character starts with 15 gold pieces to spend in the Shop tab of character setup. Whatever you buy is in your hands, worn, or packed when the round starts, and the coins you do not spend are in a wallet in your pocket.
+
+Every character also gets common clothes, shoes and an adventurer's kit: a backpack with a torch and a lighter, among other things.
+
+## Coins
+10 copper pieces make a silver piece, 10 silver a gold piece, and 10 gold a platinum piece. Prices are written as pp, gp, sp and cp.
+
+## Bulk
+Everything you carry has Bulk. Light items count a tenth, and tiny ones nothing. A weapon or shield worn on the belt, back or neck counts half.
+
+- Above 5 plus your Strength modifier you are encumbered: clumsy 1, and 10 feet slower.
+- Past 10 plus your Strength modifier you cannot pick anything else up.
+
+## Armor and shields
+Armor counts only while worn. Heavier armor gives more AC but caps how much of your Dexterity counts, and can cost Speed and give a penalty to Strength and Dexterity skills until your Strength is high enough. A shield gives its AC only while raised: use it in hand to raise it. See [textlink="Defense" link="CFDefense"].
+
+## Buying more later
+In a round, the Merchant sells goods. While nobody plays the Merchant, a shopkeeper stands in at double the price. See [textlink="Money and trade" link="CFMoney"].
+</Document>

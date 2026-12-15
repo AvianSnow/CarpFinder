@@ -1,0 +1,18 @@
+<Document>
+# Skills
+Each skill check is a d20 plus the skill's attribute modifier and your proficiency bonus. Being untrained adds nothing. Being trained adds your level plus 2, expert your level plus 4, master plus 6 and legendary plus 8.
+
+## Where training comes from
+- Your class trains some skills, and lets you pick more: its own number plus your Intelligence modifier.
+- Your background trains a skill and a Lore.
+- Some ancestry feats, heritages and subclass options train more.
+- Skill increases at levels 3 and 5 raise one skill a rank. Before level 7 the highest rank you can reach this way is expert.
+
+## Lore
+Lore is one skill here. Your background names your subject, such as Warfare Lore or Sailing Lore, but they all count as the same Lore skill. You use it for Recall Knowledge.
+
+## Using skills
+Most skills come up through actions. Athletics for Grapple, Shove, Trip and jumps; Acrobatics for Tumble Through; Deception for Feint; Intimidation for Demoralize; Stealth for Hide and Sneak; Medicine for Treat Wounds and Battle Medicine; Crafting at a workbench. Others are verbs: right-click something for Steal, Repair, Treat Poison or Track. The [textlink="Actions and controls" link="CFActions"] page has the full list.
+
+You can roll any skill from your character sheet. Click the die beside it.
+</Document>

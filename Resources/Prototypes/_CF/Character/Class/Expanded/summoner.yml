@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Summoner
+  book: Expanded
   name: cf-class-summoner
   description: cf-class-description-summoner
   hitPoints: 10

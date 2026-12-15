@@ -1,0 +1,8 @@
+<Document>
+# Runes
+A rune is etched onto a weapon or armor at a workbench. Put the item on the bench with the rune's materials and make the rune's recipe: the rune goes onto the item. A potency rune adds to attack rolls or AC, a striking rune adds weapon dice, and property runes add something of their own.
+
+An uncommon or rare magic item reads as "a magic item of some sort" until you identify it: examine it and use the Identify Magic icon.
+
+<CFGuideRecipeList Category="Runes"/>
+</Document>

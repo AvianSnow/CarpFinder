@@ -1,0 +1,23 @@
+<Document>
+# Alchemy
+Potions, elixirs and bombs are brewed in a cauldron.
+
+## Ingredients
+Wild plants grow on the islands and in the places voyages take you: dayflin, sage, blue amanita, air lily, fly agaric, blood rose, silver needle, lumishroom and chromium slime. Pick them by hand. They do not grow back. Each sells for something, so a forager can make money even without brewing.
+
+## Brewing
+1. Fill a cauldron with 10 units of water.
+2. Put in the ingredients the recipe asks for.
+3. Set it on a fire.
+
+After the brew time, whoever last put something in rolls Crafting against the item's DC. A critical success brews one more. A failure keeps the ingredients, so the pot can boil again. A critical failure ruins a tenth of them and spoils the water.
+
+You need the formula, and the Alchemical Crafting feat for alchemical items or Magical Crafting for magic potions.
+
+## Using them
+Drink a potion or elixir by using it in hand. A bomb is a thrown weapon: throw it at an enemy and it breaks, splashing those around.
+
+An Alchemist makes items on the spot instead, with Quick Alchemy and versatile vials.
+
+See [textlink="Potion recipes" link="CFAlchemyRecipes"] for every brew.
+</Document>

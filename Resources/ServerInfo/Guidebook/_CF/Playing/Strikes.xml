@@ -1,0 +1,22 @@
+<Document>
+# Strikes
+A Strike is one attack with a weapon or an unarmed attack. Left-click in combat mode to Strike with what you hold, or with your fist if the hand is empty. Aim roughly at an enemy in reach and you hit the nearest one.
+
+Your attack roll is a d20 plus your Strength modifier (Dexterity for a ranged or finesse weapon, if better), your proficiency with the weapon, and any bonuses, against the target's AC. A hit deals the weapon's damage plus your Strength modifier for a melee or thrown weapon.
+
+## Multiple attack penalty
+Every attack roll after the first takes a penalty: -5 on the second and -10 on any after that. With an agile weapon, such as a fist or a dagger, it is -4 and -8. Each action you regain takes one step off, and a full pool clears it. Waiting a moment between attacks makes them land more often.
+
+Spells with an attack roll take and add to the penalty too. Shove, Trip, Grapple, Disarm and Reposition also take it and count as attacks.
+
+## Critical hits
+A critical hit deals double damage. A deadly weapon adds its extra die after doubling. Characters with critical specialization in a weapon also get that weapon group's effect, such as knocking the target prone with a hammer.
+
+## Ranged weapons
+Shooting costs 1 action. Each range increment past the first gives -2. A bow nocks its next arrow from your quiver by itself. A crossbow or firearm must be loaded: use it in hand, or click it with a round, and pay its reload in actions. A firearm that misfires jams; reloading or pulling the trigger clears it for 1 action.
+
+Throwing a weapon with the thrown trait is a ranged Strike at the first enemy it touches. It flies to your cursor.
+
+## Weapon traits
+Traits on a weapon change how it Strikes: agile, finesse, deadly, fatal, forceful, sweep, backstabber, versatile, two-hand, reach and others. Examine a weapon to see its traits.
+</Document>

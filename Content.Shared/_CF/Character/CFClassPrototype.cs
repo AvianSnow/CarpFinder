@@ -16,6 +16,10 @@ public sealed partial class CFClassPrototype : IPrototype
     [DataField(required: true)]
     public LocId Description;
 
+    /// <summary>Which book the class is from, for the guidebook: Player Core, or Player Core 2 and later.</summary>
+    [DataField]
+    public CFClassBook Book = CFClassBook.Core;
+
     [DataField(required: true)]
     public int HitPoints;
 
@@ -176,4 +180,10 @@ public sealed partial class CFProficiencyList
 
     [DataField]
     public List<string> Legendary = new();
+}
+
+public enum CFClassBook : byte
+{
+    Core,
+    Expanded,
 }

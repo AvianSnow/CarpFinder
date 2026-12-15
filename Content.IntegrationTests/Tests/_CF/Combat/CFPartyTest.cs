@@ -205,12 +205,12 @@ public sealed class CFPartyTest : GameTest
             var party = SEntMan.System<CFPartySystem>();
             var player = SEntMan.SpawnAttachedTo("CFPartyTestPlayer", map.Local(0, 0));
             var monster = SEntMan.SpawnAttachedTo("CFPartyTestMonster", map.Local(1, 0));
-            SEntMan.System<MetaDataSystem>().SetEntityName(player, "Valeros Ironhand");
+            SEntMan.System<MetaDataSystem>().SetEntityName(player, "Corwin Ironhand");
             SEntMan.System<MetaDataSystem>().SetEntityName(monster, "Grub");
 
             Assert.Multiple(() =>
             {
-                Assert.That(party.TryFindByName(" valeros ironhand ", out var found) && found == player);
+                Assert.That(party.TryFindByName(" corwin ironhand ", out var found) && found == player);
                 Assert.That(party.TryFindByName("Grub", out _), Is.False, "Only player characters are searched.");
             });
         });

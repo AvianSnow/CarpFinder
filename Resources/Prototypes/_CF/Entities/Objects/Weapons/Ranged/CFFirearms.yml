@@ -293,7 +293,7 @@
         - id: CFFirearmRound
         - id: CFFirearmRound
 
-# Nhalmika's gun. Starlight's forged shotgun has no inhand states: it is held as the blunderbuss.
+# Hilde's gun. Starlight's forged shotgun has no inhand states: it is held as the blunderbuss.
 - type: entity
   parent: CFBaseFirearmTwoHanded
   id: CFDwarvenScattergun

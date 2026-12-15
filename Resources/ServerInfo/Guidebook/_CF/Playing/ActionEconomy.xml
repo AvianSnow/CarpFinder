@@ -1,0 +1,21 @@
+<Document>
+# Actions
+You have a pool of 3 actions, shown as diamonds above your hit point bar. Each thing you do costs some of them, and you regain one every 1.2 seconds. A creature with no player regains one every 1.5 seconds.
+
+When your pool is full again, that counts as the start of a new turn: frightened eases by 1, your reaction comes back, and your multiple attack penalty is gone.
+
+Slowed takes actions off your pool and quickened adds one. Stunned takes actions away at once.
+
+## What things cost
+Most activities cost 1 action. A spell costs what its card says, usually 2. Free actions, such as lowering a shield, cost nothing. The cost of an action is drawn on its button: one, two or three diamonds, a range, or a free or reaction mark.
+
+Moving is free. Walking out of an enemy's reach is a Step and costs 1 action. Running out provokes reactions such as Reactive Strike. See [textlink="Movement" link="CFMovement"].
+
+## Reactions
+You have one reaction, and it comes back with each new turn. Reactions are not on the wheel: they happen by themselves, and only when they would change the outcome. Shield Block only fires when it would stop damage, Nimble Dodge only when it turns a hit into a miss.
+
+If several of your reactions could answer the same moment, the first in your order wins. Change the order on the Reactions tab of your character sheet.
+
+## Rounds and time
+Where the rules say "until the end of your turn" or "until your next turn", it lasts 6 seconds here. A round is 6 seconds, and a minute is a real minute.
+</Document>

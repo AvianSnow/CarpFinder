@@ -1,0 +1,32 @@
+<Document>
+# Leveling up
+Every 1000 experience points is a level. When you have enough, open your character sheet with [color=yellow][bold][keybind="OpenCharacterMenu"/][/bold][/color] and go to the Level Up tab. It lists what the new level asks for. Fill each slot and press Accept.
+
+You can accept with a slot still empty. That pick is skipped, so fill every slot you can.
+
+## Earning experience
+- Defeating a creature, worth more the higher its level is compared with yours.
+- Disarming a trap.
+- Finishing a quest from a quest board.
+
+Experience is shared with your party members within 60 tiles of you on the same level. A party of more than four shares it more thinly.
+
+## What each level brings
+<Table Columns="2">
+<ColorBox><Box>[bold]Level[/bold]</Box></ColorBox>
+<ColorBox><Box>[bold]You pick[/bold]</Box></ColorBox>
+<ColorBox><Box>2</Box></ColorBox>
+<ColorBox><Box>A class feat, a skill feat, an archetype feat</Box></ColorBox>
+<ColorBox><Box>3</Box></ColorBox>
+<ColorBox><Box>A general feat, a skill increase</Box></ColorBox>
+<ColorBox><Box>4</Box></ColorBox>
+<ColorBox><Box>A class feat, a skill feat, an archetype feat</Box></ColorBox>
+<ColorBox><Box>5</Box></ColorBox>
+<ColorBox><Box>An ancestry feat, four attribute boosts, a skill increase, and a language</Box></ColorBox>
+</Table>
+
+Your class features for the new level come by themselves, and so do new spell slots. A spellcaster picks new spells on the same tab.
+
+## The level cap
+Characters stop at level 5 for now, so spells stop at rank 3.
+</Document>

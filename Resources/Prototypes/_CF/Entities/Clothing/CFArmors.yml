@@ -233,7 +233,7 @@
   - type: CFItemPrice
     copper: 400
 
-# Nahoa's is made of leaves: CP14's green vest.
+# Orrin's is made of leaves: CP14's green vest.
 - type: entity
   parent: ClothingOuterBase
   id: CFLatticeArmor

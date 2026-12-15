@@ -1,0 +1,23 @@
+<Document>
+# Defense
+## Armor Class
+Your AC is 10 plus your Dexterity modifier (up to your armor's cap), your proficiency with that armor, and its item bonus. The shield on your HUD shows it. When you are off-guard, the normal number is struck through and the lower one shown in red.
+
+## Off-guard
+An off-guard creature takes -2 to AC. You are off-guard to an enemy when:
+- two of its allies stand on opposite sides of you (flanking),
+- you are prone, grabbed, or restrained,
+- it attacks while hidden from you,
+- or it Feinted you and won.
+
+## Shields
+Use a shield in hand to raise it (1 action); lowering it is free. While raised it adds its bonus to your AC, in either hand, until you lower it, drop it or it breaks. Shield Block is a reaction: the shield takes the blow, its Hardness comes off the damage, and the shield takes the rest. A broken shield gives nothing.
+
+In combat mode, right-click with a shield to Shove, and left-click to bash.
+
+## Cover
+A wall or corner between you and an attacker is cover: +2 AC, or +4 with almost all of you behind it. A creature in the way gives +1. Cover also helps your Reflex save against an area that starts on the far side, and lets you Hide. Take Cover, on the Common tab, makes cover greater cover, or gives a prone creature greater cover against ranged attacks.
+
+## Saving throws
+Fortitude resists poison, disease and things that test your body. Reflex dodges areas such as a fireball. Will resists the mind being bent. A basic save takes no damage on a critical success, half on a success, full on a failure and double on a critical failure.
+</Document>

@@ -67,6 +67,7 @@ chat_discord_channel_id = ""
 [server]
 # Change this to have the changelog and rules "last seen" date stored separately from other servers.
 id = "unknown_server_id"
+default_guide = "CFNewPlayer"
 
 [events]
 # Controls if the game should run station events. (Meteors, Sleeper Syndicates, etc.)

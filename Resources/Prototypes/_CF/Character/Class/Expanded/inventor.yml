@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Inventor
+  book: Expanded
   name: cf-class-inventor
   description: cf-class-description-inventor
   hitPoints: 8

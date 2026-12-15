@@ -1,7 +1,7 @@
 # Builds for companions that are characters, not stat blocks: the cleric companion (Entities/Mobs/Companions/cleric.yml)
 # is this build, applied and levelled exactly as a player's is. listed: false keeps them out of the Premade heroes window.
 #
-# Sister Maren is the iconic Kyra's level 1 build (premade_heroes.yml), with a pick in every slot up to level 5:
+# Sister Maren is Solenne's level 1 build (premade_heroes.yml), with a pick in every slot up to level 5:
 # Communal Healing and Directed Channel, Battle Medicine and Continual Recovery, Toughness, Medicine to expert at 3,
 # Religion at 5, the Fighter Dedication and Fighter Resiliency from the Free Archetype, and the spells each level adds.
 - type: premadeHero

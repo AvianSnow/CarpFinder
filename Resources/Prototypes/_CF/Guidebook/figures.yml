@@ -1,0 +1,7 @@
+# What the ancestry cards in the guidebook dress their figures in: CFCommonClothes without the adventurer's kit,
+# whose backpack and contents nobody would see.
+- type: startingGear
+  id: CFGuideFigureClothes
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    shoes: CFClothingCommonShoes

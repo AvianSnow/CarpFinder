@@ -1,0 +1,14 @@
+<Document>
+# Quests
+Click a quest board with an empty hand to see its quests. Sort them by level, and see what each is worth in experience for you. Take one and its paper goes to your free hand. Anyone in your party can hand it in, print the paper again or give it up.
+
+## Kinds of quest
+- [bold]Fetch[/bold]: bring the items it asks for. Click the board with them, or right-click it with them and choose Hand in. A stack or a sack of them counts.
+- [bold]Kill[/bold]: your party's kills count by themselves. The last one pays.
+- [bold]Quests in an adventure[/bold]: deliver a parcel, press a button, solve a mystery, find lore, escort a lost person back to an airship, or hold a warding stone against waves of monsters. Set course for that adventure, and its objectives are waiting there.
+
+## Rewards
+A finished quest pays coins to whoever finishes it and experience to their party. The experience depends on the quest's level and tier, so a higher-level party earns less from an easy quest.
+
+If an escorted person or a warding stone is lost, the quest stays taken and is set up again on your next voyage there.
+</Document>

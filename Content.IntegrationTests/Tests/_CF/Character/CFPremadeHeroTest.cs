@@ -26,12 +26,12 @@ public sealed class CFPremadeHeroTest : GameTest
 
     internal static readonly string[] Iconics =
     {
-        "Valeros", "Kyra", "Ezren", "Merisiel", "Seoni", "Harsk", "Fumbus",
-        "Lem", "Lini", "Feiya",
-        "Amiri", "Seelah", "Quinn", "Sajan", "Korakai", "Jirelle",
-        "Droven", "Nhalmika", "Mios", "Thaleon",
-        "Ulka", "Grimmyr", "Nahoa", "Samo",
-        "Ija", "Pallemi", "Seltyiel", "Usharak",
+        "Corwin", "Solenne", "Aldous", "Sylvaine", "Ysolde", "Torvald", "Pitchwick",
+        "Tobin", "Briala", "Morwenna",
+        "Brenna", "Aveline", "Ellery", "Dariel", "Corvo", "Lisette",
+        "Gorrick", "Hilde", "Wren", "Elarion",
+        "Varga", "Haldor", "Orrin", "Pell",
+        "Imra", "Anvil", "Caelan", "Ossath",
     };
 
     [Test]

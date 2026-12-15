@@ -238,8 +238,9 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             return;
 
         // A target the action's CFTargeting rules out: a creature without the trait it asks for (Vow of Mortal Defiance),
-        // or a friend. It is left unhandled, so it costs nothing.
-        if (_net.IsServer && !_effects.CanTarget(ent, args.Performer, args.Target))
+        // or a friend. It is left unhandled, so it costs nothing. An action that needs a dead enemy has checked its own
+        // target already, and the filter turns every dead creature away.
+        if (_net.IsServer && !ent.Comp.NeedsDeadEnemy && !_effects.CanTarget(ent, args.Performer, args.Target))
         {
             EntityManager.System<Content.Shared.Popups.SharedPopupSystem>().PopupEntity(Loc.GetString("cf-act-cannot-target"), args.Performer, args.Performer);
             return;

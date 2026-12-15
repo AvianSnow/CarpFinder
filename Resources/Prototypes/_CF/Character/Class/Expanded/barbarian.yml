@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Barbarian
+  book: Expanded
   name: cf-class-barbarian
   description: cf-class-description-barbarian
   hitPoints: 12

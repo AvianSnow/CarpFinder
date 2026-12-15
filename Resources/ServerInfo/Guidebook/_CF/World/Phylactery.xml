@@ -1,0 +1,13 @@
+<Document>
+# The phylactery
+A phylactery banks your experience and coins between rounds. Click one with an empty hand to open its window. Each player has one vault per class.
+
+## Deposit
+Deposit takes all your experience and every coin you carry, keeps a tenth as a fee, and sends your character back to level 1. It asks once more, then begins a 12 second ritual. You lie on the floor, held, screaming. Cancel, close the window, die or be dragged away, and nothing is taken.
+
+## Withdraw
+Withdraw all gives your character the whole vault, after a 6 second ritual of its own. Only a character of the vault's class can withdraw from it. You can look at your other classes' vaults.
+
+## Soul Decay
+A vault loses some of what it holds every full day it is left alone: 1% after the first day, 2% after the second, 3% after the third, and so on. The window counts down to the next loss. Restore timer starts the day over and puts the rate back to 1%, but does not give back what was lost.
+</Document>

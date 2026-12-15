@@ -1,4 +1,5 @@
 // Ported from Crystall Punk 14 (CP14CookingRecipePrototype and its requirements), MIT.
+using System.Linq;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
@@ -52,6 +53,15 @@ public abstract partial class CFCookingRequirement
 
     /// <summary>How hard this is to meet by chance. Harder recipes are tried first.</summary>
     public abstract float Complexity();
+
+    /// <summary>What the requirement asks for, as the guidebook shows it. Empty when it asks for nothing.</summary>
+    public abstract string Title(IPrototypeManager prototypes);
+
+    /// <summary>A tag's name in the guidebook: <c>cf-guide-tag-cfmeat</c> for <c>CFMeat</c>.</summary>
+    public static string TagName(ProtoId<TagPrototype> tag)
+    {
+        return Loc.GetString($"cf-guide-tag-{tag.Id.ToLowerInvariant()}");
+    }
 }
 
 /// <summary>Some ingredient has one of these tags.</summary>
@@ -75,6 +85,11 @@ public sealed partial class CFTagRequired : CFCookingRequirement
     }
 
     public override float Complexity() => AllowOtherTags ? 5 : 1;
+
+    public override string Title(IPrototypeManager prototypes)
+    {
+        return Loc.GetString("cf-guide-cooking-needs", ("names", string.Join(", ", Tags.Select(TagName))));
+    }
 }
 
 /// <summary>No ingredient has any of these tags.</summary>
@@ -95,6 +110,11 @@ public sealed partial class CFTagBlocked : CFCookingRequirement
     }
 
     public override float Complexity() => -Tags.Count;
+
+    public override string Title(IPrototypeManager prototypes)
+    {
+        return Loc.GetString("cf-guide-cooking-without", ("names", string.Join(", ", Tags.Select(TagName))));
+    }
 }
 
 /// <summary>The cooker's own solution holds this much of one of these reagents.</summary>
@@ -121,12 +141,20 @@ public sealed partial class CFReagentRequired : CFCookingRequirement
     }
 
     public override float Complexity() => 1;
+
+    public override string Title(IPrototypeManager prototypes)
+    {
+        var names = Reagents.Select(id => prototypes.TryIndex(id, out var reagent) ? reagent.LocalizedName : id.Id);
+        return Loc.GetString("cf-guide-cooking-reagent", ("amount", Amount.ToString()), ("names", string.Join(", ", names)));
+    }
 }
 
 /// <summary>Always fits. The fallback recipe of a food type has only this.</summary>
 public sealed partial class CFAlwaysMet : CFCookingRequirement
 {
     public override bool IsMet(List<ProtoId<TagPrototype>> placedTags, Solution? solution) => true;
+
+    public override string Title(IPrototypeManager prototypes) => string.Empty;
 
     public override float Complexity() => 0;
 }

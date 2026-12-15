@@ -1,0 +1,16 @@
+# CarpFinder's medium roleplay (MRP) rules, linked from the core rules page (DefaultRules.xml). The stock MRP pages
+# are written for a space station and are left unlinked.
+
+- type: guideEntry
+  id: CFRuleM0
+  name: guide-entry-cf-rule-m0
+  ruleEntry: true
+  text: "/ServerInfo/Guidebook/_CF/Rules/CFRuleM0.xml"
+  children:
+  - CFRuleM1
+
+- type: guideEntry
+  id: CFRuleM1
+  name: guide-entry-cf-rule-m1
+  ruleEntry: true
+  text: "/ServerInfo/Guidebook/_CF/Rules/CFRuleM1.xml"

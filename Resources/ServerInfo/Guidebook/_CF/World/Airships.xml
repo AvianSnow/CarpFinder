@@ -1,0 +1,17 @@
+<Document>
+# Airships
+Airships are moored at the Sky Castle's docks when the round starts. At the airship yard console on a dock, you can also call an airship of your own, one per player. It appears beside the island.
+
+## The helm
+Use the helm to steer. Its Nav screen has more buttons on the right:
+
+- [bold]Level arrows[/bold] raise or sink the ship one level after a 3 second climb. Nobody steers during it. It is refused while docked, or when floor or another ship is in the way.
+- [bold]Land[/bold] sets the ship down on the ground below in one climb, however far down it is. It is refused over holes, walls, stairs and slopes, or when something is in the way on the levels between. [bold]Take off[/bold] lifts it back clear of hills and trees.
+- [bold]Speed[/bold]: Docking for close work, Cruise for travel, and Full for the ship's top speed.
+
+## Docks
+A dock gate joins two ships, or a ship and a quay. Bring the ship's dock up to the other and dock from the helm's docking view; both gates open until you undock.
+
+## Careful at the rail
+An open deck is open sky. Step off it in the air and you fall. See [textlink="Movement" link="CFMovement"].
+</Document>

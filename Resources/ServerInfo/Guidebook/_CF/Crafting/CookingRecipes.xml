@@ -1,0 +1,13 @@
+<Document>
+# Cooking recipes
+Every dish, by what it is cooked in. An ingredient such as "meat" or "vegetable" means any item of that kind.
+
+## Meals
+<CFGuideCookingList FoodType="Meal"/>
+
+## Soups
+<CFGuideCookingList FoodType="Soup"/>
+
+## Pies
+<CFGuideCookingList FoodType="Pie"/>
+</Document>

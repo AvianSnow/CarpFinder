@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Monk
+  book: Expanded
   name: cf-class-monk
   description: cf-class-description-monk
   hitPoints: 10

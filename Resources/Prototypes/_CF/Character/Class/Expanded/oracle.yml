@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Oracle
+  book: Expanded
   name: cf-class-oracle
   description: cf-class-description-oracle
   hitPoints: 8

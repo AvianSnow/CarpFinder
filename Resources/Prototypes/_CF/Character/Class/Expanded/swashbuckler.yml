@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Swashbuckler
+  book: Expanded
   name: cf-class-swashbuckler
   description: cf-class-description-swashbuckler
   hitPoints: 10

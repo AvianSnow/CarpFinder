@@ -1,0 +1,332 @@
+# The CarpFinder guidebook. Pages are under /ServerInfo/Guidebook/_CF/, names in _CF/guidebook.ftl.
+
+- type: guideEntry
+  id: CFNewPlayer
+  name: guide-entry-cf-new-player
+  priority: 0
+  text: "/ServerInfo/Guidebook/_CF/NewPlayer/NewPlayer.xml"
+  children:
+  - CFHowToPlay
+
+- type: guideEntry
+  id: CFHowToPlay
+  name: guide-entry-cf-how-to-play
+  text: "/ServerInfo/Guidebook/_CF/NewPlayer/HowToPlay.xml"
+
+- type: guideEntry
+  id: CFCharacterCreation
+  name: guide-entry-cf-character-creation
+  priority: 1
+  text: "/ServerInfo/Guidebook/_CF/Character/CharacterCreation.xml"
+  children:
+  - CFAncestry
+  - CFBackground
+  - CFClass
+  - CFAttributes
+  - CFSkills
+  - CFFeats
+  - CFGear
+  - CFLevelUp
+
+- type: guideEntry
+  id: CFAncestry
+  name: guide-entry-cf-ancestry
+  text: "/ServerInfo/Guidebook/_CF/Character/Ancestry.xml"
+  children:
+  - CFHeritage
+
+- type: guideEntry
+  id: CFHeritage
+  name: guide-entry-cf-heritage
+  text: "/ServerInfo/Guidebook/_CF/Character/Heritage.xml"
+
+- type: guideEntry
+  id: CFBackground
+  name: guide-entry-cf-background
+  filterEnabled: true
+  text: "/ServerInfo/Guidebook/_CF/Character/Background.xml"
+
+- type: guideEntry
+  id: CFClass
+  name: guide-entry-cf-class
+  text: "/ServerInfo/Guidebook/_CF/Character/Class.xml"
+  children:
+  - CFClassCore
+  - CFClassExpanded
+  - CFDeities
+
+- type: guideEntry
+  id: CFClassCore
+  name: guide-entry-cf-class-core
+  text: "/ServerInfo/Guidebook/_CF/Character/ClassCore.xml"
+
+- type: guideEntry
+  id: CFClassExpanded
+  name: guide-entry-cf-class-expanded
+  text: "/ServerInfo/Guidebook/_CF/Character/ClassExpanded.xml"
+
+- type: guideEntry
+  id: CFDeities
+  name: guide-entry-cf-deities
+  text: "/ServerInfo/Guidebook/_CF/Character/Deities.xml"
+
+- type: guideEntry
+  id: CFAttributes
+  name: guide-entry-cf-attributes
+  text: "/ServerInfo/Guidebook/_CF/Character/Attributes.xml"
+
+- type: guideEntry
+  id: CFSkills
+  name: guide-entry-cf-skills
+  text: "/ServerInfo/Guidebook/_CF/Character/Skills.xml"
+
+- type: guideEntry
+  id: CFFeats
+  name: guide-entry-cf-feats
+  text: "/ServerInfo/Guidebook/_CF/Character/Feats.xml"
+
+- type: guideEntry
+  id: CFGear
+  name: guide-entry-cf-gear
+  text: "/ServerInfo/Guidebook/_CF/Character/Gear.xml"
+
+- type: guideEntry
+  id: CFLevelUp
+  name: guide-entry-cf-level-up
+  text: "/ServerInfo/Guidebook/_CF/Character/LevelUp.xml"
+
+- type: guideEntry
+  id: CFPlaying
+  name: guide-entry-cf-playing
+  priority: 2
+  text: "/ServerInfo/Guidebook/_CF/Playing/Playing.xml"
+  children:
+  - CFActionEconomy
+  - CFStrikes
+  - CFDefense
+  - CFConditions
+  - CFDying
+  - CFMovement
+  - CFStealth
+  - CFHealing
+  - CFActions
+
+- type: guideEntry
+  id: CFActionEconomy
+  name: guide-entry-cf-action-economy
+  text: "/ServerInfo/Guidebook/_CF/Playing/ActionEconomy.xml"
+
+- type: guideEntry
+  id: CFStrikes
+  name: guide-entry-cf-strikes
+  text: "/ServerInfo/Guidebook/_CF/Playing/Strikes.xml"
+
+- type: guideEntry
+  id: CFDefense
+  name: guide-entry-cf-defense
+  text: "/ServerInfo/Guidebook/_CF/Playing/Defense.xml"
+
+- type: guideEntry
+  id: CFConditions
+  name: guide-entry-cf-conditions
+  text: "/ServerInfo/Guidebook/_CF/Playing/Conditions.xml"
+
+- type: guideEntry
+  id: CFDying
+  name: guide-entry-cf-dying
+  text: "/ServerInfo/Guidebook/_CF/Playing/Dying.xml"
+
+- type: guideEntry
+  id: CFMovement
+  name: guide-entry-cf-movement
+  text: "/ServerInfo/Guidebook/_CF/Playing/Movement.xml"
+
+- type: guideEntry
+  id: CFStealth
+  name: guide-entry-cf-stealth
+  text: "/ServerInfo/Guidebook/_CF/Playing/Stealth.xml"
+
+- type: guideEntry
+  id: CFHealing
+  name: guide-entry-cf-healing
+  text: "/ServerInfo/Guidebook/_CF/Playing/Healing.xml"
+
+- type: guideEntry
+  id: CFMagic
+  name: guide-entry-cf-magic
+  priority: 3
+  text: "/ServerInfo/Guidebook/_CF/Magic/Magic.xml"
+  children:
+  - CFCantrips
+  - CFSpellsByRank
+  - CFFocusSpells
+  - CFSpellshapes
+  - CFCounteracting
+
+- type: guideEntry
+  id: CFCantrips
+  name: guide-entry-cf-cantrips
+  text: "/ServerInfo/Guidebook/_CF/Magic/Cantrips.xml"
+
+- type: guideEntry
+  id: CFSpellsByRank
+  name: guide-entry-cf-spells-by-rank
+  text: "/ServerInfo/Guidebook/_CF/Magic/SpellsByRank.xml"
+
+- type: guideEntry
+  id: CFFocusSpells
+  name: guide-entry-cf-focus-spells
+  text: "/ServerInfo/Guidebook/_CF/Magic/FocusSpells.xml"
+
+- type: guideEntry
+  id: CFSpellshapes
+  name: guide-entry-cf-spellshapes
+  text: "/ServerInfo/Guidebook/_CF/Magic/Spellshapes.xml"
+
+- type: guideEntry
+  id: CFCounteracting
+  name: guide-entry-cf-counteracting
+  text: "/ServerInfo/Guidebook/_CF/Magic/Counteracting.xml"
+
+- type: guideEntry
+  id: CFCrafting
+  name: guide-entry-cf-crafting
+  priority: 4
+  text: "/ServerInfo/Guidebook/_CF/Crafting/Crafting.xml"
+  children:
+  - CFCraftingRecipes
+  - CFAlchemy
+  - CFRunes
+  - CFCooking
+  - CFBrewing
+  - CFGathering
+
+- type: guideEntry
+  id: CFCraftingRecipes
+  name: guide-entry-cf-crafting-recipes
+  text: "/ServerInfo/Guidebook/_CF/Crafting/CraftingRecipes.xml"
+
+- type: guideEntry
+  id: CFAlchemy
+  name: guide-entry-cf-alchemy
+  text: "/ServerInfo/Guidebook/_CF/Crafting/Alchemy.xml"
+  children:
+  - CFAlchemyRecipes
+
+- type: guideEntry
+  id: CFAlchemyRecipes
+  name: guide-entry-cf-alchemy-recipes
+  text: "/ServerInfo/Guidebook/_CF/Crafting/AlchemyRecipes.xml"
+
+- type: guideEntry
+  id: CFRunes
+  name: guide-entry-cf-runes
+  text: "/ServerInfo/Guidebook/_CF/Crafting/Runes.xml"
+
+- type: guideEntry
+  id: CFCooking
+  name: guide-entry-cf-cooking
+  text: "/ServerInfo/Guidebook/_CF/Crafting/Cooking.xml"
+  children:
+  - CFCookingRecipes
+
+- type: guideEntry
+  id: CFCookingRecipes
+  name: guide-entry-cf-cooking-recipes
+  text: "/ServerInfo/Guidebook/_CF/Crafting/CookingRecipes.xml"
+
+- type: guideEntry
+  id: CFBrewing
+  name: guide-entry-cf-brewing
+  text: "/ServerInfo/Guidebook/_CF/Crafting/Brewing.xml"
+
+- type: guideEntry
+  id: CFGathering
+  name: guide-entry-cf-gathering
+  text: "/ServerInfo/Guidebook/_CF/Crafting/Gathering.xml"
+
+- type: guideEntry
+  id: CFWorld
+  name: guide-entry-cf-world
+  priority: 5
+  text: "/ServerInfo/Guidebook/_CF/World/World.xml"
+  children:
+  - CFAirships
+  - CFVoyages
+  - CFQuests
+  - CFParties
+  - CFMoney
+  - CFPhylactery
+  - CFResurrection
+
+- type: guideEntry
+  id: CFAirships
+  name: guide-entry-cf-airships
+  text: "/ServerInfo/Guidebook/_CF/World/Airships.xml"
+
+- type: guideEntry
+  id: CFVoyages
+  name: guide-entry-cf-voyages
+  text: "/ServerInfo/Guidebook/_CF/World/Voyages.xml"
+
+- type: guideEntry
+  id: CFQuests
+  name: guide-entry-cf-quests
+  text: "/ServerInfo/Guidebook/_CF/World/Quests.xml"
+
+- type: guideEntry
+  id: CFParties
+  name: guide-entry-cf-parties
+  text: "/ServerInfo/Guidebook/_CF/World/Parties.xml"
+
+- type: guideEntry
+  id: CFMoney
+  name: guide-entry-cf-money
+  text: "/ServerInfo/Guidebook/_CF/World/Money.xml"
+
+- type: guideEntry
+  id: CFPhylactery
+  name: guide-entry-cf-phylactery
+  text: "/ServerInfo/Guidebook/_CF/World/Phylactery.xml"
+
+- type: guideEntry
+  id: CFResurrection
+  name: guide-entry-cf-resurrection
+  text: "/ServerInfo/Guidebook/_CF/World/Resurrection.xml"
+
+- type: guideEntry
+  id: CFCredits
+  name: guide-entry-cf-credits
+  priority: 50
+  text: "/ServerInfo/Guidebook/_CF/Credits.xml"
+  children:
+  - CFLicenseOrc
+  - CFLicenseSrd
+  - CFOpenGameLicense
+  - CFLicenseMit
+  - CFLicenseNonCommercial
+
+- type: guideEntry
+  id: CFOpenGameLicense
+  name: guide-entry-cf-open-game-license
+  text: "/ServerInfo/Guidebook/_CF/OpenGameLicense.xml"
+
+- type: guideEntry
+  id: CFLicenseOrc
+  name: guide-entry-cf-license-orc
+  text: "/ServerInfo/Guidebook/_CF/LicenseOrc.xml"
+
+- type: guideEntry
+  id: CFLicenseSrd
+  name: guide-entry-cf-license-srd
+  text: "/ServerInfo/Guidebook/_CF/LicenseSrd.xml"
+
+- type: guideEntry
+  id: CFLicenseMit
+  name: guide-entry-cf-license-mit
+  text: "/ServerInfo/Guidebook/_CF/LicenseMit.xml"
+
+- type: guideEntry
+  id: CFLicenseNonCommercial
+  name: guide-entry-cf-license-non-commercial
+  text: "/ServerInfo/Guidebook/_CF/NonCommercialArt.xml"

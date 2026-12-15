@@ -1,0 +1,17 @@
+<Document>
+# Ancestry
+Your ancestry gives you your starting Hit Points, your size and Speed, your languages, any special senses such as darkvision, and boosts to some attributes, with a flaw for some. You also pick a [textlink="heritage" link="CFHeritage"] and, at levels 1 and 5, an ancestry feat.
+
+Common ancestries are found everywhere. Uncommon and rare ones are less often met, but anyone may play them.
+
+Each card below shows one body the ancestry can wear. Character setup offers more for most of them.
+
+## Common ancestries
+<CFGuideAncestryList Rarity="Common"/>
+
+## Uncommon ancestries
+<CFGuideAncestryList Rarity="Uncommon"/>
+
+## Rare ancestries
+<CFGuideAncestryList Rarity="Rare"/>
+</Document>

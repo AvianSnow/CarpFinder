@@ -1,0 +1,25 @@
+<Document>
+# Dying
+At 0 Hit Points you fall and gain dying 1, or dying 2 from a critical hit. Your wounded value is added. A monster dies at 0 straight away; characters and companions go dying.
+
+## Recovery checks
+Every 6 seconds you roll a flat check against DC 10 plus your dying value. A critical success lowers dying by 2, a success by 1. A failure raises it by 1 and a critical failure by 2. At dying 4 you are dead. Doomed lowers that limit.
+
+Taking damage while dying raises your dying value by 1, or 2 from a critical hit.
+
+## Getting back up
+- Any healing that brings you above 0 Hit Points gets you up.
+- An ally can right-click you and choose Stabilize (Medicine): a Medicine check against DC 5 plus your dying value. It brings you back at 1 Hit Point.
+- The Stabilize cantrip does the same with no check, and adds no wounded.
+
+Otherwise, each time you lose the dying condition your wounded value goes up by 1, so the next fall is worse. A long rest or Treat Wounds clears it.
+
+<ColorBox OutlineThickness="1" OutlineColor="#8a7a55">
+<Box Margin="6">
+[bold]In Carps & Crypts[/bold], a stabilized character wakes at 1 Hit Point. In the rules they would stay unconscious at 0.
+</Box>
+</ColorBox>
+
+## After death
+A dead player character can be raised with a resurrection gem. See [textlink="Resurrection" link="CFResurrection"]. As a ghost you can also respawn as another character after a minute.
+</Document>

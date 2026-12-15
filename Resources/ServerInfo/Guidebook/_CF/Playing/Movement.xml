@@ -1,0 +1,32 @@
+<Document>
+# Movement
+Walking and running cost no actions. Your Speed sets how fast you go; 25 feet is the usual pace.
+
+## Leaving an enemy's reach
+Running out of an enemy's reach lets it use reactions such as Reactive Strike against you. Walking out, with [color=yellow][bold][keybind="Walk"/][/bold][/color] held, is a Step: it costs 1 action and provokes nothing. With no actions left, you are caught anyway. You cannot Step in difficult terrain.
+
+## Difficult terrain
+Deep snow, thick bushes and some spells slow you to half your Speed while you stand in them, or a third in greater difficult terrain. Some ancestries, feats and stances ignore certain kinds.
+
+## Jumping
+- [color=yellow][bold][keybind="CfLongJump"/][/bold][/color]: Long Jump the way you face (2 actions). Athletics: 5 feet for every 5 you roll, up to your Speed.
+- [color=yellow][bold][keybind="CfHighJump"/][/bold][/color]: High Jump (2 actions). Athletics against DC 30 to clear 5 feet up.
+- Leap, on the Common tab, is a short jump with no check.
+
+## Levels, stairs and ladders
+The world is stacked in levels. Stairs and ladders take you between them. A hard ladder asks for an Athletics check with both hands free; failing badly on the way down drops you. When there is a level above you, a Look up button appears on the panel of alerts at the right of your screen.
+
+## Falling
+A fall deals damage equal to half the feet fallen. One level is 10 feet.
+
+Stepping onto an open hole gives you a moment: after about a second you try to Grab an Edge, a Reflex save against DC 10 that spends your reaction. A success puts you back on solid ground.
+
+<ColorBox OutlineThickness="1" OutlineColor="#8a7a55">
+<Box Margin="6">
+[bold]Open sky[/bold]: the islands float over a long drop. Past an island's edge you slip, and after 2 seconds you try to Grab an Edge onto floor within 10 feet. Fail, and you fall. Under the Sky Castle lies a planet, and the landing hurts badly. Elsewhere the fall has no end, and you lose everything you carried.
+</Box>
+</ColorBox>
+
+## Prone
+A shove, a trip or a spell can knock you prone. Press C to stand up again, for 1 action.
+</Document>

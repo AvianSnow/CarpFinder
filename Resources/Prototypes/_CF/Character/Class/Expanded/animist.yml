@@ -1,6 +1,7 @@
 # CarpFinder: remaster class, levels 1-5.
 - type: cfClass
   id: Animist
+  book: Expanded
   name: cf-class-animist
   description: cf-class-description-animist
   hitPoints: 8

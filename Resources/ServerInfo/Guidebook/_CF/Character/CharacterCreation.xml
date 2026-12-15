@@ -1,0 +1,28 @@
+<Document>
+# Character creation
+Open character setup from the lobby with Customize. A new character starts on one panel of buttons. Work down it:
+
+- [bold]Ancestry[/bold]: the people you were born to. It sets your Hit Points, Speed, size, languages and some attribute boosts. Then pick a [bold]heritage[/bold], which narrows it down. See [textlink="Ancestry" link="CFAncestry"].
+- [bold]Body[/bold]: how you look. Each ancestry has one or more bodies to choose from, then markings, colours, height and weight.
+- [bold]Background[/bold]: what you did before adventuring. Two attribute boosts, a trained skill, a Lore and a skill feat. See [textlink="Background" link="CFBackground"].
+- [bold]Class[/bold]: what you are now. This is the largest choice: your Hit Points per level, what you are trained in, your class features and any subclass. See [textlink="Class" link="CFClass"].
+- [bold]Job[/bold]: your role in the round. Most players are Adventurers.
+- [bold]Accept[/bold] saves the character and opens the rest of the editor.
+
+After Accept, the Level 1 buttons ask for your remaining picks: attribute boosts, skills, languages, feats and spells. A character with a pick left open cannot ready up, and the server tells you in chat what is missing.
+
+<ColorBox OutlineThickness="1" OutlineColor="#8a7a55">
+<Box Margin="6">
+[bold]In a hurry?[/bold] The Premade heroes button under your character list adds a finished level 1 hero, with gear and spells already chosen. You can change anything on it afterwards.
+</Box>
+</ColorBox>
+
+## The other tabs
+- [bold]Shop[/bold] spends your starting coin on weapons, armor and gear. See [textlink="Gear and coin" link="CFGear"].
+- [bold]Weapons[/bold], [bold]Defense[/bold] and [bold]Gear[/bold] show what you bought.
+- [bold]Spells[/bold] is where a spellcaster picks cantrips and spells.
+- [bold]Pet[/bold] appears when an option gives you an animal companion, a familiar or another companion.
+
+## What the game does differently
+Options the game cannot run yet still appear, marked [bold]TBA[/bold] in their text. You can take one, but it does nothing until it is built. The rest follow the Pathfinder Second Edition Remaster rules, with the changes listed in this guide.
+</Document>
