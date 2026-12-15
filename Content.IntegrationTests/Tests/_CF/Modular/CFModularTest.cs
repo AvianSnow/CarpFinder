@@ -69,7 +69,7 @@ public sealed class CFModularTest : GameTest
 
     private CFDevMap _map = default!;
 
-    private Entity<CFModularComponent> Spawn(string id)
+    private Entity<CFModularComponent> SpawnModular(string id)
     {
         var uid = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
         return (uid, SEntMan.GetComponent<CFModularComponent>(uid));
@@ -82,7 +82,7 @@ public sealed class CFModularTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var modular = SEntMan.System<CFModularSystem>();
-            var vest = Spawn("CFModularTestVest");
+            var vest = SpawnModular("CFModularTestVest");
 
             Assert.That(modular.TrySet(vest, "Arms", "CFModularTestBracers"));
             Assert.That(vest.Comp.Installed["Arms"].Id, Is.EqualTo("CFModularTestBracers"));
@@ -102,7 +102,7 @@ public sealed class CFModularTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var modular = SEntMan.System<CFModularSystem>();
-            var vest = Spawn("CFModularTestVest");
+            var vest = SpawnModular("CFModularTestVest");
 
             Assert.That(modular.TrySet(vest, "Legs", "CFModularTestBracers"), Is.False, "Bracers are for the arms.");
             Assert.That(modular.TrySet(vest, "Guard", "CFModularTestGuard"), Is.False, "The vest has no guard slot.");
@@ -119,7 +119,7 @@ public sealed class CFModularTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var modular = SEntMan.System<CFModularSystem>();
-            var vest = Spawn("CFModularTestVest");
+            var vest = SpawnModular("CFModularTestVest");
             var armor = SEntMan.GetComponent<CFArmorComponent>(vest);
             var (ac, dexCap, check) = (armor.AcBonus, armor.DexCap, armor.CheckPenalty);
             var price = SEntMan.GetComponent<CFItemPriceComponent>(vest).Copper;
@@ -142,7 +142,7 @@ public sealed class CFModularTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var vest = Spawn("CFModularTestVestDressed");
+            var vest = SpawnModular("CFModularTestVestDressed");
             Assert.That(vest.Comp.Installed["Arms"].Id, Is.EqualTo("CFModularTestBracers"));
             Assert.That(vest.Comp.Installed["Legs"].Id, Is.EqualTo("CFModularTestPants"));
         });
@@ -180,7 +180,7 @@ public sealed class CFModularTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var modular = SEntMan.System<CFModularSystem>();
-            var armor = Spawn("CFLeatherArmor");
+            var armor = SpawnModular("CFLeatherArmor");
             Assert.That(armor.Comp.Bench.Id, Is.EqualTo("CFRecipeSewing"));
             foreach (var (slot, part) in new (string, string)[]
                      {
@@ -202,7 +202,7 @@ public sealed class CFModularTest : GameTest
         {
             var uid = SEntMan.SpawnAttachedTo(bench, _map.Local(0, 0));
             station = (uid, SEntMan.GetComponent<CFWorkbenchComponent>(uid));
-            placed = Spawn(item);
+            placed = SpawnModular(item);
             SEntMan.System<SharedPhysicsSystem>().WakeBody(placed);
         });
 
