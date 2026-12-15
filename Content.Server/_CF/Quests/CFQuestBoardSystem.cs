@@ -520,7 +520,8 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
     }
 
     private const string Gold = "#d4af37";
-    private const string Rule = "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
+    // Em dashes: the paper font has them, where box-drawing lines come out as missing glyphs. Short enough not to wrap.
+    private const string Rule = "——————————————————————";
 
     private static string Esc(string text) => FormattedMessage.EscapeText(text);
 
@@ -532,13 +533,13 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
     private string PaperText(CFQuestPrototype quest, CFQuestEntry entry, bool completed)
     {
         var text = new StringBuilder();
-        text.Append($"[color={Gold}][head=1]").Append(Esc(Loc.GetString(quest.Name).ToUpperInvariant())).Append("[/head][/color]\n");
+        text.Append($"[color={Gold}][head=2]").Append(Esc(Loc.GetString(quest.Name).ToUpperInvariant())).Append("[/head][/color]\n");
         text.Append("[italic]").Append(Esc(Loc.GetString("cf-quest-paper-issued"))).Append("[/italic] ")
             .Append(_paperTags.Today()).Append('\n');
         text.Append("[italic]").Append(Esc(Loc.GetString("cf-quest-paper-adventurer"))).Append("[/italic] ")
             .Append(CFPaperChecks.FormTag).Append('\n');
         text.Append($"[color={Gold}]{Rule}[/color]\n");
-        text.Append("[head=2]").Append(Esc(Loc.GetString("cf-quest-paper-briefing"))).Append("[/head]\n");
+        text.Append("[head=3]").Append(Esc(Loc.GetString("cf-quest-paper-briefing"))).Append("[/head]\n");
         text.Append("[mono]").Append(Esc(Loc.GetString(quest.Description))).Append("[/mono]\n");
 
         text.Append(ObjectivesBlock(quest, entry, completed));
