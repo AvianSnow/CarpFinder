@@ -1,0 +1,25 @@
+# Where a cosmetic piece can go on armor or a weapon (CFModularComponent).
+
+- type: modularSlot
+  id: Arms
+  name: cf-modular-slot-arms
+
+- type: modularSlot
+  id: Chest
+  name: cf-modular-slot-chest
+
+- type: modularSlot
+  id: Legs
+  name: cf-modular-slot-legs
+
+- type: modularSlot
+  id: Guard
+  name: cf-modular-slot-guard
+
+- type: modularSlot
+  id: Grip
+  name: cf-modular-slot-grip
+
+- type: modularSlot
+  id: Inlay
+  name: cf-modular-slot-inlay
