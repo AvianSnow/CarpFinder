@@ -17,13 +17,17 @@ public sealed class CFWorkbenchCraftMessage(ProtoId<CFCraftingRecipePrototype> r
     public readonly ProtoId<CFCraftingRecipePrototype> Recipe = recipe;
 }
 
-/// <summary>One known recipe. <see cref="Blocked"/> is the locale id of why the user cannot attempt it.</summary>
+/// <summary>
+/// One known recipe. <see cref="Blocked"/> is the locale id of why the user cannot attempt it.
+/// <see cref="Met"/> says, per requirement in order, whether it lies on the bench.
+/// </summary>
 [Serializable, NetSerializable]
 public readonly record struct CFWorkbenchEntry(
     ProtoId<CFCraftingRecipePrototype> Recipe,
     int Dc,
     bool HasMaterials,
-    string? Blocked);
+    string? Blocked,
+    List<bool> Met);
 
 /// <summary>Puts a cosmetic piece in a slot of an item on the bench, or empties the slot when <see cref="Part"/> is null.</summary>
 [Serializable, NetSerializable]
@@ -46,10 +50,16 @@ public readonly record struct CFWorkbenchModularEntry(
     Dictionary<ProtoId<CFModularSlotPrototype>, ProtoId<CFModularPartPrototype>> Installed);
 
 [Serializable, NetSerializable]
-public sealed class CFWorkbenchState(List<CFWorkbenchEntry> entries, List<CFWorkbenchModularEntry> modular) : BoundUserInterfaceState
+public sealed class CFWorkbenchState(
+    List<CFWorkbenchEntry> entries,
+    List<CFWorkbenchModularEntry> modular,
+    List<NetEntity> onBench) : BoundUserInterfaceState
 {
     public readonly List<CFWorkbenchEntry> Entries = entries;
     public readonly List<CFWorkbenchModularEntry> Modular = modular;
+
+    /// <summary>Everything lying on the bench.</summary>
+    public readonly List<NetEntity> OnBench = onBench;
 }
 
 [Serializable, NetSerializable]

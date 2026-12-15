@@ -47,8 +47,8 @@ public sealed class CFWorkbenchWindowTest : GameTest
             window.OpenCentered();
             window.SetSize = new Vector2(720, 480);
             window.UpdateState(new CFWorkbenchState(
-                recipes.Select(r => new CFWorkbenchEntry(r.ID, 14, true, null)).ToList(),
-                new List<CFWorkbenchModularEntry>()));
+                recipes.Select(r => new CFWorkbenchEntry(r.ID, 14, true, null, r.Requirements.Select(_ => true).ToList())).ToList(),
+                new List<CFWorkbenchModularEntry>(), new List<NetEntity>()));
         });
 
         try
@@ -84,7 +84,7 @@ public sealed class CFWorkbenchWindowTest : GameTest
                 new(NetEntity.Invalid, "LeatherArmor",
                     new List<ProtoId<CFModularSlotPrototype>> { "Arms", "Chest", "Legs" },
                     new Dictionary<ProtoId<CFModularSlotPrototype>, ProtoId<CFModularPartPrototype>> { ["Legs"] = "CFLeatherSkirt" }),
-            }));
+            }, new List<NetEntity>()));
 
             var dropdowns = Descendants<OptionButton>(window.SlotGrid).ToList();
             Assert.That(dropdowns, Has.Count.EqualTo(3), "One dropdown per slot.");

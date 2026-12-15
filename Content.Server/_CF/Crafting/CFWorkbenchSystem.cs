@@ -146,9 +146,42 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
     /// <summary>A copy, because using materials up changes the placer's own set.</summary>
     private HashSet<EntityUid> Placed(EntityUid bench)
     {
-        return TryComp(bench, out ItemPlacerComponent? placer)
-            ? new HashSet<EntityUid>(placer.PlacedEntities)
-            : new HashSet<EntityUid>();
+        var placed = new HashSet<EntityUid>();
+        if (TryComp(bench, out ItemPlacerComponent? placer))
+        {
+            foreach (var item in placer.PlacedEntities)
+            {
+                // Something deleted on the bench can stay in the placer's set until its contact ends.
+                if (!TerminatingOrDeleted(item))
+                    placed.Add(item);
+            }
+        }
+
+        return placed;
+    }
+
+    /// <summary>What lies on the bench, for the window's bar.</summary>
+    public List<NetEntity> OnBench(EntityUid bench)
+    {
+        var items = new List<NetEntity>();
+        foreach (var item in Placed(bench))
+        {
+            items.Add(GetNetEntity(item));
+        }
+
+        return items;
+    }
+
+    /// <summary>Whether each of the recipe's requirements is on the bench, in order.</summary>
+    private List<bool> Met(CFCraftingRecipePrototype recipe, HashSet<EntityUid> placed)
+    {
+        var met = new List<bool>();
+        foreach (var requirement in recipe.Requirements)
+        {
+            met.Add(requirement.IsMet(EntityManager, placed));
+        }
+
+        return met;
     }
 
     private bool HasMaterials(CFCraftingRecipePrototype recipe, HashSet<EntityUid> placed)
@@ -199,7 +232,7 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
 
     private void SendState(Entity<CFWorkbenchComponent> ent, EntityUid user)
     {
-        _ui.SetUiState(ent.Owner, CFWorkbenchUiKey.Key, new CFWorkbenchState(Entries(ent, user), Modular(ent)));
+        _ui.SetUiState(ent.Owner, CFWorkbenchUiKey.Key, new CFWorkbenchState(Entries(ent, user), Modular(ent), OnBench(ent)));
     }
 
     /// <summary>The window's list: only recipes this bench makes and this user has learned.</summary>
@@ -211,7 +244,7 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
         foreach (var recipe in _prototypes.EnumeratePrototypes<CFCraftingRecipePrototype>())
         {
             if (Offers(ent.Comp, recipe) && Knows(user, recipe))
-                entries.Add(new CFWorkbenchEntry(recipe.ID, Dc(recipe), HasMaterials(recipe, placed), BlockedReason(user, recipe)));
+                entries.Add(new CFWorkbenchEntry(recipe.ID, Dc(recipe), HasMaterials(recipe, placed), BlockedReason(user, recipe), Met(recipe, placed)));
         }
 
         return entries;

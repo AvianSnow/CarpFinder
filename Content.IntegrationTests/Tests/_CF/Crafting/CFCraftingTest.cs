@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using Content.Client.CF.Crafting;
 using Content.IntegrationTests.Fixtures;
@@ -177,6 +178,24 @@ public sealed class CFCraftingTest : GameTest
             Assert.That(entries[0].Recipe.Id, Is.EqualTo("IronBuckle"));
             Assert.That(entries[0].HasMaterials);
             Assert.That(entries[0].Dc, Is.EqualTo(14));
+        });
+    }
+
+    [Test]
+    public async Task EntriesSayWhichMaterialsAreThere()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var (bench, bar) = await Bench("CFWorkbenchAnvil", "CFIronBar1");
+        await Server.WaitAssertion(() =>
+        {
+            var mob = Human();
+            Teach(mob, "CFFormulaIronBuckle");
+            var entry = Workbench.Entries(bench, mob).Single();
+            Assert.That(entry.Met, Is.EqualTo(new List<bool> { true }), "The bar lies on the anvil.");
+            Assert.That(Workbench.OnBench(bench), Does.Contain(SEntMan.GetNetEntity(bar)));
+
+            SEntMan.DeleteEntity(bar);
+            Assert.That(Workbench.Entries(bench, mob).Single().Met, Is.EqualTo(new List<bool> { false }));
         });
     }
 
@@ -402,9 +421,9 @@ public sealed class CFCraftingTest : GameTest
             var window = new CFWorkbenchWindow();
             window.UpdateState(new CFWorkbenchState(new List<CFWorkbenchEntry>
             {
-                new("IronBuckle", 14, true, null),
-                new("Cloth", 14, false, "cf-craft-blocked-untrained"),
-            }, new List<CFWorkbenchModularEntry>()));
+                new("IronBuckle", 14, true, null, new List<bool> { true }),
+                new("Cloth", 14, false, "cf-craft-blocked-untrained", new List<bool> { false }),
+            }, new List<CFWorkbenchModularEntry>(), new List<NetEntity>()));
         });
     }
 }
