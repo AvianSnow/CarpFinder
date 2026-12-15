@@ -223,3 +223,78 @@ public sealed class CFModularTest : GameTest
         });
     }
 }
+
+/// <summary>What a connected client draws for an item's pieces.</summary>
+[TestFixture]
+[TestOf(typeof(Content.Client.CF.Modular.CFClientModularSystem))]
+public sealed class CFModularClientTest : GameTest
+{
+    public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: modularPart
+  id: CFModularClientTestBracers
+  name: cf-modular-test-part
+  slot: Arms
+  group: CFModularClientTestVest
+  rsiPath: _CF/Clothing/OuterClothing/LeatherArmor/bracers.rsi
+  iconState: icon-vest
+
+- type: entity
+  parent: CFLeatherArmor
+  id: CFModularClientTestVest
+  components:
+  - type: CFModular
+    group: CFModularClientTestVest
+    bench: CFRecipeSewing
+    slots: [ Arms ]
+";
+
+    [Test]
+    public async Task InstalledPiecesAddIconLayers()
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2));
+        EntityUid vest = default;
+
+        await Server.WaitPost(() =>
+        {
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, mob);
+            vest = SEntMan.SpawnAttachedTo("CFModularClientTestVest", map.Local(1, 0));
+        });
+        await Pair.RunTicksSync(20);
+
+        await Server.WaitPost(() =>
+        {
+            var modular = SEntMan.System<CFModularSystem>();
+            Assert.That(modular.TrySet((vest, SEntMan.GetComponent<CFModularComponent>(vest)), "Arms", "CFModularClientTestBracers"));
+        });
+        await Pair.RunTicksSync(20);
+
+        await Client.WaitAssertion(() =>
+        {
+            var client = CEntMan.GetEntity(SEntMan.GetNetEntity(vest));
+            var sprite = CEntMan.GetComponent<Robust.Client.GameObjects.SpriteComponent>(client);
+            var sprites = CEntMan.System<Robust.Client.GameObjects.SpriteSystem>();
+            Assert.That(sprites.LayerMapTryGet((client, sprite), "cf-modular-icon-Arms-0", out _, false),
+                "The bracers' icon layer is on the vest.");
+        });
+
+        await Server.WaitPost(() =>
+        {
+            var modular = SEntMan.System<CFModularSystem>();
+            Assert.That(modular.TrySet((vest, SEntMan.GetComponent<CFModularComponent>(vest)), "Arms", null));
+        });
+        await Pair.RunTicksSync(20);
+
+        await Client.WaitAssertion(() =>
+        {
+            var client = CEntMan.GetEntity(SEntMan.GetNetEntity(vest));
+            var sprite = CEntMan.GetComponent<Robust.Client.GameObjects.SpriteComponent>(client);
+            var sprites = CEntMan.System<Robust.Client.GameObjects.SpriteSystem>();
+            Assert.That(sprites.LayerMapTryGet((client, sprite), "cf-modular-icon-Arms-0", out _, false), Is.False,
+                "Taking the bracers off takes the layer away.");
+        });
+    }
+}
