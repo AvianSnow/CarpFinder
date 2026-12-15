@@ -16,7 +16,7 @@
                         <BoxContainer Name="RecipeList" Access="Public" Orientation="Vertical" HorizontalExpand="True" />
                     </ScrollContainer>
                 </BoxContainer>
-                <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False">
+                <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
                     <BoxContainer Name="StationHolder" Orientation="Vertical" HorizontalExpand="True" />
                 </ScrollContainer>
                 <PanelContainer StyleClasses="CraftPanel" SetWidth="190" Margin="6 0 0 0">

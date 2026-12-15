@@ -19,6 +19,7 @@ public sealed class CFCraftSlot : PanelContainer
         StyleClasses.Add(CFStyleClass.CraftSlot);
         SetSize = new Vector2(SlotSize, SlotSize);
         ToolTip = title;
+        MouseFilter = MouseFilterMode.Stop;
         Modulate = missing ? Color.White.WithAlpha(0.35f) : Color.White;
 
         var view = new EntityPrototypeView { Scale = new Vector2(1.25f, 1.25f), HorizontalAlignment = HAlignment.Center, VerticalAlignment = VAlignment.Center };

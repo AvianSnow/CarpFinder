@@ -105,7 +105,8 @@ public sealed partial class CFWorkbenchWindow : DefaultWindow
 
         foreach (var doAfter in doAfters.DoAfters.Values)
         {
-            if (doAfter.Cancelled || doAfter.Completed || doAfter.Args.Event is not CFCraftDoAfterEvent)
+            if (doAfter.Cancelled || doAfter.Completed || doAfter.Args.Event is not CFCraftDoAfterEvent
+                || doAfter.Args.Target != _bench)
                 continue;
 
             var delay = (float) doAfter.Args.Delay.TotalSeconds;
@@ -283,7 +284,7 @@ public sealed partial class CFWorkbenchWindow : DefaultWindow
         Requirements.RemoveAllChildren();
         for (var i = 0; i < recipe.Requirements.Count; i++)
         {
-            var there = i < entry.Met.Count && entry.Met[i];
+            var there = entry.Met != null && i < entry.Met.Count && entry.Met[i];
             Requirements.AddChild(new Label
             {
                 Text = recipe.Requirements[i].Title(_prototypes),
@@ -297,7 +298,7 @@ public sealed partial class CFWorkbenchWindow : DefaultWindow
             BlockedLabel.Text = Loc.GetString(entry.Blocked);
 
         CraftButton.Disabled = !entry.HasMaterials || entry.Blocked != null;
-        Station.Show(_bench, recipe, entry.Met);
+        Station.Show(_bench, recipe, entry.Met ?? new List<bool>());
     }
 
     /// <summary>Shows the selected recipe again, as after the station changes.</summary>
