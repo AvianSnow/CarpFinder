@@ -217,7 +217,8 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
 
             // The quests the crew holds here: their item, quarry and objectives go in round the site's deepest point.
             if (planet is { } world && !TerminatingOrDeleted(world.Map))
-                _quests.PlaceQuests(adventure.ID, world.Map, world.Deepest, user);
+                _quests.PlaceQuests(adventure.ID, world.Map, world.Deepest, user,
+                    HasComp<CFPlanetBelowComponent>(world.Map) ? _below.QuestGround(world.Map) : null);
         }
 
         if (TerminatingOrDeleted(ent))

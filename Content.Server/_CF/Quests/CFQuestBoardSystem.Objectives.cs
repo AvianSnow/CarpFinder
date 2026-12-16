@@ -39,6 +39,9 @@ public sealed partial class CFQuestBoardSystem
     /// <summary>How many tiles apart a quest's things are put where there is room.</summary>
     private const int SpotSpacing = 4;
 
+    /// <summary>How far a filtered search goes when too few places are near.</summary>
+    private const int MaxFilteredSteps = 200;
+
     private static readonly Vector2i[] Steps = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
     /// <summary>
@@ -71,7 +74,8 @@ public sealed partial class CFQuestBoardSystem
     /// crate, a kill quest's quarry, and each objective. A quest whose things already stand in a world still there is
     /// left alone. Returns how many quests were placed.
     /// </summary>
-    public int PlaceQuests(ProtoId<CFAdventurePrototype> adventure, EntityUid map, EntityCoordinates deepest, EntityUid user)
+    public int PlaceQuests(ProtoId<CFAdventurePrototype> adventure, EntityUid map, EntityCoordinates deepest, EntityUid user,
+        Func<EntityUid, Vector2i, bool>? allowed = null)
     {
         var placed = 0;
         var taken = new HashSet<Vector2i>();
@@ -90,7 +94,7 @@ public sealed partial class CFQuestBoardSystem
                     continue;
 
                 Pad(entry, quest);
-                Place(boardUid, entry, quest, deepest, taken);
+                Place(boardUid, entry, quest, deepest, taken, allowed);
                 entry.PlacedOn = map;
                 placed++;
             }
@@ -100,7 +104,7 @@ public sealed partial class CFQuestBoardSystem
     }
 
     private void Place(EntityUid board, CFQuestEntry entry, CFQuestPrototype quest, EntityCoordinates centre,
-        HashSet<Vector2i> taken)
+        HashSet<Vector2i> taken, Func<EntityUid, Vector2i, bool>? allowed)
     {
         // What is still to be brought lies in a crate.
         var items = new List<EntProtoId>();
@@ -118,7 +122,7 @@ public sealed partial class CFQuestBoardSystem
 
         if (items.Count > 0)
         {
-            var crate = SpawnAtPosition(QuestCache, Spots(centre, 1, taken)[0]);
+            var crate = SpawnAtPosition(QuestCache, Spots(centre, 1, taken, allowed)[0]);
             foreach (var id in items)
             {
                 Stow(crate, SpawnAtPosition(id, Transform(crate).Coordinates));
@@ -133,7 +137,7 @@ public sealed partial class CFQuestBoardSystem
                 continue;
 
             var left = kill.Amount - entry.Slain[i];
-            foreach (var spot in Spots(centre, left, taken))
+            foreach (var spot in Spots(centre, left, taken, allowed))
             {
                 SpawnAtPosition(kill.Entities[0], spot);
             }
@@ -148,7 +152,7 @@ public sealed partial class CFQuestBoardSystem
             if ((objective.Escort || objective.Defense != null) && entry.Done[i] >= objective.Amount)
                 continue;
 
-            var spots = Spots(centre, objective.Amount, taken);
+            var spots = Spots(centre, objective.Amount, taken, allowed);
             for (var n = 0; n < spots.Count; n++)
             {
                 var target = SpawnAtPosition(objective.Target, spots[n]);
@@ -187,11 +191,21 @@ public sealed partial class CFQuestBoardSystem
     }
 
     /// <summary>
+    /// As the plain overload, and both a place and the way to it keep to tiles where <paramref name="allowed"/> says so
+    /// (the grid and tile).
+    /// </summary>
+    public List<EntityCoordinates> Spots(EntityCoordinates centre, int count, HashSet<Vector2i> taken,
+        Func<EntityUid, Vector2i, bool>? allowed)
+    {
+        return Spots(centre, count, taken, 1, MaxSpotSteps, allowed);
+    }
+
+    /// <summary>
     /// As <see cref="Spots(EntityCoordinates, int, HashSet{Vector2i})"/>, only between <paramref name="minSteps"/> and
     /// <paramref name="maxSteps"/> steps from the centre where there is such a place, and nearer where there is not.
     /// </summary>
     public List<EntityCoordinates> Spots(EntityCoordinates centre, int count, HashSet<Vector2i> taken, int minSteps,
-        int maxSteps)
+        int maxSteps, Func<EntityUid, Vector2i, bool>? allowed = null)
     {
         var spots = new List<EntityCoordinates>();
         if (count <= 0)
@@ -208,29 +222,50 @@ public sealed partial class CFQuestBoardSystem
         }
 
         var start = _maps.CoordinatesToTile(gridUid, grid, centre);
-        var distance = new Dictionary<Vector2i, int> { [start] = 0 };
-        var open = new Queue<Vector2i>();
-        open.Enqueue(start);
+        var distance = new Dictionary<Vector2i, int>();
         var free = new List<Vector2i>();
         var near = new List<Vector2i>();
-        while (open.TryDequeue(out var tile))
+
+        // With a filter, too few places within reach are looked for further out before any is stacked on the centre.
+        var limits = allowed != null && maxSteps < MaxFilteredSteps ? new[] { maxSteps, MaxFilteredSteps } : new[] { maxSteps };
+        foreach (var limit in limits)
         {
-            var steps = distance[tile];
-            if (tile != start && !taken.Contains(tile) && Free(gridUid, grid, tile))
-                (steps >= minSteps ? free : near).Add(tile);
-
-            if (steps >= maxSteps)
-                continue;
-
-            foreach (var step in Steps)
+            distance.Clear();
+            free.Clear();
+            near.Clear();
+            distance[start] = 0;
+            var open = new Queue<Vector2i>();
+            open.Enqueue(start);
+            while (open.TryDequeue(out var tile))
             {
-                var next = tile + step;
-                if (distance.ContainsKey(next) || !Walkable(gridUid, grid, next))
+                var steps = distance[tile];
+                if (tile != start && !taken.Contains(tile) && Free(gridUid, grid, tile) &&
+                    (allowed == null || allowed(gridUid, tile)))
+                {
+                    (steps >= minSteps ? free : near).Add(tile);
+                }
+
+                if (steps >= limit)
                     continue;
 
-                distance[next] = steps + 1;
-                open.Enqueue(next);
+                foreach (var step in Steps)
+                {
+                    var next = tile + step;
+                    if (distance.ContainsKey(next) || !Walkable(gridUid, grid, next))
+                        continue;
+
+                    // The way there stays on ground that is allowed too: a tile the terrain will raise a hill or a tree
+                    // on is no way through, and a spot behind it could not be reached.
+                    if (allowed != null && !allowed(gridUid, next))
+                        continue;
+
+                    distance[next] = steps + 1;
+                    open.Enqueue(next);
+                }
             }
+
+            if (free.Count + near.Count >= count)
+                break;
         }
 
         _random.Shuffle(free);
@@ -272,6 +307,9 @@ public sealed partial class CFQuestBoardSystem
             taken.Add(tile);
             spots.Add(_maps.GridTileToLocal(gridUid, grid, tile));
         }
+
+        if (spots.Count < count && allowed != null)
+            Log.Warning($"Quest spots: only {spots.Count} of {count} places found on allowed ground, the rest stand on {centre}.");
 
         while (spots.Count < count)
         {

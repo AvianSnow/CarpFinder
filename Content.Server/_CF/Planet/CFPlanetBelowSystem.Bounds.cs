@@ -32,6 +32,53 @@ public sealed partial class CFPlanetBelowSystem
         }
     }
 
+    /// <summary>
+    /// Where a quest's things may stand in the world on <paramref name="top"/>: on the surface, a tile the terrain
+    /// leaves alone (in the site's kept ground), inside the bounds and clear of the edge band and the 4 tiles beside it.
+    /// Any other grid has no such rule.
+    /// </summary>
+    public Func<EntityUid, Vector2i, bool> QuestGround(EntityUid top)
+    {
+        if (!TryComp(top, out CFPlanetBelowComponent? comp) || comp.SurfaceMap is not { } surface)
+            return (_, _) => true;
+
+        return (grid, tile) =>
+        {
+            if (grid != surface)
+                return true;
+
+            if (!InBounds(comp, tile))
+                return false;
+
+            var kept = comp.KeepTiles.Contains(tile);
+            if (!kept)
+            {
+                foreach (var box in comp.Keep)
+                {
+                    if (CFPlanetRules.InBox(box, tile))
+                    {
+                        kept = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!kept)
+                return false;
+
+            if (comp.Bounds is { } bounds)
+            {
+                foreach (var strip in CFPlanetRules.EdgeBand(bounds, comp.EdgeThickness))
+                {
+                    if (CFPlanetRules.InBox(Grown(strip, 4), tile))
+                        return false;
+                }
+            }
+
+            return true;
+        };
+    }
+
     /// <summary>Whether a tile is inside the bounds. Always, when the world has none.</summary>
     public bool InBounds(CFPlanetBelowComponent comp, Vector2i tile)
     {

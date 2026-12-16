@@ -112,8 +112,9 @@
   description: A carved stone with a hollow at its foot, where folk leave what they bring for the one who lives out here.
   components:
   - type: Sprite
-    sprite: _CF/Structures/Decoration/stone_head_low.rsi
-    state: statue_head_l
+    sprite: _CF/Structures/Decoration/waystone.rsi
+    state: waystone
+    offset: 0,0.5
 
 - type: entity
   parent: CFQuestObjectiveBase
