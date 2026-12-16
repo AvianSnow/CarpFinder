@@ -116,6 +116,19 @@ public sealed partial class CFPlanetBelowComponent : Component
     [DataField]
     public EntProtoId DescentRail = "CFStairOutline";
 
+    /// <summary>The hall's pitched roof on the level above the ground, as a village house has.</summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition> HallRoofTile = "CFRoofRed";
+
+    [DataField]
+    public EntProtoId HallRoofRamp = "CFZLevelStairsRoofRed";
+
+    [DataField]
+    public EntProtoId HallRoofRampCorner = "CFZLevelStairsRoofRedCorner";
+
+    [DataField]
+    public EntProtoId HallRoofRampInner = "CFZLevelStairsRoofRedCornerInner";
+
     [DataField]
     public EntProtoId HallWall = "CFWallStonebrick";
 
@@ -294,4 +307,7 @@ public sealed class CFPlanetDescentBuilt
     public CFDescentStair Entry;
     public List<CFDescentStair> Stairs = new();
     public List<EntityUid> Floors = new();
+
+    /// <summary>The building on the surface over the way down.</summary>
+    public CFDescentHallPlan? Hall;
 }

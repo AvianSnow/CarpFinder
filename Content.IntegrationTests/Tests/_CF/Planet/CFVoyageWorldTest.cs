@@ -128,6 +128,47 @@ public sealed class CFVoyageWorldTest : GameTest
         });
     }
 
+    /// <summary>
+    /// The hall over a crypt's stairs has a pitched roof on the level above the ground: red roof tiles over its floor and
+    /// walls, a slope on every rim tile, and the opening down left alone.
+    /// </summary>
+    [Test]
+    public async Task ACryptHallHasAPitchedRoof()
+    {
+        var (_, world) = await Voyage(Barrow, 7);
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var hall = world.Comp.Descents[0].Hall!;
+            var roof = world.Comp.LevelGrids[0];
+            var roofGrid = SEntMan.GetComponent<MapGridComponent>(roof);
+            foreach (var tile in hall.Floor.Concat(hall.Walls))
+            {
+                Assert.That(maps.GetTileRef(roof, roofGrid, tile).Tile.IsEmpty, Is.False, $"Roof over {tile}.");
+            }
+
+            var slopes = 0;
+            foreach (var tile in hall.Walls)
+            {
+                slopes += Anchored((roof, roofGrid), tile).Count(id => id.StartsWith("CFZLevelStairsRoofRed"));
+            }
+
+            Assert.That(slopes, Is.GreaterThan(0), "Slopes stand round the ridge.");
+            foreach (var tile in hall.Walls)
+            {
+                Assert.That(Anchored((roof, roofGrid), tile).Any(id => id.StartsWith("CFZLevelStairsRoofRed")),
+                    $"A slope on the rim tile {tile}.");
+            }
+
+            var surface = world.Comp.SurfaceMap!.Value;
+            var surfaceGrid = SEntMan.GetComponent<MapGridComponent>(surface);
+            foreach (var tile in world.Comp.Descents[0].Entry.Opening)
+            {
+                Assert.That(maps.GetTileRef(surface, surfaceGrid, tile).Tile.IsEmpty, "The opening down stays open.");
+            }
+        });
+    }
+
     [Test]
     public async Task GoblinCellarsIsAFarmsteadInThreeLayers()
     {

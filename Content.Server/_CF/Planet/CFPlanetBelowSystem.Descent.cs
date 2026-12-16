@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.CF.Adventure;
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Planet;
 using Content.Shared.Maps;
 using Robust.Shared.Map;
@@ -126,7 +127,10 @@ public sealed partial class CFPlanetBelowSystem
         // The way down stays open: the ground's tiles are never laid over it.
         var plan = CFPlanetDescent.Hall(entry, hall);
         comp.Holes.UnionWith(entry.Opening);
+        record.Hall = plan;
         SetHall(comp, (surfaceMap, surfaceGrid), hall, plan, entry);
+        if (hall != CFDescentHall.CaveMouth && GridAt(comp, (surfaceMap, surfaceGrid), 1) is { } roofGrid)
+            SetHallRoof(comp, roofGrid, plan);
 
         var deepest = built[kept - 1];
         return new CFDescentResult(entry, plan, deepest.Grid, deepest.Deepest, kept);
@@ -191,6 +195,45 @@ public sealed partial class CFPlanetBelowSystem
         foreach (var uid in doomed)
         {
             Del(uid);
+        }
+    }
+
+    /// <summary>
+    /// Roofs the hall on the grid of the level above the ground: red roof tiles over its floor, walls and door, and a
+    /// slope on each rim tile climbing in to a flat ridge, as a village house's roof is laid. The level grid is made
+    /// with the world, so it is there whenever this region is built.
+    /// </summary>
+    private void SetHallRoof(CFPlanetBelowComponent comp, Entity<MapGridComponent> roof, CFDescentHallPlan hall)
+    {
+        var footprint = new HashSet<Vector2i>(hall.Floor.Concat(hall.Walls)) { hall.Door };
+        var box = hall.Bounds;
+        var ridge = new Box2i(box.Left + 1, box.Bottom + 1, box.Right - 1, box.Top - 1);
+
+        bool InRidge(Vector2i t) => t.X >= ridge.Left && t.X < ridge.Right && t.Y >= ridge.Bottom && t.Y < ridge.Top;
+
+        var tile = new Tile(_tiles[comp.HallRoofTile].TileId);
+        foreach (var index in footprint)
+        {
+            Clear(roof, index);
+        }
+
+        _maps.SetTiles(roof, roof.Comp, footprint.Select(index => (index, tile)).ToList());
+
+        var rim = footprint.Where(t => !InRidge(t)).ToList();
+        foreach (var piece in CFCliffRim.Pieces(InRidge, rim))
+        {
+            var id = piece.Piece switch
+            {
+                CFCliffPiece.Straight => comp.HallRoofRamp,
+                CFCliffPiece.OuterCorner => comp.HallRoofRampCorner,
+                _ => comp.HallRoofRampInner,
+            };
+
+            var on = CFCliffRim.DrawnOn(piece);
+            if (!footprint.Contains(on))
+                continue;
+
+            Place(id, roof, on, false, new Angle(CFHouseShaper.RampTurns(piece) * Math.PI / 2));
         }
     }
 

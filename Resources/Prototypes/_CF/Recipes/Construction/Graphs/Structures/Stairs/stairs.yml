@@ -30,6 +30,110 @@
               amount: 2
               doAfter: 2
 
+    # Roof frames
+
+    - node: CFZLevelRoofFrame
+      entity: CFZLevelRoofFrame
+      edges:
+        - to: start
+          completed:
+            - !type:SpawnPrototype
+              prototype: CFWoodenPlanks1
+              amount: 2
+            - !type:DeleteEntity {}
+          steps:
+            - tool: Prying
+              doAfter: 2
+        - to: CFZLevelStairsRoofRed
+          steps:
+            - material: CFFloorTileRoofRed
+              amount: 2
+              doAfter: 1.5
+            - tool: CFHammering
+              doAfter: 1
+        - to: CFZLevelStairsRoofGreen
+          steps:
+            - material: CFFloorTileRoofGreen
+              amount: 2
+              doAfter: 1.5
+            - tool: CFHammering
+              doAfter: 1
+        - to: CFZLevelStairsRoofBlue
+          steps:
+            - material: CFFloorTileRoofBlue
+              amount: 2
+              doAfter: 1.5
+            - tool: CFHammering
+              doAfter: 1
+
+    - node: CFZLevelRoofFrameCorner
+      entity: CFZLevelRoofFrameCorner
+      edges:
+        - to: start
+          completed:
+            - !type:SpawnPrototype
+              prototype: CFWoodenPlanks1
+              amount: 2
+            - !type:DeleteEntity {}
+          steps:
+            - tool: Prying
+              doAfter: 2
+        - to: CFZLevelStairsRoofRedCorner
+          steps:
+            - material: CFFloorTileRoofRed
+              amount: 2
+              doAfter: 1.5
+            - tool: CFHammering
+              doAfter: 1
+        - to: CFZLevelStairsRoofGreenCorner
+          steps:
+            - material: CFFloorTileRoofGreen
+              amount: 2
+              doAfter: 1.5
+            - tool: CFHammering
+              doAfter: 1
+        - to: CFZLevelStairsRoofBlueCorner
+          steps:
+            - material: CFFloorTileRoofBlue
+              amount: 2
+              doAfter: 1.5
+            - tool: CFHammering
+              doAfter: 1
+
+    - node: CFZLevelRoofFrameCornerInner
+      entity: CFZLevelRoofFrameCornerInner
+      edges:
+        - to: start
+          completed:
+            - !type:SpawnPrototype
+              prototype: CFWoodenPlanks1
+              amount: 2
+            - !type:DeleteEntity {}
+          steps:
+            - tool: Prying
+              doAfter: 2
+        - to: CFZLevelStairsRoofRedCornerInner
+          steps:
+            - material: CFFloorTileRoofRed
+              amount: 2
+              doAfter: 1.5
+            - tool: CFHammering
+              doAfter: 1
+        - to: CFZLevelStairsRoofGreenCornerInner
+          steps:
+            - material: CFFloorTileRoofGreen
+              amount: 2
+              doAfter: 1.5
+            - tool: CFHammering
+              doAfter: 1
+        - to: CFZLevelStairsRoofBlueCornerInner
+          steps:
+            - material: CFFloorTileRoofBlue
+              amount: 2
+              doAfter: 1.5
+            - tool: CFHammering
+              doAfter: 1
+
     # Frames
 
     - node: CFZLevelStairsFrame

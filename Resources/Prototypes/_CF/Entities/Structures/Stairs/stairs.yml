@@ -228,6 +228,87 @@
     graph: CFZLevelStairs
     node: CFZLevelStairsFrameCornerInner
 
+# Roof frames: what a roof slope breaks into. Unlike a staircase frame, this one opens a hole when it goes.
+
+- type: entity
+  parent: CFZLevelStairsFrame
+  id: CFZLevelRoofFrame
+  name: roof frame
+  description: What is left of a roof slope. When the frame gives way, the roof opens onto the room below.
+  components:
+  - type: Construction
+    graph: CFZLevelStairs
+    node: CFZLevelRoofFrame
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 20
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFWoodenPlanks1:
+            min: 1
+            max: 2
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:CFOpenHoleBehavior {}
+
+- type: entity
+  parent: CFZLevelStairsFrameCorner
+  id: CFZLevelRoofFrameCorner
+  name: roof frame
+  description: What is left of a roof slope. When the frame gives way, the roof opens onto the room below.
+  suffix: Corner
+  components:
+  - type: Construction
+    graph: CFZLevelStairs
+    node: CFZLevelRoofFrameCorner
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 20
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFWoodenPlanks1:
+            min: 1
+            max: 2
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:CFOpenHoleBehavior
+        behind: false
+
+- type: entity
+  parent: CFZLevelStairsFrameCornerInner
+  id: CFZLevelRoofFrameCornerInner
+  name: roof frame
+  description: What is left of a roof slope. When the frame gives way, the roof opens onto the room below.
+  suffix: Inner Corner
+  components:
+  - type: Construction
+    graph: CFZLevelStairs
+    node: CFZLevelRoofFrameCornerInner
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 20
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFWoodenPlanks1:
+            min: 1
+            max: 2
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:CFOpenHoleBehavior
+        behind: false
+
 # Wooden stairs
 
 - type: entity

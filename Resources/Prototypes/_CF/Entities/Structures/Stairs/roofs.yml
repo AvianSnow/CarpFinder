@@ -16,6 +16,17 @@
     damageModifierSet: CFRock
   - type: Injurable
     damageContainer: StructuralInorganic
+
+- type: entity
+  parent:
+  - CFZLevelStairsBase
+  - CFZLevelStairsRoofRedBase
+  id: CFZLevelStairsRoofRed
+  name: red roof
+  components:
+  - type: Construction
+    graph: CFZLevelStairs
+    node: CFZLevelStairsRoofRed
   - type: Destructible
     thresholds:
     - trigger:
@@ -31,20 +42,9 @@
         spawn:
           CFFloorTileRoofRed:
             min: 1
-            max: 2
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-
-- type: entity
-  parent:
-  - CFZLevelStairsBase
-  - CFZLevelStairsRoofRedBase
-  id: CFZLevelStairsRoofRed
-  name: red roof
-  components:
-  - type: Construction
-    graph: CFZLevelStairs
-    node: CFZLevelStairsRoofRed
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: CFZLevelRoofFrame
 
 - type: entity
   parent:
@@ -57,6 +57,24 @@
   - type: Construction
     graph: CFZLevelStairs
     node: CFZLevelStairsRoofRedCorner
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+          params:
+            volume: -6
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFFloorTileRoofRed:
+            min: 1
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: CFZLevelRoofFrameCorner
 
 - type: entity
   parent:
@@ -69,6 +87,24 @@
   - type: Construction
     graph: CFZLevelStairs
     node: CFZLevelStairsRoofRedCornerInner
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+          params:
+            volume: -6
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFFloorTileRoofRed:
+            min: 1
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: CFZLevelRoofFrameCornerInner
 
 # Green
 
@@ -84,6 +120,17 @@
     damageModifierSet: CFRock
   - type: Injurable
     damageContainer: StructuralInorganic
+
+- type: entity
+  parent:
+  - CFZLevelStairsBase
+  - CFZLevelStairsRoofGreenBase
+  id: CFZLevelStairsRoofGreen
+  name: green roof
+  components:
+  - type: Construction
+    graph: CFZLevelStairs
+    node: CFZLevelStairsRoofGreen
   - type: Destructible
     thresholds:
     - trigger:
@@ -99,20 +146,9 @@
         spawn:
           CFFloorTileRoofGreen:
             min: 1
-            max: 2
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-
-- type: entity
-  parent:
-  - CFZLevelStairsBase
-  - CFZLevelStairsRoofGreenBase
-  id: CFZLevelStairsRoofGreen
-  name: green roof
-  components:
-  - type: Construction
-    graph: CFZLevelStairs
-    node: CFZLevelStairsRoofGreen
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: CFZLevelRoofFrame
 
 - type: entity
   parent:
@@ -125,6 +161,24 @@
   - type: Construction
     graph: CFZLevelStairs
     node: CFZLevelStairsRoofGreenCorner
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+          params:
+            volume: -6
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFFloorTileRoofGreen:
+            min: 1
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: CFZLevelRoofFrameCorner
 
 - type: entity
   parent:
@@ -137,6 +191,24 @@
   - type: Construction
     graph: CFZLevelStairs
     node: CFZLevelStairsRoofGreenCornerInner
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+          params:
+            volume: -6
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFFloorTileRoofGreen:
+            min: 1
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: CFZLevelRoofFrameCornerInner
 
 # Blue
 
@@ -152,6 +224,17 @@
     damageModifierSet: CFRock
   - type: Injurable
     damageContainer: StructuralInorganic
+
+- type: entity
+  parent:
+  - CFZLevelStairsBase
+  - CFZLevelStairsRoofBlueBase
+  id: CFZLevelStairsRoofBlue
+  name: blue roof
+  components:
+  - type: Construction
+    graph: CFZLevelStairs
+    node: CFZLevelStairsRoofBlue
   - type: Destructible
     thresholds:
     - trigger:
@@ -167,20 +250,9 @@
         spawn:
           CFFloorTileRoofBlue:
             min: 1
-            max: 2
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-
-- type: entity
-  parent:
-  - CFZLevelStairsBase
-  - CFZLevelStairsRoofBlueBase
-  id: CFZLevelStairsRoofBlue
-  name: blue roof
-  components:
-  - type: Construction
-    graph: CFZLevelStairs
-    node: CFZLevelStairsRoofBlue
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: CFZLevelRoofFrame
 
 - type: entity
   parent:
@@ -193,6 +265,24 @@
   - type: Construction
     graph: CFZLevelStairs
     node: CFZLevelStairsRoofBlueCorner
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+          params:
+            volume: -6
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFFloorTileRoofBlue:
+            min: 1
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: CFZLevelRoofFrameCorner
 
 - type: entity
   parent:
@@ -205,3 +295,21 @@
   - type: Construction
     graph: CFZLevelStairs
     node: CFZLevelStairsRoofBlueCornerInner
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+          params:
+            volume: -6
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CFFloorTileRoofBlue:
+            min: 1
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: CFZLevelRoofFrameCornerInner
