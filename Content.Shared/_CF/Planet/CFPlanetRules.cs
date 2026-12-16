@@ -86,6 +86,68 @@ public static class CFPlanetRules
         }
     }
 
+    /// <summary>The union of the landing and the areas, grown by <paramref name="margin"/> tiles on every side.</summary>
+    public static Box2i VoyageBounds(Box2i landing, IEnumerable<Box2i> areas, int margin)
+    {
+        var left = landing.Left;
+        var bottom = landing.Bottom;
+        var right = landing.Right;
+        var top = landing.Top;
+        foreach (var area in areas)
+        {
+            left = Math.Min(left, area.Left);
+            bottom = Math.Min(bottom, area.Bottom);
+            right = Math.Max(right, area.Right);
+            top = Math.Max(top, area.Top);
+        }
+
+        return new Box2i(left - margin, bottom - margin, right + margin, top + margin);
+    }
+
+    /// <summary>Four strips inside the rim that together cover every tile within <paramref name="thickness"/> of the box's edge, with no overlap.</summary>
+    public static List<Box2i> EdgeBand(Box2i bounds, int thickness)
+    {
+        var strips = new List<Box2i>();
+        var left = bounds.Left;
+        var bottom = bounds.Bottom;
+        var right = bounds.Right;
+        var top = bounds.Top;
+        var width = right - left;
+        var height = top - bottom;
+
+        // Bottom strip, full width. A box smaller than the band is covered by it alone.
+        var bottomHeight = Math.Clamp(thickness, 0, height);
+        if (bottomHeight > 0)
+            strips.Add(new Box2i(left, bottom, right, bottom + bottomHeight));
+
+        // Top strip, full width, never overlapping the bottom one.
+        var topBottom = Math.Max(top - thickness, bottom + bottomHeight);
+        if (topBottom < top)
+            strips.Add(new Box2i(left, topBottom, right, top));
+
+        // Side strips between the two, as wide as the band and never overlapping each other.
+        var midBottom = bottom + bottomHeight;
+        var midTop = topBottom;
+        if (midTop <= midBottom)
+            return strips;
+
+        var leftWidth = Math.Clamp(thickness, 0, width);
+        if (leftWidth > 0)
+            strips.Add(new Box2i(left, midBottom, left + leftWidth, midTop));
+
+        var rightLeft = Math.Max(right - thickness, left + leftWidth);
+        if (rightLeft < right)
+            strips.Add(new Box2i(rightLeft, midBottom, right, midTop));
+
+        return strips;
+    }
+
+    /// <summary>Whether two boxes of tiles share a tile.</summary>
+    public static bool Meets(Box2i a, Box2i b)
+    {
+        return a.Left < b.Right && b.Left < a.Right && a.Bottom < b.Top && b.Bottom < a.Top;
+    }
+
     private static int FloorDiv(int value, int size)
     {
         return value >= 0 ? value / size : -((-value + size - 1) / size);

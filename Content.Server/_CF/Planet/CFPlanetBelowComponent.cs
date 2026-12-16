@@ -159,6 +159,26 @@ public sealed partial class CFPlanetBelowComponent : Component
     [ViewVariables]
     public HashSet<Vector2i> KeepTiles = new();
 
+    /// <summary>Milliseconds of building a tick may spend, though never less than one step.</summary>
+    [DataField]
+    public float BuildBudgetMs = 4f;
+
+    /// <summary>The tiles of a voyage's world: nothing is laid, queued or built outside. Null on the castle's planet.</summary>
+    [ViewVariables]
+    public Box2i? Bounds;
+
+    /// <summary>Tiles the bounds are grown by round the landing and the site.</summary>
+    [DataField]
+    public int BoundMargin = 32;
+
+    /// <summary>The thickness of the unbreakable band along the bounds' rim.</summary>
+    [DataField]
+    public int EdgeThickness = 3;
+
+    /// <summary>What the band is made of, on every level.</summary>
+    [DataField]
+    public EntProtoId EdgeWall = "CFWallDirtIndestructible";
+
     /// <summary>The round's seed.</summary>
     [ViewVariables]
     public int Seed;

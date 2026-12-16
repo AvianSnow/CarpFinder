@@ -120,6 +120,34 @@ public sealed class CFAirshipLandingTest : GameTest
     }
 
     [Test]
+    public async Task TheShipWillNotSinkOutsideTheWorld()
+    {
+        await QuickJumps();
+        var (navigator, airship) = await LoadAirship();
+
+        await Server.WaitPost(() =>
+        {
+            var message = new CFAirshipNavigatorPickMessage("Wolfwood") { Actor = navigator };
+            SEntMan.EventBus.RaiseLocalEvent(navigator, message);
+        });
+        await TickUntil(() => SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator).Voyage == CFVoyage.Landed, 600);
+
+        var helm = SEntMan.System<CFAirshipHelmSystem>();
+        await Server.WaitAssertion(() =>
+        {
+            var top = SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator).Planet!.Value;
+            var bounds = SEntMan.GetComponent<CFPlanetBelowComponent>(top).Bounds!.Value;
+            var xform = SEntMan.System<SharedTransformSystem>();
+
+            Assert.That(helm.ClimbRefusal(Grid(airship), top, -1), Is.Not.EqualTo(CFAirshipHelmSystem.OutsideWorld),
+                "Over the landing the ship may sink.");
+
+            xform.SetWorldPosition(airship, new Vector2(bounds.Right + 50, (bounds.Bottom + bounds.Top) / 2f));
+            Assert.That(helm.ClimbRefusal(Grid(airship), top, -1), Is.EqualTo("cf-airship-outside-world"));
+        });
+    }
+
+    [Test]
     public async Task LandingIsRefusedOverAHoleAWallOrAWayDown()
     {
         var (navigator, airship) = await LoadAirship();

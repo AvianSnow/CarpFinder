@@ -116,6 +116,7 @@ cf-helm-speed-cruise-tooltip = Ordinary flying.
 cf-helm-speed-full-tooltip = As fast as the airship can go.
 cf-airship-level-none-up = Can't go up.
 cf-airship-level-none-down = Can't go down.
+cf-airship-outside-world = Nothing below but cloud.
 cf-airship-level-docked = Undock first.
 cf-airship-level-blocked-up = Something is in the way above.
 cf-airship-level-blocked-down = Something is in the way below.

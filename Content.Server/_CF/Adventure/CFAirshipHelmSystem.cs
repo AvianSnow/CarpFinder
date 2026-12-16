@@ -28,6 +28,7 @@ namespace Content.Server.CF.Adventure;
 public sealed partial class CFAirshipHelmSystem : EntitySystem
 {
     public const string NoneUp = "cf-airship-level-none-up";
+    public const string OutsideWorld = "cf-airship-outside-world";
     public const string NoneDown = "cf-airship-level-none-down";
     public const string Docked = "cf-airship-level-docked";
     public const string BlockedUp = "cf-airship-level-blocked-up";
@@ -53,6 +54,7 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     [Dependency] private CFZLevelsSystem _levels = default!;
     [Dependency] private ShuttleSystem _shuttles = default!;
     [Dependency] private CFPlanetSystem _planets = default!;
+    [Dependency] private CFPlanetBelowSystem _below = default!;
 
     public override void Initialize()
     {
@@ -308,6 +310,11 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     public string? ClimbRefusal(Entity<MapGridComponent> ship, EntityUid map, int offset)
     {
         var step = Math.Sign(offset);
+
+        // A voyage world is only laid inside its bounds: past them there is nothing to sink onto.
+        if (step < 0 && IsOutsideWorld(ship, map))
+            return OutsideWorld;
+
         for (var at = step; at != offset + step; at += step)
         {
             if (!_levels.TryMapOffset(map, at, out var level))
@@ -321,6 +328,22 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         }
 
         return null;
+    }
+
+    /// <summary>Whether any corner of the hull's world box lies outside the bounds of the voyage world on <paramref name="map"/>.</summary>
+    private bool IsOutsideWorld(Entity<MapGridComponent> ship, EntityUid map)
+    {
+        if (!TryComp(map, out CFPlanetBelowComponent? world) || world.Bounds == null)
+            return false;
+
+        var box = _transform.GetWorldMatrix(ship).TransformBox(ship.Comp.LocalAABB);
+        foreach (var corner in new[] { box.BottomLeft, box.BottomRight, box.TopLeft, box.TopRight })
+        {
+            if (!_below.InBounds(world, new Vector2i((int) MathF.Floor(corner.X), (int) MathF.Floor(corner.Y))))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>

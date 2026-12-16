@@ -291,7 +291,9 @@ public sealed class CFVoyageWorldTest : GameTest
             }
 
             Assert.That(tiles, Is.Not.Empty);
-            var bare = tiles.Where(t => !world.Comp.Holes.Contains(t) && maps.GetTileRef(surface, grid, t).Tile.IsEmpty).ToList();
+            // The edge band's keep reaches regions nobody has come near yet, which are not laid.
+            var bare = tiles.Where(t => !world.Comp.Holes.Contains(t) &&
+                world.Comp.Started.Contains(CFPlanetRules.RegionOf(t - world.Comp.Centre, world.Comp.RegionSize)) && maps.GetTileRef(surface, grid, t).Tile.IsEmpty).ToList();
             Assert.That(bare, Is.Empty, $"{id}: every tile the site keeps has ground under it.");
         });
     }

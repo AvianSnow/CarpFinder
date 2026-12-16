@@ -237,10 +237,38 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         var local = world - comp.Centre;
         foreach (var region in CFPlanetRules.RegionsNear(local, comp.RegionSize, comp.LoadMargin))
         {
+            if (comp.Bounds is { } bounds && !CFPlanetRules.Meets(BoxOf(comp, region), bounds))
+                continue;
+
             if (!comp.Started.Add(region))
                 continue;
 
             comp.Queue.Add(Plan(comp, region));
+        }
+    }
+
+    /// <summary>Queues every region whose box meets the bounds. Without bounds, the regions round the origin.</summary>
+    public void QueueWorld(Entity<CFPlanetBelowComponent> ent)
+    {
+        var comp = ent.Comp;
+        if (comp.Bounds is not { } bounds)
+        {
+            Queue(ent, Vector2.Zero);
+            return;
+        }
+
+        var low = CFPlanetRules.RegionOf(bounds.BottomLeft - comp.Centre, comp.RegionSize);
+        var high = CFPlanetRules.RegionOf(bounds.TopRight - comp.Centre, comp.RegionSize);
+        for (var x = low.X; x <= high.X; x++)
+        {
+            for (var y = low.Y; y <= high.Y; y++)
+            {
+                var region = new Vector2i(x, y);
+                if (!CFPlanetRules.Meets(BoxOf(comp, region), bounds) || !comp.Started.Add(region))
+                    continue;
+
+                comp.Queue.Add(Plan(comp, region));
+            }
         }
     }
 
@@ -332,8 +360,17 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
                 ScanPlayers((uid, comp));
             }
 
-            if (comp.Queue.Count > 0)
-                Work((uid, comp), (surface, grid));
+            // At least one step a tick, then more until the budget is spent or Work only had to wait.
+            if (comp.Queue.Count == 0)
+                continue;
+
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            do
+            {
+                if (!Work((uid, comp), (surface, grid)) || comp.Queue.Count == 0)
+                    break;
+            }
+            while (watch.Elapsed.TotalMilliseconds < comp.BuildBudgetMs);
         }
     }
 
@@ -354,7 +391,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
     }
 
     /// <summary>The next step of the first region in the queue: its site, then one chunk of its ground.</summary>
-    private void Work(Entity<CFPlanetBelowComponent> ent, Entity<MapGridComponent> surface)
+    private bool Work(Entity<CFPlanetBelowComponent> ent, Entity<MapGridComponent> surface)
     {
         var (uid, comp) = ent;
         var job = comp.Queue[0];
@@ -373,7 +410,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         if (job.Building is { } building)
         {
             if (!building.IsCompleted)
-                return;
+                return false;
 
             job.Building = null;
             job.Site = null;
@@ -398,29 +435,45 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
                 Log.Warning($"A site in region {job.Region} of the planet below came out too small, so it has none.");
             }
 
-            return;
+            return true;
         }
 
         if (job.Plan == null)
         {
             job.Terrain = new CFPlanetTerrain(comp.Seed, comp.Terrain, job.Keep, comp.LevelGrids.Count, comp.KeepTiles);
             job.Plan = job.Terrain.Plan(box);
-            return;
+            return true;
         }
 
         var perSide = comp.RegionSize / ChunkSize;
         var chunk = job.NextChunk++;
         var origin = box.BottomLeft + new Vector2i(chunk % perSide, chunk / perSide) * ChunkSize;
         var chunkBox = new Box2i(origin, origin + new Vector2i(ChunkSize, ChunkSize));
+        if (comp.Bounds is { } bounds)
+        {
+            chunkBox = new Box2i(Math.Max(chunkBox.Left, bounds.Left), Math.Max(chunkBox.Bottom, bounds.Bottom),
+                Math.Min(chunkBox.Right, bounds.Right), Math.Min(chunkBox.Top, bounds.Top));
+            if (chunkBox.Right <= chunkBox.Left || chunkBox.Top <= chunkBox.Bottom)
+            {
+                if (job.NextChunk >= perSide * perSide)
+                    comp.Queue.RemoveAt(0);
+
+                return true;
+            }
+        }
+
         var laid = LayTiles(comp, surface, chunkBox);
         if (comp.Unsown.Count > 0)
             Sow(comp, surface, chunkBox, laid);
 
         Raise(comp, surface, job.Terrain!, job.Plan, chunkBox);
+        RaiseEdge(comp, surface, chunkBox);
         Grow(comp, surface, laid, tile => job.Plan.Reserved.Contains(tile) || Kept(job.Keep, tile) || comp.KeepTiles.Contains(tile));
 
         if (job.NextChunk >= perSide * perSide)
             comp.Queue.RemoveAt(0);
+
+        return true;
     }
 
     /// <summary>Adds to <paramref name="laid"/> the ground in the box that was laid early and not yet grown.</summary>

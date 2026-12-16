@@ -37,7 +37,7 @@ public sealed partial class CFPlanetBelowSystem
     /// Builds <paramref name="adventure"/>'s world on new maps, the top one the airship's destination. Returns null, with
     /// every map deleted, when its site came out too small.
     /// </summary>
-    public async Task<CFPlanet?> BuildVoyage(CFAdventurePrototype adventure, CFPlanetSitePrototype planet, int partySize, int seed)
+    public async Task<CFPlanet?> BuildVoyage(CFAdventurePrototype adventure, CFPlanetSitePrototype planet, int partySize, int seed, bool queue = true)
     {
         var world = adventure.World ?? new CFVoyageWorld();
         var top = _maps.CreateMap(out _);
@@ -73,6 +73,7 @@ public sealed partial class CFPlanetBelowSystem
         }
 
         var surface = new Entity<MapGridComponent>(surfaceMap, surfaceGrid);
+        IEnumerable<Box2i> areas;
         var random = new System.Random(seed);
         var angle = random.NextDouble() * Math.Tau;
         var middle = (new Vector2((float) Math.Cos(angle), (float) Math.Sin(angle)) * planet.SiteDistance).Floored();
@@ -105,6 +106,7 @@ public sealed partial class CFPlanetBelowSystem
             entrance = descent.Hall.Door + descent.Entry.Climb;
             var deepestGrid = Comp<MapGridComponent>(descent.DeepestGrid);
             deepest = _maps.GridTileToLocal(descent.DeepestGrid, deepestGrid, descent.Deepest);
+            areas = new List<Box2i> { descent.Hall.Bounds };
         }
         else
         {
@@ -133,6 +135,7 @@ public sealed partial class CFPlanetBelowSystem
                 }
             }
 
+            areas = built.Areas ?? new List<Box2i> { built.Bounds };
             entrance = built.Entrance;
             deepest = _maps.GridTileToLocal(surface, surface.Comp, built.Deepest);
             keepOff = built.Floor;
@@ -140,10 +143,16 @@ public sealed partial class CFPlanetBelowSystem
 
         LayRoad(comp, surface, entrance, keepOff);
 
+        // The ground laid before the site, and the landing, are inside the bounds too.
+        var ground = new Box2i(middle - new Vector2i(half, half), middle + new Vector2i(half, half));
+        FixBounds(ent, areas.Append(ground));
+
         // The goal: break it at the end of the site for the adventure's XP.
         SpawnAtPosition(CFPlanetSystem.DungeonCore, deepest);
 
-        Queue(ent, Vector2.Zero);
+        if (queue)
+            QueueWorld(ent);
+
         return new CFPlanet(
             top,
             new EntityCoordinates(top, Vector2.Zero),
