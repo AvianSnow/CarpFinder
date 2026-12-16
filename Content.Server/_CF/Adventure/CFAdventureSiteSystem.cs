@@ -178,13 +178,15 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int partySize,
         int seed,
         bool upperLevels = false,
-        IReadOnlyDictionary<int, EntityUid>? levelMaps = null)
+        IReadOnlyDictionary<int, EntityUid>? levelMaps = null,
+        CFLevelBudget? budget = null)
     {
         if (site.Generator is CFMegaGenerator mega)
-            return await GenerateMega(site, mega, grid, position, approach, partyLevel, partySize, seed, upperLevels);
+            return await GenerateMega(site, mega, grid, position, approach, partyLevel, partySize, seed, upperLevels, levelMaps,
+                budget);
 
         var stage = await BuildStage(site, grid, position, approach, null, false, null, partyLevel, partySize, seed, upperLevels,
-            levelMaps);
+            levelMaps, budget);
         return stage?.Layout;
     }
 
@@ -208,10 +210,11 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int partySize,
         int seed,
         bool upperLevels = false,
-        IReadOnlyDictionary<int, EntityUid>? levelMaps = null)
+        IReadOnlyDictionary<int, EntityUid>? levelMaps = null,
+        CFLevelBudget? budget = null)
     {
         var facing = axis ?? (approach is { } toward ? Cardinal(position - toward) : new Vector2i(0, 1));
-        var (shape, stamps) = await Shape(site, grid, position, facing, approach, exit, seed, upperLevels);
+        var (shape, stamps) = await Shape(site, grid, position, facing, approach, exit, seed, upperLevels, budget);
         if (TerminatingOrDeleted(grid))
             return null;
 
@@ -476,7 +479,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         Vector2i? approach,
         bool exit,
         int seed,
-        bool upperLevels)
+        bool upperLevels,
+        CFLevelBudget? budget = null)
     {
         var shape = new CFSiteShape();
         var stamps = new List<(DungeonRoomPrototype Room, Box2i Footprint, Angle Rotation)>();
@@ -517,7 +521,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                     kv => kv.Key,
                     kv => (IReadOnlyList<Vector2i>) kv.Value.Select(room => room.Size).ToList());
                 foreach (var stamp in CFHouseShaper.Shape(houses, roomKinds, sizes, seed, position, shape, raise: upperLevels, plans: plans,
-                    legends: legends))
+                    legends: legends, budget: budget))
                 {
                     stamps.Add((buildings[stamp.Tag][stamp.Index], stamp.Footprint, stamp.Rotation));
                 }

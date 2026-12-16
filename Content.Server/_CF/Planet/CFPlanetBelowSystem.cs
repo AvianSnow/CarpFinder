@@ -170,6 +170,9 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
     /// </summary>
     public static int GridLevels(CFPlanetBelowComponent comp)
     {
+        if (comp.Above is { } above)
+            return Math.Clamp(above, 0, -1 - comp.SurfaceDepth);
+
         return Math.Clamp(comp.Terrain.MaxTier + 1, 0, -1 - comp.SurfaceDepth);
     }
 

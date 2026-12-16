@@ -102,6 +102,63 @@ public sealed class CFHouseShaperTest
         return gen;
     }
 
+    private static CFSiteShape BuildBudgeted(int seed, CFLevelBudget budget)
+    {
+        var shape = new CFSiteShape();
+        CFHouseShaper.Shape(RaisedGenerator(), Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true, budget: budget);
+        return shape;
+    }
+
+    [Test]
+    public void ABudgetOfOneAboveBuildsNoUpperStorey()
+    {
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var shape = BuildBudgeted(seed, new CFLevelBudget(1, 1));
+            Assert.That(shape.Levels.Keys.Where(d => d > 1), Is.Empty, $"Seed {seed}: nothing above the roofs on 1.");
+        }
+    }
+
+    [Test]
+    public void ABudgetOfThreeAboveRoofsOnThreeAtMost()
+    {
+        var reached = 0;
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var shape = BuildBudgeted(seed, new CFLevelBudget(3, 1));
+            Assert.That(shape.Levels.Keys.Where(d => d > 3), Is.Empty, $"Seed {seed}: no level above 3.");
+            reached = Math.Max(reached, shape.Levels.Keys.Where(d => d > 0).DefaultIfEmpty(0).Max());
+        }
+
+        Assert.That(reached, Is.EqualTo(3), "Some house has three storeys under a budget of three.");
+
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var shape = BuildBudgeted(seed, new CFLevelBudget(2, 1));
+            Assert.That(shape.Levels.Keys.Where(d => d > 2), Is.Empty, $"Seed {seed}: a budget of two stops at depth 2.");
+        }
+    }
+
+    [Test]
+    public void NoBudgetBelowDigsNoBasement()
+    {
+        var dug = false;
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var with = new CFSiteShape();
+            CFHouseShaper.Shape(BasementGenerator(), BasementKinds(), NoPrefabs, seed, Vector2i.Zero, with, raise: true,
+                plans: Plans(), budget: new CFLevelBudget(3, 1));
+            dug |= with.Levels.Keys.Any(d => d < 0);
+
+            var without = new CFSiteShape();
+            CFHouseShaper.Shape(BasementGenerator(), BasementKinds(), NoPrefabs, seed, Vector2i.Zero, without, raise: true,
+                plans: Plans(), budget: new CFLevelBudget(3, 0));
+            Assert.That(without.Levels.Keys.Where(d => d < 0), Is.Empty, $"Seed {seed}: no level below the ground.");
+        }
+
+        Assert.That(dug, "With a basement budget the same generator does dig one.");
+    }
+
     private static CFSiteShape BuildRaised(int seed)
     {
         var shape = new CFSiteShape();
@@ -1788,6 +1845,26 @@ public sealed class CFHouseShaperTest
         gen.Buildings[1].Plans = new List<ProtoId<CFBuildingPlanPrototype>> { "TestCottage", "TestInn" };
         gen.Buildings[1].PlanChance = 0.5f;
         return gen;
+    }
+
+    [Test]
+    public void APlanTooTallForTheBudgetIsSkipped()
+    {
+        var laidTall = false;
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var tall = new CFSiteShape();
+            CFHouseShaper.Shape(PlanGenerator(), Kinds(), NoPrefabs, seed, Vector2i.Zero, tall, raise: true, plans: Plans(),
+                budget: new CFLevelBudget(3, 1));
+            laidTall |= tall.Levels.Keys.Any(d => d >= 2);
+
+            var short1 = new CFSiteShape();
+            CFHouseShaper.Shape(PlanGenerator(), Kinds(), NoPrefabs, seed, Vector2i.Zero, short1, raise: true, plans: Plans(),
+                budget: new CFLevelBudget(1, 1));
+            Assert.That(short1.Levels.Keys.Where(d => d > 1), Is.Empty, $"Seed {seed}: no two-storey plan under a budget of one.");
+        }
+
+        Assert.That(laidTall, "Under a budget of three the same village does lay a two-storey plan.");
     }
 
     private static CFSiteShape BuildPlanned(int seed, CFHousesGenerator gen = null)

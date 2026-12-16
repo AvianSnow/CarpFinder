@@ -97,7 +97,14 @@ public sealed partial class CFPlanetBelowComponent : Component
     [DataField]
     public EntProtoId AutumnLeaves = "CFWallLeafAutumn";
 
-    /// <summary>How many floors a crypt or dungeon goes down, one on each level under the surface.</summary>
+    /// <summary>Levels between the open sky on top and the ground, when a voyage sets them. Null: as terrain tiers need.</summary>
+    [DataField]
+    public int? Above;
+
+    /// <summary>
+    /// How many floors a crypt or dungeon goes down, one on each level under the surface. On a voyage world it is the
+    /// number of earth levels under the ground (<c>world.Below</c>), not the crypt's own floors.
+    /// </summary>
     [DataField]
     public int DescentFloors = 3;
 

@@ -29,8 +29,12 @@ public static partial class CFHouseShaper
         /// <summary>For each plan that draws no basement, whether a cellar can be dug under it, once asked.</summary>
         public readonly Dictionary<string, bool> CellarFits = new();
 
-        public PlanBook(IReadOnlyDictionary<string, CFBuildingPlanEntry>? plans, bool raise)
+        /// <summary>The levels the world has: a plan taller or deeper than this cannot stand.</summary>
+        public readonly CFLevelBudget Budget;
+
+        public PlanBook(IReadOnlyDictionary<string, CFBuildingPlanEntry>? plans, bool raise, CFLevelBudget budget)
         {
+            Budget = budget;
             Entries = plans ?? NoPlans;
             Raise = raise;
             foreach (var (id, entry) in Entries)
@@ -62,11 +66,14 @@ public static partial class CFHouseShaper
             if (!book.Raise && parsed.Levels.Keys.Any(d => d > 0))
                 continue;
 
+            if (parsed.Levels.Keys.Any(d => d > book.Budget.Above - 1 || (d < 0 && book.Budget.Below < 1)))
+                continue;
+
             if (PlanMaterials(gen, type, parsed).Count == 0)
                 continue;
 
             // A type that always has a basement only takes a plan that draws one, or that one can be dug under.
-            if (book.Raise && type.BasementChance >= 1f && !parsed.Levels.ContainsKey(-1) && !CellarFits(gen, type, id.Id, book))
+            if (book.Raise && book.Budget.Below >= 1 && type.BasementChance >= 1f && !parsed.Levels.ContainsKey(-1) && !CellarFits(gen, type, id.Id, book))
                 continue;
 
             usable.Add((id.Id, parsed));

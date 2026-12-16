@@ -49,12 +49,14 @@ public sealed class CFAirshipLandingTest : GameTest
         EntityUid top = default;
         EntityUid surface = default;
         var cruising = 0;
+        var surfaceDepth = 0;
         await Server.WaitAssertion(() =>
         {
             top = SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator).Planet!.Value;
             var planet = SEntMan.GetComponent<CFPlanetBelowComponent>(top);
             surface = planet.SurfaceMap!.Value;
             cruising = CFPlanetBelowSystem.GridLevels(planet) + 1;
+            surfaceDepth = planet.SurfaceDepth;
 
             Assert.Multiple(() =>
             {
@@ -74,7 +76,7 @@ public sealed class CFAirshipLandingTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(helm.GroundOffset(top), Is.EqualTo(CFPlanetBelowSystem.VoyageSurfaceDepth),
+            Assert.That(helm.GroundOffset(top), Is.EqualTo(surfaceDepth),
                 "The ground is the world's surface, all the levels down.");
             Assert.That(helm.TryLand(navigator, null, out var why), $"The helm lands the ship: {why}");
             Assert.That(helm.TryLand(navigator, null, out _), Is.False, "One climb at a time.");

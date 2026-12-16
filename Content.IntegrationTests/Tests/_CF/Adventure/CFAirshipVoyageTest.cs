@@ -536,7 +536,9 @@ public sealed class CFAirshipVoyageTest : GameTest
                     "The world is a small planet below.");
                 Assert.That(comp.Network, Is.Not.Null, "Its levels are linked.");
                 levels = SEntMan.GetComponent<CFZMapNetworkComponent>(comp.Network!.Value).ZLevelByEntity.Keys.ToList();
-                Assert.That(levels, Has.Count.GreaterThan(5), "It has sky, hills, ground and earth below.");
+                var layers = SProtoMan.Index<CFAdventurePrototype>("MeadowWarren").World!;
+                Assert.That(levels, Has.Count.EqualTo(1 + layers.Above + 1 + layers.Below),
+                    "It has sky, its layers above, the ground and its earth below.");
             });
         });
 

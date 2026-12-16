@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Threading.Tasks;
 using Content.Server.CF.Adventure;
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Planet;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -12,14 +13,14 @@ namespace Content.Server.CF.Planet;
 
 /// <summary>
 /// An adventure on the airship navigator built as a small planet below: open sky at the top where the airship arrives,
-/// the ground <see cref="VoyageSurfaceDepth"/> levels down with its hills and trees, earth under it, and the adventure's
+/// the ground as many levels down as its world has layers with its hills and trees, earth under it, and the adventure's
 /// one site, built before any region so its ground and the road to it are kept. The whole world is at the adventure's
 /// level. Its regions are built round the party as on the castle's planet, and it is thrown away with the voyage.
 /// </summary>
 public sealed partial class CFPlanetBelowSystem
 {
-    /// <summary>The depth of a voyage's ground under the open sky the airship arrives in.</summary>
-    public const int VoyageSurfaceDepth = -5;
+    /// <summary>The depth of a voyage's ground under the open sky the airship arrives in: the sky, then its layers.</summary>
+    public static int VoyageSurfaceDepthOf(CFVoyageWorld world) => -(world.Above + 1);
 
     /// <summary>The side of the square round a voyage's site laid with ground before the site is built.</summary>
     private const int VoyageSiteGround = 96;
@@ -47,7 +48,9 @@ public sealed partial class CFPlanetBelowSystem
         {
             Surface = planet.Biome,
             Light = planet.Light,
-            SurfaceDepth = VoyageSurfaceDepth,
+            SurfaceDepth = VoyageSurfaceDepthOf(world),
+            Above = world.Above,
+            DescentFloors = world.Below,
             FixedLevel = adventure.Level,
             LongDrop = false,
             QueueOnBegin = false,
@@ -106,7 +109,8 @@ public sealed partial class CFPlanetBelowSystem
         else
         {
             var layout = await _sites.GenerateOn(site, surface, middle, Vector2i.Zero, adventure.Level, partySize, seed,
-                upperLevels: true, levelMaps: WorldLevels(comp, EntityManager));
+                upperLevels: true, levelMaps: WorldLevels(comp, EntityManager),
+                budget: new CFLevelBudget(world.Above, world.Below));
             if (layout is not { } built || TerminatingOrDeleted(top))
             {
                 DeleteVoyage(comp, top);

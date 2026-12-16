@@ -102,25 +102,25 @@ public sealed class CFVoyageWorldTest : GameTest
     }
 
     [Test]
-    public async Task ACryptVoyageGoesThreeFloorsDown()
+    public async Task ACryptVoyageGoesDownItsFloors()
     {
         var (planet, world) = await Voyage(Barrow, 101);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(world.Comp.SurfaceDepth, Is.EqualTo(-5), "The ground is five levels under the airship.");
+            Assert.That(world.Comp.SurfaceDepth, Is.EqualTo(CFPlanetBelowSystem.VoyageSurfaceDepthOf(SProtoMan.Index(Barrow).World!)), "The ground is its world's layers under the airship.");
             Assert.That(Level(world, 0), Is.EqualTo(planet.Map), "The airship arrives at the top.");
             Assert.That(HasTiles(planet.Map), Is.False, "The top is open sky.");
             Assert.That(world.Comp.Descents, Has.Count.EqualTo(1));
-            Assert.That(world.Comp.Descents[0].Floors, Has.Count.EqualTo(3), "Three floors down.");
+            Assert.That(world.Comp.Descents[0].Floors, Has.Count.EqualTo(SProtoMan.Index(Barrow).World!.Floors), "As many floors down as the world asks.");
 
-            var deepest = Level(world, -8);
+            var deepest = Level(world, world.Comp.SurfaceDepth - world.Comp.DescentFloors);
             var core = SEntMan.AllEntityQueryEnumerator<CFDungeonCoreComponent, TransformComponent>();
             var onDeepest = false;
             while (core.MoveNext(out _, out _, out var xform))
                 onDeepest |= xform.MapUid == deepest;
             Assert.That(onDeepest, "The dungeon core waits on the last floor.");
 
-            for (var depth = 0; depth >= -8; depth--)
+            for (var depth = 0; depth >= world.Comp.SurfaceDepth - world.Comp.DescentFloors; depth--)
             {
                 Assert.That(SEntMan.HasComponent<CFLongDropComponent>(Level(world, depth)), Is.False,
                     $"No long drop on a voyage, at depth {depth}.");
@@ -135,10 +135,10 @@ public sealed class CFVoyageWorldTest : GameTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(world.Comp.Descents, Is.Empty, "The farmstead stands on the ground.");
-            var cellar = Grids(Level(world, -6)).Where(g => g.Owner != world.Comp.DeepMaps[0]).ToList();
+            var cellar = Grids(Level(world, world.Comp.SurfaceDepth - 1)).Where(g => g.Owner != world.Comp.DeepMaps[0]).ToList();
             Assert.That(cellar.Any(g => SEntMan.System<SharedMapSystem>().GetAllTiles(g, g.Comp).MoveNext(out _)),
                 "Its cellar is dug into the earth under the ground.");
-            var roofLevel = Level(world, -4);
+            var roofLevel = Level(world, world.Comp.SurfaceDepth + 1);
             Assert.That(Grids(roofLevel).Any(g => !world.Comp.LevelGrids.Contains(g.Owner) &&
                                                   SEntMan.System<SharedMapSystem>().GetAllTiles(g, g.Comp).MoveNext(out _)),
                 "Its roof is on the level above the ground.");
@@ -192,7 +192,7 @@ public sealed class CFVoyageWorldTest : GameTest
             var surface = world.Comp.SurfaceMap!.Value;
             var ground = SEntMan.GetComponent<MapGridComponent>(surface);
             var stairs = new List<Vector2i>();
-            foreach (var cellar in Grids(Level(world, -6)).Where(g => g.Owner != world.Comp.DeepMaps[0]))
+            foreach (var cellar in Grids(Level(world, world.Comp.SurfaceDepth - 1)).Where(g => g.Owner != world.Comp.DeepMaps[0]))
             {
                 var tiles = maps.GetAllTiles(cellar, cellar.Comp);
                 while (tiles.MoveNext(out var tile))

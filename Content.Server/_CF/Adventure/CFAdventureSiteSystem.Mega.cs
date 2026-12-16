@@ -27,7 +27,9 @@ public sealed partial class CFAdventureSiteSystem
         int partyLevel,
         int partySize,
         int seed,
-        bool upperLevels = false)
+        bool upperLevels = false,
+        IReadOnlyDictionary<int, EntityUid>? levelMaps = null,
+        CFLevelBudget? budget = null)
     {
         if (mega.Stages.Count == 0)
             return null;
@@ -65,7 +67,7 @@ public sealed partial class CFAdventureSiteSystem
             }
 
             var built = await BuildStage(stageSite, grid, middle, stageApproach, axis, !last, stage.Encounters,
-                partyLevel, partySize, seed + 1009 * (i + 1), upperLevels);
+                partyLevel, partySize, seed + 1009 * (i + 1), upperLevels, levelMaps, budget);
             if (TerminatingOrDeleted(grid))
             {
                 DeleteLevels(upper);

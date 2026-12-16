@@ -254,6 +254,22 @@ public sealed class CFBuildingPlanPrototypeTest : GameTest
         });
     }
 
+    /// <summary>Default never filters a real plan: none draws a level above 2 or deeper than -1.</summary>
+    [Test]
+    public async Task EveryBuildingPlanFitsTheDefaultBudget()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var budget = CFLevelBudget.Default;
+            foreach (var plan in SProtoMan.EnumeratePrototypes<CFBuildingPlanPrototype>())
+            {
+                var parsed = CFBuildingPlans.Parse(plan, SProtoMan.Index(plan.Legend));
+                Assert.That(parsed.Levels.Keys.Max(), Is.LessThanOrEqualTo(budget.Above - 1), $"{plan.ID} is too tall for the default.");
+                Assert.That(parsed.Levels.Keys.Min(), Is.GreaterThanOrEqualTo(budget.Below > 0 ? -1 : 0), $"{plan.ID} is too deep.");
+            }
+        });
+    }
+
     /// <summary>
     /// The real village, every building of a type with plans laid from one: each plan's front door opens on the street,
     /// every stair has its ring and its arrival above, every ladder its wall, and taverns, houses and churches all
