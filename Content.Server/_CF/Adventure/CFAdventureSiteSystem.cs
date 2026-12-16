@@ -168,6 +168,9 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     /// ground on a sky map of its own (<see cref="CFSiteLayout.LevelMaps"/>), which the caller links as z-levels, or, with
     /// <paramref name="levelMaps"/>, on grids on those maps of a world already linked (depth 1 the first storey, -1 a
     /// basement): then <see cref="CFSiteLayout.LevelMaps"/> holds only the maps it had to make.
+    /// With <paramref name="accept"/>, the tiles the site will cover, wall included, are shown to it once the shape is
+    /// worked out and before anything is set out or filled: when it refuses them, nothing is populated and this returns
+    /// null, though a cave's own tiles are already on the grid. Not read for a mega dungeon.
     /// </summary>
     public async Task<CFSiteLayout?> GenerateOn(
         CFAdventureSitePrototype site,
@@ -179,19 +182,30 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int seed,
         bool upperLevels = false,
         IReadOnlyDictionary<int, EntityUid>? levelMaps = null,
-        CFLevelBudget? budget = null)
+        CFLevelBudget? budget = null,
+        IReadOnlyList<CFThreat>? encounters = null,
+        Func<IReadOnlySet<Vector2i>, bool>? accept = null)
     {
         if (site.Generator is CFMegaGenerator mega)
             return await GenerateMega(site, mega, grid, position, approach, partyLevel, partySize, seed, upperLevels, levelMaps,
                 budget);
 
-        var stage = await BuildStage(site, grid, position, approach, null, false, null, partyLevel, partySize, seed, upperLevels,
-            levelMaps, budget);
+        var stage = await BuildStage(site, grid, position, approach, null, false, encounters, partyLevel, partySize, seed,
+            upperLevels, levelMaps, budget, accept);
         return stage?.Layout;
     }
 
-    /// <summary>One site built: where it came out, its shape, and every tile it covers, wall included.</summary>
-    private sealed record BuiltStage(CFSiteLayout Layout, CFSiteShape Shape, HashSet<Vector2i> Claimed);
+    /// <summary>
+    /// One site built: where it came out, its shape, every tile it covers, wall included, and the free floor a creature
+    /// can walk to in it.
+    /// </summary>
+    /// <summary>
+    /// The way a site faces when it is built with no axis and nothing to come from: north. Its entrance is on the south.
+    /// Anything that works out where a part of a site will come out, before it is built, uses this.
+    /// </summary>
+    public static readonly Vector2i DefaultFacing = new(0, 1);
+
+    private sealed record BuiltStage(CFSiteLayout Layout, CFSiteShape Shape, HashSet<Vector2i> Claimed, HashSet<Vector2i> Walkable);
 
     /// <summary>
     /// Builds one site around <paramref name="position"/>. With an <paramref name="axis"/>, as a stage of a mega dungeon,
@@ -211,12 +225,22 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int seed,
         bool upperLevels = false,
         IReadOnlyDictionary<int, EntityUid>? levelMaps = null,
-        CFLevelBudget? budget = null)
+        CFLevelBudget? budget = null,
+        Func<IReadOnlySet<Vector2i>, bool>? accept = null)
     {
-        var facing = axis ?? (approach is { } toward ? Cardinal(position - toward) : new Vector2i(0, 1));
+        var facing = axis ?? (approach is { } toward ? Cardinal(position - toward) : DefaultFacing);
         var (shape, stamps) = await Shape(site, grid, position, facing, approach, exit, seed, upperLevels, budget);
         if (TerminatingOrDeleted(grid))
             return null;
+
+        // Asked before anything is laid or filled, so a site refused here takes no quest's seed into a crate.
+        if (accept != null)
+        {
+            var footprint = Claimed(shape);
+            footprint.UnionWith(shape.Tiles.Keys);
+            if (!accept(footprint))
+                return null;
+        }
 
         Lay(grid, shape);
         Stamp(grid, shape, stamps);
@@ -311,8 +335,11 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             ArriveFrom = gate?.Out,
             Floor = gate != null ? shape.Floor : null,
             Clear = site.Generator is CFForestGenerator ? ForestClear(shape) : null,
+            Arrivals = shape.Arrivals.Count > 0 ? shape.Arrivals : null,
+            MoreArrivals = shape.MoreArrivals.Count > 0 ? shape.MoreArrivals : null,
+            Hoard = shape.Hoard,
         };
-        return new BuiltStage(layout, shape, Claimed(shape));
+        return new BuiltStage(layout, shape, Claimed(shape), walkable);
     }
 
     /// <summary>A forest's clearings and every tile it laid or set anything on (<see cref="CFSiteLayout.Clear"/>).</summary>
@@ -1654,4 +1681,39 @@ public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, 
     /// off, so it stops where it meets them.
     /// </summary>
     public HashSet<Vector2i>? Floor { get; init; }
+
+    /// <summary>
+    /// Where a party coming down a stair from the floor above must land (<see cref="CFSiteShape.Arrivals"/>), such as a
+    /// lair's landing before its rest room. Null for a site that can be come into anywhere.
+    /// </summary>
+    public HashSet<Vector2i>? Arrivals { get; init; }
+
+    /// <summary>More chambers a stair from the floor above may come down into (<see cref="CFSiteShape.MoreArrivals"/>). Null for a site with none.</summary>
+    public List<HashSet<Vector2i>>? MoreArrivals { get; init; }
+
+    /// <summary>For a mega dungeon, its last stage on the ground, which its depths lie under. Null for any other site.</summary>
+    public CFStageEnd? End { get; init; }
+
+    /// <summary>Where a boss keeps its treasure (<see cref="CFSiteShape.Hoard"/>), such as a lair's. Null for a site with none.</summary>
+    public Vector2i? Hoard { get; init; }
+}
+
+/// <summary>
+/// The last stage of a mega dungeon on the ground, which its depths lie under: its middle, its entrance from the stage
+/// before, the goal its trail leads to (<see cref="CFSiteLayout.Deepest"/> of the stage), its box, and the free floor a
+/// creature can walk to in it, where a way down may stand.
+/// </summary>
+public sealed record CFStageEnd(Vector2i Middle, Vector2i Entrance, Vector2i Goal, Box2i Bounds, HashSet<Vector2i> Walkable)
+{
+    /// <summary>A forest's trail (<see cref="CFSiteShape.Trail"/>).</summary>
+    public HashSet<Vector2i> Trail { get; init; } = new();
+
+    /// <summary>What the stage's shape set out: its trees, rocks and bushes, and what it keeps clear.</summary>
+    public HashSet<Vector2i> Placed { get; init; } = new();
+
+    /// <summary>
+    /// Where something stands that was put there after the shape: encounters, treasure, traps. Nothing built over the
+    /// stage may clear these.
+    /// </summary>
+    public HashSet<Vector2i> Populated { get; init; } = new();
 }

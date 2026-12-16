@@ -288,7 +288,7 @@
       minDepth: 9
       maxDepth: 10
       rooms: [ Shop, Storage ]
-      storeys: [ 0.55, 0.3, 0.15 ]
+      storeys: [ 0.55, 0.3, 0.15, 0.1 ]
     - name: Workshop
       prefabTag: CFVillageWorkshop
       min: 1
@@ -299,7 +299,7 @@
       maxDepth: 10
       rooms: [ WorkshopHall, Storage ]
       materials: [ Stone, Wood ]
-      storeys: [ 0.55, 0.3, 0.15 ]
+      storeys: [ 0.55, 0.3, 0.15, 0.1 ]
     - name: House
       prefabTag: CFVillageHouse
       weight: 3
@@ -314,7 +314,7 @@
       smallestRoom: 2
       mixBackRooms: true
       rooms: [ LivingRoom, Kitchen, Bedroom, Parlor, CrampedBedroom, Washroom, Pantry ]
-      storeys: [ 0.55, 0.3, 0.15 ]
+      storeys: [ 0.55, 0.3, 0.15, 0.1 ]
       plans: [ HousePeasantCottage, HouseTownhouse, HouseFamilyHomestead ]
       planChance: 0.5
       basementChance: 0.3

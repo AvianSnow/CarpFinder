@@ -37,6 +37,7 @@ public sealed class CFAirshipVoyageTest : GameTest
     private static readonly ResPath Ship = new("/Maps/_CF/Airships/CFTestAirship.yml");
 
     private static readonly ProtoId<CFAdventurePrototype> Wolfwood = "Wolfwood";
+    private static readonly ProtoId<CFAdventurePrototype> MeadowWarren = "MeadowWarren";
 
     private static readonly ProtoId<CFAdventurePrototype> Hamlet = "AbandonedHamlet";
 
@@ -536,7 +537,7 @@ public sealed class CFAirshipVoyageTest : GameTest
                     "The world is a small planet below.");
                 Assert.That(comp.Network, Is.Not.Null, "Its levels are linked.");
                 levels = SEntMan.GetComponent<CFZMapNetworkComponent>(comp.Network!.Value).ZLevelByEntity.Keys.ToList();
-                var layers = SProtoMan.Index<CFAdventurePrototype>("MeadowWarren").World!;
+                var layers = SProtoMan.Index(MeadowWarren).World!;
                 Assert.That(levels, Has.Count.EqualTo(1 + layers.Above + 1 + layers.Below),
                     "It has sky, its layers above, the ground and its earth below.");
             });

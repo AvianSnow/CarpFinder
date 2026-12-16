@@ -308,6 +308,27 @@ public sealed class CFPlanetDescentBuilt
     public List<CFDescentStair> Stairs = new();
     public List<EntityUid> Floors = new();
 
+    /// <summary>
+    /// More stairs between floors, where there is more than one way down: each with the floor it climbs from, counted
+    /// as <see cref="Floors"/> is (1 the second floor). <see cref="Stairs"/> has the first of each pair of floors.
+    /// </summary>
+    public List<(int Floor, CFDescentStair Stair)> Forks = new();
+
+    /// <summary>More ways down from the surface, each a stair up from the first floor and the building over it.</summary>
+    public List<(CFDescentStair Entry, CFDescentHallPlan Hall)> Mouths = new();
+
     /// <summary>The building on the surface over the way down.</summary>
     public CFDescentHallPlan? Hall;
+
+    /// <summary>Whether the building stands on the ground it was asked to (a mega dungeon's forest), not where it fell back to.</summary>
+    public bool OnGround;
+
+    /// <summary>The ground the building was asked to stand on, if any.</summary>
+    public CFDescentGround? Ground;
+
+    /// <summary>Where the deepest floor's boss keeps its treasure (a lair's hoard), if it has one.</summary>
+    public Vector2i? Hoard;
+
+    /// <summary>The prototypes of what the building cleared from its box on the surface (trees, rocks), as it was set.</summary>
+    public List<string> Cleared = new();
 }

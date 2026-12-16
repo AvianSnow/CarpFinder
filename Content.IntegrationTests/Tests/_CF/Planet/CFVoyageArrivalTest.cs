@@ -78,7 +78,7 @@ public sealed class CFVoyageArrivalTest : GameTest
                 var nav = SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator);
 
                 // Slow the building right down, so the world is certainly still busy while the ship travels.
-                if (nav.Planet is { } p && SEntMan.TryGetComponent(p, out CFPlanetBelowComponent? below))
+                if (nav.Planet is { } p && SEntMan.TryGetComponent(p, out CFPlanetBelowComponent below))
                     below.BuildBudgetMs = 0.0001f;
 
                 if (SEntMan.HasComponent<CFHeldInFtlComponent>(ship))
@@ -108,14 +108,14 @@ public sealed class CFVoyageArrivalTest : GameTest
         var (navigator, ship) = await Depart();
         var gaveUp = false;
         EntityUid? surface = null;
-        CFPlanetBelowComponent? below = null;
+        CFPlanetBelowComponent below = null;
 
         for (var i = 0; i < 1200 && !gaveUp; i++)
         {
             await Server.WaitPost(() =>
             {
                 var nav = SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator);
-                if (below == null && SEntMan.TryGetComponent(ship, out FTLComponent? ftl) && ftl.State == FTLState.Travelling &&
+                if (below == null && SEntMan.TryGetComponent(ship, out FTLComponent ftl) && ftl.State == FTLState.Travelling &&
                     nav.Planet is { } p && SEntMan.TryGetComponent(p, out below))
                 {
                     // Freeze the world: its queue never empties.
@@ -123,7 +123,7 @@ public sealed class CFVoyageArrivalTest : GameTest
                     below.SurfaceMap = null;
                 }
 
-                if (below != null && SEntMan.TryGetComponent(ship, out CFHeldInFtlComponent? held))
+                if (below != null && SEntMan.TryGetComponent(ship, out CFHeldInFtlComponent held))
                 {
                     if (held.GaveUp)
                         gaveUp = true;

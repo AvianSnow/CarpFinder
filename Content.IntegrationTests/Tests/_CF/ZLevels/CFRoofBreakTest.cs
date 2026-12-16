@@ -11,6 +11,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests.CF.ZLevels;
@@ -23,6 +24,8 @@ namespace Content.IntegrationTests.Tests.CF.ZLevels;
 public sealed class CFRoofBreakTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = false };
+
+    private static readonly ProtoId<Content.Shared.Construction.Prototypes.ConstructionGraphPrototype> StairsGraph = "CFZLevelStairs";
 
     [TestPrototypes]
     private const string Prototypes = @"
@@ -99,7 +102,7 @@ public sealed class CFRoofBreakTest : GameTest
         return Maps.GetAnchoredEntities(_highGrid.Owner, _highGrid.Comp, new Vector2i(x, y)).ToList();
     }
 
-    private string? Proto(EntityUid uid) => SEntMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID;
+    private string Proto(EntityUid uid) => SEntMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID;
 
     private EntityUid? Find(int x, int y, string proto) => On(x, y).Cast<EntityUid?>().FirstOrDefault(e => Proto(e!.Value) == proto);
 
@@ -112,7 +115,7 @@ public sealed class CFRoofBreakTest : GameTest
         while (query.MoveNext(out var uid, out var meta))
         {
             if (meta.EntityPrototype?.ID == proto)
-                count += SEntMan.TryGetComponent(uid, out StackComponent? stack) ? stack.Count : 1;
+                count += SEntMan.TryGetComponent(uid, out StackComponent stack) ? stack.Count : 1;
         }
 
         return count;
@@ -281,7 +284,7 @@ public sealed class CFRoofBreakTest : GameTest
     public void TheGraphHasAnEdgeFromEachRoofFrameToEachSlope()
     {
         var protos = Server.ResolveDependency<Robust.Shared.Prototypes.IPrototypeManager>();
-        var graph = protos.Index<Content.Shared.Construction.Prototypes.ConstructionGraphPrototype>("CFZLevelStairs");
+        var graph = protos.Index(StairsGraph);
         foreach (var shape in new[] { "", "Corner", "CornerInner" })
         {
             var node = graph.Nodes["CFZLevelRoofFrame" + shape];

@@ -139,6 +139,61 @@ public sealed class CFHouseShaperTest
         }
     }
 
+    /// <summary>The village as sites.yml has it: houses of one to four storeys, weights 0.55, 0.3, 0.15 and 0.1.</summary>
+    private static CFSiteShape BuildFourWeights(int seed, CFLevelBudget budget)
+    {
+        var gen = RaisedGenerator();
+        gen.Buildings[1].Storeys = new List<float> { 0.55f, 0.3f, 0.15f, 0.1f };
+        gen.Buildings[0].Storeys = new List<float> { 0.55f, 0.3f, 0.15f, 0.1f };
+        var shape = new CFSiteShape();
+        CFHouseShaper.Shape(gen, Kinds(), NoPrefabs, seed, Vector2i.Zero, shape, raise: true, budget: budget);
+        return shape;
+    }
+
+    [Test]
+    public void ABudgetOfFourRaisesFourStoreys()
+    {
+        var reached = 0;
+        for (var seed = 0; seed < 60; seed++)
+        {
+            var shape = BuildFourWeights(seed, new CFLevelBudget(4, 1));
+            Assert.That(shape.Levels.Keys.Where(d => d > 4), Is.Empty, $"Seed {seed}: nothing on 5.");
+            reached = Math.Max(reached, shape.Levels.Keys.Where(d => d > 0).DefaultIfEmpty(0).Max());
+
+            // Every stair is walkable up to, and every storey's rooms are reached from where its way up arrives.
+            foreach (var stair in shape.Stairs)
+            {
+                Assert.That(shape.Levels.ContainsKey(stair.Depth + 1), $"Seed {seed}: a level above the stair on {stair.Depth}.");
+                var level = Level(shape, stair.Depth + 1);
+                var arrival = stair.Tile + stair.Climb;
+                var box = Footprint(level, arrival);
+                var up = Reached(level, arrival);
+                foreach (var room in level.Rooms.Where(r => Inside(box, r.Centre)))
+                    Assert.That(up.Any(room.Contains), $"Seed {seed}: room at {room.Bounds} on depth {stair.Depth + 1} is reached.");
+            }
+
+            // A building whose storeys reach depth 3 has a stair from each storey to the next, all the way up.
+            foreach (var stair in shape.Stairs.Where(s => s.Depth == 2))
+            {
+                var box = Footprint(Level(shape, 3), stair.Tile + stair.Climb);
+                foreach (var depth in new[] { 0, 1 })
+                    Assert.That(shape.Stairs.Any(s => s.Depth == depth && Inside(box, s.Tile)), $"Seed {seed}: a stair from depth {depth} in the four-storey building at {box}.");
+            }
+        }
+
+        Assert.That(reached, Is.EqualTo(4), "Some building has four storeys, roofed on depth 4.");
+    }
+
+    [Test]
+    public void ABudgetOfThreeNeverRollsTheFourthWeight()
+    {
+        for (var seed = 0; seed < 60; seed++)
+        {
+            var shape = BuildFourWeights(seed, new CFLevelBudget(3, 1));
+            Assert.That(shape.Levels.Keys.Where(d => d > 3), Is.Empty, $"Seed {seed}: no key above 3.");
+        }
+    }
+
     [Test]
     public void NoBudgetBelowDigsNoBasement()
     {

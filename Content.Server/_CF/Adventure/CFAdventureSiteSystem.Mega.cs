@@ -14,7 +14,8 @@ public sealed partial class CFAdventureSiteSystem
     /// Builds each stage of a mega dungeon in turn along the way from <paramref name="approach"/> to
     /// <paramref name="position"/>: the first round the position, each after it past the one before with its gap
     /// between, lined up with the way out of the one before. Then carves the link into each stage after the first.
-    /// The entrance is the first stage's, and the deepest point is the last stage's. With
+    /// The entrance is the first stage's, and the deepest point is the last stage's, which <see cref="CFSiteLayout.End"/>
+    /// tells of, for the depths a voyage world builds under it. With
     /// <paramref name="upperLevels"/>, a stage that raises buildings (the village) builds its upper levels, and those of
     /// every stage are gathered by depth; if the mega dungeon fails after, they are deleted.
     /// </summary>
@@ -46,6 +47,7 @@ public sealed partial class CFAdventureSiteSystem
         var upper = new Dictionary<int, EntityUid>();
         var holes = new HashSet<Vector2i>();
         var far = 0;
+        var lastMiddle = position;
         for (var i = 0; i < mega.Stages.Count; i++)
         {
             var stage = mega.Stages[i];
@@ -112,6 +114,7 @@ public sealed partial class CFAdventureSiteSystem
                 decorated.Add(built.Layout.Bounds);
 
             stages.Add(built);
+            lastMiddle = middle;
         }
 
         var random = new System.Random(seed + 77);
@@ -144,6 +147,48 @@ public sealed partial class CFAdventureSiteSystem
             Holes = holes.Count > 0 ? holes : null,
             ArriveFrom = stages[0].Layout.ArriveFrom,
             Floor = stages[0].Layout.ArriveFrom != null ? floor : null,
+            End = StageEnd(grid, stages[^1], lastMiddle),
+        };
+    }
+
+    /// <summary>
+    /// The last stage, as its depths need it: where its trail goes, what its shape set out, and every tile in its box
+    /// where something else stands, such as an encounter's creatures, its treasure or a trap.
+    /// </summary>
+    private CFStageEnd StageEnd(Entity<MapGridComponent> grid, BuiltStage stage, Vector2i middle)
+    {
+        var shape = stage.Shape;
+        var placed = new HashSet<Vector2i>(shape.Occupied);
+        placed.UnionWith(shape.KeepClear);
+        var shaped = new HashSet<(Vector2i, string)>();
+        foreach (var placement in shape.Entities)
+        {
+            placed.Add(placement.Tile);
+            shaped.Add((placement.Tile, placement.Id.Id));
+        }
+
+        var populated = new HashSet<Vector2i>();
+        var bounds = stage.Layout.Bounds;
+        var box = new Box2(bounds.Left, bounds.Bottom, bounds.Right, bounds.Top);
+        var found = new HashSet<EntityUid>();
+        _lookup.GetLocalEntitiesIntersecting(grid.Owner, box, found, LookupFlags.Uncontained);
+        foreach (var uid in found)
+        {
+            if (uid == grid.Owner || TerminatingOrDeleted(uid))
+                continue;
+
+            var tile = _maps.CoordinatesToTile(grid, grid.Comp, Transform(uid).Coordinates);
+            if (MetaData(uid).EntityPrototype?.ID is { } id && shaped.Contains((tile, id)))
+                continue;
+
+            populated.Add(tile);
+        }
+
+        return new CFStageEnd(middle, stage.Layout.Entrance, stage.Layout.Deepest, bounds, stage.Walkable)
+        {
+            Trail = new HashSet<Vector2i>(shape.Trail),
+            Placed = placed,
+            Populated = populated,
         };
     }
 

@@ -5,4 +5,12 @@ namespace Content.Server.CF.Adventure;
 /// so an airship that rams it stops against it instead of shoving it away. Airships never have this.
 /// </summary>
 [RegisterComponent]
-public sealed partial class CFAnchoredGridComponent : Component;
+public sealed partial class CFAnchoredGridComponent : Component
+{
+    /// <summary>
+    /// Grids that split off this one, such as the islands of a cave stock's dungeon job cut loose as it finished. They
+    /// belong to it: <see cref="CFAnchoredGridSystem.DeleteWithPieces"/> deletes them with it.
+    /// </summary>
+    [ViewVariables]
+    public readonly List<EntityUid> Pieces = new();
+}

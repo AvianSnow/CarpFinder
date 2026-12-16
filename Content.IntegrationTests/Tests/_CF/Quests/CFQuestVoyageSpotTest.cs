@@ -114,7 +114,7 @@ public sealed class CFQuestVoyageSpotTest : GameTest
 
     private bool IsHard(EntityUid uid)
     {
-        return SEntMan.TryGetComponent(uid, out PhysicsComponent? body) && body.Hard && body.CanCollide;
+        return SEntMan.TryGetComponent(uid, out PhysicsComponent body) && body.Hard && body.CanCollide;
     }
 
     private bool Clear(Entity<MapGridComponent> grid, Vector2i tile, bool allowDoors, EntityUid? except = null)

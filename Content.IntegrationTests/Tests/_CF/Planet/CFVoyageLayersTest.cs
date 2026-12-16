@@ -83,6 +83,7 @@ public sealed class CFVoyageLayersTest : GameTest
             ["SunscorchedPit"] = (2, 1, 1),
             ["Wolfwood"] = (2, 0, 0),
             ["PinewoodRidges"] = (3, 0, 0),
+            ["DragonsDescent"] = (4, 3, 0),
         };
 
         Assert.Multiple(() =>

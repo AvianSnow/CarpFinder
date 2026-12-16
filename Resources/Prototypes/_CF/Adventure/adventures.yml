@@ -207,8 +207,8 @@
       treeSpacing: 4
       treeChance: 0.8
 
-# A mega dungeon (mega.yml): a village, a road to a forest, a mineshaft to a cave, a crypt the cave broke into, and
-# a dragon's lair at the end, with a room to rest in by a bonfire before it.
+# A mega dungeon (mega.yml): a village and a road to a forest on the ground. The cave, crypt and dragon's lair, with a
+# room to rest in by a bonfire before it, are to go down on the levels below (the next task).
 
 - type: adventure
   id: DragonsDescent
@@ -217,6 +217,9 @@
   level: 3
   planet: Meadow
   site: MegaDungeon
+  world:
+    above: 4
+    below: 3
 
 # Player made
 
@@ -224,21 +227,21 @@
   id: DragonRun
   name: cf-adventure-dragon-run
   description: cf-adventure-dragon-run-desc
-  level: 1
+  level: 5
   map: /Maps/_CF/DragonRunTest.yml
 
 - type: adventure
   id: DragonDungeon
   name: cf-adventure-dragon-dungeon
   description: cf-adventure-dragon-dungeon-desc
-  level: 2
+  level: 5
   map: /Maps/_CF/Adventure/DragonDungeon/DragonDungeon0.yml
   # The floor above, linked with the ground so the stairs reach it. The same list as the gameMap's CFStationZLevels.
   mapsAbove:
   - /Maps/_CF/Adventure/DragonDungeon/DragonDungeon1.yml
   # Open sand in the cave north-east, where the landing crushes the fewest things (seven rocks, two stalagmites).
   # Place a CFAirshipLanding marker in the map to choose the spot yourself.
-  landing: 32,109
+  landing: 0,0
 
 # Where the airship sets down on a player-made map. Place one when mapping an adventure.
 - type: entity

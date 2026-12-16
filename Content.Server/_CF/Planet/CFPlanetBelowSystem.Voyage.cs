@@ -80,12 +80,16 @@ public sealed partial class CFPlanetBelowSystem
 
         // The site is built on ground, so nothing it leaves open is a hole into the earth.
         var half = VoyageSiteGround / 2;
-        foreach (var (index, _) in LayTiles(comp, surface, new Box2i(middle - new Vector2i(half, half), middle + new Vector2i(half, half))))
+        var site = _prototypes.Index(adventure.Site ?? planet.Site);
+        // A mega dungeon's ground stages lie in a line; lay ground over all of them, not a square round the first.
+        var ground = site.Generator is CFMegaGenerator mega
+            ? mega.Footprint(middle, CFAdventureSiteSystem.Cardinal(middle))
+            : new Box2i(middle - new Vector2i(half, half), middle + new Vector2i(half, half));
+        foreach (var (index, _) in LayTiles(comp, surface, ground))
         {
             comp.Unsown.Add(index);
         }
 
-        var site = _prototypes.Index(adventure.Site ?? planet.Site);
         var region = CFPlanetRules.RegionOf(middle - comp.Centre, comp.RegionSize);
         Vector2i entrance;
         EntityCoordinates deepest;
@@ -139,12 +143,39 @@ public sealed partial class CFPlanetBelowSystem
             entrance = built.Entrance;
             deepest = _maps.GridTileToLocal(surface, surface.Comp, built.Deepest);
             keepOff = built.Floor;
+
+            // A mega dungeon goes on down under its last stage: the core is at the bottom.
+            if (site.Generator is CFMegaGenerator { Depths.Count: > 0 } deep && built.End is { } end)
+            {
+                var depths = await BuildDepths(ent, region, adventure, deep, end, CFAdventureSiteSystem.Cardinal(middle), partySize, seed);
+                if (TerminatingOrDeleted(top))
+                {
+                    DeleteVoyage(comp, top);
+                    return null;
+                }
+
+                if (depths is { } down)
+                {
+                    comp.Keep.Add(Grown(down.Hall.Bounds, SiteMargin));
+                    areas = areas.Append(down.Hall.Bounds).ToList();
+                    foreach (var more in down.MoreHalls)
+                    {
+                        comp.Keep.Add(Grown(more.Bounds, SiteMargin));
+                        areas = areas.Append(more.Bounds).ToList();
+                    }
+
+                    deepest = _maps.GridTileToLocal(down.DeepestGrid, Comp<MapGridComponent>(down.DeepestGrid), down.Deepest);
+                }
+                else
+                {
+                    Log.Warning($"{adventure.ID}'s depths could not be built, so its core stays on the ground.");
+                }
+            }
         }
 
         LayRoad(comp, surface, entrance, keepOff);
 
         // The ground laid before the site, and the landing, are inside the bounds too.
-        var ground = new Box2i(middle - new Vector2i(half, half), middle + new Vector2i(half, half));
         FixBounds(ent, areas.Append(ground));
 
         // The goal: break it at the end of the site for the adventure's XP.
@@ -159,6 +190,80 @@ public sealed partial class CFPlanetBelowSystem
             _maps.GridTileToLocal(surface, surface.Comp, entrance),
             deepest,
             comp.Network);
+    }
+
+    /// <summary>
+    /// Builds a mega dungeon's depths, one on each level below the ground, under its last stage at the adventure's own
+    /// level for the crew's party: centred under the end of that stage's trail, moved on along <paramref name="axis"/> until the
+    /// first keeps its reach and 2 tiles off whatever is already dug on its level (a village's cellars), never past the
+    /// stage's box. The way down is a cave's mouth on the stage's walkable ground at the end of its trail.
+    /// </summary>
+    private async Task<CFDescentResult?> BuildDepths(Entity<CFPlanetBelowComponent> ent, Vector2i region,
+        CFAdventurePrototype adventure, CFMegaGenerator mega, CFStageEnd end, Vector2i axis, int partySize, int seed)
+    {
+        var floors = new List<CFDescentFloor>();
+        foreach (var depth in mega.Depths)
+        {
+            floors.Add(new CFDescentFloor(_prototypes.Index(depth.Site), adventure.Level, depth.Encounters, partySize, depth.Ways));
+        }
+
+        // The trail ends at the rim of the clearing it leads to: the mouth is wanted there, and the depths under it.
+        var trailEnd = end.Goal;
+        if (end.Trail.Count > 0)
+            trailEnd = end.Trail.OrderBy(t => (t - end.Goal).LengthSquared).ThenBy(t => t.X).ThenBy(t => t.Y).First();
+
+        var dug = ent.Comp.DeepMaps.Count > 0 ? DugTiles(ent.Comp.DeepMaps[0]) : new HashSet<Vector2i>();
+        var ground = new CFDescentGround(end.Walkable, end.Entrance, trailEnd)
+        {
+            Trail = end.Trail,
+            Populated = end.Populated,
+            Placed = end.Placed,
+            Dug = dug,
+            Axis = axis,
+            Within = end.Bounds,
+        };
+
+        var under = trailEnd;
+        var clearance = mega.Depths[0].Reach + 2;
+        for (var i = 0; i < 64 && dug.Any(t => Math.Max(Math.Abs(t.X - under.X), Math.Abs(t.Y - under.Y)) <= clearance); i++)
+        {
+            under += axis * 2;
+        }
+
+        under = Within(under, ground, "moved off the dug tiles");
+
+        var result = await BuildDescent(ent, region, seed, floors, under, CFDescentHall.CaveMouth, null, ground);
+        var built = result?.Floors ?? 0;
+        if (built < mega.Depths.Count)
+        {
+            var missing = string.Join(", ", mega.Depths.Skip(built).Select(d => d.Site.Id));
+            Log.Warning($"{adventure.ID} built {built} of its {mega.Depths.Count} depths: {missing} left out.");
+        }
+
+        return result;
+    }
+
+    /// <summary>The tiles of every grid on a level of earth other than the earth itself, as world tiles.</summary>
+    private HashSet<Vector2i> DugTiles(EntityUid level)
+    {
+        var dug = new HashSet<Vector2i>();
+        if (!TryComp(level, out MapGridComponent? earth))
+            return dug;
+
+        var grids = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+        while (grids.MoveNext(out var uid, out var grid, out var xform))
+        {
+            if (uid == level || xform.MapUid != level)
+                continue;
+
+            var tiles = _maps.GetAllTiles(uid, grid);
+            while (tiles.MoveNext(out var tile))
+            {
+                dug.Add(_maps.TileIndicesFor(level, earth, _maps.GridTileToLocal(uid, grid, tile.Value.GridIndices)));
+            }
+        }
+
+        return dug;
     }
 
     /// <summary>
