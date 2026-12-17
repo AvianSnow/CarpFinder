@@ -259,8 +259,8 @@ public sealed partial class CFPlanetBelowComponent : Component
     public TimeSpan NextScan;
 
     /// <summary>
-    /// Whether a region nobody is near is taken away again, to be built anew when someone comes back. Off for a
-    /// voyage's world, which is small and deleted whole.
+    /// Whether a region nobody is near, and no player has set foot in (<see cref="Walked"/>), is taken away again,
+    /// to be built anew when someone comes back. Off for a voyage's world, which is small and deleted whole.
     /// </summary>
     [DataField]
     public bool Unloads = true;
@@ -284,16 +284,20 @@ public sealed partial class CFPlanetBelowComponent : Component
     [ViewVariables]
     public List<CFPlanetRegionUnload> Unloading = new();
 
-    /// <summary>The tiles each built region's site covers, with a margin: a player inside has been to the site.</summary>
-    [ViewVariables]
-    public Dictionary<Vector2i, List<Box2i>> SiteAreas = new();
-
     /// <summary>
-    /// Regions whose site a player has been to. Built again after being taken away, such a site has no monsters and
-    /// no treasure, or leaving and coming back would fill it again.
+    /// Regions a player has set foot in: standing on the ground, a hill, a storey or a floor under it, not aboard an
+    /// airship over it. They are never taken away, so what players build and leave there lasts the round. Ground
+    /// that was only flown over can go.
     /// </summary>
     [ViewVariables]
-    public HashSet<Vector2i> Visited = new();
+    public HashSet<Vector2i> Walked = new();
+
+    /// <summary>
+    /// How near a region's edge, in tiles, a player on foot counts as in that region too: something can be built or
+    /// set down that far across the line.
+    /// </summary>
+    [DataField]
+    public int WalkedMargin = 8;
 
     /// <summary>When regions with nobody near are next looked for.</summary>
     [ViewVariables]
@@ -363,9 +367,6 @@ public sealed class CFPlanetRegionJob
 
     /// <summary>The next chunk of the region to lay, counted row by row.</summary>
     public int NextChunk;
-
-    /// <summary>The region was taken away after a player had been to its site: the site is built with nobody in it.</summary>
-    public bool Spent;
 }
 
 /// <summary>

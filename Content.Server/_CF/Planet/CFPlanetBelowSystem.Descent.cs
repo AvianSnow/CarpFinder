@@ -33,7 +33,7 @@ public sealed partial class CFPlanetBelowSystem
     /// Builds a site that goes down: up to <paramref name="floors"/> floors on the levels under the surface, each the
     /// site built again a level harder, then the stairs between them, then <paramref name="hall"/> on the surface over
     /// the first. A floor below the last stair that fitted is thrown away. Null when not even the first floor and its
-    /// way up could be built, with nothing left behind. With <paramref name="empty"/>, no floor has monsters or treasure.
+    /// way up could be built, with nothing left behind.
     /// </summary>
     public Task<CFDescentResult?> BuildDescent(
         Entity<CFPlanetBelowComponent> ent,
@@ -44,13 +44,12 @@ public sealed partial class CFPlanetBelowSystem
         Vector2i middle,
         CFDescentHall hall,
         int floors,
-        Vector2i? toward = null,
-        bool empty = false)
+        Vector2i? toward = null)
     {
         var list = new List<CFDescentFloor>();
         for (var i = 0; i < Math.Min(floors, ent.Comp.DeepMaps.Count); i++)
         {
-            list.Add(new CFDescentFloor(site, CFPlanetDescent.FloorLevel(level, i), empty ? NoThreats : null));
+            list.Add(new CFDescentFloor(site, CFPlanetDescent.FloorLevel(level, i)));
         }
 
         return BuildDescent(ent, region, seed, list, middle, hall, toward);

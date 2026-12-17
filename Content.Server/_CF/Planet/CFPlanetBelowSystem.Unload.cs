@@ -16,9 +16,10 @@ using Robust.Shared.Player;
 namespace Content.Server.CF.Planet;
 
 /// <summary>
-/// Taking a region of the planet away again once nobody is near it. The ground is one grid, and a client that has
-/// fallen behind is sent every chunk of it that changed since: the fewer regions there are, the less that can be.
-/// A region is built from its seed, so one that went comes back as it was, less whatever players did to it.
+/// Taking a region of the planet away again once nobody is near it, when no player ever set foot in it: ground laid
+/// under an airship's flight and never landed on. The ground is one grid whose roof is sent whole on every change,
+/// so the fewer regions there are, the less that is. A region is built from its seed, so one that went comes back
+/// as it was. Where players have walked nothing is taken away, and what they build and leave lasts the round.
 /// </summary>
 public sealed partial class CFPlanetBelowSystem
 {
@@ -68,12 +69,12 @@ public sealed partial class CFPlanetBelowSystem
     }
 
     /// <summary>
-    /// Whether a region is one that can go at all: built, not being built or taken away, and not one of those under
-    /// the station, where whoever falls off it lands.
+    /// Whether a region is one that can go at all: built, not being built or taken away, not one a player has set
+    /// foot in, and not one of those under the station, where whoever falls off it lands.
     /// </summary>
     public bool MayUnload(CFPlanetBelowComponent comp, Vector2i region)
     {
-        if (!comp.Started.Contains(region))
+        if (!comp.Started.Contains(region) || comp.Walked.Contains(region))
             return false;
 
         foreach (var job in comp.Queue)
@@ -133,6 +134,32 @@ public sealed partial class CFPlanetBelowSystem
 
             anchors.Add(Vector2.Transform(grid.LocalAABB.Center, _transform.GetWorldMatrix(xform)));
         }
+    }
+
+    /// <summary>
+    /// Notes the regions a body stands in, when it stands on the planet itself: its ground, or a grid that is part of
+    /// the world on one of the planet's own levels (a hilltop, a storey, a crypt's floor). Not aboard an airship, and
+    /// not in the air. True when it does.
+    /// </summary>
+    public bool NoteStanding(Entity<CFPlanetBelowComponent> ent, EntityUid body)
+    {
+        var comp = ent.Comp;
+        if (!TryComp(body, out TransformComponent? xform) || xform.GridUid is not { } grid || xform.MapUid is not { } map)
+            return false;
+
+        if (map != comp.SurfaceMap && !comp.LevelMaps.Contains(map) && !comp.DeepMaps.Contains(map))
+            return false;
+
+        if (grid != map && !HasComp<CFAnchoredGridComponent>(grid))
+            return false;
+
+        var local = _transform.GetWorldPosition(xform) - comp.Centre;
+        foreach (var region in CFPlanetRules.RegionsNear(local, comp.RegionSize, comp.WalkedMargin))
+        {
+            comp.Walked.Add(region);
+        }
+
+        return true;
     }
 
     private bool OnNetwork(CFPlanetBelowComponent comp, TransformComponent xform)
@@ -215,7 +242,6 @@ public sealed partial class CFPlanetBelowSystem
                 unload.Grids.Add(uid);
         }
 
-        comp.SiteAreas.Remove(region);
         comp.Idle.Remove(region);
         comp.Unloading.Add(unload);
         return true;

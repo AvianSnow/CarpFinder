@@ -50,9 +50,6 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
     private static readonly TimeSpan ScanEvery = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan UnloadCheckEvery = TimeSpan.FromSeconds(10);
 
-    /// <summary>The encounters of a site built with nobody in it.</summary>
-    private static readonly IReadOnlyList<CFThreat> NoThreats = Array.Empty<CFThreat>();
-
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -365,7 +362,6 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             Region = region,
             Seed = seed,
             Level = LevelOf(comp, region),
-            Spent = comp.Visited.Contains(region),
         };
 
         var landing = new Box2i(comp.Centre - new Vector2i(comp.LandingRadius, comp.LandingRadius),
@@ -456,8 +452,8 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
     }
 
     /// <summary>
-    /// Queues the regions near every player with a body on any level of the planet's network, and notes whose site a
-    /// player on or under the ground has been to.
+    /// Queues the regions near every player with a body on any level of the planet's network, and notes the regions
+    /// a player stands in (<see cref="NoteStanding"/>), which then stay for the round.
     /// </summary>
     private void ScanPlayers(Entity<CFPlanetBelowComponent> ent)
     {
@@ -471,20 +467,9 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
                 continue;
             }
 
-            var position = _transform.GetWorldPosition(xform);
-            Queue(ent, position);
-
-            // On the ground, on a hill or a storey over it, or anywhere under it.
-            if (comp.SiteAreas.Count == 0 || !TryComp(map, out CFZMapComponent? level) ||
-                level.Depth > comp.SurfaceDepth + comp.LevelMaps.Count)
-            {
-                continue;
-            }
-
-            var tile = new Vector2i((int) MathF.Floor(position.X), (int) MathF.Floor(position.Y));
-            var region = CFPlanetRules.RegionOf(tile - comp.Centre, comp.RegionSize);
-            if (comp.SiteAreas.TryGetValue(region, out var areas) && Kept(areas, tile))
-                comp.Visited.Add(region);
+            Queue(ent, _transform.GetWorldPosition(xform));
+            if (comp.Unloads)
+                NoteStanding(ent, uid);
         }
     }
 
@@ -500,10 +485,9 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
             var site = _prototypes.Index(siteId);
             var middle = (box.BottomLeft + box.TopRight) / 2;
             job.Building = job.Descends
-                ? DescentLayout(BuildDescent((uid, comp), job.Region, job.Level, job.Seed, site, middle, job.HallKind, job.Floors, comp.Centre, job.Spent))
+                ? DescentLayout(BuildDescent((uid, comp), job.Region, job.Level, job.Seed, site, middle, job.HallKind, job.Floors, comp.Centre))
                 : _sites.GenerateOn(site, surface, middle, comp.Centre, Math.Max(1, job.Level),
-                    CFEncounterRules.BaseParty, job.Seed, upperLevels: true, levelMaps: WorldLevels(comp, EntityManager),
-                    encounters: job.Spent ? NoThreats : null);
+                    CFEncounterRules.BaseParty, job.Seed, upperLevels: true, levelMaps: WorldLevels(comp, EntityManager));
         }
 
         if (job.Building is { } building)
@@ -523,16 +507,11 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
                 if (layout.Holes is { } holes)
                     comp.Holes.UnionWith(holes);
 
-                var areas = new List<Box2i>();
                 foreach (var area in layout.Areas ?? new List<Box2i> { layout.Bounds })
                 {
-                    var kept = new Box2i(area.BottomLeft - new Vector2i(SiteMargin, SiteMargin),
-                        area.TopRight + new Vector2i(SiteMargin, SiteMargin));
-                    job.Keep.Add(kept);
-                    areas.Add(kept);
+                    job.Keep.Add(new Box2i(area.BottomLeft - new Vector2i(SiteMargin, SiteMargin),
+                        area.TopRight + new Vector2i(SiteMargin, SiteMargin)));
                 }
-
-                comp.SiteAreas[job.Region] = areas;
             }
             else
             {

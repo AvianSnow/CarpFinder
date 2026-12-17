@@ -6,7 +6,6 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Planet;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.Planet;
-using Content.Shared.Mobs.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -15,8 +14,8 @@ using Robust.Shared.Maths;
 namespace Content.IntegrationTests.Tests.CF.Planet;
 
 /// <summary>
-/// A region of the planet below that nobody is near is taken away, and built again from its seed when someone
-/// comes back.
+/// A region of the planet below that nobody is near and no player has set foot in is taken away, and built again
+/// from its seed when someone comes back. Where a player has stood, nothing is taken away.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(CFPlanetBelowSystem))]
@@ -252,37 +251,71 @@ public sealed class CFPlanetUnloadTest : GameTest
         });
     }
 
+    /// <summary>
+    /// A region a player has stood in stays for the round, with nobody left near it, so what was built and left there
+    /// is still there. One an airship only flew over goes.
+    /// </summary>
     [Test]
-    public async Task ASiteSomeoneHasBeenToComesBackEmpty()
+    public async Task ARegionAPlayerHasStoodInStays()
     {
         var planet = await MakePlanet(24, comp =>
         {
-            comp.SiteChance = 1f;
-            comp.Sites = new List<CFPlanetSiteChance> { new() { Site = "Forest" } };
+            comp.Unloads = true;
+            comp.UnloadAfter = TimeSpan.FromSeconds(1);
         });
-        await Server.WaitPost(() => Planets.Queue(planet, Far));
-        await Built(planet);
 
-        var region = RegionAt(planet.Comp, Far);
-        await Server.WaitAssertion(() =>
+        var walked = new Vector2(-400, -400);
+        EntityUid body = default;
+        EntityUid left = default;
+        await Server.WaitPost(() =>
         {
-            Assert.That(planet.Comp.SiteAreas, Does.ContainKey(region), "The region has a site.");
-            Assert.That(Standing(planet, region).Count(SEntMan.HasComponent<MobStateComponent>), Is.GreaterThan(0),
-                "With creatures in it.");
-
-            // As a player standing in the site would have marked it.
-            planet.Comp.Visited.Add(region);
+            Planets.Queue(planet, Far);
+            Planets.Queue(planet, walked);
         });
-
-        await TakeAway(planet, region);
-        await Server.WaitPost(() => Planets.Queue(planet, Far));
         await Built(planet);
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(planet.Comp.SiteAreas, Does.ContainKey(region), "The site is built again.");
-            Assert.That(Standing(planet, region).Count(SEntMan.HasComponent<MobStateComponent>), Is.Zero,
-                "Nothing waits in a site that was cleared once.");
+            var surface = planet.Comp.SurfaceMap!.Value;
+
+            // Someone stands there, sets a thing down, and is gone again.
+            body = SEntMan.SpawnEntity(null, new EntityCoordinates(surface, walked));
+            Assert.That(Planets.NoteStanding(planet, body), "Standing on the ground counts.");
+            left = SEntMan.SpawnEntity(null, new EntityCoordinates(surface, walked + new Vector2(1, 0)));
+            SEntMan.DeleteEntity(body);
+
+            // Someone in the air over the other region, on no ground at all, has not set foot in it.
+            var flier = SEntMan.SpawnEntity(null, new EntityCoordinates(planet.Comp.LevelMaps[^1], Far));
+            Assert.That(Planets.NoteStanding(planet, flier), Is.False, "Being over the ground does not.");
+            SEntMan.DeleteEntity(flier);
+
+            Assert.That(planet.Comp.Walked, Does.Contain(RegionAt(planet.Comp, walked)));
+            Assert.That(planet.Comp.Walked, Does.Not.Contain(RegionAt(planet.Comp, Far)));
+            Assert.That(Planets.MayUnload(planet.Comp, RegionAt(planet.Comp, walked)), Is.False);
+        });
+
+        for (var i = 0; i < 300; i++)
+        {
+            var gone = false;
+            await Server.WaitPost(() => gone = !planet.Comp.Started.Contains(RegionAt(planet.Comp, Far)) && !Planets.Busy(planet.Comp));
+            if (gone)
+                break;
+
+            await Pair.RunTicksSync(10);
+        }
+
+        // Long enough that the walked region would have gone too, were it going.
+        await Pair.RunTicksSync(400);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(planet.Comp.Started, Does.Not.Contain(RegionAt(planet.Comp, Far)), "The region only flown over went.");
+                Assert.That(planet.Comp.Started, Does.Contain(RegionAt(planet.Comp, walked)), "The one someone stood in stayed.");
+                Assert.That(SEntMan.EntityExists(left), "And so did what was left there.");
+                Assert.That(Ground(planet, RegionAt(planet.Comp, walked)), Is.Not.Empty);
+            });
         });
     }
 }
