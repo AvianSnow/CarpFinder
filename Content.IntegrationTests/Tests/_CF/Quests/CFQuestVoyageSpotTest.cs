@@ -244,7 +244,9 @@ public sealed class CFQuestVoyageSpotTest : GameTest
             var below = SEntMan.System<CFPlanetBelowSystem>();
             var surfaceUid = world.Comp.SurfaceMap!.Value;
             var surface = new Entity<MapGridComponent>(surfaceUid, SEntMan.GetComponent<MapGridComponent>(surfaceUid));
-            var allowed = below.QuestGround(world.Comp.SurfaceMap!.Value);
+            // The world's own map holds the rule. Asked of any other map there is none, and everything passes.
+            var allowed = below.QuestGround(world.Owner);
+            Assert.That(allowed(surfaceUid, new Vector2i(1_000_000, 1_000_000)), Is.False, "The rule refuses ground far outside the world.");
 
             var tiles = new List<Vector2i>();
             var query = SEntMan.AllEntityQueryEnumerator<CFQuestTargetComponent, TransformComponent>();
@@ -277,7 +279,9 @@ public sealed class CFQuestVoyageSpotTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var maps = SEntMan.System<SharedMapSystem>();
-            var allowed = SEntMan.System<CFPlanetBelowSystem>().QuestGround(world.Comp.SurfaceMap!.Value);
+            var allowed = SEntMan.System<CFPlanetBelowSystem>().QuestGround(world.Owner);
+            Assert.That(allowed(world.Comp.SurfaceMap!.Value, new Vector2i(1_000_000, 1_000_000)), Is.False,
+                "The rule refuses ground far outside the world.");
             var ids = entries.Select(e => e.Id).ToHashSet();
             var placed = 0;
             var spots = new HashSet<(EntityUid, Vector2i)>();

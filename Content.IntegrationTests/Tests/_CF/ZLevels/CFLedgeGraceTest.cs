@@ -111,10 +111,11 @@ public sealed class CFLedgeGraceTest : GameTest
 
     /// <summary>
     /// Two levels with a hole at the middle of the upper one, and a creature stepped into it. With <paramref name="from"/>
-    /// it stands on that tile first, long enough for it to be the last floor it stood on.
+    /// it stands on that tile first, long enough for it to be the last floor it stood on. With
+    /// <paramref name="openAir"/> the level below has no floor under the hole either.
     /// </summary>
     private async Task<(MapId Low, MapId High, EntityUid Creature)> IntoTheHole(string proto, bool knockedOut = false,
-        Vector2i? from = null, bool meansTo = false)
+        Vector2i? from = null, bool meansTo = false, bool openAir = false)
     {
         MapId low = default;
         MapId high = default;
@@ -126,6 +127,11 @@ public sealed class CFLedgeGraceTest : GameTest
             high = Level();
             Combine(low, high);
             Open(high, 0, 0);
+
+            // Open air: nothing under the opening on the level below either, as past an island's edge.
+            if (openAir)
+                Open(low, 0, 0);
+
             creature = SEntMan.SpawnAtPosition(proto, At(high, 3, 3));
             if (knockedOut)
                 SEntMan.System<MobStateSystem>().ChangeMobState(creature, MobState.Critical);
@@ -219,24 +225,143 @@ public sealed class CFLedgeGraceTest : GameTest
         });
     }
 
+    private void StepIn(MapId high, EntityUid creature)
+    {
+        SEntMan.System<SharedTransformSystem>().SetCoordinates(creature, At(high, 0, 0));
+        SEntMan.System<SharedPhysicsSystem>().WakeBody(creature);
+    }
+
+    private void SetReflex(EntityUid creature, int reflex)
+    {
+        SEntMan.GetComponent<Content.Shared.CF.Combat.CFCombatantComponent>(creature).PrintedReflex = reflex;
+    }
+
+    /// <summary>
+    /// A held move key walks a caught creature straight back onto the hole. For a short while after a catch it is
+    /// simply held at the edge, with no new roll: one success is not followed by a roll every step until one fails.
+    /// </summary>
     [Test]
-    public async Task ASaveIsRolledEachTimeItStepsIn()
+    public async Task AfterACatchItIsHeldAtTheEdgeForAWhile()
     {
         var from = new Vector2i(1, 0);
-        var (_, high, catcher) = await IntoTheHole("CFLedgeTestCatcher", from: from);
+        var (low, high, creature) = await IntoTheHole("CFLedgeTestCatcher", from: from);
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() => Assert.That(TileOf(high, creature), Is.EqualTo(from), "Caught and put back."));
+
+        // Any roll from here on would fail: only being held keeps it up.
+        await Server.WaitPost(() => SetReflex(creature, -60));
         for (var i = 0; i < 3; i++)
         {
+            await Server.WaitPost(() => StepIn(high, creature));
             await Pair.RunTicksSync(5);
-            await Server.WaitAssertion(() => Assert.That(TileOf(high, catcher), Is.EqualTo(from), "Caught and put back."));
-            await Server.WaitPost(() =>
+            await Server.WaitAssertion(() =>
             {
-                SEntMan.System<SharedTransformSystem>().SetCoordinates(catcher, At(high, 0, 0));
-                SEntMan.System<SharedPhysicsSystem>().WakeBody(catcher);
+                Assert.That(MapOf(creature), Is.EqualTo(high), "Steady at the edge, it does not roll again.");
+                Assert.That(TileOf(high, creature), Is.EqualTo(from), "It is held back on the floor.");
             });
         }
 
+        // Once it has had time to step away, the hole is a hazard again.
+        await Seconds(CFLedgeGraceSystem.SteadySeconds + 0.5f);
+        await Server.WaitPost(() => StepIn(high, creature));
+        await Seconds(1.5f);
+        await Server.WaitAssertion(() => Assert.That(MapOf(creature), Is.EqualTo(low), "Later it rolls again, and this roll fails."));
+    }
+
+    /// <summary>The Drop down verb: a creature that says it means to go down makes no save at the next hole, once.</summary>
+    [Test]
+    public async Task ACreatureThatChoosesToDropGoesDownOnce()
+    {
+        var from = new Vector2i(1, 0);
+        var (low, high, creature) = await IntoTheHole("CFLedgeTestCatcher", from: from);
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() => Assert.That(TileOf(high, creature), Is.EqualTo(from), "It would catch itself every time."));
+
+        await Server.WaitPost(() =>
+        {
+            Assert.That(SEntMan.System<CFLedgeGraceSystem>().HoleNear(creature), "It stands beside a hole, so the verb is offered.");
+            SEntMan.System<CFLedgeGraceSystem>().MeanToDrop(creature);
+            StepIn(high, creature);
+        });
+        await Seconds(1.5f);
+        await Server.WaitAssertion(() => Assert.That(MapOf(creature), Is.EqualTo(low), "Meaning to drop, it made no save."));
+
+        // The choice was for that one drop.
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(creature, At(high, 1, 0));
+            SEntMan.System<SharedPhysicsSystem>().WakeBody(creature);
+        });
+        await Seconds(CFLedgeGraceSystem.SteadySeconds + 0.5f);
+        await Server.WaitPost(() => StepIn(high, creature));
         await Seconds(1f);
-        await Server.WaitAssertion(() => Assert.That(MapOf(catcher), Is.EqualTo(high)));
+        await Server.WaitAssertion(() => Assert.That(MapOf(creature), Is.EqualTo(high), "At the next hole it catches itself again."));
+    }
+
+    [Test]
+    public async Task NoHoleNearNoDropVerb()
+    {
+        EntityUid creature = default;
+        await Server.WaitPost(() =>
+        {
+            _levels.Clear();
+            var low = Level();
+            var high = Level();
+            Combine(low, high);
+            creature = SEntMan.SpawnAtPosition("CFLedgeTestCatcher", At(high, 3, 3));
+        });
+        await Pair.RunTicksSync(2);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.System<CFLedgeGraceSystem>().HoleNear(creature), Is.False));
+    }
+
+    /// <summary>
+    /// Past an island's edge or a flying ship's deck there is no floor on the level below: that is open air, not a
+    /// hole in a floor. There the creature hangs a second and then tries Grab an Edge, as before the hazard came.
+    /// </summary>
+    [Test]
+    public async Task OverOpenAirItHangsASecondThenGrabsAnEdge()
+    {
+        var (_, high, catcher) = await IntoTheHole("CFLedgeTestCatcher", openAir: true);
+
+        await Seconds(0.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(catcher), Is.EqualTo(high));
+            Assert.That(TileOf(high, catcher), Is.EqualTo(Vector2i.Zero), "Half a second in, it still hangs over the drop: no roll yet.");
+            Assert.That(SEntMan.TryGetComponent(catcher, out CFLedgeGraceComponent grace) && !grace.Expired, "Held up for its second.");
+        });
+
+        await Seconds(1.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(catcher), Is.EqualTo(high), "Then Grab an Edge, which it makes.");
+            Assert.That(TileOf(high, catcher), Is.Not.EqualTo(Vector2i.Zero), "It is on the floor beside the drop.");
+            Assert.That(SEntMan.HasComponent<CFLedgeGraceComponent>(catcher), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task OverOpenAirAFailedGrabFallsAfterTheSecond()
+    {
+        var (low, high, faller) = await IntoTheHole("CFLedgeTestFaller", openAir: true);
+
+        await Seconds(0.5f);
+        await Server.WaitAssertion(() => Assert.That(MapOf(faller), Is.EqualTo(high), "It has its second over open air, even with no hope of the grab."));
+
+        await Seconds(2.5f);
+        await Server.WaitAssertion(() => Assert.That(MapOf(faller), Is.EqualTo(low), "Then it fails Grab an Edge and falls."));
+    }
+
+    [Test]
+    public async Task AFlyingCreatureThatIsKnockedOutFalls()
+    {
+        var (low, high, flyer) = await IntoTheHole("CFLedgeTestFlyer");
+        await Seconds(1f);
+        await Server.WaitAssertion(() => Assert.That(MapOf(flyer), Is.EqualTo(high), "Flying, it stays up."));
+
+        await Server.WaitPost(() => SEntMan.System<MobStateSystem>().ChangeMobState(flyer, MobState.Critical));
+        await Seconds(2f);
+        await Server.WaitAssertion(() => Assert.That(MapOf(flyer), Is.EqualTo(low), "Out cold, it flies no more."));
     }
 
     [Test]

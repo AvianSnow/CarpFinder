@@ -1,4 +1,5 @@
 using Content.Shared.Maps;
+using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Gathering;
@@ -25,9 +26,17 @@ public sealed partial class CFFloorBreakPrototype : IPrototype
     [DataField(required: true)]
     public CFToolWork Kind;
 
-    /// <summary>How many swings it takes.</summary>
+    /// <summary>How many swings of the tool it takes, a second each.</summary>
     [DataField]
     public int Hits = 3;
+
+    /// <summary>What a swing sounds like. Left null, the tool's own hit sound.</summary>
+    [DataField]
+    public SoundSpecifier? Sound;
+
+    /// <summary>What the last swing sounds like, as the tile gives way. Left null, as <see cref="Sound"/>.</summary>
+    [DataField]
+    public SoundSpecifier? BreakSound;
 
     /// <summary>
     /// What the tile becomes. Left null, a hole where there is floor on the level straight below

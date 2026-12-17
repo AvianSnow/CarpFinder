@@ -40,6 +40,12 @@ public sealed class CFFloorWorkTest : GameTest
     maxHp: 50
     currentHp: 50
   - type: CFAbilityScore
+
+- type: floorBreak
+  id: CFFloorWorkTestLattice
+  tiles: [ Lattice ]
+  kind: Chop
+  hits: 1
 ";
 
     private MapId _low;
@@ -209,9 +215,10 @@ public sealed class CFFloorWorkTest : GameTest
     }
 
     [Test]
-    public async Task OnAPlanetsGroundThePlanksComeOffToTheFoundation()
+    public async Task OnBiomeGroundThePlanksComeOffToTheFoundation()
     {
-        // A planet's ground regrows its own tiles and nothing falls through it but where a site dug: no hole there.
+        // A map with a biome (an old planet, the earth under a village) grows its own tiles back and lets nothing fall
+        // through it but where a site dug: no hole there.
         await Floors();
         await Server.WaitAssertion(() =>
         {
@@ -222,6 +229,70 @@ public sealed class CFFloorWorkTest : GameTest
             Swing(axe, 0, 0);
             Swing(axe, 0, 0);
             Assert.That(At(0, 0), Is.EqualTo(Foundation));
+        });
+    }
+
+    [Test]
+    public async Task OnAGridOverBiomeEarthNoHoleIsOpened()
+    {
+        // A crypt floor is a grid on a map filled with earth by a biome. Nothing falls there but through a dug hole,
+        // so a chopped hole would be one nobody falls through.
+        await Floors();
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.AddComponent<Content.Shared.Parallax.Biomes.BiomeComponent>(Maps.GetMapOrInvalid(_high));
+            var axe = Tool("CFHatchet");
+            Set(0, 0, Planks);
+            Assert.That(Work.HoleAllowed(_highGrid.Owner, new Vector2i(0, 0)), Is.False);
+            Swing(axe, 0, 0);
+            Swing(axe, 0, 0);
+            Assert.That(At(0, 0), Is.EqualTo(Foundation));
+        });
+    }
+
+    [Test]
+    public async Task PlanksOverATableBelowBecomeFoundation()
+    {
+        await Floors();
+        await Server.WaitPost(() =>
+        {
+            SEntMan.SpawnAtPosition("CFTableWooden", Maps.GridTileToLocal(_lowGrid.Owner, _lowGrid.Comp, new Vector2i(-2, 2)));
+        });
+        await Pair.RunTicksSync(2);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Work.HoleAllowed(_highGrid.Owner, new Vector2i(-2, 2)), Is.False, "A table stands under it.");
+        });
+    }
+
+    [Test]
+    public async Task PlanksUnderAWallComeOffWhereNoHoleWouldOpen()
+    {
+        // With no room below the planks only come off to the foundation, so what is fixed to the tile is in no danger.
+        await Floors(below: false);
+        await Server.WaitAssertion(() =>
+        {
+            var axe = Tool("CFHatchet");
+            Set(1, 1, Planks);
+            SEntMan.SpawnAtPosition("CFWallStone", Maps.GridTileToLocal(_highGrid.Owner, _highGrid.Comp, new Vector2i(1, 1)));
+            Assert.That(Swing(axe, 1, 1), Is.EqualTo(CFFloorSwing.Counted));
+            Assert.That(Swing(axe, 1, 1), Is.EqualTo(CFFloorSwing.Broke));
+            Assert.That(At(1, 1), Is.EqualTo(Foundation));
+        });
+    }
+
+    [Test]
+    public async Task ATileWithNothingUnderItIsLeftWhereNoHoleMayOpen()
+    {
+        // The test rule breaks stock's lattice, which is laid on space, the empty tile. With no room below it has
+        // nothing to become but a hole, so it is left alone.
+        await Floors(below: false);
+        await Server.WaitAssertion(() =>
+        {
+            var axe = Tool("CFHatchet");
+            Set(0, 0, "Lattice");
+            Assert.That(Swing(axe, 0, 0), Is.EqualTo(CFFloorSwing.Nothing));
+            Assert.That(At(0, 0), Is.EqualTo("Lattice"), "Never a hole into the void.");
         });
     }
 

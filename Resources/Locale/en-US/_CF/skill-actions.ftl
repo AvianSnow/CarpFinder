@@ -40,3 +40,5 @@ cf-skill-repair-critical = Repaired, good as new
 cf-skill-repair-success = Repaired
 cf-skill-repair-failure = No better than before.
 cf-skill-repair-critical-failure = You damage it further.
+
+cf-skill-drop-down = Drop down the hole

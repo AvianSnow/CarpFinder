@@ -245,6 +245,36 @@ public sealed class CFRoofBreakTest : GameTest
         });
     }
 
+    /// <summary>
+    /// In a house the slopes stand on the rim, over the top of the storey's outer wall. When the frame breaks, its own
+    /// tile stays as roof there, and only the tile behind it, over the room, opens: nobody is dropped into a wall.
+    /// </summary>
+    [Test]
+    public async Task OverAWallTopTheFramesOwnTileStays()
+    {
+        await TwoLevels();
+        await Server.WaitPost(() =>
+        {
+            SEntMan.SpawnAtPosition("CFWallStone", Maps.GridTileToLocal(_lowGrid.Owner, _lowGrid.Comp, new Vector2i(0, 0)));
+        });
+        await Pair.RunTicksSync(2);
+        await Server.WaitAssertion(() =>
+        {
+            Hit(Spawn("CFZLevelStairsRoofRed", 0, 0), 30);
+            var frame = Find(0, 0, "CFZLevelRoofFrame");
+            Assert.That(frame, Is.Not.Null);
+            Hit(frame!.Value, 20);
+            Assert.That(Empty(0, 0), Is.False, "Over the wall top the roof tile stays.");
+            Assert.That(Empty(0, 1), Is.True, "The tile behind, over the room, opens.");
+        });
+
+        await Pair.RunTicksSync(2);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Find(0, 0, "CFZLevelRoofFrame"), Is.Null, "The frame itself is gone.");
+        });
+    }
+
     [Test]
     public async Task TheHoleDropsIntoTheRoom()
     {

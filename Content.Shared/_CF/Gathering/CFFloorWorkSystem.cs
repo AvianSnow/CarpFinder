@@ -30,12 +30,16 @@ public sealed partial class CFFloorWorkSystem : EntitySystem
     /// <summary>How long one swing at a floor takes.</summary>
     public static readonly TimeSpan SwingTime = TimeSpan.FromSeconds(1);
 
+    /// <summary>How much a swing's pitch varies, so a row of them does not sound like one sample on repeat.</summary>
+    private const float SwingPitchVariation = 0.05f;
+
     [Dependency] private INetManager _net = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private CFToolWorkSystem _work = default!;
     [Dependency] private CFSharedZLevelsSystem _zLevels = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -51,7 +55,7 @@ public sealed partial class CFFloorWorkSystem : EntitySystem
             return;
 
         var tile = _maps.CoordinatesToTile(gridUid, grid, args.ClickLocation);
-        if (Rule((gridUid, grid), tile, ent) is not { } rule)
+        if (Rule((gridUid, grid), tile, ent) is not { } rule || !Becomes((gridUid, grid), tile, rule, out _))
             return;
 
         args.Handled = true;
@@ -83,8 +87,16 @@ public sealed partial class CFFloorWorkSystem : EntitySystem
         if (_net.IsClient)
             return;
 
+        // The tile may have moved off since the click: it can be on another grid, such as a ship casting off.
+        var gridUid = GetEntity(args.Grid);
+        if (!TryComp(gridUid, out MapGridComponent? grid) ||
+            !_interaction.InRangeUnobstructed(args.User, _maps.GridTileToLocal(gridUid, grid, args.GridTile)))
+        {
+            return;
+        }
+
         // On to the next swing until the tile changes: the next stage is asked for with another click.
-        args.Repeat = Swing(GetEntity(args.Grid), args.GridTile, ent, args.User) == CFFloorSwing.Counted;
+        args.Repeat = Swing(gridUid, args.GridTile, ent, args.User) == CFFloorSwing.Counted;
     }
 
     /// <summary>A tile that changed for any reason starts over.</summary>
@@ -101,55 +113,93 @@ public sealed partial class CFFloorWorkSystem : EntitySystem
     }
 
     /// <summary>
-    /// One swing of <paramref name="tool"/> at a floor tile. The last swing of a stage changes the tile.
-    /// Server only: a client is told nothing happened.
+    /// One swing of <paramref name="tool"/> at a floor tile. The last swing of a stage changes the tile, and tells
+    /// <paramref name="user"/> so. Server only: a client is told nothing happened.
     /// </summary>
     public CFFloorSwing Swing(EntityUid gridUid, Vector2i tile, EntityUid tool, EntityUid? user = null)
     {
         if (_net.IsClient || !TryComp(gridUid, out MapGridComponent? grid))
             return CFFloorSwing.Nothing;
 
-        if (Rule((gridUid, grid), tile, tool) is not { } rule || Blocked((gridUid, grid), tile, rule))
+        if (Rule((gridUid, grid), tile, tool) is not { } rule ||
+            !Becomes((gridUid, grid), tile, rule, out var becomes) ||
+            Blocked((gridUid, grid), tile, rule))
+        {
             return CFFloorSwing.Nothing;
-
-        if (CompOrNull<MeleeWeaponComponent>(tool)?.HitSound is { } sound)
-            _audio.PlayPvs(sound, _maps.GridTileToLocal(gridUid, grid, tile), sound.Params.WithVariation(0.05f));
+        }
 
         var work = EnsureComp<CFFloorWorkComponent>(gridUid);
         var swings = work.Progress.GetValueOrDefault(tile) + 1;
-        if (swings < rule.Hits)
+        var broke = swings >= rule.Hits;
+        var sound = (broke ? rule.BreakSound : null) ?? rule.Sound ?? CompOrNull<MeleeWeaponComponent>(tool)?.HitSound;
+        if (sound != null)
+            _audio.PlayPvs(sound, _maps.GridTileToLocal(gridUid, grid, tile), sound.Params.WithVariation(SwingPitchVariation));
+
+        if (!broke)
         {
             work.Progress[tile] = swings;
             return CFFloorSwing.Counted;
         }
 
         work.Progress.Remove(tile);
-        var def = (ContentTileDefinition) _tiles[_maps.GetTileRef(gridUid, grid, tile).Tile.TypeId];
-        var into = rule.Into ?? (HoleAllowed(gridUid, tile) ? null : def.BaseTurf);
-        _maps.SetTile(gridUid, grid, tile, into is { } id ? new Tile(_tiles[id.Id].TileId) : Tile.Empty);
+        _maps.SetTile(gridUid, grid, tile, becomes);
+        if (user != null)
+        {
+            _popup.PopupEntity(Loc.GetString(becomes.IsEmpty ? "cf-floor-work-hole" : "cf-floor-work-stage"), user.Value, user.Value);
+        }
+
         return CFFloorSwing.Broke;
     }
 
     /// <summary>
-    /// Whether a hole may be opened in this tile: its map has a level below, and at the same place there is open floor.
-    /// Never onto the earth, the void or the open sky under an island, never onto the top of a wall, and never in a
-    /// planet's ground, which grows its own tiles back and lets nothing fall but where a site dug.
+    /// What the tile turns into when this stage is done: the rule's own tile, or for a last stage a hole where one may
+    /// open (<see cref="HoleAllowed"/>) and the tile's base elsewhere. False when there is nothing for it to become:
+    /// a last stage on a tile laid on nothing, with no room below. Such a tile is left alone, never opened to the void.
+    /// </summary>
+    private bool Becomes(Entity<MapGridComponent> grid, Vector2i tile, CFFloorBreakPrototype rule, out Tile becomes)
+    {
+        becomes = Tile.Empty;
+        if (rule.Into is { } into)
+        {
+            becomes = new Tile(_tiles[into.Id].TileId);
+            return true;
+        }
+
+        if (HoleAllowed(grid, tile))
+            return true;
+
+        var def = (ContentTileDefinition) _tiles[_maps.GetTileRef(grid, grid.Comp, tile).Tile.TypeId];
+        if (def.BaseTurf is not { } laidOn)
+            return false;
+
+        // Stock's lattice is laid on space, which is the empty tile: that would be a hole all the same.
+        becomes = new Tile(_tiles[laidOn.Id].TileId);
+        return !becomes.IsEmpty;
+    }
+
+    /// <summary>
+    /// Whether a hole may be opened in this tile: its map has a level below, and at the same place there is open floor
+    /// to land on. Never onto the earth, the void or the open sky under an island, and never onto the top of a wall or
+    /// a table. Never on ground with a biome either, grid or map (an old planet, a crypt floor in a map of earth):
+    /// there the ground grows back, and nothing falls but where a site dug
+    /// (<c>CFSharedZLevelsSystem.ComputeGroundHeightInternal</c>), so a hole would be one nobody falls through.
     /// </summary>
     public bool HoleAllowed(EntityUid gridUid, Vector2i tile)
     {
-        if (!TryComp(gridUid, out MapGridComponent? grid) || HasComp<BiomeComponent>(gridUid) ||
-            Transform(gridUid).MapUid is not { } map || !_zLevels.TryMapDown((map, null), out var below))
+        if (!TryComp(gridUid, out MapGridComponent? grid) || Transform(gridUid).MapUid is not { } map ||
+            HasComp<BiomeComponent>(gridUid) || HasComp<BiomeComponent>(map) ||
+            !_zLevels.TryMapDown((map, null), out var mapBelow))
         {
             return false;
         }
 
         var world = _maps.GridTileToWorldPos(gridUid, grid, tile);
-        if (!_maps.TryFindGridAt(below.Owner, world, out var lowerUid, out var lower))
+        if (!_maps.TryFindGridAt(mapBelow.Owner, world, out var lowerUid, out var lower))
             return false;
 
         // A grid is found wherever its chunks reach, floor or not.
-        var under = _maps.GetTileRef(lowerUid, lower, _maps.WorldToTile(lowerUid, lower, world));
-        return !under.Tile.IsEmpty && !_turf.IsTileBlocked(under, CollisionGroup.Impassable);
+        var landing = _maps.GetTileRef(lowerUid, lower, _maps.WorldToTile(lowerUid, lower, world));
+        return !landing.Tile.IsEmpty && !_turf.IsTileBlocked(landing, CollisionGroup.Impassable | CollisionGroup.MidImpassable);
     }
 
     /// <summary>The rule by which this tool breaks this tile, if it does: one that names the tile first, then one for what it is laid on.</summary>
@@ -169,6 +219,7 @@ public sealed partial class CFFloorWorkSystem : EntitySystem
             if (rule.Tiles.Contains(def.ID))
                 return rule;
 
+            // Prototypes come in no fixed order: of two rules for one base, the first by id, every time.
             if (rule.OnBase is { } laidOn && def.BaseTurf == laidOn && (onBase == null || string.CompareOrdinal(rule.ID, onBase.ID) < 0))
                 onBase = rule;
         }
@@ -177,12 +228,13 @@ public sealed partial class CFFloorWorkSystem : EntitySystem
     }
 
     /// <summary>
-    /// A tile that holds a stair, a slope or a ladder is never broken. One that would become a hole is not broken either
-    /// while anything is fixed to it, a wall or a table: it has to be taken away first.
+    /// A tile that holds a stair, a slope or a ladder is never broken. One that this stage would open into a hole is
+    /// not broken either while anything but a puddle is fixed to it, a wall or a table: it has to be taken away first.
     /// </summary>
     private bool Blocked(Entity<MapGridComponent> grid, Vector2i tile, CFFloorBreakPrototype rule)
     {
-        var opens = rule.Into == null;
+        // Only a stage that really opens a hole here: where the planks just come off, what stands on them stays.
+        var opens = rule.Into == null && HoleAllowed(grid, tile);
         var anchored = _maps.GetAnchoredEntities(grid, grid.Comp, tile);
         while (anchored.MoveNext(out var uid))
         {

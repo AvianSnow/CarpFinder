@@ -877,6 +877,37 @@ public sealed class CFZLevelTest : GameTest
         });
     }
 
+    /// <summary>
+    /// Only the wall side of a ladder's opening, where the ladder hangs, takes hold of whoever steps in. The room side
+    /// of the same opening is a hole like any other: a nimble creature catches itself there.
+    /// </summary>
+    [Test]
+    public async Task TheRoomSideOfALaddersOpeningIsStillAHole()
+    {
+        MapId high = default;
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            var low = Level();
+            high = Level();
+            Combine(low, high);
+            Ladder(low, high, 0, 0);
+
+            hero = Hero(high, 0, -1);
+            SEntMan.GetComponent<CFCombatantComponent>(hero).PrintedReflex = 60;
+        });
+
+        await Pair.RunTicksSync(10);
+        await Server.WaitPost(() => Step(hero, 0, 0, -0.4f));
+        await Seconds(2f);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(hero), Is.EqualTo(high), "Out of the ladder's reach it rolled its save, made it, and is back on the floor.");
+            Assert.That(Health(hero), Is.EqualTo(Hp));
+        });
+    }
+
     [Test]
     public async Task AHardClimbIsAnAthleticsCheckWithFreeHands()
     {

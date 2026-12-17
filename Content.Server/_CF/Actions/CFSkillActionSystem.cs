@@ -1,4 +1,5 @@
 using Content.Server.CF.Scent;
+using Content.Shared.CF.ZLevels.Ledge;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Character;
@@ -65,6 +66,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFFactionSystem _factions = default!;
+    [Dependency] private CFLedgeGraceSystem _ledge = default!;
     [Dependency] private CFMedicineSystem _medicine = default!;
     [Dependency] private CFScentServerSystem _scent = default!;
 
@@ -158,6 +160,16 @@ public sealed partial class CFSkillActionSystem : EntitySystem
             Text = Loc.GetString(CompOrNull<CFSkillActionsComponent>(user)?.CoveringTracks == true ? "cf-skill-cover-tracks-stop" : "cf-skill-cover-tracks"),
             Act = () => ToggleCoverTracks(user),
         });
+
+        // Beside a hole in the floor: go down it on purpose, with no save to catch yourself.
+        if (_ledge.HoleNear(user))
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cf-skill-drop-down"),
+                Act = () => _ledge.MeanToDrop(user),
+            });
+        }
 
         // A patient can tend its own poison or disease.
         if (_afflictions.Has(user, CFConditionKind.Poisoned))

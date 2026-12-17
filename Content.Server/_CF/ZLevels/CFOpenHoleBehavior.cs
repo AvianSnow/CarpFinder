@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server.Destructible;
 using Content.Server.Destructible.Thresholds.Behaviors;
+using Content.Shared.CF.Gathering;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -11,7 +12,9 @@ namespace Content.Server.CF.ZLevels;
 
 /// <summary>
 /// A roof frame giving way: the tile it stands on becomes an empty tile, and so does the one the slope climbs toward,
-/// which is where the roof's other half lay. Whatever stands there falls into the room below. Then the owner is deleted.
+/// which is where the roof's other half lay, each only where there is open floor on the level below
+/// (<see cref="CFFloorWorkSystem.HoleAllowed"/>). Whatever stands there falls into the room below. Then the owner is
+/// deleted.
 /// </summary>
 [Serializable]
 [DataDefinition]
@@ -32,15 +35,23 @@ public sealed partial class CFOpenHoleBehavior : IThresholdBehavior
         }
 
         var maps = entMan.System<SharedMapSystem>();
+        var floors = entMan.System<CFFloorWorkSystem>();
         var tile = maps.CoordinatesToTile(gridUid, grid, xform.Coordinates);
-        maps.SetTile(gridUid, grid, tile, Tile.Empty);
+
+        // A slope on a house stands on the rim, over the top of the outer wall: there its tile stays as roof, and
+        // nobody is dropped into a wall. A hole opens only onto open floor below.
+        if (floors.HoleAllowed(gridUid, tile))
+            maps.SetTile(gridUid, grid, tile, Tile.Empty);
 
         if (Behind)
         {
             var climb = xform.LocalRotation.RotateVec(Vector2.UnitY);
             var step = new Vector2i((int) MathF.Round(climb.X), (int) MathF.Round(climb.Y));
-            if (step != Vector2i.Zero && BehindIsOpenable(entMan, maps, gridUid, grid, tile + step, owner))
+            if (step != Vector2i.Zero && BehindIsOpenable(entMan, maps, gridUid, grid, tile + step, owner) &&
+                floors.HoleAllowed(gridUid, tile + step))
+            {
                 maps.SetTile(gridUid, grid, tile + step, Tile.Empty);
+            }
         }
 
         entMan.QueueDeleteEntity(owner);
