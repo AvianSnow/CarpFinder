@@ -54,6 +54,7 @@ public sealed partial class CFPlanetBelowSystem
             FixedLevel = adventure.Level,
             LongDrop = false,
             QueueOnBegin = false,
+            Unloads = false,
             SiteChance = 0f,
             Terrain = world.Terrain ?? planet.Terrain,
             HillEdge = planet.HillEdge,

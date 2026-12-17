@@ -634,7 +634,7 @@ public sealed class CFMegaDungeonTest : GameTest
             var grids = SEntMan.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
             while (grids.MoveNext(out var uid, out var grid, out var xform))
             {
-                if (xform.MapUid != up || world.Comp.LevelGrids.Contains(uid))
+                if (xform.MapUid != up || world.Comp.Cells.Values.Contains(uid))
                     continue;
 
                 foreach (var tile in maps.GetAllTiles(uid, grid))

@@ -33,7 +33,7 @@ public sealed partial class CFPlanetBelowSystem
     /// Builds a site that goes down: up to <paramref name="floors"/> floors on the levels under the surface, each the
     /// site built again a level harder, then the stairs between them, then <paramref name="hall"/> on the surface over
     /// the first. A floor below the last stair that fitted is thrown away. Null when not even the first floor and its
-    /// way up could be built, with nothing left behind.
+    /// way up could be built, with nothing left behind. With <paramref name="empty"/>, no floor has monsters or treasure.
     /// </summary>
     public Task<CFDescentResult?> BuildDescent(
         Entity<CFPlanetBelowComponent> ent,
@@ -44,12 +44,13 @@ public sealed partial class CFPlanetBelowSystem
         Vector2i middle,
         CFDescentHall hall,
         int floors,
-        Vector2i? toward = null)
+        Vector2i? toward = null,
+        bool empty = false)
     {
         var list = new List<CFDescentFloor>();
         for (var i = 0; i < Math.Min(floors, ent.Comp.DeepMaps.Count); i++)
         {
-            list.Add(new CFDescentFloor(site, CFPlanetDescent.FloorLevel(level, i)));
+            list.Add(new CFDescentFloor(site, CFPlanetDescent.FloorLevel(level, i), empty ? NoThreats : null));
         }
 
         return BuildDescent(ent, region, seed, list, middle, hall, toward);
@@ -333,8 +334,8 @@ public sealed partial class CFPlanetBelowSystem
         comp.Holes.UnionWith(entry.Opening);
         record.Hall = plan;
         SetHall(comp, (surfaceMap, surfaceGrid), hall, plan, entry, record.Cleared);
-        if (hall != CFDescentHall.CaveMouth && GridAt(comp, (surfaceMap, surfaceGrid), 1) is { } roofGrid)
-            SetHallRoof(comp, roofGrid, plan);
+        if (hall != CFDescentHall.CaveMouth && comp.LevelMaps.Count > 0)
+            SetHallRoof(comp, (surfaceMap, surfaceGrid), plan);
 
         var moreHalls = new List<CFDescentHallPlan>();
         foreach (var mouth in mouths)
@@ -342,8 +343,8 @@ public sealed partial class CFPlanetBelowSystem
             var morePlan = CFPlanetDescent.Hall(mouth, hall);
             comp.Holes.UnionWith(mouth.Opening);
             SetHall(comp, (surfaceMap, surfaceGrid), hall, morePlan, mouth, record.Cleared);
-            if (hall != CFDescentHall.CaveMouth && GridAt(comp, (surfaceMap, surfaceGrid), 1) is { } moreRoof)
-                SetHallRoof(comp, moreRoof, morePlan);
+            if (hall != CFDescentHall.CaveMouth && comp.LevelMaps.Count > 0)
+                SetHallRoof(comp, (surfaceMap, surfaceGrid), morePlan);
 
             record.Mouths.Add((mouth, morePlan));
             moreHalls.Add(morePlan);
@@ -622,10 +623,10 @@ public sealed partial class CFPlanetBelowSystem
 
     /// <summary>
     /// Roofs the hall on the grid of the level above the ground: red roof tiles over its floor, walls and door, and a
-    /// slope on each rim tile climbing in to a flat ridge, as a village house's roof is laid. The level grid is made
+    /// slope on each rim tile climbing in to a flat ridge, as a village house's roof is laid. The cell grids are made
     /// with the world, so it is there whenever this region is built.
     /// </summary>
-    private void SetHallRoof(CFPlanetBelowComponent comp, Entity<MapGridComponent> roof, CFDescentHallPlan hall)
+    private void SetHallRoof(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, CFDescentHallPlan hall)
     {
         var footprint = new HashSet<Vector2i>(hall.Floor.Concat(hall.Walls)) { hall.Door };
         var box = hall.Bounds;
@@ -636,10 +637,11 @@ public sealed partial class CFPlanetBelowSystem
         var tile = new Tile(_tiles[comp.HallRoofTile].TileId);
         foreach (var index in footprint)
         {
-            Clear(roof, index);
+            if (Spot(comp, surface, 1, index) is { } spot)
+                Clear(spot.Grid, spot.Tile);
         }
 
-        _maps.SetTiles(roof, roof.Comp, footprint.Select(index => (index, tile)).ToList());
+        SetLevelTiles(comp, surface, 1, footprint.Select(index => (index, tile)));
 
         var rim = footprint.Where(t => !InRidge(t)).ToList();
         foreach (var piece in CFCliffRim.Pieces(InRidge, rim))
@@ -655,7 +657,7 @@ public sealed partial class CFPlanetBelowSystem
             if (!footprint.Contains(on))
                 continue;
 
-            Place(id, roof, on, false, new Angle(CFHouseShaper.RampTurns(piece) * Math.PI / 2));
+            PlaceOn(comp, surface, 1, on, id, false, new Angle(CFHouseShaper.RampTurns(piece) * Math.PI / 2));
         }
     }
 

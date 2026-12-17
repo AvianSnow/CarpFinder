@@ -95,12 +95,6 @@ public sealed partial class CFPlanetBelowSystem
             return;
 
         var layers = _prototypes.Index(comp.Surface).Layers;
-        var grids = new List<Entity<MapGridComponent>> { surface };
-        foreach (var uid in comp.LevelGrids)
-        {
-            if (TryComp(uid, out MapGridComponent? gridComp))
-                grids.Add((uid, gridComp));
-        }
 
         foreach (var strip in CFPlanetRules.EdgeBand(bounds, comp.EdgeThickness))
         {
@@ -113,17 +107,21 @@ public sealed partial class CFPlanetBelowSystem
                 for (var y = bottom; y < top; y++)
                 {
                     var tile = new Vector2i(x, y);
-                    if (!_biome.TryGetTile(tile, layers, comp.Seed, (Entity<MapGridComponent>?) null, out var ground))
+                    if (!TryGround(comp, layers, tile, out var ground))
                         continue;
 
-                    foreach (var grid in grids)
+                    for (var level = 0; level <= comp.LevelMaps.Count; level++)
                     {
-                        if (!_maps.TryGetTileRef(grid, grid.Comp, tile, out var existing) || existing.Tile.IsEmpty)
-                            _maps.SetTile(grid, grid.Comp, tile, ground.Value);
+                        if (Spot(comp, surface, level, tile) is not { } spot)
+                            continue;
+
+                        var grid = spot.Grid;
+                        if (!_maps.TryGetTileRef(grid, grid.Comp, spot.Tile, out var existing) || existing.Tile.IsEmpty)
+                            _maps.SetTile(grid, grid.Comp, spot.Tile, ground);
 
                         var edge = false;
                         var toDelete = new List<EntityUid>();
-                        var anchored = _maps.GetAnchoredEntities(grid, grid.Comp, tile);
+                        var anchored = _maps.GetAnchoredEntities(grid, grid.Comp, spot.Tile);
                         while (anchored.MoveNext(out var found))
                         {
                             if (Prototype(found.Value)?.ID == comp.EdgeWall.Id)
@@ -138,7 +136,7 @@ public sealed partial class CFPlanetBelowSystem
                         }
 
                         if (!edge)
-                            Place(comp.EdgeWall, grid, tile, flora: false);
+                            Place(comp.EdgeWall, grid, spot.Tile, flora: false);
                     }
                 }
             }

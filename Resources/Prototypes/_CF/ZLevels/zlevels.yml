@@ -39,6 +39,13 @@
   kind: source
   path: "/Textures/_CE/Shaders/zfog.swsl"
 
+# Only so many levels below are drawn. Where more lie under the lowest one, cloud (in the sky) or mist (under ground)
+# closes the view instead.
+- type: shader
+  id: CFZMist
+  kind: source
+  path: "/Textures/_CF/Shaders/zmist.swsl"
+
 # Every player has this: show the level above, where its floor lets you see it.
 - type: entity
   parent: BaseToggleAction

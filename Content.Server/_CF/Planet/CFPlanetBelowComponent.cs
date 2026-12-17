@@ -207,11 +207,26 @@ public sealed partial class CFPlanetBelowComponent : Component
     public EntityUid? Network;
 
     /// <summary>
-    /// The grids of the levels above the surface that hold hills and trees, the first a level up: each tier's walls
+    /// The side, in tiles, of the grids the levels above the surface are cut into. A grid's tiles and collision
+    /// shapes go to a client whole, and since engine v299.1.0 a state that does not fit in 128 packets is never
+    /// delivered, so no grid may hold a whole level. It must divide <see cref="RegionSize"/>.
+    /// </summary>
+    [DataField]
+    public int LevelCellSize = 64;
+
+    /// <summary>
+    /// The maps of the levels above the surface that hold hills and trees, the first a level up: each tier's walls
     /// and top, and the crowns of the trees standing a level below. One more than the tallest tier.
     /// </summary>
     [ViewVariables]
-    public List<EntityUid> LevelGrids = new();
+    public List<EntityUid> LevelMaps = new();
+
+    /// <summary>
+    /// The grids on <see cref="LevelMaps"/>, by level (1 the first above the surface) and cell: see
+    /// <c>CFPlanetBelowSystem.CellOf</c>. A cell's grid is made when something is first laid in it.
+    /// </summary>
+    [ViewVariables]
+    public Dictionary<(int Level, Vector2i Cell), EntityUid> Cells = new();
 
     /// <summary>The levels under the surface, the first a level down: earth that crypts and dungeons are dug into.</summary>
     [ViewVariables]
@@ -242,6 +257,59 @@ public sealed partial class CFPlanetBelowComponent : Component
     /// <summary>When players are next looked for.</summary>
     [ViewVariables]
     public TimeSpan NextScan;
+
+    /// <summary>
+    /// Whether a region nobody is near is taken away again, to be built anew when someone comes back. Off for a
+    /// voyage's world, which is small and deleted whole.
+    /// </summary>
+    [DataField]
+    public bool Unloads = true;
+
+    /// <summary>
+    /// How far, in tiles, the nearest player, body, companion or airship must be from a region's edge before the
+    /// region may go. More than <see cref="LoadMargin"/>, or a region would be built and taken away in turns.
+    /// </summary>
+    [DataField]
+    public int UnloadMargin = 96;
+
+    /// <summary>How long a region must have had nobody near before it goes.</summary>
+    [DataField]
+    public TimeSpan UnloadAfter = TimeSpan.FromMinutes(2);
+
+    /// <summary>Regions with nobody near, and since when.</summary>
+    [ViewVariables]
+    public Dictionary<Vector2i, TimeSpan> Idle = new();
+
+    /// <summary>Regions being taken away, the first being worked on now.</summary>
+    [ViewVariables]
+    public List<CFPlanetRegionUnload> Unloading = new();
+
+    /// <summary>The tiles each built region's site covers, with a margin: a player inside has been to the site.</summary>
+    [ViewVariables]
+    public Dictionary<Vector2i, List<Box2i>> SiteAreas = new();
+
+    /// <summary>
+    /// Regions whose site a player has been to. Built again after being taken away, such a site has no monsters and
+    /// no treasure, or leaving and coming back would fill it again.
+    /// </summary>
+    [ViewVariables]
+    public HashSet<Vector2i> Visited = new();
+
+    /// <summary>When regions with nobody near are next looked for.</summary>
+    [ViewVariables]
+    public TimeSpan NextUnloadCheck;
+}
+
+/// <summary>A region being taken away: the grids it left on other levels first, then its ground one chunk a step.</summary>
+public sealed class CFPlanetRegionUnload
+{
+    public Vector2i Region;
+
+    /// <summary>Grids still to delete: hill tiers and tree crowns, a site's storeys and cellars, a crypt's floors.</summary>
+    public List<EntityUid> Grids = new();
+
+    /// <summary>The next chunk of the region to clear, counted row by row.</summary>
+    public int NextChunk;
 }
 
 [DataDefinition]
@@ -295,6 +363,9 @@ public sealed class CFPlanetRegionJob
 
     /// <summary>The next chunk of the region to lay, counted row by row.</summary>
     public int NextChunk;
+
+    /// <summary>The region was taken away after a player had been to its site: the site is built with nobody in it.</summary>
+    public bool Spent;
 }
 
 /// <summary>

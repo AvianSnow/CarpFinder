@@ -12,6 +12,7 @@ using Content.Server.CF.ZLevels.Core;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Roof;
 using Content.Shared.Light.Components;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Vector2 = System.Numerics.Vector2;
 
@@ -86,7 +87,7 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
         {
             var change = args.Changes[i];
             var shadow = currentRoof != null && Roof.IsRooved((grid, grid.Comp, currentRoof), change.GridIndices) ||
-                         CastsShadow(change.NewTile);
+                         Shadows(grid.Owner, change.GridIndices, change.NewTile);
             var weather = IsWeatherBlocked(grid.Owner, change.GridIndices) ||
                           BlocksWeather(change.NewTile);
             covers[i] = (WorldTile(grid, grid.Comp, change.GridIndices), shadow, weather);
@@ -131,7 +132,7 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
                     if (!Map.TryGetTile(below.Comp, index, out var tile))
                         continue;
 
-                    shadowBelow |= CastsShadow(tile);
+                    shadowBelow |= Shadows(below, index, tile);
                     weatherBelow |= BlocksWeather(tile);
                 }
 
@@ -222,6 +223,16 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
             return null;
 
         return _transform.GetWorldMatrix(grid).TransformBox(grid.Comp.LocalAABB);
+    }
+
+    /// <summary>
+    /// CarpFinder: whether a grid's tile keeps daylight off the levels below: any floor that is not transparent, but
+    /// for the tiles the grid lists as letting light through (<see cref="CFZLevelLightThroughComponent"/>).
+    /// </summary>
+    private bool Shadows(EntityUid grid, Vector2i index, Tile tile)
+    {
+        return CastsShadow(tile) &&
+               !(TryComp(grid, out CFZLevelLightThroughComponent? through) && through.Tiles.Contains(index));
     }
 
     /// <summary>
@@ -332,7 +343,7 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
                 while (enumerator.MoveNext(out var tileRef))
                 {
                     var world = WorldTile(grid, grid.Comp, tileRef.Value.GridIndices);
-                    if (CastsShadow(tileRef.Value.Tile))
+                    if (Shadows(grid, tileRef.Value.GridIndices, tileRef.Value.Tile))
                         roofed.Add(world);
 
                     if (BlocksWeather(tileRef.Value.Tile))

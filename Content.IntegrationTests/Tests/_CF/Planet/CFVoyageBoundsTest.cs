@@ -61,7 +61,7 @@ public sealed class CFVoyageBoundsTest : GameTest
     private static IEnumerable<EntityUid> Grids(CFPlanetBelowComponent comp)
     {
         yield return comp.SurfaceMap!.Value;
-        foreach (var grid in comp.LevelGrids)
+        foreach (var grid in comp.Cells.Values)
             yield return grid;
     }
 
@@ -75,13 +75,17 @@ public sealed class CFVoyageBoundsTest : GameTest
             Assert.That(world.Comp.Bounds, Is.Not.Null, "The bounds are fixed.");
             var bounds = world.Comp.Bounds!.Value;
             var maps = SEntMan.System<SharedMapSystem>();
+            var xforms = SEntMan.System<SharedTransformSystem>();
             foreach (var uid in Grids(world.Comp))
             {
+                // A grid of a level above stands at its cell's corner, so its tiles are counted from there.
                 var grid = SEntMan.GetComponent<MapGridComponent>(uid);
+                var at = xforms.GetWorldPosition(uid);
+                var origin = new Vector2i((int) MathF.Round(at.X), (int) MathF.Round(at.Y));
                 var outside = 0;
                 foreach (var tile in maps.GetAllTiles(uid, grid))
                 {
-                    if (!Planets.InBounds(world.Comp, tile.GridIndices))
+                    if (!Planets.InBounds(world.Comp, tile.GridIndices + origin))
                         outside++;
                 }
 
@@ -101,9 +105,11 @@ public sealed class CFVoyageBoundsTest : GameTest
             var maps = SEntMan.System<SharedMapSystem>();
             var xforms = SEntMan.System<SharedTransformSystem>();
             var band = CFPlanetRules.EdgeBand(bounds, world.Comp.EdgeThickness);
-            foreach (var uid in Grids(world.Comp))
+
+            // The surface, and every level above it: a level's grids are made cell by cell, and the edge has one in
+            // every cell it crosses.
+            for (var level = 0; level <= world.Comp.LevelMaps.Count; level++)
             {
-                var grid = SEntMan.GetComponent<MapGridComponent>(uid);
                 var missing = 0;
                 foreach (var strip in band)
                 {
@@ -112,22 +118,22 @@ public sealed class CFVoyageBoundsTest : GameTest
                         for (var y = strip.Bottom; y < strip.Top; y++)
                         {
                             var found = false;
-                            var anchored = maps.GetAnchoredEntities(uid, grid, new Vector2i(x, y));
-                            foreach (var ent in anchored)
+                            if (Planets.TryLevelTile(world.Comp, level, new Vector2i(x, y), out var grid, out var tile))
                             {
-                                if (SEntMan.GetComponent<MetaDataComponent>(ent).EntityPrototype?.ID == world.Comp.EdgeWall.Id)
-                                    found = true;
+                                foreach (var ent in maps.GetAnchoredEntities(grid, grid.Comp, tile))
+                                {
+                                    if (SEntMan.GetComponent<MetaDataComponent>(ent).EntityPrototype?.ID == world.Comp.EdgeWall.Id)
+                                        found = true;
+                                }
                             }
 
                             if (!found)
-                            {
                                 missing++;
-                            }
                         }
                     }
                 }
 
-                Assert.That(missing, Is.Zero, $"{id}: edge tiles with no wall on {SEntMan.ToPrettyString(uid)}.");
+                Assert.That(missing, Is.Zero, $"{id}: edge tiles with no wall on level {level} over the ground.");
             }
         });
     }

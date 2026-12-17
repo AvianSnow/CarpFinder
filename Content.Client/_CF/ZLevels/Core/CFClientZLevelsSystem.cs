@@ -31,6 +31,7 @@ public sealed partial class CFClientZLevelsSystem : CFSharedZLevelsSystem
         base.Initialize();
         _overlay.AddOverlay(new CFZLevelBlurOverlay());
         _overlay.AddOverlay(new CFZLevelFogOverlay());
+        _overlay.AddOverlay(new CFZLevelMistOverlay()); // CarpFinder: closes the view under the lowest level drawn
     }
 
     [SubscribeLocalEvent]
@@ -111,6 +112,7 @@ public sealed partial class CFClientZLevelsSystem : CFSharedZLevelsSystem
         base.Shutdown();
         _overlay.RemoveOverlay<CFZLevelBlurOverlay>();
         _overlay.RemoveOverlay<CFZLevelFogOverlay>();
+        _overlay.RemoveOverlay<CFZLevelMistOverlay>();
     }
 }
 

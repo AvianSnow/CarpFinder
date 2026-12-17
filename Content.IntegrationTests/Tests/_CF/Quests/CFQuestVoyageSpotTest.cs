@@ -167,7 +167,7 @@ public sealed class CFQuestVoyageSpotTest : GameTest
 
             Assert.That(onTile, Is.Empty, $"Seed {seed}: nothing hard stands on the stone's tile {tile}.");
 
-            var terrain = new CFPlanetTerrain(world.Comp.Seed, world.Comp.Terrain, world.Comp.Keep, world.Comp.LevelGrids.Count, world.Comp.KeepTiles);
+            var terrain = new CFPlanetTerrain(world.Comp.Seed, world.Comp.Terrain, world.Comp.Keep, world.Comp.LevelMaps.Count, world.Comp.KeepTiles);
             var region = CFPlanetRules.RegionOf(tile - world.Comp.Centre, world.Comp.RegionSize);
             var plan = terrain.Plan(below.BoxOf(world.Comp, region));
             Assert.That(plan.HeightOf(tile), Is.EqualTo(0), $"Seed {seed}: no hill rises on the stone's tile {tile}.");

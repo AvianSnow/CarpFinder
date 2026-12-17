@@ -288,6 +288,29 @@ To catch this, spawn the entity in a focused test for that system. `EntityTest.S
 
 An `[AutoNetworkedField]` `Dictionary<EntityUid, T>` is sent through `GetNetEntityDictionary`, and every deleted entity becomes `NetEntity` 0 there. Two deleted keys collide, `An item with the same key has already been added. Key: 0` is thrown, and every game state for each player who can see the owner fails from then on. Remove a key when its entity terminates: `CFStealthSystem.OnTerminating` does it for `CFStealthComponent.Detection`. Lists and sets do not throw, but still send invalid entities.
 
+## Game states have a size limit
+
+Since engine v299 (upstream #7306) every game state is sent unreliably. Lidgren's unreliable window is 128 packets of `net.mtu`, 700 bytes by default, so one state is at most about 87 KB after zstd compression, and that is shared with states still on their way. A larger state is dropped whole, and the server prints `Failed to send message ... MsgState ... via Lidgren: Dropped`. The engine is frozen (never edit `RobustToolbox`), so content has to stay under it.
+
+What makes it a trap and not a hiccup: after 60 ticks with no ack the server sends one state reliably and counts it as acked, but that ack never marks the entities in it as received (`PvsSystem.ProcessQueuedAck` returns early while `Overflow` is set). An entity whose first full state does not fit is therefore sent whole again in every state after, each one is dropped, and that client never recovers. Nothing unreliable ever gets through to it again.
+
+What is sent whole, and cannot be split by the engine:
+
+- A grid, the first time a client sees it: `MapGrid` is every chunk (about 4 bytes a tile before compression), `Fixtures` every fixture, and `GasTileOverlay` and `Roof` whatever they hold. After that `MapGrid` sends only the chunks that changed, but `Fixtures` and `Roof` are sent whole again on every change.
+- PVS budgets (`net.pvs_budget`, `net.pvs_enter_budget`) count entities, not bytes. A grid is one entity.
+
+Rules that follow:
+
+- Keep a grid small: under 20 KB compressed, and what can come into view at once under 60 KB. `CFPlanetStateSizeTest` measures a planet and a voyage world this way, and `CFStateSize` (`Tests/_CF/Planet/`) measures any entity: use it for a new kind of generated grid.
+- A grid that cannot be small (a planet's ground, which is a map and so one grid) is sent to every client while it is still empty: `PvsOverrideSystem.AddForceSend(uid)` as it is created. A client that connects later gets it in its first state, which is reliable. From then on it only ever gets chunks. `CFPlanetBelowSystem.Begin` does this.
+- A grid is sent when its tiles' box meets the viewer's box (`net.pvs_priority_range`, 32.5 tiles across), so a level split into grids must put each grid at its own place, not all at the map's origin with far tile indices.
+- Anything random on a tile is paid for on every tile. Stock's biome code writes its variant into `Tile.Flags` (`new Tile(id, variant)` is positional) and leaves the real variant 0: that noise was two thirds of the ground's size. `CFPlanetBelowSystem.TryGround` lays the kind alone.
+- A tree's crown as its own little island is three fixtures. Hundreds on one grid were most of that grid.
+- `RoofComponent` has no delta: every roofed chunk of a grid is sent again whenever one tile's roof changes. On a grid that keeps growing, and most of all one that is force-sent, keep the roof sparse. `CFZLevelsRoofSystem` roofs every tile under a floor on a level above; a floor that should not (a tree's crown) is listed in `CFZLevelLightThroughComponent` on its grid.
+- Every level a player has in view is sent, not only drawn: `MaxZLevelsBelowRendering` and `MaxZLevelsAboveRendering` are a network setting as much as a drawing one.
+
+`net.mtu` could be raised in the server config (1200 gives about 150 KB), and `net.mtu_expand` lets Lidgren find the path's real MTU. Neither is set: a packet larger than a player's route allows is fragmented or lost by the network instead.
+
 ## VV cannot add to a list
 
 The VV menu edits strings, numbers, booleans and enums, but it has no way to add an item to a `List` or `HashSet`. A field a DM must extend live has to be plain text, such as comma-separated names. Prototype data is copied per entity on spawn, so editing one entity never changes another.

@@ -56,7 +56,7 @@ public sealed class CFVoyageLayersTest : GameTest
                 {
                     Assert.That(network.ZLevelByEntity, Has.Count.EqualTo(1 + world.Above + 1 + world.Below),
                         $"{id}: sky, {world.Above} above, the ground, {world.Below} below.");
-                    Assert.That(comp.LevelGrids, Has.Count.EqualTo(world.Above), $"{id}'s level grids.");
+                    Assert.That(comp.LevelMaps, Has.Count.EqualTo(world.Above), $"{id}'s levels of grids.");
                     Assert.That(comp.DeepMaps, Has.Count.EqualTo(world.Below), $"{id}'s deep maps.");
                     Assert.That(comp.SurfaceDepth, Is.EqualTo(-(world.Above + 1)), $"{id}'s ground.");
                     Assert.That(world.Floors, Is.LessThanOrEqualTo(world.Below), $"{id}'s floors fit under the ground.");

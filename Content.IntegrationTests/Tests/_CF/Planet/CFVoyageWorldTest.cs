@@ -140,23 +140,30 @@ public sealed class CFVoyageWorldTest : GameTest
         {
             var maps = SEntMan.System<SharedMapSystem>();
             var hall = world.Comp.Descents[0].Hall!;
-            var roof = world.Comp.LevelGrids[0];
-            var roofGrid = SEntMan.GetComponent<MapGridComponent>(roof);
+            // The roof is on the grids of the first level up, each tile on its cell's.
+            List<string> OnRoof(Vector2i tile)
+            {
+                return Planets.TryLevelTile(world.Comp, 1, tile, out var cell, out var local)
+                    ? Anchored(cell, local).ToList()
+                    : new List<string>();
+            }
+
             foreach (var tile in hall.Floor.Concat(hall.Walls))
             {
-                Assert.That(maps.GetTileRef(roof, roofGrid, tile).Tile.IsEmpty, Is.False, $"Roof over {tile}.");
+                Assert.That(Planets.TryLevelTile(world.Comp, 1, tile, out var cell, out var local) &&
+                            !maps.GetTileRef(cell, cell.Comp, local).Tile.IsEmpty, $"Roof over {tile}.");
             }
 
             var slopes = 0;
             foreach (var tile in hall.Walls)
             {
-                slopes += Anchored((roof, roofGrid), tile).Count(id => id.StartsWith("CFZLevelStairsRoofRed"));
+                slopes += OnRoof(tile).Count(id => id.StartsWith("CFZLevelStairsRoofRed"));
             }
 
             Assert.That(slopes, Is.GreaterThan(0), "Slopes stand round the ridge.");
             foreach (var tile in hall.Walls)
             {
-                Assert.That(Anchored((roof, roofGrid), tile).Any(id => id.StartsWith("CFZLevelStairsRoofRed")),
+                Assert.That(OnRoof(tile).Any(id => id.StartsWith("CFZLevelStairsRoofRed")),
                     $"A slope on the rim tile {tile}.");
             }
 
@@ -180,7 +187,7 @@ public sealed class CFVoyageWorldTest : GameTest
             Assert.That(cellar.Any(g => SEntMan.System<SharedMapSystem>().GetAllTiles(g, g.Comp).MoveNext(out _)),
                 "Its cellar is dug into the earth under the ground.");
             var roofLevel = Level(world, world.Comp.SurfaceDepth + 1);
-            Assert.That(Grids(roofLevel).Any(g => !world.Comp.LevelGrids.Contains(g.Owner) &&
+            Assert.That(Grids(roofLevel).Any(g => !world.Comp.Cells.Values.Contains(g.Owner) &&
                                                   SEntMan.System<SharedMapSystem>().GetAllTiles(g, g.Comp).MoveNext(out _)),
                 "Its roof is on the level above the ground.");
         });
@@ -265,7 +272,7 @@ public sealed class CFVoyageWorldTest : GameTest
             Assert.That(hall.Walls.All(w => Anchored(grid, w).Contains("CFWallDirt")), "Under a mouth of earth.");
 
             // Hills round the landing: some tile near it stands a level up.
-            var terrain = new CFPlanetTerrain(world.Comp.Seed, world.Comp.Terrain, world.Comp.Keep, world.Comp.LevelGrids.Count);
+            var terrain = new CFPlanetTerrain(world.Comp.Seed, world.Comp.Terrain, world.Comp.Keep, world.Comp.LevelMaps.Count);
             var hills = 0;
             foreach (var region in new[] { new Vector2i(0, 0), new Vector2i(-1, 0), new Vector2i(0, -1), new Vector2i(-1, -1) })
             {
@@ -283,7 +290,7 @@ public sealed class CFVoyageWorldTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var leaves = 0;
-            foreach (var levelGrid in world.Comp.LevelGrids)
+            foreach (var levelGrid in world.Comp.Cells.Values)
             {
                 var grid = (levelGrid, SEntMan.GetComponent<MapGridComponent>(levelGrid));
                 var anchored = SEntMan.System<SharedMapSystem>().GetAllTiles(levelGrid, grid.Item2);

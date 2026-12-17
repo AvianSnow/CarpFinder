@@ -1,3 +1,5 @@
+using System.Linq;
+using Content.Server.CF.ZLevels.Roof;
 using Content.Shared.CF.Planet;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -14,14 +16,116 @@ namespace Content.Server.CF.Planet;
 /// </summary>
 public sealed partial class CFPlanetBelowSystem
 {
-    /// <summary>The grid a number of levels above the surface: 0 is the surface itself.</summary>
-    private Entity<MapGridComponent>? GridAt(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, int level)
+    /// <summary>
+    /// The cell of a level above the surface that holds a world tile. The levels above the ground are cut into grids
+    /// of <see cref="CFPlanetBelowComponent.LevelCellSize"/> tiles a side, counted from the planet's middle as regions
+    /// are, so no grid's state grows past what the engine can send a client at once.
+    /// </summary>
+    public static Vector2i CellOf(CFPlanetBelowComponent comp, Vector2i world)
     {
-        EntityUid? uid = level == 0 ? surface.Owner
-            : level >= 1 && level <= comp.LevelGrids.Count ? comp.LevelGrids[level - 1]
-            : null;
+        return CFPlanetRules.RegionOf(world - comp.Centre, comp.LevelCellSize);
+    }
 
-        return uid is { } grid && TryComp(grid, out MapGridComponent? gridComp) ? (grid, gridComp) : null;
+    /// <summary>The world tile a cell's grid stands at: its tile (0, 0).</summary>
+    public static Vector2i CellOrigin(CFPlanetBelowComponent comp, Vector2i cell)
+    {
+        return comp.Centre + cell * comp.LevelCellSize;
+    }
+
+    /// <summary>The grid of a cell of a level above the surface (1 the first), made when asked for.</summary>
+    private Entity<MapGridComponent>? CellGrid(CFPlanetBelowComponent comp, int level, Vector2i cell, bool create = true)
+    {
+        if (level < 1 || level > comp.LevelMaps.Count)
+            return null;
+
+        if (comp.Cells.TryGetValue((level, cell), out var uid) && TryComp(uid, out MapGridComponent? found))
+            return (uid, found);
+
+        if (!create || !TryComp(comp.LevelMaps[level - 1], out MapComponent? map))
+            return null;
+
+        var made = LevelGrid(comp.LevelMaps[level - 1], map.MapId, CellOrigin(comp, cell));
+        comp.Cells[(level, cell)] = made;
+        return made;
+    }
+
+    /// <summary>
+    /// The grid a world tile of a level stands on, and its index there. Level 0 is the surface, whose tiles are the
+    /// world's. With <paramref name="owner"/>, the cell is that one whatever the tile, so a tree's whole crown is on
+    /// the grid of its trunk's cell and comes and goes with it.
+    /// </summary>
+    private (Entity<MapGridComponent> Grid, Vector2i Tile)? Spot(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface,
+        int level, Vector2i world, bool create = true, Vector2i? owner = null)
+    {
+        if (level == 0)
+            return (surface, world);
+
+        var cell = owner ?? CellOf(comp, world);
+        if (CellGrid(comp, level, cell, create) is not { } grid)
+            return null;
+
+        return (grid, world - CellOrigin(comp, cell));
+    }
+
+    /// <summary>
+    /// The grid a world tile of a level stands on and its index there, when there is one: level 0 is the surface, and
+    /// a level above has a grid only in the cells something was laid in.
+    /// </summary>
+    public bool TryLevelTile(CFPlanetBelowComponent comp, int level, Vector2i world, out Entity<MapGridComponent> grid,
+        out Vector2i tile)
+    {
+        grid = default;
+        tile = default;
+        if (level == 0)
+        {
+            if (comp.SurfaceMap is not { } surface || !TryComp(surface, out MapGridComponent? surfaceGrid))
+                return false;
+
+            grid = (surface, surfaceGrid);
+            tile = world;
+            return true;
+        }
+
+        var cell = CellOf(comp, world);
+        if (CellGrid(comp, level, cell, create: false) is not { } found)
+            return false;
+
+        grid = found;
+        tile = world - CellOrigin(comp, cell);
+        return true;
+    }
+
+    /// <summary>Lays tiles, given by world tile, on a level: each on the grid of its cell.</summary>
+    private void SetLevelTiles(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, int level,
+        IEnumerable<(Vector2i World, Tile Tile)> tiles, Vector2i? owner = null)
+    {
+        var byGrid = new Dictionary<EntityUid, (Entity<MapGridComponent> Grid, List<(Vector2i, Tile)> Tiles)>();
+        foreach (var (world, tile) in tiles)
+        {
+            if (Spot(comp, surface, level, world, owner: owner) is not { } spot)
+                continue;
+
+            if (!byGrid.TryGetValue(spot.Grid.Owner, out var entry))
+            {
+                entry = (spot.Grid, new List<(Vector2i, Tile)>());
+                byGrid[spot.Grid.Owner] = entry;
+            }
+
+            entry.Tiles.Add((spot.Tile, tile));
+        }
+
+        foreach (var (grid, list) in byGrid.Values)
+        {
+            _maps.SetTiles(grid, grid.Comp, list);
+        }
+    }
+
+    /// <summary>Spawns something anchored on a world tile of a level.</summary>
+    private void PlaceOn(CFPlanetBelowComponent comp, Entity<MapGridComponent> surface, int level, Vector2i world,
+        EntProtoId proto, bool flora, Angle rotation = default, Vector2i? owner = null)
+    {
+        if (Spot(comp, surface, level, world, owner: owner) is { } spot)
+            Place(proto, spot.Grid, spot.Tile, flora, rotation);
     }
 
     /// <summary>What <paramref name="plan"/> puts in <paramref name="box"/>, a chunk of the region it was made for.</summary>
@@ -46,7 +150,7 @@ public sealed partial class CFPlanetBelowSystem
                 if (height == 0)
                     continue;
 
-                if (!_biome.TryGetTile(tile, layers, comp.Seed, (Entity<MapGridComponent>?) null, out var ground))
+                if (!TryGround(comp, layers, tile, out var ground))
                     continue;
 
                 if (plan.Caves.Contains(tile))
@@ -57,34 +161,32 @@ public sealed partial class CFPlanetBelowSystem
                 // Each tier under the top is walls on its level, standing on floor of their own.
                 for (var level = 1; level < height; level++)
                 {
-                    Add(floors, level, (tile, ground.Value));
+                    Add(floors, level, (tile, ground));
                     walls.Add((level, tile, Wall(comp, terrain, tile, level + 1)));
                 }
 
                 if (height == 1 && plan.Pits.Contains(tile))
                     continue;
 
-                Add(floors, height, (tile, ground.Value));
-                Add(tops, height, (tile, ground.Value));
+                Add(floors, height, (tile, ground));
+                Add(tops, height, (tile, ground));
             }
         }
 
         _maps.SetTiles(surface, surface.Comp, caveTiles);
         foreach (var (level, laid) in floors)
         {
-            if (GridAt(comp, surface, level) is { } grid)
-                _maps.SetTiles(grid, grid.Comp, laid);
+            SetLevelTiles(comp, surface, level, laid);
         }
 
         foreach (var (level, tile, proto) in walls)
         {
-            if (GridAt(comp, surface, level) is { } grid)
-                Place(proto, grid, tile, flora: false);
+            PlaceOn(comp, surface, level, tile, proto, flora: false);
         }
 
         foreach (var (tile, slope) in plan.Slopes)
         {
-            if (!CFPlanetRules.InBox(box, tile) || GridAt(comp, surface, slope.Level) is not { } grid)
+            if (!CFPlanetRules.InBox(box, tile) || slope.Level > comp.LevelMaps.Count)
                 continue;
 
             var proto = slope.Piece switch
@@ -94,44 +196,57 @@ public sealed partial class CFPlanetBelowSystem
                 _ => comp.RampInner,
             };
 
-            Place(proto, grid, tile, flora: false, slope.Rotation);
+            PlaceOn(comp, surface, slope.Level, tile, proto, flora: false, slope.Rotation);
         }
 
         var trunks = new HashSet<(int, Vector2i)>();
         foreach (var tree in plan.Trees)
         {
-            if (!CFPlanetRules.InBox(box, tree.Trunk) || GridAt(comp, surface, tree.Level) is not { } trunkGrid ||
-                GridAt(comp, surface, tree.Level + 1) is not { } crownGrid)
+            if (!CFPlanetRules.InBox(box, tree.Trunk) || tree.Level > comp.LevelMaps.Count ||
+                tree.Level + 1 > comp.LevelMaps.Count)
             {
                 continue;
             }
 
-            Place(comp.Trunks[Math.Clamp(tree.Wood, 0, comp.Trunks.Count - 1)], trunkGrid, tree.Trunk, flora: true);
+            PlaceOn(comp, surface, tree.Level, tree.Trunk, comp.Trunks[Math.Clamp(tree.Wood, 0, comp.Trunks.Count - 1)], flora: true);
             trunks.Add((tree.Level, tree.Trunk));
 
-            // The crown stands on floor of its own, hidden under the leaves.
+            // The crown stands on floor of its own, hidden under the leaves, all of it on the grid of the trunk's
+            // cell: a crown that reaches over a cell's edge is not cut in two when one of the cells goes.
+            var owner = CellOf(comp, tree.Trunk);
             var crown = CFPlanetTerrain.Crown(tree.Trunk, comp.Terrain.CrownRadius);
             var floor = new List<(Vector2i, Tile)>();
             foreach (var leaf in crown)
             {
-                if (_biome.TryGetTile(leaf, layers, comp.Seed, (Entity<MapGridComponent>?) null, out var tile))
-                    floor.Add((leaf, tile.Value));
+                if (TryGround(comp, layers, leaf, out var tile))
+                    floor.Add((leaf, tile));
             }
 
-            _maps.SetTiles(crownGrid, crownGrid.Comp, floor);
+            // Leaves let the daylight through and keep the rain off: the ground under a tree is not roofed.
+            foreach (var (leaf, _) in floor)
+            {
+                if (Spot(comp, surface, tree.Level + 1, leaf, owner: owner) is { } spot)
+                    EnsureComp<CFZLevelLightThroughComponent>(spot.Grid).Tiles.Add(spot.Tile);
+            }
+
+            SetLevelTiles(comp, surface, tree.Level + 1, floor, owner);
             foreach (var leaf in crown)
             {
-                Place(tree.Autumn ? comp.AutumnLeaves : comp.Leaves, crownGrid, leaf, flora: false);
+                PlaceOn(comp, surface, tree.Level + 1, leaf, tree.Autumn ? comp.AutumnLeaves : comp.Leaves, flora: false, owner: owner);
             }
         }
 
         // The tops grow the meadow's own plants, but not where a trunk or a slope stands.
         foreach (var (level, laid) in tops)
         {
-            if (GridAt(comp, surface, level) is not { } grid)
-                continue;
+            foreach (var group in laid.GroupBy(t => CellOf(comp, t.Index)))
+            {
+                if (CellGrid(comp, level, group.Key) is not { } grid)
+                    continue;
 
-            Grow(comp, grid, laid, tile => trunks.Contains((level, tile)) || plan.Slopes.ContainsKey(tile));
+                Grow(comp, grid, group.ToList(), tile => trunks.Contains((level, tile)) || plan.Slopes.ContainsKey(tile),
+                    CellOrigin(comp, group.Key));
+            }
         }
     }
 
