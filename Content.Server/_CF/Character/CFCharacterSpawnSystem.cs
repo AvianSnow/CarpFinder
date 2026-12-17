@@ -9,7 +9,6 @@ using Content.Shared.CF.Shop;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Party;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Scent;
 using Robust.Shared.GameObjects;
 using Content.Server.CF.Companions;

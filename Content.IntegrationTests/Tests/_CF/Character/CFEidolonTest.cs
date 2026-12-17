@@ -11,7 +11,6 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;

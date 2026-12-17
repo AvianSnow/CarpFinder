@@ -1,7 +1,6 @@
 using Content.Shared.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Preferences;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.CF.Character;

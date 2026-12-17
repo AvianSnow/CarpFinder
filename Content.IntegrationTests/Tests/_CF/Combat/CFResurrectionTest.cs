@@ -1,6 +1,7 @@
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
+using Content.Server.CF.Rest;
 using Content.Server.CF.Resurrection;
 using Content.Server.CF.Shop;
 using Content.Shared.CF.Checks;

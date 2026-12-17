@@ -18,7 +18,6 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.ZLevels;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;

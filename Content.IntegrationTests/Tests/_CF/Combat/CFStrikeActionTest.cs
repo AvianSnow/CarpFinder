@@ -1,7 +1,6 @@
 using Robust.Shared.Prototypes;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using System;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;

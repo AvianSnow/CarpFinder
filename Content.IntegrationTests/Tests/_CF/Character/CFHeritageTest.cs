@@ -9,7 +9,6 @@ using Content.Shared.CF.Character.Grants;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Preferences;

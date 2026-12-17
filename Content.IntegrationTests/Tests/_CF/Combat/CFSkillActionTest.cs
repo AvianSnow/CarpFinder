@@ -6,7 +6,6 @@ using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Scent;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;

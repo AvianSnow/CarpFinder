@@ -1,5 +1,6 @@
 using Content.Client.CF.Character;
-using Content.Shared.CF.Preferences;
+using Content.Client.CF.Shop;
+using Content.Shared.CF.Character;
 using Content.Shared.CF.Shop;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;

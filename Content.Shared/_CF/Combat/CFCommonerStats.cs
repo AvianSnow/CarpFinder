@@ -1,4 +1,4 @@
-using Content.Shared.CF.Preferences;
+using Content.Shared.CF.Character;
 
 namespace Content.Shared.CF.Combat;
 

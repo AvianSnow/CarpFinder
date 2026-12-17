@@ -6,7 +6,6 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Items;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
 using Content.Shared.Examine;
 using Content.Shared.Popups;

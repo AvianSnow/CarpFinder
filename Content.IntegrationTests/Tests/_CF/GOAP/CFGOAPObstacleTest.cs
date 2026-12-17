@@ -8,7 +8,6 @@ using Content.Shared.CCVar;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Climbing.Components;
 using Content.Shared.Climbing.Systems;
 using Content.Shared.Hands.EntitySystems;

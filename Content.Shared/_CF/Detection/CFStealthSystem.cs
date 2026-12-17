@@ -8,7 +8,6 @@ using Content.Shared.CF.Effects.Areas;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Hazards;
 using Content.Shared.CF.Lighting;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Chat;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.CombatMode;

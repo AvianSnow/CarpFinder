@@ -2,6 +2,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Planet;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Airship;
 using Content.Shared.CF.Quests;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;

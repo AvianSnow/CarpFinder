@@ -512,7 +512,7 @@ public sealed partial class CFGrantSpellcasting : CFGrant
     public CFSpellTradition Tradition;
 
     [DataField(required: true)]
-    public Content.Shared.CF.Preferences.CFAbility Ability;
+    public Content.Shared.CF.Character.CFAbility Ability;
 
     [DataField]
     public bool Prepared;

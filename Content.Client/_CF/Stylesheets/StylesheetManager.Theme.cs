@@ -1,11 +1,11 @@
 // Ported from Starlight (https://github.com/ss14Starlight/space-station-14), its UI themes.
 // Changed for CarpFinder: the lobby opacity is a sheet rebuild too, the "Classic" migration names NanoTrasen with its real casing, and
 // CurrentTheme and ThemeChanged so code that draws its own colours (the CF HUD) can follow the theme.
+using Content.Shared.CF.Stylesheets;
 using System.Linq;
 using Content.Client.CF.Stylesheets;
 using Content.Client.Stylesheets.Stylesheets;
 using Content.Shared.CF;
-using Content.Shared.CF.UserInterface;
 using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;

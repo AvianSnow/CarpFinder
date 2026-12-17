@@ -4,6 +4,7 @@
     xmlns:cc="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:windows="clr-namespace:Content.Client.UserInterface.Systems.Character.Windows"
     xmlns:cf="clr-namespace:Content.Client.CF.Character"
+    xmlns:cfshop="clr-namespace:Content.Client.CF.Shop"
     x:Class="Content.Client.UserInterface.Systems.Character.Windows.CharacterWindow"
     Title="{Loc 'character-info-title'}"
     SetSize="980 720"
@@ -27,7 +28,7 @@
                 <cc:Placeholder Name="RolePlaceholder" Access="Public" PlaceholderText="{Loc 'character-info-roles-antagonist-text'}"/>
             </BoxContainer>
         </ScrollContainer>
-        <cf:CFShopView Name="ShopTab" Access="Public"/>
+        <cfshop:CFShopView Name="ShopTab" Access="Public"/>
         <cf:CFLevelUpTab Name="LevelUpTab" Access="Public"/>
         <cf:CFDailyChoicesTab Name="DailyTab" Access="Public"/>
     </TabContainer>

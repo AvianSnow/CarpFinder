@@ -37,7 +37,7 @@ public sealed partial class GhostGui : UIWidget
     }
 
     // CarpFinder: back to the lobby for a new character. A new ghost waits first, and the New Life window asks.
-    private Content.Client.CF.Ghost.CFNewLifeWindow? _newLife;
+    private Content.Client.CF.Respawn.CFNewLifeWindow? _newLife;
     private int _respawnSeconds = -1;
 
     private static int RespawnSecondsLeft()
@@ -59,7 +59,7 @@ public sealed partial class GhostGui : UIWidget
             return;
         }
 
-        _newLife = new Content.Client.CF.Ghost.CFNewLifeWindow();
+        _newLife = new Content.Client.CF.Respawn.CFNewLifeWindow();
         _newLife.Agreed += phrase => IoCManager.Resolve<IEntityManager>()
             .RaisePredictiveEvent(new Content.Shared.CF.Respawn.CFRespawnRequestEvent { Phrase = phrase });
         _newLife.OpenCentered();

@@ -6,7 +6,6 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Medicine;
-using Content.Shared.CF.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 

@@ -1,7 +1,6 @@
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.ZLevels.Void;
 using Content.Shared.Gravity;
 using Robust.Shared.GameObjects;

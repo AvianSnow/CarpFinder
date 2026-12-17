@@ -3,7 +3,6 @@ using Content.Client.Resources;
 using Content.Client.Stylesheets;
 using Content.Client.Stylesheets.Sheetlets;
 using Content.Client.Stylesheets.Stylesheets;
-using Content.Shared.CF.UserInterface;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;

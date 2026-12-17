@@ -1,6 +1,5 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Character.Grants;
-using Content.Shared.CF.Preferences;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Companions;

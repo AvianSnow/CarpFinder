@@ -10,7 +10,6 @@ using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Items;
 using Content.Shared.CF.Medicine;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Scent;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;

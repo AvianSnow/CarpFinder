@@ -1,7 +1,6 @@
 using System.Numerics;
 using Content.Client.Stylesheets;
 using Content.Shared.CF.Character;
-using Content.Shared.CF.Preferences;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;

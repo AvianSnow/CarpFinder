@@ -1,4 +1,5 @@
 using Content.Client.CF.Character;
+using Content.Client.CF.Shop;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF.Shop;
 using Robust.Shared.GameObjects;

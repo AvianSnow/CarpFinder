@@ -6,7 +6,6 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Lighting;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Light.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;

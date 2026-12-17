@@ -7,7 +7,6 @@ using Content.Server.GameTicking;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Languages;
-using Content.Shared.CF.Preferences;
 using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;

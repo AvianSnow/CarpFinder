@@ -1,4 +1,5 @@
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Airship;
 using Content.Shared.CF.Quests;
 using Content.Shared.Doors.Components;
 using Content.Shared.DoAfter;

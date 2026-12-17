@@ -1,10 +1,10 @@
 // Ported from Starlight (https://github.com/ss14Starlight/space-station-14), its UI themes.
 using Content.Client.CF.UserInterface.PopOut;
 using Content.Client.Stylesheets;
-using Content.Shared.CF.UserInterface;
 using Content.Client.Stylesheets.Sheetlets;
 using Content.Client.Stylesheets.Stylesheets;
 using Content.Client.UserInterface.Controls;
+using Content.Shared.CF.Stylesheets;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;

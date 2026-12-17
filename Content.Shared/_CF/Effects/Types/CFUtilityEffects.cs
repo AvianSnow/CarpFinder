@@ -159,7 +159,7 @@ public sealed partial class CFTripEffect : CFEffect
             return;
 
         var conditions = entities.System<CFConditionSystem>();
-        var degree = conditions.RollSkill(args.User, target, "Athletics", Content.Shared.CF.Preferences.CFAbility.Strength, Content.Shared.CF.Checks.CFDefenseType.Reflex, attackTrait: true, map: AttackMap);
+        var degree = conditions.RollSkill(args.User, target, "Athletics", Content.Shared.CF.Character.CFAbility.Strength, Content.Shared.CF.Checks.CFDefenseType.Reflex, attackTrait: true, map: AttackMap);
         if (SuccessIsCritical && degree == Content.Shared.CF.Checks.CFDegree.Success)
             degree = Content.Shared.CF.Checks.CFDegree.CriticalSuccess;
 

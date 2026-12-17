@@ -10,7 +10,6 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.Preferences;
 using Content.Shared.CF.Languages;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Chat;
 using Content.Shared.Speech.Components;
 using Robust.Client.UserInterface.Controls;

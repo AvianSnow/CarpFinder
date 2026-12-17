@@ -1,4 +1,4 @@
-using Content.Client.CF.Ghost;
+using Content.Client.CF.Respawn;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Respawn;

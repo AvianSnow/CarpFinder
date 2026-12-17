@@ -1,3 +1,4 @@
+using Content.Server.CF.Rest;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
@@ -8,7 +9,6 @@ using Content.Shared.Actions.Components;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Items;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Spells;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;

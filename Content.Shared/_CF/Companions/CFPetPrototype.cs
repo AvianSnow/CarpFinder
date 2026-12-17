@@ -1,4 +1,4 @@
-using Content.Shared.CF.Preferences;
+using Content.Shared.CF.Character;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Companions;

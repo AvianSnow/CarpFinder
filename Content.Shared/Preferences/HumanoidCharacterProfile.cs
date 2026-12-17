@@ -5,7 +5,6 @@ using Content.Shared.CCVar;
 using Content.Shared.CF.Languages;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Companions;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.EntityEffects.Effects;
 using Content.Shared.GameTicking;

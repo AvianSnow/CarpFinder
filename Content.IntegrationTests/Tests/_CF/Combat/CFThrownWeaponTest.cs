@@ -5,7 +5,6 @@ using Content.Server.Hands.Systems;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
 using Content.Shared.Hands.Components;
 using Content.Shared.Projectiles;

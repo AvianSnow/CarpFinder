@@ -9,7 +9,6 @@ using Content.Shared.CF.ZLevels;
 using Content.Server.CF.Outdoors;
 using Content.Server.CF.ZLevels.Core;
 using Content.Shared.CF.Character;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
 using Content.Shared.Gravity;

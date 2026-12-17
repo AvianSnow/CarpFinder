@@ -1,6 +1,5 @@
 using Content.Server.CF.GOAP.Steering;
 using Robust.Shared.Prototypes;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Combat;
 using Robust.Shared.Timing;
 using Content.Server.CF.GOAP;

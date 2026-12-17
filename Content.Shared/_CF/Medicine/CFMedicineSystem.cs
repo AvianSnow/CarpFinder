@@ -4,7 +4,6 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CombatMode;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;

@@ -12,7 +12,6 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Shop;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Hands.EntitySystems;

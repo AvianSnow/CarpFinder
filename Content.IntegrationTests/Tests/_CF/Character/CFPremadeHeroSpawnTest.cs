@@ -5,7 +5,6 @@ using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
 using Content.Shared.Actions;
 using Content.Shared.CF.Character;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Spells;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid.Markings;

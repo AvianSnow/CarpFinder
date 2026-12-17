@@ -9,7 +9,6 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Placeable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;

@@ -1,7 +1,7 @@
+using Content.Shared.CF.Character;
 using System.Text.Json;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Database;
-using Content.Shared.CF.Preferences;
 using Robust.Shared.Serialization.Manager;
 
 namespace Content.IntegrationTests.Tests.CF.Character;

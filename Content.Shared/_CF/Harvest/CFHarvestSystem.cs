@@ -4,7 +4,6 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Party;
-using Content.Shared.CF.Preferences;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Clothing.Components;

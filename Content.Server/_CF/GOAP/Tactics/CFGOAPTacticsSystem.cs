@@ -5,7 +5,6 @@ using Content.Shared.CF.Companions;
 using Content.Shared.CF.Cover;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.GOAP;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Spells;
 using Content.Shared.Mobs.Components;
 using Content.Server.CF.GOAP.Steering;

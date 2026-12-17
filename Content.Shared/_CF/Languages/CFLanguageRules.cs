@@ -1,7 +1,6 @@
 using System.Linq;
 using System.Text;
 using Content.Shared.CF.Character;
-using Content.Shared.CF.Preferences;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Languages;

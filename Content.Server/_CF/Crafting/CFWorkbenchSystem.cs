@@ -5,7 +5,6 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Items;
 using Content.Shared.CF.Modular;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
 using Content.Shared.DoAfter;
 using Content.Shared.IdentityManagement;

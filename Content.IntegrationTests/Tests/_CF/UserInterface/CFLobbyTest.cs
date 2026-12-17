@@ -1,3 +1,4 @@
+using Content.Shared.CF.Character;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -5,7 +6,6 @@ using Content.Client.CF.Lobby.UI.Body;
 using Content.Client.CF.Stylesheets;
 using Content.Client.CF.UserInterface.Controls;
 using Content.Client.CF.UserInterface.PopOut;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Humanoid.Markings;
 using Robust.Shared.Prototypes;
 using Content.Shared.Preferences;

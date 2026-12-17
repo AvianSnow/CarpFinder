@@ -11,7 +11,6 @@ using Content.Client.Lobby;
 using Content.Client.Lobby.UI;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Humanoid.Markings;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;

@@ -7,7 +7,6 @@ using Content.Client.CF.Character;
 using Content.Client.CF.Lobby.UI.CharacterBuilder;
 using static Content.Client.CF.Character.CFOptionText;
 using Content.Shared.CF.Character;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;

@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
 using Robust.Shared.Prototypes;

@@ -1,5 +1,5 @@
+using Content.Client.CF.Airship;
 using System.Linq;
-using Content.Client.CF.Adventure;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Quests;

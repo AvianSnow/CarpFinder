@@ -1,6 +1,5 @@
 using System.Linq;
 using Content.Shared.CF.Character.Grants;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Humanoid.Prototypes;
 using Robust.Shared.Prototypes;
 

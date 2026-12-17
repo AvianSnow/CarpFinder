@@ -1,4 +1,4 @@
-using Content.Shared.CF.Preferences;
+using Content.Shared.CF.Character;
 using Content.Server.CF.Character;
 using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
