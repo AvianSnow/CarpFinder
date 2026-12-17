@@ -20,7 +20,7 @@ public sealed partial class CFFireplaceSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private ContainerSystem _containerSystem = default!;
-    [Dependency] private FlammableSystem _flammable = default!;
+    [Dependency] private ServerFlammableSystem _flammable = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private StackSystem _stackSystem = default!;
 
@@ -32,8 +32,7 @@ public sealed partial class CFFireplaceSystem : EntitySystem
 
     private void OnFireChanged(Entity<CFFireplaceComponent> fireplace, ref IgnitedEvent args)
     {
-        if (TryComp<FlammableComponent>(fireplace, out var flammable))
-            flammable.FirestackFade = 0;
+        _flammable.SetFirestackFade(fireplace.Owner, 0);
     }
 
     /// <summary>Whether it is alight.</summary>
@@ -69,7 +68,7 @@ public sealed partial class CFFireplaceSystem : EntitySystem
             return false;
 
         if (!IsBurning(fireplace))
-            _flammable.Ignite(fireplace, user ?? fireplace.Owner, ignitionSourceUser: user);
+            _flammable.Ignite(fireplace.Owner, user ?? fireplace.Owner, ignitionSourceUser: user);
 
         return true;
     }
@@ -121,14 +120,14 @@ public sealed partial class CFFireplaceSystem : EntitySystem
             if (fireplace.Fuel >= fireplace.FuelDrainingPerUpdate)
             {
                 fireplace.Fuel -= fireplace.FuelDrainingPerUpdate;
-                flammable.FirestackFade = fireplace.FireFadeDelta;
+                _flammable.SetFirestackFade((uid, flammable), fireplace.FireFadeDelta);
                 continue;
             }
 
             if (TryFindFuel(new Entity<CFFireplaceComponent>(uid, fireplace), out var fuel) && fuel != null)
                 ConsumeFuel(uid, fireplace, fuel.Value);
 
-            flammable.FirestackFade = -fireplace.FireFadeDelta;
+            _flammable.SetFirestackFade((uid, flammable), -fireplace.FireFadeDelta);
             if (flammable.FireStacks <= 0 && fireplace.DeleteOnEmpty)
             {
                 QueueDel(uid);

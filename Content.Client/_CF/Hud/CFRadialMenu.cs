@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets.Sheetlets;
 using Content.Client.Actions;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Actions.Components;
@@ -19,17 +20,6 @@ namespace Content.Client.CF.Hud;
 public static class CFRadialMenu
 {
     private const int AlwaysShownRanks = 4;
-
-    private static readonly Color ActionColor = new(46, 120, 52, 190);
-    private static readonly Color ActionHot = new(96, 176, 88, 220);
-    private static readonly Color FreeColor = new(22, 22, 24, 210);
-    private static readonly Color FreeHot = new(78, 78, 84, 230);
-    private static readonly Color CantripColor = new(64, 48, 120, 200);
-    private static readonly Color CantripHot = new(140, 110, 210, 230);
-    private static readonly Color SpellColor = new(36, 72, 140, 190);
-    private static readonly Color SpellHot = new(90, 150, 210, 220);
-    private static readonly Color BackColor = new(48, 48, 54, 200);
-    private static readonly Color BackHot = new(90, 90, 98, 230);
 
     public static List<RadialMenuOptionBase> Build(
         SimpleRadialMenu menu,
@@ -113,15 +103,15 @@ public static class CFRadialMenu
         {
             Nest(vocal, 0, "cf-radial-vocal",
                 new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Emotes/vocal.png"))),
-            Nest(main, 1, "cf-radial-actions", ActionColor, ActionHot),
-            Nest(free, 2, "cf-radial-free", FreeColor, FreeHot),
-            Nest(spells[0], 3, "cf-radial-cantrips", CantripColor, CantripHot),
+            Nest(main, 1, "cf-radial-actions", CFRadialSheetlet.Action),
+            Nest(free, 2, "cf-radial-free", CFRadialSheetlet.Free),
+            Nest(spells[0], 3, "cf-radial-cantrips", CFRadialSheetlet.Cantrip),
         };
 
         for (var rank = 1; rank < spells.Length; rank++)
         {
             var label = Loc.GetString("cf-radial-rank", ("rank", rank));
-            wheel.Add(Nest(spells[rank], 3 + rank, label, SpellColor, SpellHot, rank.ToString()));
+            wheel.Add(Nest(spells[rank], 3 + rank, label, CFRadialSheetlet.Spell, rank.ToString()));
         }
 
         return wheel;
@@ -129,37 +119,33 @@ public static class CFRadialMenu
 
     private static List<RadialMenuOptionBase> Layer(SimpleRadialMenu menu)
     {
-        return new List<RadialMenuOptionBase>
+        var back = new RadialMenuActionOption<bool>(_ => menu.ReturnToPreviousLayer(), true)
         {
-            new RadialMenuActionOption<bool>(_ => menu.ReturnToPreviousLayer(), true)
-            {
-                Text = Loc.GetString("cf-radial-back"),
-                ToolTip = Loc.GetString("cf-radial-back"),
-                Order = -1,
-                CloseOnPressed = false,
-                BackgroundColor = BackColor,
-                HoverBackgroundColor = BackHot,
-            },
+            Text = Loc.GetString("cf-radial-back"),
+            ToolTip = Loc.GetString("cf-radial-back"),
+            Order = -1,
+            CloseOnPressed = false,
         };
+        back.AddStyleClass(CFRadialSheetlet.Back);
+        return new List<RadialMenuOptionBase> { back };
     }
 
     private static RadialMenuNestedLayerOption Nest(
         List<RadialMenuOptionBase> entries,
         int order,
         string labelOrLoc,
-        Color background,
-        Color hover,
+        string styleClass,
         string? text = null)
     {
         var label = labelOrLoc.StartsWith("cf-") ? Loc.GetString(labelOrLoc) : labelOrLoc;
-        return new RadialMenuNestedLayerOption(entries, 140)
+        var nest = new RadialMenuNestedLayerOption(entries, 140)
         {
             Order = order,
             Text = text ?? label,
             ToolTip = label,
-            BackgroundColor = background,
-            HoverBackgroundColor = hover,
         };
+        nest.AddStyleClass(styleClass);
+        return nest;
     }
 
     private static RadialMenuNestedLayerOption Nest(

@@ -5,6 +5,7 @@
 using Content.Server.CF.ZLevels.Core.Components;
 using Content.Server.CF.ZLevels.Mapping;
 using Content.Server.Station.Events;
+using Content.Shared.Station.Events;
 using Content.Server.Station.Systems;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;

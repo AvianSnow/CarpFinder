@@ -27,7 +27,7 @@ public sealed partial class CFOutdoorsWorldSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private WeatherSystem _weather = default!;
-    [Dependency] private FlammableSystem _flammable = default!;
+    [Dependency] private ServerFlammableSystem _flammable = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private CFArmorSystem _armor = default!;

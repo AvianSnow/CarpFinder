@@ -19,7 +19,7 @@ public sealed partial class CFGustSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private FlammableSystem _flammable = default!;
+    [Dependency] private ServerFlammableSystem _flammable = default!;
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFBreathGasSystem _gas = default!;
     [Dependency] private SharedPopupSystem _popup = default!;

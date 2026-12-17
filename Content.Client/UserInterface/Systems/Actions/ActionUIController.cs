@@ -131,7 +131,11 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
                 if (args.State != BoundKeyState.Down)
                     return false;
 
-                TriggerAction(boundId);
+                //Try the actions on the first row if the second row fails,
+                //so we aren't hijacking shift when we don't need it
+                if (!TriggerAction(boundId) && _actions.Count < 11)
+                    TriggerAction(boundId - 10);
+
                 return true;
             }, false, true));
         }
@@ -241,7 +245,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         CommandBinds.Unregister<ActionUIController>();
     }
 
-    private void TriggerAction(int index)
+    private bool TriggerAction(int index)
     {
         // CarpFinder: with Basic, Class or Spells chosen on the HUD deck, the number keys use that tab's first two rows.
         if (UIManager.GetActiveUIWidgetOrNull<Content.Client.CF.Hud.CFGameHud>() is { Visible: true } cfHud
@@ -249,19 +253,20 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         {
             if (keyed != null && _actionsSystem?.GetAction(keyed.Value) is { } keyedAction)
                 UseAction(keyedAction);
-            return;
+            return true;
         }
         // CarpFinder end
 
         if (!_actions.TryGetValue(index, out var actionId) ||
             _actionsSystem?.GetAction(actionId) is not {} action)
         {
-            return;
+            return false;
         }
 
         // TODO: probably should have a clientside event raised for flexibility
         // CarpFinder: the radial wheel uses the same activation as a hotbar click.
         UseAction(action);
+        return true;
     }
 
     public void UseAction(Entity<ActionComponent> action)

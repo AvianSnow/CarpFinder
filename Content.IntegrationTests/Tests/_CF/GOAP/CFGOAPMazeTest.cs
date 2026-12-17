@@ -314,7 +314,7 @@ public sealed class CFGOAPMazeTest : CFGOAPLoggedTest
 
     private void SetAlight(EntityUid mob, float stacks)
     {
-        var flammable = SEntMan.System<FlammableSystem>();
+        var flammable = SEntMan.System<ServerFlammableSystem>();
         flammable.AdjustFireStacks(mob, stacks, ignite: true);
     }
 

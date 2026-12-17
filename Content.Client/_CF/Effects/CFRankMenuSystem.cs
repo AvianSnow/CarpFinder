@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets.Sheetlets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Actions.Components;
 using Content.Shared.CF.Character;
@@ -35,7 +36,7 @@ public sealed partial class CFRankMenuSystem : EntitySystem
         var options = new List<RadialMenuOptionBase>(ranks.Count);
         foreach (var rank in ranks)
         {
-            options.Add(new RadialMenuActionOption<int>(picked =>
+            var option = new RadialMenuActionOption<int>(picked =>
             {
                 spell.ChosenRank = picked;
                 next();
@@ -44,9 +45,9 @@ public sealed partial class CFRankMenuSystem : EntitySystem
                 Text = rank.ToString(),
                 ToolTip = Loc.GetString("cf-spell-rank", ("rank", rank)),
                 Order = rank,
-                BackgroundColor = new Color(36, 72, 140, 190),
-                HoverBackgroundColor = new Color(90, 150, 210, 220),
-            });
+            };
+            option.AddStyleClass(CFRadialSheetlet.Spell);
+            options.Add(option);
         }
 
         _menu?.Close();

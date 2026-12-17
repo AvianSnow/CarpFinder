@@ -58,6 +58,21 @@ A `NetMessage` that reads a length must call `buffer.AssertAtLeastSize` before i
 
 CF has no `NetMessage` of its own. Prefer `[Serializable, NetSerializable]` events: NetSerializer checks those lengths itself, up to 64 MiB per call. Anything a client sends still needs checking in its handler, as `CFShopSystem.Purchase` does with `MaxItems`.
 
+## Actions are added on map init
+
+Since the upstream merge of 17 December 2026, `ActionContainerSystem.EnsureAction` (and so `SharedActionsSystem.AddAction`) refuses an entity that is not yet map-initialized: it logs an error and adds nothing. Add a component's action on `MapInitEvent`, never `ComponentInit` or `ComponentStartup`. The engine raises `MapInitEvent` for a component added to an entity that is already map-initialized, so a component given in play still gets it. `CFSharedScentSystem` is the example.
+
+## Test pairs fail on any error logged
+
+Since engine v299 a test fails when the server or client logs an error while it runs or while its pair starts, even if every assert passed. An error that used to scroll by unseen is now a failing test: fix the cause, do not lower the log level.
+
+## Stock types that moved in the merge of 17 December 2026
+
+- `FlammableSystem` is abstract in `Content.Shared.Atmos.EntitySystems`; the server's is `ServerFlammableSystem` (it alone has `Resist`). `FlammableComponent` is writable only by `FlammableSystem`: set the fade with our `SetFirestackFade` (`Content.Shared/_CF/Temperature/FlammableSystem.CF.cs`, a partial of the stock class) and stacks with `SetFireStacks` or `AdjustFireStacks((uid, comp), amount, ignite)`.
+- `StationPostInitEvent` is in `Content.Shared.Station.Events`.
+- The engine's `PlacementManager` is `PlacementSystem`, so its overlay is `PlacementSystem+PlacementOverlay`. `ScalingViewport.CFZLevels.cs` finds it by that name: a type looked up by a string is not caught by the build.
+- Radial menu options have no `BackgroundColor` or `HoverBackgroundColor`: a slice is coloured by a style class (`AddStyleClass`), and ours are in `CFRadialSheetlet`.
+
 ## Event subscriptions
 
 One directed component + event pair. A second subscriber throws `Duplicate Subscriptions` at startup.

@@ -7,6 +7,7 @@ using Content.Server.CF.ZLevels.Core;
 using Content.Server.CF.ZLevels.Core.Components;
 using Content.Server.Decals;
 using Content.Server.Station.Events;
+using Content.Shared.Station.Events;
 using Content.Server.Station.Systems;
 using Content.Shared.CF;
 using Content.Shared.CF.Adventure;

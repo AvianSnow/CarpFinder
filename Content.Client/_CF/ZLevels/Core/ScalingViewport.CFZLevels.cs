@@ -171,7 +171,7 @@ public sealed partial class ScalingViewport
         return null;
     }
 
-    private const string PlacementOverlayType = "Robust.Client.Placement.PlacementManager+PlacementOverlay";
+    private const string PlacementOverlayType = "Robust.Client.Placement.PlacementSystem+PlacementOverlay";
 
     public sealed partial class ZEye(int lowest, int depth, int high) : Robust.Shared.Graphics.Eye
     {

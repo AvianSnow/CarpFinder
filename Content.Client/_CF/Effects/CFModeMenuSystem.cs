@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets.Sheetlets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Actions.Components;
 using Content.Shared.CF.Actions;
@@ -76,7 +77,7 @@ public sealed partial class CFModeMenuSystem : EntitySystem
 
     private RadialMenuActionOption<byte> Slice(EntityUid action, CFModeOption mode, CFModeChoiceComponent choice, Action begin)
     {
-        return new RadialMenuActionOption<byte>(picked =>
+        var slice = new RadialMenuActionOption<byte>(picked =>
         {
             choice.Chosen = picked;
             if (mode.Immediate)
@@ -91,8 +92,8 @@ public sealed partial class CFModeMenuSystem : EntitySystem
             Text = Loc.GetString(mode.Name),
             ToolTip = mode.Tooltip != null ? Loc.GetString(mode.Tooltip) : null,
             Order = mode.Value,
-            BackgroundColor = new Color(72, 48, 120, 190),
-            HoverBackgroundColor = new Color(140, 110, 190, 220),
         };
+        slice.AddStyleClass(CFRadialSheetlet.Mode);
+        return slice;
     }
 }
