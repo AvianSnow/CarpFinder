@@ -1,7 +1,7 @@
 # Dire Wolf. Creature 3, Large, Animal. Monster Core p. 350. Recall Knowledge DC 18.
 # Jaws with 10 feet of reach and Knockdown, and Pack Attack of 1d6. The stat block lets it choose Grab or
 # Knockdown after a hit: here it always knocks down. Not in: Worry, which shakes a creature held in its jaws.
-# On the wolf's stock corgi sprite, larger.
+# On the wolf's sprite, larger.
 - type: entity
   parent: [CFBaseCreature]
   id: CFMobDireWolf
@@ -13,19 +13,19 @@
       description: cf-ghost-dire-wolf-desc
     - type: Sprite
       drawdepth: Mobs
-      scale: 1.7, 1.7
+      scale: 1.5, 1.5
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: Mobs/Pets/corgi.rsi
-          state: corgi
+          sprite: _CF/Mobs/Animals/wolf.rsi
+          state: wolf
     - type: DamageStateVisuals
       states:
         Alive:
-          Base: corgi
+          Base: wolf
         Critical:
-          Base: corgi_dead
+          Base: dead
         Dead:
-          Base: corgi_dead
+          Base: dead
     - type: MovementSpeedModifier
       baseWalkSpeed: 3.5
       baseSprintSpeed: 6.3

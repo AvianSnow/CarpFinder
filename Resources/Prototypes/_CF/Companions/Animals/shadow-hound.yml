@@ -37,6 +37,20 @@
   description: "A young shadow hound companion."
   suffix: Companion
   components:
+  - type: Sprite # Nuclear 14's dog in plated barding, in place of the stock corgi.
+    drawdepth: Mobs
+    sprite: _CF/Mobs/Pets/dog_mbos.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: dog
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: dog
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
   - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
     templateId: CFPet
   - type: NpcFactionMember
