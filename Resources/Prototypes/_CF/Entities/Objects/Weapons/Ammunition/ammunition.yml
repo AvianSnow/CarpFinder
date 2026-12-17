@@ -38,6 +38,10 @@
     - type: CFItemPrice
       copper: 10
       category: Ammunition
+    # Player Core: ten arrows are light Bulk. One arrow is negligible, so the quiver carries the Bulk. Without this
+    # it would count by its SS14 size, which is Ginormous only to keep it out of bags.
+    - type: CFBulk
+      bulk: 0.1
     - type: EntityTableContainerFill
       containers:
         storagebase: !type:AllSelector
@@ -86,6 +90,9 @@
   - type: CFItemPrice
     copper: 10
     category: Ammunition
+  # Light, as the quiver is: ten bolts are light Bulk.
+  - type: CFBulk
+    bulk: 0.1
   - type: Storage
     whitelist:
       tags:
@@ -138,6 +145,9 @@
   - type: CFItemPrice
     copper: 10
     category: Ammunition
+  # Light, as the quiver is: ten rounds are light Bulk.
+  - type: CFBulk
+    bulk: 0.1
   - type: Storage
     maxItemSize: Small
     grid:

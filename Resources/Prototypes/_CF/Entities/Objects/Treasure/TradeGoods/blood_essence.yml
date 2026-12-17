@@ -44,6 +44,9 @@
         property: Energy
         isLooped: true
         enabled: true
+  # Ginormous keeps it out of bags. A wisp of essence weighs nothing.
+  - type: CFBulk
+    bulk: 0
   - type: Stack
     stackType: CFBloodEssence
     count: 1

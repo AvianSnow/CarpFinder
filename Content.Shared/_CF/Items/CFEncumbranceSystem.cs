@@ -1,6 +1,7 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
@@ -76,6 +77,11 @@ public sealed partial class CFEncumbranceSystem : EntitySystem
     /// <summary>The Bulk of one item, not counting what is inside it.</summary>
     public int ItemTenths(EntityUid item)
     {
+        // Stock fills a hand that is busy with a placeholder: the second hand on a two-handed weapon, a hand that
+        // pulls. It is nothing carried. Its SS14 size is Ginormous, which counted as 3 Bulk for every wield.
+        if (HasComp<VirtualItemComponent>(item))
+            return 0;
+
         if (TryComp(item, out CFBulkComponent? bulk))
             return CFBulk.ToTenths(bulk.Bulk);
 

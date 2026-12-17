@@ -22,6 +22,9 @@
       visible: false
   - type: Item
     size: Ginormous
+  # Ginormous keeps it out of bags. Pathfinder has no bucket: light, as a waterskin.
+  - type: CFBulk
+    bulk: 0.1
   - type: Clothing
     sprite: _CP14/Objects/Tools/wooden_bucket.rsi
     clothingVisuals:

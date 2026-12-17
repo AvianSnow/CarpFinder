@@ -13,3 +13,5 @@
     sprite: _CP14/Clothing/Back/Backpacks/backpack_t1.rsi
   - type: CFItemPrice
     copper: 10
+  - type: CFBulk
+    bulk: 0.1 # As the adventurer's kit: what is inside counts for itself.

@@ -12,6 +12,9 @@
   components:
   - type: Item
     size: Ginormous
+  # Ginormous keeps it out of bags. Pathfinder has no farm fork: 1 Bulk, as a staff or a spear.
+  - type: CFBulk
+    bulk: 1
   - type: ThrowingAngle
     angle: -90
   - type: MeleeWeapon

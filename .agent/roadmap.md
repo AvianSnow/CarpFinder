@@ -586,6 +586,15 @@ Ported from Starlight on 9 December 2026 (`CFStyleThemeTest`), not played yet. S
 - [ ] Not played yet: switching themes live, every theme over the CF HUD, chat at 0 and full opacity on both screens.
 - [ ] Next (step 4 of the plan): Starlight's lighting and screen effects (tonemap, bloom, vignette, light bounce, colour grading, graphics presets), with the post-processing run once on the top z-level pass.
 
+### False encumbrance, and no slowdown from being hurt, 17 December 2026
+
+Fixed at the user's request (`CFEncumbranceTest`, `CFPremadeHeroSpawnTest`), not played yet. Wielding a two-handed weapon, or pulling something, counted 3 Bulk more: stock's hand placeholder (`VirtualItem`) is size `Ginormous` and got its Bulk from that. A quiver and a bolt case counted 3 Bulk each for the same reason, so five premade heroes set out encumbered, and so did a bucket, the farm fork, the mop, the kobold pack and saddlebags. The placeholder counts nothing now and each of those has a `CFBulk`. Stock's slowdown from damage (70% speed at 60 damage, 50% at 80) is off for every creature: `CFSlowOnDamageSystem`.
+
+- What was already right and is now tested: encumbered above 5 + Strength, no pickup above 10 + Strength, ten light items to 1 Bulk rounded down, and held, worn and stowed counted once.
+- Our choices: the quiver, bolt case and round pouch are light and their ammunition negligible, which is Player Core's "10 arrows, L". Pathfinder has no bucket, farm fork or mop: the bucket is light and the two long tools 1 Bulk. The slowdown is off for monsters and stock mobs too.
+- [ ] Not played yet: a two-handed weapon wielded in a real client, a farmer with fork and bucket, and a fight at low Hit Points.
+- [ ] Still not Player Core: coins weigh nothing (1,000 are 1 Bulk), a stack counts as one item whatever its count, loose arrows weigh nothing however many, and a worn backpack does not make its first 2 Bulk free. A stock item of size `Ginormous` with no `CFBulk` still counts 3 Bulk.
+
 ### Cosmetic pieces and Hanz's leather armor, 15 December 2026
 
 Built at the user's request (`CFModularTest`, `CFWorkbenchWindowTest`), not played yet. Hanz (hanz5579) drew new leather armor (CC-BY-SA-3.0, `Textures/_CF/Clothing/OuterClothing/LeatherArmor/`), which replaces the bomber jacket sprite on `CFLeatherArmor`; padded armor is unchanged. Its bracers, sleeves, straps, pants and skirt are cosmetic pieces chosen free at the sewing bench, in the workbench window's new Customize tab. The user's decisions: pieces change no number (stats stay with the armor and its runes), and they are a free choice, not items. The window's recipe list no longer resizes when a recipe is picked.

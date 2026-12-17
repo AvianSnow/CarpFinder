@@ -22,7 +22,9 @@ public sealed partial class CFItemComponent : Component
 /// </summary>
 /// <remarks>
 /// SS14 item size still decides what fits in a bag's storage grid. Items without this component
-/// get a Bulk from their size (see <see cref="CFBulk.FromItemSize"/>).
+/// get a Bulk from their size (see <see cref="CFBulk.FromItemSize"/>). Stock uses the largest sizes to mean "does not
+/// go in a bag" (a quiver, a bucket, a mop), not "heavy", so every CarpFinder item of size Large or more states its
+/// Bulk here: <c>CFEncumbranceTest</c> fails one that does not.
 /// </remarks>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CFBulkComponent : Component

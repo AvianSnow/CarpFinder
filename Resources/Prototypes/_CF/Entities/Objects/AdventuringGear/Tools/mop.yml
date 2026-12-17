@@ -10,6 +10,9 @@
   components:
   - type: Item
     size: Ginormous
+  # Ginormous keeps it out of bags. Pathfinder has no mop: 1 Bulk, as a staff.
+  - type: CFBulk
+    bulk: 1
   - type: MeleeWeapon
     clickDamageModifier: 0.1
     attackRate: 1.5
