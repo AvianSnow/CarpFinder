@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Map;
 using Content.Shared.CF.Actions;

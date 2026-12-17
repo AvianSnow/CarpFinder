@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Robust.Shared.Prototypes;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Character;

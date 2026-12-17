@@ -1,6 +1,7 @@
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Actions.Components;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Spells;
 using Robust.Shared.Maths;
 

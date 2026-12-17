@@ -6,7 +6,6 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Effects.Types;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.GOAP;
 using Content.Shared.CF.Spells;

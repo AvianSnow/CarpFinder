@@ -1,6 +1,7 @@
 using Content.Shared.Actions;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Effects.Areas;

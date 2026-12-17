@@ -86,7 +86,7 @@ public sealed partial class CFDamageEffect : CFEffect
             return;
 
         var system = entities.System<CFEffectSystem>();
-        var damageType = args.DamageTypeOverride ?? (InnovationCore ? entities.System<Content.Shared.CF.Actions.CFInventorSystem>().CoreType(args.User) : DamageType);
+        var damageType = args.DamageTypeOverride ?? (InnovationCore ? entities.System<Content.Shared.CF.Classes.CFInventorSystem>().CoreType(args.User) : DamageType);
         var multiplier = ScaleByDegree ? CFEffectSystem.DamageMultiplier(args) : 1f;
         if (multiplier <= 0f)
         {

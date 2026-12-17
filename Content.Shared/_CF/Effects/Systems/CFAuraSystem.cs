@@ -1,6 +1,7 @@
 using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Checks;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects.Areas;
 using Content.Shared.CF.Items;

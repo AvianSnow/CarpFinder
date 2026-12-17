@@ -1,3 +1,5 @@
+using Content.Server.CF.Classes;
+using Content.Shared.CF.Classes;
 using System.Linq;
 using System.Collections.Generic;
 using System.Numerics;
@@ -296,7 +298,7 @@ public sealed class CFSocialActionTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var finishers = SEntMan.System<Content.Shared.CF.Actions.CFFinisherSystem>();
+            var finishers = SEntMan.System<Content.Shared.CF.Classes.CFFinisherSystem>();
             var hero = Hero();
             var options = Options(hero).Comp;
             options.PanacheStyle = true;

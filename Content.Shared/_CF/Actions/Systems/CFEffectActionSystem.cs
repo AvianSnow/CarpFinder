@@ -1,4 +1,5 @@
 using Content.Shared.Actions.Events;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.Hands.EntitySystems;
@@ -19,7 +20,7 @@ public sealed partial class CFEffectActionSystem : EntitySystem
     [Dependency] private Content.Shared.Throwing.ThrowingSystem _throwing = default!;
     [Dependency] private Content.Shared.Mobs.Systems.MobStateSystem _mobState = default!;
     [Dependency] private Content.Shared.CF.Factions.CFFactionSystem _factions = default!;
-    [Dependency] private Content.Shared.CF.Companions.CFThrallSystem _thralls = default!;
+    [Dependency] private Content.Shared.CF.Classes.CFThrallSystem _thralls = default!;
 
     [SubscribeLocalEvent]
     private void OnAttempt(Entity<CFEffectActionComponent> ent, ref ActionAttemptEvent args)
@@ -58,14 +59,14 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             return;
         }
 
-        if (ent.Comp.NeedsBloodMagic && !EntityManager.System<Content.Shared.CF.Spells.CFBloodMagicSystem>().Recent(args.User))
+        if (ent.Comp.NeedsBloodMagic && !EntityManager.System<Content.Shared.CF.Classes.CFBloodMagicSystem>().Recent(args.User))
         {
             args.Cancelled = true;
             args.Reason = Loc.GetString("cf-act-needs-blood-magic");
             return;
         }
 
-        var curses = EntityManager.System<Content.Shared.CF.Spells.CFCurseboundSystem>();
+        var curses = EntityManager.System<Content.Shared.CF.Classes.CFCurseboundSystem>();
         if (ent.Comp.Cursebound && !curses.CanRaise(args.User))
         {
             args.Cancelled = true;
@@ -225,7 +226,7 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             _effects.ResolveTarget(ent, args.Performer, args.Performer);
 
         if (ent.Comp.Cursebound)
-            EntityManager.System<Content.Shared.CF.Spells.CFCurseboundSystem>().Raise(args.Performer);
+            EntityManager.System<Content.Shared.CF.Classes.CFCurseboundSystem>().Raise(args.Performer);
 
         if (ent.Comp.Unstable)
             _inventor.RollUnstable(args.Performer);
@@ -258,7 +259,7 @@ public sealed partial class CFEffectActionSystem : EntitySystem
 
         _effects.ResolveTarget(ent, args.Performer, args.Target);
         if (ent.Comp.Cursebound)
-            EntityManager.System<Content.Shared.CF.Spells.CFCurseboundSystem>().Raise(args.Performer);
+            EntityManager.System<Content.Shared.CF.Classes.CFCurseboundSystem>().Raise(args.Performer);
 
         if (ent.Comp.Unstable)
             _inventor.RollUnstable(args.Performer);

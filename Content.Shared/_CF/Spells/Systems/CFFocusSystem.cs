@@ -1,6 +1,7 @@
 using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Classes;
 using Content.Shared.DoAfter;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
@@ -33,7 +34,7 @@ public sealed partial class CFFocusSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private Content.Shared.CF.Companions.CFThrallSystem _thralls = default!;
+    [Dependency] private Content.Shared.CF.Classes.CFThrallSystem _thralls = default!;
 
     public static int Remaining(CFFocusPoolComponent book)
     {
@@ -103,7 +104,7 @@ public sealed partial class CFFocusSystem : EntitySystem
         // A Necromancer with a thrall about destroys it, and regains a second point.
         if (_net.IsServer
             && ent.Comp.FocusSpent > 0
-            && HasComp<Content.Shared.CF.Companions.CFNecromancerComponent>(ent)
+            && HasComp<Content.Shared.CF.Classes.CFNecromancerComponent>(ent)
             && _thralls.Nearest(ent, _transform.GetMapCoordinates(ent), 30) is { } thrall)
         {
             QueueDel(thrall);

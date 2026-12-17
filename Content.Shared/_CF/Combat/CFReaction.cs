@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
 using Content.Shared.CF.Character;

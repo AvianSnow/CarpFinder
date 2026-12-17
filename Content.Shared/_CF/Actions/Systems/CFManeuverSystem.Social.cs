@@ -1,6 +1,7 @@
 using Content.Shared.ActionBlocker;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Effects.Areas;

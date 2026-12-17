@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Effects;

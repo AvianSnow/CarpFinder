@@ -1132,6 +1132,8 @@ Design `docs/superpowers/specs/2026-12-14-goap-layers-design.md`, plan `docs/sup
 
 - Fixed on 11 December 2026: the `CFSkyCastleTest` tests failed because the map file held a second grid and a saved `ThrownItem`. The round map is now the three-level castle in `Maps/_CF/Islands/SkyCastle/`; the thrown bowl's state was taken out of the file by hand, the tests find the island by its `BecomesStation`, and they expect three berths. The test of each airship's gangway tile went with the old dock positions. Levels 1 and 2 were saved with no `MapAtmosphere` and got the island's by hand: saving again keeps it, but a level added later in the editor needs its own. Not played yet: the stairs and the upper floor in a real client.
 
+- `CFBarbarianTest.ADragonsRageDamageIsItsOwnType` fails about 1 run in 8 when its class runs together, and passed 3 of 3 alone, seen on 17 December 2026: the hardest of 8 hits on the foe that burns is 54 where 100 or more is expected. It fails the same way on the commit before the folders were reorganized (`e539c1ed702`), so the moves did not cause it. Not looked into.
+
 - `CFZLevelTest.OnlyTheClimbingGrabberSkipsTheRoll` failed 1 run in 4 alone on 14 December 2026 ("The grab is made before the climb"): 40 Grapple tries between two equal heroes did not land one. Not looked into.
 
 - `CFZLevelTest.AHardClimbIsAnAthleticsCheckWithFreeHands` and `CriticalFailureOnTheWayDownLetsGo` fail about 1 run in 20, seen on 12 December 2026: each sets Strength to -60 against DC 90 and expects a critical failure, and a natural 20 lifts it to a plain failure. Dice, not the ladder. Not fixed.

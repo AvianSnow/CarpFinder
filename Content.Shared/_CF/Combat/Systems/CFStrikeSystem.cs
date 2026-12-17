@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Items;
@@ -70,10 +71,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
     [Dependency] private CFAuraSystem _auras = default!;
     [Dependency] private CFImplementSystem _implements = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
-    [Dependency] private Content.Shared.CF.Spells.CFPsiSystem _psi = default!;
+    [Dependency] private Content.Shared.CF.Classes.CFPsiSystem _psi = default!;
     [Dependency] private CFIkonSystem _ikons = default!;
     [Dependency] private CFRuneSystem _runes = default!;
-    [Dependency] private Content.Shared.CF.Companions.CFEidolonSystem _eidolons = default!;
+    [Dependency] private Content.Shared.CF.Classes.CFEidolonSystem _eidolons = default!;
     [Dependency] private CFTauntSystem _taunts = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -353,7 +354,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             _actions.CountAttack(user);
 
         // A Forbidden Thought against Striking goes off now. The Strike still happens.
-        _psi.CheckLock(user, Content.Shared.CF.Spells.CFForbiddenAction.Strike);
+        _psi.CheckLock(user, Content.Shared.CF.Classes.CFForbiddenAction.Strike);
 
         _strikeDepth++;
         try
@@ -928,7 +929,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             }
 
             // The Hallowed Dead and The Unholy Dead: 1 more spirit damage, folded into the hit.
-            damageMod += CompOrNull<Content.Shared.CF.Companions.CFNecromancerComponent>(thrall.Necromancer)?.SpiritDamage ?? 0;
+            damageMod += CompOrNull<Content.Shared.CF.Classes.CFNecromancerComponent>(thrall.Necromancer)?.SpiritDamage ?? 0;
         }
 
         if (style is { ImplementEmpowerment: true } && _implements.Empowers(user))
@@ -1396,7 +1397,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             return;
 
         // Psi Strikes: while the Psyche is Unleashed, every Strike has it, not only the next.
-        var unleashed = style.BespellCantrips && HasComp<Content.Shared.CF.Spells.CFUnleashedComponent>(user);
+        var unleashed = style.BespellCantrips && HasComp<Content.Shared.CF.Classes.CFUnleashedComponent>(user);
         if (!unleashed && _timing.CurTime >= style.BespellUntil)
             return;
 

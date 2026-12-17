@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.CF.Character;

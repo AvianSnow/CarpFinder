@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;

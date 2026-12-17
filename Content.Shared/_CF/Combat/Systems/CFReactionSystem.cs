@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using System.Linq;
 using Content.Shared.CF.DamageTypes;
 using System.Numerics;
@@ -71,8 +72,8 @@ public sealed partial class CFReactionSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private Content.Shared.CF.Terrain.CFTerrainSystem _terrain = default!;
     [Dependency] private CFTemporaryHpSystem _tempHp = default!;
-    [Dependency] private Content.Shared.CF.Companions.CFThrallSystem _thralls = default!;
-    [Dependency] private Content.Shared.CF.Companions.CFEidolonSystem _eidolons = default!;
+    [Dependency] private Content.Shared.CF.Classes.CFThrallSystem _thralls = default!;
+    [Dependency] private Content.Shared.CF.Classes.CFEidolonSystem _eidolons = default!;
     [Dependency] private Robust.Shared.Serialization.Manager.ISerializationManager _serialization = default!;
 
     public override void Update(float frameTime)
@@ -814,7 +815,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                 // Reactive Dismissal: the eidolon goes as the blow lands.
                 if (known.Reaction.Dismisses)
                 {
-                    var dismiss = new Content.Shared.CF.Companions.CFEidolonDismissEvent();
+                    var dismiss = new Content.Shared.CF.Classes.CFEidolonDismissEvent();
                     RaiseLocalEvent(target, ref dismiss);
                 }
 
@@ -1131,7 +1132,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                 // Inevitable Return: a thrall rises from the corpse.
                 if (reaction.CreatesThrall)
                 {
-                    var rise = new Content.Shared.CF.Companions.CFCreateThrallsEvent(1, Transform(dead).Coordinates, Teamwork: false);
+                    var rise = new Content.Shared.CF.Classes.CFCreateThrallsEvent(1, Transform(dead).Coordinates, Teamwork: false);
                     RaiseLocalEvent(uid, ref rise);
                 }
 

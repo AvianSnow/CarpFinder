@@ -1,4 +1,5 @@
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Classes;
 using System.Numerics;
 using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Shared.CF.Character;

@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.CF.Combat;

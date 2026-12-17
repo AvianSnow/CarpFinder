@@ -1,4 +1,5 @@
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Classes;
 using Content.Shared.Examine;
 using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;

@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.Popups;
 using Robust.Shared.Audio;

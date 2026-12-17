@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using System.Linq;
 using Content.Shared.CF.Languages;
 using Content.Server.CF.GOAP.Influence;

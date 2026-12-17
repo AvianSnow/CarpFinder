@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Companions;
 using System.Linq;
 using Content.Shared.Movement.Pulling.Components;
@@ -368,7 +369,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <param name="beaconed">Homing Beacon's own concealment, the one thing a beaconed creature can have.</param>
     public void ApplyConcealed(EntityUid target, int flatDc, bool breaks, float seconds, bool beaconed = false)
     {
-        if (!beaconed && EntityManager.System<Content.Shared.CF.Spells.CFPsiSystem>().IsBeaconed(target))
+        if (!beaconed && EntityManager.System<Content.Shared.CF.Classes.CFPsiSystem>().IsBeaconed(target))
             return;
 
         var cond = Ensure(target);

@@ -1,4 +1,5 @@
 using Content.Shared.Actions.Components;
+using Content.Shared.CF.Classes;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared.CF.Actions;
@@ -577,7 +578,7 @@ public sealed partial class CFEffectSystem : EntitySystem
         }
 
         // A Sorcerer's blood magic goes to the first enemy its bloodline spell reaches.
-        EntityManager.System<Content.Shared.CF.Spells.CFBloodMagicSystem>().NoteTarget(user, source, target);
+        EntityManager.System<Content.Shared.CF.Classes.CFBloodMagicSystem>().NoteTarget(user, source, target);
 
         var amp = _psi.Amped(source);
         if (amp is { AmpOffGuard: true } && user != target)

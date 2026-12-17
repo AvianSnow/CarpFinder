@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using System.Linq;
 using Robust.Shared.Containers;
 using Content.Shared.CF.Crafting;
@@ -1468,11 +1469,11 @@ public sealed partial class CFGrantChosen : CFGrant
 public sealed partial class CFGrantFamiliarGift : CFGrant
 {
     [DataField(required: true)]
-    public Content.Shared.CF.Spells.CFFamiliarGift Gift = new();
+    public Content.Shared.CF.Classes.CFFamiliarGift Gift = new();
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        var witch = entities.EnsureComponent<Content.Shared.CF.Spells.CFWitchComponent>(args.Mob);
+        var witch = entities.EnsureComponent<Content.Shared.CF.Classes.CFWitchComponent>(args.Mob);
         witch.Gifts.Add(Gift);
     }
 }
@@ -1529,7 +1530,7 @@ public sealed partial class CFGrantVials : CFGrant
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         entities.System<CFCharacterFeatureSystem>().GrantAction(args.Mob, Action);
-        entities.System<Content.Shared.CF.Alchemy.CFQuickAlchemySystem>().Refill(args.Mob);
+        entities.System<Content.Shared.CF.Classes.CFQuickAlchemySystem>().Refill(args.Mob);
     }
 }
 
@@ -1553,7 +1554,7 @@ public sealed partial class CFGrantBloodMagic : CFGrant
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        var blood = entities.EnsureComponent<Content.Shared.CF.Spells.CFBloodMagicComponent>(args.Mob);
+        var blood = entities.EnsureComponent<Content.Shared.CF.Classes.CFBloodMagicComponent>(args.Mob);
         blood.Spells.UnionWith(Spells);
         blood.OnSelf.AddRange(OnSelf);
         blood.OnTarget.AddRange(OnTarget);
@@ -1568,10 +1569,10 @@ public sealed partial class CFGrantBloodMagic : CFGrant
 public sealed partial class CFGrantCurse : CFGrant
 {
     [DataField]
-    public List<Content.Shared.CF.Spells.CFCurseBonus> PerValue = new();
+    public List<Content.Shared.CF.Classes.CFCurseBonus> PerValue = new();
 
     [DataField]
-    public List<Content.Shared.CF.Spells.CFCurseBonus> AtTwo = new();
+    public List<Content.Shared.CF.Classes.CFCurseBonus> AtTwo = new();
 
     [DataField]
     public List<CFConditionKind> Conditions = new();
@@ -1587,7 +1588,7 @@ public sealed partial class CFGrantCurse : CFGrant
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        var curse = entities.EnsureComponent<Content.Shared.CF.Spells.CFCurseboundComponent>(args.Mob);
+        var curse = entities.EnsureComponent<Content.Shared.CF.Classes.CFCurseboundComponent>(args.Mob);
         curse.PerValue.AddRange(PerValue);
         curse.AtTwo.AddRange(AtTwo);
         curse.Conditions.AddRange(Conditions);

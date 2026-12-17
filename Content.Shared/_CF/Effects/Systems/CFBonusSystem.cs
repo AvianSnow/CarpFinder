@@ -1,5 +1,6 @@
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Checks;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Traits;
@@ -527,7 +528,7 @@ public sealed partial class CFBonusSystem : EntitySystem
                 if (entry.HalfLevel)
                     amount = Math.Max(amount, Math.Max(1, level / 2));
 
-                if (entry.LevelWhileUnleashed && HasComp<Content.Shared.CF.Spells.CFUnleashedComponent>(target))
+                if (entry.LevelWhileUnleashed && HasComp<Content.Shared.CF.Classes.CFUnleashedComponent>(target))
                     amount = Math.Max(amount, level);
 
                 if (entry.Weakness)

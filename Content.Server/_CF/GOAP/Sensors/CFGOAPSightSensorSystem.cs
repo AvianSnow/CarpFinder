@@ -51,7 +51,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     [Dependency] private CFGOAPTacticsSystem _tactics = default!;
     [Dependency] private CFGOAPTribeSystem _tribes = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
-    [Dependency] private Content.Shared.CF.Combat.CFTauntSystem _taunts = default!;
+    [Dependency] private Content.Shared.CF.Classes.CFTauntSystem _taunts = default!;
     [Dependency] private CFGOAPLairSensorSystem _lair = default!;
     [Dependency] private CFGOAPLevelWaySystem _levelWays = default!;
     [Dependency] private Content.Server.CF.Companions.CFCompanionSystem _companions = default!;

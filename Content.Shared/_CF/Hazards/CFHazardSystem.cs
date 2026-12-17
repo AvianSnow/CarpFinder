@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;

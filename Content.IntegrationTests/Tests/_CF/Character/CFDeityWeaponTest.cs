@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using System;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;

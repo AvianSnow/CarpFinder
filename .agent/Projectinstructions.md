@@ -118,7 +118,7 @@ An item's prototype goes under `Resources/Prototypes/_CF/Entities/Objects/` in t
 
 Folder uses `_CF` (sorts with other fork folders). Namespace drops the underscore: `Content.*.CF.*`.
 
-A feature's code lives in the folder of that name in each project (`Airship/`, `Shop/`, `Rest/`), not in a neighbour's. In the five big shared features (Actions, Character, Combat, Effects, Spells) a new file goes in `Components/`, `Systems/`, `Events/` or `Prototypes/` by the end of its name, and stays in the feature's namespace (`Content.Shared.CF.Combat`, never `...Combat.Systems`). Smaller features stay flat.
+A feature's code lives in the folder of that name in each project (`Airship/`, `Shop/`, `Rest/`), not in a neighbour's. In the five big shared features (Actions, Character, Combat, Effects, Spells) a new file goes in `Components/`, `Systems/`, `Events/` or `Prototypes/` by the end of its name, and stays in the feature's namespace (`Content.Shared.CF.Combat`, never `...Combat.Systems`). Smaller features stay flat. Code that exists for one class (its system and components, and effect types and grants only it uses) goes in `Classes/<Class>/` of the project it belongs to, in the one namespace `Content.*.CF.Classes`. A file moved out of a nested namespace needs a `using` for the parent it could see before (`Content.Shared.CF.Effects`, `Content.Shared.CF.Character`).
 
 Class examples: `CFMySystem`, `CFMyServerSystem`, `CFMyClientSystem`, `CFExampleComponent`.
 
