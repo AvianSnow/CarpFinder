@@ -25,6 +25,7 @@ cf-zlevel-voice-from-down = { $name } (from below)
 cf-floor-tile-wrong-tool = Need here: { $toolNames }
 cf-floor-tile-tool-separator = or
 cf-ceiling-tile-obstructed = Something above the ceiling is blocking the deconstruction.
+cf-floor-work-blocked = You cannot break the floor here: something is fixed to it.
 
 # Commands
 cmd-cf_znetwork_combine-help = Usage: cf_znetwork_combine <map id> <map id> ... (from the ground up)
@@ -43,4 +44,6 @@ cmd-cf_znetwork_time_add-help = Usage: cf_znetwork_time_add <network net entity>
 cmd-cf_znetwork_time_set-help = Usage: cf_znetwork_time_set <network net entity> <seconds or hh:mm:ss>
 cmd-cf_showzleveldebug-desc = Shows the height, ground distance and vertical speed of everything vertical physics is moving.
 cmd-cf_showzleveldebug-help = Usage: cf_showzleveldebug
-cf-ledge-teeter = You teeter over the drop! Get across, or grab hold!
+cf-ledge-catch = You catch yourself at the edge. ({ $total } against DC { $dc })
+cf-ledge-catch-others = { CAPITALIZE($name) } catches the edge and steps back.
+cf-ledge-slip = You slip and fall! ({ $total } against DC { $dc })

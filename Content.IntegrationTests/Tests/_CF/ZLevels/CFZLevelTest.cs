@@ -165,7 +165,7 @@ public sealed class CFZLevelTest : GameTest
         return SEntMan.SpawnAtPosition("CFZTestHero", At(map, x, y));
     }
 
-    /// <summary>A hero that always fails Grab an Edge, so it falls once its ledge grace is over.</summary>
+    /// <summary>A hero that always fails its Reflex save at an opening (<see cref="Content.Shared.CF.ZLevels.Ledge.CFLedgeGraceSystem"/>), so it falls.</summary>
     private EntityUid Faller(MapId map, int x = 0, int y = 0)
     {
         return SEntMan.SpawnAtPosition("CFZTestFaller", At(map, x, y));
@@ -263,8 +263,8 @@ public sealed class CFZLevelTest : GameTest
             SEntMan.System<SharedPhysicsSystem>().WakeBody(hero);
         });
 
-        // A second over the hole before it falls (CFLedgeGraceSystem).
-        await Seconds(3.5f);
+        // Its save at the opening fails, so it falls at once (CFLedgeGraceSystem). Not so long that it stands again.
+        await Seconds(2f);
 
         await Server.WaitAssertion(() =>
         {
@@ -842,6 +842,38 @@ public sealed class CFZLevelTest : GameTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.HasComponent<CFLadderClimberComponent>(hero), "Touching the wall side of the ladder tile takes hold.");
+        });
+    }
+
+    /// <summary>
+    /// The opening over a ladder is the way onto it, not a hazard: a creature that would pass any save at a hole is not
+    /// put back on the floor, and goes down.
+    /// </summary>
+    [Test]
+    public async Task SteppingIntoALaddersOpeningGoesDown()
+    {
+        MapId low = default;
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            var high = Level();
+            Combine(low, high);
+            Ladder(low, high, 0, 0);
+
+            hero = Hero(high, 0, -2);
+            SEntMan.GetComponent<CFCombatantComponent>(hero).PrintedReflex = 60;
+        });
+
+        await Pair.RunTicksSync(10);
+        // On the wall side of the opening, where the ladder hangs.
+        await Server.WaitPost(() => Step(hero, 0, 0, 0.2f));
+        await Seconds(3f);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(hero), Is.EqualTo(low), "It was not caught and put back: it went down the ladder's opening.");
+            Assert.That(Health(hero), Is.EqualTo(Hp), "Holding the ladder on the way, it took no fall.");
         });
     }
 

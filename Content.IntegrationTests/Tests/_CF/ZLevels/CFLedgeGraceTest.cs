@@ -14,8 +14,10 @@ using Robust.Shared.Timing;
 namespace Content.IntegrationTests.Tests.CF.ZLevels;
 
 /// <summary>
-/// A creature over an opening to the level below hangs at floor height for a second before it falls, so it can
-/// get across or back, and then spends its reaction on Grab an Edge. Items fall at once, and a Flying creature never.
+/// An opening in a floor is a hazard: a creature that comes over one rolls a Reflex save at once. On a success it is
+/// put back on the floor it came from; on a failure it falls a level, with no time hanging over the drop. A creature
+/// in the air crosses with no save, one that cannot act or means to drop falls, and a Flying creature never falls.
+/// Reflex is extreme either way, so a natural 1 or 20 cannot change the outcome.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(CFLedgeGraceSystem))]
@@ -107,8 +109,12 @@ public sealed class CFLedgeGraceTest : GameTest
 
     private MapId MapOf(EntityUid uid) => SEntMan.GetComponent<TransformComponent>(uid).MapID;
 
-    /// <summary>Two levels with a hole at the middle of the upper one, and a creature stepped into it.</summary>
-    private async Task<(MapId Low, MapId High, EntityUid Creature)> IntoTheHole(string proto, bool knockedOut = false)
+    /// <summary>
+    /// Two levels with a hole at the middle of the upper one, and a creature stepped into it. With <paramref name="from"/>
+    /// it stands on that tile first, long enough for it to be the last floor it stood on.
+    /// </summary>
+    private async Task<(MapId Low, MapId High, EntityUid Creature)> IntoTheHole(string proto, bool knockedOut = false,
+        Vector2i? from = null, bool meansTo = false)
     {
         MapId low = default;
         MapId high = default;
@@ -124,6 +130,21 @@ public sealed class CFLedgeGraceTest : GameTest
             if (knockedOut)
                 SEntMan.System<MobStateSystem>().ChangeMobState(creature, MobState.Critical);
 
+            if (meansTo)
+                SEntMan.AddComponent<CFDropOnPurposeComponent>(creature);
+
+            if (from is { } stood)
+            {
+                SEntMan.System<SharedTransformSystem>().SetCoordinates(creature, At(high, stood.X, stood.Y));
+                SEntMan.System<SharedPhysicsSystem>().WakeBody(creature);
+            }
+        });
+
+        if (from != null)
+            await Seconds(0.5f);
+
+        await Server.WaitPost(() =>
+        {
             SEntMan.System<SharedTransformSystem>().SetCoordinates(creature, At(high, 0, 0));
             SEntMan.System<SharedPhysicsSystem>().WakeBody(creature);
         });
@@ -131,58 +152,119 @@ public sealed class CFLedgeGraceTest : GameTest
         return (low, high, creature);
     }
 
-    [Test]
-    public async Task ACreatureHangsOverAHoleBeforeItFalls()
+    private Vector2i TileOf(MapId map, EntityUid uid)
     {
-        var (low, high, faller) = await IntoTheHole("CFLedgeTestFaller");
+        var grid = GridOf(map);
+        return Maps.LocalToTile(grid.Owner, grid.Comp, SEntMan.GetComponent<TransformComponent>(uid).Coordinates);
+    }
 
-        await Seconds(0.5f);
+    private int Health(EntityUid uid) => SEntMan.GetComponent<Content.Shared.CF.Combat.CFCombatantComponent>(uid).CurrentHp;
+
+    [Test]
+    public async Task AFailedSaveFallsAtOnce()
+    {
+        var (low, _, faller) = await IntoTheHole("CFLedgeTestFaller");
+
+        // No second hanging over the drop: a few ticks on, the save is rolled and lost.
+        await Pair.RunTicksSync(5);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(MapOf(faller), Is.EqualTo(high), "For a second it stays on its level.");
-            Assert.That(SEntMan.HasComponent<CFLedgeGraceComponent>(faller), "It is on its grace.");
+            Assert.That(!SEntMan.TryGetComponent(faller, out CFLedgeGraceComponent grace) || grace.Expired,
+                "It is falling already, or has landed.");
         });
 
-        await Seconds(3f);
+        await Seconds(1.5f);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(MapOf(faller), Is.EqualTo(low), "Once the grace is over and the grab fails, it falls.");
+            Assert.That(MapOf(faller), Is.EqualTo(low), "It fell a level.");
+            Assert.That(Health(faller), Is.LessThan(500), "And took the fall.");
         });
     }
 
     [Test]
-    public async Task GettingBackOntoFloorEndsTheGrace()
+    public async Task ASuccessfulSavePutsItBackOnTheFloor()
     {
-        var (_, high, faller) = await IntoTheHole("CFLedgeTestFaller");
+        var from = new Vector2i(1, 0);
+        var (_, high, catcher) = await IntoTheHole("CFLedgeTestCatcher", from: from);
 
-        await Seconds(0.5f);
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(catcher), Is.EqualTo(high), "A successful Reflex save keeps it on its level.");
+            Assert.That(TileOf(high, catcher), Is.EqualTo(from), "It is back on the floor tile it last stood on.");
+            Assert.That(SEntMan.HasComponent<CFLedgeGraceComponent>(catcher), Is.False, "Nothing holds it over the drop.");
+        });
+
+        await Seconds(2f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(catcher), Is.EqualTo(high), "And there it stays.");
+            Assert.That(Health(catcher), Is.EqualTo(500), "It never dropped a level, so it took no fall damage.");
+        });
+    }
+
+    [Test]
+    public async Task WithNoFloorStoodOnItCatchesTheNearest()
+    {
+        // Set straight into the hole from afar: the last floor it stood on is too far off to be where it came from.
+        var (_, high, catcher) = await IntoTheHole("CFLedgeTestCatcher");
+
+        await Seconds(1f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(catcher), Is.EqualTo(high), "A successful Reflex save keeps it on its level.");
+            var tile = TileOf(high, catcher);
+            Assert.That(tile, Is.Not.EqualTo(Vector2i.Zero), "It is out of the hole.");
+            Assert.That(System.Math.Max(System.Math.Abs(tile.X), System.Math.Abs(tile.Y)), Is.LessThanOrEqualTo(2), "On floor beside it.");
+        });
+    }
+
+    [Test]
+    public async Task ASaveIsRolledEachTimeItStepsIn()
+    {
+        var from = new Vector2i(1, 0);
+        var (_, high, catcher) = await IntoTheHole("CFLedgeTestCatcher", from: from);
+        for (var i = 0; i < 3; i++)
+        {
+            await Pair.RunTicksSync(5);
+            await Server.WaitAssertion(() => Assert.That(TileOf(high, catcher), Is.EqualTo(from), "Caught and put back."));
+            await Server.WaitPost(() =>
+            {
+                SEntMan.System<SharedTransformSystem>().SetCoordinates(catcher, At(high, 0, 0));
+                SEntMan.System<SharedPhysicsSystem>().WakeBody(catcher);
+            });
+        }
+
+        await Seconds(1f);
+        await Server.WaitAssertion(() => Assert.That(MapOf(catcher), Is.EqualTo(high)));
+    }
+
+    [Test]
+    public async Task ALeapCrossesWithoutASave()
+    {
+        MapId high = default;
+        EntityUid leaper = default;
         await Server.WaitPost(() =>
         {
-            SEntMan.System<SharedTransformSystem>().SetCoordinates(faller, At(high, 1, 0));
-        });
+            _levels.Clear();
+            var low = Level();
+            high = Level();
+            Combine(low, high);
+            Open(high, 1, 0);
 
-        await Seconds(3f);
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(MapOf(faller), Is.EqualTo(high), "Back on floor it never falls.");
-            Assert.That(SEntMan.GetComponent<Content.Shared.CF.Combat.CFCombatantComponent>(faller).CurrentHp,
-                Is.EqualTo(500), "It never dropped a level, so it took no fall damage.");
-            Assert.That(SEntMan.HasComponent<CFLedgeGraceComponent>(faller), Is.False, "And the grace is over.");
+            // It would fail any save: only the leap keeps it up.
+            leaper = SEntMan.SpawnAtPosition("CFLedgeTestFaller", At(high, 0, 0));
+            SEntMan.System<SharedTransformSystem>().SetWorldRotation(leaper, new System.Numerics.Vector2(1f, 0f).ToWorldAngle());
+            SEntMan.System<SharedPhysicsSystem>().WakeBody(leaper);
+            SEntMan.System<Content.Shared.CF.Actions.CFActivitySystem>().Leap(leaper);
         });
-    }
-
-    [Test]
-    public async Task GrabbingTheEdgePullsItOntoTheFloor()
-    {
-        var (_, high, catcher) = await IntoTheHole("CFLedgeTestCatcher");
 
         await Seconds(4f);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(MapOf(catcher), Is.EqualTo(high), "A successful Reflex save keeps it on its level.");
-            var grid = GridOf(high);
-            var tile = Maps.LocalToTile(grid.Owner, grid.Comp, SEntMan.GetComponent<TransformComponent>(catcher).Coordinates);
-            Assert.That(tile, Is.Not.EqualTo(Vector2i.Zero), "It is pulled out of the hole onto the floor beside it.");
+            Assert.That(MapOf(leaper), Is.EqualTo(high), "Leaping over a one-tile hole, it lands beyond it on its level.");
+            Assert.That(TileOf(high, leaper).X, Is.GreaterThan(1), "Past the hole.");
+            Assert.That(Health(leaper), Is.EqualTo(500));
         });
     }
 
@@ -195,18 +277,40 @@ public sealed class CFLedgeGraceTest : GameTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(MapOf(flyer), Is.EqualTo(high), "A creature with the Flying trait stays up over the hole.");
+            Assert.That(TileOf(high, flyer), Is.EqualTo(Vector2i.Zero), "Over the hole itself: it made no save and was not moved.");
+        });
+
+        // Back over floor, nothing marks it any more.
+        await Server.WaitPost(() => SEntMan.System<SharedTransformSystem>().SetCoordinates(flyer, At(high, 1, 0)));
+        await Seconds(0.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<CFLedgeGraceComponent>(flyer), Is.False, "Over floor again, the marker is gone.");
         });
     }
 
     [Test]
     public async Task ACreatureThatCannotActFallsAtOnce()
     {
-        var (low, _, faller) = await IntoTheHole("CFLedgeTestFaller", knockedOut: true);
+        // It would pass any save, were it awake to make one.
+        var (low, _, sleeper) = await IntoTheHole("CFLedgeTestCatcher", knockedOut: true);
 
         await Seconds(1.5f);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(MapOf(faller), Is.EqualTo(low), "Unconscious, it gets no grace.");
+            Assert.That(MapOf(sleeper), Is.EqualTo(low), "Unconscious, it makes no save.");
+        });
+    }
+
+    [Test]
+    public async Task ACreatureThatMeansToDropMakesNoSave()
+    {
+        var (low, _, dropper) = await IntoTheHole("CFLedgeTestCatcher", meansTo: true);
+
+        await Seconds(1.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(dropper), Is.EqualTo(low), "It meant to go down, so it does not catch itself.");
         });
     }
 }

@@ -19,7 +19,7 @@ The world is stacked in levels. Stairs and ladders take you between them. A hard
 ## Falling
 A fall deals damage equal to half the feet fallen. One level is 10 feet.
 
-Stepping onto an open hole gives you a moment: after about a second you try to Grab an Edge, a Reflex save against DC 10 that spends your reaction. A success puts you back on solid ground.
+A hole in a floor is a hazard. Step onto one and you roll a Reflex save against DC 15 at once: a success puts you back on the floor you came from, and a failure drops you to the level below. A Leap or a jump carries you over a hole with no roll. The opening over a ladder is not a hazard: step in and you take hold of the ladder.
 
 <ColorBox OutlineThickness="1" OutlineColor="#8a7a55">
 <Box Margin="6">

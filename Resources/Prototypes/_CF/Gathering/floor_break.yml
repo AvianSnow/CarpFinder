@@ -1,0 +1,26 @@
+# Floors a tool breaks a stage at a time (CFFloorWorkSystem): use the tool on the tile, out of combat mode.
+# A rule names its tiles, or with onBase every tile laid on that one. With no "into", the tile becomes a hole where
+# there is floor on the level below, and its own baseTurf anywhere else.
+
+# Any wooden floor: an axe leaves its planks.
+- type: floorBreak
+  id: WoodenFloor
+  onBase: CFFloorPlanks
+  kind: Chop
+  hits: 3
+  into: CFFloorPlanks
+
+# Roof tiles: a pick leaves the planks they were laid on.
+- type: floorBreak
+  id: RoofTiles
+  tiles: [ CFRoofRed, CFRoofGreen, CFRoofBlue ]
+  kind: Mine
+  hits: 3
+  into: CFFloorPlanks
+
+# Planks: an axe goes through them.
+- type: floorBreak
+  id: Planks
+  tiles: [ CFFloorPlanks ]
+  kind: Chop
+  hits: 2
