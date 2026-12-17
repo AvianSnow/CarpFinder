@@ -5,9 +5,11 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Adventure;
 using Content.Server.CF.Planet;
+using Content.Server.CF.ZLevels.Roof;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.Light.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -99,7 +101,53 @@ public sealed class CFPlanetStateSizeTest : GameTest
     private const int ArrivalBudget = 60 * 1024;
 
     /// <summary>What a region may add to the ground's roof, compressed.</summary>
-    private const int RoofBudgetPerRegion = 900;
+    private const int RoofBudgetPerRegion = 500;
+
+    /// <summary>
+    /// The tiles a grid's own roof holds, how many of those a level above cast where a wall or roof already stands,
+    /// and its chunks. A roof a site laid itself over its own walls is not counted: that one is the site's to keep.
+    /// </summary>
+    private (int Bits, int Walled, int Chunks) RoofBits(EntityUid uid)
+    {
+        if (!SEntMan.TryGetComponent<RoofComponent>(uid, out var roof))
+            return (0, 0, 0);
+
+        var maps = SEntMan.System<SharedMapSystem>();
+        var grid = SEntMan.GetComponent<MapGridComponent>(uid);
+        var cast = SEntMan.TryGetComponent<CFZLevelCastRoofComponent>(uid, out var castComp) ? castComp.Cast : null;
+        var bits = 0;
+        var walled = 0;
+        var chunks = 0;
+        foreach (var (origin, mask) in roof.Data)
+        {
+            if (mask == 0)
+                continue;
+
+            chunks++;
+            for (var i = 0; i < RoofComponent.ChunkSize * RoofComponent.ChunkSize; i++)
+            {
+                if ((mask & ((ulong) 1 << i)) == 0)
+                    continue;
+
+                bits++;
+                var index = origin * RoofComponent.ChunkSize +
+                            new Vector2i(i % RoofComponent.ChunkSize, i / RoofComponent.ChunkSize);
+                if (cast == null || !cast.Contains(index))
+                    continue;
+
+                foreach (var ent in maps.GetAnchoredEntities(uid, grid, index))
+                {
+                    if (!SEntMan.TryGetComponent<IsRoofComponent>(ent, out var isRoof) || !isRoof.Enabled)
+                        continue;
+
+                    walled++;
+                    break;
+                }
+            }
+        }
+
+        return (bits, walled, chunks);
+    }
 
     /// <summary>The box of world tiles a grid's own tiles cover.</summary>
     private Box2 WorldBox(EntityUid uid)
@@ -204,6 +252,9 @@ public sealed class CFPlanetStateSizeTest : GameTest
             var roof = ground.ByComponent.GetValueOrDefault("Roof");
             var regions = Math.Max(1, planet.Comp.Started.Count);
             TestContext.Out.WriteLine($"   the ground's roof {roof / 1024f:0.0}KB, {roof / regions} bytes a region");
+            var (bits, walled, chunks) = RoofBits(planet.Comp.SurfaceMap!.Value);
+            TestContext.Out.WriteLine($"   {bits} roofed tiles in {chunks} chunks, {walled} of them cast under a wall");
+            Assert.That(walled, Is.Zero, $"{title}: a wall is a roof already, so no roof is cast on the ground under one.");
             Assert.Multiple(() =>
             {
                 Assert.That(roof, Is.LessThanOrEqualTo(RoofBudgetPerRegion * regions + 1024),
