@@ -24,8 +24,9 @@ Left without a price on purpose, because KCTG has no such good or the match woul
 import re
 
 D = 'Resources/Prototypes/_CF'
-M = D + '/Entities/Objects/Materials/'
-P = D + '/Ported/Objects/'
+O = D + '/Entities/Objects/'
+M = O + 'Treasure/TradeGoods/'
+G = O + 'AdventuringGear/'
 
 RAW = {
     M + 'ores.yml': {
@@ -45,7 +46,7 @@ RAW = {
         'CFLeather1': (100, 'Cured Hide'),
         'CFRuggedLeather1': (250, 'Grain Leather'),
     },
-    P + 'Misc/Entities_Objects_Misc_fur.yml': {
+    M + 'fur.yml': {
         'CFCheapFur': (150, 'Ruined Pelt'),
         'CFFur': (150, 'Fox Hide'),
         'CFGoodFur': (200, 'Saddle Soft Cured Pelt'),
@@ -63,7 +64,7 @@ RAW = {
         'CFString': (15, 'Waxed Thread'),
         'CFCloth1': (50, 'Gingham'),
     },
-    D + '/Entities/Objects/Farming/fibers.yml': {
+    M + 'fibers.yml': {
         'CFCotton': (50, 'Cotton'),
     },
     M + 'rocks.yml': {
@@ -86,30 +87,30 @@ RAW = {
 }
 
 GOODS = {
-    P + 'Tools/Entities_Objects_Tools_bucket.yml': {
+    G + 'Tools/bucket.yml': {
         'CFBucket': (5, 'Bucket'),
     },
-    P + 'Tools/Entities_Objects_Tools_fork.yml': {
+    G + 'Tools/fork.yml': {
         'CFWeaponFork': (10, 'Pitchfork'),
     },
-    D + '/Entities/Objects/Weapons/_base.yml': {
+    O + 'Weapons/Melee/simple.yml': {
         'CFShovel': (200, 'Shovel'),
     },
-    P + 'Fun/Entities_Objects_Fun_instruments.yml': {
+    G + 'Instruments/instruments.yml': {
         'CFFluteInstrument': (100, 'Flute'),
         'CFLyraInstrument': (200, 'Lyre'),
     },
-    P + 'Fun/Entities_Objects_Fun_dice.yml': {
+    O + 'Treasure/Keepsakes/dice.yml': {
         'CFd20Dice': (10, 'Bone Dice'),
         'CFd6Dice': (10, 'Bone Dice'),
     },
-    P + 'Misc/Entities_Objects_Misc_bell.yml': {
+    G + 'Tools/bell.yml': {
         'CFBell': (200, 'Hand Bell'),
     },
-    P + 'Misc/Entities_Objects_Misc_candles.yml': {
+    G + 'Light/candles.yml': {
         'CFCandle': (1, 'Fat Candles'),
     },
-    P + 'Food/Entities_Objects_Consumable_Food_Meals_bowl.yml': {
+    O + 'Consumables/Food/Meals_bowl.yml': {
         'CFBowlWooden': (2, 'Wooden Bowl'),
     },
 }

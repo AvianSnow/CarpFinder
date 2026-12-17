@@ -1,0 +1,31 @@
+# Heavy armor. Player Core armor on CP14 sprites.
+
+- type: entity
+  parent: ClothingOuterBase
+  id: CFHalfPlate
+  name: half plate
+  description: A suit of half plate.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _CP14/Clothing/OuterClothing/infantry_cuirass.rsi
+    state: icon
+  - type: Clothing
+    sprite: _CP14/Clothing/OuterClothing/infantry_cuirass.rsi
+  - type: CFArmor
+    category: Heavy
+    group: Plate
+    acBonus: 5
+    dexCap: 1
+    checkPenalty: -3
+    speedPenalty: -10
+    strength: 3
+  - type: CFTrait
+    traits:
+    - Bulwark
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 3
+  - type: CFItemPrice
+    copper: 1800

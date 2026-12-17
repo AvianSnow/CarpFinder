@@ -1,47 +1,5 @@
-# Other ranged weapons, built on the longbow's bow pipeline.
-
-- type: entity
-  parent: CFLongbow
-  id: CFShortbow
-  name: shortbow
-  description: A shortbow.
-  components:
-  - type: Sprite
-    sprite: _CP14/Objects/Weapons/Ranged/bow.rsi
-  - type: Item
-    size: Large
-    sprite: _CP14/Objects/Weapons/Ranged/bow.rsi
-  - type: Clothing
-    quickEquip: false
-    sprite: _CP14/Objects/Weapons/Ranged/bow.rsi
-    slots:
-    - belt
-    - back
-    - neck
-    clothingVisuals:
-      belt:
-      - sprite: _CP14/Objects/Weapons/Ranged/bow.rsi
-        state: equipped-NECK
-      back:
-      - sprite: _CP14/Objects/Weapons/Ranged/bow.rsi
-        state: equipped-NECK
-  - type: CFWeapon
-    damageDie: 6
-    damageType: Piercing
-    category: Martial
-    group: Bow
-    hands: OnePlus
-  - type: CFRangedWeapon
-    rangeIncrementFeet: 60
-    reload: 0
-  # Replaces the longbow's traits: lists are not merged with the parent's.
-  - type: CFTrait
-    traits:
-    - DeadlyD10
-  - type: CFBulk
-    bulk: 1
-  - type: CFItemPrice
-    copper: 300
+# Simple ranged weapons. Crossbows and the sling are built on the longbow's bow pipeline (martial.yml).
+# Firearms load like crossbows: one round, and each shot pays for its reload.
 
 - type: entity
   parent: CFLongbow
@@ -187,48 +145,120 @@
     copper: 1
 
 - type: entity
-  parent: CFArrow
-  id: CFBolt
-  name: bolt
-  description: A short, heavy crossbow bolt.
+  parent: CFBaseFirearm
+  id: CFFlintlockPistol
+  name: flintlock pistol
+  description: A one-handed firearm. 1d4 piercing, range 40 feet, concussive, fatal d8, reload 1.
   components:
-  - type: Tag
-    tags:
-    - CFBolt
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Snipers/flintlock.rsi
+    state: base
+  - type: Item
+    sprite: Objects/Weapons/Guns/Snipers/flintlock.rsi
+  - type: CFWeapon
+    damageDie: 4
+    damageType: Piercing
+    category: Simple
+    group: Firearm
+    hands: One
+  - type: CFRangedWeapon
+    rangeIncrementFeet: 40
+    reload: 1
+  - type: CFTrait
+    traits:
+    - Concussive
+    - FatalD8
+  - type: CFBulk
+    bulk: 1
+  - type: CFItemPrice
+    copper: 400
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Weapons/Guns/Snipers/flintlock.rsi
+    slots:
+    - belt
+    - back
+    - neck
 
 - type: entity
-  parent: ClothingBeltQuiver
-  id: CFBoltCaseFilled
-  name: bolt case
-  description: A case of crossbow bolts.
+  parent: CFBaseFirearmTwoHanded
+  id: CFFlintlockMusket
+  name: flintlock musket
+  description: A long firearm. 1d6 piercing, range 70 feet, concussive, fatal d10, reload 1.
   components:
-  # Crystall Edge's quiver, as the arrow quiver has.
   - type: Sprite
-    sprite: /Textures/_CE/Clothing/Belt/quiver.rsi
-    layers:
-    - state: icon
-    - map: [ "enum.StorageContainerVisualLayers.Fill" ]
-      visible: false
-  - type: Clothing
-    sprite: /Textures/_CE/Clothing/Belt/quiver.rsi
+    sprite: Objects/Weapons/Guns/Snipers/musket.rsi
+    state: base
+  - type: Item
+    sprite: Objects/Weapons/Guns/Snipers/musket.rsi
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Piercing
+    category: Simple
+    group: Firearm
+    hands: Two
+  - type: CFRangedWeapon
+    rangeIncrementFeet: 70
+    reload: 1
+  - type: CFTrait
+    traits:
+    - Concussive
+    - FatalD10
+  - type: CFBulk
+    bulk: 1
   - type: CFItemPrice
-    copper: 10
-    category: Ammunition
-  - type: Storage
-    whitelist:
-      tags:
-      - CFBolt
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: CFBolt
-        - id: CFBolt
-        - id: CFBolt
-        - id: CFBolt
-        - id: CFBolt
-        - id: CFBolt
-        - id: CFBolt
-        - id: CFBolt
-        - id: CFBolt
-        - id: CFBolt
+    copper: 500
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Weapons/Guns/Snipers/musket.rsi
+    slots:
+    - belt
+    - back
+    - neck
+
+- type: entity
+  parent: CFBaseFirearm
+  id: CFHandCannon
+  name: hand cannon
+  description: A short, heavy firearm. 1d6, range 30 feet, reload 1. Use it in hand to switch between bludgeoning, piercing and slashing.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Launchers/pirate_cannon.rsi
+    state: icon
+  - type: Item
+    sprite: Objects/Weapons/Guns/Launchers/pirate_cannon.rsi
+  - type: CFDamageMode
+    types:
+    - Bludgeoning
+    - Piercing
+    - Slashing
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Bludgeoning
+    category: Simple
+    group: Firearm
+    hands: One
+  - type: CFRangedWeapon
+    rangeIncrementFeet: 30
+    reload: 1
+  - type: CFTrait
+    traits:
+    - Modular
+  - type: CFBulk
+    bulk: 1
+  - type: CFItemPrice
+    copper: 300
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Weapons/Guns/Launchers/pirate_cannon.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: Objects/Weapons/Guns/Launchers/pirate_cannon.rsi
+        state: equipped-BACKPACK
+      neck:
+      - sprite: Objects/Weapons/Guns/Launchers/pirate_cannon.rsi
+        state: equipped-BACKPACK

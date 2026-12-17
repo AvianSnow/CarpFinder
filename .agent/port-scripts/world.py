@@ -1,4 +1,9 @@
 import sys,glob,os,shutil,re
+# Guard, 17 December 2026. The item files this script writes under Ported/Objects and Ported/Keys were sorted into
+# Entities/Objects/<Pathfinder 2e category>/ and are edited by hand there. A run would write the old files back, so
+# every item id would exist twice and no prototype would load. Point its output at the new folders (the move map is in
+# .agent/codebase.md, "Item prototypes") before taking this out.
+sys.exit(__file__ + ': not run. See the guard at the top of this file.')
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import port as P
 D='Resources/Prototypes/_CF/Ported'
 shutil.rmtree(D,ignore_errors=True)

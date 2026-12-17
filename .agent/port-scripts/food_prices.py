@@ -10,7 +10,7 @@ Within a tier the number is a judgement call, so not every item costs the same.
 import re
 
 D = 'Resources/Prototypes/_CF'
-FOOD = D + '/Ported/Objects/Food/Entities_Objects_Consumable_Food_'
+FOOD = D + '/Entities/Objects/Consumables/Food/'
 
 PRICES = {
     FOOD + 'Meals_pies_pieces.yml': {
@@ -93,7 +93,7 @@ PRICES = {
         'CFFoodSnailShell': 3,
         'CFFoodSnailShellCooked': 15,
     },
-    D + '/Entities/Objects/Farming/produce.yml': {
+    FOOD + 'produce.yml': {
         'CFFoodCabbage': 3,
         'CFFoodPumpkin': 5,
         'CFFoodPotato': 3,

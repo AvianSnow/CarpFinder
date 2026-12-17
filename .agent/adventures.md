@@ -1,6 +1,6 @@
 # Adventures: airships, planets and generated sites
 
-How a party flies to an adventure, and how a random adventure's site is built. Code is in `Content.Shared/_CF/Adventure/` (data, and the pure layout code under `Generation/`) and `Content.Server/_CF/Adventure/` (building it on a map). Prototypes are in `Resources/Prototypes/_CF/Adventure/`.
+How a party flies to an adventure, and how a random adventure's site is built. Code is in `Content.Shared/_CF/Adventure/` (data, and the pure layout code under `Generation/`) and `Content.Server/_CF/Adventure/` (building it on a map). The airship itself (helm, navigator, yard, wings, berths, docks) is in the `Airship/` folder of each project. Prototypes are in `Resources/Prototypes/_CF/Adventure/`.
 
 ## From the helm to the site
 

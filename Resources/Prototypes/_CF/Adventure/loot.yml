@@ -63,7 +63,7 @@
       tableId: CFLootGems
       weight: 1
 
-# Art objects (Entities/Objects/Economy/art.yml), priced as GM Core's art object grades.
+# Art objects (Entities/Objects/Treasure/art.yml), priced as GM Core's art object grades.
 - type: entityTable
   id: CFLootArtFigurines
   table: !type:GroupSelector

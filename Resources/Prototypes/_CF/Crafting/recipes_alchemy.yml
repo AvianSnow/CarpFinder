@@ -3,7 +3,7 @@
 # Crafting feat as the item asks. Each recipe needs its formula (Entities/Objects/Formulas/formulas_alchemy.yml).
 #
 # The ingredients come to about half the item's Archives of Nethys price, as the Craft activity asks: a level 1 item
-# at 3 gp is 150 copper of herbs. Prices are on the ingredients (Entities/Objects/Alchemy/ingredients.yml):
+# at 3 gp is 150 copper of herbs. Prices are on the ingredients (Entities/Objects/Treasure/TradeGoods/ingredients.yml):
 # dayflin 30, sage 40, blue amanita 50, air lily 50, fly agaric 50, blood rose 60, silver needle 60, lumishroom 80,
 # chromium slime 400. CFAlchemyTest keeps the sums near half price.
 

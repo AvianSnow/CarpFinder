@@ -17,7 +17,7 @@ Content.Server/_CF/GOAP/Society/
 Content.Shared/_CF/Cooking/     The mortar, mixing flour into water, and swapping a thing for its next stage in place
 Content.Shared/_CF/Temperature/CFTemperatureTransformationSystem.cs   Dough into bread when it is hot
 Resources/Prototypes/_CF/GOAP/society.yml   Goals, actions, the KoboldTribe encounter, its supplies and its spawner
-Resources/Prototypes/_CF/Entities/Objects/Tools/cooking.yml   The mortar and pestle, and flour
+Resources/Prototypes/_CF/Entities/Objects/AdventuringGear/Tools/cooking.yml   The mortar and pestle, and flour
 Resources/Locale/en-US/_CF/society.ftl      What members remember and say
 ```
 

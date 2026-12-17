@@ -1,0 +1,142 @@
+# Medium armor. Player Core armor on CP14 sprites. Scale mail and lattice armor are the iconics' armor the game had
+# none of: scale mail is from the Starlight import, drawn for the stock SS14 body.
+
+- type: entity
+  parent: ClothingOuterBase
+  id: CFHideArmor
+  name: hide armor
+  description: A suit of hide armor.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _CP14/Clothing/OuterClothing/bone_armor.rsi
+    state: icon
+  - type: Clothing
+    sprite: _CP14/Clothing/OuterClothing/bone_armor.rsi
+  - type: CFArmor
+    category: Medium
+    group: Leather
+    acBonus: 3
+    dexCap: 2
+    checkPenalty: -2
+    speedPenalty: -5
+    strength: 2
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 2
+  - type: CFItemPrice
+    copper: 200
+
+- type: entity
+  parent: ClothingOuterBase
+  id: CFChainMail
+  name: chain mail
+  description: A suit of chain mail.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _CP14/Clothing/OuterClothing/chainmail.rsi
+    state: icon
+  - type: Clothing
+    sprite: _CP14/Clothing/OuterClothing/chainmail.rsi
+  - type: CFArmor
+    category: Medium
+    group: Chain
+    acBonus: 4
+    dexCap: 1
+    checkPenalty: -2
+    speedPenalty: -5
+    strength: 3
+  - type: CFTrait
+    traits:
+    - Flexible
+    - Noisy
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 2
+  - type: CFItemPrice
+    copper: 600
+
+- type: entity
+  parent: ClothingOuterBase
+  id: CFBreastplate
+  name: breastplate
+  description: A suit of breastplate.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _CP14/Clothing/OuterClothing/cuirass.rsi
+    state: icon
+  - type: Clothing
+    sprite: _CP14/Clothing/OuterClothing/cuirass.rsi
+  - type: CFArmor
+    category: Medium
+    group: Plate
+    acBonus: 4
+    dexCap: 1
+    checkPenalty: -2
+    speedPenalty: -5
+    strength: 3
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 2
+  - type: CFItemPrice
+    copper: 800
+
+- type: entity
+  parent: ClothingOuterBase
+  id: CFScaleMail
+  name: scale mail
+  description: Overlapping metal scales laced to a backing.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _Starlight/Clothing/OuterClothing/Armor/forged.rsi
+    state: icon
+  - type: Clothing
+    sprite: _Starlight/Clothing/OuterClothing/Armor/forged.rsi
+  - type: CFArmor
+    category: Medium
+    group: Composite
+    acBonus: 3
+    dexCap: 2
+    checkPenalty: -2
+    speedPenalty: -5
+    strength: 2
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 2
+  - type: CFItemPrice
+    copper: 400
+
+# Orrin's is made of leaves: CP14's green vest.
+- type: entity
+  parent: ClothingOuterBase
+  id: CFLatticeArmor
+  name: lattice armor
+  description: A lattice of interlocking pieces over a padded coat.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _CP14/Clothing/OuterClothing/Roles/General/green.rsi
+    state: icon
+  - type: Clothing
+    sprite: _CP14/Clothing/OuterClothing/Roles/General/green.rsi
+  - type: CFArmor
+    category: Medium
+    group: Chain
+    acBonus: 4
+    dexCap: 1
+    checkPenalty: -2
+    speedPenalty: -5
+    strength: 3
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 2
+  - type: CFItemPrice
+    copper: 900

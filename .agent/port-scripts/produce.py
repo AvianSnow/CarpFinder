@@ -1,9 +1,9 @@
-"""CP14's produce.yml -> Entities/Objects/Farming/produce.yml: whole vegetables, their slices, and the tags cooking reads.
+"""CP14's produce.yml -> Entities/Objects/Consumables/Food/produce.yml: whole vegetables, their slices, and the tags cooking reads.
 Prices, Bulk and CFSeed are ours and are kept here, because CP14 has none."""
 import re,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import port as P
 SRC=P.CP14+'/Resources/Prototypes/_CP14/Entities/Objects/Consumable/Food/produce.yml'
-OUT='Resources/Prototypes/_CF/Entities/Objects/Farming/produce.yml'
+OUT='Resources/Prototypes/_CF/Entities/Objects/Consumables/Food/produce.yml'
 # Copper for a whole one. A slice is priced by the cleanup from what it is cut from.
 PRICE={'CFFoodCabbage':3,'CFFoodPumpkin':5,'CFFoodPotato':2,'CFFoodCucumber':2,'CFFoodTomatoes':2,'CFFoodPepper':2,'CFFoodOnion':2,'CFFoodApple':2}
 # Planted whole.

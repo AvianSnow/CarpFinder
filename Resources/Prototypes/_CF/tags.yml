@@ -211,7 +211,7 @@
 - type: Tag
   id: CFFirearmRound
 
-# Alchemy ingredients (Entities/Objects/Alchemy/ingredients.yml) and the cauldron that brews them.
+# Alchemy ingredients (Entities/Objects/Treasure/TradeGoods/ingredients.yml) and the cauldron that brews them.
 - type: Tag
   id: CFBlueAmanita
 
