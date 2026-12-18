@@ -10,6 +10,8 @@ PRICE={'CFFoodCabbage':3,'CFFoodPumpkin':5,'CFFoodPotato':2,'CFFoodCucumber':2,'
 SEED={'CFFoodPotato':'CFPlantPotato','CFFoodOnion':'CFPlantOnion'}
 # Stock's Fruit tag is what a brewing barrel makes wine from.
 EXTRA_TAGS={'CFFruits':'Fruit'}
+# Ours: a tag only some vegetables get, by id, put after CFVegetable. Pizza asks for a tomato.
+ID_TAGS={'CFFoodTomatoes':'CFTomato','CFFoodTomatoesSlice':'CFTomato'}
 known=P.known_components()
 def slice_fix(b):
     def r(m):
@@ -40,6 +42,8 @@ for b in P.blocks(open(SRC,encoding='utf-8-sig').read()):
     i=P.convert(m[1]) if hasattr(P,'convert') else m[1].replace('CP14','CF')
     for a,t in EXTRA_TAGS.items():
         b=re.sub(r'(?m)^(\s*)- '+a+r' *\n',lambda k:k[0]+f'{k[1]}- {t}\n',b)
+    if i in ID_TAGS:
+        b=re.sub(r'(?m)^(\s*)- CFVegetable *\n',lambda k:k[0]+f'{k[1]}- {ID_TAGS[i]}\n',b,count=1)
     add=''
     if i in PRICE: add+=f'  - type: CFItemPrice\n    copper: {PRICE[i]}\n'
     if i in SEED and 'type: CFSeed' not in b: add+=f'  - type: CFSeed\n    plantProto: {SEED[i]}\n'

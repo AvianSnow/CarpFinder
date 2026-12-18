@@ -99,7 +99,8 @@ Built on 13 November 2026 to stop twitching. Tests: `CFGOAPMovementTest`, `CFGOA
 
 | To add | Do this |
 |---|---|
-| A fact | A value in `CFGOAPFact`, and a sensor that sets it. A fact only a goal wants needs no sensor |
+| A fact | A value in `CFGOAPFact` on one of the free bits listed at the end of the enum, and a sensor that sets it. There are 64 bits in all: a fact that only a goal wants is not a fact, it is a purpose (next row) |
+| What a goal is for, when no sensor can tell it is done | A value in `CFGOAPPurpose`, `purpose:` on the goal and on each action that serves it. Planning gives those actions the one `Done` bit while that goal is planned, so a purpose costs no bit. `TargetHurt`, `Safe`, `Idled`, `FoodStored` and the rest are purposes |
 | A sensor | A handler for `CFGOAPSenseEvent` in the system for that subject, or a new system in `Sensors/`. Use `after: [typeof(CFGOAPSightSensorSystem)]` if it reads the target |
 | A goal | A `cfGoapGoal` in `goap.yml`, then add it to the default list on `CFGOAPComponent` or to an `encounter` |
 | An action | A `cfGoapAction` in `goap.yml`, using a step that already exists if it can. Add it the same way |
@@ -108,6 +109,25 @@ Built on 13 November 2026 to stop twitching. Tests: `CFGOAPMovementTest`, `CFGOA
 | A way of fighting | A `goapTactics` in `tactics.yml`, with `parent: Default` and only what differs |
 | A leader who fights unlike its group | Give it `keepOwnLists: true` and its own `CFGOAP` lists. `Enlist` puts an encounter's tactics, goals and actions on every other brain. Profile and tactics are only replaced when the encounter names them |
 | An action worth weighing | A `CFGOAPValue`, a case in `CFGOAPTacticsSystem.Value`, and `valuedBy` on the action. Measure it against a clean Strike, which is 1 |
+
+## The fact bits
+
+`CFGOAPFact` is one `ulong`, so 64 facts at most. On 18 December 2026 every bit was taken, and an audit (each fact's setters, readers and YAML uses) freed 18 without widening it:
+
+- 16 facts were never sensed: a goal wanted each, and actions gave it, each alone, and no action needed one. They became `CFGOAPPurpose` values and one `Done` bit (above). `CFGOAPPlanner.Plan` takes the goal's purpose, and an option gives `Done` only for its own purpose, so two goals never share an action by accident (`CFGOAPPlannerTest.AnActionOnlyServesItsOwnPurpose`).
+- `Prone` and `Frightened` were sensed and read by nothing. `SoilPoor` was neither, after ash fertilizer went.
+
+The free bits are listed in a comment at the end of the enum. Before widening the mask, run the same audit again: `.agent` has no script for it, but counting `CFGOAPFact.X` in `Content.Server/_CF` and each fact in the `goap`, `encounters` and `society` YAML lists is enough.
+
+## The pack
+
+Any brain wearing a storage on its back (`back` slot: a kobold's pack, a pet's saddlebags) can use it. `CFGOAPPackSystem` (`TryGetPack`, `TryFindStowed`, `CanStow`, `TryStow`, `TryFreeHand`, `TryRetrieve`, `IsSpare`) is the one place that says what a pack is; the tribe's `TryGetPack` calls it.
+
+- **Facts.** `HealingStowed` and `WeaponStowed` (a `CFItemUse` of that kind in the pack), `HoldsSpare` (out of a fight and not in a tribe, it holds a coin, treasure, an alchemical item, or a healing item while not hurt, and the pack has room). The item sensor sets them, after sight and the body.
+- **Actions.** `RetrieveHealing` and `RetrieveWeapon` (step `Retrieve`, 1 action, cost 1: cheaper than `PickUpWeapon` and `PickUpHealing` at 2, so a stowed one comes first) and `StowSpare` (step `Stow`, 1 action) for the calm `StowSpare` goal, priority 1.65. They are in the default lists and in the kobold trapper's, the hobgoblin soldier's and the goblin ambush leader's.
+- **Hands.** Retrieving frees a hand first: a spare thing goes in the pack, then anything that is not a weapon or shield, then a weapon not in the active hand; with no room, what is not a weapon or shield is dropped. `PickUp` stows the same way before picking up, and never drops.
+- **No loops.** A weapon or shield is never spare, and a healing item is not spare while hurt, so nothing stows what `ArmSelf` or `Heal` just took out. A retrieve is only planned where an action needs the item in hand.
+- Left out: a weapon held in the off hand beside another is not spare, so nothing stows it, and nothing puts a spare weapon in a pack. A creature with no pack plans none of this.
 
 ## Sieges
 

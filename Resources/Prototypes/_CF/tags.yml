@@ -194,6 +194,9 @@
   id: CFSpellScroll
 
 - type: Tag
+  id: CFTomato
+
+- type: Tag
   id: CFTorch
 
 - type: Tag

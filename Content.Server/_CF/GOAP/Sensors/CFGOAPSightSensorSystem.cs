@@ -158,14 +158,14 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     private bool TryGetFelt(EntityUid uid, out EntityUid felt)
     {
         felt = CompOrNull<CFGOAPSteeringComponent>(uid)?.Felt ?? default;
-        return felt.IsValid() && !TerminatingOrDeleted(felt) && !_tribes.AtPeaceWith(uid, felt)
+        return felt.IsValid() && !TerminatingOrDeleted(felt) && !_tribes.Ignores(uid, felt)
                && !_lair.IsGivenUp(uid, felt);
     }
 
     /// <summary>A creature its tribe has made peace with is not hunted or looked for any more.</summary>
     private void ForgetIfAtPeace(Entity<CFGOAPComponent> ent)
     {
-        if (ent.Comp.Target is not { } target || !_tribes.AtPeaceWith(ent, target))
+        if (ent.Comp.Target is not { } target || !_tribes.Ignores(ent, target))
             return;
 
         ent.Comp.Target = null;
@@ -188,7 +188,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
             if (mob.Owner == uid
                 || !_mobState.IsAlive(mob)
                 || !_factions.CanHarm(uid, mob)
-                || _tribes.AtPeaceWith(uid, mob)
+                || _tribes.Ignores(uid, mob)
                 || _stealth.Detection(mob, uid) == CFDetection.Undetected)
                 continue;
 
@@ -279,7 +279,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         if (!_encounters.TryGetGroup(uid, out var group))
             return seen;
 
-        if (group.Target is { } shared && !TerminatingOrDeleted(shared) && _mobState.IsAlive(shared) && !_tribes.AtPeaceWith(uid, shared))
+        if (group.Target is { } shared && !TerminatingOrDeleted(shared) && _mobState.IsAlive(shared) && !_tribes.Ignores(uid, shared))
         {
             return _stealth.Detection(shared, uid) != CFDetection.Undetected && _examine.InRangeUnOccluded(uid, shared, SightTiles)
                 ? shared

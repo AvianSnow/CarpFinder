@@ -37,6 +37,34 @@ public sealed partial class CFGOAPTakeFoodStepSystem : CFGOAPErrandStepSystem
         var nearest = float.MaxValue;
         var tribe = errand.Tribe.Comp;
 
+        // A cook goes for something to work on, in the store that holds some, and nowhere else.
+        if (action.Ingredients)
+        {
+            // What it carries in its own pack is nearest of all.
+            if (Tribes.TryGetPack(errand.Uid, out var ownPack)
+                && tribe.Stock.TryGetValue(ownPack, out var carried)
+                && carried.Workable > 0)
+            {
+                target = ownPack;
+                return true;
+            }
+
+            foreach (var store in tribe.Stores)
+            {
+                if (!tribe.Stock.TryGetValue(store, out var record) || record.Workable == 0)
+                    continue;
+
+                var distance = (Xform.GetMapCoordinates(store).Position - here.Position).Length();
+                if (distance >= nearest)
+                    continue;
+
+                nearest = distance;
+                target = store;
+            }
+
+            return nearest < float.MaxValue;
+        }
+
         // Its own pack counts as a store of its own, and it is always nearest.
         if (Tribes.TryGetPack(errand.Uid, out var pack) && tribe.Stock.TryGetValue(pack, out var stash) && (stash.Food > 0 || stash.Ingredients > 0))
         {
@@ -83,8 +111,11 @@ public sealed partial class CFGOAPTakeFoodStepSystem : CFGOAPErrandStepSystem
         return knife;
     }
 
-    /// <summary>A piece in the store that can be eaten, or that the tribe can work on. Edible first.</summary>
-    private bool TryFoodIn(CFErrand errand, EntityUid store, out EntityUid food)
+    /// <summary>
+    /// A piece in the store that can be eaten, or that the tribe can work on. Edible first, unless
+    /// <paramref name="toWork"/>: then only what is not ready yet and has a station for its next stage.
+    /// </summary>
+    private bool TryFoodIn(CFErrand errand, EntityUid store, bool toWork, out EntityUid food)
     {
         food = default;
         if (TerminatingOrDeleted(store) || !TryComp(store, out StorageComponent? storage))
@@ -95,13 +126,13 @@ public sealed partial class CFGOAPTakeFoodStepSystem : CFGOAPErrandStepSystem
         foreach (var item in storage.Container.ContainedEntities)
         {
             var stage = Tribes.Stage(item);
-            if (Tribes.IsEdible(item))
+            if (!toWork && Tribes.IsEdible(item))
             {
                 food = item;
                 return true;
             }
 
-            if (stage != CFFoodStage.None && workable == null && Society.TryFindStation(errand.Uid, errand.Tribe.Comp, here, item, out _))
+            if (stage != CFFoodStage.None && stage != CFFoodStage.Ready && workable == null && Society.TryFindStation(errand.Uid, errand.Tribe.Comp, here, item, out _))
                 workable = item;
         }
 
@@ -128,8 +159,14 @@ public sealed partial class CFGOAPTakeFoodStepSystem : CFGOAPErrandStepSystem
         // It has the chest open: what is in it is what the tribe knows from now on.
         var tribe = errand.Tribe.Comp;
         Tribes.LookInto(tribe, target);
-        if (!TryFoodIn(errand, target, out var food))
+        if (!TryFoodIn(errand, target, action.Ingredients, out var food))
+        {
+            // Nothing in it the cook can work on now. It does not come back to look for a while.
+            if (action.Ingredients)
+                errand.Social.NextIngredientLook = Timing.CurTime + tribe.InspectEvery;
+
             return true;
+        }
 
         if (Hands.TryPickupAnyHand(errand.Uid, food))
         {

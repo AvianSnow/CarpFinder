@@ -101,6 +101,7 @@
     - ArmSelf
     - HuntTarget
     - Investigate
+    - StowSpare
     - GoHome
     - Idle
     - RunAway
@@ -118,6 +119,9 @@
     - PickUpWeapon
     - PickUpHealing
     - DrinkHealing
+    - RetrieveWeapon
+    - RetrieveHealing
+    - StowSpare
     - FollowScent
     - GoToLkp
     - CheckNode

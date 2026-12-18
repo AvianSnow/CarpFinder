@@ -190,6 +190,119 @@ public sealed class CFZLevelRoofCastTest : GameTest
         });
     }
 
+    /// <summary>
+    /// A wall is a roof over its own tile, so a floor above keeps no roof of its own there: a roof is sent to clients
+    /// whole each time it changes, and under a hill nearly every tile holds a wall. Dug out, the tile is still dark.
+    /// </summary>
+    [Test]
+    public async Task ATileUnderAWallKeepsNoCastRoofUntilTheWallGoes()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var low = Maps.CreateMap(out var lowId);
+            var high = Maps.CreateMap(out var highId);
+            var below = LevelGrid(lowId);
+            var walled = Vector2i.Zero;
+            var open = new Vector2i(1, 0);
+            Maps.SetTile(below, walled, Plating);
+            Maps.SetTile(below, open, Plating);
+            var wall = SEntMan.SpawnAtPosition("WallSolid", new EntityCoordinates(below, new Vector2(0.5f, 0.5f)));
+            Assert.That(SEntMan.GetComponent<TransformComponent>(wall).Anchored, "The wall stands on its tile.");
+
+            Combine(low, high);
+            var above = LevelGrid(highId);
+            Maps.SetTile(above, walled, Plating);
+            Maps.SetTile(above, open, Plating);
+
+            Assert.That(Rooved(below, walled), "The wall roofs its own tile.");
+            Assert.That(HasBit(below, walled), Is.False, "No roof is kept where a wall already is one.");
+            Assert.That(HasBit(below, open), "The open tile beside it keeps the cast roof.");
+
+            SEntMan.DeleteEntity(wall);
+            Assert.That(HasBit(below, walled), "With the wall dug out, the floor above roofs the tile.");
+            Assert.That(Cast(below).Contains(walled), "It is a cast roof, so it goes when its caster goes.");
+
+            Maps.SetTile(above, walled, Tile.Empty);
+            Assert.That(Rooved(below, walled), Is.False, "A hole above then opens it to the sky.");
+        });
+    }
+
+    /// <summary>A wall built under a floor takes the cast roof's place, and gives it back when it is torn down.</summary>
+    [Test]
+    public async Task AWallBuiltUnderAFloorTakesTheCastRoofsPlace()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var low = Maps.CreateMap(out var lowId);
+            var high = Maps.CreateMap(out var highId);
+            var below = LevelGrid(lowId);
+            var t = Vector2i.Zero;
+            Maps.SetTile(below, t, Plating);
+
+            Combine(low, high);
+            var above = LevelGrid(highId);
+            Maps.SetTile(above, t, Plating);
+            Assert.That(HasBit(below, t), "The floor above roofs the open tile.");
+
+            var wall = SEntMan.SpawnAtPosition("WallSolid", new EntityCoordinates(below, new Vector2(0.5f, 0.5f)));
+            Assert.That(HasBit(below, t), Is.False, "The wall takes the cast roof's place.");
+            Assert.That(Cast(below).Contains(t), Is.False);
+            Assert.That(Rooved(below, t), "The tile is still roofed, by the wall.");
+
+            SEntMan.DeleteEntity(wall);
+            Assert.That(HasBit(below, t), "Torn down, the floor above roofs the tile again.");
+        });
+    }
+
+    /// <summary>A wall in the open leaves no roof behind it, and a roof a site laid itself is left alone.</summary>
+    [Test]
+    public async Task AWallUnderTheSkyLeavesNoRoofAndASitesOwnRoofStays()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var low = Maps.CreateMap(out var lowId);
+            var high = Maps.CreateMap(out var highId);
+            var below = LevelGrid(lowId);
+            var sky = Vector2i.Zero;
+            var own = new Vector2i(2, 0);
+            Maps.SetTile(below, sky, Plating);
+            Maps.SetTile(below, own, Plating);
+            Roofs.SetRoof((below, below.Comp, SEntMan.EnsureComponent<RoofComponent>(below)), own, true);
+
+            Combine(low, high);
+            var above = LevelGrid(highId);
+            Maps.SetTile(above, own, Plating);
+
+            var open = SEntMan.SpawnAtPosition("WallSolid", new EntityCoordinates(below, new Vector2(0.5f, 0.5f)));
+            SEntMan.DeleteEntity(open);
+            Assert.That(Rooved(below, sky), Is.False, "Nothing is above it, so no roof is left where the wall stood.");
+
+            var inside = SEntMan.SpawnAtPosition("WallSolid", new EntityCoordinates(below, new Vector2(2.5f, 0.5f)));
+            Assert.That(HasBit(below, own), "A wall does not take away a roof the site laid itself.");
+            SEntMan.DeleteEntity(inside);
+            Assert.That(HasBit(below, own));
+            Assert.That(Cast(below).Contains(own), Is.False, "And it does not become a cast roof.");
+        });
+    }
+
+    private bool HasBit(EntityUid grid, Vector2i index)
+    {
+        if (!SEntMan.TryGetComponent<RoofComponent>(grid, out var roof))
+            return false;
+
+        var origin = SharedMapSystem.GetChunkIndices(index, RoofComponent.ChunkSize);
+        if (!roof.Data.TryGetValue(origin, out var mask))
+            return false;
+
+        var relative = SharedMapSystem.GetChunkRelative(index, RoofComponent.ChunkSize);
+        return (mask & ((ulong) 1 << (relative.X + relative.Y * RoofComponent.ChunkSize))) != 0;
+    }
+
+    private HashSet<Vector2i> Cast(EntityUid grid)
+    {
+        return SEntMan.TryGetComponent<CFZLevelCastRoofComponent>(grid, out var cast) ? cast.Cast : new HashSet<Vector2i>();
+    }
+
     private void AssertNothingRoofed(EntityUid grid, string when)
     {
         if (!SEntMan.TryGetComponent<RoofComponent>(grid, out var roof))

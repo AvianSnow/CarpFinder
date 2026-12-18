@@ -48,10 +48,19 @@ public sealed partial class CFCookerSystem : CFSharedCookerSystem
     /// <summary>The dish becomes its pieces, and a mould it was baked in is left empty beside them.</summary>
     private void OnSliced(Entity<CFFoodHolderComponent> ent, ref CFSliceDishDoAfter args)
     {
-        if (args.Cancelled || args.Handled || ent.Comp.FoodData?.SliceProto is not { } slice)
+        if (args.Cancelled || args.Handled || ent.Comp.FoodData?.SliceProto == null)
             return;
 
         args.Handled = true;
+        Cut(ent);
+    }
+
+    /// <summary>Cuts a dish into its pieces at once, as a knife's do-after does. For a creature with no player.</summary>
+    public void Cut(Entity<CFFoodHolderComponent> ent)
+    {
+        if (ent.Comp.FoodData?.SliceProto is not { } slice)
+            return;
+
         var coordinates = Transform(ent).Coordinates;
         for (var i = 0; i < ent.Comp.FoodData.SliceCount; i++)
         {

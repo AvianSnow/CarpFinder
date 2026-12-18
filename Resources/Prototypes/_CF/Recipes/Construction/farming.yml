@@ -22,6 +22,9 @@
             - material: CFWoodenPlanks
               amount: 2
               doAfter: 3
+            - material: CFDirt
+              amount: 1
+              doAfter: 1
     - node: CFSeedbed
       entity: CFSeedbed
       edges:

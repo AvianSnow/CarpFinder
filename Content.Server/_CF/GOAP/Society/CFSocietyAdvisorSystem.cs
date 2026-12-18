@@ -314,10 +314,27 @@ public sealed partial class CFSocietyAdvisorSystem : EntitySystem
             case CFSocietyGoal.GatherFood:
                 // Said at once, so the tribemates who hear it know what it is off to do.
                 _tribes.Say(member, line);
-                var hasFood = CFGOAPSystem.Knows(goap, CFGOAPFact.LooseFood) || CFGOAPSystem.Knows(goap, CFGOAPFact.HasFood);
-                Force(goap, hasFood ? StockGoal : CropsGoal, now);
+                if (GatherGoal(goap) is { } gather)
+                    Force(goap, gather, now);
+
                 return;
         }
+    }
+
+    /// <summary>
+    /// What gathering food means for this member's job: stocking food it has or sees, if it stocks food, else tending
+    /// crops, if it farms. Null for a job that brings in no food, such as a guard's.
+    /// </summary>
+    public static ProtoId<CFGOAPGoalPrototype>? GatherGoal(CFGOAPComponent goap)
+    {
+        var hasFood = CFGOAPSystem.Knows(goap, CFGOAPFact.LooseFood) || CFGOAPSystem.Knows(goap, CFGOAPFact.HasFood);
+        if (hasFood && goap.Goals.Contains(StockGoal))
+            return StockGoal;
+
+        if (goap.Goals.Contains(CropsGoal))
+            return CropsGoal;
+
+        return null;
     }
 
     private static void Keep(CFGOAPSocialComponent social, string line, TimeSpan now)

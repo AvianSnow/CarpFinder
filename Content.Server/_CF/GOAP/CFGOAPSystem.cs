@@ -224,7 +224,7 @@ public sealed partial class CFGOAPSystem : EntitySystem
                 continue;
 
             var conditions = CFGOAPConditions.From(goal.Wants, goal.Avoids);
-            var steps = CFGOAPPlanner.Plan(ent.Comp.Facts, conditions, options);
+            var steps = CFGOAPPlanner.Plan(ent.Comp.Facts, conditions, options, goal.Purpose);
             if (steps == null || steps.Count == 0)
                 continue;
 
@@ -282,7 +282,8 @@ public sealed partial class CFGOAPSystem : EntitySystem
                 i,
                 CFGOAPConditions.From(action.Needs, action.NeedsNot),
                 CFGOAPConditions.From(action.Gives, action.Removes),
-                cost));
+                cost,
+                action.Purpose));
         }
 
         return options;

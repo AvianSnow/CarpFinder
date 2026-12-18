@@ -22,8 +22,12 @@ public enum CFGOAPFact : ulong
     AlliesNearby = 1 << 10,
     ActionsLeft = 1 << 11,
     Hurt = 1 << 12,
-    Prone = 1 << 13,
-    Frightened = 1 << 14,
+
+    /// <summary>A healing item lies in the pack on its back.</summary>
+    HealingStowed = 1 << 13,
+
+    /// <summary>A weapon lies in the pack on its back.</summary>
+    WeaponStowed = 1 << 14,
 
     /// <summary>On this creature's side of the target, opposite a pack mate.</summary>
     AtFlank = 1 << 15,
@@ -104,9 +108,6 @@ public enum CFGOAPFact : ulong
     /// <summary>A plot was dry when last looked at, and there is a bucket and water to do something about it.</summary>
     SoilDry = 1ul << 52,
 
-    /// <summary>A plot was low on nutrients when last looked at, and there is fertilizer to hand.</summary>
-    SoilPoor = 1ul << 53,
-
     /// <summary>A plot was empty when last looked at, and there is a seed to hand.</summary>
     CanPlant = 1ul << 54,
 
@@ -128,32 +129,63 @@ public enum CFGOAPFact : ulong
     /// </summary>
     NestUntended = 1ul << 63,
 
-    // Never sensed. These only exist as what a goal wants, so a plan has something to reach.
-    CropsTended = 1ul << 59,
-    FoodStored = 1ul << 60,
-    Socialized = 1ul << 61,
-    Shared = 1ul << 62,
-    TargetHurt = 1 << 20,
-    Safe = 1 << 21,
-    Idled = 1 << 22,
-    Regrouped = 1 << 23,
-    Waited = 1 << 24,
-    Investigated = 1 << 25,
-    TrapLaid = 1ul << 35,
-    SidearmDrawn = 1ul << 36,
-    ShieldUp = 1ul << 39,
-
-    /// <summary>It carried out a Command order. Only the Obey goal wants it.</summary>
-    Obeyed = 1ul << 37,
-
-    /// <summary>It kept to its master. Only the StayWithMaster goal wants it, so a companion always has that to do.</summary>
-    WithMaster = 1ul << 44,
-
-    // Helping friends with spells.
     /// <summary>A friend in sight needs a spell it has: a dying ally, or a badly hurt one.</summary>
     AllyInNeed = 1 << 26,
-    /// <summary>It has done what it could for its friends. Only an action gives it.</summary>
-    Aided = 1 << 27,
+
+    // The pack on its back. CFGOAPPackSystem reads it, and every brain can use what is in it.
+
+    /// <summary>
+    /// Out of a fight, it holds something worth keeping that it is not using (a coin, a potion it does not need now,
+    /// treasure), and its pack has room. Never a weapon or a shield, and never for a tribe member, which keeps its own hands.
+    /// </summary>
+    HoldsSpare = 1 << 21,
+
+    /// <summary>A tribe member that carries food home holds some, more lies in sight, and its pack has room for this piece.</summary>
+    CanStowFood = 1 << 22,
+
+    /// <summary>Its pack holds food, its hands hold none, nothing more is to be picked up, and a store has room for it.</summary>
+    PackLoaded = 1 << 23,
+
+    /// <summary>
+    /// Never sensed. A goal with a <see cref="CFGOAPGoalPrototype.Purpose"/> wants it, and only an action with the same
+    /// purpose gives it while that goal is planned. One bit serves every purpose, where each used to take a bit of its own.
+    /// </summary>
+    Done = 1 << 20,
+
+    // Free: 1 << 24, 1 << 25, 1 << 27, 1ul << 35, 1ul << 36, 1ul << 37, 1ul << 39, 1ul << 44, 1ul << 53, 1ul << 59
+    // to 1ul << 62. A new fact takes one of these.
+}
+
+/// <summary>
+/// What a goal is for, when nothing in the world can tell it is done: a fight's target hurt, food stored, a chat had.
+/// The goal names it, the actions that serve it name it, and planning gives them <see cref="CFGOAPFact.Done"/>. It
+/// takes no fact bit, so a new one costs nothing.
+/// </summary>
+public enum CFGOAPPurpose : byte
+{
+    None,
+    TargetHurt,
+    Safe,
+    Idled,
+    Regrouped,
+    Waited,
+    Investigated,
+    TrapLaid,
+    SidearmDrawn,
+    ShieldUp,
+
+    /// <summary>It carried out a Command order. Only the Obey goal has it.</summary>
+    Obeyed,
+
+    /// <summary>It kept to its master, so a companion always has that to do.</summary>
+    WithMaster,
+
+    /// <summary>It has done what it could for its friends.</summary>
+    Aided,
+    CropsTended,
+    FoodStored,
+    Socialized,
+    Shared,
 }
 
 /// <summary>What running an action does.</summary>
@@ -213,6 +245,18 @@ public enum CFGOAPStep : byte
     /// <summary>Wait for a full pool, then spend it in one burst of parts planned for the turn.</summary>
     Turn,
 
+    /// <summary>
+    /// Put what it holds in the pack on its back, for 1 action: the food it carries when the action says <c>food</c>,
+    /// otherwise a spare thing (<see cref="CFGOAPFact.HoldsSpare"/>).
+    /// </summary>
+    Stow,
+
+    /// <summary>
+    /// Take an item of the kind the action names out of its pack into a hand, for 1 action. A full hand is emptied
+    /// into the pack first, or dropped when the pack has no room. See <c>CFGOAPPackSystem</c>.
+    /// </summary>
+    Retrieve,
+
     // A tribe's errands. Each walks to something and does one thing there. See Content.Server/_CF/GOAP/Society.
 
     /// <summary>Eat what it holds until it is full or the food is gone.</summary>
@@ -233,19 +277,16 @@ public enum CFGOAPStep : byte
     /// </summary>
     Prepare,
 
-    /// <summary>Walk to a plot and look at it: water, nutrients, and what grows there.</summary>
+    /// <summary>Walk to a seedbed and look at it: what grows there, whether it is ripe, and its water.</summary>
     InspectSoil,
 
-    /// <summary>Fetch a bucket, fill it at the tribe's water, and pour it on a dry plot.</summary>
+    /// <summary>Fetch a bucket, fill it at the tribe's water, and pour it on a dry crop.</summary>
     WaterSoil,
 
-    /// <summary>Work fertilizer into a poor plot.</summary>
-    FeedSoil,
-
-    /// <summary>Fetch a seed and plant it in an empty plot.</summary>
+    /// <summary>Fetch a seed and plant it in an empty seedbed.</summary>
     PlantSeed,
 
-    /// <summary>Pick a ripe crop, or clear a dead plant.</summary>
+    /// <summary>Pick a ripe crop.</summary>
     Harvest,
 
     /// <summary>Hand held food to a hungry tribemate.</summary>
@@ -259,6 +300,9 @@ public enum CFGOAPStep : byte
 
     /// <summary>Throws rubbish out of the nest, wipes up a puddle, or puts a loose valuable in a store.</summary>
     KeepNest,
+
+    /// <summary>A tribe's guard walks to the next spot on a ring round the nest and stands there a while.</summary>
+    Patrol,
 }
 
 /// <summary>How an action's worth is worked out when planning. See <c>CFGOAPTacticsSystem</c>.</summary>
@@ -299,6 +343,13 @@ public sealed partial class CFGOAPGoalPrototype : IPrototype
 
     [DataField]
     public List<CFGOAPFact> Avoids = new();
+
+    /// <summary>
+    /// What it is for, when no fact can tell it is done. It then wants <see cref="CFGOAPFact.Done"/>, which only actions
+    /// with the same purpose give.
+    /// </summary>
+    [DataField]
+    public CFGOAPPurpose Purpose;
 
     [DataField]
     public float Priority = 1f;
@@ -355,12 +406,27 @@ public sealed partial class CFGOAPActionPrototype : IPrototype
     [DataField]
     public List<CFGOAPFact> Removes = new();
 
+    /// <summary>The goal it serves, when that goal has a <see cref="CFGOAPGoalPrototype.Purpose"/>. See <see cref="CFGOAPFact.Done"/>.</summary>
+    [DataField]
+    public CFGOAPPurpose Purpose;
+
     [DataField]
     public float Cost = 1f;
 
-    /// <summary>What <see cref="CFGOAPStep.PickUp"/> looks for, or <see cref="CFGOAPStep.UseItem"/> uses.</summary>
+    /// <summary>
+    /// What <see cref="CFGOAPStep.PickUp"/> looks for, <see cref="CFGOAPStep.UseItem"/> uses, or
+    /// <see cref="CFGOAPStep.Retrieve"/> takes out of the pack.
+    /// </summary>
     [DataField]
     public CFItemUse Item;
+
+    /// <summary><see cref="CFGOAPStep.Stow"/> puts away the food it carries, for its tribe, not a spare thing.</summary>
+    [DataField]
+    public bool Food;
+
+    /// <summary><see cref="CFGOAPStep.StoreFood"/> empties the food in its pack into a store, with nothing in its hands.</summary>
+    [DataField]
+    public bool FromPack;
 
     /// <summary>What <see cref="CFGOAPStep.Maneuver"/> does.</summary>
     [DataField]
@@ -382,6 +448,14 @@ public sealed partial class CFGOAPActionPrototype : IPrototype
     /// <summary><see cref="CFGOAPStep.TakeFood"/> takes from the tribe's stores, not from the ground.</summary>
     [DataField]
     public bool FromStore;
+
+    /// <summary><see cref="CFGOAPStep.StoreFood"/> puts food in as it is, even when the tribe could work on it.</summary>
+    [DataField]
+    public bool Raw;
+
+    /// <summary><see cref="CFGOAPStep.TakeFood"/> from a store takes only something to work on, never food ready to eat.</summary>
+    [DataField]
+    public bool Ingredients;
 
     /// <summary>How its worth changes with the fight. Its cost is divided by that worth, and nothing means ruled out.</summary>
     [DataField]

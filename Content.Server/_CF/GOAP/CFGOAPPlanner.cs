@@ -32,8 +32,16 @@ public readonly record struct CFGOAPConditions(ulong Mask, ulong Value)
     }
 }
 
-/// <summary>One thing the planner can choose. <see cref="Index"/> says which action it stands for.</summary>
-public readonly record struct CFGOAPOption(int Index, CFGOAPConditions Needs, CFGOAPConditions Gives, float Cost);
+/// <summary>
+/// One thing the planner can choose. <see cref="Index"/> says which action it stands for. With a
+/// <see cref="Purpose"/>, it also gives <see cref="CFGOAPFact.Done"/> while a goal of that purpose is planned.
+/// </summary>
+public readonly record struct CFGOAPOption(
+    int Index,
+    CFGOAPConditions Needs,
+    CFGOAPConditions Gives,
+    float Cost,
+    CFGOAPPurpose Purpose = CFGOAPPurpose.None);
 
 /// <summary>
 /// Backward A* from a goal to the world as it is. Each step replaces what is still wanted with what the chosen
@@ -47,9 +55,21 @@ public static class CFGOAPPlanner
 
     private sealed record Node(CFGOAPConditions Wanted, float Cost, Node? Next, int Action, int Depth);
 
-    /// <summary>The cheapest list of options that reaches the goal, or null if there is none within the limits.</summary>
-    public static List<int>? Plan(ulong world, CFGOAPConditions goal, IReadOnlyList<CFGOAPOption> options)
+    /// <summary>
+    /// The cheapest list of options that reaches the goal, or null if there is none within the limits. A goal with a
+    /// <paramref name="purpose"/> wants <see cref="CFGOAPFact.Done"/>, and only options of that purpose give it.
+    /// </summary>
+    public static List<int>? Plan(
+        ulong world,
+        CFGOAPConditions goal,
+        IReadOnlyList<CFGOAPOption> options,
+        CFGOAPPurpose purpose = CFGOAPPurpose.None)
     {
+        // Done is never true in the world: it only exists as what a purpose's goal wants.
+        world &= ~(ulong) CFGOAPFact.Done;
+        if (purpose != CFGOAPPurpose.None)
+            goal = new CFGOAPConditions(goal.Mask | (ulong) CFGOAPFact.Done, goal.Value | (ulong) CFGOAPFact.Done);
+
         // A missing fact costs at least the cheapest option. Costs go below 1, so counting each as a flat 1 could put
         // a cheap route behind a dearer one.
         var cheapest = float.MaxValue;
@@ -72,7 +92,7 @@ public static class CFGOAPPlanner
 
             foreach (var option in options)
             {
-                if (!TryRegress(node.Wanted, unmet, option, out var wanted))
+                if (!TryRegress(node.Wanted, unmet, option, purpose, out var wanted))
                     continue;
 
                 var cost = node.Cost + option.Cost;
@@ -85,12 +105,20 @@ public static class CFGOAPPlanner
     }
 
     /// <summary>What must hold before this option, for everything wanted to hold after it.</summary>
-    private static bool TryRegress(CFGOAPConditions wanted, ulong unmet, CFGOAPOption option, out CFGOAPConditions result)
+    private static bool TryRegress(
+        CFGOAPConditions wanted,
+        ulong unmet,
+        CFGOAPOption option,
+        CFGOAPPurpose purpose,
+        out CFGOAPConditions result)
     {
         result = default;
 
         // It has to give something still missing, and not undo anything else.
         var gives = option.Gives;
+        if (purpose != CFGOAPPurpose.None && option.Purpose == purpose)
+            gives = new CFGOAPConditions(gives.Mask | (ulong) CFGOAPFact.Done, gives.Value | (ulong) CFGOAPFact.Done);
+
         var helps = gives.Mask & unmet & ~(gives.Value ^ wanted.Value);
         var harms = gives.Mask & wanted.Mask & (gives.Value ^ wanted.Value);
         if (helps == 0 || harms != 0)

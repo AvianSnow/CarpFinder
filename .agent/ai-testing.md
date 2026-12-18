@@ -83,6 +83,9 @@ public async Task Sweep([Range(1, 40)] int run)
 - Switch `NPCEnabled` back off at the end.
 - Assert what the scenario depends on. `ItSetsOffHomeWithAClearLine` first passed with its bug still in place, because the line it took to be clear had something on it. It now asserts `CanWalkStraight`, and it fails without the fix.
 - Check a new regression test against the unfixed code once, so you know it can fail.
+- On that strip, put anything a creature must fetch on the middle row: food on an outer row is beside lava, and the tribe does not pick it up. Crates and the fire sit at (5,1) and (4,1) in the tribe tests, where they work.
+- Do not leave a paused creature standing in the strip. Steering keeps its distance from it, and with lava on both sides it walls the others in: a farmer pushed against the strip's end at full speed for a minute. Move it to a second, empty map (`SharedMapSystem.CreateMap`), as `CFGOAPTribeJobTest.Worker` does. A second map is also the way to put a creature out of earshot.
+- Stock `FoodMeat` is cut before it is cooked (its stage is `Slice`), so a tribe with no knife cannot work it. For a cook test use dough, which goes straight on the fire.
 
 ## When a live scenario fails
 

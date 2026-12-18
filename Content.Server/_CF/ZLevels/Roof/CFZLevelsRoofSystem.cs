@@ -162,6 +162,102 @@ public sealed partial class CFZLevelsRoofSystem : CFSharedZLevelsRoofSystem
     }
 
     /// <summary>
+    /// CarpFinder: anything with <see cref="IsRoofComponent"/> on a tile is a roof over it already, for drawing and
+    /// for the rules, and every wall has it. A roof kept in <see cref="RoofComponent"/> as well is sent to clients
+    /// again, whole, each time a tile of it changes, and under a hill nearly every tile holds a wall. So a cast roof
+    /// is not kept where such a thing stands: it is taken off as one is set there, and laid when the last of them
+    /// leaves a tile that something above still shades, so a tunnel dug into a hill is as dark as the hill was.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnRoofAnchorChanged(Entity<IsRoofComponent> ent, ref AnchorStateChangedEvent args)
+    {
+        var xform = args.Transform;
+        if (xform.GridUid is not { } gridUid || TerminatingOrDeleted(gridUid) || !GridQuery.TryComp(gridUid, out var gridComp))
+            return;
+
+        var grid = new Entity<MapGridComponent>(gridUid, gridComp);
+        var index = Map.TileIndicesFor(gridUid, gridComp, xform.Coordinates);
+        if (args.Anchored)
+        {
+            if (ent.Comp.Enabled)
+                UncastRoof(grid, index);
+
+            return;
+        }
+
+        if (!XformQuery.TryComp(gridUid, out var gridXform) || gridXform.MapUid is not { } map || TerminatingOrDeleted(map))
+            return;
+
+        if (!ZMapQuery.TryComp(map, out var level) || !Shelters(gridUid, map))
+            return;
+
+        // Another wall or roof still on the tile keeps it roofed.
+        foreach (var other in Map.GetAnchoredEntities(gridUid, gridComp, index))
+        {
+            if (other != ent.Owner && TryComp(other, out IsRoofComponent? otherRoof) && otherRoof.Enabled)
+                return;
+        }
+
+        if (!ShadedFromAbove((map, level), WorldTile(gridUid, gridComp, index)))
+            return;
+
+        var roof = EnsureComp<RoofComponent>(gridUid);
+        if (HasRoofBit(roof, index))
+            return;
+
+        Roof.SetRoof((gridUid, gridComp, roof), index, true);
+        EnsureComp<CFZLevelCastRoofComponent>(gridUid).Cast.Add(index);
+    }
+
+    /// <summary>CarpFinder: whether a floor on any level above keeps daylight off a world tile of this level.</summary>
+    private bool ShadedFromAbove(Entity<CFZMapComponent> map, Vector2i world)
+    {
+        var centre = new Vector2(world.X + 0.5f, world.Y + 0.5f);
+        var current = map;
+        while (ZLevel.TryMapUp((current.Owner, current.Comp), out var above))
+        {
+            current = above;
+            if (TerminatingOrDeleted(above) || !TryComp(above, out MapComponent? mapComp))
+                continue;
+
+            // The level itself, when it is a grid, and the grid of the world over the spot, if there is one.
+            if (GridQuery.TryComp(above, out var ownGrid) && ShadesAt((above.Owner, ownGrid), world))
+                return true;
+
+            if (Map.TryFindGridAt(mapComp.MapId, centre, out var found, out var foundGrid) &&
+                found != above.Owner && Shelters(found, above) && ShadesAt((found, foundGrid), world))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool ShadesAt(Entity<MapGridComponent> grid, Vector2i world)
+    {
+        if (TerminatingOrDeleted(grid))
+            return false;
+
+        var index = GridTile(grid, world);
+        if (RoofQuery.TryComp(grid, out var roof) && Roof.IsRooved((grid, grid.Comp, roof), index))
+            return true;
+
+        return Map.TryGetTile(grid.Comp, index, out var tile) && Shadows(grid, index, tile);
+    }
+
+    /// <summary>CarpFinder: whether the roof's own data has a tile, leaving out what stands on it.</summary>
+    private static bool HasRoofBit(RoofComponent roof, Vector2i index)
+    {
+        var origin = SharedMapSystem.GetChunkIndices(index, RoofComponent.ChunkSize);
+        if (!roof.Data.TryGetValue(origin, out var mask))
+            return false;
+
+        var relative = SharedMapSystem.GetChunkRelative(index, RoofComponent.ChunkSize);
+        return (mask & ((ulong) 1 << (relative.X + relative.Y * RoofComponent.ChunkSize))) != 0;
+    }
+
+    /// <summary>
     /// CarpFinder: roofs a tile for a level above and remembers it in <see cref="CFZLevelCastRoofComponent"/>. A tile
     /// already roofed, by a generated site or anything else, is left as it is and not remembered, so it is never
     /// taken away by <see cref="UncastRoof"/>.

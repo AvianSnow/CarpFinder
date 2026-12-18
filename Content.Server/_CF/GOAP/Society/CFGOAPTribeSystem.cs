@@ -10,6 +10,7 @@ using Content.Shared.Botany.Components;
 using Content.Shared.Botany.Items.Components;
 using Content.Shared.CF.Alchemy;
 using Content.Shared.CF.Cooking;
+using Content.Shared.CF.Farming;
 using Content.Shared.CF.Shop;
 using Content.Shared.CF.Temperature;
 using Content.Shared.Buckle.Components;
@@ -75,17 +76,6 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
         "Sniv", "Grik", "Meepo", "Drak", "Yip", "Tark", "Kib", "Zeb", "Nix", "Ruk", "Vex", "Jik",
     };
 
-    private static readonly ProtoId<CFGOAPGoalPrototype>[] TribeGoals =
-    {
-        "Parley", "Drink", "Eat", "ShareFood", "StockFood", "TendCrops", "KeepNest", "Socialize",
-    };
-
-    private static readonly ProtoId<CFGOAPActionPrototype>[] TribeActions =
-    {
-        "Parley", "Drink", "Eat", "TakeStoredFood", "PickUpFood", "PrepareFood", "StoreFood", "GiveFood", "InspectSoil",
-        "WaterSoil", "FeedSoil", "PlantSeed", "Harvest", "KeepNest", "Chat",
-    };
-
     /// <summary>Tags of what a mortar grinds. The tribe knows wheat is for grinding before it finds a mortar.</summary>
     private static readonly ProtoId<TagPrototype>[] Grindable = { "Wheat", "CFWheat" };
 
@@ -102,7 +92,7 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
     [Dependency] private SatiationSystem _satiation = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private CFGOAPPackSystem _pack = default!;
     [Dependency] private SharedStorageSystem _storage = default!;
     [Dependency] private SharedToolSystem _tools = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -161,6 +151,7 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
         }
 
         ElectLeader((ent, tribe));
+        GiveFirstJobs((ent, tribe));
     }
 
     /// <summary>The fire nearest where the tribe appeared, or that spot itself when there is none.</summary>
@@ -206,18 +197,20 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
         social.Role = HasComp<CFTrapLayerComponent>(mob) ? "Trapper" : index % 2 == 0 ? "Warrior" : "Scout";
         social.NextChat = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(tribe.Comp.ChatMin));
 
-        // A leader that keeps its own lists still lives as the tribe does.
+        // A leader that keeps its own lists still lives as the tribe does. What its job adds comes with the job.
         var goap = EnsureComp<CFGOAPComponent>(mob);
-        foreach (var goal in TribeGoals)
+        foreach (var goal in CFTribeJobs.CommonGoals)
         {
-            if (!goap.Goals.Contains(goal))
-                goap.Goals.Add(goal);
+            var id = new ProtoId<CFGOAPGoalPrototype>(goal);
+            if (!goap.Goals.Contains(id))
+                goap.Goals.Add(id);
         }
 
-        foreach (var action in TribeActions)
+        foreach (var action in CFTribeJobs.CommonActions)
         {
-            if (!goap.Actions.Contains(action))
-                goap.Actions.Add(action);
+            var id = new ProtoId<CFGOAPActionPrototype>(action);
+            if (!goap.Actions.Contains(id))
+                goap.Actions.Add(id);
         }
 
         goap.NeverSleeps = tribe.Comp.AlwaysAwake;
@@ -272,7 +265,7 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
         tribe.Fires.Clear();
         tribe.Mortars.Clear();
         tribe.Knives.Clear();
-        tribe.Clippers.Clear();
+        tribe.Cookers.Clear();
         tribe.Butchers.Clear();
         tribe.FoodStock = 0;
         if (tribe.Nest is not { } nest || !Exists(nest.EntityId))
@@ -281,7 +274,7 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
         var here = _transform.ToMapCoordinates(nest);
         tribe.Fires.AddRange(FiresNear(here, tribe.NestTiles));
 
-        foreach (var plot in _lookup.GetEntitiesInRange<PlantTrayComponent>(here, tribe.NestTiles))
+        foreach (var plot in _lookup.GetEntitiesInRange<CFSoilComponent>(here, tribe.NestTiles))
         {
             tribe.Plots.Add(plot);
         }
@@ -296,17 +289,24 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
             tribe.FoodStock += LookInto(tribe, store).Food;
         }
 
+        // The community chest: the store nearest the fire.
+        tribe.Chest = null;
+        var chestDistance = float.MaxValue;
+        foreach (var store in tribe.Stores)
+        {
+            var distance = (_transform.GetMapCoordinates(store).Position - here.Position).Length();
+            if (distance >= chestDistance)
+                continue;
+
+            chestDistance = distance;
+            tribe.Chest = store;
+        }
+
         // Its tools, lying about the nest. One in somebody's hand is theirs for now.
         foreach (var mortar in _lookup.GetEntitiesInRange<CFMortarComponent>(here, tribe.NestTiles))
         {
             if (!_containers.IsEntityInContainer(mortar))
                 tribe.Mortars.Add(mortar);
-        }
-
-        foreach (var clippers in _lookup.GetEntitiesInRange<BotanySampleTakerComponent>(here, tribe.NestTiles))
-        {
-            if (!_containers.IsEntityInContainer(clippers))
-                tribe.Clippers.Add(clippers);
         }
 
         foreach (var knife in _lookup.GetEntitiesInRange<CFHarvestToolComponent>(here, tribe.NestTiles))
@@ -319,6 +319,12 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
         {
             if (HasComp<ItemComponent>(tool) && !_containers.IsEntityInContainer(tool) && _tools.HasQuality(tool, Slicing.Id, tool.Comp))
                 tribe.Knives.Add(tool);
+        }
+
+        foreach (var cooker in _lookup.GetEntitiesInRange<CFFoodCookerComponent>(here, tribe.NestTiles))
+        {
+            if (!_containers.IsEntityInContainer(cooker))
+                tribe.Cookers.Add(cooker);
         }
 
         foreach (var water in _lookup.GetEntitiesInRange<DrainableSolutionComponent>(here, tribe.NestTiles))
@@ -336,6 +342,10 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
 
         if (tribe.Leader is not { } leader || !members.Contains(leader))
             ElectLeader(ent);
+
+        UpkeepJobs(ent, members);
+        UpkeepOrders(ent);
+        UpkeepGrowth(ent, members);
 
         foreach (var member in members)
         {
@@ -369,6 +379,12 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
         foreach (var stranger in gone)
         {
             tribe.Strangers.Remove(stranger);
+        }
+
+        foreach (var member in members)
+        {
+            if (TryComp(member, out CFGOAPSocialComponent? social))
+                social.Attackers.RemoveWhere(attacker => gone.Contains(attacker) || TerminatingOrDeleted(attacker) || !_mobState.IsAlive(attacker));
         }
 
         _advisor.AskSomeone(ent, members);
@@ -445,6 +461,9 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
     /// <summary>Food that can be eaten as it is, by anyone with an ordinary stomach.</summary>
     public bool IsEdible(EntityUid uid)
     {
+        if (TryComp(uid, out CFFoodHolderComponent? holder))
+            return IsDish(uid, holder);
+
         return HasComp<ItemComponent>(uid)
                && TryComp(uid, out EdibleComponent? edible)
                && !edible.RequiresSpecialDigestion
@@ -454,6 +473,10 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
     /// <summary>Whether this creature can digest this food. Stock wheat wants a cow.</summary>
     public bool CanEat(EntityUid eater, EntityUid food)
     {
+        // A served soup is a drink to stock, but a meal to the tribe.
+        if (TryComp(food, out CFFoodHolderComponent? holder))
+            return IsDish(food, holder);
+
         return TryComp(food, out EdibleComponent? edible)
                && _ingestion.GetEdibleType((food, edible)) == IngestionSystem.Food
                && _body.TryGetOrgansWithComponent<StomachComponent>(eater, out var stomachs)
@@ -492,12 +515,16 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
         return CFFoodStage.Ready;
     }
 
-    /// <summary>A coin, a potion, or anything else the tribe keeps in its stores because it is worth something.</summary>
+    /// <summary>A coin, a potion, a seed, or anything else the tribe keeps in its stores because it is worth something.</summary>
     public bool IsValuable(EntityUid uid)
     {
         return HasComp<ItemComponent>(uid)
                && !IsFood(uid)
                && (HasComp<CFCoinComponent>(uid)
+                   || HasComp<CFSeedComponent>(uid)
+                   || IsPlank(uid)
+                   || IsDirt(uid)
+                   || IsDishware(uid)
                    || HasComp<CFAlchemicalItemComponent>(uid)
                    || TryComp(uid, out CFItemPriceComponent? price) && price.FullResale);
     }
@@ -537,6 +564,14 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
     public bool TryFindStore(CFGOAPTribeComponent tribe, EntityUid item, MapCoordinates here, out EntityUid store, EntityUid? member = null)
     {
         store = default;
+
+        // Food, seeds, dirt and the rest go to the community chest while it has room: growth counts only that one.
+        if (tribe.Chest is { } chest && !TerminatingOrDeleted(chest) && _storage.CanInsert(chest, item, out _))
+        {
+            store = chest;
+            return true;
+        }
+
         var nearest = float.MaxValue;
         foreach (var candidate in tribe.Stores)
         {
@@ -561,15 +596,36 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
         return true;
     }
 
-    /// <summary>The pack on a member's back, if it wears one that holds things.</summary>
+    /// <summary>The pack on a member's back, if it wears one that holds things. See <see cref="CFGOAPPackSystem"/>.</summary>
     public bool TryGetPack(EntityUid member, out EntityUid pack)
     {
         pack = default;
-        if (!_inventory.TryGetSlotEntity(member, "back", out var worn) || !HasComp<StorageComponent>(worn.Value))
+        if (!_pack.TryGetPack(member, out var worn))
             return false;
 
-        pack = worn.Value;
+        pack = worn;
         return true;
+    }
+
+    /// <summary>
+    /// Food in a member's pack, the first found. With <paramref name="readyOnly"/> only what can be eaten as it is.
+    /// </summary>
+    public bool TryPackedFood(EntityUid member, out EntityUid food, bool readyOnly = false)
+    {
+        food = default;
+        if (!_pack.TryGetPack(member, out var pack))
+            return false;
+
+        foreach (var item in pack.Comp.Container.ContainedEntities)
+        {
+            if (!IsFood(item) || readyOnly && !IsEdible(item))
+                continue;
+
+            food = item;
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -621,15 +677,26 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
 
     private void Count(CFStoreRecord record, EntityUid item, int by)
     {
+        CountKitchen(record, item, by);
+
         // A loaf or raw meat can be eaten as it is, so it is food, however much better it would be sliced or cooked.
         var stage = Stage(item);
+        if (stage != CFFoodStage.None && stage != CFFoodStage.Ready)
+            record.Workable = Math.Max(0, record.Workable + by);
+
         if (IsEdible(item))
             record.Food = Math.Max(0, record.Food + by);
         else if (stage != CFFoodStage.None)
             record.Ingredients = Math.Max(0, record.Ingredients + by);
-        // Fuel first: planks and logs are trade goods with a full resale price, and must still count as firewood.
+        // Planks and logs are trade goods with a full resale price, and must still count as building wood and firewood.
+        else if (IsPlank(item))
+            record.Planks = Math.Max(0, record.Planks + by * StackCount(item));
+        else if (IsDirt(item))
+            record.Dirt = Math.Max(0, record.Dirt + by * StackCount(item));
         else if (IsFuel(item))
             record.Fuel = Math.Max(0, record.Fuel + by);
+        else if (HasComp<CFSeedComponent>(item))
+            record.Seeds = Math.Max(0, record.Seeds + by);
         else if (IsValuable(item))
             record.Valuables = Math.Max(0, record.Valuables + by);
     }
@@ -856,6 +923,7 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
                 Stance = wanted ? CFTribeStance.Hostile : CFTribeStance.Peace,
                 PeaceUntil = now + GameLookAgain,
                 Label = $"Beast_{++tribe.Comp.StrangersMet}",
+                Game = true,
             };
             tribe.Comp.Strangers[stranger] = game;
             if (wanted)
@@ -961,6 +1029,7 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
             || !TryGetTribe(ent, out var tribe))
             return;
 
+        ent.Comp.Attackers.Add(source);
         if (!tribe.Comp.Strangers.TryGetValue(source, out var record))
         {
             record = new CFTribeStranger();
