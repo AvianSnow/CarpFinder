@@ -231,6 +231,16 @@ public sealed partial class CFGOAPEncounterSystem : EntitySystem
         return _turf.IsTileBlocked(grid, tile, CollisionGroup.Impassable) ? centre : point;
     }
 
+    /// <summary>Takes a creature born or come into the group since it spawned, as one of its own.</summary>
+    public void Enlist(Entity<CFGOAPEncounterSpawnerComponent> ent, EntityUid mob)
+    {
+        if (!_prototypes.TryIndex<CFGOAPEncounterPrototype>(ent.Comp.Encounter, out var encounter))
+            return;
+
+        ent.Comp.Total++;
+        Enlist(ent, mob, encounter);
+    }
+
     /// <summary>
     /// Gives a creature the group's way of fighting, whatever it is. This is what lets any mob be chosen, a stock one
     /// included. Every CF monster already has a brain, and the encounter's personality, tactics and lists go onto it. A

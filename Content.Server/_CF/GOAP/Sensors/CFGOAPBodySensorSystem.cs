@@ -1,7 +1,6 @@
 using Content.Server.CF.GOAP.Steering;
 using Content.Shared.Atmos.Components;
 using Content.Shared.CF.Actions;
-using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.GOAP;
 using Robust.Shared.Timing;
@@ -13,7 +12,6 @@ public sealed partial class CFGOAPBodySensorSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private CFActionPoolSystem _actions = default!;
-    [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFGOAPSystem _goap = default!;
     [Dependency] private CFGOAPSteeringSystem _steering = default!;
 
@@ -25,10 +23,6 @@ public sealed partial class CFGOAPBodySensorSystem : EntitySystem
             args.Facts |= CFGOAPFact.ActionsLeft;
         if (_goap.Health(uid) < args.Profile.HurtHealth)
             args.Facts |= CFGOAPFact.Hurt;
-        if (_conditions.IsProne(uid))
-            args.Facts |= CFGOAPFact.Prone;
-        if (_conditions.Frightened(uid) > 0)
-            args.Facts |= CFGOAPFact.Frightened;
         if (TryComp(uid, out CFStealthComponent? stealth) && stealth.Active)
             args.Facts |= CFGOAPFact.Hiding;
         if (_timing.CurTime < args.Creature.Comp.CorneredUntil)

@@ -147,14 +147,14 @@
 - type: cfGoapGoal
   id: Withdraw
   combat: true
-  wants: [ Safe ]
+  purpose: Safe
   priority: 7
 
 # Pack goals and actions.
 
 - type: cfGoapGoal
   id: RunAway
-  wants: [ Safe ]
+  purpose: Safe
   priority: 20
   onlyWhen: [ Routed, TargetVisible ]
 
@@ -167,7 +167,7 @@
 
 - type: cfGoapGoal
   id: StayHidden
-  wants: [ Waited ]
+  purpose: Waited
   priority: 18
   onlyWhen: [ Routed, Hiding ]
   notWhen: [ TargetVisible ]
@@ -178,7 +178,7 @@
 - type: cfGoapGoal
   id: KeepDistance
   combat: true
-  wants: [ Safe ]
+  purpose: Safe
   priority: 6.4
   onlyWhen: [ TooClose ]
   notWhen: [ Cornered ]
@@ -186,14 +186,14 @@
 - type: cfGoapGoal
   id: DrawSidearm
   combat: true
-  wants: [ SidearmDrawn ]
+  purpose: SidearmDrawn
   priority: 6.5
   onlyWhen: [ ShouldDraw ]
 
 - type: cfGoapGoal
   id: LayTrap
   combat: true
-  wants: [ TrapLaid ]
+  purpose: TrapLaid
   priority: 5.5
   onlyWhen: [ CanLayTrap ]
   notWhen: [ Parleying ]
@@ -202,13 +202,13 @@
   id: ConstructTrap
   step: LayTrap
   needs: [ CanLayTrap ]
-  gives: [ TrapLaid ]
+  purpose: TrapLaid
 
 - type: cfGoapAction
   id: DrawSidearm
   step: DrawSidearm
   needs: [ ShouldDraw ]
-  gives: [ SidearmDrawn ]
+  purpose: SidearmDrawn
 
 - type: cfGoapAction
   id: TakeFlank
@@ -225,7 +225,7 @@
   step: Strike
   valuedBy: Strike
   needs: [ TargetVisible, AtFlank, HasWeapon ]
-  gives: [ TargetHurt ]
+  purpose: TargetHurt
   cost: 0.4
 
 # The same from the flank for a creature that fights in turns (turnChaining on its tactics). Worth nothing without.
@@ -234,7 +234,7 @@
   step: Turn
   valuedBy: Turn
   needs: [ TargetVisible, AtFlank, HasWeapon ]
-  gives: [ TargetHurt ]
+  purpose: TargetHurt
   cost: 0.4
 
 - type: cfGoapAction
@@ -247,7 +247,7 @@
 - type: cfGoapAction
   id: WaitHidden
   step: Wait
-  gives: [ Waited ]
+  purpose: Waited
 
 # Six shamblers. Mindless, so nobody runs and nobody flanks: they come straight on and grab.
 - type: encounter

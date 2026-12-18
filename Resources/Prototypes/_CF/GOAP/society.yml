@@ -8,7 +8,7 @@
 # The tribe is talking to the stranger in front of it. Above KillTarget, which does not count while this holds.
 - type: cfGoapGoal
   id: Parley
-  wants: [ Socialized ]
+  purpose: Socialized
   priority: 5.5
   onlyWhen: [ TargetVisible, Parleying ]
 
@@ -28,7 +28,7 @@
 
 - type: cfGoapGoal
   id: ShareFood
-  wants: [ Shared ]
+  purpose: Shared
   priority: 2.2
   onlyWhen: [ MateHungry ]
   notWhen: [ TargetVisible ]
@@ -36,7 +36,7 @@
 # Food it holds or sees goes home into a store, for the others to eat from. A hungry member eats first.
 - type: cfGoapGoal
   id: StockFood
-  wants: [ FoodStored ]
+  purpose: FoodStored
   priority: 2
   notWhen: [ TargetVisible, Hungry ]
 
@@ -44,7 +44,7 @@
 # before dry soil is watered, and looking at a plot nobody has checked comes last.
 - type: cfGoapGoal
   id: TendCrops
-  wants: [ CropsTended ]
+  purpose: CropsTended
   priority: 1.9
   notWhen: [ TargetVisible ]
 
@@ -59,7 +59,7 @@
 
 - type: cfGoapGoal
   id: Socialize
-  wants: [ Socialized ]
+  purpose: Socialized
   calm: true
   priority: 1.7
   onlyWhen: [ WantsChat ]
@@ -71,7 +71,7 @@
   id: Parley
   step: Parley
   needs: [ TargetVisible, Parleying ]
-  gives: [ Socialized ]
+  purpose: Socialized
 
 - type: cfGoapAction
   id: Drink
@@ -122,46 +122,87 @@
   step: StoreFood
   needs: [ HasFood ]
   needsNot: [ FoodRaw ]
-  gives: [ FoodStored ]
+  purpose: FoodStored
+
+# What a farmer or a gatherer brought goes in the store as it is. The cook works on it.
+- type: cfGoapAction
+  id: DeliverFood
+  step: StoreFood
+  raw: true
+  needs: [ HasFood ]
+  purpose: FoodStored
+
+# A farmer or a gatherer that holds food while more lies about puts it in its pack and goes on picking, which counts
+# as storing it for now. Cheaper than walking it home (DeliverFood), so the pack fills first.
+- type: cfGoapAction
+  id: StowFood
+  step: Stow
+  food: true
+  needs: [ HasFood, CanStowFood ]
+  removes: [ HasFood ]
+  purpose: FoodStored
+  cost: 0.5
+
+# Nothing left to pick up, or the pack is full: it carries the pack's food to a store with room and empties it there.
+# DeliverFood empties the pack at the store too, so the last piece picked up takes the rest home with it.
+- type: cfGoapAction
+  id: UnloadPack
+  step: StoreFood
+  fromPack: true
+  needs: [ PackLoaded ]
+  purpose: FoodStored
+
+# The cook takes out something it can work on. It does not promise the food is raw: the planner works back from the
+# goal, and StoreFood wants food that is not, so it would never take this. Once held, the food is seen to be raw and
+# the next plan works it with PrepareFood, as after PickUpFood.
+- type: cfGoapAction
+  id: TakeIngredient
+  step: TakeFood
+  fromStore: true
+  ingredients: true
+  needs: [ StoredFood ]
+  needsNot: [ Hungry ]
+  gives: [ HasFood ]
+  cost: 2
+
+# A guard with nothing to fight walks the nest's edge where another would wander.
+- type: cfGoapAction
+  id: Patrol
+  step: Patrol
+  purpose: Idled
+  cost: 0.5
 
 - type: cfGoapAction
   id: GiveFood
   step: GiveFood
   needs: [ HasFood, MateHungry ]
-  gives: [ Shared ]
+  purpose: Shared
 
 - type: cfGoapAction
   id: Harvest
   step: Harvest
   needs: [ CropReady ]
-  gives: [ CropsTended ]
+  purpose: CropsTended
 
 - type: cfGoapAction
   id: WaterSoil
   step: WaterSoil
   needs: [ SoilDry ]
-  gives: [ CropsTended ]
+  purpose: CropsTended
   cost: 1.5
 
 - type: cfGoapAction
   id: PlantSeed
   step: PlantSeed
   needs: [ CanPlant ]
-  gives: [ CropsTended ]
+  purpose: CropsTended
   cost: 2
-
-- type: cfGoapAction
-  id: FeedSoil
-  step: FeedSoil
-  needs: [ SoilPoor ]
-  gives: [ CropsTended ]
-  cost: 2.5
 
 - type: cfGoapAction
   id: InspectSoil
   step: InspectSoil
   needs: [ SoilUnchecked ]
-  gives: [ CropsTended ]
+  purpose: CropsTended
   cost: 3
 
 - type: cfGoapAction
@@ -169,7 +210,7 @@
   step: Chat
   needs: [ WantsChat ]
   needsNot: [ Parleying, TargetVisible ]
-  gives: [ Socialized ]
+  purpose: Socialized
 
 # A kobold tribe: a trapper, who leads as the most skilled, and five warriors. They live round the nearest fire to
 # the spawner. Strangers are asked for food before they are fought, unless they walk armed into the nest of a tribe
@@ -191,14 +232,46 @@
   - StrikeFlanked
   - FightTurnFlanked
   # Laid down beside them: a mortar for wheat, a bucket for the well, a knife for a loaf, a survival knife for what
-  # they hunt, clippers for seeds, and planks for the fire.
+  # they hunt, seeds for the seedbeds, and planks for the fire.
   supplies:
   - CFMortarAndPestle
   - CFBucket
   - KitchenKnife
   - CFSurvivalKnife
-  - HydroponicsToolClippers
+  - CFSeedCabbage
+  - CFSeedCabbage
+  - CFSeedWheat
+  - CFSeedWheat
+  - CFSeedPumpkin
+  - CFSeedTomato
   - CFWoodenPlanks10
+  - CFWoodenPlanks10
+  - CFDirtBlock1
+  - CFDirtBlock1
+  - CFDirtBlock1
+  - CFDirtBlock1
+  - CFWoodLog
+  - CFWoodLog
+  - CFWoodLog
+  - CFWoodLog
+  - CFWoodLog
+  - CFWoodLog
+  - CFHatchet
+  - CFCookingPot
+  - CFFryingPan
+  - CFPlatePie
+  - CFBowlWooden
+  - CFBowlWooden
+  - CFBowlWooden
+  - CFBowlWooden
+  - CFBowlWooden
+  - CFBowlWooden
+  - CFPlateWooden
+  - CFPlateWooden
+  - CFPlateWooden
+  - CFPlateWooden
+  - CFPlateWooden
+  - CFPlateWooden
 
 # A spawner already set to the tribe. It spawns as the map starts, because a tribe lives whether or not anyone watches.
 - type: entity

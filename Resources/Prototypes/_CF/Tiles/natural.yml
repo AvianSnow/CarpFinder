@@ -5,7 +5,7 @@
 - type: tile
   editorHidden: false
   id: CFFloorMarbleCave
-  name: marble-cave
+  name: cf-tiles-marble-cave
   sprite: /Textures/_CF/Tiles/marble_cave.png
   variants: 14
   placementVariants:

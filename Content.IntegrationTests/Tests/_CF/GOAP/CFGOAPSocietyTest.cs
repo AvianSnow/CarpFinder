@@ -20,6 +20,7 @@ using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
@@ -319,42 +320,290 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         await Load();
         EntityUid fire = default;
         EntityUid planks = default;
+        EntityUid log = default;
         await Server.WaitPost(() =>
         {
             fire = SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(4, 1));
-            planks = SEntMan.SpawnAttachedTo("CFWoodenPlanks10", _map.Local(2, 0));
+            log = SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(2, 0));
+            planks = SEntMan.SpawnAttachedTo("CFWoodenPlanks10", _map.Local(3, 0));
+            Store("CFFoodDoughMedium");
             Tribe(out var tribe, bare: true);
             Assert.That(tribe.Comp.Fires, Does.Contain(fire), "An unlit bonfire is still the tribe's fire.");
         });
 
         var fireplaces = SEntMan.System<CFFireplaceSystem>();
         var lit = await Until(30, () => fireplaces.IsBurning(fire));
-        Assert.That(lit, "A kobold should carry a plank to the dead fire and light it.");
+        Assert.That(lit, "With dough to bake, a kobold should carry the log to the dead fire and light it.");
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.GetComponent<StackComponent>(planks).Count, Is.EqualTo(9), "One plank went in. The rest stays for later.");
+            Assert.That(SEntMan.Deleted(log) || SEntMan.GetComponent<TransformComponent>(log).ParentUid == fire, "The log went in.");
+            Assert.That(SEntMan.GetComponent<StackComponent>(planks).Count, Is.EqualTo(10), "Planks are for building, never burnt.");
         });
     }
 
     [Test]
-    public async Task AshFromTheFireFeedsPoorSoil()
+    public async Task NothingToCookLeavesTheFireAlone()
     {
         await Load();
-        EntityUid plot = default;
+        EntityUid fire = default;
         await Server.WaitPost(() =>
         {
-            plot = SEntMan.SpawnAttachedTo("FungalSoil", _map.Local(6, 0));
-            SEntMan.System<PlantTraySystem>().AdjustNutrient(plot, -1000f);
-            SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(4, 1));
-            SEntMan.SpawnAttachedTo("CFWoodenPlanks10", _map.Local(2, 0));
+            fire = SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(4, 1));
+            SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(2, 0));
             Tribe(out _, bare: true);
         });
 
-        var ash = await Until(60, () => Exists("CFAsh1"));
-        Assert.That(ash, "A plank burnt in the fire should leave ash beside it.");
+        var lit = await Until(15, () => SEntMan.System<CFFireplaceSystem>().IsBurning(fire));
+        Assert.That(lit, Is.False, "With nothing to cook, the cook does not burn the wood.");
+    }
 
-        var fed = await Until(60, () => SEntMan.GetComponent<PlantTrayComponent>(plot).NutritionLevel > 0f);
-        Assert.That(fed, "The poor plot should be fed with that ash.");
+    /// <summary>Puts a new thing of this prototype in a crate at the nest's edge, spawning the crate the first time.</summary>
+    private EntityUid Store(string prototype)
+    {
+        EntityUid crate = default;
+        var found = false;
+        foreach (var near in SEntMan.System<EntityLookupSystem>().GetEntitiesInRange(SEntMan.System<SharedTransformSystem>().ToMapCoordinates(_map.Local(5, 1)), 0.3f))
+        {
+            if (SEntMan.GetComponent<MetaDataComponent>(near).EntityPrototype?.ID != "CFSmallWoodenCrate")
+                continue;
+
+            crate = near;
+            found = true;
+        }
+
+        if (!found)
+            crate = SEntMan.SpawnAttachedTo("CFSmallWoodenCrate", _map.Local(5, 1));
+
+        var item = SEntMan.SpawnAttachedTo(prototype, _map.Local(5, 1));
+        SEntMan.System<Content.Shared.Storage.EntitySystems.SharedStorageSystem>().Insert(crate, item, out _);
+        return crate;
+    }
+
+    private string Name(EntityUid? uid)
+    {
+        return uid is { } some && SEntMan.EntityExists(some) ? SEntMan.GetComponent<MetaDataComponent>(some).EntityPrototype?.ID ?? "?" : "none";
+    }
+
+    private int Seedbeds()
+    {
+        var count = 0;
+        var query = SEntMan.AllEntityQueryEnumerator<Content.Shared.CF.Farming.CFSoilComponent>();
+        while (query.MoveNext(out _, out _))
+            count++;
+
+        return count;
+    }
+
+    [Test]
+    public async Task AFarmerWithNowhereToSowGetsASeedbedBuilt()
+    {
+        await Load();
+        Entity<CFGOAPTribeComponent> tribe = default;
+        await Server.WaitPost(() =>
+        {
+            SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(4, 1));
+            Store("CFSeedCabbage");
+            Store("CFWoodenPlanks10");
+            SEntMan.SpawnAttachedTo("CFDirtBlock1", _map.Local(1, 0));
+            Tribe(out tribe, bare: true);
+            Assert.That(Seedbeds(), Is.Zero);
+        });
+
+        var asked = await Until(30, () => tribe.Comp.Orders.Count > 0);
+        Assert.That(asked, "With a seed and no seedbed, the farmer should ask for farmland.");
+
+        var built = await Until(120, () => Seedbeds() > 0);
+        var state = "";
+        await Server.WaitPost(() =>
+        {
+            foreach (var order in tribe.Comp.Orders)
+                state += $"order {order.Kind} {order.State} worker {order.Worker}; ";
+            foreach (var (store, record) in tribe.Comp.Stock)
+                state += $"store {store} planks {record.Planks} dirt {record.Dirt} seeds {record.Seeds}; ";
+            var kobold = tribe.Comp.Leader!.Value;
+            var social = SEntMan.GetComponent<CFGOAPSocialComponent>(kobold);
+            state += $"chore {social.Chore} target {social.WalkTarget} materials {social.HasBedMaterials} goal {SEntMan.GetComponent<CFGOAPComponent>(kobold).Goal}";
+            foreach (var held in SEntMan.System<SharedHandsSystem>().EnumerateHeld(kobold))
+                state += $" holds {SEntMan.GetComponent<MetaDataComponent>(held).EntityPrototype?.ID}";
+        });
+        Assert.That(built, $"The dirt should be fetched to the chest, and a seedbed built from it and two planks. {state}");
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(tribe.Comp.Orders.Exists(order => order.Kind is CFWorkOrderKind.FetchDirt or CFWorkOrderKind.BuildSeedbed), Is.False,
+                "Once built, nothing for the farmland is left on order. Wood for the empty fire may be.");
+        });
+    }
+
+    [Test]
+    public async Task TheCookMakesASaladInThePanAndServesItOntoAPlate()
+    {
+        await Load();
+        EntityUid crate = default;
+        EntityUid cook = default;
+        Entity<CFGOAPTribeComponent> made = default;
+        await Server.WaitPost(() =>
+        {
+            SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(4, 1));
+            SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(2, 0));
+            SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(2, 0));
+            SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(2, 0));
+            SEntMan.SpawnAttachedTo("CFFryingPan", _map.Local(3, 0));
+            crate = Store("CFFoodCabbage");
+            Store("CFPlateWooden");
+            cook = Tribe(out made, bare: true);
+            var tribe = made;
+            Assert.That(tribe.Comp.Cookers, Has.Count.EqualTo(1), "The pan by the fire is the tribe's.");
+        });
+
+        var tribes = SEntMan.System<CFGOAPTribeSystem>();
+        var served = await Until(150, () =>
+        {
+            foreach (var item in SEntMan.GetComponent<StorageComponent>(crate).Container.ContainedEntities)
+            {
+                if (tribes.IsDish(item))
+                    return true;
+            }
+
+            return false;
+        });
+        var state = "";
+        await Server.WaitPost(() =>
+        {
+            var tribe = made.Comp;
+            var kobold = cook;
+            var social = SEntMan.GetComponent<CFGOAPSocialComponent>(kobold);
+            state += $"chore {social.Chore} errand {Name(social.Errand)} tool {Name(social.Tool)} cooker {Name(social.Cooker)} dish {social.Dish} goal {SEntMan.GetComponent<CFGOAPComponent>(kobold).Goal}";
+            foreach (var cooker in tribe.Cookers)
+            {
+                var holder = SEntMan.GetComponent<Content.Shared.CF.Cooking.CFFoodHolderComponent>(cooker);
+                state += $"; pan food {holder.FoodData?.CurrentRecipe} on fire {tribes.IsOnFire(tribe, cooker)}";
+                foreach (var inside in SEntMan.System<SharedContainerSystem>().GetContainer(cooker, "storagebase").ContainedEntities)
+                    state += $" holds {Name(inside)}";
+            }
+            foreach (var item in SEntMan.GetComponent<StorageComponent>(crate).Container.ContainedEntities)
+                state += $"; crate {Name(item)}";
+            foreach (var held in SEntMan.System<SharedHandsSystem>().EnumerateHeld(kobold))
+                state += $"; hand {Name(held)}";
+            foreach (var fire in tribe.Fires)
+                state += $"; fire burning {SEntMan.System<CFFireplaceSystem>().IsBurning(fire)}";
+        });
+        Assert.That(served, $"The cook should light the fire, put the cabbage in the pan, cook it, and serve it onto the plate in the crate. {state}");
+    }
+
+    [Test]
+    public async Task TenMealsInTheChestHatchAKoboldThatIsGivenAJob()
+    {
+        await Load();
+        Entity<CFGOAPTribeComponent> tribe = default;
+        EntityUid crate = default;
+        await Server.WaitPost(() =>
+        {
+            SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(4, 1));
+            for (var i = 0; i < 11; i++)
+            {
+                crate = Store("CFFoodBreadSlice");
+            }
+
+            Store("CFFoodCabbage");
+            Tribe(out tribe, bare: true);
+            Assert.That(tribe.Comp.Chest, Is.EqualTo(crate), "The only crate by the fire is the community chest.");
+            Assert.That(tribe.Comp.Stock[crate].Prepared, Is.EqualTo(11), "Bread counts as a meal. The raw cabbage does not.");
+        });
+
+        var tribes = SEntMan.System<CFGOAPTribeSystem>();
+        var born = await Until(10, () => tribes.Members(tribe).Count == 2);
+        Assert.That(born, "Ten meals in the chest should hatch a kobold.");
+        await Server.WaitAssertion(() =>
+        {
+            var members = tribes.Members(tribe);
+            var newborn = members.Find(member => SEntMan.GetComponent<MetaDataComponent>(member).EntityPrototype?.ID == "CFKoboldNewborn");
+            Assert.That(newborn, Is.Not.EqualTo(default(EntityUid)), "What hatches is a hatchling, not a warrior.");
+            Assert.That(SEntMan.HasComponent<Content.Shared.CF.Character.CFWorthNoXpComponent>(newborn), "A hatchling gives no XP.");
+            Assert.That(SEntMan.GetComponent<CFGOAPSocialComponent>(newborn).Job, Is.Not.EqualTo(CFTribeJob.None), "The leader gives it a job at once.");
+
+            var left = 0;
+            var cabbage = false;
+            foreach (var item in SEntMan.GetComponent<StorageComponent>(crate).Container.ContainedEntities)
+            {
+                if (SEntMan.Deleted(item) || SEntMan.IsQueuedForDeletion(item))
+                    continue;
+
+                var id = SEntMan.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID;
+                if (id == "CFFoodBreadSlice")
+                    left++;
+                cabbage |= id == "CFFoodCabbage";
+            }
+
+            Assert.That(left, Is.EqualTo(1), "Ten of the eleven meals were eaten up.");
+            Assert.That(cabbage, "The cabbage is no meal and stays.");
+        });
+
+        var again = await Until(5, () => tribes.Members(tribe).Count > 2);
+        Assert.That(again, Is.False, "One meal left is no second hatchling.");
+    }
+
+    [Test]
+    public async Task APanLeftLoadedIsSetOnTheFire()
+    {
+        await Load();
+        EntityUid pan = default;
+        Entity<CFGOAPTribeComponent> tribe = default;
+        await Server.WaitPost(() =>
+        {
+            SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(4, 1));
+            SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(2, 0));
+            SEntMan.SpawnAttachedTo("CFWoodLog", _map.Local(2, 0));
+            pan = SEntMan.SpawnAttachedTo("CFFryingPan", _map.Local(3, 0));
+            var cabbage = SEntMan.SpawnAttachedTo("CFFoodCabbage", _map.Local(3, 0));
+            var containers = SEntMan.System<SharedContainerSystem>();
+            Assert.That(containers.Insert(cabbage, containers.GetContainer(pan, "storagebase")));
+            Tribe(out tribe, bare: true);
+        });
+
+        var tribes = SEntMan.System<CFGOAPTribeSystem>();
+        var heated = await Until(40, () => tribes.IsOnFire(tribe.Comp, pan));
+        Assert.That(heated, "A pan somebody loaded and left is put on the fire as it is, not left standing for good.");
+    }
+
+    [Test]
+    public async Task AMemberChangingJobHandsItsOrdersBack()
+    {
+        await Load();
+        await Server.WaitAssertion(() =>
+        {
+            var kobold = Tribe(out var tribe, bare: true);
+            var tribes = SEntMan.System<CFGOAPTribeSystem>();
+            var social = SEntMan.GetComponent<CFGOAPSocialComponent>(kobold);
+            tribes.ApplyJob(tribe, kobold, CFTribeJob.Builder);
+            tribe.Comp.Orders.Add(new CFWorkOrder { Kind = CFWorkOrderKind.BuildSeedbed, State = CFWorkOrderState.Told, Worker = kobold });
+            social.HasBedMaterials = true;
+
+            tribes.ApplyJob(tribe, kobold, CFTribeJob.Farmer);
+            Assert.That(tribe.Comp.Orders[0].State, Is.EqualTo(CFWorkOrderState.Posted), "The order goes back to the leader.");
+            Assert.That(tribe.Comp.Orders[0].Worker, Is.Null);
+            Assert.That(social.HasBedMaterials, Is.False, "The planks and dirt it carried are put down, not lost.");
+        });
+    }
+
+    [Test]
+    public async Task ALowWoodPileSendsTheGathererToFellATree()
+    {
+        await Load();
+        EntityUid tree = default;
+        Entity<CFGOAPTribeComponent> tribe = default;
+        await Server.WaitPost(() =>
+        {
+            SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(4, 1));
+            SEntMan.SpawnAttachedTo("CFHatchet", _map.Local(1, 0));
+            tree = SEntMan.SpawnAttachedTo("CFFloraTreeGreen", _map.Local(7, 0));
+            Store("CFSeedCabbage");
+            Tribe(out tribe, bare: true);
+        });
+
+        var ordered = await Until(20, () => tribe.Comp.Orders.Exists(order => order.Kind == CFWorkOrderKind.FetchWood));
+        Assert.That(ordered, "A fire with no logs in store should have wood ordered.");
+        var felled = await Until(90, () => SEntMan.Deleted(tree));
+        Assert.That(felled, "The gatherer should take the hatchet and fell the tree.");
     }
 
     [Test]
@@ -497,12 +746,12 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         await Load();
         EntityUid kobold = default;
         EntityUid plot = default;
+        EntityUid crop = default;
         Entity<CFGOAPTribeComponent> tribe = default;
         await Server.WaitPost(() =>
         {
             SEntMan.SpawnAttachedTo("FloorWaterEntity", _map.Local(7, 1));
-            plot = SEntMan.SpawnAttachedTo("HydroponicsSoil", _map.Local(4, 0));
-            SEntMan.System<PlantTraySystem>().AdjustWater(plot, -1000f);
+            plot = DrySeedbed(_map.Local(4, 0), out crop);
             SEntMan.SpawnAttachedTo("CFBucket", _map.Local(2, 0));
             kobold = Tribe(out tribe, bare: true);
             Assert.That(tribe.Comp.Waters, Has.Count.EqualTo(1), "A pool of open water is the tribe's water, as a well is.");
@@ -517,8 +766,82 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         var drank = await Until(40, () => Satiation.GetValueOrNull((kobold, satiation), SatiationSystem.Thirst) > wet * 0.25f);
         Assert.That(drank, "A thirsty kobold should drink from the pool.");
 
-        var watered = await Until(90, () => SEntMan.GetComponent<PlantTrayComponent>(plot).WaterLevel > 0f);
-        Assert.That(watered, "And fill the bucket at the pool for the dry plot.");
+        var watered = await Until(90, () => Watered(crop));
+        Assert.That(watered, "And fill the bucket at the pool for the dry crop.");
+    }
+
+    /// <summary>A seedbed with a young cabbage in it that has no water, in it or waiting in its soil.</summary>
+    private EntityUid DrySeedbed(EntityCoordinates where, out EntityUid crop)
+    {
+        var bed = SEntMan.SpawnAttachedTo("CFSeedbed", where);
+        crop = SEntMan.SpawnAttachedTo("CFPlantCabbage", where);
+        var plant = SEntMan.GetComponent<Content.Shared.CF.Farming.CFPlantComponent>(crop);
+        plant.Resource = 0f;
+        plant.GrowthLevel = 0.2f;
+        var solutions = SEntMan.System<Content.Shared.Chemistry.EntitySystems.SharedSolutionContainerSystem>();
+        if (solutions.TryGetRefillableSolution(crop, out var soil, out _))
+            solutions.RemoveAllSolution(soil.Value);
+
+        return bed;
+    }
+
+    private bool Watered(EntityUid crop)
+    {
+        var solutions = SEntMan.System<Content.Shared.Chemistry.EntitySystems.SharedSolutionContainerSystem>();
+        return SEntMan.GetComponent<Content.Shared.CF.Farming.CFPlantComponent>(crop).Resource > 0f
+               || solutions.TryGetRefillableSolution(crop, out _, out var soil) && soil.Volume > 0;
+    }
+
+    private EntityUid? CropOn(EntityUid bed)
+    {
+        return SEntMan.System<CFGOAPSocietySensorSystem>().PlantOn(bed);
+    }
+
+    [Test]
+    public async Task ASeedFromTheChestIsPlantedInAnEmptySeedbed()
+    {
+        await Load();
+        EntityUid bed = default;
+        await Server.WaitPost(() =>
+        {
+            bed = SEntMan.SpawnAttachedTo("CFSeedbed", _map.Local(3, 0));
+            var crate = SEntMan.SpawnAttachedTo("CFSmallWoodenCrate", _map.Local(5, 1));
+            var seed = SEntMan.SpawnAttachedTo("CFSeedCabbage", _map.Local(5, 1));
+            SEntMan.System<Content.Shared.Storage.EntitySystems.SharedStorageSystem>().Insert(crate, seed, out _);
+            Tribe(out var tribe, bare: true);
+            Assert.That(tribe.Comp.Plots, Does.Contain(bed), "A built seedbed is the tribe's plot.");
+            Assert.That(tribe.Comp.Stock[crate].Seeds, Is.EqualTo(1), "The survey counts the seed in the crate.");
+        });
+
+        var planted = await Until(60, () => CropOn(bed) != null);
+        Assert.That(planted, "It should have looked at the empty bed, fetched the seed from the crate and planted it.");
+    }
+
+    [Test]
+    public async Task ARipeCropIsPickedAndTakenToTheChest()
+    {
+        await Load();
+        EntityUid crate = default;
+        await Server.WaitPost(() =>
+        {
+            SEntMan.SpawnAttachedTo("CFSeedbed", _map.Local(3, 0));
+            var crop = SEntMan.SpawnAttachedTo("CFPlantCabbage", _map.Local(3, 0));
+            SEntMan.GetComponent<Content.Shared.CF.Farming.CFPlantComponent>(crop).GrowthLevel = 1f;
+            crate = SEntMan.SpawnAttachedTo("CFSmallWoodenCrate", _map.Local(5, 1));
+            Tribe(out _, bare: true);
+        });
+
+        var stored = await Until(90, () =>
+        {
+            foreach (var item in SEntMan.GetComponent<Content.Shared.Storage.StorageComponent>(crate).Container.ContainedEntities)
+            {
+                if (SEntMan.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID == "CFFoodCabbage")
+                    return true;
+            }
+
+            return false;
+        });
+        Assert.That(stored, "It should have picked the ripe cabbage and carried a head of it to the crate.");
     }
 
     private bool Exists(string prototype)
@@ -538,11 +861,11 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
     {
         await Load();
         EntityUid plot = default;
+        EntityUid crop = default;
         Entity<CFGOAPTribeComponent> tribe = default;
         await Server.WaitPost(() =>
         {
-            plot = SEntMan.SpawnAttachedTo("HydroponicsSoil", _map.Local(4, 0));
-            SEntMan.System<PlantTraySystem>().AdjustWater(plot, -1000f);
+            plot = DrySeedbed(_map.Local(4, 0), out crop);
             SEntMan.SpawnAttachedTo("CFStoneWell", _map.Local(6, 1));
             SEntMan.SpawnAttachedTo("CFBucket", _map.Local(2, 0));
             Tribe(out tribe);
@@ -553,8 +876,8 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         var looked = await Until(30, () => tribe.Comp.Soil.ContainsKey(plot));
         Assert.That(looked, "Nobody had looked at the plot, so the kobold should have gone to.");
 
-        var watered = await Until(60, () => SEntMan.GetComponent<PlantTrayComponent>(plot).WaterLevel > 0f);
-        Assert.That(watered, "It saw the plot was dry, so it should have fetched the bucket, filled it at the well and poured it.");
+        var watered = await Until(60, () => Watered(crop));
+        Assert.That(watered, "It saw the crop was dry, so it should have fetched the bucket, filled it at the well and poured it.");
     }
 
     [Test]
@@ -598,7 +921,9 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
             {
                 var goap = SEntMan.GetComponent<CFGOAPComponent>(member);
                 Assert.That(goap.NeverSleeps, "A tribe lives on with nobody watching.");
-                Assert.That(goap.Goals, Does.Contain(new Robust.Shared.Prototypes.ProtoId<Content.Shared.CF.GOAP.CFGOAPGoalPrototype>("TendCrops")));
+                Assert.That(goap.Goals, Does.Contain(new Robust.Shared.Prototypes.ProtoId<Content.Shared.CF.GOAP.CFGOAPGoalPrototype>("Eat")));
+                var farms = goap.Goals.Contains(new Robust.Shared.Prototypes.ProtoId<Content.Shared.CF.GOAP.CFGOAPGoalPrototype>("TendCrops"));
+                Assert.That(farms, Is.EqualTo(SEntMan.GetComponent<CFGOAPSocialComponent>(member).Job == CFTribeJob.Farmer), "Only the farmer tends crops.");
                 Assert.That(goap.Actions, Does.Contain(new Robust.Shared.Prototypes.ProtoId<Content.Shared.CF.GOAP.CFGOAPActionPrototype>("Parley")));
                 Assert.That(names.Add(SEntMan.GetComponent<CFGOAPSocialComponent>(member).Name), "Every member has a name of its own.");
             }

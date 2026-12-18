@@ -223,7 +223,8 @@ public sealed partial class CFExperienceSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnCreatureDefeated(Entity<CFCombatantComponent> ent, ref CFCreatureDefeatedEvent args)
     {
-        AwardCreature(args.Killer, args.Level);
+        if (!HasComp<CFWorthNoXpComponent>(ent))
+            AwardCreature(args.Killer, args.Level);
 
         // Only one system may answer the event on the creature, so whatever else counts kills hears it from here.
         var slain = new CFCreatureSlainEvent(ent, args.Killer, args.Level);

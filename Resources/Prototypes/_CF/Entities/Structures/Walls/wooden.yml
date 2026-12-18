@@ -9,6 +9,7 @@
     - type: Sprite
       sprite: _CF/Structures/Walls/Wooden/frame.rsi
       state: frame
+      snapCardinals: false # frame.rsi has 4 directions: snapping them fails a Debug client's assert
     - type: Icon
       sprite: _CF/Structures/Walls/Wooden/frame.rsi
       state: frame

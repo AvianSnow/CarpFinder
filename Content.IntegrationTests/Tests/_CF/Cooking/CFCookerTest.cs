@@ -298,6 +298,29 @@ public sealed class CFCookerTest : GameTest
     }
 
     [Test]
+    public async Task DoughAndATomatoInAPanMakePizzaAndStockMeatAMeatPlate()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var containers = SEntMan.System<SharedContainerSystem>();
+            var cookers = SEntMan.System<CFCookerSystem>();
+
+            var pan = SEntMan.SpawnAttachedTo("CFFryingPan", _map.Local(0, 0));
+            var into = containers.GetContainer(pan, "storagebase");
+            Assert.That(containers.Insert(SEntMan.SpawnAttachedTo("CFFoodDoughMedium", _map.Local(0, 0)), into));
+            Assert.That(containers.Insert(SEntMan.SpawnAttachedTo("CFFoodTomatoes", _map.Local(0, 0)), into));
+            Assert.That(cookers.GetRecipe((pan, SEntMan.GetComponent<CFFoodCookerComponent>(pan)))?.ID, Is.EqualTo("Pizza"),
+                "Dough and a tomato in a pan are a pizza, not a plate of bread.");
+
+            var other = SEntMan.SpawnAttachedTo("CFFryingPan", _map.Local(1, 0));
+            Assert.That(containers.Insert(SEntMan.SpawnAttachedTo("FoodMeat", _map.Local(1, 0)), containers.GetContainer(other, "storagebase")));
+            Assert.That(cookers.GetRecipe((other, SEntMan.GetComponent<CFFoodCookerComponent>(other)))?.ID, Is.EqualTo("MeatPlate"),
+                "Stock meat counts as meat to the recipes.");
+        });
+    }
+
+    [Test]
     public async Task ABarrelBrewsBeerFromWheatAndWater()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

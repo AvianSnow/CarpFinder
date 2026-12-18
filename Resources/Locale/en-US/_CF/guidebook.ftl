@@ -117,6 +117,8 @@ cf-guide-tag-cfpotato = potato
 cf-guide-tag-cfpumpkin = pumpkin
 cf-guide-tag-cfsalad = salad
 cf-guide-tag-cfvegetable = vegetable
+cf-guide-tag-cftomato = tomato
+cf-guide-tag-meat = meat
 
 ## Rules
 

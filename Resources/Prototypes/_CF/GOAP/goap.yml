@@ -24,7 +24,7 @@
 # A Command spell's order. Never chosen from the lists: CFGOAPSystem plans it ahead of everything while the order lasts.
 - type: cfGoapGoal
   id: Obey
-  wants: [ Obeyed ]
+  purpose: Obeyed
   priority: 100
 
 # A raised shield stays up until it is lowered or breaks, so a creature raises it once, on seeing an enemy, and then
@@ -33,7 +33,7 @@
 - type: cfGoapGoal
   id: RaiseShield
   combat: true
-  wants: [ ShieldUp ]
+  purpose: ShieldUp
   priority: 5.8
   onlyWhen: [ ShieldReady, TargetVisible, ActionsLeft ]
 
@@ -50,7 +50,7 @@
 - type: cfGoapGoal
   id: KillTarget
   combat: true
-  wants: [ TargetHurt ]
+  purpose: TargetHurt
   priority: 5
   onlyWhen: [ TargetVisible ]
   notWhen: [ Parleying ]
@@ -60,7 +60,7 @@
 - type: cfGoapGoal
   id: AidAlly
   combat: true
-  wants: [ Aided ]
+  purpose: Aided
   priority: 5.5
   onlyWhen: [ AllyInNeed ]
 
@@ -73,7 +73,7 @@
 
 - type: cfGoapGoal
   id: StayAlive
-  wants: [ Safe ]
+  purpose: Safe
   priority: 6
   whenHurt: 6
   belowFleeHealth: true
@@ -91,17 +91,27 @@
   priority: 6
   notWhen: [ HasWeapon ]
 
+# Something worth keeping in its hands, out of a fight: into the pack it goes. Above going home and keeping to its
+# master, since it takes a moment, and under anything that matters.
+- type: cfGoapGoal
+  id: StowSpare
+  avoids: [ HoldsSpare ]
+  calm: true
+  priority: 1.65
+  onlyWhen: [ HoldsSpare ]
+  notWhen: [ TargetVisible ]
+
 - type: cfGoapGoal
   id: Regroup
   combat: true
-  wants: [ Regrouped ]
+  purpose: Regrouped
   priority: 2
   onlyWhen: [ AlliesNearby ]
   notWhen: [ TargetVisible ]
 
 - type: cfGoapGoal
   id: Idle
-  wants: [ Idled ]
+  purpose: Idled
   calm: true
   priority: 1
 
@@ -116,7 +126,7 @@
 # whose home for a companion is the same master, and Idle, so it never wanders off them.
 - type: cfGoapGoal
   id: StayWithMaster
-  wants: [ WithMaster ]
+  purpose: WithMaster
   calm: true
   priority: 1.6
   onlyWhen: [ HasMaster ]
@@ -125,7 +135,7 @@
 - type: cfGoapGoal
   id: Investigate
   combat: true
-  wants: [ Investigated ]
+  purpose: Investigated
   priority: 2.5
   onlyWhen: [ KnowsLkp ]
   notWhen: [ TargetVisible ]
@@ -137,7 +147,7 @@
   id: Breathe
   step: Breathe
   needs: [ TargetVisible, CanBreathe ]
-  gives: [ TargetHurt ]
+  purpose: TargetHurt
   cost: 0.3
 
 # A creature that keeps a lair stays put while its target is too far to go after, and lets it come, or lets its breath
@@ -146,7 +156,7 @@
   id: Await
   step: Wait
   needs: [ TargetVisible, Guarding ]
-  gives: [ TargetHurt ]
+  purpose: TargetHurt
   cost: 3
 
 - type: cfGoapAction
@@ -154,7 +164,7 @@
   step: Strike
   valuedBy: Strike
   needs: [ TargetVisible, TargetInReach, HasWeapon ]
-  gives: [ TargetHurt ]
+  purpose: TargetHurt
 
 # A whole turn at once: it waits for a full pool, then spends it in a burst. Only for tactics with turnChaining, which
 # rules out Strike, HoldBack, Demoralize and Feint one at a time.
@@ -163,7 +173,7 @@
   step: Turn
   valuedBy: Turn
   needs: [ TargetVisible, TargetInReach, HasWeapon ]
-  gives: [ TargetHurt ]
+  purpose: TargetHurt
 
 # A turn of spells and shots from wherever it stands, for a caster or an archer that fights in turns. FightTurn is the
 # same once in reach.
@@ -173,7 +183,7 @@
   valuedBy: Turn
   fromRange: true
   needs: [ TargetVisible ]
-  gives: [ TargetHurt ]
+  purpose: TargetHurt
 
 # One burst of spells for its friends, and done.
 - type: cfGoapAction
@@ -182,7 +192,7 @@
   valuedBy: Turn
   aidOnly: true
   needs: [ AllyInNeed ]
-  gives: [ Aided ]
+  purpose: Aided
 
 # Under a Strike's cost of 1, so an archer keeps shooting even with an enemy beside it.
 - type: cfGoapAction
@@ -190,7 +200,7 @@
   step: Shoot
   valuedBy: Shoot
   needs: [ TargetVisible, HasShot ]
-  gives: [ TargetHurt ]
+  purpose: TargetHurt
   cost: 0.9
 
 # These compete with a Strike for the same goal, so a poor Strike loses to them. Each counts as doing something to the
@@ -201,7 +211,7 @@
   maneuver: Demoralize
   valuedBy: Demoralize
   needs: [ TargetVisible ]
-  gives: [ TargetHurt ]
+  purpose: TargetHurt
 
 - type: cfGoapAction
   id: Feint
@@ -209,14 +219,14 @@
   maneuver: Feint
   valuedBy: Feint
   needs: [ TargetVisible, TargetInReach ]
-  gives: [ TargetHurt ]
+  purpose: TargetHurt
 
 # Raises a held shield, for 1 action. Its goal is RaiseShield.
 - type: cfGoapAction
   id: RaiseShield
   step: RaiseShield
   needs: [ ShieldReady ]
-  gives: [ ShieldUp ]
+  purpose: ShieldUp
 
 # Lets the pool refill, which clears Multiple Attack Penalty. Dear, so anything useful comes first.
 - type: cfGoapAction
@@ -224,7 +234,7 @@
   step: Wait
   valuedBy: HoldBack
   needs: [ TargetVisible, TargetInReach ]
-  gives: [ TargetHurt ]
+  purpose: TargetHurt
   cost: 6
 
 - type: cfGoapAction
@@ -238,14 +248,14 @@
   id: Flee
   step: Flee
   needsNot: [ Cornered ]
-  gives: [ Safe ]
+  purpose: Safe
 
 # What is left when every way out leads past the threat.
 - type: cfGoapAction
   id: FightBack
   step: Strike
   needs: [ Cornered, TargetVisible, TargetInReach, HasWeapon ]
-  gives: [ Safe ]
+  purpose: Safe
 
 - type: cfGoapAction
   id: PickUpWeapon
@@ -269,6 +279,31 @@
   item: Heals
   needs: [ HasHealingItem ]
   removes: [ Hurt ]
+
+# The pack on its back (CFGOAPPackSystem). Taking something out is an Interact, 1 action, so it comes before walking to
+# one on the ground (PickUp, 2). A full hand is put away first, or let go of when the pack has no room.
+- type: cfGoapAction
+  id: RetrieveHealing
+  step: Retrieve
+  item: Heals
+  needs: [ HealingStowed ]
+  gives: [ HasHealingItem ]
+
+- type: cfGoapAction
+  id: RetrieveWeapon
+  step: Retrieve
+  item: Weapon
+  needs: [ WeaponStowed ]
+  gives: [ HasWeapon ]
+
+# Out of a fight, a coin, a potion it does not need now or treasure goes in the pack, so its hands are free. A healing
+# item is never spare while it is hurt, and a weapon or shield never, so this cannot fight RetrieveHealing or ArmSelf.
+- type: cfGoapAction
+  id: StowSpare
+  step: Stow
+  needs: [ HoldsSpare ]
+  removes: [ HoldsSpare ]
+  cost: 0.5
 
 - type: cfGoapAction
   id: FollowScent
@@ -300,7 +335,7 @@
   forgetsLkp: true
   needs: [ KnowsLkp ]
   needsNot: [ NoWay ]
-  gives: [ Investigated ]
+  purpose: Investigated
   cost: 2
 
 - type: cfGoapAction
@@ -318,23 +353,23 @@
 - type: cfGoapAction
   id: Obey
   step: Obey
-  gives: [ Obeyed ]
+  purpose: Obeyed
 
 - type: cfGoapAction
   id: Wander
   step: Wander
-  gives: [ Idled ]
+  purpose: Idled
 
 - type: cfGoapAction
   id: Regroup
   step: Regroup
-  gives: [ Regrouped ]
+  purpose: Regrouped
 
 - type: cfGoapAction
   id: Follow
   step: Follow
   needs: [ HasMaster ]
-  gives: [ WithMaster ]
+  purpose: WithMaster
 
 # Personalities. They only change numbers, and can be swapped on any brain.
 

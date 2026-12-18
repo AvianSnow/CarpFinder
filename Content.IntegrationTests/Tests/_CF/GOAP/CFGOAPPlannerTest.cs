@@ -17,10 +17,17 @@ public sealed class CFGOAPPlannerTest
         return CFGOAPConditions.From(facts, System.Array.Empty<CFGOAPFact>());
     }
 
-    private static CFGOAPOption Option(int index, CFGOAPConditions needs, CFGOAPConditions gives, float cost = 1f)
+    private static CFGOAPOption Option(
+        int index,
+        CFGOAPConditions needs,
+        CFGOAPConditions gives,
+        float cost = 1f,
+        CFGOAPPurpose purpose = CFGOAPPurpose.None)
     {
-        return new CFGOAPOption(index, needs, gives, cost);
+        return new CFGOAPOption(index, needs, gives, cost, purpose);
     }
+
+    private static readonly CFGOAPConditions Nothing = Has();
 
     private const int Strike = 0;
     private const int Close = 1;
@@ -30,7 +37,7 @@ public sealed class CFGOAPPlannerTest
 
     private static readonly List<CFGOAPOption> Options = new()
     {
-        Option(Strike, Has(CFGOAPFact.HasWeapon, CFGOAPFact.TargetVisible, CFGOAPFact.TargetInReach), Has(CFGOAPFact.TargetHurt)),
+        Option(Strike, Has(CFGOAPFact.HasWeapon, CFGOAPFact.TargetVisible, CFGOAPFact.TargetInReach), Nothing, purpose: CFGOAPPurpose.TargetHurt),
         Option(Close, Has(CFGOAPFact.TargetVisible), Has(CFGOAPFact.TargetInReach)),
         Option(Arm, Has(CFGOAPFact.WeaponNearby), Has(CFGOAPFact.HasWeapon), 2f),
         Option(Scent, Has(CFGOAPFact.ScentNearby), Has(CFGOAPFact.TargetVisible), 2f),
@@ -52,7 +59,7 @@ public sealed class CFGOAPPlannerTest
     public void AnUnarmedCreatureArmsItselfBeforeAttacking()
     {
         var world = World(CFGOAPFact.WeaponNearby, CFGOAPFact.TargetVisible);
-        var plan = CFGOAPPlanner.Plan(world, Has(CFGOAPFact.TargetHurt), Options);
+        var plan = CFGOAPPlanner.Plan(world, Nothing, Options, CFGOAPPurpose.TargetHurt);
 
         Assert.That(plan, Is.Not.Null);
         Assert.That(plan!.IndexOf(Arm), Is.LessThan(plan.IndexOf(Strike)));
@@ -90,26 +97,68 @@ public sealed class CFGOAPPlannerTest
         const int strike = 2;
         var options = new List<CFGOAPOption>
         {
-            Option(dear, Has(CFGOAPFact.TargetVisible), Has(CFGOAPFact.TargetHurt), 1.3f),
+            Option(dear, Has(CFGOAPFact.TargetVisible), Nothing, 1.3f, CFGOAPPurpose.TargetHurt),
             Option(flank, Has(CFGOAPFact.TargetVisible), Has(CFGOAPFact.AtFlank), 0.4f),
-            Option(strike, Has(CFGOAPFact.AtFlank), Has(CFGOAPFact.TargetHurt), 0.4f),
+            Option(strike, Has(CFGOAPFact.AtFlank), Nothing, 0.4f, CFGOAPPurpose.TargetHurt),
         };
 
-        var plan = CFGOAPPlanner.Plan(World(CFGOAPFact.TargetVisible), Has(CFGOAPFact.TargetHurt), options);
+        var plan = CFGOAPPlanner.Plan(World(CFGOAPFact.TargetVisible), Nothing, options, CFGOAPPurpose.TargetHurt);
         Assert.That(plan, Is.EqualTo(new[] { flank, strike }));
     }
 
     [Test]
     public void AGoalNothingCanReachHasNoPlan()
     {
-        Assert.That(CFGOAPPlanner.Plan(0, Has(CFGOAPFact.TargetHurt), Options), Is.Null);
+        Assert.That(CFGOAPPlanner.Plan(0, Nothing, Options, CFGOAPPurpose.TargetHurt), Is.Null);
     }
 
     [Test]
     public void AGoalAlreadyMetNeedsNoSteps()
     {
-        var plan = CFGOAPPlanner.Plan(World(CFGOAPFact.TargetHurt), Has(CFGOAPFact.TargetHurt), Options);
+        var plan = CFGOAPPlanner.Plan(World(CFGOAPFact.TargetVisible), Has(CFGOAPFact.TargetVisible), Options);
         Assert.That(plan, Is.Empty);
+    }
+
+    /// <summary>One bit stands for every purpose, so an action must only count for its own.</summary>
+    [Test]
+    public void AnActionOnlyServesItsOwnPurpose()
+    {
+        var options = new List<CFGOAPOption>
+        {
+            Option(0, Nothing, Nothing, purpose: CFGOAPPurpose.Idled),
+            Option(1, Nothing, Nothing, purpose: CFGOAPPurpose.Socialized),
+        };
+
+        Assert.That(CFGOAPPlanner.Plan(0, Nothing, options, CFGOAPPurpose.Socialized), Is.EqualTo(new[] { 1 }));
+        Assert.That(CFGOAPPlanner.Plan(0, Nothing, options, CFGOAPPurpose.FoodStored), Is.Null);
+    }
+
+    /// <summary>A purpose is never met before something is done, even if the world held the bit.</summary>
+    [Test]
+    public void DoneIsNeverInTheWorld()
+    {
+        var options = new List<CFGOAPOption> { Option(0, Nothing, Nothing, purpose: CFGOAPPurpose.Idled) };
+        var plan = CFGOAPPlanner.Plan(World(CFGOAPFact.Done), Nothing, options, CFGOAPPurpose.Idled);
+        Assert.That(plan, Is.EqualTo(new[] { 0 }));
+    }
+
+    /// <summary>A potion in the pack is taken out and drunk, and taking it out beats walking to one on the ground.</summary>
+    [Test]
+    public void AStowedPotionIsTakenOutAndDrunk()
+    {
+        const int pickUp = 0;
+        const int retrieve = 1;
+        const int drink = 2;
+        var healed = CFGOAPConditions.From(System.Array.Empty<CFGOAPFact>(), new[] { CFGOAPFact.Hurt });
+        var options = new List<CFGOAPOption>
+        {
+            Option(pickUp, Has(CFGOAPFact.HealingNearby), Has(CFGOAPFact.HasHealingItem), 2f),
+            Option(retrieve, Has(CFGOAPFact.HealingStowed), Has(CFGOAPFact.HasHealingItem)),
+            Option(drink, Has(CFGOAPFact.HasHealingItem), healed),
+        };
+
+        var world = World(CFGOAPFact.Hurt, CFGOAPFact.HealingStowed, CFGOAPFact.HealingNearby);
+        Assert.That(CFGOAPPlanner.Plan(world, healed, options), Is.EqualTo(new[] { retrieve, drink }));
     }
 
     [Test]

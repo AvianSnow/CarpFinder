@@ -136,6 +136,7 @@
     - ArmSelf
     - HuntTarget
     - Investigate
+    - StowSpare
     - GoHome
     - Idle
     actions:
@@ -151,6 +152,9 @@
     - PickUpWeapon
     - PickUpHealing
     - DrinkHealing
+    - RetrieveWeapon
+    - RetrieveHealing
+    - StowSpare
     - FollowScent
     - GoToLkp
     - CheckNode

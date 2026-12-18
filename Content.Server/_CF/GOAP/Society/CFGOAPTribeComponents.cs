@@ -1,4 +1,7 @@
+using System.Numerics;
+using Content.Shared.CF.Cooking;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.CF.GOAP.Society;
 
@@ -34,27 +37,65 @@ public sealed class CFTribeStranger
 
     /// <summary>They drew blood, or let the tribe's patience run out. Nothing but a gift of food changes its mind now.</summary>
     public bool Settled;
+
+    /// <summary>An animal the tribe met as game: only whoever gathers hunts it, until it draws blood.</summary>
+    public bool Game;
 }
 
 /// <summary>One thing a tribe member remembers, and who told it, so news is not told back to its teller.</summary>
 public readonly record struct CFTribeMemory(string Text, EntityUid? From);
 
-/// <summary>What a tribe saw the last time one of its own looked at a plot. It knows nothing newer than this.</summary>
+public enum CFWorkOrderKind : byte
+{
+    /// <summary>Dirt blocks into the chest, for a seedbed. The gatherer's.</summary>
+    FetchDirt,
+
+    /// <summary>Logs into the chest, for the fire. The gatherer's.</summary>
+    FetchWood,
+
+    /// <summary>A new seedbed beside the others. The builder's.</summary>
+    BuildSeedbed,
+}
+
+public enum CFWorkOrderState : byte
+{
+    /// <summary>The leader knows of it and has told nobody yet.</summary>
+    Posted,
+
+    /// <summary>The leader told a member, who works on it.</summary>
+    Told,
+}
+
+/// <summary>
+/// Work one member asked the leader for, and the leader gives another. Kept on the tribe, not the leader, so it
+/// outlives a leader's death. It is finished by whoever does it telling the leader, or given up after a while.
+/// </summary>
+public sealed class CFWorkOrder
+{
+    public CFWorkOrderKind Kind;
+
+    public CFWorkOrderState State;
+
+    /// <summary>Who asked for it, or the leader for an order of its own.</summary>
+    public EntityUid? Asker;
+
+    /// <summary>Who was told to do it.</summary>
+    public EntityUid? Worker;
+
+    /// <summary>When it was asked for. An order not done within the tribe's <c>OrderTimeout</c> is given up.</summary>
+    public TimeSpan Since;
+}
+
+/// <summary>What a tribe saw the last time one of its own looked at a seedbed. It knows nothing newer than this.</summary>
 public sealed class CFSoilRecord
 {
-    /// <summary>From 0 to 1.</summary>
+    /// <summary>How much water the crop has, from 0 to 1. A bed with nothing growing counts as wet: there is nothing to water.</summary>
     public float Water;
-
-    /// <summary>From 0 to 1.</summary>
-    public float Nutrients;
 
     public bool Planted;
 
-    /// <summary>There is a crop to pick, or a dead plant to clear.</summary>
+    /// <summary>There is a crop to pick.</summary>
     public bool Ready;
-
-    /// <summary>A living plant grown enough for the clippers to take a seed from, and not sampled yet.</summary>
-    public bool Sampleable;
 
     public TimeSpan At;
 }
@@ -74,8 +115,35 @@ public sealed class CFStoreRecord
     /// <summary>Coins, potions and other things worth keeping.</summary>
     public int Valuables;
 
-    /// <summary>Planks, logs and coal for the fire.</summary>
+    /// <summary>Logs and coal for the fire. Planks are the builder's, and never burnt.</summary>
     public int Fuel;
+
+    /// <summary>Planks for building, counted plank by plank.</summary>
+    public int Planks;
+
+    /// <summary>Dirt blocks for building seedbeds, counted block by block.</summary>
+    public int Dirt;
+
+    /// <summary>Seeds for the farmer.</summary>
+    public int Seeds;
+
+    /// <summary>
+    /// Food that is not ready yet, whether or not it could be eaten as it is: raw meat, wheat, dough, a loaf to slice.
+    /// What a cook takes out to work on. Raw meat counts here and in <see cref="Food"/> both.
+    /// </summary>
+    public int Workable;
+
+    /// <summary>Meals a cook made: served dishes, pie pieces, bread, cooked meat. What a birth is paid in.</summary>
+    public int Prepared;
+
+    /// <summary>Empty plates, bowls and pie plates by the dish they take, for the cook to serve into.</summary>
+    public Dictionary<CFFoodType, int> Dishware = new();
+
+    /// <summary>Served dishes by kind, so the cook makes what the stores hold fewest of.</summary>
+    public Dictionary<CFFoodType, int> Dishes = new();
+
+    /// <summary>How many things carry each tag a recipe can ask for: what the cook can make from this store.</summary>
+    public Dictionary<string, int> Tags = new();
 
     /// <summary>When a member last looked inside, or the survey last counted it.</summary>
     public TimeSpan At;
@@ -108,8 +176,35 @@ public enum CFChoreKind : byte
 {
     None,
 
-    /// <summary>The fire is out or nearly through its fuel, or a poor plot wants ash: a piece of fuel goes in.</summary>
+    /// <summary>The fire is out or nearly through its fuel, and there is something to cook: a log goes in. The cook's.</summary>
     FeedFire,
+
+    /// <summary>A farmer walks to its leader to ask for farmland, or a worker to say its order is done.</summary>
+    Report,
+
+    /// <summary>The leader walks to a member to give it an order.</summary>
+    TellOrder,
+
+    /// <summary>A gatherer picks up a dirt block, or digs one out of an earth wall, for an order.</summary>
+    FetchDirt,
+
+    /// <summary>A gatherer picks up a log, or fells a tree with a hatchet, for an order.</summary>
+    FetchWood,
+
+    /// <summary>A builder takes planks and dirt out of a store, and builds a seedbed beside the others.</summary>
+    BuildSeedbed,
+
+    /// <summary>The cook puts one ingredient of the dish it means to make into a pot, pan or pie plate.</summary>
+    LoadCooker,
+
+    /// <summary>The cook brings water for a soup, in a bucket, and pours it into the pot.</summary>
+    FillCooker,
+
+    /// <summary>The cook sets a loaded cooker on the fire.</summary>
+    HeatCooker,
+
+    /// <summary>The cook takes a finished dish off the fire, and serves it onto plates or into bowls, or cuts a pie.</summary>
+    ServeDish,
 
     /// <summary>Rubbish near the nest: carried to the edge and thrown out.</summary>
     Rubbish,
@@ -152,13 +247,9 @@ public sealed partial class CFGOAPTribeComponent : Component
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public int LowStock = 4;
 
-    /// <summary>A plot drier than this share of full gets watered.</summary>
+    /// <summary>A crop with less water than this share of full gets watered.</summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public float DryBelow = 0.35f;
-
-    /// <summary>A plot with less than this share of its nutrients gets fertilizer.</summary>
-    [DataField, ViewVariables(VVAccess.ReadWrite)]
-    public float PoorBelow = 0.25f;
 
     /// <summary>With less than this left to burn, and nothing waiting in it, the fire is fed.</summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]
@@ -167,6 +258,76 @@ public sealed partial class CFGOAPTribeComponent : Component
     /// <summary>How long what was seen at a plot is trusted before someone looks again.</summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan InspectEvery = TimeSpan.FromSeconds(90);
+
+    /// <summary>How far out a guard walks its ring, as a share of <see cref="NestTiles"/>.</summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public float PatrolShare = 0.4f;
+
+    /// <summary>A member who is no guard fights a hostile this near itself or the community chest, in tiles.</summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public float AlarmTiles = 6f;
+
+    /// <summary>The most seedbeds the farmer asks for, per member.</summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public int BedsPerMember = 3;
+
+    /// <summary>With fewer logs than this in its stores, the leader sends a gatherer for wood.</summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public int LowLogs = 3;
+
+    /// <summary>A gatherer sent for wood brings back at least this many logs before it says it is done.</summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public int WoodWanted = 6;
+
+    /// <summary>An order nobody finished in this long is given up, aloud.</summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public TimeSpan OrderTimeout = TimeSpan.FromMinutes(3);
+
+    /// <summary>After an order of a kind is given up, it is not asked for again for this long.</summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public TimeSpan OrderRetry = TimeSpan.FromMinutes(5);
+
+    /// <summary>How long it takes to dig dirt out of an earth wall, or fell a tree, by hand.</summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public TimeSpan DigTime = TimeSpan.FromSeconds(4);
+
+    /// <summary>How long it takes the builder to build a seedbed.</summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public TimeSpan BuildTime = TimeSpan.FromSeconds(3);
+
+    /// <summary>What a builder builds when the farmer wants more farmland.</summary>
+    [DataField]
+    public EntProtoId Seedbed = "CFSeedbed";
+
+    /// <summary>When the community chest holds this many prepared meals, a kobold is born beside it.</summary>
+    [DataField]
+    public int GrowAt = 10;
+
+    /// <summary>How many prepared meals a birth eats up out of the chest.</summary>
+    [DataField]
+    public int GrowCost = 10;
+
+    /// <summary>No birth while the tribe has this many living members.</summary>
+    [DataField]
+    public int MaxMembers = 12;
+
+    /// <summary>The least time between two births.</summary>
+    [DataField]
+    public TimeSpan GrowEvery = TimeSpan.FromSeconds(60);
+
+    /// <summary>What is born.</summary>
+    [DataField]
+    public EntProtoId Newborn = "CFKoboldNewborn";
+
+    [ViewVariables]
+    public TimeSpan NextGrow;
+
+    /// <summary>The work asked for and not yet done.</summary>
+    [ViewVariables]
+    public List<CFWorkOrder> Orders = new();
+
+    /// <summary>When each kind of order may next be asked for, after one was given up.</summary>
+    public Dictionary<CFWorkOrderKind, TimeSpan> OrderRetryAt = new();
 
     /// <summary>How long the tribe demands food before it attacks.</summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]
@@ -198,6 +359,19 @@ public sealed partial class CFGOAPTribeComponent : Component
     [ViewVariables]
     public List<EntityUid> Stores = new();
 
+    /// <summary>The store nearest the nest: the community chest, where food goes. Null with no store.</summary>
+    [ViewVariables]
+    public EntityUid? Chest;
+
+    /// <summary>When the leader next tells a member its job.</summary>
+    public TimeSpan NextTell;
+
+    /// <summary>Who was alive and who led at the last upkeep, so brain lists are only rebuilt when that changes.</summary>
+    public HashSet<EntityUid> Listed = new();
+
+    public EntityUid? ListedLeader;
+
+    /// <summary>The seedbeds (<c>CFSoil</c>) round the nest.</summary>
     [ViewVariables]
     public List<EntityUid> Plots = new();
 
@@ -211,13 +385,13 @@ public sealed partial class CFGOAPTribeComponent : Component
     [ViewVariables]
     public List<EntityUid> Mortars = new();
 
+    /// <summary>Pots, pans and pie plates round the nest.</summary>
+    [ViewVariables]
+    public List<EntityUid> Cookers = new();
+
     /// <summary>Knives lying round the nest, for slicing a loaf.</summary>
     [ViewVariables]
     public List<EntityUid> Knives = new();
-
-    /// <summary>Clippers lying round the nest, for taking seeds from a grown plant.</summary>
-    [ViewVariables]
-    public List<EntityUid> Clippers = new();
 
     /// <summary>Survival knives lying round the nest, for butchering what the tribe hunts.</summary>
     [ViewVariables]
@@ -276,6 +450,14 @@ public sealed partial class CFGOAPSocialComponent : Component
     [ViewVariables(VVAccess.ReadWrite)]
     public string Role = string.Empty;
 
+    /// <summary>What it does for the tribe, since its leader told it. See <see cref="CFTribeJobs"/>.</summary>
+    [ViewVariables]
+    public CFTribeJob Job;
+
+    /// <summary>A job the leader means to give it, and gives it once it is in earshot.</summary>
+    [ViewVariables]
+    public CFTribeJob? Promised;
+
     /// <summary>The last few things it saw or was told, newest last.</summary>
     [ViewVariables]
     public List<CFTribeMemory> Memory = new();
@@ -324,6 +506,33 @@ public sealed partial class CFGOAPSocialComponent : Component
     public EntityUid? Preferred;
 
     public TimeSpan NextQuestion;
+
+    /// <summary>Who has hurt it. It fights them, whatever its job and wherever they are.</summary>
+    [ViewVariables]
+    public HashSet<EntityUid> Attackers = new();
+
+    /// <summary>The spot on the nest's ring a guard last walked to. See <c>CFGOAPPatrolStepSystem</c>.</summary>
+    [ViewVariables]
+    public int PatrolIndex;
+
+    /// <summary>Where the guard is walking now, and until when it stands there once it has arrived.</summary>
+    public Vector2? PatrolPoint;
+
+    public TimeSpan? PatrolRestUntil;
+
+    /// <summary>A cook found nothing in the stores to work on, and does not look again until this.</summary>
+    public TimeSpan NextIngredientLook;
+
+    /// <summary>The cooker the cook is loading, and the dish it means to make in it.</summary>
+    [ViewVariables]
+    public EntityUid? Cooker;
+
+    [ViewVariables]
+    public ProtoId<CFCookingRecipePrototype>? Dish;
+
+    /// <summary>A builder that has taken two planks and a dirt block out of a store for a seedbed, and not built it yet.</summary>
+    [ViewVariables]
+    public bool HasBedMaterials;
 
     /// <summary>When it last took something in, so it is not asked to bite faster than it can chew.</summary>
     public TimeSpan NextBite;
