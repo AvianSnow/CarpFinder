@@ -452,8 +452,9 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
     }
 
     /// <summary>
-    /// Queues the regions near every player with a body on any level of the planet's network, and notes the regions
-    /// a player stands in (<see cref="NoteStanding"/>), which then stay for the round.
+    /// Queues the regions near every player with a body on a level of the planet's network. Where regions go again
+    /// (<see cref="CFPlanetBelowComponent.Unloads"/>), only a player below the station's own level counts: one on the
+    /// castle has no ground built for them, so a player who joins then is sent none.
     /// </summary>
     private void ScanPlayers(Entity<CFPlanetBelowComponent> ent)
     {
@@ -467,9 +468,10 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
                 continue;
             }
 
+            if (comp.Unloads && !Below(comp, xform))
+                continue;
+
             Queue(ent, _transform.GetWorldPosition(xform));
-            if (comp.Unloads)
-                NoteStanding(ent, uid);
         }
     }
 

@@ -34,9 +34,12 @@
           mapsAbove:
             - /Maps/_CF/Islands/SkyCastle/SkyCastle1.yml
             - /Maps/_CF/Islands/SkyCastle/SkyCastle2.yml
-        # The planet below: two levels of open sky, then ground laid region by region as players come near, new every
-        # round. A region's level goes by its distance from the spot under the castle. cf.planet_below turns it off.
+        # The planet below: levels of open sky, then ground laid region by region as players below the castle come
+        # near, new every round, and taken away again once nobody is near unless players changed it. A region's level
+        # goes by its distance from the spot under the castle. cf.planet_below turns it off.
+        # Nothing is laid until someone goes down: the ground is one grid, and a player who joins is sent all of it.
         - type: CFPlanetBelow
+          queueOnBegin: false
           sites:
             - site: Forest
               weight: 3

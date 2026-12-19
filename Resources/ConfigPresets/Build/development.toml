@@ -63,6 +63,8 @@ pg_password = "postgres"
 [net]
 max_rapid_connections = 413
 max_ip_connections = 413
+# CarpFinder: about 125 KB a game state, as server_config.toml (see "Game states have a size limit" in ss14rules.md)
+mtu = 1000
 
 [server]
 default_guide = "CFNewPlayer"

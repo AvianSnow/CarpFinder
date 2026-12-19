@@ -496,7 +496,8 @@ public sealed class CFPlanetBelowTest : GameTest
                 Assert.That(levels.TryGetMapAtDepth(network.Owner, planet.SurfaceDepth, out var surface));
                 Assert.That(surface, Is.EqualTo(planet.SurfaceMap));
                 Assert.That(levels.TryGetMapAtDepth(network.Owner, 1, out _), "The castle's upper floors are still there.");
-                Assert.That(planet.Started, Is.Not.Empty, "The ground under the castle is begun at once.");
+                Assert.That(planet.Started, Is.Empty,
+                    "Nothing is laid until someone goes down: a player who joins is sent the whole ground.");
             }
 
             Assert.That(found, "The castle has a planet below it, sharing its network.");

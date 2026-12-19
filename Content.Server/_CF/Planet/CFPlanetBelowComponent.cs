@@ -259,15 +259,17 @@ public sealed partial class CFPlanetBelowComponent : Component
     public TimeSpan NextScan;
 
     /// <summary>
-    /// Whether a region nobody is near, and no player has set foot in (<see cref="Walked"/>), is taken away again,
-    /// to be built anew when someone comes back. Off for a voyage's world, which is small and deleted whole.
+    /// Whether a region nobody is near, and that players have not changed (<see cref="Changed"/>), is taken away again,
+    /// to be built anew when someone comes back. Then only what is below the station's own level keeps ground near it
+    /// or has it built: a player on the castle, or an airship at its berth, keeps none. Off for a voyage's world, which
+    /// is small and deleted whole.
     /// </summary>
     [DataField]
     public bool Unloads = true;
 
     /// <summary>
-    /// How far, in tiles, the nearest player, body, companion or airship must be from a region's edge before the
-    /// region may go. More than <see cref="LoadMargin"/>, or a region would be built and taken away in turns.
+    /// How far, in tiles, the nearest player, body, companion or airship below the station must be from a region's
+    /// edge before the region may go. More than <see cref="LoadMargin"/>, or a region would be built and taken away in turns.
     /// </summary>
     [DataField]
     public int UnloadMargin = 96;
@@ -285,19 +287,13 @@ public sealed partial class CFPlanetBelowComponent : Component
     public List<CFPlanetRegionUnload> Unloading = new();
 
     /// <summary>
-    /// Regions a player has set foot in: standing on the ground, a hill, a storey or a floor under it, not aboard an
-    /// airship over it. They are never taken away, so what players build and leave there lasts the round. Ground
-    /// that was only flown over can go.
+    /// Regions players changed: a tile laid or broken, something built, or a thing a player carried set down there.
+    /// They are never taken away, so what players build and leave lasts the round. Every other region goes once
+    /// nobody is near, even one players walked through, because the ground is one grid that a joining player is sent
+    /// whole (see "Game states have a size limit" in ss14rules.md).
     /// </summary>
     [ViewVariables]
-    public HashSet<Vector2i> Walked = new();
-
-    /// <summary>
-    /// How near a region's edge, in tiles, a player on foot counts as in that region too: something can be built or
-    /// set down that far across the line.
-    /// </summary>
-    [DataField]
-    public int WalkedMargin = 8;
+    public HashSet<Vector2i> Changed = new();
 
     /// <summary>When regions with nobody near are next looked for.</summary>
     [ViewVariables]

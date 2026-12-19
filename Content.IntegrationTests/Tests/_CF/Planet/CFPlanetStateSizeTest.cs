@@ -252,6 +252,9 @@ public sealed class CFPlanetStateSizeTest : GameTest
             var roof = ground.ByComponent.GetValueOrDefault("Roof");
             var regions = Math.Max(1, planet.Comp.Started.Count);
             TestContext.Out.WriteLine($"   the ground's roof {roof / 1024f:0.0}KB, {roof / regions} bytes a region");
+            TestContext.Out.WriteLine($"   the ground whole {ground.Compressed / 1024f:0.0}KB ({ground.Tiles} tiles, {ground.Fixtures} fixtures): " +
+                string.Join(", ", ground.ByComponent.OrderByDescending(p => p.Value).Take(5)
+                    .Select(p => $"{p.Key} {p.Value / 1024f:0.0}KB")));
             var (bits, walled, chunks) = RoofBits(planet.Comp.SurfaceMap!.Value);
             TestContext.Out.WriteLine($"   {bits} roofed tiles in {chunks} chunks, {walled} of them cast under a wall");
             Assert.That(walled, Is.Zero, $"{title}: a wall is a roof already, so no roof is cast on the ground under one.");

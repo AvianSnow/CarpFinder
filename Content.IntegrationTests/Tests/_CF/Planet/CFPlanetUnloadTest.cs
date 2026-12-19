@@ -6,6 +6,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Planet;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.Planet;
+using Content.Shared.CF.ZLevels.Core.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -14,8 +15,8 @@ using Robust.Shared.Maths;
 namespace Content.IntegrationTests.Tests.CF.Planet;
 
 /// <summary>
-/// A region of the planet below that nobody is near and no player has set foot in is taken away, and built again
-/// from its seed when someone comes back. Where a player has stood, nothing is taken away.
+/// A region of the planet below that nobody below the station is near is taken away, and built again from its seed
+/// when someone comes back. Where players changed something, nothing is taken away.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(CFPlanetBelowSystem))]
@@ -190,8 +191,12 @@ public sealed class CFPlanetUnloadTest : GameTest
         });
     }
 
+    /// <summary>
+    /// The ground under the station is one grid a joining player is sent whole, so the regions under the station go
+    /// like any other: whoever falls is below the station, and has them built again on the way down.
+    /// </summary>
     [Test]
-    public async Task TheRegionsUnderTheStationStay()
+    public async Task TheRegionsUnderTheStationCanGo()
     {
         var planet = await MakePlanet(22);
         await Built(planet);
@@ -201,14 +206,14 @@ public sealed class CFPlanetUnloadTest : GameTest
             Assert.That(planet.Comp.Started, Is.Not.Empty);
             foreach (var region in planet.Comp.Started.ToList())
             {
-                Assert.That(Planets.MayUnload(planet.Comp, region), Is.False, $"Region {region} is where a faller lands.");
-                Assert.That(Planets.BeginUnload(planet, region), Is.False);
+                Assert.That(Planets.MayUnload(planet.Comp, region), $"Region {region} can go.");
             }
         });
     }
 
     /// <summary>
-    /// With nobody about, a far region goes after its wait. One where a player's character lies, dead or alive, stays.
+    /// With nobody below the station about, a region goes after its wait, the ground under the station too, though a
+    /// player's character stands on the station over it. One where a player's character lies, dead or alive, stays.
     /// </summary>
     [Test]
     public async Task OnlyARegionNobodyIsNearGoes()
@@ -227,13 +232,20 @@ public sealed class CFPlanetUnloadTest : GameTest
 
             var body = SEntMan.SpawnEntity(null, new EntityCoordinates(planet.Comp.SurfaceMap!.Value, kept));
             SEntMan.AddComponent<CFPlayerCharacterComponent>(body);
+
+            // On the station itself, over the regions under it: that keeps nothing.
+            var top = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Comp.Network!.Value).ZLevels[0];
+            var onTop = SEntMan.SpawnEntity(null, new EntityCoordinates(top, Vector2.Zero));
+            SEntMan.AddComponent<CFPlayerCharacterComponent>(onTop);
         });
 
         // Two looks ten seconds apart, the wait, and the steps of taking it away.
         for (var i = 0; i < 300; i++)
         {
             var gone = false;
-            await Server.WaitPost(() => gone = !planet.Comp.Started.Contains(RegionAt(planet.Comp, Far)) && !Planets.Busy(planet.Comp));
+            await Server.WaitPost(() => gone = !planet.Comp.Started.Contains(RegionAt(planet.Comp, Far)) &&
+                                               !planet.Comp.Started.Contains(RegionAt(planet.Comp, Vector2.Zero)) &&
+                                               planet.Comp.Unloading.Count == 0 && !Planets.Busy(planet.Comp));
             if (gone && i > 0)
                 break;
 
@@ -246,17 +258,18 @@ public sealed class CFPlanetUnloadTest : GameTest
             {
                 Assert.That(planet.Comp.Started, Does.Not.Contain(RegionAt(planet.Comp, Far)), "The region nobody was near went.");
                 Assert.That(planet.Comp.Started, Does.Contain(RegionAt(planet.Comp, kept)), "The one with a body in it stayed.");
-                Assert.That(planet.Comp.Started, Does.Contain(RegionAt(planet.Comp, Vector2.Zero)), "And so did the ground under the station.");
+                Assert.That(planet.Comp.Started, Does.Not.Contain(RegionAt(planet.Comp, Vector2.Zero)),
+                    "The ground under the station went too: someone on the station keeps none.");
             });
         });
     }
 
     /// <summary>
-    /// A region a player has stood in stays for the round, with nobody left near it, so what was built and left there
-    /// is still there. One an airship only flew over goes.
+    /// A region players changed stays for the round with nobody left near it, so what was built and left there is
+    /// still there: a thing a player set down, or a tile laid. One a player only walked through goes.
     /// </summary>
     [Test]
-    public async Task ARegionAPlayerHasStoodInStays()
+    public async Task ARegionPlayersChangedStays()
     {
         var planet = await MakePlanet(24, comp =>
         {
@@ -264,34 +277,45 @@ public sealed class CFPlanetUnloadTest : GameTest
             comp.UnloadAfter = TimeSpan.FromSeconds(1);
         });
 
-        var walked = new Vector2(-400, -400);
-        EntityUid body = default;
+        var dropped = new Vector2(-400, -400);
+        var tiled = new Vector2(-400, 400);
         EntityUid left = default;
         await Server.WaitPost(() =>
         {
             Planets.Queue(planet, Far);
-            Planets.Queue(planet, walked);
+            Planets.Queue(planet, dropped);
+            Planets.Queue(planet, tiled);
         });
         await Built(planet);
 
         await Server.WaitAssertion(() =>
         {
             var surface = planet.Comp.SurfaceMap!.Value;
+            var grid = SEntMan.GetComponent<MapGridComponent>(surface);
 
-            // Someone stands there, sets a thing down, and is gone again.
-            body = SEntMan.SpawnEntity(null, new EntityCoordinates(surface, walked));
-            Assert.That(Planets.NoteStanding(planet, body), "Standing on the ground counts.");
-            left = SEntMan.SpawnEntity(null, new EntityCoordinates(surface, walked + new Vector2(1, 0)));
+            // Someone walks through the far region and is gone again: nothing is noted.
+            var walker = SEntMan.SpawnEntity(null, new EntityCoordinates(surface, Far));
+            SEntMan.AddComponent<CFPlayerCharacterComponent>(walker);
+            SEntMan.DeleteEntity(walker);
+
+            // Someone sets a thing down and is gone again.
+            var body = SEntMan.SpawnEntity(null, new EntityCoordinates(surface, dropped));
+            SEntMan.AddComponent<CFPlayerCharacterComponent>(body);
+            left = SEntMan.SpawnEntity(null, new EntityCoordinates(surface, dropped + new Vector2(1, 0)));
+            SEntMan.EventBus.RaiseLocalEvent(left, new Content.Shared.Interaction.Events.DroppedEvent(body), true);
             SEntMan.DeleteEntity(body);
 
-            // Someone in the air over the other region, on no ground at all, has not set foot in it.
-            var flier = SEntMan.SpawnEntity(null, new EntityCoordinates(planet.Comp.LevelMaps[^1], Far));
-            Assert.That(Planets.NoteStanding(planet, flier), Is.False, "Being over the ground does not.");
-            SEntMan.DeleteEntity(flier);
+            // Someone digs out a tile of the ground.
+            var dug = Ground(planet, RegionAt(planet.Comp, tiled)).Keys.First();
+            Maps.SetTile(surface, grid, dug, Tile.Empty);
 
-            Assert.That(planet.Comp.Walked, Does.Contain(RegionAt(planet.Comp, walked)));
-            Assert.That(planet.Comp.Walked, Does.Not.Contain(RegionAt(planet.Comp, Far)));
-            Assert.That(Planets.MayUnload(planet.Comp, RegionAt(planet.Comp, walked)), Is.False);
+            Assert.Multiple(() =>
+            {
+                Assert.That(planet.Comp.Changed, Does.Contain(RegionAt(planet.Comp, dropped)), "Setting a thing down counts.");
+                Assert.That(planet.Comp.Changed, Does.Contain(RegionAt(planet.Comp, tiled)), "So does a tile changed.");
+                Assert.That(planet.Comp.Changed, Does.Not.Contain(RegionAt(planet.Comp, Far)), "Walking through does not.");
+                Assert.That(Planets.MayUnload(planet.Comp, RegionAt(planet.Comp, dropped)), Is.False);
+            });
         });
 
         for (var i = 0; i < 300; i++)
@@ -304,17 +328,18 @@ public sealed class CFPlanetUnloadTest : GameTest
             await Pair.RunTicksSync(10);
         }
 
-        // Long enough that the walked region would have gone too, were it going.
+        // Long enough that the changed regions would have gone too, were they going.
         await Pair.RunTicksSync(400);
 
         await Server.WaitAssertion(() =>
         {
             Assert.Multiple(() =>
             {
-                Assert.That(planet.Comp.Started, Does.Not.Contain(RegionAt(planet.Comp, Far)), "The region only flown over went.");
-                Assert.That(planet.Comp.Started, Does.Contain(RegionAt(planet.Comp, walked)), "The one someone stood in stayed.");
+                Assert.That(planet.Comp.Started, Does.Not.Contain(RegionAt(planet.Comp, Far)), "The region only walked through went.");
+                Assert.That(planet.Comp.Started, Does.Contain(RegionAt(planet.Comp, dropped)), "The one a thing was set down in stayed.");
+                Assert.That(planet.Comp.Started, Does.Contain(RegionAt(planet.Comp, tiled)), "So did the one dug in.");
                 Assert.That(SEntMan.EntityExists(left), "And so did what was left there.");
-                Assert.That(Ground(planet, RegionAt(planet.Comp, walked)), Is.Not.Empty);
+                Assert.That(Ground(planet, RegionAt(planet.Comp, dropped)), Is.Not.Empty);
             });
         });
     }

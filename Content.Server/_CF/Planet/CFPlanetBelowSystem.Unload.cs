@@ -16,10 +16,10 @@ using Robust.Shared.Player;
 namespace Content.Server.CF.Planet;
 
 /// <summary>
-/// Taking a region of the planet away again once nobody is near it, when no player ever set foot in it: ground laid
-/// under an airship's flight and never landed on. The ground is one grid whose roof is sent whole on every change,
-/// so the fewer regions there are, the less that is. A region is built from its seed, so one that went comes back
-/// as it was. Where players have walked nothing is taken away, and what they build and leave lasts the round.
+/// Taking a region of the planet away again once nobody below the station is near it, unless players changed it
+/// (<see cref="CFPlanetBelowComponent.Changed"/>). The ground is one grid, and a player who joins is sent all of it at
+/// once, so the less of it there is, the less that is (see "Game states have a size limit" in ss14rules.md). A region
+/// is built from its seed, so one that went comes back as it was. What players build and leave lasts the round.
 /// </summary>
 public sealed partial class CFPlanetBelowSystem
 {
@@ -69,12 +69,11 @@ public sealed partial class CFPlanetBelowSystem
     }
 
     /// <summary>
-    /// Whether a region is one that can go at all: built, not being built or taken away, not one a player has set
-    /// foot in, and not one of those under the station, where whoever falls off it lands.
+    /// Whether a region is one that can go at all: built, not being built or taken away, and not one players changed.
     /// </summary>
     public bool MayUnload(CFPlanetBelowComponent comp, Vector2i region)
     {
-        if (!comp.Started.Contains(region) || comp.Walked.Contains(region))
+        if (!comp.Started.Contains(region) || comp.Changed.Contains(region))
             return false;
 
         foreach (var job in comp.Queue)
@@ -89,47 +88,42 @@ public sealed partial class CFPlanetBelowSystem
                 return false;
         }
 
-        foreach (var home in CFPlanetRules.RegionsNear(Vector2.Zero, comp.RegionSize, comp.LoadMargin))
-        {
-            if (home == region)
-                return false;
-        }
-
         return true;
     }
 
     /// <summary>
     /// Where everything is that keeps the ground round it: players in a body, the bodies of players' characters with
     /// or without a player in them, companions that have a master, and every grid that is not part of the world, which
-    /// is to say every airship. On any level of the planet's network: a region is kept by what is over or under it.
+    /// is to say every airship. On any level of the planet's network below the station's own: a region is kept by what
+    /// is over or under it, but not by the castle, nor by an airship at its berth.
     /// </summary>
     private void Anchors(CFPlanetBelowComponent comp, List<Vector2> anchors)
     {
         var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();
         while (players.MoveNext(out var uid, out _, out var xform))
         {
-            if (!HasComp<GhostComponent>(uid) && OnNetwork(comp, xform))
+            if (!HasComp<GhostComponent>(uid) && Below(comp, xform))
                 anchors.Add(_transform.GetWorldPosition(xform));
         }
 
         var characters = EntityQueryEnumerator<CFPlayerCharacterComponent, TransformComponent>();
         while (characters.MoveNext(out _, out _, out var xform))
         {
-            if (OnNetwork(comp, xform))
+            if (Below(comp, xform))
                 anchors.Add(_transform.GetWorldPosition(xform));
         }
 
         var companions = EntityQueryEnumerator<CFCompanionComponent, TransformComponent>();
         while (companions.MoveNext(out _, out var companion, out var xform))
         {
-            if (Exists(companion.Summoner) && OnNetwork(comp, xform))
+            if (Exists(companion.Summoner) && Below(comp, xform))
                 anchors.Add(_transform.GetWorldPosition(xform));
         }
 
         var grids = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
         while (grids.MoveNext(out var uid, out var grid, out var xform))
         {
-            if (HasComp<MapComponent>(uid) || HasComp<CFAnchoredGridComponent>(uid) || !OnNetwork(comp, xform))
+            if (HasComp<MapComponent>(uid) || HasComp<CFAnchoredGridComponent>(uid) || !Below(comp, xform))
                 continue;
 
             anchors.Add(Vector2.Transform(grid.LocalAABB.Center, _transform.GetWorldMatrix(xform)));
@@ -137,34 +131,13 @@ public sealed partial class CFPlanetBelowSystem
     }
 
     /// <summary>
-    /// Notes the regions a body stands in, when it stands on the planet itself: its ground, or a grid that is part of
-    /// the world on one of the planet's own levels (a hilltop, a storey, a crypt's floor). Not aboard an airship, and
-    /// not in the air. True when it does.
+    /// Whether something is on a level of the planet's network below the station's own (depth 0): on the way down, in
+    /// the sky over the ground, or on the planet itself.
     /// </summary>
-    public bool NoteStanding(Entity<CFPlanetBelowComponent> ent, EntityUid body)
+    private bool Below(CFPlanetBelowComponent comp, TransformComponent xform)
     {
-        var comp = ent.Comp;
-        if (!TryComp(body, out TransformComponent? xform) || xform.GridUid is not { } grid || xform.MapUid is not { } map)
-            return false;
-
-        if (map != comp.SurfaceMap && !comp.LevelMaps.Contains(map) && !comp.DeepMaps.Contains(map))
-            return false;
-
-        if (grid != map && !HasComp<CFAnchoredGridComponent>(grid))
-            return false;
-
-        var local = _transform.GetWorldPosition(xform) - comp.Centre;
-        foreach (var region in CFPlanetRules.RegionsNear(local, comp.RegionSize, comp.WalkedMargin))
-        {
-            comp.Walked.Add(region);
-        }
-
-        return true;
-    }
-
-    private bool OnNetwork(CFPlanetBelowComponent comp, TransformComponent xform)
-    {
-        return xform.MapUid is { } map && _zLevels.TryGetMapNetwork(map, out var network) && network.Owner == comp.Network;
+        return xform.MapUid is { } map && _zLevels.TryGetMapNetwork(map, out var network) && network.Owner == comp.Network &&
+               network.Comp.ZLevelByEntity.TryGetValue(map, out var depth) && depth < 0;
     }
 
     /// <summary>Whether any of the points is within <paramref name="margin"/> tiles of the box.</summary>
