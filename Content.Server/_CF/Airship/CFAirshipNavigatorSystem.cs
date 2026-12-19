@@ -213,8 +213,8 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
             var partySize = _experience.Party(user).Size;
             // An adventure with a world is a small planet below: sky to sink through, hills, and the site.
             var planet = adventure.World != null
-                ? await _below.BuildVoyage(adventure, site, partySize, _random.Next(), queue: false)
-                : await _planets.Generate(site, adventure.Level, partySize, _random.Next(), adventure.Site);
+                ? await _below.BuildVoyage(adventure, site, partySize, _random.Next(), queue: false, paced: true)
+                : await _planets.Generate(site, adventure.Level, partySize, _random.Next(), adventure.Site, paced: true);
             destination = planet is { } built ? new CFDestination(built.Map, built.Landing, null, built.Network) : null;
 
             // The quests the crew holds here: their item, quarry and objectives go in round the site's deepest point.

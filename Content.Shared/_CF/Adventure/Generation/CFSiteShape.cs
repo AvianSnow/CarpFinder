@@ -92,6 +92,9 @@ public sealed class CFSiteShape
     /// </summary>
     public Vector2i? Hoard;
 
+    /// <summary>Where a lair's boss spawner stands (<see cref="CFLairShaper"/>): a paced mega dungeon fills its core fight there.</summary>
+    public Vector2i? Boss;
+
     /// <summary>
     /// Where a party coming down a stair from the floor above must land, such as a lair's landing before its rest room
     /// (<see cref="CFLairShaper"/>). Such a landing is the site's entrance: walled all round but for its way on.

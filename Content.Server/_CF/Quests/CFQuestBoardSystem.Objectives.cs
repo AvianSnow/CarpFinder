@@ -1,5 +1,7 @@
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Airship;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.Quests;
 using Content.Shared.Doors.Components;
 using Content.Shared.DoAfter;
@@ -30,6 +32,7 @@ public sealed partial class CFQuestBoardSystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedStorageSystem _storage = default!;
     [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
+    [Dependency] private CFAdjustmentSystem _adjustment = default!;
 
     /// <summary>What a fetch quest's item is left in, in its adventure.</summary>
     public static readonly EntProtoId QuestCache = "CFLargeWoodenCrate";
@@ -42,6 +45,19 @@ public sealed partial class CFQuestBoardSystem
 
     /// <summary>How far a filtered search goes when too few places are near.</summary>
     private const int MaxFilteredSteps = 200;
+
+    /// <summary>
+    /// How many steps from the deepest point a quest's fight (its quarry, an objective that wakes an ambush or a defense)
+    /// is put at least, where there is such a place: past the 12 tiles a monster sees, so the deepest room's own
+    /// encounter does not join it.
+    /// </summary>
+    private const int ApartFromDeepest = 18;
+
+    /// <summary>How far, in steps, a quest's fight may be put from the deepest point.</summary>
+    private const int ApartMaxSteps = 60;
+
+    /// <summary>How many tiles apart a quarry too strong for the party, even weak, is set out, to be met one at a time.</summary>
+    private const int ApartSpacing = 14;
 
     private static readonly Vector2i[] Steps = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
@@ -80,6 +96,7 @@ public sealed partial class CFQuestBoardSystem
     {
         var placed = 0;
         var taken = new HashSet<Vector2i>();
+        var party = _experience.Party(user);
         var query = EntityQueryEnumerator<CFQuestBoardComponent>();
         while (query.MoveNext(out var boardUid, out var board))
         {
@@ -95,7 +112,7 @@ public sealed partial class CFQuestBoardSystem
                     continue;
 
                 Pad(entry, quest);
-                Place(boardUid, entry, quest, deepest, taken, allowed);
+                Place(boardUid, entry, quest, deepest, taken, allowed, party.Level, party.Size);
                 entry.PlacedOn = map;
                 placed++;
             }
@@ -105,7 +122,7 @@ public sealed partial class CFQuestBoardSystem
     }
 
     private void Place(EntityUid board, CFQuestEntry entry, CFQuestPrototype quest, EntityCoordinates centre,
-        HashSet<Vector2i> taken, Func<EntityUid, Vector2i, bool>? allowed)
+        HashSet<Vector2i> taken, Func<EntityUid, Vector2i, bool>? allowed, int partyLevel, int partySize)
     {
         // What is still to be brought lies in a crate.
         var items = new List<EntProtoId>();
@@ -130,17 +147,38 @@ public sealed partial class CFQuestBoardSystem
             }
         }
 
-        // The quarry still to be slain.
+        // The quarry still to be slain: one fight, built to the quest's threat for the party. It must all appear, so
+        // what costs too much comes weak; what is still too much is set out far apart, to be met one at a time. It
+        // stands out of sight of the deepest room, whose own encounter would otherwise join the fight.
+        var quarry = new List<EntProtoId>();
         for (var i = 0; i < quest.Kills.Count; i++)
         {
             var kill = quest.Kills[i];
             if (!kill.Spawn || kill.Entities.Count == 0)
                 continue;
 
-            var left = kill.Amount - entry.Slain[i];
-            foreach (var spot in Spots(centre, left, taken, allowed))
+            for (var n = entry.Slain[i]; n < kill.Amount; n++)
             {
-                SpawnAtPosition(kill.Entities[0], spot);
+                quarry.Add(kill.Entities[0]);
+            }
+        }
+
+        if (quarry.Count > 0)
+        {
+            var budget = CFEncounterRules.Budget(CFEncounterRules.QuestThreat(quest.Tier), partySize);
+            var (weak, cost) = CFEncounterRules.WeakenToFit(QuestLevels(quarry, partyLevel), partyLevel, budget);
+            var spacing = SpotSpacing;
+            if (cost > budget)
+            {
+                spacing = ApartSpacing;
+                Log.Warning($"Quest {quest.ID}: its quarry costs {cost} XP for a party of {partySize} at level {partyLevel}, " +
+                    $"over the {budget} XP its tier allows even weak, so it is set out apart.");
+            }
+
+            var spots = Spots(centre, quarry.Count, taken, ApartFromDeepest, ApartMaxSteps, allowed, spacing);
+            for (var n = 0; n < quarry.Count; n++)
+            {
+                SpawnQuestMob(quarry[n], spots[n], weak[n]);
             }
         }
 
@@ -153,7 +191,12 @@ public sealed partial class CFQuestBoardSystem
             if ((objective.Escort || objective.Defense != null) && entry.Done[i] >= objective.Amount)
                 continue;
 
-            var spots = Spots(centre, objective.Amount, taken, allowed);
+            // An objective that wakes a fight (an ambush, a defense) stands out of sight of the deepest room, as the
+            // quarry does, so its fight is not the boss room's too.
+            var fights = objective.Ambush.Count > 0 || objective.Defense != null;
+            var spots = fights
+                ? Spots(centre, objective.Amount, taken, ApartFromDeepest, ApartMaxSteps, allowed)
+                : Spots(centre, objective.Amount, taken, allowed);
             for (var n = 0; n < spots.Count; n++)
             {
                 var target = SpawnAtPosition(objective.Target, spots[n]);
@@ -166,6 +209,69 @@ public sealed partial class CFQuestBoardSystem
                     comp.Text = objective.Texts[n % objective.Texts.Count];
             }
         }
+    }
+
+    /// <summary>
+    /// The level of each creature, from its prototype. Something with no combat stats counts as more than 4 levels
+    /// below the party: it costs nothing against a budget.
+    /// </summary>
+    private List<int> QuestLevels(IReadOnlyList<EntProtoId> mobs, int partyLevel)
+    {
+        var levels = new List<int>(mobs.Count);
+        foreach (var id in mobs)
+        {
+            levels.Add(_prototypes.TryIndex(id, out var proto) && proto.TryComp(out CFCombatantComponent? combat, Factory)
+                ? combat.Level
+                : partyLevel + CFExperienceAwards.MinRelative - 1);
+        }
+
+        return levels;
+    }
+
+    /// <summary>A quest's monster, weak when its fight's budget says so.</summary>
+    private EntityUid SpawnQuestMob(EntProtoId id, EntityCoordinates where, bool weak)
+    {
+        var mob = SpawnAtPosition(id, where);
+        if (weak)
+            _adjustment.Adjust(mob, CFAdjustmentKind.Weak);
+
+        return mob;
+    }
+
+    /// <summary>
+    /// Fits a quest's group that may come smaller (an ambush, a wave) to the quest's threat for
+    /// <paramref name="user"/>'s party, less <paramref name="alreadyThere"/> XP of its own side still standing: weak
+    /// first, then the costliest left out. Returns each kept creature and whether it is weak.
+    /// </summary>
+    private List<(EntProtoId Id, bool Weak)> FitQuestGroup(CFQuestPrototype? quest, IReadOnlyList<EntProtoId> mobs,
+        EntityUid user, int alreadyThere = 0)
+    {
+        var (partyLevel, partySize) = _experience.Party(user);
+        var threat = CFEncounterRules.QuestThreat(quest?.Tier ?? CFQuestTier.Moderate);
+        var budget = Math.Max(0, CFEncounterRules.Budget(threat, partySize) - alreadyThere);
+        var (keep, weak, _) = CFEncounterRules.TrimToFit(QuestLevels(mobs, partyLevel), partyLevel, budget);
+
+        var fitted = new List<(EntProtoId, bool)>();
+        for (var i = 0; i < mobs.Count; i++)
+        {
+            if (keep[i])
+                fitted.Add((mobs[i], weak[i]));
+        }
+
+        if (fitted.Count < mobs.Count)
+            Log.Info($"Quest {quest?.ID}: {mobs.Count - fitted.Count} of {mobs.Count} creatures left out, over the {budget} XP a party of {partySize} at level {partyLevel} has left.");
+
+        return fitted;
+    }
+
+    /// <summary>What a creature already in the world costs <paramref name="user"/>'s party, weak or not as it stands.</summary>
+    private int CostNow(EntityUid mob, EntityUid user)
+    {
+        if (!TryComp(mob, out CFCombatantComponent? combat))
+            return 0;
+
+        // A weak creature's level is already one lower on its stats.
+        return CFEncounterRules.Cost(combat.Level, _experience.Party(user).Level, false);
     }
 
     private void Stow(EntityUid crate, EntityUid item)
@@ -206,7 +312,7 @@ public sealed partial class CFQuestBoardSystem
     /// <paramref name="maxSteps"/> steps from the centre where there is such a place, and nearer where there is not.
     /// </summary>
     public List<EntityCoordinates> Spots(EntityCoordinates centre, int count, HashSet<Vector2i> taken, int minSteps,
-        int maxSteps, Func<EntityUid, Vector2i, bool>? allowed = null)
+        int maxSteps, Func<EntityUid, Vector2i, bool>? allowed = null, int spacing = SpotSpacing)
     {
         var spots = new List<EntityCoordinates>();
         if (count <= 0)
@@ -278,7 +384,8 @@ public sealed partial class CFQuestBoardSystem
         }
 
         var chosen = new List<Vector2i>();
-        foreach (var spacing in new[] { SpotSpacing, 1 })
+        // As far apart as asked where there is room, then the usual spacing, then side by side.
+        foreach (var apartBy in new[] { Math.Max(spacing, 1), SpotSpacing, 1 })
         {
             foreach (var tile in free)
             {
@@ -291,7 +398,7 @@ public sealed partial class CFQuestBoardSystem
                 var apart = true;
                 foreach (var other in chosen)
                 {
-                    if (Math.Abs(other.X - tile.X) + Math.Abs(other.Y - tile.Y) < spacing)
+                    if (Math.Abs(other.X - tile.X) + Math.Abs(other.Y - tile.Y) < apartBy)
                     {
                         apart = false;
                         break;
@@ -499,11 +606,12 @@ public sealed partial class CFQuestBoardSystem
                 ("what", Loc.GetString(objective.Name)));
         _popup.PopupEntity(said, ent, user, PopupType.Large);
 
-        // What lay in wait wakes round it.
-        var ambush = Spots(Transform(ent).Coordinates, objective.Ambush.Count, new HashSet<Vector2i>());
-        for (var i = 0; i < objective.Ambush.Count; i++)
+        // What lay in wait wakes round it, as much of it as the quest's threat allows for the party.
+        var lying = FitQuestGroup(quest, objective.Ambush, user);
+        var ambush = Spots(Transform(ent).Coordinates, lying.Count, new HashSet<Vector2i>());
+        for (var i = 0; i < lying.Count; i++)
         {
-            SpawnAtPosition(objective.Ambush[i], ambush[i]);
+            SpawnQuestMob(lying[i].Id, ambush[i], lying[i].Weak);
         }
 
         UpdateUi(board);

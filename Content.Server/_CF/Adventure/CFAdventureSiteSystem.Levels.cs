@@ -90,8 +90,8 @@ public sealed partial class CFAdventureSiteSystem
         CFAdventureSitePrototype site,
         Entity<MapGridComponent> ground,
         CFSiteShape shape,
-        List<CFThreat> upstairs,
-        List<CFThreat> below,
+        List<CFEncounterSlot> upstairs,
+        List<CFEncounterSlot> below,
         int partyLevel,
         int partySize,
         IReadOnlyDictionary<int, EntityUid>? levelMaps = null)
@@ -301,7 +301,7 @@ public sealed partial class CFAdventureSiteSystem
         int depth,
         CFSiteRoom room,
         Vector2i spot,
-        CFThreat threat,
+        CFEncounterSlot slot,
         IReadOnlyList<EntProtoId> pool,
         Dictionary<int, HashSet<Vector2i>> taken,
         int partyLevel,
@@ -310,12 +310,21 @@ public sealed partial class CFAdventureSiteSystem
     {
         // A room's own pool may hold nothing near the party's level (rats for a party of level 5): the encounter was
         // moved there, never added, so it is then made from the site's pool rather than lost.
-        var plan = PlanEncounter(pool, threat, partyLevel, partySize);
-        if (plan.Count == 0 && fallback != null && !ReferenceEquals(fallback, pool))
-            plan = PlanEncounter(fallback, threat, partyLevel, partySize);
+        // A cellar or an upper room is never the boss room: what holds more than a moderate fight is brought down to one.
+        var threat = CFEncounterRules.StandardRoom(slot.Threat);
+        var budget = threat == slot.Threat ? slot.Budget : Math.Min(slot.Budget, CFEncounterRules.Budget(threat, partySize));
 
-        // No monster, no treasure: a crate guarded by nothing is not this encounter's.
-        if (plan.Count == 0)
+        // A quiet room has its treasure and no fight.
+        var plan = new List<CFPlannedCreature>();
+        if (!slot.Quiet)
+        {
+            plan = PlanEncounter(pool, threat, budget, partyLevel, partySize);
+            if (plan.Count == 0 && fallback != null && !ReferenceEquals(fallback, pool))
+                plan = PlanEncounter(fallback, threat, budget, partyLevel, partySize);
+        }
+
+        // No monster, no treasure: a crate guarded by nothing is not this encounter's, unless the room is quiet.
+        if (plan.Count == 0 && !slot.Quiet)
         {
             Log.Warning($"Site {site.ID}: no creature fits a {threat} encounter for a party of level {partyLevel} on level {depth}; it is left out.");
             return;
@@ -329,7 +338,7 @@ public sealed partial class CFAdventureSiteSystem
 
         foreach (var creature in plan)
         {
-            SpawnAtPosition(creature, coordinates);
+            SpawnPlanned(creature, coordinates);
         }
 
         var free = UpperFree(level);

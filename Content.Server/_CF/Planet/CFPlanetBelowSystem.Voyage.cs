@@ -37,7 +37,8 @@ public sealed partial class CFPlanetBelowSystem
     /// Builds <paramref name="adventure"/>'s world on new maps, the top one the airship's destination. Returns null, with
     /// every map deleted, when its site came out too small.
     /// </summary>
-    public async Task<CFPlanet?> BuildVoyage(CFAdventurePrototype adventure, CFPlanetSitePrototype planet, int partySize, int seed, bool queue = true)
+    public async Task<CFPlanet?> BuildVoyage(CFAdventurePrototype adventure, CFPlanetSitePrototype planet, int partySize, int seed, bool queue = true,
+        bool paced = false)
     {
         var world = adventure.World ?? new CFVoyageWorld();
         var top = _maps.CreateMap(out _);
@@ -98,7 +99,8 @@ public sealed partial class CFPlanetBelowSystem
         if (world.Floors > 0)
         {
             var hall = world.Halls.Count > 0 ? world.Halls[random.Next(world.Halls.Count)] : CFDescentHall.Mausoleum;
-            if (await BuildDescent(ent, region, adventure.Level, seed, site, middle, hall, world.Floors, Vector2i.Zero) is not { } descent ||
+            if (await BuildDescent(ent, region, adventure.Level, seed, site, middle, hall, world.Floors, Vector2i.Zero,
+                    partySize, paced) is not { } descent ||
                 TerminatingOrDeleted(top))
             {
                 DeleteVoyage(comp, top);
@@ -117,7 +119,8 @@ public sealed partial class CFPlanetBelowSystem
         {
             var layout = await _sites.GenerateOn(site, surface, middle, Vector2i.Zero, adventure.Level, partySize, seed,
                 upperLevels: true, levelMaps: WorldLevels(comp, EntityManager),
-                budget: new CFLevelBudget(world.Above, world.Below));
+                budget: new CFLevelBudget(world.Above, world.Below),
+                pacing: paced ? new CFDungeonPacing(CFDungeonKind.Standard, 0, 1) : null);
             if (layout is not { } built || TerminatingOrDeleted(top))
             {
                 DeleteVoyage(comp, top);
@@ -148,7 +151,7 @@ public sealed partial class CFPlanetBelowSystem
             // A mega dungeon goes on down under its last stage: the core is at the bottom.
             if (site.Generator is CFMegaGenerator { Depths.Count: > 0 } deep && built.End is { } end)
             {
-                var depths = await BuildDepths(ent, region, adventure, deep, end, CFAdventureSiteSystem.Cardinal(middle), partySize, seed);
+                var depths = await BuildDepths(ent, region, adventure, deep, end, CFAdventureSiteSystem.Cardinal(middle), partySize, seed, paced);
                 if (TerminatingOrDeleted(top))
                 {
                     DeleteVoyage(comp, top);
@@ -200,12 +203,17 @@ public sealed partial class CFPlanetBelowSystem
     /// stage's box. The way down is a cave's mouth on the stage's walkable ground at the end of its trail.
     /// </summary>
     private async Task<CFDescentResult?> BuildDepths(Entity<CFPlanetBelowComponent> ent, Vector2i region,
-        CFAdventurePrototype adventure, CFMegaGenerator mega, CFStageEnd end, Vector2i axis, int partySize, int seed)
+        CFAdventurePrototype adventure, CFMegaGenerator mega, CFStageEnd end, Vector2i axis, int partySize, int seed,
+        bool paced = false)
     {
         var floors = new List<CFDescentFloor>();
-        foreach (var depth in mega.Depths)
+        // The depths go on from the stages above: one descent, paced to the extreme core at the bottom.
+        var total = mega.Stages.Count + mega.Depths.Count;
+        for (var d = 0; d < mega.Depths.Count; d++)
         {
-            floors.Add(new CFDescentFloor(_prototypes.Index(depth.Site), adventure.Level, depth.Encounters, partySize, depth.Ways));
+            var depth = mega.Depths[d];
+            floors.Add(new CFDescentFloor(_prototypes.Index(depth.Site), adventure.Level, depth.Encounters, partySize, depth.Ways,
+                paced ? new CFDungeonPacing(CFDungeonKind.Mega, mega.Stages.Count + d, total) : null));
         }
 
         // The trail ends at the rim of the clearing it leads to: the mouth is wanted there, and the depths under it.

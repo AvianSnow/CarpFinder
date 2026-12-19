@@ -175,7 +175,10 @@ public static class CFLairShaper
             hoard = boss + axis;
 
         if (lair.Bosses.Count > 0)
+        {
             shape.Place(boss, lair.Bosses[random.Next(lair.Bosses.Count)]);
+            shape.Boss = boss;
+        }
         shape.Occupied.Add(hoard);
         shape.Hoard = hoard;
 

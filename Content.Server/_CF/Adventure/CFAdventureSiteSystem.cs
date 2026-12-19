@@ -92,6 +92,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     [Dependency] private EntityTableSystem _entityTables = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private DecalSystem _decals = default!;
+    [Dependency] private CFAdjustmentSystem _adjustment = default!;
     [Dependency] private SharedRoofSystem _roof = default!;
 
     [SubscribeLocalEvent]
@@ -185,15 +186,32 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         IReadOnlyDictionary<int, EntityUid>? levelMaps = null,
         CFLevelBudget? budget = null,
         IReadOnlyList<CFThreat>? encounters = null,
-        Func<IReadOnlySet<Vector2i>, bool>? accept = null)
+        Func<IReadOnlySet<Vector2i>, bool>? accept = null,
+        CFDungeonPacing? pacing = null)
     {
         if (site.Generator is CFMegaGenerator mega)
             return await GenerateMega(site, mega, grid, position, approach, partyLevel, partySize, seed, upperLevels, levelMaps,
-                budget);
+                budget, pacing != null);
 
         var stage = await BuildStage(site, grid, position, approach, null, false, encounters, partyLevel, partySize, seed,
-            upperLevels, levelMaps, budget, accept);
+            upperLevels, levelMaps, budget, accept, pacing);
         return stage?.Layout;
+    }
+
+    /// <summary>The index of the hardest fight of a list by its budget, quiet rooms aside (the last of equals), or -1.</summary>
+    private static int HardestSlot(IReadOnlyList<CFEncounterSlot> slots)
+    {
+        var best = -1;
+        for (var i = 0; i < slots.Count; i++)
+        {
+            if (slots[i].Quiet)
+                continue;
+
+            if (best < 0 || slots[i].Budget >= slots[best].Budget)
+                best = i;
+        }
+
+        return best < 0 ? slots.Count - 1 : best;
     }
 
     /// <summary>
@@ -227,7 +245,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         bool upperLevels = false,
         IReadOnlyDictionary<int, EntityUid>? levelMaps = null,
         CFLevelBudget? budget = null,
-        Func<IReadOnlySet<Vector2i>, bool>? accept = null)
+        Func<IReadOnlySet<Vector2i>, bool>? accept = null,
+        CFDungeonPacing? pacing = null)
     {
         var facing = axis ?? (approach is { } toward ? Cardinal(position - toward) : DefaultFacing);
         var (shape, stamps) = await Shape(site, grid, position, facing, approach, exit, seed, upperLevels, budget);
@@ -307,25 +326,30 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
 
         // Some of the encounters wait below, in the basements, as many as the generator asks and there are cellars for,
         // and then some upstairs from what is left: a tavern's cellar or a church's crypt is never left empty for an
-        // upper floor. Both are taken off the end of the list, the hardest first. They are moved, never added. At
-        // least one always stays on the ground, so a stage with a single encounter keeps it there. The XP budget is
-        // the same.
-        var threats = encounters ?? site.Encounters;
-        var upstairs = new List<CFThreat>();
-        var below = new List<CFThreat>();
+        // upper floor. Both are taken off the end of the list, after the hardest is set aside: that one stays on the
+        // ground for the deepest room, where the core is, so a boss fight never lands in a cellar or a bedroom. They
+        // are moved, never added. At least one always stays on the ground. The XP budget is the same.
+        // A voyage's floor is paced (CFEncounterPacing): its rooms climb toward the core, some quiet.
+        IReadOnlyList<CFEncounterSlot> threats = CFEncounterPacing.Slots(encounters ?? site.Encounters, partySize, pacing);
+        var upstairs = new List<CFEncounterSlot>();
+        var below = new List<CFEncounterSlot>();
         var raised = upperLevels && shape.Levels.Count > 0;
-        if (raised && site.Generator is CFHousesGenerator houses)
+        if (raised && site.Generator is CFHousesGenerator houses && threats.Count > 1)
         {
-            var down = Math.Min(Math.Min(houses.BasementEncounters, BasementEncounterRooms(shape).Count),
-                Math.Max(0, threats.Count - 1));
-            var up = Math.Min(Math.Min(houses.UpperEncounters, LevelEncounterRooms(shape).Count),
-                Math.Max(0, threats.Count - 1 - down));
-            below.AddRange(threats.Skip(threats.Count - down));
-            upstairs.AddRange(threats.Skip(threats.Count - down - up).Take(up));
-            threats = threats.Take(threats.Count - up - down).ToList();
+            var hardest = HardestSlot(threats);
+            var rest = threats.Where((_, i) => i != hardest).ToList();
+            var down = Math.Min(Math.Min(houses.BasementEncounters, BasementEncounterRooms(shape).Count), rest.Count);
+            var up = Math.Min(Math.Min(houses.UpperEncounters, LevelEncounterRooms(shape).Count), rest.Count - down);
+            below.AddRange(rest.Skip(rest.Count - down));
+            upstairs.AddRange(rest.Skip(rest.Count - down - up).Take(up));
+            threats = rest.Take(rest.Count - up - down).Append(threats[hardest]).ToList();
         }
 
         var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, threats, way);
+
+        // A paced mega dungeon's deepest floor is its lair: the boss's fight is the extreme core.
+        if (pacing is { Kind: CFDungeonKind.Mega } pace && pace.Floor >= pace.Floors - 1 && shape.Boss is { } bossTile)
+            FillBossFight(site, grid, bossTile, partyLevel, partySize);
         var upper = raised ? BuildLevels(site, grid, shape, upstairs, below, partyLevel, partySize, levelMaps) : null;
         var layout = new CFSiteLayout(entrance, deepest, bounds)
         {
@@ -1111,7 +1135,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         Vector2i entrance,
         int partyLevel,
         int partySize,
-        IReadOnlyList<CFThreat>? encounters = null,
+        IReadOnlyList<CFEncounterSlot>? encounters = null,
         Vector2i? exit = null)
     {
         // Walked through the whole area, water and bridges too, but only free floor is kept as a place for things.
@@ -1127,8 +1151,30 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         if (exit is { } way)
             taken.Add(way);
 
-        var threats = encounters ?? site.Encounters;
-        var count = threats.Count;
+        var slots = (encounters ?? CFEncounterPacing.Slots(site.Encounters, partySize, null)).ToList();
+
+        // A site's own list: the hardest encounter goes in the deepest room, the last spot. Only that one may be severe
+        // or extreme: one more in an ordinary room, by data or by chance, is lowered to moderate, so two rooms side by
+        // side never make one fight past what the boss room holds. A paced list is in order and capped already.
+        if (!slots.Any(s => s.Paced) && CFEncounterRules.Hardest(slots.Select(s => s.Threat).ToList()) is var hardest and >= 0)
+        {
+            var boss = slots[hardest];
+            slots.RemoveAt(hardest);
+            for (var i = 0; i < slots.Count; i++)
+            {
+                if (!CFEncounterRules.IsBossThreat(slots[i].Threat))
+                    continue;
+
+                Log.Warning($"Site {site.ID}: a {slots[i].Threat} encounter outside the deepest room is made moderate.");
+                var moderate = CFEncounterRules.StandardRoom(slots[i].Threat);
+                slots[i] = slots[i] with { Threat = moderate, Budget = CFEncounterRules.Budget(moderate, partySize) };
+            }
+
+            slots.Add(boss);
+        }
+
+        var hazards = HazardsFor(site, partyLevel);
+        var count = slots.Count;
         // Encounters and the core stay in the site itself, out of anything dug off it.
         var mainOrder = order.Where(t => !shape.Annexed.Contains(t)).ToList();
         if (mainOrder.Count < count + 2)
@@ -1141,14 +1187,23 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         {
             var spot = spots[i];
             var coordinates = _maps.GridTileToLocal(grid, grid.Comp, spot.Tile);
-            var threat = threats[i];
+            var slot = slots[i];
 
-            foreach (var creature in PlanEncounter(creatures, threat, partyLevel, partySize))
+            // A quiet room: no fight, a trap where the monsters would have stood, and the treasure all the same.
+            if (slot.Quiet)
             {
-                SpawnAtPosition(creature, coordinates);
+                if (hazards.Count > 0)
+                    SpawnAtPosition(_random.Pick(hazards), coordinates);
+            }
+            else
+            {
+                foreach (var creature in PlanEncounter(creatures, slot.Threat, slot.Budget, partyLevel, partySize))
+                {
+                    SpawnPlanned(creature, coordinates);
+                }
             }
 
-            SpawnTreasure(site, grid, area, walkable, taken, shape.KeepClear, spot, CFEncounterRules.TreasureCopper(partyLevel, threat), partyLevel);
+            SpawnTreasure(site, grid, area, walkable, taken, shape.KeepClear, spot, CFEncounterRules.TreasureCopper(partyLevel, slot.Threat), partyLevel);
         }
 
         // A boss's hoard: a severe encounter's treasure where it keeps it.
@@ -1160,7 +1215,6 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
 
         // Traps go where people walk through: corridors, when the site has rooms.
-        var hazards = HazardsFor(site, partyLevel);
         var trapTiles = order.GetRange(order.Count / 4, order.Count - order.Count / 4)
             .Where(t => !taken.Contains(t))
             .ToList();
@@ -1397,24 +1451,46 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     }
 
     /// <summary>
-    /// Spends the threat's XP budget on creatures from the pool. It never overspends,
-    /// and creatures more than 4 levels from the party are worth nothing and are left out.
+    /// Spends the threat's XP budget (GM Core, by party size) on creatures from the pool. It never overspends.
+    /// Creatures more than 4 levels below the party are worth nothing and are left out, as are those more than
+    /// <see cref="CFEncounterRules.MaxRelative"/> above it: + 3 and + 4 only in a severe or extreme encounter.
+    /// A party of <see cref="CFEncounterRules.SmallParty"/> or fewer whose pool holds nothing at or below its level
+    /// gets the pool's creatures weak, one level lower, so the room is not left empty or filled with one brute.
     /// </summary>
-    public List<EntProtoId> PlanEncounter(IReadOnlyList<EntProtoId> pool, CFThreat threat, int partyLevel, int partySize)
+    public List<CFPlannedCreature> PlanEncounter(IReadOnlyList<EntProtoId> pool, CFThreat threat, int partyLevel, int partySize)
     {
-        var candidates = new List<(EntProtoId Id, int Xp)>();
+        return PlanEncounter(pool, threat, CFEncounterRules.Budget(threat, partySize), partyLevel, partySize);
+    }
+
+    /// <summary>
+    /// As the threat's plan, with <paramref name="budget"/> XP to spend in place of the threat's own (a paced encounter's).
+    /// The threat still says how strong one creature may be, and a party of level 2 or lower never gets one above + 2.
+    /// </summary>
+    public List<CFPlannedCreature> PlanEncounter(IReadOnlyList<EntProtoId> pool, CFThreat threat, int budget, int partyLevel,
+        int partySize)
+    {
+        var levels = new List<(EntProtoId Id, int Level)>();
         foreach (var id in pool)
         {
-            if (_prototypes.Index(id).TryComp(out CFCombatantComponent? combat, Factory)
-                && CFExperienceAwards.TryAdversary(combat.Level - partyLevel, out var xp)
-                && xp > 0)
+            if (_prototypes.Index(id).TryComp(out CFCombatantComponent? combat, Factory))
+                levels.Add((id, combat.Level));
+        }
+
+        var weak = partySize <= CFEncounterRules.SmallParty && !levels.Any(c => c.Level <= partyLevel
+            && CFEncounterRules.TryCost(c.Level, partyLevel, false, out _));
+
+        var maxRelative = CFEncounterRules.MaxRelative(threat, partyLevel);
+        var candidates = new List<(EntProtoId Id, int Xp)>();
+        foreach (var (id, level) in levels)
+        {
+            if (level - (weak ? 1 : 0) - partyLevel <= maxRelative
+                && CFEncounterRules.TryCost(level, partyLevel, weak, out var xp))
             {
                 candidates.Add((id, xp));
             }
         }
 
-        var plan = new List<EntProtoId>();
-        var budget = CFEncounterRules.Budget(threat, partySize);
+        var plan = new List<CFPlannedCreature>();
         while (true)
         {
             var affordable = candidates.FindAll(c => c.Xp <= budget);
@@ -1422,9 +1498,19 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 return plan;
 
             var (id, xp) = _random.Pick(affordable);
-            plan.Add(id);
+            plan.Add(new CFPlannedCreature(id, weak));
             budget -= xp;
         }
+    }
+
+    /// <summary>Spawns a planned creature, weak if the plan says so.</summary>
+    public EntityUid SpawnPlanned(CFPlannedCreature creature, EntityCoordinates coordinates)
+    {
+        var mob = SpawnAtPosition(creature.Id, coordinates);
+        if (creature.Weak)
+            _adjustment.Adjust(mob, CFAdjustmentKind.Weak);
+
+        return mob;
     }
 
     /// <summary>
@@ -1718,3 +1804,6 @@ public sealed record CFStageEnd(Vector2i Middle, Vector2i Entrance, Vector2i Goa
     /// </summary>
     public HashSet<Vector2i> Populated { get; init; } = new();
 }
+
+/// <summary>One creature of an encounter's plan, and whether it comes with the weak adjustment.</summary>
+public readonly record struct CFPlannedCreature(EntProtoId Id, bool Weak);

@@ -30,10 +30,15 @@ public sealed partial class CFAdventureSiteSystem
         int seed,
         bool upperLevels = false,
         IReadOnlyDictionary<int, EntityUid>? levelMaps = null,
-        CFLevelBudget? budget = null)
+        CFLevelBudget? budget = null,
+        bool paced = false)
     {
         if (mega.Stages.Count == 0)
             return null;
+
+        // Paced, as a voyage is, the stages are the first floors of one descent, and the depths built under the last
+        // (CFPlanetBelowSystem.BuildDepths) the rest: the core is the deepest's.
+        var floors = mega.Stages.Count + mega.Depths.Count;
 
         var from = approach ?? position - new Vector2i(100, 0);
         var axis = Cardinal(position - from);
@@ -69,7 +74,8 @@ public sealed partial class CFAdventureSiteSystem
             }
 
             var built = await BuildStage(stageSite, grid, middle, stageApproach, axis, !last, stage.Encounters,
-                partyLevel, partySize, seed + 1009 * (i + 1), upperLevels, levelMaps, budget);
+                partyLevel, partySize, seed + 1009 * (i + 1), upperLevels, levelMaps, budget,
+                pacing: paced ? new CFDungeonPacing(CFDungeonKind.Mega, i, floors) : null);
             if (TerminatingOrDeleted(grid))
             {
                 DeleteLevels(upper);

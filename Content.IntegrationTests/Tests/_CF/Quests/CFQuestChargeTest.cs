@@ -73,9 +73,18 @@ public sealed class CFQuestChargeTest : GameTest
       seconds: 2
       waves:
       - at: 0
-        mobs: [ CFMobGiantRat ]
+        mobs: [ CFQuestChargeTestRaider ]
       - at: 1
-        mobs: [ CFMobGiantRat ]
+        mobs: [ CFQuestChargeTestRaider ]
+
+# A raider of fixed level for the ward's waves, as real monsters are rebalanced. Waves are fitted to the quest's threat
+# for the party: a moderate fight for one character at level 1 is 20 XP, and two of these at level -3 (10 XP each) fit.
+- type: entity
+  parent: CFMobGiantRat
+  id: CFQuestChargeTestRaider
+  components:
+  - type: CFCombatant
+    level: -3
 ";
 
     private CFDevMap _map = default!;
@@ -128,7 +137,7 @@ public sealed class CFQuestChargeTest : GameTest
         var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent>();
         while (query.MoveNext(out var uid, out var meta))
         {
-            if (meta.EntityPrototype?.ID == "CFMobGiantRat")
+            if (meta.EntityPrototype?.ID is "CFMobGiantRat" or "CFQuestChargeTestRaider")
                 list.Add(uid);
         }
 

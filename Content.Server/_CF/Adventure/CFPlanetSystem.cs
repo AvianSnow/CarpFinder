@@ -259,7 +259,8 @@ public sealed partial class CFPlanetSystem : EntitySystem
         int level,
         int partySize,
         int seed,
-        ProtoId<CFAdventureSitePrototype>? siteId = null)
+        ProtoId<CFAdventureSitePrototype>? siteId = null,
+        bool paced = false)
     {
         var map = _maps.CreateMap(out _);
         _meta.SetEntityName(map, Loc.GetString(planet.Name));
@@ -276,7 +277,9 @@ public sealed partial class CFPlanetSystem : EntitySystem
         var direction = new Angle(_random.NextDouble() * Math.Tau).ToVec();
         var middle = (direction * planet.SiteDistance).Floored();
         var site = _prototypes.Index(siteId ?? planet.Site);
-        var layout = await _sites.GenerateOn(site, (map, grid), middle, Vector2i.Zero, level, partySize, seed, upperLevels: true);
+        // A voyage's site is paced: one floor, its rooms climbing to a severe core (CFEncounterPacing).
+        var layout = await _sites.GenerateOn(site, (map, grid), middle, Vector2i.Zero, level, partySize, seed, upperLevels: true,
+            pacing: paced ? new CFDungeonPacing(CFDungeonKind.Standard, 0, 1) : null);
 
         if (TerminatingOrDeleted(map))
         {

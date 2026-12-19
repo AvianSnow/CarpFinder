@@ -30,10 +30,13 @@ public sealed partial class CFPlanetBelowSystem
     }
 
     /// <summary>
-    /// Builds a site that goes down: up to <paramref name="floors"/> floors on the levels under the surface, each the
-    /// site built again a level harder, then the stairs between them, then <paramref name="hall"/> on the surface over
-    /// the first. A floor below the last stair that fitted is thrown away. Null when not even the first floor and its
-    /// way up could be built, with nothing left behind.
+    /// Builds a site that goes down: up to <paramref name="floors"/> floors on the levels under the surface, then the
+    /// stairs between them, then <paramref name="hall"/> on the surface over the first. A floor below the last stair that
+    /// fitted is thrown away. Null when not even the first floor and its way up could be built, with nothing left behind.
+    /// Unpaced (the planet under the castle), each floor is the site built again a level harder for a party of four.
+    /// <paramref name="paced"/> (a voyage), each is built at <paramref name="level"/> for the crew's
+    /// <paramref name="partySize"/>, and its encounters climb with <see cref="CFEncounterPacing"/> to a severe core on
+    /// the deepest. The number of floors is the same either way.
     /// </summary>
     public Task<CFDescentResult?> BuildDescent(
         Entity<CFPlanetBelowComponent> ent,
@@ -44,12 +47,17 @@ public sealed partial class CFPlanetBelowSystem
         Vector2i middle,
         CFDescentHall hall,
         int floors,
-        Vector2i? toward = null)
+        Vector2i? toward = null,
+        int partySize = CFEncounterRules.BaseParty,
+        bool paced = false)
     {
         var list = new List<CFDescentFloor>();
-        for (var i = 0; i < Math.Min(floors, ent.Comp.DeepMaps.Count); i++)
+        var count = Math.Min(floors, ent.Comp.DeepMaps.Count);
+        for (var i = 0; i < count; i++)
         {
-            list.Add(new CFDescentFloor(site, CFPlanetDescent.FloorLevel(level, i)));
+            list.Add(paced
+                ? new CFDescentFloor(site, level, null, partySize, 1, new CFDungeonPacing(CFDungeonKind.Standard, i, count))
+                : new CFDescentFloor(site, CFPlanetDescent.FloorLevel(level, i)));
         }
 
         return BuildDescent(ent, region, seed, list, middle, hall, toward);
@@ -158,7 +166,7 @@ public sealed partial class CFPlanetBelowSystem
                 }
 
                 layout = await _sites.GenerateOn(floor.Site, (grid, gridComp), at, null, floor.Level,
-                    floor.PartySize, seed + 7919 * (i + 1), encounters: floor.Encounters, accept: accept);
+                    floor.PartySize, seed + 7919 * (i + 1), encounters: floor.Encounters, accept: accept, pacing: floor.Pacing);
 
                 if (TerminatingOrDeleted(grid) || TerminatingOrDeleted(map))
                 {
@@ -709,7 +717,8 @@ public readonly record struct CFDescentFloor(
     int Level,
     IReadOnlyList<CFThreat>? Encounters = null,
     int PartySize = CFEncounterRules.BaseParty,
-    int Ways = 1);
+    int Ways = 1,
+    CFDungeonPacing? Pacing = null);
 
 /// <summary>
 /// The ground a descent's building must stand on, such as a forest's walkable floor: where the party comes from over
