@@ -120,12 +120,12 @@ public sealed partial class CFReactionSystem : EntitySystem
             || !_factions.CanHarm(watcher, mover)
             || _stealth.IsUnseenBy(mover, watcher)
             || !TryComp(watcher, out CFCombatOptionsComponent? options)
-            || options.ReactionSpent != 0)
+            || options.ReactionSpent != 0 && options.GuardianReactions == 0)
         {
             return false;
         }
 
-        if (options.ReactiveStrike)
+        if (options.ReactiveStrike && options.ReactionSpent == 0)
             return true;
 
         if (!TryComp(watcher, out CFReactionsComponent? reactions))
@@ -480,7 +480,8 @@ public sealed partial class CFReactionSystem : EntitySystem
         var options = CompOrNull<CFCombatOptionsComponent>(target);
         var shield = strike
                      && !ranged
-                     && options is { ReactiveShield: true, ReactionSpent: 0 }
+                     && options is { ReactiveShield: true }
+                     && CFReactions.CanSpend(options, CFReactions.Raise)
                      && _mobState.IsAlive(target)
                      && !_shields.TryGetRaisedShield(target, out _)
                      && _shields.TryGetUsableShield(target, out _);
@@ -1491,7 +1492,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                && (known.Reaction.Implement is not { } kind || _implements.IsHolding(uid, kind))
                && _mobState.IsAlive(uid)
                && TryComp(uid, out CFCombatOptionsComponent? options)
-               && (known.Reaction.Free || options.ReactionSpent == 0)
+               && (known.Reaction.Free || CFReactions.CanSpend(options, CFReactions.Granted, known.Reaction.Guardian))
                && (known.Reaction.FocusPoints <= 0
                    || TryComp(uid, out CFFocusPoolComponent? book) && CFFocusSystem.Remaining(book) >= known.Reaction.FocusPoints);
     }
@@ -1503,7 +1504,7 @@ public sealed partial class CFReactionSystem : EntitySystem
 
         if (!known.Reaction.Free)
         {
-            options.ReactionSpent = CFReactions.Granted;
+            CFReactions.Spend(options, CFReactions.Granted, known.Reaction.Guardian);
             Dirty(uid, options);
         }
 

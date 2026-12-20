@@ -18,6 +18,7 @@
       reaction:
         name: cf-reaction-not-so-fast
         trigger: EnemyLeftReach
+        guardian: true
         strikes: true
         slowsOnHit: true
         whileStance: CFActHamperingStance

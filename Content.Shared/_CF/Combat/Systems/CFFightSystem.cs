@@ -84,6 +84,15 @@ public sealed partial class CFFightSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnFightStarted(Entity<CFCombatOptionsComponent> ent, ref CFFightStartedEvent args)
     {
+        // Entering combat on the defensive gives only Guardian reactions before the
+        // first turn. If we initiated combat our ordinary turn is already underway.
+        if (ent.Comp.EverReady && !_conditions.IsConfused(ent))
+        {
+            ent.Comp.ReactionSpent = args.Attacking ? 0 : CFReactions.Granted;
+            ent.Comp.GuardianReactions = (args.Attacking ? 0 : 1) + (ent.Comp.ReactionTime ? 1 : 0);
+            Dirty(ent);
+        }
+
         // Quick-Tempered: a free Rage as the fight begins, unless in heavy armor or too tired.
         if (ent.Comp is { QuickTempered: true, CanRage: true, Raging: false }
             && _conditions.Value(ent, CFConditionKind.Fatigued) == 0

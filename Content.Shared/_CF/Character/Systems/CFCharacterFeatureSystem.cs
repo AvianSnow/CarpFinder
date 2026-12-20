@@ -858,6 +858,12 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.ThoughtformSummoning:
                 options.ThoughtformSummoning = true;
                 break;
+            case CFCombatOption.EverReady:
+                options.EverReady = true;
+                break;
+            case CFCombatOption.ReactionTime:
+                options.ReactionTime = true;
+                break;
             case CFCombatOption.GuardianArmor:
                 options.GuardianArmor = true;
                 break;

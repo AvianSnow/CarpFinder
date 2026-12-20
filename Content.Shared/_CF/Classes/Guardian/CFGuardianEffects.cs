@@ -44,16 +44,16 @@ public sealed partial class CFSpendEnemyReactionsEffect : CFEffect
     {
         var lookup = entities.System<EntityLookupSystem>();
         var factions = entities.System<CFFactionSystem>();
-        var conditions = entities.System<CFConditionSystem>();
         var coordinates = entities.GetComponent<TransformComponent>(args.User).Coordinates;
         foreach (var enemy in lookup.GetEntitiesInRange<CFCombatOptionsComponent>(coordinates, Feet / CFMelee.FeetPerTile))
         {
             if (enemy.Owner == args.User || !factions.CanHarm(args.User, enemy))
                 continue;
 
-            if (enemy.Comp.ReactionSpent == 0)
+            if (enemy.Comp.ReactionSpent == 0 || enemy.Comp.GuardianReactions > 0)
             {
                 enemy.Comp.ReactionSpent = CFReactions.Granted;
+                enemy.Comp.GuardianReactions = 0;
                 entities.Dirty(enemy.Owner, enemy.Comp);
             }
         }

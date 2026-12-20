@@ -248,6 +248,10 @@ public sealed partial class CFReaction
     [DataField]
     public bool Free;
 
+    /// <summary>Eligible for the restricted reaction from Ever Ready or Reaction Time.</summary>
+    [DataField]
+    public bool Guardian;
+
     /// <summary>Makes a melee Strike against the creature that set it off, if it is in reach.</summary>
     [DataField]
     public bool Strikes;

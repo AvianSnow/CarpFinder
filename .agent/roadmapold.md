@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Guardian progression, 21 December 2026
+
+Ever Ready uses `CFFightStartedEvent` for a defensive opening reaction. Reaction Time reserves an extra Guardian reaction from level 7, spent before the ordinary one. The level 7 and 9 features raise Perception, Reflex, Fortitude and class DC, including Battle Hardened's save upgrade. The full Tools build, 63 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Downtime fishing, 21 December 2026
 
 The gear shop sells `CFFishingRod` for 10 copper. Click open water within four tiles, wait for a bite and use the rod or click again. Bread or cheese halves the wait. Bass and catfish have lengths and yield two cookable fillets. The RMC-14 fishing loop inspired the interaction. It has no Pathfinder prerequisites or rewards. The full Tools build, 24 tests including a connected cast and catch, and 184 seconds of Sky Castle gameplay passed without logged errors.

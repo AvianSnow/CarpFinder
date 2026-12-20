@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Guardian through level 10. Battlecry! https://2e.aonprd.com/Classes.aspx?ID=67
 - type: cfClass
   id: Guardian
   book: Expanded
@@ -42,17 +42,24 @@
           option: GuardianArmor
     - level: 1
       name: "Guardian's Techniques"
-      description: "Reaction, automatic. Intercept Attack: when an ally within 10 feet, or 15 if your taunted enemy hit them, would take physical damage, you rush to their side and take it instead. Ever Ready comes at level 7."
+      description: "Reaction, automatic. Intercept Attack: when an ally within 10 feet, or 15 if your taunted enemy hit them, would take physical damage, you rush to their side and take it instead."
       grants:
         - !type:CFGrantReaction
           reaction:
             name: cf-reaction-intercept-attack
             trigger: InterceptsDamage
+            guardian: true
             follows: true
             damageTypes:
               - Bludgeoning
               - Piercing
               - Slashing
+    - level: 1
+      name: "Ever Ready"
+      description: "When you enter a fight, you can react with a Guardian ability before your first turn."
+      grants:
+        - !type:CFGrantOption
+          option: EverReady
     - level: 1
       name: "Shield Block"
       description: "You can spend your reaction to block damage with a raised shield."
@@ -91,5 +98,37 @@
             - SimpleWeapons
             - MartialWeapons
             - Unarmed
+          rank: Expert
+    - level: 7
+      name: "Reaction Time"
+      description: "You gain expert Perception and an extra reaction for Guardian abilities or Shield Block when combat begins and each turn thereafter."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Perception]
+          rank: Expert
+        - !type:CFGrantOption
+          option: ReactionTime
+    - level: 7
+      name: "Reflex Expertise"
+      description: "Your Reflex saves improve to expert."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Reflex]
+          rank: Expert
+    - level: 9
+      name: "Battle Hardened"
+      description: "You become a master of Fortitude saves. A successful Fortitude save becomes a critical success."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Fortitude]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Fortitude
+    - level: 9
+      name: "Guardian Expertise"
+      description: "Your Guardian class DC improves to expert."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [ClassDC]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

@@ -223,7 +223,9 @@ public sealed partial class CFConditionSystem : EntitySystem
             return;
 
         // A confused creature has no reactions.
-        opt.ReactionSpent = Value(uid, CFConditionKind.Confused) > 0 ? CFReactions.Granted : 0;
+        var confused = IsConfused(uid);
+        opt.ReactionSpent = confused ? CFReactions.Granted : 0;
+        opt.GuardianReactions = !confused && opt.ReactionTime ? 1 : 0;
         opt.PreyHitThisTurn = false;
         Dirty(uid, opt);
     }
@@ -628,10 +630,10 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (!TryComp(uid, out CFCombatOptionsComponent? opt))
             return false;
 
-        if (opt.ReactionSpent != 0 || !CFReactions.Knows(opt, bit))
+        if (!CFReactions.Knows(opt, bit) || !CFReactions.CanSpend(opt, bit))
             return false;
 
-        opt.ReactionSpent = bit;
+        CFReactions.Spend(opt, bit);
         Dirty(uid, opt);
         return true;
     }
@@ -1502,6 +1504,7 @@ public sealed partial class CFConditionSystem : EntitySystem
                 if (TryComp(target, out CFCombatOptionsComponent? confusedOptions))
                 {
                     confusedOptions.ReactionSpent = CFReactions.Granted;
+                    confusedOptions.GuardianReactions = 0;
                     Dirty(target, confusedOptions);
                 }
 

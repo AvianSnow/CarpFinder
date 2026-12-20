@@ -218,6 +218,16 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool GuardianArmor;
 
+    [DataField, AutoNetworkedField]
+    public bool EverReady;
+
+    [DataField, AutoNetworkedField]
+    public bool ReactionTime;
+
+    /// <summary>Guardian reactions left until the next turn. Spend these before the ordinary reaction.</summary>
+    [AutoNetworkedField]
+    public int GuardianReactions;
+
     /// <summary>Strikes deal 2 extra damage per weapon die with an implement in hand.</summary>
     [DataField, AutoNetworkedField]
     public bool ImplementEmpowerment;
@@ -783,6 +793,24 @@ public static class CFReactions
     /// <summary>Grab an Edge, which every creature knows.</summary>
     public const int Edge = 64;
 
+    public static bool CanSpend(CFCombatOptionsComponent opt, int bit, bool guardian = false)
+    {
+        return opt.ReactionSpent == 0 || CanUseGuardianReaction(opt, bit, guardian);
+    }
+
+    public static void Spend(CFCombatOptionsComponent opt, int bit, bool guardian = false)
+    {
+        if (CanUseGuardianReaction(opt, bit, guardian))
+            opt.GuardianReactions--;
+        else
+            opt.ReactionSpent = bit;
+    }
+
+    private static bool CanUseGuardianReaction(CFCombatOptionsComponent opt, int bit, bool guardian)
+    {
+        return opt.GuardianReactions > 0 && (guardian || bit is Block or Raise);
+    }
+
     public static bool Knows(CFCombatOptionsComponent opt, int bit)
     {
         return bit switch
@@ -928,6 +956,8 @@ public enum CFCombatOption : byte
     NaturalMedicine,
     ContinualRecovery,
     IntimidatingGlare,
+    EverReady,
+    ReactionTime,
 }
 
 public enum CFPointMark : byte

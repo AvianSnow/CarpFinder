@@ -8,6 +8,7 @@ using Content.Shared.Actions.Components;
 using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Spells;
@@ -201,6 +202,74 @@ public sealed class CFGuardianMagusTest : GameTest
         {
             Assert.That(first, Is.False);
             Assert.That(second, Is.True);
+        });
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task GuardianOpeningAndTurnReactionsAreRestricted(bool reactionTime)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            var ally = Spawn(x: 1);
+            var foe = Spawn("CFGuardMagusFoe", 1);
+            var reactions = SEntMan.System<CFReactionSystem>();
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var fights = SEntMan.System<CFFightSystem>();
+            GiveFeature(hero, "Guardian", "Guardian's Techniques");
+            GiveFeature(hero, "Guardian", "Ever Ready");
+            GiveFeature(hero, "Guardian", "Shield Block");
+            if (reactionTime)
+                GiveFeature(hero, "Guardian", "Reaction Time");
+
+            fights.NoteAttack(foe, hero);
+            Assert.That(conditions.TrySpendReaction(hero, CFReactions.Edge), Is.False);
+            Assert.That(reactions.AnswerDamage(ally, foe, 10, "Slashing"), Is.Zero);
+            fights.NoteAttack(foe, hero);
+            Assert.That(conditions.TrySpendReaction(hero, CFReactions.Block), Is.EqualTo(reactionTime));
+            Assert.That(reactions.AnswerDamage(ally, foe, 10, "Slashing"), Is.EqualTo(10));
+
+            SEntMan.EventBus.RaiseLocalEvent(hero, new CFTurnRefilledEvent());
+            Assert.That(conditions.TrySpendReaction(hero, CFReactions.Block));
+            Assert.That(conditions.TrySpendReaction(hero, CFReactions.Edge), Is.EqualTo(reactionTime));
+            Assert.That(conditions.TrySpendReaction(hero, CFReactions.Block), Is.False);
+
+            SEntMan.EventBus.RaiseLocalEvent(hero, new CFTurnRefilledEvent());
+            Assert.That(conditions.TrySpendReaction(hero, CFReactions.Edge));
+            Assert.That(conditions.TrySpendReaction(hero, CFReactions.Edge), Is.False);
+            var left = reactions.AnswerDamage(ally, foe, 10, "Slashing");
+            Assert.That(left, Is.EqualTo(reactionTime ? 0 : 10));
+        });
+    }
+
+    [Test]
+    public async Task GuardianSevenAndNineRaiseRanksAndFortitudeSuccesses()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            var cls = Server.ProtoMan.Index<CFClassPrototype>("Guardian");
+            foreach (var feature in cls.Features.Where(f => f.Level == 7))
+                GiveFeature(hero, "Guardian", feature.Name);
+            Assert.That(CFDefense.PerceptionRank(Server.ProtoMan, combat), Is.EqualTo(CFProficiencyRank.Expert));
+            Assert.That(CFDefense.SaveRank(Server.ProtoMan, combat, "Reflex"), Is.EqualTo(CFProficiencyRank.Expert));
+            Assert.That(CFDefense.ClassDcRank(combat), Is.EqualTo(CFProficiencyRank.Trained));
+
+            foreach (var feature in cls.Features.Where(f => f.Level == 9))
+                GiveFeature(hero, "Guardian", feature.Name);
+            Assert.That(CFDefense.SaveRank(Server.ProtoMan, combat, "Fortitude"), Is.EqualTo(CFProficiencyRank.Master));
+            Assert.That(CFDefense.ClassDcRank(combat), Is.EqualTo(CFProficiencyRank.Expert));
+            Assert.That(bonuses.UpgradeSave(hero, CFDefenseType.Fortitude, CFDegree.Success, null),
+                Is.EqualTo(CFDegree.CriticalSuccess));
+            Assert.That(bonuses.UpgradeSave(hero, CFDefenseType.Fortitude, CFDegree.Failure, null),
+                Is.EqualTo(CFDegree.Failure));
+            Assert.That(bonuses.UpgradeSave(hero, CFDefenseType.Reflex, CFDegree.Success, null),
+                Is.EqualTo(CFDegree.Success));
         });
     }
 
