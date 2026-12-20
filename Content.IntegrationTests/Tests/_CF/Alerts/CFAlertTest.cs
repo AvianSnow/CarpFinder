@@ -5,8 +5,10 @@ using Content.Server.CF.ZLevels.Core;
 using Content.Shared.Alert;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Buckle;
+using Content.Shared.Buckle.Components;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
+using Content.Shared.StatusEffectNew;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -60,9 +62,10 @@ public sealed class CFAlertTest : GameTest
     public async Task SleepAndWakeAreButtonsOnTheAlertsPanel()
     {
         var map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
         await Server.WaitAssertion(() =>
         {
-            var hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
+            hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
             var bed = SEntMan.SpawnAttachedTo("CFWoodenBed", map.Local(0, 0));
             var buckle = SEntMan.System<SharedBuckleSystem>();
 
@@ -78,7 +81,14 @@ public sealed class CFAlertTest : GameTest
                 Assert.That(Showing(hero, CFRestAlertSystem.WakeAlert), "Asleep, Wake is offered.");
                 Assert.That(Showing(hero, CFRestAlertSystem.SleepAlert), Is.False, "Sleep is gone while asleep.");
             });
+        });
 
+        // Let the bed's normal unbuckle delay expire before trying to get out.
+        await Server.WaitRunTicks(60);
+        await Server.WaitAssertion(() =>
+        {
+            var buckle = SEntMan.System<SharedBuckleSystem>();
+            Assert.That(buckle.TryUnbuckle(hero, hero), Is.False, "A sleeper cannot unbuckle.");
             Assert.That(Click(hero, CFRestAlertSystem.WakeAlert), "Clicking Wake works.");
             Assert.Multiple(() =>
             {
@@ -86,8 +96,52 @@ public sealed class CFAlertTest : GameTest
                 Assert.That(Showing(hero, CFRestAlertSystem.SleepAlert), "Still in the bed, Sleep is back.");
             });
 
-            buckle.Unbuckle(hero, hero);
+            Assert.That(buckle.TryUnbuckle(hero, hero), "After waking, the player can get out of bed.");
             Assert.That(Alerts.IsShowingAlertCategory(hero, CFRestAlertSystem.Category), Is.False, "Out of bed, neither shows.");
+        });
+    }
+
+    [Test]
+    public async Task BedSleepWakesAndUnbucklesAfterFifteenSeconds()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
+            var bed = SEntMan.SpawnAttachedTo("CFWoodenBed", map.Local(0, 0));
+            Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(hero, hero, bed));
+            Assert.That(Click(hero, CFRestAlertSystem.SleepAlert));
+        });
+
+        await Pair.RunSeconds(14);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Showing(hero, CFRestAlertSystem.WakeAlert));
+            Assert.That(SEntMan.GetComponent<BuckleComponent>(hero).Buckled);
+        });
+
+        await Pair.RunSeconds(1.1f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<SleepingComponent>(hero), Is.False);
+            Assert.That(SEntMan.GetComponent<BuckleComponent>(hero).Buckled, Is.False);
+            Assert.That(Alerts.IsShowingAlertCategory(hero, CFRestAlertSystem.Category), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task WakeButtonRespectsForcedSleep()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
+            var effects = SEntMan.System<StatusEffectsSystem>();
+            Assert.That(effects.TryAddStatusEffectDuration(hero, SleepingSystem.StatusEffectForcedSleeping, null));
+            Assert.That(Showing(hero, CFRestAlertSystem.WakeAlert));
+            Assert.That(Click(hero, CFRestAlertSystem.WakeAlert), Is.False);
+            Assert.That(SEntMan.HasComponent<SleepingComponent>(hero));
         });
     }
 

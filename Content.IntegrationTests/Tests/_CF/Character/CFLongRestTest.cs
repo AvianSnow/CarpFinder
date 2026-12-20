@@ -5,10 +5,12 @@ using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Buckle;
+using Content.Shared.Buckle.Components;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.StatusEffectNew;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -109,6 +111,49 @@ public sealed class CFLongRestTest : GameTest
     }
 
     [Test]
+    public async Task WakingEarlyCancelsAutomaticUnbuckling()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = HeroInBed();
+            var sleeping = SEntMan.System<SleepingSystem>();
+            Assert.That(sleeping.TrySleeping(hero));
+            Assert.That(sleeping.TryWaking(hero));
+            Assert.That(SEntMan.HasComponent<CFBedSleepComponent>(hero), Is.False);
+        });
+
+        await Pair.RunSeconds(16);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.GetComponent<BuckleComponent>(hero).Buckled));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task BedTimerCannotEndForcedSleep(bool startedVoluntarily)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = HeroInBed();
+            if (startedVoluntarily)
+                Assert.That(SEntMan.System<SleepingSystem>().TrySleeping(hero));
+
+            var effects = SEntMan.System<StatusEffectsSystem>();
+            Assert.That(effects.TryAddStatusEffectDuration(hero, SleepingSystem.StatusEffectForcedSleeping, null));
+            Assert.That(SEntMan.HasComponent<CFBedSleepComponent>(hero), Is.EqualTo(startedVoluntarily));
+        });
+
+        await Pair.RunSeconds(16);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<SleepingComponent>(hero));
+            Assert.That(SEntMan.GetComponent<BuckleComponent>(hero).Buckled);
+        });
+    }
+
+    [Test]
     public async Task AnEnemyCloseByStopsTheRestUntilItIsDead()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
@@ -178,6 +223,7 @@ public sealed class CFLongRestTest : GameTest
             var hero = SEntMan.SpawnAttachedTo("CFRestHero", _map.Local(0, 0));
 
             Assert.That(SEntMan.System<SleepingSystem>().TrySleeping(hero));
+            Assert.That(SEntMan.HasComponent<CFBedSleepComponent>(hero), Is.False);
 
             AssertTired(hero);
         });

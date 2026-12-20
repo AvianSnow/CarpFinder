@@ -23,6 +23,9 @@
   id: CFWake
   category: CFRest
   clickEvent: !type:CFWakeAlertEvent
+  # Match ActionWake. Both checks require consciousness, which sleep blocks.
+  checkConsciousness: false
+  checkCanInteract: false
   icons:
   - sprite: Clothing/Head/Hats/pyjamasyndicatered.rsi
     state: icon

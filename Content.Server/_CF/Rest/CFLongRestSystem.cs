@@ -2,6 +2,7 @@ using Content.Server.CF.Character;
 using Content.Shared.CF.Actions;
 using Content.Shared.Bed.Components;
 using Content.Shared.Bed.Sleep;
+using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Classes;
@@ -14,6 +15,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Content.Shared.StatusEffectNew;
 using Robust.Shared.Timing;
 
 namespace Content.Server.CF.Rest;
@@ -26,11 +28,15 @@ namespace Content.Server.CF.Rest;
 public sealed partial class CFLongRestSystem : EntitySystem
 {
     public static readonly TimeSpan Cooldown = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan BedSleepDuration = TimeSpan.FromSeconds(15);
 
     /// <summary>How close an enemy has to be to stop a rest, in tiles: 50 feet.</summary>
     public const float EnemyRange = 10f;
 
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SleepingSystem _sleeping = default!;
+    [Dependency] private SharedBuckleSystem _buckle = default!;
+    [Dependency] private StatusEffectsSystem _statusEffects = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private CFFactionSystem _factions = default!;
@@ -66,11 +72,47 @@ public sealed partial class CFLongRestSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnSleepStateChanged(Entity<CFCombatantComponent> ent, ref SleepStateChangedEvent args)
+    private void OnSleepStateChanged(Entity<BuckleComponent> ent, ref SleepStateChangedEvent args)
     {
+        if (!args.FellAsleep)
+        {
+            RemComp<CFBedSleepComponent>(ent);
+            return;
+        }
+
+        if (!InBed(ent) || !_mobState.IsAlive(ent))
+            return;
+
+        // Forced sleep (including disconnects) can start while already buckled to a bed.
+        if (!_statusEffects.HasEffectComp<ForcedSleepingStatusEffectComponent>(ent))
+            EnsureComp<CFBedSleepComponent>(ent).WakeAt = _timing.CurTime + BedSleepDuration;
+
         // Something that forces sleep skips the attempt above, so this has to ask too.
-        if (args.FellAsleep && InBed(ent) && _mobState.IsAlive(ent) && !EnemyNear(ent) && MinutesLeft(ent) <= 0)
+        if (HasComp<CFCombatantComponent>(ent) && !EnemyNear(ent) && MinutesLeft(ent) <= 0)
             LongRest(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnUnbuckled(Entity<CFBedSleepComponent> ent, ref UnbuckledEvent args)
+    {
+        RemComp<CFBedSleepComponent>(ent);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var sleepers = EntityQueryEnumerator<CFBedSleepComponent>();
+        while (sleepers.MoveNext(out var mob, out var sleep))
+        {
+            if (_timing.CurTime < sleep.WakeAt)
+                continue;
+
+            RemComp<CFBedSleepComponent>(mob);
+            // TryWaking also protects a sleeper who acquired forced sleep after going to bed.
+            if (InBed(mob) && _mobState.IsAlive(mob) && _sleeping.TryWaking(mob))
+                _buckle.Unbuckle(mob, mob);
+        }
     }
 
     /// <summary>Whether a living enemy is close and nothing solid is in the way. A dungeon is full of rooms, so walls count.</summary>

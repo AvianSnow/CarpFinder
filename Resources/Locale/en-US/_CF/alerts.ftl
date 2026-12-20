@@ -1,7 +1,7 @@
 # Buttons on the alerts panel, beside the temperature and pressure icons.
 
 cf-alert-sleep-name = [color=yellow]Sleep[/color]
-cf-alert-sleep-desc = You are in a bed. Click to go to sleep: a long rest restores your Hit Points, spell slots and focus points.
+cf-alert-sleep-desc = Click to rest and restore your Hit Points, spell slots and focus points. If you stay asleep for 15 seconds, you wake up and unbuckle automatically.
 cf-alert-wake-name = [color=yellow]Asleep[/color]
 cf-alert-wake-desc = You are asleep. Click to wake up.
 
