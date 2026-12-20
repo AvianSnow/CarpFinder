@@ -48,6 +48,12 @@ public static class CFPetMath
             }
         }
 
+        foreach (var (_, _, id) in build.LaterFeats(level))
+        {
+            if (FeatGrants(prototypes, new ProtoId<CFFeatPrototype>(id), kind))
+                return true;
+        }
+
         // A feat counts from the level of the slot it sits in, not from its own level.
         return FeatGrants(prototypes, build.ClassFeat, kind)
                || FeatGrants(prototypes, build.AncestryFeat, kind)

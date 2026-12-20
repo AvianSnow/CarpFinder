@@ -11,7 +11,7 @@ namespace Content.Shared.CF.Character;
 public sealed partial class CFExperienceComponent : Component
 {
     public const int XpPerLevel = 1000;
-    public const int MaxLevel = 5;
+    public const int MaxLevel = 10;
 
     [DataField, AutoNetworkedField]
     public int Xp;

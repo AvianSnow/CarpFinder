@@ -88,6 +88,40 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
     [DataField]
     public List<CFAbility> AbilityBoostsLevel5 = new();
 
+    [DataField]
+    public List<CFAbility> AbilityBoostsLevel10 = new();
+
+    /// <summary>Boosts taken at +4 at level 5. A second boost at level 10 completes them.</summary>
+    [DataField]
+    public List<CFAbility> PartialBoosts = new();
+
+    /// <summary>Regular slots from level 6 onward. Keep the original fields for older profiles.</summary>
+    [DataField]
+    public Dictionary<int, Dictionary<CFLevelSlot, string>> LaterPicks = new();
+
+    public IEnumerable<(int Level, CFLevelSlot Slot, string Id)> LaterFeats(int through)
+    {
+        for (var level = 6; level <= Math.Min(through, CFExperienceComponent.MaxLevel); level++)
+        {
+            if (!LaterPicks.TryGetValue(level, out var picks))
+                continue;
+
+            foreach (var (slot, id) in picks)
+            {
+                if (slot is CFLevelSlot.ClassFeat or CFLevelSlot.AncestryFeat or CFLevelSlot.SkillFeat
+                    or CFLevelSlot.GeneralFeat or CFLevelSlot.ArchetypeFeat)
+                    yield return (level, slot, id);
+            }
+        }
+    }
+
+    public List<CFAbility> BoostsAt(int level) => level switch
+    {
+        5 => AbilityBoostsLevel5,
+        10 => AbilityBoostsLevel10,
+        _ => throw new ArgumentOutOfRangeException(nameof(level)),
+    };
+
     /// <summary>
     /// Free attribute boosts granted by ancestry (one entry per Free in the ancestry prototype).
     /// </summary>
@@ -200,6 +234,9 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
             SkillIncreaseLevel3 = SkillIncreaseLevel3,
             SkillIncreaseLevel5 = SkillIncreaseLevel5,
             AbilityBoostsLevel5 = AbilityBoostsLevel5.ToList(),
+            AbilityBoostsLevel10 = AbilityBoostsLevel10.ToList(),
+            PartialBoosts = PartialBoosts.ToList(),
+            LaterPicks = LaterPicks.ToDictionary(p => p.Key, p => new Dictionary<CFLevelSlot, string>(p.Value)),
             AncestryFreeBoosts = AncestryFreeBoosts.ToList(),
             BackgroundBoost = BackgroundBoost,
             BackgroundFreeBoost = BackgroundFreeBoost,
@@ -245,6 +282,12 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
                && SkillIncreaseLevel3 == other.SkillIncreaseLevel3
                && SkillIncreaseLevel5 == other.SkillIncreaseLevel5
                && AbilityBoostsLevel5.SequenceEqual(other.AbilityBoostsLevel5)
+               && AbilityBoostsLevel10.SequenceEqual(other.AbilityBoostsLevel10)
+               && PartialBoosts.SequenceEqual(other.PartialBoosts)
+               && LaterPicks.Count == other.LaterPicks.Count
+               && LaterPicks.All(p => other.LaterPicks.TryGetValue(p.Key, out var slots)
+                   && slots.Count == p.Value.Count
+                   && p.Value.All(s => slots.GetValueOrDefault(s.Key) == s.Value))
                && Level == other.Level
                && BackgroundBoost == other.BackgroundBoost
                && BackgroundFreeBoost == other.BackgroundFreeBoost
@@ -313,6 +356,9 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
         hash.Add(LoadoutCopies.Count);
         hash.Add(BonusSkillFeats.Count);
         hash.Add(BonusSkillIncreases.Count);
+        hash.Add(AbilityBoostsLevel10.Count);
+        hash.Add(PartialBoosts.Count);
+        hash.Add(LaterPicks.Count);
         hash.Add(PetId);
         hash.Add(PetName);
         hash.Add(PetBarding);

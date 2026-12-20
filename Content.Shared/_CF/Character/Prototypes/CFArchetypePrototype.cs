@@ -38,7 +38,7 @@ public static class CFArchetypes
     public const string DedicationTrait = "Dedication";
 
     /// <summary>The levels with a Free Archetype slot, up to the level cap.</summary>
-    public static readonly int[] SlotLevels = { 2, 4 };
+    public static readonly int[] SlotLevels = { 2, 4, 6, 8, 10 };
 
     /// <summary>Whether the Free Archetype variant is on.</summary>
     public static bool FreeArchetype()
@@ -53,14 +53,15 @@ public static class CFArchetypes
         {
             2 => build.ArchetypeFeatLevel2,
             4 => build.ArchetypeFeatLevel4,
+            6 or 8 or 10 when CFLevelUp.Pick(build, CFLevelSlot.ArchetypeFeat, level) is { } id =>
+                new ProtoId<CFFeatPrototype>(id),
             _ => null,
         };
     }
 
     /// <summary>
-    /// Whether this feat can go in the archetype slot of <paramref name="level"/>. A dedication needs the build to have no
-    /// other, since a second one waits for two more feats of the first and the level cap leaves no room for them. Any
-    /// other archetype feat needs its archetype's dedication from an earlier slot. Other prerequisites are not checked here.
+    /// Whether this feat can go in the archetype slot of <paramref name="level"/>. A new dedication needs
+    /// two additional feats from the previous archetype. Other feats require an earlier dedication.
     /// </summary>
     public static bool Fits(IPrototypeManager prototypes, CFCharacterBuildData build, CFFeatPrototype feat, int level)
     {
@@ -86,18 +87,24 @@ public static class CFArchetypes
 
         if (feat.Traits.Contains(DedicationTrait))
         {
+            ProtoId<CFArchetypePrototype>? previous = null;
+            var followUps = 0;
             foreach (var other in SlotLevels)
             {
-                if (other != level
-                    && Slot(build, other) is { } taken
-                    && prototypes.TryIndex(taken, out CFFeatPrototype? held)
-                    && held.Traits.Contains(DedicationTrait))
+                if (other >= level || Slot(build, other) is not { } taken
+                    || !prototypes.TryIndex(taken, out CFFeatPrototype? held))
+                    continue;
+
+                if (held.Traits.Contains(DedicationTrait))
                 {
-                    return false;
+                    previous = held.Archetype;
+                    followUps = 0;
                 }
+                else if (previous == held.Archetype)
+                    followUps++;
             }
 
-            return true;
+            return previous == null || followUps >= 2;
         }
 
         foreach (var other in SlotLevels)

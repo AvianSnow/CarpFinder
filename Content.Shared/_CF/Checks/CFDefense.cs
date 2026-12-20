@@ -131,7 +131,7 @@ public static class CFDefense
     }
 
     /// <summary>Proficiency rank in <paramref name="skill"/>, from class, background, trained picks and raised ranks.</summary>
-    public static CFProficiencyRank SkillRank(IPrototypeManager prototypes, CFCombatantComponent combat, string skill)
+    public static CFProficiencyRank PermanentSkillRank(IPrototypeManager prototypes, CFCombatantComponent combat, string skill)
     {
         var cls = ClassOf(prototypes, combat);
 
@@ -140,7 +140,12 @@ public static class CFDefense
             prototypes.TryIndex(combat.BackgroundId, out background);
 
         var rank = CFSkills.GetSkillRank(cls, background, skill, combat.TrainedSkills);
-        rank = Best(combat, skill, CFSkills.RaiseRank(rank, combat.SkillIncreases.Count(id => id == skill)));
+        return Best(combat, skill, CFSkills.RaiseRank(rank, combat.SkillIncreases.Count(id => id == skill), combat.Level));
+    }
+
+    public static CFProficiencyRank SkillRank(IPrototypeManager prototypes, CFCombatantComponent combat, string skill)
+    {
+        var rank = PermanentSkillRank(prototypes, combat, skill);
         foreach (var lent in combat.TemporarySkills)
         {
             if (lent.Skill == skill && lent.Rank > rank)

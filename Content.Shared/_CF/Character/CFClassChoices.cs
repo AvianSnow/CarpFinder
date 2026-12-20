@@ -71,7 +71,10 @@ public static class CFClassChoices
     public static List<ProtoId<CFClassChoicePrototype>> Joined(IPrototypeManager prototypes, CFCharacterBuildData build)
     {
         var result = new List<ProtoId<CFClassChoicePrototype>>();
-        foreach (var slot in new[] { build.ClassFeat, build.ClassFeatLevel2, build.ClassFeatLevel4 })
+        var later = build.LaterFeats(CFExperienceComponent.MaxLevel)
+            .Where(p => p.Slot == CFLevelSlot.ClassFeat)
+            .Select(p => (ProtoId<CFFeatPrototype>?) new ProtoId<CFFeatPrototype>(p.Id));
+        foreach (var slot in new[] { build.ClassFeat, build.ClassFeatLevel2, build.ClassFeatLevel4 }.Concat(later))
         {
             if (slot is not { } id || !prototypes.TryIndex(id, out CFFeatPrototype? source))
                 continue;

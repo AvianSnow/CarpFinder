@@ -42,17 +42,25 @@ public static class CFLevelUp
         {
             case 2:
             case 4:
+            case 6:
+            case 8:
+            case 10:
                 slots.Add(CFLevelSlot.ClassFeat);
                 slots.Add(CFLevelSlot.SkillFeat);
+                if (level == 10)
+                    slots.Add(CFLevelSlot.Boosts);
                 break;
             case 3:
+            case 7:
                 slots.Add(CFLevelSlot.SkillIncrease);
                 slots.Add(CFLevelSlot.GeneralFeat);
                 break;
             case 5:
+            case 9:
                 slots.Add(CFLevelSlot.AncestryFeat);
                 slots.Add(CFLevelSlot.SkillIncrease);
-                slots.Add(CFLevelSlot.Boosts);
+                if (level == 5)
+                    slots.Add(CFLevelSlot.Boosts);
                 break;
         }
 
@@ -73,6 +81,9 @@ public static class CFLevelUp
     /// <summary>The pick in a slot, or null.</summary>
     public static string? Pick(CFCharacterBuildData build, CFLevelSlot slot, int level)
     {
+        if (level is >= 6 and <= CFExperienceComponent.MaxLevel && IsRegularPick(slot))
+            return build.LaterPicks.GetValueOrDefault(level)?.GetValueOrDefault(slot);
+
         return slot switch
         {
             CFLevelSlot.ClassFeat => level == 2 ? build.ClassFeatLevel2?.Id : level == 4 ? build.ClassFeatLevel4?.Id : null,
@@ -90,6 +101,24 @@ public static class CFLevelUp
     /// <summary>Sets the pick in a slot. Null clears it.</summary>
     public static void SetPick(CFCharacterBuildData build, CFLevelSlot slot, int level, string? id)
     {
+        if (level is >= 6 and <= CFExperienceComponent.MaxLevel && IsRegularPick(slot))
+        {
+            if (id != null)
+            {
+                if (!build.LaterPicks.TryGetValue(level, out var picks))
+                    build.LaterPicks[level] = picks = new();
+                picks[slot] = id;
+            }
+            else if (build.LaterPicks.TryGetValue(level, out var picks))
+            {
+                picks.Remove(slot);
+                if (picks.Count == 0)
+                    build.LaterPicks.Remove(level);
+            }
+
+            return;
+        }
+
         ProtoId<CFFeatPrototype>? feat = id == null ? null : (ProtoId<CFFeatPrototype>?) new ProtoId<CFFeatPrototype>(id);
         ProtoId<CFAbilitySkillPrototype>? skill = id == null ? null : (ProtoId<CFAbilitySkillPrototype>?) new ProtoId<CFAbilitySkillPrototype>(id);
         switch (slot)
@@ -133,6 +162,9 @@ public static class CFLevelUp
         }
     }
 
+    private static bool IsRegularPick(CFLevelSlot slot) => slot is CFLevelSlot.ClassFeat or CFLevelSlot.SkillFeat
+        or CFLevelSlot.GeneralFeat or CFLevelSlot.AncestryFeat or CFLevelSlot.ArchetypeFeat or CFLevelSlot.SkillIncrease;
+
     private static void SetOrRemove(Dictionary<int, string> map, int level, string? id)
     {
         if (id == null)
@@ -151,6 +183,7 @@ public static class CFLevelUp
     {
         var current = Pick(build, slot, level);
         var options = new List<CFFeatPrototype>();
+        var earlier = build.LaterFeats(level - 1).Select(p => p.Id).ToHashSet();
         switch (slot)
         {
             case CFLevelSlot.ClassFeat:
@@ -177,6 +210,7 @@ public static class CFLevelUp
                     if (ancestryId != null
                         && feat.Fits(ancestryId, level)
                         && feat.ID != build.AncestryFeat?.Id
+                        && (level <= 5 || feat.ID != build.AncestryFeatLevel5?.Id)
                         && CFSkills.MeetsPrerequisites(prototypes, build, ancestryId, feat, level))
                     {
                         options.Add(feat);
@@ -223,7 +257,8 @@ public static class CFLevelUp
 
         // A feat the build has from a heritage, subclass option or another feat's choice is not offered again.
         var extra = CFSkills.ExtraFeats(prototypes, build, ancestryId, CFExperienceComponent.MaxLevel);
-        options.RemoveAll(feat => feat.ID != current && extra.Exists(other => other.ID == feat.ID));
+        options.RemoveAll(feat => earlier.Contains(feat.ID)
+            || feat.ID != current && extra.Exists(other => other.ID == feat.ID));
 
         return options
             .OrderBy(feat => feat.Level)
@@ -231,7 +266,7 @@ public static class CFLevelUp
             .ToList();
     }
 
-    /// <summary>Skills a skill increase may raise: those still below Expert before this level.</summary>
+    /// <summary>Skills below the rank limit for this level.</summary>
     public static List<CFAbilitySkillPrototype> SkillOptions(
         IPrototypeManager prototypes,
         CFCharacterBuildData build,
@@ -239,18 +274,22 @@ public static class CFLevelUp
         int level)
     {
         return prototypes.EnumeratePrototypes<CFAbilitySkillPrototype>()
-            .Where(skill => CFSkills.BuildRank(prototypes, build, ancestryId, skill.ID, level - 1) < CFProficiencyRank.Expert)
+            .Where(skill => CFSkills.BuildRank(prototypes, build, ancestryId, skill.ID, level - 1)
+                < (level >= 7 ? CFProficiencyRank.Master : CFProficiencyRank.Expert))
             .OrderBy(skill => skill.Order)
             .ToList();
     }
 
     /// <summary>
-    /// Whether level 5's boosts teach a language: they raise Intelligence. <paramref name="modifiers"/> are the
-    /// character's before those boosts.
+    /// Whether this level's boosts raise Intelligence and teach a language.
     /// </summary>
     public static bool NeedsLanguage(CFCharacterBuildData build, int level, IReadOnlyDictionary<CFAbility, int> modifiers)
     {
-        return level == 5 && CFLanguageRules.LevelFiveLanguage(modifiers, build.AbilityBoostsLevel5);
+        if (level is not (5 or 10) || !build.BoostsAt(level).Contains(CFAbility.Intelligence))
+            return false;
+
+        return CFAttributeMath.TryLevelBoost(new Dictionary<CFAbility, int>(modifiers), CFAbility.Intelligence,
+            level == 10 && build.PartialBoosts.Contains(CFAbility.Intelligence));
     }
 
     /// <summary>The spell slots a caster gains at this level, each still to be filled.</summary>
@@ -325,9 +364,9 @@ public static class CFLevelUp
             switch (slot)
             {
                 case CFLevelSlot.Boosts:
-                    var boosts = build.AbilityBoostsLevel5.Distinct().Count();
-                    if (boosts < CFAttributeMath.LevelFiveBoostCount)
-                        missing.Add($"{slot}: {boosts} of {CFAttributeMath.LevelFiveBoostCount} picked");
+                    var boosts = build.BoostsAt(level).Distinct().Count();
+                    if (boosts < CFAttributeMath.LevelBoostCount)
+                        missing.Add($"{slot}: {boosts} of {CFAttributeMath.LevelBoostCount} picked");
                     break;
                 case CFLevelSlot.SkillIncrease:
                 case CFLevelSlot.BonusSkillIncrease:
@@ -347,7 +386,7 @@ public static class CFLevelUp
             }
         }
 
-        if (NeedsLanguage(build, level, modifiers) && LevelFiveLanguage(prototypes, build, ancestryId, modifiers) == null)
+        if (NeedsLanguage(build, level, modifiers) && BoostLanguage(prototypes, build, ancestryId, modifiers) == null)
         {
             var languages = LanguageOptions(prototypes, build, ancestryId, modifiers, knownLanguages).Count;
             if (languages > 0)
@@ -374,7 +413,7 @@ public static class CFLevelUp
     }
 
     /// <summary>
-    /// The languages level 5's Intelligence boost could teach: common ones the ancestry does not give and the character
+    /// The languages an Intelligence boost could teach: common ones the ancestry does not give and the character
     /// does not already speak. The pick itself stays an option, so a list can show it as chosen.
     /// </summary>
     /// <param name="knownLanguages">Languages the character already speaks, from any source, before this level.</param>
@@ -476,8 +515,8 @@ public static class CFLevelUp
         return result;
     }
 
-    /// <summary>The language level 5's Intelligence boost teaches, if the build has picked one.</summary>
-    public static string? LevelFiveLanguage(
+    /// <summary>The language an Intelligence boost teaches, if the build has picked one.</summary>
+    public static string? BoostLanguage(
         IPrototypeManager prototypes,
         CFCharacterBuildData build,
         string? ancestryId,
@@ -501,15 +540,18 @@ public static class CFLevelUp
         {
             if (slot == CFLevelSlot.Boosts)
             {
-                build.AbilityBoostsLevel5 = sent.AbilityBoostsLevel5.Distinct().Take(CFAttributeMath.LevelFiveBoostCount).ToList();
+                var boosts = build.BoostsAt(level);
+                boosts.Clear();
+                boosts.AddRange(sent.BoostsAt(level).Where(ability => Enum.IsDefined(ability))
+                    .Distinct().Take(CFAttributeMath.LevelBoostCount));
                 continue;
             }
 
             SetPick(build, slot, level, Pick(sent, slot, level));
         }
 
-        // Level 5 may teach one language. Only new ones are taken, after those the character already has.
-        if (level == 5)
+        // An Intelligence boost may teach one language. Only new ones are taken, after those the character already has.
+        if (level is 5 or 10)
         {
             foreach (var language in sent.Languages)
             {

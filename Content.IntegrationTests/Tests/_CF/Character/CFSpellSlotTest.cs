@@ -94,13 +94,18 @@ public sealed class CFSpellSlotTest : GameTest
     [TestCase("Necromancer", new[] { 2, 2, 1 })]
     [TestCase("Psychic", new[] { 2, 2, 1 })]
     [TestCase("Summoner", new[] { 2, 2, 1 })]
-    public async Task EachCasterReachesItsTableAtLevelFive(string cls, int[] expected)
+    public async Task EachCasterReachesItsTableThroughTen(string cls, int[] expected)
     {
         await Server.WaitAssertion(() =>
         {
             var casting = Server.ProtoMan.Index<CFClassPrototype>(cls).Spellcasting;
             Assert.That(casting, Is.Not.Null);
             Assert.That(casting!.SlotsAt(5), Is.EqualTo(expected));
+            Assert.That(casting.SlotsAt(6), Is.EqualTo(Enumerable.Repeat(expected[0], 3)));
+            Assert.That(casting.SlotsAt(7), Is.EqualTo(expected.Prepend(expected[0])));
+            Assert.That(casting.SlotsAt(8), Is.EqualTo(Enumerable.Repeat(expected[0], 4)));
+            Assert.That(casting.SlotsAt(9), Is.EqualTo(expected.Prepend(expected[0]).Prepend(expected[0])));
+            Assert.That(casting.SlotsAt(10), Is.EqualTo(Enumerable.Repeat(expected[0], 5)));
         });
     }
 

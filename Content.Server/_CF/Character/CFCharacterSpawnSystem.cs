@@ -297,6 +297,15 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         var classId = sheet.Class?.ID;
         // The build comes from a client, so a feat it cannot have goes before anything reads it.
         var checkedBuild = profile.CFBuild.Clone();
+        // These slots are earned in play. A lobby profile cannot grant them in advance.
+        checkedBuild.LaterPicks.Clear();
+        checkedBuild.AbilityBoostsLevel10.Clear();
+        checkedBuild.PartialBoosts.Clear();
+        for (var level = 6; level <= CFExperienceComponent.MaxLevel; level++)
+        {
+            checkedBuild.BonusSkillIncreases.Remove(level);
+            checkedBuild.BonusSkillFeats.Remove(level);
+        }
         CFSkills.DropUnqualifiedFeats(_prototypes, checkedBuild, ancestryId);
         var chosenFeats = CFSkills.SelectedFeats(_prototypes, checkedBuild, ancestryId, classId, 1);
         var speedBonus = 0;

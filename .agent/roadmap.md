@@ -10,6 +10,8 @@ How to use this file:
 - Do not add "not played yet" or "not tested" lines. Say it in the reply to the user instead.
 - An option that cannot work in play keeps its flavour text and the word `TBA`, so `TBA` can be searched for. `python .agent/port-scripts/feature_scan.py` counts what works, per class and ancestry. `CFFeatureCoverageTest` stops placeholders coming back.
 
+Start with progression to 10, burrowing, swimming, mounts and fishing. Then resume the remaining sections. Build both sides, run targeted tests and join a local round for at least three minutes per stage. Record issues and commit each verified stage locally without pushing.
+
 Order: Part 1 is the Pathfinder rules still missing, most-used first. Part 2 is the game around them. Part 3 is small rule shortcuts to fix when the system is next touched.
 
 ## Part 1: Pathfinder 2e rules we do not have yet
@@ -18,8 +20,9 @@ Order: Part 1 is the Pathfinder rules still missing, most-used first. Part 2 is 
 
 The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
-- [ ] **Levels 6 to 20.** The cap is 5, so spells stop at rank 3, and master and legendary ranks, level 7 class features (Ever Ready, Thaumaturge adepts), advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 to 17 feats all wait on it.
-- [ ] **Swimming and breathing water.** Decided: port it from another fork. Waiting: 12 heritages (Seaweed Leshy, Tunnelflood Kobold, Wetlander Lizardfolk, Wavediver Tengu, Riverside Tripkee, Shoreline Strix, Undine, the Azarketi, Lotus Leshy, Rainfall Orc), Convergent Tides, Flood Stance, Student of Water, Swan Dive, Diving Armor, Amphibious Form and Construction, Raging Athlete, Flamboyant Athlete, Naval Training, Mobile Thralls' swim Speed, Aquatic Elf Warrior, Mariner's Fire, Marsh Runner.
+- [ ] **Options through level 10.** Import class features and feats through 10, including Ever Ready, Thaumaturge adepts, advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats.
+- [ ] **Burrowing.** Show digging with a sprite overlay during burrow movement. Keep the mover on the same z-level with normal collision.
+- [ ] **Swimming and breathing water.** Use RMC-14 and Trieste-Port-14 as references for water movement and physics. Waiting: 12 heritages (Seaweed Leshy, Tunnelflood Kobold, Wetlander Lizardfolk, Wavediver Tengu, Riverside Tripkee, Shoreline Strix, Undine, the Azarketi, Lotus Leshy, Rainfall Orc), Convergent Tides, Flood Stance, Student of Water, Swan Dive, Diving Armor, Amphibious Form and Construction, Raging Athlete, Flamboyant Athlete, Naval Training, Mobile Thralls' swim Speed, Aquatic Elf Warrior, Mariner's Fire, Marsh Runner.
 - [ ] **Flying and gliding.** Decided: flying is over open sky, chasms and holes. Needed, in order:
     - A `Flying` trait and a fly Speed on `CFCombatant`: never slips over the void, a chasm or a hole. Monsters set it in YAML; characters get it from a grant (bring back `CFGrantMovement`).
     - A flyer hangs a while over an opening before it must roll (`CFLedgeGraceSystem`).
@@ -28,9 +31,9 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
     - Then the options: Fledgling Flight, Soaring Flight, Leshy Glide, Tripkee Glide (a slow, drifting fall), True Flight and Perpetual Flight (Mothfolk), Glider Form (Summoner), and monsters with a printed fly Speed (the Juvenile Horned Dragon).
 - [ ] **Size.** Stored and unused: no reach, space or limit on Shove, Grapple and Trip by size, and no bigger body. Waiting: Larger Than Life, Increased Size, Shrink Down, Powerful Shove, Titan Wrestler, Inevitable Return's size check, Pixie's size, the grizzly bear's Large body.
 - [ ] **Hero Points.**
-- [ ] **Mounts and riding.** The Ride feat, Faithful Steed, Acclimated Mount, Galloping Launch, Steed Form, Rough Rider, a goblin dog. Barding needs a pet slot and an AC path (`ArmorFromEquipment` is off for creatures with printed AC), so `CFRatArmor` cannot be worn.
+- [ ] **Mounts and riding.** Check RMC-14's vehicles and Fallout 14's horses for riding and dismounting. The Ride feat, Faithful Steed, Acclimated Mount, Galloping Launch, Steed Form, Rough Rider, a goblin dog. Barding needs a pet slot and an AC path (`ArmorFromEquipment` is off for creatures with printed AC), so `CFRatArmor` cannot be worn.
 - [ ] **Conditions still missing:** petrified, stunned with a duration, retching to end sickened. Deafened does not make a creature immune to auditory effects, and fascinated does not end when it is attacked.
-- [ ] **Confused and controlled exist, but nothing causes them yet.** Confusion and Dominate are rank 4 and above. Move No! No! I Created You!, End It!'s fleeing and Panic the Dead's fleeing onto the real conditions.
+- [ ] **Confused and controlled exist, but nothing causes them yet.** Add Confusion at rank 4. Move No! No! I Created You!, End It!'s fleeing and Panic the Dead's fleeing onto the real conditions.
 - [ ] **Afflictions:** nothing cures one yet (Treat Poison and Treat Disease give a bonus only; spells and items should call `CFAfflictionSystem.Cure`). No virulent trait, no curses, no poisons as items or on a weapon (Poison Weapon, the Toxicologist), no poison on the dragon's jaws. Plague's sickened runs out on its own timer. Heritages: Sewer Rat's disease immunity, Created Fleshwarp, Irongut Goblin.
 - [ ] **Weaknesses on monsters.** None prints one yet. Recall Knowledge tells only level, weakest save and AC, so feats that reveal weaknesses or resistances have nothing to show (Whispers of Weakness, Esoteric Warden, Monster Warden).
 - [ ] **Immunities left:** to healing, to nonlethal attacks, object immunities. A spell attack that crits a creature immune to critical hits is treated as a plain hit, effects and all.
@@ -142,7 +145,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 ### 1.4 Spells and magic
 
-- [ ] **More spells.** The catalog has about 75 of several hundred through rank 3. First the ones options name: Mending, Knock, Ghostly Weapon, Gentle Breeze, Safe Passage, Telekinetic Hand, Message, Illusory Disguise, Ghost Sound, Phantasmal Minion, Mindlink, Thoughtful Gift, and the Animist apparitions' list (Acid Grip, Aqueous Orb, Create Food, Enthrall, Hypnotize, Mist, Wall of Wind, Wall of Thorns and the rest).
+- [ ] **More spells.** Fill the catalog through rank 5. First the ones options name: Mending, Knock, Ghostly Weapon, Gentle Breeze, Safe Passage, Telekinetic Hand, Message, Illusory Disguise, Ghost Sound, Phantasmal Minion, Mindlink, Thoughtful Gift, and the Animist apparitions' list (Acid Grip, Aqueous Orb, Create Food, Enthrall, Hypnotize, Mist, Wall of Wind, Wall of Thorns and the rest).
 - [ ] **Shapes the effect pipeline cannot do:** walls, teleports, illusions an NPC reacts to.
 - [ ] **Auras that follow the caster for a minute:** Bless and Bane are one pulse.
 - [ ] **Sustained spells that are still one cast:** Bless, Calm, Forbidding Ward, Figment, Prestidigitation (give each `sustained: true`).
@@ -203,6 +206,8 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 ### 2.2 Crafting, economy and CP14
 
+- [ ] **Fishing.** Use RMC-14's cast, wait for a bite and reel-in loop for casual downtime fishing.
+
 - [ ] Workbenches: batches of consumables, repairing items, reverse-engineering formulas, structures still on the stock construction menu. Tanner, cooking and furnace bench views. CP14's 68 unported recipe results (clothing, bags, vials, other crossbolts, keys and lock items, the pipe, the wrench), so the Clothing, Bags and Alchemy handbooks teach little.
 - [ ] Cosmetic pieces: weapon slots (guard, grip, inlay) wait for art drawn for our sprites; pieces in the lobby shop; materials and Battlezoo parts (a design of their own, since they change numbers).
 - [ ] Locks: portable lock items, repairing a broken toolkit, improvised picks.
@@ -253,7 +258,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 ## Part 3: Rule shortcuts to fix when the system is next touched
 
 - [ ] Reposition moves up to 10 feet; the rule is 5, or 10 on a critical success.
-- [ ] Aid's critical success is always +2; more at master and legendary.
+- [ ] Aid's critical success is always +2; increase it at master.
 - [ ] Treat Wounds always takes the highest DC the healer can; the rule lets them choose.
 - [ ] Shove's Stride after the target is not automatic; dropping a weapon to take a plain failure on a critical failure is not offered; Disarm's -2 applies to all the target's attacks.
 - [ ] Trip, Shove and Disarm with an agile weapon are not agile.
@@ -298,7 +303,9 @@ Standing decisions, so they are not asked again.
 - Sustained spells keep themselves going for a minute with no input; only Dispel Magic ends one early.
 - Reactions are automatic and only fire when they change the outcome.
 - Flying is over open sky, chasms and holes; open sky is a fall into the void.
-- Swimming will be ported from another fork.
+- PF2e imports stop at level 10, including spell ranks through 5. Use a plain white placeholder when no suitable art exists.
+- Burrowing is a same-level sprite effect. Swimming uses RMC-14 and Trieste-Port-14 as references. Check reuse terms on individual files and assets.
+- Fishing is a downtime activity with no Pathfinder checks, rolls, XP or feat requirements.
 - Z-levels are CrystallEdge's, with eshhhed's permission for that code alone.
 - Deities are our own pantheon; speaking to a god is stock prayer.
 - Languages matter, for roleplay.

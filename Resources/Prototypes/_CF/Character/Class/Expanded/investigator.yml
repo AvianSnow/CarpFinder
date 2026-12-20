@@ -8,7 +8,7 @@
   keyAbility: Intelligence
   hitPointsAbility: Constitution
   classDC: cf-class-investigator
-  bonusSkillFeats: [ 3, 5 ]
+  bonusSkillFeats: [ 3, 5, 7, 9 ]
   proficiencies:
     perception:
       expert:

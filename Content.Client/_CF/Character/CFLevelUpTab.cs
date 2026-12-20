@@ -316,36 +316,37 @@ public sealed partial class CFLevelUpTab : BoxContainer
 
     private Control BoostsRow()
     {
+        var boosts = _build!.BoostsAt(Next);
         var box = new BoxContainer { Orientation = LayoutOrientation.Horizontal, SeparationOverride = 4 };
         foreach (var ability in Enum.GetValues<CFAbility>())
         {
-            var picked = _build!.AbilityBoostsLevel5.Contains(ability);
+            var picked = boosts.Contains(ability);
             var button = new Button
             {
                 Text = Loc.GetString($"cf-ability-short-{ability.ToString().ToLowerInvariant()}"),
                 ToggleMode = true,
                 Pressed = picked,
-                Disabled = !picked && _build.AbilityBoostsLevel5.Count >= CFAttributeMath.LevelFiveBoostCount,
+                Disabled = !picked && boosts.Count >= CFAttributeMath.LevelBoostCount,
             };
             var captured = ability;
             button.OnToggled += args =>
             {
                 if (args.Pressed)
-                    _build.AbilityBoostsLevel5.Add(captured);
+                    boosts.Add(captured);
                 else
-                    _build.AbilityBoostsLevel5.Remove(captured);
+                    boosts.Remove(captured);
                 Changed();
             };
             box.AddChild(button);
         }
 
-        return Row(Loc.GetString("cf-levelup-boosts-pick", ("count", CFAttributeMath.LevelFiveBoostCount)), box);
+        return Row(Loc.GetString("cf-levelup-boosts-pick", ("count", CFAttributeMath.LevelBoostCount)), box);
     }
 
     private Control LanguageRow()
     {
         var options = CFLevelUp.LanguageOptions(_prototypes, _build!, _ancestryId, _modifiers, _known);
-        var current = CFLevelUp.LevelFiveLanguage(_prototypes, _build!, _ancestryId, _modifiers);
+        var current = CFLevelUp.BoostLanguage(_prototypes, _build!, _ancestryId, _modifiers);
         var button = new OptionButton();
         button.AddItem(Loc.GetString("cf-levelup-choose"), 0);
         for (var i = 0; i < options.Count; i++)

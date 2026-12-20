@@ -4,6 +4,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Languages;
 using Content.Shared.Preferences;
@@ -48,6 +49,66 @@ public sealed class CFLevelUpTest : GameTest
     }
 
     private int Level(EntityUid hero) => SEntMan.GetComponent<CFCombatantComponent>(hero).Level;
+
+    [Test]
+    public async Task LaterPicksAreValidatedAndStopAtTen()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var build = new CFCharacterBuildData
+            {
+                Class = "Fighter",
+                ClassTrainedSkills = new() { "Athletics" },
+                SkillIncreaseLevel3 = "Athletics",
+                AbilityBoostsLevel5 = new() { CFAbility.Strength, CFAbility.Dexterity },
+            };
+            CFLevelUp.SetPick(build, CFLevelSlot.SkillIncrease, 9, "Athletics");
+            var hero = Hero(build);
+            var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            var scores = SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers;
+            scores[CFAbility.Strength] = 4;
+            scores[CFAbility.Dexterity] = 3;
+            var experience = SEntMan.System<CFExperienceSystem>();
+            experience.AddXpAndLevelUp(hero, 4 * CFExperienceComponent.XpPerLevel);
+            Assert.That(xp.Build!.LaterPicks, Is.Empty);
+            Assert.That(scores[CFAbility.Strength], Is.EqualTo(4));
+            Assert.That(scores[CFAbility.Dexterity], Is.EqualTo(4));
+            Assert.That(CFLevelUp.SkillOptions(Protos, xp.Build, xp.AncestryId, 6).Any(s => s.ID == "Athletics"), Is.False);
+            experience.AddXp(hero, 6 * CFExperienceComponent.XpPerLevel);
+
+            var sent = xp.Build.Clone();
+            var feat = CFLevelUp.FeatOptions(Protos, sent, xp.AncestryId, CFLevelSlot.ClassFeat, 6).First();
+            CFLevelUp.SetPick(sent, CFLevelSlot.ClassFeat, 6, feat.ID);
+            CFLevelUp.SetPick(sent, CFLevelSlot.SkillIncrease, 7, "Athletics");
+            Assert.That(experience.TryLevelUp(hero, sent));
+            Assert.That(CFLevelUp.Pick(xp.Build, CFLevelSlot.SkillIncrease, 7), Is.Null);
+            Assert.That(CFLevelUp.Pick(xp.Build, CFLevelSlot.ClassFeat, 6), Is.EqualTo(feat.ID));
+            Assert.That(experience.TryLevelUp(hero, sent));
+            Assert.That(CFDefense.SkillRank(Protos, combat, "Athletics"), Is.EqualTo(CFProficiencyRank.Master));
+            Assert.That(CFSkills.BuildRank(Protos, xp.Build, xp.AncestryId, "Athletics", 7), Is.EqualTo(CFProficiencyRank.Master));
+
+            sent = xp.Build.Clone();
+            CFLevelUp.SetPick(sent, CFLevelSlot.ClassFeat, 6, null);
+            CFLevelUp.SetPick(sent, CFLevelSlot.ClassFeat, 8, feat.ID);
+            Assert.That(experience.TryLevelUp(hero, sent));
+            Assert.That(CFLevelUp.Pick(xp.Build, CFLevelSlot.ClassFeat, 6), Is.EqualTo(feat.ID));
+            Assert.That(CFLevelUp.Pick(xp.Build, CFLevelSlot.ClassFeat, 8), Is.Null);
+            CFLevelUp.SetPick(sent, CFLevelSlot.SkillIncrease, 9, "Athletics");
+            Assert.That(experience.TryLevelUp(hero, sent));
+            Assert.That(CFLevelUp.Pick(xp.Build, CFLevelSlot.SkillIncrease, 9), Is.Null);
+
+            sent.AbilityBoostsLevel10 = new() { CFAbility.Strength, CFAbility.Dexterity, CFAbility.Strength };
+            Assert.That(experience.TryLevelUp(hero, sent));
+            Assert.That(scores[CFAbility.Strength], Is.EqualTo(5));
+            Assert.That(scores[CFAbility.Dexterity], Is.EqualTo(4));
+            Assert.That(xp.Build.AbilityBoostsLevel10, Has.Count.EqualTo(2));
+            Assert.That(experience.TryLevelUp(hero), Is.False);
+            Assert.That(Level(hero), Is.EqualTo(10));
+            Assert.That(xp.Xp, Is.EqualTo(CFExperienceComponent.XpPerLevel));
+        });
+    }
 
     [Test]
     public async Task XpWaitsForThePlayerToTakeTheLevel()
@@ -162,7 +223,8 @@ public sealed class CFLevelUpTest : GameTest
                 var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
                 var experience = SEntMan.System<CFExperienceSystem>();
                 var reports = SEntMan.System<CFLevelUpReportSystem>();
-                var started = System.DateTime.UtcNow.AddSeconds(-1);
+                var name = System.Guid.NewGuid().ToString("N");
+                SEntMan.System<MetaDataSystem>().SetEntityName(hero, name);
 
                 experience.AddXp(hero, CFExperienceComponent.XpPerLevel);
                 Assert.That(experience.TryLevelUp(hero, xp.Build!.Clone()), "Open picks do not stop the level.");
@@ -170,10 +232,7 @@ public sealed class CFLevelUpTest : GameTest
 
                 var folder = reports.ReportFolder();
                 Assert.That(System.IO.Directory.Exists(folder), folder);
-                file = System.IO.Directory.GetFiles(folder, "*_level2.json")
-                    .Where(path => System.IO.File.GetLastWriteTimeUtc(path) >= started)
-                    .OrderByDescending(System.IO.File.GetLastWriteTimeUtc)
-                    .FirstOrDefault();
+                file = System.IO.Directory.GetFiles(folder, $"*_{name}_level2.json").SingleOrDefault();
                 Assert.That(file, Is.Not.Null, "A report is written.");
 
                 var report = System.Text.Json.Nodes.JsonNode.Parse(System.IO.File.ReadAllText(file!))!;

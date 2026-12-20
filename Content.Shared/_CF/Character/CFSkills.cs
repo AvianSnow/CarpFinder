@@ -99,12 +99,9 @@ public static class CFSkills
     }
 
     /// <summary>
-    /// Background + free class skill picks for a build (class fixed skills stay on the class list).
-    /// </summary>
-    /// <summary>
     /// A skill increase raises a rank by one. Master needs level 7, so nothing below that goes past Expert.
     /// </summary>
-    public static CFProficiencyRank RaiseRank(CFProficiencyRank rank, int increases)
+    public static CFProficiencyRank RaiseRank(CFProficiencyRank rank, int increases, int level = 1)
     {
         for (var i = 0; i < increases; i++)
         {
@@ -112,6 +109,8 @@ public static class CFSkills
                 rank = CFProficiencyRank.Trained;
             else if (rank == CFProficiencyRank.Trained)
                 rank = CFProficiencyRank.Expert;
+            else if (rank == CFProficiencyRank.Expert && level >= 7)
+                rank = CFProficiencyRank.Master;
         }
 
         return rank;
@@ -140,16 +139,17 @@ public static class CFSkills
         if (level >= 5 && build.SkillIncreaseLevel5?.Id == skillId)
             increases++;
 
-        if (cls != null)
+        // A wasted early pick cannot turn into a master increase on reaching level 7.
+        var rank = RaiseRank(GetSkillRank(cls, background, skillId, trained), increases);
+        for (var at = 2; at <= Math.Min(level, CFExperienceComponent.MaxLevel); at++)
         {
-            foreach (var bonusLevel in cls.BonusSkillIncreases)
-            {
-                if (bonusLevel <= level && build.BonusSkillIncreases.GetValueOrDefault(bonusLevel) == skillId)
-                    increases++;
-            }
+            if (at is 7 or 9 && CFLevelUp.Pick(build, CFLevelSlot.SkillIncrease, at) == skillId)
+                rank = RaiseRank(rank, 1, at);
+            if (cls?.BonusSkillIncreases.Contains(at) == true && build.BonusSkillIncreases.GetValueOrDefault(at) == skillId)
+                rank = RaiseRank(rank, 1, at);
         }
 
-        return RaiseRank(GetSkillRank(cls, background, skillId, trained), increases);
+        return rank;
     }
 
     /// <summary>Whether this build meets a feat's skill requirement at a level.</summary>
@@ -194,10 +194,16 @@ public static class CFSkills
             var modifiers = CFAttributeMath.ComputeModifiers(prototypes, species, build);
             if (level >= 5)
             {
-                foreach (var boost in build.AbilityBoostsLevel5.Distinct().Take(CFAttributeMath.LevelFiveBoostCount))
+                foreach (var boost in build.AbilityBoostsLevel5.Distinct().Take(CFAttributeMath.LevelBoostCount))
                 {
                     CFAttributeMath.TryLevelBoost(modifiers, boost);
                 }
+            }
+
+            if (level >= 10)
+            {
+                foreach (var boost in build.AbilityBoostsLevel10.Distinct().Take(CFAttributeMath.LevelBoostCount))
+                    CFAttributeMath.TryLevelBoost(modifiers, boost, build.PartialBoosts.Contains(boost));
             }
 
             foreach (var (ability, least) in feat.RequiresAbility)
@@ -248,6 +254,19 @@ public static class CFSkills
 
         if (level >= 5)
             AddFeat(prototypes, result, build.AncestryFeatLevel5, feat => feat.Fits(ancestryId, 5));
+
+        foreach (var (at, slot, id) in build.LaterFeats(level))
+        {
+            AddFeat(prototypes, result, new ProtoId<CFFeatPrototype>(id), feat => slot switch
+            {
+                CFLevelSlot.ClassFeat => feat.FitsClass(classId, at) && CFClassChoices.MeetsRequirement(prototypes, build, feat),
+                CFLevelSlot.SkillFeat => feat.FitsSkillSlot(at),
+                CFLevelSlot.GeneralFeat => feat.FitsGeneralSlot(at),
+                CFLevelSlot.AncestryFeat => feat.Fits(ancestryId, at),
+                CFLevelSlot.ArchetypeFeat => CFArchetypes.Fits(prototypes, build, feat, at),
+                _ => false,
+            });
+        }
 
         if (classId != null && prototypes.TryIndex<CFClassPrototype>(classId, out var cls))
         {
@@ -455,6 +474,16 @@ public static class CFSkills
             if (BadArchetype(build.ArchetypeFeatLevel4, 4))
             {
                 build.ArchetypeFeatLevel4 = null;
+                again = true;
+            }
+
+            foreach (var (at, slot, id) in build.LaterFeats(CFExperienceComponent.MaxLevel).ToList())
+            {
+                if (!Bad(id, at) && (slot != CFLevelSlot.ArchetypeFeat
+                    || !BadArchetype(new ProtoId<CFFeatPrototype>(id), at)))
+                    continue;
+
+                CFLevelUp.SetPick(build, slot, at, null);
                 again = true;
             }
 

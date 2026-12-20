@@ -7,8 +7,8 @@
   keyAbility: Dexterity
   hitPointsAbility: Constitution
   classDC: cf-class-rogue
-  bonusSkillFeats: [ 1, 3, 5 ]
-  bonusSkillIncreases: [ 2, 4 ]
+  bonusSkillFeats: [ 1, 3, 5, 7, 9 ]
+  bonusSkillIncreases: [ 2, 4, 6, 8, 10 ]
   proficiencies:
     perception:
       expert:

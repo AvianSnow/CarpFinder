@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Progression through level 10, 20 December 2026
+
+Characters keep their original level 1–5 choices and can earn levels 6–10 through the sheet. The server validates later picks. Master skills start at 7, level 10 completes partial boosts, and all 12 caster tables reach rank 5. Class features, feats and spells still awaiting import remain on the roadmap. Concurrent level-up reports now use separate files. The full Tools build passed, 80 targeted tests passed and the local Sky Castle client stayed in gameplay for 184 seconds with no errors logged.
+
 The finished phases, moved out of `roadmap.md` on 6 November 2026. It is history, so it is not loaded each session. Look here for why something was built the way it is.
 
 Items that were still open went to `roadmap.md`, and their lines were removed here. A "How it landed" note can still mention a gap, and where that gap is still open it is listed in `roadmap.md`.
