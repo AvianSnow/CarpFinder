@@ -31,6 +31,10 @@ public sealed partial class CFShieldComponent : Component
     [DataField, AutoNetworkedField]
     public bool Raised;
 
+    /// <summary>A warding shield that survived a lethal blow loses one AC until repaired.</summary>
+    [DataField, AutoNetworkedField]
+    public bool SavedFromDestruction;
+
     /// <summary>Feet of Speed lost while held. Strength does not reduce it. Negative.</summary>
     [DataField, AutoNetworkedField]
     public int SpeedPenalty;

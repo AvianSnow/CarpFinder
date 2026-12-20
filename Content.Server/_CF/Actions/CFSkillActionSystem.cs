@@ -63,6 +63,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private CFAfflictionSystem _afflictions = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
+    [Dependency] private CFShieldSystem _shields = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFLedgeGraceSystem _ledge = default!;
@@ -589,10 +590,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         };
 
         if (change != 0)
-        {
-            shield.Comp.Hp = Math.Clamp(shield.Comp.CurrentHp + change, 0, shield.Comp.MaxHp);
-            Dirty(shield);
-        }
+            _shields.ChangeHitPoints(user, shield, change);
 
         _popup.PopupEntity(Loc.GetString($"cf-skill-repair-{Key(degree)}"), shield, user);
         return degree;

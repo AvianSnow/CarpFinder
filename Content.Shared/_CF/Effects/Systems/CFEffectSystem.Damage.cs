@@ -115,7 +115,7 @@ public sealed partial class CFEffectSystem
     /// A creature already at 0 HP gains dying instead.
     /// </summary>
     public void DealDamage(EntityUid user, EntityUid target, int amount, string damageType, bool critical,
-        bool attackRoll = false, bool persistent = false)
+        bool attackRoll = false, bool persistent = false, bool magical = false)
     {
         if (!_bridge.TryEnsureCombatTarget(target, out var combat, out var hardness, out var isObject))
             return;
@@ -134,6 +134,13 @@ public sealed partial class CFEffectSystem
 
         if (!isObject)
         {
+            if (magical && amount > 0 && _shields.TryGetRaisedAdeptShield(target, out var shield)
+                && !shield.Comp.Broken && !_reactions.OutranksShieldBlock(target, user, damageType, critical && attackRoll)
+                && _conditions.TrySpendReaction(target, CFReactions.Block))
+            {
+                amount = _shields.Block(target, shield, amount);
+            }
+
             amount = _reactions.AnswerDamage(target, user, amount, damageType);
             amount = _tempHp.Absorb(target, combat, amount);
         }

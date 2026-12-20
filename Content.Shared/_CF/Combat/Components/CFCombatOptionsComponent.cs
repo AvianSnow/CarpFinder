@@ -250,6 +250,9 @@ public sealed partial class CFCombatOptionsComponent : Component
     public bool WeaponImplement;
 
     [DataField, AutoNetworkedField]
+    public bool ShieldImplement;
+
+    [DataField, AutoNetworkedField]
     public CFImplementKind? AdeptImplement;
 
     /// <summary>When this creature last cast a spell. Unleash Psyche needs a recent one.</summary>
@@ -928,6 +931,7 @@ public enum CFCombatOption : byte
     GuardianArmor,
     ImplementEmpowerment,
     WeaponImplement,
+    ShieldImplement,
     ExpertOverdrive,
     DeadlySimplicity,
     AggressiveBlock,

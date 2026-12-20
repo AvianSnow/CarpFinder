@@ -1717,12 +1717,16 @@ public sealed partial class CFConditionSystem : EntitySystem
 
     private int DefenseStatus(EntityUid uid, CFDefenseType defense, HashSet<ProtoId<CFTraitPrototype>>? traits = null)
     {
+        var ward = defense != CFDefenseType.Perception && traits?.Contains("Magical") == true
+            && _shields.TryGetRaisedAdeptShield(uid, out _)
+            ? _shields.RaisedBonus(uid)
+            : 0;
         var status = defense switch
         {
             CFDefenseType.Perception => _bonuses.Total(uid, CFBonusStat.Perception, traits: traits),
-            CFDefenseType.Reflex => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Reflex, traits),
-            CFDefenseType.Will => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Will, traits),
-            _ => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Fortitude, traits),
+            CFDefenseType.Reflex => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Reflex, traits, statusFloor: ward),
+            CFDefenseType.Will => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Will, traits, statusFloor: ward),
+            _ => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Fortitude, traits, statusFloor: ward),
         };
 
         // Fatigued lowers every save, and deafened and fascinated lower Perception. The worst of them counts, once.

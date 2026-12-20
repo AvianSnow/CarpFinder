@@ -553,6 +553,7 @@ public sealed partial class CFEffectSystem : EntitySystem
     [Dependency] private CFPsiSystem _psi = default!;
     [Dependency] private CFTauntSystem _taunts = default!;
     [Dependency] private CFReactionSystem _reactions = default!;
+    [Dependency] private CFShieldSystem _shields = default!;
     [Dependency] private CFVfxSystem _vfx = default!;
     [Dependency] private CFTemporaryHpSystem _tempHp = default!;
     [Dependency] private CFStanceSystem _stances = default!;

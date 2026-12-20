@@ -7,7 +7,8 @@ cf-chalice-wait = Wait for the chalice to gather another sip.
 cf-pick-adeptlantern = Lantern — light and Perception bonus reach 30 feet. Invisible creatures in the light remain concealed.
 cf-pick-adeptmirror = Mirror — TBA
 cf-pick-adeptregalia = Regalia — +2 damage and +1 to saves against mental effects while held
-cf-pick-adeptshield = Shield — TBA
+cf-shield-examine-warding = [color=orange]Broken warding shield[/color] with { $hp }/{ $max } HP. Raising it gives +{ $ac } AC. Repair it above { $bt } HP to block again.
+cf-pick-adeptshield = Shield — raise your warding shield to apply its AC bonus to saves against magic and block magical damage
 cf-pick-adepttome = Tome — master daily skills at levels 7 and 9. Hold it to Recall Knowledge for free once per turn and gain +1 on your next Strike against that creature on success.
 cf-pick-adeptwandfire = Wand — add fire, extend range to 120 feet and apply elemental effects
 cf-pick-adeptwandcold = Wand — add cold, extend range to 120 feet and apply elemental effects

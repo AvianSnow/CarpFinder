@@ -39,6 +39,7 @@ public sealed partial class CFActivitySystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFStrikeSystem _strikes = default!;
+    [Dependency] private CFShieldSystem _shields = default!;
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private CFManeuverSystem _maneuvers = default!;
     [Dependency] private CFBonusSystem _bonuses = default!;
@@ -362,6 +363,8 @@ public sealed partial class CFActivitySystem : EntitySystem
         else
         {
             opt.Exploited = target;
+            if (opt.ShieldImplement)
+                _shields.RaiseImplement(user);
             _conditions.SetOffGuardTo(target, user, 60f);
             _popup.PopupEntity(Loc.GetString("cf-act-exploit"), user, user);
             if (opt.EsotericWarden)

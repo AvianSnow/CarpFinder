@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Warding shields, 21 December 2026
+
+Both shield implement choices grant Shield Block. An otherwise destroyed warding shield stays at 1 HP with reduced AC. It can still be raised, but blocking requires repairs. From level 5, Exploit Vulnerability raises it for free. Adepts can block magical damage and use its raised bonus on saves against magic without stacking status bonuses. The full Tools build, 132 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Lantern adept, 21 December 2026
 
 Upgrading a held lantern expands its light and Perception aura to 30 feet. Nearby invisible creatures become faintly visible and still require a DC 5 flat check to target. Leaving the light restores their underlying stealth and concealment. The full Tools build, 80 tests including a connected client and 184 seconds in Sky Castle gameplay passed without logged errors.

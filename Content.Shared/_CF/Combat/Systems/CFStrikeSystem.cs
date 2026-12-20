@@ -1342,7 +1342,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (damage <= 0 || spellShield)
             return Math.Max(0, damage);
 
-        if (!_shields.TryGetRaisedShield(target, out var shield))
+        if (!_shields.TryGetRaisedShield(target, out var shield) || shield.Comp.Broken)
             return damage;
 
         // A reaction ranked above Shield Block gets this damage first.

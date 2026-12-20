@@ -221,12 +221,13 @@ public sealed partial class CFBonusSystem : EntitySystem
         CFBonusStat stat,
         CFBonusStat? also = null,
         HashSet<ProtoId<CFTraitPrototype>>? traits = null,
-        string? skill = null)
+        string? skill = null,
+        int statusFloor = 0)
     {
         if (!TryComp(uid, out CFBonusesComponent? comp) || comp.Bonuses.Count == 0)
-            return 0;
+            return statusFloor;
 
-        return Total(comp.Bonuses, stat, also, traits, skill);
+        return Total(comp.Bonuses, stat, also, traits, skill, statusFloor: statusFloor);
     }
 
     /// <summary>
@@ -250,10 +251,11 @@ public sealed partial class CFBonusSystem : EntitySystem
         CFBonusStat? also = null,
         HashSet<ProtoId<CFTraitPrototype>>? traits = null,
         string? skill = null,
-        bool timedOnly = false)
+        bool timedOnly = false,
+        int statusFloor = 0)
     {
         // Plain locals per type: stackalloc/Span fails the client sandbox's IL verification.
-        int status = 0, statusPenalty = 0;
+        int status = statusFloor, statusPenalty = 0;
         int circumstance = 0, circumstancePenalty = 0;
         int item = 0, itemPenalty = 0;
         var untyped = 0;

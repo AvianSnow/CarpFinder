@@ -338,6 +338,8 @@
     - !type:CFGrantItem
       item: CFImplementShield
     - !type:CFGrantOption
+      option: ShieldImplement
+    - !type:CFGrantOption
       option: ShieldBlock
 
 - type: cfClassChoice
@@ -353,6 +355,8 @@
       grants:
         - !type:CFGrantItem
           item: CFImplementShield
+        - !type:CFGrantOption
+          option: ShieldImplement
         - !type:CFGrantOption
           option: ShieldBlock
 

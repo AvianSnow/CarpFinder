@@ -116,6 +116,96 @@ public sealed class CFImplementTest : GameTest
         });
     }
 
+    [TestCase("ImplementShield")]
+    [TestCase("SecondImplementShield")]
+    public async Task WardingShieldSurvivesAndExploitRaisesItAtFive(string choice)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            var target = Spawn("CFImplementFoe", 1);
+            var pick = Server.ProtoMan.Index<CFClassChoicePrototype>(choice);
+            if (choice == "ImplementShield")
+                Choose(hero, choice);
+            else
+                Features.Apply(hero, pick.Features.Single(f => f.Level == 5).Grants, choice);
+
+            var uid = Spawn("CFImplementShield");
+            Assert.That(Hands.TryPickupAnyHand(hero, uid));
+            var item = SEntMan.GetComponent<CFShieldComponent>(uid);
+            var shields = SEntMan.System<CFShieldSystem>();
+            var actions = SEntMan.System<CFActivitySystem>();
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            combat.Level = 4;
+            actions.Mark(hero, target, prey: false);
+            Assert.That(item.Raised, Is.False);
+            combat.Level = 5;
+            actions.Mark(hero, target, prey: true);
+            Assert.That(item.Raised, Is.False);
+            actions.Mark(hero, target, prey: false);
+            Assert.That(shields.RaisedBonus(hero), Is.EqualTo(2));
+
+            Assert.That(shields.Block(hero, (uid, item), 40), Is.EqualTo(35));
+            Assert.That(item.CurrentHp, Is.EqualTo(1));
+            Assert.That(item.Broken);
+            Assert.That(shields.RaisedBonus(hero), Is.EqualTo(1));
+            Assert.That(shields.Block(hero, (uid, item), 5), Is.EqualTo(5));
+            shields.SetRaised((uid, item), false);
+            actions.Mark(hero, target, prey: false);
+            Assert.That(item.Raised);
+            shields.ChangeHitPoints(hero, (uid, item), 9);
+            Assert.That(shields.RaisedBonus(hero), Is.EqualTo(1));
+            shields.ChangeHitPoints(hero, (uid, item), 1);
+            Assert.That(shields.RaisedBonus(hero), Is.EqualTo(2));
+            Assert.That(shields.Block(hero, (uid, item), 5), Is.Zero);
+        });
+    }
+
+    [TestCase("CFImplementShield", true, true, true)]
+    [TestCase("CFSteelShield", true, true, false)]
+    [TestCase("CFImplementShield", false, true, false)]
+    [TestCase("CFImplementShield", true, false, false)]
+    public async Task OnlyRaisedAdeptShieldBlocksMagic(string prototype, bool adept, bool raised, bool wards)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            var foe = Spawn("CFImplementFoe", 1);
+            Choose(hero, "ImplementShield");
+            if (adept)
+                Upgrade(hero, "Shield");
+            var uid = Spawn(prototype);
+            Assert.That(Hands.TryPickupAnyHand(hero, uid));
+            var item = SEntMan.GetComponent<CFShieldComponent>(uid);
+            SEntMan.System<CFShieldSystem>().SetRaised((uid, item), raised);
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var magic = new HashSet<ProtoId<CFTraitPrototype>> { "Magical" };
+            int Save(CFDefenseType defense, bool magical = true) =>
+                conditions.DefenseModifier(hero, defense, magical ? magic : null);
+
+            foreach (var defense in new[] { CFDefenseType.Fortitude, CFDefenseType.Reflex, CFDefenseType.Will })
+                Assert.That(Save(defense) - Save(defense, false), Is.EqualTo(wards ? 2 : 0));
+            Assert.That(Save(CFDefenseType.Perception), Is.EqualTo(Save(CFDefenseType.Perception, false)));
+            var will = Save(CFDefenseType.Will, false);
+            SEntMan.System<CFBonusSystem>().AddBonus(hero, CFBonusStat.Saves, CFBonusType.Status, 1, 6f);
+            Assert.That(Save(CFDefenseType.Will) - will, Is.EqualTo(wards ? 2 : 1));
+
+            var attack = new CFDamageEffect { Flat = 9, DamageType = "Fire", ScaleByDegree = false };
+            var args = new CFEffectArgs { User = foe, Target = hero, Source = foe };
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            attack.Apply(SEntMan, args);
+            Assert.That(combat.CurrentHp, Is.EqualTo(491));
+            args.Traits = magic;
+            attack.Apply(SEntMan, args);
+            Assert.That(combat.CurrentHp, Is.EqualTo(wards ? 487 : 482));
+            Assert.That(item.CurrentHp, Is.EqualTo(wards ? 16 : 20));
+            attack.Apply(SEntMan, args);
+            Assert.That(combat.CurrentHp, Is.EqualTo(wards ? 478 : 473), "Only one reaction");
+        });
+    }
+
     [Test]
     public async Task AdeptAmuletLeavesResistanceOnlyForTheDamageItIntercepted()
     {

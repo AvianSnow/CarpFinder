@@ -873,6 +873,9 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.ImplementEmpowerment:
                 options.ImplementEmpowerment = true;
                 break;
+            case CFCombatOption.ShieldImplement:
+                options.ShieldImplement = true;
+                break;
             case CFCombatOption.WeaponImplement:
                 options.WeaponImplement = true;
                 break;

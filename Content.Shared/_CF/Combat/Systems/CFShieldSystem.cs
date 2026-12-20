@@ -22,12 +22,60 @@ public sealed partial class CFShieldSystem : EntitySystem
     [Dependency] private Content.Shared.Movement.Systems.MovementSpeedModifierSystem _speed = default!;
     [Dependency] private CFEmblazonSystem _emblazon = default!;
 
-    /// <summary>A shield in either hand that is not broken.</summary>
+    private bool IsImplement(EntityUid user, EntityUid item)
+    {
+        return CompOrNull<CFCombatOptionsComponent>(user)?.ShieldImplement == true
+            && CompOrNull<CFImplementComponent>(item)?.Kind == CFImplementKind.Shield;
+    }
+
+    private bool CanRaise(EntityUid user, Entity<CFShieldComponent> shield)
+    {
+        return !shield.Comp.Broken || IsImplement(user, shield.Owner);
+    }
+
+    public void ChangeHitPoints(EntityUid user, Entity<CFShieldComponent> shield, int change)
+    {
+        shield.Comp.Hp = Math.Clamp(shield.Comp.CurrentHp + change, 0, shield.Comp.MaxHp);
+        if (shield.Comp.Hp == 0 && IsImplement(user, shield.Owner))
+        {
+            shield.Comp.Hp = 1;
+            shield.Comp.SavedFromDestruction = true;
+        }
+
+        if (!shield.Comp.Broken)
+            shield.Comp.SavedFromDestruction = false;
+
+        Dirty(shield);
+    }
+
+    public void RaiseImplement(EntityUid user)
+    {
+        if (CompOrNull<CFCombatantComponent>(user)?.Level is not >= 5)
+            return;
+
+        foreach (var item in _hands.EnumerateHeld(user))
+        {
+            if (IsImplement(user, item) && TryComp(item, out CFShieldComponent? shield))
+            {
+                SetRaised((item, shield), true);
+                return;
+            }
+        }
+    }
+
+    public bool TryGetRaisedAdeptShield(EntityUid user, out Entity<CFShieldComponent> shield)
+    {
+        shield = default;
+        return CompOrNull<CFCombatOptionsComponent>(user)?.AdeptImplement == CFImplementKind.Shield
+            && TryGetRaisedShield(user, out shield) && IsImplement(user, shield.Owner);
+    }
+
+    /// <summary>A shield in either hand that can be raised, including a broken warding shield.</summary>
     public bool TryGetUsableShield(EntityUid user, out Entity<CFShieldComponent> shield)
     {
         foreach (var held in _hands.EnumerateHeld(user))
         {
-            if (!TryComp(held, out CFShieldComponent? comp) || comp.Broken)
+            if (!TryComp(held, out CFShieldComponent? comp) || !CanRaise(user, (held, comp)))
                 continue;
 
             shield = (held, comp);
@@ -43,7 +91,7 @@ public sealed partial class CFShieldSystem : EntitySystem
     {
         foreach (var held in _hands.EnumerateHeld(user))
         {
-            if (!TryComp(held, out CFShieldComponent? comp) || !comp.Raised || comp.Broken)
+            if (!TryComp(held, out CFShieldComponent? comp) || !comp.Raised || !CanRaise(user, (held, comp)))
                 continue;
 
             shield = (held, comp);
@@ -76,7 +124,8 @@ public sealed partial class CFShieldSystem : EntitySystem
             return shield.Comp.TakeCoverBonus;
 
         // Elegant Buckler: only a buckler gives as little as +1.
-        return shield.Comp.AcBonus == 1 && CompOrNull<CFCombatOptionsComponent>(user)?.ElegantBuckler == true ? 2 : shield.Comp.AcBonus;
+        var bonus = shield.Comp.AcBonus == 1 && CompOrNull<CFCombatOptionsComponent>(user)?.ElegantBuckler == true ? 2 : shield.Comp.AcBonus;
+        return shield.Comp.SavedFromDestruction ? Math.Max(0, bonus - 1) : bonus;
     }
 
     private bool InCover(EntityUid user, Entity<CFShieldComponent> shield)
@@ -110,7 +159,7 @@ public sealed partial class CFShieldSystem : EntitySystem
             return;
         }
 
-        if (ent.Comp.Broken || !_actions.TrySpendActions(args.User, 1))
+        if (!CanRaise(args.User, ent) || !_actions.TrySpendActions(args.User, 1))
             return;
 
         SetRaised(ent, true);
@@ -162,6 +211,8 @@ public sealed partial class CFShieldSystem : EntitySystem
     {
         if (damage <= 0)
             return 0;
+        if (shield.Comp.Broken)
+            return damage;
 
         // Blessed Shield is a minor reinforcing rune: 3 more Hardness, to 8 at most.
         var blessed = CompOrNull<CFCombatOptionsComponent>(user)?.BlessedShield == true
@@ -181,8 +232,7 @@ public sealed partial class CFShieldSystem : EntitySystem
     public void DamageShield(EntityUid user, Entity<CFShieldComponent> shield, int amount)
     {
         var wasBroken = shield.Comp.Broken;
-        shield.Comp.Hp = Math.Max(0, shield.Comp.CurrentHp - amount);
-        Dirty(shield);
+        ChangeHitPoints(user, shield, -amount);
 
         if (shield.Comp.Hp <= 0)
         {
@@ -194,7 +244,8 @@ public sealed partial class CFShieldSystem : EntitySystem
 
         if (!wasBroken && shield.Comp.Broken)
         {
-            SetRaised(shield, false);
+            if (!IsImplement(user, shield.Owner))
+                SetRaised(shield, false);
             _popup.PopupEntity(Loc.GetString("cf-shield-broken", ("shield", shield.Owner)), user);
         }
     }
@@ -205,12 +256,13 @@ public sealed partial class CFShieldSystem : EntitySystem
         using (args.PushGroup(nameof(CFShieldSystem), 2))
         {
             args.PushMarkup(Loc.GetString(
-                ent.Comp.Broken ? "cf-shield-examine-broken" : "cf-shield-examine",
+                !ent.Comp.Broken ? "cf-shield-examine"
+                    : IsImplement(args.Examiner, ent.Owner) ? "cf-shield-examine-warding" : "cf-shield-examine-broken",
                 ("hp", ent.Comp.CurrentHp),
                 ("max", ent.Comp.MaxHp),
                 ("bt", ent.Comp.BrokenThreshold),
                 ("hardness", ent.Comp.Hardness),
-                ("ac", ent.Comp.AcBonus)));
+                ("ac", ent.Comp.SavedFromDestruction ? Math.Max(0, ent.Comp.AcBonus - 1) : ent.Comp.AcBonus)));
 
             // A shield has no proficiency of its own: what tells a creature apart with one is Shield Block.
             if (HasComp<CFCombatantComponent>(args.Examiner))
