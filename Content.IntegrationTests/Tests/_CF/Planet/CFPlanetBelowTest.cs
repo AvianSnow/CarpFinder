@@ -2,6 +2,7 @@ using Content.Server.CF.Airship;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Client.CF.ZLevels.Core.Overlays;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF.Lighting;
 using Content.Shared.Light.Components;
@@ -12,6 +13,7 @@ using Content.Server.Shuttles.Components;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Planet;
 using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.CF.ZLevels.Void;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.EntitySerialization.Systems;
@@ -112,6 +114,31 @@ public sealed class CFPlanetBelowTest : GameTest
         Pair.RunTicksSync((int) (Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().TickRate * seconds));
 
     [Test]
+    public async Task BoundedWorldSkipsChunksOutsideItsEdges()
+    {
+        // Only one chunk in each of the four regions overlaps this world. The rest are
+        // wholly outside on X, Y or both, including the final chunk of the final region.
+        var bounds = new Box2i(-5, -4, 6, 7);
+        var (_, planet) = await MakePlanet(31, comp =>
+        {
+            comp.Bounds = bounds;
+            comp.QueueOnBegin = false;
+        });
+        await Server.WaitPost(() => Planets.QueueWorld(planet));
+        await Built(planet);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(planet.Comp.Started, Has.Count.EqualTo(4));
+            var surface = planet.Comp.SurfaceMap!.Value;
+            var grid = SEntMan.GetComponent<MapGridComponent>(surface);
+            var tiles = SEntMan.System<SharedMapSystem>().GetAllTiles(surface, grid).ToArray();
+            Assert.That(tiles, Has.Length.EqualTo(bounds.Area));
+            Assert.That(tiles.All(tile => Planets.InBounds(planet.Comp, tile.GridIndices)), Is.True);
+        });
+    }
+
+    [Test]
     public async Task TheStackGoesDownToTheSurface()
     {
         var (top, planet) = await MakePlanet(11, comp => comp.LoadMargin = 0);
@@ -196,30 +223,25 @@ public sealed class CFPlanetBelowTest : GameTest
         });
     }
 
-    /// <summary>
-    /// Only two levels below a viewer are sent and drawn, so the ground is not seen from the castle: cloud closes
-    /// the view under the second level, and under ground a mist does. It comes into view from an airship two levels
-    /// over it.
-    /// </summary>
     [Test]
-    public async Task CloudClosesTheViewTwoLevelsDown()
+    public async Task CloudClosesTheViewAtTheRenderLimit()
     {
         var (_, planet) = await MakePlanet(11, comp => comp.LoadMargin = 0);
         await Server.WaitAssertion(() =>
         {
-            var below = Content.Shared.CF.ZLevels.Core.EntitySystems.CFSharedZLevelsSystem.MaxZLevelsBelowRendering;
+            var below = CFSharedZLevelsSystem.MaxZLevelsBelowRendering;
             Assert.Multiple(() =>
             {
-                Assert.That(below, Is.EqualTo(2), "Two levels below are drawn.");
-                Assert.That(-planet.Comp.SurfaceDepth, Is.GreaterThan(below), "The ground is further down than that from the castle.");
-                Assert.That(Content.Client.CF.ZLevels.Core.Overlays.CFZLevelMistOverlay.Closes(-2, -2, true),
-                    "Under the lowest level drawn, with more below, the view is closed.");
-                Assert.That(Content.Client.CF.ZLevels.Core.Overlays.CFZLevelMistOverlay.Closes(-2, -2, false), Is.False,
-                    "Not where the world ends there: the sky shows.");
-                Assert.That(Content.Client.CF.ZLevels.Core.Overlays.CFZLevelMistOverlay.Closes(-1, -1, true), Is.False,
-                    "Nor where a whole floor already hides what is under it.");
-                Assert.That(Content.Client.CF.ZLevels.Core.Overlays.CFZLevelMistOverlay.Closes(-1, -2, true), Is.False,
-                    "Nor under a level that is not the lowest drawn.");
+                Assert.That(below, Is.EqualTo(5), "Five levels below the player are drawn.");
+                Assert.That(-planet.Comp.SurfaceDepth, Is.GreaterThan(below), "The ground is beyond the castle's view.");
+                Assert.That(CFZLevelMistOverlay.Closes(-below, -below, true), Is.True);
+                Assert.That(CFZLevelMistOverlay.Closes(-below, -below, false), Is.False,
+                    "The sky remains visible where the world ends.");
+                Assert.That(CFZLevelMistOverlay.Closes(-2, -2, true), Is.False,
+                    "A floor that blocks the view before the limit needs no cloud.");
+                Assert.That(CFZLevelMistOverlay.Closes(-below, -below - 0.5f, true), Is.False,
+                    "Cloud belongs only under the lowest map in a transit view.");
+                Assert.That(CFZLevelMistOverlay.Closes(-below - 0.5f, -below - 0.5f, true), Is.True);
             });
         });
     }

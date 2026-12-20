@@ -534,26 +534,20 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         var chunk = job.NextChunk++;
         var origin = box.BottomLeft + new Vector2i(chunk % perSide, chunk / perSide) * ChunkSize;
         var chunkBox = new Box2i(origin, origin + new Vector2i(ChunkSize, ChunkSize));
+        // A region can overlap the voyage while individual chunks lie entirely outside it.
         if (comp.Bounds is { } bounds)
+            chunkBox = chunkBox.Intersect(bounds);
+
+        if (!chunkBox.IsEmpty())
         {
-            chunkBox = new Box2i(Math.Max(chunkBox.Left, bounds.Left), Math.Max(chunkBox.Bottom, bounds.Bottom),
-                Math.Min(chunkBox.Right, bounds.Right), Math.Min(chunkBox.Top, bounds.Top));
-            if (chunkBox.Right <= chunkBox.Left || chunkBox.Top <= chunkBox.Bottom)
-            {
-                if (job.NextChunk >= perSide * perSide)
-                    comp.Queue.RemoveAt(0);
+            var laid = LayTiles(comp, surface, chunkBox);
+            if (comp.Unsown.Count > 0)
+                Sow(comp, surface, chunkBox, laid);
 
-                return true;
-            }
+            Raise(comp, surface, job.Terrain!, job.Plan, chunkBox);
+            RaiseEdge(comp, surface, chunkBox);
+            Grow(comp, surface, laid, tile => job.Plan.Reserved.Contains(tile) || Kept(job.Keep, tile) || comp.KeepTiles.Contains(tile));
         }
-
-        var laid = LayTiles(comp, surface, chunkBox);
-        if (comp.Unsown.Count > 0)
-            Sow(comp, surface, chunkBox, laid);
-
-        Raise(comp, surface, job.Terrain!, job.Plan, chunkBox);
-        RaiseEdge(comp, surface, chunkBox);
-        Grow(comp, surface, laid, tile => job.Plan.Reserved.Contains(tile) || Kept(job.Keep, tile) || comp.KeepTiles.Contains(tile));
 
         if (job.NextChunk >= perSide * perSide)
             comp.Queue.RemoveAt(0);
