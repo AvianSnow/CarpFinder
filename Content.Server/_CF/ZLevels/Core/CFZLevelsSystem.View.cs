@@ -188,7 +188,12 @@ public sealed partial class CFZLevelsSystem
                 }
 
                 if (!TerminatingOrDeleted(transit.UpperMap))
+                {
                     _wantedEyeMaps.Add(transit.UpperMap);
+                    // This becomes the level overhead as the ship reaches the upper end of the gap.
+                    if (TryMapUp(transit.UpperMap, out var above) && !TerminatingOrDeleted(above.Owner))
+                        _wantedEyeMaps.Add(above.Owner);
+                }
             }
             else
             {

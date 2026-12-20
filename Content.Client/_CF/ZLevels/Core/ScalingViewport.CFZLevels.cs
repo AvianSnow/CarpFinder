@@ -100,9 +100,7 @@ public sealed partial class ScalingViewport
             return;
         }
 
-        var lookUp = 0;
-        if (zLevelViewer.LookUp)
-            lookUp = _zLevels.GetVisibleZLevelsAbove(_player.LocalEntity.Value, playerXform.MapUid);
+        var lookUp = _zLevels.LevelsAboveInView((_player.LocalEntity.Value, playerXform), zLevelViewer.LookUp);
 
         var lowestDepth = 0;
         for (var i = 0; i >= -CFSharedZLevelsSystem.MaxZLevelsBelowRendering; i--)
@@ -277,6 +275,12 @@ public sealed partial class ScalingViewport
             }
 
             var lowestDepth = _airshipTransitLevels[^1].Depth;
+            var upperDepth = 1f - progress;
+            var highestDepth = upperDepth;
+            MapComponent? above = null;
+            if (progress > 0f && _zLevels!.TryMapOffset(transit.UpperMap, 1, out _, out above))
+                highestDepth += 1f;
+
             // Each linked deck has its own gap. Interleave lower moving decks with the fixed levels
             // under the rider, never drawing the rider's own gap a second time.
             CollectTransitPasses(transit.LowerMap, progress, lowestDepth, 0f, transitMapUid);
@@ -287,7 +291,7 @@ public sealed partial class ScalingViewport
                     continue;
 
                 viewport.ClearColor = i == _airshipTransitLevels.Count - 1 ? Color.Black : null;
-                viewport.Eye = new ZEye(_fallbackEye, level.MapId, lowestDepth, levelDepth, 1f - progress);
+                viewport.Eye = new ZEye(_fallbackEye, level.MapId, lowestDepth, levelDepth, highestDepth);
                 viewport.Render();
 
                 foreach (var pass in _transitPasses)
@@ -297,43 +301,33 @@ public sealed partial class ScalingViewport
                         continue;
 
                     viewport.ClearColor = null;
-                    viewport.Eye = new ZEye(_fallbackEye, moving.MapId, lowestDepth, pass.Depth, 1f - progress);
+                    viewport.Eye = new ZEye(_fallbackEye, moving.MapId, lowestDepth, pass.Depth, highestDepth);
                     viewport.Render();
                 }
             }
 
-            var upperEye = new ZEye(_fallbackEye, upper.MapId, lowestDepth, 1f - progress, 1f - progress);
-
-            void RenderPrimaryTransitMap()
+            // A roof one level overhead has the same opacity on either side of a map change.
+            void RenderScenery(MapComponent map, float sceneryDepth)
             {
-                if (placement != null)
-                    _overlayManager.AddOverlay(placement);
-                viewport.Eye = new ZEye(_fallbackEye, transitMap.MapId, lowestDepth, 0f, 1f - progress, drawFov: true);
+                viewport.Eye = new ZEye(_fallbackEye, map.MapId, lowestDepth, sceneryDepth, highestDepth);
                 viewport.ClearColor = null;
-                viewport.Render();
-                if (placement != null)
-                    _overlayManager.RemoveOverlay(placement);
+                RenderTransitPass(renderHandle, viewport, CFAirshipClimbProjection.SceneryOpacity(sceneryDepth));
             }
 
-            void RenderUpperMap()
+            RenderScenery(upper, upperDepth);
+            if (above != null)
+                RenderScenery(above, highestDepth);
+
+            // Keep the rider and the ship in front of overhead scenery throughout the crossing.
+            if (placement != null)
             {
-                viewport.Eye = upperEye;
-                viewport.ClearColor = null;
-                RenderTransitPass(renderHandle, viewport, TransitFade(1f - progress));
+                _overlayManager.AddOverlay(placement);
+                placement = null;
             }
 
-            // The plane nearest the ship draws over it. This lets the upper deck mask a ship as it approaches
-            // from above, while a ship near the lower deck stays visible above that deck.
-            if (progress >= 0.5f)
-            {
-                RenderPrimaryTransitMap();
-                RenderUpperMap();
-            }
-            else
-            {
-                RenderUpperMap();
-                RenderPrimaryTransitMap();
-            }
+            viewport.Eye = new ZEye(_fallbackEye, transitMap.MapId, lowestDepth, 0f, highestDepth, drawFov: true);
+            viewport.ClearColor = null;
+            viewport.Render();
         }
         finally
         {
@@ -345,6 +339,9 @@ public sealed partial class ScalingViewport
 
     private void RenderTransitPass(IRenderHandle renderHandle, IClydeViewport viewport, float fade)
     {
+        if (fade <= 0f)
+            return;
+
         if (fade >= 0.999f)
         {
             viewport.Render();

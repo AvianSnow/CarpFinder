@@ -12,6 +12,12 @@ public static class CFAirshipClimbProjection
         return (-eyeRotation).RotateVec(new Vector2(0f, levels * CFSharedZLevelsSystem.ZLevelOffset));
     }
 
+    /// <summary>Keep scenery fully visible through the level overhead, then fade it over the next gap.</summary>
+    public static float SceneryOpacity(float depth)
+    {
+        return Math.Clamp(2f - depth, 0f, 1f);
+    }
+
     /// <summary>
     /// Timed climbs stay on the lower map. Ascents move to the destination at the end,
     /// descents at the start. Pilot flight moves a whole transit map in the viewport,

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Content.Client.CF.Airship;
+using Content.Client.CF.ZLevels.Core;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF.Planet;
 using Content.Server.CF.Airship;
@@ -69,21 +70,23 @@ public sealed class CFZGridNetworkViewTest : GameTest
 
         EntityUid lower = default, upper = default, top = default, first = default, second = default;
         EntityUid connector = default, rider = default, pilot = default, console = default, maps = default;
-        EntityUid manager = default, lowerGap = default, upperGap = default;
+        EntityUid manager = default, lowerGap = default, upperGap = default, above = default;
         var helm = SEntMan.System<CFAirshipHelmSystem>();
         await Server.WaitAssertion(() =>
         {
             lower = Maps.CreateMap(out var bottom);
             upper = Maps.CreateMap(out var middle);
             top = Maps.CreateMap(out _);
+            above = Maps.CreateMap(out _);
             var stack = Levels.CreateMapNetwork();
             maps = stack.Owner;
             Assert.That(Levels.TryAddMapsIntoNetwork(stack, new Dictionary<EntityUid, int>
-                { { lower, 0 }, { upper, 1 }, { top, 2 } }));
+                { { lower, 0 }, { upper, 1 }, { top, 2 }, { above, 3 } }));
 
             first = LoadDeck(bottom);
             second = LoadDeck(middle);
             console = ConsoleOn(first);
+            Assert.That(helm.EnsureHelm(first), Is.Not.Null);
             pilot = SEntMan.SpawnAttachedTo("MobHuman", TransformOf(console).Coordinates);
             SEntMan.EnsureComponent<PilotComponent>(pilot).Console = console;
             rider = SEntMan.SpawnAttachedTo("MobHuman", TransformOf(ConsoleOn(second)).Coordinates);
@@ -125,7 +128,21 @@ public sealed class CFZGridNetworkViewTest : GameTest
             Assert.That(link.LinkedGridAbove, Is.EqualTo(ClientUid(second)));
         }
 
-        await Client.WaitAssertion(CheckLinks);
+        void CheckSettledView(EntityUid map, int levelsAbove)
+        {
+            var levels = CEntMan.System<CFClientZLevelsSystem>();
+            var passenger = ClientUid(rider);
+            var transform = CEntMan.GetComponent<TransformComponent>(passenger);
+            Assert.That(transform.MapUid, Is.EqualTo(ClientUid(map)));
+            Assert.That(levels.LevelsAboveInView((passenger, transform), false), Is.EqualTo(1));
+            Assert.That(levels.LevelsAboveInView((passenger, transform), true), Is.EqualTo(levelsAbove));
+        }
+
+        await Client.WaitAssertion(() =>
+        {
+            CheckLinks();
+            CheckSettledView(upper, 2);
+        });
         await Server.WaitAssertion(() =>
         {
             var gravity = SEntMan.EnsureComponent<GravityComponent>(first);
@@ -133,13 +150,14 @@ public sealed class CFZGridNetworkViewTest : GameTest
             Assert.That(helm.SetPilotVerticalInput(pilot, console, 1, true));
         });
 
-        await Pair.RunTicksSync(30);
+        await Pair.RunSeconds(0.5f);
         await Server.WaitAssertion(() =>
         {
             lowerGap = TransformOf(first).MapUid!.Value;
             upperGap = TransformOf(second).MapUid!.Value;
             Assert.That(EyeOn(lowerGap));
-            MeasureDecks(first, second, maps, manager, lower, upper, top, lowerGap, upperGap);
+            Assert.That(EyeOn(above), "The next roof must remain subscribed during the crossing.");
+            MeasureDecks(first, second, maps, manager, lower, upper, top, above, lowerGap, upperGap);
         });
         await Client.WaitAssertion(() =>
         {
@@ -164,11 +182,29 @@ public sealed class CFZGridNetworkViewTest : GameTest
 
         var oldManager = SEntMan.GetNetEntity(manager);
         var oldGap = SEntMan.GetNetEntity(lowerGap);
+        // Release above the midpoint, so the rider settles one level higher with the same roof in view.
+        await Pair.RunSeconds(1.2f);
         await Server.WaitAssertion(() => Assert.That(helm.SetPilotVerticalInput(pilot, console, 1, false)));
-        await Pair.RunSeconds(4);
+        await Pair.RunSeconds(2);
+        await Client.WaitAssertion(() => CheckSettledView(top, 1));
         await Server.WaitAssertion(() =>
         {
             Assert.That(EyeOn(lowerGap), Is.False);
+            Assert.That(EyeOn(above));
+            Assert.That(helm.SetPilotVerticalInput(pilot, console, -1, true));
+        });
+
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<CFZTransitMapComponent>(TransformOf(second).MapUid!.Value));
+            Assert.That(EyeOn(above), "Descending must retain the roof above the departure level.");
+        });
+        await Pair.RunSeconds(3);
+        await Client.WaitAssertion(() => CheckSettledView(upper, 2));
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(helm.SetPilotVerticalInput(pilot, console, -1, false));
             SEntMan.System<SharedTransformSystem>().Unanchor(connector);
         });
         await Pair.RunTicksSync(40);
@@ -178,6 +214,10 @@ public sealed class CFZGridNetworkViewTest : GameTest
             Assert.That(CEntMan.TryGetEntity(oldManager, out _), Is.False);
             Assert.That(CEntMan.HasComponent<CFZGridComponent>(ClientUid(first)), Is.False);
             Assert.That(CEntMan.HasComponent<CFZGridComponent>(ClientUid(second)), Is.False);
+            var passenger = ClientUid(rider);
+            var transform = CEntMan.GetComponent<TransformComponent>(passenger);
+            Assert.That(CEntMan.System<CFClientZLevelsSystem>().LevelsAboveInView((passenger, transform), false),
+                Is.Zero, "A deck without an active or linked helm returns to ordinary visibility.");
             Assert.That(CEntMan.GetComponent<CFZGridConnectorComponent>(ClientUid(connector)).LinkedGridAbove,
                 Is.EqualTo(EntityUid.Invalid));
         });

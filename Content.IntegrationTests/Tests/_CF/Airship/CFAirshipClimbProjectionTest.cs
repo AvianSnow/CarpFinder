@@ -34,6 +34,16 @@ public sealed class CFAirshipClimbProjectionTest
         Assert.That(CFAirshipClimbProjection.DeckHeight(now, climb), Is.Zero);
     }
 
+    [TestCase(0f, 1f)]
+    [TestCase(0.8f, 1f)]
+    [TestCase(1f, 1f)]
+    [TestCase(1.5f, 0.5f)]
+    [TestCase(2f, 0f)]
+    public void SceneryStaysVisibleThroughTheFirstLevelAbove(float depth, float expected)
+    {
+        Assert.That(CFAirshipClimbProjection.SceneryOpacity(depth), Is.EqualTo(expected));
+    }
+
     [TestCase(0)]
     [TestCase(35)]
     [TestCase(90)]
@@ -48,9 +58,9 @@ public sealed class CFAirshipClimbProjectionTest
             Zoom = new Vector2(0.75f),
         };
         source.GetViewMatrix(out var original, Vector2.One);
-        foreach (var depth in new[] { -5f, -1f, -0.99999f, -0.5f, -0.00001f, 0f, 0.5f, 1f })
+        foreach (var depth in new[] { -5f, -1f, -0.99999f, -0.5f, -0.00001f, 0f, 0.5f, 1f, 1.5f, 2f })
         {
-            var pass = new ScalingViewport.ZEye(source, new MapId(2), -5f, depth, 1f);
+            var pass = new ScalingViewport.ZEye(source, new MapId(2), -5f, depth, 2f);
             pass.GetViewMatrix(out var view, Vector2.One);
             Assert.That(pass.Zoom, Is.EqualTo(source.Zoom));
             // Widely separated points must have the same displacement, including at a level boundary.
