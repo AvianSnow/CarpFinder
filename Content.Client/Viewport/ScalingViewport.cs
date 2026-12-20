@@ -166,7 +166,7 @@ namespace Content.Client.Viewport
 
             DebugTools.AssertNotNull(_viewport);
 
-            RenderZLevels(_viewport!); // CarpFinder: draws the levels below and above into the same viewport
+            RenderZLevels(handle, _viewport!); // CarpFinder: draws level and fractional transit passes into the viewport
 
             if (_queuedScreenshots.Count != 0)
             {

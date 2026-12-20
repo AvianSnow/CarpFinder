@@ -9,7 +9,10 @@ using Content.Shared.Alert;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Popups;
 using Robust.Server.GameObjects;
+using Robust.Shared;
 using Robust.Shared.Analyzers;
+using Robust.Shared.Configuration;
+using Robust.Shared.Maths;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -19,6 +22,7 @@ namespace Content.Server.CF.ZLevels.Core;
 
 public sealed partial class CFZLevelsSystem
 {
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private ViewSubscriberSystem _viewSubscriber = default!;
@@ -125,6 +129,35 @@ public sealed partial class CFZLevelsSystem
         ent.Comp.EyesDirty = true;
     }
 
+    // Defer subscriptions until the new gap has endpoints and the moving grids have finished reparenting.
+    [SubscribeLocalEvent]
+    private void OnGapStarted(Entity<CFZTransitMapComponent> ent, ref ComponentStartup args)
+        => _nextZLevelViewerUpdate = TimeSpan.Zero;
+
+    [SubscribeLocalEvent]
+    private void OnGapStopped(Entity<CFZTransitMapComponent> ent, ref ComponentShutdown args)
+        => _nextZLevelViewerUpdate = TimeSpan.Zero;
+
+    private void AddNearbyGaps(EntityUid map, TransformComponent viewer)
+    {
+        // Leave the contents of a moving deck under ordinary spatial PVS. Allow one extra half-view
+        // of travel between the once-per-second checks for ships approaching from outside the view.
+        var position = _transform.GetWorldPosition(viewer);
+        var range = Math.Max(_config.GetCVar(CVars.NetMaxUpdateRange), _config.GetCVar(CVars.NetPvsPriorityRange));
+        var gaps = EntityQueryEnumerator<CFZTransitMapComponent>();
+        while (gaps.MoveNext(out var gap, out var transit))
+        {
+            if (gap == map || TerminatingOrDeleted(gap) ||
+                transit.LowerMap != map && !_wantedEyeMaps.Contains(transit.LowerMap) ||
+                !_mapGridQuery.TryComp(transit.PrimaryGrid, out var deck))
+                continue;
+
+            var bounds = _transform.GetWorldMatrix(transit.PrimaryGrid).TransformBox(deck.LocalAABB);
+            if (bounds.Enlarged(range).Contains(position))
+                _wantedEyeMaps.Add(gap);
+        }
+    }
+
     private readonly HashSet<EntityUid> _wantedEyeMaps = new();
     private readonly List<EntityUid> _staleEyeMaps = new();
 
@@ -142,11 +175,32 @@ public sealed partial class CFZLevelsSystem
         _wantedEyeMaps.Clear();
         if (xform.MapUid is { } map)
         {
-            for (var offset = -MaxZLevelsBelowRendering; offset <= MaxZLevelsAboveRendering; offset++)
+            if (TryComp<CFZTransitMapComponent>(map, out var transit))
             {
-                if (offset != 0 && TryMapOffset(map, offset, out var level))
-                    _wantedEyeMaps.Add(level.Owner);
+                var current = transit.LowerMap;
+                for (var below = 0; below <= MaxZLevelsBelowRendering && !TerminatingOrDeleted(current); below++)
+                {
+                    _wantedEyeMaps.Add(current);
+                    if (below == MaxZLevelsBelowRendering || !TryMapDown(current, out var next))
+                        break;
+
+                    current = next.Owner;
+                }
+
+                if (!TerminatingOrDeleted(transit.UpperMap))
+                    _wantedEyeMaps.Add(transit.UpperMap);
             }
+            else
+            {
+                for (var offset = -MaxZLevelsBelowRendering; offset <= MaxZLevelsAboveRendering; offset++)
+                {
+                    if (offset != 0 && TryMapOffset(map, offset, out var level))
+                        _wantedEyeMaps.Add(level.Owner);
+                }
+            }
+
+            if (_wantedEyeMaps.Count > 0)
+                AddNearbyGaps(map, xform);
         }
 
         var session = actor.PlayerSession;

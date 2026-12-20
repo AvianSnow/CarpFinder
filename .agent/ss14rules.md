@@ -75,8 +75,9 @@ Since engine v299 a test fails when the server or client logs an error while it 
 
 ## Event subscriptions
 
-One directed component + event pair. A second subscriber throws `Duplicate Subscriptions` at startup.
+Only one system can subscribe to each directed component and event pair. Check both `[SubscribeLocalEvent]` handler signatures and manual `SubscribeLocalEvent<...>` calls. They share the same registry, so a duplicate compiles and throws `Duplicate Subscriptions` at startup.
 
+- For `CFZGridNetworkComponent`, `CFZLevelsSystem` clears memberships on `ComponentShutdown`. `CFZGridConnectorSystem` schedules a rebuild on `ComponentRemove`.
 - A system's subscriptions to one event must all have the same `before:` and `after:`, even on different components, or every game start throws `uses different ordering constraints`.
 - `MobStateComponent` + `MobStateChangedEvent` is already taken by `SharedStunSystem`. Subscribe to the broadcast, not the component.
 - `ComponentShutdown` is a by-ref struct since engine 297: a handler takes `ref ComponentShutdown args`. It no longer converts to `EntityEventArgs`, so one helper cannot serve it and `ComponentStartup` both. The other lifecycle events (`ComponentInit`, `ComponentStartup`, `ComponentRemove`) are still classes.
@@ -287,6 +288,10 @@ To catch this, spawn the entity in a focused test for that system. `EntityTest.S
 ## Networked dictionaries keyed by entity must drop deleted keys
 
 An `[AutoNetworkedField]` `Dictionary<EntityUid, T>` is sent through `GetNetEntityDictionary`, and every deleted entity becomes `NetEntity` 0 there. Two deleted keys collide, `An item with the same key has already been added. Key: 0` is thrown, and every game state for each player who can see the owner fails from then on. Remove a key when its entity terminates: `CFStealthSystem.OnTerminating` does it for `CFStealthComponent.Detection`. Lists and sets do not throw, but still send invalid entities.
+
+## Connecting a local development client
+
+On Robust 299.1.0, a fast server listening on both loopback families can answer both attempts before the losing peer is cancelled. `NetManager.HandleStatusChanged` can then complete the same connection task twice. CarpFinder's menu and standalone launch path use `CFLocalConnection` to select `127.0.0.1` for the literal host `localhost`. Supply `[::1]` explicitly for an IPv6-only server. Other hostnames keep the engine's resolution behaviour. See `CFLocalConnectionTest`.
 
 ## Game states have a size limit
 

@@ -6,9 +6,9 @@ namespace Content.Shared.CF.ZLevels.Core.EntitySystems;
 
 public abstract partial class CFSharedZLevelsSystem
 {
-    // CarpFinder: 2. Every level in view is sent to the client as well as drawn, and seven of them was more than
-    // one game state can carry. Under the lowest level drawn the client draws cloud or mist (CFZLevelMistOverlay).
-    public static int MaxZLevelsBelowRendering = 2;
+    // Every level in view is sent to the client as well as drawn, so this also controls per-player network load.
+    // Under the lowest level drawn the client draws cloud or mist (CFZLevelMistOverlay).
+    public static int MaxZLevelsBelowRendering = 5;
     public static int MaxZLevelsAboveRendering = 3;
     public const float ZLevelOffset = 0.7f;
 

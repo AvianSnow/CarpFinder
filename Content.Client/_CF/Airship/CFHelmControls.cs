@@ -61,8 +61,10 @@ public sealed partial class CFHelmControls : BoxContainer
             ClipText = true,
         };
 
-        UpButton.OnPressed += _ => Send(new CFAirshipLevelMessage(true));
-        DownButton.OnPressed += _ => Send(new CFAirshipLevelMessage(false));
+        UpButton.OnButtonDown += _ => Send(new CFAirshipVerticalInputMessage(1, true));
+        UpButton.OnButtonUp += _ => Send(new CFAirshipVerticalInputMessage(1, false));
+        DownButton.OnButtonDown += _ => Send(new CFAirshipVerticalInputMessage(-1, true));
+        DownButton.OnButtonUp += _ => Send(new CFAirshipVerticalInputMessage(-1, false));
 
         var levels = new BoxContainer
         {
@@ -130,8 +132,8 @@ public sealed partial class CFHelmControls : BoxContainer
         }
 
         var climbing = _entities.TryGetComponent(ship, out CFAirshipClimbComponent? climb);
-        UpButton.Disabled = ship == null || climbing;
-        DownButton.Disabled = ship == null || climbing;
+        UpButton.Disabled = ship == null || climbing && !climb!.PilotControlled;
+        DownButton.Disabled = ship == null || climbing && !climb!.PilotControlled;
 
         // A planet's ground is the map's own grid, and a ship there is set down on it (CFAirshipHelmSystem.IsLanded).
         _landed = map != null && _entities.HasComponent<MapGridComponent>(map);

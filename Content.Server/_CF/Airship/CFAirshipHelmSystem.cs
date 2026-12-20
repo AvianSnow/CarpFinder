@@ -69,6 +69,7 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
             subs.Event<CFAirshipLevelMessage>(OnLevel);
             subs.Event<CFAirshipSpeedMessage>(OnSpeed);
             subs.Event<CFAirshipLandMessage>(OnLand);
+            subs.Event<CFAirshipVerticalInputMessage>(OnVerticalInput);
         });
     }
 
@@ -311,6 +312,32 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     /// </summary>
     public string? ClimbRefusal(Entity<MapGridComponent> ship, EntityUid map, int offset)
     {
+        if (!_levels.TryGetGridNetwork(ship.Owner, out var network))
+            return DeckRefusal(ship, map, offset);
+
+        foreach (var member in network.Comp.Grids)
+        {
+            if (TerminatingOrDeleted(member) || HasComp<CFAnchoredGridComponent>(member) ||
+                HasComp<MapComponent>(member) || Jumping(member) ||
+                !TryComp(member, out MapGridComponent? grid) || Transform(member).MapUid is not { } current)
+                return offset > 0 ? BlockedUp : BlockedDown;
+
+            if (IsDocked(member))
+                return Docked;
+
+            if (TryComp(current, out CFZTransitMapComponent? transit))
+                current = offset > 0 ? transit.LowerMap : transit.UpperMap;
+
+            if (DeckRefusal((member, grid), current, offset, network.Comp.Grids) is { } reason)
+                return reason;
+        }
+
+        return null;
+    }
+
+    private string? DeckRefusal(Entity<MapGridComponent> ship, EntityUid map, int offset,
+        HashSet<EntityUid>? moving = null)
+    {
         var step = Math.Sign(offset);
 
         // A voyage world is only laid inside its bounds: past them there is nothing to sink onto.
@@ -322,7 +349,7 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
             if (!_levels.TryMapOffset(map, at, out var level))
                 return step > 0 ? NoneUp : NoneDown;
 
-            if (Blocked(ship, level))
+            if (Blocked(ship, level, moving))
                 return step > 0 ? BlockedUp : BlockedDown;
 
             if (step < 0 && IsLanded(level) && GroundRefusal(ship, level) is { } reason)
@@ -384,6 +411,8 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        UpdatePilotVerticalFlight(frameTime);
+
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<CFAirshipClimbComponent, MapGridComponent, TransformComponent>();
         while (query.MoveNext(out var ship, out var climb, out var grid, out var xform))
@@ -397,6 +426,9 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
 
     private void Finish(Entity<CFAirshipClimbComponent> ship, MapGridComponent grid, TransformComponent xform)
     {
+        if (ship.Comp.PilotControlled)
+            return;
+
         var offset = ship.Comp.Offset;
         var helm = ship.Comp.Helm;
         RemCompDeferred<CFAirshipClimbComponent>(ship);
@@ -428,6 +460,22 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
 
     /// <summary>Takes the ship and everything aboard to the level so many levels away, standing still.</summary>
     private bool MoveShip(EntityUid ship, int offset)
+    {
+        if (_levels.TryGetGridNetwork(ship, out var network))
+        {
+            foreach (var member in network.Comp.Grids)
+            {
+                if (!MoveDeck(member, offset))
+                    return false;
+            }
+
+            return true;
+        }
+
+        return MoveDeck(ship, offset);
+    }
+
+    private bool MoveDeck(EntityUid ship, int offset)
     {
         Halt(ship);
 
@@ -471,6 +519,12 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnClimbShutdown(Entity<CFAirshipClimbComponent> ent, ref ComponentShutdown args)
     {
+        if (ent.Comp.PilotControlled)
+        {
+            OnPilotClimbShutdown(ent);
+            return;
+        }
+
         if (!TerminatingOrDeleted(ent) && TryComp(ent, out ShuttleComponent? shuttle))
             shuttle.Enabled = true;
     }
@@ -516,7 +570,7 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
     /// Whether the ship, where it floats now, would come to lie on floor of another grid on that map: an island,
     /// a level that is its own grid, or another ship.
     /// </summary>
-    public bool Blocked(Entity<MapGridComponent> ship, EntityUid targetMap)
+    public bool Blocked(Entity<MapGridComponent> ship, EntityUid targetMap, HashSet<EntityUid>? moving = null)
     {
         if (!TryComp(targetMap, out MapComponent? mapComp))
             return true;
@@ -558,7 +612,7 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
 
             foreach (var other in near)
             {
-                if (other.Owner == ship.Owner)
+                if (other.Owner == ship.Owner || moving?.Contains(other.Owner) == true)
                     continue;
 
                 var there = _maps.WorldToTile(other, other.Comp, world);

@@ -10,6 +10,7 @@ using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.Maps;
 using Content.Shared.Station.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -76,6 +77,55 @@ public sealed class CFZLevelViewTest : GameTest
         return CEntMan.TryGetEntity(net, out var local) &&
                CEntMan.TryGetComponent(local, out TransformComponent xform) &&
                xform.MapID != MapId.Nullspace;
+    }
+
+    [Test]
+    public async Task OnlyNearbyTransitDecksGetAnEye()
+    {
+        // The integration pool turns spatial PVS off by default.
+        await Server.WaitPost(() => Server.CfgMan.SetCVar(CVars.NetPVS, true));
+        EntityUid hero = default, near = default, far = default, cargo = default, remote = default;
+        await Server.WaitPost(() =>
+        {
+            var low = Level();
+            var high = Level();
+            Combine(low.Map, high.Map);
+            hero = SEntMan.SpawnAtPosition("MobHuman", Maps.GridTileToLocal(low.Grid, low.Grid.Comp, Vector2i.Zero));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+
+            (EntityUid Map, EntityUid Cargo) AddGap(float x)
+            {
+                var gap = Level();
+                SEntMan.System<SharedTransformSystem>().SetWorldPosition(gap.Grid, new Vector2(x, 0));
+                var transit = SEntMan.AddComponent<CFZTransitMapComponent>(gap.Map);
+                transit.LowerMap = low.Map;
+                transit.UpperMap = high.Map;
+                transit.PrimaryGrid = gap.Grid;
+                var crate = SEntMan.SpawnAtPosition(Thing, Maps.GridTileToLocal(gap.Grid, gap.Grid.Comp, Vector2i.Zero));
+                return (gap.Map, crate);
+            }
+
+            (near, cargo) = AddGap(0);
+            (far, remote) = AddGap(300);
+        });
+        await Pair.RunTicksSync(30);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(EyeOn(near));
+            Assert.That(EyeOn(far), Is.False);
+        });
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(ClientSees(cargo));
+            Assert.That(ClientSees(remote), Is.False);
+        });
+        await Server.WaitPost(() => SEntMan.DeleteEntity(near));
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(EyeOn(near), Is.False);
+            Assert.That(EyeOn(far), Is.False);
+        });
     }
 
     [Test]

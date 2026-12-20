@@ -68,7 +68,7 @@ public sealed partial class CFZLevelMistOverlay : Overlay
     /// Whether the view is closed under a level: it is the lowest one drawn, as far down as drawing goes, and the
     /// world goes on below it.
     /// </summary>
-    public static bool Closes(int depth, int lowestDepth, bool levelBelow)
+    public static bool Closes(float depth, float lowestDepth, bool levelBelow)
     {
         return levelBelow && depth == lowestDepth && depth <= -CFSharedZLevelsSystem.MaxZLevelsBelowRendering;
     }

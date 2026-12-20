@@ -4,6 +4,10 @@ The finished phases, moved out of `roadmap.md` on 6 November 2026. It is history
 
 Items that were still open went to `roadmap.md`, and their lines were removed here. A "How it landed" note can still mention a gap, and where that gap is still open it is listed in `roadmap.md`.
 
+## Z-level test reliability, 20 December 2026
+
+The stair tests now establish one real grapple with a high printed Athletics score. Both ladder critical-failure tests set the random seed immediately before the grip check so a natural 20 cannot improve the result. The Stage 5 suite ran all 246 cases with no skips.
+
 ## Why this order
 
 1. **Effects first.** Spells, alchemical bombs, traps, auras, falling damage and property runes all need "hit an area, roll a save, apply something per degree of success". Building that once stops every later feature from growing its own copy, which is what happened to `CFSpellComponent`.

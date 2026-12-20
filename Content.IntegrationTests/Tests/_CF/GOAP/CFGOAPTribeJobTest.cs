@@ -30,6 +30,7 @@ public sealed class CFGOAPTribeJobTest : CFGOAPLoggedTest
 {
     // The arena has no clear floor wider than this strip. Spots off it serve only to measure distances.
     private static readonly Box2i Footprint = new(-1, -1, 8, 2);
+    private static readonly ProtoId<Content.Shared.Tag.TagPrototype> RawTag = "Raw";
 
     public override PoolSettings PoolSettings => new() { Connected = false };
 
@@ -294,7 +295,7 @@ public sealed class CFGOAPTribeJobTest : CFGOAPLoggedTest
 
             foreach (var item in SEntMan.GetComponent<Content.Shared.Storage.StorageComponent>(crate).Container.ContainedEntities)
             {
-                if (Tribes.IsEdible(item) && Tribes.Stage(item) != CFFoodStage.Cook && !tags.HasTag(item, "Raw"))
+                if (Tribes.IsEdible(item) && Tribes.Stage(item) != CFFoodStage.Cook && !tags.HasTag(item, RawTag))
                     return true;
             }
 

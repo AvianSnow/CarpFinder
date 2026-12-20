@@ -50,7 +50,8 @@ public sealed partial class CFAirshipClimbCaptureOverlay : Overlay
         var query = _entities.EntityQueryEnumerator<CFAirshipClimbComponent, MapGridComponent, TransformComponent>();
         while (query.MoveNext(out _, out var climb, out _, out var xform))
         {
-            if (xform.MapID == map && _visuals.CoversFloors && _visuals.FactorOf(climb) != 1f)
+            if (xform.MapID == map && _visuals.CoversFloors &&
+                (_visuals.FactorOf(climb) != 1f || _visuals.VerticalOffsetOf(climb) != 0f))
                 return true;
         }
 

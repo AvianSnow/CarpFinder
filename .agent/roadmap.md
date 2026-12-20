@@ -282,10 +282,9 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 - `CFGOAPSocietyTest.AHungryTribeHuntsAPigAndEatsIt` fails about half the time: the pig is killed, but the tribe does not find the carcass as food.
 - `ItBreaksGlassAndClimbsThroughTheFrame` and `CFHazardTest.SteppingOnItSetsItOff` fail now and then in full runs; the messages were not caught.
 - `CFBarbarianTest.ADragonsRageDamageIsItsOwnType` fails about 1 run in 8 with its class.
-- `CFZLevelTest.OnlyTheClimbingGrabberSkipsTheRoll` failed 1 run in 4 alone.
 - `CFMonsterGhostRoleTest.DeadMonsterLeavesTheMenu` failed once in a run of 555.
 - `CFNecromancerTest.MasteryHurtsEnemiesAndInvertHarmHealsAllies` failed once in a full run.
-- Dice, not bugs: `CFZLevelTest.AHardClimbIsAnAthleticsCheckWithFreeHands` and `CriticalFailureOnTheWayDownLetsGo`, `CFExemplarTest.RingingChallengeHurtsAround` (1 in 2), `CFCriticalSpecializationTest.ACriticalStrikeAppliesIt`, `CFSummonerTest.RangedCombatantShootsFromAfar`. Fix by forcing the roll.
+- The outcome of a roll can still change `CFExemplarTest.RingingChallengeHurtsAround` (1 in 2), `CFCriticalSpecializationTest.ACriticalStrikeAppliesIt`, and `CFSummonerTest.RangedCombatantShootsFromAfar`. Fix by forcing the roll.
 - `CFProneTest.NpcWithNoRoomKeepsTryingToStand` and `NpcStandsOnceItHasAnAction`: a stand-up attempt touches a mob being deleted. Left alone; only stock NPCs.
 - Stock `ConstructionPrototypeTest.ConstructionComponentValid` fails: every `CFCraneBarrel*` names a node `CFWoodenBarrel` its graph lacks. Stock `MaterialArbitrageTest.NoMaterialArbitrage` fails on a construction graph node that cannot be reached.
 

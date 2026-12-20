@@ -4,6 +4,7 @@ using Content.Client.CF.ZLevels.Core;
 using Content.Client.Movement.Systems;
 using Content.Shared.CF;
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.Camera;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -61,8 +62,24 @@ public sealed partial class CFAirshipClimbVisualsSystem : EntitySystem
     /// <summary>How large the ship is drawn now, 1 when it is not climbing.</summary>
     public float FactorOf(CFAirshipClimbComponent climb)
     {
-        return CFAirshipClimbScale.Factor(climb.Offset, CFAirshipClimbScale.Progress(_timing.CurTime, climb),
+        if (climb.PilotControlled)
+            return CFAirshipClimbScale.Factor(1, ProgressOf(climb));
+
+        return CFAirshipClimbScale.Factor(climb.Offset, ProgressOf(climb),
             ShrinksInPlace(climb));
+    }
+
+    private float ProgressOf(CFAirshipClimbComponent climb)
+    {
+        return climb.PilotControlled ? Math.Clamp(climb.Progress, 0f, 1f) :
+            CFAirshipClimbScale.Progress(_timing.CurTime, climb);
+    }
+
+    public float VerticalOffsetOf(CFAirshipClimbComponent climb)
+    {
+        var progress = ProgressOf(climb);
+        return (climb.PilotControlled ? progress : climb.Offset > 0 ? progress : 1f - progress)
+               * CFSharedZLevelsSystem.ZLevelOffset;
     }
 
     /// <summary>
@@ -83,7 +100,8 @@ public sealed partial class CFAirshipClimbVisualsSystem : EntitySystem
         while (ships.MoveNext(out var ship, out var climb, out var grid, out var shipXform))
         {
             var factor = FactorOf(climb);
-            if (factor == 1f)
+            var verticalOffset = VerticalOffsetOf(climb);
+            if (factor == 1f && verticalOffset == 0f)
                 continue;
 
             var centre = Vector2.Transform(grid.LocalAABB.Center, _transform.GetWorldMatrix(shipXform));
@@ -111,7 +129,7 @@ public sealed partial class CFAirshipClimbVisualsSystem : EntitySystem
                 if (uid == ship || !_spriteQuery.TryComp(uid, out var sprite))
                     continue;
 
-                Apply((uid, sprite, xform), centre, factor);
+                Apply((uid, sprite, xform), centre, factor, verticalOffset);
             }
         }
 
@@ -131,12 +149,12 @@ public sealed partial class CFAirshipClimbVisualsSystem : EntitySystem
         _gone.Clear();
     }
 
-    private void Apply(Entity<SpriteComponent, TransformComponent> ent, Vector2 centre, float factor)
+    private void Apply(Entity<SpriteComponent, TransformComponent> ent, Vector2 centre, float factor, float verticalOffset)
     {
         // The strip pass has already put back the sprite's own values, so what it holds now is its base.
         var scaled = EnsureComp<CFAirshipClimbScaledComponent>(ent);
         var (worldPos, worldRot) = _transform.GetWorldPositionRotation(ent.Comp2);
-        var worldPush = (worldPos - centre) * (factor - 1f);
+        var worldPush = (worldPos - centre) * (factor - 1f) + new Vector2(0f, verticalOffset);
         var pushed = CFAirshipSpritePush.Local(worldPush, worldRot, _eye.CurrentEye.Rotation, ent.Comp1.NoRotation,
             ent.Comp1.SnapCardinals);
 

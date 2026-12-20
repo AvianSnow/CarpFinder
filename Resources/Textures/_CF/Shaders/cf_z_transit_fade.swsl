@@ -1,0 +1,9 @@
+// Blends a fractional z-level render pass over the already drawn levels.
+blend_mode mix;
+
+uniform highp float FADE;
+
+void fragment() {
+    highp vec4 color = zTexture(UV);
+    COLOR = vec4(color.rgb, color.a * clamp(FADE, 0.0, 1.0));
+}

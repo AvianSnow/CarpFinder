@@ -72,14 +72,15 @@ public sealed partial class CFAirshipClimbFloorOverlay : Overlay
                 continue;
 
             var factor = _visuals.FactorOf(climb);
-            if (factor == 1f)
+            var verticalOffset = _visuals.VerticalOffsetOf(climb);
+            if (factor == 1f && verticalOffset == 0f)
                 continue;
 
             var centre = grid.LocalAABB.Center;
             var scale = Matrix3x2.CreateTranslation(-centre)
                         * Matrix3x2.CreateScale(factor)
                         * Matrix3x2.CreateTranslation(centre);
-            handle.SetTransform(scale * _transform.GetWorldMatrix(xform));
+            handle.SetTransform(scale * _transform.GetWorldMatrix(xform) * Matrix3x2.CreateTranslation(0f, verticalOffset));
 
             var size = grid.TileSize;
             var tiles = _maps.GetAllTiles(ship, grid);
@@ -167,7 +168,8 @@ public sealed partial class CFAirshipClimbFloorOverlay : Overlay
         var query = _entities.EntityQueryEnumerator<CFAirshipClimbComponent, MapGridComponent, TransformComponent>();
         while (query.MoveNext(out var ship, out var climb, out var shipGrid, out var xform))
         {
-            if (xform.MapID != mapId || _visuals.FactorOf(climb) == 1f)
+            if (xform.MapID != mapId ||
+                (_visuals.FactorOf(climb) == 1f && _visuals.VerticalOffsetOf(climb) == 0f))
                 continue;
 
             handle.SetTransform(_transform.GetWorldMatrix(xform));
