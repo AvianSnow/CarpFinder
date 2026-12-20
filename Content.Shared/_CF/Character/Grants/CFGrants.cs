@@ -40,6 +40,23 @@ public sealed partial class CFGrantLore : CFGrant
     }
 }
 
+/// <summary>Remember the implement chosen for the Thaumaturge's level 7 upgrade.</summary>
+public sealed partial class CFGrantImplementAdept : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        const string prefix = CFOptionChoices.NamedPrefix + "Adept";
+        if (entities.System<CFCharacterFeatureSystem>().Pick(args.Mob, args.Source) is not { } pick
+            || !pick.StartsWith(prefix, StringComparison.Ordinal)
+            || !Enum.TryParse<CFImplementKind>(pick[prefix.Length..], out var kind))
+            return;
+
+        var options = entities.EnsureComponent<CFCombatOptionsComponent>(args.Mob);
+        options.AdeptImplement = kind;
+        entities.Dirty(args.Mob, options);
+    }
+}
+
 /// <summary>The warpriest's third doctrine covers the deity's favored weapon even if it is advanced.</summary>
 public sealed partial class CFGrantWarpriestExpertise : CFGrant
 {

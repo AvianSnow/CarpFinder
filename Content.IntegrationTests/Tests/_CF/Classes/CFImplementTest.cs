@@ -75,6 +75,147 @@ public sealed class CFImplementTest : GameTest
         Features.Apply(hero, Server.ProtoMan.Index<CFClassChoicePrototype>(id).Grants, id);
     }
 
+    private void Upgrade(EntityUid hero, string implement)
+    {
+        SEntMan.GetComponent<CFCombatantComponent>(hero).Level = 7;
+        var xp = SEntMan.EnsureComponent<CFExperienceComponent>(hero);
+        var cls = Server.ProtoMan.Index<CFClassPrototype>("Thaumaturge");
+        var feature = cls.Features.Single(f => f.Name == "Implement Adept");
+        xp.OptionPicks.Add(new CFOptionPick
+        {
+            Source = CFOptionChoices.FeatureSource(cls, feature),
+            Slot = 0,
+            Value = "pick:Adept" + implement,
+        });
+        Features.Apply(hero, feature.Grants, $"class:{cls.ID}:7:{feature.Name}");
+    }
+
+    [Test]
+    public async Task AdeptChoiceOnlyOffersTheTwoOwnedImplementsStartingAtSeven()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var build = new CFCharacterBuildData { Class = "Thaumaturge" };
+            build.ClassChoices.Add("ImplementAmulet");
+            build.ClassChoices.Add("SecondImplementWandCold");
+            var prototypes = Server.ProtoMan;
+            var early = CFOptionChoices.Slots(prototypes, build, null, 6);
+            Assert.That(early.Any(s => s.Choice.Kind == CFOptionChoiceKind.Implement), Is.False);
+            var slot = CFOptionChoices.Slots(prototypes, build, null, 7)
+                .Single(s => s.Choice.Kind == CFOptionChoiceKind.Implement);
+            var allowed = CFOptionChoices.Allowed(prototypes, slot.Choice, build);
+            Assert.That(allowed, Is.EquivalentTo(new[] { "pick:AdeptAmulet", "pick:AdeptWand" }));
+            var pick = new CFOptionPick { Source = slot.Source, Slot = slot.Slot, Value = "pick:AdeptBell" };
+            build.OptionPicks.Add(pick);
+            Assert.That(CFOptionChoices.Valid(prototypes, build, null), Is.Empty);
+            pick.Value = "pick:AdeptWand";
+            Assert.That(CFOptionChoices.Valid(prototypes, build, null).Count, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task AdeptAmuletLeavesResistanceOnlyForTheDamageItIntercepted()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid ally = default;
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            Choose(hero, "ImplementAmulet");
+            Upgrade(hero, "Amulet");
+            var foe = Spawn("CFImplementFoe", 1);
+            ally = Spawn(x: 1);
+            SEntMan.GetComponent<CFCombatOptionsComponent>(hero).Exploited = foe;
+            Assert.That(Hands.TryPickupAnyHand(hero, Spawn("CFImplementAmulet")));
+            var remaining = SEntMan.System<CFReactionSystem>().AnswerDamage(ally, foe, 20, "Slashing");
+            Assert.That(remaining, Is.EqualTo(11));
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            Assert.That(bonuses.ModifyDamage(ally, "Slashing", 10), Is.EqualTo(5));
+            Assert.That(bonuses.ModifyDamage(ally, "Fire", 10), Is.EqualTo(10));
+        });
+        await Pair.RunSeconds(6.5f);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.System<CFBonusSystem>().ModifyDamage(ally, "Slashing", 10), Is.EqualTo(10)));
+    }
+
+    [TestCase(15, true, 1)]
+    [TestCase(40, true, 0)]
+    [TestCase(15, false, 0)]
+    public async Task WeaponInterruptionDealsOneOnlyOnAnOrdinaryFailure(int armor, bool adept, int expected)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            var foe = Spawn("CFImplementFoe", 1);
+            Assert.That(Hands.TryPickupAnyHand(hero, Spawn("CFLongsword")));
+            SEntMan.GetComponent<CFCombatantComponent>(hero).PrintedAttack = 0;
+            var target = SEntMan.GetComponent<CFCombatantComponent>(foe);
+            target.ArmorClass = armor;
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            options.StratagemTarget = foe;
+            options.StratagemRoll = 10;
+            SEntMan.System<CFStrikeSystem>().ReactionStrike(hero, foe, adeptInterruption: adept);
+            Assert.That(500 - target.CurrentHp, Is.EqualTo(expected));
+        });
+    }
+
+    [Test]
+    public async Task BellUpgradeOnlyChangesTheOwnersReaction()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var adept = Spawn();
+            Choose(adept, "ImplementBell");
+            Upgrade(adept, "Bell");
+            var initiate = Spawn(x: 1);
+            Choose(initiate, "ImplementBell");
+            foreach (var owner in new[] { adept, initiate })
+            {
+                var reaction = SEntMan.GetComponent<CFReactionsComponent>(owner).Known.Single().Reaction;
+                var save = (CFSaveOrEffect) reaction.OnEnemy.Single();
+                var duration = owner == adept ? 18f : 6f;
+                Assert.That(((CFApplyConditionEffect) save.Failure.Single()).DurationSeconds, Is.EqualTo(duration));
+                Assert.That(((CFApplyConditionEffect) save.CriticalFailure.Single()).DurationSeconds, Is.EqualTo(duration));
+            }
+        });
+    }
+
+    [Test]
+    public async Task RegaliaAdeptHelpsNearbyAlliesOnlyWhileHeld()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default, ally = default, item = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Spawn();
+            ally = Spawn(x: 1);
+            Choose(hero, "ImplementRegalia");
+            Upgrade(hero, "Regalia");
+            foreach (var skill in new[] { "Deception", "Diplomacy", "Intimidation" })
+                Features.RaiseProficiency(hero, skill, CFProficiencyRank.Master);
+            item = Spawn("CFImplementRegalia");
+            Assert.That(Hands.TryPickupAnyHand(hero, item));
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitAssertion(() =>
+        {
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            Assert.That(bonuses.Total(hero, CFBonusStat.SkillChecks, skill: "Diplomacy"), Is.EqualTo(2));
+            var mental = new HashSet<ProtoId<CFTraitPrototype>> { "Mental" };
+            foreach (var recipient in new[] { hero, ally })
+            {
+                Assert.That(bonuses.Total(recipient, CFBonusStat.Saves, traits: mental), Is.EqualTo(1));
+                Assert.That(bonuses.Total(recipient, CFBonusStat.Damage), Is.EqualTo(2));
+            }
+            Assert.That(Hands.TryDrop(hero, item, checkActionBlocker: false));
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.System<CFBonusSystem>().Total(ally, CFBonusStat.Damage), Is.Zero));
+    }
+
     [Test]
     public async Task EmpowermentNeedsAnImplementAndFreeHands()
     {

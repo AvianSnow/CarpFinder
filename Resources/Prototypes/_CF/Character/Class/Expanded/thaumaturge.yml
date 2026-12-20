@@ -81,6 +81,75 @@
             - Unarmed
           rank: Expert
     - level: 7
+      name: "Implement Adept"
+      description: "Choose one of your implements. Amulet, bell, regalia and weapon upgrades are available. Other benefits are TBA."
+      choiceTitle: cf-class-feature-implement-adept
+      choices:
+        - kind: Implement
+      grants:
+        - !type:CFGrantImplementAdept
+        - !type:CFGrantChosen
+          options:
+            AdeptBell:
+              - !type:CFGrantChangeReaction
+                name: cf-reaction-ring-bell
+                replaceOnEnemy:
+                  - !type:CFSaveOrEffect
+                    defense: Will
+                    failure:
+                      - !type:CFApplyConditionEffect
+                        condition: Enfeebled
+                        value: 1
+                        durationSeconds: 18
+                    criticalFailure:
+                      - !type:CFApplyConditionEffect
+                        condition: Enfeebled
+                        value: 2
+                        durationSeconds: 18
+            AdeptRegalia:
+              - !type:CFGrantWhile
+                while: RegaliaMaster
+                stat: SkillChecks
+                type: Circumstance
+                value: 2
+                skill: Deception
+              - !type:CFGrantWhile
+                while: RegaliaMaster
+                stat: SkillChecks
+                type: Circumstance
+                value: 2
+                skill: Diplomacy
+              - !type:CFGrantWhile
+                while: RegaliaMaster
+                stat: SkillChecks
+                type: Circumstance
+                value: 2
+                skill: Intimidation
+              - !type:CFGrantWhile
+                while: HoldingRegalia
+                stat: Saves
+                type: Status
+                value: 1
+                trait: Mental
+              - !type:CFGrantWhile
+                while: HoldingRegalia
+                stat: Damage
+                type: Status
+                value: 2
+              - !type:CFGrantAura
+                effects:
+                  - affects: Allies
+                    needs: HoldingRegalia
+                    stat: Saves
+                    type: Status
+                    value: 1
+                    trait: Mental
+                  - affects: Allies
+                    needs: HoldingRegalia
+                    stat: Damage
+                    type: Status
+                    value: 2
+    - level: 7
       name: "Disciplined Mind"
       description: "You reach master rank in Will. Successful Will saves become critical successes."
       grants:

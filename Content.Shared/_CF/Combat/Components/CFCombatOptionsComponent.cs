@@ -249,6 +249,9 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool WeaponImplement;
 
+    [DataField, AutoNetworkedField]
+    public CFImplementKind? AdeptImplement;
+
     /// <summary>When this creature last cast a spell. Unleash Psyche needs a recent one.</summary>
     [DataField]
     public TimeSpan LastSpellCast;

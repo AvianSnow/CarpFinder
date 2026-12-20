@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Languages;
 using Robust.Shared.Prototypes;
@@ -159,6 +160,31 @@ public static class CFOptionChoices
             }
 
             return known;
+        }
+
+        if (choice.Kind == CFOptionChoiceKind.Implement)
+        {
+            var implements = new List<string>();
+            if (build?.Class?.Id != "Thaumaturge")
+                return implements;
+
+            foreach (var selected in CFClassChoices.Selected(prototypes, build))
+            {
+                var id = selected.ID;
+                if (id.StartsWith("SecondImplement", StringComparison.Ordinal))
+                    id = id["Second".Length..];
+                if (!id.StartsWith("Implement", StringComparison.Ordinal))
+                    continue;
+
+                var name = id["Implement".Length..];
+                if (name.StartsWith("Wand", StringComparison.Ordinal))
+                    name = nameof(CFImplementKind.Wand);
+                var value = NamedPrefix + "Adept" + name;
+                if (Enum.TryParse<CFImplementKind>(name, out _) && !implements.Contains(value))
+                    implements.Add(value);
+            }
+
+            return implements;
         }
 
         if (choice.Kind == CFOptionChoiceKind.Named)

@@ -20,6 +20,7 @@ public enum CFBonusWhile : byte
 
     /// <summary>A shield is raised.</summary>
     ShieldRaised,
+    RegaliaMaster,
 }
 
 /// <summary>A lasting bonus that only counts while the creature is in a state. See <see cref="CFWhileBonusSystem"/>.</summary>

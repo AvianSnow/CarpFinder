@@ -1,5 +1,8 @@
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Classes;
+using Robust.Shared.Prototypes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Items;
 using Content.Shared.Hands.EntitySystems;
@@ -17,6 +20,7 @@ public sealed partial class CFWhileBonusSystem : EntitySystem
     private static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(0.25);
     private static readonly CFBonusWhile[] States = Enum.GetValues<CFBonusWhile>();
 
+    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private CFArmorSystem _armor = default!;
@@ -89,6 +93,12 @@ public sealed partial class CFWhileBonusSystem : EntitySystem
             CFBonusWhile.Panache => CompOrNull<CFCombatOptionsComponent>(uid)?.Panache == true,
             CFBonusWhile.Unarmored => !_armor.TryGetWornArmor(uid, out var armor) || armor.Comp.Category == CFArmorCategory.Unarmored,
             CFBonusWhile.HoldingRegalia => _implements.IsHolding(uid, CFImplementKind.Regalia),
+            CFBonusWhile.RegaliaMaster => CompOrNull<CFCombatOptionsComponent>(uid)?.AdeptImplement == CFImplementKind.Regalia
+                                          && _implements.IsHolding(uid, CFImplementKind.Regalia)
+                                          && TryComp(uid, out CFCombatantComponent? combat)
+                                          && CFDefense.SkillRank(_prototypes, combat, "Deception") >= CFProficiencyRank.Master
+                                          && CFDefense.SkillRank(_prototypes, combat, "Diplomacy") >= CFProficiencyRank.Master
+                                          && CFDefense.SkillRank(_prototypes, combat, "Intimidation") >= CFProficiencyRank.Master,
             CFBonusWhile.HoldingLantern => _implements.IsHolding(uid, CFImplementKind.Lantern),
             CFBonusWhile.HasBanner => _tactics.HasBanner(uid),
             CFBonusWhile.WearingInnovation => _inventor.IsWearing(uid),

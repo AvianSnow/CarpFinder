@@ -45,6 +45,9 @@ public enum CFOptionChoiceKind : byte
     /// what an archetype's spellcasting feat adds to a spellbook or a repertoire. Limited by tradition as a cantrip is.
     /// </summary>
     Spell,
+
+    /// <summary>One of a Thaumaturge's two existing implements, for Implement Adept.</summary>
+    Implement,
 }
 
 /// <summary>

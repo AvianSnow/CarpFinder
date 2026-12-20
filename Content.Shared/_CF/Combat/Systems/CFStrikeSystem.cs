@@ -426,10 +426,20 @@ public sealed partial class CFStrikeSystem : EntitySystem
     }
 
     /// <summary>A melee Strike made as a reaction. It neither takes nor adds to the multiple attack penalty.</summary>
-    public bool ReactionStrike(EntityUid user, EntityUid target, int attackPenalty = 0)
+    public bool ReactionStrike(EntityUid user, EntityUid target, int attackPenalty = 0, bool adeptInterruption = false)
     {
-        return TryMeleeWeapon(user, out var stats, out var weapon)
-               && PerformStrike(user, target, stats, weapon, melee: true, attackPenalty: attackPenalty, countMap: false, fixedMap: 0);
+        if (!TryMeleeWeapon(user, out var stats, out var weapon))
+            return false;
+
+        if (!adeptInterruption)
+            return PerformStrike(user, target, stats, weapon, melee: true, attackPenalty: attackPenalty, countMap: false, fixedMap: 0);
+
+        return PerformStrike(user, target, stats, weapon, melee: true, attackPenalty: attackPenalty,
+            countMap: false, fixedMap: 0, resolved: (degree, _) =>
+            {
+                if (degree == CFDegree.Failure)
+                    _effects.DealDamage(user, target, 1, stats.DamageType, critical: false);
+            });
     }
 
     /// <summary>

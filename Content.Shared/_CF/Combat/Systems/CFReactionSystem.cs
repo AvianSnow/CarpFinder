@@ -255,7 +255,9 @@ public sealed partial class CFReactionSystem : EntitySystem
                 continue;
             }
 
-            var struck = _strikes.ReactionStrike(watcher, mover, MovementGuard(mover));
+            var interruption = candidate.Reaction.Implement == CFImplementKind.Weapon
+                               && options?.AdeptImplement == CFImplementKind.Weapon;
+            var struck = _strikes.ReactionStrike(watcher, mover, MovementGuard(mover), interruption);
 
             // Not So Fast!: the Strike's degree should set the slowing, which the system cannot read; a hit slows.
             if (struck && candidate.Reaction.SlowsOnHit)
@@ -796,7 +798,7 @@ public sealed partial class CFReactionSystem : EntitySystem
         if (amount <= 0 || !_net.IsServer || target == attacker || !_mobState.IsAlive(attacker))
             return amount;
 
-        amount = AnswerExploited(target, attacker, amount);
+        amount = AnswerExploited(target, attacker, amount, damageType);
 
         if (TryComp(target, out CFReactionsComponent? own) && _factions.CanHarm(target, attacker))
         {
@@ -880,7 +882,7 @@ public sealed partial class CFReactionSystem : EntitySystem
     }
 
     /// <summary>An enemy marked with Exploit Vulnerability is about to hurt its marker, or an ally beside them.</summary>
-    private int AnswerExploited(EntityUid target, EntityUid attacker, int amount)
+    private int AnswerExploited(EntityUid target, EntityUid attacker, int amount, string damageType)
     {
         foreach (var (uid, reactions) in _lookup.GetEntitiesInRange<CFReactionsComponent>(Transform(target).Coordinates, AllySearchRange))
         {
@@ -896,6 +898,10 @@ public sealed partial class CFReactionSystem : EntitySystem
                 {
                     continue;
                 }
+
+                if (known.Reaction.Implement == CFImplementKind.Amulet
+                    && CompOrNull<CFCombatOptionsComponent>(uid)?.AdeptImplement == CFImplementKind.Amulet)
+                    _bonuses.AddResistance(target, damageType, 5, weakness: false, seconds: 6f);
 
                 return Protect(uid, target, attacker, known.Reaction, amount);
             }

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Implement Adept and the first four benefits, 21 December 2026
+
+A level 7 Thaumaturge chooses one of their selected implements. The amulet grants six seconds of resistance to the triggering damage type, the bell extends its effect, regalia strengthens the party's mental saves and damage, and a failed weapon interruption deals one damage. Unfinished benefits are labeled TBA. The full Tools build, 90 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Level 7 and 9 proficiencies and Strike bonuses, 21 December 2026
 
 The remaining 27 classes gain fixed ranks, save upgrades and applicable weapon specialization through level 10. Weapon group proficiency, Spirit Striking, Runic Optimization, Master Overdrive, the two third doctrines and eidolon scaling use the same combat and level-up paths. Further choices and class-specific abilities remain on the roadmap. Ringing Challenge's radius test failed once, passed on retry and now forces both targets to fail the save. The full Tools build, all 151 tests after that fix, a separate radius check and 184 seconds in Sky Castle gameplay passed without logged errors.

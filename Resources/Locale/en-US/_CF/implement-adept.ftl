@@ -1,0 +1,12 @@
+cf-class-feature-implement-adept = Implement Adept
+cf-pick-adeptamulet = Amulet — resistance 5 against the triggering damage type for 6 seconds
+cf-pick-adeptbell = Bell — Ring Bell lasts 18 seconds
+cf-pick-adeptcenser = Censer — TBA
+cf-pick-adeptchalice = Chalice — TBA
+cf-pick-adeptlantern = Lantern — TBA
+cf-pick-adeptmirror = Mirror — TBA
+cf-pick-adeptregalia = Regalia — +2 damage and +1 to saves against mental effects while held
+cf-pick-adeptshield = Shield — TBA
+cf-pick-adepttome = Tome — TBA
+cf-pick-adeptwand = Wand — TBA
+cf-pick-adeptweapon = Weapon — deal 1 damage on a failed Interruption Strike
