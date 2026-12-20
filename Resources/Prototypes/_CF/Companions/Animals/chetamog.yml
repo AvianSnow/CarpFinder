@@ -35,7 +35,7 @@
   advanced: "Scurry"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionChetamog
   name: chetamog companion
   description: "A young chetamog companion. It is built to be ridden."

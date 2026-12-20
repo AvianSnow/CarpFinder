@@ -33,7 +33,7 @@
   advanced: "Fire Breath"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionRidingDrake
   name: riding drake companion
   description: "A young riding drake companion. It is built to be ridden."

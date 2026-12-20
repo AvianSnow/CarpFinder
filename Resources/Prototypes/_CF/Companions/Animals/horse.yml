@@ -32,7 +32,7 @@
   advanced: "Gallop"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionHorse
   name: horse companion
   description: "A young horse companion. It is built to be ridden."

@@ -30,7 +30,7 @@
   advanced: "Rhinoceros Charge"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionRhinoceros
   name: rhinoceros companion
   description: "A young rhinoceros companion. It is built to be ridden."

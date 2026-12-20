@@ -35,7 +35,7 @@
   advanced: "Tail Swipe"
 
 - type: entity
-  parent: [ MobLizard, CFCompanionBase ]
+  parent: [ MobLizard, CFMountBase ]
   id: CFCompanionDraftLizard
   name: draft lizard companion
   description: "A young draft lizard companion. It is built to be ridden."

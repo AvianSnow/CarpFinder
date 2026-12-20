@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Companion riding, 21 December 2026
+
+All 25 companions with `mount: true` inherit `CFMountBase`. The owner clicks the mount with an empty hand to ride and clicks again or uses the unbuckle alert to get off. Stock `StrapVehicle` relays input while companion steering pauses. RMC-14 driver seats and Fallout 14 mount parenting were references. The full Tools build and 33 tests passed, including client steering and forced dismounts. Sky Castle ran for 184 seconds in gameplay without logged errors.
+
 ## Calm water and swimming, 20 December 2026
 
 The stock `Resources/Prototypes/Entities/Tiles/water.yml` marks open water and excludes CF combatants from its contact slowdown. `CFWaterSystem` checks for bridges, keeps swimmers at the surface and submerges a prone creature away from shore. After held air runs out the stock respirator handles suffocation. `CFGrantSwim` and companion speeds feed `CFTerrainSystem`. RMC-14 and Trieste-Port-14 were design references. The full Tools build, 39 tests and a 184-second Sky Castle gameplay check passed without logged errors.

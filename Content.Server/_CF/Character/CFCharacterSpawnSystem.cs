@@ -167,6 +167,13 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         combat.ArmorClass = block.ArmorClass;
         combat.MaxHp = block.HitPoints;
         combat.CurrentHp = block.HitPoints;
+        if (pet.Mount && pet.Speeds.Find(speed => speed.Name == "Speed") is { } land)
+        {
+            combat.SpeedFeet = Math.Max(5, land.Feet - CFPetMath.BardingOf(build.PetBarding).SpeedPenalty);
+            var scale = combat.SpeedFeet / BaselineSpeedFeet;
+            _speed.ChangeBaseSpeed(companion, 2.5f * scale, 4.5f * scale, 20f);
+        }
+
         if (pet.Speeds.Find(speed => speed.Name == "swim") is { } swim)
         {
             var walker = EnsureComp<CFTerrainWalkerComponent>(companion);

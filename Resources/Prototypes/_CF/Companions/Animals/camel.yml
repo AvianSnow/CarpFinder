@@ -31,7 +31,7 @@
   advanced: "Sand Stride"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionCamel
   name: camel companion
   description: "A young camel companion. It is built to be ridden. It ignores one temperature extreme, chosen when you gain it."

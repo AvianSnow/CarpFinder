@@ -31,7 +31,7 @@
   advanced: "Lurching Rush"
 
 - type: entity
-  parent: [ MobLizard, CFCompanionBase ]
+  parent: [ MobLizard, CFMountBase ]
   id: CFCompanionMonitorLizard
   name: monitor lizard companion
   description: "A young monitor lizard companion. It is built to be ridden."

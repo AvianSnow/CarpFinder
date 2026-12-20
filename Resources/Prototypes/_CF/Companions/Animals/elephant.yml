@@ -34,7 +34,7 @@
   advanced: "Grabbing Trunk"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionElephant
   name: elephant companion
   description: "A young elephant companion. It is built to be ridden."

@@ -32,7 +32,7 @@
   advanced: "Seedpod Spring"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionRootballChair
   name: rootball chair companion
   description: "A young rootball chair companion. It is built to be ridden."

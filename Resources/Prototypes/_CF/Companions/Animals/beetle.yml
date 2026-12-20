@@ -34,7 +34,7 @@
   advanced: "Hustle"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionBeetle
   name: beetle companion
   description: "A young beetle companion. It is built to be ridden."

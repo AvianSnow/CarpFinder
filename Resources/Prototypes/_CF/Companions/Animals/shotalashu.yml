@@ -31,7 +31,7 @@
   advanced: "Telepathic Pounce"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionShotalashu
   name: shotalashu companion
   description: "A young shotalashu companion. It is built to be ridden."

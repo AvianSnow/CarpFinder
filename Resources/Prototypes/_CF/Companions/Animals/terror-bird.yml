@@ -34,7 +34,7 @@
   advanced: "Tearing Clutch"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionTerrorBird
   name: terror bird companion
   description: "A young terror bird companion. It is built to be ridden."

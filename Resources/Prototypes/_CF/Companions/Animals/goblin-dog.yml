@@ -28,7 +28,7 @@
   advanced: "Slobbering Bite"
 
 - type: entity
-  parent: [ MobCorgi, CFCompanionBase ]
+  parent: [ MobCorgi, CFMountBase ]
   id: CFCompanionGoblinDog
   name: goblin dog companion
   description: "A young goblin dog companion. It is built to be ridden. When it matures, it can stay Medium."

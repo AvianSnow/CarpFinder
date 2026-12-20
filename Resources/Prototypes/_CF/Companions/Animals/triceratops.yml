@@ -34,7 +34,7 @@
   advanced: "Lumbering Knockdown"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionTriceratops
   name: triceratops companion
   description: "A young triceratops companion. It is built to be ridden."

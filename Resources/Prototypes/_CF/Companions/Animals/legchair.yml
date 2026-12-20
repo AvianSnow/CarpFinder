@@ -32,7 +32,7 @@
   advanced: "Careful Withdraw"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionLegchair
   name: legchair companion
   description: "A young legchair companion. It is built to be ridden."

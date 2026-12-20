@@ -1,0 +1,17 @@
+# Rideable companions use the same seat and input relay as a strap vehicle.
+- type: entity
+  id: CFMountBase
+  parent: CFCompanionBase
+  abstract: true
+  components:
+  - type: CFMount
+  - type: Vehicle
+    transferDamage: false
+    requiresHands: false
+    canAttack: true
+  - type: StrapVehicle
+  - type: Strap
+    position: Stand
+    buckleOffset: "0, 0.26"
+    size: 100
+    buckleDoafterTime: 0

@@ -278,7 +278,7 @@ public sealed partial class CFCompanionSystem : EntitySystem
         var query = EntityQueryEnumerator<CFCompanionComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (comp.Summoner != ent.Owner)
+            if (comp.Summoner != ent.Owner || HasComp<CFMountComponent>(uid) && _vehicles.HasOperator(uid))
                 continue;
 
             any = true;

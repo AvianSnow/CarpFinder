@@ -40,7 +40,7 @@
   advanced: "Enamoring Exhalation"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionRidingDragonet
   name: riding dragonet companion
   description: "A young riding dragonet companion. It is built to be ridden."

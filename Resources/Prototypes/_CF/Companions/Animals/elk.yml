@@ -34,7 +34,7 @@
   advanced: "Antler Catapult"
 
 - type: entity
-  parent: [ MobReindeerBuck, CFCompanionBase ]
+  parent: [ MobReindeerBuck, CFMountBase ]
   id: CFCompanionElk
   name: elk companion
   description: "A young elk companion. It is built to be ridden."
