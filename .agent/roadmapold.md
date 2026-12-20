@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Downtime fishing, 21 December 2026
+
+The gear shop sells `CFFishingRod` for 10 copper. Click open water within four tiles, wait for a bite and use the rod or click again. Bread or cheese halves the wait. Bass and catfish have lengths and yield two cookable fillets. The RMC-14 fishing loop inspired the interaction. It has no Pathfinder prerequisites or rewards. The full Tools build, 24 tests including a connected cast and catch, and 184 seconds of Sky Castle gameplay passed without logged errors.
+
 ## Companion riding, 21 December 2026
 
 All 25 companions with `mount: true` inherit `CFMountBase`. The owner clicks the mount with an empty hand to ride and clicks again or uses the unbuckle alert to get off. Stock `StrapVehicle` relays input while companion steering pauses. RMC-14 driver seats and Fallout 14 mount parenting were references. The full Tools build and 33 tests passed, including client steering and forced dismounts. Sky Castle ran for 184 seconds in gameplay without logged errors.

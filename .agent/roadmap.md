@@ -10,7 +10,7 @@ How to use this file:
 - Do not add "not played yet" or "not tested" lines. Say it in the reply to the user instead.
 - An option that cannot work in play keeps its flavour text and the word `TBA`, so `TBA` can be searched for. `python .agent/port-scripts/feature_scan.py` counts what works, per class and ancestry. `CFFeatureCoverageTest` stops placeholders coming back.
 
-Start with progression to 10, burrowing, swimming, mounts and fishing. Then resume the remaining sections. Build both sides, run targeted tests and join a local round for at least three minutes per stage. Record issues and commit each verified stage locally without pushing.
+Continue through the remaining sections in roadmap order. Build both sides, run targeted tests and join a local round for at least three minutes per stage. Record issues and commit each verified stage locally without pushing.
 
 Order: Part 1 is the Pathfinder rules still missing, most-used first. Part 2 is the game around them. Part 3 is small rule shortcuts to fix when the system is next touched.
 
@@ -204,8 +204,6 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] Floors that break: progress shown, planks dropped, GOAP knowing a hole is dangerous, one tile at a time per player, stone floors.
 
 ### 2.2 Crafting, economy and CP14
-
-- [ ] **Fishing.** Use RMC-14's cast, wait for a bite and reel-in loop for casual downtime fishing.
 
 - [ ] Workbenches: batches of consumables, repairing items, reverse-engineering formulas, structures still on the stock construction menu. Tanner, cooking and furnace bench views. CP14's 68 unported recipe results (clothing, bags, vials, other crossbolts, keys and lock items, the pipe, the wrench), so the Clothing, Bags and Alchemy handbooks teach little.
 - [ ] Cosmetic pieces: weapon slots (guard, grip, inlay) wait for art drawn for our sprites; pieces in the lobby shop; materials and Battlezoo parts (a design of their own, since they change numbers).

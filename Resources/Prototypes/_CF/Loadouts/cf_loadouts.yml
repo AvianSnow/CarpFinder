@@ -59,6 +59,11 @@
     - CFHealersToolkit
 
 - type: loadout
+  id: CFLoadoutFishingRod
+  inhand:
+    - CFFishingRod
+
+- type: loadout
   id: CFLoadoutCrowbar
   inhand:
     - CFCrowbar
@@ -544,6 +549,7 @@
     - CFLoadoutPotionPouchLarge
     - CFLoadoutThievesToolkit
     - CFLoadoutHealersToolkit
+    - CFLoadoutFishingRod
     - CFLoadoutCrowbar
     - CFLoadoutCrowbarLevered
     - CFLoadoutFormulaBookTools
