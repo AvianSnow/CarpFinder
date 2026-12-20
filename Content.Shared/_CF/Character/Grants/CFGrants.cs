@@ -63,6 +63,8 @@ public sealed partial class CFGrantImplementAdept : CFGrant
         var options = entities.EnsureComponent<CFCombatOptionsComponent>(args.Mob);
         options.AdeptImplement = kind;
         entities.Dirty(args.Mob, options);
+        if (kind == CFImplementKind.Chalice)
+            entities.EnsureComponent<CFChaliceAdeptComponent>(args.Mob);
     }
 }
 

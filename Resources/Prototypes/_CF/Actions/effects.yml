@@ -109,8 +109,8 @@
   - type: CFEffectAction
   - type: CFDegreeEffects
     effects:
-    - !type:CFHealEffect
-      perLevel: 3
+    - !type:CFChaliceEffect
+      drain: true
 
 - type: entity
   abstract: true
@@ -783,10 +783,7 @@
   - type: CFEffectAction
   - type: CFDegreeEffects
     effects:
-    - !type:CFTemporaryHpEffect
-      perLevel: 1
-      atLeast: 3
-      durationSeconds: 6
+    - !type:CFChaliceEffect
 
 - type: entity
   parent: CFActFlingMagicBase

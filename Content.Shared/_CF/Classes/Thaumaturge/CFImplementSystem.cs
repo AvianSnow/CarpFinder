@@ -41,6 +41,7 @@ public sealed partial class CFNeedsImplementComponent : Component
 public sealed partial class CFImplementSystem : EntitySystem
 {
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private CFChaliceSystem _chalice = default!;
 
     public bool IsHolding(EntityUid user, CFImplementKind kind)
     {
@@ -93,6 +94,13 @@ public sealed partial class CFImplementSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnAttempt(Entity<CFNeedsImplementComponent> ent, ref ActionAttemptEvent args)
     {
+        if (ent.Comp.Kind == CFImplementKind.Chalice && !_chalice.Ready(args.User))
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-chalice-wait");
+            return;
+        }
+
         if (IsHolding(args.User, ent.Comp.Kind))
             return;
 

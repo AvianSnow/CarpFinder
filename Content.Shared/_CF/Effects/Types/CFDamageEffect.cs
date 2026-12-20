@@ -113,7 +113,8 @@ public sealed partial class CFDamageEffect : CFEffect
         {
             var rolled = system.Roll(dice, system.SpellDie(args, amp is { AmpDie: > 0 } ? amp.AmpDie : Die), flat + system.DamageBonus(args.User) + system.PotencyBonus(args) + system.UnleashBonus(args));
             var amount = multiplier < 1f ? (int) (rolled * multiplier) : rolled * (int) multiplier;
-            system.DealDamage(args.User, target, amount, damageType, critical);
+            system.DealDamage(args.User, target, amount, damageType, critical,
+                attackRoll: args.Defense == Content.Shared.CF.Checks.CFDefenseType.ArmorClass);
             entities.System<Content.Shared.CF.Spells.CFSpellshapeSystem>().NoteDamage(args.User, args.Source, amount);
         }
 

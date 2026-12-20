@@ -1048,7 +1048,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
                     defender.CurrentHp = Math.Max(0, defender.CurrentHp - damage);
                     Dirty(target, defender);
                     MirrorToSs14(user, target, defender, damage, rolled.DamageType, isObject);
-                    RaiseDamaged(target, user, damage, rolled.DamageType);
+                    RaiseDamaged(target, user, damage, rolled.DamageType, doubled);
                     ApplyTailToxin(user, target, style, rolled.DamageType, rolled.Traits.Unarmed, isObject, rolled.Item != null);
                     ApplySparkFist(user, target, style, rolled, isObject);
                     ApplyBespell(user, target, style, criticalHit, isObject);
@@ -1529,9 +1529,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         return CFMelee.TilesToFeet(tiles);
     }
 
-    private void RaiseDamaged(EntityUid target, EntityUid source, int amount, string? damageType = null)
+    private void RaiseDamaged(EntityUid target, EntityUid source, int amount, string? damageType = null, bool criticalHit = false)
     {
-        var ev = new CFDamagedEvent(source, amount, damageType);
+        var ev = new CFDamagedEvent(source, amount, damageType, criticalHit);
         RaiseLocalEvent(target, ref ev);
     }
 

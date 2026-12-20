@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Chalice adept, 21 December 2026
+
+Chalice users share a six-second cooldown between sipping and draining. An adept remembers nearby allies who took persistent bleed damage or a foe's critical piercing or slashing hit for 12 seconds. Sips give those characters twice the user's level in temporary HP and draining heals five HP per level. The full Tools build, 85 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Tome training and Recall Knowledge, 21 December 2026
 
 A carried tome lends two daily skills at trained, expert or master rank without granting permanent prerequisites. The second implement unlocks its picks at level 5. Holding a tome adds the intended circumstance bonus to Recall Knowledge. Adepts can make one free attempt per turn and earn a bonus on their next Strike against that creature. Implement groups prevent duplicate selections. The full Tools build, 67 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

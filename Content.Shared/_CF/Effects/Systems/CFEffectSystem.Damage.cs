@@ -114,7 +114,8 @@ public sealed partial class CFEffectSystem
     /// Deals damage of a type. Weakness and resistance apply, then an object's hardness.
     /// A creature already at 0 HP gains dying instead.
     /// </summary>
-    public void DealDamage(EntityUid user, EntityUid target, int amount, string damageType, bool critical)
+    public void DealDamage(EntityUid user, EntityUid target, int amount, string damageType, bool critical,
+        bool attackRoll = false, bool persistent = false)
     {
         if (!_bridge.TryEnsureCombatTarget(target, out var combat, out var hardness, out var isObject))
             return;
@@ -141,7 +142,7 @@ public sealed partial class CFEffectSystem
         {
             combat.CurrentHp = Math.Max(0, combat.CurrentHp - amount);
             Dirty(target, combat);
-            var damaged = new CFDamagedEvent(user, amount, damageType);
+            var damaged = new CFDamagedEvent(user, amount, damageType, critical && attackRoll, persistent);
             RaiseLocalEvent(target, ref damaged);
         }
 

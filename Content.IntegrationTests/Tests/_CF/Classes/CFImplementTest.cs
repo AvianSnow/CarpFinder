@@ -160,6 +160,62 @@ public sealed class CFImplementTest : GameTest
         });
     }
 
+    [TestCase("Piercing", true, false, 14)]
+    [TestCase("Slashing", true, false, 14)]
+    [TestCase("Piercing", false, false, 7)]
+    [TestCase("Bludgeoning", true, false, 7)]
+    [TestCase("Bleed", false, true, 14)]
+    [TestCase("Bleed", false, false, 7)]
+    public async Task ChaliceEnhancesOnlyQualifyingInjuries(string damage, bool critical, bool persistent, int expected)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            Upgrade(hero, "Chalice");
+            var ally = Spawn(x: 1);
+            var foe = Spawn("CFImplementFoe", 1);
+            SEntMan.System<CFEffectSystem>().DealDamage(foe, ally, 50, damage, critical, attackRoll: true, persistent: persistent);
+            var chalice = SEntMan.System<CFChaliceSystem>();
+            chalice.Drink(hero, ally, hero, drain: false);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(ally);
+            Assert.That(combat.TemporaryHp, Is.EqualTo(expected));
+            Assert.That(chalice.Ready(hero), Is.False);
+            chalice.Drink(hero, ally, hero, drain: true);
+            Assert.That(combat.CurrentHp, Is.EqualTo(450));
+        });
+    }
+
+    [Test]
+    public async Task ChaliceDrainChecksThePatientsIdentityRangeAndTimeOfInjury()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 10, 2), avoidStructures: true);
+        EntityUid hero = default, ally = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Spawn();
+            Upgrade(hero, "Chalice");
+            ally = Spawn(x: 1);
+            var far = Spawn(x: 8);
+            var foe = Spawn("CFImplementFoe", 1);
+            var effects = SEntMan.System<CFEffectSystem>();
+            effects.DealDamage(foe, ally, 100, "Slashing", critical: true, attackRoll: true);
+            effects.DealDamage(foe, far, 100, "Slashing", critical: true, attackRoll: true);
+            var injuries = SEntMan.GetComponent<CFChaliceAdeptComponent>(hero).Injuries;
+            Assert.That(injuries.Keys, Is.EquivalentTo(new[] { ally }));
+            SEntMan.System<CFChaliceSystem>().Drink(hero, ally, hero, drain: true);
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(ally).CurrentHp, Is.EqualTo(435));
+        });
+        await Pair.RunSeconds(12.5f);
+        await Server.WaitAssertion(() =>
+        {
+            var chalice = SEntMan.System<CFChaliceSystem>();
+            Assert.That(chalice.Ready(hero));
+            chalice.Drink(hero, ally, hero, drain: false);
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(ally).TemporaryHp, Is.EqualTo(7));
+        });
+    }
+
     [Test]
     public async Task BellUpgradeOnlyChangesTheOwnersReaction()
     {

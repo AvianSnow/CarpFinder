@@ -642,7 +642,7 @@ public sealed partial class CFBonusSystem : EntitySystem
                 var entry = comp.Entries[i];
                 var amount = CFEffectSystem.Roll(_random, entry.Dice, entry.Die, entry.Flat, critical: false);
                 var source = entry.Source is { } who && Exists(who) ? who : uid;
-                _effects.DealDamage(source, uid, amount, entry.DamageType, critical: false);
+                _effects.DealDamage(source, uid, amount, entry.DamageType, critical: false, persistent: true);
 
                 var dc = PersistentFlatCheckDc;
                 var easier = CompOrNull<CFCombatOptionsComponent>(uid);

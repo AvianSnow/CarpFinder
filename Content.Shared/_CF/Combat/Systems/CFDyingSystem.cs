@@ -692,7 +692,12 @@ public readonly record struct CFCombatantRevivedEvent;
 /// damage events never say who did it.
 /// </summary>
 [ByRefEvent]
-public readonly record struct CFDamagedEvent(EntityUid Source, int Amount, string? DamageType = null);
+public readonly record struct CFDamagedEvent(
+    EntityUid Source,
+    int Amount,
+    string? DamageType = null,
+    bool CriticalHit = false,
+    bool Persistent = false);
 
 /// <summary>Raised on a monster when <see cref="Killer"/> brings it to 0 HP. The server awards XP for it.</summary>
 [ByRefEvent]
