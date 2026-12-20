@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Same-level burrowing, 20 December 2026
+
+Add `CFBurrower` and `SpriteMovement` to a creature. The client overlays existing earth and animated clods on soft ground while player input or GOAP drives movement. Seven companions and the ghoul stalker use it. The full Tools build and 13 targeted tests passed, including a connected sprite and map check. Sky Castle ran for 184 seconds in gameplay without logged errors.
+
 ## Progression through level 10, 20 December 2026
 
 Characters keep their original level 1–5 choices and can earn levels 6–10 through the sheet. The server validates later picks. Master skills start at 7, level 10 completes partial boosts, and all 12 caster tables reach rank 5. Class features, feats and spells still awaiting import remain on the roadmap. Concurrent level-up reports now use separate files. The full Tools build passed, 80 targeted tests passed and the local Sky Castle client stayed in gameplay for 184 seconds with no errors logged.

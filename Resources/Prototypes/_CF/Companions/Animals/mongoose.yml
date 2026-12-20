@@ -44,6 +44,8 @@
   description: "A young mongoose companion."
   suffix: Companion
   components:
+  - type: CFBurrower
+  - type: SpriteMovement
   - type: Sprite
     drawdepth: Mobs
     layers:

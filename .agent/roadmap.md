@@ -21,7 +21,6 @@ Order: Part 1 is the Pathfinder rules still missing, most-used first. Part 2 is 
 The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Import class features and feats through 10, including Ever Ready, Thaumaturge adepts, advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats.
-- [ ] **Burrowing.** Show digging with a sprite overlay during burrow movement. Keep the mover on the same z-level with normal collision.
 - [ ] **Swimming and breathing water.** Use RMC-14 and Trieste-Port-14 as references for water movement and physics. Waiting: 12 heritages (Seaweed Leshy, Tunnelflood Kobold, Wetlander Lizardfolk, Wavediver Tengu, Riverside Tripkee, Shoreline Strix, Undine, the Azarketi, Lotus Leshy, Rainfall Orc), Convergent Tides, Flood Stance, Student of Water, Swan Dive, Diving Armor, Amphibious Form and Construction, Raging Athlete, Flamboyant Athlete, Naval Training, Mobile Thralls' swim Speed, Aquatic Elf Warrior, Mariner's Fire, Marsh Runner.
 - [ ] **Flying and gliding.** Decided: flying is over open sky, chasms and holes. Needed, in order:
     - A `Flying` trait and a fly Speed on `CFCombatant`: never slips over the void, a chasm or a hole. Monsters set it in YAML; characters get it from a grant (bring back `CFGrantMovement`).
@@ -174,7 +173,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] **Monster chunk 3:** hydra, werewolf, ore crab, the mole, fungus creatures, slimes and the other CP14 monster sprites, each on the nearest Monster Core stat block.
 - [ ] **Monster chunk 4:** orcs, goblin commando, hobgoblin archer, kobold scout, bandits, and the casters (goblin pyro, war chanter, kobold cavern mage). Casting works (GOAP turns); no monster has spells to cast yet.
 - [ ] **Abilities still missing:** Mauler, charges and rushes, regeneration's "cannot die while active", Zombie Bite, the ghoul's Consume Flesh, Ghoul Whispers and Swift Leap, the viper's Coil, Worry, the shadow's light vulnerability and doubled resistance, Draconic Frenzy, Twisting Tail, Screeching Advance, Goblin Scuttle. A monster threatens with its body's reach, not its longest attack. A web and a tongue cannot be cut.
-- [ ] **No monster burrows, climbs or swims.** The giant centipede has no art; the black bear is only in the legacy bestiary.
+- [ ] **Monster climb and swim Speeds.** The giant centipede has no art; the black bear is only in the legacy bestiary.
 - [ ] **Swarms and troops.**
 - [ ] **Complex hazards with routines, resetting traps, area traps, haunts.**
 
