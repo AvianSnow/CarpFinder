@@ -6,8 +6,6 @@ using Content.Client.CF.Options.UI.Tabs;
 using Content.Client.Options.UI;
 using Content.IntegrationTests.Fixtures;
 using Robust.Client.UserInterface;
-using Robust.Client.UserInterface.Controls;
-using Robust.Shared.Localization;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests.CF.UserInterface;
@@ -18,7 +16,7 @@ namespace Content.IntegrationTests.Tests.CF.UserInterface;
 public sealed class CFInterfaceTabTest : GameTest
 {
     [Test]
-    public async Task TheAirshipAndLobbySectionsComeAfterChatAndOverlapNothing()
+    public async Task ChatAndLobbySectionsFollowTheThemeWithoutOverlapping()
     {
         var ui = Client.ResolveDependency<IUserInterfaceManager>();
         await Client.WaitAssertion(() =>
@@ -32,19 +30,18 @@ public sealed class CFInterfaceTabTest : GameTest
                 tab.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
 
                 var theme = Descendants<CFStyleThemePicker>(tab).Single();
-                var chat = Descendants<OptionSlider>(tab).First();
-                var airships = Descendants<CheckBox>(tab)
-                    .Single(c => c.Text == Loc.GetString("cf-options-airship-shrink"));
-                var lobby = Descendants<OptionSlider>(tab).Last();
+                var sliders = Descendants<OptionSlider>(tab).ToArray();
+                var chat = sliders.First();
+                var lobby = sliders.Last();
 
                 Assert.Multiple(() =>
                 {
-                    Assert.That(airships.GlobalPosition.Y, Is.GreaterThanOrEqualTo(theme.GlobalPosition.Y + theme.Height),
-                        "The airship setting is not drawn over the colour theme.");
-                    Assert.That(airships.GlobalPosition.Y, Is.GreaterThan(chat.GlobalPosition.Y + chat.Height),
-                        "The airship setting comes after the chat settings.");
-                    Assert.That(lobby.GlobalPosition.Y, Is.GreaterThan(airships.GlobalPosition.Y + airships.Height),
-                        "The lobby setting comes after the airship one.");
+                    Assert.That(chat.GlobalPosition.Y, Is.GreaterThanOrEqualTo(theme.GlobalPosition.Y + theme.Height));
+                    foreach (var slider in sliders.SkipLast(1))
+                    {
+                        Assert.That(lobby.GlobalPosition.Y, Is.GreaterThan(slider.GlobalPosition.Y + slider.Height),
+                            "The lobby setting comes after both chat sliders.");
+                    }
                 });
             }
             finally

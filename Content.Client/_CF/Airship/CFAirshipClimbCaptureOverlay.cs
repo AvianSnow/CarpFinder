@@ -44,14 +44,13 @@ public sealed partial class CFAirshipClimbCaptureOverlay : Overlay
         ZIndex = ParallaxSystem.ParallaxZIndex + 1;
     }
 
-    /// <summary>Whether a ship on that map is drawn at another size now, with its real floor to cover.</summary>
+    /// <summary>A timed climb needs to hide the original floor while the deck is displaced.</summary>
     public bool AnyCovered(MapId map)
     {
         var query = _entities.EntityQueryEnumerator<CFAirshipClimbComponent, MapGridComponent, TransformComponent>();
         while (query.MoveNext(out _, out var climb, out _, out var xform))
         {
-            if (xform.MapID == map && _visuals.CoversFloors &&
-                (_visuals.FactorOf(climb) != 1f || _visuals.VerticalOffsetOf(climb) != 0f))
+            if (xform.MapID == map && _visuals.DeckOffset(climb) != Vector2.Zero)
                 return true;
         }
 

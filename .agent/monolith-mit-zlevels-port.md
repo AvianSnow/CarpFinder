@@ -89,7 +89,7 @@ Implemented 20 December 2026:
 1. Helm up/down controls send held input and release input when lifted or when the UI closes. The server verifies the actor still pilots that console and aggregates input per ship.
 2. Vertical input requires a working gravity component and an unblocked neighboring level. Flight accelerates up to 0.5 levels/second. Releasing eases toward the nearer endpoint; a blocked endpoint holds the ship at the edge until input changes.
 3. Each moving deck has a temporary `CFZTransitMapComponent` map between its lower and upper maps. It inherits the shared stack components and any available breathable atmosphere. Stage 4 replaces the original global ship overrides with nearby view subscriptions.
-4. The client renders the lower, transit and upper maps at fractional depths following Monolith's `ScalingViewport.CEZLevels.cs` model. The upper plane fades in as the ship approaches; nearby viewers also get transit-ship passes. Airship sprites, floor and rider camera zoom follow the same progress, retaining the climb's world-scale effect.
+4. The client renders the lower, transit and upper maps at fractional depths following Monolith's `ScalingViewport.CEZLevels.cs` model. Each pass keeps the rider's chosen zoom, with height moving the scenery only along screen Y. The upper plane fades in as the ship approaches. Nearby observers see the whole transit map move at the same fixed scale.
 
 The initial flight slice covered single airships. Stage 3 extends it to connected decks. Docked shuttles still refuse the move. One-click timed climbs remain supported.
 

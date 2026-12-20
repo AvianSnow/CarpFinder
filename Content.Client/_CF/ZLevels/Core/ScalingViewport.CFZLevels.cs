@@ -8,6 +8,7 @@
  */
 
 using System.Numerics;
+using Content.Client.CF.Airship;
 using Content.Shared.CF.Airship;
 using Content.Client.CF.ZLevels.Core;
 using Content.Shared.CF.ZLevels.Core.Components;
@@ -146,18 +147,7 @@ public sealed partial class ScalingViewport
                     if (!_mapQuery.Value.TryComp(mapUidBelow, out var mapComp))
                         continue;
 
-                    Angle rotation = _fallbackEye.Rotation * -1;
-                    var offset = rotation.ToWorldVec() * CFClientZLevelsSystem.ZLevelOffset * depth;
-
-                    viewport.Eye = new ZEye(lowestDepth, depth, lookUp)
-                    {
-                        Position = new MapCoordinates(_fallbackEye.Position.Position, mapComp.MapId),
-                        DrawFov = _fallbackEye.DrawFov && depth >= 0,
-                        DrawLight = _fallbackEye.DrawLight,
-                        Offset = _fallbackEye.Offset + offset,
-                        Rotation = _fallbackEye.Rotation,
-                        Scale = _fallbackEye.Scale,
-                    };
+                    viewport.Eye = new ZEye(_fallbackEye, mapComp.MapId, lowestDepth, depth, lookUp, drawFov: depth >= 0);
                 }
 
                 if (placement != null)
@@ -182,18 +172,9 @@ public sealed partial class ScalingViewport
                     if (placement != null)
                         _overlayManager.RemoveOverlay(placement);
 
-                    Angle rotation = _fallbackEye.Rotation * -1;
                     viewport.ClearColor = null;
-                    viewport.Eye = new ZEye(lowestDepth, transitPass.Depth, lookUp)
-                    {
-                        Position = new MapCoordinates(_fallbackEye.Position.Position, transitMapComp.MapId),
-                        DrawFov = false,
-                        DrawLight = _fallbackEye.DrawLight,
-                        Offset = _fallbackEye.Offset + rotation.ToWorldVec() *
-                            CFClientZLevelsSystem.ZLevelOffset * transitPass.MapOffset,
-                        Rotation = _fallbackEye.Rotation,
-                        Scale = _fallbackEye.Scale,
-                    };
+                    viewport.Eye = new ZEye(_fallbackEye, transitMapComp.MapId, lowestDepth,
+                        transitPass.Depth, lookUp, mapOffset: transitPass.MapOffset);
                     RenderTransitPass(renderHandle, viewport, TransitFade(transitPass.Depth));
 
                     if (placement != null && depth == 0)
@@ -276,9 +257,6 @@ public sealed partial class ScalingViewport
 
         try
         {
-            Angle rotation = _fallbackEye.Rotation * -1;
-            var direction = rotation.ToWorldVec() * CFClientZLevelsSystem.ZLevelOffset;
-
             _airshipTransitLevels.Clear();
             var currentMap = transit.LowerMap;
             var depth = -progress;
@@ -309,15 +287,7 @@ public sealed partial class ScalingViewport
                     continue;
 
                 viewport.ClearColor = i == _airshipTransitLevels.Count - 1 ? Color.Black : null;
-                viewport.Eye = new ZEye(lowestDepth, levelDepth, 1f - progress)
-                {
-                    Position = new MapCoordinates(_fallbackEye.Position.Position, level.MapId),
-                    DrawFov = false,
-                    DrawLight = _fallbackEye.DrawLight,
-                    Offset = _fallbackEye.Offset + direction * levelDepth,
-                    Rotation = _fallbackEye.Rotation,
-                    Scale = _fallbackEye.Scale,
-                };
+                viewport.Eye = new ZEye(_fallbackEye, level.MapId, lowestDepth, levelDepth, 1f - progress);
                 viewport.Render();
 
                 foreach (var pass in _transitPasses)
@@ -327,42 +297,18 @@ public sealed partial class ScalingViewport
                         continue;
 
                     viewport.ClearColor = null;
-                    viewport.Eye = new ZEye(lowestDepth, pass.Depth, 1f - progress)
-                    {
-                        Position = new MapCoordinates(_fallbackEye.Position.Position, moving.MapId),
-                        DrawFov = false,
-                        DrawLight = _fallbackEye.DrawLight,
-                        Offset = _fallbackEye.Offset + direction * pass.Depth,
-                        Rotation = _fallbackEye.Rotation,
-                        Scale = _fallbackEye.Scale,
-                    };
+                    viewport.Eye = new ZEye(_fallbackEye, moving.MapId, lowestDepth, pass.Depth, 1f - progress);
                     viewport.Render();
                 }
             }
 
-            var upperEye = new ZEye(lowestDepth, 1f - progress, 1f - progress)
-            {
-                Position = new MapCoordinates(_fallbackEye.Position.Position, upper.MapId),
-                DrawFov = false,
-                DrawLight = _fallbackEye.DrawLight,
-                Offset = _fallbackEye.Offset + direction * (1f - progress),
-                Rotation = _fallbackEye.Rotation,
-                Scale = _fallbackEye.Scale,
-            };
+            var upperEye = new ZEye(_fallbackEye, upper.MapId, lowestDepth, 1f - progress, 1f - progress);
 
             void RenderPrimaryTransitMap()
             {
                 if (placement != null)
                     _overlayManager.AddOverlay(placement);
-                viewport.Eye = new ZEye(lowestDepth, 0f, 1f - progress)
-                {
-                    Position = new MapCoordinates(_fallbackEye.Position.Position, transitMap.MapId),
-                    DrawFov = _fallbackEye.DrawFov,
-                    DrawLight = _fallbackEye.DrawLight,
-                    Offset = _fallbackEye.Offset,
-                    Rotation = _fallbackEye.Rotation,
-                    Scale = _fallbackEye.Scale,
-                };
+                viewport.Eye = new ZEye(_fallbackEye, transitMap.MapId, lowestDepth, 0f, 1f - progress, drawFov: true);
                 viewport.ClearColor = null;
                 viewport.Render();
                 if (placement != null)
@@ -451,10 +397,26 @@ public sealed partial class ScalingViewport
 
     private const string PlacementOverlayType = "Robust.Client.Placement.PlacementSystem+PlacementOverlay";
 
-    public sealed partial class ZEye(float lowest, float depth, float high) : Robust.Shared.Graphics.Eye
+    public sealed partial class ZEye : Robust.Shared.Graphics.Eye
     {
-        public float LowestDepth = lowest;
-        public float Depth = depth;
-        public float HighestDepth = high;
+        public readonly float LowestDepth;
+        public readonly float Depth;
+        public readonly float HighestDepth;
+
+        // A fixed level and a moving deck at the same depth must project identically at the handoff.
+        // For a jumping viewer the source eye already includes their local height.
+        public ZEye(IEye source, MapId map, float lowest, float depth, float high,
+            bool drawFov = false, float? mapOffset = null)
+        {
+            LowestDepth = lowest;
+            Depth = depth;
+            HighestDepth = high;
+            Position = new MapCoordinates(source.Position.Position, map);
+            DrawFov = drawFov && source.DrawFov;
+            DrawLight = source.DrawLight;
+            Offset = source.Offset - CFAirshipClimbProjection.LevelShift(source.Rotation, mapOffset ?? depth);
+            Rotation = source.Rotation;
+            Scale = source.Scale;
+        }
     }
 }

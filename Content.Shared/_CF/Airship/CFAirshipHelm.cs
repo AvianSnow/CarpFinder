@@ -46,7 +46,7 @@ public sealed partial class CFAirshipHelmComponent : Component
 /// <summary>
 /// On an airship while it rises or sinks a level. Timed climbs are automatic; pilot-controlled climbs read held
 /// vertical lift input and ease to the nearest level when it is released. Pilot-controlled movement uses a temporary
-/// transit map so the client can draw both adjacent z-levels at fractional depth; timed climbs keep the existing scale.
+/// transit map so the client can draw both adjacent z-levels at fractional depth.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class CFAirshipClimbComponent : Component
@@ -58,7 +58,7 @@ public sealed partial class CFAirshipClimbComponent : Component
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan EndsAt;
 
-    /// <summary>How long the whole climb takes, so the client can tell how far along it is and draw it to scale.</summary>
+    /// <summary>How long the client interpolates a timed climb between the two levels.</summary>
     [DataField, AutoNetworkedField]
     public TimeSpan Duration;
 

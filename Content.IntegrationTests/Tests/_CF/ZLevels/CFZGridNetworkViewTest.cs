@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Content.Client.CF.Airship;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF.Planet;
 using Content.Server.CF.Airship;
@@ -9,6 +10,8 @@ using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.Gravity;
 using Content.Shared.Shuttles.Components;
+using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared;
 using Robust.Shared.GameObjects;
@@ -146,6 +149,17 @@ public sealed class CFZGridNetworkViewTest : GameTest
             var progress = CEntMan.GetComponent<CFAirshipClimbComponent>(ClientUid(first)).Progress;
             Assert.That(progress, Is.InRange(0.001f, 0.999f));
             Assert.That(CEntMan.GetComponent<CFAirshipClimbComponent>(ClientUid(second)).Progress, Is.EqualTo(progress));
+
+            // The whole map moves together. The rider's camera and deck must not move a second time.
+            CEntMan.FrameUpdate(1f / 60f);
+            var eye = CEntMan.GetComponent<EyeComponent>(ClientUid(rider));
+            Assert.That(eye.Eye!.Zoom, Is.EqualTo(eye.Zoom));
+            var capture = Client.ResolveDependency<IOverlayManager>().GetOverlay<CFAirshipClimbCaptureOverlay>();
+            foreach (var passenger in new[] { ClientUid(pilot), ClientUid(rider) })
+            {
+                Assert.That(CEntMan.HasComponent<CFAirshipClimbOffsetComponent>(passenger), Is.False);
+                Assert.That(capture.AnyCovered(CEntMan.GetComponent<TransformComponent>(passenger).MapID), Is.False);
+            }
         });
 
         var oldManager = SEntMan.GetNetEntity(manager);

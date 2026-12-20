@@ -291,8 +291,7 @@ public sealed partial class CFAirshipHelmSystem : EntitySystem
         climb.Helm = console;
         Dirty(ship, climb);
 
-        // A sinking ship moves at once, and its climb is drawn shrinking back to size on the level below: drawn
-        // smaller than itself on the old level, its real floor would show round it (CFAirshipClimbScale).
+        // Timed climbs are drawn above the lower map, so a descending ship moves there first.
         if (!up && !MoveShip(ship, offset))
         {
             RemComp<CFAirshipClimbComponent>(ship);
