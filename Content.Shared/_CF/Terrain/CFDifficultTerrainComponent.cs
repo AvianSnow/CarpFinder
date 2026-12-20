@@ -77,4 +77,25 @@ public sealed partial class CFTerrainWalkerComponent : Component
     /// <summary>When it last moved into difficult terrain, for a first square that is free (Dragon Stance).</summary>
     [DataField]
     public TimeSpan EnteredAt;
+
+    [DataField, AutoNetworkedField]
+    public CFWaterState Water;
+
+    [DataField, AutoNetworkedField]
+    public int SwimFeet;
+
+    [DataField, AutoNetworkedField]
+    public bool UnderwaterMarauder;
+
+    [DataField]
+    public bool WaterBreathing;
+
+    [DataField]
+    public bool WalkOnWater;
+
+    [DataField]
+    public int BreathMultiplier = 1;
+
+    [DataField]
+    public TimeSpan AirUntil;
 }

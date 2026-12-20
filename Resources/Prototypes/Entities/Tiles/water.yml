@@ -36,9 +36,14 @@
     edible: Drink
     solution: pool
   # CarpFinder end
+  # CarpFinder: CF swimmers use the terrain system, including bridges and swim Speeds.
+  - type: CFWaterTile
   - type: SpeedModifierContacts
+    ignoreWhitelist:
+      components: [CFCombatant]
     walkSpeedModifier: 0.5
     sprintSpeedModifier: 0.5
+  # CarpFinder end
   - type: Physics
     bodyType: Static
   - type: Fixtures

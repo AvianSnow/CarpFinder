@@ -1,0 +1,2 @@
+cf-water-hold-breath = You're underwater! Stand up or reach the shore before you run out of breath.
+cf-water-surface = You can breathe again.

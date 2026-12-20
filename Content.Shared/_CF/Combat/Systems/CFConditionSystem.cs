@@ -1,3 +1,4 @@
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Companions;
 using System.Linq;
@@ -462,6 +463,11 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <param name="melee">A Feint only leaves the target off-guard against melee attacks.</param>
     public bool IsOffGuardTo(EntityUid target, EntityUid attacker, bool melee = true)
     {
+        if (TryComp(target, out CFTerrainWalkerComponent? swimmer)
+            && swimmer.Water is CFWaterState.Swimming or CFWaterState.Submerged
+            && swimmer.SwimFeet == 0 && !swimmer.UnderwaterMarauder)
+            return true;
+
         if (!TryComp(target, out CFConditionComponent? cond))
             return false;
 

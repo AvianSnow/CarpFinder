@@ -8,3 +8,8 @@
   level: 1
   traits:
     - "Tripkee"
+  grants:
+    - !type:CFGrantSwim
+      waterBreathing: true
+      heritage: RiversideTripkee
+      heritageFeet: 20

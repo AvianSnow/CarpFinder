@@ -337,6 +337,9 @@
   name: cf-heritage-lotus-leshy
   description: cf-heritage-lotus-leshy-desc
   ancestries: [Leshy]
+  grants:
+    - !type:CFGrantSwim
+      walkOnWater: true
 
 - type: cfHeritage
   id: RootLeshy
@@ -356,6 +359,10 @@
   description: cf-heritage-seaweed-leshy-desc
   ancestries: [Leshy]
   speed: 20
+  grants:
+    - !type:CFGrantSwim
+      feet: 20
+      waterBreathing: true
 
 - type: cfHeritage
   id: BadlandsOrc
@@ -712,6 +719,9 @@
   name: cf-heritage-tunnelflood-kobold
   description: cf-heritage-tunnelflood-kobold-desc
   ancestries: [Kobold]
+  grants:
+    - !type:CFGrantSwim
+      feet: 15
 
 - type: cfHeritage
   id: VenomtailKobold
@@ -774,6 +784,9 @@
   name: cf-heritage-wetlander-lizardfolk
   description: cf-heritage-wetlander-lizardfolk-desc
   ancestries: [Lizardfolk]
+  grants:
+    - !type:CFGrantSwim
+      feet: 15
 
 - type: cfHeritage
   id: WoodstalkerLizardfolk
@@ -937,6 +950,9 @@
   name: cf-heritage-wavediver-tengu
   description: cf-heritage-wavediver-tengu-desc
   ancestries: [Tengu]
+  grants:
+    - !type:CFGrantSwim
+      feet: 15
 
 - type: cfHeritage
   id: PoisonhideTripkee
@@ -960,6 +976,9 @@
   name: cf-heritage-riverside-tripkee
   description: cf-heritage-riverside-tripkee-desc
   ancestries: [Tripkee]
+  grants:
+    - !type:CFGrantSwim
+      feet: 15
 
 - type: cfHeritage
   id: SnaptongueTripkee
@@ -1328,6 +1347,10 @@
   name: cf-heritage-shoreline-strix
   description: cf-heritage-shoreline-strix-desc
   ancestries: [Strix]
+  trainedSkills: [Athletics]
+  grants:
+    - !type:CFGrantFeat
+      feat: CFUnderwaterMarauder
 
 - type: cfHeritage
   id: SongbirdStrix
@@ -1451,6 +1474,10 @@
   name: cf-heritage-undine
   description: cf-heritage-undine-desc
   rarity: Uncommon
+  grants:
+    - !type:CFGrantSwim
+      feet: 10
+      waterBreathing: true
 
 - type: cfHeritage
   id: Beastkin

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.CF.Movement;
+using Content.Shared.CF.Terrain;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
@@ -32,6 +33,7 @@ public sealed partial class CFBurrowVisualsSystem : EntitySystem
         while (query.MoveNext(out var uid, out _, out var movement, out var sprite, out var transform))
         {
             var digging = movement.IsMoving && _mobs.IsAlive(uid)
+                && CompOrNull<CFTerrainWalkerComponent>(uid)?.Water is null or CFWaterState.Dry
                 && TryComp(uid, out PhysicsComponent? body) && body.BodyStatus == BodyStatus.OnGround
                 && _turf.GetTileRef(transform.Coordinates) is { } tile
                 && SoftGround(_turf.GetContentTileDefinition(tile).ID);

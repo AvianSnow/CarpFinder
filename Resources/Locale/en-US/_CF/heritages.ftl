@@ -73,11 +73,11 @@ cf-heritage-gourd-leshy-desc = Store up to 1 Bulk in your head. A single stored 
 cf-heritage-leaf-leshy = Leaf Leshy
 cf-heritage-leaf-leshy-desc = You take no damage from falling.
 cf-heritage-lotus-leshy = Lotus Leshy
-cf-heritage-lotus-leshy-desc = You can walk on still liquids at half Speed, and try to cross flowing water the same way. TBA
+cf-heritage-lotus-leshy-desc = You can walk across calm water at half Speed. Flowing water is TBA.
 cf-heritage-root-leshy = Root Leshy
 cf-heritage-root-leshy-desc = Ancestry Hit Points are 10 instead of 8, and +2 circumstance bonus to your DC against Shove, Trip, Disarm, Grapple and Reposition. Lasting longer without sunlight: TBA
 cf-heritage-seaweed-leshy = Seaweed Leshy
-cf-heritage-seaweed-leshy-desc = Land Speed drops by 5 feet. You have a swim Speed of 20 feet and can breathe underwater. TBA
+cf-heritage-seaweed-leshy-desc = Land Speed drops by 5 feet. You have a swim Speed of 20 feet and can breathe underwater.
 
 cf-heritage-badlands-orc = Badlands Orc
 cf-heritage-badlands-orc-desc = Environmental heat is one step less severe. Hustling twice as long: TBA
@@ -148,7 +148,7 @@ cf-heritage-spellhorn-kobold-desc = Choose one arcane cantrip. You can cast it a
 cf-heritage-strongjaw-kobold = Strongjaw Kobold
 cf-heritage-strongjaw-kobold-desc = Your jaws are a finesse unarmed attack that deals 1d6 piercing damage.
 cf-heritage-tunnelflood-kobold = Tunnelflood Kobold
-cf-heritage-tunnelflood-kobold-desc = You have a swim Speed of 15 feet. TBA
+cf-heritage-tunnelflood-kobold-desc = You have a swim Speed of 15 feet.
 cf-heritage-venomtail-kobold = Venomtail Kobold
 cf-heritage-venomtail-kobold-desc = Tail Toxin, once a day: your next Strike within 6 seconds that hits with a piercing or slashing weapon deals persistent poison damage equal to your level.
 
@@ -163,7 +163,7 @@ cf-heritage-sandstrider-lizardfolk-desc = Fire resistance equal to half your lev
 cf-heritage-unseen-lizardfolk = Unseen Lizardfolk
 cf-heritage-unseen-lizardfolk-desc = Shift Colors, an action on your wheel: match the surroundings for a +2 circumstance bonus to Stealth for 10 minutes.
 cf-heritage-wetlander-lizardfolk = Wetlander Lizardfolk
-cf-heritage-wetlander-lizardfolk-desc = You have a swim Speed of 15 feet. TBA
+cf-heritage-wetlander-lizardfolk-desc = You have a swim Speed of 15 feet.
 cf-heritage-woodstalker-lizardfolk = Woodstalker Lizardfolk
 cf-heritage-woodstalker-lizardfolk-desc = You gain the Terrain Stalker feat for underbrush (TBA). Taking Cover in forest or jungle without an obstacle: TBA
 
@@ -195,12 +195,12 @@ cf-heritage-stormtossed-tengu-desc = Electricity resistance equal to half your l
 cf-heritage-taloned-tengu = Taloned Tengu
 cf-heritage-taloned-tengu-desc = Your talons are an agile finesse unarmed attack that deals 1d4 slashing damage, versatile piercing. They only replace a smaller natural attack.
 cf-heritage-wavediver-tengu = Wavediver Tengu
-cf-heritage-wavediver-tengu-desc = You have a swim Speed of 15 feet. TBA
+cf-heritage-wavediver-tengu-desc = You have a swim Speed of 15 feet.
 
 cf-heritage-poisonhide-tripkee = Poisonhide Tripkee
 cf-heritage-poisonhide-tripkee-desc = Toxic Skin, a reaction: a creature that hits you in melee takes 1d4 poison damage. It fires by itself. Damage that grows with your level: TBA
 cf-heritage-riverside-tripkee = Riverside Tripkee
-cf-heritage-riverside-tripkee-desc = You have a swim Speed of 15 feet. TBA
+cf-heritage-riverside-tripkee-desc = You have a swim Speed of 15 feet.
 cf-heritage-snaptongue-tripkee = Snaptongue Tripkee
 cf-heritage-snaptongue-tripkee-desc = Your tongue can deliver touch spells and simple interactions such as opening an unlocked door. TBA
 cf-heritage-stickytoe-tripkee = Stickytoe Tripkee
@@ -289,7 +289,7 @@ cf-heritage-predator-strix-desc = Your talons are an agile finesse unarmed attac
 cf-heritage-scavenger-strix = Scavenger Strix
 cf-heritage-scavenger-strix-desc = You are trained in Survival and gain the Forager feat (TBA). The bonus to Subsist: TBA
 cf-heritage-shoreline-strix = Shoreline Strix
-cf-heritage-shoreline-strix-desc = You have a swim Speed and can hold your breath longer. TBA
+cf-heritage-shoreline-strix-desc = You are trained in Athletics and gain Underwater Marauder.
 cf-heritage-songbird-strix = Songbird Strix
 cf-heritage-songbird-strix-desc = A bonus to Deception when imitating a voice and to Performance when singing: TBA
 
@@ -316,7 +316,7 @@ cf-heritage-suli-desc = Choose acid, cold, electricity, fire or sonic here. You 
 cf-heritage-sylph = Sylph
 cf-heritage-sylph-desc = Wind in the blood. You gain low-light vision, or darkvision if your ancestry already has low-light vision. Sylph feats: TBA
 cf-heritage-undine = Undine
-cf-heritage-undine-desc = Water in the blood. You can breathe underwater and you have a swim Speed. TBA
+cf-heritage-undine-desc = You breathe air and water and have a swim Speed of 10 feet.
 cf-heritage-beastkin = Beastkin
 cf-heritage-beastkin-desc = An animal lives in your lineage. You can take beastkin feats and show that animal's traits. TBA
 

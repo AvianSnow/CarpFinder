@@ -11,6 +11,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.Scent;
+using Content.Shared.CF.Terrain;
 using Robust.Shared.GameObjects;
 using Content.Server.CF.Companions;
 using Content.Shared.GameTicking;
@@ -166,6 +167,12 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         combat.ArmorClass = block.ArmorClass;
         combat.MaxHp = block.HitPoints;
         combat.CurrentHp = block.HitPoints;
+        if (pet.Speeds.Find(speed => speed.Name == "swim") is { } swim)
+        {
+            var walker = EnsureComp<CFTerrainWalkerComponent>(companion);
+            walker.SwimFeet = swim.Feet;
+            Dirty(companion, walker);
+        }
         Dirty(companion, combat);
 
         // A construct innovation takes its Inventor's modifications.

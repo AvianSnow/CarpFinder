@@ -1,4 +1,5 @@
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Combat;
 using Content.Shared.Maps;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -37,6 +38,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
+    [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private CFStanceSystem _stances = default!;
 
     private readonly HashSet<Entity<CFDifficultTerrainComponent>> _found = new();
@@ -112,8 +114,11 @@ public sealed partial class CFTerrainSystem : EntitySystem
     private void Check(EntityUid uid, PhysicsComponent physics, TransformComponent xform)
     {
         TryComp(uid, out CFTerrainWalkerComponent? walker);
-        var level = Airborne(uid, physics) ? 0 : Level(uid, walker, xform);
-        if (level == 0 && walker == null)
+        var airborne = Airborne(uid, physics);
+        var combat = CompOrNull<CFCombatantComponent>(uid);
+        var water = !airborne && combat != null ? _water.State(uid, xform, walker) : CFWaterState.Dry;
+        var level = airborne || water != CFWaterState.Dry ? 0 : Level(uid, walker, xform);
+        if (level == 0 && walker == null && water == CFWaterState.Dry)
             return;
 
         walker ??= EnsureComp<CFTerrainWalkerComponent>(uid);
@@ -137,7 +142,12 @@ public sealed partial class CFTerrainSystem : EntitySystem
                 multiplier = 1f;
         }
 
-        if (walker.InTerrain == inTerrain && MathHelper.CloseTo(walker.Multiplier, multiplier))
+        if (water != CFWaterState.Dry)
+            multiplier = CFWaterSystem.MovementMultiplier(walker, combat!.SpeedFeet);
+
+        if (walker.Water != water)
+            _water.Enter(uid, walker, water);
+        else if (walker.InTerrain == inTerrain && MathHelper.CloseTo(walker.Multiplier, multiplier))
             return;
 
         walker.InTerrain = inTerrain;
@@ -202,7 +212,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRefreshSpeed(Entity<CFTerrainWalkerComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
-        if (ent.Comp.Multiplier < 1f)
+        if (!MathHelper.CloseTo(ent.Comp.Multiplier, 1f))
             args.ModifySpeed(ent.Comp.Multiplier, ent.Comp.Multiplier);
     }
 
