@@ -132,7 +132,7 @@
   parent: CFActFlingMagicBase
   id: CFActFlingMagicFire
   name: Fling Magic
-  description: A creature within 60 feet takes 3d4 fire damage, basic Reflex against your class DC, and 1d4 more at levels 3 and 5. Costs 2 actions.
+  description: A creature within 60 feet takes 3d4 fire damage, basic Reflex against your class DC, and 1d4 more every two levels after 1st. Costs 2 actions.
   components:
   - type: CFDegreeEffects
     effects:
@@ -146,7 +146,7 @@
   parent: CFActFlingMagicBase
   id: CFActFlingMagicCold
   name: Fling Magic
-  description: A creature within 60 feet takes 3d4 cold damage, basic Reflex against your class DC, and 1d4 more at levels 3 and 5. Costs 2 actions.
+  description: A creature within 60 feet takes 3d4 cold damage, basic Reflex against your class DC, and 1d4 more every two levels after 1st. Costs 2 actions.
   components:
   - type: CFDegreeEffects
     effects:
@@ -160,7 +160,7 @@
   parent: CFActFlingMagicBase
   id: CFActFlingMagicElectricity
   name: Fling Magic
-  description: A creature within 60 feet takes 3d4 electricity damage, basic Reflex against your class DC, and 1d4 more at levels 3 and 5. Costs 2 actions.
+  description: A creature within 60 feet takes 3d4 electricity damage, basic Reflex against your class DC, and 1d4 more every two levels after 1st. Costs 2 actions.
   components:
   - type: CFDegreeEffects
     effects:
@@ -789,7 +789,7 @@
   parent: CFActFlingMagicBase
   id: CFActFlingMagicBoostedFire
   name: Fling Magic (boosted)
-  description: "The wand's stored energy: a creature within 60 feet takes 3d6 fire damage, basic Reflex against your class DC, and 1d6 more at levels 3 and 5. Costs 2 actions. Once every 12 seconds."
+  description: "The wand's stored energy: a creature within 60 feet takes 3d6 fire damage, basic Reflex against your class DC, and 1d6 more every two levels after 1st. Costs 2 actions. Once every 12 seconds."
   components:
   - type: Action
     useDelay: 12
@@ -805,7 +805,7 @@
   parent: CFActFlingMagicBase
   id: CFActFlingMagicBoostedCold
   name: Fling Magic (boosted)
-  description: "The wand's stored energy: a creature within 60 feet takes 3d6 cold damage, basic Reflex against your class DC, and 1d6 more at levels 3 and 5. Costs 2 actions. Once every 12 seconds."
+  description: "The wand's stored energy: a creature within 60 feet takes 3d6 cold damage, basic Reflex against your class DC, and 1d6 more every two levels after 1st. Costs 2 actions. Once every 12 seconds."
   components:
   - type: Action
     useDelay: 12
@@ -821,7 +821,7 @@
   parent: CFActFlingMagicBase
   id: CFActFlingMagicBoostedElectricity
   name: Fling Magic (boosted)
-  description: "The wand's stored energy: a creature within 60 feet takes 3d6 electricity damage, basic Reflex against your class DC, and 1d6 more at levels 3 and 5. Costs 2 actions. Once every 12 seconds."
+  description: "The wand's stored energy: a creature within 60 feet takes 3d6 electricity damage, basic Reflex against your class DC, and 1d6 more every two levels after 1st. Costs 2 actions. Once every 12 seconds."
   components:
   - type: Action
     useDelay: 12

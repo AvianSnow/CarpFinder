@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Wand adept, 21 December 2026
+
+At level 7, upgrading the wand includes choosing a second element. Both elements reach 120 feet and share the boost cooldown. A failed Reflex save adds persistent fire, a cold Speed penalty or off-guard from electricity only if damage got through. The full Tools build, 94 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Chalice adept, 21 December 2026
 
 Chalice users share a six-second cooldown between sipping and draining. An adept remembers nearby allies who took persistent bleed damage or a foe's critical piercing or slashing hit for 12 seconds. Sips give those characters twice the user's level in temporary HP and draining heals five HP per level. The full Tools build, 85 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

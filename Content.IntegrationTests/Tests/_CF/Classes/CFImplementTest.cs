@@ -1,5 +1,6 @@
 using Content.IntegrationTests.Tests.CF.Character;
 using Content.Shared.CF.Classes;
+using Content.Shared.CF.Checks;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
@@ -104,11 +105,13 @@ public sealed class CFImplementTest : GameTest
             var slot = CFOptionChoices.Slots(prototypes, build, null, 7)
                 .Single(s => s.Choice.Kind == CFOptionChoiceKind.Implement);
             var allowed = CFOptionChoices.Allowed(prototypes, slot.Choice, build);
-            Assert.That(allowed, Is.EquivalentTo(new[] { "pick:AdeptAmulet", "pick:AdeptWand" }));
+            Assert.That(allowed, Is.EquivalentTo(new[] { "pick:AdeptAmulet", "pick:AdeptWandFire", "pick:AdeptWandElectricity" }));
             var pick = new CFOptionPick { Source = slot.Source, Slot = slot.Slot, Value = "pick:AdeptBell" };
             build.OptionPicks.Add(pick);
             Assert.That(CFOptionChoices.Valid(prototypes, build, null), Is.Empty);
-            pick.Value = "pick:AdeptWand";
+            pick.Value = "pick:AdeptWandCold";
+            Assert.That(CFOptionChoices.Valid(prototypes, build, null), Is.Empty);
+            pick.Value = "pick:AdeptWandFire";
             Assert.That(CFOptionChoices.Valid(prototypes, build, null).Count, Is.EqualTo(1));
         });
     }
@@ -213,6 +216,74 @@ public sealed class CFImplementTest : GameTest
             Assert.That(chalice.Ready(hero));
             chalice.Drink(hero, ally, hero, drain: false);
             Assert.That(SEntMan.GetComponent<CFCombatantComponent>(ally).TemporaryHp, Is.EqualTo(7));
+        });
+    }
+
+    [Test]
+    public async Task WandOffersTwoElementsAtDoubleRangeSharingOneBoost()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            var foe = Spawn("CFImplementFoe", 1);
+            Choose(hero, "ImplementWandCold");
+            Upgrade(hero, "WandFire");
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(hero).AdeptImplement, Is.EqualTo(CFImplementKind.Wand));
+            var actions = SEntMan.System<SharedActionsSystem>().GetActions(hero)
+                .Where(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID.StartsWith("CFActFlingMagic") == true)
+                .ToDictionary(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype!.ID, a => a.Owner);
+            Assert.That(actions.Keys, Is.EquivalentTo(new[]
+            {
+                "CFActFlingMagicAdeptFire", "CFActFlingMagicAdeptCold",
+                "CFActFlingMagicAdeptBoostedFire", "CFActFlingMagicAdeptBoostedCold",
+            }));
+            foreach (var action in actions.Values)
+                Assert.That(SEntMan.GetComponent<Content.Shared.Actions.Components.TargetActionComponent>(action).Range, Is.EqualTo(24.25f));
+
+            var boosted = actions["CFActFlingMagicAdeptBoostedFire"];
+            var effects = SEntMan.GetComponent<CFDegreeEffectsComponent>(boosted).Effects;
+            SEntMan.System<CFEffectSystem>().Run(effects, new CFEffectArgs
+            {
+                User = hero, Target = foe, Source = boosted, Defense = CFDefenseType.Reflex,
+                Degree = CFDegree.CriticalFailure, BasicSave = true,
+            });
+            var burn = SEntMan.GetComponent<CFPersistentDamageComponent>(foe).Entries.Single();
+            Assert.That(burn.Dice, Is.EqualTo(2));
+            Assert.That(burn.Die, Is.EqualTo(10));
+            foreach (var (id, action) in actions)
+            {
+                var cooldown = SEntMan.GetComponent<Content.Shared.Actions.Components.ActionComponent>(action).Cooldown;
+                Assert.That(cooldown.HasValue, Is.EqualTo(id.Contains("Boosted")));
+            }
+        });
+    }
+
+    [TestCase("Cold", CFDegree.Failure, false, true)]
+    [TestCase("Cold", CFDegree.CriticalFailure, true, false)]
+    [TestCase("Cold", CFDegree.Success, false, false)]
+    [TestCase("Electricity", CFDegree.Failure, false, true)]
+    [TestCase("Electricity", CFDegree.CriticalSuccess, false, false)]
+    public async Task WandEffectsRequireFailedSaveAndDamage(string element, CFDegree degree, bool resist, bool expected)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            var foe = Spawn("CFImplementFoe", 1);
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            if (resist)
+                bonuses.AddResistance(foe, element, 100, false, 12f);
+            var wand = new CFWandEffect { DamageType = element };
+            wand.Apply(SEntMan, new CFEffectArgs
+            {
+                User = hero, Target = foe, Source = hero, Defense = CFDefenseType.Reflex,
+                Degree = degree, BasicSave = true,
+            });
+            if (element == "Cold")
+                Assert.That(bonuses.Total(foe, CFBonusStat.Speed), Is.EqualTo(expected ? -10 : 0));
+            else
+                Assert.That(SEntMan.System<CFConditionSystem>().IsOffGuardTo(foe, hero), Is.EqualTo(expected));
         });
     }
 

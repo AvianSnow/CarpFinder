@@ -56,8 +56,19 @@ public sealed partial class CFGrantImplementAdept : CFGrant
     {
         const string prefix = CFOptionChoices.NamedPrefix + "Adept";
         if (entities.System<CFCharacterFeatureSystem>().Pick(args.Mob, args.Source) is not { } pick
-            || !pick.StartsWith(prefix, StringComparison.Ordinal)
-            || !Enum.TryParse<CFImplementKind>(pick[prefix.Length..], out var kind))
+            || !pick.StartsWith(prefix, StringComparison.Ordinal))
+            return;
+
+        var name = pick[prefix.Length..];
+        CFImplementKind kind;
+        if (name.StartsWith("Wand", StringComparison.Ordinal))
+        {
+            if (!entities.System<CFWandSystem>().Upgrade(args.Mob, name["Wand".Length..]))
+                return;
+
+            kind = CFImplementKind.Wand;
+        }
+        else if (!Enum.TryParse(name, out kind))
             return;
 
         var options = entities.EnsureComponent<CFCombatOptionsComponent>(args.Mob);

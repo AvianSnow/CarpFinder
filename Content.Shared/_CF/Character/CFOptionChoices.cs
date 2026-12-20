@@ -195,8 +195,18 @@ public static class CFOptionChoices
                     continue;
 
                 var name = id["Implement".Length..];
+                // A wand upgrade includes choosing a different element. Offer each valid
+                // pairing here so the server validates the implement and element together.
                 if (name.StartsWith("Wand", StringComparison.Ordinal))
-                    name = nameof(CFImplementKind.Wand);
+                {
+                    foreach (var element in CFWandSystem.Elements)
+                    {
+                        if (name != "Wand" + element)
+                            implements.Add(NamedPrefix + "AdeptWand" + element);
+                    }
+                    continue;
+                }
+
                 var value = NamedPrefix + "Adept" + name;
                 if (Enum.TryParse<CFImplementKind>(name, out _) && !implements.Contains(value))
                     implements.Add(value);
