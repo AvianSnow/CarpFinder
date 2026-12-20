@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Alchemist through level 10. https://2e.aonprd.com/Classes.aspx?ID=56
 - type: cfClass
   id: Alchemist
   book: Expanded
@@ -55,4 +55,32 @@
     - level: 5
       name: "Powerful Alchemy"
       description: "Infused items use your class DC. Infused items do not exist yet: TBA"
+    - level: 7
+      name: "Alchemical Weapon Expertise"
+      description: "You reach expert rank in simple weapons, bombs and unarmed attacks."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [SimpleWeapons, AlchemicalWeapons, Unarmed]
+          rank: Expert
+    - level: 7
+      name: "Will Expertise"
+      description: "You reach expert rank in Will."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Will]
+          rank: Expert
+    - level: 9
+      name: "Alchemical Expertise"
+      description: "You reach expert rank in Alchemist class DC. Gathering extra vials is TBA."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [ClassDC]
+          rank: Expert
+    - level: 9
+      name: "Perception Expertise"
+      description: "You reach expert rank in Perception."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Perception]
+          rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

@@ -126,6 +126,9 @@ public sealed partial class CFCombatantComponent : Component
     [DataField, AutoNetworkedField]
     public List<EntProtoId> FavoredWeapons = new();
 
+    [DataField, AutoNetworkedField]
+    public bool WarpriestExpertise;
+
     /// <summary>Weapons with these traits count as one category simpler for this character.</summary>
     [DataField, AutoNetworkedField]
     public List<ProtoId<CFTraitPrototype>> FamiliarWeaponTraits = new();

@@ -35,9 +35,9 @@ cf-class-choice-muse-warrior-desc = You learn fear as a spell and gain the Marti
 
 cf-class-choice-doctrine = Doctrine
 cf-class-choice-doctrine-cloistered = Cloistered Cleric
-cf-class-choice-doctrine-cloistered-desc = You gain the Domain Initiate feat at level 1, and at level 3 you become an expert in Fortitude saves.
+cf-class-choice-doctrine-cloistered-desc = You gain the Domain Initiate feat at level 1, and at level 3 you become an expert in Fortitude saves. At level 7 you become an expert spellcaster.
 cf-class-choice-doctrine-warpriest = Warpriest
-cf-class-choice-doctrine-warpriest-desc = Trained in light and medium armor, expert in Fortitude saves, and Shield Block. At level 3 you are trained in martial weapons. You have Deadly Simplicity, which makes your deity's favored weapon hit harder when it is a simple weapon.
+cf-class-choice-doctrine-warpriest-desc = Trained in light and medium armor, expert in Fortitude saves, and Shield Block. At level 3 you are trained in martial weapons. You have Deadly Simplicity, which makes your deity's favored weapon hit harder when it is a simple weapon. At level 7, you gain expert proficiency with simple and martial weapons, unarmed attacks and your deity's favored weapon, plus critical specialization with the favored weapon.
 
 cf-class-choice-order = Druidic Order
 cf-class-choice-order-animal = Animal

@@ -20,7 +20,7 @@ Order: Part 1 is the Pathfinder rules still missing, most-used first. Part 2 is 
 
 The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
-- [ ] **Options through level 10.** Import class features and feats through 10, including Thaumaturge adepts, advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats.
+- [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include Thaumaturge adepts, advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats.
 - [ ] **More water rules.** Currents, Athletics checks in rough water, Rainfall Orc, River and Murkeyed Azarketi, active breath costs, escalating drowning saves and creatures without stock lungs. Add underwater weapon penalties and Underwater Marauder's exemption, acid and fire resistance, range and fire restrictions. Options still waiting include Convergent Tides, Flood Stance, Student of Water, Swan Dive, Diving Armor, Amphibious Form and Construction, Raging Athlete, Flamboyant Athlete, Naval Training, Mobile Thralls' swim Speed, Aquatic Elf Warrior, Mariner's Fire and Marsh Runner.
 - [ ] **Flying and gliding.** Decided: flying is over open sky, chasms and holes. Needed, in order:
     - A `Flying` trait and a fly Speed on `CFCombatant`: never slips over the void, a chasm or a hole. Monsters set it in YAML; characters get it from a grant (bring back `CFGrantMovement`).
@@ -286,7 +286,7 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 - `CFBarbarianTest.ADragonsRageDamageIsItsOwnType` fails about 1 run in 8 with its class.
 - `CFMonsterGhostRoleTest.DeadMonsterLeavesTheMenu` failed once in a run of 555.
 - `CFNecromancerTest.MasteryHurtsEnemiesAndInvertHarmHealsAllies` failed once in a full run.
-- The outcome of a roll can still change `CFExemplarTest.RingingChallengeHurtsAround` (1 in 2), `CFCriticalSpecializationTest.ACriticalStrikeAppliesIt`, and `CFSummonerTest.RangedCombatantShootsFromAfar`. Fix by forcing the roll.
+- The outcome of a roll can still change `CFCriticalSpecializationTest.ACriticalStrikeAppliesIt` and `CFSummonerTest.RangedCombatantShootsFromAfar`. Fix by forcing the roll.
 - `CFProneTest.NpcWithNoRoomKeepsTryingToStand` and `NpcStandsOnceItHasAnAction`: a stand-up attempt touches a mob being deleted. Left alone; only stock NPCs.
 - Stock `ConstructionPrototypeTest.ConstructionComponentValid` fails: every `CFCraneBarrel*` names a node `CFWoodenBarrel` its graph lacks. Stock `MaterialArbitrageTest.NoMaterialArbitrage` fails on a construction graph node that cannot be reached.
 

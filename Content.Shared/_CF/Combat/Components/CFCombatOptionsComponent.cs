@@ -224,6 +224,19 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool ReactionTime;
 
+    [DataField, AutoNetworkedField]
+    public bool WeaponSpecialization;
+
+    [DataField, AutoNetworkedField]
+    public bool SpiritStriking;
+
+    [DataField, AutoNetworkedField]
+    public bool RunicOptimization;
+
+    [DataField, AutoNetworkedField]
+    public bool MasterOverdrive;
+
+
     /// <summary>Guardian reactions left until the next turn. Spend these before the ordinary reaction.</summary>
     [AutoNetworkedField]
     public int GuardianReactions;
@@ -958,6 +971,10 @@ public enum CFCombatOption : byte
     IntimidatingGlare,
     EverReady,
     ReactionTime,
+    WeaponSpecialization,
+    SpiritStriking,
+    RunicOptimization,
+    MasterOverdrive,
 }
 
 public enum CFPointMark : byte

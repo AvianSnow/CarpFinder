@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Sorcerer through level 10. https://2e.aonprd.com/Classes.aspx?ID=62
 - type: cfClass
   id: Sorcerer
   book: Expanded
@@ -79,5 +79,19 @@
         - !type:CFGrantProficiency
           proficiencies:
             - Fortitude
+          rank: Expert
+    - level: 7
+      name: "Expert Spellcaster"
+      description: "You reach expert rank in spell attacks and spell DC."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Spellcasting]
+          rank: Expert
+    - level: 9
+      name: "Reflex Expertise"
+      description: "You reach expert rank in Reflex."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Reflex]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

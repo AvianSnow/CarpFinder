@@ -873,6 +873,18 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.WeaponImplement:
                 options.WeaponImplement = true;
                 break;
+            case CFCombatOption.WeaponSpecialization:
+                options.WeaponSpecialization = true;
+                break;
+            case CFCombatOption.SpiritStriking:
+                options.SpiritStriking = true;
+                break;
+            case CFCombatOption.RunicOptimization:
+                options.RunicOptimization = true;
+                break;
+            case CFCombatOption.MasterOverdrive:
+                options.MasterOverdrive = true;
+                break;
             case CFCombatOption.ExpertOverdrive:
                 options.ExpertOverdrive = true;
                 break;

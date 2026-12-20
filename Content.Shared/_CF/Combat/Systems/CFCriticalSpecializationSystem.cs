@@ -209,7 +209,15 @@ public sealed partial class CFCriticalSpecializationSystem : EntitySystem
     /// <summary>What a weapon group does to the creature it critically hit.</summary>
     public void Apply(EntityUid user, EntityUid target, CFStrikeWeaponStats weapon, CFWeaponGroup group, int attackTotal)
     {
-        var dc = CFCasting.ClassDc(_prototypes, CompOrNull<CFCombatantComponent>(user), CompOrNull<CFAbilityScoreComponent>(user)).Dc;
+        var combat = CompOrNull<CFCombatantComponent>(user);
+        var abilities = CompOrNull<CFAbilityScoreComponent>(user);
+        var dc = CFCasting.ClassDc(_prototypes, combat, abilities).Dc;
+        if (combat is { WarpriestExpertise: true } && weapon.Item is { } item
+            && MetaData(item).EntityPrototype is { } proto && combat.FavoredWeapons.Contains(proto.ID))
+        {
+            dc = Math.Max(dc, CFCasting.Spellcasting(_prototypes, combat, abilities).Dc);
+        }
+
         switch (group)
         {
             case CFWeaponGroup.Sword:

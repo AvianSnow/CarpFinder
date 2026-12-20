@@ -40,6 +40,22 @@ public sealed partial class CFGrantLore : CFGrant
     }
 }
 
+/// <summary>The warpriest's third doctrine covers the deity's favored weapon even if it is advanced.</summary>
+public sealed partial class CFGrantWarpriestExpertise : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var combat = entities.EnsureComponent<CFCombatantComponent>(args.Mob);
+        combat.WarpriestExpertise = true;
+        entities.Dirty(args.Mob, combat);
+        if (combat.FavoredWeapons.Count > 0)
+            entities.System<CFCriticalSpecializationSystem>().Add(args.Mob, new CFCriticalSpecialization
+            {
+                Weapons = new(combat.FavoredWeapons),
+            });
+    }
+}
+
 /// <summary>Raises proficiency ranks. A rank the character already beats is left alone.</summary>
 public sealed partial class CFGrantProficiency : CFGrant
 {

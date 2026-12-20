@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Fighter through level 10. https://2e.aonprd.com/Classes.aspx?ID=35
 - type: cfClass
   id: Fighter
   name: cf-class-fighter
@@ -66,4 +66,26 @@
       choiceTitle: cf-class-feature-weapon-mastery
       choices:
         - kind: WeaponGroup
+    - level: 7
+      name: "Battlefield Surveyor"
+      description: "You reach master rank in Perception. The initiative bonus is TBA."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Perception]
+          rank: Master
+    - level: 7
+      name: "Weapon Specialization"
+      description: "Add 2 damage to Strikes with weapons and unarmed attacks you use at expert rank, or 3 at master rank."
+      grants:
+        - !type:CFGrantOption
+          option: WeaponSpecialization
+    - level: 9
+      name: "Battle Hardened"
+      description: "You reach master rank in Fortitude. Successful Fortitude saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Fortitude]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Fortitude
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

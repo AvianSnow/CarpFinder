@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Rogue through level 10. https://2e.aonprd.com/Classes.aspx?ID=37
 - type: cfClass
   id: Rogue
   name: cf-class-rogue
@@ -68,4 +68,35 @@
             - MartialWeapons
             - Unarmed
           rank: Expert
+    - level: 7
+      name: "Evasive Reflexes"
+      description: "You reach master rank in Reflex. Successful Reflex saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Reflex]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Reflex
+    - level: 7
+      name: "Perception Mastery"
+      description: "You reach master rank in Perception."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Perception]
+          rank: Master
+    - level: 7
+      name: "Weapon Specialization"
+      description: "Add 2 damage to Strikes with weapons and unarmed attacks you use at expert rank, or 3 at master rank."
+      grants:
+        - !type:CFGrantOption
+          option: WeaponSpecialization
+    - level: 9
+      name: "Rogue Resilience"
+      description: "You reach expert rank in Fortitude. Successful Fortitude saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Fortitude]
+          rank: Expert
+        - !type:CFGrantSaveUpgrade
+          save: Fortitude
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

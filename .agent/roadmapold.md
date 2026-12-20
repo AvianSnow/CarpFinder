@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Level 7 and 9 proficiencies and Strike bonuses, 21 December 2026
+
+The remaining 27 classes gain fixed ranks, save upgrades and applicable weapon specialization through level 10. Weapon group proficiency, Spirit Striking, Runic Optimization, Master Overdrive, the two third doctrines and eidolon scaling use the same combat and level-up paths. Further choices and class-specific abilities remain on the roadmap. Ringing Challenge's radius test failed once, passed on retry and now forces both targets to fail the save. The full Tools build, all 151 tests after that fix, a separate radius check and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Guardian progression, 21 December 2026
 
 Ever Ready uses `CFFightStartedEvent` for a defensive opening reaction. Reaction Time reserves an extra Guardian reaction from level 7, spent before the ordinary one. The level 7 and 9 features raise Perception, Reflex, Fortitude and class DC, including Battle Hardened's save upgrade. The full Tools build, 63 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

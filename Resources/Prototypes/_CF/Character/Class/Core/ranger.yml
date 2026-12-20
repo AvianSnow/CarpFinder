@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Ranger through level 10. https://2e.aonprd.com/Classes.aspx?ID=36
 - type: cfClass
   id: Ranger
   name: cf-class-ranger
@@ -65,4 +65,33 @@
     - level: 5
       name: "Trackless Journey"
       description: "Being hard to track in natural terrain: TBA"
+    - level: 7
+      name: "Natural Reflexes"
+      description: "You reach master rank in Reflex. Successful Reflex saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Reflex]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Reflex
+    - level: 7
+      name: "Perception Mastery"
+      description: "You reach master rank in Perception."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Perception]
+          rank: Master
+    - level: 7
+      name: "Weapon Specialization"
+      description: "Add 2 damage to Strikes with weapons and unarmed attacks you use at expert rank, or 3 at master rank."
+      grants:
+        - !type:CFGrantOption
+          option: WeaponSpecialization
+    - level: 9
+      name: "Ranger Expertise"
+      description: "You reach expert rank in Ranger class DC. Expert warden spellcasting is TBA."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [ClassDC]
+          rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

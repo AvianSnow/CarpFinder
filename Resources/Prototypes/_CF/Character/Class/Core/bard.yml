@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Bard through level 10. https://2e.aonprd.com/Classes.aspx?ID=32
 - type: cfClass
   id: Bard
   name: cf-class-bard
@@ -86,4 +86,27 @@
           spellRank: 2
         - kind: SignatureSpell
           spellRank: 3
+    - level: 7
+      name: "Expert Spellcaster"
+      description: "You reach expert rank in spell attacks and spell DC."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Spellcasting]
+          rank: Expert
+    - level: 9
+      name: "Fortitude Expertise"
+      description: "You reach expert rank in Fortitude."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Fortitude]
+          rank: Expert
+    - level: 9
+      name: "Performer's Heart"
+      description: "You reach master rank in Will. Successful Will saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Will]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Will
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

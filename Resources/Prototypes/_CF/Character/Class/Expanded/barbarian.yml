@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Barbarian through level 10. https://2e.aonprd.com/Classes.aspx?ID=57
 - type: cfClass
   id: Barbarian
   book: Expanded
@@ -76,5 +76,27 @@
             - SimpleWeapons
             - MartialWeapons
             - Unarmed
+          rank: Expert
+    - level: 7
+      name: "Juggernaut"
+      description: "You reach master rank in Fortitude. Successful Fortitude saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Fortitude]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Fortitude
+    - level: 7
+      name: "Weapon Specialization"
+      description: "Add 2 damage to Strikes with weapons and unarmed attacks you use at expert rank, or 3 at master rank."
+      grants:
+        - !type:CFGrantOption
+          option: WeaponSpecialization
+    - level: 9
+      name: "Reflex Expertise"
+      description: "You reach expert rank in Reflex."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Reflex]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

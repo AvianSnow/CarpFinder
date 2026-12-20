@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Summoner through level 10. https://2e.aonprd.com/Classes.aspx?ID=77
 - type: cfClass
   id: Summoner
   book: Expanded
@@ -88,4 +88,21 @@
     - level: 5
       name: "Eidolon Unarmed Expertise"
       description: "Your eidolon is expert with its unarmed attacks."
+    - level: 7
+      name: "Eidolon Weapon Specialization"
+      description: "Your eidolon's expert unarmed attacks deal 2 extra damage. Master attacks deal 3 extra."
+    - level: 9
+      name: "Expert Spellcaster"
+      description: "You reach expert rank in spell attacks and spell DC."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Spellcasting]
+          rank: Expert
+    - level: 9
+      name: "Shared Reflexes"
+      description: "You reach expert rank in Reflex. Your eidolon also reaches expert Reflex."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Reflex]
+          rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Exemplar through level 10. https://2e.aonprd.com/Classes.aspx?ID=65
 - type: cfClass
   id: Exemplar
   book: Expanded
@@ -61,5 +61,41 @@
             - SimpleWeapons
             - MartialWeapons
             - Unarmed
+          rank: Expert
+    - level: 7
+      name: "Spirit Striking"
+      description: "Your expert weapons and unarmed attacks deal 2 extra spirit damage. Master attacks deal 3 extra."
+      grants:
+        - !type:CFGrantOption
+          option: SpiritStriking
+    - level: 7
+      name: "Unassailable Soul"
+      description: "You reach master rank in Will. Successful Will saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Will]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Will
+    - level: 9
+      name: "Divine Premonition"
+      description: "You reach expert rank in Reflex."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Reflex]
+          rank: Expert
+    - level: 9
+      name: "Godly Expertise"
+      description: "You reach expert rank in Exemplar class DC."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [ClassDC]
+          rank: Expert
+    - level: 9
+      name: "Perception Expertise"
+      description: "You reach expert rank in Perception."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Perception]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

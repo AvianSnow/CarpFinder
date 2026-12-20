@@ -180,12 +180,13 @@ public sealed partial class CFEidolonServerSystem : EntitySystem
         combat.ProficiencyRanks["Unarmed"] = summoner.Level >= 5 ? CFProficiencyRank.Expert : CFProficiencyRank.Trained;
         combat.ProficiencyRanks["Perception"] = summoner.Level >= 3 ? CFProficiencyRank.Expert : CFProficiencyRank.Trained;
         combat.ProficiencyRanks["Fortitude"] = CFProficiencyRank.Trained;
-        combat.ProficiencyRanks["Reflex"] = CFProficiencyRank.Trained;
+        combat.ProficiencyRanks["Reflex"] = summoner.Level >= 9 ? CFProficiencyRank.Expert : CFProficiencyRank.Trained;
         combat.ProficiencyRanks["Will"] = CFProficiencyRank.Trained;
         combat.ProficiencyRanks["Unarmored"] = CFProficiencyRank.Trained;
         Dirty(eidolon, combat);
 
         var options = EnsureComp<CFCombatOptionsComponent>(eidolon);
+        options.WeaponSpecialization = summoner.Level >= 7;
         options.NaturalDice = 1;
         options.NaturalDie = 8;
         options.NaturalType = link.AttackType;

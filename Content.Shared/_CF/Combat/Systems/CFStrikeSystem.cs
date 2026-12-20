@@ -1006,7 +1006,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
                 // A creature immune to critical hits takes a hit's damage. The rest of the critical hit still happens.
                 var doubled = criticalHit && !_conditions.ImmuneToCriticalHits(target);
-                damage = CFMelee.RollStrikeDamage(_random, rolled, damageMod, doubled, extra);
+                var specialization = _weapons.SpecializationDamage(attackerCombat, style, weapon);
+                damage = CFMelee.RollStrikeDamage(_random, rolled, damageMod + specialization.Weapon, doubled, extra);
                 damage = rolled.Traits.Concussive
                     ? Math.Max(_bonuses.ModifyDamage(target, "Piercing", damage), _bonuses.ModifyDamage(target, "Bludgeoning", damage))
                     : _bonuses.ModifyDamage(target, rolled.DamageType, damage);
@@ -1052,6 +1053,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
                     if (typedRage > 0 && style != null && !isObject)
                         _effects.DealDamage(user, target, criticalHit ? typedRage * 2 : typedRage, style.RageDamageType, critical: false);
                 }
+
+                if (specialization.Spirit > 0 && !isObject && defender.CurrentHp > 0)
+                    _effects.DealDamage(user, target, doubled ? specialization.Spirit * 2 : specialization.Spirit, "Spirit", critical: false);
 
                 if (!isObject && defender.CurrentHp <= 0)
                 {

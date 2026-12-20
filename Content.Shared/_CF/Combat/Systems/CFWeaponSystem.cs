@@ -79,6 +79,29 @@ public sealed partial class CFWeaponSystem : EntitySystem
         return Robust.Shared.Localization.Loc.GetString("cf-examine-rank", ("rank", rank.ToString()));
     }
 
+    /// <summary>Use the actual weapon's rune and proficiency, before spells modify its dice.</summary>
+    public (int Weapon, int Spirit) SpecializationDamage(
+        CFCombatantComponent combat,
+        CFCombatOptionsComponent? options,
+        CFStrikeWeaponStats weapon)
+    {
+        if (options == null)
+            return default;
+
+        var damage = options.RunicOptimization && weapon.Striking > 0 ? weapon.Striking + 1 : 0;
+        if (!options.WeaponSpecialization && !options.SpiritStriking)
+            return (damage, 0);
+
+        var bonus = Rank(combat, weapon) switch
+        {
+            CFProficiencyRank.Expert => 2,
+            CFProficiencyRank.Master => 3,
+            CFProficiencyRank.Legendary => 4,
+            _ => 0,
+        };
+        return (damage + (options.WeaponSpecialization ? bonus : 0), options.SpiritStriking ? bonus : 0);
+    }
+
     public CFWeaponTraits Traits(EntityUid weapon)
     {
         return TryComp(weapon, out CFTraitComponent? traits)
@@ -133,6 +156,10 @@ public sealed partial class CFWeaponSystem : EntitySystem
         var rank = CFDefense.AttackRank(_prototypes, combat, weapon.Proficiency);
         if (weapon.Item is not { } item || !TryComp(item, out CFWeaponComponent? data))
             return rank;
+
+        if (rank < CFProficiencyRank.Expert && combat.WarpriestExpertise
+            && MetaData(item).EntityPrototype is { } favored && combat.FavoredWeapons.Contains(favored.ID))
+            rank = CFProficiencyRank.Expert;
 
         // A weapon group's rank (Fighter Weapon Mastery) is one step lower for advanced weapons: master makes them expert.
         var group = CFDefense.Best(combat, data.Group.ToString(), CFProficiencyRank.Untrained);

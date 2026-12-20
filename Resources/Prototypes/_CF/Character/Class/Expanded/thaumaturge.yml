@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Thaumaturge through level 10. https://2e.aonprd.com/Classes.aspx?ID=69
 - type: cfClass
   id: Thaumaturge
   book: Expanded
@@ -79,5 +79,34 @@
             - SimpleWeapons
             - MartialWeapons
             - Unarmed
+          rank: Expert
+    - level: 7
+      name: "Disciplined Mind"
+      description: "You reach master rank in Will. Successful Will saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Will]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Will
+    - level: 7
+      name: "Weapon Specialization"
+      description: "Add 2 damage to Strikes with weapons and unarmed attacks you use at expert rank, or 3 at master rank."
+      grants:
+        - !type:CFGrantOption
+          option: WeaponSpecialization
+    - level: 9
+      name: "Perception Expertise"
+      description: "You reach master rank in Perception."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Perception]
+          rank: Master
+    - level: 9
+      name: "Thaumaturgic Expertise"
+      description: "You reach expert rank in Thaumaturge class DC. The additional magic skill increase is TBA."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [ClassDC]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

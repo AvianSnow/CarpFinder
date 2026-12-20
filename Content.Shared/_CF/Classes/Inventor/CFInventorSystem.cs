@@ -412,16 +412,21 @@ public sealed partial class CFInventorSystem : EntitySystem
         var modifier = CFDefense.SkillModifier(_prototypes, combat, abilities, Crafting, CFAbility.Intelligence, _conditions.SkillBonus(user, Crafting));
         var degree = CFDefense.Roll(_random, modifier, CFCraftingRules.LevelDc(combat.Level));
         var intelligence = Math.Max(0, abilities.GetModifier(CFAbility.Intelligence));
-        var expert = CompOrNull<CFCombatOptionsComponent>(user)?.ExpertOverdrive == true ? 1 : 0;
+        var training = CompOrNull<CFCombatOptionsComponent>(user) switch
+        {
+            { MasterOverdrive: true } => 2,
+            { ExpertOverdrive: true } => 1,
+            _ => 0,
+        };
 
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
-                Begin(overdrive, intelligence + expert, active);
+                Begin(overdrive, intelligence + training, active);
                 _popup.PopupEntity(Loc.GetString("cf-inventor-overdrive-critical"), user, user);
                 break;
             case CFDegree.Success when !active:
-                Begin(overdrive, intelligence / 2 + expert, active: false);
+                Begin(overdrive, intelligence / 2 + training, active: false);
                 _popup.PopupEntity(Loc.GetString("cf-inventor-overdrive"), user, user);
                 break;
             case CFDegree.Failure when !active:

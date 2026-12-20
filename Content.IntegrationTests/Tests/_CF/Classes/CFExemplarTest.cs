@@ -308,7 +308,7 @@ public sealed class CFExemplarTest : GameTest
     [Test]
     public async Task RingingChallengeHurtsAround()
     {
-        _map = await CFDevMap.Load(Pair, Footprint);
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
         var hurt = 0;
         var far = 0;
         var spark = -1;
@@ -316,16 +316,14 @@ public sealed class CFExemplarTest : GameTest
         {
             var hero = Exemplar("GleamingBlade", "ScarOfTheSurvivor");
             GiveFeat(hero, "CFSteelonSteel");
-            var near = new EntityUid[4];
-            for (var i = 0; i < near.Length; i++)
-            {
-                near[i] = Spawn("CFExemplarFoe", 2);
-            }
-
+            // Test the radius independently of the save. Even a natural 20 still fails.
+            var near = Spawn("CFExemplarFoe", 2);
             var distant = Spawn("CFExemplarFoe", 6);
+            SEntMan.GetComponent<CFCombatantComponent>(near).PrintedFortitude = -60;
+            SEntMan.GetComponent<CFCombatantComponent>(distant).PrintedFortitude = -60;
             var ev = new CFActivityInstantEvent { Performer = hero };
             SEntMan.EventBus.RaiseLocalEvent(Action(hero, "CFActTransRingingChallenge")!.Value.Owner, ev);
-            hurt = near.Sum(foe => 500 - Hp(foe));
+            hurt = 500 - Hp(near);
             far = 500 - Hp(distant);
             spark = SEntMan.GetComponent<CFExemplarComponent>(hero).Spark;
         });

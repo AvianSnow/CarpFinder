@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Commander through level 10. https://2e.aonprd.com/Classes.aspx?ID=66
 - type: cfClass
   id: Commander
   book: Expanded
@@ -89,5 +89,25 @@
             - SimpleWeapons
             - MartialWeapons
             - Unarmed
+          rank: Expert
+    - level: 7
+      name: "Expert Tactician"
+      description: "You reach expert rank in Commander class DC. Extra tactics are TBA."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [ClassDC]
+          rank: Expert
+    - level: 7
+      name: "Weapon Specialization"
+      description: "Add 2 damage to Strikes with weapons and unarmed attacks you use at expert rank, or 3 at master rank."
+      grants:
+        - !type:CFGrantOption
+          option: WeaponSpecialization
+    - level: 9
+      name: "Fortitude Expertise"
+      description: "You reach expert rank in Fortitude."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Fortitude]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).
