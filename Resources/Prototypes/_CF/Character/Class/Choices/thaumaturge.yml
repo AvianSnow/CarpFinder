@@ -3,6 +3,7 @@
 - type: cfClassChoice
   id: ImplementAmulet
   class: Thaumaturge
+  group: ImplementAmulet
   slot: cf-class-choice-implement
   name: cf-class-choice-implementamulet
   description: cf-class-choice-implementamulet-desc
@@ -21,6 +22,7 @@
 - type: cfClassChoice
   id: SecondImplementAmulet
   class: Thaumaturge
+  group: ImplementAmulet
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementamulet
   description: cf-class-choice-secondimplementamulet-desc
@@ -42,6 +44,7 @@
 - type: cfClassChoice
   id: ImplementBell
   class: Thaumaturge
+  group: ImplementBell
   slot: cf-class-choice-implement
   name: cf-class-choice-implementbell
   description: cf-class-choice-implementbell-desc
@@ -71,6 +74,7 @@
 - type: cfClassChoice
   id: SecondImplementBell
   class: Thaumaturge
+  group: ImplementBell
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementbell
   description: cf-class-choice-secondimplementbell-desc
@@ -103,6 +107,7 @@
 - type: cfClassChoice
   id: ImplementCenser
   class: Thaumaturge
+  group: ImplementCenser
   slot: cf-class-choice-implement
   name: cf-class-choice-implementcenser
   description: cf-class-choice-implementcenser-desc
@@ -113,6 +118,7 @@
 - type: cfClassChoice
   id: SecondImplementCenser
   class: Thaumaturge
+  group: ImplementCenser
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementcenser
   description: cf-class-choice-secondimplementcenser-desc
@@ -126,6 +132,7 @@
 - type: cfClassChoice
   id: ImplementChalice
   class: Thaumaturge
+  group: ImplementChalice
   slot: cf-class-choice-implement
   name: cf-class-choice-implementchalice
   description: cf-class-choice-implementchalice-desc
@@ -140,6 +147,7 @@
 - type: cfClassChoice
   id: SecondImplementChalice
   class: Thaumaturge
+  group: ImplementChalice
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementchalice
   description: cf-class-choice-secondimplementchalice-desc
@@ -157,6 +165,7 @@
 - type: cfClassChoice
   id: ImplementLantern
   class: Thaumaturge
+  group: ImplementLantern
   slot: cf-class-choice-implement
   name: cf-class-choice-implementlantern
   description: cf-class-choice-implementlantern-desc
@@ -180,6 +189,7 @@
 - type: cfClassChoice
   id: SecondImplementLantern
   class: Thaumaturge
+  group: ImplementLantern
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementlantern
   description: cf-class-choice-secondimplementlantern-desc
@@ -206,6 +216,7 @@
 - type: cfClassChoice
   id: ImplementMirror
   class: Thaumaturge
+  group: ImplementMirror
   slot: cf-class-choice-implement
   name: cf-class-choice-implementmirror
   description: cf-class-choice-implementmirror-desc
@@ -216,6 +227,7 @@
 - type: cfClassChoice
   id: SecondImplementMirror
   class: Thaumaturge
+  group: ImplementMirror
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementmirror
   description: cf-class-choice-secondimplementmirror-desc
@@ -229,6 +241,7 @@
 - type: cfClassChoice
   id: ImplementRegalia
   class: Thaumaturge
+  group: ImplementRegalia
   slot: cf-class-choice-implement
   name: cf-class-choice-implementregalia
   description: cf-class-choice-implementregalia-desc
@@ -271,6 +284,7 @@
 - type: cfClassChoice
   id: SecondImplementRegalia
   class: Thaumaturge
+  group: ImplementRegalia
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementregalia
   description: cf-class-choice-secondimplementregalia-desc
@@ -316,6 +330,7 @@
 - type: cfClassChoice
   id: ImplementShield
   class: Thaumaturge
+  group: ImplementShield
   slot: cf-class-choice-implement
   name: cf-class-choice-implementshield
   description: cf-class-choice-implementshield-desc
@@ -328,6 +343,7 @@
 - type: cfClassChoice
   id: SecondImplementShield
   class: Thaumaturge
+  group: ImplementShield
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementshield
   description: cf-class-choice-secondimplementshield-desc
@@ -343,12 +359,14 @@
 - type: cfClassChoice
   id: ImplementTome
   class: Thaumaturge
+  group: ImplementTome
   slot: cf-class-choice-implement
   name: cf-class-choice-implementtome
   description: cf-class-choice-implementtome-desc
   grants:
     - !type:CFGrantItem
       item: CFImplementTome
+    - !type:CFGrantTomeTraining
   choices:
     - kind: Skill
       count: 2
@@ -357,6 +375,7 @@
 - type: cfClassChoice
   id: SecondImplementTome
   class: Thaumaturge
+  group: ImplementTome
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementtome
   description: cf-class-choice-secondimplementtome-desc
@@ -366,10 +385,16 @@
       grants:
         - !type:CFGrantItem
           item: CFImplementTome
+        - !type:CFGrantTomeTraining
+  choices:
+    - kind: Skill
+      count: 2
+      daily: true
 
 - type: cfClassChoice
   id: ImplementWandFire
   class: Thaumaturge
+  group: ImplementWand
   slot: cf-class-choice-implement
   name: cf-class-choice-implementwandfire
   description: cf-class-choice-implementwandfire-desc
@@ -384,6 +409,7 @@
 - type: cfClassChoice
   id: SecondImplementWandFire
   class: Thaumaturge
+  group: ImplementWand
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementwandfire
   description: cf-class-choice-secondimplementwandfire-desc
@@ -401,6 +427,7 @@
 - type: cfClassChoice
   id: ImplementWandCold
   class: Thaumaturge
+  group: ImplementWand
   slot: cf-class-choice-implement
   name: cf-class-choice-implementwandcold
   description: cf-class-choice-implementwandcold-desc
@@ -415,6 +442,7 @@
 - type: cfClassChoice
   id: SecondImplementWandCold
   class: Thaumaturge
+  group: ImplementWand
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementwandcold
   description: cf-class-choice-secondimplementwandcold-desc
@@ -432,6 +460,7 @@
 - type: cfClassChoice
   id: ImplementWandElectricity
   class: Thaumaturge
+  group: ImplementWand
   slot: cf-class-choice-implement
   name: cf-class-choice-implementwandelectricity
   description: cf-class-choice-implementwandelectricity-desc
@@ -446,6 +475,7 @@
 - type: cfClassChoice
   id: SecondImplementWandElectricity
   class: Thaumaturge
+  group: ImplementWand
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementwandelectricity
   description: cf-class-choice-secondimplementwandelectricity-desc
@@ -463,6 +493,7 @@
 - type: cfClassChoice
   id: ImplementWeapon
   class: Thaumaturge
+  group: ImplementWeapon
   slot: cf-class-choice-implement
   name: cf-class-choice-implementweapon
   description: cf-class-choice-implementweapon-desc
@@ -480,6 +511,7 @@
 - type: cfClassChoice
   id: SecondImplementWeapon
   class: Thaumaturge
+  group: ImplementWeapon
   slot: cf-class-choice-second-implement
   name: cf-class-choice-secondimplementweapon
   description: cf-class-choice-secondimplementweapon-desc

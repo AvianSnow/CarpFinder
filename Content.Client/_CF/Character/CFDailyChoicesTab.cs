@@ -105,6 +105,20 @@ public sealed partial class CFDailyChoicesTab : BoxContainer
 
         button.OnItemSelected += args =>
         {
+            // Choosing the other tome skill swaps the two slots, preserving both daily ranks.
+            if (CFOptionChoices.IsTome(slot.Source) && args.Id > 0)
+            {
+                var old = _plan.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value ?? today;
+                var other = 1 - slot.Slot;
+                var sibling = _plan.FirstOrDefault(p => p.Source == slot.Source && p.Slot == other)?.Value
+                              ?? xp.OptionPicks.FirstOrDefault(p => p.Source == slot.Source && p.Slot == other)?.Value;
+                if (old != null && sibling == allowed[args.Id - 1])
+                {
+                    _plan.RemoveAll(p => p.Source == slot.Source && p.Slot == other);
+                    _plan.Add(new CFOptionPick { Source = slot.Source, Slot = other, Value = old });
+                }
+            }
+
             button.SelectId(args.Id);
             _plan.RemoveAll(p => p.Source == slot.Source && p.Slot == slot.Slot);
             if (args.Id > 0)

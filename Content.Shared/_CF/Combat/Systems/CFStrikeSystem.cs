@@ -70,6 +70,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
     [Dependency] private CFTemporaryHpSystem _tempHp = default!;
     [Dependency] private CFAuraSystem _auras = default!;
     [Dependency] private CFImplementSystem _implements = default!;
+    [Dependency] private CFTomeSystem _tomes = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
     [Dependency] private Content.Shared.CF.Classes.CFPsiSystem _psi = default!;
     [Dependency] private CFIkonSystem _ikons = default!;
@@ -981,6 +982,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
         {
             d20 = _bonuses.RollWithFortune(user, _random, d20, _bonuses.TryConsumeFortune(user));
         }
+
+        if (_tomes.TakeInsight(user, target)
+            && _bonuses.TotalOfType(user, CFBonusStat.AttackRoll, CFBonusType.Circumstance) <= 0)
+            attackBonus++;
 
         var degree = CFDegrees.DegreeOfSuccess(d20, attackBonus, targetAc);
         if (!isObject)

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Tome training and Recall Knowledge, 21 December 2026
+
+A carried tome lends two daily skills at trained, expert or master rank without granting permanent prerequisites. The second implement unlocks its picks at level 5. Holding a tome adds the intended circumstance bonus to Recall Knowledge. Adepts can make one free attempt per turn and earn a bonus on their next Strike against that creature. Implement groups prevent duplicate selections. The full Tools build, 67 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Implement Adept and the first four benefits, 21 December 2026
 
 A level 7 Thaumaturge chooses one of their selected implements. The amulet grants six seconds of resistance to the triggering damage type, the bell extends its effect, regalia strengthens the party's mental saves and damage, and a failed weapon interruption deals one damage. Unfinished benefits are labeled TBA. The full Tools build, 90 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

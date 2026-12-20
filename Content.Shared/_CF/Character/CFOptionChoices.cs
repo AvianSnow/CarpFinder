@@ -44,7 +44,8 @@ public static class CFOptionChoices
 
         foreach (var choice in CFClassChoices.Selected(prototypes, build))
         {
-            AddSlots(result, choice.ID, choice.Name, choice.Choices);
+            if (choice.ID != "SecondImplementTome" || level >= 5)
+                AddSlots(result, choice.ID, choice.Name, choice.Choices);
         }
 
         if (build.Class is { } classId && prototypes.TryIndex(classId, out CFClassPrototype? cls))
@@ -94,6 +95,23 @@ public static class CFOptionChoices
             {
                 return false;
             }
+        }
+
+        // A plan may replace just one of the tome's two skills. Compare the resulting
+        // pair, including any unchanged answer, so a valid swap still works.
+        string? tomeSkill = null;
+        foreach (var slot in slots)
+        {
+            if (!IsTome(slot.Source))
+                continue;
+
+            var skill = plan.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value
+                        ?? build.OptionPicks.Find(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value;
+            if (skill == null)
+                continue;
+            if (skill == tomeSkill)
+                return false;
+            tomeSkill = skill;
         }
 
         return true;
@@ -324,6 +342,8 @@ public static class CFOptionChoices
         return result;
     }
 
+    public static bool IsTome(string source) => source is "ImplementTome" or "SecondImplementTome";
+
     /// <summary>Skills the build's answers train by <paramref name="level"/>.</summary>
     public static List<string> TrainedSkills(IPrototypeManager prototypes, CFCharacterBuildData build, string? ancestryId, int level)
     {
@@ -331,7 +351,7 @@ public static class CFOptionChoices
         var picks = Valid(prototypes, build, ancestryId, checkFeats: false);
         foreach (var slot in Slots(prototypes, build, ancestryId, level))
         {
-            if (slot.Choice.Kind != CFOptionChoiceKind.Skill)
+            if (slot.Choice.Kind != CFOptionChoiceKind.Skill || IsTome(slot.Source))
                 continue;
 
             var pick = picks.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot);

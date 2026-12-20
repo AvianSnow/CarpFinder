@@ -7,6 +7,6 @@ cf-pick-adeptlantern = Lantern — TBA
 cf-pick-adeptmirror = Mirror — TBA
 cf-pick-adeptregalia = Regalia — +2 damage and +1 to saves against mental effects while held
 cf-pick-adeptshield = Shield — TBA
-cf-pick-adepttome = Tome — TBA
+cf-pick-adepttome = Tome — master daily skills at levels 7 and 9. Hold it to Recall Knowledge for free once per turn and gain +1 on your next Strike against that creature on success.
 cf-pick-adeptwand = Wand — TBA
 cf-pick-adeptweapon = Weapon — deal 1 damage on a failed Interruption Strike

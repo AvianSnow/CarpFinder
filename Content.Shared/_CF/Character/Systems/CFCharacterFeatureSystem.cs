@@ -294,6 +294,9 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
     /// <param name="choices">The option's choices, so a cantrip pick can go into the casting entry its choice names.</param>
     public void ApplyOptionPicks(EntityUid mob, string source, IReadOnlyList<CFOptionChoice>? choices = null)
     {
+        if (CFOptionChoices.IsTome(source))
+            return;
+
         if (!TryComp(mob, out CFExperienceComponent? xp))
             return;
 

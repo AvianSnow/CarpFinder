@@ -61,7 +61,7 @@ public sealed partial class CFDailyChoiceSystem : EntitySystem
 
             xp.OptionPicks.RemoveAll(pick => pick.Source == slot.Source && pick.Slot == slot.Slot);
             xp.Build.OptionPicks.RemoveAll(pick => pick.Source == slot.Source && pick.Slot == slot.Slot);
-            if (current != null)
+            if (current != null && !CFOptionChoices.IsTome(slot.Source))
                 TakeBack(mob, xp, current.Value);
 
             xp.OptionPicks.Add(planned.Copy());

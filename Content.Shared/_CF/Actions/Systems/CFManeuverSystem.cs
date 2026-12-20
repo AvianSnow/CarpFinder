@@ -67,6 +67,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFImplementSystem _implements = default!;
+    [Dependency] private CFTomeSystem _tomes = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFWeaponSystem _weapons = default!;
     [Dependency] private CFFinisherSystem _finishers = default!;

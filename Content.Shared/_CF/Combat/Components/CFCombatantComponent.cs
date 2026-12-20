@@ -172,4 +172,8 @@ public sealed partial class CFTemporarySkill
 
     [DataField]
     public TimeSpan Expires;
+
+    /// <summary>A daily pick that lasts while the Thaumaturge carries a tome.</summary>
+    [DataField]
+    public bool FromTome;
 }

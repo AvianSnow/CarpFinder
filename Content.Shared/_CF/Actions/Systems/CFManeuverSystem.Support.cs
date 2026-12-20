@@ -120,7 +120,11 @@ public sealed partial class CFManeuverSystem
     /// <param name="free">The check is part of another action, such as Hunt Prey with Monster Hunter, and costs nothing more.</param>
     public CFDegree? TryRecall(EntityUid user, EntityUid target, bool free = false)
     {
-        if (!_net.IsServer || !_conditions.CanRecall(user, target) || !free && !_actions.TrySpendActions(user, 1))
+        if (!_net.IsServer)
+            return null;
+
+        var tomeRecall = !free && _tomes.TryRecall(user);
+        if (!tomeRecall && (!_conditions.CanRecall(user, target) || !free && !_actions.TrySpendActions(user, 1)))
             return null;
 
         _conditions.NoteRecall(user, target);
@@ -133,7 +137,11 @@ public sealed partial class CFManeuverSystem
         // Observational Analysis: +2 when the check comes with another action, as Combat Assessment's does.
         if (free && style is { ObservationalAnalysis: true })
             bonus = Math.Max(bonus, 2);
+        if (_implements.IsHolding(user, CFImplementKind.Tome))
+            bonus = Math.Max(bonus, 1);
         var degree = RollRecall(user, CFCraftingRules.LevelDc(level) - bonus);
+        if (tomeRecall && degree.IsSuccess())
+            Comp<CFTomeTrainingComponent>(user).Insight = target;
 
         // The Mastermind racket: an identified creature is off-guard to the Rogue for a while.
         if (style is { MastermindRecall: true } && degree.IsSuccess())
@@ -155,8 +163,6 @@ public sealed partial class CFManeuverSystem
             foreach (var option in RecallSkills)
             {
                 var modifier = CFDefense.SkillModifier(_prototypes, combat, abilities, option.Skill, option.Ability, _conditions.SkillBonus(user, option.Skill));
-                if (_implements.IsHolding(user, CFImplementKind.Tome))
-                    modifier += 1;
 
                 // Keen Recollection: an untrained skill counts the Investigator's level.
                 var keen = keenRecollection && CFDefense.SkillRank(_prototypes, combat, option.Skill) < CFProficiencyRank.Trained

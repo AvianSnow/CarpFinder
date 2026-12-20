@@ -119,7 +119,7 @@ public sealed partial class CFTemporarySkillEffect : CFEffect
         var expires = entities.System<CFApparitionSystem>().Now + TimeSpan.FromSeconds(DurationSeconds);
         foreach (var skill in Skills)
         {
-            combat.TemporarySkills.RemoveAll(lent => lent.Skill == skill);
+            combat.TemporarySkills.RemoveAll(lent => !lent.FromTome && lent.Skill == skill);
             combat.TemporarySkills.Add(new CFTemporarySkill { Skill = skill, Rank = rank, Expires = expires });
         }
 
@@ -398,7 +398,7 @@ public sealed partial class CFApparitionSystem : EntitySystem
         var lent = EntityQueryEnumerator<CFCombatantComponent>();
         while (lent.MoveNext(out var uid, out var combat))
         {
-            if (combat.TemporarySkills.Count > 0 && combat.TemporarySkills.RemoveAll(skill => now >= skill.Expires) > 0)
+            if (combat.TemporarySkills.Count > 0 && combat.TemporarySkills.RemoveAll(skill => !skill.FromTome && now >= skill.Expires) > 0)
                 Dirty(uid, combat);
         }
 

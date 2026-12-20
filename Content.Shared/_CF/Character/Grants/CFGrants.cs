@@ -40,6 +40,15 @@ public sealed partial class CFGrantLore : CFGrant
     }
 }
 
+/// <summary>The tome's two skills are lent until daily preparation or loss of the book.</summary>
+public sealed partial class CFGrantTomeTraining : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        entities.EnsureComponent<CFTomeTrainingComponent>(args.Mob);
+    }
+}
+
 /// <summary>Remember the implement chosen for the Thaumaturge's level 7 upgrade.</summary>
 public sealed partial class CFGrantImplementAdept : CFGrant
 {
