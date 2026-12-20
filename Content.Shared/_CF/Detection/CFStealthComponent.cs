@@ -24,6 +24,12 @@ public sealed partial class CFStealthComponent : Component
     [AutoNetworkedField]
     public bool Active;
 
+    /// <summary>A held adept lantern is revealing this invisible creature as a distortion.</summary>
+    [AutoNetworkedField]
+    public bool LanternLit;
+
+    public TimeSpan NextLightCheck;
+
     /// <summary>
     /// How each creature it has checked against sees it. An observer that failed stays here as Observed,
     /// so only a creature that was not around yet gets a new roll.

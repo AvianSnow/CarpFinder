@@ -76,6 +76,8 @@ public sealed partial class CFGrantImplementAdept : CFGrant
         entities.Dirty(args.Mob, options);
         if (kind == CFImplementKind.Chalice)
             entities.EnsureComponent<CFChaliceAdeptComponent>(args.Mob);
+        if (kind == CFImplementKind.Lantern)
+            entities.System<CFLanternSystem>().Upgrade(args.Mob);
     }
 }
 

@@ -378,6 +378,8 @@ public sealed partial class CFConditionSystem : EntitySystem
         var cond = Ensure(target);
         cond.Concealed = true;
         cond.FlatCheckDc = Math.Max(cond.FlatCheckDc, flatDc);
+        if (cond.FlatCheckDc >= HiddenFlatCheck)
+            EnsureComp<CFStealthComponent>(target);
         cond.ConcealBreaks = breaks;
         cond.ConcealedUntil = _timing.CurTime + TimeSpan.FromSeconds(seconds);
         Dirty(target, cond);
@@ -584,7 +586,10 @@ public sealed partial class CFConditionSystem : EntitySystem
         }
 
         if (!ignoreConcealed && TryComp(target, out CFConditionComponent? cond) && cond.Concealed)
-            dc = Math.Max(dc, sense is { ConcealedFlatDc: > 0 } ? Math.Min(cond.FlatCheckDc, sense.ConcealedFlatDc) : cond.FlatCheckDc);
+        {
+            var concealment = ConcealmentDc(target, cond);
+            dc = Math.Max(dc, sense is { ConcealedFlatDc: > 0 } ? Math.Min(concealment, sense.ConcealedFlatDc) : concealment);
+        }
 
         // Dim light conceals from eyes with no low-light vision, and darkness hides from eyes with no darkvision.
         var obscured = _light.Obscured(target, attacker);
@@ -612,6 +617,13 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         _popup.PopupEntity(Loc.GetString("cf-cond-flat-miss"), attacker, attacker);
         return false;
+    }
+
+    public int ConcealmentDc(EntityUid target, CFConditionComponent condition)
+    {
+        return CompOrNull<CFStealthComponent>(target)?.LanternLit == true
+            ? Math.Min(ConcealedFlatCheck, condition.FlatCheckDc)
+            : condition.FlatCheckDc;
     }
 
     public void NoteAttack(EntityUid actor)

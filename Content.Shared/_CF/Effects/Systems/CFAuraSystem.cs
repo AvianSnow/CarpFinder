@@ -262,6 +262,8 @@ public sealed partial class CFAuraSystem : EntitySystem
             if (alive && NeedsMet(uid, aura, effect))
             {
                 var size = effect.SizeFeet > 0 ? effect.SizeFeet : aura.SizeFeet;
+                if (effect.Needs == CFAuraNeeds.HoldingLantern && HasComp<CFLanternAdeptComponent>(uid))
+                    size = CFLanternSystem.AdeptFeet;
                 if (!sizes.Contains(size))
                     sizes.Add(size);
 

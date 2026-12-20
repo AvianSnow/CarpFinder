@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Lantern adept, 21 December 2026
+
+Upgrading a held lantern expands its light and Perception aura to 30 feet. Nearby invisible creatures become faintly visible and still require a DC 5 flat check to target. Leaving the light restores their underlying stealth and concealment. The full Tools build, 80 tests including a connected client and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Wand adept, 21 December 2026
 
 At level 7, upgrading the wand includes choosing a second element. Both elements reach 120 feet and share the boost cooldown. A failed Reflex save adds persistent fire, a cold Speed penalty or off-guard from electricity only if damage got through. The full Tools build, 94 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
