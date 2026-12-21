@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Preparing class and archetype spells, 21 December 2026
+
+A character with several spellbooks can switch between them in the Spells tab. Spell lists, remaining slots, plans and study use the selected entry. A suitable page offers a choice of eligible prepared traditions and uses that tradition’s skill. The connected client test switches between a Bard and a Wizard dedication. Hidden shop tabs now wait until first shown to create item previews, keeping the sheet below the UI style update limit. The full build and all 75 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Daily workbench projects, 21 December 2026
 
 The ordinary Craft button keeps its usual time and price. On the workbench, a project adds 30 seconds and reduces the largest repeated stack or item requirement by one. The button previews the reduced requirement. A completed check spends the same daily job as Earn Income even on failure. Movement, missing materials or a job already used stop it before the roll. Raw composition, kitchen and cauldron recipes and rune attachment are excluded. The full build and all 86 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

@@ -11,6 +11,7 @@
         <Button Name="RitualsButton" Text="{Loc 'cf-sheet-spells-rituals'}" ToggleMode="True" HorizontalExpand="True"/>
         <Button Name="ActivationsButton" Text="{Loc 'cf-sheet-spells-activations'}" ToggleMode="True" HorizontalExpand="True"/>
     </BoxContainer>
+    <OptionButton Name="EntryPicker" Visible="False" HorizontalExpand="True"/>
     <PanelContainer StyleClasses="BackgroundDark">
         <BoxContainer Orientation="Horizontal" Margin="8" SeparationOverride="16">
             <Label Name="DcLabel" FontColorOverride="#E6C15A" VerticalAlignment="Center"/>

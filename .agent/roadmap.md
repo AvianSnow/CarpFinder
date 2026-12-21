@@ -27,7 +27,6 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 ### 1.2 Actions everyone has
 
 - [ ] **Social options for NPC encounters.** Finish the remaining general and skill feats such as Lie to Me, Ant Kholo and Warmarch Hobgoblin.
-- [ ] **Downtime actions:** Extend spell study to secondary prepared casting entries once their preparation screen works.
 - [ ] **Squeeze and Palm an Object** still need targets. Expand Command an Animal beyond directing a trained mount to move or stay.
 - [ ] **Decide what, if anything, these become in real time:** Ready, Delay, Point Out, Avert Gaze, Arrest a Fall.
 - [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Mug, Plant Evidence, Sabotage, Magpie Snatch, the Deft epithet's Steal.
@@ -135,7 +134,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] **Counteracting** cannot end asleep, paralyzed, sickened, darkvision, resistances, quickened or slowed, and does not suppress magic items.
 - [ ] **Battle forms:** the form's own damage bonus in place of Strength, more than one attack, frog, shark and snake, climb and swim Speeds, Athletics +9, a pest's skills, real sprites for each form.
 - [ ] **Command, Figment, Sigil:** a commanded player only sees the order; Figment has no sound mode and no NPC reacts; Sigil cannot go on a creature or be hidden.
-- [ ] **Rituals,** and learning a spell into a spellbook.
+- [ ] **Rituals.**
 - [ ] **Scrolls, talismans, staves and wands** as items (Scroll Thaumaturgy, Striker's Scroll, Talisman Esoterica, the Wand implement, CP14's staves and ice bow, the Noble Branch's staves).
 
 ### 1.5 Items

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
+using Content.Server.CF.Character;
 using Content.Server.CF.Shop;
 using Content.Shared.CF.Spells;
 using Content.Server.CF.Spells;
@@ -99,6 +100,43 @@ public sealed class CFSpellStudyTest : GameTest
             Assert.That(Coins.Total(user), Is.AnyOf(0, 100));
             Coins.Pay(user, 200);
             Assert.That(Study.StartLearning(user, page, book.Id), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task ASecondTraditionUsesOnlyItsOwnSkillAndSpellbook()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Reader();
+            Caster(user, prepared: false);
+            var books = SEntMan.System<CFSpellbookSystem>();
+            books.AddEntry(user, "second", CFSpellTradition.Divine, CFAbility.Wisdom, prepared: true);
+            books.SetSlots(user, "second", new List<int> { 1 });
+            var page = Give(user, "CFSpellPageFear");
+            Give(user, "CFWallet");
+            Coins.Pay(user, 200);
+            SEntMan.GetComponent<CFSpellWritingComponent>(page).Readers.Add(user);
+            Assert.That(Study.StartLearning(user, page, "second"), Is.False);
+            SEntMan.GetComponent<CFCombatantComponent>(user).TrainedSkills.Add("Religion");
+            Assert.That(Study.StartLearning(user, page, "study"), Is.False);
+            Assert.That(Study.StartLearning(user, page, "second"));
+        });
+        await RunSeconds(16);
+        await Server.WaitAssertion(() =>
+        {
+            var book = SEntMan.GetComponent<CFSpellbookComponent>(user);
+            Assert.That(book.Entries[0].Repertoire, Is.Empty);
+            Assert.That(book.Entries[0].KnownAtRank, Is.Empty);
+            Assert.That(book.Entries[1].Repertoire.Contains("Fear"));
+            var plan = new List<CFPreparedSlot> { new("Fear", 1) };
+            var system = SEntMan.System<CFSpellPreparationSystem>();
+            Assert.That(system.TrySetPlan((user, book), plan, "study"), Is.False);
+            Assert.That(system.TrySetPlan((user, book), plan, "second"));
+            Assert.That(book.Entries[0].PlannedSlots, Is.Empty);
+            Assert.That(book.Entries[1].PlannedSlots, Has.Count.EqualTo(1));
         });
     }
 

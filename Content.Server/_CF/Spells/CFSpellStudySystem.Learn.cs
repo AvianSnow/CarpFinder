@@ -25,30 +25,37 @@ public sealed partial class CFSpellStudySystem
     [SubscribeLocalEvent]
     private void OnLearnVerb(Entity<CFSpellWritingComponent> page, ref GetVerbsEvent<InteractionVerb> args)
     {
-        if (!args.CanAccess || !args.CanInteract || !CanLearn(args.User, page, out var entry, out var spell))
+        if (!args.CanAccess || !args.CanInteract || !TryComp(args.User, out CFSpellbookComponent? book))
             return;
 
         var user = args.User;
-        var price = MaterialCosts[spell.Rank];
-        var tradition = Loc.GetString($"cf-spell-tradition-{entry.Tradition.ToString().ToLowerInvariant()}");
-        args.Verbs.Add(new InteractionVerb
+        foreach (var source in book.Entries)
         {
-            Text = Loc.GetString("cf-page-learn", ("name", spell.Name), ("tradition", tradition),
-                ("price", CFCoins.FormatPrice(price))),
-            Disabled = _coins.Total(user) < price,
-            Act = () => StartLearning(user, page.Owner, entry.Id),
-        });
+            if (!CanLearn(user, page, source.Id, out var entry, out var spell))
+                continue;
+
+            var price = MaterialCosts[spell.Rank];
+            var tradition = CFCastingEntries.DisplayName(_prototypes, entry);
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cf-page-learn", ("name", spell.Name), ("tradition", tradition),
+                    ("price", CFCoins.FormatPrice(price))),
+                Disabled = _coins.Total(user) < price,
+                Act = () => StartLearning(user, page.Owner, entry.Id),
+            });
+        }
     }
 
-    private bool CanLearn(EntityUid user, Entity<CFSpellWritingComponent> page, out CFCastingEntry entry,
-        out CFSpellPrototype spell)
+    private bool CanLearn(EntityUid user, Entity<CFSpellWritingComponent> page, string entryId,
+        out CFCastingEntry entry, out CFSpellPrototype spell)
     {
         entry = default!;
         spell = _prototypes.Index(page.Comp.Spell);
         // All four pages teach common spells. Spontaneous casters already have access to
         // these as level-up picks. Learning one cannot give them an extra repertoire slot.
         if (!CanStudy(user, page) || !page.Comp.Readers.Contains(user)
-            || !CFCastingEntries.TryMain(EntityManager, user, out var book) || !book.Prepared
+            || !TryComp(user, out CFSpellbookComponent? casting)
+            || CFCastingEntries.Find(casting, entryId) is not { Prepared: true } book
             || spell.Rank < 1 || spell.Rank >= MaterialCosts.Length || spell.Rank >= book.PreparableSlots.Count
             || book.PreparableSlots[spell.Rank] <= 0 || !spell.HasTradition(book.Tradition)
             || book.Repertoire.Contains(page.Comp.Spell) || !_prototypes.HasIndex<EntityPrototype>("CF" + spell.ID))
@@ -74,7 +81,7 @@ public sealed partial class CFSpellStudySystem
     public bool StartLearning(EntityUid user, EntityUid item, string entryId)
     {
         if (!TryComp(item, out CFSpellWritingComponent? page)
-            || !CanLearn(user, (item, page), out var entry, out var spell) || entry.Id != entryId
+            || !CanLearn(user, (item, page), entryId, out var entry, out var spell)
             || _coins.Total(user) < MaterialCosts[spell.Rank])
             return false;
 
@@ -94,7 +101,7 @@ public sealed partial class CFSpellStudySystem
     {
         if (args.Handled || args.Cancelled || args.Used is not { } item
             || !TryComp(item, out CFSpellWritingComponent? page) || page.Spell != args.Spell
-            || !CanLearn(ent, (item, page), out var entry, out var spell) || entry.Id != args.Entry)
+            || !CanLearn(ent, (item, page), args.Entry, out var entry, out var spell))
             return;
         args.Handled = true;
         var price = MaterialCosts[spell.Rank];

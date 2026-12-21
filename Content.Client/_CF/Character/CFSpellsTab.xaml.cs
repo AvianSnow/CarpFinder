@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Client.UserInterface.Systems.Actions;
@@ -32,6 +33,7 @@ public sealed partial class CFSpellsTab : BoxContainer
 
     private EntityUid _entity = EntityUid.Invalid;
     private SheetSpellCategory _category = SheetSpellCategory.Known;
+    private string _entry = string.Empty;
     private bool _prepared;
     private bool _slotsReady;
     private string _signature = "";
@@ -66,25 +68,86 @@ public sealed partial class CFSpellsTab : BoxContainer
             if (args.Button.Pressed)
                 Show(SheetSpellCategory.Activations);
         };
+        EntryPicker.OnItemSelected += args => SelectEntry(args.Id);
         PrepareButton.OnPressed += _ => TogglePreparation();
+    }
+
+    public void SelectEntry(int index)
+    {
+        if (!_entities.TryGetComponent<CFSpellbookComponent>(_entity, out var book)
+            || index < 0 || index >= book.Entries.Count || book.Entries[index].Id == _entry)
+            return;
+
+        ResetPreparation();
+        _entry = book.Entries[index].Id;
+        Update(_entity);
+    }
+
+    private void ResetPreparation()
+    {
+        CancelDrag();
+        _popup?.Close();
+        _slotsReady = false;
+        _slots.Clear();
+    }
+
+    private void UpdateEntries()
+    {
+        EntryPicker.Clear();
+        EntryPicker.Visible = false;
+        if (!_entities.TryGetComponent<CFSpellbookComponent>(_entity, out var book)
+            || book.Entries.Count == 0)
+        {
+            if (_entry.Length > 0)
+                ResetPreparation();
+            _entry = string.Empty;
+            return;
+        }
+
+        var selected = book.Entries.FindIndex(e => e.Id == _entry);
+        if (selected < 0)
+        {
+            ResetPreparation();
+            selected = 0;
+            _entry = book.Entries[0].Id;
+        }
+
+        if (book.Entries.Count == 1)
+            return;
+
+        EntryPicker.Visible = true;
+        for (var i = 0; i < book.Entries.Count; i++)
+            EntryPicker.AddItem(CFCastingEntries.DisplayName(_prototypes, book.Entries[i]), i);
+        EntryPicker.SelectId(selected);
+    }
+
+    private bool TrySelected([NotNullWhen(true)] out CFCastingEntry? selected)
+    {
+        selected = _entities.TryGetComponent<CFSpellbookComponent>(_entity, out var book)
+            ? CFCastingEntries.Find(book, _entry)
+            : null;
+        return selected != null;
     }
 
     public void Update(EntityUid entity)
     {
         if (entity != _entity)
         {
-            CancelDrag();
-            _popup?.Close();
+            ResetPreparation();
             _entity = entity;
-            _slotsReady = false;
-            _slots.Clear();
+            _entry = string.Empty;
         }
 
         if (!_entities.EntityExists(entity))
             return;
 
+        UpdateEntries();
         Collect(entity);
         ReadCaster(entity);
+        if (_slotsReady && TrySelected(out var current) &&
+            (current.PreparableSlots.Count(size => size > 0) != _slots.Count ||
+             _slots.Any(row => row.Key >= current.PreparableSlots.Count || row.Value.Count != current.PreparableSlots[row.Key])))
+            _slotsReady = false;
         if (_prepared && !_slotsReady)
         {
             SeedSlots();
@@ -93,7 +156,7 @@ public sealed partial class CFSpellsTab : BoxContainer
 
         Rebuild();
         _signature = Signature();
-        _popup?.RoomsChanged();
+        _popup?.SetSpells(PreparationChoices());
     }
 
     public void FrameUpdate()
@@ -143,6 +206,13 @@ public sealed partial class CFSpellsTab : BoxContainer
         Rebuild();
     }
 
+    private List<CFSheetSpell> PreparationChoices()
+    {
+        if (!TrySelected(out var book))
+            return new List<CFSheetSpell>();
+        return _known.FindAll(spell => spell.Rank == 0 || book.Repertoire.Contains(spell.Id));
+    }
+
     private void TogglePreparation()
     {
         if (_popup != null && _popup.IsOpen)
@@ -153,7 +223,7 @@ public sealed partial class CFSpellsTab : BoxContainer
 
         _popup = new CFSpellPreparationPopup();
         _popup.SetRoom(HasRoom);
-        _popup.SetSpells(_known);
+        _popup.SetSpells(PreparationChoices());
         _popup.OnAdd += TryPrepare;
         _popup.OnDragSpell += BeginDrag;
         _popup.OnClose += () => _popup = null;
@@ -253,7 +323,7 @@ public sealed partial class CFSpellsTab : BoxContainer
     /// <summary>Tells the server what to prepare at the next long rest. Cantrip slots are not part of it.</summary>
     private void SendPlan()
     {
-        var plan = new CFPlanPreparationEvent();
+        var plan = new CFPlanPreparationEvent { Entry = _entry };
         foreach (var (rank, row) in _slots)
         {
             if (rank <= 0)
@@ -546,9 +616,14 @@ public sealed partial class CFSpellsTab : BoxContainer
             return;
 
         var seen = new HashSet<string>();
+        var main = CFCastingEntries.For(_entities, entity)?.Id ?? string.Empty;
         foreach (var action in _entities.System<SharedActionsSystem>().GetActions(entity, actions))
         {
             if (!_entities.TryGetComponent<CFSpellComponent>(action, out var data))
+                continue;
+
+            var source = data.Entry.Length == 0 ? main : data.Entry;
+            if (source != _entry)
                 continue;
 
             if (!_prototypes.TryIndex(data.Spell, out CFSpellPrototype? proto))
@@ -585,8 +660,7 @@ public sealed partial class CFSpellsTab : BoxContainer
         if (!_entities.TryGetComponent<CFCombatantComponent>(entity, out var combatant))
             return;
 
-        // The main casting entry: the class's own, or an archetype's for a class that does not cast.
-        if (!CFCastingEntries.TryMain(_entities, entity, out var casting))
+        if (!TrySelected(out var casting))
             return;
 
         _prepared = casting.Prepared;
@@ -612,7 +686,7 @@ public sealed partial class CFSpellsTab : BoxContainer
                 row.Add(null);
 
             var used = 0;
-            if (rank.Key > 0 && CFCastingEntries.TryMain(_entities, _entity, out var book))
+            if (rank.Key > 0 && TrySelected(out var book))
             {
                 foreach (var planned in book.PlannedSlots)
                 {
@@ -642,7 +716,7 @@ public sealed partial class CFSpellsTab : BoxContainer
     private List<KeyValuePair<int, int>> RankCounts()
     {
         var ranks = new List<KeyValuePair<int, int>>();
-        if (CFCastingEntries.TryMain(_entities, _entity, out var book))
+        if (TrySelected(out var book))
         {
             // Divine Font's spare slots cannot be prepared.
             var slots = book.Prepared ? book.PreparableSlots : book.Slots;
@@ -660,7 +734,7 @@ public sealed partial class CFSpellsTab : BoxContainer
 
     private int SlotCount(int rank)
     {
-        if (!CFCastingEntries.TryMain(_entities, _entity, out var book))
+        if (!TrySelected(out var book))
             return 0;
 
         if (rank < 0 || rank >= book.Slots.Count)
@@ -671,7 +745,7 @@ public sealed partial class CFSpellsTab : BoxContainer
 
     private int Spent(int rank)
     {
-        if (rank <= 0 || !CFCastingEntries.TryMain(_entities, _entity, out var book))
+        if (rank <= 0 || !TrySelected(out var book))
             return 0;
 
         if (rank >= book.Expended.Count)
@@ -688,16 +762,14 @@ public sealed partial class CFSpellsTab : BoxContainer
 
     private string Signature()
     {
-        var spent = "0";
-        if (CFCastingEntries.TryMain(_entities, _entity, out var book))
-        {
-            var parts = new List<string>();
-            foreach (var value in book.Expended)
-                parts.Add(value.ToString());
-            spent = string.Join(",", parts);
-        }
+        if (!_entities.TryGetComponent<CFSpellbookComponent>(_entity, out var book))
+            return string.Empty;
 
-        return _entity + ":" + _known.Count + ":" + spent;
+        if (!TrySelected(out var entry))
+            return book.Entries.Count.ToString();
+
+        return $"{_entry}:{book.Entries.Count}:{entry.Repertoire.Count}:{entry.KnownAtRank.Count}:" +
+               $"{string.Join(",", entry.PreparableSlots)}:{string.Join(",", entry.Expended)}";
     }
 
     private CFSheetSpell? Find(string? id)

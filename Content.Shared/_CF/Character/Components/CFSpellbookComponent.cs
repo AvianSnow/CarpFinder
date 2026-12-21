@@ -98,6 +98,19 @@ public static class CFCastingEntries
     /// <summary>The id of the entry an archetype gives.</summary>
     public static string ArchetypeEntry(string archetypeId) => "archetype:" + archetypeId;
 
+    public static string DisplayName(IPrototypeManager prototypes, CFCastingEntry entry)
+    {
+        var tradition = Loc.GetString($"cf-spell-tradition-{entry.Tradition.ToString().ToLowerInvariant()}");
+        var id = entry.Id;
+        if (id.StartsWith("class:", StringComparison.Ordinal)
+            && prototypes.TryIndex(id.Substring(6), out CFClassPrototype? cls))
+            return $"{Loc.GetString(cls.Name)} · {tradition}";
+        if (id.StartsWith("archetype:", StringComparison.Ordinal)
+            && prototypes.TryIndex(id.Substring(10), out CFArchetypePrototype? archetype))
+            return $"{Loc.GetString(archetype.Name)} · {tradition}";
+        return tradition;
+    }
+
     /// <summary>The main entry: the first one, which is the class's own when the class casts.</summary>
     public static CFCastingEntry? Main(CFSpellbookComponent? book)
     {
