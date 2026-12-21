@@ -11,6 +11,7 @@ using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
 using Content.Shared.Hands.EntitySystems;
@@ -174,6 +175,28 @@ public sealed class CFCommanderTest : GameTest
     }
 
     /// <summary>Mountaineering Training gives the squad a climb Speed for a moment.</summary>
+    [Test]
+    public async Task NavalTrainingExpiresWithoutTakingAncestrySpeedAway()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default, ally = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Commander("TacticFirstNavalTraining");
+            ally = Spawn(x: 1);
+            SEntMan.EnsureComponent<CFTerrainWalkerComponent>(ally).SwimFeet = 15;
+            Actions.PerformAction(hero, Action(hero, "CFActTacticNavalTraining"), new CFActivityInstantEvent());
+            Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(hero).ActiveSwimFeet, Is.EqualTo(20));
+            Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(ally).ActiveSwimFeet, Is.EqualTo(20));
+        });
+        await Pair.RunSeconds(6.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(hero).ActiveSwimFeet, Is.Zero);
+            Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(ally).ActiveSwimFeet, Is.EqualTo(15));
+        });
+    }
+
     [Test]
     public async Task MountaineeringTrainingGivesAClimbSpeed()
     {

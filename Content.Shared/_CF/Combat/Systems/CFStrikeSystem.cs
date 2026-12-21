@@ -535,7 +535,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             bonus -= _conditions.Value(user, CFConditionKind.Enfeebled);
 
         var type = weapon.Traits.Versatile.Count == 0 ? weapon.DamageType : ChooseDamageType(target, weapon);
-        var waterPenalty = _water.AttackPenalty(user, target, type, weapon.Ranged);
+        var waterPenalty = _water.AttackPenalty(user, target, type, weapon.Ranged, weapon.Traits.Unarmed);
         bonus += _conditions.CircumstanceAttackPenalty(user, target, weapon.Ranged, waterPenalty);
         // Guiding Shot: the first ally to follow the shot has the way shown.
         bonus += _conditions.TakeGuidance(target, user);

@@ -17,7 +17,7 @@ public sealed partial class CFWaterSystem
 
     public int SwimBonus(EntityUid uid, CFTerrainWalkerComponent walker)
     {
-        var bonus = Math.Max(walker.SwimBonus, walker.SwimFeet > 0 ? 4 : 0);
+        var bonus = Math.Max(walker.SwimBonus, walker.ActiveSwimFeet > 0 ? 4 : 0);
         if (bonus == 0 || !TryComp(uid, out CFBonusesComponent? bonuses))
             return bonus;
 

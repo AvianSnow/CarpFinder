@@ -157,6 +157,16 @@
 
 - type: entity
   parent: CFActivityInstant
+  id: CFActTacticNavalTraining
+  name: Naval Training
+  description: You and your squad can swim at least 20 feet for 6 seconds.
+  components:
+  - type: CFTacticAction
+    squadEffects:
+    - !type:CFNavalTrainingEffect
+
+- type: entity
+  parent: CFActivityInstant
   id: CFActTacticMountaineeringTraining
   name: Mountaineering Training
   description: Everyone in your squad has a climb Speed for 6 seconds, so a ladder with a check is climbed with none.

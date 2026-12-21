@@ -11,7 +11,9 @@
     - "Modification"
   prerequisites:
     - "armor innovation"
-  pendingAction: true
+  grants:
+    - !type:CFGrantSwim
+      divingArmor: true
   requiresChoice:
     - InnovationArmor
     - InnovationArmorSubterfuge

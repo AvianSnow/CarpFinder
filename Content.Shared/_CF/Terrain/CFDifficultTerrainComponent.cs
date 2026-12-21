@@ -85,6 +85,13 @@ public sealed partial class CFTerrainWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public int SwimFeet;
 
+    [DataField, AutoNetworkedField] public int BorrowedSwimFeet;
+    [DataField, AutoNetworkedField] public bool AquaticWarrior;
+    [DataField] public bool DivingArmor;
+    public bool WearingDivingArmor;
+    public TimeSpan NavalTrainingUntil;
+    public int ActiveSwimFeet => Math.Max(SwimFeet, BorrowedSwimFeet);
+
     [DataField] public int SwimBonus;
     [DataField] public bool RiverSwimmer;
     [DataField, AutoNetworkedField] public bool Murkeyed;

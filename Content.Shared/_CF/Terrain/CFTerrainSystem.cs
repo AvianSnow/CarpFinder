@@ -143,6 +143,9 @@ public sealed partial class CFTerrainSystem : EntitySystem
                 multiplier = 1f;
         }
 
+        if (combat != null)
+            _water.RefreshSwimSpeed(uid, walker, combat.SpeedFeet);
+
         var changed = walker.Water != water;
         if (changed)
             _water.Enter(uid, walker, water);

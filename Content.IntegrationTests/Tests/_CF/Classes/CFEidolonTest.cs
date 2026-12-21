@@ -12,6 +12,7 @@ using Content.Shared.Actions;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Robust.Shared.GameObjects;
@@ -321,6 +322,28 @@ public sealed class CFEidolonTest : GameTest
             Assert.That(SEntMan.Deleted(eidolon), Is.False);
             Assert.That(Link(hero).Eidolon, Is.EqualTo(eidolon));
             Assert.That(Combat(hero).CurrentHp, Is.EqualTo(40));
+        });
+    }
+
+    [Test]
+    public async Task AmphibiousFormCapsSwimmingAtTwentyFiveFeet()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Summoner("EidolonBeast", "EidolonKeyStrength", "EidolonAttackSlashing");
+            foreach (var id in new[] { "CFAlacritousAction", "CFAmphibiousForm" })
+                Features.Apply(hero, Server.ProtoMan.Index<CFFeatPrototype>(id).Grants, id);
+            Manifest(hero);
+            var eidolon = Link(hero).Eidolon;
+            var walker = SEntMan.GetComponent<CFTerrainWalkerComponent>(eidolon);
+            Assert.That(Combat(eidolon).SpeedFeet, Is.EqualTo(35));
+            Assert.That(walker.SwimFeet, Is.EqualTo(25));
+            Assert.That(walker.WaterBreathing);
+            walker.Water = CFWaterState.Submerged;
+            var water = SEntMan.System<CFWaterSystem>();
+            Assert.That(water.AttackPenalty(eidolon, hero, "Slashing", ranged: false, unarmed: true), Is.Zero);
+            Assert.That(water.AttackPenalty(eidolon, hero, "Slashing", ranged: false), Is.EqualTo(-2));
         });
     }
 

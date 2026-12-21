@@ -3,6 +3,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.DamageTypes;
@@ -71,6 +72,8 @@ public sealed partial class CFInventorComponent : Component
     /// <summary>The construct's Speed in feet, or 0 for the body's own (Accelerated Mobility).</summary>
     [DataField]
     public int ConstructSpeedFeet;
+
+    [DataField] public int ConstructSwimFeet;
 
     /// <summary>The construct sees in the dark (Sensory Array).</summary>
     [DataField]
@@ -781,6 +784,9 @@ public sealed partial class CFInventorSystem : EntitySystem
                 _speed.ChangeBaseSpeed(construct, move.BaseWalkSpeed * scale, move.BaseSprintSpeed * scale, move.BaseAcceleration, move);
             }
         }
+
+        if (inventor.ConstructSwimFeet > 0)
+            EntityManager.System<CFWaterSystem>().GrantCompanionSwim(construct, inventor.ConstructSwimFeet);
 
         if (inventor.ConstructDarkvision)
             _features.GrantSense(construct, CFSense.Darkvision);

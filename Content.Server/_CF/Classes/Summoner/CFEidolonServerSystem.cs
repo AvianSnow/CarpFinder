@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Content.Shared.NameIdentifier;
@@ -177,6 +178,8 @@ public sealed partial class CFEidolonServerSystem : EntitySystem
         combat.MaxHp = summoner.MaxHp;
         combat.CurrentHp = link.SharedHp;
         combat.SpeedFeet = link.SpeedFeet + link.ExtraSpeed;
+        if (link.Traits.Contains("Amphibious"))
+            EntityManager.System<CFWaterSystem>().GrantCompanionSwim(eidolon, Math.Min(combat.SpeedFeet, 25), waterBreathing: true);
         combat.ProficiencyRanks["Unarmed"] = summoner.Level >= 5 ? CFProficiencyRank.Expert : CFProficiencyRank.Trained;
         combat.ProficiencyRanks["Perception"] = summoner.Level >= 3 ? CFProficiencyRank.Expert : CFProficiencyRank.Trained;
         combat.ProficiencyRanks["Fortitude"] = CFProficiencyRank.Trained;

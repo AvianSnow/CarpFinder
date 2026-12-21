@@ -3,10 +3,12 @@ using Content.Shared.CF.Classes;
 using System.Numerics;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Verbs;
 using Robust.Shared.Timing;
 
 namespace Content.Server.CF.Classes;
@@ -26,6 +28,7 @@ public sealed partial class CFThrallServerSystem : EntitySystem
     };
 
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -38,6 +41,36 @@ public sealed partial class CFThrallServerSystem : EntitySystem
 
     /// <summary>Adjacent, for Thrall Teamwork: within a tile and a half, centre to centre.</summary>
     private const float AdjacentTiles = 1.6f;
+
+    [SubscribeLocalEvent]
+    private void OnMovementChoice(Entity<CFThrallComponent> thrall, ref GetVerbsEvent<Verb> args)
+    {
+        var user = args.User;
+        if (!args.CanAccess || !args.CanInteract || thrall.Comp.Necromancer != user
+            || CompOrNull<CFCombatOptionsComponent>(thrall)?.ClimbSpeedUntil != TimeSpan.MaxValue)
+            return;
+
+        args.Verbs.Add(new Verb
+        {
+            Text = Loc.GetString("cf-thrall-choose-swim"),
+            Act = () => ChooseSwimming(user, thrall.Owner),
+        });
+    }
+
+    /// <summary>New mobile thralls climb by default. Their owner can instead choose swimming for each thrall.</summary>
+    public bool ChooseSwimming(EntityUid user, EntityUid thrall)
+    {
+        if (CompOrNull<CFThrallComponent>(thrall)?.Necromancer != user
+            || CompOrNull<CFNecromancerComponent>(user)?.Climb != true
+            || !TryComp(thrall, out CFCombatOptionsComponent? options) || options.ClimbSpeedUntil != TimeSpan.MaxValue
+            || !TryComp(thrall, out CFCombatantComponent? combat))
+            return false;
+
+        options.ClimbSpeedUntil = default;
+        Dirty(thrall, options);
+        _water.GrantCompanionSwim(thrall, combat.SpeedFeet);
+        return true;
+    }
 
     [SubscribeLocalEvent]
     private void OnCreate(Entity<CFNecromancerComponent> ent, ref CFCreateThrallsEvent args)

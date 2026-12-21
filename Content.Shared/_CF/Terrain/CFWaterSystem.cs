@@ -110,7 +110,7 @@ public sealed partial class CFWaterSystem : EntitySystem
 
     public bool NeedsAir(EntityUid uid, CFTerrainWalkerComponent walker)
     {
-        if (walker.WaterBreathing || walker.SuppliedUntil > _timing.CurTime)
+        if (walker.WaterBreathing || walker.WearingDivingArmor || walker.SuppliedUntil > _timing.CurTime)
             return false;
 
         return !TryComp(uid, out CFTraitComponent? traits)
@@ -152,8 +152,8 @@ public sealed partial class CFWaterSystem : EntitySystem
         if (walker.SwimResult is CFDegree.Failure or CFDegree.CriticalFailure)
             return 0f;
 
-        var feet = walker.SwimFeet > 0 ? walker.SwimFeet : 10 + Math.Max(0, landSpeed / 20 - 1) * 5;
-        if (walker.SwimResult == CFDegree.CriticalSuccess || walker.SwimResult == null && walker.SwimFeet == 0)
+        var feet = walker.ActiveSwimFeet > 0 ? walker.ActiveSwimFeet : 10 + Math.Max(0, landSpeed / 20 - 1) * 5;
+        if (walker.SwimResult == CFDegree.CriticalSuccess || walker.SwimResult == null && walker.ActiveSwimFeet == 0)
             feet += 5;
         return feet / (float) Math.Max(5, landSpeed);
     }

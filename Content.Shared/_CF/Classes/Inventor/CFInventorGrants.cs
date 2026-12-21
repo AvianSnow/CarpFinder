@@ -130,6 +130,8 @@ public sealed partial class CFGrantConstructModification : CFGrant
     [DataField]
     public int SpeedFeet;
 
+    [DataField] public int SwimFeet;
+
     /// <summary>Darkvision (Sensory Array).</summary>
     [DataField]
     public bool Darkvision;
@@ -144,6 +146,7 @@ public sealed partial class CFGrantConstructModification : CFGrant
         if (SpeedFeet > 0)
             inventor.ConstructSpeedFeet = Math.Max(inventor.ConstructSpeedFeet, SpeedFeet);
 
+        inventor.ConstructSwimFeet = Math.Max(inventor.ConstructSwimFeet, SwimFeet);
         inventor.ConstructDarkvision |= Darkvision;
         foreach (var skill in Skills)
         {

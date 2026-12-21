@@ -470,7 +470,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     {
         if (TryComp(target, out CFTerrainWalkerComponent? swimmer)
             && swimmer.Water is CFWaterState.Swimming or CFWaterState.Submerged
-            && swimmer.SwimFeet == 0 && !swimmer.UnderwaterMarauder)
+            && swimmer.ActiveSwimFeet == 0 && !swimmer.UnderwaterMarauder)
             return true;
 
         if (!TryComp(target, out CFConditionComponent? cond))

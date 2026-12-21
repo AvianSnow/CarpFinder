@@ -12,6 +12,7 @@ using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Traits;
@@ -336,6 +337,34 @@ public sealed class CFInnovationTest : GameTest
             Assert.That(bare, Is.EqualTo(10));
             Assert.That(worn, Is.EqualTo(7), "3 + half of level 1, rounded down.");
             Assert.That(other, Is.EqualTo(10));
+        });
+    }
+
+    [Test]
+    public async Task DivingSuitAndConstructGrantSeparateSwimmingAbilities()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var construct = SpawnConstruct(Spawn(), 1, "ModConstructAmphibiousConstruction");
+            Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(construct).ActiveSwimFeet, Is.EqualTo(25));
+
+            var hero = Spawn();
+            GiveFeat(hero, "CFDivingArmor");
+            GiveFeat(hero, "CFCollapseArmor");
+            var water = SEntMan.System<CFWaterSystem>();
+            var terrain = SEntMan.System<CFTerrainSystem>();
+            var walker = SEntMan.GetComponent<CFTerrainWalkerComponent>(hero);
+            walker.SwimFeet = 10;
+            Assert.That(water.NeedsAir(hero, walker));
+            Wear(hero, "CFInnovationPowerSuit");
+            terrain.Recheck(hero);
+            Assert.That(water.NeedsAir(hero, walker), Is.False);
+            Assert.That(walker.ActiveSwimFeet, Is.EqualTo(SEntMan.GetComponent<CFCombatantComponent>(hero).SpeedFeet));
+            Actions.PerformAction(hero, Action(hero, "CFActCollapseArmor"), new CFActivityInstantEvent());
+            terrain.Recheck(hero);
+            Assert.That(water.NeedsAir(hero, walker));
+            Assert.That(walker.ActiveSwimFeet, Is.EqualTo(10));
         });
     }
 

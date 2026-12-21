@@ -30,13 +30,18 @@ public sealed partial class CFWaterSystem
 
     /// <summary>A melee weapon crosses the surface when either combatant is swimming.
     /// A shot through air above the surface is unaffected until one end is underwater.</summary>
-    public int AttackPenalty(EntityUid attacker, EntityUid target, string damageType, bool ranged)
+    public int AttackPenalty(EntityUid attacker, EntityUid target, string damageType, bool ranged, bool unarmed = false)
     {
         if (ranged ? !Submerged(attacker) && !Submerged(target) : !InWater(attacker) && !InWater(target))
             return 0;
 
-        if (!ranged && CompOrNull<CFTerrainWalkerComponent>(attacker)?.UnderwaterMarauder == true)
-            return 0;
+        if (!ranged)
+        {
+            var walker = CompOrNull<CFTerrainWalkerComponent>(attacker);
+            if (walker is { UnderwaterMarauder: true } or { AquaticWarrior: true }
+                || unarmed && CompOrNull<CFTraitComponent>(attacker)?.HasTrait("Amphibious") == true)
+                return 0;
+        }
 
         return CFDamageTypes.Same(_prototypes, damageType, "Bludgeoning") || CFDamageTypes.Same(_prototypes, damageType, "Slashing")
             ? -2 : 0;

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Swimming with equipment and companions, 21 December 2026
+
+Diving Armor adds breathing and land Speed in water only while worn. Naval Training gives the squad a 20-foot swim Speed for six seconds. Both preserve permanent swim Speeds. Amphibious Form adapts eidolons and Amphibious Construction gives constructs a swim Speed. Mobile Thralls climb by default. Their owner can right-click each to choose swimming instead. Aquatic Elf Warrior removes the melee penalty without removing off-guard. The full Tools build, 135 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## River currents and rough swimming, 21 December 2026
 
 Map authors can place CFWaterRiver, CFWaterRapids and CFWaterRough. Rotate flowing tiles to direct the current. A failed Athletics check lets the current push the swimmer or puts them at risk of sinking in rough water. Bridges stop these checks and ordinary lakes stay calm. Rainfall Orc, River Azarketi and Murkeyed Azarketi now grant their swimming or targeting benefits. The full Tools build, 121 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

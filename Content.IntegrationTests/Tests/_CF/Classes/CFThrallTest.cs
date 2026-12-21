@@ -16,6 +16,7 @@ using Content.Shared.CF.Traits;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Robust.Shared.GameObjects;
@@ -119,6 +120,26 @@ public sealed class CFThrallTest : GameTest
     }
 
     private int Hurt(EntityUid mob) => StartHp - SEntMan.GetComponent<CFCombatantComponent>(mob).CurrentHp;
+
+    [Test]
+    public async Task MobileThrallsChooseSwimmingIndividually()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Necromancer();
+            Features.Apply(owner, Server.ProtoMan.Index<CFFeatPrototype>("CFMobileThralls").Grants, "feat");
+            Raise(owner, 1);
+            var swimmer = FirstThrall(owner);
+            var system = SEntMan.System<CFThrallServerSystem>();
+            Assert.That(system.ChooseSwimming(Necromancer(), swimmer), Is.False);
+            Assert.That(system.ChooseSwimming(owner, swimmer));
+            Assert.That(system.ChooseSwimming(owner, swimmer), Is.False);
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(swimmer).ClimbSpeedUntil, Is.EqualTo(TimeSpan.Zero));
+            Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(swimmer).ActiveSwimFeet,
+                Is.EqualTo(SEntMan.GetComponent<CFCombatantComponent>(swimmer).SpeedFeet));
+        });
+    }
 
     [Test]
     public async Task CreateThrallMakesThemAndAPuppeteerMakesMore()
