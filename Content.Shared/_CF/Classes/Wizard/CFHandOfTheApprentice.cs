@@ -56,7 +56,7 @@ public sealed partial class CFHurledWeaponEffect : CFEffect
         }
 
         var system = entities.System<CFEffectSystem>();
-        var multiplier = CFEffectSystem.DamageMultiplier(args);
+        var multiplier = system.DamageMultiplier(args);
         if (multiplier <= 0f)
         {
             system.ShowMiss(target, stats.DamageType);

@@ -97,7 +97,7 @@ public sealed partial class CFDamageEffect : CFEffect
                 return;
         }
 
-        var multiplier = ScaleByDegree ? CFEffectSystem.DamageMultiplier(args) : 1f;
+        var multiplier = ScaleByDegree ? system.DamageMultiplier(args) : 1f;
         if (multiplier <= 0f)
         {
             system.ShowMiss(target, damageType);

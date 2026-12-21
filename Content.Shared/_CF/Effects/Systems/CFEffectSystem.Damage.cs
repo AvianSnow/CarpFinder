@@ -83,7 +83,7 @@ public sealed partial class CFEffectSystem
     /// Attacks: miss none, hit full, critical hit double. Basic saves: none, half, full, double.
     /// No check, or a save that is not basic: full.
     /// </summary>
-    public static float DamageMultiplier(CFEffectArgs args)
+    public float DamageMultiplier(CFEffectArgs args)
     {
         switch (args.Defense)
         {
@@ -92,6 +92,8 @@ public sealed partial class CFEffectSystem
             case CFDefenseType.ArmorClass:
                 return args.Degree switch
                 {
+                    // Critical immunity changes damage, not the outcome that chooses the other effects.
+                    CFDegree.CriticalSuccess when args.Target is { } target && _conditions.ImmuneToCriticalHits(target) => 1f,
                     CFDegree.CriticalSuccess => 2f,
                     CFDegree.Success => 1f,
                     _ => 0f,
@@ -120,7 +122,7 @@ public sealed partial class CFEffectSystem
         if (!_bridge.TryEnsureCombatTarget(target, out var combat, out var hardness, out var isObject))
             return;
 
-        amount = _bonuses.ModifyDamage(target, damageType, amount);
+        amount = _bonuses.ModifyDamage(target, damageType, amount, magical);
         if (isObject && hardness > 0)
             amount = Math.Max(0, amount - hardness);
 

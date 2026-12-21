@@ -80,7 +80,7 @@ public sealed partial class CFVitalEnergyEffect : CFEffect
 
         // Mastery of Life and Death: the energy that hurts this one, when the spell's own would not.
         var energy = CFVitalEnergies.Harms(entities, target, Energy) ? Energy : CFVitalEnergies.Other(Energy);
-        var multiplier = CFEffectSystem.DamageMultiplier(args);
+        var multiplier = system.DamageMultiplier(args);
         if (multiplier <= 0f)
         {
             system.ShowMiss(target, energy.ToString());

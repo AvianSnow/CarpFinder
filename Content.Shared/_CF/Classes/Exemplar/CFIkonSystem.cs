@@ -548,7 +548,7 @@ public sealed partial class CFIkonSystem : EntitySystem
 
         HeldStats(args.User, out var stats);
         var bonus = CFMelee.DamageBonus(abilities, stats, combat, false);
-        var damage = (int) (CFMelee.RollStrikeDamage(_random, stats, bonus, false, 0) * CFEffectSystem.DamageMultiplier(args));
+        var damage = (int) (CFMelee.RollStrikeDamage(_random, stats, bonus, false, 0) * _effects.DamageMultiplier(args));
         var type = CompOrNull<CFExemplarComponent>(args.User)?.SparkType ?? "Spirit";
         _effects.DealDamage(args.User, target, damage, type, false);
     }

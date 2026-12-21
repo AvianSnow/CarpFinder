@@ -598,10 +598,6 @@ public sealed partial class CFEffectSystem : EntitySystem
         {
             args.Degree = RollAttack(user, target, check, stats.AttackBonus + taunted);
 
-            // Immune to critical hits: the damage of a hit, and here the hit's effects too.
-            if (args.Degree == CFDegree.CriticalSuccess && _conditions.ImmuneToCriticalHits(target))
-                args.Degree = CFDegree.Success;
-
             landed = args.Degree.IsSuccess();
             _auras.NoteAttacked(target, user);
         }

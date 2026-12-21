@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Critical immunity for attacks, 21 December 2026
+
+A critical attack on an immune creature deals ordinary damage and keeps its other critical effects. A critical failure on a basic save still doubles the damage. Magical damage now uses the correct resistance exceptions. The Tools build and 70 tests passed. A local player stayed in Sky Castle for 184 seconds with no logged errors.
+
 ## Exploit Vulnerability and Esoteric Warden, 21 December 2026
 
 Hold an implement and point at a visible foe once per round for an Esoteric Lore check. The stronger weakness applies once per Strike. Mortal weakness extends to the same creature prototype. Esoteric Warden protects against the next attack and save from that foe once per day. The Tools build and 99 tests passed. A local player stayed in Sky Castle for 184 seconds with no errors in either log.
