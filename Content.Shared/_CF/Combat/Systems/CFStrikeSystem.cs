@@ -1040,9 +1040,11 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 var doubled = criticalHit && !_conditions.ImmuneToCriticalHits(target);
                 var specialization = _weapons.SpecializationDamage(attackerCombat, style, weapon);
                 damage = CFMelee.RollStrikeDamage(_random, rolled, damageMod + specialization.Weapon, doubled, extra);
+                var magical = rolled.Potency > 0 || rolled.Striking > 0
+                    || rolled.Traits.Unarmed && CompOrNull<Content.Shared.CF.Companions.CFCompanionComponent>(user)?.Advanced == true;
                 damage = rolled.Traits.Concussive
-                    ? Math.Max(_bonuses.ModifyDamage(target, "Piercing", damage), _bonuses.ModifyDamage(target, "Bludgeoning", damage))
-                    : _bonuses.ModifyDamage(target, rolled.DamageType, damage);
+                    ? Math.Max(_bonuses.ModifyDamage(target, "Piercing", damage, magical), _bonuses.ModifyDamage(target, "Bludgeoning", damage, magical))
+                    : _bonuses.ModifyDamage(target, rolled.DamageType, damage, magical);
                 damage = ApplyShieldBlock(target, user, damage, rolled.DamageType, criticalHit && !isObject);
                 if (criticalHit && !isObject)
                     damage = _reactions.AnswerCriticalHit(target, user, damage, rolled.DamageType);

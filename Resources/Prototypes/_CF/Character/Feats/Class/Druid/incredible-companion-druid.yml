@@ -1,0 +1,13 @@
+# Player Core, Druid 8.
+- type: cfFeat
+  id: CFIncredibleCompanionDruid
+  name: cf-feat-incredible-companion-druid
+  description: cf-feat-incredible-companion-druid-desc
+  class: Druid
+  level: 8
+  traits: [ Druid ]
+  requiresFeats:
+    - CFMatureAnimalCompanionDruid
+  choices:
+    - kind: Named
+      options: [ CompanionNimble, CompanionSavage ]

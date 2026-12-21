@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Nimble and savage companions, 21 December 2026
+
+Druids can choose Incredible Companion at 8. Rangers, Champions and Commanders have their corresponding upgrades at 10. Nimble improves Dexterity and Acrobatics. Savage improves Strength and Athletics and grows the animal again up to Large. Both increase unarmed damage and bypass resistances marked ExceptMagical. The pet sheet and spawned animal share the same progression. Individual advanced maneuvers remain on the roadmap. The full Tools build, 117 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Commander's banner and Battle-Tested Companion, 21 December 2026
 
 Holding a banner and right-clicking a companion lets the Commander attach it. Squad range and the fear aura follow the bearer, and the client draws the aura there. Battle-Tested Companion matures the animal and adds 10 feet to its banner range. Barding and banner controls share one menu handler. The full Tools build, 62 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

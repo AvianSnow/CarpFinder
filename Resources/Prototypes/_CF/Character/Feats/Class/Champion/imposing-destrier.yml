@@ -1,0 +1,13 @@
+# Player Core 2, Champion 10.
+- type: cfFeat
+  id: CFImposingDestrier
+  name: cf-feat-imposing-destrier
+  description: cf-feat-imposing-destrier-desc
+  class: Champion
+  level: 10
+  traits: [ Champion ]
+  requiresFeats:
+    - CFLoyalWarhorse
+  choices:
+    - kind: Named
+      options: [ CompanionNimble, CompanionSavage ]

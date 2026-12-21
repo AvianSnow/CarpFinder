@@ -35,6 +35,20 @@ public sealed class CFCompanionLevelTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
   - type: CFExperience
+
+- type: entity
+  parent: CFCompanionLevelHero
+  id: CFCompanionLevelArmoredFoe
+  components:
+  - type: CFCombatant
+    armorClass: -100
+    maxHp: 500
+    currentHp: 500
+  - type: CFResistances
+    entries:
+    - damageType: Piercing
+      amount: 999
+      exceptMagical: true
 ";
 
     private CFDevMap _map = default!;
@@ -52,6 +66,74 @@ public sealed class CFCompanionLevelTest : GameTest
     private void GainLevels(EntityUid hero, int levels)
     {
         SEntMan.System<CFExperienceSystem>().AddXpAndLevelUp(hero, levels * CFExperienceComponent.XpPerLevel);
+    }
+
+    [TestCase("Druid", 4, 8, "CFAnimalCompanion", "CFMatureAnimalCompanionDruid", "CFIncredibleCompanionDruid")]
+    [TestCase("Ranger", 6, 10, "CFAnimalCompanionRanger", "CFMatureAnimalCompanionRanger", "CFIncredibleCompanionRanger")]
+    [TestCase("Champion", 6, 10, "CFFaithfulSteed", "CFLoyalWarhorse", "CFImposingDestrier")]
+    [TestCase("Commander", 6, 10, "CFCommandersCompanion", "CFBattleTestedCompanion", "CFBattleHardenedCompanion")]
+    public async Task AdvancedCompanionsRequireTheMatureFeatAndAChoice(string cls, int mature, int at, string young, string upgrade, string id)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var pet = Server.ProtoMan.Index<CFPetPrototype>("CFPetHorse");
+            var feat = Server.ProtoMan.Index<CFFeatPrototype>(id);
+            var build = new CFCharacterBuildData { Class = cls, ClassFeat = young, PetId = pet.ID, Level = at };
+            if (cls == "Druid")
+                build.ClassChoices.Add("OrderAnimal");
+            Assert.That(CFSkills.Qualifies(Server.ProtoMan, build, "Human", feat, at), Is.False);
+            CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, mature, upgrade);
+            Assert.That(CFSkills.Qualifies(Server.ProtoMan, build, "Human", feat, at));
+            CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, at, id);
+            Assert.That(CFCompanionGrowth.For(pet, build).Advanced, Is.False);
+            var choice = CFOptionChoices.Slots(Server.ProtoMan, build, "Human", at).Single(slot => slot.Source == id);
+            var allowed = CFOptionChoices.Allowed(Server.ProtoMan, choice.Choice, build, "Human", id);
+            Assert.That(allowed, Is.EquivalentTo(new[] { "pick:CompanionNimble", "pick:CompanionSavage" }));
+            build.OptionPicks.Add(new CFOptionPick { Source = id, Value = "pick:CompanionSavage" });
+            Assert.That(CFCompanionGrowth.For(pet, build).Savage);
+            build.Level = at - 1;
+            Assert.That(CFCompanionGrowth.For(pet, build).Advanced, Is.False);
+        });
+    }
+
+    [TestCase("Nimble", CFSize.Medium, 4, 6, 6)]
+    [TestCase("Savage", CFSize.Large, 5, 5, 8)]
+    public async Task AdvancedWolfGainsMagicalAttacksAndItsChosenStats(string path, CFSize size, int str, int dex, int damage)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var master = SpawnHere("CFCompanionLevelHero");
+            var wolf = SpawnHere("CFCompanionWolf");
+            var foe = SEntMan.SpawnAttachedTo("CFCompanionLevelArmoredFoe", _map.Local(1, 0));
+            var animal = Server.ProtoMan.Index<CFPetPrototype>("CFPetWolf");
+            var build = new CFCharacterBuildData { Class = "Ranger", ClassFeat = "CFAnimalCompanionRanger", Level = 10, PetId = animal.ID };
+            CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, 6, "CFMatureAnimalCompanionRanger");
+            CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, 10, "CFIncredibleCompanionRanger");
+            var companions = SEntMan.System<CFCompanionSystem>();
+            companions.Bind(master, wolf);
+            SEntMan.GetComponent<CFCompanionComponent>(wolf).PetId = animal.ID;
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(wolf);
+            var target = SEntMan.GetComponent<CFCombatantComponent>(foe);
+            var strikes = SEntMan.System<CFStrikeSystem>();
+            companions.ApplyAnimalStats(wolf, combat, CFPetMath.Present(animal, build, null), build);
+            strikes.PerformStrike(wolf, foe, strikes.UnarmedStats(wolf), wolf, melee: true);
+            Assert.That(target.CurrentHp, Is.EqualTo(500));
+
+            build.OptionPicks.Add(new CFOptionPick { Source = "CFIncredibleCompanionRanger", Value = "pick:Companion" + path });
+            var block = CFPetMath.Present(animal, build, null);
+            companions.ApplyAnimalStats(wolf, combat, block, build);
+            var abilities = SEntMan.GetComponent<CFAbilityScoreComponent>(wolf);
+            Assert.That(abilities.GetModifier(CFAbility.Strength), Is.EqualTo(str));
+            Assert.That(abilities.GetModifier(CFAbility.Dexterity), Is.EqualTo(dex));
+            Assert.That(combat.Size, Is.EqualTo(size));
+            Assert.That(combat.PrintedDamage, Is.EqualTo(damage));
+            Assert.That(combat.PrintedSkills["Athletics"], Is.EqualTo(10 + str + (path == "Savage" ? 4 : 2)));
+            Assert.That(combat.PrintedSkills["Acrobatics"], Is.EqualTo(10 + dex + (path == "Nimble" ? 4 : 2)));
+            Assert.That(block.Strikes.Single().Damage, Does.StartWith($"2d8+{damage}"));
+            strikes.PerformStrike(wolf, foe, strikes.UnarmedStats(wolf), wolf, melee: true);
+            Assert.That(target.CurrentHp, Is.LessThan(500));
+        });
     }
 
     [Test]

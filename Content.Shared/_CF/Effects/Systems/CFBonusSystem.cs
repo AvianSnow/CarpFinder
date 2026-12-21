@@ -504,7 +504,7 @@ public sealed partial class CFBonusSystem : EntitySystem
     /// Applies the highest weakness and the highest resistance that match the damage type.
     /// Resistance cannot take damage below 0.
     /// </summary>
-    public int ModifyDamage(EntityUid target, string damageType, int damage)
+    public int ModifyDamage(EntityUid target, string damageType, int damage, bool magical = false)
     {
         if (damage <= 0)
             return damage;
@@ -516,6 +516,9 @@ public sealed partial class CFBonusSystem : EntitySystem
         {
             foreach (var entry in comp.Entries)
             {
+                if (magical && entry.ExceptMagical && !entry.Weakness)
+                    continue;
+
                 if (entry.All)
                 {
                     var excepted = false;

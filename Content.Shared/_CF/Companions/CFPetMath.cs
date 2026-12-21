@@ -96,14 +96,12 @@ public static class CFPetMath
         var barding = includeBarding && pet.Kind == CFPetKind.Companion ? BardingOf(build.PetBarding) : BardingOf("");
 
         // Mature animals and advanced constructs share the same increases to abilities, saves and dice.
-        var mature = IsMature(pet, build);
-        var advanced = mature || IsAdvancedConstruct(pet, build);
-        var step = advanced ? 1 : 0;
-        var saveRank = advanced ? Expert : Trained;
-        var strength = pet.Strength + step;
-        var dexterity = pet.Dexterity + step;
-        var constitution = pet.Constitution + step;
-        var wisdom = pet.Wisdom + step;
+        var growth = CFCompanionGrowth.For(pet, build);
+        var saveRank = growth.Mature ? Expert : Trained;
+        var strength = pet.Strength + growth.Strength;
+        var dexterity = pet.Dexterity + growth.Dexterity;
+        var constitution = pet.Constitution + growth.Constitution;
+        var wisdom = pet.Wisdom + growth.Wisdom;
 
         var armor = 10 + level + dexterity + Trained + BardingAdjustment(dexterity, barding);
         var fort = level + constitution + saveRank;
@@ -142,9 +140,12 @@ public static class CFPetMath
                 tags.Add(label);
             }
 
-            var damageBonus = strength;
+            if (growth.Advanced)
+                tags.Add("Magical");
+
+            var damageBonus = strength + growth.ExtraDamage;
             var bonus = damageBonus > 0 ? "+" + damageBonus : damageBonus < 0 ? damageBonus.ToString() : "";
-            var dice = advanced ? Math.Max(2, attack.Dice) : attack.Dice;
+            var dice = growth.Mature ? Math.Max(2, attack.Dice) : attack.Dice;
             strikes.Add(new CFPetStrike(
                 attack.Name,
                 level + ability + Trained,
@@ -155,19 +156,19 @@ public static class CFPetMath
         var skills = new List<CFPetSkillLine>();
         if (pet.Kind is CFPetKind.Companion or CFPetKind.Construct)
         {
-            AddTrainedSkill(skills, pet, level, "Acrobatics", CFAbility.Dexterity, step);
-            AddTrainedSkill(skills, pet, level, "Athletics", CFAbility.Strength, step);
+            AddTrainedSkill(skills, pet, level, "Acrobatics", CFAbility.Dexterity, growth);
+            AddTrainedSkill(skills, pet, level, "Athletics", CFAbility.Strength, growth);
         }
 
-        if (advanced)
+        if (growth.Mature)
         {
-            AddTrainedSkill(skills, pet, level, "Intimidation", CFAbility.Charisma, step);
-            AddTrainedSkill(skills, pet, level, "Stealth", CFAbility.Dexterity, step);
-            AddTrainedSkill(skills, pet, level, "Survival", CFAbility.Wisdom, step);
+            AddTrainedSkill(skills, pet, level, "Intimidation", CFAbility.Charisma, growth);
+            AddTrainedSkill(skills, pet, level, "Stealth", CFAbility.Dexterity, growth);
+            AddTrainedSkill(skills, pet, level, "Survival", CFAbility.Wisdom, growth);
         }
 
         foreach (var skill in pet.Skills)
-            AddTrainedSkill(skills, pet, level, skill.Name, skill.Ability, step);
+            AddTrainedSkill(skills, pet, level, skill.Name, skill.Ability, growth);
 
         var speed = new List<string>();
         foreach (var entry in pet.Speeds)
@@ -194,7 +195,7 @@ public static class CFPetMath
             BodySize(pet, build) + (pet.Mount ? " (mount)" : ""),
             pet.Senses.Count == 0 ? "—" : string.Join(", ", pet.Senses),
             pet.Support,
-            CompanionAdvanced(pet),
+            growth.Advanced ? pet.Advanced : CompanionAdvanced(pet),
             skills);
     }
 
@@ -231,7 +232,13 @@ public static class CFPetMath
     public static CFSize BodySize(CFPetPrototype pet, CFCharacterBuildData build)
     {
         var size = pet.BodySize;
-        return IsMature(pet, build) && size < CFSize.Large ? size + 1 : size;
+        if (pet.Kind != CFPetKind.Companion)
+            return size;
+
+        var growth = CFCompanionGrowth.For(pet, build);
+        if (growth.Mature && size < CFSize.Large)
+            size++;
+        return growth.Savage && size < CFSize.Large ? size + 1 : size;
     }
 
     public const string AdvancedConstructFeat = "CFAdvancedConstructCompanion";
@@ -267,7 +274,7 @@ public static class CFPetMath
         int level,
         string name,
         CFAbility ability,
-        int step = 0)
+        CFCompanionGrowth growth)
     {
         foreach (var existing in skills)
         {
@@ -277,14 +284,15 @@ public static class CFPetMath
 
         var mod = ability switch
         {
-            CFAbility.Strength => pet.Strength + step,
-            CFAbility.Dexterity => pet.Dexterity + step,
-            CFAbility.Constitution => pet.Constitution + step,
+            CFAbility.Strength => pet.Strength + growth.Strength,
+            CFAbility.Dexterity => pet.Dexterity + growth.Dexterity,
+            CFAbility.Constitution => pet.Constitution + growth.Constitution,
             CFAbility.Intelligence => pet.Intelligence,
-            CFAbility.Wisdom => pet.Wisdom + step,
+            CFAbility.Wisdom => pet.Wisdom + growth.Wisdom,
             _ => pet.Charisma,
         };
-        var expert = step > 0 && pet.Kind == CFPetKind.Companion && name is "Intimidation" or "Stealth" or "Survival"
+        var expert = growth.Nimble && name == "Acrobatics" || growth.Savage && name == "Athletics"
+            || growth.Mature && pet.Kind == CFPetKind.Companion && name is "Intimidation" or "Stealth" or "Survival"
             && pet.Skills.Exists(skill => skill.Name == name);
         skills.Add(new CFPetSkillLine(name, level + mod + (expert ? Expert : Trained)));
     }

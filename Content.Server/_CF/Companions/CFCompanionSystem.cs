@@ -404,18 +404,19 @@ public sealed partial class CFCompanionSystem : EntitySystem
 
         var size = CFPetMath.BodySize(pet, build);
         EntityManager.System<CFSizeSystem>().SetSize(uid, combat, size, scaleSprite: true);
-        var step = CFPetMath.IsMature(pet, build) ? 1 : 0;
+        var growth = CFCompanionGrowth.For(pet, build);
         if (TryComp(uid, out CFCompanionComponent? companion))
         {
-            companion.Loyal = step > 0 && build.Class?.Id == "Champion";
+            companion.Loyal = growth.Mature && build.Class?.Id == "Champion";
+            companion.Advanced = growth.Advanced;
             Dirty(uid, companion);
         }
 
         var abilities = EnsureComp<CFAbilityScoreComponent>(uid);
-        abilities.AbilityModifiers[CFAbility.Strength] = pet.Strength + step;
-        abilities.AbilityModifiers[CFAbility.Dexterity] = pet.Dexterity + step;
-        abilities.AbilityModifiers[CFAbility.Constitution] = pet.Constitution + step;
-        abilities.AbilityModifiers[CFAbility.Wisdom] = pet.Wisdom + step;
+        abilities.AbilityModifiers[CFAbility.Strength] = pet.Strength + growth.Strength;
+        abilities.AbilityModifiers[CFAbility.Dexterity] = pet.Dexterity + growth.Dexterity;
+        abilities.AbilityModifiers[CFAbility.Constitution] = pet.Constitution + growth.Constitution;
+        abilities.AbilityModifiers[CFAbility.Wisdom] = pet.Wisdom + growth.Wisdom;
         Dirty(uid, abilities);
 
         combat.PrintedFortitude = block.Fortitude;
@@ -430,7 +431,8 @@ public sealed partial class CFCompanionSystem : EntitySystem
         if (pet.Attacks.Count > 0 && TryComp(uid, out CFCombatOptionsComponent? options))
         {
             combat.PrintedAttack = block.Strikes[0].Attack;
-            options.NaturalDice = Math.Max(1 + step, pet.Attacks[0].Dice);
+            combat.PrintedDamage = growth.Advanced ? pet.Strength + growth.Strength + growth.ExtraDamage : null;
+            options.NaturalDice = Math.Max(growth.Mature ? 2 : 1, pet.Attacks[0].Dice);
             Dirty(uid, options);
         }
 

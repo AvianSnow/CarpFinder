@@ -27,6 +27,10 @@ public sealed partial class CFActiveResistance
     [DataField]
     public bool All;
 
+    /// <summary>Magical attacks bypass this resistance.</summary>
+    [DataField]
+    public bool ExceptMagical;
+
     [DataField]
     public List<ProtoId<CFDamageTypePrototype>> Except = new();
 
