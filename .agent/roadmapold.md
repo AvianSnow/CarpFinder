@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Reach by body size, 21 December 2026
+
+Tiny creatures move into contact for ordinary attacks. Reach weapons still extend that distance. Large bodies count at both ends of a reach check. Flanking, mouse aim, maneuvers and NPC pursuit use the new distances. After fixing the test footprint and an exact-distance boundary, 136 tests passed and the one skipped NPC flanking case passed separately. The Tools build and 184 seconds of gameplay on Sky Castle passed with clear client and server logs.
+
 ## Powerful Shove, 21 December 2026
 
 Aggressive Block and the extra effects of Brutish Shove now check size. Powerful Shove extends their limit by two sizes and adds Strength damage once if a Shove or a qualifying critical effect drives a creature into a fixed obstacle. Aggressive Block still selects the push automatically. The Tools build, 90 tests and 184 seconds in a local Sky Castle round passed with clear client and server logs.

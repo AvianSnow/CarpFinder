@@ -1785,6 +1785,6 @@ public sealed partial class CFConditionSystem : EntitySystem
 
     private bool InMelee(EntityUid from, EntityUid to)
     {
-        return CFFlanking.InReach(_transform.GetWorldPosition(from), _transform.GetWorldPosition(to), CFFlanking.DefaultReachFeet);
+        return EntityManager.System<CFSizeSystem>().InReach(from, to);
     }
 }

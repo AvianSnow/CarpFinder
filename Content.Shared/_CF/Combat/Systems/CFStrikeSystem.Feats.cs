@@ -194,7 +194,7 @@ public sealed partial class CFStrikeSystem
         if (_hands.CountFreeHands(user) < neededHands)
             return;
 
-        if (CFFlanking.InReach(_transform.GetWorldPosition(user), _transform.GetWorldPosition(target), CFFlanking.DefaultReachFeet))
+        if (EntityManager.System<CFSizeSystem>().InReach(user, target))
             _conditions.SetOffGuardAll(target, SnaggingOffGuardSeconds);
     }
 }

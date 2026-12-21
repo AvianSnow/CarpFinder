@@ -1,4 +1,6 @@
+using Content.Shared.Actions.Components;
 using Content.Shared.Actions.Events;
+using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
@@ -21,6 +23,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private CFStrikeSystem _strikes = default!;
+    [Dependency] private CFSizeSystem _sizes = default!;
     [Dependency] private CFWeaponSystem _weapons = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
@@ -50,7 +53,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnAttempt(Entity<CFStrikeActionComponent> ent, ref ActionAttemptEvent args)
     {
-        if (args.Target is { } target && WhyNot(args.User, target, ent.Comp) is { } reason)
+        if (args.Target is { } target && WhyNot(args.User, target, ent) is { } reason)
         {
             args.Cancelled = true;
             args.Reason = Loc.GetString(reason);
@@ -64,7 +67,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             return;
 
         // Not handled means the action costs nothing, which is right for one that could not be used.
-        if (WhyNot(args.Performer, args.Target, ent.Comp) is { } reason)
+        if (WhyNot(args.Performer, args.Target, ent) is { } reason)
         {
             if (_net.IsServer)
                 _popup.PopupEntity(Loc.GetString(reason), args.Performer, args.Performer);
@@ -78,8 +81,17 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
     }
 
     /// <summary>The message for why this cannot be used on that target, or null if it can.</summary>
-    private string? WhyNot(EntityUid user, EntityUid target, CFStrikeActionComponent action)
+    private string? WhyNot(EntityUid user, EntityUid target, Entity<CFStrikeActionComponent> ent)
     {
+        var action = ent.Comp;
+        if (!action.Ranged && !action.DrawsWeapon && _sizes.Size(user) == CFSize.Tiny
+            && CompOrNull<TargetActionComponent>(ent)?.Range <= 1.5f)
+        {
+            var reach = _hands.TryGetActiveItem(user, out var item) ? _weapons.ReachFeet(item.Value) : CFFlanking.DefaultReachFeet;
+            if (!_sizes.InReach(user, target, reach))
+                return "cf-act-cannot";
+        }
+
         if (action.FocusPoints > 0
             && (!TryComp(user, out Content.Shared.CF.Spells.CFFocusPoolComponent? focus)
                 || Content.Shared.CF.Spells.CFFocusSystem.Remaining(focus) < action.FocusPoints))
@@ -458,7 +470,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
                 if (!_interaction.InRangeUnobstructed(user, uid, distance + 1f))
                     continue;
             }
-            else if (distance > CFFlanking.ReachInUnits(reachFeet) + 0.5f)
+            else if (distance > _sizes.ReachTo(user, uid, reachFeet) + (_sizes.Size(user) == CFSize.Tiny ? 0f : 0.5f))
             {
                 // Impaling Finisher reaches the creature behind the one in reach.
                 if (action.Second != CFSecondStrike.BehindTarget)

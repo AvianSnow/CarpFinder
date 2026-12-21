@@ -30,6 +30,7 @@ namespace Content.Shared.CF.Combat;
 /// </summary>
 public sealed partial class CFFlankingSystem : EntitySystem
 {
+    [Dependency] private CFSizeSystem _sizes = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private CFReactionSystem _reactions = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -263,7 +264,7 @@ public sealed partial class CFFlankingSystem : EntitySystem
             if (uid == attacker || uid == target || !AreAllies(attacker, uid) || !IsHostileTo(uid, target) || !CanAct(uid))
                 continue;
 
-            if (CFFlanking.InReach(_transform.GetWorldPosition(uid), at.Position, GetMeleeReachFeet(uid)))
+            if (_sizes.InReach(uid, target, GetMeleeReachFeet(uid)))
                 count++;
         }
 
@@ -279,13 +280,19 @@ public sealed partial class CFFlankingSystem : EntitySystem
         return TryComp(target, out CFOffGuardComponent? comp) && comp.FlankedBy.Contains(attacker);
     }
 
+    public void RefreshReach(EntityUid uid)
+    {
+        EnsureSensor(uid);
+        MarkDirty(uid);
+    }
+
     private void EnsureSensor(EntityUid uid)
     {
         if (!_net.IsServer || TerminatingOrDeleted(uid) || !HasComp<FixturesComponent>(uid))
             return;
 
         var reach = GetMeleeReachFeet(uid);
-        var radius = MathF.Min(CFFlanking.SearchRange, CFFlanking.ReachInUnits(reach));
+        var radius = MathF.Min(CFFlanking.SearchRange, _sizes.SensorRadius(uid, reach));
         if (radius <= 0f)
         {
             if (HasComp<CFFlankSensorComponent>(uid))
@@ -295,7 +302,7 @@ public sealed partial class CFFlankingSystem : EntitySystem
 
         var sensor = EnsureComp<CFFlankSensorComponent>(uid);
         var existing = _fixtures.GetFixtureOrNull(uid, CFFlankSensorComponent.FixtureId);
-        if (sensor.ReachFeet == reach && existing != null)
+        if (sensor.ReachFeet == reach && existing != null && MathF.Abs(existing.Shape.Radius - radius) < 0.001f)
             return;
 
         if (existing != null)

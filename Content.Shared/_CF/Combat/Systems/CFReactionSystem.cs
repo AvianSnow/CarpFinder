@@ -961,7 +961,7 @@ public sealed partial class CFReactionSystem : EntitySystem
             });
         }
 
-        if (reaction.Strikes && CFFlanking.InReach(_transform.GetWorldPosition(owner), _transform.GetWorldPosition(attacker), CFFlanking.DefaultReachFeet))
+        if (reaction.Strikes && EntityManager.System<CFSizeSystem>().InReach(owner, attacker))
             _strikes.ReactionStrike(owner, attacker);
 
         return amount;
@@ -974,7 +974,7 @@ public sealed partial class CFReactionSystem : EntitySystem
             || !_mobState.IsAlive(target)
             || !_mobState.IsAlive(attacker)
             || !_factions.CanHarm(target, attacker)
-            || !CFFlanking.InReach(_transform.GetWorldPosition(target), _transform.GetWorldPosition(attacker), CFFlanking.DefaultReachFeet))
+            || !EntityManager.System<CFSizeSystem>().InReach(target, attacker))
         {
             return;
         }

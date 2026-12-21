@@ -6,6 +6,7 @@ using Content.Server.CF.GOAP.Tactics;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Factions;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
@@ -25,7 +26,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
 {
     private const float SightTiles = 12f;
 
-    private const float ReachTiles = 1.25f;
+    [Dependency] private CFSizeSystem _sizes = default!;
 
     /// <summary>How close someone has to come before a creature sent against something turns to fight them.</summary>
     private const float SiegeEngageTiles = 2.5f;
@@ -102,8 +103,9 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     /// </summary>
     public bool InReach(EntityUid uid, EntityUid target, Vector2 here)
     {
-        return (_transform.GetMapCoordinates(target).Position - here).Length() <= ReachTiles
-               && _interaction.InRangeUnobstructed(uid, target, ReachTiles);
+        var reach = _sizes.ReachTo(uid, target);
+        return (_transform.GetMapCoordinates(target).Position - here).LengthSquared() <= reach * reach
+               && _interaction.InRangeUnobstructed(uid, target, reach);
     }
 
     /// <summary>Makes this the creature it is after, and starts a new search from where it is now.</summary>

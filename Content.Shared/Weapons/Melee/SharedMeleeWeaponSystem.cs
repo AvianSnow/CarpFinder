@@ -506,6 +506,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         return true;
     }
 
+    // CarpFinder: apply size per wielder, leaving a shared or dropped weapon's own range intact.
+    protected float SwingRange(EntityUid user, float range)
+        => EntityManager.System<Content.Shared.CF.Combat.CFSizeSystem>().SwingRange(user, range);
+
     protected abstract bool InRange(EntityUid user, EntityUid target, float range, ICommonSession? session);
 
     protected virtual void DoLightAttack(EntityUid user, LightAttackEvent ev, EntityUid meleeUid, MeleeWeaponComponent component, ICommonSession? session)
@@ -520,7 +524,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             !HasComp<DamageableComponent>(target) ||
             !TryComp(target, out TransformComponent? targetXform) ||
             // Not in LOS.
-            !InRange(user, target.Value, component.Range, session))
+            !InRange(user, target.Value, SwingRange(user, component.Range), session)) // CarpFinder
         {
             // Leave IsHit set to true, because the only time it's set to false
             // is when a melee weapon is examined. Misses are inferred from an
@@ -667,7 +671,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                                         userPos,
                                         direction.ToWorldAngle(),
                                         component.Angle,
-                                        component.Range,
+                                        SwingRange(user, component.Range), // CarpFinder
                                         userXform.MapID,
                                         user,
                                         session));
@@ -907,7 +911,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
         }
 
-        if (!InRange(user, target.Value, component.Range, session))
+        if (!InRange(user, target.Value, SwingRange(user, component.Range), session)) // CarpFinder
         {
             return false;
         }

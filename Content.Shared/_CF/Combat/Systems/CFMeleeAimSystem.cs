@@ -35,6 +35,7 @@ public sealed partial class CFMeleeAimSystem : EntitySystem
     public bool TryPick(EntityUid user, EntityUid? clicked, MapCoordinates aim, float range, out EntityUid target)
     {
         target = default;
+        range = EntityManager.System<CFSizeSystem>().SwingRange(user, range);
         if (clicked is { } direct && IsFoe(user, direct) && _interaction.InRangeUnobstructed(user, direct, range))
             return false;
 

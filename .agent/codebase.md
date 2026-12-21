@@ -99,6 +99,8 @@ There are no turns. `CFActionPoolComponent` stands in for them.
 
 Use `CFSizeSystem.SetSize` when a build or an ability changes combat size after spawn. It updates the stock hard circle on `fix1` from its saved radius. `CFBodySizeComponent` controls the sprite independently, so character height and width sliders cannot change collisions. Set `scaleSprite` only for bodies using a default sprite scale.
 
+Use `CFSizeSystem.InReach` for center distances. The stock `SharedMeleeWeaponSystem` and client `MeleeWeaponSystem` call `SwingRange` for per-wielder attack validation and arc selection. These checks use the edges of fixtures, so larger bodies already count. Never change the range on an item to reflect the wielder's size.
+
 ## A Strike
 
 `CFStrikeSystem` takes over stock melee and projectile hits.

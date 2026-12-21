@@ -186,6 +186,6 @@ public sealed partial class CFManeuverSystem
 
     private bool InReach(EntityUid user, EntityUid target, int feet)
     {
-        return CFFlanking.InReach(_transform.GetWorldPosition(user), _transform.GetWorldPosition(target), feet);
+        return _sizes.InReach(user, target, feet);
     }
 }

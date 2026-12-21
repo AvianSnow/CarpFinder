@@ -132,6 +132,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
     /// <summary>Pays one action and resolves the right-click maneuver. Returns what was attempted.</summary>
     public CFManeuver TryManeuver(EntityUid user, EntityUid target)
     {
+        var reach = _hands.TryGetActiveItem(user, out var item) ? _weapons.ReachFeet(item.Value) : CFFlanking.DefaultReachFeet;
         var maneuver = Decide(user, target);
         if (maneuver == CFManeuver.None)
         {
@@ -139,7 +140,9 @@ public sealed partial class CFManeuverSystem : EntitySystem
             return maneuver;
         }
 
-        if (!_sizes.CanManeuver(user, target) || !_actions.TrySpendActions(user, 1))
+        if (!_sizes.CanManeuver(user, target)
+            || _sizes.Size(user) == CFSize.Tiny && !_sizes.InReach(user, target, reach)
+            || !_actions.TrySpendActions(user, 1))
             return CFManeuver.None;
 
         if (maneuver == CFManeuver.Shove)
@@ -234,7 +237,9 @@ public sealed partial class CFManeuverSystem : EntitySystem
 
     public bool TryGrapple(EntityUid user, EntityUid target)
     {
-        if (!_sizes.CanManeuver(user, target) || !_actions.TrySpendActions(user, 1))
+        if (!_sizes.CanManeuver(user, target)
+            || _sizes.Size(user) == CFSize.Tiny && !_sizes.InReach(user, target)
+            || !_actions.TrySpendActions(user, 1))
             return false;
 
         var bonus = _activities.ManeuverBonus(user, t => t.Grapple);

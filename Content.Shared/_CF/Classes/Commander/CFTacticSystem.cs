@@ -581,7 +581,7 @@ public sealed partial class CFTacticSystem : EntitySystem
 
     private bool InReach(EntityUid member, EntityUid enemy)
     {
-        return CFFlanking.InReach(_transform.GetWorldPosition(member), _transform.GetWorldPosition(enemy), CFFlanking.DefaultReachFeet);
+        return EntityManager.System<CFSizeSystem>().InReach(member, enemy);
     }
 
     // Plant Banner

@@ -405,7 +405,7 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
                 continue;
 
             var there = _transform.GetWorldPosition(other);
-            if (!CFFlanking.InReach(there, here, CFFlanking.DefaultReachFeet))
+            if (!EntityManager.System<CFSizeSystem>().InReach(other, uid))
                 continue;
 
             var distance = (there - here).LengthSquared();

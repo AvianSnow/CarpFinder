@@ -109,6 +109,8 @@ public sealed class CFManeuverTest : GameTest
             actor.Size = CFSize.Tiny;
             Assert.That(Maneuvers.CanTrip(hero, foe), Is.False);
             target.Size = CFSize.Medium;
+            Assert.That(Maneuvers.CanTrip(hero, foe), Is.False, "A Tiny wrestler must share the target's space.");
+            actor.Size = CFSize.Small;
             Assert.That(Maneuvers.TryTrip(hero, foe));
             Assert.That(pool.Stamina, Is.EqualTo(2f));
         });

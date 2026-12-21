@@ -10,6 +10,7 @@ namespace Content.Shared.CF.Combat;
 /// <summary>Rules use the creature's size category, independent of cosmetic height and width.</summary>
 public sealed partial class CFSizeSystem : EntitySystem
 {
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private FixtureSystem _fixtures = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private INetManager _net = default!;
@@ -17,6 +18,73 @@ public sealed partial class CFSizeSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     public CFSize Size(EntityUid uid) => CompOrNull<CFCombatantComponent>(uid)?.Size ?? CFSize.Medium;
+
+    private const float BodyRadius = 0.35f;
+    private const float TouchAllowance = 0.125f;
+    private const float TinyReach = BodyRadius * 1.5f + TouchAllowance;
+    private const float DefaultSwing = 1.5f;
+
+    // A Tiny creature has to share its foe's space. Permit contact between two hard circles with
+    // a little tolerance for movement. A weapon with explicit reach still grants its extra 5 feet.
+    public float Reach(EntityUid user, int feet)
+    {
+        if (feet <= 0)
+            return 0f;
+
+        var reach = CFFlanking.ReachInUnits(feet);
+        return Size(user) switch
+        {
+            CFSize.Tiny => reach - CFMelee.MeleeRange + TinyReach,
+            CFSize.Large => reach + BodyRadius,
+            _ => reach,
+        };
+    }
+
+    public float SensorRadius(EntityUid user, int feet)
+    {
+        if (feet <= 0)
+            return 0f;
+
+        // A sensor touches the far body's edge before its center.
+        return Reach(user, feet) - (Size(user) == CFSize.Tiny ? BodyRadius : 0f);
+    }
+
+    /// <summary>For checks measured between centers. Stock interaction already measures from surface to surface.</summary>
+    public float ReachTo(EntityUid user, EntityUid target, int feet = CFFlanking.DefaultReachFeet)
+    {
+        if (feet <= 0)
+            return 0f;
+
+        return Reach(user, feet) + (Size(target) == CFSize.Large ? BodyRadius : 0f);
+    }
+
+    public bool InReach(EntityUid user, EntityUid target, int feet = CFFlanking.DefaultReachFeet)
+    {
+        if (feet <= 0)
+            return false;
+
+        var range = ReachTo(user, target, feet);
+        var from = _transform.GetMapCoordinates(user);
+        var to = _transform.GetMapCoordinates(target);
+        return from.MapId == to.MapId && (to.Position - from.Position).LengthSquared() <= range * range;
+    }
+
+    // The usual swing checks 1.5 tiles between surfaces, and cannot be set to zero (unlimited).
+    public float SwingRange(EntityUid user, float range)
+    {
+        return Size(user) == CFSize.Tiny ? TouchAllowance + Math.Max(0f, range - DefaultSwing) : range;
+    }
+
+    public float CenterRange(EntityUid user, EntityUid target, float ordinaryRange)
+    {
+        var reach = Size(user) switch
+        {
+            CFSize.Tiny => TinyReach + Math.Max(0f, ordinaryRange - DefaultSwing),
+            CFSize.Large => ordinaryRange + BodyRadius,
+            _ => ordinaryRange,
+        };
+        return reach + (Size(target) == CFSize.Large ? BodyRadius : 0f);
+    }
 
     [SubscribeLocalEvent]
     private void OnStartup(Entity<CFCombatantComponent> ent, ref ComponentStartup args)
@@ -35,6 +103,7 @@ public sealed partial class CFSizeSystem : EntitySystem
         {
             combat.Size = size;
             Dirty(uid, combat);
+            EntityManager.System<CFFlankingSystem>().RefreshReach(uid);
         }
 
         ApplySpace(uid, combat);

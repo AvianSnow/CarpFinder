@@ -409,7 +409,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             return;
 
         var origin = _transform.GetMapCoordinates(actor);
-        foreach (var uid in _lookup.GetEntitiesInRange(origin, CFMelee.MeleeRange))
+        foreach (var uid in _lookup.GetEntitiesInRange(origin, CFMelee.MeleeRange + 0.7f))
         {
             if (uid == actor || !TryComp(uid, out CFCombatOptionsComponent? opt) || !opt.ReactiveStrike)
                 continue;
@@ -417,7 +417,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             if (!_factions.CanHarm(uid, actor))
                 continue;
 
-            if (!CFFlanking.InReach(_transform.GetWorldPosition(uid), _transform.GetWorldPosition(actor), CFFlanking.DefaultReachFeet))
+            if (!EntityManager.System<CFSizeSystem>().InReach(uid, actor))
                 continue;
 
             if (!_conditions.TrySpendReaction(uid, CFReactions.Strike))
@@ -1193,13 +1193,12 @@ public sealed partial class CFStrikeSystem : EntitySystem
     /// <summary>A random living creature in reach of a confused attacker, the one it meant included.</summary>
     private EntityUid ConfusedTarget(EntityUid user, EntityUid meant, int reachFeet)
     {
-        var here = _transform.GetWorldPosition(user);
         var inReach = new List<EntityUid>();
         foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(user), reachFeet / CFMelee.FeetPerTile + 1f))
         {
             if (mob.Owner != user
                 && _mobState.IsAlive(mob)
-                && CFFlanking.InReach(here, _transform.GetWorldPosition(mob), Math.Max(reachFeet, CFFlanking.DefaultReachFeet)))
+                && EntityManager.System<CFSizeSystem>().InReach(user, mob, Math.Max(reachFeet, CFFlanking.DefaultReachFeet)))
             {
                 inReach.Add(mob);
             }
@@ -1364,7 +1363,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         // Aggressive Block: the blocker's free action pushes an attacker that is close enough to be pushed.
         if (CompOrNull<CFCombatOptionsComponent>(target)?.AggressiveBlock == true
             && EntityManager.System<CFSizeSystem>().CanShoveOnStrike(target, attacker)
-            && CFFlanking.InReach(_transform.GetWorldPosition(target), _transform.GetWorldPosition(attacker), CFFlanking.DefaultReachFeet))
+            && EntityManager.System<CFSizeSystem>().InReach(target, attacker))
         {
             _conditions.Push(target, attacker, 5, shove: true);
         }

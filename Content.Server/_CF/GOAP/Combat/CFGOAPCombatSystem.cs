@@ -1,4 +1,5 @@
 using Content.Shared.CCVar;
+using Content.Shared.CF.Combat;
 using Content.Shared.CombatMode;
 using Content.Shared.Interaction;
 using Content.Shared.Physics;
@@ -118,7 +119,7 @@ public sealed partial class CFGOAPCombatSystem : EntitySystem
                 || !TryComp(melee.Target, out TransformComponent? targetXform)
                 || !xform.Coordinates.TryDistance(EntityManager, targetXform.Coordinates, out var distance)
                 || distance > MeleeLostRange
-                || distance > weapon.Range
+                || distance > EntityManager.System<CFSizeSystem>().CenterRange(uid, melee.Target, weapon.Range)
                 || !_interaction.InRangeUnobstructed(uid, melee.Target, distance + 0.1f))
                 continue;
 

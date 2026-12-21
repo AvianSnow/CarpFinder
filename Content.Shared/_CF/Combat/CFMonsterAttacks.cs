@@ -114,7 +114,6 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFManeuverSystem _maneuvers = default!;
@@ -164,8 +163,7 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
     {
         if (target is { } aimed && !TerminatingOrDeleted(aimed))
         {
-            var from = _transform.GetWorldPosition(ent);
-            var to = _transform.GetWorldPosition(aimed);
+            var sizes = EntityManager.System<CFSizeSystem>();
 
             // An attack only for what it holds, as Gnaw, comes first whenever it holds the target.
             if (Holds(ent, aimed))
@@ -173,12 +171,12 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
                 for (var i = 0; i < ent.Comp.Attacks.Count; i++)
                 {
                     var attack = ent.Comp.Attacks[i];
-                    if (attack.NeedsGrabbed && CFFlanking.InReach(from, to, ReachFeet(attack)))
+                    if (attack.NeedsGrabbed && sizes.InReach(ent, aimed, ReachFeet(attack)))
                         return i;
                 }
             }
 
-            var reaching = BestOf(ent, attack => !attack.NeedsGrabbed && CFFlanking.InReach(from, to, ReachFeet(attack)));
+            var reaching = BestOf(ent, attack => !attack.NeedsGrabbed && sizes.InReach(ent, aimed, ReachFeet(attack)));
             if (reaching >= 0)
                 return reaching;
         }
