@@ -52,6 +52,7 @@ cf-cond-charmed = Charmed
 cf-cond-calmed = Calmed
 cf-cond-confused = Confused
 cf-cond-confused-over = The pain clears your head.
+cf-cond-action-disrupted = You lose the action.
 cf-act-retch-better = You feel a little better.
 cf-act-retch-no-change = Your stomach still turns.
 cf-cond-controlled = Controlled

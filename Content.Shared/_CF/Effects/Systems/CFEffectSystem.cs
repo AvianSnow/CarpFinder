@@ -572,7 +572,8 @@ public sealed partial class CFEffectSystem : EntitySystem
         var args = BuildArgs(source, user, target, Transform(target).Coordinates, check, out var stats);
 
         // Immune to what this is: a mental effect on a skeleton, poison on a dragon.
-        if (user != target && _conditions.IsImmuneToTraits(target, args.Traits))
+        if (user != target && _conditions.IsImmuneToTraits(target, args.Traits)
+            || _conditions.Deafened(target) && args.Traits.Contains("Auditory"))
         {
             _popup.PopupEntity(Loc.GetString("cf-cond-immune"), target);
             return false;

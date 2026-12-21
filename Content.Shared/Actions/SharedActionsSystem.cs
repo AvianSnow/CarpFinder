@@ -634,6 +634,11 @@ public abstract partial class SharedActionsSystem : EntitySystem
             target = action;
 #pragma warning restore CS0618
 
+        // CarpFinder: check for disruption once, after validation and before any action effects.
+        if (HasComp<CF.Combat.CFConditionComponent>(performer.Owner)
+            && EntityManager.System<CF.Combat.CFConditionSystem>().DisruptsAction(performer.Owner, action.Owner))
+            return;
+
         RaiseLocalEvent(target, (object)ev, broadcast: true);
         handled = ev.Handled;
 

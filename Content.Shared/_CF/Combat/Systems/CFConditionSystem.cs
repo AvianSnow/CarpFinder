@@ -596,7 +596,8 @@ public sealed partial class CFConditionSystem : EntitySystem
         // Keener senses (a Whisper Elf's hearing) make the check easier against a creature close enough.
         var sense = CompOrNull<CFSeekSenseComponent>(attacker);
         if (sense != null
-            && (!CFSeekSenses.Covers(EntityManager, sense, target)
+            && (sense.Hearing && Deafened(attacker)
+                || !CFSeekSenses.Covers(EntityManager, sense, target)
                 || !_transform.InRange((attacker, null), (target, null), sense.RangeFeet / CFMelee.FeetPerTile)))
         {
             sense = null;
@@ -809,7 +810,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <summary>False if the target cannot be frightened, or has faced down the user within the last minute.</summary>
     public bool CanDemoralize(EntityUid user, EntityUid target)
     {
-        if (IsImmune(target, CFConditionKind.Frightened))
+        if (IsImmune(target, CFConditionKind.Frightened) || !CanHearThreat(user, target))
             return false;
 
         return !TryComp(target, out CFConditionComponent? cond)
@@ -826,6 +827,9 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <summary>Whether the creature is immune to effects with any of these traits (mental, poison, disease, death...).</summary>
     public bool IsImmuneToTraits(EntityUid target, IEnumerable<ProtoId<CFTraitPrototype>>? traits)
     {
+        if (traits != null && Deafened(target) && traits.Contains("Auditory"))
+            return true;
+
         if (traits == null || !TryComp(target, out CFConditionImmunityComponent? immunity) || immunity.Traits.Count == 0)
             return false;
 
@@ -956,7 +960,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     {
         skill = 0;
         dc = 0;
-        if (IsImmune(target, CFConditionKind.Frightened)
+        if (IsImmune(target, CFConditionKind.Frightened) || !CanHearThreat(user, target)
             || !TryComp(user, out CFCombatantComponent? combat)
             || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return false;
@@ -1036,6 +1040,10 @@ public sealed partial class CFConditionSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("cf-act-demoralize-immune"), user, user);
             return false;
         }
+
+        if (Deafened(user) && CompOrNull<CFCombatOptionsComponent>(user)?.IntimidatingGlare != true
+            && FailsDisruptionCheck(user))
+            return false;
 
         cond.DemoralizedUntil[user] = _timing.CurTime + TimeSpan.FromSeconds(60);
         var degree = RollSkillCheck(user, "Intimidation", skill, dc);
@@ -1495,6 +1503,8 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Dazzled:
             case CFConditionKind.Fatigued:
             case CFConditionKind.Deafened:
+            case CFConditionKind.RingingEars:
+            case CFConditionKind.DistractedHands:
             case CFConditionKind.Fascinated:
             case CFConditionKind.HealingHalved:
             case CFConditionKind.HealingBlocked:
@@ -1680,6 +1690,8 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Dazzled:
             case CFConditionKind.Fatigued:
             case CFConditionKind.Deafened:
+            case CFConditionKind.RingingEars:
+            case CFConditionKind.DistractedHands:
             case CFConditionKind.Fascinated:
             case CFConditionKind.HealingHalved:
             case CFConditionKind.HealingBlocked:

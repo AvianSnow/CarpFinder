@@ -30,6 +30,10 @@
   skills:
     - name: Intimidation
       ability: Charisma
+  supportBenefit:
+    condition: RingingEars
+    seconds: 12
+    once: true
   support: "The first creature in its reach that you damage is deafened to purely auditory Perception checks, taking a -4 status penalty."
   advanced: "Grabbing Trunk"
 

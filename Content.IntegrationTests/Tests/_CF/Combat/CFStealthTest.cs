@@ -183,6 +183,27 @@ public sealed class CFStealthTest : GameTest
     }
 
     [Test]
+    public async Task DeafObserversMissTheNoiseButCanStillSeeAGlare()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var foe = Foe();
+            Sneaking(hero, foe, CFDetection.Undetected);
+            Conditions.ApplyCondition(foe, CFConditionKind.Deafened, 1, 60f, hero, 0);
+            Stealth.MakeNoise(hero);
+            Assert.That(Stealth.Detection(hero, foe), Is.EqualTo(CFDetection.Undetected));
+            Assert.That(Conditions.CanDemoralize(hero, foe), Is.False);
+            SEntMan.EnsureComponent<CFCombatOptionsComponent>(hero).IntimidatingGlare = true;
+            Assert.That(Conditions.CanDemoralize(hero, foe));
+            Conditions.EndCondition(foe, CFConditionKind.Deafened);
+            Stealth.MakeNoise(hero);
+            Assert.That(Stealth.Detection(hero, foe), Is.EqualTo(CFDetection.Hidden));
+        });
+    }
+
+    [Test]
     public async Task NoiseGivesAwayThePositionOnly()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

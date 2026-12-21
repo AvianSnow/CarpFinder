@@ -303,7 +303,7 @@ public sealed partial class CFStealthSystem : EntitySystem
 
         foreach (var (observer, detection) in stealth.Detection)
         {
-            if (detection == CFDetection.Undetected)
+            if (detection == CFDetection.Undetected && !_conditions.Deafened(observer))
                 stealth.Detection[observer] = CFDetection.Hidden;
         }
 
@@ -327,13 +327,22 @@ public sealed partial class CFStealthSystem : EntitySystem
             if (hider.Owner == user || before == CFDetection.Observed)
                 continue;
 
+            var byEar = (IsInvisible(hider.Owner) || CompOrNull<CFConditionComponent>(user)?.Blinded == true
+                         || _light.Obscured(hider.Owner, user) == CFObscured.Hidden)
+                        && !SensesNearby(user, hider.Owner);
+            if (byEar && _conditions.Deafened(user))
+                continue;
+
             // Keener senses: a circumstance bonus to find a creature close enough to hear or smell.
             var bonus = TryComp(user, out CFSeekSenseComponent? sense)
+                        && (!sense.Hearing || !_conditions.Deafened(user))
                         && CFSeekSenses.Covers(EntityManager, sense, hider.Owner)
                         && _transform.InRange((user, null), (hider.Owner, null), sense.RangeFeet / CFAreaGrid.FeetPerTile)
                 ? sense.SeekBonus
                 : 0;
             bonus += _censers.PerceptionPenalty(user, hider);
+            if (byEar)
+                bonus -= _conditions.HearingPenalty(user);
             var degree = CFDefense.Roll(_random, _conditions.PerceptionModifier(user) + bonus, _conditions.StealthDc(hider));
             if (!degree.IsSuccess())
                 continue;

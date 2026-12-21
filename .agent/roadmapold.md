@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Hearing, auditory effects and the last two mount supports, 21 December 2026
+
+An elephant impairs hearing on the first foe its owner damages, and a monitor lizard threatens manipulate actions. Deaf creatures miss noises, lose hearing bonuses and ignore auditory effects. Intimidating Glare still works. A single check after validation can disrupt an auditory or manipulate action and spend its cost. All 25 mounts now have a support benefit. The full Tools build, 65 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Sickness recovery and goblin dog support, 21 December 2026
 
 Retch spends one action on a Fortitude save against the strongest active sickness, using the source's level DC when no DC was provided. Independent timers preserve weaker or longer sicknesses. Brush Off Dander removes only a goblin dog's irritant. Each action leaves the HUD when its cause ends. The full Tools build, 86 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

@@ -277,6 +277,12 @@ public enum CFConditionKind : byte
 
     /// <summary>A disease is running its stages. Set by <c>CFAfflictionSystem</c>; the value is the stage.</summary>
     Diseased,
+
+    /// <summary>An elephant's trumpet impairs checks made only by ear.</summary>
+    RingingEars,
+
+    /// <summary>A monitor lizard threatens to interrupt manipulate actions.</summary>
+    DistractedHands,
 }
 
 /// <summary>Raised on a creature that has just become fleeing. The AI runs from <see cref="Source"/>.</summary>

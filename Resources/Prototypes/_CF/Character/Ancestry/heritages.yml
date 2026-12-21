@@ -101,6 +101,7 @@
   ancestries: [Elf]
   grants:
     - !type:CFGrantSeek
+      hearing: true
       bonus: 2
       rangeFeet: 30
       hiddenFlatDc: 9
@@ -508,6 +509,7 @@
   ancestries: [Catfolk]
   grants:
     - !type:CFGrantSeek
+      hearing: true
       bonus: 2
       rangeFeet: 30
 
@@ -1310,6 +1312,7 @@
   darkvision: true
   grants:
     - !type:CFGrantSeek
+      hearing: true
       bonus: 2
       rangeFeet: 30
 

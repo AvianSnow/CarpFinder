@@ -1235,6 +1235,9 @@ public sealed partial class CFGrantTemperatureTolerance : CFGrant
 public sealed partial class CFGrantSeek : CFGrant
 {
     [DataField]
+    public bool Hearing;
+
+    [DataField]
     public int Bonus;
 
     [DataField]
@@ -1253,6 +1256,7 @@ public sealed partial class CFGrantSeek : CFGrant
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         var had = entities.EnsureComponent<CFSeekSenseComponent>(args.Mob, out var sense);
+        sense.Hearing = Hearing && (!had || sense.Hearing);
         if (!had)
             sense.Traits = new List<ProtoId<CFTraitPrototype>>(Traits);
         else if (Traits.Count == 0)

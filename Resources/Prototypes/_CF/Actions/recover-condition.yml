@@ -13,3 +13,5 @@
   description: Brush away the irritant left by a goblin dog.
   components:
   - type: CFBrushDanderAction
+  - type: CFTrait
+    traits: [Manipulate]

@@ -270,6 +270,56 @@ public sealed class CFCompanionSupportTest : GameTest
     }
 
     [Test]
+    public async Task ElephantAffectsTheFirstTargetsHearingOnly()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Summon("CFPetElephant", out _);
+            var first = Foe(2);
+            var second = Foe(2);
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var perception = conditions.PerceptionModifier(first);
+            Command(owner);
+            Support.NoteHit(owner, first, 3);
+            Support.NoteHit(owner, second, 3);
+            Assert.That(conditions.HearingPenalty(first), Is.EqualTo(4));
+            Assert.That(conditions.HearingPenalty(second), Is.Zero);
+            Assert.That(conditions.PerceptionModifier(first), Is.EqualTo(perception));
+            Assert.That(conditions.Deafened(first), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task MonitorThreatensManipulationAndDeafnessInterferesWithAuditoryActions()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Summon("CFPetMonitorLizard", out _);
+            var foe = Foe(2);
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var song = actions.AddAction(owner, new Robust.Shared.Prototypes.EntProtoId("CFActGoblinSong"))!.Value;
+            var fangs = actions.AddAction(foe, new Robust.Shared.Prototypes.EntProtoId("CFActEnvenomFangs"))!.Value;
+            Assert.That(conditions.NeedsDisruptionCheck(foe, fangs), Is.False);
+            Command(owner);
+            Support.NoteHit(owner, foe, 3);
+            Assert.That(conditions.NeedsDisruptionCheck(foe, fangs));
+            Assert.That(conditions.NeedsDisruptionCheck(foe, song), Is.False);
+            conditions.EndCondition(foe, CFConditionKind.DistractedHands);
+            conditions.ApplyCondition(foe, CFConditionKind.Deafened, 1, 60f, owner, 0);
+            Assert.That(conditions.NeedsDisruptionCheck(foe, fangs), Is.False);
+            Assert.That(conditions.NeedsDisruptionCheck(foe, song));
+            SEntMan.GetComponent<CFCombatantComponent>(foe).PrintedWill = -100;
+            var effects = SEntMan.System<CFEffectSystem>();
+            Assert.That(effects.ResolveTarget(song, owner, foe), Is.False);
+            conditions.EndCondition(foe, CFConditionKind.Deafened);
+            Assert.That(effects.ResolveTarget(song, owner, foe));
+        });
+    }
+
+    [Test]
     public async Task ElkFrightensOnlyOnADamagingStrikeWithinItsReach()
     {
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
