@@ -1,4 +1,4 @@
-# What every pet can wear: a collar on the neck and saddlebags on the back. CFCompanionBase gives it, and a companion
+# What every pet can wear: a collar, saddlebags and barding. CFCompanionBase gives it, and a companion
 # whose stock body brings an inventory of its own (fox, corgi, cat, parrot, pig, kangaroo, mothroach) names it again,
 # since the first parent's template wins. CFPetGearTest checks every pet body has it.
 - type: inventoryTemplate
@@ -26,3 +26,13 @@
     whitelist:
       tags:
       - CFPetWearable
+  - name: outerClothing
+    slotTexture: suit
+    slotFlags: OUTERCLOTHING
+    stripTime: 6
+    uiWindowPos: 1,1
+    strippingWindowPos: 1,3
+    displayName: Barding
+    whitelist:
+      components:
+      - CFBarding

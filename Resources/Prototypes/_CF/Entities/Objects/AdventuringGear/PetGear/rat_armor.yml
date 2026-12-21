@@ -2,7 +2,7 @@
   parent: ClothingOuterBase
   id: CFRatArmor
   name: rat armor
-  description: A sturdy armor, suit for a noble rat squire
+  description: Light barding fit for a noble rat squire.
   components:
   - type: Sprite
     sprite: _CP14/Clothing/PetArmor/rat_armor.rsi
@@ -20,9 +20,8 @@
         Slash: 0.55
         Piercing: 0.7
         Heat: 0.9
-  - type: ClothingSpeedModifier
-    walkModifier: 0.9
-    sprintModifier: 0.9
+  - type: CFBarding
+    fitsRat: true
   - type: PhysicalComposition
     materialComposition:
       CFIron: 60

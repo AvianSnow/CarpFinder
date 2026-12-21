@@ -89,10 +89,11 @@ public static class CFPetMath
     public static CFPetBlock Present(
         CFPetPrototype pet,
         CFCharacterBuildData build,
-        CFCharacterSheet? master)
+        CFCharacterSheet? master,
+        bool includeBarding = true)
     {
         var level = Math.Max(1, build.Level);
-        var barding = pet.Kind == CFPetKind.Companion ? BardingOf(build.PetBarding) : BardingOf("");
+        var barding = includeBarding && pet.Kind == CFPetKind.Companion ? BardingOf(build.PetBarding) : BardingOf("");
 
         // An advanced construct: Strength, Dexterity, Constitution and Wisdom one higher, two damage dice, expert saves.
         var advanced = IsAdvancedConstruct(pet, build);
@@ -103,9 +104,7 @@ public static class CFPetMath
         var constitution = pet.Constitution + step;
         var wisdom = pet.Wisdom + step;
 
-        var dexCap = Math.Min(dexterity, barding.DexCap);
-        var item = Math.Min(MaxArmorItemBonus, Math.Max(0, barding.Bonus));
-        var armor = 10 + level + dexCap + Trained + item;
+        var armor = 10 + level + dexterity + Trained + BardingAdjustment(dexterity, barding);
         var fort = level + constitution + saveRank;
         var reflex = level + dexterity + saveRank;
         var will = level + wisdom + saveRank;
@@ -212,6 +211,12 @@ public static class CFPetMath
 
     public const string AdvancedConstructFeat = "CFAdvancedConstructCompanion";
     public const int Expert = 4;
+
+    /// <summary>The AC difference from wearing barding instead of using the full Dexterity modifier.</summary>
+    public static int BardingAdjustment(int dexterity, CFPetBarding barding)
+    {
+        return Math.Clamp(barding.Bonus, 0, MaxArmorItemBonus) - Math.Max(0, dexterity - barding.DexCap);
+    }
 
     public static CFPetBarding BardingOf(string id)
     {

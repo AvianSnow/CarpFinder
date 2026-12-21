@@ -37,7 +37,9 @@ cf-pet-barding-title = Barding
 cf-pet-barding-none = Unarmored
 cf-pet-barding-light = Light barding (+1 AC)
 cf-pet-barding-heavy = Heavy barding (+2 AC, Dex cap +3, Speed −5)
-cf-pet-barding-familiar = A familiar does not wear barding.
+cf-pet-barding-familiar = Familiars start unarmored. A rat can wear rat armor in play.
+cf-pet-barding-fit = Fit barding
+cf-pet-barding-remove = Remove barding
 
 cf-pet-gear-title = Add Equipment
 cf-pet-gear-empty = No companion gear is available.

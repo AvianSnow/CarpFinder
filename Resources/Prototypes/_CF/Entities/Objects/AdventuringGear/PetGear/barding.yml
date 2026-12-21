@@ -1,0 +1,25 @@
+# The existing pet armor has both an inventory icon and a worn state.
+- type: entity
+  parent: ClothingOuterBase
+  id: CFLightBarding
+  name: light barding
+  description: Fitted leather that protects a companion without slowing it down.
+  components:
+  - type: Sprite
+    sprite: _CP14/Clothing/PetArmor/rat_armor.rsi
+  - type: Clothing
+    sprite: _CP14/Clothing/PetArmor/rat_armor.rsi
+    quickEquip: false
+  - type: Tag
+    tags:
+    - PetOnly
+  - type: CFBarding
+
+- type: entity
+  parent: CFLightBarding
+  id: CFHeavyBarding
+  name: heavy barding
+  description: Reinforced plates for a companion. The extra weight slows it down.
+  components:
+  - type: CFBarding
+    kind: heavy

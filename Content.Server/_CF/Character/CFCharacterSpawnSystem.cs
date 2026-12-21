@@ -156,10 +156,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         var companion = SpawnAttachedTo(prototype, Transform(mob).Coordinates.Offset(new Vector2(1f, 0f)));
         _companions.Bind(mob, companion);
         if (TryComp(companion, out CFCompanionComponent? bound))
-        {
             bound.PetId = pet.ID;
-            bound.Barding = build.PetBarding;
-        }
 
         if (!string.IsNullOrWhiteSpace(build.PetName))
             _meta.SetEntityName(companion, build.PetName.Trim());
@@ -179,16 +176,17 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             Dirty(companion, traits);
         }
 
-        var block = CFPetMath.Present(pet, build, sheet);
+        // The worn item applies the same AC and Speed adjustments as the builder preview.
+        var block = CFPetMath.Present(pet, build, sheet, includeBarding: false);
         var combat = EnsureComp<CFCombatantComponent>(companion);
         combat.Level = block.Level;
         _sizes.SetSize(companion, combat, pet.BodySize, scaleSprite: pet.BodySize == CFSize.Large);
         combat.ArmorClass = block.ArmorClass;
         combat.MaxHp = block.HitPoints;
         combat.CurrentHp = block.HitPoints;
-        if (pet.Mount && pet.Speeds.Find(speed => speed.Name == "Speed") is { } land)
+        if (pet.Kind == CFPetKind.Companion && pet.Speeds.Find(speed => speed.Name == "Speed") is { } land)
         {
-            combat.SpeedFeet = Math.Max(5, land.Feet - CFPetMath.BardingOf(build.PetBarding).SpeedPenalty);
+            combat.SpeedFeet = land.Feet;
             var scale = combat.SpeedFeet / BaselineSpeedFeet;
             _speed.ChangeBaseSpeed(companion, 2.5f * scale, 4.5f * scale, 20f);
         }
@@ -204,6 +202,14 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         // A construct innovation takes its Inventor's modifications.
         if (pet.Kind == CFPetKind.Construct)
             _inventor.ApplyConstructModifications(mob, companion);
+
+        if (pet.Kind == CFPetKind.Companion && build.PetBarding is "light" or "heavy")
+        {
+            var id = build.PetBarding == "heavy" ? "CFHeavyBarding" : "CFLightBarding";
+            var item = SpawnAttachedTo(id, Transform(companion).Coordinates);
+            if (!WearPetGear(companion, item))
+                _transform.SetCoordinates(item, Transform(mob).Coordinates);
+        }
 
         _companions.ComeAlong(companion);
 
@@ -222,7 +228,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
 
     /// <summary>
     /// Puts a piece of pet gear on the pet, in the first of its slots that takes it: the collar on the neck, the
-    /// saddlebags on the back. What it cannot wear stays at its master's feet.
+    /// saddlebags on the back, barding on the body. What it cannot wear stays at its master's feet.
     /// </summary>
     public bool WearPetGear(EntityUid pet, EntityUid item)
     {

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Wearable companion barding, 21 December 2026
+
+Companions wear light or heavy barding in the pet armor slot. The item applies the builder’s AC, Dexterity cap and Speed adjustment once. Owners can fit or remove it from the pet’s menu, including crafted rat armor on a rat familiar. Both weights use TheShuEd’s existing rat armor sprite. The full Tools build, 76 tests including every pet body, and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Eidolon mounts and Hulking Size, 21 December 2026
 
 A Summoner with a larger eidolon can ride it. Steed Form preserves all three actions. Hulking Size at level 8 grants Large size and 10 feet of reach. Shrinking dismounts a rider the smaller eidolon cannot carry, and dismissal releases the rider without refilling actions. The full Tools build, 106 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
