@@ -9,6 +9,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Cover;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Terrain;
 using Content.Shared.CF.ZLevels.Ladder;
 using Content.Shared.Hands.EntitySystems;
@@ -233,6 +234,38 @@ public sealed class CFCompanionSupportTest : GameTest
             var other = Foe(2);
             Support.NoteHit(master, other, 1);
             Assert.That(conditions.IsOffGuardTo(other, master), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task BrushingDanderDoesNotCureOtherSickness()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Summon("CFPetGoblinDog", out _);
+            var foe = Foe(2);
+            SEntMan.System<CFActionPoolSystem>().Ensure(foe);
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var cond = conditions.Ensure(foe);
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            Command(owner);
+            Support.NoteHit(owner, foe, 1);
+            Assert.That(cond.SickenedValue, Is.EqualTo(1));
+            Assert.That(cond.RetchAction, Is.Null);
+            conditions.ApplyCondition(foe, CFConditionKind.Sickened, 2, 60f, owner, 15);
+            Assert.That(cond.SickenedValue, Is.EqualTo(2));
+            var brush = actions.GetActions(foe).Single(a => a.Owner == cond.BrushAction);
+            actions.PerformAction(foe, brush, new CFActivityInstantEvent());
+            Assert.That(cond.BrushAction, Is.Null);
+            Assert.That(cond.SickenedValue, Is.EqualTo(2));
+            Assert.That(bonuses.Total(foe, CFBonusStat.Saves), Is.EqualTo(-2));
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(foe).Stamina, Is.EqualTo(2f));
+            conditions.EndCondition(foe, CFConditionKind.Sickened);
+            Assert.That(cond.SickenedValue, Is.Zero);
+            Assert.That(cond.RetchAction, Is.Null);
+            Assert.That(bonuses.Total(foe, CFBonusStat.Saves), Is.Zero);
         });
     }
 

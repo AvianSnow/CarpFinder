@@ -147,6 +147,9 @@ public sealed partial class CFCompanionSupportSystem : EntitySystem
                 _conditions.ApplyCondition(target, CFConditionKind.OffGuard, 1, 12f, user, 0);
         }
 
+        if (benefit.Aid == CFSupportAid.Dander)
+            _conditions.ApplyDander(target);
+
         if (benefit.Condition is { } condition)
             _conditions.ApplyCondition(target, condition, 1, benefit.Seconds, user, 0);
 

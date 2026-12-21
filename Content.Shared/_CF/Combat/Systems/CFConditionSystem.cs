@@ -95,11 +95,8 @@ public sealed partial class CFConditionSystem : EntitySystem
                 dirty = true;
             }
 
-            if (cond.SickenedValue > 0 && now >= cond.SickenedUntil)
-            {
-                cond.SickenedValue = 0;
-                dirty = true;
-            }
+            if (cond.Sicknesses?.RemoveAll(s => now >= s.Until) > 0)
+                RefreshSickness(uid, cond);
 
             if (cond.StupefiedValue > 0 && now >= cond.StupefiedUntil)
             {
@@ -1387,24 +1384,6 @@ public sealed partial class CFConditionSystem : EntitySystem
         Dirty(target, cond);
     }
 
-    private void ApplySickened(EntityUid target, int value, float seconds)
-    {
-        value = _reactions.AnswerSickened(target, value);
-        if (value <= 0)
-            return;
-
-        var cond = EnsureComp<CFConditionComponent>(target);
-        cond.SickenedValue = Math.Max(cond.SickenedValue, value);
-        cond.SickenedUntil = _timing.CurTime + TimeSpan.FromSeconds(seconds);
-        Dirty(target, cond);
-
-        _bonuses.AddBonus(target, CFBonusStat.ArmorClass, CFBonusType.Status, -value, seconds);
-        _bonuses.AddBonus(target, CFBonusStat.AttackRoll, CFBonusType.Status, -value, seconds);
-        _bonuses.AddBonus(target, CFBonusStat.Saves, CFBonusType.Status, -value, seconds);
-        _bonuses.AddBonus(target, CFBonusStat.Perception, CFBonusType.Status, -value, seconds);
-        _bonuses.AddBonus(target, CFBonusStat.SkillChecks, CFBonusType.Status, -value, seconds);
-    }
-
     public void KnockProne(EntityUid target)
     {
         // Players stand up themselves, which costs an action. Anyone else keeps stock auto-stand.
@@ -1500,7 +1479,7 @@ public sealed partial class CFConditionSystem : EntitySystem
                 ApplyStupefied(target, value, seconds);
                 break;
             case CFConditionKind.Sickened:
-                ApplySickened(target, value, seconds);
+                ApplySickened(target, value, seconds, source, dc);
                 break;
             case CFConditionKind.Stunned:
                 // Stunned is lost actions, taken at once.
@@ -1633,7 +1612,7 @@ public sealed partial class CFConditionSystem : EntitySystem
 
     /// <summary>
     /// Ends a condition early, as a successful counteract does. False for one that cannot be ended this way yet: asleep,
-    /// paralyzed, sickened and darkvision.
+    /// paralyzed and darkvision.
     /// </summary>
     public bool EndCondition(EntityUid target, CFConditionKind kind)
     {
@@ -1642,6 +1621,11 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         switch (kind)
         {
+            case CFConditionKind.Sickened:
+                cond.Sicknesses?.Clear();
+                cond.Dander = false;
+                RefreshSickness(target, cond);
+                return true;
             case CFConditionKind.Frightened:
                 cond.Frightened = 0;
                 break;

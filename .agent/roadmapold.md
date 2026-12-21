@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Sickness recovery and goblin dog support, 21 December 2026
+
+Retch spends one action on a Fortitude save against the strongest active sickness, using the source's level DC when no DC was provided. Independent timers preserve weaker or longer sicknesses. Brush Off Dander removes only a goblin dog's irritant. Each action leaves the HUD when its cause ends. The full Tools build, 86 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Directing a camel, oozeform chair or augdunar, 21 December 2026
 
 Command Spit rolls a ranged attack from the camel and dazzles without dealing damage. Command Fetch retrieves an unattended item from within 15 feet of an oozeform chair or drops it at the owner's feet when their hands are full. Right-click an augdunar to draw an item it holds or carries in saddlebags. A test caught stock interaction extending distance by body size. With a separate range check the full Tools build, 80 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

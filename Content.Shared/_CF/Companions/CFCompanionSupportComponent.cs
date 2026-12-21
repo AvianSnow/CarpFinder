@@ -16,6 +16,7 @@ public enum CFSupportAid : byte
     Spit,
     Draw,
     Fetch,
+    Dander,
 }
 
 /// <summary>The mechanical part of a pet's support entry.</summary>

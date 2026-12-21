@@ -248,12 +248,12 @@ public sealed partial class CFHudUiController : UIController
                 break;
         }
 
-        AddBonus(statuses, player, cond, "attack", CFBonusStat.AttackRoll);
-        AddBonus(statuses, player, cond, "damage", CFBonusStat.Damage, CFBonusStat.MeleeDamage);
-        AddBonus(statuses, player, cond, "saves", CFBonusStat.Saves);
-        AddBonus(statuses, player, cond, "perception", CFBonusStat.Perception);
-        AddBonus(statuses, player, cond, "skills", CFBonusStat.SkillChecks);
-        AddBonus(statuses, player, cond, "speed", CFBonusStat.Speed);
+        AddBonus(statuses, player, "attack", CFBonusStat.AttackRoll);
+        AddBonus(statuses, player, "damage", CFBonusStat.Damage, CFBonusStat.MeleeDamage);
+        AddBonus(statuses, player, "saves", CFBonusStat.Saves);
+        AddBonus(statuses, player, "perception", CFBonusStat.Perception);
+        AddBonus(statuses, player, "skills", CFBonusStat.SkillChecks);
+        AddBonus(statuses, player, "speed", CFBonusStat.Speed);
 
         // Last, because it comes and goes with every Strike and the rest of the row should not shift.
         if (pool is { MapAttacks: > 0 })
@@ -276,14 +276,11 @@ public sealed partial class CFHudUiController : UIController
     private void AddBonus(
         List<CFHudStatus> statuses,
         EntityUid player,
-        CFConditionComponent? cond,
         string name,
         CFBonusStat stat,
         CFBonusStat? also = null)
     {
         var value = EntityManager.System<CFBonusSystem>().TimedTotal(player, stat, also);
-        if (value < 0 && stat != CFBonusStat.Damage && stat != CFBonusStat.Speed)
-            value = Math.Min(0, value + (cond?.SickenedValue ?? 0));
 
         if (value != 0)
             statuses.Add(new CFHudStatus($"{Loc.GetString($"cf-hud-status-{name}")} {CFSkills.FormatSigned(value)}", value > 0));

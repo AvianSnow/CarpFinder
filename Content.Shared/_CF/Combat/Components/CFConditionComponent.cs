@@ -153,11 +153,14 @@ public sealed partial class CFConditionComponent : Component
 
     public TimeSpan StupefiedUntil;
 
-    /// <summary>Sickened value. The penalties themselves are timed bonuses. This is what the HUD names.</summary>
+    /// <summary>The worst active sickness. The HUD shows only this one.</summary>
     [DataField, AutoNetworkedField]
     public int SickenedValue;
 
-    public TimeSpan SickenedUntil;
+    public List<CFSickness>? Sicknesses;
+    public bool Dander;
+    public EntityUid? RetchAction;
+    public EntityUid? BrushAction;
 
     public TimeSpan ConcealedUntil;
 

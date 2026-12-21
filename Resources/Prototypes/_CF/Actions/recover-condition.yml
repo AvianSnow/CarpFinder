@@ -1,0 +1,15 @@
+- type: entity
+  parent: CFActivityInstant
+  id: CFActRetch
+  name: Retch
+  description: Attempt a Fortitude save against the source of your sickness. Success reduces sickened by one, or two on a critical success.
+  components:
+  - type: CFRetchAction
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActBrushDander
+  name: Brush Off Dander
+  description: Brush away the irritant left by a goblin dog.
+  components:
+  - type: CFBrushDanderAction
