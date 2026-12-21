@@ -1,0 +1,17 @@
+- type: cfSpell
+  id: ElectricArc
+  name: Electric Arc
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Concentrate, Electricity, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 or 2 creatures
+  defense: Reflex
+  summary: Each target takes electricity damage equal to 1d4 plus your spellcasting modifier.
+  criticalSuccess: The creature is unaffected.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage.
+  heightened: Damage increases by 1d4 at 3rd rank and every 2 ranks after.

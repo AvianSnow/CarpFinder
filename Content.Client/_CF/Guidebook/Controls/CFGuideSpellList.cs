@@ -18,7 +18,7 @@ namespace Content.Client.CF.Guidebook.Controls;
 [UsedImplicitly]
 public sealed partial class CFGuideSpellList : BoxContainer, IDocumentTag
 {
-    public const int MaxRank = 3;
+    public const int MaxRank = (CFExperienceComponent.MaxLevel + 1) / 2;
 
     private static readonly ProtoId<CFTraitPrototype> Ritual = "Ritual";
 

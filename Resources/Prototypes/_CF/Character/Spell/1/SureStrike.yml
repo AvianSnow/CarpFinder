@@ -1,0 +1,10 @@
+- type: cfSpell
+  id: SureStrike
+  name: Sure Strike
+  rank: 1
+  traditions: [Arcane, Occult]
+  traits: [Concentrate, Fortune]
+  actionCost: One
+  components: Verbal
+  duration: Until the end of your turn
+  summary: Your next attack roll this turn is rolled twice and you use the better result.

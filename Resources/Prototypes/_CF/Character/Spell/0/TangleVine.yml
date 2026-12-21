@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: TangleVine
+  name: Tangle Vine
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Attack, Cantrip, Concentrate, Manipulate, Plant, Wood]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Spell attack
+  summary: A vine grabs the target. On a hit the target takes 2d4 bludgeoning damage and is grabbed until it escapes.
+  heightened: Damage increases by 1d4 at 3rd rank and every 2 ranks after.

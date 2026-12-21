@@ -1,0 +1,12 @@
+- type: cfSpell
+  id: ForceBarrage
+  name: Force Barrage
+  rank: 1
+  traditions: [Arcane, Occult]
+  traits: [Concentrate, Force, Manipulate]
+  actionCost: Variable
+  components: Somatic, verbal
+  range: 120 feet
+  targets: 1 creature per bolt
+  summary: Each action you spend fires one bolt that hits automatically and deals 1d4+1 force damage.
+  heightened: You fire one extra bolt for every 2 ranks above 1st.

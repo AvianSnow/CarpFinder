@@ -1,0 +1,15 @@
+- type: cfSpell
+  id: NeedleDarts
+  name: Needle Darts
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Attack, Cantrip, Concentrate, Manipulate, Metal]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 60 feet
+  targets: 1 creature
+  defense: Spell attack
+  summary: A spell attack deals 3d4 piercing. A critical hit also deals 1 persistent bleed.
+  criticalSuccess: Double damage and 1 persistent bleed.
+  success: Full damage.
+  heightened: Each rank above the cantrip adds 1d4 and increases the critical bleed by 1.

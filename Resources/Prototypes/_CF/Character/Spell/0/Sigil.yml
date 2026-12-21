@@ -1,0 +1,12 @@
+- type: cfSpell
+  id: Sigil
+  name: Sigil
+  rank: 0
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Cantrip, Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 surface or object
+  duration: 1 week or until dismissed
+  summary: You leave a magical mark of about 1 square inch. It can be hidden.

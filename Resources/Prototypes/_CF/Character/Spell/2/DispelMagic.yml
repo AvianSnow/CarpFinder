@@ -1,0 +1,11 @@
+- type: cfSpell
+  id: DispelMagic
+  name: Dispel Magic
+  rank: 2
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 120 feet
+  targets: 1 spell effect or unattended magic item
+  summary: You attempt to counteract one spell or magic item. Your counteract rank equals the rank of the slot you used.

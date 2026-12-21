@@ -1,0 +1,16 @@
+- type: cfSpell
+  id: LightningBolt
+  name: Lightning Bolt
+  rank: 3
+  traditions: [Arcane, Primal]
+  traits: [Concentrate, Electricity, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  area: 120-foot line
+  defense: Reflex
+  summary: Creatures in the line take 4d12 electricity damage.
+  criticalSuccess: No damage.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage.
+  heightened: Damage increases by 1d12 for each rank above 3rd.

@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: Soothe
+  name: Soothe
+  rank: 1
+  traditions: [Occult]
+  traits: [Concentrate, Emotion, Healing, Manipulate, Mental]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 willing creature
+  duration: 1 minute
+  summary: The target regains 1d10+4 Hit Points and gains a +2 status bonus to saves against mental effects for the duration.
+  heightened: Healing increases by 1d10+4 per rank.

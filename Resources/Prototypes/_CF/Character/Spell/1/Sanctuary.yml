@@ -1,0 +1,17 @@
+- type: cfSpell
+  id: Sanctuary
+  name: Sanctuary
+  rank: 1
+  traditions: [Divine, Occult]
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 creature
+  defense: Will
+  duration: 1 minute
+  summary: A creature that tries to harm the target must succeed at a Will save or waste the action. The spell ends if the target uses a hostile action.
+  criticalSuccess: The attacker is unaffected.
+  success: The attacker is unaffected.
+  failure: The hostile action is lost.
+  criticalFailure: The hostile action is lost and the attacker cannot target the warded creature again.

@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: RousingSplash
+  name: Rousing Splash
+  rank: 0
+  traditions: [Divine, Primal]
+  traits: [Cantrip, Concentrate, Manipulate, Water]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 60 feet
+  targets: 1 creature
+  duration: 1 minute
+  summary: Cold water wakes an ally up. It gains 1d4 temporary Hit Points and tries at once to end persistent acid and fire damage, with the easier DC of help.
+  heightened: The temporary Hit Points increase by 1d4 for each rank above 1st.

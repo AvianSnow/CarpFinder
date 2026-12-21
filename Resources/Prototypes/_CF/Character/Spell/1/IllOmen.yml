@@ -1,0 +1,16 @@
+- type: cfSpell
+  id: IllOmen
+  name: Ill Omen
+  rank: 1
+  traditions: [Occult]
+  traits: [Concentrate, Curse, Manipulate, Misfortune]
+  actionCost: One
+  components: Verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Will
+  summary: Bad luck follows the target.
+  criticalSuccess: Unaffected.
+  success: Unaffected.
+  failure: For 6 seconds, the target's next attack roll or skill check is rolled twice and the lower result used.
+  criticalFailure: For 6 seconds, every attack roll and skill check the target makes is rolled twice and the lower result used.

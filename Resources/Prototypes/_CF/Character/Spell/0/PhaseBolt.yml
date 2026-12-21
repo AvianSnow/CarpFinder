@@ -1,0 +1,15 @@
+- type: cfSpell
+  id: PhaseBolt
+  name: Phase Bolt
+  rank: 0
+  traditions: [Arcane, Occult]
+  traits: [Attack, Cantrip, Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 60 feet
+  targets: 1 creature
+  defense: Spell attack
+  summary: A spell attack deals 3d4 piercing at 60 feet. Circumstance bonuses to AC are reduced by 2 against this attack.
+  criticalSuccess: Double damage.
+  success: Full damage.
+  heightened: Damage increases by 1d4 per rank.

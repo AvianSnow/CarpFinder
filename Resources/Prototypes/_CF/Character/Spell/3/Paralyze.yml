@@ -1,0 +1,18 @@
+- type: cfSpell
+  id: Paralyze
+  name: Paralyze
+  rank: 3
+  traditions: [Arcane, Divine, Occult]
+  traits: [Concentrate, Incapacitation, Manipulate, Mental]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Will
+  duration: Varies
+  summary: The target is paralyzed and cannot act.
+  criticalSuccess: The creature is unaffected.
+  success: The creature is unaffected.
+  failure: Paralyzed for 1 round.
+  criticalFailure: Paralyzed for 4 rounds, with a new save at the end of each of its turns.
+  heightened: At 7th rank you can target up to 10 creatures.

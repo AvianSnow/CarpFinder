@@ -1,0 +1,17 @@
+- type: cfSpell
+  id: Fireball
+  name: Fireball
+  rank: 3
+  traditions: [Arcane, Primal]
+  traits: [Concentrate, Fire, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 500 feet
+  area: 20-foot burst
+  defense: Reflex
+  summary: Creatures in the burst take 6d6 fire damage.
+  criticalSuccess: No damage.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage.
+  heightened: Damage increases by 2d6 for each rank above 3rd.

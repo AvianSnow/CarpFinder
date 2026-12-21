@@ -1,0 +1,16 @@
+- type: cfSpell
+  id: GrimTendrils
+  name: Grim Tendrils
+  rank: 1
+  traditions: [Arcane, Occult]
+  traits: [Concentrate, Manipulate, Void]
+  actionCost: Two
+  components: Somatic, verbal
+  area: 30-foot line
+  defense: Fortitude
+  summary: Tendrils of darkness deal 2d4 void damage to living creatures in the line, and 1 persistent bleed damage.
+  criticalSuccess: Unaffected.
+  success: Half damage and no bleed.
+  failure: Full damage and the bleed.
+  criticalFailure: Double damage and double bleed.
+  heightened: The damage increases by 2d4 and the persistent bleed by 1 for each rank above 1st.

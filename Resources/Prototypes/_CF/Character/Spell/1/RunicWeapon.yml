@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: RunicWeapon
+  name: Runic Weapon
+  rank: 1
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 weapon
+  duration: 1 minute
+  summary: The weapon gains a +1 status bonus to attack rolls and an extra die of weapon damage.
+  heightened: The bonus and extra damage increase at higher ranks.

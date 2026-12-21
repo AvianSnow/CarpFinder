@@ -1,0 +1,18 @@
+- type: cfSpell
+  id: Heal
+  name: Heal
+  rank: 1
+  traditions: [Divine, Primal]
+  traits: [Concentrate, Healing, Manipulate, Vitality]
+  actionCost: Variable
+  components: Somatic, or somatic and verbal
+  range: Varies
+  area: 30-foot emanation with 3 actions
+  targets: 1 creature with 1 or 2 actions
+  summary: One action restores 1d8 Hit Points by touch. Two actions restore 1d8+8 at a range of 30 feet. Three actions restore 1d8 to each living creature in a 30-foot emanation and harm undead.
+  defense: Fortitude, for undead in the 3-action burst
+  criticalSuccess: An undead creature takes half damage.
+  success: An undead creature takes half damage.
+  failure: An undead creature takes full damage.
+  criticalFailure: An undead creature takes double damage.
+  heightened: Healing and damage increase by 1d8, and the two-action flat bonus increases by 8, for each rank above 1st.

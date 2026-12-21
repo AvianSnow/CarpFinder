@@ -1,0 +1,15 @@
+- type: cfSpell
+  id: DizzyingColors
+  name: Dizzying Colors
+  rank: 1
+  traditions: [Arcane, Occult]
+  traits: [Concentrate, Illusion, Incapacitation, Manipulate, Visual]
+  actionCost: Two
+  components: Somatic, verbal
+  area: 15-foot cone
+  defense: Will
+  summary: A flash of whirling colours dazes the creatures in the cone.
+  criticalSuccess: Unaffected.
+  success: Dazzled for 6 seconds.
+  failure: Stunned 1, blinded for 6 seconds and dazzled for 1 minute.
+  criticalFailure: Stunned for 6 seconds and blinded for 1 minute.

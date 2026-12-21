@@ -1,0 +1,11 @@
+- type: cfSpell
+  id: Prestidigitation
+  name: Prestidigitation
+  rank: 0
+  traditions: [Arcane, Occult, Primal]
+  traits: [Cantrip, Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 10 feet
+  duration: Sustained, up to 1 hour for some tricks
+  summary: A minor trick such as cleaning, soiling, chilling, warming, or a harmless sensory effect.

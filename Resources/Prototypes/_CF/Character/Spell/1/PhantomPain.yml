@@ -1,0 +1,18 @@
+- type: cfSpell
+  id: PhantomPain
+  name: Phantom Pain
+  rank: 1
+  traditions: [Occult]
+  traits: [Concentrate, Illusion, Manipulate, Mental, Nonlethal]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Will
+  duration: 1 minute
+  summary: The target takes 2d4 mental damage and is sickened 1. It can attempt a new save at the end of each of its turns.
+  criticalSuccess: The creature is unaffected.
+  success: Half damage.
+  failure: Full damage and sickened 1.
+  criticalFailure: Double damage and sickened 2.
+  heightened: Damage increases by 1d4 for each rank above 1st.

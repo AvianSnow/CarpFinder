@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: Enlarge
+  name: Enlarge
+  rank: 2
+  traditions: [Arcane, Primal]
+  traits: [Concentrate, Manipulate, Polymorph]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 willing creature
+  duration: 5 minutes
+  summary: The target grows one size. Its reach increases and its melee strikes deal extra damage.
+  heightened: At 4th rank the target can grow two sizes.

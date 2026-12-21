@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Spell catalog by rank, 21 December 2026
+
+The 81 spell picker entries now live in individual files under `Character/Spell/0` through `Character/Spell/5`, matching the folders of the actions. All parsed entries agree with the original catalog. The guidebook now includes ranks 4 and 5 while keeping rituals separate. A stale test for companion growth was corrected. All 159 integration checks passed on rerun, and the full build and a 184-second Sky Castle session passed without client or server errors.
+
 ## NPC attitudes and requests, 21 December 2026
 
 After a 15-second conversation in a shared language, a friendly or helpful tribe can grant the speaker ten minutes of safe passage, doubled on a critical success. Attacking breaks the truce. NPC shopkeepers can give the speaker 10% or 20% off their marked-up prices for ten minutes. An expired quote cannot charge the buyer. The full build and all 94 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

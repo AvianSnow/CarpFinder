@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: RunicBody
+  name: Runic Body
+  rank: 1
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 willing creature
+  duration: 1 minute
+  summary: Glowing runes cover the creature. Its unarmed attacks count as +1 striking weapons, with a +1 item bonus to attack rolls and one more damage die.
+  heightened: Greater runes at higher ranks (TBA).

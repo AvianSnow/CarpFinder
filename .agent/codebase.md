@@ -365,7 +365,9 @@ Files that hold something from another category, kept whole: `AdventuringGear/Li
 
 `adventure`, `adventureSite`, `planetSite`, `siteRoom`, `siteDecals`, `archetype`, `cookingRecipe`, `craftingRecipe`, `cfAbility`, `cfAbilitySkill`, `cfAncestry`, `cfBackground`, `cfClass`, `cfClassChoice`, `cfDamageType`, `cfDeity`, `cfDomain`, `cfFaction`, `cfFeat`, `cfGoapAction`, `cfGoapGoal`, `cfGoapProfile`, `encounter`, `floorBreak`, `goapTactics`, `cfHeritage`, `cfIkon`, `cfJobGroup`, `cfRune`, `language`, `cfMaterial`, `cfPet`, `cfPetGear`, `cfPropertyRune`, `cfSpell`, `cfTrait`, `premadeHero`, `quest`.
 
-Radial actions are entities in `Resources/Prototypes/_CF/Actions/activities.yml`, and each spell is an action entity in `Resources/Prototypes/_CF/Spells/{0,1,2,3}/`. Feats with `pendingAction: true` have data but no behaviour yet.
+Radial actions are entities in `Resources/Prototypes/_CF/Actions/activities.yml`. Feats with `pendingAction: true` have data but no behaviour yet.
+
+For a new spell, add two matching files under `Resources/Prototypes/_CF/`. Put the spell picker's `cfSpell` in `Character/Spell/<rank>/<Id>.yml` and its action entity in `Spells/<rank>/CF<Id>.yml`. For example, `Character/Spell/3/Fireball.yml` pairs with `Spells/3/CFFireball.yml`. Use folders `0` for cantrips and `1` through `5` for leveled spells. Use the same ID and rank in the picker's fields and the action’s `CFSpell` component. The guidebook lists spells by rank automatically. Rituals have no traditions and carry the `Ritual` trait. Focus spells stay together with their actions in `Spells/Focus/`.
 
 ## Test entities
 

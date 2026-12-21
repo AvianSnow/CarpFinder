@@ -1,0 +1,9 @@
+- type: cfSpell
+  id: KnowTheWay
+  name: Know the Way
+  rank: 0
+  traditions: [Divine, Occult, Primal]
+  traits: [Cantrip, Concentrate, Detection, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  summary: You learn which direction is north.

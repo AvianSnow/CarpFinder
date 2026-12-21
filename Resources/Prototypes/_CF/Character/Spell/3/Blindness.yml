@@ -1,0 +1,18 @@
+- type: cfSpell
+  id: Blindness
+  name: Blindness
+  rank: 3
+  traditions: [Arcane, Divine, Occult]
+  traits: [Concentrate, Incapacitation, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Fortitude
+  duration: Varies
+  summary: The target is blinded.
+  criticalSuccess: The creature is unaffected.
+  success: Dazzled for 1 round.
+  failure: Blinded for 1 minute.
+  criticalFailure: Blinded permanently.
+  heightened: At 5th rank a successful save still leaves the target dazzled for longer.

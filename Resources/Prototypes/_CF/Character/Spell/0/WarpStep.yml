@@ -1,0 +1,12 @@
+- type: cfSpell
+  id: WarpStep
+  name: Warp Step
+  rank: 0
+  traditions: [Arcane, Occult]
+  traits: [Cantrip, Concentrate, Manipulate]
+  actionCost: One
+  components: Somatic, verbal
+  range: Self
+  duration: 6 seconds
+  summary: +5 feet status bonus to your Speed for 6 seconds. Amped, +10 feet. The rules spend 2 actions and Stride twice; here the striding is your own.
+  heightened: The amp's teleport at 4th rank is TBA.

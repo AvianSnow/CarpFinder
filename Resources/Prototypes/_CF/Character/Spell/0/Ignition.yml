@@ -1,0 +1,15 @@
+- type: cfSpell
+  id: Ignition
+  name: Ignition
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Attack, Concentrate, Fire, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Spell attack
+  summary: A jet of flame deals 2d6 fire damage on a hit, or a touch version deals 1d6 persistent fire.
+  success: Full fire damage.
+  failure: No damage.
+  heightened: The ranged damage increases by 1d6 at 3rd rank and every 2 ranks after.

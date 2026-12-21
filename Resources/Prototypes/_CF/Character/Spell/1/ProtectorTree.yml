@@ -1,0 +1,12 @@
+- type: cfSpell
+  id: ProtectorTree
+  name: Protector Tree
+  rank: 1
+  traditions: [Primal]
+  traits: [Concentrate, Manipulate, Plant, Wood]
+  actionCost: Three
+  components: Material, somatic, verbal
+  range: 30 feet
+  duration: 1 minute
+  summary: "A tree with AC 10 and 10 Hit Points grows on a free square for 1 minute. It blocks the way and gives cover. TBA: taking Strikes meant for allies beside it."
+  heightened: The tree has 10 more Hit Points for each rank above 1st (TBA).

@@ -1,0 +1,17 @@
+- type: cfSpell
+  id: Charm
+  name: Charm
+  rank: 1
+  traditions: [Arcane, Occult, Primal]
+  traits: [Concentrate, Emotion, Incapacitation, Manipulate, Mental]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Will
+  duration: 1 hour
+  summary: The target's attitude toward you improves. It knows you used magic when the spell ends.
+  criticalSuccess: The creature is unaffected and knows you tried to charm it.
+  success: The creature is unaffected and knows you tried to charm it.
+  failure: Attitude improves by one step.
+  criticalFailure: Attitude improves by two steps.
