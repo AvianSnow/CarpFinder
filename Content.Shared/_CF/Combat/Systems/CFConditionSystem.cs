@@ -1455,7 +1455,8 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// (sanctuary's Will save). <paramref name="source"/> is the creature that caused it (charm).
     /// </summary>
     /// <returns>False when immunity, an invalid controller or a counteract blocked the attempt.</returns>
-    public bool ApplyCondition(EntityUid target, CFConditionKind kind, int value, float seconds, EntityUid source, int dc, int rank = 0)
+    public bool ApplyCondition(EntityUid target, CFConditionKind kind, int value, float seconds, EntityUid source, int dc, int rank = 0,
+        HashSet<ProtoId<CFTraitPrototype>>? traits = null)
     {
         if (IsImmune(target, kind)
             || kind == CFConditionKind.Controlled && (source == target || !source.IsValid()))
@@ -1519,7 +1520,7 @@ public sealed partial class CFConditionSystem : EntitySystem
                 ApplyStupefied(target, value, seconds);
                 break;
             case CFConditionKind.Sickened:
-                ApplySickened(target, value, seconds, source, dc);
+                ApplySickened(target, value, seconds, source, dc, traits);
                 break;
             case CFConditionKind.Petrified:
                 ApplyValue(target, kind, 1, seconds);

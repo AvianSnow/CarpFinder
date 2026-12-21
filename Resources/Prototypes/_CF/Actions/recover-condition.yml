@@ -4,6 +4,8 @@
   name: Retch
   description: Attempt a Fortitude save against the source of your sickness. Success reduces sickened by one, or two on a critical success.
   components:
+  - type: Action
+    temporary: true
   - type: CFRetchAction
 
 - type: entity
@@ -12,6 +14,8 @@
   name: Brush Off Dander
   description: Brush away the irritant left by a goblin dog.
   components:
+  - type: Action
+    temporary: true
   - type: CFBrushDanderAction
   - type: CFTrait
     traits: [Manipulate]

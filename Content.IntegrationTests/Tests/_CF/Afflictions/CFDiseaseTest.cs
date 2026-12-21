@@ -4,6 +4,9 @@ using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -59,6 +62,53 @@ public sealed class CFDiseaseTest : GameTest
             system.Expose(uid, "CFVirulentDiseaseTest");
             Assert.That(active.Stage, Is.EqualTo(1));
             Assert.That(active.RecoveryStarted);
+        });
+    }
+
+    [Test]
+    public async Task CreatedFleshwarpHasNoHungerAndResistsDiseaseOnly()
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2));
+        await Server.WaitAssertion(() =>
+        {
+            var uid = Hero(map);
+            var needs = SEntMan.GetComponent<SatiationComponent>(uid);
+            Assert.That(needs.Has(SatiationSystem.Hunger));
+            Assert.That(needs.Has(SatiationSystem.Thirst));
+            var heritage = Server.ProtoMan.Index<CFHeritagePrototype>("CreatedFleshwarp");
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(uid, heritage.Grants, heritage.ID);
+            Assert.That(needs.Has(SatiationSystem.Hunger), Is.False);
+            Assert.That(needs.Has(SatiationSystem.Thirst));
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var normal = conditions.DefenseModifier(uid, CFDefenseType.Fortitude);
+            Assert.That(conditions.DefenseModifier(uid, CFDefenseType.Fortitude, new() { "Disease" }), Is.EqualTo(normal + 2));
+            Assert.That(conditions.DefenseModifier(uid, CFDefenseType.Fortitude, new() { "Poison" }), Is.EqualTo(normal));
+        });
+    }
+
+    [Test]
+    public async Task IrongutOnlyImprovesIngestedSavesAndRetchKeepsTheOriginalCause()
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2));
+        await Server.WaitAssertion(() =>
+        {
+            var uid = Hero(map, "IrongutGoblin");
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            var normal = conditions.DefenseModifier(uid, CFDefenseType.Fortitude);
+            var args = new CFEffectArgs { User = uid, Target = uid, Source = uid, Dc = 16, Traits = new() { "Ingested", "Poison" } };
+            Assert.That(conditions.DefenseModifier(uid, CFDefenseType.Fortitude, args.Traits), Is.EqualTo(normal + 2));
+            Assert.That(conditions.DefenseModifier(uid, CFDefenseType.Fortitude, new() { "Poison" }), Is.EqualTo(normal));
+            Assert.That(bonuses.UpgradeSave(uid, CFDefenseType.Fortitude, CFDegree.Success, args.Traits), Is.EqualTo(CFDegree.CriticalSuccess));
+            Assert.That(bonuses.UpgradeSave(uid, CFDefenseType.Will, CFDegree.Success, args.Traits), Is.EqualTo(CFDegree.Success));
+            var effect = new CFApplyConditionEffect { Condition = CFConditionKind.Sickened };
+            effect.Apply(SEntMan, args);
+            args.Traits.Clear();
+            effect.Apply(SEntMan, args);
+            var sicknesses = SEntMan.GetComponent<CFConditionComponent>(uid).Sicknesses!;
+            Assert.That(sicknesses.Count, Is.EqualTo(2));
+            Assert.That(sicknesses[0].Traits.Contains("Ingested"));
+            Assert.That(sicknesses[1].Traits.Contains("Ingested"), Is.False);
         });
     }
 

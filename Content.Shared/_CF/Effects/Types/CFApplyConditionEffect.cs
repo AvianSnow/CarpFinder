@@ -31,7 +31,7 @@ public sealed partial class CFApplyConditionEffect : CFEffect
         if (args.Target is not { } target)
             return;
 
-        if (entities.System<CFConditionSystem>().ApplyCondition(target, Condition, Value, DurationSeconds, args.User, args.Dc, args.Rank))
+        if (entities.System<CFConditionSystem>().ApplyCondition(target, Condition, Value, DurationSeconds, args.User, args.Dc, args.Rank, args.Traits))
             entities.System<CFCounteractSystem>().Note(args, target, DurationSeconds, Condition);
     }
 }

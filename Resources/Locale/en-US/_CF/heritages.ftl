@@ -36,7 +36,7 @@ cf-heritage-wellspring-gnome-desc = Choose one arcane, divine or occult cantrip.
 cf-heritage-charhide-goblin = Charhide Goblin
 cf-heritage-charhide-goblin-desc = Fire resistance equal to half your level (at least 1), and the flat check to end persistent fire damage is DC 10 instead of 15.
 cf-heritage-irongut-goblin = Irongut Goblin
-cf-heritage-irongut-goblin-desc = You can live on garbage, and sickness from something you ate is much easier to resist. TBA
+cf-heritage-irongut-goblin-desc = You gain a +2 circumstance bonus to saves against afflictions and sickness from things you swallowed, including when you retch. A successful Fortitude save against them becomes a critical success.
 cf-heritage-razortooth-goblin = Razortooth Goblin
 cf-heritage-razortooth-goblin-desc = Your jaws are a finesse unarmed attack that deals 1d6 piercing damage.
 cf-heritage-snow-goblin = Snow Goblin
@@ -250,7 +250,7 @@ cf-heritage-wisp-fetchling = Wisp Fetchling
 cf-heritage-wisp-fetchling-desc = Shadow Blur, once a day: you blur into shadow and are concealed for 6 seconds.
 
 cf-heritage-created-fleshwarp = Created Fleshwarp
-cf-heritage-created-fleshwarp-desc = Your body was assembled. Disease and poison meant for a natural body are easier to resist. TBA
+cf-heritage-created-fleshwarp-desc = Your assembled body needs no food. You gain a +2 circumstance bonus to saves against disease.
 cf-heritage-mutated-fleshwarp = Mutated Fleshwarp
 cf-heritage-mutated-fleshwarp-desc = +1 circumstance bonus to Climb, and +1 circumstance bonus to your DC against Shove, Trip, Disarm, Grapple and Reposition.
 cf-heritage-shapewrought-fleshwarp = Shapewrought Fleshwarp

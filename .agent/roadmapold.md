@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Created Fleshwarp and Irongut Goblin, 21 December 2026
+
+Created Fleshwarps have no hunger and gain a circumstance bonus against disease. Irongut Goblins gain a bonus and better Fortitude successes against ingested effects. Retch uses the traits of the source that caused the sickness. Retch and Brush Off Dander are temporary actions that are deleted on removal. Both builds and all 47 tests passed. The player stayed in Sky Castle for 184 seconds with no logged errors.
+
 ## Virulent recovery and lasting plague symptoms, 21 December 2026
 
 Two consecutive ordinary successes or a critical success reduce a virulent affliction by one stage. Another exposure to a disease cannot increase its stage. Sewer Rat grants immunity to Putrid Plague alone. Plague sickness lasts until recovery and slowing follows the current stage, with independent effects preserved. The existing three-stage cap stays in place. Both builds and 45 integration tests passed. The player stayed in Sky Castle for 184 seconds with no logged errors.

@@ -16,6 +16,8 @@ using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.ZLevels;
 using Content.Shared.Inventory;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Prototypes;
@@ -322,6 +324,16 @@ public sealed partial class CFGrantRage : CFGrant
         options.RageKeenSenses |= KeenSenses;
         options.RageBulk = Math.Max(options.RageBulk, Bulk);
         entities.Dirty(args.Mob, options);
+    }
+}
+
+/// <summary>A created body has no need for food. Leave thirst and other needs intact.</summary>
+public sealed partial class CFGrantNoHunger : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        if (entities.TryGetComponent(args.Mob, out SatiationComponent? needs))
+            entities.System<SatiationSystem>().RemoveSatiationType((args.Mob, needs), SatiationSystem.Hunger);
     }
 }
 

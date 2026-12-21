@@ -185,6 +185,15 @@
   name: cf-heritage-irongut-goblin
   description: cf-heritage-irongut-goblin-desc
   ancestries: [Goblin]
+  grants:
+    - !type:CFGrantSaveUpgrade
+      save: Fortitude
+      trait: Ingested
+    - !type:CFGrantBonus
+      stat: Saves
+      type: Circumstance
+      value: 2
+      trait: Ingested
 
 - type: cfHeritage
   id: RazortoothGoblin
@@ -1208,6 +1217,13 @@
   name: cf-heritage-created-fleshwarp
   description: cf-heritage-created-fleshwarp-desc
   ancestries: [Fleshwarp]
+  grants:
+    - !type:CFGrantNoHunger {}
+    - !type:CFGrantBonus
+      stat: Saves
+      type: Circumstance
+      value: 2
+      trait: Disease
 
 - type: cfHeritage
   id: MutatedFleshwarp

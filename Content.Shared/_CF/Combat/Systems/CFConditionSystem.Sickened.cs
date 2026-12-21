@@ -3,6 +3,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Traits;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Combat;
@@ -14,10 +15,11 @@ public sealed partial class CFRetchActionComponent : Component;
 public sealed partial class CFBrushDanderActionComponent : Component;
 
 /// <summary>Keep the original DC and expiry of each source, even when a stronger effect masks it.</summary>
-public sealed class CFSickness(EntityUid source, int dc, int value, TimeSpan until)
+public sealed class CFSickness(EntityUid source, int dc, int value, TimeSpan until, HashSet<ProtoId<CFTraitPrototype>>? traits)
 {
     public readonly EntityUid Source = source;
     public readonly int Dc = dc;
+    public readonly HashSet<ProtoId<CFTraitPrototype>> Traits = traits == null ? new() : new(traits);
     public int Value = value;
     public TimeSpan Until = until;
 }
@@ -33,7 +35,8 @@ public sealed partial class CFConditionSystem
         CFBonusStat.Perception, CFBonusStat.SkillChecks,
     };
 
-    private void ApplySickened(EntityUid target, int value, float seconds, EntityUid source, int dc)
+    private void ApplySickened(EntityUid target, int value, float seconds, EntityUid source, int dc,
+        HashSet<ProtoId<CFTraitPrototype>>? traits)
     {
         value = _reactions.AnswerSickened(target, value);
         if (value <= 0)
@@ -45,9 +48,10 @@ public sealed partial class CFConditionSystem
         var cond = Ensure(target);
         var until = _timing.CurTime + TimeSpan.FromSeconds(seconds);
         var effects = cond.Sicknesses ??= new();
-        var existing = effects.Find(s => s.Source == source && s.Dc == dc && s.Value == value);
+        var existing = effects.Find(s => s.Source == source && s.Dc == dc && s.Value == value
+            && (traits == null ? s.Traits.Count == 0 : s.Traits.SetEquals(traits)));
         if (existing == null)
-            effects.Add(new CFSickness(source, dc, value, until));
+            effects.Add(new CFSickness(source, dc, value, until, traits));
         else if (until > existing.Until)
             existing.Until = until;
 
@@ -154,7 +158,7 @@ public sealed partial class CFConditionSystem
         }
 
         args.Handled = true;
-        var degree = RollDefense(user, CFDefenseType.Fortitude, strongest.Dc, out _);
+        var degree = RollDefense(user, CFDefenseType.Fortitude, strongest.Dc, out _, strongest.Traits);
         if (degree is CFDegree.Failure or CFDegree.CriticalFailure)
         {
             _popup.PopupEntity(Loc.GetString("cf-act-retch-no-change"), user, user);
