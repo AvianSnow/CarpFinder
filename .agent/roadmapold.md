@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Cave ground and route choices, 21 December 2026
+
+The two cave layouts can now place loose stone and narrow passages with the existing rock sprites by vladimir.s. Rock Runner and Tunnel Rat ignore their respective terrain. Paths weigh difficult ground by travel time, keeping personal bonuses out of group routes. The detour test uses the meteor arena's safe side lane after its first route ran against hazards. The full build and all 332 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Spell line of effect, 21 December 2026
 
 Spells check for solid barriers by default. Low cover still lets spells through. Aiming at an unreachable point spends nothing. Area spells without a spreading fill check from the origin to each creature before applying a target limit. The preview and NPC targeting also respect walls. Two skipped cone tests failed in isolation because they placed a target outside their clear floor. Expanding that floor resolved both without changing their assertions. The full build and all 105 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

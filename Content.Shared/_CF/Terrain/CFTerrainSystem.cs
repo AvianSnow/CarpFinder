@@ -254,6 +254,34 @@ public sealed partial class CFTerrainSystem : EntitySystem
         return level;
     }
 
+    /// <summary>Cost of the fixed terrain on a route. A shared path cannot depend on the leader's feats.</summary>
+    public int PathLevel(EntityUid uid, EntityUid grid, MapGridComponent gridComp, Vector2i tile, bool individual)
+    {
+        var walker = individual ? CompOrNull<CFTerrainWalkerComponent>(uid) : null;
+        if (walker != null && _timing.CurTime < walker.IgnoreAllUntil)
+            return 0;
+
+        int Cost(CFTerrainCause cause, bool greater, bool magical)
+        {
+            if (!individual)
+                return greater ? 2 : 1;
+            return Count(uid, walker, cause, greater, magical);
+        }
+
+        var level = 0;
+        if (_map.TryGetTileRef(grid, gridComp, tile, out var tileRef)
+            && _tiles[tileRef.Tile.TypeId] is ContentTileDefinition { CFDifficultTerrain: { } cause } definition)
+            level = Cost(cause, definition.CFGreaterDifficultTerrain, false);
+
+        var anchored = _map.GetAnchoredEntities(grid, gridComp, tile);
+        while (level < 2 && anchored.MoveNext(out var entry))
+        {
+            if (TryComp(entry.Value, out CFDifficultTerrainComponent? terrain))
+                level = Math.Max(level, Cost(terrain.Cause, terrain.Greater, terrain.Magical));
+        }
+        return level;
+    }
+
     private int Count(EntityUid uid, CFTerrainWalkerComponent? walker, CFTerrainCause cause, bool greater, bool magical)
     {
         var level = greater ? 2 : 1;

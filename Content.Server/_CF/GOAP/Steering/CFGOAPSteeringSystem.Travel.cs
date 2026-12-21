@@ -45,7 +45,7 @@ public sealed partial class CFGOAPSteeringSystem
     private Vector2 NextStop(Entity<CFGOAPSteeringComponent> ent, Vector2 place, bool alone, out bool onRoute)
     {
         onRoute = false;
-        if (CanWalkStraight(ent, place)
+        if (PreferDirectPath(ent, place)
             || Transform(ent).GridUid is not { } grid
             || !TryComp(grid, out MapGridComponent? gridComp))
         {

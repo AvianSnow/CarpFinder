@@ -416,6 +416,39 @@ public sealed class CFGOAPSteeringTest : GameTest
     }
 
     [Test]
+    public async Task AShortDetourBeatsRubbleUnlessTheCreatureIgnoresIt()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var transform = SEntMan.System<SharedTransformSystem>();
+            var maps = SEntMan.System<SharedMapSystem>();
+            var steering = SEntMan.System<CFGOAPSteeringSystem>();
+            var grid = SEntMan.GetComponent<MapGridComponent>(map.Grid);
+            var mob = SEntMan.SpawnAttachedTo("CFSteeringMob", map.Local(3, 0));
+            var state = SEntMan.EnsureComponent<CFGOAPSteeringComponent>(mob);
+            var start = maps.LocalToTile(map.Grid, grid, map.Local(3, 0));
+            var goal = transform.ToMapCoordinates(map.Local(5, 1)).Position;
+            // The arena has a safe side lane between columns 3 and 5, bounded by lava.
+            for (var x = 4; x <= 5; x++)
+                SEntMan.SpawnAttachedTo("CFCaveScree", map.Local(x, 0));
+
+            Assert.That(steering.IsWalkable(mob, transform.ToMapCoordinates(map.Local(4, 0))));
+            steering.Navigate(mob, goal, null, alone: true);
+            Assert.That(state.UsingField, Is.True);
+            Assert.That(state.OwnField.Arrows[start], Is.EqualTo(Vector2.UnitY));
+
+            SEntMan.System<CFTerrainSystem>().Walker(mob).Ignores.Add(CFTerrainCause.Stone);
+            steering.BuildField(mob, state.OwnField, goal);
+            Assert.That(state.OwnField.Arrows[start], Is.EqualTo(Vector2.Normalize(Vector2.One)));
+
+            var shared = new CFGOAPFlowField();
+            steering.BuildField(mob, shared, goal);
+            Assert.That(shared.Arrows[start], Is.EqualTo(Vector2.UnitY));
+        });
+    }
+
+    [Test]
     public async Task AStraightLineNeedsFloorUnderIt()
     {
         var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);

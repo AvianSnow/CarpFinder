@@ -61,6 +61,7 @@ public sealed class CFTerrainTest : GameTest
 
     private CFDevMap _map = default!;
 
+    private static readonly ProtoId<CFHeritagePrototype> TunnelRat = "TunnelRat";
     private CFTerrainSystem Terrain => SEntMan.System<CFTerrainSystem>();
 
     private EntityUid Spawn(int x, string id = "CFTerrainTestHero")
@@ -215,6 +216,26 @@ public sealed class CFTerrainTest : GameTest
             Assert.That(cover.StealthBonus(hero, foe), Is.EqualTo(2));
             SEntMan.System<SharedTransformSystem>().SetCoordinates(hero, _map.Local(1, 0));
             Assert.That(cover.Cover(hero, foe), Is.EqualTo(CFCover.None));
+        });
+    }
+
+    [TestCase("CFCaveScree", CFTerrainCause.Stone)]
+    [TestCase("CFCavePinch", CFTerrainCause.Tight)]
+    public async Task CaveTerrainRewardsTheRightTraining(string terrain, CFTerrainCause cause)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var obstacle = SEntMan.SpawnAttachedTo(terrain, _map.Local(0, 0));
+            Assert.That(SEntMan.GetComponent<CFDifficultTerrainComponent>(obstacle).Cause, Is.EqualTo(cause));
+            Assert.That(Speed(Spawn(0)), Is.EqualTo(0.5f).Within(0.01));
+            var dwarf = Spawn(0);
+            Give(dwarf, "CFRockRunner");
+            var rat = Spawn(0);
+            var grants = Server.ProtoMan.Index(TunnelRat).Grants;
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(rat, grants, "heritage:TunnelRat");
+            Assert.That(Speed(dwarf), Is.EqualTo(cause == CFTerrainCause.Stone ? 1f : 0.5f).Within(0.01));
+            Assert.That(Speed(rat), Is.EqualTo(cause == CFTerrainCause.Tight ? 1f : 0.5f).Within(0.01));
         });
     }
 

@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server.CF.GOAP.Encounters;
 using Content.Shared.CF.GOAP;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.ZLevels.Flight;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Map;
@@ -13,6 +14,7 @@ namespace Content.Server.CF.GOAP.Steering;
 public sealed partial class CFGOAPSteeringSystem
 {
     [Dependency] private CFCreatureFlightSystem _flight = default!;
+    [Dependency] private CFTerrainSystem _terrain = default!;
 
     private static readonly ProtoId<CFGOAPProfilePrototype> DefaultProfile = "Default";
 
@@ -79,7 +81,7 @@ public sealed partial class CFGOAPSteeringSystem
 
         var rerouted = steering.Rerouted;
         steering.Rerouted = false;
-        if (CanWalkStraight(uid, goal))
+        if (PreferDirectPath(uid, goal))
         {
             if (!steering.UsingField && !rerouted && !HeadingElsewhere(steering, goal, target))
                 return;
@@ -340,6 +342,37 @@ public sealed partial class CFGOAPSteeringSystem
         return _maps.TryGetTileRef(grid, gridComp, _maps.WorldToTile(grid, gridComp, point), out var tile) && !tile.Tile.IsEmpty;
     }
 
+    /// <summary>Use the route costs if the straight line crosses slowing terrain. The starting and
+    /// destination tiles have to be crossed regardless, so neither should trigger a detour.</summary>
+    private bool PreferDirectPath(EntityUid uid, Vector2 goal)
+    {
+        if (!CanWalkStraight(uid, goal))
+            return false;
+
+        if (_flight.CanFly(uid) || Transform(uid).GridUid is not { } grid || !TryComp(grid, out MapGridComponent? gridComp))
+            return true;
+
+        var from = _transform.GetWorldPosition(uid);
+        var length = (goal - from).Length();
+        if (length <= FloorStep)
+            return true;
+
+        var last = _maps.WorldToTile(grid, gridComp, from);
+        var end = _maps.WorldToTile(grid, gridComp, goal);
+        var direction = (goal - from) / length;
+        for (var along = FloorStep; along < length; along += FloorStep)
+        {
+            var tile = _maps.WorldToTile(grid, gridComp, from + along * direction);
+            if (tile == last || tile == end)
+                continue;
+            if (_terrain.PathLevel(uid, grid, gridComp, tile, individual: true) > 0)
+                return false;
+            last = tile;
+        }
+
+        return true;
+    }
+
     private bool IsSideClear(EntityUid uid, Vector2 from, Vector2 direction, float length)
     {
         return !TryFeel(uid, from, direction, length, out var hit) || HasComp<MobStateComponent>(hit.Entity);
@@ -424,11 +457,7 @@ public sealed partial class CFGOAPSteeringSystem
 
         field.Arrows = CFGOAPFlowFieldBuilder.BuildFlee(
             _maps.WorldToTile(grid, gridComp, threat),
-            tile =>
-            {
-                var cost = TileCost(uid, field, grid, gridComp, tile);
-                return cost > DoorCost ? CFGOAPFlowFieldBuilder.Blocked : cost;
-            },
+            tile => TileCost(uid, field, grid, gridComp, tile, fleeing: true),
             FleeReach);
     }
 
@@ -441,6 +470,6 @@ public sealed partial class CFGOAPSteeringSystem
             return !IsDangerous(point, uid);
 
         var tile = _maps.WorldToTile(grid, gridComp, point.Position);
-        return TileCost(uid, FieldOf((uid, steering)), grid, gridComp, tile) == 0;
+        return TileCost(uid, FieldOf((uid, steering)), grid, gridComp, tile, terrain: false) == 0;
     }
 }

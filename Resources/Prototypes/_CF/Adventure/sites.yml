@@ -67,6 +67,12 @@
     - near: Narrow
       chance: 0.15
       entities: [ CFSpiderWeb ]
+    - near: Narrow
+      chance: 0.18
+      entities: [ CFCavePinch ]
+    - near: Wall
+      chance: 0.07
+      entities: [ CFCaveScree ]
     # Dug into the rock off the cave, where it has room (CFCaveAnnexShaper), after the stock Lavaland mineshaft,
     # mining outpost and miner's tomb. Each joins the cave by one opening and holds no encounter.
     annexes:
@@ -680,6 +686,12 @@
     - near: Narrow
       chance: 0.15
       entities: [ CFSpiderWeb ]
+    - near: Narrow
+      chance: 0.18
+      entities: [ CFCavePinch ]
+    - near: Wall
+      chance: 0.07
+      entities: [ CFCaveScree ]
   wall: CFWallStone
   roofed: true
   decals: Cave

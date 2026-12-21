@@ -128,7 +128,8 @@ public sealed partial class CFGOAPSteeringSystem
     }
 
     /// <summary>What crossing a tile adds to a field. Dangerous tiles are blocked, so the arrows lead around lava.</summary>
-    private int TileCost(EntityUid uid, CFGOAPFlowField field, EntityUid grid, MapGridComponent gridComp, Vector2i tile)
+    private int TileCost(EntityUid uid, CFGOAPFlowField field, EntityUid grid, MapGridComponent gridComp, Vector2i tile,
+        bool terrain = true, bool fleeing = false)
     {
         // Only a creature's own field may lead through fire it is too dim to fear: a group's field is read by all of
         // them, so it goes round as the sharpest would.
@@ -168,6 +169,16 @@ public sealed partial class CFGOAPSteeringSystem
                 return CFGOAPFlowFieldBuilder.Blocked;
 
             cost = Math.Max(cost, extra);
+        }
+
+        if (fleeing && cost > DoorCost)
+            return CFGOAPFlowFieldBuilder.Blocked;
+
+        // A straight tile costs 10. Difficult ground takes twice as long, greater three times.
+        if (terrain && !flying)
+        {
+            var individual = CompOrNull<CFGOAPSteeringComponent>(uid)?.OwnField == field;
+            cost += 10 * _terrain.PathLevel(uid, grid, gridComp, tile, individual);
         }
 
         return cost;
