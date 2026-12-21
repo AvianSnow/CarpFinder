@@ -29,6 +29,7 @@
                         <Label Name="MaterialsLabel" Text="{Loc 'cf-craft-window-materials'}" StyleClasses="LabelSubText" />
                         <BoxContainer Name="Requirements" Orientation="Vertical" Margin="0 0 0 4" />
                         <Label Name="BlockedLabel" FontColorOverride="#d9534f" Visible="False" />
+                        <Button Name="ProjectButton" Visible="False" Disabled="True" SetHeight="32" Margin="0 4 0 0" />
                         <Button Name="CraftButton" Text="{Loc 'cf-craft-window-craft'}" Disabled="True" SetHeight="32" Margin="0 4 0 0" />
                     </BoxContainer>
                 </PanelContainer>

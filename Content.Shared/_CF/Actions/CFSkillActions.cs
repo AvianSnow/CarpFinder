@@ -20,6 +20,7 @@ public sealed partial class CFSkillActionsComponent : Component
     public TimeSpan NextSubsist;
 
     /// <summary>A completed job, including a failed roll, uses this character's day of work.</summary>
+    [DataField, AutoNetworkedField]
     public bool Worked;
 
     [DataField]

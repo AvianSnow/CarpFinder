@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Client.CF.Crafting.Stations;
 using Content.Client.CF.Stylesheets;
 using Content.Client.CF.UserInterface.Controls;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Modular;
 using Content.Shared.DoAfter;
@@ -35,6 +36,9 @@ public sealed partial class CFWorkbenchWindow : DefaultWindow
     private static readonly Color Met = Color.FromHex("#8fbf6f");
 
     public event Action<ProtoId<CFCraftingRecipePrototype>>? OnCraft;
+    public event Action<ProtoId<CFCraftingRecipePrototype>>? OnDailyProject;
+    private bool _canProject;
+    private bool? _shownJobUsed;
 
     /// <summary>An item, a slot, and the piece chosen for it (null for none).</summary>
     public event Action<NetEntity, ProtoId<CFModularSlotPrototype>, ProtoId<CFModularPartPrototype>?>? OnPiece;
@@ -63,6 +67,12 @@ public sealed partial class CFWorkbenchWindow : DefaultWindow
         {
             if (_selected is { } recipe)
                 OnCraft?.Invoke(recipe);
+        };
+
+        ProjectButton.OnPressed += _ =>
+        {
+            if (_selected is { } recipe)
+                OnDailyProject?.Invoke(recipe);
         };
 
         TabContainer.SetTabTitle(CraftTab, Loc.GetString("cf-craft-window-tab-craft"));
@@ -95,6 +105,22 @@ public sealed partial class CFWorkbenchWindow : DefaultWindow
     {
         base.FrameUpdate(args);
         SetProgress(CraftProgress());
+        RefreshProject();
+    }
+
+    private void RefreshProject()
+    {
+        if (!ProjectButton.Visible)
+            return;
+        var used = _player.LocalEntity is { } user
+            && _entities.TryGetComponent<CFSkillActionsComponent>(user, out var actions) && actions.Worked;
+        ProjectButton.Disabled = used || !_canProject;
+        if (used == _shownJobUsed)
+            return;
+        _shownJobUsed = used;
+        ProjectButton.Text = used
+            ? Loc.GetString("cf-craft-job-used")
+            : Loc.GetString("cf-craft-daily", ("seconds", CFCraftingRecipePrototype.ExtraWorkSeconds));
     }
 
     /// <summary>How far the local player's craft has got, read from their do-afters.</summary>
@@ -298,6 +324,16 @@ public sealed partial class CFWorkbenchWindow : DefaultWindow
             BlockedLabel.Text = Loc.GetString(entry.Blocked);
 
         CraftButton.Disabled = !entry.HasMaterials || entry.Blocked != null;
+        _canProject = entry.HasProjectMaterials && entry.Blocked == null;
+        var project = recipe.DailySaving();
+        ProjectButton.Visible = project != null;
+        if (project is { } saving)
+        {
+            ProjectButton.ToolTip = Loc.GetString("cf-craft-daily-info",
+                ("normal", recipe.Requirements[saving.Index].Title(_prototypes)),
+                ("reduced", saving.Reduced.Title(_prototypes)));
+            RefreshProject();
+        }
         Station.Show(_bench, recipe, entry.Met ?? new List<bool>());
     }
 
@@ -325,6 +361,7 @@ public sealed partial class CFWorkbenchWindow : DefaultWindow
         Requirements.RemoveAllChildren();
         BlockedLabel.Visible = false;
         CraftButton.Disabled = true;
+        ProjectButton.Visible = false;
         Station.Show(_bench, null, Array.Empty<bool>());
     }
 

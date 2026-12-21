@@ -14,6 +14,7 @@ public sealed class CFWorkbenchBoundUserInterface(EntityUid owner, Enum uiKey) :
 
         _window = this.CreateWindow<CFWorkbenchWindow>();
         _window.OnCraft += recipe => SendMessage(new CFWorkbenchCraftMessage(recipe));
+        _window.OnDailyProject += recipe => SendMessage(new CFWorkbenchCraftMessage(recipe, dailyProject: true));
         _window.OnPiece += (item, slot, part) => SendMessage(new CFWorkbenchModularMessage(item, slot, part));
 
         // The middle of the window is a picture of this bench, chosen by what it makes.

@@ -36,6 +36,39 @@ public sealed partial class CFCraftingRecipePrototype : IPrototype
     /// <summary>The result is a rune. It is put on a matching item on the bench instead of being made. See <c>CFRuneSystem</c>.</summary>
     [DataField]
     public bool AttachRune;
+
+    public const int ExtraWorkSeconds = 30;
+
+    /// <summary>A daily project saves one unit of the largest counted ingredient.
+    /// Keep a full unit in the recipe and leave raw composition, measured in varying pieces, alone.</summary>
+    public (int Index, CFCraftRequirement Reduced)? DailySaving()
+    {
+        if (AttachRune || Category is CFRecipeCategory.Alchemy or CFRecipeCategory.Food)
+            return null;
+
+        var index = -1;
+        var largest = 1;
+        for (var i = 0; i < Requirements.Count; i++)
+        {
+            var requirement = Requirements[i];
+            if (requirement is not (CFStackRequirement or CFItemRequirement) || requirement.Count <= largest)
+                continue;
+            largest = requirement.Count;
+            index = i;
+        }
+
+        if (index < 0)
+            return null;
+
+        // A prototype is shared by every workbench. Never change its ingredient counts.
+        CFCraftRequirement reduced = Requirements[index] switch
+        {
+            CFStackRequirement stack => new CFStackRequirement { Stack = stack.Stack, Count = largest - 1 },
+            CFItemRequirement item => new CFItemRequirement { ProtoId = item.ProtoId, Count = largest - 1 },
+            _ => throw new InvalidOperationException(),
+        };
+        return (index, reduced);
+    }
 }
 
 /// <summary>

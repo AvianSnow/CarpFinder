@@ -32,6 +32,30 @@ public sealed class CFWorkbenchWindowTest : GameTest
     }
 
     [Test]
+    public async Task DailyProjectShowsTheDiscountAndLeavesCraftDisabledWhenOneBarShort()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var window = new CFWorkbenchWindow();
+            window.UpdateState(new CFWorkbenchState(new List<CFWorkbenchEntry>
+            {
+                new("RatArmor", 14, false, null, new List<bool> { false }, HasProjectMaterials: true),
+                new("IronBuckle", 14, true, null, new List<bool> { true }),
+            }, new List<CFWorkbenchModularEntry>(), new List<NetEntity>()));
+            window.Pick("RatArmor");
+            var project = Descendants<Button>(window).Single(b => b.Name == "ProjectButton");
+            var craft = Descendants<Button>(window).Single(b => b.Name == "CraftButton");
+            Assert.That(project.Visible);
+            Assert.That(project.Disabled, Is.False);
+            Assert.That(project.ToolTip, Does.Contain("x5").And.Contain("x6"));
+            Assert.That(craft.Disabled);
+            window.Pick("IronBuckle");
+            Assert.That(project.Visible, Is.False);
+            Assert.That(craft.Disabled, Is.False);
+        });
+    }
+
+    [Test]
     public async Task RecipeButtonsKeepTheirSizeWhenSelected()
     {
         CFWorkbenchWindow window = null!;

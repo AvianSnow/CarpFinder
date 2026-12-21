@@ -82,6 +82,7 @@ public sealed partial class CFSkillActionSystem
 
         args.Handled = true;
         ent.Comp.Worked = true;
+        Dirty(ent);
         var ability = args.Skill == CFAbilitySkill.Performance ? CFAbility.Charisma : CFAbility.Intelligence;
         var degree = _conditions.RollSkillAgainst(ent, args.Skill.ToString(), ability, CFCraftingRules.LevelDc(args.Level), out _);
         var copper = CFEarnIncome.Pay(args.Level, rank, degree);

@@ -12,9 +12,10 @@ public enum CFWorkbenchUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class CFWorkbenchCraftMessage(ProtoId<CFCraftingRecipePrototype> recipe) : BoundUserInterfaceMessage
+public sealed class CFWorkbenchCraftMessage(ProtoId<CFCraftingRecipePrototype> recipe, bool dailyProject = false) : BoundUserInterfaceMessage
 {
     public readonly ProtoId<CFCraftingRecipePrototype> Recipe = recipe;
+    public readonly bool DailyProject = dailyProject;
 }
 
 /// <summary>
@@ -27,7 +28,8 @@ public readonly record struct CFWorkbenchEntry(
     int Dc,
     bool HasMaterials,
     string? Blocked,
-    List<bool> Met);
+    List<bool> Met,
+    bool HasProjectMaterials = false);
 
 /// <summary>Puts a cosmetic piece in a slot of an item on the bench, or empties the slot when <see cref="Part"/> is null.</summary>
 [Serializable, NetSerializable]
@@ -67,6 +69,8 @@ public sealed partial class CFCraftDoAfterEvent : DoAfterEvent
 {
     [DataField(required: true)]
     public ProtoId<CFCraftingRecipePrototype> Recipe;
+
+    [DataField] public bool DailyProject;
 
     public override DoAfterEvent Clone() => this;
 }
