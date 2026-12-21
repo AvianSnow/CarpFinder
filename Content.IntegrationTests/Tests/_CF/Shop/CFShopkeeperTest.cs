@@ -454,6 +454,71 @@ public sealed class CFShopkeeperTest : GameTest
         });
     }
 
+    [TestCase(1, CFProficiencyRank.Trained, CFDegree.CriticalFailure, 0)]
+    [TestCase(3, CFProficiencyRank.Trained, CFDegree.Failure, 8)]
+    [TestCase(4, CFProficiencyRank.Trained, CFDegree.Success, 70)]
+    [TestCase(4, CFProficiencyRank.Expert, CFDegree.Success, 80)]
+    [TestCase(9, CFProficiencyRank.Master, CFDegree.CriticalSuccess, 600)]
+    [TestCase(10, CFProficiencyRank.Expert, CFDegree.CriticalSuccess, 500)]
+    public void JobPayUsesRankAndLevel(int level, CFProficiencyRank rank, CFDegree result, int expected)
+    {
+        Assert.That(CFEarnIncome.Pay(level, rank, result), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public async Task JobPaysOnceAcrossAllBoardsAndSkills()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid worker = default, first = default, second = default;
+        await Server.WaitAssertion(() =>
+        {
+            worker = Speaker();
+            first = SEntMan.SpawnAttachedTo("CFQuestBoard", _map.Local(0, 0));
+            second = SEntMan.SpawnAttachedTo("CFQuestBoard", _map.Local(2, 0));
+            var jobs = SEntMan.System<CFSkillActionSystem>();
+            Assert.That(jobs.StartJob(worker, first, CFAbilitySkill.Performance), Is.False);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(worker);
+            combat.TrainedSkills.Add("Performance");
+            combat.TrainedSkills.Add("Crafting");
+            combat.TrainedSkills.Add("Lore");
+            combat.TrainedSkills.Add("Thievery");
+            Assert.That(jobs.StartJob(worker, first, CFAbilitySkill.Thievery), Is.False);
+            Assert.That(jobs.StartJob(worker, first, CFAbilitySkill.Performance));
+            Assert.That(Coins.Total(worker), Is.EqualTo(1000));
+        });
+        await RunSeconds(13);
+        await Server.WaitAssertion(() =>
+        {
+            var jobs = SEntMan.System<CFSkillActionSystem>();
+            Assert.That(Coins.Total(worker), Is.AnyOf(1020, 1030));
+            Assert.That(jobs.StartJob(worker, second, CFAbilitySkill.Crafting), Is.False);
+            Assert.That(jobs.StartJob(worker, first, CFAbilitySkill.Lore), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task JobChecksTrainingAgainBeforePayment()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid worker = default, board = default;
+        await Server.WaitAssertion(() =>
+        {
+            worker = Speaker();
+            board = SEntMan.SpawnAttachedTo("CFQuestBoard", _map.Local(0, 0));
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(worker);
+            combat.TrainedSkills.Add("Lore");
+            Assert.That(SEntMan.System<CFSkillActionSystem>().StartJob(worker, board, CFAbilitySkill.Lore));
+            combat.TrainedSkills.Remove("Lore");
+        });
+        await RunSeconds(13);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Coins.Total(worker), Is.EqualTo(1000));
+            SEntMan.GetComponent<CFCombatantComponent>(worker).TrainedSkills.Add("Lore");
+            Assert.That(SEntMan.System<CFSkillActionSystem>().StartJob(worker, board, CFAbilitySkill.Lore));
+        });
+    }
+
     [Test]
     public async Task ImpressionTakesTimeAndBelongsToOneSpeaker()
     {

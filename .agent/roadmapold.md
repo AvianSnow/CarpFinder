@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Earn Income at quest boards, 21 December 2026
+
+Trained characters choose Crafting, Lore or Performance at a quest board. One completed job per round pays by result, task level and proficiency, with the critical reward capped at level 10. Canceled work and invalid skill checks consume no job. The full build and all 82 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Vocal diversions and Lengthy Diversion, 21 December 2026
 
 Whistling uses one Deception check against the Perception DC of each observer who can hear. Witch Kholo receive their vocal bonus. Lengthy Diversion adds a round of hiding only against observers beaten critically. The full build and all 117 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

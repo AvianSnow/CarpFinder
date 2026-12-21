@@ -8,6 +8,12 @@ cf-skill-steal-noticed = A hand is in your pocket!
 cf-skill-steal-caught = Caught picking a pocket!
 
 cf-skill-perform = Perform
+cf-job-crafting = Make goods
+cf-job-lore = Advise a customer
+cf-job-performance = Put on a show
+cf-job-start = Earn Income — { $job } ({ $pay } on success, once per round)
+cf-job-paid = You earned { $pay } for today's work.
+cf-job-unpaid = The job went badly. You earned nothing today.
 cf-skill-perform-critical = A dazzling performance!
 cf-skill-perform-success = A good performance.
 cf-skill-perform-failure = A flat performance.
