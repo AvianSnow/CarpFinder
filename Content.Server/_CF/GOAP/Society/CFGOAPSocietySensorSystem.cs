@@ -1,3 +1,4 @@
+using Content.Server.CF.GOAP.Influence;
 using Content.Server.CF.GOAP.Sensors;
 using Content.Server.CF.GOAP.Steering;
 using Content.Server.CF.Temperature;
@@ -53,6 +54,7 @@ public sealed partial class CFGOAPSocietySensorSystem : EntitySystem
 
     private static readonly HashSet<string> LifeGoals = new() { "ShareFood", "Socialize", "StockFood", "TendCrops", "KeepNest" };
 
+    [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
@@ -862,7 +864,7 @@ public sealed partial class CFGOAPSocietySensorSystem : EntitySystem
                 continue;
 
             var distance = (at.Position - here.Position).Length();
-            if (distance >= nearest || !_examine.InRangeUnOccluded(uid, found, SightTiles))
+            if (distance >= nearest || !_influence.CanLocate(uid, found) || !_examine.InRangeUnOccluded(uid, found, SightTiles))
                 continue;
 
             nearest = distance;
@@ -918,7 +920,7 @@ public sealed partial class CFGOAPSocietySensorSystem : EntitySystem
 
             var at = _transform.GetMapCoordinates(candidate);
             var distance = (at.Position - here.Position).Length();
-            if (at.MapId != here.MapId || distance > SightTiles || !_examine.InRangeUnOccluded(uid, candidate, SightTiles))
+            if (at.MapId != here.MapId || distance > SightTiles || !_influence.CanLocate(uid, candidate) || !_examine.InRangeUnOccluded(uid, candidate, SightTiles))
                 continue;
 
             // Whoever it was told to go to wins over whoever is nearest.

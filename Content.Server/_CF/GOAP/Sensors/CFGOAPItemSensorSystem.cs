@@ -1,3 +1,4 @@
+using Content.Server.CF.GOAP.Influence;
 using Content.Server.CF.GOAP.Society;
 using Content.Server.CF.GOAP.Steering;
 using Content.Shared.CF.Combat;
@@ -15,6 +16,7 @@ public sealed partial class CFGOAPItemSensorSystem : EntitySystem
 {
     private const float ItemTiles = 8f;
 
+    [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
@@ -97,7 +99,7 @@ public sealed partial class CFGOAPItemSensorSystem : EntitySystem
                 continue;
 
             var distance = (at.Position - here.Position).Length();
-            if (distance >= nearest || !_examine.InRangeUnOccluded(uid, candidate.Owner, ItemTiles))
+            if (distance >= nearest || !_influence.CanLocate(uid, candidate.Owner) || !_examine.InRangeUnOccluded(uid, candidate.Owner, ItemTiles))
                 continue;
 
             nearest = distance;

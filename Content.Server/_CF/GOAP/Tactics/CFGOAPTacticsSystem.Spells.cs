@@ -1,3 +1,4 @@
+using Content.Server.CF.GOAP.Influence;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.CF.Actions;
@@ -43,6 +44,7 @@ public sealed partial class CFGOAPTacticsSystem
     /// </summary>
     private static readonly CFGOAPCurve NeedCurve = new() { Kind = CFGOAPCurveKind.Logistic, Exponent = 1.5f };
 
+    [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
     [Dependency] private SharedActionsSystem _actionSystem = default!;
     [Dependency] private CFActionPoolSystem _pool = default!;
     [Dependency] private CFBonusSystem _bonuses = default!;
@@ -197,7 +199,7 @@ public sealed partial class CFGOAPTacticsSystem
         _castCandidates.Add(uid);
         foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(uid), CastSearchTiles))
         {
-            if (other.Owner != uid && !_mobState.IsDead(other))
+            if (other.Owner != uid && !_mobState.IsDead(other) && _influence.CanLocate(uid, other))
                 _castCandidates.Add(other);
         }
     }

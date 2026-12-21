@@ -38,13 +38,18 @@ public sealed partial class CFGOAPSystem
             var since = ent.Comp.Checked.TryGetValue(candidate, out var when)
                 ? (float) (now - when).TotalSeconds
                 : float.MaxValue;
+            var tags = candidate.Comp.Tags;
+            if (profile.NodeTags.ContainsKey(CFGOAPNodeTag.Shadow) && Transform(candidate).GridUid is { } grid
+                && _influence.CellAt(grid, CFGOAPInfluenceLayer.Light, Transform(candidate).Coordinates).Intensity < 1f)
+                tags |= CFGOAPNodeTag.Shadow;
+
             var score = CFGOAPNodeScore.Score(
                 candidate.Comp.Weight,
                 position - lkp.Position,
                 ent.Comp.LkpHeading,
                 HasScent(ent, candidate),
                 since,
-                TagMultiplier(profile, candidate.Comp.Tags));
+                TagMultiplier(profile, tags));
 
             if (score <= 0f)
                 continue;

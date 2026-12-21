@@ -28,12 +28,18 @@ Content.Server/_CF/GOAP/
   Sleep/                Switches a brain off while no player is near
   DecisionLog/          DEBUG, to be removed: the decision log
   Encounters/           The spawner and groups
-  Influence/            Scent and noise maps
+  Influence/            Scent, noise and light maps
   Nodes/                Investigation nodes
   Society/              Tribes: needs, farming, stores, talk, strangers, and the language model. See society.md
 Resources/Prototypes/_CF/GOAP/
   goap.yml  tactics.yml  encounters.yml  society.yml
 ```
+
+## Light and detection
+
+Check `CFGOAPInfluenceMapSystem.CanLocate(observer, target)` alongside range and the physical sight line. An undetected target stays lost until found. In darkness a hunter without darkvision needs a sense that reaches the target. An imprecise sense can locate a hidden enemy, but attacks still need the flat check. When a lamp goes out the brain can search the last known position. A quest's siege order still sends its raiders to the ward.
+
+The `Light` layer reads `CFLightSystem` on demand at the center of the grid tile. Bright light scores 1, dim light 0.5 and darkness 0. A profile that weights `Shadow` considers a dim or dark investigation node shaded. Mapper tags still apply. The light layer leaves no trail to decay.
 
 ## One think
 

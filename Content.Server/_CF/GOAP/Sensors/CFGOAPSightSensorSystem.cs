@@ -4,7 +4,7 @@ using Content.Server.CF.GOAP.Society;
 using Content.Server.CF.GOAP.Steering;
 using Content.Server.CF.GOAP.Tactics;
 using Content.Shared.CF.Companions;
-using Content.Shared.CF.Detection;
+using Content.Server.CF.GOAP.Influence;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
@@ -51,7 +51,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     [Dependency] private CFGOAPSteeringSystem _steering = default!;
     [Dependency] private CFGOAPTacticsSystem _tactics = default!;
     [Dependency] private CFGOAPTribeSystem _tribes = default!;
-    [Dependency] private CFStealthSystem _stealth = default!;
+    [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
     [Dependency] private Content.Shared.CF.Classes.CFTauntSystem _taunts = default!;
     [Dependency] private CFGOAPLairSensorSystem _lair = default!;
     [Dependency] private CFGOAPLevelWaySystem _levelWays = default!;
@@ -161,7 +161,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     {
         felt = CompOrNull<CFGOAPSteeringComponent>(uid)?.Felt ?? default;
         return felt.IsValid() && !TerminatingOrDeleted(felt) && !_tribes.Ignores(uid, felt)
-               && !_lair.IsGivenUp(uid, felt);
+               && !_lair.IsGivenUp(uid, felt) && _influence.CanLocate(uid, felt);
     }
 
     /// <summary>A creature its tribe has made peace with is not hunted or looked for any more.</summary>
@@ -191,7 +191,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
                 || !_mobState.IsAlive(mob)
                 || !_factions.CanHarm(uid, mob)
                 || _tribes.Ignores(uid, mob)
-                || _stealth.Detection(mob, uid) == CFDetection.Undetected)
+                || !_influence.CanLocate(uid, mob))
                 continue;
 
             // A companion goes for real enemies by itself, and for anything else only when its master points at it.
@@ -283,7 +283,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
 
         if (group.Target is { } shared && !TerminatingOrDeleted(shared) && _mobState.IsAlive(shared) && !_tribes.Ignores(uid, shared))
         {
-            return _stealth.Detection(shared, uid) != CFDetection.Undetected && _examine.InRangeUnOccluded(uid, shared, SightTiles)
+            return _influence.CanLocate(uid, shared) && _examine.InRangeUnOccluded(uid, shared, SightTiles)
                 ? shared
                 : seen;
         }

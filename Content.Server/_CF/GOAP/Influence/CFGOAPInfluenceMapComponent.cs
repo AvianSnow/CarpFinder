@@ -15,6 +15,9 @@ public enum CFGOAPInfluenceLayer : byte
 
     /// <summary>Where allies are.</summary>
     Ally,
+
+    /// <summary>Present illumination, queried on demand. No emitter memory or decay.</summary>
+    Light,
 }
 
 /// <summary>One square. It records when something was last here and which way it was heading.</summary>

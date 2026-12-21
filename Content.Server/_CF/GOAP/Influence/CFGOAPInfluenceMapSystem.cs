@@ -1,5 +1,7 @@
 using System.Numerics;
 using Content.Shared.CF.Detection;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Lighting;
 using Content.Shared.Chat;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
@@ -43,6 +45,7 @@ public sealed partial class CFGOAPInfluenceMapSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
+    [Dependency] private CFLightSystem _light = default!;
 
     public override void Update(float frameTime)
     {
@@ -111,7 +114,7 @@ public sealed partial class CFGOAPInfluenceMapSystem : EntitySystem
     /// </summary>
     public void Paint(EntityUid grid, CFGOAPInfluenceLayer layer, Vector2i tile, float strength, Vector2 heading, EntityUid emitter)
     {
-        if (!TryComp(grid, out CFGOAPInfluenceMapComponent? map)
+        if (layer == CFGOAPInfluenceLayer.Light || !TryComp(grid, out CFGOAPInfluenceMapComponent? map)
             || _turf.IsTileBlocked(grid, tile, CollisionGroup.Impassable))
             return;
 
@@ -188,8 +191,31 @@ public sealed partial class CFGOAPInfluenceMapSystem : EntitySystem
         return Cell(grid, layer, _maps.CoordinatesToTile(grid, Comp<MapGridComponent>(grid), coordinates));
     }
 
+    /// <summary>Physical cover is checked by the caller. A trail alone does not reveal the current location.</summary>
+    public bool CanLocate(EntityUid observer, EntityUid target)
+    {
+        if (_stealth.Detection(target, observer) == CFDetection.Undetected)
+            return false;
+
+        if (CompOrNull<CFConditionComponent>(observer)?.Blinded == true)
+            return _light.PreciseSense(observer, target) || _stealth.SensesNearby(observer, target);
+
+        return _light.Obscured(target, observer) != CFObscured.Hidden || _stealth.SensesNearby(observer, target);
+    }
+
     public CFGOAPInfluenceCell Cell(EntityUid grid, CFGOAPInfluenceLayer layer, Vector2i tile)
     {
+        if (layer == CFGOAPInfluenceLayer.Light)
+        {
+            var centre = _maps.GridTileToLocal(grid, Comp<MapGridComponent>(grid), tile);
+            var light = _light.LevelAt(_transform.ToMapCoordinates(centre));
+            return new CFGOAPInfluenceCell
+            {
+                Intensity = light switch { CFLightLevel.Bright => 1f, CFLightLevel.Dim => 0.5f, _ => 0f },
+                LastVisit = _timing.CurTime,
+            };
+        }
+
         return TryComp(grid, out CFGOAPInfluenceMapComponent? map) ? Cell(map, layer, tile) : default;
     }
 
@@ -202,16 +228,16 @@ public sealed partial class CFGOAPInfluenceMapSystem : EntitySystem
     {
         direction = Vector2.Zero;
         var xform = Transform(uid);
-        if (xform.GridUid is not { } grid || !TryComp(grid, out CFGOAPInfluenceMapComponent? map))
+        if (xform.GridUid is not { } grid || !HasComp<CFGOAPInfluenceMapComponent>(grid))
             return false;
 
         var tile = Tile(grid, xform);
-        var here = Cell(map, layer, tile);
+        var here = Cell(grid, layer, tile);
         var best = here;
         var bestOffset = Vector2i.Zero;
         foreach (var offset in Neighbours)
         {
-            var cell = Cell(map, layer, tile + offset);
+            var cell = Cell(grid, layer, tile + offset);
             if (Counts(cell, emitter) && IsBetter(cell, best))
             {
                 best = cell;

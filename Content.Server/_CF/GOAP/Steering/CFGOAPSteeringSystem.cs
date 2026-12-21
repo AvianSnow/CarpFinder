@@ -3,7 +3,6 @@ using Content.Server.CF.GOAP.Combat;
 using Content.Server.CF.GOAP.Influence;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Detection;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.GOAP;
 using Content.Shared.Chasm;
@@ -160,7 +159,6 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFFlankingSystem _flanking = default!;
-    [Dependency] private CFStealthSystem _stealth = default!;
     [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
 
     // Scratch space, cleared before each use and never read after it, so nothing about a creature is kept here.
@@ -1000,7 +998,7 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
         {
             return _mobState.IsAlive(other)
                    && _factions.CanHarm(uid, other)
-                   && _stealth.Detection(other, uid) != CFDetection.Undetected;
+                   && _influence.CanLocate(uid, other);
         }
 
         if (IgnoredDanger(uid, other))

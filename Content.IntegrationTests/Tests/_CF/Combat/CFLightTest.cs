@@ -10,6 +10,10 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Lighting;
+using Content.Server.CF.GOAP;
+using Content.Server.CF.GOAP.Influence;
+using Content.Server.CF.GOAP.Steering;
+using Content.Shared.CF.GOAP;
 using Content.Shared.Light.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
@@ -62,6 +66,10 @@ public sealed class CFLightTest : GameTest
     faction: Monster
   - type: CFParty
     party: ''
+
+- type: entity
+  parent: [ CFLightTestFoe, CFGOAPBrain ]
+  id: CFLightTestHunter
 
 - type: entity
   parent: CFLightTestFoe
@@ -228,6 +236,55 @@ public sealed class CFLightTest : GameTest
             var attempt = new ActionAttemptEvent(actor, lit);
             SEntMan.EventBus.RaiseLocalEvent(spell, ref attempt);
             Assert.That(attempt.Cancelled);
+        });
+    }
+
+    [Test]
+    public async Task HuntersNeedLightOrAnotherSenseToFindTheirTarget()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Darken();
+            var uid = Spawn("CFLightTestHunter", 0);
+            var hunter = SEntMan.GetComponent<CFGOAPComponent>(uid);
+            var hero = Spawn("CFLightTestHero", 4);
+            var goap = SEntMan.System<CFGOAPSystem>();
+            goap.Start((uid, hunter));
+            var senses = SEntMan.System<CFGOAPInfluenceMapSystem>();
+            var square = SEntMan.GetComponent<TransformComponent>(hero).Coordinates;
+            float LightAtHero() => senses.CellAt(_map.Grid, CFGOAPInfluenceLayer.Light, square).Intensity;
+
+            SEntMan.EnsureComponent<CFGOAPSteeringComponent>(uid).Felt = hero;
+            goap.Think((uid, hunter));
+            Assert.That(hunter.Target, Is.Null);
+            Assert.That(LightAtHero(), Is.Zero);
+
+            var lamp = Spawn("CFLightTestLamp", 1);
+            Light.Forget();
+            Assert.That(LightAtHero(), Is.EqualTo(0.5f));
+            goap.Think((uid, hunter));
+            Assert.That(hunter.Target, Is.EqualTo(hero));
+            Assert.That(CFGOAPSystem.Knows(hunter, CFGOAPFact.TargetVisible));
+
+            SEntMan.System<PointLightSystem>().SetEnabled(lamp, false);
+            Light.Forget();
+            goap.Think((uid, hunter));
+            Assert.That(LightAtHero(), Is.Zero);
+            Assert.That(CFGOAPSystem.Knows(hunter, CFGOAPFact.TargetVisible), Is.False);
+            Assert.That(hunter.Lkp, Is.Not.Null);
+
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            features.GrantSense(uid, CFSense.LowLightVision);
+            Assert.That(senses.CanLocate(uid, hero), Is.False);
+            features.GrantSense(uid, CFSense.Scent, 30);
+            Assert.That(senses.CanLocate(uid, hero));
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.TargetingDc(uid, hero), Is.EqualTo(11));
+            features.GrantSense(uid, CFSense.Darkvision);
+            goap.Think((uid, hunter));
+            Assert.That(CFGOAPSystem.Knows(hunter, CFGOAPFact.TargetVisible));
+            Assert.That(conditions.TargetingDc(uid, hero), Is.Zero);
         });
     }
 

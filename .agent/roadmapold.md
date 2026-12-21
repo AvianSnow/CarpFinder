@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## NPC sight in the dark, 21 December 2026
+
+NPCs check light and senses when locating enemies, pack targets, nearby threats, items and spell targets. A hunter that loses sight can still search the last known position. Scent locates a hidden enemy without removing its attack check. The light layer reads current brightness and dim investigation nodes can count as shadow. Raiders still follow orders to a quest ward. The full build and all 141 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Light through z-level openings, 21 December 2026
 
 Combat and detection use the full distance to a lamp up to five levels above or below. Each intervening floor needs a visible opening and roofs and opaque walls stop the ray. Client rendering is unchanged. The first run exposed a duplicate shutdown handler and the next standalone client rejected stack allocation. The final implementation drops unused lamp samples on refresh and reuses an ordinary array. The full build and all 72 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

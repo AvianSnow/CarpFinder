@@ -125,7 +125,7 @@ public sealed partial class CFStealthSystem : EntitySystem
     }
 
     /// <summary>An imprecise sense, such as scent, finds the square of a creature it cannot see.</summary>
-    private bool SensesNearby(EntityUid observer, EntityUid creature)
+    public bool SensesNearby(EntityUid observer, EntityUid creature)
     {
         if (!TryComp(observer, out CFSensesComponent? senses))
             return false;
