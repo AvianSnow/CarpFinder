@@ -4,6 +4,7 @@ using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
+using Content.Shared.CF.Cover;
 using Content.Server.CF.Character;
 using Content.Server.CF.Companions;
 using Content.Shared.CF.Character;
@@ -341,6 +342,44 @@ public sealed class CFTerrainTest : GameTest
             Assert.That(foeSpeed, Is.EqualTo(0.5f).Within(0.01f));
             Assert.That(allySpeed, Is.EqualTo(1f).Within(0.01f), "Allies cross freely.");
             Assert.That(farSpeed, Is.EqualTo(1f).Within(0.01f), "Only the 5 feet around the guardian.");
+        });
+    }
+
+    [Test]
+    public async Task RiverCarvingMountainsProtectsAtRangeAndLeavesAShortLivedTrail()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid caster = default;
+        EntityUid foe = default;
+        await Server.WaitAssertion(() =>
+        {
+            caster = Spawn(0);
+            foe = Spawn(3, "CFTerrainTestFoe");
+            var spell = SEntMan.Spawn("CFRiverCarvingMountains", MapCoordinates.Nullspace);
+            SEntMan.System<CFEffectSystem>().ResolveTarget(spell, caster, caster);
+            var cover = SEntMan.System<CFCoverSystem>();
+            Assert.That(cover.Cover(caster, foe), Is.EqualTo(CFCover.Lesser));
+            Assert.That(cover.Cover(caster, foe, ranged: false), Is.EqualTo(CFCover.None));
+            var river = SEntMan.GetComponent<CFRiverStrideComponent>(caster);
+            Assert.That(river.RemainingTiles, Is.EqualTo(7));
+            var transform = SEntMan.System<SharedTransformSystem>();
+            transform.SetCoordinates(caster, _map.Local(1, 0));
+            Assert.That(river.RemainingTiles, Is.EqualTo(6).Within(0.01));
+            transform.SetCoordinates(foe, _map.Local(0, 0));
+            Assert.That(Speed(foe), Is.EqualTo(0.5f).Within(0.01));
+            Assert.That(Terrain.Walker(foe).Water, Is.EqualTo(CFWaterState.Dry));
+            transform.SetCoordinates(caster, _map.Local(0, 0));
+            transform.SetCoordinates(caster, _map.Local(1, 0));
+            Assert.That(river.Crossed, Has.Count.EqualTo(2));
+            SEntMan.System<CFEffectSystem>().ResolveTarget(spell, caster, caster);
+            Assert.That(river.RemainingTiles, Is.EqualTo(7));
+            Assert.That(river.Crossed, Is.Empty);
+        });
+        await Pair.RunSeconds(7f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Terrain.RiverMist(caster), Is.False);
+            Assert.That(Speed(foe), Is.EqualTo(1f).Within(0.01));
         });
     }
 

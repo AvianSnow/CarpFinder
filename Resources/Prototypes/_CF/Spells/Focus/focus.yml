@@ -1192,7 +1192,7 @@
   parent: CFSpellInstant
   id: CFRiverCarvingMountains
   name: River Carving Mountains
-  description: "+10 feet Speed for a minute. Costs a Focus Point."
+  description: "Move 10 feet faster and gain lesser cover against ranged attacks. Leave difficult terrain behind you for one Stride per round. Costs a Focus Point."
   components:
   - type: CFRadialSlot
     group: Spell
@@ -1208,7 +1208,8 @@
       stat: Speed
       type: Status
       value: 10
-      durationSeconds: 12
+      durationSeconds: 6
+    - !type:CFRiverStrideEffect
 
 - type: entity
   parent: CFSpellInstant
@@ -1496,7 +1497,7 @@
   actionCost: One
   range: self
   targets: none
-  summary: "+10 feet Speed for a minute. Cover against ranged attacks and difficult terrain: TBA."
+  summary: "For up to a minute, gain +10 feet to Speed and lesser cover against ranged attacks. Each round your first Stride leaves a trail of difficult terrain until your next turn."
 
 - type: cfSpell
   id: StoreTime

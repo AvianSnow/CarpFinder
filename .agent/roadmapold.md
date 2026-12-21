@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## River Carving Mountains, 21 December 2026
+
+Casting or sustaining the spell grants a round of lesser cover against ranged attacks and a Stride at +10 feet. Tiles crossed leave difficult terrain until the pulse ends. The trail uses the existing water sprite and leaves swimming and breathing unchanged. The full build and all 25 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Phalanx Formation, 21 December 2026
 
 A Guardian with Phalanx Formation does not give enemies lesser cover against allied attacks. An enemy firing back still sees the Guardian as an obstacle. Another creature or table still gives cover. The server logged a main-loop delay warning during the round, without a disconnect. The full build and all 52 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

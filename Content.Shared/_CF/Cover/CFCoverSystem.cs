@@ -108,7 +108,8 @@ public sealed partial class CFCoverSystem : EntitySystem
         if (cover != CFCover.None || !creatures)
             return cover;
 
-        if (EntityManager.System<CFCompanionSupportSystem>().Helps(target, CFSupportAid.Cover))
+        if (ranged && EntityManager.System<CFTerrainSystem>().RiverMist(target)
+            || EntityManager.System<CFCompanionSupportSystem>().Helps(target, CFSupportAid.Cover))
             return CFCover.Lesser;
 
         return CreatureBetween(from, to.Position, target, attacker) ? CFCover.Lesser : CFCover.None;
