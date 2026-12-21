@@ -1,0 +1,79 @@
+# Monster Core p. 217, creature 2. https://2e.aonprd.com/NPCs.aspx?ID=3081
+# Uses its fist. Ranged pods, changing shape, fungus speech and Verdant Burst are pending.
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobFungusLeshy
+  name: fungus leshy
+  description: A little mushroom wanderer with a broad cap and a surprisingly heavy punch.
+  components:
+    - type: GhostRole
+      name: cf-ghost-fungus-leshy-name
+      description: cf-ghost-fungus-leshy-desc
+    - type: Sprite
+      drawdepth: SmallMobs
+      layers:
+        - map: ["enum.DamageStateVisualLayers.Base"]
+          sprite: _CF/Mobs/Creatures/Fungus/fungus_leshy.rsi
+          state: alive
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: alive
+        Critical:
+          Base: dead
+        Dead:
+          Base: dead
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 2.5
+      baseSprintSpeed: 4.5
+    - type: CFSenses
+      darkvision: true
+    - type: NightVision
+      enabled: true
+      prioritized: true
+      noiseAmount: 0
+      lightingColor: "#9BB6FF30"
+    - type: CFLanguages
+      known: [ Common, Fey ]
+    - type: CFGOAP
+      tactics: Beast
+    - type: CFCombatant
+      size: Small
+      level: 2
+      diesAtZeroHp: true
+      armorClass: 19
+      speedFeet: 25
+      maxHp: 30
+      currentHp: 30
+      printedFortitude: 8
+      printedReflex: 10
+      printedWill: 6
+      printedPerception: 6
+      printedAttack: 10
+      printedDamage: 2
+      trainedSkills: [ Athletics, Nature, Stealth ]
+      printedSkills:
+        Athletics: 6
+        Nature: 6
+        Stealth: 8
+    - type: CFAbilityScore
+      abilityModifiers:
+        Strength: 2
+        Dexterity: 4
+        Constitution: 2
+        Intelligence: -1
+        Wisdom: 2
+        Charisma: 0
+    - type: CFCombatOptions
+      naturalDice: 1
+      naturalDie: 6
+      naturalType: Bludgeoning
+      naturalAgile: true
+      naturalFinesse: true
+    - type: CFTrait
+      traits: [ Fungus, Leshy ]
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        29: Critical
+        30: Dead

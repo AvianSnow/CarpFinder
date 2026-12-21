@@ -1,0 +1,99 @@
+# Bestiary 2 p. 301, creature -1. https://2e.aonprd.com/Monsters.aspx?ID=868
+# Grab and slowed 1 are active. Pollen touch needs a parent creeper. Limb extension and reaction limits are pending.
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobYellowMuskThrall
+  name: yellow musk thrall
+  description: A shambling figure draped in yellow vines. Its fingers curl into grasping tendrils.
+  components:
+    - type: GhostRole
+      name: cf-ghost-yellow-musk-thrall-name
+      description: cf-ghost-yellow-musk-thrall-desc
+    - type: Sprite
+      drawdepth: Mobs
+      layers:
+        - map: ["enum.DamageStateVisualLayers.Base"]
+          sprite: _CF/Mobs/Creatures/Plant/yellow_musk_thrall.rsi
+          state: alive
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: alive
+        Critical:
+          Base: dead
+        Dead:
+          Base: dead
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 2.5
+      baseSprintSpeed: 4.5
+    - type: CFSenses
+      lowLightVision: true
+    - type: NightVision
+      enabled: true
+      prioritized: true
+      noiseAmount: 0
+      lightingColor: "#9BB6FF18"
+    - type: CFLanguages
+      known: [ Mindless ]
+    - type: CFGOAP
+      tactics: Mindless
+    - type: CFInnateConditions
+      conditions:
+        Slowed: 1
+    - type: CFConditionImmunity
+      traits: [ Mental ]
+      conditions: [ Calmed, Charmed, Frightened, Confused, Controlled, Fleeing ]
+    - type: CFResistances
+      entries:
+      - damageType: Fire
+        amount: 5
+        weakness: true
+      - damageType: Mental
+        amount: 9999
+    - type: CFMonsterAttacks
+      attacks:
+      - name: fist
+        attack: 7
+        dice: 1
+        die: 4
+        bonus: 3
+        damageType: Bludgeoning
+        followUp: Grab
+    - type: CFCombatant
+      size: Medium
+      level: -1
+      diesAtZeroHp: true
+      armorClass: 14
+      speedFeet: 25
+      maxHp: 12
+      currentHp: 12
+      printedFortitude: 6
+      printedReflex: 0
+      printedWill: 2
+      printedPerception: 0
+      printedAttack: 7
+      printedDamage: 3
+      trainedSkills: [ Athletics ]
+      printedSkills:
+        Athletics: 5
+    - type: CFAbilityScore
+      abilityModifiers:
+        Strength: 3
+        Dexterity: -2
+        Constitution: 2
+        Intelligence: -5
+        Wisdom: 0
+        Charisma: -2
+    - type: CFCombatOptions
+      naturalDice: 1
+      naturalDie: 4
+      naturalType: Bludgeoning
+      naturalAgile: false
+      naturalFinesse: false
+    - type: CFTrait
+      traits: [ Plant, Mindless ]
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        11: Critical
+        12: Dead

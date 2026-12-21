@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Summon Plant or Fungus, 21 December 2026
+
+Primal casters can call a yellow musk thrall at rank 1, gourd leshy at rank 2 or fungus leshy at rank 3 and above. Call of the Wild can spend a prepared spell on either summoning spell. Each creature has a wild body with a player role and a separate temporary summon. The creature files record the outstanding abilities. White placeholders are separate for each body and the spell icon. The full YAML linter reported 263 errors in other content, including unresolved guides, map references and the shadow’s damage type. None referenced the new prototypes or files. The full build and all 106 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Summoned creatures and ghost roles, 21 December 2026
 
 The monster prototype still offers its ordinary ghost role. A temporary creature loses both the role listing and the ability to take its body on map initialization or when called by a spell. Tests compare a wild giant rat, wolf and boar with their summoned copies in the server's role registry. The first broad run hit a duplicate glyph in the client font cache while setting up DeadMonsterLeavesTheMenu. The rerun used one NUnit worker. The full build and all 57 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

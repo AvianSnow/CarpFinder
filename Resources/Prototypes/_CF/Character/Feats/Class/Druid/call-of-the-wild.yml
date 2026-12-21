@@ -11,3 +11,5 @@
   grants:
     - !type:CFGrantSwapSpell
       spell: SummonAnimal
+    - !type:CFGrantSwapSpell
+      spell: SummonPlantOrFungus

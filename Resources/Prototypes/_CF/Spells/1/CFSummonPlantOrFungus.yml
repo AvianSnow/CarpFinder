@@ -1,0 +1,33 @@
+- type: entity
+  parent: CFSpellArea
+  id: CFSummonPlantOrFungus
+  name: Summon Plant or Fungus
+  description: Call a yellow musk thrall, gourd leshy (rank 2) or fungus leshy (rank 3 or higher) to a spot within 30 feet. It fights for one minute. Point at an enemy to direct it.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/summon_plant_or_fungus.rsi
+    layers:
+    - state: icon
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+  - type: CFSpell
+    spell: SummonPlantOrFungus
+    rank: 1
+  - type: CFTargeting
+    delivery: Point
+    rangeFeet: 30
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFSummonEffect
+      durationSeconds: 60
+      creatures:
+      - { rank: 1, prototype: CFSummonedYellowMuskThrall }
+      - { rank: 2, prototype: CFSummonedGourdLeshy }
+      - { rank: 3, prototype: CFSummonedFungusLeshy }
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/teleport_arrival.ogg
+      params:
+        volume: -4
+        variation: 0.1
