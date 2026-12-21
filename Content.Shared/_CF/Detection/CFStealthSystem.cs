@@ -1,4 +1,7 @@
 using System.Numerics;
+using Content.Shared.Body.Components;
+using Content.Shared.CF.Effects;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
@@ -128,6 +131,8 @@ public sealed partial class CFStealthSystem : EntitySystem
             return false;
 
         var feet = senses.ImpreciseFeet;
+        if (senses.BloodScent && InWater(observer) && InWater(creature) && Bleeding(creature))
+            feet = Math.Max(feet, 5280);
         if (senses.ImpreciseEchoFeet > feet && !_conditions.Deafened(observer))
             feet = senses.ImpreciseEchoFeet;
         if (senses.BriefFeet > feet && _timing.CurTime < senses.BriefUntil)
@@ -140,6 +145,17 @@ public sealed partial class CFStealthSystem : EntitySystem
         var to = _transform.GetMapCoordinates(creature);
         return from.MapId == to.MapId
                && (from.Position - to.Position).Length() * CFAreaGrid.FeetPerTile <= feet;
+    }
+
+    private bool InWater(EntityUid uid)
+    {
+        return CompOrNull<CFTerrainWalkerComponent>(uid)?.Water is CFWaterState.Swimming or CFWaterState.Submerged;
+    }
+
+    private bool Bleeding(EntityUid uid)
+    {
+        return CompOrNull<BloodstreamComponent>(uid)?.BleedAmount > 0
+            || EntityManager.System<CFBonusSystem>().HasPersistent(uid, "Bleed");
     }
 
     public bool IsUnseenBy(EntityUid creature, EntityUid observer)

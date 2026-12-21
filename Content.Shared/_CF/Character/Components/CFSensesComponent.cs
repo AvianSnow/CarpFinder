@@ -16,6 +16,10 @@ public sealed partial class CFSensesComponent : Component
     [DataField, AutoNetworkedField]
     public int ImpreciseFeet;
 
+    /// <summary>A shark's imprecise scent extends to a mile for blood in the water.</summary>
+    [DataField, AutoNetworkedField]
+    public bool BloodScent;
+
     [DataField, AutoNetworkedField]
     public int PreciseScentFeet;
 

@@ -9,6 +9,14 @@ public sealed partial class CFCharacterFeatureSystem
     {
         foreach (var sense in senses)
         {
+            if (sense == "blood scent")
+            {
+                var shark = EnsureComp<CFSensesComponent>(pet);
+                shark.BloodScent = true;
+                Dirty(pet, shark);
+                continue;
+            }
+
             if (sense is "low-light vision" or "darkvision")
             {
                 GrantSense(pet, sense == "darkvision" ? CFSense.Darkvision : CFSense.LowLightVision);

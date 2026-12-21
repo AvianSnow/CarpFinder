@@ -586,6 +586,12 @@ public sealed partial class CFBonusSystem : EntitySystem
 
     #region Persistent damage
 
+    public bool HasPersistent(EntityUid uid, ProtoId<CFDamageTypePrototype> type)
+    {
+        return TryComp(uid, out CFPersistentDamageComponent? comp)
+            && comp.Entries.Exists(entry => entry.DamageType == type);
+    }
+
     /// <summary>
     /// Persistent damage of a type the creature already has is not added twice. The larger one stays.
     /// </summary>

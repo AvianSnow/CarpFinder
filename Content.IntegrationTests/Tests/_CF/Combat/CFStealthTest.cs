@@ -6,6 +6,8 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Factions;
+using Content.Shared.CF.Effects;
+using Content.Shared.CF.Terrain;
 using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.GameObjects;
@@ -86,6 +88,38 @@ public sealed class CFStealthTest : GameTest
         stealth.Active = true;
         stealth.Detection[foe] = detection;
         return stealth;
+    }
+
+    [Test]
+    public async Task BloodScentOnlyLocatesBloodInWater()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var observer = Foe(13);
+            Sneaking(hero, observer, CFDetection.Undetected);
+            SEntMan.System<CFCharacterFeatureSystem>().GrantPetSenses(observer, ["blood scent", "scent (imprecise, 60 feet)"]);
+            var shark = SEntMan.EnsureComponent<CFTerrainWalkerComponent>(observer);
+            var swimmer = SEntMan.EnsureComponent<CFTerrainWalkerComponent>(hero);
+            shark.Water = CFWaterState.Submerged;
+            swimmer.Water = CFWaterState.Swimming;
+            Assert.That(Stealth.Detection(hero, observer), Is.EqualTo(CFDetection.Undetected));
+
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            bonuses.AddPersistent(hero, "Bleed", 1, 4, 0, observer);
+            Assert.That(Stealth.Detection(hero, observer), Is.EqualTo(CFDetection.Hidden));
+            Assert.That(Conditions.TargetingDc(observer, hero), Is.EqualTo(11));
+
+            swimmer.Water = CFWaterState.Walking;
+            Assert.That(Stealth.Detection(hero, observer), Is.EqualTo(CFDetection.Undetected));
+            swimmer.Water = CFWaterState.Swimming;
+            shark.Water = CFWaterState.Dry;
+            Assert.That(Stealth.Detection(hero, observer), Is.EqualTo(CFDetection.Undetected));
+            shark.Water = CFWaterState.Swimming;
+            Assert.That(bonuses.TryRecoverPersistent(hero, "Bleed", 15, 20));
+            Assert.That(Stealth.Detection(hero, observer), Is.EqualTo(CFDetection.Undetected));
+        });
     }
 
     [Test]

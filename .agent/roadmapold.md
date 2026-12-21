@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Shark blood scent, 21 December 2026
+
+A shark can locate a bleeding swimmer up to a mile away on the same map. Both must be in water. Separate pools on one map are treated as connected. Detection still leaves the creature hidden. The full Tools build passed after the persistent damage lookup moved to CFBonusSystem. All 49 tests passed and the player spent 184 seconds in Sky Castle gameplay without logged errors.
+
 ## Eidolon senses, 21 December 2026
 
 All 15 eidolon choices grant their natural senses on manifestation. The ooze senses motion through 60 feet and ignores visual effects while sightless. Expanded Senses adds vision and scent. The exact range boundary failed initially and now passes. Full Tools build and 117 tests passed, with 184 seconds in Sky Castle gameplay and no errors in either log.
