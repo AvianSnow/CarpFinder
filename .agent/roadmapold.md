@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Injury poisons on weapons, 21 December 2026
+
+Giant Centipede Venom and its formula are available at the gear shop. A coating stays with the weapon on a miss, is wasted on a critical miss, and uses the actual Strike damage type and damage dealt. The full build, 48 regression tests and 184 seconds of local Sky Castle gameplay passed without logged errors.
+
 ## Poison on the juvenile horned dragon's jaws, 21 December 2026
 
 A damaging bite adds 1d4 poison. On-hit effects now receive the attack traits and outcome, including the downgrade against creatures immune to critical hits. The full build and 56 tests passed. A local player stayed in Sky Castle for 184 seconds with no logged errors.

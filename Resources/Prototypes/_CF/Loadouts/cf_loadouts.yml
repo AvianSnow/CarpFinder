@@ -396,6 +396,16 @@
     - CFElixirOfLifeMinor
 
 - type: loadout
+  id: CFLoadoutCentipedeVenom
+  inhand:
+    - CFGiantCentipedeVenom
+
+- type: loadout
+  id: CFLoadoutCentipedeFormula
+  inhand:
+    - CFFormulaGiantCentipedeVenom
+
+- type: loadout
   id: CFLoadoutAntidote
   inhand:
     - CFAntidoteLesser
@@ -548,6 +558,8 @@
     - CFLoadoutHealingPotion
     - CFLoadoutElixirOfLife
     - CFLoadoutAntidote
+    - CFLoadoutCentipedeVenom
+    - CFLoadoutCentipedeFormula
     - CFLoadoutCheetahsElixir
     - CFLoadoutDarkvisionElixir
     - CFLoadoutContagionMetabolizer

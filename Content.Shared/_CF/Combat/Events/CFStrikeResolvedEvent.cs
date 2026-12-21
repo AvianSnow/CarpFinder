@@ -7,4 +7,5 @@ namespace Content.Shared.CF.Combat;
 /// A bomb breaks and splashes on it.
 /// </summary>
 [ByRefEvent]
-public readonly record struct CFStrikeResolvedEvent(EntityUid User, EntityUid Target, CFDegree Degree, int Damage, bool Melee);
+public readonly record struct CFStrikeResolvedEvent(EntityUid User, EntityUid Target, CFDegree Degree, int Damage, bool Melee,
+    string? DamageType = null);

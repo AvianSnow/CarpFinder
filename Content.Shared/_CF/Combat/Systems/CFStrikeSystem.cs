@@ -1220,7 +1220,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (hit && damage > 0 && !isObject && TryComp(user, out CFStrikeRiderComponent? rider) && (melee || !rider.MeleeOnly))
             _effects.Run(rider.OnHit, new CFEffectArgs { User = user, Source = user, Target = target, Position = Transform(target).Coordinates });
 
-        var resolvedEvent = new CFStrikeResolvedEvent(user, target, degree, damage, melee);
+        var resolvedEvent = new CFStrikeResolvedEvent(user, target, degree, damage, melee, rolled.DamageType);
         RaiseLocalEvent(weaponUid, ref resolvedEvent);
         resolved?.Invoke(degree, damage);
         return hit;

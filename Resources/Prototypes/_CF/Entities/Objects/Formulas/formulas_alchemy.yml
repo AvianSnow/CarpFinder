@@ -47,6 +47,17 @@
 
 - type: entity
   parent: CFBaseFormula
+  id: CFFormulaGiantCentipedeVenom
+  name: formula (giant centipede venom)
+  components:
+  - type: CFFormula
+    recipes:
+    - GiantCentipedeVenom
+  - type: CFItemPrice
+    copper: 100
+
+- type: entity
+  parent: CFBaseFormula
   id: CFFormulaDarkvisionElixirLesser
   name: formula (lesser darkvision elixir)
   components:

@@ -1,5 +1,9 @@
 cf-affliction-recovered = You feel like yourself again.
 cf-affliction-poisoned = Poison burns in your veins.
+cf-poison-need-weapon = Hold a piercing or slashing weapon in the other hand.
+cf-poison-coated = You coat the weapon with poison.
+cf-poison-already = This weapon already has a dose of poison on it.
+cf-poison-examine = The weapon is coated with poison.
 cf-affliction-diseased = Something foul has got into the wound.
 cf-affliction-cursed = You feel a curse take hold.
 cf-affliction-eased = The affliction eases by one stage.

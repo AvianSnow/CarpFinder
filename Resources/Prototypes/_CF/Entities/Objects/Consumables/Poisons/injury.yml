@@ -1,0 +1,28 @@
+# A CF weapon coating. Use the existing stock vial layers and keep it separate from potions.
+- type: entity
+  parent: BaseItem
+  id: CFGiantCentipedeVenom
+  name: giant centipede venom
+  description: Use in hand while holding a piercing or slashing weapon in your other hand. A damaging hit can leave the target poisoned, fatigued and clumsy.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/vial.rsi
+    layers:
+    - state: vial
+    - state: fill-6
+  - type: Item
+    size: Tiny
+    sprite: Objects/Specific/Chemistry/vial.rsi
+  - type: Tag
+    tags: [ CFAlchemical, CFConsumable ]
+  - type: CFTrait
+    traits: [ Alchemical, Consumable, Injury, Poison ]
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItem
+    level: 1
+  - type: CFInjuryPoison
+    affliction: GiantCentipedeVenom
+  - type: CFItemPrice
+    copper: 400
