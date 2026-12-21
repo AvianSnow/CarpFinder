@@ -2,6 +2,9 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.Buckle;
 using Content.Shared.CF.Terrain;
+using Content.Shared.CF.Traits;
+using Content.Shared.CF.Effects;
+using Robust.Shared.Map;
 using Content.Shared.Verbs;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Actions;
@@ -214,6 +217,41 @@ public sealed class CFSkillActionTest : GameTest
 
             var ally = Hero(2);
             Assert.That(Skills.TrySteal(hero, ally), Is.False, "Nobody picks a friend's pocket.");
+        });
+    }
+
+    [Test]
+    public async Task AvertGazeProtectsOnlyWhenLookingAtTheSource()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default, action = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Hero(0, 0);
+            action = SEntMan.Spawn("CFActFascinatingPerformance", MapCoordinates.Nullspace);
+            var traits = SEntMan.GetComponent<CFTraitComponent>(action).Traits;
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var normal = conditions.DefenseModifier(user, CFDefenseType.Will, traits);
+            var verb = SEntMan.System<SharedVerbSystem>().GetLocalVerbs(user, user, typeof(InteractionVerb))
+                .Single(v => v.Text.StartsWith("Avert Gaze"));
+            verb.Act();
+            Assert.That(conditions.GazeDefenseModifier(user, CFDefenseType.Will, traits), Is.EqualTo(normal + 2));
+            Assert.That(conditions.DefenseModifier(user, CFDefenseType.Will, traits), Is.EqualTo(normal));
+            Assert.That(conditions.GazeDefenseModifier(user, CFDefenseType.Will, null), Is.EqualTo(normal));
+            Assert.That(conditions.TryAvertGaze(user), Is.False);
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(2f));
+            SEntMan.System<CFBonusSystem>().AddBonus(user, CFBonusStat.Will, CFBonusType.Circumstance, 3, 2f);
+            Assert.That(conditions.GazeDefenseModifier(user, CFDefenseType.Will, traits), Is.EqualTo(normal + 3));
+        });
+
+        await RunSeconds(7);
+        await Server.WaitAssertion(() =>
+        {
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var traits = SEntMan.GetComponent<CFTraitComponent>(action).Traits;
+            Assert.That(conditions.GazeDefenseModifier(user, CFDefenseType.Will, traits),
+                Is.EqualTo(conditions.DefenseModifier(user, CFDefenseType.Will, traits)));
+            Assert.That(conditions.CanAvertGaze(user));
         });
     }
 

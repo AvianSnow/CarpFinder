@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Arrest a Fall and Avert Gaze in real time, 21 December 2026
+
+A conscious flyer can use its reaction on a damaging landing. The higher of Acrobatics and Reflex is rolled against DC 15. Success prevents the landing damage to the flyer and the creature underneath. Safe landings preserve the reaction. Right-click yourself to Avert Gaze for one action. It adds a +2 circumstance bonus for six seconds against abilities that require watching their source, including the Will DC against Fascinating Performance. Area flashes get no adjustment. Ready and Delay have no separate controls. Players can already hold an action until they see their trigger and combat has no initiative queue to reorder. This keeps reaction spending on specific named abilities. The full build and all 114 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Lie to Me and Ant Kholo, 21 December 2026
 
 The listener uses the higher of Deception DC and Perception DC for back-and-forth lies. A better Deception DC also gives a chance to expose a false lead after critically failing to Gather Information. Spotting the lie gives no free hint. A failed attempt to pass as a courier lets the speaker explain it away with a Lie. Ant Kholo receive a +1 circumstance bonus only for this check. Success permits a fresh introduction without granting a discount or truce and without restoring the Lie. The full build and all 121 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

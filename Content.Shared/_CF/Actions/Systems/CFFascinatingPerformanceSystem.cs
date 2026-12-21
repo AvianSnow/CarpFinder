@@ -131,7 +131,9 @@ public sealed partial class CFFascinatingPerformanceSystem : EntitySystem
             }
         }
 
-        var results = _conditions.RollGroupWill(user, "Performance", observers, 0);
+        var traits = CompOrNull<CFTraitComponent>(action)?.Traits;
+        var results = _conditions.RollGroupCharisma(user, "Performance", observers, 0,
+            observer => 10 + _conditions.GazeDefenseModifier(observer, CFDefenseType.Will, traits));
         if (results.Count == 0)
             return;
         args.Handled = true;

@@ -147,6 +147,14 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     private void AddSelfVerbs(EntityUid user, ref GetVerbsEvent<InteractionVerb> args)
     {
         AddHustle(user, args);
+        if (_conditions.CanAvertGaze(user))
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cf-skill-avert-gaze"),
+                Act = () => _conditions.TryAvertGaze(user),
+            });
+        }
         if (_conditions.CanRetort(user))
             args.Verbs.Add(new InteractionVerb { Text = Loc.GetString("cf-skill-retort"), Act = () => _conditions.TryRetort(user) });
         if (_conditions.CanFixTrick(user))

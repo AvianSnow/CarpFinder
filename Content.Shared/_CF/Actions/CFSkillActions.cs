@@ -20,6 +20,9 @@ public sealed partial class CFSkillActionsComponent : Component
     [DataField, AutoNetworkedField] public bool Hustling;
     [DataField] public float HustledSeconds;
 
+    /// <summary>Protects only against effects that require looking at their source.</summary>
+    [DataField] public TimeSpan AvertedUntil;
+
     /// <summary>A failed Squeeze leaves the character on the near side until they wriggle free.</summary>
     [DataField, AutoNetworkedField]
     public bool Wedged;

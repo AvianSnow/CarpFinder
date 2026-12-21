@@ -1,5 +1,8 @@
 cf-skill-untrained = You are not trained in { $skill }.
 
+cf-skill-avert-gaze = Avert Gaze (1 action)
+cf-skill-gaze-averted = You look away for 6 seconds. You gain +2 against effects that require watching their source.
+
 cf-skill-steal = Steal
 cf-skill-steal-done = You slip { THE($item) } out of their pocket.
 cf-skill-steal-nothing = Their pockets are empty.

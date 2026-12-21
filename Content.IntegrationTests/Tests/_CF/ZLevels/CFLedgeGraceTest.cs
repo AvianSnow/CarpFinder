@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.ZLevels.Core;
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.ZLevels.Ledge;
@@ -365,6 +368,58 @@ public sealed class CFLedgeGraceTest : GameTest
 
         await Seconds(2.5f);
         await Server.WaitAssertion(() => Assert.That(MapOf(faller), Is.EqualTo(low), "Then it fails Grab an Edge and falls."));
+    }
+
+    [Test]
+    public async Task ArrestPreservesTheReactionOnAShortDropAndProtectsTheCreatureBelow()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            _levels.Clear();
+            var tile = At(Level(), 0, 0);
+            var user = SEntMan.SpawnAttachedTo("CFLedgeTestFlyer", tile);
+            var below = SEntMan.SpawnAttachedTo("CFLedgeTestFaller", tile);
+            SetReflex(user, 60);
+            var options = SEntMan.EnsureComponent<CFCombatOptionsComponent>(user);
+            var step = new CFZLevelHitEvent(1f);
+            SEntMan.EventBus.RaiseLocalEvent(user, ref step);
+            Assert.That(options.ReactionSpent, Is.Zero);
+
+            var impact = new CFZLevelHitEvent(10f);
+            SEntMan.EventBus.RaiseLocalEvent(user, ref impact);
+            Assert.That(options.ReactionSpent, Is.EqualTo(CFReactions.Edge));
+            Assert.That(Health(below), Is.EqualTo(500));
+
+            SEntMan.EventBus.RaiseLocalEvent(user, ref impact);
+            Assert.That(Health(below), Is.LessThan(500));
+        });
+    }
+
+    [TestCase(60, -60, true, true)]
+    [TestCase(-60, 60, true, true)]
+    [TestCase(-60, -60, true, false)]
+    [TestCase(60, 60, false, false)]
+    public async Task ArrestUsesTheBetterCheckOnlyWithFlight(int reflex, int dexterity, bool flies, bool safe)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            _levels.Clear();
+            var level = Level();
+            var user = SEntMan.SpawnAttachedTo(flies ? "CFLedgeTestFlyer" : "CFLedgeTestFaller", At(level, 0, 0));
+            SEntMan.GetComponent<CFCombatantComponent>(user).PrintedReflex = reflex;
+            SEntMan.GetComponent<CFAbilityScoreComponent>(user).AbilityModifiers[CFAbility.Dexterity] = dexterity;
+            var options = SEntMan.EnsureComponent<CFCombatOptionsComponent>(user);
+            var before = Health(user);
+            var impact = new CFZLevelHitEvent(10f);
+            SEntMan.EventBus.RaiseLocalEvent(user, ref impact);
+            Assert.That(Health(user) == before, Is.EqualTo(safe));
+            Assert.That(options.ReactionSpent, Is.EqualTo(flies ? CFReactions.Edge : 0));
+            if (!safe)
+                return;
+
+            SEntMan.EventBus.RaiseLocalEvent(user, ref impact);
+            Assert.That(Health(user), Is.LessThan(before), "The first landing spent the reaction.");
+        });
     }
 
     [Test]

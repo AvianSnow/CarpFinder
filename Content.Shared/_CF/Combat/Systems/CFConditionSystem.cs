@@ -1379,6 +1379,25 @@ public sealed partial class CFConditionSystem : EntitySystem
         return _reactions.AnswerSkillCheck(user, skill, d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc));
     }
 
+    /// <summary>The check modifier before deciding which roll to make or spending Aid.</summary>
+    public int SkillCheckModifier(EntityUid user, string skill, CFAbility ability,
+        bool attackTrait = false, int itemBonus = 0)
+    {
+        var mod = 0;
+        if (TryComp(user, out CFCombatantComponent? combat) && TryComp(user, out CFAbilityScoreComponent? abilities))
+            mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + SkillBonus(user, skill), Frightened(user));
+        else
+            mod -= Frightened(user);
+
+        mod += _armor.CheckPenalty(user, skill, ability, attackTrait);
+        if (ability == CFAbility.Strength)
+            mod -= Value(user, CFConditionKind.Enfeebled);
+
+        if (ability == CFAbility.Dexterity)
+            mod -= Clumsy(user);
+        return mod;
+    }
+
     /// <summary>
     /// A skill check against a fixed DC (disabling a trap, picking a lock). Armor check penalty and clumsy apply.
     /// <paramref name="total"/> is the d20 plus modifier, for the popup.
@@ -1392,18 +1411,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         bool attackTrait = false,
         int itemBonus = 0)
     {
-        var mod = 0;
-        if (TryComp(user, out CFCombatantComponent? combat) && TryComp(user, out CFAbilityScoreComponent? abilities))
-            mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + SkillBonus(user, skill), Frightened(user));
-        else
-            mod -= Frightened(user);
-
-        mod += _armor.CheckPenalty(user, skill, ability, attackTrait) + TakeAid(user);
-        if (ability == CFAbility.Strength)
-            mod -= Value(user, CFConditionKind.Enfeebled);
-
-        if (ability == CFAbility.Dexterity)
-            mod -= Clumsy(user);
+        var mod = SkillCheckModifier(user, skill, ability, attackTrait, itemBonus) + TakeAid(user);
 
         var d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: false, out var altered);
         total = d20 + mod;
@@ -1464,6 +1472,32 @@ public sealed partial class CFConditionSystem : EntitySystem
         total = d20 + mod;
         var degree = _reactions.AnswerSave(uid, defense, d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc), traits, fortune);
         return _bonuses.UpgradeSave(uid, defense, degree, traits);
+    }
+
+    public bool CanAvertGaze(EntityUid user)
+    {
+        return HasComp<CFCombatantComponent>(user) && !Incapacitated(user)
+            && !Has(user, CFConditionKind.Blinded)
+            && CompOrNull<CFSensesComponent>(user)?.Sightless != true
+            && !(CompOrNull<CFSkillActionsComponent>(user)?.AvertedUntil > _timing.CurTime);
+    }
+
+    public bool TryAvertGaze(EntityUid user)
+    {
+        if (!CanAvertGaze(user) || !EntityManager.System<CFActionPoolSystem>().TrySpendActions(user, 1))
+            return false;
+
+        EnsureComp<CFSkillActionsComponent>(user).AvertedUntil = _timing.CurTime + TimeSpan.FromSeconds(TurnSeconds);
+        _popup.PopupEntity(Loc.GetString("cf-skill-gaze-averted"), user, user);
+        return true;
+    }
+
+    /// <summary>Only use for effects that require looking at the creature or object, not area flashes.</summary>
+    public int GazeDefenseModifier(EntityUid uid, CFDefenseType defense, HashSet<ProtoId<CFTraitPrototype>>? traits)
+    {
+        var averted = traits?.Contains("Visual") == true
+            && CompOrNull<CFSkillActionsComponent>(uid)?.AvertedUntil > _timing.CurTime;
+        return DefenseModifier(uid, defense, traits, circumstanceFloor: averted ? 2 : 0);
     }
 
     /// <summary>A save or Perception as a roll would use it right now.</summary>
