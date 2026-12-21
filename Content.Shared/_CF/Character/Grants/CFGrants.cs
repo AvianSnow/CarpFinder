@@ -739,6 +739,12 @@ public sealed partial class CFGrantEidolon : CFGrant
     public ProtoId<CFDamageTypePrototype>? Resistance;
 
     [DataField]
+    public CFSense? NaturalVision;
+
+    [DataField]
+    public int MotionSenseFeet;
+
+    [DataField]
     public bool VoidHealing;
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
@@ -752,6 +758,8 @@ public sealed partial class CFGrantEidolon : CFGrant
         link.SpeedFeet = SpeedFeet;
         link.Resistance = Resistance;
         link.VoidHealing = VoidHealing;
+        link.NaturalVision = NaturalVision;
+        link.MotionSenseFeet = MotionSenseFeet;
     }
 }
 

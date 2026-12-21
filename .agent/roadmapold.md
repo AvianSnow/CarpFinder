@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Eidolon senses, 21 December 2026
+
+All 15 eidolon choices grant their natural senses on manifestation. The ooze senses motion through 60 feet and ignores visual effects while sightless. Expanded Senses adds vision and scent. The exact range boundary failed initially and now passes. Full Tools build and 117 tests passed, with 184 seconds in Sky Castle gameplay and no errors in either log.
+
 ## Animal companion senses, 21 December 2026
 
 Companions and familiars get the sight, scent, motion or hearing ranges listed on their own sheets. Precise senses can locate targets through darkness, while hiding still works and deafness stops echolocation. Full Tools build and 125 tests passed. The local player spent 184 seconds in Sky Castle gameplay without logged errors.

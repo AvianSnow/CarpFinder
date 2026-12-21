@@ -14,6 +14,8 @@ using Content.Shared.Actions;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Lighting;
+using Content.Shared.CF.Scent;
 using Content.Shared.CF.Terrain;
 using Content.Shared.CF.ZLevels.Flight;
 using Content.Shared.CF.ZLevels.Core.Components;
@@ -30,6 +32,7 @@ namespace Content.IntegrationTests.Tests.CF.Classes;
 [TestOf(typeof(CFEidolonServerSystem))]
 public sealed class CFEidolonTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> ExpandedSensesId = "CFExpandedSenses";
     private static readonly ProtoId<CFFeatPrototype> SteedFormId = "CFSteedForm";
     private static readonly ProtoId<CFFeatPrototype> HulkingSizeId = "CFHulkingSize";
     private static readonly ProtoId<CFFeatPrototype> ShrinkDownId = "CFShrinkDown";
@@ -119,6 +122,55 @@ public sealed class CFEidolonTest : GameTest
     }
 
     private CFCombatantComponent Combat(EntityUid mob) => SEntMan.GetComponent<CFCombatantComponent>(mob);
+
+    [TestCase("EidolonBeast", false, false)]
+    [TestCase("EidolonFey", false, false)]
+    [TestCase("EidolonDragon", true, false)]
+    [TestCase("EidolonDevotionPhantom", true, false)]
+    [TestCase("EidolonBeast", true, true)]
+    [TestCase("EidolonOoze", true, true)]
+    public async Task InnateSensesFollowTheChoice(string choice, bool dark, bool expanded)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Summoner(choice, "EidolonKeyStrength", "EidolonAttackSlashing");
+            if (expanded)
+                Features.Apply(hero, Server.ProtoMan.Index(ExpandedSensesId).Grants, "feat:CFExpandedSenses");
+
+            Manifest(hero);
+            var eidolon = Link(hero).Eidolon;
+            var senses = SEntMan.GetComponent<CFSensesComponent>(eidolon);
+            Assert.That(senses.Sightless, Is.False);
+            Assert.That(senses.Darkvision, Is.EqualTo(dark));
+            Assert.That(senses.LowLightVision, Is.EqualTo(!dark || expanded));
+            Assert.That(senses.ImpreciseFeet, Is.EqualTo(expanded ? 30 : 0));
+            Assert.That(SEntMan.HasComponent<CFSmellerComponent>(eidolon), Is.EqualTo(expanded));
+            Assert.That(SEntMan.HasComponent<CFSensesComponent>(hero), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task InnateSensesEndAtSixtyFeetForAnOoze()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Summoner("EidolonOoze", "EidolonKeyStrength", "EidolonAttackSlashing");
+            Manifest(hero);
+            var ooze = Link(hero).Eidolon;
+            var light = SEntMan.System<CFLightSystem>();
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var near = Spawn("CFEidolonFoe", 13);
+            var far = Spawn("CFEidolonFoe", 14);
+            Assert.That(light.PreciseSense(ooze, near));
+            Assert.That(light.PreciseSense(ooze, far), Is.False);
+            Assert.That(conditions.TargetingDc(ooze, near), Is.Zero);
+            Assert.That(conditions.TargetingDc(ooze, far), Is.EqualTo(11));
+            Assert.That(conditions.IsImmuneToTraits(ooze, ["Visual"]));
+            Assert.That(conditions.IsImmuneToTraits(ooze, ["Auditory"]), Is.False);
+        });
+    }
 
     [Test]
     public async Task ManifestBringsItAndSendsItBack()

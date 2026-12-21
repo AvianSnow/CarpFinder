@@ -849,6 +849,9 @@ public sealed partial class CFConditionSystem : EntitySystem
             && traits.Any(t => t.Id is "Mental" or "Disease" or "Poison" or "Death" or "Visual" or "Healing" or "Sleep"))
             return true;
 
+        if (traits != null && CompOrNull<CFSensesComponent>(target)?.Sightless == true && traits.Contains("Visual"))
+            return true;
+
         if (traits != null && Deafened(target) && traits.Contains("Auditory"))
             return true;
 

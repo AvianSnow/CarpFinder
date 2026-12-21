@@ -76,6 +76,12 @@ public sealed partial class CFEidolonLinkComponent : Component
     [DataField]
     public string Versatile = string.Empty;
 
+    [DataField]
+    public CFSense? NaturalVision;
+
+    [DataField]
+    public int MotionSenseFeet;
+
     /// <summary>Expanded Senses: darkvision and scent.</summary>
     [DataField]
     public bool Senses;

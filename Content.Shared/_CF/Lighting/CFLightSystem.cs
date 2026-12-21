@@ -131,7 +131,11 @@ public sealed partial class CFLightSystem : EntitySystem
     public CFObscured Obscured(EntityUid target, EntityUid observer)
     {
         // Only eyes are fooled by the dark: a trap or an object rolls no flat check.
-        if (target == observer || !Enabled || !HasComp<MobStateComponent>(observer) || SeesInDarkness(observer) || PreciseSense(observer, target))
+        if (target == observer || !HasComp<MobStateComponent>(observer) || PreciseSense(observer, target))
+            return CFObscured.None;
+        if (CompOrNull<CFSensesComponent>(observer)?.Sightless == true)
+            return CFObscured.Hidden;
+        if (!Enabled || SeesInDarkness(observer))
             return CFObscured.None;
 
         switch (LevelAt(target))
@@ -151,13 +155,14 @@ public sealed partial class CFLightSystem : EntitySystem
         if (!TryComp(observer, out CFSensesComponent? senses) || !HasComp<MobStateComponent>(target))
             return false;
 
-        var feet = senses.PreciseScentFeet;
+        var feet = Math.Max(senses.PreciseScentFeet, senses.MotionSenseFeet);
         if (senses.FoeScentFeet > feet && EntityManager.System<Content.Shared.CF.Factions.CFFactionSystem>().CanHarm(observer, target))
             feet = senses.FoeScentFeet;
         if (senses.EcholocationFeet > feet && !EntityManager.System<CFConditionSystem>().Deafened(observer))
             feet = senses.EcholocationFeet;
 
-        return feet > 0 && _transform.InRange((observer, null), (target, null), feet / CFMelee.FeetPerTile);
+        // InRange uses strict inequality. A creature exactly at the listed range is still sensed.
+        return feet > 0 && _transform.InRange((observer, null), (target, null), MathF.BitIncrement(feet / CFMelee.FeetPerTile));
     }
 
     /// <summary>Darkvision, from birth, an elixir or spell, or a Rage.</summary>

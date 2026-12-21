@@ -101,11 +101,22 @@ public sealed partial class CFEidolonServerSystem : EntitySystem
             _bonuses.AddPermanentBonus(eidolon, CFBonusStat.Saves, CFBonusType.Circumstance, 2, trait, null, "eidolon");
         }
 
+        if (link.MotionSenseFeet > 0)
+        {
+            var senses = EnsureComp<CFSensesComponent>(eidolon);
+            senses.MotionSenseFeet = link.MotionSenseFeet;
+            senses.Sightless = !link.Senses && link.NaturalVision == null;
+            Dirty(eidolon, senses);
+        }
+
         if (link.Senses)
         {
+            _features.GrantSense(eidolon, CFSense.LowLightVision);
             _features.GrantSense(eidolon, CFSense.Darkvision);
-            EnsureComp<Content.Shared.CF.Scent.CFSmellerComponent>(eidolon);
+            _features.GrantSense(eidolon, CFSense.Scent, 30);
         }
+        else if (link.NaturalVision is { } vision)
+            _features.GrantSense(eidolon, vision);
 
         if (link.ReactiveDismissal)
         {
