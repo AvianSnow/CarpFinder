@@ -169,8 +169,25 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     /// <summary>Counts one attack roll. Misses count. Actions that do not roll an attack do not.</summary>
     public void CountAttack(EntityUid uid, CFActionPoolComponent? pool = null)
     {
+        EndAttackCover(uid);
+        CountRoll(uid, pool);
+    }
+
+    /// <summary>A shot or throw exposes the attacker on release. It may land after they duck again.</summary>
+    public void EndAttackCover(EntityUid uid)
+    {
         _shields.EndCover(uid);
         _cover.EndCover(uid);
+    }
+
+    /// <summary>Count a projectile's attack when it reaches a target, keeping cover taken since launch.</summary>
+    public void CountImpact(EntityUid uid)
+    {
+        CountRoll(uid, null);
+    }
+
+    private void CountRoll(EntityUid uid, CFActionPoolComponent? pool)
+    {
         if (_net.IsServer)
             _water.SpendBreath(uid, exertion: true);
         if (!_net.IsServer || !Resolve(uid, ref pool, false))
@@ -494,6 +511,9 @@ public sealed partial class CFActionPoolSystem : EntitySystem
 
         pool.ThinkingUntil = TimeSpan.Zero;
         TrySpend(args.User, pool, ShotCost(weapon, args.User));
+
+        if (HasComp<CFRangedWeaponComponent>(weapon))
+            EndAttackCover(args.User);
 
         _stealth.RevealAfterShot(args.User);
     }

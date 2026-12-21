@@ -405,6 +405,45 @@ public sealed class CFGOAPTurnTest : GameTest
     }
 
     [Test]
+    public async Task ArcherDucksBehindTheTableAfterShooting()
+    {
+        EntityUid archer = default, hero = default;
+        var cover = SEntMan.System<CFCoverSystem>();
+        await Server.WaitAssertion(() =>
+        {
+            (archer, hero) = Scene("CFTestTurnsCover", "CFTurnTestPlainArcher", "CFTurnTestArmouredHero", heroX: 3);
+            // The test archer's guaranteed hits would be worth more than ducking.
+            SEntMan.GetComponent<CFCombatantComponent>(archer).StrikeAdjustment = 0;
+            var grid = Transform(archer).GridUid!.Value;
+            var gridComp = SEntMan.GetComponent<MapGridComponent>(grid);
+            SEntMan.SpawnAtPosition("CFTableWooden", Maps.GridTileToLocal(grid, gridComp, new Vector2i(1, 0)));
+            Assert.That(cover.Cover(archer, hero), Is.EqualTo(CFCover.Standard));
+            SEntMan.GetComponent<CFActionPoolComponent>(archer).Stamina = 3f;
+        });
+
+        var sheltered = false;
+        var plans = new HashSet<string>();
+        for (var i = 0; i < 10 * 30 && !sheltered; i++)
+        {
+            await Pair.RunTicksSync(1);
+            await Server.WaitAssertion(() =>
+            {
+                if (SEntMan.TryGetComponent<CFGOAPTurnComponent>(archer, out var turn))
+                    plans.Add(string.Join(",", turn.Parts.Select(p => p.Part)));
+                if (!cover.TookCover(archer))
+                    return;
+
+                Assert.That(cover.Cover(archer, hero), Is.EqualTo(CFCover.Greater));
+                Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(archer).MapAttacks, Is.Positive);
+                sheltered = true;
+            });
+        }
+        Assert.That(sheltered, Is.True, "Use a remaining action to Take Cover after firing. Plans " + string.Join(" / ", plans));
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() => Assert.That(cover.TookCover(archer), "Arrows already in flight must not end cover."));
+    }
+
+    [Test]
     public async Task AnArcherTakesCoverBeforeItShoots()
     {
         EntityUid archer = default, hero = default;

@@ -22,7 +22,6 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
 - [ ] **More water rules.** Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Cover left.** Let archers Take Cover after shooting from shelter and let Snipers choose Take Cover for Covered Reload.
 - [ ] **Line of effect.** A spell without an area fill still passes through walls: the `CFTargeting` flag exists and no spell turns it on.
 - [ ] **Difficult terrain left:** nothing on the maps is tight or stony (Tunnel Rat, Rock Runner), GOAP paths do not avoid it, Balance is not an action (Jungle Strider, Rock Runner).
 - [ ] **Retraining.** Let players retrain eligible options during downtime.
@@ -107,7 +106,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] **Exemplar:** transcendences for six ikons (Bands of Imprisonment, Horn of Plenty, Skybearer's Belt, Victor's Wreath, Pelt of the Beast, Shadow Sheath), Fetching Bangles' aura, AC against ranged only, Twin Stars, Hurl at the Horizon, Only the Worthy. Vow of Mortal Defiance should add its die to the first hit a round.
 - [ ] **Fighter:** only the shared features.
 - [ ] **Guardian:** Body Shield's resistance when hit anyway, Shoulder Check's critical failure. Not So Fast should slow by degree.
-- [ ] **Gunslinger:** daily cleaning, capacity and repeating weapons, combination weapons for the Triggerbrand, Create a Diversion and Take Cover reloads, Into the Fray's Stride, Energy Shot's energy, Fake Out, Assisting Shot, Munitions Crafter, Running Reload.
+- [ ] **Gunslinger:** daily cleaning, capacity and repeating weapons, combination weapons for the Triggerbrand, Create a Diversion reload, Into the Fray's Stride, Energy Shot's energy, Fake Out, Assisting Shot, Munitions Crafter, Running Reload.
 - [ ] **Inventor:** the construct's second attack, Projectile Launcher, Manual Dexterity, Gadget Specialist (gadgets as items), Advanced Design, Peerless Inventor, Reconfigure. Haphazard Repair asks for no kit.
 - [ ] **Investigator:** the skill stratagem, Certain Stratagem, Athletic Strategist, Takedown Expert's nonlethal Strikes, Alchemical Sciences, Forensic Acumen, No Cause for Alarm.
 - [ ] **Magus:** choosing the spell in a Spellstrike, counting it as two attacks, Spellstrike with a ranged weapon or firearm, Arcane Cascade's damage type and spell resistance, Resurgent Maelstrom, Unfurling Brocade, Volatile Spark, the study feats (Distracting, Shattering and Expansive Spellstrike, Exploding Bullet, Starlit Eyes, Heaven-Earth Encompassing Sleeves), Booming Blast, Running Recharge, Steady Spellcasting.

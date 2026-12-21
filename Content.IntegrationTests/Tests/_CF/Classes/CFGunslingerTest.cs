@@ -10,6 +10,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Alchemy;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Cover;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Locks;
 using Content.Shared.CF.Shop;
@@ -148,6 +149,32 @@ public sealed class CFGunslingerTest : GameTest
                 Assert.That(sold.ContainsKey(item), Is.True, $"{item} is not in the shop");
                 Assert.That(CFCoins.LoadoutPrice(Server.ProtoMan, sold[item]), Is.GreaterThan(0), $"{item} has no price, so it cannot be bought");
             }
+        });
+    }
+
+    [Test]
+    public async Task SniperChoosesCoverInsteadOfHidingDuringAReload()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn("CFGunslingerTestHero");
+            Wear(hero, "CFFirearmRoundPouchFilled", "belt");
+            var gun = HoldEmpty(hero, "CFFlintlockPistol");
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, Server.ProtoMan.Index(Sniper).Grants, "sniper");
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(hero).First(a =>
+                SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == "CFActTakeCoverReload");
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            var before = pool.Stamina;
+            actions.PerformAction(hero, action, new CFActivityInstantEvent());
+            Assert.That(Loaded(gun), Is.False);
+            Assert.That(pool.Stamina, Is.EqualTo(before));
+            SEntMan.System<CFConditionSystem>().KnockProne(hero);
+            actions.PerformAction(hero, action, new CFActivityInstantEvent());
+            Assert.That(Loaded(gun));
+            Assert.That(SEntMan.System<CFCoverSystem>().TookCover(hero));
+            Assert.That(pool.Stamina, Is.EqualTo(before - pool.StaminaPerAction).Within(0.01));
         });
     }
 

@@ -7,6 +7,7 @@ public enum CFGOAPTurnPart : byte
     Demoralize,
     Feint,
     RaiseShield,
+    TakeCover,
 
     /// <summary>A spell, with its target and mode in <see cref="CFGOAPTurnOption.Cast"/>.</summary>
     Cast,
@@ -148,6 +149,7 @@ public static class CFGOAPTurnPlanner
         var total = 0f;
         var attacked = false;
         var stepped = false;
+        var shot = false;
         for (var i = 0; i < sequence.Count; i++)
         {
             var option = options[sequence[i]];
@@ -156,6 +158,11 @@ public static class CFGOAPTurnPlanner
             if (stepped && option.Part == CFGOAPTurnPart.Strike)
                 return 0f;
 
+            // Take Cover finishes a volley. It must not replace the only shot.
+            if (option.Part == CFGOAPTurnPart.TakeCover && !shot)
+                return 0f;
+
+            shot |= option.Part == CFGOAPTurnPart.Shoot;
             stepped |= option.Part == CFGOAPTurnPart.Step;
             var value = option.ValueAt(stage);
             if (option.NeedsStrikeAfter)

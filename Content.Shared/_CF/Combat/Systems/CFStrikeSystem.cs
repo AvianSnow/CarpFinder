@@ -192,7 +192,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         var distanceFeet = GetDistanceFeet(shooter.Value, args.Target);
         var map = _actions.MapPenalty(shooter.Value, stats.Agile);
-        _actions.CountAttack(shooter.Value);
+        _actions.CountImpact(shooter.Value);
         ResolveStrike(
             shooter.Value,
             args.Target,
@@ -216,6 +216,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
             || thrown.ThrownTime is not { } start
             || thrown.LandTime is not { } land)
             return;
+
+        if (thrown.Thrower is { } thrower)
+            _actions.EndAttackCover(thrower);
 
         thrown.LandTime = start + (land - start) * ThrownFlightStretch;
         Dirty(weapon, thrown);
@@ -251,7 +254,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             return;
 
         var map = _actions.MapPenalty(thrower, stats.Agile);
-        _actions.CountAttack(thrower);
+        _actions.CountImpact(thrower);
         var hit = ResolveStrike(thrower, args.Target, combat, abilities, stats, GetDistanceFeet(thrower, args.Target), weapon, melee: false, map);
         if (_strikeDepth == 0)
             ReactiveStrike(thrower);

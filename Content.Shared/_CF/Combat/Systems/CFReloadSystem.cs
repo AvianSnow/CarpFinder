@@ -297,7 +297,11 @@ public sealed partial class CFReloadSystem : EntitySystem
         }
 
         if (!_maneuvers.CanUse(user, then, target))
+        {
+            if (then == CFBasicAction.TakeCover)
+                _popup.PopupEntity(Loc.GetString("cf-cover-nothing"), user, user);
             return;
+        }
 
         _maneuvers.TryUse(user, then, target);
         TryReload(user, free: true);

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Covered Reload and archers using cover, 21 December 2026
+
+Snipers choose Hide or Take Cover when reloading. Archers that value cover can spend a spare action after firing to duck behind shelter. A test exposed that arriving arrows cancelled cover gained after release. Shots and throws now end cover at launch. Separate concurrent test runners locked the same gravestone reports, so verification used one combined run. The full build and all 81 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Cover in natural undergrowth, 21 December 2026
 
 Woodland Elves and Woodstalker Lizardfolk can Take Cover on a tile with natural vegetation, even when Forest Passage removes the slowdown. The action grants standard cover without a wall. Magical plants do not qualify. The full build and all 58 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

@@ -379,6 +379,14 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
             }
 
             options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Shoot, ShotAt(0), ShotAt(1), ShotAt(2), Attack: true));
+
+            // The first shot ends any earlier Take Cover. Evaluate the shelter that will remain.
+            if (tactics.TurnCover > 0f
+                && _cover.WallsBetween(_transform.GetMapCoordinates(aimed), _transform.GetMapCoordinates(ent), ent, aimed) == CFCover.Standard)
+            {
+                var worth = tactics.TurnCover;
+                options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.TakeCover, worth, worth, worth, Once: true, Last: true));
+            }
         }
 
         var demoralize = DemoralizeValue(ent, tactics);

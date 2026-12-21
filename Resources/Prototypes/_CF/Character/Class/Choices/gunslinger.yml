@@ -41,6 +41,8 @@
   grants:
     - !type:CFGrantAction
       action: CFActCoveredReload
+    - !type:CFGrantAction
+      action: CFActTakeCoverReload
     - !type:CFGrantInitialDeed
       deed: OneShotOneKill
 
