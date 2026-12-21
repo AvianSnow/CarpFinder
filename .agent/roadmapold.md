@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Tables and objects in cover, 21 December 2026
+
+Tables with a climbable surface give standard cover while leaving the line open. A wall behind a table still blocks it. Taking Cover can raise the bonus. Objects and petrified targets receive cover in strike resolution and attack previews. The full build and all 74 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## NPC sight in the dark, 21 December 2026
 
 NPCs check light and senses when locating enemies, pack targets, nearby threats, items and spell targets. A hunter that loses sight can still search the last known position. Scent locates a hidden enemy without removing its attack check. The light layer reads current brightness and dim investigation nodes can count as shadow. Raiders still follow orders to a quest ward. The full build and all 141 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

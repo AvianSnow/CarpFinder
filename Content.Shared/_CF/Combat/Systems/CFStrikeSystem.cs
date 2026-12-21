@@ -583,7 +583,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         bool consumeWard = true)
     {
         if (_conditions.Petrified(target))
-            return CFConditionSystem.StoneAc;
+            return CFConditionSystem.StoneAc + _cover.AcBonus(target, user, !melee, ignoreLesserCover);
 
         // Downed creatures already take a larger AC penalty. Off-guard does not stack with itself.
         var acPenalty = 0;
@@ -595,7 +595,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             acPenalty = CFFlanking.OffGuardAcPenalty;
 
         // Cover: a wall's corner, or another creature in the way.
-        var cover = isObject || alreadyDown ? 0 : _cover.AcBonus(target, user, !melee, ignoreLesserCover);
+        var cover = alreadyDown ? 0 : _cover.AcBonus(target, user, !melee, ignoreLesserCover);
 
         var outwit = OutwitBonus(user, target);
         var ward = _bonuses.TakeArmorWard(target, user, cover + outwit, consumeWard);
@@ -654,7 +654,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         preview = new CFStrikePreview(
             StandingAttackBonus(user, target, combat, abilities, weapon, 0f, false),
             _actions.MapPenalty(user, weapon.Agile),
-            ArmorClassAgainst(user, target, defender, melee: true, unseen: false, isObject: false, alreadyDown: false, consumeWard: false),
+            ArmorClassAgainst(user, target, defender, melee: true, unseen: false, isObject: _bridge.IsObjectTarget(target), alreadyDown: false, consumeWard: false),
             weapon.DamageDice * (weapon.DamageDie + 1) / 2f
             + CFMelee.DamageBonus(abilities, weapon, combat, CompOrNull<CFCombatOptionsComponent>(user)?.FinesseDexterity == true));
         return true;
@@ -680,7 +680,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         preview = new CFStrikePreview(
             StandingAttackBonus(user, target, combat, abilities, weapon, feet, false),
             _actions.MapPenalty(user, weapon.Agile),
-            ArmorClassAgainst(user, target, defender, melee: false, unseen: false, isObject: false, alreadyDown: false, consumeWard: false),
+            ArmorClassAgainst(user, target, defender, melee: false, unseen: false, isObject: _bridge.IsObjectTarget(target), alreadyDown: false, consumeWard: false),
             weapon.DamageDice * (weapon.DamageDie + 1) / 2f + CFMelee.DamageBonus(abilities, weapon, combat));
         return true;
     }

@@ -3,6 +3,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Cover;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
@@ -62,6 +63,52 @@ public sealed class CFCoverTest : GameTest
     private void Wall(int x)
     {
         SEntMan.SpawnAtPosition("WallSolid", _map.Local(x, 0));
+    }
+
+    [TestCase("TableWood")]
+    [TestCase("CFTableWooden")]
+    public async Task ATableGivesCoverAndAllowsShots(string table)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn("CFCoverTestHero", 0);
+            var foe = Spawn("CFCoverTestFoe", 5);
+            var transform = SEntMan.System<SharedTransformSystem>();
+            var from = transform.GetMapCoordinates(foe);
+            var to = transform.GetMapCoordinates(hero);
+            Spawn(table, 2);
+            Assert.That(Cover.Cover(hero, foe), Is.EqualTo(CFCover.Standard));
+            Assert.That(Cover.ClearLine(from, to, foe, hero));
+            Assert.That(Cover.TryTakeCover(hero));
+            Assert.That(Cover.Cover(hero, foe), Is.EqualTo(CFCover.Greater));
+            Assert.That(Cover.ClearLine(from, to, foe, hero));
+            Cover.EndCover(hero);
+            Wall(1);
+            Assert.That(Cover.Cover(hero, foe), Is.EqualTo(CFCover.Greater));
+            Assert.That(Cover.ClearLine(from, to, foe, hero), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task ATrapCanHaveCoverAgainstAStrike()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn("CFCoverTestHero", 0);
+            var trap = Spawn("CFSpikeTrap", 4);
+            var bridge = SEntMan.System<CFCombatBridgeSystem>();
+            var strikes = SEntMan.System<CFStrikeSystem>();
+            Assert.That(bridge.TryEnsureCombatTarget(trap, out var defender, out _, out var isObject));
+            Assert.That(isObject);
+            Assert.That(strikes.TryPreviewMelee(hero, trap, out var open));
+            Assert.That(open.ArmorClass, Is.EqualTo(defender.ArmorClass));
+
+            Spawn("CFTableWooden", 2);
+            Assert.That(strikes.TryPreviewMelee(hero, trap, out var behindTable));
+            Assert.That(behindTable.ArmorClass, Is.EqualTo(open.ArmorClass + 2));
+        });
     }
 
     [Test]
