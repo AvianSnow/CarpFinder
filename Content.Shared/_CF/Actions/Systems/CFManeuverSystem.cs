@@ -416,7 +416,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
         var already = opt.PointMark switch
         {
             CFPointMark.Prey => opt.Prey == target,
-            CFPointMark.Exploit => opt.Exploited == target,
+            CFPointMark.Exploit => !CanExploit(ent.Owner, target, opt),
             _ => false,
         };
         // Person of Interest: a stratagem against that one creature is free for a minute.

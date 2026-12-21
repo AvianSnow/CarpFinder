@@ -72,5 +72,38 @@ public sealed partial class CFBonusSystem
         }
     }
 
+    public int GreatestWeakness(EntityUid target, out string name)
+    {
+        name = string.Empty;
+        var highest = 0;
+        if (!TryComp(target, out CFResistancesComponent? defenses))
+            return highest;
+
+        foreach (var entry in defenses.Entries)
+        {
+            if (!entry.Weakness || entry.Expires != TimeSpan.Zero)
+                continue;
+
+            var amount = ResistanceAmount(target, entry);
+            if (amount <= highest)
+                continue;
+
+            highest = amount;
+            name = entry.All ? Loc.GetString("cf-recall-all") : DamageName(entry.DamageType);
+        }
+        return highest;
+    }
+
+    /// <summary>Mortal weakness works against the same monster prototype, personal antithesis only against this foe.</summary>
+    public int ExploitedWeakness(CFCombatOptionsComponent? style, EntityUid target)
+    {
+        if (style?.Exploited == null || style.ExploitWeakness == 0)
+            return 0;
+
+        return style.Exploited == target
+            || style.ExploitedKind != null && MetaData(target).EntityPrototype?.ID == style.ExploitedKind
+                ? style.ExploitWeakness : 0;
+    }
+
     private string DamageName(ProtoId<CFDamageTypePrototype> type) => Loc.GetString(_prototypes.Index(type).Name);
 }

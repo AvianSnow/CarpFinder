@@ -43,6 +43,17 @@ public sealed partial class CFImplementSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private CFChaliceSystem _chalice = default!;
 
+    public bool HoldsImplement(EntityUid user)
+    {
+        var weapon = CompOrNull<CFCombatOptionsComponent>(user)?.WeaponImplement == true;
+        foreach (var held in _hands.EnumerateHeld(user))
+        {
+            if (HasComp<CFImplementComponent>(held) || weapon && IsOneHandedWeapon(held))
+                return true;
+        }
+        return false;
+    }
+
     public bool IsHolding(EntityUid user, CFImplementKind kind)
     {
         var weaponCounts = kind == CFImplementKind.Weapon && CompOrNull<CFCombatOptionsComponent>(user)?.WeaponImplement == true;

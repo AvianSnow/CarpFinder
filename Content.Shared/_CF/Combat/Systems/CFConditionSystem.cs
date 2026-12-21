@@ -1365,7 +1365,8 @@ public sealed partial class CFConditionSystem : EntitySystem
         }
 
         var ward = source is { } attacker && defense.IsSave() ? _bonuses.TakeSaveWard(uid, attacker) : 0;
-        var mod = DefenseModifier(uid, defense, traits, Math.Max(0, ward - cover));
+        var esoteric = source is { } foe && defense.IsSave() ? _bonuses.TakeEsotericSave(uid, foe) : 0;
+        var mod = DefenseModifier(uid, defense, traits, Math.Max(0, ward - cover), esoteric);
         var d20 = _random.Next(1, 21);
         var fortune = _bonuses.TryConsumeSaveFortune(uid);
         if (fortune)
@@ -1377,14 +1378,14 @@ public sealed partial class CFConditionSystem : EntitySystem
     }
 
     /// <summary>A save or Perception as a roll would use it right now.</summary>
-    public int DefenseModifier(EntityUid uid, CFDefenseType defense, HashSet<ProtoId<CFTraitPrototype>>? traits = null, int circumstanceFloor = 0)
+    public int DefenseModifier(EntityUid uid, CFDefenseType defense, HashSet<ProtoId<CFTraitPrototype>>? traits = null, int circumstanceFloor = 0, int statusFloor = 0)
     {
         return CFDefense.SaveModifier(
             _prototypes,
             CompOrNull<CFCombatantComponent>(uid),
             CompOrNull<CFAbilityScoreComponent>(uid),
             defense,
-            DefenseStatus(uid, defense, traits, circumstanceFloor),
+            DefenseStatus(uid, defense, traits, circumstanceFloor, statusFloor),
             Frightened(uid));
     }
 
@@ -1795,12 +1796,13 @@ public sealed partial class CFConditionSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString(message), target);
     }
 
-    private int DefenseStatus(EntityUid uid, CFDefenseType defense, HashSet<ProtoId<CFTraitPrototype>>? traits = null, int circumstanceFloor = 0)
+    private int DefenseStatus(EntityUid uid, CFDefenseType defense, HashSet<ProtoId<CFTraitPrototype>>? traits = null, int circumstanceFloor = 0, int statusFloor = 0)
     {
         var ward = defense != CFDefenseType.Perception && traits?.Contains("Magical") == true
             && _shields.TryGetRaisedAdeptShield(uid, out _)
             ? _shields.RaisedBonus(uid)
             : 0;
+        ward = Math.Max(ward, statusFloor);
         var status = defense switch
         {
             CFDefenseType.Perception => _bonuses.Total(uid, CFBonusStat.Perception, traits: traits),

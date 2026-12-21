@@ -962,9 +962,6 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 damageMod += _random.Next(1, style.MarkedDamageDie + 1);
         }
 
-        if (style != null && style.Exploited == target)
-            damageMod += 2;
-
         damageMod += _inventor.OverdriveDamage(user);
 
         // A thrall attacks with its Necromancer's spell attack.
@@ -1064,11 +1061,12 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 var doubled = criticalHit && !_conditions.ImmuneToCriticalHits(target);
                 var specialization = _weapons.SpecializationDamage(attackerCombat, style, weapon);
                 damage = CFMelee.RollStrikeDamage(_random, rolled, damageMod + specialization.Weapon, doubled, extra);
-                var magical = rolled.Potency > 0 || rolled.Striking > 0
+                var weakness = isObject ? 0 : _bonuses.ExploitedWeakness(style, target);
+                var magical = rolled.Potency > 0 || rolled.Striking > 0 || style?.Exploited == target
                     || rolled.Traits.Unarmed && CompOrNull<CFCompanionComponent>(user)?.Advanced == true;
                 damage = rolled.Traits.Concussive
-                    ? Math.Max(_bonuses.ModifyDamage(target, "Piercing", damage, magical), _bonuses.ModifyDamage(target, "Bludgeoning", damage, magical))
-                    : _bonuses.ModifyDamage(target, rolled.DamageType, damage, magical);
+                    ? Math.Max(_bonuses.ModifyDamage(target, "Piercing", damage, magical, weakness), _bonuses.ModifyDamage(target, "Bludgeoning", damage, magical, weakness))
+                    : _bonuses.ModifyDamage(target, rolled.DamageType, damage, magical, weakness);
                 damage = ApplyShieldBlock(target, user, damage, rolled.DamageType, criticalHit && !isObject);
                 if (criticalHit && !isObject)
                     damage = _reactions.AnswerCriticalHit(target, user, damage, rolled.DamageType);

@@ -689,6 +689,9 @@ public sealed partial class CFCombatOptionsComponent : Component
     public EntityUid? StratagemTarget;
 
     public EntityUid? Exploited;
+    public TimeSpan NextExploit;
+    public int ExploitWeakness;
+    public string? ExploitedKind;
 
     [DataField, AutoNetworkedField]
     public int NaturalDice;

@@ -186,7 +186,7 @@ public sealed partial class CFManeuverSystem
             && TryComp(user, out CFCombatantComponent? lorekeeper)
             && TryComp(user, out CFAbilityScoreComponent? charm))
         {
-            var rank = lorekeeper.Level >= 3 ? CFProficiencyRank.Expert : CFProficiencyRank.Trained;
+            var rank = LoreRank(lorekeeper.Level);
             var esoteric = charm.GetModifier(CFAbility.Charisma) + CFSkills.ProficiencyBonus(lorekeeper.Level, rank);
             if (esoteric > bestModifier)
                 bestKeen += esoteric - bestModifier;

@@ -7,6 +7,8 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Character.Grants;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Checks;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Robust.Shared.GameObjects;
@@ -66,6 +68,61 @@ public sealed class CFThaumaturgeTest : GameTest
         return SEntMan.SpawnAttachedTo(id, _map.Local(x, 0));
     }
 
+    [TestCase(CFDegree.Success, 1)]
+    [TestCase(CFDegree.CriticalSuccess, 2)]
+    public async Task WardenStopsOneAttackAndOneSaveAgainstJustThisFoe(CFDegree degree, int amount)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            var foe = Spawn("CFThaumaturgeTestFoe", 1);
+            var other = Spawn("CFThaumaturgeTestFoe", 2);
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            bonuses.SetEsotericWard(hero, foe, degree);
+            Assert.That(bonuses.TakeArmorWard(hero, other, 0), Is.Zero);
+            Assert.That(bonuses.TakeEsotericSave(hero, other), Is.Zero);
+            Assert.That(bonuses.TakeArmorWard(hero, foe, 0), Is.EqualTo(amount));
+            Assert.That(bonuses.TakeArmorWard(hero, foe, 0), Is.Zero);
+            Assert.That(bonuses.TakeEsotericSave(hero, foe), Is.EqualTo(amount));
+            Assert.That(bonuses.TakeEsotericSave(hero, foe), Is.Zero);
+            bonuses.SetEsotericWard(hero, other, degree);
+            bonuses.SetEsotericWard(hero, foe, degree);
+            Assert.That(bonuses.TakeArmorWard(hero, other, 0), Is.Zero);
+            Assert.That(bonuses.TakeEsotericSave(hero, foe), Is.Zero);
+        });
+    }
+
+    [TestCase(1, 5, 5)]
+    [TestCase(10, 7, 0)]
+    public async Task ExploitUsesTheStrongerWeaknessOnce(int level, int expected, int kin)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            var foe = Spawn("CFMobZombieShambler", 1);
+            var other = Spawn("CFMobZombieShambler", 2);
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            options.EsotericWarden = true;
+            options.PointMark = CFPointMark.Exploit;
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            combat.Level = level;
+            combat.PrintedSkills["EsotericLore"] = 100;
+            var maneuvers = SEntMan.System<CFManeuverSystem>();
+            Assert.That(maneuvers.TryMark((hero, options), foe), Is.False);
+            Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, Spawn("CFImplementBell")));
+            Assert.That(maneuvers.TryMark((hero, options), foe));
+            Assert.That(maneuvers.TryMark((hero, options), other), Is.False);
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            Assert.That(bonuses.TakeArmorWard(hero, foe, 0), Is.InRange(1, 2));
+            Assert.That(bonuses.ExploitedWeakness(options, foe), Is.EqualTo(expected));
+            Assert.That(bonuses.ExploitedWeakness(options, other), Is.EqualTo(kin));
+            Assert.That(bonuses.ModifyDamage(foe, "Slashing", 20, true, expected), Is.EqualTo(20 + expected));
+            Assert.That(bonuses.ModifyDamage(foe, "Fire", 10, true, expected), Is.EqualTo(10 + expected));
+        });
+    }
+
     [Test]
     public async Task ImplementsHaveWhatTheySay()
     {
@@ -86,7 +143,7 @@ public sealed class CFThaumaturgeTest : GameTest
     public async Task TheBellEnfeeblesOnAFailedSaveAndTheSipGivesAtLeastThree()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
-        int enfeebled = 0, temp = 0, ac = 0, saves = 0;
+        int enfeebled = 0, temp = 0;
         await Server.WaitPost(() =>
         {
             var hero = Spawn();
@@ -100,21 +157,12 @@ public sealed class CFThaumaturgeTest : GameTest
                 effects.Run(sip.Effects, new CFEffectArgs { User = hero, Source = hero, Target = hero });
 
             temp = SEntMan.GetComponent<CFCombatantComponent>(hero).TemporaryHp;
-
-            // Esoteric Warden: Exploit Vulnerability wards the Thaumaturge.
-            SEntMan.GetComponent<CFCombatOptionsComponent>(hero).EsotericWarden = true;
-            SEntMan.System<CFActivitySystem>().Mark(hero, foe, prey: false);
-            var bonuses = SEntMan.System<CFBonusSystem>();
-            ac = bonuses.TotalOfType(hero, CFBonusStat.ArmorClass, CFBonusType.Status);
-            saves = bonuses.TotalOfType(hero, CFBonusStat.Saves, CFBonusType.Status);
         });
 
         Assert.Multiple(() =>
         {
             Assert.That(enfeebled, Is.EqualTo(1));
             Assert.That(temp, Is.EqualTo(3), "Level 1: the least a sip gives");
-            Assert.That(ac, Is.EqualTo(1));
-            Assert.That(saves, Is.EqualTo(1));
         });
     }
 }

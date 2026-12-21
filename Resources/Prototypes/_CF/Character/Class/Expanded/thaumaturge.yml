@@ -38,13 +38,13 @@
   features:
     - level: 1
       name: "Esoteric Lore"
-      description: "When you Recall Knowledge about a creature you can use Esoteric Lore: Charisma, trained, and expert from level 3. Dubious Knowledge: TBA"
+      description: "When you Recall Knowledge about a creature you can use Esoteric Lore: Charisma, trained at level 1, expert at 3 and master at 7. Dubious Knowledge: TBA"
       grants:
         - !type:CFGrantOption
           option: EsotericLore
     - level: 1
       name: "Exploit Vulnerability"
-      description: "Point at an enemy to Exploit Vulnerability. The creature is off-guard to you and your Strikes deal 2 extra damage."
+      description: "Hold an implement and point at a visible enemy once a round. Esoteric Lore reveals its highest weakness. Your Strikes become magical against it and exploit that weakness or your personal antithesis, whichever is stronger. A critical failure leaves you off-guard."
       grants:
         - !type:CFGrantOption
           option: Exploit

@@ -388,19 +388,9 @@ public sealed partial class CFActivitySystem : EntitySystem
         }
         else
         {
-            opt.Exploited = target;
             if (opt.ShieldImplement)
                 _shields.RaiseImplement(user);
-            _conditions.SetOffGuardTo(target, user, 60f);
-            _popup.PopupEntity(Loc.GetString("cf-act-exploit"), user, user);
-            if (opt.EsotericWarden)
-            {
-                _bonuses.AddBonus(user, CFBonusStat.ArmorClass, CFBonusType.Status, 1, 6f);
-                _bonuses.AddBonus(user, CFBonusStat.Saves, CFBonusType.Status, 1, 6f);
-            }
-
-            if (opt.DiverseLore)
-                _maneuvers.TryRecall(user, target, free: true);
+            _maneuvers.Exploit(user, target, opt);
         }
 
         Dirty(user, opt);

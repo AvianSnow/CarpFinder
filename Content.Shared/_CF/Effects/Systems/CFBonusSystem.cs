@@ -506,7 +506,7 @@ public sealed partial class CFBonusSystem : EntitySystem
     /// Applies the highest weakness and the highest resistance that match the damage type.
     /// Resistance cannot take damage below 0.
     /// </summary>
-    public int ModifyDamage(EntityUid target, string damageType, int damage, bool magical = false)
+    public int ModifyDamage(EntityUid target, string damageType, int damage, bool magical = false, int extraWeakness = 0)
     {
         if (damage <= 0)
             return damage;
@@ -516,7 +516,7 @@ public sealed partial class CFBonusSystem : EntitySystem
 
         var resist = Math.Max(GuardianArmorResistance(target, damageType), _inventor.Resistance(target, damageType));
         resist = Math.Max(resist, _water.Resistance(target, damageType));
-        var weak = 0;
+        var weak = extraWeakness;
         if (TryComp(target, out CFResistancesComponent? comp))
         {
             foreach (var entry in comp.Entries)
