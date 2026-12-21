@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Faithful Steed and rider size, 21 December 2026
+
+A Champion with Faithful Steed can pick a rideable companion at least one size larger, with a horse as the default. The steed shares the Champion's holy or unholy trait. The picker shows actual sizes and the server checks them on every mount. The full Tools build and 184 seconds in Sky Castle gameplay passed with clear logs. Of 77 tests, 76 passed together and the skipped companion pursuit case passed in isolation.
+
 ## Hero Points in real time, 21 December 2026
 
 Player characters start with one point and gain one per cleared dungeon, up to three. Click the star to reroll the next failed attack, save or skill check, or click again to cancel. A dying character can spend all points to stabilize at 1 HP without increasing wounded. The full Tools build and 184 seconds in Sky Castle gameplay passed with clear logs. All 97 tests passed after updating the Investigator test for Skillful Lessons at levels 7 and 9.

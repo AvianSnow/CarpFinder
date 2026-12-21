@@ -13,6 +13,28 @@ public static class CFPetMath
     public const int Trained = 2;
     public const int MaxArmorItemBonus = 3;
 
+    public const string DefaultSteed = "CFPetHorse";
+
+    public static bool GrantsSteed(IPrototypeManager prototypes, CFCharacterBuildData build, int atLevel = 0)
+    {
+        var level = Math.Max(1, Math.Max(atLevel, build.Level));
+        foreach (var feat in CFSkills.SelectedFeats(prototypes, build, null, build.Class?.Id, level))
+        {
+            foreach (var grant in feat.Grants)
+            {
+                if (grant is CFGrantPet { Mount: true })
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static bool CanCarry(CFSize mount, CFSize rider) => (int) mount > (int) rider;
+
+    public static bool IsSteed(CFPetPrototype pet, CFSize rider)
+        => pet.Kind == CFPetKind.Companion && pet.Mount && CanCarry(pet.BodySize, rider);
+
     public static bool ClassHasCompanion(IPrototypeManager prototypes, string? classId)
     {
         return ClassOffers(prototypes, classId, companion: true);
@@ -169,7 +191,7 @@ public static class CFPetMath
             will,
             perception,
             speed.Count == 0 ? "—" : string.Join(", ", speed),
-            pet.Mount ? pet.Size + " (mount)" : pet.Size,
+            pet.Mount ? pet.BodySize + " (mount)" : pet.BodySize.ToString(),
             pet.Senses.Count == 0 ? "—" : string.Join(", ", pet.Senses),
             pet.Support,
             CompanionAdvanced(pet),
@@ -248,7 +270,7 @@ public static class CFPetMath
 
         foreach (var feat in prototypes.EnumeratePrototypes<CFFeatPrototype>())
         {
-            if (feat.Level > 5)
+            if (feat.Level > CFExperienceComponent.MaxLevel)
                 continue;
             if (!string.Equals(feat.Class, classId, StringComparison.Ordinal)
                 && !feat.Classes.Contains(classId))

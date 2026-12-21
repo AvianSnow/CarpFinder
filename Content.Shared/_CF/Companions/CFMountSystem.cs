@@ -1,4 +1,5 @@
 using Content.Shared.Buckle.Components;
+using Content.Shared.CF.Combat;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Popups;
@@ -19,6 +20,7 @@ public sealed partial class CFMountComponent : Component;
 /// </summary>
 public sealed partial class CFMountSystem : EntitySystem
 {
+    [Dependency] private CFSizeSystem _sizes = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private VehicleSystem _vehicles = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -35,7 +37,15 @@ public sealed partial class CFMountSystem : EntitySystem
             && _mobs.IsAlive(ent) && _mobs.IsAlive(rider)
             && !HasComp<RelayInputMoverComponent>(rider) && !HasComp<VehicleOperatorComponent>(rider)
             && !_vehicles.HasOperator(ent.Owner) && _vehicles.CanOperate(ent.Owner, rider))
+        {
+            if (CFPetMath.CanCarry(_sizes.Size(ent), _sizes.Size(rider)))
+                return;
+
+            args.Cancelled = true;
+            if (args.Popup)
+                _popup.PopupClient(Loc.GetString("cf-mount-too-small"), ent, rider);
             return;
+        }
 
         args.Cancelled = true;
         if (args.Popup && args.User is { } user)

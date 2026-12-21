@@ -1057,6 +1057,9 @@ public sealed partial class CFGrantPet : CFGrant
     [DataField(required: true)]
     public CFPetKind Kind;
 
+    /// <summary>Faithful Steed requires a companion that can carry the character.</summary>
+    [DataField] public bool Mount;
+
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
     }

@@ -121,11 +121,20 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     private void SpawnCompanion(EntityUid mob, CFCharacterBuildData build, CFCharacterSheet? sheet, int level)
     {
         CFPetPrototype? pet = null;
+        var steed = CFPetMath.GrantsSteed(_prototypes, build, level);
+        var rider = _sizes.Size(mob);
         if (!string.IsNullOrEmpty(build.PetId)
             && _prototypes.TryIndex<CFPetPrototype>(build.PetId, out var saved)
+            && (!steed || CFPetMath.IsSteed(saved, rider))
             && CFPetMath.BuildGrants(_prototypes, build, saved.Kind, level))
         {
             pet = saved;
+        }
+        else if (steed)
+        {
+            if (_prototypes.TryIndex<CFPetPrototype>(CFPetMath.DefaultSteed, out var horse)
+                && CFPetMath.IsSteed(horse, rider))
+                pet = horse;
         }
         else if (CFPetMath.BuildGrants(_prototypes, build, CFPetKind.Companion, level))
         {
@@ -160,6 +169,13 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         {
             var traits = EnsureComp<Content.Shared.CF.Traits.CFTraitComponent>(companion);
             traits.Traits.Add("Animal");
+            if (steed && TryComp(mob, out Content.Shared.CF.Traits.CFTraitComponent? champion))
+            {
+                if (champion.HasTrait("Holy"))
+                    traits.Traits.Add("Holy");
+                if (champion.HasTrait("Unholy"))
+                    traits.Traits.Add("Unholy");
+            }
             Dirty(companion, traits);
         }
 

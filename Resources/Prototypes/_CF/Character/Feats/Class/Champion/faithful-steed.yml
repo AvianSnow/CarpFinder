@@ -8,3 +8,7 @@
   level: 1
   traits:
     - "Champion"
+  grants:
+    - !type:CFGrantPet
+      kind: Companion
+      mount: true

@@ -1,5 +1,9 @@
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Companions;
+using Content.Server.CF.Character;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Traits;
 using Content.Server.CF.GOAP;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
@@ -35,6 +39,54 @@ public sealed class CFMountTest : GameTest
         });
     }
 
+    [TestCase(CFSize.Small, "CFPetGoblinDog", "CFPetGoblinDog")]
+    [TestCase(CFSize.Medium, "CFPetGoblinDog", "CFPetHorse")]
+    [TestCase(CFSize.Medium, "CFPetCat", "CFPetHorse")]
+    [TestCase(CFSize.Medium, "", "CFPetHorse")]
+    public async Task FaithfulSteedGrantsOnlyAMountThatCanCarryTheChampion(CFSize size, string pick, string expected)
+    {
+        var arena = await CFDevMap.Load(Pair, new Box2i(-1, -1, 3, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = SEntMan.SpawnAttachedTo("MobHuman", arena.Local(0, 0));
+            SEntMan.EnsureComponent<CFCombatantComponent>(owner).Size = size;
+            SEntMan.EnsureComponent<CFTraitComponent>(owner).Traits.Add("Holy");
+            var build = new CFCharacterBuildData { Class = "Champion", ClassFeat = "CFFaithfulSteed", PetId = pick };
+            Assert.That(CFPetMath.ClassHasCompanion(Server.ProtoMan, "Champion"));
+            Assert.That(CFPetMath.GrantsSteed(Server.ProtoMan, build));
+            SEntMan.System<CFCharacterSpawnSystem>().EnsureCompanion(owner, build, 1);
+            var companions = SEntMan.EntityQueryEnumerator<CFCompanionComponent>();
+            var count = 0;
+            while (companions.MoveNext(out var uid, out var companion))
+            {
+                if (companion.Summoner != owner)
+                    continue;
+
+                count++;
+                Assert.That(companion.PetId, Is.EqualTo(expected));
+                Assert.That(SEntMan.HasComponent<CFMountComponent>(uid));
+                Assert.That(SEntMan.GetComponent<CFTraitComponent>(uid).HasTrait("Holy"));
+                Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(owner, owner, uid));
+            }
+
+            Assert.That(count, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task EqualSizedRiderCannotBuckleEvenAsOwner()
+    {
+        var arena = await CFDevMap.Load(Pair, new Box2i(-1, -1, 3, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = SEntMan.SpawnAttachedTo("MobHuman", arena.Local(0, 0));
+            var mount = SEntMan.SpawnAttachedTo("CFCompanionGoblinDog", arena.Local(1, 0));
+            SEntMan.System<CFCompanionSystem>().Bind(owner, mount);
+            Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(owner, owner, mount, popup: false), Is.False);
+            Assert.That(SEntMan.System<VehicleSystem>().HasOperator(mount), Is.False);
+        });
+    }
+
     [TestCase(true)]
     [TestCase(false)]
     public async Task GoingDownEndsTheRide(bool riderFalls)
@@ -43,6 +95,7 @@ public sealed class CFMountTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var owner = SEntMan.SpawnAttachedTo("MobHuman", arena.Local(0, 0));
+            SEntMan.EnsureComponent<CFCombatantComponent>(owner).Size = CFSize.Small;
             var mount = SEntMan.SpawnAttachedTo("CFCompanionGoblinDog", arena.Local(1, 0));
             SEntMan.System<CFCompanionSystem>().Bind(owner, mount);
             var buckle = SEntMan.System<SharedBuckleSystem>();
