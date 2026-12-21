@@ -1,5 +1,5 @@
 cf-spell-no-slots = You have no spell slots of that rank left.
-cf-spell-out-of-range = That is beyond the spell's range.
+cf-spell-out-of-range = The spell can't reach that far or pass through an obstacle.
 cf-spell-no-target = You can't cast that on them.
 cf-spell-pick-creature = Click a creature.
 cf-spell-no-grid = Area spells need a tiled floor.

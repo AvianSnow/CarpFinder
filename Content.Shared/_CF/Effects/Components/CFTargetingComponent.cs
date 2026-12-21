@@ -26,9 +26,9 @@ public sealed partial class CFTargetingComponent : Component
     [DataField]
     public CFTargetFilter Filter = CFTargetFilter.Enemies;
 
-    /// <summary>Walls and closed doors block the effect. Remaster spells need line of effect.</summary>
+    /// <summary>Defaults to true on spells. Set explicitly to override the normal barrier rule.</summary>
     [DataField]
-    public bool LineOfEffect;
+    public bool? LineOfEffect;
 
     /// <summary>Only a creature with one of these traits can be targeted (Heal Animal). Empty means any.</summary>
     [DataField]

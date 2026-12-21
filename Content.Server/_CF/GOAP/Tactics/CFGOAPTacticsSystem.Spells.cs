@@ -146,7 +146,10 @@ public sealed partial class CFGOAPTacticsSystem
                     var touched = other == ent.Owner
                         ? area.IncludeSelf
                         : (_transform.GetWorldPosition(other) - _transform.GetWorldPosition(ent)).Length() <= tiles + 0.5f
-                          && PassesArea(ent, other, area.Filter);
+                          && PassesArea(ent, other, area.Filter)
+                          && (HasComp<CFAreaFillComponent>(action) || HasComp<CFBreathGasComponent>(action)
+                              || !_effects.NeedsLineOfEffect(action)
+                              || _effects.CanReachCreature(ent, _transform.GetMapCoordinates(ent), other));
                     if (touched)
                         total += Worth(ent, action, mode, other, tactics, fighting);
                 }

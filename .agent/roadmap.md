@@ -22,7 +22,6 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
 - [ ] **More water rules.** Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Line of effect.** A spell without an area fill still passes through walls: the `CFTargeting` flag exists and no spell turns it on.
 - [ ] **Difficult terrain left:** nothing on the maps is tight or stony (Tunnel Rat, Rock Runner), GOAP paths do not avoid it, Balance is not an action (Jungle Strider, Rock Runner).
 - [ ] **Retraining.** Let players retrain eligible options during downtime.
 

@@ -249,7 +249,13 @@ public sealed partial class CFCoverSystem : EntitySystem
         return from.MapId == to.MapId && LineCover(from, to.Position, self, other) != CFCover.Greater;
     }
 
-    private CFCover Walls(MapCoordinates from, Vector2 to, EntityUid target, EntityUid? attacker)
+    /// <summary>One open ray suffices. Aiming overlays check every tile, so stop at the first clear ray.</summary>
+    public bool HasLineOfEffect(MapCoordinates from, MapCoordinates to, EntityUid self, EntityUid? other = null)
+    {
+        return from.MapId == to.MapId && Walls(from, to.Position, self, other, fullBlockOnly: true) != CFCover.Greater;
+    }
+
+    private CFCover Walls(MapCoordinates from, Vector2 to, EntityUid target, EntityUid? attacker, bool fullBlockOnly = false)
     {
         var line = to - from.Position;
         var length = line.Length();
@@ -262,6 +268,9 @@ public sealed partial class CFCoverSystem : EntitySystem
         foreach (var offset in Offsets)
         {
             var ray = LineCover(from, to + side * offset, target, attacker);
+            if (fullBlockOnly && ray != CFCover.Greater)
+                return ray;
+
             if (ray == CFCover.Greater)
                 blocked++;
             else if (ray == CFCover.Standard)

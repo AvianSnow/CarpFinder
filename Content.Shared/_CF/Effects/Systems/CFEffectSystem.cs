@@ -6,6 +6,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Cover;
 using Content.Shared.CF.Effects.Areas;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Spells;
@@ -155,10 +156,29 @@ public sealed partial class CFEffectSystem : EntitySystem
                || _interaction.InRangeUnobstructed(user, target, AdjacentFeet / CFAreaGrid.FeetPerTile, CollisionGroup.None);
     }
 
+    /// <summary>Spells require line of effect unless a specific spell allows a barrier.
+    /// Other effects opt in on their targeting component.</summary>
+    public bool NeedsLineOfEffect(EntityUid source)
+    {
+        return CompOrNull<CFTargetingComponent>(source)?.LineOfEffect ?? HasComp<CFSpellComponent>(source);
+    }
+
+    /// <summary>Seeing around part of a corner is enough. An entire wall stops the effect.</summary>
+    public bool CanReachCreature(EntityUid user, MapCoordinates from, EntityUid target)
+    {
+        return _cover.HasLineOfEffect(from, _transform.GetMapCoordinates(target), target, user);
+    }
+
+    public bool CanReachPoint(EntityUid user, MapCoordinates point)
+    {
+        return _cover.ClearLine(_transform.GetMapCoordinates(user), point, user);
+    }
+
     public bool InRange(EntityUid source, EntityUid user, EntityUid target)
     {
         if (!TryComp(source, out CFTargetingComponent? targeting))
-            return true;
+            return user == target || !NeedsLineOfEffect(source)
+                || CanReachCreature(user, _transform.GetMapCoordinates(user), target);
 
         var from = _transform.GetMapCoordinates(user);
         var to = _transform.GetMapCoordinates(target);
@@ -174,15 +194,13 @@ public sealed partial class CFEffectSystem : EntitySystem
         else if (feet > MaxFeet(source, user, targeting) + 0.05f)
             return false;
 
-        return !targeting.LineOfEffect
-               || user == target
-               || _interaction.InRangeUnobstructed(user, target, feet / CFAreaGrid.FeetPerTile + 1f);
+        return user == target || !NeedsLineOfEffect(source) || CanReachCreature(user, from, target);
     }
 
     public bool InRange(EntityUid source, EntityUid user, MapCoordinates point)
     {
         if (!TryComp(source, out CFTargetingComponent? targeting))
-            return true;
+            return !NeedsLineOfEffect(source) || CanReachPoint(user, point);
 
         var from = _transform.GetMapCoordinates(user);
         if (from.MapId != point.MapId)
@@ -192,8 +210,7 @@ public sealed partial class CFEffectSystem : EntitySystem
         if (feet > MaxFeet(source, user, targeting) + 0.05f)
             return false;
 
-        return !targeting.LineOfEffect
-               || _interaction.InRangeUnobstructed(from, point, feet / CFAreaGrid.FeetPerTile + 1f);
+        return !NeedsLineOfEffect(source) || CanReachPoint(user, point);
     }
 
     /// <summary>
@@ -321,7 +338,8 @@ public sealed partial class CFEffectSystem : EntitySystem
             area.IncludeSelf,
             area.Filter,
             area.Whitelist,
-            area.MaxTargets);
+            area.MaxTargets,
+            NeedsLineOfEffect(source));
 
         var start = area.StartsAtPoint() ? aim : origin;
         foreach (var target in targets)
@@ -354,7 +372,8 @@ public sealed partial class CFEffectSystem : EntitySystem
             atPoint: false,
             includeCenter: true,
             selfAllowed: false,
-            mode.AreaFilter);
+            mode.AreaFilter,
+            lineOfEffect: NeedsLineOfEffect(source));
 
         foreach (var target in targets)
         {
@@ -393,7 +412,8 @@ public sealed partial class CFEffectSystem : EntitySystem
         bool selfAllowed,
         CFTargetFilter filter,
         EntityWhitelist? whitelist = null,
-        int maxTargets = 0)
+        int maxTargets = 0,
+        bool lineOfEffect = false)
     {
         if (origin.MapId != aim.MapId || !_maps.TryFindGridAt(origin, out var grid, out var gridComp))
             return new List<EntityUid>();
@@ -404,7 +424,7 @@ public sealed partial class CFEffectSystem : EntitySystem
 
         var searchFrom = atPoint ? aim : origin;
         var reach = Math.Max(3f, sizeFeet / CFAreaGrid.FeetPerTile + 3f);
-        return CollectInTiles(user, (grid, gridComp), tiles, searchFrom, reach, filter, selfAllowed, whitelist, maxTargets);
+        return CollectInTiles(user, (grid, gridComp), tiles, searchFrom, reach, filter, selfAllowed, whitelist, maxTargets, lineOfEffect);
     }
 
     /// <summary>
@@ -504,7 +524,8 @@ public sealed partial class CFEffectSystem : EntitySystem
         CFTargetFilter filter,
         bool selfAllowed,
         EntityWhitelist? whitelist,
-        int maxTargets)
+        int maxTargets,
+        bool lineOfEffect = false)
     {
         var found = new List<EntityUid>();
         var (grid, gridComp) = gridEnt;
@@ -521,6 +542,9 @@ public sealed partial class CFEffectSystem : EntitySystem
                 continue;
 
             if (whitelist != null && !_whitelist.IsValid(whitelist, uid))
+                continue;
+
+            if (lineOfEffect && !CanReachCreature(user, searchFrom, uid))
                 continue;
 
             found.Add(uid);
@@ -547,7 +571,7 @@ public sealed partial class CFEffectSystem : EntitySystem
     public const float AdjacentFeet = 6f;
 
     [Dependency] private CFAuraSystem _auras = default!;
-    [Dependency] private Content.Shared.CF.Cover.CFCoverSystem _cover = default!;
+    [Dependency] private CFCoverSystem _cover = default!;
     [Dependency] private CFBreathGasSystem _gas = default!;
     [Dependency] private CFAreaFillSystem _fills = default!;
     [Dependency] private CFPsiSystem _psi = default!;

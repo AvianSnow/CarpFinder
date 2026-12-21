@@ -6,6 +6,8 @@ using Content.Shared.CF.Cover;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Spells;
+using Robust.Shared.Map;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -172,6 +174,67 @@ public sealed class CFCoverTest : GameTest
             // A circumstance bonus of 2 leaves 2 of the wall's 4.
             SEntMan.System<CFBonusSystem>().AddBonus(hero, CFBonusStat.ArmorClass, CFBonusType.Circumstance, 2, 60f);
             Assert.That(Cover.AcBonus(hero, foe, ranged: true), Is.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task SpellAreasCheckFromTheirOriginBeforeCountingTargets()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = Spawn("CFCoverTestHero", 0);
+            var near = Spawn("CFCoverTestFoe", 1);
+            var behind = Spawn("CFCoverTestFoe", 4);
+            var effects = SEntMan.System<CFEffectSystem>();
+            var transforms = SEntMan.System<SharedTransformSystem>();
+            var from = transforms.GetMapCoordinates(caster);
+            var to = transforms.GetMapCoordinates(behind);
+            var spell = SEntMan.Spawn("CFGrimTendrils", MapCoordinates.Nullspace);
+            Wall(2);
+            Assert.That(effects.ResolveArea(spell, caster, to), Is.EqualTo(1));
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(behind).CurrentHp, Is.EqualTo(200));
+            var pulse = effects.CollectArea(caster, CFAreaShape.Emanation, 30, from, to,
+                false, false, false, CFTargetFilter.Enemies, maxTargets: 1, lineOfEffect: true);
+            Assert.That(pulse, Is.EquivalentTo(new[] { near }));
+            var burst = effects.CollectArea(caster, CFAreaShape.Burst, 30, from, to,
+                true, true, false, CFTargetFilter.Enemies, lineOfEffect: true);
+            Assert.That(burst, Is.EquivalentTo(new[] { behind }), "The burst radiates from its centre.");
+        });
+    }
+
+    [Test]
+    public async Task SpellTargetsNeedAnOpenPathToTheCreatureOrPoint()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = Spawn("CFCoverTestHero", 0);
+            var foe = Spawn("CFCoverTestFoe", 4);
+            var effects = SEntMan.System<CFEffectSystem>();
+            var fear = SEntMan.Spawn("CFFear", MapCoordinates.Nullspace);
+            var figment = SEntMan.Spawn("CFFigment", MapCoordinates.Nullspace);
+            var sleep = SEntMan.Spawn("CFSleep", MapCoordinates.Nullspace);
+            var coords = _map.Local(4, 0);
+            var aim = SEntMan.System<SharedTransformSystem>().ToMapCoordinates(coords);
+            Spawn("TableWood", 1);
+            Assert.That(effects.InRange(fear, caster, foe));
+            Assert.That(effects.ValidateArea(figment, caster, aim, out _));
+            Assert.That(effects.ValidateArea(sleep, caster, aim, out _));
+
+            Wall(2);
+            Assert.That(effects.InRange(fear, caster, foe), Is.False);
+            Assert.That(effects.ValidateArea(figment, caster, aim, out _), Is.False);
+            Assert.That(effects.ValidateArea(sleep, caster, aim, out _), Is.False);
+
+            var cast = new CFSpellCastTargetEvent { Performer = caster, Target = foe };
+            SEntMan.EventBus.RaiseLocalEvent(fear, cast);
+            Assert.That(cast.Handled, Is.False);
+            var spot = new CFSpellCastAreaEvent { Performer = caster, Target = coords };
+            SEntMan.EventBus.RaiseLocalEvent(figment, spot);
+            Assert.That(spot.Handled, Is.False);
+            SEntMan.GetComponent<CFTargetingComponent>(fear).LineOfEffect = false;
+            Assert.That(effects.InRange(fear, caster, foe));
         });
     }
 

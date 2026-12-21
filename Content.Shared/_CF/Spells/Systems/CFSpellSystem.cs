@@ -104,9 +104,11 @@ public sealed partial class CFSpellSystem : EntitySystem
         if (args.Handled)
             return;
 
-        args.Handled = true;
         if (!_net.IsServer)
+        {
+            args.Handled = true;
             return;
+        }
 
         var aim = _transform.ToMapCoordinates(args.Target);
         if (!_effects.ValidateArea(spell, args.Performer, aim, out var failure))
@@ -116,6 +118,7 @@ public sealed partial class CFSpellSystem : EntitySystem
             return;
         }
 
+        args.Handled = true;
         if (TryMoveSustained(args.Performer, spell, aim))
             return;
 
