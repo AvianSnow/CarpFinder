@@ -162,6 +162,9 @@ public sealed partial class CFConditionComponent : Component
     public int AfflictionSickened;
     public int AfflictionSlowed;
     public int TimedSlowed;
+
+    /// <summary>A magical knockout can be distinguished from simply falling prone.</summary>
+    public TimeSpan KnockedOutUntil;
     public EntityUid? RetchAction;
     public EntityUid? BrushAction;
 

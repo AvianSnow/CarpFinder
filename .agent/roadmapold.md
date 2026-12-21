@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Ghoul Whispers and Forbidden Cravings, 21 December 2026
+
+Ghoul stalkers can whisper to helpless targets who hear and understand them. The curse tracks raw meat, sickness and recovery. Terminal cases leave the body and raise a ghoul. Both builds passed, 47 tests passed and the client stayed in Sky Castle gameplay for 184 seconds with no logged errors.
+
 ## Lesser contagion metabolizer, 21 December 2026
 
 The level 5 elixir and formula are sold with gear. A cauldron or Quick Alchemy can make it, with higher Chirurgeon stats for a quick dose. It attempts to remove one highest-level poison immediately or the original disease after ten world minutes, with a one-hour cooldown. It uses the stock vial by Ubaser. After fixing the timing reference in the new test, both builds passed, 59 tests passed and the player stayed in Sky Castle for 184 seconds with no logged errors.

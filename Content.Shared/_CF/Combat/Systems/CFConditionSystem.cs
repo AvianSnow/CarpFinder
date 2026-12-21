@@ -1775,13 +1775,14 @@ public sealed partial class CFConditionSystem : EntitySystem
 
     private void KnockOutFor(EntityUid target, float seconds, string message)
     {
-        _stun.TryKnockdown(
-            target,
-            TimeSpan.FromSeconds(seconds),
-            refresh: true,
-            autoStand: false,
-            drop: true,
-            force: true);
+        if (!_stun.TryKnockdown(target, TimeSpan.FromSeconds(seconds), refresh: true, autoStand: false, drop: true, force: true))
+            return;
+
+        var cond = Ensure(target);
+        var until = _timing.CurTime + TimeSpan.FromSeconds(seconds);
+        if (until > cond.KnockedOutUntil)
+            cond.KnockedOutUntil = until;
+
         _popup.PopupEntity(Loc.GetString(message), target);
     }
 

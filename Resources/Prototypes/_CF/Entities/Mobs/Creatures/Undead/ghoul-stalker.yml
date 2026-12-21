@@ -1,6 +1,6 @@
 # Ghoul Stalker. Creature 1, Medium, Ghoul Undead Unholy. Monster Core p. 162. Recall Knowledge DC 15.
 # Jaws, and a claw that Grabs. It speaks Common; Necril is not a language in the game.
-# Not in yet: Consume Flesh, Ghoul Whispers and its curse, and Swift Leap.
+# Consume Flesh and Swift Leap remain.
 # The sprite is the zombie's, tinted grey, until there is ghoul art.
 - type: entity
   parent: [CFBaseCreature]
@@ -8,6 +8,9 @@
   name: ghoul stalker
   description: A gaunt, grave-pale thing with long nails and a hungry look. It can talk, and it would rather eat.
   components:
+    - type: CFGhoulWhispers
+    - type: ActionGrant
+      actions: [ CFActGhoulWhispers ]
     - type: CFBurrower
     - type: SpriteMovement
     - type: GhostRole

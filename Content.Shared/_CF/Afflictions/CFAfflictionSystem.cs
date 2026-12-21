@@ -192,6 +192,8 @@ public sealed partial class CFAfflictionSystem : EntitySystem
     private bool EnterStage(EntityUid uid, CFAfflictionPrototype proto, CFActiveAffliction active, int stage)
     {
         stage = Math.Clamp(stage, 1, proto.Stages.Count);
+        if (active.Id == ForbiddenCravings && !EnterCravings(uid, active, ref stage))
+            return false;
         active.Stage = stage;
 
         var data = proto.Stages[stage - 1];

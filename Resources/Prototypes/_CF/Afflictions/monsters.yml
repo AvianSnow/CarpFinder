@@ -200,6 +200,19 @@
       condition: Paralyzed
       durationSeconds: 6
 
+# Ghoul Whispers, Ghoul Stalker (Monster Core). The last two stages depend on recent meals.
+- type: cfAffliction
+  id: ForbiddenCravings
+  dc: 17
+  defense: Will
+  traits: [ Curse ]
+  stages:
+  - worldMinutes: 1440
+  - worldMinutes: 1440
+  - worldMinutes: 1440
+  - worldMinutes: 1440
+  - worldMinutes: 1440
+
 # Zombie Rot (disease), from the plague zombie. Saving Throw DC 18 Fortitude. Stage 1 carrier with no ill effect (1 day),
 # stages 2 to 4 1d6 void damage (1 day each). Left out: stage 5, dead and rising as a plague zombie, and that the damage
 # cannot be healed until the disease is cured. A day on the world clock is a whole round, as with putrid plague.

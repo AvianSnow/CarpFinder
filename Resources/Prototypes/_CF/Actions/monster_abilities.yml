@@ -1,6 +1,16 @@
 # Actions monsters have of their own that are neither a Strike nor a ranged attack. A creature with no player uses one
 # as part of a turn (turnAbilities on its tactics, see Turns in .agent/goap.md).
 
+- type: entity
+  parent: CFActivityTarget
+  id: CFActGhoulWhispers
+  name: Ghoul Whispers
+  description: Whisper a curse to a grabbed, restrained, paralyzed or unconscious foe in reach. The target must hear and understand you.
+  components:
+  - type: CFGhoulWhisperAction
+  - type: CFTrait
+    traits: [ Auditory, Linguistic, Occult ]
+
 # Bloodcurdling Screech (owlbear, Bestiary): 1 action, an 80-foot emanation, DC 20 Will. The rules make each creature
 # immune for a minute: here the owlbear cannot screech again for a minute. Screeching Advance is left out, since a
 # Stride costs nothing here.

@@ -1,4 +1,5 @@
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Traits;
@@ -305,6 +306,9 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
             // A player in the body grabs, trips and shoves with its own inputs.
             if (attack.FollowUp != CFFollowUp.None && !HasComp<ActorComponent>(ent))
                 _maneuvers.FollowUp(ent, args.Target, attack.FollowUp, attack.FollowUpFree);
+
+            if (HasComp<CFGhoulWhispersComponent>(ent) && !HasComp<ActorComponent>(ent))
+                EntityManager.System<CFAfflictionSystem>().Whisper(ent, args.Target, spendAction: true);
         }
 
         Repick(ent);
