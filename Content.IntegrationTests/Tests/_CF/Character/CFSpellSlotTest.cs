@@ -5,6 +5,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
 using Content.Shared.Actions;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
@@ -226,6 +227,47 @@ public sealed class CFSpellSlotTest : GameTest
         var action = SEntMan.System<SharedActionsSystem>().GetActions(hero)
             .First(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == id);
         return (action, SEntMan.GetComponent<CFSpellComponent>(action));
+    }
+
+    [Test]
+    public async Task ASeventhLevelWizardCanPrepareCastAndDismissConfusion()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = Caster("Wizard", new List<CFSpellPick> { Pick(4, 0, "Confusion") });
+            LevelTo(caster, 6);
+            Assert.That(Knows(caster, "CFConfusion"), Is.False);
+            LevelTo(caster, 7);
+            Assert.That(Knows(caster, "CFConfusion"));
+            var foe = SEntMan.SpawnAttachedTo("CFTrainingDummy", _map.Local(1, 0));
+            SEntMan.GetComponent<CFCombatantComponent>(foe).PrintedWill = -100;
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = Action(caster, "CFConfusion");
+            var cast = actions.GetActions(caster).Single(a => a.Owner == action.Owner);
+            actions.PerformAction(caster, cast, new CFSpellCastTargetEvent { Target = foe });
+            Assert.That(Book(caster).Expended[4], Is.EqualTo(1));
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.IsConfused(foe));
+            var dismiss = actions.GetActions(caster).Single(a => SEntMan.HasComponent<CFDismissConfusionActionComponent>(a.Owner));
+            actions.PerformAction(caster, dismiss, new CFActivityInstantEvent());
+            Assert.That(conditions.IsConfused(foe), Is.False);
+        });
+    }
+
+    [TestCase("Wizard", true)]
+    [TestCase("Bard", true)]
+    [TestCase("Cleric", false)]
+    [TestCase("Druid", false)]
+    public async Task ConfusionIsArcaneOrOccult(string cls, bool allowed)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = Caster(cls, new List<CFSpellPick> { Pick(4, 0, "Confusion") });
+            LevelTo(caster, 7);
+            Assert.That(Knows(caster, "CFConfusion"), Is.EqualTo(allowed));
+        });
     }
 
     [Test]

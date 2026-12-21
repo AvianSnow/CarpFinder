@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Rank four Confusion, 21 December 2026
+
+Arcane and occult casters can prepare Confusion. The initial Will save determines whether a target loses one action, is confused with a new save each round, or is confused without repeat saves. The caster can dismiss the spell. Isolating two skipped tests exposed an orphaned action. Making Dismiss temporary fixed cleanup, including when another caster takes over. Both builds and all 68 tests passed. The player stayed in Sky Castle for 184 seconds with no logged errors.
+
 ## Fleeing from End It! and Panic the Dead, 21 December 2026
 
 End It! makes enemies flee for a round on a failed save and adds frightened 2 on a critical failure. Panic the Dead can send undead fleeing when they critically fail against Heal. The coverage check initially missed four companion feats. It now checks actual growth from the build and the scanner counts those feats. Both builds passed, 61 tests passed on rerun and the player stayed in Sky Castle for 184 seconds with no logged errors.
