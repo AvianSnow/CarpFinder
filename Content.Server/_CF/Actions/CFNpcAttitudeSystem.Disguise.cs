@@ -17,7 +17,16 @@ public sealed partial class CFDisguiseKitComponent : Component;
 
 /// <summary>A role for NPC conversations only. No changes to the player's name, identity or permissions.</summary>
 [RegisterComponent]
-public sealed partial class CFCourierDisguiseComponent : Component;
+public sealed partial class CFPreparedDisguiseComponent : Component
+{
+    // One observer's failed check does not fool a whole tribe or carry over to the next disguise.
+    public HashSet<EntityUid> Fooled = new();
+    public HashSet<EntityUid> SeenBy = new();
+
+    // A prepared kit can pass for just one role. Remove it and prepare another to switch roles.
+    public const string Courier = "Courier";
+    public string? Role;
+}
 
 public sealed partial class CFNpcAttitudeSystem
 {
@@ -53,7 +62,7 @@ public sealed partial class CFNpcAttitudeSystem
         if (args.Handled || !_hands.IsHolding(args.User, kit.Owner))
             return;
         args.Handled = true;
-        if (RemComp<CFCourierDisguiseComponent>(args.User))
+        if (RemComp<CFPreparedDisguiseComponent>(args.User))
         {
             _popup.PopupEntity(Loc.GetString("cf-disguise-shed"), args.User, args.User);
             return;
@@ -68,7 +77,7 @@ public sealed partial class CFNpcAttitudeSystem
 
     public bool PrepareDisguise(EntityUid user, EntityUid kit)
     {
-        if (!CanPrepare(user, kit) || HasComp<CFCourierDisguiseComponent>(user))
+        if (!CanPrepare(user, kit) || HasComp<CFPreparedDisguiseComponent>(user))
             return false;
         var (time, cost) = DisguiseTime(user);
         if (cost > 0)
@@ -100,8 +109,9 @@ public sealed partial class CFNpcAttitudeSystem
 
     private void FinishDisguise(EntityUid user)
     {
-        EnsureComp<CFCourierDisguiseComponent>(user);
-        _popup.PopupEntity(Loc.GetString("cf-disguise-ready"), user, user);
+        EnsureComp<CFPreparedDisguiseComponent>(user);
+        _popup.PopupEntity(Loc.GetString(CompOrNull<CFCombatOptionsComponent>(user)?.WolfInSheepsClothing == true
+            ? "cf-disguise-wild-ready" : "cf-disguise-ready"), user, user);
     }
 
     /// <summary>When the listener cannot see the character, only their imitation of the voice matters.</summary>
@@ -116,9 +126,10 @@ public sealed partial class CFNpcAttitudeSystem
             return false;
         voice = _conditions.Has(target, CFConditionKind.Blinded)
             || _light.Obscured(user, target) == CFObscured.Hidden || _stealth.IsUnseenBy(user, target);
-        // The courier is another human, so the Android's bonus for appearing human as themselves does not apply.
-        return voice || HasComp<CFCourierDisguiseComponent>(user)
-            || CompOrNull<CFExperienceComponent>(user)?.Build?.Heritage == Impersonator;
+        // A visible kit fixes the appearance. Copying a voice requires no kit.
+        return voice || (TryComp(user, out CFPreparedDisguiseComponent? kit)
+            ? kit.Role is null or CFPreparedDisguiseComponent.Courier
+            : CompOrNull<CFExperienceComponent>(user)?.Build?.Heritage == Impersonator);
     }
 
     private void AddImpersonate(EntityUid user, EntityUid target, GetVerbsEvent<InteractionVerb> args)
@@ -126,11 +137,48 @@ public sealed partial class CFNpcAttitudeSystem
         if (!CanImpersonate(user, target, out _, out var voice))
             return;
 
+        if (CanPassAsHuman(user, voice))
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cf-disguise-human"),
+                Act = () => Impersonate(user, target, asSelf: true),
+            });
+        }
         args.Verbs.Add(new InteractionVerb
         {
             Text = Loc.GetString(voice ? "cf-disguise-mimic" : "cf-disguise-impersonate"),
             Act = () => Impersonate(user, target),
         });
+    }
+
+    public bool CanSurprise(EntityUid user)
+    {
+        return CompOrNull<CFCombatOptionsComponent>(user)?.ScoundrelsSurprise == true
+            && CompOrNull<CFPreparedDisguiseComponent>(user)?.Fooled.Count > 0
+            && _mobs.IsAlive(user) && !_conditions.Incapacitated(user)
+            && !_conditions.Has(user, CFConditionKind.Restrained) && _hands.CountFreeHands(user) > 0;
+    }
+
+    public bool DropDisguise(EntityUid user)
+    {
+        if (!CanSurprise(user) || !_actions.TrySpendActions(user, 1)
+            || _conditions.DisruptsManipulation(user) || !TryComp(user, out CFPreparedDisguiseComponent? kit))
+            return false;
+
+        var surprise = EnsureComp<CFDisguiseSurpriseComponent>(user);
+        surprise.Until = _timing.CurTime + TimeSpan.FromSeconds(6);
+        surprise.Observers.Clear();
+        foreach (var target in kit.Fooled)
+        {
+            if (Exists(target) && _mobs.IsAlive(target) && !HasComp<Robust.Shared.Player.ActorComponent>(target)
+                && !HasComp<Content.Shared.CF.Party.CFPlayerCharacterComponent>(target))
+                surprise.Observers.Add(target);
+        }
+
+        RemComp<CFPreparedDisguiseComponent>(user);
+        _popup.PopupEntity(Loc.GetString("cf-disguise-surprise-done"), user, user);
+        return true;
     }
 
     public int VoiceBonus(EntityUid user, string skill)
@@ -148,22 +196,47 @@ public sealed partial class CFNpcAttitudeSystem
             - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: skill);
     }
 
-    public bool Impersonate(EntityUid user, EntityUid target)
+    private bool CanPassAsHuman(EntityUid user, bool voice)
     {
-        if (!CanImpersonate(user, target, out var contact, out var voice))
+        return !voice && !HasComp<CFPreparedDisguiseComponent>(user)
+            && CompOrNull<CFExperienceComponent>(user)?.Build?.Heritage == Impersonator;
+    }
+
+    public int HumanDisguiseBonus(EntityUid user, bool asSelf)
+    {
+        if (!asSelf || !CanPassAsHuman(user, voice: false))
+            return 0;
+
+        return _bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception", circumstanceFloor: 4)
+            - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception");
+    }
+
+    public bool Impersonate(EntityUid user, EntityUid target, bool asSelf = false)
+    {
+        if (!CanImpersonate(user, target, out var contact, out var voice)
+            || asSelf && !CanPassAsHuman(user, voice))
             return false;
-        var bonus = voice ? VoiceBonus(user, "Deception") : 0;
+        var bonus = voice ? VoiceBonus(user, "Deception") : HumanDisguiseBonus(user, asSelf);
         var degree = _conditions.RollSkillAgainst(user, "Deception", CFAbility.Charisma,
             _conditions.PerceptionDc(target), out _, itemBonus: bonus);
         var conversation = Conversation(contact, user) ?? new CFConversation { Attitude = CFNpcAttitude.Indifferent };
         conversation.Impersonated = true;
-        conversation.RecognizedCourier = degree.IsSuccess();
+        conversation.RecognizedCourier = !asSelf && degree.IsSuccess();
+        conversation.RecognizedTraveller = asSelf && degree.IsSuccess();
+        if (!voice && TryComp(user, out CFPreparedDisguiseComponent? kit))
+        {
+            kit.Role = CFPreparedDisguiseComponent.Courier;
+            if (conversation.RecognizedCourier)
+                kit.Fooled.Add(target);
+        }
         if (degree == CFDegree.CriticalFailure)
             conversation.Attitude = CFNpcAttitude.Unfriendly;
         conversation.CanRetry = false;
         conversation.Until = _timing.CurTime + ConversationTime;
         EnsureComp<CFConversationComponent>(contact).Speakers[user] = conversation;
-        _popup.PopupEntity(Loc.GetString(conversation.RecognizedCourier ? "cf-disguise-pass" : "cf-disguise-fail"), target, user);
+        var message = !conversation.DisguiseBelieved ? "cf-disguise-fail"
+            : asSelf ? "cf-disguise-human-pass" : "cf-disguise-pass";
+        _popup.PopupEntity(Loc.GetString(message), target, user);
         return true;
     }
 }

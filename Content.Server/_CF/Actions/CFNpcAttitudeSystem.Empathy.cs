@@ -11,6 +11,7 @@ using Content.Shared.CF.Companions;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Hazards;
+using Content.Shared.CF.Lighting;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.Traits;
 using Content.Shared.DoAfter;
@@ -38,6 +39,52 @@ public sealed partial class CFNpcAttitudeSystem
     private static readonly ProtoId<CFTraitPrototype> Plant = "Plant";
     private static readonly ProtoId<CFTraitPrototype> Fungus = "Fungus";
     private static readonly ProtoId<CFTraitPrototype> Mindless = "Mindless";
+
+    private static readonly ProtoId<CFTraitPrototype> Beast = "Beast";
+
+    // All three silhouettes can stand upright. The kit changes only the observer's impression of size.
+    private string? WildRole(EntityUid user, EntityUid target)
+    {
+        if (user == target || !TryComp(user, out CFPreparedDisguiseComponent? kit) || kit.SeenBy.Contains(target)
+            || CompOrNull<CFCombatOptionsComponent>(user)?.WolfInSheepsClothing != true
+            || !TryComp(user, out CFCombatantComponent? combat) || !HasComp<CFAbilityScoreComponent>(user)
+            || !TryComp(target, out CFTraitComponent? traits) || traits.HasTrait(Mindless)
+            || !HasComp<CFGOAPComponent>(target) || HasComp<CFGOAPSiegeComponent>(target)
+            || HasComp<CFGOAPSocialComponent>(target) || HasComp<CFCompanionComponent>(target)
+            || HasComp<ActorComponent>(target) || HasComp<CFPlayerCharacterComponent>(target)
+            || !_mobs.IsAlive(user) || !_mobs.IsAlive(target) || _conditions.Incapacitated(user)
+            || _conditions.Incapacitated(target) || _conditions.Has(target, CFConditionKind.Blinded)
+            || !_blocker.CanInteract(user, target) || !_interaction.InRangeUnobstructed(user, target, 4f)
+            || _light.Obscured(user, target) == CFObscured.Hidden || _stealth.IsUnseenBy(user, target))
+            return null;
+
+        var role = traits.HasTrait(Animal)
+            ? combat.Size <= CFSize.Small ? "cf-disguise-cub" : "cf-disguise-bear"
+            : traits.HasTrait(Beast) && combat.Size >= CFSize.Medium ? "cf-disguise-owlbear"
+            : traits.HasTrait(Plant) && combat.Size <= CFSize.Medium ? "cf-disguise-sapling"
+            : null;
+        return kit.Role == null || kit.Role == role ? role : null;
+    }
+
+    public bool ImpersonateWild(EntityUid user, EntityUid target)
+    {
+        if (WildRole(user, target) is not { } role)
+            return false;
+
+        var kit = Comp<CFPreparedDisguiseComponent>(user);
+        kit.Role = role;
+        kit.SeenBy.Add(target);
+        var check = _conditions.RollSkillAgainst(user, "Deception", CFAbility.Charisma,
+            _conditions.PerceptionDc(target), out _);
+        if (check.IsSuccess())
+        {
+            kit.Fooled.Add(target);
+            EnsureComp<CFWildListenerComponent>(target);
+            StopPursuit(target);
+        }
+        _popup.PopupEntity(Loc.GetString(check.IsSuccess() ? "cf-disguise-wild-pass" : "cf-disguise-fail"), target, user);
+        return true;
+    }
 
     private bool CanConverse(EntityUid user, EntityUid target, bool performing = false)
     {
@@ -74,6 +121,14 @@ public sealed partial class CFNpcAttitudeSystem
         var user = args.User;
         if (!args.CanAccess || !args.CanInteract)
             return;
+        if (WildRole(user, ent) is { } role)
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString(role),
+                Act = () => ImpersonateWild(user, ent),
+            });
+        }
         if (CanApproach(user, ent, performing: true))
         {
             args.Verbs.Add(new InteractionVerb
@@ -230,8 +285,13 @@ public sealed partial class CFNpcAttitudeSystem
     [SubscribeLocalEvent]
     private void OnListenerHurt(Entity<CFWildListenerComponent> ent, ref CFDamagedEvent args)
     {
-        if (args.Amount <= 0 || ent.Comp.PeaceUntil <= _timing.CurTime
-            || !Exists(args.Source) || !_tribes.Ignores(ent, args.Source))
+        if (args.Amount <= 0 || !Exists(args.Source))
+            return;
+
+        if (TryComp(args.Source, out CFPreparedDisguiseComponent? kit))
+            kit.Fooled.Remove(ent.Owner);
+
+        if (ent.Comp.PeaceUntil <= _timing.CurTime || !_tribes.Ignores(ent, args.Source))
             return;
 
         ent.Comp.Listening = false;

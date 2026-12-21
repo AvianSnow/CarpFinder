@@ -569,18 +569,52 @@ public sealed class CFShopkeeperTest : GameTest
             combat.ProficiencyRanks["Deception"] = CFProficiencyRank.Expert;
             Assert.That(system.DisguiseTime(user), Is.EqualTo((15f, 0)));
             Assert.That(system.PrepareDisguise(user, kit));
-            Assert.That(SEntMan.HasComponent<CFCourierDisguiseComponent>(user), Is.False);
+            Assert.That(SEntMan.HasComponent<CFPreparedDisguiseComponent>(user), Is.False);
         });
         await RunSeconds(16);
         await Server.WaitAssertion(() =>
         {
             var target = Keeper();
             var system = SEntMan.System<CFNpcAttitudeSystem>();
-            Assert.That(SEntMan.HasComponent<CFCourierDisguiseComponent>(user));
+            Assert.That(SEntMan.HasComponent<CFPreparedDisguiseComponent>(user));
             Assert.That(system.Impersonate(user, target));
             Assert.That(system.Impersonate(user, target), Is.False);
             Assert.That(system.RequestDiscount(user, target), Is.False);
             Assert.That(system.StartGather(user, target));
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task ScoundrelsSurpriseOnlyWorksForOneRollAgainstAnObserver(bool strikeObserver)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Speaker();
+            var observer = Keeper().Owner;
+            var stranger = SEntMan.SpawnAttachedTo("CFShopkeeperTestHuman", _map.Local(2, 0));
+            SEntMan.EnsureComponent<CFSensesComponent>(observer).Darkvision = true;
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFScoundrelsSurprise"));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            SEntMan.System<CFActionPoolSystem>().Ensure(user);
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            SEntMan.EnsureComponent<CFPreparedDisguiseComponent>(user);
+            Assert.That(system.CanSurprise(user), Is.False);
+            Assert.That(system.Impersonate(user, observer));
+            Assert.That(system.CanSurprise(user));
+            var verb = SEntMan.System<SharedVerbSystem>().GetLocalVerbs(user, user, typeof(InteractionVerb))
+                .Single(v => v.Text == Loc.GetString("cf-disguise-surprise"));
+            verb.Act();
+            Assert.That(system.DropDisguise(user), Is.False);
+            Assert.That(SEntMan.HasComponent<CFPreparedDisguiseComponent>(user), Is.False);
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(2f));
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.IsOffGuardTo(observer, user, false));
+            Assert.That(conditions.IsOffGuardTo(stranger, user), Is.False);
+            Assert.That(SEntMan.System<CFFactionSystem>().CanHarm(user, observer), Is.False);
+            conditions.NoteAttackRoll(user, strikeObserver ? observer : stranger, false);
+            Assert.That(conditions.IsOffGuardTo(observer, user), Is.False);
         });
     }
 
@@ -599,7 +633,7 @@ public sealed class CFShopkeeperTest : GameTest
             Assert.That(system.InnocenceBonus(user), Is.Zero);
             SEntMan.EnsureComponent<CFExperienceComponent>(user).Build = new CFCharacterBuildData { Heritage = "AntKholo" };
             Assert.That(system.InnocenceBonus(user), Is.EqualTo(1));
-            SEntMan.EnsureComponent<CFCourierDisguiseComponent>(user);
+            SEntMan.EnsureComponent<CFPreparedDisguiseComponent>(user);
             var abilities = SEntMan.GetComponent<CFAbilityScoreComponent>(user);
             abilities.AbilityModifiers[CFAbility.Charisma] = -100;
             Assert.That(system.Impersonate(user, target));
@@ -617,6 +651,31 @@ public sealed class CFShopkeeperTest : GameTest
             Assert.That(system.Impress(user, target));
             Assert.That(system.StartLie(user, target), Is.False);
             Assert.That(system.RequestDiscount(user, target));
+        });
+    }
+
+    [Test]
+    public async Task ImpersonatorAndroidGetsTheBonusOnlyForTheirOwnAppearance()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Speaker();
+            var target = Keeper();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.HumanDisguiseBonus(user, true), Is.Zero);
+            Assert.That(system.Impersonate(user, target, asSelf: true), Is.False);
+            SEntMan.EnsureComponent<CFExperienceComponent>(user).Build = new CFCharacterBuildData { Heritage = "ImpersonatorAndroid" };
+            Assert.That(system.HumanDisguiseBonus(user, false), Is.Zero);
+            Assert.That(system.HumanDisguiseBonus(user, true), Is.EqualTo(4));
+            SEntMan.System<SharedVerbSystem>().GetLocalVerbs(target, user, typeof(InteractionVerb))
+                .Single(v => v.Text == Loc.GetString("cf-disguise-human")).Act();
+            var talk = SEntMan.GetComponent<CFConversationComponent>(target).Speakers[user];
+            Assert.That(talk.RecognizedTraveller);
+            Assert.That(talk.RecognizedCourier, Is.False);
+            Assert.That(system.Impersonate(user, target), Is.False);
+            Assert.That(system.RequestDiscount(user, target), Is.False);
+            Assert.That(system.StartGather(user, target));
         });
     }
 

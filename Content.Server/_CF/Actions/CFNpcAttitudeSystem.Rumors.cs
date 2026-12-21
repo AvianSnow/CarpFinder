@@ -86,7 +86,7 @@ public sealed partial class CFNpcAttitudeSystem
         if (_fight.IsFighting(user) || _fight.IsFighting(target) || !CanTalk(user, target, out var contact))
             return false;
         conversation = Conversation(contact, user);
-        return conversation is { Gathered: false } && (conversation.RecognizedCourier || conversation.Attitude >= CFNpcAttitude.Friendly);
+        return conversation is { Gathered: false } && (conversation.DisguiseBelieved || conversation.Attitude >= CFNpcAttitude.Friendly);
     }
 
     private void AddGather(EntityUid user, EntityUid target, GetVerbsEvent<InteractionVerb> args)

@@ -34,6 +34,8 @@ public sealed class CFConversation
     public bool Gathered;
     public bool Impersonated;
     public bool RecognizedCourier;
+    public bool RecognizedTraveller;
+    public bool DisguiseBelieved => RecognizedCourier || RecognizedTraveller;
     public bool Lied;
     public bool Believed;
     public bool AcceptsRequest => !Requested && (Believed || Attitude >= CFNpcAttitude.Friendly);

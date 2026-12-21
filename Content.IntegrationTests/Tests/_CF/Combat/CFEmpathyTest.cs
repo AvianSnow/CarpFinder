@@ -38,6 +38,78 @@ public sealed class CFEmpathyTest : GameTest
         return user;
     }
 
+    [TestCase(CFSize.Small, "Animal", "cf-disguise-cub")]
+    [TestCase(CFSize.Medium, "Animal", "cf-disguise-bear")]
+    [TestCase(CFSize.Large, "Beast", "cf-disguise-owlbear")]
+    [TestCase(CFSize.Small, "Plant", "cf-disguise-sapling")]
+    public async Task WolfInSheepsClothingOnlyFoolsIndividualWildObservers(CFSize size, string trait, string role)
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Speaker(map, "CFWolfinSheepsClothing");
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(user);
+            combat.Size = size;
+            var target = SEntMan.SpawnAttachedTo("CFMobBoar", map.Local(1, 0));
+            var other = SEntMan.SpawnAttachedTo("CFMobBoar", map.Local(2, 0));
+            var ally = SEntMan.SpawnAttachedTo("MobHuman", map.Local(2, 1));
+            SEntMan.EnsureComponent<CFPartyComponent>(ally).Party = "WildWalk";
+            foreach (var creature in new[] { target, other })
+            {
+                var traits = SEntMan.GetComponent<CFTraitComponent>(creature).Traits;
+                traits.Remove("Animal");
+                traits.Add(trait);
+            }
+
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            var tribes = SEntMan.System<CFGOAPTribeSystem>();
+            Assert.That(system.ImpersonateWild(user, target), Is.False);
+            SEntMan.EnsureComponent<CFPreparedDisguiseComponent>(user);
+            SEntMan.GetComponent<CFGOAPComponent>(target).Target = user;
+            SEntMan.System<SharedVerbSystem>().GetLocalVerbs(target, user, typeof(InteractionVerb))
+                .Single(v => v.Text == Loc.GetString(role)).Act();
+
+            Assert.That(combat.Size, Is.EqualTo(size));
+            Assert.That(tribes.Ignores(target, user));
+            Assert.That(SEntMan.GetComponent<CFGOAPComponent>(target).Target, Is.Null);
+            Assert.That(tribes.Ignores(target, ally), Is.False);
+            Assert.That(tribes.Ignores(other, user), Is.False);
+            var hit = new CFDamagedEvent(user, 1);
+            SEntMan.EventBus.RaiseLocalEvent(target, ref hit);
+            Assert.That(tribes.Ignores(target, user), Is.False);
+            Assert.That(system.ImpersonateWild(user, target), Is.False);
+            Assert.That(system.ImpersonateWild(user, other));
+            Assert.That(tribes.Ignores(other, user));
+            SEntMan.RemoveComponent<CFPreparedDisguiseComponent>(user);
+            Assert.That(tribes.Ignores(other, user), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task WolfInSheepsClothingCannotChangeRolesOrFoolAPlayer()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Speaker(map, "CFWolfinSheepsClothing");
+            var target = SEntMan.SpawnAttachedTo("CFMobBoar", map.Local(1, 0));
+            var other = SEntMan.SpawnAttachedTo("CFMobBoar", map.Local(2, 0));
+            var kit = SEntMan.EnsureComponent<CFPreparedDisguiseComponent>(user);
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            SEntMan.EnsureComponent<CFPlayerCharacterComponent>(target);
+            Assert.That(system.ImpersonateWild(user, target), Is.False);
+            Assert.That(kit.Role, Is.Null);
+            var beast = SEntMan.GetComponent<CFTraitComponent>(other).Traits;
+            beast.Remove("Animal");
+            beast.Add("Beast");
+            SEntMan.GetComponent<CFCombatantComponent>(user).Size = CFSize.Small;
+            Assert.That(system.ImpersonateWild(user, other), Is.False);
+            SEntMan.GetComponent<CFCombatantComponent>(user).Size = CFSize.Medium;
+            kit.Role = CFPreparedDisguiseComponent.Courier;
+            Assert.That(system.ImpersonateWild(user, other), Is.False);
+        });
+    }
+
     [TestCase("CFAnimalEmpathy")]
     [TestCase("CFAnimalEmpathyRanger")]
     public async Task WildListenerAllowsOnlyOurPartyUntilHurt(string feat)

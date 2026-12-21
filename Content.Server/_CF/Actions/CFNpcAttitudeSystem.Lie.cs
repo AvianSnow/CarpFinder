@@ -44,7 +44,7 @@ public sealed partial class CFNpcAttitudeSystem
 
     private bool Accused(EntityUid contact, EntityUid user)
     {
-        return Conversation(contact, user) is { Impersonated: true, RecognizedCourier: false, Lied: false };
+        return Conversation(contact, user) is { Impersonated: true, DisguiseBelieved: false, Lied: false };
     }
 
     private void AddLie(EntityUid user, EntityUid target, GetVerbsEvent<InteractionVerb> args)

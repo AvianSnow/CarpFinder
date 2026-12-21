@@ -479,6 +479,10 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <param name="melee">A Feint only leaves the target off-guard against melee attacks.</param>
     public bool IsOffGuardTo(EntityUid target, EntityUid attacker, bool melee = true)
     {
+        if (TryComp(attacker, out CFDisguiseSurpriseComponent? surprise) && _timing.CurTime < surprise.Until
+            && surprise.Observers.Contains(target))
+            return true;
+
         if (CompOrNull<CFTerrainWalkerComponent>(target)?.BalancingOffGuard == true)
             return true;
 
@@ -516,6 +520,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     public int NoteAttackRoll(EntityUid attacker, EntityUid target, bool melee)
     {
         NoteThreat(attacker, target);
+        RemComp<CFDisguiseSurpriseComponent>(attacker);
         if (TryComp(target, out CFConditionComponent? targetCond)
             && (melee || targetCond.FeintedRanged.Contains(attacker))
             && targetCond.FeintedOnce.Remove(attacker))

@@ -1,4 +1,5 @@
 using Content.Server.CF.Actions;
+using Content.Server.CF.GOAP.Sensors;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.GOAP;
@@ -56,6 +57,13 @@ public sealed partial class CFGOAPTribeSystem
     /// </summary>
     public bool Ignores(EntityUid member, EntityUid other)
     {
+        if (TryComp(other, out CFPreparedDisguiseComponent? disguise)
+            && disguise.Role != null && disguise.Role != CFPreparedDisguiseComponent.Courier
+            && disguise.Fooled.Contains(member) && !HasComp<ActorComponent>(member)
+            && !HasComp<CFPlayerCharacterComponent>(member) && !HasComp<CFCompanionComponent>(member)
+            && !HasComp<CFGOAPSiegeComponent>(member))
+            return true;
+
         if (AtPeaceWith(member, other) || AllowsPassage(member, other)
             || HasComp<CFCompanionComponent>(member) && AllowsPassage(other, member))
             return true;

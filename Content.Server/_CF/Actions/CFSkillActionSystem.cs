@@ -147,6 +147,15 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     private void AddSelfVerbs(EntityUid user, ref GetVerbsEvent<InteractionVerb> args)
     {
         AddHustle(user, args);
+        var attitudes = EntityManager.System<CFNpcAttitudeSystem>();
+        if (attitudes.CanSurprise(user))
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cf-disguise-surprise"),
+                Act = () => attitudes.DropDisguise(user),
+            });
+        }
         if (_conditions.CanAvertGaze(user))
         {
             args.Verbs.Add(new InteractionVerb

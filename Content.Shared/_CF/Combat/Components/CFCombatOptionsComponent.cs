@@ -161,6 +161,7 @@ public sealed partial class CFCombatOptionsComponent : Component
 
     [DataField]
     public bool LieToMe;
+    [DataField, AutoNetworkedField] public bool ScoundrelsSurprise;
 
     [DataField, AutoNetworkedField]
     public bool ForestCover;
@@ -541,6 +542,9 @@ public sealed partial class CFCombatOptionsComponent : Component
 
     [DataField]
     public bool ZoophonicCommunication;
+
+    [DataField]
+    public bool WolfInSheepsClothing;
 
     [DataField, AutoNetworkedField]
     public bool ZoophonicComposition;
@@ -1082,6 +1086,7 @@ public enum CFCombatOption : byte
     GroupImpression,
     GladHand,
     LieToMe,
+    ScoundrelsSurprise,
     ForestCover,
     KnownWeaknesses,
     EmotionalPush,
@@ -1118,6 +1123,7 @@ public enum CFCombatOption : byte
     AnimalEmpathy,
     PlantEmpathy,
     ZoophonicCommunication,
+    WolfInSheepsClothing,
     ZoophonicComposition,
     AcrobaticPerformer,
     RobustRecovery,

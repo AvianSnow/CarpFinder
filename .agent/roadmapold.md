@@ -1,5 +1,13 @@
 # CarpFinder roadmap: what is done
 
+## Disguise kits, Scoundrel’s Surprise and Impersonator Android, 21 December 2026
+
+The courier disguise remembers each NPC who saw it and believed it. A Rogue with Scoundrel’s Surprise can spend one action and drop the disguise to make those observers off-guard against the next attack roll within six seconds. Voice-only mimicry and the Android’s kit-free introduction do not count. Attacking anyone uses the opening. The shopkeeper remains protected.
+
+Rangers trained in Deception can prepare a disguise kit and approach a wild animal, beast or plant. A suitable upright guise is chosen from the bearer’s size and the kind of observer. It never changes physical size or player appearance. A kit stays in its first role until removed. Each observer checks separately. A fooled creature stops pursuing only the wearer, and hurting it ends that protection. Companions, player characters and quest raiders are excluded.
+
+An Impersonator Android can ask for news as a human traveller. Only this version of their own appearance gets the +4 circumstance bonus to Impersonate. Imitating a voice or passing as a courier gives no such bonus. A successful check lets the character Gather Information without a free Request. Player names and appearances do not change. The full build and all 205 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Enjoy the Show, 21 December 2026
 
 A Swashbuckler can taunt a foe within thirty feet with a spoken Performance on the action wheel. Success gives panache and penalizes attacks against other creatures for six seconds. A critical failure instead favors attacks against the performer. Existing circumstance bonuses and penalties still use the best and worst of each. The full build and all 67 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

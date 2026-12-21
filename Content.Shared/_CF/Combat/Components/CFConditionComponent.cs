@@ -2,6 +2,13 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared.CF.Combat;
 
+[RegisterComponent]
+public sealed partial class CFDisguiseSurpriseComponent : Component
+{
+    public TimeSpan Until;
+    public HashSet<EntityUid> Observers = new();
+}
+
 /// <summary>
 /// Short combat conditions Strikes and movement read.
 /// Timed fields are server-only. The flags replicate so movement and examine stay honest.
