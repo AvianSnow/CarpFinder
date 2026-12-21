@@ -1,15 +1,20 @@
 using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.GOAP;
 using Content.Server.CF.GOAP.Sleep;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.CCVar;
 using Content.Shared.CF;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.GOAP;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.SSDIndicator;
+using Content.Shared.StatusEffectNew;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
@@ -71,7 +76,7 @@ public sealed class CFGOAPSleepTest : GameTest
     /// The boss at 0 and a hero with the test's player in it at <paramref name="heroX"/>. The wake range is 10 feet,
     /// 2 tiles, so the arena's small clear strip can hold both sides of it.
     /// </summary>
-    private async Task Setup(int heroX, float sleepSeconds, bool npcs = false)
+    private async Task Setup(int heroX, float sleepSeconds, bool npcs = false, string boss = "CFGOAPSleepTestBoss")
     {
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
         await Server.WaitPost(() =>
@@ -81,7 +86,7 @@ public sealed class CFGOAPSleepTest : GameTest
             // With NPCs off nothing thinks, so nobody moves and only the sleep system touches whether it is awake.
             // With them on, the brain really runs, so the test can see whether it picks up again after waking.
             Server.CfgMan.SetCVar(CCVars.NPCEnabled, npcs);
-            _boss = SEntMan.SpawnAttachedTo("CFGOAPSleepTestBoss", _map.Local(0, 0));
+            _boss = SEntMan.SpawnAttachedTo(boss, _map.Local(0, 0));
             var goap = SEntMan.GetComponent<CFGOAPComponent>(_boss);
             goap.WakeFeet = 10f;
             goap.SleepDelay = TimeSpan.FromSeconds(sleepSeconds);
@@ -157,6 +162,52 @@ public sealed class CFGOAPSleepTest : GameTest
             Server.CfgMan.SetCVar(CCVars.NPCEnabled, false);
         });
         await base.DoTeardown();
+    }
+
+    [TestCase("CFMobGoblinWarriorMelee")]
+    [TestCase("CFMobGoblinWarriorRanged")]
+    [TestCase("CFMobGoblinAmbushLeader")]
+    [TestCase("CFMobHobgoblinSoldierMelee")]
+    [TestCase("CFMobHobgoblinSoldierRanged")]
+    [TestCase("CFMobSkeletonguardMelee")]
+    [TestCase("CFMobSkeletonguardRanged")]
+    [EnsureCVar(Side.Server, typeof(CCVars), nameof(CCVars.ICSSDSleep), true)]
+    [EnsureCVar(Side.Server, typeof(CCVars), nameof(CCVars.ICSSDSleepTime), 1f)]
+    public async Task DungeonGuardsCanFightAfterTheDisconnectTimeout(string prototype)
+    {
+        await Setup(6, sleepSeconds: 1, boss: prototype);
+        await Pair.RunTicksSync(90);
+        Assert.That(await Read(() => Awake), Is.False, "The distant player should let the brain rest.");
+        Assert.That(await Read(() => SEntMan.HasComponent<SleepingComponent>(_boss)), Is.False,
+            "The disconnected-player timer must not force a dungeon guard to sleep.");
+        Assert.That(await Read(() => SEntMan.GetComponent<SSDIndicatorComponent>(_boss).IsSSD), Is.False);
+
+        await Server.WaitPost(() =>
+            SEntMan.System<CFEffectSystem>().DealDamage(_hero, _boss, 1, "Bludgeoning", critical: false));
+        Assert.That(await Read(() => Awake), "A hit outside the wake radius should wake the brain.");
+
+        // Leave the attacker in sight at range. The ambush leader retreats if it starts in melee.
+        await Server.WaitPost(() => Server.CfgMan.SetCVar(CCVars.NPCEnabled, true));
+        var brain = await RunUntilItFights(15);
+        Assert.That(brain.HeroHp, Is.LessThan(1000), $"The guard should hit back: {brain}");
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task AHitWakesOnlyOrdinarySleep(bool forced)
+    {
+        await Setup(6, sleepSeconds: 1, boss: "CFMobGoblinWarriorMelee");
+        await Server.WaitPost(() =>
+        {
+            if (forced)
+                SEntMan.System<StatusEffectsSystem>().TryAddStatusEffectDuration(_boss, SleepingSystem.StatusEffectForcedSleeping, null);
+            else
+                SEntMan.System<SleepingSystem>().TrySleeping(_boss);
+        });
+        Assert.That(await Read(() => SEntMan.HasComponent<SleepingComponent>(_boss)));
+        await Server.WaitPost(() =>
+            SEntMan.System<CFEffectSystem>().DealDamage(_hero, _boss, 1, "Piercing", critical: false));
+        Assert.That(await Read(() => SEntMan.HasComponent<SleepingComponent>(_boss)), Is.EqualTo(forced));
     }
 
     /// <summary>With the brain really running: it sleeps, a player walks up, and it wakes and attacks them.</summary>

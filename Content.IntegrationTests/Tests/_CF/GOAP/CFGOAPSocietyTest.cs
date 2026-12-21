@@ -441,6 +441,30 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
     }
 
     [Test]
+    public async Task ACookStandingInTheHearthSetsThePanClearOfEveryFire()
+    {
+        await Load();
+        var clear = false;
+        await Server.WaitPost(() =>
+        {
+            var hearth = _map.Local(3, 0);
+            SEntMan.SpawnAttachedTo("CFBonfire", hearth);
+            SEntMan.SpawnAttachedTo("CFBonfire", _map.Local(4, 0));
+            var pan = SEntMan.SpawnAttachedTo("CFFryingPan", hearth);
+            var cook = Tribe(out var tribe, bare: true);
+            var transform = SEntMan.System<SharedTransformSystem>();
+            transform.SetCoordinates(cook, hearth);
+            if (tribe.Comp.Fires.Count < 2 || !Tribes.IsOnFire(tribe.Comp, cook)
+                || !Tribes.TryServingSpot(tribe.Comp, cook, out var spot))
+                return;
+
+            transform.SetCoordinates(pan, spot);
+            clear = !Tribes.IsOnFire(tribe.Comp, pan);
+        });
+        Assert.That(clear, "The cook must be able to leave the pan and fetch a plate.");
+    }
+
+    [Test]
     public async Task TheCookMakesASaladInThePanAndServesItOntoAPlate()
     {
         await Load();

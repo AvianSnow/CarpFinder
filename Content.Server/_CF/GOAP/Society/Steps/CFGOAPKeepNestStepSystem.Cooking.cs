@@ -247,7 +247,10 @@ public sealed partial class CFGOAPKeepNestStepSystem
 
         if (Tribes.IsOnFire(tribe, target))
         {
-            Xform.SetCoordinates(target, Xform.GetMoverCoordinates(uid));
+            if (!Tribes.TryServingSpot(tribe, uid, out var spot))
+                return true;
+
+            Xform.SetCoordinates(target, spot);
             _physics.WakeBody(target);
             Tribes.Say(uid, Loc.GetString("cf-tribe-line-cook-done"));
         }

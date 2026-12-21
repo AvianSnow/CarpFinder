@@ -22,6 +22,9 @@
   suffix: Monster
   categories: [ ForkFiltered ]
   components:
+  # This player species starts under NPC control. A real player disconnect still sets SSD normally.
+  - type: SSDIndicator
+    isSSD: false
   - type: InputMover
   - type: MobMover
   - type: NpcFactionMember

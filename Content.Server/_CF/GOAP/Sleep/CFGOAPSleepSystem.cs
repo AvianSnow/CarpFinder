@@ -1,4 +1,5 @@
 using Content.Server.CF.GOAP.Encounters;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.CF;
 using Content.Shared.CF.Effects.Areas;
 using Content.Shared.CF.GOAP;
@@ -30,6 +31,7 @@ public sealed partial class CFGOAPSleepSystem : EntitySystem
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private CFCommandSystem _command = default!;
     [Dependency] private CFGOAPDriverSystem _driver = default!;
+    [Dependency] private SleepingSystem _sleeping = default!;
     [Dependency] private CFGOAPEncounterSystem _encounters = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -77,11 +79,15 @@ public sealed partial class CFGOAPSleepSystem : EntitySystem
     }
 
     /// <summary>
-    /// Wakes it now, and the rest of its group with it, as if a player had come near. Being hurt by something it
-    /// could not see does this, so a mob shot from past its range still answers.
+    /// A hostile hit wakes the creature and alerts the brains of its encounter group, even from outside sight.
     /// </summary>
-    public void Wake(EntityUid uid)
+    public void WakeOnHit(EntityUid uid)
     {
+        // CF damage does not raise stock DamageDealtEvent. Only the body that was hit should wake from
+        // ordinary sleep. TryWaking respects forced sleep, and the distance check only governs AI updates.
+        if (TryComp(uid, out SleepingComponent? sleeping) && Manages(uid))
+            _sleeping.TryWaking((uid, sleeping));
+
         if (!_enabled)
             return;
 

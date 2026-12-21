@@ -1,0 +1,9 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Content.Server'">
+    <Compile Include="$(MSBuildThisFileDirectory)Server/**/*.cs" Link="_CF/GOAP/Camp/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)LICENSE_RIMFORTRESS.TXT" LogicalName="CarpFinder.GOAP.LICENSE_RIMFORTRESS.TXT" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Content.IntegrationTests'">
+    <Compile Include="$(MSBuildThisFileDirectory)Tests/**/*.cs" Link="Tests/_CF/GOAP/Camp/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -6,6 +6,8 @@ This is our own design, under the repo's MIT licence. **Do not copy from `crysta
 
 A group that lives as a tribe, and the language model that advises it, are in `society.md`.
 
+The [optional camp module](../Modules/_CF/RimFortressGOAP/README.md) extends the planner for `KoboldTribe`. Keep RimFortress adaptations and their Commons Clause notices inside that module. The base planner, sensors and steps retain their own licences. Verify the base build with `-p:EnableRimFortressGOAP=false`.
+
 To test it, read `ai-testing.md`. For where mappers put hints, read `investigation-nodes.md`. For what the weights mean and how mobs will choose spells, read `goap-weights.md`. Open items are under Step 5 in `roadmap.md`, and the history is under Phase 6 in `roadmapold.md`.
 
 ## Layout
@@ -96,9 +98,10 @@ Built on 13 November 2026 to stop twitching. Tests: `CFGOAPMovementTest`, `CFGOA
 - A brain with `NeverSleeps` stays awake whatever the players do. A tribe sets it on its members.
 - It only sleeps once no player has been near for `SleepDelay` (default 10 seconds), so walking along the edge of the range does not flip it. A new creature waits out the delay too.
 - It stays awake while it can see an enemy, is on fire, or is under a Command order, and sleeps once that ends. Freezing mid-fight would look wrong.
-- Being hurt by an enemy wakes it and its whole encounter group, so an arrow from past 60 feet still gets an answer. `CFGOAPPainSensorSystem` calls `Wake`.
+- When an enemy deals CF damage, `CFGOAPPainSensorSystem` calls `CFGOAPSleepSystem.WakeOnHit`. An arrow from beyond 60 feet can alert the whole encounter. Only the creature that took the hit tries to wake from ordinary physical sleep. Stock `SleepingSystem.TryWaking` still respects forced sleep.
+- Pausing a brain leaves its body standing. Stock `SSDIndicator` on a playable species can independently put the body to sleep, stun it and knock it down after `ic.ssd_sleep_time`, even while its brain runs. On NPC prototypes using these bodies set `isSSD: false`. A real player disconnect still sets the flag through stock `PlayerDetachedEvent`.
 - Only a living body with a player in it counts, as for the encounter spawner, so ghosts and aghosts wake nothing. A body with a player or a mind in it, or one that is down, is left to the driver.
-- `cf.goap_sleep` turns it off. Integration tests turn it off in `PoolManager.Cvars.cs`, because their heroes have no player in them. `CFGOAPSleepTest` turns it on. Four of its tests also keep `npc.enabled` off, so only the sleep system touches whether a brain is awake; the two `ItFightsAgain` tests keep NPCs on and check that a woken brain gets its HTN plan back, picks `KillTarget` and hits the player (the hero starts as a friend, or seeing it would keep the boss awake).
+- `cf.goap_sleep` controls distance checks. Integration tests generally disable it because their heroes have no players. `CFGOAPSleepTest` enables it and tests both proximity and combat. `DungeonGuardsCanFightAfterTheDisconnectTimeout` shortens the SSD timer, checks the monster's body and brain separately, then deals real CF damage and waits for retaliation.
 - `WakeFeet` and `SleepDelay` are `CFGOAP` fields, so a boss can wake from further away.
 
 ## How to add to it

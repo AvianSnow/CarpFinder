@@ -1,0 +1,9 @@
+cf-camp-watch-open = Hear anything on the trail?
+cf-camp-watch-reply = A few branches snapping. I'll keep an ear out.
+cf-camp-watch-end = Good. I'll take the next watch.
+cf-camp-supper-open = What should we put in the pot tonight?
+cf-camp-supper-reply = Something with mushrooms. The little brown ones!
+cf-camp-supper-end = Save me a bowl this time.
+cf-camp-tunnel-open = How far do you think those tunnels go?
+cf-camp-tunnel-reply = All the way under the mountain, they say.
+cf-camp-tunnel-end = Then we'd better bring two lanterns.

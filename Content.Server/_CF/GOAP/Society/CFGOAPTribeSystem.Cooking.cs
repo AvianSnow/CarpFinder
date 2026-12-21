@@ -1,6 +1,8 @@
+using System.Numerics;
 using Content.Shared.CF.Cooking;
 using Content.Shared.Item;
 using Content.Shared.Tag;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.CF.GOAP.Society;
@@ -45,7 +47,11 @@ public sealed partial class CFGOAPTribeSystem
     /// <summary>Whether this pot, pan or pie plate stands on a fire the tribe has, lit or not.</summary>
     public bool IsOnFire(CFGOAPTribeComponent tribe, EntityUid cooker)
     {
-        var at = _transform.GetMapCoordinates(cooker);
+        return IsOnFire(tribe, _transform.GetMapCoordinates(cooker));
+    }
+
+    private bool IsOnFire(CFGOAPTribeComponent tribe, MapCoordinates at)
+    {
         foreach (var fire in tribe.Fires)
         {
             if (TerminatingOrDeleted(fire))
@@ -54,6 +60,29 @@ public sealed partial class CFGOAPTribeSystem
             var fireAt = _transform.GetMapCoordinates(fire);
             if (fireAt.MapId == at.MapId && (fireAt.Position - at.Position).Length() <= OnFireRange)
                 return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>A cook close enough to stand in the hearth must put the pan beside it to fetch a plate.</summary>
+    public bool TryServingSpot(CFGOAPTribeComponent tribe, EntityUid cook, out EntityCoordinates spot)
+    {
+        var here = _transform.GetMoverCoordinates(cook);
+        spot = here;
+        if (!IsOnFire(tribe, _transform.ToMapCoordinates(here)))
+            return true;
+
+        ReadOnlySpan<Vector2> sides = [Vector2.UnitX, -Vector2.UnitX, Vector2.UnitY, -Vector2.UnitY];
+        foreach (var side in sides)
+        {
+            var candidate = here.Offset(side);
+            var at = _transform.ToMapCoordinates(candidate);
+            if (IsOnFire(tribe, at) || !_steering.IsWalkable(cook, at))
+                continue;
+
+            spot = candidate;
+            return true;
         }
 
         return false;

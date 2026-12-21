@@ -23,4 +23,8 @@
   <Import Project="..\RobustToolbox\Imports\Server.props" />
   <Import Project="..\RobustToolbox\Imports\Shared.props" />
   <Import Project="..\RobustToolbox\Imports\Testing.props" />
+  <!-- CarpFinder: include the camp tests only with the optional server module. -->
+  <Import Project="../Modules/_CF/RimFortressGOAP/RimFortressGOAP.props"
+          Condition="'$(EnableRimFortressGOAP)' != 'false' and Exists('../Modules/_CF/RimFortressGOAP/RimFortressGOAP.props')" />
+  <!-- CarpFinder end -->
 </Project>

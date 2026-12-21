@@ -34,6 +34,7 @@ dotnet build
 ## License and credits
 
 - Code: [MIT License](LICENSE.TXT), and the [Starlight License](licenses/Starlight.md) for some code ported from Starlight.
+- The [optional kobold camp module](Modules/_CF/RimFortressGOAP/README.md) includes files adapted from RimFortress under the [MIT License with Commons Clause v1.0](Modules/_CF/RimFortressGOAP/LICENSE_RIMFORTRESS.TXT). It builds by default. Forks can omit it with `-p:EnableRimFortressGOAP=false` or remove its directory.
 - Rules: [ORC License](licenses/ORC.md) and [Open Game License](licenses/OGL.md). Pathfinder is a trademark of Paizo Inc.; Carps & Crypts is not published, endorsed or approved by Paizo.
 - [System Reference Document 5.2](licenses/SRD-5.2.md), under CC-BY-4.0.
 - Assets: mostly [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) or [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/); each file names its licence and author in the `meta.json` or `attributions.yml` beside it. Carps & Crypts is non-commercial, and some assets allow only [non-commercial use](licenses/NonCommercial.md).

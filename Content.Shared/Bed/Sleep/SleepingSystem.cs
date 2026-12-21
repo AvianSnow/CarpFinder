@@ -118,6 +118,12 @@ public sealed partial class SleepingSystem : EntitySystem
     /// </summary>
     private void OnSleepStateChanged(Entity<MobStateComponent> ent, ref SleepStateChangedEvent args)
     {
+        // CarpFinder: the incoming state already adds or removes stun, knockdown and sleep sounds.
+        // Removing them here as well can delete a component twice while processing a wake-up.
+        if (_gameTiming.ApplyingState)
+            return;
+        // CarpFinder end
+
         if (args.FellAsleep)
         {
             // Just in case we're not using the sleeping status

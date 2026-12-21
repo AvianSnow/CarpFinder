@@ -30,7 +30,7 @@ public sealed partial class CFGOAPPainSensorSystem : EntitySystem
             return;
 
         // A hit from past its wake range, such as an arrow, still gets an answer.
-        _sleep.Wake(ent);
+        _sleep.WakeOnHit(ent);
         ent.Comp.HurtBy = args.Source;
         ent.Comp.HurtByUntil = _timing.CurTime + GrudgeTime;
         if (CFGOAPSystem.Knows(ent.Comp, CFGOAPFact.TargetVisible))

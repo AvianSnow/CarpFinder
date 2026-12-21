@@ -1,0 +1,45 @@
+# CarpFinder planner definitions. Only the optional camp sensor offers these pairs.
+# Waited also serves StayHidden, so each option explicitly excludes routed brains.
+- type: cfGoapGoal
+  id: CFCampRest
+  purpose: Waited
+  priority: 2.1
+  calm: true
+  notWhen: [ TargetVisible, KnowsLkp, Parleying, Routed, OnFire, Hungry, Thirsty ]
+
+- type: cfGoapAction
+  id: CFCampRest
+  step: Wait
+  purpose: Waited
+  needsNot: [ Routed ]
+  cost: 0.1
+
+- type: cfGoapGoal
+  id: CFCampTalk
+  purpose: Waited
+  priority: 1.85
+  calm: true
+  notWhen: [ TargetVisible, KnowsLkp, Parleying, Routed, OnFire, Hungry, Thirsty ]
+
+- type: cfGoapAction
+  id: CFCampTalk
+  step: Wait
+  purpose: Waited
+  needsNot: [ Routed ]
+  cost: 0.1
+
+# Give a cook's actual kitchen work priority over gathering another load of supplies.
+- type: cfGoapGoal
+  id: CFCampCook
+  purpose: Waited
+  priority: 2.25
+  onlyWhen: [ NestUntended ]
+  notWhen: [ TargetVisible, KnowsLkp, Parleying, Routed, OnFire, Hungry, Thirsty ]
+
+- type: cfGoapAction
+  id: CFCampCook
+  step: KeepNest
+  purpose: Waited
+  needs: [ NestUntended ]
+  needsNot: [ Routed ]
+  cost: 0.1

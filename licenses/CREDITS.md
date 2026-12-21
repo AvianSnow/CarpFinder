@@ -9,6 +9,7 @@ Each keeps its own licence; every sprite and sound names its licence and author 
 - [crystall-punk-14](https://github.com/crystallpunk-14/crystall-punk-14)
 - Crystall Edge. The z-level code is eshhhed's, used with permission and sublicensed under the MIT License.
 - [Starlight](https://github.com/ss14Starlight/space-station-14), partly under the [Starlight License](Starlight.md)
+- [RimFortress](https://github.com/RimFortress/rim-fortress-14/tree/1e8458a98e22d6de77fad44fd16fc40b6b10bf82), © 2025 poeMota. The [kobold camp module](../Modules/_CF/RimFortressGOAP/README.md) identifies the adaptations and includes the [MIT License with Commons Clause v1.0](../Modules/_CF/RimFortressGOAP/LICENSE_RIMFORTRESS.TXT).
 - DeltaV
 - Impstation
 - Einstein Engines

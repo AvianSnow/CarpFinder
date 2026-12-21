@@ -4,6 +4,8 @@ A tribe is an encounter group that has a life when nobody is fighting it: its me
 
 Read `goap.md` first. A tribe adds facts, goals, actions and steps to the same brain, and nothing here plans on its own.
 
+The optional [camp routines](../Modules/_CF/RimFortressGOAP/README.md) use the same planner, claims and kitchen. `CFCampSystem` runs after the society sensor for `KoboldTribe`. A living player in wake range on this level or one adjacent level makes the new routines available. Existing tribe upkeep continues under `AlwaysAwake`. Test with `CFCampTest`.
+
 ## Layout
 
 ```
@@ -225,7 +227,7 @@ Tried on 16 November 2026 with Llama 3.2 3B Q4_K_M: a hungry leader facing an ar
 - Only members on their way past notice a carcass. Nobody is told where the kill lies.
 - A member drinks from the well or from open water (`FloorWaterEntity`, which CF gives `Edible` and `DrawableSolution` in a marked edit), and fills its bucket at either. It does not drink from a bucket.
 - Tribute is food dropped from a hand. Food thrown, or handed straight to a kobold, does not count.
-- Sleeping in the beds is not built.
+- Camp naps use the floor or a spot beside a free bed. Only a buckled character gets the bed's long rest.
 - An idle member does not help another job. The leader tells a member its job from where it stands and does not walk to one out of earshot.
 - Weeds and pests on a plot are not dealt with.
 - The whole tribe stands off during a parley, the trapper included, but its `KeepDistance` still backs it away from anyone who walks up.

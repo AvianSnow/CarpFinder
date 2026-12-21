@@ -34,6 +34,7 @@ Each monster has a file in `Resources/Prototypes/_CF/Entities/Mobs/Creatures/<ty
 
 - An entity id starts with `CF`: `CFMobGiantRat`. Variants of one creature share an abstract base, such as `CFMobSkeletonguardBase`, and each sets `name` and `Loadout`.
 - When the first parent is a stock mob with its own `HTN`, such as `MobBaseKobold`, nothing needs doing about it: the brain removes the HTN as it initialises (`CFGOAPDriverSystem`).
+- If the body inherits `SSDIndicator` from a playable species, set `isSSD: false` on the monster base, as in `goblin-warrior.yml`. Otherwise the disconnected-player timer eventually forces the body to sleep even when GOAP wakes up. Leave the playable species unchanged.
 - `CFBaseMonster` gives `InputMover`, `MobMover`, `NpcFactionMember` with `SimpleHostile`, and `CFFaction` with `Monster`. On a stock body the body's copy wins, so set `NpcFactionMember` and `GhostRole` again on the monster if the body has them.
 - Monster parts: `CFBaseMonster` has `CFHarvestable`. List what the body gives in its `parts` (meat, leather, bone; or nothing, for generic monster parts), never a `ToolRefinable` and never `BaseSlicingRefinableButchering`. What they are worth comes from the level.
 - Sprites: stock bodies come from the species. Other art is used from its copy under `Resources/Textures/_CF`, with its `meta.json`, or from its fork folder until it is copied. An RSI with `idle` and `moving` states walks through `SpriteMovement`, and its layer needs the `movement` map as well. See `CFMobHuntingSpider`.
