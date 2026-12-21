@@ -263,12 +263,21 @@ public sealed partial class CFTrainedMountSystem : EntitySystem
 
     private bool Obeys(EntityUid user, Entity<CFTrainedMountComponent> animal)
     {
-        var degree = _conditions.RollSkill(user, animal.Owner, "Nature", CFAbility.Wisdom, CFDefenseType.Will,
-            itemBonus: CommandBonus(user, animal.Comp));
+        return ObeysOrder(user, animal, CFNpcAttitude.Indifferent, CommandBonus(user, animal.Comp));
+    }
+
+    public bool ObeysOrder(EntityUid user, EntityUid animal, CFNpcAttitude attitude, int bonus = 0)
+    {
+        if (attitude <= CFNpcAttitude.Unfriendly)
+            return false;
+
+        var degree = _conditions.RollSkill(user, animal, "Nature", CFAbility.Wisdom, CFDefenseType.Will, itemBonus: bonus);
+        if (attitude == CFNpcAttitude.Helpful)
+            degree = CFDegrees.Improve(degree);
         if (degree >= CFDegree.Success)
             return true;
 
-        _popup.PopupEntity(Loc.GetString("cf-mount-command-refused"), animal.Owner, user);
+        _popup.PopupEntity(Loc.GetString("cf-mount-command-refused"), animal, user);
         return false;
     }
 

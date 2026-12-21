@@ -1,4 +1,8 @@
+using Content.Server.CF.Actions;
+using Content.Shared.CF.Companions;
+using Content.Shared.CF.Party;
 using Content.Shared.CF.GOAP;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.CF.GOAP.Society;
@@ -10,6 +14,17 @@ namespace Content.Server.CF.GOAP.Society;
 /// </summary>
 public sealed partial class CFGOAPTribeSystem
 {
+    [Dependency] private CFPartySystem _parties = default!;
+
+    // Include each member's companions so that a pet cannot start a fight during a truce.
+    private bool AllowsPassage(EntityUid wild, EntityUid other)
+    {
+        return TryComp(wild, out CFWildListenerComponent? listener) && listener.PeaceUntil > _timing.CurTime
+            && !HasComp<ActorComponent>(wild) && !HasComp<CFCompanionComponent>(wild)
+            && !HasComp<CFPlayerCharacterComponent>(wild) && Exists(listener.Speaker)
+            && _parties.SameParty(listener.Speaker, other);
+    }
+
     /// <summary>How long the leader takes between telling one member its job and the next.</summary>
     private static readonly TimeSpan TellInterval = TimeSpan.FromSeconds(1);
 
@@ -41,7 +56,8 @@ public sealed partial class CFGOAPTribeSystem
     /// </summary>
     public bool Ignores(EntityUid member, EntityUid other)
     {
-        if (AtPeaceWith(member, other))
+        if (AtPeaceWith(member, other) || AllowsPassage(member, other)
+            || HasComp<CFCompanionComponent>(member) && AllowsPassage(other, member))
             return true;
 
         // Something gone (a body deleted on respawn) is nobody's to fight, and has no place to measure from.

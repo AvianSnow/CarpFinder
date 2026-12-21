@@ -530,6 +530,12 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField]
     public bool QuickSqueeze;
 
+    [DataField]
+    public bool AnimalEmpathy;
+
+    [DataField]
+    public bool PlantEmpathy;
+
     /// <summary>Perform with Acrobatics when it is the better skill (Acrobatic Performer).</summary>
     [DataField]
     public bool AcrobaticPerformer;
@@ -1093,6 +1099,8 @@ public enum CFCombatOption : byte
     Warmarch,
     QuickRepair,
     QuickSqueeze,
+    AnimalEmpathy,
+    PlantEmpathy,
     AcrobaticPerformer,
     RobustRecovery,
     NaturalMedicine,

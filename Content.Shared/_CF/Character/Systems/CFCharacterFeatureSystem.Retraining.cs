@@ -36,6 +36,8 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.QuickJump] = (c, value) => c.QuickJump = value,
         [CFCombatOption.QuickRepair] = (c, value) => c.QuickRepair = value,
         [CFCombatOption.QuickSqueeze] = (c, value) => c.QuickSqueeze = value,
+        [CFCombatOption.AnimalEmpathy] = (c, value) => c.AnimalEmpathy = value,
+        [CFCombatOption.PlantEmpathy] = (c, value) => c.PlantEmpathy = value,
         [CFCombatOption.Ride] = (c, value) => c.Ride = value,
         [CFCombatOption.RobustRecovery] = (c, value) => c.RobustRecovery = value,
         [CFCombatOption.TitanWrestler] = (c, value) => c.TitanWrestler = value,

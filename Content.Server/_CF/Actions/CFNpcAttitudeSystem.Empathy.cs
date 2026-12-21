@@ -1,0 +1,216 @@
+using Content.Server.CF.Companions;
+using Content.Server.CF.GOAP;
+using Content.Server.CF.GOAP.Influence;
+using Content.Server.CF.GOAP.Sensors;
+using Content.Server.CF.GOAP.Society;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
+using Content.Shared.CF.Detection;
+using Content.Shared.CF.Factions;
+using Content.Shared.CF.Hazards;
+using Content.Shared.CF.Party;
+using Content.Shared.CF.Traits;
+using Content.Shared.DoAfter;
+using Content.Shared.Interaction;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Popups;
+using Content.Shared.Verbs;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server.CF.Actions;
+
+/// <summary>One audience at a time. The animal still defends itself against other parties.</summary>
+[RegisterComponent]
+public sealed partial class CFWildListenerComponent : Component
+{
+    public EntityUid Speaker;
+    public TimeSpan PeaceUntil;
+    public bool Listening;
+}
+
+public sealed partial class CFNpcAttitudeSystem
+{
+    private static readonly ProtoId<CFTraitPrototype> Animal = "Animal";
+    private static readonly ProtoId<CFTraitPrototype> Plant = "Plant";
+    private static readonly ProtoId<CFTraitPrototype> Fungus = "Fungus";
+    private static readonly ProtoId<CFTraitPrototype> Mindless = "Mindless";
+
+    private bool CanConverse(EntityUid user, EntityUid target)
+    {
+        if (user == target || !Exists(user) || !Exists(target)
+            || !TryComp(user, out CFCombatOptionsComponent? options)
+            || !TryComp(target, out CFTraitComponent? traits) || traits.HasTrait(Mindless)
+            || !HasComp<CFGOAPComponent>(target) || HasComp<CFGOAPSiegeComponent>(target)
+            || HasComp<CFGOAPSocialComponent>(target) || HasComp<CFCompanionComponent>(target)
+            || HasComp<ActorComponent>(target) || HasComp<CFPlayerCharacterComponent>(target)
+            || !HasComp<CFCombatantComponent>(user) || !HasComp<CFAbilityScoreComponent>(user)
+            || !_mobs.IsAlive(user) || !_mobs.IsAlive(target) || _conditions.Incapacitated(target)
+            || _conditions.Incapacitated(user) || _conditions.Deafened(user) || _conditions.Deafened(target)
+            || !_blocker.CanSpeak(user) || !_blocker.CanInteract(user, target)
+            || !_interaction.InRangeUnobstructed(user, target, 4f))
+            return false;
+
+        return options.AnimalEmpathy && traits.HasTrait(Animal)
+            || options.PlantEmpathy && (traits.HasTrait(Plant) || traits.HasTrait(Fungus));
+    }
+
+    private bool CanApproach(EntityUid user, EntityUid target)
+    {
+        return CanConverse(user, target)
+            && !(CompOrNull<CFWildListenerComponent>(target)?.PeaceUntil > _timing.CurTime)
+            && Conversation(target, user) == null;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnEmpathyVerbs(Entity<CFGOAPComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
+    {
+        var user = args.User;
+        if (!args.CanAccess || !args.CanInteract || !CanApproach(user, ent))
+            return;
+
+        args.Verbs.Add(new InteractionVerb
+        {
+            Text = Loc.GetString("cf-empathy-talk"),
+            Act = () => StartEmpathy(user, ent),
+        });
+    }
+
+    public bool StartEmpathy(EntityUid user, EntityUid target)
+    {
+        if (!CanApproach(user, target))
+            return false;
+
+        EnsureComp<CFSkillActionsComponent>(user);
+        if (!_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, TalkSeconds,
+            new CFEmpathyDoAfterEvent(), eventTarget: user, target: target)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            DistanceThreshold = 4f,
+        }))
+            return false;
+
+        // Give the speaker a chance to finish. Cancelling cannot keep the animal in a permanent truce.
+        var listener = EnsureComp<CFWildListenerComponent>(target);
+        listener.Speaker = user;
+        listener.Listening = true;
+        listener.PeaceUntil = _timing.CurTime + TimeSpan.FromSeconds(TalkSeconds + 1);
+        EnsureComp<CFConversationComponent>(target).Speakers[user] = new CFConversation
+        {
+            Attitude = CFNpcAttitude.Indifferent,
+            Until = _timing.CurTime + TimeSpan.FromMinutes(1),
+        };
+        var brain = Comp<CFGOAPComponent>(target);
+        if (brain.Target is { } enemy && _tribes.Ignores(target, enemy))
+        {
+            brain.Target = null;
+            brain.Lkp = null;
+        }
+        if (brain.Target == null)
+        {
+            EntityManager.System<CFGOAPSystem>().Shutdown((target, brain));
+            brain.NextThink = TimeSpan.Zero;
+        }
+        return true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnEmpathy(Entity<CFSkillActionsComponent> ent, ref CFEmpathyDoAfterEvent args)
+    {
+        if (args.Handled || args.Target is not { } target || !TryComp(target, out CFWildListenerComponent? listener)
+            || !listener.Listening || listener.Speaker != ent.Owner)
+            return;
+
+        args.Handled = true;
+        listener.Listening = false;
+        listener.PeaceUntil = TimeSpan.Zero;
+        if (args.Cancelled || !CanConverse(ent, target) || Conversation(target, ent) == null)
+            return;
+
+        var degree = _conditions.RollSkill(ent, target, "Diplomacy", CFAbility.Charisma, CFDefenseType.Will);
+        RecordImpression(ent, target, target, degree, immediate: false);
+        if (!degree.IsSuccess())
+            return;
+
+        var seconds = degree == CFDegree.CriticalSuccess ? 120 : 60;
+        listener.PeaceUntil = _timing.CurTime + TimeSpan.FromSeconds(seconds);
+        Comp<CFConversationComponent>(target).Speakers[ent].Until = listener.PeaceUntil;
+        _popup.PopupEntity(Loc.GetString("cf-empathy-peace", ("name", Name(target)), ("seconds", seconds)), target, ent);
+        _popup.PopupEntity(Loc.GetString(DangerHint(ent, target)), target, ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnWildOrders(Entity<CFWildListenerComponent> ent, ref GetVerbsEvent<Verb> args)
+    {
+        var user = args.User;
+        if (!args.CanAccess || !args.CanInteract || !CanAskToSeek(user, ent))
+            return;
+
+        args.Verbs.Add(new Verb
+        {
+            Text = Loc.GetString("cf-mount-command-seek"),
+            Act = () => AskToSeek(user, ent),
+        });
+    }
+
+    private bool CanAskToSeek(EntityUid user, EntityUid animal)
+    {
+        return TryComp(animal, out CFWildListenerComponent? listener)
+            && !listener.Listening && listener.Speaker == user && listener.PeaceUntil > _timing.CurTime
+            && CanConverse(user, animal) && Comp<CFTraitComponent>(animal).HasTrait(Animal)
+            && Attitude(user, animal) >= CFNpcAttitude.Friendly
+            && _actions.CanAffordActions(animal, 1);
+    }
+
+    public bool AskToSeek(EntityUid user, EntityUid animal)
+    {
+        if (!CanAskToSeek(user, animal) || !_actions.TrySpendActions(user, 1))
+            return false;
+
+        // A truce is not ownership. The speaker may ask for a search, never direct a wild animal to fight.
+        return EntityManager.System<CFTrainedMountSystem>().ObeysOrder(user, animal, Attitude(user, animal))
+            && EntityManager.System<CFStealthSystem>().TrySeek(animal, _transform.GetMapCoordinates(animal), user);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnListenerHurt(Entity<CFWildListenerComponent> ent, ref CFDamagedEvent args)
+    {
+        if (args.Amount <= 0 || ent.Comp.PeaceUntil <= _timing.CurTime
+            || !Exists(args.Source) || !_tribes.Ignores(ent, args.Source))
+            return;
+
+        ent.Comp.Listening = false;
+        ent.Comp.PeaceUntil = TimeSpan.Zero;
+        if (Conversation(ent, ent.Comp.Speaker) is { } talk)
+            talk.Attitude = CFNpcAttitude.Hostile;
+    }
+
+    /// <summary>A warning does not reveal a trap's position or grant detection.</summary>
+    public string DangerHint(EntityUid user, EntityUid animal)
+    {
+        const float range = 8f;
+        var here = _transform.GetMapCoordinates(animal);
+        foreach (var trap in _lookup.GetEntitiesInRange<CFHazardComponent>(here, range))
+        {
+            if (trap.Comp.Armed && _interaction.InRangeUnobstructed(animal, trap.Owner, range))
+                return "cf-empathy-hazard";
+        }
+
+        var factions = EntityManager.System<CFFactionSystem>();
+        var senses = EntityManager.System<CFGOAPInfluenceMapSystem>();
+        foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(here, range))
+        {
+            if (other.Owner == animal || other.Owner == user || !_mobs.IsAlive(other)
+                || factions.GetAlliance(user, other) != CFAlliance.Opposition || _tribes.Ignores(other, user))
+                continue;
+            if (senses.CanLocate(animal, other) && _interaction.InRangeUnobstructed(animal, other.Owner, range))
+                return "cf-empathy-enemy";
+        }
+
+        return "cf-empathy-quiet";
+    }
+}

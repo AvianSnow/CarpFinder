@@ -27,7 +27,6 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 ### 1.2 Actions everyone has
 
 - [ ] **Social options for NPC encounters.** Finish the remaining general and skill feats such as Lie to Me and Ant Kholo.
-- [ ] **Command an Animal.** Extend orders to other suitable animals, accounting for their attitudes.
 - [ ] **Decide what, if anything, these become in real time:** Ready, Delay, Avert Gaze, Arrest a Fall.
 - [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Mug, Plant Evidence, Sabotage, Magpie Snatch, the Deft epithet's Steal.
 - [ ] **Disguises and performing in a fight:** Scoundrel's Surprise, Wolf in Sheep's Clothing, the Impersonator Android bonus for passing as a human version of yourself, Anthropomorphic Shape. Enjoy the Show.
@@ -85,7 +84,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] Choices made each day: Oath of the Defender and of the Slayer, Favored Prey, Gadget Specialist, Munitions Crafter, Talisman Esoterica, the Animist's primary apparition, Flexible Studies' expert skill, Arcane Evolution's added spell. A new kind of daily pick needs a line in `CFDailyChoiceSystem.TakeBack`.
 - [ ] Spellshapes left: Nonlethal Spell, Incriminating Spell, Elemental Defense, Knowledge of Shapes.
 - [ ] Trap finding at master (+2, traps that need master), Seek the Hidden Glyphs. Haunt Ingenuity needs haunts.
-- [ ] Options that need a game master, exploration or downtime: decide for each between a DM tool (`CFSceneSystem`), the world clock, or `TBA`. Glean Lore, That's Odd, the investigation feats and Pursue a Lead, Sacral Lord, Ritual Researcher, Undead Creator, Lie Detector, Animal Empathy, Plant Empathy, Zoophonic Communication.
+- [ ] Options that need a game master, exploration or downtime: decide for each between a DM tool (`CFSceneSystem`), the world clock, or `TBA`. Glean Lore, That's Odd, the investigation feats and Pursue a Lead, Sacral Lord, Ritual Researcher, Undead Creator, Lie Detector, Zoophonic Communication.
 
 **Class by class** (only what is left; shared features are in the list above)
 

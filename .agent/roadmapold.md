@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Conversations with wild animals and plants, 21 December 2026
+
+Druids and Rangers with Animal Empathy can make a 15-second impression on a wild animal. Plant Empathy covers plant and fungus creatures. A successful conversation warns the speaker of traps or enemies within eight tiles and gives the party a minute of safe passage with the listener, doubled on a critical success. Damage by the party ends the truce. Player characters, controlled creatures, companions and quest raiders stay outside this system. The speaker can also ask a friendly wild animal to search for hidden threats using the animal’s senses. A helpful attitude improves the Nature result one degree. The full build and all 149 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Command an Animal on trained mounts, 21 December 2026
 
 An unmounted riding horse, wolf or goblin dog can lie down, stand or Seek on command. Riders can order a Leap and a single natural Strike. The animal takes its own attack penalty. Ride makes movement orders automatic. Nature checks, range, perception, factions and rider ownership still apply where appropriate. The movement sensors now use the same faction and command checks as sight, preventing trained animals from attacking neutral handlers after they stand. The full build and all 181 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

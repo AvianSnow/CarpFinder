@@ -8,3 +8,6 @@
   level: 2
   traits:
     - "Ranger"
+  grants:
+    - !type:CFGrantOption
+      option: AnimalEmpathy
