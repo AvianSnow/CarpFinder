@@ -33,6 +33,7 @@ public sealed class CFDungeonCoreTest : GameTest
     currentHp: 20
   - type: CFAbilityScore
   - type: CFExperience
+  - type: CFHeroPoints
 ";
 
     /// <summary>Everyone on the core's map gains the XP the mapper set on it; someone on another map gains nothing.</summary>
@@ -68,6 +69,9 @@ public sealed class CFDungeonCoreTest : GameTest
             Assert.Multiple(() =>
             {
                 Assert.That(SEntMan.Deleted(core), "The core broke.");
+                Assert.That(SEntMan.GetComponent<CFHeroPointsComponent>(first).Points, Is.EqualTo(2));
+                Assert.That(SEntMan.GetComponent<CFHeroPointsComponent>(second).Points, Is.EqualTo(2));
+                Assert.That(SEntMan.GetComponent<CFHeroPointsComponent>(elsewhere).Points, Is.EqualTo(1));
                 Assert.That(SEntMan.GetComponent<CFExperienceComponent>(first).Xp, Is.EqualTo(37));
                 Assert.That(SEntMan.GetComponent<CFExperienceComponent>(second).Xp, Is.EqualTo(37),
                     "Everyone there shares it.");

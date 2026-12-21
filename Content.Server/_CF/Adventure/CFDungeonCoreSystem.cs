@@ -41,6 +41,7 @@ public sealed partial class CFDungeonCoreSystem : EntitySystem
         _experience.AwardGroup(group, ent.Comp.Xp);
         foreach (var member in group)
         {
+            EntityManager.System<CFHeroPointSystem>().Award(member);
             _popup.PopupEntity(Loc.GetString("cf-dungeon-core-broken"), member, member, PopupType.Large);
         }
 

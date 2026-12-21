@@ -403,8 +403,12 @@ public sealed partial class CFBonusSystem : EntitySystem
 
     /// <summary>A d20 with fortune and misfortune applied: both together cancel out.</summary>
     public int RollWithFortune(EntityUid uid, IRobustRandom random, int d20, bool fortune)
+        => RollWithFortune(uid, random, d20, fortune, out _);
+
+    public int RollWithFortune(EntityUid uid, IRobustRandom random, int d20, bool fortune, out bool altered)
     {
         var misfortune = TryConsumeMisfortune(uid);
+        altered = fortune || misfortune;
         if (fortune == misfortune)
             return d20;
 

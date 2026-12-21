@@ -152,7 +152,7 @@ public sealed class CFInvestigatorTest : GameTest
     {
         await Server.WaitAssertion(() =>
         {
-            Assert.That(Server.ProtoMan.Index(Investigator).BonusSkillFeats, Is.EquivalentTo(new[] { 3, 5 }));
+            Assert.That(Server.ProtoMan.Index(Investigator).BonusSkillFeats, Is.EquivalentTo(new[] { 3, 5, 7, 9 }));
         });
     }
 }

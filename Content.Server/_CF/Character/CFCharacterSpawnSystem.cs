@@ -76,6 +76,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         GrantPurse(args.Mob, args.Profile, args.JobId);
         _factions.AssignJob(args.Mob, args.JobId);
         EnsureComp<CFPlayerCharacterComponent>(args.Mob);
+        EnsureComp<CFHeroPointsComponent>(args.Mob);
 
         // Both come from the job's special, which runs before this event.
         if (TryComp(args.Mob, out CFJoinsPartyComponent? joins))

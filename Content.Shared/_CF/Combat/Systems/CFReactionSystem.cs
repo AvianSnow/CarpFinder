@@ -1003,10 +1003,18 @@ public sealed partial class CFReactionSystem : EntitySystem
         int dc,
         ref int total,
         CFDegree degree,
-        HashSet<ProtoId<CFTraitPrototype>>? traits = null)
+        HashSet<ProtoId<CFTraitPrototype>>? traits = null,
+        bool fortune = false)
     {
         if (defense is not (CFDefenseType.Fortitude or CFDefenseType.Reflex or CFDefenseType.Will))
             return degree;
+
+        if (!fortune && EntityManager.System<CFHeroPointSystem>().TryReroll(uid, ref d20, modifier, dc))
+        {
+            fortune = true;
+            total = d20 + modifier;
+            degree = CFDegrees.DegreeOfSuccess(d20, modifier, dc);
+        }
 
         degree = _conditions.TryNudge(uid, CFBonusStat.Saves, d20, modifier, dc, ref total, degree);
 
@@ -1028,7 +1036,7 @@ public sealed partial class CFReactionSystem : EntitySystem
 
             if (reaction.Rerolls)
             {
-                if (degree.IsSuccess() || !TrySpend(uid, known))
+                if (fortune || degree.IsSuccess() || !TrySpend(uid, known))
                     continue;
 
                 var second = _random.Next(1, 21);
@@ -1184,8 +1192,16 @@ public sealed partial class CFReactionSystem : EntitySystem
         int modifier,
         int dc,
         ref int total,
-        CFDegree degree)
+        CFDegree degree,
+        bool fortune = false)
     {
+        if (!fortune && EntityManager.System<CFHeroPointSystem>().TryReroll(uid, ref d20, modifier, dc))
+        {
+            fortune = true;
+            total = d20 + modifier;
+            degree = CFDegrees.DegreeOfSuccess(d20, modifier, dc);
+        }
+
         degree = _conditions.TryNudge(uid, CFBonusStat.SkillChecks, d20, modifier, dc, ref total, degree);
         if (degree == CFDegree.CriticalSuccess || !TryComp(uid, out CFReactionsComponent? reactions))
             return degree;
@@ -1232,7 +1248,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                 return fixedDegree;
             }
 
-            if (!reaction.Rerolls || !TrySpend(uid, known))
+            if (fortune || !reaction.Rerolls || !TrySpend(uid, known))
                 continue;
 
             var second = _random.Next(1, 21);

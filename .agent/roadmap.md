@@ -22,7 +22,6 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
 - [ ] **More water rules.** Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Hero Points.**
 - [ ] **Mounted options.** The Ride feat, Faithful Steed, Acclimated Mount, Galloping Launch, Steed Form, Rough Rider, mount support benefits, rider size and Gallop. Barding needs a pet slot and an AC path (`ArmorFromEquipment` is off for creatures with printed AC), so `CFRatArmor` cannot be worn.
 - [ ] **Conditions still missing:** petrified, stunned with a duration, retching to end sickened. Deafened does not make a creature immune to auditory effects, and fascinated does not end when it is attacked.
 - [ ] **Confused and controlled exist, but nothing causes them yet.** Add Confusion at rank 4. Move No! No! I Created You!, End It!'s fleeing and Panic the Dead's fleeing onto the real conditions.

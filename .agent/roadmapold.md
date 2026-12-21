@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Hero Points in real time, 21 December 2026
+
+Player characters start with one point and gain one per cleared dungeon, up to three. Click the star to reroll the next failed attack, save or skill check, or click again to cancel. A dying character can spend all points to stabilize at 1 HP without increasing wounded. The full Tools build and 184 seconds in Sky Castle gameplay passed with clear logs. All 97 tests passed after updating the Investigator test for Skillful Lessons at levels 7 and 9.
+
 ## Reach by body size, 21 December 2026
 
 Tiny creatures move into contact for ordinary attacks. Reach weapons still extend that distance. Large bodies count at both ends of a reach check. Flanking, mouse aim, maneuvers and NPC pursuit use the new distances. After fixing the test footprint and an exact-distance boundary, 136 tests passed and the one skipped NPC flanking case passed separately. The Tools build and 184 seconds of gameplay on Sky Castle passed with clear client and server logs.

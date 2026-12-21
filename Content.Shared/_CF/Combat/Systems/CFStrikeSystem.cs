@@ -967,6 +967,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         // Whether the stratagem's Strike is one that can use Intelligence, which Strategic Strike's damage also asks for.
         var cleverStratagem = false;
+        var alteredRoll = false;
 
         if (style != null && style.StratagemTarget == target && style.StratagemRoll > 0)
         {
@@ -989,12 +990,15 @@ public sealed partial class CFStrikeSystem : EntitySystem
         }
         else
         {
-            d20 = _bonuses.RollWithFortune(user, _random, d20, _bonuses.TryConsumeFortune(user));
+            d20 = _bonuses.RollWithFortune(user, _random, d20, _bonuses.TryConsumeFortune(user), out alteredRoll);
         }
 
         if (_tomes.TakeInsight(user, target)
             && _bonuses.TotalOfType(user, CFBonusStat.AttackRoll, CFBonusType.Circumstance) <= 0)
             attackBonus++;
+
+        if (!usedStratagem && !alteredRoll && !HasComp<CFThrallComponent>(target))
+            EntityManager.System<CFHeroPointSystem>().TryReroll(user, ref d20, attackBonus, targetAc);
 
         var degree = CFDegrees.DegreeOfSuccess(d20, attackBonus, targetAc);
         if (!isObject)
