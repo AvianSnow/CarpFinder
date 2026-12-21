@@ -6,6 +6,9 @@ using Content.Server.CF.GOAP.Steering;
 using Content.Shared.Atmos.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Detection;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
+using Content.Shared.CF.Traits;
 using Content.Shared.Maps;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
@@ -383,6 +386,35 @@ public sealed class CFGOAPSteeringTest : GameTest
     /// A chasm made of empty tiles stops no ray, so the straight-line check has to look at the floor as well: clear
     /// along a one-tile bridge, and not clear across the gap beside it.
     /// </summary>
+    [Test]
+    public async Task ADragonCrossesGapsButWallsStillBlockIt()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var transform = SEntMan.System<SharedTransformSystem>();
+            var maps = SEntMan.System<SharedMapSystem>();
+            var steering = SEntMan.System<CFGOAPSteeringSystem>();
+            var grid = SEntMan.GetComponent<MapGridComponent>(map.Grid);
+            var flyer = SEntMan.SpawnAttachedTo("CFMobJuvenileHornedDragon", map.Local(0, 0));
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(flyer).FlySpeedFeet, Is.EqualTo(30));
+            Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(flyer).SwimFeet, Is.EqualTo(20));
+            SEntMan.EnsureComponent<CFGOAPSteeringComponent>(flyer);
+            maps.SetTile(map.Grid, grid, maps.LocalToTile(map.Grid, grid, map.Local(2, 0)), Tile.Empty);
+            var gap = transform.ToMapCoordinates(map.Local(2, 0));
+            var goal = transform.ToMapCoordinates(map.Local(6, 0)).Position;
+            Assert.That(steering.CanWalkStraight(flyer, goal));
+            Assert.That(steering.IsWalkable(flyer, gap));
+            var traits = SEntMan.GetComponent<CFTraitComponent>(flyer);
+            traits.Traits.Remove("Flying");
+            Assert.That(steering.CanWalkStraight(flyer, goal), Is.False);
+            Assert.That(steering.IsWalkable(flyer, gap), Is.False);
+            traits.Traits.Add("Flying");
+            SEntMan.SpawnAtPosition("WallSolid", map.Local(4, 0));
+            Assert.That(steering.CanWalkStraight(flyer, goal), Is.False);
+        });
+    }
+
     [Test]
     public async Task AStraightLineNeedsFloorUnderIt()
     {

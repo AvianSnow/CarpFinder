@@ -3,6 +3,7 @@ using Content.Shared.Chasm;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
+using Content.Shared.CF.ZLevels.Flight;
 using Content.Shared.Gravity;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
@@ -40,6 +41,7 @@ public sealed partial class CFChasmEdgeSystem : EntitySystem
 
     [Dependency] private INetManager _net = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private CFCreatureFlightSystem _flight = default!;
     [Dependency] private ChasmSystem _chasm = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private SharedMapSystem _map = default!;
@@ -129,6 +131,12 @@ public sealed partial class CFChasmEdgeSystem : EntitySystem
             }
 
             slip.Chasm = chasm;
+            if (_flight.CanFly(uid))
+            {
+                SetSlipping((uid, slip), false);
+                continue;
+            }
+
             if (!slip.Slipping)
             {
                 // A leap or a throw carries it over. It slips where it comes down.
@@ -235,7 +243,7 @@ public sealed partial class CFChasmEdgeSystem : EntitySystem
     }
 
     /// <summary>The chasm on a tile, unless a catwalk covers it.</summary>
-    private EntityUid? ChasmAt(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    internal EntityUid? ChasmAt(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
         EntityUid? found = null;
         var anchored = _map.GetAnchoredEntities(gridUid, grid, tile);

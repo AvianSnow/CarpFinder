@@ -34,6 +34,7 @@ public sealed partial class CFGOAPSteeringSystem
         if (!TryComp(uid, out CFGOAPSteeringComponent? steering) || _timing.CurTime < steering.NextNavigate)
             return;
 
+        CheckFlight((uid, steering));
         var stop = NextStop((uid, steering), place, alone, out var onRoute);
 
         // Each creature on a route is at its own point along it, so a shared field could not suit them all.

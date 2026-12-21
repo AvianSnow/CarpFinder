@@ -1,5 +1,8 @@
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Character.Grants;
+using Content.Shared.CF.Terrain;
+using Content.Shared.CF.Traits;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.ZLevels.Void;
 using Content.Shared.Gravity;
@@ -99,6 +102,33 @@ public sealed class CFVoidTest : GameTest
         var grid = SEntMan.GetComponent<MapGridComponent>(_map.Grid);
         var position = SEntMan.System<SharedTransformSystem>().GetMapCoordinates(uid);
         return maps.CoordinatesToTile(_map.Grid, grid, position) - _map.Origin;
+    }
+
+    [Test]
+    public async Task LosingFlightOverTheVoidStartsASlipInPlace()
+    {
+        await Setup(graceSeconds: 10f);
+        EntityUid flyer = default;
+        await Server.WaitPost(() =>
+        {
+            flyer = Human(3f, 0f, dexterity: -30);
+            new CFGrantMovement { FlyFeet = 30 }.Apply(SEntMan, new CFGrantArgs(flyer, "test"));
+        });
+
+        await Seconds(1f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Gone(flyer), Is.False);
+            Assert.That(Slipping(flyer), Is.False);
+            SEntMan.System<CFTerrainSystem>().Recheck(flyer);
+            Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(flyer).Multiplier, Is.EqualTo(1.2f).Within(0.001f));
+            var traits = SEntMan.GetComponent<CFTraitComponent>(flyer);
+            traits.Traits.Remove("Flying");
+            SEntMan.Dirty(flyer, traits);
+        });
+
+        await Seconds(0.5f);
+        await Server.WaitAssertion(() => Assert.That(Slipping(flyer)));
     }
 
     [Test]

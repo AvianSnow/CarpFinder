@@ -1,7 +1,7 @@
 using System.Numerics;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Traits;
+using Content.Shared.CF.ZLevels.Flight;
 using Content.Shared.CF.Terrain;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
@@ -17,7 +17,6 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.CF.ZLevels.Ledge;
@@ -81,7 +80,7 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
     /// </summary>
     private const float GripSide = -0.2f;
 
-    private static readonly ProtoId<CFTraitPrototype> Flying = "Flying";
+    [Dependency] private CFCreatureFlightSystem _flight = default!;
 
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
@@ -140,7 +139,7 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
         if (HasComp<CFDropOnPurposeComponent>(ent) || CompOrNull<CFTerrainWalkerComponent>(ent)?.DiveUntil > _timing.CurTime)
             return;
 
-        var flying = TryComp<CFTraitComponent>(ent, out var traits) && traits.HasTrait(Flying);
+        var flying = _flight.CanFly(ent);
         var under = WhatIsUnder(ent);
         if (!flying)
         {
@@ -313,6 +312,15 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
             {
                 Expire((uid, grace), zPhysics);
                 continue;
+            }
+
+            // The trait may change while the creature is stationary. Give it the same chance as a walker.
+            var flying = _flight.CanFly(uid);
+            if (grace.Forever != flying)
+            {
+                grace.Forever = flying;
+                grace.Ends = now + (grace.OpenAir ? Grace : TimeSpan.Zero);
+                Dirty(uid, grace);
             }
 
             // Flying, or thrown or leaping (it rolls where it comes down), or still in its second over open air.

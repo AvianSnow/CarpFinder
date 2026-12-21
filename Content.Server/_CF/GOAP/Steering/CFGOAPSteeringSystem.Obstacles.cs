@@ -134,10 +134,9 @@ public sealed partial class CFGOAPSteeringSystem
         // them, so it goes round as the sharpest would.
         var ignoreFire = IgnoresHazards(uid) && CompOrNull<CFGOAPSteeringComponent>(uid)?.OwnField == field;
 
-        // Past the edge of the island there is nothing to stand on.
-        if (!_maps.TryGetTileRef(grid, gridComp, tile, out var tileRef)
-            || tileRef.Tile.IsEmpty
-            || IsDangerUnderfoot(_maps.GridTileToWorld(grid, gridComp, tile), ignoreFire))
+        var flying = CompOrNull<CFGOAPSteeringComponent>(uid)?.OwnField == field && _flight.CanFly(uid);
+        if (!flying && (!_maps.TryGetTileRef(grid, gridComp, tile, out var tileRef) || tileRef.Tile.IsEmpty)
+            || IsDangerUnderfoot(_maps.GridTileToWorld(grid, gridComp, tile), ignoreFire, flying))
             return CFGOAPFlowFieldBuilder.Blocked;
 
         // Everything hard on the tile, not just what is Impassable: tables are not, and a crate is not even anchored.

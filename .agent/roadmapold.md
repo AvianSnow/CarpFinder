@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Creature flight and NPC navigation, 21 December 2026
+
+A conscious flyer crosses the void, chasms and holes using its fly Speed. Losing flight triggers the ordinary edge or slip check even while stationary. GOAP gives flyers private paths across gaps and keeps grounded allies on safe routes. Walls, windows and other solid obstacles still count. Juvenile horned dragons fly 30 feet and swim 20 feet. The full Tools build, 96 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Swan Dive and landing surfaces, 21 December 2026
 
 The one-action dive follows a Leap through openings. Only open water cancels impact damage. The diver can swim up to their Speed and gets better Athletics results for six seconds. Tests drop a strong Reflex swimmer onto dry ground, open water and a bridge. The full Tools build, 97 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

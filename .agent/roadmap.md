@@ -22,12 +22,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
 - [ ] **More water rules.** Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Flying and gliding.** Decided: flying is over open sky, chasms and holes. Needed, in order:
-    - A `Flying` trait and a fly Speed on `CFCombatant`: never slips over the void, a chasm or a hole. Monsters set it in YAML; characters get it from a grant (bring back `CFGrantMovement`).
-    - A flyer hangs a while over an opening before it must roll (`CFLedgeGraceSystem`).
-    - Walls, windows and hard structures still block a flyer.
-    - GOAP: a flyer's paths may cross open sky; one that loses the trait mid-air slips like anyone.
-    - Then the options: Fledgling Flight, Soaring Flight, Leshy Glide, Tripkee Glide (a slow, drifting fall), True Flight and Perpetual Flight (Mothfolk), Glider Form (Summoner), and monsters with a printed fly Speed (the Juvenile Horned Dragon).
+- [ ] **Flying and gliding.** Add Fledgling Flight and Juvenile Flight for Strix, Soaring Flight for Tengu, True Flight for Mothfolk, Leshy Glide, Tripkee Glide and the eidolon's Glider Form. Keep permanent Mothfolk flight outside the level 10 cap.
 - [ ] **Size.** Stored and unused: no reach, space or limit on Shove, Grapple and Trip by size, and no bigger body. Waiting: Larger Than Life, Increased Size, Shrink Down, Powerful Shove, Titan Wrestler, Inevitable Return's size check, Pixie's size, the grizzly bear's Large body.
 - [ ] **Hero Points.**
 - [ ] **Mounted options.** The Ride feat, Faithful Steed, Acclimated Mount, Galloping Launch, Steed Form, Rough Rider, mount support benefits, rider size and Gallop. Barding needs a pet slot and an AC path (`ArmorFromEquipment` is off for creatures with printed AC), so `CFRatArmor` cannot be worn.

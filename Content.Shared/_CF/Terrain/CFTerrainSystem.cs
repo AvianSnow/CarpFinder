@@ -1,5 +1,6 @@
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.ZLevels.Flight;
 using Content.Shared.Maps;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -39,6 +40,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private CFWaterSystem _water = default!;
+    [Dependency] private CFCreatureFlightSystem _flight = default!;
     [Dependency] private CFStanceSystem _stances = default!;
 
     private readonly HashSet<Entity<CFDifficultTerrainComponent>> _found = new();
@@ -117,12 +119,14 @@ public sealed partial class CFTerrainSystem : EntitySystem
         TryComp(uid, out CFTerrainWalkerComponent? walker);
         var airborne = Airborne(uid, physics);
         var combat = CompOrNull<CFCombatantComponent>(uid);
+        var flying = combat is { FlySpeedFeet: > 0 } && _flight.CanFly(uid) && _flight.OverGap(uid, xform);
+        airborne |= flying;
         Entity<CFWaterTileComponent> tile = default;
         var water = !airborne && combat != null ? _water.State(uid, xform, walker, out tile) : CFWaterState.Dry;
         if (walker != null && combat != null)
             water = _water.Sprint(uid, walker, combat, xform, water, airborne);
         var level = airborne || water != CFWaterState.Dry ? 0 : Level(uid, walker, xform);
-        if (level == 0 && walker == null && water == CFWaterState.Dry)
+        if (level == 0 && walker == null && water == CFWaterState.Dry && !flying)
             return;
 
         walker ??= EnsureComp<CFTerrainWalkerComponent>(uid);
@@ -133,6 +137,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
 
         var multiplier = level switch
         {
+            0 when flying => combat!.FlySpeedFeet / (float) Math.Max(5, combat.SpeedFeet),
             0 => 1f,
             1 => Difficult,
             _ => Greater,

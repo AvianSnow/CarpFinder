@@ -321,6 +321,9 @@ public sealed partial class CFGOAPSteeringComponent : Component
     /// <summary>The field of a creature with no group. In a group, the spawner holds one for all of them.</summary>
     public CFGOAPFlowField OwnField = new();
 
+    /// <summary>Whether the last private route could cross gaps.</summary>
+    public bool Flying;
+
     /// <summary>
     /// Too dim to fear temporary dangers such as fire: they are neither danger nor wall to it. Lava, chasms and the void
     /// still are. Set from its intelligence each think.

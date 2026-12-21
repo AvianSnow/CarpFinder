@@ -30,6 +30,10 @@ public sealed partial class CFCombatantComponent : Component
     [DataField, AutoNetworkedField]
     public int SpeedFeet = 25;
 
+    /// <summary>Speed across open sky, holes and chasms while the Flying trait is active.</summary>
+    [DataField, AutoNetworkedField]
+    public int FlySpeedFeet;
+
     /// <summary>
     /// Added to every Strike so a creature matches its printed stat block attack (a level −1 kobold's spear is +3).
     /// Player characters leave this 0: their attacks come from abilities, proficiency, and runes.

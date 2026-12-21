@@ -3,6 +3,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.ZLevels.Core;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Terrain;
+using Content.Shared.CF.Traits;
 using Content.Shared.CF.ZLevels.Ledge;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -432,6 +433,22 @@ public sealed class CFLedgeGraceTest : GameTest
             Assert.That(TileOf(high, leaper).X, Is.GreaterThan(1), "Past the hole.");
             Assert.That(Health(leaper), Is.EqualTo(500));
         });
+    }
+
+    [Test]
+    public async Task LosingTheFlyingTraitResumesTheLedgeCheck()
+    {
+        var (low, high, flyer) = await IntoTheHole("CFLedgeTestFlyer");
+        await Seconds(1f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(flyer), Is.EqualTo(high));
+            var traits = SEntMan.GetComponent<CFTraitComponent>(flyer);
+            traits.Traits.Remove("Flying");
+            SEntMan.Dirty(flyer, traits);
+        });
+        await Seconds(2f);
+        await Server.WaitAssertion(() => Assert.That(MapOf(flyer), Is.EqualTo(low)));
     }
 
     [Test]
