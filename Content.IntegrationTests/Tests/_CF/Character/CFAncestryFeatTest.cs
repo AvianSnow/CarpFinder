@@ -26,6 +26,9 @@ namespace Content.IntegrationTests.Tests.CF.Character;
 [TestOf(typeof(CFFeatPrototype))]
 public sealed class CFAncestryFeatTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> LeshyGlideId = "CFLeshyGlide";
+    private static readonly ProtoId<CFFeatPrototype> TripkeeGlideId = "CFTripkeeGlide";
+
     private static readonly Box2i Footprint = new(-1, -1, 2, 2);
 
     public override PoolSettings PoolSettings => new() { Connected = false };
@@ -76,8 +79,8 @@ public sealed class CFAncestryFeatTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var proto = Server.ProtoMan;
-            var leshy = proto.Index<CFFeatPrototype>("CFLeshyGlide");
-            var tripkee = proto.Index<CFFeatPrototype>("CFTripkeeGlide");
+            var leshy = proto.Index(LeshyGlideId);
+            var tripkee = proto.Index(TripkeeGlideId);
             var build = new CFCharacterBuildData();
             Assert.That(CFSkills.MeetsPrerequisites(proto, build, "Leshy", leshy, 5), Is.False);
             build.Heritage = "LeafLeshy";

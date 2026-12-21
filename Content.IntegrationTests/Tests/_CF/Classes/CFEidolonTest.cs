@@ -30,6 +30,11 @@ namespace Content.IntegrationTests.Tests.CF.Classes;
 [TestOf(typeof(CFEidolonServerSystem))]
 public sealed class CFEidolonTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> SteedFormId = "CFSteedForm";
+    private static readonly ProtoId<CFFeatPrototype> HulkingSizeId = "CFHulkingSize";
+    private static readonly ProtoId<CFFeatPrototype> ShrinkDownId = "CFShrinkDown";
+    private static readonly ProtoId<CFFeatPrototype> GliderFormId = "CFGliderForm";
+
     private static readonly Box2i Footprint = new(-2, -2, 4, 3);
 
     public override PoolSettings PoolSettings => new() { Connected = false };
@@ -339,7 +344,7 @@ public sealed class CFEidolonTest : GameTest
             var hero = Summoner("EidolonBeast", "EidolonKeyStrength", "EidolonAttackSlashing");
             Combat(hero).Size = CFSize.Small;
             if (steed)
-                Features.Apply(hero, Server.ProtoMan.Index<CFFeatPrototype>("CFSteedForm").Grants, "feat:CFSteedForm");
+                Features.Apply(hero, Server.ProtoMan.Index(SteedFormId).Grants, "feat:CFSteedForm");
 
             Manifest(hero);
             var eidolon = Link(hero).Eidolon;
@@ -370,7 +375,7 @@ public sealed class CFEidolonTest : GameTest
             var eidolon = Link(hero).Eidolon;
             var buckle = SEntMan.System<SharedBuckleSystem>();
             Assert.That(buckle.TryBuckle(hero, hero, eidolon, popup: false), Is.False);
-            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFHulkingSize");
+            var feat = Server.ProtoMan.Index(HulkingSizeId);
             Assert.That(feat.FitsClass("Summoner", 8));
             Assert.That(feat.FitsClass("Summoner", 7), Is.False);
             Features.Apply(hero, feat.Grants, "feat:CFHulkingSize");
@@ -397,7 +402,7 @@ public sealed class CFEidolonTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Summoner("EidolonBeast", "EidolonKeyStrength", "EidolonAttackSlashing");
-            Features.Apply(hero, Server.ProtoMan.Index<CFFeatPrototype>("CFShrinkDown").Grants, "feat:CFShrinkDown");
+            Features.Apply(hero, Server.ProtoMan.Index(ShrinkDownId).Grants, "feat:CFShrinkDown");
             var action = Action(hero, "CFActShrinkDown");
             bool Toggle()
             {
@@ -427,7 +432,7 @@ public sealed class CFEidolonTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var hero = Summoner("EidolonBeast", "EidolonKeyStrength", "EidolonAttackSlashing");
-            Features.Apply(hero, Server.ProtoMan.Index<CFFeatPrototype>("CFGliderForm").Grants, "feat:CFGliderForm");
+            Features.Apply(hero, Server.ProtoMan.Index(GliderFormId).Grants, "feat:CFGliderForm");
             var action = Action(hero, "CFActGliderForm");
             var ev = new CFActivityInstantEvent { Performer = hero };
             SEntMan.EventBus.RaiseLocalEvent(action, ev);

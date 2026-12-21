@@ -30,6 +30,8 @@ namespace Content.IntegrationTests.Tests.CF.Character;
 [TestOf(typeof(CFEffectActionSystem))]
 public sealed class CFAncestryFeatActionTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> JuvenileFlightId = "CFJuvenileFlight";
+
     private const int StartHp = 5000;
 
     private static readonly Box2i Footprint = new(-1, -1, 5, 2);
@@ -119,7 +121,7 @@ public sealed class CFAncestryFeatActionTest : GameTest
             hero = Hero(feat);
             if (juvenile)
             {
-                var upgrade = Server.ProtoMan.Index<CFFeatPrototype>("CFJuvenileFlight");
+                var upgrade = Server.ProtoMan.Index(JuvenileFlightId);
                 SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, upgrade.Grants, "feat:CFJuvenileFlight");
             }
             var action = Action(hero, "CFActFlightBurst");

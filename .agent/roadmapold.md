@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Roadmap build warnings, 21 December 2026
+
+Typed prototype IDs, test annotations and current spawn and popup calls clear the warnings from the new features. The full build and 268 tests passed. A local player stayed in Sky Castle for 184 seconds with no logged errors.
+
 ## Toxicologist coatings, 21 December 2026
 
 The Toxicologist can draw a carried coating, expend a versatile vial to infuse Giant Centipede Venom, or make a short-lived field vial. Infused doses can use acid against poison defenses and retain the stronger save DC from level 5. The full build, 58 regression tests and 184 seconds in Sky Castle passed twice. A separate diagnostic compile conflicted with the live server and XAML targets. The normal rebuild succeeded and the two literal prototype warnings were fixed.

@@ -26,6 +26,8 @@ namespace Content.IntegrationTests.Tests.CF.Combat;
 [TestOf(typeof(CFStrikeSystem))]
 public sealed class CFThrownWeaponTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> GallopingLaunchRangerId = "CFGallopingLaunchRanger";
+
     private const int Extreme = 60;
 
     private const int FoeHp = 100000;
@@ -135,7 +137,7 @@ public sealed class CFThrownWeaponTest : GameTest
             var style = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
             style.Prey = prey;
             var actions = SEntMan.System<SharedActionsSystem>();
-            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFGallopingLaunchRanger");
+            var feat = Server.ProtoMan.Index(GallopingLaunchRangerId);
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:" + feat.ID);
             var launch = actions.GetActions(hero).Single(a => SEntMan.HasComponent<CFGallopingLaunchComponent>(a.Owner));
             var transform = SEntMan.System<SharedTransformSystem>();

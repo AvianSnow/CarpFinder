@@ -27,6 +27,9 @@ namespace Content.IntegrationTests.Tests.CF.Classes;
 [TestOf(typeof(CFTacticSystem))]
 public sealed class CFTacticTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> CommandersCompanionId = "CFCommandersCompanion";
+    private static readonly ProtoId<CFFeatPrototype> BattleTestedCompanionId = "CFBattleTestedCompanion";
+
     private static readonly Box2i Footprint = new(-1, -1, 9, 2);
     private const int FarAway = 8;
 
@@ -131,7 +134,7 @@ public sealed class CFTacticTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         EntityUid hero = default, horse = default, ally = default;
         var fear = new HashSet<ProtoId<CFTraitPrototype>> { "Fear" };
-        Verb? Find(string text) => SEntMan.System<SharedVerbSystem>()
+        Verb Find(string text) => SEntMan.System<SharedVerbSystem>()
             .GetLocalVerbs(horse, hero, typeof(EquipmentVerb)).SingleOrDefault(v => v.Text == text);
         int Bonus() => SEntMan.System<CFBonusSystem>().Total(ally, CFBonusStat.Will, traits: fear);
 
@@ -144,7 +147,7 @@ public sealed class CFTacticTest : GameTest
             ally = Spawn(x: 7);
             Assert.That(Hands.TryPickupAnyHand(hero, Spawn("CFCommanderBanner")));
             Assert.That(Find("Attach banner"), Is.Null);
-            Features.ApplyFeat(hero, Server.ProtoMan.Index<CFFeatPrototype>("CFCommandersCompanion"));
+            Features.ApplyFeat(hero, Server.ProtoMan.Index(CommandersCompanionId));
             Find("Attach banner")!.Act!();
             Assert.That(Tactics.BannerBearer(hero), Is.EqualTo(horse));
             Assert.That(Tactics.HasBanner(hero));
@@ -161,7 +164,7 @@ public sealed class CFTacticTest : GameTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(Bonus(), Is.Zero);
-            Features.ApplyFeat(hero, Server.ProtoMan.Index<CFFeatPrototype>("CFBattleTestedCompanion"));
+            Features.ApplyFeat(hero, Server.ProtoMan.Index(BattleTestedCompanionId));
         });
         await Pair.RunSeconds(0.5f);
         await Server.WaitAssertion(() =>

@@ -26,6 +26,8 @@ namespace Content.IntegrationTests.Tests.CF.Classes;
 [TestOf(typeof(CFImplementSystem))]
 public sealed class CFImplementTest : GameTest
 {
+    private static readonly ProtoId<CFClassPrototype> ThaumaturgeId = "Thaumaturge";
+
     private static readonly Box2i Footprint = new(-1, -1, 3, 2);
 
     public override PoolSettings PoolSettings => new() { Connected = false };
@@ -81,7 +83,7 @@ public sealed class CFImplementTest : GameTest
     {
         SEntMan.GetComponent<CFCombatantComponent>(hero).Level = 7;
         var xp = SEntMan.EnsureComponent<CFExperienceComponent>(hero);
-        var cls = Server.ProtoMan.Index<CFClassPrototype>("Thaumaturge");
+        var cls = Server.ProtoMan.Index(ThaumaturgeId);
         var feature = cls.Features.Single(f => f.Name == "Implement Adept");
         xp.OptionPicks.Add(new CFOptionPick
         {

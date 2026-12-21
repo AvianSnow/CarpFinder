@@ -31,6 +31,8 @@ namespace Content.IntegrationTests.Tests.CF.Classes;
 [TestOf(typeof(CFThrallServerSystem))]
 public sealed class CFThrallTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> MobileThrallsId = "CFMobileThralls";
+
     private static readonly Box2i Footprint = new(-2, -2, 4, 3);
     private const int StartHp = 500;
 
@@ -128,7 +130,7 @@ public sealed class CFThrallTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var owner = Necromancer();
-            Features.Apply(owner, Server.ProtoMan.Index<CFFeatPrototype>("CFMobileThralls").Grants, "feat");
+            Features.Apply(owner, Server.ProtoMan.Index(MobileThrallsId).Grants, "feat");
             Raise(owner, 1);
             var swimmer = FirstThrall(owner);
             var system = SEntMan.System<CFThrallServerSystem>();

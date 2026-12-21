@@ -14,6 +14,7 @@ using Content.Shared.CF.Effects;
 using Content.Shared.CF.Spells;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests.CF.Classes;
@@ -23,6 +24,8 @@ namespace Content.IntegrationTests.Tests.CF.Classes;
 [TestOf(typeof(CFTauntSystem))]
 public sealed class CFGuardianMagusTest : GameTest
 {
+    private static readonly ProtoId<CFClassPrototype> GuardianId = "Guardian";
+
     private static readonly Box2i Footprint = new(-1, -1, 8, 2);
     private const int FarAway = 7;
     private const int StartHp = 500;
@@ -253,7 +256,7 @@ public sealed class CFGuardianMagusTest : GameTest
             var hero = Spawn();
             var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
             var bonuses = SEntMan.System<CFBonusSystem>();
-            var cls = Server.ProtoMan.Index<CFClassPrototype>("Guardian");
+            var cls = Server.ProtoMan.Index(GuardianId);
             foreach (var feature in cls.Features.Where(f => f.Level == 7))
                 GiveFeature(hero, "Guardian", feature.Name);
             Assert.That(CFDefense.PerceptionRank(Server.ProtoMan, combat), Is.EqualTo(CFProficiencyRank.Expert));

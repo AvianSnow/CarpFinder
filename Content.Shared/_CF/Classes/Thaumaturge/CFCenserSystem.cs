@@ -253,7 +253,7 @@ public sealed partial class CFCenserSystem : EntitySystem
                 QueueDel(censer.Smoke);
             censer.ShownRadius = radius;
             censer.ShownThick = thick;
-            censer.Smoke = radius == 0 ? null : Spawn($"CFCenserSmoke{radius}{(thick ? "Thick" : "")}",
+            censer.Smoke = radius == 0 ? null : SpawnAttachedTo($"CFCenserSmoke{radius}{(thick ? "Thick" : "")}",
                 new EntityCoordinates(uid, Vector2.Zero));
         }
     }

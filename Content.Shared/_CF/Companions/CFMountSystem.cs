@@ -94,12 +94,12 @@ public sealed partial class CFMountSystem : EntitySystem
 
             args.Cancelled = true;
             if (args.Popup)
-                _popup.PopupClient(Loc.GetString("cf-mount-too-small"), ent, rider);
+                _popup.PopupEntity(Loc.GetString("cf-mount-too-small"), ent, rider);
             return;
         }
 
         args.Cancelled = true;
         if (args.Popup && args.User is { } user)
-            _popup.PopupClient(Loc.GetString("cf-mount-denied"), ent, user);
+            _popup.PopupEntity(Loc.GetString("cf-mount-denied"), ent, user);
     }
 }

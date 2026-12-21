@@ -6,6 +6,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests.CF.Classes;
@@ -14,6 +15,8 @@ namespace Content.IntegrationTests.Tests.CF.Classes;
 [TestOf(typeof(CFLanternSystem))]
 public sealed class CFLanternTest : GameTest
 {
+    private static readonly ProtoId<CFClassPrototype> ThaumaturgeId = "Thaumaturge";
+
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
 
     [Test]
@@ -71,7 +74,7 @@ public sealed class CFLanternTest : GameTest
         await Check(false);
         await Server.WaitPost(() =>
         {
-            var cls = Server.ProtoMan.Index<CFClassPrototype>("Thaumaturge");
+            var cls = Server.ProtoMan.Index(ThaumaturgeId);
             var feature = cls.Features.Single(f => f.Name == "Implement Adept");
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feature.Grants, "class:Thaumaturge:7:Implement Adept");
         });

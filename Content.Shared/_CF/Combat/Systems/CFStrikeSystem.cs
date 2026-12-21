@@ -1,5 +1,4 @@
 using Content.Shared.CF.Classes;
-using Content.Shared.CF.Companions;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Items;
 using System.Numerics;

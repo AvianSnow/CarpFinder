@@ -56,7 +56,7 @@ public sealed class CFCompanionSupportTest : GameTest
     {
         var actions = SEntMan.System<SharedActionsSystem>();
         var action = actions.GetActions(owner).Single(a =>
-            SEntMan.TryGetComponent(a.Owner, out CFCompanionSupportActionComponent? action) && action.Push == push);
+            SEntMan.TryGetComponent(a.Owner, out CFCompanionSupportActionComponent action) && action.Push == push);
         actions.PerformAction(owner, action, new CFActivityInstantEvent());
     }
 
@@ -131,7 +131,7 @@ public sealed class CFCompanionSupportTest : GameTest
             var item = SEntMan.SpawnAttachedTo("CFHoodedLantern", _map.Local(1, 0));
             Assert.That(SEntMan.System<SharedStorageSystem>().Insert(bags, item, out _));
 
-            Verb? Draw(EntityUid user) => SEntMan.System<SharedVerbSystem>()
+            Verb Draw(EntityUid user) => SEntMan.System<SharedVerbSystem>()
                 .GetLocalVerbs(pet, user, typeof(EquipmentVerb)).SingleOrDefault(v => v.Text.StartsWith("Draw "));
             Assert.That(Draw(stranger), Is.Null);
             Assert.That(Support.TryDraw(stranger, pet, item), Is.False);

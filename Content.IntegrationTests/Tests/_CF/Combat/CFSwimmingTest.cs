@@ -18,6 +18,7 @@ using Content.Shared.CF.Terrain;
 using Content.Shared.Movement.Components;
 using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 
@@ -27,6 +28,11 @@ namespace Content.IntegrationTests.Tests.CF.Combat;
 [TestOf(typeof(CFWaterSystem))]
 public sealed class CFSwimmingTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> StudentofWaterId = "CFStudentofWater";
+    private static readonly ProtoId<CFFeatPrototype> MarinersFireId = "CFMarinersFire";
+    private static readonly ProtoId<CFFeatPrototype> AquaticElfWarriorId = "CFAquaticElfWarrior";
+    private static readonly ProtoId<CFFeatPrototype> UnderwaterMarauderId = "CFUnderwaterMarauder";
+
     public override PoolSettings PoolSettings => new() { Connected = false };
 
     private CFDevMap _map = default!;
@@ -253,7 +259,7 @@ public sealed class CFSwimmingTest : GameTest
             var target = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(1, 0));
             var water = SEntMan.System<CFWaterSystem>();
             var cover = SEntMan.System<CFCoverSystem>();
-            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFStudentofWater");
+            var feat = Server.ProtoMan.Index(StudentofWaterId);
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFStudentofWater");
             var walker = Check(hero);
             Assert.That(cover.Cover(hero, target), Is.EqualTo(CFCover.None));
@@ -288,11 +294,11 @@ public sealed class CFSwimmingTest : GameTest
             Assert.That(water.AttackPenalty(hero, target, "Piercing", false), Is.Zero);
             Assert.That(water.AttackPenalty(hero, target, "Slashing", false), Is.EqualTo(-2));
             Assert.That(water.AttackPenalty(target, hero, "Bludgeoning", false), Is.EqualTo(-2));
-            var warrior = Server.ProtoMan.Index<CFFeatPrototype>("CFAquaticElfWarrior");
+            var warrior = Server.ProtoMan.Index(AquaticElfWarriorId);
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, warrior.Grants, "feat:CFAquaticElfWarrior");
             Assert.That(water.AttackPenalty(hero, target, "Slashing", false), Is.Zero);
             Assert.That(SEntMan.System<CFConditionSystem>().IsOffGuardTo(hero, target));
-            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFUnderwaterMarauder");
+            var feat = Server.ProtoMan.Index(UnderwaterMarauderId);
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFUnderwaterMarauder");
             Assert.That(water.AttackPenalty(hero, target, "Slashing", false), Is.Zero);
             Assert.That(SEntMan.System<CFConditionSystem>().IsOffGuardTo(hero, target), Is.False);
@@ -372,7 +378,7 @@ public sealed class CFSwimmingTest : GameTest
             Assert.That(Check(hero).Water, Is.EqualTo(CFWaterState.Submerged));
             Assert.That(Allowed(ignition), Is.False);
             Assert.That(spells.TrySpend(hero, (ignition, cast)), Is.False);
-            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFMarinersFire");
+            var feat = Server.ProtoMan.Index(MarinersFireId);
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFMarinersFire");
             Assert.That(Allowed(ignition));
             Assert.That(Allowed(flame), Is.False);

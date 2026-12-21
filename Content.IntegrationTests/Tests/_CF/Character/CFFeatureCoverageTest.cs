@@ -19,6 +19,8 @@ namespace Content.IntegrationTests.Tests.CF.Character;
 [TestOf(typeof(CFClassPrototype))]
 public sealed class CFFeatureCoverageTest : GameTest
 {
+    private static readonly ProtoId<CFPetPrototype> PetHorseId = "CFPetHorse";
+
     private const string Placeholder = "implemented later";
 
     public override PoolSettings PoolSettings => new() { Connected = false };
@@ -206,7 +208,7 @@ public sealed class CFFeatureCoverageTest : GameTest
         if (feat.Class == null || feat.Level is < 4 or > CFExperienceComponent.MaxLevel || feat.Level % 2 != 0)
             return false;
 
-        var pet = Server.ProtoMan.Index<CFPetPrototype>("CFPetHorse");
+        var pet = Server.ProtoMan.Index(PetHorseId);
         var build = new CFCharacterBuildData { Class = feat.Class, Level = feat.Level, PetId = pet.ID };
         CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, feat.Level, feat.ID);
         return CFPetMath.IsMature(pet, build);

@@ -5,6 +5,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests.CF.Character;
@@ -13,6 +14,9 @@ namespace Content.IntegrationTests.Tests.CF.Character;
 [TestOf(typeof(CFCharacterFeatureSystem))]
 public sealed class CFClassProgressionTest : GameTest
 {
+    private static readonly ProtoId<CFClassChoicePrototype> DoctrineCloisteredId = "DoctrineCloistered";
+    private static readonly ProtoId<CFClassChoicePrototype> DoctrineWarpriestId = "DoctrineWarpriest";
+
     public override PoolSettings PoolSettings => new() { Connected = false };
 
     private CFCharacterFeatureSystem Features => SEntMan.System<CFCharacterFeatureSystem>();
@@ -105,8 +109,8 @@ public sealed class CFClassProgressionTest : GameTest
             war.FavoredWeapons.Add("CFLongsword");
             var item = SEntMan.SpawnAttachedTo("CFLongsword", map.Local(1, 0));
             Assert.That(Weapons.TryStats(item, out var sword));
-            Features.ApplyClassChoice(caster, Server.ProtoMan.Index<CFClassChoicePrototype>("DoctrineCloistered"), 7);
-            var doctrine = Server.ProtoMan.Index<CFClassChoicePrototype>("DoctrineWarpriest");
+            Features.ApplyClassChoice(caster, Server.ProtoMan.Index(DoctrineCloisteredId), 7);
+            var doctrine = Server.ProtoMan.Index(DoctrineWarpriestId);
             Features.ApplyClassChoice(priest, doctrine, 6);
             Assert.That(Weapons.Rank(war, sword), Is.EqualTo(CFProficiencyRank.Trained));
             Features.ApplyClassChoice(priest, doctrine, 7);

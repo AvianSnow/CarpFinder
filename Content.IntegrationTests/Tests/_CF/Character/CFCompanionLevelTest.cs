@@ -9,6 +9,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Character;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests.CF.Character;
@@ -18,6 +19,9 @@ namespace Content.IntegrationTests.Tests.CF.Character;
 [TestOf(typeof(CFCompanionSystem))]
 public sealed class CFCompanionLevelTest : GameTest
 {
+    private static readonly ProtoId<CFPetPrototype> PetHorseId = "CFPetHorse";
+    private static readonly ProtoId<CFPetPrototype> PetWolfId = "CFPetWolf";
+
     private static readonly Box2i Footprint = new(-1, -1, 3, 2);
 
     public override PoolSettings PoolSettings => new() { Connected = false };
@@ -76,7 +80,7 @@ public sealed class CFCompanionLevelTest : GameTest
     {
         await Server.WaitAssertion(() =>
         {
-            var pet = Server.ProtoMan.Index<CFPetPrototype>("CFPetHorse");
+            var pet = Server.ProtoMan.Index(PetHorseId);
             var feat = Server.ProtoMan.Index<CFFeatPrototype>(id);
             var build = new CFCharacterBuildData { Class = cls, ClassFeat = young, PetId = pet.ID, Level = at };
             if (cls == "Druid")
@@ -106,7 +110,7 @@ public sealed class CFCompanionLevelTest : GameTest
             var master = SpawnHere("CFCompanionLevelHero");
             var wolf = SpawnHere("CFCompanionWolf");
             var foe = SEntMan.SpawnAttachedTo("CFCompanionLevelArmoredFoe", _map.Local(1, 0));
-            var animal = Server.ProtoMan.Index<CFPetPrototype>("CFPetWolf");
+            var animal = Server.ProtoMan.Index(PetWolfId);
             var build = new CFCharacterBuildData { Class = "Ranger", ClassFeat = "CFAnimalCompanionRanger", Level = 10, PetId = animal.ID };
             CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, 6, "CFMatureAnimalCompanionRanger");
             CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, 10, "CFIncredibleCompanionRanger");

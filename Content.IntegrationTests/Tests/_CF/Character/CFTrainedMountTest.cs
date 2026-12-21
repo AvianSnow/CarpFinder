@@ -9,6 +9,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.Movement.Components;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests.CF.Character;
@@ -16,6 +17,8 @@ namespace Content.IntegrationTests.Tests.CF.Character;
 [TestFixture]
 public sealed class CFTrainedMountTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> RoughRiderId = "CFRoughRider";
+
     public override PoolSettings PoolSettings => new() { Connected = false };
 
     private static readonly Box2i Footprint = new(-1, -1, 4, 2);
@@ -46,7 +49,7 @@ public sealed class CFTrainedMountTest : GameTest
             actions.PerformAction(owner, action, new CFActivityInstantEvent());
             Assert.That(mount.Waiting);
             Assert.That(pool.Stamina, Is.EqualTo(2f));
-            features.ApplyFeat(owner, Server.ProtoMan.Index<CFFeatPrototype>("CFRoughRider"));
+            features.ApplyFeat(owner, Server.ProtoMan.Index(RoughRiderId));
             Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(owner).Ride);
             Assert.That(SEntMan.System<CFTrainedMountSystem>().CommandBonus(owner, mount), Is.EqualTo(bonus));
 
@@ -83,7 +86,7 @@ public sealed class CFTrainedMountTest : GameTest
             Assert.That(CFPetMath.IsSteed(pet, CFSize.Small, build), Is.False);
             Assert.That(buckle.TryBuckle(rider, rider, wolf), Is.False);
             build.AncestryFeat = "CFRoughRider";
-            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(rider, Server.ProtoMan.Index<CFFeatPrototype>("CFRoughRider"));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(rider, Server.ProtoMan.Index(RoughRiderId));
             Assert.That(CFPetMath.IsSteed(pet, CFSize.Small, build));
             Assert.That(buckle.TryBuckle(rider, rider, wolf));
         });

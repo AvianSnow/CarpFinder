@@ -101,7 +101,7 @@ public sealed partial class CFAfflictionSystem
             {
                 EntityManager.System<CFDyingSystem>().Kill(uid);
                 if (_mobState.IsDead(uid))
-                    Spawn("CFMobGhoulStalker", Transform(uid).Coordinates);
+                    SpawnAttachedTo("CFMobGhoulStalker", Transform(uid).Coordinates);
                 return false;
             }
 

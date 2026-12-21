@@ -11,6 +11,7 @@ using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests.CF.Combat;
@@ -20,6 +21,11 @@ namespace Content.IntegrationTests.Tests.CF.Combat;
 [TestOf(typeof(CFManeuverSystem))]
 public sealed class CFManeuverTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> TitanWrestlerId = "CFTitanWrestler";
+    private static readonly ProtoId<CFFeatPrototype> LargerThanLifeGuardianId = "CFLargerThanLifeGuardian";
+    private static readonly ProtoId<CFFeatPrototype> TangleofLimbsId = "CFTangleofLimbs";
+    private static readonly ProtoId<CFFeatPrototype> PowerfulShoveId = "CFPowerfulShove";
+
     private const int Extreme = 60;
 
     private static readonly Box2i Footprint = new(-1, -1, 8, 2);
@@ -102,7 +108,7 @@ public sealed class CFManeuverTest : GameTest
             Assert.That(Maneuvers.TryTrip(hero, foe), Is.False);
             Assert.That(Maneuvers.TryReposition(hero, foe), Is.False);
             Assert.That(pool.Stamina, Is.EqualTo(3f));
-            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFTitanWrestler");
+            var feat = Server.ProtoMan.Index(TitanWrestlerId);
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFTitanWrestler");
             Assert.That(Maneuvers.CanUse(hero, CFBasicAction.Grapple, foe));
             Assert.That(Maneuvers.CanTrip(hero, foe));
@@ -126,7 +132,7 @@ public sealed class CFManeuverTest : GameTest
             var foe = Mob("CFManeuverFoe", 1);
             var sizes = SEntMan.System<CFSizeSystem>();
             SEntMan.GetComponent<CFCombatantComponent>(hero).Size = CFSize.Tiny;
-            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFLargerThanLifeGuardian");
+            var feat = Server.ProtoMan.Index(LargerThanLifeGuardianId);
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFLargerThanLifeGuardian");
             Assert.That(sizes.CanManeuver(hero, foe), Is.False);
             var plate = SEntMan.SpawnAttachedTo("CFHalfPlate", _map.Local(0, 0));
@@ -135,7 +141,7 @@ public sealed class CFManeuverTest : GameTest
             Assert.That(sizes.Size(hero), Is.EqualTo(CFSize.Tiny));
             SEntMan.GetComponent<CFCombatantComponent>(foe).Size = CFSize.Large;
             Assert.That(sizes.CanManeuver(hero, foe), Is.False);
-            var limbs = Server.ProtoMan.Index<CFFeatPrototype>("CFTangleofLimbs");
+            var limbs = Server.ProtoMan.Index(TangleofLimbsId);
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, limbs.Grants, "feat:CFTangleofLimbs");
             Assert.That(sizes.CanManeuver(hero, foe));
         });
@@ -156,7 +162,7 @@ public sealed class CFManeuverTest : GameTest
             foe = Mob("CFManeuverFoe", 1);
             if (feat)
             {
-                var grants = Server.ProtoMan.Index<CFFeatPrototype>("CFPowerfulShove").Grants;
+                var grants = Server.ProtoMan.Index(PowerfulShoveId).Grants;
                 SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, grants, "feat:CFPowerfulShove");
             }
 

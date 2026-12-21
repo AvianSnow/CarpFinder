@@ -8,6 +8,7 @@ using Content.Shared.CF.Effects;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests.CF.Afflictions;
@@ -15,6 +16,11 @@ namespace Content.IntegrationTests.Tests.CF.Afflictions;
 [TestFixture]
 public sealed class CFDiseaseTest : GameTest
 {
+    private static readonly ProtoId<CFHeritagePrototype> CreatedFleshwarpId = "CreatedFleshwarp";
+    private static readonly ProtoId<CFAfflictionPrototype> VirulentDiseaseTestId = "CFVirulentDiseaseTest";
+    private static readonly ProtoId<CFAfflictionPrototype> PutridPlagueId = "PutridPlague";
+    private static readonly ProtoId<CFAfflictionPrototype> ViperVenomId = "ViperVenom";
+
     public override PoolSettings PoolSettings => new() { Connected = false };
 
     [TestPrototypes]
@@ -32,7 +38,7 @@ public sealed class CFDiseaseTest : GameTest
   - seconds: 60
 ";
 
-    private EntityUid Hero(CFDevMap map, string? heritage = null)
+    private EntityUid Hero(CFDevMap map, string heritage = null)
     {
         var hero = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
         SEntMan.EnsureComponent<CFCombatantComponent>(hero).PrintedFortitude = -100;
@@ -75,7 +81,7 @@ public sealed class CFDiseaseTest : GameTest
             var needs = SEntMan.GetComponent<SatiationComponent>(uid);
             Assert.That(needs.Has(SatiationSystem.Hunger));
             Assert.That(needs.Has(SatiationSystem.Thirst));
-            var heritage = Server.ProtoMan.Index<CFHeritagePrototype>("CreatedFleshwarp");
+            var heritage = Server.ProtoMan.Index(CreatedFleshwarpId);
             SEntMan.System<CFCharacterFeatureSystem>().Apply(uid, heritage.Grants, heritage.ID);
             Assert.That(needs.Has(SatiationSystem.Hunger), Is.False);
             Assert.That(needs.Has(SatiationSystem.Thirst));
@@ -135,7 +141,7 @@ public sealed class CFDiseaseTest : GameTest
     {
         await Server.WaitAssertion(() =>
         {
-            var proto = Server.ProtoMan.Index<CFAfflictionPrototype>("CFVirulentDiseaseTest");
+            var proto = Server.ProtoMan.Index(VirulentDiseaseTestId);
             var active = new CFActiveAffliction { Id = proto.ID };
             int Save(CFDegree degree) => CFAfflictionSystem.StageChange(active, proto, degree, 0);
 
@@ -222,11 +228,11 @@ public sealed class CFDiseaseTest : GameTest
     {
         await Server.WaitAssertion(() =>
         {
-            var proto = Server.ProtoMan.Index<CFAfflictionPrototype>("PutridPlague");
+            var proto = Server.ProtoMan.Index(PutridPlagueId);
             var active = new CFActiveAffliction { Id = proto.ID };
             Assert.That(CFAfflictionSystem.StageChange(active, proto, CFDegree.Success, 0), Is.EqualTo(-1));
             Assert.That(CFAfflictionSystem.StageChange(active, proto, CFDegree.CriticalSuccess, 0), Is.EqualTo(-2));
-            var poison = Server.ProtoMan.Index<CFAfflictionPrototype>("ViperVenom");
+            var poison = Server.ProtoMan.Index(ViperVenomId);
             Assert.That(CFAfflictionSystem.StageChange(active, poison, CFDegree.Success, 1), Is.EqualTo(-2));
             Assert.That(CFAfflictionSystem.StageChange(active, poison, CFDegree.CriticalSuccess, 1), Is.EqualTo(-3));
         });

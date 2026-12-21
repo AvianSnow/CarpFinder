@@ -25,6 +25,8 @@ namespace Content.IntegrationTests.Tests.CF.Character;
 [TestOf(typeof(CFSaddlebagsSystem))]
 public sealed class CFPetGearTest : GameTest
 {
+    private static readonly ProtoId<CFPetPrototype> PetHorseId = "CFPetHorse";
+
     private static readonly Box2i Footprint = new(-1, -1, 3, 1);
 
     private const string Collar = "CFPetCollarItem";
@@ -118,7 +120,7 @@ public sealed class CFPetGearTest : GameTest
             {
                 Class = "Champion", ClassFeat = "CFFaithfulSteed", PetId = "CFPetHorse", PetBarding = kind,
             };
-            var horse = Server.ProtoMan.Index<CFPetPrototype>("CFPetHorse");
+            var horse = Server.ProtoMan.Index(PetHorseId);
             SEntMan.System<CFCharacterSpawnSystem>().EnsureCompanion(owner, build, 1);
             var query = SEntMan.EntityQueryEnumerator<CFCompanionComponent>();
             var uid = EntityUid.Invalid;
@@ -167,7 +169,7 @@ public sealed class CFPetGearTest : GameTest
             Assert.That(inventory.TryEquip(master, armor, "outerClothing", silent: true), Is.False);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(master, armor));
 
-            Verb? Find(EntityUid actor, string text) => SEntMan.System<SharedVerbSystem>()
+            Verb Find(EntityUid actor, string text) => SEntMan.System<SharedVerbSystem>()
                 .GetLocalVerbs(rat, actor, typeof(EquipmentVerb)).SingleOrDefault(v => v.Text == text);
 
             Find(master, "Fit barding")!.Act!();
