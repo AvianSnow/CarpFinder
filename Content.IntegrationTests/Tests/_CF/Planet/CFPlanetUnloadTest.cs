@@ -6,6 +6,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Planet;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.Planet;
+using Content.Shared.CF.ZLevels;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -136,6 +137,41 @@ public sealed class CFPlanetUnloadTest : GameTest
         });
 
         await Pair.RunTicksSync(5);
+    }
+
+    [Test]
+    public async Task UndergroundStairOpeningsGoWithTheirRegion()
+    {
+        var planet = await MakePlanet(16, comp =>
+        {
+            comp.LoadMargin = 0;
+            comp.SiteChance = 1f;
+            comp.Sites.Add(new CFPlanetSiteChance { Site = "Crypt", Descends = true, Halls = new() { CFDescentHall.Mausoleum } });
+        });
+
+        await Server.WaitPost(() => Planets.Queue(planet, new Vector2(300.5f, 10.5f)));
+        await Built(planet);
+
+        var descent = planet.Comp.Descents.Single();
+        Assert.That(descent.Stairs, Has.Count.EqualTo(2));
+        await Server.WaitAssertion(() =>
+        {
+            for (var i = 0; i < descent.Stairs.Count; i++)
+            {
+                var dug = SEntMan.GetComponent<CFZLevelDugHolesComponent>(planet.Comp.DeepMaps[i]);
+                Assert.That(dug.Holes, Is.EquivalentTo(descent.Stairs[i].Opening));
+            }
+        });
+
+        await TakeAway(planet, descent.Region);
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var map in planet.Comp.DeepMaps)
+            {
+                if (SEntMan.TryGetComponent<CFZLevelDugHolesComponent>(map, out var dug))
+                    Assert.That(dug.Holes, Is.Empty, "Unloading the dungeon must leave the earth solid again.");
+            }
+        });
     }
 
     [Test]

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Adventure;
 using Content.Server.CF.Planet;
@@ -7,6 +8,9 @@ using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Planet;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests.CF.Planet;
@@ -19,6 +23,65 @@ public sealed class CFVoyageLayersTest : GameTest
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
 
     private CFPlanetBelowSystem Planets => SEntMan.System<CFPlanetBelowSystem>();
+
+    [Test]
+    public async Task HobgoblinHoldStairsWorkInBothDirections()
+    {
+        Task<CFPlanet?> job = default!;
+        await Server.WaitPost(() =>
+        {
+            var adventure = SProtoMan.Index(new ProtoId<CFAdventurePrototype>("HobgoblinHold"));
+            job = Planets.BuildVoyage(adventure, SProtoMan.Index(adventure.Planet!.Value), 4, 7, queue: false, paced: true);
+        });
+
+        for (var i = 0; i < 2000 && !job.IsCompleted; i++)
+            await Pair.RunTicksSync(5);
+
+        var planet = (await job)!.Value;
+        var comp = SEntMan.GetComponent<CFPlanetBelowComponent>(planet.Map);
+        var dungeon = comp.Descents.Single();
+        Assert.That(dungeon.Floors, Has.Count.EqualTo(2));
+        await WalkStair(comp.SurfaceMap!.Value, dungeon.Entry, comp.DeepMaps[0]);
+        await WalkStair(dungeon.Floors[0], dungeon.Stairs.Single(), comp.DeepMaps[1]);
+    }
+
+    private async Task WalkStair(EntityUid upper, CFDescentStair stair, EntityUid below)
+    {
+        EntityUid walker = default;
+        Vector2 centre = default;
+        var climb = new Vector2(stair.Climb.X, stair.Climb.Y);
+        var above = SEntMan.GetComponent<TransformComponent>(upper).MapUid;
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var grid = SEntMan.GetComponent<MapGridComponent>(upper);
+            centre = maps.GridTileToWorldPos(upper, grid, stair.Tile);
+            walker = SEntMan.SpawnAtPosition("MobHuman", maps.GridTileToLocal(upper, grid, stair.Arrival));
+        });
+
+        // Move only in the horizontal plane. The ramp and z-physics must change maps both ways.
+        async Task Step(float offset)
+        {
+            await Server.WaitPost(() =>
+            {
+                SEntMan.System<SharedTransformSystem>().SetWorldPosition(walker, centre + climb * offset);
+                SEntMan.System<SharedPhysicsSystem>().WakeBody(walker);
+            });
+            await Pair.RunTicksSync(5);
+        }
+
+        for (var i = 3; i >= -3; i--)
+            await Step(i * 0.15f);
+        await Step(-1);
+        Assert.That(SEntMan.GetComponent<TransformComponent>(walker).MapUid, Is.EqualTo(below),
+            $"Walking down the stair at {stair.Tile} from map {above} should reach the next floor.");
+
+        for (var i = -3; i <= 3; i++)
+            await Step(i * 0.15f);
+        await Step(1);
+        Assert.That(SEntMan.GetComponent<TransformComponent>(walker).MapUid, Is.EqualTo(above),
+            $"Walking back up the stair at {stair.Tile} should reach the original landing.");
+    }
 
     [Test]
     public async Task EveryWorldHasItsOwnLayers()

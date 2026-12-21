@@ -192,6 +192,7 @@ public sealed partial class CFPlanetBelowSystem
             if (descent.Region != region)
                 continue;
 
+            SetDescentOpenings(comp, descent, false);
             foreach (var floor in descent.Floors)
             {
                 if (listed.Add(floor))

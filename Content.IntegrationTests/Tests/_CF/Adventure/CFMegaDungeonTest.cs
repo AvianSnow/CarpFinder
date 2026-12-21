@@ -10,6 +10,7 @@ using Content.Server.CF.Planet;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Planet;
+using Content.Shared.CF.ZLevels;
 using Content.Shared.Doors.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
@@ -241,6 +242,9 @@ public sealed class CFMegaDungeonTest : GameTest
             {
                 var down = new List<CFDescentStair> { descent.Stairs[i - 1] };
                 down.AddRange(descent.Forks.Where(f => f.Floor == i).Select(f => f.Stair));
+                var dug = SEntMan.GetComponent<CFZLevelDugHolesComponent>(comp.DeepMaps[i - 1]);
+                Assert.That(dug.Holes, Is.EquivalentTo(down.SelectMany(stair => stair.Opening)),
+                    $"Only the openings over the main and side stairs to floor {i + 1} allow descent.");
                 stairs.Add(down);
             }
 

@@ -4,6 +4,7 @@ using Content.Server.CF.Adventure;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Planet;
+using Content.Shared.CF.ZLevels;
 using Content.Shared.Maps;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -335,6 +336,7 @@ public sealed partial class CFPlanetBelowSystem
         }
 
         comp.Descents.Add(record);
+        SetDescentOpenings(comp, record, true);
 
         // The way down stays open: the ground's tiles are never laid over it.
         var plan = CFPlanetDescent.Hall(entry, hall);
@@ -366,6 +368,30 @@ public sealed partial class CFPlanetBelowSystem
         var deepest = built[^1];
         record.Hoard = deepest.Hoard;
         return new CFDescentResult(entry, plan, deepest.Grid, deepest.Deepest, built.Count) { MoreHalls = moreHalls };
+    }
+
+    /// <summary>
+    /// The earth biome treats empty tiles as unloaded ground unless the map records a deliberate opening.
+    /// Each dungeon grid starts at the map origin, so the opening uses the same tiles on the map above the stair.
+    /// </summary>
+    private void SetDescentOpenings(CFPlanetBelowComponent comp, CFPlanetDescentBuilt descent, bool open)
+    {
+        for (var i = 0; i < descent.Stairs.Count; i++)
+            SetOpening(comp.DeepMaps[i], descent.Stairs[i]);
+
+        foreach (var (floor, stair) in descent.Forks)
+            SetOpening(comp.DeepMaps[floor - 1], stair);
+
+        void SetOpening(EntityUid map, CFDescentStair stair)
+        {
+            var dug = EnsureComp<CFZLevelDugHolesComponent>(map);
+            if (open)
+                dug.Holes.UnionWith(stair.Opening);
+            else
+                dug.Holes.ExceptWith(stair.Opening);
+
+            Dirty(map, dug);
+        }
     }
 
     /// <summary>
