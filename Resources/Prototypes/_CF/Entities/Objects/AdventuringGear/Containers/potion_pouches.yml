@@ -1,4 +1,4 @@
-# Padded pouches that hold potions and elixirs and nothing else. Each is Small, so it fits in a pocket beside the wallet,
+# Padded pouches for potions, elixirs and alchemical bombs. Each is Small, so it fits in a pocket beside the wallet,
 # and can also be worn on the belt. CP14's potion pouch sprite.
 # Prices are ours: Player Core's belt pouch (4 cp, 4 light items) and bandolier (1 sp, 8 items), a little more for the
 # padding that keeps glass whole.
@@ -8,7 +8,7 @@
   id: CFBasePotionPouch
   abstract: true
   name: potion pouch
-  description: A padded pouch with a loop for each vial. It holds potions and elixirs, and nothing else.
+  description: A padded pouch with a loop for each vial. It holds potions, elixirs and alchemical bombs, including versatile vials.
   components:
   - type: Sprite
     sprite: /Textures/_CP14/Clothing/Belt/potions_pouch.rsi
@@ -32,12 +32,13 @@
       collection: storageRustle
     storageInsertSound:
       collection: storageRustle
-    # Every potion and elixir has CFDrinkEffects, except the healing potion, which has the Potion tag.
+    # Healing vials are elixirs even when they have no CFDrinkEffects.
     whitelist:
       components:
-      - CFDrinkEffects
+      - CFBomb
       tags:
       - CFPotion
+      - CFElixir
   - type: Appearance
   - type: StorageContainerVisuals
     maxFillLevels: 2
@@ -50,7 +51,7 @@
   parent: CFBasePotionPouch
   id: CFPotionPouchTiny
   name: tiny potion pouch
-  description: A padded pouch with four loops for vials. It holds potions and elixirs, and nothing else.
+  description: A padded pouch with four loops for vials. It holds potions, elixirs and alchemical bombs, including versatile vials.
   components:
   - type: Storage
     grid:
@@ -64,7 +65,7 @@
   parent: CFBasePotionPouch
   id: CFPotionPouchSmall
   name: small potion pouch
-  description: A padded pouch with six loops for vials. It holds potions and elixirs, and nothing else.
+  description: A padded pouch with six loops for vials. It holds potions, elixirs and alchemical bombs, including versatile vials.
   components:
   - type: Storage
     grid:
@@ -78,7 +79,7 @@
   parent: CFBasePotionPouch
   id: CFPotionPouchMedium
   name: medium potion pouch
-  description: A padded pouch with eight loops for vials. It holds potions and elixirs, and nothing else.
+  description: A padded pouch with eight loops for vials. It holds potions, elixirs and alchemical bombs, including versatile vials.
   components:
   - type: Storage
     grid:
@@ -92,7 +93,7 @@
   parent: CFBasePotionPouch
   id: CFPotionPouchLarge
   name: large potion pouch
-  description: A padded pouch with ten loops for vials. It holds potions and elixirs, and nothing else.
+  description: A padded pouch with ten loops for vials. It holds potions, elixirs and alchemical bombs, including versatile vials.
   components:
   - type: Storage
     grid:

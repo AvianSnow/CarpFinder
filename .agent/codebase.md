@@ -350,7 +350,7 @@ Use [Pathfinder equipment categories](https://2e.aonprd.com/Equipment.aspx) unde
 |---|---|
 | `Weapons/` | Choose `Melee` or `Ranged`, then the proficiency category and the weapon's `group`. Rapier is in `Melee/Martial/sword.yml`, Crossbow in `Ranged/Simple/crossbow.yml`. A thrown melee weapon stays in its melee group. `Ammunition/` pairs arrows, bolts and rounds with their containers. |
 | `Armor/`, `Shields/` | Armor stays together by weight. Shields share a base and one file. |
-| `AdventuringGear/` | Look under `Kits`, `Containers`, `Clothing`, `PetGear`, `Fishing`, `Light`, `Locks`, `Instruments`, `Books`, `Writing`, `Signs`, `Cookware` and `Tools`. Key sets are in `Locks/Keys/`. |
+| `AdventuringGear/` | Look under `Kits`, `Containers`, `Clothing`, `PetGear`, `Fishing`, `Light`, `Locks`, `Instruments`, `Books`, `Writing`, `Signs`, `Cookware` and `Tools`. Key sets are in `Locks/Keys/`. Potion pouches in `Containers/` accept Tiny items with the `CFPotion` or `CFElixir` tag or the `CFBomb` component. Add the matching tag even to a vial that only heals. `CFPotionPouchTest` checks the storage rules against PF2e traits. |
 | `Consumables/` | `Food/Meat/` groups cuts by source. `Food/Produce/` keeps each crop and its slices together. Dishes go in `Food/Meals/`. Other groups include `Potions`, `Bombs`, `Poisons`, `Elixirs` and `Alchemical`. |
 | `MagicItems/`, `Runes/` | Spell pages, the resurrection gem and everburning torch are magic items. Rune items split into fundamental, property and etching files. Rules stay in `Items/property_runes.yml` and `Combat/runes.yml`. |
 | `Treasure/` | Coins, gems, `Art/` (figurines and paintings), `Keepsakes/` and `TradeGoods/` by material. |

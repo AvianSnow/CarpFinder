@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Shop;
+using Content.Shared.CF.Traits;
 using Content.Shared.Inventory;
+using Content.Shared.Item;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
@@ -13,8 +15,8 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.Tests.CF.Alchemy;
 
 /// <summary>
-/// Potion pouches: four sizes that hold potions and elixirs alone, fit in a pocket beside the wallet, and cost more the
-/// more they hold. The round pouch, the quiver and the bolt case keep holding their ammunition on their new sprites.
+/// The four sizes of potion pouch carry drinks and bombs and fit in a pocket beside the wallet.
+/// The round pouch, the quiver and the bolt case keep holding their ammunition on their new sprites.
 /// </summary>
 [TestFixture]
 public sealed class CFPotionPouchTest : GameTest
@@ -50,46 +52,58 @@ public sealed class CFPotionPouchTest : GameTest
     }
 
     [Test]
-    public async Task EachSizeHoldsItsCountOfPotionsAndNothingElse()
+    public async Task EachSizeHoldsItsAdvertisedCountOfMixedVials()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
         var held = new Dictionary<string, int>();
-        var refused = new List<string>();
+        var vials = new[] { "CFHealingPotionMinor", "CFElixirOfLifeMinor", "CFAlchemistsFireLesser", "CFVersatileVialHealing" };
 
-        await Server.WaitAssertion(() =>
+        await Server.WaitPost(() =>
         {
             foreach (var (id, _) in Pouches)
             {
                 var pouch = SpawnHere(id);
                 var count = 0;
-                while (count < 20 && Put(pouch, "CFHealingPotionMinor"))
+                while (count < 20 && Put(pouch, vials[count % vials.Length]))
                     count++;
                 held[id] = count;
             }
+        });
 
-            var tiny = SpawnHere("CFPotionPouchTiny");
-            foreach (var other in new[] { "CFElixirOfLifeMinor", "CFInvisibilityPotion" })
+        foreach (var (id, slots) in Pouches)
+            Assert.That(held[id], Is.EqualTo(slots), $"{id} holds {slots} mixed vials.");
+    }
+
+    [Test]
+    public async Task PouchesAcceptAllPotionsElixirsAndBombsButRejectOtherItems()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var refused = new List<string>();
+        var accepted = new List<string>();
+        await Server.WaitPost(() =>
+        {
+            // Check the rules traits independently of the storage tags, including every Quick Vial variant.
+            foreach (var proto in Server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
             {
-                if (!Put(tiny, other))
-                    refused.Add(other);
+                if (proto.Abstract || !proto.ID.StartsWith("CF") ||
+                    !proto.TryComp<ItemComponent>(out _, SEntMan.ComponentFactory) ||
+                    !proto.TryComp<CFTraitComponent>(out var traits, SEntMan.ComponentFactory))
+                    continue;
+
+                if ((traits.HasTrait("Potion") || traits.HasTrait("Elixir") || traits.HasTrait("Bomb")) &&
+                    !Put(SpawnHere("CFPotionPouchTiny"), proto.ID))
+                    refused.Add(proto.ID);
             }
 
-            foreach (var other in new[] { "CFAlchemistsFireLesser", "CFLeshyFruit", "CFCopperCoin1", "CFArrow" })
+            foreach (var other in new[] { "CFLeshyFruit", "CFGiantCentipedeVenom", "CFCopperCoin1", "CFArrow" })
             {
                 if (Put(SpawnHere("CFPotionPouchLarge"), other))
-                    refused.Add("took " + other);
+                    accepted.Add(other);
             }
         });
 
-        Assert.Multiple(() =>
-        {
-            foreach (var (id, slots) in Pouches)
-            {
-                Assert.That(held[id], Is.EqualTo(slots), $"{id} holds {slots} healing potions.");
-            }
-
-            Assert.That(refused, Is.Empty, "Elixirs and other potions go in; a bomb, fruit, a coin and an arrow do not.");
-        });
+        Assert.That(refused, Is.Empty, "Pouches should accept every potion, elixir and bomb.");
+        Assert.That(accepted, Is.Empty, "Food, weapon coatings, coins and ammunition stay out.");
     }
 
     [Test]

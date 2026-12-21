@@ -18,6 +18,7 @@
   - type: Tag
     tags:
     - CFAlchemical
+    - CFElixir
     - CFConsumable
     - CFHealing
   - type: CFTrait
@@ -62,7 +63,7 @@
   description: This elixir can end one poison immediately or one disease after ten minutes. Further doses have no effect for an hour.
   components:
   - type: Tag
-    tags: [ CFAlchemical, CFConsumable, CFHealing ]
+    tags: [ CFAlchemical, CFElixir, CFConsumable, CFHealing ]
   - type: CFTrait
     traits: [ Alchemical, Consumable, Elixir, Healing ]
   - type: CFItem
@@ -93,6 +94,7 @@
   - type: Tag
     tags:
     - CFAlchemical
+    - CFElixir
     - CFConsumable
   - type: CFTrait
     traits:
@@ -131,6 +133,7 @@
   - type: Tag
     tags:
     - CFAlchemical
+    - CFElixir
     - CFConsumable
     - CFHealing
   - type: CFTrait
@@ -172,6 +175,7 @@
   - type: Tag
     tags:
     - CFAlchemical
+    - CFElixir
     - CFConsumable
   - type: CFTrait
     traits:

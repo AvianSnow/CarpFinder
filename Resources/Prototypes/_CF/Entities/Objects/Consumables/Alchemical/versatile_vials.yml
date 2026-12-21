@@ -158,6 +158,7 @@
     tags:
     - CFAlchemical
     - CFConsumable
+    - CFElixir
     - CFHealing
   - type: CFTrait
     traits:

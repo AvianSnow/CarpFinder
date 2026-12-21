@@ -13,6 +13,9 @@
   id: CFMagical # PF2e Magical — imbued with magical energies.
 
 - type: Tag
+  id: CFElixir # Alchemical drinks, including healing versatile vials.
+
+- type: Tag
   id: CFPotion # PF2e Potion — consumable magical liquid, activated by drinking.
 
 - type: Tag
