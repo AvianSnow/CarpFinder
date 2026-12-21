@@ -913,6 +913,10 @@ public sealed partial class CFConditionSystem : EntitySystem
         switch (kind)
         {
             case CFConditionKind.Slowed:
+                cond.TimedSlowed = 0;
+                if (cond.AfflictionSlowed > 0)
+                    cond.Values[kind] = cond.AfflictionSlowed;
+                goto case CFConditionKind.Quickened;
             case CFConditionKind.Quickened:
                 RefreshMaxActions(uid);
                 break;
@@ -1637,6 +1641,8 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (kind == CFConditionKind.Fascinated)
             EnsureComp<CFFascinatedComponent>(target);
 
+        if (kind == CFConditionKind.Slowed)
+            cond.TimedSlowed = Math.Max(Math.Max(1, value), cond.TimedSlowed);
         cond.Values[kind] = Math.Max(Math.Max(1, value), cond.Values.GetValueOrDefault(kind));
         var until = _timing.CurTime + TimeSpan.FromSeconds(Math.Max(1f, seconds));
         if (!cond.ValueUntil.TryGetValue(kind, out var old) || until > old)

@@ -23,7 +23,7 @@
   id: Virulent
   name: Virulent
   category: Affliction
-  summary: "The stage of this affliction goes up by 2 on a critical failure."
+  summary: "Two consecutive successful saves or one critical success reduce the stage by 1."
 
 - type: cfTrait
   id: Contact

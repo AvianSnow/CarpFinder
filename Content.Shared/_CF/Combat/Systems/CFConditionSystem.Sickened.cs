@@ -64,9 +64,43 @@ public sealed partial class CFConditionSystem
         RefreshSickness(target, cond);
     }
 
+    /// <summary>Check immunity and reactions on entry, once per attempt to inflict persistent sickness.</summary>
+    public int AfflictionSickness(EntityUid uid, int value)
+    {
+        return IsImmune(uid, CFConditionKind.Sickened) ? 0 : _reactions.AnswerSickened(uid, value);
+    }
+
+    /// <summary>Keep independent ordinary effects when the affliction improves or ends.</summary>
+    public void SetAfflictionSymptoms(EntityUid uid, int sickened, int slowed)
+    {
+        if (sickened == 0 && slowed == 0 && !HasComp<CFConditionComponent>(uid))
+            return;
+
+        var cond = Ensure(uid);
+        if (cond.AfflictionSickened != sickened)
+        {
+            cond.AfflictionSickened = sickened;
+            RefreshSickness(uid, cond);
+        }
+
+        if (slowed > 0 && IsImmune(uid, CFConditionKind.Slowed))
+            slowed = 0;
+        if (cond.AfflictionSlowed == slowed)
+            return;
+
+        cond.AfflictionSlowed = slowed;
+        var value = Math.Max(slowed, cond.TimedSlowed);
+        if (value > 0)
+            cond.Values[CFConditionKind.Slowed] = value;
+        else
+            cond.Values.Remove(CFConditionKind.Slowed);
+        RefreshMaxActions(uid);
+        Dirty(uid, cond);
+    }
+
     private void RefreshSickness(EntityUid uid, CFConditionComponent cond)
     {
-        var worst = cond.Dander ? 1 : 0;
+        var worst = Math.Max(cond.AfflictionSickened, cond.Dander ? 1 : 0);
         if (cond.Sicknesses != null)
         {
             foreach (var sickness in cond.Sicknesses)

@@ -31,9 +31,17 @@ public sealed partial class CFActiveAffliction
     [DataField]
     public TimeSpan NextExposure;
 
+    /// <summary>One successful recovery save toward the pair needed for a virulent affliction.</summary>
+    [DataField]
+    public bool RecoveryStarted;
+
     /// <summary>Treat Poison or Treat Disease: a circumstance bonus, or penalty, to the next save. Then it is gone.</summary>
     [DataField]
     public int TreatBonus;
+
+    /// <summary>The worst persistent sickness reached during this infection.</summary>
+    [DataField]
+    public int SickenedUntilCured;
 
     /// <summary>When the affliction's maximum duration runs out. Zero is never.</summary>
     [DataField]

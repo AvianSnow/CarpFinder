@@ -51,36 +51,26 @@
 # Putrid Plague (disease), from the giant rat. Saving Throw DC 14 Fortitude. Stage 1 carrier with no ill effect
 # (1d4 hours, here 2 and a half), stage 2 sickened 1 (1 day), stage 3 sickened 1 and slowed 1 (1 day).
 # Left out: stage 4 (unconscious for a day) and stage 5 (dead), so the track stops at stage 3.
-# A day on the world clock is 21600 real seconds, which is what the conditions last.
+# Sickness persists through recovery to the carrier stage. Slowed lasts only at stage 3.
 - type: cfAffliction
   id: PutridPlague
   dc: 14
   traits: [ Disease ]
-  exposureCooldownSeconds: 60
   stages:
   - worldMinutes: 150
   - worldMinutes: 1440
+    sickenedUntilCured: 1
     effects:
     - !type:CFPopupEffect
       text: cf-affliction-putrid-plague-2
       userOnly: true
-    - !type:CFApplyConditionEffect
-      condition: Sickened
-      value: 1
-      durationSeconds: 21600
   - worldMinutes: 1440
+    sickenedUntilCured: 1
+    slowed: 1
     effects:
     - !type:CFPopupEffect
       text: cf-affliction-putrid-plague-3
       userOnly: true
-    - !type:CFApplyConditionEffect
-      condition: Sickened
-      value: 1
-      durationSeconds: 21600
-    - !type:CFApplyConditionEffect
-      condition: Slowed
-      value: 1
-      durationSeconds: 21600
 
 # Viper Venom (poison). Saving Throw DC 16 Fortitude; Maximum Duration 4 rounds; Stage 1 1d8 poison damage (1 round).
 - type: cfAffliction

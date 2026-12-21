@@ -63,6 +63,14 @@ public sealed partial class CFAfflictionStage
     [DataField]
     public float Seconds;
 
+    /// <summary>Persists even on a milder stage, until this affliction ends.</summary>
+    [DataField]
+    public int SickenedUntilCured;
+
+    /// <summary>Lasts only for this stage. Independent of other sources of slowed.</summary>
+    [DataField]
+    public int Slowed;
+
     /// <summary>Run when the creature enters the stage. Durations on these are real seconds.</summary>
     [DataField]
     public List<CFEffect> Effects = new();

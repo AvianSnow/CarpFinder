@@ -159,6 +159,9 @@ public sealed partial class CFConditionComponent : Component
 
     public List<CFSickness>? Sicknesses;
     public bool Dander;
+    public int AfflictionSickened;
+    public int AfflictionSlowed;
+    public int TimedSlowed;
     public EntityUid? RetchAction;
     public EntityUid? BrushAction;
 

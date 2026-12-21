@@ -1,3 +1,4 @@
+using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Classes;
 using System.Linq;
 using Robust.Shared.Containers;
@@ -321,6 +322,18 @@ public sealed partial class CFGrantRage : CFGrant
         options.RageKeenSenses |= KeenSenses;
         options.RageBulk = Math.Max(options.RageBulk, Bulk);
         entities.Dirty(args.Mob, options);
+    }
+}
+
+/// <summary>Immunity to one named affliction, leaving other diseases and poisons alone.</summary>
+public sealed partial class CFGrantAfflictionImmunity : CFGrant
+{
+    [DataField(required: true)]
+    public ProtoId<CFAfflictionPrototype> Affliction;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        entities.EnsureComponent<CFConditionImmunityComponent>(args.Mob).Afflictions.Add(Affliction);
     }
 }
 

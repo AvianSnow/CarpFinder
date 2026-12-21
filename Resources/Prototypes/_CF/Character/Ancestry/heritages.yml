@@ -842,6 +842,8 @@
   description: cf-heritage-sewer-rat-desc
   ancestries: [Ratfolk]
   grants:
+    - !type:CFGrantAfflictionImmunity
+      affliction: PutridPlague
     - !type:CFGrantSaveUpgrade
       trait: Disease
     - !type:CFGrantSaveUpgrade

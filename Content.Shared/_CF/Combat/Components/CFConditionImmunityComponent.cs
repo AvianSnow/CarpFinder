@@ -1,3 +1,4 @@
+using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Traits;
 using Robust.Shared.Prototypes;
 
@@ -14,6 +15,9 @@ public sealed partial class CFConditionImmunityComponent : Component
 {
     [DataField]
     public HashSet<CFConditionKind> Conditions = new();
+
+    [DataField]
+    public HashSet<ProtoId<CFAfflictionPrototype>> Afflictions = new();
 
     /// <summary>
     /// Effects with any of these traits do nothing to the creature: Mental, Poison, Disease, Death, Sleep, Visual

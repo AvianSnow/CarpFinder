@@ -94,13 +94,14 @@ public sealed partial class CFAfflictionSystem : EntitySystem
             return;
 
         // Immune to poison, or to disease: it never takes hold.
-        if (_conditions.IsImmuneToTraits(uid, proto.Traits))
+        if (_conditions.IsImmuneToTraits(uid, proto.Traits)
+            || CompOrNull<CFConditionImmunityComponent>(uid)?.Afflictions.Contains(id) == true)
             return;
 
         var comp = EnsureComp<CFAfflictionsComponent>(uid);
         var active = Find(comp, id);
         var now = _timing.CurTime;
-        if (active != null && now < active.NextExposure)
+        if (active != null && (now < active.NextExposure || proto.Traits.Contains("Disease") || proto.Traits.Contains("Curse")))
             return;
 
         var degree = _conditions.RollDefense(uid, proto.Defense, proto.Dc, out _, proto.Traits);
@@ -126,6 +127,7 @@ public sealed partial class CFAfflictionSystem : EntitySystem
             return;
         }
 
+        active.RecoveryStarted = false;
         if (active.Stage == 0)
         {
             active.PendingStage = Math.Min(active.PendingStage + raise, proto.Stages.Count);
@@ -152,14 +154,8 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         // A bonus to the save is the same as a lower DC. Treatment is used up by the save it helps.
         var treated = active.TreatBonus;
         active.TreatBonus = 0;
-        var change = _conditions.RollDefense(uid, proto.Defense, proto.Dc - treated, out _, proto.Traits) switch
-        {
-            CFDegree.CriticalSuccess => -2 - strong,
-            CFDegree.Success => -1 - strong,
-            CFDegree.CriticalFailure when proto.FailureRaisesStage => 2,
-            CFDegree.Failure when proto.FailureRaisesStage => 1,
-            _ => 0,
-        };
+        var degree = _conditions.RollDefense(uid, proto.Defense, proto.Dc - treated, out _, proto.Traits);
+        var change = StageChange(active, proto, degree, strong);
 
         var stage = active.Stage + change;
         if (stage <= 0)
@@ -171,12 +167,33 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         return EnterStage(uid, proto, active, stage);
     }
 
+    /// <summary>Two ordinary saves form a pair. A critical success consumes a partial pair too.</summary>
+    public static int StageChange(CFActiveAffliction active, CFAfflictionPrototype proto, CFDegree degree, int extraRecovery)
+    {
+        var virulent = proto.Traits.Contains("Virulent");
+        active.RecoveryStarted = virulent && degree == CFDegree.Success && !active.RecoveryStarted;
+        return degree switch
+        {
+            CFDegree.CriticalSuccess => (virulent ? -1 : -2) - extraRecovery,
+            CFDegree.Success when !active.RecoveryStarted => -1 - extraRecovery,
+            CFDegree.CriticalFailure when proto.FailureRaisesStage => 2,
+            CFDegree.Failure when proto.FailureRaisesStage => 1,
+            _ => 0,
+        };
+    }
+
     private bool EnterStage(EntityUid uid, CFAfflictionPrototype proto, CFActiveAffliction active, int stage)
     {
         stage = Math.Clamp(stage, 1, proto.Stages.Count);
         active.Stage = stage;
 
         var data = proto.Stages[stage - 1];
+        if (data.SickenedUntilCured > active.SickenedUntilCured)
+        {
+            var sickness = _conditions.AfflictionSickness(uid, data.SickenedUntilCured);
+            active.SickenedUntilCured = Math.Max(active.SickenedUntilCured, sickness);
+        }
+
         active.NextTick = _timing.CurTime + (data.Seconds > 0f ? TimeSpan.FromSeconds(data.Seconds) : WorldTime(data.WorldMinutes));
         _effects.Run(data.Effects, new CFEffectArgs { User = uid, Source = uid, Target = uid, Position = Transform(uid).Coordinates, Dc = proto.Dc, Traits = proto.Traits });
 
@@ -255,10 +272,16 @@ public sealed partial class CFAfflictionSystem : EntitySystem
     {
         var poison = 0;
         var disease = 0;
+        var sickened = 0;
+        var slowed = 0;
         foreach (var active in comp.Active)
         {
             if (!_prototypes.Resolve(active.Id, out var proto))
                 continue;
+
+            sickened = Math.Max(sickened, active.SickenedUntilCured);
+            if (active.Stage > 0 && active.Stage <= proto.Stages.Count)
+                slowed = Math.Max(slowed, proto.Stages[active.Stage - 1].Slowed);
 
             // An onset counts as stage 1 for the marker: the creature knows it has been bitten.
             var stage = Math.Max(1, active.Stage);
@@ -273,6 +296,7 @@ public sealed partial class CFAfflictionSystem : EntitySystem
             }
         }
 
+        _conditions.SetAfflictionSymptoms(uid, sickened, slowed);
         _conditions.SetMarker(uid, CFConditionKind.Poisoned, poison);
         _conditions.SetMarker(uid, CFConditionKind.Diseased, disease);
     }

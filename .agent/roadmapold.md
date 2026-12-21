@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Virulent recovery and lasting plague symptoms, 21 December 2026
+
+Two consecutive ordinary successes or a critical success reduce a virulent affliction by one stage. Another exposure to a disease cannot increase its stage. Sewer Rat grants immunity to Putrid Plague alone. Plague sickness lasts until recovery and slowing follows the current stage, with independent effects preserved. The existing three-stage cap stays in place. Both builds and 45 integration tests passed. The player stayed in Sky Castle for 184 seconds with no logged errors.
+
 ## Inventors can protect construct companions, 21 December 2026
 
 No! No! I Created You! lets an Inventor use their reaction and a Crafting check against an incoming confusion or control effect once per minute. A successful counteract prevents the condition and spell bookkeeping. Both this feat and Advanced Construct Companion require the construct innovation in the builder. Both builds passed. The wider suite passed 114 tests, then 116 including the prerequisites. Both Sky Castle rounds ran for 184 seconds with no logged errors.
