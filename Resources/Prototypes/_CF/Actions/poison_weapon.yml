@@ -1,0 +1,13 @@
+- type: entity
+  parent: CFActivityInstant
+  id: CFActPoisonWeapon
+  name: Poison Weapon
+  description: Use a daily dose or draw an injury poison to coat the weapon you hold.
+  components:
+  - type: CFPoisonWeaponAction
+  - type: CFTrait
+    traits: [ Manipulate, Rogue ]
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-poison-simple, actions: 1 }
+    - { value: 2, name: cf-poison-draw, actions: 1 }

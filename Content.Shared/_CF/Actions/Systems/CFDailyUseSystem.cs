@@ -36,6 +36,9 @@ public sealed partial class CFDailyUseSystem : EntitySystem
 
         foreach (var action in _actions.GetActions(mob))
         {
+            if (TryComp(action, out Content.Shared.CF.Afflictions.CFPoisonWeaponActionComponent? poisons))
+                EntityManager.System<Content.Shared.CF.Afflictions.CFInjuryPoisonSystem>().Replenish(action.Owner, poisons);
+
             if (!TryComp(action, out CFDailyUsesComponent? daily) || daily.Used == 0)
                 continue;
 

@@ -22,6 +22,7 @@ public sealed partial class CFInjuryPoisonComponent : Component
 public sealed partial class CFWeaponCoatingComponent : Component
 {
     public ProtoId<CFAfflictionPrototype> Affliction;
+    public EntityUid? SimpleSource;
 }
 
 public sealed partial class CFInjuryPoisonSystem : EntitySystem
@@ -62,6 +63,12 @@ public sealed partial class CFInjuryPoisonSystem : EntitySystem
 
     public bool Apply(EntityUid user, Entity<CFInjuryPoisonComponent> dose, EntityUid weapon)
     {
+        var swift = EntityManager.System<Content.Shared.CF.Character.CFCharacterFeatureSystem>().HasFeat(user, "CFPoisonWeapon");
+        return Coat(user, dose, weapon, swift ? 1 : 2);
+    }
+
+    private bool Coat(EntityUid user, Entity<CFInjuryPoisonComponent> dose, EntityUid weapon, int cost)
+    {
         if (!_net.IsServer || TerminatingOrDeleted(dose.Owner) || EntityManager.IsQueuedForDeletion(dose.Owner)
             || !_hands.IsHolding(user, dose.Owner) || !_hands.IsHolding(user, weapon) || !ValidWeapon(weapon))
             return false;
@@ -72,7 +79,7 @@ public sealed partial class CFInjuryPoisonSystem : EntitySystem
             return false;
         }
 
-        if (!_actions.TrySpendActions(user, 2))
+        if (cost > 0 && !_actions.TrySpendActions(user, cost))
             return false;
 
         EnsureComp<CFWeaponCoatingComponent>(weapon).Affliction = dose.Comp.Affliction;
@@ -94,11 +101,15 @@ public sealed partial class CFInjuryPoisonSystem : EntitySystem
             return;
 
         var poison = ent.Comp.Affliction;
+        var simple = ent.Comp.SimpleSource != null;
         RemComp<CFWeaponCoatingComponent>(ent.Owner);
         if (!args.Degree.IsSuccess() || args.Damage <= 0 || args.DamageType is not ("Piercing" or "Slashing")
             || !HasComp<CFCombatantComponent>(args.Target))
             return;
 
-        _afflictions.Expose(args.Target, poison);
+        if (simple)
+            EntityManager.System<Content.Shared.CF.Effects.CFEffectSystem>().DealDamage(args.User, args.Target, _random.Next(1, 5), "Poison", false);
+        else
+            _afflictions.Expose(args.Target, poison);
     }
 }

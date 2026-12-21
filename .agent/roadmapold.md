@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Poison Weapon for Rogues, 21 December 2026
+
+The action wheel can draw a carried dose or use one of the Rogue's simple daily doses. Preparation clears leftover simple coatings even from dropped weapons. The full build, 51 regression tests and 184 seconds in a local Sky Castle round passed with no logged errors.
+
 ## Injury poisons on weapons, 21 December 2026
 
 Giant Centipede Venom and its formula are available at the gear shop. A coating stays with the weapon on a miss, is wasted on a critical miss, and uses the actual Strike damage type and damage dealt. The full build, 48 regression tests and 184 seconds of local Sky Castle gameplay passed without logged errors.

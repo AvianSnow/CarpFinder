@@ -10,4 +10,6 @@
     - "Manipulate"
     - "Rogue"
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantAction
+      action: CFActPoisonWeapon
