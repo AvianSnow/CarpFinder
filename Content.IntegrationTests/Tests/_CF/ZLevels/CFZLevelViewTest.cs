@@ -6,6 +6,10 @@ using Robust.Client.ComponentTrees;
 using Robust.Client.GameObjects;
 using Content.Server.CF.ZLevels.Core;
 using Content.Shared.GameTicking;
+using Content.Shared.CF;
+using Content.Shared.CF.Lighting;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.Maps;
 using Content.Shared.Station.Components;
@@ -54,6 +58,56 @@ public sealed class CFZLevelViewTest : GameTest
     {
         var network = Levels.CreateMapNetwork();
         Assert.That(Levels.TryAddMapsIntoNetwork(network, new Dictionary<EntityUid, int> { { low, 0 }, { high, 1 } }));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task LightNeedsAnOpeningOnEveryFloor(bool fromAbove)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            Server.CfgMan.SetCVar(CFCVars.LightRules, true);
+            var low = Level();
+            var middle = Level();
+            var high = Level();
+            var network = Levels.CreateMapNetwork();
+            Assert.That(Levels.TryAddMapsIntoNetwork(network,
+                new Dictionary<EntityUid, int> { { low.Map, 0 }, { middle.Map, 1 }, { high.Map, 2 } }));
+            foreach (var map in new[] { low.Map, middle.Map, high.Map })
+                Maps.SetAmbientLight(SEntMan.GetComponent<MapComponent>(map).MapId, Color.Black);
+
+            var light = SEntMan.System<CFLightSystem>();
+            var source = fromAbove ? high : low;
+            var destination = fromAbove ? low : high;
+            var origin = new Vector2i(1, 1);
+            var lamp = SEntMan.SpawnAttachedTo(null, Maps.GridTileToLocal(source.Grid, source.Grid.Comp, origin));
+            var lights = SEntMan.System<Robust.Server.GameObjects.PointLightSystem>();
+            var point = lights.EnsureLight(lamp);
+            lights.SetRadius(lamp, 6f, point);
+            lights.SetEnergy(lamp, 2f, point);
+            lights.SetEnabled(lamp, true, point);
+            var target = new MapCoordinates(1.5f, 1.5f, SEntMan.GetComponent<MapComponent>(destination.Map).MapId);
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Darkness));
+            Maps.SetTile(high.Grid.Owner, high.Grid.Comp, origin, Tile.Empty);
+            light.Forget();
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Darkness));
+            Maps.SetTile(middle.Grid.Owner, middle.Grid.Comp, origin, Tile.Empty);
+            light.Forget();
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Dim));
+
+            var roofs = SEntMan.System<SharedRoofSystem>();
+            var roof = SEntMan.EnsureComponent<RoofComponent>(low.Grid);
+            roofs.SetRoof((low.Grid, low.Grid.Comp, roof), origin, true);
+            light.Forget();
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Darkness), "A roof closes the opening from either side.");
+            roofs.SetRoof((low.Grid, low.Grid.Comp, roof), origin, false);
+            light.Forget();
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Dim));
+
+            lights.SetRadius(lamp, 3f, point);
+            light.Forget();
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Darkness));
+        });
     }
 
     /// <summary>Whether the player's session has an eye on that map.</summary>

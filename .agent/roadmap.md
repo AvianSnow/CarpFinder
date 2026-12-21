@@ -22,7 +22,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
 - [ ] **More water rules.** Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Light and senses left:** Light does not pass between z-levels. GOAP still finds creatures in the dark (the `Light` influence layer is not built).
+- [ ] **Light and senses left:** GOAP still finds creatures in the dark (the `Light` influence layer is not built).
 - [ ] **Cover left:** objects get no cover, tables count as walls, GOAP never seeks cover, the HUD does not show it. Options waiting: Phalanx Formation, River Carving Mountains, Take Cover in forest (Woodland Elf, Woodstalker Lizardfolk), the Take Cover half of the Gunslinger's reloads.
 - [ ] **Line of effect.** A spell without an area fill still passes through walls: the `CFTargeting` flag exists and no spell turns it on.
 - [ ] **Difficult terrain left:** nothing on the maps is tight or stony (Tunnel Rat, Rock Runner), GOAP paths do not avoid it, Balance is not an action (Jungle Strider, Rock Runner).
@@ -61,7 +61,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] Heritages the game lacks, named by feats: kijimuna gnome, bakuwa and makari lizardfolk, dokkaebi goblin, skyborn tengu, windweb tripkee, leaf leshy. Import them or remove the feats.
 - [ ] A changing sprite: Celestial Envoy, Empty Sky and Earthly Wilds Kitsune. Empty Sky Kitsune also waits for Kitsune Spell Familiarity.
 - [ ] Ancestry actions still to do: Shame the Sin, Ratfolk Roll, Boulder Roll, Scamper, One-Toed Hop, Extinguish Light, Grasping Reach, Long-Nosed Form, Project Persona, Swamp Stealth, Razzle-Dazzle, Quick Stow.
-- [ ] Ancestry reactions waiting on something: Bounce Boost (an ally's jump), Eat Fortune (undoing fortune and misfortune), Goblin Scuttle and Step Lively (a Step as a response), Rekindled Light (the Star Orb), Shadow Blending (darkness).
+- [ ] Ancestry reactions waiting on something: Bounce Boost (an ally's jump), Eat Fortune (undoing fortune and misfortune), Goblin Scuttle and Step Lively (a Step as a response), Rekindled Light (the Star Orb).
 - [ ] Smaller parts: Skilled Human's expert at level 5 (a grant that waits for a level), Hillock Halfling's Treat Wounds snack, Frilled Lizardfolk's fright after a Stride, Dark Fields Kitsune's reaction, Jinxed Tengu, Fey-Touched Gnome's 10 minute swap, the gnome spells' tradition, Gourd Leshy, Snaptongue Tripkee, Draxie, Melixie, Shapewrought Fleshwarp, Shed Tail's Stride, Strix Vengeance's striking dice, Vomit Stomach's new save, Crunch and Vicious Incisors' traits, Stone Face, Unburdened Iron, Illusion Sense, Parthenogenic Hatchling, Explosive Savant, the sprites' spark attack, Multilingual beyond the first.
 - [ ] Mothfolk: Light-Sipper, Antennae Sense showing what it found, Chitinous Nibbler eating cloth, paper and wood, and the +2 against ingested poisons.
 - [ ] Languages from a heritage or a background.

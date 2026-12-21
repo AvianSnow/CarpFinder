@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Light through z-level openings, 21 December 2026
+
+Combat and detection use the full distance to a lamp up to five levels above or below. Each intervening floor needs a visible opening and roofs and opaque walls stop the ray. Client rendering is unchanged. The first run exposed a duplicate shutdown handler and the next standalone client rejected stack allocation. The final implementation drops unused lamp samples on refresh and reuses an ordinary array. The full build and all 72 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Shroud of Night and Defy the Darkness, 21 December 2026
 
 A failed save against Shroud of Night dims bright light for that observer for a minute. It conceals creatures even against ordinary darkvision. Defy the Darkness grants greater darkvision and prevents using actions with the darkness trait. The hex retains the existing enemy targeting and duration. The full build and all 78 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
