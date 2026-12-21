@@ -47,9 +47,21 @@
 
 # What most treasure crates hold: mostly potions, then bombs, gear and gems.
 - type: entityTable
+  id: CFSpellPages
+  table: !type:GroupSelector
+    children:
+    - id: CFSpellPageHeal
+    - id: CFSpellPageFear
+    - id: CFSpellPageResistEnergy
+    - id: CFSpellPageFireball
+
+- type: entityTable
   id: CFLootCommon
   table: !type:GroupSelector
     children:
+    - !type:NestedSelector
+      tableId: CFSpellPages
+      weight: 0.5
     - !type:NestedSelector
       tableId: CFLootPotions
       weight: 5

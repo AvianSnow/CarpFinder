@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Decipher Writing on weathered spell pages, 21 December 2026
+
+Four types of pages use the existing paper sprite and enter the adventure loot pool. Reading requires the language, a free moment and training in a relevant skill. Only that reader learns the text. Failure makes a later attempt harder, and critical failure gives a misleading reading. The full build and all 66 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Bon Mot and Dirty Trick, 21 December 2026
 
 The same feat actions work for every class. A retort removes a foe’s quip, and a successful Bon Mot clears a failed one. Dirty Trick counts toward the attack penalty and can be undone with a free hand without clearing other clumsy effects. Only the matching Swashbuckler style gains panache. The full build and all 129 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

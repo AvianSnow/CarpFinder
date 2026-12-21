@@ -1,0 +1,59 @@
+# Damaged study material for Decipher Writing. The matching spell picker entries live in Character/Spell/<rank>/.
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CFSpellPage
+  name: weathered spell page
+  description: Faded notes in Common. Use the page in hand to decipher the writing with a trained magical skill.
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: Objects/Misc/bureaucracy.rsi
+    state: paper_words
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItemPrice
+    copper: 25
+  - type: CFItem
+    level: 1
+
+- type: entity
+  parent: CFSpellPage
+  id: CFSpellPageFear
+  components:
+  - type: CFSpellWriting
+    spell: Fear
+    misreading: cf-page-misread-fear
+
+- type: entity
+  parent: CFSpellPage
+  id: CFSpellPageResistEnergy
+  components:
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 75
+  - type: CFSpellWriting
+    spell: ResistEnergy
+    misreading: cf-page-misread-resist
+
+- type: entity
+  parent: CFSpellPage
+  id: CFSpellPageHeal
+  components:
+  - type: CFSpellWriting
+    spell: Heal
+    misreading: cf-page-misread-heal
+
+- type: entity
+  parent: CFSpellPage
+  id: CFSpellPageFireball
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 150
+  - type: CFSpellWriting
+    spell: Fireball
+    misreading: cf-page-misread-fireball
