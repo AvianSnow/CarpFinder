@@ -1,5 +1,8 @@
 using Content.IntegrationTests.Tests.CF.Character;
 using Content.Shared.CF.Classes;
+using Content.Shared.CF.Companions;
+using Content.Shared.Verbs;
+using Content.Server.CF.Companions;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
@@ -120,6 +123,57 @@ public sealed class CFTacticTest : GameTest
             Assert.That(furthestIn, Is.False);
             Assert.That(enemyIn, Is.False);
         });
+    }
+
+    [Test]
+    public async Task TheCompanionCarriesTheBannerAndBattleTrainingIncreasesItsRadius()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default, horse = default, ally = default;
+        var fear = new HashSet<ProtoId<CFTraitPrototype>> { "Fear" };
+        Verb? Find(string text) => SEntMan.System<SharedVerbSystem>()
+            .GetLocalVerbs(horse, hero, typeof(EquipmentVerb)).SingleOrDefault(v => v.Text == text);
+        int Bonus() => SEntMan.System<CFBonusSystem>().Total(ally, CFBonusStat.Will, traits: fear);
+
+        await Server.WaitAssertion(() =>
+        {
+            hero = Commander();
+            horse = Spawn("CFCompanionHorse", 1);
+            SEntMan.System<CFCompanionSystem>().Bind(hero, horse);
+            SEntMan.GetComponent<CFCompanionComponent>(horse).PetId = "CFPetHorse";
+            ally = Spawn(x: 7);
+            Assert.That(Hands.TryPickupAnyHand(hero, Spawn("CFCommanderBanner")));
+            Assert.That(Find("Attach banner"), Is.Null);
+            Features.ApplyFeat(hero, Server.ProtoMan.Index<CFFeatPrototype>("CFCommandersCompanion"));
+            Find("Attach banner")!.Act!();
+            Assert.That(Tactics.BannerBearer(hero), Is.EqualTo(horse));
+            Assert.That(Tactics.HasBanner(hero));
+        });
+
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Bonus(), Is.EqualTo(1));
+            Assert.That(Tactics.Squad(hero), Does.Contain(ally));
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(ally, _map.Local(8, 0));
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Bonus(), Is.Zero);
+            Features.ApplyFeat(hero, Server.ProtoMan.Index<CFFeatPrototype>("CFBattleTestedCompanion"));
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Bonus(), Is.EqualTo(1));
+            Assert.That(SEntMan.GetComponent<CFAuraComponent>(hero).CarriedBannerFeet, Is.EqualTo(40));
+            Assert.That(Tactics.Squad(hero), Does.Contain(ally));
+            Find("Remove banner")!.Act!();
+            Assert.That(Tactics.HasBanner(hero), Is.False);
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitAssertion(() => Assert.That(Bonus(), Is.Zero));
     }
 
     [Test]

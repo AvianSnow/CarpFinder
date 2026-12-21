@@ -220,7 +220,8 @@ public static class CFPetMath
             var id = CFLevelUp.Pick(build, CFLevelSlot.ClassFeat, level);
             if (id == "CFMatureAnimalCompanionDruid" && build.Class?.Id == "Druid"
                 || level >= 6 && id == "CFMatureAnimalCompanionRanger" && build.Class?.Id == "Ranger"
-                || level >= 6 && pet.Mount && id == "CFLoyalWarhorse" && build.Class?.Id == "Champion")
+                || level >= 6 && pet.Mount && id == "CFLoyalWarhorse" && build.Class?.Id == "Champion"
+                || level >= 6 && id == "CFBattleTestedCompanion" && build.Class?.Id == "Commander")
                 return true;
         }
 

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Commander's banner and Battle-Tested Companion, 21 December 2026
+
+Holding a banner and right-clicking a companion lets the Commander attach it. Squad range and the fear aura follow the bearer, and the client draws the aura there. Battle-Tested Companion matures the animal and adds 10 feet to its banner range. Barding and banner controls share one menu handler. The full Tools build, 62 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Mature animal companions and Loyal Warhorse, 21 December 2026
 
 Ranger and Druid companions now grow with Mature Animal Companion. Loyal Warhorse matures the Champion’s steed and prevents even a confused or controlled steed from attacking its owner. Spawn and level changes use the same AC, attacks, growth, saves, skills and Perception as the pet sheet. Growth preserves wounds and updates the Dexterity cap for worn barding. The full Tools build, 85 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

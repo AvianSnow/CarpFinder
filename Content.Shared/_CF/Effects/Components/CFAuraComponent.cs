@@ -124,6 +124,13 @@ public sealed partial class CFAuraComponent : Component
     [DataField, AutoNetworkedField]
     public List<int> ActiveSizes = new();
 
+    /// <summary>A Commander can move the banner's aura to their animal without moving other effects.</summary>
+    [DataField, AutoNetworkedField]
+    public EntityUid? BannerBearer;
+
+    [DataField, AutoNetworkedField]
+    public int CarriedBannerFeet;
+
     [DataField]
     public List<CFAuraEffect> Effects = new();
 

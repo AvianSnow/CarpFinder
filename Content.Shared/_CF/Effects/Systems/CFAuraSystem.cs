@@ -249,7 +249,8 @@ public sealed partial class CFAuraSystem : EntitySystem
         var ease = now >= aura.NextEase;
 
         // One lookup for each size and side, however many effects use it.
-        var lists = new Dictionary<(int Size, CFAuraAffects Affects), List<EntityUid>>();
+        var lists = new Dictionary<(int Size, CFAuraAffects Affects, EntityUid Center), List<EntityUid>>();
+        var bannerFeet = 0;
         var sizes = new List<int>();
 
         for (var index = 0; index < aura.Effects.Count; index++)
@@ -264,18 +265,28 @@ public sealed partial class CFAuraSystem : EntitySystem
                 var size = effect.SizeFeet > 0 ? effect.SizeFeet : aura.SizeFeet;
                 if (effect.Needs == CFAuraNeeds.HoldingLantern && HasComp<CFLanternAdeptComponent>(uid))
                     size = CFLanternSystem.AdeptFeet;
-                if (!sizes.Contains(size))
+                var center = uid;
+                var point = origin;
+                if (effect.Needs == CFAuraNeeds.HasBanner && _tactics.BannerBearer(uid) is { } bearer)
+                {
+                    center = bearer;
+                    point = _transform.GetMapCoordinates(bearer);
+                    size += _tactics.BannerBonus(uid);
+                    bannerFeet = Math.Max(bannerFeet, size);
+                }
+                else if (!sizes.Contains(size))
                     sizes.Add(size);
 
-                var key = (size, effect.Affects);
+                var key = (size, effect.Affects, center);
                 if (!lists.TryGetValue(key, out var list))
                 {
                     var filter = effect.Affects == CFAuraAffects.Allies ? CFTargetFilter.Allies : CFTargetFilter.Enemies;
-                    lists[key] = list = Collect(uid, size, origin, filter);
+                    lists[key] = list = Collect(uid, size, point, filter);
                 }
 
                 current.UnionWith(list);
-                if (effect.IncludeSelf && effect.Affects == CFAuraAffects.Allies)
+                if (effect.IncludeSelf && effect.Affects == CFAuraAffects.Allies
+                    && point.MapId == origin.MapId && (point.Position - origin.Position).Length() <= Radius(size))
                     current.Add(uid);
             }
 
@@ -304,9 +315,10 @@ public sealed partial class CFAuraSystem : EntitySystem
             aura.NextEase = now + EaseEvery;
 
         sizes.Sort();
-        var active = sizes.Count > 0;
-        if (aura.Active != active || !SameSizes(aura.ActiveSizes, sizes))
+        var active = sizes.Count > 0 || bannerFeet > 0;
+        if (aura.Active != active || aura.CarriedBannerFeet != bannerFeet || !SameSizes(aura.ActiveSizes, sizes))
         {
+            aura.CarriedBannerFeet = bannerFeet;
             aura.Active = active;
             aura.ActiveSizes = sizes;
             Dirty(uid, aura);

@@ -210,6 +210,16 @@ public sealed partial class CFCompanionSystem : EntitySystem
 
     /// <summary>Its master picks a stance from its right-click menu. Nobody else sees the choice.</summary>
     [SubscribeLocalEvent]
+    private void OnEquipmentVerbs(Entity<CFCompanionComponent> ent, ref GetVerbsEvent<EquipmentVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null || args.User != ent.Comp.Summoner)
+            return;
+
+        EntityManager.System<CFBardingSystem>().AddVerbs(ent, args);
+        EntityManager.System<CFCompanionBannerSystem>().AddVerbs(ent, args);
+    }
+
+    [SubscribeLocalEvent]
     private void OnGetVerbs(Entity<CFCompanionComponent> ent, ref GetVerbsEvent<Verb> args)
     {
         if (args.User != ent.Comp.Summoner || !args.CanInteract)

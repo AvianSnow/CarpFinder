@@ -43,25 +43,34 @@ public sealed partial class CFAuraOverlaySystem : EntitySystem
         var fill = BorderColor.WithAlpha(FillAlpha * pulse);
         var handle = args.WorldHandle;
 
+        var map = args.MapId;
+        var bounds = args.WorldAABB;
+        void DrawBorder(TransformComponent xform, int size)
+        {
+            if (xform.MapID != map)
+                return;
+
+            var center = _transform.GetWorldPosition(xform);
+            var radius = CFAuraSystem.Radius(size);
+            if (!bounds.Enlarged(radius).Contains(center))
+                return;
+
+            handle.DrawCircle(center, radius, fill);
+            foreach (var pass in Passes)
+                handle.DrawCircle(center, radius - pass, color, filled: false);
+        }
+
         var query = EntityQueryEnumerator<CFAuraComponent, TransformComponent>();
         while (query.MoveNext(out _, out var aura, out var xform))
         {
-            if (!aura.Active || xform.MapID != args.MapId)
+            if (!aura.Active)
                 continue;
 
-            var center = _transform.GetWorldPosition(xform);
-            foreach (var size in aura.ActiveSizes)
-            {
-                var radius = CFAuraSystem.Radius(size);
-                if (!args.WorldAABB.Enlarged(radius).Contains(center))
-                    continue;
+            if (aura.CarriedBannerFeet > 0 && TryComp(aura.BannerBearer, out TransformComponent? bearer))
+                DrawBorder(bearer, aura.CarriedBannerFeet);
 
-                handle.DrawCircle(center, radius, fill);
-                foreach (var pass in Passes)
-                {
-                    handle.DrawCircle(center, radius - pass, color, filled: false);
-                }
-            }
+            foreach (var size in aura.ActiveSizes)
+                DrawBorder(xform, size);
         }
     }
 

@@ -32,12 +32,8 @@ public sealed partial class CFBardingSystem : EntitySystem
             args.Cancel();
     }
 
-    [SubscribeLocalEvent]
-    private void OnVerbs(Entity<CFCompanionComponent> ent, ref GetVerbsEvent<EquipmentVerb> args)
+    public void AddVerbs(Entity<CFCompanionComponent> ent, GetVerbsEvent<EquipmentVerb> args)
     {
-        if (!args.CanAccess || !args.CanInteract || args.Hands == null || args.User != ent.Comp.Summoner)
-            return;
-
         var owner = args.User;
         if (_inventory.TryGetSlotEntity(ent, Slot, out var worn) && HasComp<CFBardingComponent>(worn))
         {

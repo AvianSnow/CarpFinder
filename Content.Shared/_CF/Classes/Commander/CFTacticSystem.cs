@@ -146,8 +146,28 @@ public sealed partial class CFTacticSystem : EntitySystem
     [Dependency] private CFStrikeSystem _strikes = default!;
     [Dependency] private CFTemporaryHpSystem _tempHp = default!;
 
+    public const string BannerSlot = "cfBanner";
+
+    public EntityUid? BannerBearer(EntityUid user)
+    {
+        if (CompOrNull<CFAuraComponent>(user)?.BannerBearer is { } pet
+            && TryComp(pet, out CFCompanionComponent? companion) && companion.Summoner == user
+            && _inventory.TryGetSlotEntity(pet, BannerSlot, out var item) && HasComp<CFCommanderBannerComponent>(item))
+            return pet;
+
+        return null;
+    }
+
+    public int BannerBonus(EntityUid user)
+    {
+        return EntityManager.System<CFCharacterFeatureSystem>().HasFeat(user, "CFBattleTestedCompanion") ? 10 : 0;
+    }
+
     public bool HasBanner(EntityUid user)
     {
+        if (BannerBearer(user) != null)
+            return true;
+
         foreach (var held in _hands.EnumerateHeld(user))
         {
             if (IsOrHoldsBanner(held, 0))
@@ -197,11 +217,12 @@ public sealed partial class CFTacticSystem : EntitySystem
     /// <summary>The Commander, then their nearest allies inside the aura, up to 2 + Intelligence of them, and always their companion.</summary>
     public List<EntityUid> Squad(EntityUid user)
     {
-        var origin = _transform.GetMapCoordinates(user);
+        var bearer = BannerBearer(user);
+        var origin = _transform.GetMapCoordinates(bearer ?? user);
         var allies = _effects.CollectArea(
             user,
             CFAreaShape.Emanation,
-            BannerFeet,
+            BannerFeet + (bearer != null ? BannerBonus(user) : 0),
             origin,
             origin,
             atPoint: false,
