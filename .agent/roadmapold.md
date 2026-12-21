@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Primal and Divine Evolution, 21 December 2026
+
+A Sorcerer with the matching bloodline can spend one extra slot per long rest on either Summon Animal or Summon Plant or Fungus for Primal Evolution, or Heal or Harm for Divine Evolution. The spells share the slot at the highest rank even if the character never learned them. Regular picks and existing bloodline spells keep their ordinary casts. The Spells tab tracks the extra slot separately. The full build and all 102 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Summon Plant or Fungus, 21 December 2026
 
 Primal casters can call a yellow musk thrall at rank 1, gourd leshy at rank 2 or fungus leshy at rank 3 and above. Call of the Wild can spend a prepared spell on either summoning spell. Each creature has a wild body with a player role and a separate temporary summon. The creature files record the outstanding abilities. White placeholders are separate for each body and the spell icon. The full YAML linter reported 263 errors in other content, including unresolved guides, map references and the shadow’s damage type. None referenced the new prototypes or files. The full build and all 106 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

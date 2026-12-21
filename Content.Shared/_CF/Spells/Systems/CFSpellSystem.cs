@@ -584,6 +584,14 @@ public sealed partial class CFSpellSystem : EntitySystem
         }
 
         spell.Comp.CastRank = CFPreparedSpells.SpontaneousRank(book, spell.Comp.Spell, spell.Comp.Rank, wanted);
+        if (!book.EvolutionSpent && book.EvolutionSpells.Contains(spell.Comp.Spell)
+            && spell.Comp.CastRank == CFPreparedSpells.EvolutionRank(book))
+        {
+            book.EvolutionSpent = true;
+            CFCastingEntries.Dirty(EntityManager, caster);
+            return true;
+        }
+
         while (book.Expended.Count <= spell.Comp.CastRank)
         {
             book.Expended.Add(0);

@@ -1,3 +1,5 @@
+cf-evolution-ready = Evolution { $rank } (1/1)
+cf-evolution-used = Evolution { $rank } (0/1)
 cf-spell-no-slots = You have no spell slots of that rank left.
 cf-spell-out-of-range = The spell can't reach that far or pass through an obstacle.
 cf-spell-no-target = You can't cast that on them.

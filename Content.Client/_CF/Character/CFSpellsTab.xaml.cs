@@ -768,7 +768,7 @@ public sealed partial class CFSpellsTab : BoxContainer
         if (!TrySelected(out var entry))
             return book.Entries.Count.ToString();
 
-        return $"{_entry}:{book.Entries.Count}:{entry.Repertoire.Count}:{entry.KnownAtRank.Count}:" +
+        return $"{_entry}:{book.Entries.Count}:{entry.Repertoire.Count}:{entry.KnownAtRank.Count}:{entry.EvolutionSpells.Count}:{entry.EvolutionSpent}:" +
                $"{string.Join(",", entry.PreparableSlots)}:{string.Join(",", entry.Expended)}";
     }
 

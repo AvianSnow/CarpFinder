@@ -4,6 +4,8 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
+using Content.Server.CF.Rest;
+using Robust.Shared.Prototypes;
 using Content.Shared.Actions;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Afflictions;
@@ -163,6 +165,56 @@ public sealed class CFSpellSlotTest : GameTest
 
             book.Expended[2] = 3;
             Assert.That(spell.HasSlot(hero, comp), Is.False, "a rank 2 spell uses the rank 2 slots");
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task EvolutionSharesOneSlotAndKeepsOrdinaryCastsSeparate(bool primal)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = SEntMan.SpawnAttachedTo("CFSpellSlotHero", _map.Local(0, 0));
+            var build = new CFCharacterBuildData { Class = "Sorcerer" };
+            build.ClassChoices.Add(primal ? "BloodlineFey" : "BloodlineAngelic");
+            if (primal)
+                build.Spells.Add(Pick(1, 0, "SummonAnimal"));
+            SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
+            LevelTo(hero, 4);
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            var book = Book(hero);
+            ProtoId<CFFeatPrototype> divineFeat = "CFDivineEvolution";
+            ProtoId<CFFeatPrototype> primalFeat = "CFPrimalEvolution";
+            features.ApplyFeat(hero, Server.ProtoMan.Index(primal ? divineFeat : primalFeat));
+            Assert.That(book.EvolutionSpells, Is.Empty, "A bloodline cannot use the other tradition's slot.");
+            features.ApplyFeat(hero, Server.ProtoMan.Index(primal ? primalFeat : divineFeat));
+            Assert.That(CFPreparedSpells.EvolutionRank(book), Is.EqualTo(2));
+
+            var magic = SEntMan.System<CFSpellSystem>();
+            var known = Action(hero, primal ? "CFSummonAnimal" : "CFHeal");
+            var extra = Action(hero, primal ? "CFSummonPlantOrFungus" : "CFHarm");
+            Assert.That(CFPreparedSpells.CastableRanks(book, known.Comp.Spell, 1), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(CFPreparedSpells.CastableRanks(book, extra.Comp.Spell, 1), Is.EqualTo(new[] { 2 }));
+            known.Comp.ChosenRank = 1;
+            Assert.That(magic.TrySpend(hero, known));
+            Assert.That(book.Expended[1], Is.EqualTo(1));
+            Assert.That(book.EvolutionSpent, Is.False);
+            Assert.That(magic.TrySpend(hero, extra));
+            Assert.That(extra.Comp.CastRank, Is.EqualTo(2));
+            Assert.That(book.Expended[2], Is.Zero);
+            Assert.That(magic.HasSlot(hero, extra), Is.False);
+            Assert.That(magic.TrySpend(hero, extra), Is.False, "A granted action cannot spend unlearned ordinary slots.");
+            Assert.That(CFPreparedSpells.CastableRanks(book, known.Comp.Spell, 1), Is.EqualTo(new[] { 1 }));
+
+            LevelTo(hero, 10);
+            Assert.That(magic.HasSlot(hero, extra), Is.False, "Leveling does not renew the slot.");
+            SEntMan.System<CFLongRestSystem>().LongRest(hero);
+            book.Expended[5] = book.Slots[5];
+            Assert.That(magic.TrySpend(hero, known));
+            Assert.That(known.Comp.CastRank, Is.EqualTo(5));
+            Assert.That(magic.HasSlot(hero, extra), Is.False, "Both spells share a slot.");
+            Assert.That(book.Expended[5], Is.EqualTo(book.Slots[5]));
         });
     }
 

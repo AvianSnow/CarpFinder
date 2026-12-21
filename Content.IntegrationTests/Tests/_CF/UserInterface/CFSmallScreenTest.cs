@@ -246,6 +246,45 @@ public sealed class CFSmallScreenSheetTest : GameTest
 ";
 
     [Test]
+    public async Task TheSpellTrackerUpdatesWhenOnlyTheEvolutionSlotChanges()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid user = default;
+        await Server.WaitPost(() =>
+        {
+            user = SEntMan.SpawnAttachedTo("CFSmallScreenTestHero", map.Local(0, 0));
+            var books = SEntMan.System<CFSpellbookSystem>();
+            books.AddEntry(user, "class:Sorcerer", CFSpellTradition.Divine, CFAbility.Charisma, prepared: false);
+            books.SetSlots(user, "class:Sorcerer", new List<int> { 4, 3 });
+            ProtoId<CFFeatPrototype> feat = "CFDivineEvolution";
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index(feat));
+        });
+        await Pair.RunTicksSync(10);
+
+        var hero = CEntMan.GetEntity(SEntMan.GetNetEntity(user));
+        Content.Client.CF.Hud.CFSpellPips tracker = null!;
+        void Check(string remaining)
+        {
+            tracker.SetBook(CEntMan.GetComponent<CFSpellbookComponent>(hero), null);
+            Assert.That(CFSmallScreenTest.Descendants<Label>(tracker).Any(label => label.Text == $"Evolution 2 ({remaining}/1)"));
+        }
+
+        await Client.WaitAssertion(() =>
+        {
+            tracker = new Content.Client.CF.Hud.CFSpellPips();
+            Check("1");
+        });
+        await Server.WaitPost(() =>
+        {
+            var book = SEntMan.GetComponent<CFSpellbookComponent>(user);
+            book.Entries[0].EvolutionSpent = true;
+            SEntMan.Dirty(user, book);
+        });
+        await Pair.RunTicksSync(8);
+        await Client.WaitAssertion(() => Check("0"));
+    }
+
+    [Test]
     public async Task TheSpellsTabSwitchesBetweenClassAndArchetypeBooks()
     {
         var map = await CFDevMap.Load(Pair, Footprint);

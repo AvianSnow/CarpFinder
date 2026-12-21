@@ -87,6 +87,13 @@ public sealed partial class CFCastingEntry
     /// <summary>Spells that may use a spare slot, one <see cref="Slots"/> has and nothing is prepared in. Divine Font's Heal and Harm.</summary>
     [DataField]
     public List<ProtoId<CFSpellPrototype>> SpareSlotSpells = new();
+
+    /// <summary>The two spells sharing one extra top-rank slot from Divine or Primal Evolution.</summary>
+    [DataField]
+    public List<ProtoId<CFSpellPrototype>> EvolutionSpells = new();
+
+    [DataField]
+    public bool EvolutionSpent;
 }
 
 /// <summary>Finding a creature's casting entries. It has no game state, so the HUD and the server read the same answer.</summary>

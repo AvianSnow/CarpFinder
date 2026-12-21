@@ -15,3 +15,7 @@
     - BloodlineElemental
     - BloodlineFey
     - BloodlineDraconicPrimal
+  grants:
+    - !type:CFGrantEvolutionSlot
+      tradition: Primal
+      spells: [SummonAnimal, SummonPlantOrFungus]

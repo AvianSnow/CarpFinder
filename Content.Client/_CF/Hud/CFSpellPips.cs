@@ -66,6 +66,16 @@ public sealed class CFSpellPips : BoxContainer
                 if (entry.Prepared)
                     continue;
 
+                var extra = CFPreparedSpells.EvolutionRank(entry);
+                if (extra > 0)
+                {
+                    _ranks.AddChild(new Label
+                    {
+                        Text = Loc.GetString(entry.EvolutionSpent ? "cf-evolution-used" : "cf-evolution-ready", ("rank", extra)),
+                        FontColorOverride = entry.EvolutionSpent ? Color.Gray : Color.White,
+                    });
+                }
+
                 for (var rank = 1; rank < entry.Slots.Count; rank++)
                 {
                     if (entry.Slots[rank] > 0)
@@ -125,7 +135,8 @@ public sealed class CFSpellPips : BoxContainer
         {
             foreach (var entry in book.Entries)
             {
-                slots += entry.Id + "|" + entry.Prepared + "|" + string.Join(',', entry.Slots) + "|" + string.Join(',', entry.Expended) + ";";
+                slots += entry.Id + "|" + entry.Prepared + "|" + string.Join(',', entry.Slots) + "|" + string.Join(',', entry.Expended)
+                    + "|" + entry.EvolutionSpells.Count + "|" + entry.EvolutionSpent + ";";
             }
         }
 
