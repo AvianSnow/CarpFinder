@@ -187,6 +187,33 @@ public sealed class CFSwimmingTest : GameTest
     }
 
     [Test]
+    public async Task SwanDiveSwimBenefitsExpireAndOnlyProtectOneLanding()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 3, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Water(0, 0);
+            var hero = Swimmer();
+            var water = SEntMan.System<CFWaterSystem>();
+            var walker = Check(hero);
+            var regular = walker.Multiplier;
+            Assert.That(regular, Is.LessThan(1f));
+            water.BeginDive(hero);
+            Assert.That(water.LandDive(hero, impact: false));
+            Assert.That(water.LandDive(hero, impact: true), Is.False);
+            Assert.That(walker.Multiplier, Is.EqualTo(1f));
+            Assert.That(CFWaterSystem.SwimDegree(walker, CFDegree.Success, true), Is.EqualTo(CFDegree.CriticalSuccess));
+            Assert.That(CFWaterSystem.SwimDegree(walker, CFDegree.CriticalFailure, true), Is.EqualTo(CFDegree.Failure));
+            Assert.That(CFWaterSystem.SwimDegree(walker, CFDegree.Failure, true), Is.EqualTo(CFDegree.Failure));
+            walker.DiveTiles = 0;
+            Assert.That(Check(hero).Multiplier, Is.EqualTo(regular));
+            walker.DiveTiles = 5;
+            walker.DiveSwimUntil = default;
+            Assert.That(Check(hero).Multiplier, Is.EqualTo(regular));
+        });
+    }
+
+    [Test]
     public void WaterSprintRequiresStraightRunUpAndEndsWithoutMomentum()
     {
         var grid = new EntityUid(1);

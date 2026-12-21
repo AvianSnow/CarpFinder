@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Swan Dive and landing surfaces, 21 December 2026
+
+The one-action dive follows a Leap through openings. Only open water cancels impact damage. The diver can swim up to their Speed and gets better Athletics results for six seconds. Tests drop a strong Reflex swimmer onto dry ground, open water and a bridge. The full Tools build, 97 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Flood Stance, Student of Water and Water Sprint, 21 December 2026
 
 Flood Stance protects a single breath for up to ten minutes, ends on speech and changes unarmed attacks underwater. Student of Water adds cover from dry attackers and grants the benefits of Underwater Marauder and Water Sprint at the required Athletics ranks. A straight run of half a Stride allows the other half over water. The full Tools build, 90 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

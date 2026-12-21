@@ -93,6 +93,9 @@ public sealed partial class CFTerrainWalkerComponent : Component
     [DataField] public bool DivingArmor;
     public bool WearingDivingArmor;
     public TimeSpan NavalTrainingUntil;
+    public TimeSpan DiveUntil;
+    public TimeSpan DiveSwimUntil;
+    public float DiveTiles;
     public int ActiveSwimFeet => Math.Max(SwimFeet, BorrowedSwimFeet);
 
     [DataField] public int SwimBonus;

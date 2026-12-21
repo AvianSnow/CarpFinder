@@ -35,6 +35,7 @@ public enum CFActivityKind : byte
 
     /// <summary>Spark Fist: for 6 seconds a fist hit is lethal and deals fire damage to the target and to the user.</summary>
     SparkFist,
+    SwanDive,
 }
 
 /// <summary>

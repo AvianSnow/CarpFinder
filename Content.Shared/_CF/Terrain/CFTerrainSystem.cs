@@ -155,7 +155,14 @@ public sealed partial class CFTerrainSystem : EntitySystem
 
         _water.CheckCurrent(uid, walker, tile, physics);
         if (water != CFWaterState.Dry)
+        {
             multiplier = CFWaterSystem.MovementMultiplier(walker, combat!.SpeedFeet);
+            if (water is CFWaterState.Swimming or CFWaterState.Submerged
+                && multiplier > 0 && walker.DiveTiles > 0 && walker.DiveSwimUntil > now)
+                multiplier = Math.Max(1f, multiplier);
+        }
+        else if (!airborne)
+            walker.DiveTiles = 0;
 
         if (!changed && walker.InTerrain == inTerrain && MathHelper.CloseTo(walker.Multiplier, multiplier))
             return;

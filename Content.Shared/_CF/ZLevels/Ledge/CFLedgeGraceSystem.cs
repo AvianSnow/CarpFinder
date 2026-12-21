@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Traits;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.CF.ZLevels.Ladder;
@@ -136,7 +137,7 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
             return;
 
         // The AI crossing a level by a hole means to fall, so it neither rolls nor is held.
-        if (HasComp<CFDropOnPurposeComponent>(ent))
+        if (HasComp<CFDropOnPurposeComponent>(ent) || CompOrNull<CFTerrainWalkerComponent>(ent)?.DiveUntil > _timing.CurTime)
             return;
 
         var flying = TryComp<CFTraitComponent>(ent, out var traits) && traits.HasTrait(Flying);
@@ -173,7 +174,7 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
     }
 
     /// <summary>Whether a body is over an opening with a level below it: what it would fall into.</summary>
-    private static bool OverOpening(CFZPhysicsComponent zPhysics)
+    internal static bool OverOpening(CFZPhysicsComponent zPhysics)
     {
         return zPhysics is { Fallable: true, VelocityGravity: true } && zPhysics.CachedGroundHeight < OpeningDepth;
     }

@@ -89,7 +89,7 @@ public sealed partial class CFActivitySystem : EntitySystem
                 args.Cancelled = true;
                 args.Reason = Loc.GetString("cf-act-rage-fatigued");
                 break;
-            case CFActivityKind.Leap when !_maneuvers.CanUse(args.User, CFBasicAction.Leap):
+            case CFActivityKind.Leap or CFActivityKind.SwanDive when !_maneuvers.CanUse(args.User, CFBasicAction.Leap):
                 args.Cancelled = true;
                 args.Reason = Loc.GetString("cf-act-leap-cannot");
                 break;
@@ -121,6 +121,9 @@ public sealed partial class CFActivitySystem : EntitySystem
                 break;
             case CFActivityKind.Anthem:
                 Anthem(args.Performer);
+                break;
+            case CFActivityKind.SwanDive:
+                SwanDive(args.Performer);
                 break;
             case CFActivityKind.Leap:
                 Leap(args.Performer);
@@ -498,13 +501,27 @@ public sealed partial class CFActivitySystem : EntitySystem
             LeapBy(user, tiles);
     }
 
+    public void SwanDive(EntityUid user)
+    {
+        if (LeapTiles(user) == 0)
+            return;
+
+        _water.BeginDive(user);
+        Leap(user);
+    }
+
     /// <summary>Jumps the way the creature faces, this many tiles.</summary>
     public void LeapBy(EntityUid user, float tiles)
     {
         var xform = Transform(user);
         var landing = xform.Coordinates.Offset(xform.LocalRotation.ToWorldVec() * tiles);
         EnsureComp<CFLeapingComponent>(user);
-        _throwing.TryThrow(user, landing, LeapThrowSpeed, doSpin: false);
+        if (!_throwing.TryThrow(user, landing, LeapThrowSpeed, doSpin: false))
+        {
+            RemComp<CFLeapingComponent>(user);
+            if (TryComp(user, out CFTerrainWalkerComponent? walker))
+                walker.DiveUntil = default;
+        }
     }
 
     /// <summary>
@@ -516,6 +533,8 @@ public sealed partial class CFActivitySystem : EntitySystem
     {
         _physics.SetLinearVelocity(ent, Vector2.Zero);
         RemComp<CFLeapingComponent>(ent);
+        if (_net.IsServer)
+            _water.LandDive(ent, impact: false);
     }
 
     /// <summary>

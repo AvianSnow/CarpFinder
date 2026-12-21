@@ -49,7 +49,11 @@ public sealed partial class CFWaterSystem
         walker.NextSwimCheck = _timing.CurTime + CFBonusSystem.Round;
         var result = _conditions.RollSkillAgainst(uid, "Athletics", CFAbility.Strength, tile.Comp.SwimDc,
             out var total, itemBonus: SwimBonus(uid, walker));
-        walker.SwimResult = SwimDegree(walker, result);
+        var diving = walker.DiveSwimUntil > _timing.CurTime;
+        result = SwimDegree(walker, result, diving);
+        walker.SwimResult = result;
+        if (diving && result.IsSuccess())
+            _conditions.GainPanache(uid);
         _popup.PopupEntity(Loc.GetString(result.IsSuccess() ? "cf-water-swim-success" : "cf-water-swim-failed",
             ("roll", total), ("dc", tile.Comp.SwimDc)), uid, uid);
         if (result.IsSuccess())
@@ -74,8 +78,10 @@ public sealed partial class CFWaterSystem
         }
     }
 
-    public static CFDegree SwimDegree(CFTerrainWalkerComponent walker, CFDegree result)
+    public static CFDegree SwimDegree(CFTerrainWalkerComponent walker, CFDegree result, bool diving = false)
     {
-        return result == CFDegree.Success && walker.RiverSwimmer ? CFDegree.CriticalSuccess : result;
+        if (diving && result == CFDegree.CriticalFailure)
+            return CFDegree.Failure;
+        return result == CFDegree.Success && (walker.RiverSwimmer || diving) ? CFDegree.CriticalSuccess : result;
     }
 }

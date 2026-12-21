@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.ZLevels.Core;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.ZLevels.Ledge;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -362,6 +364,45 @@ public sealed class CFLedgeGraceTest : GameTest
         await Server.WaitPost(() => SEntMan.System<MobStateSystem>().ChangeMobState(flyer, MobState.Critical));
         await Seconds(2f);
         await Server.WaitAssertion(() => Assert.That(MapOf(flyer), Is.EqualTo(low), "Out cold, it flies no more."));
+    }
+
+    [TestCase(true, false)]
+    [TestCase(true, true)]
+    [TestCase(false, false)]
+    public async Task SwanDiveThroughAHoleRequiresAnOpenWaterLanding(bool water, bool bridge)
+    {
+        MapId low = default;
+        EntityUid diver = default;
+        await Server.WaitPost(() =>
+        {
+            _levels.Clear();
+            low = Level();
+            var high = Level();
+            Combine(low, high);
+            Open(high, 2, 0);
+            if (water)
+                SEntMan.SpawnAttachedTo("FloorWaterEntity", At(low, 2, 0));
+            if (bridge)
+                SEntMan.SpawnAttachedTo("CFBridgeWooden", At(low, 2, 0));
+
+            // A high Reflex modifier would normally leave this creature on the upper floor.
+            diver = SEntMan.SpawnAtPosition("CFLedgeTestCatcher", At(high, 0, 0));
+            SEntMan.System<SharedTransformSystem>().SetWorldRotation(diver, new System.Numerics.Vector2(1f, 0f).ToWorldAngle());
+            SEntMan.System<SharedPhysicsSystem>().WakeBody(diver);
+            SEntMan.System<CFActivitySystem>().SwanDive(diver);
+        });
+
+        await Seconds(3f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(diver), Is.EqualTo(low));
+            var walker = SEntMan.GetComponent<CFTerrainWalkerComponent>(diver);
+            Assert.That(walker.DiveUntil, Is.EqualTo(System.TimeSpan.Zero));
+            Assert.That(Health(diver), Is.EqualTo(water && !bridge ? 500 : 495));
+            Assert.That(walker.DiveSwimUntil > Timing.CurTime, Is.EqualTo(water && !bridge));
+            if (water && !bridge)
+                Assert.That(walker.Multiplier, Is.EqualTo(1f));
+        });
     }
 
     [Test]

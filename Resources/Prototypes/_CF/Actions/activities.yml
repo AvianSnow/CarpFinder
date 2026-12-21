@@ -131,6 +131,15 @@
     tab: Common
 
 - type: entity
+  parent: CFActLeap
+  id: CFActSwanDive
+  name: Swan Dive
+  description: Leap into water. Landing in open water prevents fall damage and lets you swim up to your Speed.
+  components:
+  - type: CFActivity
+    kind: SwanDive
+
+- type: entity
   parent: CFActivityInstant
   id: CFActSpellstrikeRecharge
   name: Recharge Spellstrike

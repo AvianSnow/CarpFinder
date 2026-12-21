@@ -9,6 +9,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Planet;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.ZLevels.Core;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.Effects;
@@ -33,6 +34,7 @@ public sealed partial class CFZLevelDamageSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private CFLongDropSystem _longDrop = default!;
 
     /// <summary>The Reflex DC of a creature something lands on.</summary>
@@ -55,7 +57,7 @@ public sealed partial class CFZLevelDamageSystem : EntitySystem
         // A fall from the sky castle to the planet below is a long one, though the levels are only a few apart.
         var feet = CFFallRules.FeetFromImpact(args.ImpactPower, CFSharedZLevelsSystem.ZGravityForce)
                    + _longDrop.TakeExtraFeet(ent);
-        var damage = FallsSafely(ent) ? 0 : CFFallRules.Damage(FallFeet(ent, feet));
+        var damage = _water.LandDive(ent, impact: true) || FallsSafely(ent) ? 0 : CFFallRules.Damage(FallFeet(ent, feet));
 
         // What the creature landed on can soften the fall, as the soft landing effect does.
         var selfEv = new CFZFallingDamageCalculateEvent(ent, args.ImpactPower);
