@@ -248,7 +248,7 @@ public enum CFConditionKind : byte
     /// <summary>-2 to Perception and skill checks.</summary>
     Fascinated,
 
-    /// <summary>Not kept: the creature loses that many actions at once.</summary>
+    /// <summary>A positive value removes actions at once. Zero with a duration prevents acting until it ends.</summary>
     Stunned,
 
     /// <summary>

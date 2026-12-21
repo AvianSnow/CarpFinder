@@ -565,10 +565,14 @@ public sealed partial class CFEffectSystem : EntitySystem
     /// <param name="areaOrigin">Where the area this is part of starts. Cover from there adds to a Reflex save.</param>
     public bool ResolveTarget(EntityUid source, EntityUid user, EntityUid target, MapCoordinates? areaOrigin = null)
     {
+        var check = CompOrNull<CFCheckComponent>(source);
+        if (user != target && check is { Defense: not CFDefenseType.None }
+            && (check.HarmedBy is not { } harm || CFVitalEnergies.HarmsFor(EntityManager, user, target, harm)))
+            _conditions.NoteThreat(user, target);
+
         if (user != target && !_conditions.PassFlatCheck(user, target))
             return false;
 
-        var check = CompOrNull<CFCheckComponent>(source);
         var args = BuildArgs(source, user, target, Transform(target).Coordinates, check, out var stats);
 
         // Immune to what this is: a mental effect on a skeleton, poison on a dragon.

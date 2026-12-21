@@ -36,6 +36,7 @@ cf-hud-status-doomed = Doomed
 cf-hud-status-dazzled = Dazzled
 cf-hud-status-fatigued = Fatigued
 cf-hud-status-deafened = Deafened
+cf-hud-status-stunned = Stunned
 cf-hud-status-ringingears = Ringing ears
 cf-hud-status-distractedhands = Threatened hands
 cf-hud-status-fascinated = Fascinated

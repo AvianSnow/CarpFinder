@@ -1,8 +1,11 @@
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
+using Content.Shared.ActionBlocker;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Party;
+using Content.Shared.Movement.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -96,6 +99,83 @@ public sealed class CFConditionValuesTest : GameTest
             Assert.That(enfeebled, Is.EqualTo(2));
             Assert.That(ended, Is.Zero);
             Assert.That(stunned, Is.EqualTo(2f), "Stunned 2 is two actions gone.");
+        });
+    }
+
+    [Test]
+    public async Task DurationStunBlocksActionsAndMovementUntilItExpires()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Hero();
+            var actions = SEntMan.System<CFActionPoolSystem>();
+            actions.Ensure(hero);
+            Give(hero, CFConditionKind.Slowed);
+            Give(hero, CFConditionKind.Stunned, 0, 1f);
+            Assert.That(actions.CanAffordActions(hero, 1), Is.False);
+            Assert.That(Conditions.CannotCast(hero));
+            Assert.That(Conditions.CannotActHostile(hero));
+            var blocker = SEntMan.System<ActionBlockerSystem>();
+            Assert.That(blocker.CanConsciouslyPerformAction(hero), Is.False);
+            Assert.That(blocker.CanAttack(hero), Is.False);
+            Assert.That(SEntMan.GetComponent<MovementSpeedModifierComponent>(hero).SprintSpeedModifier, Is.Zero);
+        });
+
+        await Server.WaitRunTicks(60);
+        await Server.WaitAssertion(() =>
+        {
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            Assert.That(Conditions.Has(hero, CFConditionKind.Stunned), Is.False);
+            Assert.That(SEntMan.System<ActionBlockerSystem>().CanConsciouslyPerformAction(hero));
+            Assert.That(pool.MaxActions, Is.EqualTo(2), "The remaining slowed penalty still applies.");
+            Assert.That(pool.Stamina, Is.EqualTo(2f));
+            Assert.That(SEntMan.GetComponent<MovementSpeedModifierComponent>(hero).SprintSpeedModifier, Is.Positive);
+        });
+    }
+
+    [Test]
+    public async Task EndingAStunEarlyLeavesRestraintsAndOtherConditionsAlone()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            Give(hero, CFConditionKind.Restrained);
+            Give(hero, CFConditionKind.Stunned, 0);
+            Give(hero, CFConditionKind.Sickened);
+            Assert.That(Conditions.Has(hero, CFConditionKind.Sickened));
+            Assert.That(Conditions.EndCondition(hero, CFConditionKind.Stunned));
+            Assert.That(Conditions.CannotCast(hero));
+            Assert.That(Conditions.Has(hero, CFConditionKind.Sickened));
+            Conditions.EndCondition(hero, CFConditionKind.Restrained);
+            Assert.That(Conditions.CannotCast(hero), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task EvenAMissedAttackBreaksFascinationForTheTargetAndItsParty()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var attacker = Hero();
+            var target = Hero();
+            var ally = Hero();
+            var observer = Hero();
+            SEntMan.EnsureComponent<CFPartyComponent>(target).Party = "Auditors";
+            SEntMan.EnsureComponent<CFPartyComponent>(ally).Party = "Auditors";
+            Give(target, CFConditionKind.Fascinated);
+            Give(ally, CFConditionKind.Fascinated);
+            Give(observer, CFConditionKind.Fascinated);
+            SEntMan.GetComponent<CFCombatantComponent>(target).ArmorClass = 1000;
+            var strikes = SEntMan.System<CFStrikeSystem>();
+            strikes.PerformStrike(attacker, target, strikes.UnarmedStats(attacker), attacker, melee: true);
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(target).CurrentHp, Is.EqualTo(30));
+            Assert.That(Conditions.Has(target, CFConditionKind.Fascinated), Is.False);
+            Assert.That(Conditions.Has(ally, CFConditionKind.Fascinated), Is.False);
+            Assert.That(Conditions.Has(observer, CFConditionKind.Fascinated));
         });
     }
 

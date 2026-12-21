@@ -1508,7 +1508,8 @@ public sealed partial class CFReactionSystem : EntitySystem
 
     private bool CanFire(EntityUid uid, CFKnownReaction known)
     {
-        return (known.Reaction.PerDay <= 0 || known.UsedToday < known.Reaction.PerDay)
+        return !_conditions.Incapacitated(uid)
+               && (known.Reaction.PerDay <= 0 || known.UsedToday < known.Reaction.PerDay)
                && _timing.CurTime >= known.ReadyAt
                && (!known.Reaction.WhileRaging || CompOrNull<CFCombatOptionsComponent>(uid)?.Raging == true)
                && (!known.Reaction.WhileMorphed || Content.Shared.CF.Spells.CFMorphs.IsMorphed(EntityManager, uid))

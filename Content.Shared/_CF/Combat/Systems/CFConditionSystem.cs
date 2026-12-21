@@ -198,6 +198,12 @@ public sealed partial class CFConditionSystem : EntitySystem
     private void OnMove(Entity<CFConditionComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
         // A creature held on a leash (a frog's tongue) is grabbed and can still move, as far as the leash lets it.
+        if (Incapacitated(ent.Owner))
+        {
+            args.ModifySpeed(0f);
+            return;
+        }
+
         var held = ent.Comp.Immobilized || ent.Comp.Grabbed;
         if (held && !ent.Comp.Values.ContainsKey(CFConditionKind.Restrained) && HasComp<CFTetheredComponent>(ent))
             return;
@@ -500,6 +506,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// </summary>
     public void NoteAttackRoll(EntityUid attacker, EntityUid target, bool melee)
     {
+        NoteThreat(attacker, target);
         if (TryComp(target, out CFConditionComponent? targetCond)
             && (melee || targetCond.FeintedRanged.Contains(attacker))
             && targetCond.FeintedOnce.Remove(attacker))
@@ -653,7 +660,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (!TryComp(uid, out CFCombatOptionsComponent? opt))
             return false;
 
-        if (!CFReactions.Knows(opt, bit) || !CFReactions.CanSpend(opt, bit))
+        if (Incapacitated(uid) || !CFReactions.Knows(opt, bit) || !CFReactions.CanSpend(opt, bit))
             return false;
 
         CFReactions.Spend(opt, bit);
@@ -861,7 +868,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     public bool CannotActHostile(EntityUid uid)
     {
         return TryComp(uid, out CFConditionComponent? cond)
-               && (cond.Calmed
+               && (cond.Calmed || Incapacitated(uid)
                    || cond.Values.ContainsKey(CFConditionKind.Restrained)
                    || cond.Values.ContainsKey(CFConditionKind.Fleeing));
     }
@@ -870,7 +877,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     public bool CannotCast(EntityUid uid)
     {
         return TryComp(uid, out CFConditionComponent? cond)
-               && (cond.Values.ContainsKey(CFConditionKind.Restrained) || cond.Values.ContainsKey(CFConditionKind.Fleeing));
+               && (Incapacitated(uid) || cond.Values.ContainsKey(CFConditionKind.Restrained) || cond.Values.ContainsKey(CFConditionKind.Fleeing));
     }
 
     public bool IsConfused(EntityUid uid)
@@ -894,7 +901,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (CompOrNull<CFEidolonLinkComponent>(uid) is { Riding: true, SteedForm: false })
             max--;
 
-        _actions.SetMaxActions(uid, Math.Max(0, max));
+        _actions.SetMaxActions(uid, Incapacitated(uid) ? 0 : Math.Max(0, max));
     }
 
     /// <summary>What has to be put back when one of the conditions in <see cref="CFConditionComponent.Values"/> ends.</summary>
@@ -906,8 +913,14 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Quickened:
                 RefreshMaxActions(uid);
                 break;
+            case CFConditionKind.Stunned:
+                RefreshMaxActions(uid);
+                goto case CFConditionKind.Restrained;
             case CFConditionKind.Restrained:
                 _speed.RefreshMovementSpeedModifiers(uid);
+                break;
+            case CFConditionKind.Fascinated:
+                RemCompDeferred<CFFascinatedComponent>(uid);
                 break;
             case CFConditionKind.Controlled:
                 cond.Controller = null;
@@ -922,6 +935,9 @@ public sealed partial class CFConditionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnConfusedDamaged(Entity<CFConditionComponent> ent, ref CFDamagedEvent args)
     {
+        if (_net.IsServer && args.Amount > 0 && !args.Persistent && ent.Comp.Values.ContainsKey(CFConditionKind.Fascinated))
+            EndCondition(ent.Owner, CFConditionKind.Fascinated);
+
         if (!_net.IsServer
             || args.Amount <= 0
             || !ent.Comp.Values.ContainsKey(CFConditionKind.Confused)
@@ -1490,7 +1506,15 @@ public sealed partial class CFConditionSystem : EntitySystem
                 ApplySickened(target, value, seconds, source, dc);
                 break;
             case CFConditionKind.Stunned:
-                // Stunned is lost actions, taken at once.
+                if (value == 0)
+                {
+                    ApplyValue(target, kind, 1, seconds);
+                    RefreshMaxActions(target);
+                    _speed.RefreshMovementSpeedModifiers(target);
+                    break;
+                }
+
+                // A numbered stun takes that many actions at once.
                 for (var i = 0; i < Math.Max(1, value); i++)
                 {
                     _actions.TrySpendActions(target, 1, stealthy: true);
@@ -1596,6 +1620,9 @@ public sealed partial class CFConditionSystem : EntitySystem
     private void ApplyValue(EntityUid target, CFConditionKind kind, int value, float seconds)
     {
         var cond = EnsureComp<CFConditionComponent>(target);
+        if (kind == CFConditionKind.Fascinated)
+            EnsureComp<CFFascinatedComponent>(target);
+
         cond.Values[kind] = Math.Max(Math.Max(1, value), cond.Values.GetValueOrDefault(kind));
         var until = _timing.CurTime + TimeSpan.FromSeconds(Math.Max(1f, seconds));
         if (!cond.ValueUntil.TryGetValue(kind, out var old) || until > old)
@@ -1614,6 +1641,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         {
             CFConditionKind.Frightened => cond.Frightened > 0,
             CFConditionKind.Stupefied => cond.StupefiedValue > 0,
+            CFConditionKind.Sickened => cond.SickenedValue > 0,
             CFConditionKind.Clumsy => cond.ClumsyValue > 0,
             CFConditionKind.Blinded => cond.Blinded,
             _ => cond.Values.GetValueOrDefault(kind) > 0,
@@ -1699,6 +1727,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Controlled:
             case CFConditionKind.Fleeing:
             case CFConditionKind.Restrained:
+            case CFConditionKind.Stunned:
             case CFConditionKind.Slowed:
             case CFConditionKind.Quickened:
             case CFConditionKind.Poisoned:
