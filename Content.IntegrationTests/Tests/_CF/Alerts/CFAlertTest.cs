@@ -63,7 +63,7 @@ public sealed class CFAlertTest : GameTest
     }
 
     [Test]
-    public async Task HeroPointAlertTogglesAndOnlySpendsOnFailure()
+    public async Task HeroPointsRerollOnlyCriticalFailuresAndReserveTheLastPoint()
     {
         var map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
@@ -71,28 +71,40 @@ public sealed class CFAlertTest : GameTest
             var hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
             var points = SEntMan.EnsureComponent<CFHeroPointsComponent>(hero);
             var system = SEntMan.System<CFHeroPointSystem>();
-            Assert.That(Showing(hero, "CFHeroPoint1"));
-            Assert.That(Click(hero, "CFHeroPoint1"));
-            Assert.That(Showing(hero, "CFHeroReady1"));
-            Assert.That(Click(hero, "CFHeroReady1"));
-            Assert.That(points.Reroll, Is.False);
-            Assert.That(Click(hero, "CFHeroPoint1"));
-            var conditions = SEntMan.System<CFConditionSystem>();
-            conditions.RollSkillAgainst(hero, "Athletics", CFAbility.Strength, -100, out _);
-            Assert.That(points.Points, Is.EqualTo(1));
-            Assert.That(points.Reroll);
-            conditions.RollSkillAgainst(hero, "Athletics", CFAbility.Strength, 100, out _);
-            Assert.That(points.Points, Is.Zero);
-            Assert.That(points.Reroll, Is.False);
-            Assert.That(Alerts.IsShowingAlertCategory(hero, CFHeroPointSystem.Category), Is.False);
-            Assert.That(Click(hero, "CFHeroReady1"), Is.False);
             system.Award(hero);
+            system.Award(hero);
+            Assert.That(Showing(hero, "CFHeroPoint3"));
+            Assert.That(Click(hero, "CFHeroPoint3"), Is.False);
+            var reactions = SEntMan.System<CFReactionSystem>();
+            var total = 11;
+            reactions.AnswerSkillCheck(hero, "Athletics", 11, 0, 20, ref total, CFDegree.Failure);
+            Assert.That(points.Points, Is.EqualTo(3), "An ordinary failure by nine spends nothing.");
+
+            total = 10;
+            reactions.AnswerSkillCheck(hero, "Athletics", 10, 0, 20, ref total, CFDegree.CriticalFailure);
+            Assert.That(points.Points, Is.EqualTo(2));
+            Assert.That(Showing(hero, "CFHeroPoint2"));
+            total = 1;
+            reactions.AnswerSave(hero, CFDefenseType.Will, 1, 0, 5, ref total, CFDegree.CriticalFailure);
+            Assert.That(points.Points, Is.EqualTo(1), "A natural one can turn a failure into a critical failure.");
             Assert.That(Showing(hero, "CFHeroPoint1"));
+
+            var die = 1;
+            Assert.That(system.TryReroll(hero, ref die, 0, 100), Is.False);
+            Assert.That(die, Is.EqualTo(1));
+            Assert.That(points.Points, Is.EqualTo(1));
+            Assert.That(Click(hero, "CFHeroPoint1"), Is.False);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            Assert.That(SEntMan.System<CFDyingSystem>().KnockOut(hero, combat, false));
+            Assert.That(Click(hero, "CFHeroPoint1"));
+            Assert.That(points.Points, Is.Zero);
+            Assert.That(combat.CurrentHp, Is.EqualTo(1));
+            Assert.That(Alerts.IsShowingAlertCategory(hero, CFHeroPointSystem.Category), Is.False);
         });
     }
 
     [Test]
-    public async Task HeroPointsOnlySpendOnceForAFailedStrike()
+    public async Task HeroPointsOnlySpendOnceForACriticalStrikeFailure()
     {
         var map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
@@ -100,14 +112,19 @@ public sealed class CFAlertTest : GameTest
             var hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
             var foe = SEntMan.SpawnAttachedTo("CFMobGrizzlyBear", map.Local(1, 0));
             var points = SEntMan.EnsureComponent<CFHeroPointsComponent>(hero);
-            SEntMan.System<CFHeroPointSystem>().Award(hero);
-            Assert.That(Click(hero, "CFHeroPoint2"));
+            var system = SEntMan.System<CFHeroPointSystem>();
+            system.Award(hero);
+            system.Award(hero);
+            var die = 20;
+            Assert.That(system.TryReroll(hero, ref die, 0, 100), Is.False, "Natural 20 improves a critical failure to a failure.");
             SEntMan.GetComponent<CFCombatantComponent>(foe).ArmorClass = 100;
             var strikes = SEntMan.System<CFStrikeSystem>();
-            strikes.PerformStrike(hero, foe, strikes.UnarmedStats(hero), hero, melee: true);
-            Assert.That(points.Points, Is.EqualTo(1));
-            Assert.That(points.Reroll, Is.False);
-            Assert.That(Showing(hero, "CFHeroPoint1"));
+            // A natural 20 is a normal failure against this AC. Stop at the first critical failure.
+            for (var i = 0; i < 10 && points.Points == 3; i++)
+                strikes.PerformStrike(hero, foe, strikes.UnarmedStats(hero), hero, melee: true);
+
+            Assert.That(points.Points, Is.EqualTo(2));
+            Assert.That(Showing(hero, "CFHeroPoint2"));
         });
     }
 
@@ -119,14 +136,14 @@ public sealed class CFAlertTest : GameTest
         {
             var hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
             var points = SEntMan.EnsureComponent<CFHeroPointsComponent>(hero);
-            Assert.That(Click(hero, "CFHeroPoint1"));
-            var conditions = SEntMan.System<CFConditionSystem>();
-            SEntMan.System<CFBonusSystem>().GrantSaveFortune(hero, 30f);
-            conditions.RollDefense(hero, CFDefenseType.Fortitude, 100, out _);
+            SEntMan.System<CFHeroPointSystem>().Award(hero);
+            var reactions = SEntMan.System<CFReactionSystem>();
+            var total = 2;
+            reactions.AnswerSave(hero, CFDefenseType.Fortitude, 2, 0, 100, ref total, CFDegree.CriticalFailure, fortune: true);
+            reactions.AnswerSkillCheck(hero, "Athletics", 2, 0, 100, ref total, CFDegree.CriticalFailure, fortune: true);
+            Assert.That(points.Points, Is.EqualTo(2));
+            reactions.AnswerSave(hero, CFDefenseType.Fortitude, 2, 0, 100, ref total, CFDegree.CriticalFailure);
             Assert.That(points.Points, Is.EqualTo(1));
-            Assert.That(points.Reroll);
-            conditions.RollDefense(hero, CFDefenseType.Fortitude, 100, out _);
-            Assert.That(points.Points, Is.Zero);
         });
     }
 
@@ -143,13 +160,12 @@ public sealed class CFAlertTest : GameTest
                 system.Award(hero);
 
             Assert.That(points.Points, Is.EqualTo(3));
-            Assert.That(Click(hero, "CFHeroPoint3"));
             var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
             combat.Wounded = 1;
             var dying = SEntMan.System<CFDyingSystem>();
             Assert.That(dying.KnockOut(hero, combat, false));
             Assert.That(combat.Dying, Is.EqualTo(2));
-            Assert.That(Click(hero, "CFHeroReady3"));
+            Assert.That(Click(hero, "CFHeroPoint3"));
             Assert.That(points.Points, Is.Zero);
             Assert.That(combat.Dying, Is.Zero);
             Assert.That(combat.CurrentHp, Is.EqualTo(1));

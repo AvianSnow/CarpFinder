@@ -8,7 +8,7 @@ using Robust.Shared.Random;
 
 namespace Content.Shared.CF.Combat;
 
-/// <summary>Players can opt into a single automatic reroll without pausing a real-time encounter.</summary>
+/// <summary>Automatically reroll critical failures while keeping one point for Heroic Recovery.</summary>
 public sealed partial class CFHeroPointSystem : EntitySystem
 {
     [Dependency] private AlertsSystem _alerts = default!;
@@ -39,7 +39,7 @@ public sealed partial class CFHeroPointSystem : EntitySystem
     }
 
     private static ProtoId<AlertPrototype> Alert(CFHeroPointsComponent points)
-        => points.Reroll ? $"CFHeroReady{points.Points}" : $"CFHeroPoint{points.Points}";
+        => $"CFHeroPoint{points.Points}";
 
     private void Refresh(EntityUid uid, CFHeroPointsComponent points)
     {
@@ -59,20 +59,12 @@ public sealed partial class CFHeroPointSystem : EntitySystem
             || points.Points <= 0 || args.AlertId != Alert(points) || _mobs.IsDead(ent.Owner))
             return;
 
-        if (_dying.CanStabilize(ent))
-        {
-            // CF wakes a stabilized character at one HP so that SS14 also leaves Critical.
-            points.Points = 0;
-            points.Reroll = false;
-            _dying.Stabilize(ent);
-        }
-        else
-        {
-            if (!_mobs.IsAlive(ent.Owner))
-                return;
+        if (!_dying.CanStabilize(ent))
+            return;
 
-            points.Reroll = !points.Reroll;
-        }
+        // Heroic Recovery still spends the entire pool and wakes the character at 1 HP.
+        points.Points = 0;
+        _dying.Stabilize(ent);
 
         Refresh(ent, points);
         args.Handled = true;
@@ -82,14 +74,13 @@ public sealed partial class CFHeroPointSystem : EntitySystem
     public bool TryReroll(EntityUid uid, ref int die, int modifier, int dc)
     {
         if (!_net.IsServer || !TryComp(uid, out CFHeroPointsComponent? points)
-            || !points.Reroll || points.Points <= 0 || !_mobs.IsAlive(uid)
-            || CFDegrees.DegreeOfSuccess(die, modifier, dc).IsSuccess())
+            || points.Points <= 1 || !_mobs.IsAlive(uid)
+            || CFDegrees.DegreeOfSuccess(die, modifier, dc) != CFDegree.CriticalFailure)
             return false;
 
         var first = die;
         die = _random.Next(1, 21);
         points.Points--;
-        points.Reroll = false;
         Refresh(uid, points);
         _popup.PopupEntity(Loc.GetString("cf-hero-point-reroll", ("first", first), ("second", die)), uid, uid);
         return true;

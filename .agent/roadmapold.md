@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Automatic Hero Point rerolls, 21 December 2026
+
+Critical failures automatically spend one Hero Point for a single fortune reroll when the character has at least two. Ordinary failures leave the pool alone. The last point stays available for emergency recovery via the star while dying. All 59 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Shadow Blending, 21 December 2026
 
 The reaction raises the flat check DC by two when dim light or darkness obscures a Fetchling. It is spent only when the change makes the check miss. Full Tools build and 89 tests passed. The local player stayed in Sky Castle gameplay for 184 seconds with no errors in either log.
@@ -178,7 +182,7 @@ A Champion with Faithful Steed can pick a rideable companion at least one size l
 
 ## Hero Points in real time, 21 December 2026
 
-Player characters start with one point and gain one per cleared dungeon, up to three. Click the star to reroll the next failed attack, save or skill check, or click again to cancel. A dying character can spend all points to stabilize at 1 HP without increasing wounded. The full Tools build and 184 seconds in Sky Castle gameplay passed with clear logs. All 97 tests passed after updating the Investigator test for Skillful Lessons at levels 7 and 9.
+Player characters start with one point and gain one per cleared dungeon, up to three. The original click-to-reroll control was superseded by automatic rerolls on critical failures. A dying character can spend all points to stabilize at 1 HP without increasing wounded. The full Tools build and 184 seconds in Sky Castle gameplay passed with clear logs. All 97 tests passed after updating the Investigator test for Skillful Lessons at levels 7 and 9.
 
 ## Reach by body size, 21 December 2026
 
@@ -206,7 +210,7 @@ Hovering enables air movement and refreshes the cached gravity state. Landing re
 
 ## Strix, Tengu and Mothfolk flight, 21 December 2026
 
-Fledgling Flight covers 15 feet, or 25 with Juvenile Flight. Skyborn Tengu can use Soaring Flight for 20 feet. Both actions use the creature's existing fly Speed if it has one. The provisional level 9 Mothfolk True Flight grants a minute at land Speed every ten minutes. Flutter-Glide still works afterwards. The full Tools build, 119 tests and 184 seconds in Sky Castle gameplay passed without logged errors. Steering while hovering has its own follow-up.
+Fledgling Flight covers 15 feet, or 25 with Juvenile Flight. Skyborn Tengu can use Soaring Flight for 20 feet. Both actions use the creature's existing fly Speed if it has one. The confirmed level 9 Mothfolk True Flight grants one minute at land Speed every ten minutes. Perpetual Flight remains above the level 10 cap. Flutter-Glide still works afterwards. The full Tools build, 119 tests and 184 seconds in Sky Castle gameplay passed without logged errors. Steering while hovering has its own follow-up.
 
 ## Creature flight and NPC navigation, 21 December 2026
 

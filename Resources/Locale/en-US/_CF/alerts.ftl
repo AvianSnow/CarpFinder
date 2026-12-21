@@ -3,11 +3,7 @@
 cf-hero-point-1 = [color=yellow]1 Hero Point[/color]
 cf-hero-point-2 = [color=yellow]2 Hero Points[/color]
 cf-hero-point-3 = [color=yellow]3 Hero Points[/color]
-cf-hero-ready-1 = [color=yellow]1 Hero Point (reroll ready)[/color]
-cf-hero-ready-2 = [color=yellow]2 Hero Points (reroll ready)[/color]
-cf-hero-ready-3 = [color=yellow]3 Hero Points (reroll ready)[/color]
-cf-hero-point-desc = Click to spend one point on your next failed attack, save or skill check. The new roll stands. While dying, click to spend all points and wake at 1 HP without gaining wounded.
-cf-hero-ready-desc = Your next failed attack, save or skill check will spend one point to reroll. Click to cancel. While dying, click to spend all points and wake at 1 HP without gaining wounded.
+cf-hero-point-desc = Critical failures on attacks, saves and skill checks automatically spend one point to reroll if you have at least two. The new roll stands. While dying, click to spend all remaining points and wake at 1 HP without increasing wounded.
 cf-hero-point-gain = You earned a Hero Point ({ $count }/3).
 cf-hero-point-reroll = Hero Point spent. You rolled { $first }, then { $second }.
 

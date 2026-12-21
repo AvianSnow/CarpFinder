@@ -5,5 +5,4 @@ namespace Content.Shared.CF.Combat;
 public sealed partial class CFHeroPointsComponent : Component
 {
     [DataField] public int Points = 1;
-    [DataField] public bool Reroll;
 }

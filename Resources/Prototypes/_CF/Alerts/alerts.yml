@@ -17,32 +17,13 @@
 - type: alert
   id: CFHeroPoint2
   parent: CFHeroPoint1
+  icons: [ /Textures/Interface/VerbIcons/star-solid-yellow.svg.192dpi.png ]
   name: cf-hero-point-2
 
 - type: alert
   id: CFHeroPoint3
-  parent: CFHeroPoint1
+  parent: CFHeroPoint2
   name: cf-hero-point-3
-
-- type: alert
-  id: CFHeroReady1
-  category: CFHeroPoints
-  checkConsciousness: false
-  checkCanInteract: false
-  clickEvent: !type:CFHeroPointAlertEvent
-  icons: [ /Textures/Interface/VerbIcons/star-solid-yellow.svg.192dpi.png ]
-  description: cf-hero-ready-desc
-  name: cf-hero-ready-1
-
-- type: alert
-  id: CFHeroReady2
-  parent: CFHeroReady1
-  name: cf-hero-ready-2
-
-- type: alert
-  id: CFHeroReady3
-  parent: CFHeroReady1
-  name: cf-hero-ready-3
 
 - type: alertCategory
   id: CFRest
