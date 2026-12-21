@@ -13,6 +13,13 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Character;
 
+/// <summary>A stock overlay the character had before its first CF vision grant.</summary>
+[RegisterComponent]
+public sealed partial class CFVisionOverlayComponent : Component
+{
+    public (bool Enabled, bool Prioritized, Color Color, float Noise)? Original;
+}
+
 /// <summary>
 /// Runs the <see cref="CFGrant"/> lists of a character's options, at spawn and on level-up.
 /// Grants are the one way an option changes a character: add a <c>grants</c> entry, not a case in code.
@@ -186,12 +193,11 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         {
             case CFSense.Darkvision:
                 senses.Darkvision = true;
-                SetVision(mob, DarkvisionColor);
+                RefreshVision(mob);
                 break;
             case CFSense.LowLightVision:
                 senses.LowLightVision = true;
-                if (!senses.Darkvision)
-                    SetVision(mob, LowLightColor);
+                RefreshVision(mob);
                 break;
             case CFSense.Scent:
                 senses.ImpreciseFeet = Math.Max(senses.ImpreciseFeet, rangeFeet);
@@ -205,19 +211,44 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         Dirty(mob, senses);
     }
 
-    /// <summary>Darkvision for as long as a Rage lasts. Ending it puts back low-light vision, or none.</summary>
-    public void SetRageVision(EntityUid mob, bool on)
+    /// <summary>Keep the overlay in step with the senses used by lighting and stealth checks.</summary>
+    public void RefreshVision(EntityUid mob)
     {
-        if (on)
+        if (EntityManager.System<Content.Shared.CF.Lighting.CFLightSystem>().SeesInDarkness(mob))
+        {
             SetVision(mob, DarkvisionColor);
-        else if (CompOrNull<CFSensesComponent>(mob)?.LowLightVision == true)
+            return;
+        }
+
+        if (CompOrNull<CFSensesComponent>(mob)?.LowLightVision == true)
+        {
             SetVision(mob, LowLightColor);
+            return;
+        }
+
+        if (!TryComp(mob, out CFVisionOverlayComponent? overlay))
+            return;
+
+        if (overlay.Original is { } original && TryComp(mob, out NightVisionComponent? vision))
+        {
+            (vision.Enabled, vision.Prioritized, vision.LightingColor, vision.NoiseAmount) = original;
+            Dirty(mob, vision);
+        }
         else
             RemComp<NightVisionComponent>(mob);
+
+        RemComp<CFVisionOverlayComponent>(mob);
     }
 
     private void SetVision(EntityUid mob, Color color)
     {
+        if (!TryComp(mob, out CFVisionOverlayComponent? overlay))
+        {
+            overlay = EnsureComp<CFVisionOverlayComponent>(mob);
+            if (TryComp(mob, out NightVisionComponent? prior))
+                overlay.Original = (prior.Enabled, prior.Prioritized, prior.LightingColor, prior.NoiseAmount);
+        }
+
         var vision = EnsureComp<NightVisionComponent>(mob);
         vision.Enabled = true;
         vision.Prioritized = true;

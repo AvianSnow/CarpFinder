@@ -16,7 +16,6 @@ using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
 using Content.Shared.CF.Traits;
 using Content.Shared.Movement.Systems;
-using Content.Shared.Overlays;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
@@ -157,7 +156,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             if (cond.TimedDarkvision && now >= cond.DarkvisionUntil)
             {
                 cond.TimedDarkvision = false;
-                RemComp<NightVisionComponent>(uid);
+                EntityManager.System<CFCharacterFeatureSystem>().RefreshVision(uid);
                 dirty = true;
             }
 
@@ -437,22 +436,22 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// </summary>
     public void ApplyDarkvision(EntityUid target, float seconds = 0f)
     {
-        var had = HasComp<NightVisionComponent>(target);
-        var vision = EnsureComp<NightVisionComponent>(target);
-        vision.Enabled = true;
-        vision.Prioritized = true;
-        vision.LightingColor = new Color((byte) 0x9B, (byte) 0xB6, (byte) 0xFF, (byte) 0x30);
-        vision.NoiseAmount = 0f;
-        Dirty(target, vision);
+        var features = EntityManager.System<CFCharacterFeatureSystem>();
+        if (seconds <= 0f)
+            features.GrantSense(target, CFSense.Darkvision);
+        else if (CompOrNull<CFSensesComponent>(target)?.Darkvision != true)
+        {
+            var cond = Ensure(target);
+            var until = _timing.CurTime + TimeSpan.FromSeconds(seconds);
+            if (!cond.TimedDarkvision || until > cond.DarkvisionUntil)
+                cond.DarkvisionUntil = until;
+
+            cond.TimedDarkvision = true;
+            Dirty(target, cond);
+            features.RefreshVision(target);
+        }
+
         _popup.PopupEntity(Loc.GetString("cf-cond-darkvision"), target);
-
-        if (seconds <= 0f || had)
-            return;
-
-        var cond = Ensure(target);
-        cond.TimedDarkvision = true;
-        cond.DarkvisionUntil = _timing.CurTime + TimeSpan.FromSeconds(seconds);
-        Dirty(target, cond);
     }
 
     public void SetOffGuardAll(EntityUid target, float seconds)
@@ -1755,7 +1754,8 @@ public sealed partial class CFConditionSystem : EntitySystem
                 if (cond.TimedDarkvision)
                 {
                     cond.TimedDarkvision = false;
-                    RemComp<NightVisionComponent>(target);
+                    cond.DarkvisionUntil = TimeSpan.Zero;
+                    EntityManager.System<CFCharacterFeatureSystem>().RefreshVision(target);
                 }
 
                 break;

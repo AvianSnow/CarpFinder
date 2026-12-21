@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Darkvision and low-light vision, 21 December 2026
+
+Temporary darkvision now upgrades low-light vision, keeps the longer duration on repeat doses and restores the correct sight when rage or an elixir expires. Pre-existing night vision is preserved. Full Tools build passed, 104 tests passed and the local player stayed in Sky Castle gameplay for 184 seconds without logged errors.
+
 ## Object and hazard immunities, 21 December 2026
 
 Traps, scenery and petrified targets ignore biological and mental damage, healing, nonlethal attacks and creature-only conditions. Ordinary weapon damage still has to get through hardness. The Tools build and 57 tests passed. A local player stayed in Sky Castle for 184 seconds with no errors in either log.

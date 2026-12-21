@@ -6,7 +6,9 @@ using Content.Server.CF.Alchemy;
 using Content.Server.CF.Character;
 using Content.Server.CF.Crafting;
 using Content.Server.CF.Temperature;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Alchemy;
+using Content.Shared.CF.Lighting;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
@@ -313,6 +315,92 @@ public sealed class CFAlchemyTest : GameTest
             Assert.That(SEntMan.Deleted(darkvision));
             Assert.That(SEntMan.HasComponent<NightVisionComponent>(hero), "Darkvision Elixir: the drinker sees in the dark.");
             Assert.That(SEntMan.GetComponent<CFConditionComponent>(hero).TimedDarkvision, "A human's darkvision from an elixir ends.");
+        });
+    }
+
+    [Test]
+    public async Task DarkvisionElixirUpgradesLowLightAndRestoresItOnExpiry()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
+        Color low = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Brewer();
+            SEntMan.System<CFCharacterFeatureSystem>().GrantSense(hero, CFSense.LowLightVision);
+            low = SEntMan.GetComponent<NightVisionComponent>(hero).LightingColor;
+            var dose = SEntMan.SpawnAttachedTo("CFDarkvisionElixirLesser", _map.Local(0, 0));
+            Assert.That(Hands.TryPickupAnyHand(hero, dose, checkActionBlocker: false));
+            Interaction.UseInHandInteraction(hero, dose, checkCanUse: false, checkCanInteract: false);
+        });
+        await Pair.RunTicksSync(Timing.TickRate * 2);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.System<CFLightSystem>().SeesInDarkness(hero));
+            Assert.That(SEntMan.GetComponent<NightVisionComponent>(hero).LightingColor.A, Is.GreaterThan(low.A));
+            var state = SEntMan.GetComponent<CFConditionComponent>(hero);
+            var original = state.DarkvisionUntil;
+            var conditions = SEntMan.System<CFConditionSystem>();
+            conditions.ApplyDarkvision(hero, 30f);
+            Assert.That(state.DarkvisionUntil, Is.EqualTo(original));
+            conditions.ApplyDarkvision(hero, 900f);
+            Assert.That(state.DarkvisionUntil, Is.GreaterThan(original));
+            state.DarkvisionUntil = TimeSpan.FromTicks(1);
+        });
+        await Pair.RunTicksSync(Timing.TickRate);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.System<CFLightSystem>().SeesInDarkness(hero), Is.False);
+            Assert.That(SEntMan.GetComponent<NightVisionComponent>(hero).LightingColor, Is.EqualTo(low));
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task RageAndTemporaryDarkvisionCanEndInEitherOrder(bool rageFirst)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Brewer();
+            var actions = SEntMan.System<CFActivitySystem>();
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var light = SEntMan.System<CFLightSystem>();
+            SEntMan.EnsureComponent<CFCombatOptionsComponent>(hero).RageDarkvision = true;
+            actions.SetRaging(hero, true);
+            conditions.ApplyDarkvision(hero, 60f);
+            if (rageFirst)
+                actions.SetRaging(hero, false);
+            else
+                conditions.EndCondition(hero, CFConditionKind.Darkvision);
+
+            Assert.That(light.SeesInDarkness(hero));
+            Assert.That(SEntMan.HasComponent<NightVisionComponent>(hero));
+            if (rageFirst)
+                conditions.EndCondition(hero, CFConditionKind.Darkvision);
+            else
+                actions.SetRaging(hero, false);
+
+            Assert.That(light.SeesInDarkness(hero), Is.False);
+            Assert.That(SEntMan.HasComponent<NightVisionComponent>(hero), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task TemporarySightPreservesExternalNightVision()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Brewer();
+            var existing = SEntMan.EnsureComponent<NightVisionComponent>(hero);
+            existing.LightingColor = Color.Green;
+            existing.NoiseAmount = 0.25f;
+            var conditions = SEntMan.System<CFConditionSystem>();
+            conditions.ApplyDarkvision(hero, 60f);
+            conditions.EndCondition(hero, CFConditionKind.Darkvision);
+            Assert.That(SEntMan.GetComponent<NightVisionComponent>(hero).LightingColor, Is.EqualTo(Color.Green));
+            Assert.That(existing.NoiseAmount, Is.EqualTo(0.25f));
         });
     }
 

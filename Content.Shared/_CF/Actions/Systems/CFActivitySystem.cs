@@ -309,7 +309,7 @@ public sealed partial class CFActivitySystem : EntitySystem
         {
             if (opt.RageDarkvision && CompOrNull<CFSensesComponent>(user)?.Darkvision != true)
             {
-                _features.SetRageVision(user, true);
+                _features.RefreshVision(user);
                 opt.RageGaveVision = true;
             }
 
@@ -323,7 +323,7 @@ public sealed partial class CFActivitySystem : EntitySystem
         }
 
         if (opt.RageGaveVision)
-            _features.SetRageVision(user, false);
+            _features.RefreshVision(user);
 
         if (opt.RageGaveScent)
             RemCompDeferred<Content.Shared.CF.Scent.CFSmellerComponent>(user);
