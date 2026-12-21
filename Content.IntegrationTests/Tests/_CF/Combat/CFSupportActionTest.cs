@@ -371,6 +371,70 @@ public sealed class CFSupportActionTest : GameTest
         });
     }
 
+    [TestCase("CFBonMot", CFAbility.Charisma)]
+    [TestCase("CFDirtyTrick", CFAbility.Dexterity)]
+    public async Task SkillFeatsWorkWithoutASwashbucklerStyle(string id, CFAbility ability)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(high: ability);
+            var target = Foe(1);
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(user);
+            options.PanacheStyle = true;
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>(id));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(user).Single(a =>
+                SEntMan.GetComponent<MetaDataComponent>(a.Owner).EntityPrototype?.ID == id.Replace("CF", "CFAct"));
+            actions.PerformAction(user, action, new CFActivityTargetEvent { Target = target });
+            Assert.That(options.Panache, Is.False);
+            if (id == "CFBonMot")
+            {
+                Assert.That(Conditions.CanRetort(target));
+                Assert.That(Conditions.TryRetort(target));
+                Assert.That(Conditions.CanRetort(target), Is.False);
+            }
+            else
+            {
+                Assert.That(Conditions.Clumsy(target), Is.EqualTo(1));
+                Conditions.ApplyCondition(target, CFConditionKind.Clumsy, 2, 60f, user, 15);
+                Assert.That(Conditions.TryFixTrick(target));
+                Assert.That(Conditions.Clumsy(target), Is.EqualTo(2));
+            }
+        });
+    }
+
+    [Test]
+    public async Task QuipsAndTricksCanBackfireAndAwardPanacheForTheMatchingStyle()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero();
+            var target = Foe(1);
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            var style = SEntMan.GetComponent<CFCombatOptionsComponent>(user);
+            style.PanacheStyle = true;
+            style.WitPanache = true;
+            Conditions.BonMot(user, target, CFDegree.CriticalFailure);
+            Assert.That(bonuses.Total(user, CFBonusStat.Will), Is.EqualTo(-2));
+            Assert.That(Conditions.CanRetort(user), Is.False);
+            Conditions.BonMot(user, target, CFDegree.Success);
+            Assert.That(bonuses.Total(user, CFBonusStat.Will), Is.Zero);
+            Assert.That(style.Panache);
+            style.Panache = false;
+            var rascal = Server.ProtoMan.Index(new ProtoId<CFClassChoicePrototype>("StyleRascal"));
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(user, rascal.Grants, "choice:StyleRascal");
+            Assert.That(style.RascalPanache);
+            Conditions.DirtyTrick(user, target, CFDegree.CriticalSuccess);
+            Assert.That(style.Panache);
+            Assert.That(SEntMan.GetComponent<CFConditionComponent>(target).TrickUntil, Is.EqualTo(System.TimeSpan.MaxValue));
+            Conditions.DirtyTrick(user, target, CFDegree.CriticalFailure);
+            Assert.That(Conditions.IsProne(user));
+        });
+    }
+
     [Test]
     public async Task EntryPointsFollowTheSameRules()
     {

@@ -629,7 +629,9 @@ public sealed partial class CFEffectSystem : EntitySystem
         {
             // A skill check against the target's defense DC: Goblin Song, Catfolk Dance.
             var ability = _prototypes.TryIndex<CFAbilitySkillPrototype>(skill, out var skillProto) ? skillProto.Ability : CFAbility.Dexterity;
-            args.Degree = _conditions.RollSkill(user, target, skill, ability, check.Defense);
+            var attack = args.Traits.Contains("Attack");
+            args.Degree = _conditions.RollSkill(user, target, skill, ability, check.Defense, attackTrait: attack,
+                map: attack ? CFAttackMap.Count : CFAttackMap.None);
             landed = args.Degree.IsSuccess();
         }
         else if (check != null

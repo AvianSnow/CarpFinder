@@ -137,6 +137,10 @@ public sealed partial class CFConditionComponent : Component
 
     public TimeSpan ClumsyUntil;
 
+    /// <summary>A Dirty Trick imposes clumsy 1 independently of other sources until put right.</summary>
+    [AutoNetworkedField]
+    public TimeSpan TrickUntil;
+
     /// <summary>
     /// Enfeebled, drained, doomed, dazzled, fatigued, deafened and fascinated, by kind. The value is the condition's value,
     /// or 1 for one that has none. Read through <c>CFConditionSystem.Value</c>.

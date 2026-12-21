@@ -530,7 +530,7 @@
   parent: CFActivityTarget
   id: CFActBonMot
   name: Bon Mot
-  description: A cutting remark at an enemy within 30 feet, Diplomacy against its Will DC. On a success it takes -2 status to Perception and Will saves for a minute, -3 on a critical success, and a Swashbuckler gains panache.
+  description: A quip against Will within 30 feet. Success lowers Perception and Will by 2, or 3 on a critical success, for a minute or until a retort. Critical failure turns the penalty on you.
   components:
   - type: TargetAction
     range: 6.25
@@ -546,36 +546,14 @@
     skill: Diplomacy
     basicSave: false
   - type: CFDegreeEffects
-    success:
-    - !type:CFBonusEffect
-      stat: Perception
-      type: Status
-      value: -2
-      durationSeconds: 60
-    - !type:CFBonusEffect
-      stat: Will
-      type: Status
-      value: -2
-      durationSeconds: 60
-    - !type:CFGainPanacheEffect {}
-    criticalSuccess:
-    - !type:CFBonusEffect
-      stat: Perception
-      type: Status
-      value: -3
-      durationSeconds: 60
-    - !type:CFBonusEffect
-      stat: Will
-      type: Status
-      value: -3
-      durationSeconds: 60
-    - !type:CFGainPanacheEffect {}
+    effects:
+    - !type:CFBonMotEffect {}
 
 - type: entity
   parent: CFActivityTarget
   id: CFActDirtyTrick
   name: Dirty Trick
-  description: A trick on an enemy in reach, Thievery against its Reflex DC. On a success it is clumsy 1 for 6 seconds, a minute on a critical success, and a Swashbuckler gains panache.
+  description: A Thievery attack against Reflex. The foe is clumsy 1 for a round, or until they fix the problem on a critical success. Critical failure leaves you prone.
   components:
   - type: CFEffectAction
   - type: CFTrait
@@ -587,18 +565,8 @@
     skill: Thievery
     basicSave: false
   - type: CFDegreeEffects
-    success:
-    - !type:CFApplyConditionEffect
-      condition: Clumsy
-      value: 1
-      durationSeconds: 6
-    - !type:CFGainPanacheEffect {}
-    criticalSuccess:
-    - !type:CFApplyConditionEffect
-      condition: Clumsy
-      value: 1
-      durationSeconds: 60
-    - !type:CFGainPanacheEffect {}
+    effects:
+    - !type:CFDirtyTrickEffect {}
 
 - type: entity
   parent: CFActivityTarget

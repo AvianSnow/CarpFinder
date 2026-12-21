@@ -66,7 +66,6 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 **General and skill feats** (`.agent/port-scripts/general_feats.py`: add to `WORKING` and `NOTES`, then run it)
 
 - [ ] First the ones other options hand out: Combat Climber, Terrain Stalker, Quick Squeeze, Specialty Crafting, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Snare Crafting.
-- [ ] Check Bon Mot and Dirty Trick for characters outside the Swashbuckler styles that grant them.
 - [ ] Weapon Proficiency gives martial weapons only, not the advanced one a martial-trained character should get. Toughness and Fleet do not show in the builder's preview.
 - [ ] 119 prerequisites are still text only (familiars, class features, an innovation, a focus pool, an age).
 - [ ] Contract Negotiator and Ravening's Desperation, from other books, match no feat. Check the three backgrounds that name two feats and get both (Hermean Heritor, and those with Hefty Hauler or Diehard).

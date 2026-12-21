@@ -88,6 +88,12 @@ public sealed partial class CFConditionSystem : EntitySystem
                 _speed.RefreshMovementSpeedModifiers(uid);
             }
 
+            if (cond.TrickUntil != TimeSpan.Zero && now >= cond.TrickUntil)
+            {
+                cond.TrickUntil = TimeSpan.Zero;
+                dirty = true;
+            }
+
             if (cond.ClumsyValue > 0 && now >= cond.ClumsyUntil)
             {
                 cond.ClumsyValue = 0;
@@ -1344,8 +1350,8 @@ public sealed partial class CFConditionSystem : EntitySystem
             DefenseStatus(target, defense),
             Frightened(target));
 
-        // An Athletics check with the attack trait is a maneuver: Shove, Trip, Disarm, Grapple, Reposition.
-        if (attackTrait)
+        // Only Athletics attacks are maneuvers. A Thievery attack still counts toward the attack penalty.
+        if (attackTrait && skill == "Athletics")
         {
             mod += _bonuses.Total(user, CFBonusStat.Maneuvers);
             dc += _bonuses.Total(target, CFBonusStat.ManeuverDc);
@@ -1394,7 +1400,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     public int Clumsy(EntityUid uid)
     {
         var timed = TryComp(uid, out CFConditionComponent? cond) ? cond.ClumsyValue : 0;
-        return Math.Max(timed, _encumbrance.IsEncumbered(uid) || HoldsOversized(uid) ? 1 : 0);
+        return Math.Max(timed, cond?.TrickUntil > _timing.CurTime || _encumbrance.IsEncumbered(uid) || HoldsOversized(uid) ? 1 : 0);
     }
 
     /// <summary>Whether the creature has a weapon built for a larger creature in hand, which makes it clumsy 1.</summary>
@@ -1740,7 +1746,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             CFConditionKind.Frightened => cond.Frightened > 0,
             CFConditionKind.Stupefied => cond.StupefiedValue > 0,
             CFConditionKind.Sickened => cond.SickenedValue > 0,
-            CFConditionKind.Clumsy => cond.ClumsyValue > 0,
+            CFConditionKind.Clumsy => cond.ClumsyValue > 0 || cond.TrickUntil > _timing.CurTime,
             CFConditionKind.Blinded => cond.Blinded,
             _ => cond.Values.GetValueOrDefault(kind) > 0,
         };
@@ -1810,6 +1816,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Clumsy:
                 cond.ClumsyValue = 0;
                 cond.ClumsyUntil = TimeSpan.Zero;
+                cond.TrickUntil = TimeSpan.Zero;
                 break;
             case CFConditionKind.Enfeebled:
             case CFConditionKind.Drained:

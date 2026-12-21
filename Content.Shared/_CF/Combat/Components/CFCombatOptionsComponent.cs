@@ -343,6 +343,12 @@ public sealed partial class CFCombatOptionsComponent : Component
     public bool Battledancer;
 
     [DataField, AutoNetworkedField]
+    public bool WitPanache;
+
+    [DataField, AutoNetworkedField]
+    public bool RascalPanache;
+
+    [DataField, AutoNetworkedField]
     public bool FocusedFascination;
 
     /// <summary>Precise Strike also counts for thrown weapon Strikes (Flying Blade).</summary>
@@ -941,6 +947,8 @@ public enum CFCombatOption : byte
     PanacheDisarm,
     PanacheDiversion,
     Battledancer,
+    WitPanache,
+    RascalPanache,
     FocusedFascination,
     FlyingBlade,
     Cruelty,

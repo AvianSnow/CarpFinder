@@ -8,6 +8,8 @@ cf-skill-steal-noticed = A hand is in your pocket!
 cf-skill-steal-caught = Caught picking a pocket!
 
 cf-skill-perform = Perform
+cf-skill-retort = Retort to Bon Mot
+cf-skill-fix-trick = Undo Dirty Trick
 cf-dance-solo = Fascinate only the selected observer
 cf-dance-group = Include nearby enemies in Fascinating Performance
 cf-dance-immune = This observer has already watched your performance.

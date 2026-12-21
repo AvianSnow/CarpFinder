@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Bon Mot and Dirty Trick, 21 December 2026
+
+The same feat actions work for every class. A retort removes a foe’s quip, and a successful Bon Mot clears a failed one. Dirty Trick counts toward the attack penalty and can be undone with a free hand without clearing other clumsy effects. Only the matching Swashbuckler style gains panache. The full build and all 129 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Fascinating Performance and the Battledancer, 21 December 2026
 
 The action rolls once against individual Will DCs. Combat, higher-level observers and Focused Fascination affect the outcome. Expert and master performers can include nearby eligible foes, with immunity for an hour per performer. Battledancers gain the feat and panache on successful performances. The full build and all 85 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

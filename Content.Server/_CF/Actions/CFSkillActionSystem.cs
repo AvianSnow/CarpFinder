@@ -140,6 +140,11 @@ public sealed partial class CFSkillActionSystem : EntitySystem
 
     private void AddSelfVerbs(EntityUid user, ref GetVerbsEvent<InteractionVerb> args)
     {
+        if (_conditions.CanRetort(user))
+            args.Verbs.Add(new InteractionVerb { Text = Loc.GetString("cf-skill-retort"), Act = () => _conditions.TryRetort(user) });
+        if (_conditions.CanFixTrick(user))
+            args.Verbs.Add(new InteractionVerb { Text = Loc.GetString("cf-skill-fix-trick"), Act = () => _conditions.TryFixTrick(user) });
+
         var audience = EntityManager.System<CFFascinatingPerformanceSystem>();
         if (audience.AudienceLimit(user) > 1)
         {

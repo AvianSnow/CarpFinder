@@ -356,8 +356,8 @@ public sealed class CFSocialActionTest : GameTest
                 .Any(action => SEntMan.GetComponent<MetaDataComponent>(action).EntityPrototype?.ID == "CFActBonMot");
             Assert.That(hasBonMot);
             SEntMan.System<CFEffectSystem>().Run(
-                new System.Collections.Generic.List<CFEffect> { new CFGainPanacheEffect() },
-                new CFEffectArgs { User = hero, Source = hero, Target = hero });
+                new System.Collections.Generic.List<CFEffect> { new CFBonMotEffect() },
+                new CFEffectArgs { User = hero, Source = hero, Target = Foe(1) });
             Assert.That(options.Panache, Is.True);
         });
     }

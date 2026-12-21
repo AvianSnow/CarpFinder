@@ -679,6 +679,12 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.PanacheDisarm:
                 options.PanacheDisarm = true;
                 break;
+            case CFCombatOption.WitPanache:
+                options.WitPanache = true;
+                break;
+            case CFCombatOption.RascalPanache:
+                options.RascalPanache = true;
+                break;
             case CFCombatOption.Battledancer:
                 options.Battledancer = true;
                 break;

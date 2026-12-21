@@ -81,8 +81,10 @@
   trainedSkills:
     - Thievery
   grants:
-    - !type:CFGrantAction
-      action: CFActDirtyTrick
+    - !type:CFGrantFeat
+      feat: CFDirtyTrick
+    - !type:CFGrantOption
+      option: RascalPanache
     - !type:CFGrantWhile
       while: Panache
       stat: SkillChecks
@@ -99,8 +101,10 @@
   trainedSkills:
     - Diplomacy
   grants:
-    - !type:CFGrantAction
-      action: CFActBonMot
+    - !type:CFGrantFeat
+      feat: CFBonMot
+    - !type:CFGrantOption
+      option: WitPanache
     - !type:CFGrantWhile
       while: Panache
       stat: SkillChecks

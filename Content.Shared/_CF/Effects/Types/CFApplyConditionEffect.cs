@@ -64,15 +64,6 @@ public sealed partial class CFMercyEffect : CFEffect
     }
 }
 
-/// <summary>The user gains panache, if it is a Swashbuckler: what a style's own action does on a success (Bon Mot, Dirty Trick).</summary>
-public sealed partial class CFGainPanacheEffect : CFEffect
-{
-    public override void Apply(IEntityManager entities, CFEffectArgs args)
-    {
-        entities.System<Content.Shared.CF.Combat.CFConditionSystem>().GainPanache(args.User);
-    }
-}
-
 /// <summary>Person of Interest: for a minute, the user's Devise a Stratagem against the target costs no action.</summary>
 public sealed partial class CFPersonOfInterestEffect : CFEffect
 {
