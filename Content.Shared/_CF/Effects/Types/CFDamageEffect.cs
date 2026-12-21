@@ -1,5 +1,6 @@
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.DamageTypes;
 using Robust.Shared.Prototypes;
 
@@ -87,6 +88,14 @@ public sealed partial class CFDamageEffect : CFEffect
 
         var system = entities.System<CFEffectSystem>();
         var damageType = args.DamageTypeOverride ?? (InnovationCore ? entities.System<Content.Shared.CF.Classes.CFInventorSystem>().CoreType(args.User) : DamageType);
+        // A submerged flaming weapon still deals the physical Strike, but its flames go out.
+        if (damageType == "Fire" && entities.HasComponent<CFWeaponComponent>(args.Source))
+        {
+            var water = entities.System<CFWaterSystem>();
+            if (water.Submerged(args.User) || water.Submerged(target))
+                return;
+        }
+
         var multiplier = ScaleByDegree ? CFEffectSystem.DamageMultiplier(args) : 1f;
         if (multiplier <= 0f)
         {

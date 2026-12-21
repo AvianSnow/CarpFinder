@@ -2,6 +2,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Traits;
 using Content.Shared.Movement.Systems;
@@ -30,6 +31,7 @@ public sealed partial class CFBonusSystem : EntitySystem
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private CFShieldSystem _shields = default!;
+    [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
@@ -504,6 +506,7 @@ public sealed partial class CFBonusSystem : EntitySystem
             return damage;
 
         var resist = Math.Max(GuardianArmorResistance(target, damageType), _inventor.Resistance(target, damageType));
+        resist = Math.Max(resist, _water.Resistance(target, damageType));
         var weak = 0;
         if (TryComp(target, out CFResistancesComponent? comp))
         {

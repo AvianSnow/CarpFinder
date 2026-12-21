@@ -520,9 +520,9 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// The circumstance penalty to an attack roll by <paramref name="attacker"/> against <paramref name="target"/>: prone,
     /// or an Overextending Feint. They do not stack with each other or with another circumstance penalty.
     /// </summary>
-    public int CircumstanceAttackPenalty(EntityUid attacker, EntityUid target, bool ranged = false)
+    public int CircumstanceAttackPenalty(EntityUid attacker, EntityUid target, bool ranged = false, int terrainPenalty = 0)
     {
-        var penalty = IsProne(attacker) ? -2 : 0;
+        var penalty = Math.Min(terrainPenalty, IsProne(attacker) ? -2 : 0);
         if (ranged && penalty == 0 && _censers.InSmoke(target))
             penalty = -1;
         if (TryComp(attacker, out CFConditionComponent? cond)

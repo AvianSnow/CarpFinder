@@ -2,7 +2,11 @@ using System;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
+using Content.Shared.Actions.Events;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Effects;
+using Content.Shared.CF.Spells;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Terrain;
 using Content.Shared.Movement.Components;
@@ -97,6 +101,113 @@ public sealed class CFSwimmingTest : GameTest
             Assert.That(walker.SwimFeet, Is.EqualTo(feet));
             Assert.That(walker.WaterBreathing, Is.EqualTo(breathes));
             Assert.That(walker.Multiplier, Is.EqualTo(feet / 25f).Within(0.01f));
+        });
+    }
+
+    [Test]
+    public async Task SwimmingResistsAcidAndFireWithoutStackingAndMarauderProtectsMelee()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 3, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Water(0, 0);
+            var hero = Swimmer();
+            var target = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(1, 0));
+            var water = SEntMan.System<CFWaterSystem>();
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            Assert.That(Check(hero).Water, Is.EqualTo(CFWaterState.Swimming));
+            Assert.That(bonuses.ModifyDamage(hero, "Acid", 8), Is.EqualTo(3));
+            Assert.That(bonuses.ModifyDamage(hero, "Fire", 4), Is.Zero);
+            Assert.That(bonuses.ModifyDamage(hero, "Cold", 8), Is.EqualTo(8));
+            bonuses.AddResistance(hero, "Fire", 7, false, 60f);
+            Assert.That(bonuses.ModifyDamage(hero, "Fire", 10), Is.EqualTo(3));
+            Assert.That(water.AttackPenalty(hero, target, "Piercing", false), Is.Zero);
+            Assert.That(water.AttackPenalty(hero, target, "Slashing", false), Is.EqualTo(-2));
+            Assert.That(water.AttackPenalty(target, hero, "Bludgeoning", false), Is.EqualTo(-2));
+            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFUnderwaterMarauder");
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFUnderwaterMarauder");
+            Assert.That(water.AttackPenalty(hero, target, "Slashing", false), Is.Zero);
+            Assert.That(SEntMan.System<CFConditionSystem>().IsOffGuardTo(hero, target), Is.False);
+            SEntMan.SpawnAttachedTo("CFBridgeWooden", _map.Local(0, 0));
+            Assert.That(Check(hero).Water, Is.EqualTo(CFWaterState.Dry));
+            Assert.That(bonuses.ModifyDamage(hero, "Acid", 8), Is.EqualTo(8));
+            Assert.That(water.AttackPenalty(target, hero, "Bludgeoning", false), Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task SubmergedTargetShortensShotsAndWaterPenaltiesDoNotStack()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 6, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var target = Swimmer();
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(3, 0));
+            SEntMan.EnsureComponent<CFCombatantComponent>(hero);
+            SEntMan.EnsureComponent<CFAbilityScoreComponent>(hero);
+            var strikes = SEntMan.System<CFStrikeSystem>();
+            var water = SEntMan.System<CFWaterSystem>();
+            var bow = new CFStrikeWeaponStats(1, 6, "Piercing", "Simple", CFWeaponTraits.None, Ranged: true, RangeIncrementFeet: 20);
+            var actions = SEntMan.EnsureComponent<CFActionPoolComponent>(hero);
+            int FirstShot(CFStrikeWeaponStats shot)
+            {
+                // RangedAttackModifier counts an attack. Compare only first attacks of a turn.
+                actions.MapAttacks = 0;
+                return strikes.RangedAttackModifier(hero, target, shot);
+            }
+
+            var dry = FirstShot(bow);
+            Water(0, 0);
+            Water(1, 0);
+            Water(-1, 0);
+            Water(0, 1);
+            Water(0, -1);
+            Assert.That(Check(target).Water, Is.EqualTo(CFWaterState.Swimming));
+            Assert.That(FirstShot(bow), Is.EqualTo(dry));
+            SEntMan.EnsureComponent<KnockedDownComponent>(target);
+            Assert.That(Check(target).Water, Is.EqualTo(CFWaterState.Submerged));
+            Assert.That(FirstShot(bow), Is.EqualTo(dry - 2));
+            var sling = bow with { DamageType = "Bludgeoning" };
+            Assert.That(FirstShot(sling), Is.EqualTo(dry - 4));
+            SEntMan.System<CFBonusSystem>().AddBonus(hero, CFBonusStat.AttackRoll, CFBonusType.Circumstance, -1, 60f);
+            Assert.That(FirstShot(sling), Is.EqualTo(dry - 4));
+            Assert.That(water.RangeIncrement(target, hero, 20), Is.EqualTo(10));
+        });
+    }
+
+    [Test]
+    public async Task FireIsBlockedBeforePaymentExceptForMarinersIgnition()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Water(0, 0);
+            Water(1, 0);
+            Water(-1, 0);
+            Water(0, 1);
+            Water(0, -1);
+            var hero = Swimmer();
+            var ignition = SEntMan.SpawnAttachedTo("CFIgnition", _map.Local(0, 0));
+            var flame = SEntMan.SpawnAttachedTo("CFBreatheFire", _map.Local(0, 0));
+            var spells = SEntMan.System<CFSpellSystem>();
+            var cast = SEntMan.GetComponent<CFSpellComponent>(ignition);
+            bool Allowed(EntityUid source)
+            {
+                var attempt = new ActionAttemptEvent(hero, hero);
+                SEntMan.EventBus.RaiseLocalEvent(source, ref attempt);
+                return !attempt.Cancelled;
+            }
+
+            Assert.That(Check(hero).Water, Is.EqualTo(CFWaterState.Swimming));
+            Assert.That(Allowed(ignition));
+            SEntMan.EnsureComponent<KnockedDownComponent>(hero);
+            Assert.That(Check(hero).Water, Is.EqualTo(CFWaterState.Submerged));
+            Assert.That(Allowed(ignition), Is.False);
+            Assert.That(spells.TrySpend(hero, (ignition, cast)), Is.False);
+            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFMarinersFire");
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFMarinersFire");
+            Assert.That(Allowed(ignition));
+            Assert.That(Allowed(flame), Is.False);
         });
     }
 

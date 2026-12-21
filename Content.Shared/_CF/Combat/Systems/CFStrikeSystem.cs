@@ -7,6 +7,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.DamageTypes;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Effects;
@@ -63,6 +64,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFWeaponSystem _weapons = default!;
     [Dependency] private CFShieldSystem _shields = default!;
+    [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFStanceSystem _stances = default!;
@@ -516,6 +518,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         float distanceFeet,
         bool ignoreVolley)
     {
+        if (weapon.Ranged)
+            weapon = weapon with { RangeIncrementFeet = _water.RangeIncrement(user, target, weapon.RangeIncrementFeet) };
+
         var bonus = CFMelee.AttackBonus(abilities, combat, weapon, _weapons.Rank(combat, weapon), distanceFeet, ignoreVolley);
 
         // A battle form's attacks use its own modifier, unless the creature's is higher.
@@ -529,7 +534,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (!weapon.Ranged)
             bonus -= _conditions.Value(user, CFConditionKind.Enfeebled);
 
-        bonus += _conditions.CircumstanceAttackPenalty(user, target, weapon.Ranged);
+        var type = weapon.Traits.Versatile.Count == 0 ? weapon.DamageType : ChooseDamageType(target, weapon);
+        var waterPenalty = _water.AttackPenalty(user, target, type, weapon.Ranged);
+        bonus += _conditions.CircumstanceAttackPenalty(user, target, weapon.Ranged, waterPenalty);
         // Guiding Shot: the first ally to follow the shot has the way shown.
         bonus += _conditions.TakeGuidance(target, user);
         if (weapon.Ranged)
@@ -831,7 +838,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             weapon = weapon with { RangeIncrementFeet = weapon.RangeIncrementFeet + 10 };
         if (weapon.Ranged && _stances.Current(user) is { PointBlank: true })
         {
-            var first = weapon.RangeIncrementFeet > 0 ? weapon.RangeIncrementFeet : 30;
+            var first = _water.RangeIncrement(user, target, weapon.RangeIncrementFeet > 0 ? weapon.RangeIncrementFeet : 30);
             if (distanceFeet <= first)
             {
                 ignoreVolley = true;

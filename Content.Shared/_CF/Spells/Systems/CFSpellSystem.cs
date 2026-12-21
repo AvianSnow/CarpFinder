@@ -7,6 +7,7 @@ using Content.Shared.Actions.Events;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Effects;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
@@ -21,6 +22,7 @@ namespace Content.Shared.CF.Spells;
 public sealed partial class CFSpellSystem : EntitySystem
 {
     [Dependency] private CFActivitySystem _activities = default!;
+    [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private CFPsiSystem _psi = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -486,6 +488,12 @@ public sealed partial class CFSpellSystem : EntitySystem
 
     public bool TrySpend(EntityUid caster, Entity<CFSpellComponent> spell)
     {
+        if (_water.BlocksFire(caster, spell.Owner))
+        {
+            _popup.PopupEntity(Loc.GetString("cf-water-no-fire"), caster, caster);
+            return false;
+        }
+
         spell.Comp.CastRank = 0;
         var wanted = spell.Comp.ChosenRank;
         spell.Comp.ChosenRank = 0;

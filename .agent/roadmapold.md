@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Aquatic combat, 21 December 2026
+
+Swimming grants acid and fire resistance 5. Bludgeoning and slashing attacks through water take a circumstance penalty, with an exception for Underwater Marauder in melee. Submerged shots use half range. Fire actions and spells are blocked underwater except for Ignition with Mariner's Fire. Testing caught a duplicate spell subscription, now handled by the existing listener. A skipped shooting test failed in isolation because it compared consecutive attacks. It now compares the first shot of each turn. The full Tools build, all 130 tests and 183 seconds in Sky Castle gameplay passed without logged errors on the corrected run.
+
 ## Censer smoke, 21 December 2026
 
 A held censer makes nearby creatures harder to spot and shoot. Use it in hand to thicken the smoke in both directions for six seconds. Right-click to extinguish or relight it. Adepts choose a radius and enemies casting spells or using linguistic actions inside risk sickness once per six seconds. The effect reuses the credited CEV-Eris smoke sprite. The full Tools build, 123 tests and 183 seconds in Sky Castle gameplay passed without logged errors.

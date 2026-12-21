@@ -6,6 +6,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Hazards;
 using Content.Shared.CF.Spells;
+using Content.Shared.CF.Terrain;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
@@ -45,6 +46,7 @@ public sealed partial class CFActivitySystem : EntitySystem
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFTrapLayerSystem _traps = default!;
     [Dependency] private CFSpellSystem _spells = default!;
+    [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -59,7 +61,8 @@ public sealed partial class CFActivitySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnSpellAttempt(Entity<CFSpellComponent> spell, ref ActionAttemptEvent args)
     {
-        if (!TryComp(args.User, out CFCombatOptionsComponent? opt) || !opt.Raging)
+        _water.CheckFire(spell.Owner, ref args);
+        if (args.Cancelled || !TryComp(args.User, out CFCombatOptionsComponent? opt) || !opt.Raging)
             return;
 
         args.Cancelled = true;

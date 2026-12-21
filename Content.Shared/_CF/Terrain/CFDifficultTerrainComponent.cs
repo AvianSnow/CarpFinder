@@ -87,6 +87,9 @@ public sealed partial class CFTerrainWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public bool UnderwaterMarauder;
 
+    [DataField, AutoNetworkedField]
+    public bool MarinersFire;
+
     [DataField]
     public bool WaterBreathing;
 
