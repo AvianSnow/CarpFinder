@@ -307,6 +307,17 @@ public sealed class CFOutdoorsTest : GameTest
             Assert.That(conditions.TargetingDc(observer, near), Is.Zero);
             Assert.That(conditions.TargetingDc(observer, far), Is.EqualTo(ordinary));
             Assert.That(conditions.TargetingDc(hero, far), Is.EqualTo(tengu));
+            Assert.That(conditions.TargetingDc(observer, far, targetedSpell: true), Is.EqualTo(ordinary));
+
+            var order = Server.ProtoMan.Index(new ProtoId<CFClassChoicePrototype>("OrderStorm"));
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(observer, order.Grants, "choice:OrderStorm");
+            Assert.That(conditions.TargetingDc(observer, far, targetedSpell: true), Is.Zero);
+            Assert.That(conditions.PassFlatCheck(observer, far, d20: 1, targetedSpell: true));
+            Assert.That(conditions.TargetingDc(observer, far), Is.EqualTo(ordinary), "Weapons are still affected.");
+
+            conditions.ApplyConcealed(near, 5, false, 6);
+            Assert.That(conditions.TargetingDc(observer, near, targetedSpell: true), Is.EqualTo(5),
+                "A spell target's own concealment still matters.");
 
             SEntMan.SpawnAttachedTo("CFOutdoorsTestRoof", _map.Local(0, 0));
             SEntMan.SpawnAttachedTo("CFOutdoorsTestRoof", _map.Local(x, 0));

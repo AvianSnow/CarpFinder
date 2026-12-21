@@ -16,7 +16,7 @@ public sealed partial class CFLightSystem
     /// Smoke in either creature's space, or enough rain or fog between them to interfere with sight.
     /// Keep these checks separate from light. Darkvision cannot see through smoke.
     /// </summary>
-    public bool AirConceals(EntityUid observer, EntityUid target)
+    public bool AirConceals(EntityUid observer, EntityUid target, bool targetedSpell = false)
     {
         if (observer == target || !HasComp<MobStateComponent>(observer) || PreciseSense(observer, target))
             return false;
@@ -26,6 +26,10 @@ public sealed partial class CFLightSystem
             && (EntityManager.System<CFCenserSystem>().Conceals(observer, target)
                 || SmokeAt(observer) || SmokeAt(target)))
             return true;
+
+        // Storm Born bypasses only weather. A censer, ordinary smoke and dim light still apply.
+        if (targetedSpell && CompOrNull<CFCombatOptionsComponent>(observer)?.StormBorn == true)
+            return false;
 
         var from = _transform.GetMapCoordinates(observer);
         var to = _transform.GetMapCoordinates(target);

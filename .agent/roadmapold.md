@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Storm Born, 21 December 2026
+
+A Storm Druid’s directly targeted spells ignore mist, thunderstorms and heavy snow for the concealment check. Weapons, smoke, dim light and other sources of concealment keep their usual checks. Weather in CarpFinder imposes no separate numeric penalty on Perception or ranged spell attack rolls. The full build and all 81 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Magpie Snatch, 21 December 2026
 
 The Tengu wheel action spends two actions and selects an unattended object. Move past it within two Strides and six seconds to pick it up with a free hand. The game tracks distance walked including detours. The attempt ends if the item is claimed, you can no longer Stride on foot or you change grids. The full build and all 92 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

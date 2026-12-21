@@ -592,9 +592,10 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// Failure means the effect misses. Attacking yourself skips it.
     /// </summary>
     /// <param name="ignoreConcealed">The concealed condition does not count (Hunter's Aim). Being hidden still does.</param>
-    public bool PassFlatCheck(EntityUid attacker, EntityUid target, bool ignoreConcealed = false, int? d20 = null)
+    public bool PassFlatCheck(EntityUid attacker, EntityUid target, bool ignoreConcealed = false, int? d20 = null,
+        bool targetedSpell = false)
     {
-        var dc = TargetingDc(attacker, target, ignoreConcealed);
+        var dc = TargetingDc(attacker, target, ignoreConcealed, targetedSpell);
         if (dc <= 0)
             return true;
 
@@ -606,7 +607,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         return false;
     }
 
-    public int TargetingDc(EntityUid attacker, EntityUid target, bool ignoreConcealed = false)
+    public int TargetingDc(EntityUid attacker, EntityUid target, bool ignoreConcealed = false, bool targetedSpell = false)
     {
         if (attacker == target)
             return 0;
@@ -639,7 +640,7 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         // Dim light conceals from eyes with no low-light vision, and darkness hides from eyes with no darkvision.
         var obscured = _light.Obscured(target, attacker);
-        if (!ignoreConcealed && (obscured == CFObscured.Concealed || _light.AirConceals(attacker, target)))
+        if (!ignoreConcealed && (obscured == CFObscured.Concealed || _light.AirConceals(attacker, target, targetedSpell)))
             dc = Math.Max(dc, sense is { ConcealedFlatDc: > 0 } ? Math.Min(ConcealedFlatCheck, sense.ConcealedFlatDc) : ConcealedFlatCheck);
 
         var unseen = obscured == CFObscured.Hidden || _stealth.IsUnseenBy(target, attacker);

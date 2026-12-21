@@ -163,6 +163,7 @@ public sealed partial class CFCombatOptionsComponent : Component
     public bool LieToMe;
     [DataField, AutoNetworkedField] public bool ScoundrelsSurprise;
     [DataField, AutoNetworkedField] public bool AnthropomorphicShape;
+    [DataField, AutoNetworkedField] public bool StormBorn;
 
     [DataField, AutoNetworkedField]
     public bool ForestCover;
@@ -1093,6 +1094,7 @@ public enum CFCombatOption : byte
     LieToMe,
     ScoundrelsSurprise,
     AnthropomorphicShape,
+    StormBorn,
     ForestCover,
     KnownWeaknesses,
     EmotionalPush,

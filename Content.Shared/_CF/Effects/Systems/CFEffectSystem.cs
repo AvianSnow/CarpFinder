@@ -594,7 +594,8 @@ public sealed partial class CFEffectSystem : EntitySystem
             && (check.HarmedBy is not { } harm || CFVitalEnergies.HarmsFor(EntityManager, user, target, harm)))
             _conditions.NoteThreat(user, target);
 
-        if (user != target && !_conditions.PassFlatCheck(user, target))
+        if (user != target && !_conditions.PassFlatCheck(user, target,
+                targetedSpell: areaOrigin == null && HasComp<CFSpellComponent>(source)))
             return false;
 
         var args = BuildArgs(source, user, target, Transform(target).Coordinates, check, out var stats);
