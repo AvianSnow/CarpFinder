@@ -43,7 +43,13 @@ public sealed partial class CFGatherDoAfterEvent : SimpleDoAfterEvent;
 public sealed partial class CFConversationDoAfterEvent : DoAfterEvent
 {
     [DataField] public bool Coerce;
+    [DataField] public int PerformanceMinutes;
     [DataField] public List<NetEntity> Listeners = new();
 
-    public override DoAfterEvent Clone() => this;
+    public override DoAfterEvent Clone() => new CFConversationDoAfterEvent
+    {
+        Coerce = Coerce,
+        PerformanceMinutes = PerformanceMinutes,
+        Listeners = new List<NetEntity>(Listeners),
+    };
 }

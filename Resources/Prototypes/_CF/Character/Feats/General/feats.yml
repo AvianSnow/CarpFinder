@@ -667,7 +667,9 @@
   - "Trained in Performance"
   requiresSkill: Performance
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: ImpressivePerformance
 
 - type: cfFeat
   id: CFImproviseTool

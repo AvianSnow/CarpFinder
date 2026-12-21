@@ -18,6 +18,7 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.LastingCoercion] = (c, value) => c.LastingCoercion = value,
         [CFCombatOption.CharmingLiar] = (c, value) => c.CharmingLiar = value,
         [CFCombatOption.Hobnobber] = (c, value) => c.Hobnobber = value,
+        [CFCombatOption.ImpressivePerformance] = (c, value) => c.ImpressivePerformance = value,
         [CFCombatOption.Diehard] = (c, value) => c.Diehard = value,
         [CFCombatOption.Forager] = (c, value) => c.Forager = value,
         [CFCombatOption.HeftyHauler] = (c, value) => c.HeftyHauler = value,

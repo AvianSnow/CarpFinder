@@ -42,7 +42,7 @@ public sealed partial class CFNpcAttitudeSystem
     }
 
     /// <summary>The clicked listener comes first, then the closest available conversations.</summary>
-    public List<EntityUid> Listeners(EntityUid user, EntityUid target, bool coerce = false)
+    public List<EntityUid> Listeners(EntityUid user, EntityUid target, bool coerce = false, int? audienceLimit = null)
     {
         var subjects = new List<EntityUid>();
         if (!CanListen(user, target, coerce, out var first))
@@ -50,7 +50,7 @@ public sealed partial class CFNpcAttitudeSystem
 
         subjects.Add(target);
         var contacts = new HashSet<EntityUid> { first };
-        var limit = coerce ? CoercionLimit(user) : GroupSize(user).Limit;
+        var limit = audienceLimit ?? (coerce ? CoercionLimit(user) : GroupSize(user).Limit);
         if (limit == 1)
             return subjects;
 
@@ -102,12 +102,17 @@ public sealed partial class CFNpcAttitudeSystem
             return;
 
         args.Handled = true;
+        var performing = args.PerformanceMinutes > 0;
+        if (performing && CompOrNull<CFCombatOptionsComponent>(ent)?.ImpressivePerformance != true)
+            return;
         var (limit, modifier) = args.Coerce ? (CoercionLimit(ent), 0) : GroupSize(ent);
+        if (performing && args.PerformanceMinutes > 1)
+            (limit, modifier) = (PerformanceLimit(args.PerformanceMinutes), 0);
         var subjects = new List<EntityUid>();
         var contacts = new List<EntityUid>();
         foreach (var id in args.Listeners)
         {
-            if (!TryGetEntity(id, out var listener) || !CanListen(ent, listener.Value, args.Coerce, out var contact)
+            if (!TryGetEntity(id, out var listener) || !CanHearPresentation(ent, listener.Value, args, out var contact)
                 || contacts.Contains(contact))
                 continue;
             contacts.Add(contact);
@@ -119,7 +124,7 @@ public sealed partial class CFNpcAttitudeSystem
         if (subjects.Count == 0 || subjects[0] != target)
             return;
 
-        var skill = args.Coerce ? "Intimidation" : "Diplomacy";
+        var skill = args.Coerce ? "Intimidation" : performing ? "Performance" : "Diplomacy";
         var degrees = _conditions.RollGroupWill(ent, skill, subjects, subjects.Count == 1 ? 0 : modifier,
             args.Coerce ? null : listener => ImpressionBonus(ent, listener, skill));
         for (var i = 0; i < degrees.Count; i++)

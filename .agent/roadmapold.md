@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Impressive Performance, 21 December 2026
+
+A trained performer with the feat can introduce themselves through Performance. Longer sets offer larger audiences without the group penalty. A listener who misses part of the show drops out. The full build and all 76 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Ancestry benefits in conversations, 21 December 2026
 
 Sweetbreath modifies impressions when both participants breathe freely. Runtboss changes Coerce outcomes against goblins. Draconic Sycophant and Fey Fellowship allow a quick introduction for matching listeners and a later conversation after failure. The full build and all 116 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

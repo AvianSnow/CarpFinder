@@ -90,6 +90,9 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
                 Text = Loc.GetString(immediate ? "cf-attitude-quick" : "cf-attitude-impress"),
                 Act = () => StartImpression(user, target),
             });
+            if (CompOrNull<CFCombatOptionsComponent>(user)?.ImpressivePerformance == true)
+                AddPerformance(user, target, args, conversation != null);
+
             if (conversation == null && CanGreetQuickly(user, target))
             {
                 args.Verbs.Add(new InteractionVerb

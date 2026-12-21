@@ -408,6 +408,52 @@ public sealed class CFShopkeeperTest : GameTest
         });
     }
 
+    [TestCase(1, 0)]
+    [TestCase(10, 10)]
+    [TestCase(60, 20)]
+    [TestCase(120, 50)]
+    [TestCase(90, 0)]
+    public void PerformanceAudienceLimits(int minutes, int limit)
+    {
+        Assert.That(CFNpcAttitudeSystem.PerformanceLimit(minutes), Is.EqualTo(limit));
+    }
+
+    [Test]
+    public async Task PerformanceRequiresTheFeatAndAContinuousAudience()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid first = default, second = default, user = default;
+        await Server.WaitAssertion(() =>
+        {
+            first = Keeper();
+            second = SEntMan.SpawnAttachedTo("CFMobUristShopkeeper", _map.Local(2, 0));
+            SEntMan.System<CFGOAPDriverSystem>().Pause(first);
+            SEntMan.System<CFGOAPDriverSystem>().Pause(second);
+            user = Speaker();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.StartPerformance(user, first), Is.False);
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFImpressivePerformance"));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            Assert.That(system.StartPerformance(user, first, 3, group: true), Is.False);
+            Assert.That(system.StartPerformance(user, first, group: true));
+        });
+
+        await RunSeconds(1);
+        await Server.WaitPost(() => SEntMan.System<CFConditionSystem>()
+            .ApplyCondition(second, CFConditionKind.Deafened, 1, 60f, user, 15));
+        await RunSeconds(1);
+        await Server.WaitPost(() => SEntMan.System<CFConditionSystem>().EndCondition(second, CFConditionKind.Deafened));
+        await RunSeconds(CFNpcAttitudeSystem.TalkSeconds);
+
+        await Server.WaitAssertion(() =>
+        {
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.Attitude(user, first), Is.GreaterThanOrEqualTo(CFNpcAttitude.Friendly));
+            Assert.That(system.Attitude(user, second), Is.EqualTo(CFNpcAttitude.Indifferent));
+            Assert.That(system.StartPerformance(user, first), Is.False);
+        });
+    }
+
     [Test]
     public async Task ImpressionTakesTimeAndBelongsToOneSpeaker()
     {
