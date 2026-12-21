@@ -124,6 +124,12 @@ public sealed partial class CFCombatOptionsComponent : Component
     public bool MagicalShorthand;
 
     [DataField, AutoNetworkedField]
+    public bool QuickIdentification;
+
+    [DataField, AutoNetworkedField]
+    public bool AssuredIdentification;
+
+    [DataField, AutoNetworkedField]
     public bool Songbird;
 
     [DataField, AutoNetworkedField]
@@ -1036,6 +1042,8 @@ public enum CFCombatOption : byte
     PhalanxFormation,
     QuickDisguise,
     MagicalShorthand,
+    QuickIdentification,
+    AssuredIdentification,
     Songbird,
     LengthyDiversion,
     ImpressivePerformance,

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Seer Elf and identification feats, 21 December 2026
+
+Seer Elf grants a circumstance bonus to Identify Magic and reading spell pages. Assured Identification prevents false identifications. Quick Identification cuts the usual three actions down to two or, at master, one. The examine button displays the cost for the skill the character will actually use. The full build and all 74 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Magical Shorthand and Spellbook Prodigy, 21 December 2026
 
 Expertise in any magical skill qualifies for Magical Shorthand. Studying takes three seconds with a reduced material cost. Copying a page can use the character’s one job for a further discount on that spell. Spellbook Prodigy grants the feat and protects a wizard’s materials on failure. The general feat importer preserves these grants and the recent movement and social options. The full build and all 117 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

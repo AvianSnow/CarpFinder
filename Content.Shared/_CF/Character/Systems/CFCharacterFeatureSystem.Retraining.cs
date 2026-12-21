@@ -22,6 +22,8 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.LengthyDiversion] = (c, value) => c.LengthyDiversion = value,
         [CFCombatOption.QuickDisguise] = (c, value) => c.QuickDisguise = value,
         [CFCombatOption.MagicalShorthand] = (c, value) => c.MagicalShorthand = value,
+        [CFCombatOption.QuickIdentification] = (c, value) => c.QuickIdentification = value,
+        [CFCombatOption.AssuredIdentification] = (c, value) => c.AssuredIdentification = value,
         [CFCombatOption.Songbird] = (c, value) => c.Songbird = value,
         [CFCombatOption.Diehard] = (c, value) => c.Diehard = value,
         [CFCombatOption.Forager] = (c, value) => c.Forager = value,

@@ -31,7 +31,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 - [ ] **Decide what, if anything, these become in real time:** Ready, Delay, Point Out, Avert Gaze, Arrest a Fall.
 - [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Mug, Plant Evidence, Sabotage, Magpie Snatch, the Deft epithet's Steal.
 - [ ] **Disguises and performing in a fight:** Scoundrel's Surprise, Wolf in Sheep's Clothing, the Impersonator Android bonus for passing as a human version of yourself, Anthropomorphic Shape. Enjoy the Show.
-- [ ] **Identify Magic left:** the item's name still shows; Identify Alchemy, curses, Quick and Assured Identification, the Seer Elf's bonus.
+- [ ] **Identify Magic left:** hide the name of an unknown item, Identify Alchemy, curses.
 - [ ] **Escape** takes no multiple attack penalty, and a restrained creature is not limited to Escape as its only attack.
 
 ### 1.3 Character options that still say TBA

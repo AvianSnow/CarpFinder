@@ -117,7 +117,11 @@
   level: 2
   prerequisites:
   - "Expert in Arcana, Expert in Nature, Expert in Occultism, or Expert in Religion"
-  pendingAction: true
+  requiresAnySkill: [Arcana, Nature, Occultism, Religion]
+  requiresRank: Expert
+  grants:
+  - !type:CFGrantOption
+    option: AssuredIdentification
 
 - type: cfFeat
   id: CFAutomaticKnowledge
@@ -1026,7 +1030,11 @@
   level: 1
   prerequisites:
   - "trained in Arcana, Nature, Occultism, or Religion"
-  pendingAction: true
+  requiresAnySkill: [Arcana, Nature, Occultism, Religion]
+  requiresRank: Trained
+  grants:
+  - !type:CFGrantOption
+    option: QuickIdentification
 
 - type: cfFeat
   id: CFQuickJump

@@ -4,6 +4,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Languages;
+using Content.Shared.CF.Magic;
 using Content.Shared.CF.Spells;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
@@ -20,6 +21,7 @@ public sealed partial class CFSpellStudySystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
+    [Dependency] private CFIdentifySystem _identify = default!;
     [Dependency] private CFLanguageSystem _languages = default!;
     [Dependency] private CFFightSystem _fight = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -55,7 +57,7 @@ public sealed partial class CFSpellStudySystem : EntitySystem
             if (CFDefense.SkillRank(_prototypes, combat, choice.Skill) < CFProficiencyRank.Trained)
                 continue;
             var bonus = CFDefense.SkillModifier(_prototypes, combat, abilities, choice.Skill, choice.Ability,
-                _conditions.SkillBonus(user, choice.Skill));
+                _conditions.SkillBonus(user, choice.Skill) + _identify.SeerBonus(user, choice.Skill));
             if (bonus > highest)
             {
                 best = choice;
@@ -113,7 +115,7 @@ public sealed partial class CFSpellStudySystem : EntitySystem
             return;
         var dc = CFCraftingRules.Dc(Math.Max(1, spell.Rank * 2 - 1), spell.Rarity);
         var result = _conditions.RollSkillAgainst(ent, choice.Skill, choice.Ability, dc, out _,
-            itemBonus: page.Failed.Contains(ent) ? -2 : 0);
+            itemBonus: _identify.SeerBonus(ent, choice.Skill) - (page.Failed.Contains(ent) ? 2 : 0));
         if (result.IsSuccess())
         {
             page.Readers.Add(ent);

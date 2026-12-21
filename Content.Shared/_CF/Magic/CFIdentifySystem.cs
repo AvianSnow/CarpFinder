@@ -5,6 +5,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
 using Content.Shared.CF.Traits;
 using Content.Shared.Examine;
@@ -40,6 +41,9 @@ public sealed partial class CFIdentifySystem : EntitySystem
         ("Occultism", CFAbility.Intelligence, "Occult"),
         ("Religion", CFAbility.Wisdom, "Divine"),
     };
+
+    private static readonly ProtoId<CFHeritagePrototype> SeerElf = "SeerElf";
+    [Dependency] private CFBonusSystem _bonuses = default!;
 
     private static readonly ProtoId<TagPrototype> PotionTag = "CFPotion";
     private static readonly ProtoId<TagPrototype> MagicalTag = "CFMagical";
@@ -172,10 +176,13 @@ public sealed partial class CFIdentifySystem : EntitySystem
             return null;
         }
 
-        if (!_actions.TrySpendActions(user, ActionCost))
+        if (!_actions.TrySpendActions(user, IdentifyCost(user, skill)))
             return null;
 
-        var degree = _conditions.RollSkillAgainst(user, skill, ability, Dc(item) + harder, out _);
+        var degree = _conditions.RollSkillAgainst(user, skill, ability, Dc(item) + harder, out _,
+            itemBonus: SeerBonus(user, skill));
+        if (degree == CFDegree.CriticalFailure && CompOrNull<CFCombatOptionsComponent>(user)?.AssuredIdentification == true)
+            degree = CFDegree.Failure;
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
@@ -197,6 +204,24 @@ public sealed partial class CFIdentifySystem : EntitySystem
             : Loc.GetString("cf-identify-success", ("name", NameOf(knowledge.Known[kind])));
         _popup.PopupEntity(text, user, user);
         return degree;
+    }
+
+    // The ordinary examination already takes three actions in CarpFinder.
+    public int IdentifyCost(EntityUid user, string skill)
+    {
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.QuickIdentification != true
+            || !TryComp(user, out CFCombatantComponent? combat))
+            return ActionCost;
+        return CFDefense.SkillRank(_prototypes, combat, skill) >= CFProficiencyRank.Master ? 1 : 2;
+    }
+
+    /// <summary>A Seer Elf's circumstance bonus applies to Identify Magic and magical Decipher Writing only.</summary>
+    public int SeerBonus(EntityUid user, string skill)
+    {
+        if (CompOrNull<CFExperienceComponent>(user)?.Build?.Heritage != SeerElf)
+            return 0;
+        return _bonuses.Total(user, CFBonusStat.SkillChecks, skill: skill, circumstanceFloor: 1)
+            - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: skill);
     }
 
     private bool TryBestSkill(
@@ -228,7 +253,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
 
             var extra = tradition != null && tradition != option.Tradition ? OtherTraditionDc : 0;
             var modifier = CFDefense.SkillModifier(_prototypes, combat, abilities, option.Skill, option.Ability,
-                _conditions.SkillBonus(user, option.Skill)) - extra;
+                _conditions.SkillBonus(user, option.Skill) + SeerBonus(user, option.Skill)) - extra;
             if (modifier <= best)
                 continue;
 
@@ -418,10 +443,15 @@ public sealed partial class CFIdentifySystem : EntitySystem
             return;
 
         var failed = TryComp(user, out CFMagicKnowledgeComponent? knowledge) && knowledge.Failed.Contains(KindOf(ent));
+        var cost = ActionCost;
+        if (TryComp(user, out CFCombatantComponent? combat) && TryComp(user, out CFAbilityScoreComponent? abilities)
+            && TryBestSkill(user, combat, abilities, ent, out var skill, out _, out _))
+            cost = IdentifyCost(user, skill);
         args.Verbs.Add(new ExamineVerb
         {
             Text = Loc.GetString("cf-identify-verb"),
-            Message = Loc.GetString(failed ? "cf-identify-failed-today" : "cf-identify-verb-message"),
+            Message = failed ? Loc.GetString("cf-identify-failed-today")
+                : Loc.GetString("cf-identify-verb-message", ("cost", cost)),
             Disabled = failed,
             Category = VerbCategory.Examine,
             Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/light.svg.192dpi.png")),

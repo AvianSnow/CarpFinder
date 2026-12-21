@@ -1,4 +1,7 @@
 using Content.IntegrationTests.Fixtures;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Effects;
+using Robust.Shared.Prototypes;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
@@ -59,6 +62,67 @@ public sealed class CFIdentifyTest : GameTest
     private string Examine(EntityUid item, EntityUid examiner)
     {
         return SEntMan.System<ExamineSystemShared>().GetExamineText(item, examiner).ToMarkup();
+    }
+
+    [TestCase(CFProficiencyRank.Trained, 2)]
+    [TestCase(CFProficiencyRank.Expert, 2)]
+    [TestCase(CFProficiencyRank.Master, 1)]
+    public async Task QuickIdentificationUsesTheRankOfTheChosenSkill(CFProficiencyRank rank, int cost)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var identify = SEntMan.System<CFIdentifySystem>();
+            var user = Human(50, true);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(user);
+            combat.ProficiencyRanks["Arcana"] = rank;
+            combat.ProficiencyRanks["Nature"] = CFProficiencyRank.Master;
+            Assert.That(identify.IdentifyCost(user, "Arcana"), Is.EqualTo(3));
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFQuickIdentification"));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            Assert.That(identify.IdentifyCost(user, "Arcana"), Is.EqualTo(cost));
+            var pool = SEntMan.System<CFActionPoolSystem>();
+            pool.Ensure(user);
+            var before = pool.ReadyCount(user);
+            var potion = SEntMan.SpawnAttachedTo("CFIdentifyTestPotion", _map.Local(0, 0));
+            Assert.That(identify.TryIdentify(user, potion)!.Value.IsSuccess());
+            Assert.That(pool.ReadyCount(user), Is.EqualTo(before - cost));
+        });
+    }
+
+    [Test]
+    public async Task AssuredIdentificationPreventsFalseKnowledge()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var identify = SEntMan.System<CFIdentifySystem>();
+            var user = Human(-60, true);
+            var potion = SEntMan.SpawnAttachedTo("CFIdentifyTestPotion", _map.Local(0, 0));
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFAssuredIdentification"));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            Assert.That(identify.TryIdentify(user, potion), Is.EqualTo(CFDegree.Failure));
+            Assert.That(identify.Believed(user, potion), Is.Null);
+            Assert.That(identify.TryIdentify(user, potion), Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task SeerElfBenefitsOnlyWhereACircumstanceBonusWouldHelp()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var identify = SEntMan.System<CFIdentifySystem>();
+            var user = Human(0, true);
+            Assert.That(identify.SeerBonus(user, "Arcana"), Is.Zero);
+            SEntMan.EnsureComponent<CFExperienceComponent>(user).Build = new CFCharacterBuildData { Heritage = "SeerElf" };
+            Assert.That(identify.SeerBonus(user, "Arcana"), Is.EqualTo(1));
+            SEntMan.System<CFBonusSystem>().AddBonus(user, CFBonusStat.SkillChecks,
+                CFBonusType.Circumstance, 2, 60f, skill: "Arcana");
+            Assert.That(identify.SeerBonus(user, "Arcana"), Is.Zero);
+            Assert.That(identify.SeerBonus(user, "Religion"), Is.EqualTo(1));
+        });
     }
 
     [Test]

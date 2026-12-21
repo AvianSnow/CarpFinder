@@ -1,6 +1,9 @@
 # Identify Magic, from the button in a magic item's examine text.
 cf-identify-verb = Identify Magic
-cf-identify-verb-message = Identify Magic (3 actions): a secret check with Arcana, Nature, Occultism or Religion against the item's DC.
+cf-identify-verb-message = Spend { $cost ->
+    [one] one action
+   *[other] { $cost } actions
+} on a secret check with Arcana, Nature, Occultism or Religion against the item's DC.
 cf-identify-untrained = You need to be trained in Arcana, Nature, Occultism or Religion to identify magic.
 cf-identify-failed-today = You could not make sense of this magic. You can try again after a long rest.
 cf-identify-failure = You cannot make sense of its magic. You can try again after a long rest.

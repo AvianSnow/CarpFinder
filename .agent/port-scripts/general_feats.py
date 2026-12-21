@@ -18,6 +18,8 @@ SKILLS = ('Acrobatics', 'Arcana', 'Athletics', 'Crafting', 'Deception', 'Diploma
 ACTIONS = {'Single Action': 'Action', 'Two Actions': 'Action', 'Three Actions': 'Action', 'Reaction': 'Reaction', 'Free Action': 'Free'}
 # Feats that do something, and the YAML that says what. Everything else is written as pendingAction.
 WORKING = {
+    'Assured Identification': ['  requiresAnySkill: [Arcana, Nature, Occultism, Religion]', '  requiresRank: Expert', '  grants:', '  - !type:CFGrantOption', '    option: AssuredIdentification'],
+    'Quick Identification': ['  requiresAnySkill: [Arcana, Nature, Occultism, Religion]', '  requiresRank: Trained', '  grants:', '  - !type:CFGrantOption', '    option: QuickIdentification'],
     'Charming Liar': ['  grants:', '  - !type:CFGrantOption', '    option: CharmingLiar'],
     'Glad-Hand': ['  grants:', '  - !type:CFGrantOption', '    option: GladHand'],
     'Group Coercion': ['  grants:', '  - !type:CFGrantOption', '    option: GroupCoercion'],
@@ -73,6 +75,8 @@ WORKING = {
 
 # What a working feat does in this game, in place of the site's one line summary.
 NOTES = {
+    'Assured Identification': "On a critical failure when identifying magic, you fail without learning false information.",
+    'Quick Identification': "Identify Magic takes two actions, or one when using a skill you have mastered.",
     'Charming Liar': "A critical success when you Lie about your standing improves the listener's attitude by one step, once per conversation.",
     'Glad-Hand': "Try to make a first impression immediately. After a failed introduction you can talk for 15 seconds to replace that result.",
     'Group Coercion': "You can Coerce nearby listeners with one check. The limit is 5 listeners, 10 at expert and 25 at master Intimidation.",
