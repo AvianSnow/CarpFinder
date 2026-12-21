@@ -1,5 +1,7 @@
 # Identify Magic, from the button in a magic item's examine text.
 cf-identify-verb = Identify Magic
+cf-identify-name-potion = unidentified potion
+cf-identify-name-item = unidentified magic item
 cf-identify-verb-message = Spend { $cost ->
     [one] one action
    *[other] { $cost } actions

@@ -16,6 +16,8 @@ namespace Content.Client.UserInterface.Systems.Inventory.Controls;
 public sealed partial class ItemStatusPanel : Control
 {
     [Dependency] private IEntityManager _entityManager = default!;
+    // CarpFinder: show the item name that this character knows.
+    [Dependency] private Robust.Client.Player.IPlayerManager _players = default!;
 
     [ViewVariables] private EntityUid? _entity;
     [ViewVariables] private Hand? _hand;
@@ -171,11 +173,13 @@ public sealed partial class ItemStatusPanel : Control
             && _entityManager.EntityExists(virtualItem.BlockingEntity))
         {
             // Uses identity because we can be blocked by pulling someone
-            ItemNameLabel.Text = Identity.Name(virtualItem.BlockingEntity, _entityManager);
+            // CarpFinder: two-handed items show the same apparent name in both hands.
+            ItemNameLabel.Text = Identity.Name(virtualItem.BlockingEntity, _entityManager, _players.LocalEntity);
         }
         else
         {
-            ItemNameLabel.Text = Identity.Name(_entity.Value, _entityManager);
+            // CarpFinder: identify held items for the local viewer.
+            ItemNameLabel.Text = Identity.Name(_entity.Value, _entityManager, _players.LocalEntity);
         }
     }
 

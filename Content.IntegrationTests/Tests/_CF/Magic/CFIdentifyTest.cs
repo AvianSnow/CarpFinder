@@ -7,6 +7,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Magic;
 using Content.Shared.Examine;
+using Content.Shared.IdentityManagement;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -126,6 +127,31 @@ public sealed class CFIdentifyTest : GameTest
     }
 
     [Test]
+    public async Task IdentityDependsOnTheViewerAndDoesNotRenameTheItem()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var identify = SEntMan.System<CFIdentifySystem>();
+            var expert = Human(50, true);
+            var other = Human(0, false);
+            var potion = SEntMan.SpawnAttachedTo("CFIdentifyTestPotion", _map.Local(0, 0));
+            var original = Identity.Name(potion, SEntMan);
+            Assert.That(Identity.Name(potion, SEntMan, expert), Is.EqualTo("unidentified potion"));
+            Assert.That(identify.TryIdentify(expert, potion)!.Value.IsSuccess());
+            Assert.That(Identity.Name(potion, SEntMan, expert), Is.EqualTo(original));
+            Assert.That(Identity.Name(potion, SEntMan, other), Is.EqualTo("unidentified potion"));
+            var knowledge = SEntMan.EnsureComponent<CFMagicKnowledgeComponent>(other);
+            knowledge.Known[identify.KindOf(potion)] = "CFDagger";
+            var dagger = SEntMan.SpawnAttachedTo("CFDagger", _map.Local(0, 0));
+            Assert.That(Identity.Name(potion, SEntMan, other), Is.EqualTo(Identity.Name(dagger, SEntMan)));
+            Assert.That(Identity.Name(potion, SEntMan), Is.EqualTo(original));
+            var common = SEntMan.SpawnAttachedTo("CFHealingPotionMinor", _map.Local(0, 0));
+            Assert.That(Identity.Name(common, SEntMan, other), Is.EqualTo(Identity.Name(common, SEntMan)));
+        });
+    }
+
+    [Test]
     public async Task AnUncommonPotionIsHiddenUntilIdentified()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
@@ -224,6 +250,43 @@ public sealed class CFIdentifyTest : GameTest
             var plain = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
             Assert.That(identify.Knows(mob, plain));
             Assert.That(Examine(plain, mob), Does.Not.Contain("Magic:"));
+        });
+    }
+}
+
+[TestFixture]
+public sealed class CFIdentifyTestClient : GameTest
+{
+    public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    [Test]
+    public async Task LearningTheNameUpdatesOnlyThatViewersLabel()
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2));
+        EntityUid expert = default, other = default, potion = default;
+        await Server.WaitPost(() =>
+        {
+            expert = SEntMan.SpawnAttachedTo("CFIdentifyTestHuman", map.Local(0, 0));
+            other = SEntMan.SpawnAttachedTo("CFIdentifyTestHuman", map.Local(1, 0));
+            potion = SEntMan.SpawnAttachedTo("CFIdentifyTestPotion", map.Local(0, 0));
+            SEntMan.GetComponent<CFAbilityScoreComponent>(expert).AbilityModifiers[CFAbility.Intelligence] = 100;
+            SEntMan.GetComponent<CFCombatantComponent>(expert).TrainedSkills.Add("Arcana");
+        });
+        await Pair.RunTicksSync(10);
+
+        var bottle = CEntMan.GetEntity(SEntMan.GetNetEntity(potion));
+        var viewer = CEntMan.GetEntity(SEntMan.GetNetEntity(expert));
+        var bystander = CEntMan.GetEntity(SEntMan.GetNetEntity(other));
+        await Client.WaitAssertion(() =>
+            Assert.That(Identity.Name(bottle, CEntMan, viewer), Is.EqualTo("unidentified potion")));
+
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.System<CFIdentifySystem>().TryIdentify(expert, potion)!.Value.IsSuccess()));
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(Identity.Name(bottle, CEntMan, viewer), Is.EqualTo(Identity.Name(bottle, CEntMan)));
+            Assert.That(Identity.Name(bottle, CEntMan, bystander), Is.EqualTo("unidentified potion"));
         });
     }
 }

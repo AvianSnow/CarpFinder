@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Unidentified item names, 21 December 2026
+
+Hand labels, examine titles and context menus use the examiner’s knowledge. Uncommon magic stays unnamed until a successful check and mistaken identifications show the believed name. Common items and the underlying entity name stay unchanged. A connected test follows two characters viewing the same potion. During a separate run alongside the UI tests, 113 state acknowledgements were dropped before gameplay. The standalone rerun had no dropped acknowledgements. The full build and all 67 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Seer Elf and identification feats, 21 December 2026
 
 Seer Elf grants a circumstance bonus to Identify Magic and reading spell pages. Assured Identification prevents false identifications. Quick Identification cuts the usual three actions down to two or, at master, one. The examine button displays the cost for the skill the character will actually use. The full build and all 74 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

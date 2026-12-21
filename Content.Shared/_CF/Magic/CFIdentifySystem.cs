@@ -332,6 +332,21 @@ public sealed partial class CFIdentifySystem : EntitySystem
         return cut < 0 ? kind : kind[..cut];
     }
 
+    /// <summary>A viewer-specific name for uncommon magic and mistaken identifications.</summary>
+    public string? ApparentName(EntityUid examiner, EntityUid item)
+    {
+        if (!HasComp<CFCombatantComponent>(examiner) || !TryComp(item, out CFItemComponent? data)
+            || !_magic.IsMagical(item))
+            return null;
+
+        if (Believed(examiner, item) is { } believed)
+            return ProtoOf(believed) == ProtoOf(KindOf(item)) ? null : NameOf(believed);
+
+        if (data.Rarity == CFRarity.Common)
+            return null;
+        return Loc.GetString(_tags.HasTag(item, PotionTag) ? "cf-identify-name-potion" : "cf-identify-name-item");
+    }
+
     private string NameOf(string kind)
     {
         return _prototypes.TryIndex<EntityPrototype>(ProtoOf(kind), out var proto) ? proto.Name : kind;

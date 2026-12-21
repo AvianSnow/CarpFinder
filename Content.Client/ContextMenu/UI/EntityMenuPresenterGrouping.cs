@@ -18,7 +18,8 @@ namespace Content.Client.ContextMenu.UI
         {
             if (GroupingContextMenuType == 0)
             {
-                var newEntities = entities.GroupBy(e => Identity.Name(e, _entityManager)).ToList();
+                // CarpFinder: group by what the viewer knows, as the menu labels do.
+                var newEntities = entities.GroupBy(e => Identity.Name(e, _entityManager, _playerManager.LocalEntity)).ToList();
                 return newEntities.Select(grp => grp.ToList()).ToList();
             }
             else
