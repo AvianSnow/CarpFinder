@@ -446,6 +446,18 @@ public sealed partial class CFStealthSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnGetVerbs(GetVerbsEvent<Verb> args)
     {
+        if (_net.IsServer && args.CanInteract && HasComp<CFStealthComponent>(args.Target)
+            && CanFollowPoint(args.User, args.Target).Count > 0)
+        {
+            var pointer = args.User;
+            var target = args.Target;
+            args.Verbs.Add(new Verb
+            {
+                Text = Loc.GetString("cf-stealth-point-out"),
+                Act = () => TryPointOut(pointer, target),
+            });
+        }
+
         if (!args.CanAccess || !args.CanInteract || !HasComp<CFCombatantComponent>(args.User) || !IsCover(args.Target))
             return;
 

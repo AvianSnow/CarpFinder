@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Point Out for the party, 21 December 2026
+
+Right-click a located foe to spend one action indicating its square to nearby party members who can see the gesture. An ally who cannot hear or understand the speaker rolls Perception against the creature’s Stealth DC. The creature becomes hidden for those who understood. Ground pointing still uses Seek. The full build and all 53 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Palm an Object, 21 December 2026
 
 Right-click an unattended item of negligible Bulk and spend an action to pick it up quietly. One Thievery roll determines which nearby observers see the pickup. Other people's items, blocked pickups and objects with more Bulk are excluded. The normal pickup animation and sound stay in place for ordinary interactions. The full build and all 76 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

@@ -28,7 +28,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Social options for NPC encounters.** Finish the remaining general and skill feats such as Lie to Me, Ant Kholo and Warmarch Hobgoblin.
 - [ ] **Command an Animal.** Expand it beyond directing a trained mount to move or stay.
-- [ ] **Decide what, if anything, these become in real time:** Ready, Delay, Point Out, Avert Gaze, Arrest a Fall.
+- [ ] **Decide what, if anything, these become in real time:** Ready, Delay, Avert Gaze, Arrest a Fall.
 - [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Mug, Plant Evidence, Sabotage, Magpie Snatch, the Deft epithet's Steal.
 - [ ] **Disguises and performing in a fight:** Scoundrel's Surprise, Wolf in Sheep's Clothing, the Impersonator Android bonus for passing as a human version of yourself, Anthropomorphic Shape. Enjoy the Show.
 
