@@ -67,6 +67,7 @@ public sealed partial class CFNpcAttitudeSystem
 
     private void ResolveCoercion(EntityUid user, EntityUid target, EntityUid contact, CFDegree result)
     {
+        result = CoercionResult(user, target, result);
         var success = result.IsSuccess();
         var critical = result == CFDegree.CriticalFailure;
         var duration = CompOrNull<CFCombatOptionsComponent>(user)?.LastingCoercion == true

@@ -26,7 +26,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 ### 1.2 Actions everyone has
 
-- [ ] **Social options for NPC encounters.** Finish the remaining general and skill feats such as Lie to Me, Ant, Sweetbreath and Witch Kholo, Songbird Strix, Runtboss and Warmarch Hobgoblin, Draconic Sycophant, Fey Fellowship.
+- [ ] **Social options for NPC encounters.** Finish the remaining general and skill feats such as Lie to Me, Ant and Witch Kholo, Songbird Strix and Warmarch Hobgoblin.
 - [ ] **Downtime actions:** Earn Income, Decipher Writing, Learn a Spell, crafting over days.
 - [ ] **Squeeze, Impersonate and Palm an Object** still need targets. Expand Command an Animal beyond directing a trained mount to move or stay.
 - [ ] **Decide what, if anything, these become in real time:** Ready, Delay, Point Out, Avert Gaze, Arrest a Fall.

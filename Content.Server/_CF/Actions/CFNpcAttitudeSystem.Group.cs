@@ -120,7 +120,8 @@ public sealed partial class CFNpcAttitudeSystem
             return;
 
         var skill = args.Coerce ? "Intimidation" : "Diplomacy";
-        var degrees = _conditions.RollGroupWill(ent, skill, subjects, subjects.Count == 1 ? 0 : modifier);
+        var degrees = _conditions.RollGroupWill(ent, skill, subjects, subjects.Count == 1 ? 0 : modifier,
+            args.Coerce ? null : listener => ImpressionBonus(ent, listener, skill));
         for (var i = 0; i < degrees.Count; i++)
         {
             if (args.Coerce)

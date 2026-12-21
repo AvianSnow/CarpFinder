@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Ancestry benefits in conversations, 21 December 2026
+
+Sweetbreath modifies impressions when both participants breathe freely. Runtboss changes Coerce outcomes against goblins. Draconic Sycophant and Fey Fellowship allow a quick introduction for matching listeners and a later conversation after failure. The full build and all 116 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Gather Information and Hobnobber, 21 December 2026
 
 A friendly NPC can share one adventure rumor per conversation independently of a Request. After 30 seconds the player learns about possible creatures and hazards from the closest local rift, current voyage, accepted quest or adventure closest in level. Hobnobber halves the time and prevents false leads at master Diplomacy. The full build and all 72 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

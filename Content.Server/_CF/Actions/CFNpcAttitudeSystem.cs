@@ -90,6 +90,15 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
                 Text = Loc.GetString(immediate ? "cf-attitude-quick" : "cf-attitude-impress"),
                 Act = () => StartImpression(user, target),
             });
+            if (conversation == null && CanGreetQuickly(user, target))
+            {
+                args.Verbs.Add(new InteractionVerb
+                {
+                    Text = Loc.GetString("cf-attitude-ancestry"),
+                    Act = () => Impress(user, target, immediate: true),
+                });
+            }
+
             if (conversation == null && Listeners(user, target).Count is var count && count > 1)
             {
                 args.Verbs.Add(new InteractionVerb
@@ -290,7 +299,15 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
         if (prior != null && (immediate || !prior.CanRetry))
             return false;
 
-        var degree = _conditions.RollSkill(user, target, "Diplomacy", CFAbility.Charisma, CFDefenseType.Will);
+        var bonus = ImpressionBonus(user, target, "Diplomacy");
+        if (immediate && CompOrNull<CFCombatOptionsComponent>(user)?.GladHand != true)
+        {
+            if (!CanGreetQuickly(user, target))
+                return false;
+            bonus -= 5;
+        }
+
+        var degree = _conditions.RollSkill(user, target, "Diplomacy", CFAbility.Charisma, CFDefenseType.Will, itemBonus: bonus);
         RecordImpression(user, target, contact, degree, immediate);
         return true;
     }

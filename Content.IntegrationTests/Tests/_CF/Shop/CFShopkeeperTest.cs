@@ -18,6 +18,7 @@ using Content.Server.Station.Systems;
 using Content.Shared.Maps;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Shop;
+using Content.Shared.CF.Traits;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.SSDIndicator;
@@ -361,6 +362,49 @@ public sealed class CFShopkeeperTest : GameTest
             Assert.That(system.AdventureHint(cave, CFDegree.CriticalFailure), Does.Not.Contain(trap.Name));
             SEntMan.GetComponent<CFAdventureRiftComponent>(near).Opening = true;
             Assert.That(system.NearbyAdventure(user)?.Site?.ID, Is.EqualTo("Crypt"));
+        });
+    }
+
+    [TestCase("CFFeyFellowship", "Fey")]
+    [TestCase("CFDraconicSycophant", "Dragon")]
+    public async Task AncestryIntroductionsRequireTheMatchingListener(string featId, string trait)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Speaker();
+            var target = Keeper();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>(featId));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            Assert.That(system.CanGreetQuickly(user, target), Is.False);
+            SEntMan.EnsureComponent<CFTraitComponent>(target).Traits.Add(trait);
+            Assert.That(system.CanGreetQuickly(user, target));
+            Assert.That(system.Impress(user, target, immediate: true));
+            Assert.That(system.Attitude(user, target), Is.GreaterThanOrEqualTo(CFNpcAttitude.Friendly));
+            Assert.That(system.Impress(user, target, immediate: true), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task AncestryBonusesForBreathAndGoblinListeners()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Speaker();
+            var target = Keeper();
+            var xp = SEntMan.EnsureComponent<CFExperienceComponent>(user);
+            xp.Build = new CFCharacterBuildData { Heritage = "SweetbreathKholo" };
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.ImpressionBonus(user, target, "Diplomacy"), Is.EqualTo(1));
+            xp.Build = new CFCharacterBuildData { Heritage = "RuntbossHobgoblin" };
+            Assert.That(system.ImpressionBonus(user, target, "Diplomacy"), Is.Zero);
+            Assert.That(system.CoercionResult(user, target, CFDegree.Success), Is.EqualTo(CFDegree.Success));
+            SEntMan.EnsureComponent<CFTraitComponent>(target).Traits.Add("Goblin");
+            Assert.That(system.CoercionResult(user, target, CFDegree.Success), Is.EqualTo(CFDegree.CriticalSuccess));
+            Assert.That(system.CoercionResult(user, target, CFDegree.CriticalFailure), Is.EqualTo(CFDegree.Failure));
+            Assert.That(system.CoercionResult(user, target, CFDegree.Failure), Is.EqualTo(CFDegree.Failure));
         });
     }
 

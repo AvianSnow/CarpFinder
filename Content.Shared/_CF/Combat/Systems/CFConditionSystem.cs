@@ -1081,7 +1081,8 @@ public sealed partial class CFConditionSystem : EntitySystem
 
     /// <summary>A d20 against a DC with a skill modifier already worked out, with the creature's reactions to a bad roll.</summary>
     /// <summary>A group conversation rolls once. Aid and fortune apply only once, against the chosen listener.</summary>
-    public List<CFDegree> RollGroupWill(EntityUid user, string skill, IReadOnlyList<EntityUid> listeners, int adjustment)
+    public List<CFDegree> RollGroupWill(EntityUid user, string skill, IReadOnlyList<EntityUid> listeners, int adjustment,
+        Func<EntityUid, int>? listenerBonus = null)
     {
         var results = new List<CFDegree>();
         if (listeners.Count == 0 || !TryComp(user, out CFCombatantComponent? combat)
@@ -1097,6 +1098,8 @@ public sealed partial class CFConditionSystem : EntitySystem
             var dc = 10 + CFDefense.SaveModifier(_prototypes, CompOrNull<CFCombatantComponent>(target),
                 CompOrNull<CFAbilityScoreComponent>(target), CFDefenseType.Will,
                 DefenseStatus(target, CFDefenseType.Will), Frightened(target));
+            // Only the base roll is shared. A benefit against one listener cannot carry over to another.
+            dc -= listenerBonus?.Invoke(target) ?? 0;
             var degree = CFDegrees.DegreeOfSuccess(d20, total - d20, dc);
             if (results.Count == 0)
                 degree = _reactions.AnswerGroupSkillCheck(user, skill, ref d20, mod, dc, ref total, degree, altered);

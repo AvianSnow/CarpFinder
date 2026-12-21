@@ -25,6 +25,7 @@ cf-motive-parley = They are waiting for tribute.
 cf-motive-neutral = They seem to have no particular interest in you.
 cf-attitude-impress = Make an Impression
 cf-attitude-group = Make an Impression on nearby listeners ({ $count })
+cf-attitude-ancestry = Make an Impression immediately (−5)
 cf-attitude-quick = Make an Impression immediately
 cf-attitude-passage = Request safe passage
 cf-attitude-bargain = Request a discount
