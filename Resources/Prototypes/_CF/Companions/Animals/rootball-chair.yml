@@ -28,6 +28,8 @@
   skills:
     - name: Stealth
       ability: Dexterity
+  supportBenefit:
+    aid: Terrain
   support: "It ignores difficult terrain until the end of the turn, then Strides."
   advanced: "Seedpod Spring"
 

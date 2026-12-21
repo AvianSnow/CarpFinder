@@ -28,6 +28,8 @@
   skills:
     - name: Stealth
       ability: Dexterity
+  supportBenefit:
+    aid: Cover
   support: "You have lesser cover from it against every attack, not only attacks it stands in front of."
   advanced: "Careful Withdraw"
 

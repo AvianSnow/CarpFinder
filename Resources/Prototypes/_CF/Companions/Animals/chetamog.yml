@@ -31,6 +31,8 @@
   skills:
     - name: Survival
       ability: Wisdom
+  supportBenefit:
+    aid: Foliage
   support: "It ignores difficult terrain and greater difficult terrain from non-magical foliage."
   advanced: "Scurry"
 

@@ -30,6 +30,9 @@
   skills:
     - name: Survival
       ability: Wisdom
+  supportBenefit:
+    aid: Beetle
+    mounted: true
   support: "While you ride it, a damaging Strike either leaves the target off-guard until the end of your next turn or shoves it 5 feet."
   advanced: "Hustle"
 

@@ -229,6 +229,16 @@ public sealed partial class CFTerrainSystem : EntitySystem
     private int Count(EntityUid uid, CFTerrainWalkerComponent? walker, CFTerrainCause cause, bool greater, bool magical)
     {
         var level = greater ? 2 : 1;
+        if (TryComp(uid, out CFCompanionComponent? companion) && companion.Summoner.IsValid()
+            && TryComp(companion.Summoner, out CFCompanionSupportComponent? support) && support.Pet == uid)
+        {
+            var benefits = EntityManager.System<CFCompanionSupportSystem>();
+            if (!magical && cause == CFTerrainCause.Plants && benefits.Helps(companion.Summoner, CFSupportAid.Foliage))
+                return 0;
+            if (benefits.Helps(companion.Summoner, CFSupportAid.Terrain))
+                return level - 1;
+        }
+
         if (walker != null && (walker.Ignores.Contains(cause) || !magical && walker.IgnoresNonMagical.Contains(cause))
             || HasComp<CFMountComponent>(uid) && TryComp(uid, out CFCompanionComponent? pet)
             && pet.PetId.Length > 0 && TryComp(pet.Summoner, out CFAcclimatedMountComponent? acclimated)

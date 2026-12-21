@@ -4,6 +4,7 @@ using Content.Shared.Actions.Events;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
 using Content.Shared.Hands.EntitySystems;
@@ -84,6 +85,9 @@ public sealed partial class CFManeuverSystem : EntitySystem
     /// </summary>
     public CFManeuver Decide(EntityUid user, EntityUid target)
     {
+        if (EntityManager.System<CFCompanionSupportSystem>().Helps(user, CFSupportAid.Shove))
+            return CFManeuver.Shove;
+
         var targetHolds = _hands.TryGetActiveItem(target, out _);
         if (!_hands.TryGetActiveItem(user, out var held) || held is not { } item)
             return targetHolds ? CFManeuver.Disarm : CFManeuver.Shove;
@@ -170,7 +174,10 @@ public sealed partial class CFManeuverSystem : EntitySystem
         }
 
         _conditions.ReleaseGrab(target);
-        _conditions.Push(user, target, degree == CFDegree.CriticalSuccess ? 10 : 5, shove: true);
+        var distance = degree == CFDegree.CriticalSuccess ? 10 : 5;
+        if (EntityManager.System<CFCompanionSupportSystem>().Helps(user, CFSupportAid.Shove))
+            distance += 5;
+        _conditions.Push(user, target, distance, shove: true);
         _conditions.GainManeuverPanache(user);
         if (CompOrNull<CFCombatOptionsComponent>(user)?.PunishingShove == true
             && TryComp(user, out CFAbilityScoreComponent? abilities))

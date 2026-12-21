@@ -2,6 +2,15 @@
   parent: CFActivityInstant
   id: CFActCompanionSupport
   name: Command Support
-  description: Your animal supports your Strikes until your next turn. Its benefit depends on the animal and its reach.
+  description: Use the support benefit on your companion's sheet. A beetle leaves foes off-guard.
   components:
   - type: CFCompanionSupportAction
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActBeetleShove
+  name: Command Support (Shove)
+  description: Your beetle pushes foes you damage with Strikes 5 feet away while you ride it.
+  components:
+  - type: CFCompanionSupportAction
+    push: true

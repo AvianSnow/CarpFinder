@@ -30,6 +30,8 @@
   skills:
     - name: Acrobatics
       ability: Dexterity
+  supportBenefit:
+    aid: Climb
   support: "You Climb as if you had rolled a success."
   advanced: "Knock Aside"
 

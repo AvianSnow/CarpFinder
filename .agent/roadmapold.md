@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Terrain, climbing, cover and shove support, 21 December 2026
+
+Chetamogs ignore even dense nonmagical foliage. Rootball chairs carry their riders across difficult terrain using normal steering. Goats secure a Climb, legchairs give lesser cover against attacks, giraffes extend a mounted Shove with full hands, and beetle riders choose whether their Strikes push or leave foes off-guard. The full Tools build, 114 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Strike support from thirteen animal companions, 21 December 2026
 
 Command Support costs the owner and companion an action each. A horse tracks the distance before each mounted melee Strike. The other animals reward attacking, hitting or dealing damage within reach with accuracy, conditions, persistent bleed or extra damage according to their sheets. Nimble and savage animals improve the listed damage dice. The full Tools build, 78 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

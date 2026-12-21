@@ -22,7 +22,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
 - [ ] **More water rules.** Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Mounted options.** Finish support for augdunar, beetle, camel, chetamog, elephant, giraffe, goat, goblin dog, legchair, monitor lizard, oozeform chair and rootball chair.
+- [ ] **Mounted options.** Finish support for augdunar, camel, elephant, goblin dog, monitor lizard and oozeform chair.
 - [ ] **Conditions still missing:** petrified, stunned with a duration, retching to end sickened. Deafened does not make a creature immune to auditory effects, and fascinated does not end when it is attacked.
 - [ ] **Confused and controlled exist, but nothing causes them yet.** Add Confusion at rank 4. Move No! No! I Created You!, End It!'s fleeing and Panic the Dead's fleeing onto the real conditions.
 - [ ] **Afflictions:** nothing cures one yet (Treat Poison and Treat Disease give a bonus only; spells and items should call `CFAfflictionSystem.Cure`). No virulent trait, no curses, no poisons as items or on a weapon (Poison Weapon, the Toxicologist), no poison on the dragon's jaws. Plague's sickened runs out on its own timer. Heritages: Sewer Rat's disease immunity, Created Fleshwarp, Irongut Goblin.

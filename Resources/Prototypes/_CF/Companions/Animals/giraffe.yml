@@ -34,6 +34,9 @@
   skills:
     - name: Intimidation
       ability: Charisma
+  supportBenefit:
+    aid: Shove
+    mounted: true
   support: "While you ride it this turn, you can Shove without a free hand, and a successful Shove moves the foe 10 feet, or 15 on a critical success."
   advanced: "Long Stomp"
 

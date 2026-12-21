@@ -4,10 +4,22 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Companions;
 
+public enum CFSupportAid : byte
+{
+    None,
+    Cover,
+    Climb,
+    Shove,
+    Foliage,
+    Terrain,
+    Beetle,
+}
+
 /// <summary>The mechanical part of a pet's support entry.</summary>
 [DataDefinition]
 public sealed partial class CFCompanionSupport
 {
+    [DataField] public CFSupportAid Aid;
     [DataField] public bool Mounted;
     [DataField] public bool Charge;
     [DataField] public bool Once;
@@ -22,7 +34,10 @@ public sealed partial class CFCompanionSupport
 }
 
 [RegisterComponent]
-public sealed partial class CFCompanionSupportActionComponent : Component;
+public sealed partial class CFCompanionSupportActionComponent : Component
+{
+    [DataField] public bool Push;
+}
 
 /// <summary>On the owner. The pet must still be alive, nearby and bonded when the Strike lands.</summary>
 [RegisterComponent]
@@ -30,6 +45,7 @@ public sealed partial class CFCompanionSupportComponent : Component
 {
     public EntityUid Pet;
     public CFCompanionSupport Benefit = default!;
+    public bool Push;
     public float MovedFeet;
     public TimeSpan Until;
 }

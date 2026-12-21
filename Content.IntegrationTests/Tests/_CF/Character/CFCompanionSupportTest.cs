@@ -1,12 +1,18 @@
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Character;
+using Content.Server.CF.ZLevels.Ladder;
 using Content.Shared.Actions;
 using Content.Shared.Buckle;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
+using Content.Shared.CF.Cover;
+using Content.Shared.CF.Terrain;
+using Content.Shared.CF.ZLevels.Ladder;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Movement.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -43,11 +49,107 @@ public sealed class CFCompanionSupportTest : GameTest
         return uid;
     }
 
-    private void Command(EntityUid owner)
+    private void Command(EntityUid owner, bool push = false)
     {
         var actions = SEntMan.System<SharedActionsSystem>();
-        var action = actions.GetActions(owner).Single(a => SEntMan.HasComponent<CFCompanionSupportActionComponent>(a.Owner));
+        var action = actions.GetActions(owner).Single(a =>
+            SEntMan.TryGetComponent(a.Owner, out CFCompanionSupportActionComponent? action) && action.Push == push);
         actions.PerformAction(owner, action, new CFActivityInstantEvent());
+    }
+
+    [TestCase("CFPetChetamog", CFTerrainCause.Plants, true, false, 1f)]
+    [TestCase("CFPetChetamog", CFTerrainCause.Plants, false, true, 0.5f)]
+    [TestCase("CFPetChetamog", CFTerrainCause.Stone, false, false, 0.5f)]
+    [TestCase("CFPetRootballChair", CFTerrainCause.Stone, false, true, 1f)]
+    [TestCase("CFPetRootballChair", CFTerrainCause.Stone, true, false, 0.5f)]
+    public async Task SupportsMovementUntilRefill(string id, CFTerrainCause cause, bool greater, bool magical, float expected)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Summon(id, out var pet);
+            var ground = SEntMan.EnsureComponent<CFDifficultTerrainComponent>(Foe(1));
+            ground.Cause = cause;
+            ground.Greater = greater;
+            ground.Magical = magical;
+            var terrain = SEntMan.System<CFTerrainSystem>();
+            var speed = SEntMan.GetComponent<MovementSpeedModifierComponent>(pet);
+            Command(owner);
+            terrain.Recheck(pet);
+            Assert.That(speed.SprintSpeedModifier, Is.EqualTo(expected).Within(0.001f));
+            SEntMan.EventBus.RaiseLocalEvent(owner, new CFTurnRefilledEvent());
+            terrain.Recheck(pet);
+            Assert.That(speed.SprintSpeedModifier, Is.EqualTo(greater ? 1f / 3f : 0.5f).Within(0.001f));
+        });
+    }
+
+    [Test]
+    public async Task LegchairProtectsAgainstAttacksFromBehindButNotAreaDamage()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Summon("CFPetLegchair", out _);
+            var foe = Foe(-1);
+            var cover = SEntMan.System<CFCoverSystem>();
+            Assert.That(cover.AcBonus(owner, foe, false), Is.Zero);
+            Command(owner);
+            Assert.That(cover.AcBonus(owner, foe, false), Is.EqualTo(1));
+            Assert.That(cover.AcBonus(owner, foe, true), Is.EqualTo(1));
+            Assert.That(cover.AcBonus(owner, foe, true, ignoreLesser: true), Is.Zero);
+            Assert.That(cover.StealthBonus(owner, foe), Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task GoatSecuresTheClimbButStillCostsAnAction()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Summon("CFPetGoat", out _);
+            var wall = Foe(2);
+            var ladder = SEntMan.EnsureComponent<CFLadderCheckComponent>(wall);
+            ladder.Dc = 100;
+            Command(owner);
+            Assert.That(SEntMan.System<CFLadderCheckSystem>().TryGrip((wall, ladder), owner));
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(owner).Stamina, Is.EqualTo(1f));
+        });
+    }
+
+    [Test]
+    public async Task GiraffeAllowsShoveWithFullHandsAndBeetleOffersTwoChoices()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var rider = Summon("CFPetGiraffe", out var giraffe);
+            var foe = Foe(2);
+            var buckle = SEntMan.System<SharedBuckleSystem>();
+            Assert.That(buckle.TryBuckle(rider, rider, giraffe));
+            for (var i = 0; i < 2; i++)
+            {
+                var item = SEntMan.SpawnAttachedTo("CFHoodedLantern", _map.Local(1, 0));
+                Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(rider, item, checkActionBlocker: false));
+            }
+            var moves = SEntMan.System<CFManeuverSystem>();
+            Assert.That(moves.Decide(rider, foe), Is.EqualTo(CFManeuver.None));
+            Command(rider);
+            Assert.That(moves.Decide(rider, foe), Is.EqualTo(CFManeuver.Shove));
+
+            var master = Summon("CFPetBeetle", out var beetle);
+            Assert.That(buckle.TryBuckle(master, master, beetle));
+            Command(master);
+            Support.NoteHit(master, foe, 1);
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.IsOffGuardTo(foe, master));
+            SEntMan.EventBus.RaiseLocalEvent(master, new CFTurnRefilledEvent());
+            Command(master, push: true);
+            Assert.That(SEntMan.GetComponent<CFCompanionSupportComponent>(master).Push);
+            var other = Foe(2);
+            Support.NoteHit(master, other, 1);
+            Assert.That(conditions.IsOffGuardTo(other, master), Is.False);
+        });
     }
 
     [Test]

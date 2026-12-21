@@ -31,7 +31,10 @@ public sealed partial class CFCompanionSupportSystem : EntitySystem
             support.Until = TimeSpan.Zero;
         support.Pet = pet;
         support.Benefit = benefit;
-        EntityManager.System<CFCharacterFeatureSystem>().GrantAction(master, Support);
+        var features = EntityManager.System<CFCharacterFeatureSystem>();
+        features.GrantAction(master, Support);
+        if (benefit.Aid == CFSupportAid.Beetle)
+            features.GrantAction(master, "CFActBeetleShove");
     }
 
     [SubscribeLocalEvent]
@@ -39,12 +42,20 @@ public sealed partial class CFCompanionSupportSystem : EntitySystem
     {
         if (args.Handled || !_net.IsServer || !TryComp(args.Performer, out CFCompanionSupportComponent? support)
             || !CanSupport(args.Performer, support) || support.Until > _timing.CurTime
+            || ent.Comp.Push && support.Benefit.Aid != CFSupportAid.Beetle
             || !_actions.TrySpendActions(support.Pet, 1))
             return;
 
         support.Until = _timing.CurTime + TimeSpan.FromSeconds(6);
         support.MovedFeet = 0f;
+        support.Push = ent.Comp.Push;
         args.Handled = true;
+    }
+
+    public bool Helps(EntityUid user, CFSupportAid aid)
+    {
+        return TryComp(user, out CFCompanionSupportComponent? support) && support.Benefit.Aid == aid
+            && support.Until > _timing.CurTime && CanSupport(user, support);
     }
 
     private bool CanSupport(EntityUid user, CFCompanionSupportComponent support)
@@ -117,6 +128,14 @@ public sealed partial class CFCompanionSupportSystem : EntitySystem
 
         if (benefit.Once)
             support.Until = TimeSpan.Zero;
+
+        if (benefit.Aid == CFSupportAid.Beetle)
+        {
+            if (support.Push)
+                _conditions.Push(user, target, 5);
+            else
+                _conditions.ApplyCondition(target, CFConditionKind.OffGuard, 1, 12f, user, 0);
+        }
 
         if (benefit.Condition is { } condition)
             _conditions.ApplyCondition(target, condition, 1, benefit.Seconds, user, 0);

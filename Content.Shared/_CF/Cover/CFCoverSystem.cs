@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Terrain;
@@ -104,6 +105,9 @@ public sealed partial class CFCoverSystem : EntitySystem
 
         if (cover != CFCover.None || !creatures)
             return cover;
+
+        if (EntityManager.System<CFCompanionSupportSystem>().Helps(target, CFSupportAid.Cover))
+            return CFCover.Lesser;
 
         return CreatureBetween(from, to.Position, target, attacker) ? CFCover.Lesser : CFCover.None;
     }
