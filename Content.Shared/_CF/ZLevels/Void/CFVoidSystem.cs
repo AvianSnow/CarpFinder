@@ -152,6 +152,9 @@ public sealed partial class CFVoidSystem : EntitySystem
             if (_flight.CanFly(uid))
             {
                 StopSlipping((uid, slip));
+                // Flight can be granted after the tile event, even before the first slip.
+                if (TryComp(uid, out GravityAffectedComponent? gravity) && gravity.Weightless)
+                    _gravity.RefreshWeightless((uid, gravity));
                 continue;
             }
 

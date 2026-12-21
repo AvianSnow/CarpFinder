@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Steering over openings, 21 December 2026
+
+Hovering enables air movement and refreshes the cached gravity state. Landing restores the original movement permissions. The first suite skipped both new steering cases. Isolated runs exposed stale weightlessness, including a separate case of gaining flight over the void. After the fixes all three focused cases, the full Tools build, 69 tests with no skips and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Strix, Tengu and Mothfolk flight, 21 December 2026
 
 Fledgling Flight covers 15 feet, or 25 with Juvenile Flight. Skyborn Tengu can use Soaring Flight for 20 feet. Both actions use the creature's existing fly Speed if it has one. The provisional level 9 Mothfolk True Flight grants a minute at land Speed every ten minutes. Flutter-Glide still works afterwards. The full Tools build, 119 tests and 184 seconds in Sky Castle gameplay passed without logged errors. Steering while hovering has its own follow-up.

@@ -7,6 +7,9 @@ using Content.Shared.CF.Traits;
 using Content.Shared.CF.ZLevels.Ledge;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
+using Content.Shared.Gravity;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -59,6 +62,12 @@ public sealed class CFLedgeGraceTest : GameTest
   components:
   - type: CFTrait
     traits: [ Flying ]
+
+- type: entity
+  parent: CFLedgeTestFlyer
+  id: CFLedgeAirMover
+  components:
+  - type: CanMoveInAir
 ";
 
     private readonly List<(MapId Map, Entity<MapGridComponent> Grid)> _levels = new();
@@ -449,6 +458,36 @@ public sealed class CFLedgeGraceTest : GameTest
         });
         await Seconds(2f);
         await Server.WaitAssertion(() => Assert.That(MapOf(flyer), Is.EqualTo(low)));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task AHoveringCreatureCanSteerOutOfTheHole(bool priorAirMovement)
+    {
+        var (_, high, flyer) = await IntoTheHole(priorAirMovement ? "CFLedgeAirMover" : "CFLedgeTestFlyer", from: new Vector2i(-1, 0));
+        await Seconds(0.5f);
+        await Server.WaitAssertion(() =>
+        {
+            var gravity = SEntMan.EnsureComponent<GravityComponent>(GridOf(high));
+            gravity.Inherent = gravity.Enabled = true;
+            SEntMan.Dirty(GridOf(high), gravity);
+            var mover = SEntMan.GetComponent<InputMoverComponent>(flyer);
+            Assert.That(SEntMan.HasComponent<CanMoveInAirComponent>(flyer));
+            Assert.That(SEntMan.System<SharedGravitySystem>().IsWeightless(flyer), Is.False);
+            SEntMan.EnsureComponent<ActiveInputMoverComponent>(flyer);
+            SEntMan.System<SharedMoverController>().SetVelocityDirection((flyer, mover), Direction.East, 0, true);
+            SEntMan.System<SharedPhysicsSystem>().WakeBody(flyer);
+        });
+        await Seconds(0.55f);
+        await Server.WaitAssertion(() =>
+        {
+            var mover = SEntMan.GetComponent<InputMoverComponent>(flyer);
+            SEntMan.System<SharedMoverController>().SetVelocityDirection((flyer, mover), Direction.East, 0, false);
+            Assert.That(MapOf(flyer), Is.EqualTo(high));
+            Assert.That(TileOf(high, flyer).X, Is.GreaterThan(0));
+            Assert.That(SEntMan.HasComponent<CFLedgeGraceComponent>(flyer), Is.False);
+            Assert.That(SEntMan.HasComponent<CanMoveInAirComponent>(flyer), Is.EqualTo(priorAirMovement));
+        });
     }
 
     [Test]

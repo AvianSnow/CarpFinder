@@ -24,6 +24,9 @@ public sealed partial class CFLedgeGraceComponent : Component
     [DataField, AutoNetworkedField]
     public bool Forever;
 
+    /// <summary>Remove air movement on landing only when this system granted it.</summary>
+    public bool GaveAirMovement;
+
     /// <summary>
     /// There is no floor on the level straight below: an island's edge or a ship's deck in flight, not a hole in a
     /// floor. The server's, decided as the marker is added.

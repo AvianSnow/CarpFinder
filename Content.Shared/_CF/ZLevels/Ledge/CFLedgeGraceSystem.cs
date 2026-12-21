@@ -10,6 +10,8 @@ using Content.Shared.CF.ZLevels.Void;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components;
+using Content.Shared.Gravity;
 using Content.Shared.Popups;
 using Content.Shared.Standing;
 using Robust.Shared.Map;
@@ -80,6 +82,7 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
     /// </summary>
     private const float GripSide = -0.2f;
 
+    [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private CFCreatureFlightSystem _flight = default!;
 
     [Dependency] private IGameTiming _timing = default!;
@@ -155,7 +158,7 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
         // The marker holds it at floor height until the roll, which the server makes in its update, and for as long as
         // it is in the air. A client only sees it held until the server's word comes.
         var grace = EnsureComp<CFLedgeGraceComponent>(ent);
-        grace.Forever = flying;
+        SetFlying((ent.Owner, grace), flying);
         grace.OpenAir = under == Under.Nothing;
         grace.Ends = _timing.CurTime + (grace.OpenAir ? Grace : TimeSpan.Zero);
         Dirty(ent, grace);
@@ -163,6 +166,42 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
 
         if (_net.IsServer && grace.OpenAir && !flying)
             _popup.PopupEntity(Loc.GetString("cf-ledge-teeter"), ent, ent, PopupType.LargeCaution);
+    }
+
+    // The z-level simulation marks a hovering creature InAir. Stock movement otherwise
+    // ignores its input over a hole, and open sky would leave it drifting weightless.
+    private void SetFlying(Entity<CFLedgeGraceComponent> ent, bool flying)
+    {
+        if (ent.Comp.Forever == flying)
+            return;
+
+        ent.Comp.Forever = flying;
+        if (HasComp<GravityAffectedComponent>(ent))
+            _gravity.RefreshWeightless(ent.Owner);
+
+        if (!_net.IsServer)
+            return;
+
+        if (flying && !HasComp<CanMoveInAirComponent>(ent))
+        {
+            EnsureComp<CanMoveInAirComponent>(ent);
+            ent.Comp.GaveAirMovement = true;
+        }
+        else if (!flying && ent.Comp.GaveAirMovement)
+        {
+            RemComp<CanMoveInAirComponent>(ent);
+            ent.Comp.GaveAirMovement = false;
+        }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnWeightless(Entity<CFLedgeGraceComponent> ent, ref IsWeightlessEvent args)
+    {
+        if (ent.Comp.Forever && !ent.Comp.Expired)
+        {
+            args.IsWeightless = false;
+            args.Handled = true;
+        }
     }
 
     [SubscribeLocalEvent]
@@ -318,7 +357,7 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
             var flying = _flight.CanFly(uid);
             if (grace.Forever != flying)
             {
-                grace.Forever = flying;
+                SetFlying((uid, grace), flying);
                 grace.Ends = now + (grace.OpenAir ? Grace : TimeSpan.Zero);
                 Dirty(uid, grace);
             }
@@ -452,6 +491,7 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
     /// <summary>It was not held: gravity comes back and it falls. The marker stays until it is over floor.</summary>
     private void Expire(Entity<CFLedgeGraceComponent> ent, CFZPhysicsComponent zPhysics)
     {
+        SetFlying(ent, false);
         ent.Comp.Expired = true;
         Dirty(ent);
         _zLevels.UpdateGravityState((ent, zPhysics));
@@ -464,6 +504,7 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
             return;
 
         // The gravity check below still sees the component until the removal is done, so it has to read as over.
+        SetFlying((uid, grace), false);
         grace.Expired = true;
         RemComp<CFLedgeGraceComponent>(uid);
         _zLevels.UpdateGravityState(uid);

@@ -120,6 +120,7 @@ public sealed class CFVoidTest : GameTest
         {
             Assert.That(Gone(flyer), Is.False);
             Assert.That(Slipping(flyer), Is.False);
+            Assert.That(SEntMan.System<SharedGravitySystem>().IsWeightless(flyer), Is.False);
             SEntMan.System<CFTerrainSystem>().Recheck(flyer);
             Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(flyer).Multiplier, Is.EqualTo(1.2f).Within(0.001f));
             var traits = SEntMan.GetComponent<CFTraitComponent>(flyer);
