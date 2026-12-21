@@ -27,7 +27,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 ### 1.2 Actions everyone has
 
 - [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Mug, Plant Evidence, Sabotage, Magpie Snatch, the Deft epithet's Steal.
-- [ ] **Disguises and performing in a fight:** Scoundrel's Surprise, Wolf in Sheep's Clothing, the Impersonator Android bonus for passing as a human version of yourself, Anthropomorphic Shape. Enjoy the Show.
+- [ ] **Disguises:** Scoundrel's Surprise, Wolf in Sheep's Clothing, the Impersonator Android bonus for passing as a human version of yourself, Anthropomorphic Shape.
 
 ### 1.3 Character options that still say TBA
 

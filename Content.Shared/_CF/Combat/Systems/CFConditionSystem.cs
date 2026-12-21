@@ -531,7 +531,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             attackerCond.OverextendedPenalty.Remove(target);
         }
 
-        return _bonuses.TakeKnowledgeBonus(attacker, target);
+        return _bonuses.TakeKnowledgeBonus(attacker, target) + ShowBonus(attacker, target);
     }
 
     /// <summary>
@@ -541,6 +541,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     public int CircumstanceAttackPenalty(EntityUid attacker, EntityUid target, bool ranged = false, int terrainPenalty = 0)
     {
         var penalty = Math.Min(terrainPenalty, IsProne(attacker) ? -2 : 0);
+        penalty = Math.Min(penalty, ShowPenalty(attacker, target));
         if (ranged && penalty == 0 && _censers.InSmoke(target))
             penalty = -1;
         if (TryComp(attacker, out CFConditionComponent? cond)

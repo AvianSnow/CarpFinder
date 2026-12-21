@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Enjoy the Show, 21 December 2026
+
+A Swashbuckler can taunt a foe within thirty feet with a spoken Performance on the action wheel. Success gives panache and penalizes attacks against other creatures for six seconds. A critical failure instead favors attacks against the performer. Existing circumstance bonuses and penalties still use the best and worst of each. The full build and all 67 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Arrest a Fall and Avert Gaze in real time, 21 December 2026
 
 A conscious flyer can use its reaction on a damaging landing. The higher of Acrobatics and Reflex is rolled against DC 15. Success prevents the landing damage to the flyer and the creature underneath. Safe landings preserve the reaction. Right-click yourself to Avert Gaze for one action. It adds a +2 circumstance bonus for six seconds against abilities that require watching their source, including the Will DC against Fascinating Performance. Area flashes get no adjustment. Ready and Delay have no separate controls. Players can already hold an action until they see their trigger and combat has no initiative queue to reorder. This keeps reaction spending on specific named abilities. The full build and all 114 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

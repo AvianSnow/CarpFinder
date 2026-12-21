@@ -371,6 +371,40 @@ public sealed class CFSupportActionTest : GameTest
         });
     }
 
+    [Test]
+    public async Task EnjoyTheShowDistractsAFoeAndRewardsPanache()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default, target = default, ally = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Hero(high: CFAbility.Charisma);
+            target = Foe(1);
+            ally = Hero(2);
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(user);
+            options.PanacheStyle = true;
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFEnjoytheShow"));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(user).Single(a => SEntMan.HasComponent<CFEnjoyShowComponent>(a.Owner));
+            actions.PerformAction(user, action, new CFActivityTargetEvent { Target = target });
+            Assert.That(options.Panache);
+            Assert.That(Conditions.CircumstanceAttackPenalty(target, user), Is.Zero);
+            Assert.That(Conditions.CircumstanceAttackPenalty(target, ally), Is.LessThan(0));
+            Conditions.ApplyShow(user, target, CFDegree.CriticalSuccess);
+            Assert.That(Conditions.CircumstanceAttackPenalty(target, ally), Is.EqualTo(-2));
+            Conditions.ApplyShow(ally, target, CFDegree.CriticalFailure);
+            Assert.That(Conditions.NoteAttackRoll(target, ally, melee: true), Is.EqualTo(1));
+            Assert.That(Conditions.NoteAttackRoll(target, user, melee: false), Is.Zero);
+        });
+        await RunSeconds(7);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Conditions.CircumstanceAttackPenalty(target, ally), Is.Zero);
+            Assert.That(Conditions.NoteAttackRoll(target, ally, melee: true), Is.Zero);
+        });
+    }
+
     [TestCase("CFBonMot", CFAbility.Charisma)]
     [TestCase("CFDirtyTrick", CFAbility.Dexterity)]
     public async Task SkillFeatsWorkWithoutASwashbucklerStyle(string id, CFAbility ability)
