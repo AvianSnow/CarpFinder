@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Identifying alchemical items, 21 December 2026
+
+Hold an alchemist’s toolkit or wear it on the belt and keep one hand free for the 15 second examination. A trained Crafting check reveals the item to that character. An ordinary failure allows a retry. The gear shop sells the toolkit for 3 gp with an existing tgstation kit sprite. The full build and all 54 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Unidentified item names, 21 December 2026
 
 Hand labels, examine titles and context menus use the examiner’s knowledge. Uncommon magic stays unnamed until a successful check and mistaken identifications show the believed name. Common items and the underlying entity name stay unchanged. A connected test follows two characters viewing the same potion. During a separate run alongside the UI tests, 113 state acknowledgements were dropped before gameplay. The standalone rerun had no dropped acknowledgements. The full build and all 67 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

@@ -1,0 +1,25 @@
+# Alchemist's toolkit, Player Core. https://2e.aonprd.com/Equipment.aspx?ID=2702
+# Uses the existing tgstation medical kit sprite and in-hand states.
+- type: entity
+  parent: BaseItem
+  id: CFAlchemistsToolkit
+  name: alchemist's toolkit
+  description: Testing implements for identifying alchemical items. Wear it on your belt or hold it with your other hand free, then examine the item.
+  components:
+  - type: Item
+    size: Normal
+    sprite: Objects/Specific/Medical/firstaidkits.rsi
+    heldPrefix: toxinkit
+  - type: Sprite
+    sprite: Objects/Specific/Medical/firstaidkits.rsi
+    state: toxinkit
+  - type: Clothing
+    slots:
+    - Belt
+  - type: CFAlchemistsToolkit
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 1
+  - type: CFItemPrice
+    copper: 300

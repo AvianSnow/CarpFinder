@@ -70,7 +70,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
     /// </summary>
     public bool Knows(EntityUid examiner, EntityUid item)
     {
-        return !HasComp<CFCombatantComponent>(examiner) || !_magic.IsMagical(item) || Believed(examiner, item) != null;
+        return !HasComp<CFCombatantComponent>(examiner) || !CanIdentify(item) || Believed(examiner, item) != null;
     }
 
     /// <summary>What the character believes the item is, as a kind, or null when it has not identified it.</summary>
@@ -152,7 +152,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
     public CFDegree? TryIdentify(EntityUid user, EntityUid item)
     {
         if (!_net.IsServer
-            || !_magic.IsMagical(item)
+            || IsAlchemy(item) || !_magic.IsMagical(item)
             || !TryComp(user, out CFCombatantComponent? combat)
             || !TryComp(user, out CFAbilityScoreComponent? abilities))
         {
@@ -292,6 +292,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
         if (TryComp(item, out CFArmorRunesComponent? armor) && (armor.Potency > 0 || armor.Resilient > 0))
             return proto + KindSeparator + "a:" + _random.Next(1, 4) + "," + (armor.Resilient > 0 ? 0 : 1);
 
+        var alchemy = IsAlchemy(item);
         var potion = _tags.HasTag(item, PotionTag);
         var candidates = new List<string>();
         foreach (var other in _prototypes.EnumeratePrototypes<EntityPrototype>())
@@ -301,8 +302,9 @@ public sealed partial class CFIdentifySystem : EntitySystem
                 || other.ID.Contains("Test")
                 || !other.ID.StartsWith("CF")
                 || !other.TryComp<CFItemComponent>(out _, Factory)
-                || !IsMagicalPrototype(other)
-                || IsPotionPrototype(other) != potion)
+                || (alchemy
+                    ? !other.TryComp<CFTraitComponent>(out var traits, Factory) || !traits.HasTrait(Alchemical)
+                    : !IsMagicalPrototype(other) || IsPotionPrototype(other) != potion))
             {
                 continue;
             }
@@ -336,7 +338,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
     public string? ApparentName(EntityUid examiner, EntityUid item)
     {
         if (!HasComp<CFCombatantComponent>(examiner) || !TryComp(item, out CFItemComponent? data)
-            || !_magic.IsMagical(item))
+            || !CanIdentify(item))
             return null;
 
         if (Believed(examiner, item) is { } believed)
@@ -344,6 +346,8 @@ public sealed partial class CFIdentifySystem : EntitySystem
 
         if (data.Rarity == CFRarity.Common)
             return null;
+        if (IsAlchemy(item))
+            return Loc.GetString("cf-identify-name-alchemy");
         return Loc.GetString(_tags.HasTag(item, PotionTag) ? "cf-identify-name-potion" : "cf-identify-name-item");
     }
 
@@ -355,7 +359,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnDescription(Entity<CFItemComponent> ent, ref CFExamineDescriptionEvent args)
     {
-        if (!HasComp<CFCombatantComponent>(args.Examiner) || !_magic.IsMagical(ent))
+        if (!HasComp<CFCombatantComponent>(args.Examiner) || !CanIdentify(ent))
             return;
 
         // Whatever it was identified as, that is what it reads as, even when it is wrong.
@@ -374,7 +378,8 @@ public sealed partial class CFIdentifySystem : EntitySystem
         if (ent.Comp.Rarity == CFRarity.Common)
             return;
 
-        args.Description = Loc.GetString(_tags.HasTag(ent, PotionTag) ? "cf-identify-unknown-potion" : "cf-identify-unknown-item");
+        args.Description = IsAlchemy(ent) ? Loc.GetString("cf-identify-unknown-alchemy")
+            : Loc.GetString(_tags.HasTag(ent, PotionTag) ? "cf-identify-unknown-potion" : "cf-identify-unknown-item");
     }
 
     /// <summary>
@@ -384,18 +389,19 @@ public sealed partial class CFIdentifySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnExamined(Entity<CFItemComponent> ent, ref ExaminedEvent args)
     {
-        if (!HasComp<CFCombatantComponent>(args.Examiner) || !_magic.IsMagical(ent))
+        if (!HasComp<CFCombatantComponent>(args.Examiner) || !CanIdentify(ent))
             return;
 
         using (args.PushGroup(nameof(CFIdentifySystem), 3))
         {
             if (Believed(args.Examiner, ent) is not { } believed)
             {
-                args.PushMarkup(Loc.GetString("cf-identify-examine-unknown"));
+                args.PushMarkup(Loc.GetString(IsAlchemy(ent) ? "cf-identify-alchemy-unknown" : "cf-identify-examine-unknown"));
                 return;
             }
 
-            args.PushMarkup(Loc.GetString("cf-identify-examine-known", ("name", NameOf(believed))));
+            args.PushMarkup(Loc.GetString(IsAlchemy(ent) ? "cf-identify-alchemy-known" : "cf-identify-examine-known",
+                ("name", NameOf(believed))));
 
             if (_prototypes.TryIndex<EntityPrototype>(ProtoOf(believed), out var proto)
                 && proto.TryComp<CFHealConsumableComponent>(out var heal, Factory))
@@ -456,6 +462,12 @@ public sealed partial class CFIdentifySystem : EntitySystem
         var user = args.User;
         if (!args.CanAccess || !args.CanInteract || !HasComp<CFCombatantComponent>(user) || Knows(user, ent))
             return;
+
+        if (IsAlchemy(ent))
+        {
+            AddAlchemyVerb(user, ent, ref args);
+            return;
+        }
 
         var failed = TryComp(user, out CFMagicKnowledgeComponent? knowledge) && knowledge.Failed.Contains(KindOf(ent));
         var cost = ActionCost;

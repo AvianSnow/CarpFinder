@@ -59,6 +59,11 @@
     - CFHealersToolkit
 
 - type: loadout
+  id: CFLoadoutAlchemistsToolkit
+  inhand:
+    - CFAlchemistsToolkit
+
+- type: loadout
   id: CFLoadoutDisguiseKit
   inhand:
     - CFDisguiseKit
@@ -578,6 +583,7 @@
     - CFLoadoutPotionPouchLarge
     - CFLoadoutThievesToolkit
     - CFLoadoutHealersToolkit
+    - CFLoadoutAlchemistsToolkit
     - CFLoadoutFishingRod
     - CFLoadoutDisguiseKit
     - CFLoadoutCrowbar

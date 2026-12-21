@@ -7,7 +7,9 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Magic;
 using Content.Shared.Examine;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Inventory;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -42,6 +44,15 @@ public sealed class CFIdentifyTest : GameTest
   parent: CFHealingPotionMinor
   id: CFIdentifyTestPotion
   description: A test potion that heals.
+  components:
+  - type: CFItem
+    level: 1
+    rarity: Uncommon
+
+- type: entity
+  parent: CFElixirOfLifeMinor
+  id: CFIdentifyTestElixir
+  description: Test elixir that restores Hit Points.
   components:
   - type: CFItem
     level: 1
@@ -124,6 +135,74 @@ public sealed class CFIdentifyTest : GameTest
             Assert.That(identify.SeerBonus(user, "Arcana"), Is.Zero);
             Assert.That(identify.SeerBonus(user, "Religion"), Is.EqualTo(1));
         });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task AlchemyUsesCraftingAToolkitAndAFreeHand(bool worn)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid user = default, elixir = default;
+        await Server.WaitAssertion(() =>
+        {
+            var identify = SEntMan.System<CFIdentifySystem>();
+            user = Human(50, true);
+            elixir = SEntMan.SpawnAttachedTo("CFIdentifyTestElixir", _map.Local(0, 0));
+            Assert.That(identify.TryIdentify(user, elixir), Is.Null);
+            Assert.That(Identity.Name(elixir, SEntMan, user), Is.EqualTo("unidentified alchemical item"));
+            Assert.That(Examine(elixir, user), Does.Not.Contain("Test elixir that restores Hit Points."));
+            Assert.That(identify.StartAlchemy(user, elixir), Is.False);
+            var hands = SEntMan.System<SharedHandsSystem>();
+            var kit = SEntMan.SpawnAttachedTo("CFAlchemistsToolkit", _map.Local(0, 0));
+            if (worn)
+            {
+                Assert.That(SEntMan.System<InventorySystem>().TryEquip(user, kit, "belt", silent: true));
+                Assert.That(hands.TryPickupAnyHand(user, elixir));
+            }
+            else
+                Assert.That(hands.TryPickupAnyHand(user, kit));
+            Assert.That(identify.StartAlchemy(user, elixir), Is.False);
+            SEntMan.GetComponent<CFCombatantComponent>(user).TrainedSkills.Add("Crafting");
+            var magic = SEntMan.SpawnAttachedTo("CFIdentifyTestPotion", _map.Local(0, 0));
+            Assert.That(identify.StartAlchemy(user, magic), Is.False);
+            Assert.That(identify.StartAlchemy(user, elixir));
+            Assert.That(identify.Knows(user, elixir), Is.False);
+        });
+        await RunSeconds(16);
+        await Server.WaitAssertion(() =>
+        {
+            var identify = SEntMan.System<CFIdentifySystem>();
+            Assert.That(identify.Knows(user, elixir));
+            Assert.That(Examine(elixir, user), Does.Contain("Test elixir that restores Hit Points."));
+            Assert.That(identify.StartAlchemy(user, elixir), Is.False);
+            Assert.That(identify.Knows(Human(0, true), elixir), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task BothHandsFullOrLosingTheToolkitStopsIdentification()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid user = default, elixir = default, kit = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Human(50, false);
+            var hands = SEntMan.System<SharedHandsSystem>();
+            SEntMan.GetComponent<CFCombatantComponent>(user).TrainedSkills.Add("Crafting");
+            kit = SEntMan.SpawnAttachedTo("CFAlchemistsToolkit", _map.Local(0, 0));
+            elixir = SEntMan.SpawnAttachedTo("CFIdentifyTestElixir", _map.Local(0, 0));
+            Assert.That(hands.TryPickupAnyHand(user, kit));
+            Assert.That(hands.TryPickupAnyHand(user, elixir));
+            var system = SEntMan.System<CFIdentifySystem>();
+            Assert.That(system.StartAlchemy(user, elixir), Is.False);
+            Assert.That(hands.TryDrop(user, elixir));
+            Assert.That(system.StartAlchemy(user, elixir));
+        });
+        await RunSeconds(2);
+        await Server.WaitPost(() => SEntMan.DeleteEntity(kit));
+        await RunSeconds(14);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.System<CFIdentifySystem>().Knows(user, elixir), Is.False));
     }
 
     [Test]
