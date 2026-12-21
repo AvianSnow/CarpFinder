@@ -1,5 +1,6 @@
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Terrain;
 using Content.Shared.CF.DamageTypes;
 using Robust.Shared.Prototypes;
@@ -122,8 +123,15 @@ public sealed partial class CFDamageEffect : CFEffect
         {
             var rolled = system.Roll(dice, system.SpellDie(args, amp is { AmpDie: > 0 } ? amp.AmpDie : Die), flat + system.DamageBonus(args.User) + system.PotencyBonus(args) + system.UnleashBonus(args));
             var amount = multiplier < 1f ? (int) (rolled * multiplier) : rolled * (int) multiplier;
+            if (!args.BreathLost && args.Degree == CFDegree.CriticalFailure
+                && args.Defense is CFDefenseType.Fortitude or CFDefenseType.Reflex or CFDefenseType.Will)
+            {
+                entities.System<CFWaterSystem>().SpendBreath(target);
+                args.BreathLost = true;
+            }
+
             system.DealDamage(args.User, target, amount, damageType, critical,
-                attackRoll: args.Defense == Content.Shared.CF.Checks.CFDefenseType.ArmorClass,
+                attackRoll: args.Defense == CFDefenseType.ArmorClass,
                 magical: args.Traits.Contains("Magical") || entities.HasComponent<CFSpellComponent>(args.Source));
             entities.System<Content.Shared.CF.Spells.CFSpellshapeSystem>().NoteDamage(args.User, args.Source, amount);
         }

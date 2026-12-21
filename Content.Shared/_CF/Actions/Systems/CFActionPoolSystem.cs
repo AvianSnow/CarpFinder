@@ -4,6 +4,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Spells;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CombatMode.Pacification;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs.Components;
@@ -34,6 +35,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     [Dependency] private Content.Shared.CF.Cover.CFCoverSystem _cover = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
     [Dependency] private CFWeaponSystem _weapons = default!;
+    [Dependency] private CFWaterSystem _water = default!;
 
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
@@ -169,6 +171,8 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     {
         _shields.EndCover(uid);
         _cover.EndCover(uid);
+        if (_net.IsServer)
+            _water.SpendBreath(uid, exertion: true);
         if (!_net.IsServer || !Resolve(uid, ref pool, false))
             return;
 

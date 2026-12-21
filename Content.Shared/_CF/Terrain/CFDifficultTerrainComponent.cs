@@ -101,4 +101,11 @@ public sealed partial class CFTerrainWalkerComponent : Component
 
     [DataField]
     public TimeSpan AirUntil;
+
+    // Server-only timing. A round of exertion costs at most one extra round of breath.
+    public TimeSpan ExertedUntil;
+    public TimeSpan SuppliedUntil;
+    public TimeSpan NextDrowningSave;
+    public int DrowningSaves;
+    public bool WakeOnSurfacing;
 }

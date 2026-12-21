@@ -1,7 +1,9 @@
 using System;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Body.Components;
-using Content.Server.Body.Systems;
+using Content.Shared.Bed.Sleep;
+using Content.Shared.StatusEffectNew;
+using Content.Shared.CF.Checks;
 using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
@@ -231,25 +233,95 @@ public sealed class CFSwimmingTest : GameTest
             Assert.That(walker.Water, Is.EqualTo(CFWaterState.Submerged));
             Assert.That(walker.AirUntil - timing.CurTime, Is.EqualTo(TimeSpan.FromSeconds(42)));
 
-            bool CanBreathe()
+            var breathing = SEntMan.System<CFWaterSystem>();
+            Assert.That(breathing.NeedsAir(hero, walker));
+            var actions = SEntMan.System<CFActionPoolSystem>();
+            actions.CountAttack(hero);
+            actions.CountAttack(hero);
+            Assert.That(walker.AirUntil - timing.CurTime, Is.EqualTo(TimeSpan.FromSeconds(36)));
+            var critical = new CFDamagedEvent(hero, 1, "Piercing", CriticalHit: true);
+            SEntMan.EventBus.RaiseLocalEvent(hero, ref critical);
+            Assert.That(walker.AirUntil - timing.CurTime, Is.EqualTo(TimeSpan.FromSeconds(30)));
+            var args = new CFEffectArgs
             {
-                var inhale = new InhaleLocationEvent { Respirator = SEntMan.GetComponent<RespiratorComponent>(hero) };
-                SEntMan.EventBus.RaiseLocalEvent(hero, ref inhale);
-                return inhale.Gas == null;
-            }
-
-            Assert.That(CanBreathe());
-            walker.AirUntil = timing.CurTime;
-            Assert.That(CanBreathe(), Is.False);
+                User = hero, Target = hero, Source = hero, Degree = CFDegree.CriticalFailure,
+                Defense = CFDefenseType.Reflex, BasicSave = true,
+            };
+            var damage = new CFDamageEffect { Flat = 1, DamageType = "Cold" };
+            damage.Apply(SEntMan, args);
+            damage.Apply(SEntMan, args);
+            Assert.That(walker.AirUntil - timing.CurTime, Is.EqualTo(TimeSpan.FromSeconds(24)));
+            var spell = SEntMan.SpawnAttachedTo("CFIgnition", _map.Local(0, 0));
+            var cast = new CFSpellCastEvent(spell);
+            SEntMan.EventBus.RaiseLocalEvent(hero, ref cast);
+            Assert.That(walker.AirUntil, Is.EqualTo(timing.CurTime));
             SEntMan.RemoveComponent<KnockedDownComponent>(hero);
             Assert.That(Check(hero).Water, Is.EqualTo(CFWaterState.Swimming));
             Assert.That(walker.AirUntil, Is.EqualTo(TimeSpan.Zero));
-            Assert.That(CanBreathe());
 
             Heritage(hero, "Undine");
             SEntMan.EnsureComponent<KnockedDownComponent>(hero);
             Assert.That(Check(hero).Water, Is.EqualTo(CFWaterState.Submerged));
-            Assert.That(CanBreathe());
+            Assert.That(breathing.NeedsAir(hero, walker), Is.False);
+            Assert.That(walker.AirUntil, Is.EqualTo(TimeSpan.Zero));
+        });
+    }
+
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    public async Task RescuingADrowningCreaturePreservesOtherSleep(bool withoutLungs, bool alreadyAsleep)
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2), avoidStructures: true);
+        EntityUid hero = default;
+        var effects = SEntMan.System<StatusEffectsSystem>();
+        var sleep = SEntMan.System<SleepingSystem>();
+        var timing = Server.ResolveDependency<IGameTiming>();
+        await Server.WaitAssertion(() =>
+        {
+            Water(0, 0);
+            Water(1, 0);
+            Water(-1, 0);
+            Water(0, 1);
+            Water(0, -1);
+            hero = Swimmer();
+            if (withoutLungs)
+                SEntMan.RemoveComponent<RespiratorComponent>(hero);
+            if (alreadyAsleep)
+                Assert.That(sleep.TrySleeping(hero));
+
+            SEntMan.EnsureComponent<KnockedDownComponent>(hero);
+            var walker = Check(hero);
+            Assert.That(walker.Water, Is.EqualTo(CFWaterState.Submerged));
+            SEntMan.System<CFBonusSystem>().AddBonus(hero, CFBonusStat.Fortitude, CFBonusType.Untyped, 100, 60f);
+            walker.AirUntil = timing.CurTime;
+        });
+        await Pair.RunSeconds(0.25f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(effects.HasStatusEffect(hero, "CFStatusDrowning"));
+            Assert.That(SEntMan.HasComponent<SleepingComponent>(hero));
+            Assert.That(sleep.TryWaking(hero), Is.False);
+            var walker = Check(hero);
+            Assert.That(walker.DrowningSaves, Is.Zero);
+            walker.NextDrowningSave = timing.CurTime;
+        });
+        await Pair.RunSeconds(0.25f);
+        await Server.WaitAssertion(() =>
+        {
+            var walker = Check(hero);
+            Assert.That(walker.DrowningSaves, Is.EqualTo(1));
+            Assert.That(walker.NextDrowningSave - timing.CurTime, Is.InRange(TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(6)));
+            SEntMan.SpawnAttachedTo("CFBridgeWooden", _map.Local(0, 0));
+            Assert.That(Check(hero).Water, Is.EqualTo(CFWaterState.Dry));
+        });
+        await Pair.RunSeconds(0.3f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(effects.HasStatusEffect(hero, "CFStatusDrowning"), Is.False);
+            Assert.That(SEntMan.HasComponent<SleepingComponent>(hero), Is.EqualTo(alreadyAsleep));
+            Assert.That(Check(hero).DrowningSaves, Is.Zero);
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).CurrentHp, Is.EqualTo(10));
         });
     }
 }

@@ -1,0 +1,9 @@
+# A distinct status lets a rescue lift only the unconsciousness caused by drowning.
+- type: entity
+  parent: MobStatusEffectDebuff
+  id: CFStatusDrowning
+  name: drowning
+  components:
+  - type: ForcedSleepingStatusEffect
+  - type: StunnedStatusEffect
+  - type: KnockdownStatusEffect

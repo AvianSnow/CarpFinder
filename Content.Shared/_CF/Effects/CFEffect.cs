@@ -47,6 +47,9 @@ public sealed record CFEffectArgs
 
     public bool BasicSave;
 
+    /// <summary>A single critical failure can apply several damage effects but costs breath only once.</summary>
+    public bool BreathLost;
+
     /// <summary>The source's traits: what a target is rolling against, such as Fear or Poison.</summary>
     public HashSet<ProtoId<CFTraitPrototype>> Traits = new();
 

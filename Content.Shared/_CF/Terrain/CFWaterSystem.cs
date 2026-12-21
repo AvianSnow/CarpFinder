@@ -1,5 +1,7 @@
 using Content.Shared.Buckle.Components;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Effects;
+using Content.Shared.CF.Traits;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
@@ -76,19 +78,52 @@ public sealed partial class CFWaterSystem : EntitySystem
 
     public void Enter(EntityUid uid, CFTerrainWalkerComponent walker, CFWaterState state)
     {
-        if (state == CFWaterState.Submerged && !walker.WaterBreathing)
+        var needsAir = NeedsAir(uid, walker);
+        if (state == CFWaterState.Submerged && needsAir)
             _popup.PopupEntity(Loc.GetString("cf-water-hold-breath"), uid, uid, PopupType.MediumCaution);
-        else if (walker.Water == CFWaterState.Submerged && !walker.WaterBreathing)
+        else if (walker.Water == CFWaterState.Submerged && needsAir)
             _popup.PopupEntity(Loc.GetString("cf-water-surface"), uid, uid);
 
         walker.Water = state;
         walker.AirUntil = default;
-        if (state != CFWaterState.Submerged || walker.WaterBreathing)
-            return;
+        walker.ExertedUntil = default;
+        if (state == CFWaterState.Submerged && needsAir)
+            Refill(uid, walker);
+    }
 
+    public bool NeedsAir(EntityUid uid, CFTerrainWalkerComponent walker)
+    {
+        if (walker.WaterBreathing || walker.SuppliedUntil > _timing.CurTime)
+            return false;
+
+        return !TryComp(uid, out CFTraitComponent? traits)
+            || !(traits.HasTrait("Aquatic") || traits.HasTrait("Amphibious") || traits.HasTrait("Construct")
+                || traits.HasTrait("Undead") || traits.HasTrait("Incorporeal") || traits.HasTrait("Elemental"));
+    }
+
+    public void Refill(EntityUid uid, CFTerrainWalkerComponent walker)
+    {
         var constitution = CompOrNull<CFAbilityScoreComponent>(uid)?.GetModifier(CFAbility.Constitution) ?? 0;
         var rounds = Math.Max(1, 5 + constitution) * walker.BreathMultiplier;
-        walker.AirUntil = _timing.CurTime + TimeSpan.FromSeconds(6 * rounds);
+        walker.AirUntil = _timing.CurTime + CFBonusSystem.Round * rounds;
+    }
+
+    public void SpendBreath(EntityUid uid, bool exertion = false, bool speaking = false)
+    {
+        if (!TryComp(uid, out CFTerrainWalkerComponent? walker) || walker.Water != CFWaterState.Submerged
+            || walker.AirUntil <= _timing.CurTime || !NeedsAir(uid, walker))
+            return;
+
+        if (exertion)
+        {
+            if (walker.ExertedUntil > _timing.CurTime)
+                return;
+            walker.ExertedUntil = _timing.CurTime + CFBonusSystem.Round;
+        }
+
+        walker.AirUntil = speaking || walker.AirUntil - _timing.CurTime <= CFBonusSystem.Round
+            ? _timing.CurTime
+            : walker.AirUntil - CFBonusSystem.Round;
     }
 
     public static float MovementMultiplier(CFTerrainWalkerComponent walker, int landSpeed)
