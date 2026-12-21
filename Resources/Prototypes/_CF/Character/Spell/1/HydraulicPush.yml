@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: HydraulicPush
+  name: Hydraulic Push
+  rank: 1
+  traditions: [Arcane, Primal]
+  traits: [Attack, Concentrate, Manipulate, Water]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 60 feet
+  targets: 1 creature
+  defense: Spell attack
+  summary: A blast of water deals 3d6 bludgeoning damage on a hit and pushes the target 5 feet, or 10 feet on a critical hit.
+  heightened: Damage increases by 1d6 for each rank above 1st.

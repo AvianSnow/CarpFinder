@@ -5,7 +5,7 @@ using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
 using Content.Shared.Actions;
 using Content.Shared.CF.Character;
-using Content.Shared.CF.Preferences;
+using Content.Shared.CF.Items;
 using Content.Shared.CF.Spells;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid.Markings;
@@ -107,6 +107,13 @@ public sealed class CFPremadeHeroSpawnTest : GameTest
                         problems.Add($"{pick.Spell} is not prepared");
                 }
             }
+
+            // Nobody sets out encumbered: the sheets these follow are all under their limit.
+            var encumbrance = SEntMan.System<CFEncumbranceSystem>();
+            var bulk = encumbrance.CarriedTenths(mob);
+            var strength = encumbrance.Strength(mob);
+            if (CFBulk.IsEncumbered(bulk, strength))
+                problems.Add($"starts encumbered: {CFBulk.Format(bulk)} Bulk carried, and the limit is {CFBulk.EncumberedBase + strength}");
         });
 
         Assert.That(problems, Is.Empty, $"{id} did not spawn with what it was built with.");

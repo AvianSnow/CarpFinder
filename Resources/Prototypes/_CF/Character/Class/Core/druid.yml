@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Druid through level 10. https://2e.aonprd.com/Classes.aspx?ID=34
 - type: cfClass
   id: Druid
   name: cf-class-druid
@@ -41,6 +41,11 @@
       - [ 3, 2 ]
       - [ 3, 3 ]
       - [ 3, 3, 2 ]
+      - [ 3, 3, 3 ]
+      - [ 3, 3, 3, 2 ]
+      - [ 3, 3, 3, 3 ]
+      - [ 3, 3, 3, 3, 2 ]
+      - [ 3, 3, 3, 3, 3 ]
     prepared: true
   features:
     - level: 1
@@ -96,5 +101,12 @@
         - !type:CFGrantProficiency
           proficiencies:
             - Reflex
+          rank: Expert
+    - level: 7
+      name: "Expert Spellcaster"
+      description: "You reach expert rank in spell attacks and spell DC."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Spellcasting]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

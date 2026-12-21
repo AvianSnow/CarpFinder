@@ -2,9 +2,9 @@ using Content.Server.CF.Companions;
 using Content.Server.CF.Upkeep;
 using Content.Shared.Actions;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Humanoid;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -53,7 +53,9 @@ public sealed partial class CFCharacterResetSystem : EntitySystem
         "CFKeepPlaying",
         "CFLadderClimber",
         "CFLanguages",
+        "CFLastFloor",
         "CFLeaping",
+        "CFLedgeGrace",
         "CFMagicKnowledge",
         "CFParty",
         "CFPartyInvites",

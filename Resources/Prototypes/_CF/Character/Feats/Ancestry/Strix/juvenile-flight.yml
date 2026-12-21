@@ -12,3 +12,6 @@
     - "Fledgling Flight"
   requiresFeats:
     - CFFledglingFlight
+  grants:
+    - !type:CFGrantMovement
+      burstFeet: 25

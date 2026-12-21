@@ -17,3 +17,7 @@
     - BloodlineDiabolic
     - BloodlineUndead
     - BloodlineDraconicDivine
+  grants:
+    - !type:CFGrantEvolutionSlot
+      tradition: Divine
+      spells: [Heal, Harm]

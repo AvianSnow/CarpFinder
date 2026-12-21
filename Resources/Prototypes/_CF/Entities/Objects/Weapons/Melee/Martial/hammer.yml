@@ -1,0 +1,88 @@
+# Martial melee weapons. Printed Player Core, Guns & Gears and War of Immortals rows, checked in CFGearPortTest.
+# Sprites are Crystall Edge's, CP14's and the Starlight import's, each kept in its own folder with its meta.json licence.
+# holsters.py writes the Clothing blocks.
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFWarhammer
+  name: warhammer
+  description: A warhammer.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/WarHammer/iron.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _CP14/Objects/Weapons/Melee/WarHammer/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/WarHammer/iron.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CP14/Objects/Weapons/Melee/WarHammer/iron.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/WarHammer/iron.rsi
+        state: equipped-NECK
+  - type: CFWeapon
+    damageDie: 8
+    damageType: Bludgeoning
+    category: Martial
+    group: Hammer
+    hands: One
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - Shove
+  - type: CFItemPrice
+    copper: 100
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFLightHammer
+  name: light hammer
+  description: A light hammer.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+        state: equipped-BELT
+      neck:
+      - sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+        state: equipped-BELT
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Bludgeoning
+    category: Martial
+    group: Hammer
+    hands: One
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Agile
+    - Thrown20
+  - type: CFItemPrice
+    copper: 30
+  - type: LandAtCursor
+  - type: Tool
+    qualities:
+    - CFHammering

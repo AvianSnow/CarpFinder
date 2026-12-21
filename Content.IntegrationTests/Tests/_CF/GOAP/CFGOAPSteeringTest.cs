@@ -6,6 +6,9 @@ using Content.Server.CF.GOAP.Steering;
 using Content.Shared.Atmos.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Detection;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
+using Content.Shared.CF.Traits;
 using Content.Shared.Maps;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
@@ -383,6 +386,68 @@ public sealed class CFGOAPSteeringTest : GameTest
     /// A chasm made of empty tiles stops no ray, so the straight-line check has to look at the floor as well: clear
     /// along a one-tile bridge, and not clear across the gap beside it.
     /// </summary>
+    [Test]
+    public async Task ADragonCrossesGapsButWallsStillBlockIt()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var transform = SEntMan.System<SharedTransformSystem>();
+            var maps = SEntMan.System<SharedMapSystem>();
+            var steering = SEntMan.System<CFGOAPSteeringSystem>();
+            var grid = SEntMan.GetComponent<MapGridComponent>(map.Grid);
+            var flyer = SEntMan.SpawnAttachedTo("CFMobJuvenileHornedDragon", map.Local(0, 0));
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(flyer).FlySpeedFeet, Is.EqualTo(30));
+            Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(flyer).SwimFeet, Is.EqualTo(20));
+            SEntMan.EnsureComponent<CFGOAPSteeringComponent>(flyer);
+            maps.SetTile(map.Grid, grid, maps.LocalToTile(map.Grid, grid, map.Local(2, 0)), Tile.Empty);
+            var gap = transform.ToMapCoordinates(map.Local(2, 0));
+            var goal = transform.ToMapCoordinates(map.Local(6, 0)).Position;
+            Assert.That(steering.CanWalkStraight(flyer, goal));
+            Assert.That(steering.IsWalkable(flyer, gap));
+            var traits = SEntMan.GetComponent<CFTraitComponent>(flyer);
+            traits.Traits.Remove("Flying");
+            Assert.That(steering.CanWalkStraight(flyer, goal), Is.False);
+            Assert.That(steering.IsWalkable(flyer, gap), Is.False);
+            traits.Traits.Add("Flying");
+            SEntMan.SpawnAtPosition("WallSolid", map.Local(4, 0));
+            Assert.That(steering.CanWalkStraight(flyer, goal), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task AShortDetourBeatsRubbleUnlessTheCreatureIgnoresIt()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var transform = SEntMan.System<SharedTransformSystem>();
+            var maps = SEntMan.System<SharedMapSystem>();
+            var steering = SEntMan.System<CFGOAPSteeringSystem>();
+            var grid = SEntMan.GetComponent<MapGridComponent>(map.Grid);
+            var mob = SEntMan.SpawnAttachedTo("CFSteeringMob", map.Local(3, 0));
+            var state = SEntMan.EnsureComponent<CFGOAPSteeringComponent>(mob);
+            var start = maps.LocalToTile(map.Grid, grid, map.Local(3, 0));
+            var goal = transform.ToMapCoordinates(map.Local(5, 1)).Position;
+            // The arena has a safe side lane between columns 3 and 5, bounded by lava.
+            for (var x = 4; x <= 5; x++)
+                SEntMan.SpawnAttachedTo("CFCaveScree", map.Local(x, 0));
+
+            Assert.That(steering.IsWalkable(mob, transform.ToMapCoordinates(map.Local(4, 0))));
+            steering.Navigate(mob, goal, null, alone: true);
+            Assert.That(state.UsingField, Is.True);
+            Assert.That(state.OwnField.Arrows[start], Is.EqualTo(Vector2.UnitY));
+
+            SEntMan.System<CFTerrainSystem>().Walker(mob).Ignores.Add(CFTerrainCause.Stone);
+            steering.BuildField(mob, state.OwnField, goal);
+            Assert.That(state.OwnField.Arrows[start], Is.EqualTo(Vector2.Normalize(Vector2.One)));
+
+            var shared = new CFGOAPFlowField();
+            steering.BuildField(mob, shared, goal);
+            Assert.That(shared.Arrows[start], Is.EqualTo(Vector2.UnitY));
+        });
+    }
+
     [Test]
     public async Task AStraightLineNeedsFloorUnderIt()
     {

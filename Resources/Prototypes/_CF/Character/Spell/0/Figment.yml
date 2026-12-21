@@ -1,0 +1,11 @@
+- type: cfSpell
+  id: Figment
+  name: Figment
+  rank: 0
+  traditions: [Arcane, Occult, Primal]
+  traits: [Cantrip, Concentrate, Illusion, Manipulate, Subtle]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  duration: Sustained
+  summary: You create a simple illusory image or sound no larger than a 10-foot cube. It cannot imitate a specific creature's voice or likeness.

@@ -1,0 +1,18 @@
+- type: cfSpell
+  id: FloatingFlame
+  name: Floating Flame
+  rank: 2
+  traditions: [Arcane, Primal]
+  traits: [Concentrate, Fire, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  area: one 5-foot square
+  defense: Reflex
+  duration: Sustained up to 1 minute
+  summary: A flame in one 5-foot square deals 3d6 fire damage. It burns again every 6 seconds for a minute, and casting it again moves it.
+  criticalSuccess: No damage.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage.
+  heightened: Damage increases by 1d6 for each rank above 2nd.

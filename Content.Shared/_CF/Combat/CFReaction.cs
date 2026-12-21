@@ -1,8 +1,8 @@
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -81,6 +81,12 @@ public enum CFReactionTrigger : byte
     /// <see cref="CFReaction.Trait"/> when it is set. The ally's result is one degree better (Share Burden).
     /// </summary>
     AllySaveWouldFail,
+
+    /// <summary>The inventor's construct would become confused or controlled.</summary>
+    ConstructInfluenced,
+
+    /// <summary>A flat check to target a creature concealed by dim light or hidden by darkness.</summary>
+    ShadowBlending,
 }
 
 /// <summary>
@@ -247,6 +253,10 @@ public sealed partial class CFReaction
     /// <summary>A free action with a trigger. It does not use the creature's reaction.</summary>
     [DataField]
     public bool Free;
+
+    /// <summary>Eligible for the restricted reaction from Ever Ready or Reaction Time.</summary>
+    [DataField]
+    public bool Guardian;
 
     /// <summary>Makes a melee Strike against the creature that set it off, if it is in reach.</summary>
     [DataField]

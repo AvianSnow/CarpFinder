@@ -256,6 +256,9 @@
   slot: cf-class-choice-tactic-first
   name: cf-class-choice-tactic-first-navaltraining
   description: cf-class-choice-tactic-first-navaltraining-desc
+  grants:
+    - !type:CFGrantAction
+      action: CFActTacticNavalTraining
 
 - type: cfClassChoice
   id: TacticFirstPassageOfLines
@@ -323,6 +326,9 @@
   slot: cf-class-choice-tactic-second
   name: cf-class-choice-tactic-second-navaltraining
   description: cf-class-choice-tactic-second-navaltraining-desc
+  grants:
+    - !type:CFGrantAction
+      action: CFActTacticNavalTraining
 
 - type: cfClassChoice
   id: TacticSecondPassageOfLines
@@ -390,6 +396,9 @@
   slot: cf-class-choice-tactic-third
   name: cf-class-choice-tactic-third-navaltraining
   description: cf-class-choice-tactic-third-navaltraining-desc
+  grants:
+    - !type:CFGrantAction
+      action: CFActTacticNavalTraining
 
 - type: cfClassChoice
   id: TacticThirdPassageOfLines

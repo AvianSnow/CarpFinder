@@ -1,5 +1,5 @@
 # Wolf. Creature 1, Medium, Animal. Monster Core p. 350. Recall Knowledge DC 15.
-# The body is the stock corgi's sprite, drawn a quarter larger so it reads as Medium. Place a pack with the WolfPack
+# The body is Nuclear 14's wolf (_CF/Mobs/Creatures/Animal/wolf.rsi), drawn a little larger so it reads as Medium. Place a pack with the WolfPack
 # encounter.
 # Pack Attack is in (packAttackDie). Low-light vision and scent 30 feet (imprecise) are on CFSenses.
 # Knockdown is in: after a jaws hit the wolf spends an action to Trip (followUp on CFMonsterAttacks).
@@ -14,19 +14,19 @@
       description: cf-ghost-wolf-desc
     - type: Sprite
       drawdepth: Mobs
-      scale: 1.25, 1.25
+      scale: 1.1, 1.1
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: Mobs/Pets/corgi.rsi
-          state: corgi
+          sprite: _CF/Mobs/Creatures/Animal/wolf.rsi
+          state: wolf
     - type: DamageStateVisuals
       states:
         Alive:
-          Base: corgi
+          Base: wolf
         Critical:
-          Base: corgi_dead
+          Base: dead
         Dead:
-          Base: corgi_dead
+          Base: dead
     - type: MovementSpeedModifier
       baseWalkSpeed: 3.5
       baseSprintSpeed: 6.3

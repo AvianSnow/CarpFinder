@@ -1,0 +1,87 @@
+# Level 7 Fling Magic variants use the stock action range on both client and server.
+- type: entity
+  abstract: true
+  parent: CFActFlingMagicBase
+  id: CFActFlingMagicAdeptBase
+  components:
+  - type: TargetAction
+    range: 24.25
+  - type: CFCheck
+    defense: Reflex
+    basicSave: true
+    dcSource: Class
+
+- type: entity
+  parent: CFActFlingMagicAdeptBase
+  id: CFActFlingMagicAdeptFire
+  name: Fling Magic (fire)
+  description: "Deal 6d4 fire damage within 120 feet, increasing to 7d4 at level 9. The target makes a basic Reflex save. Taking damage on a failed save also causes persistent fire damage. Costs 2 actions."
+  components:
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFWandEffect
+      damageType: Fire
+
+- type: entity
+  parent: CFActFlingMagicAdeptBase
+  id: CFActFlingMagicAdeptBoostedFire
+  name: Fling Magic (fire, boosted)
+  description: "Deal 6d6 fire damage within 120 feet, increasing to 7d6 at level 9. The target makes a basic Reflex save. Taking damage on a failed save also causes persistent fire damage. Both boosted elements share a 12-second cooldown. Costs 2 actions."
+  components:
+  - type: Action
+    useDelay: 12
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFWandEffect
+      damageType: Fire
+      boosted: true
+
+- type: entity
+  parent: CFActFlingMagicAdeptBase
+  id: CFActFlingMagicAdeptCold
+  name: Fling Magic (cold)
+  description: "Deal 6d4 cold damage within 120 feet, increasing to 7d4 at level 9. The target makes a basic Reflex save. Taking damage on a failed save also causes a 10-foot Speed penalty. Costs 2 actions."
+  components:
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFWandEffect
+      damageType: Cold
+
+- type: entity
+  parent: CFActFlingMagicAdeptBase
+  id: CFActFlingMagicAdeptBoostedCold
+  name: Fling Magic (cold, boosted)
+  description: "Deal 6d6 cold damage within 120 feet, increasing to 7d6 at level 9. The target makes a basic Reflex save. Taking damage on a failed save also causes a 10-foot Speed penalty. Both boosted elements share a 12-second cooldown. Costs 2 actions."
+  components:
+  - type: Action
+    useDelay: 12
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFWandEffect
+      damageType: Cold
+      boosted: true
+
+- type: entity
+  parent: CFActFlingMagicAdeptBase
+  id: CFActFlingMagicAdeptElectricity
+  name: Fling Magic (electricity)
+  description: "Deal 6d4 electricity damage within 120 feet, increasing to 7d4 at level 9. The target makes a basic Reflex save. Taking damage on a failed save also causes off-guard. Costs 2 actions."
+  components:
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFWandEffect
+      damageType: Electricity
+
+- type: entity
+  parent: CFActFlingMagicAdeptBase
+  id: CFActFlingMagicAdeptBoostedElectricity
+  name: Fling Magic (electricity, boosted)
+  description: "Deal 6d6 electricity damage within 120 feet, increasing to 7d6 at level 9. The target makes a basic Reflex save. Taking damage on a failed save also causes off-guard. Both boosted elements share a 12-second cooldown. Costs 2 actions."
+  components:
+  - type: Action
+    useDelay: 12
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFWandEffect
+      damageType: Electricity
+      boosted: true

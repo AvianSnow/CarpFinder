@@ -1,0 +1,11 @@
+- type: cfSpell
+  id: ReadAura
+  name: Read Aura
+  rank: 0
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Cantrip, Concentrate, Detection, Manipulate]
+  actionCost: One
+  components: Somatic
+  range: 30 feet
+  targets: 1 object
+  summary: You learn whether the object is magical.

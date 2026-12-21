@@ -26,11 +26,13 @@
   skills:
     - name: Survival
       ability: Wisdom
+  supportBenefit:
+    condition: Dazzled
   support: "Until your next turn, a creature in its reach that you damage is dazzled."
   advanced: "Spit"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionBacallia
   name: bacallia companion
   description: "A young bacallia companion. It is built to be ridden. It ignores one temperature extreme, chosen when you gain it."

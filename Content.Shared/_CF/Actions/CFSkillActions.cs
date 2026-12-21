@@ -16,8 +16,31 @@ public sealed partial class CFSkillActionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool CoveringTracks;
 
+    /// <summary>One round is one day. Only the server accounts for elapsed world seconds.</summary>
+    [DataField, AutoNetworkedField] public bool Hustling;
+    [DataField] public float HustledSeconds;
+
+    /// <summary>Protects only against effects that require looking at their source.</summary>
+    [DataField] public TimeSpan AvertedUntil;
+
+    /// <summary>Magpie Snatch tracks distance walked, not just the distance from the starting tile.</summary>
+    [DataField] public EntityUid? SnatchTarget;
+    [DataField] public TimeSpan SnatchUntil;
+    [DataField] public float SnatchFeet;
+
+    /// <summary>A failed Squeeze leaves the character on the near side until they wriggle free.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Wedged;
+
+    [DataField] public EntityUid Crevice;
+    [DataField] public TimeSpan NextWriggle;
+
     [DataField]
     public TimeSpan NextSubsist;
+
+    /// <summary>A completed job, including a failed roll, uses this character's day of work.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Worked;
 
     [DataField]
     public TimeSpan NextTrack;
@@ -51,7 +74,11 @@ public sealed partial class CFSharedSkillActionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRefreshSpeed(Entity<CFSkillActionsComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
-        if (ent.Comp.CoveringTracks)
+        if (ent.Comp.Wedged)
+            args.ModifySpeed(0f);
+        else if (ent.Comp.CoveringTracks)
             args.ModifySpeed(CoverTracksSpeed);
+        else if (ent.Comp.Hustling)
+            args.ModifySpeed(2f);
     }
 }

@@ -1,0 +1,51 @@
+# Parcels a delivery quest hands over.
+- type: entity
+  parent: BaseItem
+  id: CFQuestParcelBase
+  abstract: true
+  components:
+  - type: Item
+    size: Small
+  - type: CFQuestOnly
+  - type: Sprite
+    sprite: Objects/Specific/Cargo/mail.rsi
+    state: icon
+
+- type: entity
+  parent: CFQuestParcelBase
+  id: CFQuestParcelSalt
+  name: sealed bag of grave-salt
+  description: Blessed salt, sealed with the temple's wax. The barrow-warden asked for it.
+
+- type: entity
+  parent: CFQuestParcelBase
+  id: CFQuestParcelLetter
+  name: sealed letter
+  description: A letter for the hermit of Wolfwood, sealed with a lord's signet. Not yours to open.
+  components:
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: CFQuestParcelBase
+  id: CFQuestParcelRemedy
+  name: fragile alchemical parcel
+  description: Glass vials packed in straw. Marked "FRAGILE" and "for the sick of Snowbound".
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Cargo/mail.rsi
+    layers:
+    - state: icon
+    - state: fragile
+
+- type: entity
+  parent: CFQuestParcelBase
+  id: CFQuestParcelDispatch
+  name: guild dispatch
+  description: A heavy dispatch case stamped with the adventurers' guild crest, bound for the survey camp in the ice.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Cargo/mail_large.rsi
+    state: icon
+  - type: Item
+    size: Normal

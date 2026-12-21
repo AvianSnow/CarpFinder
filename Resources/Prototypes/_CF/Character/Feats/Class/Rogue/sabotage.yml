@@ -10,4 +10,6 @@
     - "Incapacitation"
     - "Rogue"
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantOption
+      option: Sabotage

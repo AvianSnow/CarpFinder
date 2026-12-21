@@ -12,3 +12,6 @@
     - "storm order"
   requiresChoice:
     - OrderStorm
+  grants:
+    - !type:CFGrantOption
+      option: StormBorn

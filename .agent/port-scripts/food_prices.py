@@ -10,10 +10,10 @@ Within a tier the number is a judgement call, so not every item costs the same.
 import re
 
 D = 'Resources/Prototypes/_CF'
-FOOD = D + '/Ported/Objects/Food/Entities_Objects_Consumable_Food_'
+FOOD = D + '/Entities/Objects/Consumables/Food/'
 
 PRICES = {
-    FOOD + 'Meals_pies_pieces.yml': {
+    FOOD + 'Meals/pies.yml': {
         'CFFoodPiePieceTrash': 3,
         'CFFoodPiePieceMeat': 15,
         'CFFoodPiePiecePumpkin': 12,
@@ -44,37 +44,55 @@ PRICES = {
         'CFFoodEgg': 3,
         'CFFoodEggCooked': 10,
     },
-    FOOD + 'meat.yml': {
+    FOOD + 'Meat/lamb.yml': {
         'CFFoodMeatLamb': 5,
         'CFFoodMeatLambCooked': 20,
         'CFFoodMeatLambSlice': 3,
         'CFFoodMeatLambCookedSlice': 10,
         'CFFoodMeatLambCutlet': 4,
         'CFFoodMeatLambCutletCooked': 18,
+    },
+    FOOD + 'Meat/frog.yml': {
         'CFFoodMeatFrogLeg': 4,
         'CFFoodMeatFrogLegCooked': 14,
+    },
+    FOOD + 'Meat/human.yml': {
         'CFFoodMeatHuman': 3,
         'CFFoodMeatHumanCooked': 10,
+    },
+    FOOD + 'Meat/dinosaur.yml': {
         'CFFoodMeatDino': 5,
         'CFFoodMeatDinoCooked': 28,
+    },
+    FOOD + 'Meat/hydra.yml': {
         'CFFoodMeatHydra': 5,
         'CFFoodMeatHydraCooked': 180,
+    },
+    FOOD + 'Meat/rabbit.yml': {
         'CFFoodMeatRabbit': 4,
         'CFFoodMeatRabbitCooked': 16,
+    },
+    FOOD + 'Meat/pig.yml': {
         'CFFoodMeatPig': 5,
         'CFFoodMeatPigCooked': 18,
         'CFFoodMeatPigLeg': 5,
         'CFFoodMeatPigLegCooked': 120,
-        'CFFoodMeatBoar': 5,
-        'CFFoodMeatBoarCooked': 22,
         'CFFoodMeatPigSlice': 3,
         'CFFoodMeatPigCookedSlice': 10,
+    },
+    FOOD + 'Meat/boar.yml': {
+        'CFFoodMeatBoar': 5,
+        'CFFoodMeatBoarCooked': 22,
+    },
+    FOOD + 'Meat/monster.yml': {
         'CFFoodMeatMonster': 3,
         'CFFoodMeatMonsterCooked': 12,
         'CFFoodMeatMonsterLeg': 4,
         'CFFoodMeatMonsterLegCooked': 15,
         'CFFoodMeatMonsterSlice': 3,
         'CFFoodMeatMonsterCookedSlice': 10,
+    },
+    FOOD + 'Meat/flem.yml': {
         'CFFoodMeatFlemHead': 3,
         'CFFoodMeatFlemHeadCooked': 11,
         'CFFoodMeatFlemTorso': 4,
@@ -84,22 +102,34 @@ PRICES = {
         'CFFoodMeatFlemLeg': 4,
         'CFFoodMeatFlemLegCooked': 15,
     },
-    FOOD + 'meat_dish.yml': {
+    FOOD + 'Meals/stuffed_pumpkin.yml': {
         'CFFoodStuffedPumpkin': 250,
     },
-    FOOD + 'simple_dish.yml': {
+    FOOD + 'Meals/simple.yml': {
         'CFFoodPotatoHot': 12,
         'CFFoodChromiumJelly': 20,
         'CFFoodSnailShell': 3,
         'CFFoodSnailShellCooked': 15,
     },
-    D + '/Entities/Objects/Farming/produce.yml': {
+    FOOD + 'Produce/cabbage.yml': {
         'CFFoodCabbage': 3,
+    },
+    FOOD + 'Produce/pumpkin.yml': {
         'CFFoodPumpkin': 5,
+    },
+    FOOD + 'Produce/potato.yml': {
         'CFFoodPotato': 3,
+    },
+    FOOD + 'Produce/cucumber.yml': {
         'CFFoodCucumber': 4,
+    },
+    FOOD + 'Produce/tomatoes.yml': {
         'CFFoodTomatoes': 4,
+    },
+    FOOD + 'Produce/pepper.yml': {
         'CFFoodPepper': 5,
+    },
+    FOOD + 'Produce/onion.yml': {
         'CFFoodOnion': 3,
     },
 }

@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Psychic through level 10. https://2e.aonprd.com/Classes.aspx?ID=68
 - type: cfClass
   id: Psychic
   book: Expanded
@@ -40,6 +40,11 @@
       - [ 2, 1 ]
       - [ 2, 2 ]
       - [ 2, 2, 1 ]
+      - [ 2, 2, 2 ]
+      - [ 2, 2, 2, 1 ]
+      - [ 2, 2, 2, 2 ]
+      - [ 2, 2, 2, 2, 1 ]
+      - [ 2, 2, 2, 2, 2 ]
   features:
     - level: 1
       name: "Conscious Mind"
@@ -91,5 +96,19 @@
         - !type:CFGrantProficiency
           proficiencies:
             - Reflex
+          rank: Expert
+    - level: 7
+      name: "Expert Spellcaster"
+      description: "You reach expert rank in spell attacks and spell DC."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Spellcasting]
+          rank: Expert
+    - level: 9
+      name: "Fortitude Expertise"
+      description: "You reach expert rank in Fortitude."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Fortitude]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

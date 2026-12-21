@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: Haste
+  name: Haste
+  rank: 3
+  traditions: [Arcane, Occult, Primal]
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  duration: 1 minute
+  summary: The target is quickened and can use the extra action only to Strike or Stride.
+  heightened: At 7th rank you can target up to 6 creatures.

@@ -2,10 +2,10 @@ using Content.Server.CF.Companions;
 using Content.Shared.CF;
 using Content.Shared.CF.Languages;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Hazards;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Robust.Shared.Configuration;
@@ -224,7 +224,8 @@ public sealed partial class CFExperienceSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnCreatureDefeated(Entity<CFCombatantComponent> ent, ref CFCreatureDefeatedEvent args)
     {
-        AwardCreature(args.Killer, args.Level);
+        if (!HasComp<CFWorthNoXpComponent>(ent))
+            AwardCreature(args.Killer, args.Level);
 
         // Only one system may answer the event on the creature, so whatever else counts kills hears it from here.
         var slain = new CFCreatureSlainEvent(ent, args.Killer, args.Level);
@@ -293,6 +294,8 @@ public sealed partial class CFExperienceSystem : EntitySystem
             var before = xp.Build.Clone();
             var build = xp.Build.Clone();
             CFLevelUp.TakeLevel(_prototypes, build, picks, level);
+            if (level >= 6)
+                ValidatePicks(build, xp.AncestryId, level);
             CFSkills.DropUnqualifiedFeats(_prototypes, build, xp.AncestryId);
             var modifiers = CompOrNull<CFAbilityScoreComponent>(mob)?.AbilityModifiers ?? new Dictionary<CFAbility, int>();
 
@@ -312,6 +315,23 @@ public sealed partial class CFExperienceSystem : EntitySystem
         LevelUp(mob, combat, xp);
         Dirty(mob, xp);
         return true;
+    }
+
+    private void ValidatePicks(CFCharacterBuildData build, string? ancestryId, int level)
+    {
+        foreach (var slot in CFLevelUp.SlotsAt(_prototypes, build, level))
+        {
+            if (CFLevelUp.Pick(build, slot, level) is not { } id)
+                continue;
+
+            // Check without the candidate. Otherwise a duplicate can hide the earlier copy.
+            CFLevelUp.SetPick(build, slot, level, null);
+            var allowed = slot is CFLevelSlot.SkillIncrease or CFLevelSlot.BonusSkillIncrease
+                ? CFLevelUp.SkillOptions(_prototypes, build, ancestryId, level).Exists(skill => skill.ID == id)
+                : CFLevelUp.FeatOptions(_prototypes, build, ancestryId, slot, level).Exists(feat => feat.ID == id);
+            if (allowed)
+                CFLevelUp.SetPick(build, slot, level, id);
+        }
     }
 
     /// <summary>Adds XP and takes every level it pays for, with the picks the character already has.</summary>
@@ -389,31 +409,51 @@ public sealed partial class CFExperienceSystem : EntitySystem
         {
             3 => xp.SkillIncreaseLevel3,
             5 => xp.SkillIncreaseLevel5,
+            7 or 9 when xp.Build != null => CFLevelUp.Pick(xp.Build, CFLevelSlot.SkillIncrease, combat.Level),
             _ => null,
         };
 
-        if (!string.IsNullOrEmpty(increase))
+        // Do not bank a wasted early increase for an automatic promotion at level 7.
+        var limit = combat.Level >= 7 ? CFProficiencyRank.Master : CFProficiencyRank.Expert;
+        if (!string.IsNullOrEmpty(increase) && CFDefense.PermanentSkillRank(_prototypes, combat, increase) < limit)
             combat.SkillIncreases.Add(increase);
 
-        if (xp.BonusSkillIncreases.TryGetValue(combat.Level, out var bonusIncrease))
+        if (xp.BonusSkillIncreases.TryGetValue(combat.Level, out var bonusIncrease)
+            && CFDefense.PermanentSkillRank(_prototypes, combat, bonusIncrease) < limit)
             combat.SkillIncreases.Add(bonusIncrease);
 
-        if (combat.Level != 5 || !TryComp(mob, out CFAbilityScoreComponent? abilities))
+        if (combat.Level is not (5 or 10) || !TryComp(mob, out CFAbilityScoreComponent? abilities))
             return false;
+
+        var boosts = xp.AbilityBoostsLevel5;
+        var languagePick = xp.LanguageLevel5;
+        if (combat.Level == 10)
+        {
+            if (xp.Build == null)
+                return false;
+
+            boosts = xp.Build.AbilityBoostsLevel10;
+            languagePick = CFLevelUp.BoostLanguage(_prototypes, xp.Build, xp.AncestryId, abilities.AbilityModifiers);
+        }
 
         var constitutionRaised = false;
         var intelligenceRaised = false;
-        foreach (var ability in xp.AbilityBoostsLevel5)
+        foreach (var ability in boosts)
         {
-            if (!CFAttributeMath.TryLevelBoost(abilities.AbilityModifiers, ability))
+            var completes = combat.Level == 10 && xp.Build?.PartialBoosts.Contains(ability) == true;
+            if (!CFAttributeMath.TryLevelBoost(abilities.AbilityModifiers, ability, completes))
+            {
+                if (combat.Level == 5)
+                    xp.Build?.PartialBoosts.Add(ability);
                 continue;
+            }
 
             constitutionRaised |= ability == CFAbility.Constitution;
             intelligenceRaised |= ability == CFAbility.Intelligence;
         }
 
         // Each point of Intelligence is a language, so a higher modifier teaches one more.
-        if (intelligenceRaised && xp.LanguageLevel5 is { } language)
+        if (intelligenceRaised && languagePick is { } language)
         {
             var languages = EnsureComp<CFLanguagesComponent>(mob);
             if (!languages.Known.Contains(language))
@@ -430,6 +470,15 @@ public sealed partial class CFExperienceSystem : EntitySystem
     private static List<string> FeatsAt(CFExperienceComponent xp, int level)
     {
         var feats = new List<string>();
+        if (level >= 6 && xp.Build != null)
+        {
+            foreach (var (at, _, feat) in xp.Build.LaterFeats(level))
+            {
+                if (at == level)
+                    feats.Add(feat);
+            }
+        }
+
         string? id = level switch
         {
             1 => null,

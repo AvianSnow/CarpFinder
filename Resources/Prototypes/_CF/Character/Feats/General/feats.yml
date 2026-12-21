@@ -117,7 +117,11 @@
   level: 2
   prerequisites:
   - "Expert in Arcana, Expert in Nature, Expert in Occultism, or Expert in Religion"
-  pendingAction: true
+  requiresAnySkill: [Arcana, Nature, Occultism, Religion]
+  requiresRank: Expert
+  grants:
+  - !type:CFGrantOption
+    option: AssuredIdentification
 
 - type: cfFeat
   id: CFAutomaticKnowledge
@@ -257,7 +261,9 @@
   - "Trained in Deception"
   requiresSkill: Deception
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: CharmingLiar
 
 - type: cfFeat
   id: CFCombatClimber
@@ -583,7 +589,9 @@
   - "Expert in Diplomacy"
   requiresSkill: Diplomacy
   requiresRank: Expert
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: GladHand
 
 - type: cfFeat
   id: CFGleanContents
@@ -607,7 +615,9 @@
   - "Trained in Intimidation"
   requiresSkill: Intimidation
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: GroupCoercion
 
 - type: cfFeat
   id: CFGroupImpression
@@ -619,7 +629,9 @@
   - "Trained in Diplomacy"
   requiresSkill: Diplomacy
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: GroupImpression
 
 - type: cfFeat
   id: CFHeftyHauler
@@ -645,7 +657,9 @@
   - "Trained in Diplomacy"
   requiresSkill: Diplomacy
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: Hobnobber
 
 - type: cfFeat
   id: CFImpressivePerformance
@@ -657,7 +671,9 @@
   - "Trained in Performance"
   requiresSkill: Performance
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: ImpressivePerformance
 
 - type: cfFeat
   id: CFImproviseTool
@@ -760,7 +776,9 @@
   - "Expert in Intimidation"
   requiresSkill: Intimidation
   requiresRank: Expert
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: LastingCoercion
 
 - type: cfFeat
   id: CFLeadClimber
@@ -784,7 +802,9 @@
   - "Trained in Deception"
   requiresSkill: Deception
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: LengthyDiversion
 
 - type: cfFeat
   id: CFLeverageConnections
@@ -808,7 +828,9 @@
   - "Trained in Deception"
   requiresSkill: Deception
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: LieToMe
 
 - type: cfFeat
   id: CFMagicalCrafting
@@ -829,7 +851,11 @@
   level: 2
   prerequisites:
   - "Expert in Arcana, Expert in Nature, Expert in Occultism, or Expert in Religion"
-  pendingAction: true
+  requiresAnySkill: [Arcana, Nature, Occultism, Religion]
+  requiresRank: Expert
+  grants:
+  - !type:CFGrantOption
+    option: MagicalShorthand
 
 - type: cfFeat
   id: CFMultilingual
@@ -980,7 +1006,9 @@
   - "Trained in Intimidation"
   requiresSkill: Intimidation
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: QuickCoercion
 
 - type: cfFeat
   id: CFQuickDisguise
@@ -992,7 +1020,9 @@
   - "Expert in Deception"
   requiresSkill: Deception
   requiresRank: Expert
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: QuickDisguise
 
 - type: cfFeat
   id: CFQuickIdentification
@@ -1002,7 +1032,11 @@
   level: 1
   prerequisites:
   - "trained in Arcana, Nature, Occultism, or Religion"
-  pendingAction: true
+  requiresAnySkill: [Arcana, Nature, Occultism, Religion]
+  requiresRank: Trained
+  grants:
+  - !type:CFGrantOption
+    option: QuickIdentification
 
 - type: cfFeat
   id: CFQuickJump
@@ -1042,7 +1076,9 @@
   - "Trained in Acrobatics"
   requiresSkill: Acrobatics
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: QuickSqueeze
 
 - type: cfFeat
   id: CFQuietAllies
@@ -1099,7 +1135,9 @@
   description: cf-feat-ride-desc
   category: General
   level: 1
-  pendingAction: true
+  grants:
+    - !type:CFGrantOption
+      option: Ride
 
 - type: cfFeat
   id: CFRiskySurgery
@@ -1295,7 +1333,8 @@
   - "Trained in Acrobatics"
   requiresSkill: Acrobatics
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantBalance
 
 - type: cfFeat
   id: CFStreetwise
@@ -1401,7 +1440,9 @@
   - "Trained in Athletics"
   requiresSkill: Athletics
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: TitanWrestler
 
 - type: cfFeat
   id: CFToughness
@@ -1479,7 +1520,9 @@
   - "Trained in Athletics"
   requiresSkill: Athletics
   requiresRank: Trained
-  pendingAction: true
+  grants:
+    - !type:CFGrantSwim
+      underwaterMarauder: true
 
 - type: cfFeat
   id: CFUnmistakableLore

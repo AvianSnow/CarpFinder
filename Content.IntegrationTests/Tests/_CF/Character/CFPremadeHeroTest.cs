@@ -3,7 +3,6 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Languages;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Shop;
 using Content.Shared.Clothing;
 using Content.Shared.Humanoid.Markings;

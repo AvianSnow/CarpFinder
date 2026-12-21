@@ -1,8 +1,8 @@
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Doors;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
@@ -54,7 +54,7 @@ public sealed partial class CFLockSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFActionPoolSystem _actions = default!;
-    [Dependency] private Content.Shared.CF.Actions.CFInventorSystem _inventor = default!;
+    [Dependency] private Content.Shared.CF.Classes.CFInventorSystem _inventor = default!;
 
     [SubscribeLocalEvent]
     private void OnLockToggleAttempt(Entity<CFLockComponent> ent, ref LockToggleAttemptEvent args)

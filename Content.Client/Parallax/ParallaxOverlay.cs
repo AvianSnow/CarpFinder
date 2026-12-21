@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client.Parallax.Managers;
 using Content.Client.Viewport;
 using Content.Shared.CCVar;
+using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.Parallax.Biomes;
 using Robust.Client.GameObjects;
@@ -39,6 +40,11 @@ public sealed partial class ParallaxOverlay : Overlay
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
         if (args.MapId == MapId.Nullspace || _entManager.HasComponent<BiomeComponent>(_mapSystem.GetMapOrInvalid(args.MapId)))
+            return false;
+
+        // Temporary airship transit maps have no terrain of their own. Their default space parallax
+        // would cover the adjacent z-levels rendered behind the ship.
+        if (_entManager.HasComponent<CFZTransitMapComponent>(_mapSystem.GetMapOrInvalid(args.MapId)))
             return false;
 
         // CarpFinder: the sky is only drawn under the lowest level in view, or it would cover the levels below

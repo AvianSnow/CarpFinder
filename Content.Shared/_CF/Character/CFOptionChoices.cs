@@ -1,7 +1,9 @@
 using System.Linq;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Languages;
-using Content.Shared.CF.Preferences;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Character;
@@ -44,7 +46,8 @@ public static class CFOptionChoices
 
         foreach (var choice in CFClassChoices.Selected(prototypes, build))
         {
-            AddSlots(result, choice.ID, choice.Name, choice.Choices);
+            if (choice.ID != "SecondImplementTome" || level >= 5)
+                AddSlots(result, choice.ID, choice.Name, choice.Choices);
         }
 
         if (build.Class is { } classId && prototypes.TryIndex(classId, out CFClassPrototype? cls))
@@ -68,7 +71,8 @@ public static class CFOptionChoices
     public static List<CFOptionSlot> DailySlots(IPrototypeManager prototypes, CFCharacterBuildData build, string? ancestryId, int level)
     {
         var slots = Slots(prototypes, build, ancestryId, level);
-        slots.RemoveAll(slot => !slot.Choice.Daily);
+        slots.RemoveAll(slot => !slot.Choice.Daily || slot.Choice.ForMount
+            && CFSkills.BuildRank(prototypes, build, ancestryId, "Survival", level) < CFProficiencyRank.Expert);
         return slots;
     }
 
@@ -94,6 +98,23 @@ public static class CFOptionChoices
             {
                 return false;
             }
+        }
+
+        // A plan may replace just one of the tome's two skills. Compare the resulting
+        // pair, including any unchanged answer, so a valid swap still works.
+        string? tomeSkill = null;
+        foreach (var slot in slots)
+        {
+            if (!IsTome(slot.Source))
+                continue;
+
+            var skill = plan.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value
+                        ?? build.OptionPicks.Find(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value;
+            if (skill == null)
+                continue;
+            if (skill == tomeSkill)
+                return false;
+            tomeSkill = skill;
         }
 
         return true;
@@ -162,6 +183,41 @@ public static class CFOptionChoices
             return known;
         }
 
+        if (choice.Kind == CFOptionChoiceKind.Implement)
+        {
+            var implements = new List<string>();
+            if (build?.Class?.Id != "Thaumaturge")
+                return implements;
+
+            foreach (var selected in CFClassChoices.Selected(prototypes, build))
+            {
+                var id = selected.ID;
+                if (id.StartsWith("SecondImplement", StringComparison.Ordinal))
+                    id = id["Second".Length..];
+                if (!id.StartsWith("Implement", StringComparison.Ordinal))
+                    continue;
+
+                var name = id["Implement".Length..];
+                // A wand upgrade includes choosing a different element. Offer each valid
+                // pairing here so the server validates the implement and element together.
+                if (name.StartsWith("Wand", StringComparison.Ordinal))
+                {
+                    foreach (var element in CFWandSystem.Elements)
+                    {
+                        if (name != "Wand" + element)
+                            implements.Add(NamedPrefix + "AdeptWand" + element);
+                    }
+                    continue;
+                }
+
+                var value = NamedPrefix + "Adept" + name;
+                if (Enum.TryParse<CFImplementKind>(name, out _) && !implements.Contains(value))
+                    implements.Add(value);
+            }
+
+            return implements;
+        }
+
         if (choice.Kind == CFOptionChoiceKind.Named)
             return choice.Options.Select(option => NamedPrefix + option).ToList();
 
@@ -172,7 +228,21 @@ public static class CFOptionChoices
             return Domains(prototypes, choice, build);
 
         if (choice.Kind == CFOptionChoiceKind.Terrain)
-            return Enum.GetNames<Content.Shared.CF.Terrain.CFFavoredTerrain>().ToList();
+        {
+            var terrains = Enum.GetNames<CFFavoredTerrain>().ToList();
+            if (choice.ForMount)
+            {
+                CFPetPrototype? mount = null;
+                if (build != null)
+                    prototypes.TryIndex(build.PetId, out mount);
+                if (mount?.Mount != true || !mount.Speeds.Exists(s => s.Name == "swim" && s.Feet > 0))
+                    terrains.Remove(nameof(CFFavoredTerrain.Aquatic));
+                if (mount?.Mount != true || !mount.Speeds.Exists(s => s.Name == "fly" && s.Feet > 0))
+                    terrains.Remove(nameof(CFFavoredTerrain.Sky));
+            }
+
+            return terrains;
+        }
 
         if (choice.Kind == CFOptionChoiceKind.DamageType)
             return choice.DamageTypes.Select(type => type.Id).ToList();
@@ -299,6 +369,8 @@ public static class CFOptionChoices
         return result;
     }
 
+    public static bool IsTome(string source) => source is "ImplementTome" or "SecondImplementTome";
+
     /// <summary>Skills the build's answers train by <paramref name="level"/>.</summary>
     public static List<string> TrainedSkills(IPrototypeManager prototypes, CFCharacterBuildData build, string? ancestryId, int level)
     {
@@ -306,7 +378,7 @@ public static class CFOptionChoices
         var picks = Valid(prototypes, build, ancestryId, checkFeats: false);
         foreach (var slot in Slots(prototypes, build, ancestryId, level))
         {
-            if (slot.Choice.Kind != CFOptionChoiceKind.Skill)
+            if (slot.Choice.Kind != CFOptionChoiceKind.Skill || IsTome(slot.Source))
                 continue;
 
             var pick = picks.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot);

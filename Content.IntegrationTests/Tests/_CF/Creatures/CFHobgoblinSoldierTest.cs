@@ -7,7 +7,6 @@ using Content.Shared.CCVar;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;

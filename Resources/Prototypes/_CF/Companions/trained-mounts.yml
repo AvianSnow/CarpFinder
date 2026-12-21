@@ -1,0 +1,63 @@
+# Riding animals for stables. Bonded animal companions keep their normal steering.
+- type: entity
+  id: CFTrainedHorse
+  parent: CFCompanionHorse
+  name: riding horse
+  description: A trained horse. Mount it and use Command an Animal to move.
+  suffix: Trained
+  components:
+  - type: Crawler
+  - type: CFTrainedMount
+    animal: CFPetHorse
+
+- type: entity
+  id: CFTrainedGoblinDog
+  parent: CFCompanionGoblinDog
+  name: riding goblin dog
+  description: A trained goblin dog for a small rider.
+  suffix: Trained
+  components:
+  - type: Crawler
+  - type: CFTrainedMount
+    animal: CFPetGoblinDog
+
+- type: entity
+  id: CFTrainedWolf
+  parent: CFCompanionWolf
+  name: riding wolf
+  description: A trained wolf for a small rider.
+  suffix: Trained
+  components:
+  - type: CFMount
+    requiresRoughRider: false
+  - type: CFCombatant
+    size: Medium
+  - type: Crawler
+  - type: CFTrainedMount
+    animal: CFPetWolf
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActCommandMount
+  name: Command an Animal
+  description: Direct a trained mount to Stride. Roll Nature against its Will DC, or succeed automatically with Ride.
+  components:
+  - type: CFCommandMountAction
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActCommandLeap
+  name: Command a Leap
+  description: Your trained mount leaps forward in the direction it is facing. Ride lets you skip the Nature check.
+  components:
+  - type: CFCommandLeapAction
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActCommandStrike
+  name: Command a Strike
+  description: Roll Nature against your trained mount's Will DC to direct a bite or hoof Strike.
+  components:
+  - type: TargetAction
+    range: 3
+  - type: CFCommandStrikeAction

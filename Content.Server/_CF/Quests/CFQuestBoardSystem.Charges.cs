@@ -186,10 +186,27 @@ public sealed partial class CFQuestBoardSystem
     /// <summary>One wave comes at the ward from out of sight round it, and goes for it before anyone else.</summary>
     private void Raid(EntityUid ward, CFQuestDefenseComponent defense, CFQuestWave wave)
     {
-        var spots = Spots(Transform(ward).Coordinates, wave.Mobs.Count, new HashSet<Vector2i>(), RaidMinSteps, RaidMaxSteps);
-        for (var i = 0; i < wave.Mobs.Count; i++)
+        // A wave is fitted to the quest's threat for the party that woke the ward, less the raiders of earlier waves
+        // still standing: waves that pile up are one fight, never past what the quest's tier allows.
+        var standing = 0;
+        foreach (var raider in defense.Raiders)
         {
-            var mob = SpawnAtPosition(wave.Mobs[i], spots[i]);
+            if (!TerminatingOrDeleted(raider) && !_mobState.IsDead(raider))
+                standing += CostNow(raider, defense.Starter);
+        }
+
+        CFQuestPrototype? quest = null;
+        if (TryComp(ward, out CFQuestTargetComponent? target) && TryFindQuest((ward, target), out _, out _, out var found, out _))
+            quest = found;
+
+        var coming = FitQuestGroup(quest, wave.Mobs, defense.Starter, standing);
+        if (coming.Count == 0)
+            return;
+
+        var spots = Spots(Transform(ward).Coordinates, coming.Count, new HashSet<Vector2i>(), RaidMinSteps, RaidMaxSteps);
+        for (var i = 0; i < coming.Count; i++)
+        {
+            var mob = SpawnQuestMob(coming[i].Id, spots[i], coming[i].Weak);
             defense.Raiders.Add(mob);
             EnsureComp<CFGOAPSiegeComponent>(mob).Target = ward;
             if (!TryComp(mob, out CFGOAPComponent? brain))

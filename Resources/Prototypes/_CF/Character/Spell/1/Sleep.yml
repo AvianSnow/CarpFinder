@@ -1,0 +1,18 @@
+- type: cfSpell
+  id: Sleep
+  name: Sleep
+  rank: 1
+  traditions: [Arcane, Occult]
+  traits: [Concentrate, Incapacitation, Manipulate, Mental, Sleep]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  area: 5-foot burst
+  defense: Will
+  duration: Varies
+  summary: Each creature in the area becomes unconscious. It can attempt a new save when it takes damage or when another creature uses an action to wake it.
+  criticalSuccess: The creature is unaffected.
+  success: The creature is unaffected.
+  failure: Unconscious for 1 minute, or until it wakes.
+  criticalFailure: Unconscious for 1 hour, or until it wakes.
+  heightened: At 4th rank you can target up to 10 creatures.

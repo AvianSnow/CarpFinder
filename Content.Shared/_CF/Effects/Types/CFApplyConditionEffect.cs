@@ -31,9 +31,8 @@ public sealed partial class CFApplyConditionEffect : CFEffect
         if (args.Target is not { } target)
             return;
 
-        entities.System<CFCounteractSystem>().Note(args, target, DurationSeconds, Condition);
-        entities.System<CFConditionSystem>()
-            .ApplyCondition(target, Condition, Value, DurationSeconds, args.User, args.Dc);
+        if (entities.System<CFConditionSystem>().ApplyCondition(target, Condition, Value, DurationSeconds, args.User, args.Dc, args.Rank, args.Traits))
+            entities.System<CFCounteractSystem>().Note(args, target, DurationSeconds, Condition);
     }
 }
 
@@ -62,15 +61,6 @@ public sealed partial class CFMercyEffect : CFEffect
             if (conditions.Has(target, kind) && conditions.EndCondition(target, kind))
                 return;
         }
-    }
-}
-
-/// <summary>The user gains panache, if it is a Swashbuckler: what a style's own action does on a success (Bon Mot, Dirty Trick).</summary>
-public sealed partial class CFGainPanacheEffect : CFEffect
-{
-    public override void Apply(IEntityManager entities, CFEffectArgs args)
-    {
-        entities.System<Content.Shared.CF.Combat.CFConditionSystem>().GainPanache(args.User);
     }
 }
 
@@ -125,7 +115,7 @@ public sealed partial class CFSaveOrEffect : CFEffect
             entities.GetComponentOrNull<Content.Shared.CF.Combat.CFCombatantComponent>(args.User),
             entities.GetComponentOrNull<Content.Shared.CF.Character.CFAbilityScoreComponent>(args.User));
         var dc = Dc > 0 ? Dc : stats.Dc;
-        var degree = entities.System<Content.Shared.CF.Combat.CFConditionSystem>().RollDefense(target, Defense, dc, out _, args.Traits);
+        var degree = entities.System<Content.Shared.CF.Combat.CFConditionSystem>().RollDefense(target, Defense, dc, out _, args.Traits, args.User);
         var effects = degree switch
         {
             Content.Shared.CF.Checks.CFDegree.CriticalFailure => CriticalFailure.Count > 0 ? CriticalFailure : Failure,

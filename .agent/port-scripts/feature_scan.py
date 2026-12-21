@@ -34,11 +34,14 @@ for path in glob.glob('Resources/Locale/en-US/_CF/*.ftl'):
                 key, value = line.rstrip('\n').split(' = ', 1)
                 strings[key] = value
 
+# CFPetMath.IsMature reads these picks directly. CFFeatureCoverageTest checks the live calculation.
+maturity_feats = {'CFMatureAnimalCompanionDruid', 'CFMatureAnimalCompanionRanger',
+                  'CFLoyalWarhorse', 'CFBattleTestedCompanion'}
 totals = Counter()
 owners = defaultdict(lambda: [0, 0])
 for feat in docs['cfFeat']:
     kind = 'ancestry' if feat.get('ancestry') else 'general' if feat.get('category') else 'class'
-    has_data = any(feat.get(k) for k in ('trainedSkills', 'lores', 'speedBonus', 'naturalDie'))
+    has_data = feat.get('id') in maturity_feats or any(feat.get(k) for k in ('trainedSkills', 'lores', 'speedBonus', 'naturalDie'))
     text = strings.get(feat.get('description'), '')
     placeholder = 'implemented later' in text or 'TBA' in text
     state = 'works' if feat.get('grants') or feat.get('choices') or (has_data and not placeholder) else 'partly' if has_data else 'nothing'

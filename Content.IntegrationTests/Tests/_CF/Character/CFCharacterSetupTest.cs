@@ -1,3 +1,4 @@
+using Content.Client.CF.Shop;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
@@ -10,7 +11,6 @@ using Content.Server.Preferences.Managers;
 using Content.Shared.CF;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Items;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.CF.Shop;
 using Content.Shared.GameTicking;

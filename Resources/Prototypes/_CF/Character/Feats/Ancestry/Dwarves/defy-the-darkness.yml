@@ -10,3 +10,6 @@
     - "Dwarf"
   prerequisites:
     - "darkvision"
+  grants:
+    - !type:CFGrantSense
+      sense: DefyDarkness

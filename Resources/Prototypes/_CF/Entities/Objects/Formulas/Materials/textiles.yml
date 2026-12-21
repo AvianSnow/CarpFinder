@@ -1,0 +1,64 @@
+# One formula per recipe in Crafting/Materials/textiles.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaLeatherFromScraps
+  name: formula (leather from scraps)
+  components:
+  - type: CFFormula
+    recipes:
+    - LeatherFromScraps
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaLeatherFromThin
+  name: formula (leather from thin hide)
+  components:
+  - type: CFFormula
+    recipes:
+    - LeatherFromThin
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaCloth
+  name: formula (cloth)
+  components:
+  - type: CFFormula
+    recipes:
+    - Cloth
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaStringFromWeb
+  name: formula (string from web)
+  components:
+  - type: CFFormula
+    recipes:
+    - StringFromWeb
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaStringFromCloth
+  name: formula (string from cloth)
+  components:
+  - type: CFFormula
+    recipes:
+    - StringFromCloth
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaClothFromCotton
+  name: formula (cloth from cotton)
+  components:
+  - type: CFFormula
+    recipes:
+    - ClothFromCotton
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaStringFromCotton
+  name: formula (string from cotton)
+  components:
+  - type: CFFormula
+    recipes:
+    - StringFromCotton

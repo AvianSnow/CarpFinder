@@ -4,8 +4,9 @@ using Content.Server.CF.GOAP.Society;
 using Content.Server.CF.GOAP.Steering;
 using Content.Server.CF.GOAP.Tactics;
 using Content.Shared.CF.Companions;
-using Content.Shared.CF.Detection;
+using Content.Server.CF.GOAP.Influence;
 using Content.Shared.CF.Factions;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
@@ -25,7 +26,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
 {
     private const float SightTiles = 12f;
 
-    private const float ReachTiles = 1.25f;
+    [Dependency] private CFSizeSystem _sizes = default!;
 
     /// <summary>How close someone has to come before a creature sent against something turns to fight them.</summary>
     private const float SiegeEngageTiles = 2.5f;
@@ -50,8 +51,8 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     [Dependency] private CFGOAPSteeringSystem _steering = default!;
     [Dependency] private CFGOAPTacticsSystem _tactics = default!;
     [Dependency] private CFGOAPTribeSystem _tribes = default!;
-    [Dependency] private CFStealthSystem _stealth = default!;
-    [Dependency] private Content.Shared.CF.Combat.CFTauntSystem _taunts = default!;
+    [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
+    [Dependency] private Content.Shared.CF.Classes.CFTauntSystem _taunts = default!;
     [Dependency] private CFGOAPLairSensorSystem _lair = default!;
     [Dependency] private CFGOAPLevelWaySystem _levelWays = default!;
     [Dependency] private Content.Server.CF.Companions.CFCompanionSystem _companions = default!;
@@ -102,8 +103,9 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     /// </summary>
     public bool InReach(EntityUid uid, EntityUid target, Vector2 here)
     {
-        return (_transform.GetMapCoordinates(target).Position - here).Length() <= ReachTiles
-               && _interaction.InRangeUnobstructed(uid, target, ReachTiles);
+        var reach = _sizes.ReachTo(uid, target);
+        return (_transform.GetMapCoordinates(target).Position - here).LengthSquared() <= reach * reach
+               && _interaction.InRangeUnobstructed(uid, target, reach);
     }
 
     /// <summary>Makes this the creature it is after, and starts a new search from where it is now.</summary>
@@ -158,14 +160,14 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     private bool TryGetFelt(EntityUid uid, out EntityUid felt)
     {
         felt = CompOrNull<CFGOAPSteeringComponent>(uid)?.Felt ?? default;
-        return felt.IsValid() && !TerminatingOrDeleted(felt) && !_tribes.AtPeaceWith(uid, felt)
-               && !_lair.IsGivenUp(uid, felt);
+        return felt.IsValid() && !TerminatingOrDeleted(felt) && !_tribes.Ignores(uid, felt)
+               && _factions.CanHunt(uid, felt) && !_lair.IsGivenUp(uid, felt) && _influence.CanLocate(uid, felt);
     }
 
     /// <summary>A creature its tribe has made peace with is not hunted or looked for any more.</summary>
     private void ForgetIfAtPeace(Entity<CFGOAPComponent> ent)
     {
-        if (ent.Comp.Target is not { } target || !_tribes.AtPeaceWith(ent, target))
+        if (ent.Comp.Target is not { } target || !_tribes.Ignores(ent, target))
             return;
 
         ent.Comp.Target = null;
@@ -187,9 +189,9 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         {
             if (mob.Owner == uid
                 || !_mobState.IsAlive(mob)
-                || !_factions.CanHarm(uid, mob)
-                || _tribes.AtPeaceWith(uid, mob)
-                || _stealth.Detection(mob, uid) == CFDetection.Undetected)
+                || !_factions.CanHunt(uid, mob)
+                || _tribes.Ignores(uid, mob)
+                || !_influence.CanLocate(uid, mob))
                 continue;
 
             // A companion goes for real enemies by itself, and for anything else only when its master points at it.
@@ -199,9 +201,6 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
             // or its master sends it there again.
             if (!pointedAt && _lair.IsGivenUp(uid, mob) && !InReach(uid, mob, here.Position)
                 && !NearMaster(companion, mob, GivenUpMasterTiles))
-                continue;
-
-            if (companion != null && !pointedAt && _factions.GetAlliance(uid, mob) != CFAlliance.Opposition)
                 continue;
 
             // A companion on guard only fights what comes close to its master or itself. An order is still an order.
@@ -279,9 +278,9 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         if (!_encounters.TryGetGroup(uid, out var group))
             return seen;
 
-        if (group.Target is { } shared && !TerminatingOrDeleted(shared) && _mobState.IsAlive(shared) && !_tribes.AtPeaceWith(uid, shared))
+        if (group.Target is { } shared && !TerminatingOrDeleted(shared) && _mobState.IsAlive(shared) && !_tribes.Ignores(uid, shared))
         {
-            return _stealth.Detection(shared, uid) != CFDetection.Undetected && _examine.InRangeUnOccluded(uid, shared, SightTiles)
+            return _influence.CanLocate(uid, shared) && _examine.InRangeUnOccluded(uid, shared, SightTiles)
                 ? shared
                 : seen;
         }

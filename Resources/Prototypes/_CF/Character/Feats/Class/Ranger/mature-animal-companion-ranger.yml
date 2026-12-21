@@ -1,0 +1,12 @@
+# Player Core, Ranger 6.
+- type: cfFeat
+  id: CFMatureAnimalCompanionRanger
+  name: cf-feat-mature-animal-companion-ranger
+  description: cf-feat-mature-animal-companion-ranger-desc
+  class: Ranger
+  level: 6
+  traits: [ Ranger ]
+  prerequisites:
+    - Animal Companion
+  requiresFeats:
+    - CFAnimalCompanionRanger

@@ -1,0 +1,16 @@
+- type: cfSpell
+  id: Bane
+  name: Bane
+  rank: 1
+  traditions: [Divine, Occult]
+  traits: [Concentrate, Manipulate, Mental]
+  actionCost: Two
+  components: Somatic, verbal
+  area: 10-foot emanation
+  duration: 1 minute
+  defense: Will
+  summary: Enemies in the aura take a -1 status penalty to attack rolls when they fail a Will save on entering.
+  criticalSuccess: The creature is unaffected.
+  success: The creature is unaffected.
+  failure: -1 status penalty to attack rolls while it remains in the aura.
+  criticalFailure: -1 status penalty to attack rolls while it remains in the aura.

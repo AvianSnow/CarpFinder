@@ -19,6 +19,11 @@ upnp = false
 # The maximum number of players that can connect to the server. (Including admins)
 # Look at the game section for the soft max players setting. Which is what is displayed in the server list.
 max_connections = 256
+# CarpFinder: packet size. Every game state since engine v299 must fit in Lidgren's window of 128 packets,
+# so this sets the largest state a client can get: 700 (the engine's default) is about 87 KB, 1000 about 125 KB.
+# A packet larger than a player's route allows is lost along the way, so do not go much past 1200.
+# Read once as the server starts: restart it after a change.
+mtu = 1000
 
 [game]
 # Name of the server. This is what will be displayed in the server list and lobby.

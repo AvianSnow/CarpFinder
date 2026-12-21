@@ -1,0 +1,17 @@
+- type: cfSpell
+  id: VoidWarp
+  name: Void Warp
+  rank: 0
+  traditions: [Arcane, Divine, Occult]
+  traits: [Cantrip, Concentrate, Manipulate, Void]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Fortitude
+  summary: The target takes 2d4 void damage and is enfeebled 1 on a failure.
+  criticalSuccess: The creature is unaffected.
+  success: Half damage.
+  failure: Full damage and enfeebled 1.
+  criticalFailure: Double damage, enfeebled 1, and the enfeebled condition lasts longer.
+  heightened: Damage increases by 1d4 at 3rd rank and every 2 ranks after.

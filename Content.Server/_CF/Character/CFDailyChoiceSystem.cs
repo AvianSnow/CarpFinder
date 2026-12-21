@@ -1,7 +1,7 @@
 using Content.Shared.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Preferences;
+using Content.Shared.CF.Companions;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.CF.Character;
@@ -62,7 +62,9 @@ public sealed partial class CFDailyChoiceSystem : EntitySystem
 
             xp.OptionPicks.RemoveAll(pick => pick.Source == slot.Source && pick.Slot == slot.Slot);
             xp.Build.OptionPicks.RemoveAll(pick => pick.Source == slot.Source && pick.Slot == slot.Slot);
-            if (current != null)
+            if (slot.Choice.ForMount)
+                CompOrNull<CFAcclimatedMountComponent>(mob)?.Choose(planned.Value);
+            else if (current != null && !CFOptionChoices.IsTome(slot.Source))
                 TakeBack(mob, xp, current.Value);
 
             xp.OptionPicks.Add(planned.Copy());

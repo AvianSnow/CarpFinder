@@ -1,0 +1,49 @@
+# Attaching runes at a workbench. The weapon or armor stays, and only the rune is used up.
+
+- type: craftingRecipe
+  id: EtchEsvadir
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneEtchEsvadir
+    count: 0
+  result: CFRuneEtchEsvadir
+
+- type: craftingRecipe
+  id: EtchHoltrik
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneEtchHoltrik
+    count: 0
+  result: CFRuneEtchHoltrik
+
+- type: craftingRecipe
+  id: EtchMarssyl
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneEtchMarssyl
+    count: 0
+  result: CFRuneEtchMarssyl
+
+- type: craftingRecipe
+  id: EtchOljinex
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneEtchOljinex
+    count: 0
+  result: CFRuneEtchOljinex

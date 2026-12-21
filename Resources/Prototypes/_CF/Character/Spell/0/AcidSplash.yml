@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: AcidSplash
+  name: Acid Splash
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Acid, Attack, Cantrip, Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Spell attack
+  summary: A glob of acid deals 1d6 acid damage, plus 1 persistent acid damage, and splashes nearby creatures on a hit.
+  heightened: Initial damage increases by 1d6 at 3rd rank and every 2 ranks after.

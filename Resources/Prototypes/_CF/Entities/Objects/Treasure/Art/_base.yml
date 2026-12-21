@@ -1,0 +1,15 @@
+# Art objects: treasure worth its price to anyone who buys it, found in adventure sites' treasure crates.
+# Prices are the average of GM Core's Table 2-24 (pg. 298): minor 1d4 gp (2.5 gp), lesser 1d4 x 10 gp (25 gp),
+# moderate 1d4 x 25 gp (62.5 gp). The item levels (0, 2 and 4) follow the treasure table's grades, not a printed item.
+# Sprites from Crystall Edge (_CE/Objects/Decorations, CC-BY-SA-4.0; see each meta.json for the artists).
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CFBaseArtObject
+  categories: [ ForkFiltered ]
+  components:
+  - type: Item
+    size: Small
+  - type: CFBulk
+    bulk: 0.1

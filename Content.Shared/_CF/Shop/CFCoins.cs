@@ -1,5 +1,5 @@
 using Content.Shared.CF.Alchemy;
-using Content.Shared.CF.Preferences;
+using Content.Shared.CF.Character;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Stacks;

@@ -1,0 +1,28 @@
+# One formula per recipe in Crafting/Tools/equipment.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaThievesToolkit
+  name: formula (thieves' toolkit)
+  components:
+  - type: CFFormula
+    recipes:
+    - ThievesToolkit
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaShovel
+  name: formula (shovel)
+  components:
+  - type: CFFormula
+    recipes:
+    - Shovel
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPick
+  name: formula (pick)
+  components:
+  - type: CFFormula
+    recipes:
+    - Pick

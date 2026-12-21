@@ -1,0 +1,29 @@
+# One formula per recipe in Crafting/Building/roofs.yml.
+
+# CrystallEdge roof tiles (Crafting/Building/roofs.yml). Level 0, so the Building handbook teaches them too.
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileRoofRed
+  name: formula (red roof tile)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileRoofRed
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileRoofGreen
+  name: formula (green roof tile)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileRoofGreen
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileRoofBlue
+  name: formula (blue roof tile)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileRoofBlue

@@ -1,0 +1,18 @@
+- type: cfSpell
+  id: Harm
+  name: Harm
+  rank: 1
+  traditions: [Divine]
+  traits: [Concentrate, Manipulate, Void]
+  actionCost: Variable
+  components: Somatic, or somatic and verbal
+  range: Varies
+  area: 30-foot emanation with 3 actions
+  targets: 1 creature with 1 or 2 actions
+  defense: Fortitude
+  summary: Void damage that heals undead. One action is a touch for 1d8. Two actions reach 30 feet, and heal undead for 1d8+8. Three actions hit every creature in a 30-foot emanation.
+  criticalSuccess: Half damage.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage.
+  heightened: Damage increases by 1d8, and the two-action flat bonus by 8, for each rank above 1st.

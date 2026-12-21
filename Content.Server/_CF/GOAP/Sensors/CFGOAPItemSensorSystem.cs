@@ -1,3 +1,5 @@
+using Content.Server.CF.GOAP.Influence;
+using Content.Server.CF.GOAP.Society;
 using Content.Server.CF.GOAP.Steering;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
@@ -14,6 +16,7 @@ public sealed partial class CFGOAPItemSensorSystem : EntitySystem
 {
     private const float ItemTiles = 8f;
 
+    [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
@@ -21,8 +24,10 @@ public sealed partial class CFGOAPItemSensorSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFGOAPSteeringSystem _steering = default!;
     [Dependency] private CFShieldSystem _shields = default!;
+    [Dependency] private CFGOAPPackSystem _pack = default!;
 
-    [SubscribeLocalEvent]
+    // After sight and the body, for TargetVisible and Hurt.
+    [SubscribeLocalEvent(after: [typeof(CFGOAPSightSensorSystem), typeof(CFGOAPBodySensorSystem)])]
     private void OnSense(ref CFGOAPSenseEvent args)
     {
         var uid = args.Creature.Owner;
@@ -36,6 +41,21 @@ public sealed partial class CFGOAPItemSensorSystem : EntitySystem
             args.Facts |= CFGOAPFact.WeaponNearby;
         if (TryFindItem(uid, args.Here, CFItemUse.Heals, out _))
             args.Facts |= CFGOAPFact.HealingNearby;
+
+        // What is in its pack, and what it holds that belongs there.
+        if (!_pack.TryGetPack(uid, out _))
+            return;
+
+        if (_pack.TryFindStowed(uid, CFItemUse.Heals, out _))
+            args.Facts |= CFGOAPFact.HealingStowed;
+        if (_pack.TryFindStowed(uid, CFItemUse.Weapon, out _))
+            args.Facts |= CFGOAPFact.WeaponStowed;
+
+        // Only out of a fight, and not for a tribe member, whose chores keep its hands (KeepNest).
+        if (!args.Has(CFGOAPFact.TargetVisible)
+            && !HasComp<CFGOAPSocialComponent>(uid)
+            && _pack.TryFindSpare(uid, args.Has(CFGOAPFact.Hurt), out _))
+            args.Facts |= CFGOAPFact.HoldsSpare;
     }
 
     private bool HoldsWeapon(EntityUid uid)
@@ -79,7 +99,7 @@ public sealed partial class CFGOAPItemSensorSystem : EntitySystem
                 continue;
 
             var distance = (at.Position - here.Position).Length();
-            if (distance >= nearest || !_examine.InRangeUnOccluded(uid, candidate.Owner, ItemTiles))
+            if (distance >= nearest || !_influence.CanLocate(uid, candidate.Owner) || !_examine.InRangeUnOccluded(uid, candidate.Owner, ItemTiles))
                 continue;
 
             nearest = distance;

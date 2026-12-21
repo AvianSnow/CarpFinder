@@ -30,7 +30,7 @@ public sealed class CFFireVisualsTest : GameTest
         await Pair.Server.WaitPost(() =>
         {
             torch = SEntMan.SpawnAttachedTo("CFTorch", map.Local(0, 0));
-            SEntMan.System<FlammableSystem>().AdjustFireStacks(torch, 5f, ignite: true);
+            SEntMan.System<ServerFlammableSystem>().AdjustFireStacks(torch, 5f, ignite: true);
         });
 
         await Pair.RunTicksSync(10);

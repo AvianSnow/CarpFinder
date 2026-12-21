@@ -1,5 +1,11 @@
 cf-ghost-monster-rules = You are a monster in this encounter. Fight the adventurers.
 
+cf-ghost-yellow-musk-thrall-name = Yellow musk thrall
+cf-ghost-yellow-musk-thrall-desc = A slow vine-covered fighter. Close the gap and grab your foe.
+cf-ghost-gourd-leshy-name = Gourd leshy
+cf-ghost-gourd-leshy-desc = A quick little vine walker with a gourd for a head.
+cf-ghost-fungus-leshy-name = Fungus leshy
+cf-ghost-fungus-leshy-desc = A woodland wanderer with darkvision and a powerful punch.
 cf-ghost-giant-rat-name = Giant rat
 cf-ghost-giant-rat-desc = A rat the size of a dog. Quick and easily killed, so bite and keep moving.
 cf-ghost-boar-name = Boar

@@ -1,3 +1,4 @@
+using Content.Server.CF.Rest;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
@@ -8,7 +9,6 @@ using Content.Shared.Actions.Components;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Items;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Spells;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
@@ -30,7 +30,7 @@ public sealed class CFHudDeckTest : GameTest
 
     private static readonly string[] Basic =
     {
-        "CFActManeuver", "CFActGrapple", "CFActTumble", "CFActDemoralize", "CFActFeint", "CFActAid", "CFActRecall", "CFActHide", "CFActTakeCover", "CFActSeek",
+        "CFActManeuver", "CFActGrapple", "CFActTumble", "CFActDemoralize", "CFActFeint", "CFActAid", "CFActRecall", "CFActHide", "CFActTakeCover", "CFActBalance", "CFActSeek",
     };
 
     private static readonly Box2i Footprint = new(-1, -1, 2, 2);

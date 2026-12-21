@@ -30,6 +30,10 @@ Build the list with `new List<T>()` and `Add`. Array expressions (`new[] { "a" }
 
 `Span<int> x = stackalloc int[4];` compiles to IL the client sandbox cannot verify. The server and integration tests run fine, but the client dies at startup with `ILVerify: Instruction cannot be verified` and `Assembly Content.Shared failed type checks`. Use plain locals or a normal array. Only a real client start catches this, so start the client after adding low-level code.
 
+## A XAML root element must not be an abstract class
+
+A control whose XAML root is its base class (`<stations:CFCraftStationView ...>`, needed so the typed names are generated) makes XamlIL emit a `Build` method that does `new` on that base. If the base is abstract, the client dies at startup with `ILVerify: Cannot construct an instance of abstract class` and `Assembly Content.Client failed type checks`. Integration tests do not run the sandbox, so only a real client start shows it. Make such a base a `[Virtual]` class with virtual members, as `CFCraftStationView` is.
+
 ## Stock damage does not reach CF HP
 
 Anything that calls `TryChangeDamage` writes to the bar, and CF HP never hears of it, so a creature can die with full hit points. `CFStockHeatSystem` catches heat. Cold, suffocation and pressure are not caught yet.
@@ -54,10 +58,26 @@ A `NetMessage` that reads a length must call `buffer.AssertAtLeastSize` before i
 
 CF has no `NetMessage` of its own. Prefer `[Serializable, NetSerializable]` events: NetSerializer checks those lengths itself, up to 64 MiB per call. Anything a client sends still needs checking in its handler, as `CFShopSystem.Purchase` does with `MaxItems`.
 
+## Actions are added on map init
+
+Since the upstream merge of 17 December 2026, `ActionContainerSystem.EnsureAction` (and so `SharedActionsSystem.AddAction`) refuses an entity that is not yet map-initialized: it logs an error and adds nothing. Add a component's action on `MapInitEvent`, never `ComponentInit` or `ComponentStartup`. The engine raises `MapInitEvent` for a component added to an entity that is already map-initialized, so a component given in play still gets it. `CFSharedScentSystem` is the example.
+
+## Test pairs fail on any error logged
+
+Since engine v299 a test fails when the server or client logs an error while it runs or while its pair starts, even if every assert passed. An error that used to scroll by unseen is now a failing test: fix the cause, do not lower the log level.
+
+## Stock types that moved in the merge of 17 December 2026
+
+- `FlammableSystem` is abstract in `Content.Shared.Atmos.EntitySystems`; the server's is `ServerFlammableSystem` (it alone has `Resist`). `FlammableComponent` is writable only by `FlammableSystem`: set the fade with our `SetFirestackFade` (`Content.Shared/_CF/Temperature/FlammableSystem.CF.cs`, a partial of the stock class) and stacks with `SetFireStacks` or `AdjustFireStacks((uid, comp), amount, ignite)`.
+- `StationPostInitEvent` is in `Content.Shared.Station.Events`.
+- The engine's `PlacementManager` is `PlacementSystem`, so its overlay is `PlacementSystem+PlacementOverlay`. `ScalingViewport.CFZLevels.cs` finds it by that name: a type looked up by a string is not caught by the build.
+- Radial menu options have no `BackgroundColor` or `HoverBackgroundColor`: a slice is coloured by a style class (`AddStyleClass`), and ours are in `CFRadialSheetlet`.
+
 ## Event subscriptions
 
-One directed component + event pair. A second subscriber throws `Duplicate Subscriptions` at startup.
+Only one system can subscribe to each directed component and event pair. Check both `[SubscribeLocalEvent]` handler signatures and manual `SubscribeLocalEvent<...>` calls. They share the same registry, so a duplicate compiles and throws `Duplicate Subscriptions` at startup.
 
+- For `CFZGridNetworkComponent`, `CFZLevelsSystem` clears memberships on `ComponentShutdown`. `CFZGridConnectorSystem` schedules a rebuild on `ComponentRemove`.
 - A system's subscriptions to one event must all have the same `before:` and `after:`, even on different components, or every game start throws `uses different ordering constraints`.
 - `MobStateComponent` + `MobStateChangedEvent` is already taken by `SharedStunSystem`. Subscribe to the broadcast, not the component.
 - `ComponentShutdown` is a by-ref struct since engine 297: a handler takes `ref ComponentShutdown args`. It no longer converts to `EntityEventArgs`, so one helper cannot serve it and `ComponentStartup` both. The other lifecycle events (`ComponentInit`, `ComponentStartup`, `ComponentRemove`) are still classes.
@@ -71,7 +91,12 @@ One directed component + event pair. A second subscriber throws `Duplicate Subsc
 
 ## Stock behaviour that surprises
 
+- `SharedStunSystem.TryKnockdown` rejects a duration of zero even when `force` is true. For a voluntary rest, use a `null` duration with `autoStand: false` on a body with `StandingState` and `Crawler`. Use `TryStanding` to get up. Without `Crawler` the engine falls back to paralysis.
+
 - A stock body can carry a `ReplacementAccent` whose prototype has `fullReplacements`: the kobold, most animals, slimes. It swaps the whole line for a noise before anything else sees it, so the speaker cannot read their own words either. `CFLanguageAccentSystem` removes it from anything with `CFLanguages`, at map init. Accents that only change words or letters, such as `LizardAccent`, stay.
+- Stock uses the item sizes `Ginormous` and `Colossal` to mean "does not go in a bag", not "heavy": the quiver, a bucket, a mop, and the `VirtualItem` placeholder that fills the second hand on a two-handed wield or a pull. `CFBulk.FromItemSize` counts those sizes as 3 Bulk, so wielding a greatsword made a character encumbered until 17 December 2026. `CFEncumbranceSystem.ItemTenths` skips a `VirtualItem`, and a CF item of size Large or more states its `CFBulk`.
+- Stock `SlowOnDamage` is on every species and simple mob (70% speed at 60 damage, 50% at 80), and the stock bar mirrors missing CF Hit Points, so a hurt character crawled. Before it applies the slowdown it raises `ModifySlowOnDamageSpeedEvent` on the body: `CFSlowOnDamageSystem` answers 1 for everyone. Stock's adrenaline effect cancels it the same way.
+- A `Storage` only takes what its grid has room for, even through `SharedContainerSystem.Insert` with `force: true`: the first greatsword went into the adventurer's kit and the next did not, with no error. A test that fills a bag in a loop until a number is reached never ends and takes the machine's memory with it. Use fixed counts and a test bag with a large grid, as `CFEncumbranceTest` does.
 - Mobs do not collide. `MobLayer` is not in `MobMask`, so they overlap and push through `MobCollisionComponent`. `PreventCollideEvent` changes nothing between two mobs. Cancel `AttemptMobCollideEvent` and `AttemptMobTargetCollideEvent` instead. Neither event says who the other mob is.
 - A click in combat mode is a swing, even with a non-weapon in hand. `AfterInteractEvent` does not run. Use `UseInHandEvent` for anything that has to work in a fight.
 - `MeleeHitEvent.Direction` is null for a click and set for a wide swing.
@@ -139,6 +164,7 @@ One directed component + event pair. A second subscriber throws `Duplicate Subsc
 - The z-level viewport (`ScalingViewport.CFZLevels.cs`) draws each other level in a pass of its own, with a `ZEye` on that level's map, and every world overlay is drawn again in each pass. An overlay that mixes the eye's map with something on the player's own level throws there: the engine's placement overlay did, every frame while spawning or placing over an airship, so it is taken out for the other passes. A new world overlay that reads the player's position must check `args.MapId`, or skip a `ZEye`.
 - The engine looks for grid-to-grid contacts with `includeMap: false`, so a grid never collides with a map that is itself a grid: a ship flies through its floor and walls. A level a ship can reach must be a map holding a grid (`zlevels.md`).
 - A ship that rams a grid breaks tiles on both (`ShuttleSystem.Impact`, on by default), and a grid whose tiles no longer all touch is split into new grids, each an ordinary dynamic shuttle. A castle level's roof, which never touches its floor, drifted off that way while its own grid stayed put. `CFAnchoredGridSystem.Anchor` sets `Invulnerable` on the shuttle and `CanSplit = false` on the grid, and anchors anything that splits off all the same (`PostGridSplitEvent`).
+- Stock's dungeon job turns `CanSplit` back on and calls `CheckSplits` as it finishes, whatever it was before, so a cave dug on a grid can split into islands, each a grid of its own. Deleting the grid leaves them behind. `CFAnchoredGridComponent.Pieces` records what split off an anchored grid, and `CFAnchoredGridSystem.DeleteWithPieces` deletes the grid with them: use it to throw away a level grid a site was built on.
 - Every grid that is not a map is a `Shuttle` and starts dynamic, so a ship that rams an island shoves it away. `ShuttleSystem.Disable` makes a grid static, and FTL switches it back on when it sets the grid down over open sky. `CFAnchoredGrid` does both.
 - A grid's `Gravity` is switched off as the component starts unless a gravity generator stands on that grid or it is `inherent: True` (`GravitySystem.RefreshGravity`). `enabled: True` alone in a saved grid does nothing. The sky map has no gravity, so such a grid leaves everyone on it weightless.
 - Nothing can be anchored to an empty tile. A structure mapped over one (a cliff face hung over the sky) loads unanchored, and `Unanchor` makes its body dynamic, so it can be pushed and pulled away. Give it `CFHoldsPlace` to keep it static.
@@ -264,6 +290,33 @@ To catch this, spawn the entity in a focused test for that system. `EntityTest.S
 ## Networked dictionaries keyed by entity must drop deleted keys
 
 An `[AutoNetworkedField]` `Dictionary<EntityUid, T>` is sent through `GetNetEntityDictionary`, and every deleted entity becomes `NetEntity` 0 there. Two deleted keys collide, `An item with the same key has already been added. Key: 0` is thrown, and every game state for each player who can see the owner fails from then on. Remove a key when its entity terminates: `CFStealthSystem.OnTerminating` does it for `CFStealthComponent.Detection`. Lists and sets do not throw, but still send invalid entities.
+
+## Connecting a local development client
+
+On Robust 299.1.0, a fast server listening on both loopback families can answer both attempts before the losing peer is cancelled. `NetManager.HandleStatusChanged` can then complete the same connection task twice. CarpFinder's menu and standalone launch path use `CFLocalConnection` to select `127.0.0.1` for the literal host `localhost`. Supply `[::1]` explicitly for an IPv6-only server. Other hostnames keep the engine's resolution behaviour. See `CFLocalConnectionTest`.
+
+## Game states have a size limit
+
+Since engine v299 (upstream #7306) every game state is sent unreliably. Lidgren's unreliable window is 128 packets of `net.mtu`, 700 bytes by default, so one state is at most about 87 KB after zstd compression, and that is shared with states still on their way. A larger state is dropped whole, and the server prints `Failed to send message ... MsgState ... via Lidgren: Dropped`. The engine is frozen (never edit `RobustToolbox`), so content has to stay under it.
+
+What makes it a trap and not a hiccup: after 60 ticks with no ack the server sends one state reliably and counts it as acked, but that ack never marks the entities in it as received (`PvsSystem.ProcessQueuedAck` returns early while `Overflow` is set). An entity whose first full state does not fit is therefore sent whole again in every state after, each one is dropped, and that client never recovers. Nothing unreliable ever gets through to it again.
+
+What is sent whole, and cannot be split by the engine:
+
+- A grid, the first time a client sees it: `MapGrid` is every chunk (about 4 bytes a tile before compression), `Fixtures` every fixture, and `GasTileOverlay` and `Roof` whatever they hold. After that `MapGrid` sends only the chunks that changed, but `Fixtures` and `Roof` are sent whole again on every change.
+- PVS budgets (`net.pvs_budget`, `net.pvs_enter_budget`) count entities, not bytes. A grid is one entity.
+
+Rules that follow:
+
+- Keep a grid small: under 20 KB compressed, and what can come into view at once under 60 KB. `CFPlanetStateSizeTest` measures a planet and a voyage world this way, and `CFStateSize` (`Tests/_CF/Planet/`) measures any entity: use it for a new kind of generated grid.
+- A grid that cannot be small (a planet's ground, which is a map and so one grid) is sent to every client while it is still empty: `PvsOverrideSystem.AddForceSend(uid)` as it is created. From then on a client that was there only ever gets chunks. But a client that connects later gets all of it at once, from the lobby on, and on a slow line that is enough to start the drops and never recover (19 December 2026: 30 KB of ground under the castle at round start, 177 KB after exploring, and a player who could not join). So a force-sent grid must stay small all round: the castle's ground is laid only round players below the castle, and goes once nobody is near unless players changed it. `CFSkyCastleStateSizeTest` measures what a joining player is sent. `CFPlanetBelowSystem.Begin` does this.
+- A grid is sent when its tiles' box meets the viewer's box (`net.pvs_priority_range`, 32.5 tiles across), so a level split into grids must put each grid at its own place, not all at the map's origin with far tile indices.
+- Anything random on a tile is paid for on every tile. Stock's biome code writes its variant into `Tile.Flags` (`new Tile(id, variant)` is positional) and leaves the real variant 0: that noise was two thirds of the ground's size. `CFPlanetBelowSystem.TryGround` lays the kind alone.
+- A tree's crown as its own little island is three fixtures. Hundreds on one grid were most of that grid.
+- `RoofComponent` has no delta: every roofed chunk of a grid is sent again whenever one tile's roof changes. On a grid that keeps growing, and most of all one that is force-sent, keep the roof sparse. `CFZLevelsRoofSystem` roofs every tile under a floor on a level above; a floor that should not (a tree's crown) is listed in `CFZLevelLightThroughComponent` on its grid. Anything with `IsRoofComponent` standing on a tile is a roof over it already (`SharedRoofSystem.IsRooved` and the client's roof drawing both count it), and every wall has it, so the system keeps no cast roof under one: it takes the bit off as a wall is set there and lays it when the wall is dug out under a floor above (`OnRoofAnchorChanged`). To ask whether a tile is roofed, call `IsRooved`, never read `RoofComponent.Data`.
+- Every level a player has in view is sent, not only drawn: `MaxZLevelsBelowRendering` and `MaxZLevelsAboveRendering` are a network setting as much as a drawing one.
+
+`net.mtu` is 1000 in both config presets since 19 December 2026 (the user's choice), which gives about 125 KB. It is read once as the server starts. Do not go much past 1200: a packet larger than a player's route allows is fragmented or lost by the network instead. `net.mtu_expand`, which lets Lidgren find the path's real MTU, is not set. The budgets below stay as they were, so the extra room is margin and not something to fill. A player on a slow or lossy line has more states in flight, so less of the window is free for a large one: on 19 December 2026 one such player still could not get into the Sky Castle at 1000, while the host joined fine. Their first state was never measured.
 
 ## VV cannot add to a list
 

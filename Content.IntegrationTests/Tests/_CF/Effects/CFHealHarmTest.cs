@@ -1,6 +1,7 @@
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Spells;
@@ -172,6 +173,31 @@ public sealed class CFHealHarmTest : GameTest
             Assert.That(near, Is.InRange(1, 8));
             Assert.That(far, Is.EqualTo(0), "40 feet away is outside the 30-foot emanation.");
             Assert.That(zombie, Is.InRange(-16, 0));
+        });
+    }
+
+    [TestCase(CFDegree.Success, 0, false)]
+    [TestCase(CFDegree.Failure, 1, false)]
+    [TestCase(CFDegree.CriticalFailure, 1, true)]
+    public async Task PanicTheDeadDrivesAwayUndeadOnACriticalFailure(CFDegree degree, int fear, bool flees)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var cleric = Spawn(0);
+            var undead = Spawn(1, "CFHealHarmTestUndead");
+            SEntMan.GetComponent<CFCombatOptionsComponent>(cleric).PanicTheDead = true;
+            var args = new CFEffectArgs
+            {
+                User = cleric, Source = Spell("CFHeal", 2), Target = undead,
+                Rank = 1, Degree = degree, Defense = CFDefenseType.Fortitude, BasicSave = true,
+            };
+            new CFVitalEnergyEffect { Energy = CFVitalEnergy.Vitality }.Apply(SEntMan, args);
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.Frightened(undead), Is.EqualTo(fear));
+            Assert.That(conditions.Has(undead, CFConditionKind.Fleeing), Is.EqualTo(flees));
+            if (flees)
+                Assert.That(SEntMan.GetComponent<CFConditionComponent>(undead).FleeingFrom, Is.EqualTo(cleric));
         });
     }
 

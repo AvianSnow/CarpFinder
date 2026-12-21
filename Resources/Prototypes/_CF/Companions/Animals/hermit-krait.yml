@@ -42,6 +42,8 @@
   description: "A young hermit krait companion."
   suffix: Companion
   components:
+  - type: CFBurrower
+  - type: SpriteMovement
   - type: NpcFactionMember
     factions:
     - Passive

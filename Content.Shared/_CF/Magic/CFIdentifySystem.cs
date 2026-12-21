@@ -5,8 +5,8 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
 using Content.Shared.Examine;
 using Content.Shared.Popups;
@@ -32,6 +32,11 @@ public sealed partial class CFIdentifySystem : EntitySystem
     /// <summary>How much harder magic of another tradition is to identify. The rules leave it to the GM.</summary>
     public const int OtherTraditionDc = 5;
 
+    private static readonly ProtoId<CFTraitPrototype> Cursed = "Cursed";
+
+    private bool IsCursed(EntityUid item) =>
+        TryComp(item, out CFTraitComponent? traits) && traits.HasTrait(Cursed);
+
     private const char KindSeparator = '|';
 
     private static readonly (string Skill, CFAbility Ability, string Tradition)[] Skills =
@@ -41,6 +46,9 @@ public sealed partial class CFIdentifySystem : EntitySystem
         ("Occultism", CFAbility.Intelligence, "Occult"),
         ("Religion", CFAbility.Wisdom, "Divine"),
     };
+
+    private static readonly ProtoId<CFHeritagePrototype> SeerElf = "SeerElf";
+    [Dependency] private CFBonusSystem _bonuses = default!;
 
     private static readonly ProtoId<TagPrototype> PotionTag = "CFPotion";
     private static readonly ProtoId<TagPrototype> MagicalTag = "CFMagical";
@@ -67,7 +75,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
     /// </summary>
     public bool Knows(EntityUid examiner, EntityUid item)
     {
-        return !HasComp<CFCombatantComponent>(examiner) || !_magic.IsMagical(item) || Believed(examiner, item) != null;
+        return !HasComp<CFCombatantComponent>(examiner) || !CanIdentify(item) || Believed(examiner, item) != null;
     }
 
     /// <summary>What the character believes the item is, as a kind, or null when it has not identified it.</summary>
@@ -100,7 +108,8 @@ public sealed partial class CFIdentifySystem : EntitySystem
         if (TryComp(item, out CFArmorRunesComponent? armor) && (armor.Potency > 0 || armor.Resilient > 0))
             kind += KindSeparator + "a:" + armor.Potency + "," + armor.Resilient;
 
-        return kind;
+        // A cursed and an ordinary copy of an otherwise identical item are different discoveries.
+        return IsCursed(item) ? kind + KindSeparator + "c" : kind;
     }
 
     /// <summary>Forgets every failed attempt, so the character can try those items again. A long rest calls it.</summary>
@@ -149,7 +158,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
     public CFDegree? TryIdentify(EntityUid user, EntityUid item)
     {
         if (!_net.IsServer
-            || !_magic.IsMagical(item)
+            || IsAlchemy(item) || !_magic.IsMagical(item)
             || !TryComp(user, out CFCombatantComponent? combat)
             || !TryComp(user, out CFAbilityScoreComponent? abilities))
         {
@@ -173,13 +182,18 @@ public sealed partial class CFIdentifySystem : EntitySystem
             return null;
         }
 
-        if (!_actions.TrySpendActions(user, ActionCost))
+        if (!_actions.TrySpendActions(user, IdentifyCost(user, skill)))
             return null;
 
-        var degree = _conditions.RollSkillAgainst(user, skill, ability, Dc(item) + harder, out _);
+        var degree = _conditions.RollSkillAgainst(user, skill, ability, Dc(item) + harder, out _,
+            itemBonus: SeerBonus(user, skill));
+        if (degree == CFDegree.CriticalFailure && CompOrNull<CFCombatOptionsComponent>(user)?.AssuredIdentification == true)
+            degree = CFDegree.Failure;
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
+                knowledge.ExaminedForCurses.Add(kind);
+                goto case CFDegree.Success;
             case CFDegree.Success:
                 knowledge.Known[kind] = kind;
                 break;
@@ -198,6 +212,24 @@ public sealed partial class CFIdentifySystem : EntitySystem
             : Loc.GetString("cf-identify-success", ("name", NameOf(knowledge.Known[kind])));
         _popup.PopupEntity(text, user, user);
         return degree;
+    }
+
+    // The ordinary examination already takes three actions in CarpFinder.
+    public int IdentifyCost(EntityUid user, string skill)
+    {
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.QuickIdentification != true
+            || !TryComp(user, out CFCombatantComponent? combat))
+            return ActionCost;
+        return CFDefense.SkillRank(_prototypes, combat, skill) >= CFProficiencyRank.Master ? 1 : 2;
+    }
+
+    /// <summary>A Seer Elf's circumstance bonus applies to Identify Magic and magical Decipher Writing only.</summary>
+    public int SeerBonus(EntityUid user, string skill)
+    {
+        if (CompOrNull<CFExperienceComponent>(user)?.Build?.Heritage != SeerElf)
+            return 0;
+        return _bonuses.Total(user, CFBonusStat.SkillChecks, skill: skill, circumstanceFloor: 1)
+            - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: skill);
     }
 
     private bool TryBestSkill(
@@ -229,7 +261,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
 
             var extra = tradition != null && tradition != option.Tradition ? OtherTraditionDc : 0;
             var modifier = CFDefense.SkillModifier(_prototypes, combat, abilities, option.Skill, option.Ability,
-                _conditions.SkillBonus(user, option.Skill)) - extra;
+                _conditions.SkillBonus(user, option.Skill) + SeerBonus(user, option.Skill)) - extra;
             if (modifier <= best)
                 continue;
 
@@ -268,6 +300,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
         if (TryComp(item, out CFArmorRunesComponent? armor) && (armor.Potency > 0 || armor.Resilient > 0))
             return proto + KindSeparator + "a:" + _random.Next(1, 4) + "," + (armor.Resilient > 0 ? 0 : 1);
 
+        var alchemy = IsAlchemy(item);
         var potion = _tags.HasTag(item, PotionTag);
         var candidates = new List<string>();
         foreach (var other in _prototypes.EnumeratePrototypes<EntityPrototype>())
@@ -277,8 +310,9 @@ public sealed partial class CFIdentifySystem : EntitySystem
                 || other.ID.Contains("Test")
                 || !other.ID.StartsWith("CF")
                 || !other.TryComp<CFItemComponent>(out _, Factory)
-                || !IsMagicalPrototype(other)
-                || IsPotionPrototype(other) != potion)
+                || (alchemy
+                    ? !other.TryComp<CFTraitComponent>(out var traits, Factory) || !traits.HasTrait(Alchemical)
+                    : !IsMagicalPrototype(other) || IsPotionPrototype(other) != potion))
             {
                 continue;
             }
@@ -308,6 +342,23 @@ public sealed partial class CFIdentifySystem : EntitySystem
         return cut < 0 ? kind : kind[..cut];
     }
 
+    /// <summary>A viewer-specific name for uncommon magic and mistaken identifications.</summary>
+    public string? ApparentName(EntityUid examiner, EntityUid item)
+    {
+        if (!HasComp<CFCombatantComponent>(examiner) || !TryComp(item, out CFItemComponent? data)
+            || !CanIdentify(item))
+            return null;
+
+        if (Believed(examiner, item) is { } believed)
+            return ProtoOf(believed) == ProtoOf(KindOf(item)) ? null : NameOf(believed);
+
+        if (data.Rarity == CFRarity.Common)
+            return null;
+        if (IsAlchemy(item))
+            return Loc.GetString("cf-identify-name-alchemy");
+        return Loc.GetString(_tags.HasTag(item, PotionTag) ? "cf-identify-name-potion" : "cf-identify-name-item");
+    }
+
     private string NameOf(string kind)
     {
         return _prototypes.TryIndex<EntityPrototype>(ProtoOf(kind), out var proto) ? proto.Name : kind;
@@ -316,7 +367,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnDescription(Entity<CFItemComponent> ent, ref CFExamineDescriptionEvent args)
     {
-        if (!HasComp<CFCombatantComponent>(args.Examiner) || !_magic.IsMagical(ent))
+        if (!HasComp<CFCombatantComponent>(args.Examiner) || !CanIdentify(ent))
             return;
 
         // Whatever it was identified as, that is what it reads as, even when it is wrong.
@@ -335,7 +386,8 @@ public sealed partial class CFIdentifySystem : EntitySystem
         if (ent.Comp.Rarity == CFRarity.Common)
             return;
 
-        args.Description = Loc.GetString(_tags.HasTag(ent, PotionTag) ? "cf-identify-unknown-potion" : "cf-identify-unknown-item");
+        args.Description = IsAlchemy(ent) ? Loc.GetString("cf-identify-unknown-alchemy")
+            : Loc.GetString(_tags.HasTag(ent, PotionTag) ? "cf-identify-unknown-potion" : "cf-identify-unknown-item");
     }
 
     /// <summary>
@@ -345,18 +397,19 @@ public sealed partial class CFIdentifySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnExamined(Entity<CFItemComponent> ent, ref ExaminedEvent args)
     {
-        if (!HasComp<CFCombatantComponent>(args.Examiner) || !_magic.IsMagical(ent))
+        if (!HasComp<CFCombatantComponent>(args.Examiner) || !CanIdentify(ent))
             return;
 
         using (args.PushGroup(nameof(CFIdentifySystem), 3))
         {
             if (Believed(args.Examiner, ent) is not { } believed)
             {
-                args.PushMarkup(Loc.GetString("cf-identify-examine-unknown"));
+                args.PushMarkup(Loc.GetString(IsAlchemy(ent) ? "cf-identify-alchemy-unknown" : "cf-identify-examine-unknown"));
                 return;
             }
 
-            args.PushMarkup(Loc.GetString("cf-identify-examine-known", ("name", NameOf(believed))));
+            args.PushMarkup(Loc.GetString(IsAlchemy(ent) ? "cf-identify-alchemy-known" : "cf-identify-examine-known",
+                ("name", NameOf(believed))));
 
             if (_prototypes.TryIndex<EntityPrototype>(ProtoOf(believed), out var proto)
                 && proto.TryComp<CFHealConsumableComponent>(out var heal, Factory))
@@ -366,6 +419,10 @@ public sealed partial class CFIdentifySystem : EntitySystem
                     ("die", heal.HealDie),
                     ("bonus", heal.HealBonus == 0 ? string.Empty : heal.HealBonus.ToString("+0;-0"))));
             }
+
+            if (TryComp(args.Examiner, out CFMagicKnowledgeComponent? knowledge)
+                && knowledge.ExaminedForCurses.Contains(KindOf(ent)))
+                args.PushMarkup(Loc.GetString(IsCursed(ent) ? "cf-identify-cursed" : "cf-identify-no-curse"));
 
             if (RunesText(believed) is { } runes)
                 args.PushMarkup(Loc.GetString("cf-identify-examine-runes", ("runes", runes)));
@@ -418,11 +475,22 @@ public sealed partial class CFIdentifySystem : EntitySystem
         if (!args.CanAccess || !args.CanInteract || !HasComp<CFCombatantComponent>(user) || Knows(user, ent))
             return;
 
+        if (IsAlchemy(ent))
+        {
+            AddAlchemyVerb(user, ent, ref args);
+            return;
+        }
+
         var failed = TryComp(user, out CFMagicKnowledgeComponent? knowledge) && knowledge.Failed.Contains(KindOf(ent));
+        var cost = ActionCost;
+        if (TryComp(user, out CFCombatantComponent? combat) && TryComp(user, out CFAbilityScoreComponent? abilities)
+            && TryBestSkill(user, combat, abilities, ent, out var skill, out _, out _))
+            cost = IdentifyCost(user, skill);
         args.Verbs.Add(new ExamineVerb
         {
             Text = Loc.GetString("cf-identify-verb"),
-            Message = Loc.GetString(failed ? "cf-identify-failed-today" : "cf-identify-verb-message"),
+            Message = failed ? Loc.GetString("cf-identify-failed-today")
+                : Loc.GetString("cf-identify-verb-message", ("cost", cost)),
             Disabled = failed,
             Category = VerbCategory.Examine,
             Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/light.svg.192dpi.png")),

@@ -31,12 +31,14 @@
   advanced: "Takedown"
 
 - type: entity
-  parent: [ MobFox, CFCompanionBase ]
+  parent: [ MobFox, CFMountBase ]
   id: CFCompanionWolf
   name: wolf companion
   description: "A young wolf companion."
   suffix: Companion
   components:
+  - type: CFMount
+    requiresRoughRider: true
   - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
     templateId: CFPet
   - type: NpcFactionMember

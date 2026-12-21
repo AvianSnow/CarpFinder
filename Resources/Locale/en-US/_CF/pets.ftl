@@ -37,7 +37,19 @@ cf-pet-barding-title = Barding
 cf-pet-barding-none = Unarmored
 cf-pet-barding-light = Light barding (+1 AC)
 cf-pet-barding-heavy = Heavy barding (+2 AC, Dex cap +3, Speed −5)
-cf-pet-barding-familiar = A familiar does not wear barding.
+cf-pet-barding-familiar = Familiars start unarmored. A rat can wear rat armor in play.
+cf-pet-barding-fit = Fit barding
+cf-pet-barding-remove = Remove barding
+cf-pet-banner-fit = Attach banner
+cf-pet-banner-remove = Remove banner
+cf-mount-command-hint = Use Command an Animal to direct this trained mount.
+cf-mount-command-refused = The animal ignores the command.
+cf-mount-command-stay = Command to stay
+cf-mount-command-down = Command to lie down
+cf-mount-command-stand = Command to stand
+cf-mount-command-seek = Command to search
+cf-mount-seek-creature = The animal signals a creature here.
+cf-mount-seek-hazard = The animal warns you of a trap here.
 
 cf-pet-gear-title = Add Equipment
 cf-pet-gear-empty = No companion gear is available.
@@ -47,3 +59,4 @@ cf-pet-skills-empty = This creature has no trained skills.
 cf-pet-skills-perception = Perception  { $mod }
 
 cf-pet-stat-title = Stat Block
+cf-pet-draw = Draw { $item } from saddlebags

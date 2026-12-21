@@ -14,6 +14,10 @@ Each keeps its own licence; every sprite and sound names its licence and author 
 - Einstein Engines
 - Goob Station
 
+## Art made for us
+
+- Leather armor and its pieces (`Textures/_CF/Clothing/OuterClothing/LeatherArmor/`): Hanz (hanz5579), CC-BY-SA-3.0.
+
 ## Rules
 
 - Pathfinder Second Edition Remaster rules, read on [Archives of Nethys](https://2e.aonprd.com/) and written in our own words, under the [ORC License](ORC.md) and the [Open Game License](OGL.md).

@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Champion through level 10. https://2e.aonprd.com/Classes.aspx?ID=58
 - type: cfClass
   id: Champion
   book: Expanded
@@ -86,4 +86,40 @@
             - MartialWeapons
             - Unarmed
           rank: Expert
+    - level: 7
+      name: "Armor Expertise"
+      description: "You reach expert rank in all armor and unarmored defense. Armor specialization is TBA."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Unarmored, LightArmor, MediumArmor, HeavyArmor]
+          rank: Expert
+    - level: 7
+      name: "Weapon Specialization"
+      description: "Add 2 damage to Strikes with weapons and unarmed attacks you use at expert rank, or 3 at master rank."
+      grants:
+        - !type:CFGrantOption
+          option: WeaponSpecialization
+    - level: 9
+      name: "Champion Expertise"
+      description: "You reach expert rank in Champion class DC, spell attacks and spell DC."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [ClassDC, Spellcasting]
+          rank: Expert
+    - level: 9
+      name: "Reflex Expertise"
+      description: "You reach expert rank in Reflex."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Reflex]
+          rank: Expert
+    - level: 9
+      name: "Sacred Body"
+      description: "You reach master rank in Fortitude. Successful Fortitude saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Fortitude]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Fortitude
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

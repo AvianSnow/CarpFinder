@@ -1,0 +1,141 @@
+# Shields. Every shield is also a d4 martial weapon, the shield bash, so its base parents CFBaseWeapon (../Weapons/_base.yml).
+
+- type: entity
+  abstract: true
+  parent: CFBaseWeapon
+  id: CFBaseShield
+  description: Use it in hand to raise it.
+  components:
+  - type: MeleeWeapon
+    angle: 0
+    animation: WeaponArcThrust
+    soundHit:
+      collection: MetalThud
+  - type: CFWeapon
+    damageDie: 4
+    damageType: Bludgeoning
+    category: Martial
+    group: Shield
+
+- type: entity
+  parent: [ CFBaseShield, CFBaseWeaponCarryNeck ]
+  id: CFWoodenShield
+  name: wooden shield
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/Shield/shield.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _CP14/Objects/Weapons/Melee/Shield/shield.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/Shield/shield.rsi
+    slots:
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/Shield/shield.rsi
+        state: equipped-NECK
+  - type: CFShield
+    acBonus: 2
+    hardness: 3
+    maxHp: 12
+    brokenThreshold: 6
+  - type: CFBulk
+    bulk: 1
+  - type: CFItemPrice
+    copper: 100
+
+- type: entity
+  parent: [ CFBaseShield, CFBaseWeaponCarryNeck ]
+  id: CFBuckler
+  name: buckler
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/ShieldBuckler/iron.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _CP14/Objects/Weapons/Melee/ShieldBuckler/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/ShieldBuckler/iron.rsi
+    slots:
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/ShieldBuckler/iron.rsi
+        state: equipped-NECK
+  - type: CFShield
+    acBonus: 1
+    hardness: 3
+    maxHp: 6
+    brokenThreshold: 3
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItemPrice
+    copper: 100
+
+- type: entity
+  parent: [ CFBaseShield, CFBaseWeaponCarryNeck ]
+  id: CFTowerShield
+  name: tower shield
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/TowerShield/wooden.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _CP14/Objects/Weapons/Melee/TowerShield/wooden.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/TowerShield/wooden.rsi
+    slots:
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/TowerShield/wooden.rsi
+        state: equipped-NECK
+  - type: CFShield
+    acBonus: 2
+    hardness: 5
+    maxHp: 20
+    brokenThreshold: 10
+    speedPenalty: -5
+    takeCoverBonus: 4
+  - type: CFBulk
+    bulk: 4
+  - type: CFItemPrice
+    copper: 1000
+
+- type: entity
+  parent: CFBaseShield
+  id: CFSteelShield
+  name: steel shield
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/shields.rsi
+    state: riot-icon
+  - type: Item
+    size: Normal
+    sprite: Objects/Weapons/Melee/shields.rsi
+    heldPrefix: riot
+  - type: CFShield
+    acBonus: 2
+    hardness: 5
+    maxHp: 20
+    brokenThreshold: 10
+  - type: CFBulk
+    bulk: 1
+  - type: CFItemPrice
+    copper: 200
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Weapons/Melee/shields.rsi
+    slots:
+    - back
+    - neck

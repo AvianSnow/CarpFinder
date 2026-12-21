@@ -36,11 +36,16 @@
   skills:
     - name: Diplomacy
       ability: Charisma
+  supportBenefit:
+    mounted: true
+    damageType: Bludgeoning
+    die: 4
+    scales: false
   support: "Until your next turn, each Strike you make while riding it that hits a creature in its reach deals an extra 1d4 bludgeoning."
   advanced: "Enamoring Exhalation"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionRidingDragonet
   name: riding dragonet companion
   description: "A young riding dragonet companion. It is built to be ridden."

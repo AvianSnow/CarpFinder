@@ -33,10 +33,32 @@ cf-quest-none-taken = Take a quest from the board first.
 cf-quest-slain = { $quest }: { $slain } / { $amount } { $what } slain.
 
 cf-quest-paper-name = quest: { $quest }
-cf-quest-paper-bring = Bring to the quest board:
-cf-quest-paper-item = - { $amount } { $item }
-cf-quest-paper-slay = Slay:
-cf-quest-paper-reward = Reward: { $reward } and { $xp } XP at level { $mine } (a level { $level } { $tier } quest)
+cf-quest-paper-issued = Issued on:
+cf-quest-paper-adventurer = Adventurer:
+cf-quest-paper-briefing = Briefing
+cf-quest-paper-objectives = Objectives ({ $count } to see to)
+cf-quest-paper-task = Task { $n }:
+cf-quest-paper-task-bring = bring { $amount } to the quest board, { $have }/{ $amount }
+cf-quest-paper-task-slay = slay { $amount }, { $have }/{ $amount }
+cf-quest-paper-task-do = see to { $amount }, { $have }/{ $amount }
+cf-quest-paper-ready = All done: sign below and hand this contract in at the quest board.
+cf-quest-paper-completed = Quest completed
+cf-quest-paper-notes = Field notes and loot log
+cf-quest-paper-hazards = Hazards met:
+cf-quest-paper-loot = Treasure found:
+cf-quest-paper-reward-label = Agreed reward:
+cf-quest-paper-where-label = Where:
+cf-quest-paper-signature = Adventurer's signature:
+cf-quest-paper-seal = Quest board seal:
+cf-quest-paper-unsealed = not yet sealed
+cf-quest-paper-sealed = sealed, { $date }
+cf-quest-ready = { $quest } is done. Sign its contract and hand it in at the quest board to be paid.
+cf-quest-window-ready = Done: sign the contract and hand it in here.
+cf-quest-contract-stale = This contract is for a quest no longer on this board.
+cf-quest-contract-not-yours = This contract belongs to another company.
+cf-quest-contract-not-done = Not every task on this contract is done yet.
+cf-quest-contract-unsigned = Sign the contract first: someone of the company that took it must sign it.
+cf-quest-paper-reward = { $reward } and { $xp } XP at level { $mine } (a level { $level } { $tier } quest)
 cf-quest-paper-taker = Taken by { $name }
 
 ## Tiers
@@ -96,8 +118,7 @@ cf-quest-kill-dragon = juvenile horned dragon
 # The board, the paper and the navigator, for quests in an adventure.
 cf-quest-window-objective = {$done}/{$amount} {$what}
 cf-quest-window-where = Where: {$adventure} (set course on the airship's navigator)
-cf-quest-paper-do = To do:
-cf-quest-paper-where = Where: {$adventure}. Set course for it on the airship's navigator.
+cf-quest-paper-where = {$adventure}. Set course for it on the airship's navigator.
 cf-airship-entry-quest = Quest: {$quest} (taken by {$taker})
 cf-quest-target-not-yours = This is for a quest your company does not hold.
 cf-quest-target-already = That has already been seen to.
@@ -269,3 +290,4 @@ cf-quest-ward-lost = The warding stone shatters. The quest "{ $quest }" waits fo
 cf-quest-ward-already = The ward is already awake. Hold it!
 cf-quest-ward-examine = It is awake. Hold it for { $seconds } more seconds.
 cf-quest-target-fallen = It is too late for that.
+

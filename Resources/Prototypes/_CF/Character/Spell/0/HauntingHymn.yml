@@ -1,0 +1,16 @@
+- type: cfSpell
+  id: HauntingHymn
+  name: Haunting Hymn
+  rank: 0
+  traditions: [Divine, Occult]
+  traits: [Auditory, Cantrip, Concentrate, Manipulate, Sonic]
+  actionCost: Two
+  components: Somatic, verbal
+  area: 15-foot cone
+  defense: Basic Fortitude
+  summary: A dissonant note deals 1d8 sonic damage to each creature in the cone.
+  criticalSuccess: No damage.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage, and deafened for 1 minute.
+  heightened: The damage increases by 1d8 at 3rd rank and every 2 ranks after.

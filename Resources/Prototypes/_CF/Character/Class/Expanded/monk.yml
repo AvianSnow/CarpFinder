@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Monk through level 10. https://2e.aonprd.com/Classes.aspx?ID=60
 - type: cfClass
   id: Monk
   book: Expanded
@@ -72,5 +72,18 @@
         - !type:CFGrantProficiency
           proficiencies:
             - Perception
+          rank: Expert
+    - level: 7
+      name: "Weapon Specialization"
+      description: "Add 2 damage to Strikes with weapons and unarmed attacks you use at expert rank, or 3 at master rank."
+      grants:
+        - !type:CFGrantOption
+          option: WeaponSpecialization
+    - level: 9
+      name: "Monk Expertise"
+      description: "You reach expert rank in Monk class DC. Expert qi spellcasting is TBA."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [ClassDC]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

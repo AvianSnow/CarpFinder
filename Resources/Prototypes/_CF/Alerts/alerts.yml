@@ -2,6 +2,30 @@
 # Each is a clickable alert, shown and cleared by a system, so the hotbar stays for actions a player arranges.
 
 - type: alertCategory
+  id: CFHeroPoints
+
+- type: alert
+  id: CFHeroPoint1
+  category: CFHeroPoints
+  checkConsciousness: false
+  checkCanInteract: false
+  clickEvent: !type:CFHeroPointAlertEvent
+  icons: [ /Textures/Interface/VerbIcons/star-regular.svg.192dpi.png ]
+  description: cf-hero-point-desc
+  name: cf-hero-point-1
+
+- type: alert
+  id: CFHeroPoint2
+  parent: CFHeroPoint1
+  icons: [ /Textures/Interface/VerbIcons/star-solid-yellow.svg.192dpi.png ]
+  name: cf-hero-point-2
+
+- type: alert
+  id: CFHeroPoint3
+  parent: CFHeroPoint2
+  name: cf-hero-point-3
+
+- type: alertCategory
   id: CFRest
 
 - type: alertCategory
@@ -23,6 +47,9 @@
   id: CFWake
   category: CFRest
   clickEvent: !type:CFWakeAlertEvent
+  # Match ActionWake. Both checks require consciousness, which sleep blocks.
+  checkConsciousness: false
+  checkCanInteract: false
   icons:
   - sprite: Clothing/Head/Hats/pyjamasyndicatered.rsi
     state: icon

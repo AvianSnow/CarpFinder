@@ -16,6 +16,9 @@ public sealed partial class CFSeekSenseComponent : Component
     public int SeekBonus;
 
     [DataField, AutoNetworkedField]
+    public bool Hearing;
+
+    [DataField, AutoNetworkedField]
     public int RangeFeet = 30;
 
     /// <summary>The flat check DC to target a hidden creature in range. 0 keeps the usual 11.</summary>

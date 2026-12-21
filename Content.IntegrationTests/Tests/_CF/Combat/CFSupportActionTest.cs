@@ -1,3 +1,6 @@
+using System.Linq;
+using Content.Shared.Actions;
+using Robust.Shared.Prototypes;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Actions;
@@ -6,7 +9,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Medicine;
-using Content.Shared.CF.Preferences;
+using Content.Shared.CF.Effects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -178,6 +181,45 @@ public sealed class CFSupportActionTest : GameTest
     }
 
     [Test]
+    public async Task MonsterHuntersShareOneAttackAndOneDefensePerPartyMember()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var ranger = Hero(high: CFAbility.Wisdom);
+            var ally = Hero(1);
+            var distant = Hero(7);
+            var prey = Foe(2);
+            var other = Foe(3);
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            foreach (var id in new[] { "CFMonsterHunter", "CFMonsterWarden", "CFMasterMonsterHunter" })
+                features.Apply(ranger, Server.ProtoMan.Index<CFFeatPrototype>(id).Grants, id);
+
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            SEntMan.System<CFActivitySystem>().Mark(ranger, prey, prey: true);
+            Assert.That(Conditions.CanRecall(ranger, prey), Is.False);
+            Assert.That(bonuses.TakeKnowledgeBonus(ranger, other), Is.Zero);
+            Assert.That(bonuses.TakeKnowledgeBonus(ranger, prey, "Athletics"), Is.Zero);
+            Assert.That(bonuses.TakeKnowledgeBonus(ranger, prey), Is.EqualTo(1));
+            Assert.That(bonuses.TakeKnowledgeBonus(ally, prey), Is.EqualTo(1));
+            Assert.That(bonuses.TakeKnowledgeBonus(distant, prey), Is.Zero);
+            Assert.That(bonuses.TakeKnowledgeBonus(other, prey), Is.Zero);
+            Assert.That(bonuses.TakeArmorWard(ranger, other, 0), Is.Zero);
+            Assert.That(bonuses.TakeArmorWard(ranger, prey, 1, consume: false), Is.EqualTo(1));
+            Assert.That(bonuses.TakeArmorWard(ranger, prey, 0), Is.EqualTo(2));
+            Assert.That(bonuses.TakeSaveWard(ranger, prey), Is.Zero);
+            Conditions.RollDefense(ally, CFDefenseType.Reflex, 10, out _, source: other);
+            Assert.That(bonuses.TakeArmorWard(ally, prey, 0, consume: false), Is.EqualTo(2));
+            Conditions.RollDefense(ally, CFDefenseType.Reflex, 10, out _, source: prey);
+            Assert.That(bonuses.TakeArmorWard(ally, prey, 0), Is.Zero);
+
+            bonuses.ShareHunt(ranger, prey, true);
+            Assert.That(bonuses.TakeKnowledgeBonus(ally, prey), Is.Zero);
+            Assert.That(bonuses.TakeArmorWard(ally, prey, 0), Is.Zero);
+        });
+    }
+
+    [Test]
     public async Task RecallKnowledgeGetsOneTry()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
@@ -227,6 +269,203 @@ public sealed class CFSupportActionTest : GameTest
             Assert.That(stealth.Detection(hero, foe), Is.EqualTo(CFDetection.Hidden));
             Assert.That(stealth.Detection(hero, sharp), Is.EqualTo(CFDetection.Observed));
             Assert.That(Stamina(hero), Is.EqualTo(2f));
+        });
+    }
+
+    [TestCase(CFDegree.Failure, true, 0)]
+    [TestCase(CFDegree.Success, true, 6)]
+    [TestCase(CFDegree.CriticalSuccess, false, 6)]
+    [TestCase(CFDegree.CriticalSuccess, true, 12)]
+    public void DiversionDurationDependsOnEachResult(CFDegree degree, bool lengthy, int seconds)
+    {
+        Assert.That(CFStealthSystem.DiversionDuration(degree, lengthy).TotalSeconds, Is.EqualTo(seconds));
+    }
+
+    [Test]
+    public async Task WhistlesOnlyFoolHearingObserversAndTheTimersExpireIndependently()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid hero = default, first = default, second = default;
+        await Server.WaitAssertion(() =>
+        {
+            var stealth = SEntMan.System<CFStealthSystem>();
+            hero = Hero(high: CFAbility.Charisma);
+            first = Foe(2);
+            second = Foe(3);
+            var deaf = Foe(4);
+            Conditions.ApplyCondition(deaf, CFConditionKind.Deafened, 1, 60f, hero, 15);
+            Assert.That(stealth.WhistleBonus(hero), Is.Zero);
+            SEntMan.EnsureComponent<CFExperienceComponent>(hero).Build = new CFCharacterBuildData { Heritage = "WitchKholo" };
+            Assert.That(stealth.WhistleBonus(hero), Is.EqualTo(1));
+            Assert.That(stealth.TryDiversion(hero, whistle: true));
+            var state = SEntMan.GetComponent<CFStealthComponent>(hero);
+            Assert.That(state.DivertedUntil.ContainsKey(deaf), Is.False);
+            Assert.That(stealth.Detection(hero, deaf), Is.EqualTo(CFDetection.Observed));
+            Assert.That(stealth.Detection(hero, first), Is.EqualTo(CFDetection.Hidden));
+            state.FooledUntil[first] = System.TimeSpan.Zero;
+        });
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            var stealth = SEntMan.System<CFStealthSystem>();
+            Assert.That(stealth.Detection(hero, first), Is.EqualTo(CFDetection.Observed));
+            Assert.That(stealth.Detection(hero, second), Is.EqualTo(CFDetection.Hidden));
+            stealth.Reveal(hero);
+            Assert.That(SEntMan.GetComponent<CFStealthComponent>(hero).FooledUntil, Is.Empty);
+        });
+    }
+
+    [TestCase(CFDegree.Success, false, false, false, true)]
+    [TestCase(CFDegree.Success, true, false, false, false)]
+    [TestCase(CFDegree.Success, true, false, true, true)]
+    [TestCase(CFDegree.CriticalSuccess, true, true, false, false)]
+    [TestCase(CFDegree.CriticalSuccess, true, true, true, true)]
+    [TestCase(CFDegree.Failure, false, false, true, false)]
+    public void FascinationNeedsMoreInCombat(CFDegree roll, bool fighting, bool higher, bool focused, bool works)
+    {
+        Assert.That(CFFascinatingPerformanceSystem.Fascinates(roll, fighting, higher, focused), Is.EqualTo(works));
+    }
+
+    [Test]
+    public async Task FascinatingPerformanceCanReachAGroupButCannotRepeatAgainstTheSameObserver()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(high: CFAbility.Charisma);
+            var first = Foe(2);
+            var second = Foe(3);
+            var blind = Foe(4);
+            SEntMan.EnsureComponent<CFSensesComponent>(first).Darkvision = true;
+            SEntMan.EnsureComponent<CFSensesComponent>(second).Darkvision = true;
+            Conditions.ApplyCondition(blind, CFConditionKind.Blinded, 1, 60f, hero, 15);
+            var performance = SEntMan.System<CFFascinatingPerformanceSystem>();
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            var style = Server.ProtoMan.Index(new ProtoId<CFClassChoicePrototype>("StyleBattledancer"));
+            features.Apply(hero, style.Grants, "choice:StyleBattledancer");
+            Assert.That(performance.AudienceLimit(hero), Is.EqualTo(1));
+            Combat(hero).ProficiencyRanks["Performance"] = CFProficiencyRank.Expert;
+            Assert.That(performance.AudienceLimit(hero), Is.EqualTo(4));
+            performance.ToggleGroup(hero);
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            options.PanacheStyle = true;
+            Assert.That(options.Battledancer);
+            var focus = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFFocusedFascination"));
+            features.ApplyFeat(hero, focus);
+            Assert.That(options.FocusedFascination);
+
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(hero).Single(a => SEntMan.HasComponent<CFFascinatingPerformanceComponent>(a.Owner));
+            actions.PerformAction(hero, action, new CFActivityTargetEvent { Target = first });
+            Assert.That(Conditions.Has(first, CFConditionKind.Fascinated));
+            Assert.That(Conditions.Has(second, CFConditionKind.Fascinated));
+            Assert.That(performance.Immune(hero, first));
+            Assert.That(performance.Immune(hero, second));
+            Assert.That(performance.Immune(hero, blind), Is.False);
+            Assert.That(options.Panache);
+            Conditions.EndCondition(first, CFConditionKind.Fascinated);
+            var repeat = new CFActivityTargetEvent { Performer = hero, Target = first };
+            SEntMan.EventBus.RaiseLocalEvent(action.Owner, repeat);
+            Assert.That(repeat.Handled, Is.False);
+            Assert.That(Conditions.Has(first, CFConditionKind.Fascinated), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task EnjoyTheShowDistractsAFoeAndRewardsPanache()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default, target = default, ally = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Hero(high: CFAbility.Charisma);
+            target = Foe(1);
+            ally = Hero(2);
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(user);
+            options.PanacheStyle = true;
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFEnjoytheShow"));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(user).Single(a => SEntMan.HasComponent<CFEnjoyShowComponent>(a.Owner));
+            actions.PerformAction(user, action, new CFActivityTargetEvent { Target = target });
+            Assert.That(options.Panache);
+            Assert.That(Conditions.CircumstanceAttackPenalty(target, user), Is.Zero);
+            Assert.That(Conditions.CircumstanceAttackPenalty(target, ally), Is.LessThan(0));
+            Conditions.ApplyShow(user, target, CFDegree.CriticalSuccess);
+            Assert.That(Conditions.CircumstanceAttackPenalty(target, ally), Is.EqualTo(-2));
+            Conditions.ApplyShow(ally, target, CFDegree.CriticalFailure);
+            Assert.That(Conditions.NoteAttackRoll(target, ally, melee: true), Is.EqualTo(1));
+            Assert.That(Conditions.NoteAttackRoll(target, user, melee: false), Is.Zero);
+        });
+        await RunSeconds(7);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Conditions.CircumstanceAttackPenalty(target, ally), Is.Zero);
+            Assert.That(Conditions.NoteAttackRoll(target, ally, melee: true), Is.Zero);
+        });
+    }
+
+    [TestCase("CFBonMot", CFAbility.Charisma)]
+    [TestCase("CFDirtyTrick", CFAbility.Dexterity)]
+    public async Task SkillFeatsWorkWithoutASwashbucklerStyle(string id, CFAbility ability)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(high: ability);
+            var target = Foe(1);
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(user);
+            options.PanacheStyle = true;
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>(id));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(user).Single(a =>
+                SEntMan.GetComponent<MetaDataComponent>(a.Owner).EntityPrototype?.ID == id.Replace("CF", "CFAct"));
+            actions.PerformAction(user, action, new CFActivityTargetEvent { Target = target });
+            Assert.That(options.Panache, Is.False);
+            if (id == "CFBonMot")
+            {
+                Assert.That(Conditions.CanRetort(target));
+                Assert.That(Conditions.TryRetort(target));
+                Assert.That(Conditions.CanRetort(target), Is.False);
+            }
+            else
+            {
+                Assert.That(Conditions.Clumsy(target), Is.EqualTo(1));
+                Conditions.ApplyCondition(target, CFConditionKind.Clumsy, 2, 60f, user, 15);
+                Assert.That(Conditions.TryFixTrick(target));
+                Assert.That(Conditions.Clumsy(target), Is.EqualTo(2));
+            }
+        });
+    }
+
+    [Test]
+    public async Task QuipsAndTricksCanBackfireAndAwardPanacheForTheMatchingStyle()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero();
+            var target = Foe(1);
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            var style = SEntMan.GetComponent<CFCombatOptionsComponent>(user);
+            style.PanacheStyle = true;
+            style.WitPanache = true;
+            Conditions.BonMot(user, target, CFDegree.CriticalFailure);
+            Assert.That(bonuses.Total(user, CFBonusStat.Will), Is.EqualTo(-2));
+            Assert.That(Conditions.CanRetort(user), Is.False);
+            Conditions.BonMot(user, target, CFDegree.Success);
+            Assert.That(bonuses.Total(user, CFBonusStat.Will), Is.Zero);
+            Assert.That(style.Panache);
+            style.Panache = false;
+            var rascal = Server.ProtoMan.Index(new ProtoId<CFClassChoicePrototype>("StyleRascal"));
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(user, rascal.Grants, "choice:StyleRascal");
+            Assert.That(style.RascalPanache);
+            Conditions.DirtyTrick(user, target, CFDegree.CriticalSuccess);
+            Assert.That(style.Panache);
+            Assert.That(SEntMan.GetComponent<CFConditionComponent>(target).TrickUntil, Is.EqualTo(System.TimeSpan.MaxValue));
+            Conditions.DirtyTrick(user, target, CFDegree.CriticalFailure);
+            Assert.That(Conditions.IsProne(user));
         });
     }
 

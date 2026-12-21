@@ -24,16 +24,32 @@
   skills:
     - name: Stealth
       ability: Dexterity
+  supportBenefit:
+    aid: Dander
   support: "Until your next turn, a creature in its reach that you damage is sickened 1 until it Interacts to brush the dander off."
   advanced: "Slobbering Bite"
 
 - type: entity
-  parent: [ MobCorgi, CFCompanionBase ]
+  parent: [ MobCorgi, CFMountBase ]
   id: CFCompanionGoblinDog
   name: goblin dog companion
   description: "A young goblin dog companion. It is built to be ridden. When it matures, it can stay Medium."
   suffix: Companion
   components:
+  - type: Sprite # Nuclear 14's dog in plated barding, in place of the stock corgi.
+    drawdepth: Mobs
+    sprite: _CF/Mobs/Creatures/Animal/dog_mbos.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: dog
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: dog
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
   - type: Inventory # The stock body brings its own template. See InventoryTemplates/pet.yml.
     templateId: CFPet
   - type: NpcFactionMember

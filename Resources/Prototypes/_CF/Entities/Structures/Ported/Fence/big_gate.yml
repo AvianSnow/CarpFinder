@@ -48,9 +48,9 @@
   suffix: Wooden
   components:
   - type: Sprite
-    sprite: _CF/Structures/Fence/wooden_big.rsi
+    sprite: _CF/Structures/Fences/wooden_big.rsi
   - type: Icon
-    sprite: _CF/Structures/Fence/wooden_big.rsi
+    sprite: _CF/Structures/Fences/wooden_big.rsi
   - type: Damageable
     damageModifierSet: Wood
   - type: Injurable
@@ -81,9 +81,9 @@
   suffix: Wooden Birch
   components:
   - type: Sprite
-    sprite: _CF/Structures/Fence/wooden_birch_big.rsi
+    sprite: _CF/Structures/Fences/wooden_birch_big.rsi
   - type: Icon
-    sprite: _CF/Structures/Fence/wooden_birch_big.rsi
+    sprite: _CF/Structures/Fences/wooden_birch_big.rsi
   - type: Construction
     graph: CFFenceGateBigWoodenBirch
     node: CFFenceGateBigWoodenBirch
@@ -95,9 +95,9 @@
   suffix: Iron
   components:
   - type: Sprite
-    sprite: _CF/Structures/Fence/iron_big.rsi
+    sprite: _CF/Structures/Fences/iron_big.rsi
   - type: Icon
-    sprite: _CF/Structures/Fence/iron_big.rsi
+    sprite: _CF/Structures/Fences/iron_big.rsi
   - type: Damageable
     damageModifierSet: StructuralMetallic
   - type: Injurable

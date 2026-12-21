@@ -340,6 +340,9 @@
   name: cf-class-choice-modconstructamphibiousconstruction
   description: cf-class-choice-modconstructamphibiousconstruction-desc
   requiresChoice: [ InnovationConstruct ]
+  grants:
+    - !type:CFGrantConstructModification
+      swimFeet: 25
 
 - type: cfClassChoice
   id: ModConstructIncreasedSize
@@ -348,6 +351,9 @@
   name: cf-class-choice-modconstructincreasedsize
   description: cf-class-choice-modconstructincreasedsize-desc
   requiresChoice: [ InnovationConstruct ]
+  grants:
+    - !type:CFGrantConstructModification
+      increasedSize: true
 
 - type: cfClassChoice
   id: ModConstructManualDexterity

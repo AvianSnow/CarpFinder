@@ -1,0 +1,7 @@
+- type: entity
+  parent: CFWallStone
+  id: CFZGridConnector
+  name: z-level connector pillar
+  description: Links this grid to the grid at the same place on the level above.
+  components:
+  - type: CFZGridConnector

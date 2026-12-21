@@ -69,4 +69,57 @@ public sealed class CFPlanetRulesTest
             Assert.That(CFPlanetRules.RegionSeed(1235, new Vector2i(3, -2)), Is.Not.EqualTo(seed), "Another round differs.");
         });
     }
+
+    [Test]
+    public void VoyageBoundsCoversLandingAndSiteWithAMargin()
+    {
+        var bounds = CFPlanetRules.VoyageBounds(
+            new Box2i(-15, -15, 15, 15),
+            new[] { new Box2i(40, 40, 100, 100) },
+            32);
+        Assert.That(bounds, Is.EqualTo(new Box2i(-47, -47, 132, 132)));
+    }
+
+    [Test]
+    public void TheEdgeBandIsEveryRimTileOnce()
+    {
+        var bounds = new Box2i(0, 0, 20, 10);
+        var strips = CFPlanetRules.EdgeBand(bounds, 3);
+
+        var covered = new Dictionary<Vector2i, int>();
+        foreach (var strip in strips)
+        {
+            Assert.That(strip.Left >= bounds.Left && strip.Right <= bounds.Right
+                && strip.Bottom >= bounds.Bottom && strip.Top <= bounds.Top, Is.True, $"Strip {strip} lies outside the bounds.");
+            for (var x = strip.Left; x < strip.Right; x++)
+            {
+                for (var y = strip.Bottom; y < strip.Top; y++)
+                {
+                    var tile = new Vector2i(x, y);
+                    covered[tile] = covered.GetValueOrDefault(tile) + 1;
+                }
+            }
+        }
+
+        for (var x = bounds.Left; x < bounds.Right; x++)
+        {
+            for (var y = bounds.Bottom; y < bounds.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                var onRim = x < 3 || x >= 17 || y < 3 || y >= 7;
+                Assert.That(covered.GetValueOrDefault(tile), Is.EqualTo(onRim ? 1 : 0), $"Tile {tile}.");
+            }
+        }
+    }
+
+    [Test]
+    public void MeetsIsHalfOpen()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(CFPlanetRules.Meets(new Box2i(0, 0, 2, 2), new Box2i(2, 0, 4, 2)), Is.False, "Touching edges share no tile.");
+            Assert.That(CFPlanetRules.Meets(new Box2i(0, 0, 2, 2), new Box2i(1, 1, 4, 4)), Is.True, "Overlapping boxes meet.");
+            Assert.That(CFPlanetRules.Meets(new Box2i(0, 0, 2, 2), new Box2i(0, 2, 2, 4)), Is.False, "Stacked boxes share no tile.");
+        });
+    }
 }

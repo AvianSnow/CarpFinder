@@ -1,0 +1,11 @@
+- type: cfSpell
+  id: CleanseAffliction
+  name: Cleanse Affliction
+  rank: 2
+  traditions: [Divine, Occult, Primal]
+  traits: [Concentrate, Healing, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 willing creature
+  summary: Lower one affliction by one stage, once per case and never below stage one. Rank 3 also attempts to cure disease or poison. Rank 4 can cure curses too.

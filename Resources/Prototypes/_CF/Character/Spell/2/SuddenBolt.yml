@@ -1,0 +1,17 @@
+- type: cfSpell
+  id: SuddenBolt
+  name: Sudden Bolt
+  rank: 2
+  traditions: [Arcane, Primal]
+  traits: [Concentrate, Electricity, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 60 feet
+  targets: 1 creature
+  defense: Reflex
+  summary: A bolt of lightning deals 4d12 electricity damage.
+  criticalSuccess: No damage.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage.
+  heightened: Damage increases by 1d12 for each rank above 2nd.

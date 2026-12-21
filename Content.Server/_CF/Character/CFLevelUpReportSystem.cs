@@ -7,7 +7,6 @@ using Content.Server.GameTicking;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Languages;
-using Content.Shared.CF.Preferences;
 using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
@@ -72,7 +71,7 @@ public sealed partial class CFLevelUpReportSystem : EntitySystem
             var report = Build(mob, level, unfilled, before, sent, after, ancestryId, modifiers);
             var folder = ReportFolder();
             Directory.CreateDirectory(folder);
-            var file = Path.Combine(folder, $"{DateTime.UtcNow:yyyy-MM-dd_HH-mm-ss}_{SafeFileName(name)}_level{level}.json");
+            var file = Path.Combine(folder, $"{DateTime.UtcNow:yyyy-MM-dd_HH-mm-ss}_{Guid.NewGuid():N}_{SafeFileName(name)}_level{level}.json");
             File.WriteAllText(file, report.ToJsonString(JsonOptions));
             Log.Warning($"{ToPrettyString(mob)} took level {level} with {unfilled.Count} picks open: {string.Join("; ", unfilled)}. Report: {file}");
             return file;
@@ -118,7 +117,7 @@ public sealed partial class CFLevelUpReportSystem : EntitySystem
         {
             slots[slot.ToString()] = slot switch
             {
-                CFLevelSlot.Boosts => Strings(after.AbilityBoostsLevel5.Select(ability => ability.ToString())),
+                CFLevelSlot.Boosts => Strings(after.BoostsAt(level).Select(ability => ability.ToString())),
                 CFLevelSlot.SkillIncrease or CFLevelSlot.BonusSkillIncrease => new JsonObject
                 {
                     ["picked"] = CFLevelUp.Pick(after, slot, level),
@@ -136,7 +135,7 @@ public sealed partial class CFLevelUpReportSystem : EntitySystem
         {
             slots[CFLevelSlot.Language.ToString()] = new JsonObject
             {
-                ["picked"] = CFLevelUp.LevelFiveLanguage(_prototypes, after, ancestryId, modifiers),
+                ["picked"] = CFLevelUp.BoostLanguage(_prototypes, after, ancestryId, modifiers),
                 ["options"] = Strings(CFLevelUp.LanguageOptions(_prototypes, after, ancestryId, modifiers, known).Select(language => language.ID)),
             };
         }

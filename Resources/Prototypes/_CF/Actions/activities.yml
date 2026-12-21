@@ -50,6 +50,26 @@
 
 - type: entity
   parent: CFActivityInstant
+  id: CFActToggleGlow
+  name: Toggle Glow
+  description: Suppress your natural light or bring it back. Costs one action.
+  components:
+  - type: CFActivity
+    kind: ToggleGlow
+  - type: CFTrait
+    traits: [ Concentrate ]
+
+- type: entity
+  parent: CFActToggleGlow
+  id: CFActChangeGlow
+  name: Change Glow
+  description: Cycle your natural light between gold, teal, violet and rose. Costs one action.
+  components:
+  - type: CFActivity
+    kind: ChangeGlow
+
+- type: entity
+  parent: CFActivityInstant
   id: CFActConstructTrap
   name: Construct Trap
   description: Build a rudimentary trap on the square you are facing. It springs on any enemy that comes adjacent to it.
@@ -129,6 +149,73 @@
     group: Action
     actions: 1
     tab: Common
+
+- type: entity
+  parent: CFActLeap
+  id: CFActLeshyGlide
+  name: Leshy Glide
+  description: Step over an opening or use while falling to drift forward up to 25 feet and descend 5 feet per round. Use again to continue.
+  components:
+  - type: CFActivity
+    kind: LeshyGlide
+
+- type: entity
+  parent: CFActLeap
+  id: CFActTripkeeGlide
+  name: Tripkee Glide
+  description: Glide forward up to 25 feet and descend 5 feet per round, or 10 feet with a hand occupied. Use again to continue.
+  components:
+  - type: CFActivity
+    kind: TripkeeGlide
+
+- type: entity
+  parent: CFActLeap
+  id: CFActShrinkDown
+  name: Shrink Down
+  description: Shrink your manifested eidolon to Small. Use again to restore its size.
+  components:
+  - type: CFActivity
+    kind: ShrinkDown
+
+- type: entity
+  parent: CFActLeap
+  id: CFActGliderForm
+  name: Glider Form
+  description: Direct your manifested eidolon to glide in the direction you face. Use again each round to continue.
+  components:
+  - type: CFActivity
+    kind: GliderForm
+
+- type: entity
+  parent: CFActLeap
+  id: CFActTrueFlight
+  name: True Flight
+  description: Fly across holes, chasms and open sky at land Speed for 1 minute. Recharge in 10 minutes.
+  components:
+  - type: Action
+    useDelay: 600
+  - type: CFActivity
+    kind: TrueFlight
+
+- type: entity
+  parent: CFActLeap
+  id: CFActFlightBurst
+  name: Fly
+  description: Fly straight ahead once per round. Finish over solid ground or risk falling.
+  components:
+  - type: Action
+    useDelay: 6
+  - type: CFActivity
+    kind: FlightBurst
+
+- type: entity
+  parent: CFActLeap
+  id: CFActSwanDive
+  name: Swan Dive
+  description: Leap into water. Landing in open water prevents fall damage and lets you swim up to your Speed.
+  components:
+  - type: CFActivity
+    kind: SwanDive
 
 - type: entity
   parent: CFActivityInstant

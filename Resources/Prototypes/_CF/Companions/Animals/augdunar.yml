@@ -27,11 +27,13 @@
   skills:
     - name: Athletics
       ability: Strength
+  supportBenefit:
+    aid: Draw
   support: "You Interact to draw an item the augdunar is carrying."
   advanced: "Weighted Kick"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionAugdunar
   name: augdunar companion
   description: "A young augdunar companion. It is built to be ridden."

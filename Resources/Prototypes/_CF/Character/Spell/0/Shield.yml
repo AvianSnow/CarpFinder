@@ -1,0 +1,10 @@
+- type: cfSpell
+  id: Shield
+  name: Shield
+  rank: 0
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Cantrip, Concentrate, Manipulate]
+  actionCost: One
+  components: Somatic
+  duration: Until the start of your next turn
+  summary: You gain a +1 circumstance bonus to AC. You can use the shield to block one hit, then the spell ends.

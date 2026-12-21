@@ -1,0 +1,58 @@
+# Ported from CP14 by the CF converter.
+
+- type: entity
+  id: CFFoodMeatHydra
+  parent: CFFoodMeatBase
+  name: raw hydra meat
+  description: Not as much meat as I would have liked.
+  components:
+  - type: CFItemPrice
+    copper: 5
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    state: dino_meat2
+  - type: Item
+    size: Tiny
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 10
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2.15
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 3
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodMeatHydraCooked
+  - type: Tag
+    tags:
+    - CFMeat
+
+- type: entity
+  id: CFFoodMeatHydraCooked
+  parent: CFFoodMeatHydra
+  name: cooked hydra meat
+  components:
+  - type: CFItemPrice
+    copper: 180
+  - type: Sprite
+    state: dino_meat2_cooked
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 10
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 5.5
+      - ReagentId: Protein
+        Quantity: 3
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1
+  - type: Tag
+    tags:
+    - CFMeat

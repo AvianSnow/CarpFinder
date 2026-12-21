@@ -1,0 +1,12 @@
+- type: cfSpell
+  id: Restoration
+  name: Restoration
+  rank: 2
+  traditions: [Divine, Occult, Primal]
+  traits: [Concentrate, Healing, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 creature
+  summary: You reduce one clumsy, enfeebled, or stupefied condition by 2, or end one drained condition of a low value.
+  heightened: Higher ranks can remove stronger or additional conditions.

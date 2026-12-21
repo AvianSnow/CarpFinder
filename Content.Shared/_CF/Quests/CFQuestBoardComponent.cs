@@ -86,6 +86,10 @@ public sealed partial class CFQuestEntry
     /// </summary>
     [DataField]
     public EntityUid? PlacedOn;
+
+    /// <summary>Every line is done: the quest waits for its contract, signed, to be handed in at the board.</summary>
+    [DataField]
+    public bool Ready;
 }
 
 [Serializable, NetSerializable]
@@ -103,8 +107,12 @@ public sealed class CFQuestRow(
     string? takerName,
     int[] delivered,
     int[] slain,
-    int[] done)
+    int[] done,
+    bool ready = false)
 {
+    /// <summary>Every line is done, and the quest waits for its signed contract.</summary>
+    public readonly bool Ready = ready;
+
     public readonly int Id = id;
     public readonly ProtoId<CFQuestPrototype> Quest = quest;
     public readonly NetEntity? Taker = taker;

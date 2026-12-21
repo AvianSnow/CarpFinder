@@ -10,3 +10,6 @@
     - "Lizardfolk"
   prerequisites:
     - "You have a swim Speed"
+  grants:
+    - !type:CFGrantSwim
+      marshRunner: true

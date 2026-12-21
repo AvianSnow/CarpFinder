@@ -1,0 +1,17 @@
+- type: cfSpell
+  id: Confusion
+  name: Confusion
+  rank: 4
+  traditions: [Arcane, Occult]
+  traits: [Concentrate, Emotion, Manipulate, Mental]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Will
+  duration: 1 minute
+  summary: Cloud a creature's judgment so it mistakes friend for foe. You can dismiss this spell.
+  criticalSuccess: No effect.
+  success: The target loses an action to incoherent speech.
+  failure: Confused for up to a minute. A new Will save each round can end the spell.
+  criticalFailure: Confused for a minute without further Will saves.

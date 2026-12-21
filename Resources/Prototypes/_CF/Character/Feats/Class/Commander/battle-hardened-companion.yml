@@ -1,0 +1,13 @@
+# Battlecry!, Commander 10.
+- type: cfFeat
+  id: CFBattleHardenedCompanion
+  name: cf-feat-battle-hardened-companion
+  description: cf-feat-battle-hardened-companion-desc
+  class: Commander
+  level: 10
+  traits: [ Commander ]
+  requiresFeats:
+    - CFBattleTestedCompanion
+  choices:
+    - kind: Named
+      options: [ CompanionNimble, CompanionSavage ]

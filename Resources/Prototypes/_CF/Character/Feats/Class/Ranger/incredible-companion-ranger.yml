@@ -1,0 +1,13 @@
+# Player Core, Ranger 10.
+- type: cfFeat
+  id: CFIncredibleCompanionRanger
+  name: cf-feat-incredible-companion-ranger
+  description: cf-feat-incredible-companion-ranger-desc
+  class: Ranger
+  level: 10
+  traits: [ Ranger ]
+  requiresFeats:
+    - CFMatureAnimalCompanionRanger
+  choices:
+    - kind: Named
+      options: [ CompanionNimble, CompanionSavage ]

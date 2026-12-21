@@ -5,7 +5,7 @@ namespace Content.Client.CF.Lobby.UI.PremadeHeroes;
 
 /// <summary>
 /// One hero in the premade list: its text on top, wrapped to the row's width, and its button underneath. It lays itself
-/// out as <see cref="Content.Client.CF.Adventure.CFAdventureRow"/> does, for the same reason: in a BoxContainer the long
+/// out as <see cref="Content.Client.CF.Airship.CFAdventureRow"/> does, for the same reason: in a BoxContainer the long
 /// text asked for more width than the window had and pushed the button out of it. Here the text is measured against the
 /// width the row really has, the button keeps its own size, and anything past the edge is clipped.
 /// </summary>

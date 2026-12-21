@@ -233,6 +233,12 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
                     Drop(ent, turn);
                 break;
 
+            case CFGOAPTurnPart.TakeCover:
+                // The obstacle may have moved or been destroyed since the plan was made.
+                _maneuvers.TryUse(ent, CFBasicAction.TakeCover);
+                Next(ent, turn);
+                break;
+
             case CFGOAPTurnPart.RaiseShield:
                 if (_shields.TryGetUsableShield(ent, out var shield) && !shield.Comp.Raised)
                     _interaction.UseInHandInteraction(ent, shield);

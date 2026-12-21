@@ -1,0 +1,17 @@
+- type: cfSpell
+  id: Command
+  name: Command
+  rank: 1
+  traditions: [Arcane, Divine, Occult]
+  traits: [Auditory, Concentrate, Linguistic, Mental]
+  actionCost: One
+  components: Verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Will
+  duration: Until the end of the target's next turn
+  summary: You give a one-word order such as approach, drop, or flee. On a failure the target uses its next actions to obey.
+  criticalSuccess: The creature is unaffected.
+  success: The creature is unaffected.
+  failure: The creature must spend its first action obeying.
+  criticalFailure: The creature must spend its turn obeying.

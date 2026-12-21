@@ -1,3 +1,4 @@
+using Content.Shared.CF.Airship;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
@@ -72,9 +73,18 @@ public sealed class CFQuestChargeTest : GameTest
       seconds: 2
       waves:
       - at: 0
-        mobs: [ CFMobGiantRat ]
+        mobs: [ CFQuestChargeTestRaider ]
       - at: 1
-        mobs: [ CFMobGiantRat ]
+        mobs: [ CFQuestChargeTestRaider ]
+
+# A raider of fixed level for the ward's waves, as real monsters are rebalanced. Waves are fitted to the quest's threat
+# for the party: a moderate fight for one character at level 1 is 20 XP, and two of these at level -3 (10 XP each) fit.
+- type: entity
+  parent: CFMobGiantRat
+  id: CFQuestChargeTestRaider
+  components:
+  - type: CFCombatant
+    level: -3
 ";
 
     private CFDevMap _map = default!;
@@ -127,7 +137,7 @@ public sealed class CFQuestChargeTest : GameTest
         var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent>();
         while (query.MoveNext(out var uid, out var meta))
         {
-            if (meta.EntityPrototype?.ID == "CFMobGiantRat")
+            if (meta.EntityPrototype?.ID is "CFMobGiantRat" or "CFQuestChargeTestRaider")
                 list.Add(uid);
         }
 
@@ -191,8 +201,9 @@ public sealed class CFQuestChargeTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "Brought aboard, the quest is done.");
-            Assert.That(SEntMan.System<CFCoinSystem>().Total(taker), Is.EqualTo(100), "The rescuer is paid.");
+            Assert.That(entry.Ready, "Brought aboard, the quest is done.");
+            Assert.That(CFQuestContracts.SignAndHandIn(SEntMan, board, taker, entry), "Its contract, signed, is handed in.");
+            Assert.That(SEntMan.System<CFCoinSystem>().Total(taker), Is.EqualTo(100), "The rescuer hands in the contract and is paid.");
             Assert.That(SEntMan.Deleted(person), "They go below decks.");
         });
     }
@@ -272,8 +283,9 @@ public sealed class CFQuestChargeTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(board.Comp.Quests, Does.Not.Contain(entry), "Held for its time, the quest is done.");
-            Assert.That(SEntMan.System<CFCoinSystem>().Total(taker), Is.EqualTo(100), "The one who woke it is paid.");
+            Assert.That(entry.Ready, "Held for its time, the quest is done.");
+            Assert.That(CFQuestContracts.SignAndHandIn(SEntMan, board, taker, entry), "Its contract, signed, is handed in.");
+            Assert.That(SEntMan.System<CFCoinSystem>().Total(taker), Is.EqualTo(100), "The one who hands it in is paid.");
             foreach (var raider in Rats().Where(r => !before.Contains(r)))
             {
                 Assert.That(SEntMan.HasComponent<CFGOAPSiegeComponent>(raider), Is.False,

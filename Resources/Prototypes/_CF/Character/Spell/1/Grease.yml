@@ -1,0 +1,17 @@
+- type: cfSpell
+  id: Grease
+  name: Grease
+  rank: 1
+  traditions: [Arcane, Primal]
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  area: 4 contiguous squares
+  defense: Reflex
+  duration: 1 minute
+  summary: The squares are slick. A creature that fails its save while moving through them falls prone.
+  criticalSuccess: The creature is unaffected.
+  success: The creature is unaffected.
+  failure: The creature falls prone.
+  criticalFailure: The creature falls prone and takes a small amount of bludgeoning damage.

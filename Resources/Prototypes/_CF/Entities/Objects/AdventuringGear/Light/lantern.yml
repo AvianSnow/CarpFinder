@@ -1,0 +1,32 @@
+# PF2e light sources, replacing CP14's crystal lamps. Art stays under _CP14.
+
+- type: entity
+  parent: BaseItem
+  id: CFHoodedLantern
+  name: hooded lantern
+  description: A lantern with shutters. Open or close them to control the light.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Item
+    size: Normal
+    sprite: _CP14/Objects/Tools/crystal_lamp.rsi
+  - type: Sprite
+    sprite: _CP14/Objects/Tools/crystal_lamp.rsi
+    state: icon
+  - type: Clothing
+    sprite: _CP14/Objects/Tools/crystal_lamp.rsi
+    quickEquip: false
+    slots:
+    - belt
+  - type: UnpoweredFlashlight
+  - type: PointLight
+    enabled: false
+    radius: 12 # bright 30 feet, dim 30 more
+    energy: 1.5
+    color: "#ffe2a8"
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItemPrice
+    copper: 70 # 7 sp

@@ -39,7 +39,13 @@ public sealed partial class CFStealthVisualsSystem : EntitySystem
 
     private float Alpha(EntityUid uid, CFStealthComponent stealth, EntityUid? viewer)
     {
-        if (!stealth.Active || viewer == null)
+        if (viewer == null)
+            return 1f;
+
+        if (stealth.LanternLit)
+            return uid == viewer ? SelfAlpha : 0.55f;
+
+        if (!stealth.Active)
             return 1f;
 
         if (uid == viewer)

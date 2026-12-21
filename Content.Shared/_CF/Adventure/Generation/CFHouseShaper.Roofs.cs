@@ -191,16 +191,24 @@ public static partial class CFHouseShaper
             if (id is not { } ramp || !roof.Floor.Contains(tile) || random.NextDouble() < gen.RoofHoleChance)
                 continue;
 
-            // A corner stair's high point is its north-east at rotation 0, where the cliff's outer corner has its high
-            // ground north-west and its inner corner south-east, so the cliff's turns are shifted a quarter each way.
-            var turns = piece.Piece switch
-            {
-                CFCliffPiece.OuterCorner => (piece.Turns + 1) % 4,
-                CFCliffPiece.InnerCorner => (piece.Turns + 3) % 4,
-                _ => piece.Turns,
-            };
+            var turns = RampTurns(piece);
 
             roof.Place(tile, ramp, solid: true, new Angle(turns * Math.PI / 2));
         }
+    }
+
+    /// <summary>
+    /// The quarter turns a roof slope is set with for a rim piece. A corner stair's high point is its north-east at
+    /// rotation 0, where the cliff's outer corner has its high ground north-west and its inner corner south-east, so
+    /// the cliff's turns are shifted a quarter each way.
+    /// </summary>
+    public static int RampTurns(CFCliffPlacement piece)
+    {
+        return piece.Piece switch
+        {
+            CFCliffPiece.OuterCorner => (piece.Turns + 1) % 4,
+            CFCliffPiece.InnerCorner => (piece.Turns + 3) % 4,
+            _ => piece.Turns,
+        };
     }
 }

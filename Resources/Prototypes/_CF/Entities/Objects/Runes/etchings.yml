@@ -1,0 +1,73 @@
+# Runes as items. A crafting recipe with attachRune puts one on a weapon or armor on the bench.
+
+- type: entity
+  parent: BaseItem
+  id: CFRuneEtchEsvadir
+  name: etch Esvadir
+  description: "Etches this rune on what is on the bench. It lasts until invoked. A piercing or slashing weapon. 2 persistent bleed per die."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Effects/Magic/magic_trap.rsi
+    state: rune_energia
+  - type: CFItem
+    level: 1
+  - type: CFRuneItem
+    kind: Runesmith
+    rune: Esvadir
+
+- type: entity
+  parent: BaseItem
+  id: CFRuneEtchHoltrik
+  name: etch Holtrik
+  description: "Etches this rune on what is on the bench. It lasts until invoked. The bonus while the shield is raised: TBA."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Effects/Magic/magic_trap.rsi
+    state: rune_energia
+  - type: CFItem
+    level: 1
+  - type: CFRuneItem
+    kind: Runesmith
+    rune: Holtrik
+
+- type: entity
+  parent: BaseItem
+  id: CFRuneEtchMarssyl
+  name: etch Marssyl
+  description: "Etches this rune on what is on the bench. It lasts until invoked. A bludgeoning weapon. 1 bludgeoning splash per die."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Effects/Magic/magic_trap.rsi
+    state: rune_energia
+  - type: CFItem
+    level: 1
+  - type: CFRuneItem
+    kind: Runesmith
+    rune: Marssyl
+
+- type: entity
+  parent: BaseItem
+  id: CFRuneEtchOljinex
+  name: etch Oljinex
+  description: "Etches this rune on what is on the bench. It lasts until invoked. Hardness against ranged attacks: TBA."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Effects/Magic/magic_trap.rsi
+    state: rune_energia
+  - type: CFItem
+    level: 1
+  - type: CFRuneItem
+    kind: Runesmith
+    rune: Oljinex

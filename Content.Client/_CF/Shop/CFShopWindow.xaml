@@ -1,0 +1,9 @@
+<controls:CFShopWindow xmlns="https://spacestation14.io"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:Content.Client.CF.Shop"
+                       x:Class="Content.Client.CF.Shop.CFShopWindow"
+                       Title="{Loc 'cf-shop-title'}"
+                       SetSize="980 680"
+                       MinSize="760 520">
+    <controls:CFShopView Name="Shop" Access="Public"/>
+</controls:CFShopWindow>

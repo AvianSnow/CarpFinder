@@ -42,6 +42,7 @@
   - !type:CFTagRequired
     tags: 
     - CFMeat
+    - Meat
     - CFMeatSlice
 
 - type: cookingRecipe
@@ -91,6 +92,7 @@
   - !type:CFTagRequired
     tags: 
     - CFMeat
+    - Meat
 
 - type: cookingRecipe
   id: MonsterEgg
@@ -125,6 +127,7 @@
   - !type:CFTagRequired
     tags:
     - CFMeat
+    - Meat
 
 - type: cookingRecipe
   id: MashedPotatoSalad
@@ -182,6 +185,7 @@
   - !type:CFTagRequired
     tags: 
     - CFMeat
+    - Meat
 
 - type: cookingRecipe
   id: StuffedPotato
@@ -227,3 +231,21 @@
   - !type:CFTagRequired
     tags:
     - CFSalad
+
+# Ours: what a kobold tribe that grows tomatoes and wheat bakes in its pan.
+- type: cookingRecipe
+  id: Pizza
+  foodType: Meal
+  foodData:
+    name: cf-meal-recipe-pizza-name
+    desc: cf-meal-recipe-pizza-desc
+    visuals:
+    - sprite: _CF/Objects/Consumable/Food/pizza.rsi
+      state: margherita
+  requirements:
+  - !type:CFTagRequired
+    tags:
+    - CFDough
+  - !type:CFTagRequired
+    tags:
+    - CFTomato

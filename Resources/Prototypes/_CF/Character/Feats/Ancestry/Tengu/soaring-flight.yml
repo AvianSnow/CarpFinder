@@ -13,4 +13,8 @@
   requiresHeritage:
     - SkybornTengu
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantMovement
+      burstFeet: 20
+    - !type:CFGrantAction
+      action: CFActFlightBurst

@@ -1,0 +1,136 @@
+# CP14 workbench recipes. Materials and craft times are CP14's. Stack groups use the plain material.
+
+- type: craftingRecipe
+  id: Fork
+  tag: CFRecipeAnvil
+  category: Farming
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 1
+  result: CFFork
+  resultCount: 3
+
+- type: craftingRecipe
+  id: SeedWheat
+  tag: CFRecipeCooking
+  category: Farming
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFWheat
+    count: 1
+  result: CFSeedWheat
+  resultCount: 3
+
+- type: craftingRecipe
+  id: SeedTomato
+  tag: CFRecipeCooking
+  category: Farming
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFFoodTomatoes
+    count: 1
+  result: CFSeedTomato
+  resultCount: 3
+
+- type: craftingRecipe
+  id: SeedCabbage
+  tag: CFRecipeCooking
+  category: Farming
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFFoodCabbage
+    count: 1
+  result: CFSeedCabbage
+  resultCount: 3
+
+- type: craftingRecipe
+  id: SeedPumpkin
+  tag: CFRecipeCooking
+  category: Farming
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFFoodPumpkin
+    count: 1
+  result: CFSeedPumpkin
+  resultCount: 3
+
+- type: craftingRecipe
+  id: SeedCucumber
+  tag: CFRecipeCooking
+  category: Farming
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFFoodCucumber
+    count: 1
+  result: CFSeedCucumber
+
+- type: craftingRecipe
+  id: SeedPepper
+  tag: CFRecipeCooking
+  category: Farming
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFFoodPepper
+    count: 1
+  result: CFSeedPepper
+  resultCount: 2
+
+- type: craftingRecipe
+  id: SeedSage
+  tag: CFRecipeCooking
+  category: Farming
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFWildSage
+    count: 1
+  result: CFSeedSage
+  resultCount: 2
+
+- type: craftingRecipe
+  id: SeedCotton
+  tag: CFRecipeCooking
+  category: Farming
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFCotton
+    count: 1
+  result: CFSeedCotton
+  resultCount: 2
+
+- type: craftingRecipe
+  id: SackFarming
+  tag: CFRecipeSewing
+  category: Farming
+  craftTime: 2
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 5
+  result: CFSackFarming
+
+- type: craftingRecipe
+  id: SackFarmingSeed
+  tag: CFRecipeSewing
+  category: Farming
+  craftTime: 2
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 2
+  result: CFSackFarmingSeed

@@ -1,0 +1,55 @@
+# One formula per recipe in Crafting/Tools/ported.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaScissors
+  name: formula (scissors)
+  components:
+  - type: CFFormula
+    recipes:
+    - Scissors
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaBucket
+  name: formula (bucket)
+  components:
+  - type: CFFormula
+    recipes:
+    - Bucket
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaBucketLucens
+  name: formula (lucens bucket)
+  components:
+  - type: CFFormula
+    recipes:
+    - BucketLucens
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaHandLabeler
+  name: formula (hand labeler)
+  components:
+  - type: CFFormula
+    recipes:
+    - HandLabeler
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaLighter
+  name: formula (flint and steel)
+  components:
+  - type: CFFormula
+    recipes:
+    - Lighter
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaRopeFromCloth
+  name: formula (rope)
+  components:
+  - type: CFFormula
+    recipes:
+    - RopeFromCloth

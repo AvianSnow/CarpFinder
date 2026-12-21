@@ -88,6 +88,23 @@ public static class CFCaveShaper
         PatchCliffs(cave, shape);
         Dress(cave, shape, floor, water, random);
         Ore(cave, floor, random, shape);
+        if (cave.Crevice is { } crevice)
+        {
+            // The cave is already connected. Never cut into an annex, replace ore or require a check to progress.
+            foreach (var tile in shape.Walkable)
+            {
+                if (shape.Occupied.Contains(tile))
+                    continue;
+
+                foreach (var offset in Cardinal)
+                {
+                    var wall = tile + offset;
+                    var exit = wall + offset;
+                    if (!floor.Contains(wall) && shape.Walkable.Contains(exit) && !shape.Occupied.Contains(exit))
+                        shape.WallOverrides.TryAdd(wall, crevice);
+                }
+            }
+        }
         CFCaveAnnexShaper.Dig(cave, shape, kinds ?? new Dictionary<string, CFSiteRoomPrototype>(), random);
     }
 

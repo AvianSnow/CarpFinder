@@ -12,4 +12,8 @@
     - "Occult"
     - "Shadow"
   action: Reaction
-  pendingAction: true
+  grants:
+    - !type:CFGrantReaction
+      reaction:
+        name: cf-feat-shadow-blending
+        trigger: ShadowBlending

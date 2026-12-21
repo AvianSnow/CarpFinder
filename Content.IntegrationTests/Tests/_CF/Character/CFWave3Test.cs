@@ -10,7 +10,6 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
@@ -263,8 +262,9 @@ public sealed class CFWave3Test : GameTest
             foreach (var feat in Server.ProtoMan.EnumeratePrototypes<CFFeatPrototype>().Where(feat => feat.Class is { } id && classes.Contains(id)))
             {
                 var text = loc.GetString(feat.Description);
-                // The companion system goes by the feat itself, so this one works with no grants.
-                var works = feat.ID == "CFAnimalCompanion" || feat.Grants.Count > 0 || feat.Choices.Count > 0 || feat.TrainedSkills.Count > 0 || feat.Lores.Count > 0;
+                var works = feat.Grants.Count > 0 || feat.Choices.Count > 0
+                            || feat.TrainedSkills.Count > 0 || feat.Lores.Count > 0
+                            || CFFeatureCoverageTest.MaturesCompanion(Server.ProtoMan, feat);
                 if (!works && !text.Contains("TBA") && !text.Contains("implemented later") && !text.Contains("ot applied in play"))
                     unmarked.Add(feat.ID);
             }

@@ -1,3 +1,4 @@
+using Content.Server.CF.Rest;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;

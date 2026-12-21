@@ -27,11 +27,13 @@
   skills:
     - name: Survival
       ability: Wisdom
+  supportBenefit:
+    aid: Spit
   support: "It spits at a creature within 10 feet. A hit dazzles that creature for 1 round."
   advanced: "Sand Stride"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionCamel
   name: camel companion
   description: "A young camel companion. It is built to be ridden. It ignores one temperature extreme, chosen when you gain it."
@@ -55,6 +57,7 @@
     factions:
     - Passive
   - type: CFCombatant
+    size: Large
     level: 1
     armorClass: 15
     maxHp: 16

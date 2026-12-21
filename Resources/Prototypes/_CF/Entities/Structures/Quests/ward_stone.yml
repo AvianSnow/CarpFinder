@@ -1,0 +1,59 @@
+# Defense and control: a ward monsters come to break. It is built as a creature, which is what monsters attack, but it
+# never moves or acts, and only monsters can harm it (CFQuestCharge). Used with an empty hand, it wakes and the waves
+# of its quest come at it (CFQuestBoardSystem.Charges.cs). At 0 Hit Points it crumbles.
+- type: entity
+  id: CFQuestWardStone
+  name: warding stone
+  description: A tall crystal ringed with old wards. Awake, it holds the land about it, and everything that hates that comes to break it.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _CF/Structures/Flora/Crystal/crystal.rsi
+    state: big1
+    color: "#9fd0ff"
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.4
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MobLayer
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: MobState
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  - type: CFCombatant
+    level: 1
+    armorClass: 16
+    maxHp: 80
+    currentHp: 80
+    diesAtZeroHp: true
+  - type: CFAbilityScore
+    abilityModifiers:
+      Strength: 0
+      Dexterity: 0
+      Constitution: 4
+      Intelligence: -5
+      Wisdom: 0
+      Charisma: -5
+  - type: CFFaction
+    faction: Neutral
+  - type: CFQuestCharge
+  - type: SSDIndicator
+    isSSD: false

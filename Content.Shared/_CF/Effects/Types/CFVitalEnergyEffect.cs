@@ -2,6 +2,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Traits;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.CF.Effects;
@@ -20,6 +21,8 @@ public enum CFVitalEnergy : byte
 /// </summary>
 public sealed partial class CFVitalEnergyEffect : CFEffect
 {
+    private static readonly ProtoId<CFTraitPrototype>[] PanicTraits = ["Fear", "Mental", "Emotion"];
+
     [DataField(required: true)]
     public CFVitalEnergy Energy;
 
@@ -77,7 +80,7 @@ public sealed partial class CFVitalEnergyEffect : CFEffect
 
         // Mastery of Life and Death: the energy that hurts this one, when the spell's own would not.
         var energy = CFVitalEnergies.Harms(entities, target, Energy) ? Energy : CFVitalEnergies.Other(Energy);
-        var multiplier = CFEffectSystem.DamageMultiplier(args);
+        var multiplier = system.DamageMultiplier(args);
         if (multiplier <= 0f)
         {
             system.ShowMiss(target, energy.ToString());
@@ -116,9 +119,19 @@ public sealed partial class CFVitalEnergyEffect : CFEffect
         if (options == null)
             return;
 
-        // Panic the Dead: an undead that fails its save is frightened 1. Fleeing on a critical failure is TBA.
-        if (Energy == CFVitalEnergy.Vitality && options.PanicTheDead && args.Degree is CFDegree.Failure or CFDegree.CriticalFailure)
-            entities.System<CFConditionSystem>().ApplyFrightened(target, 1);
+        if (Energy == CFVitalEnergy.Vitality && options.PanicTheDead && amount > 0
+            && args.Degree is CFDegree.Failure or CFDegree.CriticalFailure
+            && entities.HasComponent<CFVoidHealingComponent>(target)
+            && entities.GetComponentOrNull<CFSpellComponent>(args.Source)?.Spell == "Heal")
+        {
+            var conditions = entities.System<CFConditionSystem>();
+            if (!conditions.IsImmuneToTraits(target, PanicTraits))
+            {
+                conditions.ApplyCondition(target, CFConditionKind.Frightened, 1, 6f, args.User, args.Dc);
+                if (args.Degree == CFDegree.CriticalFailure)
+                    conditions.ApplyCondition(target, CFConditionKind.Fleeing, 1, 6f, args.User, args.Dc);
+            }
+        }
 
         // Sap Life: once per cast, the caster regains the spell's rank in Hit Points when it hurts a living creature.
         if (Energy == CFVitalEnergy.Void && options.SapLife && amount > 0 && CFVitalEnergies.Heals(entities, args.User, CFVitalEnergy.Vitality))

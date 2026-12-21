@@ -1,11 +1,11 @@
 """CP14 workbench recipes that resolve here -> craftingRecipe plus a CFFormula item. Prints every skip with its reason."""
 import re,glob,collections,sys,os
+from pathlib import Path
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import port as P
 C=P.CP14+'/Resources/Prototypes/_CP14'
 D='Resources/Prototypes/_CF'
-OUT=D+'/Crafting/recipes_ported.yml'; FOUT=D+'/Entities/Objects/Formulas/formulas_ported.yml'
-for f in (OUT,FOUT):
-    if os.path.exists(f): os.remove(f)
+RECIPES = Path(D) / 'Crafting'
+FORMULAS = Path(D) / 'Entities/Objects/Formulas'
 ents={};stacks=set();mats=set()
 for f in glob.glob(D+'/**/*.yml',recursive=True)+glob.glob('Resources/Prototypes/Entities/**/*.yml',recursive=True):
     for b in re.split(r'(?m)^(?=- type: )',open(f,encoding='utf-8-sig').read()):
@@ -14,7 +14,8 @@ for f in glob.glob(D+'/**/*.yml',recursive=True)+glob.glob('Resources/Prototypes
         if b.startswith('- type: entity'): ents[i[1]]=b
         if b.startswith('- type: stack'): stacks.add(i[1])
         if b.startswith('- type: material'): mats.add(i[1])
-have=open(D+'/Crafting/recipes.yml').read()
+# Hand-authored recipes take precedence. Only ported.yml is generator-owned.
+have = '\n'.join(p.read_text(encoding='utf-8-sig') for p in RECIPES.rglob('*.yml') if p.name != 'ported.yml')
 ids=set(re.findall(r'(?m)^  id: (\S+)',have)); results=set(re.findall(r'(?m)^  result: (\S+)',have))
 MAP={'CP14WeaponShieldWooden':'CFWoodenShield','CP14WeaponTowerShieldWooden':'CFTowerShield','CP14BaseCrossbow':'CFHeavyCrossbow','CP14BaseLightCrossbow':'CFCrossbow','CP14CrossboltIron':'CFBolt','CP14BowCombat':'CFShortbow'}
 GROUPS={'WoodenPlanks':'CFWoodenPlanks','Stone':'CFStone','Cloth':'CFCloth'}
@@ -52,7 +53,8 @@ def name(i):
 def level(i):
     b=ents.get(i,''); m=re.search(r'type: CFItem\n    level: (\d+)',b)
     return int(m[1]) if m else 0
-uncat=[];rec=[];form=[];skip=collections.Counter();why=collections.defaultdict(list)
+uncat=[];skip=collections.Counter();why=collections.defaultdict(list)
+by_category = collections.defaultdict(list)
 def no(reason,r): skip[reason]+=1; why[reason].append(r)
 for f in sorted(glob.glob(C+'/Recipes/Workbench/**/*.yml',recursive=True)):
     for b in re.split(r'(?m)^(?=- type: )',open(f,encoding='utf-8-sig').read()):
@@ -90,12 +92,30 @@ for f in sorted(glob.glob(C+'/Recipes/Workbench/**/*.yml',recursive=True)):
         if not cat: uncat.append(out); cat='Goods'
         ct=re.search(r'(?m)^  craftTime: (\S+)',b); rc=re.search(r'(?m)^  resultCount: (\d+)',b)
         ids.add(rid); results.add(out)
-        rec.append(f'- type: craftingRecipe\n  id: {rid}\n  tag: {tag.replace("CP14","CF")}\n  category: {cat}\n  craftTime: {ct[1] if ct else 1}\n  requirements:\n'+''.join(reqs)+f'  result: {out}\n'+(f'  resultCount: {rc[1]}\n' if rc else ''))
+        recipe = f'- type: craftingRecipe\n  id: {rid}\n  tag: {tag.replace("CP14","CF")}\n  category: {cat}\n  craftTime: {ct[1] if ct else 1}\n  requirements:\n'+''.join(reqs)+f'  result: {out}\n'+(f'  resultCount: {rc[1]}\n' if rc else '')
         lv=level(out); nm=name(out) or re.sub(r'(?<!^)(?=[A-Z])',' ',rid).lower()
         price='' if lv==0 else f'  - type: CFItemPrice\n    copper: {PRICE.get(lv,4000)}\n'
-        form.append(f'- type: entity\n  parent: CFBaseFormula\n  id: CFFormula{rid}\n  name: formula ({nm})\n  components:\n  - type: CFFormula\n    recipes:\n    - {rid}\n'+price)
-open(OUT,'w').write('# CP14 workbench recipes. Materials and craft times are CP14\'s. Stack groups use the plain material.\n\n'+'\n'.join(rec))
-open(FOUT,'w').write('# One formula per recipe in Crafting/recipes_ported.yml.\n\n'+'\n'.join(form))
-print('recipes',len(rec))
+        formula = f'- type: entity\n  parent: CFBaseFormula\n  id: CFFormula{rid}\n  name: formula ({nm})\n  components:\n  - type: CFFormula\n    recipes:\n    - {rid}\n'+price
+        by_category[cat].append((recipe, formula))
+
+if not by_category:
+    sys.exit('No CP14 recipes found. Check CP14_ROOT before generating files.')
+
+# Check both output trees before writing. A missing category can mean an incomplete checkout.
+previous = set(RECIPES.glob('*/ported.yml')) | set(FORMULAS.glob('*/ported.yml'))
+for path in previous:
+    if path.parent.name not in by_category:
+        sys.exit(f'No recipes found for {path.parent.name}. Check the source or retire {path} before regenerating.')
+    if not path.read_text(encoding='utf-8-sig').startswith(('# CP14 workbench recipes.', '# One formula per recipe in Crafting/')):
+        sys.exit(f'Unexpected file in a generated location: {path}')
+for cat, pairs in sorted(by_category.items()):
+    for base, entries, header in [
+        (RECIPES, (r for r, _ in pairs), "# CP14 workbench recipes. Materials and craft times are CP14's. Stack groups use the plain material."),
+        (FORMULAS, (f for _, f in pairs), f'# One formula per recipe in Crafting/{cat}/ported.yml.'),
+    ]:
+        dest = base / cat / 'ported.yml'
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(header + '\n\n' + '\n'.join(entries), encoding='utf-8')
+print('recipes', sum(map(len, by_category.values())))
 for k,v in skip.most_common(): print(k,v,sorted(set(why[k])))
 print('sorted as Goods by default:',sorted(uncat))

@@ -1,0 +1,12 @@
+- type: cfSpell
+  id: Darkvision
+  name: Darkvision
+  rank: 2
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 creature
+  duration: 1 hour
+  summary: The target can see in darkness, though the scene is in black and white.

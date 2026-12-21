@@ -1,0 +1,37 @@
+- type: cfAffliction
+  id: GiantCentipedeVenom
+  dc: 17
+  traits: [ Poison, Injury, Alchemical ]
+  maxSeconds: 36
+  exposureCooldownSeconds: 0
+  stages:
+  - seconds: 6
+    effects:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 4
+      damageType: Poison
+      scaleByDegree: false
+  - seconds: 6
+    effects:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 4
+      damageType: Poison
+      scaleByDegree: false
+    - !type:CFApplyConditionEffect
+      condition: Fatigued
+      durationSeconds: 6
+  - seconds: 6
+    effects:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 4
+      damageType: Poison
+      scaleByDegree: false
+    - !type:CFApplyConditionEffect
+      condition: Fatigued
+      durationSeconds: 6
+    - !type:CFApplyConditionEffect
+      condition: Clumsy
+      durationSeconds: 6

@@ -1,0 +1,11 @@
+# CarpFinder. Summoner evolution, Pathfinder Impossible Magic. Original mechanical summary.
+- type: cfFeat
+  id: CFHulkingSize
+  name: cf-feat-hulking-size
+  description: cf-feat-hulking-size-desc
+  class: Summoner
+  level: 8
+  traits: [ Evolution, Summoner ]
+  grants:
+    - !type:CFGrantEidolonBuild
+      hulking: true

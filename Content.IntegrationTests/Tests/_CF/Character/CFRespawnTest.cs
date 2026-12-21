@@ -1,6 +1,7 @@
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.Administration.Managers;
+using Content.Server.CF.Respawn;
 using Content.Server.CF.Upkeep;
 using Content.Shared.CF.Respawn;
 using Robust.Server.Console;

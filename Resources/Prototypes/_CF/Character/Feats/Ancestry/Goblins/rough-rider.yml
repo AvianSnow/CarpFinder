@@ -11,3 +11,5 @@
   grants:
     - !type:CFGrantFeat
       feat: CFRide
+    - !type:CFGrantOption
+      option: RoughRider

@@ -1,0 +1,46 @@
+# Martial melee weapons. Printed Player Core, Guns & Gears and War of Immortals rows, checked in CFGearPortTest.
+# Sprites are Crystall Edge's, CP14's and the Starlight import's, each kept in its own folder with its meta.json licence.
+# holsters.py writes the Clothing blocks.
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFPick
+  name: pick
+  description: A pick.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/Pickaxe/iron.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _CP14/Objects/Weapons/Melee/Pickaxe/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/Pickaxe/iron.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CP14/Objects/Weapons/Melee/Pickaxe/iron.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/Pickaxe/iron.rsi
+        state: equipped-NECK
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Piercing
+    category: Martial
+    group: Pick
+    hands: One
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - FatalD10
+  - type: CFItemPrice
+    copper: 70
+  # Mines rock and ore veins in a few swings with no attack roll.
+  - type: CFWorkTool
+    kinds: [ Mine ]

@@ -1,5 +1,7 @@
+cf-evolution-ready = Evolution { $rank } (1/1)
+cf-evolution-used = Evolution { $rank } (0/1)
 cf-spell-no-slots = You have no spell slots of that rank left.
-cf-spell-out-of-range = That is beyond the spell's range.
+cf-spell-out-of-range = The spell can't reach that far or pass through an obstacle.
 cf-spell-no-target = You can't cast that on them.
 cf-spell-pick-creature = Click a creature.
 cf-spell-no-grid = Area spells need a tiled floor.
@@ -14,6 +16,13 @@ cf-battle-form-end = Returns to their own form.
 cf-battle-form-no-spells = You cannot cast spells in this form.
 cf-battle-form-too-weak = That shape needs Untamed Form at rank { $rank }.
 cf-battle-form-pest = Pest
+cf-form-human = Human
+cf-form-dwarf = Dwarf
+cf-form-elf = Elf
+cf-form-goblin = Goblin
+cf-form-halfling = Halfling
+cf-form-orc = Orc
+cf-form-large-human = Large human
 cf-battle-form-ape = Ape
 cf-battle-form-bear = Bear
 cf-battle-form-bull = Bull
@@ -75,6 +84,13 @@ cf-magic-aura-magical = { CAPITALIZE(THE($target)) } has a magical aura.
 cf-magic-aura-mundane = { CAPITALIZE(THE($target)) } has no magical aura.
 
 # Heal and Harm: how many actions, picked from the action wheel (CFModeChoice on the spell).
+cf-mode-cleanse-poison = Treat a poison
+cf-mode-cleanse-poison-desc = Target the highest-level poison. Rank 3 or higher can end it.
+cf-mode-cleanse-disease = Treat a disease
+cf-mode-cleanse-disease-desc = Target the highest-level disease. Rank 3 or higher can end it.
+cf-mode-cleanse-curse = Treat a curse
+cf-mode-cleanse-curse-desc = Target the highest-level curse. Rank 4 or higher can end it.
+
 cf-mode-heal-1 = 1 action: touch
 cf-mode-heal-1-desc = Touch a creature: 1d8 Hit Points, or 1d8 vitality damage to undead.
 cf-mode-heal-2 = 2 actions: 30 feet

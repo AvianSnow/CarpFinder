@@ -1,0 +1,42 @@
+- type: entity
+  parent: CFActivityInstant
+  id: CFActCompanionSupport
+  name: Command Support
+  description: Use the support benefit on your companion's sheet. A beetle leaves foes off-guard.
+  components:
+  - type: CFCompanionSupportAction
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActBeetleShove
+  name: Command Support (Shove)
+  description: Your beetle pushes foes you damage with Strikes 5 feet away while you ride it.
+  components:
+  - type: CFCompanionSupportAction
+    push: true
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActCamelSpit
+  name: Command Spit
+  description: Your camel spits at a creature within 10 feet of it. A hit dazzles for one round.
+  components:
+  - type: TargetAction
+    range: 14
+  - type: CFCompanionSupportAction
+    targetAid: Spit
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActOozeFetch
+  name: Command Fetch
+  description: Your oozeform chair reaches 15 feet for a loose item. With both hands full, you receive it at your feet.
+  components:
+  - type: TargetAction
+    range: 6
+  - type: EntityTargetAction
+    whitelist:
+      components:
+      - Item
+  - type: CFCompanionSupportAction
+    targetAid: Fetch

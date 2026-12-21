@@ -1,6 +1,11 @@
-# A mega dungeon (CFMegaGenerator): several sites built one after another in a line, each joined to the next by a
-# link. The first stage faces the landing, and each stage lies further along the same way. A stage's reach is how far
-# it can extend back from its middle toward the one before, wall included; its gap is the ground its link crosses.
+# A mega dungeon (CFMegaGenerator): sites built one after another in a line on the ground, each joined to the next by a
+# link, then depths below, one site on each level under the ground, joined by stairs. The first stage faces the landing,
+# and each stage lies further along the same way. The depths lie under the last stage, every one at the adventure's
+# level; their encounters set how hard each is. A stage's reach is how far it can extend back from its middle toward
+# the one before, wall included; its gap is the ground its link crosses. A depth's reach is how far it can extend from
+# its middle; the first is moved off the village's cellars by that much. Its ways are how many ways lead down to it.
+# The first depth's ways are cave mouths on the ground, spread apart; the others' are stairs. A lair's ways past the
+# first come down into side chambers off its cavern (its own ways), and miss the rest room.
 # Links: Road (a track over open ground), Mineshaft (a shored tunnel through a hill of rock), Breach (a rough hole
 # with rubble where one place has broken into the next), Corridor (built brick, lit by torches).
 # Each stage keeps its own site's look, monsters, traps and loot; encounters on a stage replace the site's own, so the
@@ -18,20 +23,20 @@
       gap: 10
       reach: 41
       encounters: [ Low, Moderate ]
+    # Below the ground, one level each, joined by stairs; a cave's mouth in the forest goes down to the first.
+    depths:
+    # CFLayoutCave is 70 across, and a mineshaft annex may dig up to 26 more off it: 35 + 26 + 2.
     - site: Cave
-      link: Mineshaft
-      gap: 16
-      reach: 38
+      reach: 63
+      ways: 2
       encounters: [ Moderate, Moderate ]
     - site: Crypt
-      link: Breach
-      gap: 6
-      reach: 27
+      reach: 30
+      ways: 2
       encounters: [ Moderate, Severe ]
     - site: DragonLair
-      link: Corridor
-      gap: 6
-      reach: 22
+      reach: 24
+      ways: 3
     shaftOre:
     - CFWallStoneIronOre
     - CFWallStoneCopperOre
@@ -53,6 +58,7 @@
   generator: !type:CFLairGenerator
     restKind: LairRest
     restDoor: CFIronDoor
+    ways: 3
     bosses: [ CFEncounterSpawnerDragonLair ]
     dressing:
     - chance: 0.03

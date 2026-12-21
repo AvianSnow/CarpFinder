@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Robust.Shared.Prototypes;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Character;
@@ -5,6 +6,9 @@ using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Companions;
+using Content.Server.Ghost.Roles;
+using Content.Server.Ghost.Roles.Components;
+using System.Linq;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
@@ -56,9 +60,9 @@ public sealed class CFSummonTest : GameTest
     private CFDevMap _map = default!;
 
     /// <summary>Runs the spell's effects at a rank, as casting it from a slot of that rank would.</summary>
-    private void Cast(EntityUid caster, int rank)
+    private void Cast(EntityUid caster, int rank, string action = "CFSummonAnimal")
     {
-        var spell = SEntMan.Spawn("CFSummonAnimal", MapCoordinates.Nullspace);
+        var spell = SEntMan.Spawn(action, MapCoordinates.Nullspace);
         SEntMan.System<CFEffectSystem>().Run(SEntMan.GetComponent<CFDegreeEffectsComponent>(spell).Landed, new CFEffectArgs
         {
             User = caster,
@@ -83,6 +87,54 @@ public sealed class CFSummonTest : GameTest
     }
 
     private string Id(EntityUid? uid) => uid is { } id ? SEntMan.GetComponent<MetaDataComponent>(id).EntityPrototype?.ID : null;
+
+    [TestCase(1, "YellowMuskThrall", "Plant", -1, 12)]
+    [TestCase(2, "GourdLeshy", "Plant", 1, 20)]
+    [TestCase(3, "FungusLeshy", "Fungus", 2, 30)]
+    [TestCase(5, "FungusLeshy", "Fungus", 2, 30)]
+    public async Task PlantOrFungusFollowsRankAndStaysWithTheCaster(int rank, string creature, string trait, int level, int hp)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = SEntMan.SpawnAttachedTo("CFSummonTestCaster", _map.Local(0, 0));
+            Cast(caster, rank, "CFSummonPlantOrFungus");
+            var uid = SummonOf(caster)!.Value;
+            var summoned = SEntMan.GetComponent<CFSummonedComponent>(uid);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(uid);
+            Assert.That(Id(uid), Is.EqualTo("CFSummoned" + creature));
+            Assert.That(summoned.FromSpell);
+            Assert.That(summoned.Rank, Is.EqualTo(rank));
+            Assert.That(summoned.Until - SGameTiming.CurTime, Is.EqualTo(System.TimeSpan.FromMinutes(1)));
+            Assert.That(combat.Level, Is.EqualTo(level));
+            Assert.That(combat.CurrentHp, Is.EqualTo(hp));
+            Assert.That(SEntMan.GetComponent<CFTraitComponent>(uid).HasTrait(trait));
+            Assert.That(SEntMan.System<CFFactionSystem>().CanHarm(uid, caster), Is.False);
+            Assert.That(SEntMan.HasComponent<GhostRoleComponent>(uid), Is.False);
+            Assert.That(SEntMan.HasComponent<GhostTakeoverAvailableComponent>(uid), Is.False);
+        });
+    }
+
+    [TestCase(1, "CFMobGiantRat")]
+    [TestCase(2, "CFMobWolf")]
+    [TestCase(3, "CFMobBoar")]
+    public async Task GhostsCanPlayWildAnimalsButCannotTakeOverASummon(int rank, string wildId)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = SEntMan.SpawnAttachedTo("CFSummonTestCaster", _map.Local(0, 0));
+            var wild = SEntMan.SpawnAttachedTo(wildId, _map.Local(2, 0));
+            Cast(caster, rank);
+            var called = SummonOf(caster)!.Value;
+            var roles = SEntMan.System<GhostRoleSystem>().GhostRoles;
+            Assert.That(roles.Any(role => role.Owner == wild));
+            Assert.That(SEntMan.HasComponent<GhostTakeoverAvailableComponent>(wild));
+            Assert.That(roles.Any(role => role.Owner == called), Is.False);
+            Assert.That(SEntMan.HasComponent<GhostRoleComponent>(called), Is.False);
+            Assert.That(SEntMan.HasComponent<GhostTakeoverAvailableComponent>(called), Is.False);
+        });
+    }
 
     [Test]
     public async Task TheRankPicksTheAnimalAndItFightsForItsCaster()
@@ -186,8 +238,9 @@ public sealed class CFSummonTest : GameTest
     }
 
     /// <summary>Call of the Wild: the summon takes the place of a prepared spell, and is not free.</summary>
-    [Test]
-    public async Task CallOfTheWildSpendsAPreparedSpell()
+    [TestCase("SummonAnimal")]
+    [TestCase("SummonPlantOrFungus")]
+    public async Task CallOfTheWildSpendsAPreparedSpell(string summon)
     {
         _map = await CFDevMap.Load(Pair, Footprint);
         bool before = false, after = true, known = false;
@@ -204,12 +257,12 @@ public sealed class CFSummonTest : GameTest
 
             var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFCalloftheWild"));
             SEntMan.System<CFCharacterFeatureSystem>().Apply(druid, feat.Grants, "feat:CFCalloftheWild");
-            known = book.SwapSpells.Contains("SummonAnimal");
+            known = book.SwapSpells.Contains(summon);
 
-            before = CFPreparedSpells.CanCast(book, "SummonAnimal", 1);
-            rank = CFPreparedSpells.Spend(book, "SummonAnimal", 1);
+            before = CFPreparedSpells.CanCast(book, summon, 1);
+            rank = CFPreparedSpells.Spend(book, summon, 1);
             fearLeft = CFPreparedSpells.Charges(book, "Fear").Ready;
-            after = CFPreparedSpells.CanCast(book, "SummonAnimal", 1);
+            after = CFPreparedSpells.CanCast(book, summon, 1);
         });
 
         Assert.Multiple(() =>

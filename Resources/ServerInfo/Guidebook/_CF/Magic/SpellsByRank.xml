@@ -13,4 +13,10 @@ Every spell in the game, by rank. Each card shows the traditions that can cast i
 
 ## Rank 3
 <CFGuideSpellList Rank="3"/>
+
+## Rank 4
+<CFGuideSpellList Rank="4"/>
+
+## Rank 5
+<CFGuideSpellList Rank="5"/>
 </Document>

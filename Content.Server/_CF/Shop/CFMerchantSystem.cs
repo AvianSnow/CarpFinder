@@ -11,7 +11,6 @@ using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
-using Robust.Shared.Timing;
 
 namespace Content.Server.CF.Shop;
 
@@ -26,9 +25,7 @@ public sealed partial class CFMerchantSystem : EntitySystem
     private const float PalletReach = 0.45f;
 
     /// <summary>How often an open pallet window is refreshed, since nothing says when goods are dropped on it.</summary>
-    private static readonly TimeSpan PalletRefresh = TimeSpan.FromSeconds(1);
 
-    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
@@ -37,7 +34,6 @@ public sealed partial class CFMerchantSystem : EntitySystem
     [Dependency] private CFShopSystem _shop = default!;
     [Dependency] private CFCoinSystem _coins = default!;
 
-    private TimeSpan _nextRefresh;
 
     /// <summary>
     /// The full worth of this item: its Price, or its share of the Price for part of a stack. 0 if nobody buys it.
@@ -343,21 +339,23 @@ public sealed partial class CFMerchantSystem : EntitySystem
         _ui.SetUiState(ent.Owner, CFMerchantUiKey.Key, new CFMerchantState(entries, mode, 100 - ent.Comp.Cut));
     }
 
-    public override void Update(float frameTime)
+    /// <summary>An open sell pallet's window follows what is put down on it and picked up from it.</summary>
+    [SubscribeLocalEvent]
+    private void OnPalletItemPlaced(Entity<CFGuildPalletComponent> ent, ref ItemPlacedEvent args)
     {
-        base.Update(frameTime);
+        RefreshPallet(ent);
+    }
 
-        var now = _timing.CurTime;
-        if (now < _nextRefresh)
-            return;
+    [SubscribeLocalEvent]
+    private void OnPalletItemRemoved(Entity<CFGuildPalletComponent> ent, ref ItemRemovedEvent args)
+    {
+        RefreshPallet(ent);
+    }
 
-        _nextRefresh = now + PalletRefresh;
-        var query = EntityQueryEnumerator<CFGuildPalletComponent>();
-        while (query.MoveNext(out var uid, out var pallet))
-        {
-            if (pallet.Kind == CFGuildPalletKind.Sell && _ui.IsUiOpen(uid, CFMerchantUiKey.Key))
-                SendPalletState((uid, pallet));
-        }
+    private void RefreshPallet(Entity<CFGuildPalletComponent> ent)
+    {
+        if (ent.Comp.Kind == CFGuildPalletKind.Sell && _ui.IsUiOpen(ent.Owner, CFMerchantUiKey.Key))
+            SendPalletState(ent);
     }
 
     #endregion

@@ -5,9 +5,10 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.CF.Adventure.Generation;
 
 /// <summary>
-/// Lays out a boss's lair (<see cref="CFLairGenerator"/>) along <c>axis</c>, the way the party comes in: a rest room of
-/// brick with its front wall to the party, a doorway at its back into a passage, and a round cavern past that, the boss
-/// waiting beyond its middle and its hoard behind. The whole length is centred on the position. Pure, like the other
+/// Lays out a boss's lair (<see cref="CFLairGenerator"/>) along <c>axis</c>, the way the party comes in: a small landing
+/// where a stair from the floor above comes down (<see cref="CFSiteShape.Arrivals"/>), a rest room of brick behind it,
+/// a doorway at its back into a passage, and a round cavern past that, the boss waiting beyond its middle and its hoard
+/// behind. The whole length is centred on the position. Pure, like the other
 /// shapers: the server walls it in, opens the front where the party arrives, and builds it.
 /// </summary>
 public static class CFLairShaper
@@ -29,13 +30,33 @@ public static class CFLairShaper
         var depth = Math.Max(2, lair.RestDepth);
         var radius = Math.Max(5, lair.Radius);
         var passage = Math.Max(1, lair.Passage);
-
-        // Along the axis, from the front wall: the room, its back wall, the passage, then the cavern.
-        var length = 1 + depth + 1 + passage + 2 * radius + 1;
-        var front = -length / 2;
+        var front = Front(lair);
         Vector2i At(int u, int v) => position + side * u + axis * v;
 
-        // The rest room: brick all round, the front opened by the server where the party arrives.
+        // The landing before the rest room, where a stair from the floor above comes down: brick all round, opened into
+        // the room through the middle of its front wall, and onto nothing else.
+        var landing = new HashSet<Vector2i>();
+        for (var u = -halfWidth; u <= halfWidth; u++)
+        {
+            for (var v = front - LandingDepth; v < front; v++)
+            {
+                landing.Add(At(u, v));
+                Open(shape, At(u, v), lair.RestFloor);
+            }
+        }
+
+        for (var v = front - LandingDepth - 1; v < front; v++)
+        {
+            shape.WallOverrides[At(-halfWidth - 1, v)] = lair.RestWall;
+            shape.WallOverrides[At(halfWidth + 1, v)] = lair.RestWall;
+        }
+
+        for (var u = -halfWidth - 1; u <= halfWidth + 1; u++)
+        {
+            shape.WallOverrides[At(u, front - LandingDepth - 1)] = lair.RestWall;
+        }
+
+        // The rest room: brick all round, its front opened onto the landing.
         var restBounds = Box(At(-halfWidth, front + 1), At(halfWidth, front + depth));
         for (var u = -halfWidth; u <= halfWidth; u++)
         {
@@ -55,6 +76,13 @@ public static class CFLairShaper
         {
             shape.WallOverrides[At(-halfWidth - 1, v)] = lair.RestWall;
             shape.WallOverrides[At(halfWidth + 1, v)] = lair.RestWall;
+        }
+
+        // The way from the landing into the room, three wide.
+        for (var u = -1; u <= 1; u++)
+        {
+            shape.WallOverrides.Remove(At(u, front));
+            Open(shape, At(u, front), lair.RestFloor);
         }
 
         var backDoor = At(0, front + depth + 1);
@@ -110,8 +138,30 @@ public static class CFLairShaper
                 break;
         }
 
+        // The other ways in: a passage out from the cavern's middle to each side, to a chamber a stair comes down into.
+        var chambers = SideChambers(lair, position, axis);
+        for (var i = 0; i < chambers.Count; i++)
+        {
+            var sign = i % 2 == 0 ? 1 : -1;
+            for (var u = 0; u <= SideCentre(lair) - SideHalf - 1; u++)
+            {
+                for (var v = -1; v <= 1; v++)
+                {
+                    Open(shape, At(sign * u, centreV + v), lair.Floor);
+                }
+            }
+
+            foreach (var tile in chambers[i])
+            {
+                Open(shape, tile, lair.Floor);
+            }
+
+            shape.MoreArrivals.Add(chambers[i]);
+        }
+
         // The boss waits past the middle, out of reach of the rest room; its hoard is behind it.
-        var restTiles = Tiles(restBounds).ToList();
+        // Out of reach of the landing too, which lies further off than the room.
+        var restTiles = Tiles(restBounds).Concat(landing).ToList();
         var boss = centre;
         for (var v = 0; v < radius - 2; v++)
         {
@@ -125,7 +175,10 @@ public static class CFLairShaper
             hoard = boss + axis;
 
         if (lair.Bosses.Count > 0)
+        {
             shape.Place(boss, lair.Bosses[random.Next(lair.Bosses.Count)]);
+            shape.Boss = boss;
+        }
         shape.Occupied.Add(hoard);
         shape.Hoard = hoard;
 
@@ -163,7 +216,75 @@ public static class CFLairShaper
             }
         }
 
+        shape.Arrivals.UnionWith(landing);
+        shape.Entrance = At(0, front - LandingDepth / 2 - 1);
         return new Lair(rest, boss, hoard, backDoor);
+    }
+
+    /// <summary>How deep the landing before the rest room is, along the way in.</summary>
+    private const int LandingDepth = 3;
+
+    /// <summary>
+    /// The middle of the landing of a lair shaped round <paramref name="position"/> along <paramref name="axis"/>: a stair
+    /// down onto it, any way round, has room on the landing for its foot.
+    /// </summary>
+    public static Vector2i LandingCentre(CFLairGenerator lair, Vector2i position, Vector2i axis)
+    {
+        return position + axis * (Front(lair) - LandingDepth / 2 - 1);
+    }
+
+    /// <summary>Half the width of a side chamber, which is square.</summary>
+    private const int SideHalf = 2;
+
+    /// <summary>How far to either side of the cavern's middle a side chamber's middle lies.</summary>
+    private static int SideCentre(CFLairGenerator lair)
+    {
+        return Math.Max(5, lair.Radius) + lair.Rag + Math.Max(1, lair.SidePassage) + SideHalf;
+    }
+
+    /// <summary>
+    /// The side chambers of a lair shaped round <paramref name="position"/> along <paramref name="axis"/>, one for each
+    /// of its ways in past the first, two at the most: the first to the left of the way in, the second to the right,
+    /// level with the cavern's middle. A stair from the floor above may come down into each.
+    /// </summary>
+    public static List<HashSet<Vector2i>> SideChambers(CFLairGenerator lair, Vector2i position, Vector2i axis)
+    {
+        var chambers = new List<HashSet<Vector2i>>();
+        var side = new Vector2i(-axis.Y, axis.X);
+        var depth = Math.Max(2, lair.RestDepth);
+        var radius = Math.Max(5, lair.Radius);
+        var passage = Math.Max(1, lair.Passage);
+        var centreV = Front(lair) + depth + 2 + passage + radius;
+        for (var i = 0; i < Math.Clamp(lair.Ways - 1, 0, 2); i++)
+        {
+            var sign = i % 2 == 0 ? 1 : -1;
+            var middle = position + side * (sign * SideCentre(lair)) + axis * centreV;
+            var chamber = new HashSet<Vector2i>();
+            for (var u = -SideHalf; u <= SideHalf; u++)
+            {
+                for (var v = -SideHalf; v <= SideHalf; v++)
+                {
+                    chamber.Add(middle + side * u + axis * v);
+                }
+            }
+
+            chambers.Add(chamber);
+        }
+
+        return chambers;
+    }
+
+    /// <summary>
+    /// Where the rest room's front wall is along the axis, from the position. The whole length is centred on it: the
+    /// landing, the wall, the room, its back wall, the passage, then the cavern.
+    /// </summary>
+    private static int Front(CFLairGenerator lair)
+    {
+        var depth = Math.Max(2, lair.RestDepth);
+        var radius = Math.Max(5, lair.Radius);
+        var passage = Math.Max(1, lair.Passage);
+        var length = LandingDepth + 1 + depth + 1 + passage + 2 * radius + 1;
+        return -length / 2 + LandingDepth;
     }
 
     private static void Open(CFSiteShape shape, Vector2i tile, ProtoId<Content.Shared.Maps.ContentTileDefinition> floor)

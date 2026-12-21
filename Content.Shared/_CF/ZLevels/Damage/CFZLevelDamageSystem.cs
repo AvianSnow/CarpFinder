@@ -4,11 +4,15 @@
 // damage never reaches them (see ss14rules.md). The events a landing raises are CrystallEdge's, so a soft surface
 // and the soft landing effect still ease a fall.
 
+using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.ZLevels.Flight;
+using Content.Shared.CF.ZLevels.Void;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Planet;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.ZLevels.Core;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.Effects;
@@ -33,7 +37,25 @@ public sealed partial class CFZLevelDamageSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private CFLongDropSystem _longDrop = default!;
+
+    /// <summary>Arrest a Fall is automatic on a damaging landing while the creature can fly.</summary>
+    public const int ArrestDc = 15;
+
+    private bool ArrestFall(EntityUid uid)
+    {
+        if (!EntityManager.System<CFCreatureFlightSystem>().CanFly(uid)
+            || _conditions.Incapacitated(uid) || !EntityManager.System<CFVoidSystem>().TrySpendReaction(uid))
+            return false;
+
+        var acrobatics = _conditions.SkillCheckModifier(uid, "Acrobatics", CFAbility.Dexterity);
+        var reflex = _conditions.DefenseModifier(uid, CFDefenseType.Reflex);
+        var roll = acrobatics > reflex
+            ? _conditions.RollSkillAgainst(uid, "Acrobatics", CFAbility.Dexterity, ArrestDc, out _)
+            : _conditions.RollDefense(uid, CFDefenseType.Reflex, ArrestDc, out _);
+        return roll.IsSuccess();
+    }
 
     /// <summary>The Reflex DC of a creature something lands on.</summary>
     public const int LandedOnDc = 15;
@@ -55,7 +77,7 @@ public sealed partial class CFZLevelDamageSystem : EntitySystem
         // A fall from the sky castle to the planet below is a long one, though the levels are only a few apart.
         var feet = CFFallRules.FeetFromImpact(args.ImpactPower, CFSharedZLevelsSystem.ZGravityForce)
                    + _longDrop.TakeExtraFeet(ent);
-        var damage = FallsSafely(ent) ? 0 : CFFallRules.Damage(FallFeet(ent, feet));
+        var damage = _water.LandDive(ent, impact: true) || FallsSafely(ent) ? 0 : CFFallRules.Damage(FallFeet(ent, feet));
 
         // What the creature landed on can soften the fall, as the soft landing effect does.
         var selfEv = new CFZFallingDamageCalculateEvent(ent, args.ImpactPower);
@@ -76,7 +98,14 @@ public sealed partial class CFZLevelDamageSystem : EntitySystem
             // The softest thing landed on counts.
             if (MathF.Abs(victimEv.DamageMultiplier - 1f) > MathF.Abs(multiplier - 1f))
                 multiplier = victimEv.DamageMultiplier;
+        }
 
+        // Soft landings and small drops never consume a reaction. Slowing a fall also protects anyone below.
+        if (MathF.Round(damage * multiplier) > 0 && ArrestFall(ent))
+            damage = 0;
+
+        foreach (var victim in landedOn)
+        {
             var fellOnMeEv = new CFZFellOnMeEvent(ent, args.ImpactPower);
             RaiseLocalEvent(victim, fellOnMeEv);
 

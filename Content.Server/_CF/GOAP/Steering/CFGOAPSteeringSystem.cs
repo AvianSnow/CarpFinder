@@ -3,9 +3,9 @@ using Content.Server.CF.GOAP.Combat;
 using Content.Server.CF.GOAP.Influence;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Detection;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.GOAP;
+using Content.Shared.Chasm;
 using Content.Shared.Climbing.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -159,7 +159,6 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFFlankingSystem _flanking = default!;
-    [Dependency] private CFStealthSystem _stealth = default!;
     [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
 
     // Scratch space, cleared before each use and never read after it, so nothing about a creature is kept here.
@@ -998,8 +997,8 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
         if (HasComp<MobStateComponent>(other))
         {
             return _mobState.IsAlive(other)
-                   && _factions.CanHarm(uid, other)
-                   && _stealth.Detection(other, uid) != CFDetection.Undetected;
+                   && _factions.CanHunt(uid, other)
+                   && _influence.CanLocate(uid, other);
         }
 
         if (IgnoredDanger(uid, other))
@@ -1046,6 +1045,8 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
         var ignores = creature is { } uid && IgnoresHazards(uid);
         foreach (var danger in _lookup.GetEntitiesInRange<CFDangerousTileComponent>(point, TileHalfWidth, TileLookup))
         {
+            if (creature is { } flyer && HasComp<ChasmComponent>(danger) && _flight.CanFly(flyer))
+                continue;
             if (!ignores || !danger.Comp.Temporary)
                 return true;
         }
@@ -1058,13 +1059,15 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
     /// on its own tile. A fire next door is not underfoot, so it neither stops a burning creature rolling nor closes the
     /// tile beside it. <paramref name="ignoreTemporary"/> is for a creature too dim to fear fire.
     /// </summary>
-    public bool IsDangerUnderfoot(MapCoordinates point, bool ignoreTemporary = false)
+    public bool IsDangerUnderfoot(MapCoordinates point, bool ignoreTemporary = false, bool flying = false)
     {
         Vector2i? tile = null;
         EntityUid grid = default;
         MapGridComponent? gridComp = null;
         foreach (var danger in _lookup.GetEntitiesInRange<CFDangerousTileComponent>(point, TileHalfWidth, TileLookup))
         {
+            if (flying && HasComp<ChasmComponent>(danger))
+                continue;
             if (!danger.Comp.Temporary)
                 return true;
 
@@ -1094,7 +1097,8 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
     /// <summary>A temporary danger this creature is too dim to fear: neither danger nor wall to it.</summary>
     private bool IgnoredDanger(EntityUid uid, EntityUid other)
     {
-        return TryComp(other, out CFDangerousTileComponent? danger) && danger.Temporary && IgnoresHazards(uid);
+        return HasComp<ChasmComponent>(other) && _flight.CanFly(uid)
+            || TryComp(other, out CFDangerousTileComponent? danger) && danger.Temporary && IgnoresHazards(uid);
     }
 
     [SubscribeLocalEvent]

@@ -1,10 +1,10 @@
+using Content.Shared.CF.Classes;
 using System;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 

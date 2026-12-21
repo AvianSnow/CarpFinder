@@ -44,6 +44,8 @@
   description: "A young badger companion."
   suffix: Companion
   components:
+  - type: CFBurrower
+  - type: SpriteMovement
   - type: Sprite
     drawdepth: Mobs
     layers:

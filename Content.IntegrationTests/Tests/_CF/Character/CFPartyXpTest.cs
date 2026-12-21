@@ -71,8 +71,10 @@ public sealed class CFPartyXpTest : GameTest
             var alone = Party("XpTestAlone", 1);
             Assert.That(Experience.AwardCreature(alone[0], 1), Is.EqualTo(40), "Alone is no better than four.");
 
-            Assert.That(Experience.AwardQuest(six[0], 1, CFQuestTier.Moderate), Is.EqualTo(20),
-                "A quest's award is shared the same way: 4/6 of 30.");
+            var whole = CFExperienceAwards.QuestXp(CFQuestTier.Moderate, 0);
+            var share = (int) System.Math.Round(whole * 4 / 6.0, System.MidpointRounding.AwayFromZero);
+            Assert.That(Experience.AwardQuest(six[0], 1, CFQuestTier.Moderate), Is.EqualTo(share),
+                "A quest's award is shared the same way: 4/6 of the whole.");
         });
     }
 

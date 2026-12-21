@@ -1,3 +1,4 @@
+using Content.Shared.CF.Checks;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.CF.Terrain;
@@ -38,6 +39,9 @@ public sealed partial class CFDifficultTerrainComponent : Component
     /// <summary>Made by magic. Favored Terrain only ignores terrain that is not.</summary>
     [DataField]
     public bool Magical;
+
+    /// <summary>On uneven ground use a Balance check instead of the usual automatic slowdown.</summary>
+    [DataField] public int BalanceDc;
 }
 
 /// <summary>
@@ -63,6 +67,16 @@ public sealed partial class CFTerrainWalkerComponent : Component
     [DataField]
     public bool FeatherStep;
 
+    [AutoNetworkedField] public bool BalancingOffGuard;
+    public TimeSpan BalanceUntil;
+    public Robust.Shared.Map.EntityCoordinates BalanceLast;
+    public CFTerrainCause BalanceCause;
+    public int BalanceDc;
+    public float BalanceTiles;
+    public CFDegree BalanceDegree;
+    [DataField] public bool SteadyBalance;
+    [DataField] public HashSet<CFTerrainCause> SteadyOn = new();
+
     /// <summary>Creatures whose Hampering Stance this creature is inside.</summary>
     public HashSet<EntityUid> HamperedBy = new();
 
@@ -77,4 +91,56 @@ public sealed partial class CFTerrainWalkerComponent : Component
     /// <summary>When it last moved into difficult terrain, for a first square that is free (Dragon Stance).</summary>
     [DataField]
     public TimeSpan EnteredAt;
+
+    [DataField, AutoNetworkedField]
+    public CFWaterState Water;
+
+    [DataField, AutoNetworkedField]
+    public int SwimFeet;
+
+    [DataField, AutoNetworkedField] public int BorrowedSwimFeet;
+    [DataField, AutoNetworkedField] public bool AquaticWarrior;
+    [DataField, AutoNetworkedField] public bool StudentOfWater;
+    [DataField] public bool WaterSprint;
+    public CFWaterRun? Run;
+    [DataField] public bool DivingArmor;
+    public bool WearingDivingArmor;
+    public TimeSpan NavalTrainingUntil;
+    public TimeSpan DiveUntil;
+    public TimeSpan DiveSwimUntil;
+    public float DiveTiles;
+    public int ActiveSwimFeet => Math.Max(SwimFeet, BorrowedSwimFeet);
+
+    [DataField] public int SwimBonus;
+    [DataField] public bool RiverSwimmer;
+    [DataField] public bool ConvergentTides;
+    [DataField, AutoNetworkedField] public bool MarshRunner;
+    [DataField, AutoNetworkedField] public bool Murkeyed;
+    public TimeSpan NextSwimCheck;
+    public CFDegree? SwimResult;
+
+    [DataField, AutoNetworkedField]
+    public bool UnderwaterMarauder;
+
+    [DataField, AutoNetworkedField]
+    public bool MarinersFire;
+
+    [DataField]
+    public bool WaterBreathing;
+
+    [DataField]
+    public bool WalkOnWater;
+
+    [DataField]
+    public int BreathMultiplier = 1;
+
+    [DataField]
+    public TimeSpan AirUntil;
+
+    // Server-only timing. A round of exertion costs at most one extra round of breath.
+    public TimeSpan ExertedUntil;
+    public TimeSpan SuppliedUntil;
+    public TimeSpan NextDrowningSave;
+    public int DrowningSaves;
+    public bool WakeOnSurfacing;
 }

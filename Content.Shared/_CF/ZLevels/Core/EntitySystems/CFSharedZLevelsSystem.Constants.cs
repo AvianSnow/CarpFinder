@@ -6,7 +6,9 @@ namespace Content.Shared.CF.ZLevels.Core.EntitySystems;
 
 public abstract partial class CFSharedZLevelsSystem
 {
-    public static int MaxZLevelsBelowRendering = 7; // CarpFinder: 7, so the planet under the Sky Castle shows from the island
+    // Every level in view is sent to the client as well as drawn, so this also controls per-player network load.
+    // Under the lowest level drawn the client draws cloud or mist (CFZLevelMistOverlay).
+    public static int MaxZLevelsBelowRendering = 5;
     public static int MaxZLevelsAboveRendering = 3;
     public const float ZLevelOffset = 0.7f;
 

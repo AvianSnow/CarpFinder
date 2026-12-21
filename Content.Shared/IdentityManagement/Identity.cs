@@ -30,6 +30,12 @@ public static class Identity
 
         var uidName = meta.EntityName;
 
+        // CarpFinder: use the examining character’s own knowledge without renaming the item.
+        if (viewer is { } examiner && ent.HasComponent<Content.Shared.CF.Items.CFItemComponent>(uid)
+            && ent.System<Content.Shared.CF.Magic.CFIdentifySystem>().ApparentName(examiner, uid) is { } apparent)
+            return apparent;
+        // CarpFinder end
+
         if (!ent.TryGetComponent<IdentityComponent>(uid, out var identity))
             return uidName;
 

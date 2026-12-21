@@ -1,0 +1,11 @@
+- type: cfSpell
+  id: MysticArmor
+  name: Mystic Armor
+  rank: 1
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  duration: Until your next daily preparations
+  summary: Your unarmored body gains a +1 item bonus to AC.
+  heightened: The item bonus increases at higher ranks.

@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
@@ -37,6 +38,7 @@ public sealed partial class CFAfflictionSystem : EntitySystem
             return;
 
         var now = _timing.CurTime;
+        UpdateMetabolizers(now);
         var query = EntityQueryEnumerator<CFAfflictionsComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
@@ -45,6 +47,18 @@ public sealed partial class CFAfflictionSystem : EntitySystem
                 comp.Active.Clear();
                 RefreshMarkers(uid, comp);
                 RemCompDeferred<CFAfflictionsComponent>(uid);
+                continue;
+            }
+
+            if (_conditions.Petrified(uid))
+            {
+                var paused = TimeSpan.FromSeconds(frameTime);
+                foreach (var affliction in comp.Active)
+                {
+                    affliction.NextTick += paused;
+                    if (affliction.EndsAt > TimeSpan.Zero)
+                        affliction.EndsAt += paused;
+                }
                 continue;
             }
 
@@ -76,22 +90,23 @@ public sealed partial class CFAfflictionSystem : EntitySystem
     }
 
     /// <summary>Exposes a creature, rolling the save. Does nothing during the affliction's cooldown.</summary>
-    public void Expose(EntityUid uid, ProtoId<CFAfflictionPrototype> id)
+    public void Expose(EntityUid uid, ProtoId<CFAfflictionPrototype> id, int infusedDc = 0, bool acid = false)
     {
         if (!_net.IsServer || !_prototypes.Resolve(id, out var proto) || _mobState.IsDead(uid))
             return;
 
         // Immune to poison, or to disease: it never takes hold.
-        if (_conditions.IsImmuneToTraits(uid, proto.Traits))
+        if (_conditions.IsImmuneToTraits(uid, acid ? proto.Traits.Where(t => t.Id != "Poison") : proto.Traits)
+            || CompOrNull<CFConditionImmunityComponent>(uid)?.Afflictions.Contains(id) == true)
             return;
 
         var comp = EnsureComp<CFAfflictionsComponent>(uid);
         var active = Find(comp, id);
         var now = _timing.CurTime;
-        if (active != null && now < active.NextExposure)
+        if (active != null && (now < active.NextExposure || proto.Traits.Contains("Disease") || proto.Traits.Contains("Curse")))
             return;
 
-        var degree = _conditions.RollDefense(uid, proto.Defense, proto.Dc, out _, proto.Traits);
+        var degree = _conditions.RollDefense(uid, proto.Defense, Math.Max(infusedDc, proto.Dc), out _, proto.Traits);
         var cooldown = now + TimeSpan.FromSeconds(proto.ExposureCooldownSeconds);
         if (active != null)
             active.NextExposure = cooldown;
@@ -106,14 +121,25 @@ public sealed partial class CFAfflictionSystem : EntitySystem
             {
                 Id = id,
                 PendingStage = raise,
+                InfusedDc = infusedDc,
+                Acid = acid,
                 NextTick = now + (proto.OnsetSeconds > 0f ? TimeSpan.FromSeconds(proto.OnsetSeconds) : WorldTime(proto.OnsetWorldMinutes)),
                 NextExposure = cooldown,
                 EndsAt = proto.MaxSeconds > 0f ? now + TimeSpan.FromSeconds(proto.MaxSeconds) : TimeSpan.Zero,
             });
-            _popup.PopupEntity(Loc.GetString(Marker(proto) == CFConditionKind.Diseased ? "cf-affliction-diseased" : "cf-affliction-poisoned"), uid, uid);
+            var message = Marker(proto) switch
+            {
+                CFConditionKind.Cursed => "cf-affliction-cursed",
+                CFConditionKind.Diseased => "cf-affliction-diseased",
+                _ => "cf-affliction-poisoned",
+            };
+            _popup.PopupEntity(Loc.GetString(message), uid, uid);
             return;
         }
 
+        active.InfusedDc = Math.Max(active.InfusedDc, infusedDc);
+        active.Acid |= acid;
+        active.RecoveryStarted = false;
         if (active.Stage == 0)
         {
             active.PendingStage = Math.Min(active.PendingStage + raise, proto.Stages.Count);
@@ -140,14 +166,8 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         // A bonus to the save is the same as a lower DC. Treatment is used up by the save it helps.
         var treated = active.TreatBonus;
         active.TreatBonus = 0;
-        var change = _conditions.RollDefense(uid, proto.Defense, proto.Dc - treated, out _, proto.Traits) switch
-        {
-            CFDegree.CriticalSuccess => -2 - strong,
-            CFDegree.Success => -1 - strong,
-            CFDegree.CriticalFailure when proto.FailureRaisesStage => 2,
-            CFDegree.Failure when proto.FailureRaisesStage => 1,
-            _ => 0,
-        };
+        var degree = _conditions.RollDefense(uid, proto.Defense, Math.Max(active.InfusedDc, proto.Dc) - treated, out _, proto.Traits);
+        var change = StageChange(active, proto, degree, strong);
 
         var stage = active.Stage + change;
         if (stage <= 0)
@@ -159,14 +179,44 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         return EnterStage(uid, proto, active, stage);
     }
 
+    /// <summary>Two ordinary saves form a pair. A critical success consumes a partial pair too.</summary>
+    public static int StageChange(CFActiveAffliction active, CFAfflictionPrototype proto, CFDegree degree, int extraRecovery)
+    {
+        var virulent = proto.Traits.Contains("Virulent");
+        active.RecoveryStarted = virulent && degree == CFDegree.Success && !active.RecoveryStarted;
+        return degree switch
+        {
+            CFDegree.CriticalSuccess => (virulent ? -1 : -2) - extraRecovery,
+            CFDegree.Success when !active.RecoveryStarted => -1 - extraRecovery,
+            CFDegree.CriticalFailure when proto.FailureRaisesStage => 2,
+            CFDegree.Failure when proto.FailureRaisesStage => 1,
+            _ => 0,
+        };
+    }
+
     private bool EnterStage(EntityUid uid, CFAfflictionPrototype proto, CFActiveAffliction active, int stage)
     {
         stage = Math.Clamp(stage, 1, proto.Stages.Count);
+        if (active.Id == ForbiddenCravings && !EnterCravings(uid, active, ref stage))
+            return false;
         active.Stage = stage;
 
         var data = proto.Stages[stage - 1];
+        if (data.SickenedUntilCured > active.SickenedUntilCured)
+        {
+            var sickness = _conditions.AfflictionSickness(uid, data.SickenedUntilCured);
+            active.SickenedUntilCured = Math.Max(active.SickenedUntilCured, sickness);
+        }
+
         active.NextTick = _timing.CurTime + (data.Seconds > 0f ? TimeSpan.FromSeconds(data.Seconds) : WorldTime(data.WorldMinutes));
-        _effects.Run(data.Effects, new CFEffectArgs { User = uid, Source = uid, Target = uid, Position = Transform(uid).Coordinates, Dc = proto.Dc, Traits = proto.Traits });
+        _effects.Run(data.Effects, new CFEffectArgs
+        {
+            User = uid, Source = uid, Target = uid,
+            Position = Transform(uid).Coordinates,
+            Dc = Math.Max(proto.Dc, active.InfusedDc),
+            Traits = proto.Traits,
+            DamageTypeOverride = active.Acid ? "Acid" : null,
+        });
 
         // A stage with no time on it is the end of the track, such as death.
         return data.Seconds > 0f || data.WorldMinutes > 0f;
@@ -187,13 +237,14 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         return false;
     }
 
-    /// <summary>Ends every poison (or every disease) on the creature, as a cure does. Returns how many ended.</summary>
-    public int Cure(EntityUid uid, CFConditionKind marker)
+    /// <summary>End one case, or all afflictions matching a marker when no case is specified.</summary>
+    public int Cure(EntityUid uid, CFConditionKind marker, CFActiveAffliction? only = null)
     {
         if (!TryComp(uid, out CFAfflictionsComponent? comp))
             return 0;
 
-        var cured = comp.Active.RemoveAll(active => _prototypes.Resolve(active.Id, out var proto) && Marker(proto) == marker);
+        var cured = comp.Active.RemoveAll(active => (only == null || active == only)
+            && _prototypes.Resolve(active.Id, out var proto) && Marker(proto) == marker);
         if (cured > 0)
             RefreshMarkers(uid, comp);
 
@@ -210,7 +261,7 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         foreach (var active in comp.Active)
         {
             if (_prototypes.Resolve(active.Id, out var proto) && Marker(proto) == marker)
-                dc = Math.Max(dc ?? 0, proto.Dc);
+                dc = Math.Max(dc ?? 0, Math.Max(proto.Dc, active.InfusedDc));
         }
 
         return dc;
@@ -229,24 +280,33 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         }
     }
 
-    /// <summary>Poisoned or diseased, by the affliction's trait. Anything else, such as drink, has no marker.</summary>
+    /// <summary>Use the affliction trait to determine the HUD marker and eligible treatments.</summary>
     private static CFConditionKind? Marker(CFAfflictionPrototype proto)
     {
+        if (proto.Traits.Contains("Curse"))
+            return CFConditionKind.Cursed;
         if (proto.Traits.Contains("Poison"))
             return CFConditionKind.Poisoned;
 
         return proto.Traits.Contains("Disease") ? CFConditionKind.Diseased : null;
     }
 
-    /// <summary>Keeps the Poisoned and Diseased conditions, which the HUD shows, at the worst stage running.</summary>
+    /// <summary>Show the highest stage for each type of affliction on the HUD.</summary>
     private void RefreshMarkers(EntityUid uid, CFAfflictionsComponent comp)
     {
         var poison = 0;
         var disease = 0;
+        var curse = 0;
+        var sickened = 0;
+        var slowed = 0;
         foreach (var active in comp.Active)
         {
             if (!_prototypes.Resolve(active.Id, out var proto))
                 continue;
+
+            sickened = Math.Max(sickened, active.SickenedUntilCured);
+            if (active.Stage > 0 && active.Stage <= proto.Stages.Count)
+                slowed = Math.Max(slowed, proto.Stages[active.Stage - 1].Slowed);
 
             // An onset counts as stage 1 for the marker: the creature knows it has been bitten.
             var stage = Math.Max(1, active.Stage);
@@ -255,14 +315,19 @@ public sealed partial class CFAfflictionSystem : EntitySystem
                 case CFConditionKind.Poisoned:
                     poison = Math.Max(poison, stage);
                     break;
+                case CFConditionKind.Cursed:
+                    curse = Math.Max(curse, stage);
+                    break;
                 case CFConditionKind.Diseased:
                     disease = Math.Max(disease, stage);
                     break;
             }
         }
 
+        _conditions.SetAfflictionSymptoms(uid, sickened, slowed);
         _conditions.SetMarker(uid, CFConditionKind.Poisoned, poison);
         _conditions.SetMarker(uid, CFConditionKind.Diseased, disease);
+        _conditions.SetMarker(uid, CFConditionKind.Cursed, curse);
     }
 
     private TimeSpan WorldTime(float worldMinutes)

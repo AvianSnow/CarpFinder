@@ -164,7 +164,8 @@ public sealed class CFIconicSpellTest : GameTest
     [Test]
     public async Task HauntingHymnDeafensOnACriticalFailure()
     {
-        await Floor(new Box2i(-1, -1, 3, 1));
+        // The footprint's top is exclusive. Keep all three targets, including (2, 1), clear of walls.
+        await Floor(new Box2i(-1, -1, 4, 2));
         await Server.WaitAssertion(() =>
         {
             var caster = Mob(0, 0);
@@ -246,7 +247,8 @@ public sealed class CFIconicSpellTest : GameTest
     [Test]
     public async Task DizzyingColorsBlinds()
     {
-        await Floor(new Box2i(-1, -1, 3, 1));
+        // The footprint's top is exclusive. Keep all three targets, including (2, 1), clear of walls.
+        await Floor(new Box2i(-1, -1, 4, 2));
         await Server.WaitAssertion(() =>
         {
             var caster = Mob(0, 0);

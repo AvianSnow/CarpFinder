@@ -4,11 +4,13 @@ using Content.Server.Station.Systems;
 using Content.Shared.Body;
 using Content.Shared.CF.Shop;
 using Content.Shared.Chat;
+using Content.Shared.DoAfter;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Preferences;
+using Content.Shared.Popups;
 using Robust.Server.GameObjects;
 using Robust.Shared.Enums;
 using Robust.Shared.Player;
@@ -43,6 +45,9 @@ public sealed partial class CFShopkeeperServerSystem : EntitySystem
     [Dependency] private HumanoidProfileSystem _humanoid = default!;
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
     [Dependency] private CFShopSystem _shop = default!;
+    [Dependency] private CFShopkeeperSystem _prices = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CFGOAPDriverSystem _brain = default!;
     [Dependency] private RotateToFaceSystem _rotate = default!;
 
@@ -91,18 +96,32 @@ public sealed partial class CFShopkeeperServerSystem : EntitySystem
         if (!Equals(args.UiKey, CFShopkeeperUiKey.Key) || ent.Comp.LeaveAt != null)
             return;
 
-        if (!_ui.IsUiOpen(ent.Owner, CFShopkeeperUiKey.Key))
+        if (ent.Comp.Conversations.Count == 0 && !_ui.IsUiOpen(ent.Owner, CFShopkeeperUiKey.Key))
             _brain.Resume(ent.Owner);
     }
 
     [SubscribeLocalEvent]
     private void OnBuy(Entity<CFShopkeeperComponent> ent, ref CFShopkeeperBuyMessage args)
     {
-        if (ent.Comp.LeaveAt != null)
-            return;
+        BuyQuoted(ent, args.Actor, args.Lines, args.ShownMarkup);
+    }
 
-        if (_shop.Buy(args.Actor, args.Lines, ent.Comp.Markup) > 0)
+    public int BuyQuoted(Entity<CFShopkeeperComponent> ent, EntityUid buyer, List<CFShopPurchaseLine> lines, int shownMarkup)
+    {
+        if (ent.Comp.LeaveAt != null)
+            return 0;
+
+        var markup = _prices.MarkupFor(ent, buyer);
+        if (markup != shownMarkup)
+        {
+            _popup.PopupEntity(Loc.GetString("cf-attitude-new-price"), ent, buyer);
+            return 0;
+        }
+
+        var count = _shop.Buy(buyer, lines, markup);
+        if (count > 0)
             TrySay(ent, ent.Comp.Farewells);
+        return count;
     }
 
     /// <summary>A merchant has joined: whoever stands in for them goes at once.</summary>
@@ -113,11 +132,38 @@ public sealed partial class CFShopkeeperServerSystem : EntitySystem
             _nextCheck = TimeSpan.Zero;
     }
 
+    public void Listen(EntityUid target, DoAfterId conversation)
+    {
+        if (!TryComp(target, out CFShopkeeperComponent? keeper) || keeper.LeaveAt != null)
+            return;
+
+        keeper.Conversations.Add(conversation);
+        _brain.Pause(target);
+        _rotate.TryFaceCoordinates(target, _transform.GetWorldPosition(conversation.Uid));
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
         var now = _timing.CurTime;
+        var deals = EntityQueryEnumerator<CFShopkeeperDealComponent>();
+        while (deals.MoveNext(out var buyer, out var deal))
+        {
+            var before = deal.Offers.Count;
+            foreach (var (id, offer) in deal.Offers)
+            {
+                if (offer.Until <= now || !TryGetEntity(id, out _))
+                    deal.Offers.Remove(id);
+            }
+
+            if (deal.Offers.Count != before)
+                Dirty(buyer, deal);
+
+            if (deal.Offers.Count == 0)
+                RemCompDeferred<CFShopkeeperDealComponent>(buyer);
+        }
+
         var keepers = EntityQueryEnumerator<CFShopkeeperComponent>();
         while (keepers.MoveNext(out var uid, out var keeper))
         {
@@ -126,6 +172,16 @@ public sealed partial class CFShopkeeperServerSystem : EntitySystem
                 if (now >= leaveAt)
                     Vanish((uid, keeper));
                 continue;
+            }
+
+            if (keeper.Conversations.Count > 0)
+            {
+                keeper.Conversations.RemoveAll(id => !_doAfter.IsRunning(id));
+                if (keeper.Conversations.Count > 0)
+                    continue;
+
+                if (!_ui.IsUiOpen(uid, CFShopkeeperUiKey.Key))
+                    _brain.Resume(uid);
             }
 
             if (now >= keeper.NextIdle && PlayerNear((uid, keeper)))

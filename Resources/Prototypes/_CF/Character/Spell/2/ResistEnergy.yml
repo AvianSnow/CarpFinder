@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: ResistEnergy
+  name: Resist Energy
+  rank: 2
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 creature
+  duration: 10 minutes
+  summary: The target gains resistance 5 to acid, cold, electricity, fire or sonic, picked from the action wheel.
+  heightened: "The resistance increases by 5 for every 2 ranks above 2nd. More targets at rank 4: TBA"

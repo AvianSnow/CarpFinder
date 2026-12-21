@@ -12,7 +12,6 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.Phylactery;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Shop;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;

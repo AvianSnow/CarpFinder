@@ -12,3 +12,6 @@
     - "Water"
   prerequisites:
     - "Arcane Cascade"
+  grants:
+    - !type:CFGrantSwim
+      convergentTides: true

@@ -1,0 +1,11 @@
+- type: cfSpell
+  id: AnimalForm
+  name: Animal Form
+  rank: 2
+  traditions: [Primal]
+  traits: [Concentrate, Manipulate, Polymorph]
+  actionCost: Two
+  components: Somatic, verbal
+  duration: 1 minute
+  summary: You transform into a chosen animal of a limited level. You gain its attacks, movement, and senses.
+  heightened: Higher ranks allow stronger animals.

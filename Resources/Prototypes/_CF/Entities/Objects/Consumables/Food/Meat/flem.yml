@@ -1,0 +1,279 @@
+# Ported from CP14 by the CF converter.
+
+# Flem meat
+- type: entity
+  id: CFFoodMeatFlemHead
+  parent: CFFoodMeatBase
+  name: raw flem head
+  description: Honestly looks quite tasty.
+  components:
+  - type: CFItemPrice
+    copper: 3
+  - type: FlavorProfile
+    flavors:
+      - fishy
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    state: flem_head
+  - type: Item
+    size: Normal
+    shape:
+    - 0,0,1,1
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 12
+      - ReagentId: Fat
+        Quantity: 2
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodMeatFlemHeadCooked
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatMonster
+
+- type: entity
+  id: CFFoodMeatFlemHeadCooked
+  parent: CFFoodMeatFlemHead
+  name: cooked flem head
+  components:
+  - type: CFItemPrice
+    copper: 11
+  - type: Sprite
+    state: flem_head_cooked
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 7
+      - ReagentId: Protein
+        Quantity: 12
+      - ReagentId: Fat
+        Quantity: 5
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatMonster
+
+- type: entity
+  id: CFFoodMeatFlemTorso
+  parent: CFFoodMeatBase
+  name: raw flem torso
+  description: Seems to be hollow.
+  components:
+  - type: CFItemPrice
+    copper: 4
+  - type: FlavorProfile
+    flavors:
+      - fishy
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    state: flem_torso
+  - type: Item
+    size: Normal
+    shape:
+    - 0,0,1,1
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 35
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 24
+      - ReagentId: Fat
+        Quantity: 1
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodMeatFlemTorsoCooked
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatMonster
+
+- type: entity
+  id: CFFoodMeatFlemTorsoCooked
+  parent: CFFoodMeatFlemTorso
+  name: cooked flem torso
+  components:
+  - type: CFItemPrice
+    copper: 14
+  - type: Sprite
+    state: flem_torso_cooked
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 35
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 6
+      - ReagentId: Protein
+        Quantity: 15
+      - ReagentId: Fat
+        Quantity: 2
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatMonster
+
+- type: entity
+  id: CFFoodMeatFlemTorsoCut
+  parent: CFFoodMeatSliceBase
+  name: raw flem ring
+  description: Onions not included.
+  components:
+  - type: CFItemPrice
+    copper: 3
+  - type: FlavorProfile
+    flavors:
+      - fishy
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    layers:
+      - state: flem_torso_cut
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 10
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 1
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 5
+      - ReagentId: Fat
+        Quantity: 0.5
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodMeatFlemTorsoCookedCut
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatSlice
+    - CFMeatMonster
+
+- type: entity
+  id: CFFoodMeatFlemTorsoCookedCut
+  parent: CFFoodMeatFlemTorsoCut
+  name: fishy rings
+  components:
+  - type: CFItemPrice
+    copper: 18
+  - type: Sprite
+    layers:
+      - state: flem_torso_cut_cooked
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 10
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2
+      - ReagentId: Protein
+        Quantity: 5
+      - ReagentId: Fat
+        Quantity: 0.5
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatSlice
+    - CFMeatMonster
+
+- type: entity
+  id: CFFoodMeatFlemLeg
+  parent: CFFoodMeatBase
+  name: raw flem leg
+  description: Probally not the best part to eat. but you never know until you try.
+  components:
+  - type: CFItemPrice
+    copper: 4
+  - type: FlavorProfile
+    flavors:
+      - fishy
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    state: flem_leg
+  - type: Item
+    size: Tiny
+    shape:
+    - 0,0,0,0
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 10
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 0.2
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 5
+      - ReagentId: Fat
+        Quantity: 0.1
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodMeatFlemLegCooked
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatLeg
+    - CFMeatMonster
+
+- type: entity
+  id: CFFoodMeatFlemLegCooked
+  parent: CFFoodMeatFlemLeg
+  name: fish sticks
+  description: Like fries. But fish!
+  components:
+  - type: CFItemPrice
+    copper: 15
+  - type: Sprite
+    state: flem_leg_cooked
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 10
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 0.2
+      - ReagentId: Protein
+        Quantity: 5
+      - ReagentId: Fat
+        Quantity: 0.1
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatLeg
+    - CFMeatMonster

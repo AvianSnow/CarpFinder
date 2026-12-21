@@ -1,3 +1,5 @@
+using Content.Shared.CF.Afflictions;
+using Content.Shared.CF.Classes;
 using System.Linq;
 using Robust.Shared.Containers;
 using Content.Shared.CF.Crafting;
@@ -14,6 +16,8 @@ using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.ZLevels;
 using Content.Shared.Inventory;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Prototypes;
@@ -36,6 +40,63 @@ public sealed partial class CFGrantLore : CFGrant
             combat.TrainedSkills.Add("Lore");
 
         entities.Dirty(args.Mob, combat);
+    }
+}
+
+/// <summary>The tome's two skills are lent until daily preparation or loss of the book.</summary>
+public sealed partial class CFGrantTomeTraining : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        entities.EnsureComponent<CFTomeTrainingComponent>(args.Mob);
+    }
+}
+
+/// <summary>Remember the implement chosen for the Thaumaturge's level 7 upgrade.</summary>
+public sealed partial class CFGrantImplementAdept : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        const string prefix = CFOptionChoices.NamedPrefix + "Adept";
+        if (entities.System<CFCharacterFeatureSystem>().Pick(args.Mob, args.Source) is not { } pick
+            || !pick.StartsWith(prefix, StringComparison.Ordinal))
+            return;
+
+        var name = pick[prefix.Length..];
+        CFImplementKind kind;
+        if (name.StartsWith("Wand", StringComparison.Ordinal))
+        {
+            if (!entities.System<CFWandSystem>().Upgrade(args.Mob, name["Wand".Length..]))
+                return;
+
+            kind = CFImplementKind.Wand;
+        }
+        else if (!Enum.TryParse(name, out kind))
+            return;
+
+        var options = entities.EnsureComponent<CFCombatOptionsComponent>(args.Mob);
+        options.AdeptImplement = kind;
+        entities.Dirty(args.Mob, options);
+        if (kind == CFImplementKind.Chalice)
+            entities.EnsureComponent<CFChaliceAdeptComponent>(args.Mob);
+        if (kind == CFImplementKind.Lantern)
+            entities.System<CFLanternSystem>().Upgrade(args.Mob);
+    }
+}
+
+/// <summary>The warpriest's third doctrine covers the deity's favored weapon even if it is advanced.</summary>
+public sealed partial class CFGrantWarpriestExpertise : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var combat = entities.EnsureComponent<CFCombatantComponent>(args.Mob);
+        combat.WarpriestExpertise = true;
+        entities.Dirty(args.Mob, combat);
+        if (combat.FavoredWeapons.Count > 0)
+            entities.System<CFCriticalSpecializationSystem>().Add(args.Mob, new CFCriticalSpecialization
+            {
+                Weapons = new(combat.FavoredWeapons),
+            });
     }
 }
 
@@ -266,6 +327,28 @@ public sealed partial class CFGrantRage : CFGrant
     }
 }
 
+/// <summary>A created body has no need for food. Leave thirst and other needs intact.</summary>
+public sealed partial class CFGrantNoHunger : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        if (entities.TryGetComponent(args.Mob, out SatiationComponent? needs))
+            entities.System<SatiationSystem>().RemoveSatiationType((args.Mob, needs), SatiationSystem.Hunger);
+    }
+}
+
+/// <summary>Immunity to one named affliction, leaving other diseases and poisons alone.</summary>
+public sealed partial class CFGrantAfflictionImmunity : CFGrant
+{
+    [DataField(required: true)]
+    public ProtoId<CFAfflictionPrototype> Affliction;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        entities.EnsureComponent<CFConditionImmunityComponent>(args.Mob).Afflictions.Add(Affliction);
+    }
+}
+
 /// <summary>Makes one result of a save a degree better, such as a success against fear becoming a critical success.</summary>
 public sealed partial class CFGrantSaveUpgrade : CFGrant
 {
@@ -456,6 +539,8 @@ public sealed partial class CFGrantLight : CFGrant
         lights.SetColor(args.Mob, Color, light);
         lights.SetCastShadows(args.Mob, true, light);
         lights.SetEnabled(args.Mob, true, light);
+        entities.System<CFCharacterFeatureSystem>().GrantAction(args.Mob, "CFActToggleGlow");
+        entities.System<Content.Shared.CF.Lighting.CFLightSystem>().Forget();
     }
 }
 
@@ -512,7 +597,7 @@ public sealed partial class CFGrantSpellcasting : CFGrant
     public CFSpellTradition Tradition;
 
     [DataField(required: true)]
-    public Content.Shared.CF.Preferences.CFAbility Ability;
+    public Content.Shared.CF.Character.CFAbility Ability;
 
     [DataField]
     public bool Prepared;
@@ -656,6 +741,12 @@ public sealed partial class CFGrantEidolon : CFGrant
     public ProtoId<CFDamageTypePrototype>? Resistance;
 
     [DataField]
+    public CFSense? NaturalVision;
+
+    [DataField]
+    public int MotionSenseFeet;
+
+    [DataField]
     public bool VoidHealing;
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
@@ -669,6 +760,8 @@ public sealed partial class CFGrantEidolon : CFGrant
         link.SpeedFeet = SpeedFeet;
         link.Resistance = Resistance;
         link.VoidHealing = VoidHealing;
+        link.NaturalVision = NaturalVision;
+        link.MotionSenseFeet = MotionSenseFeet;
     }
 }
 
@@ -678,6 +771,9 @@ public sealed partial class CFGrantEidolonBuild : CFGrant
     /// <summary>Null leaves the key attribute alone.</summary>
     [DataField]
     public bool? DexterityKey;
+
+    [DataField] public bool SteedForm;
+    [DataField] public bool Hulking;
 
     /// <summary>Empty leaves the attack alone.</summary>
     [DataField]
@@ -731,6 +827,10 @@ public sealed partial class CFGrantEidolonBuild : CFGrant
             link.Versatile = Versatile;
 
         link.ExtraSpeed += ExtraSpeed;
+        link.SteedForm |= SteedForm;
+        link.Hulking |= Hulking;
+        if (Hulking || SteedForm)
+            entities.System<CFEidolonSystem>().RefreshForm(args.Mob, link);
         link.Senses |= Senses;
         link.BloodlettingClaws |= BloodlettingClaws;
         link.ReactiveDismissal |= ReactiveDismissal;
@@ -985,7 +1085,7 @@ public sealed partial class CFGrantAction : CFGrant
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        entities.System<CFCharacterFeatureSystem>().GrantAction(args.Mob, Action);
+        entities.System<CFCharacterFeatureSystem>().GrantAction(args.Mob, Action, args.Source);
     }
 }
 
@@ -998,6 +1098,9 @@ public sealed partial class CFGrantPet : CFGrant
 {
     [DataField(required: true)]
     public CFPetKind Kind;
+
+    /// <summary>Faithful Steed requires a companion that can carry the character.</summary>
+    [DataField] public bool Mount;
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
@@ -1117,7 +1220,7 @@ public sealed partial class CFGrantOption : CFGrant
         var features = entities.System<CFCharacterFeatureSystem>();
         if (Option is { } option)
         {
-            features.SetOption(args.Mob, option);
+            features.SetOption(args.Mob, option, args.Source);
 
             // Reactions still coded as a flag take their place in the reaction order too.
             if (CFReactionSystem.BuiltIn(option) is { } reaction)
@@ -1167,6 +1270,9 @@ public sealed partial class CFGrantTemperatureTolerance : CFGrant
 public sealed partial class CFGrantSeek : CFGrant
 {
     [DataField]
+    public bool Hearing;
+
+    [DataField]
     public int Bonus;
 
     [DataField]
@@ -1185,6 +1291,7 @@ public sealed partial class CFGrantSeek : CFGrant
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         var had = entities.EnsureComponent<CFSeekSenseComponent>(args.Mob, out var sense);
+        sense.Hearing = Hearing && (!had || sense.Hearing);
         if (!had)
             sense.Traits = new List<ProtoId<CFTraitPrototype>>(Traits);
         else if (Traits.Count == 0)
@@ -1355,6 +1462,21 @@ public sealed partial class CFGrantIgnoreTerrain : CFGrant
     }
 }
 
+/// <summary>Steady Balance, or the same benefits only on specific terrain.</summary>
+public sealed partial class CFGrantBalance : CFGrant
+{
+    [DataField] public CFTerrainCause? Cause;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var walker = entities.System<CFTerrainSystem>().Walker(args.Mob);
+        if (Cause is { } cause)
+            walker.SteadyOn.Add(cause);
+        else
+            walker.SteadyBalance = true;
+    }
+}
+
 /// <summary>Ignores the non-magical difficult terrain of the favored terrain the player picked (Favored Terrain).</summary>
 public sealed partial class CFGrantFavoredTerrain : CFGrant
 {
@@ -1369,6 +1491,16 @@ public sealed partial class CFGrantFavoredTerrain : CFGrant
         var walker = entities.System<CFTerrainSystem>().Walker(args.Mob);
         walker.IgnoresNonMagical.UnionWith(CFFavoredTerrains.Causes(terrain));
         entities.Dirty(args.Mob, walker);
+    }
+}
+
+/// <summary>A Faithful Steed ignores the terrain its Champion chooses.</summary>
+public sealed partial class CFGrantAcclimatedMount : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var pick = entities.System<CFCharacterFeatureSystem>().Pick(args.Mob, args.Source);
+        entities.EnsureComponent<CFAcclimatedMountComponent>(args.Mob).Choose(pick);
     }
 }
 
@@ -1468,11 +1600,11 @@ public sealed partial class CFGrantChosen : CFGrant
 public sealed partial class CFGrantFamiliarGift : CFGrant
 {
     [DataField(required: true)]
-    public Content.Shared.CF.Spells.CFFamiliarGift Gift = new();
+    public Content.Shared.CF.Classes.CFFamiliarGift Gift = new();
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        var witch = entities.EnsureComponent<Content.Shared.CF.Spells.CFWitchComponent>(args.Mob);
+        var witch = entities.EnsureComponent<Content.Shared.CF.Classes.CFWitchComponent>(args.Mob);
         witch.Gifts.Add(Gift);
     }
 }
@@ -1529,7 +1661,7 @@ public sealed partial class CFGrantVials : CFGrant
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
         entities.System<CFCharacterFeatureSystem>().GrantAction(args.Mob, Action);
-        entities.System<Content.Shared.CF.Alchemy.CFQuickAlchemySystem>().Refill(args.Mob);
+        entities.System<Content.Shared.CF.Classes.CFQuickAlchemySystem>().Refill(args.Mob);
     }
 }
 
@@ -1553,7 +1685,7 @@ public sealed partial class CFGrantBloodMagic : CFGrant
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        var blood = entities.EnsureComponent<Content.Shared.CF.Spells.CFBloodMagicComponent>(args.Mob);
+        var blood = entities.EnsureComponent<Content.Shared.CF.Classes.CFBloodMagicComponent>(args.Mob);
         blood.Spells.UnionWith(Spells);
         blood.OnSelf.AddRange(OnSelf);
         blood.OnTarget.AddRange(OnTarget);
@@ -1568,10 +1700,10 @@ public sealed partial class CFGrantBloodMagic : CFGrant
 public sealed partial class CFGrantCurse : CFGrant
 {
     [DataField]
-    public List<Content.Shared.CF.Spells.CFCurseBonus> PerValue = new();
+    public List<Content.Shared.CF.Classes.CFCurseBonus> PerValue = new();
 
     [DataField]
-    public List<Content.Shared.CF.Spells.CFCurseBonus> AtTwo = new();
+    public List<Content.Shared.CF.Classes.CFCurseBonus> AtTwo = new();
 
     [DataField]
     public List<CFConditionKind> Conditions = new();
@@ -1587,7 +1719,7 @@ public sealed partial class CFGrantCurse : CFGrant
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        var curse = entities.EnsureComponent<Content.Shared.CF.Spells.CFCurseboundComponent>(args.Mob);
+        var curse = entities.EnsureComponent<Content.Shared.CF.Classes.CFCurseboundComponent>(args.Mob);
         curse.PerValue.AddRange(PerValue);
         curse.AtTwo.AddRange(AtTwo);
         curse.Conditions.AddRange(Conditions);

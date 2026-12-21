@@ -31,6 +31,119 @@
     footstepSoundCollection:
       collection: FootstepWood
 
+# Passable terrain uses vladimir.s's existing small rock sprites (CC-BY-SA-4.0).
+- type: entity
+  id: CFCaveScree
+  name: loose stone
+  description: Loose shards of rock that shift underfoot.
+  categories: [ ForkFiltered ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: _CF/Structures/Flora/Rocks/rocks_small.rsi
+    layers:
+    - state: rock0
+      scale: 0.4,0.4
+      offset: -0.22,0.16
+    - state: rock3
+      scale: 0.35,0.35
+      offset: 0.2,0.18
+    - state: rock7
+      scale: 0.5,0.5
+      offset: 0,-0.15
+  - type: CFDifficultTerrain
+    cause: Stone
+
+- type: entity
+  id: CFCavePinch
+  name: narrow passage
+  description: Stone juts in on either side. There is just enough space to shuffle through.
+  categories: [ ForkFiltered ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: _CF/Structures/Flora/Rocks/rocks_small.rsi
+    layers:
+    - state: rock2
+      scale: 0.55,0.85
+      offset: -0.36,0.05
+    - state: rock5
+      scale: 0.55,0.85
+      offset: 0.36,0.05
+  - type: CFDifficultTerrain
+    cause: Tight
+
+# The blue-grey tint distinguishes a crevice from ordinary mineable rock.
+- type: entity
+  id: CFCaveCrevice
+  parent: CFWallStone
+  name: rock crevice
+  description: A crack runs through the blue-grey rock. A trained acrobat could squeeze through from the side.
+  components:
+  - type: Sprite
+    color: "#b3cde0"
+  - type: CFSqueezePassage
+
+# Distinct from ordinary loose stone. These slabs move underfoot.
+- type: entity
+  id: CFUnsteadyRock
+  name: rocking slabs
+  description: Each slab tilts when you step on it. Balance to cross.
+  categories: [ ForkFiltered ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: _CF/Structures/Flora/Rocks/rocks_small.rsi
+    layers:
+    - state: rock6
+  - type: CFDifficultTerrain
+    cause: Stone
+    balanceDc: 15
+
+# The parent supplies an anchored, passable marker.
+- type: entity
+  parent: CFUnsteadyRock
+  id: CFLooseRoots
+  name: loose roots
+  description: Your boots catch on the roots of these plants. Balance to cross.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Flora/high_bush.rsi
+    drawdepth: FloorObjects
+    layers:
+    - state: grass_high_bush1
+      scale: 0.5,0.5
+  - type: CFDifficultTerrain
+    cause: Plants
+    balanceDc: 15
+
+- type: entity
+  parent: CFUnsteadyRock
+  id: CFUnstableMarsh
+  name: sinking reed bed
+  description: The ground gives under your feet. Balance to cross the reeds.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Flora/water_reeds.rsi
+    drawdepth: FloorObjects
+    layers:
+    - state: small1
+  - type: CFDifficultTerrain
+    cause: Water
+    balanceDc: 15
+
 # Water plants, for looks only. CP14's are gathered for alchemy; these are not.
 - type: entity
   id: CFWaterLilies

@@ -253,11 +253,32 @@ public static class CFPreparedSpells
             }
         }
 
-        if (!learned && SlotLeft(book, baseRank))
+        if (book.EvolutionSpells.Contains(spell))
+        {
+            var rank = EvolutionRank(book);
+            if (!book.EvolutionSpent && rank >= Math.Max(1, baseRank) && !ranks.Contains(rank))
+                ranks.Add(rank);
+        }
+        else if (!learned && SlotLeft(book, baseRank))
             ranks.Add(baseRank);
 
         ranks.Sort();
         return ranks;
+    }
+
+    /// <summary>This slot moves up with the caster. Raising the rank never refreshes a spent slot.</summary>
+    public static int EvolutionRank(CFCastingEntry book)
+    {
+        if (book.Prepared || book.EvolutionSpells.Count == 0)
+            return 0;
+
+        for (var rank = book.Slots.Count - 1; rank > 0; rank--)
+        {
+            if (book.Slots[rank] > 0)
+                return rank;
+        }
+
+        return 0;
     }
 
     private static bool SlotLeft(CFCastingEntry book, int rank)
@@ -290,6 +311,7 @@ public static class CFPreparedSpells
     /// <summary>A long rest: what was planned becomes what is prepared, every charge ready.</summary>
     public static void Refresh(CFCastingEntry book)
     {
+        book.EvolutionSpent = false;
         book.PreparedSlots.Clear();
         foreach (var planned in book.PlannedSlots)
             book.PreparedSlots.Add(new CFPreparedSlot(planned.Spell, planned.Rank));

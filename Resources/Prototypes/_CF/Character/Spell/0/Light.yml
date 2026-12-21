@@ -1,0 +1,11 @@
+- type: cfSpell
+  id: Light
+  name: Light
+  rank: 0
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Concentrate, Light, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 120 feet
+  duration: Until your next daily preparations
+  summary: An orb sheds bright light in a 20-foot radius and dim light for 20 feet more. Up to four at once.

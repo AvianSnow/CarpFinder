@@ -1,7 +1,7 @@
 // Ported from Starlight (https://github.com/ss14Starlight/space-station-14), its UI themes.
 using Content.Client.Stylesheets.Colorspace;
 using Content.Client.Stylesheets.Palette;
-using Content.Shared.CF.UserInterface;
+using Content.Shared.CF.Stylesheets;
 
 namespace Content.Client.CF.Stylesheets;
 

@@ -1,0 +1,16 @@
+- type: cfSpell
+  id: GaleBlast
+  name: Gale Blast
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Air, Cantrip, Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  area: 5-foot emanation
+  defense: Fortitude
+  summary: A burst of wind deals 1d6 bludgeoning damage and can push creatures away.
+  criticalSuccess: The creature is unaffected.
+  success: Half damage.
+  failure: Full damage and the creature is pushed 5 feet.
+  criticalFailure: Double damage and the creature is pushed 10 feet.
+  heightened: Damage increases by 1d6 at 3rd rank and every 2 ranks after.

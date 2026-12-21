@@ -1,3 +1,5 @@
+using Content.Server.CF.Classes;
+using Content.Shared.CF.Classes;
 using System.Linq;
 using System.Collections.Generic;
 using System.Numerics;
@@ -8,7 +10,6 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
 using Robust.Shared.Prototypes;
 using Content.Shared.CombatMode;
@@ -297,7 +298,7 @@ public sealed class CFSocialActionTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var finishers = SEntMan.System<Content.Shared.CF.Actions.CFFinisherSystem>();
+            var finishers = SEntMan.System<Content.Shared.CF.Classes.CFFinisherSystem>();
             var hero = Hero();
             var options = Options(hero).Comp;
             options.PanacheStyle = true;
@@ -355,8 +356,8 @@ public sealed class CFSocialActionTest : GameTest
                 .Any(action => SEntMan.GetComponent<MetaDataComponent>(action).EntityPrototype?.ID == "CFActBonMot");
             Assert.That(hasBonMot);
             SEntMan.System<CFEffectSystem>().Run(
-                new System.Collections.Generic.List<CFEffect> { new CFGainPanacheEffect() },
-                new CFEffectArgs { User = hero, Source = hero, Target = hero });
+                new System.Collections.Generic.List<CFEffect> { new CFBonMotEffect() },
+                new CFEffectArgs { User = hero, Source = hero, Target = Foe(1) });
             Assert.That(options.Panache, Is.True);
         });
     }

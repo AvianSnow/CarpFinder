@@ -1,0 +1,78 @@
+# Monster Core p. 217, creature 1. https://2e.aonprd.com/NPCs.aspx?ID=3080
+# Uses its fist. Ranged seeds, ensnare, changing shape, plant speech and Verdant Burst are pending.
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobGourdLeshy
+  name: gourd leshy
+  description: A small vine walker with a hollow gourd for a head.
+  components:
+    - type: GhostRole
+      name: cf-ghost-gourd-leshy-name
+      description: cf-ghost-gourd-leshy-desc
+    - type: Sprite
+      drawdepth: SmallMobs
+      layers:
+        - map: ["enum.DamageStateVisualLayers.Base"]
+          sprite: _CF/Mobs/Creatures/Plant/gourd_leshy.rsi
+          state: alive
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: alive
+        Critical:
+          Base: dead
+        Dead:
+          Base: dead
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 2.5
+      baseSprintSpeed: 4.5
+    - type: CFSenses
+      lowLightVision: true
+    - type: NightVision
+      enabled: true
+      prioritized: true
+      noiseAmount: 0
+      lightingColor: "#9BB6FF18"
+    - type: CFLanguages
+      known: [ Common, Fey ]
+    - type: CFGOAP
+      tactics: Beast
+    - type: CFCombatant
+      size: Small
+      level: 1
+      diesAtZeroHp: true
+      armorClass: 17
+      speedFeet: 25
+      maxHp: 20
+      currentHp: 20
+      printedFortitude: 5
+      printedReflex: 9
+      printedWill: 7
+      printedPerception: 5
+      printedAttack: 7
+      printedDamage: 2
+      trainedSkills: [ Nature, Stealth ]
+      printedSkills:
+        Nature: 5
+        Stealth: 7
+    - type: CFAbilityScore
+      abilityModifiers:
+        Strength: 2
+        Dexterity: 4
+        Constitution: 2
+        Intelligence: -1
+        Wisdom: 2
+        Charisma: 0
+    - type: CFCombatOptions
+      naturalDice: 1
+      naturalDie: 4
+      naturalType: Bludgeoning
+      naturalAgile: true
+      naturalFinesse: true
+    - type: CFTrait
+      traits: [ Plant, Leshy ]
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        19: Critical
+        20: Dead

@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Cleric through level 10. https://2e.aonprd.com/Classes.aspx?ID=33
 - type: cfClass
   id: Cleric
   name: cf-class-cleric
@@ -40,6 +40,11 @@
       - [ 3, 2 ]
       - [ 3, 3 ]
       - [ 3, 3, 2 ]
+      - [ 3, 3, 3 ]
+      - [ 3, 3, 3, 2 ]
+      - [ 3, 3, 3, 3 ]
+      - [ 3, 3, 3, 3, 2 ]
+      - [ 3, 3, 3, 3, 3 ]
     prepared: true
   features:
     - level: 1
@@ -70,4 +75,13 @@
           proficiencies:
             - Perception
           rank: Expert
+    - level: 9
+      name: "Resolute Faith"
+      description: "You reach master rank in Will. Successful Will saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Will]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Will
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

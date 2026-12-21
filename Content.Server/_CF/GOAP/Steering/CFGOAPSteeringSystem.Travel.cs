@@ -34,6 +34,7 @@ public sealed partial class CFGOAPSteeringSystem
         if (!TryComp(uid, out CFGOAPSteeringComponent? steering) || _timing.CurTime < steering.NextNavigate)
             return;
 
+        CheckFlight((uid, steering));
         var stop = NextStop((uid, steering), place, alone, out var onRoute);
 
         // Each creature on a route is at its own point along it, so a shared field could not suit them all.
@@ -44,7 +45,7 @@ public sealed partial class CFGOAPSteeringSystem
     private Vector2 NextStop(Entity<CFGOAPSteeringComponent> ent, Vector2 place, bool alone, out bool onRoute)
     {
         onRoute = false;
-        if (CanWalkStraight(ent, place)
+        if (PreferDirectPath(ent, place)
             || Transform(ent).GridUid is not { } grid
             || !TryComp(grid, out MapGridComponent? gridComp))
         {

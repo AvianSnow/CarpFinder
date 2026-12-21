@@ -5,6 +5,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
+using Content.Shared.CF.ZLevels.Flight;
 using Content.Shared.CF.ZLevels.Flight.Components;
 using Content.Shared.Gravity;
 using Content.Shared.IdentityManagement;
@@ -48,6 +49,7 @@ public sealed partial class CFVoidSystem : EntitySystem
     [Dependency] private CFChasmEdgeSystem _chasmEdge = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFSharedZLevelsSystem _zLevels = default!;
+    [Dependency] private CFCreatureFlightSystem _flight = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
@@ -84,7 +86,7 @@ public sealed partial class CFVoidSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnIsWeightless(Entity<CFVoidSlipComponent> ent, ref IsWeightlessEvent args)
     {
-        if (!ent.Comp.Slipping || ent.Comp.LifeStage > ComponentLifeStage.Running)
+        if (ent.Comp.LifeStage > ComponentLifeStage.Running || !ent.Comp.Slipping && !_flight.CanFly(ent))
             return;
 
         // A sky map has no gravity of its own, so off the island a creature would drift and could not steer. It has
@@ -143,6 +145,16 @@ public sealed partial class CFVoidSystem : EntitySystem
                     _popup.PopupEntity(Loc.GetString("cf-void-footing"), uid, uid);
 
                 Release((uid, slip));
+                continue;
+            }
+
+            // Keep watching so a creature that loses flight over the void starts slipping in place.
+            if (_flight.CanFly(uid))
+            {
+                StopSlipping((uid, slip));
+                // Flight can be granted after the tile event, even before the first slip.
+                if (TryComp(uid, out GravityAffectedComponent? gravity) && gravity.Weightless)
+                    _gravity.RefreshWeightless((uid, gravity));
                 continue;
             }
 
@@ -324,7 +336,7 @@ public sealed partial class CFVoidSystem : EntitySystem
         return !HasComp<CFCombatOptionsComponent>(uid) || _conditions.TrySpendReaction(uid, CFReactions.Edge);
     }
 
-    private void Release(Entity<CFVoidSlipComponent> ent)
+    private void StopSlipping(Entity<CFVoidSlipComponent> ent)
     {
         if (ent.Comp.Slipping)
         {
@@ -332,7 +344,11 @@ public sealed partial class CFVoidSystem : EntitySystem
             Dirty(ent);
             _gravity.RefreshWeightless(ent.Owner);
         }
+    }
 
+    private void Release(Entity<CFVoidSlipComponent> ent)
+    {
+        StopSlipping(ent);
         RemCompDeferred<CFVoidSlipComponent>(ent);
     }
 

@@ -196,7 +196,7 @@ public sealed class CFGuideEmbedTest : GameTest
         await Client.WaitAssertion(() =>
         {
             var spells = CProtoMan.EnumeratePrototypes<CFSpellPrototype>().ToList();
-            for (var rank = 0; rank <= 3; rank++)
+            for (var rank = 0; rank <= CFGuideSpellList.MaxRank; rank++)
             {
                 var expected = spells.Count(s => s.Rank == rank && s.Traditions.Count > 0 && !IsRitual(s));
                 var cards = Parsed(new CFGuideSpellList(), Args(("Rank", rank.ToString()))).Cards;
@@ -224,7 +224,7 @@ public sealed class CFGuideEmbedTest : GameTest
         {
             var resurrect = CProtoMan.Index(new ProtoId<CFSpellPrototype>("Resurrect")).Name;
             var titles = Parsed(new CFGuideSpellList(), Args(("Focus", "true"))).Cards.Select(c => c.Title)
-                .Concat(Enumerable.Range(0, 4)
+                .Concat(Enumerable.Range(0, CFGuideSpellList.MaxRank + 1)
                     .SelectMany(r => Parsed(new CFGuideSpellList(), Args(("Rank", r.ToString()))).Cards)
                     .Select(c => c.Title));
             Assert.That(titles, Does.Not.Contain(resurrect));

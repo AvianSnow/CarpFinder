@@ -1,6 +1,6 @@
 using Content.Server.CF.GOAP.Steering;
+using Content.Shared.CF.Classes;
 using Robust.Shared.Prototypes;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Combat;
 using Robust.Shared.Timing;
 using Content.Server.CF.GOAP;
@@ -145,6 +145,8 @@ public sealed partial class CFCompanionSystem : EntitySystem
     private void OnMapInit(Entity<CFCompanionComponent> ent, ref MapInitEvent args)
     {
         _actions.Ensure(ent);
+        if (HasComp<CFTrainedMountComponent>(ent))
+            return;
 
         if (ent.Comp.Summoner.IsValid() && Exists(ent.Comp.Summoner) && ent.Comp.Summoner != ent.Owner)
         {
@@ -209,6 +211,17 @@ public sealed partial class CFCompanionSystem : EntitySystem
     }
 
     /// <summary>Its master picks a stance from its right-click menu. Nobody else sees the choice.</summary>
+    [SubscribeLocalEvent]
+    private void OnEquipmentVerbs(Entity<CFCompanionComponent> ent, ref GetVerbsEvent<EquipmentVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null || args.User != ent.Comp.Summoner)
+            return;
+
+        EntityManager.System<CFCompanionSupportSystem>().AddDrawVerbs(ent, args);
+        EntityManager.System<CFBardingSystem>().AddVerbs(ent, args);
+        EntityManager.System<CFCompanionBannerSystem>().AddVerbs(ent, args);
+    }
+
     [SubscribeLocalEvent]
     private void OnGetVerbs(Entity<CFCompanionComponent> ent, ref GetVerbsEvent<Verb> args)
     {
@@ -278,7 +291,7 @@ public sealed partial class CFCompanionSystem : EntitySystem
         var query = EntityQueryEnumerator<CFCompanionComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (comp.Summoner != ent.Owner)
+            if (comp.Summoner != ent.Owner || HasComp<CFMountComponent>(uid) && _vehicles.HasOperator(uid))
                 continue;
 
             any = true;
@@ -376,12 +389,61 @@ public sealed partial class CFCompanionSystem : EntitySystem
 
             combat.Level = block.Level;
             combat.MaxHp = block.HitPoints;
+            ApplyAnimalStats(uid, combat, block, build);
             combat.ArmorClass = pet.UsesMaster ? ownerCombat.ArmorClass + CFPetMath.BardingOf(companion.Barding).Bonus : block.ArmorClass;
             if (combat.CurrentHp > 0 && gained > 0)
                 combat.CurrentHp += gained;
 
             Dirty(uid, combat);
         }
+    }
+
+    /// <summary>Apply the same block as the pet sheet. Rebuild from the young animal after each level or respec.</summary>
+    public void ApplyAnimalStats(EntityUid uid, CFCombatantComponent combat, CFPetBlock block, CFCharacterBuildData build)
+    {
+        var pet = block.Pet;
+        if (pet.Kind != CFPetKind.Companion)
+            return;
+
+        var size = CFPetMath.BodySize(pet, build);
+        EntityManager.System<CFSizeSystem>().SetSize(uid, combat, size, scaleSprite: true);
+        var growth = CFCompanionGrowth.For(pet, build);
+        if (TryComp(uid, out CFCompanionComponent? companion))
+        {
+            companion.Loyal = growth.Mature && build.Class?.Id == "Champion";
+            companion.Advanced = growth.Advanced;
+            if (pet.SupportBenefit != null && Exists(companion.Summoner))
+                EntityManager.System<CFCompanionSupportSystem>().Register(companion.Summoner, uid, pet.SupportBenefit);
+            if (HasComp<CFGallopComponent>(uid))
+                EntityManager.System<CFGallopSystem>().Refresh(uid);
+            Dirty(uid, companion);
+        }
+
+        var abilities = EnsureComp<CFAbilityScoreComponent>(uid);
+        abilities.AbilityModifiers[CFAbility.Strength] = pet.Strength + growth.Strength;
+        abilities.AbilityModifiers[CFAbility.Dexterity] = pet.Dexterity + growth.Dexterity;
+        abilities.AbilityModifiers[CFAbility.Constitution] = pet.Constitution + growth.Constitution;
+        abilities.AbilityModifiers[CFAbility.Wisdom] = pet.Wisdom + growth.Wisdom;
+        Dirty(uid, abilities);
+
+        combat.PrintedFortitude = block.Fortitude;
+        combat.PrintedReflex = block.Reflex;
+        combat.PrintedWill = block.Will;
+        combat.PrintedPerception = block.Perception;
+        foreach (var skill in new[] { "Intimidation", "Stealth", "Survival" })
+            combat.PrintedSkills.Remove(skill);
+        foreach (var skill in block.Skills)
+            combat.PrintedSkills[skill.Name] = skill.Modifier;
+
+        if (pet.Attacks.Count > 0 && TryComp(uid, out CFCombatOptionsComponent? options))
+        {
+            combat.PrintedAttack = block.Strikes[0].Attack;
+            combat.PrintedDamage = growth.Advanced ? pet.Strength + growth.Strength + growth.ExtraDamage : null;
+            options.NaturalDice = Math.Max(growth.Mature ? 2 : 1, pet.Attacks[0].Dice);
+            Dirty(uid, options);
+        }
+
+        Dirty(uid, combat);
     }
 
     public void Bind(EntityUid summoner, EntityUid companion)

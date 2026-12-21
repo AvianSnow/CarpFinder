@@ -10,3 +10,8 @@
     - "Ranger"
   prerequisites:
     - "Trained in Deception"
+  requiresSkill: Deception
+  requiresRank: Trained
+  grants:
+    - !type:CFGrantOption
+      option: WolfInSheepsClothing

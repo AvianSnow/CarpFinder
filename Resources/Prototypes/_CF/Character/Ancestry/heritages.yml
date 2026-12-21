@@ -101,6 +101,7 @@
   ancestries: [Elf]
   grants:
     - !type:CFGrantSeek
+      hearing: true
       bonus: 2
       rangeFeet: 30
       hiddenFlatDc: 9
@@ -114,6 +115,8 @@
   grants:
     - !type:CFGrantClimb
       successIsCritical: true
+    - !type:CFGrantOption
+      option: ForestCover
 
 - type: cfHeritage
   id: ChameleonGnome
@@ -184,6 +187,15 @@
   name: cf-heritage-irongut-goblin
   description: cf-heritage-irongut-goblin-desc
   ancestries: [Goblin]
+  grants:
+    - !type:CFGrantSaveUpgrade
+      save: Fortitude
+      trait: Ingested
+    - !type:CFGrantBonus
+      stat: Saves
+      type: Circumstance
+      value: 2
+      trait: Ingested
 
 - type: cfHeritage
   id: RazortoothGoblin
@@ -337,6 +349,9 @@
   name: cf-heritage-lotus-leshy
   description: cf-heritage-lotus-leshy-desc
   ancestries: [Leshy]
+  grants:
+    - !type:CFGrantSwim
+      walkOnWater: true
 
 - type: cfHeritage
   id: RootLeshy
@@ -356,6 +371,10 @@
   description: cf-heritage-seaweed-leshy-desc
   ancestries: [Leshy]
   speed: 20
+  grants:
+    - !type:CFGrantSwim
+      feet: 20
+      waterBreathing: true
 
 - type: cfHeritage
   id: BadlandsOrc
@@ -429,6 +448,8 @@
       trait: Disease
     - !type:CFGrantClimb
       bonus: 2
+    - !type:CFGrantSwim
+      bonus: 2
 
 - type: cfHeritage
   id: WinterOrc
@@ -499,6 +520,7 @@
   ancestries: [Catfolk]
   grants:
     - !type:CFGrantSeek
+      hearing: true
       bonus: 2
       rangeFeet: 30
 
@@ -557,6 +579,8 @@
   description: cf-heritage-smokeworker-hobgoblin-desc
   ancestries: [Hobgoblin]
   grants:
+    - !type:CFGrantSense
+      sense: Smokeworker
     - !type:CFGrantResistance
       damageType: Fire
       halfLevel: true
@@ -566,6 +590,9 @@
   name: cf-heritage-warmarch-hobgoblin
   description: cf-heritage-warmarch-hobgoblin-desc
   ancestries: [Hobgoblin]
+  grants:
+    - !type:CFGrantOption
+      option: Warmarch
 
 - type: cfHeritage
   id: WarrenbredHobgoblin
@@ -712,6 +739,9 @@
   name: cf-heritage-tunnelflood-kobold
   description: cf-heritage-tunnelflood-kobold-desc
   ancestries: [Kobold]
+  grants:
+    - !type:CFGrantSwim
+      feet: 15
 
 - type: cfHeritage
   id: VenomtailKobold
@@ -774,6 +804,9 @@
   name: cf-heritage-wetlander-lizardfolk
   description: cf-heritage-wetlander-lizardfolk-desc
   ancestries: [Lizardfolk]
+  grants:
+    - !type:CFGrantSwim
+      feet: 15
 
 - type: cfHeritage
   id: WoodstalkerLizardfolk
@@ -783,6 +816,8 @@
   grants:
     - !type:CFGrantFeat
       feat: CFTerrainStalker
+    - !type:CFGrantOption
+      option: ForestCover
 
 - type: cfHeritage
   id: DeepRat
@@ -825,6 +860,8 @@
   description: cf-heritage-sewer-rat-desc
   ancestries: [Ratfolk]
   grants:
+    - !type:CFGrantAfflictionImmunity
+      affliction: PutridPlague
     - !type:CFGrantSaveUpgrade
       trait: Disease
     - !type:CFGrantSaveUpgrade
@@ -915,6 +952,8 @@
   description: cf-heritage-stormtossed-tengu-desc
   ancestries: [Tengu]
   grants:
+    - !type:CFGrantSense
+      sense: Stormtossed
     - !type:CFGrantResistance
       damageType: Electricity
       halfLevel: true
@@ -937,6 +976,9 @@
   name: cf-heritage-wavediver-tengu
   description: cf-heritage-wavediver-tengu-desc
   ancestries: [Tengu]
+  grants:
+    - !type:CFGrantSwim
+      feet: 15
 
 - type: cfHeritage
   id: PoisonhideTripkee
@@ -960,6 +1002,9 @@
   name: cf-heritage-riverside-tripkee
   description: cf-heritage-riverside-tripkee-desc
   ancestries: [Tripkee]
+  grants:
+    - !type:CFGrantSwim
+      feet: 15
 
 - type: cfHeritage
   id: SnaptongueTripkee
@@ -1052,12 +1097,18 @@
   name: cf-heritage-murkeyed-azarketi
   description: cf-heritage-murkeyed-azarketi-desc
   ancestries: [Azarketi]
+  grants:
+    - !type:CFGrantSwim
+      murkeyed: true
 
 - type: cfHeritage
   id: RiverAzarketi
   name: cf-heritage-river-azarketi
   description: cf-heritage-river-azarketi-desc
   ancestries: [Azarketi]
+  grants:
+    - !type:CFGrantSwim
+      riverSwimmer: true
 
 - type: cfHeritage
   id: SpinedAzarketi
@@ -1137,6 +1188,10 @@
     - !type:CFGrantLight
       radiusFeet: 5
       dimOnly: true
+    - !type:CFGrantSpell
+      spell: Light
+    - !type:CFGrantSpell
+      spell: Shield
 
 - type: cfHeritage
   id: DeepFetchling
@@ -1177,6 +1232,13 @@
   name: cf-heritage-created-fleshwarp
   description: cf-heritage-created-fleshwarp-desc
   ancestries: [Fleshwarp]
+  grants:
+    - !type:CFGrantNoHunger {}
+    - !type:CFGrantBonus
+      stat: Saves
+      type: Circumstance
+      value: 2
+      trait: Disease
 
 - type: cfHeritage
   id: MutatedFleshwarp
@@ -1268,6 +1330,8 @@
   grants:
     - !type:CFGrantLight
       radiusFeet: 40
+    - !type:CFGrantAction
+      action: CFActChangeGlow
 
 - type: cfHeritage
   id: Melixie
@@ -1283,6 +1347,7 @@
   darkvision: true
   grants:
     - !type:CFGrantSeek
+      hearing: true
       bonus: 2
       rangeFeet: 30
 
@@ -1328,12 +1393,19 @@
   name: cf-heritage-shoreline-strix
   description: cf-heritage-shoreline-strix-desc
   ancestries: [Strix]
+  trainedSkills: [Athletics]
+  grants:
+    - !type:CFGrantFeat
+      feat: CFUnderwaterMarauder
 
 - type: cfHeritage
   id: SongbirdStrix
   name: cf-heritage-songbird-strix
   description: cf-heritage-songbird-strix-desc
   ancestries: [Strix]
+  grants:
+    - !type:CFGrantOption
+      option: Songbird
 
 - type: cfHeritage
   id: Changeling
@@ -1451,6 +1523,10 @@
   name: cf-heritage-undine
   description: cf-heritage-undine-desc
   rarity: Uncommon
+  grants:
+    - !type:CFGrantSwim
+      feet: 10
+      waterBreathing: true
 
 - type: cfHeritage
   id: Beastkin

@@ -1,0 +1,24 @@
+<!-- The blacksmith's anvil: materials on the left, the hammer and its progress, the forged result on the right. -->
+<stations:CFCraftStationView xmlns="https://spacestation14.io"
+         xmlns:stations="clr-namespace:Content.Client.CF.Crafting.Stations"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         x:Class="Content.Client.CF.Crafting.Stations.CFAnvilStationView">
+    <PanelContainer StyleClasses="CraftStationAnvil">
+        <BoxContainer Orientation="Vertical">
+            <SpriteView Name="Bench" Scale="2,2" SetSize="64 64" HorizontalAlignment="Center" />
+            <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center" Margin="0 8 0 0">
+                <BoxContainer Name="Inputs" Orientation="Vertical" SeparationOverride="4" VerticalAlignment="Center" />
+                <BoxContainer Orientation="Vertical" VerticalAlignment="Center" Margin="12 0" SetWidth="72">
+                    <TextureRect TexturePath="/Textures/Interface/hammer.svg.192dpi.png"
+                                 Stretch="KeepAspectCentered" SetSize="32 32" HorizontalAlignment="Center"
+                                 ModulateSelfOverride="#FF5500" />
+                    <ProgressBar Name="Bar" MinValue="0" MaxValue="1" SetHeight="8" Margin="0 4 0 0" Visible="False" />
+                </BoxContainer>
+                <PanelContainer StyleClasses="CraftSlot" SetSize="64 64" VerticalAlignment="Center">
+                    <EntityPrototypeView Name="Result" Scale="1.75,1.75" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </PanelContainer>
+            </BoxContainer>
+            <BoxContainer Name="More" Orientation="Horizontal" SeparationOverride="4" HorizontalAlignment="Center" Margin="0 8 0 0" />
+        </BoxContainer>
+    </PanelContainer>
+</stations:CFCraftStationView>

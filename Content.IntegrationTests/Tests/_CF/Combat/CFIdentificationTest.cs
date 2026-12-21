@@ -1,0 +1,55 @@
+using Content.IntegrationTests.Fixtures;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Checks;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
+using Robust.Shared.Maths;
+
+namespace Content.IntegrationTests.Tests.CF.Combat;
+
+[TestFixture]
+public sealed class CFIdentificationTest : GameTest
+{
+    public override PoolSettings PoolSettings => new() { Connected = false };
+
+    private static readonly Box2i Footprint = new(-1, -1, 2, 2);
+
+    [TestCase(CFDegree.CriticalFailure, false, false)]
+    [TestCase(CFDegree.Failure, false, false)]
+    [TestCase(CFDegree.Success, true, false)]
+    [TestCase(CFDegree.CriticalSuccess, true, true)]
+    public async Task RecallShowsInnateWeaknessesAndIdentifiesImmunitiesOnACrit(CFDegree degree, bool weak, bool immune)
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var zombie = SEntMan.SpawnAttachedTo("CFMobZombieShambler", map.Local(0, 0));
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            bonuses.AddResistance(zombie, "Fire", 12, true, 6);
+            Assert.That(bonuses.ModifyDamage(zombie, "Slashing", 1), Is.EqualTo(6));
+            Assert.That(bonuses.ModifyDamage(zombie, "Fire", 1), Is.EqualTo(13));
+            var level = SEntMan.GetComponent<CFCombatantComponent>(zombie).Level;
+            var text = SEntMan.System<CFManeuverSystem>().RecallText(zombie, level, degree);
+            Assert.That(text.Contains("slashing 5"), Is.EqualTo(weak), text);
+            Assert.That(text.Contains("vitality 5"), Is.EqualTo(weak), text);
+            Assert.That(text.Contains("poison"), Is.EqualTo(immune), text);
+            Assert.That(text, Does.Not.Contain("9999").And.Not.Contain("fire"));
+        });
+    }
+
+    [Test]
+    public async Task ShadowsReportTheirExceptions()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var shadow = SEntMan.SpawnAttachedTo("CFMobShadow", map.Local(0, 0));
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            Assert.That(bonuses.DescribeDefenses(shadow), Is.Empty);
+            var report = bonuses.DescribeDefenses(shadow, includeResistances: true);
+            Assert.That(report, Does.Contain("all damage except force, spirit, vitality 5"));
+            Assert.That(bonuses.ModifyDamage(shadow, "Vitality", 10), Is.EqualTo(10));
+            Assert.That(bonuses.ModifyDamage(shadow, "Fire", 10), Is.EqualTo(5));
+        });
+    }
+}

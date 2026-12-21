@@ -1,0 +1,126 @@
+# Simple melee weapons. Printed Player Core and Guns & Gears rows, checked in CFGearPortTest.
+# holsters.py writes the Clothing blocks.
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFDagger
+  name: dagger
+  description: A dagger.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/Dagger/iron.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: _CP14/Objects/Weapons/Melee/Dagger/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/Dagger/iron.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/Dagger/iron.rsi
+        state: equipped-BELT
+      neck:
+      - sprite: _CP14/Objects/Weapons/Melee/Dagger/iron.rsi
+        state: equipped-BELT
+  - type: CFWeapon
+    damageDie: 4
+    damageType: Piercing
+    category: Simple
+    group: Knife
+    hands: One
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Agile
+    - Finesse
+    - Thrown10
+    - VersatileS
+  - type: CFItemPrice
+    copper: 20
+  - type: LandAtCursor
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFSickle
+  name: sickle
+  description: A sickle.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/Dagger/sickle.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: _CP14/Objects/Weapons/Melee/Dagger/sickle.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/Dagger/sickle.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/Dagger/sickle.rsi
+        state: equipped-BELT
+      neck:
+      - sprite: _CP14/Objects/Weapons/Melee/Dagger/sickle.rsi
+        state: equipped-BELT
+  - type: CFWeapon
+    damageDie: 4
+    damageType: Slashing
+    category: Simple
+    group: Knife
+    hands: One
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Agile
+    - Finesse
+    - Trip
+  - type: CFItemPrice
+    copper: 20
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFClanDagger
+  name: clan dagger
+  description: A broad dwarven dagger, weapon, tool and mark of a clan.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/switchblade.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: _Starlight/Objects/Weapons/Melee/switchblade.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/switchblade.rsi
+    slots:
+    - belt
+    - back
+    - neck
+  - type: CFWeapon
+    damageDie: 4
+    damageType: Piercing
+    category: Simple
+    group: Knife
+    hands: One
+  - type: CFItem
+    rarity: Uncommon
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Agile
+    - Dwarf
+    - Parry
+    - VersatileB
+  - type: CFItemPrice
+    copper: 200

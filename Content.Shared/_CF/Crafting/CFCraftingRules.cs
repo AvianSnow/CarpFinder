@@ -3,8 +3,8 @@ using Content.Shared.CF.Character;
 namespace Content.Shared.CF.Crafting;
 
 /// <summary>
-/// Numbers from the remaster Craft activity. Everything measured in days is left out on purpose:
-/// a craft takes the recipe's few seconds at a workbench.
+/// Craft checks use the remaster DCs. An optional daily workbench project adds extra time
+/// and saves one counted ingredient. See CFCraftingRecipePrototype.DailySaving.
 /// </summary>
 public static class CFCraftingRules
 {

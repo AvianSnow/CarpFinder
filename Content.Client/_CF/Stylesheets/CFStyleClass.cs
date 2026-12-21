@@ -45,6 +45,24 @@ public static class CFStyleClass
     /// A panel with an accent edge on the left, for the ready block.
     /// </summary>
     public const string HubPanel = "HubPanel";
+
+    /// <summary>The workbench window's anvil: cast iron in a riveted frame.</summary>
+    public const string CraftStationAnvil = "CraftStationAnvil";
+
+    /// <summary>The workbench window's tailor table: oak.</summary>
+    public const string CraftStationTailor = "CraftStationTailor";
+
+    /// <summary>The green cutting mat on the tailor table.</summary>
+    public const string CraftStationMat = "CraftStationMat";
+
+    /// <summary>A plain station: the theme's own inset panel.</summary>
+    public const string CraftStationPlain = "CraftStationPlain";
+
+    /// <summary>One material slot at a station, in a brass frame.</summary>
+    public const string CraftSlot = "CraftSlot";
+
+    /// <summary>The inspector and the bench bar: bordered panels in the theme's colours.</summary>
+    public const string CraftPanel = "CraftPanel";
 }
 
 /// <summary>

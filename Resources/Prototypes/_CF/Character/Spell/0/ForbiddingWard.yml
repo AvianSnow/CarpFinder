@@ -1,0 +1,12 @@
+- type: cfSpell
+  id: ForbiddingWard
+  name: Forbidding Ward
+  rank: 0
+  traditions: [Divine, Occult]
+  traits: [Cantrip, Concentrate, Manipulate]
+  actionCost: One
+  components: Somatic
+  range: 30 feet
+  targets: 1 ally and 1 enemy
+  duration: Sustained up to 1 minute
+  summary: The ally gains a +1 status bonus to AC and saves against the chosen enemy.

@@ -10,7 +10,7 @@ namespace Content.Server.CF.GOAP.Steps;
 /// </summary>
 public sealed partial class CFGOAPPutOutFireStepSystem : CFGOAPStepSystem
 {
-    [Dependency] private FlammableSystem _flammable = default!;
+    [Dependency] private ServerFlammableSystem _flammable = default!;
 
     protected override CFGOAPStep Kind => CFGOAPStep.PutOutFire;
 

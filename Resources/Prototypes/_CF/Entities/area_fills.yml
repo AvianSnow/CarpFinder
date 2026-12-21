@@ -99,6 +99,24 @@
     - state: particles_up
       shader: unshaded
 
+# Lingering river magic slows movement without creating a pool to swim in.
+- type: entity
+  parent: CFFillBase
+  id: CFFillRiverTrail
+  name: coursing water
+  components:
+  - type: TimedDespawn
+    lifetime: 6
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: _CF/Tiles/Water/water.rsi
+    color: "#FFFFFF99"
+    layers:
+    - state: full
+  - type: CFDifficultTerrain
+    cause: Water
+    magical: true
+
 # Snowdrift Spell: ankle-deep snow, difficult terrain until the caster's next turn.
 - type: entity
   parent: CFFillBase

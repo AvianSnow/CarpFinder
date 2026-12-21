@@ -66,7 +66,7 @@ public sealed partial class CFBombSystem : EntitySystem
         var bomber = CompOrNull<CFCombatOptionsComponent>(user)?.BomberField == true;
         var amount = bomb.Comp.Splash;
         if (bomber && (CompOrNull<CFCombatantComponent>(user)?.Level ?? 1) >= 5)
-            amount = Math.Max(amount, CompOrNull<Content.Shared.CF.Character.CFAbilityScoreComponent>(user)?.GetModifier(Content.Shared.CF.Preferences.CFAbility.Intelligence) ?? 0);
+            amount = Math.Max(amount, CompOrNull<Content.Shared.CF.Character.CFAbilityScoreComponent>(user)?.GetModifier(Content.Shared.CF.Character.CFAbility.Intelligence) ?? 0);
 
         foreach (var creature in splashed)
         {

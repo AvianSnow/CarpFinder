@@ -10,7 +10,6 @@ using Content.Shared.CF.Character.Grants;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
@@ -27,6 +26,9 @@ namespace Content.IntegrationTests.Tests.CF.Character;
 [TestOf(typeof(CFFeatPrototype))]
 public sealed class CFAncestryFeatTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> LeshyGlideId = "CFLeshyGlide";
+    private static readonly ProtoId<CFFeatPrototype> TripkeeGlideId = "CFTripkeeGlide";
+
     private static readonly Box2i Footprint = new(-1, -1, 2, 2);
 
     public override PoolSettings PoolSettings => new() { Connected = false };
@@ -69,6 +71,27 @@ public sealed class CFAncestryFeatTest : GameTest
         }
 
         return hero;
+    }
+
+    [Test]
+    public async Task GlidingRequiresWindwebOrTheLeshysChoiceOfLeafAndCatFall()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var proto = Server.ProtoMan;
+            var leshy = proto.Index(LeshyGlideId);
+            var tripkee = proto.Index(TripkeeGlideId);
+            var build = new CFCharacterBuildData();
+            Assert.That(CFSkills.MeetsPrerequisites(proto, build, "Leshy", leshy, 5), Is.False);
+            build.Heritage = "LeafLeshy";
+            Assert.That(CFSkills.MeetsPrerequisites(proto, build, "Leshy", leshy, 5));
+            build.Heritage = null;
+            build.SkillFeatLevel2 = "CFCatFall";
+            Assert.That(CFSkills.MeetsPrerequisites(proto, build, "Leshy", leshy, 5));
+            Assert.That(CFSkills.MeetsPrerequisites(proto, build, "Tripkee", tripkee, 5), Is.False);
+            build.Heritage = "WindwebTripkee";
+            Assert.That(CFSkills.MeetsPrerequisites(proto, build, "Tripkee", tripkee, 5));
+        });
     }
 
     private static HashSet<ProtoId<CFTraitPrototype>> Traits(string trait)

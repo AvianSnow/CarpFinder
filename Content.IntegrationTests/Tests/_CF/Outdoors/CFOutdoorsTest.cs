@@ -5,6 +5,7 @@ using Content.Server.CF.Farming;
 using Content.Server.CF.Outdoors;
 using Content.Server.Weather;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Character;
 using Content.Shared.CF.Farming;
 using Content.Shared.CF.Outdoors;
 using Content.Shared.CF.Time;
@@ -282,28 +283,81 @@ public sealed class CFOutdoorsTest : GameTest
         });
     }
 
+    [TestCase("CFWeatherMist", 3, 5, 0)]
+    [TestCase("CFWeatherStorm", 7, 5, 0)]
+    [TestCase("CFWeatherRain", 7, 0, 0)]
+    [TestCase("CFWeatherSnowHeavy", 7, 5, 5)]
+    public async Task WeatherConcealsDistantExposedCreatures(string weather, int x, int ordinary, int tengu)
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 8, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Outdoors();
+            Seedbed(0, 0);
+            Seedbed(x, 0);
+            var mapId = SEntMan.GetComponent<MapComponent>(MapUid).MapId;
+            Assert.That(SEntMan.System<WeatherSystem>().TryAddWeather(mapId, weather, out _));
+
+            var observer = Human();
+            var hero = Human();
+            var near = Human(1);
+            var far = Human(x);
+            SEntMan.System<CFCharacterFeatureSystem>().GrantSense(hero, CFSense.Stormtossed);
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.TargetingDc(observer, near), Is.Zero);
+            Assert.That(conditions.TargetingDc(observer, far), Is.EqualTo(ordinary));
+            Assert.That(conditions.TargetingDc(hero, far), Is.EqualTo(tengu));
+            Assert.That(conditions.TargetingDc(observer, far, targetedSpell: true), Is.EqualTo(ordinary));
+
+            var order = Server.ProtoMan.Index(new ProtoId<CFClassChoicePrototype>("OrderStorm"));
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(observer, order.Grants, "choice:OrderStorm");
+            Assert.That(conditions.TargetingDc(observer, far, targetedSpell: true), Is.Zero);
+            Assert.That(conditions.PassFlatCheck(observer, far, d20: 1, targetedSpell: true));
+            Assert.That(conditions.TargetingDc(observer, far), Is.EqualTo(ordinary), "Weapons are still affected.");
+
+            conditions.ApplyConcealed(near, 5, false, 6);
+            Assert.That(conditions.TargetingDc(observer, near, targetedSpell: true), Is.EqualTo(5),
+                "A spell target's own concealment still matters.");
+
+            SEntMan.SpawnAttachedTo("CFOutdoorsTestRoof", _map.Local(0, 0));
+            SEntMan.SpawnAttachedTo("CFOutdoorsTestRoof", _map.Local(x, 0));
+            Assert.That(conditions.TargetingDc(observer, far), Is.Zero);
+        });
+    }
+
     [Test]
     public async Task RainWatersExposedCrops()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
-        Entity<CFPlantComponent> plant = default;
-        await Server.WaitPost(() =>
+        Entity<CFPlantComponent> plant = default, covered = default;
+        await Server.WaitAssertion(() =>
         {
             Outdoors();
             Seedbed(0, 0);
+            Seedbed(1, 0);
             plant = Plant();
+            covered = Plant(x: 1);
+            SEntMan.SpawnAttachedTo("CFOutdoorsTestRoof", _map.Local(1, 0));
+            Assert.That(Sky.IsExposed(plant));
+            Assert.That(Sky.IsExposed(covered), Is.False);
+            // Isolate rain delivery from the independent randomized growth and drinking schedule.
+            plant.Comp.NextUpdateTime = covered.Comp.NextUpdateTime = TimeSpan.FromDays(10);
             var mapId = SEntMan.GetComponent<MapComponent>(MapUid).MapId;
-            Assert.That(SEntMan.System<WeatherSystem>().TryAddWeather(mapId, "CFWeatherRain", out _, TimeSpan.FromMinutes(5)));
+            Assert.That(SEntMan.System<WeatherSystem>().TryAddWeather(mapId, "CFWeatherRain", out var rain, TimeSpan.FromMinutes(5)));
+            var effects = SEntMan.GetComponent<CFWeatherEffectsComponent>(rain!.Value);
+            Assert.That(effects.WaterChance, Is.GreaterThan(0f));
+            effects.WaterChance = 1f;
         });
 
         await Pair.RunSeconds(31);
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.Deleted(plant), Is.False, "The plant should still be standing.");
             var solutions = SEntMan.System<SharedSolutionContainerSystem>();
             Assert.That(solutions.TryGetSolution(plant.Owner, plant.Comp.Solution, out _, out var water));
             Assert.That(water!.GetTotalPrototypeQuantity(CFPlantComponent.Water).Float(), Is.GreaterThan(0f));
+            Assert.That(solutions.TryGetSolution(covered.Owner, covered.Comp.Solution, out _, out var dry));
+            Assert.That(dry!.GetTotalPrototypeQuantity(CFPlantComponent.Water).Float(), Is.Zero);
         });
     }
 

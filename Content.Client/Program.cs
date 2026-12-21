@@ -1,3 +1,4 @@
+using Content.Client.CF.Network;
 using Robust.Client;
 
 namespace Content.Client
@@ -7,7 +8,7 @@ namespace Content.Client
         [STAThread]
         public static void Main(string[] args)
         {
-            ContentStart.Start(args);
+            ContentStart.Start(CFLocalConnection.LaunchArguments(args)); // CarpFinder: match the main menu's loopback handling.
         }
     }
 }

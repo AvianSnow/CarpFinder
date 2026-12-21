@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Content.Client.CF.Network;
 using Content.Client.MainMenu.UI;
 using Content.Client.UserInterface.Systems.EscapeMenu;
 using Robust.Client;
@@ -116,7 +117,7 @@ namespace Content.Client.MainMenu
             try
             {
                 ParseAddress(address, out var ip, out var port);
-                _client.ConnectToServer(ip, port);
+                _client.ConnectToServer(CFLocalConnection.Address(ip), port); // CarpFinder: avoid racing both localhost addresses.
             }
             catch (ArgumentException e)
             {

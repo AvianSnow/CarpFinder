@@ -1,0 +1,8 @@
+- type: entity
+  parent: [ CFMobFungusLeshy, CFSummonedCreature ]
+  id: CFSummonedFungusLeshy
+  suffix: Summoned
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Passive

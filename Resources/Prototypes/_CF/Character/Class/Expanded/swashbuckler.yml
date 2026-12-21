@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Swashbuckler through level 10. https://2e.aonprd.com/Classes.aspx?ID=63
 - type: cfClass
   id: Swashbuckler
   book: Expanded
@@ -107,5 +107,27 @@
             - SimpleWeapons
             - MartialWeapons
             - Unarmed
+          rank: Expert
+    - level: 7
+      name: "Confident Evasion"
+      description: "You reach master rank in Reflex. Successful Reflex saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Reflex]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Reflex
+    - level: 7
+      name: "Weapon Specialization"
+      description: "Add 2 damage to Strikes with weapons and unarmed attacks you use at expert rank, or 3 at master rank."
+      grants:
+        - !type:CFGrantOption
+          option: WeaponSpecialization
+    - level: 9
+      name: "Swashbuckler Expertise"
+      description: "You reach expert rank in Swashbuckler class DC. The increased Stylish Combatant bonus is TBA."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [ClassDC]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

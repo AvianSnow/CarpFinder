@@ -1,0 +1,91 @@
+# Simple melee weapons. Printed Player Core and Guns & Gears rows, checked in CFGearPortTest.
+# holsters.py writes the Clothing blocks.
+
+- type: entity
+  parent: BaseItem
+  id: CFDart
+  name: dart
+  description: A thrown dart.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Ranged/Projectiles/spike.rsi
+    state: spike
+  - type: Item
+    size: Tiny
+  - type: MeleeWeapon
+    hidden: true
+    damage:
+      types:
+        Piercing: 0
+  - type: CFWeapon
+    damageDie: 4
+    damageType: Piercing
+    category: Simple
+    group: Dart
+  - type: CFMeleeWeapon
+  - type: CFTrait
+    traits:
+    - Agile
+    - Thrown20
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 0
+  - type: CFItemPrice
+    copper: 1
+  - type: LandAtCursor
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Ranged/Projectiles/spike.rsi
+    slots:
+    - belt
+    - back
+    - neck
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFJavelin
+  name: javelin
+  description: A light spear made for throwing.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/steel_spear.rsi
+    state: spear
+  - type: Item
+    size: Normal
+    sprite: _Starlight/Objects/Weapons/Melee/steel_spear.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/steel_spear.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _Starlight/Objects/Weapons/Melee/steel_spear.rsi
+        state: equipped-BACKPACK
+      neck:
+      - sprite: _Starlight/Objects/Weapons/Melee/steel_spear.rsi
+        state: equipped-BACKPACK
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Piercing
+    category: Simple
+    group: Dart
+    hands: One
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Thrown30
+  - type: CFItemPrice
+    copper: 10
+  - type: ThrowingAngle
+    angle: -45
+  - type: LandAtCursor
+  # CFStrikeSystem sticks it in what a Strike hits, as the spear.
+  - type: EmbeddableProjectile
+    embedOnThrow: false
+    removalTime: 1.5

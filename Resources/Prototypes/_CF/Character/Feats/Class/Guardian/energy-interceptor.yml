@@ -15,6 +15,7 @@
       reaction:
         name: cf-reaction-intercept-attack
         trigger: InterceptsDamage
+        guardian: true
         damageTypes:
           - Acid
           - Cold

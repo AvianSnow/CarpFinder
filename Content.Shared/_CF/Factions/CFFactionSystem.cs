@@ -1,6 +1,7 @@
 using Content.Shared.CF.Quests;
 using Content.Shared.CF.Shop;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Party;
 using Content.Shared.Examine;
@@ -102,6 +103,9 @@ public sealed partial class CFFactionSystem : EntitySystem
             return false;
 
         // The shopkeeper who stands in for a merchant is the one shop players have: nobody harms him.
+        if (TryComp(attacker, out CFCompanionComponent? pet) && pet.Loyal && pet.Summoner == target)
+            return false;
+
         if (HasComp<CFShopkeeperComponent>(target))
             return false;
 
@@ -136,6 +140,19 @@ public sealed partial class CFFactionSystem : EntitySystem
             return true;
 
         return GetAlliance(attacker, target) != CFAlliance.Party;
+    }
+
+    /// <summary>
+    /// Companions may attack a neutral when directed, but should never pick one as prey on their own.
+    /// Both sight and the movement feelers can supply a target, even on an unclaimed riding animal.
+    /// </summary>
+    public bool CanHunt(EntityUid attacker, EntityUid target)
+    {
+        if (!CanHarm(attacker, target))
+            return false;
+
+        return !TryComp(attacker, out CFCompanionComponent? pet)
+            || !pet.Peaceful && !pet.Recalled && (pet.Target == target || GetAlliance(attacker, target) == CFAlliance.Opposition);
     }
 
     /// <summary>Whose side a creature is on: its controller's while it is controlled, otherwise its own.</summary>

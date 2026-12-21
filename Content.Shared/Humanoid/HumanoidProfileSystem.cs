@@ -45,8 +45,11 @@ public sealed partial class HumanoidProfileSystem : EntitySystem
             return;
 
         var identity = Identity.Entity(ent, EntityManager);
-        var species = GetSpeciesRepresentation(ent.Comp.Species).ToLower();
-        var age = GetAgeRepresentation(ent.Comp.Species, ent.Comp.Age);
+        // CarpFinder: describe the current humanoid form without changing the character's species or voice.
+        var form = CompOrNull<Content.Shared.CF.Spells.CFHumanoidFormComponent>(ent.Owner);
+        var appearance = form == null ? null : ProtoMan.Index(form.Ancestry);
+        var species = (appearance == null ? GetSpeciesRepresentation(ent.Comp.Species) : Loc.GetString(appearance.Name)).ToLower();
+        var age = GetAgeRepresentation(appearance?.Species ?? ent.Comp.Species, ent.Comp.Age);
 
         args.PushText(Loc.GetString("humanoid-appearance-component-examine", ("user", identity), ("age", age), ("species", species)));
     }

@@ -1,7 +1,6 @@
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Character;
 using Content.Shared.CF.Character;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;

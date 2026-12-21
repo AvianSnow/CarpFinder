@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Magus through level 10. https://2e.aonprd.com/Classes.aspx?ID=74
 - type: cfClass
   id: Magus
   book: Expanded
@@ -43,6 +43,11 @@
       - [ 2, 1 ]
       - [ 2, 2 ]
       - [ 2, 2, 1 ]
+      - [ 2, 2, 2 ]
+      - [ 2, 2, 2, 1 ]
+      - [ 2, 2, 2, 2 ]
+      - [ 2, 2, 2, 2, 1 ]
+      - [ 2, 2, 2, 2, 2 ]
     prepared: true
   features:
     - level: 1
@@ -88,4 +93,33 @@
             - MartialWeapons
             - Unarmed
           rank: Expert
+    - level: 7
+      name: "Weapon Specialization"
+      description: "Add 2 damage to Strikes with weapons and unarmed attacks you use at expert rank, or 3 at master rank."
+      grants:
+        - !type:CFGrantOption
+          option: WeaponSpecialization
+    - level: 9
+      name: "Expert Spellcaster"
+      description: "You reach expert rank in spell attacks and spell DC."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Spellcasting]
+          rank: Expert
+    - level: 9
+      name: "Perception Expertise"
+      description: "You reach expert rank in Perception."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Perception]
+          rank: Expert
+    - level: 9
+      name: "Twofold Will"
+      description: "You reach master rank in Will. Successful Will saves become critical successes."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Will]
+          rank: Master
+        - !type:CFGrantSaveUpgrade
+          save: Will
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

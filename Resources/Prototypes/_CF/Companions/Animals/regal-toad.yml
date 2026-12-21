@@ -38,6 +38,8 @@
   description: "A young regal toad companion."
   suffix: Companion
   components:
+  - type: CFBurrower
+  - type: SpriteMovement
   - type: NpcFactionMember
     factions:
     - Passive

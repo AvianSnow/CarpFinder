@@ -1,7 +1,8 @@
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Preferences;
+using Content.Shared.CF.Companions;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.CF.ZLevels.Ladder;
 using Content.Shared.Hands.EntitySystems;
@@ -66,7 +67,7 @@ public sealed partial class CFLadderCheckSystem : EntitySystem
             return true;
 
         var options = CompOrNull<CFCombatOptionsComponent>(climber);
-        if (options is { ClimbSpeed: true } || options != null && _timing.CurTime < options.ClimbSpeedUntil)
+        if (options is { ClimbSpeed: true } or { AthleticMovement: true } || options != null && _timing.CurTime < options.ClimbSpeedUntil)
             return true;
 
         if (ladder.Comp.NeedsFreeHands)
@@ -88,7 +89,9 @@ public sealed partial class CFLadderCheckSystem : EntitySystem
         // Off the floor already: it stepped into the opening above and is coming down, so only letting go matters.
         var descending = _zLevels.DistanceToGround(climber) > GroundTolerance;
 
-        var degree = _conditions.RollSkillAgainst(climber, "Athletics", CFAbility.Strength, ladder.Comp.Dc, out _, itemBonus: options?.ClimbBonus ?? 0);
+        var degree = EntityManager.System<CFCompanionSupportSystem>().Helps(climber, CFSupportAid.Climb)
+            ? CFDegree.Success
+            : _conditions.RollSkillAgainst(climber, "Athletics", CFAbility.Strength, ladder.Comp.Dc, out _, itemBonus: options?.ClimbBonus ?? 0);
         if (degree == CFDegree.Success && options is { ClimbSuccessCritical: true })
             degree = CFDegree.CriticalSuccess;
 

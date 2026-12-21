@@ -1,0 +1,17 @@
+- type: cfSpell
+  id: Calm
+  name: Calm
+  rank: 2
+  traditions: [Divine, Occult]
+  traits: [Concentrate, Emotion, Incapacitation, Manipulate, Mental]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 120 feet
+  area: 10-foot burst
+  defense: Will
+  duration: Sustained up to 1 minute
+  summary: Creatures in the burst stop fighting unless they are attacked or succeed at the save.
+  criticalSuccess: The creature is unaffected.
+  success: The creature is unaffected.
+  failure: The creature cannot use hostile actions.
+  criticalFailure: The creature cannot use hostile actions and the effect is harder to break.

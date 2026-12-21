@@ -1,0 +1,63 @@
+# Ported from CP14 by the CF converter.
+
+# Frog Leg
+- type: entity
+  id: CFFoodMeatFrogLeg
+  parent: CFFoodMeatBase
+  name: frog leg
+  description: They say they eat it somewhere.
+  components:
+  - type: CFItemPrice
+    copper: 4
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    state: frog_leg
+  - type: Item
+    size: Tiny
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 5
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 1.75
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 1
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodMeatFrogLegCooked
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatLeg
+
+- type: entity
+  id: CFFoodMeatFrogLegCooked
+  parent: CFFoodMeatFrogLeg
+  name: cooked frog leg
+  description: It even seems edible.
+  components:
+  - type: CFItemPrice
+    copper: 14
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    state: frog_leg_cooked
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 5
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 3
+      - ReagentId: Protein
+        Quantity: 1
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatLeg

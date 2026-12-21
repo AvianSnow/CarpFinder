@@ -14,6 +14,14 @@ public sealed partial class CFVoyageWorld
     [DataField]
     public int Floors;
 
+    /// <summary>Levels of open sky-and-hill above the ground, each a level grid for hills, storeys and tree crowns.</summary>
+    [DataField]
+    public int Above = 1;
+
+    /// <summary>Levels of earth under the ground. At least <see cref="Floors"/>.</summary>
+    [DataField]
+    public int Below;
+
     /// <summary>The buildings the way down may stand in, one picked by the seed.</summary>
     [DataField]
     public List<CFDescentHall> Halls = new() { CFDescentHall.Mausoleum };

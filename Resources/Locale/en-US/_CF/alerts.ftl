@@ -1,7 +1,14 @@
 # Buttons on the alerts panel, beside the temperature and pressure icons.
 
+cf-hero-point-1 = [color=yellow]1 Hero Point[/color]
+cf-hero-point-2 = [color=yellow]2 Hero Points[/color]
+cf-hero-point-3 = [color=yellow]3 Hero Points[/color]
+cf-hero-point-desc = Critical failures on attacks, saves and skill checks automatically spend one point to reroll if you have at least two. The new roll stands. While dying, click to spend all remaining points and wake at 1 HP without increasing wounded.
+cf-hero-point-gain = You earned a Hero Point ({ $count }/3).
+cf-hero-point-reroll = Hero Point spent. You rolled { $first }, then { $second }.
+
 cf-alert-sleep-name = [color=yellow]Sleep[/color]
-cf-alert-sleep-desc = You are in a bed. Click to go to sleep: a long rest restores your Hit Points, spell slots and focus points.
+cf-alert-sleep-desc = Click to rest and restore your Hit Points, spell slots and focus points. If you stay asleep for 15 seconds, you wake up and unbuckle automatically.
 cf-alert-wake-name = [color=yellow]Asleep[/color]
 cf-alert-wake-desc = You are asleep. Click to wake up.
 

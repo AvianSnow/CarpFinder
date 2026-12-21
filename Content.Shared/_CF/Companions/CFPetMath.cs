@@ -1,6 +1,5 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Character.Grants;
-using Content.Shared.CF.Preferences;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Companions;
@@ -13,6 +12,38 @@ public static class CFPetMath
 {
     public const int Trained = 2;
     public const int MaxArmorItemBonus = 3;
+
+    public const string DefaultSteed = "CFPetHorse";
+
+    public static bool GrantsSteed(IPrototypeManager prototypes, CFCharacterBuildData build, int atLevel = 0)
+    {
+        var level = Math.Max(1, Math.Max(atLevel, build.Level));
+        foreach (var feat in CFSkills.SelectedFeats(prototypes, build, null, build.Class?.Id, level))
+        {
+            foreach (var grant in feat.Grants)
+            {
+                if (grant is CFGrantPet { Mount: true })
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static bool CanCarry(CFSize mount, CFSize rider) => (int) mount > (int) rider;
+
+    public static bool CanMount(CFPetPrototype pet, CFCharacterBuildData build)
+    {
+        if (pet.Mount)
+            return true;
+
+        return pet.ID == "CFPetWolf" && (build.AncestryFeat?.Id == "CFRoughRider"
+            || build.Level >= 5 && build.AncestryFeatLevel5?.Id == "CFRoughRider"
+            || build.Level >= 9 && CFLevelUp.Pick(build, CFLevelSlot.AncestryFeat, 9) == "CFRoughRider");
+    }
+
+    public static bool IsSteed(CFPetPrototype pet, CFSize rider, CFCharacterBuildData build)
+        => pet.Kind == CFPetKind.Companion && CanMount(pet, build) && CanCarry(BodySize(pet, build), rider);
 
     public static bool ClassHasCompanion(IPrototypeManager prototypes, string? classId)
     {
@@ -49,6 +80,12 @@ public static class CFPetMath
             }
         }
 
+        foreach (var (_, _, id) in build.LaterFeats(level))
+        {
+            if (FeatGrants(prototypes, new ProtoId<CFFeatPrototype>(id), kind))
+                return true;
+        }
+
         // A feat counts from the level of the slot it sits in, not from its own level.
         return FeatGrants(prototypes, build.ClassFeat, kind)
                || FeatGrants(prototypes, build.AncestryFeat, kind)
@@ -62,23 +99,21 @@ public static class CFPetMath
     public static CFPetBlock Present(
         CFPetPrototype pet,
         CFCharacterBuildData build,
-        CFCharacterSheet? master)
+        CFCharacterSheet? master,
+        bool includeBarding = true)
     {
         var level = Math.Max(1, build.Level);
-        var barding = pet.Kind == CFPetKind.Companion ? BardingOf(build.PetBarding) : BardingOf("");
+        var barding = includeBarding && pet.Kind == CFPetKind.Companion ? BardingOf(build.PetBarding) : BardingOf("");
 
-        // An advanced construct: Strength, Dexterity, Constitution and Wisdom one higher, two damage dice, expert saves.
-        var advanced = IsAdvancedConstruct(pet, build);
-        var step = advanced ? 1 : 0;
-        var saveRank = advanced ? Expert : Trained;
-        var strength = pet.Strength + step;
-        var dexterity = pet.Dexterity + step;
-        var constitution = pet.Constitution + step;
-        var wisdom = pet.Wisdom + step;
+        // Mature animals and advanced constructs share the same increases to abilities, saves and dice.
+        var growth = CFCompanionGrowth.For(pet, build);
+        var saveRank = growth.Mature ? Expert : Trained;
+        var strength = pet.Strength + growth.Strength;
+        var dexterity = pet.Dexterity + growth.Dexterity;
+        var constitution = pet.Constitution + growth.Constitution;
+        var wisdom = pet.Wisdom + growth.Wisdom;
 
-        var dexCap = Math.Min(dexterity, barding.DexCap);
-        var item = Math.Min(MaxArmorItemBonus, Math.Max(0, barding.Bonus));
-        var armor = 10 + level + dexCap + Trained + item;
+        var armor = 10 + level + dexterity + Trained + BardingAdjustment(dexterity, barding);
         var fort = level + constitution + saveRank;
         var reflex = level + dexterity + saveRank;
         var will = level + wisdom + saveRank;
@@ -115,9 +150,12 @@ public static class CFPetMath
                 tags.Add(label);
             }
 
-            var damageBonus = strength;
+            if (growth.Advanced)
+                tags.Add("Magical");
+
+            var damageBonus = strength + growth.ExtraDamage;
             var bonus = damageBonus > 0 ? "+" + damageBonus : damageBonus < 0 ? damageBonus.ToString() : "";
-            var dice = advanced ? Math.Max(2, attack.Dice) : attack.Dice;
+            var dice = growth.Mature ? Math.Max(2, attack.Dice) : attack.Dice;
             strikes.Add(new CFPetStrike(
                 attack.Name,
                 level + ability + Trained,
@@ -128,19 +166,19 @@ public static class CFPetMath
         var skills = new List<CFPetSkillLine>();
         if (pet.Kind is CFPetKind.Companion or CFPetKind.Construct)
         {
-            AddTrainedSkill(skills, pet, level, "Acrobatics", CFAbility.Dexterity, step);
-            AddTrainedSkill(skills, pet, level, "Athletics", CFAbility.Strength, step);
+            AddTrainedSkill(skills, pet, level, "Acrobatics", CFAbility.Dexterity, growth);
+            AddTrainedSkill(skills, pet, level, "Athletics", CFAbility.Strength, growth);
         }
 
-        if (advanced)
+        if (growth.Mature)
         {
-            AddTrainedSkill(skills, pet, level, "Intimidation", CFAbility.Charisma, step);
-            AddTrainedSkill(skills, pet, level, "Stealth", CFAbility.Dexterity, step);
-            AddTrainedSkill(skills, pet, level, "Survival", CFAbility.Wisdom, step);
+            AddTrainedSkill(skills, pet, level, "Intimidation", CFAbility.Charisma, growth);
+            AddTrainedSkill(skills, pet, level, "Stealth", CFAbility.Dexterity, growth);
+            AddTrainedSkill(skills, pet, level, "Survival", CFAbility.Wisdom, growth);
         }
 
         foreach (var skill in pet.Skills)
-            AddTrainedSkill(skills, pet, level, skill.Name, skill.Ability, step);
+            AddTrainedSkill(skills, pet, level, skill.Name, skill.Ability, growth);
 
         var speed = new List<string>();
         foreach (var entry in pet.Speeds)
@@ -164,10 +202,10 @@ public static class CFPetMath
             will,
             perception,
             speed.Count == 0 ? "—" : string.Join(", ", speed),
-            pet.Mount ? pet.Size + " (mount)" : pet.Size,
+            BodySize(pet, build) + (CanMount(pet, build) ? " (mount)" : ""),
             pet.Senses.Count == 0 ? "—" : string.Join(", ", pet.Senses),
             pet.Support,
-            CompanionAdvanced(pet),
+            growth.Advanced ? pet.Advanced : CompanionAdvanced(pet),
             skills);
     }
 
@@ -183,8 +221,44 @@ public static class CFPetMath
         return pet.Kind == CFPetKind.Construct && build.Level >= 4 && build.ClassFeatLevel4?.Id == AdvancedConstructFeat;
     }
 
+    public static bool IsMature(CFPetPrototype pet, CFCharacterBuildData build)
+    {
+        if (pet.Kind != CFPetKind.Companion)
+            return false;
+
+        for (var level = 4; level <= Math.Min(build.Level, CFExperienceComponent.MaxLevel); level += 2)
+        {
+            var id = CFLevelUp.Pick(build, CFLevelSlot.ClassFeat, level);
+            if (id == "CFMatureAnimalCompanionDruid" && build.Class?.Id == "Druid"
+                || level >= 6 && id == "CFMatureAnimalCompanionRanger" && build.Class?.Id == "Ranger"
+                || level >= 6 && CanMount(pet, build) && id == "CFLoyalWarhorse" && build.Class?.Id == "Champion"
+                || level >= 6 && id == "CFBattleTestedCompanion" && build.Class?.Id == "Commander")
+                return true;
+        }
+
+        return false;
+    }
+
+    public static CFSize BodySize(CFPetPrototype pet, CFCharacterBuildData build)
+    {
+        var size = pet.BodySize;
+        if (pet.Kind != CFPetKind.Companion)
+            return size;
+
+        var growth = CFCompanionGrowth.For(pet, build);
+        if (growth.Mature && size < CFSize.Large)
+            size++;
+        return growth.Savage && size < CFSize.Large ? size + 1 : size;
+    }
+
     public const string AdvancedConstructFeat = "CFAdvancedConstructCompanion";
     public const int Expert = 4;
+
+    /// <summary>The AC difference from wearing barding instead of using the full Dexterity modifier.</summary>
+    public static int BardingAdjustment(int dexterity, CFPetBarding barding)
+    {
+        return Math.Clamp(barding.Bonus, 0, MaxArmorItemBonus) - Math.Max(0, dexterity - barding.DexCap);
+    }
 
     public static CFPetBarding BardingOf(string id)
     {
@@ -210,7 +284,7 @@ public static class CFPetMath
         int level,
         string name,
         CFAbility ability,
-        int step = 0)
+        CFCompanionGrowth growth)
     {
         foreach (var existing in skills)
         {
@@ -220,14 +294,17 @@ public static class CFPetMath
 
         var mod = ability switch
         {
-            CFAbility.Strength => pet.Strength + step,
-            CFAbility.Dexterity => pet.Dexterity + step,
-            CFAbility.Constitution => pet.Constitution + step,
+            CFAbility.Strength => pet.Strength + growth.Strength,
+            CFAbility.Dexterity => pet.Dexterity + growth.Dexterity,
+            CFAbility.Constitution => pet.Constitution + growth.Constitution,
             CFAbility.Intelligence => pet.Intelligence,
-            CFAbility.Wisdom => pet.Wisdom + step,
+            CFAbility.Wisdom => pet.Wisdom + growth.Wisdom,
             _ => pet.Charisma,
         };
-        skills.Add(new CFPetSkillLine(name, level + mod + Trained));
+        var expert = growth.Nimble && name == "Acrobatics" || growth.Savage && name == "Athletics"
+            || growth.Mature && pet.Kind == CFPetKind.Companion && name is "Intimidation" or "Stealth" or "Survival"
+            && pet.Skills.Exists(skill => skill.Name == name);
+        skills.Add(new CFPetSkillLine(name, level + mod + (expert ? Expert : Trained)));
     }
 
     private static bool ClassOffers(IPrototypeManager prototypes, string? classId, bool companion)
@@ -243,7 +320,7 @@ public static class CFPetMath
 
         foreach (var feat in prototypes.EnumeratePrototypes<CFFeatPrototype>())
         {
-            if (feat.Level > 5)
+            if (feat.Level > CFExperienceComponent.MaxLevel)
                 continue;
             if (!string.Equals(feat.Class, classId, StringComparison.Ordinal)
                 && !feat.Classes.Contains(classId))

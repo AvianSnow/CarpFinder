@@ -11,6 +11,8 @@ using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Spells;
+using Content.Shared.CF.Lighting;
+using Content.Shared.CF.Traits;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -121,6 +123,109 @@ public sealed class CFBattleFormTest : GameTest
 
     private const byte Bear = 2;
     private const byte Pest = 7;
+
+    [TestCase(8, CFSize.Medium, false)]
+    [TestCase(9, CFSize.Medium, true)]
+    [TestCase(10, CFSize.Tiny, true)]
+    [TestCase(10, CFSize.Large, false)]
+    public async Task LargeHumanHasExtraReachAndClumsyOnlyWhenItGrows(int level, CFSize initial, bool grows)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Druid(level);
+            var sizes = SEntMan.System<CFSizeSystem>();
+            var cond = SEntMan.System<CFConditionSystem>();
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(user);
+            sizes.SetSize(user, combat, initial);
+            var reach = sizes.Reach(user, 10);
+            var swing = sizes.SwingRange(user, 1.5f);
+            var normal = bonuses.Total(user, CFBonusStat.MeleeDamage);
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user,
+                Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFAnthropomorphicShape")));
+            var mode = SEntMan.GetComponent<CFModeChoiceComponent>(Action(user, "CFUntamedForm")!.Value).Modes.Find(m => m.Value == 14)!;
+            Assert.That(CFModeRequirements.Met(SEntMan, user, mode), Is.EqualTo(level >= 9));
+            Assert.That(Pick(user, 14), Is.EqualTo(level >= 9));
+            if (level < 9)
+            {
+                Assert.That(SEntMan.GetComponent<CFFocusPoolComponent>(user).FocusSpent, Is.Zero);
+                return;
+            }
+
+            Assert.That(combat.Size, Is.EqualTo(CFSize.Large));
+            Assert.That(cond.Clumsy(user), Is.EqualTo(grows ? 1 : 0));
+            Assert.That(bonuses.Total(user, CFBonusStat.MeleeDamage), Is.EqualTo(normal + (grows ? 2 : 0)));
+            Assert.That(sizes.Reach(user, 10) > reach, Is.EqualTo(grows));
+            Assert.That(sizes.SwingRange(user, 1.5f) > swing, Is.EqualTo(grows));
+            SEntMan.System<CFBattleFormSystem>().End(user);
+            Assert.That(cond.Clumsy(user), Is.Zero);
+            Assert.That(combat.Size, Is.EqualTo(initial));
+            Assert.That(sizes.Reach(user, 10), Is.EqualTo(reach));
+            Assert.That(sizes.SwingRange(user, 1.5f), Is.EqualTo(swing));
+            Assert.That(bonuses.Total(user, CFBonusStat.MeleeDamage), Is.EqualTo(normal));
+        });
+    }
+
+    [TestCase(4, 8, "Human", CFSize.Medium, false, false)]
+    [TestCase(4, 11, "Goblin", CFSize.Small, false, false)]
+    [TestCase(5, 9, "Dwarf", CFSize.Medium, true, false)]
+    [TestCase(5, 10, "Elf", CFSize.Medium, false, true)]
+    [TestCase(5, 11, "Goblin", CFSize.Small, true, false)]
+    [TestCase(5, 12, "Halfling", CFSize.Small, false, false)]
+    [TestCase(5, 13, "Orc", CFSize.Medium, true, false)]
+    public async Task AnthropomorphicShapeKeepsGearAndRestoresTheOriginalBody(
+        int level, int mode, string ancestry, CFSize size, bool darkvision, bool lowLight)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Druid(level);
+            var focus = SEntMan.GetComponent<CFFocusPoolComponent>(user);
+            var action = Action(user, "CFUntamedForm")!.Value;
+            var option = SEntMan.GetComponent<CFModeChoiceComponent>(action).Modes.Find(m => m.Value == mode)!;
+            Assert.That(CFModeRequirements.Met(SEntMan, user, option), Is.False);
+            Assert.That(Pick(user, (byte)mode), Is.False);
+            Assert.That(focus.FocusSpent, Is.Zero);
+
+            var traits = SEntMan.EnsureComponent<CFTraitComponent>(user).Traits;
+            traits.Add("Human");
+            traits.Add("Humanoid");
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(user);
+            var armor = combat.ArmorClass;
+            var height = SEntMan.EnsureComponent<CFBodySizeComponent>(user);
+            height.Height = 0.96f;
+            height.Width = 1.08f;
+            var light = SEntMan.System<CFLightSystem>();
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user,
+                Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFAnthropomorphicShape")));
+            Assert.That(CFModeRequirements.Met(SEntMan, user, option));
+            Assert.That(Pick(user, (byte)mode));
+            Assert.That(focus.FocusSpent, Is.EqualTo(1));
+            Assert.That(combat.ArmorClass, Is.EqualTo(armor));
+            Assert.That(combat.Size, Is.EqualTo(size));
+            Assert.That(SEntMan.HasComponent<CFBattleFormComponent>(user), Is.False);
+            Assert.That(CFMorphs.IsMorphed(SEntMan, user));
+            Assert.That(CFMorphs.IsMorphed(SEntMan, user, needsAttack: true), Is.False);
+            var form = SEntMan.GetComponent<CFHumanoidFormComponent>(user);
+            Assert.That(form.Until - SGameTiming.CurTime, Is.EqualTo(TimeSpan.FromMinutes(1)));
+            Assert.That(form.Ancestry.Id, Is.EqualTo(ancestry));
+            Assert.That(traits.Contains(ancestry));
+            Assert.That(light.SeesInDarkness(user), Is.EqualTo(darkvision));
+            Assert.That(light.SeesInDimLight(user), Is.EqualTo(lowLight));
+
+            var dismiss = Action(user, "CFActDismissForm")!.Value;
+            SEntMan.System<SharedActionsSystem>().PerformAction(user, (dismiss, SEntMan.GetComponent<ActionComponent>(dismiss)), new CFActivityInstantEvent());
+            Assert.That(SEntMan.HasComponent<CFHumanoidFormComponent>(user), Is.False);
+            Assert.That(Action(user, "CFActDismissForm"), Is.Null);
+            Assert.That(combat.Size, Is.EqualTo(CFSize.Medium));
+            Assert.That(traits.Contains(ancestry), Is.EqualTo(ancestry == "Human"));
+            Assert.That(traits.Contains("Human") && traits.Contains("Humanoid"));
+            Assert.That(height.Height, Is.EqualTo(0.96f));
+            Assert.That(height.Width, Is.EqualTo(1.08f));
+            Assert.That(light.SeesInDarkness(user) || light.SeesInDimLight(user), Is.False);
+        });
+    }
 
     [Test]
     public async Task TheUntamedOrderBecomesAPestAtFirstAndCanDismissIt()

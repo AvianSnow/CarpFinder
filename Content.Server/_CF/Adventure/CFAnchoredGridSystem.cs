@@ -43,6 +43,33 @@ public sealed partial class CFAnchoredGridSystem : EntitySystem
     private void OnSplit(Entity<CFAnchoredGridComponent> ent, ref PostGridSplitEvent args)
     {
         Anchor(args.Grid);
+        if (args.OldGrid == ent.Owner && args.Grid != ent.Owner)
+            ent.Comp.Pieces.Add(args.Grid);
+    }
+
+    /// <summary>
+    /// Queues a grid for deletion together with every grid that split off it, and off those, so a level that is
+    /// thrown away leaves no island of it behind.
+    /// </summary>
+    public void DeleteWithPieces(EntityUid grid)
+    {
+        var open = new Stack<EntityUid>();
+        open.Push(grid);
+        while (open.TryPop(out var next))
+        {
+            if (TerminatingOrDeleted(next))
+                continue;
+
+            if (TryComp(next, out CFAnchoredGridComponent? anchored))
+            {
+                foreach (var piece in anchored.Pieces)
+                {
+                    open.Push(piece);
+                }
+            }
+
+            QueueDel(next);
+        }
     }
 
     /// <summary>Makes a grid part of the world: static, and never switched on as a shuttle again.</summary>

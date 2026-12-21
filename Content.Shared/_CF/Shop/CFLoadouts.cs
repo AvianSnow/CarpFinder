@@ -1,5 +1,4 @@
 using Content.Shared.CF.Character;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Clothing;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;

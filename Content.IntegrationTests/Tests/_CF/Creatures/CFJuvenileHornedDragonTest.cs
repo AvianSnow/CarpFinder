@@ -8,6 +8,7 @@ using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Robust.Shared.Configuration;
@@ -114,6 +115,39 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
         SEntMan.System<SharedActionsSystem>().SetCooldown(Breath(dragon).Owner, TimeSpan.FromSeconds(30));
     }
 
+    [TestCase(0, CFDegree.Success, 1, 1, 4)]
+    [TestCase(0, CFDegree.CriticalSuccess, 1, 2, 8)]
+    [TestCase(0, CFDegree.Failure, 0, 0, 0)]
+    [TestCase(0, CFDegree.Success, 0, 0, 0)]
+    [TestCase(1, CFDegree.Success, 1, 0, 0)]
+    public async Task OnlyDamagingJawsAddPoison(int attack, CFDegree degree, int damage, int min, int max)
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var dragon = SEntMan.SpawnAttachedTo(Dragon, map.Local(0, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFDragonTestHero", map.Local(1, 0));
+            var attacks = SEntMan.System<CFMonsterAttackSystem>();
+            var known = SEntMan.GetComponent<CFMonsterAttacksComponent>(dragon);
+            attacks.Select((dragon, known), attack);
+            var hp = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            var before = hp.CurrentHp;
+            var hit = new CFStrikeResolvedEvent(dragon, hero, degree, damage, true);
+            SEntMan.EventBus.RaiseLocalEvent(dragon, ref hit);
+            var poison = before - hp.CurrentHp;
+            Assert.That(poison, Is.InRange(min, max));
+            if (degree == CFDegree.CriticalSuccess)
+                Assert.That(poison % 2, Is.Zero);
+
+            attacks.Select((dragon, known), 0);
+            var immune = SEntMan.SpawnAttachedTo(Dragon, map.Local(-1, 0));
+            var immuneHp = SEntMan.GetComponent<CFCombatantComponent>(immune);
+            var strike = new CFStrikeResolvedEvent(dragon, immune, CFDegree.Success, 1, true);
+            SEntMan.EventBus.RaiseLocalEvent(dragon, ref strike);
+            Assert.That(immuneHp.CurrentHp, Is.EqualTo(immuneHp.MaxHp));
+        });
+    }
+
     [Test]
     public async Task PoisonAndSleepDoNotTouchIt()
     {
@@ -153,7 +187,7 @@ public sealed class CFJuvenileHornedDragonTest : GameTest
         await Client.WaitPost(() =>
         {
             var cache = Client.ResolveDependency<IResourceCache>();
-            if (!cache.TryGetResource<RSIResource>(new ResPath("/Textures/_CF/Mobs/Monster/Dragon/horned_dragon.rsi"), out var rsi))
+            if (!cache.TryGetResource<RSIResource>(new ResPath("/Textures/_CF/Mobs/Creatures/Dragon/horned_dragon.rsi"), out var rsi))
                 return;
 
             hasAlive = rsi.RSI.TryGetState("alive", out var alive);

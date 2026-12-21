@@ -1,0 +1,13 @@
+# Player Core p. 361. https://2e.aonprd.com/Spells.aspx?ID=1705
+- type: cfSpell
+  id: SummonPlantOrFungus
+  name: Summon Plant or Fungus
+  rank: 1
+  traditions: [Primal]
+  traits: [Concentrate, Manipulate, Summon]
+  actionCost: Three
+  components: Material, somatic, verbal
+  range: 30 feet
+  duration: 1 minute
+  summary: Call a plant or fungus to fight at your side. Point at an enemy to direct its attacks.
+  heightened: Rank 1 calls a yellow musk thrall, rank 2 a gourd leshy, and rank 3 or higher a fungus leshy.

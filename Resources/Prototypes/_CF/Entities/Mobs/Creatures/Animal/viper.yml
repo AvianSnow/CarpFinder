@@ -40,6 +40,7 @@
     - type: CFGOAP
       tactics: Beast
     - type: CFCombatant
+      size: Tiny
       level: -1
       armorClass: 14
       speedFeet: 20

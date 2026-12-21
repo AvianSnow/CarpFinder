@@ -1,0 +1,11 @@
+- type: cfSpell
+  id: Bless
+  name: Bless
+  rank: 1
+  traditions: [Divine, Occult]
+  traits: [Concentrate, Manipulate, Mental]
+  actionCost: Two
+  components: Somatic, verbal
+  area: 15-foot emanation
+  duration: 1 minute
+  summary: You and allies in the aura gain a +1 status bonus to attack rolls. The aura can be sustained and grows when you spend extra actions.

@@ -1,3 +1,4 @@
+using Content.Server.CF.Rest;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +10,6 @@ using Content.Shared.CF;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Spells;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;

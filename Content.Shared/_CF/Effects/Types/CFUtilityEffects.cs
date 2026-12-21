@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.Popups;
 using Robust.Shared.Audio;
@@ -41,6 +42,8 @@ public sealed partial class CFForcedMovementEffect : CFEffect
     [DataField]
     public bool Pull;
 
+    [DataField] public bool Shove;
+
     /// <summary>Only for these modes of the source's <c>CFModeChoice</c>. Empty means every mode.</summary>
     [DataField]
     public List<byte> OnlyModes = new();
@@ -48,7 +51,7 @@ public sealed partial class CFForcedMovementEffect : CFEffect
     public override void Apply(IEntityManager entities, CFEffectArgs args)
     {
         if (args.Target is { } target && target != args.User && args.ModeFits(OnlyModes))
-            entities.System<CFConditionSystem>().Push(args.User, target, Feet, Pull);
+            entities.System<CFConditionSystem>().Push(args.User, target, Feet, Pull, Shove);
     }
 }
 
@@ -159,7 +162,7 @@ public sealed partial class CFTripEffect : CFEffect
             return;
 
         var conditions = entities.System<CFConditionSystem>();
-        var degree = conditions.RollSkill(args.User, target, "Athletics", Content.Shared.CF.Preferences.CFAbility.Strength, Content.Shared.CF.Checks.CFDefenseType.Reflex, attackTrait: true, map: AttackMap);
+        var degree = conditions.RollSkill(args.User, target, "Athletics", Content.Shared.CF.Character.CFAbility.Strength, Content.Shared.CF.Checks.CFDefenseType.Reflex, attackTrait: true, map: AttackMap);
         if (SuccessIsCritical && degree == Content.Shared.CF.Checks.CFDegree.Success)
             degree = Content.Shared.CF.Checks.CFDegree.CriticalSuccess;
 

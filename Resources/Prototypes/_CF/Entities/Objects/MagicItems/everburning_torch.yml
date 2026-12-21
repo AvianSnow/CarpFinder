@@ -1,0 +1,33 @@
+# PF2e light sources, replacing CP14's crystal lamps. Art stays under _CP14.
+
+- type: entity
+  parent: BaseItem
+  id: CFEverburningTorch
+  name: everburning torch
+  description: A torch that burns with a magical flame. It gives off no heat and never goes out.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Item
+    size: Normal
+    heldPrefix: lit
+    sprite: _CP14/Objects/Tools/torch.rsi
+  - type: Sprite
+    sprite: _CP14/Objects/Tools/torch.rsi
+    layers:
+    - state: torch-unlit
+    - state: lit-overlay
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 8 # bright 20 feet, dim 20 more
+    energy: 1.5
+    color: "#ffb45a"
+  - type: CFTrait
+    traits:
+    - Magical
+  - type: CFItem
+    level: 1
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItemPrice
+    copper: 1500 # 15 gp

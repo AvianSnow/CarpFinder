@@ -28,11 +28,13 @@
   skills:
     - name: Intimidation
       ability: Charisma
+  supportBenefit:
+    condition: Sickened
   support: "Until your next turn, a creature in its reach that you damage is sickened 1. The sickness ends after 1 round."
   advanced: "Bucking Trample"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionYzobu
   name: yzobu companion
   description: "A young yzobu companion. It is built to be ridden."

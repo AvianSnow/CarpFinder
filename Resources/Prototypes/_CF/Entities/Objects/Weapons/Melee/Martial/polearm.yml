@@ -1,0 +1,84 @@
+# Martial melee weapons. Printed Player Core, Guns & Gears and War of Immortals rows, checked in CFGearPortTest.
+# Sprites are Crystall Edge's, CP14's and the Starlight import's, each kept in its own folder with its meta.json licence.
+# holsters.py writes the Clothing blocks.
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFGlaive
+  name: glaive
+  description: A long single-edged blade on a seven-foot pole.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/marriage_axe.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _Starlight/Objects/Weapons/Melee/marriage_axe-inhands.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/marriage_axe.rsi
+    slots:
+    - belt
+    - back
+    - neck
+  - type: CFWeapon
+    damageDie: 8
+    damageType: Slashing
+    category: Martial
+    group: Polearm
+    hands: Two
+  - type: CFBulk
+    bulk: 2
+  - type: CFTrait
+    traits:
+    - DeadlyD8
+    - Forceful
+    - Reach
+  - type: CFItemPrice
+    copper: 100
+  - type: Wieldable
+    wieldedInhandPrefix: null
+  - type: MeleeRequiresWield
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFHalberd
+  name: halberd
+  description: A long spike with an axe blade, on a five-foot shaft.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/x09_headsman.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _Starlight/Objects/Weapons/Melee/x09_headsman.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/x09_headsman.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _Starlight/Objects/Weapons/Melee/x09_headsman.rsi
+        state: equipped-BACKPACK
+      neck:
+      - sprite: _Starlight/Objects/Weapons/Melee/x09_headsman.rsi
+        state: equipped-BACKPACK
+  - type: CFWeapon
+    damageDie: 10
+    damageType: Piercing
+    category: Martial
+    group: Polearm
+    hands: Two
+  - type: CFBulk
+    bulk: 2
+  - type: CFTrait
+    traits:
+    - Reach
+    - VersatileS
+  - type: CFItemPrice
+    copper: 200
+  - type: Wieldable
+  - type: MeleeRequiresWield

@@ -1,0 +1,92 @@
+# Martial melee weapons. Printed Player Core, Guns & Gears and War of Immortals rows, checked in CFGearPortTest.
+# Sprites are Crystall Edge's, CP14's and the Starlight import's, each kept in its own folder with its meta.json licence.
+# holsters.py writes the Clothing blocks.
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFBattleAxe
+  name: battle axe
+  description: A battle axe.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi
+        state: equipped-NECK
+  - type: CFWeapon
+    damageDie: 8
+    damageType: Slashing
+    category: Martial
+    group: Axe
+    hands: One
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - Sweep
+  - type: CFItemPrice
+    copper: 100
+  # Fells a tree in a few swings with no attack roll, and splits a log into planks.
+  - type: CFWorkTool
+    kinds: [ Chop ]
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFHatchet
+  name: hatchet
+  description: A hatchet.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/Dagger/hatchet.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: _CP14/Objects/Weapons/Melee/Dagger/hatchet.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/Dagger/hatchet.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/Dagger/hatchet.rsi
+        state: equipped-BELT
+      neck:
+      - sprite: _CP14/Objects/Weapons/Melee/Dagger/hatchet.rsi
+        state: equipped-BELT
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Slashing
+    category: Martial
+    group: Axe
+    hands: One
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Agile
+    - Sweep
+    - Thrown10
+  - type: CFItemPrice
+    copper: 40
+  - type: LandAtCursor
+  # Fells a tree in a few swings with no attack roll, and splits a log into planks.
+  - type: CFWorkTool
+    kinds: [ Chop ]

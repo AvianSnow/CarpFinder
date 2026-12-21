@@ -27,11 +27,13 @@
   skills:
     - name: Athletics
       ability: Strength
+  supportBenefit:
+    aid: Fetch
   support: "A pseudopod fetches an unattended object within 15 feet. If your hands are full, it drops the object in your space."
   advanced: "Extend Pseudopod"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionOozeformChair
   name: oozeform chair companion
   description: "A young oozeform chair companion. It is built to be ridden."
@@ -55,6 +57,7 @@
     factions:
     - Passive
   - type: CFCombatant
+    size: Large
     level: 1
     armorClass: 15
     maxHp: 15

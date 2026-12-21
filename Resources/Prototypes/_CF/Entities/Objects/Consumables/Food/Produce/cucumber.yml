@@ -1,0 +1,82 @@
+# Vegetables and their slices, from CP14 through .agent/port-scripts/produce.py. Put fixes in the script.
+
+- type: entity
+  id: CFFoodCucumber
+  parent: FoodInjectableBase
+  categories: [ ForkFiltered ]
+  name: cucumber
+  description: An oblong green vegetable. Refreshing!
+  components:
+  - type: Item
+    size: Tiny
+  - type: FlavorProfile
+    flavors:
+      - CFWater
+      - CFcucumber
+  - type: Sprite
+    sprite: _CP14/Objects/Flora/Farm/cucumber.rsi
+    layers:
+      - state: base1
+        map: [ "random" ]
+  - type: RandomSprite
+    available:
+      - random:
+          base1: ""
+          base2: ""
+          base3: ""
+          base4: ""
+  - type: Solution
+    solution:
+      maxVol: 11
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 1.33
+      - ReagentId: Vitamin
+        Quantity: 1.14
+      - ReagentId: Water
+        Quantity: 3
+  - type: ToolRefinable
+    qualityNeeded: Slicing
+    verbText: refined-slice-verb-name
+    refineTime: 1
+    refineResult:
+    - id: CFFoodCucumberSlice
+      amount: 2
+  - type: Tag
+    tags:
+    - CFFarmFood
+    - CFVegetable
+  - type: CFItemPrice
+    copper: 2
+
+- type: entity
+  id: CFFoodCucumberSlice
+  parent: FoodInjectableBase
+  categories: [ ForkFiltered ]
+  name: cucumber slice
+  description: An evenly cut cucumber, still as green and watery.
+  components:
+  - type: Item
+    size: Tiny
+  - type: FlavorProfile
+    flavors:
+      - CFWater
+      - CFcucumber
+  - type: Sprite
+    sprite: _CP14/Objects/Flora/Farm/cucumber.rsi
+    layers:
+      - state: slice1
+  - type: Solution
+    solution:
+      maxVol: 5
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2
+      - ReagentId: Vitamin
+        Quantity: 1
+      - ReagentId: Water
+        Quantity: 1.5
+  - type: Tag
+    tags:
+    - CFFarmFood
+    - CFVegetable

@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets.Sheetlets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Actions.Components;
 using Content.Shared.CF.Actions;
@@ -49,7 +50,7 @@ public sealed partial class CFVolleyMenuSystem : EntitySystem
         for (var n = 1; n <= max; n++)
         {
             var count = n;
-            options.Add(new RadialMenuActionOption<int>(picked =>
+            var option = new RadialMenuActionOption<int>(picked =>
             {
                 bolts.ChosenBolts = picked;
                 bolts.VolleyLeft = picked;
@@ -61,9 +62,9 @@ public sealed partial class CFVolleyMenuSystem : EntitySystem
                 Text = count.ToString(),
                 ToolTip = Loc.GetString("cf-spell-bolt-choice", ("count", count)),
                 Order = count,
-                BackgroundColor = new Color(36, 72, 140, 190),
-                HoverBackgroundColor = new Color(90, 150, 210, 220),
-            });
+            };
+            option.AddStyleClass(CFRadialSheetlet.Spell);
+            options.Add(option);
         }
 
         _menu?.Close();

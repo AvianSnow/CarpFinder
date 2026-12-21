@@ -1,0 +1,10 @@
+- type: cfSpell
+  id: DetectMagic
+  name: Detect Magic
+  rank: 0
+  traditions: [Arcane, Divine, Occult, Primal]
+  traits: [Cantrip, Concentrate, Detection, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  area: 30-foot emanation
+  summary: You sense whether magic is present. At rank 3 you learn the strongest level, and at rank 4 where it is.

@@ -92,6 +92,25 @@ public sealed class CFSiteShape
     /// </summary>
     public Vector2i? Hoard;
 
+    /// <summary>Where a lair's boss spawner stands (<see cref="CFLairShaper"/>): a paced mega dungeon fills its core fight there.</summary>
+    public Vector2i? Boss;
+
+    /// <summary>
+    /// Where a party coming down a stair from the floor above must land, such as a lair's landing before its rest room
+    /// (<see cref="CFLairShaper"/>). Such a landing is the site's entrance: walled all round but for its way on.
+    /// Empty for a site that can be come into anywhere.
+    /// </summary>
+    public readonly HashSet<Vector2i> Arrivals = new();
+
+    /// <summary>
+    /// More places a stair from the floor above may come down, each a chamber of its own off the site, such as the side
+    /// chambers of a lair with several ways in (<see cref="CFLairShaper.SideChambers"/>). Empty for most sites.
+    /// </summary>
+    public readonly List<HashSet<Vector2i>> MoreArrivals = new();
+
+    /// <summary>The tiles of a forest's trail (<see cref="CFForestShaper"/>), from its edge to its goal. Empty for any other site.</summary>
+    public readonly HashSet<Vector2i> Trail = new();
+
     /// <summary>
     /// Where the way in should be, such as the start of a forest's trail. Left null, or not on free floor the site's
     /// walk reaches, the server picks the tile nearest the party's approach.

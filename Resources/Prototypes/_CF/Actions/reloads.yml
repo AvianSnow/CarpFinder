@@ -31,7 +31,7 @@
 - type: entity
   parent: CFActivityInstant
   id: CFActCoveredReload
-  name: Covered Reload
+  name: Hide and Reload
   description: Hide and load your weapon. The reload is free.
   components:
   - type: CFRadialSlot
@@ -40,6 +40,19 @@
     costIcon: One
   - type: CFReloadAction
     then: Hide
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActTakeCoverReload
+  name: Take Cover and Reload
+  description: Take Cover and reload for one action. Requires cover, suitable foliage or being prone.
+  components:
+  - type: CFRadialSlot
+    group: Free
+    actions: 0
+    costIcon: One
+  - type: CFReloadAction
+    then: TakeCover
 
 - type: entity
   parent: CFActivityTarget

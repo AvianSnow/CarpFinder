@@ -6,7 +6,8 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Factions;
-using Content.Shared.CF.Preferences;
+using Content.Shared.CF.Effects;
+using Content.Shared.CF.Terrain;
 using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.GameObjects;
@@ -87,6 +88,38 @@ public sealed class CFStealthTest : GameTest
         stealth.Active = true;
         stealth.Detection[foe] = detection;
         return stealth;
+    }
+
+    [Test]
+    public async Task BloodScentOnlyLocatesBloodInWater()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var observer = Foe(13);
+            Sneaking(hero, observer, CFDetection.Undetected);
+            SEntMan.System<CFCharacterFeatureSystem>().GrantPetSenses(observer, ["blood scent", "scent (imprecise, 60 feet)"]);
+            var shark = SEntMan.EnsureComponent<CFTerrainWalkerComponent>(observer);
+            var swimmer = SEntMan.EnsureComponent<CFTerrainWalkerComponent>(hero);
+            shark.Water = CFWaterState.Submerged;
+            swimmer.Water = CFWaterState.Swimming;
+            Assert.That(Stealth.Detection(hero, observer), Is.EqualTo(CFDetection.Undetected));
+
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            bonuses.AddPersistent(hero, "Bleed", 1, 4, 0, observer);
+            Assert.That(Stealth.Detection(hero, observer), Is.EqualTo(CFDetection.Hidden));
+            Assert.That(Conditions.TargetingDc(observer, hero), Is.EqualTo(11));
+
+            swimmer.Water = CFWaterState.Walking;
+            Assert.That(Stealth.Detection(hero, observer), Is.EqualTo(CFDetection.Undetected));
+            swimmer.Water = CFWaterState.Swimming;
+            shark.Water = CFWaterState.Dry;
+            Assert.That(Stealth.Detection(hero, observer), Is.EqualTo(CFDetection.Undetected));
+            shark.Water = CFWaterState.Swimming;
+            Assert.That(bonuses.TryRecoverPersistent(hero, "Bleed", 15, 20));
+            Assert.That(Stealth.Detection(hero, observer), Is.EqualTo(CFDetection.Undetected));
+        });
     }
 
     [Test]
@@ -184,6 +217,27 @@ public sealed class CFStealthTest : GameTest
     }
 
     [Test]
+    public async Task DeafObserversMissTheNoiseButCanStillSeeAGlare()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var foe = Foe();
+            Sneaking(hero, foe, CFDetection.Undetected);
+            Conditions.ApplyCondition(foe, CFConditionKind.Deafened, 1, 60f, hero, 0);
+            Stealth.MakeNoise(hero);
+            Assert.That(Stealth.Detection(hero, foe), Is.EqualTo(CFDetection.Undetected));
+            Assert.That(Conditions.CanDemoralize(hero, foe), Is.False);
+            SEntMan.EnsureComponent<CFCombatOptionsComponent>(hero).IntimidatingGlare = true;
+            Assert.That(Conditions.CanDemoralize(hero, foe));
+            Conditions.EndCondition(foe, CFConditionKind.Deafened);
+            Stealth.MakeNoise(hero);
+            Assert.That(Stealth.Detection(hero, foe), Is.EqualTo(CFDetection.Hidden));
+        });
+    }
+
+    [Test]
     public async Task NoiseGivesAwayThePositionOnly()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
@@ -234,6 +288,57 @@ public sealed class CFStealthTest : GameTest
             }
 
             Assert.That(results, Is.EquivalentTo(new[] { true, false }));
+        });
+    }
+
+    [Test]
+    public async Task PointOutShowsOnlyTheSquareToAlliesWhoSeeTheGesture()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var ally = Hero();
+            var blind = Hero();
+            var sightless = Hero();
+            SEntMan.EnsureComponent<CFSensesComponent>(sightless).Sightless = true;
+            var foe = Foe();
+            var stranger = Foe(3);
+            foreach (var actor in new[] { hero, ally, blind })
+                SEntMan.EnsureComponent<CFSensesComponent>(actor).Darkvision = true;
+            SEntMan.EnsureComponent<CFConditionComponent>(blind).Blinded = true;
+            foreach (var observer in new[] { hero, ally, blind, sightless, stranger })
+                Sneaking(foe, observer, CFDetection.Undetected);
+
+            Assert.That(Stealth.TryPointOut(hero, foe), Is.False, "The pointer has not located the enemy.");
+            Sneaking(foe, hero, CFDetection.Hidden);
+            Assert.That(Stealth.TryPointOut(hero, foe));
+            Assert.That(Stealth.Detection(foe, ally), Is.EqualTo(CFDetection.Hidden));
+            Assert.That(Stealth.Detection(foe, blind), Is.EqualTo(CFDetection.Undetected));
+            Assert.That(Stealth.Detection(foe, sightless), Is.EqualTo(CFDetection.Undetected));
+            Assert.That(Stealth.Detection(foe, stranger), Is.EqualTo(CFDetection.Undetected));
+            Assert.That(Stealth.TryPointOut(hero, foe), Is.False);
+            Assert.That(Stamina(hero), Is.EqualTo(2f));
+        });
+    }
+
+    [TestCase(100, CFDetection.Hidden)]
+    [TestCase(-100, CFDetection.Undetected)]
+    public async Task PointOutUsesPerceptionWhenTheListenerCannotHear(int bonus, CFDetection detection)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var ally = Hero();
+            var foe = Foe();
+            SEntMan.EnsureComponent<CFSensesComponent>(hero).Darkvision = true;
+            SEntMan.EnsureComponent<CFSensesComponent>(ally).Darkvision = true;
+            SEntMan.GetComponent<CFCombatantComponent>(ally).PrintedPerception = bonus;
+            Conditions.ApplyCondition(ally, CFConditionKind.Deafened, 1, 60f, foe, 0);
+            Sneaking(foe, ally, CFDetection.Undetected);
+            Assert.That(Stealth.TryPointOut(hero, foe));
+            Assert.That(Stealth.Detection(foe, ally), Is.EqualTo(detection));
         });
     }
 

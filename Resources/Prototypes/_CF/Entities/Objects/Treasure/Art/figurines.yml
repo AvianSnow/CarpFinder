@@ -1,0 +1,182 @@
+# Art objects: treasure worth its price to anyone who buys it, found in adventure sites' treasure crates.
+# Prices are the average of GM Core's Table 2-24 (pg. 298): minor 1d4 gp (2.5 gp), lesser 1d4 x 10 gp (25 gp),
+# moderate 1d4 x 25 gp (62.5 gp). The item levels (0, 2 and 4) follow the treasure table's grades, not a printed item.
+# Sprites from Crystall Edge (_CE/Objects/Decorations, CC-BY-SA-4.0; see each meta.json for the artists).
+
+- type: entity
+  abstract: true
+  parent: CFBaseArtObject
+  id: CFBaseGoldenFigurine
+  description: A little figure cast in gold. A collector would pay well for it.
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/Decorations/plushies_golden.rsi
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineHuman
+  name: golden human figurine
+  components:
+  - type: Sprite
+    state: human
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineDwarf
+  name: golden dwarf figurine
+  components:
+  - type: Sprite
+    state: dwarf
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineElf
+  name: golden elf figurine
+  components:
+  - type: Sprite
+    state: elf
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineGoblin
+  name: golden goblin figurine
+  components:
+  - type: Sprite
+    state: goblin
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineInfernal
+  name: golden infernal figurine
+  components:
+  - type: Sprite
+    state: infernal
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineSilva
+  name: golden silva figurine
+  components:
+  - type: Sprite
+    state: silva
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineFlem
+  name: golden flem figurine
+  components:
+  - type: Sprite
+    state: flem
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineCarcat
+  name: golden carcat figurine
+  components:
+  - type: Sprite
+    state: carcat
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineFrog
+  name: golden frog figurine
+  components:
+  - type: Sprite
+    state: frog
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineSkeleton
+  name: golden skeleton figurine
+  components:
+  - type: Sprite
+    state: skeleton
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # lesser art object: 1d4 x 10 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineLumi
+  name: golden lumi figurine
+  components:
+  - type: Sprite
+    state: lumi
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6250 # moderate art object: 1d4 x 25 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineAgaric
+  name: golden toadstool figurine
+  components:
+  - type: Sprite
+    state: agaric
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6250 # moderate art object: 1d4 x 25 gp
+    fullResale: true
+
+- type: entity
+  parent: CFBaseGoldenFigurine
+  id: CFArtFigurineCarrin
+  name: golden carrin figurine
+  components:
+  - type: Sprite
+    state: carrin
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6250 # moderate art object: 1d4 x 25 gp
+    fullResale: true

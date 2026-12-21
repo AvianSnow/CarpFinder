@@ -1,6 +1,8 @@
+using Content.Server.CF.Airship;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Client.CF.ZLevels.Core.Overlays;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF.Lighting;
 using Content.Shared.Light.Components;
@@ -11,6 +13,7 @@ using Content.Server.Shuttles.Components;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Planet;
 using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.CF.ZLevels.Void;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.EntitySerialization.Systems;
@@ -111,6 +114,31 @@ public sealed class CFPlanetBelowTest : GameTest
         Pair.RunTicksSync((int) (Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().TickRate * seconds));
 
     [Test]
+    public async Task BoundedWorldSkipsChunksOutsideItsEdges()
+    {
+        // Only one chunk in each of the four regions overlaps this world. The rest are
+        // wholly outside on X, Y or both, including the final chunk of the final region.
+        var bounds = new Box2i(-5, -4, 6, 7);
+        var (_, planet) = await MakePlanet(31, comp =>
+        {
+            comp.Bounds = bounds;
+            comp.QueueOnBegin = false;
+        });
+        await Server.WaitPost(() => Planets.QueueWorld(planet));
+        await Built(planet);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(planet.Comp.Started, Has.Count.EqualTo(4));
+            var surface = planet.Comp.SurfaceMap!.Value;
+            var grid = SEntMan.GetComponent<MapGridComponent>(surface);
+            var tiles = SEntMan.System<SharedMapSystem>().GetAllTiles(surface, grid).ToArray();
+            Assert.That(tiles, Has.Length.EqualTo(bounds.Area));
+            Assert.That(tiles.All(tile => Planets.InBounds(planet.Comp, tile.GridIndices)), Is.True);
+        });
+    }
+
+    [Test]
     public async Task TheStackGoesDownToTheSurface()
     {
         var (top, planet) = await MakePlanet(11, comp => comp.LoadMargin = 0);
@@ -129,11 +157,16 @@ public sealed class CFPlanetBelowTest : GameTest
             }
 
             // Grids for three tiers and the crowns over the third, on the levels just above the ground.
-            Assert.That(planet.Comp.LevelGrids, Has.Count.EqualTo(4));
-            for (var i = 0; i < planet.Comp.LevelGrids.Count; i++)
+            Assert.That(planet.Comp.LevelMaps, Has.Count.EqualTo(4));
+            for (var i = 0; i < planet.Comp.LevelMaps.Count; i++)
             {
-                Assert.That(SEntMan.GetComponent<TransformComponent>(planet.Comp.LevelGrids[i]).MapUid,
-                    Is.EqualTo(Level(planet, planet.Comp.SurfaceDepth + 1 + i)));
+                Assert.That(planet.Comp.LevelMaps[i], Is.EqualTo(Level(planet, planet.Comp.SurfaceDepth + 1 + i)));
+            }
+
+            // Each of those levels is cut into grids of a cell each, none of them the level's map.
+            foreach (var ((level, _), cell) in planet.Comp.Cells)
+            {
+                Assert.That(SEntMan.GetComponent<TransformComponent>(cell).MapUid, Is.EqualTo(planet.Comp.LevelMaps[level - 1]));
             }
 
             // Three levels of earth under the ground, for crypts and dungeons.
@@ -190,19 +223,26 @@ public sealed class CFPlanetBelowTest : GameTest
         });
     }
 
-    /// <summary>
-    /// The planet's surface is near enough to be drawn from the castle island above it:
-    /// the client draws, and the server sends, only so many levels below.
-    /// </summary>
     [Test]
-    public async Task TheSurfaceIsDrawnFromTheIsland()
+    public async Task CloudClosesTheViewAtTheRenderLimit()
     {
         var (_, planet) = await MakePlanet(11, comp => comp.LoadMargin = 0);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(-planet.Comp.SurfaceDepth,
-                Is.LessThanOrEqualTo(Content.Shared.CF.ZLevels.Core.EntitySystems.CFSharedZLevelsSystem.MaxZLevelsBelowRendering),
-                "The surface is within the levels drawn below the island.");
+            var below = CFSharedZLevelsSystem.MaxZLevelsBelowRendering;
+            Assert.Multiple(() =>
+            {
+                Assert.That(below, Is.EqualTo(5), "Five levels below the player are drawn.");
+                Assert.That(-planet.Comp.SurfaceDepth, Is.GreaterThan(below), "The ground is beyond the castle's view.");
+                Assert.That(CFZLevelMistOverlay.Closes(-below, -below, true), Is.True);
+                Assert.That(CFZLevelMistOverlay.Closes(-below, -below, false), Is.False,
+                    "The sky remains visible where the world ends.");
+                Assert.That(CFZLevelMistOverlay.Closes(-2, -2, true), Is.False,
+                    "A floor that blocks the view before the limit needs no cloud.");
+                Assert.That(CFZLevelMistOverlay.Closes(-below, -below - 0.5f, true), Is.False,
+                    "Cloud belongs only under the lowest map in a transit view.");
+                Assert.That(CFZLevelMistOverlay.Closes(-below - 0.5f, -below - 0.5f, true), Is.True);
+            });
         });
     }
 
@@ -478,7 +518,8 @@ public sealed class CFPlanetBelowTest : GameTest
                 Assert.That(levels.TryGetMapAtDepth(network.Owner, planet.SurfaceDepth, out var surface));
                 Assert.That(surface, Is.EqualTo(planet.SurfaceMap));
                 Assert.That(levels.TryGetMapAtDepth(network.Owner, 1, out _), "The castle's upper floors are still there.");
-                Assert.That(planet.Started, Is.Not.Empty, "The ground under the castle is begun at once.");
+                Assert.That(planet.Started, Is.Empty,
+                    "Nothing is laid until someone goes down: a player who joins is sent the whole ground.");
             }
 
             Assert.That(found, "The castle has a planet below it, sharing its network.");
@@ -528,15 +569,13 @@ public sealed class CFPlanetBelowTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var maps = SEntMan.System<SharedMapSystem>();
-            var surface = planet.Comp.SurfaceMap!.Value;
-            var grids = new List<EntityUid> { surface };
-            grids.AddRange(planet.Comp.LevelGrids);
-
             List<(string Id, EntityUid Uid)> On(int level, Vector2i tile)
             {
-                var grid = SEntMan.GetComponent<MapGridComponent>(grids[level]);
                 var found = new List<(string, EntityUid)>();
-                var anchored = maps.GetAnchoredEntities(grids[level], grid, tile);
+                if (!Planets.TryLevelTile(planet.Comp, level, tile, out var grid, out var local))
+                    return found;
+
+                var anchored = maps.GetAnchoredEntities(grid, grid.Comp, local);
                 while (anchored.MoveNext(out var uid))
                 {
                     found.Add((SEntMan.GetComponent<MetaDataComponent>(uid.Value).EntityPrototype?.ID ?? "", uid.Value));
@@ -546,7 +585,14 @@ public sealed class CFPlanetBelowTest : GameTest
             }
 
             bool Floor(int level, Vector2i tile) =>
-                !maps.GetTileRef(grids[level], SEntMan.GetComponent<MapGridComponent>(grids[level]), tile).Tile.IsEmpty;
+                Planets.TryLevelTile(planet.Comp, level, tile, out var grid, out var local) &&
+                !maps.GetTileRef(grid, grid.Comp, local).Tile.IsEmpty;
+
+            EntityCoordinates Centre(int level, Vector2i tile)
+            {
+                Assert.That(Planets.TryLevelTile(planet.Comp, level, tile, out var grid, out var local), $"Level {level} has a grid at {tile}.");
+                return maps.GridTileToLocal(grid, grid.Comp, local);
+            }
 
             Assert.Multiple(() =>
             {
@@ -617,8 +663,7 @@ public sealed class CFPlanetBelowTest : GameTest
 
             foreach (var (tile, slope) in starts)
             {
-                var grid = SEntMan.GetComponent<MapGridComponent>(grids[slope.Level]);
-                var at = maps.GridTileToLocal(grids[slope.Level], grid, tile).Offset(new Vector2(slope.Up.X, slope.Up.Y) * 0.45f);
+                var at = Centre(slope.Level, tile).Offset(new Vector2(slope.Up.X, slope.Up.Y) * 0.45f);
                 var climber = SEntMan.SpawnAtPosition("CFPlanetTestFaller", at);
                 physics.WakeBody(climber);
                 climbers[climber] = slope.Level;
@@ -626,8 +671,9 @@ public sealed class CFPlanetBelowTest : GameTest
 
             // And someone on the hill's top who steps into a pit.
             var pit = plan.Pits.First();
-            var raisedGrid = SEntMan.GetComponent<MapGridComponent>(grids[1]);
-            faller = SEntMan.SpawnAtPosition("CFPlanetTestFaller", maps.GridTileToLocal(grids[1], raisedGrid, pit));
+            // A pit is an opening in the hill's top, with no tile of its own: over it, on the level's map.
+            faller = SEntMan.SpawnAtPosition("CFPlanetTestFaller",
+                new EntityCoordinates(planet.Comp.LevelMaps[0], new Vector2(pit.X + 0.5f, pit.Y + 0.5f)));
             physics.WakeBody(faller);
         });
 
@@ -904,7 +950,7 @@ public sealed class CFPlanetBelowTest : GameTest
 
             Assert.Multiple(() =>
             {
-                Assert.That(HasTiledGrid(Level(planet, planet.Comp.SurfaceDepth + 1), planet.Comp.LevelGrids),
+                Assert.That(HasTiledGrid(Level(planet, planet.Comp.SurfaceDepth + 1), planet.Comp.Cells.Values),
                     "A storey stands on the planet's first level up, beside the hills' grid.");
                 Assert.That(HasTiledGrid(planet.Comp.DeepMaps[0], new List<EntityUid>()), "A cellar is dug into the earth below.");
                 Assert.That(newMaps, Is.Empty, "The village made no level of its own.");

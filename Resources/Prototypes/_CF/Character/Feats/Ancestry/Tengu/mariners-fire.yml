@@ -11,3 +11,5 @@
   grants:
     - !type:CFGrantSpell
       spell: Ignition
+    - !type:CFGrantSwim
+      marinersFire: true

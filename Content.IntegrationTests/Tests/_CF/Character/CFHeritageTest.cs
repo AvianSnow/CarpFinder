@@ -9,13 +9,13 @@ using Content.Shared.CF.Character.Grants;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Traits;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests.CF.Character;
@@ -73,6 +73,52 @@ public sealed class CFHeritageTest : GameTest
     private static HashSet<ProtoId<CFTraitPrototype>> Traits(string trait)
     {
         return new HashSet<ProtoId<CFTraitPrototype>> { trait };
+    }
+
+    [Test]
+    public async Task SmokeInterferesWithSightButFoamDoesNot()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var normal = Hero();
+            var smoke = Hero("SmokeworkerHobgoblin");
+            var fog = Hero("StormtossedTengu");
+            var murk = Hero("MurkeyedAzarketi");
+            var foe = SEntMan.SpawnAttachedTo("CFHeritageTestHero", _map.Local(1, 0));
+            SEntMan.SpawnAttachedTo("Foam", _map.Local(1, 0));
+            Assert.That(conditions.TargetingDc(normal, foe), Is.Zero);
+
+            SEntMan.SpawnAttachedTo("Smoke", _map.Local(1, 0));
+            Assert.That(conditions.TargetingDc(normal, foe), Is.EqualTo(5));
+            Assert.That(conditions.TargetingDc(foe, normal), Is.EqualTo(5));
+            Assert.That(conditions.TargetingDc(smoke, foe), Is.Zero);
+            Assert.That(conditions.TargetingDc(fog, foe), Is.EqualTo(5));
+            Assert.That(conditions.TargetingDc(murk, foe), Is.EqualTo(3));
+
+            conditions.ApplyConcealed(foe, 11, false, 6);
+            Assert.That(conditions.TargetingDc(smoke, foe), Is.EqualTo(11));
+            Assert.That(conditions.TargetingDc(murk, foe), Is.EqualTo(9));
+        });
+    }
+
+    [Test]
+    public async Task PixieChangesTheSizeUsedForCombat()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var sizes = SEntMan.System<CFSizeSystem>();
+            Assert.That(sizes.Size(Built("Sprite", "Draxie")), Is.EqualTo(CFSize.Tiny));
+            Assert.That(sizes.Size(Built("Sprite", "Pixie")), Is.EqualTo(CFSize.Small));
+            var bear = SEntMan.SpawnAttachedTo("CFMobGrizzlyBear", _map.Local(1, 0));
+            Assert.That(sizes.Size(bear), Is.EqualTo(CFSize.Large));
+            var viper = SEntMan.SpawnAttachedTo("CFMobViper", _map.Local(-1, 0));
+            var fixtures = SEntMan.System<FixtureSystem>();
+            Assert.That(fixtures.GetFixtureOrNull(bear, "fix1")!.Shape.Radius, Is.EqualTo(0.7f).Within(0.001f));
+            Assert.That(fixtures.GetFixtureOrNull(viper, "fix1")!.Shape.Radius, Is.EqualTo(0.175f).Within(0.001f));
+        });
     }
 
     [Test]
@@ -235,6 +281,30 @@ public sealed class CFHeritageTest : GameTest
         {
             Assert.That(rank, Is.EqualTo(CFProficiencyRank.Trained));
             Assert.That(wrongAncestry, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task WarmarchComesFromTheChosenHeritage()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var walker = Built("Hobgoblin", "WarmarchHobgoblin");
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(walker).Warmarch);
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(Hero()).Warmarch, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task SongbirdVoiceComesFromTheChosenHeritage()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var bird = Built("Strix", "SongbirdStrix");
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(bird).Songbird);
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(Hero()).Songbird, Is.False);
         });
     }
 

@@ -1,3 +1,4 @@
+using Content.Shared.CF.Airship;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Quests;

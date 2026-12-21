@@ -1,0 +1,14 @@
+- type: entity
+  parent: CFActivityTarget
+  id: CFActEnjoytheShow
+  name: Enjoy the Show
+  description: Show off to distract an enemy within 30 feet. It takes a penalty to attacks against anyone else for 6 seconds. On a critical failure it gains +1 against you instead.
+  components:
+  - type: TargetAction
+    range: 6.25
+  - type: CFEnjoyShow
+  - type: CFTrait
+    traits:
+    - Auditory
+    - Linguistic
+    - Bravado

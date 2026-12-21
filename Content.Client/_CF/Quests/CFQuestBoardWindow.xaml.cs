@@ -1,5 +1,5 @@
+using Content.Client.CF.Airship;
 using System.Linq;
-using Content.Client.CF.Adventure;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Quests;
@@ -263,6 +263,15 @@ public sealed partial class CFQuestBoardWindow : DefaultWindow
                 Text = Loc.GetString("cf-quest-window-taken-by", ("name", row.TakerName ?? string.Empty)),
                 FontColorOverride = Color.FromHex("#a0a0a0"),
             });
+
+            if (row.Ready)
+            {
+                text.AddChild(new Label
+                {
+                    Text = Loc.GetString("cf-quest-window-ready"),
+                    FontColorOverride = Color.FromHex("#d4af37"),
+                });
+            }
 
             if (_entities.GetEntity(row.Taker.Value) == _player.LocalEntity)
             {

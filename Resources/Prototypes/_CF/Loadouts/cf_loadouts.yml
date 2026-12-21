@@ -59,6 +59,21 @@
     - CFHealersToolkit
 
 - type: loadout
+  id: CFLoadoutAlchemistsToolkit
+  inhand:
+    - CFAlchemistsToolkit
+
+- type: loadout
+  id: CFLoadoutDisguiseKit
+  inhand:
+    - CFDisguiseKit
+
+- type: loadout
+  id: CFLoadoutFishingRod
+  inhand:
+    - CFFishingRod
+
+- type: loadout
   id: CFLoadoutCrowbar
   inhand:
     - CFCrowbar
@@ -391,6 +406,16 @@
     - CFElixirOfLifeMinor
 
 - type: loadout
+  id: CFLoadoutCentipedeVenom
+  inhand:
+    - CFGiantCentipedeVenom
+
+- type: loadout
+  id: CFLoadoutCentipedeFormula
+  inhand:
+    - CFFormulaGiantCentipedeVenom
+
+- type: loadout
   id: CFLoadoutAntidote
   inhand:
     - CFAntidoteLesser
@@ -399,6 +424,16 @@
   id: CFLoadoutCheetahsElixir
   inhand:
     - CFCheetahsElixirLesser
+
+- type: loadout
+  id: CFLoadoutContagionMetabolizer
+  inhand:
+    - CFContagionMetabolizerLesser
+
+- type: loadout
+  id: CFLoadoutContagionFormula
+  inhand:
+    - CFFormulaContagionMetabolizerLesser
 
 - type: loadout
   id: CFLoadoutDarkvisionElixir
@@ -533,8 +568,12 @@
     - CFLoadoutHealingPotion
     - CFLoadoutElixirOfLife
     - CFLoadoutAntidote
+    - CFLoadoutCentipedeVenom
+    - CFLoadoutCentipedeFormula
     - CFLoadoutCheetahsElixir
     - CFLoadoutDarkvisionElixir
+    - CFLoadoutContagionMetabolizer
+    - CFLoadoutContagionFormula
     - CFLoadoutAlchemistsFire
     - CFLoadoutBottledLightning
     - CFLoadoutHoodedLantern
@@ -544,6 +583,9 @@
     - CFLoadoutPotionPouchLarge
     - CFLoadoutThievesToolkit
     - CFLoadoutHealersToolkit
+    - CFLoadoutAlchemistsToolkit
+    - CFLoadoutFishingRod
+    - CFLoadoutDisguiseKit
     - CFLoadoutCrowbar
     - CFLoadoutCrowbarLevered
     - CFLoadoutFormulaBookTools

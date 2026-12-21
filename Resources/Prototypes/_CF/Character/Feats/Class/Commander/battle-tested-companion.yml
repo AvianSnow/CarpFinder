@@ -1,0 +1,12 @@
+# Battlecry!, Commander 6.
+- type: cfFeat
+  id: CFBattleTestedCompanion
+  name: cf-feat-battle-tested-companion
+  description: cf-feat-battle-tested-companion-desc
+  class: Commander
+  level: 6
+  traits: [ Commander ]
+  prerequisites:
+    - Commander's Companion
+  requiresFeats:
+    - CFCommandersCompanion

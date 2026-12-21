@@ -1,15 +1,17 @@
-"""CP14's produce.yml -> Entities/Objects/Farming/produce.yml: whole vegetables, their slices, and the tags cooking reads.
+"""Write each crop and its slices together under Consumables/Food/Produce.
 Prices, Bulk and CFSeed are ours and are kept here, because CP14 has none."""
 import re,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import port as P
 SRC=P.CP14+'/Resources/Prototypes/_CP14/Entities/Objects/Consumable/Food/produce.yml'
-OUT='Resources/Prototypes/_CF/Entities/Objects/Farming/produce.yml'
+OUT='Resources/Prototypes/_CF/Entities/Objects/Consumables/Food/Produce'
 # Copper for a whole one. A slice is priced by the cleanup from what it is cut from.
 PRICE={'CFFoodCabbage':3,'CFFoodPumpkin':5,'CFFoodPotato':2,'CFFoodCucumber':2,'CFFoodTomatoes':2,'CFFoodPepper':2,'CFFoodOnion':2,'CFFoodApple':2}
 # Planted whole.
 SEED={'CFFoodPotato':'CFPlantPotato','CFFoodOnion':'CFPlantOnion'}
 # Stock's Fruit tag is what a brewing barrel makes wine from.
 EXTRA_TAGS={'CFFruits':'Fruit'}
+# Ours: a tag only some vegetables get, by id, put after CFVegetable. Pizza asks for a tomato.
+ID_TAGS={'CFFoodTomatoes':'CFTomato','CFFoodTomatoesSlice':'CFTomato'}
 known=P.known_components()
 def slice_fix(b):
     def r(m):
@@ -26,7 +28,7 @@ def solution_fix(b):
         body=re.sub(r'(?m)^      ','    ',m[2])
         return '  - type: Solution\n    solution:\n'+body
     return re.sub(r'(?m)^  - type: SolutionContainerManager *\n    solutions: *\n      food: *\n((?:        .*\n)*)',lambda m:r((None,None,m[1])),b)
-out=[]
+out={}
 for b in P.blocks(open(SRC,encoding='utf-8-sig').read()):
     m=re.search(r'(?m)^  id: *(\S+)',b)
     if not m: continue
@@ -40,9 +42,17 @@ for b in P.blocks(open(SRC,encoding='utf-8-sig').read()):
     i=P.convert(m[1]) if hasattr(P,'convert') else m[1].replace('CP14','CF')
     for a,t in EXTRA_TAGS.items():
         b=re.sub(r'(?m)^(\s*)- '+a+r' *\n',lambda k:k[0]+f'{k[1]}- {t}\n',b)
+    if i in ID_TAGS:
+        b=re.sub(r'(?m)^(\s*)- CFVegetable *\n',lambda k:k[0]+f'{k[1]}- {ID_TAGS[i]}\n',b,count=1)
     add=''
     if i in PRICE: add+=f'  - type: CFItemPrice\n    copper: {PRICE[i]}\n'
     if i in SEED and 'type: CFSeed' not in b: add+=f'  - type: CFSeed\n    plantProto: {SEED[i]}\n'
-    out.append(b.rstrip()+'\n'+add)
-open(OUT,'w').write('# Vegetables and their slices, from CP14 through .agent/port-scripts/produce.py. Put fixes in the script.\n\n'+'\n'.join(out))
-print('produce',len(out))
+    crop = i.removeprefix('CFFood').removesuffix('Slice').lower()
+    out.setdefault(crop, []).append(b.rstrip()+'\n'+add)
+
+os.makedirs(OUT, exist_ok=True)
+for crop, entries in out.items():
+    with open(f'{OUT}/{crop}.yml', 'w', encoding='utf-8') as file:
+        file.write('# Vegetables and their slices, from CP14 through .agent/port-scripts/produce.py. Put fixes in the script.\n\n')
+        file.write('\n'.join(entries))
+print('produce', sum(map(len, out.values())))

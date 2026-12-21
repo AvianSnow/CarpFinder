@@ -1,9 +1,9 @@
+using Content.Server.CF.Character;
+using Content.Shared.CF.Character;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
-using Content.Server.CF.Preferences;
 using Content.Server.Preferences.Managers;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Preferences;
 
 namespace Content.IntegrationTests.Tests.CF.Character;

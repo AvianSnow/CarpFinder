@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Runesmith through level 10. https://2e.aonprd.com/Classes.aspx?ID=76
 - type: cfClass
   id: Runesmith
   book: Expanded
@@ -79,4 +79,24 @@
         - !type:CFGrantFormulas
           recipes:
             - AttachArmorPotency1
+    - level: 7
+      name: "Expert Runes"
+      description: "You reach expert rank in Runesmith class DC."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [ClassDC]
+          rank: Expert
+    - level: 7
+      name: "Reflex Expertise"
+      description: "You reach expert rank in Reflex."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Reflex]
+          rank: Expert
+    - level: 7
+      name: "Runic Optimization"
+      description: "A weapon with a striking rune deals 2 more damage. A greater or major striking rune raises that bonus to 3 or 4."
+      grants:
+        - !type:CFGrantOption
+          option: RunicOptimization
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

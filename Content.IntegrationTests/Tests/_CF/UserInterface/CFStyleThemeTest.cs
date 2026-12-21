@@ -1,9 +1,9 @@
+using Content.Shared.CF.Stylesheets;
 using System.Linq;
 using Content.Client.Stylesheets;
 using Content.Client.Stylesheets.Stylesheets;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF;
-using Content.Shared.CF.UserInterface;
 using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
 using Robust.Shared.ContentPack;

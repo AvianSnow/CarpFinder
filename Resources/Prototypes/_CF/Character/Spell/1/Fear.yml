@@ -1,0 +1,18 @@
+- type: cfSpell
+  id: Fear
+  name: Fear
+  rank: 1
+  traditions: [Arcane, Divine, Occult]
+  traits: [Concentrate, Emotion, Fear, Manipulate, Mental]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Will
+  duration: 1 minute or varies
+  summary: You frighten one creature. A critical failure also makes it fleeing for 1 round.
+  criticalSuccess: The creature is unaffected.
+  success: Frightened 1.
+  failure: Frightened 2.
+  criticalFailure: Frightened 3 and fleeing 1 round.
+  heightened: At 3rd rank you can affect up to five creatures.

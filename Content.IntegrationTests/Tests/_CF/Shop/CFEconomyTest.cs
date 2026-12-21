@@ -1,3 +1,4 @@
+using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
 using System.Collections.Generic;
 using System.Linq;
@@ -294,6 +295,33 @@ public sealed class CFEconomyTest : GameTest
             SEntMan.SpawnAttachedTo("CFGemTopaz", _map.Local(0, 0));
             var merchant = MerchantHuman();
             Assert.That(Merchant.SellToGuild(pallet, merchant), Is.EqualTo(12500), "Members keep it all.");
+        });
+    }
+
+    [Test]
+    public async Task TheSellPalletShowsGoodsAsTheyArePutDown()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid pallet = default;
+        EntityUid adventurer = default;
+        await Server.WaitAssertion(() =>
+        {
+            pallet = SEntMan.SpawnAttachedTo("CFWoodenPalletSell", _map.Local(0, 0));
+            adventurer = Human();
+            SEntMan.System<UserInterfaceSystem>().OpenUi(pallet, CFMerchantUiKey.Key, adventurer);
+        });
+
+        await Pair.RunTicksSync(3);
+
+        // Well under the second the pallet used to wait between looks.
+        await Server.WaitPost(() => SEntMan.SpawnAttachedTo("CFGemTopaz", _map.Local(0, 0)));
+        await Pair.RunTicksSync(3);
+
+        await Server.WaitAssertion(() =>
+        {
+            var ui = SEntMan.System<UserInterfaceSystem>();
+            Assert.That(ui.TryGetUiState<CFMerchantState>(pallet, CFMerchantUiKey.Key, out var state));
+            Assert.That(state!.Entries, Has.Count.EqualTo(1), "The gem shows as soon as it lies there.");
         });
     }
 

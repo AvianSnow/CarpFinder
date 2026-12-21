@@ -1,0 +1,9 @@
+- type: entity
+  parent: CFActivityInstant
+  id: CFActGallop
+  name: Gallop
+  description: Command your horse to gallop. It gains 10 feet of Speed for up to two Strides this turn.
+  components:
+  - type: Action
+    useDelay: 6
+  - type: CFGallopAction

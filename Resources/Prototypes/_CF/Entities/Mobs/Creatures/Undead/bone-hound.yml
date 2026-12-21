@@ -12,9 +12,10 @@
       description: cf-ghost-bone-hound-desc
     - type: Sprite
       drawdepth: Mobs
+      scale: 1.5, 1.5
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CF/Mobs/Monster/bone_hound.rsi
+          sprite: _CF/Mobs/Creatures/Undead/bone_hound.rsi
           state: live
     - type: DamageStateVisuals
       states:
@@ -64,6 +65,7 @@
       conditions: [ Asleep, Paralyzed, Calmed, Charmed, Frightened, Confused, Controlled, Fleeing ]
       traits: [ Mental, Death, Disease, Poison ]
     - type: CFCombatant
+      size: Large
       level: 2
       armorClass: 16
       speedFeet: 40

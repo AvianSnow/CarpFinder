@@ -1,0 +1,65 @@
+# Reuses the credited CEV-Eris smoke sprite already used by scent trails.
+- type: entity
+  abstract: true
+  id: CFBaseCenserSmoke
+  name: incense smoke
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    gridTraversal: false
+  - type: Sprite
+    drawdepth: Effects
+    sprite: Effects/chemsmoke.rsi
+    state: chemsmoke
+    noRot: true
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  parent: CFBaseCenserSmoke
+  id: CFCenserSmoke10
+  components:
+  - type: Sprite
+    scale: 1.33, 1.33
+    color: "#dfceba48"
+
+- type: entity
+  parent: CFBaseCenserSmoke
+  id: CFCenserSmoke10Thick
+  components:
+  - type: Sprite
+    scale: 1.33, 1.33
+    color: "#dfceba96"
+
+- type: entity
+  parent: CFBaseCenserSmoke
+  id: CFCenserSmoke15
+  components:
+  - type: Sprite
+    scale: 2, 2
+    color: "#dfceba48"
+
+- type: entity
+  parent: CFBaseCenserSmoke
+  id: CFCenserSmoke15Thick
+  components:
+  - type: Sprite
+    scale: 2, 2
+    color: "#dfceba96"
+
+- type: entity
+  parent: CFBaseCenserSmoke
+  id: CFCenserSmoke20
+  components:
+  - type: Sprite
+    scale: 2.67, 2.67
+    color: "#dfceba48"
+
+- type: entity
+  parent: CFBaseCenserSmoke
+  id: CFCenserSmoke20Thick
+  components:
+  - type: Sprite
+    scale: 2.67, 2.67
+    color: "#dfceba96"

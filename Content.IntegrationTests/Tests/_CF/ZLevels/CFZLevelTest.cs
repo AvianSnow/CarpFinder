@@ -18,7 +18,6 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.ZLevels;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
@@ -34,6 +33,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Random;
 
 namespace Content.IntegrationTests.Tests.CF.ZLevels;
 
@@ -165,7 +165,7 @@ public sealed class CFZLevelTest : GameTest
         return SEntMan.SpawnAtPosition("CFZTestHero", At(map, x, y));
     }
 
-    /// <summary>A hero that always fails Grab an Edge, so it falls once its ledge grace is over.</summary>
+    /// <summary>A hero that always fails its Reflex save at an opening (<see cref="Content.Shared.CF.ZLevels.Ledge.CFLedgeGraceSystem"/>), so it falls.</summary>
     private EntityUid Faller(MapId map, int x = 0, int y = 0)
     {
         return SEntMan.SpawnAtPosition("CFZTestFaller", At(map, x, y));
@@ -263,8 +263,8 @@ public sealed class CFZLevelTest : GameTest
             SEntMan.System<SharedPhysicsSystem>().WakeBody(hero);
         });
 
-        // A second over the hole before it falls (CFLedgeGraceSystem).
-        await Seconds(3.5f);
+        // Its save at the opening fails, so it falls at once (CFLedgeGraceSystem). Not so long that it stands again.
+        await Seconds(2f);
 
         await Server.WaitAssertion(() =>
         {
@@ -494,6 +494,17 @@ public sealed class CFZLevelTest : GameTest
         });
     }
 
+    private void StartGrab(EntityUid puller, EntityUid target)
+    {
+        // Even a natural one only reduces this critical success to a success. The stairs
+        // tests need an established hold and must exercise the real pull events once.
+        SEntMan.GetComponent<CFCombatantComponent>(puller).PrintedSkills["Athletics"] = 60;
+        var pool = SEntMan.GetComponent<CFActionPoolComponent>(puller);
+        pool.Stamina = pool.MaxActions;
+        Assert.That(SEntMan.System<PullingSystem>().TryStartPull(puller, target));
+        Assert.That(SEntMan.System<CFConditionSystem>().IsGrabbing(puller, target), "The grab is made before the climb.");
+    }
+
     /// <summary>
     /// A grab is not lost on the stairs: the pull carried up a level resumes as the same hold, with no new Grapple,
     /// which a grabber with no actions left could not make.
@@ -514,19 +525,10 @@ public sealed class CFZLevelTest : GameTest
             puller = Hero(low, 0, -1);
             target = Hero(low, 0, -2);
 
-            var pulling = SEntMan.System<PullingSystem>();
-            var conditions = SEntMan.System<CFConditionSystem>();
             var pool = SEntMan.GetComponent<CFActionPoolComponent>(puller);
             pool.NpcRegenSeconds = 10000f;
             pool.RegenSeconds = 10000f;
-            for (var i = 0; i < 40 && !conditions.IsGrabbing(puller, target); i++)
-            {
-                pool.Stamina = pool.MaxActions;
-                conditions.ReleaseGrab(puller);
-                pulling.TryStartPull(puller, target);
-            }
-
-            Assert.That(conditions.IsGrabbing(puller, target), "The grab is made before the climb.");
+            StartGrab(puller, target);
 
             // A creature with no player tries to Escape every 6 seconds, and the roll could win: not what is tested.
             SEntMan.GetComponent<CFConditionComponent>(target).NextEscape = TimeSpan.MaxValue;
@@ -567,16 +569,7 @@ public sealed class CFZLevelTest : GameTest
             var stranger = Hero(low, 1, -2);
 
             var pulling = SEntMan.System<PullingSystem>();
-            var conditions = SEntMan.System<CFConditionSystem>();
-            var pool = SEntMan.GetComponent<CFActionPoolComponent>(puller);
-            for (var i = 0; i < 40 && !conditions.IsGrabbing(puller, target); i++)
-            {
-                pool.Stamina = pool.MaxActions;
-                conditions.ReleaseGrab(puller);
-                pulling.TryStartPull(puller, target);
-            }
-
-            Assert.That(conditions.IsGrabbing(puller, target), "The grab is made before the climb.");
+            StartGrab(puller, target);
             Step(puller, 0, 0, 0.45f);
             Assert.That(Levels.TryMoveUp(puller));
             Assert.That(SEntMan.HasComponent<Content.Shared.CF.ZLevels.Pulling.CFZLevelPullingTransitionComponent>(target));
@@ -845,6 +838,69 @@ public sealed class CFZLevelTest : GameTest
         });
     }
 
+    /// <summary>
+    /// The opening over a ladder is the way onto it, not a hazard: a creature that would pass any save at a hole is not
+    /// put back on the floor, and goes down.
+    /// </summary>
+    [Test]
+    public async Task SteppingIntoALaddersOpeningGoesDown()
+    {
+        MapId low = default;
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            var high = Level();
+            Combine(low, high);
+            Ladder(low, high, 0, 0);
+
+            hero = Hero(high, 0, -2);
+            SEntMan.GetComponent<CFCombatantComponent>(hero).PrintedReflex = 60;
+        });
+
+        await Pair.RunTicksSync(10);
+        // On the wall side of the opening, where the ladder hangs.
+        await Server.WaitPost(() => Step(hero, 0, 0, 0.2f));
+        await Seconds(3f);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(hero), Is.EqualTo(low), "It was not caught and put back: it went down the ladder's opening.");
+            Assert.That(Health(hero), Is.EqualTo(Hp), "Holding the ladder on the way, it took no fall.");
+        });
+    }
+
+    /// <summary>
+    /// Only the wall side of a ladder's opening, where the ladder hangs, takes hold of whoever steps in. The room side
+    /// of the same opening is a hole like any other: a nimble creature catches itself there.
+    /// </summary>
+    [Test]
+    public async Task TheRoomSideOfALaddersOpeningIsStillAHole()
+    {
+        MapId high = default;
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            var low = Level();
+            high = Level();
+            Combine(low, high);
+            Ladder(low, high, 0, 0);
+
+            hero = Hero(high, 0, -1);
+            SEntMan.GetComponent<CFCombatantComponent>(hero).PrintedReflex = 60;
+        });
+
+        await Pair.RunTicksSync(10);
+        await Server.WaitPost(() => Step(hero, 0, 0, -0.4f));
+        await Seconds(2f);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(hero), Is.EqualTo(high), "Out of the ladder's reach it rolled its save, made it, and is back on the floor.");
+            Assert.That(Health(hero), Is.EqualTo(Hp));
+        });
+    }
+
     [Test]
     public async Task AHardClimbIsAnAthleticsCheckWithFreeHands()
     {
@@ -855,7 +911,6 @@ public sealed class CFZLevelTest : GameTest
             Combine(low, high);
             var ladder = Ladder(low, high, 1, 1, dc: 90);
             var hero = Hero(low, 1, 0);
-            // Nothing a d20 adds reaches 90 from here, so every roll is a critical failure.
             SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers[CFAbility.Strength] = -60;
 
             var item = SEntMan.SpawnAtPosition("CFHoodedLantern", At(low, 1, 0));
@@ -866,6 +921,8 @@ public sealed class CFZLevelTest : GameTest
 
             SEntMan.DeleteEntity(item);
             ladder.Comp.Verdicts.Clear();
+            // A natural 20 promotes even this critical failure to a failure. Seed the synchronous roll.
+            Server.ResolveDependency<IRobustRandom>().SetSeed(17);
             Assert.That(Checks.TryGrip(ladder, hero), Is.False, "A critical failure makes no progress.");
             Assert.That(SEntMan.HasComponent<KnockedDownComponent>(hero), "From the ground it leaves you prone.");
             Assert.That(Checks.TryGrip(ladder, hero), Is.False, "The verdict holds for a while.");
@@ -876,6 +933,14 @@ public sealed class CFZLevelTest : GameTest
             Assert.That(Checks.TryGrip(ladder, hero), "A climb Speed needs no check.");
 
             options.ClimbSpeed = false;
+            ladder.Comp.Verdicts.Clear();
+            options.RagingAthlete = options.Raging = true;
+            Assert.That(Checks.TryGrip(ladder, hero), "Raging Athlete");
+            options.Raging = false;
+            ladder.Comp.Verdicts.Clear();
+            options.FlamboyantAthlete = options.Panache = true;
+            Assert.That(Checks.TryGrip(ladder, hero), "Flamboyant Athlete");
+            options.Panache = false;
             ladder.Comp.Verdicts.Clear();
             ladder.Comp.Dc = 0;
             Assert.That(Checks.TryGrip(ladder, hero), "A trivial climb asks nothing.");
@@ -898,6 +963,8 @@ public sealed class CFZLevelTest : GameTest
 
             // Coming down through the opening: the ladder is reached from near the ceiling.
             SEntMan.System<CFSharedZLevelsSystem>().SetZPosition(hero, 0.9f);
+            // Use the same non-20 roll as the grounded check above.
+            Server.ResolveDependency<IRobustRandom>().SetSeed(17);
             Assert.That(Checks.TryGrip(ladder, hero), Is.False, "A critical failure on the way down is a fall.");
             Assert.That(SEntMan.HasComponent<KnockedDownComponent>(hero), Is.False, "Nothing to land prone on yet.");
         });

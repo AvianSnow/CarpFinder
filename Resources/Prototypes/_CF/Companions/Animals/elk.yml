@@ -30,11 +30,13 @@
   skills:
     - name: Intimidation
       ability: Charisma
+  supportBenefit:
+    condition: Frightened
   support: "Until your next turn, a creature in its reach that you damage becomes frightened 1."
   advanced: "Antler Catapult"
 
 - type: entity
-  parent: [ MobReindeerBuck, CFCompanionBase ]
+  parent: [ MobReindeerBuck, CFMountBase ]
   id: CFCompanionElk
   name: elk companion
   description: "A young elk companion. It is built to be ridden."
@@ -44,6 +46,7 @@
     factions:
     - Passive
   - type: CFCombatant
+    size: Large
     level: 1
     armorClass: 15
     maxHp: 16

@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Investigator through level 10. https://2e.aonprd.com/Classes.aspx?ID=59
 - type: cfClass
   id: Investigator
   book: Expanded
@@ -8,7 +8,7 @@
   keyAbility: Intelligence
   hitPointsAbility: Constitution
   classDC: cf-class-investigator
-  bonusSkillFeats: [ 3, 5 ]
+  bonusSkillFeats: [ 3, 5, 7, 9 ]
   proficiencies:
     perception:
       expert:
@@ -71,5 +71,32 @@
             - SimpleWeapons
             - MartialWeapons
             - Unarmed
+          rank: Expert
+    - level: 7
+      name: "Vigilant Senses"
+      description: "You reach master rank in Perception."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Perception]
+          rank: Master
+    - level: 7
+      name: "Weapon Specialization"
+      description: "Add 2 damage to Strikes with weapons and unarmed attacks you use at expert rank, or 3 at master rank."
+      grants:
+        - !type:CFGrantOption
+          option: WeaponSpecialization
+    - level: 9
+      name: "Fortitude Expertise"
+      description: "You reach expert rank in Fortitude."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Fortitude]
+          rank: Expert
+    - level: 9
+      name: "Investigator Expertise"
+      description: "You reach expert rank in Investigator class DC. The increased Pursue a Lead bonus is TBA."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [ClassDC]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

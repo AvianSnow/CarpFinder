@@ -6,7 +6,6 @@ using Content.Server.CF.GOAP;
 using Content.Server.CF.GOAP.Encounters;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Character;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;

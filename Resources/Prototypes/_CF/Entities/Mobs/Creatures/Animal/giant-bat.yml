@@ -39,6 +39,7 @@
     - type: CFGOAP
       tactics: Beast
     - type: CFCombatant
+      size: Large
       level: 2
       armorClass: 18
       speedFeet: 15

@@ -1,0 +1,12 @@
+- type: cfSpell
+  id: Guidance
+  name: Guidance
+  rank: 0
+  traditions: [Divine, Occult, Primal]
+  traits: [Cantrip, Concentrate]
+  actionCost: One
+  components: Verbal
+  range: 30 feet
+  targets: 1 creature
+  duration: Until the start of your next turn
+  summary: The target gains a +1 status bonus to one attack, Perception, save, or skill check it makes before the spell ends.

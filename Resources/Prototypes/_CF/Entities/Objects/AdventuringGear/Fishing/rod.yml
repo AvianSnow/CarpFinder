@@ -1,0 +1,32 @@
+# Existing art credits are in each RSI. The makeshift rod is also listed in licenses/NonCommercial.md.
+
+- type: entity
+  parent: BaseItem
+  id: CFFishingRod
+  name: fishing rod
+  description: Click nearby open water to cast. When a fish bites, use the rod in hand or click the water again. A slice of bread or cheese on the rod shortens the wait.
+  categories: [ ForkFiltered ]
+  components:
+  - type: CFFishingRod
+  - type: CFItemPrice
+    copper: 10
+    category: Fun
+  - type: Sprite
+    sprite: _Goobstation/Objects/Specific/Fishing/makeshift_rod.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _Goobstation/Objects/Specific/Fishing/makeshift_rod.rsi
+
+- type: entity
+  id: CFFishingFloat
+  name: fishing float
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    layers:
+    - sprite: _Goobstation/Objects/Specific/Fishing/fishing_spot.rsi
+      state: water
+    - sprite: _Goobstation/Objects/Specific/Fishing/fishing_lure.rsi
+      state: icon

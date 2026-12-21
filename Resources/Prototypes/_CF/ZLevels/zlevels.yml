@@ -30,6 +30,11 @@
 
 # Levels below the one in view are drawn blurred and dimmed, and under a drifting fog.
 - type: shader
+  id: CFZTransitFade
+  kind: source
+  path: "/Textures/_CF/Shaders/cf_z_transit_fade.swsl"
+
+- type: shader
   id: CFZBlur
   kind: source
   path: "/Textures/_CE/Shaders/zblur.swsl"
@@ -38,6 +43,13 @@
   id: CFZFog
   kind: source
   path: "/Textures/_CE/Shaders/zfog.swsl"
+
+# Only so many levels below are drawn. Where more lie under the lowest one, cloud (in the sky) or mist (under ground)
+# closes the view instead.
+- type: shader
+  id: CFZMist
+  kind: source
+  path: "/Textures/_CF/Shaders/zmist.swsl"
 
 # Every player has this: show the level above, where its floor lets you see it.
 - type: entity

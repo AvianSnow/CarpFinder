@@ -1,0 +1,28 @@
+# The keyId on CFKey must match the keyId on the door's CFLock.
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CFBaseKey
+  name: key
+  description: A small, intricate piece of metal that opens some locks.
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Objects/keys.rsi
+  - type: CFBulk
+    bulk: 0
+  - type: Tag
+    tags:
+    - CFKey
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyIron
+  name: iron key
+  components:
+  - type: Sprite
+    state: key_iron
+  - type: CFKey
+    keyId: Iron

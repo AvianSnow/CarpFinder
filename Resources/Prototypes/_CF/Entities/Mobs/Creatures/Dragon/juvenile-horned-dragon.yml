@@ -2,15 +2,15 @@
 # only has the young, adult and ancient horned dragons of Monster Core). Recall Knowledge DC 19.
 # The stat block lists no languages. These are the horned dragon family's from Monster Core, so a party can talk to it.
 # Its Strikes are on CFMonsterAttacks: jaws +14 (2d8+4 piercing), claw +14 (2d6+4 slashing, agile), tail +12
-# (1d8+4 bludgeoning, reach 10 feet) and horn +12 (1d12+4 bludgeoning). The poison on the jaws is not in.
+# (1d8+4 bludgeoning, reach 10 feet) and horn +12 (1d12+4 bludgeoning). Jaws add 1d4 poison.
 # Poison Breath (CFActPoisonBreath in Actions/breath.yml) and Draconic Momentum are in. The breath is a toxic cloud that
 # spreads over the cone in about 2 seconds; anyone standing where it has thickened rolls, once, and it fades after.
-# Not in yet: Draconic Frenzy, the Twisting Tail reaction, and its fly 30 feet and swim 20 feet Speeds.
+# Still to add: Draconic Frenzy and the Twisting Tail reaction.
 # It keeps a lair (CFGOAPLair): where it spawns is home. It breathes on whoever the cone would catch whenever its breath is
 # charged, and goes for anyone it sees or is hurt by anywhere in its lair, which reaches 30 tiles from that spot. Past
 # the edge of the lair it turns back at once. It used to wait for whoever came within 3 tiles, so casters stood off and
 # shot it where it sat (changed 26 November 2026).
-# Sprite: _CF/Mobs/Monster/Dragon/horned_dragon.rsi, made for CarpFinder, 64x64, so it is drawn about two tiles wide.
+# Sprite: _CF/Mobs/Creatures/Dragon/horned_dragon.rsi, made for CarpFinder, 64x64, so it is drawn about two tiles wide.
 - type: entity
   parent: [CFBaseCreature]
   id: CFMobJuvenileHornedDragon
@@ -24,7 +24,7 @@
       drawdepth: Mobs
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CF/Mobs/Monster/Dragon/horned_dragon.rsi
+          sprite: _CF/Mobs/Creatures/Dragon/horned_dragon.rsi
           state: alive
     - type: DamageStateVisuals
       states:
@@ -86,6 +86,7 @@
       level: 4
       armorClass: 20
       speedFeet: 25
+      flySpeedFeet: 30
       maxHp: 60
       currentHp: 60
       thinkingTimer: 0.1
@@ -135,6 +136,12 @@
         die: 8
         bonus: 4
         damageType: Piercing
+        traits: [ Poison ]
+        onHit:
+        - !type:CFDamageEffect
+          dice: 1
+          die: 4
+          damageType: Poison
       - name: claw
         attack: 14
         dice: 2
@@ -159,8 +166,11 @@
       naturalDice: 2
       naturalDie: 8
       naturalType: Piercing
+    - type: CFTerrainWalker
+      swimFeet: 20
     - type: CFTrait
       traits:
+        - Flying
         - Amphibious
         - Dragon
     # Immune to poison and sleep.

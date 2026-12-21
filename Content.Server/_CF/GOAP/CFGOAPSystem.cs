@@ -146,6 +146,14 @@ public sealed partial class CFGOAPSystem : EntitySystem
         if (TryComp(ent, out CFGOAPSteeringComponent? wits))
             wits.IgnoresHazards = _tactics.Tier(ent)?.IgnoresHazards ?? false;
 
+        // Remain in earshot while listening. The senses above still let the animal defend itself.
+        if (ent.Comp.Target == null && TryComp(ent, out Content.Server.CF.Actions.CFWildListenerComponent? listener)
+            && listener.Listening && listener.PeaceUntil > _timing.CurTime)
+        {
+            Shutdown(ent);
+            return;
+        }
+
         var directiveBefore = ent.Comp.Directive;
         var directive = ResolveDirective(ent);
 
@@ -224,7 +232,7 @@ public sealed partial class CFGOAPSystem : EntitySystem
                 continue;
 
             var conditions = CFGOAPConditions.From(goal.Wants, goal.Avoids);
-            var steps = CFGOAPPlanner.Plan(ent.Comp.Facts, conditions, options);
+            var steps = CFGOAPPlanner.Plan(ent.Comp.Facts, conditions, options, goal.Purpose);
             if (steps == null || steps.Count == 0)
                 continue;
 
@@ -282,7 +290,8 @@ public sealed partial class CFGOAPSystem : EntitySystem
                 i,
                 CFGOAPConditions.From(action.Needs, action.NeedsNot),
                 CFGOAPConditions.From(action.Gives, action.Removes),
-                cost));
+                cost,
+                action.Purpose));
         }
 
         return options;

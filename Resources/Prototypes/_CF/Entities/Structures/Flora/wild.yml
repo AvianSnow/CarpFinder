@@ -1,5 +1,5 @@
 # Wild plants to gather, from CP14's Flora/Gatherable/Wild (ported as they were, without the mushroom monsters that
-# sometimes grew in their place). Each is picked by hand and gives its alchemy ingredient (Objects/Alchemy/ingredients.yml).
+# sometimes grew in their place). Each is picked by hand and gives its alchemy ingredient (Objects/Treasure/TradeGoods/ingredients.yml).
 # They do not grow back: a mapper places them, and a round's foragers find them.
 
 - type: entity

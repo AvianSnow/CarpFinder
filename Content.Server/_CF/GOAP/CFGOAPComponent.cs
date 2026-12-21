@@ -50,14 +50,14 @@ public sealed partial class CFGOAPComponent : Component
     [DataField]
     public List<ProtoId<CFGOAPGoalPrototype>> Goals = new()
     {
-        "PutOutFire", "RaiseShield", "AidAlly", "KillTarget", "StayAlive", "Heal", "ArmSelf", "HuntTarget", "Investigate", "StayWithMaster", "GoHome", "Idle",
+        "PutOutFire", "RaiseShield", "AidAlly", "KillTarget", "StayAlive", "Heal", "ArmSelf", "HuntTarget", "Investigate", "StowSpare", "StayWithMaster", "GoHome", "Idle",
     };
 
     [DataField]
     public List<ProtoId<CFGOAPActionPrototype>> Actions = new()
     {
         "Breathe", "FightTurn", "CastTurn", "AidTurn", "Strike", "Shoot", "Close", "Demoralize", "Feint", "RaiseShield", "HoldBack", "Flee", "FightBack", "PickUpWeapon", "PickUpHealing", "DrinkHealing",
-        "FollowScent", "GoToLkp", "CheckNode", "LookAround", "GoHome", "Wander", "Follow", "PutOutFire",
+        "RetrieveWeapon", "RetrieveHealing", "StowSpare", "FollowScent", "GoToLkp", "CheckNode", "LookAround", "GoHome", "Wander", "Follow", "PutOutFire",
     };
 
     public ulong Facts;

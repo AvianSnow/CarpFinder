@@ -55,6 +55,14 @@ public sealed partial class CFCompanionComponent : Component
     [DataField]
     public string Barding = string.Empty;
 
+    /// <summary>A loyal warhorse cannot be turned against its rider.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Loyal;
+
+    /// <summary>Nimble and savage animals gain their advanced maneuver and magical unarmed attacks.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Advanced;
+
     /// <summary>Server-only. Its brain is switched off while it fetches, because the fetch walks it.</summary>
     [DataField]
     public bool BrainPaused;

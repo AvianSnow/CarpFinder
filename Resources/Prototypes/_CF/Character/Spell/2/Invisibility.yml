@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: Invisibility
+  name: Invisibility
+  rank: 2
+  traditions: [Arcane, Occult]
+  traits: [Concentrate, Illusion, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 creature
+  duration: 10 minutes
+  summary: The target becomes invisible. A hostile action ends the spell.
+  heightened: At 4th rank the spell does not end when the target uses a hostile action.

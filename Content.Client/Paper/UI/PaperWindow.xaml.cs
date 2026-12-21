@@ -43,6 +43,7 @@ namespace Content.Client.Paper.UI
 
         public event Action<string>? OnSaved;
 
+
         private int _MaxInputLength = -1;
         public int MaxInputLength
         {
@@ -268,11 +269,7 @@ namespace Content.Client.Paper.UI
                 Input.InsertAtCursor(state.Text);
             }
 
-            for (var i = 0; i <= state.StampedBy.Count * 3 + 1; i++)
-            {
-                msg.AddMarkupPermissive("\r\n");
-            }
-            WrittenTextLabel.SetMessage(msg, UserFormattableTags.BaseAllowedTags, _writtenTextColor);
+            WrittenTextLabel.SetMessage(msg, CFPaperTags, _writtenTextColor); // CarpFinder: paperwork tags, PaperWindow.CF.cs
 
             WrittenTextLabel.Visible = !isEditing && state.Text.Length > 0;
             BlankPaperIndicator.Visible = !isEditing && state.Text.Length == 0;

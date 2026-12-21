@@ -67,6 +67,7 @@ public static class CFForestShaper
             Trail(gen, area, middle, forward, from, throughWay, clearings, random, shape, trail);
             ridge.ExceptWith(trail);
             climbs.ExceptWith(trail);
+            shape.Trail.UnionWith(trail);
             foreach (var tile in trail)
             {
                 shape.Tiles[tile] = trailTile;

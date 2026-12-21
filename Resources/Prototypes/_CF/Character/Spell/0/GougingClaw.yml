@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: GougingClaw
+  name: Gouging Claw
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Attack, Cantrip, Concentrate, Manipulate, Morph]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 creature
+  defense: Spell attack
+  summary: Your limb becomes a claw. On a hit it deals 2d6 slashing or piercing damage, as you choose, and 2 persistent bleed damage. A critical hit doubles both.
+  heightened: The damage increases by 1d6 and the persistent bleed by 1 for each rank above 1st.

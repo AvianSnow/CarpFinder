@@ -5,6 +5,7 @@
 
 using System.Numerics;
 using Content.Client.CF.ZLevels.Core.Overlays;
+using Content.Shared.CF.Airship;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.Camera;
@@ -31,6 +32,37 @@ public sealed partial class CFClientZLevelsSystem : CFSharedZLevelsSystem
         base.Initialize();
         _overlay.AddOverlay(new CFZLevelBlurOverlay());
         _overlay.AddOverlay(new CFZLevelFogOverlay());
+        _overlay.AddOverlay(new CFZLevelMistOverlay()); // CarpFinder: closes the view under the lowest level drawn
+    }
+
+    /// <summary>Keep the first open level in view when an airship settles. Looking up still uses the full range.</summary>
+    public int LevelsAboveInView(Entity<TransformComponent> viewer, bool lookUp)
+    {
+        if (lookUp)
+            return GetVisibleZLevelsAbove(viewer.Owner, viewer.Comp.MapUid);
+
+        if (viewer.Comp.GridUid is not { } grid || !IsAirshipDeck(grid))
+            return 0;
+
+        return Math.Min(1, GetVisibleZLevelsAbove(viewer.Owner, viewer.Comp.MapUid));
+    }
+
+    private bool IsAirshipDeck(EntityUid grid)
+    {
+        if (HasComp<CFAirshipHelmComponent>(grid) || HasComp<CFAirshipClimbComponent>(grid))
+            return true;
+
+        // The helm can be on a different deck from the rider.
+        if (TryGetGridNetwork(grid, out var network))
+        {
+            foreach (var member in network.Comp.Grids)
+            {
+                if (HasComp<CFAirshipHelmComponent>(member))
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     [SubscribeLocalEvent]
@@ -111,6 +143,7 @@ public sealed partial class CFClientZLevelsSystem : CFSharedZLevelsSystem
         base.Shutdown();
         _overlay.RemoveOverlay<CFZLevelBlurOverlay>();
         _overlay.RemoveOverlay<CFZLevelFogOverlay>();
+        _overlay.RemoveOverlay<CFZLevelMistOverlay>();
     }
 }
 

@@ -1,0 +1,29 @@
+# Rotate the tile to turn the flow. South is the default.
+- type: entity
+  parent: FloorWaterEntity
+  id: CFWaterRiver
+  name: flowing river
+  description: A current tugs at your feet.
+  components:
+  - type: CFWaterTile
+    swimDc: 15
+    currentFeet: 5
+
+- type: entity
+  parent: CFWaterRiver
+  id: CFWaterRapids
+  name: rapids
+  description: The swift current can sweep a swimmer away.
+  components:
+  - type: CFWaterTile
+    swimDc: 20
+    currentFeet: 10
+
+- type: entity
+  parent: FloorWaterEntity
+  id: CFWaterRough
+  name: rough water
+  description: Choppy water makes it hard to keep your head above the surface.
+  components:
+  - type: CFWaterTile
+    swimDc: 20

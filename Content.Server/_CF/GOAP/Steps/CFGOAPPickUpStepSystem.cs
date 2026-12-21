@@ -14,6 +14,7 @@ public sealed partial class CFGOAPPickUpStepSystem : CFGOAPStepSystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFGOAPItemSensorSystem _items = default!;
+    [Dependency] private CFGOAPPackSystem _pack = default!;
 
     protected override CFGOAPStep Kind => CFGOAPStep.PickUp;
 
@@ -38,6 +39,8 @@ public sealed partial class CFGOAPPickUpStepSystem : CFGOAPStepSystem
             return false;
         }
 
+        // Both hands full: something goes in the pack first. A weapon or a shield in the active hand stays.
+        _pack.TryFreeHand(ent);
         _hands.TryPickupAnyHand(ent, item);
         return true;
     }

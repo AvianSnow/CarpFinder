@@ -27,11 +27,14 @@
   skills:
     - name: Survival
       ability: Wisdom
+  supportBenefit:
+    condition: DistractedHands
+    seconds: 12
   support: "Until your next turn, a foe you damage must succeed at a DC 5 flat check to use a manipulate action, or the action is disrupted."
   advanced: "Lurching Rush"
 
 - type: entity
-  parent: [ MobLizard, CFCompanionBase ]
+  parent: [ MobLizard, CFMountBase ]
   id: CFCompanionMonitorLizard
   name: monitor lizard companion
   description: "A young monitor lizard companion. It is built to be ridden."

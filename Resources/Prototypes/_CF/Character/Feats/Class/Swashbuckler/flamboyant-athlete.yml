@@ -10,4 +10,8 @@
     - "Swashbuckler"
   prerequisites:
     - "expert in Athletics"
-  pendingAction: true
+  requiresSkill: Athletics
+  requiresRank: Expert
+  grants:
+    - !type:CFGrantOption
+      option: FlamboyantAthlete

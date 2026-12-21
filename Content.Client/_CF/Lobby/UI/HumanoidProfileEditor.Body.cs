@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Linq;
 using Content.Client.CF.Lobby.UI.Body;
 using Content.Shared.CF.Character;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Robust.Client.UserInterface;

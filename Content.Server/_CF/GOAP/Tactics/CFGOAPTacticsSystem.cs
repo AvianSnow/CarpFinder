@@ -1,11 +1,11 @@
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Cover;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.GOAP;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Spells;
 using Content.Shared.Mobs.Components;
 using Content.Server.CF.GOAP.Steering;
@@ -379,6 +379,14 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
             }
 
             options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Shoot, ShotAt(0), ShotAt(1), ShotAt(2), Attack: true));
+
+            // The first shot ends any earlier Take Cover. Evaluate the shelter that will remain.
+            if (tactics.TurnCover > 0f
+                && _cover.WallsBetween(_transform.GetMapCoordinates(aimed), _transform.GetMapCoordinates(ent), ent, aimed) == CFCover.Standard)
+            {
+                var worth = tactics.TurnCover;
+                options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.TakeCover, worth, worth, worth, Once: true, Last: true));
+            }
         }
 
         var demoralize = DemoralizeValue(ent, tactics);
@@ -405,7 +413,7 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
                 continue;
 
             var there = _transform.GetWorldPosition(other);
-            if (!CFFlanking.InReach(there, here, CFFlanking.DefaultReachFeet))
+            if (!EntityManager.System<CFSizeSystem>().InReach(other, uid))
                 continue;
 
             var distance = (there - here).LengthSquared();

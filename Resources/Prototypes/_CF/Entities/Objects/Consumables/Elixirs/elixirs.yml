@@ -1,0 +1,192 @@
+# Elixirs brewed in a cauldron (Crafting/Alchemy/cauldron.yml). Each is drunk in hand, or fed to another
+# (CFAlchemicalItem), and does what its CFDrinkEffects say. Numbers are the remaster items on Archives of Nethys.
+# Their parent, CFBasePotion, is in ../Potions/potions.yml.
+
+# Elixir of Life (Minor) - Item 1, 3 gp. 1d6 Hit Points and +1 item bonus to saves against diseases and poisons for
+# 10 minutes. https://2e.aonprd.com/Equipment.aspx?ID=3308
+- type: entity
+  parent: CFBasePotion
+  id: CFElixirOfLifeMinor
+  name: elixir of life (minor)
+  description: A warm, bitter draught. Drinking it restores 1d6 Hit Points and steadies the body against poison and disease for ten minutes.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#d8a24a"
+  - type: Tag
+    tags:
+    - CFAlchemical
+    - CFConsumable
+    - CFHealing
+  - type: CFTrait
+    traits:
+    - Alchemical
+    - Consumable
+    - Elixir
+    - Healing
+  - type: CFItem
+    level: 1
+  - type: CFAlchemicalItem
+    itemLevel: 1
+    priceGp: 3
+  - type: CFItemUse
+    uses: Heals
+  - type: CFHealConsumable
+    healDice: 1
+    healDie: 6
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: Saves
+      type: Item
+      value: 1
+      trait: Poison
+      durationSeconds: 600
+    - !type:CFBonusEffect
+      stat: Saves
+      type: Item
+      value: 1
+      trait: Disease
+      durationSeconds: 600
+      popup: cf-alchemy-popup-fortified
+  - type: CFItemPrice
+    copper: 300
+
+# Lesser Contagion Metabolizer, Treasure Vault. Uses the existing potion vial.
+- type: entity
+  parent: CFBasePotion
+  id: CFContagionMetabolizerLesser
+  name: contagion metabolizer (lesser)
+  description: This elixir can end one poison immediately or one disease after ten minutes. Further doses have no effect for an hour.
+  components:
+  - type: Tag
+    tags: [ CFAlchemical, CFConsumable, CFHealing ]
+  - type: CFTrait
+    traits: [ Alchemical, Consumable, Elixir, Healing ]
+  - type: CFItem
+    level: 5
+  - type: CFAlchemicalItem
+    itemLevel: 5
+    priceGp: 30
+  - type: CFContagionMetabolizer
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFMetabolizerEffect {}
+  - type: CFItemPrice
+    copper: 3000
+
+# Cheetah's Elixir (Lesser) - Item 1, 3 gp. +5-foot status bonus to Speed for 1 minute.
+# https://2e.aonprd.com/Equipment.aspx?ID=3302
+- type: entity
+  parent: CFBasePotion
+  id: CFCheetahsElixirLesser
+  name: cheetah's elixir (lesser)
+  description: A thin yellow elixir that tastes of grass. For a minute after drinking it your legs move faster than they should.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#e0c23a"
+  - type: Tag
+    tags:
+    - CFAlchemical
+    - CFConsumable
+  - type: CFTrait
+    traits:
+    - Alchemical
+    - Consumable
+    - Elixir
+  - type: CFItem
+    level: 1
+  - type: CFAlchemicalItem
+    itemLevel: 1
+    priceGp: 3
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: Speed
+      type: Status
+      value: 5
+      durationSeconds: 60
+      popup: cf-alchemy-popup-swift
+  - type: CFItemPrice
+    copper: 300
+
+# Antidote (Lesser) - Item 1, 3 gp. +2 item bonus to Fortitude saves against poisons for 6 hours.
+# https://2e.aonprd.com/Equipment.aspx?ID=3296
+- type: entity
+  parent: CFBasePotion
+  id: CFAntidoteLesser
+  name: antidote (lesser)
+  description: A sharp green draught. Drunk before the bite, it keeps a poison from taking hold for six hours.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#4fa36b"
+  - type: Tag
+    tags:
+    - CFAlchemical
+    - CFConsumable
+    - CFHealing
+  - type: CFTrait
+    traits:
+    - Alchemical
+    - Consumable
+    - Elixir
+    - Healing
+  - type: CFItem
+    level: 1
+  - type: CFAlchemicalItem
+    itemLevel: 1
+    priceGp: 3
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: Fortitude
+      type: Item
+      value: 2
+      trait: Poison
+      durationSeconds: 21600
+      popup: cf-alchemy-popup-fortified
+  - type: CFItemPrice
+    copper: 300
+
+# Darkvision Elixir (Lesser) - Item 2, 6 gp. Darkvision for 10 minutes.
+# https://2e.aonprd.com/Equipment.aspx?ID=3305
+- type: entity
+  parent: CFBasePotion
+  id: CFDarkvisionElixirLesser
+  name: darkvision elixir (lesser)
+  description: An inky elixir that glimmers faintly. For ten minutes after drinking it you see in the dark as a cat does.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#3b2d6e"
+  - type: Tag
+    tags:
+    - CFAlchemical
+    - CFConsumable
+  - type: CFTrait
+    traits:
+    - Alchemical
+    - Consumable
+    - Elixir
+  - type: CFItem
+    level: 2
+  - type: CFAlchemicalItem
+    itemLevel: 2
+    priceGp: 6
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFApplyConditionEffect
+      condition: Darkvision
+      durationSeconds: 600
+  - type: CFItemPrice
+    copper: 600

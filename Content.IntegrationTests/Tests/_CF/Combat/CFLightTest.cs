@@ -1,4 +1,8 @@
+using System.Linq;
 using System.Numerics;
+using Content.Shared.Actions;
+using Content.Shared.Actions.Events;
+using Content.Shared.CF.Actions;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF;
@@ -6,7 +10,10 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Lighting;
-using Content.Shared.CF.Preferences;
+using Content.Server.CF.GOAP;
+using Content.Server.CF.GOAP.Influence;
+using Content.Server.CF.GOAP.Steering;
+using Content.Shared.CF.GOAP;
 using Content.Shared.Light.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
@@ -61,6 +68,10 @@ public sealed class CFLightTest : GameTest
     party: ''
 
 - type: entity
+  parent: [ CFLightTestFoe, CFGOAPBrain ]
+  id: CFLightTestHunter
+
+- type: entity
   parent: CFLightTestFoe
   id: CFLightTestFoeLowLight
   components:
@@ -102,6 +113,42 @@ public sealed class CFLightTest : GameTest
         Light.Forget();
     }
 
+    [TestCase("BrightFetchling", 1, CFLightLevel.Dim)]
+    [TestCase("AncientScaleAzarketi", 2, CFLightLevel.Dim)]
+    [TestCase("LuminousSprite", 4, CFLightLevel.Bright)]
+    public async Task NaturalGlowCanBeSuppressedAndRekindled(string heritage, int distance, CFLightLevel level)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Darken();
+            var hero = Spawn("CFLightTestHero", 0);
+            var nearby = Spawn("CFLightTestFoe", distance);
+            var pick = Server.ProtoMan.Index<CFHeritagePrototype>(heritage);
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, pick.Grants, heritage);
+            var actions = SEntMan.System<SharedActionsSystem>().GetActions(hero)
+                .ToDictionary(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype!.ID, a => a.Owner);
+            Assert.That(actions.ContainsKey("CFLight"), Is.EqualTo(heritage == "BrightFetchling"));
+            Assert.That(actions.ContainsKey("CFShield"), Is.EqualTo(heritage == "BrightFetchling"));
+            Assert.That(actions.ContainsKey("CFActChangeGlow"), Is.EqualTo(heritage == "LuminousSprite"));
+
+            Assert.That(Light.LevelAt(nearby), Is.EqualTo(level));
+            SEntMan.EventBus.RaiseLocalEvent(actions["CFActToggleGlow"], new CFActivityInstantEvent { Performer = hero });
+            Assert.That(Light.LevelAt(nearby), Is.EqualTo(CFLightLevel.Darkness));
+            SEntMan.EventBus.RaiseLocalEvent(actions["CFActToggleGlow"], new CFActivityInstantEvent { Performer = hero });
+            Assert.That(Light.LevelAt(nearby), Is.EqualTo(level));
+
+            if (heritage == "LuminousSprite")
+            {
+                var point = SEntMan.GetComponent<PointLightComponent>(hero);
+                var color = point.Color;
+                SEntMan.EventBus.RaiseLocalEvent(actions["CFActChangeGlow"], new CFActivityInstantEvent { Performer = hero });
+                Assert.That(point.Color, Is.Not.EqualTo(color));
+                Assert.That(Light.LevelAt(nearby), Is.EqualTo(level));
+            }
+        });
+    }
+
     [Test]
     public async Task ALampIsBrightNearDimFartherAndAWallStopsIt()
     {
@@ -129,6 +176,115 @@ public sealed class CFLightTest : GameTest
 
             Server.CfgMan.SetCVar(CFCVars.LightRules, false);
             Assert.That(Light.LevelAt(far), Is.EqualTo(CFLightLevel.Bright), "With the rules off, everywhere is bright.");
+        });
+    }
+
+    [TestCase(3, 5)]
+    [TestCase(6, 11)]
+    public async Task ShadowBlendingOnlyAnswersChecksThatItCanChange(int x, int dc)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Darken();
+            Spawn("CFLightTestLamp", 0);
+            var hero = Spawn("CFLightTestHero", x);
+            var plain = Spawn("CFLightTestFoe", 4, 1);
+            var seer = Spawn("CFLightTestFoeDarkvision", 6, 1);
+            var feat = Server.ProtoMan.Index(new Robust.Shared.Prototypes.ProtoId<CFFeatPrototype>("CFShadowBlending"));
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFShadowBlending");
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            Assert.That(conditions.TargetingDc(plain, hero), Is.EqualTo(dc));
+            Assert.That(conditions.PassFlatCheck(plain, hero, d20: dc - 1), Is.False);
+            Assert.That(conditions.PassFlatCheck(plain, hero, d20: dc + 2));
+            conditions.ApplyConcealed(hero, 5, false, 6);
+            Assert.That(conditions.PassFlatCheck(seer, hero, d20: 5));
+            Assert.That(options.ReactionSpent, Is.Zero);
+
+            Assert.That(conditions.PassFlatCheck(plain, hero, d20: dc + 1), Is.False);
+            Assert.That(options.ReactionSpent, Is.EqualTo(CFReactions.Granted));
+            Assert.That(conditions.PassFlatCheck(plain, hero, d20: dc));
+        });
+    }
+
+    [Test]
+    public async Task ShroudChangesOnlyItsObserversViewAndGreaterDarkvisionPiercesIt()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Darken();
+            Spawn("CFLightTestLamp", 0);
+            var lit = Spawn("CFLightTestHero", 1);
+            var actor = Spawn("CFLightTestFoeDarkvision", 4);
+            var witness = Spawn("CFLightTestFoe", 5);
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.ApplyCondition(actor, CFConditionKind.Shrouded, 1, 60f, witness, 20));
+            Assert.That(Light.PerceivedLight(lit, actor), Is.EqualTo(CFLightLevel.Dim));
+            Assert.That(Light.PerceivedLight(lit, witness), Is.EqualTo(CFLightLevel.Bright));
+            Assert.That(conditions.TargetingDc(actor, lit), Is.EqualTo(5));
+            Assert.That(conditions.TargetingDc(witness, lit), Is.Zero);
+            Assert.That(conditions.EndCondition(actor, CFConditionKind.Shrouded));
+            Assert.That(Light.PerceivedLight(lit, actor), Is.EqualTo(CFLightLevel.Bright));
+
+            var feat = Server.ProtoMan.Index(new Robust.Shared.Prototypes.ProtoId<CFFeatPrototype>("CFDefytheDarkness"));
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(actor, feat.Grants, "feat:CFDefytheDarkness");
+            conditions.ApplyCondition(actor, CFConditionKind.Shrouded, 1, 60f, witness, 20);
+            Assert.That(conditions.TargetingDc(actor, lit), Is.Zero);
+            var spell = Spawn("CFShroudOfNight", 0);
+            var attempt = new ActionAttemptEvent(actor, lit);
+            SEntMan.EventBus.RaiseLocalEvent(spell, ref attempt);
+            Assert.That(attempt.Cancelled);
+        });
+    }
+
+    [Test]
+    public async Task HuntersNeedLightOrAnotherSenseToFindTheirTarget()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Darken();
+            var uid = Spawn("CFLightTestHunter", 0);
+            var hunter = SEntMan.GetComponent<CFGOAPComponent>(uid);
+            var hero = Spawn("CFLightTestHero", 4);
+            var goap = SEntMan.System<CFGOAPSystem>();
+            goap.Start((uid, hunter));
+            var senses = SEntMan.System<CFGOAPInfluenceMapSystem>();
+            var square = SEntMan.GetComponent<TransformComponent>(hero).Coordinates;
+            float LightAtHero() => senses.CellAt(_map.Grid, CFGOAPInfluenceLayer.Light, square).Intensity;
+
+            SEntMan.EnsureComponent<CFGOAPSteeringComponent>(uid).Felt = hero;
+            goap.Think((uid, hunter));
+            Assert.That(hunter.Target, Is.Null);
+            Assert.That(LightAtHero(), Is.Zero);
+
+            var lamp = Spawn("CFLightTestLamp", 1);
+            Light.Forget();
+            Assert.That(LightAtHero(), Is.EqualTo(0.5f));
+            goap.Think((uid, hunter));
+            Assert.That(hunter.Target, Is.EqualTo(hero));
+            Assert.That(CFGOAPSystem.Knows(hunter, CFGOAPFact.TargetVisible));
+
+            SEntMan.System<PointLightSystem>().SetEnabled(lamp, false);
+            Light.Forget();
+            goap.Think((uid, hunter));
+            Assert.That(LightAtHero(), Is.Zero);
+            Assert.That(CFGOAPSystem.Knows(hunter, CFGOAPFact.TargetVisible), Is.False);
+            Assert.That(hunter.Lkp, Is.Not.Null);
+
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            features.GrantSense(uid, CFSense.LowLightVision);
+            Assert.That(senses.CanLocate(uid, hero), Is.False);
+            features.GrantSense(uid, CFSense.Scent, 30);
+            Assert.That(senses.CanLocate(uid, hero));
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.TargetingDc(uid, hero), Is.EqualTo(11));
+            features.GrantSense(uid, CFSense.Darkvision);
+            goap.Think((uid, hunter));
+            Assert.That(CFGOAPSystem.Knows(hunter, CFGOAPFact.TargetVisible));
+            Assert.That(conditions.TargetingDc(uid, hero), Is.Zero);
         });
     }
 

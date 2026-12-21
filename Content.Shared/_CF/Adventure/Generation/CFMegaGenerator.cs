@@ -1,19 +1,63 @@
+using System;
 using Content.Shared.Maps;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Adventure.Generation;
 
 /// <summary>
-/// A mega dungeon: several sites built one after another in a line, each joined to the next by a link the party walks
-/// through, such as a village, a road to a forest, a mineshaft into a cave, a breach into a crypt and a corridor to a
-/// boss's lair. The first stage faces where the party comes from, and each stage after it lies further along the same
-/// way. The server builds each stage as it would build that site alone, then carves the links between them.
+/// A mega dungeon: several sites built one after another in a line on the ground, each joined to the next by a link the
+/// party walks through, such as a village and a road to a forest, then the depths under the last of them, one site on
+/// each level below, such as a cave, a crypt and a boss's lair, joined by stairs. The first stage faces where the party
+/// comes from, and each stage after it lies further along the same way. The server builds each stage as it would build
+/// that site alone, then carves the links between them. The depths are built only on a voyage world, which has levels
+/// below for them.
 /// </summary>
 public sealed partial class CFMegaGenerator : CFSiteGenerator
 {
     /// <summary>The sites in the order the party walks them. The core goes at the deepest point of the last.</summary>
     [DataField(required: true)]
     public List<CFMegaStage> Stages = new();
+
+    /// <summary>
+    /// The sites below the ground, from the first level down, each on a level of earth of its own and centred under the
+    /// last stage's middle. A stair joins each to the one above, and a cave's mouth on the last stage goes down to the
+    /// first. The core goes at the deepest point of the last.
+    /// </summary>
+    [DataField]
+    public List<CFMegaDepth> Depths = new();
+
+    /// <summary>
+    /// The ground the stages cover when the first is built round <paramref name="middle"/> and the line runs along
+    /// <paramref name="axis"/> (a unit step along one axis): from the first stage's near edge to the last's far edge,
+    /// a stage's reach wide either side. A little over, never under, so ground laid over it holds the whole run.
+    /// </summary>
+    public Box2i Footprint(Vector2i middle, Vector2i axis)
+    {
+        if (Stages.Count == 0)
+            return new Box2i(middle, middle);
+
+        var side = new Vector2i(-axis.Y, axis.X);
+        // Each later stage is centred across the line on the exit of the one before, which can lie up to that stage's
+        // reach off its middle. So the worst case is every reach added together.
+        var wide = 0;
+        foreach (var stage in Stages)
+        {
+            wide += stage.Reach;
+        }
+
+        // The first stage's middle is at 0 along the line. Each later one sits a gap and its reach past the one before.
+        var near = -Stages[0].Reach;
+        var far = Stages[0].Reach;
+        for (var i = 1; i < Stages.Count; i++)
+        {
+            far += Stages[i].Gap + 2 * Stages[i].Reach;
+        }
+
+        const int margin = 4;
+        var a = middle + axis * (near - margin) + side * (-wide - margin);
+        var b = middle + axis * (far + margin) + side * (wide + margin);
+        return new Box2i(Vector2i.ComponentMin(a, b), Vector2i.ComponentMax(a, b) + Vector2i.One);
+    }
 
     /// <summary>The road between two open stages.</summary>
     [DataField]
@@ -120,6 +164,33 @@ public sealed partial class CFMegaStage
     public List<CFThreat>? Encounters;
 }
 
+/// <summary>One site of a mega dungeon below the ground, on a level of its own.</summary>
+[DataDefinition]
+public sealed partial class CFMegaDepth
+{
+    [DataField(required: true)]
+    public ProtoId<CFAdventureSitePrototype> Site;
+
+    /// <summary>The encounters of this depth, in place of the site's own. Every depth is at the adventure's level.</summary>
+    [DataField]
+    public List<CFThreat>? Encounters;
+
+    /// <summary>
+    /// How many ways lead down to this depth from the level above: for the first depth, buildings on the ground; for
+    /// the others, stairs, spread apart. Fewer where only fewer fit. A lair has as many only if its own
+    /// <see cref="CFLairGenerator.Ways"/> gives it the side chambers for them.
+    /// </summary>
+    [DataField]
+    public int Ways = 2;
+
+    /// <summary>
+    /// How far the site can reach from its middle, in tiles, wall included. The first depth is moved off anything already
+    /// dug on its level (a village's cellars) until nothing of that lies within this and 2 tiles more.
+    /// </summary>
+    [DataField]
+    public int Reach = 40;
+}
+
 /// <summary>How one stage of a mega dungeon is reached from the one before.</summary>
 public enum CFMegaLink : byte
 {
@@ -137,9 +208,11 @@ public enum CFMegaLink : byte
 }
 
 /// <summary>
-/// A boss's lair, the end of a mega dungeon: a small room to rest in by a bonfire, with supplies, then a passage to a
-/// round cavern where the boss waits, far enough from the room that it is not woken by a party resting there.
-/// <see cref="CFLairShaper"/> lays it out facing the way the party comes in.
+/// A boss's lair, the end of a mega dungeon: a walled landing, which is its entrance, then a small room to rest in by a
+/// bonfire, with supplies, then a passage to a round cavern where the boss waits, far enough from the room that it is
+/// not woken by a party resting there. The landing is the only way in: a stair from the floor above comes down onto it
+/// (<see cref="CFSiteShape.Arrivals"/>), and it opens only into the rest room. <see cref="CFLairShaper"/> lays it out
+/// facing the way the party comes in.
 /// </summary>
 public sealed partial class CFLairGenerator : CFSiteGenerator
 {
@@ -161,6 +234,18 @@ public sealed partial class CFLairGenerator : CFSiteGenerator
 
     [DataField]
     public int PassageWidth = 3;
+
+    /// <summary>
+    /// How many ways lead into the lair from the floor above: the landing before the rest room, and for each way past
+    /// the first (two at the most) a side passage out from the cavern, across the way in, to a small chamber a stair
+    /// comes down into. Those ways miss the rest room and come out beside the boss.
+    /// </summary>
+    [DataField]
+    public int Ways = 1;
+
+    /// <summary>How long a side passage is, from the cavern's rim at its widest to its chamber.</summary>
+    [DataField]
+    public int SidePassage = 3;
 
     /// <summary>The rest room's inside: its width across the way in, and its depth along it.</summary>
     [DataField]

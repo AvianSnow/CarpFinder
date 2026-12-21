@@ -1,0 +1,36 @@
+# Floors a tool breaks a stage at a time (CFFloorWorkSystem): use the tool on the tile, out of combat mode.
+# A rule names its tiles, or with onBase every tile laid on that one. "kind" is the tool work that breaks it (Chop:
+# hatchet, battle axe; Mine: pick) and "hits" how many swings, a second each, the stage takes. "sound" is each swing
+# and "breakSound" the last one; with neither the tool's own hit sound plays.
+# With no "into" the rule is the last stage: the tile becomes a hole where there is open floor on the level below,
+# and its own baseTurf anywhere else. A tile with no baseTurf and no room below is left alone.
+# A new floor, say stone that a pick breaks to rubble: one rule with its tiles, kind: Mine, hits and into.
+
+# Any wooden floor: an axe leaves its planks. Three swings, as a small tree takes.
+- type: floorBreak
+  id: WoodenFloor
+  onBase: CFFloorPlanks
+  kind: Chop
+  hits: 3
+  into: CFFloorPlanks
+  sound:
+    path: /Audio/Effects/chop.ogg
+
+# Roof tiles: a pick leaves the planks they were laid on.
+- type: floorBreak
+  id: RoofTiles
+  tiles: [ CFRoofRed, CFRoofGreen, CFRoofBlue ]
+  kind: Mine
+  hits: 3
+  into: CFFloorPlanks
+  sound:
+    path: /Audio/Effects/break_stone.ogg
+
+# Planks: an axe goes through them. Two swings: bare planks are thinner than a laid floor.
+- type: floorBreak
+  id: Planks
+  tiles: [ CFFloorPlanks ]
+  kind: Chop
+  hits: 2
+  sound:
+    path: /Audio/Effects/chop.ogg

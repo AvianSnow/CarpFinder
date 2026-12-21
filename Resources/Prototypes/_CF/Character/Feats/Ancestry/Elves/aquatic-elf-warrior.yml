@@ -15,3 +15,5 @@
       - CFHeavyCrossbow
       - CFDagger
       - CFSpear
+    - !type:CFGrantSwim
+      aquaticWarrior: true

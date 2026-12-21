@@ -60,6 +60,7 @@
   - type: CFSenses
     darkvision: true
   - type: CFCombatant
+    size: Small
     level: -1
     armorClass: 16
     thinkingTimer: 0.2
@@ -105,3 +106,20 @@
       0: Alive
       4: Critical
       7: Dead
+
+# Ours: what a kobold tribe's community chest hatches. A warrior's body with no spear or armour, only its pack, and
+# worth no XP, so filling the chest is no way to farm gear or experience.
+- type: startingGear
+  id: CFKoboldNewbornGear
+  equipment:
+    back: CFKoboldBackpack
+
+- type: entity
+  parent: CFKoboldWarrior
+  id: CFKoboldNewborn
+  name: kobold hatchling
+  description: A kobold fresh from the egg, small and loud, with nothing to its name but a pack.
+  components:
+  - type: Loadout
+    prototypes: [ CFKoboldNewbornGear ]
+  - type: CFWorthNoXp

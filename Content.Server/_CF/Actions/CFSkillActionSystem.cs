@@ -1,4 +1,5 @@
 using Content.Server.CF.Scent;
+using Content.Shared.CF.ZLevels.Ledge;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Character;
@@ -9,7 +10,6 @@ using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Items;
 using Content.Shared.CF.Medicine;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Scent;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
@@ -48,6 +48,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     private static readonly TimeSpan CriticalTrackTime = TimeSpan.FromMinutes(5);
 
     private static readonly EntProtoId Ration = "CFRation";
+    private static readonly EntProtoId ScantRation = "CFScantRation";
 
     private static readonly string[] Pockets = { "pocket1", "pocket2" };
 
@@ -63,8 +64,10 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private CFAfflictionSystem _afflictions = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
+    [Dependency] private CFShieldSystem _shields = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFFactionSystem _factions = default!;
+    [Dependency] private CFLedgeGraceSystem _ledge = default!;
     [Dependency] private CFMedicineSystem _medicine = default!;
     [Dependency] private CFScentServerSystem _scent = default!;
 
@@ -75,6 +78,13 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         var query = EntityQueryEnumerator<CFSkillActionsComponent>();
         while (query.MoveNext(out var uid, out var skills))
         {
+            if (skills.Hustling)
+                UpdateHustle(uid, skills, frameTime);
+            if (skills.SnatchTarget is { } item)
+                UpdateSnatch(uid, skills, item);
+            if (skills.Wedged)
+                UpdateWedge(uid, skills, now);
+
             if (skills.TrackingUntil == TimeSpan.Zero || now < skills.TrackingUntil)
                 continue;
 
@@ -112,9 +122,11 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         {
             args.Verbs.Add(new InteractionVerb
             {
-                Text = Loc.GetString("cf-skill-steal"),
+                Text = Loc.GetString(DeftReady(user) ? "cf-deft-steal" : "cf-skill-steal"),
                 Act = () => TrySteal(user, target),
             });
+            AddPocketVerbs(user, target, args);
+            AddSabotageVerbs(user, target, args);
         }
 
         if (_afflictions.Has(target, CFConditionKind.Poisoned))
@@ -138,6 +150,39 @@ public sealed partial class CFSkillActionSystem : EntitySystem
 
     private void AddSelfVerbs(EntityUid user, ref GetVerbsEvent<InteractionVerb> args)
     {
+        AddHustle(user, args);
+        var attitudes = EntityManager.System<CFNpcAttitudeSystem>();
+        if (attitudes.CanSurprise(user))
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cf-disguise-surprise"),
+                Act = () => attitudes.DropDisguise(user),
+            });
+        }
+        if (_conditions.CanAvertGaze(user))
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cf-skill-avert-gaze"),
+                Act = () => _conditions.TryAvertGaze(user),
+            });
+        }
+        if (_conditions.CanRetort(user))
+            args.Verbs.Add(new InteractionVerb { Text = Loc.GetString("cf-skill-retort"), Act = () => _conditions.TryRetort(user) });
+        if (_conditions.CanFixTrick(user))
+            args.Verbs.Add(new InteractionVerb { Text = Loc.GetString("cf-skill-fix-trick"), Act = () => _conditions.TryFixTrick(user) });
+
+        var audience = EntityManager.System<CFFascinatingPerformanceSystem>();
+        if (audience.AudienceLimit(user) > 1)
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString(audience.Group(user) ? "cf-dance-solo" : "cf-dance-group"),
+                Act = () => audience.ToggleGroup(user),
+            });
+        }
+
         args.Verbs.Add(new InteractionVerb
         {
             Text = Loc.GetString("cf-skill-perform"),
@@ -158,6 +203,16 @@ public sealed partial class CFSkillActionSystem : EntitySystem
             Text = Loc.GetString(CompOrNull<CFSkillActionsComponent>(user)?.CoveringTracks == true ? "cf-skill-cover-tracks-stop" : "cf-skill-cover-tracks"),
             Act = () => ToggleCoverTracks(user),
         });
+
+        // Beside a hole in the floor: go down it on purpose, with no save to catch yourself.
+        if (_ledge.HoleNear(user))
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cf-skill-drop-down"),
+                Act = () => _ledge.MeanToDrop(user),
+            });
+        }
 
         // A patient can tend its own poison or disease.
         if (_afflictions.Has(user, CFConditionKind.Poisoned))
@@ -203,6 +258,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     private readonly record struct CFOptions(CFCombatOptionsComponent? Comp)
     {
         public bool Pickpocket => Comp?.Pickpocket == true;
+        public bool Battledancer => Comp?.Battledancer == true;
         public bool Forager => Comp?.Forager == true;
         public bool QuickRepair => Comp?.QuickRepair == true;
         public bool AcrobaticPerformer => Comp?.AcrobaticPerformer == true;
@@ -218,7 +274,12 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     /// </summary>
     public bool TrySteal(EntityUid user, EntityUid target)
     {
-        if (!_factions.CanHarm(user, target) || !_mobState.IsAlive(target) || !_actions.TrySpendActions(user, 1, stealthy: true))
+        return CanReachPockets(user, target) && SpendSleight(user) && ResolveSteal(user, target);
+    }
+
+    private bool ResolveSteal(EntityUid user, EntityUid target)
+    {
+        if (_conditions.DisruptsManipulation(user))
             return false;
 
         var penalty = Options(user).Pickpocket ? 0 : PocketPenalty;
@@ -286,6 +347,8 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         }
 
         var degree = _conditions.RollSkillAgainst(user, skill, ability, CFCraftingRules.LevelDc(level), out _);
+        if (degree.IsSuccess() && Options(user).Battledancer)
+            _conditions.GainPanache(user);
         _popup.PopupEntity(Loc.GetString($"cf-skill-perform-{Key(degree)}"), user);
         return degree;
     }
@@ -339,6 +402,12 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     {
         EnsureComp<CFSkillActionsComponent>(user).NextSubsist = _timing.CurTime + SubsistCooldown;
         var degree = _conditions.RollSkillAgainst(user, "Survival", CFAbility.Wisdom, WildernessDc, out _);
+        return ResolveSubsist(user, degree);
+    }
+
+    /// <summary>Forager upgrades a failed check before Warmarch can salvage an ordinary failure.</summary>
+    public CFDegree ResolveSubsist(EntityUid user, CFDegree degree)
+    {
         var forager = Options(user).Forager;
         if (forager && !degree.IsSuccess())
             degree = CFDegree.Success;
@@ -352,6 +421,13 @@ public sealed partial class CFSkillActionSystem : EntitySystem
 
         if (forager)
             rations *= 2;
+
+        if (degree == CFDegree.Failure && CompOrNull<CFCombatOptionsComponent>(user)?.Warmarch == true)
+        {
+            _hands.PickupOrDrop(user, SpawnAttachedTo(ScantRation, Transform(user).Coordinates), checkActionBlocker: false);
+            _popup.PopupEntity(Loc.GetString("cf-skill-subsist-scraps"), user, user);
+            return degree;
+        }
 
         for (var i = 0; i < rations; i++)
         {
@@ -433,6 +509,8 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         if (!skills.CoveringTracks && !NeedsTrained(user, "Survival"))
             return;
 
+        if (skills.Hustling)
+            StopHustle(user, skills);
         skills.CoveringTracks = !skills.CoveringTracks;
         Dirty(user, skills);
         _speed.RefreshMovementSpeedModifiers(user);
@@ -565,25 +643,27 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     /// </summary>
     public CFDegree Repair(EntityUid user, Entity<CFShieldComponent> shield)
     {
-        var item = CompOrNull<CFItemComponent>(shield);
+        var degree = RepairRoll(user, shield, shield.Comp.Hardness, out var change);
+        if (change != 0)
+            _shields.ChangeHitPoints(user, shield, change);
+
+        _popup.PopupEntity(Loc.GetString($"cf-skill-repair-{Key(degree)}"), shield, user);
+        return degree;
+    }
+
+    private CFDegree RepairRoll(EntityUid user, EntityUid target, int hardness, out int change)
+    {
+        var item = CompOrNull<CFItemComponent>(target);
         var dc = item != null ? CFCraftingRules.Dc(item.Level, item.Rarity) : CFCraftingRules.LevelDc(0);
         var degree = _conditions.RollSkillAgainst(user, "Crafting", CFAbility.Intelligence, dc, out _);
         var ranks = (int) Rank(user, "Crafting") / 2;
-        var change = degree switch
+        change = degree switch
         {
             CFDegree.CriticalSuccess => 10 + 10 * ranks,
             CFDegree.Success => 5 + 5 * ranks,
-            CFDegree.CriticalFailure => -Math.Max(0, _effects.Roll(2, 6, 0) - shield.Comp.Hardness),
+            CFDegree.CriticalFailure => -Math.Max(0, _effects.Roll(2, 6, 0) - hardness),
             _ => 0,
         };
-
-        if (change != 0)
-        {
-            shield.Comp.Hp = Math.Clamp(shield.Comp.CurrentHp + change, 0, shield.Comp.MaxHp);
-            Dirty(shield);
-        }
-
-        _popup.PopupEntity(Loc.GetString($"cf-skill-repair-{Key(degree)}"), shield, user);
         return degree;
     }
 

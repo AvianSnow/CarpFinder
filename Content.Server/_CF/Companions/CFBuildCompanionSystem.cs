@@ -3,7 +3,6 @@ using Content.Shared.Body;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Party;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Robust.Shared.Prototypes;

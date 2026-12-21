@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
 using Robust.Shared.Prototypes;
@@ -16,8 +15,11 @@ public static class CFAttributeMath
     public const int FinishingFreeBoostCount = 4;
     public const int TrainedProficiencyBonus = 2;
 
-    /// <summary>Different attributes boosted at level 5.</summary>
-    public const int LevelFiveBoostCount = 4;
+    /// <summary>Different attributes boosted at each of levels 5 and 10.</summary>
+    public const int LevelBoostCount = 4;
+
+    // Existing lobby profiles only store the first set.
+    public const int LevelFiveBoostCount = LevelBoostCount;
 
     public static Dictionary<CFAbility, int> EmptyModifiers()
     {
@@ -230,12 +232,11 @@ public static class CFAttributeMath
     }
 
     /// <summary>
-    /// A level 5 boost. At +4 or higher a boost is only half of one, and the other half comes at level 10, which this
-    /// game does not reach, so it changes nothing. False if the modifier stayed the same.
+    /// A boost at +4 needs a second boost at level 10 to raise the modifier to +5.
     /// </summary>
-    public static bool TryLevelBoost(Dictionary<CFAbility, int> mods, CFAbility ability)
+    public static bool TryLevelBoost(Dictionary<CFAbility, int> mods, CFAbility ability, bool completesPartial = false)
     {
-        if (mods.GetValueOrDefault(ability) >= LevelOneMaxModifier)
+        if (mods.GetValueOrDefault(ability) >= (completesPartial ? 5 : LevelOneMaxModifier))
             return false;
 
         mods[ability] = mods.GetValueOrDefault(ability) + 1;

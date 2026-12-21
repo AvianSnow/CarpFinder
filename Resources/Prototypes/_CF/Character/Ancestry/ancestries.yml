@@ -621,6 +621,9 @@
   - cf-trait-hydration
   - cf-trait-swim
   grants:
+  - !type:CFGrantSwim
+    feet: 30
+    waterBreathing: true
   - !type:CFGrantSense
     sense: LowLightVision
 

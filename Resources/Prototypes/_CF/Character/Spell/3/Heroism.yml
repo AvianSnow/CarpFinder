@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: Heroism
+  name: Heroism
+  rank: 3
+  traditions: [Divine, Occult]
+  traits: [Concentrate, Manipulate, Mental]
+  actionCost: Two
+  components: Somatic, verbal
+  range: Touch
+  targets: 1 creature
+  duration: 10 minutes
+  summary: The target gains a +1 status bonus to attack rolls, Perception, saves, and skill checks.
+  heightened: The status bonus increases at 6th and 9th rank.

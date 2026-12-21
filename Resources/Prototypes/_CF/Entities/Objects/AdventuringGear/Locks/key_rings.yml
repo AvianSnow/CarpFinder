@@ -1,0 +1,157 @@
+# Ported from CP14 by the CF converter. A key matches a lock on keyId.
+
+- type: entity
+  parent: BaseItem
+  id: CFBaseKeyRing
+  suffix: Empty
+  name: key ring
+  description: Allows you to comfortably store a large number of keys in one place.
+  categories: [ ForkFiltered ]
+  components:
+  - type: CFKeyRing
+  - type: Sprite
+    sprite: _CP14/Objects/keys.rsi
+    layers:
+    - state: keyring
+    - state: ring-0
+      map: ["enum.StorageFillLayers.Fill"]
+  - type: Appearance
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/_CP14/Items/key_drop.ogg
+      params:
+        variation: 0.05
+  - type: StorageFillVisualizer
+    maxFillLevels: 4
+    fillBaseName: ring
+  - type: Storage
+    grid:
+    - 0,0,5,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+        - CFKey
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - belt
+  - type: PhysicalComposition
+    materialComposition:
+      CFIron: 5
+
+- type: entity
+  parent: CFBaseKeyRing
+  id: CFKeyRingInnkeeper
+  suffix: Innkeeper
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyTavernHall
+        - id: CFKeyTavernStaff
+        - id: CFKeyTavernDorms1
+        - id: CFKeyTavernDorms2
+        - id: CFKeyTavernDorms3
+        - id: CFKeyTavernDorms4
+        - id: CFKeyTavernDorms5
+
+- type: entity
+  parent: CFBaseKeyRing
+  id: CFKeyRingBlacksmith
+  suffix: Blacksmith
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyBlacksmith1
+
+- type: entity
+  parent: CFBaseKeyRing
+  id: CFKeyRingPersonalHouse
+  suffix: Personal House
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyPersonalHouse1
+
+- type: entity
+  parent: CFBaseKeyRing
+  id: CFKeyRingAlchemist
+  suffix: Alchemist
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyAlchemy1
+
+- type: entity
+  parent: CFBaseKeyRing
+  id: CFKeyRingMerchant
+  suffix: Merchant
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyMerchantShopPublic
+        - id: CFKeyMerchantShop1
+
+- type: entity
+  parent: CFBaseKeyRing
+  id: CFKeyRingGuard
+  suffix: Guardian
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyCityGate
+        - id: CFKeyGuardBarracks
+
+- type: entity
+  parent: CFBaseKeyRing
+  id: CFKeyRingGuardCommander
+  suffix: Guard Commander
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyCityGate
+        - id: CFKeyGuardBarracks
+        - id: CFKeyGuardCommander
+
+- type: entity
+  parent: CFBaseKeyRing
+  id: CFKeyRingGuildmaster
+  suffix: Guildmaster
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyGuildmaster
+        - id: CFKeyAdventureGuild
+
+- type: entity
+  parent: CFBaseKeyRing
+  id: CFKeyRingGuildworker
+  suffix: Guildworker
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFKeyAdventureGuild

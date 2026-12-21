@@ -1,6 +1,8 @@
 using Content.Shared.CF.Spells;
 using System.Numerics;
 using Content.Client.UserInterface.Systems.Actions;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Cover;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Effects.Areas;
 using Robust.Client.Graphics;
@@ -18,6 +20,8 @@ namespace Content.Client.CF.Effects;
 /// </summary>
 public sealed partial class CFAreaOverlaySystem : EntitySystem
 {
+    [Dependency] private CFEffectSystem _effects = default!;
+    [Dependency] private CFCoverSystem _cover = default!;
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private CFSpellshapeSystem _spellshapes = default!;
     [Dependency] private IEyeManager _eye = default!;
@@ -59,6 +63,12 @@ public sealed partial class CFAreaOverlaySystem : EntitySystem
         if (casterMap.MapId != mouse.MapId || !_maps.TryFindGridAt(casterMap, out var grid, out var gridComp))
             return;
 
+        var atPoint = area.StartsAtPoint();
+        if (atPoint && !_effects.InRange(action, player.Value, mouse))
+            return;
+
+        var check = _effects.NeedsLineOfEffect(action) && !HasComp<CFAreaFillComponent>(action) && !HasComp<CFBreathGasComponent>(action);
+        var origin = atPoint ? mouse : casterMap;
         var tiles = CFAreaGrid.Collect(
             area.Shape,
             _spellshapes.AreaFeet(action, player.Value, area),
@@ -74,6 +84,9 @@ public sealed partial class CFAreaOverlaySystem : EntitySystem
         foreach (var tile in tiles)
         {
             var center = _maps.LocalToWorld(grid, gridComp, _maps.TileCenterToVector(grid, gridComp, tile));
+            if (check && !_cover.HasLineOfEffect(origin, new(center, mouse.MapId), player.Value))
+                continue;
+
             var half = gridComp.TileSize * 0.46f;
             var box = new Box2(center - new Vector2(half, half), center + new Vector2(half, half));
             var bl = box.BottomLeft;

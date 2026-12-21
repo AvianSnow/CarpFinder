@@ -1,0 +1,75 @@
+# Vegetables and their slices, from CP14 through .agent/port-scripts/produce.py. Put fixes in the script.
+
+- type: entity
+  id: CFFoodPepper
+  parent: FoodInjectableBase
+  categories: [ ForkFiltered ]
+  name: pepper
+  description: Red and sweetish.
+  components:
+  - type: Item
+    size: Tiny
+  - type: FlavorProfile
+    flavors:
+      - peppery
+  - type: Sprite
+    sprite: _CP14/Objects/Flora/Farm/pepper.rsi
+    layers:
+      - state: base1
+        map: [ "random" ]
+  - type: RandomSprite
+    available:
+      - random:
+          base1: ""
+          base2: ""
+          base3: ""
+  - type: ToolRefinable
+    qualityNeeded: Slicing
+    verbText: refined-slice-verb-name
+    refineTime: 2
+    refineResult:
+    - id: CFFoodPepperSlice
+      amount: 4
+  - type: Solution
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2.67
+      - ReagentId: Vitamin
+        Quantity: 3.43
+  - type: Tag
+    tags:
+    - CFFarmFood
+    - CFVegetable
+  - type: CFItemPrice
+    copper: 2
+
+- type: entity
+  id: CFFoodPepperSlice
+  parent: FoodInjectableBase
+  categories: [ ForkFiltered ]
+  name: pepper slice
+  description: Still as red and sweetish.
+  components:
+  - type: Item
+    size: Tiny
+  - type: FlavorProfile
+    flavors:
+      - peppery
+  - type: Sprite
+    sprite: _CP14/Objects/Flora/Farm/pepper.rsi
+    layers:
+      - state: slice1
+  - type: Solution
+    solution:
+      maxVol: 3.5
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2
+      - ReagentId: Vitamin
+        Quantity: 1
+  - type: Tag
+    tags:
+    - CFFarmFood
+    - CFVegetable

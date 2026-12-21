@@ -1,0 +1,61 @@
+// CarpFinder: the cloud or mist that closes the view under the lowest level drawn.
+// Drawn over the whole view, in world space, so it stays put as the camera moves and drifts by itself.
+light_mode unshaded;
+
+uniform highp vec2 corner_bl;
+uniform highp vec2 corner_br;
+uniform highp vec2 corner_tl;
+uniform highp vec2 corner_tr;
+uniform highp vec2 drift;
+uniform highp float churn;
+uniform highp vec3 color_low;
+uniform highp vec3 color_high;
+uniform highp float cover;
+
+highp float mistHash(highp vec2 p)
+{
+    highp vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+highp float mistNoise(highp vec2 p)
+{
+    highp vec2 cell = floor(p);
+    highp vec2 f = fract(p);
+    highp vec2 u = f * f * (3.0 - 2.0 * f);
+
+    highp float a = mistHash(cell);
+    highp float b = mistHash(cell + vec2(1.0, 0.0));
+    highp float c = mistHash(cell + vec2(0.0, 1.0));
+    highp float d = mistHash(cell + vec2(1.0, 1.0));
+
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+// Four layers of noise, each twice as fine and half as strong, the finer ones drifting a little apart.
+highp float mistBillow(highp vec2 p)
+{
+    highp float total = 0.0;
+    highp float strength = 0.5;
+    for (int i = 0; i < 4; i++)
+    {
+        total += mistNoise(p) * strength;
+        p = p * 2.03 + vec2(churn * 0.7, -churn * 0.4);
+        strength *= 0.5;
+    }
+
+    return total / 0.9375;
+}
+
+void fragment() {
+    highp vec2 world_pos = mix(mix(corner_bl, corner_br, UV.x), mix(corner_tl, corner_tr, UV.x), UV.y);
+    highp float billow = mistBillow((world_pos + drift) * 0.045);
+
+    // Thick banks are bright, the gaps between them thin and darker.
+    highp float bank = smoothstep(0.28, 0.72, billow);
+    highp vec3 tint = mix(color_low, color_high, bank);
+    highp float alpha = clamp(cover + (bank - 0.5) * 0.3, 0.0, 1.0);
+
+    COLOR = vec4(tint, alpha);
+}

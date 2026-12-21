@@ -1,13 +1,17 @@
+using Content.Shared.CF.Classes;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
+using Content.Server.CF.Rest;
+using Robust.Shared.Prototypes;
 using Content.Shared.Actions;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Spells;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
@@ -94,13 +98,18 @@ public sealed class CFSpellSlotTest : GameTest
     [TestCase("Necromancer", new[] { 2, 2, 1 })]
     [TestCase("Psychic", new[] { 2, 2, 1 })]
     [TestCase("Summoner", new[] { 2, 2, 1 })]
-    public async Task EachCasterReachesItsTableAtLevelFive(string cls, int[] expected)
+    public async Task EachCasterReachesItsTableThroughTen(string cls, int[] expected)
     {
         await Server.WaitAssertion(() =>
         {
             var casting = Server.ProtoMan.Index<CFClassPrototype>(cls).Spellcasting;
             Assert.That(casting, Is.Not.Null);
             Assert.That(casting!.SlotsAt(5), Is.EqualTo(expected));
+            Assert.That(casting.SlotsAt(6), Is.EqualTo(Enumerable.Repeat(expected[0], 3)));
+            Assert.That(casting.SlotsAt(7), Is.EqualTo(expected.Prepend(expected[0])));
+            Assert.That(casting.SlotsAt(8), Is.EqualTo(Enumerable.Repeat(expected[0], 4)));
+            Assert.That(casting.SlotsAt(9), Is.EqualTo(expected.Prepend(expected[0]).Prepend(expected[0])));
+            Assert.That(casting.SlotsAt(10), Is.EqualTo(Enumerable.Repeat(expected[0], 5)));
         });
     }
 
@@ -156,6 +165,56 @@ public sealed class CFSpellSlotTest : GameTest
 
             book.Expended[2] = 3;
             Assert.That(spell.HasSlot(hero, comp), Is.False, "a rank 2 spell uses the rank 2 slots");
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task EvolutionSharesOneSlotAndKeepsOrdinaryCastsSeparate(bool primal)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = SEntMan.SpawnAttachedTo("CFSpellSlotHero", _map.Local(0, 0));
+            var build = new CFCharacterBuildData { Class = "Sorcerer" };
+            build.ClassChoices.Add(primal ? "BloodlineFey" : "BloodlineAngelic");
+            if (primal)
+                build.Spells.Add(Pick(1, 0, "SummonAnimal"));
+            SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies().WithCFBuild(build));
+            LevelTo(hero, 4);
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            var book = Book(hero);
+            ProtoId<CFFeatPrototype> divineFeat = "CFDivineEvolution";
+            ProtoId<CFFeatPrototype> primalFeat = "CFPrimalEvolution";
+            features.ApplyFeat(hero, Server.ProtoMan.Index(primal ? divineFeat : primalFeat));
+            Assert.That(book.EvolutionSpells, Is.Empty, "A bloodline cannot use the other tradition's slot.");
+            features.ApplyFeat(hero, Server.ProtoMan.Index(primal ? primalFeat : divineFeat));
+            Assert.That(CFPreparedSpells.EvolutionRank(book), Is.EqualTo(2));
+
+            var magic = SEntMan.System<CFSpellSystem>();
+            var known = Action(hero, primal ? "CFSummonAnimal" : "CFHeal");
+            var extra = Action(hero, primal ? "CFSummonPlantOrFungus" : "CFHarm");
+            Assert.That(CFPreparedSpells.CastableRanks(book, known.Comp.Spell, 1), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(CFPreparedSpells.CastableRanks(book, extra.Comp.Spell, 1), Is.EqualTo(new[] { 2 }));
+            known.Comp.ChosenRank = 1;
+            Assert.That(magic.TrySpend(hero, known));
+            Assert.That(book.Expended[1], Is.EqualTo(1));
+            Assert.That(book.EvolutionSpent, Is.False);
+            Assert.That(magic.TrySpend(hero, extra));
+            Assert.That(extra.Comp.CastRank, Is.EqualTo(2));
+            Assert.That(book.Expended[2], Is.Zero);
+            Assert.That(magic.HasSlot(hero, extra), Is.False);
+            Assert.That(magic.TrySpend(hero, extra), Is.False, "A granted action cannot spend unlearned ordinary slots.");
+            Assert.That(CFPreparedSpells.CastableRanks(book, known.Comp.Spell, 1), Is.EqualTo(new[] { 1 }));
+
+            LevelTo(hero, 10);
+            Assert.That(magic.HasSlot(hero, extra), Is.False, "Leveling does not renew the slot.");
+            SEntMan.System<CFLongRestSystem>().LongRest(hero);
+            book.Expended[5] = book.Slots[5];
+            Assert.That(magic.TrySpend(hero, known));
+            Assert.That(known.Comp.CastRank, Is.EqualTo(5));
+            Assert.That(magic.HasSlot(hero, extra), Is.False, "Both spells share a slot.");
+            Assert.That(book.Expended[5], Is.EqualTo(book.Slots[5]));
         });
     }
 
@@ -221,6 +280,71 @@ public sealed class CFSpellSlotTest : GameTest
         var action = SEntMan.System<SharedActionsSystem>().GetActions(hero)
             .First(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == id);
         return (action, SEntMan.GetComponent<CFSpellComponent>(action));
+    }
+
+    [Test]
+    public async Task AClericCanTreatTheirOwnDiseaseWithoutChangingPoison()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = Caster("Cleric", new List<CFSpellPick> { Pick(2, 0, "CleanseAffliction") });
+            LevelTo(caster, 3);
+            var active = SEntMan.EnsureComponent<CFAfflictionsComponent>(caster).Active;
+            active.Add(new CFActiveAffliction { Id = "PutridPlague", Stage = 3 });
+            active.Add(new CFActiveAffliction { Id = "GiantViperVenom", Stage = 2 });
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = Action(caster, "CFCleanseAffliction");
+            SEntMan.GetComponent<CFModeChoiceComponent>(action.Owner).Chosen = 2;
+            var cast = actions.GetActions(caster).Single(a => a.Owner == action.Owner);
+            actions.PerformAction(caster, cast, new CFSpellCastTargetEvent { Target = caster });
+            Assert.That(Book(caster).Expended[2], Is.EqualTo(1));
+            Assert.That(active[0].Stage, Is.EqualTo(2));
+            Assert.That(active[0].CleansedStage);
+            Assert.That(active[1].Stage, Is.EqualTo(2));
+            Assert.That(active[1].CleansedStage, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task ASeventhLevelWizardCanPrepareCastAndDismissConfusion()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = Caster("Wizard", new List<CFSpellPick> { Pick(4, 0, "Confusion") });
+            LevelTo(caster, 6);
+            Assert.That(Knows(caster, "CFConfusion"), Is.False);
+            LevelTo(caster, 7);
+            Assert.That(Knows(caster, "CFConfusion"));
+            var foe = SEntMan.SpawnAttachedTo("CFTrainingDummy", _map.Local(1, 0));
+            SEntMan.GetComponent<CFCombatantComponent>(foe).PrintedWill = -100;
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = Action(caster, "CFConfusion");
+            var cast = actions.GetActions(caster).Single(a => a.Owner == action.Owner);
+            actions.PerformAction(caster, cast, new CFSpellCastTargetEvent { Target = foe });
+            Assert.That(Book(caster).Expended[4], Is.EqualTo(1));
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.IsConfused(foe));
+            var dismiss = actions.GetActions(caster).Single(a => SEntMan.HasComponent<CFDismissConfusionActionComponent>(a.Owner));
+            actions.PerformAction(caster, dismiss, new CFActivityInstantEvent());
+            Assert.That(conditions.IsConfused(foe), Is.False);
+        });
+    }
+
+    [TestCase("Wizard", true)]
+    [TestCase("Bard", true)]
+    [TestCase("Cleric", false)]
+    [TestCase("Druid", false)]
+    public async Task ConfusionIsArcaneOrOccult(string cls, bool allowed)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = Caster(cls, new List<CFSpellPick> { Pick(4, 0, "Confusion") });
+            LevelTo(caster, 7);
+            Assert.That(Knows(caster, "CFConfusion"), Is.EqualTo(allowed));
+        });
     }
 
     [Test]

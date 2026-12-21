@@ -24,6 +24,12 @@ public sealed partial class CFStealthComponent : Component
     [AutoNetworkedField]
     public bool Active;
 
+    /// <summary>A held adept lantern is revealing this invisible creature as a distortion.</summary>
+    [AutoNetworkedField]
+    public bool LanternLit;
+
+    public TimeSpan NextLightCheck;
+
     /// <summary>
     /// How each creature it has checked against sees it. An observer that failed stays here as Observed,
     /// so only a creature that was not around yet gets a new roll.
@@ -33,6 +39,9 @@ public sealed partial class CFStealthComponent : Component
 
     /// <summary>Who has seen a diversion from this creature lately. They are harder to fool again.</summary>
     public Dictionary<EntityUid, TimeSpan> DivertedUntil = new();
+
+    /// <summary>How long each observer is fooled, separate from the minute of increased suspicion.</summary>
+    public Dictionary<EntityUid, TimeSpan> FooledUntil = new();
 
     /// <summary>Seconds of walking since the last Sneak.</summary>
     public float SneakProgress;

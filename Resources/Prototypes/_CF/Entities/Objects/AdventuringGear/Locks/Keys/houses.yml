@@ -1,0 +1,161 @@
+# Ported from CP14 by the CF converter. A key matches a lock on keyId.
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse1
+  suffix: PersonalHouse1
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse1
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse2
+  suffix: PersonalHouse2
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse2
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse3
+  suffix: PersonalHouse3
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse3
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse4
+  suffix: PersonalHouse4
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse4
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse5
+  suffix: PersonalHouse5
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse5
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse6
+  suffix: PersonalHouse6
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse6
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse7
+  suffix: PersonalHouse7
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse7
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse8
+  suffix: PersonalHouse8
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse8
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse9
+  suffix: PersonalHouse9
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse9
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse10
+  suffix: PersonalHouse10
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse10
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse11
+  suffix: PersonalHouse11
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse11
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse12
+  suffix: PersonalHouse12
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse12
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse13
+  suffix: PersonalHouse13
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse13
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse14
+  suffix: PersonalHouse14
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse14
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse15
+  suffix: PersonalHouse15
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse15
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyPersonalHouse16
+  suffix: PersonalHouse16
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: PersonalHouse16

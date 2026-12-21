@@ -28,12 +28,18 @@ Content.Server/_CF/GOAP/
   Sleep/                Switches a brain off while no player is near
   DecisionLog/          DEBUG, to be removed: the decision log
   Encounters/           The spawner and groups
-  Influence/            Scent and noise maps
+  Influence/            Scent, noise and light maps
   Nodes/                Investigation nodes
   Society/              Tribes: needs, farming, stores, talk, strangers, and the language model. See society.md
 Resources/Prototypes/_CF/GOAP/
   goap.yml  tactics.yml  encounters.yml  society.yml
 ```
+
+## Light and detection
+
+Check `CFGOAPInfluenceMapSystem.CanLocate(observer, target)` alongside range and the physical sight line. An undetected target stays lost until found. In darkness a hunter without darkvision needs a sense that reaches the target. An imprecise sense can locate a hidden enemy, but attacks still need the flat check. When a lamp goes out the brain can search the last known position. A quest's siege order still sends its raiders to the ward.
+
+The `Light` layer reads `CFLightSystem` on demand at the center of the grid tile. Bright light scores 1, dim light 0.5 and darkness 0. A profile that weights `Shadow` considers a dim or dark investigation node shaded. Mapper tags still apply. The light layer leaves no trail to decay.
 
 ## One think
 
@@ -99,7 +105,8 @@ Built on 13 November 2026 to stop twitching. Tests: `CFGOAPMovementTest`, `CFGOA
 
 | To add | Do this |
 |---|---|
-| A fact | A value in `CFGOAPFact`, and a sensor that sets it. A fact only a goal wants needs no sensor |
+| A fact | A value in `CFGOAPFact` on one of the free bits listed at the end of the enum, and a sensor that sets it. There are 64 bits in all: a fact that only a goal wants is not a fact, it is a purpose (next row) |
+| What a goal is for, when no sensor can tell it is done | A value in `CFGOAPPurpose`, `purpose:` on the goal and on each action that serves it. Planning gives those actions the one `Done` bit while that goal is planned, so a purpose costs no bit. `TargetHurt`, `Safe`, `Idled`, `FoodStored` and the rest are purposes |
 | A sensor | A handler for `CFGOAPSenseEvent` in the system for that subject, or a new system in `Sensors/`. Use `after: [typeof(CFGOAPSightSensorSystem)]` if it reads the target |
 | A goal | A `cfGoapGoal` in `goap.yml`, then add it to the default list on `CFGOAPComponent` or to an `encounter` |
 | An action | A `cfGoapAction` in `goap.yml`, using a step that already exists if it can. Add it the same way |
@@ -108,6 +115,25 @@ Built on 13 November 2026 to stop twitching. Tests: `CFGOAPMovementTest`, `CFGOA
 | A way of fighting | A `goapTactics` in `tactics.yml`, with `parent: Default` and only what differs |
 | A leader who fights unlike its group | Give it `keepOwnLists: true` and its own `CFGOAP` lists. `Enlist` puts an encounter's tactics, goals and actions on every other brain. Profile and tactics are only replaced when the encounter names them |
 | An action worth weighing | A `CFGOAPValue`, a case in `CFGOAPTacticsSystem.Value`, and `valuedBy` on the action. Measure it against a clean Strike, which is 1 |
+
+## The fact bits
+
+`CFGOAPFact` is one `ulong`, so 64 facts at most. On 18 December 2026 every bit was taken, and an audit (each fact's setters, readers and YAML uses) freed 18 without widening it:
+
+- 16 facts were never sensed: a goal wanted each, and actions gave it, each alone, and no action needed one. They became `CFGOAPPurpose` values and one `Done` bit (above). `CFGOAPPlanner.Plan` takes the goal's purpose, and an option gives `Done` only for its own purpose, so two goals never share an action by accident (`CFGOAPPlannerTest.AnActionOnlyServesItsOwnPurpose`).
+- `Prone` and `Frightened` were sensed and read by nothing. `SoilPoor` was neither, after ash fertilizer went.
+
+The free bits are listed in a comment at the end of the enum. Before widening the mask, run the same audit again: `.agent` has no script for it, but counting `CFGOAPFact.X` in `Content.Server/_CF` and each fact in the `goap`, `encounters` and `society` YAML lists is enough.
+
+## The pack
+
+Any brain wearing a storage on its back (`back` slot: a kobold's pack, a pet's saddlebags) can use it. `CFGOAPPackSystem` (`TryGetPack`, `TryFindStowed`, `CanStow`, `TryStow`, `TryFreeHand`, `TryRetrieve`, `IsSpare`) is the one place that says what a pack is; the tribe's `TryGetPack` calls it.
+
+- **Facts.** `HealingStowed` and `WeaponStowed` (a `CFItemUse` of that kind in the pack), `HoldsSpare` (out of a fight and not in a tribe, it holds a coin, treasure, an alchemical item, or a healing item while not hurt, and the pack has room). The item sensor sets them, after sight and the body.
+- **Actions.** `RetrieveHealing` and `RetrieveWeapon` (step `Retrieve`, 1 action, cost 1: cheaper than `PickUpWeapon` and `PickUpHealing` at 2, so a stowed one comes first) and `StowSpare` (step `Stow`, 1 action) for the calm `StowSpare` goal, priority 1.65. They are in the default lists and in the kobold trapper's, the hobgoblin soldier's and the goblin ambush leader's.
+- **Hands.** Retrieving frees a hand first: a spare thing goes in the pack, then anything that is not a weapon or shield, then a weapon not in the active hand; with no room, what is not a weapon or shield is dropped. `PickUp` stows the same way before picking up, and never drops.
+- **No loops.** A weapon or shield is never spare, and a healing item is not spare while hurt, so nothing stows what `ArmSelf` or `Heal` just took out. A retrieve is only planned where an action needs the item in hand.
+- Left out: a weapon held in the off hand beside another is not spare, so nothing stows it, and nothing puts a spare weapon in a pack. A creature with no pack plans none of this.
 
 ## Sieges
 
@@ -251,7 +277,7 @@ Built on 14 December 2026 (`CFGOAPDirectiveTest`), not played yet. A creature's 
 - Tactics `Owlbear`: turns, a `Proximity` consideration and no weight for the hurt, the finishable or casters, so it mauls whatever is nearest. Its burst is talon, the Grab, then gnaw on what it holds; with two foes within 2 tiles it screeches as well (`CFActOwlbearScreech`, `Actions/monster_abilities.yml`).
 - Intelligence −4 puts it in the dim tier: it charges through fire, never lava, and its target scores are noisy.
 - It roams within `homeRange` 10 of where it appeared, smashes what stands between it and a foe it saw, and follows up a stair. It has no directives and no lair: see the rulings in the plan.
-- Its numbers are the legacy Bestiary's, since there is no remaster owlbear. Its sprite is `_CF/Mobs/Monster/Animals/owlbear.rsi`, by omsoyk.
+- Its numbers are the legacy Bestiary's, since there is no remaster owlbear. Its sprite is `_CF/Mobs/Creatures/Animal/owlbear.rsi`, by omsoyk.
 
 ## The goblin ambush leader
 
@@ -278,7 +304,7 @@ A creature with no player casts the spell actions it has, as part of a turn (bui
 Built on 14 December 2026 (`CFGOAPLevelTest`), not played yet. A brain crosses z-levels of one stack by stairs, and a companion also by ladders and holes.
 
 - **Ways.** `CFGOAPLevelWaySystem.CollectWays` lists the ways off a creature's level as `CFGOAPLevelWay`s: kind, the entity, the two maps, `Offset` (+1 up, -1 down), `Entry` on this level and `Exit` on the other. A stair is a straight `CFZLevelHighGround` (no `Corner`): its low side comes from its rotation and height curve (`CFGOAPLevelWays.StairLowSide`), up is entered from the tile before its low end and left onto the tile past its high end above, and down is the reverse from the level above, only where the tile over the stair is open. Ladders (`CFLadder`) and holes (an empty tile within 12 tiles, with floor below and a floor tile beside it) are only for companions. Stairs and ladders are kept on the level's map for 5 seconds (`CFGOAPLevelWaysCacheComponent`); holes are looked for each time. `CanReach(creature, map)` says whether a way leads toward a level, `TryGetOffset` how far up it is.
-- **Travel.** `CFGOAPSteeringSystem.Travel(uid, MapCoordinates, alone)` (`CFGOAPSteeringSystem.Levels.cs`) takes a place on any level. On another level it picks the nearest way in the right direction (`TryPick`), walks to its entry, and over the last 3 tiles walks straight and slows, so it steps on from under 0.6 tiles a second. Then it crosses: up a stair it walks on to the exit; down a stair it stops over the stair's low half from the opening above and sinks, then walks to the exit below (walking straight on carried it over the opening onto the floor past); up a ladder it pushes into the wall with no steering in between, which would turn it aside; down a hole or a ladder it has `CFDropOnPurposeComponent`, which skips the ledge grace and Grab an Edge. A way whose entry it has not reached in 5 seconds and a second a tile, or a crossing that has not changed level in 6 seconds, goes in `SkipWays` for 30 seconds, known by its entry (holes all share their grid). `HasNoLevelWay` says the last pick found nothing. `Stop` forgets the way. A step that walks on its own once across (Follow) calls `FinishLevelTrip`, which lets it get clear of the way first (off the top of a ladder) and then ends the trip.
+- **Travel.** `CFGOAPSteeringSystem.Travel(uid, MapCoordinates, alone)` (`CFGOAPSteeringSystem.Levels.cs`) takes a place on any level. On another level it picks the nearest way in the right direction (`TryPick`), walks to its entry, and over the last 3 tiles walks straight and slows, so it steps on from under 0.6 tiles a second. Then it crosses: up a stair it walks on to the exit; down a stair it stops over the stair's low half from the opening above and sinks, then walks to the exit below (walking straight on carried it over the opening onto the floor past); up a ladder it pushes into the wall with no steering in between, which would turn it aside; down a hole or a ladder it has `CFDropOnPurposeComponent`, which skips the Reflex save at the opening. A way whose entry it has not reached in 5 seconds and a second a tile, or a crossing that has not changed level in 6 seconds, goes in `SkipWays` for 30 seconds, known by its entry (holes all share their grid). `HasNoLevelWay` says the last pick found nothing. `Stop` forgets the way. A step that walks on its own once across (Follow) calls `FinishLevelTrip`, which lets it get clear of the way first (off the top of a ladder) and then ends the trip.
 - **Choosing.** The nearest way in the right direction, a hole counting 6 tiles further off, since a drop hurts (`HolePenaltyTiles`). No hole for a creature that one fall would drop to 0 Hit Points (a familiar), none over a stair (that is the stair's way down), none with someone standing where it would land, and none entered from a tile with a wall on it. Ladders only read the AI's input while `CFLadderOnPurposeComponent` is on, so other creatures with no player walking into a ladder's wall do not climb it.
 - **Who uses it.** `GoToLkp`, `GoHome` and `CheckNode` pass map coordinates. The trail sensor knows a last known position on another level when `CanReach` has a way there; `AtLkp` and `AtHome` need the same level. `TryGetHome(..., anyLevel: true)` gives a home on another level of the stack only while a way leads there (a home it cannot reach counts as no home), and a lair counts a home on another level as too far, so a monster led upstairs goes back down.
 - **Following a target.** When the sight sensor loses its target to an adjacent level, and the last known position is within 2.5 tiles of a way's entry toward that level, it sets the last known position to that way's exit (`TrackUpOrDown`). It never reads where the target is: it saw which way they went.
@@ -355,7 +381,7 @@ A zero arrow means nowhere is better than here. With the threat within 3 tiles, 
 
 Animal companions, familiars, eidolons, constructs and thralls all have `CFCompanionBase`, which has `CFGOAPBrain` as a parent. They plan with the default goals and actions like any brain.
 
-- **Who they fight.** The sight sensor only lets a companion pick a creature of the Opposition alliance, so it leaves neutral creatures alone. The creature its master pointed at (`CFCompanionComponent.Target`) can be anything it may harm, and scores above any tactics score while it is in sight. When that creature is gone, `CFCompanionSystem` clears it.
+- **Who they fight.** `CFFactionSystem.CanHunt` lets companions pick only Opposition targets on their own. Both `CFGOAPSightSensorSystem` and `CFGOAPSteeringSystem.CanFeel` use it. Checking only `CanHarm` there lets a trained animal attack a neutral handler through the movement sensors. The creature its master pointed at (`CFCompanionComponent.Target`) can be anything it may harm, and scores above any tactics score while it is in sight. When that creature is gone, `CFCompanionSystem` clears it.
 - **Pointing is an order.** Pointing at a creature also tells the brain where it stands (`Lkp`), so it goes there without seeing it, and the leash does not call it back while that creature lives. Pointing at the master sets `Recalled`: it forgets the fight, ignores every enemy, and comes back, until it is within 2.5 tiles of the master.
 - **Home is the master.** `CFGOAPCompanionSensorSystem` sets `Home` to the master's position on every think, before the home sensor reads it, and the `HasMaster` fact.
 - **Following.** With nothing to fight, a companion plans `StayWithMaster` (priority 1.6, above `GoHome` and `Idle`, so it never wanders off). The `Follow` step keeps a place 1.5 tiles behind the master, by the way they last walked. It moves the place every tick and passes the master's speed on (`PointVelocity`), so it walks with them; when they stop it slows down, stands, and only sets off again once its place has moved a tile. Further companions of one master stand 40 degrees out to alternate sides. A wall behind the master puts it on its own side instead. Round a corner it uses `Travel`.

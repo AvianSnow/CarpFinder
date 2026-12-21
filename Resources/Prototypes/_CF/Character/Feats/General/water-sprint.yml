@@ -1,0 +1,12 @@
+# Player Core 2. Level 7 skill feat.
+- type: cfFeat
+  id: CFWaterSprint
+  name: cf-feat-water-sprint
+  description: cf-feat-water-sprint-desc
+  category: Skill
+  level: 7
+  requiresSkill: Athletics
+  requiresRank: Master
+  grants:
+    - !type:CFGrantSwim
+      waterSprint: true

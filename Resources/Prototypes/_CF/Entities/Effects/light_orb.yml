@@ -1,0 +1,17 @@
+# PF2e light sources, replacing CP14's crystal lamps. Art stays under _CP14.
+
+- type: entity
+  id: CFLightOrb
+  name: orb of light
+  description: A floating orb of magical light.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    enabled: true
+    radius: 8
+    energy: 1.5
+    color: "#fff4d6"
+  - type: CFTrait
+    traits:
+    - Magical
+  - type: CFLightOrb

@@ -28,11 +28,13 @@
   skills:
     - name: Stealth
       ability: Dexterity
+  supportBenefit:
+    aid: Terrain
   support: "It ignores difficult terrain until the end of the turn, then Strides."
   advanced: "Seedpod Spring"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionRootballChair
   name: rootball chair companion
   description: "A young rootball chair companion. It is built to be ridden."
@@ -56,6 +58,7 @@
     factions:
     - Passive
   - type: CFCombatant
+    size: Large
     level: 1
     armorClass: 15
     maxHp: 17

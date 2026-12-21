@@ -6,12 +6,12 @@ using Content.Client.UserInterface.Systems.Character.Windows;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Spells;
 using Robust.Shared.GameObjects;
 using Content.Client.Lobby;
 using Content.Client.Lobby.UI;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Humanoid.Markings;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -246,6 +246,111 @@ public sealed class CFSmallScreenSheetTest : GameTest
 ";
 
     [Test]
+    public async Task TheSpellTrackerUpdatesWhenOnlyTheEvolutionSlotChanges()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid user = default;
+        await Server.WaitPost(() =>
+        {
+            user = SEntMan.SpawnAttachedTo("CFSmallScreenTestHero", map.Local(0, 0));
+            var books = SEntMan.System<CFSpellbookSystem>();
+            books.AddEntry(user, "class:Sorcerer", CFSpellTradition.Divine, CFAbility.Charisma, prepared: false);
+            books.SetSlots(user, "class:Sorcerer", new List<int> { 4, 3 });
+            ProtoId<CFFeatPrototype> feat = "CFDivineEvolution";
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index(feat));
+        });
+        await Pair.RunTicksSync(10);
+
+        var hero = CEntMan.GetEntity(SEntMan.GetNetEntity(user));
+        Content.Client.CF.Hud.CFSpellPips tracker = null!;
+        void Check(string remaining)
+        {
+            tracker.SetBook(CEntMan.GetComponent<CFSpellbookComponent>(hero), null);
+            Assert.That(CFSmallScreenTest.Descendants<Label>(tracker).Any(label => label.Text == $"Evolution 2 ({remaining}/1)"));
+        }
+
+        await Client.WaitAssertion(() =>
+        {
+            tracker = new Content.Client.CF.Hud.CFSpellPips();
+            Check("1");
+        });
+        await Server.WaitPost(() =>
+        {
+            var book = SEntMan.GetComponent<CFSpellbookComponent>(user);
+            book.Entries[0].EvolutionSpent = true;
+            SEntMan.Dirty(user, book);
+        });
+        await Pair.RunTicksSync(8);
+        await Client.WaitAssertion(() => Check("0"));
+    }
+
+    [Test]
+    public async Task TheSpellsTabSwitchesBetweenClassAndArchetypeBooks()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid user = default;
+        await Server.WaitPost(() =>
+        {
+            user = SEntMan.SpawnAttachedTo("CFSmallScreenTestHero", map.Local(0, 0));
+            var books = SEntMan.System<CFSpellbookSystem>();
+            books.AddEntry(user, "class:Bard", CFSpellTradition.Occult, CFAbility.Charisma, prepared: false);
+            books.SetSlots(user, "class:Bard", new List<int> { 2 });
+            books.AddEntry(user, "archetype:Wizard", CFSpellTradition.Arcane, CFAbility.Intelligence, prepared: true);
+            books.SetSlots(user, "archetype:Wizard", new List<int> { 1 });
+            books.AddToRepertoire(user, "Fear", "archetype:Wizard");
+        });
+        await Pair.RunTicksSync(10);
+
+        var hero = CEntMan.GetEntity(SEntMan.GetNetEntity(user));
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        Content.Client.CF.Character.CFSpellsTab tab = null!;
+        await Client.WaitPost(() =>
+        {
+            tab = new Content.Client.CF.Character.CFSpellsTab();
+            ui.WindowRoot.AddChild(tab);
+            tab.Update(hero);
+        });
+
+        try
+        {
+            await Pair.RunTicksSync(3);
+            await Client.WaitAssertion(() =>
+            {
+                var menu = CFSmallScreenTest.Descendants<OptionButton>(tab).Single();
+                var prepare = CFSmallScreenTest.Descendants<Button>(tab).Single(button => button.Name == "PrepareButton");
+                Assert.That(menu.ItemCount, Is.EqualTo(2));
+                Assert.That(menu.SelectedId, Is.Zero);
+                Assert.That(prepare.Visible, Is.False);
+                tab.SelectEntry(1);
+            });
+            await Pair.RunTicksSync(3);
+            await Client.WaitAssertion(() =>
+            {
+                var menu = CFSmallScreenTest.Descendants<OptionButton>(tab).Single();
+                var prepare = CFSmallScreenTest.Descendants<Button>(tab).Single(button => button.Name == "PrepareButton");
+                Assert.That(menu.SelectedId, Is.EqualTo(1));
+                Assert.That(prepare.Visible);
+                Assert.That(CFSmallScreenTest.Descendants<Content.Client.CF.Character.CFSpellSlotTarget>(tab).Count(),
+                    Is.EqualTo(1));
+                tab.SelectEntry(99);
+                Assert.That(menu.SelectedId, Is.EqualTo(1));
+                tab.SelectEntry(0);
+            });
+            await Pair.RunTicksSync(3);
+            await Client.WaitAssertion(() =>
+            {
+                var prepare = CFSmallScreenTest.Descendants<Button>(tab).Single(button => button.Name == "PrepareButton");
+                Assert.That(prepare.Visible, Is.False);
+                Assert.That(CFSmallScreenTest.Descendants<Content.Client.CF.Character.CFSpellSlotTarget>(tab), Is.Empty);
+            });
+        }
+        finally
+        {
+            await Client.WaitPost(() => tab.Orphan());
+        }
+    }
+
+    [Test]
     public async Task TheSheetFitsASteamDeck()
     {
         await CheckFits(new Vector2(1280, 800));
@@ -318,6 +423,8 @@ public sealed class CFSmallScreenSheetTest : GameTest
             LayoutContainer.SetPosition(window, Vector2.Zero);
             window.SetShopVisible(true);
             window.SetDailyVisible(true);
+            Assert.That(CFSmallScreenTest.Descendants<EntityPrototypeView>(window.ShopTab), Is.Empty,
+                "The hidden shop should not spawn item previews when the sheet opens.");
         });
 
         try
@@ -344,6 +451,13 @@ public sealed class CFSmallScreenSheetTest : GameTest
                     {
                         var box = UIBox2.FromDimensions(window.GlobalPosition, window.Size);
                         CFSmallScreenTest.FindOutside(window, box, $"{name}, tab {index}", outside);
+
+                        if (window.Tabs.GetChild(index) == window.ShopTab)
+                        {
+                            Assert.That(window.ShopTab.ListingCount, Is.Positive);
+                            Assert.That(CFSmallScreenTest.Descendants<EntityPrototypeView>(window.ShopTab).Count(),
+                                Is.EqualTo(window.ShopTab.ListingCount), "Each listing has one preview when the shop opens.");
+                        }
 
                         if (window.Tabs.GetChild(index) == window.LevelUpTab)
                         {

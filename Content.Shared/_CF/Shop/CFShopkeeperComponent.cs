@@ -1,3 +1,4 @@
+using Content.Shared.DoAfter;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -15,6 +16,9 @@ public sealed partial class CFShopkeeperComponent : Component
     /// <summary>What they charge, in percent of an item's price.</summary>
     [DataField, AutoNetworkedField]
     public int Markup = 200;
+
+    /// <summary>Active conversations. The shopkeeper waits for the last speaker before walking away.</summary>
+    public readonly List<DoAfterId> Conversations = new();
 
     /// <summary>Said to someone who opens the shop.</summary>
     [DataField]
@@ -90,7 +94,8 @@ public enum CFShopkeeperUiKey : byte
 
 /// <summary>Buys the lines from a shopkeeper, at their markup.</summary>
 [Serializable, NetSerializable]
-public sealed class CFShopkeeperBuyMessage(List<CFShopPurchaseLine> lines) : BoundUserInterfaceMessage
+public sealed class CFShopkeeperBuyMessage(List<CFShopPurchaseLine> lines, int shownMarkup) : BoundUserInterfaceMessage
 {
+    public readonly int ShownMarkup = shownMarkup;
     public readonly List<CFShopPurchaseLine> Lines = lines;
 }

@@ -15,12 +15,16 @@ public abstract partial class CFSharedScentSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<CFSmellerComponent, ComponentInit>(OnSmellerInit);
+        SubscribeLocalEvent<CFSmellerComponent, MapInitEvent>(OnSmellerMapInit);
         SubscribeLocalEvent<CFSmellerComponent, ComponentShutdown>(OnSmellerShutdown);
         SubscribeLocalEvent<CFSmellerComponent, CFToggleSniffActionEvent>(OnToggleSniff);
     }
 
-    protected virtual void OnSmellerInit(Entity<CFSmellerComponent> ent, ref ComponentInit args)
+    /// <summary>
+    /// On map init, not component init: actions can only be added to an entity that has been map-initialized.
+    /// A smeller given later (a Rage, a grant) still gets this, as the engine raises it for a late component.
+    /// </summary>
+    private void OnSmellerMapInit(Entity<CFSmellerComponent> ent, ref MapInitEvent args)
     {
         Actions.AddAction(ent.Owner, ref ent.Comp.ToggleActionEntity, ent.Comp.ToggleAction);
     }

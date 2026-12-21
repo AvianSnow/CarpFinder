@@ -130,7 +130,7 @@
   parent: CFActivityInstant
   id: CFActTacticEndIt
   name: End It!
-  description: "Only when your side outnumbers the enemy and one of your squad dropped an enemy in the last 6 seconds. Every enemy within 10 feet of a squad member saves Will against your class DC: frightened 1 on a failure, frightened 2 on a critical failure. Costs 2 actions."
+  description: "Only when your side outnumbers the enemy and one of your squad dropped an enemy in the last 6 seconds. Every enemy within 10 feet of a squad member saves Will against your class DC. On a failed Will save the enemy flees for 6 seconds. A critical failure also makes it frightened 2. Costs 2 actions."
   components:
   - type: CFRadialSlot
     actions: 2
@@ -148,12 +148,25 @@
   - type: CFDegreeEffects
     failure:
     - !type:CFApplyConditionEffect
-      condition: Frightened
-      value: 1
+      condition: Fleeing
+      durationSeconds: 6
     criticalFailure:
+    - !type:CFApplyConditionEffect
+      condition: Fleeing
+      durationSeconds: 6
     - !type:CFApplyConditionEffect
       condition: Frightened
       value: 2
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActTacticNavalTraining
+  name: Naval Training
+  description: You and your squad can swim at least 20 feet for 6 seconds.
+  components:
+  - type: CFTacticAction
+    squadEffects:
+    - !type:CFNavalTrainingEffect
 
 - type: entity
   parent: CFActivityInstant

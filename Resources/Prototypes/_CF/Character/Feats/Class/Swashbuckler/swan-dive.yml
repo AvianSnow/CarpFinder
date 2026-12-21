@@ -10,4 +10,6 @@
     - "Bravado"
     - "Swashbuckler"
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantAction
+      action: CFActSwanDive

@@ -1,0 +1,40 @@
+- type: entity
+  parent: CFSpellTarget
+  id: CFConfusion
+  name: Confusion
+  description: Scramble a creature's thoughts within 30 feet. A successful Will save costs it one action. A failure confuses it for up to a minute.
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 4
+    actions: 2
+  - type: CFSpell
+    spell: Confusion
+    rank: 4
+  - type: CFTargeting
+    rangeFeet: 30
+  - type: CFCheck
+    defense: Will
+    basicSave: false
+  - type: CFDegreeEffects
+    success:
+    - !type:CFApplyConditionEffect
+      condition: Stunned
+      value: 1
+    failure:
+    - !type:CFConfuseEffect
+      repeatSave: true
+    criticalFailure:
+    - !type:CFConfuseEffect {}
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActDismissConfusion
+  name: Dismiss Confusion
+  description: End this casting of Confusion.
+  components:
+  - type: Action
+    temporary: true
+  - type: CFDismissConfusionAction
+  - type: CFTrait
+    traits: [Concentrate]

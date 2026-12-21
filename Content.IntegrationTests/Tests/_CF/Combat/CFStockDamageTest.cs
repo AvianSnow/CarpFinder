@@ -53,7 +53,7 @@ public sealed class CFStockDamageTest : GameTest
     private EntityUid Burning(string id, float stacks = 10f)
     {
         var mob = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
-        SEntMan.System<FlammableSystem>().AdjustFireStacks(mob, stacks, ignite: true);
+        SEntMan.System<ServerFlammableSystem>().AdjustFireStacks(mob, stacks, ignite: true);
         return mob;
     }
 

@@ -24,6 +24,7 @@
     - { value: 4, name: cf-mode-alchemy-antidote, actions: 1 }
     - { value: 5, name: cf-mode-alchemy-cheetahs-elixir, actions: 1 }
     - { value: 6, name: cf-mode-alchemy-darkvision-elixir, actions: 1 }
+    - { value: 7, name: cf-mode-alchemy-metabolizer, actions: 1, minimumLevel: 5 }
   - type: CFEffectAction
   - type: CFDegreeEffects
     effects:
@@ -35,6 +36,7 @@
       - CFAntidoteLesser
       - CFCheetahsElixirLesser
       - CFDarkvisionElixirLesser
+      - CFContagionMetabolizerLesser
 
 - type: entity
   parent: CFActivityInstant
@@ -66,6 +68,21 @@
       - CFVersatileVialFire
       - CFVersatileVialPoison
       - CFVersatileVialHealing
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActToxicologistCoat
+  name: Apply Injury Poison
+  description: Coat a weapon in one action. Draw a poison, spend a versatile vial for infused venom, or use a quick vial before the end of the turn.
+  components:
+  - type: CFToxicologistCoatAction
+  - type: CFTrait
+    traits: [ Alchemist, Manipulate ]
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-poison-draw, actions: 1 }
+    - { value: 2, name: cf-poison-infused, actions: 1 }
+    - { value: 3, name: cf-poison-quick, actions: 1 }
 
 # Quick Bomber: the vial is made and thrown in one action.
 - type: entity

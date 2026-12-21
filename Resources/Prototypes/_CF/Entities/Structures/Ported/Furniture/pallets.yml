@@ -70,6 +70,27 @@
     - state: sell
   - type: CFGuildPallet
     kind: Sell
+  # Tells the window when goods are put down or picked up, so it needs no timer. Selling still takes what lies there.
+  - type: ItemPlacer
+    maxEntities: 0
+    whitelist:
+      components:
+      - Item
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      placer:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        mask:
+        - TabletopMachineMask
+        layer:
+        - Impassable
+        - MidImpassable
+        - LowImpassable
+        hard: false
   - type: ActivatableUI
     key: enum.CFMerchantUiKey.Key
     requiresComplex: true

@@ -1,6 +1,10 @@
 using System.Numerics;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.ZLevels;
+using Content.Shared.CF.ZLevels.Core;
+using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.GameTicking;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
@@ -42,8 +46,10 @@ public enum CFObscured : byte
 /// </summary>
 public sealed partial class CFLightSystem : EntitySystem
 {
-    /// <summary>Lights farther than this are not looked for. Stock's largest radius is about this.</summary>
-    private const float MaxLightTiles = 10f;
+    /// <summary>Check up to the same five floors that the z-level view can show.</summary>
+    private const int MaxStoreys = 5;
+
+    private readonly MapId[] _path = new MapId[MaxStoreys + 1];
 
     /// <summary>The share of a light's radius that is bright. The rest is dim, as a torch's 20 feet and 20 more.</summary>
     private const float BrightShare = 0.5f;
@@ -79,8 +85,10 @@ public sealed partial class CFLightSystem : EntitySystem
     private static readonly TimeSpan CacheTime = TimeSpan.FromSeconds(0.5);
 
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private CFSharedZLevelsSystem _levels = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -92,7 +100,11 @@ public sealed partial class CFLightSystem : EntitySystem
 
     // A cache, not game state: it is rebuilt from the world whenever it is asked.
     private readonly Dictionary<(MapId, Vector2i), (CFLightLevel Level, TimeSpan At)> _cache = new();
-    private readonly HashSet<EntityUid> _found = new();
+    // PointLightComponent has a different concrete type on each side. Snapshot only lights, once per
+    // tick with an uncached query. Looking up every entity on eleven decks for each tile is expensive.
+    private Type? _lightType;
+    private TimeSpan? _sampleTime;
+    private readonly Dictionary<MapId, List<(Vector2 Source, float Radius, float Energy)>> _samples = new();
 
     /// <summary>Whether light counts at all. Off, everywhere is bright.</summary>
     public bool Enabled => _cfg.GetCVar(CFCVars.LightRules);
@@ -124,31 +136,76 @@ public sealed partial class CFLightSystem : EntitySystem
     /// <summary>Forgets what was worked out. For tests, and for anything that changes the light and asks at once.</summary>
     public void Forget()
     {
+        _sampleTime = null;
         _cache.Clear();
+    }
+
+    /// <summary>How bright a location looks to one creature. Shroud of Night leaves the room's light alone.</summary>
+    public CFLightLevel PerceivedLight(EntityUid target, EntityUid observer)
+    {
+        var level = LevelAt(target);
+        return level == CFLightLevel.Bright && Shrouded(observer) ? CFLightLevel.Dim : level;
+    }
+
+    private bool Shrouded(EntityUid observer)
+    {
+        return CompOrNull<CFConditionComponent>(observer)?.Values.GetValueOrDefault(CFConditionKind.Shrouded) > 0;
     }
 
     /// <summary>What the light where <paramref name="target"/> stands does to <paramref name="observer"/>'s view of it.</summary>
     public CFObscured Obscured(EntityUid target, EntityUid observer)
     {
         // Only eyes are fooled by the dark: a trap or an object rolls no flat check.
-        if (target == observer || !Enabled || !HasComp<MobStateComponent>(observer) || SeesInDarkness(observer))
+        if (target == observer || !HasComp<MobStateComponent>(observer) || PreciseSense(observer, target))
+            return CFObscured.None;
+        if (CompOrNull<CFSensesComponent>(observer)?.Sightless == true)
+            return CFObscured.Hidden;
+        var shroud = Shrouded(observer);
+        var seesInDark = SeesInDarkness(observer);
+        if (shroud && CompOrNull<CFSensesComponent>(observer)?.GreaterDarkvision != true && HasComp<MobStateComponent>(target))
+            return !seesInDark && LevelAt(target) == CFLightLevel.Darkness ? CFObscured.Hidden : CFObscured.Concealed;
+
+        if (!Enabled || seesInDark)
             return CFObscured.None;
 
-        switch (LevelAt(target))
+        switch (PerceivedLight(target, observer))
         {
             case CFLightLevel.Bright:
                 return CFObscured.None;
             case CFLightLevel.Dim:
-                return CompOrNull<CFSensesComponent>(observer)?.LowLightVision == true ? CFObscured.None : CFObscured.Concealed;
+                return SeesInDimLight(observer) ? CFObscured.None : CFObscured.Concealed;
             default:
                 return CFObscured.Hidden;
         }
     }
 
+    /// <summary>A precise nonvisual sense can locate a nearby creature despite darkness or a visual effect.</summary>
+    public bool PreciseSense(EntityUid observer, EntityUid target)
+    {
+        if (!TryComp(observer, out CFSensesComponent? senses) || !HasComp<MobStateComponent>(target))
+            return false;
+
+        var feet = Math.Max(senses.PreciseScentFeet, senses.MotionSenseFeet);
+        if (senses.FoeScentFeet > feet && EntityManager.System<Content.Shared.CF.Factions.CFFactionSystem>().CanHarm(observer, target))
+            feet = senses.FoeScentFeet;
+        if (senses.EcholocationFeet > feet && !EntityManager.System<CFConditionSystem>().Deafened(observer))
+            feet = senses.EcholocationFeet;
+
+        // InRange uses strict inequality. A creature exactly at the listed range is still sensed.
+        return feet > 0 && _transform.InRange((observer, null), (target, null), MathF.BitIncrement(feet / CFMelee.FeetPerTile));
+    }
+
+    public bool SeesInDimLight(EntityUid uid)
+    {
+        return CompOrNull<CFSensesComponent>(uid)?.LowLightVision == true
+            || CompOrNull<Content.Shared.CF.Spells.CFHumanoidFormComponent>(uid)?.LowLight == true;
+    }
+
     /// <summary>Darkvision, from birth, an elixir or spell, or a Rage.</summary>
     public bool SeesInDarkness(EntityUid uid)
     {
-        if (CompOrNull<CFSensesComponent>(uid)?.Darkvision == true)
+        if (CompOrNull<CFSensesComponent>(uid)?.Darkvision == true
+            || CompOrNull<Content.Shared.CF.Spells.CFHumanoidFormComponent>(uid)?.Darkvision == true)
             return true;
 
         if (CompOrNull<CFConditionComponent>(uid)?.TimedDarkvision == true)
@@ -157,32 +214,114 @@ public sealed partial class CFLightSystem : EntitySystem
         return CompOrNull<CFCombatOptionsComponent>(uid) is { Raging: true, RageDarkvision: true };
     }
 
+    private static readonly Color[] GlowColors =
+    [
+        Color.FromHex("#FFE9B0"),
+        Color.FromHex("#9FE8E0"),
+        Color.FromHex("#D0A8FF"),
+        Color.FromHex("#FF99AA"),
+    ];
+
+    /// <summary>Use the light on the character itself, leaving held lanterns and spell orbs alone.</summary>
+    public bool ChangeGlow(EntityUid mob, bool changeColor)
+    {
+        if (!_lights.TryGetLight(mob, out var light))
+            return false;
+
+        if (changeColor)
+        {
+            var next = (Array.IndexOf(GlowColors, light.Color) + 1) % GlowColors.Length;
+            _lights.SetColor(mob, GlowColors[next], light);
+        }
+        else
+            _lights.SetEnabled(mob, !light.Enabled, light);
+
+        Forget();
+        return true;
+    }
+
+    private const float StoreyTiles = CFFallRules.LevelFeet / CFMelee.FeetPerTile;
+
     private CFLightLevel Compute(MapCoordinates coords)
     {
         var level = Ambient(coords);
         if (level == CFLightLevel.Bright)
             return level;
 
-        _found.Clear();
-        _lookup.GetEntitiesInRange(coords.MapId, coords.Position, MaxLightTiles, _found, LookupFlags.Uncontained | LookupFlags.Contained);
-        foreach (var uid in _found)
+        SampleLights();
+
+        // Walk from the observer's floor to the source, without looking through a gap in the network.
+        _path[0] = coords.MapId;
+        level = PointLights(coords.Position, 0, 0, level);
+        if (level == CFLightLevel.Bright || !_maps.TryGetMap(coords.MapId, out var map)
+            || !TryComp(map, out CFZMapComponent? layer))
+            return level;
+
+        for (var direction = -1; direction <= 1; direction += 2)
         {
-            if (!_lights.TryGetLight(uid, out var light)
-                || !light.Enabled
-                || light.ContainerOccluded
-                || light.Energy <= 0f
-                || light.Radius <= 0f)
+            for (var i = 1; i <= MaxStoreys; i++)
             {
-                continue;
+                if (!_levels.TryMapOffset((map.Value, layer), i * direction, out _, out var other))
+                    break;
+
+                _path[i] = other.MapId;
+                level = PointLights(coords.Position, i, direction, level);
+                if (level == CFLightLevel.Bright)
+                    return level;
             }
+        }
 
-            var from = _transform.GetWorldPosition(uid);
-            var distance = (coords.Position - from).Length();
-            if (distance > light.Radius)
+        return level;
+    }
+
+    private void SampleLights()
+    {
+        if (_sampleTime == _timing.CurTime)
+            return;
+
+        _sampleTime = _timing.CurTime;
+        foreach (var (map, lights) in _samples)
+        {
+            if (lights.Count == 0)
+                _samples.Remove(map);
+            else
+                lights.Clear();
+        }
+
+        _lightType ??= _factory.GetRegistration("PointLight").Type;
+        var query = EntityManager.AllEntityQueryEnumerator(_lightType);
+        while (query.MoveNext(out var uid, out var component))
+        {
+            if (component is not SharedPointLightComponent light || !light.Enabled
+                || light.ContainerOccluded || light.Energy <= 0f || light.Radius <= 0f)
                 continue;
 
-            var reached = light.Energy >= BrightEnergy && distance <= light.Radius * BrightShare ? CFLightLevel.Bright : CFLightLevel.Dim;
-            if (reached <= level || Blocked(coords.MapId, from, coords.Position, distance))
+            var source = _transform.GetMapCoordinates(uid);
+            if (source.MapId == MapId.Nullspace)
+                continue;
+
+            if (!_samples.TryGetValue(source.MapId, out var list))
+                _samples[source.MapId] = list = new();
+
+            list.Add((source.Position, light.Radius, light.Energy));
+        }
+    }
+
+    private CFLightLevel PointLights(Vector2 target, int floors, int direction, CFLightLevel level)
+    {
+        var rise = floors * StoreyTiles;
+        if (!_samples.TryGetValue(_path[floors], out var samples))
+            return level;
+
+        foreach (var (source, radius, energy) in samples)
+        {
+            var distance = MathF.Sqrt(Vector2.DistanceSquared(target, source) + rise * rise);
+            if (distance > radius)
+                continue;
+
+            var reached = energy >= BrightEnergy && distance <= radius * BrightShare
+                ? CFLightLevel.Bright : CFLightLevel.Dim;
+            if (reached <= level || !LightPath(target, source, floors, direction))
                 continue;
 
             level = reached;
@@ -193,18 +332,46 @@ public sealed partial class CFLightSystem : EntitySystem
         return level;
     }
 
+    /// <summary>Both eyes and lamps are halfway up their storey. Check each segment on its own map.</summary>
+    private bool LightPath(Vector2 target, Vector2 source, int floors, int direction)
+    {
+        var previous = target;
+        for (var i = 1; i <= floors; i++)
+        {
+            var crossing = Vector2.Lerp(target, source, (i - 0.5f) / floors);
+            if (Blocked(_path[i - 1], previous, crossing, Vector2.Distance(previous, crossing)))
+                return false;
+
+            var above = new MapCoordinates(crossing, direction > 0 ? _path[i] : _path[i - 1]);
+            if (_maps.TryFindGridAt(above, out var gridUid, out var grid)
+                && !CFZLevelOpenings.IsOpeningTile((gridUid, grid), _maps.TileIndicesFor(gridUid, grid, above), _maps, _tiles))
+                return false;
+
+            var below = new MapCoordinates(crossing, direction > 0 ? _path[i - 1] : _path[i]);
+            if (RoofAt(below))
+                return false;
+
+            previous = crossing;
+        }
+
+        return !Blocked(_path[floors], previous, source, Vector2.Distance(previous, source));
+    }
+
+    private bool RoofAt(MapCoordinates coords)
+    {
+        return _maps.TryFindGridAt(coords, out var gridUid, out var grid)
+            && TryComp(gridUid, out RoofComponent? roof)
+            && _roof.IsRooved((gridUid, grid, roof), _maps.TileIndicesFor(gridUid, grid, coords));
+    }
+
     /// <summary>The sky's light: none under a roof, otherwise the sun by time of day or the map's fixed ambient light.</summary>
     private CFLightLevel Ambient(MapCoordinates coords)
     {
         if (!_maps.TryGetMap(coords.MapId, out var mapUid) || !TryComp(mapUid, out MapLightComponent? ambient))
             return CFLightLevel.Darkness;
 
-        if (_maps.TryFindGridAt(coords, out var gridUid, out var grid)
-            && TryComp(gridUid, out RoofComponent? roof)
-            && _roof.IsRooved((gridUid, grid, roof), _maps.TileIndicesFor(gridUid, grid, coords)))
-        {
+        if (RoofAt(coords))
             return CFLightLevel.Darkness;
-        }
 
         if (TryComp(mapUid, out LightCycleComponent? cycle) && cycle.Enabled)
         {

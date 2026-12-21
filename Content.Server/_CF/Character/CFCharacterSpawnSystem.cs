@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using System.Linq;
 using Content.Shared.CF.Languages;
 using Content.Server.CF.GOAP.Influence;
@@ -9,8 +10,8 @@ using Content.Shared.CF.Shop;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Party;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Scent;
+using Content.Shared.CF.Terrain;
 using Robust.Shared.GameObjects;
 using Content.Server.CF.Companions;
 using Content.Shared.GameTicking;
@@ -38,6 +39,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         "CFActRecall",
         "CFActHide",
         "CFActTakeCover",
+        "CFActBalance",
         "CFActSeek",
     };
 
@@ -55,6 +57,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private CFCharacterFeatureSystem _features = default!;
+    [Dependency] private CFSizeSystem _sizes = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
     [Dependency] private Content.Shared.CF.Spells.CFSpellbookSystem _spellbooks = default!;
     [Dependency] private Content.Shared.Mobs.Systems.MobStateSystem _mobState = default!;
@@ -74,6 +77,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         GrantPurse(args.Mob, args.Profile, args.JobId);
         _factions.AssignJob(args.Mob, args.JobId);
         EnsureComp<CFPlayerCharacterComponent>(args.Mob);
+        EnsureComp<CFHeroPointsComponent>(args.Mob);
 
         // Both come from the job's special, which runs before this event.
         if (TryComp(args.Mob, out CFJoinsPartyComponent? joins))
@@ -118,11 +122,20 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     private void SpawnCompanion(EntityUid mob, CFCharacterBuildData build, CFCharacterSheet? sheet, int level)
     {
         CFPetPrototype? pet = null;
+        var steed = CFPetMath.GrantsSteed(_prototypes, build, level);
+        var rider = _sizes.Size(mob);
         if (!string.IsNullOrEmpty(build.PetId)
             && _prototypes.TryIndex<CFPetPrototype>(build.PetId, out var saved)
+            && (!steed || CFPetMath.IsSteed(saved, rider, build))
             && CFPetMath.BuildGrants(_prototypes, build, saved.Kind, level))
         {
             pet = saved;
+        }
+        else if (steed)
+        {
+            if (_prototypes.TryIndex<CFPetPrototype>(CFPetMath.DefaultSteed, out var horse)
+                && CFPetMath.IsSteed(horse, rider, build))
+                pet = horse;
         }
         else if (CFPetMath.BuildGrants(_prototypes, build, CFPetKind.Companion, level))
         {
@@ -144,10 +157,8 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         var companion = SpawnAttachedTo(prototype, Transform(mob).Coordinates.Offset(new Vector2(1f, 0f)));
         _companions.Bind(mob, companion);
         if (TryComp(companion, out CFCompanionComponent? bound))
-        {
             bound.PetId = pet.ID;
-            bound.Barding = build.PetBarding;
-        }
+        _features.GrantPetSenses(companion, pet.Senses);
 
         if (!string.IsNullOrWhiteSpace(build.PetName))
             _meta.SetEntityName(companion, build.PetName.Trim());
@@ -157,20 +168,53 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         {
             var traits = EnsureComp<Content.Shared.CF.Traits.CFTraitComponent>(companion);
             traits.Traits.Add("Animal");
+            if (steed && TryComp(mob, out Content.Shared.CF.Traits.CFTraitComponent? champion))
+            {
+                if (champion.HasTrait("Holy"))
+                    traits.Traits.Add("Holy");
+                if (champion.HasTrait("Unholy"))
+                    traits.Traits.Add("Unholy");
+            }
             Dirty(companion, traits);
         }
 
-        var block = CFPetMath.Present(pet, build, sheet);
+        // The worn item applies the same AC and Speed adjustments as the builder preview.
+        var block = CFPetMath.Present(pet, build, sheet, includeBarding: false);
         var combat = EnsureComp<CFCombatantComponent>(companion);
         combat.Level = block.Level;
+        if (pet.Kind == CFPetKind.Companion)
+            _companions.ApplyAnimalStats(companion, combat, block, build);
+        else
+            _sizes.SetSize(companion, combat, pet.BodySize, scaleSprite: pet.BodySize == CFSize.Large);
         combat.ArmorClass = block.ArmorClass;
         combat.MaxHp = block.HitPoints;
         combat.CurrentHp = block.HitPoints;
+        if (pet.Kind == CFPetKind.Companion && pet.Speeds.Find(speed => speed.Name == "Speed") is { } land)
+        {
+            combat.SpeedFeet = land.Feet;
+            var scale = combat.SpeedFeet / BaselineSpeedFeet;
+            _speed.ChangeBaseSpeed(companion, 2.5f * scale, 4.5f * scale, 20f);
+        }
+
+        if (pet.Speeds.Find(speed => speed.Name == "swim") is { } swim)
+        {
+            var walker = EnsureComp<CFTerrainWalkerComponent>(companion);
+            walker.SwimFeet = swim.Feet;
+            Dirty(companion, walker);
+        }
         Dirty(companion, combat);
 
         // A construct innovation takes its Inventor's modifications.
         if (pet.Kind == CFPetKind.Construct)
             _inventor.ApplyConstructModifications(mob, companion);
+
+        if (pet.Kind == CFPetKind.Companion && build.PetBarding is "light" or "heavy")
+        {
+            var id = build.PetBarding == "heavy" ? "CFHeavyBarding" : "CFLightBarding";
+            var item = SpawnAttachedTo(id, Transform(companion).Coordinates);
+            if (!WearPetGear(companion, item))
+                _transform.SetCoordinates(item, Transform(mob).Coordinates);
+        }
 
         _companions.ComeAlong(companion);
 
@@ -189,7 +233,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
 
     /// <summary>
     /// Puts a piece of pet gear on the pet, in the first of its slots that takes it: the collar on the neck, the
-    /// saddlebags on the back. What it cannot wear stays at its master's feet.
+    /// saddlebags on the back, barding on the body. What it cannot wear stays at its master's feet.
     /// </summary>
     public bool WearPetGear(EntityUid pet, EntityUid item)
     {
@@ -278,6 +322,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
 
         var combatant = EnsureComp<CFCombatantComponent>(mob);
         combatant.Level = 1;
+        _sizes.SetSize(mob, combatant, CFBodySize.SizeOf(_prototypes, profile.Species, profile.CFBuild));
         combatant.ArmorFromEquipment = true;
         combatant.MaxHp = sheet.MaxHp;
         combatant.CurrentHp = sheet.MaxHp;
@@ -297,6 +342,15 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         var classId = sheet.Class?.ID;
         // The build comes from a client, so a feat it cannot have goes before anything reads it.
         var checkedBuild = profile.CFBuild.Clone();
+        // These slots are earned in play. A lobby profile cannot grant them in advance.
+        checkedBuild.LaterPicks.Clear();
+        checkedBuild.AbilityBoostsLevel10.Clear();
+        checkedBuild.PartialBoosts.Clear();
+        for (var level = 6; level <= CFExperienceComponent.MaxLevel; level++)
+        {
+            checkedBuild.BonusSkillIncreases.Remove(level);
+            checkedBuild.BonusSkillFeats.Remove(level);
+        }
         CFSkills.DropUnqualifiedFeats(_prototypes, checkedBuild, ancestryId);
         var chosenFeats = CFSkills.SelectedFeats(_prototypes, checkedBuild, ancestryId, classId, 1);
         var speedBonus = 0;

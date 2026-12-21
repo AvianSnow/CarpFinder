@@ -5,7 +5,7 @@ using Content.Shared.CF.Party;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Roles;
-using Robust.Shared.Player;
+using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -23,60 +23,79 @@ public sealed partial class CFPartyMenuServerSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    [EventSubscription]
-    private void OnRequest(CFPartyRequestStateEvent msg, EntitySessionEventArgs args)
+    [Dependency] private UserInterfaceSystem _ui = default!;
+
+    /// <summary>How often open menus are checked for changes nothing reported, such as a member levelling up.</summary>
+    private static readonly TimeSpan SweepEvery = TimeSpan.FromSeconds(1);
+
+    private TimeSpan _nextSweep;
+
+    /// <summary>Every player character carries the party menu as a window of its own.</summary>
+    [SubscribeLocalEvent]
+    private void OnCharacterStartup(Entity<CFPlayerCharacterComponent> ent, ref ComponentStartup args)
     {
-        Send(args.SenderSession, string.Empty);
+        _ui.SetUi(ent.Owner, CFPartyMenuUiKey.Key, new InterfaceData("CFPartyMenuBoundUserInterface"));
     }
 
-    [EventSubscription]
-    private void OnInvite(CFPartyInviteEvent msg, EntitySessionEventArgs args)
+    [SubscribeLocalEvent]
+    private void OnOpened(Entity<CFPlayerCharacterComponent> ent, ref BoundUIOpenedEvent args)
     {
-        if (args.SenderSession.AttachedEntity is not { } user)
+        if (!CFPartyMenuUiKey.Key.Equals(args.UiKey))
             return;
 
-        Invite(user, msg.Name, out var notice);
-        Send(args.SenderSession, notice);
+        // A window just opened has drawn nothing yet.
+        RemComp<CFPartyMenuViewerComponent>(ent);
+        Refresh(ent);
     }
 
-    [EventSubscription]
-    private void OnAnswer(CFPartyAnswerInviteEvent msg, EntitySessionEventArgs args)
+    [SubscribeLocalEvent]
+    private void OnInvite(Entity<CFPlayerCharacterComponent> ent, ref CFPartyInviteMessage msg)
     {
-        if (args.SenderSession.AttachedEntity is not { } user)
+        if (msg.Actor != ent.Owner)
             return;
 
-        Answer(user, GetEntity(msg.From), msg.Accept, out var notice);
-        Send(args.SenderSession, notice);
+        Invite(ent, msg.Name, out var notice);
+        Answered(ent, notice);
     }
 
-    [EventSubscription]
-    private void OnRemove(CFPartyRemoveEvent msg, EntitySessionEventArgs args)
+    [SubscribeLocalEvent]
+    private void OnAnswer(Entity<CFPlayerCharacterComponent> ent, ref CFPartyAnswerInviteMessage msg)
     {
-        if (args.SenderSession.AttachedEntity is not { } user)
+        if (msg.Actor != ent.Owner)
             return;
 
-        Remove(user, GetEntity(msg.Member), out var notice);
-        Send(args.SenderSession, notice);
+        Answer(ent, GetEntity(msg.From), msg.Accept, out var notice);
+        Answered(ent, notice);
     }
 
-    [EventSubscription]
-    private void OnNew(CFPartyNewEvent msg, EntitySessionEventArgs args)
+    [SubscribeLocalEvent]
+    private void OnRemove(Entity<CFPlayerCharacterComponent> ent, ref CFPartyRemoveMessage msg)
     {
-        if (args.SenderSession.AttachedEntity is not { } user)
+        if (msg.Actor != ent.Owner)
             return;
 
-        NewParty(user, msg.Name, out var notice);
-        Send(args.SenderSession, notice);
+        Remove(ent, GetEntity(msg.Member), out var notice);
+        Answered(ent, notice);
     }
 
-    [EventSubscription]
-    private void OnSetPvp(CFPartySetPvpEvent msg, EntitySessionEventArgs args)
+    [SubscribeLocalEvent]
+    private void OnNew(Entity<CFPlayerCharacterComponent> ent, ref CFPartyNewMessage msg)
     {
-        if (args.SenderSession.AttachedEntity is not { } user)
+        if (msg.Actor != ent.Owner)
             return;
 
-        SetPvp(user, msg.On, out var notice);
-        Send(args.SenderSession, notice);
+        NewParty(ent, msg.Name, out var notice);
+        Answered(ent, notice);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnSetPvp(Entity<CFPlayerCharacterComponent> ent, ref CFPartySetPvpMessage msg)
+    {
+        if (msg.Actor != ent.Owner)
+            return;
+
+        SetPvp(ent, msg.On, out var notice);
+        Answered(ent, notice);
     }
 
     public override void Update(float frameTime)
@@ -93,6 +112,12 @@ public sealed partial class CFPartyMenuServerSystem : EntitySystem
             _party.EndPvp(uid);
             _popup.PopupEntity(Loc.GetString("cf-party-popup-pvp-off"), uid, uid, PopupType.Medium);
         }
+
+        if (now < _nextSweep)
+            return;
+
+        _nextSweep = now + SweepEvery;
+        RefreshOpen();
     }
 
     /// <summary>
@@ -161,11 +186,45 @@ public sealed partial class CFPartyMenuServerSystem : EntitySystem
             : Loc.GetString("cf-party-notice-pvp-leader", ("name", LeaderName(party)));
     }
 
-    private void Send(ICommonSession session, string notice)
+    /// <summary>
+    /// After a request from the menu: tell the one who asked how it went, and redraw every open menu it changed,
+    /// which may be anyone in the asker's party or in an inviter's or invitee's.
+    /// </summary>
+    private void Answered(EntityUid user, string notice)
     {
-        var state = BuildState(session.AttachedEntity);
-        state.Notice = notice;
-        RaiseNetworkEvent(state, session);
+        if (notice.Length > 0)
+            _ui.ServerSendUiMessage(user, CFPartyMenuUiKey.Key, new CFPartyNoticeMessage(notice), user);
+
+        RefreshOpen();
+    }
+
+    /// <summary>Every open party menu whose state changed is sent it. An unchanged one is sent nothing.</summary>
+    private void RefreshOpen()
+    {
+        var open = EntityQueryEnumerator<CFPlayerCharacterComponent, UserInterfaceComponent>();
+        while (open.MoveNext(out var uid, out _, out var ui))
+        {
+            if (_ui.IsUiOpen((uid, ui), CFPartyMenuUiKey.Key))
+                Refresh(uid);
+        }
+    }
+
+    /// <summary>
+    /// Sends this character's menu its state, if the window is open and anything in it changed since the last one.
+    /// </summary>
+    public void Refresh(EntityUid viewer)
+    {
+        if (!_ui.IsUiOpen(viewer, CFPartyMenuUiKey.Key))
+            return;
+
+        var state = BuildState(viewer);
+        var signature = state.Signature();
+        var sent = EnsureComp<CFPartyMenuViewerComponent>(viewer);
+        if (sent.Signature == signature)
+            return;
+
+        sent.Signature = signature;
+        _ui.SetUiState(viewer, CFPartyMenuUiKey.Key, state);
     }
 
     /// <summary>Only a player's character uses the menu: not a ghost, and not a monster a ghost took.</summary>
@@ -442,9 +501,9 @@ public sealed partial class CFPartyMenuServerSystem : EntitySystem
     }
 
     /// <summary>What the menu shows this body. Without a party, the player alone.</summary>
-    public CFPartyStateEvent BuildState(EntityUid? user)
+    public CFPartyMenuState BuildState(EntityUid? user)
     {
-        var state = new CFPartyStateEvent { CanUse = CanUse(user) };
+        var state = new CFPartyMenuState { CanUse = CanUse(user) };
         if (user is not { } uid || !state.CanUse)
             return state;
 

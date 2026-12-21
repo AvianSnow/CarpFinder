@@ -1,0 +1,17 @@
+- type: cfSpell
+  id: Frostbite
+  name: Frostbite
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Cantrip, Cold, Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 60 feet
+  targets: 1 creature
+  defense: Fortitude
+  summary: The target takes 1d4 cold damage plus your spellcasting modifier, and is also slowed on a critical failure.
+  criticalSuccess: The creature is unaffected.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage and slowed 1 for 1 round.
+  heightened: Damage increases by 1d4 at 3rd rank and every 2 ranks after.

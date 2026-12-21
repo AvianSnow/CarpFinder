@@ -1,3 +1,4 @@
+using Content.Server.CF.GOAP.Influence;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.CF.Actions;
@@ -6,7 +7,6 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Effects.Types;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.GOAP;
 using Content.Shared.CF.Spells;
@@ -44,6 +44,7 @@ public sealed partial class CFGOAPTacticsSystem
     /// </summary>
     private static readonly CFGOAPCurve NeedCurve = new() { Kind = CFGOAPCurveKind.Logistic, Exponent = 1.5f };
 
+    [Dependency] private CFGOAPInfluenceMapSystem _influence = default!;
     [Dependency] private SharedActionsSystem _actionSystem = default!;
     [Dependency] private CFActionPoolSystem _pool = default!;
     [Dependency] private CFBonusSystem _bonuses = default!;
@@ -145,7 +146,10 @@ public sealed partial class CFGOAPTacticsSystem
                     var touched = other == ent.Owner
                         ? area.IncludeSelf
                         : (_transform.GetWorldPosition(other) - _transform.GetWorldPosition(ent)).Length() <= tiles + 0.5f
-                          && PassesArea(ent, other, area.Filter);
+                          && PassesArea(ent, other, area.Filter)
+                          && (HasComp<CFAreaFillComponent>(action) || HasComp<CFBreathGasComponent>(action)
+                              || !_effects.NeedsLineOfEffect(action)
+                              || _effects.CanReachCreature(ent, _transform.GetMapCoordinates(ent), other));
                     if (touched)
                         total += Worth(ent, action, mode, other, tactics, fighting);
                 }
@@ -198,7 +202,7 @@ public sealed partial class CFGOAPTacticsSystem
         _castCandidates.Add(uid);
         foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(uid), CastSearchTiles))
         {
-            if (other.Owner != uid && !_mobState.IsDead(other))
+            if (other.Owner != uid && !_mobState.IsDead(other) && _influence.CanLocate(uid, other))
                 _castCandidates.Add(other);
         }
     }

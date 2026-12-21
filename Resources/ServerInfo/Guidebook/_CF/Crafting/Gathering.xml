@@ -5,8 +5,11 @@ A hatchet or battle axe fells trees, and a pick breaks rock, cave walls and ore 
 
 Click a log with a hatchet or battle axe, out of combat mode, to split it into three planks.
 
+## Breaking floors
+Out of combat mode, click a wooden floor with a hatchet or battle axe to chop it up: 3 swings leave bare planks. Click the planks to go on: 2 more swings open a hole into the room below, or where there is no room below the planks just come off. A pick breaks roof tiles to planks. Stairs and ladders cannot be broken, and a hole is not opened while a wall or furniture is fixed to the tile, or over a wall on the floor below. Mind the hole afterwards: see [textlink="Falling" link="CFMovement"].
+
 ## Plants
-Wild herbs for [textlink="alchemy" link="CFAlchemy"] are picked by hand. To farm, dig a seedbed into dirt with a fork, or build one, and plant seeds in it. Rain waters crops left in the open. Ash from a fire feeds poor soil.
+Wild herbs for [textlink="alchemy" link="CFAlchemy"] are picked by hand. To farm, dig a seedbed into dirt with a fork, or build one from two planks and a dirt block, and plant seeds in it. Rain waters crops left in the open. Ash from a fire feeds poor soil.
 
 ## Monster parts
 Use a survival knife on a dead monster. You must be trained in Survival. You roll Survival against a DC for the monster's level, and the result sets what its parts are worth. Some monsters also give leather, bone or meat.

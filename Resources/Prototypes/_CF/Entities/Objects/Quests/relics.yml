@@ -1,0 +1,51 @@
+# Relics a fetch quest asks for, put in its adventure.
+- type: entity
+  parent: BaseItem
+  id: CFQuestRelicBase
+  abstract: true
+  components:
+  - type: Item
+    size: Small
+  - type: CFQuestOnly
+
+- type: entity
+  parent: CFQuestRelicBase
+  id: CFQuestRelicSignet
+  name: signet of House Varn
+  description: A heavy gold ring set with a ruby, the seal of a house that died out a long time ago.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Economy/jewelry.rsi
+    state: ruby1
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: CFQuestRelicBase
+  id: CFQuestRelicAmulet
+  name: the abbot's amulet
+  description: A plain amulet the abbot of the frozen monastery never took off, not even in death.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Misc/Amulet/amulet.rsi
+    state: icon
+
+- type: entity
+  parent: CFQuestRelicBase
+  id: CFQuestRelicSurvey
+  name: lost survey scrolls
+  description: A cartographer's maps of the badlands, rolled tight and stained with hobgoblin grease.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Bureaucracy/paper.rsi
+    state: scrolls
+
+- type: entity
+  parent: CFQuestRelicBase
+  id: CFQuestRelicBell
+  name: chapel's silver bell
+  description: The little silver bell from the hamlet's chapel. The priest wants it back before the bishop notices.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Misc/bell.rsi
+    state: icon

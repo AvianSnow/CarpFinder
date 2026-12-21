@@ -1,4 +1,8 @@
+using System;
 using System.Collections.Generic;
+using Content.Shared.Actions;
+using Content.Shared.CF.ZLevels.Flight;
+using Robust.Shared.Timing;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.Body;
@@ -261,6 +265,30 @@ public sealed class CFMothfolkTest : GameTest
     }
 
     [Test]
+    public async Task TrueFlightExpiresWithoutChangingFlutterGlide()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var moth = Moth();
+            Give(moth, "feat", "CFTrueFlight");
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(moth);
+            var flight = SEntMan.System<CFCreatureFlightSystem>();
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(moth).Single(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == "CFActTrueFlight");
+            Assert.That(action.Comp.UseDelay, Is.EqualTo(TimeSpan.FromMinutes(10)));
+            Assert.That(flight.CanFly(moth), Is.False);
+            actions.PerformAction(moth, action, new CFActivityInstantEvent());
+            var now = Server.ResolveDependency<IGameTiming>().CurTime;
+            Assert.That(combat.TrueFlightUntil - now, Is.EqualTo(TimeSpan.FromMinutes(1)));
+            Assert.That(flight.CanFly(moth));
+            combat.TrueFlightUntil = now;
+            Assert.That(flight.CanFly(moth), Is.False);
+            Assert.That(SEntMan.System<CFZLevelDamageSystem>().FallsSafely(moth));
+        });
+    }
+
+    [Test]
     public async Task TheAncestryHasItsHeritagesAndFeats()
     {
         await Server.WaitAssertion(() =>
@@ -272,7 +300,7 @@ public sealed class CFMothfolkTest : GameTest
             {
                 Assert.That(ancestry.Species.Id, Is.EqualTo("CF-Mothfolk"));
                 Assert.That(heritages, Has.Count.EqualTo(5));
-                Assert.That(feats, Has.Count.EqualTo(7));
+                Assert.That(feats, Has.Count.EqualTo(8));
             });
         });
     }

@@ -1,5 +1,7 @@
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Checks;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.DamageTypes;
 using Robust.Shared.Prototypes;
 
@@ -86,8 +88,19 @@ public sealed partial class CFDamageEffect : CFEffect
             return;
 
         var system = entities.System<CFEffectSystem>();
-        var damageType = args.DamageTypeOverride ?? (InnovationCore ? entities.System<Content.Shared.CF.Actions.CFInventorSystem>().CoreType(args.User) : DamageType);
-        var multiplier = ScaleByDegree ? CFEffectSystem.DamageMultiplier(args) : 1f;
+        var damageType = args.DamageTypeOverride ?? (InnovationCore ? entities.System<Content.Shared.CF.Classes.CFInventorSystem>().CoreType(args.User) : DamageType);
+        // A submerged flaming weapon still deals the physical Strike, but its flames go out.
+        if (damageType == "Fire" && entities.HasComponent<CFWeaponComponent>(args.Source))
+        {
+            var water = entities.System<CFWaterSystem>();
+            if (water.Submerged(args.User) || water.Submerged(target))
+                return;
+        }
+
+        if (args.Traits.Contains("Nonlethal") && entities.System<CFConditionSystem>().ImmuneToNonlethal(target))
+            return;
+
+        var multiplier = ScaleByDegree ? system.DamageMultiplier(args) : 1f;
         if (multiplier <= 0f)
         {
             system.ShowMiss(target, damageType);
@@ -113,7 +126,16 @@ public sealed partial class CFDamageEffect : CFEffect
         {
             var rolled = system.Roll(dice, system.SpellDie(args, amp is { AmpDie: > 0 } ? amp.AmpDie : Die), flat + system.DamageBonus(args.User) + system.PotencyBonus(args) + system.UnleashBonus(args));
             var amount = multiplier < 1f ? (int) (rolled * multiplier) : rolled * (int) multiplier;
-            system.DealDamage(args.User, target, amount, damageType, critical);
+            if (!args.BreathLost && args.Degree == CFDegree.CriticalFailure
+                && args.Defense is CFDefenseType.Fortitude or CFDefenseType.Reflex or CFDefenseType.Will)
+            {
+                entities.System<CFWaterSystem>().SpendBreath(target);
+                args.BreathLost = true;
+            }
+
+            system.DealDamage(args.User, target, amount, damageType, critical,
+                attackRoll: args.Defense == CFDefenseType.ArmorClass,
+                magical: args.Traits.Contains("Magical") || entities.HasComponent<CFSpellComponent>(args.Source));
             entities.System<Content.Shared.CF.Spells.CFSpellshapeSystem>().NoteDamage(args.User, args.Source, amount);
         }
 

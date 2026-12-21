@@ -37,6 +37,8 @@
   description: "A young keulia companion."
   suffix: Companion
   components:
+  - type: CFBurrower
+  - type: SpriteMovement
   - type: NpcFactionMember
     factions:
     - Passive

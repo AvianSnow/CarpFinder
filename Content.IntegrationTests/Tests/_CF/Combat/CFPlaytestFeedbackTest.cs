@@ -6,6 +6,8 @@ using Content.IntegrationTests.Tests.CF;
 using Content.Shared.ActionBlocker;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Character;
+using Robust.Shared.Physics.Systems;
 using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Medicine;
@@ -178,6 +180,53 @@ public sealed class CFPlaytestFeedbackTest : GameTest
         await Server.WaitPost(() => ready = Blocker.CanAttack(boss, target));
 
         Assert.That(ready, Is.True);
+    }
+
+    [Test]
+    public async Task TinyMeleeNeedsContactAndChangesTheFlankSensor()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 3, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn("CFFeedbackHero", 0);
+            var foe = Spawn("CFFeedbackFoe", 1);
+            var sizes = SEntMan.System<CFSizeSystem>();
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            var fixtures = SEntMan.System<FixtureSystem>();
+            float Sensor() => fixtures.GetFixtureOrNull(hero, CFFlankSensorComponent.FixtureId)!.Shape.Radius;
+
+            var original = Sensor();
+            sizes.SetSize(hero, combat, CFSize.Tiny);
+            Assert.That(Sensor(), Is.LessThan(original));
+            Assert.That(sizes.InReach(hero, foe), Is.False);
+            Assert.That(sizes.InReach(hero, foe, 10));
+            Assert.That(Aim.TryPick(hero, null, AimFrom(hero, 5f), Reach, out _), Is.False);
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(foe, _map.Local(0, 0).Offset(new Vector2(0.58f, 0f)));
+            Assert.That(sizes.InReach(hero, foe));
+            Assert.That(Aim.TryPick(hero, null, AimFrom(hero, 5f), Reach, out var picked));
+            Assert.That(picked, Is.EqualTo(foe));
+            sizes.SetSize(hero, combat, CFSize.Medium);
+            Assert.That(Sensor(), Is.EqualTo(original).Within(0.001f));
+        });
+    }
+
+    [Test]
+    public async Task LargerBodiesExtendReachAtEitherEndButNeverAcrossMaps()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 3, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn("CFFeedbackHero", 0);
+            var foe = SEntMan.SpawnAttachedTo("CFFeedbackFoe", _map.Local(0, 0).Offset(new Vector2(1.55f, 0f)));
+            var sizes = SEntMan.System<CFSizeSystem>();
+            Assert.That(sizes.InReach(hero, foe), Is.False);
+            sizes.SetSize(foe, SEntMan.GetComponent<CFCombatantComponent>(foe), CFSize.Large);
+            Assert.That(sizes.InReach(hero, foe));
+            Assert.That(sizes.InReach(foe, hero));
+            Assert.That(sizes.InReach(foe, hero, 0), Is.False);
+            var gone = SEntMan.Spawn("CFFeedbackFoe", MapCoordinates.Nullspace);
+            Assert.That(sizes.InReach(foe, gone), Is.False);
+        });
     }
 
     [Test]

@@ -30,11 +30,13 @@
   skills:
     - name: Acrobatics
       ability: Dexterity
+  supportBenefit:
+    aid: Climb
   support: "You Climb as if you had rolled a success."
   advanced: "Knock Aside"
 
 - type: entity
-  parent: [ MobGoat, CFCompanionBase ]
+  parent: [ MobGoat, CFMountBase ]
   id: CFCompanionGoat
   name: goat companion
   description: "A young goat companion. It is built to be ridden."

@@ -1,3 +1,4 @@
+using Content.Server.CF.Airship;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -243,6 +244,24 @@ public sealed class CFVillageStoreyTest : GameTest
     private static readonly int[] RingSeeds = { 1, 2, 3, 4, 5, 6, 7, 8 };
 
     private static readonly HashSet<string> RoofTiles = new() { "CFRoofRed", "CFRoofGreen", "CFRoofBlue" };
+
+    /// <summary>The real village rolls up to four storeys: a fourth weight of 0.1 on every building that rises.</summary>
+    [Test]
+    public async Task TheRealVillageHasAFourthStoreyWeight()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var site = SProtoMan.Index(Houses);
+            var gen = (CFHousesGenerator) site.Generator;
+            var rising = gen.Buildings.Where(b => b.Storeys.Count > 0).ToList();
+            Assert.That(rising, Is.Not.Empty, "Some building of the village rises.");
+            foreach (var building in rising)
+            {
+                Assert.That(building.Storeys, Has.Count.EqualTo(4), $"{building.Name} rolls up to four storeys.");
+                Assert.That(building.Storeys[3], Is.EqualTo(0.1f).Within(0.0001f), $"{building.Name}'s fourth weight.");
+            }
+        });
+    }
 
     [Test]
     public async Task AVillageLinksItsUpperLevels()

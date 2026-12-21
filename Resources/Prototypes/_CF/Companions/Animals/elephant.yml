@@ -30,11 +30,15 @@
   skills:
     - name: Intimidation
       ability: Charisma
+  supportBenefit:
+    condition: RingingEars
+    seconds: 12
+    once: true
   support: "The first creature in its reach that you damage is deafened to purely auditory Perception checks, taking a -4 status penalty."
   advanced: "Grabbing Trunk"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionElephant
   name: elephant companion
   description: "A young elephant companion. It is built to be ridden."
@@ -58,6 +62,7 @@
     factions:
     - Passive
   - type: CFCombatant
+    size: Large
     level: 1
     armorClass: 14
     maxHp: 16

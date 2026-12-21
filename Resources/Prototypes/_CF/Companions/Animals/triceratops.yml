@@ -30,11 +30,14 @@
   skills:
     - name: Intimidation
       ability: Charisma
+  supportBenefit:
+    prone: true
+    bleedDie: 8
   support: "Until your next turn, a damaging Strike against a prone creature in its reach also deals 1d8 persistent bleed, or 2d8 once it is nimble or savage."
   advanced: "Lumbering Knockdown"
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFCompanionTriceratops
   name: triceratops companion
   description: "A young triceratops companion. It is built to be ridden."
@@ -58,6 +61,7 @@
     factions:
     - Passive
   - type: CFCombatant
+    size: Large
     level: 1
     armorClass: 14
     maxHp: 16

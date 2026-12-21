@@ -30,6 +30,7 @@
     prototypes: [ CFGoblinAmbushLeaderGear ]
   - type: CombatMode
   - type: CFCombatant
+    size: Small
     level: 2
     armorClass: 19
     speedFeet: 25
@@ -101,6 +102,7 @@
     - ArmSelf
     - HuntTarget
     - Investigate
+    - StowSpare
     - GoHome
     - Idle
     - RunAway
@@ -118,6 +120,9 @@
     - PickUpWeapon
     - PickUpHealing
     - DrinkHealing
+    - RetrieveWeapon
+    - RetrieveHealing
+    - StowSpare
     - FollowScent
     - GoToLkp
     - CheckNode

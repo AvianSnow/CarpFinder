@@ -1,0 +1,18 @@
+# One of the spells added for the premade heroes on 10 December 2026.
+- type: cfSpell
+  id: CausticBlast
+  name: Caustic Blast
+  rank: 0
+  traditions: [Arcane, Primal]
+  traits: [Acid, Cantrip, Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  area: 5-foot burst
+  defense: Basic Reflex
+  summary: A glob of acid bursts, dealing 1d8 acid damage to each creature in the area.
+  criticalSuccess: No damage.
+  success: Half damage.
+  failure: Full damage.
+  criticalFailure: Double damage, and 1 persistent acid damage.
+  heightened: The damage increases by 1d8 and the persistent damage by 1 at 3rd rank and every 2 ranks after.

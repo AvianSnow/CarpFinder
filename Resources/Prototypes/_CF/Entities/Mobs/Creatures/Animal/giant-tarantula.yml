@@ -50,6 +50,7 @@
       actions:
         - CFActHairBarrage
     - type: CFCombatant
+      size: Large
       level: 6
       armorClass: 21
       speedFeet: 30

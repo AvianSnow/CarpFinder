@@ -109,8 +109,8 @@
   - type: CFEffectAction
   - type: CFDegreeEffects
     effects:
-    - !type:CFHealEffect
-      perLevel: 3
+    - !type:CFChaliceEffect
+      drain: true
 
 - type: entity
   abstract: true
@@ -132,7 +132,7 @@
   parent: CFActFlingMagicBase
   id: CFActFlingMagicFire
   name: Fling Magic
-  description: A creature within 60 feet takes 3d4 fire damage, basic Reflex against your class DC, and 1d4 more at levels 3 and 5. Costs 2 actions.
+  description: A creature within 60 feet takes 3d4 fire damage, basic Reflex against your class DC, and 1d4 more every two levels after 1st. Costs 2 actions.
   components:
   - type: CFDegreeEffects
     effects:
@@ -146,7 +146,7 @@
   parent: CFActFlingMagicBase
   id: CFActFlingMagicCold
   name: Fling Magic
-  description: A creature within 60 feet takes 3d4 cold damage, basic Reflex against your class DC, and 1d4 more at levels 3 and 5. Costs 2 actions.
+  description: A creature within 60 feet takes 3d4 cold damage, basic Reflex against your class DC, and 1d4 more every two levels after 1st. Costs 2 actions.
   components:
   - type: CFDegreeEffects
     effects:
@@ -160,7 +160,7 @@
   parent: CFActFlingMagicBase
   id: CFActFlingMagicElectricity
   name: Fling Magic
-  description: A creature within 60 feet takes 3d4 electricity damage, basic Reflex against your class DC, and 1d4 more at levels 3 and 5. Costs 2 actions.
+  description: A creature within 60 feet takes 3d4 electricity damage, basic Reflex against your class DC, and 1d4 more every two levels after 1st. Costs 2 actions.
   components:
   - type: CFDegreeEffects
     effects:
@@ -321,6 +321,8 @@
   name: Dismiss Form
   description: Return to your own shape.
   components:
+  - type: Action
+    temporary: true
   - type: CFDismissFormAction
 
 - type: entity
@@ -530,7 +532,7 @@
   parent: CFActivityTarget
   id: CFActBonMot
   name: Bon Mot
-  description: A cutting remark at an enemy within 30 feet, Diplomacy against its Will DC. On a success it takes -2 status to Perception and Will saves for a minute, -3 on a critical success, and a Swashbuckler gains panache.
+  description: A quip against Will within 30 feet. Success lowers Perception and Will by 2, or 3 on a critical success, for a minute or until a retort. Critical failure turns the penalty on you.
   components:
   - type: TargetAction
     range: 6.25
@@ -546,36 +548,14 @@
     skill: Diplomacy
     basicSave: false
   - type: CFDegreeEffects
-    success:
-    - !type:CFBonusEffect
-      stat: Perception
-      type: Status
-      value: -2
-      durationSeconds: 60
-    - !type:CFBonusEffect
-      stat: Will
-      type: Status
-      value: -2
-      durationSeconds: 60
-    - !type:CFGainPanacheEffect {}
-    criticalSuccess:
-    - !type:CFBonusEffect
-      stat: Perception
-      type: Status
-      value: -3
-      durationSeconds: 60
-    - !type:CFBonusEffect
-      stat: Will
-      type: Status
-      value: -3
-      durationSeconds: 60
-    - !type:CFGainPanacheEffect {}
+    effects:
+    - !type:CFBonMotEffect {}
 
 - type: entity
   parent: CFActivityTarget
   id: CFActDirtyTrick
   name: Dirty Trick
-  description: A trick on an enemy in reach, Thievery against its Reflex DC. On a success it is clumsy 1 for 6 seconds, a minute on a critical success, and a Swashbuckler gains panache.
+  description: A Thievery attack against Reflex. The foe is clumsy 1 for a round, or until they fix the problem on a critical success. Critical failure leaves you prone.
   components:
   - type: CFEffectAction
   - type: CFTrait
@@ -587,44 +567,23 @@
     skill: Thievery
     basicSave: false
   - type: CFDegreeEffects
-    success:
-    - !type:CFApplyConditionEffect
-      condition: Clumsy
-      value: 1
-      durationSeconds: 6
-    - !type:CFGainPanacheEffect {}
-    criticalSuccess:
-    - !type:CFApplyConditionEffect
-      condition: Clumsy
-      value: 1
-      durationSeconds: 60
-    - !type:CFGainPanacheEffect {}
+    effects:
+    - !type:CFDirtyTrickEffect {}
 
 - type: entity
   parent: CFActivityTarget
   id: CFActFascinatingPerformance
   name: Fascinating Performance
-  description: Perform for an enemy within 30 feet, Performance against its Will DC. On a critical success it is fascinated for 6 seconds. On any success a Swashbuckler gains panache.
+  description: Perform for a foe within 30 feet. Success against Will fascinates for 6 seconds. Foes in combat require a critical success. Experts can right-click themselves to include nearby foes. Each observer is immune to your performance for an hour afterward.
   components:
   - type: TargetAction
     range: 6.25
-  - type: CFEffectAction
+  - type: CFFascinatingPerformance
   - type: CFTrait
     traits:
     - Concentrate
     - Visual
-  - type: CFCheck
-    defense: Will
-    skill: Performance
-    basicSave: false
-  - type: CFDegreeEffects
-    success:
-    - !type:CFGainPanacheEffect {}
-    criticalSuccess:
-    - !type:CFApplyConditionEffect
-      condition: Fascinated
-      durationSeconds: 6
-    - !type:CFGainPanacheEffect {}
+    - Mental
 
 # Investigator.
 - type: entity
@@ -708,20 +667,13 @@
   parent: CFActivityTarget
   id: CFActWhispersOfWeakness
   name: Whispers of Weakness
-  description: Cursebound. Recall Knowledge about a creature within 60 feet at no cost, and get +2 status to attack rolls for 6 seconds.
+  description: Cursebound. Learn a foe's weaknesses and lowest save within 60 feet. Gain +2 status on your next attack roll or attack skill check against it within 6 seconds. Once per foe each day.
   components:
   - type: TargetAction
-    range: 12.25
+    range: 12
   - type: CFEffectAction
     cursebound: true
-  - type: CFDegreeEffects
-    effects:
-    - !type:CFRecallEffect
-    - !type:CFBonusEffect
-      stat: AttackRoll
-      value: 2
-      durationSeconds: 6
-      onUser: true
+    whispersOfWeakness: true
 
 - type: entity
   parent: CFActivityTarget
@@ -783,16 +735,13 @@
   - type: CFEffectAction
   - type: CFDegreeEffects
     effects:
-    - !type:CFTemporaryHpEffect
-      perLevel: 1
-      atLeast: 3
-      durationSeconds: 6
+    - !type:CFChaliceEffect
 
 - type: entity
   parent: CFActFlingMagicBase
   id: CFActFlingMagicBoostedFire
   name: Fling Magic (boosted)
-  description: "The wand's stored energy: a creature within 60 feet takes 3d6 fire damage, basic Reflex against your class DC, and 1d6 more at levels 3 and 5. Costs 2 actions. Once every 12 seconds."
+  description: "The wand's stored energy: a creature within 60 feet takes 3d6 fire damage, basic Reflex against your class DC, and 1d6 more every two levels after 1st. Costs 2 actions. Once every 12 seconds."
   components:
   - type: Action
     useDelay: 12
@@ -808,7 +757,7 @@
   parent: CFActFlingMagicBase
   id: CFActFlingMagicBoostedCold
   name: Fling Magic (boosted)
-  description: "The wand's stored energy: a creature within 60 feet takes 3d6 cold damage, basic Reflex against your class DC, and 1d6 more at levels 3 and 5. Costs 2 actions. Once every 12 seconds."
+  description: "The wand's stored energy: a creature within 60 feet takes 3d6 cold damage, basic Reflex against your class DC, and 1d6 more every two levels after 1st. Costs 2 actions. Once every 12 seconds."
   components:
   - type: Action
     useDelay: 12
@@ -824,7 +773,7 @@
   parent: CFActFlingMagicBase
   id: CFActFlingMagicBoostedElectricity
   name: Fling Magic (boosted)
-  description: "The wand's stored energy: a creature within 60 feet takes 3d6 electricity damage, basic Reflex against your class DC, and 1d6 more at levels 3 and 5. Costs 2 actions. Once every 12 seconds."
+  description: "The wand's stored energy: a creature within 60 feet takes 3d6 electricity damage, basic Reflex against your class DC, and 1d6 more every two levels after 1st. Costs 2 actions. Once every 12 seconds."
   components:
   - type: Action
     useDelay: 12

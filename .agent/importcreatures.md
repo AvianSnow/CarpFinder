@@ -18,7 +18,12 @@ Every CF monster thinks with a GOAP brain, which its base gives it. Stock SS14 m
 
 ## Body and file
 
-Each monster has a file of its own, named after it, in the folder of its creature type under `Resources/Prototypes/_CF/Entities/Mobs/Creatures/`: `Animal/boar.yml`, `Humanoid/kobold-warrior.yml`, `Undead/skeleton-guard.yml`. The folders are Aberration, Animal, Construct, Dragon, Fey, Fiend, Giant, Humanoid, MonstrousHumanoid, Ooze, Outsider, Plant, Spirit and Undead. The same type goes on `CFTrait`, so the folder and the trait agree. Monstrous Humanoid and Outsider are not remaster types; a remaster Beast, Celestial, Elemental, Fungus or Monitor goes in the nearest folder, or a new one. `_base.yml` holds `CFMonsterGhostRole` and `CFBaseCreature`.
+Each monster has a file in `Resources/Prototypes/_CF/Entities/Mobs/Creatures/<type>/`. Choose its creature type from the stat block and use the same type in `CFTrait`. Examples are `Animal/boar.yml`, `Fungus/fungus-leshy.yml`, `Humanoid/kobold-warrior.yml` and `Undead/skeleton-guard.yml`. Add a new type folder when needed. `_base.yml` holds `CFMonsterGhostRole` and `CFBaseCreature`.
+
+- Put its art in `Resources/Textures/_CF/Mobs/Creatures/<type>/<name>.rsi`. Reuse that path for the same art across monster, pet, summon and spell prototypes. Leave player species and body customizations in their own folders. `Unassigned/` holds art awaiting a stat block.
+- The giant frog uses `Animal/giant_frog.rsi` with 32×32 frames. `Animal/medium_frog.rsi` has 16×16 frames. Both use birdie412's CC BY 4.0 art with four `alive` directions and one `dead` pose. Max Gab's smaller frog and animations remain in `Animal/small_frog.rsi`.
+- Summon variants go in `Entities/Mobs/Summons/<type>.yml` with the creature first and `CFSummonedCreature` second in the parent list. Keep the ghost role on the wild creature. Temporary summons lose it when spawned.
+- Run `python .agent/port-scripts/nc_assets.py` after moving a non-commercial RSI so the guidebook and credits list its new path.
 
 | Creature | Parent |
 |---|---|
@@ -35,7 +40,7 @@ Each monster has a file of its own, named after it, in the folder of its creatur
 
 ## Ghost role
 
-Every monster can be played. `CFMonsterGhostRole` holds the shared rules and `GhostTakeoverAvailable`. `CFBaseCreature` and `CFMobSkeletonguardBase` already have it as a parent; a creature on any other body adds it as a parent of its own. A stock parent with a `GhostRole` of its own wins over it: a kobold also sets `prob: 1` and `rules`. See `CFKoboldWarrior`.
+Wild monsters can be played. A temporary copy with `CFSummoned` inherits the same prototype data, then `CFSummonedSystem` removes its ghost role and takeover component when it appears. Keep both components on the ordinary creature. `CFMonsterGhostRole` holds the shared rules and `GhostTakeoverAvailable`. `CFBaseCreature` and `CFMobSkeletonguardBase` already have it as a parent; a creature on any other body adds it as a parent of its own. A stock parent with a `GhostRole` of its own wins over it: a kobold also sets `prob: 1` and `rules`. See `CFKoboldWarrior`.
 
 Each creature sets the name and description a ghost sees, with its text in `ghost-roles.ftl`:
 

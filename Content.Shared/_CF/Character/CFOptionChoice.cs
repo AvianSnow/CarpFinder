@@ -1,5 +1,4 @@
 using Content.Shared.CF.DamageTypes;
-using Content.Shared.CF.Preferences;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Character;
@@ -46,6 +45,9 @@ public enum CFOptionChoiceKind : byte
     /// what an archetype's spellcasting feat adds to a spellbook or a repertoire. Limited by tradition as a cantrip is.
     /// </summary>
     Spell,
+
+    /// <summary>One of a Thaumaturge's two existing implements, for Implement Adept.</summary>
+    Implement,
 }
 
 /// <summary>
@@ -68,6 +70,10 @@ public sealed partial class CFOptionChoice
     /// </summary>
     [DataField]
     public bool Daily;
+
+    /// <summary>A steed's terrain choice depends on its movement types and its rider's Survival rank.</summary>
+    [DataField]
+    public bool ForMount;
 
     /// <summary>A cantrip must be on one of these spell lists. Empty means any.</summary>
     [DataField]

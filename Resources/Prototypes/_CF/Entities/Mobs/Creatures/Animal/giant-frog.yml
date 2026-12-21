@@ -12,16 +12,16 @@
       drawdepth: Mobs
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CF/Mobs/Animals/frog.rsi
-          state: frog
+          sprite: _CF/Mobs/Creatures/Animal/giant_frog.rsi
+          state: alive
     - type: DamageStateVisuals
       states:
         Alive:
-          Base: frog
+          Base: alive
         Critical:
-          Base: frog_dead
+          Base: dead
         Dead:
-          Base: frog_dead
+          Base: dead
     - type: MovementSpeedModifier
       baseWalkSpeed: 2.5
       baseSprintSpeed: 4.5

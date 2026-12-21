@@ -594,7 +594,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
             config.SetCVar(CCVars.NPCEnabled, true);
             boss = SEntMan.SpawnAttachedTo("CFGOAPTestBoss", _map.Local(0, 0));
             Give(boss, "CFLongsword");
-            SEntMan.GetComponent<CFAbilityScoreComponent>(boss).AbilityModifiers[Content.Shared.CF.Preferences.CFAbility.Strength] = 30;
+            SEntMan.GetComponent<CFAbilityScoreComponent>(boss).AbilityModifiers[Content.Shared.CF.Character.CFAbility.Strength] = 30;
             SEntMan.SpawnAtPosition("WallSolid", _map.Local(3, 0));
             SEntMan.SpawnAtPosition("WallSolid", _map.Local(3, -1));
             hero = Hero(6);
@@ -690,7 +690,7 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
             config.SetCVar(CCVars.NPCEnabled, true);
             boss = SEntMan.SpawnAttachedTo("CFGOAPTestBoss", _map.Local(0, 0));
             Give(boss, "CFLongsword");
-            SEntMan.GetComponent<CFAbilityScoreComponent>(boss).AbilityModifiers[Content.Shared.CF.Preferences.CFAbility.Strength] = 30;
+            SEntMan.GetComponent<CFAbilityScoreComponent>(boss).AbilityModifiers[Content.Shared.CF.Character.CFAbility.Strength] = 30;
             hero = Hero(4);
             SEntMan.System<SharedPhysicsSystem>().WakeBody(boss);
             SEntMan.System<CFGOAPDriverSystem>().Wake(boss);

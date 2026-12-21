@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "license": "CC-BY-4.0",
+  "copyright": "Created by birdie412.",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+  "states": [
+    {
+      "name": "alive",
+      "directions": 4
+    },
+    {
+      "name": "dead"
+    }
+  ]
+}

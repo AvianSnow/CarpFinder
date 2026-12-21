@@ -1,14 +1,16 @@
+using System.Linq;
 using System.Collections.Generic;
 using Content.Client.CF.Crafting;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Crafting;
 using Content.Server.Construction;
+using Content.Server.CF.Actions;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Placeable;
 using Content.Shared.Stacks;
 using Robust.Shared.GameObjects;
@@ -181,6 +183,24 @@ public sealed class CFCraftingTest : GameTest
     }
 
     [Test]
+    public async Task EntriesSayWhichMaterialsAreThere()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var (bench, bar) = await Bench("CFWorkbenchAnvil", "CFIronBar1");
+        await Server.WaitAssertion(() =>
+        {
+            var mob = Human();
+            Teach(mob, "CFFormulaIronBuckle");
+            var entry = Workbench.Entries(bench, mob).Single();
+            Assert.That(entry.Met, Is.EqualTo(new List<bool> { true }), "The bar lies on the anvil.");
+            Assert.That(Workbench.OnBench(bench), Does.Contain(SEntMan.GetNetEntity(bar)));
+
+            SEntMan.DeleteEntity(bar);
+            Assert.That(Workbench.Entries(bench, mob).Single().Met, Is.EqualTo(new List<bool> { false }));
+        });
+    }
+
+    [Test]
     public async Task AHandbookTeachesItsOwnKindAtLevelZero()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
@@ -277,6 +297,138 @@ public sealed class CFCraftingTest : GameTest
 
         await Pair.RunSeconds(2);
         await Server.WaitAssertion(() => Assert.That(SEntMan.Deleted(material)));
+    }
+
+    private void StartProject(EntityUid user, EntityUid bench)
+    {
+        var message = new CFWorkbenchCraftMessage("RatArmor", dailyProject: true)
+            { Actor = user, UiKey = CFWorkbenchUiKey.Key };
+        SEntMan.EventBus.RaiseLocalEvent(bench, message);
+    }
+
+    [Test]
+    public async Task DailyProjectSavesOneBarAndUsesTheQuestBoardJob()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var (bench, material) = await Bench("CFWorkbenchAnvil", "CFIronBar5");
+        EntityUid worker = default;
+        await Server.WaitAssertion(() =>
+        {
+            worker = Human(intelligence: Extreme);
+            Teach(worker, "CFFormulaRatArmor");
+            var entry = Workbench.Entries(bench, worker).Single(r => r.Recipe.Id == "RatArmor");
+            Assert.That(entry.HasMaterials, Is.False);
+            Assert.That(entry.HasProjectMaterials);
+            Assert.That(Workbench.TryCraft(bench, worker, Recipe("RatArmor")), Is.Null);
+            StartProject(worker, bench);
+        });
+        await Pair.RunSeconds(6);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<StackComponent>(material).Count, Is.EqualTo(5));
+            Assert.That(SEntMan.EnsureComponent<CFSkillActionsComponent>(worker).Worked, Is.False);
+        });
+        await Pair.RunSeconds(30);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.Deleted(material));
+            Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(worker).Worked);
+            Assert.That(Recipe("RatArmor").Requirements.Single().Count, Is.EqualTo(6));
+            var board = SEntMan.SpawnAttachedTo("CFQuestBoard", _map.Local(1, 0));
+            Assert.That(SEntMan.System<CFSkillActionSystem>().StartJob(worker, board, CFAbilitySkill.Crafting), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task DailyProjectInterruptedByMovingKeepsMaterialsAndJob()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var (bench, material) = await Bench("CFWorkbenchAnvil", "CFIronBar10");
+        EntityUid worker = default;
+        await Server.WaitPost(() =>
+        {
+            worker = Human(intelligence: Extreme);
+            Teach(worker, "CFFormulaRatArmor");
+            StartProject(worker, bench);
+        });
+        await Pair.RunSeconds(2);
+        await Server.WaitPost(() =>
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(worker, _map.Local(1, 0)));
+        await Pair.RunSeconds(34);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<StackComponent>(material).Count, Is.EqualTo(10));
+            Assert.That(SEntMan.EnsureComponent<CFSkillActionsComponent>(worker).Worked, Is.False);
+            var board = SEntMan.SpawnAttachedTo("CFQuestBoard", _map.Local(2, 0));
+            Assert.That(SEntMan.System<CFSkillActionSystem>().StartJob(worker, board, CFAbilitySkill.Crafting));
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task DailyProjectRechecksTheDailyJobAndMaterialsBeforeRolling(bool jobUsed)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var (bench, material) = await Bench("CFWorkbenchAnvil", "CFIronBar10");
+        EntityUid worker = default;
+        await Server.WaitPost(() =>
+        {
+            worker = Human(intelligence: Extreme);
+            Teach(worker, "CFFormulaRatArmor");
+            StartProject(worker, bench);
+        });
+        await Pair.RunSeconds(2);
+        await Server.WaitPost(() =>
+        {
+            if (jobUsed)
+                SEntMan.EnsureComponent<CFSkillActionsComponent>(worker).Worked = true;
+            else
+                SEntMan.DeleteEntity(material);
+        });
+        await Pair.RunSeconds(34);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.EnsureComponent<CFSkillActionsComponent>(worker).Worked, Is.EqualTo(jobUsed));
+            if (!jobUsed)
+                return;
+            Assert.That(SEntMan.GetComponent<StackComponent>(material).Count, Is.EqualTo(10));
+            Assert.That(Workbench.TryCraft(bench, worker, Recipe("RatArmor"))!.Value.IsSuccess());
+            Assert.That(SEntMan.GetComponent<StackComponent>(material).Count, Is.EqualTo(4));
+        });
+    }
+
+    [Test]
+    public async Task DailyProjectFailureCountsForOnlyTheWorker()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var (bench, material) = await Bench("CFWorkbenchAnvil", "CFIronBar10");
+        await Server.WaitAssertion(() =>
+        {
+            var worker = Human(intelligence: -Extreme);
+            var other = Human(intelligence: Extreme);
+            Teach(worker, "CFFormulaRatArmor");
+            Teach(other, "CFFormulaRatArmor");
+            var recipe = Recipe("RatArmor");
+            var failure = Workbench.TryCraft(bench, worker, recipe, dailyProject: true);
+            Assert.That(failure!.Value.IsSuccess(), Is.False);
+            Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(worker).Worked);
+            Assert.That(Workbench.TryCraft(bench, worker, recipe, dailyProject: true), Is.Null);
+            var count = SEntMan.GetComponent<StackComponent>(material).Count;
+            Assert.That(count, Is.AnyOf(9, 10));
+            Assert.That(Workbench.TryCraft(bench, other, recipe, dailyProject: true)!.Value.IsSuccess());
+            Assert.That(SEntMan.GetComponent<StackComponent>(material).Count, Is.EqualTo(count - 5));
+        });
+    }
+
+    [Test]
+    public async Task DailyProjectCannotTurnASingleIngredientIntoAFreeItem()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Recipe("IronBuckle").DailySaving(), Is.Null);
+            Assert.That(Recipe("RatArmor").DailySaving()!.Value.Reduced.Count, Is.EqualTo(5));
+            Assert.That(Recipe("RatArmor").Requirements.Single().Count, Is.EqualTo(6));
+        });
     }
 
     [Test]
@@ -402,9 +554,9 @@ public sealed class CFCraftingTest : GameTest
             var window = new CFWorkbenchWindow();
             window.UpdateState(new CFWorkbenchState(new List<CFWorkbenchEntry>
             {
-                new("IronBuckle", 14, true, null),
-                new("Cloth", 14, false, "cf-craft-blocked-untrained"),
-            }));
+                new("IronBuckle", 14, true, null, new List<bool> { true }),
+                new("Cloth", 14, false, "cf-craft-blocked-untrained", new List<bool> { false }),
+            }, new List<CFWorkbenchModularEntry>(), new List<NetEntity>()));
         });
     }
 }

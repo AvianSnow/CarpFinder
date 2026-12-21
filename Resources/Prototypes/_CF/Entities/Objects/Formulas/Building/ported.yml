@@ -1,0 +1,208 @@
+# One formula per recipe in Crafting/Building/ported.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileFoundation
+  name: formula (foundation floor tile)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileFoundation
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileMarbleBrick
+  name: formula (marble brick)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileMarbleBrick
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileMarbleSmallbricks
+  name: formula (marble small brick)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileMarbleSmallbricks
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileStonebricks
+  name: formula (stonebrick)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileStonebricks
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileStonebricksSmallCarved
+  name: formula (small carved stonebricks)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileStonebricksSmallCarved
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileStonebricksSmallCarved2
+  name: formula (small carved stonebricks 2)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileStonebricksSmallCarved2
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileStonebricksSquareCarved
+  name: formula (square carved stonebricks)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileStonebricksSquareCarved
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileOakWoodplanks
+  name: formula (oak woodplanks)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileOakWoodplanks
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileOakWoodplanksBig
+  name: formula (oak big woodplanks)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileOakWoodplanksBig
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileOakWoodplanksCruciform
+  name: formula (oak cruciform woodplanks)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileOakWoodplanksCruciform
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileOakWoodplanksStairs
+  name: formula (oak stairs woodplanks)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileOakWoodplanksStairs
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileBirchWoodplanks
+  name: formula (birch woodplanks)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileBirchWoodplanks
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileBirchWoodplanksBig
+  name: formula (birch big woodplanks)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileBirchWoodplanksBig
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileBirchWoodplanksCruciform
+  name: formula (birch cruciform woodplanks)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileBirchWoodplanksCruciform
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorTileBirchWoodplanksStairs
+  name: formula (birch stairs woodplanks)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorTileBirchWoodplanksStairs
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorCarpetItemBlue10
+  name: formula (blue carpet)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorCarpetItemBlue10
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorCarpetItemRed10
+  name: formula (red carpet)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorCarpetItemRed10
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorCarpetItemCyan10
+  name: formula (cyan carpet)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorCarpetItemCyan10
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorCarpetItemGreen10
+  name: formula (green carpet)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorCarpetItemGreen10
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorCarpetItemOrange10
+  name: formula (orange carpet)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorCarpetItemOrange10
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorCarpetItemPurple10
+  name: formula (purpule carpet)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorCarpetItemPurple10
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorCarpetItemBlack10
+  name: formula (black carpet)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorCarpetItemBlack10
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFloorCarpetItemYellow10
+  name: formula (yellow carpet)
+  components:
+  - type: CFFormula
+    recipes:
+    - FloorCarpetItemYellow10

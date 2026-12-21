@@ -31,6 +31,9 @@ cf-meal-recipe-monster-egg-desc = A terrifying combination of monster meat and f
 cf-meal-recipe-bread-plate-name = bread plate
 cf-meal-recipe-bread-plate-desc = Bread, bread, and only bread. Nothing but bread.
 
+cf-meal-recipe-pizza-name = pizza
+cf-meal-recipe-pizza-desc = Dough baked flat in a pan under crushed tomato.
+
 cf-meal-recipe-pig-cheese-name = ham in cheese
 cf-meal-recipe-pig-cheese-desc = Juicy and oozy ham, in cheese and lettuce leaves. Just like in the best restaurants.
 

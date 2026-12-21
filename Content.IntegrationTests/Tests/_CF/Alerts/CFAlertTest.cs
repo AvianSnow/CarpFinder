@@ -1,12 +1,18 @@
+using Content.Shared.CF.Rest;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
 using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.ZLevels.Core;
 using Content.Shared.Alert;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Buckle;
-using Content.Shared.CF.Alerts;
+using Content.Shared.Buckle.Components;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
+using Content.Shared.StatusEffectNew;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -57,12 +63,125 @@ public sealed class CFAlertTest : GameTest
     }
 
     [Test]
-    public async Task SleepAndWakeAreButtonsOnTheAlertsPanel()
+    public async Task HeroPointsRerollOnlyCriticalFailuresAndReserveTheLastPoint()
     {
         var map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
             var hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
+            var points = SEntMan.EnsureComponent<CFHeroPointsComponent>(hero);
+            var system = SEntMan.System<CFHeroPointSystem>();
+            system.Award(hero);
+            system.Award(hero);
+            Assert.That(Showing(hero, "CFHeroPoint3"));
+            Assert.That(Click(hero, "CFHeroPoint3"), Is.False);
+            var reactions = SEntMan.System<CFReactionSystem>();
+            var total = 11;
+            reactions.AnswerSkillCheck(hero, "Athletics", 11, 0, 20, ref total, CFDegree.Failure);
+            Assert.That(points.Points, Is.EqualTo(3), "An ordinary failure by nine spends nothing.");
+
+            total = 10;
+            reactions.AnswerSkillCheck(hero, "Athletics", 10, 0, 20, ref total, CFDegree.CriticalFailure);
+            Assert.That(points.Points, Is.EqualTo(2));
+            Assert.That(Showing(hero, "CFHeroPoint2"));
+            total = 1;
+            reactions.AnswerSave(hero, CFDefenseType.Will, 1, 0, 5, ref total, CFDegree.CriticalFailure);
+            Assert.That(points.Points, Is.EqualTo(1), "A natural one can turn a failure into a critical failure.");
+            Assert.That(Showing(hero, "CFHeroPoint1"));
+
+            var die = 1;
+            Assert.That(system.TryReroll(hero, ref die, 0, 100), Is.False);
+            Assert.That(die, Is.EqualTo(1));
+            Assert.That(points.Points, Is.EqualTo(1));
+            Assert.That(Click(hero, "CFHeroPoint1"), Is.False);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            Assert.That(SEntMan.System<CFDyingSystem>().KnockOut(hero, combat, false));
+            Assert.That(Click(hero, "CFHeroPoint1"));
+            Assert.That(points.Points, Is.Zero);
+            Assert.That(combat.CurrentHp, Is.EqualTo(1));
+            Assert.That(Alerts.IsShowingAlertCategory(hero, CFHeroPointSystem.Category), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task HeroPointsOnlySpendOnceForACriticalStrikeFailure()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFMobGrizzlyBear", map.Local(1, 0));
+            var points = SEntMan.EnsureComponent<CFHeroPointsComponent>(hero);
+            var system = SEntMan.System<CFHeroPointSystem>();
+            system.Award(hero);
+            system.Award(hero);
+            var die = 20;
+            Assert.That(system.TryReroll(hero, ref die, 0, 100), Is.False, "Natural 20 improves a critical failure to a failure.");
+            SEntMan.GetComponent<CFCombatantComponent>(foe).ArmorClass = 100;
+            var strikes = SEntMan.System<CFStrikeSystem>();
+            // A natural 20 is a normal failure against this AC. Stop at the first critical failure.
+            for (var i = 0; i < 10 && points.Points == 3; i++)
+                strikes.PerformStrike(hero, foe, strikes.UnarmedStats(hero), hero, melee: true);
+
+            Assert.That(points.Points, Is.EqualTo(2));
+            Assert.That(Showing(hero, "CFHeroPoint2"));
+        });
+    }
+
+    [Test]
+    public async Task HeroPointsNeverStackWithAnotherFortuneRoll()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
+            var points = SEntMan.EnsureComponent<CFHeroPointsComponent>(hero);
+            SEntMan.System<CFHeroPointSystem>().Award(hero);
+            var reactions = SEntMan.System<CFReactionSystem>();
+            var total = 2;
+            reactions.AnswerSave(hero, CFDefenseType.Fortitude, 2, 0, 100, ref total, CFDegree.CriticalFailure, fortune: true);
+            reactions.AnswerSkillCheck(hero, "Athletics", 2, 0, 100, ref total, CFDegree.CriticalFailure, fortune: true);
+            Assert.That(points.Points, Is.EqualTo(2));
+            reactions.AnswerSave(hero, CFDefenseType.Fortitude, 2, 0, 100, ref total, CFDegree.CriticalFailure);
+            Assert.That(points.Points, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task HeroicRecoveryIsClickableWhileCriticalAndPreservesWounded()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
+            var points = SEntMan.EnsureComponent<CFHeroPointsComponent>(hero);
+            var system = SEntMan.System<CFHeroPointSystem>();
+            for (var i = 0; i < 4; i++)
+                system.Award(hero);
+
+            Assert.That(points.Points, Is.EqualTo(3));
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            combat.Wounded = 1;
+            var dying = SEntMan.System<CFDyingSystem>();
+            Assert.That(dying.KnockOut(hero, combat, false));
+            Assert.That(combat.Dying, Is.EqualTo(2));
+            Assert.That(Click(hero, "CFHeroPoint3"));
+            Assert.That(points.Points, Is.Zero);
+            Assert.That(combat.Dying, Is.Zero);
+            Assert.That(combat.CurrentHp, Is.EqualTo(1));
+            Assert.That(combat.Wounded, Is.EqualTo(1));
+            Assert.That(Alerts.IsShowingAlertCategory(hero, CFHeroPointSystem.Category), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task SleepAndWakeAreButtonsOnTheAlertsPanel()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
             var bed = SEntMan.SpawnAttachedTo("CFWoodenBed", map.Local(0, 0));
             var buckle = SEntMan.System<SharedBuckleSystem>();
 
@@ -78,7 +197,14 @@ public sealed class CFAlertTest : GameTest
                 Assert.That(Showing(hero, CFRestAlertSystem.WakeAlert), "Asleep, Wake is offered.");
                 Assert.That(Showing(hero, CFRestAlertSystem.SleepAlert), Is.False, "Sleep is gone while asleep.");
             });
+        });
 
+        // Let the bed's normal unbuckle delay expire before trying to get out.
+        await Server.WaitRunTicks(60);
+        await Server.WaitAssertion(() =>
+        {
+            var buckle = SEntMan.System<SharedBuckleSystem>();
+            Assert.That(buckle.TryUnbuckle(hero, hero), Is.False, "A sleeper cannot unbuckle.");
             Assert.That(Click(hero, CFRestAlertSystem.WakeAlert), "Clicking Wake works.");
             Assert.Multiple(() =>
             {
@@ -86,8 +212,52 @@ public sealed class CFAlertTest : GameTest
                 Assert.That(Showing(hero, CFRestAlertSystem.SleepAlert), "Still in the bed, Sleep is back.");
             });
 
-            buckle.Unbuckle(hero, hero);
+            Assert.That(buckle.TryUnbuckle(hero, hero), "After waking, the player can get out of bed.");
             Assert.That(Alerts.IsShowingAlertCategory(hero, CFRestAlertSystem.Category), Is.False, "Out of bed, neither shows.");
+        });
+    }
+
+    [Test]
+    public async Task BedSleepWakesAndUnbucklesAfterFifteenSeconds()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
+            var bed = SEntMan.SpawnAttachedTo("CFWoodenBed", map.Local(0, 0));
+            Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(hero, hero, bed));
+            Assert.That(Click(hero, CFRestAlertSystem.SleepAlert));
+        });
+
+        await Pair.RunSeconds(14);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Showing(hero, CFRestAlertSystem.WakeAlert));
+            Assert.That(SEntMan.GetComponent<BuckleComponent>(hero).Buckled);
+        });
+
+        await Pair.RunSeconds(1.1f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<SleepingComponent>(hero), Is.False);
+            Assert.That(SEntMan.GetComponent<BuckleComponent>(hero).Buckled, Is.False);
+            Assert.That(Alerts.IsShowingAlertCategory(hero, CFRestAlertSystem.Category), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task WakeButtonRespectsForcedSleep()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = SEntMan.SpawnAttachedTo("CFAlertHero", map.Local(0, 0));
+            var effects = SEntMan.System<StatusEffectsSystem>();
+            Assert.That(effects.TryAddStatusEffectDuration(hero, SleepingSystem.StatusEffectForcedSleeping, null));
+            Assert.That(Showing(hero, CFRestAlertSystem.WakeAlert));
+            Assert.That(Click(hero, CFRestAlertSystem.WakeAlert), Is.False);
+            Assert.That(SEntMan.HasComponent<SleepingComponent>(hero));
         });
     }
 

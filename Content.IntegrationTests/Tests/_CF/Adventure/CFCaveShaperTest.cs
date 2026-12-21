@@ -15,6 +15,28 @@ public sealed class CFCaveShaperTest
     private static readonly EntProtoId Chasm = "TestChasm";
     private static readonly EntProtoId Bridge = "TestBridge";
     private static readonly EntProtoId Rock = "TestRock";
+    private static readonly EntProtoId Crevice = "TestCrevice";
+
+    [Test]
+    public void CrevicesOnlyJoinDryFloorThroughOneWallAndPreserveOre()
+    {
+        var cave = new CFCaveGenerator { SmoothPasses = 0, Crevice = Crevice, Water = null, Chasm = null };
+        var blob = new HashSet<Vector2i>
+        {
+            new(-1, 0), new(-1, 1), new(0, 1), new(1, 1), new(1, 0),
+        };
+        var shape = new CFSiteShape();
+        CFCaveShaper.Shape(cave, blob, 42, shape);
+        Assert.That(shape.Walkable, Is.EquivalentTo(blob));
+        Assert.That(shape.WallOverrides.Keys, Is.EquivalentTo(new[] { Vector2i.Zero }));
+        Assert.That(shape.WallOverrides[Vector2i.Zero], Is.EqualTo(Crevice));
+
+        cave.Ore.Add(Rock);
+        cave.OreChance = 1f;
+        shape = new CFSiteShape();
+        CFCaveShaper.Shape(cave, blob, 42, shape);
+        Assert.That(shape.WallOverrides[Vector2i.Zero], Is.EqualTo(Rock));
+    }
 
     /// <summary>A ragged disk: what a noise layout gives, holes and all.</summary>
     private static HashSet<Vector2i> Blob(int seed, int radius = 30)

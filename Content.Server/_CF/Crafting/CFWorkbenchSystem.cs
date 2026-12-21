@@ -1,10 +1,11 @@
 using System.Numerics;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Items;
-using Content.Shared.CF.Preferences;
+using Content.Shared.CF.Modular;
 using Content.Shared.CF.Traits;
 using Content.Shared.DoAfter;
 using Content.Shared.IdentityManagement;
@@ -37,6 +38,7 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
     [Dependency] private CFCraftingSystem _crafting = default!;
     [Dependency] private CFRuneSystem _runes = default!;
     [Dependency] private CFCharacterFeatureSystem _features = default!;
+    [Dependency] private CFModularSystem _modular = default!;
 
     private static readonly ProtoId<CFFeatPrototype> AlchemicalCrafting = "CFAlchemicalCrafting";
     private static readonly ProtoId<CFFeatPrototype> MagicalCrafting = "CFMagicalCrafting";
@@ -144,9 +146,42 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
     /// <summary>A copy, because using materials up changes the placer's own set.</summary>
     private HashSet<EntityUid> Placed(EntityUid bench)
     {
-        return TryComp(bench, out ItemPlacerComponent? placer)
-            ? new HashSet<EntityUid>(placer.PlacedEntities)
-            : new HashSet<EntityUid>();
+        var placed = new HashSet<EntityUid>();
+        if (TryComp(bench, out ItemPlacerComponent? placer))
+        {
+            foreach (var item in placer.PlacedEntities)
+            {
+                // Something deleted on the bench can stay in the placer's set until its contact ends.
+                if (!TerminatingOrDeleted(item))
+                    placed.Add(item);
+            }
+        }
+
+        return placed;
+    }
+
+    /// <summary>What lies on the bench, for the window's bar.</summary>
+    public List<NetEntity> OnBench(EntityUid bench)
+    {
+        var items = new List<NetEntity>();
+        foreach (var item in Placed(bench))
+        {
+            items.Add(GetNetEntity(item));
+        }
+
+        return items;
+    }
+
+    /// <summary>Whether each of the recipe's requirements is on the bench, in order.</summary>
+    private List<bool> Met(CFCraftingRecipePrototype recipe, HashSet<EntityUid> placed)
+    {
+        var met = new List<bool>();
+        foreach (var requirement in recipe.Requirements)
+        {
+            met.Add(requirement.IsMet(EntityManager, placed));
+        }
+
+        return met;
     }
 
     private bool HasMaterials(CFCraftingRecipePrototype recipe, HashSet<EntityUid> placed)
@@ -160,12 +195,31 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
         return true;
     }
 
-    private bool CanStart(Entity<CFWorkbenchComponent> bench, EntityUid user, CFCraftingRecipePrototype recipe)
+    private bool HasProjectMaterials(CFCraftingRecipePrototype recipe, HashSet<EntityUid> placed)
     {
-        return Offers(bench.Comp, recipe)
-               && Knows(user, recipe)
-               && BlockedReason(user, recipe) == null
-               && HasMaterials(recipe, Placed(bench));
+        if (recipe.DailySaving() is not { } saving)
+            return false;
+        for (var i = 0; i < recipe.Requirements.Count; i++)
+        {
+            var required = i == saving.Index ? saving.Reduced : recipe.Requirements[i];
+            if (!required.IsMet(EntityManager, placed))
+                return false;
+        }
+        return true;
+    }
+
+    private bool CanStart(Entity<CFWorkbenchComponent> bench, EntityUid user, CFCraftingRecipePrototype recipe,
+        bool dailyProject)
+    {
+        if (!Offers(bench.Comp, recipe) || !Knows(user, recipe) || BlockedReason(user, recipe) != null)
+            return false;
+
+        if (!dailyProject)
+            return HasMaterials(recipe, Placed(bench));
+        return CompOrNull<CFSkillActionsComponent>(user)?.Worked != true
+            && EntityManager.System<Content.Shared.Mobs.Systems.MobStateSystem>().IsAlive(user)
+            && !EntityManager.System<CFFightSystem>().IsFighting(user)
+            && HasProjectMaterials(recipe, Placed(bench));
     }
 
     [SubscribeLocalEvent]
@@ -197,7 +251,7 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
 
     private void SendState(Entity<CFWorkbenchComponent> ent, EntityUid user)
     {
-        _ui.SetUiState(ent.Owner, CFWorkbenchUiKey.Key, new CFWorkbenchState(Entries(ent, user)));
+        _ui.SetUiState(ent.Owner, CFWorkbenchUiKey.Key, new CFWorkbenchState(Entries(ent, user), Modular(ent), OnBench(ent)));
     }
 
     /// <summary>The window's list: only recipes this bench makes and this user has learned.</summary>
@@ -209,23 +263,56 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
         foreach (var recipe in _prototypes.EnumeratePrototypes<CFCraftingRecipePrototype>())
         {
             if (Offers(ent.Comp, recipe) && Knows(user, recipe))
-                entries.Add(new CFWorkbenchEntry(recipe.ID, Dc(recipe), HasMaterials(recipe, placed), BlockedReason(user, recipe)));
+                entries.Add(new CFWorkbenchEntry(recipe.ID, Dc(recipe), HasMaterials(recipe, placed), BlockedReason(user, recipe),
+                    Met(recipe, placed), HasProjectMaterials(recipe, placed)));
+        }
+
+        return entries;
+    }
+
+    /// <summary>The items on the bench whose pieces this bench can change.</summary>
+    public List<CFWorkbenchModularEntry> Modular(Entity<CFWorkbenchComponent> ent)
+    {
+        var entries = new List<CFWorkbenchModularEntry>();
+        foreach (var item in Placed(ent))
+        {
+            if (TryComp(item, out CFModularComponent? modular) && ent.Comp.RecipeTags.Contains(modular.Bench))
+            {
+                entries.Add(new CFWorkbenchModularEntry(
+                    GetNetEntity(item),
+                    modular.Group,
+                    new List<ProtoId<CFModularSlotPrototype>>(modular.Slots),
+                    new Dictionary<ProtoId<CFModularSlotPrototype>, ProtoId<CFModularPartPrototype>>(modular.Installed)));
+            }
         }
 
         return entries;
     }
 
     [SubscribeLocalEvent]
+    private void OnModularMessage(Entity<CFWorkbenchComponent> ent, ref CFWorkbenchModularMessage args)
+    {
+        if (!TryGetEntity(args.Item, out var item)
+            || !Placed(ent).Contains(item.Value)
+            || !TryComp(item, out CFModularComponent? modular)
+            || !ent.Comp.RecipeTags.Contains(modular.Bench))
+            return;
+
+        if (_modular.TrySet((item.Value, modular), args.Slot, args.Part))
+            RefreshOpenUis(ent);
+    }
+
+    [SubscribeLocalEvent]
     private void OnCraftMessage(Entity<CFWorkbenchComponent> ent, ref CFWorkbenchCraftMessage args)
     {
-        if (!_prototypes.TryIndex(args.Recipe, out var recipe) || !CanStart(ent, args.Actor, recipe))
+        if (!_prototypes.TryIndex(args.Recipe, out var recipe) || !CanStart(ent, args.Actor, recipe, args.DailyProject))
             return;
 
         var started = _doAfter.TryStartDoAfter(new DoAfterArgs(
             EntityManager,
             args.Actor,
-            recipe.CraftTime,
-            new CFCraftDoAfterEvent { Recipe = recipe.ID },
+            args.DailyProject ? recipe.CraftTime + TimeSpan.FromSeconds(CFCraftingRecipePrototype.ExtraWorkSeconds) : recipe.CraftTime,
+            new CFCraftDoAfterEvent { Recipe = recipe.ID, DailyProject = args.DailyProject },
             ent,
             ent)
         {
@@ -245,7 +332,7 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
             return;
 
         args.Handled = true;
-        TryCraft(ent, args.User, recipe);
+        TryCraft(ent, args.User, recipe, args.DailyProject);
         SendState(ent, args.User);
     }
 
@@ -253,12 +340,22 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
     /// The Crafting check. Any success makes the item and uses the materials. A failure leaves them all on the bench.
     /// A critical failure ruins a tenth of them. Returns the degree, or null if the craft could not be attempted.
     /// </summary>
-    public CFDegree? TryCraft(Entity<CFWorkbenchComponent> bench, EntityUid user, CFCraftingRecipePrototype recipe)
+    public CFDegree? TryCraft(Entity<CFWorkbenchComponent> bench, EntityUid user, CFCraftingRecipePrototype recipe,
+        bool dailyProject = false)
     {
-        if (!CanStart(bench, user, recipe))
+        if (!CanStart(bench, user, recipe, dailyProject))
         {
             _popup.PopupEntity(Loc.GetString("cf-craft-cannot"), bench, user);
             return null;
+        }
+
+        var saving = dailyProject ? recipe.DailySaving() : null;
+        if (saving != null)
+        {
+            // Reserve the one daily job only after the timer and the second check of all ingredients.
+            var work = EnsureComp<CFSkillActionsComponent>(user);
+            work.Worked = true;
+            Dirty(user, work);
         }
 
         var dc = Dc(recipe);
@@ -278,8 +375,9 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
         {
             // Found first, because using the materials up changes what is on the bench.
             var runeTarget = recipe.AttachRune ? _runes.FindTarget(placed, recipe.Result) : null;
-            foreach (var requirement in recipe.Requirements)
+            for (var i = 0; i < recipe.Requirements.Count; i++)
             {
+                var requirement = saving is { } deal && i == deal.Index ? deal.Reduced : recipe.Requirements[i];
                 requirement.Consume(EntityManager, placed, requirement.Count);
             }
 

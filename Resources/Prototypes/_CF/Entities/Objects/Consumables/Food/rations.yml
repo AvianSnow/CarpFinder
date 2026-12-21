@@ -1,0 +1,43 @@
+# What everyone sets out with. Filled the way stock fills its survival and M.R.E. boxes.
+
+- type: entity
+  parent: FoodSnackBase
+  id: CFRation
+  name: ration
+  description: Dried meat wrapped for the road. Filling, if not exciting.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    state: sheepmeat_slice_cooked
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 20
+  - type: FlavorProfile
+    flavors:
+    - meaty
+  - type: Tag
+    tags:
+    - FoodSnack
+    - CFRation # dry enough for a mothfolk with Chitinous Nibbler
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItemPrice
+    copper: 4
+
+- type: entity
+  parent: CFRation
+  id: CFScantRation
+  name: scant ration
+  description: A few dried scraps gathered on the road. They take the edge off your hunger.
+  components:
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 10
+  - type: CFItemPrice
+    copper: 0

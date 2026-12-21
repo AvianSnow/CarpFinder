@@ -10,3 +10,8 @@
     - "Bard"
   prerequisites:
     - "zoophonia muse"
+  requiresChoice:
+    - MuseZoophonia
+  grants:
+    - !type:CFGrantOption
+      option: ZoophonicCommunication

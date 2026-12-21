@@ -1,5 +1,6 @@
 using Content.Client.CF.Character;
-using Content.Shared.CF.Preferences;
+using Content.Client.CF.Shop;
+using Content.Shared.CF.Character;
 using Content.Shared.CF.Shop;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
@@ -97,6 +98,9 @@ public sealed class BuilderShopTab : BoxContainer
             }
         }
 
+        _shop.PreviewFamiliarity = _profile != null && _prototypes != null
+            ? CFShopFamiliarity.ForBuild(_prototypes, _profile.CFBuild, CFAttributeMath.FindAncestry(_prototypes, _profile.Species)?.ID)
+            : null;
         _shop.SetListings(listings);
     }
 

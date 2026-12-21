@@ -1,4 +1,7 @@
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
+using Content.Shared.CF.ZLevels.Flight;
 using Content.Shared.Maps;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -37,6 +40,8 @@ public sealed partial class CFTerrainSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
+    [Dependency] private CFWaterSystem _water = default!;
+    [Dependency] private CFCreatureFlightSystem _flight = default!;
     [Dependency] private CFStanceSystem _stances = default!;
 
     private readonly HashSet<Entity<CFDifficultTerrainComponent>> _found = new();
@@ -78,7 +83,8 @@ public sealed partial class CFTerrainSystem : EntitySystem
     /// <summary>False when the creature would be stepping in difficult terrain, which the rules forbid.</summary>
     public bool CanStep(EntityUid uid)
     {
-        return !TryComp(uid, out CFTerrainWalkerComponent? walker) || !walker.InTerrain || walker.FeatherStep;
+        return !TryComp(uid, out CFTerrainWalkerComponent? walker) || !walker.InTerrain || walker.FeatherStep
+            || walker.MarshRunner && walker.ActiveSwimFeet > 0 && Level(uid, walker, Transform(uid), ignoreWater: true) == 0;
     }
 
     public CFTerrainWalkerComponent Walker(EntityUid uid)
@@ -112,8 +118,19 @@ public sealed partial class CFTerrainSystem : EntitySystem
     private void Check(EntityUid uid, PhysicsComponent physics, TransformComponent xform)
     {
         TryComp(uid, out CFTerrainWalkerComponent? walker);
-        var level = Airborne(uid, physics) ? 0 : Level(uid, walker, xform);
-        if (level == 0 && walker == null)
+        var airborne = Airborne(uid, physics);
+        var combat = CompOrNull<CFCombatantComponent>(uid);
+        var flying = combat is { FlySpeedFeet: > 0 } && _flight.CanFly(uid) && _flight.OverGap(uid, xform);
+        airborne |= flying;
+        Entity<CFWaterTileComponent> tile = default;
+        var water = !airborne && combat != null ? _water.State(uid, xform, walker, out tile) : CFWaterState.Dry;
+        if (walker != null && combat != null)
+            water = _water.Sprint(uid, walker, combat, xform, water, airborne);
+        var level = airborne || water != CFWaterState.Dry ? 0 : Level(uid, walker, xform);
+        var footing = !airborne && water == CFWaterState.Dry && combat != null && !_flight.CanFly(uid) && HasComp<InputMoverComponent>(uid)
+            ? Footing(xform)
+            : null;
+        if (level == 0 && walker == null && water == CFWaterState.Dry && !flying && footing == null)
             return;
 
         walker ??= EnsureComp<CFTerrainWalkerComponent>(uid);
@@ -124,6 +141,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
 
         var multiplier = level switch
         {
+            0 when flying => combat!.FlySpeedFeet / (float) Math.Max(5, combat.SpeedFeet),
             0 => 1f,
             1 => Difficult,
             _ => Greater,
@@ -137,7 +155,33 @@ public sealed partial class CFTerrainSystem : EntitySystem
                 multiplier = 1f;
         }
 
-        if (walker.InTerrain == inTerrain && MathHelper.CloseTo(walker.Multiplier, multiplier))
+        if (combat != null)
+            _water.RefreshSwimSpeed(uid, walker, combat.SpeedFeet);
+
+        var changed = walker.Water != water;
+        if (changed)
+            _water.Enter(uid, walker, water);
+
+        _water.CheckCurrent(uid, walker, tile, physics);
+        if (water != CFWaterState.Dry)
+        {
+            multiplier = CFWaterSystem.MovementMultiplier(walker, combat!.SpeedFeet);
+            if (water is CFWaterState.Swimming or CFWaterState.Submerged
+                && multiplier > 0 && walker.DiveTiles > 0 && walker.DiveSwimUntil > now)
+                multiplier = Math.Max(1f, multiplier);
+        }
+        else if (!airborne)
+            walker.DiveTiles = 0;
+
+        var offGuard = footing != null && !Steady(walker, footing.Cause);
+        var pace = BalanceSpeed(uid, walker, footing);
+        if (footing != null)
+            multiplier = Math.Min(multiplier, pace);
+        if (footing != null && multiplier < 1f)
+            inTerrain = true;
+        changed |= offGuard != walker.BalancingOffGuard;
+        walker.BalancingOffGuard = offGuard;
+        if (!changed && walker.InTerrain == inTerrain && MathHelper.CloseTo(walker.Multiplier, multiplier))
             return;
 
         walker.InTerrain = inTerrain;
@@ -151,38 +195,69 @@ public sealed partial class CFTerrainSystem : EntitySystem
         return physics.BodyStatus == BodyStatus.InAir || HasComp<ThrownItemComponent>(uid);
     }
 
+    /// <summary>In the absence of biome boundaries, test the natural terrain on the character's tile.
+    /// Mobility benefits such as Forest Passage do not remove foliage as a hiding place.</summary>
+    public bool OnNaturalTerrain(EntityUid uid, CFTerrainCause cause)
+    {
+        var xform = Transform(uid);
+        if (xform.GridUid is not { } gridUid || !TryComp(gridUid, out MapGridComponent? grid))
+            return false;
+
+        var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
+        if (_map.TryGetTileRef(gridUid, grid, tile, out var tileRef)
+            && _tiles[tileRef.Tile.TypeId] is ContentTileDefinition definition && definition.CFDifficultTerrain == cause)
+            return true;
+
+        _found.Clear();
+        _lookup.GetEntitiesInRange(xform.Coordinates, 1f, _found, Flags);
+        foreach (var (other, terrain) in _found)
+        {
+            if (other == uid || terrain.Magical || terrain.Cause != cause)
+                continue;
+
+            var where = Transform(other);
+            if (where.GridUid == gridUid && _map.TileIndicesFor(gridUid, grid, where.Coordinates) == tile)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>0 for easy ground, 1 for difficult terrain and 2 for greater, after what the creature ignores.</summary>
-    private int Level(EntityUid uid, CFTerrainWalkerComponent? walker, TransformComponent xform)
+    private int Level(EntityUid uid, CFTerrainWalkerComponent? walker, TransformComponent xform, bool ignoreWater = false)
     {
         if (walker != null && _timing.CurTime < walker.IgnoreAllUntil)
             return 0;
 
+        ignoreWater |= walker?.ConvergentTides == true
+            && CompOrNull<CFActiveStanceComponent>(uid)?.Stance?.Id == "CFActArcaneCascade";
         var level = 0;
         if (walker != null && walker.HamperedBy.Count > 0)
-            level = Math.Max(level, Count(walker, CFTerrainCause.Creature, greater: false, magical: false));
+            level = Math.Max(level, Count(uid, walker, CFTerrainCause.Creature, greater: false, magical: false));
 
         if (xform.GridUid is not { } gridUid || !TryComp(gridUid, out MapGridComponent? grid))
             return level;
 
         var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
         if (_map.TryGetTileRef(gridUid, grid, tile, out var tileRef)
-            && _tiles[tileRef.Tile.TypeId] is ContentTileDefinition { CFDifficultTerrain: { } cause } definition)
+            && _tiles[tileRef.Tile.TypeId] is ContentTileDefinition { CFDifficultTerrain: { } cause } definition
+            && (!ignoreWater || cause != CFTerrainCause.Water))
         {
-            level = Math.Max(level, Count(walker, cause, definition.CFGreaterDifficultTerrain, magical: false));
+            level = Math.Max(level, Count(uid, walker, cause, definition.CFGreaterDifficultTerrain, magical: false));
         }
 
         _found.Clear();
         _lookup.GetEntitiesInRange(xform.Coordinates, 1f, _found, Flags);
         foreach (var (terrainUid, terrain) in _found)
         {
-            if (terrainUid == uid)
+            if (terrainUid == uid || terrain.BalanceDc > 0 || ignoreWater && terrain.Cause == CFTerrainCause.Water)
                 continue;
 
             var other = Transform(terrainUid);
             if (other.GridUid != gridUid || _map.TileIndicesFor(gridUid, grid, other.Coordinates) != tile)
                 continue;
 
-            level = Math.Max(level, Count(walker, terrain.Cause, terrain.Greater, terrain.Magical));
+            level = Math.Max(level, Count(uid, walker, terrain.Cause, terrain.Greater, terrain.Magical));
             if (level == 2)
                 break;
         }
@@ -190,10 +265,51 @@ public sealed partial class CFTerrainSystem : EntitySystem
         return level;
     }
 
-    private static int Count(CFTerrainWalkerComponent? walker, CFTerrainCause cause, bool greater, bool magical)
+    /// <summary>Cost of the fixed terrain on a route. A shared path cannot depend on the leader's feats.</summary>
+    public int PathLevel(EntityUid uid, EntityUid grid, MapGridComponent gridComp, Vector2i tile, bool individual)
+    {
+        var walker = individual ? CompOrNull<CFTerrainWalkerComponent>(uid) : null;
+        if (walker != null && _timing.CurTime < walker.IgnoreAllUntil)
+            return 0;
+
+        int Cost(CFTerrainCause cause, bool greater, bool magical)
+        {
+            if (!individual)
+                return greater ? 2 : 1;
+            return Count(uid, walker, cause, greater, magical);
+        }
+
+        var level = 0;
+        if (_map.TryGetTileRef(grid, gridComp, tile, out var tileRef)
+            && _tiles[tileRef.Tile.TypeId] is ContentTileDefinition { CFDifficultTerrain: { } cause } definition)
+            level = Cost(cause, definition.CFGreaterDifficultTerrain, false);
+
+        var anchored = _map.GetAnchoredEntities(grid, gridComp, tile);
+        while (level < 2 && anchored.MoveNext(out var entry))
+        {
+            if (TryComp(entry.Value, out CFDifficultTerrainComponent? terrain))
+                level = Math.Max(level, Cost(terrain.Cause, terrain.Greater, terrain.Magical));
+        }
+        return level;
+    }
+
+    private int Count(EntityUid uid, CFTerrainWalkerComponent? walker, CFTerrainCause cause, bool greater, bool magical)
     {
         var level = greater ? 2 : 1;
-        if (walker != null && (walker.Ignores.Contains(cause) || !magical && walker.IgnoresNonMagical.Contains(cause)))
+        if (TryComp(uid, out CFCompanionComponent? companion) && companion.Summoner.IsValid()
+            && TryComp(companion.Summoner, out CFCompanionSupportComponent? support) && support.Pet == uid)
+        {
+            var benefits = EntityManager.System<CFCompanionSupportSystem>();
+            if (!magical && cause == CFTerrainCause.Plants && benefits.Helps(companion.Summoner, CFSupportAid.Foliage))
+                return 0;
+            if (benefits.Helps(companion.Summoner, CFSupportAid.Terrain))
+                return level - 1;
+        }
+
+        if (walker != null && (walker.Ignores.Contains(cause) || !magical && walker.IgnoresNonMagical.Contains(cause))
+            || HasComp<CFMountComponent>(uid) && TryComp(uid, out CFCompanionComponent? pet)
+            && pet.PetId.Length > 0 && TryComp(pet.Summoner, out CFAcclimatedMountComponent? acclimated)
+            && Array.IndexOf(acclimated.Causes, cause) >= 0)
             level--;
 
         return level;
@@ -202,7 +318,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRefreshSpeed(Entity<CFTerrainWalkerComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
-        if (ent.Comp.Multiplier < 1f)
+        if (!MathHelper.CloseTo(ent.Comp.Multiplier, 1f))
             args.ModifySpeed(ent.Comp.Multiplier, ent.Comp.Multiplier);
     }
 

@@ -1,0 +1,27 @@
+- type: entity
+  parent: CFSpellTarget
+  id: CFCleanseAffliction
+  name: Cleanse Affliction
+  description: Ease one disease, poison or curse. Higher ranks can end it entirely.
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 2
+    actions: 2
+  - type: CFSpell
+    spell: CleanseAffliction
+    rank: 2
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-cleanse-poison, tooltip: cf-mode-cleanse-poison-desc, actions: 2, touch: true }
+    - { value: 2, name: cf-mode-cleanse-disease, tooltip: cf-mode-cleanse-disease-desc, actions: 2, touch: true }
+    - { value: 3, name: cf-mode-cleanse-curse, tooltip: cf-mode-cleanse-curse-desc, actions: 2, touch: true }
+  - type: CFTargeting
+    rangeFeet: 5
+    touch: true
+    filter: Allies
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFCleanseAfflictionEffect {}
+  - type: EntityTargetAction
+    canTargetSelf: true

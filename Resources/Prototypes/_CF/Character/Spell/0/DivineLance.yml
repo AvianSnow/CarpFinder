@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: DivineLance
+  name: Divine Lance
+  rank: 0
+  traditions: [Divine]
+  traits: [Attack, Cantrip, Concentrate, Manipulate, Sanctified, Spirit]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 60 feet
+  targets: 1 creature
+  defense: Spell attack
+  summary: A beam of divine energy deals 2d4 spirit damage on a hit, double on a critical hit.
+  heightened: The damage increases by 1d4 for each rank above 1st.

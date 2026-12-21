@@ -1,0 +1,77 @@
+# Ported from CP14 by the CF converter.
+
+# Human Meat
+- type: entity
+  id: CFFoodMeatHuman
+  parent: CFFoodMeatBase
+  name: raw human meat
+  description: This meat has a suspicious look to it.
+  components:
+  - type: CFItemPrice
+    copper: 3
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    layers:
+      - state: human_meat1
+        map: [ "random" ]
+  - type: Item
+    size: Small
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 20
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 10
+      - ReagentId: Fat
+        Quantity: 2
+  - type: RandomSprite
+    available:
+      - random:
+          human_meat1: ""
+          human_meat2: ""
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodMeatHumanCooked
+  - type: Tag
+    tags:
+    - CFMeat
+
+- type: entity
+  id: CFFoodMeatHumanCooked
+  parent: CFFoodMeatHuman
+  name: cooked human meat
+  components:
+  - type: CFItemPrice
+    copper: 10
+  - type: Sprite
+    layers:
+      - state: human_meat1_cooked
+        map: [ "random" ]
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 20
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 6
+      - ReagentId: Protein
+        Quantity: 10
+      - ReagentId: Fat
+        Quantity: 2
+  - type: RandomSprite
+    available:
+      - random:
+          human_meat1_cooked: ""
+          human_meat2_cooked: ""
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1
+  - type: Tag
+    tags:
+    - CFMeat

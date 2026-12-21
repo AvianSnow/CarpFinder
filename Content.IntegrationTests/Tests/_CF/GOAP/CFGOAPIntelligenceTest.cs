@@ -5,11 +5,11 @@ using Content.Server.CF.GOAP;
 using Content.Server.CF.GOAP.Steering;
 using Content.Server.CF.GOAP.Tactics;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.CF.ZLevels;
 using Content.Server.CF.Outdoors;
 using Content.Server.CF.ZLevels.Core;
 using Content.Shared.CF.Character;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
 using Content.Shared.Gravity;
@@ -338,8 +338,7 @@ public sealed class CFGOAPIntelligenceTest : GameTest
             rat = SEntMan.SpawnAtPosition("CFWitTestRat", new EntityCoordinates(At(map, 0, 0).EntityId, At(map, 0, 0).Position + new Vector2(0.3f, 0f)));
             SEntMan.GetComponent<CFGOAPComponent>(rat).Intelligence = null;
             var flammable = SEntMan.EnsureComponent<FlammableComponent>(rat);
-            flammable.FireStacks = 2;
-            flammable.OnFire = true;
+            SEntMan.System<FlammableSystem>().SetFireStacks((rat, flammable), 2, ignite: true);
         });
 
         var facts = CFGOAPFact.None;

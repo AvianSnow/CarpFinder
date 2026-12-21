@@ -96,6 +96,10 @@ public sealed partial class CFCaveGenerator : CFSiteGenerator
     [DataField]
     public List<EntProtoId> Ore = new();
 
+    /// <summary>An optional shortcut between two dry tiles separated by a single wall.</summary>
+    [DataField]
+    public EntProtoId? Crevice;
+
     /// <summary>The chance each wall tile is ore.</summary>
     [DataField]
     public float OreChance = 0.04f;

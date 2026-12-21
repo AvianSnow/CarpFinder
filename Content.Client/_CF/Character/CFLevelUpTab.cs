@@ -4,7 +4,6 @@ using Content.Client.CF.Lobby.UI.CharacterBuilder;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Languages;
-using Content.Shared.CF.Preferences;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
@@ -84,8 +83,16 @@ public sealed partial class CFLevelUpTab : BoxContainer
         }
 
         var ready = xp.CanLevelUp(combat.Level) && xp.Build != null;
-        if (entity == _entity && combat.Level == _level && ready == _ready && Equals(xp.Build, _source))
+        var sameBuild = entity == _entity && combat.Level == _level && ready == _ready && Equals(xp.Build, _source);
+        if (sameBuild && _request == xp.Retraining)
             return;
+
+        _request = xp.Retraining;
+        if (sameBuild && ready)
+        {
+            Rebuild();
+            return;
+        }
 
         _entity = entity;
         _level = combat.Level;
@@ -111,6 +118,7 @@ public sealed partial class CFLevelUpTab : BoxContainer
             _body.RemoveAllChildren();
             _accept.Visible = false;
             _missing.Visible = false;
+            AddRetraining();
             return;
         }
 
@@ -178,6 +186,7 @@ public sealed partial class CFLevelUpTab : BoxContainer
             }
         }
 
+        AddRetraining();
         RefreshMissing();
     }
 
@@ -317,36 +326,37 @@ public sealed partial class CFLevelUpTab : BoxContainer
 
     private Control BoostsRow()
     {
+        var boosts = _build!.BoostsAt(Next);
         var box = new BoxContainer { Orientation = LayoutOrientation.Horizontal, SeparationOverride = 4 };
         foreach (var ability in Enum.GetValues<CFAbility>())
         {
-            var picked = _build!.AbilityBoostsLevel5.Contains(ability);
+            var picked = boosts.Contains(ability);
             var button = new Button
             {
                 Text = Loc.GetString($"cf-ability-short-{ability.ToString().ToLowerInvariant()}"),
                 ToggleMode = true,
                 Pressed = picked,
-                Disabled = !picked && _build.AbilityBoostsLevel5.Count >= CFAttributeMath.LevelFiveBoostCount,
+                Disabled = !picked && boosts.Count >= CFAttributeMath.LevelBoostCount,
             };
             var captured = ability;
             button.OnToggled += args =>
             {
                 if (args.Pressed)
-                    _build.AbilityBoostsLevel5.Add(captured);
+                    boosts.Add(captured);
                 else
-                    _build.AbilityBoostsLevel5.Remove(captured);
+                    boosts.Remove(captured);
                 Changed();
             };
             box.AddChild(button);
         }
 
-        return Row(Loc.GetString("cf-levelup-boosts-pick", ("count", CFAttributeMath.LevelFiveBoostCount)), box);
+        return Row(Loc.GetString("cf-levelup-boosts-pick", ("count", CFAttributeMath.LevelBoostCount)), box);
     }
 
     private Control LanguageRow()
     {
         var options = CFLevelUp.LanguageOptions(_prototypes, _build!, _ancestryId, _modifiers, _known);
-        var current = CFLevelUp.LevelFiveLanguage(_prototypes, _build!, _ancestryId, _modifiers);
+        var current = CFLevelUp.BoostLanguage(_prototypes, _build!, _ancestryId, _modifiers);
         var button = new OptionButton();
         button.AddItem(Loc.GetString("cf-levelup-choose"), 0);
         for (var i = 0; i < options.Count; i++)

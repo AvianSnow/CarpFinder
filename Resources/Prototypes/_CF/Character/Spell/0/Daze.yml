@@ -1,0 +1,16 @@
+- type: cfSpell
+  id: Daze
+  name: Daze
+  rank: 0
+  traditions: [Arcane, Divine, Occult]
+  traits: [Cantrip, Concentrate, Manipulate, Mental, Nonlethal]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 60 feet
+  targets: 1 creature
+  defense: Will
+  summary: Mental damage equal to your spellcasting modifier, or double that on a critical failure. A damaged target cannot use reactions.
+  criticalSuccess: The creature is unaffected.
+  success: Half damage.
+  failure: Full damage and the target cannot take reactions until the start of your next turn.
+  criticalFailure: Double damage, and the target cannot take reactions until the start of your next turn.

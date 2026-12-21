@@ -16,6 +16,12 @@
       proficiencies:
       - Fortitude
       rank: Expert
+  - level: 7
+    name: Third Doctrine
+    grants:
+    - !type:CFGrantProficiency
+      proficiencies: [Spellcasting]
+      rank: Expert
 
 - type: cfClassChoice
   id: DoctrineWarpriest
@@ -45,4 +51,11 @@
       proficiencies:
       - MartialWeapons
       rank: Trained
+  - level: 7
+    name: Third Doctrine
+    grants:
+    - !type:CFGrantProficiency
+      proficiencies: [SimpleWeapons, MartialWeapons, Unarmed]
+      rank: Expert
+    - !type:CFGrantWarpriestExpertise
 

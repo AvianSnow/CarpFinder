@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: TelekineticProjectile
+  name: Telekinetic Projectile
+  rank: 0
+  traditions: [Arcane, Occult]
+  traits: [Attack, Cantrip, Concentrate, Manipulate]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: 1 creature
+  defense: Spell attack
+  summary: You hurl an unattended object. On a hit it deals 1d6 bludgeoning, piercing, or slashing damage, plus your spellcasting modifier.
+  heightened: Damage increases by 1d6 at 3rd rank and every 2 ranks after.

@@ -98,6 +98,108 @@ public sealed class CFMegaShaperTest
         });
     }
 
+    /// <summary>
+    /// A party that comes down a stair into the lair lands in a small chamber before the rest room's front wall: it
+    /// opens into the rest room and nowhere else, so the room is met before the cavern, and the boss is far from it too.
+    /// </summary>
+    [Test]
+    public void TheLairIsComeIntoThroughALandingBeforeTheRestRoom([Range(0, 15)] int seed)
+    {
+        var axis = Axes[seed % 4];
+        var lair = Lair();
+        var shape = new CFSiteShape();
+        var position = new Vector2i(7, -3);
+        var built = CFLairShaper.Shape(lair, Rest(), seed, position, axis, shape);
+        var rest = built.Rest;
+        var restTiles = new HashSet<Vector2i>();
+        for (var x = rest.Bounds.Left; x < rest.Bounds.Right; x++)
+        {
+            for (var y = rest.Bounds.Bottom; y < rest.Bounds.Top; y++)
+            {
+                restTiles.Add(new Vector2i(x, y));
+            }
+        }
+
+        int Along(Vector2i tile) => tile.X * axis.X + tile.Y * axis.Y;
+
+        var open = new HashSet<Vector2i>(shape.Walkable);
+        open.UnionWith(shape.Crossable);
+        var centre = CFLairShaper.LandingCentre(lair, position, axis);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(shape.Arrivals, Is.Not.Empty, "The lair has a landing.");
+            Assert.That(shape.Arrivals.All(shape.Walkable.Contains), "The landing is open floor.");
+            Assert.That(shape.Arrivals, Does.Contain(centre), "The landing's centre is where the shaper says.");
+            foreach (var step in Axes)
+            {
+                Assert.That(shape.Arrivals, Does.Contain(centre + step), "A stair can climb any way from the centre.");
+                Assert.That(shape.Arrivals, Does.Contain(centre - step));
+            }
+
+            Assert.That(shape.Arrivals.All(t => (t - built.Boss).Length > lair.SafeDistance), "The boss is out of reach of the landing.");
+            Assert.That(shape.Arrivals.Max(Along), Is.LessThan(restTiles.Min(Along)), "The landing is in front of the rest room.");
+            Assert.That(shape.Arrivals.Any(restTiles.Contains), Is.False);
+
+            // Without the rest room the landing leads nowhere: every way on goes through it.
+            var withoutRoom = new HashSet<Vector2i>(open);
+            withoutRoom.ExceptWith(restTiles);
+            var parts = CFSiteTiles.Parts(withoutRoom);
+            var landingPart = parts.Single(p => p.Contains(centre));
+            Assert.That(landingPart.Contains(built.Boss), Is.False, "The cavern is reached only through the rest room.");
+            Assert.That(landingPart.All(t => shape.Arrivals.Contains(t) || Along(t) < restTiles.Min(Along)),
+                "The landing opens into nothing but the rest room.");
+        });
+    }
+
+    /// <summary>
+    /// The landing is the lair's entrance and a closed room: every step off it meets a wall, but for a doorway three
+    /// tiles wide straight on into the rest room.
+    /// </summary>
+    [Test]
+    public void TheLandingIsWalledAllRoundButForItsDoorway([Range(0, 15)] int seed)
+    {
+        var axis = Axes[seed % 4];
+        var lair = Lair();
+        var shape = new CFSiteShape();
+        var position = new Vector2i(-4, 9);
+        CFLairShaper.Shape(lair, Rest(), seed, position, axis, shape);
+
+        int Along(Vector2i tile) => tile.X * axis.X + tile.Y * axis.Y;
+        int Across(Vector2i tile) => tile.X * axis.Y - tile.Y * axis.X;
+
+        var open = new HashSet<Vector2i>(shape.Walkable);
+        open.UnionWith(shape.Crossable);
+        var doorway = new HashSet<Vector2i>();
+        Assert.Multiple(() =>
+        {
+            Assert.That(shape.Arrivals, Is.Not.Empty, "The lair has a landing.");
+            foreach (var tile in shape.Arrivals)
+            {
+                foreach (var step in Axes)
+                {
+                    var next = tile + step;
+                    if (shape.Arrivals.Contains(next))
+                        continue;
+
+                    if (open.Contains(next))
+                    {
+                        doorway.Add(next);
+                        continue;
+                    }
+
+                    Assert.That(shape.WallOverrides.ContainsKey(next), $"Off the landing at {tile}, {next} is walled.");
+                }
+            }
+
+            Assert.That(doorway, Has.Count.EqualTo(3), "The landing opens by one doorway, three tiles wide.");
+            Assert.That(doorway.Select(Along).Distinct().Single(), Is.EqualTo(shape.Arrivals.Max(Along) + 1),
+                "The doorway is straight on, in the landing's far wall.");
+            var across = doorway.Select(Across).OrderBy(a => a).ToArray();
+            Assert.That(across[2] - across[0], Is.EqualTo(2), "The doorway's tiles are side by side.");
+        });
+    }
+
     private static CFMegaGenerator Mega()
     {
         return new CFMegaGenerator
@@ -195,5 +297,58 @@ public sealed class CFMegaShaperTest
                     break;
             }
         });
+    }
+
+    /// <summary>
+    /// A lair with several ways in has a side passage for each way past the first, out from the cavern across the way in,
+    /// each ending in a chamber a stair can come down into (<see cref="CFSiteShape.MoreArrivals"/>): joined to the cavern,
+    /// apart from the landing, where <see cref="CFLairShaper.SideChambers"/> says, and the boss no nearer the rest room.
+    /// </summary>
+    [Test]
+    public void SidePassagesJoinTheCavern([Range(0, 7)] int seed, [Values(1, 2, 3)] int ways)
+    {
+        var axis = Axes[seed % Axes.Length];
+        var lair = Lair();
+        lair.Ways = ways;
+        var position = new Vector2i(7, -3);
+        var shape = new CFSiteShape();
+        var built = CFLairShaper.Shape(lair, Rest(), seed, position, axis, shape);
+
+        Assert.That(shape.MoreArrivals, Has.Count.EqualTo(ways - 1), "A side chamber for each way in past the landing.");
+        var planned = CFLairShaper.SideChambers(lair, position, axis);
+        Assert.That(planned, Has.Count.EqualTo(ways - 1));
+
+        // Walked from the boss: the cavern, and whatever joins it.
+        var reached = new HashSet<Vector2i> { built.Boss };
+        var open = new Queue<Vector2i>();
+        open.Enqueue(built.Boss);
+        while (open.TryDequeue(out var tile))
+        {
+            foreach (var step in Axes)
+            {
+                var next = tile + step;
+                if (shape.Walkable.Contains(next) && reached.Add(next))
+                    open.Enqueue(next);
+            }
+        }
+
+        for (var i = 0; i < shape.MoreArrivals.Count; i++)
+        {
+            var chamber = shape.MoreArrivals[i];
+            Assert.That(chamber.SetEquals(planned[i]), $"Chamber {i} lies where it is said to.");
+            Assert.That(chamber, Has.Count.GreaterThanOrEqualTo(9), "Room for a stair.");
+            Assert.That(chamber.All(reached.Contains), $"Chamber {i} is joined to the cavern.");
+            Assert.That(chamber.Overlaps(shape.Arrivals), Is.False, "It is not the landing.");
+            Assert.That(chamber.All(t => shape.Arrivals.All(a => (a - t).Length >= 12)), "It is far from the landing.");
+        }
+
+        for (var x = built.Rest.Bounds.Left; x < built.Rest.Bounds.Right; x++)
+        {
+            for (var y = built.Rest.Bounds.Bottom; y < built.Rest.Bounds.Top; y++)
+            {
+                Assert.That((new Vector2i(x, y) - built.Boss).Length, Is.GreaterThan(lair.SafeDistance),
+                    "The boss stays out of reach of the rest room.");
+            }
+        }
     }
 }

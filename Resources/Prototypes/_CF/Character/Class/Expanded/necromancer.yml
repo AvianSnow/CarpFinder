@@ -1,4 +1,4 @@
-# CarpFinder: remaster class, levels 1-5.
+# CarpFinder Necromancer through level 10. https://2e.aonprd.com/Classes.aspx?ID=75
 - type: cfClass
   id: Necromancer
   book: Expanded
@@ -41,6 +41,11 @@
       - [ 2, 1 ]
       - [ 2, 2 ]
       - [ 2, 2, 1 ]
+      - [ 2, 2, 2 ]
+      - [ 2, 2, 2, 1 ]
+      - [ 2, 2, 2, 2 ]
+      - [ 2, 2, 2, 2, 1 ]
+      - [ 2, 2, 2, 2, 2 ]
     prepared: true
   features:
     - level: 1
@@ -113,5 +118,19 @@
         - !type:CFGrantProficiency
           proficiencies:
             - Reflex
+          rank: Expert
+    - level: 7
+      name: "Expert Necromancy"
+      description: "You reach expert rank in spell attacks and spell DC."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Spellcasting]
+          rank: Expert
+    - level: 7
+      name: "Perception Expertise"
+      description: "You reach expert rank in Perception."
+      grants:
+        - !type:CFGrantProficiency
+          proficiencies: [Perception]
           rank: Expert
   # Class key-attribute boost is applied from keyAbility in code (PF2e).

@@ -111,12 +111,18 @@ public sealed class CFAdventureSiteTest : GameTest
 
     private CFAdventureSitePrototype Cave => Server.ProtoMan.Index(new ProtoId<CFAdventureSitePrototype>("Cave"));
 
-    private int XpOf(EntProtoId id, int partyLevel)
+    private int XpOf(EntProtoId id, int partyLevel, bool weak = false)
     {
         var factory = SEntMan.ComponentFactory;
         Assert.That(Server.ProtoMan.Index(id).TryComp(out CFCombatantComponent combat, factory));
-        CFExperienceAwards.TryAdversary(combat!.Level - partyLevel, out var xp);
+        CFExperienceAwards.TryAdversary(combat!.Level - (weak ? 1 : 0) - partyLevel, out var xp);
         return xp;
+    }
+
+    private int LevelOf(EntProtoId id)
+    {
+        Assert.That(Server.ProtoMan.Index(id).TryComp(out CFCombatantComponent combat, SEntMan.ComponentFactory));
+        return combat!.Level;
     }
 
     private async Task<EntityCoordinates> Build(int level, int size, int seed, CFAdventureSitePrototype site = null)
@@ -147,6 +153,187 @@ public sealed class CFAdventureSiteTest : GameTest
             Assert.That(CFEncounterRules.Budget(CFThreat.Moderate, 5), Is.EqualTo(100), "One more character adds 20.");
             Assert.That(CFEncounterRules.Budget(CFThreat.Severe, 3), Is.EqualTo(90), "One fewer takes 30.");
             Assert.That(CFEncounterRules.Budget(CFThreat.Moderate, 1), Is.EqualTo(20));
+            Assert.That(CFEncounterRules.Budget(CFThreat.Trivial, 4), Is.EqualTo(40));
+            Assert.That(CFEncounterRules.Budget(CFThreat.Trivial, 6), Is.EqualTo(60), "Trivial adds 10 a character.");
+            Assert.That(CFEncounterRules.Budget(CFThreat.Low, 5), Is.EqualTo(75), "Low adds 15 a character, not 20.");
+            Assert.That(CFEncounterRules.Budget(CFThreat.Low, 2), Is.EqualTo(30));
+            Assert.That(CFEncounterRules.Budget(CFThreat.Extreme, 5), Is.EqualTo(200));
+            Assert.That(CFEncounterRules.Budget(CFThreat.Extreme, 1), Is.EqualTo(40));
+        });
+    }
+
+    /// <summary>GM Core's creature costs, and what may not be picked at all.</summary>
+    [Test]
+    public void CreatureCostsFollowTheTable()
+    {
+        var expected = new Dictionary<int, int>
+        {
+            { -4, 10 }, { -3, 15 }, { -2, 20 }, { -1, 30 }, { 0, 40 }, { 1, 60 }, { 2, 80 }, { 3, 120 }, { 4, 160 },
+        };
+
+        Assert.Multiple(() =>
+        {
+            foreach (var (relative, xp) in expected)
+            {
+                Assert.That(CFEncounterRules.TryCost(5 + relative, 5, false, out var cost), $"Party level {relative:+0;-0;+0} may be picked.");
+                Assert.That(cost, Is.EqualTo(xp));
+            }
+
+            Assert.That(CFEncounterRules.TryCost(10, 5, false, out _), Is.False, "Party level + 5 is never picked.");
+            Assert.That(CFEncounterRules.TryCost(0, 5, false, out _), Is.False, "Party level - 5 is never picked.");
+            Assert.That(CFEncounterRules.TryCost(10, 5, true, out var weak) && weak == 160, "A weak + 5 counts as + 4.");
+            Assert.That(CFEncounterRules.MaxRelative(CFThreat.Moderate), Is.EqualTo(2));
+            Assert.That(CFEncounterRules.MaxRelative(CFThreat.Severe), Is.EqualTo(4));
+        });
+    }
+
+    /// <summary>
+    /// The bug players met: a level 1 party of four, two ghouls (level 1) and four skeleton guards (level -1) in one room,
+    /// 160 XP, an extreme fight. As a moderate quest fight, weak saves only 40 of it, so it is reported as over (and a
+    /// quarry that must all appear is then set out apart); a group that may come smaller is trimmed to fit.
+    /// </summary>
+    [Test]
+    public void AQuestFightIsWeakenedToItsBudget()
+    {
+        var levels = new List<int> { 1, 1, -1, -1, -1, -1 };
+        var (weak, cost) = CFEncounterRules.WeakenToFit(levels, 1, CFEncounterRules.Budget(CFThreat.Moderate, 4));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(weak.All(w => w), "Everything is made weak before giving up.");
+            Assert.That(cost, Is.EqualTo(120), "Two weak ghouls (30 each) and four weak guards (15 each).");
+        });
+
+        var (fewWeak, fewCost) = CFEncounterRules.WeakenToFit(new List<int> { 1, 1, 1 }, 1, 100);
+        Assert.Multiple(() =>
+        {
+            Assert.That(fewCost, Is.LessThanOrEqualTo(100), "Three ghouls (120) fit 100 with two made weak.");
+            Assert.That(fewWeak.Count(w => w), Is.EqualTo(2), "Only as many are made weak as it takes.");
+        });
+
+        var (keep, _, trimmed) = CFEncounterRules.TrimToFit(levels, 1, CFEncounterRules.Budget(CFThreat.Low, 2));
+        Assert.Multiple(() =>
+        {
+            Assert.That(trimmed, Is.LessThanOrEqualTo(30), "A low fight for two is 30 XP.");
+            Assert.That(keep.Count(k => k), Is.LessThan(levels.Count), "What still does not fit is left out.");
+        });
+    }
+
+    private static readonly CFThreat[] FiveRooms =
+        { CFThreat.Low, CFThreat.Low, CFThreat.Moderate, CFThreat.Moderate, CFThreat.Severe };
+
+    /// <summary>A standard voyage of three floors climbs to a severe core and never past it, for every party size.</summary>
+    [Test]
+    public void AStandardDescentClimbsToASevereCore()
+    {
+        Assert.Multiple(() =>
+        {
+            foreach (var size in new[] { 1, 2, 3, 4, 5, 6 })
+            {
+                var ceiling = CFEncounterPacing.Ceiling(CFDungeonKind.Standard, size);
+                Assert.That(ceiling, Is.EqualTo(Math.Max(30, 120 * size / 4)), $"Severe for {size}.");
+
+                var previous = 0;
+                for (var floor = 0; floor < 3; floor++)
+                {
+                    var slots = CFEncounterPacing.Slots(FiveRooms, size, new CFDungeonPacing(CFDungeonKind.Standard, floor, 3));
+                    Assert.That(slots, Has.Count.EqualTo(FiveRooms.Length), "The number of rooms is the site's.");
+                    foreach (var slot in slots)
+                    {
+                        Assert.That(slot.Budget, Is.LessThanOrEqualTo(ceiling), $"Floor {floor} for {size} stays under severe.");
+                        if (slot.Quiet)
+                            continue;
+
+                        Assert.That(slot.Budget, Is.GreaterThanOrEqualTo(previous), "Fights only get harder toward the core.");
+                        previous = slot.Budget;
+                    }
+
+                    Assert.That(slots[^1].Core, Is.EqualTo(floor == 2), "Only the deepest floor's last room is the core.");
+                }
+
+                Assert.That(previous, Is.EqualTo(ceiling), "The core is the ceiling.");
+            }
+
+            var first = CFEncounterPacing.Slots(FiveRooms, 4, new CFDungeonPacing(CFDungeonKind.Standard, 0, 3));
+            Assert.That(first.All(s => s.Budget is >= 40 and <= 60), "The first floor is trivial to low.");
+        });
+    }
+
+    /// <summary>A mega dungeon's deep floors are severe and only its core extreme.</summary>
+    [Test]
+    public void AMegaDescentEndsInAnExtremeCore()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(CFEncounterPacing.Ceiling(CFDungeonKind.Mega, 4), Is.EqualTo(160));
+            Assert.That(CFEncounterPacing.Ceiling(CFDungeonKind.Mega, 6), Is.EqualTo(240));
+
+            var deep = CFEncounterPacing.Slots(new[] { CFThreat.Moderate, CFThreat.Severe }, 4,
+                new CFDungeonPacing(CFDungeonKind.Mega, 3, 5));
+            Assert.That(deep.All(s => s.Budget <= 120), "Above the core, a mega dungeon is at most severe.");
+            Assert.That(deep[^1].Budget, Is.EqualTo(120));
+
+            var core = CFEncounterPacing.Slots(FiveRooms, 4, new CFDungeonPacing(CFDungeonKind.Mega, 4, 5));
+            Assert.That(core[^1].Budget, Is.EqualTo(160));
+            Assert.That(core.Take(core.Count - 1).All(s => s.Budget <= 120), "Only the core is extreme.");
+
+            var village = CFEncounterPacing.Slots(new[] { CFThreat.Low, CFThreat.Moderate }, 4, new CFDungeonPacing(CFDungeonKind.Mega, 0, 5));
+            Assert.That(village.All(s => s.Budget <= 60), "The first stage is trivial to low.");
+        });
+    }
+
+    [Test]
+    public void AQuarterOfAFloorsRoomsAreQuiet()
+    {
+        Assert.Multiple(() =>
+        {
+            var slots = CFEncounterPacing.Slots(FiveRooms, 4, new CFDungeonPacing(CFDungeonKind.Standard, 0, 3));
+            Assert.That(slots.Count(s => s.Quiet), Is.EqualTo(1), "One of the four rooms before the last.");
+            Assert.That(slots[^1].Quiet, Is.False, "The floor's last fight always happens.");
+            Assert.That(CFEncounterPacing.Slots(new[] { CFThreat.Low, CFThreat.Moderate }, 4,
+                new CFDungeonPacing(CFDungeonKind.Standard, 0, 1)).Any(s => s.Quiet), Is.False, "Two rooms are both fights.");
+            Assert.That(CFEncounterPacing.Slots(FiveRooms, 4, null).Any(s => s.Quiet), Is.False, "An unpaced site keeps all its fights.");
+        });
+    }
+
+    /// <summary>At party level 1 or 2 nothing above + 2 is picked, boss fights included.</summary>
+    [Test]
+    public void LowLevelPartiesMeetNothingAbovePlusTwo()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(CFEncounterRules.MaxRelative(CFThreat.Extreme, 1), Is.EqualTo(2));
+            Assert.That(CFEncounterRules.MaxRelative(CFThreat.Severe, 2), Is.EqualTo(2));
+            Assert.That(CFEncounterRules.MaxRelative(CFThreat.Extreme, 3), Is.EqualTo(4));
+            Assert.That(CFEncounterRules.MaxRelative(CFThreat.Low, 5), Is.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task ALevelOneCoreHasNothingAbovePlusTwo()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            for (var i = 0; i < 25; i++)
+            {
+                var plan = Sites.PlanEncounter(Sites.CreaturesFor(Cave), CFThreat.Severe, 120, 1, 4);
+                Assert.That(plan.All(c => LevelOf(c.Id) - (c.Weak ? 1 : 0) - 1 <= 2), "No + 3 or + 4 boss at level 1.");
+                Assert.That(plan.Sum(c => XpOf(c.Id, 1, c.Weak)), Is.LessThanOrEqualTo(120));
+            }
+        });
+    }
+
+    [Test]
+    public void TheHardestThreatIsFoundAndOrdinaryRoomsAreCapped()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(CFEncounterRules.Hardest(new[] { CFThreat.Low, CFThreat.Severe, CFThreat.Moderate }), Is.EqualTo(1));
+            Assert.That(CFEncounterRules.Hardest(new[] { CFThreat.Moderate, CFThreat.Moderate }), Is.EqualTo(1));
+            Assert.That(CFEncounterRules.Hardest(new[] { CFThreat.Trivial, CFThreat.Low }), Is.EqualTo(1));
+            Assert.That(CFEncounterRules.StandardRoom(CFThreat.Extreme), Is.EqualTo(CFThreat.Moderate));
+            Assert.That(CFEncounterRules.StandardRoom(CFThreat.Low), Is.EqualTo(CFThreat.Low));
+            Assert.That(CFEncounterRules.QuestThreat(CFQuestTier.Major), Is.EqualTo(CFThreat.Severe));
         });
     }
 
@@ -175,9 +362,31 @@ public sealed class CFAdventureSiteTest : GameTest
                     for (var i = 0; i < 25; i++)
                     {
                         var plan = Sites.PlanEncounter(Sites.CreaturesFor(Cave), threat, level, 4);
-                        Assert.That(plan.Sum(id => XpOf(id, level)), Is.LessThanOrEqualTo(CFEncounterRules.Budget(threat, 4)));
+                        Assert.That(plan.Sum(c => XpOf(c.Id, level, c.Weak)), Is.LessThanOrEqualTo(CFEncounterRules.Budget(threat, 4)));
                         Assert.That(plan, Is.Not.Empty);
+                        Assert.That(plan.All(c => LevelOf(c.Id) - level <= CFEncounterRules.MaxRelative(threat)),
+                            $"A {threat} encounter at level {level} takes nothing above party level + {CFEncounterRules.MaxRelative(threat)}.");
                     }
+                }
+            }
+        });
+    }
+
+    /// <summary>
+    /// The budget follows the party's size: a party of two spends half a party of four's, and a party of six more.
+    /// </summary>
+    [Test]
+    public async Task EncountersScaleWithTheParty()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var size in new[] { 1, 2, 3, 5, 6 })
+            {
+                for (var i = 0; i < 25; i++)
+                {
+                    var plan = Sites.PlanEncounter(Sites.CreaturesFor(Cave), CFThreat.Moderate, 1, size);
+                    Assert.That(plan.Sum(c => XpOf(c.Id, 1, c.Weak)), Is.LessThanOrEqualTo(CFEncounterRules.Budget(CFThreat.Moderate, size)),
+                        $"A moderate fight for {size} at level 1.");
                 }
             }
         });

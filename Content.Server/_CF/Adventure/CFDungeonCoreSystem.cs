@@ -1,5 +1,7 @@
+using Content.Server.CF.Airship;
 using Content.Server.CF.Character;
 using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Airship;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
@@ -39,6 +41,7 @@ public sealed partial class CFDungeonCoreSystem : EntitySystem
         _experience.AwardGroup(group, ent.Comp.Xp);
         foreach (var member in group)
         {
+            EntityManager.System<CFHeroPointSystem>().Award(member);
             _popup.PopupEntity(Loc.GetString("cf-dungeon-core-broken"), member, member, PopupType.Large);
         }
 

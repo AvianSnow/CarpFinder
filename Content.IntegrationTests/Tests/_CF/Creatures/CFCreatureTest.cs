@@ -8,15 +8,17 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Preferences;
 using Content.Shared.CombatMode;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Weapons.Melee;
+using Robust.Client.ResourceManagement;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests.CF.Creatures;
 
@@ -42,6 +44,23 @@ public sealed class CFCreatureTest : GameTest
     private static readonly Box2i Footprint = new(-1, -1, 4, 2);
 
     public override PoolSettings PoolSettings => new() { Connected = false };
+
+    [TestCase("giant_frog", 32)]
+    [TestCase("medium_frog", 16)]
+    public async Task FrogSpritesHaveFourFacingsAndADefeatedPose(string sprite, int pixels)
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var cache = Client.ResolveDependency<IResourceCache>();
+            var path = new ResPath($"/Textures/_CF/Mobs/Creatures/Animal/{sprite}.rsi");
+            var sheet = cache.GetResource<RSIResource>(path).RSI;
+            Assert.That(sheet.Size, Is.EqualTo(new Vector2i(pixels, pixels)));
+            Assert.That(sheet.TryGetState("alive", out var alive));
+            Assert.That(alive!.RsiDirections, Is.EqualTo(RsiDirectionType.Dir4));
+            Assert.That(sheet.TryGetState("dead", out var dead));
+            Assert.That(dead!.RsiDirections, Is.EqualTo(RsiDirectionType.Dir1));
+        });
+    }
 
     [TestPrototypes]
     private const string Prototypes = @"

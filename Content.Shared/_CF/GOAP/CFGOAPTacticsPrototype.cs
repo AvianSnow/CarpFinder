@@ -136,7 +136,7 @@ public sealed partial class CFGOAPTacticsPrototype : IPrototype, IInheritingProt
 
     /// <summary>
     /// What walking to cover before it shoots is worth, for greater cover from none; less cover is worth a share. 0
-    /// never walks to cover.
+    /// never walks to cover. Also sets the value of spending the last action to Take Cover after firing.
     /// </summary>
     [DataField]
     public float TurnCover;

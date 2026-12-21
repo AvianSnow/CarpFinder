@@ -1,0 +1,10 @@
+- type: cfSpell
+  id: Blur
+  name: Blur
+  rank: 2
+  traditions: [Arcane, Occult]
+  traits: [Concentrate, Illusion, Manipulate, Visual]
+  actionCost: Two
+  components: Somatic, verbal
+  duration: 1 minute
+  summary: You are concealed. Attacks against you must succeed at a DC 5 flat check or they miss.

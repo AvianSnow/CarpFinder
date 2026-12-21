@@ -24,6 +24,9 @@ public abstract partial class CFCraftRequirement
 
     /// <summary>"iron bar x2", shown in the workbench window.</summary>
     public abstract string Title(IPrototypeManager prototypes);
+
+    /// <summary>An entity whose sprite stands for this requirement in the workbench window, if any.</summary>
+    public virtual EntProtoId? IconEntity(IPrototypeManager prototypes) => null;
 }
 
 /// <summary>A number of a stack type, such as iron bars.</summary>
@@ -68,6 +71,9 @@ public sealed partial class CFStackRequirement : CFCraftRequirement
     {
         return $"{Loc.GetString(prototypes.Index(Stack).Name)} x{Count}";
     }
+
+    public override EntProtoId? IconEntity(IPrototypeManager prototypes)
+        => prototypes.TryIndex(Stack, out var stack) ? stack.Spawn.Id : null;
 }
 
 /// <summary>A number of one entity prototype, such as string.</summary>
@@ -112,6 +118,8 @@ public sealed partial class CFItemRequirement : CFCraftRequirement
     {
         return $"{prototypes.Index(ProtoId).Name} x{Count}";
     }
+
+    public override EntProtoId? IconEntity(IPrototypeManager prototypes) => ProtoId;
 }
 
 /// <summary>An amount of a material in anything on the bench, such as the iron in ore.</summary>
@@ -173,4 +181,7 @@ public sealed partial class CFMaterialRequirement : CFCraftRequirement
     {
         return $"{Loc.GetString(prototypes.Index(Material).Name)} x{Count}";
     }
+
+    public override EntProtoId? IconEntity(IPrototypeManager prototypes)
+        => prototypes.TryIndex(Material, out var material) ? material.StackEntity : null;
 }

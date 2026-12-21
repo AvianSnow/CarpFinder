@@ -13,6 +13,10 @@ public sealed partial class CFMagicKnowledgeComponent : Component
     [DataField, AutoNetworkedField]
     public Dictionary<string, string> Known = new();
 
+    /// <summary>Critical identifications also reveal whether the item is cursed.</summary>
+    [DataField, AutoNetworkedField]
+    public HashSet<string> ExaminedForCurses = new();
+
     /// <summary>Kinds this character failed to identify. It cannot try them again until its next long rest.</summary>
     [DataField, AutoNetworkedField]
     public HashSet<string> Failed = new();

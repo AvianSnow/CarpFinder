@@ -15,12 +15,18 @@ public sealed class CFShopkeeperBoundUserInterface(EntityUid owner, Enum uiKey) 
 
         _window = this.CreateWindow<CFShopWindow>();
         _window.Title = EntMan.GetComponentOrNull<MetaDataComponent>(Owner)?.EntityName ?? _window.Title;
-        if (EntMan.TryGetComponent(Owner, out CFShopkeeperComponent? keeper))
-            _window.Shop.Markup(keeper.Markup);
+        if (PlayerManager.LocalEntity is not { } buyer || !EntMan.TryGetComponent(Owner, out CFShopkeeperComponent? keeper))
+        {
+            Close();
+            return;
+        }
+
+        var markup = EntMan.System<CFShopkeeperSystem>().MarkupFor((Owner, keeper), buyer);
+        _window.Shop.Markup(markup);
 
         _window.Shop.Checkout = lines =>
         {
-            SendMessage(new CFShopkeeperBuyMessage(lines));
+            SendMessage(new CFShopkeeperBuyMessage(lines, markup));
             Close();
         };
     }

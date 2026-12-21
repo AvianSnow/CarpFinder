@@ -13,6 +13,7 @@
   grants:
     - !type:CFGrantEidolon
       name: aberrant eidolon
+      naturalVision: Darkvision
       constitution: 2
       intelligence: 1
       wisdom: 1
@@ -33,6 +34,7 @@
   grants:
     - !type:CFGrantEidolon
       name: angel eidolon
+      naturalVision: Darkvision
       constitution: 1
       intelligence: -1
       wisdom: 1
@@ -54,6 +56,7 @@
   grants:
     - !type:CFGrantEidolon
       name: anger phantom
+      naturalVision: Darkvision
       constitution: 3
       intelligence: 0
       wisdom: -1
@@ -74,6 +77,7 @@
   grants:
     - !type:CFGrantEidolon
       name: beast eidolon
+      naturalVision: LowLightVision
       constitution: 3
       intelligence: -1
       wisdom: 1
@@ -94,6 +98,7 @@
   grants:
     - !type:CFGrantEidolon
       name: construct eidolon
+      naturalVision: Darkvision
       constitution: 3
       intelligence: 1
       wisdom: 0
@@ -117,6 +122,7 @@
   grants:
     - !type:CFGrantEidolon
       name: demon eidolon
+      naturalVision: Darkvision
       constitution: 3
       intelligence: 0
       wisdom: -1
@@ -149,6 +155,7 @@
   grants:
     - !type:CFGrantEidolon
       name: devotion phantom
+      naturalVision: Darkvision
       constitution: 3
       intelligence: 0
       wisdom: 0
@@ -172,6 +179,7 @@
   grants:
     - !type:CFGrantEidolon
       name: dragon eidolon
+      naturalVision: Darkvision
       constitution: 1
       intelligence: 1
       wisdom: 0
@@ -192,6 +200,7 @@
   grants:
     - !type:CFGrantEidolon
       name: elemental eidolon
+      naturalVision: Darkvision
       constitution: 3
       intelligence: 0
       wisdom: 1
@@ -212,6 +221,7 @@
   grants:
     - !type:CFGrantEidolon
       name: fey eidolon
+      naturalVision: LowLightVision
       constitution: 0
       intelligence: 1
       wisdom: -1
@@ -230,6 +240,7 @@
   grants:
     - !type:CFGrantEidolon
       name: ooze eidolon
+      motionSenseFeet: 60
       constitution: 3
       intelligence: -1
       wisdom: 1
@@ -252,6 +263,7 @@
   grants:
     - !type:CFGrantEidolon
       name: plant eidolon
+      naturalVision: LowLightVision
       constitution: 3
       intelligence: -1
       wisdom: 1
@@ -272,6 +284,7 @@
   grants:
     - !type:CFGrantEidolon
       name: psychopomp eidolon
+      naturalVision: Darkvision
       constitution: 3
       intelligence: 0
       wisdom: 1
@@ -292,6 +305,7 @@
   grants:
     - !type:CFGrantEidolon
       name: swarm eidolon
+      naturalVision: LowLightVision
       constitution: 3
       intelligence: 0
       wisdom: 0
@@ -310,6 +324,7 @@
   grants:
     - !type:CFGrantEidolon
       name: undead eidolon
+      naturalVision: Darkvision
       constitution: 3
       intelligence: -1
       wisdom: 1

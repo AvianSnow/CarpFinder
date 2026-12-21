@@ -6,10 +6,15 @@ using Robust.Client.ComponentTrees;
 using Robust.Client.GameObjects;
 using Content.Server.CF.ZLevels.Core;
 using Content.Shared.GameTicking;
+using Content.Shared.CF;
+using Content.Shared.CF.Lighting;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.Maps;
 using Content.Shared.Station.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -55,6 +60,56 @@ public sealed class CFZLevelViewTest : GameTest
         Assert.That(Levels.TryAddMapsIntoNetwork(network, new Dictionary<EntityUid, int> { { low, 0 }, { high, 1 } }));
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task LightNeedsAnOpeningOnEveryFloor(bool fromAbove)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            Server.CfgMan.SetCVar(CFCVars.LightRules, true);
+            var low = Level();
+            var middle = Level();
+            var high = Level();
+            var network = Levels.CreateMapNetwork();
+            Assert.That(Levels.TryAddMapsIntoNetwork(network,
+                new Dictionary<EntityUid, int> { { low.Map, 0 }, { middle.Map, 1 }, { high.Map, 2 } }));
+            foreach (var map in new[] { low.Map, middle.Map, high.Map })
+                Maps.SetAmbientLight(SEntMan.GetComponent<MapComponent>(map).MapId, Color.Black);
+
+            var light = SEntMan.System<CFLightSystem>();
+            var source = fromAbove ? high : low;
+            var destination = fromAbove ? low : high;
+            var origin = new Vector2i(1, 1);
+            var lamp = SEntMan.SpawnAttachedTo(null, Maps.GridTileToLocal(source.Grid, source.Grid.Comp, origin));
+            var lights = SEntMan.System<Robust.Server.GameObjects.PointLightSystem>();
+            var point = lights.EnsureLight(lamp);
+            lights.SetRadius(lamp, 6f, point);
+            lights.SetEnergy(lamp, 2f, point);
+            lights.SetEnabled(lamp, true, point);
+            var target = new MapCoordinates(1.5f, 1.5f, SEntMan.GetComponent<MapComponent>(destination.Map).MapId);
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Darkness));
+            Maps.SetTile(high.Grid.Owner, high.Grid.Comp, origin, Tile.Empty);
+            light.Forget();
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Darkness));
+            Maps.SetTile(middle.Grid.Owner, middle.Grid.Comp, origin, Tile.Empty);
+            light.Forget();
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Dim));
+
+            var roofs = SEntMan.System<SharedRoofSystem>();
+            var roof = SEntMan.EnsureComponent<RoofComponent>(low.Grid);
+            roofs.SetRoof((low.Grid, low.Grid.Comp, roof), origin, true);
+            light.Forget();
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Darkness), "A roof closes the opening from either side.");
+            roofs.SetRoof((low.Grid, low.Grid.Comp, roof), origin, false);
+            light.Forget();
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Dim));
+
+            lights.SetRadius(lamp, 3f, point);
+            light.Forget();
+            Assert.That(light.LevelAt(target), Is.EqualTo(CFLightLevel.Darkness));
+        });
+    }
+
     /// <summary>Whether the player's session has an eye on that map.</summary>
     private bool EyeOn(EntityUid map)
     {
@@ -76,6 +131,55 @@ public sealed class CFZLevelViewTest : GameTest
         return CEntMan.TryGetEntity(net, out var local) &&
                CEntMan.TryGetComponent(local, out TransformComponent xform) &&
                xform.MapID != MapId.Nullspace;
+    }
+
+    [Test]
+    public async Task OnlyNearbyTransitDecksGetAnEye()
+    {
+        // The integration pool turns spatial PVS off by default.
+        await Server.WaitPost(() => Server.CfgMan.SetCVar(CVars.NetPVS, true));
+        EntityUid hero = default, near = default, far = default, cargo = default, remote = default;
+        await Server.WaitPost(() =>
+        {
+            var low = Level();
+            var high = Level();
+            Combine(low.Map, high.Map);
+            hero = SEntMan.SpawnAtPosition("MobHuman", Maps.GridTileToLocal(low.Grid, low.Grid.Comp, Vector2i.Zero));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+
+            (EntityUid Map, EntityUid Cargo) AddGap(float x)
+            {
+                var gap = Level();
+                SEntMan.System<SharedTransformSystem>().SetWorldPosition(gap.Grid, new Vector2(x, 0));
+                var transit = SEntMan.AddComponent<CFZTransitMapComponent>(gap.Map);
+                transit.LowerMap = low.Map;
+                transit.UpperMap = high.Map;
+                transit.PrimaryGrid = gap.Grid;
+                var crate = SEntMan.SpawnAtPosition(Thing, Maps.GridTileToLocal(gap.Grid, gap.Grid.Comp, Vector2i.Zero));
+                return (gap.Map, crate);
+            }
+
+            (near, cargo) = AddGap(0);
+            (far, remote) = AddGap(300);
+        });
+        await Pair.RunTicksSync(30);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(EyeOn(near));
+            Assert.That(EyeOn(far), Is.False);
+        });
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(ClientSees(cargo));
+            Assert.That(ClientSees(remote), Is.False);
+        });
+        await Server.WaitPost(() => SEntMan.DeleteEntity(near));
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(EyeOn(near), Is.False);
+            Assert.That(EyeOn(far), Is.False);
+        });
     }
 
     [Test]

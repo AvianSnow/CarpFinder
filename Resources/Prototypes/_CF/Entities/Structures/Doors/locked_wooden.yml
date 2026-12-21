@@ -1,0 +1,12 @@
+# Lock grades (Player Core): add one as a second parent, as in CFWoodDoorLocked below.
+# Force Open depends on the door, so set forceDc on the door when the default does not fit.
+# Stock click, verb and emag behaviour is off: only a key, a pick, or force gets past a CF lock.
+
+- type: entity
+  parent: [ WoodDoor, CFLockSimple ]
+  id: CFWoodDoorLocked
+  suffix: Locked
+  components:
+  - type: CFLock
+    forceDc: 20 # flimsy wooden door: expert task
+    keyId: Iron

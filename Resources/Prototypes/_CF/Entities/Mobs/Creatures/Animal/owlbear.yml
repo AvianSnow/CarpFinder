@@ -3,7 +3,7 @@
 # sickened 1, and slowed 1 too on a failure. The rules keep it slowed while it stays sickened: here both last 18
 # seconds, since nothing ends sickened early yet. Bloodcurdling Screech is an action of its own (CFActOwlbearScreech).
 # It fights in turns (tactics Owlbear) and is the dim tier of intelligence, Int -4: it charges through fire.
-# Sprite: _CF/Mobs/Monster/Animals/owlbear.rsi, by omsoyk (CC-BY-SA-4.0), 64x64, so it is drawn about two tiles wide.
+# Sprite: _CF/Mobs/Creatures/Animal/owlbear.rsi, by omsoyk (CC-BY-SA-4.0), 64x64, so it is drawn about two tiles wide.
 - type: entity
   parent: [CFBaseCreature]
   id: CFMobOwlbear
@@ -15,9 +15,10 @@
       description: cf-ghost-owlbear-desc
     - type: Sprite
       drawdepth: Mobs
+      scale: 1.5, 1.5
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CF/Mobs/Monster/Animals/owlbear.rsi
+          sprite: _CF/Mobs/Creatures/Animal/owlbear.rsi
           state: live
     - type: DamageStateVisuals
       states:
@@ -45,6 +46,7 @@
       lowLightVision: true
       impreciseFeet: 30
     - type: CFCombatant
+      size: Large
       level: 4
       armorClass: 21
       speedFeet: 25

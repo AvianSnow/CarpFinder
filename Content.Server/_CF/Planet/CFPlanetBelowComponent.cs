@@ -97,7 +97,14 @@ public sealed partial class CFPlanetBelowComponent : Component
     [DataField]
     public EntProtoId AutumnLeaves = "CFWallLeafAutumn";
 
-    /// <summary>How many floors a crypt or dungeon goes down, one on each level under the surface.</summary>
+    /// <summary>Levels between the open sky on top and the ground, when a voyage sets them. Null: as terrain tiers need.</summary>
+    [DataField]
+    public int? Above;
+
+    /// <summary>
+    /// How many floors a crypt or dungeon goes down, one on each level under the surface. On a voyage world it is the
+    /// number of earth levels under the ground (<c>world.Below</c>), not the crypt's own floors.
+    /// </summary>
     [DataField]
     public int DescentFloors = 3;
 
@@ -108,6 +115,19 @@ public sealed partial class CFPlanetBelowComponent : Component
     /// <summary>The rail round the opening above a stair.</summary>
     [DataField]
     public EntProtoId DescentRail = "CFStairOutline";
+
+    /// <summary>The hall's pitched roof on the level above the ground, as a village house has.</summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition> HallRoofTile = "CFRoofRed";
+
+    [DataField]
+    public EntProtoId HallRoofRamp = "CFZLevelStairsRoofRed";
+
+    [DataField]
+    public EntProtoId HallRoofRampCorner = "CFZLevelStairsRoofRedCorner";
+
+    [DataField]
+    public EntProtoId HallRoofRampInner = "CFZLevelStairsRoofRedCornerInner";
 
     [DataField]
     public EntProtoId HallWall = "CFWallStonebrick";
@@ -152,6 +172,26 @@ public sealed partial class CFPlanetBelowComponent : Component
     [ViewVariables]
     public HashSet<Vector2i> KeepTiles = new();
 
+    /// <summary>Milliseconds of building a tick may spend, though never less than one step.</summary>
+    [DataField]
+    public float BuildBudgetMs = 4f;
+
+    /// <summary>The tiles of a voyage's world: nothing is laid, queued or built outside. Null on the castle's planet.</summary>
+    [ViewVariables]
+    public Box2i? Bounds;
+
+    /// <summary>Tiles the bounds are grown by round the landing and the site.</summary>
+    [DataField]
+    public int BoundMargin = 32;
+
+    /// <summary>The thickness of the unbreakable band along the bounds' rim.</summary>
+    [DataField]
+    public int EdgeThickness = 3;
+
+    /// <summary>What the band is made of, on every level.</summary>
+    [DataField]
+    public EntProtoId EdgeWall = "CFWallDirtIndestructible";
+
     /// <summary>The round's seed.</summary>
     [ViewVariables]
     public int Seed;
@@ -167,11 +207,26 @@ public sealed partial class CFPlanetBelowComponent : Component
     public EntityUid? Network;
 
     /// <summary>
-    /// The grids of the levels above the surface that hold hills and trees, the first a level up: each tier's walls
+    /// The side, in tiles, of the grids the levels above the surface are cut into. A grid's tiles and collision
+    /// shapes go to a client whole, and since engine v299.1.0 a state that does not fit in 128 packets is never
+    /// delivered, so no grid may hold a whole level. It must divide <see cref="RegionSize"/>.
+    /// </summary>
+    [DataField]
+    public int LevelCellSize = 64;
+
+    /// <summary>
+    /// The maps of the levels above the surface that hold hills and trees, the first a level up: each tier's walls
     /// and top, and the crowns of the trees standing a level below. One more than the tallest tier.
     /// </summary>
     [ViewVariables]
-    public List<EntityUid> LevelGrids = new();
+    public List<EntityUid> LevelMaps = new();
+
+    /// <summary>
+    /// The grids on <see cref="LevelMaps"/>, by level (1 the first above the surface) and cell: see
+    /// <c>CFPlanetBelowSystem.CellOf</c>. A cell's grid is made when something is first laid in it.
+    /// </summary>
+    [ViewVariables]
+    public Dictionary<(int Level, Vector2i Cell), EntityUid> Cells = new();
 
     /// <summary>The levels under the surface, the first a level down: earth that crypts and dungeons are dug into.</summary>
     [ViewVariables]
@@ -202,6 +257,59 @@ public sealed partial class CFPlanetBelowComponent : Component
     /// <summary>When players are next looked for.</summary>
     [ViewVariables]
     public TimeSpan NextScan;
+
+    /// <summary>
+    /// Whether a region nobody is near, and that players have not changed (<see cref="Changed"/>), is taken away again,
+    /// to be built anew when someone comes back. Then only what is below the station's own level keeps ground near it
+    /// or has it built: a player on the castle, or an airship at its berth, keeps none. Off for a voyage's world, which
+    /// is small and deleted whole.
+    /// </summary>
+    [DataField]
+    public bool Unloads = true;
+
+    /// <summary>
+    /// How far, in tiles, the nearest player, body, companion or airship below the station must be from a region's
+    /// edge before the region may go. More than <see cref="LoadMargin"/>, or a region would be built and taken away in turns.
+    /// </summary>
+    [DataField]
+    public int UnloadMargin = 96;
+
+    /// <summary>How long a region must have had nobody near before it goes.</summary>
+    [DataField]
+    public TimeSpan UnloadAfter = TimeSpan.FromMinutes(2);
+
+    /// <summary>Regions with nobody near, and since when.</summary>
+    [ViewVariables]
+    public Dictionary<Vector2i, TimeSpan> Idle = new();
+
+    /// <summary>Regions being taken away, the first being worked on now.</summary>
+    [ViewVariables]
+    public List<CFPlanetRegionUnload> Unloading = new();
+
+    /// <summary>
+    /// Regions players changed: a tile laid or broken, something built, or a thing a player carried set down there.
+    /// They are never taken away, so what players build and leave lasts the round. Every other region goes once
+    /// nobody is near, even one players walked through, because the ground is one grid that a joining player is sent
+    /// whole (see "Game states have a size limit" in ss14rules.md).
+    /// </summary>
+    [ViewVariables]
+    public HashSet<Vector2i> Changed = new();
+
+    /// <summary>When regions with nobody near are next looked for.</summary>
+    [ViewVariables]
+    public TimeSpan NextUnloadCheck;
+}
+
+/// <summary>A region being taken away: the grids it left on other levels first, then its ground one chunk a step.</summary>
+public sealed class CFPlanetRegionUnload
+{
+    public Vector2i Region;
+
+    /// <summary>Grids still to delete: hill tiers and tree crowns, a site's storeys and cellars, a crypt's floors.</summary>
+    public List<EntityUid> Grids = new();
+
+    /// <summary>The next chunk of the region to clear, counted row by row.</summary>
+    public int NextChunk;
 }
 
 [DataDefinition]
@@ -267,4 +375,28 @@ public sealed class CFPlanetDescentBuilt
     public CFDescentStair Entry;
     public List<CFDescentStair> Stairs = new();
     public List<EntityUid> Floors = new();
+
+    /// <summary>
+    /// More stairs between floors, where there is more than one way down: each with the floor it climbs from, counted
+    /// as <see cref="Floors"/> is (1 the second floor). <see cref="Stairs"/> has the first of each pair of floors.
+    /// </summary>
+    public List<(int Floor, CFDescentStair Stair)> Forks = new();
+
+    /// <summary>More ways down from the surface, each a stair up from the first floor and the building over it.</summary>
+    public List<(CFDescentStair Entry, CFDescentHallPlan Hall)> Mouths = new();
+
+    /// <summary>The building on the surface over the way down.</summary>
+    public CFDescentHallPlan? Hall;
+
+    /// <summary>Whether the building stands on the ground it was asked to (a mega dungeon's forest), not where it fell back to.</summary>
+    public bool OnGround;
+
+    /// <summary>The ground the building was asked to stand on, if any.</summary>
+    public CFDescentGround? Ground;
+
+    /// <summary>Where the deepest floor's boss keeps its treasure (a lair's hoard), if it has one.</summary>
+    public Vector2i? Hoard;
+
+    /// <summary>The prototypes of what the building cleared from its box on the surface (trees, rocks), as it was set.</summary>
+    public List<string> Cleared = new();
 }

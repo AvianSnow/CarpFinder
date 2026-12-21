@@ -140,13 +140,15 @@ public static partial class CFHouseShaper
         CFSiteShape shape,
         bool raise = false,
         IReadOnlyDictionary<string, CFBuildingPlanEntry>? plans = null,
-        IReadOnlyDictionary<string, CFBuildingPlanLegendPrototype>? legends = null)
+        IReadOnlyDictionary<string, CFBuildingPlanLegendPrototype>? legends = null,
+        CFLevelBudget? budget = null)
     {
+        var levels = budget ?? CFLevelBudget.Default;
         var random = new System.Random(seed);
 
         // Basements roll on a stream of their own, so the rest of a village comes out as it did before it had any.
         var cellars = new System.Random(seed * 31 + 7919);
-        var book = new PlanBook(plans, raise);
+        var book = new PlanBook(plans, raise, levels);
         shape.WallIn = false;
         shape.Ground = gen.Ground;
 
@@ -183,7 +185,7 @@ public static partial class CFHouseShaper
             }
 
             if (raise && building.PlanId == null)
-                building.Storeys = RollStoreys(building.Type, random);
+                building.Storeys = RollStoreys(building.Type, random, levels.Above);
 
             Shell(gen, kinds, building, shape, random);
         }
@@ -191,7 +193,9 @@ public static partial class CFHouseShaper
         // Then the openings: storeys and their stairs, balconies and bridges, each marking what must stay clear.
         if (raise)
         {
-            Basements(gen, kinds, buildings, shape, cellars);
+            if (levels.Below >= 1)
+                Basements(gen, kinds, buildings, shape, cellars);
+
             Tunnels(gen, buildings, shape);
             Storeys(gen, kinds, buildings, shape, random);
             Balconies(gen, buildings, shape, random);
@@ -272,10 +276,10 @@ public static partial class CFHouseShaper
         return stamps;
     }
 
-    /// <summary>Rolls 1, 2 or 3 storeys by the type's weights. A type with none is always 1, and rolls nothing.</summary>
-    private static int RollStoreys(CFBuildingType type, System.Random random)
+    /// <summary>Rolls 1 to <paramref name="maxStoreys"/> storeys by the type's weights. A type with none is always 1, and rolls nothing.</summary>
+    private static int RollStoreys(CFBuildingType type, System.Random random, int maxStoreys)
     {
-        var count = Math.Min(3, type.Storeys.Count);
+        var count = Math.Min(Math.Max(1, maxStoreys), type.Storeys.Count);
         var total = 0f;
         for (var i = 0; i < count; i++)
         {
@@ -534,7 +538,7 @@ public static partial class CFHouseShaper
         // the generated layout instead. A flat village or a sky ruin draws as it always did.
         string? prefabTag = null;
         var prefabIndex = -1;
-        var needsBasement = book.Raise && type.BasementChance >= 1f;
+        var needsBasement = book.Raise && book.Budget.Below >= 1 && type.BasementChance >= 1f;
         if (!needsBasement && type.PrefabTag is { } tag && prefabs.TryGetValue(tag, out var sizes) && sizes.Count > 0
             && random.NextDouble() < type.PrefabChance)
         {

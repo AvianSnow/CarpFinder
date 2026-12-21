@@ -1,0 +1,12 @@
+cf-page-read = { $name } — { $text }
+cf-page-cannot-read = Hold the page outside combat. You need to see it, read its language and have training in one of its magical traditions.
+cf-page-failed = The writing eludes you. Further attempts on this page take a −2 penalty.
+cf-page-misread-fear = This looks like a charm intended to steady a frightened friend.
+cf-page-misread-resist = These diagrams seem to describe summoning a storm.
+cf-page-misread-heal = You read a warning about the dangers of negative energy.
+cf-page-misread-fireball = The notes explain how to keep a campfire burning all night.
+cf-page-learn = Learn { $name } ({ $tradition }) for up to { $price }
+cf-page-learned = You learn { $name } and spend { $cost } on materials. Prepare it in your Spells tab.
+cf-page-retry = You fail to learn { $name } and spend { $cost }. Try again after you gain a level.
+cf-page-copy = Spend today’s job copying { $name } ({ $tradition }) for a discount
+cf-page-credit = You finish the day’s work on { $name }. Studying it now costs up to { $price }.

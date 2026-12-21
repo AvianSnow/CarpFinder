@@ -1,6 +1,6 @@
+using Content.Shared.CF.Character;
 using System.Linq;
 using Content.Shared.CF;
-using Content.Shared.CF.Preferences;
 using Content.Shared.Preferences;
 using Robust.Shared.Player;
 

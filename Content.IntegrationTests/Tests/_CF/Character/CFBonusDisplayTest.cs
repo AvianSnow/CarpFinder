@@ -6,6 +6,7 @@ using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Cover;
 using Content.Shared.CF.Effects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
@@ -40,6 +41,15 @@ public sealed class CFBonusDisplayTest : GameTest
       Wisdom: 1
       Charisma: 0
   - type: CFCombatOptions
+  - type: CFFaction
+    faction: Neutral
+
+- type: entity
+  parent: CFDisplayHero
+  id: CFDisplayEnemy
+  components:
+  - type: CFFaction
+    faction: Monster
 ";
 
     private CFDevMap _map = default!;
@@ -72,6 +82,47 @@ public sealed class CFBonusDisplayTest : GameTest
         await Client.WaitAssertion(() =>
         {
             Assert.That(bonuses.Total(clientHero, CFBonusStat.ArmorClass), Is.Zero, "It ran out on the client too.");
+        });
+    }
+
+    [Test]
+    public async Task CoverIsShownForTheSelectedDirection()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 6, 2), avoidStructures: true);
+        EntityUid hero = default, foe = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = SEntMan.SpawnAttachedTo("CFDisplayHero", _map.Local(0, 0));
+            foe = SEntMan.SpawnAttachedTo("CFDisplayEnemy", _map.Local(4, 0));
+            SEntMan.SpawnAttachedTo("CFTableWooden", _map.Local(2, 0));
+            Assert.That(SEntMan.System<CFCoverSystem>().TryTakeCover(hero));
+        });
+        await Pair.RunTicksSync(5);
+        var player = CEntMan.GetEntity(SEntMan.GetNetEntity(hero));
+        var target = CEntMan.GetEntity(SEntMan.GetNetEntity(foe));
+        await Client.WaitAssertion(() =>
+        {
+            var cover = CEntMan.System<CFCoverSystem>();
+            var statuses = new List<CFHudStatus>();
+            CFHudUiController.AddCoverStatuses(statuses, cover, player, target);
+            Assert.That(statuses, Has.Count.EqualTo(3));
+            Assert.That(statuses[0].Good);
+            Assert.That(statuses[1].Text, Does.Contain("+4"));
+            Assert.That(statuses[1].Good);
+            Assert.That(statuses[2].Text, Does.Contain("+2"));
+            Assert.That(statuses[2].Good, Is.False);
+            statuses.Clear();
+            CFHudUiController.AddCoverStatuses(statuses, cover, player, null);
+            Assert.That(statuses, Has.Count.EqualTo(1));
+        });
+
+        await Server.WaitPost(() => SEntMan.System<CFCoverSystem>().EndCover(hero));
+        await Pair.RunTicksSync(5);
+        await Client.WaitAssertion(() =>
+        {
+            var statuses = new List<CFHudStatus>();
+            CFHudUiController.AddCoverStatuses(statuses, CEntMan.System<CFCoverSystem>(), player, null);
+            Assert.That(statuses, Is.Empty);
         });
     }
 

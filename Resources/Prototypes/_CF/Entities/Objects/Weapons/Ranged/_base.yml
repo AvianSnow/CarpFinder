@@ -1,0 +1,45 @@
+# Bases for firearms, from Guns & Gears. They load like crossbows: one round, and each shot pays for its reload.
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CFBaseFirearm
+  components:
+  - type: Item
+    size: Normal
+  - type: UseDelay
+    delay: 1
+  - type: Gun
+    minAngle: 0
+    maxAngle: 5
+    fireRate: 1
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/sniper.ogg
+    soundEmpty: null
+  - type: ItemSlots
+    slots:
+      projectiles:
+        name: Projectiles
+        startingItem: CFFirearmRound
+        insertSound: /Audio/Weapons/Guns/Misc/arrow_nock.ogg
+        whitelist:
+          tags:
+          - CFFirearmRound
+  - type: ContainerContainer
+    containers:
+      projectiles: !type:ContainerSlot
+  - type: ContainerAmmoProvider
+    container: projectiles
+
+- type: entity
+  abstract: true
+  parent: CFBaseFirearm
+  id: CFBaseFirearmTwoHanded
+  components:
+  - type: Item
+    size: Large
+  - type: Wieldable
+  - type: GunRequiresWield

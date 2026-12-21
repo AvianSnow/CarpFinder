@@ -25,6 +25,10 @@ public abstract partial class CFSharedZLevelsSystem
             return false;
 
         var networkUid = zMap.NetworkUid;
+        // A loaded station map can already have its depth before the stack is assembled.
+        if (!networkUid.IsValid())
+            return false;
+
         if (TerminatingOrDeleted(networkUid))
         {
             Log.Warning($"Trying access to terminated z-network, map: {mapUid}, outdated network uid: {networkUid}");
@@ -87,7 +91,13 @@ public abstract partial class CFSharedZLevelsSystem
         if (!Resolve(mapA, ref mapA.Comp, false) || !Resolve(mapB, ref mapB.Comp, false))
             return false;
 
-        if (mapA.Comp.NetworkUid != mapB.Comp.NetworkUid)
+        // Two unassigned maps both have UID zero. Also reject stale references during removal
+        // and replication until the manager and both maps agree on membership.
+        var uid = mapA.Comp.NetworkUid;
+        if (!uid.IsValid() || uid != mapB.Comp.NetworkUid || TerminatingOrDeleted(uid) ||
+            !_zNetworkQuery.TryComp(uid, out var network) ||
+            !network.ZLevels.TryGetValue(mapA.Comp.Depth, out var first) || first != mapA.Owner ||
+            !network.ZLevels.TryGetValue(mapB.Comp.Depth, out var second) || second != mapB.Owner)
             return false;
 
         offset = mapB.Comp.Depth - mapA.Comp.Depth;

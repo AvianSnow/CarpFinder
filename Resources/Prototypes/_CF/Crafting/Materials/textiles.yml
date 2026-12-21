@@ -1,0 +1,82 @@
+# CP14 workbench recipes for items this branch has. Materials and craft times are CP14's.
+# Level and rarity come from the result's CFItem: no CFItem means level 0, common.
+
+- type: craftingRecipe
+  id: LeatherFromScraps
+  tag: CFRecipeLeatherWorking
+  category: Materials
+  craftTime: 2
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFScrapLeather
+    count: 3
+  - !type:CFItemRequirement
+    protoId: CFString
+  result: CFLeather1
+
+- type: craftingRecipe
+  id: LeatherFromThin
+  tag: CFRecipeLeatherWorking
+  category: Materials
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFThinLeather
+    count: 2
+  - !type:CFItemRequirement
+    protoId: CFString
+  result: CFLeather1
+
+- type: craftingRecipe
+  id: Cloth
+  tag: CFRecipeSewing
+  category: Materials
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 2
+  result: CFCloth1
+
+- type: craftingRecipe
+  id: StringFromWeb
+  tag: CFRecipeSewing
+  category: Materials
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFWeb
+    count: 2
+  result: CFString
+
+- type: craftingRecipe
+  id: StringFromCloth
+  tag: CFRecipeSewing
+  category: Materials
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+  result: CFString
+  resultCount: 2
+
+- type: craftingRecipe
+  id: ClothFromCotton
+  tag: CFRecipeSewing
+  category: Materials
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFCotton
+    count: 2
+  result: CFCloth1
+
+- type: craftingRecipe
+  id: StringFromCotton
+  tag: CFRecipeSewing
+  category: Materials
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFCotton
+  result: CFString

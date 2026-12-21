@@ -22,6 +22,12 @@ public sealed partial class CFAfflictionPrototype : IPrototype
     [DataField(required: true)]
     public int Dc;
 
+    /// <summary>Level of the item, creature or effect that inflicts this affliction.</summary>
+    [DataField]
+    public int Level = 1;
+
+    public int CounteractRank => Math.Max(1, (Level + 1) / 2);
+
     /// <summary>What a save against this resists, such as Poison or Disease.</summary>
     [DataField]
     public HashSet<ProtoId<CFTraitPrototype>> Traits = new();
@@ -62,6 +68,14 @@ public sealed partial class CFAfflictionStage
     /// <summary>How long the stage lasts in real seconds instead, for one printed in rounds. Zero uses <see cref="WorldMinutes"/>.</summary>
     [DataField]
     public float Seconds;
+
+    /// <summary>Persists even on a milder stage, until this affliction ends.</summary>
+    [DataField]
+    public int SickenedUntilCured;
+
+    /// <summary>Lasts only for this stage. Independent of other sources of slowed.</summary>
+    [DataField]
+    public int Slowed;
 
     /// <summary>Run when the creature enters the stage. Durations on these are real seconds.</summary>
     [DataField]

@@ -14,7 +14,7 @@ namespace Content.Server.CF.Temperature;
 
 public sealed partial class CFFireSpreadSystem : CFSharedFireSpreadSystem
 {
-    [Dependency] private FlammableSystem _flammable = default!;
+    [Dependency] private ServerFlammableSystem _flammable = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -38,7 +38,7 @@ public sealed partial class CFFireSpreadSystem : CFSharedFireSpreadSystem
         if (args.Cancelled || args.Handled)
             return;
 
-        _flammable.AdjustFireStacks(ent, ent.Comp.FirestacksOnIgnite, ent.Comp, true);
+        _flammable.AdjustFireStacks((ent, ent.Comp), ent.Comp.FirestacksOnIgnite, true);
         args.Handled = true;
     }
 
@@ -64,7 +64,7 @@ public sealed partial class CFFireSpreadSystem : CFSharedFireSpreadSystem
             if (_gameTiming.CurTime < autoIgnite.IgniteTime)
                 continue;
 
-            _flammable.AdjustFireStacks(uid, autoIgnite.StartStack, flammable, true);
+            _flammable.AdjustFireStacks((uid, flammable), autoIgnite.StartStack, true);
             RemCompDeferred<CFAutoIgniteComponent>(uid);
         }
     }
@@ -99,7 +99,7 @@ public sealed partial class CFFireSpreadSystem : CFSharedFireSpreadSystem
         foreach (var target in targets)
         {
             if (_random.Prob(spread.Comp.Prob))
-                _flammable.Ignite(target, spread);
+                _flammable.Ignite((target.Owner, target.Comp), spread);
         }
     }
 

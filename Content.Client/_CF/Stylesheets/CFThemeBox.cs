@@ -1,7 +1,7 @@
 // Ported from Starlight (https://github.com/ss14Starlight/space-station-14), its UI themes.
+using Content.Shared.CF.Stylesheets;
 using System.Numerics;
 using Content.Client.Resources;
-using Content.Shared.CF.UserInterface;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 

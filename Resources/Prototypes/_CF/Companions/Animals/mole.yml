@@ -42,6 +42,8 @@
   description: "A young mole companion."
   suffix: Companion
   components:
+  - type: CFBurrower
+  - type: SpriteMovement
   - type: Sprite
     drawdepth: Mobs
     layers:

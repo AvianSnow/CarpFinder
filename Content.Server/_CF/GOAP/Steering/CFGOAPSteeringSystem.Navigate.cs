@@ -1,6 +1,8 @@
 using System.Numerics;
 using Content.Server.CF.GOAP.Encounters;
 using Content.Shared.CF.GOAP;
+using Content.Shared.CF.Terrain;
+using Content.Shared.CF.ZLevels.Flight;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -11,6 +13,9 @@ namespace Content.Server.CF.GOAP.Steering;
 /// <summary>Getting somewhere, and getting away, on flow fields.</summary>
 public sealed partial class CFGOAPSteeringSystem
 {
+    [Dependency] private CFCreatureFlightSystem _flight = default!;
+    [Dependency] private CFTerrainSystem _terrain = default!;
+
     private static readonly ProtoId<CFGOAPProfilePrototype> DefaultProfile = "Default";
 
     private static readonly TimeSpan NavigateInterval = TimeSpan.FromSeconds(0.5);
@@ -65,6 +70,7 @@ public sealed partial class CFGOAPSteeringSystem
             return;
 
         var ent = new Entity<CFGOAPSteeringComponent>(uid, steering);
+        CheckFlight(ent);
         var now = _timing.CurTime;
         if (now < steering.NextNavigate)
             return;
@@ -75,7 +81,7 @@ public sealed partial class CFGOAPSteeringSystem
 
         var rerouted = steering.Rerouted;
         steering.Rerouted = false;
-        if (CanWalkStraight(uid, goal))
+        if (PreferDirectPath(uid, goal))
         {
             if (!steering.UsingField && !rerouted && !HeadingElsewhere(steering, goal, target))
                 return;
@@ -118,6 +124,7 @@ public sealed partial class CFGOAPSteeringSystem
             return true;
 
         var ent = new Entity<CFGOAPSteeringComponent>(uid, steering);
+        CheckFlight(ent);
         var field = FleeField(ent, out var navigator);
         var now = _timing.CurTime;
         if (now >= steering.NextNavigate)
@@ -136,9 +143,9 @@ public sealed partial class CFGOAPSteeringSystem
     /// </summary>
     private CFGOAPFlowField FleeField(Entity<CFGOAPSteeringComponent> ent, out bool navigator)
     {
-        if (_encounters.TryGetGroup(ent, out var group) && group.Routed)
+        if (!ent.Comp.Flying && _encounters.TryGetGroup(ent, out var group) && group.Routed)
         {
-            navigator = group.Members.Count > 0 && group.Members[0] == ent.Owner;
+            navigator = GroundNavigator(ent, group.Members);
             return group.Field;
         }
 
@@ -306,9 +313,9 @@ public sealed partial class CFGOAPSteeringSystem
         var side = new Vector2(direction.Y, -direction.X) * BodyHalfWidth;
         return IsSideClear(uid, from + side, direction, length)
                && IsSideClear(uid, from - side, direction, length)
-               && HasFloorAlong(uid, from, direction, length)
-               && HasFloorAlong(uid, from + side, direction, length)
-               && HasFloorAlong(uid, from - side, direction, length);
+               && (_flight.CanFly(uid) || HasFloorAlong(uid, from, direction, length)
+                   && HasFloorAlong(uid, from + side, direction, length)
+                   && HasFloorAlong(uid, from - side, direction, length));
     }
 
     /// <summary>
@@ -335,6 +342,37 @@ public sealed partial class CFGOAPSteeringSystem
         return _maps.TryGetTileRef(grid, gridComp, _maps.WorldToTile(grid, gridComp, point), out var tile) && !tile.Tile.IsEmpty;
     }
 
+    /// <summary>Use the route costs if the straight line crosses slowing terrain. The starting and
+    /// destination tiles have to be crossed regardless, so neither should trigger a detour.</summary>
+    private bool PreferDirectPath(EntityUid uid, Vector2 goal)
+    {
+        if (!CanWalkStraight(uid, goal))
+            return false;
+
+        if (_flight.CanFly(uid) || Transform(uid).GridUid is not { } grid || !TryComp(grid, out MapGridComponent? gridComp))
+            return true;
+
+        var from = _transform.GetWorldPosition(uid);
+        var length = (goal - from).Length();
+        if (length <= FloorStep)
+            return true;
+
+        var last = _maps.WorldToTile(grid, gridComp, from);
+        var end = _maps.WorldToTile(grid, gridComp, goal);
+        var direction = (goal - from) / length;
+        for (var along = FloorStep; along < length; along += FloorStep)
+        {
+            var tile = _maps.WorldToTile(grid, gridComp, from + along * direction);
+            if (tile == last || tile == end)
+                continue;
+            if (_terrain.PathLevel(uid, grid, gridComp, tile, individual: true) > 0)
+                return false;
+            last = tile;
+        }
+
+        return true;
+    }
+
     private bool IsSideClear(EntityUid uid, Vector2 from, Vector2 direction, float length)
     {
         return !TryFeel(uid, from, direction, length, out var hit) || HasComp<MobStateComponent>(hit.Entity);
@@ -348,7 +386,8 @@ public sealed partial class CFGOAPSteeringSystem
     private bool TryGetField(Entity<CFGOAPSteeringComponent> ent, Vector2 goal, bool alone, out CFGOAPFlowField field)
     {
         field = alone ? ent.Comp.OwnField : FieldOf(ent);
-        var navigator = alone || !_encounters.TryGetGroup(ent, out var group) || group.Members.Count > 0 && group.Members[0] == ent.Owner;
+        var navigator = alone || ent.Comp.Flying || !_encounters.TryGetGroup(ent, out var group)
+            || GroundNavigator(ent, group.Members);
 
         var moved = (field.Goal - goal).Length();
         if (navigator && (field.Rebuild || field.Away || field.Arrows.Count == 0 || moved >= FieldGoalSlack && _timing.CurTime >= field.NextBuild))
@@ -359,7 +398,32 @@ public sealed partial class CFGOAPSteeringSystem
 
     private CFGOAPFlowField FieldOf(Entity<CFGOAPSteeringComponent> ent)
     {
-        return _encounters.TryGetGroup(ent, out var group) ? group.Field : ent.Comp.OwnField;
+        return !_flight.CanFly(ent) && _encounters.TryGetGroup(ent, out var group) ? group.Field : ent.Comp.OwnField;
+    }
+
+    // A flyer must never lead its grounded companions across empty tiles.
+    private bool GroundNavigator(EntityUid uid, List<EntityUid> members)
+    {
+        foreach (var member in members)
+        {
+            if (!_flight.CanFly(member))
+                return member == uid;
+        }
+
+        return false;
+    }
+
+    private void CheckFlight(Entity<CFGOAPSteeringComponent> ent)
+    {
+        var flying = _flight.CanFly(ent);
+        if (flying == ent.Comp.Flying)
+            return;
+
+        ent.Comp.Flying = flying;
+        ent.Comp.OwnField.Clear();
+        ent.Comp.Route.Clear();
+        ent.Comp.NextRoute = ent.Comp.NextNavigate = ent.Comp.NoWayUntil = TimeSpan.Zero;
+        ent.Comp.Rerouted = true;
     }
 
     /// <summary>Fills in the arrows. Walls and dangerous tiles are blocked, and doors and glass are slow going.</summary>
@@ -393,11 +457,7 @@ public sealed partial class CFGOAPSteeringSystem
 
         field.Arrows = CFGOAPFlowFieldBuilder.BuildFlee(
             _maps.WorldToTile(grid, gridComp, threat),
-            tile =>
-            {
-                var cost = TileCost(uid, field, grid, gridComp, tile);
-                return cost > DoorCost ? CFGOAPFlowFieldBuilder.Blocked : cost;
-            },
+            tile => TileCost(uid, field, grid, gridComp, tile, fleeing: true),
             FleeReach);
     }
 
@@ -410,6 +470,6 @@ public sealed partial class CFGOAPSteeringSystem
             return !IsDangerous(point, uid);
 
         var tile = _maps.WorldToTile(grid, gridComp, point.Position);
-        return TileCost(uid, FieldOf((uid, steering)), grid, gridComp, tile) == 0;
+        return TileCost(uid, FieldOf((uid, steering)), grid, gridComp, tile, terrain: false) == 0;
     }
 }
