@@ -77,6 +77,9 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         var query = EntityQueryEnumerator<CFSkillActionsComponent>();
         while (query.MoveNext(out var uid, out var skills))
         {
+            if (skills.Wedged)
+                UpdateWedge(uid, skills, now);
+
             if (skills.TrackingUntil == TimeSpan.Zero || now < skills.TrackingUntil)
                 continue;
 

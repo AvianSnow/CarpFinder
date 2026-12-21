@@ -71,6 +71,74 @@ public sealed class CFSkillActionTest : GameTest
         return hero;
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task SqueezeNeedsTrainingAndCrossesOneTileOfRock(bool quick)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid hero = default, gap = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Hero(0);
+            gap = SEntMan.SpawnAttachedTo("CFCaveCrevice", _map.Local(1, 0));
+            Assert.That(Skills.StartSqueeze(hero, gap), Is.False);
+            SEntMan.GetComponent<CFCombatantComponent>(hero).TrainedSkills.Add("Acrobatics");
+            SEntMan.GetComponent<CFCombatOptionsComponent>(hero).QuickSqueeze = quick;
+            Assert.That(Skills.StartSqueeze(hero, gap));
+        });
+
+        await RunSeconds(2);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(hero).Coordinates, Is.EqualTo(_map.Local(quick ? 2 : 0, 0)));
+        });
+        if (!quick)
+            await RunSeconds(14);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(hero).Coordinates, Is.EqualTo(_map.Local(2, 0)));
+            Assert.That(SEntMan.EntityExists(gap), "Crossing the gap does not destroy the wall.");
+        });
+    }
+
+    [Test]
+    public async Task SqueezeRechecksTheExitBeforeMoving()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid hero = default, gap = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Hero(0);
+            SEntMan.GetComponent<CFCombatantComponent>(hero).TrainedSkills.Add("Acrobatics");
+            gap = SEntMan.SpawnAttachedTo("CFCaveCrevice", _map.Local(1, 0));
+            Assert.That(Skills.StartSqueeze(hero, gap));
+            SEntMan.SpawnAttachedTo("CFWallStone", _map.Local(2, 0));
+        });
+        await RunSeconds(16);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(hero).Coordinates, Is.EqualTo(_map.Local(0, 0)));
+            Assert.That(Skills.StartSqueeze(hero, gap), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task SqueezeReleasesTheCharacterIfTheCreviceIsMinedAway()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid hero = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Hero(0);
+            var state = SEntMan.EnsureComponent<CFSkillActionsComponent>(hero);
+            state.Crevice = SEntMan.SpawnAttachedTo("CFCaveCrevice", _map.Local(1, 0));
+            state.Wedged = true;
+            SEntMan.DeleteEntity(state.Crevice);
+        });
+        await RunSeconds(1);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(hero).Wedged, Is.False));
+    }
+
     [Test]
     public async Task StealTakesWhatIsInAPocket()
     {

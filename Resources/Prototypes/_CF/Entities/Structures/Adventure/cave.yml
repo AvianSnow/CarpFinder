@@ -81,6 +81,17 @@
   - type: CFDifficultTerrain
     cause: Tight
 
+# The blue-grey tint distinguishes a crevice from ordinary mineable rock.
+- type: entity
+  id: CFCaveCrevice
+  parent: CFWallStone
+  name: rock crevice
+  description: A crack runs through the blue-grey rock. A trained acrobat could squeeze through from the side.
+  components:
+  - type: Sprite
+    color: "#b3cde0"
+  - type: CFSqueezePassage
+
 # Distinct from ordinary loose stone. These slabs move underfoot.
 - type: entity
   id: CFUnsteadyRock

@@ -27,7 +27,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 ### 1.2 Actions everyone has
 
 - [ ] **Social options for NPC encounters.** Finish the remaining general and skill feats such as Lie to Me, Ant Kholo and Warmarch Hobgoblin.
-- [ ] **Squeeze and Palm an Object** still need targets. Expand Command an Animal beyond directing a trained mount to move or stay.
+- [ ] **Palm an Object** still needs a target. Expand Command an Animal beyond directing a trained mount to move or stay.
 - [ ] **Decide what, if anything, these become in real time:** Ready, Delay, Point Out, Avert Gaze, Arrest a Fall.
 - [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Mug, Plant Evidence, Sabotage, Magpie Snatch, the Deft epithet's Steal.
 - [ ] **Disguises and performing in a fight:** Scoundrel's Surprise, Wolf in Sheep's Clothing, the Impersonator Android bonus for passing as a human version of yourself, Anthropomorphic Shape. Enjoy the Show.
@@ -62,7 +62,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 **General and skill feats** (`.agent/port-scripts/general_feats.py`: add to `WORKING` and `NOTES`, then run it)
 
-- [ ] First the ones other options hand out: Combat Climber, Terrain Stalker, Quick Squeeze, Specialty Crafting, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Snare Crafting.
+- [ ] First the ones other options hand out: Combat Climber, Terrain Stalker, Specialty Crafting, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Snare Crafting.
 - [ ] Weapon Proficiency gives martial weapons only, not the advanced one a martial-trained character should get. Toughness and Fleet do not show in the builder's preview.
 - [ ] 119 prerequisites are still text only (familiars, class features, an innovation, a focus pool, an age).
 - [ ] Contract Negotiator and Ravening's Desperation, from other books, match no feat. Check the three backgrounds that name two feats and get both (Hermean Heritor, and those with Hefty Hauler or Diehard).

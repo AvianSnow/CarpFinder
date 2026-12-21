@@ -16,6 +16,13 @@ public sealed partial class CFSkillActionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool CoveringTracks;
 
+    /// <summary>A failed Squeeze leaves the character on the near side until they wriggle free.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Wedged;
+
+    [DataField] public EntityUid Crevice;
+    [DataField] public TimeSpan NextWriggle;
+
     [DataField]
     public TimeSpan NextSubsist;
 
@@ -55,7 +62,9 @@ public sealed partial class CFSharedSkillActionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRefreshSpeed(Entity<CFSkillActionsComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
-        if (ent.Comp.CoveringTracks)
+        if (ent.Comp.Wedged)
+            args.ModifySpeed(0f);
+        else if (ent.Comp.CoveringTracks)
             args.ModifySpeed(CoverTracksSpeed);
     }
 }

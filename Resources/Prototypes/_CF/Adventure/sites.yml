@@ -30,6 +30,7 @@
   generator: !type:CFCaveGenerator
     layout: CFLayoutCave
     # The patches of earth on the stone floor stand a step higher, behind a cliff face (island_cliffs.yml).
+    crevice: CFCaveCrevice
     patchCliff: CFEarthBank
     patchCliffOuterCorner: CFEarthBankOuterCorner
     patchCliffInnerCorner: CFEarthBankInnerCorner
@@ -666,6 +667,7 @@
   generator: !type:CFCaveGenerator
     layout: CFLayoutCaveSmall
     # The patches of earth on the stone floor stand a step higher, behind a cliff face (island_cliffs.yml).
+    crevice: CFCaveCrevice
     patchCliff: CFEarthBank
     patchCliffOuterCorner: CFEarthBankOuterCorner
     patchCliffInnerCorner: CFEarthBankInnerCorner

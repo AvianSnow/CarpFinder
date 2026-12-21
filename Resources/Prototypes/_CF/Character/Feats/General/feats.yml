@@ -1074,7 +1074,9 @@
   - "Trained in Acrobatics"
   requiresSkill: Acrobatics
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: QuickSqueeze
 
 - type: cfFeat
   id: CFQuietAllies

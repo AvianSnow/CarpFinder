@@ -66,6 +66,7 @@ WORKING = {
     'Powerful Leap': ['  grants:', '  - !type:CFGrantOption', '    option: PowerfulLeap'],
     'Titan Wrestler': ['  grants:', '  - !type:CFGrantOption', '    option: TitanWrestler'],
     'Quick Repair': ['  grants:', '  - !type:CFGrantOption', '    option: QuickRepair'],
+    'Quick Squeeze': ['  grants:', '  - !type:CFGrantOption', '    option: QuickSqueeze'],
     'Acrobatic Performer': ['  grants:', '  - !type:CFGrantOption', '    option: AcrobaticPerformer'],
     'Intimidating Glare': ['  grants:', '  - !type:CFGrantOption', '    option: IntimidatingGlare'],
     'Virtuosic Performer': ['  grants:', '  - !type:CFGrantBonus', '    stat: SkillChecks', '    type: Circumstance', '    value: 1', '    skill: Performance'],
@@ -107,6 +108,7 @@ NOTES = {
     'Titan Wrestler': 'Disarm, Grapple, Reposition, Shove or Trip a creature up to two sizes larger, or three if legendary in Athletics.',
     'Quick Jump': 'High Jump and Long Jump cost 1 action instead of 2.',
     'Quick Repair': 'Repair (right-click a damaged shield) takes 3 seconds instead of 12.',
+    'Quick Squeeze': 'Squeeze through a rock crevice at half your Speed instead of spending 15 seconds per tile.',
     'Robust Recovery': 'When you succeed at Treat Poison or Treat Disease, the patient gets +4 to the next save instead of +2.',
     'Virtuosic Performer': '+1 circumstance bonus to Performance checks.',
 }

@@ -34,6 +34,7 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.PowerfulLeap] = (c, value) => c.PowerfulLeap = value,
         [CFCombatOption.QuickJump] = (c, value) => c.QuickJump = value,
         [CFCombatOption.QuickRepair] = (c, value) => c.QuickRepair = value,
+        [CFCombatOption.QuickSqueeze] = (c, value) => c.QuickSqueeze = value,
         [CFCombatOption.Ride] = (c, value) => c.Ride = value,
         [CFCombatOption.RobustRecovery] = (c, value) => c.RobustRecovery = value,
         [CFCombatOption.TitanWrestler] = (c, value) => c.TitanWrestler = value,

@@ -180,7 +180,7 @@ cf-heritage-shadow-rat-desc = You are trained in Intimidation. Coercing and demo
 cf-heritage-snow-rat = Snow Rat
 cf-heritage-snow-rat-desc = Cold resistance equal to half your level (at least 1), and environmental cold is one step less severe.
 cf-heritage-tunnel-rat = Tunnel Rat
-cf-heritage-tunnel-rat-desc = You gain the Quick Squeeze feat (TBA). Tight spaces that are not tight enough to need a squeeze are not difficult terrain for you.
+cf-heritage-tunnel-rat-desc = You gain the Quick Squeeze feat. Tight spaces that are not tight enough to need a squeeze are not difficult terrain for you.
 
 cf-heritage-dogtooth-tengu = Dogtooth Tengu
 cf-heritage-dogtooth-tengu-desc = Your beak unarmed attack gains the deadly d8 trait.

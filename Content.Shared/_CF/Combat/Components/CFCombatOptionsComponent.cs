@@ -524,6 +524,9 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField]
     public bool QuickRepair;
 
+    [DataField]
+    public bool QuickSqueeze;
+
     /// <summary>Perform with Acrobatics when it is the better skill (Acrobatic Performer).</summary>
     [DataField]
     public bool AcrobaticPerformer;
@@ -1085,6 +1088,7 @@ public enum CFCombatOption : byte
     Pickpocket,
     Forager,
     QuickRepair,
+    QuickSqueeze,
     AcrobaticPerformer,
     RobustRecovery,
     NaturalMedicine,

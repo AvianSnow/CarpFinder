@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Squeeze and Quick Squeeze, 21 December 2026
+
+Thin cave walls can offer optional shortcuts between two dry tiles. Right-click a blue-grey crevice with trained Acrobatics. A critical success takes half the usual 15 seconds and Quick Squeeze uses half Speed. A stuck adventurer tries to wriggle free every 15 seconds, or can be freed by mining the rock. Ordinary narrow passages still count as difficult terrain. The full build and all 306 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Escape and restraint, 21 December 2026
 
 Ordinary Escape rolls take and increase the multiple attack penalty. Free attempts granted by an ally keep their exception. Restrained characters cannot make other maneuvers or use actions with the attack or manipulate trait. Movement still attempts Escape and NPCs wait between attempts. The full build and all 85 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
