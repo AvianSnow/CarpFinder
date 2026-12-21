@@ -653,7 +653,9 @@
   - "Trained in Diplomacy"
   requiresSkill: Diplomacy
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: Hobnobber
 
 - type: cfFeat
   id: CFImpressivePerformance

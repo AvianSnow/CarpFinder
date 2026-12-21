@@ -6,6 +6,9 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Actions;
 using Content.Server.CF.GOAP;
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Adventure;
+using Content.Shared.CF.Airship;
+using Content.Shared.CF.Quests;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
@@ -274,6 +277,90 @@ public sealed class CFShopkeeperTest : GameTest
             Assert.That(system.SenseMotive(observer, target));
             Assert.That(pool.Stamina, Is.EqualTo(1f));
             Assert.That(system.SenseMotive(observer, Human()), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task GatherInformationRequiresFriendshipAndKeepsTheRequestAvailable()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default, target = default;
+        await Server.WaitAssertion(() =>
+        {
+            target = Keeper();
+            user = Speaker();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.StartGather(user, target), Is.False);
+            Assert.That(system.Impress(user, target));
+            Assert.That(system.GatherSeconds(user), Is.EqualTo(30f));
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFHobnobber"));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            Assert.That(system.GatherSeconds(user), Is.EqualTo(15f));
+            Assert.That(system.GatherResult(user, CFDegree.CriticalFailure), Is.EqualTo(CFDegree.CriticalFailure));
+            SEntMan.GetComponent<CFCombatantComponent>(user).ProficiencyRanks["Diplomacy"] = CFProficiencyRank.Master;
+            Assert.That(system.GatherResult(user, CFDegree.CriticalFailure), Is.EqualTo(CFDegree.Failure));
+            Assert.That(system.StartGather(user, target));
+        });
+        await RunSeconds(16);
+        await Server.WaitAssertion(() =>
+        {
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.StartGather(user, target), Is.False);
+            Assert.That(SEntMan.GetComponent<CFConversationComponent>(target).Speakers[user].Gathered);
+            Assert.That(system.RequestDiscount(user, target));
+        });
+    }
+
+    [Test]
+    public async Task GatherInformationPrefersTheLocalVoyageThenAnAcceptedQuestThenTheClosestLevel()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Speaker();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            var board = SEntMan.SpawnAttachedTo("CFQuestBoard", _map.Local(2, 0));
+            var quest = new CFQuestEntry { Quest = "SignetOfHouseVarn" };
+            SEntMan.GetComponent<CFQuestBoardComponent>(board).Quests.Add(quest);
+            Assert.That(system.NearbyAdventure(user)?.Level, Is.EqualTo(1));
+            quest.Taker = user;
+            Assert.That(system.NearbyAdventure(user)?.Level, Is.EqualTo(2));
+            Assert.That(system.NearbyAdventure(user)?.Site?.ID, Is.EqualTo("Crypt"));
+
+            var console = SEntMan.SpawnAttachedTo("CFAirshipNavigator", _map.Local(-1, 0));
+            var navigator = SEntMan.GetComponent<CFAirshipNavigatorComponent>(console);
+            navigator.Planet = SEntMan.GetComponent<TransformComponent>(user).MapUid;
+            navigator.Adventure = "FrostbittenDen";
+            navigator.Voyage = CFVoyage.Landed;
+            Assert.That(system.NearbyAdventure(user)?.Level, Is.EqualTo(3));
+            navigator.Voyage = CFVoyage.Home;
+            navigator.Planet = null;
+            navigator.Adventure = null;
+            Assert.That(system.NearbyAdventure(user)?.Level, Is.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task GatherInformationChoosesTheNearestRiftAndUsesItsCreatureAndHazardPools()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Speaker();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            var distant = SEntMan.SpawnAttachedTo("CFAdventureRift", _map.Local(-1, 0));
+            SEntMan.GetComponent<CFAdventureRiftComponent>(distant).Site = "Crypt";
+            var near = SEntMan.SpawnAttachedTo("CFAdventureRift", _map.Local(2, 0));
+            var cave = system.NearbyAdventure(user).GetValueOrDefault();
+            Assert.That(cave.Site?.ID, Is.EqualTo("Cave"));
+            var hint = system.AdventureHint(cave, CFDegree.Success);
+            var trap = Server.ProtoMan.Index(new EntProtoId("CFSpikeTrapMonster"));
+            Assert.That(hint, Does.Contain(trap.Name));
+            var sites = SEntMan.System<Content.Server.CF.Adventure.CFAdventureSiteSystem>();
+            Assert.That(sites.CreaturesFor(cave.Site!).Any(id => hint.Contains(Server.ProtoMan.Index(id).Name)));
+            Assert.That(system.AdventureHint(cave, CFDegree.CriticalFailure), Does.Not.Contain(trap.Name));
+            SEntMan.GetComponent<CFAdventureRiftComponent>(near).Opening = true;
+            Assert.That(system.NearbyAdventure(user)?.Site?.ID, Is.EqualTo("Crypt"));
         });
     }
 

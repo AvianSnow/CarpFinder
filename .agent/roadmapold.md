@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Gather Information and Hobnobber, 21 December 2026
+
+A friendly NPC can share one adventure rumor per conversation independently of a Request. After 30 seconds the player learns about possible creatures and hazards from the closest local rift, current voyage, accepted quest or adventure closest in level. Hobnobber halves the time and prevents false leads at master Diplomacy. The full build and all 72 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Lie and Sense Motive, 21 December 2026
 
 An adventurer can pose as a royal envoy for one Request. Charming Liar can improve a listener’s attitude. Sense Motive uses sight and a secret Perception check, with another attempt only when the NPC’s circumstances change. The full build and all 124 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

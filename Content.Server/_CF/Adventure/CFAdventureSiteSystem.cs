@@ -1435,7 +1435,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         return true;
     }
 
-    private List<EntProtoId> HazardsFor(CFAdventureSitePrototype site, int partyLevel)
+    public List<EntProtoId> HazardsFor(CFAdventureSitePrototype site, int partyLevel)
     {
         var fitting = new List<EntProtoId>();
         foreach (var id in site.Hazards)

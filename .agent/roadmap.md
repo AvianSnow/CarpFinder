@@ -26,8 +26,8 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 ### 1.2 Actions everyone has
 
-- [ ] **Social options for NPC encounters.** Finish the remaining general and skill feats (Hobnobber, Lie to Me), Ant, Sweetbreath and Witch Kholo, Songbird Strix, Runtboss and Warmarch Hobgoblin, Draconic Sycophant, Fey Fellowship.
-- [ ] **Downtime actions:** Earn Income, Gather Information, Decipher Writing, Learn a Spell, crafting over days.
+- [ ] **Social options for NPC encounters.** Finish the remaining general and skill feats such as Lie to Me, Ant, Sweetbreath and Witch Kholo, Songbird Strix, Runtboss and Warmarch Hobgoblin, Draconic Sycophant, Fey Fellowship.
+- [ ] **Downtime actions:** Earn Income, Decipher Writing, Learn a Spell, crafting over days.
 - [ ] **Squeeze, Impersonate and Palm an Object** still need targets. Expand Command an Animal beyond directing a trained mount to move or stay.
 - [ ] **Decide what, if anything, these become in real time:** Ready, Delay, Point Out, Avert Gaze, Arrest a Fall.
 - [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Mug, Plant Evidence, Sabotage, Magpie Snatch, the Deft epithet's Steal.
@@ -65,7 +65,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 **General and skill feats** (`.agent/port-scripts/general_feats.py`: add to `WORKING` and `NOTES`, then run it)
 
-- [ ] First the ones other options hand out: Combat Climber, Terrain Stalker, Quick Squeeze, Specialty Crafting, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Quick Disguise, Lengthy Diversion, Snare Crafting, Impressive Performance, Hobnobber.
+- [ ] First the ones other options hand out: Combat Climber, Terrain Stalker, Quick Squeeze, Specialty Crafting, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Quick Disguise, Lengthy Diversion, Snare Crafting, Impressive Performance.
 - [ ] Bon Mot, Dirty Trick and Fascinating Performance work only for the Swashbuckler style that grants them.
 - [ ] Weapon Proficiency gives martial weapons only, not the advanced one a martial-trained character should get. Toughness and Fleet do not show in the builder's preview.
 - [ ] 119 prerequisites are still text only (familiars, class features, an innovation, a focus pool, an age).

@@ -31,6 +31,7 @@ public sealed class CFConversation
     public TimeSpan Until;
     public bool Requested;
     public bool CanRetry;
+    public bool Gathered;
     public bool Lied;
     public bool Believed;
     public bool AcceptsRequest => !Requested && (Believed || Attitude >= CFNpcAttitude.Friendly);
@@ -79,6 +80,7 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
 
         AddCoercion(user, target, contact, args);
         AddLie(user, target, args);
+        AddGather(user, target, args);
         var conversation = Conversation(contact, user);
         if (conversation == null || conversation.CanRetry)
         {
