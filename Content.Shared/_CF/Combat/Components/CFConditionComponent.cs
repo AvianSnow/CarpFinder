@@ -289,6 +289,9 @@ public enum CFConditionKind : byte
 
     /// <summary>A stone object until the condition ends or the statue is broken.</summary>
     Petrified,
+
+    /// <summary>Highest active curse stage.</summary>
+    Cursed,
 }
 
 /// <summary>Raised on a creature that has just become fleeing. The AI runs from <see cref="Source"/>.</summary>

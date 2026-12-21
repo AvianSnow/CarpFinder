@@ -123,7 +123,13 @@ public sealed partial class CFAfflictionSystem : EntitySystem
                 NextExposure = cooldown,
                 EndsAt = proto.MaxSeconds > 0f ? now + TimeSpan.FromSeconds(proto.MaxSeconds) : TimeSpan.Zero,
             });
-            _popup.PopupEntity(Loc.GetString(Marker(proto) == CFConditionKind.Diseased ? "cf-affliction-diseased" : "cf-affliction-poisoned"), uid, uid);
+            var message = Marker(proto) switch
+            {
+                CFConditionKind.Cursed => "cf-affliction-cursed",
+                CFConditionKind.Diseased => "cf-affliction-diseased",
+                _ => "cf-affliction-poisoned",
+            };
+            _popup.PopupEntity(Loc.GetString(message), uid, uid);
             return;
         }
 
@@ -216,13 +222,14 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         return false;
     }
 
-    /// <summary>Ends every poison (or every disease) on the creature, as a cure does. Returns how many ended.</summary>
-    public int Cure(EntityUid uid, CFConditionKind marker)
+    /// <summary>End one case, or all afflictions matching a marker when no case is specified.</summary>
+    public int Cure(EntityUid uid, CFConditionKind marker, CFActiveAffliction? only = null)
     {
         if (!TryComp(uid, out CFAfflictionsComponent? comp))
             return 0;
 
-        var cured = comp.Active.RemoveAll(active => _prototypes.Resolve(active.Id, out var proto) && Marker(proto) == marker);
+        var cured = comp.Active.RemoveAll(active => (only == null || active == only)
+            && _prototypes.Resolve(active.Id, out var proto) && Marker(proto) == marker);
         if (cured > 0)
             RefreshMarkers(uid, comp);
 
@@ -258,20 +265,23 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         }
     }
 
-    /// <summary>Poisoned or diseased, by the affliction's trait. Anything else, such as drink, has no marker.</summary>
+    /// <summary>Use the affliction trait to determine the HUD marker and eligible treatments.</summary>
     private static CFConditionKind? Marker(CFAfflictionPrototype proto)
     {
+        if (proto.Traits.Contains("Curse"))
+            return CFConditionKind.Cursed;
         if (proto.Traits.Contains("Poison"))
             return CFConditionKind.Poisoned;
 
         return proto.Traits.Contains("Disease") ? CFConditionKind.Diseased : null;
     }
 
-    /// <summary>Keeps the Poisoned and Diseased conditions, which the HUD shows, at the worst stage running.</summary>
+    /// <summary>Show the highest stage for each type of affliction on the HUD.</summary>
     private void RefreshMarkers(EntityUid uid, CFAfflictionsComponent comp)
     {
         var poison = 0;
         var disease = 0;
+        var curse = 0;
         var sickened = 0;
         var slowed = 0;
         foreach (var active in comp.Active)
@@ -290,6 +300,9 @@ public sealed partial class CFAfflictionSystem : EntitySystem
                 case CFConditionKind.Poisoned:
                     poison = Math.Max(poison, stage);
                     break;
+                case CFConditionKind.Cursed:
+                    curse = Math.Max(curse, stage);
+                    break;
                 case CFConditionKind.Diseased:
                     disease = Math.Max(disease, stage);
                     break;
@@ -299,6 +312,7 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         _conditions.SetAfflictionSymptoms(uid, sickened, slowed);
         _conditions.SetMarker(uid, CFConditionKind.Poisoned, poison);
         _conditions.SetMarker(uid, CFConditionKind.Diseased, disease);
+        _conditions.SetMarker(uid, CFConditionKind.Cursed, curse);
     }
 
     private TimeSpan WorldTime(float worldMinutes)

@@ -6,6 +6,7 @@ using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
 using Content.Shared.Actions;
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
@@ -227,6 +228,30 @@ public sealed class CFSpellSlotTest : GameTest
         var action = SEntMan.System<SharedActionsSystem>().GetActions(hero)
             .First(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == id);
         return (action, SEntMan.GetComponent<CFSpellComponent>(action));
+    }
+
+    [Test]
+    public async Task AClericCanTreatTheirOwnDiseaseWithoutChangingPoison()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = Caster("Cleric", new List<CFSpellPick> { Pick(2, 0, "CleanseAffliction") });
+            LevelTo(caster, 3);
+            var active = SEntMan.EnsureComponent<CFAfflictionsComponent>(caster).Active;
+            active.Add(new CFActiveAffliction { Id = "PutridPlague", Stage = 3 });
+            active.Add(new CFActiveAffliction { Id = "GiantViperVenom", Stage = 2 });
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = Action(caster, "CFCleanseAffliction");
+            SEntMan.GetComponent<CFModeChoiceComponent>(action.Owner).Chosen = 2;
+            var cast = actions.GetActions(caster).Single(a => a.Owner == action.Owner);
+            actions.PerformAction(caster, cast, new CFSpellCastTargetEvent { Target = caster });
+            Assert.That(Book(caster).Expended[2], Is.EqualTo(1));
+            Assert.That(active[0].Stage, Is.EqualTo(2));
+            Assert.That(active[0].CleansedStage);
+            Assert.That(active[1].Stage, Is.EqualTo(2));
+            Assert.That(active[1].CleansedStage, Is.False);
+        });
     }
 
     [Test]

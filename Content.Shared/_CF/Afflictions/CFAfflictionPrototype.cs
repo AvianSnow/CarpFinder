@@ -22,6 +22,12 @@ public sealed partial class CFAfflictionPrototype : IPrototype
     [DataField(required: true)]
     public int Dc;
 
+    /// <summary>Level of the item, creature or effect that inflicts this affliction.</summary>
+    [DataField]
+    public int Level = 1;
+
+    public int CounteractRank => Math.Max(1, (Level + 1) / 2);
+
     /// <summary>What a save against this resists, such as Poison or Disease.</summary>
     [DataField]
     public HashSet<ProtoId<CFTraitPrototype>> Traits = new();

@@ -75,6 +75,13 @@ cf-magic-aura-magical = { CAPITALIZE(THE($target)) } has a magical aura.
 cf-magic-aura-mundane = { CAPITALIZE(THE($target)) } has no magical aura.
 
 # Heal and Harm: how many actions, picked from the action wheel (CFModeChoice on the spell).
+cf-mode-cleanse-poison = Treat a poison
+cf-mode-cleanse-poison-desc = Target the highest-level poison. Rank 3 or higher can end it.
+cf-mode-cleanse-disease = Treat a disease
+cf-mode-cleanse-disease-desc = Target the highest-level disease. Rank 3 or higher can end it.
+cf-mode-cleanse-curse = Treat a curse
+cf-mode-cleanse-curse-desc = Target the highest-level curse. Rank 4 or higher can end it.
+
 cf-mode-heal-1 = 1 action: touch
 cf-mode-heal-1-desc = Touch a creature: 1d8 Hit Points, or 1d8 vitality damage to undead.
 cf-mode-heal-2 = 2 actions: 30 feet

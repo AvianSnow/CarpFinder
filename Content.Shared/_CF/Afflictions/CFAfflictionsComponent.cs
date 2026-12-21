@@ -43,6 +43,10 @@ public sealed partial class CFActiveAffliction
     [DataField]
     public int SickenedUntilCured;
 
+    /// <summary>Cleanse Affliction can lower the stage only once during this infection.</summary>
+    [DataField]
+    public bool CleansedStage;
+
     /// <summary>When the affliction's maximum duration runs out. Zero is never.</summary>
     [DataField]
     public TimeSpan EndsAt;

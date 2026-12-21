@@ -196,7 +196,7 @@ public sealed partial class CFHudUiController : UIController
             {
                 // Only these have a value worth showing. Poisoned and diseased show their stage.
                 var valued = kind is CFConditionKind.Enfeebled or CFConditionKind.Drained or CFConditionKind.Doomed
-                    or CFConditionKind.Slowed or CFConditionKind.Poisoned or CFConditionKind.Diseased;
+                    or CFConditionKind.Slowed or CFConditionKind.Poisoned or CFConditionKind.Diseased or CFConditionKind.Cursed;
                 Add(kind.ToString().ToLowerInvariant(), kind == CFConditionKind.Quickened, valued ? value : 0);
             }
         }

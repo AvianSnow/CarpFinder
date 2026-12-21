@@ -1,6 +1,11 @@
 cf-affliction-recovered = You feel like yourself again.
 cf-affliction-poisoned = Poison burns in your veins.
 cf-affliction-diseased = Something foul has got into the wound.
+cf-affliction-cursed = You feel a curse take hold.
+cf-affliction-eased = The affliction eases by one stage.
+cf-affliction-cured = The affliction ends.
+cf-affliction-unchanged = The affliction resists treatment.
+cf-affliction-none = There is no matching affliction to treat.
 cf-affliction-putrid-plague-2 = Your stomach turns and your skin runs hot.
 cf-affliction-putrid-plague-3 = The fever drags at your limbs.
 cf-affliction-alcohol-1 = A warm, fearless glow spreads through you.

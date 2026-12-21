@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Cleanse Affliction and tracking curses, 21 December 2026
+
+Divine, occult and primal casters can choose poison, disease or curse. Cleanse Affliction selects the highest-level matching case, then the worst stage on ties. It lowers a case once without replaying damage and retries counteracting on heightened casts, from rank 3 for poisons and diseases or 4 for curses. The HUD shows the highest active curse stage. Both builds and all 72 tests passed. The player stayed in Sky Castle for 184 seconds with no logged errors.
+
 ## Created Fleshwarp and Irongut Goblin, 21 December 2026
 
 Created Fleshwarps have no hunger and gain a circumstance bonus against disease. Irongut Goblins gain a bonus and better Fortitude successes against ingested effects. Retch uses the traits of the source that caused the sickness. Retch and Brush Off Dander are temporary actions that are deleted on removal. Both builds and all 47 tests passed. The player stayed in Sky Castle for 184 seconds with no logged errors.

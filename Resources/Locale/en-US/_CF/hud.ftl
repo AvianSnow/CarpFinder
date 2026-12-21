@@ -49,6 +49,7 @@ cf-hud-status-fleeing = Fleeing
 cf-hud-status-restrained = Restrained
 cf-hud-status-poisoned = Poisoned
 cf-hud-status-diseased = Diseased
+cf-hud-status-cursed = Cursed
 cf-hud-status-immobilized = Immobilized
 cf-hud-status-blinded = Blinded
 cf-hud-status-charmed = Charmed
