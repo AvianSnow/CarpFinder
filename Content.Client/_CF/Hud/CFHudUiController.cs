@@ -1,5 +1,11 @@
 using Content.Client.UserInterface.Systems.Inventory;
 using Content.Client.CF.Hud;
+using Content.Client.Gameplay;
+using Content.Client.Viewport;
+using Content.Shared.CF.Cover;
+using Robust.Client.Input;
+using Robust.Client.State;
+using Robust.Client.UserInterface.CustomControls;
 using Content.Client.UserInterface.Systems.Hotbar.Widgets;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.CF.Actions;
@@ -30,6 +36,8 @@ public sealed partial class CFHudUiController : UIController
     private const float StatusSeconds = 0.2f;
 
     [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IInputManager _input = default!;
+    [Dependency] private IStateManager _state = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     private float _statusTimer;
@@ -255,6 +263,8 @@ public sealed partial class CFHudUiController : UIController
         AddBonus(statuses, player, "skills", CFBonusStat.SkillChecks);
         AddBonus(statuses, player, "speed", CFBonusStat.Speed);
 
+        AddCoverStatuses(statuses, EntityManager.System<CFCoverSystem>(), player, HoveredCombatant());
+
         // Last, because it comes and goes with every Strike and the rest of the row should not shift.
         if (pool is { MapAttacks: > 0 })
         {
@@ -263,6 +273,38 @@ public sealed partial class CFHudUiController : UIController
         }
 
         return statuses;
+    }
+
+    private EntityUid? HoveredCombatant()
+    {
+        if (_state.CurrentState is not GameplayStateBase screen
+            || UIManager.CurrentlyHovered is not IViewportControl viewport
+            || !_input.MouseScreenPosition.IsValid)
+            return null;
+
+        var position = viewport.PixelToMap(_input.MouseScreenPosition.Position);
+        var target = viewport is ScalingViewport scaled
+            ? screen.GetClickedEntity(position, scaled.Eye)
+            : screen.GetClickedEntity(position);
+        return target is { } uid && EntityManager.HasComponent<CFCombatantComponent>(uid) ? uid : null;
+    }
+
+    /// <summary>Show the extra AC against a ranged attack from this direction, without changing general AC.</summary>
+    public static void AddCoverStatuses(List<CFHudStatus> statuses, CFCoverSystem cover, EntityUid player, EntityUid? hovered)
+    {
+        if (cover.TookCover(player))
+            statuses.Add(new CFHudStatus(Loc.GetString("cf-hud-status-taking-cover"), true));
+
+        if (hovered is not { } target || target == player)
+            return;
+
+        var own = cover.AcBonus(player, target, ranged: true);
+        if (own > 0)
+            statuses.Add(new CFHudStatus(Loc.GetString("cf-hud-status-your-cover", ("bonus", own)), true));
+
+        var theirs = cover.AcBonus(target, player, ranged: true);
+        if (theirs > 0)
+            statuses.Add(new CFHudStatus(Loc.GetString("cf-hud-status-their-cover", ("bonus", theirs)), false));
     }
 
     /// <summary>The spell and the shape, as "Animal Form: Cat". Every spell that changes the caster's shape shows this.</summary>

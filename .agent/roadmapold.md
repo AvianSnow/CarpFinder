@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Directional cover on the HUD, 21 December 2026
+
+The HUD shows Taking Cover while it lasts. Hovering over a combatant shows the extra AC each side gains against ranged attacks from that direction, after overlapping circumstance bonuses. A connected client checked the values on both sides of a table and after the cover action ended. The full build and all 52 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Tables and objects in cover, 21 December 2026
 
 Tables with a climbable surface give standard cover while leaving the line open. A wall behind a table still blocks it. Taking Cover can raise the bonus. Objects and petrified targets receive cover in strike resolution and attack previews. The full build and all 74 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
