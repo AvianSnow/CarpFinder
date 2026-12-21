@@ -41,6 +41,7 @@ public sealed partial class CFShopView : BoxContainer
     private readonly HashSet<string> _cart = new();
     private readonly Dictionary<string, int> _qty = new();
     private readonly List<string> _traits = new();
+    private bool _needsRefresh = true;
     private bool _ascending = true;
     private bool _matchAllTraits = true;
 
@@ -116,15 +117,20 @@ public sealed partial class CFShopView : BoxContainer
             OnAccept?.Invoke();
         };
         CancelButton.OnPressed += _ => OnCancel?.Invoke();
-
-        Refresh();
     }
 
     protected override void EnteredTree()
     {
         base.EnteredTree();
         // Reopening a shop after leveling up can change which weapons are familiar.
-        if (PreviewFamiliarity == null)
+        if (PreviewFamiliarity == null || _needsRefresh)
+            Refresh();
+    }
+
+    protected override void VisibilityChanged(bool newVisible)
+    {
+        base.VisibilityChanged(newVisible);
+        if (newVisible && _needsRefresh)
             Refresh();
     }
 
@@ -244,6 +250,11 @@ public sealed partial class CFShopView : BoxContainer
 
     private void Refresh()
     {
+        // Each preview spawns an entity. Opening a character sheet should not build a hidden catalog.
+        _needsRefresh = !VisibleInTree;
+        if (_needsRefresh)
+            return;
+
         var rows = Filter(_listings).ToList();
         rows.Sort(Compare);
         var familiarity = PreviewFamiliarity;
