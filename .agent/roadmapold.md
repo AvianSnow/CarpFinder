@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Escape and restraint, 21 December 2026
+
+Ordinary Escape rolls take and increase the multiple attack penalty. Free attempts granted by an ally keep their exception. Restrained characters cannot make other maneuvers or use actions with the attack or manipulate trait. Movement still attempts Escape and NPCs wait between attempts. The full build and all 85 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Revealing curses on magic items, 21 December 2026
 
 Critical identification reveals whether a magic item has the Cursed trait. A normal success cannot be rerolled. Cursed items and their ordinary counterparts have separate knowledge for each character. No new cursed drops were introduced. The full build and all 55 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

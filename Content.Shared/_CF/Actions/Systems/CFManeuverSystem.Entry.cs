@@ -78,7 +78,7 @@ public sealed partial class CFManeuverSystem
             return false;
 
         if (action is CFBasicAction.Reposition or CFBasicAction.Maneuver or CFBasicAction.Grapple
-            && !_sizes.CanManeuver(user, other))
+            && (_conditions.Has(user, CFConditionKind.Restrained) || !_sizes.CanManeuver(user, other)))
             return false;
 
         return action switch

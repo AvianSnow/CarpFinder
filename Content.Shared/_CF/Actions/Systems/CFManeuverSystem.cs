@@ -144,7 +144,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
             return maneuver;
         }
 
-        if (!_sizes.CanManeuver(user, target)
+        if (_conditions.Has(user, CFConditionKind.Restrained) || !_sizes.CanManeuver(user, target)
             || _sizes.Size(user) == CFSize.Tiny && !_sizes.InReach(user, target, reach)
             || !_actions.TrySpendActions(user, 1))
             return CFManeuver.None;
@@ -244,7 +244,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
 
     public bool TryGrapple(EntityUid user, EntityUid target)
     {
-        if (!_sizes.CanManeuver(user, target)
+        if (_conditions.Has(user, CFConditionKind.Restrained) || !_sizes.CanManeuver(user, target)
             || _sizes.Size(user) == CFSize.Tiny && !_sizes.InReach(user, target)
             || !_actions.TrySpendActions(user, 1))
             return false;
@@ -327,8 +327,8 @@ public sealed partial class CFManeuverSystem : EntitySystem
             if (IsFriendlyHold(uid, cond))
                 continue;
 
-            cond.NextEscape = now + NpcEscapeInterval;
             TryEscape((uid, cond));
+            cond.NextEscape = now + NpcEscapeInterval;
         }
     }
 
@@ -349,7 +349,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
     public bool TryEscape(Entity<CFConditionComponent> ent, bool free = false)
     {
         var now = _timing.CurTime;
-        if (!free && now < ent.Comp.NextEscape && HasComp<ActorComponent>(ent)
+        if (!free && now < ent.Comp.NextEscape
             || ent.Comp.Grabber is not { } grabber
             || !free && !_actions.TrySpendActions(ent, 1))
         {
@@ -361,7 +361,10 @@ public sealed partial class CFManeuverSystem : EntitySystem
         var escapeDc = CompOrNull<CFTetheredComponent>(ent)?.EscapeDc
                        ?? CompOrNull<CFStickyHoldComponent>(grabber)?.EscapeDc
                        ?? 10 + AthleticsModifier(grabber);
-        var degree = CFDefense.Roll(_random, EscapeModifier(ent), escapeDc);
+        // Escape is an attack even when Acrobatics is the strongest modifier.
+        // An ally's Liberating Step grants an immediate attempt outside the victim's turn.
+        var penalty = free ? 0 : _actions.TakeAttackMap(ent, CFAttackMap.Count);
+        var degree = CFDefense.Roll(_random, EscapeModifier(ent) + penalty, escapeDc);
         if (!degree.IsSuccess())
         {
             if (degree == CFDegree.CriticalFailure)

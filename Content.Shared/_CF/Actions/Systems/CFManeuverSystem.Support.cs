@@ -43,7 +43,8 @@ public sealed partial class CFManeuverSystem
     /// </summary>
     public bool TryReposition(EntityUid user, EntityUid target)
     {
-        if (!_net.IsServer || !HasStats(user) || !_sizes.CanManeuver(user, target) || !_actions.TrySpendActions(user, 1))
+        if (!_net.IsServer || !HasStats(user) || _conditions.Has(user, CFConditionKind.Restrained)
+            || !_sizes.CanManeuver(user, target) || !_actions.TrySpendActions(user, 1))
             return false;
 
         var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, map: CFAttackMap.Count);

@@ -292,6 +292,67 @@ public sealed class CFManeuverTest : GameTest
     }
 
     [Test]
+    public async Task EscapeCountsAsAnAttackOnlyForThePaidAttempt()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var holder = Mob("CFManeuverHero", 0, strength: Extreme);
+            var held = Mob("CFManeuverFoe", 1, strength: -Extreme);
+            var actions = SEntMan.System<CFActionPoolSystem>();
+            actions.Ensure(held);
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(held);
+            Conditions.ApplyGrabbed(held, holder);
+            var cond = SEntMan.GetComponent<CFConditionComponent>(held);
+            actions.CountAttack(held);
+            Assert.That(actions.MapPenalty(held, agile: false), Is.EqualTo(-5));
+            Assert.That(Maneuvers.TryEscape((held, cond)), Is.False);
+            Assert.That(pool.MapAttacks, Is.EqualTo(2));
+            Assert.That(actions.MapPenalty(held, agile: false), Is.EqualTo(-10));
+            var paid = pool.Stamina;
+            Assert.That(Maneuvers.TryEscape((held, cond)), Is.False);
+            Assert.That(pool.Stamina, Is.EqualTo(paid));
+            SEntMan.GetComponent<CFAbilityScoreComponent>(held).AbilityModifiers[CFAbility.Dexterity] = 150;
+            Assert.That(Maneuvers.TryEscape((held, cond), free: true));
+            Assert.That(pool.Stamina, Is.EqualTo(paid));
+            Assert.That(pool.MapAttacks, Is.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task RestrainedBlocksManeuversButEscapeIsStillAvailable()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var holder = Mob("CFManeuverHero", 0, strength: -Extreme);
+            var held = Mob("CFManeuverFoe", 1, strength: Extreme);
+            var actions = SEntMan.System<CFActionPoolSystem>();
+            actions.Ensure(held);
+            var before = actions.ReadyCount(held);
+            Conditions.ApplyGrabbed(held, holder);
+            Conditions.ApplyCondition(held, CFConditionKind.Restrained, 1, 60f, holder, 15);
+            var cond = SEntMan.GetComponent<CFConditionComponent>(held);
+            Assert.That(Maneuvers.CanUse(held, CFBasicAction.Seek));
+            Assert.That(Maneuvers.CanUse(held, CFBasicAction.Grapple, holder), Is.False);
+            Assert.That(Maneuvers.CanUse(held, CFBasicAction.Reposition, holder), Is.False);
+            Assert.That(Maneuvers.CanUse(held, CFBasicAction.Maneuver, holder), Is.False);
+            Assert.That(Maneuvers.CanUse(held, CFBasicAction.Trip, holder), Is.False);
+            Assert.That(Maneuvers.TryManeuver(held, holder), Is.EqualTo(CFManeuver.None));
+            Assert.That(Maneuvers.TryGrapple(held, holder), Is.False);
+            Assert.That(Maneuvers.TryReposition(held, holder), Is.False);
+            Assert.That(Maneuvers.TryTrip(held, holder), Is.False);
+            var trick = SEntMan.SpawnAttachedTo("CFActDirtyTrick", _map.Local(0, 0));
+            Assert.That(Conditions.DisruptsAction(held, trick));
+            Assert.That(actions.ReadyCount(held), Is.EqualTo(before));
+            Assert.That(Maneuvers.TryEscape((held, cond)));
+            Assert.That(Conditions.Has(held, CFConditionKind.Restrained), Is.False);
+            Assert.That(Conditions.DisruptsAction(held, trick), Is.False);
+            Assert.That(actions.ReadyCount(held), Is.EqualTo(before - 1));
+        });
+    }
+
+    [Test]
     public async Task EscapeBreaksTheGrabAndThePull()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

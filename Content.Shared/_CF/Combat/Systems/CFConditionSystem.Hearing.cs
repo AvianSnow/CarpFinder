@@ -25,6 +25,15 @@ public sealed partial class CFConditionSystem
     /// <summary>Apply a single flat check after the action is valid. Ordinary costs are paid on completion.</summary>
     public bool DisruptsAction(EntityUid user, EntityUid action)
     {
+        // Escape uses the movement input directly. Prevent other attacks and manipulate
+        // actions on both sides before spending resources or triggering any of their effects.
+        if (Has(user, CFConditionKind.Restrained))
+        {
+            var traits = EntityManager.System<CFEffectSystem>().SourceTraits(action);
+            if (traits.Contains("Attack") || traits.Contains("Manipulate"))
+                return true;
+        }
+
         if (!_net.IsServer || !NeedsDisruptionCheck(user, action) || !FailsDisruptionCheck(user))
             return false;
 
