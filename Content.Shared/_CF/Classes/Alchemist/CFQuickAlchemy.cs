@@ -1,4 +1,5 @@
 using Content.Shared.Actions;
+using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Alchemy;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
@@ -46,8 +47,10 @@ public sealed partial class CFQuickAlchemyEffect : CFEffect
         if (Items.Count == 0)
             return;
 
-        var mode = entities.GetComponentOrNull<CFModeChoiceComponent>(args.Source)?.Chosen ?? 0;
-        var index = Math.Clamp(mode - 1, 0, Items.Count - 1);
+        var mode = entities.GetComponentOrNull<CFModeChoiceComponent>(args.Source);
+        var index = Math.Max((mode?.Chosen ?? 0) - 1, 0);
+        if (index >= Items.Count || mode?.ChosenOption() is { } option && !CFModeRequirements.Met(entities, args.User, option))
+            return;
         entities.System<CFQuickAlchemySystem>().Make(args.User, Items[index], LifetimeSeconds, Vial);
     }
 }
@@ -84,6 +87,7 @@ public sealed partial class CFQuickAlchemySystem : EntitySystem
     public const int SecondDieLevel = 4;
 
     [Dependency] private Robust.Shared.Network.INetManager _net = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedChargesSystem _charges = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -132,10 +136,22 @@ public sealed partial class CFQuickAlchemySystem : EntitySystem
         if (!_net.IsServer)
             return null;
 
+        var level = CompOrNull<CFCombatantComponent>(user)?.Level ?? 1;
+        if (_prototypes.Index(item).TryComp<CFContagionMetabolizerComponent>(out _, Factory)
+            && level < 5)
+            return null;
+
         var made = SpawnAttachedTo(item, Transform(user).Coordinates);
         var options = CompOrNull<CFCombatOptionsComponent>(user);
         if (vial)
             Scale(user, made);
+
+        if (options is { ChirurgeonField: true } && TryComp(made, out CFContagionMetabolizerComponent? dose))
+        {
+            var dc = CFCasting.ClassDc(_prototypes, CompOrNull<CFCombatantComponent>(user), CompOrNull<CFAbilityScoreComponent>(user)).Dc;
+            dose.Rank = Math.Max(dose.Rank, (level + 1) / 2);
+            dose.Modifier = Math.Max(dose.Modifier, dc - 10);
+        }
 
         // Enduring Alchemy: an elixir or tool keeps a turn longer. A bomb does not.
         if (options is { EnduringAlchemy: true } && !HasComp<CFBombComponent>(made))

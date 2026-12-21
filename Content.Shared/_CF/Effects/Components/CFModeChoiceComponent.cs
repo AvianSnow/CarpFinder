@@ -98,6 +98,9 @@ public sealed partial class CFModeOption
     /// <summary>The mode is only offered to a creature that has this (Directed Channel's cone).</summary>
     [DataField]
     public CFModeRequirement Requires;
+
+    [DataField]
+    public int MinimumLevel;
 }
 
 public enum CFModeRequirement : byte
@@ -127,6 +130,10 @@ public static class CFModeRequirements
     public static bool Met(IEntityManager entities, EntityUid user, CFModeOption mode)
     {
         var options = entities.GetComponentOrNull<Content.Shared.CF.Combat.CFCombatOptionsComponent>(user);
+        if (mode.MinimumLevel > 0
+            && (entities.GetComponentOrNull<Content.Shared.CF.Combat.CFCombatantComponent>(user)?.Level ?? 1) < mode.MinimumLevel)
+            return false;
+
         return mode.Requires switch
         {
             CFModeRequirement.Cruelty => options?.Cruelty == true,

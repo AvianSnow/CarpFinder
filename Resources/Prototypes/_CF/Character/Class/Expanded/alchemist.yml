@@ -54,7 +54,7 @@
       description: "Bomber: a bomb's splash is at least your Intelligence modifier. Toxicologist: poison resistance equal to half your level. Chirurgeon and Mutagenist: TBA"
     - level: 5
       name: "Powerful Alchemy"
-      description: "Infused items use your class DC. Infused items do not exist yet: TBA"
+      description: "A Chirurgeon's Quick Alchemy contagion metabolizer uses their class DC and half-level rank when higher. Other infused item DCs: TBA"
     - level: 7
       name: "Alchemical Weapon Expertise"
       description: "You reach expert rank in simple weapons, bombs and unarmed attacks."

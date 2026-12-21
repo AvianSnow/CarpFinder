@@ -37,6 +37,7 @@ public sealed partial class CFAfflictionSystem : EntitySystem
             return;
 
         var now = _timing.CurTime;
+        UpdateMetabolizers(now);
         var query = EntityQueryEnumerator<CFAfflictionsComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {

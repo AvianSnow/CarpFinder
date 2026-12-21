@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Lesser contagion metabolizer, 21 December 2026
+
+The level 5 elixir and formula are sold with gear. A cauldron or Quick Alchemy can make it, with higher Chirurgeon stats for a quick dose. It attempts to remove one highest-level poison immediately or the original disease after ten world minutes, with a one-hour cooldown. It uses the stock vial by Ubaser. After fixing the timing reference in the new test, both builds passed, 59 tests passed and the player stayed in Sky Castle for 184 seconds with no logged errors.
+
 ## Cleanse Affliction and tracking curses, 21 December 2026
 
 Divine, occult and primal casters can choose poison, disease or curse. Cleanse Affliction selects the highest-level matching case, then the worst stage on ties. It lowers a case once without replaying damage and retries counteracting on heightened casts, from rank 3 for poisons and diseases or 4 for curses. The HUD shows the highest active curse stage. Both builds and all 72 tests passed. The player stayed in Sky Castle for 184 seconds with no logged errors.

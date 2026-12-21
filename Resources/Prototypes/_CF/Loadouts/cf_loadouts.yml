@@ -406,6 +406,16 @@
     - CFCheetahsElixirLesser
 
 - type: loadout
+  id: CFLoadoutContagionMetabolizer
+  inhand:
+    - CFContagionMetabolizerLesser
+
+- type: loadout
+  id: CFLoadoutContagionFormula
+  inhand:
+    - CFFormulaContagionMetabolizerLesser
+
+- type: loadout
   id: CFLoadoutDarkvisionElixir
   inhand:
     - CFDarkvisionElixirLesser
@@ -540,6 +550,8 @@
     - CFLoadoutAntidote
     - CFLoadoutCheetahsElixir
     - CFLoadoutDarkvisionElixir
+    - CFLoadoutContagionMetabolizer
+    - CFLoadoutContagionFormula
     - CFLoadoutAlchemistsFire
     - CFLoadoutBottledLightning
     - CFLoadoutHoodedLantern

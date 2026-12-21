@@ -36,6 +36,17 @@
 
 - type: entity
   parent: CFBaseFormula
+  id: CFFormulaContagionMetabolizerLesser
+  name: formula (lesser contagion metabolizer)
+  components:
+  - type: CFFormula
+    recipes:
+    - ContagionMetabolizerLesser
+  - type: CFItemPrice
+    copper: 800
+
+- type: entity
+  parent: CFBaseFormula
   id: CFFormulaDarkvisionElixirLesser
   name: formula (lesser darkvision elixir)
   components:
