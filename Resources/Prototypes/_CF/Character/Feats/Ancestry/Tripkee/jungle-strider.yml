@@ -11,3 +11,5 @@
   grants:
     - !type:CFGrantIgnoreTerrain
       causes: [ Plants ]
+    - !type:CFGrantBalance
+      cause: Plants

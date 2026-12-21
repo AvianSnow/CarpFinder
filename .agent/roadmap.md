@@ -21,15 +21,14 @@ Order: Part 1 is the Pathfinder rules still missing, most-used first. Part 2 is 
 The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
-- [ ] **More water rules.** Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Difficult terrain left:** Balance is not an action (Jungle Strider, Rock Runner).
+- [ ] **More water rules.** Add the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
 - [ ] **Retraining.** Let players retrain eligible options during downtime.
 
 ### 1.2 Actions everyone has
 
 - [ ] **Social skill actions against NPCs:** Make an Impression, Request, Coerce, Lie, Sense Motive. They need NPC attitudes first (1.8). Waiting: about 25 general and skill feats (Charming Liar, Glad-Hand, Group Coercion, Hobnobber, Lie to Me), Ant, Sweetbreath and Witch Kholo, Songbird Strix, Runtboss and Warmarch Hobgoblin, Draconic Sycophant, Fey Fellowship.
 - [ ] **Downtime actions:** Earn Income, Gather Information, Decipher Writing, Learn a Spell, crafting over days.
-- [ ] **Balance, Squeeze, Impersonate and Palm an Object** still need targets. Expand Command an Animal beyond directing a trained mount to move or stay.
+- [ ] **Squeeze, Impersonate and Palm an Object** still need targets. Expand Command an Animal beyond directing a trained mount to move or stay.
 - [ ] **Decide what, if anything, these become in real time:** Ready, Delay, Point Out, Avert Gaze, Arrest a Fall.
 - [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Mug, Plant Evidence, Sabotage, Magpie Snatch, the Deft epithet's Steal.
 - [ ] **Disguises and performing in a fight:** Scoundrel's Surprise, Wolf in Sheep's Clothing, Quick Disguise, Impersonator Android, Anthropomorphic Shape. Fascinating Performance, Focused Fascination, Enjoy the Show, the Battledancer style.
@@ -66,7 +65,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 **General and skill feats** (`.agent/port-scripts/general_feats.py`: add to `WORKING` and `NOTES`, then run it)
 
-- [ ] First the ones other options hand out: Group Coercion, Combat Climber, Terrain Stalker, Quick Squeeze, Specialty Crafting, Steady Balance, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Quick Disguise, Lengthy Diversion, Snare Crafting, Impressive Performance, Hobnobber.
+- [ ] First the ones other options hand out: Group Coercion, Combat Climber, Terrain Stalker, Quick Squeeze, Specialty Crafting, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Quick Disguise, Lengthy Diversion, Snare Crafting, Impressive Performance, Hobnobber.
 - [ ] Bon Mot, Dirty Trick and Fascinating Performance work only for the Swashbuckler style that grants them.
 - [ ] Weapon Proficiency gives martial weapons only, not the advanced one a martial-trained character should get. Toughness and Fleet do not show in the builder's preview.
 - [ ] 119 prerequisites are still text only (familiars, class features, an innovation, a focus pool, an age).

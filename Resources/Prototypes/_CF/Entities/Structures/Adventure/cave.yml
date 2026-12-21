@@ -81,6 +81,58 @@
   - type: CFDifficultTerrain
     cause: Tight
 
+# Distinct from ordinary loose stone. These slabs move underfoot.
+- type: entity
+  id: CFUnsteadyRock
+  name: rocking slabs
+  description: Each slab tilts when you step on it. Balance to cross.
+  categories: [ ForkFiltered ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: _CF/Structures/Flora/Rocks/rocks_small.rsi
+    layers:
+    - state: rock6
+  - type: CFDifficultTerrain
+    cause: Stone
+    balanceDc: 15
+
+# The parent supplies an anchored, passable marker.
+- type: entity
+  parent: CFUnsteadyRock
+  id: CFLooseRoots
+  name: loose roots
+  description: Your boots catch on the roots of these plants. Balance to cross.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Flora/high_bush.rsi
+    drawdepth: FloorObjects
+    layers:
+    - state: grass_high_bush1
+      scale: 0.5,0.5
+  - type: CFDifficultTerrain
+    cause: Plants
+    balanceDc: 15
+
+- type: entity
+  parent: CFUnsteadyRock
+  id: CFUnstableMarsh
+  name: sinking reed bed
+  description: The ground gives under your feet. Balance to cross the reeds.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Flora/water_reeds.rsi
+    drawdepth: FloorObjects
+    layers:
+    - state: small1
+  - type: CFDifficultTerrain
+    cause: Water
+    balanceDc: 15
+
 # Water plants, for looks only. CP14's are gathered for alchemy; these are not.
 - type: entity
   id: CFWaterLilies

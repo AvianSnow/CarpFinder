@@ -473,6 +473,9 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <param name="melee">A Feint only leaves the target off-guard against melee attacks.</param>
     public bool IsOffGuardTo(EntityUid target, EntityUid attacker, bool melee = true)
     {
+        if (CompOrNull<CFTerrainWalkerComponent>(target)?.BalancingOffGuard == true)
+            return true;
+
         if (TryComp(target, out CFTerrainWalkerComponent? swimmer)
             && swimmer.Water is CFWaterState.Swimming or CFWaterState.Submerged
             && swimmer.ActiveSwimFeet == 0 && !_water.HasMarauder(target, swimmer))

@@ -1297,7 +1297,8 @@
   - "Trained in Acrobatics"
   requiresSkill: Acrobatics
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantBalance
 
 - type: cfFeat
   id: CFStreetwise

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Balance on unstable ground, 21 December 2026
+
+Balance on the Common tab or hold a direction on a mapper-placed rocking slab, loose roots or sinking reeds. Acrobatics costs one action per crossing attempt. Success permits half Speed, critical success full Speed and critical failure knocks the creature prone. Steady Balance, Rock Runner, Jungle Strider and Marsh Runner protect against being off-guard and improve successful checks on suitable ground. The full build and all 115 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Cave ground and route choices, 21 December 2026
 
 The two cave layouts can now place loose stone and narrow passages with the existing rock sprites by vladimir.s. Rock Runner and Tunnel Rat ignore their respective terrain. Paths weigh difficult ground by travel time, keeping personal bonuses out of group routes. The detour test uses the meteor arena's safe side lane after its first route ran against hazards. The full build and all 332 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

@@ -11,3 +11,5 @@
   grants:
     - !type:CFGrantIgnoreTerrain
       causes: [ Stone ]
+    - !type:CFGrantBalance
+      cause: Stone

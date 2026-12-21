@@ -3,6 +3,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Cover;
 using Content.Server.CF.Character;
@@ -13,6 +14,7 @@ using Content.Shared.CF.Spells;
 using Content.Shared.CF.Terrain;
 using Content.Shared.Maps;
 using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -236,6 +238,88 @@ public sealed class CFTerrainTest : GameTest
             SEntMan.System<CFCharacterFeatureSystem>().Apply(rat, grants, "heritage:TunnelRat");
             Assert.That(Speed(dwarf), Is.EqualTo(cause == CFTerrainCause.Stone ? 1f : 0.5f).Within(0.01));
             Assert.That(Speed(rat), Is.EqualTo(cause == CFTerrainCause.Tight ? 1f : 0.5f).Within(0.01));
+        });
+    }
+
+    [TestCase("CFSteadyBalance", "CFLooseRoots", true)]
+    [TestCase("CFSteadyBalance", "CFUnsteadyRock", true)]
+    [TestCase("CFJungleStrider", "CFLooseRoots", true)]
+    [TestCase("CFJungleStrider", "CFUnstableMarsh", false)]
+    [TestCase("CFRockRunner", "CFUnsteadyRock", true)]
+    [TestCase("CFRockRunner", "CFLooseRoots", false)]
+    [TestCase("CFMarshRunner", "CFUnstableMarsh", true)]
+    [TestCase("CFMarshRunner", "CFUnsteadyRock", false)]
+    public async Task BalanceTrainingOnlyWorksOnTheRightGround(string feat, string obstacle, bool trained)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn(0);
+            var foe = Spawn(3, "CFTerrainTestFoe");
+            Give(hero, feat);
+            var ground = SEntMan.SpawnAttachedTo(obstacle, _map.Local(0, 0));
+            var cause = SEntMan.GetComponent<CFDifficultTerrainComponent>(ground).Cause;
+            Terrain.Recheck(hero);
+            var walker = Terrain.Walker(hero);
+            Assert.That(SEntMan.System<CFConditionSystem>().IsOffGuardTo(hero, foe), Is.EqualTo(!trained));
+            Assert.That(CFTerrainSystem.BalanceResult(walker, cause, CFDegree.Success),
+                Is.EqualTo(trained ? CFDegree.CriticalSuccess : CFDegree.Success));
+            Assert.That(CFTerrainSystem.BalanceResult(walker, cause, CFDegree.Failure), Is.EqualTo(CFDegree.Failure));
+        });
+    }
+
+    [Test]
+    public async Task BalanceCostsNothingAtRestAndOneActionForContinuousInput()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn(0);
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            var before = pool.Stamina;
+            SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers[CFAbility.Dexterity] = 80;
+            SEntMan.SpawnAttachedTo("CFUnsteadyRock", _map.Local(0, 0));
+            Terrain.Recheck(hero);
+            Assert.That(pool.Stamina, Is.EqualTo(before));
+            Assert.That(Terrain.Walker(hero).Multiplier, Is.Zero);
+
+            SEntMan.GetComponent<InputMoverComponent>(hero).HeldMoveButtons = MoveButtons.Right;
+            Terrain.Recheck(hero);
+            Terrain.Recheck(hero);
+            Assert.That(pool.Stamina, Is.EqualTo(before - pool.StaminaPerAction).Within(0.01));
+            Assert.That(Terrain.Walker(hero).Multiplier, Is.Positive);
+        });
+    }
+
+    [TestCase(80)]
+    [TestCase(-80)]
+    public async Task BalanceCostsOneActionAndClearsOnSafeGround(int dexterity)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn(0);
+            var foe = Spawn(3, "CFTerrainTestFoe");
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var maneuvers = SEntMan.System<CFManeuverSystem>();
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            var before = pool.Stamina;
+            SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers[CFAbility.Dexterity] = dexterity;
+            Assert.That(maneuvers.CanUse(hero, CFBasicAction.Balance), Is.False);
+            SEntMan.SpawnAttachedTo("CFUnsteadyRock", _map.Local(0, 0));
+            Terrain.Recheck(hero);
+            Assert.That(conditions.IsOffGuardTo(hero, foe));
+            Assert.That(maneuvers.TryUse(hero, CFBasicAction.Balance));
+            Assert.That(pool.Stamina, Is.EqualTo(before - pool.StaminaPerAction).Within(0.01));
+            Assert.That(maneuvers.CanUse(hero, CFBasicAction.Balance), Is.False);
+            var walker = Terrain.Walker(hero);
+            Assert.That(walker.Multiplier > 0, Is.EqualTo(dexterity > 0));
+
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(hero, _map.Local(1, 0));
+            Terrain.Recheck(hero);
+            Assert.That(walker.BalancingOffGuard, Is.False);
+            Assert.That(walker.Multiplier, Is.EqualTo(1f));
+            Assert.That(walker.BalanceUntil, Is.EqualTo(TimeSpan.Zero));
         });
     }
 

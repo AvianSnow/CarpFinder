@@ -39,6 +39,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         "CFActRecall",
         "CFActHide",
         "CFActTakeCover",
+        "CFActBalance",
         "CFActSeek",
     };
 

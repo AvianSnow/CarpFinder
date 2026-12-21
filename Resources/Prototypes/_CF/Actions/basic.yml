@@ -159,3 +159,16 @@
     - texture: Interface/Actions/rooting.png
   - type: CFBasicAction
     action: TakeCover
+
+- type: entity
+  parent: CFActBasicInstant
+  id: CFActBalance
+  name: Balance
+  description: Spend one action to cross unstable ground with Acrobatics. Holding a direction there also attempts it.
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/jump.rsi
+    layers:
+    - state: icon
+  - type: CFBasicAction
+    action: Balance

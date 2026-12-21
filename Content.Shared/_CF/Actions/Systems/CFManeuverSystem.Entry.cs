@@ -3,6 +3,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Effects.Areas;
+using Content.Shared.CF.Terrain;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.GameStates;
 
@@ -29,6 +30,7 @@ public enum CFBasicAction : byte
     Trip,
     HighJump,
     LongJump,
+    Balance,
 }
 
 /// <summary>An action button for a basic action. It pays through <see cref="CFManeuverSystem.TryUse"/>.</summary>
@@ -59,6 +61,8 @@ public sealed partial class CFManeuverSystem
                 return true;
             case CFBasicAction.TakeCover:
                 return _cover.CanTakeCover(user);
+            case CFBasicAction.Balance:
+                return EntityManager.System<CFTerrainSystem>().CanBalance(user);
             case CFBasicAction.HighJump:
             case CFBasicAction.LongJump:
                 return CanJump(user);
@@ -112,6 +116,8 @@ public sealed partial class CFManeuverSystem
                 return _stealth.TryHide(user);
             case CFBasicAction.TakeCover:
                 return _cover.TryTakeCover(user);
+            case CFBasicAction.Balance:
+                return EntityManager.System<CFTerrainSystem>().TryBalance(user);
             case CFBasicAction.HighJump:
                 return TryHighJump(user);
             case CFBasicAction.LongJump:

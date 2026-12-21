@@ -39,6 +39,9 @@ public sealed partial class CFDifficultTerrainComponent : Component
     /// <summary>Made by magic. Favored Terrain only ignores terrain that is not.</summary>
     [DataField]
     public bool Magical;
+
+    /// <summary>On uneven ground use a Balance check instead of the usual automatic slowdown.</summary>
+    [DataField] public int BalanceDc;
 }
 
 /// <summary>
@@ -63,6 +66,16 @@ public sealed partial class CFTerrainWalkerComponent : Component
     /// <summary>The creature can Step while in difficult terrain (Feather Step).</summary>
     [DataField]
     public bool FeatherStep;
+
+    [AutoNetworkedField] public bool BalancingOffGuard;
+    public TimeSpan BalanceUntil;
+    public Robust.Shared.Map.EntityCoordinates BalanceLast;
+    public CFTerrainCause BalanceCause;
+    public int BalanceDc;
+    public float BalanceTiles;
+    public CFDegree BalanceDegree;
+    [DataField] public bool SteadyBalance;
+    [DataField] public HashSet<CFTerrainCause> SteadyOn = new();
 
     /// <summary>Creatures whose Hampering Stance this creature is inside.</summary>
     public HashSet<EntityUid> HamperedBy = new();

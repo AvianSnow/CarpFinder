@@ -127,7 +127,10 @@ public sealed partial class CFTerrainSystem : EntitySystem
         if (walker != null && combat != null)
             water = _water.Sprint(uid, walker, combat, xform, water, airborne);
         var level = airborne || water != CFWaterState.Dry ? 0 : Level(uid, walker, xform);
-        if (level == 0 && walker == null && water == CFWaterState.Dry && !flying)
+        var footing = !airborne && water == CFWaterState.Dry && combat != null && !_flight.CanFly(uid) && HasComp<InputMoverComponent>(uid)
+            ? Footing(xform)
+            : null;
+        if (level == 0 && walker == null && water == CFWaterState.Dry && !flying && footing == null)
             return;
 
         walker ??= EnsureComp<CFTerrainWalkerComponent>(uid);
@@ -170,6 +173,14 @@ public sealed partial class CFTerrainSystem : EntitySystem
         else if (!airborne)
             walker.DiveTiles = 0;
 
+        var offGuard = footing != null && !Steady(walker, footing.Cause);
+        var pace = BalanceSpeed(uid, walker, footing);
+        if (footing != null)
+            multiplier = Math.Min(multiplier, pace);
+        if (footing != null && multiplier < 1f)
+            inTerrain = true;
+        changed |= offGuard != walker.BalancingOffGuard;
+        walker.BalancingOffGuard = offGuard;
         if (!changed && walker.InTerrain == inTerrain && MathHelper.CloseTo(walker.Multiplier, multiplier))
             return;
 
@@ -239,7 +250,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
         _lookup.GetEntitiesInRange(xform.Coordinates, 1f, _found, Flags);
         foreach (var (terrainUid, terrain) in _found)
         {
-            if (terrainUid == uid || ignoreWater && terrain.Cause == CFTerrainCause.Water)
+            if (terrainUid == uid || terrain.BalanceDc > 0 || ignoreWater && terrain.Cause == CFTerrainCause.Water)
                 continue;
 
             var other = Transform(terrainUid);

@@ -173,6 +173,7 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Right-click a creature you could harm: Steal | Thievery against Perception DC at -5, taking what is in a pocket (1 action) | `CFSkillActionSystem.TrySteal` |
 | Right-click a poisoned or diseased creature, toolkit in hand | Treat Poison (1 action) or Treat Disease (12 seconds): a bonus to its next save | `CFSkillActionSystem.Treat` |
 | Right-click a damaged shield: Repair | Crafting against the item's DC, 12 seconds | `CFSkillActionSystem.Repair` |
+| Balance on the Common tab | Holding a direction on a surface with `balanceDc` also spends one action on Acrobatics. Success gives half movement, a critical success gives full movement. | `CFTerrainSystem.TryBalance` |
 | Take Cover on the Common tab | Cover from a wall becomes greater cover, and a prone creature gets greater cover against ranged attacks (1 action). It ends on leaving the spot or on an attack roll | `CFCoverSystem.TryTakeCover` |
 | Aid verb on an ally | Aid (1 action) | `CFManeuverSystem.TryAid` |
 | Right-click your own companion: Stance | Defensive, Aggressive or Guard: how far it chases, and for Guard how close an enemy must come (free) | `CFCompanionSystem.SetStance` |
@@ -201,7 +202,7 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Play a held instrument, as a Bard | Courageous Anthem for as long as the music lasts. 1 action to start it, nothing to keep it going. Closing the window does not stop the song while the instrument stays in hand | `CFAnthemSystem`, `CFInstrumentSystem` |
 | Radial wheel, HUD deck or hotbar | Activities, stances, spellshapes, Strike actions and spells | `CFActivitySystem`, `CFStanceSystem`, `CFSpellshapeSystem`, `CFStrikeActionSystem`, `CFSpellSystem` |
 | 1 to 0, and Shift with them, while the deck shows Basic, Class or Spells | Use that tab's first or second row | `CFHudDeck.TryKeyed` |
-| HUD deck, Common tab | Shove or Disarm, Grapple, Tumble Through, Demoralize, Feint, Aid, Recall Knowledge, Hide, Take Cover, Seek, Leap | `CFBasicActionComponent`, `CFManeuverSystem.TryUse` |
+| HUD deck, Common tab | Shove or Disarm, Grapple, Tumble Through, Demoralize, Feint, Aid, Recall Knowledge, Hide, Take Cover, Balance, Seek, Leap | `CFBasicActionComponent`, `CFManeuverSystem.TryUse` |
 | Sheet, Daily tab | Plan what a pick that changes each day becomes at the next long rest | `CFDailyChoicesTab`, `CFDailyChoiceSystem` |
 | Sheet, Spell Preparation | Plan what a prepared caster prepares at the next long rest | `CFSpellPreparationSystem` |
 | Reactions | Not on the wheel. They fire by themselves, and only when that would change the outcome. With several that could, the first in the character's order wins. The character window's Reactions tab reorders them | `CFReactionSystem`, `CFReactionOrderComponent`, `CFReactionsTab` |

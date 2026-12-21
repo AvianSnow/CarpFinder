@@ -1462,6 +1462,21 @@ public sealed partial class CFGrantIgnoreTerrain : CFGrant
     }
 }
 
+/// <summary>Steady Balance, or the same benefits only on specific terrain.</summary>
+public sealed partial class CFGrantBalance : CFGrant
+{
+    [DataField] public CFTerrainCause? Cause;
+
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var walker = entities.System<CFTerrainSystem>().Walker(args.Mob);
+        if (Cause is { } cause)
+            walker.SteadyOn.Add(cause);
+        else
+            walker.SteadyBalance = true;
+    }
+}
+
 /// <summary>Ignores the non-magical difficult terrain of the favored terrain the player picked (Favored Terrain).</summary>
 public sealed partial class CFGrantFavoredTerrain : CFGrant
 {
