@@ -125,7 +125,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         var rider = _sizes.Size(mob);
         if (!string.IsNullOrEmpty(build.PetId)
             && _prototypes.TryIndex<CFPetPrototype>(build.PetId, out var saved)
-            && (!steed || CFPetMath.IsSteed(saved, rider))
+            && (!steed || CFPetMath.IsSteed(saved, rider, build))
             && CFPetMath.BuildGrants(_prototypes, build, saved.Kind, level))
         {
             pet = saved;
@@ -133,7 +133,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         else if (steed)
         {
             if (_prototypes.TryIndex<CFPetPrototype>(CFPetMath.DefaultSteed, out var horse)
-                && CFPetMath.IsSteed(horse, rider))
+                && CFPetMath.IsSteed(horse, rider, build))
                 pet = horse;
         }
         else if (CFPetMath.BuildGrants(_prototypes, build, CFPetKind.Companion, level))

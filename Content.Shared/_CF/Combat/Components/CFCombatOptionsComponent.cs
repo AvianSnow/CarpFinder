@@ -431,6 +431,8 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField]
     public bool PowerfulLeap;
 
+    [DataField, AutoNetworkedField] public bool Ride;
+    [DataField, AutoNetworkedField] public bool RoughRider;
     [DataField, AutoNetworkedField] public bool TitanWrestler;
     [DataField, AutoNetworkedField] public bool LargerThanLife;
 
@@ -1002,6 +1004,8 @@ public enum CFCombatOption : byte
     SpiritStriking,
     RunicOptimization,
     MasterOverdrive,
+    Ride,
+    RoughRider,
 }
 
 public enum CFPointMark : byte

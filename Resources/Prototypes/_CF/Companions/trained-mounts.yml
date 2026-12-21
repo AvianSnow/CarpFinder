@@ -1,0 +1,42 @@
+# Riding animals for stables. Bonded animal companions keep their normal steering.
+- type: entity
+  id: CFTrainedHorse
+  parent: CFCompanionHorse
+  name: riding horse
+  description: A trained horse. Mount it and use Command an Animal to move.
+  suffix: Trained
+  components:
+  - type: CFTrainedMount
+    animal: CFPetHorse
+
+- type: entity
+  id: CFTrainedGoblinDog
+  parent: CFCompanionGoblinDog
+  name: riding goblin dog
+  description: A trained goblin dog for a small rider.
+  suffix: Trained
+  components:
+  - type: CFTrainedMount
+    animal: CFPetGoblinDog
+
+- type: entity
+  id: CFTrainedWolf
+  parent: CFCompanionWolf
+  name: riding wolf
+  description: A trained wolf for a small rider.
+  suffix: Trained
+  components:
+  - type: CFMount
+    requiresRoughRider: false
+  - type: CFCombatant
+    size: Medium
+  - type: CFTrainedMount
+    animal: CFPetWolf
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActCommandMount
+  name: Command an Animal
+  description: Direct a trained mount to Stride. Roll Nature against its Will DC, or succeed automatically with Ride.
+  components:
+  - type: CFCommandMountAction

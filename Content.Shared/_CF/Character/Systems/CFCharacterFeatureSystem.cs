@@ -555,6 +555,12 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.FlamboyantAthlete:
                 options.FlamboyantAthlete = true;
                 break;
+            case CFCombatOption.Ride:
+                options.Ride = true;
+                break;
+            case CFCombatOption.RoughRider:
+                options.RoughRider = true;
+                break;
             case CFCombatOption.TitanWrestler:
                 options.TitanWrestler = true;
                 break;

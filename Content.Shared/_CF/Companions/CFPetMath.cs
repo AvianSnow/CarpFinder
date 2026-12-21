@@ -32,8 +32,18 @@ public static class CFPetMath
 
     public static bool CanCarry(CFSize mount, CFSize rider) => (int) mount > (int) rider;
 
-    public static bool IsSteed(CFPetPrototype pet, CFSize rider)
-        => pet.Kind == CFPetKind.Companion && pet.Mount && CanCarry(pet.BodySize, rider);
+    public static bool CanMount(CFPetPrototype pet, CFCharacterBuildData build)
+    {
+        if (pet.Mount)
+            return true;
+
+        return pet.ID == "CFPetWolf" && (build.AncestryFeat?.Id == "CFRoughRider"
+            || build.Level >= 5 && build.AncestryFeatLevel5?.Id == "CFRoughRider"
+            || build.Level >= 9 && CFLevelUp.Pick(build, CFLevelSlot.AncestryFeat, 9) == "CFRoughRider");
+    }
+
+    public static bool IsSteed(CFPetPrototype pet, CFSize rider, CFCharacterBuildData build)
+        => pet.Kind == CFPetKind.Companion && CanMount(pet, build) && CanCarry(BodySize(pet, build), rider);
 
     public static bool ClassHasCompanion(IPrototypeManager prototypes, string? classId)
     {
@@ -192,7 +202,7 @@ public static class CFPetMath
             will,
             perception,
             speed.Count == 0 ? "—" : string.Join(", ", speed),
-            BodySize(pet, build) + (pet.Mount ? " (mount)" : ""),
+            BodySize(pet, build) + (CanMount(pet, build) ? " (mount)" : ""),
             pet.Senses.Count == 0 ? "—" : string.Join(", ", pet.Senses),
             pet.Support,
             growth.Advanced ? pet.Advanced : CompanionAdvanced(pet),
@@ -221,7 +231,7 @@ public static class CFPetMath
             var id = CFLevelUp.Pick(build, CFLevelSlot.ClassFeat, level);
             if (id == "CFMatureAnimalCompanionDruid" && build.Class?.Id == "Druid"
                 || level >= 6 && id == "CFMatureAnimalCompanionRanger" && build.Class?.Id == "Ranger"
-                || level >= 6 && pet.Mount && id == "CFLoyalWarhorse" && build.Class?.Id == "Champion"
+                || level >= 6 && CanMount(pet, build) && id == "CFLoyalWarhorse" && build.Class?.Id == "Champion"
                 || level >= 6 && id == "CFBattleTestedCompanion" && build.Class?.Id == "Commander")
                 return true;
         }

@@ -145,6 +145,8 @@ public sealed partial class CFCompanionSystem : EntitySystem
     private void OnMapInit(Entity<CFCompanionComponent> ent, ref MapInitEvent args)
     {
         _actions.Ensure(ent);
+        if (HasComp<CFTrainedMountComponent>(ent))
+            return;
 
         if (ent.Comp.Summoner.IsValid() && Exists(ent.Comp.Summoner) && ent.Comp.Summoner != ent.Owner)
         {

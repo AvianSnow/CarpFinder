@@ -1099,7 +1099,9 @@
   description: cf-feat-ride-desc
   category: General
   level: 1
-  pendingAction: true
+  grants:
+    - !type:CFGrantOption
+      option: Ride
 
 - type: cfFeat
   id: CFRiskySurgery

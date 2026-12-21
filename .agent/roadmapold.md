@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Ride, Rough Rider and trained mounts, 21 December 2026
+
+Mappers can place a trained horse, wolf or goblin dog. Command an Animal directs a trained mount to move or stay. Ride guarantees mounted movement. Rough Rider grants Ride and a bonus to command a wolf or goblin dog, and lets a sufficiently large bonded wolf carry the goblin. Bonded mounts retain normal steering. The full Tools build, 96 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Gallop for advanced horses, 21 December 2026
 
 Riding a nimble or savage horse gives the rider Gallop. It uses one rider action and two horse actions. The horse gains 10 feet of Speed until it travels two Strides, six seconds elapse or its rider dismounts. Galloping Launch counts that extra Speed. The full Tools build, 93 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

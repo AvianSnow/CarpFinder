@@ -14,7 +14,11 @@ namespace Content.Shared.CF.Companions;
 
 /// <summary>A companion whose summoner can ride it using the ordinary buckle controls.</summary>
 [RegisterComponent, NetworkedComponent]
-public sealed partial class CFMountComponent : Component;
+public sealed partial class CFMountComponent : Component
+{
+    [DataField]
+    public bool RequiresRoughRider;
+}
 
 /// <summary>Kept by the Champion so it applies to the steed even if the feat runs before the pet spawns.</summary>
 [RegisterComponent]
@@ -58,6 +62,19 @@ public sealed partial class CFMountSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
+    private void OnTrainedSpeed(Entity<CFTrainedMountComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        if (ent.Comp.Waiting)
+            args.ModifySpeed(0f, 0f);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnTrainedState(Entity<CFTrainedMountComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        EntityManager.System<MovementSpeedModifierSystem>().RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    [SubscribeLocalEvent]
     private void OnTryRide(Entity<CFMountComponent> ent, ref StrapAttemptEvent args)
     {
         var rider = args.Buckle.Owner;
@@ -65,7 +82,9 @@ public sealed partial class CFMountSystem : EntitySystem
             return;
 
         if (args.User == rider && TryComp(ent, out CFCompanionComponent? companion)
-            && companion.Summoner == rider && !HasComp<ActorComponent>(ent)
+            && (companion.Summoner == rider || !companion.Summoner.IsValid() && HasComp<CFTrainedMountComponent>(ent))
+            && (!ent.Comp.RequiresRoughRider || CompOrNull<CFCombatOptionsComponent>(rider)?.RoughRider == true)
+            && !HasComp<ActorComponent>(ent)
             && _mobs.IsAlive(ent) && _mobs.IsAlive(rider)
             && !HasComp<RelayInputMoverComponent>(rider) && !HasComp<VehicleOperatorComponent>(rider)
             && !_vehicles.HasOperator(ent.Owner) && _vehicles.CanOperate(ent.Owner, rider))

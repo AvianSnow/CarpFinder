@@ -42,6 +42,9 @@ cf-pet-barding-fit = Fit barding
 cf-pet-barding-remove = Remove barding
 cf-pet-banner-fit = Attach banner
 cf-pet-banner-remove = Remove banner
+cf-mount-command-hint = Use Command an Animal to direct this trained mount.
+cf-mount-command-refused = The animal ignores the command.
+cf-mount-command-stay = Command to stay
 
 cf-pet-gear-title = Add Equipment
 cf-pet-gear-empty = No companion gear is available.

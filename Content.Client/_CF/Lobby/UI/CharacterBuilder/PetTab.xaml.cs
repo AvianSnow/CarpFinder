@@ -91,7 +91,7 @@ public sealed partial class PetTab : BoxContainer
             return;
         if (!string.IsNullOrEmpty(_profile.CFBuild.PetId)
             && (!_steed || _prototypes.TryIndex<CFPetPrototype>(_profile.CFBuild.PetId, out var saved)
-                && CFPetMath.IsSteed(saved, _rider)))
+                && CFPetMath.IsSteed(saved, _rider, _profile.CFBuild)))
             return;
 
         var shown = DisplayPet();
@@ -352,12 +352,12 @@ public sealed partial class PetTab : BoxContainer
             return null;
 
         if (_prototypes.TryIndex<CFPetPrototype>(_profile.CFBuild.PetId, out var saved) && saved.Kind == _kind
-            && (!_steed || CFPetMath.IsSteed(saved, _rider)))
+            && (!_steed || CFPetMath.IsSteed(saved, _rider, _profile.CFBuild)))
             return saved;
 
         if (_steed)
             return _prototypes.TryIndex<CFPetPrototype>(CFPetMath.DefaultSteed, out var horse)
-                   && CFPetMath.IsSteed(horse, _rider) ? horse : null;
+                   && CFPetMath.IsSteed(horse, _rider, _profile.CFBuild) ? horse : null;
 
         CFPetPrototype? first = null;
         foreach (var pet in _prototypes.EnumeratePrototypes<CFPetPrototype>())
@@ -374,12 +374,12 @@ public sealed partial class PetTab : BoxContainer
     private List<CFPetPrototype> Species(CFPetKind kind)
     {
         var list = new List<CFPetPrototype>();
-        if (_prototypes == null)
+        if (_prototypes == null || _profile == null)
             return list;
 
         foreach (var pet in _prototypes.EnumeratePrototypes<CFPetPrototype>())
         {
-            if (pet.Kind == kind && (!_steed || CFPetMath.IsSteed(pet, _rider)))
+            if (pet.Kind == kind && (!_steed || CFPetMath.IsSteed(pet, _rider, _profile.CFBuild)))
                 list.Add(pet);
         }
 
