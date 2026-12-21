@@ -6,6 +6,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Magic;
+using Content.Shared.CF.Traits;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
@@ -227,6 +228,45 @@ public sealed class CFIdentifyTest : GameTest
             Assert.That(Identity.Name(potion, SEntMan), Is.EqualTo(original));
             var common = SEntMan.SpawnAttachedTo("CFHealingPotionMinor", _map.Local(0, 0));
             Assert.That(Identity.Name(common, SEntMan, other), Is.EqualTo(Identity.Name(common, SEntMan)));
+        });
+    }
+
+    [Test]
+    public async Task OnlyACriticalIdentificationRevealsACurseAndOrdinaryCopiesStaySeparate()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var identify = SEntMan.System<CFIdentifySystem>();
+            var potion = SEntMan.SpawnAttachedTo("CFIdentifyTestPotion", _map.Local(0, 0));
+            var plain = SEntMan.SpawnAttachedTo("CFIdentifyTestPotion", _map.Local(0, 0));
+            SEntMan.EnsureComponent<CFTraitComponent>(potion).Traits.Add("Cursed");
+            Assert.That(identify.KindOf(potion), Is.Not.EqualTo(identify.KindOf(plain)));
+
+            var reader = Human(50, true);
+            var knowledge = SEntMan.EnsureComponent<CFMagicKnowledgeComponent>(reader);
+            var kind = identify.KindOf(potion);
+            knowledge.Known[kind] = kind;
+            Assert.That(Examine(potion, reader), Does.Not.Contain("carries a curse"));
+            Assert.That(identify.TryIdentify(reader, potion), Is.Null);
+            Assert.That(identify.Knows(reader, plain), Is.False);
+
+            foreach (var item in new[] { potion, plain })
+            {
+                var identified = false;
+                for (var i = 0; i < 20; i++)
+                {
+                    var expert = Human(50, true);
+                    if (identify.TryIdentify(expert, item) != CFDegree.CriticalSuccess)
+                        continue;
+                    var text = Examine(item, expert);
+                    Assert.That(text, Does.Contain(item == potion ? "carries a curse" : "no curse"));
+                    Assert.That(Examine(item, reader), Does.Not.Contain("carries a curse"));
+                    identified = true;
+                    break;
+                }
+                Assert.That(identified);
+            }
         });
     }
 

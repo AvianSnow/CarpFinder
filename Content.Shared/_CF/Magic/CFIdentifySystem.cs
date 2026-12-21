@@ -32,6 +32,11 @@ public sealed partial class CFIdentifySystem : EntitySystem
     /// <summary>How much harder magic of another tradition is to identify. The rules leave it to the GM.</summary>
     public const int OtherTraditionDc = 5;
 
+    private static readonly ProtoId<CFTraitPrototype> Cursed = "Cursed";
+
+    private bool IsCursed(EntityUid item) =>
+        TryComp(item, out CFTraitComponent? traits) && traits.HasTrait(Cursed);
+
     private const char KindSeparator = '|';
 
     private static readonly (string Skill, CFAbility Ability, string Tradition)[] Skills =
@@ -103,7 +108,8 @@ public sealed partial class CFIdentifySystem : EntitySystem
         if (TryComp(item, out CFArmorRunesComponent? armor) && (armor.Potency > 0 || armor.Resilient > 0))
             kind += KindSeparator + "a:" + armor.Potency + "," + armor.Resilient;
 
-        return kind;
+        // A cursed and an ordinary copy of an otherwise identical item are different discoveries.
+        return IsCursed(item) ? kind + KindSeparator + "c" : kind;
     }
 
     /// <summary>Forgets every failed attempt, so the character can try those items again. A long rest calls it.</summary>
@@ -186,6 +192,8 @@ public sealed partial class CFIdentifySystem : EntitySystem
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
+                knowledge.ExaminedForCurses.Add(kind);
+                goto case CFDegree.Success;
             case CFDegree.Success:
                 knowledge.Known[kind] = kind;
                 break;
@@ -411,6 +419,10 @@ public sealed partial class CFIdentifySystem : EntitySystem
                     ("die", heal.HealDie),
                     ("bonus", heal.HealBonus == 0 ? string.Empty : heal.HealBonus.ToString("+0;-0"))));
             }
+
+            if (TryComp(args.Examiner, out CFMagicKnowledgeComponent? knowledge)
+                && knowledge.ExaminedForCurses.Contains(KindOf(ent)))
+                args.PushMarkup(Loc.GetString(IsCursed(ent) ? "cf-identify-cursed" : "cf-identify-no-curse"));
 
             if (RunesText(believed) is { } runes)
                 args.PushMarkup(Loc.GetString("cf-identify-examine-runes", ("runes", runes)));

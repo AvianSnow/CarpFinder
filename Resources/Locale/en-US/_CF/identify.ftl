@@ -2,6 +2,8 @@
 cf-identify-verb = Identify Magic
 cf-identify-name-potion = unidentified potion
 cf-identify-name-item = unidentified magic item
+cf-identify-cursed = [color=red]This item carries a curse.[/color]
+cf-identify-no-curse = You find no curse on this item.
 
 cf-identify-alchemy = Identify Alchemy
 cf-identify-alchemy-requirements = Test the item for 15 seconds. You need training in Crafting, an alchemist’s toolkit in hand or on your belt, and a free hand.

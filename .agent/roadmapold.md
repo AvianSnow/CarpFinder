@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Revealing curses on magic items, 21 December 2026
+
+Critical identification reveals whether a magic item has the Cursed trait. A normal success cannot be rerolled. Cursed items and their ordinary counterparts have separate knowledge for each character. No new cursed drops were introduced. The full build and all 55 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Identifying alchemical items, 21 December 2026
 
 Hold an alchemist’s toolkit or wear it on the belt and keep one hand free for the 15 second examination. A trained Crafting check reveals the item to that character. An ordinary failure allows a retry. The gear shop sells the toolkit for 3 gp with an existing tgstation kit sprite. The full build and all 54 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
