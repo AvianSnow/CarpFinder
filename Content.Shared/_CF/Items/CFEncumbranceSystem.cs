@@ -141,7 +141,7 @@ public sealed partial class CFEncumbranceSystem : EntitySystem
         return (tenths + 1) / 2;
     }
 
-    private int ItemAndContentsTenths(EntityUid item)
+    public int ItemAndContentsTenths(EntityUid item)
     {
         return ItemTenths(item) + ContentsTenths(item);
     }

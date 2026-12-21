@@ -1085,7 +1085,6 @@ public sealed partial class CFConditionSystem : EntitySystem
         return true;
     }
 
-    /// <summary>A d20 against a DC with a skill modifier already worked out, with the creature's reactions to a bad roll.</summary>
     /// <summary>A group conversation rolls once. Aid and fortune apply only once, against the chosen listener.</summary>
     public List<CFDegree> RollGroupWill(EntityUid user, string skill, IReadOnlyList<EntityUid> listeners, int adjustment,
         Func<EntityUid, int>? listenerBonus = null)
@@ -1096,17 +1095,24 @@ public sealed partial class CFConditionSystem : EntitySystem
                 DefenseStatus(target, CFDefenseType.Will), Frightened(target)), listenerBonus);
     }
 
-    /// <summary>One Charisma skill roll against several defenses, such as a diversion against Perception.</summary>
     public List<CFDegree> RollGroupCharisma(EntityUid user, string skill, IReadOnlyList<EntityUid> listeners,
         int adjustment, Func<EntityUid, int> defense, Func<EntityUid, int>? listenerBonus = null)
+        => RollGroupSkill(user, skill, CFAbility.Charisma, listeners, adjustment, defense, listenerBonus);
+
+    /// <summary>One roll against each observer's defense. A reroll changes that die for everyone.</summary>
+    public List<CFDegree> RollGroupSkill(EntityUid user, string skill, CFAbility ability,
+        IReadOnlyList<EntityUid> listeners, int adjustment, Func<EntityUid, int> defense,
+        Func<EntityUid, int>? listenerBonus = null)
     {
         var results = new List<CFDegree>();
         if (listeners.Count == 0 || !TryComp(user, out CFCombatantComponent? combat)
             || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return results;
 
-        var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, CFAbility.Charisma,
+        var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability,
             adjustment + SkillBonus(user, skill), Frightened(user)) + TakeAid(user);
+        if (ability == CFAbility.Dexterity)
+            mod += _armor.CheckPenalty(user, skill, ability, false) - Clumsy(user);
         var d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: false, out var altered);
         var total = d20 + mod;
         foreach (var target in listeners)

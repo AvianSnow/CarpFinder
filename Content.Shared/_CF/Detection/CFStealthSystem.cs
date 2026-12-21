@@ -43,7 +43,7 @@ namespace Content.Shared.CF.Detection;
 public sealed partial class CFStealthSystem : EntitySystem
 {
     /// <summary>How far a creature can be and still get a roll: 60 feet.</summary>
-    private const float AwarenessTiles = 12f;
+    public const float AwarenessTiles = 12f;
 
     /// <summary>Seek's area, around the spot pointed at.</summary>
     private const float SeekFeet = 30f;

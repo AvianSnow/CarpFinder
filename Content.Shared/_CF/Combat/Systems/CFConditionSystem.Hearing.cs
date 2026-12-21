@@ -58,6 +58,12 @@ public sealed partial class CFConditionSystem
                 && CompOrNull<CFActivityComponent>(action)?.Kind != CFActivityKind.Demoralize;
     }
 
+    public bool DisruptsManipulation(EntityUid user)
+    {
+        return (Value(user, CFConditionKind.DistractedHands) > 0
+            || CompOrNull<CFConditionComponent>(user)?.Grabbed == true) && FailsDisruptionCheck(user);
+    }
+
     internal bool FailsDisruptionCheck(EntityUid user)
     {
         if (_random.Next(1, 21) >= 5)

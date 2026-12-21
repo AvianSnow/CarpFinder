@@ -9,6 +9,9 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Scent;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
+using Content.Shared.Sound.Components;
+using Robust.Shared.Containers;
+using Content.Shared.CF.Items;
 using Content.Shared.Movement.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
@@ -137,6 +140,55 @@ public sealed class CFSkillActionTest : GameTest
         });
         await RunSeconds(1);
         await Server.WaitAssertion(() => Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(hero).Wedged, Is.False));
+    }
+
+    [Test]
+    public async Task PalmPicksUpEvenWhenOneObserverNotices()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(0, 0);
+            // Classless witnesses use commoner Perception unless their stat block specifies a modifier.
+            var sharp = Hero(1);
+            var distracted = Hero(-1);
+            SEntMan.GetComponent<CFCombatantComponent>(sharp).PrintedPerception = Extreme;
+            SEntMan.GetComponent<CFCombatantComponent>(distracted).PrintedPerception = -Extreme;
+            SEntMan.EnsureComponent<CFSensesComponent>(sharp).Darkvision = true;
+            SEntMan.EnsureComponent<CFSensesComponent>(distracted).Darkvision = true;
+            var coin = SEntMan.SpawnAttachedTo("CFCopperCoin1", _map.Local(0, 0));
+            var sound = SEntMan.GetComponent<EmitSoundOnPickupComponent>(coin).Sound;
+            Assert.That(Skills.TryPalm(user, coin, out var seen));
+            Assert.That(seen, Does.Contain(sharp));
+            Assert.That(seen, Does.Not.Contain(distracted));
+            Assert.That(SEntMan.System<SharedHandsSystem>().IsHolding(user, coin));
+            Assert.That(SEntMan.GetComponent<EmitSoundOnPickupComponent>(coin).Sound, Is.SameAs(sound));
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(2f));
+        });
+    }
+
+    [Test]
+    public async Task PalmRejectsAnAttendedItemOrOneWithBulkWithoutSpendingAnAction()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(0);
+            var owner = Hero(1);
+            var coin = SEntMan.SpawnAttachedTo("CFCopperCoin1", _map.Local(1, 0));
+            var hands = SEntMan.System<SharedHandsSystem>();
+            Assert.That(hands.TryPickupAnyHand(owner, coin));
+            Assert.That(Skills.TryPalm(user, coin, out _), Is.False);
+            Assert.That(hands.IsHolding(owner, coin));
+            var bar = SEntMan.SpawnAttachedTo("CFCrowbar", _map.Local(0, 0));
+            Assert.That(Skills.TryPalm(user, bar, out _), Is.False);
+            var bag = SEntMan.SpawnAttachedTo("ClothingBackpack", _map.Local(0, 0));
+            SEntMan.EnsureComponent<CFBulkComponent>(bag).Bulk = 0;
+            var containers = SEntMan.System<SharedContainerSystem>();
+            Assert.That(containers.Insert(bar, containers.GetContainer(bag, "storagebase"), force: true));
+            Assert.That(Skills.TryPalm(user, bag, out _), Is.False, "A container includes its contents.");
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(3f));
+        });
     }
 
     [Test]
