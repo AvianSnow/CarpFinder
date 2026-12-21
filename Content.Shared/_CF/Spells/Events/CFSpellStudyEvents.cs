@@ -13,4 +13,12 @@ public sealed partial class CFLearnSpellEvent : SimpleDoAfterEvent
 {
     public string Entry = string.Empty;
     public ProtoId<CFSpellPrototype> Spell;
+    public int Price;
+}
+
+[Serializable, NetSerializable]
+public sealed partial class CFScribeSpellEvent : SimpleDoAfterEvent
+{
+    public string Entry = string.Empty;
+    public ProtoId<CFSpellPrototype> Spell;
 }

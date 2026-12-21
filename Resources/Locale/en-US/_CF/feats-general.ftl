@@ -137,7 +137,7 @@ cf-feat-lie-to-me-desc = Use Deception to detect lies
 cf-feat-magical-crafting = Magical Crafting
 cf-feat-magical-crafting-desc = Craft magic items
 cf-feat-magical-shorthand = Magical Shorthand
-cf-feat-magical-shorthand-desc = Learn spells quickly and at a reduced cost
+cf-feat-magical-shorthand-desc = Study a spell in 3 seconds. A success becomes a critical success. You can spend your daily job on copying a spell to reduce its cost.
 cf-feat-multilingual = Multilingual
 cf-feat-multilingual-desc = Learn two new languages
 cf-feat-natural-medicine = Natural Medicine
@@ -244,8 +244,6 @@ cf-feat-tumbling-teamwork = Tumbling Teamwork
 cf-feat-tumbling-teamwork-desc = Your tumbling distracts a foe enough to create an advantage for one of your allies.
 cf-feat-underground-network = Underground Network
 cf-feat-underground-network-desc = You're connected to groups that know what's going on in the streets, and you can get information out of them quickly.
-cf-feat-water-sprint = Water Sprint
-cf-feat-water-sprint-desc = Run straight over solid ground for half your Speed. Keep moving straight to cross up to half your Speed over water before you start swimming.
 
 cf-feat-underwater-marauder = Underwater Marauder
 cf-feat-underwater-marauder-desc = Swimming no longer makes you off-guard. You ignore the penalty for bludgeoning and slashing melee attacks in water.

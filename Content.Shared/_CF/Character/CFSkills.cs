@@ -162,6 +162,8 @@ public static class CFSkills
     {
         return (feat.RequiresSkill is not { } skill
                 || BuildRank(prototypes, build, ancestryId, skill.Id, level) >= feat.RequiresRank)
+               && (feat.RequiresAnySkill.Count == 0
+                   || feat.RequiresAnySkill.Exists(id => BuildRank(prototypes, build, ancestryId, id.Id, level) >= feat.RequiresRank))
                && MeetsPrerequisites(prototypes, build, ancestryId, feat, level);
     }
 

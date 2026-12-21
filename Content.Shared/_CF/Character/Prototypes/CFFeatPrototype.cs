@@ -110,6 +110,10 @@ public sealed partial class CFFeatPrototype : IPrototype
     [DataField]
     public ProtoId<CFAbilitySkillPrototype>? RequiresSkill;
 
+    /// <summary>When provided, at least one of these skills must meet RequiresRank.</summary>
+    [DataField]
+    public List<ProtoId<CFAbilitySkillPrototype>> RequiresAnySkill = new();
+
     [DataField]
     public CFProficiencyRank RequiresRank = CFProficiencyRank.Trained;
 

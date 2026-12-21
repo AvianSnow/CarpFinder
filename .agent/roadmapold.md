@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Magical Shorthand and Spellbook Prodigy, 21 December 2026
+
+Expertise in any magical skill qualifies for Magical Shorthand. Studying takes three seconds with a reduced material cost. Copying a page can use the character’s one job for a further discount on that spell. Spellbook Prodigy grants the feat and protects a wizard’s materials on failure. The general feat importer preserves these grants and the recent movement and social options. The full build and all 117 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Preparing class and archetype spells, 21 December 2026
 
 A character with several spellbooks can switch between them in the Spells tab. Spell lists, remaining slots, plans and study use the selected entry. A suitable page offers a choice of eligible prepared traditions and uses that tradition’s skill. The connected client test switches between a Bard and a Wizard dedication. Hidden shop tabs now wait until first shown to create item previews, keeping the sheet below the UI style update limit. The full build and all 75 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

@@ -8,3 +8,5 @@ cf-page-misread-fireball = The notes explain how to keep a campfire burning all 
 cf-page-learn = Learn { $name } ({ $tradition }) for up to { $price }
 cf-page-learned = You learn { $name } and spend { $cost } on materials. Prepare it in your Spells tab.
 cf-page-retry = You fail to learn { $name } and spend { $cost }. Try again after you gain a level.
+cf-page-copy = Spend today’s job copying { $name } ({ $tradition }) for a discount
+cf-page-credit = You finish the day’s work on { $name }. Studying it now costs up to { $price }.

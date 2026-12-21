@@ -15,6 +15,8 @@ namespace Content.Server.CF.Spells;
 
 public sealed partial class CFSpellStudySystem
 {
+    private static readonly ProtoId<CFFeatPrototype> Prodigy = "CFSpellbookProdigy";
+    [Dependency] private CFCharacterFeatureSystem _features = default!;
     [Dependency] private CFCoinSystem _coins = default!;
     [Dependency] private CFSpellbookSystem _books = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
@@ -34,15 +36,24 @@ public sealed partial class CFSpellStudySystem
             if (!CanLearn(user, page, source.Id, out var entry, out var spell))
                 continue;
 
-            var price = MaterialCosts[spell.Rank];
+            var price = StudyPrice(user, spell);
             var tradition = CFCastingEntries.DisplayName(_prototypes, entry);
             args.Verbs.Add(new InteractionVerb
             {
                 Text = Loc.GetString("cf-page-learn", ("name", spell.Name), ("tradition", tradition),
                     ("price", CFCoins.FormatPrice(price))),
                 Disabled = _coins.Total(user) < price,
-                Act = () => StartLearning(user, page.Owner, entry.Id),
+                Act = () => StartLearning(user, page.Owner, entry.Id, price),
             });
+
+            if (CanScribe(user))
+            {
+                args.Verbs.Add(new InteractionVerb
+                {
+                    Text = Loc.GetString("cf-page-copy", ("name", spell.Name), ("tradition", tradition)),
+                    Act = () => StartScribing(user, page.Owner, entry.Id),
+                });
+            }
         }
     }
 
@@ -78,16 +89,74 @@ public sealed partial class CFSpellStudySystem
         return true;
     }
 
-    public bool StartLearning(EntityUid user, EntityUid item, string entryId)
+    private bool Shorthand(EntityUid user) =>
+        CompOrNull<CFCombatOptionsComponent>(user)?.MagicalShorthand == true;
+
+    private bool CanScribe(EntityUid user) =>
+        Shorthand(user) && CompOrNull<CFSkillActionsComponent>(user)?.Worked != true;
+
+    private int StudyPrice(EntityUid user, CFSpellPrototype spell)
     {
-        if (!TryComp(item, out CFSpellWritingComponent? page)
-            || !CanLearn(user, (item, page), entryId, out var entry, out var spell)
-            || _coins.Total(user) < MaterialCosts[spell.Rank])
+        var full = MaterialCosts[spell.Rank];
+        var price = Shorthand(user) ? full / 2 : full;
+        if (TryComp(user, out CFSpellStudyComponent? study) && study.CopiedSpell?.Id == spell.ID)
+            price = Math.Max(0, price - study.Credit);
+        return price;
+    }
+
+    /// <summary>Apply the day's work to one spell. No coins are created or transferred.</summary>
+    public bool StartScribing(EntityUid user, EntityUid item, string entryId)
+    {
+        if (!CanScribe(user) || !TryComp(item, out CFSpellWritingComponent? page)
+            || !CanLearn(user, (item, page), entryId, out var entry, out _))
             return false;
 
         EnsureComp<CFSkillActionsComponent>(user);
-        var ev = new CFLearnSpellEvent { Entry = entry.Id, Spell = page.Spell };
-        return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, 15f * spell.Rank,
+        var ev = new CFScribeSpellEvent { Entry = entry.Id, Spell = page.Spell };
+        return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, 12f, ev, eventTarget: user, used: item)
+        {
+            NeedHand = true,
+            BreakOnMove = true,
+            BreakOnDamage = true,
+        });
+    }
+
+    [SubscribeLocalEvent]
+    private void OnScribe(Entity<CFSkillActionsComponent> ent, ref CFScribeSpellEvent args)
+    {
+        if (args.Handled || args.Cancelled || args.Used is not { } item || !CanScribe(ent)
+            || !TryComp(item, out CFSpellWritingComponent? page) || page.Spell != args.Spell
+            || !CanLearn(ent, (item, page), args.Entry, out var entry, out var spell))
+            return;
+
+        args.Handled = true;
+        ent.Comp.Worked = true;
+        Dirty(ent);
+        var combat = Comp<CFCombatantComponent>(ent);
+        var skill = StudySkill(entry.Tradition);
+        var rank = CFDefense.SkillRank(_prototypes, combat, skill.Skill);
+        var level = Math.Clamp(combat.Level, 0, CFExperienceComponent.MaxLevel);
+        var degree = _conditions.RollSkillAgainst(ent, skill.Skill, skill.Ability,
+            CFCraftingRules.LevelDc(level), out _);
+
+        var study = EnsureComp<CFSpellStudyComponent>(ent);
+        study.CopiedSpell = page.Spell;
+        study.Credit = CFEarnIncome.Pay(level, rank, degree);
+        _popup.PopupEntity(Loc.GetString("cf-page-credit", ("name", spell.Name),
+            ("price", CFCoins.FormatPrice(StudyPrice(ent, spell)))), ent, ent);
+    }
+
+    public bool StartLearning(EntityUid user, EntityUid item, string entryId, int? quoted = null)
+    {
+        if (!TryComp(item, out CFSpellWritingComponent? page)
+            || !CanLearn(user, (item, page), entryId, out var entry, out var spell)
+            || _coins.Total(user) < StudyPrice(user, spell)
+            || quoted != null && quoted != StudyPrice(user, spell))
+            return false;
+
+        EnsureComp<CFSkillActionsComponent>(user);
+        var ev = new CFLearnSpellEvent { Entry = entry.Id, Spell = page.Spell, Price = StudyPrice(user, spell) };
+        return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, Shorthand(user) ? 3f : 15f * spell.Rank,
             ev, eventTarget: user, used: item)
         {
             NeedHand = true,
@@ -104,18 +173,23 @@ public sealed partial class CFSpellStudySystem
             || !CanLearn(ent, (item, page), args.Entry, out var entry, out var spell))
             return;
         args.Handled = true;
-        var price = MaterialCosts[spell.Rank];
-        if (_coins.Total(ent) < price)
+        var price = StudyPrice(ent, spell);
+        if (args.Price != price || _coins.Total(ent) < price)
             return;
 
         var skill = StudySkill(entry.Tradition);
         var degree = _conditions.RollSkillAgainst(ent, skill.Skill, skill.Ability,
             CFCraftingRules.Dc(2 * spell.Rank - 1, spell.Rarity), out _);
+        if (degree == CFDegree.CriticalFailure && _features.HasFeat(ent, Prodigy))
+            degree = CFDegree.Failure;
+
+        // A shorthand success already includes the critical success reduction in the quote.
         var spent = degree switch
         {
             CFDegree.Failure => 0,
             CFDegree.Success => price,
-            _ => price / 2,
+            _ when Shorthand(ent) => price,
+            _ => MaterialCosts[spell.Rank] / 2,
         };
         if (!_coins.TrySpend(ent, spent))
             return;
@@ -139,4 +213,6 @@ public sealed partial class CFSpellStudySystem
 public sealed partial class CFSpellStudyComponent : Component
 {
     public readonly Dictionary<ProtoId<CFSpellPrototype>, int> FailedAt = new();
+    public ProtoId<CFSpellPrototype>? CopiedSpell;
+    public int Credit;
 }

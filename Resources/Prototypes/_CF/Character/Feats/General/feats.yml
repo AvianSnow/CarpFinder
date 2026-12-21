@@ -845,7 +845,11 @@
   level: 2
   prerequisites:
   - "Expert in Arcana, Expert in Nature, Expert in Occultism, or Expert in Religion"
-  pendingAction: true
+  requiresAnySkill: [Arcana, Nature, Occultism, Religion]
+  requiresRank: Expert
+  grants:
+  - !type:CFGrantOption
+    option: MagicalShorthand
 
 - type: cfFeat
   id: CFMultilingual

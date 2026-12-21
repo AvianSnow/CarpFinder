@@ -10,4 +10,7 @@
     - "Wizard"
   prerequisites:
     - "trained in Arcana"
-  pendingAction: true
+  requiresSkill: Arcana
+  grants:
+    - !type:CFGrantFeat
+      feat: CFMagicalShorthand

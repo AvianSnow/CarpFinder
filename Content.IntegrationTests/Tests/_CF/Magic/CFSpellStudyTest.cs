@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Character;
 using Content.Server.CF.Shop;
-using Content.Shared.CF.Spells;
 using Content.Server.CF.Spells;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Spells;
+using Robust.Shared.Prototypes;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Languages;
@@ -60,6 +62,97 @@ public sealed class CFSpellStudyTest : GameTest
         var book = books.AddEntry(user, "study", CFSpellTradition.Arcane, CFAbility.Intelligence, prepared);
         books.SetSlots(user, book.Id, new List<int> { 1 });
         return book;
+    }
+
+    [TestCase("Arcana")]
+    [TestCase("Nature")]
+    [TestCase("Religion")]
+    [TestCase("Occultism")]
+    [TestCase("Athletics")]
+    public async Task MagicalShorthandRequiresExpertiseInOneMagicalSkill(string skill)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFMagicalShorthand"));
+            var build = new CFCharacterBuildData { Class = "Wizard" };
+            build.ClassTrainedSkills.Add(skill);
+            Assert.That(CFSkills.Qualifies(Server.ProtoMan, build, null, feat, 2), Is.False);
+            build.SkillIncreaseLevel3 = skill;
+            Assert.That(CFSkills.Qualifies(Server.ProtoMan, build, null, feat, 3), Is.EqualTo(skill != "Athletics"));
+        });
+    }
+
+    private EntityUid Prodigy()
+    {
+        var user = Reader();
+        Caster(user);
+        var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFSpellbookProdigy"));
+        SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+        Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(user).MagicalShorthand);
+        return user;
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task SpellbookProdigyGrantsShorthandAndNeverLosesCoinsOnFailure(bool success)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Prodigy();
+            if (!success)
+                SEntMan.GetComponent<CFAbilityScoreComponent>(user).AbilityModifiers[CFAbility.Intelligence] = -100;
+            Give(user, "CFWallet");
+            Coins.Pay(user, 100);
+            var page = Give(user, "CFSpellPageFear");
+            SEntMan.GetComponent<CFSpellWritingComponent>(page).Readers.Add(user);
+            Assert.That(Study.StartLearning(user, page, "study"));
+        });
+        await RunSeconds(4);
+        await Server.WaitAssertion(() =>
+        {
+            var book = SEntMan.GetComponent<CFSpellbookComponent>(user).Entries[0];
+            Assert.That(book.Repertoire.Contains("Fear"), Is.EqualTo(success));
+            Assert.That(Coins.Total(user), Is.EqualTo(success ? 0 : 100));
+            Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(user).Worked, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task CopyingASpellUsesTheOneDailyJobAndCannotPayOutInCoins()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default, page = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Prodigy();
+            page = Give(user, "CFSpellPageFear");
+            SEntMan.GetComponent<CFCombatantComponent>(user).Level = 9;
+            SEntMan.GetComponent<CFSpellWritingComponent>(page).Readers.Add(user);
+            var actions = SEntMan.EnsureComponent<CFSkillActionsComponent>(user);
+            actions.Worked = true;
+            Assert.That(Study.StartScribing(user, page, "study"), Is.False);
+            actions.Worked = false;
+            Assert.That(Study.StartLearning(user, page, "study"), Is.False);
+            Assert.That(Study.StartScribing(user, page, "study"));
+            Assert.That(actions.Worked, Is.False);
+        });
+        await RunSeconds(13);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(user).Worked);
+            Assert.That(Coins.Total(user), Is.Zero);
+            Assert.That(Study.StartScribing(user, page, "study"), Is.False);
+            Assert.That(Study.StartLearning(user, page, "study", 100), Is.False);
+            Assert.That(Study.StartLearning(user, page, "study", 0));
+        });
+        await RunSeconds(4);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<CFSpellbookComponent>(user).Entries[0].Repertoire.Contains("Fear"));
+            Assert.That(Coins.Total(user), Is.Zero);
+        });
     }
 
     [Test]

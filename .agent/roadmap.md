@@ -118,7 +118,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] **Swashbuckler:** panache from Reposition, Opportune Riposte's Disarm, Stylish Tricks' slots, Twirling Throw, Goading Feint, Cheaters Always Prosper, One for All, Antagonize.
 - [ ] **Thaumaturge:** Exploit Vulnerability's check (mortal weakness, personal antithesis), esoterica, the Mirror, the Bell's missing parts, the Lantern's toggle, exploration, Recall Knowledge and ethereal reveal, Ammunition Thaumaturgy, Paired Link, Dubious Knowledge.
 - [ ] **Witch:** Phase Familiar, the gifts Flowing Script, Ongoing Misery, Stalking Night, Keen Senses, the lessons of the Elements and of Vengeance, greater and major lesson hexes, missing parts of five hexes, living hair's disarm and trip, Cauldron.
-- [ ] **Wizard:** the curriculum slot, Spell Blending, Spell Substitution, Staff Nexus, the Universalist's extra Drains, Linked Focus, Spellbook Prodigy, Spell Protection Array, the bonded item as an object.
+- [ ] **Wizard:** the curriculum slot, Spell Blending, Spell Substitution, Staff Nexus, the Universalist's extra Drains, Linked Focus, Spell Protection Array, the bonded item as an object.
 - [ ] **Archetypes:** the other 23 class dedications, and archetypes that are not classes (Medic, Sentinel). Class feat slots cannot take archetype feats. The sheet only shows the main casting entry.
 - [ ] **Kineticist**, the one class left out.
 
