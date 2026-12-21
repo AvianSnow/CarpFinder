@@ -217,6 +217,7 @@ public sealed partial class CFCompanionSystem : EntitySystem
         if (!args.CanAccess || !args.CanInteract || args.Hands == null || args.User != ent.Comp.Summoner)
             return;
 
+        EntityManager.System<CFCompanionSupportSystem>().AddDrawVerbs(ent, args);
         EntityManager.System<CFBardingSystem>().AddVerbs(ent, args);
         EntityManager.System<CFCompanionBannerSystem>().AddVerbs(ent, args);
     }

@@ -13,6 +13,8 @@ using Content.Shared.CF.Terrain;
 using Content.Shared.CF.ZLevels.Ladder;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Movement.Components;
+using Content.Shared.Storage.EntitySystems;
+using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -55,6 +57,88 @@ public sealed class CFCompanionSupportTest : GameTest
         var action = actions.GetActions(owner).Single(a =>
             SEntMan.TryGetComponent(a.Owner, out CFCompanionSupportActionComponent? action) && action.Push == push);
         actions.PerformAction(owner, action, new CFActivityInstantEvent());
+    }
+
+    private void CommandTarget(EntityUid owner, EntityUid target)
+    {
+        var actions = SEntMan.System<SharedActionsSystem>();
+        var action = actions.GetActions(owner).Single(a => SEntMan.HasComponent<CFCompanionSupportActionComponent>(a.Owner));
+        actions.PerformAction(owner, action, new CFActivityTargetEvent { Target = target });
+    }
+
+    [Test]
+    public async Task CamelSpitsFromItsOwnPositionWithoutDamage()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Summon("CFPetCamel", out _);
+            var far = Foe(4);
+            var near = Foe(3);
+            var conditions = SEntMan.System<CFConditionSystem>();
+            CommandTarget(owner, far);
+            Assert.That(conditions.Value(far, CFConditionKind.Dazzled), Is.Zero);
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(owner).Stamina, Is.EqualTo(3f));
+            CommandTarget(owner, near);
+            Assert.That(conditions.Value(near, CFConditionKind.Dazzled), Is.EqualTo(1));
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(near).CurrentHp, Is.EqualTo(500));
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(owner).Stamina, Is.EqualTo(2f));
+        });
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task OozeReachesOnlyLooseItemsAndCanDropAtFeet(bool full)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Summon("CFPetOozeformChair", out _);
+            var other = Foe(2);
+            var hands = SEntMan.System<SharedHandsSystem>();
+            var held = SEntMan.SpawnAttachedTo("CFHoodedLantern", _map.Local(2, 0));
+            Assert.That(hands.TryPickupAnyHand(other, held));
+            CommandTarget(owner, held);
+            Assert.That(hands.IsHolding(other, held));
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(owner).Stamina, Is.EqualTo(3f));
+
+            if (full)
+            {
+                for (var i = 0; i < 2; i++)
+                    Assert.That(hands.TryPickupAnyHand(owner, SEntMan.SpawnAttachedTo("CFHoodedLantern", _map.Local(0, 0))));
+            }
+
+            var loose = SEntMan.SpawnAttachedTo("CFHoodedLantern", _map.Local(4, 0));
+            CommandTarget(owner, loose);
+            Assert.That(hands.IsHolding(owner, loose), Is.EqualTo(!full));
+            var transform = SEntMan.System<SharedTransformSystem>();
+            Assert.That(transform.GetMapCoordinates(loose), Is.EqualTo(transform.GetMapCoordinates(owner)));
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(owner).Stamina, Is.EqualTo(2f));
+        });
+    }
+
+    [Test]
+    public async Task OnlyTheOwnerCanDrawFromTheAugdunarsBags()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Summon("CFPetAugdunar", out var pet);
+            var stranger = Foe(2);
+            var bags = SEntMan.SpawnAttachedTo("CFPetSaddlebagsItem", _map.Local(1, 0));
+            Assert.That(SEntMan.System<CFCharacterSpawnSystem>().WearPetGear(pet, bags));
+            var item = SEntMan.SpawnAttachedTo("CFHoodedLantern", _map.Local(1, 0));
+            Assert.That(SEntMan.System<SharedStorageSystem>().Insert(bags, item, out _));
+
+            Verb? Draw(EntityUid user) => SEntMan.System<SharedVerbSystem>()
+                .GetLocalVerbs(pet, user, typeof(EquipmentVerb)).SingleOrDefault(v => v.Text.StartsWith("Draw "));
+            Assert.That(Draw(stranger), Is.Null);
+            Assert.That(Support.TryDraw(stranger, pet, item), Is.False);
+            Draw(owner)!.Act!();
+            Assert.That(SEntMan.System<SharedHandsSystem>().IsHolding(owner, item));
+            Assert.That(Draw(owner), Is.Null);
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(owner).Stamina, Is.EqualTo(2f));
+        });
     }
 
     [TestCase("CFPetChetamog", CFTerrainCause.Plants, true, false, 1f)]

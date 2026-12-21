@@ -27,6 +27,8 @@
   skills:
     - name: Survival
       ability: Wisdom
+  supportBenefit:
+    aid: Spit
   support: "It spits at a creature within 10 feet. A hit dazzles that creature for 1 round."
   advanced: "Sand Stride"
 

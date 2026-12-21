@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Directing a camel, oozeform chair or augdunar, 21 December 2026
+
+Command Spit rolls a ranged attack from the camel and dazzles without dealing damage. Command Fetch retrieves an unattended item from within 15 feet of an oozeform chair or drops it at the owner's feet when their hands are full. Right-click an augdunar to draw an item it holds or carries in saddlebags. A test caught stock interaction extending distance by body size. With a separate range check the full Tools build, 80 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Terrain, climbing, cover and shove support, 21 December 2026
 
 Chetamogs ignore even dense nonmagical foliage. Rootball chairs carry their riders across difficult terrain using normal steering. Goats secure a Climb, legchairs give lesser cover against attacks, giraffes extend a mounted Shove with full hands, and beetle riders choose whether their Strikes push or leave foes off-guard. The full Tools build, 114 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

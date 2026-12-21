@@ -13,6 +13,9 @@ public enum CFSupportAid : byte
     Foliage,
     Terrain,
     Beetle,
+    Spit,
+    Draw,
+    Fetch,
 }
 
 /// <summary>The mechanical part of a pet's support entry.</summary>
@@ -37,6 +40,7 @@ public sealed partial class CFCompanionSupport
 public sealed partial class CFCompanionSupportActionComponent : Component
 {
     [DataField] public bool Push;
+    [DataField] public CFSupportAid TargetAid;
 }
 
 /// <summary>On the owner. The pet must still be alive, nearby and bonded when the Strike lands.</summary>

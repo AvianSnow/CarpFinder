@@ -27,6 +27,8 @@
   skills:
     - name: Athletics
       ability: Strength
+  supportBenefit:
+    aid: Draw
   support: "You Interact to draw an item the augdunar is carrying."
   advanced: "Weighted Kick"
 

@@ -32,7 +32,16 @@ public sealed partial class CFCompanionSupportSystem : EntitySystem
         support.Pet = pet;
         support.Benefit = benefit;
         var features = EntityManager.System<CFCharacterFeatureSystem>();
-        features.GrantAction(master, Support);
+        // Draw is offered per item in the animal's right-click menu.
+        if (benefit.Aid == CFSupportAid.Draw)
+            return;
+
+        features.GrantAction(master, benefit.Aid switch
+        {
+            CFSupportAid.Spit => "CFActCamelSpit",
+            CFSupportAid.Fetch => "CFActOozeFetch",
+            _ => Support,
+        });
         if (benefit.Aid == CFSupportAid.Beetle)
             features.GrantAction(master, "CFActBeetleShove");
     }
@@ -42,6 +51,7 @@ public sealed partial class CFCompanionSupportSystem : EntitySystem
     {
         if (args.Handled || !_net.IsServer || !TryComp(args.Performer, out CFCompanionSupportComponent? support)
             || !CanSupport(args.Performer, support) || support.Until > _timing.CurTime
+            || support.Benefit.Aid is CFSupportAid.Spit or CFSupportAid.Draw or CFSupportAid.Fetch
             || ent.Comp.Push && support.Benefit.Aid != CFSupportAid.Beetle
             || !_actions.TrySpendActions(support.Pet, 1))
             return;

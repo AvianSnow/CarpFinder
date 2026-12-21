@@ -27,6 +27,8 @@
   skills:
     - name: Athletics
       ability: Strength
+  supportBenefit:
+    aid: Fetch
   support: "A pseudopod fetches an unattended object within 15 feet. If your hands are full, it drops the object in your space."
   advanced: "Extend Pseudopod"
 

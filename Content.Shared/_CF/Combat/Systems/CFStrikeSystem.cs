@@ -405,6 +405,21 @@ public sealed partial class CFStrikeSystem : EntitySystem
         return map + StandingAttackBonus(user, target, combat, abilities, weapon, GetDistanceFeet(user, target), false);
     }
 
+    /// <summary>A ranged unarmed attack that applies an effect in place of damage.</summary>
+    public bool RangedUnarmedHit(EntityUid user, EntityUid target, int feet)
+    {
+        if (!TryComp(target, out CFCombatantComponent? defender))
+            return false;
+
+        var weapon = UnarmedStats(user) with { Ranged = true, RangeIncrementFeet = feet };
+        var modifier = RangedAttackModifier(user, target, weapon);
+        var ac = ArmorClassAgainst(user, target, defender, melee: false, unseen: false, isObject: false, alreadyDown: false);
+        _conditions.NoteAttackRoll(user, target, false);
+        var roll = _random.Next(1, 21);
+        var degree = CFDegrees.DegreeOfSuccess(roll, modifier, ac);
+        return AdjustDefense(target, user, true, roll, modifier, ref ac, degree) is CFDegree.Success or CFDegree.CriticalSuccess;
+    }
+
     /// <summary>
     /// A creature with Reactive Strike answers a manipulate action or a ranged Strike made in its reach.
     /// </summary>

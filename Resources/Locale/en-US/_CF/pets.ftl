@@ -54,3 +54,4 @@ cf-pet-skills-empty = This creature has no trained skills.
 cf-pet-skills-perception = Perception  { $mod }
 
 cf-pet-stat-title = Stat Block
+cf-pet-draw = Draw { $item } from saddlebags
