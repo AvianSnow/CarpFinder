@@ -26,7 +26,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 - [ ] **Cover left:** objects get no cover, tables count as walls, GOAP never seeks cover, the HUD does not show it. Options waiting: Phalanx Formation, River Carving Mountains, Take Cover in forest (Woodland Elf, Woodstalker Lizardfolk), the Take Cover half of the Gunslinger's reloads.
 - [ ] **Line of effect.** A spell without an area fill still passes through walls: the `CFTargeting` flag exists and no spell turns it on.
 - [ ] **Difficult terrain left:** nothing on the maps is tight or stony (Tunnel Rat, Rock Runner), GOAP paths do not avoid it, Balance is not an action (Jungle Strider, Rock Runner).
-- [ ] **Rarity and access, and retraining.** Decide whether rarity limits what a character can buy; that is the other half of the weapon familiarity feats.
+- [ ] **Retraining.** Let players retrain eligible options during downtime.
 
 ### 1.2 Actions everyone has
 

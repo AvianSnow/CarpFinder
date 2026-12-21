@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Weapon familiarity and rarity in shops, 21 December 2026
+
+Starting gear and merchant rows show each weapon’s actual rarity and mark familiar weapons by name or trait. The lobby reads the selected feats and deity. In play the shop reads the character’s current grants. Prices and purchases stay open to everyone. All 62 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Automatic Hero Point rerolls, 21 December 2026
 
 Critical failures automatically spend one Hero Point for a single fortune reroll when the character has at least two. Ordinary failures leave the pool alone. The last point stays available for emergency recovery via the star while dying. All 59 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

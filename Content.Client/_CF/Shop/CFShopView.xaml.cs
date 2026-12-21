@@ -36,6 +36,7 @@ public sealed partial class CFShopView : BoxContainer
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IComponentFactory _factory = default!;
 
+    public CFShopFamiliarity? PreviewFamiliarity { get; set; }
     private IReadOnlyList<CFShopListing> _listings = new List<CFShopListing>();
     private readonly HashSet<string> _cart = new();
     private readonly Dictionary<string, int> _qty = new();
@@ -117,6 +118,14 @@ public sealed partial class CFShopView : BoxContainer
         CancelButton.OnPressed += _ => OnCancel?.Invoke();
 
         Refresh();
+    }
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        // Reopening a shop after leveling up can change which weapons are familiar.
+        if (PreviewFamiliarity == null)
+            Refresh();
     }
 
     public void SetListings(IReadOnlyList<CFShopListing> listings)
@@ -237,9 +246,13 @@ public sealed partial class CFShopView : BoxContainer
     {
         var rows = Filter(_listings).ToList();
         rows.Sort(Compare);
+        var familiarity = PreviewFamiliarity;
+        if (familiarity == null && _player.LocalEntity is { } buyer && _entities.TryGetComponent(buyer, out CFCombatantComponent? combat))
+            familiarity = CFShopFamiliarity.ForCharacter(combat);
+
         ItemRows.RemoveAllChildren();
         foreach (var listing in rows)
-            ItemRows.AddChild(BuildRow(listing));
+            ItemRows.AddChild(BuildRow(listing, familiarity?.Matches(listing) == true));
 
         var count = CartCount();
         AcceptButton.Text = count == 0
@@ -414,7 +427,7 @@ public sealed partial class CFShopView : BoxContainer
         return lines;
     }
 
-    private Control BuildRow(CFShopListing listing)
+    private Control BuildRow(CFShopListing listing, bool familiar)
     {
         var icon = new EntityPrototypeView
         {
@@ -436,9 +449,21 @@ public sealed partial class CFShopView : BoxContainer
             FontColorOverride = Color.FromHex("#E6C15A"),
         };
 
+        var rarity = listing.Rarity switch
+        {
+            CFRarity.Uncommon => Loc.GetString("cf-shop-rarity-uncommon"),
+            CFRarity.Rare => Loc.GetString("cf-shop-rarity-rare"),
+            _ => Loc.GetString("cf-shop-rarity-common"),
+        };
+        if (familiar)
+            rarity = Loc.GetString("cf-shop-familiar-weapon", ("rarity", rarity));
+
         var description = new Label
         {
-            Text = listing.Description,
+            Text = listing.Category == CFShopCategory.Weapon || listing.Rarity != CFRarity.Common
+                ? $"{rarity} · {listing.Description}"
+                : listing.Description,
+            ToolTip = $"{rarity} · {listing.Description}",
             HorizontalExpand = true,
             ClipText = true,
             SizeFlagsStretchRatio = 2,
@@ -570,6 +595,7 @@ public sealed partial class CFShopView : BoxContainer
             Name = proto.Name,
             Description = proto.Description,
             Level = level,
+            Rarity = item?.Rarity ?? CFRarity.Common,
             Category = Category(proto, factory),
             CostCopper = cost,
             Traits = traits.ToArray(),

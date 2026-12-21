@@ -98,6 +98,9 @@ public sealed class BuilderShopTab : BoxContainer
             }
         }
 
+        _shop.PreviewFamiliarity = _profile != null && _prototypes != null
+            ? CFShopFamiliarity.ForBuild(_prototypes, _profile.CFBuild, CFAttributeMath.FindAncestry(_prototypes, _profile.Species)?.ID)
+            : null;
         _shop.SetListings(listings);
     }
 

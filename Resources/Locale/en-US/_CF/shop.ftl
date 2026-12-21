@@ -31,6 +31,7 @@ cf-shop-cat-shield = Shield
 cf-shop-cat-treasure = Treasure
 cf-shop-cat-weapon = Weapon
 
+cf-shop-familiar-weapon = { $rarity } · Familiar
 cf-shop-rarity-common = Common
 cf-shop-rarity-uncommon = Uncommon
 cf-shop-rarity-rare = Rare
