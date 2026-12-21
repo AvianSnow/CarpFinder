@@ -66,6 +66,13 @@ public sealed partial class CFSizeSystem : EntitySystem
         _physics.SetRadius(uid, "fix1", fixture, circle, combat.NormalRadius.Value * scale);
     }
 
+    /// <summary>Aggressive Block and Brutish Shove have their own limit, separate from ordinary Athletics checks.</summary>
+    public bool CanShoveOnStrike(EntityUid user, EntityUid target)
+    {
+        var extra = CompOrNull<CFCombatOptionsComponent>(user)?.PowerfulShove == true ? 2 : 0;
+        return (int) Size(target) <= (int) Size(user) + extra;
+    }
+
     public bool CanManeuver(EntityUid user, EntityUid target)
     {
         if (!TryComp(user, out CFCombatantComponent? combat))

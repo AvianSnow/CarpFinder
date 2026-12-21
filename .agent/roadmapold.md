@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Powerful Shove, 21 December 2026
+
+Aggressive Block and the extra effects of Brutish Shove now check size. Powerful Shove extends their limit by two sizes and adds Strength damage once if a Shove or a qualifying critical effect drives a creature into a fixed obstacle. Aggressive Block still selects the push automatically. The Tools build, 90 tests and 184 seconds in a local Sky Castle round passed with clear client and server logs.
+
 ## Creature footprints, Increased Size and Shrink Down, 21 December 2026
 
 Tiny and Large bodies halve or double their usual collision radius. Larger constructs, mounts, grizzlies, owlbears and bone hounds have larger sprites. Shrink Down changes a manifested eidolon to Small and restores it on the next use. After resolving a duplicate startup subscription, the full Tools build, 102 tests and a 184-second Sky Castle session passed with clear client and server logs.

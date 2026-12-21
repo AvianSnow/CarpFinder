@@ -1363,9 +1363,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         // Aggressive Block: the blocker's free action pushes an attacker that is close enough to be pushed.
         if (CompOrNull<CFCombatOptionsComponent>(target)?.AggressiveBlock == true
+            && EntityManager.System<CFSizeSystem>().CanShoveOnStrike(target, attacker)
             && CFFlanking.InReach(_transform.GetWorldPosition(target), _transform.GetWorldPosition(attacker), CFFlanking.DefaultReachFeet))
         {
-            _conditions.Push(target, attacker, 5);
+            _conditions.Push(target, attacker, 5, shove: true);
         }
 
         return _shields.Block(target, shield, damage);

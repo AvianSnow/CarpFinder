@@ -22,7 +22,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
 - [ ] **More water rules.** Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Size.** Account for creature size in reach and add the Fighter's Powerful Shove.
+- [ ] **Size.** Account for creature size in reach.
 - [ ] **Hero Points.**
 - [ ] **Mounted options.** The Ride feat, Faithful Steed, Acclimated Mount, Galloping Launch, Steed Form, Rough Rider, mount support benefits, rider size and Gallop. Barding needs a pet slot and an AC path (`ArmorFromEquipment` is off for creatures with printed AC), so `CFRatArmor` cannot be worn.
 - [ ] **Conditions still missing:** petrified, stunned with a duration, retching to end sickened. Deafened does not make a creature immune to auditory effects, and fascinated does not end when it is attacked.
@@ -85,7 +85,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 **Features several classes share**
 
-- [ ] Strikes that add a maneuver: Sleek Reposition, Powerful Shove, Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, Mug, Lunge with a maneuver, Wolf Stance's trip, living hair's trip, the wolf's Knockdown choice.
+- [ ] Strikes that add a maneuver: Sleek Reposition, Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, Mug, Lunge with a maneuver, Wolf Stance's trip, living hair's trip, the wolf's Knockdown choice.
 - [ ] Two Strikes as one: Paired Shots, Rebounding Toss, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
 - [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step. Move Sudden Charge onto `closesFeet`: it still Strikes from 3 tiles away.
 - [ ] Reactions that move: Defensive Swap, Exploit Blunder, Clever Gambit, Nimble Reprisal, Unimpeded Step, Divert Streamflow, Distant Waterbird's Poise, Intercept Attack's Step.

@@ -254,11 +254,11 @@ public sealed partial class CFCriticalSpecializationSystem : EntitySystem
                 _effects.DealDamage(user, target, 2 * weapon.DamageDice, weapon.DamageType, critical: false);
                 break;
             case CFWeaponGroup.Club:
-                _conditions.Push(user, target, 10);
+                _conditions.Push(user, target, 10, shove: true);
                 break;
             case CFWeaponGroup.Polearm:
             case CFWeaponGroup.Shield:
-                _conditions.Push(user, target, 5);
+                _conditions.Push(user, target, 5, shove: true);
                 break;
             case CFWeaponGroup.Bow:
                 if (_lookup.GetEntitiesInRange<WallComponent>(Transform(target).Coordinates, PinRange).Count > 0)

@@ -139,6 +139,38 @@ public sealed class CFManeuverTest : GameTest
         });
     }
 
+    [TestCase(true, true, true, 4, 4)]
+    [TestCase(true, true, true, -1, 1)]
+    [TestCase(true, true, false, 4, 0)]
+    [TestCase(false, true, true, 4, 0)]
+    [TestCase(true, false, true, 4, 0)]
+    public async Task PowerfulShoveHurtsOnlyOnImpact(bool feat, bool shove, bool wall, int strength, int expected)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid foe = default;
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Mob("CFManeuverHero", 0, strength);
+            foe = Mob("CFManeuverFoe", 1);
+            if (feat)
+            {
+                var grants = Server.ProtoMan.Index<CFFeatPrototype>("CFPowerfulShove").Grants;
+                SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, grants, "feat:CFPowerfulShove");
+            }
+
+            if (wall)
+                SEntMan.SpawnAttachedTo("CFWallWooden", _map.Local(2, 0));
+
+            Conditions.Push(hero, foe, 5, shove: shove);
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(foe).CurrentHp, Is.EqualTo(200 - expected));
+            Assert.That(SEntMan.HasComponent<CFShoveImpactComponent>(foe), Is.False);
+        });
+    }
+
     [Test]
     public async Task ShieldStaysRaisedInEitherHandAndLowersWhenDropped()
     {

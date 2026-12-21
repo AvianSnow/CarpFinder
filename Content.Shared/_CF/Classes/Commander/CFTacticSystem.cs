@@ -457,7 +457,7 @@ public sealed partial class CFTacticSystem : EntitySystem
         }
 
         var feet = degree == CFDegree.CriticalSuccess ? 10 : 5;
-        _conditions.Push(shover, enemy, feet);
+        _conditions.Push(shover, enemy, feet, shove: true);
 
         // Where it ends up: the push is a shove through the air, so look where it is going.
         var direction = _transform.GetWorldPosition(enemy) - _transform.GetWorldPosition(shover);
@@ -544,7 +544,7 @@ public sealed partial class CFTacticSystem : EntitySystem
         var position = _transform.GetWorldPosition(enemy);
         foreach (var member in Squad(user))
         {
-            if (!InReach(member, enemy))
+            if (!InReach(member, enemy) || !EntityManager.System<CFSizeSystem>().CanManeuver(member, enemy))
                 continue;
 
             var distance = (_transform.GetWorldPosition(member) - position).LengthSquared();

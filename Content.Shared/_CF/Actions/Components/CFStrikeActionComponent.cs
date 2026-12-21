@@ -165,6 +165,8 @@ public sealed partial class CFStrikeActionComponent : Component
     [DataField]
     public bool TwoHandedWeapon;
 
+    [DataField] public bool BrutishShove;
+
     /// <summary>Needs a hand free, as Combat Grab does to take hold.</summary>
     [DataField]
     public bool NeedsFreeHand;

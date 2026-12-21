@@ -182,14 +182,17 @@
   - type: CFStrikeAction
     press: true
     twoHandedWeapon: true
+    brutishShove: true
     effectsNeedDamage: false
     onHit:
     - !type:CFOffGuardEffect
     - !type:CFForcedMovementEffect
+      shove: true
       feet: 5
     onCritical:
     - !type:CFOffGuardEffect
     - !type:CFForcedMovementEffect
+      shove: true
       feet: 10
     onFailure:
     - !type:CFOffGuardEffect

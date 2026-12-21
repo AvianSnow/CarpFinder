@@ -210,6 +210,8 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool AggressiveBlock;
 
+    [DataField, AutoNetworkedField] public bool PowerfulShove;
+
     /// <summary>The deity's favored weapon, when it is a simple weapon, has a damage die one step larger.</summary>
     [DataField, AutoNetworkedField]
     public bool DeadlySimplicity;
@@ -943,6 +945,7 @@ public enum CFCombatOption : byte
     ExpertOverdrive,
     DeadlySimplicity,
     AggressiveBlock,
+    PowerfulShove,
     GuardedMovement,
     DancingLeaf,
     StunningBlows,

@@ -283,6 +283,30 @@ public sealed class CFStrikeActionTest : GameTest
         SEntMan.GetComponent<CFActionPoolComponent>(hero).MapAttacks = 1;
     }
 
+    [TestCase(CFSize.Small, false, false)]
+    [TestCase(CFSize.Small, true, true)]
+    [TestCase(CFSize.Tiny, true, false)]
+    public async Task BrutishShoveUsesItsOwnSizeLimit(CFSize size, bool powerful, bool affects)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn("CFStrikeActionHero");
+            var foe = Spawn("CFStrikeActionFoe", 1);
+            SEntMan.GetComponent<CFCombatantComponent>(hero).Size = size;
+            SEntMan.GetComponent<CFCombatantComponent>(foe).Size = CFSize.Large;
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            options.PowerfulShove = powerful;
+            options.TitanWrestler = true;
+            var action = Grant(hero, "CFActBrutishShove");
+            Hold(hero, "CFGreatsword");
+            Attacked(hero);
+            Assert.That(Use(hero, action, foe));
+            Assert.That(Hurt(foe), Is.GreaterThan(0));
+            Assert.That(Conditions.IsOffGuardTo(foe, hero), Is.EqualTo(affects));
+        });
+    }
+
     [Test]
     public async Task BrutishShoveIsAPressWithATwoHandedWeapon()
     {

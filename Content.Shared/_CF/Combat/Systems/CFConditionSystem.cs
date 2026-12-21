@@ -1407,7 +1407,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     }
 
     /// <summary>Shoves the target away from <paramref name="origin"/>, or toward it when <paramref name="pull"/>.</summary>
-    public void Push(EntityUid origin, EntityUid target, int feet, bool pull = false)
+    public void Push(EntityUid origin, EntityUid target, int feet, bool pull = false, bool shove = false)
     {
         if (!TryComp(target, out PhysicsComponent? body) || body.BodyType == BodyType.Static)
             return;
@@ -1421,7 +1421,13 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (pull)
             direction = -direction;
 
-        var speed = Math.Max(1, feet) / CFMelee.FeetPerTile * 6f;
+        var distance = Math.Max(1, feet) / (float) CFMelee.FeetPerTile;
+        if (_net.IsServer && shove && CompOrNull<CFCombatOptionsComponent>(origin)?.PowerfulShove == true)
+            EntityManager.System<CFShoveImpactSystem>().Track(origin, target, direction, distance);
+        else if (HasComp<CFShoveImpactComponent>(target))
+            RemComp<CFShoveImpactComponent>(target);
+
+        var speed = distance * 6f;
         _physics.SetLinearVelocity(target, direction * speed, body: body);
     }
 

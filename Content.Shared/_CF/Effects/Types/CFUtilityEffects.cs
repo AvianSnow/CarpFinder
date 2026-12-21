@@ -42,6 +42,8 @@ public sealed partial class CFForcedMovementEffect : CFEffect
     [DataField]
     public bool Pull;
 
+    [DataField] public bool Shove;
+
     /// <summary>Only for these modes of the source's <c>CFModeChoice</c>. Empty means every mode.</summary>
     [DataField]
     public List<byte> OnlyModes = new();
@@ -49,7 +51,7 @@ public sealed partial class CFForcedMovementEffect : CFEffect
     public override void Apply(IEntityManager entities, CFEffectArgs args)
     {
         if (args.Target is { } target && target != args.User && args.ModeFits(OnlyModes))
-            entities.System<CFConditionSystem>().Push(args.User, target, Feet, Pull);
+            entities.System<CFConditionSystem>().Push(args.User, target, Feet, Pull, Shove);
     }
 }
 

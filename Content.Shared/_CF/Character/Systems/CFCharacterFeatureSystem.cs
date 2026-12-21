@@ -831,6 +831,9 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.DeadlySimplicity:
                 options.DeadlySimplicity = true;
                 break;
+            case CFCombatOption.PowerfulShove:
+                options.PowerfulShove = true;
+                break;
             case CFCombatOption.AggressiveBlock:
                 options.AggressiveBlock = true;
                 break;

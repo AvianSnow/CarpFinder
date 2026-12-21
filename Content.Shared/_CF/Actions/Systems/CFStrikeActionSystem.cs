@@ -492,6 +492,9 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
 
     private void RunEffects(Entity<CFStrikeActionComponent> ent, EntityUid user, EntityUid target, CFDegree degree, int damage)
     {
+        if (ent.Comp.BrutishShove && !EntityManager.System<CFSizeSystem>().CanShoveOnStrike(user, target))
+            return;
+
         List<CFEffect> effects;
         if (degree == CFDegree.Failure)
         {
