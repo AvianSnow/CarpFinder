@@ -26,7 +26,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 ### 1.2 Actions everyone has
 
-- [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Mug, Plant Evidence, Sabotage, Magpie Snatch, the Deft epithet's Steal.
+- [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Sabotage, Magpie Snatch.
 
 ### 1.3 Character options that still say TBA
 
@@ -65,7 +65,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 **Features several classes share**
 
-- [ ] Strikes that add a maneuver: Sleek Reposition, Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, Mug, Lunge with a maneuver, Wolf Stance's trip, living hair's trip, the wolf's Knockdown choice.
+- [ ] Strikes that add a maneuver: Sleek Reposition, Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, Lunge with a maneuver, Wolf Stance's trip, living hair's trip, the wolf's Knockdown choice.
 - [ ] Two Strikes as one: Paired Shots, Rebounding Toss, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
 - [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step. Move Sudden Charge onto `closesFeet`: it still Strikes from 3 tiles away.
 - [ ] Reactions that move: Defensive Swap, Exploit Blunder, Clever Gambit, Nimble Reprisal, Unimpeded Step, Divert Streamflow, Distant Waterbird's Poise, Intercept Attack's Step.

@@ -351,7 +351,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
         int? fixedMap = null,
         bool skipPrecision = false,
         Action<CFDegree, int>? resolved = null,
-        bool ignoreConcealed = false)
+        bool ignoreConcealed = false,
+        Action<EntityUid>? onSneakHit = null)
     {
         if (_strikeDepth > 2)
             return false;
@@ -385,7 +386,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 bonusDamage,
                 skipPrecision: skipPrecision,
                 resolved: resolved,
-                ignoreConcealed: ignoreConcealed);
+                ignoreConcealed: ignoreConcealed,
+                onSneakHit: onSneakHit);
         }
         finally
         {
@@ -782,7 +784,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
         bool exacting = false,
         bool skipPrecision = false,
         Action<CFDegree, int>? resolved = null,
-        bool ignoreConcealed = false)
+        bool ignoreConcealed = false,
+        Action<EntityUid>? onSneakHit = null)
     {
         // A confused creature's melee Strike lands on whoever is in reach, friend or foe.
         if (melee && _net.IsServer && _conditions.IsConfused(user))
@@ -1033,6 +1036,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             degree = AdjustDefense(target, user, !melee, d20, attackBonus, ref targetAc, degree);
 
         var damage = 0;
+        var sneakHit = false;
         // Any check against a thrall succeeds.
         if (degree is CFDegree.Failure or CFDegree.CriticalFailure && !isObject && HasComp<CFThrallComponent>(target))
             degree = CFDegree.Success;
@@ -1053,7 +1057,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             {
                 var extra = bonusDamage;
                 if (!skipPrecision && !_conditions.ImmuneToPrecision(target))
-                    extra += Precision(user, target, style, weapon, melee, unseen, isObject, finisher, cleverStratagem);
+                    extra += Precision(user, target, style, weapon, melee, unseen, isObject, finisher, cleverStratagem, out sneakHit);
 
                 if (weapon.Traits.Backstabber && !isObject
                     && (_flanking.IsOffGuardTo(target, user) || _conditions.IsOffGuardTo(target, user)))
@@ -1227,6 +1231,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
         var resolvedEvent = new CFStrikeResolvedEvent(user, target, degree, damage, melee, rolled.DamageType);
         RaiseLocalEvent(weaponUid, ref resolvedEvent);
         resolved?.Invoke(degree, damage);
+        if (sneakHit && damage > 0)
+            onSneakHit?.Invoke(target);
         return hit;
     }
 
@@ -1279,8 +1285,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
         bool unseen,
         bool isObject,
         bool finisher,
-        bool usedStratagem)
+        bool usedStratagem,
+        out bool sneakHit)
     {
+        sneakHit = false;
         if (style == null || isObject)
             return 0;
 
@@ -1288,6 +1296,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (style.SneakAttack && SneakAttackFits(style, weapon) && (IsOffGuardForStrike(user, target, melee, unseen) || _conditions.IsProne(target)))
         {
             var level = TryComp(user, out CFCombatantComponent? combat) ? combat.Level : 1;
+            sneakHit = true;
             var sneak = Math.Max(1, (level + 3) / 4);
             for (var i = 0; i < sneak; i++)
                 total += _random.Next(1, 7);

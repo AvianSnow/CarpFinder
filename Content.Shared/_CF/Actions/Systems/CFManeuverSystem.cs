@@ -134,10 +134,13 @@ public sealed partial class CFManeuverSystem : EntitySystem
     }
 
     /// <summary>Pays one action and resolves the right-click maneuver. Returns what was attempted.</summary>
-    public CFManeuver TryManeuver(EntityUid user, EntityUid target)
+    public CFManeuver TryManeuver(EntityUid user, EntityUid target, Action? onFreeHandShove = null)
     {
+        if (onFreeHandShove != null && _hands.CountFreeHands(user) == 0)
+            return CFManeuver.None;
+
         var reach = _hands.TryGetActiveItem(user, out var item) ? _weapons.ReachFeet(item.Value) : CFFlanking.DefaultReachFeet;
-        var maneuver = Decide(user, target);
+        var maneuver = onFreeHandShove != null ? CFManeuver.Shove : Decide(user, target);
         if (maneuver == CFManeuver.None)
         {
             _popup.PopupEntity(Loc.GetString("cf-act-nothing-to-disarm"), user, user);
@@ -150,7 +153,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
             return CFManeuver.None;
 
         if (maneuver == CFManeuver.Shove)
-            Shove(user, target);
+            Shove(user, target, onSuccess: onFreeHandShove);
         else if (maneuver == CFManeuver.Trip)
             Trip(user, target);
         else
@@ -159,7 +162,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
         return maneuver;
     }
 
-    private void Shove(EntityUid user, EntityUid target, CFAttackMap map = CFAttackMap.Count)
+    private void Shove(EntityUid user, EntityUid target, CFAttackMap map = CFAttackMap.Count, Action? onSuccess = null)
     {
         var bonus = _activities.ManeuverBonus(user, t => t.Shove);
         var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus, map: map);
@@ -173,6 +176,8 @@ public sealed partial class CFManeuverSystem : EntitySystem
                 return;
         }
 
+        // Plant Evidence needs a successful Shove while the pocket is still in reach.
+        onSuccess?.Invoke();
         _conditions.ReleaseGrab(target);
         var distance = degree == CFDegree.CriticalSuccess ? 10 : 5;
         if (EntityManager.System<CFCompanionSupportSystem>().Helps(user, CFSupportAid.Shove))

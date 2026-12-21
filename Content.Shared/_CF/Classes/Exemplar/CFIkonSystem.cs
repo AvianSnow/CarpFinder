@@ -185,6 +185,9 @@ public sealed partial class CFExemplarComponent : Component
     [DataField]
     public TimeSpan LastTranscendence;
 
+    /// <summary>The Deft can Palm or Steal once immediately after a transcendence.</summary>
+    [DataField] public TimeSpan DeftUntil;
+
     /// <summary>Extra d6 on the next Strike that hits (A Moment Unending).</summary>
     [DataField]
     public int NextStrikeDice;
@@ -633,6 +636,7 @@ public sealed partial class CFIkonSystem : EntitySystem
 
                 break;
             case CFEpithet.Deft:
+                comp.DeftUntil = _timing.CurTime + Round;
                 _reload.TryReload(user, free: true);
                 break;
             case CFEpithet.Mournful:

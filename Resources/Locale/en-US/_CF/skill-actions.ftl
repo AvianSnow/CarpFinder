@@ -4,6 +4,14 @@ cf-skill-avert-gaze = Avert Gaze (1 action)
 cf-skill-gaze-averted = You look away for 6 seconds. You gain +2 against effects that require watching their source.
 
 cf-skill-steal = Steal
+cf-deft-steal = Steal (free)
+cf-deft-palm = Palm an Object (free)
+cf-plant-evidence = Plant { THE($item) }
+cf-plant-shove = Shove and plant { THE($item) }
+cf-plant-done = You slip { THE($item) } into a pocket.
+cf-plant-noticed = You notice { THE($user) } reaching for your pocket!
+cf-plant-failed = You fail to slip the item into a pocket.
+cf-mug = Mug (2 actions)
 cf-skill-steal-done = You slip { THE($item) } out of their pocket.
 cf-skill-steal-nothing = Their pockets are empty.
 cf-skill-steal-fail = You fumble it.

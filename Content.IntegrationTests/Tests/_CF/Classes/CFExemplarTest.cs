@@ -338,6 +338,32 @@ public sealed class CFExemplarTest : GameTest
 
     /// <summary>The Proud epithet Taunts an enemy after a transcendence, and the Mournful dazzles one.</summary>
     [Test]
+    public async Task DeftHasOneFreePocketActionPerTranscendence()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Exemplar("GleamingBlade", "ScarOfTheSurvivor");
+            GiveFeat(user, "CFFollowtheThreadsofFate");
+            Choose(user, "EpithetDeft");
+            SEntMan.GetComponent<CFAbilityScoreComponent>(user).AbilityModifiers[CFAbility.Dexterity] = 100;
+            var target = Spawn("CFExemplarFoe", 1);
+            var loot = SEntMan.SpawnAttachedTo("CFRation", _map.Local(1, 0));
+            Assert.That(SEntMan.System<InventorySystem>().TryEquip(target, loot, "pocket1", silent: true, force: true));
+            var trans = Action(user, "CFActTransUnravelTheFuture")!.Value.Owner;
+            SEntMan.EventBus.RaiseLocalEvent(trans, new CFActivityInstantEvent { Performer = user });
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(user);
+            var initial = pool.Stamina;
+            var skills = SEntMan.System<Content.Server.CF.Actions.CFSkillActionSystem>();
+            Assert.That(skills.TrySteal(user, target));
+            Assert.That(pool.Stamina, Is.EqualTo(initial));
+            var coin = SEntMan.SpawnAttachedTo("CFCopperCoin1", _map.Local(0, 0));
+            Assert.That(skills.TryPalm(user, coin, out _));
+            Assert.That(pool.Stamina, Is.EqualTo(initial - 1));
+        });
+    }
+
+    [Test]
     public async Task EpithetsFollowATranscendence()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

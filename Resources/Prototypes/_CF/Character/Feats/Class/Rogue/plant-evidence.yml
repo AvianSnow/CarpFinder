@@ -13,4 +13,6 @@
   requiresFeats:
     - CFPickpocket
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantOption
+      option: PlantEvidence

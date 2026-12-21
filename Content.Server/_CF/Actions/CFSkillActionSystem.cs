@@ -120,9 +120,10 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         {
             args.Verbs.Add(new InteractionVerb
             {
-                Text = Loc.GetString("cf-skill-steal"),
+                Text = Loc.GetString(DeftReady(user) ? "cf-deft-steal" : "cf-skill-steal"),
                 Act = () => TrySteal(user, target),
             });
+            AddPocketVerbs(user, target, args);
         }
 
         if (_afflictions.Has(target, CFConditionKind.Poisoned))
@@ -270,7 +271,12 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     /// </summary>
     public bool TrySteal(EntityUid user, EntityUid target)
     {
-        if (!_factions.CanHarm(user, target) || !_mobState.IsAlive(target) || !_actions.TrySpendActions(user, 1, stealthy: true))
+        return CanReachPockets(user, target) && SpendSleight(user) && ResolveSteal(user, target);
+    }
+
+    private bool ResolveSteal(EntityUid user, EntityUid target)
+    {
+        if (_conditions.DisruptsManipulation(user))
             return false;
 
         var penalty = Options(user).Pickpocket ? 0 : PocketPenalty;

@@ -521,6 +521,9 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField]
     public bool Pickpocket;
 
+    [DataField, AutoNetworkedField] public bool PlantEvidence;
+    [DataField, AutoNetworkedField] public bool Mug;
+
     /// <summary>Subsist never does worse than a success, and finds twice as much (Forager).</summary>
     [DataField]
     public bool Forager;
@@ -1118,6 +1121,8 @@ public enum CFCombatOption : byte
     RagingAthlete,
     FlamboyantAthlete,
     Pickpocket,
+    PlantEvidence,
+    Mug,
     Forager,
     Warmarch,
     QuickRepair,

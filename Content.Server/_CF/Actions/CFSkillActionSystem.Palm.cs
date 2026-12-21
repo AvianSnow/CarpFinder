@@ -26,7 +26,7 @@ public sealed partial class CFSkillActionSystem
 
         args.Verbs.Add(new Verb
         {
-            Text = Loc.GetString("cf-palm-verb"),
+            Text = Loc.GetString(DeftReady(user) ? "cf-deft-palm" : "cf-palm-verb"),
             Act = () => TryPalm(user, item, out _),
         });
     }
@@ -50,7 +50,7 @@ public sealed partial class CFSkillActionSystem
     public bool TryPalm(EntityUid user, EntityUid item, out List<EntityUid> witnesses)
     {
         witnesses = new List<EntityUid>();
-        if (!CanPalm(user, item) || !_actions.TrySpendActions(user, 1, stealthy: true)
+        if (!CanPalm(user, item) || !SpendSleight(user)
             || _conditions.DisruptsManipulation(user) || !QuietPickup(user, item))
             return false;
 

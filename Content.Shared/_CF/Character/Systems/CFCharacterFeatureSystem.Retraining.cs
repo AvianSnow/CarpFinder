@@ -36,6 +36,8 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.IntimidatingGlare] = (c, value) => c.IntimidatingGlare = value,
         [CFCombatOption.NaturalMedicine] = (c, value) => c.NaturalMedicine = value,
         [CFCombatOption.Pickpocket] = (c, value) => c.Pickpocket = value,
+        [CFCombatOption.PlantEvidence] = (c, value) => c.PlantEvidence = value,
+        [CFCombatOption.Mug] = (c, value) => c.Mug = value,
         [CFCombatOption.PowerfulLeap] = (c, value) => c.PowerfulLeap = value,
         [CFCombatOption.QuickJump] = (c, value) => c.QuickJump = value,
         [CFCombatOption.QuickRepair] = (c, value) => c.QuickRepair = value,

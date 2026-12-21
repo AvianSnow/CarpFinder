@@ -5,6 +5,7 @@ using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.Effects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Content.Shared.Verbs;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Actions;
@@ -147,6 +148,89 @@ public sealed class CFSkillActionTest : GameTest
         });
         await RunSeconds(1);
         await Server.WaitAssertion(() => Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(hero).Wedged, Is.False));
+    }
+
+    private static readonly ProtoId<CFFeatPrototype> PlantEvidence = "CFPlantEvidence";
+    private static readonly ProtoId<CFFeatPrototype> Mug = "CFMug";
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task PlantEvidenceMovesOneHeldCoinIntoAnEmptyPocket(bool shove)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(0);
+            var foe = SEntMan.SpawnAttachedTo("CFSkillActionTestFoe", _map.Local(1, 0));
+            var outfit = SEntMan.SpawnAttachedTo("CFClothingCommonOutfit", _map.Local(1, 0));
+            Assert.That(SEntMan.System<InventorySystem>().TryEquip(foe, outfit, "jumpsuit", silent: true));
+            var previous = SEntMan.SpawnAttachedTo("CFRation", _map.Local(1, 0));
+            var inventory = SEntMan.System<InventorySystem>();
+            Assert.That(inventory.TryEquip(foe, previous, "pocket1", silent: true, force: true));
+            var coin = SEntMan.SpawnAttachedTo("CFCopperCoin1", _map.Local(0, 0));
+            var hands = SEntMan.System<SharedHandsSystem>();
+            Assert.That(hands.TryPickupAnyHand(user, coin));
+            Assert.That(Skills.TryPlant(user, foe, coin), Is.False);
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index(PlantEvidence));
+            Assert.That(Skills.TryPlant(user, foe, coin, shove: true), Is.False);
+            SEntMan.GetComponent<CFCombatOptionsComponent>(user).AnyWeaponSneak = shove;
+            Assert.That(Skills.TryPlant(user, foe, coin, shove));
+            Assert.That(inventory.TryGetSlotEntity(foe, "pocket1", out var kept) && kept == previous);
+            Assert.That(inventory.TryGetSlotEntity(foe, "pocket2", out var planted) && planted == coin);
+            Assert.That(hands.IsHolding(user, coin), Is.False);
+            Assert.That(Skills.TryPlant(user, foe, coin), Is.False, "A stale verb cannot plant it again.");
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(2f));
+            Assert.That(SEntMan.System<CFActionPoolSystem>().MapPenalty(user, false) != 0, Is.EqualTo(shove));
+        });
+    }
+
+    [Test]
+    public async Task PlantEvidenceFailsWithoutDroppingTheItem()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(0, -Extreme);
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index(PlantEvidence));
+            var foe = SEntMan.SpawnAttachedTo("CFSkillActionTestFoe", _map.Local(1, 0));
+            var coin = SEntMan.SpawnAttachedTo("CFCopperCoin1", _map.Local(0, 0));
+            var hands = SEntMan.System<SharedHandsSystem>();
+            Assert.That(hands.TryPickupAnyHand(user, coin));
+            Assert.That(Skills.TryPlant(user, Hero(2), coin), Is.False);
+            Assert.That(Skills.TryPlant(user, foe, coin), Is.False, "An empty clothing slot provides no pockets.");
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(3f));
+            var outfit = SEntMan.SpawnAttachedTo("CFClothingCommonOutfit", _map.Local(1, 0));
+            Assert.That(SEntMan.System<InventorySystem>().TryEquip(foe, outfit, "jumpsuit", silent: true));
+            Assert.That(Skills.TryPlant(user, foe, coin), Is.False);
+            Assert.That(hands.IsHolding(user, coin));
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(2f));
+        });
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task MugOnlyStealsOnASneakAttack(bool sneak)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(0);
+            var foe = SEntMan.SpawnAttachedTo("CFSkillActionTestFoe", _map.Local(1, 0));
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(foe);
+            combat.ArmorClass = -100;
+            var loot = SEntMan.SpawnAttachedTo("CFCopperCoin1", _map.Local(1, 0));
+            var inventory = SEntMan.System<InventorySystem>();
+            Assert.That(inventory.TryEquip(foe, loot, "pocket1", silent: true, force: true));
+            Assert.That(Skills.TryMug(user, foe), Is.False);
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index(Mug));
+            SEntMan.GetComponent<CFCombatOptionsComponent>(user).SneakAttack = sneak;
+            SEntMan.System<CFConditionSystem>().SetOffGuardTo(foe, user, 6f);
+            Assert.That(Skills.TryMug(user, foe));
+            Assert.That(combat.CurrentHp, Is.InRange(1, 199));
+            Assert.That(SEntMan.System<SharedHandsSystem>().IsHolding(user, loot), Is.EqualTo(sneak));
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(1f));
+            Assert.That(SEntMan.System<CFActionPoolSystem>().MapPenalty(user, false), Is.EqualTo(-5));
+        });
     }
 
     [Test]

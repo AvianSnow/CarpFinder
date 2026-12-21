@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Mug, Plant Evidence and the Deft, 21 December 2026
+
+A Rogue can spend two actions on an adjacent melee Strike and attempt to Steal if the Strike dealt sneak damage. Plant Evidence tries to transfer one held light or negligible item into an empty pocket. A Ruffian with another hand free can attempt it as part of a successful Shove. A Deft Exemplar gets one free Steal or Palm within six seconds of a transcendence. All three use normal reach and inventory checks. The full build and all 90 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Large human shape at rank 5, 21 December 2026
 
 At level 9 a Druid can choose a Large human form with Anthropomorphic Shape. Growing from a smaller size increases reach with held weapons and unarmed attacks, gives a +2 status bonus to melee damage and makes the caster clumsy 1. A Druid already Large gets no extra bonuses. Losing the form restores size, reach and damage. The full build and all 80 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
