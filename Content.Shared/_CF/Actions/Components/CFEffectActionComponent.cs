@@ -43,6 +43,10 @@ public sealed partial class CFEffectActionComponent : Component
     [DataField]
     public bool Cursebound;
 
+    /// <summary>Learn this creature's weaknesses directly once per day (Whispers of Weakness).</summary>
+    [DataField]
+    public bool WhispersOfWeakness;
+
     /// <summary>Only within 6 seconds of casting a damaging spell that was not a cantrip (Foretell Harm).</summary>
     [DataField]
     public bool NeedsDamagingSpell;

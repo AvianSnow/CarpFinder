@@ -504,7 +504,8 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <paramref name="attacker"/> has just made an attack roll against <paramref name="target"/>. A Feint good for one
     /// melee attack is used up, and so is an Overextending Feint's penalty to one attack.
     /// </summary>
-    public void NoteAttackRoll(EntityUid attacker, EntityUid target, bool melee)
+    /// <returns>The bonus spent on this roll from identifying the target.</returns>
+    public int NoteAttackRoll(EntityUid attacker, EntityUid target, bool melee)
     {
         NoteThreat(attacker, target);
         if (TryComp(target, out CFConditionComponent? targetCond)
@@ -521,6 +522,8 @@ public sealed partial class CFConditionSystem : EntitySystem
             attackerCond.OverextendedUntil.Remove(target);
             attackerCond.OverextendedPenalty.Remove(target);
         }
+
+        return _bonuses.TakeKnowledgeBonus(attacker, target);
     }
 
     /// <summary>
@@ -1255,7 +1258,10 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + SkillBonus(user, skill, also), Frightened(user));
         if (attackTrait)
+        {
             mod += _actions.TakeAttackMap(user, map);
+            mod += _bonuses.TakeKnowledgeBonus(user, target, skill, also);
+        }
 
         mod += _armor.CheckPenalty(user, skill, ability, attackTrait) + TakeAid(user);
         if (ability == CFAbility.Strength)

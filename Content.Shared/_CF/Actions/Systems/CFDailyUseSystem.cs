@@ -30,6 +30,7 @@ public sealed partial class CFDailyUseSystem : EntitySystem
     {
         // An Oracle's curse lets go.
         EntityManager.System<Content.Shared.CF.Classes.CFCurseboundSystem>().Clear(mob);
+        RemComp<Content.Shared.CF.Effects.CFCreatureKnowledgeComponent>(mob);
 
         // An Alchemist's versatile vials are all made again.
         EntityManager.System<Content.Shared.CF.Classes.CFQuickAlchemySystem>().Refill(mob);

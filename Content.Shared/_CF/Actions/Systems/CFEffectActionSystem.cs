@@ -247,6 +247,13 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             return;
         }
 
+        if (_net.IsServer && ent.Comp.WhispersOfWeakness
+            && !EntityManager.System<CFManeuverSystem>().Whisper(args.Performer, args.Target))
+        {
+            EntityManager.System<Content.Shared.Popups.SharedPopupSystem>().PopupEntity(Loc.GetString("cf-whispers-repeat"), args.Performer, args.Performer);
+            return;
+        }
+
         args.Handled = true;
         if (!_net.IsServer)
             return;
@@ -257,7 +264,8 @@ public sealed partial class CFEffectActionSystem : EntitySystem
         if (ent.Comp.ClosesFeet > 0)
             Rush(args.Performer, args.Target, ent.Comp.ClosesFeet);
 
-        _effects.ResolveTarget(ent, args.Performer, args.Target);
+        if (!ent.Comp.WhispersOfWeakness)
+            _effects.ResolveTarget(ent, args.Performer, args.Target);
         if (ent.Comp.Cursebound)
             EntityManager.System<Content.Shared.CF.Classes.CFCurseboundSystem>().Raise(args.Performer);
 

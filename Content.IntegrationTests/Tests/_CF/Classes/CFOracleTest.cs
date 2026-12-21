@@ -89,6 +89,62 @@ public sealed class CFOracleTest : GameTest
         });
     }
 
+    [TestCase(0, 2)]
+    [TestCase(1, 1)]
+    [TestCase(3, 0)]
+    public async Task WhispersPickOneTargetWithoutSpendingRecall(int existing, int extra)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Oracle(Ancestors);
+            var zombie = SEntMan.SpawnAttachedTo("CFMobZombieShambler", _map.Local(1, 0));
+            var other = SEntMan.SpawnAttachedTo("CFMobZombieShambler", _map.Local(2, 0));
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(hero).First(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == "CFActWhispersOfWeakness");
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            var maneuvers = SEntMan.System<CFManeuverSystem>();
+            bonuses.AddBonus(hero, CFBonusStat.AttackRoll, CFBonusType.Status, existing, 60f);
+
+            actions.PerformAction(hero, action, new CFActivityTargetEvent { Target = zombie });
+            Assert.That(Curses.Value(hero), Is.EqualTo(1));
+            Assert.That(conditions.CanRecall(hero, zombie));
+            Assert.That(bonuses.Total(hero, CFBonusStat.AttackRoll), Is.EqualTo(existing));
+            Assert.That(conditions.NoteAttackRoll(hero, other, true), Is.Zero);
+            Assert.That(conditions.NoteAttackRoll(hero, zombie, false), Is.EqualTo(extra));
+            Assert.That(conditions.NoteAttackRoll(hero, zombie, true), Is.Zero);
+            Assert.That(maneuvers.Whisper(hero, zombie), Is.False);
+            actions.PerformAction(hero, action, new CFActivityTargetEvent { Target = zombie });
+            Assert.That(Curses.Value(hero), Is.EqualTo(1));
+
+            SEntMan.System<CFDailyUseSystem>().Restore(hero);
+            Assert.That(maneuvers.Whisper(hero, zombie));
+            Assert.That(bonuses.TakeKnowledgeBonus(hero, zombie, "Athletics"), Is.EqualTo(2));
+            Assert.That(conditions.NoteAttackRoll(hero, zombie, true), Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task WhispersExpireWithoutAllowingASecondUse()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default, foe = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Oracle(Lore);
+            foe = SEntMan.SpawnAttachedTo("CFTrainingDummy", _map.Local(1, 0));
+            Assert.That(SEntMan.System<CFBonusSystem>().TryWhisper(hero, foe));
+        });
+        await Pair.RunTicksSync(7 * Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().TickRate);
+        await Server.WaitAssertion(() =>
+        {
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            Assert.That(bonuses.TakeKnowledgeBonus(hero, foe), Is.Zero);
+            Assert.That(bonuses.TryWhisper(hero, foe), Is.False);
+        });
+    }
+
     [Test]
     public async Task TheCurseGrowsWithEachUseAndRefocusEasesIt()
     {

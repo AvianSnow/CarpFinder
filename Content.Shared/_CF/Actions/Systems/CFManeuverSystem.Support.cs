@@ -192,6 +192,18 @@ public sealed partial class CFManeuverSystem
         return _conditions.RollSkillAgainst(user, best.Skill, best.Ability, dc - bestKeen, out _);
     }
 
+    public bool Whisper(EntityUid user, EntityUid target)
+    {
+        if (!_net.IsServer || user == target || !HasStats(target) || !_bonuses.TryWhisper(user, target))
+            return false;
+
+        var text = Loc.GetString("cf-whispers-save", ("save", WeakestSave(target).ToString()));
+        var weaknesses = _bonuses.DescribeDefenses(target);
+        text += weaknesses.Length > 0 ? weaknesses : "\n" + Loc.GetString("cf-whispers-none");
+        _examine.SendExamineTooltip(user, target, FormattedMessage.FromMarkupOrThrow(text), getVerbs: false, centerAtCursor: false);
+        return true;
+    }
+
     public string RecallText(EntityUid target, int level, CFDegree degree)
     {
         var weakest = WeakestSave(target);

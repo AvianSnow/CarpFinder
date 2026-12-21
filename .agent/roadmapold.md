@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Whispers of Weakness, 21 December 2026
+
+The Oracle learns the creature's weaknesses and lowest save directly. The next attack roll or attack skill check against that creature within six seconds gets a +2 status bonus. Each target is available once per daily preparation. The Tools build and 72 tests passed. The local player stayed in Sky Castle for 184 seconds with no errors in either log.
+
 ## Recall Knowledge and monster defenses, 21 December 2026
 
 Successful identification reports innate weaknesses. Critical success adds resistances, exceptions and damage immunities. Temporary effects stay out of the report. The Tools build and 48 integration tests passed. A local player joined Sky Castle for 184 seconds with no errors in either log.

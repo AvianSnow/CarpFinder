@@ -708,20 +708,13 @@
   parent: CFActivityTarget
   id: CFActWhispersOfWeakness
   name: Whispers of Weakness
-  description: Cursebound. Recall Knowledge about a creature within 60 feet at no cost, and get +2 status to attack rolls for 6 seconds.
+  description: Cursebound. Learn a foe's weaknesses and lowest save within 60 feet. Gain +2 status on your next attack roll or attack skill check against it within 6 seconds. Once per foe each day.
   components:
   - type: TargetAction
-    range: 12.25
+    range: 12
   - type: CFEffectAction
     cursebound: true
-  - type: CFDegreeEffects
-    effects:
-    - !type:CFRecallEffect
-    - !type:CFBonusEffect
-      stat: AttackRoll
-      value: 2
-      durationSeconds: 6
-      onUser: true
+    whispersOfWeakness: true
 
 - type: entity
   parent: CFActivityTarget

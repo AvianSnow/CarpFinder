@@ -413,7 +413,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         var weapon = UnarmedStats(user) with { Ranged = true, RangeIncrementFeet = feet };
         var modifier = RangedAttackModifier(user, target, weapon);
         var ac = ArmorClassAgainst(user, target, defender, melee: false, unseen: false, isObject: false, alreadyDown: false);
-        _conditions.NoteAttackRoll(user, target, false);
+        modifier += _conditions.NoteAttackRoll(user, target, false);
         var roll = _random.Next(1, 21);
         var degree = CFDegrees.DegreeOfSuccess(roll, modifier, ac);
         return AdjustDefense(target, user, true, roll, modifier, ref ac, degree) is CFDegree.Success or CFDegree.CriticalSuccess;
@@ -893,7 +893,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         }
 
         var targetAc = ArmorClassAgainst(user, target, defender, melee, unseen, isObject, alreadyDown, ignoreConcealed);
-        _conditions.NoteAttackRoll(user, target, melee);
+        attackBonus += _conditions.NoteAttackRoll(user, target, melee);
 
         var rolled = weapon with { DamageType = ChooseDamageType(target, weapon) };
         // Die size goes up one step at most, however many things would raise it.
