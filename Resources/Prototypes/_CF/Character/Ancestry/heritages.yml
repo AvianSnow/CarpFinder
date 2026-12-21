@@ -115,6 +115,8 @@
   grants:
     - !type:CFGrantClimb
       successIsCritical: true
+    - !type:CFGrantOption
+      option: ForestCover
 
 - type: cfHeritage
   id: ChameleonGnome
@@ -811,6 +813,8 @@
   grants:
     - !type:CFGrantFeat
       feat: CFTerrainStalker
+    - !type:CFGrantOption
+      option: ForestCover
 
 - type: cfHeritage
   id: DeepRat

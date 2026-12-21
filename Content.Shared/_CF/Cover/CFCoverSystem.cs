@@ -103,6 +103,8 @@ public sealed partial class CFCoverSystem : EntitySystem
                 cover = CFCover.Greater;
             else if (cover == CFCover.None && ranged && _conditions.IsProne(target))
                 cover = CFCover.Greater;
+            else if (cover == CFCover.None && ForestCover(target))
+                cover = CFCover.Standard;
         }
 
         if (cover != CFCover.None || !creatures)
@@ -167,13 +169,19 @@ public sealed partial class CFCoverSystem : EntitySystem
                && distance < TakeCoverSlack;
     }
 
-    /// <summary>Take Cover would do something: the creature is prone, or has cover from an enemy near it.</summary>
+    private bool ForestCover(EntityUid uid)
+    {
+        return CompOrNull<CFCombatOptionsComponent>(uid)?.ForestCover == true
+            && EntityManager.System<CFTerrainSystem>().OnNaturalTerrain(uid, CFTerrainCause.Plants);
+    }
+
+    /// <summary>Prone, in suitable foliage, or behind cover from a nearby enemy.</summary>
     public bool CanTakeCover(EntityUid user)
     {
         if (TookCover(user))
             return false;
 
-        if (_conditions.IsProne(user))
+        if (_conditions.IsProne(user) || ForestCover(user))
             return true;
 
         foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(user), AwarenessTiles))

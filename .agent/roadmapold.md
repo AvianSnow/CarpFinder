@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Cover in natural undergrowth, 21 December 2026
+
+Woodland Elves and Woodstalker Lizardfolk can Take Cover on a tile with natural vegetation, even when Forest Passage removes the slowdown. The action grants standard cover without a wall. Magical plants do not qualify. The full build and all 58 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## River Carving Mountains, 21 December 2026
 
 Casting or sustaining the spell grants a round of lesser cover against ranged attacks and a Stride at +10 feet. Tiles crossed leave difficult terrain until the pulse ends. The trail uses the existing water sprite and leaves swimming and breathing unchanged. The full build and all 25 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

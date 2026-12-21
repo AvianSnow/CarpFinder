@@ -189,6 +189,35 @@ public sealed class CFTerrainTest : GameTest
         });
     }
 
+    [TestCase("WoodlandElf")]
+    [TestCase("WoodstalkerLizardfolk")]
+    public async Task ForestCoverNeedsNaturalFoliageAndLastsUntilLeavingIt(string heritage)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn(0);
+            var foe = Spawn(3, "CFTerrainTestFoe");
+            var grants = Server.ProtoMan.Index<CFHeritagePrototype>(heritage).Grants;
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, grants, $"heritage:{heritage}");
+            var cover = SEntMan.System<CFCoverSystem>();
+            Assert.That(cover.CanTakeCover(hero), Is.False);
+            var bush = SEntMan.SpawnAttachedTo("CFHighBush", _map.Local(0, 0));
+            var terrain = SEntMan.GetComponent<CFDifficultTerrainComponent>(bush);
+            terrain.Magical = true;
+            Assert.That(cover.CanTakeCover(hero), Is.False);
+            terrain.Magical = false;
+            Give(hero, "CFForestPassage");
+            Assert.That(Speed(hero), Is.EqualTo(1f).Within(0.01));
+            Assert.That(cover.Cover(hero, foe), Is.EqualTo(CFCover.None));
+            Assert.That(cover.TryTakeCover(hero));
+            Assert.That(cover.Cover(hero, foe, ranged: false), Is.EqualTo(CFCover.Standard));
+            Assert.That(cover.StealthBonus(hero, foe), Is.EqualTo(2));
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(hero, _map.Local(1, 0));
+            Assert.That(cover.Cover(hero, foe), Is.EqualTo(CFCover.None));
+        });
+    }
+
     [Test]
     public async Task BushesSlowByHalfAndLeafWallsByTwoThirds()
     {

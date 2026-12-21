@@ -20,7 +20,7 @@ cf-heritage-seer-elf-desc = You can cast detect magic at will. The bonus to Iden
 cf-heritage-whisper-elf = Whisper Elf
 cf-heritage-whisper-elf-desc = +2 circumstance bonus to Seek creatures within 30 feet. Your flat check to target a concealed creature within 30 feet is DC 3, and a hidden one DC 9.
 cf-heritage-woodland-elf = Woodland Elf
-cf-heritage-woodland-elf-desc = A success on a check to Climb is a critical success. Taking Cover in a forest without an obstacle: TBA
+cf-heritage-woodland-elf-desc = A success on a check to Climb is a critical success. You can Take Cover in natural undergrowth even without an obstacle.
 
 cf-heritage-chameleon-gnome = Chameleon Gnome
 cf-heritage-chameleon-gnome-desc = Shift Colors, an action on your wheel: match the surroundings for a +2 circumstance bonus to Stealth for 10 minutes.
@@ -165,7 +165,7 @@ cf-heritage-unseen-lizardfolk-desc = Shift Colors, an action on your wheel: matc
 cf-heritage-wetlander-lizardfolk = Wetlander Lizardfolk
 cf-heritage-wetlander-lizardfolk-desc = You have a swim Speed of 15 feet.
 cf-heritage-woodstalker-lizardfolk = Woodstalker Lizardfolk
-cf-heritage-woodstalker-lizardfolk-desc = You gain the Terrain Stalker feat for underbrush (TBA). Taking Cover in forest or jungle without an obstacle: TBA
+cf-heritage-woodstalker-lizardfolk-desc = You gain the Terrain Stalker feat for underbrush (TBA). You can Take Cover in natural undergrowth even without an obstacle.
 
 cf-heritage-deep-rat = Deep Rat
 cf-heritage-deep-rat-desc = You can see in darkness.

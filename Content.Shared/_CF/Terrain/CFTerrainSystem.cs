@@ -184,6 +184,34 @@ public sealed partial class CFTerrainSystem : EntitySystem
         return physics.BodyStatus == BodyStatus.InAir || HasComp<ThrownItemComponent>(uid);
     }
 
+    /// <summary>In the absence of biome boundaries, test the natural terrain on the character's tile.
+    /// Mobility benefits such as Forest Passage do not remove foliage as a hiding place.</summary>
+    public bool OnNaturalTerrain(EntityUid uid, CFTerrainCause cause)
+    {
+        var xform = Transform(uid);
+        if (xform.GridUid is not { } gridUid || !TryComp(gridUid, out MapGridComponent? grid))
+            return false;
+
+        var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
+        if (_map.TryGetTileRef(gridUid, grid, tile, out var tileRef)
+            && _tiles[tileRef.Tile.TypeId] is ContentTileDefinition definition && definition.CFDifficultTerrain == cause)
+            return true;
+
+        _found.Clear();
+        _lookup.GetEntitiesInRange(xform.Coordinates, 1f, _found, Flags);
+        foreach (var (other, terrain) in _found)
+        {
+            if (other == uid || terrain.Magical || terrain.Cause != cause)
+                continue;
+
+            var where = Transform(other);
+            if (where.GridUid == gridUid && _map.TileIndicesFor(gridUid, grid, where.Coordinates) == tile)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>0 for easy ground, 1 for difficult terrain and 2 for greater, after what the creature ignores.</summary>
     private int Level(EntityUid uid, CFTerrainWalkerComponent? walker, TransformComponent xform, bool ignoreWater = false)
     {
