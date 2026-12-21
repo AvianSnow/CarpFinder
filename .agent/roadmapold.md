@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Shadow Blending, 21 December 2026
+
+The reaction raises the flat check DC by two when dim light or darkness obscures a Fetchling. It is spent only when the change makes the check miss. Full Tools build and 89 tests passed. The local player stayed in Sky Castle gameplay for 184 seconds with no errors in either log.
+
 ## Natural light controls, 21 December 2026
 
 Ancient Scale Azarketi, Bright Fetchlings and Luminous Sprites can toggle their own light. Sprites cycle through four colors, and Bright Fetchlings gain Light and Shield. The lighting cache resets on a change. Full Tools build and 64 tests passed. The local player spent 184 seconds in Sky Castle gameplay without logged errors.

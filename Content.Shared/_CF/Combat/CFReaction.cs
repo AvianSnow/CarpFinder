@@ -84,6 +84,9 @@ public enum CFReactionTrigger : byte
 
     /// <summary>The inventor's construct would become confused or controlled.</summary>
     ConstructInfluenced,
+
+    /// <summary>A flat check to target a creature concealed by dim light or hidden by darkness.</summary>
+    ShadowBlending,
 }
 
 /// <summary>

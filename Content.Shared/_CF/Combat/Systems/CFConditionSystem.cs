@@ -577,14 +577,14 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// Failure means the effect misses. Attacking yourself skips it.
     /// </summary>
     /// <param name="ignoreConcealed">The concealed condition does not count (Hunter's Aim). Being hidden still does.</param>
-    public bool PassFlatCheck(EntityUid attacker, EntityUid target, bool ignoreConcealed = false)
+    public bool PassFlatCheck(EntityUid attacker, EntityUid target, bool ignoreConcealed = false, int? d20 = null)
     {
         var dc = TargetingDc(attacker, target, ignoreConcealed);
         if (dc <= 0)
             return true;
 
-        var roll = _random.Next(1, 21);
-        if (roll >= dc)
+        var roll = d20 ?? _random.Next(1, 21);
+        if (roll >= dc && (roll >= dc + 2 || !_reactions.BlendIntoShadows(target, attacker, ignoreConcealed)))
             return true;
 
         _popup.PopupEntity(Loc.GetString("cf-cond-flat-miss"), attacker, attacker);

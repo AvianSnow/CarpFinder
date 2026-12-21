@@ -170,6 +170,35 @@ public sealed class CFLightTest : GameTest
         });
     }
 
+    [TestCase(3, 5)]
+    [TestCase(6, 11)]
+    public async Task ShadowBlendingOnlyAnswersChecksThatItCanChange(int x, int dc)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Darken();
+            Spawn("CFLightTestLamp", 0);
+            var hero = Spawn("CFLightTestHero", x);
+            var plain = Spawn("CFLightTestFoe", 4, 1);
+            var seer = Spawn("CFLightTestFoeDarkvision", 6, 1);
+            var feat = Server.ProtoMan.Index(new Robust.Shared.Prototypes.ProtoId<CFFeatPrototype>("CFShadowBlending"));
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFShadowBlending");
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            Assert.That(conditions.TargetingDc(plain, hero), Is.EqualTo(dc));
+            Assert.That(conditions.PassFlatCheck(plain, hero, d20: dc - 1), Is.False);
+            Assert.That(conditions.PassFlatCheck(plain, hero, d20: dc + 2));
+            conditions.ApplyConcealed(hero, 5, false, 6);
+            Assert.That(conditions.PassFlatCheck(seer, hero, d20: 5));
+            Assert.That(options.ReactionSpent, Is.Zero);
+
+            Assert.That(conditions.PassFlatCheck(plain, hero, d20: dc + 1), Is.False);
+            Assert.That(options.ReactionSpent, Is.EqualTo(CFReactions.Granted));
+            Assert.That(conditions.PassFlatCheck(plain, hero, d20: dc));
+        });
+    }
+
     [Test]
     public async Task DimLightConcealsAndDarknessHidesFromEyesWithoutTheSense()
     {

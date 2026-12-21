@@ -1413,6 +1413,27 @@ public sealed partial class CFReactionSystem : EntitySystem
         return false;
     }
 
+    /// <summary>Spend the reaction only when a two-point increase would turn a hit into a miss.</summary>
+    public bool BlendIntoShadows(EntityUid target, EntityUid observer, bool ignoreConcealed)
+    {
+        if (!_net.IsServer || !TryComp(target, out CFReactionsComponent? reactions))
+            return false;
+
+        var light = EntityManager.System<Content.Shared.CF.Lighting.CFLightSystem>();
+        var reason = light.Obscured(target, observer);
+        if (reason == Content.Shared.CF.Lighting.CFObscured.None
+            || ignoreConcealed && reason == Content.Shared.CF.Lighting.CFObscured.Concealed)
+            return false;
+
+        foreach (var known in Ordered(target, reactions))
+        {
+            if (known.Reaction.Trigger == CFReactionTrigger.ShadowBlending && TrySpend(target, known))
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>The sickened value a creature really gets, after a reaction such as Vomit Stomach.</summary>
     public int AnswerSickened(EntityUid uid, int value)
     {
