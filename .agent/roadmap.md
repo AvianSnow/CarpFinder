@@ -22,7 +22,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
 - [ ] **More water rules.** Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Flying and gliding.** Add Fledgling Flight and Juvenile Flight for Strix, Soaring Flight for Tengu, True Flight for Mothfolk, Leshy Glide, Tripkee Glide and the eidolon's Glider Form. Keep permanent Mothfolk flight outside the level 10 cap.
+- [ ] **Flying and gliding.** Give hovering flyers movement control over openings. Add Leshy Glide, Tripkee Glide and the eidolon's Glider Form. Keep permanent Mothfolk flight outside the level 10 cap.
 - [ ] **Size.** Stored and unused: no reach, space or limit on Shove, Grapple and Trip by size, and no bigger body. Waiting: Larger Than Life, Increased Size, Shrink Down, Powerful Shove, Titan Wrestler, Inevitable Return's size check, Pixie's size, the grizzly bear's Large body.
 - [ ] **Hero Points.**
 - [ ] **Mounted options.** The Ride feat, Faithful Steed, Acclimated Mount, Galloping Launch, Steed Form, Rough Rider, mount support benefits, rider size and Gallop. Barding needs a pet slot and an AC path (`ArmorFromEquipment` is off for creatures with printed AC), so `CFRatArmor` cannot be worn.

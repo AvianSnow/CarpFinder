@@ -1,5 +1,9 @@
 using System;
 using System.Linq;
+using System.Numerics;
+using Content.Shared.CF.ZLevels.Flight;
+using Robust.Shared.Physics.Systems;
+using Robust.Shared.Timing;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.Actions;
@@ -100,6 +104,43 @@ public sealed class CFAncestryFeatActionTest : GameTest
     private CFCombatantComponent Combat(EntityUid uid) => SEntMan.GetComponent<CFCombatantComponent>(uid);
 
     private CFCombatOptionsComponent Options(EntityUid uid) => SEntMan.GetComponent<CFCombatOptionsComponent>(uid);
+
+    [TestCase("CFFledglingFlight", false, 3)]
+    [TestCase("CFFledglingFlight", true, 5)]
+    [TestCase("CFSoaringFlight", false, 4)]
+    public async Task WingBurstsMoveOnceAndLeaveTheFlyerOnFoot(string feat, bool juvenile, int tiles)
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 8, 2), avoidStructures: true);
+        EntityUid hero = default;
+        var transform = SEntMan.System<SharedTransformSystem>();
+        var start = Vector2.Zero;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Hero(feat);
+            if (juvenile)
+            {
+                var upgrade = Server.ProtoMan.Index<CFFeatPrototype>("CFJuvenileFlight");
+                SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, upgrade.Grants, "feat:CFJuvenileFlight");
+            }
+            var action = Action(hero, "CFActFlightBurst");
+            Assert.That(action.Comp.UseDelay, Is.EqualTo(TimeSpan.FromSeconds(6)));
+            Assert.That(CanUse(hero, action, null));
+            start = transform.GetWorldPosition(hero);
+            transform.SetWorldRotation(hero, Vector2.UnitX.ToWorldAngle());
+            SEntMan.System<SharedPhysicsSystem>().WakeBody(hero);
+            Actions.PerformAction(hero, action, new CFActivityInstantEvent());
+        });
+
+        await Pair.RunTicksSync(Server.ResolveDependency<IGameTiming>().TickRate * 2);
+        await Server.WaitAssertion(() =>
+        {
+            var delta = transform.GetWorldPosition(hero) - start;
+            Assert.That(delta.X, Is.EqualTo(tiles).Within(0.45f));
+            Assert.That(delta.Y, Is.EqualTo(0f).Within(0.1f));
+            Assert.That(SEntMan.System<CFCreatureFlightSystem>().CanFly(hero), Is.False);
+            Assert.That(SEntMan.HasComponent<CFLeapingComponent>(hero), Is.False);
+        });
+    }
 
     [Test]
     public async Task AbsorbStrengthNeedsADeadEnemy()

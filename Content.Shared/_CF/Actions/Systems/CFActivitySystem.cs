@@ -7,6 +7,7 @@ using Content.Shared.CF.Effects;
 using Content.Shared.CF.Hazards;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Terrain;
+using Content.Shared.CF.ZLevels.Flight;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
@@ -46,6 +47,7 @@ public sealed partial class CFActivitySystem : EntitySystem
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFTrapLayerSystem _traps = default!;
     [Dependency] private CFSpellSystem _spells = default!;
+    [Dependency] private CFCreatureFlightSystem _flight = default!;
     [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
@@ -89,6 +91,7 @@ public sealed partial class CFActivitySystem : EntitySystem
                 args.Cancelled = true;
                 args.Reason = Loc.GetString("cf-act-rage-fatigued");
                 break;
+            case CFActivityKind.FlightBurst when _flight.BurstDistance(args.User) == 0 || _conditions.IsProne(args.User):
             case CFActivityKind.Leap or CFActivityKind.SwanDive when !_maneuvers.CanUse(args.User, CFBasicAction.Leap):
                 args.Cancelled = true;
                 args.Reason = Loc.GetString("cf-act-leap-cannot");
@@ -121,6 +124,13 @@ public sealed partial class CFActivitySystem : EntitySystem
                 break;
             case CFActivityKind.Anthem:
                 Anthem(args.Performer);
+                break;
+            case CFActivityKind.TrueFlight:
+                _flight.TrueFlight(args.Performer);
+                break;
+            case CFActivityKind.FlightBurst:
+                if (_flight.BurstDistance(args.Performer) is > 0 and var feet)
+                    LeapBy(args.Performer, feet / (float) CFMelee.FeetPerTile);
                 break;
             case CFActivityKind.SwanDive:
                 SwanDive(args.Performer);

@@ -9,4 +9,8 @@
   traits:
     - "Strix"
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantMovement
+      burstFeet: 15
+    - !type:CFGrantAction
+      action: CFActFlightBurst

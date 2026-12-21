@@ -1,0 +1,13 @@
+# CarpFinder homebrew. Cross gaps at land Speed for a minute, once per ten minutes.
+- type: cfFeat
+  id: CFTrueFlight
+  name: cf-feat-true-flight
+  description: cf-feat-true-flight-desc
+  ancestry: Mothfolk
+  level: 9
+  traits:
+    - "Mothfolk"
+  action: Action
+  grants:
+    - !type:CFGrantAction
+      action: CFActTrueFlight

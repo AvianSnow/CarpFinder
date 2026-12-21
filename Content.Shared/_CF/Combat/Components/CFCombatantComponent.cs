@@ -34,6 +34,13 @@ public sealed partial class CFCombatantComponent : Component
     [DataField, AutoNetworkedField]
     public int FlySpeedFeet;
 
+    /// <summary>Range of a single wing-assisted move. This never grants ongoing flight.</summary>
+    [DataField, AutoNetworkedField]
+    public int FlightBurstFeet;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan TrueFlightUntil;
+
     /// <summary>
     /// Added to every Strike so a creature matches its printed stat block attack (a level −1 kobold's spear is +3).
     /// Player characters leave this 0: their attacks come from abilities, proficiency, and runes.

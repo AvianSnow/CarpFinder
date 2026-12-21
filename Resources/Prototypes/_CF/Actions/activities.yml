@@ -132,6 +132,28 @@
 
 - type: entity
   parent: CFActLeap
+  id: CFActTrueFlight
+  name: True Flight
+  description: Fly across holes, chasms and open sky at land Speed for 1 minute. Recharge in 10 minutes.
+  components:
+  - type: Action
+    useDelay: 600
+  - type: CFActivity
+    kind: TrueFlight
+
+- type: entity
+  parent: CFActLeap
+  id: CFActFlightBurst
+  name: Fly
+  description: Fly straight ahead once per round. Finish over solid ground or risk falling.
+  components:
+  - type: Action
+    useDelay: 6
+  - type: CFActivity
+    kind: FlightBurst
+
+- type: entity
+  parent: CFActLeap
   id: CFActSwanDive
   name: Swan Dive
   description: Leap into water. Landing in open water prevents fall damage and lets you swim up to your Speed.

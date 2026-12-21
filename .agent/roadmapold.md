@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Strix, Tengu and Mothfolk flight, 21 December 2026
+
+Fledgling Flight covers 15 feet, or 25 with Juvenile Flight. Skyborn Tengu can use Soaring Flight for 20 feet. Both actions use the creature's existing fly Speed if it has one. The provisional level 9 Mothfolk True Flight grants a minute at land Speed every ten minutes. Flutter-Glide still works afterwards. The full Tools build, 119 tests and 184 seconds in Sky Castle gameplay passed without logged errors. Steering while hovering has its own follow-up.
+
 ## Creature flight and NPC navigation, 21 December 2026
 
 A conscious flyer crosses the void, chasms and holes using its fly Speed. Losing flight triggers the ordinary edge or slip check even while stationary. GOAP gives flyers private paths across gaps and keeps grounded allies on safe routes. Walls, windows and other solid obstacles still count. Juvenile horned dragons fly 30 feet and swim 20 feet. The full Tools build, 96 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
