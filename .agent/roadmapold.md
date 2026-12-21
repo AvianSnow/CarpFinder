@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Acclimated Mount, 21 December 2026
+
+A Champion with Faithful Steed and trained Survival can choose terrain for their mount. It ignores matching difficult ground and treats greater difficulty as ordinary difficulty. This uses the Ranger’s terrain categories because maps have no biome boundaries. Aquatic and Sky require matching movement speeds. Experts can plan a change at the next long rest. The full Tools build, 53 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Wearable companion barding, 21 December 2026
 
 Companions wear light or heavy barding in the pet armor slot. The item applies the builder’s AC, Dexterity cap and Speed adjustment once. Owners can fit or remove it from the pet’s menu, including crafted rat armor on a rat familiar. Both weights use TheShuEd’s existing rat armor sprite. The full Tools build, 76 tests including every pet body, and 184 seconds in Sky Castle gameplay passed without logged errors.

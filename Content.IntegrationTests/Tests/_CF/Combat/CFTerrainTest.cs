@@ -3,6 +3,9 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
+using Content.Server.CF.Character;
+using Content.Server.CF.Companions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Spells;
@@ -73,6 +76,60 @@ public sealed class CFTerrainTest : GameTest
     {
         Terrain.Recheck(mob);
         return SEntMan.GetComponent<MovementSpeedModifierComponent>(mob).SprintSpeedModifier;
+    }
+
+    [Test]
+    public async Task AcclimatedMountOnlyChangesAfterAnExpertPlansAndRests()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            const string feat = "CFAcclimatedMount";
+            var hero = Spawn(0);
+            var build = new CFCharacterBuildData
+            {
+                Level = 5, Class = "Champion", ClassFeat = "CFFaithfulSteed",
+                ClassFeatLevel4 = feat, PetId = "CFPetHorse",
+            };
+            var option = Server.ProtoMan.Index<CFFeatPrototype>(feat);
+            Assert.That(CFSkills.Qualifies(Server.ProtoMan, build, "Human", option, 5), Is.False);
+            build.ClassTrainedSkills.Add("Survival");
+            Assert.That(CFSkills.Qualifies(Server.ProtoMan, build, "Human", option, 5));
+            var allowed = CFOptionChoices.Allowed(Server.ProtoMan, option.Choices.Single(), build, "Human");
+            Assert.That(allowed, Does.Contain("Forest"));
+            Assert.That(allowed, Does.Not.Contain("Aquatic"));
+            Assert.That(allowed, Does.Not.Contain("Sky"));
+
+            var xp = SEntMan.EnsureComponent<CFExperienceComponent>(hero);
+            xp.AncestryId = "Human";
+            xp.Build = build;
+            var forest = new CFOptionPick { Source = feat, Value = "Forest" };
+            xp.OptionPicks.Add(forest);
+            build.OptionPicks.Add(forest.Copy());
+            Give(hero, feat);
+
+            var steed = Spawn(1, "CFCompanionHorse");
+            SEntMan.System<CFCompanionSystem>().Bind(hero, steed);
+            SEntMan.GetComponent<CFCompanionComponent>(steed).PetId = build.PetId;
+            var terrain = SEntMan.EnsureComponent<CFDifficultTerrainComponent>(Spawn(1, "CFTrainingDummy"));
+            terrain.Cause = CFTerrainCause.Plants;
+            Assert.That(Speed(steed), Is.EqualTo(1f));
+            terrain.Greater = true;
+            Assert.That(Speed(steed), Is.EqualTo(0.5f));
+            terrain.Greater = false;
+
+            var daily = SEntMan.System<CFDailyChoiceSystem>();
+            var desert = new CFOptionPick { Source = feat, Value = "Desert" };
+            Assert.That(daily.TrySetPlan(hero, new() { desert }), Is.False);
+            build.SkillIncreaseLevel3 = "Survival";
+            Assert.That(daily.TrySetPlan(hero, new() { new CFOptionPick { Source = feat, Value = "Sky" } }), Is.False);
+            Assert.That(daily.TrySetPlan(hero, new() { desert }));
+            Assert.That(Speed(steed), Is.EqualTo(1f));
+            daily.Apply(hero);
+            Assert.That(Speed(steed), Is.EqualTo(0.5f));
+            terrain.Cause = CFTerrainCause.Sand;
+            Assert.That(Speed(steed), Is.EqualTo(1f));
+        });
     }
 
     [TestCase("CFRagingAthlete", 30)]

@@ -1,5 +1,6 @@
 using Content.Shared.Buckle.Components;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Terrain;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Popups;
@@ -13,6 +14,20 @@ namespace Content.Shared.CF.Companions;
 /// <summary>A companion whose summoner can ride it using the ordinary buckle controls.</summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class CFMountComponent : Component;
+
+/// <summary>Kept by the Champion so it applies to the steed even if the feat runs before the pet spawns.</summary>
+[RegisterComponent]
+public sealed partial class CFAcclimatedMountComponent : Component
+{
+    public CFTerrainCause[] Causes = Array.Empty<CFTerrainCause>();
+
+    public void Choose(string? pick)
+    {
+        Causes = Enum.TryParse<CFFavoredTerrain>(pick, out var terrain)
+            ? CFFavoredTerrains.Causes(terrain)
+            : Array.Empty<CFTerrainCause>();
+    }
+}
 
 /// <summary>
 /// RMC-14's vehicle driver seat inspired the admission check. The stock StrapVehicle handles the

@@ -1,6 +1,8 @@
 using System.Linq;
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Languages;
 using Robust.Shared.Prototypes;
 
@@ -69,7 +71,8 @@ public static class CFOptionChoices
     public static List<CFOptionSlot> DailySlots(IPrototypeManager prototypes, CFCharacterBuildData build, string? ancestryId, int level)
     {
         var slots = Slots(prototypes, build, ancestryId, level);
-        slots.RemoveAll(slot => !slot.Choice.Daily);
+        slots.RemoveAll(slot => !slot.Choice.Daily || slot.Choice.ForMount
+            && CFSkills.BuildRank(prototypes, build, ancestryId, "Survival", level) < CFProficiencyRank.Expert);
         return slots;
     }
 
@@ -225,7 +228,21 @@ public static class CFOptionChoices
             return Domains(prototypes, choice, build);
 
         if (choice.Kind == CFOptionChoiceKind.Terrain)
-            return Enum.GetNames<Content.Shared.CF.Terrain.CFFavoredTerrain>().ToList();
+        {
+            var terrains = Enum.GetNames<CFFavoredTerrain>().ToList();
+            if (choice.ForMount)
+            {
+                CFPetPrototype? mount = null;
+                if (build != null)
+                    prototypes.TryIndex(build.PetId, out mount);
+                if (mount?.Mount != true || !mount.Speeds.Exists(s => s.Name == "swim" && s.Feet > 0))
+                    terrains.Remove(nameof(CFFavoredTerrain.Aquatic));
+                if (mount?.Mount != true || !mount.Speeds.Exists(s => s.Name == "fly" && s.Feet > 0))
+                    terrains.Remove(nameof(CFFavoredTerrain.Sky));
+            }
+
+            return terrains;
+        }
 
         if (choice.Kind == CFOptionChoiceKind.DamageType)
             return choice.DamageTypes.Select(type => type.Id).ToList();

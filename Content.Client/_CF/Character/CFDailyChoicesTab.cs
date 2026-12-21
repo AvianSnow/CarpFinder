@@ -153,6 +153,9 @@ public sealed partial class CFDailyChoicesTab : BoxContainer
         if (_prototypes.TryIndex<CFAbilitySkillPrototype>(value, out var skill))
             return Loc.GetString(skill.Name);
 
+        if (Enum.TryParse<Content.Shared.CF.Terrain.CFFavoredTerrain>(value, out var terrain))
+            return Loc.GetString($"cf-terrain-favored-{terrain.ToString().ToLowerInvariant()}");
+
         return value;
     }
 }

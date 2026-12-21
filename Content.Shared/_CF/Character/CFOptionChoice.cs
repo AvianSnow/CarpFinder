@@ -71,6 +71,10 @@ public sealed partial class CFOptionChoice
     [DataField]
     public bool Daily;
 
+    /// <summary>A steed's terrain choice depends on its movement types and its rider's Survival rank.</summary>
+    [DataField]
+    public bool ForMount;
+
     /// <summary>A cantrip must be on one of these spell lists. Empty means any.</summary>
     [DataField]
     public List<CFSpellTradition> Traditions = new();

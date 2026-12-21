@@ -1,5 +1,5 @@
 cf-feat-acclimated-mount = Acclimated Mount
-cf-feat-acclimated-mount-desc = Requires Faithful Steed and trained in Survival. Mounts are not built yet: TBA
+cf-feat-acclimated-mount-desc = Your steed ignores difficult terrain typical of one environment. Aquatic requires a swim Speed and Sky requires a fly Speed. With expert Survival you can choose a new environment at each long rest.
 cf-feat-acute-scent = Acute Scent
 cf-feat-acute-scent-desc = Scent while raging: the Sniff action shows scent trails.
 cf-feat-acute-vision = Acute Vision

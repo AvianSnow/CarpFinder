@@ -13,3 +13,11 @@
     - "trained in Survival"
   requiresFeats:
     - CFFaithfulSteed
+  requiresSkill: Survival
+  requiresRank: Trained
+  choices:
+    - kind: Terrain
+      forMount: true
+      daily: true
+  grants:
+    - !type:CFGrantAcclimatedMount

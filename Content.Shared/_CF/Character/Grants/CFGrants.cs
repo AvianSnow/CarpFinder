@@ -1440,6 +1440,16 @@ public sealed partial class CFGrantFavoredTerrain : CFGrant
     }
 }
 
+/// <summary>A Faithful Steed ignores the terrain its Champion chooses.</summary>
+public sealed partial class CFGrantAcclimatedMount : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var pick = entities.System<CFCharacterFeatureSystem>().Pick(args.Mob, args.Source);
+        entities.EnsureComponent<CFAcclimatedMountComponent>(args.Mob).Choose(pick);
+    }
+}
+
 /// <summary>Gives the domain spell of the domain the player picked for this option (Domain Initiate, Deity's Domain).</summary>
 public sealed partial class CFGrantDomainSpell : CFGrant
 {

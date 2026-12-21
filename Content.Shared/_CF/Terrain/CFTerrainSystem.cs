@@ -1,5 +1,6 @@
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
 using Content.Shared.CF.ZLevels.Flight;
 using Content.Shared.Maps;
 using Content.Shared.Movement.Components;
@@ -193,7 +194,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
             && CompOrNull<CFActiveStanceComponent>(uid)?.Stance?.Id == "CFActArcaneCascade";
         var level = 0;
         if (walker != null && walker.HamperedBy.Count > 0)
-            level = Math.Max(level, Count(walker, CFTerrainCause.Creature, greater: false, magical: false));
+            level = Math.Max(level, Count(uid, walker, CFTerrainCause.Creature, greater: false, magical: false));
 
         if (xform.GridUid is not { } gridUid || !TryComp(gridUid, out MapGridComponent? grid))
             return level;
@@ -203,7 +204,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
             && _tiles[tileRef.Tile.TypeId] is ContentTileDefinition { CFDifficultTerrain: { } cause } definition
             && (!ignoreWater || cause != CFTerrainCause.Water))
         {
-            level = Math.Max(level, Count(walker, cause, definition.CFGreaterDifficultTerrain, magical: false));
+            level = Math.Max(level, Count(uid, walker, cause, definition.CFGreaterDifficultTerrain, magical: false));
         }
 
         _found.Clear();
@@ -217,7 +218,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
             if (other.GridUid != gridUid || _map.TileIndicesFor(gridUid, grid, other.Coordinates) != tile)
                 continue;
 
-            level = Math.Max(level, Count(walker, terrain.Cause, terrain.Greater, terrain.Magical));
+            level = Math.Max(level, Count(uid, walker, terrain.Cause, terrain.Greater, terrain.Magical));
             if (level == 2)
                 break;
         }
@@ -225,10 +226,13 @@ public sealed partial class CFTerrainSystem : EntitySystem
         return level;
     }
 
-    private static int Count(CFTerrainWalkerComponent? walker, CFTerrainCause cause, bool greater, bool magical)
+    private int Count(EntityUid uid, CFTerrainWalkerComponent? walker, CFTerrainCause cause, bool greater, bool magical)
     {
         var level = greater ? 2 : 1;
-        if (walker != null && (walker.Ignores.Contains(cause) || !magical && walker.IgnoresNonMagical.Contains(cause)))
+        if (walker != null && (walker.Ignores.Contains(cause) || !magical && walker.IgnoresNonMagical.Contains(cause))
+            || HasComp<CFMountComponent>(uid) && TryComp(uid, out CFCompanionComponent? pet)
+            && pet.PetId.Length > 0 && TryComp(pet.Summoner, out CFAcclimatedMountComponent? acclimated)
+            && Array.IndexOf(acclimated.Causes, cause) >= 0)
             level--;
 
         return level;
