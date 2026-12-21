@@ -147,6 +147,10 @@ public sealed partial class CFManeuverSystem
         if (style is { MastermindRecall: true } && degree.IsSuccess())
             _conditions.SetOffGuardTo(target, user, degree == CFDegree.CriticalSuccess ? 60f : 6f);
 
+        if (style is { MonsterHunter: true } && style.Prey == target
+            && (degree == CFDegree.CriticalSuccess || degree == CFDegree.Success && style.MasterMonsterHunter))
+            _bonuses.ShareHunt(user, target, style.MonsterWarden);
+
         var text = RecallText(target, level, degree);
         _examine.SendExamineTooltip(user, target, FormattedMessage.FromMarkupOrThrow(text), getVerbs: false, centerAtCursor: false);
         return degree;

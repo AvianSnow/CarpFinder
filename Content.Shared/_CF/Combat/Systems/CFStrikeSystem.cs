@@ -579,7 +579,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
         bool unseen,
         bool isObject,
         bool alreadyDown,
-        bool ignoreLesserCover = false)
+        bool ignoreLesserCover = false,
+        bool consumeWard = true)
     {
         if (_conditions.Petrified(target))
             return CFConditionSystem.StoneAc;
@@ -596,7 +597,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         // Cover: a wall's corner, or another creature in the way.
         var cover = isObject || alreadyDown ? 0 : _cover.AcBonus(target, user, !melee, ignoreLesserCover);
 
-        return defender.ArmorClass - acPenalty + cover + _conditions.ArmorClassModifier(target) + OutwitBonus(user, target)
+        var outwit = OutwitBonus(user, target);
+        var ward = _bonuses.TakeArmorWard(target, user, cover + outwit, consumeWard);
+        return defender.ArmorClass - acPenalty + cover + _conditions.ArmorClassModifier(target) + outwit + ward
                + _bonuses.AgainstSource(target, CFBonusStat.ArmorClass, user);
     }
 
@@ -651,7 +654,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         preview = new CFStrikePreview(
             StandingAttackBonus(user, target, combat, abilities, weapon, 0f, false),
             _actions.MapPenalty(user, weapon.Agile),
-            ArmorClassAgainst(user, target, defender, melee: true, unseen: false, isObject: false, alreadyDown: false),
+            ArmorClassAgainst(user, target, defender, melee: true, unseen: false, isObject: false, alreadyDown: false, consumeWard: false),
             weapon.DamageDice * (weapon.DamageDie + 1) / 2f
             + CFMelee.DamageBonus(abilities, weapon, combat, CompOrNull<CFCombatOptionsComponent>(user)?.FinesseDexterity == true));
         return true;
@@ -677,7 +680,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         preview = new CFStrikePreview(
             StandingAttackBonus(user, target, combat, abilities, weapon, feet, false),
             _actions.MapPenalty(user, weapon.Agile),
-            ArmorClassAgainst(user, target, defender, melee: false, unseen: false, isObject: false, alreadyDown: false),
+            ArmorClassAgainst(user, target, defender, melee: false, unseen: false, isObject: false, alreadyDown: false, consumeWard: false),
             weapon.DamageDice * (weapon.DamageDie + 1) / 2f + CFMelee.DamageBonus(abilities, weapon, combat));
         return true;
     }

@@ -249,7 +249,7 @@ public sealed partial class CFThrallSystem : EntitySystem
             var hit = _effects.BuildArgs(args.Source, args.User, creature, Transform(creature).Coordinates, null, out var stats);
             hit.Defense = blast.Defense;
             hit.BasicSave = blast.BasicSave;
-            hit.Degree = blast.NoCheck ? CFDegree.Success : _conditions.RollDefense(creature, blast.Defense, stats.Dc, out _, args.Traits);
+            hit.Degree = blast.NoCheck ? CFDegree.Success : _conditions.RollDefense(creature, blast.Defense, stats.Dc, out _, args.Traits, args.User);
             _effects.Run(blast.Effects, hit);
             if (blast.NoCheck)
                 continue;

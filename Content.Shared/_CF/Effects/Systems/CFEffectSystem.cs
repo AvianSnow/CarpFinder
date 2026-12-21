@@ -624,7 +624,7 @@ public sealed partial class CFEffectSystem : EntitySystem
                 ? _cover.ReflexBonus(target, start)
                 : 0;
 
-            args.Degree = _conditions.RollDefense(target, check.Defense, stats.Dc + taunted - cover, out _, args.Traits);
+            args.Degree = _conditions.RollDefense(target, check.Defense, stats.Dc + taunted - cover, out _, args.Traits, user, cover);
             landed = !args.Degree.IsSuccess();
 
             // Emotional Push: a failed save against the caster's emotion spell leaves the enemy open to it.
@@ -759,7 +759,8 @@ public sealed partial class CFEffectSystem : EntitySystem
             armorClass = CFConditionSystem.StoneAc;
         else
             armorClass += _conditions.ArmorClassModifier(target);
-        armorClass += _cover.AcBonus(target, user, ranged: true);
+        var cover = _cover.AcBonus(target, user, ranged: true);
+        armorClass += cover + _bonuses.TakeArmorWard(target, user, cover);
         armorClass += _bonuses.AgainstSource(target, CFBonusStat.ArmorClass, user);
         armorClass -= check.TargetAcPenalty;
 

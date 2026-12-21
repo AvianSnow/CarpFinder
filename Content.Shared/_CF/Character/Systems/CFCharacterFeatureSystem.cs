@@ -870,6 +870,12 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.MastermindRecall:
                 options.MastermindRecall = true;
                 break;
+            case CFCombatOption.MonsterWarden:
+                options.MonsterWarden = true;
+                break;
+            case CFCombatOption.MasterMonsterHunter:
+                options.MasterMonsterHunter = true;
+                break;
             case CFCombatOption.MonsterHunter:
                 options.MonsterHunter = true;
                 break;

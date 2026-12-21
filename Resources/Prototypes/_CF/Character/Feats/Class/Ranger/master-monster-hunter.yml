@@ -1,0 +1,14 @@
+# Player Core, Master Monster Hunter. Recall already considers Nature for every creature.
+- type: cfFeat
+  id: CFMasterMonsterHunter
+  name: cf-feat-master-monster-hunter
+  description: cf-feat-master-monster-hunter-desc
+  class: Ranger
+  level: 10
+  traits: [ Ranger ]
+  requiresFeats: [ CFMonsterHunter ]
+  requiresSkill: Nature
+  requiresRank: Master
+  grants:
+    - !type:CFGrantOption
+      option: MasterMonsterHunter

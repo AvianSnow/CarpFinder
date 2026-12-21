@@ -107,6 +107,12 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField]
     public bool MonsterHunter;
 
+    [DataField]
+    public bool MasterMonsterHunter;
+
+    [DataField]
+    public bool MonsterWarden;
+
     /// <summary>Devise a Stratagem comes with a free Recall Knowledge about the target (Known Weaknesses).</summary>
     [DataField]
     public bool KnownWeaknesses;
@@ -963,6 +969,8 @@ public enum CFCombatOption : byte
     SurpriseAttack,
     MastermindRecall,
     MonsterHunter,
+    MasterMonsterHunter,
+    MonsterWarden,
     KnownWeaknesses,
     EmotionalPush,
     ThoughtformSummoning,

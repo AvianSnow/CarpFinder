@@ -12,4 +12,6 @@
     - "Monster Hunter"
   requiresFeats:
     - CFMonsterHunter
-  pendingAction: true
+  grants:
+    - !type:CFGrantOption
+      option: MonsterWarden

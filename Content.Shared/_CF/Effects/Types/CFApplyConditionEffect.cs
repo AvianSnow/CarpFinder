@@ -124,7 +124,7 @@ public sealed partial class CFSaveOrEffect : CFEffect
             entities.GetComponentOrNull<Content.Shared.CF.Combat.CFCombatantComponent>(args.User),
             entities.GetComponentOrNull<Content.Shared.CF.Character.CFAbilityScoreComponent>(args.User));
         var dc = Dc > 0 ? Dc : stats.Dc;
-        var degree = entities.System<Content.Shared.CF.Combat.CFConditionSystem>().RollDefense(target, Defense, dc, out _, args.Traits);
+        var degree = entities.System<Content.Shared.CF.Combat.CFConditionSystem>().RollDefense(target, Defense, dc, out _, args.Traits, args.User);
         var effects = degree switch
         {
             Content.Shared.CF.Checks.CFDegree.CriticalFailure => CriticalFailure.Count > 0 ? CriticalFailure : Failure,

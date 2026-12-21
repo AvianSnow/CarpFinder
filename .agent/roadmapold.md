@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Monster Hunter and Monster Warden, 21 December 2026
+
+Hunt Prey can identify its target and share a one-use attack bonus and defensive ward with nearby party members who can hear and understand the Ranger. Master Monster Hunter opens at level 10 with master Nature. The Tools build and all 118 tests passed. A local player stayed in Sky Castle for 184 seconds with no logged errors.
+
 ## Whispers of Weakness, 21 December 2026
 
 The Oracle learns the creature's weaknesses and lowest save directly. The next attack roll or attack skill check against that creature within six seconds gets a +2 status bonus. Each target is available once per daily preparation. The Tools build and 72 tests passed. The local player stayed in Sky Castle for 184 seconds with no errors in either log.

@@ -227,20 +227,20 @@ public sealed partial class CFCriticalSpecializationSystem : EntitySystem
                 _conditions.ApplyCondition(target, CFConditionKind.Clumsy, 1, Seconds, user, 0);
                 break;
             case CFWeaponGroup.Hammer:
-                if (!_conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _).IsSuccess())
+                if (!_conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _, source: user).IsSuccess())
                     _conditions.KnockProne(target);
                 break;
             case CFWeaponGroup.Flail:
-                if (!_conditions.RollDefense(target, CFDefenseType.Reflex, dc, out _).IsSuccess())
+                if (!_conditions.RollDefense(target, CFDefenseType.Reflex, dc, out _, source: user).IsSuccess())
                     _conditions.KnockProne(target);
                 break;
             case CFWeaponGroup.Brawling:
-                if (!_conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _).IsSuccess())
+                if (!_conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _, source: user).IsSuccess())
                     _bonuses.SetActionCap(target, 2, Seconds);
                 break;
             case CFWeaponGroup.Firearm:
             case CFWeaponGroup.Sling:
-                if (!_conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _).IsSuccess())
+                if (!_conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _, source: user).IsSuccess())
                     _conditions.ApplyCondition(target, CFConditionKind.Stunned, 1, 0f, user, 0);
                 break;
             case CFWeaponGroup.Knife:

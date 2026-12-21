@@ -430,7 +430,7 @@ public sealed partial class CFActivitySystem : EntitySystem
             return;
 
         var dc = CFCasting.ClassDc(_prototypes, CompOrNull<CFCombatantComponent>(user), CompOrNull<CFAbilityScoreComponent>(user)).Dc;
-        var save = _conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _);
+        var save = _conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _, source: user);
         if (!save.IsSuccess())
             _conditions.ApplyCondition(target, CFConditionKind.Stunned, save == CFDegree.CriticalFailure ? 3 : 1, 0f, user, 0);
     }

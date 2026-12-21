@@ -431,7 +431,7 @@ public sealed partial class CFPsiSystem : EntitySystem
             return;
 
         var traits = new HashSet<ProtoId<CFTraitPrototype>> { "Mental" };
-        var degree = _conditions.RollDefense(creature, CFDefenseType.Will, lock_.Dc, out _, traits);
+        var degree = _conditions.RollDefense(creature, CFDefenseType.Will, lock_.Dc, out _, traits, lock_.Caster);
         var rolled = _effects.Roll(lock_.Dice, 6, 0);
         var amount = degree switch
         {

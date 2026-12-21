@@ -193,7 +193,7 @@ public sealed partial class CFCenserSystem : EntitySystem
                 CompOrNull<CFAbilityScoreComponent>(owner)).Dc;
             var exploited = CompOrNull<CFCombatOptionsComponent>(owner)?.Exploited == actor;
             var penalty = exploited ? ExtraPenalty(actor, CFBonusStat.Saves, CFBonusType.Status, CFBonusStat.Fortitude) : 0;
-            var degree = _conditions.RollDefense(actor, CFDefenseType.Fortitude, dc - penalty, out _, Poison);
+            var degree = _conditions.RollDefense(actor, CFDefenseType.Fortitude, dc - penalty, out _, Poison, owner);
             if (!degree.IsSuccess())
             {
                 _conditions.ApplyCondition(actor, CFConditionKind.Sickened,

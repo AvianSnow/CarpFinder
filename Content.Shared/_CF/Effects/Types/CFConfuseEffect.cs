@@ -111,7 +111,7 @@ public sealed partial class CFConfusionSpellSystem : EntitySystem
                 continue;
 
             spell.NextSave = now + Round;
-            var degree = _conditions.RollDefense(uid, CFDefenseType.Will, spell.Dc, out _, spell.Traits);
+            var degree = _conditions.RollDefense(uid, CFDefenseType.Will, spell.Dc, out _, spell.Traits, spell.Caster);
             if (degree is CFDegree.Success or CFDegree.CriticalSuccess)
                 _conditions.EndCondition(uid, CFConditionKind.Confused);
         }

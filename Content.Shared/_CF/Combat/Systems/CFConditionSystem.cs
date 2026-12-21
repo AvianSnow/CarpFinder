@@ -1353,7 +1353,9 @@ public sealed partial class CFConditionSystem : EntitySystem
         CFDefenseType defense,
         int dc,
         out int total,
-        HashSet<ProtoId<CFTraitPrototype>>? traits = null)
+        HashSet<ProtoId<CFTraitPrototype>>? traits = null,
+        EntityUid? source = null,
+        int cover = 0)
     {
         // A thrall fails every check.
         if (HasComp<CFThrallComponent>(uid))
@@ -1362,7 +1364,8 @@ public sealed partial class CFConditionSystem : EntitySystem
             return CFDegree.Failure;
         }
 
-        var mod = DefenseModifier(uid, defense, traits);
+        var ward = source is { } attacker && defense.IsSave() ? _bonuses.TakeSaveWard(uid, attacker) : 0;
+        var mod = DefenseModifier(uid, defense, traits, Math.Max(0, ward - cover));
         var d20 = _random.Next(1, 21);
         var fortune = _bonuses.TryConsumeSaveFortune(uid);
         if (fortune)
@@ -1374,14 +1377,14 @@ public sealed partial class CFConditionSystem : EntitySystem
     }
 
     /// <summary>A save or Perception as a roll would use it right now.</summary>
-    public int DefenseModifier(EntityUid uid, CFDefenseType defense, HashSet<ProtoId<CFTraitPrototype>>? traits = null)
+    public int DefenseModifier(EntityUid uid, CFDefenseType defense, HashSet<ProtoId<CFTraitPrototype>>? traits = null, int circumstanceFloor = 0)
     {
         return CFDefense.SaveModifier(
             _prototypes,
             CompOrNull<CFCombatantComponent>(uid),
             CompOrNull<CFAbilityScoreComponent>(uid),
             defense,
-            DefenseStatus(uid, defense, traits),
+            DefenseStatus(uid, defense, traits, circumstanceFloor),
             Frightened(uid));
     }
 
@@ -1792,7 +1795,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString(message), target);
     }
 
-    private int DefenseStatus(EntityUid uid, CFDefenseType defense, HashSet<ProtoId<CFTraitPrototype>>? traits = null)
+    private int DefenseStatus(EntityUid uid, CFDefenseType defense, HashSet<ProtoId<CFTraitPrototype>>? traits = null, int circumstanceFloor = 0)
     {
         var ward = defense != CFDefenseType.Perception && traits?.Contains("Magical") == true
             && _shields.TryGetRaisedAdeptShield(uid, out _)
@@ -1801,9 +1804,9 @@ public sealed partial class CFConditionSystem : EntitySystem
         var status = defense switch
         {
             CFDefenseType.Perception => _bonuses.Total(uid, CFBonusStat.Perception, traits: traits),
-            CFDefenseType.Reflex => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Reflex, traits, statusFloor: ward),
-            CFDefenseType.Will => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Will, traits, statusFloor: ward),
-            _ => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Fortitude, traits, statusFloor: ward),
+            CFDefenseType.Reflex => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Reflex, traits, statusFloor: ward, circumstanceFloor: circumstanceFloor),
+            CFDefenseType.Will => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Will, traits, statusFloor: ward, circumstanceFloor: circumstanceFloor),
+            _ => _bonuses.Total(uid, CFBonusStat.Saves, CFBonusStat.Fortitude, traits, statusFloor: ward, circumstanceFloor: circumstanceFloor),
         };
 
         // Fatigued lowers every save, and deafened and fascinated lower Perception. The worst of them counts, once.

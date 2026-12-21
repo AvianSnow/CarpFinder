@@ -6,6 +6,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Medicine;
+using Content.Shared.CF.Effects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -173,6 +174,45 @@ public sealed class CFSupportActionTest : GameTest
             Assert.That(Stamina(helper), Is.EqualTo(2f));
             Assert.That(Conditions.TakeAid(ally), Is.InRange(1, 2));
             Assert.That(Conditions.TakeAid(ally), Is.Zero, "It only helps once.");
+        });
+    }
+
+    [Test]
+    public async Task MonsterHuntersShareOneAttackAndOneDefensePerPartyMember()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var ranger = Hero(high: CFAbility.Wisdom);
+            var ally = Hero(1);
+            var distant = Hero(7);
+            var prey = Foe(2);
+            var other = Foe(3);
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            foreach (var id in new[] { "CFMonsterHunter", "CFMonsterWarden", "CFMasterMonsterHunter" })
+                features.Apply(ranger, Server.ProtoMan.Index<CFFeatPrototype>(id).Grants, id);
+
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            SEntMan.System<CFActivitySystem>().Mark(ranger, prey, prey: true);
+            Assert.That(Conditions.CanRecall(ranger, prey), Is.False);
+            Assert.That(bonuses.TakeKnowledgeBonus(ranger, other), Is.Zero);
+            Assert.That(bonuses.TakeKnowledgeBonus(ranger, prey, "Athletics"), Is.Zero);
+            Assert.That(bonuses.TakeKnowledgeBonus(ranger, prey), Is.EqualTo(1));
+            Assert.That(bonuses.TakeKnowledgeBonus(ally, prey), Is.EqualTo(1));
+            Assert.That(bonuses.TakeKnowledgeBonus(distant, prey), Is.Zero);
+            Assert.That(bonuses.TakeKnowledgeBonus(other, prey), Is.Zero);
+            Assert.That(bonuses.TakeArmorWard(ranger, other, 0), Is.Zero);
+            Assert.That(bonuses.TakeArmorWard(ranger, prey, 1, consume: false), Is.EqualTo(1));
+            Assert.That(bonuses.TakeArmorWard(ranger, prey, 0), Is.EqualTo(2));
+            Assert.That(bonuses.TakeSaveWard(ranger, prey), Is.Zero);
+            Conditions.RollDefense(ally, CFDefenseType.Reflex, 10, out _, source: other);
+            Assert.That(bonuses.TakeArmorWard(ally, prey, 0, consume: false), Is.EqualTo(2));
+            Conditions.RollDefense(ally, CFDefenseType.Reflex, 10, out _, source: prey);
+            Assert.That(bonuses.TakeArmorWard(ally, prey, 0), Is.Zero);
+
+            bonuses.ShareHunt(ranger, prey, true);
+            Assert.That(bonuses.TakeKnowledgeBonus(ally, prey), Is.Zero);
+            Assert.That(bonuses.TakeArmorWard(ally, prey, 0), Is.Zero);
         });
     }
 

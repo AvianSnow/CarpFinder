@@ -152,7 +152,7 @@ public sealed partial class CFStrikeSystem
         if (first && second && CompOrNull<CFCombatOptionsComponent>(user)?.TwinDistraction == true && _mobState.IsAlive(target))
         {
             var dc = CFCasting.ClassDc(_prototypes, CompOrNull<CFCombatantComponent>(user), CompOrNull<CFAbilityScoreComponent>(user)).Dc;
-            if (!_conditions.RollDefense(target, CFDefenseType.Will, dc, out _, MentalTraits).IsSuccess())
+            if (!_conditions.RollDefense(target, CFDefenseType.Will, dc, out _, MentalTraits, user).IsSuccess())
                 _conditions.ApplyCondition(target, CFConditionKind.Stupefied, 1, 6f, user, dc);
         }
     }

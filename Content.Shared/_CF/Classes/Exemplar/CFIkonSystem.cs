@@ -473,7 +473,7 @@ public sealed partial class CFIkonSystem : EntitySystem
         if (comp.RedGoldMortality && damage > 0 && TryComp(user, out CFCombatantComponent? combat))
         {
             var dc = CFCasting.ClassDc(_prototypes, combat, CompOrNull<CFAbilityScoreComponent>(user)).Dc;
-            switch (_conditions.RollDefense(target, CFDefenseType.Will, dc, out _))
+            switch (_conditions.RollDefense(target, CFDefenseType.Will, dc, out _, source: user))
             {
                 case CFDegree.Failure:
                     _conditions.ApplyCondition(target, CFConditionKind.HealingHalved, 2, 60f, user, dc);
