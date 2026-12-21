@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Phalanx Formation, 21 December 2026
+
+A Guardian with Phalanx Formation does not give enemies lesser cover against allied attacks. An enemy firing back still sees the Guardian as an obstacle. Another creature or table still gives cover. The server logged a main-loop delay warning during the round, without a disconnect. The full build and all 52 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Directional cover on the HUD, 21 December 2026
 
 The HUD shows Taking Cover while it lasts. Hovering over a combatant shows the extra AC each side gains against ranged attacks from that direction, after overlapping circumstance bonuses. A connected client checked the values on both sides of a table and after the cover action ended. The full build and all 52 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

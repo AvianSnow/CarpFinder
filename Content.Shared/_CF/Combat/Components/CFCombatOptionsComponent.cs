@@ -113,6 +113,10 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField]
     public bool MonsterWarden;
 
+    /// <summary>A Guardian clears a line of fire for their allies.</summary>
+    [DataField, AutoNetworkedField]
+    public bool PhalanxFormation;
+
     /// <summary>Devise a Stratagem comes with a free Recall Knowledge about the target (Known Weaknesses).</summary>
     [DataField]
     public bool KnownWeaknesses;
@@ -974,6 +978,7 @@ public enum CFCombatOption : byte
     MonsterHunter,
     MasterMonsterHunter,
     MonsterWarden,
+    PhalanxFormation,
     KnownWeaknesses,
     EmotionalPush,
     ThoughtformSummoning,

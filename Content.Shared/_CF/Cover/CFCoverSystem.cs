@@ -297,8 +297,16 @@ public sealed partial class CFCoverSystem : EntitySystem
         var ray = new CollisionRay(from.Position, line / length, BodyMask);
         foreach (var hit in _physics.IntersectRayWithPredicate(from.MapId, ray, length, uid => uid == target || uid == attacker, returnOnFirstHit: false))
         {
-            if (TryComp(hit.HitEntity, out MobStateComponent? state) && _mobState.IsAlive(hit.HitEntity, state))
-                return true;
+            var blocker = hit.HitEntity;
+            if (!TryComp(blocker, out MobStateComponent? state) || !_mobState.IsAlive(blocker, state))
+                continue;
+
+            if (attacker is { } shooter && CompOrNull<CFCombatOptionsComponent>(blocker)?.PhalanxFormation == true
+                && _factions.GetAlliance(shooter, blocker) == CFAlliance.Party
+                && _factions.GetAlliance(shooter, target) == CFAlliance.Opposition)
+                continue;
+
+            return true;
         }
 
         return false;

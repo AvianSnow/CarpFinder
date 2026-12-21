@@ -919,6 +919,9 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.MasterMonsterHunter:
                 options.MasterMonsterHunter = true;
                 break;
+            case CFCombatOption.PhalanxFormation:
+                options.PhalanxFormation = true;
+                break;
             case CFCombatOption.MonsterHunter:
                 options.MonsterHunter = true;
                 break;

@@ -4,6 +4,7 @@ using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Cover;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Character;
 using Content.Shared.CF.Effects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
@@ -108,6 +109,27 @@ public sealed class CFCoverTest : GameTest
             Spawn("CFTableWooden", 2);
             Assert.That(strikes.TryPreviewMelee(hero, trap, out var behindTable));
             Assert.That(behindTable.ArmorClass, Is.EqualTo(open.ArmorClass + 2));
+        });
+    }
+
+    [Test]
+    public async Task PhalanxClearsOnlyTheGuardiansShareOfCover()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var ally = Spawn("CFCoverTestHero", 0);
+            var foe = Spawn("CFCoverTestFoe", 5);
+            var guardian = Spawn("CFCoverTestHero", 2);
+            Assert.That(Cover.Cover(foe, ally), Is.EqualTo(CFCover.Lesser));
+            var feat = Server.ProtoMan.Index(new Robust.Shared.Prototypes.ProtoId<CFFeatPrototype>("CFPhalanxFormation"));
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(guardian, feat.Grants, "feat:CFPhalanxFormation");
+            Assert.That(Cover.Cover(foe, ally), Is.EqualTo(CFCover.None));
+            Assert.That(Cover.Cover(ally, foe), Is.EqualTo(CFCover.Lesser));
+            Spawn("CFCoverTestHero", 3);
+            Assert.That(Cover.Cover(foe, ally), Is.EqualTo(CFCover.Lesser));
+            Spawn("CFTableWooden", 4);
+            Assert.That(Cover.Cover(foe, ally), Is.EqualTo(CFCover.Standard));
         });
     }
 

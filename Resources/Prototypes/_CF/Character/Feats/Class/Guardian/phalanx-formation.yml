@@ -10,3 +10,6 @@
     - "Guardian"
   prerequisites:
     - "Guardian or Knight Vigilant Dedication"
+  grants:
+    - !type:CFGrantOption
+      option: PhalanxFormation
