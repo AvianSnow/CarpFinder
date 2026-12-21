@@ -1,5 +1,6 @@
 using Content.Shared.Buckle.Components;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Traits;
 using Content.Shared.Popups;
@@ -16,7 +17,15 @@ namespace Content.Shared.CF.Terrain;
 
 /// <summary>Open water under the creature's tile. A bridge on that tile covers it.</summary>
 [RegisterComponent, NetworkedComponent]
-public sealed partial class CFWaterTileComponent : Component;
+public sealed partial class CFWaterTileComponent : Component
+{
+    /// <summary>Zero gives calm water. Set a positive DC for hazardous water.</summary>
+    [DataField] public int SwimDc;
+
+    /// <summary>Direction in the tile's local frame. Rotating a tile or its grid rotates the current.</summary>
+    [DataField] public Direction Current = Direction.South;
+    [DataField] public int CurrentFeet;
+}
 
 [Serializable, NetSerializable]
 public enum CFWaterState : byte
@@ -39,27 +48,35 @@ public sealed partial class CFWaterSystem : EntitySystem
 
     public bool OpenWater(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
-        var water = false;
+        return TryOpenWater(gridUid, grid, tile, out _);
+    }
+
+    private bool TryOpenWater(EntityUid gridUid, MapGridComponent grid, Vector2i tile, out Entity<CFWaterTileComponent> water)
+    {
+        water = default;
         var entities = _map.GetAnchoredEntities(gridUid, grid, tile);
         while (entities.MoveNext(out var other))
         {
             if (_tags.HasTag(other.Value, Catwalk))
                 return false;
 
-            water |= HasComp<CFWaterTileComponent>(other.Value);
+            if (TryComp(other.Value, out CFWaterTileComponent? found))
+                water = (other.Value, found);
         }
 
-        return water;
+        return water.Owner.IsValid();
     }
 
-    public CFWaterState State(EntityUid uid, TransformComponent transform, CFTerrainWalkerComponent? walker)
+    public CFWaterState State(EntityUid uid, TransformComponent transform, CFTerrainWalkerComponent? walker,
+        out Entity<CFWaterTileComponent> water)
     {
+        water = default;
         if (transform.GridUid is not { } gridUid || !TryComp(gridUid, out MapGridComponent? grid)
             || CompOrNull<BuckleComponent>(uid)?.Buckled == true)
             return CFWaterState.Dry;
 
         var tile = _map.TileIndicesFor(gridUid, grid, transform.Coordinates);
-        if (!OpenWater(gridUid, grid, tile))
+        if (!TryOpenWater(gridUid, grid, tile, out water))
             return CFWaterState.Dry;
 
         if (walker?.WalkOnWater == true)
@@ -131,8 +148,13 @@ public sealed partial class CFWaterSystem : EntitySystem
         if (walker.Water == CFWaterState.Walking)
             return 0.5f;
 
-        // In calm water the Swim action gets an automatic critical success.
-        var feet = walker.SwimFeet > 0 ? walker.SwimFeet : 15 + Math.Max(0, landSpeed / 20 - 1) * 5;
+        // Calm water grants a critical success to those without a swim Speed.
+        if (walker.SwimResult is CFDegree.Failure or CFDegree.CriticalFailure)
+            return 0f;
+
+        var feet = walker.SwimFeet > 0 ? walker.SwimFeet : 10 + Math.Max(0, landSpeed / 20 - 1) * 5;
+        if (walker.SwimResult == CFDegree.CriticalSuccess || walker.SwimResult == null && walker.SwimFeet == 0)
+            feet += 5;
         return feet / (float) Math.Max(5, landSpeed);
     }
 }

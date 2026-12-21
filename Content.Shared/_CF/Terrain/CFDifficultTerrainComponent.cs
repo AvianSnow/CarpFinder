@@ -1,3 +1,4 @@
+using Content.Shared.CF.Checks;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.CF.Terrain;
@@ -83,6 +84,12 @@ public sealed partial class CFTerrainWalkerComponent : Component
 
     [DataField, AutoNetworkedField]
     public int SwimFeet;
+
+    [DataField] public int SwimBonus;
+    [DataField] public bool RiverSwimmer;
+    [DataField, AutoNetworkedField] public bool Murkeyed;
+    public TimeSpan NextSwimCheck;
+    public CFDegree? SwimResult;
 
     [DataField, AutoNetworkedField]
     public bool UnderwaterMarauder;

@@ -116,7 +116,8 @@ public sealed partial class CFTerrainSystem : EntitySystem
         TryComp(uid, out CFTerrainWalkerComponent? walker);
         var airborne = Airborne(uid, physics);
         var combat = CompOrNull<CFCombatantComponent>(uid);
-        var water = !airborne && combat != null ? _water.State(uid, xform, walker) : CFWaterState.Dry;
+        Entity<CFWaterTileComponent> tile = default;
+        var water = !airborne && combat != null ? _water.State(uid, xform, walker, out tile) : CFWaterState.Dry;
         var level = airborne || water != CFWaterState.Dry ? 0 : Level(uid, walker, xform);
         if (level == 0 && walker == null && water == CFWaterState.Dry)
             return;
@@ -142,12 +143,15 @@ public sealed partial class CFTerrainSystem : EntitySystem
                 multiplier = 1f;
         }
 
+        var changed = walker.Water != water;
+        if (changed)
+            _water.Enter(uid, walker, water);
+
+        _water.CheckCurrent(uid, walker, tile, physics);
         if (water != CFWaterState.Dry)
             multiplier = CFWaterSystem.MovementMultiplier(walker, combat!.SpeedFeet);
 
-        if (walker.Water != water)
-            _water.Enter(uid, walker, water);
-        else if (walker.InTerrain == inTerrain && MathHelper.CloseTo(walker.Multiplier, multiplier))
+        if (!changed && walker.InTerrain == inTerrain && MathHelper.CloseTo(walker.Multiplier, multiplier))
             return;
 
         walker.InTerrain = inTerrain;

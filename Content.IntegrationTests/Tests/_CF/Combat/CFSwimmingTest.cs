@@ -1,4 +1,7 @@
 using System;
+using System.Numerics;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Body.Components;
 using Content.Shared.Bed.Sleep;
@@ -103,6 +106,82 @@ public sealed class CFSwimmingTest : GameTest
             Assert.That(walker.SwimFeet, Is.EqualTo(feet));
             Assert.That(walker.WaterBreathing, Is.EqualTo(breathes));
             Assert.That(walker.Multiplier, Is.EqualTo(feet / 25f).Within(0.01f));
+        });
+    }
+
+    [Test]
+    public async Task RapidsPushOnFailureOnlyOncePerRoundAndBridgesStopTheCheck()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var tile = SEntMan.SpawnAttachedTo("CFWaterRapids", _map.Local(0, 0));
+            var flow = SEntMan.GetComponent<CFWaterTileComponent>(tile);
+            Assert.That(flow.SwimDc, Is.EqualTo(20));
+            Assert.That(flow.CurrentFeet, Is.EqualTo(10));
+            var hero = Swimmer();
+            var body = SEntMan.GetComponent<PhysicsComponent>(hero);
+            SEntMan.System<CFBonusSystem>().AddBonus(hero, CFBonusStat.SkillChecks, CFBonusType.Untyped, -100, 60f);
+            var walker = Check(hero);
+            Assert.That(walker.Water, Is.EqualTo(CFWaterState.Swimming));
+            Assert.That(walker.Multiplier, Is.Zero);
+            Assert.That(walker.SwimResult, Is.AnyOf(CFDegree.Failure, CFDegree.CriticalFailure));
+            Assert.That(body.LinearVelocity.Length(), Is.Positive);
+            var next = walker.NextSwimCheck;
+            SEntMan.System<SharedPhysicsSystem>().SetLinearVelocity(hero, Vector2.Zero, body: body);
+            Check(hero);
+            Assert.That(body.LinearVelocity.Length(), Is.Zero);
+            Assert.That(walker.NextSwimCheck, Is.EqualTo(next));
+            SEntMan.SpawnAttachedTo("CFBridgeWooden", _map.Local(0, 0));
+            Assert.That(Check(hero).Water, Is.EqualTo(CFWaterState.Dry));
+            Assert.That(walker.Multiplier, Is.EqualTo(1f));
+            Assert.That(walker.SwimResult, Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task SwiftSwimmersAndRainfallOrcsUseTheBestBonus()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.SpawnAttachedTo("CFWaterRiver", _map.Local(0, 0));
+            var hero = Swimmer();
+            var water = SEntMan.System<CFWaterSystem>();
+            SEntMan.System<CFBonusSystem>().AddBonus(hero, CFBonusStat.SkillChecks, CFBonusType.Untyped, 100, 60f);
+            Heritage(hero, "RainfallOrc");
+            var walker = Check(hero);
+            Assert.That(water.SwimBonus(hero, walker), Is.EqualTo(2));
+            Assert.That(walker.SwimResult, Is.AnyOf(CFDegree.Success, CFDegree.CriticalSuccess));
+            Assert.That(walker.Multiplier, Is.Positive);
+            walker.SwimFeet = 30;
+            Assert.That(water.SwimBonus(hero, walker), Is.EqualTo(4));
+            SEntMan.System<CFBonusSystem>().AddBonus(hero, CFBonusStat.SkillChecks, CFBonusType.Circumstance, 1, 60f);
+            Assert.That(water.SwimBonus(hero, walker), Is.EqualTo(3));
+            Assert.That(CFWaterSystem.SwimDegree(walker, CFDegree.Success), Is.EqualTo(CFDegree.Success));
+            Heritage(hero, "RiverAzarketi");
+            Assert.That(CFWaterSystem.SwimDegree(walker, CFDegree.Success), Is.EqualTo(CFDegree.CriticalSuccess));
+            Assert.That(CFWaterSystem.SwimDegree(walker, CFDegree.Failure), Is.EqualTo(CFDegree.Failure));
+            walker.SwimResult = CFDegree.CriticalSuccess;
+            Assert.That(CFWaterSystem.MovementMultiplier(walker, 20), Is.EqualTo(35f / 20f));
+        });
+    }
+
+    [Test]
+    public async Task MurkeyedTargetsConcealedAndHiddenCreaturesMoreEasily()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Swimmer();
+            var other = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(1, 0));
+            var conditions = SEntMan.System<CFConditionSystem>();
+            conditions.ApplyConcealed(other, 5, false, 60f);
+            Assert.That(conditions.TargetingDc(hero, other), Is.EqualTo(5));
+            Heritage(hero, "MurkeyedAzarketi");
+            Assert.That(conditions.TargetingDc(hero, other), Is.EqualTo(3));
+            conditions.ApplyConcealed(other, 11, true, 60f);
+            Assert.That(conditions.TargetingDc(hero, other), Is.EqualTo(9));
         });
     }
 

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## River currents and rough swimming, 21 December 2026
+
+Map authors can place CFWaterRiver, CFWaterRapids and CFWaterRough. Rotate flowing tiles to direct the current. A failed Athletics check lets the current push the swimmer or puts them at risk of sinking in rough water. Bridges stop these checks and ordinary lakes stay calm. Rainfall Orc, River Azarketi and Murkeyed Azarketi now grant their swimming or targeting benefits. The full Tools build, 121 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Breath, drowning and rescue, 21 December 2026
 
 Submerged combatants spend extra breath on attacks and critical injuries. Speaking or casting aloud exhausts their air. A failed damaging save costs extra air on a critical failure even if it has several damage effects. Drowning uses escalating Fortitude saves and its own forced sleep status. Rescue removes that status and leaves other sleep alone. This works without stock lungs and avoids charging stock asphyxiation for the same water. The full Tools build, 149 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

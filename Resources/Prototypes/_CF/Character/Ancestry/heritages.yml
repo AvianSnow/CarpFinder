@@ -436,6 +436,8 @@
       trait: Disease
     - !type:CFGrantClimb
       bonus: 2
+    - !type:CFGrantSwim
+      bonus: 2
 
 - type: cfHeritage
   id: WinterOrc
@@ -1071,12 +1073,18 @@
   name: cf-heritage-murkeyed-azarketi
   description: cf-heritage-murkeyed-azarketi-desc
   ancestries: [Azarketi]
+  grants:
+    - !type:CFGrantSwim
+      murkeyed: true
 
 - type: cfHeritage
   id: RiverAzarketi
   name: cf-heritage-river-azarketi
   description: cf-heritage-river-azarketi-desc
   ancestries: [Azarketi]
+  grants:
+    - !type:CFGrantSwim
+      riverSwimmer: true
 
 - type: cfHeritage
   id: SpinedAzarketi

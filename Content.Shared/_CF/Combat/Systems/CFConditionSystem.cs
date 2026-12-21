@@ -570,8 +570,22 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <param name="ignoreConcealed">The concealed condition does not count (Hunter's Aim). Being hidden still does.</param>
     public bool PassFlatCheck(EntityUid attacker, EntityUid target, bool ignoreConcealed = false)
     {
-        if (attacker == target)
+        var dc = TargetingDc(attacker, target, ignoreConcealed);
+        if (dc <= 0)
             return true;
+
+        var roll = _random.Next(1, 21);
+        if (roll >= dc)
+            return true;
+
+        _popup.PopupEntity(Loc.GetString("cf-cond-flat-miss"), attacker, attacker);
+        return false;
+    }
+
+    public int TargetingDc(EntityUid attacker, EntityUid target, bool ignoreConcealed = false)
+    {
+        if (attacker == target)
+            return 0;
 
         var dc = 0;
         if (TryComp(attacker, out CFConditionComponent? blind) && blind.Blinded)
@@ -603,23 +617,16 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (unseen)
             dc = Math.Max(dc, sense is { HiddenFlatDc: > 0 } ? sense.HiddenFlatDc : HiddenFlatCheck);
 
-        // Supernatural Senses: a raging Barbarian smells out what it cannot see.
-        if (CompOrNull<CFCombatOptionsComponent>(attacker) is { Raging: true, RageKeenSenses: true }
+        // Murkeyed Azarketis and a raging Barbarian with Supernatural Senses have easier targeting checks.
+        if ((CompOrNull<CFTerrainWalkerComponent>(attacker)?.Murkeyed == true
+             || CompOrNull<CFCombatOptionsComponent>(attacker) is { Raging: true, RageKeenSenses: true })
             && (blind == null || !blind.Blinded)
             && Value(attacker, CFConditionKind.Dazzled) <= 0)
         {
-            dc = Math.Min(dc, unseen ? 9 : 3);
+            dc = Math.Min(dc, unseen || dc >= HiddenFlatCheck ? 9 : 3);
         }
 
-        if (dc <= 0)
-            return true;
-
-        var roll = _random.Next(1, 21);
-        if (roll >= dc)
-            return true;
-
-        _popup.PopupEntity(Loc.GetString("cf-cond-flat-miss"), attacker, attacker);
-        return false;
+        return dc;
     }
 
     public int ConcealmentDc(EntityUid target, CFConditionComponent condition)

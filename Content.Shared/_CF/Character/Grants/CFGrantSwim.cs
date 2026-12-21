@@ -9,6 +9,10 @@ public sealed partial class CFGrantSwim : CFGrant
     [DataField]
     public int Feet;
 
+    [DataField] public int Bonus;
+    [DataField] public bool RiverSwimmer;
+    [DataField] public bool Murkeyed;
+
     [DataField]
     public ProtoId<CFHeritagePrototype>? Heritage;
 
@@ -39,6 +43,9 @@ public sealed partial class CFGrantSwim : CFGrant
             speed = HeritageFeet;
 
         walker.SwimFeet = Math.Max(walker.SwimFeet, speed);
+        walker.SwimBonus = Math.Max(walker.SwimBonus, Bonus);
+        walker.RiverSwimmer |= RiverSwimmer;
+        walker.Murkeyed |= Murkeyed;
         walker.UnderwaterMarauder |= UnderwaterMarauder;
         walker.MarinersFire |= MarinersFire;
         walker.WaterBreathing |= WaterBreathing;
