@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Object and hazard immunities, 21 December 2026
+
+Traps, scenery and petrified targets ignore biological and mental damage, healing, nonlethal attacks and creature-only conditions. Ordinary weapon damage still has to get through hardness. The Tools build and 57 tests passed. A local player stayed in Sky Castle for 184 seconds with no errors in either log.
+
 ## Construct companion defenses, 21 December 2026
 
 The Inventor's construct resists nonlethal attacks and healing, including direct HP restoration. Haphazard Repair and lethal attacks still work. Immunities on the body also cover poison, disease, sleep and related conditions. The Tools build and 96 tests passed. A local player stayed in Sky Castle for 184 seconds with no errors in either log.

@@ -511,8 +511,13 @@ public sealed partial class CFBonusSystem : EntitySystem
         if (damage <= 0)
             return damage;
 
-        if (EntityManager.System<CFConditionSystem>().Petrified(target))
-            return damageType.ToLowerInvariant() is "bleed" or "poison" or "mental" or "spirit" or "vitality" or "void" ? 0 : damage;
+        if (EntityManager.System<CFCombatBridgeSystem>().IsObjectTarget(target))
+        {
+            if (damageType.ToLowerInvariant() is "bleed" or "poison" or "mental" or "spirit" or "vitality" or "void")
+                return 0;
+            if (EntityManager.System<CFConditionSystem>().Petrified(target))
+                return damage;
+        }
 
         var resist = Math.Max(GuardianArmorResistance(target, damageType), _inventor.Resistance(target, damageType));
         resist = Math.Max(resist, _water.Resistance(target, damageType));

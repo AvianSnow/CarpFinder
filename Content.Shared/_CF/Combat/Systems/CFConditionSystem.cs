@@ -831,13 +831,19 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <summary>Whether a stat block's immunities rule this condition out.</summary>
     public bool IsImmune(EntityUid target, CFConditionKind kind)
     {
+        if (kind is CFConditionKind.Asleep or CFConditionKind.Doomed or CFConditionKind.Drained
+            or CFConditionKind.Fatigued or CFConditionKind.Paralyzed or CFConditionKind.Sickened
+            && EntityManager.System<CFCombatBridgeSystem>().IsObjectTarget(target))
+            return true;
+
         return TryComp(target, out CFConditionImmunityComponent? immunity) && immunity.Conditions.Contains(kind);
     }
 
     /// <summary>Whether the creature is immune to effects with any of these traits (mental, poison, disease, death...).</summary>
     public bool IsImmuneToTraits(EntityUid target, IEnumerable<ProtoId<CFTraitPrototype>>? traits)
     {
-        if (traits != null && Petrified(target) && traits.Any(t => t.Id is "Mental" or "Disease" or "Poison" or "Death" or "Visual"))
+        if (traits != null && EntityManager.System<CFCombatBridgeSystem>().IsObjectTarget(target)
+            && traits.Any(t => t.Id is "Mental" or "Disease" or "Poison" or "Death" or "Visual" or "Healing" or "Sleep"))
             return true;
 
         if (traits != null && Deafened(target) && traits.Contains("Auditory"))
@@ -863,13 +869,15 @@ public sealed partial class CFConditionSystem : EntitySystem
 
     public bool ImmuneToNonlethal(EntityUid target)
     {
-        return CompOrNull<CFConditionImmunityComponent>(target)?.Nonlethal == true;
+        return EntityManager.System<CFCombatBridgeSystem>().IsObjectTarget(target)
+            || CompOrNull<CFConditionImmunityComponent>(target)?.Nonlethal == true;
     }
 
     /// <summary>Covers direct healing too, such as a potion or stock healing converted to CF hit points.</summary>
     public bool ImmuneToHealing(EntityUid target)
     {
-        return CompOrNull<CFConditionImmunityComponent>(target)?.Traits.Contains("Healing") == true
+        return EntityManager.System<CFCombatBridgeSystem>().IsObjectTarget(target)
+            || CompOrNull<CFConditionImmunityComponent>(target)?.Traits.Contains("Healing") == true
             || CompOrNull<CFTraitComponent>(target)?.HasTrait("Construct") == true;
     }
 
