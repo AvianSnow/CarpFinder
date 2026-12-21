@@ -80,6 +80,8 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         {
             if (skills.Hustling)
                 UpdateHustle(uid, skills, frameTime);
+            if (skills.SnatchTarget is { } item)
+                UpdateSnatch(uid, skills, item);
             if (skills.Wedged)
                 UpdateWedge(uid, skills, now);
 

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Magpie Snatch, 21 December 2026
+
+The Tengu wheel action spends two actions and selects an unattended object. Move past it within two Strides and six seconds to pick it up with a free hand. The game tracks distance walked including detours. The attempt ends if the item is claimed, you can no longer Stride on foot or you change grids. The full build and all 92 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Sabotage and repairing ranged weapons, 21 December 2026
 
 Rogues can spend one action to sabotage a held bow, crossbow or firearm. A Thievery check against Reflex takes account of Incapacitation. Hardness reduces damage and the item cannot drop below its Broken Threshold. A critical failure protects that item from the same rogue for the rest of the day. A broken mechanism prevents firing or reloading until repaired. Shield and weapon repairs use the same Crafting roll. The full build and all 69 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

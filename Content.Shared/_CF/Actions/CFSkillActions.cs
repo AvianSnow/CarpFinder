@@ -23,6 +23,11 @@ public sealed partial class CFSkillActionsComponent : Component
     /// <summary>Protects only against effects that require looking at their source.</summary>
     [DataField] public TimeSpan AvertedUntil;
 
+    /// <summary>Magpie Snatch tracks distance walked, not just the distance from the starting tile.</summary>
+    [DataField] public EntityUid? SnatchTarget;
+    [DataField] public TimeSpan SnatchUntil;
+    [DataField] public float SnatchFeet;
+
     /// <summary>A failed Squeeze leaves the character on the near side until they wriggle free.</summary>
     [DataField, AutoNetworkedField]
     public bool Wedged;

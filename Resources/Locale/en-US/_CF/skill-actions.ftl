@@ -1,4 +1,6 @@
 cf-skill-untrained = You are not trained in { $skill }.
+cf-magpie-run = Move within reach of { THE($item) } to snatch it.
+cf-magpie-ended = You missed your chance to snatch the item.
 
 cf-skill-avert-gaze = Avert Gaze (1 action)
 cf-skill-gaze-averted = You look away for 6 seconds. You gain +2 against effects that require watching their source.

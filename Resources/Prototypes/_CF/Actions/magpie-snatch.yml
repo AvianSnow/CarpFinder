@@ -1,0 +1,15 @@
+- type: entity
+  parent: CFActivityTarget
+  id: CFActMagpieSnatch
+  name: Magpie Snatch
+  description: Choose an unattended object and move within reach to pick it up on the run. You have two Strides and six seconds.
+  components:
+  - type: TargetAction
+    range: 24
+  - type: EntityTargetAction
+    whitelist:
+      components:
+      - Item
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFMagpieSnatch

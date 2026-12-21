@@ -25,12 +25,16 @@ public sealed partial class CFSkillActionSystem
 
     private bool CanHustle(EntityUid user)
     {
+        return CanStride(user) && !EntityManager.System<CFFightSystem>().IsFighting(user);
+    }
+
+    private bool CanStride(EntityUid user)
+    {
         if (CompOrNull<CFSkillActionsComponent>(user) is { CoveringTracks: true } or { Wedged: true }
             || !HasComp<CFCombatantComponent>(user) || !_mobState.IsAlive(user)
             || _conditions.Incapacitated(user) || _conditions.IsProne(user)
             || _conditions.Has(user, CFConditionKind.Restrained)
             || CompOrNull<CFConditionComponent>(user) is { Grabbed: true } or { Immobilized: true }
-            || EntityManager.System<CFFightSystem>().IsFighting(user)
             || CompOrNull<BuckleComponent>(user)?.Buckled == true
             || CompOrNull<CFTerrainWalkerComponent>(user)?.Water is CFWaterState.Swimming or CFWaterState.Submerged
             || HasComp<CFLeapingComponent>(user) || HasComp<CFGlidingComponent>(user)

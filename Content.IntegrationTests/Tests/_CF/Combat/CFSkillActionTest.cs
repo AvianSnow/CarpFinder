@@ -5,6 +5,7 @@ using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.Effects;
 using Robust.Shared.Map;
+using Content.Shared.Actions;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Wieldable;
@@ -310,6 +311,84 @@ public sealed class CFSkillActionTest : GameTest
             Assert.That(Skills.Sabotage(user, foe, bow), Is.Null);
             Assert.That(SEntMan.GetComponent<CFRangedWeaponComponent>(bow).MechanismDamage, Is.Zero);
             Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(2f));
+        });
+    }
+
+    private static readonly ProtoId<CFFeatPrototype> Magpie = "CFMagpieSnatch";
+
+    [TestCase("hands")]
+    [TestCase("range")]
+    [TestCase("held")]
+    public async Task MagpieSnatchRefusesInvalidTargetsBeforeCharging(string reason)
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 7, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(0);
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index(Magpie));
+            SEntMan.GetComponent<CFCombatantComponent>(user).SpeedFeet = 5;
+            var target = SEntMan.SpawnAttachedTo("CFCopperCoin1", _map.Local(reason == "range" ? 6 : 1, 0));
+            var hands = SEntMan.System<SharedHandsSystem>();
+            if (reason == "held")
+                Assert.That(hands.TryPickupAnyHand(Hero(1), target));
+            if (reason == "hands")
+            {
+                for (var i = 0; i < 2; i++)
+                    Assert.That(hands.TryPickupAnyHand(user, SEntMan.SpawnAttachedTo("CFRation", _map.Local(0, 0))));
+            }
+
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(user).Single(a => SEntMan.HasComponent<CFMagpieSnatchComponent>(a.Owner));
+            actions.PerformAction(user, action, new CFActivityTargetEvent { Target = target });
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(3f));
+            Assert.That(SEntMan.EnsureComponent<CFSkillActionsComponent>(user).SnatchTarget, Is.Null);
+        });
+    }
+
+    [TestCase("snatch")]
+    [TestCase("claimed")]
+    [TestCase("detour")]
+    [TestCase("wait")]
+    public async Task MagpieSnatchOnlyCollectsTheSelectedLooseItemWithinTwoStrides(string mode)
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 7, 2), avoidStructures: true);
+        EntityUid user = default, coin = default, nearby = default, other = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Hero(0);
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index(Magpie));
+            SEntMan.GetComponent<CFCombatantComponent>(user).SpeedFeet = 10;
+            coin = SEntMan.SpawnAttachedTo("CFCopperCoin1", _map.Local(5, 0));
+            nearby = SEntMan.SpawnAttachedTo("CFCopperCoin1", _map.Local(0, 0));
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(user).Single(a => SEntMan.HasComponent<CFMagpieSnatchComponent>(a.Owner));
+            actions.PerformAction(user, action, new CFActivityTargetEvent { Target = coin });
+            Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(user).SnatchTarget, Is.EqualTo(coin));
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(1f));
+            if (mode == "claimed")
+            {
+                other = Hero(5);
+                Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(other, coin));
+            }
+        });
+
+        await RunSeconds(mode == "wait" ? 7 : 1);
+        await Server.WaitAssertion(() =>
+        {
+            var move = SEntMan.System<SharedTransformSystem>();
+            if (mode == "detour")
+                move.SetCoordinates(user, _map.Local(-1, 0));
+            move.SetCoordinates(user, _map.Local(4, 0));
+        });
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            var hands = SEntMan.System<SharedHandsSystem>();
+            Assert.That(hands.IsHolding(user, coin), Is.EqualTo(mode == "snatch"));
+            Assert.That(hands.IsHolding(user, nearby), Is.False);
+            if (mode == "claimed")
+                Assert.That(hands.IsHolding(other, coin));
+            Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(user).SnatchTarget, Is.Null);
         });
     }
 
