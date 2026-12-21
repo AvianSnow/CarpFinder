@@ -30,6 +30,7 @@ public sealed class CFConversation
     public CFNpcAttitude Attitude;
     public TimeSpan Until;
     public bool Requested;
+    public bool CanRetry;
 }
 
 /// <summary>Right-click a shopkeeper or a tribe member to talk. No player character is an NPC target.</summary>
@@ -69,13 +70,22 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
             return;
 
         var conversation = Conversation(contact, user);
-        if (conversation == null)
+        if (conversation == null || conversation.CanRetry)
         {
+            var immediate = conversation == null && CompOrNull<CFCombatOptionsComponent>(user)?.GladHand == true;
             args.Verbs.Add(new InteractionVerb
             {
-                Text = Loc.GetString("cf-attitude-impress"),
+                Text = Loc.GetString(immediate ? "cf-attitude-quick" : "cf-attitude-impress"),
                 Act = () => StartImpression(user, target),
             });
+            if (conversation == null && Listeners(user, target).Count is var count && count > 1)
+            {
+                args.Verbs.Add(new InteractionVerb
+                {
+                    Text = Loc.GetString("cf-attitude-group", ("count", count)),
+                    Act = () => StartGroup(user, target),
+                });
+            }
         }
         else if (!conversation.Requested && conversation.Attitude >= CFNpcAttitude.Friendly
                  && TryComp(contact, out CFGOAPTribeComponent? tribe)
@@ -225,8 +235,14 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
 
     public bool StartImpression(EntityUid user, EntityUid target)
     {
-        if (!CanTalk(user, target, out var contact) || Conversation(contact, user) != null)
+        if (!CanTalk(user, target, out var contact))
             return false;
+
+        var prior = Conversation(contact, user);
+        if (prior is { CanRetry: false })
+            return false;
+        if (prior == null && CompOrNull<CFCombatOptionsComponent>(user)?.GladHand == true)
+            return Impress(user, target, immediate: true);
 
         EnsureComp<CFSkillActionsComponent>(user);
         return BeginTalk(new DoAfterArgs(EntityManager, user, TalkSeconds,
@@ -248,13 +264,24 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
         Impress(ent, target);
     }
 
-    public bool Impress(EntityUid user, EntityUid target)
+    public bool Impress(EntityUid user, EntityUid target, bool immediate = false)
     {
-        if (!CanTalk(user, target, out var contact) || Conversation(contact, user) != null)
+        if (!CanTalk(user, target, out var contact))
+            return false;
+
+        var prior = Conversation(contact, user);
+        if (prior != null && (immediate || !prior.CanRetry))
             return false;
 
         var degree = _conditions.RollSkill(user, target, "Diplomacy", CFAbility.Charisma, CFDefenseType.Will);
-        var result = CFNpcAttitudes.Impress(Attitude(user, target), degree);
+        RecordImpression(user, target, contact, degree, immediate);
+        return true;
+    }
+
+    private void RecordImpression(EntityUid user, EntityUid target, EntityUid contact, CFDegree degree, bool immediate)
+    {
+        // A full conversation after a failed introduction replaces the first result.
+        var result = CFNpcAttitudes.Impress(CFNpcAttitude.Indifferent, degree);
         var component = EnsureComp<CFConversationComponent>(contact);
         foreach (var (speaker, previous) in component.Speakers)
         {
@@ -265,10 +292,10 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
         component.Speakers[user] = new CFConversation
         {
             Attitude = result,
+            CanRetry = immediate && !degree.IsSuccess(),
             Until = _timing.CurTime + ConversationTime,
         };
         var mood = Loc.GetString($"cf-attitude-{result.ToString().ToLowerInvariant()}");
         _popup.PopupEntity(Loc.GetString("cf-attitude-result", ("name", Name(target)), ("mood", mood)), target, user);
-        return true;
     }
 }

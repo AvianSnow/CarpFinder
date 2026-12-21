@@ -1080,6 +1080,32 @@ public sealed partial class CFConditionSystem : EntitySystem
     }
 
     /// <summary>A d20 against a DC with a skill modifier already worked out, with the creature's reactions to a bad roll.</summary>
+    /// <summary>A group conversation rolls once. Aid and fortune apply only once, against the chosen listener.</summary>
+    public List<CFDegree> RollGroupWill(EntityUid user, string skill, IReadOnlyList<EntityUid> listeners, int adjustment)
+    {
+        var results = new List<CFDegree>();
+        if (listeners.Count == 0 || !TryComp(user, out CFCombatantComponent? combat)
+            || !TryComp(user, out CFAbilityScoreComponent? abilities))
+            return results;
+
+        var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, CFAbility.Charisma,
+            adjustment + SkillBonus(user, skill), Frightened(user)) + TakeAid(user);
+        var d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: false, out var altered);
+        var total = d20 + mod;
+        foreach (var target in listeners)
+        {
+            var dc = 10 + CFDefense.SaveModifier(_prototypes, CompOrNull<CFCombatantComponent>(target),
+                CompOrNull<CFAbilityScoreComponent>(target), CFDefenseType.Will,
+                DefenseStatus(target, CFDefenseType.Will), Frightened(target));
+            var degree = CFDegrees.DegreeOfSuccess(d20, total - d20, dc);
+            if (results.Count == 0)
+                degree = _reactions.AnswerGroupSkillCheck(user, skill, ref d20, mod, dc, ref total, degree, altered);
+            results.Add(degree);
+        }
+
+        return results;
+    }
+
     private CFDegree RollSkillCheck(EntityUid user, string skill, int modifier, int dc)
     {
         var d20 = _random.Next(1, 21);

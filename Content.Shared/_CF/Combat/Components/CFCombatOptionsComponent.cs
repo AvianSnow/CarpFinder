@@ -118,6 +118,12 @@ public sealed partial class CFCombatOptionsComponent : Component
     public bool PhalanxFormation;
 
     [DataField, AutoNetworkedField]
+    public bool GroupImpression;
+
+    [DataField, AutoNetworkedField]
+    public bool GladHand;
+
+    [DataField, AutoNetworkedField]
     public bool ForestCover;
 
     /// <summary>Devise a Stratagem comes with a free Recall Knowledge about the target (Known Weaknesses).</summary>
@@ -982,6 +988,8 @@ public enum CFCombatOption : byte
     MasterMonsterHunter,
     MonsterWarden,
     PhalanxFormation,
+    GroupImpression,
+    GladHand,
     ForestCover,
     KnownWeaknesses,
     EmotionalPush,

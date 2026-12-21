@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
+using Content.Shared.Verbs;
+using Robust.Shared.Localization;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Actions;
 using Content.Server.CF.GOAP;
@@ -93,6 +96,69 @@ public sealed class CFShopkeeperTest : GameTest
     }
 
     [Test]
+    public async Task GladHandAllowsOneFullConversationAfterAnImmediateFailure()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default;
+        EntityUid target = default;
+        await Server.WaitAssertion(() =>
+        {
+            target = Keeper();
+            user = Speaker();
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFGladHand"));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            var scores = SEntMan.GetComponent<CFAbilityScoreComponent>(user);
+            scores.AbilityModifiers[CFAbility.Charisma] = -100;
+            var quick = SEntMan.System<SharedVerbSystem>().GetLocalVerbs(target, user, typeof(InteractionVerb))
+                .Single(v => v.Text == Loc.GetString("cf-attitude-quick"));
+            quick.Act();
+            var first = SEntMan.GetComponent<CFConversationComponent>(target).Speakers[user];
+            Assert.That(first.CanRetry);
+            scores.AbilityModifiers[CFAbility.Charisma] = 100;
+            Assert.That(system.StartImpression(user, target));
+            Assert.That(system.Attitude(user, target), Is.LessThan(CFNpcAttitude.Friendly));
+        });
+        await RunSeconds(CFNpcAttitudeSystem.TalkSeconds + 1f);
+        await Server.WaitAssertion(() =>
+        {
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.Attitude(user, target), Is.GreaterThanOrEqualTo(CFNpcAttitude.Friendly));
+            Assert.That(system.StartImpression(user, target), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task GroupImpressionUsesOneResultAndOnlyTheOriginalListeners()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid first = default, second = default, user = default;
+        await Server.WaitAssertion(() =>
+        {
+            first = Keeper();
+            second = SEntMan.SpawnAttachedTo("CFMobUristShopkeeper", _map.Local(2, 0));
+            SEntMan.System<CFGOAPDriverSystem>().Pause(first);
+            SEntMan.System<CFGOAPDriverSystem>().Pause(second);
+            user = Speaker();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.GroupSize(user), Is.EqualTo((5, -2)));
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFGroupImpression"));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            Assert.That(system.GroupSize(user), Is.EqualTo((10, 0)));
+            Assert.That(system.Listeners(user, first), Is.EqualTo(new[] { first, second }));
+            Assert.That(system.StartGroup(user, first));
+        });
+        await RunSeconds(CFNpcAttitudeSystem.TalkSeconds + 1f);
+        await Server.WaitAssertion(() =>
+        {
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.Attitude(user, first), Is.GreaterThanOrEqualTo(CFNpcAttitude.Friendly));
+            Assert.That(system.Attitude(user, first), Is.EqualTo(system.Attitude(user, second)));
+            Assert.That(system.StartGroup(user, first), Is.False);
+        });
+    }
+
+    [Test]
     public async Task ImpressionTakesTimeAndBelongsToOneSpeaker()
     {
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
@@ -157,9 +223,16 @@ public sealed class CFShopkeeperTest : GameTest
             var prices = SEntMan.System<CFShopkeeperSystem>();
             var shop = SEntMan.System<CFShopkeeperServerSystem>();
             var lines = new List<CFShopPurchaseLine> { new() { Prototype = "CFShopkeeperTestGoods", Quantity = 1 } };
+            var verbs = SEntMan.System<SharedVerbSystem>();
+            Verb Offer() => verbs.GetLocalVerbs(keeper, buyer, typeof(InteractionVerb))
+                .SingleOrDefault(v => v.Text == Loc.GetString("cf-attitude-bargain"));
+            Assert.That(Offer(), Is.Null);
             Assert.That(talk.RequestDiscount(buyer, keeper), Is.False);
             Assert.That(talk.Impress(buyer, keeper));
-            Assert.That(talk.RequestDiscount(buyer, keeper));
+            var offer = Offer();
+            Assert.That(offer, Is.Not.Null);
+            offer.Act();
+            Assert.That(Offer(), Is.Null);
             Assert.That(talk.RequestDiscount(buyer, keeper), Is.False);
             var quote = prices.MarkupFor(keeper, buyer);
             Assert.That(quote, Is.EqualTo(180).Or.EqualTo(160));

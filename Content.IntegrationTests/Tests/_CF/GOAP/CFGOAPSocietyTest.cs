@@ -1,4 +1,7 @@
 using System;
+using System.Linq;
+using Content.Shared.Verbs;
+using Robust.Shared.Localization;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.IntegrationTests.Tests.CF.GOAP.DecisionLog;
@@ -1114,7 +1117,12 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
             Assert.That(system.Attitude(hero, kobold), Is.GreaterThanOrEqualTo(CFNpcAttitude.Friendly));
             var brain = SEntMan.GetComponent<CFGOAPComponent>(kobold);
             brain.Target = hero;
-            Assert.That(system.RequestPassage(hero, kobold));
+            var verbs = SEntMan.System<SharedVerbSystem>();
+            var passage = verbs.GetLocalVerbs(kobold, hero, typeof(InteractionVerb))
+                .Single(v => v.Text == Loc.GetString("cf-attitude-passage"));
+            passage.Act();
+            Assert.That(verbs.GetLocalVerbs(kobold, hero, typeof(InteractionVerb))
+                .All(v => v.Text != Loc.GetString("cf-attitude-passage")));
             Assert.That(Tribes.AtPeaceWith(kobold, hero));
             Assert.That(Tribes.AtPeaceWith(kobold, other), Is.False);
             Assert.That(tribe.Comp.Strangers[hero].PeaceUntil, Is.GreaterThanOrEqualTo(Timing.CurTime + tribe.Comp.PeaceTime));

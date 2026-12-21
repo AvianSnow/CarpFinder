@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Glad-Hand and Group Impression, 21 December 2026
+
+A regular group introduction rolls once against up to five listeners, with a penalty of 2. Group Impression lifts the penalty and raises the limit with Diplomacy training. Glad-Hand offers an immediate greeting with one timed retry if it goes badly. Tests cover the right-click offers on kobolds and NPC shopkeepers. The full build and all 89 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Spell catalog by rank, 21 December 2026
 
 The 81 spell picker entries now live in individual files under `Character/Spell/0` through `Character/Spell/5`, matching the folders of the actions. All parsed entries agree with the original catalog. The guidebook now includes ranks 4 and 5 while keeping rituals separate. A stale test for companion growth was corrected. All 159 integration checks passed on rerun, and the full build and a 184-second Sky Castle session passed without client or server errors.

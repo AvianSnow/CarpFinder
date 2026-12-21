@@ -1,4 +1,6 @@
 cf-attitude-impress = Make an Impression
+cf-attitude-group = Make an Impression on nearby listeners ({ $count })
+cf-attitude-quick = Make an Impression immediately
 cf-attitude-passage = Request safe passage
 cf-attitude-bargain = Request a discount
 cf-attitude-discount = The shopkeeper offers you { $discount }% off for { $minutes } minutes, down to the normal merchant price.

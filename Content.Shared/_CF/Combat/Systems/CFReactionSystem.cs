@@ -1197,6 +1197,20 @@ public sealed partial class CFReactionSystem : EntitySystem
         CFDegree degree,
         bool fortune = false)
     {
+        return AnswerGroupSkillCheck(uid, skill, ref d20, modifier, dc, ref total, degree, fortune);
+    }
+
+    /// <summary>Expose the final die as well as the total when one check is compared against several DCs.</summary>
+    public CFDegree AnswerGroupSkillCheck(
+        EntityUid uid,
+        string skill,
+        ref int d20,
+        int modifier,
+        int dc,
+        ref int total,
+        CFDegree degree,
+        bool fortune = false)
+    {
         if (!fortune && EntityManager.System<CFHeroPointSystem>().TryReroll(uid, ref d20, modifier, dc))
         {
             fortune = true;
@@ -1246,6 +1260,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                 if (fixedDegree <= degree || !TrySpend(uid, known))
                     continue;
 
+                d20 = 10;
                 total = fixedTotal;
                 return fixedDegree;
             }
@@ -1258,6 +1273,7 @@ public sealed partial class CFReactionSystem : EntitySystem
             if (reaction.KeepsBetter && rerolled <= degree)
                 return degree;
 
+            d20 = second;
             total = second + modifier;
             return rerolled;
         }

@@ -583,7 +583,9 @@
   - "Expert in Diplomacy"
   requiresSkill: Diplomacy
   requiresRank: Expert
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: GladHand
 
 - type: cfFeat
   id: CFGleanContents
@@ -619,7 +621,9 @@
   - "Trained in Diplomacy"
   requiresSkill: Diplomacy
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: GroupImpression
 
 - type: cfFeat
   id: CFHeftyHauler

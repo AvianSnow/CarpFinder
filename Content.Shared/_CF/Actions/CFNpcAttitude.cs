@@ -32,3 +32,11 @@ public static class CFNpcAttitudes
 
 [Serializable, NetSerializable]
 public sealed partial class CFImpressDoAfterEvent : SimpleDoAfterEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class CFGroupImpressDoAfterEvent : DoAfterEvent
+{
+    [DataField] public List<NetEntity> Listeners = new();
+
+    public override DoAfterEvent Clone() => this;
+}

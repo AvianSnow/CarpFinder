@@ -11,6 +11,8 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.AcrobaticPerformer] = (c, value) => c.AcrobaticPerformer = value,
         [CFCombatOption.BattleMedicine] = (c, value) => c.BattleMedicine = value,
         [CFCombatOption.ContinualRecovery] = (c, value) => c.ContinualRecovery = value,
+        [CFCombatOption.GladHand] = (c, value) => c.GladHand = value,
+        [CFCombatOption.GroupImpression] = (c, value) => c.GroupImpression = value,
         [CFCombatOption.Diehard] = (c, value) => c.Diehard = value,
         [CFCombatOption.Forager] = (c, value) => c.Forager = value,
         [CFCombatOption.HeftyHauler] = (c, value) => c.HeftyHauler = value,
