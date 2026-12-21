@@ -512,7 +512,7 @@ public sealed partial class CFTacticSystem : EntitySystem
         _conditions.Push(user, enemy, degree == CFDegree.CriticalSuccess ? 10 : 5);
     }
 
-    /// <summary>End It!: enemies within 10 feet of a squad member save against the action's check, which frightens them.</summary>
+    /// <summary>End It!: enemies within 10 feet of a squad member save against fleeing, with frightened 2 on a critical failure.</summary>
     private void EndIt(Entity<CFTacticActionComponent> ent, EntityUid user, List<EntityUid> squad)
     {
         var done = new HashSet<EntityUid>();

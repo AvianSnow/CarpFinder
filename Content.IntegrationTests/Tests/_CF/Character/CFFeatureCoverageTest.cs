@@ -6,6 +6,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Character.Grants;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
@@ -184,7 +185,8 @@ public sealed class CFFeatureCoverageTest : GameTest
                                 || feat.TrainedSkills.Count > 0
                                 || feat.Lores.Count > 0
                                 || feat.SpeedBonus != 0
-                                || feat.NaturalDie != 0;
+                                || feat.NaturalDie != 0
+                                || MaturesCompanion(feat);
                 if (!hasEffect && !text.Contains("TBA") && !text.Contains("ot applied in play"))
                     silent.Add(feat.ID);
             }
@@ -196,6 +198,18 @@ public sealed class CFFeatureCoverageTest : GameTest
             Assert.That(feats, Is.Empty, "Class feats still waiting for their text.");
             Assert.That(silent, Is.Empty, "A class feat with no effect has to say TBA.");
         });
+    }
+
+    // Companion growth is computed from the build for both the sheet and the spawned body.
+    private bool MaturesCompanion(CFFeatPrototype feat)
+    {
+        if (feat.Class == null || feat.Level is < 4 or > CFExperienceComponent.MaxLevel || feat.Level % 2 != 0)
+            return false;
+
+        var pet = Server.ProtoMan.Index<CFPetPrototype>("CFPetHorse");
+        var build = new CFCharacterBuildData { Class = feat.Class, Level = feat.Level, PetId = pet.ID };
+        CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, feat.Level, feat.ID);
+        return CFPetMath.IsMature(pet, build);
     }
 
     [Test]

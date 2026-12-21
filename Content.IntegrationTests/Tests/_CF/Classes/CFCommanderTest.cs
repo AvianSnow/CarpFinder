@@ -247,36 +247,26 @@ public sealed class CFCommanderTest : GameTest
         });
     }
 
-    /// <summary>End It! needs a recent drop and the numbers, then frightens the enemies about.</summary>
     [Test]
-    public async Task EndItNeedsADropAndFrightens()
+    public async Task EndItNeedsADropThenForcesEnemiesToFlee()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
-        bool cold = true, ready = false;
-        var frightened = 0;
-        await Server.WaitPost(() =>
+        await Server.WaitAssertion(() =>
         {
             var hero = Commander("TacticFirstEndIt");
             Spawn(x: 1);
             var foe = Spawn("CFCommanderFoe", 2);
             var action = Action(hero, "CFActTacticEndIt");
-            cold = Allowed(hero, action);
+            Assert.That(Allowed(hero, action), Is.False, "No enemy dropped lately.");
 
             SEntMan.GetComponent<CFCombatOptionsComponent>(hero).LastDroppedEnemyAt = Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime;
-            ready = Allowed(hero, action);
-            // A class DC built on nothing is low: cast until the save fails.
-            for (var i = 0; i < 20 && frightened == 0; i++)
-            {
-                Actions.PerformAction(hero, action, new CFActivityInstantEvent());
-                frightened = SEntMan.TryGetComponent<CFConditionComponent>(foe, out var cond) ? cond.Frightened : 0;
-            }
-        });
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(cold, Is.False, "No enemy dropped lately.");
-            Assert.That(ready, Is.True);
-            Assert.That(frightened, Is.GreaterThan(0));
+            Assert.That(Allowed(hero, action));
+            SEntMan.GetComponent<CFCombatantComponent>(foe).PrintedWill = -100;
+            Actions.PerformAction(hero, action, new CFActivityInstantEvent());
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.Has(foe, CFConditionKind.Fleeing));
+            Assert.That(SEntMan.GetComponent<CFConditionComponent>(foe).FleeingFrom, Is.EqualTo(hero));
+            Assert.That(conditions.CannotActHostile(foe));
         });
     }
 

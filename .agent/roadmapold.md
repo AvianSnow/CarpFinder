@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Fleeing from End It! and Panic the Dead, 21 December 2026
+
+End It! makes enemies flee for a round on a failed save and adds frightened 2 on a critical failure. Panic the Dead can send undead fleeing when they critically fail against Heal. The coverage check initially missed four companion feats. It now checks actual growth from the build and the scanner counts those feats. Both builds passed, 61 tests passed on rerun and the player stayed in Sky Castle for 184 seconds with no logged errors.
+
 ## Petrification, 21 December 2026
 
 A petrified creature is a stone object for attacks with AC 9, Hardness 8, double creature Bulk and its existing Hit Points. Acting, sight, hearing checks, healing, affliction stages, recovery and persistent damage wait while it is stone. Unpetrifying keeps the surviving Hit Points. Breaking the statue uses character death, preserving the body. The full Tools build, 82 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
