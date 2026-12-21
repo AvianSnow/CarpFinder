@@ -300,6 +300,11 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
                     Source = ent,
                     Target = args.Target,
                     Position = Transform(args.Target).Coordinates,
+                    Defense = CFDefenseType.ArmorClass,
+                    Degree = args.Degree == CFDegree.CriticalSuccess
+                        && EntityManager.System<CFConditionSystem>().ImmuneToCriticalHits(args.Target)
+                            ? CFDegree.Success : args.Degree,
+                    Traits = new(attack.Traits),
                 });
             }
 

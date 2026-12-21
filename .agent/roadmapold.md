@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Poison on the juvenile horned dragon's jaws, 21 December 2026
+
+A damaging bite adds 1d4 poison. On-hit effects now receive the attack traits and outcome, including the downgrade against creatures immune to critical hits. The full build and 56 tests passed. A local player stayed in Sky Castle for 184 seconds with no logged errors.
+
 ## Ghoul Whispers and Forbidden Cravings, 21 December 2026
 
 Ghoul stalkers can whisper to helpless targets who hear and understand them. The curse tracks raw meat, sickness and recovery. Terminal cases leave the body and raise a ghoul. Both builds passed, 47 tests passed and the client stayed in Sky Castle gameplay for 184 seconds with no logged errors.

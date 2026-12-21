@@ -2,7 +2,7 @@
 # only has the young, adult and ancient horned dragons of Monster Core). Recall Knowledge DC 19.
 # The stat block lists no languages. These are the horned dragon family's from Monster Core, so a party can talk to it.
 # Its Strikes are on CFMonsterAttacks: jaws +14 (2d8+4 piercing), claw +14 (2d6+4 slashing, agile), tail +12
-# (1d8+4 bludgeoning, reach 10 feet) and horn +12 (1d12+4 bludgeoning). The poison on the jaws is not in.
+# (1d8+4 bludgeoning, reach 10 feet) and horn +12 (1d12+4 bludgeoning). Jaws add 1d4 poison.
 # Poison Breath (CFActPoisonBreath in Actions/breath.yml) and Draconic Momentum are in. The breath is a toxic cloud that
 # spreads over the cone in about 2 seconds; anyone standing where it has thickened rolls, once, and it fades after.
 # Still to add: Draconic Frenzy and the Twisting Tail reaction.
@@ -136,6 +136,12 @@
         die: 8
         bonus: 4
         damageType: Piercing
+        traits: [ Poison ]
+        onHit:
+        - !type:CFDamageEffect
+          dice: 1
+          die: 4
+          damageType: Poison
       - name: claw
         attack: 14
         dice: 2
