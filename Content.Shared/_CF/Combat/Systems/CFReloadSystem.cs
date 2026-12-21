@@ -99,6 +99,13 @@ public sealed partial class CFReloadSystem : EntitySystem
             return false;
         }
 
+        if (EntityManager.System<CFWeaponSystem>().BrokenMechanism(gun))
+        {
+            if (!quiet)
+                _popup.PopupEntity(Loc.GetString("cf-mechanism-needs-repair"), gun, user);
+            return false;
+        }
+
         // A jam is cleared first, for 1 action.
         if (!_gunslinger.TryClear(gun, user))
             return false;

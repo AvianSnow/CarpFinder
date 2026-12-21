@@ -523,6 +523,7 @@ public sealed partial class CFCombatOptionsComponent : Component
 
     [DataField, AutoNetworkedField] public bool PlantEvidence;
     [DataField, AutoNetworkedField] public bool Mug;
+    [DataField, AutoNetworkedField] public bool Sabotage;
 
     /// <summary>Subsist never does worse than a success, and finds twice as much (Forager).</summary>
     [DataField]
@@ -1123,6 +1124,7 @@ public enum CFCombatOption : byte
     Pickpocket,
     PlantEvidence,
     Mug,
+    Sabotage,
     Forager,
     Warmarch,
     QuickRepair,

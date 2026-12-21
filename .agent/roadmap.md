@@ -26,7 +26,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 ### 1.2 Actions everyone has
 
-- [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Sabotage, Magpie Snatch.
+- [ ] **Stealing on the move.** Add Magpie Snatch.
 
 ### 1.3 Character options that still say TBA
 

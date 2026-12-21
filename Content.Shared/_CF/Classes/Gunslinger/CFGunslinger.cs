@@ -164,6 +164,12 @@ public sealed partial class CFGunslingerSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnShotAttempt(Entity<CFRangedWeaponComponent> ent, ref ShotAttemptedEvent args)
     {
+        if (_weapons.BrokenMechanism(ent))
+        {
+            args.Cancel();
+            return;
+        }
+
         if (!ent.Comp.Jammed)
             return;
 
@@ -175,6 +181,13 @@ public sealed partial class CFGunslingerSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnExamined(Entity<CFRangedWeaponComponent> ent, ref ExaminedEvent args)
     {
+        if (ent.Comp.MechanismDamage > 0)
+        {
+            var hp = 4 * _weapons.MechanismHardness(ent);
+            args.PushMarkup(Loc.GetString(_weapons.BrokenMechanism(ent) ? "cf-mechanism-broken" : "cf-mechanism-damaged",
+                ("hp", hp - ent.Comp.MechanismDamage), ("max", hp)));
+        }
+
         if (ent.Comp.Jammed)
             args.PushMarkup(Loc.GetString("cf-gun-jammed-examine"));
     }

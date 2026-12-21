@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Sabotage and repairing ranged weapons, 21 December 2026
+
+Rogues can spend one action to sabotage a held bow, crossbow or firearm. A Thievery check against Reflex takes account of Incapacitation. Hardness reduces damage and the item cannot drop below its Broken Threshold. A critical failure protects that item from the same rogue for the rest of the day. A broken mechanism prevents firing or reloading until repaired. Shield and weapon repairs use the same Crafting roll. The full build and all 69 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Mug, Plant Evidence and the Deft, 21 December 2026
 
 A Rogue can spend two actions on an adjacent melee Strike and attempt to Steal if the Strike dealt sneak damage. Plant Evidence tries to transfer one held light or negligible item into an empty pocket. A Ruffian with another hand free can attempt it as part of a successful Shove. A Deft Exemplar gets one free Steal or Palm within six seconds of a transcendence. All three use normal reach and inventory checks. The full build and all 90 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

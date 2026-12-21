@@ -38,6 +38,7 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.Pickpocket] = (c, value) => c.Pickpocket = value,
         [CFCombatOption.PlantEvidence] = (c, value) => c.PlantEvidence = value,
         [CFCombatOption.Mug] = (c, value) => c.Mug = value,
+        [CFCombatOption.Sabotage] = (c, value) => c.Sabotage = value,
         [CFCombatOption.PowerfulLeap] = (c, value) => c.PowerfulLeap = value,
         [CFCombatOption.QuickJump] = (c, value) => c.QuickJump = value,
         [CFCombatOption.QuickRepair] = (c, value) => c.QuickRepair = value,

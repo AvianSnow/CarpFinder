@@ -5,6 +5,10 @@ using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.Effects;
 using Robust.Shared.Map;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Wieldable;
+using Content.Shared.Wieldable.Components;
 using Robust.Shared.Prototypes;
 using Content.Shared.Verbs;
 using Content.IntegrationTests.Tests.CF;
@@ -230,6 +234,82 @@ public sealed class CFSkillActionTest : GameTest
             Assert.That(SEntMan.System<SharedHandsSystem>().IsHolding(user, loot), Is.EqualTo(sneak));
             Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(1f));
             Assert.That(SEntMan.System<CFActionPoolSystem>().MapPenalty(user, false), Is.EqualTo(-5));
+        });
+    }
+
+    private static readonly ProtoId<CFFeatPrototype> Sabotage = "CFSabotage";
+
+    [TestCase("CFShortbow", 6)]
+    [TestCase("CFCrossbow", 10)]
+    [TestCase("CFArquebus", 10)]
+    public async Task SabotageBreaksButCannotDestroyAHeldWeapon(string id, int threshold)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid item = default, owner = default;
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(0);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(user);
+            combat.Level = 10;
+            combat.TrainedSkills.Add("Thievery");
+            owner = SEntMan.SpawnAttachedTo("CFSkillActionTestFoe", _map.Local(1, 0));
+            SEntMan.GetComponent<CFAbilityScoreComponent>(owner).AbilityModifiers[CFAbility.Intelligence] = Extreme;
+            SEntMan.GetComponent<CFCombatantComponent>(owner).TrainedSkills.Add("Crafting");
+            item = SEntMan.SpawnAttachedTo(id, _map.Local(1, 0));
+            Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(owner, item));
+            var wield = SEntMan.GetComponent<WieldableComponent>(item);
+            Assert.That(wield.Wielded || SEntMan.System<SharedWieldableSystem>().TryWield((item, wield), owner));
+            var baseline = new ShotAttemptedEvent { User = owner, Used = (item, SEntMan.GetComponent<GunComponent>(item)) };
+            SEntMan.EventBus.RaiseLocalEvent(item, ref baseline);
+            Assert.That(baseline.Cancelled, Is.False, "The weapon must be ready before it can be sabotaged.");
+            Assert.That(Skills.Sabotage(user, owner, item), Is.Null);
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index(Sabotage));
+            Assert.That(Skills.Sabotage(user, owner, item)!.Value.IsSuccess());
+            var ranged = SEntMan.GetComponent<CFRangedWeaponComponent>(item);
+            Assert.That(ranged.MechanismDamage, Is.EqualTo(threshold));
+            Assert.That(Skills.Sabotage(user, owner, item), Is.Null);
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(2f));
+            var attempt = new ShotAttemptedEvent { User = owner, Used = (item, SEntMan.GetComponent<GunComponent>(item)) };
+            SEntMan.EventBus.RaiseLocalEvent(item, ref attempt);
+            Assert.That(attempt.Cancelled);
+
+            var verb = SEntMan.System<SharedVerbSystem>().GetLocalVerbs(item, owner, typeof(InteractionVerb))
+                .Single(v => v.Text == Robust.Shared.Localization.Loc.GetString("cf-skill-repair"));
+            verb.Act();
+        });
+
+        await RunSeconds(14);
+        await Server.WaitAssertion(() =>
+        {
+            var ranged = SEntMan.GetComponent<CFRangedWeaponComponent>(item);
+            Assert.That(ranged.MechanismDamage, Is.Zero);
+            var attempt = new ShotAttemptedEvent { User = owner, Used = (item, SEntMan.GetComponent<GunComponent>(item)) };
+            SEntMan.EventBus.RaiseLocalEvent(item, ref attempt);
+            Assert.That(attempt.Cancelled, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task SabotageRespectsIncapacitationAndHasNoEffectOnSwords()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(0, -Extreme);
+            SEntMan.GetComponent<CFCombatantComponent>(user).TrainedSkills.Add("Thievery");
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index(Sabotage));
+            var foe = SEntMan.SpawnAttachedTo("CFSkillActionTestFoe", _map.Local(1, 0));
+            SEntMan.GetComponent<CFCombatantComponent>(foe).Level = 10;
+            var bow = SEntMan.SpawnAttachedTo("CFShortbow", _map.Local(1, 0));
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(1, 0));
+            var hands = SEntMan.System<SharedHandsSystem>();
+            Assert.That(hands.TryPickupAnyHand(foe, bow));
+            Assert.That(hands.TryPickupAnyHand(foe, sword));
+            Assert.That(Skills.Sabotage(user, foe, sword), Is.Null);
+            Assert.That(Skills.Sabotage(user, foe, bow), Is.EqualTo(CFDegree.CriticalFailure));
+            Assert.That(Skills.Sabotage(user, foe, bow), Is.Null);
+            Assert.That(SEntMan.GetComponent<CFRangedWeaponComponent>(bow).MechanismDamage, Is.Zero);
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(user).Stamina, Is.EqualTo(2f));
         });
     }
 

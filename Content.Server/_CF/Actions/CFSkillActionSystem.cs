@@ -124,6 +124,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
                 Act = () => TrySteal(user, target),
             });
             AddPocketVerbs(user, target, args);
+            AddSabotageVerbs(user, target, args);
         }
 
         if (_afflictions.Has(target, CFConditionKind.Poisoned))
@@ -640,22 +641,27 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     /// </summary>
     public CFDegree Repair(EntityUid user, Entity<CFShieldComponent> shield)
     {
-        var item = CompOrNull<CFItemComponent>(shield);
-        var dc = item != null ? CFCraftingRules.Dc(item.Level, item.Rarity) : CFCraftingRules.LevelDc(0);
-        var degree = _conditions.RollSkillAgainst(user, "Crafting", CFAbility.Intelligence, dc, out _);
-        var ranks = (int) Rank(user, "Crafting") / 2;
-        var change = degree switch
-        {
-            CFDegree.CriticalSuccess => 10 + 10 * ranks,
-            CFDegree.Success => 5 + 5 * ranks,
-            CFDegree.CriticalFailure => -Math.Max(0, _effects.Roll(2, 6, 0) - shield.Comp.Hardness),
-            _ => 0,
-        };
-
+        var degree = RepairRoll(user, shield, shield.Comp.Hardness, out var change);
         if (change != 0)
             _shields.ChangeHitPoints(user, shield, change);
 
         _popup.PopupEntity(Loc.GetString($"cf-skill-repair-{Key(degree)}"), shield, user);
+        return degree;
+    }
+
+    private CFDegree RepairRoll(EntityUid user, EntityUid target, int hardness, out int change)
+    {
+        var item = CompOrNull<CFItemComponent>(target);
+        var dc = item != null ? CFCraftingRules.Dc(item.Level, item.Rarity) : CFCraftingRules.LevelDc(0);
+        var degree = _conditions.RollSkillAgainst(user, "Crafting", CFAbility.Intelligence, dc, out _);
+        var ranks = (int) Rank(user, "Crafting") / 2;
+        change = degree switch
+        {
+            CFDegree.CriticalSuccess => 10 + 10 * ranks,
+            CFDegree.Success => 5 + 5 * ranks,
+            CFDegree.CriticalFailure => -Math.Max(0, _effects.Roll(2, 6, 0) - hardness),
+            _ => 0,
+        };
         return degree;
     }
 

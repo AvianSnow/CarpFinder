@@ -20,6 +20,28 @@ public sealed partial class CFWeaponSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private CFIdentifySystem _identify = default!;
 
+    /// <summary>Thin wood for bows and thin steel for the mechanisms of crossbows and firearms.</summary>
+    public int MechanismHardness(EntityUid item)
+    {
+        if (!HasComp<CFRangedWeaponComponent>(item))
+            return 0;
+
+        return CompOrNull<CFWeaponComponent>(item)?.Group switch
+        {
+            CFWeaponGroup.Bow => 3,
+            CFWeaponGroup.Crossbow or CFWeaponGroup.Firearm => 5,
+            _ => 0,
+        };
+    }
+
+    public bool BrokenMechanism(Entity<CFRangedWeaponComponent> item)
+    {
+        if (item.Comp.MechanismDamage == 0)
+            return false;
+        var hardness = MechanismHardness(item);
+        return hardness > 0 && item.Comp.MechanismDamage >= hardness * 2;
+    }
+
     [SubscribeLocalEvent]
     private void OnStartup(Entity<CFWeaponComponent> ent, ref ComponentStartup args)
     {

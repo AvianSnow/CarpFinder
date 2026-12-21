@@ -24,4 +24,10 @@ public sealed partial class CFRangedWeaponComponent : Component
     /// <summary>A misfire has jammed it. It cannot be loaded or fired until the jam is cleared, which takes 1 action.</summary>
     [DataField, AutoNetworkedField]
     public bool Jammed;
+
+    /// <summary>Sabotage damages a mechanism only as far as its Broken Threshold.</summary>
+    [DataField, AutoNetworkedField] public int MechanismDamage;
+
+    /// <summary>A critical failure protects the item from the same rogue for this one-day round.</summary>
+    [DataField] public HashSet<EntityUid> SabotageImmune = new();
 }
