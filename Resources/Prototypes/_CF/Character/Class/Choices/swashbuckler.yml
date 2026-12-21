@@ -9,8 +9,10 @@
   trainedSkills:
     - Performance
   grants:
-    - !type:CFGrantAction
-      action: CFActFascinatingPerformance
+    - !type:CFGrantFeat
+      feat: CFFascinatingPerformance
+    - !type:CFGrantOption
+      option: Battledancer
     - !type:CFGrantWhile
       while: Panache
       stat: SkillChecks

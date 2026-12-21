@@ -604,27 +604,16 @@
   parent: CFActivityTarget
   id: CFActFascinatingPerformance
   name: Fascinating Performance
-  description: Perform for an enemy within 30 feet, Performance against its Will DC. On a critical success it is fascinated for 6 seconds. On any success a Swashbuckler gains panache.
+  description: Perform for a foe within 30 feet. Success against Will fascinates for 6 seconds. Foes in combat require a critical success. Experts can right-click themselves to include nearby foes. Each observer is immune to your performance for an hour afterward.
   components:
   - type: TargetAction
     range: 6.25
-  - type: CFEffectAction
+  - type: CFFascinatingPerformance
   - type: CFTrait
     traits:
     - Concentrate
     - Visual
-  - type: CFCheck
-    defense: Will
-    skill: Performance
-    basicSave: false
-  - type: CFDegreeEffects
-    success:
-    - !type:CFGainPanacheEffect {}
-    criticalSuccess:
-    - !type:CFApplyConditionEffect
-      condition: Fascinated
-      durationSeconds: 6
-    - !type:CFGainPanacheEffect {}
+    - Mental
 
 # Investigator.
 - type: entity

@@ -1,3 +1,6 @@
+using System.Linq;
+using Content.Shared.Actions;
+using Robust.Shared.Prototypes;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Actions;
@@ -309,6 +312,62 @@ public sealed class CFSupportActionTest : GameTest
             Assert.That(stealth.Detection(hero, second), Is.EqualTo(CFDetection.Hidden));
             stealth.Reveal(hero);
             Assert.That(SEntMan.GetComponent<CFStealthComponent>(hero).FooledUntil, Is.Empty);
+        });
+    }
+
+    [TestCase(CFDegree.Success, false, false, false, true)]
+    [TestCase(CFDegree.Success, true, false, false, false)]
+    [TestCase(CFDegree.Success, true, false, true, true)]
+    [TestCase(CFDegree.CriticalSuccess, true, true, false, false)]
+    [TestCase(CFDegree.CriticalSuccess, true, true, true, true)]
+    [TestCase(CFDegree.Failure, false, false, true, false)]
+    public void FascinationNeedsMoreInCombat(CFDegree roll, bool fighting, bool higher, bool focused, bool works)
+    {
+        Assert.That(CFFascinatingPerformanceSystem.Fascinates(roll, fighting, higher, focused), Is.EqualTo(works));
+    }
+
+    [Test]
+    public async Task FascinatingPerformanceCanReachAGroupButCannotRepeatAgainstTheSameObserver()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(high: CFAbility.Charisma);
+            var first = Foe(2);
+            var second = Foe(3);
+            var blind = Foe(4);
+            SEntMan.EnsureComponent<CFSensesComponent>(first).Darkvision = true;
+            SEntMan.EnsureComponent<CFSensesComponent>(second).Darkvision = true;
+            Conditions.ApplyCondition(blind, CFConditionKind.Blinded, 1, 60f, hero, 15);
+            var performance = SEntMan.System<CFFascinatingPerformanceSystem>();
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            var style = Server.ProtoMan.Index(new ProtoId<CFClassChoicePrototype>("StyleBattledancer"));
+            features.Apply(hero, style.Grants, "choice:StyleBattledancer");
+            Assert.That(performance.AudienceLimit(hero), Is.EqualTo(1));
+            Combat(hero).ProficiencyRanks["Performance"] = CFProficiencyRank.Expert;
+            Assert.That(performance.AudienceLimit(hero), Is.EqualTo(4));
+            performance.ToggleGroup(hero);
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            options.PanacheStyle = true;
+            Assert.That(options.Battledancer);
+            var focus = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFFocusedFascination"));
+            features.ApplyFeat(hero, focus);
+            Assert.That(options.FocusedFascination);
+
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(hero).Single(a => SEntMan.HasComponent<CFFascinatingPerformanceComponent>(a.Owner));
+            actions.PerformAction(hero, action, new CFActivityTargetEvent { Target = first });
+            Assert.That(Conditions.Has(first, CFConditionKind.Fascinated));
+            Assert.That(Conditions.Has(second, CFConditionKind.Fascinated));
+            Assert.That(performance.Immune(hero, first));
+            Assert.That(performance.Immune(hero, second));
+            Assert.That(performance.Immune(hero, blind), Is.False);
+            Assert.That(options.Panache);
+            Conditions.EndCondition(first, CFConditionKind.Fascinated);
+            var repeat = new CFActivityTargetEvent { Performer = hero, Target = first };
+            SEntMan.EventBus.RaiseLocalEvent(action.Owner, repeat);
+            Assert.That(repeat.Handled, Is.False);
+            Assert.That(Conditions.Has(first, CFConditionKind.Fascinated), Is.False);
         });
     }
 

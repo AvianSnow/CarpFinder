@@ -8,6 +8,9 @@ cf-skill-steal-noticed = A hand is in your pocket!
 cf-skill-steal-caught = Caught picking a pocket!
 
 cf-skill-perform = Perform
+cf-dance-solo = Fascinate only the selected observer
+cf-dance-group = Include nearby enemies in Fascinating Performance
+cf-dance-immune = This observer has already watched your performance.
 cf-job-crafting = Make goods
 cf-job-lore = Advise a customer
 cf-job-performance = Put on a show

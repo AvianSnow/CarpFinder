@@ -12,3 +12,6 @@
     - "Fascinating Performance"
   requiresFeats:
     - CFFascinatingPerformance
+  grants:
+    - !type:CFGrantOption
+      option: FocusedFascination

@@ -140,6 +140,16 @@ public sealed partial class CFSkillActionSystem : EntitySystem
 
     private void AddSelfVerbs(EntityUid user, ref GetVerbsEvent<InteractionVerb> args)
     {
+        var audience = EntityManager.System<CFFascinatingPerformanceSystem>();
+        if (audience.AudienceLimit(user) > 1)
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString(audience.Group(user) ? "cf-dance-solo" : "cf-dance-group"),
+                Act = () => audience.ToggleGroup(user),
+            });
+        }
+
         args.Verbs.Add(new InteractionVerb
         {
             Text = Loc.GetString("cf-skill-perform"),
@@ -215,6 +225,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     private readonly record struct CFOptions(CFCombatOptionsComponent? Comp)
     {
         public bool Pickpocket => Comp?.Pickpocket == true;
+        public bool Battledancer => Comp?.Battledancer == true;
         public bool Forager => Comp?.Forager == true;
         public bool QuickRepair => Comp?.QuickRepair == true;
         public bool AcrobaticPerformer => Comp?.AcrobaticPerformer == true;
@@ -298,6 +309,8 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         }
 
         var degree = _conditions.RollSkillAgainst(user, skill, ability, CFCraftingRules.LevelDc(level), out _);
+        if (degree.IsSuccess() && Options(user).Battledancer)
+            _conditions.GainPanache(user);
         _popup.PopupEntity(Loc.GetString($"cf-skill-perform-{Key(degree)}"), user);
         return degree;
     }

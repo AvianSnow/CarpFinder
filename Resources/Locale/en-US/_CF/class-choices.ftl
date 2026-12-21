@@ -119,7 +119,7 @@ cf-class-choice-devotiontouchofthevoid-desc = Harm a creature with a touch. It c
 
 cf-class-choice-style = Swashbuckler's Style
 cf-class-choice-stylebattledancer = Battledancer
-cf-class-choice-stylebattledancer-desc = Trained in Performance. You have the Fascinating Performance action, and gain panache when it succeeds. With panache, +1 circumstance to Performance.
+cf-class-choice-stylebattledancer-desc = Trained in Performance. You gain Fascinating Performance and gain panache on a successful performance. With panache, +1 circumstance to Performance.
 cf-class-choice-stylebraggart = Braggart
 cf-class-choice-stylebraggart-desc = Trained in Intimidation. You gain panache from Demoralize. With panache, +1 circumstance to Intimidation.
 cf-class-choice-stylefencer = Fencer
