@@ -1,3 +1,4 @@
+using Content.Server.Ghost.Roles.Components;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Traits;
@@ -44,6 +45,8 @@ public sealed partial class CFSummonedSystem : EntitySystem
     {
         var creature = SpawnAtPosition(args.Prototype, args.Where);
         var summoned = EnsureComp<CFSummonedComponent>(creature);
+        // Spells may also call a prototype without CFSummoned at map initialization.
+        RemoveMonsterRole(creature);
         summoned.FromSpell = true;
         summoned.Rank = args.Rank;
         summoned.Dc = args.Dc;
@@ -66,9 +69,17 @@ public sealed partial class CFSummonedSystem : EntitySystem
         _bonuses.AddResistance(creature, "Mental", 5, weakness: true, lasts);
     }
 
+    private void RemoveMonsterRole(EntityUid creature)
+    {
+        // GhostRole unregisters on shutdown. Remove both the listing and the takeover verb.
+        RemComp<GhostTakeoverAvailableComponent>(creature);
+        RemComp<GhostRoleComponent>(creature);
+    }
+
     [SubscribeLocalEvent]
     private void OnMapInit(Entity<CFSummonedComponent> ent, ref MapInitEvent args)
     {
+        RemoveMonsterRole(ent);
         var traits = EnsureComp<CFTraitComponent>(ent);
         if (traits.Traits.Contains(Trait))
             return;

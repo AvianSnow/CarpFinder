@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Summoned creatures and ghost roles, 21 December 2026
+
+The monster prototype still offers its ordinary ghost role. A temporary creature loses both the role listing and the ability to take its body on map initialization or when called by a spell. Tests compare a wild giant rat, wolf and boar with their summoned copies in the server's role registry. The first broad run hit a duplicate glyph in the client font cache while setting up DeadMonsterLeavesTheMenu. The rerun used one NUnit worker. The full build and all 57 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Storm Born, 21 December 2026
 
 A Storm Druid’s directly targeted spells ignore mist, thunderstorms and heavy snow for the concealment check. Weapons, smoke, dim light and other sources of concealment keep their usual checks. Weather in CarpFinder imposes no separate numeric penalty on Perception or ranged spell attack rolls. The full build and all 81 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

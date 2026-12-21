@@ -35,7 +35,7 @@ Each monster has a file of its own, named after it, in the folder of its creatur
 
 ## Ghost role
 
-Every monster can be played. `CFMonsterGhostRole` holds the shared rules and `GhostTakeoverAvailable`. `CFBaseCreature` and `CFMobSkeletonguardBase` already have it as a parent; a creature on any other body adds it as a parent of its own. A stock parent with a `GhostRole` of its own wins over it: a kobold also sets `prob: 1` and `rules`. See `CFKoboldWarrior`.
+Wild monsters can be played. A temporary copy with `CFSummoned` inherits the same prototype data, then `CFSummonedSystem` removes its ghost role and takeover component when it appears. Keep both components on the ordinary creature. `CFMonsterGhostRole` holds the shared rules and `GhostTakeoverAvailable`. `CFBaseCreature` and `CFMobSkeletonguardBase` already have it as a parent; a creature on any other body adds it as a parent of its own. A stock parent with a `GhostRole` of its own wins over it: a kobold also sets `prob: 1` and `rules`. See `CFKoboldWarrior`.
 
 Each creature sets the name and description a ghost sees, with its text in `ghost-roles.ftl`:
 

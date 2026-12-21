@@ -6,6 +6,9 @@ using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Companions;
+using Content.Server.Ghost.Roles;
+using Content.Server.Ghost.Roles.Components;
+using System.Linq;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
@@ -84,6 +87,27 @@ public sealed class CFSummonTest : GameTest
     }
 
     private string Id(EntityUid? uid) => uid is { } id ? SEntMan.GetComponent<MetaDataComponent>(id).EntityPrototype?.ID : null;
+
+    [TestCase(1, "CFMobGiantRat")]
+    [TestCase(2, "CFMobWolf")]
+    [TestCase(3, "CFMobBoar")]
+    public async Task GhostsCanPlayWildAnimalsButCannotTakeOverASummon(int rank, string wildId)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = SEntMan.SpawnAttachedTo("CFSummonTestCaster", _map.Local(0, 0));
+            var wild = SEntMan.SpawnAttachedTo(wildId, _map.Local(2, 0));
+            Cast(caster, rank);
+            var called = SummonOf(caster)!.Value;
+            var roles = SEntMan.System<GhostRoleSystem>().GhostRoles;
+            Assert.That(roles.Any(role => role.Owner == wild));
+            Assert.That(SEntMan.HasComponent<GhostTakeoverAvailableComponent>(wild));
+            Assert.That(roles.Any(role => role.Owner == called), Is.False);
+            Assert.That(SEntMan.HasComponent<GhostRoleComponent>(called), Is.False);
+            Assert.That(SEntMan.HasComponent<GhostTakeoverAvailableComponent>(called), Is.False);
+        });
+    }
 
     [Test]
     public async Task TheRankPicksTheAnimalAndItFightsForItsCaster()

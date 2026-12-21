@@ -74,7 +74,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] Parries and guards: Raise a Tome, Haft-Striker Stance, Phalanx Formation; the parry trait's +2 on Twin Parry and Extravagant Parry; Elegant Buckler's panache.
 - [ ] Familiars: abilities picked each day (two, more from Enhanced Familiar and its Glyph and Undead versions); what each kind adds (Alchemical, Glyph, Undead, Spirit and Leshy Familiar, Familiar's Language, Scatter Swarm, Leshy Familiar Secrets, the Witch's patron familiar, the Shaman practice, Pet). A familiar that drops does not come back the next day. The Pet tab cannot pick a construct.
 - [ ] Finish Companion's Cry, the Commander's Companion reaction after Command an Animal, and each animal's advanced maneuver once nimble or savage.
-- [ ] Summoning: the other summon spells (Plant or Fungus, Elemental, Construct, Fey, Undead and the rest), a choice of creature per rank, Elemental Summons, Primal Evolution. A summoned creature can still be taken as a ghost role.
+- [ ] Summoning: the other summon spells (Plant or Fungus, Elemental, Construct, Fey, Undead and the rest), a choice of creature per rank, Elemental Summons, Primal Evolution.
 - [ ] Recall Knowledge inside other actions: the critical success bonuses, Combat Reading, Monster Warden, Observational Analysis's condition and +4, Strategic Assessment, Predictable, Breached Defenses. Lore skills that do not exist: Warfare, Undead, Esoteric, Bardic, Underworld. Recall Knowledge should pick its skill by the creature's traits.
 - [ ] The start of a fight (`CFFightStartedEvent`, Strikes only so far): After You, Swaggering Initiative, Even the Odds, Favored Prey, Scout's Warning, Recognize Ambush, Moment of Clarity.
 - [ ] Choices made each day: Oath of the Defender and of the Slayer, Favored Prey, Gadget Specialist, Munitions Crafter, Talisman Esoterica, the Animist's primary apparition, Flexible Studies' expert skill, Arcane Evolution's added spell. A new kind of daily pick needs a line in `CFDailyChoiceSystem.TakeBack`.
@@ -255,7 +255,7 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 - `CFGOAPSocietyTest.AHungryTribeHuntsAPigAndEatsIt` fails about half the time: the pig is killed, but the tribe does not find the carcass as food.
 - `ItBreaksGlassAndClimbsThroughTheFrame` and `CFHazardTest.SteppingOnItSetsItOff` fail now and then in full runs; the messages were not caught.
 - `CFBarbarianTest.ADragonsRageDamageIsItsOwnType` fails about 1 run in 8 with its class.
-- `CFMonsterGhostRoleTest.DeadMonsterLeavesTheMenu` failed once in a run of 555.
+- `CFMonsterGhostRoleTest.DeadMonsterLeavesTheMenu` failed once in a run of 555. Another run failed during setup in the client font cache with a duplicate glyph key. Retry the group with `-- NUnit.NumberOfTestWorkers=1` if that happens.
 - `CFNecromancerTest.MasteryHurtsEnemiesAndInvertHarmHealsAllies` failed once in a full run.
 - The outcome of a roll can still change `CFCriticalSpecializationTest.ACriticalStrikeAppliesIt` and `CFSummonerTest.RangedCombatantShootsFromAfar`. Fix by forcing the roll.
 - `CFProneTest.NpcWithNoRoomKeepsTryingToStand` and `NpcStandsOnceItHasAnAction`: a stand-up attempt touches a mob being deleted. Left alone; only stock NPCs.
