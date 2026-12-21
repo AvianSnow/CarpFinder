@@ -1,0 +1,26 @@
+# What everyone sets out with. Filled the way stock fills its survival and M.R.E. boxes.
+
+# Ported from CP14's CP14Lighter.
+- type: entity
+  parent: BaseItem
+  id: CFLighter
+  name: flint and steel
+  description: Strike them together over a torch or anything else that burns.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Objects/Tools/flint.rsi
+    state: icon
+  - type: CFDelayedIgnitionSource
+    enabled: true
+  - type: Tag
+    tags:
+    - CFLighter
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItemPrice
+    copper: 5

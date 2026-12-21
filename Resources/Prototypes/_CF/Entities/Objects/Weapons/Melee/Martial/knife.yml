@@ -1,0 +1,47 @@
+# Martial melee weapons. Printed Player Core, Guns & Gears and War of Immortals rows, checked in CFGearPortTest.
+# Sprites are Crystall Edge's, CP14's and the Starlight import's, each kept in its own folder with its meta.json licence.
+# holsters.py writes the Clothing blocks.
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFMainGauche
+  name: main-gauche
+  description: A parrying dagger with a broad guard to protect the hand.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/finka.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: _Starlight/Objects/Weapons/Melee/finka.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _Starlight/Objects/Weapons/Melee/finka.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: _Starlight/Objects/Weapons/Melee/finka.rsi
+        state: equipped-BELT
+      neck:
+      - sprite: _Starlight/Objects/Weapons/Melee/finka.rsi
+        state: equipped-BELT
+  - type: CFWeapon
+    damageDie: 4
+    damageType: Piercing
+    category: Martial
+    group: Knife
+    hands: One
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Agile
+    - Disarm
+    - Finesse
+    - Parry
+    - VersatileS
+  - type: CFItemPrice
+    copper: 50

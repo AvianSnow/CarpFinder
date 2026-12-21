@@ -1,0 +1,25 @@
+- type: entity
+  parent: BaseItem
+  id: CFDimensitCrystal
+  name: dimensit shard
+  description: A fragment of the fabric of reality. An extremely valuable resource for those who know what they can do with it.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Item
+    size: Tiny
+    shape:
+    - 0,0,0,1
+  - type: Sprite
+    sprite: _CF/Structures/Dungeon/demiplan_rift_core.rsi
+    layers:
+      - state: core1
+        map: ["random"]
+  - type: StaticPrice
+    price: 15
+  - type: RandomSprite
+    available:
+    - random:
+        core1: ""
+        core2: ""
+        core3: ""
+        core4: ""

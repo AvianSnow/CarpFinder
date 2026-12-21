@@ -1,0 +1,26 @@
+# PF2e light sources, replacing CP14's crystal lamps. Art stays under _CP14.
+
+- type: entity
+  parent: BaseSign
+  id: CFWallLamp
+  name: magic wall lamp
+  description: A wall lamp that burns with a steady magical light.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Wallmount/wallmount_lamp.rsi
+    snapCardinals: false # BaseSign snaps, but the lamp has a sprite per wall
+    layers:
+    - state: base
+    - state: crystal
+    - state: on
+      color: "#b2ceeb"
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    energy: 1
+    radius: 8
+    color: "#dfe7f0"
+  - type: CFTrait
+    traits:
+    - Magical

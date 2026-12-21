@@ -1,0 +1,89 @@
+# CP14 workbench recipes for items this branch has. Materials and craft times are CP14's.
+# Level and rarity come from the result's CFItem: no CFItem means level 0, common.
+
+- type: craftingRecipe
+  id: WallpaperBlack
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFDyeBlack
+  result: CFWallpaperBlack
+
+- type: craftingRecipe
+  id: WallpaperGreen
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFDyeGreen
+  result: CFWallpaperGreen
+
+- type: craftingRecipe
+  id: WallpaperPurple
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFDyePurple
+  result: CFWallpaperPurple
+
+- type: craftingRecipe
+  id: WallpaperRed
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFDyeRed
+  result: CFWallpaperRed
+
+- type: craftingRecipe
+  id: WallpaperYellow
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFDyeYellow
+  result: CFWallpaperYellow
+
+- type: craftingRecipe
+  id: WallpaperWhite
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  result: CFWallpaperWhite
+
+- type: craftingRecipe
+  id: WallpaperWhite2
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  result: CFWallpaperWhite2

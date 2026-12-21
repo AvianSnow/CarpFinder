@@ -1,0 +1,23 @@
+# CP14 workbench recipes for items this branch has. Materials and craft times are CP14's.
+# Level and rarity come from the result's CFItem: no CFItem means level 0, common.
+
+- type: craftingRecipe
+  id: GlassFromQuartz
+  tag: CFRecipeMeltingFurnace
+  category: Materials
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFCrystalShardQuartz
+  result: CFGlassSheet1
+
+- type: craftingRecipe
+  id: GlassFromShards
+  tag: CFRecipeMeltingFurnace
+  category: Materials
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFGlassShard
+    count: 2
+  result: CFGlassSheet1

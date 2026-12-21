@@ -1,0 +1,19 @@
+# One formula per recipe in Crafting/Armor/ported.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaWeaponShieldWooden
+  name: formula (wooden shield)
+  components:
+  - type: CFFormula
+    recipes:
+    - WeaponShieldWooden
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaWeaponTowerShieldWooden
+  name: formula (tower shield)
+  components:
+  - type: CFFormula
+    recipes:
+    - WeaponTowerShieldWooden

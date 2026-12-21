@@ -1,0 +1,127 @@
+# One formula per recipe in Crafting/Food/ported.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPlatePie
+  name: formula (pie plate)
+  components:
+  - type: CFFormula
+    recipes:
+    - PlatePie
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSpoon
+  name: formula (spoon)
+  components:
+  - type: CFFormula
+    recipes:
+    - Spoon
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSteelGobletCopper
+  name: formula (copper goblet)
+  components:
+  - type: CFFormula
+    recipes:
+    - SteelGobletCopper
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSteelGobletIron
+  name: formula (iron goblet)
+  components:
+  - type: CFFormula
+    recipes:
+    - SteelGobletIron
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSteelGobletGold
+  name: formula (gold goblet)
+  components:
+  - type: CFFormula
+    recipes:
+    - SteelGobletGold
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFryingPan
+  name: formula (frying pan)
+  components:
+  - type: CFFormula
+    recipes:
+    - FryingPan
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaCookingPot
+  name: formula (cooking pot)
+  components:
+  - type: CFFormula
+    recipes:
+    - CookingPot
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFoodMeatLamb
+  name: formula (lamb cutlet)
+  components:
+  - type: CFFormula
+    recipes:
+    - FoodMeatLamb
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFoodDoughLarge
+  name: formula (large piece of dough)
+  components:
+  - type: CFFormula
+    recipes:
+    - FoodDoughLarge
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFoodDoughMedium
+  name: formula (medium piece of dough)
+  components:
+  - type: CFFormula
+    recipes:
+    - FoodDoughMedium
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFoodDoughMediumFlat
+  name: formula (rolled dough)
+  components:
+  - type: CFFormula
+    recipes:
+    - FoodDoughMediumFlat
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaWoodenBeerMug
+  name: formula (wooden mug)
+  components:
+  - type: CFFormula
+    recipes:
+    - WoodenBeerMug
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPlateWooden
+  name: formula (wooden plate)
+  components:
+  - type: CFFormula
+    recipes:
+    - PlateWooden
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaBowlWooden
+  name: formula (wooden bowl)
+  components:
+  - type: CFFormula
+    recipes:
+    - BowlWooden

@@ -1,0 +1,211 @@
+# Ported from CP14 by the CF converter.
+
+# Pig Meat
+- type: entity
+  id: CFFoodMeatPig
+  parent: CFFoodMeatBase
+  name: raw pig meat
+  description: I've eaten pork, I eat pork, and it looks like I'll be eating pork forever and ever.
+  components:
+  - type: CFItemPrice
+    copper: 5
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    layers:
+      - state: pig_meat1
+        map: [ "random" ]
+  - type: Item
+    size: Small
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 8
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 4
+      - ReagentId: Fat
+        Quantity: 14
+  - type: RandomSprite
+    available:
+      - random:
+          pig_meat1: ""
+          pig_meat4: ""
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodMeatPigCooked
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatPig
+
+- type: entity
+  id: CFFoodMeatPigCooked
+  parent: CFFoodMeatPig
+  name: cooked pig meat
+  components:
+  - type: CFItemPrice
+    copper: 18
+  - type: Sprite
+    layers:
+      - state: pig_meat1_cooked
+        map: [ "random" ]
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 8
+      - ReagentId: Protein
+        Quantity: 4
+      - ReagentId: Fat
+        Quantity: 14
+  - type: RandomSprite
+    available:
+      - random:
+          pig_meat1_cooked: ""
+          pig_meat4_cooked: ""
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatPig
+
+- type: entity
+  id: CFFoodMeatPigLeg
+  parent: CFFoodMeatBase
+  name: raw pig leg meat
+  description: A decent ham, albeit with a large preponderance of bone.
+  components:
+  - type: CFItemPrice
+    copper: 5
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    state: pig_meat5
+  - type: Item
+    size: Small
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 8
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 10
+      - ReagentId: Fat
+        Quantity: 10
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodMeatPigLegCooked
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatLeg
+    - CFMeatPig
+
+- type: entity
+  id: CFFoodMeatPigLegCooked
+  parent: CFFoodMeatPigLeg
+  name: cooked pig leg meat # Jamon? - Хамон?
+  components:
+  - type: CFItemPrice
+    copper: 120
+  - type: Sprite
+    state: pig_meat5_cooked
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 8
+      - ReagentId: Protein
+        Quantity: 10
+      - ReagentId: Fat
+        Quantity: 10
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatLeg
+    - CFMeatPig
+
+- type: entity
+  id: CFFoodMeatPigSlice
+  parent: CFFoodMeatSliceBase
+  name: meat pieces
+  description: Pork meat ball with veins of lard.
+  components:
+  - type: CFItemPrice
+    copper: 3
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    layers:
+      - state: pig_meat6
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 7
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 1.5
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 2
+      - ReagentId: Fat
+        Quantity: 3
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodMeatPigCookedSlice
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatSlice
+    - CFMeatPig
+
+- type: entity
+  id: CFFoodMeatPigCookedSlice
+  parent: CFFoodMeatPigSlice
+  name: cooked meat pieces
+  components:
+  - type: CFItemPrice
+    copper: 10
+  - type: Sprite
+    layers:
+      - state: pig_meat6_cooked
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 7
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 1.5
+      - ReagentId: Protein
+        Quantity: 2
+      - ReagentId: Fat
+        Quantity: 3
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1
+  - type: Tag
+    tags:
+    - CFMeat
+    - CFMeatSlice
+    - CFMeatPig

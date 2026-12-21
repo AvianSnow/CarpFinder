@@ -1,0 +1,43 @@
+# CP14 workbench recipes for items this branch has. Materials and craft times are CP14's.
+# Level and rarity come from the result's CFItem: no CFItem means level 0, common.
+
+# Recipes of our own for weapons. CP14 built these from modular parts, so there is no count to copy.
+# Counts follow CP14's anvil shields: bars for the metal, planks for the haft. Level comes from each result's CFItem.
+
+- type: craftingRecipe
+  id: ThievesToolkit
+  tag: CFRecipeAnvil
+  category: Tools
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+  result: CFThievesToolkit
+
+- type: craftingRecipe
+  id: Shovel
+  tag: CFRecipeAnvil
+  category: Tools
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 1
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 2
+  result: CFShovel
+
+- type: craftingRecipe
+  id: Pick
+  tag: CFRecipeAnvil
+  category: Tools
+  craftTime: 3
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 2
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 2
+  result: CFPick

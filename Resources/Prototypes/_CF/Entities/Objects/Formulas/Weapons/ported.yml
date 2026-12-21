@@ -1,0 +1,37 @@
+# One formula per recipe in Crafting/Weapons/ported.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaCrossboltIron
+  name: formula (bolt)
+  components:
+  - type: CFFormula
+    recipes:
+    - CrossboltIron
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaBaseLightCrossbow
+  name: formula (crossbow)
+  components:
+  - type: CFFormula
+    recipes:
+    - BaseLightCrossbow
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaBaseCrossbow
+  name: formula (heavy crossbow)
+  components:
+  - type: CFFormula
+    recipes:
+    - BaseCrossbow
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaBow
+  name: formula (shortbow)
+  components:
+  - type: CFFormula
+    recipes:
+    - Bow

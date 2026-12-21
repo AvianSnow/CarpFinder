@@ -1,0 +1,81 @@
+# Runes as items. A crafting recipe with attachRune puts one on a weapon or armor on the bench.
+
+- type: entity
+  parent: BaseItem
+  id: CFRuneItemWeaponPotency1
+  name: weapon potency rune (+1)
+  description: "Attack rolls with the weapon gain +1, and it can hold one property rune. Attach it at a workbench."
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Effects/Magic/magic_trap.rsi
+    state: rune_energia
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 3500
+  - type: CFRuneItem
+    kind: WeaponPotency
+
+- type: entity
+  parent: BaseItem
+  id: CFRuneItemStriking
+  name: striking rune
+  description: "The weapon rolls one more damage die. Attach it at a workbench."
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Effects/Magic/magic_trap.rsi
+    state: rune_energia
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 6500
+  - type: CFRuneItem
+    kind: Striking
+
+- type: entity
+  parent: BaseItem
+  id: CFRuneItemArmorPotency1
+  name: armor potency rune (+1)
+  description: "The armor gives +1 more to AC. Attach it at a workbench."
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Effects/Magic/magic_trap.rsi
+    state: rune_energia
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 16000
+  - type: CFRuneItem
+    kind: ArmorPotency
+
+- type: entity
+  parent: BaseItem
+  id: CFRuneItemResilient
+  name: resilient rune
+  description: "The armor gives +1 to saving throws. Attach it at a workbench."
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Effects/Magic/magic_trap.rsi
+    state: rune_energia
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 34000
+  - type: CFRuneItem
+    kind: Resilient

@@ -1,4 +1,4 @@
-# Elixirs brewed in a cauldron (Crafting/recipes_alchemy.yml). Each is drunk in hand, or fed to another
+# Elixirs brewed in a cauldron (Crafting/Alchemy/cauldron.yml). Each is drunk in hand, or fed to another
 # (CFAlchemicalItem), and does what its CFDrinkEffects say. Numbers are the remaster items on Archives of Nethys.
 # Their parent, CFBasePotion, is in ../Potions/potions.yml.
 

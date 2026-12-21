@@ -1,0 +1,51 @@
+# Ported from CP14 by the CF converter. A key matches a lock on keyId.
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyCityGate
+  suffix: City Gate
+  components:
+  - type: Sprite
+    state: key_iron
+  - type: CFKey
+    keyId: CityGate
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyGuardBarracks
+  suffix: Guard Barracks
+  components:
+  - type: Sprite
+    state: key_iron
+  - type: CFKey
+    keyId: GuardBarracks
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyGuardCommander
+  suffix: Guard Commander
+  components:
+  - type: Sprite
+    state: key_mithril
+  - type: CFKey
+    keyId: GuardCommander
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyGuildmaster
+  suffix: Guildmaster
+  components:
+  - type: Sprite
+    state: key_gold
+  - type: CFKey
+    keyId: Guildmaster
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyAdventureGuild
+  suffix: Adventure Guild
+  components:
+  - type: Sprite
+    state: key_gold
+  - type: CFKey
+    keyId: AdventureGuild

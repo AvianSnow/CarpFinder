@@ -128,7 +128,7 @@
     - { mode: 1, name: cf-battle-form-ape, minRank: 2, dice: 2, die: 6, damageType: Bludgeoning, speedFeet: 25, sprite: { sprite: Mobs/Animals/gorilla.rsi, state: crawling } }
     - { mode: 2, name: cf-battle-form-bear, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 30, sprite: { sprite: Mobs/Animals/bear.rsi, state: bear } }
     - { mode: 3, name: cf-battle-form-bull, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 30, sprite: { sprite: Mobs/Animals/Farm/cow.rsi, state: alive } }
-    - { mode: 4, name: cf-battle-form-canine, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 40, sprite: { sprite: _CF/Mobs/Animals/wolf.rsi, state: wolf } }
+    - { mode: 4, name: cf-battle-form-canine, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 40, sprite: { sprite: _CF/Mobs/Creatures/Animal/wolf.rsi, state: wolf } }
     - { mode: 5, name: cf-battle-form-cat, minRank: 2, dice: 2, die: 6, damageType: Piercing, speedFeet: 40, sprite: { sprite: Mobs/Pets/cat.rsi, state: cat } }
     - { mode: 6, name: cf-battle-form-deer, minRank: 2, dice: 2, die: 6, damageType: Piercing, speedFeet: 50, sprite: { sprite: Mobs/Animals/reindeer_buck.rsi, state: reindeer_buck } }
 
@@ -1381,7 +1381,7 @@
     - { mode: 1, name: cf-battle-form-ape, minRank: 2, dice: 2, die: 6, damageType: Bludgeoning, speedFeet: 25, sprite: { sprite: Mobs/Animals/gorilla.rsi, state: crawling } }
     - { mode: 2, name: cf-battle-form-bear, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 30, sprite: { sprite: Mobs/Animals/bear.rsi, state: bear } }
     - { mode: 3, name: cf-battle-form-bull, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 30, sprite: { sprite: Mobs/Animals/Farm/cow.rsi, state: alive } }
-    - { mode: 4, name: cf-battle-form-canine, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 40, sprite: { sprite: _CF/Mobs/Animals/wolf.rsi, state: wolf } }
+    - { mode: 4, name: cf-battle-form-canine, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 40, sprite: { sprite: _CF/Mobs/Creatures/Animal/wolf.rsi, state: wolf } }
     - { mode: 5, name: cf-battle-form-cat, minRank: 2, dice: 2, die: 6, damageType: Piercing, speedFeet: 40, sprite: { sprite: Mobs/Pets/cat.rsi, state: cat } }
     - { mode: 6, name: cf-battle-form-deer, minRank: 2, dice: 2, die: 6, damageType: Piercing, speedFeet: 50, sprite: { sprite: Mobs/Animals/reindeer_buck.rsi, state: reindeer_buck } }
 

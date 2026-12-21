@@ -1,0 +1,21 @@
+# What everyone sets out with. Filled the way stock fills its survival and M.R.E. boxes.
+
+- type: entity
+  parent: FlaskBase
+  id: CFCanteenWater
+  name: canteen
+  description: A dented metal canteen of water.
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Drinks/mreflask.rsi
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Water
+        Quantity: 60
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItemPrice
+    copper: 10 # 1 sp

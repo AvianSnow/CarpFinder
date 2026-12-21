@@ -1,0 +1,51 @@
+# Ported from CP14 by the CF converter.
+
+- type: entity
+  parent: FoodInjectableBase
+  id: CFFoodMeatBase
+  abstract: true
+  categories: [ ForkFiltered ]
+  components:
+  - type: FlavorProfile
+    flavors:
+      - meaty
+  - type: Extractable
+    grindableSolutionName: food
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2.5
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 1
+      - ReagentId: Fat
+        Quantity: 2
+  - type: Temperature
+  - type: InternalTemperature
+  - type: Tag
+    tags:
+    - CFMeat
+
+- type: entity
+  id: CFFoodMeatSliceBase
+  parent: CFFoodMeatBase
+  abstract: true
+  categories: [ ForkFiltered ]
+  components:
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 5
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 0.75
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 0.33
+      - ReagentId: Fat
+        Quantity: 0.75
+  - type: InternalTemperature
+  - type: Tag
+    tags:
+    - CFMeatSlice

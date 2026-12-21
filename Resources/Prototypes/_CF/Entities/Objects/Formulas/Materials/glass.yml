@@ -1,0 +1,19 @@
+# One formula per recipe in Crafting/Materials/glass.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaGlassFromQuartz
+  name: formula (glass from quartz)
+  components:
+  - type: CFFormula
+    recipes:
+    - GlassFromQuartz
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaGlassFromShards
+  name: formula (glass from shards)
+  components:
+  - type: CFFormula
+    recipes:
+    - GlassFromShards

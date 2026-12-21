@@ -1,0 +1,75 @@
+# Vegetables and their slices, from CP14 through .agent/port-scripts/produce.py. Put fixes in the script.
+
+- type: entity
+  id: CFFoodApple
+  parent: FoodInjectableBase
+  categories: [ ForkFiltered ]
+  name: apple
+  description: A fruit for lovers of a quick snack.
+  components:
+  - type: Item
+    size: Tiny
+  - type: FlavorProfile
+    flavors:
+      - apple
+  - type: Solution
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 3.33
+      - ReagentId: Vitamin
+        Quantity: 2.29
+  - type: Sprite
+    sprite: _CP14/Objects/Flora/Farm/apple.rsi
+    layers:
+      - state: base1
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: JuiceApple
+        Quantity: 12
+  - type: ToolRefinable
+    qualityNeeded: Slicing
+    verbText: refined-slice-verb-name
+    refineTime: 1.5
+    refineResult:
+    - id: CFFoodAppleSlice
+      amount: 4
+  - type: Tag
+    tags:
+    - CFFarmFood
+    - CFFruits
+    - Fruit
+  - type: CFItemPrice
+    copper: 2
+
+- type: entity
+  id: CFFoodAppleSlice
+  parent: FoodInjectableBase
+  categories: [ ForkFiltered ]
+  name: apple slice
+  description: Small slices to eat at one time.
+  components:
+  - type: Item
+    size: Tiny
+  - type: FlavorProfile
+    flavors:
+      - apple
+  - type: Sprite
+    sprite: _CP14/Objects/Flora/Farm/apple.rsi
+    layers:
+      - state: slice1
+  - type: Solution
+    solution:
+      maxVol: 4
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 0.83
+      - ReagentId: Vitamin
+        Quantity: 0.57
+  - type: Tag
+    tags:
+    - CFFarmFood
+    - CFFruits
+    - Fruit

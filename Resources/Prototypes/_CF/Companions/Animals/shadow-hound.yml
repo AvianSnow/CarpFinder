@@ -39,7 +39,7 @@
   components:
   - type: Sprite # Nuclear 14's dog in plated barding, in place of the stock corgi.
     drawdepth: Mobs
-    sprite: _CF/Mobs/Pets/dog_mbos.rsi
+    sprite: _CF/Mobs/Creatures/Animal/dog_mbos.rsi
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: dog

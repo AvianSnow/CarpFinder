@@ -1,0 +1,138 @@
+# What quests put in their adventure (CFQuestBoardSystem.PlaceQuests): objectives a player uses for a quest, and the
+# relics and parcels a quest asks for or hands over. None of them is sold: the relics and parcels carry CFQuestOnly,
+# which the shop skips, and have no price. An objective gets its CFQuestTarget in code as it is placed, so one spawned
+# by hand does nothing.
+
+# Objectives: they stand on the floor, block nothing, and are used with an empty hand (or the item they want).
+
+- type: entity
+  id: CFQuestObjectiveBase
+  abstract: true
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    drawdepth: Objects
+    noRot: true
+
+# Push the Button
+- type: entity
+  parent: CFQuestObjectiveBase
+  id: CFQuestRuneStone
+  name: warding rune-stone
+  description: A shard of crystal cut with a ward that has long gone dark. Laying a hand on it might wake it again.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Flora/Crystal/crystal.rsi
+    state: medium1
+    color: "#8fb8ff"
+
+- type: entity
+  parent: CFQuestObjectiveBase
+  id: CFQuestLever
+  name: rusted lever
+  description: An old iron lever, stiff with rust. Something somewhere is still connected to it.
+  components:
+  - type: Sprite
+    sprite: Structures/Wallmounts/switch.rsi
+    layers:
+    - state: base
+    - state: off
+
+- type: entity
+  parent: CFQuestObjectiveBase
+  id: CFQuestWarningBell
+  name: old warning bell
+  description: A bell that once called the whole village in from the fields. Ringing it now will call something.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Misc/bell.rsi
+    state: icon
+
+- type: entity
+  parent: CFQuestObjectiveBase
+  id: CFQuestBeaconBrazier
+  name: beacon brazier
+  description: A cold iron brazier that once guided airships home. It wants fire.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Misc/candles.rsi
+    state: blood_fire
+
+# Mystery
+- type: entity
+  parent: CFQuestObjectiveBase
+  id: CFQuestClue
+  name: something out of place
+  description: Scattered papers, a torn sleeve, a muddy print. Worth a closer look.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Bureaucracy/paper.rsi
+    state: paper_filled
+
+- type: entity
+  parent: CFQuestObjectiveBase
+  id: CFQuestCulpritStash
+  name: hidden stash
+  description: A lantern left burning over a stash someone did not want found.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Tools/crystal_lamp.rsi
+    state: icon
+
+# Lore
+- type: entity
+  parent: CFQuestObjectiveBase
+  id: CFQuestMonolith
+  name: carved monolith
+  description: A head of weathered stone, its sides covered in old writing. Copying it out would take a while.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Decoration/stone_head_high.rsi
+    state: statue_head_h
+
+- type: entity
+  parent: CFQuestObjectiveBase
+  id: CFQuestEpitaph
+  name: forgotten tomb
+  description: A tomb whose name was chiselled away. The epitaph under it is still there.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Decoration/tombstone.rsi
+    state: tomb
+
+# Delivery: where a parcel is handed over.
+- type: entity
+  parent: CFQuestObjectiveBase
+  id: CFQuestWaystone
+  name: hermit's waystone
+  description: A carved stone with a hollow at its foot, where folk leave what they bring for the one who lives out here.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Decoration/waystone.rsi
+    state: waystone
+    offset: 0,0.5
+
+- type: entity
+  parent: CFQuestObjectiveBase
+  id: CFQuestShrine
+  name: wayside shrine
+  description: A small shrine where gifts and messages are left for whoever keeps this place.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Decoration/angel_statue.rsi
+    state: statue1
+
+- type: entity
+  parent: CFQuestObjectiveBase
+  id: CFQuestWardenTomb
+  name: barrow-warden's tomb
+  description: The tomb of the barrow's last warden. Offerings are left in the niche at its head.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Decoration/tombstone.rsi
+    state: cross

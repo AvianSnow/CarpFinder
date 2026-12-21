@@ -1,0 +1,88 @@
+# CP14 workbench recipes. Materials and craft times are CP14's. Stack groups use the plain material.
+
+- type: craftingRecipe
+  id: Scissors
+  tag: CFRecipeAnvil
+  category: Tools
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 1
+  result: CFScissors
+
+- type: craftingRecipe
+  id: Bucket
+  tag: CFRecipeWorkbench
+  category: Tools
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 3
+  - !type:CFItemRequirement
+    protoId: CFRope
+    count: 1
+  result: CFBucket
+
+- type: craftingRecipe
+  id: BucketLucens
+  tag: CFRecipeWorkbench
+  category: Tools
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFLucensWoodenPlanks
+    count: 3
+  - !type:CFItemRequirement
+    protoId: CFRope
+    count: 1
+  result: CFBucketLucens
+
+- type: craftingRecipe
+  id: HandLabeler
+  tag: CFRecipeWorkbench
+  category: Tools
+  craftTime: 3
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 2
+  - !type:CFItemRequirement
+    protoId: CFCrayonWhite
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFCrayonBlack
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFPenFeather
+    count: 1
+  result: CFHandLabeler
+
+- type: craftingRecipe
+  id: Lighter
+  tag: CFRecipeWorkbench
+  category: Tools
+  craftTime: 4
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFStone
+    count: 2
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 1
+  result: CFLighter
+
+- type: craftingRecipe
+  id: RopeFromCloth
+  tag: CFRecipeWorkbench
+  category: Tools
+  craftTime: 4
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 2
+  result: CFRope

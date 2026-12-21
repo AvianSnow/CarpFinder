@@ -1,0 +1,28 @@
+# One formula per recipe in Crafting/Armor/equipment.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaRatArmor
+  name: formula (light barding)
+  components:
+  - type: CFFormula
+    recipes:
+    - RatArmor
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaBuckler
+  name: formula (buckler)
+  components:
+  - type: CFFormula
+    recipes:
+    - Buckler
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSteelShield
+  name: formula (steel shield)
+  components:
+  - type: CFFormula
+    recipes:
+    - SteelShield

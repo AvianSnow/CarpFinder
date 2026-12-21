@@ -1,4 +1,4 @@
-# Alchemical bombs brewed in a cauldron (Crafting/recipes_alchemy.yml). A bomb is a martial thrown weapon with a
+# Alchemical bombs brewed in a cauldron (Crafting/Alchemy/cauldron.yml). A bomb is a martial thrown weapon with a
 # 20-foot range increment: throw it at an enemy and it makes a ranged Strike, then breaks (CFBomb). Every creature
 # within 5 feet of the target takes the splash damage unless the throw was a critical failure. One throw is one bomb.
 # Numbers are the remaster items on Archives of Nethys. A swing with one in hand is not a bomb's business and does not

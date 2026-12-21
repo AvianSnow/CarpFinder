@@ -1,0 +1,75 @@
+# Existing art credits are in each RSI.
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CFBaseLakeFish
+  description: A fresh catch. Use a knife to cut two fillets for cooking.
+  categories: [ ForkFiltered ]
+  components:
+  - type: CFCaughtFish
+  - type: Sprite
+    sprite: _Goobstation/Objects/Specific/Fishing/fish.rsi
+  - type: Item
+    size: Small
+  - type: Butcherable
+    butcherDelay: 1
+    spawned:
+    - id: CFFishFillet
+      amount: 2
+
+- type: entity
+  parent: CFBaseLakeFish
+  id: CFLakeBass
+  name: lake bass
+  components:
+  - type: Sprite
+    state: bass
+
+- type: entity
+  parent: CFBaseLakeFish
+  id: CFLakeCatfish
+  name: catfish
+  components:
+  - type: Sprite
+    state: catfish
+  - type: CFCaughtFish
+    minLength: 25
+    maxLength: 95
+
+- type: entity
+  parent: CFFoodMeatSliceBase
+  id: CFFishFillet
+  name: fresh fish fillet
+  description: A boneless slice of lake fish, ready for the pan.
+  components:
+  - type: Sprite
+    sprite: Corvax/Objects/Consumable/Food/fish.rsi
+    state: whitefish
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFishFilletCooked
+
+- type: entity
+  parent: CFFishFillet
+  id: CFFishFilletCooked
+  name: cooked fish fillet
+  description: The flesh flakes apart at the touch of a fork.
+  components:
+  - type: Sprite
+    state: whitefish-cooked
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 5
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 3
+      - ReagentId: Protein
+        Quantity: 1
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1

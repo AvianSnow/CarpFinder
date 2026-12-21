@@ -1,0 +1,29 @@
+# CP14 workbench recipes. Materials and craft times are CP14's. Stack groups use the plain material.
+
+- type: craftingRecipe
+  id: WeaponShieldWooden
+  tag: CFRecipeAnvil
+  category: Armor
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 3
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 2
+  result: CFWoodenShield
+
+- type: craftingRecipe
+  id: WeaponTowerShieldWooden
+  tag: CFRecipeAnvil
+  category: Armor
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 5
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 4
+  result: CFTowerShield

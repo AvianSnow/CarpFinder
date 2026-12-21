@@ -277,7 +277,7 @@ Built on 14 December 2026 (`CFGOAPDirectiveTest`), not played yet. A creature's 
 - Tactics `Owlbear`: turns, a `Proximity` consideration and no weight for the hurt, the finishable or casters, so it mauls whatever is nearest. Its burst is talon, the Grab, then gnaw on what it holds; with two foes within 2 tiles it screeches as well (`CFActOwlbearScreech`, `Actions/monster_abilities.yml`).
 - Intelligence −4 puts it in the dim tier: it charges through fire, never lava, and its target scores are noisy.
 - It roams within `homeRange` 10 of where it appeared, smashes what stands between it and a foe it saw, and follows up a stair. It has no directives and no lair: see the rulings in the plan.
-- Its numbers are the legacy Bestiary's, since there is no remaster owlbear. Its sprite is `_CF/Mobs/Monster/Animals/owlbear.rsi`, by omsoyk.
+- Its numbers are the legacy Bestiary's, since there is no remaster owlbear. Its sprite is `_CF/Mobs/Creatures/Animal/owlbear.rsi`, by omsoyk.
 
 ## The goblin ambush leader
 

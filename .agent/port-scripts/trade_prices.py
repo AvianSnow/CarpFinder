@@ -51,16 +51,20 @@ RAW = {
         'CFFur': (150, 'Fox Hide'),
         'CFGoodFur': (200, 'Saddle Soft Cured Pelt'),
     },
-    M + 'misc.yml': {
+    M + 'ash.yml': {
         'CFAsh1': (1, 'Soot'),
+    },
+    M + 'glass.yml': {
         'CFGlassSheet1': (50, 'Glass'),
+    },
+    M + 'bone.yml': {
         'CFBone1': (1, 'Chicken Bones'),
     },
     M + 'buckle.yml': {
         'CFIronBuckle': (2, 'Buckle'),
     },
     # Cloth unravels into two strings, so it must not be worth less than they are.
-    M + 'simple.yml': {
+    M + 'textiles.yml': {
         'CFString': (15, 'Waxed Thread'),
         'CFCloth1': (50, 'Gingham'),
     },
@@ -90,10 +94,10 @@ GOODS = {
     G + 'Tools/bucket.yml': {
         'CFBucket': (5, 'Bucket'),
     },
-    G + 'Tools/fork.yml': {
+    O + 'Farming/pitchfork.yml': {
         'CFWeaponFork': (10, 'Pitchfork'),
     },
-    O + 'Weapons/Melee/simple.yml': {
+    O + 'Weapons/Melee/Simple/club.yml': {
         'CFShovel': (200, 'Shovel'),
     },
     G + 'Instruments/instruments.yml': {
@@ -110,7 +114,7 @@ GOODS = {
     G + 'Light/candles.yml': {
         'CFCandle': (1, 'Fat Candles'),
     },
-    O + 'Consumables/Food/Meals_bowl.yml': {
+    G + 'Cookware/bowls.yml': {
         'CFBowlWooden': (2, 'Wooden Bowl'),
     },
 }

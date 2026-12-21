@@ -1,0 +1,48 @@
+# Vegetables and their slices, from CP14 through .agent/port-scripts/produce.py. Put fixes in the script.
+
+- type: entity
+  id: CFFoodPotato
+  parent: FoodInjectableBase
+  categories: [ ForkFiltered ]
+  name: potato
+  description: Cute potato.
+  components:
+  - type: Item
+    size: Tiny
+  - type: FlavorProfile
+    flavors:
+      - potatoes
+  - type: Sprite
+    sprite: _CP14/Objects/Flora/Farm/potato.rsi
+    layers:
+      - state: base1
+        map: [ "random" ]
+  - type: RandomSprite
+    available:
+      - random:
+          base1: ""
+          base2: ""
+          base3: ""
+          base4: ""
+  - type: Solution
+    solution:
+      maxVol: 11
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2.33
+      - ReagentId: Vitamin
+        Quantity: 1.14
+  - type: CFSeed
+    plantProto: CFPlantPotato #TODO sliceable potato
+  - type: Temperature
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodPotatoHot
+  - type: Tag
+    tags:
+    - CFFarmFood
+    - CFVegetable
+    - CFPotato
+  - type: CFItemPrice
+    copper: 2

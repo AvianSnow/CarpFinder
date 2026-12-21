@@ -1,0 +1,27 @@
+# Simple ranged weapons. Crossbows and the sling are built on the longbow's bow pipeline (Martial/bow.yml).
+# Firearms load like crossbows: one round, and each shot pays for its reload.
+
+- type: entity
+  parent: CFLongbow
+  id: CFSling
+  name: sling
+  description: A sling.
+  components:
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Bludgeoning
+    category: Simple
+    group: Sling
+    hands: One
+  - type: CFRangedWeapon
+    rangeIncrementFeet: 50
+    reload: 1
+  # Replaces the longbow's traits: lists are not merged with the parent's.
+  - type: CFTrait
+    traits:
+    - Propulsive
+  - type: CFBulk
+    bulk: 0.1
+  # The rules give a sling away. The shop will not list anything at 0, so it costs 1 copper.
+  - type: CFItemPrice
+    copper: 1

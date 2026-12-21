@@ -1,0 +1,63 @@
+# Ported from CP14 by the CF converter.
+
+# Dino Meat
+- type: entity
+  id: CFFoodMeatDino
+  parent: CFFoodMeatBase
+  name: raw dino meat
+  description: Now who's going to eat who?
+  components:
+  - type: CFItemPrice
+    copper: 5
+  - type: Sprite
+    sprite: _CP14/Objects/Consumable/Food/meat.rsi
+    state: dino_meat1
+  - type: Item
+    size: Small
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 20
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 3.6
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 6
+      - ReagentId: Fat
+        Quantity: 2
+  - type: CFTemperatureTransformation
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFFoodMeatDinoCooked
+  - type: Tag
+    tags:
+    - CFMeat
+
+- type: entity
+  id: CFFoodMeatDinoCooked
+  parent: CFFoodMeatDino
+  name: cooked dino meat
+  components:
+  - type: CFItemPrice
+    copper: 28
+  - type: Sprite
+    state: dino_meat1_cooked
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 20
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 10
+      - ReagentId: Protein
+        Quantity: 6
+      - ReagentId: Fat
+        Quantity: 2
+  - type: CFTemperatureTransformation
+    autoTransformOnCooked: false
+    entries:
+    - temperatureRange: 400, 500
+      transformTo: CFAsh1
+  - type: Tag
+    tags:
+    - CFMeat

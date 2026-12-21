@@ -16,7 +16,7 @@
       scale: 1.5, 1.5
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CF/Mobs/Animals/wolf.rsi
+          sprite: _CF/Mobs/Creatures/Animal/wolf.rsi
           state: wolf
     - type: DamageStateVisuals
       states:

@@ -1,0 +1,323 @@
+# CP14 workbench recipes. Materials and craft times are CP14's. Stack groups use the plain material.
+
+- type: craftingRecipe
+  id: FloorTileFoundation
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFStone
+    count: 1
+  result: CFFloorTileFoundation
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileMarbleBrick
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFMarbleStone
+    count: 1
+  result: CFFloorTileMarbleBrick
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileMarbleSmallbricks
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFMarbleStone
+    count: 1
+  result: CFFloorTileMarbleSmallbricks
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileStonebricks
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFStone
+    count: 1
+  result: CFFloorTileStonebricks
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileStonebricksSmallCarved
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFStone
+    count: 1
+  result: CFFloorTileStonebricksSmallCarved
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileStonebricksSmallCarved2
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFStone
+    count: 1
+  result: CFFloorTileStonebricksSmallCarved2
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileStonebricksSquareCarved
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFStone
+    count: 1
+  result: CFFloorTileStonebricksSquareCarved
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileOakWoodplanks
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 1
+  result: CFFloorTileOakWoodplanks
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileOakWoodplanksBig
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 1
+  result: CFFloorTileOakWoodplanksBig
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileOakWoodplanksCruciform
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 1
+  result: CFFloorTileOakWoodplanksCruciform
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileOakWoodplanksStairs
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 1
+  result: CFFloorTileOakWoodplanksStairs
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileBirchWoodplanks
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFBirchWoodenPlanks
+    count: 1
+  result: CFFloorTileBirchWoodplanks
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileBirchWoodplanksBig
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFBirchWoodenPlanks
+    count: 1
+  result: CFFloorTileBirchWoodplanksBig
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileBirchWoodplanksCruciform
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFBirchWoodenPlanks
+    count: 1
+  result: CFFloorTileBirchWoodplanksCruciform
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorTileBirchWoodplanksStairs
+  tag: CFRecipeWorkbench
+  category: Building
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFBirchWoodenPlanks
+    count: 1
+  result: CFFloorTileBirchWoodplanksStairs
+  resultCount: 4
+
+- type: craftingRecipe
+  id: FloorCarpetItemBlue10
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFDyeBlue
+    count: 1
+  result: CFFloorCarpetItemBlue10
+
+- type: craftingRecipe
+  id: FloorCarpetItemRed10
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFDyeRed
+    count: 1
+  result: CFFloorCarpetItemRed10
+
+- type: craftingRecipe
+  id: FloorCarpetItemCyan10
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFDyeBlue
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFDyeGreen
+    count: 1
+  result: CFFloorCarpetItemCyan10
+
+- type: craftingRecipe
+  id: FloorCarpetItemGreen10
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFDyeGreen
+    count: 1
+  result: CFFloorCarpetItemGreen10
+
+- type: craftingRecipe
+  id: FloorCarpetItemOrange10
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFDyeRed
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFDyeYellow
+    count: 1
+  result: CFFloorCarpetItemOrange10
+
+- type: craftingRecipe
+  id: FloorCarpetItemPurple10
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFDyePurple
+    count: 1
+  result: CFFloorCarpetItemPurple10
+
+- type: craftingRecipe
+  id: FloorCarpetItemBlack10
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFDyeBlack
+    count: 1
+  result: CFFloorCarpetItemBlack10
+
+- type: craftingRecipe
+  id: FloorCarpetItemYellow10
+  tag: CFRecipeSewing
+  category: Building
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCloth
+    count: 10
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  - !type:CFItemRequirement
+    protoId: CFDyeYellow
+    count: 1
+  result: CFFloorCarpetItemYellow10

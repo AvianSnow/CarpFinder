@@ -1,6 +1,6 @@
 # Alchemy ingredients: CP14's wild plants, as they were (Objects/Flora/wild.yml), picked from the plants in
 # Entities/Structures/Flora/wild.yml. Each has a price, so that the ingredients of a potion come to about half its
-# Archives of Nethys price (Crafting/recipes_alchemy.yml). Sage is in fibers.yml beside this file, because it is also farmed.
+# Archives of Nethys price (Crafting/Alchemy/cauldron.yml). Sage is in fibers.yml beside this file, because it is also farmed.
 # Prices are in copper: 100 copper is 1 gp.
 
 - type: entity

@@ -161,7 +161,7 @@ Carps & Crypts is a free, non-commercial game. The files below are under licence
 - `Resources/Audio/Voice/Zombie/zombie-1.ogg`: Zombie 1 by Under7dude. Converted from MP3 to OGG.
 - `Resources/Audio/Voice/Zombie/zombie-2.ogg`: Zombie gargles by Breviceps. Converted from MP3 to OGG.
 - `Resources/Audio/Voice/Zombie/zombie-3.ogg`: Zombie Snarl by gneube. Converted from MP3 to OGG.
-- `Resources/Audio/Weapons/Guns/Misc/selector.ogg`: Taken from tgstation
+- `Resources/Audio/Weapons/Guns/Misc/selector.ogg`: Taken from tgstation, modified by Carrionamita
 - `Resources/Audio/Weapons/Xeno/alien_spitacid.ogg`: Taken from tgstation
 - `Resources/Textures/Clothing/Eyes/Glasses/noir.rsi`: taken from goonstation at commit https://github.com/goonstation/goonstation/commit/9affe47cd1b192f6d1900a64a5b5a07a54251e37
 - `Resources/Textures/Clothing/Head/Soft/bizarresoft.rsi`: Taken from Civ13 from https://github.com/Civ13/Civ13/pull/804, originally ported by Odisurin (GitHub)
@@ -353,10 +353,9 @@ Carps & Crypts is a free, non-commercial game. The files below are under licence
 - `Resources/Textures/_CE/Objects/Materials/stone_heart.rsi`: Created by TheShuEd
 - `Resources/Textures/_CE/Tiles/Concrete/big.png`: Mojave-Sun contributors
 - `Resources/Textures/_CE/Tiles/Concrete/bricks.png`: Mojave-Sun contributors
-- `Resources/Textures/_CF/Mobs/Animals/wolf.rsi`: Taken from Nukapop at commit https://github.com/SeeminglyTypicalUsername/Nukapop13/commit/89d05271fdfd8d662a32139e8ecc0cf9a31e002b
-- `Resources/Textures/_CF/Mobs/Pets/dog_mbos.rsi`: Taken from Nukapop13 and was modified by adom for Nuclear14
-- `Resources/Textures/_CF/Mobs/Pets/rat.rsi`: Created by infrared_baron
-- `Resources/Textures/_CF/Mobs/rat.rsi`: Created by infrared_baron
+- `Resources/Textures/_CF/Mobs/Creatures/Animal/dog_mbos.rsi`: Taken from Nukapop13 and was modified by adom for Nuclear14
+- `Resources/Textures/_CF/Mobs/Creatures/Animal/rat.rsi`: Created by infrared_baron
+- `Resources/Textures/_CF/Mobs/Creatures/Animal/wolf.rsi`: Taken from Nukapop at commit https://github.com/SeeminglyTypicalUsername/Nukapop13/commit/89d05271fdfd8d662a32139e8ecc0cf9a31e002b
 - `Resources/Textures/_CF/Tiles/Concrete/big.png`: Mojave-Sun contributors
 - `Resources/Textures/_CF/Tiles/Concrete/bricks.png`: Mojave-Sun contributors
 - `Resources/Textures/_CP14/Mobs/Pets/rat.rsi`: Created by infrared_baron

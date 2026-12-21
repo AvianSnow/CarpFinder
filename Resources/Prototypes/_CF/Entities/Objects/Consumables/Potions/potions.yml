@@ -1,4 +1,4 @@
-# Potions brewed in a cauldron (Crafting/recipes_alchemy.yml). Each is drunk in hand, or fed to another
+# Potions brewed in a cauldron (Crafting/Alchemy/cauldron.yml). Each is drunk in hand, or fed to another
 # (CFAlchemicalItem), and does what its CFDrinkEffects say. Numbers are the remaster items on Archives of Nethys.
 # The Healing Potion is in CFHealingPotion.yml, and the elixirs, which share CFBasePotion, in ../Elixirs/elixirs.yml.
 

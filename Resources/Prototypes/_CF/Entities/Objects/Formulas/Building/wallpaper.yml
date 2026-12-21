@@ -1,0 +1,64 @@
+# One formula per recipe in Crafting/Building/wallpaper.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaWallpaperBlack
+  name: formula (wallpaper black)
+  components:
+  - type: CFFormula
+    recipes:
+    - WallpaperBlack
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaWallpaperGreen
+  name: formula (wallpaper green)
+  components:
+  - type: CFFormula
+    recipes:
+    - WallpaperGreen
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaWallpaperPurple
+  name: formula (wallpaper purple)
+  components:
+  - type: CFFormula
+    recipes:
+    - WallpaperPurple
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaWallpaperRed
+  name: formula (wallpaper red)
+  components:
+  - type: CFFormula
+    recipes:
+    - WallpaperRed
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaWallpaperYellow
+  name: formula (wallpaper yellow)
+  components:
+  - type: CFFormula
+    recipes:
+    - WallpaperYellow
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaWallpaperWhite
+  name: formula (wallpaper white)
+  components:
+  - type: CFFormula
+    recipes:
+    - WallpaperWhite
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaWallpaperWhite2
+  name: formula (wallpaper white2)
+  components:
+  - type: CFFormula
+    recipes:
+    - WallpaperWhite2

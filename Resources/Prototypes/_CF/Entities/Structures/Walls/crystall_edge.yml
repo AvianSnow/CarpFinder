@@ -33,9 +33,9 @@
   parent: CFWallLeaf
   components:
     - type: Sprite
-      sprite: _CF/Structures/Walls/leaf_autumn.rsi
+      sprite: _CF/Structures/Walls/Natural/leaf_autumn.rsi
     - type: Icon
-      sprite: _CF/Structures/Walls/leaf_autumn.rsi
+      sprite: _CF/Structures/Walls/Natural/leaf_autumn.rsi
 
 - type: entity
   id: CFWallStoneGemOre
@@ -44,9 +44,9 @@
   description: A solid stone natural wall. Something glitters deep in it.
   components:
     - type: Sprite
-      sprite: _CF/Structures/Walls/cave_stone_diamond.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_diamond.rsi
     - type: Icon
-      sprite: _CF/Structures/Walls/cave_stone_diamond.rsi
+      sprite: _CF/Structures/Walls/Natural/cave_stone_diamond.rsi
     - type: Destructible
       thresholds:
         - trigger: !type:DamageTrigger

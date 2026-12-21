@@ -1,0 +1,71 @@
+- type: entity
+  id: CFGlassSheet1
+  parent: BaseItem
+  name: glass sheet
+  description: Treated quartz glass, transmits light well, and is nice to look at!
+  categories: [ ForkFiltered ]
+  components:
+  - type: CFItemPrice
+    copper: 50 # KCTG: Glass
+    fullResale: true
+  - type: Item
+    size: Normal
+  - type: Sprite
+    sprite: _CP14/Objects/Materials/glass.rsi
+    layers:
+      - state: glass
+        map: ["base"]
+  - type: Appearance
+  - type: Stack
+    stackType: CFGlassSheet
+    count: 1
+    baseLayer: base
+    layerStates:
+    - glass
+    - glass_2
+    - glass_3
+  - type: Material
+  - type: PhysicalComposition
+    materialComposition:
+      CFGlass: 10
+
+- type: entity
+  id: CFGlassSheet5
+  parent: CFGlassSheet1
+  suffix: 5
+  components:
+  - type: CFItemPrice
+    copper: 250 # KCTG: Glass, 5 at 5 sp
+    fullResale: true
+  - type: Stack
+    count: 5
+
+- type: entity
+  id: CFGlassSheet10
+  parent: CFGlassSheet1
+  suffix: 10
+  components:
+  - type: CFItemPrice
+    copper: 500 # KCTG: Glass, 10 at 5 sp
+    fullResale: true
+  - type: Stack
+    count: 10
+
+- type: entity
+  id: CFGlassShard
+  parent: ShardGlass
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    layers:
+      - sprite: _CP14/Objects/Materials/glass.rsi
+        state: shard1
+        map: [ "enum.DamageStateVisualLayers.Base" ]
+  - type: RandomSprite
+    available:
+      - enum.DamageStateVisualLayers.Base:
+          shard1: ""
+          shard2: ""
+  - type: PhysicalComposition
+    materialComposition:
+      CFGlass: 5

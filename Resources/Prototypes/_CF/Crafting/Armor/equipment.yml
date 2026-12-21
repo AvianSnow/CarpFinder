@@ -1,0 +1,41 @@
+# CP14 workbench recipes for items this branch has. Materials and craft times are CP14's.
+# Level and rarity come from the result's CFItem: no CFItem means level 0, common.
+
+# Recipes of our own for weapons. CP14 built these from modular parts, so there is no count to copy.
+# Counts follow CP14's anvil shields: bars for the metal, planks for the haft. Level comes from each result's CFItem.
+
+- type: craftingRecipe
+  id: RatArmor
+  tag: CFRecipeAnvil
+  category: Armor
+  craftTime: 4
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 6
+  result: CFRatArmor
+
+- type: craftingRecipe
+  id: Buckler
+  tag: CFRecipeAnvil
+  category: Armor
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 1
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 1
+  result: CFBuckler
+
+- type: craftingRecipe
+  id: SteelShield
+  tag: CFRecipeAnvil
+  category: Armor
+  craftTime: 3
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 3
+  result: CFSteelShield

@@ -1,0 +1,86 @@
+# Vegetables and their slices, from CP14 through .agent/port-scripts/produce.py. Put fixes in the script.
+
+- type: entity
+  id: CFFoodPumpkin
+  parent: FoodInjectableBase
+  categories: [ ForkFiltered ]
+  name: pumpkin
+  description: Big, cool pumpkin.
+  components:
+  - type: Item
+    size: Normal
+  - type: FlavorProfile
+    flavors:
+      - pumpkin
+  - type: Sprite
+    sprite: _CP14/Objects/Flora/Farm/pumpkin.rsi
+    layers:
+      - state: base1
+        map: [ "random" ]
+  - type: RandomSprite
+    available:
+      - random:
+          base1: ""
+          base2: ""
+          base3: ""
+          base4: ""
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: PumpkinFlesh
+        Quantity: 10
+      - ReagentId: Vitamin
+        Quantity: 2
+  - type: ToolRefinable
+    qualityNeeded: Slicing
+    verbText: refined-slice-verb-name
+    refineTime: 2
+    refineResult:
+    - id: CFFoodPumpkinSlice
+      amount: 5
+  - type: Tag
+    tags:
+    - CFFarmFood
+    - CFVegetable
+    - CFPumpkin
+  - type: CFItemPrice
+    copper: 5
+
+- type: entity
+  id: CFFoodPumpkinSlice
+  parent: FoodInjectableBase
+  categories: [ ForkFiltered ]
+  name: pumpkin slice
+  description: Pumpkin! # TODO
+  components:
+  - type: Item
+    size: Tiny
+  - type: FlavorProfile
+    flavors:
+      - pumpkin
+  - type: Sprite
+    sprite: _CP14/Objects/Flora/Farm/pumpkin.rsi
+    layers:
+      - state: slice1
+        map: [ "random" ]
+  - type: RandomSprite
+    available:
+      - random:
+          slice1: ""
+          slice2: ""
+          slice3: ""
+          slice4: ""
+  - type: Solution
+    solution:
+      maxVol: 6 # 1/5 pumpkin
+      reagents:
+      - ReagentId: PumpkinFlesh
+        Quantity: 1.33
+      - ReagentId: Vitamin
+        Quantity: 0.57
+  - type: Tag
+    tags:
+    - CFFarmFood
+    - CFVegetable
+    - CFPumpkin

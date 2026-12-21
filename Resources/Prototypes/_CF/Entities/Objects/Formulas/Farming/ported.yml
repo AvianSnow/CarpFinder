@@ -1,0 +1,100 @@
+# One formula per recipe in Crafting/Farming/ported.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFork
+  name: formula (fork)
+  components:
+  - type: CFFormula
+    recipes:
+    - Fork
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSeedWheat
+  name: formula (wheat seeds)
+  components:
+  - type: CFFormula
+    recipes:
+    - SeedWheat
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSeedTomato
+  name: formula (tomato seeds)
+  components:
+  - type: CFFormula
+    recipes:
+    - SeedTomato
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSeedCabbage
+  name: formula (cabbage seeds)
+  components:
+  - type: CFFormula
+    recipes:
+    - SeedCabbage
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSeedPumpkin
+  name: formula (pumpkin seeds)
+  components:
+  - type: CFFormula
+    recipes:
+    - SeedPumpkin
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSeedCucumber
+  name: formula (cucumber seeds)
+  components:
+  - type: CFFormula
+    recipes:
+    - SeedCucumber
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSeedPepper
+  name: formula (pepper seeds)
+  components:
+  - type: CFFormula
+    recipes:
+    - SeedPepper
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSeedSage
+  name: formula (sage seeds)
+  components:
+  - type: CFFormula
+    recipes:
+    - SeedSage
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSeedCotton
+  name: formula (cotton seeds)
+  components:
+  - type: CFFormula
+    recipes:
+    - SeedCotton
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSackFarming
+  name: formula (produce sack)
+  components:
+  - type: CFFormula
+    recipes:
+    - SackFarming
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSackFarmingSeed
+  name: formula (seed sack)
+  components:
+  - type: CFFormula
+    recipes:
+    - SackFarmingSeed

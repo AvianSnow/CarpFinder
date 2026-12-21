@@ -1,0 +1,45 @@
+# One formula per recipe in Crafting/Runes/etchings.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaEtchEsvadir
+  name: formula (etch Esvadir)
+  components:
+  - type: CFItemPrice
+    copper: 100
+  - type: CFFormula
+    recipes:
+    - EtchEsvadir
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaEtchHoltrik
+  name: formula (etch Holtrik)
+  components:
+  - type: CFItemPrice
+    copper: 100
+  - type: CFFormula
+    recipes:
+    - EtchHoltrik
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaEtchMarssyl
+  name: formula (etch Marssyl)
+  components:
+  - type: CFItemPrice
+    copper: 100
+  - type: CFFormula
+    recipes:
+    - EtchMarssyl
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaEtchOljinex
+  name: formula (etch Oljinex)
+  components:
+  - type: CFItemPrice
+    copper: 100
+  - type: CFFormula
+    recipes:
+    - EtchOljinex

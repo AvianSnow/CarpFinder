@@ -1,0 +1,17 @@
+- type: entity
+  parent: [ CFMobYellowMuskThrall, CFSummonedCreature ]
+  id: CFSummonedYellowMuskThrall
+  suffix: Summoned
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Passive
+
+- type: entity
+  parent: [ CFMobGourdLeshy, CFSummonedCreature ]
+  id: CFSummonedGourdLeshy
+  suffix: Summoned
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Passive

@@ -14,7 +14,7 @@
       drawdepth: Mobs
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CF/Mobs/Monster/slime.rsi
+          sprite: _CF/Mobs/Creatures/Ooze/slime.rsi
           state: base
     - type: DamageStateVisuals
       states:

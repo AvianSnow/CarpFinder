@@ -1,0 +1,52 @@
+# Martial melee weapons. Printed Player Core, Guns & Gears and War of Immortals rows, checked in CFGearPortTest.
+# Sprites are Crystall Edge's, CP14's and the Starlight import's, each kept in its own folder with its meta.json licence.
+# holsters.py writes the Clothing blocks.
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFKhakkhara
+  name: khakkhara
+  description: A monk's staff topped by a ring hung with smaller rings that jingle as it moves.
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/Tools/Weapons/Melee/Staff/wooden.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _CE/Objects/Tools/Weapons/Melee/Staff/wooden.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CE/Objects/Tools/Weapons/Melee/Staff/wooden.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CE/Objects/Tools/Weapons/Melee/Staff/wooden.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CE/Objects/Tools/Weapons/Melee/Staff/wooden.rsi
+        state: equipped-NECK
+  - type: MeleeWeapon
+    soundHit:
+      collection: MetalThud
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Bludgeoning
+    category: Martial
+    group: Club
+    hands: One
+  - type: CFItem
+    rarity: Uncommon
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - Monk
+    - Shove
+    - TwoHandD10
+    - VersatileP
+  - type: CFItemPrice
+    copper: 200
+  - type: Wieldable

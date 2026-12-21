@@ -1,0 +1,58 @@
+# CP14 workbench recipes. Materials and craft times are CP14's. Stack groups use the plain material.
+
+- type: craftingRecipe
+  id: CrossboltIron
+  tag: CFRecipeAnvil
+  category: Weapons
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 1
+  result: CFBolt
+  resultCount: 5
+
+- type: craftingRecipe
+  id: BaseLightCrossbow
+  tag: CFRecipeAnvil
+  category: Weapons
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCopperBar
+    count: 1
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 3
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  result: CFCrossbow
+
+- type: craftingRecipe
+  id: BaseCrossbow
+  tag: CFRecipeAnvil
+  category: Weapons
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 5
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 2
+  result: CFHeavyCrossbow
+
+- type: craftingRecipe
+  id: Bow
+  tag: CFRecipeWorkbench
+  category: Weapons
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 4
+  - !type:CFItemRequirement
+    protoId: CFString
+    count: 1
+  result: CFShortbow

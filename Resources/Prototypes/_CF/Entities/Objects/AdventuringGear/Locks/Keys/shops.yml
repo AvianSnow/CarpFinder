@@ -1,0 +1,101 @@
+# Ported from CP14 by the CF converter. A key matches a lock on keyId.
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyAlchemy1
+  suffix: Alchemy 1
+  components:
+  - type: Sprite
+    state: key_iron
+  - type: CFKey
+    keyId: Alchemy1
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyAlchemy2
+  suffix: Alchemy 2
+  components:
+  - type: Sprite
+    state: key_iron
+  - type: CFKey
+    keyId: Alchemy2
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyBlacksmith1
+  suffix: Blacksmith 1
+  components:
+  - type: Sprite
+    state: key_iron
+  - type: CFKey
+    keyId: Blacksmith1
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyBlacksmith2
+  suffix: Blacksmith 2
+  components:
+  - type: Sprite
+    state: key_iron
+  - type: CFKey
+    keyId: Blacksmith2
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyMerchantShopPublic
+  suffix: Merchant public shop
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: ShopPublic
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyMerchantShop1
+  suffix: Merchant shop 1
+  components:
+  - type: Sprite
+    state: key_iron
+  - type: CFKey
+    keyId: Shop1
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyMerchantShop2
+  suffix: Merchant shop 2
+  components:
+  - type: Sprite
+    state: key_iron
+  - type: CFKey
+    keyId: Shop2
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyMerchantShop3
+  suffix: Merchant shop 3
+  components:
+  - type: Sprite
+    state: key_iron
+  - type: CFKey
+    keyId: Shop3
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyBlacksmith3
+  suffix: Blacksmith3
+  components:
+  - type: Sprite
+    state: key_iron
+  - type: CFKey
+    keyId: Blacksmith3
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyAlchemy3
+  suffix: Alchemy3
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: Alchemy3

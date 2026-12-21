@@ -1,0 +1,179 @@
+# Simple melee weapons. Printed Player Core and Guns & Gears rows, checked in CFGearPortTest.
+# holsters.py writes the Clothing blocks.
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFShovel
+  name: shovel
+  description: A shovel.
+  components:
+  - type: CFItemPrice
+    copper: 200 # KCTG: Shovel
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/Shovel/iron.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _CP14/Objects/Weapons/Melee/Shovel/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/Shovel/iron.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CP14/Objects/Weapons/Melee/Shovel/iron.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/Shovel/iron.rsi
+        state: equipped-NECK
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Bludgeoning
+    category: Simple
+    group: Club
+    hands: Two
+    improvised: true
+  - type: CFBulk
+    bulk: 1
+  - type: Wieldable
+  - type: MeleeRequiresWield
+  - type: Tool
+    qualities:
+    - CFDigging
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFStaff
+  name: staff
+  description: A staff.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _CP14/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CP14/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CP14/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+        state: equipped-NECK
+  - type: CFWeapon
+    damageDie: 4
+    damageType: Bludgeoning
+    category: Simple
+    group: Club
+    hands: One
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - Monk
+    - TwoHandD8
+  # The rules give a staff away. The shop will not list anything at 0, so it costs 1 copper.
+  - type: CFItemPrice
+    copper: 1
+  - type: Wieldable
+
+# The rules give a club away. The shop will not list anything at 0, so it costs 1 copper.
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFClub
+  name: club
+  description: A heavy length of wood.
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/Tools/Weapons/Melee/Club/wooden.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _CE/Objects/Tools/Weapons/Melee/Club/wooden.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CE/Objects/Tools/Weapons/Melee/Club/wooden.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CE/Objects/Tools/Weapons/Melee/Club/wooden.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CE/Objects/Tools/Weapons/Melee/Club/wooden.rsi
+        state: equipped-NECK
+  - type: MeleeWeapon
+    soundHit:
+      collection: MetalThud
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Bludgeoning
+    category: Simple
+    group: Club
+    hands: One
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - Thrown10
+  - type: CFItemPrice
+    copper: 1
+  - type: LandAtCursor
+
+# The gavel sprite has no inhand states: it is held as CP14's hammer.
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFWarGavel
+  name: war gavel
+  description: A heavy wooden hammer head set with teeth.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Tools/gavelhammer.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+        state: equipped-BELT
+      neck:
+      - sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi
+        state: equipped-BELT
+  - type: MeleeWeapon
+    soundHit:
+      collection: MetalThud
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Bludgeoning
+    category: Simple
+    group: Club
+    hands: One
+  - type: CFItem
+    rarity: Uncommon
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - VersatileP
+  - type: CFItemPrice
+    copper: 20

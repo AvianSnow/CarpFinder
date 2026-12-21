@@ -1,0 +1,71 @@
+# Ported from CP14 by the CF converter. A key matches a lock on keyId.
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyTavernHall
+  suffix: Tavern Hall
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: TavernHall
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyTavernStaff
+  suffix: Tavern Staff
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: TavernStaff
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyTavernDorms1
+  suffix: Tavern Dorms 1
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: TavernDorms1
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyTavernDorms2
+  suffix: Tavern Dorms 2
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: TavernDorms2
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyTavernDorms3
+  suffix: Tavern Dorms 3
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: TavernDorms3
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyTavernDorms4
+  suffix: Tavern Dorms 4
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: TavernDorms4
+
+- type: entity
+  parent: CFBaseKey
+  id: CFKeyTavernDorms5
+  suffix: Tavern Dorms 5
+  components:
+  - type: Sprite
+    state: key_copper
+  - type: CFKey
+    keyId: TavernDorms5

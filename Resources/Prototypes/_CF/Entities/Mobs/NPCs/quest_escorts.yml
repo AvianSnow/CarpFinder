@@ -1,0 +1,72 @@
+# Escort: people lost in an adventure. Used with an empty hand, one follows whoever found them as a companion that
+# never fights, and counts once aboard an airship. Only monsters can harm them (CFQuestCharge). Until found they keep
+# to where they are.
+- type: cfGoapProfile
+  id: Escortee
+  maxSpeed: 1
+  wanderDistance: 2
+  wanderRestMin: 3
+  wanderRestMax: 8
+  fleeHealth: 0
+
+- type: startingGear
+  id: CFQuestEscorteeGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    shoes: CFClothingCommonShoes
+
+- type: entity
+  parent: [ MobHuman, CFGOAPBrain ]
+  id: CFQuestEscorteeBase
+  abstract: true
+  components:
+  - type: CFFaction
+    faction: Neutral
+  - type: CFQuestCharge
+  - type: CFCombatant
+    level: 0
+    armorClass: 14
+    maxHp: 20
+    currentHp: 20
+  - type: CFAbilityScore
+    abilityModifiers:
+      Strength: 0
+      Dexterity: 1
+      Constitution: 1
+      Intelligence: 0
+      Wisdom: 1
+      Charisma: 0
+  - type: SSDIndicator
+    isSSD: false
+  - type: CFGOAP
+    profile: Escortee
+    homeRange: 2
+    keepOwnLists: true
+    goals: [ PutOutFire, GoHome, Idle ]
+    actions: [ PutOutFire, GoHome, Wander ]
+  - type: Loadout
+    prototypes: [ CFQuestEscorteeGear ]
+
+- type: entity
+  parent: CFQuestEscorteeBase
+  id: CFQuestHermit
+  name: Odo the hermit
+  description: An old man with a long beard and a longer memory, who has finally had enough of his woods.
+
+- type: entity
+  parent: CFQuestEscorteeBase
+  id: CFQuestScout
+  name: Ysolde, a lost scout
+  description: A scout of the castle's watch, out of arrows and out of luck.
+
+- type: entity
+  parent: CFQuestEscorteeBase
+  id: CFQuestPilgrim
+  name: Brother Anselm
+  description: A pilgrim who went to pray among the dead and found the dead were not resting.
+
+- type: entity
+  parent: CFQuestEscorteeBase
+  id: CFQuestApprentice
+  name: Pell, a runaway apprentice
+  description: A young alchemist's apprentice who went looking for rare herbs and found the things that guard them.

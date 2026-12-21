@@ -37,7 +37,7 @@ public sealed partial class CFSummonOption
     [DataField(required: true)]
     public int Rank;
 
-    /// <summary>A creature parented on its monster and on <c>CFSummonedCreature</c>. See <c>Entities/Mobs/summons.yml</c>.</summary>
+    /// <summary>A creature parented on its monster and on <c>CFSummonedCreature</c>. See <c>Entities/Mobs/Summons/animal.yml</c>.</summary>
     [DataField(required: true)]
     public EntProtoId Prototype;
 }

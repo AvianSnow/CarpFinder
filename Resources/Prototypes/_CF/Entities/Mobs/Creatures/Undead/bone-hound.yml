@@ -15,7 +15,7 @@
       scale: 1.5, 1.5
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CF/Mobs/Monster/bone_hound.rsi
+          sprite: _CF/Mobs/Creatures/Undead/bone_hound.rsi
           state: live
     - type: DamageStateVisuals
       states:

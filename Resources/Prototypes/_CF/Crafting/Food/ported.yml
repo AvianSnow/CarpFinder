@@ -1,0 +1,162 @@
+# CP14 workbench recipes. Materials and craft times are CP14's. Stack groups use the plain material.
+
+- type: craftingRecipe
+  id: PlatePie
+  tag: CFRecipeAnvil
+  category: Food
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 1
+  result: CFPlatePie
+
+- type: craftingRecipe
+  id: Spoon
+  tag: CFRecipeAnvil
+  category: Food
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 1
+  result: CFSpoon
+  resultCount: 3
+
+- type: craftingRecipe
+  id: SteelGobletCopper
+  tag: CFRecipeAnvil
+  category: Food
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFCopperBar
+    count: 1
+  result: CFSteelGobletCopper
+
+- type: craftingRecipe
+  id: SteelGobletIron
+  tag: CFRecipeAnvil
+  category: Food
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 1
+  result: CFSteelGobletIron
+
+- type: craftingRecipe
+  id: SteelGobletGold
+  tag: CFRecipeAnvil
+  category: Food
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFGoldBar
+    count: 1
+  result: CFSteelGobletGold
+
+- type: craftingRecipe
+  id: FryingPan
+  tag: CFRecipeAnvil
+  category: Food
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 2
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 1
+  result: CFFryingPan
+
+- type: craftingRecipe
+  id: CookingPot
+  tag: CFRecipeAnvil
+  category: Food
+  craftTime: 1
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 3
+  result: CFCookingPot
+
+- type: craftingRecipe
+  id: FoodMeatLamb
+  tag: CFRecipeCooking
+  category: Food
+  craftTime: 2
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFFoodMeatLambSlice
+    count: 2
+  - !type:CFItemRequirement
+    protoId: CFFoodEgg
+    count: 1
+  result: CFFoodMeatLambCutlet
+
+- type: craftingRecipe
+  id: FoodDoughLarge
+  tag: CFRecipeCooking
+  category: Food
+  craftTime: 2
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFFoodDoughMedium
+    count: 4
+  result: CFFoodDoughLarge
+
+- type: craftingRecipe
+  id: FoodDoughMedium
+  tag: CFRecipeCooking
+  category: Food
+  craftTime: 1
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFWheat
+    count: 1
+  result: CFFoodDoughMedium
+
+- type: craftingRecipe
+  id: FoodDoughMediumFlat
+  tag: CFRecipeCooking
+  category: Food
+  craftTime: 2
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFFoodDoughMedium
+    count: 1
+  result: CFFoodDoughMediumFlat
+
+- type: craftingRecipe
+  id: WoodenBeerMug
+  tag: CFRecipeWorkbench
+  category: Food
+  craftTime: 3
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 2
+  result: CFWoodenBeerMug
+
+- type: craftingRecipe
+  id: PlateWooden
+  tag: CFRecipeWorkbench
+  category: Food
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 2
+  result: CFPlateWooden
+
+- type: craftingRecipe
+  id: BowlWooden
+  tag: CFRecipeWorkbench
+  category: Food
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 2
+  result: CFBowlWooden

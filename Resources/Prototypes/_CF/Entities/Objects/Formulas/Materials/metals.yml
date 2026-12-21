@@ -1,0 +1,46 @@
+# One formula per recipe in Crafting/Materials/metals.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaIronBuckle
+  name: formula (iron buckle)
+  components:
+  - type: CFFormula
+    recipes:
+    - IronBuckle
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaCopperBar
+  name: formula (copper bar)
+  components:
+  - type: CFFormula
+    recipes:
+    - CopperBar
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaIronBar
+  name: formula (iron bar)
+  components:
+  - type: CFFormula
+    recipes:
+    - IronBar
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaGoldBar
+  name: formula (gold bar)
+  components:
+  - type: CFFormula
+    recipes:
+    - GoldBar
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaMithrilBar
+  name: formula (mithril bar)
+  components:
+  - type: CFFormula
+    recipes:
+    - MithrilBar

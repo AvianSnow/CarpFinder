@@ -1,0 +1,154 @@
+# One formula per recipe in Crafting/Goods/ported.yml.
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaCrayonWhite
+  name: formula (white crayon)
+  components:
+  - type: CFFormula
+    recipes:
+    - CrayonWhite
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaCrayonRed
+  name: formula (red crayon)
+  components:
+  - type: CFFormula
+    recipes:
+    - CrayonRed
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaCrayonBlue
+  name: formula (blue crayon)
+  components:
+  - type: CFFormula
+    recipes:
+    - CrayonBlue
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaCrayonYellow
+  name: formula (yellow crayon)
+  components:
+  - type: CFFormula
+    recipes:
+    - CrayonYellow
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaCrayonGreen
+  name: formula (green crayon)
+  components:
+  - type: CFFormula
+    recipes:
+    - CrayonGreen
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaCrayonPurple
+  name: formula (purple crayon)
+  components:
+  - type: CFFormula
+    recipes:
+    - CrayonPurple
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFluteInstrument
+  name: formula (flute)
+  components:
+  - type: CFFormula
+    recipes:
+    - FluteInstrument
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaLyraInstrument
+  name: formula (lyra)
+  components:
+  - type: CFFormula
+    recipes:
+    - LyraInstrument
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaLuteInstrument
+  name: formula (lute)
+  components:
+  - type: CFFormula
+    recipes:
+    - LuteInstrument
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaOpenSign
+  name: formula (flip sign "Open)
+  components:
+  - type: CFFormula
+    recipes:
+    - OpenSign
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaHumanPlushie
+  name: formula (human plushie)
+  components:
+  - type: CFFormula
+    recipes:
+    - HumanPlushie
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaDwarfPlushie
+  name: formula (dwarf plushie)
+  components:
+  - type: CFFormula
+    recipes:
+    - DwarfPlushie
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaGoblinPlushie
+  name: formula (goblin plushie)
+  components:
+  - type: CFFormula
+    recipes:
+    - GoblinPlushie
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaTieflingPlushie
+  name: formula (tiefling plushie)
+  components:
+  - type: CFFormula
+    recipes:
+    - TieflingPlushie
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSilvaPlushie
+  name: formula (silva plushie)
+  components:
+  - type: CFFormula
+    recipes:
+    - SilvaPlushie
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaCarcatPlushie
+  name: formula (carcat plushie)
+  components:
+  - type: CFFormula
+    recipes:
+    - CarcatPlushie
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaFrogPlushie
+  name: formula (frog plushie)
+  components:
+  - type: CFFormula
+    recipes:
+    - FrogPlushie

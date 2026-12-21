@@ -1,0 +1,51 @@
+# Arrows, bolts and firearm rounds, and the quiver, case and pouch they are sold in.
+
+- type: entity
+  parent: CFArrow
+  id: CFBolt
+  name: bolt
+  description: A short, heavy crossbow bolt.
+  components:
+  - type: Tag
+    tags:
+    - CFBolt
+
+- type: entity
+  parent: ClothingBeltQuiver
+  id: CFBoltCaseFilled
+  name: bolt case
+  description: A case of crossbow bolts.
+  components:
+  # Crystall Edge's quiver, as the arrow quiver has.
+  - type: Sprite
+    sprite: /Textures/_CE/Clothing/Belt/quiver.rsi
+    layers:
+    - state: icon
+    - map: [ "enum.StorageContainerVisualLayers.Fill" ]
+      visible: false
+  - type: Clothing
+    sprite: /Textures/_CE/Clothing/Belt/quiver.rsi
+  - type: CFItemPrice
+    copper: 10
+    category: Ammunition
+  # Light, as the quiver is: ten bolts are light Bulk.
+  - type: CFBulk
+    bulk: 0.1
+  - type: Storage
+    whitelist:
+      tags:
+      - CFBolt
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFBolt
+        - id: CFBolt
+        - id: CFBolt
+        - id: CFBolt
+        - id: CFBolt
+        - id: CFBolt
+        - id: CFBolt
+        - id: CFBolt
+        - id: CFBolt
+        - id: CFBolt

@@ -1,0 +1,26 @@
+- type: entity
+  parent: [ CFMobGiantRat, CFSummonedCreature ]
+  id: CFSummonedGiantRat
+  suffix: Summoned
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Passive
+
+- type: entity
+  parent: [ CFMobWolf, CFSummonedCreature ]
+  id: CFSummonedWolf
+  suffix: Summoned
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Passive
+
+- type: entity
+  parent: [ CFMobBoar, CFSummonedCreature ]
+  id: CFSummonedBoar
+  suffix: Summoned
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Passive

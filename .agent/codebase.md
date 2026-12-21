@@ -344,24 +344,24 @@ The character editor and character window are swapped with csproj `Compile Remov
 
 ## Item prototypes
 
-Sorted on 17 December 2026 the way Pathfinder 2e sorts equipment (Archives of Nethys), under `Resources/Prototypes/_CF/Entities/Objects/`. Ids did not change. A new item goes in the folder of its category, and a weapon or armor in the file of the `category` its own data has.
+Use [Pathfinder equipment categories](https://2e.aonprd.com/Equipment.aspx) under `Resources/Prototypes/_CF/Entities/Objects/`. Keep variants that are normally edited together in one file. Split unrelated groups into files named for the group. References in game use the existing prototype IDs.
 
-| Folder | Holds |
+| Folder | How to find an item |
 |---|---|
-| `Weapons/` | `_base.yml` (the weapon bases), `Melee/` and `Ranged/` each with `simple.yml`, `martial.yml` and `advanced.yml`, `Ranged/_base.yml` (the firearm bases), `Ammunition/ammunition.yml` (arrows, bolts, rounds, and the quiver, case and pouch) |
-| `Armor/` | `light.yml`, `medium.yml`, `heavy.yml` |
-| `Shields/` | `shields.yml`, with `CFBaseShield` |
-| `AdventuringGear/` | `adventurers_kit.yml`, `Clothing/`, `Containers/` (pouches, sacks, the wallet, the kobold pack), `Instruments/`, `Light/` (lantern, torches, candles), `Locks/` (lock grades and keys), `PetGear/`, `Tools/` (toolkits, crowbar, survival knife, cookware, cauldron, mortar, bucket, rope and the like) |
-| `Consumables/` | `Potions/`, `Elixirs/`, `Bombs/` (bombs and versatile vials), `Food/` (CP14's food, produce, leshy fruit), `Drink/` (bottles, goblets, mugs) |
-| `MagicItems/` | The resurrection gem |
-| `Runes/` | `runes.yml`: rune items and Runesmith etchings |
-| `Treasure/` | `coins.yml`, `gems.yml`, `art.yml`, `TradeGoods/` (ores, bars, hides, wood, cloth, fibers, alchemy ingredients, fur), `Keepsakes/` (dice, plushies) |
+| `Weapons/` | Choose `Melee` or `Ranged`, then the proficiency category and the weapon's `group`. Rapier is in `Melee/Martial/sword.yml`, Crossbow in `Ranged/Simple/crossbow.yml`. A thrown melee weapon stays in its melee group. `Ammunition/` pairs arrows, bolts and rounds with their containers. |
+| `Armor/`, `Shields/` | Armor stays together by weight. Shields share a base and one file. |
+| `AdventuringGear/` | Look under `Kits`, `Containers`, `Clothing`, `PetGear`, `Fishing`, `Light`, `Locks`, `Instruments`, `Books`, `Writing`, `Signs`, `Cookware` and `Tools`. Key sets are in `Locks/Keys/`. |
+| `Consumables/` | `Food/Meat/` groups cuts by source. `Food/Produce/` keeps each crop and its slices together. Dishes go in `Food/Meals/`. Other groups include `Potions`, `Bombs`, `Poisons`, `Elixirs` and `Alchemical`. |
+| `MagicItems/`, `Runes/` | Spell pages, the resurrection gem and everburning torch are magic items. Rune items split into fundamental, property and etching files. Rules stay in `Items/property_runes.yml` and `Combat/runes.yml`. |
+| `Treasure/` | Coins, gems, `Art/` (figurines and paintings), `Keepsakes/` and `TradeGoods/` by material. |
+| `ClassGear/`, `Farming/`, `Materials/`, `Wallpaper/` | Class equipment, farm tools and seeds, tile stacks and wall coverings. |
+| `Quests/` | Parcels and relics. Objectives and wards go under `Entities/Structures/Quests/`, escorted characters under `Entities/Mobs/NPCs/`. |
 
-Not Pathfinder items, so left in feature folders: `Formulas/`, `Wallpaper/`, `Farming/` (seeds, the farm fork), `Materials/` (only floor and roof tiles now), `Misc/` (class kit: implements, innovations, the banner, the verdant seed), `Quests/quest_objects.yml` (mostly structures and people), and under `Ported/Objects/` the paperwork, carpets, crayons, signs and tile items. `cfPropertyRune` data is `Items/property_runes.yml` and `cfRune` data `Combat/runes.yml`: neither is an entity.
+Pair `Crafting/<category>/<group>.yml` with `Entities/Objects/Formulas/<category>/<group>.yml`. The two trees use the same recipe category and file name. Formula bases and handbooks stay at the root of `Formulas/`. Only `ported.yml` in each category belongs to `recipes.py`. Add hand-written recipes to a separate file. `produce.py` writes one file per crop. Check `trade_prices.py` and `food_prices.py` when moving priced items. The older `world.py` and `finish.py` layout guards still apply.
 
-Files that hold something from another category, kept whole: `AdventuringGear/Light/light.yml` (a magic torch, a spell's orb and a wall lamp beside the lantern), `AdventuringGear/Tools/cooking.yml` (flour beside the mortar), `AdventuringGear/Locks/locks.yml` (a locked door), `Consumables/Bombs/vials.yml` (one vial heals). The dart and javelin are in `Weapons/Melee/simple.yml`, because here they are melee weapons with a thrown trait.
+## Creature files and sprites
 
-`trade_prices.py`, `food_prices.py` and `produce.py` know these paths. `world.py` and `finish.py` stop at a guard: they would write the old `Ported/Objects` files back, and every id would exist twice.
+Match `Resources/Prototypes/_CF/Entities/Mobs/Creatures/<type>/` with `Resources/Textures/_CF/Mobs/Creatures/<type>/`. Use the same RSI from wild creatures, summons, companions and forms. A sprite can have several states that share pixels. Compare every state, animation, licence and credit before merging two RSIs. Keep separately replaceable white placeholders for missing art. See [the creature guide](importcreatures.md) for body, sprite and summon conventions.
 
 ## Prototype kinds
 
@@ -379,8 +379,8 @@ For a new spell, add two matching files under `Resources/Prototypes/_CF/`. Put t
 | `CFKoboldWarrior` | A hostile with a monster stat block |
 | `CFMobBoar`, `CFMobGiantRat`, ... | Monster Core creatures, one file each under `Entities/Mobs/Creatures/<creature type>/` |
 | `CFMobSkeletonguardMelee`, `CFMobSkeletonguardRanged` | Skeleton Guards with a scimitar and a shortbow, in `Entities/Mobs/Creatures/Undead/skeleton-guard.yml` |
-| `CFMobJuvenileHornedDragon` | A level 4 boss from the Beginner Box Adventure, on its own sprite in `_CF/Mobs/Monster/Dragon/horned_dragon.rsi`. Poison Breath, a toxic cloud that spreads over the cone and makes anyone in it roll, and it keeps a lair 30 tiles across (`CFGOAPLair`): it goes for anyone it sees or is hurt by inside it, and turns back at the edge |
-| `CFMobWolf` | On Nuclear 14's wolf sprite (`_CF/Mobs/Animals/wolf.rsi`), with Pack Attack. Set a spawner's `encounter` to `WolfPack` for four that flank |
+| `CFMobJuvenileHornedDragon` | A level 4 boss from the Beginner Box Adventure, on its own sprite in `_CF/Mobs/Creatures/Dragon/horned_dragon.rsi`. Poison Breath, a toxic cloud that spreads over the cone and makes anyone in it roll, and it keeps a lair 30 tiles across (`CFGOAPLair`): it goes for anyone it sees or is hurt by inside it, and turns back at the edge |
+| `CFMobWolf` | On Nuclear 14's wolf sprite (`_CF/Mobs/Creatures/Animal/wolf.rsi`), with Pack Attack. Set a spawner's `encounter` to `WolfPack` for four that flank |
 | `CFMobHobgoblinSoldierMelee`, `CFMobHobgoblinSoldierRanged` | Hobgoblin Soldiers on the same body: longsword and shield, or shortbow with the longsword as a sidearm. In `Humanoid/hobgoblin-soldier.yml` |
 | `CFMobGoblinWarriorMelee`, `CFMobGoblinWarriorRanged` | Goblin Warriors on the `_CE` goblin body, with a dogslicer and a shortbow, in `Entities/Mobs/Creatures/Humanoid/goblin-warrior.yml` |
 | `CFMobZombieShambler`, `CFMobPlagueZombie`, `CFMobGhoulStalker`, `CFMobSkeletalChampion`, `CFMobBoneHound`, `CFMobShadow` | Undead, in `Entities/Mobs/Creatures/Undead/`. Encounters `ZombiePack`, `GhoulAndItsDead`, `SkeletalPatrol` |

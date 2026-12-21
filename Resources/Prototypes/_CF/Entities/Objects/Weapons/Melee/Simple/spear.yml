@@ -1,0 +1,49 @@
+# Simple melee weapons. Printed Player Core and Guns & Gears rows, checked in CFGearPortTest.
+# holsters.py writes the Clothing blocks.
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFSpear
+  name: spear
+  description: A spear.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/Spear/iron.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _CP14/Objects/Weapons/Melee/Spear/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/Spear/iron.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CP14/Objects/Weapons/Melee/Spear/iron.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/Spear/iron.rsi
+        state: equipped-NECK
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Piercing
+    category: Simple
+    group: Spear
+    hands: One
+  - type: CFBulk
+    bulk: 1
+  - type: CFTrait
+    traits:
+    - Thrown20
+  - type: CFItemPrice
+    copper: 10
+  - type: ThrowingAngle
+    angle: -90
+  - type: LandAtCursor
+  # CFStrikeSystem sticks it in what a Strike hits. Stock would stick it in anything it touched, hit or miss.
+  - type: EmbeddableProjectile
+    embedOnThrow: false
+    removalTime: 1.5
