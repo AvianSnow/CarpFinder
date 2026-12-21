@@ -18,6 +18,7 @@ using Content.Server.Station.Systems;
 using Content.Shared.Maps;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Shop;
+using Content.Shared.CF.Spells;
 using Content.Shared.CF.Traits;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -651,6 +652,32 @@ public sealed class CFShopkeeperTest : GameTest
             Assert.That(system.Impress(user, target));
             Assert.That(system.StartLie(user, target), Is.False);
             Assert.That(system.RequestDiscount(user, target));
+        });
+    }
+
+    [Test]
+    public async Task AnthropomorphicShapeCanPassForATravellerWithoutAKit()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Speaker();
+            var target = Keeper();
+            var stats = SEntMan.GetComponent<CFCombatantComponent>(user);
+            stats.Level = 5;
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.TravellerBonus(user), Is.Zero);
+            Assert.That(system.Impersonate(user, target, asTraveller: true), Is.False);
+            var action = SEntMan.Spawn("CFUntamedForm", MapCoordinates.Nullspace);
+            var spell = SEntMan.GetComponent<CFBattleFormSpellComponent>(action);
+            SEntMan.System<CFBattleFormSystem>().Apply(user, spell, spell.Forms.Single(f => f.Mode == 10), 3);
+            Assert.That(system.TravellerBonus(user), Is.EqualTo(9));
+            stats.TrainedSkills.Add("Deception");
+            Assert.That(system.TravellerBonus(user), Is.EqualTo(4));
+            Assert.That(system.Impersonate(user, target), Is.False, "A generic form cannot impersonate a courier.");
+            Assert.That(system.Impersonate(user, target, asTraveller: true));
+            Assert.That(system.RequestDiscount(user, target), Is.False);
+            Assert.That(system.StartGather(user, target));
         });
     }
 

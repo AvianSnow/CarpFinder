@@ -1,6 +1,7 @@
 using Content.Shared.Actions;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Checks;
+using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Effects;
@@ -170,6 +171,10 @@ public sealed partial class CFBattleFormOption
     [DataField]
     public int MinRank;
 
+    /// <summary>A humanoid disguise leaves weapons, casting and combat statistics intact.</summary>
+    [DataField]
+    public ProtoId<CFAncestryPrototype>? Humanoid;
+
     /// <summary>
     /// A form with no attacks, as Pest Form's. It gets none of the spell's temporary Hit Points or damage, and uses its own
     /// <see cref="BaseArmorClass"/>.
@@ -206,6 +211,9 @@ public static class CFMorphs
         if (entities.TryGetComponent(uid, out CFBattleFormComponent? form))
             return !needsAttack || !form.NoStrikes;
 
+        if (!needsAttack && entities.HasComponent<CFHumanoidFormComponent>(uid))
+            return true;
+
         return entities.TryGetComponent(uid, out Content.Shared.CF.Combat.CFCombatOptionsComponent? options)
                && options is { Raging: true, RageAttackDie: > 0 };
     }
@@ -240,6 +248,13 @@ public sealed partial class CFBattleFormSystem : EntitySystem
             return;
 
         var now = _timing.CurTime;
+        var humanoids = EntityQueryEnumerator<CFHumanoidFormComponent>();
+        while (humanoids.MoveNext(out var mob, out var guise))
+        {
+            if (now >= guise.Until)
+                End(mob);
+        }
+
         var query = EntityQueryEnumerator<CFBattleFormComponent>();
         while (query.MoveNext(out var uid, out var form))
         {
@@ -272,6 +287,10 @@ public sealed partial class CFBattleFormSystem : EntitySystem
             return;
         }
 
+        if (option.Humanoid != null && (CompOrNull<CFCombatOptionsComponent>(args.User)?.AnthropomorphicShape != true
+            || !HasComp<CFCombatantComponent>(args.User)))
+            return;
+
         if (!_spells.TrySpend(args.User, (ent, spell)))
             return;
 
@@ -298,8 +317,12 @@ public sealed partial class CFBattleFormSystem : EntitySystem
         float atLeastSeconds = 0f,
         string spellName = "")
     {
-        if (HasComp<CFBattleFormComponent>(user))
-            End(user);
+        End(user);
+        if (option.Humanoid is { } ancestry)
+        {
+            ApplyHumanoid(user, _prototypes.Index(ancestry), rank, MathF.Max(60f, atLeastSeconds));
+            return;
+        }
 
         var baseArmorClass = spell.BaseArmorClass;
         var attackModifier = spell.AttackModifier;
@@ -382,6 +405,9 @@ public sealed partial class CFBattleFormSystem : EntitySystem
 
     public void End(EntityUid user)
     {
+        if (TryComp(user, out CFHumanoidFormComponent? guise))
+            EndHumanoid(user, guise);
+
         if (!TryComp(user, out CFBattleFormComponent? form))
             return;
 
@@ -453,7 +479,7 @@ public sealed partial class CFBattleFormSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnMobState(MobStateChangedEvent args)
     {
-        if (_net.IsServer && args.NewMobState != MobState.Alive && HasComp<CFBattleFormComponent>(args.Target))
+        if (_net.IsServer && args.NewMobState != MobState.Alive)
             End(args.Target);
     }
 }

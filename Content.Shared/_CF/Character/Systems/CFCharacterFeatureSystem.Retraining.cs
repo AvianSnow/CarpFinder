@@ -14,6 +14,7 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.GladHand] = (c, value) => c.GladHand = value,
         [CFCombatOption.LieToMe] = (c, value) => c.LieToMe = value,
         [CFCombatOption.WolfInSheepsClothing] = (c, value) => c.WolfInSheepsClothing = value,
+        [CFCombatOption.AnthropomorphicShape] = (c, value) => c.AnthropomorphicShape = value,
         [CFCombatOption.ScoundrelsSurprise] = (c, value) => c.ScoundrelsSurprise = value,
         [CFCombatOption.GroupImpression] = (c, value) => c.GroupImpression = value,
         [CFCombatOption.GroupCoercion] = (c, value) => c.GroupCoercion = value,

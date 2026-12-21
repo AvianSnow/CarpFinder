@@ -123,6 +123,7 @@ public enum CFModeRequirement : byte
 
     /// <summary>The Overwhelming Harm feat: a 60-foot 3-action Harm.</summary>
     OverwhelmingHarm,
+    AnthropomorphicShape,
 }
 
 public static class CFModeRequirements
@@ -141,6 +142,7 @@ public static class CFModeRequirements
             CFModeRequirement.BomberField => options?.BomberField == true,
             CFModeRequirement.ToxicologistField => options?.ToxicologistField == true,
             CFModeRequirement.ChirurgeonField => options?.ChirurgeonField == true,
+            CFModeRequirement.AnthropomorphicShape => options?.AnthropomorphicShape == true,
             CFModeRequirement.OverwhelmingHarm => options?.OverwhelmingHarm == true,
             CFModeRequirement.DirectedChannel => entities.GetComponentOrNull<Content.Shared.CF.Combat.CFCombatOptionsComponent>(user)?.DirectedChannel == true,
             _ => true,

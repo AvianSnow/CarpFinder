@@ -12,3 +12,6 @@
     - "Untamed Form"
   requiresFeats:
     - CFUntamedForm
+  grants:
+    - !type:CFGrantOption
+      option: AnthropomorphicShape

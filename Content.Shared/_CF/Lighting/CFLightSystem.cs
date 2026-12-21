@@ -173,7 +173,7 @@ public sealed partial class CFLightSystem : EntitySystem
             case CFLightLevel.Bright:
                 return CFObscured.None;
             case CFLightLevel.Dim:
-                return CompOrNull<CFSensesComponent>(observer)?.LowLightVision == true ? CFObscured.None : CFObscured.Concealed;
+                return SeesInDimLight(observer) ? CFObscured.None : CFObscured.Concealed;
             default:
                 return CFObscured.Hidden;
         }
@@ -195,10 +195,17 @@ public sealed partial class CFLightSystem : EntitySystem
         return feet > 0 && _transform.InRange((observer, null), (target, null), MathF.BitIncrement(feet / CFMelee.FeetPerTile));
     }
 
+    public bool SeesInDimLight(EntityUid uid)
+    {
+        return CompOrNull<CFSensesComponent>(uid)?.LowLightVision == true
+            || CompOrNull<Content.Shared.CF.Spells.CFHumanoidFormComponent>(uid)?.LowLight == true;
+    }
+
     /// <summary>Darkvision, from birth, an elixir or spell, or a Rage.</summary>
     public bool SeesInDarkness(EntityUid uid)
     {
-        if (CompOrNull<CFSensesComponent>(uid)?.Darkvision == true)
+        if (CompOrNull<CFSensesComponent>(uid)?.Darkvision == true
+            || CompOrNull<Content.Shared.CF.Spells.CFHumanoidFormComponent>(uid)?.Darkvision == true)
             return true;
 
         if (CompOrNull<CFConditionComponent>(uid)?.TimedDarkvision == true)

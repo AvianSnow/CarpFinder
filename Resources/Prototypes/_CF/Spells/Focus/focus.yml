@@ -84,7 +84,7 @@
   parent: CFSpellInstant
   id: CFUntamedForm
   name: Untamed Form
-  description: You take another shape. A pest for 10 minutes, which cannot attack, or from level 3 an ape, bear, bull, canine, cat or deer for a minute. You cannot cast spells or use a weapon in it. Costs a Focus Point.
+  description: You take another shape. A pest for 10 minutes, which cannot attack, or from level 3 an ape, bear, bull, canine, cat or deer for a minute. Animal and pest shapes prevent spellcasting and weapon use. Anthropomorphic Shape also offers humanoids that keep your normal abilities. Costs a Focus Point.
   components:
   - type: CFRadialSlot
     group: Spell
@@ -98,6 +98,12 @@
   - type: CFModeChoice
     modes:
     - { value: 7, name: cf-battle-form-pest, immediate: true }
+    - { value: 8, name: cf-form-human, immediate: true, requires: AnthropomorphicShape }
+    - { value: 9, name: cf-form-dwarf, immediate: true, requires: AnthropomorphicShape }
+    - { value: 10, name: cf-form-elf, immediate: true, requires: AnthropomorphicShape }
+    - { value: 11, name: cf-form-goblin, immediate: true, requires: AnthropomorphicShape }
+    - { value: 12, name: cf-form-halfling, immediate: true, requires: AnthropomorphicShape }
+    - { value: 13, name: cf-form-orc, immediate: true, requires: AnthropomorphicShape }
     - { value: 1, name: cf-battle-form-ape, immediate: true }
     - { value: 2, name: cf-battle-form-bear, immediate: true }
     - { value: 3, name: cf-battle-form-bull, immediate: true }
@@ -110,6 +116,12 @@
     tiers:
     - { rank: 3, baseArmorClass: 17, attackModifier: 14, damageBonus: 5, temporaryHp: 10 }
     forms:
+    - { mode: 8, name: cf-form-human, humanoid: Human, minRank: 2 }
+    - { mode: 9, name: cf-form-dwarf, humanoid: Dwarf, minRank: 2 }
+    - { mode: 10, name: cf-form-elf, humanoid: Elf, minRank: 2 }
+    - { mode: 11, name: cf-form-goblin, humanoid: Goblin, minRank: 2 }
+    - { mode: 12, name: cf-form-halfling, humanoid: Halfling, minRank: 2 }
+    - { mode: 13, name: cf-form-orc, humanoid: Orc, minRank: 2 }
     - { mode: 7, name: cf-battle-form-pest, noStrikes: true, baseArmorClass: 15, speedFeet: 20, durationSeconds: 600, physicalWeakness: 5, sprite: { sprite: Mobs/Animals/Rodents/mouse.rsi, state: mouse-0 } }
     - { mode: 1, name: cf-battle-form-ape, minRank: 2, dice: 2, die: 6, damageType: Bludgeoning, speedFeet: 25, sprite: { sprite: Mobs/Animals/gorilla.rsi, state: crawling } }
     - { mode: 2, name: cf-battle-form-bear, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 30, sprite: { sprite: Mobs/Animals/bear.rsi, state: bear } }

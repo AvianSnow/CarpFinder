@@ -232,7 +232,7 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             return;
         }
 
-        if (CompOrNull<CFSensesComponent>(mob)?.LowLightVision == true)
+        if (EntityManager.System<Content.Shared.CF.Lighting.CFLightSystem>().SeesInDimLight(mob))
         {
             SetVision(mob, LowLightColor);
             return;

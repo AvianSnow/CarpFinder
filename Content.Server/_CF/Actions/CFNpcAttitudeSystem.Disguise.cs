@@ -4,6 +4,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Lighting;
+using Content.Shared.CF.Spells;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
@@ -115,7 +116,7 @@ public sealed partial class CFNpcAttitudeSystem
     }
 
     /// <summary>When the listener cannot see the character, only their imitation of the voice matters.</summary>
-    private bool CanImpersonate(EntityUid user, EntityUid target, out EntityUid contact, out bool voice)
+    private bool CanImpersonate(EntityUid user, EntityUid target, out EntityUid contact, out bool voice, bool asTraveller = false)
     {
         voice = false;
         if (!CanTalk(user, target, out contact) || _fight.IsFighting(user) || _fight.IsFighting(target))
@@ -126,6 +127,9 @@ public sealed partial class CFNpcAttitudeSystem
             return false;
         voice = _conditions.Has(target, CFConditionKind.Blinded)
             || _light.Obscured(user, target) == CFObscured.Hidden || _stealth.IsUnseenBy(user, target);
+        if (asTraveller)
+            return !voice && !HasComp<CFPreparedDisguiseComponent>(user) && HasComp<CFHumanoidFormComponent>(user);
+
         // A visible kit fixes the appearance. Copying a voice requires no kit.
         return voice || (TryComp(user, out CFPreparedDisguiseComponent? kit)
             ? kit.Role is null or CFPreparedDisguiseComponent.Courier
@@ -134,6 +138,15 @@ public sealed partial class CFNpcAttitudeSystem
 
     private void AddImpersonate(EntityUid user, EntityUid target, GetVerbsEvent<InteractionVerb> args)
     {
+        if (TryComp(user, out CFHumanoidFormComponent? form)
+            && CanImpersonate(user, target, out _, out _, asTraveller: true))
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cf-disguise-traveller", ("ancestry", Loc.GetString(_prototypes.Index(form.Ancestry).Name))),
+                Act = () => Impersonate(user, target, asTraveller: true),
+            });
+        }
         if (!CanImpersonate(user, target, out _, out var voice))
             return;
 
@@ -198,7 +211,7 @@ public sealed partial class CFNpcAttitudeSystem
 
     private bool CanPassAsHuman(EntityUid user, bool voice)
     {
-        return !voice && !HasComp<CFPreparedDisguiseComponent>(user)
+        return !voice && !HasComp<CFPreparedDisguiseComponent>(user) && !HasComp<CFHumanoidFormComponent>(user)
             && CompOrNull<CFExperienceComponent>(user)?.Build?.Heritage == Impersonator;
     }
 
@@ -211,18 +224,30 @@ public sealed partial class CFNpcAttitudeSystem
             - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception");
     }
 
-    public bool Impersonate(EntityUid user, EntityUid target, bool asSelf = false)
+    public int TravellerBonus(EntityUid user)
     {
-        if (!CanImpersonate(user, target, out var contact, out var voice)
+        if (!HasComp<CFHumanoidFormComponent>(user) || !TryComp(user, out CFCombatantComponent? combat))
+            return 0;
+
+        var extra = CFDefense.SkillRank(_prototypes, combat, "Deception") == CFProficiencyRank.Untrained
+            ? combat.Level : 0;
+        return extra + _bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception", statusFloor: 4)
+            - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception");
+    }
+
+    public bool Impersonate(EntityUid user, EntityUid target, bool asSelf = false, bool asTraveller = false)
+    {
+        if (!CanImpersonate(user, target, out var contact, out var voice, asTraveller)
             || asSelf && !CanPassAsHuman(user, voice))
             return false;
-        var bonus = voice ? VoiceBonus(user, "Deception") : HumanDisguiseBonus(user, asSelf);
+        var bonus = asTraveller ? TravellerBonus(user)
+            : voice ? VoiceBonus(user, "Deception") : HumanDisguiseBonus(user, asSelf);
         var degree = _conditions.RollSkillAgainst(user, "Deception", CFAbility.Charisma,
             _conditions.PerceptionDc(target), out _, itemBonus: bonus);
         var conversation = Conversation(contact, user) ?? new CFConversation { Attitude = CFNpcAttitude.Indifferent };
         conversation.Impersonated = true;
-        conversation.RecognizedCourier = !asSelf && degree.IsSuccess();
-        conversation.RecognizedTraveller = asSelf && degree.IsSuccess();
+        conversation.RecognizedCourier = !asSelf && !asTraveller && degree.IsSuccess();
+        conversation.RecognizedTraveller = (asSelf || asTraveller) && degree.IsSuccess();
         if (!voice && TryComp(user, out CFPreparedDisguiseComponent? kit))
         {
             kit.Role = CFPreparedDisguiseComponent.Courier;
@@ -235,6 +260,7 @@ public sealed partial class CFNpcAttitudeSystem
         conversation.Until = _timing.CurTime + ConversationTime;
         EnsureComp<CFConversationComponent>(contact).Speakers[user] = conversation;
         var message = !conversation.DisguiseBelieved ? "cf-disguise-fail"
+            : asTraveller ? "cf-disguise-traveller-pass"
             : asSelf ? "cf-disguise-human-pass" : "cf-disguise-pass";
         _popup.PopupEntity(Loc.GetString(message), target, user);
         return true;

@@ -321,6 +321,8 @@
   name: Dismiss Form
   description: Return to your own shape.
   components:
+  - type: Action
+    temporary: true
   - type: CFDismissFormAction
 
 - type: entity

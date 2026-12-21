@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Anthropomorphic Shape, 21 December 2026
+
+Untamed Form offers Human, Dwarf, Elf, Goblin, Halfling and Orc when the caster has the feat. A client draws the body from the existing character preview and keeps the player's gear, hair and name. The form changes the character’s size and traits while leaving weapons and spellcasting available. From rank 3 it grants the form’s darkvision or low-light vision. Examine shows the chosen ancestry. The character can approach an NPC as a generic traveller with a +4 status bonus to Deception and level if untrained. Passing as a specific courier still uses the normal disguise rules. Dismissal, expiry and incapacitation restore the character's own body. The full build and all 159 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Disguise kits, Scoundrel’s Surprise and Impersonator Android, 21 December 2026
 
 The courier disguise remembers each NPC who saw it and believed it. A Rogue with Scoundrel’s Surprise can spend one action and drop the disguise to make those observers off-guard against the next attack roll within six seconds. Voice-only mimicry and the Android’s kit-free introduction do not count. Attacking anyone uses the opening. The shopkeeper remains protected.
