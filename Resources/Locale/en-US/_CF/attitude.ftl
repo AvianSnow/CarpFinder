@@ -1,0 +1,13 @@
+cf-attitude-impress = Make an Impression
+cf-attitude-passage = Request safe passage
+cf-attitude-bargain = Request a discount
+cf-attitude-discount = The shopkeeper offers you { $discount }% off for { $minutes } minutes, down to the normal merchant price.
+cf-attitude-new-price = Prices have changed. Reopen the shop to review the total. You were not charged.
+cf-attitude-truce = The tribe grants you safe passage for { $minutes } minutes. Attacking a member ends the truce.
+cf-attitude-refused = They decline your request.
+cf-attitude-result = { $name } is now { $mood } toward you.
+cf-attitude-hostile = hostile
+cf-attitude-unfriendly = unfriendly
+cf-attitude-indifferent = indifferent
+cf-attitude-friendly = friendly
+cf-attitude-helpful = helpful

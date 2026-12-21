@@ -1,6 +1,12 @@
 using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
+using Content.Server.CF.Actions;
 using Content.Server.CF.GOAP;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Languages;
 using Content.Server.CF.Shop;
 using Content.Server.Station.Systems;
 using Content.Shared.Maps;
@@ -65,6 +71,109 @@ public sealed class CFShopkeeperTest : GameTest
     {
         var uid = SEntMan.SpawnAttachedTo("CFMobUristShopkeeper", _map.Local(0, 0));
         return (uid, SEntMan.GetComponent<CFShopkeeperComponent>(uid));
+    }
+
+    [TestCase(CFNpcAttitude.Indifferent, CFDegree.CriticalFailure, CFNpcAttitude.Unfriendly)]
+    [TestCase(CFNpcAttitude.Indifferent, CFDegree.Failure, CFNpcAttitude.Indifferent)]
+    [TestCase(CFNpcAttitude.Indifferent, CFDegree.Success, CFNpcAttitude.Friendly)]
+    [TestCase(CFNpcAttitude.Unfriendly, CFDegree.CriticalSuccess, CFNpcAttitude.Friendly)]
+    [TestCase(CFNpcAttitude.Friendly, CFDegree.CriticalSuccess, CFNpcAttitude.Helpful)]
+    [TestCase(CFNpcAttitude.Hostile, CFDegree.CriticalFailure, CFNpcAttitude.Hostile)]
+    public void ImpressionMovesAttitudeByDegree(CFNpcAttitude before, CFDegree roll, CFNpcAttitude after)
+    {
+        Assert.That(CFNpcAttitudes.Impress(before, roll), Is.EqualTo(after));
+    }
+
+    private EntityUid Speaker()
+    {
+        var user = Human();
+        SEntMan.EnsureComponent<CFLanguagesComponent>(user).Known.Add("Common");
+        SEntMan.GetComponent<CFAbilityScoreComponent>(user).AbilityModifiers[CFAbility.Charisma] = 100;
+        return user;
+    }
+
+    [Test]
+    public async Task ImpressionTakesTimeAndBelongsToOneSpeaker()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default;
+        EntityUid target = default;
+        await Server.WaitAssertion(() =>
+        {
+            target = Keeper();
+            user = Speaker();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.StartImpression(user, target));
+            Assert.That(SEntMan.GetComponent<CFGOAPComponent>(target).Paused);
+            Assert.That(system.Attitude(user, target), Is.EqualTo(CFNpcAttitude.Indifferent));
+        });
+        await RunSeconds(CFNpcAttitudeSystem.TalkSeconds + 1f);
+        await Server.WaitAssertion(() =>
+        {
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.Attitude(user, target), Is.GreaterThanOrEqualTo(CFNpcAttitude.Friendly));
+            Assert.That(system.StartImpression(user, target), Is.False);
+            Assert.That(SEntMan.GetComponent<CFGOAPComponent>(target).Paused, Is.False);
+            var stranger = Human();
+            Assert.That(system.Attitude(stranger, target), Is.EqualTo(CFNpcAttitude.Indifferent));
+            Assert.That(system.Impress(user, stranger), Is.False);
+            SEntMan.GetComponent<CFConversationComponent>(target).Speakers[user].Until = System.TimeSpan.Zero;
+            Assert.That(system.Attitude(user, target), Is.EqualTo(CFNpcAttitude.Indifferent));
+        });
+    }
+
+    [Test]
+    public async Task ImpressionRequiresHearingAndTheLanguageBeingSpoken()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var target = Keeper();
+            var user = Speaker();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            var languages = SEntMan.EnsureComponent<CFLanguagesComponent>(target);
+            languages.Known.Clear();
+            languages.Known.Add("Draconic");
+            Assert.That(system.Impress(user, target), Is.False);
+            languages.Known.Add("Common");
+            var conditions = SEntMan.System<CFConditionSystem>();
+            conditions.ApplyCondition(target, CFConditionKind.Deafened, 1, 60f, user, 15);
+            Assert.That(system.Impress(user, target), Is.False);
+            conditions.EndCondition(target, CFConditionKind.Deafened);
+            Assert.That(system.Impress(user, target));
+        });
+    }
+
+    [Test]
+    public async Task APersonalDiscountExpiresAndAnOldQuoteCannotChargeTheBuyer()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var keeper = Keeper();
+            var buyer = Speaker();
+            var other = Human();
+            var talk = SEntMan.System<CFNpcAttitudeSystem>();
+            var prices = SEntMan.System<CFShopkeeperSystem>();
+            var shop = SEntMan.System<CFShopkeeperServerSystem>();
+            var lines = new List<CFShopPurchaseLine> { new() { Prototype = "CFShopkeeperTestGoods", Quantity = 1 } };
+            Assert.That(talk.RequestDiscount(buyer, keeper), Is.False);
+            Assert.That(talk.Impress(buyer, keeper));
+            Assert.That(talk.RequestDiscount(buyer, keeper));
+            Assert.That(talk.RequestDiscount(buyer, keeper), Is.False);
+            var quote = prices.MarkupFor(keeper, buyer);
+            Assert.That(quote, Is.EqualTo(180).Or.EqualTo(160));
+            Assert.That(prices.MarkupFor(keeper, other), Is.EqualTo(200));
+            Assert.That(keeper.Comp.Markup, Is.EqualTo(200));
+            Assert.That(shop.BuyQuoted(keeper, buyer, lines, quote), Is.EqualTo(1));
+            Assert.That(Coins.Total(buyer), Is.EqualTo(1000 - quote));
+            var deal = SEntMan.GetComponent<CFShopkeeperDealComponent>(buyer);
+            var key = SEntMan.GetNetEntity(keeper.Owner);
+            deal.Offers[key] = deal.Offers[key] with { Until = System.TimeSpan.Zero };
+            Assert.That(prices.MarkupFor(keeper, buyer), Is.EqualTo(200));
+            Assert.That(shop.BuyQuoted(keeper, buyer, lines, quote), Is.Zero);
+            Assert.That(Coins.Total(buyer), Is.EqualTo(1000 - quote));
+        });
     }
 
     [Test]

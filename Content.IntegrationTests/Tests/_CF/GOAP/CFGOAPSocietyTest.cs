@@ -2,7 +2,10 @@ using System;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.IntegrationTests.Tests.CF.GOAP.DecisionLog;
+using Content.Server.CF.Actions;
 using Content.Server.CF.GOAP;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Character;
 using Content.Server.CF.GOAP.Encounters;
 using Content.Server.CF.GOAP.Society;
 using Content.Server.CF.Temperature;
@@ -1089,6 +1092,40 @@ public sealed class CFGOAPSocietyTest : CFGOAPLoggedTest
         var port = ((System.Net.IPEndPoint) probe.LocalEndpoint).Port;
         probe.Stop();
         return port;
+    }
+
+    [Test]
+    public async Task AStrangerCanRequestPassageInDraconicUntilTheyAttack()
+    {
+        await Load();
+        await Server.WaitAssertion(() =>
+        {
+            var kobold = Tribe(out var tribe, hunger: 0.2f, bare: true);
+            var position = SEntMan.GetComponent<TransformComponent>(kobold).Coordinates;
+            var hero = SEntMan.SpawnAttachedTo("CFSocietyTestHeroDraconic", position);
+            var other = SEntMan.SpawnAttachedTo("CFSocietyTestHeroCommon", position);
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers[CFAbility.Charisma] = 100;
+            Assert.That(Tribes.Meet(tribe, kobold, hero), Is.EqualTo(CFTribeStance.Parley));
+            Assert.That(Tribes.Meet(tribe, kobold, other), Is.EqualTo(CFTribeStance.Parley));
+            Assert.That(system.Impress(other, kobold), Is.False);
+            Assert.That(system.RequestPassage(hero, kobold), Is.False);
+            Assert.That(system.Impress(hero, kobold));
+            Assert.That(system.Attitude(hero, kobold), Is.GreaterThanOrEqualTo(CFNpcAttitude.Friendly));
+            var brain = SEntMan.GetComponent<CFGOAPComponent>(kobold);
+            brain.Target = hero;
+            Assert.That(system.RequestPassage(hero, kobold));
+            Assert.That(Tribes.AtPeaceWith(kobold, hero));
+            Assert.That(Tribes.AtPeaceWith(kobold, other), Is.False);
+            Assert.That(tribe.Comp.Strangers[hero].PeaceUntil, Is.GreaterThanOrEqualTo(Timing.CurTime + tribe.Comp.PeaceTime));
+            Assert.That(brain.Target, Is.Null);
+            Assert.That(system.RequestPassage(hero, kobold), Is.False);
+            var hit = new CFDamagedEvent(hero, 1);
+            SEntMan.EventBus.RaiseLocalEvent(kobold, ref hit);
+            Assert.That(system.Attitude(hero, kobold), Is.EqualTo(CFNpcAttitude.Hostile));
+            Assert.That(Tribes.AtPeaceWith(kobold, hero), Is.False);
+            Assert.That(system.RequestPassage(hero, kobold), Is.False);
+        });
     }
 
     [Test]

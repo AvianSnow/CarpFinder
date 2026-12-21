@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## NPC attitudes and requests, 21 December 2026
+
+After a 15-second conversation in a shared language, a friendly or helpful tribe can grant the speaker ten minutes of safe passage, doubled on a critical success. Attacking breaks the truce. NPC shopkeepers can give the speaker 10% or 20% off their marked-up prices for ten minutes. An expired quote cannot charge the buyer. The full build and all 94 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## GM-approved retraining, 21 December 2026
 
 The Level Up tab submits or withdraws one request for a skill increase or eligible feat, including at the cap. A GM lists and decides each request with cfretrain. Original prerequisites and later picks are revalidated on approval. The first 15 simple options and three skill actions retain independent grants. The earlier level-up report collision was fixed by giving reports unique filenames. The full build and all 126 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

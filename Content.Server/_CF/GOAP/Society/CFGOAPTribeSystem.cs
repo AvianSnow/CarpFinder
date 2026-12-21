@@ -1065,33 +1065,39 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
             if (!Watching((uid, tribe), giver, where))
                 continue;
 
-            if (!tribe.Strangers.TryGetValue(giver, out var record))
-            {
-                record = new CFTribeStranger();
-                tribe.Strangers[giver] = record;
-            }
-
-            record.Stance = CFTribeStance.Peace;
-            record.Settled = false;
-            record.PeaceUntil = _timing.CurTime + tribe.PeaceTime;
+            MakePeace((uid, tribe), giver, tribe.PeaceTime);
             Witness((uid, tribe), where, Loc.GetString("cf-tribe-memory-tribute", ("who", Name(giver))));
             if (tribe.Leader is { } leader)
                 Say(leader, Loc.GetString("cf-tribe-line-thanks"));
-
-            // The fight is over for them at once, not at the next think.
-            foreach (var member in Members(uid))
-            {
-                if (TryComp(member, out CFGOAPComponent? goap) && goap.Target == giver)
-                {
-                    goap.Target = null;
-                    goap.Lkp = null;
-                    goap.NextThink = TimeSpan.Zero;
-                }
-            }
-
-            if (TryComp(uid, out CFGOAPEncounterSpawnerComponent? group) && group.Target == giver)
-                group.Target = null;
         }
+    }
+
+    /// <summary>Drop the target and its last known position as soon as tribute or diplomacy settles a truce.</summary>
+    public void MakePeace(Entity<CFGOAPTribeComponent> groupEntity, EntityUid giver, TimeSpan duration)
+    {
+        var (uid, tribe) = groupEntity;
+        if (!tribe.Strangers.TryGetValue(giver, out var record))
+        {
+            record = new CFTribeStranger();
+            tribe.Strangers[giver] = record;
+        }
+
+        record.Stance = CFTribeStance.Peace;
+        record.Settled = false;
+        record.PeaceUntil = _timing.CurTime + duration;
+
+        foreach (var member in Members(uid))
+        {
+            if (TryComp(member, out CFGOAPComponent? goap) && goap.Target == giver)
+            {
+                goap.Target = null;
+                goap.Lkp = null;
+                goap.NextThink = TimeSpan.Zero;
+            }
+        }
+
+        if (TryComp(uid, out CFGOAPEncounterSpawnerComponent? group) && group.Target == giver)
+            group.Target = null;
     }
 
     /// <summary>Whether the tribe has met them, or a member is near enough to see the gift.</summary>

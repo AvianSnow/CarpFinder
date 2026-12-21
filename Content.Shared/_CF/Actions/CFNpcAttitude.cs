@@ -1,0 +1,34 @@
+using Content.Shared.CF.Checks;
+using Content.Shared.DoAfter;
+using Robust.Shared.Serialization;
+
+namespace Content.Shared.CF.Actions;
+
+/// <summary>A creature's current attitude toward a particular speaker, from Player Core, Diplomacy.</summary>
+public enum CFNpcAttitude : byte
+{
+    Hostile,
+    Unfriendly,
+    Indifferent,
+    Friendly,
+    Helpful,
+}
+
+public static class CFNpcAttitudes
+{
+    public static CFNpcAttitude Impress(CFNpcAttitude before, CFDegree degree)
+    {
+        var steps = degree switch
+        {
+            CFDegree.CriticalSuccess => 2,
+            CFDegree.Success => 1,
+            CFDegree.CriticalFailure => -1,
+            _ => 0,
+        };
+
+        return (CFNpcAttitude) Math.Clamp((int) before + steps, 0, (int) CFNpcAttitude.Helpful);
+    }
+}
+
+[Serializable, NetSerializable]
+public sealed partial class CFImpressDoAfterEvent : SimpleDoAfterEvent;

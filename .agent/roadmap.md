@@ -26,7 +26,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 ### 1.2 Actions everyone has
 
-- [ ] **Social skill actions against NPCs:** Make an Impression, Request, Coerce, Lie, Sense Motive. They need NPC attitudes first (1.8). Waiting: about 25 general and skill feats (Charming Liar, Glad-Hand, Group Coercion, Hobnobber, Lie to Me), Ant, Sweetbreath and Witch Kholo, Songbird Strix, Runtboss and Warmarch Hobgoblin, Draconic Sycophant, Fey Fellowship.
+- [ ] **Social skill actions against NPCs:** Make an Impression on groups, Coerce, Lie, Sense Motive. Waiting: about 25 general and skill feats (Charming Liar, Glad-Hand, Group Coercion, Hobnobber, Lie to Me), Ant, Sweetbreath and Witch Kholo, Songbird Strix, Runtboss and Warmarch Hobgoblin, Draconic Sycophant, Fey Fellowship.
 - [ ] **Downtime actions:** Earn Income, Gather Information, Decipher Writing, Learn a Spell, crafting over days.
 - [ ] **Squeeze, Impersonate and Palm an Object** still need targets. Expand Command an Animal beyond directing a trained mount to move or stay.
 - [ ] **Decide what, if anything, these become in real time:** Ready, Delay, Point Out, Avert Gaze, Arrest a Fall.
@@ -167,7 +167,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 ### 1.8 Modes of play
 
-- [ ] NPC attitudes and the influence rules. The kobold tribe's parley is the only piece.
+- [ ] The influence rules for complex social encounters. NPC attitudes already work for shopkeepers and tribes.
 - [ ] Exploration activities: decide what is left of Search, Scout, Avoid Notice and Defend.
 - [ ] Downtime (see 1.2) and retraining.
 
