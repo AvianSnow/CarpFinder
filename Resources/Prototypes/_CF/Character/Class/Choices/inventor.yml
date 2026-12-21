@@ -351,6 +351,9 @@
   name: cf-class-choice-modconstructincreasedsize
   description: cf-class-choice-modconstructincreasedsize-desc
   requiresChoice: [ InnovationConstruct ]
+  grants:
+    - !type:CFGrantConstructModification
+      increasedSize: true
 
 - type: cfClassChoice
   id: ModConstructManualDexterity

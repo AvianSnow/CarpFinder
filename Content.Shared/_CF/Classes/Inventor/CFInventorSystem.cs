@@ -74,6 +74,7 @@ public sealed partial class CFInventorComponent : Component
     public int ConstructSpeedFeet;
 
     [DataField] public int ConstructSwimFeet;
+    [DataField] public bool ConstructLarge;
 
     /// <summary>The construct sees in the dark (Sensory Array).</summary>
     [DataField]
@@ -774,6 +775,9 @@ public sealed partial class CFInventorSystem : EntitySystem
 
         innovation.ModificationsApplied = true;
         var combat = EnsureComp<CFCombatantComponent>(construct);
+
+        if (inventor.ConstructLarge)
+            EntityManager.System<CFSizeSystem>().SetSize(construct, combat, CFSize.Large, scaleSprite: true);
 
         if (inventor.ConstructSpeedFeet > 0)
         {

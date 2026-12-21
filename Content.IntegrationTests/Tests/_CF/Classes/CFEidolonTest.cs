@@ -328,6 +328,36 @@ public sealed class CFEidolonTest : GameTest
     }
 
     [Test]
+    public async Task ShrinkDownNeedsAManifestedBodyAndRestoresItsSize()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Summoner("EidolonBeast", "EidolonKeyStrength", "EidolonAttackSlashing");
+            Features.Apply(hero, Server.ProtoMan.Index<CFFeatPrototype>("CFShrinkDown").Grants, "feat:CFShrinkDown");
+            var action = Action(hero, "CFActShrinkDown");
+            bool Toggle()
+            {
+                var ev = new CFActivityInstantEvent { Performer = hero };
+                SEntMan.EventBus.RaiseLocalEvent(action, ev);
+                return ev.Handled;
+            }
+
+            Assert.That(Toggle(), Is.False);
+            Manifest(hero);
+            var eidolon = Link(hero).Eidolon;
+            Assert.That(Toggle());
+            Assert.That(Combat(eidolon).Size, Is.EqualTo(CFSize.Small));
+            var body = SEntMan.GetComponent<CFBodySizeComponent>(eidolon);
+            Assert.That(body.Height, Is.LessThan(1f));
+            Assert.That(Combat(hero).Size, Is.EqualTo(CFSize.Medium));
+            Assert.That(Toggle());
+            Assert.That(Combat(eidolon).Size, Is.EqualTo(CFSize.Medium));
+            Assert.That(body.Height, Is.EqualTo(1f));
+        });
+    }
+
+    [Test]
     public async Task GliderFormOnlyGlidesTheManifestedEidolon()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

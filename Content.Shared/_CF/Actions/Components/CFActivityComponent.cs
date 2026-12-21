@@ -41,6 +41,7 @@ public enum CFActivityKind : byte
     LeshyGlide,
     TripkeeGlide,
     GliderForm,
+    ShrinkDown,
 }
 
 /// <summary>

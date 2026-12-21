@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared.Actions.Events;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
@@ -125,6 +126,9 @@ public sealed partial class CFActivitySystem : EntitySystem
                 break;
             case CFActivityKind.Anthem:
                 Anthem(args.Performer);
+                break;
+            case CFActivityKind.ShrinkDown:
+                args.Handled = EntityManager.System<CFEidolonSystem>().ToggleShrink(args.Performer);
                 break;
             case CFActivityKind.LeshyGlide:
             case CFActivityKind.TripkeeGlide:

@@ -15,6 +15,7 @@ using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests.CF.Character;
@@ -85,6 +86,10 @@ public sealed class CFHeritageTest : GameTest
             Assert.That(sizes.Size(Built("Sprite", "Pixie")), Is.EqualTo(CFSize.Small));
             var bear = SEntMan.SpawnAttachedTo("CFMobGrizzlyBear", _map.Local(1, 0));
             Assert.That(sizes.Size(bear), Is.EqualTo(CFSize.Large));
+            var viper = SEntMan.SpawnAttachedTo("CFMobViper", _map.Local(-1, 0));
+            var fixtures = SEntMan.System<FixtureSystem>();
+            Assert.That(fixtures.GetFixtureOrNull(bear, "fix1")!.Shape.Radius, Is.EqualTo(0.7f).Within(0.001f));
+            Assert.That(fixtures.GetFixtureOrNull(viper, "fix1")!.Shape.Radius, Is.EqualTo(0.175f).Within(0.001f));
         });
     }
 

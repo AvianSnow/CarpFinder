@@ -1,5 +1,8 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
+using Robust.Shared.Network;
+using Robust.Shared.Physics.Collision.Shapes;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Combat;
@@ -7,10 +10,61 @@ namespace Content.Shared.CF.Combat;
 /// <summary>Rules use the creature's size category, independent of cosmetic height and width.</summary>
 public sealed partial class CFSizeSystem : EntitySystem
 {
+    [Dependency] private FixtureSystem _fixtures = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private INetManager _net = default!;
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     public CFSize Size(EntityUid uid) => CompOrNull<CFCombatantComponent>(uid)?.Size ?? CFSize.Medium;
+
+    [SubscribeLocalEvent]
+    private void OnStartup(Entity<CFCombatantComponent> ent, ref ComponentStartup args)
+    {
+        if (_net.IsServer)
+            ApplySpace(ent.Owner, ent.Comp);
+    }
+
+    /// <summary>Apply a late character build or a change to an already spawned body.</summary>
+    public void SetSize(EntityUid uid, CFCombatantComponent combat, CFSize size, bool scaleSprite = false)
+    {
+        if (!_net.IsServer)
+            return;
+
+        if (combat.Size != size)
+        {
+            combat.Size = size;
+            Dirty(uid, combat);
+        }
+
+        ApplySpace(uid, combat);
+        if (!scaleSprite)
+            return;
+
+        var body = EnsureComp<CFBodySizeComponent>(uid);
+        body.Height = size == CFSize.Medium ? 1f : CFBodySize.For(size).Middle;
+        body.Width = 1f;
+        Dirty(uid, body);
+    }
+
+    // Only the stock body circle changes. Reach sensors, custom shapes and cosmetic sliders stay independent.
+    private void ApplySpace(EntityUid uid, CFCombatantComponent combat)
+    {
+        var scale = combat.Size switch
+        {
+            CFSize.Tiny => 0.5f,
+            CFSize.Large => 2f,
+            _ => 1f,
+        };
+        if (scale == 1f && combat.NormalRadius == null)
+            return;
+
+        if (_fixtures.GetFixtureOrNull(uid, "fix1") is not { Hard: true, Shape: PhysShapeCircle circle } fixture)
+            return;
+
+        combat.NormalRadius ??= circle.Radius;
+        _physics.SetRadius(uid, "fix1", fixture, circle, combat.NormalRadius.Value * scale);
+    }
 
     public bool CanManeuver(EntityUid user, EntityUid target)
     {

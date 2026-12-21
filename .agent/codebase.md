@@ -95,6 +95,10 @@ There are no turns. `CFActionPoolComponent` stands in for them.
 - Before that, each action regained takes one stage off `MapAttacks` (12 December 2026). Only an attack roll adds a stage, never an action spent.
 - Anything PF2e times "until your next turn" uses a fixed 6 seconds instead.
 
+## Creature size
+
+Use `CFSizeSystem.SetSize` when a build or an ability changes combat size after spawn. It updates the stock hard circle on `fix1` from its saved radius. `CFBodySizeComponent` controls the sprite independently, so character height and width sliders cannot change collisions. Set `scaleSprite` only for bodies using a default sprite scale.
+
 ## A Strike
 
 `CFStrikeSystem` takes over stock melee and projectile hits.

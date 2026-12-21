@@ -17,6 +17,9 @@ public sealed partial class CFCombatantComponent : Component
     [DataField, AutoNetworkedField]
     public CFSize Size = CFSize.Medium;
 
+    /// <summary>Server baseline for reversible changes to the body's collision circle.</summary>
+    [DataField] public float? NormalRadius;
+
     [DataField, AutoNetworkedField]
     public int ArmorClass = 10;
 

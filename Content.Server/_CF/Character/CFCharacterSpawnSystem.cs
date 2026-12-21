@@ -56,6 +56,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private CFCharacterFeatureSystem _features = default!;
+    [Dependency] private CFSizeSystem _sizes = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
     [Dependency] private Content.Shared.CF.Spells.CFSpellbookSystem _spellbooks = default!;
     [Dependency] private Content.Shared.Mobs.Systems.MobStateSystem _mobState = default!;
@@ -164,7 +165,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         var block = CFPetMath.Present(pet, build, sheet);
         var combat = EnsureComp<CFCombatantComponent>(companion);
         combat.Level = block.Level;
-        combat.Size = pet.BodySize;
+        _sizes.SetSize(companion, combat, pet.BodySize, scaleSprite: pet.BodySize == CFSize.Large);
         combat.ArmorClass = block.ArmorClass;
         combat.MaxHp = block.HitPoints;
         combat.CurrentHp = block.HitPoints;
@@ -293,7 +294,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
 
         var combatant = EnsureComp<CFCombatantComponent>(mob);
         combatant.Level = 1;
-        combatant.Size = CFBodySize.SizeOf(_prototypes, profile.Species, profile.CFBuild);
+        _sizes.SetSize(mob, combatant, CFBodySize.SizeOf(_prototypes, profile.Species, profile.CFBuild));
         combatant.ArmorFromEquipment = true;
         combatant.MaxHp = sheet.MaxHp;
         combatant.CurrentHp = sheet.MaxHp;

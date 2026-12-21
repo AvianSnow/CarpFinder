@@ -21,6 +21,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Movement.Pulling.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.IntegrationTests.Tests.CF.Classes;
 
@@ -571,6 +572,31 @@ public sealed class CFInnovationTest : GameTest
             build.ClassChoices.Add("InnovationArmorSubterfuge");
             build.ClassChoices.Add("ModArmorMuscularExoskeleton");
             Assert.That(CFClassChoices.Selected(Server.ProtoMan, build).Select(c => c.ID), Is.EquivalentTo(new[] { "InnovationArmorSubterfuge" }), "The exoskeleton is for the power suit.");
+        });
+    }
+
+    [Test]
+    public async Task IncreasedSizeEnlargesOnlyTheConstructBody()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var fixtures = SEntMan.System<FixtureSystem>();
+            var normal = SpawnConstruct(Spawn());
+            var hero = Spawn();
+            var large = SpawnConstruct(hero, 1, "ModConstructIncreasedSize");
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(large);
+            Assert.That(combat.Size, Is.EqualTo(CFSize.Large));
+            var original = fixtures.GetFixtureOrNull(normal, "fix1")!.Shape.Radius;
+            float Radius() => fixtures.GetFixtureOrNull(large, "fix1")!.Shape.Radius;
+            Assert.That(Radius(), Is.EqualTo(original * 2f).Within(0.001f));
+            Assert.That(SEntMan.GetComponent<CFBodySizeComponent>(large).Height, Is.GreaterThan(1f));
+            var sizes = SEntMan.System<CFSizeSystem>();
+            sizes.SetSize(large, combat, CFSize.Large);
+            Assert.That(Radius(), Is.EqualTo(original * 2f).Within(0.001f));
+            sizes.SetSize(large, combat, CFSize.Small);
+            Assert.That(Radius(), Is.EqualTo(original).Within(0.001f));
+            Assert.That(sizes.Size(hero), Is.EqualTo(CFSize.Medium));
         });
     }
 

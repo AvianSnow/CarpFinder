@@ -10,6 +10,7 @@
       description: cf-ghost-grizzly-bear-desc
     - type: Sprite
       drawdepth: Mobs
+      scale: 1.5, 1.5
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
           sprite: _CF/Mobs/Animals/bear.rsi

@@ -125,6 +125,8 @@ public sealed partial class CFEidolonBodyComponent : Component
 {
     [DataField]
     public EntityUid Summoner;
+
+    [DataField] public CFSize? SizeBeforeShrinking;
 }
 
 /// <summary>Gives the target fast healing: <see cref="Amount"/> every 6 seconds, one more <see cref="HeightenAmount"/> per rank.</summary>
@@ -265,6 +267,22 @@ public sealed partial class CFEidolonSystem : EntitySystem
 
         if (link.SpiritTouch)
             _effects.DealDamage(user, target, 1, CFVitalEnergies.IsLiving(EntityManager, target) ? "Void" : "Vitality", false);
+    }
+
+    public bool ToggleShrink(EntityUid summoner)
+    {
+        if (!_net.IsServer || Manifested(summoner) is not { } uid
+            || !TryComp(uid, out CFEidolonBodyComponent? body)
+            || !TryComp(uid, out CFCombatantComponent? combat))
+            return false;
+
+        var original = body.SizeBeforeShrinking;
+        if (original == null && combat.Size is CFSize.Tiny or CFSize.Small)
+            return false;
+
+        body.SizeBeforeShrinking = original == null ? combat.Size : null;
+        EntityManager.System<CFSizeSystem>().SetSize(uid, combat, original ?? CFSize.Small, scaleSprite: true);
+        return true;
     }
 
     public EntityUid? Manifested(EntityUid summoner)

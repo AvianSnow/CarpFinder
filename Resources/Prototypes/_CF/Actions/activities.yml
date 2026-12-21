@@ -150,6 +150,15 @@
 
 - type: entity
   parent: CFActLeap
+  id: CFActShrinkDown
+  name: Shrink Down
+  description: Shrink your manifested eidolon to Small. Use again to restore its size.
+  components:
+  - type: CFActivity
+    kind: ShrinkDown
+
+- type: entity
+  parent: CFActLeap
   id: CFActGliderForm
   name: Glider Form
   description: Direct your manifested eidolon to glide in the direction you face. Use again each round to continue.
