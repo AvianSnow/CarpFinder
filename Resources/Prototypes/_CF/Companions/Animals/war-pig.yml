@@ -31,6 +31,9 @@
   skills:
     - name: Intimidation
       ability: Charisma
+  supportBenefit:
+    condition: Clumsy
+    seconds: 12
   support: "Until your next turn, a damaging Strike against a creature in its reach makes that creature clumsy 1 until the end of your next turn."
   advanced: "Bucking Frenzy"
 

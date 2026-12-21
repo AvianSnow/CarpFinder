@@ -1,0 +1,7 @@
+- type: entity
+  parent: CFActivityInstant
+  id: CFActCompanionSupport
+  name: Command Support
+  description: Your animal supports your Strikes until your next turn. Its benefit depends on the animal and its reach.
+  components:
+  - type: CFCompanionSupportAction

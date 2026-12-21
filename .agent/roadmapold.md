@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Strike support from thirteen animal companions, 21 December 2026
+
+Command Support costs the owner and companion an action each. A horse tracks the distance before each mounted melee Strike. The other animals reward attacking, hitting or dealing damage within reach with accuracy, conditions, persistent bleed or extra damage according to their sheets. Nimble and savage animals improve the listed damage dice. The full Tools build, 78 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Ride, Rough Rider and trained mounts, 21 December 2026
 
 Mappers can place a trained horse, wolf or goblin dog. Command an Animal directs a trained mount to move or stay. Ride guarantees mounted movement. Rough Rider grants Ride and a bonus to command a wolf or goblin dog, and lets a sufficiently large bonded wolf carry the goblin. Bonded mounts retain normal steering. The full Tools build, 96 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

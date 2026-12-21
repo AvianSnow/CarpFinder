@@ -28,6 +28,8 @@
   skills:
     - name: Intimidation
       ability: Charisma
+  supportBenefit:
+    condition: Sickened
   support: "Until your next turn, a creature in its reach that you damage is sickened 1. The sickness ends after 1 round."
   advanced: "Bucking Trample"
 

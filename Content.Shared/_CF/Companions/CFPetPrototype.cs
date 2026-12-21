@@ -97,6 +97,10 @@ public sealed partial class CFPetPrototype : IPrototype
     [DataField]
     public string Support = "";
 
+    /// <summary>What the animal does when its master asks for support.</summary>
+    [DataField]
+    public CFCompanionSupport? SupportBenefit;
+
     [DataField]
     public string Advanced = "";
 }

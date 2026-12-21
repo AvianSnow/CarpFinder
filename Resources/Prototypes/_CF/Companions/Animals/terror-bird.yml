@@ -30,6 +30,8 @@
   skills:
     - name: Survival
       ability: Wisdom
+  supportBenefit:
+    condition: OffGuard
   support: "Until your next turn, a damaging Strike against a creature in its reach leaves that creature off-guard."
   advanced: "Tearing Clutch"
 

@@ -26,6 +26,10 @@
   skills:
     - name: Survival
       ability: Wisdom
+  supportBenefit:
+    condition: Clumsy
+    once: true
+    seconds: 12
   support: "The first creature in its reach that you damage becomes clumsy 1 until the end of your next turn."
   advanced: "Rhinoceros Charge"
 

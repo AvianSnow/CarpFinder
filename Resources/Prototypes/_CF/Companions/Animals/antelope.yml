@@ -32,6 +32,9 @@
   skills:
     - name: Survival
       ability: Wisdom
+  supportBenefit:
+    mounted: true
+    bleedDie: 6
   support: "While you ride it, a damaging Strike against a creature in its reach also deals 1d6 persistent bleed, or 2d6 once it is nimble or savage."
   advanced: "Bounding Retreat"
 

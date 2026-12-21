@@ -30,6 +30,8 @@
   skills:
     - name: Intimidation
       ability: Charisma
+  supportBenefit:
+    condition: Frightened
   support: "Until your next turn, a creature in its reach that you damage becomes frightened 1."
   advanced: "Antler Catapult"
 

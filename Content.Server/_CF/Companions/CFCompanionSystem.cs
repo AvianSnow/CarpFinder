@@ -411,6 +411,8 @@ public sealed partial class CFCompanionSystem : EntitySystem
         {
             companion.Loyal = growth.Mature && build.Class?.Id == "Champion";
             companion.Advanced = growth.Advanced;
+            if (pet.SupportBenefit != null && Exists(companion.Summoner))
+                EntityManager.System<CFCompanionSupportSystem>().Register(companion.Summoner, uid, pet.SupportBenefit);
             if (HasComp<CFGallopComponent>(uid))
                 EntityManager.System<CFGallopSystem>().Refresh(uid);
             Dirty(uid, companion);

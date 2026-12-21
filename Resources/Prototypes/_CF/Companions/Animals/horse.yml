@@ -28,6 +28,9 @@
   skills:
     - name: Survival
       ability: Wisdom
+  supportBenefit:
+    mounted: true
+    charge: true
   support: "While mounted, a melee Strike after you moved at least 10 feet deals extra damage equal to twice the weapon's damage dice. A jousting weapon adds 2 per die instead."
   advanced: "Gallop"
 

@@ -27,6 +27,9 @@
   skills:
     - name: Survival
       ability: Wisdom
+  supportBenefit:
+    damageType: Mental
+    die: 6
   support: "Until your next turn, a creature in its reach that you hit takes 1d6 mental damage, or 2d6 once it is nimble or savage."
   advanced: "Telepathic Pounce"
 

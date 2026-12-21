@@ -30,6 +30,9 @@
   skills:
     - name: Intimidation
       ability: Charisma
+  supportBenefit:
+    prone: true
+    bleedDie: 8
   support: "Until your next turn, a damaging Strike against a prone creature in its reach also deals 1d8 persistent bleed, or 2d8 once it is nimble or savage."
   advanced: "Lumbering Knockdown"
 

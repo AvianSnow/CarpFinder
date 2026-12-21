@@ -5,6 +5,7 @@ using Content.Shared.CF.Items;
 using System.Numerics;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Companions;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Terrain;
@@ -852,7 +853,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
             }
         }
 
-        var attackBonus = mapPenalty + attackPenalty + _conditions.TakeAid(user) + (isObject ? 0 : _taunts.NoteAttack(user, target))
+        var support = EntityManager.System<CFCompanionSupportSystem>();
+        var attackBonus = mapPenalty + attackPenalty + (isObject ? 0 : support.AttackBonus(user, target)) + _conditions.TakeAid(user) + (isObject ? 0 : _taunts.NoteAttack(user, target))
                           + StandingAttackBonus(user, target, attackerCombat, attackerAbilities, weapon, distanceFeet, ignoreVolley);
 
         // Sweep: +1 circumstance when this turn's earlier attack went at a different creature.
@@ -898,6 +900,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         var damageMod = CFMelee.DamageBonus(attackerAbilities, rolled, attackerCombat, style?.FinesseDexterity == true) + pointBlank;
         damageMod += CFMelee.ForcefulBonus(rolled, attacksBefore);
+        if (!isObject && melee)
+            damageMod += support.ChargeDamage(user, target, rolled.DamageDice);
         if (melee)
             damageMod -= _conditions.Value(user, CFConditionKind.Enfeebled);
 
@@ -1041,7 +1045,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 var specialization = _weapons.SpecializationDamage(attackerCombat, style, weapon);
                 damage = CFMelee.RollStrikeDamage(_random, rolled, damageMod + specialization.Weapon, doubled, extra);
                 var magical = rolled.Potency > 0 || rolled.Striking > 0
-                    || rolled.Traits.Unarmed && CompOrNull<Content.Shared.CF.Companions.CFCompanionComponent>(user)?.Advanced == true;
+                    || rolled.Traits.Unarmed && CompOrNull<CFCompanionComponent>(user)?.Advanced == true;
                 damage = rolled.Traits.Concussive
                     ? Math.Max(_bonuses.ModifyDamage(target, "Piercing", damage, magical), _bonuses.ModifyDamage(target, "Bludgeoning", damage, magical))
                     : _bonuses.ModifyDamage(target, rolled.DamageType, damage, magical);
@@ -1131,6 +1135,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             _ikons.NoteHit(user, target, rolled, weaponUid, criticalHit, damage);
             _runes.NoteHit(user, target, rolled, weaponUid);
             _eidolons.NoteHit(user, target, rolled, criticalHit, damage);
+            support.NoteHit(user, target, damage);
         }
 
         if (hit && !alreadyDown)

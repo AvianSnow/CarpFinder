@@ -31,6 +31,9 @@
   skills:
     - name: Athletics
       ability: Strength
+  supportBenefit:
+    attackBonus: 1
+    once: true
   support: "Your next Strike against a foe in its reach gains a +1 circumstance bonus. The bonus ends when you use it or at the start of your next turn."
   advanced: "Tail Swipe"
 

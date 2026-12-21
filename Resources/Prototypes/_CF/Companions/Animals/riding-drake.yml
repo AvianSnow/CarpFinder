@@ -29,6 +29,10 @@
   skills:
     - name: Intimidation
       ability: Charisma
+  supportBenefit:
+    mounted: true
+    damageType: Fire
+    die: 4
   support: "Until your next turn, each Strike you make while riding it that hits a creature in its reach deals an extra 1d4 fire, or 2d4 once it is nimble or savage."
   advanced: "Fire Breath"
 
