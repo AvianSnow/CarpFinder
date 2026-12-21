@@ -539,6 +539,8 @@ public sealed partial class CFGrantLight : CFGrant
         lights.SetColor(args.Mob, Color, light);
         lights.SetCastShadows(args.Mob, true, light);
         lights.SetEnabled(args.Mob, true, light);
+        entities.System<CFCharacterFeatureSystem>().GrantAction(args.Mob, "CFActToggleGlow");
+        entities.System<Content.Shared.CF.Lighting.CFLightSystem>().Forget();
     }
 }
 

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Natural light controls, 21 December 2026
+
+Ancient Scale Azarketi, Bright Fetchlings and Luminous Sprites can toggle their own light. Sprites cycle through four colors, and Bright Fetchlings gain Light and Shield. The lighting cache resets on a change. Full Tools build and 64 tests passed. The local player spent 184 seconds in Sky Castle gameplay without logged errors.
+
 ## Smoke and weather concealment, 21 December 2026
 
 Active smoke, thick censer clouds, exposed mist beyond 10 feet and storms or heavy snow beyond 30 feet affect targeting and hiding. Smokeworker sees through smoke and Stormtossed through rain and fog. Ordinary rain leaves targeting alone. The rain test isolates watering from random delivery and crop consumption and checks a roofed plant too. Full Tools build and 125 tests passed. Sky Castle gameplay lasted 184 seconds without logged errors.

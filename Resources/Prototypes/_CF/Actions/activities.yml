@@ -50,6 +50,26 @@
 
 - type: entity
   parent: CFActivityInstant
+  id: CFActToggleGlow
+  name: Toggle Glow
+  description: Suppress your natural light or bring it back. Costs one action.
+  components:
+  - type: CFActivity
+    kind: ToggleGlow
+  - type: CFTrait
+    traits: [ Concentrate ]
+
+- type: entity
+  parent: CFActToggleGlow
+  id: CFActChangeGlow
+  name: Change Glow
+  description: Cycle your natural light between gold, teal, violet and rose. Costs one action.
+  components:
+  - type: CFActivity
+    kind: ChangeGlow
+
+- type: entity
+  parent: CFActivityInstant
   id: CFActConstructTrap
   name: Construct Trap
   description: Build a rudimentary trap on the square you are facing. It springs on any enemy that comes adjacent to it.

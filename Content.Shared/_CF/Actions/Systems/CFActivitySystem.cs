@@ -135,6 +135,11 @@ public sealed partial class CFActivitySystem : EntitySystem
             case CFActivityKind.GliderForm:
                 args.Handled = _glide.Begin(args.Performer, ent.Comp.Kind);
                 break;
+            case CFActivityKind.ToggleGlow:
+            case CFActivityKind.ChangeGlow:
+                args.Handled = EntityManager.System<Content.Shared.CF.Lighting.CFLightSystem>()
+                    .ChangeGlow(args.Performer, ent.Comp.Kind == CFActivityKind.ChangeGlow);
+                break;
             case CFActivityKind.TrueFlight:
                 _flight.TrueFlight(args.Performer);
                 break;

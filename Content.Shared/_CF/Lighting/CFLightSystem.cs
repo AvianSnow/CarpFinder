@@ -177,6 +177,32 @@ public sealed partial class CFLightSystem : EntitySystem
         return CompOrNull<CFCombatOptionsComponent>(uid) is { Raging: true, RageDarkvision: true };
     }
 
+    private static readonly Color[] GlowColors =
+    [
+        Color.FromHex("#FFE9B0"),
+        Color.FromHex("#9FE8E0"),
+        Color.FromHex("#D0A8FF"),
+        Color.FromHex("#FF99AA"),
+    ];
+
+    /// <summary>Use the light on the character itself, leaving held lanterns and spell orbs alone.</summary>
+    public bool ChangeGlow(EntityUid mob, bool changeColor)
+    {
+        if (!_lights.TryGetLight(mob, out var light))
+            return false;
+
+        if (changeColor)
+        {
+            var next = (Array.IndexOf(GlowColors, light.Color) + 1) % GlowColors.Length;
+            _lights.SetColor(mob, GlowColors[next], light);
+        }
+        else
+            _lights.SetEnabled(mob, !light.Enabled, light);
+
+        Forget();
+        return true;
+    }
+
     private CFLightLevel Compute(MapCoordinates coords)
     {
         var level = Ambient(coords);

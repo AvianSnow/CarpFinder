@@ -1181,6 +1181,10 @@
     - !type:CFGrantLight
       radiusFeet: 5
       dimOnly: true
+    - !type:CFGrantSpell
+      spell: Light
+    - !type:CFGrantSpell
+      spell: Shield
 
 - type: cfHeritage
   id: DeepFetchling
@@ -1319,6 +1323,8 @@
   grants:
     - !type:CFGrantLight
       radiusFeet: 40
+    - !type:CFGrantAction
+      action: CFActChangeGlow
 
 - type: cfHeritage
   id: Melixie

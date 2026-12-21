@@ -1,4 +1,7 @@
+using System.Linq;
 using System.Numerics;
+using Content.Shared.Actions;
+using Content.Shared.CF.Actions;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF;
@@ -99,6 +102,42 @@ public sealed class CFLightTest : GameTest
         }
 
         Light.Forget();
+    }
+
+    [TestCase("BrightFetchling", 1, CFLightLevel.Dim)]
+    [TestCase("AncientScaleAzarketi", 2, CFLightLevel.Dim)]
+    [TestCase("LuminousSprite", 4, CFLightLevel.Bright)]
+    public async Task NaturalGlowCanBeSuppressedAndRekindled(string heritage, int distance, CFLightLevel level)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Darken();
+            var hero = Spawn("CFLightTestHero", 0);
+            var nearby = Spawn("CFLightTestFoe", distance);
+            var pick = Server.ProtoMan.Index<CFHeritagePrototype>(heritage);
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, pick.Grants, heritage);
+            var actions = SEntMan.System<SharedActionsSystem>().GetActions(hero)
+                .ToDictionary(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype!.ID, a => a.Owner);
+            Assert.That(actions.ContainsKey("CFLight"), Is.EqualTo(heritage == "BrightFetchling"));
+            Assert.That(actions.ContainsKey("CFShield"), Is.EqualTo(heritage == "BrightFetchling"));
+            Assert.That(actions.ContainsKey("CFActChangeGlow"), Is.EqualTo(heritage == "LuminousSprite"));
+
+            Assert.That(Light.LevelAt(nearby), Is.EqualTo(level));
+            SEntMan.EventBus.RaiseLocalEvent(actions["CFActToggleGlow"], new CFActivityInstantEvent { Performer = hero });
+            Assert.That(Light.LevelAt(nearby), Is.EqualTo(CFLightLevel.Darkness));
+            SEntMan.EventBus.RaiseLocalEvent(actions["CFActToggleGlow"], new CFActivityInstantEvent { Performer = hero });
+            Assert.That(Light.LevelAt(nearby), Is.EqualTo(level));
+
+            if (heritage == "LuminousSprite")
+            {
+                var point = SEntMan.GetComponent<PointLightComponent>(hero);
+                var color = point.Color;
+                SEntMan.EventBus.RaiseLocalEvent(actions["CFActChangeGlow"], new CFActivityInstantEvent { Performer = hero });
+                Assert.That(point.Color, Is.Not.EqualTo(color));
+                Assert.That(Light.LevelAt(nearby), Is.EqualTo(level));
+            }
+        });
     }
 
     [Test]

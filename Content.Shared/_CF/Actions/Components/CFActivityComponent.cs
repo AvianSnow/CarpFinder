@@ -42,6 +42,8 @@ public enum CFActivityKind : byte
     TripkeeGlide,
     GliderForm,
     ShrinkDown,
+    ToggleGlow,
+    ChangeGlow,
 }
 
 /// <summary>
