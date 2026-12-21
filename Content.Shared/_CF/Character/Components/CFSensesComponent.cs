@@ -16,6 +16,18 @@ public sealed partial class CFSensesComponent : Component
     [DataField, AutoNetworkedField]
     public int ImpreciseFeet;
 
+    [DataField, AutoNetworkedField]
+    public int PreciseScentFeet;
+
+    [DataField, AutoNetworkedField]
+    public int FoeScentFeet;
+
+    [DataField, AutoNetworkedField]
+    public int EcholocationFeet;
+
+    [DataField, AutoNetworkedField]
+    public int ImpreciseEchoFeet;
+
     /// <summary>
     /// An imprecise sense that lasts a moment, from <c>CFBriefSenseEffect</c> (Antennae Sense): it counts as
     /// <see cref="ImpreciseFeet"/> does until <see cref="BriefUntil"/>.

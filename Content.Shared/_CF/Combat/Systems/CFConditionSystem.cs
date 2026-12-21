@@ -596,6 +596,10 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (attacker == target)
             return 0;
 
+        // A precise nonvisual sense bypasses visual concealment. An enemy can still Hide or Sneak.
+        if (_light.PreciseSense(attacker, target))
+            return _stealth.IsUnseenBy(target, attacker) ? HiddenFlatCheck : 0;
+
         var dc = 0;
         if (TryComp(attacker, out CFConditionComponent? blind) && blind.Blinded)
             dc = 11;

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Animal companion senses, 21 December 2026
+
+Companions and familiars get the sight, scent, motion or hearing ranges listed on their own sheets. Precise senses can locate targets through darkness, while hiding still works and deafness stops echolocation. Full Tools build and 125 tests passed. The local player spent 184 seconds in Sky Castle gameplay without logged errors.
+
 ## Darkvision and low-light vision, 21 December 2026
 
 Temporary darkvision now upgrades low-light vision, keeps the longer duration on repeat doses and restores the correct sight when rage or an elixir expires. Pre-existing night vision is preserved. Full Tools build passed, 104 tests passed and the local player stayed in Sky Castle gameplay for 184 seconds without logged errors.

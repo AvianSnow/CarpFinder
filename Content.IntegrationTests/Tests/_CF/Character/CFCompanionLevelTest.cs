@@ -2,6 +2,8 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.Inventory;
 using Content.Shared.CF.Factions;
+using Content.Shared.CF.Lighting;
+using Content.Shared.CF.Scent;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
 using Content.Server.CF.Companions;
@@ -137,6 +139,47 @@ public sealed class CFCompanionLevelTest : GameTest
             Assert.That(block.Strikes.Single().Damage, Does.StartWith($"2d8+{damage}"));
             strikes.PerformStrike(wolf, foe, strikes.UnarmedStats(wolf), wolf, melee: true);
             Assert.That(target.CurrentHp, Is.LessThan(500));
+        });
+    }
+
+    [TestCase("CFPetWolf", true, false, 30, 0)]
+    [TestCase("CFPetDraftLizard", false, true, 30, 0)]
+    [TestCase("CFPetBat", true, false, 0, 20)]
+    [TestCase("CFPetTikarUrchinpad", false, false, 0, 0)]
+    public async Task TheAnimalHasItsOwnSenses(string petId, bool lowLight, bool dark, int imprecise, int echo)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = SpawnHere("CFCompanionLevelHero");
+            var build = new CFCharacterBuildData
+            {
+                Class = "Ranger", PetId = petId, ClassFeat = "CFAnimalCompanionRanger", Level = 1,
+            };
+            SEntMan.System<CFCharacterSpawnSystem>().EnsureCompanion(owner, build, 1);
+            var pair = SEntMan.EntityQueryEnumerator<CFCompanionComponent>();
+            var pet = EntityUid.Invalid;
+            while (pair.MoveNext(out var candidate, out var companion))
+            {
+                if (companion.Summoner == owner && companion.PetId == petId)
+                    pet = candidate;
+            }
+            Assert.That(pet.Valid);
+            var senses = SEntMan.GetComponent<CFSensesComponent>(pet);
+            Assert.That(senses.LowLightVision, Is.EqualTo(lowLight));
+            Assert.That(senses.Darkvision, Is.EqualTo(dark));
+            Assert.That(senses.ImpreciseFeet, Is.EqualTo(imprecise));
+            Assert.That(senses.EcholocationFeet, Is.EqualTo(echo));
+            Assert.That(SEntMan.HasComponent<CFSmellerComponent>(pet), Is.EqualTo(echo == 0));
+            Assert.That(SEntMan.HasComponent<CFSensesComponent>(owner), Is.False);
+            var light = SEntMan.System<CFLightSystem>();
+            Assert.That(light.PreciseSense(pet, owner), Is.EqualTo(echo > 0 || petId == "CFPetTikarUrchinpad"));
+            if (echo == 0)
+                return;
+
+            var conditions = SEntMan.System<CFConditionSystem>();
+            conditions.ApplyCondition(pet, CFConditionKind.Deafened, 1, 60f, owner, 15);
+            Assert.That(light.PreciseSense(pet, owner), Is.False);
         });
     }
 

@@ -128,6 +128,8 @@ public sealed partial class CFStealthSystem : EntitySystem
             return false;
 
         var feet = senses.ImpreciseFeet;
+        if (senses.ImpreciseEchoFeet > feet && !_conditions.Deafened(observer))
+            feet = senses.ImpreciseEchoFeet;
         if (senses.BriefFeet > feet && _timing.CurTime < senses.BriefUntil)
             feet = senses.BriefFeet;
 

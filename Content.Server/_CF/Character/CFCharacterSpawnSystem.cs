@@ -157,6 +157,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         _companions.Bind(mob, companion);
         if (TryComp(companion, out CFCompanionComponent? bound))
             bound.PetId = pet.ID;
+        _features.GrantPetSenses(companion, pet.Senses);
 
         if (!string.IsNullOrWhiteSpace(build.PetName))
             _meta.SetEntityName(companion, build.PetName.Trim());
