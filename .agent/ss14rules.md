@@ -91,6 +91,8 @@ Only one system can subscribe to each directed component and event pair. Check b
 
 ## Stock behaviour that surprises
 
+- `SharedStunSystem.TryKnockdown` rejects a duration of zero even when `force` is true. For a voluntary rest, use a `null` duration with `autoStand: false` on a body with `StandingState` and `Crawler`. Use `TryStanding` to get up. Without `Crawler` the engine falls back to paralysis.
+
 - A stock body can carry a `ReplacementAccent` whose prototype has `fullReplacements`: the kobold, most animals, slimes. It swaps the whole line for a noise before anything else sees it, so the speaker cannot read their own words either. `CFLanguageAccentSystem` removes it from anything with `CFLanguages`, at map init. Accents that only change words or letters, such as `LizardAccent`, stay.
 - Stock uses the item sizes `Ginormous` and `Colossal` to mean "does not go in a bag", not "heavy": the quiver, a bucket, a mop, and the `VirtualItem` placeholder that fills the second hand on a two-handed wield or a pull. `CFBulk.FromItemSize` counts those sizes as 3 Bulk, so wielding a greatsword made a character encumbered until 17 December 2026. `CFEncumbranceSystem.ItemTenths` skips a `VirtualItem`, and a CF item of size Large or more states its `CFBulk`.
 - Stock `SlowOnDamage` is on every species and simple mob (70% speed at 60 damage, 50% at 80), and the stock bar mirrors missing CF Hit Points, so a hurt character crawled. Before it applies the slowdown it raises `ModifySlowOnDamageSpeedEvent` on the body: `CFSlowOnDamageSystem` answers 1 for everyone. Stock's adrenaline effect cancels it the same way.

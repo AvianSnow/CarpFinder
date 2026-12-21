@@ -5,6 +5,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Stunnable;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.Vehicle.Systems;
 using Robust.Shared.GameStates;
@@ -84,7 +85,7 @@ public sealed partial class CFMountSystem : EntitySystem
         if (args.User == rider && TryComp(ent, out CFCompanionComponent? companion)
             && (companion.Summoner == rider || !companion.Summoner.IsValid() && HasComp<CFTrainedMountComponent>(ent))
             && (!ent.Comp.RequiresRoughRider || CompOrNull<CFCombatOptionsComponent>(rider)?.RoughRider == true)
-            && !HasComp<ActorComponent>(ent)
+            && !HasComp<ActorComponent>(ent) && !HasComp<KnockedDownComponent>(ent)
             && _mobs.IsAlive(ent) && _mobs.IsAlive(rider)
             && !HasComp<RelayInputMoverComponent>(rider) && !HasComp<VehicleOperatorComponent>(rider)
             && !_vehicles.HasOperator(ent.Owner) && _vehicles.CanOperate(ent.Owner, rider))

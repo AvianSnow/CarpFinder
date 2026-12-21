@@ -18,6 +18,7 @@ using Content.Shared.CF.Lighting;
 using Content.Shared.Chat;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.CombatMode;
+using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
@@ -388,7 +389,7 @@ public sealed partial class CFStealthSystem : EntitySystem
     /// A success turns undetected into hidden and hidden into observed. A critical success sees either.
     /// Hazards in the area get the usual notice check.
     /// </summary>
-    public bool TrySeek(EntityUid user, MapCoordinates spot)
+    public bool TrySeek(EntityUid user, MapCoordinates spot, EntityUid? handler = null)
     {
         if (!_net.IsServer || !_actions.TrySpendActions(user, 1))
             return false;
@@ -422,16 +423,36 @@ public sealed partial class CFStealthSystem : EntitySystem
 
             var seen = degree == CFDegree.CriticalSuccess || before == CFDetection.Hidden;
             hider.Comp.Detection[user] = seen ? CFDetection.Observed : CFDetection.Hidden;
+            if (handler is { } listener && Detection(hider, listener) == CFDetection.Undetected
+                && CanAlert(user, listener, hider))
+            {
+                hider.Comp.Detection[listener] = CFDetection.Hidden;
+                _popup.PopupEntity(Loc.GetString("cf-mount-seek-creature"), hider, listener);
+            }
             Dirty(hider);
         }
 
         foreach (var hazard in _lookup.GetEntitiesInRange<CFHazardComponent>(spot, tiles))
         {
             _hazards.TryNotice(hazard, user);
+            if (handler is { } listener && hazard.Comp.DetectedBy.Contains(user)
+                && !_hazards.CanSee(hazard, listener) && CanAlert(user, listener, hazard))
+            {
+                hazard.Comp.DetectedBy.Add(listener);
+                Dirty(hazard);
+                _popup.PopupEntity(Loc.GetString("cf-mount-seek-hazard"), hazard, listener);
+            }
         }
 
         _popup.PopupEntity(Loc.GetString("cf-stealth-seek"), user, user);
         return true;
+    }
+
+    private bool CanAlert(EntityUid animal, EntityUid listener, EntityUid target)
+    {
+        return listener != target && _mobState.IsAlive(listener) && (!_conditions.Deafened(listener)
+            || SeesGesture(listener, animal))
+            && EntityManager.System<SharedInteractionSystem>().InRangeUnobstructed(listener, target, AwarenessTiles);
     }
 
     /// <summary>Whether something can be hidden behind: a closet, or anything fixed and solid.</summary>

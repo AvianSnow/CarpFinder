@@ -45,6 +45,11 @@ cf-pet-banner-remove = Remove banner
 cf-mount-command-hint = Use Command an Animal to direct this trained mount.
 cf-mount-command-refused = The animal ignores the command.
 cf-mount-command-stay = Command to stay
+cf-mount-command-down = Command to lie down
+cf-mount-command-stand = Command to stand
+cf-mount-command-seek = Command to search
+cf-mount-seek-creature = The animal signals a creature here.
+cf-mount-seek-hazard = The animal warns you of a trap here.
 
 cf-pet-gear-title = Add Equipment
 cf-pet-gear-empty = No companion gear is available.

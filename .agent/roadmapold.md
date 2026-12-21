@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Command an Animal on trained mounts, 21 December 2026
+
+An unmounted riding horse, wolf or goblin dog can lie down, stand or Seek on command. Riders can order a Leap and a single natural Strike. The animal takes its own attack penalty. Ride makes movement orders automatic. Nature checks, range, perception, factions and rider ownership still apply where appropriate. The movement sensors now use the same faction and command checks as sight, preventing trained animals from attacking neutral handlers after they stand. The full build and all 181 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Hustle and Warmarch Hobgoblin, 21 December 2026
 
 Right-click yourself to double travel speed on foot outside combat. Each adventurer can use ten world minutes per point of Constitution modifier, minimum ten, across the day. Stopping preserves the remaining time. Combat, riding, flight and swimming stop it. Warmarch Hobgoblins get twice the time and a half-sized ration on a failed Subsist check. A critical failure still yields nothing and Forager still takes precedence. The full build and all 120 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

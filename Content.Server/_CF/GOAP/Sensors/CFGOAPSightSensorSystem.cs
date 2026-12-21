@@ -161,7 +161,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     {
         felt = CompOrNull<CFGOAPSteeringComponent>(uid)?.Felt ?? default;
         return felt.IsValid() && !TerminatingOrDeleted(felt) && !_tribes.Ignores(uid, felt)
-               && !_lair.IsGivenUp(uid, felt) && _influence.CanLocate(uid, felt);
+               && _factions.CanHunt(uid, felt) && !_lair.IsGivenUp(uid, felt) && _influence.CanLocate(uid, felt);
     }
 
     /// <summary>A creature its tribe has made peace with is not hunted or looked for any more.</summary>
@@ -189,7 +189,7 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         {
             if (mob.Owner == uid
                 || !_mobState.IsAlive(mob)
-                || !_factions.CanHarm(uid, mob)
+                || !_factions.CanHunt(uid, mob)
                 || _tribes.Ignores(uid, mob)
                 || !_influence.CanLocate(uid, mob))
                 continue;
@@ -201,9 +201,6 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
             // or its master sends it there again.
             if (!pointedAt && _lair.IsGivenUp(uid, mob) && !InReach(uid, mob, here.Position)
                 && !NearMaster(companion, mob, GivenUpMasterTiles))
-                continue;
-
-            if (companion != null && !pointedAt && _factions.GetAlliance(uid, mob) != CFAlliance.Opposition)
                 continue;
 
             // A companion on guard only fights what comes close to its master or itself. An order is still an order.

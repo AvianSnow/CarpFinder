@@ -14,9 +14,18 @@ public sealed partial class CFTrainedMountComponent : Component
     public bool Waiting;
 
     public EntityUid? Action;
+    public EntityUid? Leap;
+    public EntityUid? Strike;
     public TimeSpan Until;
     public float Feet;
+    public bool Resting;
 }
 
 [RegisterComponent]
 public sealed partial class CFCommandMountActionComponent : Component;
+
+[RegisterComponent]
+public sealed partial class CFCommandLeapActionComponent : Component;
+
+[RegisterComponent]
+public sealed partial class CFCommandStrikeActionComponent : Component;

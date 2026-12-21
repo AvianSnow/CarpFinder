@@ -142,6 +142,19 @@ public sealed partial class CFFactionSystem : EntitySystem
         return GetAlliance(attacker, target) != CFAlliance.Party;
     }
 
+    /// <summary>
+    /// Companions may attack a neutral when directed, but should never pick one as prey on their own.
+    /// Both sight and the movement feelers can supply a target, even on an unclaimed riding animal.
+    /// </summary>
+    public bool CanHunt(EntityUid attacker, EntityUid target)
+    {
+        if (!CanHarm(attacker, target))
+            return false;
+
+        return !TryComp(attacker, out CFCompanionComponent? pet)
+            || !pet.Peaceful && !pet.Recalled && (pet.Target == target || GetAlliance(attacker, target) == CFAlliance.Opposition);
+    }
+
     /// <summary>Whose side a creature is on: its controller's while it is controlled, otherwise its own.</summary>
     public EntityUid Side(EntityUid uid)
     {

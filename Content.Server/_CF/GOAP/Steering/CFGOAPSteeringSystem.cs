@@ -997,7 +997,7 @@ public sealed partial class CFGOAPSteeringSystem : EntitySystem
         if (HasComp<MobStateComponent>(other))
         {
             return _mobState.IsAlive(other)
-                   && _factions.CanHarm(uid, other)
+                   && _factions.CanHunt(uid, other)
                    && _influence.CanLocate(uid, other);
         }
 
