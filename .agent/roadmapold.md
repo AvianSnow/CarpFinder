@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Large human shape at rank 5, 21 December 2026
+
+At level 9 a Druid can choose a Large human form with Anthropomorphic Shape. Growing from a smaller size increases reach with held weapons and unarmed attacks, gives a +2 status bonus to melee damage and makes the caster clumsy 1. A Druid already Large gets no extra bonuses. Losing the form restores size, reach and damage. The full build and all 80 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Anthropomorphic Shape, 21 December 2026
 
 Untamed Form offers Human, Dwarf, Elf, Goblin, Halfling and Orc when the caster has the feat. A client draws the body from the existing character preview and keeps the player's gear, hair and name. The form changes the character’s size and traits while leaving weapons and spellcasting available. From rank 3 it grants the form’s darkvision or low-light vision. Examine shows the chosen ancestry. The character can approach an NPC as a generic traveller with a +4 status bonus to Deception and level if untrained. Passing as a specific courier still uses the normal disguise rules. Dismissal, expiry and incapacitation restore the character's own body. The full build and all 159 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

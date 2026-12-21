@@ -24,6 +24,16 @@ public sealed partial class CFSizeSystem : EntitySystem
     private const float TinyReach = BodyRadius * 1.5f + TouchAllowance;
     private const float DefaultSwing = 1.5f;
 
+    private bool Enlarged(EntityUid user)
+    {
+        return CompOrNull<Content.Shared.CF.Spells.CFHumanoidFormComponent>(user)?.Enlarged == true;
+    }
+
+    private float GrowthRange(EntityUid user)
+    {
+        return Enlarged(user) ? CFFlanking.Ss14SwingRange(10) - CFFlanking.Ss14SwingRange(5) : 0f;
+    }
+
     // A Tiny creature has to share its foe's space. Permit contact between two hard circles with
     // a little tolerance for movement. A weapon with explicit reach still grants its extra 5 feet.
     public float Reach(EntityUid user, int feet)
@@ -32,7 +42,7 @@ public sealed partial class CFSizeSystem : EntitySystem
             return 0f;
 
         feet = Math.Max(feet, CompOrNull<CFCombatantComponent>(user)?.NaturalReachFeet ?? 5);
-        var reach = CFFlanking.ReachInUnits(feet);
+        var reach = CFFlanking.ReachInUnits(feet + (Enlarged(user) ? 5 : 0));
         return Size(user) switch
         {
             CFSize.Tiny => reach - CFMelee.MeleeRange + TinyReach,
@@ -77,6 +87,7 @@ public sealed partial class CFSizeSystem : EntitySystem
         if (natural > 5)
             range = Math.Max(range, CFFlanking.Ss14SwingRange(natural));
 
+        range += GrowthRange(user);
         return Size(user) == CFSize.Tiny ? TouchAllowance + Math.Max(0f, range - DefaultSwing) : range;
     }
 
@@ -86,6 +97,7 @@ public sealed partial class CFSizeSystem : EntitySystem
         if (natural > 5)
             ordinaryRange = Math.Max(ordinaryRange, CFFlanking.Ss14SwingRange(natural));
 
+        ordinaryRange += GrowthRange(user);
         var reach = Size(user) switch
         {
             CFSize.Tiny => TinyReach + Math.Max(0f, ordinaryRange - DefaultSwing),

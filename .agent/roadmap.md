@@ -92,7 +92,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] **Champion:** Blessed Armament's rune, the cause checked against the deity's side, Ongoing Selfishness, Security, Mercy for sickened, grabbed, paralyzed or fleeing, the oaths, Sanctified Soul.
 - [ ] **Cleric:** Channel Smite, Restorative Strike, Divine Castigation (the Cleric's side is not recorded), Sacred Ground, Domain Acumen, Versatile Font's level 1 pick, Warpriest's Armor's later ranks, Whispering Quiet. The placeholder pantheon until the setting is written: edicts and anathema are not built.
 - [ ] **Commander:** a folio and swapping tactics, a real Stride or Step for the squad, allies frightened when the banner is lost, Banner's Inspiration's new save, the banner on a companion's saddle.
-- [ ] **Druid:** Storm Born (weather that conceals), the plant and fungus halves of summoning. Add the rank 5 Large humanoid option with increased reach.
+- [ ] **Druid:** Storm Born (weather that conceals), the plant and fungus halves of summoning.
 - [ ] **Exemplar:** transcendences for six ikons (Bands of Imprisonment, Horn of Plenty, Skybearer's Belt, Victor's Wreath, Pelt of the Beast, Shadow Sheath), Fetching Bangles' aura, AC against ranged only, Twin Stars, Hurl at the Horizon, Only the Worthy. Vow of Mortal Defiance should add its die to the first hit a round.
 - [ ] **Fighter:** only the shared features.
 - [ ] **Guardian:** Body Shield's resistance when hit anyway, Shoulder Check's critical failure. Not So Fast should slow by degree.

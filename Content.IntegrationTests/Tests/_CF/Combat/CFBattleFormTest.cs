@@ -124,6 +124,49 @@ public sealed class CFBattleFormTest : GameTest
     private const byte Bear = 2;
     private const byte Pest = 7;
 
+    [TestCase(8, CFSize.Medium, false)]
+    [TestCase(9, CFSize.Medium, true)]
+    [TestCase(10, CFSize.Tiny, true)]
+    [TestCase(10, CFSize.Large, false)]
+    public async Task LargeHumanHasExtraReachAndClumsyOnlyWhenItGrows(int level, CFSize initial, bool grows)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Druid(level);
+            var sizes = SEntMan.System<CFSizeSystem>();
+            var cond = SEntMan.System<CFConditionSystem>();
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(user);
+            sizes.SetSize(user, combat, initial);
+            var reach = sizes.Reach(user, 10);
+            var swing = sizes.SwingRange(user, 1.5f);
+            var normal = bonuses.Total(user, CFBonusStat.MeleeDamage);
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user,
+                Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFAnthropomorphicShape")));
+            var mode = SEntMan.GetComponent<CFModeChoiceComponent>(Action(user, "CFUntamedForm")!.Value).Modes.Find(m => m.Value == 14)!;
+            Assert.That(CFModeRequirements.Met(SEntMan, user, mode), Is.EqualTo(level >= 9));
+            Assert.That(Pick(user, 14), Is.EqualTo(level >= 9));
+            if (level < 9)
+            {
+                Assert.That(SEntMan.GetComponent<CFFocusPoolComponent>(user).FocusSpent, Is.Zero);
+                return;
+            }
+
+            Assert.That(combat.Size, Is.EqualTo(CFSize.Large));
+            Assert.That(cond.Clumsy(user), Is.EqualTo(grows ? 1 : 0));
+            Assert.That(bonuses.Total(user, CFBonusStat.MeleeDamage), Is.EqualTo(normal + (grows ? 2 : 0)));
+            Assert.That(sizes.Reach(user, 10) > reach, Is.EqualTo(grows));
+            Assert.That(sizes.SwingRange(user, 1.5f) > swing, Is.EqualTo(grows));
+            SEntMan.System<CFBattleFormSystem>().End(user);
+            Assert.That(cond.Clumsy(user), Is.Zero);
+            Assert.That(combat.Size, Is.EqualTo(initial));
+            Assert.That(sizes.Reach(user, 10), Is.EqualTo(reach));
+            Assert.That(sizes.SwingRange(user, 1.5f), Is.EqualTo(swing));
+            Assert.That(bonuses.Total(user, CFBonusStat.MeleeDamage), Is.EqualTo(normal));
+        });
+    }
+
     [TestCase(4, 8, "Human", CFSize.Medium, false, false)]
     [TestCase(4, 11, "Goblin", CFSize.Small, false, false)]
     [TestCase(5, 9, "Dwarf", CFSize.Medium, true, false)]

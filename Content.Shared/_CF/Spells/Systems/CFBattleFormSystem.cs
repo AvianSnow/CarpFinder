@@ -175,6 +175,9 @@ public sealed partial class CFBattleFormOption
     [DataField]
     public ProtoId<CFAncestryPrototype>? Humanoid;
 
+    [DataField]
+    public bool LargeHumanoid;
+
     /// <summary>
     /// A form with no attacks, as Pest Form's. It gets none of the spell's temporary Hit Points or damage, and uses its own
     /// <see cref="BaseArmorClass"/>.
@@ -320,7 +323,7 @@ public sealed partial class CFBattleFormSystem : EntitySystem
         End(user);
         if (option.Humanoid is { } ancestry)
         {
-            ApplyHumanoid(user, _prototypes.Index(ancestry), rank, MathF.Max(60f, atLeastSeconds));
+            ApplyHumanoid(user, _prototypes.Index(ancestry), rank, MathF.Max(60f, atLeastSeconds), option.LargeHumanoid);
             return;
         }
 

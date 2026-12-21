@@ -1431,7 +1431,8 @@ public sealed partial class CFConditionSystem : EntitySystem
     public int Clumsy(EntityUid uid)
     {
         var timed = TryComp(uid, out CFConditionComponent? cond) ? cond.ClumsyValue : 0;
-        return Math.Max(timed, cond?.TrickUntil > _timing.CurTime || _encumbrance.IsEncumbered(uid) || HoldsOversized(uid) ? 1 : 0);
+        var enlarged = CompOrNull<Content.Shared.CF.Spells.CFHumanoidFormComponent>(uid)?.Enlarged == true;
+        return Math.Max(timed, enlarged || cond?.TrickUntil > _timing.CurTime || _encumbrance.IsEncumbered(uid) || HoldsOversized(uid) ? 1 : 0);
     }
 
     /// <summary>Whether the creature has a weapon built for a larger creature in hand, which makes it clumsy 1.</summary>

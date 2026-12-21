@@ -104,6 +104,7 @@
     - { value: 11, name: cf-form-goblin, immediate: true, requires: AnthropomorphicShape }
     - { value: 12, name: cf-form-halfling, immediate: true, requires: AnthropomorphicShape }
     - { value: 13, name: cf-form-orc, immediate: true, requires: AnthropomorphicShape }
+    - { value: 14, name: cf-form-large-human, immediate: true, requires: AnthropomorphicShape, minimumLevel: 9 }
     - { value: 1, name: cf-battle-form-ape, immediate: true }
     - { value: 2, name: cf-battle-form-bear, immediate: true }
     - { value: 3, name: cf-battle-form-bull, immediate: true }
@@ -122,6 +123,7 @@
     - { mode: 11, name: cf-form-goblin, humanoid: Goblin, minRank: 2 }
     - { mode: 12, name: cf-form-halfling, humanoid: Halfling, minRank: 2 }
     - { mode: 13, name: cf-form-orc, humanoid: Orc, minRank: 2 }
+    - { mode: 14, name: cf-form-large-human, humanoid: Human, largeHumanoid: true, minRank: 5 }
     - { mode: 7, name: cf-battle-form-pest, noStrikes: true, baseArmorClass: 15, speedFeet: 20, durationSeconds: 600, physicalWeakness: 5, sprite: { sprite: Mobs/Animals/Rodents/mouse.rsi, state: mouse-0 } }
     - { mode: 1, name: cf-battle-form-ape, minRank: 2, dice: 2, die: 6, damageType: Bludgeoning, speedFeet: 25, sprite: { sprite: Mobs/Animals/gorilla.rsi, state: crawling } }
     - { mode: 2, name: cf-battle-form-bear, minRank: 2, dice: 2, die: 8, damageType: Piercing, speedFeet: 30, sprite: { sprite: Mobs/Animals/bear.rsi, state: bear } }

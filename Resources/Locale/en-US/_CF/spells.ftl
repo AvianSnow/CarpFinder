@@ -20,6 +20,7 @@ cf-form-elf = Elf
 cf-form-goblin = Goblin
 cf-form-halfling = Halfling
 cf-form-orc = Orc
+cf-form-large-human = Large human
 cf-battle-form-ape = Ape
 cf-battle-form-bear = Bear
 cf-battle-form-bull = Bull

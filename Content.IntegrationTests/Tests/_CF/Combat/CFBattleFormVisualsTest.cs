@@ -7,6 +7,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Spells;
+using Content.Shared.CF.Character;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -69,32 +70,45 @@ public sealed class CFBattleFormVisualsTest : GameTest
             original = Head();
             name = CEntMan.GetComponent<MetaDataComponent>(ToClientUid(hero)).EntityName;
         });
-        await Server.WaitPost(() =>
+        foreach (var (mode, ancestry) in new[]
         {
-            var action = SEntMan.Spawn("CFUntamedForm", MapCoordinates.Nullspace);
-            var spell = SEntMan.GetComponent<CFBattleFormSpellComponent>(action);
-            SEntMan.System<CFBattleFormSystem>().Apply(hero, spell, spell.Forms.Single(f => f.Mode == 11), 3);
-        });
-        await Pair.RunTicksSync(10);
-        await Client.WaitAssertion(() =>
+            (8, "Human"), (9, "Dwarf"), (10, "Elf"), (11, "Goblin"), (12, "Halfling"), (13, "Orc"), (14, "Human"),
+        })
         {
-            Assert.That(CEntMan.GetComponent<MetaDataComponent>(ToClientUid(hero)).EntityName, Is.EqualTo(name));
-            Assert.That(CEntMan.System<SharedHandsSystem>().IsHolding(ToClientUid(hero), ToClientUid(sword)));
-            var look = CEntMan.GetComponent<CFHumanoidLookComponent>(ToClientUid(hero));
-            Assert.That(look.Ancestry, Is.EqualTo("Goblin"));
-            var goblin = Head();
-            Assert.That(goblin.Visible, Is.True);
-            Assert.That((goblin.RsiPath, goblin.State, goblin.Color), Is.Not.EqualTo((original.RsiPath, original.State, original.Color)));
-        });
-        await Server.WaitPost(() => SEntMan.System<CFBattleFormSystem>().End(hero));
-        await Pair.RunTicksSync(10);
-        await Client.WaitAssertion(() =>
-        {
-            Assert.That(CEntMan.HasComponent<CFHumanoidLookComponent>(ToClientUid(hero)), Is.False);
-            var restored = Head();
-            Assert.That((restored.RsiPath, restored.State, restored.Color, restored.Visible),
-                Is.EqualTo((original.RsiPath, original.State, original.Color, original.Visible)));
-        });
+            await Server.WaitPost(() =>
+            {
+                var action = SEntMan.Spawn("CFUntamedForm", MapCoordinates.Nullspace);
+                var spell = SEntMan.GetComponent<CFBattleFormSpellComponent>(action);
+                SEntMan.System<CFBattleFormSystem>().Apply(hero, spell, spell.Forms.Single(f => f.Mode == mode), 5);
+            });
+            await Pair.RunTicksSync(10);
+            await Client.WaitAssertion(() =>
+            {
+                Assert.That(CEntMan.GetComponent<MetaDataComponent>(ToClientUid(hero)).EntityName, Is.EqualTo(name));
+                Assert.That(CEntMan.System<SharedHandsSystem>().IsHolding(ToClientUid(hero), ToClientUid(sword)));
+                var look = CEntMan.GetComponent<CFHumanoidLookComponent>(ToClientUid(hero));
+                Assert.That(look.Ancestry, Is.EqualTo(ancestry));
+                var seen = Head();
+                Assert.That(seen.Visible, Is.True, ancestry);
+                Assert.That(seen.State, Is.Not.Null.And.Not.Empty, ancestry);
+                if (ancestry is "Goblin" or "Elf")
+                    Assert.That((seen.RsiPath, seen.State, seen.Color), Is.Not.EqualTo((original.RsiPath, original.State, original.Color)), ancestry);
+                var height = CEntMan.GetComponent<CFBodySizeComponent>(ToClientUid(hero)).Height;
+                if (mode == 14)
+                    Assert.That(height, Is.GreaterThan(1f));
+                else if (ancestry is "Goblin" or "Halfling")
+                    Assert.That(height, Is.LessThan(1f));
+            });
+            await Server.WaitPost(() => SEntMan.System<CFBattleFormSystem>().End(hero));
+            await Pair.RunTicksSync(10);
+            await Client.WaitAssertion(() =>
+            {
+                Assert.That(CEntMan.HasComponent<CFHumanoidLookComponent>(ToClientUid(hero)), Is.False);
+                var restored = Head();
+                Assert.That((restored.RsiPath, restored.State, restored.Color, restored.Visible),
+                    Is.EqualTo((original.RsiPath, original.State, original.Color, original.Visible)));
+            });
+        }
     }
 
     [Test]

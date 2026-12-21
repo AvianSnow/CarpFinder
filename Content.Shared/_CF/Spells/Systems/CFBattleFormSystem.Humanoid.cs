@@ -1,5 +1,6 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Traits;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -13,6 +14,7 @@ public sealed partial class CFHumanoidFormComponent : Component
     [DataField, AutoNetworkedField] public ProtoId<CFAncestryPrototype> Ancestry;
     [DataField, AutoNetworkedField] public bool Darkvision;
     [DataField, AutoNetworkedField] public bool LowLight;
+    [DataField, AutoNetworkedField] public bool Enlarged;
 
     public TimeSpan Until;
     public CFSize OriginalSize;
@@ -27,7 +29,9 @@ public sealed partial class CFBattleFormSystem
 {
     private static readonly ProtoId<CFTraitPrototype> HumanoidTrait = "Humanoid";
 
-    private void ApplyHumanoid(EntityUid user, CFAncestryPrototype ancestry, int rank, float seconds)
+    private const string GrowthSource = "cf-humanoid-growth";
+
+    private void ApplyHumanoid(EntityUid user, CFAncestryPrototype ancestry, int rank, float seconds, bool large)
     {
         if (!TryComp(user, out CFCombatantComponent? combat))
             return;
@@ -47,7 +51,11 @@ public sealed partial class CFBattleFormSystem
         form.OriginalSize = combat.Size;
         form.OriginalHeight = body.Height;
         form.OriginalWidth = body.Width;
-        EntityManager.System<CFSizeSystem>().SetSize(user, combat, ancestry.Size, scaleSprite: true);
+        var size = large ? CFSize.Large : ancestry.Size;
+        form.Enlarged = large && form.OriginalSize < CFSize.Large;
+        if (form.Enlarged)
+            _bonuses.AddPermanentBonus(user, CFBonusStat.MeleeDamage, CFBonusType.Status, 2, source: GrowthSource);
+        EntityManager.System<CFSizeSystem>().SetSize(user, combat, size, scaleSprite: true);
         EntityManager.System<CFCharacterFeatureSystem>().RefreshVision(user);
         form.DismissAction = _actions.AddAction(user, DismissAction);
         Dirty(user, form);
@@ -68,6 +76,11 @@ public sealed partial class CFBattleFormSystem
             Dirty(user, traits);
         }
 
+        if (form.Enlarged)
+            _bonuses.RemoveBonusesFrom(user, GrowthSource);
+
+        // Refresh reach after removing the bonus, including any reach from a held weapon.
+        RemComp<CFHumanoidFormComponent>(user);
         if (TryComp(user, out CFCombatantComponent? combat))
             EntityManager.System<CFSizeSystem>().SetSize(user, combat, form.OriginalSize);
         if (TryComp(user, out CFBodySizeComponent? body))
@@ -77,7 +90,6 @@ public sealed partial class CFBattleFormSystem
             Dirty(user, body);
         }
 
-        RemComp<CFHumanoidFormComponent>(user);
         EntityManager.System<CFCharacterFeatureSystem>().RefreshVision(user);
         _popup.PopupEntity(Loc.GetString("cf-battle-form-end"), user);
     }
