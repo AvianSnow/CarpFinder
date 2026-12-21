@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Shared.Actions;
+using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
@@ -196,6 +197,37 @@ public sealed class CFLightTest : GameTest
             Assert.That(conditions.PassFlatCheck(plain, hero, d20: dc + 1), Is.False);
             Assert.That(options.ReactionSpent, Is.EqualTo(CFReactions.Granted));
             Assert.That(conditions.PassFlatCheck(plain, hero, d20: dc));
+        });
+    }
+
+    [Test]
+    public async Task ShroudChangesOnlyItsObserversViewAndGreaterDarkvisionPiercesIt()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Darken();
+            Spawn("CFLightTestLamp", 0);
+            var lit = Spawn("CFLightTestHero", 1);
+            var actor = Spawn("CFLightTestFoeDarkvision", 4);
+            var witness = Spawn("CFLightTestFoe", 5);
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.ApplyCondition(actor, CFConditionKind.Shrouded, 1, 60f, witness, 20));
+            Assert.That(Light.PerceivedLight(lit, actor), Is.EqualTo(CFLightLevel.Dim));
+            Assert.That(Light.PerceivedLight(lit, witness), Is.EqualTo(CFLightLevel.Bright));
+            Assert.That(conditions.TargetingDc(actor, lit), Is.EqualTo(5));
+            Assert.That(conditions.TargetingDc(witness, lit), Is.Zero);
+            Assert.That(conditions.EndCondition(actor, CFConditionKind.Shrouded));
+            Assert.That(Light.PerceivedLight(lit, actor), Is.EqualTo(CFLightLevel.Bright));
+
+            var feat = Server.ProtoMan.Index(new Robust.Shared.Prototypes.ProtoId<CFFeatPrototype>("CFDefytheDarkness"));
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(actor, feat.Grants, "feat:CFDefytheDarkness");
+            conditions.ApplyCondition(actor, CFConditionKind.Shrouded, 1, 60f, witness, 20);
+            Assert.That(conditions.TargetingDc(actor, lit), Is.Zero);
+            var spell = Spawn("CFShroudOfNight", 0);
+            var attempt = new ActionAttemptEvent(actor, lit);
+            SEntMan.EventBus.RaiseLocalEvent(spell, ref attempt);
+            Assert.That(attempt.Cancelled);
         });
     }
 

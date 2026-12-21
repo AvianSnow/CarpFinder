@@ -532,6 +532,14 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnActionAttempt(Entity<CFRadialSlotComponent> ent, ref ActionAttemptEvent args)
     {
+        if (CompOrNull<CFSensesComponent>(args.User)?.DefiesDarkness == true
+            && EntityManager.System<CFEffectSystem>().SourceTraits(ent.Owner).Contains("Darkness"))
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-defy-darkness-restricted");
+            return;
+        }
+
         if (!TryComp(args.User, out CFActionPoolComponent? pool))
             return;
 

@@ -212,7 +212,7 @@
   parent: [ CFSpellTarget, CFBaseHexCantrip ]
   id: CFShroudOfNight
   name: Shroud of Night
-  description: "A hex cantrip. A creature within 30 feet rolls Will. On a failure it is dazzled for a minute: everything is concealed to it. One hex every 6 seconds."
+  description: "A hex cantrip. A creature within 30 feet rolls Will. On a failure it sees bright light as dim for one minute. Creatures are concealed to it unless it has greater darkvision. One hex every 6 seconds."
   components:
   - type: CFRadialSlot
     actions: 1
@@ -227,11 +227,11 @@
   - type: CFDegreeEffects
     failure:
     - !type:CFApplyConditionEffect
-      condition: Dazzled
+      condition: Shrouded
       durationSeconds: 60
     criticalFailure:
     - !type:CFApplyConditionEffect
-      condition: Dazzled
+      condition: Shrouded
       durationSeconds: 60
 
 - type: cfSpell
@@ -243,7 +243,7 @@
   range: 30 feet
   targets: 1 creature
   duration: 1 minute
-  summary: "On a failed Will save, all creatures are concealed to the target. Dimming the light it sees is TBA."
+  summary: "On a failed Will save, the target sees bright light as dim for one minute. Creatures are concealed to it unless it has greater darkvision."
   defense: Will
 
 - type: entity

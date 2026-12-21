@@ -1,4 +1,5 @@
 cf-hud-action-pool = Actions { $current }/{ $max }. One returns every { $seconds }s. Next strike { $map } ({ $agile } agile).
+cf-defy-darkness-restricted = Defy the Darkness prevents you from using darkness effects.
 cf-action-not-enough = Not enough actions.
 cf-hud-focus = Focus
 cf-hud-rank = Rank { $rank }
@@ -34,6 +35,7 @@ cf-hud-status-enfeebled = Enfeebled
 cf-hud-status-drained = Drained
 cf-hud-status-doomed = Doomed
 cf-hud-status-dazzled = Dazzled
+cf-hud-status-shrouded = Shroud of Night
 cf-hud-status-fatigued = Fatigued
 cf-hud-status-deafened = Deafened
 cf-hud-status-petrified = Petrified

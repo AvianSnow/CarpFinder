@@ -295,6 +295,9 @@ public enum CFConditionKind : byte
 
     /// <summary>Highest active curse stage.</summary>
     Cursed,
+
+    /// <summary>Shroud of Night dims bright light for this observer alone.</summary>
+    Shrouded,
 }
 
 /// <summary>Raised on a creature that has just become fleeing. The AI runs from <see cref="Source"/>.</summary>

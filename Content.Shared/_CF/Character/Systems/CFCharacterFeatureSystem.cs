@@ -191,6 +191,12 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         var senses = EnsureComp<CFSensesComponent>(mob);
         switch (sense)
         {
+            case CFSense.DefyDarkness:
+                senses.DefiesDarkness = true;
+                goto case CFSense.GreaterDarkvision;
+            case CFSense.GreaterDarkvision:
+                senses.GreaterDarkvision = true;
+                goto case CFSense.Darkvision;
             case CFSense.Darkvision:
                 senses.Darkvision = true;
                 RefreshVision(mob);

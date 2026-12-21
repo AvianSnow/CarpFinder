@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Shroud of Night and Defy the Darkness, 21 December 2026
+
+A failed save against Shroud of Night dims bright light for that observer for a minute. It conceals creatures even against ordinary darkvision. Defy the Darkness grants greater darkvision and prevents using actions with the darkness trait. The hex retains the existing enemy targeting and duration. The full build and all 78 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Weapon familiarity and rarity in shops, 21 December 2026
 
 Starting gear and merchant rows show each weapon’s actual rarity and mark familiar weapons by name or trait. The lobby reads the selected feats and deity. In play the shop reads the character’s current grants. Prices and purchases stay open to everyone. All 62 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

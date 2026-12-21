@@ -12,6 +12,12 @@ public sealed partial class CFSensesComponent : Component
     [DataField, AutoNetworkedField]
     public bool Darkvision;
 
+    [DataField, AutoNetworkedField]
+    public bool GreaterDarkvision;
+
+    [DataField, AutoNetworkedField]
+    public bool DefiesDarkness;
+
     /// <summary>The reach of the longest imprecise sense. An undetected creature inside it is only hidden.</summary>
     [DataField, AutoNetworkedField]
     public int ImpreciseFeet;
@@ -63,4 +69,6 @@ public enum CFSense : byte
     Tremorsense,
     Smokeworker,
     Stormtossed,
+    GreaterDarkvision,
+    DefyDarkness,
 }

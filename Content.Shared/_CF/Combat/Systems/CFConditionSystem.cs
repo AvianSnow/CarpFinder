@@ -1581,6 +1581,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Enfeebled:
             case CFConditionKind.Drained:
             case CFConditionKind.Doomed:
+            case CFConditionKind.Shrouded:
             case CFConditionKind.Dazzled:
             case CFConditionKind.Fatigued:
             case CFConditionKind.Deafened:
@@ -1773,6 +1774,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Enfeebled:
             case CFConditionKind.Drained:
             case CFConditionKind.Doomed:
+            case CFConditionKind.Shrouded:
             case CFConditionKind.Dazzled:
             case CFConditionKind.Fatigued:
             case CFConditionKind.Deafened:

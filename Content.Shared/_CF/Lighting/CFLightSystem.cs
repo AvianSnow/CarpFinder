@@ -127,6 +127,18 @@ public sealed partial class CFLightSystem : EntitySystem
         _cache.Clear();
     }
 
+    /// <summary>How bright a location looks to one creature. Shroud of Night leaves the room's light alone.</summary>
+    public CFLightLevel PerceivedLight(EntityUid target, EntityUid observer)
+    {
+        var level = LevelAt(target);
+        return level == CFLightLevel.Bright && Shrouded(observer) ? CFLightLevel.Dim : level;
+    }
+
+    private bool Shrouded(EntityUid observer)
+    {
+        return CompOrNull<CFConditionComponent>(observer)?.Values.GetValueOrDefault(CFConditionKind.Shrouded) > 0;
+    }
+
     /// <summary>What the light where <paramref name="target"/> stands does to <paramref name="observer"/>'s view of it.</summary>
     public CFObscured Obscured(EntityUid target, EntityUid observer)
     {
@@ -135,10 +147,15 @@ public sealed partial class CFLightSystem : EntitySystem
             return CFObscured.None;
         if (CompOrNull<CFSensesComponent>(observer)?.Sightless == true)
             return CFObscured.Hidden;
-        if (!Enabled || SeesInDarkness(observer))
+        var shroud = Shrouded(observer);
+        var seesInDark = SeesInDarkness(observer);
+        if (shroud && CompOrNull<CFSensesComponent>(observer)?.GreaterDarkvision != true && HasComp<MobStateComponent>(target))
+            return !seesInDark && LevelAt(target) == CFLightLevel.Darkness ? CFObscured.Hidden : CFObscured.Concealed;
+
+        if (!Enabled || seesInDark)
             return CFObscured.None;
 
-        switch (LevelAt(target))
+        switch (PerceivedLight(target, observer))
         {
             case CFLightLevel.Bright:
                 return CFObscured.None;
