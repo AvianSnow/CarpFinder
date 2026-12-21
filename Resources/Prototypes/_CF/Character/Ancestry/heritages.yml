@@ -577,6 +577,8 @@
   description: cf-heritage-smokeworker-hobgoblin-desc
   ancestries: [Hobgoblin]
   grants:
+    - !type:CFGrantSense
+      sense: Smokeworker
     - !type:CFGrantResistance
       damageType: Fire
       halfLevel: true
@@ -943,6 +945,8 @@
   description: cf-heritage-stormtossed-tengu-desc
   ancestries: [Tengu]
   grants:
+    - !type:CFGrantSense
+      sense: Stormtossed
     - !type:CFGrantResistance
       damageType: Electricity
       halfLevel: true

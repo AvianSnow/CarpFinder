@@ -22,7 +22,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
 - [ ] **More water rules.** Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Light and senses left:** concealment from smoke, fog and rain, and heritages that see through it (Smokeworker Hobgoblin, Stormtossed Tengu, Murkeyed Azarketi). Light does not pass between z-levels. Bright Fetchling and the others shed light, and none can put it out. Shadow Blending and Shroud of Night's dimmer light. GOAP still finds creatures in the dark (the `Light` influence layer is not built).
+- [ ] **Light and senses left:** Light does not pass between z-levels. Bright Fetchling and the others shed light, and none can put it out. Shadow Blending and Shroud of Night's dimmer light. GOAP still finds creatures in the dark (the `Light` influence layer is not built).
 - [ ] **Cover left:** objects get no cover, tables count as walls, GOAP never seeks cover, the HUD does not show it. Options waiting: Phalanx Formation, River Carving Mountains, Take Cover in forest (Woodland Elf, Woodstalker Lizardfolk), the Take Cover half of the Gunslinger's reloads.
 - [ ] **Line of effect.** A spell without an area fill still passes through walls: the `CFTargeting` flag exists and no spell turns it on.
 - [ ] **Difficult terrain left:** nothing on the maps is tight or stony (Tunnel Rat, Rock Runner), GOAP paths do not avoid it, Balance is not an action (Jungle Strider, Rock Runner).
@@ -262,7 +262,6 @@ Code housekeeping, also when next touched:
 Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a failure (`ss14rules.md`).
 
 - `CFEffectPipelineTest.WillSaveAppliesConditionByDegree` always fails: it expects the legacy Fear (frightened 2 on a critical failure); the remaster's is 3. Update the test.
-- `CFOutdoorsTest.RainWatersExposedCrops` failed every run on 18 December 2026, alone too: after 31 seconds of rain the crop holds no water.
 - `CFQuestVoyageSpotTest.EveryKindOfWorldPlacesItsQuestsOnKeptGround("PinewoodRidges")` fails about one run in two: its dire wolves move while the world builds.
 - `CFLevelUpTest.ACasterFillsTheSlotsItsLevelBrings` once failed beside other level-up tests: two wrote the same report file at once.
 - `CFGOAPObstacleTest.PatienceDependsOnThePersonality` fails about half the time: the mob's `Obstacle` is another entity, or null.

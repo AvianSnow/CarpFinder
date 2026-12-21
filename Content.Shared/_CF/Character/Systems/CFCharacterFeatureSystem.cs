@@ -199,6 +199,12 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
                 senses.LowLightVision = true;
                 RefreshVision(mob);
                 break;
+            case CFSense.Smokeworker:
+                senses.SeeThroughSmoke = true;
+                break;
+            case CFSense.Stormtossed:
+                senses.SeeThroughRain = true;
+                break;
             case CFSense.Scent:
                 senses.ImpreciseFeet = Math.Max(senses.ImpreciseFeet, rangeFeet);
                 EnsureComp<CFSmellerComponent>(mob);

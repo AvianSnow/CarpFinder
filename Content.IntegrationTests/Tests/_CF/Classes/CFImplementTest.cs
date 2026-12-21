@@ -150,6 +150,9 @@ public sealed class CFImplementTest : GameTest
             Assert.That(smoke.Swing(hero));
             Assert.That(smoke.Conceals(near, far));
             Assert.That(smoke.Conceals(far, near));
+            Assert.That(conditions.TargetingDc(far, near), Is.EqualTo(5));
+            SEntMan.System<CFCharacterFeatureSystem>().GrantSense(far, CFSense.Smokeworker);
+            Assert.That(conditions.TargetingDc(far, near), Is.Zero);
             Assert.That(smoke.Swing(hero), Is.False);
         });
         await Pair.RunSeconds(0.3f);

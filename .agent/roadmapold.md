@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Smoke and weather concealment, 21 December 2026
+
+Active smoke, thick censer clouds, exposed mist beyond 10 feet and storms or heavy snow beyond 30 feet affect targeting and hiding. Smokeworker sees through smoke and Stormtossed through rain and fog. Ordinary rain leaves targeting alone. The rain test isolates watering from random delivery and crop consumption and checks a roofed plant too. Full Tools build and 125 tests passed. Sky Castle gameplay lasted 184 seconds without logged errors.
+
 ## Shark blood scent, 21 December 2026
 
 A shark can locate a bleeding swimmer up to a mile away on the same map. Both must be in water. Separate pools on one map are treated as connected. Detection still leaves the creature hidden. The full Tools build passed after the persistent damage lookup moved to CFBonusSystem. All 49 tests passed and the player spent 184 seconds in Sky Castle gameplay without logged errors.

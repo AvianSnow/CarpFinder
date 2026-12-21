@@ -76,6 +76,34 @@ public sealed class CFHeritageTest : GameTest
     }
 
     [Test]
+    public async Task SmokeInterferesWithSightButFoamDoesNot()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var normal = Hero();
+            var smoke = Hero("SmokeworkerHobgoblin");
+            var fog = Hero("StormtossedTengu");
+            var murk = Hero("MurkeyedAzarketi");
+            var foe = SEntMan.SpawnAttachedTo("CFHeritageTestHero", _map.Local(1, 0));
+            SEntMan.SpawnAttachedTo("Foam", _map.Local(1, 0));
+            Assert.That(conditions.TargetingDc(normal, foe), Is.Zero);
+
+            SEntMan.SpawnAttachedTo("Smoke", _map.Local(1, 0));
+            Assert.That(conditions.TargetingDc(normal, foe), Is.EqualTo(5));
+            Assert.That(conditions.TargetingDc(foe, normal), Is.EqualTo(5));
+            Assert.That(conditions.TargetingDc(smoke, foe), Is.Zero);
+            Assert.That(conditions.TargetingDc(fog, foe), Is.EqualTo(5));
+            Assert.That(conditions.TargetingDc(murk, foe), Is.EqualTo(3));
+
+            conditions.ApplyConcealed(foe, 11, false, 6);
+            Assert.That(conditions.TargetingDc(smoke, foe), Is.EqualTo(11));
+            Assert.That(conditions.TargetingDc(murk, foe), Is.EqualTo(9));
+        });
+    }
+
+    [Test]
     public async Task PixieChangesTheSizeUsedForCombat()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

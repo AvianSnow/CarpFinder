@@ -624,7 +624,7 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         // Dim light conceals from eyes with no low-light vision, and darkness hides from eyes with no darkvision.
         var obscured = _light.Obscured(target, attacker);
-        if (!ignoreConcealed && (obscured == CFObscured.Concealed || _censers.Conceals(attacker, target)))
+        if (!ignoreConcealed && (obscured == CFObscured.Concealed || _light.AirConceals(attacker, target)))
             dc = Math.Max(dc, sense is { ConcealedFlatDc: > 0 } ? Math.Min(ConcealedFlatCheck, sense.ConcealedFlatDc) : ConcealedFlatCheck);
 
         var unseen = obscured == CFObscured.Hidden || _stealth.IsUnseenBy(target, attacker);

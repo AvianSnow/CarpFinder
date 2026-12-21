@@ -38,6 +38,12 @@ public sealed partial class CFSensesComponent : Component
     [DataField, AutoNetworkedField]
     public bool Sightless;
 
+    [DataField, AutoNetworkedField]
+    public bool SeeThroughSmoke;
+
+    [DataField, AutoNetworkedField]
+    public bool SeeThroughRain;
+
     /// <summary>
     /// An imprecise sense that lasts a moment, from <c>CFBriefSenseEffect</c> (Antennae Sense): it counts as
     /// <see cref="ImpreciseFeet"/> does until <see cref="BriefUntil"/>.
@@ -55,4 +61,6 @@ public enum CFSense : byte
     Darkvision,
     Scent,
     Tremorsense,
+    Smokeworker,
+    Stormtossed,
 }
