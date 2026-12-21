@@ -269,6 +269,49 @@ public sealed class CFSupportActionTest : GameTest
         });
     }
 
+    [TestCase(CFDegree.Failure, true, 0)]
+    [TestCase(CFDegree.Success, true, 6)]
+    [TestCase(CFDegree.CriticalSuccess, false, 6)]
+    [TestCase(CFDegree.CriticalSuccess, true, 12)]
+    public void DiversionDurationDependsOnEachResult(CFDegree degree, bool lengthy, int seconds)
+    {
+        Assert.That(CFStealthSystem.DiversionDuration(degree, lengthy).TotalSeconds, Is.EqualTo(seconds));
+    }
+
+    [Test]
+    public async Task WhistlesOnlyFoolHearingObserversAndTheTimersExpireIndependently()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid hero = default, first = default, second = default;
+        await Server.WaitAssertion(() =>
+        {
+            var stealth = SEntMan.System<CFStealthSystem>();
+            hero = Hero(high: CFAbility.Charisma);
+            first = Foe(2);
+            second = Foe(3);
+            var deaf = Foe(4);
+            Conditions.ApplyCondition(deaf, CFConditionKind.Deafened, 1, 60f, hero, 15);
+            Assert.That(stealth.WhistleBonus(hero), Is.Zero);
+            SEntMan.EnsureComponent<CFExperienceComponent>(hero).Build = new CFCharacterBuildData { Heritage = "WitchKholo" };
+            Assert.That(stealth.WhistleBonus(hero), Is.EqualTo(1));
+            Assert.That(stealth.TryDiversion(hero, whistle: true));
+            var state = SEntMan.GetComponent<CFStealthComponent>(hero);
+            Assert.That(state.DivertedUntil.ContainsKey(deaf), Is.False);
+            Assert.That(stealth.Detection(hero, deaf), Is.EqualTo(CFDetection.Observed));
+            Assert.That(stealth.Detection(hero, first), Is.EqualTo(CFDetection.Hidden));
+            state.FooledUntil[first] = System.TimeSpan.Zero;
+        });
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            var stealth = SEntMan.System<CFStealthSystem>();
+            Assert.That(stealth.Detection(hero, first), Is.EqualTo(CFDetection.Observed));
+            Assert.That(stealth.Detection(hero, second), Is.EqualTo(CFDetection.Hidden));
+            stealth.Reveal(hero);
+            Assert.That(SEntMan.GetComponent<CFStealthComponent>(hero).FooledUntil, Is.Empty);
+        });
+    }
+
     [Test]
     public async Task EntryPointsFollowTheSameRules()
     {

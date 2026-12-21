@@ -65,7 +65,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 **General and skill feats** (`.agent/port-scripts/general_feats.py`: add to `WORKING` and `NOTES`, then run it)
 
-- [ ] First the ones other options hand out: Combat Climber, Terrain Stalker, Quick Squeeze, Specialty Crafting, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Quick Disguise, Lengthy Diversion, Snare Crafting.
+- [ ] First the ones other options hand out: Combat Climber, Terrain Stalker, Quick Squeeze, Specialty Crafting, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Quick Disguise, Snare Crafting.
 - [ ] Bon Mot, Dirty Trick and Fascinating Performance work only for the Swashbuckler style that grants them.
 - [ ] Weapon Proficiency gives martial weapons only, not the advanced one a martial-trained character should get. Toughness and Fleet do not show in the builder's preview.
 - [ ] 119 prerequisites are still text only (familiars, class features, an innovation, a focus pool, an age).

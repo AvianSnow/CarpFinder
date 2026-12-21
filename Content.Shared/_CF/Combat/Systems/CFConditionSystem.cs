@@ -1084,6 +1084,16 @@ public sealed partial class CFConditionSystem : EntitySystem
     public List<CFDegree> RollGroupWill(EntityUid user, string skill, IReadOnlyList<EntityUid> listeners, int adjustment,
         Func<EntityUid, int>? listenerBonus = null)
     {
+        return RollGroupCharisma(user, skill, listeners, adjustment, target =>
+            10 + CFDefense.SaveModifier(_prototypes, CompOrNull<CFCombatantComponent>(target),
+                CompOrNull<CFAbilityScoreComponent>(target), CFDefenseType.Will,
+                DefenseStatus(target, CFDefenseType.Will), Frightened(target)), listenerBonus);
+    }
+
+    /// <summary>One Charisma skill roll against several defenses, such as a diversion against Perception.</summary>
+    public List<CFDegree> RollGroupCharisma(EntityUid user, string skill, IReadOnlyList<EntityUid> listeners,
+        int adjustment, Func<EntityUid, int> defense, Func<EntityUid, int>? listenerBonus = null)
+    {
         var results = new List<CFDegree>();
         if (listeners.Count == 0 || !TryComp(user, out CFCombatantComponent? combat)
             || !TryComp(user, out CFAbilityScoreComponent? abilities))
@@ -1095,9 +1105,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         var total = d20 + mod;
         foreach (var target in listeners)
         {
-            var dc = 10 + CFDefense.SaveModifier(_prototypes, CompOrNull<CFCombatantComponent>(target),
-                CompOrNull<CFAbilityScoreComponent>(target), CFDefenseType.Will,
-                DefenseStatus(target, CFDefenseType.Will), Frightened(target));
+            var dc = defense(target);
             // Only the base roll is shared. A benefit against one listener cannot carry over to another.
             dc -= listenerBonus?.Invoke(target) ?? 0;
             var degree = CFDegrees.DegreeOfSuccess(d20, total - d20, dc);

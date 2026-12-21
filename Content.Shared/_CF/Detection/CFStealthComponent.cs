@@ -40,6 +40,9 @@ public sealed partial class CFStealthComponent : Component
     /// <summary>Who has seen a diversion from this creature lately. They are harder to fool again.</summary>
     public Dictionary<EntityUid, TimeSpan> DivertedUntil = new();
 
+    /// <summary>How long each observer is fooled, separate from the minute of increased suspicion.</summary>
+    public Dictionary<EntityUid, TimeSpan> FooledUntil = new();
+
     /// <summary>Seconds of walking since the last Sneak.</summary>
     public float SneakProgress;
 

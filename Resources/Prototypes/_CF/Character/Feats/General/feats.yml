@@ -798,7 +798,9 @@
   - "Trained in Deception"
   requiresSkill: Deception
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: LengthyDiversion
 
 - type: cfFeat
   id: CFLeverageConnections

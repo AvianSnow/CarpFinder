@@ -135,7 +135,7 @@ cf-heritage-sweetbreath-kholo-desc = You are trained in Diplomacy. Gain +1 circu
 cf-heritage-winter-kholo = Winter Kholo
 cf-heritage-winter-kholo-desc = Cold resistance equal to half your level (at least 1), and environmental cold is one step less severe.
 cf-heritage-witch-kholo = Witch Kholo
-cf-heritage-witch-kholo-desc = You can cast figment at will. The bonus to diversions and impersonation by voice: TBA
+cf-heritage-witch-kholo-desc = You can cast figment at will. Whistling to Create a Diversion grants a +1 circumstance bonus. Impersonation by voice is still TBA.
 
 cf-heritage-cavernstalker-kobold = Cavernstalker Kobold
 cf-heritage-cavernstalker-kobold-desc = A success on a check to Climb is a critical success. A successful Squeeze becoming a critical success: TBA

@@ -56,7 +56,7 @@ public sealed partial class CFManeuverSystem
         if (msg.ProtoId == ScreamEmote)
             TryAimedDemoralize(user);
         else if (msg.ProtoId == WhistleEmote && HasStats(user) && _combatMode.IsInCombatMode(user))
-            _stealth.TryDiversion(user);
+            _stealth.TryDiversion(user, whistle: true);
     }
 
     /// <summary>

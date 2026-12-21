@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Vocal diversions and Lengthy Diversion, 21 December 2026
+
+Whistling uses one Deception check against the Perception DC of each observer who can hear. Witch Kholo receive their vocal bonus. Lengthy Diversion adds a round of hiding only against observers beaten critically. The full build and all 117 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Impressive Performance, 21 December 2026
 
 A trained performer with the feat can introduce themselves through Performance. Longer sets offer larger audiences without the group penalty. A listener who misses part of the show drops out. The full build and all 76 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

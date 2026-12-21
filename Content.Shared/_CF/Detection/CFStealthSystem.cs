@@ -1,4 +1,7 @@
 using System.Numerics;
+using System.Linq;
+using Content.Shared.ActionBlocker;
+using Robust.Shared.Prototypes;
 using Content.Shared.Body.Components;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Terrain;
@@ -81,8 +84,8 @@ public sealed partial class CFStealthSystem : EntitySystem
             return;
 
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<CFStealthComponent, InputMoverComponent, CFActionPoolComponent>();
-        while (query.MoveNext(out var uid, out var stealth, out var mover, out var pool))
+        var query = EntityQueryEnumerator<CFStealthComponent>();
+        while (query.MoveNext(out var uid, out var stealth))
         {
             if (!stealth.Active)
                 continue;
@@ -93,7 +96,9 @@ public sealed partial class CFStealthSystem : EntitySystem
                 continue;
             }
 
-            if (!mover.HasDirectionalMovement)
+            ExpireDiversions(uid, stealth, now);
+            if (!stealth.Active || !TryComp(uid, out InputMoverComponent? mover) || !mover.HasDirectionalMovement
+                || !TryComp(uid, out CFActionPoolComponent? pool))
                 continue;
 
             // Running is a Stride, which gives a creature away.
@@ -203,6 +208,7 @@ public sealed partial class CFStealthSystem : EntitySystem
 
         stealth.Active = enemies == 0 || hiddenFrom > 0;
         stealth.RevealAt = null;
+        stealth.FooledUntil.Clear();
         Dirty(user, stealth);
         _popup.PopupEntity(Loc.GetString(stealth.Active ? "cf-stealth-hidden" : "cf-stealth-seen"), user, user);
         return stealth.Active;
@@ -224,6 +230,7 @@ public sealed partial class CFStealthSystem : EntitySystem
         }
 
         stealth.RevealAt = null;
+        stealth.FooledUntil.Clear();
         foreach (var enemy in Enemies(user))
         {
             // Only those it was hidden from or undetected by are rolled against. A newcomer starts as hidden.
@@ -257,40 +264,87 @@ public sealed partial class CFStealthSystem : EntitySystem
     /// One action. A single Deception check against each nearby enemy's Perception DC, which is 4 higher for a
     /// minute after any attempt on it. Those it beats lose sight of the creature, and need no cover to do so.
     /// </summary>
-    public bool TryDiversion(EntityUid user, bool free = false)
+    public bool TryDiversion(EntityUid user, bool free = false, bool whistle = false)
     {
-        if (!_net.IsServer || !free && !_actions.TrySpendActions(user, 1, stealthy: true))
+        if (!_net.IsServer || whistle && !EntityManager.System<ActionBlockerSystem>().CanSpeak(user)
+            || !free && !_actions.TrySpendActions(user, 1, stealthy: true))
             return false;
 
-        _conditions.RollSkillAgainst(user, "Deception", CFAbility.Charisma, 0, out var total);
         var now = _timing.CurTime;
         var stealth = EnsureComp<CFStealthComponent>(user);
-        var fooled = 0;
-        foreach (var enemy in Enemies(user))
+        var observers = Enemies(user).Where(enemy => !whistle || !_conditions.Deafened(enemy))
+            .OrderBy(enemy => (_transform.GetWorldPosition(user) - _transform.GetWorldPosition(enemy)).LengthSquared())
+            .ToList();
+        var options = CompOrNull<CFCombatOptionsComponent>(user);
+        var degrees = _conditions.RollGroupCharisma(user, "Deception", observers, whistle ? WhistleBonus(user) : 0,
+            enemy => _conditions.PerceptionDc(enemy) +
+                (stealth.DivertedUntil.GetValueOrDefault(enemy) > now ? DiversionDcBonus : 0));
+        var fooled = false;
+        for (var i = 0; i < degrees.Count; i++)
         {
-            var wary = stealth.DivertedUntil.GetValueOrDefault(enemy) > now;
+            var enemy = observers[i];
             stealth.DivertedUntil[enemy] = now + DiversionMemory;
-            if (total < _conditions.PerceptionDc(enemy) + (wary ? DiversionDcBonus : 0))
+            if (!degrees[i].IsSuccess())
             {
                 stealth.Detection.TryAdd(enemy, CFDetection.Observed);
                 continue;
             }
 
+            stealth.FooledUntil[enemy] = now + DiversionDuration(degrees[i], options?.LengthyDiversion == true);
             stealth.Detection[enemy] = CFDetection.Hidden;
-            fooled++;
+            fooled = true;
         }
 
-        if (fooled > 0)
+        if (fooled)
         {
             stealth.Active = true;
-            stealth.RevealAt = now + DiversionTime;
-            if (CompOrNull<Content.Shared.CF.Combat.CFCombatOptionsComponent>(user)?.PanacheDiversion == true)
+            if (options?.PanacheDiversion == true)
                 _conditions.GainPanache(user);
         }
 
         Dirty(user, stealth);
-        _popup.PopupEntity(Loc.GetString(fooled > 0 ? "cf-stealth-diversion" : "cf-stealth-diversion-fail"), user, user);
-        return fooled > 0;
+        _popup.PopupEntity(Loc.GetString(fooled ? "cf-stealth-diversion" : "cf-stealth-diversion-fail"), user, user);
+        return fooled;
+    }
+
+    public static TimeSpan DiversionDuration(CFDegree degree, bool lengthy)
+    {
+        if (!degree.IsSuccess())
+            return TimeSpan.Zero;
+        return lengthy && degree == CFDegree.CriticalSuccess ? DiversionTime * 2 : DiversionTime;
+    }
+
+    private static readonly ProtoId<CFHeritagePrototype> WitchKholo = "WitchKholo";
+
+    public int WhistleBonus(EntityUid user)
+    {
+        if (CompOrNull<CFExperienceComponent>(user)?.Build?.Heritage != WitchKholo)
+            return 0;
+        var bonuses = EntityManager.System<CFBonusSystem>();
+        return bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception", circumstanceFloor: 1)
+            - bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception");
+    }
+
+    private void ExpireDiversions(EntityUid uid, CFStealthComponent stealth, TimeSpan now)
+    {
+        if (stealth.FooledUntil.Count == 0)
+            return;
+        var changed = false;
+        foreach (var (observer, until) in stealth.FooledUntil)
+        {
+            if (until > now)
+                continue;
+            stealth.FooledUntil.Remove(observer);
+            stealth.Detection[observer] = CFDetection.Observed;
+            changed = true;
+        }
+
+        if (!changed)
+            return;
+        if (stealth.Detection.Values.All(detection => detection == CFDetection.Observed))
+            Reveal(uid);
+        else
+            Dirty(uid, stealth);
     }
 
     /// <summary>Everyone sees this creature again. Doing anything but Hide, Sneak, or Step does this.</summary>
@@ -301,6 +355,7 @@ public sealed partial class CFStealthSystem : EntitySystem
 
         stealth.Active = false;
         stealth.RevealAt = null;
+        stealth.FooledUntil.Clear();
         stealth.SneakProgress = 0f;
         stealth.Detection.Clear();
         Dirty(uid, stealth);
@@ -446,6 +501,7 @@ public sealed partial class CFStealthSystem : EntitySystem
         while (query.MoveNext(out var uid, out var stealth))
         {
             stealth.DivertedUntil.Remove(gone);
+            stealth.FooledUntil.Remove(gone);
             if (stealth.Detection.Remove(gone))
                 Dirty(uid, stealth);
         }
