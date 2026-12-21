@@ -1,4 +1,7 @@
 using Content.IntegrationTests.Fixtures;
+using System.Linq;
+using Content.Shared.Actions;
+using Content.Shared.CF.Actions;
 using Content.Server.CF.Companions;
 using Content.Server.CF.Character;
 using Content.Shared.CF.Character;
@@ -104,6 +107,68 @@ public sealed class CFMountTest : GameTest
             Assert.That(SEntMan.GetComponent<BuckleComponent>(owner).Buckled, Is.False);
             Assert.That(SEntMan.System<VehicleSystem>().HasOperator(mount), Is.False);
             Assert.That(buckle.TryBuckle(owner, owner, mount, popup: false), Is.False);
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task GallopEndsOnDismountOrAfterTwoStrides(bool dismount)
+    {
+        var arena = await CFDevMap.Load(Pair, new Box2i(-1, -1, 5, 2), avoidStructures: true);
+        EntityUid owner = default, horse = default;
+        await Server.WaitAssertion(() =>
+        {
+            owner = SEntMan.SpawnAttachedTo("MobHuman", arena.Local(0, 0));
+            horse = SEntMan.SpawnAttachedTo("CFCompanionHorse", arena.Local(1, 0));
+            var companions = SEntMan.System<CFCompanionSystem>();
+            companions.Bind(owner, horse);
+            var pet = SEntMan.GetComponent<CFCompanionComponent>(horse);
+            pet.PetId = "CFPetHorse";
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(horse);
+            combat.SpeedFeet = 40;
+            var gallop = SEntMan.GetComponent<CFGallopComponent>(horse);
+            var buckle = SEntMan.System<SharedBuckleSystem>();
+            Assert.That(buckle.TryBuckle(owner, owner, horse));
+            Assert.That(gallop.Action, Is.Null, "A young horse cannot gallop.");
+            var build = new CFCharacterBuildData { Class = "Ranger", Level = 10, PetId = pet.PetId, ClassFeat = "CFAnimalCompanionRanger" };
+            CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, 6, "CFMatureAnimalCompanionRanger");
+            CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, 10, "CFIncredibleCompanionRanger");
+            build.OptionPicks.Add(new CFOptionPick { Source = "CFIncredibleCompanionRanger", Value = "pick:CompanionNimble" });
+            companions.ApplyAnimalStats(horse, combat, CFPetMath.Present(Server.ProtoMan.Index<CFPetPrototype>(pet.PetId), build, null), build);
+        });
+
+        // Buckling has a short delay before the rider can dismount.
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitAssertion(() =>
+        {
+            var buckle = SEntMan.System<SharedBuckleSystem>();
+            var gallop = SEntMan.GetComponent<CFGallopComponent>(horse);
+            var movement = SEntMan.GetComponent<MovementSpeedModifierComponent>(horse);
+            var baseline = movement.SprintSpeedModifier;
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var action = actions.GetActions(owner).Single(a => a.Owner == gallop.Action);
+            actions.PerformAction(owner, action, new CFActivityInstantEvent());
+            Assert.That(gallop.Active);
+            Assert.That(gallop.RemainingFeet, Is.EqualTo(100));
+            Assert.That(movement.SprintSpeedModifier, Is.EqualTo(baseline * 1.25f).Within(0.001f));
+            var transform = SEntMan.System<SharedTransformSystem>();
+            for (var i = 0; i < 19; i++)
+                transform.SetCoordinates(horse, arena.Local(2 - i % 2, 0));
+
+            Assert.That(gallop.Active);
+            Assert.That(gallop.RemainingFeet, Is.EqualTo(5));
+            if (dismount)
+            {
+                Assert.That(buckle.TryUnbuckle(owner, owner));
+                Assert.That(gallop.Action, Is.Null);
+            }
+            else
+            {
+                transform.SetCoordinates(horse, arena.Local(1, 0));
+                Assert.That(gallop.Action, Is.Not.Null);
+            }
+            Assert.That(gallop.Active, Is.False);
+            Assert.That(movement.SprintSpeedModifier, Is.EqualTo(baseline).Within(0.001f));
         });
     }
 

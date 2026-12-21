@@ -3,6 +3,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Terrain;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.Vehicle.Systems;
@@ -39,6 +40,22 @@ public sealed partial class CFMountSystem : EntitySystem
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private VehicleSystem _vehicles = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+
+    [SubscribeLocalEvent]
+    private void OnGallopSpeed(Entity<CFGallopComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        if (!ent.Comp.Active || !TryComp(ent, out CFCombatantComponent? combat) || combat.SpeedFeet <= 0)
+            return;
+
+        var multiplier = 1f + CFGallopComponent.SpeedBonus / (float) combat.SpeedFeet;
+        args.ModifySpeed(multiplier, multiplier);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGallopState(Entity<CFGallopComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        EntityManager.System<MovementSpeedModifierSystem>().RefreshMovementSpeedModifiers(ent.Owner);
+    }
 
     [SubscribeLocalEvent]
     private void OnTryRide(Entity<CFMountComponent> ent, ref StrapAttemptEvent args)

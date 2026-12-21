@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Gallop for advanced horses, 21 December 2026
+
+Riding a nimble or savage horse gives the rider Gallop. It uses one rider action and two horse actions. The horse gains 10 feet of Speed until it travels two Strides, six seconds elapse or its rider dismounts. Galloping Launch counts that extra Speed. The full Tools build, 93 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Nimble and savage companions, 21 December 2026
 
 Druids can choose Incredible Companion at 8. Rangers, Champions and Commanders have their corresponding upgrades at 10. Nimble improves Dexterity and Acrobatics. Savage improves Strength and Athletics and grows the animal again up to Large. Both increase unarmed damage and bypass resistances marked ExceptMagical. The pet sheet and spawned animal share the same progression. Individual advanced maneuvers remain on the roadmap. The full Tools build, 117 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

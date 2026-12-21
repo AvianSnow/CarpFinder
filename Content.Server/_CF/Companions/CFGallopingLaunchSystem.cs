@@ -68,7 +68,10 @@ public sealed partial class CFGallopingLaunchSystem : EntitySystem
         }
 
         // Scope the extra distance to this call. OnThrown snapshots it for the eventual Strike.
-        weapon.PendingLaunchFeet = CompOrNull<CFCombatantComponent>(mount)?.SpeedFeet >= 40 ? 20 : 15;
+        var speed = CompOrNull<CFCombatantComponent>(mount)?.SpeedFeet ?? 0;
+        if (CompOrNull<CFGallopComponent>(mount)?.Active == true)
+            speed += CFGallopComponent.SpeedBonus;
+        weapon.PendingLaunchFeet = speed >= 40 ? 20 : 15;
         try
         {
             var target = Transform(args.Target);

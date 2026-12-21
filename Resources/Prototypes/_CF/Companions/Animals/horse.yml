@@ -38,6 +38,7 @@
   description: "A young horse companion. It is built to be ridden."
   suffix: Companion
   components:
+  - type: CFGallop
   - type: Sprite
     drawdepth: Mobs
     layers:
