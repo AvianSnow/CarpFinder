@@ -188,7 +188,7 @@ public sealed class CFFeatureCoverageTest : GameTest
                                 || feat.Lores.Count > 0
                                 || feat.SpeedBonus != 0
                                 || feat.NaturalDie != 0
-                                || MaturesCompanion(feat);
+                                || MaturesCompanion(Server.ProtoMan, feat);
                 if (!hasEffect && !text.Contains("TBA") && !text.Contains("ot applied in play"))
                     silent.Add(feat.ID);
             }
@@ -203,12 +203,12 @@ public sealed class CFFeatureCoverageTest : GameTest
     }
 
     // Companion growth is computed from the build for both the sheet and the spawned body.
-    private bool MaturesCompanion(CFFeatPrototype feat)
+    internal static bool MaturesCompanion(IPrototypeManager prototypes, CFFeatPrototype feat)
     {
         if (feat.Class == null || feat.Level is < 4 or > CFExperienceComponent.MaxLevel || feat.Level % 2 != 0)
             return false;
 
-        var pet = Server.ProtoMan.Index(PetHorseId);
+        var pet = prototypes.Index(PetHorseId);
         var build = new CFCharacterBuildData { Class = feat.Class, Level = feat.Level, PetId = pet.ID };
         CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, feat.Level, feat.ID);
         return CFPetMath.IsMature(pet, build);
