@@ -10,6 +10,7 @@
     - "Inventor"
   prerequisites:
     - "construct companion"
+  requiresChoice: [ InnovationConstruct ]
   grants:
     - !type:CFGrantInventorOption
       option: AdvancedConstruct

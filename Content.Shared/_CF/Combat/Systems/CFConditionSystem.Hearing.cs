@@ -49,7 +49,7 @@ public sealed partial class CFConditionSystem
                 && CompOrNull<CFActivityComponent>(action)?.Kind != CFActivityKind.Demoralize;
     }
 
-    private bool FailsDisruptionCheck(EntityUid user)
+    internal bool FailsDisruptionCheck(EntityUid user)
     {
         if (_random.Next(1, 21) >= 5)
             return false;

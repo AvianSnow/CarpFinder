@@ -81,6 +81,9 @@ public enum CFReactionTrigger : byte
     /// <see cref="CFReaction.Trait"/> when it is set. The ally's result is one degree better (Share Burden).
     /// </summary>
     AllySaveWouldFail,
+
+    /// <summary>The inventor's construct would become confused or controlled.</summary>
+    ConstructInfluenced,
 }
 
 /// <summary>

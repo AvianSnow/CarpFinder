@@ -1,4 +1,6 @@
 using Content.Shared.CF.Classes;
+using Content.Shared.CF.Companions;
+using Content.Shared.CF.Crafting;
 using System.Linq;
 using Content.Shared.CF.DamageTypes;
 using System.Numerics;
@@ -1376,6 +1378,36 @@ public sealed partial class CFReactionSystem : EntitySystem
         {
             if (known.Reaction.Trigger == CFReactionTrigger.Grabbed && TrySpend(uid, known))
                 return true;
+        }
+
+        return false;
+    }
+
+    public bool ProtectConstruct(EntityUid target, EntityUid source, int dc, int rank)
+    {
+        if (!_net.IsServer || !HasComp<CFInnovationComponent>(target)
+            || !TryComp(target, out CFCompanionComponent? companion) || !companion.Summoner.IsValid()
+            || !TryComp(companion.Summoner, out CFReactionsComponent? reactions)
+            || !TryComp(companion.Summoner, out CFCombatantComponent? inventor)
+            || !_mobState.IsAlive(target) || _conditions.Deafened(target)
+            || Transform(companion.Summoner).MapID != Transform(target).MapID)
+            return false;
+
+        var owner = companion.Summoner;
+        foreach (var known in Ordered(owner, reactions))
+        {
+            if (known.Reaction.Trigger != CFReactionTrigger.ConstructInfluenced || !TrySpend(owner, known))
+                continue;
+
+            if (_conditions.Deafened(owner) && _conditions.FailsDisruptionCheck(owner))
+                return false;
+
+            var sourceLevel = CompOrNull<CFCombatantComponent>(source)?.Level ?? 1;
+            var targetRank = rank > 0 ? rank : Math.Max(1, (sourceLevel + 1) / 2);
+            if (dc <= 0)
+                dc = CFCraftingRules.LevelDc(sourceLevel);
+            var degree = _conditions.RollSkillAgainst(owner, "Crafting", CFAbility.Intelligence, dc, out _);
+            return CFCounteractSystem.Counteracts(degree, Math.Max(1, (inventor.Level + 1) / 2), targetRank);
         }
 
         return false;

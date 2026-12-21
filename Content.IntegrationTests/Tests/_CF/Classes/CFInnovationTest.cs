@@ -874,6 +874,67 @@ public sealed class CFInnovationTest : GameTest
         });
     }
 
+    [TestCase(CFConditionKind.Confused)]
+    [TestCase(CFConditionKind.Controlled)]
+    public async Task AnInventorCanCounteractInfluenceOverTheirConstructOncePerMinute(CFConditionKind kind)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Spawn();
+            var construct = SpawnConstruct(owner);
+            var source = Spawn("CFInnovationFoe", 2);
+            GiveFeat(owner, "CFNoNoICreatedYou");
+            var conditions = SEntMan.System<CFConditionSystem>();
+            conditions.ApplyCondition(construct, kind, 1, 60f, source, 10, 1);
+            Assert.That(conditions.Has(construct, kind), Is.False);
+            SEntMan.EventBus.RaiseLocalEvent(owner, new CFTurnRefilledEvent());
+            conditions.ApplyCondition(construct, kind, 1, 60f, source, 10, 1);
+            Assert.That(conditions.Has(construct, kind));
+        });
+    }
+
+    [TestCase("CFNoNoICreatedYou")]
+    [TestCase("CFAdvancedConstructCompanion")]
+    public async Task ConstructFeatsRequireTheConstructInnovation(string id)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var feat = Server.ProtoMan.Index<CFFeatPrototype>(id);
+            var build = new CFCharacterBuildData { Class = "Inventor", Level = 4 };
+            build.ClassChoices.Add("InnovationWeapon");
+            Assert.That(CFClassChoices.MeetsRequirement(Server.ProtoMan, build, feat), Is.False);
+            build.ClassChoices.Clear();
+            build.ClassChoices.Add("InnovationConstruct");
+            Assert.That(CFClassChoices.MeetsRequirement(Server.ProtoMan, build, feat));
+        });
+    }
+
+    [TestCase(1, false)]
+    [TestCase(5, true)]
+    public async Task InventorUsesTheActualSpellRankNotTheCastersLevel(int rank, bool confused)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = Spawn();
+            var construct = SpawnConstruct(owner);
+            var foe = Spawn("CFInnovationFoe", 2);
+            GiveFeat(owner, "CFNoNoICreatedYou");
+            var cast = new CFEffectArgs
+            {
+                User = foe,
+                Target = construct,
+                Source = Spawn("CFConfusion"),
+                Dc = 10,
+                Rank = rank,
+            };
+            new CFConfuseEffect().Apply(SEntMan, cast);
+            Assert.That(SEntMan.System<CFConditionSystem>().IsConfused(construct), Is.EqualTo(confused));
+            Assert.That(SEntMan.HasComponent<CFConfusionSpellComponent>(construct), Is.EqualTo(confused));
+        });
+    }
+
     [Test]
     public async Task AConstructInnovationIsAConstructCompanion()
     {

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Inventors can protect construct companions, 21 December 2026
+
+No! No! I Created You! lets an Inventor use their reaction and a Crafting check against an incoming confusion or control effect once per minute. A successful counteract prevents the condition and spell bookkeeping. Both this feat and Advanced Construct Companion require the construct innovation in the builder. Both builds passed. The wider suite passed 114 tests, then 116 including the prerequisites. Both Sky Castle rounds ran for 184 seconds with no logged errors.
+
 ## Rank four Confusion, 21 December 2026
 
 Arcane and occult casters can prepare Confusion. The initial Will save determines whether a target loses one action, is confused with a new save each round, or is confused without repeat saves. The caster can dismiss the spell. Isolating two skipped tests exposed an orphaned action. Making Dismiss temporary fixed cleanup, including when another caster takes over. Both builds and all 68 tests passed. The player stayed in Sky Castle for 184 seconds with no logged errors.

@@ -1450,10 +1450,16 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// The one entry point effects use to give a condition. <paramref name="dc"/> is the source's DC
     /// (sanctuary's Will save). <paramref name="source"/> is the creature that caused it (charm).
     /// </summary>
-    public void ApplyCondition(EntityUid target, CFConditionKind kind, int value, float seconds, EntityUid source, int dc)
+    /// <returns>False when immunity, an invalid controller or a counteract blocked the attempt.</returns>
+    public bool ApplyCondition(EntityUid target, CFConditionKind kind, int value, float seconds, EntityUid source, int dc, int rank = 0)
     {
-        if (IsImmune(target, kind))
-            return;
+        if (IsImmune(target, kind)
+            || kind == CFConditionKind.Controlled && (source == target || !source.IsValid()))
+            return false;
+
+        if (kind is CFConditionKind.Confused or CFConditionKind.Controlled
+            && _reactions.ProtectConstruct(target, source, dc, rank))
+            return false;
 
         seconds = Math.Max(1f, seconds);
         switch (kind)
@@ -1576,10 +1582,6 @@ public sealed partial class CFConditionSystem : EntitySystem
                 Announce(target, kind);
                 break;
             case CFConditionKind.Controlled:
-                // Nobody controls itself, and a controller that is itself controlled passes nothing on.
-                if (source == target || !source.IsValid())
-                    break;
-
                 ApplyValue(target, kind, value, seconds);
                 var controlled = Ensure(target);
                 controlled.Controller = source;
@@ -1587,6 +1589,8 @@ public sealed partial class CFConditionSystem : EntitySystem
                 Announce(target, kind);
                 break;
         }
+
+        return true;
     }
 
     private void Announce(EntityUid target, CFConditionKind kind)

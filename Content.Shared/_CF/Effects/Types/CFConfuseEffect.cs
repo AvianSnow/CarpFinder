@@ -53,8 +53,7 @@ public sealed partial class CFConfusionSpellSystem : EntitySystem
         if (!_net.IsServer)
             return;
 
-        _conditions.ApplyCondition(target, CFConditionKind.Confused, 1, 60f, args.User, args.Dc);
-        if (!_conditions.IsConfused(target))
+        if (!_conditions.ApplyCondition(target, CFConditionKind.Confused, 1, 60f, args.User, args.Dc, args.Rank))
             return;
 
         _counteract.Note(args, target, 60f, CFConditionKind.Confused);

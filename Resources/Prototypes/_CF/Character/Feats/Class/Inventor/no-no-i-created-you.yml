@@ -12,5 +12,11 @@
     - "Inventor"
   prerequisites:
     - "construct companion"
+  requiresChoice: [ InnovationConstruct ]
   action: Reaction
-  pendingAction: true
+  grants:
+    - !type:CFGrantReaction
+      reaction:
+        name: cf-feat-no-no-i-created-you
+        trigger: ConstructInfluenced
+        cooldownSeconds: 60
