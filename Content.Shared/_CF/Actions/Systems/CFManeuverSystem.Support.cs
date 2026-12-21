@@ -192,16 +192,18 @@ public sealed partial class CFManeuverSystem
         return _conditions.RollSkillAgainst(user, best.Skill, best.Ability, dc - bestKeen, out _);
     }
 
-    private string RecallText(EntityUid target, int level, CFDegree degree)
+    public string RecallText(EntityUid target, int level, CFDegree degree)
     {
         var weakest = WeakestSave(target);
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
                 var armor = CompOrNull<CFCombatantComponent>(target)?.ArmorClass ?? 10;
-                return Loc.GetString("cf-act-recall-critical", ("level", level), ("save", weakest.ToString()), ("ac", armor));
+                return Loc.GetString("cf-act-recall-critical", ("level", level), ("save", weakest.ToString()), ("ac", armor))
+                    + _bonuses.DescribeDefenses(target, includeResistances: true);
             case CFDegree.Success:
-                return Loc.GetString("cf-act-recall-success", ("level", level), ("save", weakest.ToString()));
+                return Loc.GetString("cf-act-recall-success", ("level", level), ("save", weakest.ToString()))
+                    + _bonuses.DescribeDefenses(target);
             case CFDegree.CriticalFailure:
                 var wrong = Saves[(Array.IndexOf(Saves, weakest) + _random.Next(1, Saves.Length)) % Saves.Length];
                 return Loc.GetString("cf-act-recall-success", ("level", level + _random.Next(1, 4)), ("save", wrong.ToString()));

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Recall Knowledge and monster defenses, 21 December 2026
+
+Successful identification reports innate weaknesses. Critical success adds resistances, exceptions and damage immunities. Temporary effects stay out of the report. The Tools build and 48 integration tests passed. A local player joined Sky Castle for 184 seconds with no errors in either log.
+
 ## Roadmap build warnings, 21 December 2026
 
 Typed prototype IDs, test annotations and current spawn and popup calls clear the warnings from the new features. The full build and 268 tests passed. A local player stayed in Sky Castle for 184 seconds with no logged errors.

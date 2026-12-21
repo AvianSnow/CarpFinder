@@ -538,13 +538,7 @@ public sealed partial class CFBonusSystem : EntitySystem
                     continue;
                 }
 
-                var amount = entry.Amount;
-                var level = CompOrNull<CFCombatantComponent>(target)?.Level ?? 1;
-                if (entry.HalfLevel)
-                    amount = Math.Max(amount, Math.Max(1, level / 2));
-
-                if (entry.LevelWhileUnleashed && HasComp<Content.Shared.CF.Classes.CFUnleashedComponent>(target))
-                    amount = Math.Max(amount, level);
+                var amount = ResistanceAmount(target, entry);
 
                 if (entry.Weakness)
                     weak = Math.Max(weak, amount);
