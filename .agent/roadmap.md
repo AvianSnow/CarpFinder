@@ -27,7 +27,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 ### 1.2 Actions everyone has
 
 - [ ] **Social options for NPC encounters.** Finish the remaining general and skill feats such as Lie to Me, Ant Kholo and Warmarch Hobgoblin.
-- [ ] **Downtime actions:** Learn a Spell, crafting over days.
+- [ ] **Downtime actions:** Extend spell study to secondary prepared casting entries once their preparation screen works. Add crafting over days.
 - [ ] **Squeeze and Palm an Object** still need targets. Expand Command an Animal beyond directing a trained mount to move or stay.
 - [ ] **Decide what, if anything, these become in real time:** Ready, Delay, Point Out, Avert Gaze, Arrest a Fall.
 - [ ] **Stealing and sabotage beyond Steal:** damaging what a creature holds. Mug, Plant Evidence, Sabotage, Magpie Snatch, the Deft epithet's Steal.

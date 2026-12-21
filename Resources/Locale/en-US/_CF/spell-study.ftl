@@ -5,3 +5,6 @@ cf-page-misread-fear = This looks like a charm intended to steady a frightened f
 cf-page-misread-resist = These diagrams seem to describe summoning a storm.
 cf-page-misread-heal = You read a warning about the dangers of negative energy.
 cf-page-misread-fireball = The notes explain how to keep a campfire burning all night.
+cf-page-learn = Learn { $name } ({ $tradition }) for up to { $price }
+cf-page-learned = You learn { $name } and spend { $cost } on materials. Prepare it in your Spells tab.
+cf-page-retry = You fail to learn { $name } and spend { $cost }. Try again after you gain a level.

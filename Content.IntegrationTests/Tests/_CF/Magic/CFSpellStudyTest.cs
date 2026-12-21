@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
+using Content.Server.CF.Shop;
+using Content.Shared.CF.Spells;
 using Content.Server.CF.Spells;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
@@ -45,6 +48,115 @@ public sealed class CFSpellStudyTest : GameTest
         var item = SEntMan.SpawnAttachedTo(id, _map.Local(1, 0));
         Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(user, item));
         return item;
+    }
+
+    private CFCoinSystem Coins => SEntMan.System<CFCoinSystem>();
+
+    private CFCastingEntry Caster(EntityUid user, bool prepared = true)
+    {
+        SEntMan.GetComponent<CFCombatantComponent>(user).TrainedSkills.Add("Arcana");
+        var books = SEntMan.System<CFSpellbookSystem>();
+        var book = books.AddEntry(user, "study", CFSpellTradition.Arcane, CFAbility.Intelligence, prepared);
+        books.SetSlots(user, book.Id, new List<int> { 1 });
+        return book;
+    }
+
+    [Test]
+    public async Task StudyNeedsReadingTheRightTraditionFundsAndAnEligibleBook()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default, page = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Reader();
+            var book = Caster(user);
+            page = Give(user, "CFSpellPageFear");
+            Give(user, "CFWallet");
+            Coins.Pay(user, 200);
+            Assert.That(Study.StartLearning(user, page, book.Id), Is.False);
+            SEntMan.GetComponent<CFSpellWritingComponent>(page).Readers.Add(user);
+            Assert.That(Coins.TrySpend(user, 200));
+            Assert.That(Study.StartLearning(user, page, book.Id), Is.False);
+            Coins.Pay(user, 200);
+            Assert.That(Study.StartLearning(user, page, "other"), Is.False);
+            book.Tradition = CFSpellTradition.Primal;
+            SEntMan.GetComponent<CFCombatantComponent>(user).TrainedSkills.Add("Nature");
+            Assert.That(Study.StartLearning(user, page, book.Id), Is.False);
+            book.Tradition = CFSpellTradition.Divine;
+            Assert.That(Study.StartLearning(user, page, book.Id), Is.False);
+            book.Tradition = CFSpellTradition.Arcane;
+            Assert.That(Study.StartLearning(user, page, book.Id));
+            Assert.That(Coins.Total(user), Is.EqualTo(200));
+        });
+        await RunSeconds(16);
+        await Server.WaitAssertion(() =>
+        {
+            var book = SEntMan.GetComponent<CFSpellbookComponent>(user).Entries[0];
+            Assert.That(book.Repertoire.Contains("Fear"));
+            Assert.That(book.PreparedSlots, Is.Empty);
+            Assert.That(CFPreparedSpells.CanCast(book, "Fear", 1), Is.False);
+            Assert.That(CFPreparedSpells.IsValidPlan(book, new List<CFPreparedSlot> { new("Fear", 1) }));
+            Assert.That(Coins.Total(user), Is.AnyOf(0, 100));
+            Coins.Pay(user, 200);
+            Assert.That(Study.StartLearning(user, page, book.Id), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task FailedStudyBlocksAnotherCopyUntilLevelUp()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default, page = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Reader();
+            var book = Caster(user);
+            SEntMan.GetComponent<CFAbilityScoreComponent>(user).AbilityModifiers[CFAbility.Intelligence] = -100;
+            Give(user, "CFWallet");
+            Coins.Pay(user, 600);
+            page = Give(user, "CFSpellPageFear");
+            SEntMan.GetComponent<CFSpellWritingComponent>(page).Readers.Add(user);
+            Assert.That(Study.StartLearning(user, page, book.Id));
+        });
+        await RunSeconds(16);
+        await Server.WaitPost(() => SEntMan.DeleteEntity(page));
+        await Server.WaitAssertion(() =>
+        {
+            var copy = Give(user, "CFSpellPageFear");
+            SEntMan.GetComponent<CFSpellWritingComponent>(copy).Readers.Add(user);
+            Assert.That(Coins.Total(user), Is.AnyOf(500, 600));
+            Assert.That(SEntMan.GetComponent<CFSpellbookComponent>(user).Entries[0].Repertoire, Is.Empty);
+            Assert.That(Study.StartLearning(user, copy, "study"), Is.False);
+            SEntMan.GetComponent<CFCombatantComponent>(user).Level++;
+            Assert.That(Study.StartLearning(user, copy, "study"));
+            Assert.That(Coins.TrySpend(user, Coins.Total(user)));
+        });
+        await RunSeconds(16);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<CFSpellbookComponent>(user).Entries[0].Repertoire, Is.Empty);
+            Coins.Pay(user, 200);
+            Assert.That(SEntMan.GetComponent<CFSpellStudyComponent>(user).FailedAt["Fear"], Is.EqualTo(3));
+        });
+    }
+
+    [TestCase(true, "CFSpellPageFireball")]
+    [TestCase(false, "CFSpellPageFear")]
+    public async Task StudyNeverCreatesHigherRankSlotsOrExtraSpontaneousSpells(bool prepared, string pageId)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Reader();
+            var book = Caster(user, prepared);
+            Give(user, "CFWallet");
+            Coins.Pay(user, 2000);
+            var page = Give(user, pageId);
+            SEntMan.GetComponent<CFSpellWritingComponent>(page).Readers.Add(user);
+            Assert.That(Study.StartLearning(user, page, book.Id), Is.False);
+            Assert.That(Coins.Total(user), Is.EqualTo(2000));
+            Assert.That(book.KnownAtRank, Is.Empty);
+        });
     }
 
     [Test]

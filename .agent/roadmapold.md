@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Learning spells from pages, 21 December 2026
+
+A prepared caster can study a deciphered page for 15 seconds per rank using the skill for their main casting tradition. The player pays the material cost from their wallet based on the roll and prepares the spell normally. A failed check blocks another attempt even with a new copy until the next level. All four spells are already available to spontaneous casters through ordinary choices. The full build and all 108 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Decipher Writing on weathered spell pages, 21 December 2026
 
 Four types of pages use the existing paper sprite and enter the adventure loot pool. Reading requires the language, a free moment and training in a relevant skill. Only that reader learns the text. Failure makes a later attempt harder, and critical failure gives a misleading reading. The full build and all 66 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

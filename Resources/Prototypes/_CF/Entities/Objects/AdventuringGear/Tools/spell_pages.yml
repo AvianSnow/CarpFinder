@@ -4,7 +4,7 @@
   parent: BaseItem
   id: CFSpellPage
   name: weathered spell page
-  description: Faded notes in Common. Use the page in hand to decipher the writing with a trained magical skill.
+  description: Faded notes in Common. Use the page in hand to decipher the writing with a trained magical skill. Prepared casters can then right-click to study the spell.
   components:
   - type: Item
     size: Tiny
