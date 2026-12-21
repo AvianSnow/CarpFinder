@@ -11,6 +11,8 @@ public sealed partial class CFGrantSwim : CFGrant
 
     [DataField] public int Bonus;
     [DataField] public bool RiverSwimmer;
+    [DataField] public bool ConvergentTides;
+    [DataField] public bool MarshRunner;
     [DataField] public bool Murkeyed;
 
     [DataField]
@@ -48,6 +50,8 @@ public sealed partial class CFGrantSwim : CFGrant
         walker.SwimFeet = Math.Max(walker.SwimFeet, speed);
         walker.SwimBonus = Math.Max(walker.SwimBonus, Bonus);
         walker.RiverSwimmer |= RiverSwimmer;
+        walker.ConvergentTides |= ConvergentTides;
+        walker.MarshRunner |= MarshRunner;
         walker.Murkeyed |= Murkeyed;
         walker.UnderwaterMarauder |= UnderwaterMarauder;
         walker.MarinersFire |= MarinersFire;

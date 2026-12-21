@@ -474,21 +474,28 @@ public sealed partial class CFActivitySystem : EntitySystem
         return speedFeet >= 30 ? 3 : speedFeet >= 15 ? 2 : 0;
     }
 
-    /// <summary>Jumps the way the creature faces. Combat mode turns it to the cursor, so that is where it aims.</summary>
-    public void Leap(EntityUid user)
+    public int LeapTiles(EntityUid user)
     {
         var tiles = LeapTiles(CompOrNull<CFCombatantComponent>(user)?.SpeedFeet ?? 0);
         if (tiles == 0)
-            return;
+            return 0;
 
         var options = CompOrNull<CFCombatOptionsComponent>(user);
         if (options?.DancingLeaf == true)
             tiles++;
-
         if (options?.PowerfulLeap == true)
             tiles++;
+        if (options?.AthleticMovement == true)
+            tiles++;
+        return tiles;
+    }
 
-        LeapBy(user, tiles);
+    /// <summary>Jumps the way the creature faces. Combat mode turns it to the cursor, so that is where it aims.</summary>
+    public void Leap(EntityUid user)
+    {
+        var tiles = LeapTiles(user);
+        if (tiles > 0)
+            LeapBy(user, tiles);
     }
 
     /// <summary>Jumps the way the creature faces, this many tiles.</summary>

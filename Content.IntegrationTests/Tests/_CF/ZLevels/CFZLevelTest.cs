@@ -934,6 +934,14 @@ public sealed class CFZLevelTest : GameTest
 
             options.ClimbSpeed = false;
             ladder.Comp.Verdicts.Clear();
+            options.RagingAthlete = options.Raging = true;
+            Assert.That(Checks.TryGrip(ladder, hero), "Raging Athlete");
+            options.Raging = false;
+            ladder.Comp.Verdicts.Clear();
+            options.FlamboyantAthlete = options.Panache = true;
+            Assert.That(Checks.TryGrip(ladder, hero), "Flamboyant Athlete");
+            options.Panache = false;
+            ladder.Comp.Verdicts.Clear();
             ladder.Comp.Dc = 0;
             Assert.That(Checks.TryGrip(ladder, hero), "A trivial climb asks nothing.");
         });

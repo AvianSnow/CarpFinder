@@ -2,6 +2,7 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Spells;
@@ -72,6 +73,62 @@ public sealed class CFTerrainTest : GameTest
     {
         Terrain.Recheck(mob);
         return SEntMan.GetComponent<MovementSpeedModifierComponent>(mob).SprintSpeedModifier;
+    }
+
+    [TestCase("CFRagingAthlete", 30)]
+    [TestCase("CFFlamboyantAthlete", 15)]
+    public async Task AthleticMovementLastsOnlyDuringRageOrPanache(string feat, int feet)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.SpawnAttachedTo("FloorWaterEntity", _map.Local(0, 0));
+            var hero = Spawn(0);
+            Give(hero, feat);
+            SEntMan.GetComponent<CFCombatantComponent>(hero).SpeedFeet = 30;
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            var activities = SEntMan.System<CFActivitySystem>();
+            var maneuvers = SEntMan.System<CFManeuverSystem>();
+            void Check(bool active)
+            {
+                options.Raging = active && feat == "CFRagingAthlete";
+                options.Panache = active && feat == "CFFlamboyantAthlete";
+                Terrain.Recheck(hero);
+                Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(hero).ActiveSwimFeet, Is.EqualTo(active ? feet : 0));
+                Assert.That(activities.LeapTiles(hero), Is.EqualTo(active ? 4 : 3));
+                Assert.That(maneuvers.JumpDc(hero, 30), Is.EqualTo(active ? 20 : 30));
+            }
+
+            Check(false);
+            Check(true);
+            Check(false);
+        });
+    }
+
+    [Test]
+    public async Task FloodedTerrainDistinguishesSteppingFromIgnoringTheSlowdown()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var tile = SEntMan.SpawnAttachedTo("CFTrainingDummy", _map.Local(0, 0));
+            var terrain = SEntMan.EnsureComponent<CFDifficultTerrainComponent>(tile);
+            terrain.Cause = CFTerrainCause.Water;
+            var hero = Spawn(0);
+            Give(hero, "CFMarshRunner");
+            Assert.That(Speed(hero), Is.EqualTo(0.5f));
+            Assert.That(Terrain.CanStep(hero), Is.False);
+            SEntMan.GetComponent<CFTerrainWalkerComponent>(hero).SwimFeet = 15;
+            Assert.That(Terrain.CanStep(hero));
+            Assert.That(Speed(hero), Is.EqualTo(0.5f));
+            Give(hero, "CFConvergentTides");
+            Assert.That(Speed(hero), Is.EqualTo(0.5f));
+            SEntMan.EnsureComponent<CFActiveStanceComponent>(hero).Stance = "CFActArcaneCascade";
+            Assert.That(Speed(hero), Is.EqualTo(1f));
+            terrain.Cause = CFTerrainCause.Stone;
+            Assert.That(Speed(hero), Is.EqualTo(0.5f));
+            Assert.That(Terrain.CanStep(hero), Is.False);
+        });
     }
 
     [Test]

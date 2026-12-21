@@ -549,6 +549,12 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.QuickJump:
                 options.QuickJump = true;
                 break;
+            case CFCombatOption.RagingAthlete:
+                options.RagingAthlete = true;
+                break;
+            case CFCombatOption.FlamboyantAthlete:
+                options.FlamboyantAthlete = true;
+                break;
             case CFCombatOption.PowerfulLeap:
                 options.PowerfulLeap = true;
                 break;

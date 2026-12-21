@@ -94,6 +94,8 @@ public sealed partial class CFTerrainWalkerComponent : Component
 
     [DataField] public int SwimBonus;
     [DataField] public bool RiverSwimmer;
+    [DataField] public bool ConvergentTides;
+    [DataField, AutoNetworkedField] public bool MarshRunner;
     [DataField, AutoNetworkedField] public bool Murkeyed;
     public TimeSpan NextSwimCheck;
     public CFDegree? SwimResult;

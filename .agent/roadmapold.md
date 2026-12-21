@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Athletic movement and flooded ground, 21 December 2026
+
+Raging Athlete and Flamboyant Athlete grant climbing, swimming and horizontal jump benefits during rage and panache. Convergent Tides ignores flooded terrain in Arcane Cascade. Marsh Runner allows a Step through flooded ground with a swim Speed but respects other terrain. The full Tools build, 88 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Swimming with equipment and companions, 21 December 2026
 
 Diving Armor adds breathing and land Speed in water only while worn. Naval Training gives the squad a 20-foot swim Speed for six seconds. Both preserve permanent swim Speeds. Amphibious Form adapts eidolons and Amphibious Construction gives constructs a swim Speed. Mobile Thralls climb by default. Their owner can right-click each to choose swimming instead. Aquatic Elf Warrior removes the melee penalty without removing off-guard. The full Tools build, 135 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

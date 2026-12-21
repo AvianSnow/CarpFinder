@@ -80,7 +80,8 @@ public sealed partial class CFTerrainSystem : EntitySystem
     /// <summary>False when the creature would be stepping in difficult terrain, which the rules forbid.</summary>
     public bool CanStep(EntityUid uid)
     {
-        return !TryComp(uid, out CFTerrainWalkerComponent? walker) || !walker.InTerrain || walker.FeatherStep;
+        return !TryComp(uid, out CFTerrainWalkerComponent? walker) || !walker.InTerrain || walker.FeatherStep
+            || walker.MarshRunner && walker.ActiveSwimFeet > 0 && Level(uid, walker, Transform(uid), ignoreWater: true) == 0;
     }
 
     public CFTerrainWalkerComponent Walker(EntityUid uid)
@@ -169,11 +170,13 @@ public sealed partial class CFTerrainSystem : EntitySystem
     }
 
     /// <summary>0 for easy ground, 1 for difficult terrain and 2 for greater, after what the creature ignores.</summary>
-    private int Level(EntityUid uid, CFTerrainWalkerComponent? walker, TransformComponent xform)
+    private int Level(EntityUid uid, CFTerrainWalkerComponent? walker, TransformComponent xform, bool ignoreWater = false)
     {
         if (walker != null && _timing.CurTime < walker.IgnoreAllUntil)
             return 0;
 
+        ignoreWater |= walker?.ConvergentTides == true
+            && CompOrNull<CFActiveStanceComponent>(uid)?.Stance?.Id == "CFActArcaneCascade";
         var level = 0;
         if (walker != null && walker.HamperedBy.Count > 0)
             level = Math.Max(level, Count(walker, CFTerrainCause.Creature, greater: false, magical: false));
@@ -183,7 +186,8 @@ public sealed partial class CFTerrainSystem : EntitySystem
 
         var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
         if (_map.TryGetTileRef(gridUid, grid, tile, out var tileRef)
-            && _tiles[tileRef.Tile.TypeId] is ContentTileDefinition { CFDifficultTerrain: { } cause } definition)
+            && _tiles[tileRef.Tile.TypeId] is ContentTileDefinition { CFDifficultTerrain: { } cause } definition
+            && (!ignoreWater || cause != CFTerrainCause.Water))
         {
             level = Math.Max(level, Count(walker, cause, definition.CFGreaterDifficultTerrain, magical: false));
         }
@@ -192,7 +196,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
         _lookup.GetEntitiesInRange(xform.Coordinates, 1f, _found, Flags);
         foreach (var (terrainUid, terrain) in _found)
         {
-            if (terrainUid == uid)
+            if (terrainUid == uid || ignoreWater && terrain.Cause == CFTerrainCause.Water)
                 continue;
 
             var other = Transform(terrainUid);

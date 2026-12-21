@@ -429,6 +429,11 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField]
     public bool PowerfulLeap;
 
+    [DataField, AutoNetworkedField] public bool RagingAthlete;
+    [DataField, AutoNetworkedField] public bool FlamboyantAthlete;
+
+    public bool AthleticMovement => RagingAthlete && Raging || FlamboyantAthlete && Panache;
+
     /// <summary>Demoralize needs no shared language (Intimidating Glare).</summary>
     [DataField]
     public bool IntimidatingGlare;
@@ -968,6 +973,8 @@ public enum CFCombatOption : byte
     ChanneledProtection,
     QuickJump,
     PowerfulLeap,
+    RagingAthlete,
+    FlamboyantAthlete,
     Pickpocket,
     Forager,
     QuickRepair,

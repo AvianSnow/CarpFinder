@@ -173,17 +173,11 @@ public sealed partial class CFManeuverSystem
     }
 
     /// <summary>How far a plain Leap carries this creature, in feet.</summary>
-    private int LeapFeet(EntityUid user)
+    private int LeapFeet(EntityUid user) => _activities.LeapTiles(user) * 5;
+
+    public int JumpDc(EntityUid user, int dc)
     {
-        var tiles = CFActivitySystem.LeapTiles(Comp<CFCombatantComponent>(user).SpeedFeet);
-        var options = CompOrNull<CFCombatOptionsComponent>(user);
-        if (options?.DancingLeaf == true)
-            tiles++;
-
-        if (options?.PowerfulLeap == true)
-            tiles++;
-
-        return tiles * 5;
+        return CompOrNull<CFCombatOptionsComponent>(user)?.AthleticMovement == true ? dc - 10 : dc;
     }
 
     /// <summary>
@@ -198,12 +192,16 @@ public sealed partial class CFManeuverSystem
 
         var leap = LeapFeet(user);
         var speed = Comp<CFCombatantComponent>(user).SpeedFeet;
-        var degree = _conditions.RollSkillAgainst(user, "Athletics", CFAbility.Strength, leap + 5, out var total);
+        var dc = JumpDc(user, leap + 5);
+        var degree = _conditions.RollSkillAgainst(user, "Athletics", CFAbility.Strength, dc, out var total);
         var feet = leap;
         if (degree.IsSuccess())
         {
             var most = speed + (CompOrNull<CFCombatOptionsComponent>(user)?.PowerfulLeap == true ? 5 : 0);
-            feet = Math.Clamp(total / 5 * 5, leap, Math.Max(leap, most));
+            var adjustment = leap + 5 - dc;
+            feet = Math.Clamp((total + adjustment) / 5 * 5, leap, Math.Max(leap, most));
+            if (CompOrNull<CFCombatOptionsComponent>(user) is { Raging: true, RagingAthlete: true })
+                feet += 10;
         }
 
         _activities.LeapBy(user, feet / 5f);
@@ -223,7 +221,7 @@ public sealed partial class CFManeuverSystem
         if (!_net.IsServer || !CanJump(user) || !_actions.TrySpendActions(user, JumpActions(user)))
             return false;
 
-        var degree = _conditions.RollSkillAgainst(user, "Athletics", CFAbility.Strength, HighJumpDc, out _);
+        var degree = _conditions.RollSkillAgainst(user, "Athletics", CFAbility.Strength, JumpDc(user, HighJumpDc), out _);
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
