@@ -180,7 +180,10 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         var block = CFPetMath.Present(pet, build, sheet, includeBarding: false);
         var combat = EnsureComp<CFCombatantComponent>(companion);
         combat.Level = block.Level;
-        _sizes.SetSize(companion, combat, pet.BodySize, scaleSprite: pet.BodySize == CFSize.Large);
+        if (pet.Kind == CFPetKind.Companion)
+            _companions.ApplyAnimalStats(companion, combat, block, build);
+        else
+            _sizes.SetSize(companion, combat, pet.BodySize, scaleSprite: pet.BodySize == CFSize.Large);
         combat.ArmorClass = block.ArmorClass;
         combat.MaxHp = block.HitPoints;
         combat.CurrentHp = block.HitPoints;

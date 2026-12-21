@@ -1,0 +1,12 @@
+# Player Core 2, Champion 6.
+- type: cfFeat
+  id: CFLoyalWarhorse
+  name: cf-feat-loyal-warhorse
+  description: cf-feat-loyal-warhorse-desc
+  class: Champion
+  level: 6
+  traits: [ Champion ]
+  prerequisites:
+    - Faithful Steed
+  requiresFeats:
+    - CFFaithfulSteed

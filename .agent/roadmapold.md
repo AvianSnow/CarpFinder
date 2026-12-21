@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Mature animal companions and Loyal Warhorse, 21 December 2026
+
+Ranger and Druid companions now grow with Mature Animal Companion. Loyal Warhorse matures the Champion’s steed and prevents even a confused or controlled steed from attacking its owner. Spawn and level changes use the same AC, attacks, growth, saves, skills and Perception as the pet sheet. Growth preserves wounds and updates the Dexterity cap for worn barding. The full Tools build, 85 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Galloping Launch, 21 December 2026
 
 Rangers can use a one-action flourish to throw a held weapon after their mount approaches their hunted prey. The extra 15 feet per increment becomes 20 for a mount with Speed 40 or more. The throw carries its own bonus through impact. A new turn or six seconds clears the approach. The full Tools build, 68 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

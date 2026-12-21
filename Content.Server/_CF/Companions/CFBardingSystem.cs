@@ -1,3 +1,4 @@
+using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.Inventory;
@@ -79,7 +80,8 @@ public sealed partial class CFBardingSystem : EntitySystem
 
         var before = CFPetMath.BardingOf(pet.Barding);
         var after = CFPetMath.BardingOf(kind);
-        var dexterity = type.UsesMaster ? 0 : type.Dexterity;
+        var dexterity = type.UsesMaster ? 0 :
+            CompOrNull<CFAbilityScoreComponent>(uid)?.AbilityModifiers.GetValueOrDefault(CFAbility.Dexterity, type.Dexterity) ?? type.Dexterity;
         combat.ArmorClass += CFPetMath.BardingAdjustment(dexterity, after)
                              - CFPetMath.BardingAdjustment(dexterity, before);
         pet.Barding = after.Id;

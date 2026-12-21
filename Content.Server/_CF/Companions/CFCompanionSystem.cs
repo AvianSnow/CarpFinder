@@ -376,12 +376,55 @@ public sealed partial class CFCompanionSystem : EntitySystem
 
             combat.Level = block.Level;
             combat.MaxHp = block.HitPoints;
+            ApplyAnimalStats(uid, combat, block, build);
             combat.ArmorClass = pet.UsesMaster ? ownerCombat.ArmorClass + CFPetMath.BardingOf(companion.Barding).Bonus : block.ArmorClass;
             if (combat.CurrentHp > 0 && gained > 0)
                 combat.CurrentHp += gained;
 
             Dirty(uid, combat);
         }
+    }
+
+    /// <summary>Apply the same block as the pet sheet. Rebuild from the young animal after each level or respec.</summary>
+    public void ApplyAnimalStats(EntityUid uid, CFCombatantComponent combat, CFPetBlock block, CFCharacterBuildData build)
+    {
+        var pet = block.Pet;
+        if (pet.Kind != CFPetKind.Companion)
+            return;
+
+        var size = CFPetMath.BodySize(pet, build);
+        EntityManager.System<CFSizeSystem>().SetSize(uid, combat, size, scaleSprite: true);
+        var step = CFPetMath.IsMature(pet, build) ? 1 : 0;
+        if (TryComp(uid, out CFCompanionComponent? companion))
+        {
+            companion.Loyal = step > 0 && build.Class?.Id == "Champion";
+            Dirty(uid, companion);
+        }
+
+        var abilities = EnsureComp<CFAbilityScoreComponent>(uid);
+        abilities.AbilityModifiers[CFAbility.Strength] = pet.Strength + step;
+        abilities.AbilityModifiers[CFAbility.Dexterity] = pet.Dexterity + step;
+        abilities.AbilityModifiers[CFAbility.Constitution] = pet.Constitution + step;
+        abilities.AbilityModifiers[CFAbility.Wisdom] = pet.Wisdom + step;
+        Dirty(uid, abilities);
+
+        combat.PrintedFortitude = block.Fortitude;
+        combat.PrintedReflex = block.Reflex;
+        combat.PrintedWill = block.Will;
+        combat.PrintedPerception = block.Perception;
+        foreach (var skill in new[] { "Intimidation", "Stealth", "Survival" })
+            combat.PrintedSkills.Remove(skill);
+        foreach (var skill in block.Skills)
+            combat.PrintedSkills[skill.Name] = skill.Modifier;
+
+        if (pet.Attacks.Count > 0 && TryComp(uid, out CFCombatOptionsComponent? options))
+        {
+            combat.PrintedAttack = block.Strikes[0].Attack;
+            options.NaturalDice = Math.Max(1 + step, pet.Attacks[0].Dice);
+            Dirty(uid, options);
+        }
+
+        Dirty(uid, combat);
     }
 
     public void Bind(EntityUid summoner, EntityUid companion)

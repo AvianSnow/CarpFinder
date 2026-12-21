@@ -1,6 +1,7 @@
 using Content.Shared.CF.Quests;
 using Content.Shared.CF.Shop;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Party;
 using Content.Shared.Examine;
@@ -102,6 +103,9 @@ public sealed partial class CFFactionSystem : EntitySystem
             return false;
 
         // The shopkeeper who stands in for a merchant is the one shop players have: nobody harms him.
+        if (TryComp(attacker, out CFCompanionComponent? pet) && pet.Loyal && pet.Summoner == target)
+            return false;
+
         if (HasComp<CFShopkeeperComponent>(target))
             return false;
 

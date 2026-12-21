@@ -95,8 +95,9 @@ public static class CFPetMath
         var level = Math.Max(1, build.Level);
         var barding = includeBarding && pet.Kind == CFPetKind.Companion ? BardingOf(build.PetBarding) : BardingOf("");
 
-        // An advanced construct: Strength, Dexterity, Constitution and Wisdom one higher, two damage dice, expert saves.
-        var advanced = IsAdvancedConstruct(pet, build);
+        // Mature animals and advanced constructs share the same increases to abilities, saves and dice.
+        var mature = IsMature(pet, build);
+        var advanced = mature || IsAdvancedConstruct(pet, build);
         var step = advanced ? 1 : 0;
         var saveRank = advanced ? Expert : Trained;
         var strength = pet.Strength + step;
@@ -190,7 +191,7 @@ public static class CFPetMath
             will,
             perception,
             speed.Count == 0 ? "—" : string.Join(", ", speed),
-            pet.Mount ? pet.BodySize + " (mount)" : pet.BodySize.ToString(),
+            BodySize(pet, build) + (pet.Mount ? " (mount)" : ""),
             pet.Senses.Count == 0 ? "—" : string.Join(", ", pet.Senses),
             pet.Support,
             CompanionAdvanced(pet),
@@ -207,6 +208,29 @@ public static class CFPetMath
     public static bool IsAdvancedConstruct(CFPetPrototype pet, CFCharacterBuildData build)
     {
         return pet.Kind == CFPetKind.Construct && build.Level >= 4 && build.ClassFeatLevel4?.Id == AdvancedConstructFeat;
+    }
+
+    public static bool IsMature(CFPetPrototype pet, CFCharacterBuildData build)
+    {
+        if (pet.Kind != CFPetKind.Companion)
+            return false;
+
+        for (var level = 4; level <= Math.Min(build.Level, CFExperienceComponent.MaxLevel); level += 2)
+        {
+            var id = CFLevelUp.Pick(build, CFLevelSlot.ClassFeat, level);
+            if (id == "CFMatureAnimalCompanionDruid" && build.Class?.Id == "Druid"
+                || level >= 6 && id == "CFMatureAnimalCompanionRanger" && build.Class?.Id == "Ranger"
+                || level >= 6 && pet.Mount && id == "CFLoyalWarhorse" && build.Class?.Id == "Champion")
+                return true;
+        }
+
+        return false;
+    }
+
+    public static CFSize BodySize(CFPetPrototype pet, CFCharacterBuildData build)
+    {
+        var size = pet.BodySize;
+        return IsMature(pet, build) && size < CFSize.Large ? size + 1 : size;
     }
 
     public const string AdvancedConstructFeat = "CFAdvancedConstructCompanion";
@@ -259,7 +283,9 @@ public static class CFPetMath
             CFAbility.Wisdom => pet.Wisdom + step,
             _ => pet.Charisma,
         };
-        skills.Add(new CFPetSkillLine(name, level + mod + Trained));
+        var expert = step > 0 && pet.Kind == CFPetKind.Companion && name is "Intimidation" or "Stealth" or "Survival"
+            && pet.Skills.Exists(skill => skill.Name == name);
+        skills.Add(new CFPetSkillLine(name, level + mod + (expert ? Expert : Trained)));
     }
 
     private static bool ClassOffers(IPrototypeManager prototypes, string? classId, bool companion)

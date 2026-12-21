@@ -1,4 +1,7 @@
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.Shared.Inventory;
+using Content.Shared.CF.Factions;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
 using Content.Server.CF.Companions;
@@ -49,6 +52,88 @@ public sealed class CFCompanionLevelTest : GameTest
     private void GainLevels(EntityUid hero, int levels)
     {
         SEntMan.System<CFExperienceSystem>().AddXpAndLevelUp(hero, levels * CFExperienceComponent.XpPerLevel);
+    }
+
+    [Test]
+    public async Task LoyalWarhorseCannotBeTurnedAgainstItsChampion()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var owner = SpawnHere("CFCompanionLevelHero");
+            var steed = SpawnHere("CFCompanionHorse");
+            var build = new CFCharacterBuildData { Class = "Champion", ClassFeat = "CFFaithfulSteed", PetId = "CFPetHorse" };
+            CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, 6, "CFLoyalWarhorse");
+            SEntMan.GetComponent<CFExperienceComponent>(owner).Build = build;
+            var companions = SEntMan.System<CFCompanionSystem>();
+            companions.Bind(owner, steed);
+            SEntMan.GetComponent<CFCompanionComponent>(steed).PetId = build.PetId;
+            var factions = SEntMan.System<CFFactionSystem>();
+            SEntMan.EnsureComponent<CFConditionComponent>(steed).Values[CFConditionKind.Confused] = 1;
+            Assert.That(factions.CanHarm(steed, owner));
+            var stats = SEntMan.GetComponent<CFCombatantComponent>(owner);
+            stats.Level = 6;
+            companions.MatchOwnerLevel(owner, stats);
+            Assert.That(factions.CanHarm(steed, owner), Is.False);
+            Assert.That(factions.CanHarm(steed, SpawnHere("CFCompanionLevelHero")));
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(steed).Size, Is.EqualTo(CFSize.Large));
+        });
+    }
+
+    [TestCase("Ranger", 6, "CFMatureAnimalCompanionRanger")]
+    [TestCase("Druid", 4, "CFMatureAnimalCompanionDruid")]
+    public async Task MaturingAWolfAppliesThePetSheetOnce(string cls, int level, string feat)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = SpawnHere("CFCompanionLevelHero");
+            var build = new CFCharacterBuildData
+            {
+                Class = cls, PetId = "CFPetWolf", PetBarding = "heavy", Level = 1,
+                ClassFeat = cls == "Druid" ? "CFAnimalCompanion" : "CFAnimalCompanionRanger",
+            };
+            if (cls == "Druid")
+                build.ClassChoices.Add("OrderAnimal");
+            CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, level, feat);
+            SEntMan.GetComponent<CFExperienceComponent>(hero).Build = build;
+            var pet = Server.ProtoMan.Index<CFPetPrototype>(build.PetId);
+            Assert.That(CFPetMath.IsMature(pet, build), Is.False);
+            SEntMan.System<CFCharacterSpawnSystem>().EnsureCompanion(hero, build, 1);
+            var pair = SEntMan.EntityQueryEnumerator<CFCompanionComponent>();
+            var wolf = EntityUid.Invalid;
+            while (pair.MoveNext(out var candidate, out var companion))
+            {
+                if (companion.Summoner == hero)
+                    wolf = candidate;
+            }
+
+            Assert.That(wolf.Valid);
+            var body = SEntMan.GetComponent<CFCombatantComponent>(wolf);
+            Assert.That(body.Size, Is.EqualTo(CFSize.Small));
+            body.CurrentHp -= 3;
+            var owner = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            owner.Level = build.Level = level;
+            var sheet = CFPetMath.Present(pet, build, null);
+            Assert.That(CFSkills.Qualifies(Server.ProtoMan, build, "Human", Server.ProtoMan.Index<CFFeatPrototype>(feat), level));
+            Assert.That(sheet.Size, Is.EqualTo("Medium"));
+            Assert.That(sheet.Strikes.Single().Damage, Does.StartWith("2d8+3"));
+            var companions = SEntMan.System<CFCompanionSystem>();
+            companions.MatchOwnerLevel(hero, owner);
+            companions.MatchOwnerLevel(hero, owner);
+            Assert.That(body.Size, Is.EqualTo(CFSize.Medium));
+            Assert.That(body.ArmorClass, Is.EqualTo(sheet.ArmorClass));
+            Assert.That(body.MaxHp, Is.EqualTo(6 + 9 * level));
+            Assert.That(body.CurrentHp, Is.EqualTo(body.MaxHp - 3));
+            Assert.That(body.PrintedAttack, Is.EqualTo(level + 6));
+            Assert.That(body.PrintedSkills["Survival"], Is.EqualTo(level + 6));
+            Assert.That(body.PrintedSkills["Intimidation"], Is.EqualTo(level + 2));
+            Assert.That(body.PrintedReflex, Is.EqualTo(level + 8));
+            Assert.That(body.PrintedPerception, Is.EqualTo(level + 6));
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(wolf).NaturalDice, Is.EqualTo(2));
+            Assert.That(SEntMan.System<InventorySystem>().TryUnequip(wolf, "outerClothing"));
+            Assert.That(body.ArmorClass, Is.EqualTo(10 + level + 4 + 2), "The grown wolf regained its full Dexterity.");
+        });
     }
 
     [Test]
