@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Eidolon mounts and Hulking Size, 21 December 2026
+
+A Summoner with a larger eidolon can ride it. Steed Form preserves all three actions. Hulking Size at level 8 grants Large size and 10 feet of reach. Shrinking dismounts a rider the smaller eidolon cannot carry, and dismissal releases the rider without refilling actions. The full Tools build, 106 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Faithful Steed and rider size, 21 December 2026
 
 A Champion with Faithful Steed can pick a rideable companion at least one size larger, with a horse as the default. The steed shares the Champion's holy or unholy trait. The picker shows actual sizes and the server checks them on every mount. The full Tools build and 184 seconds in Sky Castle gameplay passed with clear logs. Of 77 tests, 76 passed together and the skipped companion pursuit case passed in isolation.

@@ -1,3 +1,5 @@
+using Content.Shared.Buckle;
+using Content.Shared.Buckle.Components;
 using Content.Shared.CF.Companions;
 using System.Numerics;
 using Content.Shared.CF.Actions;
@@ -47,6 +49,10 @@ public sealed partial class CFEidolonLinkComponent : Component
     /// <summary>True when Dexterity is the eidolon's key attribute, not Strength.</summary>
     [DataField]
     public bool DexterityKey;
+
+    [DataField] public bool SteedForm;
+    [DataField] public bool Hulking;
+    [DataField] public bool Riding;
 
     [DataField]
     public string AttackType = "bludgeoning";
@@ -269,6 +275,36 @@ public sealed partial class CFEidolonSystem : EntitySystem
             _effects.DealDamage(user, target, 1, CFVitalEnergies.IsLiving(EntityManager, target) ? "Void" : "Vitality", false);
     }
 
+    public void RefreshForm(EntityUid summoner, CFEidolonLinkComponent link)
+    {
+        if (!_net.IsServer || Manifested(summoner) is not { } uid || !TryComp(uid, out CFEidolonBodyComponent? body))
+            return;
+
+        if (link.Hulking && TryComp(uid, out CFCombatantComponent? combat))
+        {
+            if (body.SizeBeforeShrinking != null)
+                body.SizeBeforeShrinking = CFSize.Large;
+            else
+                SetForm(uid, combat, CFSize.Large);
+        }
+
+        if (link.Riding)
+            EntityManager.System<CFConditionSystem>().RefreshMaxActions(summoner);
+    }
+
+    private void SetForm(EntityUid uid, CFCombatantComponent combat, CFSize size)
+    {
+        combat.NaturalReachFeet = size == CFSize.Large ? 10 : 5;
+        Dirty(uid, combat);
+        EntityManager.System<CFSizeSystem>().SetSize(uid, combat, size, scaleSprite: true);
+    }
+
+    public void Dismount(EntityUid summoner, EntityUid eidolon)
+    {
+        if (TryComp(summoner, out BuckleComponent? buckle) && buckle.BuckledTo == eidolon)
+            EntityManager.System<SharedBuckleSystem>().Unbuckle((summoner, buckle), null);
+    }
+
     public bool ToggleShrink(EntityUid summoner)
     {
         if (!_net.IsServer || Manifested(summoner) is not { } uid
@@ -280,8 +316,11 @@ public sealed partial class CFEidolonSystem : EntitySystem
         if (original == null && combat.Size is CFSize.Tiny or CFSize.Small)
             return false;
 
+        if (original == null && !CFPetMath.CanCarry(CFSize.Small, EntityManager.System<CFSizeSystem>().Size(summoner)))
+            Dismount(summoner, uid);
+
         body.SizeBeforeShrinking = original == null ? combat.Size : null;
-        EntityManager.System<CFSizeSystem>().SetSize(uid, combat, original ?? CFSize.Small, scaleSprite: true);
+        SetForm(uid, combat, original ?? CFSize.Small);
         return true;
     }
 
@@ -307,7 +346,8 @@ public sealed partial class CFEidolonSystem : EntitySystem
             return;
         }
 
-        var reach = BaseReachTiles + ent.Comp.ExtraReachFeet / FeetPerTile + ent.Comp.ClosesFeet / FeetPerTile;
+        var natural = CompOrNull<CFCombatantComponent>(eidolon)?.NaturalReachFeet ?? 5;
+        var reach = BaseReachTiles + (natural - 5 + ent.Comp.ExtraReachFeet + ent.Comp.ClosesFeet) / FeetPerTile;
         if (ent.Comp.Ranged)
             reach = ent.Comp.RangeFeet / FeetPerTile;
 

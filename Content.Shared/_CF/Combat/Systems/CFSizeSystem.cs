@@ -31,6 +31,7 @@ public sealed partial class CFSizeSystem : EntitySystem
         if (feet <= 0)
             return 0f;
 
+        feet = Math.Max(feet, CompOrNull<CFCombatantComponent>(user)?.NaturalReachFeet ?? 5);
         var reach = CFFlanking.ReachInUnits(feet);
         return Size(user) switch
         {
@@ -72,11 +73,19 @@ public sealed partial class CFSizeSystem : EntitySystem
     // The usual swing checks 1.5 tiles between surfaces, and cannot be set to zero (unlimited).
     public float SwingRange(EntityUid user, float range)
     {
+        var natural = CompOrNull<CFCombatantComponent>(user)?.NaturalReachFeet ?? 5;
+        if (natural > 5)
+            range = Math.Max(range, CFFlanking.Ss14SwingRange(natural));
+
         return Size(user) == CFSize.Tiny ? TouchAllowance + Math.Max(0f, range - DefaultSwing) : range;
     }
 
     public float CenterRange(EntityUid user, EntityUid target, float ordinaryRange)
     {
+        var natural = CompOrNull<CFCombatantComponent>(user)?.NaturalReachFeet ?? 5;
+        if (natural > 5)
+            ordinaryRange = Math.Max(ordinaryRange, CFFlanking.Ss14SwingRange(natural));
+
         var reach = Size(user) switch
         {
             CFSize.Tiny => TinyReach + Math.Max(0f, ordinaryRange - DefaultSwing),

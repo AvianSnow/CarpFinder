@@ -888,6 +888,9 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (CompOrNull<CFBonusesComponent>(uid) is { ActionCap: not 0 } capped)
             max = capped.ActionCap > 3 ? Math.Max(max, capped.ActionCap) : Math.Min(max, capped.ActionCap);
 
+        if (CompOrNull<CFEidolonLinkComponent>(uid) is { Riding: true, SteedForm: false })
+            max--;
+
         _actions.SetMaxActions(uid, Math.Max(0, max));
     }
 

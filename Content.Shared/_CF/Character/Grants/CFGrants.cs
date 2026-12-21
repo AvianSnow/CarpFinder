@@ -737,6 +737,9 @@ public sealed partial class CFGrantEidolonBuild : CFGrant
     [DataField]
     public bool? DexterityKey;
 
+    [DataField] public bool SteedForm;
+    [DataField] public bool Hulking;
+
     /// <summary>Empty leaves the attack alone.</summary>
     [DataField]
     public string AttackType = string.Empty;
@@ -789,6 +792,10 @@ public sealed partial class CFGrantEidolonBuild : CFGrant
             link.Versatile = Versatile;
 
         link.ExtraSpeed += ExtraSpeed;
+        link.SteedForm |= SteedForm;
+        link.Hulking |= Hulking;
+        if (Hulking || SteedForm)
+            entities.System<CFEidolonSystem>().RefreshForm(args.Mob, link);
         link.Senses |= Senses;
         link.BloodlettingClaws |= BloodlettingClaws;
         link.ReactiveDismissal |= ReactiveDismissal;

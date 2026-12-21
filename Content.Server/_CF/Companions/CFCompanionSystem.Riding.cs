@@ -1,6 +1,9 @@
 using Content.Server.CF.GOAP;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Classes;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.Mobs;
 using Content.Shared.Vehicle;
@@ -17,6 +20,23 @@ public sealed partial class CFCompanionSystem
     [SubscribeLocalEvent]
     private void OnRiderChanged(Entity<CFMountComponent> ent, ref VehicleOperatorSetEvent args)
     {
+        if ((args.NewOperator ?? args.OldOperator) is { } rider && !TerminatingOrDeleted(rider)
+            && TryComp(rider, out CFEidolonLinkComponent? link) && link.Eidolon == ent.Owner)
+        {
+            link.Riding = args.NewOperator != null;
+            if (!link.SteedForm && TryComp(rider, out CFActionPoolComponent? pool))
+            {
+                var before = pool.Stamina;
+                EntityManager.System<CFConditionSystem>().RefreshMaxActions(rider);
+                // Repeated dismounts must never refill actions.
+                if (before >= 0f && pool.Stamina > before)
+                {
+                    pool.Stamina = before;
+                    Dirty(rider, pool);
+                }
+            }
+        }
+
         if (TerminatingOrDeleted(ent) || !TryComp(ent, out CFCompanionComponent? pet))
             return;
 

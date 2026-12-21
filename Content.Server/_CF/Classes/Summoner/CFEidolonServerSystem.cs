@@ -71,6 +71,7 @@ public sealed partial class CFEidolonServerSystem : EntitySystem
         RemComp<NameIdentifierComponent>(eidolon);
         _metaData.SetEntityName(eidolon, link.Name);
         ApplyStats(eidolon, link, combat);
+        EntityManager.System<CFEidolonSystem>().RefreshForm(summoner, link);
 
         if (link.Resistance is { } resistance)
             _bonuses.AddPermanentResistance(eidolon, resistance, 0, halfLevel: true);
@@ -148,7 +149,10 @@ public sealed partial class CFEidolonServerSystem : EntitySystem
     public void Unmanifest(EntityUid summoner, CFEidolonLinkComponent link)
     {
         if (Exists(link.Eidolon))
+        {
+            EntityManager.System<CFEidolonSystem>().Dismount(summoner, link.Eidolon);
             QueueDel(link.Eidolon);
+        }
 
         link.Eidolon = EntityUid.Invalid;
     }

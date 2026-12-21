@@ -354,7 +354,7 @@ public sealed class CFSummonerTest : GameTest
 
         Assert.Multiple(() =>
         {
-            Assert.That(count, Is.EqualTo(23));
+            Assert.That(count, Is.EqualTo(24));
             Assert.That(types, Is.EqualTo(20));
         });
     }

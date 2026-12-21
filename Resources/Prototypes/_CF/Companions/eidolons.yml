@@ -2,7 +2,7 @@
 # Every type shares the placeholder companion sprite for now. It is a companion ordered by pointing, and a ghost can take it over.
 
 - type: entity
-  parent: [ SimpleMobBase, CFCompanionBase ]
+  parent: [ SimpleMobBase, CFMountBase ]
   id: CFEidolon
   name: eidolon
   description: A being from beyond, bound to its Summoner's life.

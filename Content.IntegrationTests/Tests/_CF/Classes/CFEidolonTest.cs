@@ -1,6 +1,8 @@
 using Content.IntegrationTests.Tests.CF.Character;
 using Content.Server.CF.Classes;
 using Content.Shared.CF.Classes;
+using Content.Shared.Buckle;
+using Content.Shared.Buckle.Components;
 using Robust.Shared.Prototypes;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
@@ -324,6 +326,67 @@ public sealed class CFEidolonTest : GameTest
             Assert.That(SEntMan.Deleted(eidolon), Is.False);
             Assert.That(Link(hero).Eidolon, Is.EqualTo(eidolon));
             Assert.That(Combat(hero).CurrentHp, Is.EqualTo(40));
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task RidingAnEidolonAccountsForSteedFormAndUnmanifest(bool steed)
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 4, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Summoner("EidolonBeast", "EidolonKeyStrength", "EidolonAttackSlashing");
+            Combat(hero).Size = CFSize.Small;
+            if (steed)
+                Features.Apply(hero, Server.ProtoMan.Index<CFFeatPrototype>("CFSteedForm").Grants, "feat:CFSteedForm");
+
+            Manifest(hero);
+            var eidolon = Link(hero).Eidolon;
+            var actions = SEntMan.GetComponent<CFActionPoolComponent>(hero);
+            SEntMan.System<CFConditionSystem>().RefreshMaxActions(hero);
+            var buckle = SEntMan.System<SharedBuckleSystem>();
+            Assert.That(buckle.TryBuckle(hero, hero, eidolon));
+            Assert.That(Link(hero).Riding);
+            Assert.That(actions.MaxActions, Is.EqualTo(steed ? 3 : 2));
+            actions.Stamina = 1f;
+            Eidolons.Unmanifest(hero, Link(hero));
+            Assert.That(SEntMan.GetComponent<BuckleComponent>(hero).Buckled, Is.False);
+            Assert.That(Link(hero).Riding, Is.False);
+            Assert.That(actions.MaxActions, Is.EqualTo(3));
+            Assert.That(actions.Stamina, Is.EqualTo(1f), "Dismounting cannot refund actions.");
+        });
+    }
+
+    [Test]
+    public async Task HulkingSizeLetsAMediumSummonerRideUntilShrinkDown()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 4, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Summoner("EidolonBeast", "EidolonKeyStrength", "EidolonAttackSlashing");
+            Combat(hero).Level = 8;
+            Manifest(hero);
+            var eidolon = Link(hero).Eidolon;
+            var buckle = SEntMan.System<SharedBuckleSystem>();
+            Assert.That(buckle.TryBuckle(hero, hero, eidolon, popup: false), Is.False);
+            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFHulkingSize");
+            Assert.That(feat.FitsClass("Summoner", 8));
+            Assert.That(feat.FitsClass("Summoner", 7), Is.False);
+            Features.Apply(hero, feat.Grants, "feat:CFHulkingSize");
+            Assert.That(Combat(eidolon).Size, Is.EqualTo(CFSize.Large));
+            var foe = Spawn("CFEidolonFoe", 3);
+            var sizes = SEntMan.System<CFSizeSystem>();
+            Assert.That(sizes.InReach(eidolon, foe));
+            Assert.That(buckle.TryBuckle(hero, hero, eidolon));
+            var system = SEntMan.System<CFEidolonSystem>();
+            Assert.That(system.ToggleShrink(hero));
+            Assert.That(Link(hero).Riding, Is.False);
+            Assert.That(Combat(eidolon).Size, Is.EqualTo(CFSize.Small));
+            Assert.That(sizes.InReach(eidolon, foe), Is.False);
+            Assert.That(system.ToggleShrink(hero));
+            Assert.That(Combat(eidolon).Size, Is.EqualTo(CFSize.Large));
+            Assert.That(sizes.InReach(eidolon, foe));
         });
     }
 
