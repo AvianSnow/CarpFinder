@@ -16,6 +16,12 @@ public sealed partial class CFExperienceComponent : Component
     [DataField, AutoNetworkedField]
     public int Xp;
 
+    /// <summary>One unapproved change. Only the GM command can commit it.</summary>
+    [AutoNetworkedField]
+    public CFRetraining? Retraining;
+
+    public TimeSpan RetrainReadyAt;
+
     /// <summary>
     /// The character's build, checked at spawn, with each level's picks added as it is taken. The character sheet's
     /// Level Up tab edits a copy of it.

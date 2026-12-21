@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## GM-approved retraining, 21 December 2026
+
+The Level Up tab submits or withdraws one request for a skill increase or eligible feat, including at the cap. A GM lists and decides each request with cfretrain. Original prerequisites and later picks are revalidated on approval. The first 15 simple options and three skill actions retain independent grants. The earlier level-up report collision was fixed by giving reports unique filenames. The full build and all 126 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Balance on unstable ground, 21 December 2026
 
 Balance on the Common tab or hold a direction on a mapper-placed rocking slab, loose roots or sinking reeds. Acrobatics costs one action per crossing attempt. Success permits half Speed, critical success full Speed and critical failure knocks the creature prone. Steady Balance, Rock Runner, Jungle Strider and Marsh Runner protect against being off-guard and improve successful checks on suitable ground. The full build and all 115 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

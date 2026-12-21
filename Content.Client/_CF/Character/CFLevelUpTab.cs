@@ -83,8 +83,16 @@ public sealed partial class CFLevelUpTab : BoxContainer
         }
 
         var ready = xp.CanLevelUp(combat.Level) && xp.Build != null;
-        if (entity == _entity && combat.Level == _level && ready == _ready && Equals(xp.Build, _source))
+        var sameBuild = entity == _entity && combat.Level == _level && ready == _ready && Equals(xp.Build, _source);
+        if (sameBuild && _request == xp.Retraining)
             return;
+
+        _request = xp.Retraining;
+        if (sameBuild && ready)
+        {
+            Rebuild();
+            return;
+        }
 
         _entity = entity;
         _level = combat.Level;
@@ -110,6 +118,7 @@ public sealed partial class CFLevelUpTab : BoxContainer
             _body.RemoveAllChildren();
             _accept.Visible = false;
             _missing.Visible = false;
+            AddRetraining();
             return;
         }
 
@@ -177,6 +186,7 @@ public sealed partial class CFLevelUpTab : BoxContainer
             }
         }
 
+        AddRetraining();
         RefreshMissing();
     }
 

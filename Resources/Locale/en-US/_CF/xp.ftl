@@ -1,6 +1,21 @@
 cf-xp-gained = +{ $xp } XP
 cf-xp-level = Level { $level }
 
+cmd-cfretrain-desc = List and review pending retraining requests.
+cmd-cfretrain-help = { $command } lists requests. Use { $command } approve <id> or { $command } decline <id>.
+cf-retrain-ticket = { $name } requests level { $level } retraining from { $old } to { $new }. Use cfretrain approve { $id } or cfretrain decline { $id }.
+cf-retrain-unknown = No pending request has that number.
+cf-retrain-empty = No retraining requests are waiting.
+cf-retrain-invalid = Unable to request that change. Check the pick or wait 15 seconds before asking again.
+cf-retrain-declined = The GM declined the retraining request.
+cf-retrain-stale = That retraining request is no longer valid. Your character is unchanged.
+cf-retrain-approved = The GM approved the change. Your character sheet has been updated.
+cf-retrain-title = Retraining
+cf-retrain-wait = Waiting for GM approval to change { $old } to { $new } at level { $level }.
+cf-retrain-cancel = Withdraw request
+cf-retrain-label = Level { $level } · { $old }
+cf-retrain-send = Ask GM
+
 cmd-givexp-desc = Give experience to every character in a party.
 cmd-givexp-help = {$command} <party> <amount>
     {$command} Adventurers 50

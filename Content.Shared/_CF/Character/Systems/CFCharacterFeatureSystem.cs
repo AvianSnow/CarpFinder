@@ -322,15 +322,22 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
     }
 
     /// <summary>Adds an action, unless another option has already granted it.</summary>
-    public void GrantAction(EntityUid mob, EntProtoId action)
+    public void GrantAction(EntityUid mob, EntProtoId action, string source = "")
     {
         foreach (var existing in _actions.GetActions(mob))
         {
-            if (MetaData(existing).EntityPrototype?.ID == action.Id)
-                return;
+            if (MetaData(existing).EntityPrototype?.ID != action.Id)
+                continue;
+
+            // An action found without a grant record belongs to another system.
+            if (TryComp(mob, out CFCharacterFeaturesComponent? features)
+                && features.ActionSources.TryGetValue(existing.Owner, out var grants))
+                grants.Add(source);
+            return;
         }
 
-        _actions.AddAction(mob, action);
+        if (_actions.AddAction(mob, action) is { } granted && RetrainableAction(action.Id))
+            EnsureComp<CFCharacterFeaturesComponent>(mob).ActionSources[granted] = new HashSet<string> { source };
     }
 
     /// <summary>Gives what the player chose for an option, once that option is gained.</summary>
@@ -542,9 +549,20 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         return 1;
     }
 
-    public void SetOption(EntityUid mob, CFCombatOption option)
+    public void SetOption(EntityUid mob, CFCombatOption option, string source = "")
     {
         var options = EnsureComp<CFCombatOptionsComponent>(mob);
+        if (SimpleOptions.TryGetValue(option, out var set))
+        {
+            var sources = EnsureComp<CFCharacterFeaturesComponent>(mob).OptionSources;
+            if (!sources.TryGetValue(option, out var grants))
+                sources[option] = grants = new();
+            grants.Add(source);
+            set(options, true);
+            Dirty(mob, options);
+            return;
+        }
+
         switch (option)
         {
             case CFCombatOption.SneakAttack:
@@ -580,62 +598,17 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.Anthem:
                 options.Anthem = true;
                 break;
-            case CFCombatOption.BattleMedicine:
-                options.BattleMedicine = true;
-                break;
-            case CFCombatOption.Diehard:
-                options.Diehard = true;
-                break;
-            case CFCombatOption.HeftyHauler:
-                options.HeftyHauler = true;
-                break;
-            case CFCombatOption.QuickJump:
-                options.QuickJump = true;
-                break;
             case CFCombatOption.RagingAthlete:
                 options.RagingAthlete = true;
                 break;
             case CFCombatOption.FlamboyantAthlete:
                 options.FlamboyantAthlete = true;
                 break;
-            case CFCombatOption.Ride:
-                options.Ride = true;
-                break;
             case CFCombatOption.RoughRider:
                 options.RoughRider = true;
                 break;
-            case CFCombatOption.TitanWrestler:
-                options.TitanWrestler = true;
-                break;
             case CFCombatOption.LargerThanLife:
                 options.LargerThanLife = true;
-                break;
-            case CFCombatOption.PowerfulLeap:
-                options.PowerfulLeap = true;
-                break;
-            case CFCombatOption.IntimidatingGlare:
-                options.IntimidatingGlare = true;
-                break;
-            case CFCombatOption.Pickpocket:
-                options.Pickpocket = true;
-                break;
-            case CFCombatOption.Forager:
-                options.Forager = true;
-                break;
-            case CFCombatOption.QuickRepair:
-                options.QuickRepair = true;
-                break;
-            case CFCombatOption.AcrobaticPerformer:
-                options.AcrobaticPerformer = true;
-                break;
-            case CFCombatOption.RobustRecovery:
-                options.RobustRecovery = true;
-                break;
-            case CFCombatOption.NaturalMedicine:
-                options.NaturalMedicine = true;
-                break;
-            case CFCombatOption.ContinualRecovery:
-                options.ContinualRecovery = true;
                 break;
             case CFCombatOption.NineLives:
                 options.NineLives = true;

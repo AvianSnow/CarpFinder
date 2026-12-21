@@ -1085,7 +1085,7 @@ public sealed partial class CFGrantAction : CFGrant
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        entities.System<CFCharacterFeatureSystem>().GrantAction(args.Mob, Action);
+        entities.System<CFCharacterFeatureSystem>().GrantAction(args.Mob, Action, args.Source);
     }
 }
 
@@ -1220,7 +1220,7 @@ public sealed partial class CFGrantOption : CFGrant
         var features = entities.System<CFCharacterFeatureSystem>();
         if (Option is { } option)
         {
-            features.SetOption(args.Mob, option);
+            features.SetOption(args.Mob, option, args.Source);
 
             // Reactions still coded as a flag take their place in the reaction order too.
             if (CFReactionSystem.BuiltIn(option) is { } reaction)

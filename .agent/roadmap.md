@@ -22,7 +22,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
 - [ ] **More water rules.** Add the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Retraining.** Let players retrain eligible options during downtime.
+- [ ] **Retraining.** Extend GM-approved changes beyond skill increases and simple general and skill feats. Track removal of more complex actions, spells, equipment, proficiencies and permanent bonuses before allowing those changes.
 
 ### 1.2 Actions everyone has
 
@@ -259,7 +259,6 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 
 - `CFEffectPipelineTest.WillSaveAppliesConditionByDegree` always fails: it expects the legacy Fear (frightened 2 on a critical failure); the remaster's is 3. Update the test.
 - `CFQuestVoyageSpotTest.EveryKindOfWorldPlacesItsQuestsOnKeptGround("PinewoodRidges")` fails about one run in two: its dire wolves move while the world builds.
-- `CFLevelUpTest.ACasterFillsTheSlotsItsLevelBrings` once failed beside other level-up tests: two wrote the same report file at once.
 - `CFGOAPObstacleTest.PatienceDependsOnThePersonality` fails about half the time: the mob's `Obstacle` is another entity, or null.
 - `CFGOAPEncounterTest.ItChoosesToFlankThenRunsThenHides` fails about one run in two: the planner picks `Close` before `TakeFlank`.
 - `CFGOAPSocietyTest.AHungryTribeHuntsAPigAndEatsIt` fails about half the time: the pig is killed, but the tribe does not find the carcass as food.

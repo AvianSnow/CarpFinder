@@ -3,6 +3,7 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
+using Content.Shared.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
@@ -49,6 +50,199 @@ public sealed class CFLevelUpTest : GameTest
     }
 
     private int Level(EntityUid hero) => SEntMan.GetComponent<CFCombatantComponent>(hero).Level;
+
+    [Test]
+    public async Task RetrainingWaitsForOneGMApprovalAndPreservesOtherPicks()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(new CFCharacterBuildData
+            {
+                Class = "Fighter",
+                ClassTrainedSkills = new() { "Athletics" },
+                SkillIncreaseLevel3 = "Athletics",
+                SkillIncreaseLevel5 = "Religion",
+            });
+            var experience = SEntMan.System<CFExperienceSystem>();
+            experience.AddXpAndLevelUp(hero, 4 * CFExperienceComponent.XpPerLevel + 43);
+            var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            const CFLevelSlot slot = CFLevelSlot.SkillIncrease;
+            Assert.That(experience.RequestChange(hero, 7, slot, "Nature"), Is.False);
+            Assert.That(experience.RequestChange(hero, 3, CFLevelSlot.GeneralFeat, "Nature"), Is.False);
+            Assert.That(experience.RequestChange(hero, 3, slot, "Unknown"), Is.False);
+            Assert.That(experience.RequestChange(hero, 3, slot, "Nature"));
+            var id = xp.Retraining!.Value.Number;
+            Assert.That(experience.PendingRetraining().Count(), Is.EqualTo(1));
+            Assert.That(experience.RequestChange(hero, 5, slot, "Occultism"), Is.False);
+            Assert.That(combat.SkillIncreases, Is.EquivalentTo(new[] { "Athletics", "Religion" }));
+            Assert.That(CFLevelUp.Pick(xp.Build!, slot, 3), Is.EqualTo("Athletics"));
+
+            experience.ResolveRetraining(id + 1, true);
+            Assert.That(xp.Retraining, Is.Not.Null);
+            experience.ResolveRetraining(id, true);
+            Assert.That(xp.Retraining, Is.Null);
+            Assert.That(CFLevelUp.Pick(xp.Build!, slot, 3), Is.EqualTo("Nature"));
+            Assert.That(xp.SkillIncreaseLevel3, Is.EqualTo("Nature"));
+            Assert.That(xp.Xp, Is.EqualTo(43));
+            Assert.That(combat.SkillIncreases, Is.EquivalentTo(new[] { "Nature", "Religion" }));
+            Assert.That(CFDefense.SkillRank(Protos, combat, "Athletics"), Is.EqualTo(CFProficiencyRank.Trained));
+            Assert.That(CFDefense.SkillRank(Protos, combat, "Nature"), Is.EqualTo(CFProficiencyRank.Trained));
+            experience.ResolveRetraining(id, true);
+            Assert.That(combat.SkillIncreases, Has.Count.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task RetrainingSwapsOnlyTheApprovedFeatAndKeepsIndependentSources()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var experience = SEntMan.System<CFExperienceSystem>();
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            var hero = Hero(new CFCharacterBuildData
+            {
+                Class = "Fighter",
+                ClassTrainedSkills = new() { "Athletics" },
+                SkillFeatLevel2 = "CFTitanWrestler",
+                GeneralFeatLevel3 = "CFDiehard",
+                SkillIncreaseLevel3 = "Athletics",
+            });
+            experience.AddXpAndLevelUp(hero, 2 * CFExperienceComponent.XpPerLevel);
+            var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            Assert.That(options.TitanWrestler);
+            Assert.That(options.Diehard);
+            const CFLevelSlot skill = CFLevelSlot.SkillFeat;
+            Assert.That(experience.RequestChange(hero, 2, skill, "CFPowerfulLeap"), Is.False,
+                "The character did not have expert Athletics at level 2.");
+            Assert.That(experience.RequestChange(hero, 2, skill, "CFRide"), Is.False);
+            Assert.That(experience.RequestChange(hero, 3, CFLevelSlot.GeneralFeat, "CFToughness"), Is.False,
+                "This request would require changing the character's hit points.");
+            Assert.That(experience.RequestChange(hero, 2, skill, "CFQuickJump"));
+            Assert.That(options.QuickJump, Is.False);
+            experience.ResolveRetraining(xp.Retraining!.Value.Number, true);
+
+            Assert.That(xp.SkillFeatLevel2, Is.EqualTo("CFQuickJump"));
+            Assert.That(xp.Build!.SkillFeatLevel2?.Id, Is.EqualTo("CFQuickJump"));
+            Assert.That(options.TitanWrestler, Is.False);
+            Assert.That(options.QuickJump);
+            Assert.That(features.HasFeat(hero, "CFTitanWrestler"), Is.False);
+            Assert.That(features.HasFeat(hero, "CFQuickJump"));
+            Assert.That(options.Diehard);
+
+            features.SetOption(hero, CFCombatOption.QuickJump, "class:OtherSource");
+            xp.RetrainReadyAt = System.TimeSpan.Zero;
+            Assert.That(experience.RequestChange(hero, 2, skill, "CFTitanWrestler"));
+            experience.ResolveRetraining(xp.Retraining!.Value.Number, true);
+            Assert.That(options.QuickJump, "The other source still gives Quick Jump.");
+            Assert.That(features.HasFeat(hero, "CFQuickJump"), Is.False);
+            Assert.That(options.TitanWrestler);
+            Assert.That(xp.GeneralFeatLevel3, Is.EqualTo("CFDiehard"));
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task RetrainingAnActionRespectsOtherSources(bool alsoFromClass)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid original = default;
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(new CFCharacterBuildData
+            {
+                Class = "Fighter",
+                ClassTrainedSkills = new() { "Diplomacy", "Thievery" },
+                SkillFeatLevel2 = "CFBonMot",
+            });
+            var experience = SEntMan.System<CFExperienceSystem>();
+            experience.AddXpAndLevelUp(hero, CFExperienceComponent.XpPerLevel);
+            var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
+            var actions = SEntMan.System<SharedActionsSystem>();
+            EntityUid[] WithId(string id) => actions.GetActions(hero)
+                .Where(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == id)
+                .Select(a => a.Owner).ToArray();
+            original = WithId("CFActBonMot").Single();
+            if (alsoFromClass)
+                SEntMan.System<CFCharacterFeatureSystem>().GrantAction(hero, "CFActBonMot", "class:test");
+            Assert.That(experience.RequestChange(hero, 2, CFLevelSlot.SkillFeat, "CFDirtyTrick"));
+            Assert.That(WithId("CFActDirtyTrick"), Is.Empty);
+            experience.ResolveRetraining(xp.Retraining!.Value.Number, true);
+            Assert.That(WithId("CFActDirtyTrick"), Has.Length.EqualTo(1));
+            Assert.That(WithId("CFActBonMot"), Has.Length.EqualTo(alsoFromClass ? 1 : 0));
+        });
+        await Pair.RunTicksSync(2);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.EntityExists(original), Is.EqualTo(alsoFromClass)));
+    }
+
+    [Test]
+    public async Task RetrainingChecksOldPrerequisitesAndLaterCaps()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var build = new CFCharacterBuildData
+            {
+                Class = "Fighter",
+                Level = 7,
+                ClassTrainedSkills = new() { "Stealth", "Nature" },
+                SkillIncreaseLevel3 = "Stealth",
+                SkillIncreaseLevel5 = "Nature",
+                SkillFeatLevel4 = "CFArmoredStealth",
+            };
+            var request = new CFRetraining(1, 3, CFLevelSlot.SkillIncrease, "Stealth", "Survival");
+            Assert.That(request.Preview(Protos, build, null), Is.Null, "Expert Stealth was required at level 4.");
+            Assert.That(build.SkillFeatLevel4, Is.Not.Null);
+            build.SkillFeatLevel4 = null;
+            Assert.That((request with { To = "Nature" }).Preview(Protos, build, null), Is.Null,
+                "This would waste the Nature increase at level 5.");
+            Assert.That(request.Preview(Protos, build, null), Is.Not.Null);
+            Assert.That(build.SkillIncreaseLevel3?.Id, Is.EqualTo("Stealth"));
+        });
+    }
+
+    [Test]
+    public async Task RetrainingDeclineWithdrawalAndStaleApprovalsLeaveTheCharacterAlone()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var experience = SEntMan.System<CFExperienceSystem>();
+            var hero = Hero(new CFCharacterBuildData
+            {
+                Class = "Fighter",
+                ClassTrainedSkills = new() { "Stealth" },
+                SkillIncreaseLevel3 = "Stealth",
+            });
+            experience.AddXpAndLevelUp(hero, 2 * CFExperienceComponent.XpPerLevel);
+            var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            int Ask()
+            {
+                xp.RetrainReadyAt = System.TimeSpan.Zero;
+                Assert.That(experience.RequestChange(hero, 3, CFLevelSlot.SkillIncrease, "Nature"));
+                return xp.Retraining!.Value.Number;
+            }
+
+            var withdrawn = Ask();
+            experience.CancelRequest(hero, withdrawn);
+            var declined = Ask();
+            experience.ResolveRetraining(withdrawn, true);
+            Assert.That(xp.Retraining?.Number, Is.EqualTo(declined));
+            experience.ResolveRetraining(declined, false);
+            Assert.That(xp.Retraining, Is.Null);
+            var stale = Ask();
+            xp.Build!.SkillFeatLevel4 = "CFArmoredStealth";
+            experience.AddXpAndLevelUp(hero, CFExperienceComponent.XpPerLevel);
+            experience.ResolveRetraining(stale, true);
+            Assert.That(xp.Retraining, Is.Null);
+            Assert.That(xp.Build.SkillFeatLevel4, Is.Not.Null);
+            Assert.That(xp.SkillIncreaseLevel3, Is.EqualTo("Stealth"));
+            Assert.That(combat.SkillIncreases, Is.EquivalentTo(new[] { "Stealth" }));
+        });
+    }
 
     [Test]
     public async Task LaterPicksAreValidatedAndStopAtTen()
