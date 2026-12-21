@@ -1,4 +1,7 @@
+using System;
 using System.Linq;
+using Content.Shared.CF.Terrain;
+using Robust.Shared.Timing;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.ActionBlocker;
@@ -106,6 +109,53 @@ public sealed class CFStanceTest : GameTest
     {
         var item = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
         SEntMan.System<InventorySystem>().TryEquip(hero, item, "outerClothing", silent: true, force: true);
+    }
+
+    [Test]
+    public async Task FloodStanceProtectsOneBreathUntilSpeech()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var water = SEntMan.System<CFWaterSystem>();
+            var strikes = SEntMan.System<CFStrikeSystem>();
+            var now = Server.ResolveDependency<IGameTiming>().CurTime;
+            Assert.That(Use(hero, Grant(hero, "CFActFloodStance")));
+            Assert.That(Stances.Current(hero)?.OnlyStanceStrikes, Is.True);
+            Assert.That(FistDie(hero), Is.EqualTo(8));
+            Assert.That(strikes.UnarmedStats(hero).Traits.Forceful, Is.False);
+            var walker = SEntMan.GetComponent<CFTerrainWalkerComponent>(hero);
+            water.Enter(hero, walker, CFWaterState.Submerged);
+            Assert.That(strikes.UnarmedStats(hero).Traits.Forceful);
+            Assert.That(water.AttackPenalty(hero, hero, "Bludgeoning", false, unarmed: true), Is.Zero);
+            water.SpendBreath(hero, exertion: true);
+            water.SpendBreath(hero);
+            Assert.That(walker.AirUntil, Is.EqualTo(now + TimeSpan.FromMinutes(10)));
+            water.SpendBreath(hero, speaking: true);
+            Assert.That(Stances.Current(hero), Is.Null);
+            Assert.That(walker.AirUntil, Is.EqualTo(now));
+            Assert.That(water.AttackPenalty(hero, hero, "Bludgeoning", false, unarmed: true), Is.EqualTo(-2));
+        });
+    }
+
+    [Test]
+    public async Task FloodStanceCannotRefillAnExistingBreath()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var walker = SEntMan.EnsureComponent<CFTerrainWalkerComponent>(hero);
+            var water = SEntMan.System<CFWaterSystem>();
+            water.Enter(hero, walker, CFWaterState.Submerged);
+            water.SpendBreath(hero);
+            var remaining = walker.AirUntil;
+            Assert.That(Use(hero, Grant(hero, "CFActFloodStance")));
+            Assert.That(SEntMan.GetComponent<CFActiveStanceComponent>(hero).FloodUntil, Is.EqualTo(remaining));
+            water.SpendBreath(hero);
+            Assert.That(walker.AirUntil, Is.EqualTo(remaining));
+        });
     }
 
     [Test]

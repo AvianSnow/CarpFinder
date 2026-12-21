@@ -1,6 +1,8 @@
 using Content.Shared.Actions.Events;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Traits;
@@ -18,6 +20,18 @@ public sealed partial class CFWaterSystem
     }
 
     public bool Submerged(EntityUid uid) => CompOrNull<CFTerrainWalkerComponent>(uid)?.Water == CFWaterState.Submerged;
+
+    public bool HasMarauder(EntityUid uid, CFTerrainWalkerComponent walker)
+    {
+        return walker.UnderwaterMarauder || walker.StudentOfWater && TryComp(uid, out CFCombatantComponent? combat)
+            && CFDefense.PermanentSkillRank(_prototypes, combat, "Athletics") >= CFProficiencyRank.Trained;
+    }
+
+    public bool StudentCover(EntityUid target, EntityUid attacker)
+    {
+        return CompOrNull<CFTerrainWalkerComponent>(target) is { StudentOfWater: true, Water: CFWaterState.Submerged }
+            && !InWater(attacker);
+    }
 
     public int Resistance(EntityUid target, string damageType)
     {
@@ -38,8 +52,9 @@ public sealed partial class CFWaterSystem
         if (!ranged)
         {
             var walker = CompOrNull<CFTerrainWalkerComponent>(attacker);
-            if (walker is { UnderwaterMarauder: true } or { AquaticWarrior: true }
-                || unarmed && CompOrNull<CFTraitComponent>(attacker)?.HasTrait("Amphibious") == true)
+            if (walker != null && (HasMarauder(attacker, walker) || walker.AquaticWarrior)
+                || unarmed && (CompOrNull<CFTraitComponent>(attacker)?.HasTrait("Amphibious") == true
+                    || CompOrNull<CFActiveStanceComponent>(attacker)?.InFloodStance == true))
                 return 0;
         }
 

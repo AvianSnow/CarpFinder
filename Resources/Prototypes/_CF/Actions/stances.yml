@@ -16,6 +16,23 @@
     pointBlank: true
     requiresRangedWeapon: true
 
+- type: entity
+  parent: CFActStanceBase
+  id: CFActFloodStance
+  name: Flood Stance
+  description: Hold one breath for up to 10 minutes. Strike only with flooded river attacks. Speaking ends the stance and spends your breath.
+  components:
+  - type: CFStance
+    onlyStanceStrikes: true
+    attack:
+      die: 8
+      damageType: Bludgeoning
+      traits:
+      - Nonlethal
+      - Trip
+      - Unarmed
+      - Water
+
 # Player Core 2, page 118 and 119. What the game cannot do yet is marked TBA in feats-class.ftl.
 - type: entity
   parent: CFActStanceBase

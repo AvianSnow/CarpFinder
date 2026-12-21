@@ -87,6 +87,9 @@ public sealed partial class CFTerrainWalkerComponent : Component
 
     [DataField, AutoNetworkedField] public int BorrowedSwimFeet;
     [DataField, AutoNetworkedField] public bool AquaticWarrior;
+    [DataField, AutoNetworkedField] public bool StudentOfWater;
+    [DataField] public bool WaterSprint;
+    public CFWaterRun? Run;
     [DataField] public bool DivingArmor;
     public bool WearingDivingArmor;
     public TimeSpan NavalTrainingUntil;

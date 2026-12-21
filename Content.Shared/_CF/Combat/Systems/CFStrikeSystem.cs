@@ -461,6 +461,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (_stances.Current(user)?.Attack is { } stance)
         {
             var traits = CFWeaponTraits.From(_prototypes, stance.Traits) with { Unarmed = true };
+            if (_water.Submerged(user) && CompOrNull<CFActiveStanceComponent>(user)?.InFloodStance == true)
+                traits = traits with { Forceful = true };
 
             // Powerful Fist makes every unarmed attack lethal here, stances included.
             if (opt is { PowerfulFist: true })

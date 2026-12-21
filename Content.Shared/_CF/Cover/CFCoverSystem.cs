@@ -3,6 +3,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
+using Content.Shared.CF.Terrain;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Physics;
@@ -72,6 +73,7 @@ public sealed partial class CFCoverSystem : EntitySystem
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFFactionSystem _factions = default!;
+    [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private CFShieldSystem _shields = default!;
 
     /// <summary>The cover <paramref name="target"/> has from <paramref name="attacker"/>.</summary>
@@ -90,6 +92,8 @@ public sealed partial class CFCoverSystem : EntitySystem
             return CFCover.Greater;
 
         var cover = Walls(from, to.Position, target, attacker);
+        if (cover < CFCover.Standard && attacker is { } source && _water.StudentCover(target, source))
+            cover = CFCover.Standard;
         if (TookCover(target))
         {
             if (cover == CFCover.Standard)

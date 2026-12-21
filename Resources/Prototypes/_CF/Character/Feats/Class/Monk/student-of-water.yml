@@ -10,4 +10,6 @@
   traits:
     - "Monk"
     - "Water"
-  pendingAction: true
+  grants:
+    - !type:CFGrantSwim
+      studentOfWater: true

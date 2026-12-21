@@ -1,4 +1,5 @@
 using Content.Shared.Buckle.Components;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Effects;
@@ -34,6 +35,7 @@ public enum CFWaterState : byte
     Swimming,
     Submerged,
     Walking,
+    Sprinting,
 }
 
 /// <summary>Calm lakes. RMC-14 inspired the cover check, Trieste-Port the separate submerged state.</summary>
@@ -41,6 +43,7 @@ public sealed partial class CFWaterSystem : EntitySystem
 {
     private static readonly ProtoId<TagPrototype> Catwalk = "Catwalk";
 
+    [Dependency] private CFStanceSystem _stances = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private TagSystem _tags = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -120,6 +123,12 @@ public sealed partial class CFWaterSystem : EntitySystem
 
     public void Refill(EntityUid uid, CFTerrainWalkerComponent walker)
     {
+        if (CompOrNull<CFActiveStanceComponent>(uid) is { InFloodStance: true } stance)
+        {
+            walker.AirUntil = stance.FloodUntil;
+            return;
+        }
+
         var constitution = CompOrNull<CFAbilityScoreComponent>(uid)?.GetModifier(CFAbility.Constitution) ?? 0;
         var rounds = Math.Max(1, 5 + constitution) * walker.BreathMultiplier;
         walker.AirUntil = _timing.CurTime + CFBonusSystem.Round * rounds;
@@ -127,6 +136,13 @@ public sealed partial class CFWaterSystem : EntitySystem
 
     public void SpendBreath(EntityUid uid, bool exertion = false, bool speaking = false)
     {
+        if (CompOrNull<CFActiveStanceComponent>(uid)?.InFloodStance == true)
+        {
+            if (speaking)
+                _stances.Leave(uid);
+            return;
+        }
+
         if (!TryComp(uid, out CFTerrainWalkerComponent? walker) || walker.Water != CFWaterState.Submerged
             || walker.AirUntil <= _timing.CurTime || !NeedsAir(uid, walker))
             return;
@@ -145,6 +161,8 @@ public sealed partial class CFWaterSystem : EntitySystem
 
     public static float MovementMultiplier(CFTerrainWalkerComponent walker, int landSpeed)
     {
+        if (walker.Water == CFWaterState.Sprinting)
+            return 1f;
         if (walker.Water == CFWaterState.Walking)
             return 0.5f;
 

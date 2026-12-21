@@ -244,6 +244,9 @@ cf-feat-tumbling-teamwork = Tumbling Teamwork
 cf-feat-tumbling-teamwork-desc = Your tumbling distracts a foe enough to create an advantage for one of your allies.
 cf-feat-underground-network = Underground Network
 cf-feat-underground-network-desc = You're connected to groups that know what's going on in the streets, and you can get information out of them quickly.
+cf-feat-water-sprint = Water Sprint
+cf-feat-water-sprint-desc = Run straight over solid ground for half your Speed. Keep moving straight to cross up to half your Speed over water before you start swimming.
+
 cf-feat-underwater-marauder = Underwater Marauder
 cf-feat-underwater-marauder-desc = Swimming no longer makes you off-guard. You ignore the penalty for bludgeoning and slashing melee attacks in water.
 cf-feat-unmistakable-lore = Unmistakable Lore

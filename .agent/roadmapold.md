@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Flood Stance, Student of Water and Water Sprint, 21 December 2026
+
+Flood Stance protects a single breath for up to ten minutes, ends on speech and changes unarmed attacks underwater. Student of Water adds cover from dry attackers and grants the benefits of Underwater Marauder and Water Sprint at the required Athletics ranks. A straight run of half a Stride allows the other half over water. The full Tools build, 90 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Athletic movement and flooded ground, 21 December 2026
 
 Raging Athlete and Flamboyant Athlete grant climbing, swimming and horizontal jump benefits during rage and panache. Convergent Tides ignores flooded terrain in Arcane Cascade. Marsh Runner allows a Step through flooded ground with a swim Speed but respects other terrain. The full Tools build, 88 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

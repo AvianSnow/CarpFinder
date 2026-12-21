@@ -13,6 +13,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Cover;
 using Content.Shared.CF.Terrain;
 using Content.Shared.Movement.Components;
 using Content.Shared.Stunnable;
@@ -182,6 +183,61 @@ public sealed class CFSwimmingTest : GameTest
             Assert.That(conditions.TargetingDc(hero, other), Is.EqualTo(3));
             conditions.ApplyConcealed(other, 11, true, 60f);
             Assert.That(conditions.TargetingDc(hero, other), Is.EqualTo(9));
+        });
+    }
+
+    [Test]
+    public void WaterSprintRequiresStraightRunUpAndEndsWithoutMomentum()
+    {
+        var grid = new EntityUid(1);
+        var run = new CFWaterRun();
+        bool Walk(float x, float y, bool water) => run.Advance(grid, new Vector2(x, y), water, 6f);
+
+        Assert.That(Walk(0, 0, false), Is.False);
+        Walk(1, 0, false);
+        Assert.That(Walk(2, 0, true), Is.False, "short run");
+        Walk(3, 0, false);
+        Walk(4, 0, false);
+        Walk(5, 0, false);
+        Assert.That(Walk(6, 0, true));
+        Assert.That(Walk(7, 0, true));
+        Assert.That(Walk(8, 0, true));
+        Assert.That(Walk(9, 0, true), Is.False, "spent the remaining half");
+        Walk(10, 0, false);
+        Walk(11, 0, false);
+        Walk(12, 0, false);
+        Assert.That(Walk(13, 0, true));
+        Assert.That(Walk(13, 1, true), Is.False, "turned");
+        Walk(13, 2, false);
+        Walk(13, 3, false);
+        Walk(13, 4, false);
+        Assert.That(Walk(13, 5, true));
+        Assert.That(Walk(13, 5, true), Is.False, "stopped");
+    }
+
+    [Test]
+    public async Task StudentGetsCoverFromDryAttackersAndLearnsMarauderWithAthletics()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 3, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            Water(0, 0);
+            var hero = Swimmer();
+            var target = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(1, 0));
+            var water = SEntMan.System<CFWaterSystem>();
+            var cover = SEntMan.System<CFCoverSystem>();
+            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFStudentofWater");
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFStudentofWater");
+            var walker = Check(hero);
+            Assert.That(cover.Cover(hero, target), Is.EqualTo(CFCover.None));
+            Assert.That(water.AttackPenalty(hero, target, "Slashing", false), Is.EqualTo(-2));
+            SEntMan.GetComponent<CFCombatantComponent>(hero).TrainedSkills.Add("Athletics");
+            Assert.That(water.AttackPenalty(hero, target, "Slashing", false), Is.Zero);
+            Assert.That(SEntMan.System<CFConditionSystem>().IsOffGuardTo(hero, target), Is.False);
+            water.Enter(hero, walker, CFWaterState.Submerged);
+            Assert.That(cover.Cover(hero, target), Is.EqualTo(CFCover.Standard));
+            water.Enter(target, SEntMan.EnsureComponent<CFTerrainWalkerComponent>(target), CFWaterState.Swimming);
+            Assert.That(cover.Cover(hero, target), Is.EqualTo(CFCover.None));
         });
     }
 

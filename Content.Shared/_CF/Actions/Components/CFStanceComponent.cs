@@ -116,4 +116,8 @@ public sealed partial class CFActiveStanceComponent : Component
     /// <summary>A stance action cannot be used again before this time.</summary>
     [DataField, AutoNetworkedField]
     public TimeSpan NextStance;
+
+    // Server deadline for the single breath taken on entering Flood Stance.
+    public TimeSpan FloodUntil;
+    public bool InFloodStance => Stance?.Id == "CFActFloodStance";
 }

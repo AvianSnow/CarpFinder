@@ -44,6 +44,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     [Dependency] private CFReactionSystem _reactions = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -470,7 +471,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     {
         if (TryComp(target, out CFTerrainWalkerComponent? swimmer)
             && swimmer.Water is CFWaterState.Swimming or CFWaterState.Submerged
-            && swimmer.ActiveSwimFeet == 0 && !swimmer.UnderwaterMarauder)
+            && swimmer.ActiveSwimFeet == 0 && !_water.HasMarauder(target, swimmer))
             return true;
 
         if (!TryComp(target, out CFConditionComponent? cond))

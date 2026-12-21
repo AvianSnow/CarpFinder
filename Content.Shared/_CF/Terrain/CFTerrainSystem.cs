@@ -119,6 +119,8 @@ public sealed partial class CFTerrainSystem : EntitySystem
         var combat = CompOrNull<CFCombatantComponent>(uid);
         Entity<CFWaterTileComponent> tile = default;
         var water = !airborne && combat != null ? _water.State(uid, xform, walker, out tile) : CFWaterState.Dry;
+        if (walker != null && combat != null)
+            water = _water.Sprint(uid, walker, combat, xform, water, airborne);
         var level = airborne || water != CFWaterState.Dry ? 0 : Level(uid, walker, xform);
         if (level == 0 && walker == null && water == CFWaterState.Dry)
             return;

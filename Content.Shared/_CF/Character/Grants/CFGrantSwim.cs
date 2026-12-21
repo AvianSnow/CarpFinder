@@ -29,6 +29,8 @@ public sealed partial class CFGrantSwim : CFGrant
 
     [DataField] public bool DivingArmor;
     [DataField] public bool AquaticWarrior;
+    [DataField] public bool StudentOfWater;
+    [DataField] public bool WaterSprint;
 
     [DataField]
     public bool WaterBreathing;
@@ -57,6 +59,8 @@ public sealed partial class CFGrantSwim : CFGrant
         walker.MarinersFire |= MarinersFire;
         walker.DivingArmor |= DivingArmor;
         walker.AquaticWarrior |= AquaticWarrior;
+        walker.StudentOfWater |= StudentOfWater;
+        walker.WaterSprint |= WaterSprint;
         walker.WaterBreathing |= WaterBreathing;
         walker.WalkOnWater |= WalkOnWater;
         walker.BreathMultiplier = Math.Max(walker.BreathMultiplier, BreathMultiplier);

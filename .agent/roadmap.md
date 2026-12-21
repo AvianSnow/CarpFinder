@@ -21,7 +21,7 @@ Order: Part 1 is the Pathfinder rules still missing, most-used first. Part 2 is 
 The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
-- [ ] **More water rules.** Finish Flood Stance, Student of Water and Swan Dive. Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
+- [ ] **More water rules.** Finish Swan Dive. Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
 - [ ] **Flying and gliding.** Decided: flying is over open sky, chasms and holes. Needed, in order:
     - A `Flying` trait and a fly Speed on `CFCombatant`: never slips over the void, a chasm or a hole. Monsters set it in YAML; characters get it from a grant (bring back `CFGrantMovement`).
     - A flyer hangs a while over an opening before it must roll (`CFLedgeGraceSystem`).

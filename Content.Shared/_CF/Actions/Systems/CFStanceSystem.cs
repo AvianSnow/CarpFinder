@@ -3,6 +3,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.Actions.Events;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Terrain;
 using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
@@ -161,6 +162,14 @@ public sealed partial class CFStanceSystem : EntitySystem
 
         End(user, active);
         active.Stance = proto.ID;
+        if (active.InFloodStance)
+        {
+            var walker = EnsureComp<CFTerrainWalkerComponent>(user);
+            active.FloodUntil = _timing.CurTime + TimeSpan.FromMinutes(10);
+            // There is no fresh breath to take if already holding one underwater.
+            if (walker.Water == CFWaterState.Submerged && walker.AirUntil != default && walker.AirUntil < active.FloodUntil)
+                active.FloodUntil = walker.AirUntil;
+        }
         active.NextStance = _timing.CurTime + CFBonusSystem.Round;
         Dirty(user, active);
 
@@ -178,11 +187,29 @@ public sealed partial class CFStanceSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("cf-stance-enter", ("name", MetaData(ent).EntityName)), user, user);
     }
 
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        if (!_net.IsServer)
+            return;
+
+        var query = EntityQueryEnumerator<CFActiveStanceComponent>();
+        while (query.MoveNext(out var uid, out var active))
+        {
+            if (active.InFloodStance && _timing.CurTime >= active.FloodUntil)
+                Leave(uid);
+        }
+    }
+
     private void End(EntityUid user, CFActiveStanceComponent active)
     {
         if (active.Stance is not { } id)
             return;
 
+        if (active.InFloodStance && TryComp(user, out CFTerrainWalkerComponent? walker)
+            && walker.Water == CFWaterState.Submerged && walker.AirUntil > _timing.CurTime)
+            walker.AirUntil = _timing.CurTime;
+        active.FloodUntil = default;
         active.Stance = null;
         Dirty(user, active);
         _bonuses.RemoveBonusesFrom(user, BonusSource);
