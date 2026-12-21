@@ -123,7 +123,7 @@ cf-heritage-warrenbred-hobgoblin = Warrenbred Hobgoblin
 cf-heritage-warrenbred-hobgoblin-desc = Your flat check to target a concealed creature within 30 feet is DC 3, and a hidden one DC 9. A successful Squeeze becoming a critical success: TBA
 
 cf-heritage-ant-kholo = Ant Kholo
-cf-heritage-ant-kholo-desc = You are Small instead of Medium, and trained in Deception. The bonus to claiming innocence: TBA
+cf-heritage-ant-kholo-desc = You are Small instead of Medium, and trained in Deception. When accused of posing as a courier, gain a +1 circumstance bonus to Deception to claim innocence.
 cf-heritage-cave-kholo = Cave Kholo
 cf-heritage-cave-kholo-desc = You can see in darkness.
 cf-heritage-dog-kholo = Dog Kholo

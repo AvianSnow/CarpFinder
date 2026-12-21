@@ -37,7 +37,12 @@ public sealed partial class CFImpressDoAfterEvent : SimpleDoAfterEvent;
 public sealed partial class CFEmpathyDoAfterEvent : SimpleDoAfterEvent;
 
 [Serializable, NetSerializable]
-public sealed partial class CFLieDoAfterEvent : SimpleDoAfterEvent;
+public sealed partial class CFLieDoAfterEvent : DoAfterEvent
+{
+    [DataField] public bool ClaimInnocence;
+
+    public override DoAfterEvent Clone() => new CFLieDoAfterEvent { ClaimInnocence = ClaimInnocence };
+}
 
 [Serializable, NetSerializable]
 public sealed partial class CFGatherDoAfterEvent : SimpleDoAfterEvent;

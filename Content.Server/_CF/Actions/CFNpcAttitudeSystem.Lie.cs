@@ -5,11 +5,25 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.DoAfter;
 using Content.Shared.Verbs;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.CF.Actions;
 
 public sealed partial class CFNpcAttitudeSystem
 {
+    /// <summary>Lie to Me requires back-and-forth conversation. A speech or a disguise uses normal Perception.</summary>
+    public int LieDc(EntityUid listener)
+    {
+        var dc = _conditions.PerceptionDc(listener);
+        if (CompOrNull<CFCombatOptionsComponent>(listener)?.LieToMe != true
+            || !TryComp(listener, out CFCombatantComponent? combat) || !TryComp(listener, out CFAbilityScoreComponent? abilities))
+            return dc;
+
+        var deception = CFDefense.SkillModifier(_prototypes, combat, abilities, "Deception", CFAbility.Charisma,
+            _conditions.SkillBonus(listener, "Deception"), _conditions.Frightened(listener));
+        return Math.Max(dc, 10 + deception);
+    }
+
     private bool CanLie(EntityUid user, EntityUid target, out EntityUid contact)
     {
         return CanTalk(user, target, out contact)
@@ -17,10 +31,35 @@ public sealed partial class CFNpcAttitudeSystem
             && Conversation(contact, user) is not { Requested: true } and not { Lied: true };
     }
 
+    private static readonly ProtoId<CFHeritagePrototype> AntKholo = "AntKholo";
+
+    public int InnocenceBonus(EntityUid user)
+    {
+        if (CompOrNull<CFExperienceComponent>(user)?.Build?.Heritage != AntKholo)
+            return 0;
+
+        return _bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception", circumstanceFloor: 1)
+            - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception");
+    }
+
+    private bool Accused(EntityUid contact, EntityUid user)
+    {
+        return Conversation(contact, user) is { Impersonated: true, RecognizedCourier: false, Lied: false };
+    }
+
     private void AddLie(EntityUid user, EntityUid target, GetVerbsEvent<InteractionVerb> args)
     {
-        if (!CanLie(user, target, out _))
+        if (!CanLie(user, target, out var contact))
             return;
+
+        if (Accused(contact, user))
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cf-innocence-claim"),
+                Act = () => StartLie(user, target, claimInnocence: true),
+            });
+        }
 
         args.Verbs.Add(new InteractionVerb
         {
@@ -29,14 +68,14 @@ public sealed partial class CFNpcAttitudeSystem
         });
     }
 
-    public bool StartLie(EntityUid user, EntityUid target)
+    public bool StartLie(EntityUid user, EntityUid target, bool claimInnocence = false)
     {
-        if (!CanLie(user, target, out _))
+        if (!CanLie(user, target, out var contact) || claimInnocence && !Accused(contact, user))
             return false;
 
         EnsureComp<CFSkillActionsComponent>(user);
         return BeginTalk(new DoAfterArgs(EntityManager, user, (float) CFBonusSystem.Round.TotalSeconds,
-            new CFLieDoAfterEvent(), eventTarget: user, target: target)
+            new CFLieDoAfterEvent { ClaimInnocence = claimInnocence }, eventTarget: user, target: target)
         {
             BreakOnMove = true,
             BreakOnDamage = true,
@@ -51,11 +90,25 @@ public sealed partial class CFNpcAttitudeSystem
             return;
 
         args.Handled = true;
+        if (args.ClaimInnocence && !Accused(contact, ent))
+            return;
+
         var check = _conditions.RollSkillAgainst(ent, "Deception", CFAbility.Charisma,
-            _conditions.PerceptionDc(target), out _);
+            LieDc(target), out _, itemBonus: args.ClaimInnocence ? InnocenceBonus(ent) : 0);
 
         var conversation = Conversation(contact, ent) ?? new CFConversation { Attitude = CFNpcAttitude.Indifferent };
         conversation.Lied = true;
+        if (args.ClaimInnocence)
+        {
+            // Clearing up the disguise gives another introduction, never a free Request.
+            conversation.Believed = false;
+            conversation.Attitude = check.IsSuccess() ? CFNpcAttitude.Indifferent : CFNpcAttitude.Unfriendly;
+            conversation.CanRetry = check.IsSuccess();
+            conversation.Until = _timing.CurTime + ConversationTime;
+            _popup.PopupEntity(Loc.GetString(check.IsSuccess() ? "cf-innocence-accepted" : "cf-innocence-denied"), target, ent);
+            return;
+        }
+
         conversation.Believed = check.IsSuccess();
         conversation.CanRetry = false;
         conversation.Until = _timing.CurTime + ConversationTime;

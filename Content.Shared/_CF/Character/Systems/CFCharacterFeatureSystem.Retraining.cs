@@ -12,6 +12,7 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.BattleMedicine] = (c, value) => c.BattleMedicine = value,
         [CFCombatOption.ContinualRecovery] = (c, value) => c.ContinualRecovery = value,
         [CFCombatOption.GladHand] = (c, value) => c.GladHand = value,
+        [CFCombatOption.LieToMe] = (c, value) => c.LieToMe = value,
         [CFCombatOption.GroupImpression] = (c, value) => c.GroupImpression = value,
         [CFCombatOption.GroupCoercion] = (c, value) => c.GroupCoercion = value,
         [CFCombatOption.QuickCoercion] = (c, value) => c.QuickCoercion = value,

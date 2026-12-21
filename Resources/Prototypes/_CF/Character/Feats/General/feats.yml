@@ -828,7 +828,9 @@
   - "Trained in Deception"
   requiresSkill: Deception
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: LieToMe
 
 - type: cfFeat
   id: CFMagicalCrafting

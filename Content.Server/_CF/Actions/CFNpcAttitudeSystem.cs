@@ -329,8 +329,12 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
                 component.Speakers.Remove(speaker);
         }
 
+        var prior = component.Speakers.GetValueOrDefault(user);
         component.Speakers[user] = new CFConversation
         {
+            // A fresh impression does not restore a spent Lie or another courier attempt.
+            Lied = prior?.Lied == true,
+            Impersonated = prior?.Impersonated == true,
             Attitude = result,
             CanRetry = immediate && !degree.IsSuccess(),
             Until = _timing.CurTime + ConversationTime,

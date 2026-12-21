@@ -282,6 +282,33 @@ public sealed class CFShopkeeperTest : GameTest
     }
 
     [Test]
+    public async Task LieToMeCanCatchAFalseLeadAndNeverLowersPerception()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var listener = Speaker();
+            var teller = Keeper();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            var stats = SEntMan.GetComponent<CFCombatantComponent>(listener);
+            stats.PrintedPerception = 1;
+            Assert.That(system.LieDc(listener), Is.EqualTo(11));
+            Assert.That(system.SpotsFalseLead(listener, teller), Is.False);
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(listener,
+                Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFLieToMe")));
+            Assert.That(system.LieDc(listener), Is.GreaterThan(100));
+            Assert.That(system.SpotsFalseLead(listener, teller));
+            stats.PrintedPerception = 150;
+            Assert.That(system.LieDc(listener), Is.EqualTo(160));
+            Assert.That(system.SpotsFalseLead(listener, teller), Is.False);
+
+            stats.PrintedPerception = 1;
+            SEntMan.GetComponent<CFLanguagesComponent>(listener).Known.Clear();
+            Assert.That(system.SpotsFalseLead(listener, teller), Is.False);
+        });
+    }
+
+    [Test]
     public async Task GatherInformationRequiresFriendshipAndKeepsTheRequestAvailable()
     {
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
@@ -554,6 +581,42 @@ public sealed class CFShopkeeperTest : GameTest
             Assert.That(system.Impersonate(user, target), Is.False);
             Assert.That(system.RequestDiscount(user, target), Is.False);
             Assert.That(system.StartGather(user, target));
+        });
+    }
+
+    [Test]
+    public async Task AFailedDisguiseAllowsOneClaimOfInnocence()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default, target = default;
+        await Server.WaitAssertion(() =>
+        {
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            user = Speaker();
+            target = Keeper();
+            SEntMan.System<CFGOAPDriverSystem>().Pause(target);
+            Assert.That(system.StartLie(user, target, claimInnocence: true), Is.False);
+            Assert.That(system.InnocenceBonus(user), Is.Zero);
+            SEntMan.EnsureComponent<CFExperienceComponent>(user).Build = new CFCharacterBuildData { Heritage = "AntKholo" };
+            Assert.That(system.InnocenceBonus(user), Is.EqualTo(1));
+            SEntMan.EnsureComponent<CFCourierDisguiseComponent>(user);
+            var abilities = SEntMan.GetComponent<CFAbilityScoreComponent>(user);
+            abilities.AbilityModifiers[CFAbility.Charisma] = -100;
+            Assert.That(system.Impersonate(user, target));
+            Assert.That(SEntMan.GetComponent<CFConversationComponent>(target).Speakers[user].RecognizedCourier, Is.False);
+            abilities.AbilityModifiers[CFAbility.Charisma] = 100;
+            Assert.That(system.StartLie(user, target, claimInnocence: true));
+        });
+        await RunSeconds(7);
+        await Server.WaitAssertion(() =>
+        {
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.Attitude(user, target), Is.EqualTo(CFNpcAttitude.Indifferent));
+            Assert.That(system.RequestDiscount(user, target), Is.False);
+            Assert.That(system.StartLie(user, target, claimInnocence: true), Is.False);
+            Assert.That(system.Impress(user, target));
+            Assert.That(system.StartLie(user, target), Is.False);
+            Assert.That(system.RequestDiscount(user, target));
         });
     }
 

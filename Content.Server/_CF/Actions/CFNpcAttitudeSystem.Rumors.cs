@@ -130,8 +130,21 @@ public sealed partial class CFNpcAttitudeSystem
 
         conversation.Gathered = true;
         var roll = _conditions.RollSkillAgainst(ent, "Diplomacy", CFAbility.Charisma, 15, out _);
-        var hint = AdventureHint(destination, GatherResult(ent, roll));
+        var result = GatherResult(ent, roll);
+        var hint = result == CFDegree.CriticalFailure && SpotsFalseLead(ent, target)
+            ? Loc.GetString("cf-gather-inconsistent")
+            : AdventureHint(destination, result);
         _popup.PopupEntity(hint, target, ent, PopupType.Large);
+    }
+
+    /// <summary>A dubious story can be questioned, but exposing it does not supply the true answer.</summary>
+    public bool SpotsFalseLead(EntityUid user, EntityUid storyteller)
+    {
+        var dc = LieDc(user);
+        if (dc <= _conditions.PerceptionDc(user) || !CanTalk(user, storyteller, out _))
+            return false;
+
+        return !_conditions.RollSkillAgainst(storyteller, "Deception", CFAbility.Charisma, dc, out _).IsSuccess();
     }
 
     public CFDegree GatherResult(EntityUid user, CFDegree result)
