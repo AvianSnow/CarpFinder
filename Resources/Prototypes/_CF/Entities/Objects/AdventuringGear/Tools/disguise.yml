@@ -1,0 +1,19 @@
+# Player Core, disguise kit. https://2e.aonprd.com/Equipment.aspx?ID=2720
+- type: entity
+  parent: BaseItem
+  id: CFDisguiseKit
+  name: disguise kit
+  description: Hold the kit with a free hand and use it to put on a courier disguise. Right-click a shopkeeper or a tribe member to Impersonate a courier and ask about nearby dangers. Use the kit again to take the disguise off.
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: _CP14/Clothing/Masks/mime_mask.rsi
+    state: icon
+  - type: CFDisguiseKit
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItemPrice
+    copper: 200

@@ -135,7 +135,7 @@ cf-heritage-sweetbreath-kholo-desc = You are trained in Diplomacy. Gain +1 circu
 cf-heritage-winter-kholo = Winter Kholo
 cf-heritage-winter-kholo-desc = Cold resistance equal to half your level (at least 1), and environmental cold is one step less severe.
 cf-heritage-witch-kholo = Witch Kholo
-cf-heritage-witch-kholo-desc = You can cast figment at will. Whistling to Create a Diversion grants a +1 circumstance bonus. Impersonation by voice is still TBA.
+cf-heritage-witch-kholo-desc = You can cast figment at will. Whistling to Create a Diversion and using only your voice to Impersonate someone grant a +1 circumstance bonus.
 
 cf-heritage-cavernstalker-kobold = Cavernstalker Kobold
 cf-heritage-cavernstalker-kobold-desc = A success on a check to Climb is a critical success. A successful Squeeze becoming a critical success: TBA
@@ -230,7 +230,7 @@ cf-heritage-tactile-azarketi-desc = In the water you can feel nearby movement as
 cf-heritage-artisan-android = Artisan Android
 cf-heritage-artisan-android-desc = You are trained in Crafting and gain the Specialty Crafting feat (TBA).
 cf-heritage-impersonator-android = Impersonator Android
-cf-heritage-impersonator-android-desc = You are trained in Deception. Impersonating humans without a kit, and the bonus to pass as human: TBA
+cf-heritage-impersonator-android-desc = You are trained in Deception. You can pose as a human courier without a kit. The bonus for passing as a human version of yourself is still TBA.
 cf-heritage-laborer-android = Laborer Android
 cf-heritage-laborer-android-desc = You are trained in Athletics and gain the Hefty Hauler feat: your Bulk limits are 2 higher.
 cf-heritage-polyglot-android = Polyglot Android
@@ -291,7 +291,7 @@ cf-heritage-scavenger-strix-desc = You are trained in Survival and gain the Fora
 cf-heritage-shoreline-strix = Shoreline Strix
 cf-heritage-shoreline-strix-desc = You are trained in Athletics and gain Underwater Marauder.
 cf-heritage-songbird-strix = Songbird Strix
-cf-heritage-songbird-strix-desc = A bonus to Deception when imitating a voice and to Performance when singing: TBA
+cf-heritage-songbird-strix-desc = Gain a +1 circumstance bonus to Deception when imitating a voice and Performance when singing. Each bonus rises to +2 when you master that skill.
 
 cf-heritage-changeling = Changeling
 cf-heritage-changeling-desc = Hag blood. You gain low-light vision, or darkvision if your ancestry already has low-light vision. Choosing changeling feats: TBA

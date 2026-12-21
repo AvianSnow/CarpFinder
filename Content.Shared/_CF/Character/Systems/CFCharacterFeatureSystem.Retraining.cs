@@ -20,6 +20,8 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.Hobnobber] = (c, value) => c.Hobnobber = value,
         [CFCombatOption.ImpressivePerformance] = (c, value) => c.ImpressivePerformance = value,
         [CFCombatOption.LengthyDiversion] = (c, value) => c.LengthyDiversion = value,
+        [CFCombatOption.QuickDisguise] = (c, value) => c.QuickDisguise = value,
+        [CFCombatOption.Songbird] = (c, value) => c.Songbird = value,
         [CFCombatOption.Diehard] = (c, value) => c.Diehard = value,
         [CFCombatOption.Forager] = (c, value) => c.Forager = value,
         [CFCombatOption.HeftyHauler] = (c, value) => c.HeftyHauler = value,

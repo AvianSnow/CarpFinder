@@ -520,6 +520,84 @@ public sealed class CFShopkeeperTest : GameTest
     }
 
     [Test]
+    public async Task CourierDisguiseNeedsAFreeHandAndCanOnlyGetInformation()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default;
+        await Server.WaitAssertion(() =>
+        {
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            user = SEntMan.SpawnAttachedTo("CFShopkeeperTestHuman", _map.Local(1, 0));
+            SEntMan.EnsureComponent<CFLanguagesComponent>(user).Known.Add("Common");
+            SEntMan.GetComponent<CFAbilityScoreComponent>(user).AbilityModifiers[CFAbility.Charisma] = 100;
+            var kit = SEntMan.SpawnAttachedTo("CFDisguiseKit", _map.Local(1, 0));
+            Assert.That(system.PrepareDisguise(user, kit), Is.False);
+            Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(user, kit));
+            Assert.That(system.DisguiseTime(user), Is.EqualTo((150f, 0)));
+            var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFQuickDisguise"));
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(user);
+            combat.ProficiencyRanks["Deception"] = CFProficiencyRank.Master;
+            Assert.That(system.DisguiseTime(user), Is.EqualTo((0f, 3)));
+            combat.ProficiencyRanks["Deception"] = CFProficiencyRank.Expert;
+            Assert.That(system.DisguiseTime(user), Is.EqualTo((15f, 0)));
+            Assert.That(system.PrepareDisguise(user, kit));
+            Assert.That(SEntMan.HasComponent<CFCourierDisguiseComponent>(user), Is.False);
+        });
+        await RunSeconds(16);
+        await Server.WaitAssertion(() =>
+        {
+            var target = Keeper();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(SEntMan.HasComponent<CFCourierDisguiseComponent>(user));
+            Assert.That(system.Impersonate(user, target));
+            Assert.That(system.Impersonate(user, target), Is.False);
+            Assert.That(system.RequestDiscount(user, target), Is.False);
+            Assert.That(system.StartGather(user, target));
+        });
+    }
+
+    [Test]
+    public async Task ImpersonatorAndroidCanPoseAsAHumanCourierWithoutAKit()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Speaker();
+            var target = Keeper();
+            SEntMan.EnsureComponent<CFExperienceComponent>(user).Build = new CFCharacterBuildData { Heritage = "ImpersonatorAndroid" };
+            Assert.That(SEntMan.System<CFNpcAttitudeSystem>().Impersonate(user, target));
+            Assert.That(SEntMan.GetComponent<CFConversationComponent>(target).Speakers[user].RecognizedCourier);
+        });
+    }
+
+    [Test]
+    public async Task VoiceImpersonationWorksWhenTheListenerCannotSeeTheSpeaker()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Speaker();
+            var target = Keeper();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            var xp = SEntMan.EnsureComponent<CFExperienceComponent>(user);
+            var bird = Speaker();
+            var songbird = Server.ProtoMan.Index(new ProtoId<CFHeritagePrototype>("SongbirdStrix"));
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(bird, songbird.Grants, "heritage:SongbirdStrix");
+            Assert.That(system.VoiceBonus(bird, "Deception"), Is.EqualTo(1));
+            SEntMan.GetComponent<CFCombatantComponent>(bird).ProficiencyRanks["Performance"] = CFProficiencyRank.Master;
+            Assert.That(system.ImpressionBonus(bird, target, "Performance"), Is.EqualTo(2));
+            xp.Build = new CFCharacterBuildData { Heritage = "WitchKholo" };
+            Assert.That(system.VoiceBonus(user, "Performance"), Is.Zero);
+            Assert.That(system.VoiceBonus(user, "Deception"), Is.EqualTo(1));
+            var conditions = SEntMan.System<CFConditionSystem>();
+            conditions.ApplyCondition(target, CFConditionKind.Blinded, 1, 60f, user, 15);
+            Assert.That(system.Impersonate(user, target));
+            Assert.That(SEntMan.GetComponent<CFConversationComponent>(target).Speakers[user].RecognizedCourier);
+        });
+    }
+
+    [Test]
     public async Task ImpressionTakesTimeAndBelongsToOneSpeaker()
     {
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);

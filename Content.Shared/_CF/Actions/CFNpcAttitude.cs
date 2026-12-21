@@ -40,6 +40,9 @@ public sealed partial class CFLieDoAfterEvent : SimpleDoAfterEvent;
 public sealed partial class CFGatherDoAfterEvent : SimpleDoAfterEvent;
 
 [Serializable, NetSerializable]
+public sealed partial class CFDisguiseDoAfterEvent : SimpleDoAfterEvent;
+
+[Serializable, NetSerializable]
 public sealed partial class CFConversationDoAfterEvent : DoAfterEvent
 {
     [DataField] public bool Coerce;

@@ -1010,7 +1010,9 @@
   - "Expert in Deception"
   requiresSkill: Deception
   requiresRank: Expert
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: QuickDisguise
 
 - type: cfFeat
   id: CFQuickIdentification

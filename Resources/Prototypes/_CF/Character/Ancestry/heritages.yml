@@ -1400,6 +1400,9 @@
   name: cf-heritage-songbird-strix
   description: cf-heritage-songbird-strix-desc
   ancestries: [Strix]
+  grants:
+    - !type:CFGrantOption
+      option: Songbird
 
 - type: cfHeritage
   id: Changeling

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Disguise kits and courier impersonation, 21 December 2026
+
+Use a kit with one free hand to pose as a courier to NPCs. Quick Disguise shortens the preparation. If the listener cannot see the character, a voice alone can convince them. Witch Kholo and Songbird Strix receive their vocal bonuses and Songbirds also gain a bonus to singing. A courier can ask about dangers but earns no automatic discount or truce. The kit uses mutemaid’s existing mime mask sprite. The full build and all 122 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Earn Income at quest boards, 21 December 2026
 
 Trained characters choose Crafting, Lore or Performance at a quest board. One completed job per round pays by result, task level and proficiency, with the critical reward capped at level 10. Canceled work and invalid skill checks consume no job. The full build and all 82 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

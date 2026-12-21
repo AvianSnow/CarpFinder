@@ -22,7 +22,7 @@ public sealed partial class CFNpcAttitudeSystem
     public int ImpressionBonus(EntityUid user, EntityUid target, string skill)
     {
         if (CompOrNull<CFExperienceComponent>(user)?.Build?.Heritage != Sweetbreath)
-            return 0;
+            return skill == "Performance" ? VoiceBonus(user, skill) : 0;
 
         var internals = EntityManager.System<SharedInternalsSystem>();
         if (internals.AreInternalsWorking(user) || internals.AreInternalsWorking(target))

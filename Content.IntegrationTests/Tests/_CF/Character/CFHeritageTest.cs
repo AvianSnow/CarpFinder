@@ -285,6 +285,18 @@ public sealed class CFHeritageTest : GameTest
     }
 
     [Test]
+    public async Task SongbirdVoiceComesFromTheChosenHeritage()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var bird = Built("Strix", "SongbirdStrix");
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(bird).Songbird);
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(Hero()).Songbird, Is.False);
+        });
+    }
+
+    [Test]
     public async Task SafeFallsAndTheFreeHandTheyMayNeed()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
