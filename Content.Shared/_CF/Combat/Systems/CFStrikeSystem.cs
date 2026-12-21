@@ -1037,7 +1037,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         var criticalHit = degree == CFDegree.CriticalSuccess;
         var hit = degree is CFDegree.Success or CFDegree.CriticalSuccess;
 
-        if (hit)
+        var sparking = style != null && weapon.Item == null && _timing.CurTime < style.SparkFistUntil;
+        var immune = weapon.Traits.Nonlethal && !sparking && _conditions.ImmuneToNonlethal(target);
+        if (hit && !immune)
         {
             if (alreadyDown)
             {
@@ -1119,7 +1121,6 @@ public sealed partial class CFStrikeSystem : EntitySystem
                     {
                         _popup.PopupEntity(Loc.GetString("cf-combat-strike-defeated"), target, user);
                         // Spark Fist makes the fist lethal while it lasts.
-                        var sparking = style != null && weapon.Item == null && _timing.CurTime < style.SparkFistUntil;
                         if (weapon.Traits.Nonlethal && !sparking)
                             _dying.KnockOutNonlethal(target, defender);
 
@@ -1136,7 +1137,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 }
             }
         }
-        else if (finisher && style is { PanacheStyle: true })
+        else if (!immune && finisher && style is { PanacheStyle: true })
         {
             damage = 2;
             if (!isObject && !alreadyDown)
@@ -1151,7 +1152,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             }
         }
 
-        if (hit && !alreadyDown && !isObject)
+        if (hit && !immune && !alreadyDown && !isObject)
         {
             _ikons.NoteHit(user, target, rolled, weaponUid, criticalHit, damage);
             _runes.NoteHit(user, target, rolled, weaponUid);
@@ -1159,7 +1160,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             support.NoteHit(user, target, damage);
         }
 
-        if (hit && !alreadyDown)
+        if (hit && !immune && !alreadyDown)
             ApplyPropertyRunes(user, target, weaponUid, degree);
 
         if (criticalHit && !isObject)

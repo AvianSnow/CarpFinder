@@ -33,4 +33,8 @@ public sealed partial class CFConditionImmunityComponent : Component
     /// <summary>Precision damage, such as a sneak attack's, is not dealt.</summary>
     [DataField]
     public bool Precision;
+
+    /// <summary>Damage from nonlethal attacks and effects cannot harm this creature.</summary>
+    [DataField]
+    public bool Nonlethal;
 }

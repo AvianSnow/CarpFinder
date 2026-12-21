@@ -861,6 +861,18 @@ public sealed partial class CFConditionSystem : EntitySystem
         return CompOrNull<CFConditionImmunityComponent>(target)?.CriticalHits == true;
     }
 
+    public bool ImmuneToNonlethal(EntityUid target)
+    {
+        return CompOrNull<CFConditionImmunityComponent>(target)?.Nonlethal == true;
+    }
+
+    /// <summary>Covers direct healing too, such as a potion or stock healing converted to CF hit points.</summary>
+    public bool ImmuneToHealing(EntityUid target)
+    {
+        return CompOrNull<CFConditionImmunityComponent>(target)?.Traits.Contains("Healing") == true
+            || CompOrNull<CFTraitComponent>(target)?.HasTrait("Construct") == true;
+    }
+
     /// <summary>Precision damage is not dealt to this creature.</summary>
     public bool ImmuneToPrecision(EntityUid target)
     {

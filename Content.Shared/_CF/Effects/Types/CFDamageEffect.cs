@@ -97,6 +97,9 @@ public sealed partial class CFDamageEffect : CFEffect
                 return;
         }
 
+        if (args.Traits.Contains("Nonlethal") && entities.System<CFConditionSystem>().ImmuneToNonlethal(target))
+            return;
+
         var multiplier = ScaleByDegree ? system.DamageMultiplier(args) : 1f;
         if (multiplier <= 0f)
         {

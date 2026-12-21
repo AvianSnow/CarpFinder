@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Construct companion defenses, 21 December 2026
+
+The Inventor's construct resists nonlethal attacks and healing, including direct HP restoration. Haphazard Repair and lethal attacks still work. Immunities on the body also cover poison, disease, sleep and related conditions. The Tools build and 96 tests passed. A local player stayed in Sky Castle for 184 seconds with no errors in either log.
+
 ## Critical immunity for attacks, 21 December 2026
 
 A critical attack on an immune creature deals ordinary damage and keeps its other critical effects. A critical failure on a basic save still doubles the damage. Magical damage now uses the correct resistance exceptions. The Tools build and 70 tests passed. A local player stayed in Sky Castle for 184 seconds with no logged errors.

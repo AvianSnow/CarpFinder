@@ -60,16 +60,20 @@
   - type: CFTrait
     traits:
     - Construct
+  - type: CFConditionImmunity
+    conditions: [ Asleep, Doomed, Drained, Fatigued, Paralyzed, Sickened ]
+    traits: [ Death, Disease, Healing, Poison, Sleep ]
+    nonlethal: true
   - type: CFResistances
     entries:
     - damageType: Bleed
-      amount: 999
+      amount: 9999
     - damageType: Poison
-      amount: 999
+      amount: 9999
     - damageType: Vitality
-      amount: 999
+      amount: 9999
     - damageType: Void
-      amount: 999
+      amount: 9999
   - type: CFAbilityScore
     abilityModifiers:
       Strength: 3

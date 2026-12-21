@@ -1,5 +1,4 @@
 using Content.Shared.CF.Classes;
-using Content.Shared.CF.Traits;
 using Content.Shared.CF.Effects.Areas;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Checks;
@@ -190,7 +189,7 @@ public sealed partial class CFEffectSystem
         if (amount <= 0 || _conditions.Petrified(target) || !_bridge.TryEnsureCombatTarget(target, out _, out _, out _))
             return;
 
-        if (voidEnergy ? !HasComp<CFVoidHealingComponent>(target) : HasComp<CFVoidHealingComponent>(target) || CompOrNull<CFTraitComponent>(target)?.HasTrait("Construct") == true)
+        if (_conditions.ImmuneToHealing(target) || HasComp<CFVoidHealingComponent>(target) != voidEnergy)
             return;
 
         // Red-Gold Mortality: the contradictory energies let nothing through.

@@ -230,7 +230,8 @@ public sealed partial class CFDyingSystem : EntitySystem
     /// <param name="voidHealing">Void energy (Harm), the only healing a creature with void healing takes.</param>
     public void RestoreHitPoints(EntityUid target, int amount, EntityUid? healer = null, bool voidHealing = false)
     {
-        if (amount <= 0 || _conditions.Petrified(target) || HasComp<CFVoidHealingComponent>(target) != voidHealing)
+        if (amount <= 0 || _conditions.Petrified(target) || _conditions.ImmuneToHealing(target)
+            || HasComp<CFVoidHealingComponent>(target) != voidHealing)
             return;
 
         // Healing / potions cannot revive the dead.
