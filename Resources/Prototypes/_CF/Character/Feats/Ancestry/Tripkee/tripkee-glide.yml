@@ -11,4 +11,8 @@
   prerequisites:
     - "windweb tripkee"
   action: Action
-  pendingAction: true
+  requiresHeritage:
+    - WindwebTripkee
+  grants:
+    - !type:CFGrantAction
+      action: CFActTripkeeGlide

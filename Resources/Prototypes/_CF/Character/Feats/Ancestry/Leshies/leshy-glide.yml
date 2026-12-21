@@ -10,3 +10,10 @@
     - "Leshy"
   prerequisites:
     - "leaf leshy heritage or Cat Fall skill feat"
+  requiresHeritage:
+    - LeafLeshy
+  heritageAlternativeFeat: CFCatFall
+  action: Action
+  grants:
+    - !type:CFGrantAction
+      action: CFActLeshyGlide

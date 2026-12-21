@@ -132,6 +132,33 @@
 
 - type: entity
   parent: CFActLeap
+  id: CFActLeshyGlide
+  name: Leshy Glide
+  description: Step over an opening or use while falling to drift forward up to 25 feet and descend 5 feet per round. Use again to continue.
+  components:
+  - type: CFActivity
+    kind: LeshyGlide
+
+- type: entity
+  parent: CFActLeap
+  id: CFActTripkeeGlide
+  name: Tripkee Glide
+  description: Glide forward up to 25 feet and descend 5 feet per round, or 10 feet with a hand occupied. Use again to continue.
+  components:
+  - type: CFActivity
+    kind: TripkeeGlide
+
+- type: entity
+  parent: CFActLeap
+  id: CFActGliderForm
+  name: Glider Form
+  description: Direct your manifested eidolon to glide in the direction you face. Use again each round to continue.
+  components:
+  - type: CFActivity
+    kind: GliderForm
+
+- type: entity
+  parent: CFActLeap
   id: CFActTrueFlight
   name: True Flight
   description: Fly across holes, chasms and open sky at land Speed for 1 minute. Recharge in 10 minutes.

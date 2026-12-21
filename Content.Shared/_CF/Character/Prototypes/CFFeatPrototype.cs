@@ -125,6 +125,10 @@ public sealed partial class CFFeatPrototype : IPrototype
     [DataField]
     public List<ProtoId<CFHeritagePrototype>> RequiresHeritage = new();
 
+    /// <summary>A qualifying feat can replace the heritage requirement, as for Leshy Glide.</summary>
+    [DataField]
+    public ProtoId<CFFeatPrototype>? HeritageAlternativeFeat;
+
     /// <summary>A skill feat slot takes skill feats only.</summary>
     public bool FitsSkillSlot(int level)
     {

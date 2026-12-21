@@ -13,6 +13,8 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Terrain;
+using Content.Shared.CF.ZLevels.Flight;
+using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Robust.Shared.GameObjects;
@@ -322,6 +324,29 @@ public sealed class CFEidolonTest : GameTest
             Assert.That(SEntMan.Deleted(eidolon), Is.False);
             Assert.That(Link(hero).Eidolon, Is.EqualTo(eidolon));
             Assert.That(Combat(hero).CurrentHp, Is.EqualTo(40));
+        });
+    }
+
+    [Test]
+    public async Task GliderFormOnlyGlidesTheManifestedEidolon()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Summoner("EidolonBeast", "EidolonKeyStrength", "EidolonAttackSlashing");
+            Features.Apply(hero, Server.ProtoMan.Index<CFFeatPrototype>("CFGliderForm").Grants, "feat:CFGliderForm");
+            var action = Action(hero, "CFActGliderForm");
+            var ev = new CFActivityInstantEvent { Performer = hero };
+            SEntMan.EventBus.RaiseLocalEvent(action, ev);
+            Assert.That(ev.Handled, Is.False);
+            Manifest(hero);
+            var eidolon = Link(hero).Eidolon;
+            SEntMan.EnsureComponent<CFZPhysicsComponent>(eidolon);
+            ev = new CFActivityInstantEvent { Performer = hero };
+            SEntMan.EventBus.RaiseLocalEvent(action, ev);
+            Assert.That(ev.Handled);
+            Assert.That(SEntMan.HasComponent<CFGlidingComponent>(hero), Is.False);
+            Assert.That(SEntMan.GetComponent<CFGlidingComponent>(eidolon).Descent, Is.EqualTo(0.5f / 6f).Within(0.001f));
         });
     }
 

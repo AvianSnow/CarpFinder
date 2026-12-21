@@ -5,6 +5,9 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.ZLevels.Ledge;
+using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.CF.ZLevels.Flight;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
@@ -487,6 +490,45 @@ public sealed class CFLedgeGraceTest : GameTest
             Assert.That(TileOf(high, flyer).X, Is.GreaterThan(0));
             Assert.That(SEntMan.HasComponent<CFLedgeGraceComponent>(flyer), Is.False);
             Assert.That(SEntMan.HasComponent<CanMoveInAirComponent>(flyer), Is.EqualTo(priorAirMovement));
+        });
+    }
+
+    [TestCase(CFActivityKind.LeshyGlide, false, 0.5f)]
+    [TestCase(CFActivityKind.TripkeeGlide, false, 0.5f)]
+    [TestCase(CFActivityKind.TripkeeGlide, true, 1f)]
+    public async Task GlidingThroughAnOpeningDescendsAtTheChosenRate(CFActivityKind kind, bool occupied, float levels)
+    {
+        MapId low = default;
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            _levels.Clear();
+            low = Level();
+            var high = Level();
+            Combine(low, high);
+            Open(high, 0, 0);
+            hero = SEntMan.SpawnAtPosition("CFLedgeTestCatcher", At(high, -1, 0));
+            if (occupied)
+            {
+                var item = SEntMan.SpawnAtPosition("Crowbar", At(high, -1, 0));
+                SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, item, checkActionBlocker: false);
+            }
+
+            var transform = SEntMan.System<SharedTransformSystem>();
+            transform.SetWorldRotation(hero, System.Numerics.Vector2.UnitX.ToWorldAngle());
+            SEntMan.System<CFGlideSystem>().Begin(hero, kind);
+            transform.SetCoordinates(hero, At(high, 0, 0));
+            SEntMan.System<SharedPhysicsSystem>().WakeBody(hero);
+        });
+
+        await Seconds(2f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(MapOf(hero), Is.EqualTo(low));
+            var z = SEntMan.GetComponent<CFZPhysicsComponent>(hero);
+            Assert.That(z.LocalPosition, Is.EqualTo(1f - levels / 3f).Within(0.08f));
+            Assert.That(TileOf(low, hero).X, Is.InRange(1, 2));
+            Assert.That(Health(hero), Is.EqualTo(500));
         });
     }
 

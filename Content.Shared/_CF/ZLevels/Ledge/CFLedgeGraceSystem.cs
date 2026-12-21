@@ -139,7 +139,8 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
             return;
 
         // The AI crossing a level by a hole means to fall, so it neither rolls nor is held.
-        if (HasComp<CFDropOnPurposeComponent>(ent) || CompOrNull<CFTerrainWalkerComponent>(ent)?.DiveUntil > _timing.CurTime)
+        if (HasComp<CFDropOnPurposeComponent>(ent) || CompOrNull<CFTerrainWalkerComponent>(ent)?.DiveUntil > _timing.CurTime
+            || CompOrNull<CFGlidingComponent>(ent)?.Until > _timing.CurTime)
             return;
 
         var flying = _flight.CanFly(ent);
@@ -498,6 +499,8 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
     }
 
     /// <summary>Over floor again: the marker goes and gravity is as it was.</summary>
+    internal void ReleaseForGlide(EntityUid uid) => Release(uid);
+
     private void Release(EntityUid uid)
     {
         if (!_graceQuery.TryComp(uid, out var grace))

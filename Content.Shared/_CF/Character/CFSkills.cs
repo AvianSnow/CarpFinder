@@ -177,7 +177,11 @@ public static class CFSkills
         int level)
     {
         if (feat.RequiresHeritage.Count > 0 && (build.Heritage is not { } heritage || !feat.RequiresHeritage.Contains(heritage)))
-            return false;
+        {
+            if (feat.HeritageAlternativeFeat is not { } alternative
+                || !SelectedFeats(prototypes, build, ancestryId, build.Class?.Id, level).Exists(other => other.ID == alternative.Id))
+                return false;
+        }
 
         if (feat.RequiresFeats.Count > 0)
         {

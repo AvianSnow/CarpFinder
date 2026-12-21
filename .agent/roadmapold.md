@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Gliding between levels, 21 December 2026
+
+Leshies with Leaf or Cat Fall, Windweb Tripkees and a Summoner's manifested eidolon can glide 25 feet forward and 5 feet down per round. Tripkees descend 10 feet with a hand occupied. The glide uses vertical physics and can be renewed in midair. Perpetual Flight remains outside the level 10 scope. The full Tools build, 113 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Steering over openings, 21 December 2026
 
 Hovering enables air movement and refreshes the cached gravity state. Landing restores the original movement permissions. The first suite skipped both new steering cases. Isolated runs exposed stale weightlessness, including a separate case of gaining flight over the void. After the fixes all three focused cases, the full Tools build, 69 tests with no skips and 184 seconds in Sky Castle gameplay passed without logged errors.

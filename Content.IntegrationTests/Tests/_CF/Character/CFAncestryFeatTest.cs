@@ -70,6 +70,27 @@ public sealed class CFAncestryFeatTest : GameTest
         return hero;
     }
 
+    [Test]
+    public async Task GlidingRequiresWindwebOrTheLeshysChoiceOfLeafAndCatFall()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var proto = Server.ProtoMan;
+            var leshy = proto.Index<CFFeatPrototype>("CFLeshyGlide");
+            var tripkee = proto.Index<CFFeatPrototype>("CFTripkeeGlide");
+            var build = new CFCharacterBuildData();
+            Assert.That(CFSkills.MeetsPrerequisites(proto, build, "Leshy", leshy, 5), Is.False);
+            build.Heritage = "LeafLeshy";
+            Assert.That(CFSkills.MeetsPrerequisites(proto, build, "Leshy", leshy, 5));
+            build.Heritage = null;
+            build.SkillFeatLevel2 = "CFCatFall";
+            Assert.That(CFSkills.MeetsPrerequisites(proto, build, "Leshy", leshy, 5));
+            Assert.That(CFSkills.MeetsPrerequisites(proto, build, "Tripkee", tripkee, 5), Is.False);
+            build.Heritage = "WindwebTripkee";
+            Assert.That(CFSkills.MeetsPrerequisites(proto, build, "Tripkee", tripkee, 5));
+        });
+    }
+
     private static HashSet<ProtoId<CFTraitPrototype>> Traits(string trait)
     {
         return new HashSet<ProtoId<CFTraitPrototype>> { trait };

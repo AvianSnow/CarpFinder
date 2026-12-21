@@ -47,6 +47,7 @@ public sealed partial class CFActivitySystem : EntitySystem
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFTrapLayerSystem _traps = default!;
     [Dependency] private CFSpellSystem _spells = default!;
+    [Dependency] private CFGlideSystem _glide = default!;
     [Dependency] private CFCreatureFlightSystem _flight = default!;
     [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -124,6 +125,11 @@ public sealed partial class CFActivitySystem : EntitySystem
                 break;
             case CFActivityKind.Anthem:
                 Anthem(args.Performer);
+                break;
+            case CFActivityKind.LeshyGlide:
+            case CFActivityKind.TripkeeGlide:
+            case CFActivityKind.GliderForm:
+                args.Handled = _glide.Begin(args.Performer, ent.Comp.Kind);
                 break;
             case CFActivityKind.TrueFlight:
                 _flight.TrueFlight(args.Performer);

@@ -38,6 +38,9 @@ public enum CFActivityKind : byte
     SwanDive,
     FlightBurst,
     TrueFlight,
+    LeshyGlide,
+    TripkeeGlide,
+    GliderForm,
 }
 
 /// <summary>
