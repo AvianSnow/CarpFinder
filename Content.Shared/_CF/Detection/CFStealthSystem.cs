@@ -3,6 +3,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Cover;
 using Content.Shared.CF.Effects.Areas;
 using Content.Shared.CF.Factions;
@@ -66,6 +67,7 @@ public sealed partial class CFStealthSystem : EntitySystem
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFCoverSystem _cover = default!;
     [Dependency] private CFLightSystem _light = default!;
+    [Dependency] private CFCenserSystem _censers = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFHazardSystem _hazards = default!;
 
@@ -331,6 +333,7 @@ public sealed partial class CFStealthSystem : EntitySystem
                         && _transform.InRange((user, null), (hider.Owner, null), sense.RangeFeet / CFAreaGrid.FeetPerTile)
                 ? sense.SeekBonus
                 : 0;
+            bonus += _censers.PerceptionPenalty(user, hider);
             var degree = CFDefense.Roll(_random, _conditions.PerceptionModifier(user) + bonus, _conditions.StealthDc(hider));
             if (!degree.IsSuccess())
                 continue;
@@ -452,7 +455,8 @@ public sealed partial class CFStealthSystem : EntitySystem
     private bool IsConcealed(EntityUid uid, EntityUid observer)
     {
         return TryComp(uid, out CFConditionComponent? cond) && cond.Concealed
-               || _light.Obscured(uid, observer) != CFObscured.None;
+               || _light.Obscured(uid, observer) != CFObscured.None
+               || _censers.Conceals(observer, uid);
     }
 
     private bool IsInvisible(EntityUid uid)

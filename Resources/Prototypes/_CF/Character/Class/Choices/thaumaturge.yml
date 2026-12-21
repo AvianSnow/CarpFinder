@@ -114,6 +114,9 @@
   grants:
     - !type:CFGrantItem
       item: CFImplementCenser
+    - !type:CFGrantComponent
+      components:
+      - type: CFCenserUser
 
 - type: cfClassChoice
   id: SecondImplementCenser
@@ -128,6 +131,9 @@
       grants:
         - !type:CFGrantItem
           item: CFImplementCenser
+        - !type:CFGrantComponent
+          components:
+          - type: CFCenserUser
 
 - type: cfClassChoice
   id: ImplementChalice

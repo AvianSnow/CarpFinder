@@ -12,6 +12,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
+using Content.Shared.CF.Spells;
 using Content.Shared.CF.Traits;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.GameObjects;
@@ -113,6 +114,108 @@ public sealed class CFImplementTest : GameTest
             Assert.That(CFOptionChoices.Valid(prototypes, build, null), Is.Empty);
             pick.Value = "pick:AdeptWandFire";
             Assert.That(CFOptionChoices.Valid(prototypes, build, null).Count, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task CenserMovesWithItsUserAndSmokeDoesNotStack()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 8, 2), avoidStructures: true);
+        EntityUid hero = default, item = default, near = default, far = default;
+        var smoke = SEntMan.System<CFCenserSystem>();
+        await Server.WaitAssertion(() =>
+        {
+            hero = Spawn();
+            near = Spawn("CFImplementFoe", 1);
+            far = Spawn("CFImplementFoe", 6);
+            item = Spawn("CFImplementCenser");
+            Choose(hero, "ImplementCenser");
+            Assert.That(Hands.TryPickupAnyHand(hero, item));
+            Assert.That(smoke.SetRadius(hero, 15), Is.False);
+            Assert.That(smoke.InSmoke(near));
+            Assert.That(smoke.InSmoke(far), Is.False);
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Assert.That(conditions.CircumstanceAttackPenalty(far, near), Is.Zero);
+            Assert.That(conditions.CircumstanceAttackPenalty(far, near, ranged: true), Is.EqualTo(-1));
+            Assert.That(conditions.CircumstanceAttackPenalty(near, far, ranged: true), Is.Zero);
+            Assert.That(smoke.PerceptionPenalty(far, near), Is.EqualTo(-1));
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            bonuses.AddBonus(far, CFBonusStat.AttackRoll, CFBonusType.Circumstance, -2, 60f);
+            bonuses.AddBonus(far, CFBonusStat.Perception, CFBonusType.Circumstance, -1, 60f);
+            Assert.That(conditions.CircumstanceAttackPenalty(far, near, ranged: true), Is.Zero);
+            Assert.That(smoke.PerceptionPenalty(far, near), Is.Zero);
+            Assert.That(smoke.Conceals(near, far), Is.False);
+            Assert.That(smoke.Swing(hero));
+            Assert.That(smoke.Conceals(near, far));
+            Assert.That(smoke.Conceals(far, near));
+            Assert.That(smoke.Swing(hero), Is.False);
+        });
+        await Pair.RunSeconds(0.3f);
+        await Server.WaitAssertion(() =>
+        {
+            var state = SEntMan.GetComponent<CFCenserUserComponent>(hero);
+            Assert.That(SEntMan.EntityExists(state.Smoke));
+            Assert.That(state.ShownThick);
+            Assert.That(Hands.TryDrop(hero, item, checkActionBlocker: false));
+            Assert.That(smoke.InSmoke(near), Is.False);
+        });
+        await Pair.RunSeconds(6.1f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<CFCenserUserComponent>(hero).Smoke, Is.Null);
+            Assert.That(Hands.TryPickupAnyHand(hero, item));
+            Assert.That(smoke.InSmoke(near));
+            Assert.That(smoke.Conceals(far, near), Is.False);
+            Assert.That(smoke.Swing(hero), Is.False);
+            Assert.That(smoke.SetRadius(hero, 0));
+            Assert.That(smoke.InSmoke(near), Is.False);
+            Assert.That(smoke.SetRadius(hero, 10), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task CenserAdeptChecksSpellsAndSpeechOncePerEnemy()
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 8, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            Choose(hero, "ImplementCenser");
+            var item = Spawn("CFImplementCenser");
+            Assert.That(Hands.TryPickupAnyHand(hero, item));
+            var smoke = SEntMan.System<CFCenserSystem>();
+            var foe = Spawn("CFImplementFoe", 4);
+            var immune = Spawn("CFImplementFoe", 1);
+            var ally = Spawn(x: 1);
+            var second = Spawn("CFImplementFoe", 2);
+            SEntMan.EnsureComponent<CFConditionImmunityComponent>(immune).Traits.Add("Inhaled");
+            Assert.That(smoke.InSmoke(foe), Is.False);
+            Upgrade(hero, "Censer");
+            Assert.That(smoke.SetRadius(hero, 20));
+            Assert.That(smoke.InSmoke(foe));
+            var state = SEntMan.GetComponent<CFCenserUserComponent>(hero);
+            var action = Spawn("CFActBonMot");
+            foreach (var actor in new[] { foe, immune, ally, second })
+            {
+                SEntMan.System<CFBonusSystem>().AddBonus(actor, CFBonusStat.Fortitude, CFBonusType.Untyped, -100, 60f);
+                if (actor == second)
+                {
+                    var speech = new ActionPerformedEvent(actor, hero);
+                    SEntMan.EventBus.RaiseLocalEvent(action, ref speech);
+                    continue;
+                }
+
+                var cast = new CFSpellCastEvent(action);
+                SEntMan.EventBus.RaiseLocalEvent(actor, ref cast);
+            }
+
+            Assert.That(state.Checked.Keys, Is.EquivalentTo(new[] { foe, second }));
+            Assert.That(SEntMan.GetComponent<CFConditionComponent>(foe).SickenedValue, Is.Positive);
+            Assert.That(SEntMan.GetComponent<CFConditionComponent>(second).SickenedValue, Is.Positive);
+            SEntMan.GetComponent<CFConditionComponent>(foe).SickenedValue = 0;
+            var repeated = new ActionPerformedEvent(foe, hero);
+            SEntMan.EventBus.RaiseLocalEvent(action, ref repeated);
+            Assert.That(SEntMan.GetComponent<CFConditionComponent>(foe).SickenedValue, Is.Zero);
         });
     }
 

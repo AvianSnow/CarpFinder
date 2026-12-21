@@ -1,7 +1,7 @@
 cf-class-feature-implement-adept = Implement Adept
 cf-pick-adeptamulet = Amulet — resistance 5 against the triggering damage type for 6 seconds
 cf-pick-adeptbell = Bell — Ring Bell lasts 18 seconds
-cf-pick-adeptcenser = Censer — TBA
+cf-pick-adeptcenser = Censer — choose 10, 15 or 20 feet of smoke. Enemies casting spells or using linguistic actions inside risk becoming sickened.
 cf-pick-adeptchalice = Chalice — stronger healing for nearby allies after bleeding or a critical piercing or slashing hit
 cf-chalice-wait = Wait for the chalice to gather another sip.
 cf-pick-adeptlantern = Lantern — light and Perception bonus reach 30 feet. Invisible creatures in the light remain concealed.

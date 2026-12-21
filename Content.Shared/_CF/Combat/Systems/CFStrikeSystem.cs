@@ -529,7 +529,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (!weapon.Ranged)
             bonus -= _conditions.Value(user, CFConditionKind.Enfeebled);
 
-        bonus += _conditions.CircumstanceAttackPenalty(user, target);
+        bonus += _conditions.CircumstanceAttackPenalty(user, target, weapon.Ranged);
         // Guiding Shot: the first ally to follow the shot has the way shown.
         bonus += _conditions.TakeGuidance(target, user);
         if (weapon.Ranged)

@@ -58,6 +58,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     [Dependency] private CFEncumbranceSystem _encumbrance = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
     [Dependency] private CFLightSystem _light = default!;
+    [Dependency] private CFCenserSystem _censers = default!;
     [Dependency] private Content.Shared.Hands.EntitySystems.SharedHandsSystem _hands = default!;
     [Dependency] private CFWeaponSystem _weapons = default!;
 
@@ -519,9 +520,11 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// The circumstance penalty to an attack roll by <paramref name="attacker"/> against <paramref name="target"/>: prone,
     /// or an Overextending Feint. They do not stack with each other or with another circumstance penalty.
     /// </summary>
-    public int CircumstanceAttackPenalty(EntityUid attacker, EntityUid target)
+    public int CircumstanceAttackPenalty(EntityUid attacker, EntityUid target, bool ranged = false)
     {
         var penalty = IsProne(attacker) ? -2 : 0;
+        if (ranged && penalty == 0 && _censers.InSmoke(target))
+            penalty = -1;
         if (TryComp(attacker, out CFConditionComponent? cond)
             && cond.OverextendedUntil.TryGetValue(target, out var until)
             && _timing.CurTime < until)
@@ -593,7 +596,7 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         // Dim light conceals from eyes with no low-light vision, and darkness hides from eyes with no darkvision.
         var obscured = _light.Obscured(target, attacker);
-        if (obscured == CFObscured.Concealed && !ignoreConcealed)
+        if (!ignoreConcealed && (obscured == CFObscured.Concealed || _censers.Conceals(attacker, target)))
             dc = Math.Max(dc, sense is { ConcealedFlatDc: > 0 } ? Math.Min(ConcealedFlatCheck, sense.ConcealedFlatDc) : ConcealedFlatCheck);
 
         var unseen = obscured == CFObscured.Hidden || _stealth.IsUnseenBy(target, attacker);

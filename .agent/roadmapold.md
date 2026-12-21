@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Censer smoke, 21 December 2026
+
+A held censer makes nearby creatures harder to spot and shoot. Use it in hand to thicken the smoke in both directions for six seconds. Right-click to extinguish or relight it. Adepts choose a radius and enemies casting spells or using linguistic actions inside risk sickness once per six seconds. The effect reuses the credited CEV-Eris smoke sprite. The full Tools build, 123 tests and 183 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Warding shields, 21 December 2026
 
 Both shield implement choices grant Shield Block. An otherwise destroyed warding shield stays at 1 HP with reduced AC. It can still be raised, but blocking requires repairs. From level 5, Exploit Vulnerability raises it for free. Adepts can block magical damage and use its raised bonus on saves against magic without stacking status bonuses. The full Tools build, 132 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

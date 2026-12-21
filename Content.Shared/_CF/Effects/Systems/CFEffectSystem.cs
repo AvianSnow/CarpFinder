@@ -759,7 +759,7 @@ public sealed partial class CFEffectSystem : EntitySystem
         attackBonus += _bonuses.Total(user, CFBonusStat.AttackRoll);
         attackBonus += _bonuses.AgainstSource(user, CFBonusStat.AttackRoll, target);
         attackBonus -= _conditions.Frightened(user);
-        attackBonus += _conditions.CircumstanceAttackPenalty(user, target);
+        attackBonus += _conditions.CircumstanceAttackPenalty(user, target, ranged: true);
         _conditions.NoteAttackRoll(user, target, melee: false);
         if (check.MultipleAttackPenalty)
         {

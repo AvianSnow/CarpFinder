@@ -82,7 +82,7 @@
           rank: Expert
     - level: 7
       name: "Implement Adept"
-      description: "Choose one of your implements. Amulet, bell, chalice, lantern, regalia, shield, tome, wand and weapon upgrades are available. Other benefits are TBA."
+      description: "Choose one of your implements. Amulet, bell, censer, chalice, lantern, regalia, shield, tome, wand and weapon upgrades are available. Other benefits are TBA."
       choiceTitle: cf-class-feature-implement-adept
       choices:
         - kind: Implement

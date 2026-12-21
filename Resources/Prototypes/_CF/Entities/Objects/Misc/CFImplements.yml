@@ -46,7 +46,7 @@
   parent: CFBaseImplement
   id: CFImplementCenser
   name: censer
-  description: A vessel of smoke and incense. An implement.
+  description: Hold it to spread smoke. Right-click to change the smoke or use it in hand to thicken it.
   components:
   - type: Sprite
     sprite: Objects/Misc/arabianlamp.rsi
@@ -56,6 +56,7 @@
     sprite: Objects/Misc/arabianlamp.rsi
   - type: CFImplement
     kind: Censer
+  - type: CFCenser
 
 - type: entity
   parent: CFBaseImplement
