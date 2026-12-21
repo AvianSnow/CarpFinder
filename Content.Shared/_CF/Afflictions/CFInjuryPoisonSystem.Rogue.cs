@@ -34,16 +34,7 @@ public sealed partial class CFInjuryPoisonSystem
             return;
 
         var user = args.Performer;
-        EntityUid? selected = null;
-        if (_hands.TryGetActiveItem(user, out var active) && ValidWeapon(active.Value))
-            selected = active.Value;
-
-        foreach (var held in _hands.EnumerateHeld(user))
-        {
-            if (selected == null && ValidWeapon(held))
-                selected = held;
-        }
-
+        var selected = HeldWeapon(user);
         if (selected is not { } weapon)
         {
             _popup.PopupEntity(Loc.GetString("cf-poison-need-weapon"), user, user);
@@ -78,6 +69,19 @@ public sealed partial class CFInjuryPoisonSystem
         ent.Comp.Coated.Add(weapon);
         args.Handled = true;
         _popup.PopupEntity(Loc.GetString("cf-poison-reserve", ("count", level - ent.Comp.Coated.Count)), user, user);
+    }
+
+    private EntityUid? HeldWeapon(EntityUid user)
+    {
+        if (_hands.TryGetActiveItem(user, out var active) && ValidWeapon(active.Value))
+            return active.Value;
+
+        foreach (var held in _hands.EnumerateHeld(user))
+        {
+            if (ValidWeapon(held))
+                return held;
+        }
+        return null;
     }
 
     /// <summary>The wheel spends the action after a successful draw and application.</summary>

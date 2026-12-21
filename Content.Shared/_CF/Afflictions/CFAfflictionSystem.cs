@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
@@ -89,13 +90,13 @@ public sealed partial class CFAfflictionSystem : EntitySystem
     }
 
     /// <summary>Exposes a creature, rolling the save. Does nothing during the affliction's cooldown.</summary>
-    public void Expose(EntityUid uid, ProtoId<CFAfflictionPrototype> id)
+    public void Expose(EntityUid uid, ProtoId<CFAfflictionPrototype> id, int infusedDc = 0, bool acid = false)
     {
         if (!_net.IsServer || !_prototypes.Resolve(id, out var proto) || _mobState.IsDead(uid))
             return;
 
         // Immune to poison, or to disease: it never takes hold.
-        if (_conditions.IsImmuneToTraits(uid, proto.Traits)
+        if (_conditions.IsImmuneToTraits(uid, acid ? proto.Traits.Where(t => t.Id != "Poison") : proto.Traits)
             || CompOrNull<CFConditionImmunityComponent>(uid)?.Afflictions.Contains(id) == true)
             return;
 
@@ -105,7 +106,7 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         if (active != null && (now < active.NextExposure || proto.Traits.Contains("Disease") || proto.Traits.Contains("Curse")))
             return;
 
-        var degree = _conditions.RollDefense(uid, proto.Defense, proto.Dc, out _, proto.Traits);
+        var degree = _conditions.RollDefense(uid, proto.Defense, Math.Max(infusedDc, proto.Dc), out _, proto.Traits);
         var cooldown = now + TimeSpan.FromSeconds(proto.ExposureCooldownSeconds);
         if (active != null)
             active.NextExposure = cooldown;
@@ -120,6 +121,8 @@ public sealed partial class CFAfflictionSystem : EntitySystem
             {
                 Id = id,
                 PendingStage = raise,
+                InfusedDc = infusedDc,
+                Acid = acid,
                 NextTick = now + (proto.OnsetSeconds > 0f ? TimeSpan.FromSeconds(proto.OnsetSeconds) : WorldTime(proto.OnsetWorldMinutes)),
                 NextExposure = cooldown,
                 EndsAt = proto.MaxSeconds > 0f ? now + TimeSpan.FromSeconds(proto.MaxSeconds) : TimeSpan.Zero,
@@ -134,6 +137,8 @@ public sealed partial class CFAfflictionSystem : EntitySystem
             return;
         }
 
+        active.InfusedDc = Math.Max(active.InfusedDc, infusedDc);
+        active.Acid |= acid;
         active.RecoveryStarted = false;
         if (active.Stage == 0)
         {
@@ -161,7 +166,7 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         // A bonus to the save is the same as a lower DC. Treatment is used up by the save it helps.
         var treated = active.TreatBonus;
         active.TreatBonus = 0;
-        var degree = _conditions.RollDefense(uid, proto.Defense, proto.Dc - treated, out _, proto.Traits);
+        var degree = _conditions.RollDefense(uid, proto.Defense, Math.Max(active.InfusedDc, proto.Dc) - treated, out _, proto.Traits);
         var change = StageChange(active, proto, degree, strong);
 
         var stage = active.Stage + change;
@@ -204,7 +209,14 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         }
 
         active.NextTick = _timing.CurTime + (data.Seconds > 0f ? TimeSpan.FromSeconds(data.Seconds) : WorldTime(data.WorldMinutes));
-        _effects.Run(data.Effects, new CFEffectArgs { User = uid, Source = uid, Target = uid, Position = Transform(uid).Coordinates, Dc = proto.Dc, Traits = proto.Traits });
+        _effects.Run(data.Effects, new CFEffectArgs
+        {
+            User = uid, Source = uid, Target = uid,
+            Position = Transform(uid).Coordinates,
+            Dc = Math.Max(proto.Dc, active.InfusedDc),
+            Traits = proto.Traits,
+            DamageTypeOverride = active.Acid ? "Acid" : null,
+        });
 
         // A stage with no time on it is the end of the track, such as death.
         return data.Seconds > 0f || data.WorldMinutes > 0f;
@@ -249,7 +261,7 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         foreach (var active in comp.Active)
         {
             if (_prototypes.Resolve(active.Id, out var proto) && Marker(proto) == marker)
-                dc = Math.Max(dc ?? 0, proto.Dc);
+                dc = Math.Max(dc ?? 0, Math.Max(proto.Dc, active.InfusedDc));
         }
 
         return dc;

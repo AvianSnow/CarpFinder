@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Toxicologist coatings, 21 December 2026
+
+The Toxicologist can draw a carried coating, expend a versatile vial to infuse Giant Centipede Venom, or make a short-lived field vial. Infused doses can use acid against poison defenses and retain the stronger save DC from level 5. The full build, 58 regression tests and 184 seconds in Sky Castle passed twice. A separate diagnostic compile conflicted with the live server and XAML targets. The normal rebuild succeeded and the two literal prototype warnings were fixed.
+
 ## Poison Weapon for Rogues, 21 December 2026
 
 The action wheel can draw a carried dose or use one of the Rogue's simple daily doses. Preparation clears leftover simple coatings even from dropped weapons. The full build, 51 regression tests and 184 seconds in a local Sky Castle round passed with no logged errors.

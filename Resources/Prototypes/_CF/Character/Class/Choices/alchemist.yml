@@ -35,6 +35,8 @@
   grants:
     - !type:CFGrantOption
       option: ToxicologistField
+    - !type:CFGrantAction
+      action: CFActToxicologistCoat
   features:
     - level: 5
       name: Field Discovery

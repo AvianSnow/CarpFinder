@@ -149,7 +149,7 @@ cf-class-choice-fieldchirurgeon-desc = Crafting stands in for Medicine, for Trea
 cf-class-choice-fieldmutagenist = Mutagenist
 cf-class-choice-fieldmutagenist-desc = You study transformation. There are no mutagens yet: TBA
 cf-class-choice-fieldtoxicologist = Toxicologist
-cf-class-choice-fieldtoxicologist-desc = Quick Vial can make a poison vial. From level 5 you have poison resistance equal to half your level. Injury poisons on a weapon: TBA
+cf-class-choice-fieldtoxicologist-desc = Coat a weapon with a carried poison, an infused dose or a quick vial in one action. Your infused coatings deal acid damage when it works better. From level 5 you resist poison damage equal to half your level.
 
 cf-class-choice-bloodline = Bloodline
 cf-class-choice-bloodlineaberrant = Aberrant

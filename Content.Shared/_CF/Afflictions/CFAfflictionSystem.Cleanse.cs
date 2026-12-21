@@ -79,7 +79,7 @@ public sealed partial class CFAfflictionSystem
 
     private bool CounteractCase(EntityUid target, CFActiveAffliction active, CFAfflictionPrototype proto, int rank, int modifier)
     {
-        var degree = CFDegrees.DegreeOfSuccess(_random.Next(1, 21), modifier, proto.Dc);
+        var degree = CFDegrees.DegreeOfSuccess(_random.Next(1, 21), modifier, Math.Max(proto.Dc, active.InfusedDc));
         return CFCounteractSystem.Counteracts(degree, rank, proto.CounteractRank)
                && Marker(proto) is { } marker && Cure(target, marker, active) > 0;
     }

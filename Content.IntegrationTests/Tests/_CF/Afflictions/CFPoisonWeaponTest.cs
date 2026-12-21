@@ -11,12 +11,15 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests.CF.Afflictions;
 
 [TestFixture]
 public sealed class CFPoisonWeaponTest : GameTest
 {
+    private static readonly ProtoId<CFFeatPrototype> Feat = "CFPoisonWeapon";
+
     public override PoolSettings PoolSettings => new() { Connected = false };
 
     private (EntityUid Hero, EntityUid Weapon, EntityUid Action) Rogue(CFDevMap map)
@@ -26,7 +29,7 @@ public sealed class CFPoisonWeaponTest : GameTest
         SEntMan.EnsureComponent<CFActionPoolComponent>(hero).Stamina = 3;
         var weapon = SEntMan.SpawnAttachedTo("CFDagger", map.Local(0, 0));
         Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, weapon, checkActionBlocker: false));
-        var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFPoisonWeapon");
+        var feat = Server.ProtoMan.Index(Feat);
         SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(hero, feat);
         var action = SEntMan.System<SharedActionsSystem>().GetActions(hero)
             .Single(a => SEntMan.HasComponent<CFPoisonWeaponActionComponent>(a.Owner));

@@ -47,6 +47,12 @@ public sealed partial class CFActiveAffliction
     [DataField]
     public bool CleansedStage;
 
+    /// <summary>A stronger infused dose can raise the DC for the duration of this case.</summary>
+    [DataField] public int InfusedDc;
+
+    /// <summary>A Toxicologist can substitute acid damage when the dose takes effect.</summary>
+    [DataField] public bool Acid;
+
     /// <summary>When the affliction's maximum duration runs out. Zero is never.</summary>
     [DataField]
     public TimeSpan EndsAt;

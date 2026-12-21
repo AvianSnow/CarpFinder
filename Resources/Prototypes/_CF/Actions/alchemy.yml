@@ -69,6 +69,21 @@
       - CFVersatileVialPoison
       - CFVersatileVialHealing
 
+- type: entity
+  parent: CFActivityInstant
+  id: CFActToxicologistCoat
+  name: Apply Injury Poison
+  description: Coat a weapon in one action. Draw a poison, spend a versatile vial for infused venom, or use a quick vial before the end of the turn.
+  components:
+  - type: CFToxicologistCoatAction
+  - type: CFTrait
+    traits: [ Alchemist, Manipulate ]
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-poison-draw, actions: 1 }
+    - { value: 2, name: cf-poison-infused, actions: 1 }
+    - { value: 3, name: cf-poison-quick, actions: 1 }
+
 # Quick Bomber: the vial is made and thrown in one action.
 - type: entity
   parent: CFActivityTarget

@@ -23,6 +23,10 @@ public sealed partial class CFWeaponCoatingComponent : Component
 {
     public ProtoId<CFAfflictionPrototype> Affliction;
     public EntityUid? SimpleSource;
+    public bool Toxicologist;
+    public int InfusedDc;
+    public int VialDice;
+    public TimeSpan Expires;
 }
 
 public sealed partial class CFInjuryPoisonSystem : EntitySystem
@@ -64,6 +68,7 @@ public sealed partial class CFInjuryPoisonSystem : EntitySystem
     public bool Apply(EntityUid user, Entity<CFInjuryPoisonComponent> dose, EntityUid weapon)
     {
         var swift = EntityManager.System<Content.Shared.CF.Character.CFCharacterFeatureSystem>().HasFeat(user, "CFPoisonWeapon");
+        swift |= CompOrNull<CFCombatOptionsComponent>(user)?.ToxicologistField == true;
         return Coat(user, dose, weapon, swift ? 1 : 2);
     }
 
@@ -100,16 +105,27 @@ public sealed partial class CFInjuryPoisonSystem : EntitySystem
         if (!_net.IsServer || args.Degree == CFDegree.Failure)
             return;
 
-        var poison = ent.Comp.Affliction;
-        var simple = ent.Comp.SimpleSource != null;
+        var coating = ent.Comp;
+        var poison = coating.Affliction;
+        var simple = coating.SimpleSource != null;
         RemComp<CFWeaponCoatingComponent>(ent.Owner);
         if (!args.Degree.IsSuccess() || args.Damage <= 0 || args.DamageType is not ("Piercing" or "Slashing")
             || !HasComp<CFCombatantComponent>(args.Target))
             return;
 
-        if (simple)
-            EntityManager.System<Content.Shared.CF.Effects.CFEffectSystem>().DealDamage(args.User, args.Target, _random.Next(1, 5), "Poison", false);
+        if (coating.Expires != TimeSpan.Zero && coating.Expires <= _timing.CurTime)
+            return;
+        var acid = coating.Toxicologist && UseAcid(args.Target);
+        if (coating.VialDice > 0)
+        {
+            var amount = 0;
+            for (var i = 0; i < coating.VialDice; i++)
+                amount += _random.Next(1, 7);
+            _effects.DealDamage(args.User, args.Target, amount, acid ? "Acid" : "Poison", false);
+        }
+        else if (simple)
+            _effects.DealDamage(args.User, args.Target, _random.Next(1, 5), "Poison", false);
         else
-            _afflictions.Expose(args.Target, poison);
+            _afflictions.Expose(args.Target, poison, coating.InfusedDc, acid);
     }
 }
