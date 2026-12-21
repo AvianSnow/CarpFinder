@@ -45,7 +45,7 @@ public sealed partial class CFBonusSystem : EntitySystem
         var now = _timing.CurTime;
         ExpireBonuses(now);
         ExpireResistances(now);
-        TickPersistent(now);
+        TickPersistent(now, frameTime);
     }
 
     #region Bonuses
@@ -509,6 +509,9 @@ public sealed partial class CFBonusSystem : EntitySystem
         if (damage <= 0)
             return damage;
 
+        if (EntityManager.System<CFConditionSystem>().Petrified(target))
+            return damageType.ToLowerInvariant() is "bleed" or "poison" or "mental" or "spirit" or "vitality" or "void" ? 0 : damage;
+
         var resist = Math.Max(GuardianArmorResistance(target, damageType), _inventor.Resistance(target, damageType));
         resist = Math.Max(resist, _water.Resistance(target, damageType));
         var weak = 0;
@@ -640,11 +643,17 @@ public sealed partial class CFBonusSystem : EntitySystem
         return true;
     }
 
-    private void TickPersistent(TimeSpan now)
+    private void TickPersistent(TimeSpan now, float frameTime)
     {
         var query = EntityQueryEnumerator<CFPersistentDamageComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
+            if (EntityManager.System<CFConditionSystem>().Petrified(uid))
+            {
+                comp.NextTick += TimeSpan.FromSeconds(frameTime);
+                continue;
+            }
+
             if (comp.NextTick > now)
                 continue;
 

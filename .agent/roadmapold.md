@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Petrification, 21 December 2026
+
+A petrified creature is a stone object for attacks with AC 9, Hardness 8, double creature Bulk and its existing Hit Points. Acting, sight, hearing checks, healing, affliction stages, recovery and persistent damage wait while it is stone. Unpetrifying keeps the surviving Hit Points. Breaking the statue uses character death, preserving the body. The full Tools build, 82 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Timed stuns and breaking fascination, 21 December 2026
 
 A stun with value zero locks movement, attacks, spells, actions and reactions for its duration. Numbered stuns still spend actions immediately. Recovery respects any remaining slow or restraint. An attack against the fascinated creature or an ally breaks fascination even if the roll misses. Counteracts can also detect sickened. The full Tools build, 94 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

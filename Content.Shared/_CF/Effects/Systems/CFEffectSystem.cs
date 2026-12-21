@@ -755,7 +755,10 @@ public sealed partial class CFEffectSystem : EntitySystem
         if (_bridge.TryEnsureCombatTarget(target, out var defender, out _, out _))
             armorClass = defender.ArmorClass;
 
-        armorClass += _conditions.ArmorClassModifier(target);
+        if (_conditions.Petrified(target))
+            armorClass = CFConditionSystem.StoneAc;
+        else
+            armorClass += _conditions.ArmorClassModifier(target);
         armorClass += _cover.AcBonus(target, user, ranged: true);
         armorClass += _bonuses.AgainstSource(target, CFBonusStat.ArmorClass, user);
         armorClass -= check.TargetAcPenalty;

@@ -9,7 +9,7 @@ public sealed partial class CFFascinatedComponent : Component;
 
 public sealed partial class CFConditionSystem
 {
-    public bool Incapacitated(EntityUid uid) => Has(uid, CFConditionKind.Stunned);
+    public bool Incapacitated(EntityUid uid) => Has(uid, CFConditionKind.Stunned) || Petrified(uid);
 
     [SubscribeLocalEvent]
     private void OnConsciousAttempt(Entity<CFConditionComponent> ent, ref ConsciousAttemptEvent args)

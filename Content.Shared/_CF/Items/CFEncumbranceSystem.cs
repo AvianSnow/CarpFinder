@@ -82,6 +82,17 @@ public sealed partial class CFEncumbranceSystem : EntitySystem
         if (HasComp<VirtualItemComponent>(item))
             return 0;
 
+        if (EntityManager.System<CFConditionSystem>().Petrified(item))
+        {
+            return EntityManager.System<CFSizeSystem>().Size(item) switch
+            {
+                CFSize.Tiny => 20,
+                CFSize.Small => 60,
+                CFSize.Large => 240,
+                _ => 120,
+            };
+        }
+
         if (TryComp(item, out CFBulkComponent? bulk))
             return CFBulk.ToTenths(bulk.Bulk);
 

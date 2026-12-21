@@ -48,6 +48,18 @@ public sealed partial class CFAfflictionSystem : EntitySystem
                 continue;
             }
 
+            if (_conditions.Petrified(uid))
+            {
+                var paused = TimeSpan.FromSeconds(frameTime);
+                foreach (var affliction in comp.Active)
+                {
+                    affliction.NextTick += paused;
+                    if (affliction.EndsAt > TimeSpan.Zero)
+                        affliction.EndsAt += paused;
+                }
+                continue;
+            }
+
             for (var i = comp.Active.Count - 1; i >= 0; i--)
             {
                 var active = comp.Active[i];

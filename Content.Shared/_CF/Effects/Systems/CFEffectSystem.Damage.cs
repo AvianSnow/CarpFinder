@@ -153,7 +153,14 @@ public sealed partial class CFEffectSystem
             RaiseLocalEvent(target, ref damaged);
         }
 
-        if (!isObject && combat.CurrentHp <= 0 && amount > 0)
+        if (isObject && _conditions.Petrified(target))
+        {
+            if (combat.CurrentHp <= 0 && amount > 0)
+                _conditions.BreakStatue(target, user);
+            else
+                _dying.SyncHealthBar(target, combat);
+        }
+        else if (!isObject && combat.CurrentHp <= 0 && amount > 0)
             _dying.KnockOut(target, combat, critical, user);
         else if (!isObject)
             _dying.SyncHealthBar(target, combat);
@@ -178,7 +185,7 @@ public sealed partial class CFEffectSystem
     public void Heal(EntityUid user, EntityUid target, int amount, bool voidEnergy = false)
     {
         // Constructs are not alive: what heals the living does nothing for them.
-        if (amount <= 0 || !_bridge.TryEnsureCombatTarget(target, out _, out _, out _))
+        if (amount <= 0 || _conditions.Petrified(target) || !_bridge.TryEnsureCombatTarget(target, out _, out _, out _))
             return;
 
         if (voidEnergy ? !HasComp<CFVoidHealingComponent>(target) : HasComp<CFVoidHealingComponent>(target) || CompOrNull<CFTraitComponent>(target)?.HasTrait("Construct") == true)

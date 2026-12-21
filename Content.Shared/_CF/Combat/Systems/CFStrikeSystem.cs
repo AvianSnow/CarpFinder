@@ -582,6 +582,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         bool alreadyDown,
         bool ignoreLesserCover = false)
     {
+        if (_conditions.Petrified(target))
+            return CFConditionSystem.StoneAc;
+
         // Downed creatures already take a larger AC penalty. Off-guard does not stack with itself.
         var acPenalty = 0;
         if (alreadyDown)
@@ -1126,7 +1129,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 else if (isObject && defender.CurrentHp <= 0)
                 {
                     _popup.PopupEntity(Loc.GetString("cf-combat-strike-defeated"), target, user);
-                    DestroyObject(user, target);
+                    if (_conditions.Petrified(target))
+                        _conditions.BreakStatue(target, user);
+                    else
+                        DestroyObject(user, target);
                 }
             }
         }
@@ -1582,7 +1588,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         string damageType,
         bool isObject)
     {
-        if (!isObject)
+        if (!isObject || _conditions.Petrified(target))
         {
             // CF HP is the source of truth. The SS14 bar is rewritten from it, under the Critical threshold.
             _dying.SyncHealthBar(target, defender);

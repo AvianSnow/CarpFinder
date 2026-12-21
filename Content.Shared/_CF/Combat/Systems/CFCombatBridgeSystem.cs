@@ -40,7 +40,7 @@ public sealed partial class CFCombatBridgeSystem : EntitySystem
             combatant = existing;
             isObject = IsObjectTarget(target);
             if (isObject)
-                hardness = ResolveMaterial(target).Hardness;
+                hardness = IsStatue(target) ? CFConditionSystem.StoneHardness : ResolveMaterial(target).Hardness;
             return true;
         }
 
@@ -63,9 +63,11 @@ public sealed partial class CFCombatBridgeSystem : EntitySystem
 
     public bool IsObjectTarget(EntityUid target)
     {
-        return HasComp<CFMaterialComponent>(target)
+        return IsStatue(target) || HasComp<CFMaterialComponent>(target)
                || (!HasComp<MobStateComponent>(target) && HasComp<DamageableComponent>(target));
     }
+
+    private bool IsStatue(EntityUid uid) => EntityManager.System<CFConditionSystem>().Petrified(uid);
 
     public CFMaterialPrototype ResolveMaterial(EntityUid target)
     {

@@ -5,7 +5,7 @@ namespace Content.Shared.CF.Combat;
 
 public sealed partial class CFConditionSystem
 {
-    public bool Deafened(EntityUid uid) => Value(uid, CFConditionKind.Deafened) > 0;
+    public bool Deafened(EntityUid uid) => Value(uid, CFConditionKind.Deafened) > 0 || Petrified(uid);
 
     private bool CanHearThreat(EntityUid user, EntityUid target)
     {

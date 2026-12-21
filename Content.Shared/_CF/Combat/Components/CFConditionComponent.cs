@@ -283,6 +283,9 @@ public enum CFConditionKind : byte
 
     /// <summary>A monitor lizard threatens to interrupt manipulate actions.</summary>
     DistractedHands,
+
+    /// <summary>A stone object until the condition ends or the statue is broken.</summary>
+    Petrified,
 }
 
 /// <summary>Raised on a creature that has just become fleeing. The AI runs from <see cref="Source"/>.</summary>

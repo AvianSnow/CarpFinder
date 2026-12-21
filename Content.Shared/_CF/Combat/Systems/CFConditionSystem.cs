@@ -834,6 +834,9 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <summary>Whether the creature is immune to effects with any of these traits (mental, poison, disease, death...).</summary>
     public bool IsImmuneToTraits(EntityUid target, IEnumerable<ProtoId<CFTraitPrototype>>? traits)
     {
+        if (traits != null && Petrified(target) && traits.Any(t => t.Id is "Mental" or "Disease" or "Poison" or "Death" or "Visual"))
+            return true;
+
         if (traits != null && Deafened(target) && traits.Contains("Auditory"))
             return true;
 
@@ -858,7 +861,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <summary>Precision damage is not dealt to this creature.</summary>
     public bool ImmuneToPrecision(EntityUid target)
     {
-        return CompOrNull<CFConditionImmunityComponent>(target)?.Precision == true;
+        return Petrified(target) || CompOrNull<CFConditionImmunityComponent>(target)?.Precision == true;
     }
 
     /// <summary>
@@ -912,6 +915,9 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Slowed:
             case CFConditionKind.Quickened:
                 RefreshMaxActions(uid);
+                break;
+            case CFConditionKind.Petrified:
+                RefreshStone(uid);
                 break;
             case CFConditionKind.Stunned:
                 RefreshMaxActions(uid);
@@ -1505,6 +1511,10 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Sickened:
                 ApplySickened(target, value, seconds, source, dc);
                 break;
+            case CFConditionKind.Petrified:
+                ApplyValue(target, kind, 1, seconds);
+                RefreshStone(target);
+                break;
             case CFConditionKind.Stunned:
                 if (value == 0)
                 {
@@ -1727,6 +1737,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Controlled:
             case CFConditionKind.Fleeing:
             case CFConditionKind.Restrained:
+            case CFConditionKind.Petrified:
             case CFConditionKind.Stunned:
             case CFConditionKind.Slowed:
             case CFConditionKind.Quickened:
