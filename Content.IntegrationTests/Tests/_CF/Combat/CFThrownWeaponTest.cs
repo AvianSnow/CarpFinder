@@ -1,4 +1,9 @@
+using System.Linq;
 using System.Numerics;
+using Content.Server.CF.Companions;
+using Content.Shared.Actions;
+using Content.Shared.Buckle;
+using Content.Shared.CF.Companions;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.Hands.Systems;
@@ -111,6 +116,49 @@ public sealed class CFThrownWeaponTest : GameTest
     {
         var thrown = SEntMan.GetComponent<ThrownItemComponent>(item);
         return (thrown.LandTime!.Value - thrown.ThrownTime!.Value).TotalSeconds;
+    }
+
+    [TestCase(40, 20)]
+    [TestCase(35, 15)]
+    public async Task GallopingLaunchUsesOneActionAndOnlyTheApproachingMount(int speed, int bonus)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var spear = Give(hero, "CFSpear");
+            var horse = SEntMan.SpawnAttachedTo("CFCompanionHorse", _map.Local(1, 0));
+            SEntMan.System<CFCompanionSystem>().Bind(hero, horse);
+            SEntMan.GetComponent<CFCombatantComponent>(horse).SpeedFeet = speed;
+            Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(hero, hero, horse));
+            var prey = Foe(7);
+            var style = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            style.Prey = prey;
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFGallopingLaunchRanger");
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:" + feat.ID);
+            var launch = actions.GetActions(hero).Single(a => SEntMan.HasComponent<CFGallopingLaunchComponent>(a.Owner));
+            var transform = SEntMan.System<SharedTransformSystem>();
+
+            transform.SetCoordinates(horse, _map.Local(0, 0));
+            actions.PerformAction(hero, launch, new CFActivityTargetEvent { Target = prey });
+            Assert.That(Hands.TryGetActiveItem(hero, out var item) && item == spear);
+            Assert.That(Pool(hero).Flourished, Is.False);
+
+            transform.SetCoordinates(horse, _map.Local(1, 0));
+            Assert.That(style.ApproachedPrey, Is.EqualTo(prey));
+            SEntMan.EventBus.RaiseLocalEvent(hero, new CFTurnRefilledEvent());
+            Assert.That(style.ApproachedPrey, Is.Null);
+            transform.SetCoordinates(horse, _map.Local(2, 0));
+            actions.PerformAction(hero, launch, new CFActivityTargetEvent { Target = prey });
+            var weapon = SEntMan.GetComponent<CFWeaponComponent>(spear);
+            Assert.That(SEntMan.HasComponent<ThrownItemComponent>(spear));
+            Assert.That(weapon.FlightLaunchFeet, Is.EqualTo(bonus));
+            Assert.That(weapon.PendingLaunchFeet, Is.Zero);
+            Assert.That(Pool(hero).Stamina, Is.EqualTo(2f));
+            Assert.That(Pool(hero).Flourished);
+            Assert.That(SEntMan.System<CFWeaponSystem>().ThrowRange(spear, 8f), Is.EqualTo(24f));
+        });
     }
 
     [Test]

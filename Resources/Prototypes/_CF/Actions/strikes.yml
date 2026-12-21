@@ -304,6 +304,20 @@
     attackBonus: -2
     second: OtherInRange
 
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActGallopingLaunch
+  name: Galloping Launch
+  description: Ride closer to your hunted prey, then throw the weapon in your active hand with extra range. A flourish.
+  components:
+  - type: TargetAction
+    range: 200
+  - type: CFTrait
+    traits:
+    - Flourish
+  - type: CFFlourish
+  - type: CFGallopingLaunch
+
 # Hunted Shot: two arrows at the prey.
 - type: entity
   parent: CFActStrikeBase

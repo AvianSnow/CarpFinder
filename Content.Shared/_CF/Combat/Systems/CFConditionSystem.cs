@@ -229,6 +229,8 @@ public sealed partial class CFConditionSystem : EntitySystem
         opt.ReactionSpent = confused ? CFReactions.Granted : 0;
         opt.GuardianReactions = !confused && opt.ReactionTime ? 1 : 0;
         opt.PreyHitThisTurn = false;
+        opt.ApproachedPrey = null;
+        opt.ApproachingMount = null;
         Dirty(uid, opt);
     }
 

@@ -223,7 +223,11 @@ public sealed partial class CFWeaponSystem : EntitySystem
     public float ThrowRange(EntityUid item, float handRange)
     {
         var increment = ThrownIncrement(item);
-        return increment > 0 ? increment * CFMelee.MaxRangeIncrements / CFMelee.FeetPerTile : handRange;
+        if (increment <= 0)
+            return handRange;
+
+        increment += Comp<CFWeaponComponent>(item).PendingLaunchFeet;
+        return increment * CFMelee.MaxRangeIncrements / CFMelee.FeetPerTile;
     }
 
     /// <summary>

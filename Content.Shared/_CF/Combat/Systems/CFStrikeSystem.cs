@@ -210,6 +210,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnThrown(Entity<CFWeaponComponent> weapon, ref ThrownEvent args)
     {
+        weapon.Comp.FlightLaunchFeet = weapon.Comp.PendingLaunchFeet;
         if (_weapons.ThrownIncrement(weapon) <= 0
             || !TryComp(weapon, out ThrownItemComponent? thrown)
             || thrown.ThrownTime is not { } start
@@ -239,6 +240,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         // Far Lobber: a bomb's range increment is 30 feet.
         if (weapon.Comp.Group == CFWeaponGroup.Bomb && CompOrNull<CFCombatOptionsComponent>(thrower)?.FarLobber == true)
             stats = stats with { RangeIncrementFeet = Math.Max(stats.RangeIncrementFeet, 30) };
+
+        if (weapon.Comp.FlightLaunchFeet > 0)
+            stats = stats with { RangeIncrementFeet = stats.RangeIncrementFeet + weapon.Comp.FlightLaunchFeet };
 
         // Only a living enemy stops it. It flies on past an ally or a body.
         if (!TryComp(args.Target, out MobStateComponent? mob)

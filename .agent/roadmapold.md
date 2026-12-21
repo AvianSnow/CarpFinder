@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Galloping Launch, 21 December 2026
+
+Rangers can use a one-action flourish to throw a held weapon after their mount approaches their hunted prey. The extra 15 feet per increment becomes 20 for a mount with Speed 40 or more. The throw carries its own bonus through impact. A new turn or six seconds clears the approach. The full Tools build, 68 tests and 184 seconds in Sky Castle gameplay passed without logged errors.
+
 ## Acclimated Mount, 21 December 2026
 
 A Champion with Faithful Steed and trained Survival can choose terrain for their mount. It ignores matching difficult ground and treats greater difficulty as ordinary difficulty. This uses the Ranger’s terrain categories because maps have no biome boundaries. Aquatic and Sky require matching movement speeds. Experts can plan a change at the next long rest. The full Tools build, 53 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

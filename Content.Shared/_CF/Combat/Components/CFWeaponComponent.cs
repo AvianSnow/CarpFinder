@@ -33,6 +33,12 @@ public sealed partial class CFWeaponComponent : Component
     /// <summary>Not meant as a weapon: −2 item penalty to attack, as a shovel swung at someone.</summary>
     [DataField, AutoNetworkedField]
     public bool Improvised;
+
+    /// <summary>Set only around the stock throw call. That action pays for the throw.</summary>
+    public int PendingLaunchFeet;
+
+    /// <summary>The range bonus carried by this flight, reset on each new throw.</summary>
+    public int FlightLaunchFeet;
 }
 
 public enum CFWeaponCategory : byte

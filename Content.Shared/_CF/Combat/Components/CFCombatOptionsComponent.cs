@@ -668,6 +668,11 @@ public sealed partial class CFCombatOptionsComponent : Component
     /// <summary>Server-only. The ranger's hunted creature.</summary>
     public EntityUid? Prey;
 
+    /// <summary>Galloping Launch remembers which mount approached which prey this turn.</summary>
+    public EntityUid? ApproachedPrey;
+    public EntityUid? ApproachingMount;
+    public TimeSpan ApproachExpires;
+
     public bool PreyHitThisTurn;
 
     /// <summary>0 when Devise a Stratagem has not stored a d20.</summary>
