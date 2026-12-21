@@ -609,7 +609,9 @@
   - "Trained in Intimidation"
   requiresSkill: Intimidation
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: GroupCoercion
 
 - type: cfFeat
   id: CFGroupImpression
@@ -764,7 +766,9 @@
   - "Expert in Intimidation"
   requiresSkill: Intimidation
   requiresRank: Expert
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: LastingCoercion
 
 - type: cfFeat
   id: CFLeadClimber
@@ -984,7 +988,9 @@
   - "Trained in Intimidation"
   requiresSkill: Intimidation
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: QuickCoercion
 
 - type: cfFeat
   id: CFQuickDisguise

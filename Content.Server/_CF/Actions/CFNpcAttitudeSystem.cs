@@ -31,6 +31,7 @@ public sealed class CFConversation
     public TimeSpan Until;
     public bool Requested;
     public bool CanRetry;
+    public TimeSpan? CompliesUntil;
 }
 
 /// <summary>Right-click a shopkeeper or a tribe member to talk. No player character is an NPC target.</summary>
@@ -69,6 +70,7 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
         if (!args.CanAccess || !args.CanInteract || !CanTalk(user, target, out var contact))
             return;
 
+        AddCoercion(user, target, contact, args);
         var conversation = Conversation(contact, user);
         if (conversation == null || conversation.CanRetry)
         {
@@ -197,6 +199,11 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
             || !component.Speakers.TryGetValue(user, out var conversation))
             return null;
 
+        if (conversation.CompliesUntil is { } end && _timing.CurTime >= end)
+        {
+            conversation.Attitude = CFNpcAttitude.Unfriendly;
+            conversation.CompliesUntil = null;
+        }
         if (conversation.Until > _timing.CurTime)
             return conversation;
 

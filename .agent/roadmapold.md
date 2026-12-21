@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Coercion in NPC conversations, 21 December 2026
+
+Out of combat, adventurers can use Intimidation to get passage or a personal shop discount for a limited time. Group Coercion, Lasting Coercion and Quick Coercion change the audience, duration or time spent. The NPC remembers the threat when the favor ends. The full build and all 106 integration checks passed. Sky Castle gameplay lasted 183 seconds with no client or server errors.
+
 ## Glad-Hand and Group Impression, 21 December 2026
 
 A regular group introduction rolls once against up to five listeners, with a penalty of 2. Group Impression lifts the penalty and raises the limit with Diplomacy training. Glad-Hand offers an immediate greeting with one timed retry if it goes badly. Tests cover the right-click offers on kobolds and NPC shopkeepers. The full build and all 89 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

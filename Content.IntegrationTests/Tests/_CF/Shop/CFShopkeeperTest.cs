@@ -159,6 +159,62 @@ public sealed class CFShopkeeperTest : GameTest
     }
 
     [Test]
+    public async Task CoercionUsesOneRoundWithTrainingAndTheOffersAreIndependent()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default;
+        Entity<CFShopkeeperComponent> first = default, second = default;
+        await Server.WaitAssertion(() =>
+        {
+            first = Keeper();
+            var another = SEntMan.SpawnAttachedTo("CFMobUristShopkeeper", _map.Local(2, 0));
+            second = (another, SEntMan.GetComponent<CFShopkeeperComponent>(another));
+            SEntMan.System<CFGOAPDriverSystem>().Pause(first.Owner);
+            SEntMan.System<CFGOAPDriverSystem>().Pause(second.Owner);
+            user = Speaker();
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.CoercionLimit(user), Is.EqualTo(1));
+            Assert.That(system.StartGroup(user, first, coerce: true, all: true), Is.False);
+            foreach (var id in new[] { "CFQuickCoercion", "CFLastingCoercion", "CFGroupCoercion" })
+            {
+                var feat = Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>(id));
+                SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, feat);
+            }
+            Assert.That(system.CoercionLimit(user), Is.EqualTo(5));
+            Assert.That(system.StartGroup(user, first, coerce: true, all: true));
+            Assert.That(SEntMan.HasComponent<CFShopkeeperDealComponent>(user), Is.False);
+        });
+
+        await RunSeconds(7f);
+        await Server.WaitAssertion(() =>
+        {
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            var prices = SEntMan.System<CFShopkeeperSystem>();
+            Assert.That(prices.MarkupFor(first, user), Is.EqualTo(180));
+            Assert.That(prices.MarkupFor(second, user), Is.EqualTo(180));
+            Assert.That(system.StartGroup(user, first, coerce: true), Is.False);
+            var firstOffer = SEntMan.GetComponent<CFConversationComponent>(first).Speakers[user];
+            Assert.That(firstOffer.CompliesUntil, Is.GreaterThan(Server.ResolveDependency<IGameTiming>().CurTime + System.TimeSpan.FromMinutes(19)));
+            firstOffer.CompliesUntil = System.TimeSpan.Zero;
+            Assert.That(system.Attitude(user, first), Is.EqualTo(CFNpcAttitude.Unfriendly));
+            Assert.That(system.Attitude(user, second), Is.EqualTo(CFNpcAttitude.Indifferent));
+        });
+    }
+
+    [Test]
+    public async Task CoercionCannotStartDuringAFight()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var keeper = Keeper();
+            var user = Speaker();
+            SEntMan.System<CFFightSystem>().NoteAttack(user, keeper);
+            Assert.That(SEntMan.System<CFNpcAttitudeSystem>().StartGroup(user, keeper, coerce: true), Is.False);
+        });
+    }
+
+    [Test]
     public async Task ImpressionTakesTimeAndBelongsToOneSpeaker()
     {
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);

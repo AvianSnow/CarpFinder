@@ -1,3 +1,8 @@
+cf-coerce-discount = Coerce the shopkeeper into granting a discount
+cf-coerce-passage = Coerce the tribe into granting passage
+cf-coerce-group = Coerce nearby listeners ({ $count })
+cf-coerce-hostile = Your threat made them hostile. They will ignore further threats.
+cf-coerce-refused = They refuse and take offense.
 cf-attitude-impress = Make an Impression
 cf-attitude-group = Make an Impression on nearby listeners ({ $count })
 cf-attitude-quick = Make an Impression immediately

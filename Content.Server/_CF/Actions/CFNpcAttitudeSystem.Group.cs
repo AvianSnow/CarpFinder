@@ -4,6 +4,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Shop;
 using Content.Shared.DoAfter;
 using Content.Shared.Mobs.Components;
@@ -33,16 +34,26 @@ public sealed partial class CFNpcAttitudeSystem
         return (limit, 0);
     }
 
+    private bool CanListen(EntityUid user, EntityUid target, bool coerce, out EntityUid contact)
+    {
+        return CanTalk(user, target, out contact) && (coerce
+            ? CanCoerce(user, target, contact)
+            : Conversation(contact, user) == null);
+    }
+
     /// <summary>The clicked listener comes first, then the closest available conversations.</summary>
-    public List<EntityUid> Listeners(EntityUid user, EntityUid target)
+    public List<EntityUid> Listeners(EntityUid user, EntityUid target, bool coerce = false)
     {
         var subjects = new List<EntityUid>();
-        if (!CanTalk(user, target, out var first) || Conversation(first, user) != null)
+        if (!CanListen(user, target, coerce, out var first))
             return subjects;
 
         subjects.Add(target);
         var contacts = new HashSet<EntityUid> { first };
-        var limit = GroupSize(user).Limit;
+        var limit = coerce ? CoercionLimit(user) : GroupSize(user).Limit;
+        if (limit == 1)
+            return subjects;
+
         var here = _transform.GetMapCoordinates(user);
         var nearby = _lookup.GetEntitiesInRange<MobStateComponent>(here, 4f)
             .Where(other => HasComp<CFShopkeeperComponent>(other) || HasComp<CFGOAPSocialComponent>(other))
@@ -50,7 +61,7 @@ public sealed partial class CFNpcAttitudeSystem
 
         foreach (var other in nearby)
         {
-            if (!CanTalk(user, other, out var contact) || Conversation(contact, user) != null || !contacts.Add(contact))
+            if (!CanListen(user, other, coerce, out var contact) || !contacts.Add(contact))
                 continue;
             subjects.Add(other.Owner);
             if (subjects.Count >= limit)
@@ -60,17 +71,23 @@ public sealed partial class CFNpcAttitudeSystem
         return subjects;
     }
 
-    public bool StartGroup(EntityUid user, EntityUid target)
+    public bool StartGroup(EntityUid user, EntityUid target, bool coerce = false, bool all = false)
     {
-        var subjects = Listeners(user, target);
-        if (subjects.Count < 2)
+        var subjects = Listeners(user, target, coerce);
+        if (subjects.Count == 0 || ((!coerce || all) && subjects.Count < 2))
             return false;
 
+        if (coerce && !all && subjects.Count > 1)
+            subjects.RemoveRange(1, subjects.Count - 1);
+
+        var time = coerce && CompOrNull<CFCombatOptionsComponent>(user)?.QuickCoercion == true
+            ? (float) CFBonusSystem.Round.TotalSeconds : TalkSeconds;
+
         EnsureComp<CFSkillActionsComponent>(user);
-        var ev = new CFGroupImpressDoAfterEvent();
+        var ev = new CFConversationDoAfterEvent { Coerce = coerce };
         foreach (var listener in subjects)
             ev.Listeners.Add(GetNetEntity(listener));
-        return BeginTalk(new DoAfterArgs(EntityManager, user, TalkSeconds, ev, user, target)
+        return BeginTalk(new DoAfterArgs(EntityManager, user, time, ev, user, target)
         {
             BreakOnMove = true,
             BreakOnDamage = true,
@@ -79,19 +96,19 @@ public sealed partial class CFNpcAttitudeSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnGroup(Entity<CFSkillActionsComponent> ent, ref CFGroupImpressDoAfterEvent args)
+    private void OnGroup(Entity<CFSkillActionsComponent> ent, ref CFConversationDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled || args.Target is not { } target)
             return;
 
         args.Handled = true;
-        var (limit, modifier) = GroupSize(ent);
+        var (limit, modifier) = args.Coerce ? (CoercionLimit(ent), 0) : GroupSize(ent);
         var subjects = new List<EntityUid>();
         var contacts = new List<EntityUid>();
         foreach (var id in args.Listeners)
         {
-            if (!TryGetEntity(id, out var listener) || !CanTalk(ent, listener.Value, out var contact)
-                || Conversation(contact, ent) != null || contacts.Contains(contact))
+            if (!TryGetEntity(id, out var listener) || !CanListen(ent, listener.Value, args.Coerce, out var contact)
+                || contacts.Contains(contact))
                 continue;
             contacts.Add(contact);
             subjects.Add(listener.Value);
@@ -102,8 +119,14 @@ public sealed partial class CFNpcAttitudeSystem
         if (subjects.Count == 0 || subjects[0] != target)
             return;
 
-        var degrees = _conditions.RollGroupWill(ent, "Diplomacy", subjects, subjects.Count == 1 ? 0 : modifier);
+        var skill = args.Coerce ? "Intimidation" : "Diplomacy";
+        var degrees = _conditions.RollGroupWill(ent, skill, subjects, subjects.Count == 1 ? 0 : modifier);
         for (var i = 0; i < degrees.Count; i++)
-            RecordImpression(ent, subjects[i], contacts[i], degrees[i], false);
+        {
+            if (args.Coerce)
+                ResolveCoercion(ent, subjects[i], contacts[i], degrees[i]);
+            else
+                RecordImpression(ent, subjects[i], contacts[i], degrees[i], false);
+        }
     }
 }
