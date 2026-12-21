@@ -15,6 +15,9 @@ public sealed partial class CFCombatantComponent : Component
     public int Level = 1;
 
     [DataField, AutoNetworkedField]
+    public CFSize Size = CFSize.Medium;
+
+    [DataField, AutoNetworkedField]
     public int ArmorClass = 10;
 
     /// <summary>

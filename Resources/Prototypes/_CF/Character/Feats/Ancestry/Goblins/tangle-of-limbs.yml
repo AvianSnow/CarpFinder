@@ -13,4 +13,6 @@
     - "dokkaebi goblin heritage or Tian Xia origin"
   trainedSkills:
     - Athletics
-  pendingAction: true
+  grants:
+    - !type:CFGrantFeat
+      feat: CFTitanWrestler

@@ -54,6 +54,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private CFSizeSystem _sizes = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -138,7 +139,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
             return maneuver;
         }
 
-        if (!_actions.TrySpendActions(user, 1))
+        if (!_sizes.CanManeuver(user, target) || !_actions.TrySpendActions(user, 1))
             return CFManeuver.None;
 
         if (maneuver == CFManeuver.Shove)
@@ -233,7 +234,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
 
     public bool TryGrapple(EntityUid user, EntityUid target)
     {
-        if (!_actions.TrySpendActions(user, 1))
+        if (!_sizes.CanManeuver(user, target) || !_actions.TrySpendActions(user, 1))
             return false;
 
         var bonus = _activities.ManeuverBonus(user, t => t.Grapple);

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Creature size and maneuvers, 21 December 2026
+
+Ancestry, heritage, companion choices and monster stats set combat size. Shove, Disarm, Trip, Reposition and Grapple check size before spending an action. Titan Wrestler, Tangle of Limbs and Larger Than Life raise the limit. Inevitable Return matches Small and Medium corpses and skips other sizes. The Tools build and 184 seconds in a local Sky Castle round passed with clear logs. All 145 tests passed after fixing a random Fortitude save in the Necromancer test.
+
 ## Gliding between levels, 21 December 2026
 
 Leshies with Leaf or Cat Fall, Windweb Tripkees and a Summoner's manifested eidolon can glide 25 feet forward and 5 feet down per round. Tripkees descend 10 feet with a hand occupied. The glide uses vertical physics and can be renewed in midair. Perpetual Flight remains outside the level 10 scope. The full Tools build, 113 tests and 184 seconds in Sky Castle gameplay passed without logged errors.

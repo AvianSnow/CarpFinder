@@ -75,6 +75,20 @@ public sealed class CFHeritageTest : GameTest
     }
 
     [Test]
+    public async Task PixieChangesTheSizeUsedForCombat()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var sizes = SEntMan.System<CFSizeSystem>();
+            Assert.That(sizes.Size(Built("Sprite", "Draxie")), Is.EqualTo(CFSize.Tiny));
+            Assert.That(sizes.Size(Built("Sprite", "Pixie")), Is.EqualTo(CFSize.Small));
+            var bear = SEntMan.SpawnAttachedTo("CFMobGrizzlyBear", _map.Local(1, 0));
+            Assert.That(sizes.Size(bear), Is.EqualTo(CFSize.Large));
+        });
+    }
+
+    [Test]
     public async Task EveryResistanceHeritageResistsHalfItsLevel()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

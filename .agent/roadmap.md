@@ -22,7 +22,7 @@ The big systems. Each one unlocks options that say `TBA` today, listed after it.
 
 - [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
 - [ ] **More water rules.** Add Marsh Runner's Balance benefits when marsh Balance exists and the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Size.** Stored and unused: no reach, space or limit on Shove, Grapple and Trip by size, and no bigger body. Waiting: Larger Than Life, Increased Size, Shrink Down, Powerful Shove, Titan Wrestler, Inevitable Return's size check, Pixie's size, the grizzly bear's Large body.
+- [ ] **Size.** Apply space and reach to bodies and attacks. Add the Inventor's Increased Size, the Summoner's Shrink Down and the Fighter's Powerful Shove.
 - [ ] **Hero Points.**
 - [ ] **Mounted options.** The Ride feat, Faithful Steed, Acclimated Mount, Galloping Launch, Steed Form, Rough Rider, mount support benefits, rider size and Gallop. Barding needs a pet slot and an AC path (`ArmorFromEquipment` is off for creatures with printed AC), so `CFRatArmor` cannot be worn.
 - [ ] **Conditions still missing:** petrified, stunned with a duration, retching to end sickened. Deafened does not make a creature immune to auditory effects, and fascinated does not end when it is attacked.
@@ -77,7 +77,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 **General and skill feats** (`.agent/port-scripts/general_feats.py`: add to `WORKING` and `NOTES`, then run it)
 
-- [ ] First the ones other options hand out: Group Coercion, Ride, Combat Climber, Terrain Stalker, Quick Squeeze, Specialty Crafting, Steady Balance, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Quick Disguise, Lengthy Diversion, Snare Crafting, Impressive Performance, Titan Wrestler, Hobnobber.
+- [ ] First the ones other options hand out: Group Coercion, Ride, Combat Climber, Terrain Stalker, Quick Squeeze, Specialty Crafting, Steady Balance, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Quick Disguise, Lengthy Diversion, Snare Crafting, Impressive Performance, Hobnobber.
 - [ ] Bon Mot, Dirty Trick and Fascinating Performance work only for the Swashbuckler style that grants them.
 - [ ] Weapon Proficiency gives martial weapons only, not the advanced one a martial-trained character should get. Toughness and Fleet do not show in the builder's preview.
 - [ ] 119 prerequisites are still text only (familiars, class features, an innovation, a focus pool, an age).

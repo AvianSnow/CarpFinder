@@ -5,6 +5,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Factions;
+using Content.Shared.Inventory;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
@@ -77,6 +78,65 @@ public sealed class CFManeuverTest : GameTest
         var uid = SEntMan.SpawnAttachedTo(item, _map.Local(0, 0));
         Assert.That(Hands.TryPickupAnyHand(mob, uid, checkActionBlocker: false));
         return uid;
+    }
+
+    [Test]
+    public async Task OversizedTargetsCostNothingUntilTheWrestlerQualifies()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Mob("CFManeuverHero", 0, 40);
+            var foe = Mob("CFManeuverFoe", 1);
+            var actor = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            actor.Size = CFSize.Small;
+            var target = SEntMan.GetComponent<CFCombatantComponent>(foe);
+            target.Size = CFSize.Large;
+            var pool = SEntMan.EnsureComponent<CFActionPoolComponent>(hero);
+            pool.Stamina = 3;
+            Assert.That(Maneuvers.CanUse(hero, CFBasicAction.Grapple, foe), Is.False);
+            Assert.That(Maneuvers.TryManeuver(hero, foe), Is.EqualTo(CFManeuver.None));
+            Give(foe, "CFSteelShield");
+            Assert.That(Maneuvers.TryManeuver(hero, foe), Is.EqualTo(CFManeuver.None));
+            Assert.That(Maneuvers.TryGrapple(hero, foe), Is.False);
+            Assert.That(Maneuvers.TryTrip(hero, foe), Is.False);
+            Assert.That(Maneuvers.TryReposition(hero, foe), Is.False);
+            Assert.That(pool.Stamina, Is.EqualTo(3f));
+            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFTitanWrestler");
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFTitanWrestler");
+            Assert.That(Maneuvers.CanUse(hero, CFBasicAction.Grapple, foe));
+            Assert.That(Maneuvers.CanTrip(hero, foe));
+            actor.Size = CFSize.Tiny;
+            Assert.That(Maneuvers.CanTrip(hero, foe), Is.False);
+            target.Size = CFSize.Medium;
+            Assert.That(Maneuvers.TryTrip(hero, foe));
+            Assert.That(pool.Stamina, Is.EqualTo(2f));
+        });
+    }
+
+    [Test]
+    public async Task LargerThanLifeCountsOnlyWornHeavyArmor()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Mob("CFManeuverHero", 0);
+            var foe = Mob("CFManeuverFoe", 1);
+            var sizes = SEntMan.System<CFSizeSystem>();
+            SEntMan.GetComponent<CFCombatantComponent>(hero).Size = CFSize.Tiny;
+            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFLargerThanLifeGuardian");
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, feat.Grants, "feat:CFLargerThanLifeGuardian");
+            Assert.That(sizes.CanManeuver(hero, foe), Is.False);
+            var plate = SEntMan.SpawnAttachedTo("CFHalfPlate", _map.Local(0, 0));
+            Assert.That(SEntMan.System<InventorySystem>().TryEquip(hero, plate, "outerClothing", silent: true, force: true));
+            Assert.That(sizes.CanManeuver(hero, foe));
+            Assert.That(sizes.Size(hero), Is.EqualTo(CFSize.Tiny));
+            SEntMan.GetComponent<CFCombatantComponent>(foe).Size = CFSize.Large;
+            Assert.That(sizes.CanManeuver(hero, foe), Is.False);
+            var limbs = Server.ProtoMan.Index<CFFeatPrototype>("CFTangleofLimbs");
+            SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, limbs.Grants, "feat:CFTangleofLimbs");
+            Assert.That(sizes.CanManeuver(hero, foe));
+        });
     }
 
     [Test]

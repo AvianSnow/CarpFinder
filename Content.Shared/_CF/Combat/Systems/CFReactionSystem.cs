@@ -1120,6 +1120,7 @@ public sealed partial class CFReactionSystem : EntitySystem
             return;
 
         var dead = args.Target;
+        var size = CompOrNull<CFCombatantComponent>(dead)?.Size ?? CFSize.Medium;
         foreach (var (uid, reactions) in _lookup.GetEntitiesInRange<CFReactionsComponent>(Transform(dead).Coordinates, DropSearchRange))
         {
             if (uid == dead)
@@ -1130,7 +1131,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                 var reaction = known.Reaction;
                 if (reaction.Trigger != CFReactionTrigger.CreatureDied
                     || (_transform.GetWorldPosition(uid) - _transform.GetWorldPosition(dead)).Length() > reaction.RangeFeet / CFMelee.FeetPerTile
-                    || reaction.CreatesThrall && !_factions.CanHarm(uid, dead)
+                    || reaction.CreatesThrall && (size is not (CFSize.Small or CFSize.Medium) || !_factions.CanHarm(uid, dead))
                     || !TrySpend(uid, known))
                 {
                     continue;
@@ -1139,7 +1140,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                 // Inevitable Return: a thrall rises from the corpse.
                 if (reaction.CreatesThrall)
                 {
-                    var rise = new Content.Shared.CF.Classes.CFCreateThrallsEvent(1, Transform(dead).Coordinates, Teamwork: false);
+                    var rise = new Content.Shared.CF.Classes.CFCreateThrallsEvent(1, Transform(dead).Coordinates, Teamwork: false, Size: size);
                     RaiseLocalEvent(uid, ref rise);
                 }
 

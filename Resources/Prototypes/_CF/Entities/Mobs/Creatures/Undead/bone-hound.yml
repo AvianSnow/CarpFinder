@@ -64,6 +64,7 @@
       conditions: [ Asleep, Paralyzed, Calmed, Charmed, Frightened, Confused, Controlled, Fleeing ]
       traits: [ Mental, Death, Disease, Poison ]
     - type: CFCombatant
+      size: Large
       level: 2
       armorClass: 16
       speedFeet: 40

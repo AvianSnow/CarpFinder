@@ -57,7 +57,7 @@ public sealed partial class CFManeuverSystem
     /// <summary>A Trip needs a free hand, or a held weapon with the trip trait, and the target in its reach and standing.</summary>
     public bool CanTrip(EntityUid user, EntityUid target)
     {
-        if (_conditions.IsProne(target))
+        if (_conditions.IsProne(target) || !_sizes.CanManeuver(user, target))
             return false;
 
         var reach = CFFlanking.DefaultReachFeet;
@@ -122,7 +122,7 @@ public sealed partial class CFManeuverSystem
     /// </summary>
     public bool FollowUp(EntityUid user, EntityUid target, CFFollowUp kind, bool free)
     {
-        if (!_net.IsServer || kind == CFFollowUp.None || !_mobState.IsAlive(target))
+        if (!_net.IsServer || kind == CFFollowUp.None || !_mobState.IsAlive(target) || !_sizes.CanManeuver(user, target))
             return false;
 
         if (kind == CFFollowUp.Knockdown && _conditions.IsProne(target)

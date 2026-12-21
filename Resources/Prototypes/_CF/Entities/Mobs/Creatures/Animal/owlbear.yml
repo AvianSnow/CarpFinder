@@ -45,6 +45,7 @@
       lowLightVision: true
       impreciseFeet: 30
     - type: CFCombatant
+      size: Large
       level: 4
       armorClass: 21
       speedFeet: 25

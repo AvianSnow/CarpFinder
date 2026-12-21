@@ -60,6 +60,7 @@
   - type: CFSenses
     darkvision: true
   - type: CFCombatant
+    size: Small
     level: -1
     armorClass: 16
     thinkingTimer: 0.2

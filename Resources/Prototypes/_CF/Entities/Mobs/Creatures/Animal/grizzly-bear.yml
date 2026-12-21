@@ -36,6 +36,7 @@
     - type: CFCombatant
       level: 3
       armorClass: 17
+      size: Large
       speedFeet: 35
       maxHp: 59
       currentHp: 59

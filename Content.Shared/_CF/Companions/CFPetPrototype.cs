@@ -36,6 +36,14 @@ public sealed partial class CFPetPrototype : IPrototype
     [DataField]
     public string Size = "Small";
 
+    // When the entry offers two sizes, use the larger one for a mount and the smaller otherwise.
+    public CFSize BodySize => Size switch
+    {
+        "Small or Medium" => Mount ? CFSize.Medium : CFSize.Small,
+        "Medium or Large" => Mount ? CFSize.Large : CFSize.Medium,
+        _ => Enum.TryParse<CFSize>(Size, out var size) ? size : CFSize.Medium,
+    };
+
     [DataField]
     public int Strength = 2;
 

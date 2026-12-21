@@ -97,7 +97,7 @@ public sealed partial class CFNecromancerComponent : Component
 /// is where they rise, beside the caster when null, and <paramref name="Teamwork"/> allows the Reaper's free Strike.
 /// </summary>
 [ByRefEvent]
-public readonly record struct CFCreateThrallsEvent(int Count, EntityCoordinates? At = null, bool Teamwork = true);
+public readonly record struct CFCreateThrallsEvent(int Count, EntityCoordinates? At = null, bool Teamwork = true, CFSize Size = CFSize.Medium);
 
 /// <summary>Raised on a caster to send a thrall at an enemy.</summary>
 [ByRefEvent]

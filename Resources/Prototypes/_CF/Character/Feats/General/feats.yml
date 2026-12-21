@@ -1401,7 +1401,9 @@
   - "Trained in Athletics"
   requiresSkill: Athletics
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: TitanWrestler
 
 - type: cfFeat
   id: CFToughness

@@ -83,6 +83,11 @@ public sealed partial class CFThrallServerSystem : EntitySystem
         {
             var thrall = SpawnAttachedTo("CFThrall", args.At == null ? origin.Offset(Offsets[i % Offsets.Length]) : origin);
             _companions.Bind(ent, thrall);
+            if (TryComp(thrall, out CFCombatantComponent? combat))
+            {
+                combat.Size = args.Size;
+                Dirty(thrall, combat);
+            }
 
             var comp = EnsureComp<CFThrallComponent>(thrall);
             comp.Necromancer = ent;

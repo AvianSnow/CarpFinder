@@ -30,6 +30,7 @@
     prototypes: [ CFGoblinAmbushLeaderGear ]
   - type: CombatMode
   - type: CFCombatant
+    size: Small
     level: 2
     armorClass: 19
     speedFeet: 25

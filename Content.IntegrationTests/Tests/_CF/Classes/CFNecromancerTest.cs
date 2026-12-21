@@ -236,8 +236,11 @@ public sealed class CFNecromancerTest : GameTest
     }
 
     /// <summary>Inevitable Return: a thrall rises where an enemy died within 30 feet.</summary>
-    [Test]
-    public async Task InevitableReturnRaisesAThrallFromTheCorpse()
+    [TestCase(CFSize.Tiny, false)]
+    [TestCase(CFSize.Small, true)]
+    [TestCase(CFSize.Medium, true)]
+    [TestCase(CFSize.Large, false)]
+    public async Task InevitableReturnRaisesAThrallFromTheCorpse(CFSize size, bool rises)
     {
         _map = await CFDevMap.Load(Pair, Footprint);
         EntityUid hero = default;
@@ -246,12 +249,16 @@ public sealed class CFNecromancerTest : GameTest
             hero = Necromancer();
             GiveFeature(hero, "Inevitable Return");
             var foe = Spawn("CFNecroFoe", 3);
+            SEntMan.GetComponent<CFCombatantComponent>(foe).Size = size;
             SEntMan.System<CFDyingSystem>().Kill(foe, hero);
         });
         await Pair.RunTicksSync(3);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(CountThralls(hero), Is.EqualTo(1));
+            Assert.That(CountThralls(hero), Is.EqualTo(rises ? 1 : 0));
+            if (!rises)
+                return;
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(FirstThrall(hero)).Size, Is.EqualTo(size));
             var at = SEntMan.System<SharedTransformSystem>().GetWorldPosition(FirstThrall(hero));
             var corpse = SEntMan.System<SharedTransformSystem>().ToMapCoordinates(_map.Local(3, 0)).Position;
             Assert.That((at - corpse).Length(), Is.LessThan(0.6f), "It rises on the corpse.");
@@ -331,6 +338,8 @@ public sealed class CFNecromancerTest : GameTest
             GiveFeature(hero, "Mastery of Life and Death");
             GiveFeat(hero, "CFInvertHarm");
             var foe = Spawn("CFNecroFoe", 1);
+            // Even a natural 20 must fail. A successful basic save can halve a roll of 1 to zero.
+            SEntMan.GetComponent<CFCombatantComponent>(foe).PrintedFortitude = -50;
             Effects.ResolveTarget(SEntMan.Spawn("CFHeal", MapCoordinates.Nullspace), hero, foe);
             hurt = 500 - Hp(foe);
 

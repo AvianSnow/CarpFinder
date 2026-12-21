@@ -52,6 +52,7 @@
   - type: CFSenses
     darkvision: true
   - type: CFCombatant
+    size: Small
     level: 2
     armorClass: 18
     speedFeet: 25

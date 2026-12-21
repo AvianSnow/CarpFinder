@@ -429,6 +429,9 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField]
     public bool PowerfulLeap;
 
+    [DataField, AutoNetworkedField] public bool TitanWrestler;
+    [DataField, AutoNetworkedField] public bool LargerThanLife;
+
     [DataField, AutoNetworkedField] public bool RagingAthlete;
     [DataField, AutoNetworkedField] public bool FlamboyantAthlete;
 
@@ -973,6 +976,8 @@ public enum CFCombatOption : byte
     ChanneledProtection,
     QuickJump,
     PowerfulLeap,
+    TitanWrestler,
+    LargerThanLife,
     RagingAthlete,
     FlamboyantAthlete,
     Pickpocket,
