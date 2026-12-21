@@ -10,5 +10,9 @@
     - "Bard"
   prerequisites:
     - "zoophonia muse"
+  requiresChoice:
+    - MuseZoophonia
   action: Free
-  pendingAction: true
+  grants:
+    - !type:CFGrantOption
+      option: ZoophonicComposition

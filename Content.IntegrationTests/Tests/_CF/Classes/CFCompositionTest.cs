@@ -1,5 +1,11 @@
 using Content.IntegrationTests.Tests.CF.Combat;
+using Content.Shared.Actions;
+using Content.Shared.Actions.Events;
+using Content.Server.CF.Actions;
+using Content.Server.CF.Companions;
+using Content.Server.CF.GOAP.Society;
 using Content.Shared.CF.Classes;
+using Content.Shared.CF.Companions;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
@@ -123,6 +129,109 @@ public sealed class CFCompositionTest : GameTest
             Assert.That(warrior, Is.True);
             Assert.That(enigma, Is.True);
             Assert.That(polymath, Is.True);
+        });
+    }
+
+    [Test]
+    public async Task ZoophoniaTeachesSummoningAndPerformanceBasedOrders()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var bard = Spawn(0);
+            var boar = SEntMan.SpawnAttachedTo("CFMobBoar", _map.Local(1, 0));
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.RequestByPerformance(bard, boar), Is.False);
+            var scores = SEntMan.GetComponent<CFAbilityScoreComponent>(bard);
+            scores.AbilityModifiers[CFAbility.Wisdom] = -100;
+            scores.AbilityModifiers[CFAbility.Charisma] = 100;
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            features.ApplyClassChoice(bard, Server.ProtoMan.Index(new ProtoId<CFClassChoicePrototype>("MuseZoophonia")), 1);
+            Assert.That(features.HasFeat(bard, "CFZoophonicCommunication"));
+            Assert.That(SEntMan.System<SharedActionsSystem>().GetActions(bard)
+                .Any(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == "CFSummonAnimal"));
+
+            Assert.That(system.StartEmpathy(bard, boar), Is.False);
+            Assert.That(system.RequestByPerformance(bard, boar));
+            Assert.That(SEntMan.System<CFGOAPTribeSystem>().Ignores(boar, bard));
+            Assert.That(system.Attitude(bard, boar), Is.EqualTo(CFNpcAttitude.Indifferent));
+            Assert.That(system.RequestByPerformance(bard, boar), Is.False);
+            Assert.That(system.AskToSeek(bard, boar), Is.False);
+            var horse = SEntMan.SpawnAttachedTo("CFTrainedHorse", _map.Local(-1, 0));
+            var orders = SEntMan.System<CFTrainedMountSystem>();
+            Assert.That(orders.Order(bard, horse, CFAnimalOrder.Stay));
+            Assert.That(orders.ObeysOrder(bard, horse, CFNpcAttitude.Hostile), Is.False);
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task BestialSnarlingReachesEnemiesNextToAnAnimalAndRespectsImmunity(bool useNature)
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 7, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var bard = Spawn(0);
+            var scores = SEntMan.GetComponent<CFAbilityScoreComponent>(bard);
+            scores.AbilityModifiers[CFAbility.Wisdom] = useNature ? 100 : -100;
+            scores.AbilityModifiers[CFAbility.Charisma] = useNature ? -100 : 100;
+            var pet = SEntMan.SpawnAttachedTo("CFCompanionHorse", _map.Local(4, 0));
+            var companion = SEntMan.GetComponent<CFCompanionComponent>(pet);
+            companion.Summoner = bard;
+            companion.PetId = "CFPetHorse";
+            var animal = SEntMan.SpawnAttachedTo("CFMobBoar", _map.Local(1, 0));
+            var foe = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(5, 0));
+            SEntMan.EnsureComponent<CFCombatantComponent>(foe);
+            SEntMan.EnsureComponent<CFAbilityScoreComponent>(foe);
+            var ally = Spawn(-1);
+            var distant = SEntMan.SpawnAttachedTo("CFMobBoar", _map.Local(2, 0));
+
+            var conditions = SEntMan.System<CFConditionSystem>();
+            Perform(bard, "CFActBestialSnarling");
+            Assert.That(conditions.Frightened(ally), Is.Zero);
+            Assert.That(conditions.Frightened(distant), Is.Zero);
+            Assert.That(conditions.Frightened(foe), Is.EqualTo(1));
+            Assert.That(conditions.Frightened(animal), Is.EqualTo(2));
+            conditions.ReduceFrightened(animal, 2);
+            Perform(bard, "CFActBestialSnarling");
+            Assert.That(conditions.Frightened(animal), Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task ZoophonicCompositionPaysOnlyTheNextCommandOncePerDay()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var bard = Spawn(0);
+            var pool = SEntMan.System<CFActionPoolSystem>();
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(bard,
+                Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFZoophonicComposition")));
+            var song = SEntMan.Spawn("CFActRallyingAnthem", MapCoordinates.Nullspace);
+            var command = SEntMan.Spawn("CFActCommandLeap", MapCoordinates.Nullspace);
+            var activity = new ActionPerformedEvent(bard, null);
+            Assert.That(pool.ActionCount(command, bard), Is.EqualTo(1));
+            SEntMan.EventBus.RaiseLocalEvent(song, ref activity);
+            Assert.That(pool.ActionCount(command, bard), Is.Zero);
+            Assert.That(pool.TrySpendActions(bard, 1));
+            Assert.That(pool.ActionCount(command, bard), Is.EqualTo(1), "An intervening action ends the opportunity.");
+
+            SEntMan.EventBus.RaiseLocalEvent(song, ref activity);
+            var before = pool.ReadyCount(bard);
+            SEntMan.EventBus.RaiseLocalEvent(command, ref activity);
+            Assert.That(pool.ReadyCount(bard), Is.EqualTo(before));
+            SEntMan.EventBus.RaiseLocalEvent(song, ref activity);
+            Assert.That(pool.ActionCount(command, bard), Is.EqualTo(1));
+
+            SEntMan.System<CFDailyUseSystem>().Restore(bard);
+            var hymn = SEntMan.Spawn("CFHymnOfHealing", MapCoordinates.Nullspace);
+            SEntMan.EventBus.RaiseLocalEvent(hymn, ref activity);
+            before = pool.ReadyCount(bard);
+            Assert.That(pool.TrySpendCommand(bard));
+            Assert.That(pool.ReadyCount(bard), Is.EqualTo(before));
+            Assert.That(pool.TrySpendCommand(bard));
+            Assert.That(pool.ReadyCount(bard), Is.EqualTo(before - 1));
         });
     }
 

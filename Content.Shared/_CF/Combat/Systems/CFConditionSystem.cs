@@ -1085,11 +1085,21 @@ public sealed partial class CFConditionSystem : EntitySystem
         return true;
     }
 
+    /// <summary>Both Zoophonic Communication and Bestial Snarling allow the better of these skills.</summary>
+    public bool PerformanceBeatsNature(EntityUid user)
+    {
+        return TryComp(user, out CFCombatantComponent? combat) && TryComp(user, out CFAbilityScoreComponent? abilities)
+            && CFDefense.SkillModifier(_prototypes, combat, abilities, "Performance", CFAbility.Charisma,
+                SkillBonus(user, "Performance"))
+            > CFDefense.SkillModifier(_prototypes, combat, abilities, "Nature", CFAbility.Wisdom,
+                SkillBonus(user, "Nature"));
+    }
+
     /// <summary>A group conversation rolls once. Aid and fortune apply only once, against the chosen listener.</summary>
     public List<CFDegree> RollGroupWill(EntityUid user, string skill, IReadOnlyList<EntityUid> listeners, int adjustment,
-        Func<EntityUid, int>? listenerBonus = null)
+        Func<EntityUid, int>? listenerBonus = null, CFAbility ability = CFAbility.Charisma)
     {
-        return RollGroupCharisma(user, skill, listeners, adjustment, target =>
+        return RollGroupSkill(user, skill, ability, listeners, adjustment, target =>
             10 + CFDefense.SaveModifier(_prototypes, CompOrNull<CFCombatantComponent>(target),
                 CompOrNull<CFAbilityScoreComponent>(target), CFDefenseType.Will,
                 DefenseStatus(target, CFDefenseType.Will), Frightened(target)), listenerBonus);
@@ -1129,6 +1139,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         return results;
     }
 
+    /// <summary>A d20 against a DC with a skill modifier already worked out, with the creature's reactions to a bad roll.</summary>
     private CFDegree RollSkillCheck(EntityUid user, string skill, int modifier, int dc)
     {
         var d20 = _random.Next(1, 21);

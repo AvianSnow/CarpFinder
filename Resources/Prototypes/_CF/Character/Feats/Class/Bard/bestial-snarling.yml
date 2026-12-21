@@ -14,5 +14,9 @@
     - "Mental"
   prerequisites:
     - "zoophonia muse"
+  requiresChoice:
+    - MuseZoophonia
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantAction
+      action: CFActBestialSnarling

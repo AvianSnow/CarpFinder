@@ -39,7 +39,7 @@ public sealed partial class CFNpcAttitudeSystem
     private static readonly ProtoId<CFTraitPrototype> Fungus = "Fungus";
     private static readonly ProtoId<CFTraitPrototype> Mindless = "Mindless";
 
-    private bool CanConverse(EntityUid user, EntityUid target)
+    private bool CanConverse(EntityUid user, EntityUid target, bool performing = false)
     {
         if (user == target || !Exists(user) || !Exists(target)
             || !TryComp(user, out CFCombatOptionsComponent? options)
@@ -49,18 +49,21 @@ public sealed partial class CFNpcAttitudeSystem
             || HasComp<ActorComponent>(target) || HasComp<CFPlayerCharacterComponent>(target)
             || !HasComp<CFCombatantComponent>(user) || !HasComp<CFAbilityScoreComponent>(user)
             || !_mobs.IsAlive(user) || !_mobs.IsAlive(target) || _conditions.Incapacitated(target)
-            || _conditions.Incapacitated(user) || _conditions.Deafened(user) || _conditions.Deafened(target)
+            || _conditions.Incapacitated(user) || !performing && _conditions.Deafened(user) || _conditions.Deafened(target)
             || !_blocker.CanSpeak(user) || !_blocker.CanInteract(user, target)
             || !_interaction.InRangeUnobstructed(user, target, 4f))
             return false;
+
+        if (performing)
+            return options.ZoophonicCommunication && traits.HasTrait(Animal);
 
         return options.AnimalEmpathy && traits.HasTrait(Animal)
             || options.PlantEmpathy && (traits.HasTrait(Plant) || traits.HasTrait(Fungus));
     }
 
-    private bool CanApproach(EntityUid user, EntityUid target)
+    private bool CanApproach(EntityUid user, EntityUid target, bool performing = false)
     {
-        return CanConverse(user, target)
+        return CanConverse(user, target, performing)
             && !(CompOrNull<CFWildListenerComponent>(target)?.PeaceUntil > _timing.CurTime)
             && Conversation(target, user) == null;
     }
@@ -69,7 +72,18 @@ public sealed partial class CFNpcAttitudeSystem
     private void OnEmpathyVerbs(Entity<CFGOAPComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
     {
         var user = args.User;
-        if (!args.CanAccess || !args.CanInteract || !CanApproach(user, ent))
+        if (!args.CanAccess || !args.CanInteract)
+            return;
+        if (CanApproach(user, ent, performing: true))
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cf-zoophonia-request"),
+                Act = () => RequestByPerformance(user, ent),
+            });
+        }
+
+        if (!CanApproach(user, ent))
             return;
 
         args.Verbs.Add(new InteractionVerb
@@ -77,6 +91,33 @@ public sealed partial class CFNpcAttitudeSystem
             Text = Loc.GetString("cf-empathy-talk"),
             Act = () => StartEmpathy(user, ent),
         });
+    }
+
+    public bool RequestByPerformance(EntityUid user, EntityUid target)
+    {
+        if (!CanApproach(user, target, performing: true) || !_actions.TrySpendActions(user, 1))
+            return false;
+
+        // A Request can get a visible concession. It does not teach the bard to understand the answer.
+        var result = _conditions.RollSkill(user, target, "Performance", CFAbility.Charisma, CFDefenseType.Will);
+        EnsureComp<CFConversationComponent>(target).Speakers[user] = new CFConversation
+        {
+            Attitude = result == CFDegree.CriticalFailure ? CFNpcAttitude.Unfriendly : CFNpcAttitude.Indifferent,
+            Requested = true,
+            Until = _timing.CurTime + ConversationTime,
+        };
+        if (!result.IsSuccess())
+        {
+            _popup.PopupEntity(Loc.GetString("cf-zoophonia-refused"), target, user);
+            return true;
+        }
+
+        var listener = EnsureComp<CFWildListenerComponent>(target);
+        listener.Speaker = user;
+        listener.Listening = false;
+        GrantSafePassage(user, target, listener, result);
+        StopPursuit(target);
+        return true;
     }
 
     public bool StartEmpathy(EntityUid user, EntityUid target)
@@ -104,6 +145,12 @@ public sealed partial class CFNpcAttitudeSystem
             Attitude = CFNpcAttitude.Indifferent,
             Until = _timing.CurTime + TimeSpan.FromMinutes(1),
         };
+        StopPursuit(target);
+        return true;
+    }
+
+    private void StopPursuit(EntityUid target)
+    {
         var brain = Comp<CFGOAPComponent>(target);
         if (brain.Target is { } enemy && _tribes.Ignores(target, enemy))
         {
@@ -115,7 +162,6 @@ public sealed partial class CFNpcAttitudeSystem
             EntityManager.System<CFGOAPSystem>().Shutdown((target, brain));
             brain.NextThink = TimeSpan.Zero;
         }
-        return true;
     }
 
     [SubscribeLocalEvent]
@@ -136,11 +182,16 @@ public sealed partial class CFNpcAttitudeSystem
         if (!degree.IsSuccess())
             return;
 
+        GrantSafePassage(ent, target, listener, degree);
+        _popup.PopupEntity(Loc.GetString(DangerHint(ent, target)), target, ent);
+    }
+
+    private void GrantSafePassage(EntityUid user, EntityUid target, CFWildListenerComponent listener, CFDegree degree)
+    {
         var seconds = degree == CFDegree.CriticalSuccess ? 120 : 60;
         listener.PeaceUntil = _timing.CurTime + TimeSpan.FromSeconds(seconds);
-        Comp<CFConversationComponent>(target).Speakers[ent].Until = listener.PeaceUntil;
-        _popup.PopupEntity(Loc.GetString("cf-empathy-peace", ("name", Name(target)), ("seconds", seconds)), target, ent);
-        _popup.PopupEntity(Loc.GetString(DangerHint(ent, target)), target, ent);
+        Comp<CFConversationComponent>(target).Speakers[user].Until = listener.PeaceUntil;
+        _popup.PopupEntity(Loc.GetString("cf-empathy-peace", ("name", Name(target)), ("seconds", seconds)), target, user);
     }
 
     [SubscribeLocalEvent]
@@ -168,7 +219,7 @@ public sealed partial class CFNpcAttitudeSystem
 
     public bool AskToSeek(EntityUid user, EntityUid animal)
     {
-        if (!CanAskToSeek(user, animal) || !_actions.TrySpendActions(user, 1))
+        if (!CanAskToSeek(user, animal) || !_actions.TrySpendCommand(user))
             return false;
 
         // A truce is not ownership. The speaker may ask for a search, never direct a wild animal to fight.

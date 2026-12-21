@@ -185,8 +185,7 @@ public sealed class CFLevelChoicesTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var plain = Server.ProtoMan.EnumeratePrototypes<CFFeatPrototype>()
-                .First(feat => feat.FitsSkillSlot(2) && feat.RequiresSkill == null);
+            var plain = PlainSkillFeat();
             var general = Server.ProtoMan.EnumeratePrototypes<CFFeatPrototype>()
                 .First(feat => feat.Category == CFFeatCategory.General);
             var build = new CFCharacterBuildData
@@ -223,7 +222,9 @@ public sealed class CFLevelChoicesTest : GameTest
     private CFFeatPrototype PlainSkillFeat(params string[] except)
     {
         return Server.ProtoMan.EnumeratePrototypes<CFFeatPrototype>()
-            .First(feat => feat.FitsSkillSlot(1) && feat.RequiresSkill == null && feat.Grants.Count == 0 && !except.Contains(feat.ID));
+            .First(feat => feat.FitsSkillSlot(1) && feat.RequiresSkill == null && feat.RequiresAnySkill.Count == 0
+                && feat.Grants.Count == 0 && !except.Contains(feat.ID)
+                && CFSkills.MeetsPrerequisites(Server.ProtoMan, new CFCharacterBuildData(), null, feat, 1));
     }
 
     [Test]

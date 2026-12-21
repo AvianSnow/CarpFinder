@@ -28,6 +28,8 @@ public sealed partial class CFDailyUseSystem : EntitySystem
     /// <summary>Gives every daily action the creature has its uses back. A long rest calls this.</summary>
     public void Restore(EntityUid mob)
     {
+        EntityManager.System<CFActionPoolSystem>().RestoreZoophonia(mob);
+
         // An Oracle's curse lets go.
         EntityManager.System<Content.Shared.CF.Classes.CFCurseboundSystem>().Clear(mob);
         RemComp<Content.Shared.CF.Effects.CFCreatureKnowledgeComponent>(mob);

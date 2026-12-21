@@ -84,14 +84,14 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] Choices made each day: Oath of the Defender and of the Slayer, Favored Prey, Gadget Specialist, Munitions Crafter, Talisman Esoterica, the Animist's primary apparition, Flexible Studies' expert skill, Arcane Evolution's added spell. A new kind of daily pick needs a line in `CFDailyChoiceSystem.TakeBack`.
 - [ ] Spellshapes left: Nonlethal Spell, Incriminating Spell, Elemental Defense, Knowledge of Shapes.
 - [ ] Trap finding at master (+2, traps that need master), Seek the Hidden Glyphs. Haunt Ingenuity needs haunts.
-- [ ] Options that need a game master, exploration or downtime: decide for each between a DM tool (`CFSceneSystem`), the world clock, or `TBA`. Glean Lore, That's Odd, the investigation feats and Pursue a Lead, Sacral Lord, Ritual Researcher, Undead Creator, Lie Detector, Zoophonic Communication.
+- [ ] Options that need a game master, exploration or downtime: decide for each between a DM tool (`CFSceneSystem`), the world clock, or `TBA`. Glean Lore, That's Odd, the investigation feats and Pursue a Lead, Sacral Lord, Ritual Researcher, Undead Creator, Lie Detector.
 
 **Class by class** (only what is left; shared features are in the list above)
 
 - [ ] **Alchemist:** advanced alchemy (daily infused items, the formula book), mutagens and the Mutagenist, poisons and the Toxicologist's injury poison, Powerful Alchemy (no item has a save), Smoke Bomb, Healing Bomb, Alchemical Shot, Clotting Elixirs, Invigorating Elixir, Soothing Vials, Fermenting Liquors, Numbing Spice Exhalation, Alchemical Assessment, Efficient Alchemy, Alchemical Discoveries, Alchemical Familiar. Quick Alchemy asks for no toolkit or free hand.
 - [ ] **Animist:** the 40 or so apparition spells that do not exist; apparition spells from a higher slot; changing the primary apparition on Refocus; Lurker, Shepherd, Speaker and Stalker teach nothing yet.
 - [ ] **Barbarian:** the bear, cat and frog's second attack and traits, no weapons while raging; choosing each Rage whether to change the damage type; ghost touch; the Giant's weapon Bulk; Superstition's anathema; Shake It Off's sickened; Moment of Clarity; Oversized Throw; Bashing Charge.
-- [ ] **Bard:** Uplifting Overture, Directed Audience, In Tune, Courageous Advance, the zoophonia muse, the Polymath's phantasmal minion, Multifarious Muse, Versatile Signature, Rallying Anthem's resistance.
+- [ ] **Bard:** Uplifting Overture, Directed Audience, In Tune, Courageous Advance, the Polymath's phantasmal minion, Multifarious Muse, Versatile Signature, Rallying Anthem's resistance.
 - [ ] **Champion:** Blessed Armament's rune, the cause checked against the deity's side, Ongoing Selfishness, Security, Mercy for sickened, grabbed, paralyzed or fleeing, the oaths, Sanctified Soul.
 - [ ] **Cleric:** Channel Smite, Restorative Strike, Divine Castigation (the Cleric's side is not recorded), Sacred Ground, Domain Acumen, Versatile Font's level 1 pick, Warpriest's Armor's later ranks, Whispering Quiet. The placeholder pantheon until the setting is written: edicts and anathema are not built.
 - [ ] **Commander:** a folio and swapping tactics, a real Stride or Step for the squad, allies frightened when the banner is lost, Banner's Inspiration's new save, the banner on a companion's saddle.

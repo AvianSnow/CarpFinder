@@ -224,7 +224,7 @@ public sealed partial class CFTrainedMountSystem : EntitySystem
         if (!TryComp(animal, out CFTrainedMountComponent? mount) || !CanOrder(user, animal)
             || order is not (CFAnimalOrder.Stay or CFAnimalOrder.Stand or CFAnimalOrder.LieDown or CFAnimalOrder.Seek)
             || _conditions.IsProne(animal) != (order == CFAnimalOrder.Stand)
-            || !_pool.TrySpendActions(user, 1) || !Obeys(user, (animal, mount)))
+            || !_pool.TrySpendCommand(user) || !Obeys(user, (animal, mount)))
             return false;
 
         if (order == CFAnimalOrder.Seek)
@@ -271,7 +271,11 @@ public sealed partial class CFTrainedMountSystem : EntitySystem
         if (attitude <= CFNpcAttitude.Unfriendly)
             return false;
 
-        var degree = _conditions.RollSkill(user, animal, "Nature", CFAbility.Wisdom, CFDefenseType.Will, itemBonus: bonus);
+        var perform = CompOrNull<CFCombatOptionsComponent>(user)?.ZoophonicCommunication == true
+            && _conditions.PerformanceBeatsNature(user);
+        var degree = perform
+            ? _conditions.RollSkill(user, animal, "Performance", CFAbility.Charisma, CFDefenseType.Will, itemBonus: bonus)
+            : _conditions.RollSkill(user, animal, "Nature", CFAbility.Wisdom, CFDefenseType.Will, itemBonus: bonus);
         if (attitude == CFNpcAttitude.Helpful)
             degree = CFDegrees.Improve(degree);
         if (degree >= CFDegree.Success)

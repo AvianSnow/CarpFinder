@@ -536,6 +536,18 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField]
     public bool PlantEmpathy;
 
+    [DataField]
+    public bool ZoophonicCommunication;
+
+    [DataField, AutoNetworkedField]
+    public bool ZoophonicComposition;
+
+    [AutoNetworkedField]
+    public bool FreeAnimalCommand;
+
+    [AutoNetworkedField]
+    public bool UsedZoophonicComposition;
+
     /// <summary>Perform with Acrobatics when it is the better skill (Acrobatic Performer).</summary>
     [DataField]
     public bool AcrobaticPerformer;
@@ -1101,6 +1113,8 @@ public enum CFCombatOption : byte
     QuickSqueeze,
     AnimalEmpathy,
     PlantEmpathy,
+    ZoophonicCommunication,
+    ZoophonicComposition,
     AcrobaticPerformer,
     RobustRecovery,
     NaturalMedicine,

@@ -272,6 +272,8 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     /// <summary>What <paramref name="action"/> costs <paramref name="user"/>: its own cost, and one more for a spell while a spellshape is on.</summary>
     public int ActionCount(EntityUid action, EntityUid user)
     {
+        if (FreeCommandReady(user) && IsAnimalCommand(action))
+            return 0;
         return ActionCount(action) + _spellshapes.Surcharge(user, action);
     }
 
@@ -578,6 +580,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
             return;
 
         TrySpend(args.Performer, pool, ActionCount(ent, args.Performer));
+        AfterZoophonicAction(args.Performer, ent);
         _stealth.Reveal(args.Performer);
     }
 
@@ -631,6 +634,8 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         pool.Stamina = Math.Max(0f, pool.Stamina - cost);
         Dirty(uid, pool);
 
+        if (FreeCommandReady(uid))
+            SetCommandReady(uid, false);
         var spent = new CFActionsSpentEvent(actions);
         RaiseLocalEvent(uid, ref spent);
     }

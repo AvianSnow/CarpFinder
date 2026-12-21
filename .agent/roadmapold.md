@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Zoophonia muse and Bard feats, 21 December 2026
+
+Bards can choose Zoophonia to learn Summon Animal and use Performance for a better Command an Animal check. Performing to request safe passage costs an action and grants no insight into the animal’s reply. Only Animal Empathy reveals a warning. The other Zoophonia feats require the muse. One action compares the better Nature or Performance check against the Will of each enemy beside the Bard or an animal companion or summon. Targets that hear the growl remember the bard for ten minutes regardless of the outcome. Animals suffer frightened 2 on success and other enemies suffer frightened 1. After a composition, the next animal command is free once per day. A different action ends the opportunity without spending the daily use. Wheel commands and right-click orders share the use. Summon Animal already lasts one minute with no Sustain cost. The full build and all 188 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Conversations with wild animals and plants, 21 December 2026
 
 Druids and Rangers with Animal Empathy can make a 15-second impression on a wild animal. Plant Empathy covers plant and fungus creatures. A successful conversation warns the speaker of traps or enemies within eight tiles and gives the party a minute of safe passage with the listener, doubled on a critical success. Damage by the party ends the truce. Player characters, controlled creatures, companions and quest raiders stay outside this system. The speaker can also ask a friendly wild animal to search for hidden threats using the animal’s senses. A helpful attitude improves the Nature result one degree. The full build and all 149 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

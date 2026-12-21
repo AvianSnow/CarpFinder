@@ -30,6 +30,8 @@ cf-class-choice-muse-maestro = Maestro
 cf-class-choice-muse-maestro-desc = You learn soothe as a spell and gain the Lingering Composition feat.
 cf-class-choice-muse-polymath = Polymath
 cf-class-choice-muse-polymath-desc = You gain the Versatile Performance feat. The phantasmal minion spell: TBA
+cf-class-choice-muse-zoophonia = Zoophonia
+cf-class-choice-muse-zoophonia-desc = You learn Summon Animal and gain Zoophonic Communication. Use Performance to ask animals for safe passage.
 cf-class-choice-muse-warrior = Warrior
 cf-class-choice-muse-warrior-desc = You learn fear as a spell and gain the Martial Performance feat.
 

@@ -45,3 +45,16 @@
   - !type:CFGrantSpell
     spell: Fear
 
+# Howl of the Wild
+- type: cfClassChoice
+  id: MuseZoophonia
+  class: Bard
+  slot: cf-class-choice-muse
+  name: cf-class-choice-muse-zoophonia
+  description: cf-class-choice-muse-zoophonia-desc
+  grants:
+  - !type:CFGrantFeat
+    feat: CFZoophonicCommunication
+  - !type:CFGrantSpell
+    spell: SummonAnimal
+

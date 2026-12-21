@@ -3,6 +3,16 @@
 
 - type: entity
   parent: CFActivityInstant
+  id: CFActBestialSnarling
+  name: Bestial Snarling
+  description: Growl at enemies next to you or your animal minions. Use Nature or Performance against Will to frighten them. Each enemy is immune to your growl for 10 minutes afterward.
+  components:
+  - type: CFBestialSnarling
+  - type: CFTrait
+    traits: [Auditory, Emotion, Fear, Mental]
+
+- type: entity
+  parent: CFActivityInstant
   id: CFActRallyingAnthem
   name: Rallying Anthem
   description: For a minute, you and allies within 60 feet gain +1 status to AC and saves. Ends another composition.
