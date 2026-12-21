@@ -124,6 +124,11 @@ public static class CFCoins
         return EntityPrice(proto);
     }
 
+    public static bool LootOnly(EntityPrototype proto, IComponentFactory factory)
+    {
+        return proto.TryComp<CFItemPriceComponent>(out var price, factory) && price.LootOnly;
+    }
+
     public static int EntityPrice(EntityPrototype proto, IComponentFactory? factory = null)
     {
         factory ??= IoCManager.Resolve<IComponentFactory>();

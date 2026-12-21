@@ -1,0 +1,126 @@
+# CarpFinder cauldron recipes. Each needs its formula and 10 units of water.
+
+- type: craftingRecipe
+  id: PotionOfAcidResistanceLesser
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 60
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFChromiumSlime
+    count: 5
+  - !type:CFItemRequirement
+    protoId: CFAgaricMushroom
+    count: 3
+  result: CFPotionOfAcidResistanceLesser
+
+- type: craftingRecipe
+  id: PotionOfAcidResistanceModerate
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 90
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFPotionOfAcidResistanceLesser
+    count: 2
+  result: CFPotionOfAcidResistanceModerate
+
+- type: craftingRecipe
+  id: PotionOfColdResistanceLesser
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 60
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFChromiumSlime
+    count: 5
+  - !type:CFItemRequirement
+    protoId: CFBlueAmanita
+    count: 3
+  result: CFPotionOfColdResistanceLesser
+
+- type: craftingRecipe
+  id: PotionOfColdResistanceModerate
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 90
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFPotionOfColdResistanceLesser
+    count: 2
+  result: CFPotionOfColdResistanceModerate
+
+- type: craftingRecipe
+  id: PotionOfElectricityResistanceLesser
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 60
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFChromiumSlime
+    count: 5
+  - !type:CFItemRequirement
+    protoId: CFLumiMushroom
+    count: 3
+  result: CFPotionOfElectricityResistanceLesser
+
+- type: craftingRecipe
+  id: PotionOfElectricityResistanceModerate
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 90
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFPotionOfElectricityResistanceLesser
+    count: 2
+  result: CFPotionOfElectricityResistanceModerate
+
+- type: craftingRecipe
+  id: PotionOfFireResistanceLesser
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 60
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFChromiumSlime
+    count: 5
+  - !type:CFItemRequirement
+    protoId: CFBloodFlower
+    count: 3
+  result: CFPotionOfFireResistanceLesser
+
+- type: craftingRecipe
+  id: PotionOfFireResistanceModerate
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 90
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFPotionOfFireResistanceLesser
+    count: 2
+  result: CFPotionOfFireResistanceModerate
+
+- type: craftingRecipe
+  id: PotionOfSonicResistanceLesser
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 60
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFChromiumSlime
+    count: 5
+  - !type:CFItemRequirement
+    protoId: CFAirLily
+    count: 3
+  result: CFPotionOfSonicResistanceLesser
+
+- type: craftingRecipe
+  id: PotionOfSonicResistanceModerate
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 90
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFPotionOfSonicResistanceLesser
+    count: 2
+  result: CFPotionOfSonicResistanceModerate

@@ -1,0 +1,29 @@
+# GM Core p. 260. Uses the same Quickened condition as CFHaste.
+# https://2e.aonprd.com/Equipment.aspx?ID=2950
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfQuickness
+  name: potion of quickness
+  description: A silvery liquid that shimmers even when still. For one minute, you can hold one extra action.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#d5ebff"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 8
+  - type: CFAlchemicalItem
+    itemLevel: 8
+    priceGp: 90
+  - type: CFItemPrice
+    copper: 9000
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFApplyConditionEffect
+      condition: Quickened
+      durationSeconds: 60

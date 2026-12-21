@@ -116,14 +116,14 @@ public sealed class CFAlchemyTest : GameTest
     }
 
     /// <summary>A burning furnace at (1, 0) with a cauldron of water on it, after the placer has noticed it.</summary>
-    private async Task<EntityUid> CauldronOnAFire(int water)
+    private async Task<EntityUid> CauldronOnAFire(int water, string fuelId = "CFWoodenPlanks1")
     {
         EntityUid fire = default;
         EntityUid cauldron = default;
         await Server.WaitPost(() =>
         {
             fire = SEntMan.SpawnAttachedTo("CFFurnace", _map.Local(1, 0));
-            var fuel = SEntMan.SpawnAttachedTo("CFWoodenPlanks1", _map.Local(2, 0));
+            var fuel = SEntMan.SpawnAttachedTo(fuelId, _map.Local(2, 0));
             Assert.That(SEntMan.System<CFFireplaceSystem>().TryFeed((fire, SEntMan.GetComponent<CFFireplaceComponent>(fire)), fuel, null));
 
             cauldron = SEntMan.SpawnAttachedTo("CFCauldron", _map.Local(1, 0));
@@ -261,6 +261,95 @@ public sealed class CFAlchemyTest : GameTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(Contents(cauldron).ConvertAll(Proto), Is.EquivalentTo(new[] { "CFAirLily", "CFAirLily", "CFAgaricMushroom" }), "Nothing is brewed without the formula, and nothing is lost.");
+        });
+    }
+
+    [Test]
+    public async Task ATrainedBrewerCanUpgradeAMinorHealingPotion()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        // A single plank burns out before this 40-second recipe finishes.
+        var cauldron = await CauldronOnAFire(30, "CFWoodenPlanks10");
+        await Server.WaitAssertion(() =>
+        {
+            var brewer = Brewer();
+            SEntMan.GetComponent<CFCombatantComponent>(brewer).Level = 3;
+            Teach(brewer, "CFFormulaHealingPotionLesser");
+            PutIn(cauldron, "CFHealingPotionMinor");
+            PutIn(cauldron, "CFBloodFlower");
+            PutIn(cauldron, "CFBloodFlower");
+            PutIn(cauldron, "CFLumiMushroom");
+            var comp = SEntMan.GetComponent<CFCauldronComponent>(cauldron);
+            comp.Brewer = brewer;
+            var recipe = SEntMan.System<CFCauldronSystem>().FindRecipe((cauldron, comp), new HashSet<EntityUid>(Contents(cauldron)));
+            Assert.That(recipe?.ID, Is.EqualTo("HealingPotionLesser"));
+            Assert.That(SEntMan.System<CFWorkbenchSystem>().Knows(brewer, recipe!));
+            Assert.That(SEntMan.System<CFWorkbenchSystem>().BlockedReason(brewer, recipe!), Is.Null);
+        });
+
+        var time = Server.ProtoMan.Index(new ProtoId<CFCraftingRecipePrototype>("HealingPotionLesser")).CraftTime;
+        await Pair.RunTicksSync((int) (Timing.TickRate * (time.TotalSeconds + 6)));
+        var contents = new List<string>();
+        await Server.WaitPost(() => contents = Contents(cauldron).ConvertAll(Proto));
+        Assert.That(contents, Has.Count.InRange(1, 2));
+        Assert.That(contents, Has.All.EqualTo("CFHealingPotionLesser"));
+    }
+
+    private async Task<EntityUid> Drink(string prototype)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default;
+        EntityUid bottle = default;
+        await Server.WaitAssertion(() =>
+        {
+            hero = Brewer();
+            SEntMan.GetComponent<CFCombatantComponent>(hero).CurrentHp = 5;
+            bottle = SEntMan.SpawnAttachedTo(prototype, _map.Local(0, 0));
+            Assert.That(Hands.TryPickupAnyHand(hero, bottle, checkActionBlocker: false));
+            Interaction.UseInHandInteraction(hero, bottle, checkCanUse: false, checkCanInteract: false);
+        });
+        await Pair.RunTicksSync(Timing.TickRate * 2);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.Deleted(bottle), "The drink consumes one bottle."));
+        return hero;
+    }
+
+    [TestCase("CFHealingPotionLesser", 7, 21)]
+    [TestCase("CFHealingPotionModerate", 13, 34)]
+    public async Task StrongerHealingPotionsRestoreTheirPrintedRange(string prototype, int min, int max)
+    {
+        var hero = await Drink(prototype);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(hero).CurrentHp, Is.InRange(5 + min, 5 + max)));
+    }
+
+    [Test]
+    public async Task QuicknessAppliesHaste()
+    {
+        var hero = await Drink("CFPotionOfQuickness");
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.System<CFConditionSystem>().Has(hero, CFConditionKind.Quickened)));
+    }
+
+    [TestCase("CFPotionOfAcidResistanceLesser", "Acid", 5)]
+    [TestCase("CFPotionOfAcidResistanceModerate", "Acid", 10)]
+    [TestCase("CFPotionOfColdResistanceLesser", "Cold", 5)]
+    [TestCase("CFPotionOfColdResistanceModerate", "Cold", 10)]
+    [TestCase("CFPotionOfElectricityResistanceLesser", "Electricity", 5)]
+    [TestCase("CFPotionOfElectricityResistanceModerate", "Electricity", 10)]
+    [TestCase("CFPotionOfFireResistanceLesser", "Fire", 5)]
+    [TestCase("CFPotionOfFireResistanceModerate", "Fire", 10)]
+    [TestCase("CFPotionOfSonicResistanceLesser", "Sonic", 5)]
+    [TestCase("CFPotionOfSonicResistanceModerate", "Sonic", 10)]
+    public async Task ResistancePotionsProtectAgainstOneEnergy(string prototype, string energy, int amount)
+    {
+        var hero = await Drink(prototype);
+        await Server.WaitAssertion(() =>
+        {
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            foreach (var type in new[] { "Acid", "Cold", "Electricity", "Fire", "Sonic" })
+            {
+                Assert.That(bonuses.ModifyDamage(hero, type, 20), Is.EqualTo(type == energy ? 20 - amount : 20), type);
+            }
         });
     }
 

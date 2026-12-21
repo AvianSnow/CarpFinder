@@ -60,3 +60,43 @@
     price: 40
   - type: CFItemPrice
     copper: 400 # 4 gp
+
+- type: entity
+  parent: CFHealingPotionMinor
+  id: CFHealingPotionLesser
+  name: lesser healing potion
+  description: Drink this ruby-red potion or throw it at a creature to restore 2d8+5 Hit Points.
+  components:
+  - type: CFItem
+    level: 3
+  - type: CFAlchemicalItem
+    itemLevel: 3
+    priceGp: 12
+  - type: CFItemPrice
+    copper: 1200
+  - type: CFHealConsumable
+    healDice: 2
+    healDie: 8
+    healBonus: 5
+  - type: StaticPrice
+    price: 120
+
+- type: entity
+  parent: CFHealingPotionMinor
+  id: CFHealingPotionModerate
+  name: moderate healing potion
+  description: Drink this ruby-red potion or throw it at a creature to restore 3d8+10 Hit Points.
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 50
+  - type: CFItemPrice
+    copper: 5000
+  - type: CFHealConsumable
+    healDice: 3
+    healDie: 8
+    healBonus: 10
+  - type: StaticPrice
+    price: 500

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Potion grades and the Stone of Encouragement, 21 December 2026
+
+The [magic item catalog](magic-items.md) covers 17 potions. Added lesser and moderate healing, two resistance grades for each of five energies, and quickness. Each has a cauldron recipe, formula and adventure loot entry. Payton82341's Stone of Encouragement from PR #7 is a rare adventure find. Its action stays on the item between holders. Its whispers stop when put away. See `CFAlchemyTest` and `CFStoneOfEncouragementTest` for the gameplay checks.
+
 ## Primal and Divine Evolution, 21 December 2026
 
 A Sorcerer with the matching bloodline can spend one extra slot per long rest on either Summon Animal or Summon Plant or Fungus for Primal Evolution, or Heal or Harm for Divine Evolution. The spells share the slot at the highest rank even if the character never learned them. Regular picks and existing bloodline spells keep their ordinary casts. The Spells tab tracks the extra slot separately. The full build and all 102 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

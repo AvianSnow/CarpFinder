@@ -19,6 +19,27 @@
     - id: CFPotionOfEmergencyEscape
     - id: CFInvisibilityPotion
       weight: 0.5
+    - id: CFHealingPotionLesser
+      weight: 2
+    - id: CFHealingPotionModerate
+    - id: CFPotionOfQuickness
+      weight: 0.5
+    - !type:GroupSelector
+      weight: 1
+      children:
+      - id: CFPotionOfAcidResistanceLesser
+      - id: CFPotionOfColdResistanceLesser
+      - id: CFPotionOfElectricityResistanceLesser
+      - id: CFPotionOfFireResistanceLesser
+      - id: CFPotionOfSonicResistanceLesser
+    - !type:GroupSelector
+      weight: 0.5
+      children:
+      - id: CFPotionOfAcidResistanceModerate
+      - id: CFPotionOfColdResistanceModerate
+      - id: CFPotionOfElectricityResistanceModerate
+      - id: CFPotionOfFireResistanceModerate
+      - id: CFPotionOfSonicResistanceModerate
 
 - type: entityTable
   id: CFLootBombs
@@ -59,6 +80,9 @@
   id: CFLootCommon
   table: !type:GroupSelector
     children:
+    # About one pick in 200 before the party level and crate budget filters.
+    - id: CFStoneOfEncouragement
+      weight: 0.05
     - !type:NestedSelector
       tableId: CFSpellPages
       weight: 0.5

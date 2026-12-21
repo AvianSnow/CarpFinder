@@ -1,0 +1,72 @@
+# Adapted from Payton82341's Stone of Encouragement, https://github.com/AvianSnow/CarpFinder/pull/7
+# CarpFinder treasure. Its level and value determine which adventure crates can hold it.
+- type: entity
+  parent: BaseItem
+  id: CFStoneOfEncouragement
+  name: stone of encouragement
+  description: A small block of white marble. Hold it to hear a quiet voice cheering you on.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _CP14/Objects/Materials/marble_block.rsi
+    state: stone
+  - type: Item
+    size: Normal
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItem
+    level: 4
+    rarity: Rare
+  - type: CFItemPrice
+    copper: 7500
+    fullResale: true
+    lootOnly: true
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Rare, Artifact, Magical, Emotion, Mental ]
+  - type: Speech
+  - type: CFStoneOfEncouragement
+  - type: CFHeldAction
+    action: CFActStoneOfEncouragement
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActStoneOfEncouragement
+  name: Take Heart
+  description: Listen to the stone for a +1 status bonus to AC, attacks, damage, saves, Perception and skill checks for 6 seconds. Usable once every 5 minutes.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Materials/marble_block.rsi
+    layers:
+    - state: stone
+  - type: Action
+    useDelay: 300
+  - type: CFEffectAction
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: ArmorClass
+      value: 1
+      durationSeconds: 6
+    - !type:CFBonusEffect
+      stat: AttackRoll
+      value: 1
+      durationSeconds: 6
+    - !type:CFBonusEffect
+      stat: Damage
+      value: 1
+      durationSeconds: 6
+    - !type:CFBonusEffect
+      stat: Saves
+      value: 1
+      durationSeconds: 6
+    - !type:CFBonusEffect
+      stat: Perception
+      value: 1
+      durationSeconds: 6
+    - !type:CFBonusEffect
+      stat: SkillChecks
+      value: 1
+      durationSeconds: 6

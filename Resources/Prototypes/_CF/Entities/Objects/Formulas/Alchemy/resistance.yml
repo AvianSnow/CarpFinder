@@ -1,0 +1,109 @@
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPotionOfAcidResistanceLesser
+  name: formula (lesser potion of acid resistance)
+  components:
+  - type: CFFormula
+    recipes:
+    - PotionOfAcidResistanceLesser
+  - type: CFItemPrice
+    copper: 1300
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPotionOfAcidResistanceModerate
+  name: formula (moderate potion of acid resistance)
+  components:
+  - type: CFFormula
+    recipes:
+    - PotionOfAcidResistanceModerate
+  - type: CFItemPrice
+    copper: 4000
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPotionOfColdResistanceLesser
+  name: formula (lesser potion of cold resistance)
+  components:
+  - type: CFFormula
+    recipes:
+    - PotionOfColdResistanceLesser
+  - type: CFItemPrice
+    copper: 1300
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPotionOfColdResistanceModerate
+  name: formula (moderate potion of cold resistance)
+  components:
+  - type: CFFormula
+    recipes:
+    - PotionOfColdResistanceModerate
+  - type: CFItemPrice
+    copper: 4000
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPotionOfElectricityResistanceLesser
+  name: formula (lesser potion of electricity resistance)
+  components:
+  - type: CFFormula
+    recipes:
+    - PotionOfElectricityResistanceLesser
+  - type: CFItemPrice
+    copper: 1300
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPotionOfElectricityResistanceModerate
+  name: formula (moderate potion of electricity resistance)
+  components:
+  - type: CFFormula
+    recipes:
+    - PotionOfElectricityResistanceModerate
+  - type: CFItemPrice
+    copper: 4000
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPotionOfFireResistanceLesser
+  name: formula (lesser potion of fire resistance)
+  components:
+  - type: CFFormula
+    recipes:
+    - PotionOfFireResistanceLesser
+  - type: CFItemPrice
+    copper: 1300
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPotionOfFireResistanceModerate
+  name: formula (moderate potion of fire resistance)
+  components:
+  - type: CFFormula
+    recipes:
+    - PotionOfFireResistanceModerate
+  - type: CFItemPrice
+    copper: 4000
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPotionOfSonicResistanceLesser
+  name: formula (lesser potion of sonic resistance)
+  components:
+  - type: CFFormula
+    recipes:
+    - PotionOfSonicResistanceLesser
+  - type: CFItemPrice
+    copper: 1300
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPotionOfSonicResistanceModerate
+  name: formula (moderate potion of sonic resistance)
+  components:
+  - type: CFFormula
+    recipes:
+    - PotionOfSonicResistanceModerate
+  - type: CFItemPrice
+    copper: 4000

@@ -132,7 +132,10 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 ### 1.5 Items
 
-- [ ] Worn and held magic items, and investing (limit 10). Only runes and the resurrection gem exist.
+Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first batch adds 13 potions and the Stone of Encouragement as rare adventure treasure.
+
+- [ ] Finish the potion catalog by family, including temporary flight, Oak and utility effects. Record any differences from the printed rules.
+- [ ] More held activations and worn magic items, including investment (limit 10), transferring items and daily uses.
 - [ ] Precious materials (cold iron, silver, adamantine) and the weaknesses they set off.
 - [ ] Missing weapons: khopesh, mambele, advanced weapons, the monk trait, combination and capacity firearms, a one-handed ranged weapon. The flail and war flail have no art, formula or recipe.
 - [ ] Alchemy: higher grades of each item, vials as a container, a bomb used in melee that breaks and splashes, bombs' larger splash on a critical hit.

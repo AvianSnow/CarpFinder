@@ -336,7 +336,7 @@ Bodies that stand still go to sleep and make no new contacts. Integration tests 
 
 ## Do not name a folder Debug
 
-`.gitignore` has `[Dd]ebug/`, which matches at any depth, so a folder called `Debug` or `debug` is never committed and git says nothing. The files stay on that machine and the build breaks on the next one. That lost the first GOAP decision log. `Release/` and `bin/` are worth the same care. When in doubt, run `git check-ignore -v <path>`.
+`.gitignore` has `[Dd]ebug/`, which matches at any depth, so a folder called `Debug` or `debug` is never committed and git says nothing. The files stay on that machine and the build breaks on the next one. That lost the first GOAP decision log. `Release/`, `bin/` and `Artifacts/` are worth the same care. Put held artifacts under `MagicItems/Held/`. When in doubt, run `git check-ignore -v <path>`.
 
 ## Build
 

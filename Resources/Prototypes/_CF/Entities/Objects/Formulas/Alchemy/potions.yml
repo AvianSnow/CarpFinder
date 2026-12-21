@@ -1,0 +1,32 @@
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaHealingPotionLesser
+  name: formula (lesser healing potion)
+  components:
+  - type: CFFormula
+    recipes:
+    - HealingPotionLesser
+  - type: CFItemPrice
+    copper: 300
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaHealingPotionModerate
+  name: formula (moderate healing potion)
+  components:
+  - type: CFFormula
+    recipes:
+    - HealingPotionModerate
+  - type: CFItemPrice
+    copper: 1300
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaPotionOfQuickness
+  name: formula (potion of quickness)
+  components:
+  - type: CFFormula
+    recipes:
+    - PotionOfQuickness
+  - type: CFItemPrice
+    copper: 2500

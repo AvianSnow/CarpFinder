@@ -359,6 +359,8 @@ Use [Pathfinder equipment categories](https://2e.aonprd.com/Equipment.aspx) unde
 
 Pair `Crafting/<category>/<group>.yml` with `Entities/Objects/Formulas/<category>/<group>.yml`. The two trees use the same recipe category and file name. Formula bases and handbooks stay at the root of `Formulas/`. Only `ported.yml` in each category belongs to `recipes.py`. Add hand-written recipes to a separate file. `produce.py` writes one file per crop. Check `trade_prices.py` and `food_prices.py` when moving priced items. The older `world.py` and `finish.py` layout guards still apply.
 
+See [magic items](magic-items.md) for the level 10 catalog and remaining imports. `CFHeldAction` grants an item's action only in hand. `CFItemPrice.lootOnly` keeps a treasure's sale value and adventure budget cost while excluding it from the in-game shop. The Stone of Encouragement in `MagicItems/Held/` uses both. Potion variants belong in `Consumables/Potions/` and their recipes and formulas in matching files under `Alchemy/`.
+
 ## Creature files and sprites
 
 Match `Resources/Prototypes/_CF/Entities/Mobs/Creatures/<type>/` with `Resources/Textures/_CF/Mobs/Creatures/<type>/`. Use the same RSI from wild creatures, summons, companions and forms. A sprite can have several states that share pixels. Compare every state, animation, licence and credit before merging two RSIs. Keep separately replaceable white placeholders for missing art. See [the creature guide](importcreatures.md) for body, sprite and summon conventions.

@@ -1,0 +1,236 @@
+# GM Core p. 260. https://2e.aonprd.com/Equipment.aspx?ID=2951
+# Each bottle protects against one energy for one hour.
+- type: entity
+  abstract: true
+  parent: CFBasePotion
+  id: CFBasePotionOfResistance
+  components:
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+
+- type: entity
+  parent: CFBasePotionOfResistance
+  id: CFPotionOfAcidResistanceLesser
+  name: lesser potion of acid resistance
+  description: Drink to gain resistance 5 to acid damage for one hour.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#a1d738"
+  - type: CFItem
+    level: 6
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 45
+  - type: CFItemPrice
+    copper: 4500
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFResistanceEffect
+      damageType: Acid
+      amount: 5
+      durationSeconds: 3600
+
+- type: entity
+  parent: CFPotionOfAcidResistanceLesser
+  id: CFPotionOfAcidResistanceModerate
+  name: moderate potion of acid resistance
+  description: Drink to gain resistance 10 to acid damage for one hour.
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFAlchemicalItem
+    itemLevel: 10
+    priceGp: 180
+  - type: CFItemPrice
+    copper: 18000
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFResistanceEffect
+      damageType: Acid
+      amount: 10
+      durationSeconds: 3600
+
+- type: entity
+  parent: CFBasePotionOfResistance
+  id: CFPotionOfColdResistanceLesser
+  name: lesser potion of cold resistance
+  description: Drink to gain resistance 5 to cold damage for one hour.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#72dcff"
+  - type: CFItem
+    level: 6
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 45
+  - type: CFItemPrice
+    copper: 4500
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFResistanceEffect
+      damageType: Cold
+      amount: 5
+      durationSeconds: 3600
+
+- type: entity
+  parent: CFPotionOfColdResistanceLesser
+  id: CFPotionOfColdResistanceModerate
+  name: moderate potion of cold resistance
+  description: Drink to gain resistance 10 to cold damage for one hour.
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFAlchemicalItem
+    itemLevel: 10
+    priceGp: 180
+  - type: CFItemPrice
+    copper: 18000
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFResistanceEffect
+      damageType: Cold
+      amount: 10
+      durationSeconds: 3600
+
+- type: entity
+  parent: CFBasePotionOfResistance
+  id: CFPotionOfElectricityResistanceLesser
+  name: lesser potion of electricity resistance
+  description: Drink to gain resistance 5 to electricity damage for one hour.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#ffdd49"
+  - type: CFItem
+    level: 6
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 45
+  - type: CFItemPrice
+    copper: 4500
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFResistanceEffect
+      damageType: Electricity
+      amount: 5
+      durationSeconds: 3600
+
+- type: entity
+  parent: CFPotionOfElectricityResistanceLesser
+  id: CFPotionOfElectricityResistanceModerate
+  name: moderate potion of electricity resistance
+  description: Drink to gain resistance 10 to electricity damage for one hour.
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFAlchemicalItem
+    itemLevel: 10
+    priceGp: 180
+  - type: CFItemPrice
+    copper: 18000
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFResistanceEffect
+      damageType: Electricity
+      amount: 10
+      durationSeconds: 3600
+
+- type: entity
+  parent: CFBasePotionOfResistance
+  id: CFPotionOfFireResistanceLesser
+  name: lesser potion of fire resistance
+  description: Drink to gain resistance 5 to fire damage for one hour.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#ff7437"
+  - type: CFItem
+    level: 6
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 45
+  - type: CFItemPrice
+    copper: 4500
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFResistanceEffect
+      damageType: Fire
+      amount: 5
+      durationSeconds: 3600
+
+- type: entity
+  parent: CFPotionOfFireResistanceLesser
+  id: CFPotionOfFireResistanceModerate
+  name: moderate potion of fire resistance
+  description: Drink to gain resistance 10 to fire damage for one hour.
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFAlchemicalItem
+    itemLevel: 10
+    priceGp: 180
+  - type: CFItemPrice
+    copper: 18000
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFResistanceEffect
+      damageType: Fire
+      amount: 10
+      durationSeconds: 3600
+
+- type: entity
+  parent: CFBasePotionOfResistance
+  id: CFPotionOfSonicResistanceLesser
+  name: lesser potion of sonic resistance
+  description: Drink to gain resistance 5 to sonic damage for one hour.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#b991ff"
+  - type: CFItem
+    level: 6
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 45
+  - type: CFItemPrice
+    copper: 4500
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFResistanceEffect
+      damageType: Sonic
+      amount: 5
+      durationSeconds: 3600
+
+- type: entity
+  parent: CFPotionOfSonicResistanceLesser
+  id: CFPotionOfSonicResistanceModerate
+  name: moderate potion of sonic resistance
+  description: Drink to gain resistance 10 to sonic damage for one hour.
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFAlchemicalItem
+    itemLevel: 10
+    priceGp: 180
+  - type: CFItemPrice
+    copper: 18000
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFResistanceEffect
+      damageType: Sonic
+      amount: 10
+      durationSeconds: 3600

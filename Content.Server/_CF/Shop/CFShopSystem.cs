@@ -156,7 +156,7 @@ public sealed partial class CFShopSystem : EntitySystem
         if (!_prototypes.TryIndex<EntityPrototype>(id, out var proto) || proto.Abstract)
             return false;
 
-        return proto.TryComp<ItemComponent>(out _, Factory);
+        return proto.TryComp<ItemComponent>(out _, Factory) && !CFCoins.LootOnly(proto, Factory);
     }
 
     /// <summary>Spawns one item and hands it over as <see cref="Give"/> does.</summary>

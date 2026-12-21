@@ -1,0 +1,48 @@
+# CarpFinder cauldron recipes. Each needs its formula and 10 units of water.
+
+- type: craftingRecipe
+  id: HealingPotionLesser
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 40
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFHealingPotionMinor
+  - !type:CFItemRequirement
+    protoId: CFBloodFlower
+    count: 2
+  - !type:CFItemRequirement
+    protoId: CFLumiMushroom
+  result: CFHealingPotionLesser
+
+- type: craftingRecipe
+  id: HealingPotionModerate
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 60
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFHealingPotionLesser
+    count: 2
+  - !type:CFItemRequirement
+    protoId: CFBlueAmanita
+    count: 2
+  result: CFHealingPotionModerate
+
+- type: craftingRecipe
+  id: PotionOfQuickness
+  tag: CFRecipeCauldron
+  category: Alchemy
+  craftTime: 90
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFCheetahsElixirLesser
+  - !type:CFItemRequirement
+    protoId: CFHealingPotionLesser
+    count: 3
+  - !type:CFItemRequirement
+    protoId: CFChromiumSlime
+  - !type:CFItemRequirement
+    protoId: CFAirLily
+    count: 2
+  result: CFPotionOfQuickness

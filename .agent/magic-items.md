@@ -1,0 +1,36 @@
+# CarpFinder magic items through level 10
+
+Use the [Archives of Nethys equipment index](https://2e.aonprd.com/Equipment.aspx) to track PF2e coverage. Start with the Remaster and add distinct options from other books. Count each playable grade or variant once. Keep legacy names as search aliases where a remastered item replaces one. Record the book, source link, level, rarity, price, bulk, activation, duration, effect and acquisition route for each family. Record missing mechanics separately so an inert item never looks finished.
+
+## What players can use
+
+The potion shelf now has 17 entries in `Resources/Prototypes/_CF/Entities/Objects/Consumables/Potions/`. [Potions](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=18) are drunk or fed through `CFAlchemicalItemSystem`. Each has a formula, a cauldron recipe and a place in `CFLootPotions`. The cauldron recipes and ingredient choices are CarpFinder rules.
+
+| Family | Levels | Current effect |
+|---|---|---|
+| [Healing](https://2e.aonprd.com/Equipment.aspx?ID=2943) | 1, 3, 6 | Minor, lesser and moderate heal 1d8, 2d8+5 and 3d8+10. All three use CarpFinder's thrown bottle and puddle rules. |
+| [Resistance](https://2e.aonprd.com/Equipment.aspx?ID=2951) | 6, 10 | Lesser and moderate protect against one of acid, cold, electricity, fire or sonic damage for an hour. Each element has its own bottle. |
+| [Quickness](https://2e.aonprd.com/Equipment.aspx?ID=2950) | 8 | Uses the same minute of Quickened as Haste. CarpFinder currently raises the action cap and does not restrict the extra action to Stride or Strike. |
+| Gecko, Emergency Escape, Invisibility | 1, 1, 4 | Existing potions. Revisit Gecko's broad Athletics bonus and the Calmed approximation for fleeing when those rules support narrower effects. |
+
+### Stone of Encouragement
+
+This is a CarpFinder artifact from [Payton82341's PR #7](https://github.com/AvianSnow/CarpFinder/pull/7). The [contributor's commit](https://github.com/Payton82341/funycarp/commit/711d463578c3e214dd590cd6b8ebfcd7f5782183) supplies a marble block prototype and a test. It references missing action and speech code. The local version uses `CFStoneOfEncouragement` under `MagicItems/Held/`. Keep the author credit and use that path because Git ignores directories named `Artifacts`.
+
+- Find it in `CFLootCommon`. Level 4, Rare, 75 gp and weight 0.05 are CarpFinder balance choices. The crate filters by the party's level plus one and its remaining copper. The level filter opens at party level 3, but the normal 40% coin split leaves too little in a level 3 crate. A level 4 Severe encounter leaves 78 gp for items, enough for a 75 gp stone if it is picked early. Its weight is about 0.47% of the full table before filtering. The shop cannot order it. Players can pass it on or sell it.
+- The stone whispers every 30 seconds in hand, with the usual nearby whisper range. It never speaks as the character. Putting it away stops the whispers.
+- Take Heart spends one action. It grants a +1 status bonus to AC, attacks, damage, saves, Perception and skills for six seconds. The five-minute cooldown belongs to the stone. The explicit bonus list avoids extra weapon dice and overlapping categories in the original test.
+
+## Next batches
+
+1. **Finish potion coverage.** Compare every grade through level 10 with the [potion list](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=18). Prioritize [Flying](https://2e.aonprd.com/Equipment.aspx?ID=2948) with temporary flight, expiry and safe landing, then [Oak](https://2e.aonprd.com/Equipment.aspx?ID=2945) with both resistances, fire weakness and the [dismissal after fire damage](https://2e.aonprd.com/Spells.aspx?ID=1617). Check Leaping, water breathing and vision effects against existing movement and senses. Track GM interactions and unavailable rules explicitly.
+2. **Held and worn gear.** Use [held items](https://2e.aonprd.com/Equipment.aspx?Category=21) for activations with charges and cooldowns. Add [worn gear](https://2e.aonprd.com/Equipment.aspx?Category=41) with investment, a ten-item daily limit, and rules for losing the benefit on removal. Start with bonuses to a single skill or sense. Test removing, transferring, re-equipping and resting, plus stacking with existing potency and resilient runes.
+3. **Spell items.** Build [scrolls](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=52) on existing spell effects. Check tradition, rank, targeting, cancellation and authorization before consuming the scroll. Then add [wands](https://2e.aonprd.com/Equipment.aspx?Category=34) with daily use and overcharge, followed by staves and their preparation and charges. Keep spell pages as their own mechanic.
+4. **Attached and single-use items.** Start with [talismans](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=19), oils and magical ammunition. Specify valid hosts, triggering events and consumption. Test swapping the host, missing a target, cancelling, and multiple triggers on one strike. Follow with spellhearts.
+5. **Expand the catalog.** Work through specific magic weapons, armor, shields, remaining rune grades, utility gear, alchemical grades and the rest of the equipment index by source. Track rare, unique and story-specific items separately from shop stock. Keep names and art credits with their sources, and identify any content that needs replacement art or setting adaptation.
+
+## Checks for each batch
+
+- Keep related variants in one file. Use existing art with its credit or a plain white placeholder where no suitable art exists.
+- Match `Crafting/Alchemy/<group>.yml` to `Entities/Objects/Formulas/Alchemy/<group>.yml`. Check the recipe fits the cauldron, has a distinct ingredient combination and costs about half the bottle's price. Include at least one brewing test and exercise each new effect through an actual drink.
+- Test the shop, loot weight, treasure budget, Identify Magic, status stacking, duration, and loss of item-granted actions where applicable. Build both sides, run the focused integration tests, then join a local round with `startround` for at least three minutes.
