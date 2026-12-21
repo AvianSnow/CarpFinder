@@ -27,6 +27,7 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.Songbird] = (c, value) => c.Songbird = value,
         [CFCombatOption.Diehard] = (c, value) => c.Diehard = value,
         [CFCombatOption.Forager] = (c, value) => c.Forager = value,
+        [CFCombatOption.Warmarch] = (c, value) => c.Warmarch = value,
         [CFCombatOption.HeftyHauler] = (c, value) => c.HeftyHauler = value,
         [CFCombatOption.IntimidatingGlare] = (c, value) => c.IntimidatingGlare = value,
         [CFCombatOption.NaturalMedicine] = (c, value) => c.NaturalMedicine = value,

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Hustle and Warmarch Hobgoblin, 21 December 2026
+
+Right-click yourself to double travel speed on foot outside combat. Each adventurer can use ten world minutes per point of Constitution modifier, minimum ten, across the day. Stopping preserves the remaining time. Combat, riding, flight and swimming stop it. Warmarch Hobgoblins get twice the time and a half-sized ration on a failed Subsist check. A critical failure still yields nothing and Forager still takes precedence. The full build and all 120 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Point Out for the party, 21 December 2026
 
 Right-click a located foe to spend one action indicating its square to nearby party members who can see the gesture. An ally who cannot hear or understand the speaker rolls Perception against the creature’s Stealth DC. The creature becomes hidden for those who understood. Ground pointing still uses Seek. The full build and all 53 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.

@@ -590,6 +590,9 @@
   name: cf-heritage-warmarch-hobgoblin
   description: cf-heritage-warmarch-hobgoblin-desc
   ancestries: [Hobgoblin]
+  grants:
+    - !type:CFGrantOption
+      option: Warmarch
 
 - type: cfHeritage
   id: WarrenbredHobgoblin

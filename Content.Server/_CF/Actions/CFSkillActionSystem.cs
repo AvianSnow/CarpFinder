@@ -48,6 +48,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     private static readonly TimeSpan CriticalTrackTime = TimeSpan.FromMinutes(5);
 
     private static readonly EntProtoId Ration = "CFRation";
+    private static readonly EntProtoId ScantRation = "CFScantRation";
 
     private static readonly string[] Pockets = { "pocket1", "pocket2" };
 
@@ -77,6 +78,8 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         var query = EntityQueryEnumerator<CFSkillActionsComponent>();
         while (query.MoveNext(out var uid, out var skills))
         {
+            if (skills.Hustling)
+                UpdateHustle(uid, skills, frameTime);
             if (skills.Wedged)
                 UpdateWedge(uid, skills, now);
 
@@ -143,6 +146,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
 
     private void AddSelfVerbs(EntityUid user, ref GetVerbsEvent<InteractionVerb> args)
     {
+        AddHustle(user, args);
         if (_conditions.CanRetort(user))
             args.Verbs.Add(new InteractionVerb { Text = Loc.GetString("cf-skill-retort"), Act = () => _conditions.TryRetort(user) });
         if (_conditions.CanFixTrick(user))
@@ -372,6 +376,12 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     {
         EnsureComp<CFSkillActionsComponent>(user).NextSubsist = _timing.CurTime + SubsistCooldown;
         var degree = _conditions.RollSkillAgainst(user, "Survival", CFAbility.Wisdom, WildernessDc, out _);
+        return ResolveSubsist(user, degree);
+    }
+
+    /// <summary>Forager upgrades a failed check before Warmarch can salvage an ordinary failure.</summary>
+    public CFDegree ResolveSubsist(EntityUid user, CFDegree degree)
+    {
         var forager = Options(user).Forager;
         if (forager && !degree.IsSuccess())
             degree = CFDegree.Success;
@@ -385,6 +395,13 @@ public sealed partial class CFSkillActionSystem : EntitySystem
 
         if (forager)
             rations *= 2;
+
+        if (degree == CFDegree.Failure && CompOrNull<CFCombatOptionsComponent>(user)?.Warmarch == true)
+        {
+            _hands.PickupOrDrop(user, SpawnAttachedTo(ScantRation, Transform(user).Coordinates), checkActionBlocker: false);
+            _popup.PopupEntity(Loc.GetString("cf-skill-subsist-scraps"), user, user);
+            return degree;
+        }
 
         for (var i = 0; i < rations; i++)
         {
@@ -466,6 +483,8 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         if (!skills.CoveringTracks && !NeedsTrained(user, "Survival"))
             return;
 
+        if (skills.Hustling)
+            StopHustle(user, skills);
         skills.CoveringTracks = !skills.CoveringTracks;
         Dirty(user, skills);
         _speed.RefreshMovementSpeedModifiers(user);

@@ -16,6 +16,10 @@ public sealed partial class CFSkillActionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool CoveringTracks;
 
+    /// <summary>One round is one day. Only the server accounts for elapsed world seconds.</summary>
+    [DataField, AutoNetworkedField] public bool Hustling;
+    [DataField] public float HustledSeconds;
+
     /// <summary>A failed Squeeze leaves the character on the near side until they wriggle free.</summary>
     [DataField, AutoNetworkedField]
     public bool Wedged;
@@ -66,5 +70,7 @@ public sealed partial class CFSharedSkillActionSystem : EntitySystem
             args.ModifySpeed(0f);
         else if (ent.Comp.CoveringTracks)
             args.ModifySpeed(CoverTracksSpeed);
+        else if (ent.Comp.Hustling)
+            args.ModifySpeed(2f);
     }
 }

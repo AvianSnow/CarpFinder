@@ -285,6 +285,18 @@ public sealed class CFHeritageTest : GameTest
     }
 
     [Test]
+    public async Task WarmarchComesFromTheChosenHeritage()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var walker = Built("Hobgoblin", "WarmarchHobgoblin");
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(walker).Warmarch);
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(Hero()).Warmarch, Is.False);
+        });
+    }
+
+    [Test]
     public async Task SongbirdVoiceComesFromTheChosenHeritage()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

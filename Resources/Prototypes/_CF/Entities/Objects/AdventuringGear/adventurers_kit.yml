@@ -81,6 +81,20 @@
     copper: 4
 
 - type: entity
+  parent: CFRation
+  id: CFScantRation
+  name: scant ration
+  description: A few dried scraps gathered on the road. They take the edge off your hunger.
+  components:
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 10
+  - type: CFItemPrice
+    copper: 0
+
+- type: entity
   parent: FlaskBase
   id: CFCanteenWater
   name: canteen

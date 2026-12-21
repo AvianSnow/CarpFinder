@@ -520,6 +520,9 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField]
     public bool Forager;
 
+    [DataField]
+    public bool Warmarch;
+
     /// <summary>Repair takes 3 seconds (Quick Repair).</summary>
     [DataField]
     public bool QuickRepair;
@@ -1087,6 +1090,7 @@ public enum CFCombatOption : byte
     FlamboyantAthlete,
     Pickpocket,
     Forager,
+    Warmarch,
     QuickRepair,
     QuickSqueeze,
     AcrobaticPerformer,

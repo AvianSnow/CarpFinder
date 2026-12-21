@@ -118,7 +118,7 @@ cf-heritage-shortshanks-hobgoblin-desc = You gain the Ride feat (TBA). Not being
 cf-heritage-smokeworker-hobgoblin = Smokeworker Hobgoblin
 cf-heritage-smokeworker-hobgoblin-desc = Fire resistance equal to half your level (at least 1). You can see through smoke.
 cf-heritage-warmarch-hobgoblin = Warmarch Hobgoblin
-cf-heritage-warmarch-hobgoblin-desc = A failed Subsist check in the wild still feeds you poorly, and you can Hustle twice as long. TBA
+cf-heritage-warmarch-hobgoblin-desc = A failed Subsist check in the wild gives you a scant ration unless you critically fail. Your daily Hustle time is doubled.
 cf-heritage-warrenbred-hobgoblin = Warrenbred Hobgoblin
 cf-heritage-warrenbred-hobgoblin-desc = Your flat check to target a concealed creature within 30 feet is DC 3, and a hidden one DC 9. A successful Squeeze becoming a critical success: TBA
 

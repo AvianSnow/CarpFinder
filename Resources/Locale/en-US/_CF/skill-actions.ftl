@@ -24,10 +24,16 @@ cf-skill-perform-success = A good performance.
 cf-skill-perform-failure = A flat performance.
 cf-skill-perform-critical-failure = A dreadful performance.
 
+cf-skill-hustle = Hustle at double speed ({ $minutes } min left today)
+cf-skill-hustle-stop = Stop hustling ({ $minutes } min left today)
+cf-skill-hustle-started = You double your pace. Combat stops your Hustle.
+cf-skill-hustle-stopped = You return to your usual pace.
+cf-skill-hustle-spent = You have used today's Hustle time.
 cf-skill-subsist = Forage (Subsist)
 cf-skill-subsist-wait = You have picked this place clean for now.
 cf-skill-subsist-found = You find something to eat.
 cf-skill-subsist-nothing = You find nothing worth eating.
+cf-skill-subsist-scraps = You scrape together a scant ration.
 
 cf-skill-track = Look for tracks (Track)
 cf-skill-track-wait = You need a moment before looking again.

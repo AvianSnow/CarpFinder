@@ -29,6 +29,8 @@ public abstract partial class CFSharedZFlightSystem : EntitySystem
 
     protected EntityQuery<CFZPhysicsComponent> ZPhyzQuery;
 
+    public bool IsInFlight(EntityUid uid) => CompOrNull<CFZFlyerComponent>(uid)?.Active == true;
+
     public override void Initialize()
     {
         base.Initialize();

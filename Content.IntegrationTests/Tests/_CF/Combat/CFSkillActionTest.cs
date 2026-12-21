@@ -1,4 +1,8 @@
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.Shared.Buckle;
+using Content.Shared.CF.Terrain;
+using Content.Shared.Verbs;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Actions;
 using Content.Shared.CF.Actions;
@@ -210,6 +214,123 @@ public sealed class CFSkillActionTest : GameTest
 
             var ally = Hero(2);
             Assert.That(Skills.TrySteal(hero, ally), Is.False, "Nobody picks a friend's pocket.");
+        });
+    }
+
+    [Test]
+    public async Task HustleDoublesBothSpeedsAndStopsAtTheFirstAttack()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default;
+        float sprint = 0f, walk = 0f;
+        await Server.WaitAssertion(() =>
+        {
+            user = Hero(0, 0);
+            var speed = SEntMan.GetComponent<MovementSpeedModifierComponent>(user);
+            sprint = speed.SprintSpeedModifier;
+            walk = speed.WalkSpeedModifier;
+            Assert.That(Skills.HustleLeft(user), Is.EqualTo(600f));
+            var verb = SEntMan.System<SharedVerbSystem>().GetLocalVerbs(user, user, typeof(InteractionVerb))
+                .Single(v => v.Text.StartsWith("Hustle at double speed"));
+            verb.Act();
+            Assert.That(speed.SprintSpeedModifier, Is.EqualTo(sprint * 2f).Within(0.001f));
+            Assert.That(speed.WalkSpeedModifier, Is.EqualTo(walk * 2f).Within(0.001f));
+        });
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            var speed = SEntMan.GetComponent<MovementSpeedModifierComponent>(user);
+            var left = Skills.HustleLeft(user);
+            Assert.That(left, Is.InRange(590f, 599.9f));
+            Assert.That(Skills.SetHustle(user, false));
+            Assert.That(Skills.HustleLeft(user), Is.EqualTo(left));
+            Assert.That(Skills.SetHustle(user, true));
+            var foe = SEntMan.SpawnAttachedTo("CFSkillActionTestFoe", _map.Local(2, 0));
+            SEntMan.System<CFFightSystem>().NoteAttack(foe, user);
+            Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(user).Hustling, Is.False);
+            Assert.That(speed.SprintSpeedModifier, Is.EqualTo(sprint).Within(0.001f));
+            Assert.That(speed.WalkSpeedModifier, Is.EqualTo(walk).Within(0.001f));
+            Assert.That(Skills.SetHustle(user, true), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task HustleRunsOutAndWarmarchDoublesTheBudget()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Hero(0, 2);
+            var status = SEntMan.EnsureComponent<CFSkillActionsComponent>(user);
+            Assert.That(Skills.HustleLeft(user), Is.EqualTo(1200f));
+            SEntMan.GetComponent<CFCombatOptionsComponent>(user).Warmarch = true;
+            Assert.That(Skills.HustleLeft(user), Is.EqualTo(2400f));
+            status.HustledSeconds = 2399.9f;
+            Assert.That(Skills.SetHustle(user, true));
+        });
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(user).Hustling, Is.False);
+            Assert.That(Skills.HustleLeft(user), Is.Zero);
+            Assert.That(Skills.SetHustle(user, true), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task HustleOnlyWorksOnFoot()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Hero(0, 1);
+            var walker = SEntMan.EnsureComponent<CFTerrainWalkerComponent>(user);
+            walker.Water = CFWaterState.Swimming;
+            Assert.That(Skills.SetHustle(user, true), Is.False);
+            walker.Water = CFWaterState.Dry;
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(user);
+            combat.TrueFlightUntil = System.TimeSpan.MaxValue;
+            Assert.That(Skills.SetHustle(user, true), Is.False);
+            combat.TrueFlightUntil = System.TimeSpan.Zero;
+            Assert.That(Skills.SetHustle(user, true));
+            combat.Size = CFSize.Small;
+            var mount = SEntMan.SpawnAttachedTo("CFTrainedHorse", _map.Local(1, 0));
+            Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(user, user, mount));
+        });
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<CFSkillActionsComponent>(user).Hustling, Is.False);
+            Assert.That(Skills.SetHustle(user, true), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task WarmarchSalvagesOnlyAnOrdinaryFailureAndForagerWins()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hands = SEntMan.System<SharedHandsSystem>();
+            var user = Hero(0);
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(user);
+            options.Warmarch = true;
+            Skills.ResolveSubsist(user, CFDegree.CriticalFailure);
+            Assert.That(hands.EnumerateHeld(user), Is.Empty);
+            Assert.That(Skills.ResolveSubsist(user, CFDegree.Failure), Is.EqualTo(CFDegree.Failure));
+            var food = hands.EnumerateHeld(user).Single();
+            Assert.That(SEntMan.GetComponent<MetaDataComponent>(food).EntityPrototype?.ID, Is.EqualTo("CFScantRation"));
+
+            var other = Hero(2);
+            Skills.ResolveSubsist(other, CFDegree.Failure);
+            Assert.That(hands.EnumerateHeld(other), Is.Empty);
+            var better = SEntMan.GetComponent<CFCombatOptionsComponent>(other);
+            better.Warmarch = better.Forager = true;
+            Assert.That(Skills.ResolveSubsist(other, CFDegree.Failure), Is.EqualTo(CFDegree.Success));
+            Assert.That(hands.EnumerateHeld(other).Select(item =>
+                SEntMan.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID), Is.EquivalentTo(new[] { "CFRation", "CFRation" }));
         });
     }
 
