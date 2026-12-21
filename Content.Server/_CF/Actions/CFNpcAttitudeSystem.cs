@@ -31,6 +31,9 @@ public sealed class CFConversation
     public TimeSpan Until;
     public bool Requested;
     public bool CanRetry;
+    public bool Lied;
+    public bool Believed;
+    public bool AcceptsRequest => !Requested && (Believed || Attitude >= CFNpcAttitude.Friendly);
     public TimeSpan? CompliesUntil;
 }
 
@@ -67,10 +70,15 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
     private void AddVerbs(EntityUid target, GetVerbsEvent<InteractionVerb> args)
     {
         var user = args.User;
-        if (!args.CanAccess || !args.CanInteract || !CanTalk(user, target, out var contact))
+        if (!args.CanAccess || !args.CanInteract)
+            return;
+
+        AddSenseMotive(user, target, args);
+        if (!CanTalk(user, target, out var contact))
             return;
 
         AddCoercion(user, target, contact, args);
+        AddLie(user, target, args);
         var conversation = Conversation(contact, user);
         if (conversation == null || conversation.CanRetry)
         {
@@ -89,7 +97,7 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
                 });
             }
         }
-        else if (!conversation.Requested && conversation.Attitude >= CFNpcAttitude.Friendly
+        else if (conversation.AcceptsRequest
                  && TryComp(contact, out CFGOAPTribeComponent? tribe)
                  && _tribes.Stance(tribe, user) == CFTribeStance.Parley)
         {
@@ -99,7 +107,7 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
                 Act = () => RequestPassage(user, target),
             });
         }
-        else if (!conversation.Requested && conversation.Attitude >= CFNpcAttitude.Friendly
+        else if (conversation.AcceptsRequest
                  && TryComp(contact, out CFShopkeeperComponent? shopkeeper) && shopkeeper.Markup > 100)
         {
             args.Verbs.Add(new InteractionVerb
@@ -114,7 +122,7 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
     {
         if (!CanTalk(user, target, out var contact)
             || !TryComp(target, out CFShopkeeperComponent? keeper) || keeper.Markup <= 100
-            || Conversation(contact, user) is not { Requested: false, Attitude: >= CFNpcAttitude.Friendly } talk
+            || Conversation(contact, user) is not { AcceptsRequest: true } talk
             || !_actions.TrySpendActions(user, 1))
             return false;
 
@@ -154,7 +162,7 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
         if (!CanTalk(user, target, out var contact)
             || !TryComp(contact, out CFGOAPTribeComponent? tribe)
             || _tribes.Stance(tribe, user) != CFTribeStance.Parley
-            || Conversation(contact, user) is not { Requested: false, Attitude: >= CFNpcAttitude.Friendly } talk
+            || Conversation(contact, user) is not { AcceptsRequest: true } talk
             || !_actions.TrySpendActions(user, 1))
             return false;
 

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Lie and Sense Motive, 21 December 2026
+
+An adventurer can pose as a royal envoy for one Request. Charming Liar can improve a listener’s attitude. Sense Motive uses sight and a secret Perception check, with another attempt only when the NPC’s circumstances change. The full build and all 124 integration checks passed. Sky Castle gameplay lasted 184 seconds with no client or server errors.
+
 ## Coercion in NPC conversations, 21 December 2026
 
 Out of combat, adventurers can use Intimidation to get passage or a personal shop discount for a limited time. Group Coercion, Lasting Coercion and Quick Coercion change the audience, duration or time spent. The NPC remembers the threat when the favor ends. The full build and all 106 integration checks passed. Sky Castle gameplay lasted 183 seconds with no client or server errors.

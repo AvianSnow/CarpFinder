@@ -214,6 +214,69 @@ public sealed class CFShopkeeperTest : GameTest
         });
     }
 
+    [TestCase(100, true)]
+    [TestCase(-100, false)]
+    public async Task LyingAboutStandingCanOpenOneRequest(int charisma, bool believed)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default, keeper = default;
+        await Server.WaitAssertion(() =>
+        {
+            keeper = Keeper();
+            SEntMan.System<CFGOAPDriverSystem>().Pause(keeper);
+            user = Speaker();
+            SEntMan.GetComponent<CFAbilityScoreComponent>(user).AbilityModifiers[CFAbility.Charisma] = charisma;
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.StartLie(user, keeper));
+            Assert.That(system.RequestDiscount(user, keeper), Is.False);
+        });
+
+        await RunSeconds(7f);
+        await Server.WaitAssertion(() =>
+        {
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            Assert.That(system.Attitude(user, keeper), Is.EqualTo(CFNpcAttitude.Indifferent));
+            Assert.That(system.StartLie(user, keeper), Is.False);
+            Assert.That(system.RequestDiscount(user, keeper), Is.EqualTo(believed));
+            Assert.That(system.RequestDiscount(user, keeper), Is.False);
+        });
+    }
+
+    [Test]
+    public void SenseMotiveDistinguishesAnOddMannerFromItsCause()
+    {
+        var motive = new CFMotive(CFNpcAttitude.Indifferent, null, true, false, false);
+        Assert.That(CFNpcAttitudeSystem.MotiveMessage(motive, CFDegree.CriticalSuccess), Is.EqualTo("cf-motive-controlled"));
+        Assert.That(CFNpcAttitudeSystem.MotiveMessage(motive, CFDegree.Success), Is.EqualTo("cf-motive-odd"));
+        Assert.That(CFNpcAttitudeSystem.MotiveMessage(motive, CFDegree.Failure), Is.EqualTo("cf-motive-normal"));
+        Assert.That(CFNpcAttitudeSystem.MotiveMessage(motive, CFDegree.CriticalFailure), Is.EqualTo("cf-motive-safe"));
+    }
+
+    [Test]
+    public async Task SenseMotiveRequiresSightAndOnlyRepeatsWhenThingsChange()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var target = Keeper();
+            var observer = Speaker();
+            var pool = SEntMan.EnsureComponent<CFActionPoolComponent>(observer);
+            pool.Stamina = 3f;
+            var system = SEntMan.System<CFNpcAttitudeSystem>();
+            var conditions = SEntMan.System<CFConditionSystem>();
+            conditions.ApplyCondition(observer, CFConditionKind.Blinded, 1, 60f, target, 15);
+            Assert.That(system.SenseMotive(observer, target), Is.False);
+            conditions.EndCondition(observer, CFConditionKind.Blinded);
+            Assert.That(system.SenseMotive(observer, target));
+            Assert.That(system.SenseMotive(observer, target), Is.False);
+            Assert.That(pool.Stamina, Is.EqualTo(2f));
+            Assert.That(system.Impress(observer, target));
+            Assert.That(system.SenseMotive(observer, target));
+            Assert.That(pool.Stamina, Is.EqualTo(1f));
+            Assert.That(system.SenseMotive(observer, Human()), Is.False);
+        });
+    }
+
     [Test]
     public async Task ImpressionTakesTimeAndBelongsToOneSpeaker()
     {

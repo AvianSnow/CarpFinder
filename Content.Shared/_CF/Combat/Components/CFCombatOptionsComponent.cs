@@ -118,6 +118,9 @@ public sealed partial class CFCombatOptionsComponent : Component
     public bool PhalanxFormation;
 
     [DataField, AutoNetworkedField]
+    public bool CharmingLiar;
+
+    [DataField, AutoNetworkedField]
     public bool LastingCoercion;
 
     [DataField, AutoNetworkedField]
@@ -997,6 +1000,7 @@ public enum CFCombatOption : byte
     MasterMonsterHunter,
     MonsterWarden,
     PhalanxFormation,
+    CharmingLiar,
     LastingCoercion,
     QuickCoercion,
     GroupCoercion,

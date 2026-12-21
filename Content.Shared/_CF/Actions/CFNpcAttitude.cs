@@ -34,6 +34,9 @@ public static class CFNpcAttitudes
 public sealed partial class CFImpressDoAfterEvent : SimpleDoAfterEvent;
 
 [Serializable, NetSerializable]
+public sealed partial class CFLieDoAfterEvent : SimpleDoAfterEvent;
+
+[Serializable, NetSerializable]
 public sealed partial class CFConversationDoAfterEvent : DoAfterEvent
 {
     [DataField] public bool Coerce;
