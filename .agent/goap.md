@@ -6,7 +6,7 @@ This is our own design, under the repo's MIT licence. **Do not copy from `crysta
 
 A group that lives as a tribe, and the language model that advises it, are in `society.md`.
 
-The [optional camp module](../Modules/_CF/RimFortressGOAP/README.md) extends the planner for `KoboldTribe`. Keep RimFortress adaptations and their Commons Clause notices inside that module. The base planner, sensors and steps retain their own licences. Verify the base build with `-p:EnableRimFortressGOAP=false`.
+The [optional camp module](../Modules/_CF/RimFortressGOAP/README.md) extends the planner for `KoboldTribe` and `CommonerCamp`. Keep RimFortress adaptations and their Commons Clause notices inside that module. The base planner, sensors and steps retain their own licences. Verify the base build with `-p:EnableRimFortressGOAP=false`.
 
 To test it, read `ai-testing.md`. For where mappers put hints, read `investigation-nodes.md`. For what the weights mean and how mobs will choose spells, read `goap-weights.md`. Open items are under Step 5 in `roadmap.md`, and the history is under Phase 6 in `roadmapold.md`.
 

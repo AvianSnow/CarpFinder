@@ -186,7 +186,7 @@ public sealed partial class CFGOAPEncounterSystem : EntitySystem
         // What the group brought with it, laid down between its members.
         for (var i = 0; i < encounter.Supplies.Count; i++)
         {
-            Spawn(encounter.Supplies[i], SpawnPoint(ent, i * 2 + 1, encounter.Supplies.Count * 2));
+            Spawn(encounter.Supplies[i], SpawnPoint(ent, i * 2 + 1, encounter.Supplies.Count * 2, encounter.SupplySpread));
         }
 
         var spawned = new CFEncounterSpawnedEvent(encounter);
@@ -218,11 +218,11 @@ public sealed partial class CFGOAPEncounterSystem : EntitySystem
     }
 
     /// <summary>Around the spawner, or on it where a wall is in the way.</summary>
-    private MapCoordinates SpawnPoint(EntityUid spawner, int index, int count)
+    private MapCoordinates SpawnPoint(EntityUid spawner, int index, int count, float spread = SpawnSpread)
     {
         var centre = _transform.GetMapCoordinates(spawner);
         var angle = MathF.Tau * index / Math.Max(1, count);
-        var point = centre.Offset(new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * SpawnSpread);
+        var point = centre.Offset(new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * spread);
 
         if (Transform(spawner).GridUid is not { } grid || !TryComp(grid, out MapGridComponent? gridComp))
             return centre;

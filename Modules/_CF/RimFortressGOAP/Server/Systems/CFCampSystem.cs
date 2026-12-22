@@ -41,7 +41,7 @@ public sealed partial class CFCampSystem : EntitySystem
 
         if (!_tribes.TryGetTribe(ent, out var tribe)
             || !TryComp(tribe, out CFGOAPEncounterSpawnerComponent? group)
-            || group.Encounter != "KoboldTribe"
+            || !tribe.Comp.Commoners && group.Encounter != "KoboldTribe"
             || !_proximity.CanRunCampAction(ent)
             || !_proximity.InCampRange(ent))
         {
@@ -52,7 +52,16 @@ public sealed partial class CFCampSystem : EntitySystem
 
         var camp = EnsureComp<CFCampComponent>(ent);
         camp.Tribe = tribe.Owner;
+        var firstVisit = camp.LastUpdate == TimeSpan.Zero;
         UpdateNeeds(ent.Owner, camp);
+        if (firstVisit && tribe.Comp.Commoners)
+        {
+            // Let everyone finish their first think before inviting anyone. The leader arrives tired.
+            social.NextChat = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(3f, 8f));
+            if (tribe.Comp.Leader == ent.Owner)
+                camp.Rest = 15f;
+        }
+
         string? task = null;
         if ((args.Facts & Urgent) == 0 && Available(ent, camp))
         {
@@ -60,7 +69,7 @@ public sealed partial class CFCampSystem : EntitySystem
                 task = Rest;
             else if (camp.Partner != null)
                 task = Talk;
-            else if (args.Has(CFGOAPFact.NestUntended) && HasKitchenWork(ent, tribe, args.Here))
+            else if (args.Has(CFGOAPFact.NestUntended) && HasKitchenWork(ent, social, tribe, args.Here))
                 task = Cook;
             else if (camp.Rest <= 20f && _timing.CurTime >= camp.RestAfter)
                 task = Rest;

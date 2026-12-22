@@ -1,6 +1,8 @@
-# Optional kobold camp routines
+# Optional camp routines
 
-The default build includes this server module. Place `CFEncounterSpawnerKoboldTribe` near a fire, food stores and beds, or visit an existing `KoboldTribe`. The usual tribe supplies include cookware. Provide ingredients in a chest for the cook. A standalone kobold, a dungeon encounter or a character controlled by a player receives no camp commands.
+The default build includes this server module. To try it, search the admin spawn menu for **friendly commoner camp spawner** (`CFEncounterSpawnerCommonerCamp`). Place one in the center of a clear 5×5 patch of floor and stay nearby in a living character. Four friendly travelers arrive with a lit fire, a bed, a frying pan and a pantry stocked with cabbage and plates. The leader arrives tired so you can watch a nap during your first visit.
+
+The same routines work at an existing `KoboldTribe`. Place `CFEncounterSpawnerKoboldTribe` near a fire, food stores and beds. The usual tribe supplies include cookware. Provide ingredients in a chest for the cook. A standalone kobold, a dungeon encounter or a character controlled by a player receives no camp commands.
 
 ## What runs
 

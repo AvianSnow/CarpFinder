@@ -4,7 +4,9 @@ A tribe is an encounter group that has a life when nobody is fighting it: its me
 
 Read `goap.md` first. A tribe adds facts, goals, actions and steps to the same brain, and nothing here plans on its own.
 
-The optional [camp routines](../Modules/_CF/RimFortressGOAP/README.md) use the same planner, claims and kitchen. `CFCampSystem` runs after the society sensor for `KoboldTribe`. A living player in wake range on this level or one adjacent level makes the new routines available. Existing tribe upkeep continues under `AlwaysAwake`. Test with `CFCampTest`.
+The optional [camp routines](../Modules/_CF/RimFortressGOAP/README.md) use the same planner, claims and kitchen. `CFCampSystem` runs after the society sensor for `KoboldTribe` and `CommonerCamp`. A living player in wake range on this level or one adjacent level makes the new routines available. Existing tribe upkeep continues under `AlwaysAwake`. Test with `CFCampTest`.
+
+For a friendly test, place `CFEncounterSpawnerCommonerCamp` on a clear 5×5 floor. Its `CommonerCamp` encounter uses `supplySpread` to lay out the kitchen and bed beyond the travelers. The commoners use their own names, stay at peace, and skip kobold births and the kobold advisor. The first time a living player approaches, the leader starts tired.
 
 ## Layout
 

@@ -898,9 +898,10 @@ public sealed partial class CFGOAPSocietySensorSystem : EntitySystem
         CFGOAPSocialComponent social,
         Entity<CFGOAPTribeComponent> tribe,
         MapCoordinates here,
-        out EntityUid mate)
+        out EntityUid mate,
+        Func<EntityUid, bool>? eligible = null)
     {
-        return TryFindMate(uid, social, tribe, here, null, out mate);
+        return TryFindMate(uid, social, tribe, here, eligible, out mate);
     }
 
     private bool TryFindMate(

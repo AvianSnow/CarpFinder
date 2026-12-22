@@ -224,6 +224,10 @@ public enum CFChoreKind : byte
 [RegisterComponent]
 public sealed partial class CFGOAPTribeComponent : Component
 {
+    /// <summary>Friendly human campers use civilian names and never hunt or demand tribute.</summary>
+    [ViewVariables]
+    public bool Commoners;
+
     /// <summary>How far from the nest the tribe's stores, plots, water and fire may be, in tiles.</summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public float NestTiles = 16f;

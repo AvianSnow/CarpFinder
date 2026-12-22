@@ -4,21 +4,28 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.CF.GOAP;
 using Content.Server.CF.GOAP.Camp;
 using Content.Server.CF.GOAP.Encounters;
 using Content.Server.CF.GOAP.Society;
+using Content.Server.Gravity;
+using Content.Shared.Atmos;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Cooking;
+using Content.Shared.CF.Factions;
 using Content.Shared.CF.GOAP;
 using Content.Shared.Chat;
+using Content.Shared.Gravity;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 
@@ -262,6 +269,88 @@ public sealed partial class CFCampTest : GameTest
             Assert.That(_tribe.Comp.Claims, Is.Empty);
             Assert.That(SEntMan.HasComponent<SleepingComponent>(_second), Is.False);
         });
+    }
+
+    [Test]
+    public async Task FriendlyCampSpawnsEquippedAndStaysAtPeaceWithAVisitor()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid marker = default;
+        await Server.WaitPost(() =>
+        {
+            // The usual test arena only has narrow strips of clear floor.
+            var air = new GasMixture(Atmospherics.CellVolume) { Temperature = Atmospherics.T20C };
+            air.AdjustMoles(Gas.Oxygen, Atmospherics.OxygenMolesStandard);
+            air.AdjustMoles(Gas.Nitrogen, Atmospherics.NitrogenMolesStandard);
+            SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, air);
+            var gravity = SEntMan.EnsureComponent<GravityComponent>(map.Grid.Owner);
+            SEntMan.System<GravitySystem>().EnableGravity(map.Grid.Owner, gravity);
+            var maps = SEntMan.System<SharedMapSystem>();
+            for (var x = -6; x <= 6; x++)
+            for (var y = -6; y <= 6; y++)
+                maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
+
+            _visitor = SEntMan.SpawnAttachedTo("CFCampTestVisitor", new EntityCoordinates(map.Grid.Owner, 0.5f, -2.5f));
+            SEntMan.System<CFFactionSystem>().SetFaction(_visitor, "Neutral");
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, _visitor);
+            marker = SEntMan.SpawnAttachedTo("CFEncounterSpawnerCommonerCamp", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            Server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
+        });
+
+        var timing = Server.ResolveDependency<IGameTiming>();
+        var rested = false;
+        var talked = false;
+        var cooked = false;
+        var served = false;
+        var hostile = false;
+        var members = new List<EntityUid>();
+        var equipped = false;
+        var friendly = false;
+        var awake = false;
+        var state = "";
+        for (var second = 1; second <= 90; second++)
+        {
+            await Pair.RunTicksSync(timing.TickRate);
+            await Server.WaitPost(() =>
+            {
+                var tribes = SEntMan.System<CFGOAPTribeSystem>();
+                var tribe = SEntMan.GetComponent<CFGOAPTribeComponent>(marker);
+                members = tribes.Members(marker);
+                if (second == 2)
+                    tribes.Hear((marker, tribe), _visitor, "Hello!", SEntMan.System<SharedTransformSystem>().GetMapCoordinates(_visitor), 10f);
+                if (second is 1 or 5 or 20 or 40 or 60 or 90)
+                    state += $" {second}s ({members.Count} alive) " + string.Join(", ", members.Select(uid =>
+                        $"{Social(uid).Job}/{Brain(uid).Goal?.Id}/{Social(uid).Chore}/{SEntMan.GetComponent<CFCombatantComponent>(uid).CurrentHp}hp"));
+                equipped |= tribe is { Fires.Count: > 0, Cookers.Count: > 0, Chest: not null };
+                cooked |= tribe.Cookers.Any(pan => SEntMan.TryGetComponent(pan, out CFFoodHolderComponent? holder) && holder.FoodData != null);
+                served |= tribe.Stock.Values.Any(store => store.Prepared > 0);
+                friendly = members.All(uid => tribes.AtPeaceWith(uid, _visitor)
+                    && !SEntMan.System<CFFactionSystem>().CanHarm(uid, _visitor)
+                    && !SEntMan.System<CFFactionSystem>().CanHarm(_visitor, uid));
+                hostile |= members.Any(uid => Brain(uid).Target == _visitor || Brain(uid).Goal?.Id == "Parley");
+                foreach (var member in members)
+                {
+                    if (!SEntMan.TryGetComponent(member, out CFCampComponent? camp))
+                        continue;
+
+                    rested |= camp.Nap != null;
+                    talked |= camp.Turn > 0;
+                }
+
+                awake = members.All(uid => !SEntMan.HasComponent<SleepingComponent>(uid));
+            });
+            if (second >= 40 && served && rested && awake && talked)
+                break;
+        }
+
+        TestContext.Out.WriteLine(state);
+        Assert.That(members, Has.Count.EqualTo(4), state);
+        Assert.That(friendly && !hostile, Is.True, "Visitors should never be targeted or asked for tribute.");
+        Assert.That(equipped, Is.True, "The cook needs a fire, a pan and a pantry.");
+        Assert.That(rested && awake, Is.True, "A traveler should demonstrate a nap and wake up.");
+        Assert.That(cooked || served, Is.True, "The cook should finish a dish from the stocked crate.");
+        Assert.That(served, Is.True, "A plated meal should reach the pantry.");
+        Assert.That(talked, Is.True, "At least one conversation should start during the visit.");
     }
 
     [Test]

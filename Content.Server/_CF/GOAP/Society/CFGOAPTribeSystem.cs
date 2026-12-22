@@ -139,6 +139,7 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
             return;
 
         var tribe = EnsureComp<CFGOAPTribeComponent>(ent);
+        tribe.Commoners = args.Encounter.ID == "CommonerCamp";
         tribe.Strangers.Clear();
         tribe.Soil.Clear();
         tribe.Claims.Clear();
@@ -193,8 +194,9 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
     private void Join(Entity<CFGOAPTribeComponent> tribe, EntityUid mob, int index)
     {
         var social = EnsureComp<CFGOAPSocialComponent>(mob);
-        social.Name = Names[index % Names.Length];
-        social.Role = HasComp<CFTrapLayerComponent>(mob) ? "Trapper" : index % 2 == 0 ? "Warrior" : "Scout";
+        social.Name = tribe.Comp.Commoners ? Name(mob) : Names[index % Names.Length];
+        social.Role = tribe.Comp.Commoners ? "Commoner" :
+            HasComp<CFTrapLayerComponent>(mob) ? "Trapper" : index % 2 == 0 ? "Warrior" : "Scout";
         social.NextChat = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(tribe.Comp.ChatMin));
 
         // A leader that keeps its own lists still lives as the tribe does. What its job adds comes with the job.
@@ -345,7 +347,8 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
 
         UpkeepJobs(ent, members);
         UpkeepOrders(ent);
-        UpkeepGrowth(ent, members);
+        if (!tribe.Commoners)
+            UpkeepGrowth(ent, members);
 
         foreach (var member in members)
         {
@@ -387,7 +390,8 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
                 social.Attackers.RemoveWhere(attacker => gone.Contains(attacker) || TerminatingOrDeleted(attacker) || !_mobState.IsAlive(attacker));
         }
 
-        _advisor.AskSomeone(ent, members);
+        if (!tribe.Commoners)
+            _advisor.AskSomeone(ent, members);
     }
 
     /// <summary>The extra hunger and thirst a tribe's <see cref="CFGOAPTribeComponent.Appetite"/> adds to stock's.</summary>
@@ -870,7 +874,7 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
             leaderHeard |= member == tribe.Comp.Leader;
         }
 
-        if (leaderHeard && tribe.Comp.Leader is { } leader)
+        if (leaderHeard && !tribe.Comp.Commoners && tribe.Comp.Leader is { } leader)
             _advisor.Ask(tribe, leader, urgent: true);
     }
 
@@ -894,6 +898,9 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
     /// <summary>What the tribe makes of a creature, or null if it has not met it.</summary>
     public CFTribeStance? Stance(CFGOAPTribeComponent tribe, EntityUid stranger)
     {
+        if (tribe.Commoners)
+            return CFTribeStance.Peace;
+
         return tribe.Strangers.TryGetValue(stranger, out var record) ? record.Stance : null;
     }
 
@@ -911,6 +918,18 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
     {
         if (tribe.Comp.Strangers.TryGetValue(stranger, out var known))
             return known.Stance;
+
+        // Hearing a visitor uses the same record as meeting one, even when no parley is needed.
+        if (tribe.Comp.Commoners)
+        {
+            tribe.Comp.Strangers[stranger] = new CFTribeStranger
+            {
+                Stance = CFTribeStance.Peace,
+                PeaceUntil = TimeSpan.MaxValue,
+                Label = Name(stranger),
+            };
+            return CFTribeStance.Peace;
+        }
 
         var now = _timing.CurTime;
 
@@ -1026,7 +1045,7 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
         if (source == ent.Owner
             || !HasComp<MobStateComponent>(source)
             || HasComp<CFGOAPSocialComponent>(source)
-            || !TryGetTribe(ent, out var tribe))
+            || !TryGetTribe(ent, out var tribe) || tribe.Comp.Commoners)
             return;
 
         ent.Comp.Attackers.Add(source);
@@ -1062,7 +1081,7 @@ public sealed partial class CFGOAPTribeSystem : EntitySystem
         var query = EntityQueryEnumerator<CFGOAPTribeComponent>();
         while (query.MoveNext(out var uid, out var tribe))
         {
-            if (!Watching((uid, tribe), giver, where))
+            if (tribe.Commoners || !Watching((uid, tribe), giver, where))
                 continue;
 
             MakePeace((uid, tribe), giver, tribe.PeaceTime);

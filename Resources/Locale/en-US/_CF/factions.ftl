@@ -1,4 +1,5 @@
 cf-faction-neutral = Neutral
+cf-faction-camp-commoner = Friendly commoner
 cf-faction-monster = Monster
 cf-faction-villain = Villain
 cf-faction-bystander = Bystander

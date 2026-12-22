@@ -46,4 +46,8 @@ public sealed partial class CFGOAPEncounterPrototype : IPrototype
     /// <summary>Things laid down beside the group when it spawns: a tribe's mortar, bucket, knife and clippers.</summary>
     [DataField]
     public List<EntProtoId> Supplies = new();
+
+    /// <summary>Radius in tiles. Camps can leave space for furniture outside the ring of people.</summary>
+    [DataField]
+    public float SupplySpread = 1f;
 }
