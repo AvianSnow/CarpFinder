@@ -1,0 +1,44 @@
+# Leave the cook a real recipe in the pantry and space beside the fire to serve it.
+- type: entity
+  parent: CFSmallWoodenCrate
+  id: CFCommonerCampPantry
+  name: camp pantry
+  description: A traveling cook's crate of vegetables and plates.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFFoodCabbage
+          amount: 2
+        - id: CFPlateWooden
+          amount: 2
+
+- type: encounter
+  id: CommonerCamp
+  tribe: true
+  mobs: [ CFMobCampCommoner ]
+  count: 4
+  supplySpread: 2.8
+  supplies:
+  - CFBonfireLit
+  - CFCommonerCampPantry
+  - CFWoodenBed
+  - CFFryingPan
+
+- type: entity
+  parent: CFEncounterSpawner
+  id: CFEncounterSpawnerCommonerCamp
+  name: friendly commoner camp spawner
+  description: Place in the middle of a clear 5 by 5 area to spawn four friendly travelers, a bed, a fire and a stocked camp kitchen.
+  components:
+  - type: CFGOAPEncounterSpawner
+    encounter: CommonerCamp
+    immediate: true
+  - type: CFGOAPTribe
+    nestTiles: 7
+    chatMin: 12
+    chatMax: 25
+    lowLogs: 0
+    bedsPerMember: 0
+    alwaysAwake: false

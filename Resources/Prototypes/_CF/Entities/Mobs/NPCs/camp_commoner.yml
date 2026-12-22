@@ -1,0 +1,37 @@
+- type: cfFaction
+  id: CampCommoner
+  name: cf-faction-camp-commoner
+  party: [ Neutral, Villain, Bystander ]
+
+- type: startingGear
+  id: CFCampCommonerGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    shoes: CFClothingCommonShoes
+
+- type: entity
+  parent: [ MobHuman, CFGOAPBrain ]
+  id: CFMobCampCommoner
+  name: camp commoner
+  description: A traveler taking a break from the road.
+  components:
+  - type: RandomHumanoidAppearance
+  - type: Loadout
+    prototypes: [ CFCampCommonerGear ]
+  - type: CFFaction
+    faction: CampCommoner
+  - type: CFLanguages
+    known: [ Common ]
+  - type: SSDIndicator
+    isSSD: false
+  - type: CFCombatant
+    level: 0
+    armorClass: 13
+    maxHp: 10
+    currentHp: 10
+  - type: CFAbilityScore
+  - type: CFGOAP
+    homeRange: 4
+    keepOwnLists: true
+    goals: [ PutOutFire, GoHome, Idle ]
+    actions: [ PutOutFire, GoHome, Wander ]
