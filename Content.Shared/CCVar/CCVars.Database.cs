@@ -13,6 +13,9 @@ public sealed partial class CCVars
     public static readonly CVarDef<string> DatabaseEngine =
         CVarDef.Create("database.engine", "sqlite", CVar.SERVERONLY);
 
+    public static readonly CVarDef<string> DatabaseMySqlConnection =
+        CVarDef.Create("database.mysql_connection", "", CVar.SERVERONLY | CVar.CONFIDENTIAL);
+
     public static readonly CVarDef<string> DatabaseSqliteDbPath =
         CVarDef.Create("database.sqlite_dbpath", "preferences.db", CVar.SERVERONLY);
 

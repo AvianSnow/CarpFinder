@@ -22,16 +22,8 @@ namespace Content.Server.Database
     ///     Provides methods to retrieve and update character preferences.
     ///     Don't use this directly, go through <see cref="ServerPreferencesManager" /> instead.
     /// </summary>
-    public sealed class ServerDbSqlite : ServerDbBase
+    public sealed class ServerDbSqlite : PortableServerDb
     {
-        private readonly Func<DbContextOptions<SqliteServerDbContext>> _options;
-
-        private readonly ConcurrencySemaphore _prefsSemaphore;
-
-        private readonly Task _dbReadyTask;
-
-        private int _msDelay;
-
         public ServerDbSqlite(
             Func<DbContextOptions<SqliteServerDbContext>> options,
             bool inMemory,
@@ -40,37 +32,46 @@ namespace Content.Server.Database
             ISawmill opsLog,
             ISerializationManager serialization,
             bool snapshot)
+            : base(() => new SqliteServerDbContext(options()),
+                inMemory ? 1 : cfg.GetCVar(CCVars.DatabaseSqliteConcurrency),
+                synchronous, opsLog, serialization, snapshot)
+        {
+            cfg.OnValueChanged(CCVars.DatabaseSqliteDelay, v => Delay = v, true);
+        }
+    }
+
+    // SQLite and MySQL both use portable address encodings and in-process ban matching.
+    [Virtual]
+    public class PortableServerDb : ServerDbBase
+    {
+        private readonly Func<ServerDbContext> _createContext;
+        private readonly ConcurrencySemaphore _prefsSemaphore;
+        private readonly Task _dbReadyTask;
+        protected int Delay;
+
+        public PortableServerDb(Func<ServerDbContext> createContext, int concurrency,
+            bool synchronous, ISawmill opsLog, ISerializationManager serialization, bool snapshot)
             : base(opsLog, serialization)
         {
-            _options = options;
-
-            var prefsCtx = new SqliteServerDbContext(options());
-
-            // When inMemory we re-use the same connection, so we can't have any concurrency.
-            var concurrency = inMemory ? 1 : cfg.GetCVar(CCVars.DatabaseSqliteConcurrency);
+            _createContext = createContext;
             _prefsSemaphore = new ConcurrencySemaphore(concurrency, synchronous);
+
+            void Initialize()
+            {
+                using var context = createContext();
+                if (snapshot)
+                    context.Database.EnsureCreated();
+                else
+                    context.Database.Migrate();
+            }
 
             if (synchronous)
             {
-                // EnsureCreated means you can't apply migrations later, fine for tests
-                if (snapshot)
-                    prefsCtx.Database.EnsureCreated();
-                else
-                    prefsCtx.Database.Migrate();
-
+                Initialize();
                 _dbReadyTask = Task.CompletedTask;
-                prefsCtx.Dispose();
             }
             else
-            {
-                _dbReadyTask = Task.Run(() =>
-                {
-                    prefsCtx.Database.Migrate();
-                    prefsCtx.Dispose();
-                });
-            }
-
-            cfg.OnValueChanged(CCVars.DatabaseSqliteDelay, v => _msDelay = v, true);
+                _dbReadyTask = Task.Run(Initialize);
         }
 
         protected override Task UpsertIPIntelCacheCore(
@@ -80,6 +81,13 @@ namespace Content.Server.Database
             float score)
         {
             var address = ip.ToString();
+
+            if (db.Database.IsMySql())
+                return db.Database.ExecuteSqlAsync($"""
+                    INSERT INTO ipintel_cache (address, time, score)
+                    VALUES ({address}, {time}, {score})
+                    ON DUPLICATE KEY UPDATE time = {time}, score = {score}
+                    """);
 
             return db.Database.ExecuteSqlAsync($"""
                 INSERT INTO ipintel_cache (address, time, score)
@@ -96,7 +104,7 @@ namespace Content.Server.Database
         {
             await using var db = await GetDbImpl();
 
-            var ban = await db.SqliteDbContext.Ban
+            var ban = await db.DbContext.Ban
                 .ApplyIncludes(GetBanDefIncludes())
                 .Where(p => p.Id == id)
                 .AsSplitQuery()
@@ -141,11 +149,11 @@ namespace Content.Server.Database
         {
             var exempt = await GetBanExemptionCore(db, userId);
 
-            var newPlayer = !await db.SqliteDbContext.Player.AnyAsync(p => p.UserId == userId);
+            var newPlayer = !await db.DbContext.Player.AnyAsync(p => p.UserId == userId);
 
             // SQLite can't do the net masking stuff we need to match IP address ranges.
             // So just pull down the whole list into memory.
-            var queryBans = await GetAllBans(db.SqliteDbContext, includeUnbanned, exempt, type);
+            var queryBans = await GetAllBans(db.DbContext, includeUnbanned, exempt, type);
 
             var playerInfo = new BanMatcher.PlayerInfo
             {
@@ -162,7 +170,7 @@ namespace Content.Server.Database
                 .Where(b => BanMatcher.BanMatches(b!, playerInfo))!;
         }
 
-        private static async Task<List<Ban>> GetAllBans(SqliteServerDbContext db,
+        private static async Task<List<Ban>> GetAllBans(ServerDbContext db,
             bool includeUnbanned,
             ServerBanExemptFlags? exemptFlags,
             BanType type)
@@ -213,9 +221,9 @@ namespace Content.Server.Database
                         })
                         .ToList(),
             };
-            db.SqliteDbContext.Ban.Add(banEntity);
+            db.DbContext.Ban.Add(banEntity);
 
-            await db.SqliteDbContext.SaveChangesAsync();
+            await db.DbContext.SaveChangesAsync();
             return ConvertBan(banEntity);
         }
 
@@ -223,14 +231,14 @@ namespace Content.Server.Database
         {
             await using var db = await GetDbImpl();
 
-            db.SqliteDbContext.Unban.Add(new Unban
+            db.DbContext.Unban.Add(new Unban
             {
                 BanId = unban.BanId,
                 UnbanningAdmin = unban.UnbanningAdmin?.UserId,
                 UnbanTime = unban.UnbanTime.UtcDateTime
             });
 
-            await db.SqliteDbContext.SaveChangesAsync();
+            await db.DbContext.SaveChangesAsync();
         }
         #endregion
 
@@ -318,9 +326,9 @@ namespace Content.Server.Database
                 Trust = trust,
             };
 
-            db.SqliteDbContext.ConnectionLog.Add(connectionLog);
+            db.DbContext.ConnectionLog.Add(connectionLog);
 
-            await db.SqliteDbContext.SaveChangesAsync();
+            await db.DbContext.SaveChangesAsync();
 
             return connectionLog.Id;
         }
@@ -330,9 +338,9 @@ namespace Content.Server.Database
         {
             await using var db = await GetDbImpl(cancel);
 
-            var admins = await db.SqliteDbContext.Admin
+            var admins = await db.DbContext.Admin
                 .Include(a => a.Flags)
-                .GroupJoin(db.SqliteDbContext.Player, a => a.UserId, p => p.UserId, (a, grouping) => new {a, grouping})
+                .GroupJoin(db.DbContext.Player, a => a.UserId, p => p.UserId, (a, grouping) => new {a, grouping})
                 .SelectMany(t => t.grouping.DefaultIfEmpty(), (t, p) => new {t.a, p!.LastSeenUserName})
                 .ToArrayAsync(cancel);
 
@@ -399,7 +407,7 @@ namespace Content.Server.Database
 
         public override Task SendNotification(DatabaseNotification notification)
         {
-            // Notifications not implemented on SQLite.
+            // No cross-server notifications on these providers.
             return Task.CompletedTask;
         }
 
@@ -415,12 +423,12 @@ namespace Content.Server.Database
         {
             LogDbOp(name);
             await _dbReadyTask;
-            if (_msDelay > 0)
-                await Task.Delay(_msDelay, cancel);
+            if (Delay > 0)
+                await Task.Delay(Delay, cancel);
 
             await _prefsSemaphore.WaitAsync(cancel);
 
-            var dbContext = new SqliteServerDbContext(_options());
+            var dbContext = _createContext();
 
             return new DbGuardImpl(this, dbContext);
         }
@@ -434,17 +442,16 @@ namespace Content.Server.Database
 
         private sealed class DbGuardImpl : DbGuard
         {
-            private readonly ServerDbSqlite _db;
-            private readonly SqliteServerDbContext _ctx;
+            private readonly PortableServerDb _db;
+            private readonly ServerDbContext _ctx;
 
-            public DbGuardImpl(ServerDbSqlite db, SqliteServerDbContext dbContext)
+            public DbGuardImpl(PortableServerDb db, ServerDbContext dbContext)
             {
                 _db = db;
                 _ctx = dbContext;
             }
 
             public override ServerDbContext DbContext => _ctx;
-            public SqliteServerDbContext SqliteDbContext => _ctx;
 
             public override async ValueTask DisposeAsync()
             {

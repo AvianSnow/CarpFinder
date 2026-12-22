@@ -783,11 +783,14 @@ namespace Content.Server.Database
                 args[i * 2 + 1] = id;
             }
 
+            var conflict = db.DbContext.Database.IsMySql()
+                ? "ON DUPLICATE KEY UPDATE players_id = players_id"
+                : "ON CONFLICT DO NOTHING";
             var parametrizedSql = FormattableStringFactory.Create(
                 $"""
                 INSERT INTO player_round (players_id, rounds_id)
                 VALUES {string.Join(", ", values)}
-                ON CONFLICT DO NOTHING
+                {conflict}
                 """,
                 args
             );

@@ -32,4 +32,14 @@ public sealed class DesignTimeContextFactorySqlite : IDesignTimeDbContextFactory
     }
 }
 
+public sealed class DesignTimeContextFactoryMySql : IDesignTimeDbContextFactory<MySqlServerDbContext>
+{
+    public MySqlServerDbContext CreateDbContext(string[] args)
+    {
+        var builder = new DbContextOptionsBuilder<MySqlServerDbContext>();
+        builder.UseMySql("Server=localhost", new MariaDbServerVersion(new System.Version(10, 6)));
+        return new MySqlServerDbContext(builder.Options);
+    }
+}
+
 #endif

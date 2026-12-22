@@ -92,10 +92,20 @@ namespace Content.Server.Database
             modelBuilder.Entity<Job>()
                 .HasIndex(j => j.ProfileId);
 
-            modelBuilder.Entity<Job>()
-                .HasIndex(j => j.ProfileId, "IX_job_one_high_priority")
-                .IsUnique()
-                .HasFilter("priority = 3");
+            if (Database.IsMySql())
+            {
+                // MySQL lacks filtered indexes. Multiple NULLs are allowed in a unique index.
+                modelBuilder.Entity<Job>().Property<int?>("HighPriorityProfile")
+                    .HasComputedColumnSql("CASE WHEN priority = 3 THEN profile_id ELSE NULL END");
+                modelBuilder.Entity<Job>().HasIndex("HighPriorityProfile").IsUnique();
+            }
+            else
+            {
+                modelBuilder.Entity<Job>()
+                    .HasIndex(j => j.ProfileId, "IX_job_one_high_priority")
+                    .IsUnique()
+                    .HasFilter("priority = 3");
+            }
 
             modelBuilder.Entity<Job>()
                 .HasIndex(j => new { j.ProfileId, j.JobName })

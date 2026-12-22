@@ -449,6 +449,12 @@ namespace Content.Server.Database
                     SetupSqlite(out var contextFunc, out var inMemory);
                     _db = new ServerDbSqlite(contextFunc, inMemory, _cfg, _synchronous, opsLog, _serialization, _snapshot);
                     break;
+                case "mariadb":
+                case "mysql":
+                    var options = MySqlServerDbContext.CreateOptions(_cfg.GetCVar(CCVars.DatabaseMySqlConnection));
+                    _db = new PortableServerDb(() => new MySqlServerDbContext(options),
+                        1, _synchronous, opsLog, _serialization, _snapshot);
+                    break;
                 case "postgres":
                     var (pgOptions, conString) = CreatePostgresOptions();
                     _db = new ServerDbPostgres(pgOptions, conString, _cfg, opsLog, notifyLog, _serialization);

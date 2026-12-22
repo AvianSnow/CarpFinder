@@ -44,6 +44,11 @@ namespace Content.Server.Database
         {
             base.OnModelCreating(modelBuilder);
 
+            ConfigurePortableTypes(modelBuilder);
+        }
+
+        internal static void ConfigurePortableTypes(ModelBuilder modelBuilder)
+        {
             var ipConverter = new ValueConverter<IPAddress, string>(
                 v => v.ToString(),
                 v => IPAddress.Parse(v));
