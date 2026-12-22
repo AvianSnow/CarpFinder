@@ -1,4 +1,13 @@
 ui-options-header-cf = CarpFinder
+ui-options-function-cf-holster-belt = Draw / holster (belt)
+ui-options-function-cf-holster-back = Draw / holster (back)
+ui-options-function-cf-holster-neck = Draw / holster (neck)
+ui-options-function-cf-other-hand = Interact with other hand
+cf-binds-search = Search keybinds…
+cf-binds-by-key = Search by key
+cf-binds-cancel = Cancel
+cf-binds-clear = Clear
+cf-binds-empty = No matching controls
 ui-options-function-cf-trip = Trip
 ui-options-function-cf-long-jump = Long Jump
 ui-options-function-cf-high-jump = High Jump

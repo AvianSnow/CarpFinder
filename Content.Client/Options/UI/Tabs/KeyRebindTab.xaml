@@ -1,10 +1,15 @@
 ﻿<Control xmlns="https://spacestation14.io"
          xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls">
     <BoxContainer Orientation="Vertical">
-        <ScrollContainer VerticalExpand="True">
+        <BoxContainer Margin="8 8 8 0">
+            <LineEdit Name="BindSearch" HorizontalExpand="True" PlaceHolder="{Loc 'cf-binds-search'}" />
+            <Button Name="FindKey" Text="{Loc 'cf-binds-by-key'}" />
+            <Button Name="ClearSearch" Text="{Loc 'cf-binds-clear'}" />
+        </BoxContainer>
+        <ScrollContainer Name="BindScroll" VerticalExpand="True">
             <BoxContainer Name="KeybindsContainer" Orientation="Vertical" Margin="8 8 8 8">
 
-                <!-- Keybind buttons are added here in the C# code -->
+                <Label Name="NoMatches" Text="{Loc 'cf-binds-empty'}" Visible="False" />
 
             </BoxContainer>
         </ScrollContainer>

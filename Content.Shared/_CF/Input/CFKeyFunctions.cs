@@ -11,6 +11,10 @@ namespace Content.Shared.CF.Input;
 [KeyFunctions]
 public static class CFKeyFunctions
 {
+    public static readonly BoundKeyFunction CFHolsterBelt = "CfHolsterBelt";
+    public static readonly BoundKeyFunction CFHolsterBack = "CfHolsterBack";
+    public static readonly BoundKeyFunction CFHolsterNeck = "CfHolsterNeck";
+    public static readonly BoundKeyFunction CFOtherHand = "CfOtherHand";
     public static readonly BoundKeyFunction CFTrip = "CfTrip";
     public static readonly BoundKeyFunction CFHighJump = "CfHighJump";
     public static readonly BoundKeyFunction CFLongJump = "CfLongJump";

@@ -658,4 +658,20 @@ binds:
   type: State
   key: J
   mod1: Shift
+- function: CfHolsterBelt
+  type: State
+  key: F
+  mod1: Alt
+- function: CfHolsterBack
+  type: State
+  key: G
+  mod1: Alt
+- function: CfHolsterNeck
+  type: State
+  key: R
+  mod1: Alt
+- function: CfOtherHand
+  type: State
+  key: X
+  mod1: Alt
 # CarpFinder end
