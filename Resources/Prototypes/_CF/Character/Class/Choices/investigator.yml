@@ -7,6 +7,12 @@
   description: cf-class-choice-methodalchemicalsciences-desc
   trainedSkills:
     - Crafting
+  grants:
+    - !type:CFGrantComponent
+      components:
+      - type: CFPreparationKit
+        kind: Sciences
+        recipes: [ CFElixirOfLifeMinor, CFAntidoteLesser, CFCheetahsElixirLesser, CFDarkvisionElixirLesser ]
 
 - type: cfClassChoice
   id: MethodEmpiricism

@@ -9,22 +9,42 @@ namespace Content.Client.UserInterface.Systems.Character.Windows;
 [GenerateTypedNameReferences]
 public sealed partial class CharacterWindow : DefaultWindow
 {
-    private const int ShopTabIndex = 4;
-    private const int DailyTabIndex = 6;
+    private const int ShopTabIndex = 5;
+    private const int DailyTabIndex = 7;
 
     public CharacterWindow()
     {
         RobustXamlLoader.Load(this);
         Tabs.SetTabTitle(0, Loc.GetString("cf-sheet-tab"));
         Tabs.SetTabTitle(1, Loc.GetString("cf-sheet-spells-tab"));
-        Tabs.SetTabTitle(2, Loc.GetString("cf-sheet-reactions-tab"));
-        Tabs.SetTabTitle(3, Loc.GetString("cf-sheet-info-tab"));
-        Tabs.SetTabTitle(4, Loc.GetString("cf-shop-tab"));
-        Tabs.SetTabTitle(5, Loc.GetString("cf-sheet-levelup-tab"));
+        Tabs.SetTabTitle(2, Loc.GetString("cf-alchemy-tab"));
+        Tabs.SetTabVisible(2, false);
+        Tabs.SetTabTitle(3, Loc.GetString("cf-sheet-reactions-tab"));
+        Tabs.SetTabTitle(4, Loc.GetString("cf-sheet-info-tab"));
+        Tabs.SetTabTitle(5, Loc.GetString("cf-shop-tab"));
+        Tabs.SetTabTitle(6, Loc.GetString("cf-sheet-levelup-tab"));
         Tabs.SetTabTitle(DailyTabIndex, Loc.GetString("cf-sheet-daily-tab"));
         Tabs.SetTabVisible(DailyTabIndex, false);
         ShopTab.OnAccept += Close;
         ShopTab.OnCancel += Close;
+    }
+
+    private string? _kitTitle;
+
+    public void UpdateAlchemy(EntityUid entity)
+    {
+        var visible = AlchemyTab.Refresh(entity);
+        var title = visible ? AlchemyTab.TabTitle : null;
+        if (title == _kitTitle)
+            return;
+
+        _kitTitle = title;
+        if (title != null)
+            Tabs.SetTabTitle(2, title);
+        if (!visible && Tabs.CurrentTab == 2)
+            Tabs.CurrentTab = 0;
+        Tabs.SetTabVisible(2, visible);
+        Tabs.InvalidateMeasure();
     }
 
     protected override void Opened()

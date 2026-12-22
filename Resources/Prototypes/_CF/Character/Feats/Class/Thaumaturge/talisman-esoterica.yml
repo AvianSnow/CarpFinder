@@ -9,3 +9,9 @@
   traits:
     - "Esoterica"
     - "Thaumaturge"
+  grants:
+    - !type:CFGrantComponent
+      components:
+      - type: CFPreparationKit
+        kind: Talismans
+        recipes: [ CFPotencyCrystal, CFFeatherStepStone, CFOwlbearClaw, CFOnyxPanther ]

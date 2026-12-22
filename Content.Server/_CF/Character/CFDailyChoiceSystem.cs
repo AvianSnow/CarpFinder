@@ -1,3 +1,4 @@
+using Content.Shared.CF.Classes;
 using Content.Shared.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
@@ -16,6 +17,18 @@ public sealed partial class CFDailyChoiceSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private CFCharacterFeatureSystem _features = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+
+    [SubscribeNetworkEvent]
+    private void OnPrepare(CFPrepareAlchemyEvent ev, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } mob || ev.Formulas == null)
+            return;
+
+        if (ev.Kind == CFKitKind.Alchemy)
+            EntityManager.System<CFQuickAlchemySystem>().Prepare(mob, ev.Formulas);
+        else
+            EntityManager.System<CFPreparationKitSystem>().Prepare(mob, ev.Kind, ev.Formulas);
+    }
 
     [SubscribeNetworkEvent]
     private void OnPlan(CFPlanDailyChoicesEvent ev, EntitySessionEventArgs args)

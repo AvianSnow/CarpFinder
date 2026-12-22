@@ -114,8 +114,10 @@ public sealed partial class CharacterUIController : UIController, IOnStateEntere
         if (_window is { IsOpen: true } && _player.LocalEntity is { } entity)
         {
             _window.SheetTab.UpdateXp(entity);
+            _window.Advancement.Text = _window.SheetTab.Advancement;
             _window.LevelUpTab.Update(entity);
             _window.DailyTab.Update(entity);
+            _window.UpdateAlchemy(entity);
         }
     }
 
@@ -147,7 +149,10 @@ public sealed partial class CharacterUIController : UIController, IOnStateEntere
 
         var (entity, objectives, briefing, jobId, entityName) = data;
 
-        _window.SheetTab.Update(entity);
+        _window.SheetTab.Update(entity, data.Defenses);
+        _window.Vitals.Text = _window.SheetTab.Vitals;
+        _window.SavingThrows.Text = _window.SheetTab.Saves;
+        _window.Advancement.Text = _window.SheetTab.Advancement;
         _window.SpellsTab.Update(entity);
         _window.ReactionsTab.Update(entity);
         _window.LevelUpTab.Update(entity);

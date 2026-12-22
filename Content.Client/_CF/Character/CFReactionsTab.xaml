@@ -1,15 +1,23 @@
 <BoxContainer xmlns="https://spacestation14.io"
-              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:cf="clr-namespace:Content.Client.CF.Character" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               x:Class="Content.Client.CF.Character.CFReactionsTab"
               Orientation="Vertical"
               HorizontalExpand="True"
               VerticalExpand="True"
               Margin="8"
               SeparationOverride="8">
-    <PanelContainer StyleClasses="BackgroundDark">
-        <Label Text="{Loc 'cf-sheet-reactions-help'}" Margin="8" StyleClasses="LabelSubText"/>
-    </PanelContainer>
-    <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
-        <BoxContainer Name="Rows" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="4"/>
-    </ScrollContainer>
+    <Label Text="{Loc 'cf-sheet-priority'}" StyleClasses="LabelHeading" FontColorOverride="#EDC784"/>
+    <BoxContainer HorizontalExpand="True" VerticalExpand="True" SeparationOverride="12">
+        <cf:CFJournalPanel SizeFlagsStretchRatio="1.6">
+            <ScrollContainer Margin="8" HScrollEnabled="False">
+                <BoxContainer Name="Rows" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="8"/>
+            </ScrollContainer>
+        </cf:CFJournalPanel>
+        <cf:CFJournalPanel>
+            <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="12">
+                <Label Name="FirstReaction" ClipText="True" FontColorOverride="#EDC784"/>
+                <RichTextLabel Name="HelpText" HorizontalExpand="True"/>
+            </BoxContainer>
+        </cf:CFJournalPanel>
+    </BoxContainer>
 </BoxContainer>

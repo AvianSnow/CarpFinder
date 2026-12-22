@@ -1,0 +1,73 @@
+﻿# One-use field charms. Use in hand for a short bonus, with the same stacking rules as spells.
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CFTemporaryCharm
+  categories: [ ForkFiltered ]
+  components:
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: CFTemporaryCharm
+  id: CFPotencyCrystal
+  name: potency crystal
+  description: Use in hand for one action. Your strikes deal one extra weapon die for 6 seconds.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Misc/Amulet/amulet_mana.rsi
+    state: amethyst_stone
+  - type: CFTemporaryTalisman
+    effects:
+    - !type:CFBonusEffect
+      stat: WeaponDice
+      value: 1
+      durationSeconds: 6
+
+- type: entity
+  parent: CFTemporaryCharm
+  id: CFFeatherStepStone
+  name: feather step stone
+  description: Use in hand for one action. Gain a +5 foot status bonus to Speed for 6 seconds.
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/Tools/amulets.rsi
+    state: safe_faling
+  - type: CFTemporaryTalisman
+    effects:
+    - !type:CFBonusEffect
+      stat: Speed
+      value: 5
+      durationSeconds: 6
+
+- type: entity
+  parent: CFTemporaryCharm
+  id: CFOwlbearClaw
+  name: owlbear claw
+  description: Use in hand for one action. Gain a +1 status bonus to attack rolls for 6 seconds.
+  components:
+  - type: Sprite
+    sprite: _CE/Objects/Tools/amulets.rsi
+    state: focus
+  - type: CFTemporaryTalisman
+    effects:
+    - !type:CFBonusEffect
+      stat: AttackRoll
+      value: 1
+      durationSeconds: 6
+
+- type: entity
+  parent: CFTemporaryCharm
+  id: CFOnyxPanther
+  name: onyx panther
+  description: Use in hand for one action. Gain a +1 status bonus to skill checks for 6 seconds.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Misc/Amulet/amulet.rsi
+    state: icon
+  - type: CFTemporaryTalisman
+    effects:
+    - !type:CFBonusEffect
+      stat: SkillChecks
+      value: 1
+      durationSeconds: 6

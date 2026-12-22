@@ -1,3 +1,6 @@
+using System.Linq;
+using Robust.Shared.GameStates;
+using Robust.Shared.Serialization;
 using Content.Shared.Actions;
 using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Alchemy;
@@ -17,9 +20,21 @@ namespace Content.Shared.CF.Classes;
 /// On the Quick Alchemy action: its charges are the Alchemist's versatile vials. Stock <c>LimitedCharges</c> counts
 /// them and <c>AutoRecharge</c> brings them back, and a long rest refills them all.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CFVersatileVialsComponent : Component
 {
+    [DataField, AutoNetworkedField]
+    public int Prepared;
+
+    [DataField]
+    public List<EntityUid> Supplies = new();
+}
+
+[Serializable, NetSerializable]
+public sealed class CFPrepareAlchemyEvent : EntityEventArgs
+{
+    public CFKitKind Kind;
+    public List<byte> Formulas = new();
 }
 
 /// <summary>
@@ -125,13 +140,77 @@ public sealed partial class CFQuickAlchemySystem : EntitySystem
         _charges.ResetCharges(action);
     }
 
+    public int DailyLimit(EntityUid user)
+    {
+        return Math.Max(0, 4 + (CompOrNull<CFAbilityScoreComponent>(user)?.GetModifier(CFAbility.Intelligence) ?? 0));
+    }
+
+    public Dictionary<byte, EntProtoId> Formulas(EntityUid user, EntityUid action)
+    {
+        var formulas = new Dictionary<byte, EntProtoId>();
+        if (!TryComp(action, out CFDegreeEffectsComponent? effects)
+            || effects.Effects.OfType<CFQuickAlchemyEffect>().FirstOrDefault(e => !e.Vial) is not { } recipe
+            || !TryComp(action, out CFModeChoiceComponent? choices))
+            return formulas;
+
+        foreach (var mode in choices.Modes)
+        {
+            if (mode.Value > 0 && mode.Value <= recipe.Items.Count && CFModeRequirements.Met(EntityManager, user, mode))
+                formulas[mode.Value] = recipe.Items[mode.Value - 1];
+        }
+
+        return formulas;
+    }
+
+    public void ResetSupplies(EntityUid user)
+    {
+        if (!_net.IsServer || VialAction(user) is not { } action)
+            return;
+
+        var pool = Comp<CFVersatileVialsComponent>(action);
+        foreach (var item in pool.Supplies)
+        {
+            if (Exists(item))
+                QueueDel(item);
+        }
+
+        pool.Supplies.Clear();
+        pool.Prepared = 0;
+        Dirty(action, pool);
+    }
+
+    public void Prepare(EntityUid user, List<byte> batch)
+    {
+        if (!_net.IsServer || batch.Count == 0 || VialAction(user) is not { } action)
+            return;
+
+        var pool = Comp<CFVersatileVialsComponent>(action);
+        if (batch.Count > DailyLimit(user) - pool.Prepared)
+            return;
+
+        var formulas = Formulas(user, action);
+        if (!batch.All(formulas.ContainsKey))
+            return;
+
+        foreach (var id in batch)
+        {
+            if (Make(user, formulas[id], null, false) is not { } item)
+                continue;
+
+            pool.Supplies.Add(item);
+            pool.Prepared++;
+        }
+
+        Dirty(action, pool);
+    }
+
     public int Vials(EntityUid user)
     {
         return VialAction(user) is { } action ? _charges.GetCurrentCharges(action) : 0;
     }
 
     /// <summary>Makes an item in the user's hand, or at its feet with both hands full, that goes inert after a while.</summary>
-    public EntityUid? Make(EntityUid user, EntProtoId item, float seconds, bool vial)
+    public EntityUid? Make(EntityUid user, EntProtoId item, float? seconds, bool vial)
     {
         if (!_net.IsServer)
             return null;
@@ -157,7 +236,8 @@ public sealed partial class CFQuickAlchemySystem : EntitySystem
         if (options is { EnduringAlchemy: true } && !HasComp<CFBombComponent>(made))
             seconds *= 2f;
 
-        EnsureComp<TimedDespawnComponent>(made).Lifetime = seconds;
+        if (seconds is { } lifetime)
+            EnsureComp<TimedDespawnComponent>(made).Lifetime = lifetime;
         _hands.TryPickupAnyHand(user, made, animate: false);
         return made;
     }

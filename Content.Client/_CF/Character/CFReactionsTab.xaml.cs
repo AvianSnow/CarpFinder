@@ -23,6 +23,7 @@ public sealed partial class CFReactionsTab : BoxContainer
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        HelpText.SetMessage(Robust.Shared.Utility.FormattedMessage.FromUnformatted(Loc.GetString("cf-sheet-reactions-help")));
     }
 
     public void Update(EntityUid entity)
@@ -35,7 +36,7 @@ public sealed partial class CFReactionsTab : BoxContainer
     /// <summary>The order comes back from the server after a move, so the list redraws when it changes.</summary>
     public void FrameUpdate()
     {
-        if (Entries() is { } entries && !entries.Select(entry => entry.Key).SequenceEqual(_shown))
+        if (Entries() is { } entries ? !entries.Select(entry => entry.Key).SequenceEqual(_shown) : _shown.Count > 0)
             Rebuild();
     }
 
@@ -48,6 +49,7 @@ public sealed partial class CFReactionsTab : BoxContainer
     {
         Rows.RemoveAllChildren();
         var entries = Entries();
+        FirstReaction.Text = entries is { Count: > 0 } ? Loc.GetString(entries[0].Name) : "";
         _shown = entries?.Select(entry => entry.Key).ToList() ?? new List<string>();
         if (entries == null || entries.Count == 0)
         {
@@ -65,7 +67,7 @@ public sealed partial class CFReactionsTab : BoxContainer
     {
         var entry = entries[index];
         var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
-        row.AddChild(new Label { Text = $"{index + 1}.", MinWidth = 28 });
+        row.AddChild(new Label { Text = $"{index + 1:00}", MinWidth = 28, FontColorOverride = Color.FromHex("#EDC784") });
         row.AddChild(new Label { Text = Loc.GetString(entry.Name), HorizontalExpand = true, ClipText = true });
         row.AddChild(new Label
         {

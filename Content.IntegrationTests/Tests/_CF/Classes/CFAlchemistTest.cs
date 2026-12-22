@@ -1,3 +1,5 @@
+using Content.Shared.CF.Effects;
+using Content.Shared.Interaction.Events;
 using Content.IntegrationTests.Tests.CF.Character;
 using Content.Shared.CF.Classes;
 using System.Linq;
@@ -88,6 +90,75 @@ public sealed class CFAlchemistTest : GameTest
     {
         return SEntMan.System<SharedActionsSystem>().GetActions(hero)
             .Any(action => SEntMan.GetComponent<MetaDataComponent>(action).EntityPrototype?.ID == id);
+    }
+
+    [Test]
+    public async Task MethodologyAndFeatGrantSeparateLimitedKits()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid unused = default;
+        await Server.WaitPost(() =>
+        {
+            var kits = SEntMan.System<CFPreparationKitSystem>();
+            var investigator = Build("Investigator", "MethodAlchemicalSciences");
+            var science = SEntMan.GetComponent<CFPreparationKitComponent>(investigator);
+            Assert.That(science.Kind, Is.EqualTo(CFKitKind.Sciences));
+            kits.Prepare(investigator, CFKitKind.Talismans, new() { 0 });
+            kits.Prepare(investigator, CFKitKind.Sciences, new() { 255 });
+            Assert.That(science.Used, Is.Zero);
+            kits.Prepare(investigator, CFKitKind.Sciences, new() { 0 });
+            Assert.That(science.Used, Is.EqualTo(1));
+            Assert.That(SEntMan.System<SharedHandsSystem>().EnumerateHeld(investigator)
+                .Any(item => SEntMan.HasComponent<TimedDespawnComponent>(item)), Is.True);
+
+            var hero = Build("Thaumaturge", "ImplementAmulet");
+            Assert.That(SEntMan.HasComponent<CFPreparationKitComponent>(hero), Is.False);
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(hero,
+                Server.ResolveDependency<IPrototypeManager>().Index<CFFeatPrototype>("CFTalismanEsoterica"));
+            var kit = SEntMan.GetComponent<CFPreparationKitComponent>(hero);
+            kits.Prepare(hero, CFKitKind.Talismans, new() { 0, 1 });
+            kits.Prepare(hero, CFKitKind.Talismans, new() { 2 });
+            Assert.That(kit.Used, Is.EqualTo(2));
+            unused = kit.Temporary[1];
+            SEntMan.EventBus.RaiseLocalEvent(kit.Temporary[0], new UseInHandEvent(hero));
+            Assert.That(SEntMan.System<CFBonusSystem>().Total(hero, CFBonusStat.WeaponDice), Is.EqualTo(1));
+            SEntMan.System<CFDailyUseSystem>().Restore(hero);
+            Assert.That(kit.Used, Is.Zero);
+        });
+        await Server.WaitRunTicks(2);
+        Assert.That(SEntMan.EntityExists(unused), Is.False);
+    }
+
+    [Test]
+    public async Task DailySuppliesRespectLevelAndBudgetAndExpireAtRest()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        int rejected = -1, prepared = -1, limit = 0, reset = -1, spent = -1;
+        EntityUid item = default;
+        await Server.WaitPost(() =>
+        {
+            var hero = Build("Alchemist", "FieldBomber");
+            var pool = SEntMan.GetComponent<CFVersatileVialsComponent>(Alchemy.VialAction(hero)!.Value);
+            limit = Alchemy.DailyLimit(hero);
+            var vials = Alchemy.Vials(hero);
+            Alchemy.Prepare(hero, new() { 1, 7 });
+            Alchemy.Prepare(hero, Enumerable.Repeat((byte) 1, limit + 1).ToList());
+            rejected = pool.Prepared;
+            Alchemy.Prepare(hero, Enumerable.Repeat((byte) 1, limit).ToList());
+            Alchemy.Prepare(hero, new() { 2 });
+            prepared = pool.Supplies.Count;
+            item = pool.Supplies.First();
+            spent = vials - Alchemy.Vials(hero);
+            SEntMan.System<CFDailyUseSystem>().Restore(hero);
+            reset = pool.Prepared;
+        });
+
+        await Server.WaitRunTicks(2);
+        Assert.That(rejected, Is.Zero);
+        Assert.That(prepared, Is.EqualTo(limit));
+        Assert.That(spent, Is.Zero);
+        Assert.That(reset, Is.Zero);
+        Assert.That(SEntMan.EntityExists(item), Is.False);
     }
 
     [Test]

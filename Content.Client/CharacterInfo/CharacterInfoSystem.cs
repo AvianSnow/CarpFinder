@@ -34,7 +34,7 @@ public sealed partial class CharacterInfoSystem : EntitySystem
     private void OnCharacterInfoEvent(CharacterInfoEvent msg, EntitySessionEventArgs args)
     {
         var entity = GetEntity(msg.NetEntity);
-        var data = new CharacterData(entity, msg.Objectives, msg.Briefing, msg.Job, Name(entity));
+        var data = new CharacterData(entity, msg.Objectives, msg.Briefing, msg.Job, Name(entity)) { Defenses = msg.Defenses };
 
         OnCharacterUpdate?.Invoke(data);
     }
@@ -52,7 +52,10 @@ public sealed partial class CharacterInfoSystem : EntitySystem
         string? Briefing,
         ProtoId<JobPrototype>? JobId,
         string EntityName
-    );
+    )
+    {
+        public string Defenses { get; init; } = string.Empty;
+    }
 
     /// <summary>
     /// Event raised to get additional controls to display in the character info menu.

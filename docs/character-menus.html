@@ -1,0 +1,142 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarpFinder · Character menu studies</title>
+<style>
+@font-face{font-family:Display;src:url(../Resources/Fonts/NotoSansDisplay/NotoSansDisplay-Regular.ttf)}
+@font-face{font-family:Display;font-weight:bold;src:url(../Resources/Fonts/NotoSansDisplay/NotoSansDisplay-Bold.ttf)}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 12px;max-width:1004px;background:#0d1014;color:#eee9de;font:16px Display,sans-serif;--gold:#dcc18c;--line:#39393a;--muted:#b3b4ba}
+button,input{font:inherit;color:inherit;background:#20232b;border:1px solid var(--line);padding:7px 13px;cursor:pointer}
+button:hover:enabled,button:focus-visible,input:focus{border-color:var(--accent);outline:1px solid var(--accent)}
+button:disabled{opacity:.42;cursor:default}
+nav,header,footer,.line,.item,.tabs,.tools,.slot{display:flex;align-items:center;gap:10px}
+nav{flex-wrap:wrap;margin-bottom:16px;justify-content:center}
+nav button{flex:1}
+small,legend{color:var(--gold);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:bold}
+nav small{margin-right:15px}
+main{border:1px solid #85704e;background:#17191f}
+header,footer,.line{justify-content:space-between}
+header{padding:10px 20px;background:#24242a;border-bottom:1px solid #594d3d}
+.tabs{gap:0;background:#111419;color:var(--muted);overflow:auto}
+.tabs span{padding:10px 18px;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs .active,nav .active,.tools .active{color:var(--accent);background:var(--tint);border-bottom-color:var(--accent)}
+section{padding:18px 22px}
+h1,h2,p{margin:0}
+h1{font-size:28px;letter-spacing:.3px}
+h2{font-size:20px}
+p,.hint{color:var(--muted);font-size:14px;line-height:1.48}
+.meter{text-align:right;min-width:170px}
+.meter b,.qty{color:var(--accent)}
+.track{display:flex;gap:4px;margin-top:8px}
+.track i{height:6px;flex:1;background:#3d4149}
+.track .filled{background:var(--accent)}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-top:18px}
+.tools{gap:5px;margin:10px 0;flex-wrap:wrap}
+.tools button,.tools input{font-size:14px;padding:6px 9px}
+input{width:90px;flex:1;cursor:text;background:#101319}
+.item,.slot{width:100%;text-align:left;background:#1e2128;padding:6px 10px;margin-bottom:5px;min-height:54px}
+.item.selected{background:var(--tint);border-color:var(--accent);border-left-width:3px;padding-left:8px}
+.item span:nth-child(2),.slot strong{flex:1}
+.item b,.item em{display:block;font-style:normal}
+.item em{font-size:13px;color:var(--muted)}
+.art{display:inline-grid;place-items:center;width:42px;height:42px;flex:none;background:#101117;border:5px solid #957950;border-image:url(../Resources/Textures/_Starlight/Interface/StyleThemes/WorldMachine/window.png) 5 stretch;image-rendering:pixelated}
+.art img,.art i{width:32px;height:32px;grid-area:1/1;image-rendering:pixelated}
+.art i{mask:url(../Resources/Textures/Objects/Specific/Chemistry/vial.rsi/fill-6.png) center/contain no-repeat}
+aside{background:#12151a;padding:15px;border:1px solid #4d453a;display:flex;flex-direction:column;gap:12px}
+aside .art{width:58px;height:58px}
+aside .art *{width:48px;height:48px}
+aside .line{justify-content:start}
+aside p{min-height:44px}
+.add{color:var(--accent);border-color:var(--accent);background:var(--tint)}
+.summary{border-top:1px solid #514738;padding-top:10px}
+.slot{font-size:14px;min-height:34px;padding:3px 8px}
+.slot button{padding:0 9px;color:var(--accent);font-weight:bold;font-size:17px}
+footer{padding:13px 22px;border-top:1px solid #544733;background:#1d2026}
+footer p{flex:1}
+.commit{background:var(--accent);color:#101417;font-weight:bold;min-width:150px}
+.note{text-align:center;margin-top:12px}
+@media(max-width:740px){.grid{grid-template-columns:1fr}nav small{width:100%;text-align:center}.line,footer{flex-wrap:wrap}.meter{text-align:left}section{padding:12px}.tabs span{padding:8px}footer p{flex-basis:100%}}
+</style>
+<nav aria-label="Preview class"></nav>
+<main></main>
+<p class="note">Interactive concept only · Sample characters and resources · Changes stay in this preview</p>
+<script>
+const elixirs=[
+ ["Elixir of Life","Healing","Minor","#d8a24a","Restore 1d6 HP and gain protection against poison and disease for 10 minutes."],
+ ["Antidote","Defense","Lesser","#4fa36b","Take before exposure to help resist poison for 6 hours."],
+ ["Cheetah’s Elixir","Utility","Lesser","#e0c23a","Move faster for 1 minute. Useful when chasing a fleeing suspect."],
+ ["Darkvision Elixir","Utility","Lesser","#6958ae","See in darkness for 10 minutes without carrying a light."]]
+const menus=[
+ {name:"Alchemist",tab:"Alchemy",title:"Advanced Alchemy",accent:"#83d6b4",limit:8,unit:"supplies",book:"Formula book",plan:"Today’s batch",action:"Prepare supplies",sub:"4 base + 4 Intelligence  ·  Versatile vials are separate.",hint:"Unused supplies expire at your next long rest.",start:[0,0,1,2],items:[elixirs[0],
+ ["Alchemist’s Fire","Bombs","Lesser","#ff6a1a","Deal 1d8 fire damage, 1 persistent fire damage and 1 splash damage within 5 feet."],
+ ["Bottled Lightning","Bombs","Lesser","#5bb4fd","Throw to deal electricity damage and leave the target off-guard."],...elixirs.slice(1)]},
+ {name:"Investigator",tab:"Sciences",title:"Alchemical Sciences",accent:"#98c8e8",limit:3,unit:"vials",book:"Known elixirs",plan:"Field kit",action:"Mix elixirs",sub:"Quick Tincture  ·  Choose an elixir for the case at hand.",hint:"Each mixture spends one versatile vial.",start:[1],focus:3,items:elixirs},
+ {name:"Thaumaturge",tab:"Talismans",title:"Talisman Esoterica",accent:"#cba7f4",limit:2,unit:"talismans",book:"Talisman collection",plan:"Temporary talismans",action:"Create talismans",sub:"Choose charms to affix to your gear after preparation.",hint:"Temporary talismans last until your next daily preparations.",start:[0],items:[
+ ["Potency Crystal","Weapon","Level 1","_CP14/Objects/Misc/Amulet/amulet_mana.rsi/amethyst_stone","Empower a weapon for a single strike. Affix to a weapon before use."],
+ ["Feather Step Stone","Armor","Level 1","_CE/Objects/Tools/amulets.rsi/safe_faling","Step through difficult terrain. Affix to armor before use."],
+ ["Owlbear Claw","Weapon","Level 1","_CE/Objects/Tools/amulets.rsi/focus","Unlock a weapon’s critical specialization effect on a critical hit."],
+ ["Onyx Panther","Armor","Level 2","_CP14/Objects/Misc/Amulet/amulet.rsi/icon","Move farther while sneaking. Affix to armor before use."]]},
+ {name:"Wizard",tab:"Spells",title:"Arcane Spellbook",accent:"#a8b4ff",limit:3,unit:"rank 1 slots",book:"Rank 1 spells",plan:"Prepared spells",action:"Save preparation",sub:"Rank 1  ·  Prepare a spell more than once for additional casts.",hint:"Your selection takes effect at your next long rest.",start:[0,2],items:[
+ ["Force Barrage","Attack","1–3 actions","forcebarage","Send bolts of force at one or more targets. More actions release more bolts."],
+ ["Breathe Fire","Attack","2 actions","breathfire","Exhale fire in a 15-foot cone. Creatures in the area attempt a basic Reflex save."],
+ ["Mystic Armor","Defense","2 actions","mysticarmor","Wrap yourself in magical protection until your next daily preparations."],
+ ["Grease","Control","2 actions","grease","Coat a surface or object in slippery grease."],
+ ["Fear","Control","2 actions","fear","Frighten a creature with a sudden wave of dread."],
+ ["Hydraulic Push","Attack","2 actions","hydraulicpush","Blast a creature or object with a jet of water and push it away."]]}
+]
+const $=s=>document.querySelector(s)
+const states=menus.map(m=>({batch:[...m.start],pick:m.focus||0,filter:"All",query:"",saved:false}))
+let index=0,m,s
+function icon(id){
+ const vial=id.startsWith("#")
+ const path=vial?"Objects/Specific/Chemistry/vial.rsi/vial":id.includes("/")?id:"_CF/Actions/Spells/1.rsi/"+id
+ return '<span class="art"><img alt="" src="../Resources/Textures/'+path+'.png">'+(vial?'<i style="background:'+id+'"></i>':'')+'</span>'
+}
+function change(i,delta){
+ if(delta>0 && s.batch.length<m.limit)s.batch.push(i)
+ if(delta<0 && s.batch.includes(i))s.batch.splice(s.batch.lastIndexOf(i),1)
+ s.saved=false
+ draw()
+}
+function list(){
+ const rows=m.items.map(([name,type,tag,id],i)=>{
+ if((s.filter!=="All"&&type!==s.filter)||!name.toLowerCase().includes(s.query.toLowerCase()))return ""
+ const n=s.batch.filter(x=>x===i).length
+ return `<button class="item ${s.pick===i?"selected":""}" onclick="s.pick=${i};draw()">${icon(id)}<span><b>${name}</b><em>${type} · ${tag}</em></span><strong class="qty">${n?"× "+n:""}</strong></button>`
+ }).join("")
+ $("#list").innerHTML=rows||"<p>No matches. Try another name or category.</p>"
+}
+function draw(){
+ m=menus[index];s=states[index]
+ document.body.style.setProperty("--accent",m.accent)
+ document.body.style.setProperty("--tint",m.accent+"17")
+ $("nav").innerHTML='<small>CarpFinder / UI studies</small>'+menus.map((x,i)=>`<button class="${i===index?"active":""}" onclick="index=${i};draw()">${x.name}</button>`).join("")
+ const tabs=["Character","Spells",...(index===3?[]:[m.tab]),"Reactions","Info","Level Up","Daily"]
+ const [name,type,tag,id,desc]=m.items[s.pick], n=s.batch.length
+ const summary=[...new Set(s.batch)].map(i=>`<div class="slot"><strong>${m.items[i][0]}</strong><button aria-label="Remove one ${m.items[i][0]}" onclick="change(${i},-1)">−</button>${s.batch.filter(x=>x===i).length}<button aria-label="Add one ${m.items[i][0]}" onclick="change(${i},1)" ${n>=m.limit?"disabled":""}>+</button></div>`).join("")
+ $("main").innerHTML=`
+ <header><b>Character</b><small>${m.name} &nbsp; / &nbsp; Level 2</small></header>
+ <div class="tabs">${tabs.map(t=>`<span class="${t===m.tab?"active":""}">${t}</span>`).join("")}</div>
+ <section>
+ <div class="line"><div><h1>${m.title}</h1><p>${m.sub}</p></div>
+ <div class="meter"><b>${n} / ${m.limit}</b> ${m.unit}<div class="track">${Array.from({length:m.limit},(_,i)=>'<i class="'+(i<n?"filled":"")+'"></i>').join("")}</div></div></div>
+ <div class="grid"><div><small>${m.book}</small>
+ <div class="tools">${["All",...new Set(m.items.map(x=>x[1]))].map(f=>`<button class="${f===s.filter?"active":""}" onclick="s.filter='${f}';draw()">${f}</button>`).join("")}
+ <input type="search" aria-label="Search by name" placeholder="Search…" oninput="s.query=this.value;list()"></div>
+ <div id="list"></div></div>
+ <aside><div class="line">${icon(id)}<div><small>${type} · ${tag}</small><h2>${name}</h2></div></div>
+ <p>${desc}</p>
+ <button class="add" onclick="change(s.pick,1)" ${n>=m.limit?"disabled":""}>${n>=m.limit?"All slots filled":"+ Add "+name}</button>
+ <small class="summary">${m.plan}</small><div>${summary||"<p>Select an entry to begin.</p>"}</div>
+ </aside></div></section>
+ <footer><p role="status">${s.saved?"Preview saved · "+n+" of "+m.limit+" selected.":m.hint}</p>
+ <button onclick="s.batch=[];s.saved=false;draw()" ${!n?"disabled":""}>Clear</button>
+ <button class="commit" onclick="s.saved=true;draw()" ${!n||s.saved?"disabled":""}>${s.saved?"Saved":m.action}</button></footer>`
+ $("input").value=s.query
+ list()
+}
+draw()
+</script>
+</html>

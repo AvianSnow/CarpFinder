@@ -135,7 +135,7 @@ cf-class-choice-stylewit-desc = Trained in Diplomacy. You have the Bon Mot actio
 
 cf-class-choice-methodology = Methodology
 cf-class-choice-methodalchemicalsciences = Alchemical Sciences
-cf-class-choice-methodalchemicalsciences-desc = Trained in Crafting. Versatile vials, and the feat and formulas: TBA
+cf-class-choice-methodalchemicalsciences-desc = Trained in Crafting. Use Sciences to mix short-lived elixirs. Each costs one action and one daily vial.
 cf-class-choice-methodempiricism = Empiricism
 cf-class-choice-methodempiricism-desc = Trained in an Intelligence skill of your choice. You have the That's Odd feat, and Expeditious Inspection: a free Recall Knowledge once every 10 minutes. Its free Seek or Sense Motive: TBA
 cf-class-choice-methodforensicmedicine = Forensic Medicine

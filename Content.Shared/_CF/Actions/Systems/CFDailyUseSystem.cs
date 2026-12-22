@@ -35,7 +35,10 @@ public sealed partial class CFDailyUseSystem : EntitySystem
         RemComp<Content.Shared.CF.Effects.CFCreatureKnowledgeComponent>(mob);
 
         // An Alchemist's versatile vials are all made again.
-        EntityManager.System<Content.Shared.CF.Classes.CFQuickAlchemySystem>().Refill(mob);
+        var alchemy = EntityManager.System<Content.Shared.CF.Classes.CFQuickAlchemySystem>();
+        EntityManager.System<Content.Shared.CF.Classes.CFPreparationKitSystem>().Restore(mob);
+        alchemy.ResetSupplies(mob);
+        alchemy.Refill(mob);
 
         foreach (var action in _actions.GetActions(mob))
         {

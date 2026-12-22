@@ -12,6 +12,7 @@
     <TabContainer Name="Tabs" Access="Public" HorizontalExpand="True" VerticalExpand="True">
         <cf:CFCharacterSheetTab Name="SheetTab" Access="Public"/>
         <cf:CFSpellsTab Name="SpellsTab" Access="Public"/>
+        <cf:CFAlchemyTab Name="AlchemyTab" Access="Public"/>
         <cf:CFReactionsTab Name="ReactionsTab" Access="Public"/>
         <ScrollContainer>
             <BoxContainer Orientation="Vertical" Margin="8">
@@ -23,6 +24,14 @@
                         <Label Name="SubText" VerticalAlignment="Top" StyleClasses="LabelSubText" Access="Public"/>
                     </BoxContainer>
                 </BoxContainer>
+                <cf:CFJournalPanel Margin="0 8">
+                    <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="6">
+                        <Label Text="{Loc 'cf-sheet-defenses'}" FontColorOverride="#EDC784"/>
+                        <Label Name="Vitals" Access="Public"/>
+                        <Label Name="SavingThrows" Access="Public"/>
+                        <Label Name="Advancement" Access="Public" FontColorOverride="#EDC784"/>
+                    </BoxContainer>
+                </cf:CFJournalPanel>
                 <Label Name="ObjectivesLabel" Access="Public" Text="{Loc 'character-info-objectives-label'}" HorizontalAlignment="Center"/>
                 <BoxContainer Orientation="Vertical" Name="Objectives" Access="Public"/>
                 <cc:Placeholder Name="RolePlaceholder" Access="Public" PlaceholderText="{Loc 'character-info-roles-antagonist-text'}"/>

@@ -38,6 +38,23 @@ public sealed class CFIdentificationTest : GameTest
     }
 
     [Test]
+    public async Task SheetIncludesTemporaryResistanceAndDamageImmunity()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var zombie = SEntMan.SpawnAttachedTo("CFMobZombieShambler", map.Local(0, 0));
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            bonuses.AddResistance(zombie, "Fire", 8, false, 60);
+            var sheet = bonuses.DescribeSheetDefenses(zombie);
+            Assert.That(sheet, Does.Contain("fire 8").And.Contain("bleed").And.Not.Contain("9999"));
+            Assert.That(sheet.ToLowerInvariant().Split("poison").Length, Is.EqualTo(2),
+                "A trait and damage immunity with the same name should display once.");
+            Assert.That(bonuses.DescribeDefenses(zombie, true), Does.Not.Contain("fire 8"));
+        });
+    }
+
+    [Test]
     public async Task ShadowsReportTheirExceptions()
     {
         var map = await CFDevMap.Load(Pair, Footprint);

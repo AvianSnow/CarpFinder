@@ -30,19 +30,46 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
     private int _fortMod;
     private int _refMod;
     private int _willMod;
+    private readonly BoxContainer _equipment = new() { Orientation = LayoutOrientation.Vertical };
+    private readonly BoxContainer _trainedSkills = new() { Orientation = LayoutOrientation.Vertical };
+    private readonly RichTextLabel _defenses = new() { HorizontalExpand = true };
+    private readonly RichTextLabel _languages = new() { HorizontalExpand = true };
     private EntityUid _entity = EntityUid.Invalid;
 
     public CFCharacterSheetTab()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        var filters = new ButtonGroup();
+        AllSkills.Group = TrainedOnly.Group = filters;
+        AllSkills.Pressed = true;
+        AllSkills.OnPressed += _ => ShowSkills(false);
+        TrainedOnly.OnPressed += _ => ShowSkills(true);
+        AddSection("cf-sheet-equipment-training", _equipment);
+        AddSection("cf-sheet-skills", _trainedSkills);
+        AddSection("cf-sheet-languages", _languages);
+        AddSection("cf-sheet-defenses-traits", _defenses);
         BuildSkillColumns();
         WireAbilityRolls();
         WireSaveRolls();
     }
 
-    public void Update(EntityUid entity)
+    private void AddSection(string title, Control content)
     {
+        var heading = new CollapsibleHeading(Loc.GetString(title)) { HorizontalExpand = true };
+        heading.Label.FontColorOverride = Color.FromHex("#EDC784");
+        var body = new CollapsibleBody();
+        body.AddChild(content);
+        var section = new Collapsible(heading, body) { BodyVisible = true, Margin = new Thickness(8, 5) };
+        var panel = new CFJournalPanel();
+        panel.AddChild(section);
+        TrainingSections.AddChild(panel);
+    }
+
+    public void Update(EntityUid entity, string defenses = "")
+    {
+        if (_entity != entity)
+            AllSkills.Pressed = true;
         _entity = entity;
         if (!_entities.EntityExists(entity))
             return;
@@ -85,6 +112,8 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
         var acModifier = conditions.ArmorClassModifier(entity);
         ArmorClassLabel.Text = (combatant.ArmorClass + acModifier).ToString();
         ArmorClassLabel.FontColorOverride = CFHudColors.ForBonus(acModifier);
+        HealthBar.MaxValue = Math.Max(1, combatant.MaxHp);
+        HealthBar.Value = Math.Clamp(combatant.CurrentHp, 0, Math.Max(1, combatant.MaxHp));
         CurrentHpLabel.Text = combatant.CurrentHp.ToString();
         MaxHpLabel.Text = combatant.MaxHp.ToString();
         TempHpLabel.Text = Loc.GetString("cf-sheet-temp-hp", ("hp", combatant.TemporaryHp));
@@ -94,19 +123,36 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
             ? Loc.GetString("cf-combat-off-guard-name")
             : "—";
         SpeedLabel.Text = Loc.GetString("cf-sheet-speed-value", ("feet", ancestry?.Speed ?? 25));
-        LanguagesLabel.Text = _entities.TryGetComponent(entity, out CFLanguagesComponent? languages) && languages.Known.Count > 0
+        var languageNames = _entities.TryGetComponent(entity, out CFLanguagesComponent? languages) && languages.Known.Count > 0
             ? string.Join(", ", languages.Known.Select(id => _prototypes.TryIndex(id, out var language) ? Loc.GetString(language.Name) : id.Id))
             : "—";
-        LanguagesLabel.ToolTip = LanguagesLabel.Text;
+        _languages.SetMessage(Robust.Shared.Utility.FormattedMessage.FromUnformatted(languageNames));
 
-        if (ancestry is { Traits.Count: > 0 })
+        var entry = CFCastingEntries.For(_entities, entity);
+        Casting.Visible = entry != null;
+        if (entry != null)
         {
-            TraitsLabel.Text = string.Join(", ", ancestry.Traits.Select(t => Loc.GetString(t)));
+            var attack = abilities.GetModifier(entry.Ability)
+                + CFSkills.ProficiencyBonus(combatant.Level, CFDefense.SpellRank(combatant));
+            AttackLabel.Text = Loc.GetString("cf-sheet-casting-attack") + " " + CFSkills.FormatSigned(attack);
+            CastingDcLabel.Text = Loc.GetString("cf-sheet-casting-dc") + " " + (10 + attack);
         }
-        else
+
+        PerceptionLabel.Text = Loc.GetString("cf-character-builder-prof-perception") + " "
+            + CFSkills.FormatSigned(conditions.DefenseModifier(entity, CFDefenseType.Perception));
+
+        var traits = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (ancestry != null)
+            traits.UnionWith(ancestry.Traits.Select(t => Loc.GetString(t)));
+        if (_entities.TryGetComponent(entity, out Content.Shared.CF.Traits.CFTraitComponent? creature))
         {
-            TraitsLabel.Text = "—";
+            foreach (var trait in creature.Traits)
+                traits.Add(_prototypes.Index(trait).Name);
         }
+
+        var traitText = Loc.GetString("cf-sheet-trait-list", ("list", traits.Count == 0 ? "\u2014" : string.Join(", ", traits)));
+        _defenses.SetMessage(Robust.Shared.Utility.FormattedMessage.FromUnformatted(
+            string.IsNullOrEmpty(defenses) ? traitText : defenses + "\n" + traitText));
 
         var fortRank = CFDefense.SaveRank(_prototypes, combatant, "Fortitude");
         var refRank = CFDefense.SaveRank(_prototypes, combatant, "Reflex");
@@ -117,9 +163,7 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
         FortModLabel.FontColorOverride = CFHudColors.ForBonus(_fortMod - CFSkills.SkillModifier(abilities.AbilityModifiers, CFAbility.Constitution, combatant.Level, fortRank));
         RefModLabel.FontColorOverride = CFHudColors.ForBonus(_refMod - CFSkills.SkillModifier(abilities.AbilityModifiers, CFAbility.Dexterity, combatant.Level, refRank));
         WillModLabel.FontColorOverride = CFHudColors.ForBonus(_willMod - CFSkills.SkillModifier(abilities.AbilityModifiers, CFAbility.Wisdom, combatant.Level, willRank));
-        FortRankLabel.Text = CFSheetSkillRow.RankLetter(fortRank);
-        RefRankLabel.Text = CFSheetSkillRow.RankLetter(refRank);
-        WillRankLabel.Text = CFSheetSkillRow.RankLetter(willRank);
+        _trainedSkills.RemoveAllChildren();
         FortModLabel.Text = CFSkills.FormatSigned(_fortMod);
         RefModLabel.Text = CFSkills.FormatSigned(_refMod);
         WillModLabel.Text = CFSkills.FormatSigned(_willMod);
@@ -135,6 +179,8 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
             var skillName = Loc.GetString(skill.Name);
             if (skillId == "Lore" && combatant.LoreNames.Count > 0)
                 skillName = Loc.GetString("cf-sheet-lore-named", ("lores", string.Join(", ", combatant.LoreNames)));
+            if (rank != CFProficiencyRank.Untrained)
+                AddRank(_trainedSkills, skillName, rank);
             row.Set(
                 skillId,
                 skillName,
@@ -143,7 +189,90 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
                 mod,
                 bonus);
         }
+
+        if (_trainedSkills.ChildCount == 0)
+            _trainedSkills.AddChild(new Label { Text = Loc.GetString("cf-sheet-no-training") });
+        UpdateTraining(cls, combatant, entry);
+        ShowSkills(TrainedOnly.Pressed);
     }
+
+    private static void AddRank(BoxContainer rows, string name, CFProficiencyRank rank)
+    {
+        var row = new BoxContainer { SeparationOverride = 6 };
+        row.AddChild(new Label { Text = name, ToolTip = name, HorizontalExpand = true, ClipText = true });
+        row.AddChild(new Label
+        {
+            Text = rank.ToString(),
+            ToolTip = CFSheetSkillRow.RankTooltip(rank),
+            FontColorOverride = CFSheetSkillRow.RankColor(rank),
+        });
+        rows.AddChild(row);
+    }
+
+    private void UpdateTraining(CFClassPrototype? cls, CFCombatantComponent combat, CFCastingEntry? entry)
+    {
+        _equipment.RemoveAllChildren();
+        var seen = new HashSet<string>(_skills.Keys);
+        void Add(BoxContainer rows, string id, CFProficiencyRank rank, string? label = null)
+        {
+            if (seen.Add(id) && rank != CFProficiencyRank.Untrained)
+                AddRank(rows, label ?? System.Text.RegularExpressions.Regex.Replace(id, "(?<=[a-z])(?=[A-Z])", " "), rank);
+        }
+
+        static IEnumerable<string> Keys(CFProficiencyList list) =>
+            list.Trained.Concat(list.Expert).Concat(list.Master).Concat(list.Legendary);
+
+        if (cls != null)
+        {
+            foreach (var id in Keys(cls.Proficiencies.Attacks))
+                Add(_equipment, id, CFDefense.AttackRank(_prototypes, combat, id));
+            foreach (var id in Keys(cls.Proficiencies.Defenses))
+                Add(_equipment, id, CFDefense.ArmorRank(_prototypes, combat, id));
+        }
+
+        _trainedSkills.AddChild(new Label
+        {
+            Text = Loc.GetString("cf-sheet-other-ranks"),
+            Margin = new Thickness(0, 5, 0, 0),
+            FontColorOverride = Color.FromHex("#EDC784"),
+        });
+        if (cls != null)
+            Add(_trainedSkills, CFDefense.ClassDcProficiency, CFDefense.ClassDcRank(combat));
+        if (entry != null)
+            Add(_trainedSkills, CFDefense.SpellProficiency, CFDefense.SpellRank(combat), entry.Tradition + " " + Loc.GetString("cf-sheet-spells-tab"));
+        Add(_trainedSkills, "Perception", CFDefense.PerceptionRank(_prototypes, combat));
+        foreach (var save in new[] { "Fortitude", "Reflex", "Will" })
+            Add(_trainedSkills, save, CFDefense.SaveRank(_prototypes, combat, save));
+        foreach (var (id, rank) in combat.ProficiencyRanks.OrderBy(pair => pair.Key))
+            Add(_equipment, id, rank);
+        if (_equipment.ChildCount == 0)
+            _equipment.AddChild(new Label { Text = "\u2014" });
+    }
+
+    public void ShowSkills(bool trainedOnly)
+    {
+        var trained = _skills.Values.Count(row => row.Trained);
+        AllSkills.Text = Loc.GetString("cf-sheet-all-skills", ("count", _skills.Count));
+        TrainedOnly.Text = Loc.GetString("cf-sheet-trained-only", ("count", trained));
+        SkillColumn1.RemoveAllChildren();
+        SkillColumn2.RemoveAllChildren();
+        var count = trainedOnly ? trained : _skills.Count;
+        NoTraining.Visible = count == 0;
+        var index = 0;
+        foreach (var row in _skills.Values)
+        {
+            if (!trainedOnly || row.Trained)
+                (index++ < (count + 1) / 2 ? SkillColumn1 : SkillColumn2).AddChild(row);
+        }
+    }
+
+    public string Vitals => Loc.GetString("cf-sheet-summary-vitals", ("hp", CurrentHpLabel.Text ?? ""),
+        ("max", MaxHpLabel.Text ?? ""), ("ac", ArmorClassLabel.Text ?? ""), ("speed", SpeedLabel.Text ?? ""));
+
+    public string Saves => Loc.GetString("cf-sheet-summary-saves", ("fort", FortModLabel.Text ?? ""),
+        ("ref", RefModLabel.Text ?? ""), ("will", WillModLabel.Text ?? ""));
+
+    public string Advancement => XpLabel.Text ?? "";
 
     public void UpdateXp(EntityUid entity)
     {
@@ -167,9 +296,10 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
 
     private void BuildSkillColumns()
     {
-        AddSkills(SkillColumn1, CFSkills.Column1);
-        AddSkills(SkillColumn2, CFSkills.Column2);
-        AddSkills(SkillColumn3, CFSkills.Column3);
+        var skills = CFSkills.Column1.Concat(CFSkills.Column2).Concat(CFSkills.Column3).OrderBy(id => id).ToArray();
+        var half = (skills.Length + 1) / 2;
+        AddSkills(SkillColumn1, skills[..half]);
+        AddSkills(SkillColumn2, skills[half..]);
     }
 
     private void AddSkills(BoxContainer column, IReadOnlyList<string> ids)
@@ -272,6 +402,6 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
         CFAbility.Intelligence => "Int",
         CFAbility.Wisdom => "Wis",
         CFAbility.Charisma => "Cha",
-        _ => "?",
+        _ => "\u2014",
     };
 }

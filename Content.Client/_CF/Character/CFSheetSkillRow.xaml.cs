@@ -12,6 +12,17 @@ namespace Content.Client.CF.Character;
 public sealed partial class CFSheetSkillRow : BoxContainer
 {
     public event Action? Pressed;
+    public bool Trained { get; private set; }
+
+    public static Color RankColor(CFProficiencyRank rank) => Color.FromHex(rank switch
+    {
+        CFProficiencyRank.Trained => "#A4D5C1",
+        CFProficiencyRank.Expert => "#EDC784",
+        CFProficiencyRank.Master => "#A5C9FB",
+        CFProficiencyRank.Legendary => "#CBA7F4",
+        _ => "#C5BCA9",
+    });
+
     public int ModifierValue { get; private set; }
     public string SkillId { get; private set; } = string.Empty;
 
@@ -42,6 +53,9 @@ public sealed partial class CFSheetSkillRow : BoxContainer
         SkillId = skillId;
         ModifierValue = modifier;
         SkillName.Text = $"{name} ({abilityAbbr})";
+        SkillName.ToolTip = SkillName.Text;
+        Trained = rank != CFProficiencyRank.Untrained;
+        RankLabel.FontColorOverride = RankColor(rank);
         RankLabel.Text = RankLetter(rank);
         RankLabel.ToolTip = RankTooltip(rank);
         ModifierLabel.Text = modifier >= 0 ? $"+{modifier}" : modifier.ToString();

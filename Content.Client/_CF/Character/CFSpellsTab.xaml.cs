@@ -34,6 +34,8 @@ public sealed partial class CFSpellsTab : BoxContainer
     private EntityUid _entity = EntityUid.Invalid;
     private SheetSpellCategory _category = SheetSpellCategory.Known;
     private string _entry = string.Empty;
+    private readonly HashSet<(SheetSpellCategory Category, int Rank)> _collapsed = new();
+    private bool _descending;
     private bool _prepared;
     private bool _slotsReady;
     private string _signature = "";
@@ -69,6 +71,12 @@ public sealed partial class CFSpellsTab : BoxContainer
                 Show(SheetSpellCategory.Activations);
         };
         EntryPicker.OnItemSelected += args => SelectEntry(args.Id);
+        SortButton.OnPressed += _ =>
+        {
+            _descending = !_descending;
+            SortButton.Text = Loc.GetString(_descending ? "cf-sheet-rank-descending" : "cf-sheet-rank-ascending");
+            Rebuild();
+        };
         PrepareButton.OnPressed += _ => TogglePreparation();
     }
 
@@ -87,6 +95,7 @@ public sealed partial class CFSpellsTab : BoxContainer
     {
         CancelDrag();
         _popup?.Close();
+        _collapsed.Clear();
         _slotsReady = false;
         _slots.Clear();
     }
@@ -222,7 +231,8 @@ public sealed partial class CFSpellsTab : BoxContainer
         }
 
         _popup = new CFSpellPreparationPopup();
-        _popup.SetRoom(HasRoom);
+        _popup.SetRoom(HasRoom, _slots);
+        _popup.OnRemove += ClearSlot;
         _popup.SetSpells(PreparationChoices());
         _popup.OnAdd += TryPrepare;
         _popup.OnDragSpell += BeginDrag;
@@ -370,7 +380,7 @@ public sealed partial class CFSpellsTab : BoxContainer
         if (_category == SheetSpellCategory.Known && _prepared)
         {
             var any = false;
-            foreach (var pair in _slots)
+            foreach (var pair in _slots.OrderBy(p => _descending ? -p.Key : p.Key))
             {
                 any = true;
                 RankRows.AddChild(RankSection(pair.Key, pair.Value));
@@ -398,24 +408,8 @@ public sealed partial class CFSpellsTab : BoxContainer
             return;
         }
 
-        var rank = int.MinValue;
-        List<CFSheetSpell>? group = null;
-        foreach (var spell in shown)
-        {
-            if (group == null || spell.Rank != rank)
-            {
-                if (group != null)
-                    RankRows.AddChild(KnownSection(rank, group));
-
-                rank = spell.Rank;
-                group = new List<CFSheetSpell>();
-            }
-
-            group.Add(spell);
-        }
-
-        if (group != null)
-            RankRows.AddChild(KnownSection(rank, group));
+        foreach (var group in shown.GroupBy(spell => spell.Rank).OrderBy(g => _descending ? -g.Key : g.Key))
+            RankRows.AddChild(KnownSection(group.Key, group.ToList()));
     }
 
     private Control RankSection(int rank, List<string?> slots)
@@ -439,6 +433,7 @@ public sealed partial class CFSpellsTab : BoxContainer
                 slot.AddChild(SpellRow(spell, CanCast(spell), () => ClearSlot(rank, index)));
             else
                 slot.AddChild(SpellRow(spell, CanCast(spell)));
+            slot.Visible = !_collapsed.Contains((_category, rank));
             body.AddChild(slot);
         }
 
@@ -450,7 +445,11 @@ public sealed partial class CFSpellsTab : BoxContainer
         var max = SlotCount(rank);
         var body = Section(rank, max > 0 ? max : spells.Count);
         foreach (var spell in spells)
-            body.AddChild(SpellRow(spell, CanCast(spell)));
+        {
+            var row = SpellRow(spell, CanCast(spell));
+            row.Visible = !_collapsed.Contains((_category, rank));
+            body.AddChild(row);
+        }
         return Wrap(body);
     }
 
@@ -461,34 +460,33 @@ public sealed partial class CFSpellsTab : BoxContainer
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             HorizontalExpand = true,
         };
-        var header = new BoxContainer
+        var key = (_category, rank);
+        var slots = Loc.GetString("cf-sheet-spells-slots", ("remaining", Math.Max(0, max - Spent(rank))), ("max", max));
+        var toggle = new Button { HorizontalExpand = true };
+        void UpdateSection()
         {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            HorizontalExpand = true,
-            Margin = new Thickness(4, 2),
+            var collapsed = _collapsed.Contains(key);
+            toggle.Text = $"{(collapsed ? "+" : "?")}   {RankTitle(rank)}     ?     {slots}";
+            for (var i = 1; i < body.ChildCount; i++)
+                body.GetChild(i).Visible = !collapsed;
+        }
+
+        toggle.OnPressed += _ =>
+        {
+            if (!_collapsed.Add(key))
+                _collapsed.Remove(key);
+            UpdateSection();
         };
-        header.AddChild(new Label
-        {
-            Text = RankTitle(rank),
-            FontColorOverride = Color.FromHex("#E6C15A"),
-            HorizontalExpand = true,
-        });
-        header.AddChild(new Label
-        {
-            Text = Loc.GetString("cf-sheet-spells-slots", ("remaining", Math.Max(0, max - Spent(rank))), ("max", max)),
-        });
-        body.AddChild(header);
+        body.AddChild(toggle);
         body.AddChild(ColumnHeader(removable));
+        UpdateSection();
         return body;
     }
 
     private static Control Wrap(Control body)
     {
-        var panel = new PanelContainer
-        {
-            HorizontalExpand = true,
-        };
-        panel.StyleClasses.Add("BackgroundDark");
+        var panel = new CFJournalPanel();
+        body.Margin = new Thickness(5);
         panel.AddChild(body);
         return panel;
     }

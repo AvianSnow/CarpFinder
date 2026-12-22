@@ -35,7 +35,7 @@
   features:
     - level: 1
       name: "Alchemy"
-      description: "You have versatile vials: 2 plus your Intelligence modifier. One comes back every 5 minutes, and all of them at a long rest. Quick Alchemy spends one to put an elixir of life, an alchemist's fire, a bottled lightning, an antidote, a cheetah's elixir or a darkvision elixir in your hand for 6 seconds. Quick Vial makes a versatile vial bomb at no cost. You have Alchemical Crafting, and start with two minor healing potions. Making infused items each day, and the formula book: TBA"
+      description: "You have versatile vials: 2 plus your Intelligence modifier. One comes back every 5 minutes, and all of them at a long rest. Quick Alchemy spends one to put an elixir of life, an alchemist's fire, a bottled lightning, an antidote, a cheetah's elixir or a darkvision elixir in your hand for 6 seconds. Quick Vial makes a versatile vial bomb at no cost. You have Alchemical Crafting, and start with two minor healing potions. Use the Alchemy tab to prepare 4 plus your Intelligence modifier in infused items per day. Unused supplies expire at your next long rest."
       grants:
         - !type:CFGrantVials
           action: CFActQuickAlchemy

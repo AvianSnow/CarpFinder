@@ -519,8 +519,7 @@ public sealed partial class CFBonusSystem : EntitySystem
                 return damage;
         }
 
-        var resist = Math.Max(GuardianArmorResistance(target, damageType), _inventor.Resistance(target, damageType));
-        resist = Math.Max(resist, _water.Resistance(target, damageType));
+        var resist = SituationalResistance(target, damageType);
         var weak = extraWeakness;
         if (TryComp(target, out CFResistancesComponent? comp))
         {
@@ -558,6 +557,12 @@ public sealed partial class CFBonusSystem : EntitySystem
     }
 
     /// <summary>1 + half the creature's level, against physical damage, for a Guardian in medium or heavy armor.</summary>
+    private int SituationalResistance(EntityUid target, string damageType)
+    {
+        var resist = Math.Max(GuardianArmorResistance(target, damageType), _inventor.Resistance(target, damageType));
+        return Math.Max(resist, _water.Resistance(target, damageType));
+    }
+
     private int GuardianArmorResistance(EntityUid target, string damageType)
     {
         if (CompOrNull<CFCombatOptionsComponent>(target)?.GuardianArmor != true

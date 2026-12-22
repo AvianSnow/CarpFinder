@@ -26,15 +26,51 @@ public sealed partial class CFBonusSystem
     /// <summary>Innate damage defenses only. A passing spell or terrain bonus isn't part of a creature's identity.</summary>
     public string DescribeDefenses(EntityUid target, bool includeResistances = false)
     {
-        if (!TryComp(target, out CFResistancesComponent? defenses))
-            return string.Empty;
+        return DescribeDefenses(target, includeResistances, false);
+    }
 
+    /// <summary>Owner-only snapshot. Recall Knowledge must not reveal temporary defenses.</summary>
+    public string DescribeSheetDefenses(EntityUid target) => DescribeDefenses(target, true, true).Trim();
+
+    private string DescribeDefenses(EntityUid target, bool includeResistances, bool sheet)
+    {
         var weaknesses = new Dictionary<string, int>();
         var resistances = new Dictionary<string, int>();
-        var immunities = new List<string>();
-        foreach (var entry in defenses.Entries)
+        var immunities = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (sheet)
         {
-            if (entry.Expires != TimeSpan.Zero || !entry.Weakness && !includeResistances)
+            foreach (var damage in _prototypes.EnumeratePrototypes<CFDamageTypePrototype>())
+            {
+                var value = SituationalResistance(target, damage.ID);
+                if (value > 0)
+                    resistances[DamageName(damage.ID)] = value;
+            }
+
+            var conditions = EntityManager.System<CFConditionSystem>();
+            if (TryComp(target, out CFConditionImmunityComponent? immune))
+            {
+                foreach (var condition in immune.Conditions)
+                    immunities.Add(condition.ToString());
+                foreach (var trait in immune.Traits)
+                    immunities.Add(_prototypes.Index(trait).Name);
+                foreach (var affliction in immune.Afflictions)
+                    immunities.Add(affliction.Id);
+            }
+
+            if (conditions.ImmuneToCriticalHits(target))
+                immunities.Add(Loc.GetString("cf-sheet-critical-hits"));
+            if (conditions.ImmuneToPrecision(target))
+                immunities.Add(Loc.GetString("cf-sheet-precision"));
+            if (conditions.ImmuneToNonlethal(target))
+                immunities.Add(Loc.GetString("cf-sheet-nonlethal"));
+            if (HasComp<Content.Shared.CF.Character.CFAtmosphereImmunityComponent>(target))
+                immunities.Add(Loc.GetString("cf-sheet-atmosphere"));
+        }
+
+        foreach (var entry in CompOrNull<CFResistancesComponent>(target)?.Entries ?? new List<CFActiveResistance>())
+        {
+            if (entry.Expires != TimeSpan.Zero && (!sheet || entry.Expires <= _timing.CurTime)
+                || !entry.Weakness && !includeResistances)
                 continue;
 
             var type = entry.All ? Loc.GetString("cf-recall-all") : DamageName(entry.DamageType);
@@ -51,9 +87,12 @@ public sealed partial class CFBonusSystem
 
         var text = string.Empty;
         Append(weaknesses, "cf-recall-weaknesses", false);
-        Append(resistances, "cf-recall-resistances", true);
-        if (immunities.Count > 0)
-            text += "\n" + Loc.GetString("cf-recall-immunities", ("list", string.Join(", ", immunities)));
+        Append(resistances, sheet ? "cf-sheet-resistances" : "cf-recall-resistances", true);
+        if (immunities.Count > 0 || sheet)
+        {
+            var key = sheet ? "cf-sheet-immunities" : "cf-recall-immunities";
+            text += "\n" + Loc.GetString(key, ("list", immunities.Count == 0 ? "\u2014" : string.Join(", ", immunities)));
+        }
         return text;
 
         void Append(Dictionary<string, int> table, LocId key, bool canBeImmune)
@@ -67,8 +106,8 @@ public sealed partial class CFBonusSystem
                     list.Add(Loc.GetString("cf-recall-amount", ("type", type), ("amount", amount)));
             }
 
-            if (list.Count > 0)
-                text += "\n" + Loc.GetString(key, ("list", string.Join(", ", list)));
+            if (list.Count > 0 || sheet && canBeImmune)
+                text += "\n" + Loc.GetString(key, ("list", list.Count == 0 ? "\u2014" : string.Join(", ", list)));
         }
     }
 

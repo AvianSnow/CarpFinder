@@ -64,6 +64,9 @@ public sealed partial class CharacterInfoSystem : EntitySystem
             briefing = _roles.MindGetBriefing(mindId);
         }
 
-        RaiseNetworkEvent(new CharacterInfoEvent(GetNetEntity(entity), objectives, briefing, job), args.SenderSession);
+        RaiseNetworkEvent(new CharacterInfoEvent(GetNetEntity(entity), objectives, briefing, job)
+        {
+            Defenses = EntityManager.System<Content.Shared.CF.Effects.CFBonusSystem>().DescribeSheetDefenses(entity),
+        }, args.SenderSession);
     }
 }

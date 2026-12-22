@@ -47,13 +47,16 @@ public sealed partial class CFLevelUpTab : BoxContainer
         Margin = new Thickness(8);
         SeparationOverride = 6;
 
-        _status = new Label { StyleClasses = { "LabelHeading" } };
+        _status = new Label { StyleClasses = { "LabelHeading" }, FontColorOverride = Color.FromHex("#EDC784") };
         AddChild(_status);
 
         var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
         _body = new BoxContainer { Orientation = LayoutOrientation.Vertical, SeparationOverride = 6, HorizontalExpand = true };
         scroll.AddChild(_body);
-        AddChild(scroll);
+        var journal = new CFJournalPanel { VerticalExpand = true };
+        scroll.Margin = new Thickness(10);
+        journal.AddChild(scroll);
+        AddChild(journal);
 
         var footer = new BoxContainer
         {
@@ -230,7 +233,7 @@ public sealed partial class CFLevelUpTab : BoxContainer
     private static BoxContainer Row(string label, Control control)
     {
         var row = new BoxContainer { Orientation = LayoutOrientation.Horizontal, SeparationOverride = 8, HorizontalExpand = true };
-        row.AddChild(new Label { Text = label, MinWidth = 220, VerticalAlignment = VAlignment.Center });
+        row.AddChild(new Label { Text = label, FontColorOverride = Color.FromHex("#EDC784"), MinWidth = 220, VerticalAlignment = VAlignment.Center });
         control.HorizontalExpand = true;
         row.AddChild(control);
         return row;

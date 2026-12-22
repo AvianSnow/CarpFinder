@@ -1,4 +1,5 @@
 <BoxContainer xmlns="https://spacestation14.io"
+              xmlns:cf="clr-namespace:Content.Client.CF.Character"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               x:Class="Content.Client.CF.Character.CFSpellsTab"
               Orientation="Vertical"
@@ -7,12 +8,13 @@
               Margin="8"
               SeparationOverride="8">
     <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+        <Button Name="SortButton" Text="{Loc 'cf-sheet-rank-ascending'}"/>
         <Button Name="KnownButton" Text="{Loc 'cf-sheet-spells-known'}" ToggleMode="True" Pressed="True" HorizontalExpand="True"/>
         <Button Name="RitualsButton" Text="{Loc 'cf-sheet-spells-rituals'}" ToggleMode="True" HorizontalExpand="True"/>
         <Button Name="ActivationsButton" Text="{Loc 'cf-sheet-spells-activations'}" ToggleMode="True" HorizontalExpand="True"/>
     </BoxContainer>
     <OptionButton Name="EntryPicker" Visible="False" HorizontalExpand="True"/>
-    <PanelContainer StyleClasses="BackgroundDark">
+    <cf:CFJournalPanel>
         <BoxContainer Orientation="Horizontal" Margin="8" SeparationOverride="16">
             <Label Name="DcLabel" FontColorOverride="#E6C15A" VerticalAlignment="Center"/>
             <Label Name="TraditionLabel" VerticalAlignment="Center"/>
@@ -20,7 +22,7 @@
             <Control HorizontalExpand="True"/>
             <Button Name="PrepareButton" Text="{Loc 'cf-sheet-spells-prepare'}" ToolTip="{Loc 'cf-sheet-spells-prepare-tooltip'}" Visible="False"/>
         </BoxContainer>
-    </PanelContainer>
+    </cf:CFJournalPanel>
     <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
         <BoxContainer Name="RankRows" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="8"/>
     </ScrollContainer>
