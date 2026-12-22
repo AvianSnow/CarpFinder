@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Text;
 using Content.Client.CF.Hud;
 using Content.Client.Chat.Managers;
 using Content.Shared.CF.Character;
@@ -209,6 +210,18 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
         rows.AddChild(row);
     }
 
+    private static string FormatProficiencyName(string id)
+    {
+        var name = new StringBuilder(id.Length);
+        for (var i = 0; i < id.Length; i++)
+        {
+            if (i > 0 && id[i - 1] is >= 'a' and <= 'z' && id[i] is >= 'A' and <= 'Z')
+                name.Append(' ');
+            name.Append(id[i]);
+        }
+        return name.ToString();
+    }
+
     private void UpdateTraining(CFClassPrototype? cls, CFCombatantComponent combat, CFCastingEntry? entry)
     {
         _equipment.RemoveAllChildren();
@@ -216,7 +229,7 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
         void Add(BoxContainer rows, string id, CFProficiencyRank rank, string? label = null)
         {
             if (seen.Add(id) && rank != CFProficiencyRank.Untrained)
-                AddRank(rows, label ?? System.Text.RegularExpressions.Regex.Replace(id, "(?<=[a-z])(?=[A-Z])", " "), rank);
+                AddRank(rows, label ?? FormatProficiencyName(id), rank);
         }
 
         static IEnumerable<string> Keys(CFProficiencyList list) =>
