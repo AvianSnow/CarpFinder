@@ -325,5 +325,21 @@ error.glsl
 RobustToolbox
 
 # CarpFinder: local design notes and Claude Code settings stay off GitHub
-docs/superpowers/
+/docs/
 .claude/
+
+# Private server data and local database administration tools.
+/data/
+/data.zip
+/Tools/CarpFinderMySql/
+/server_config.toml
+/.env
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.sql
+*.sql.gz
+*.sql.zip
