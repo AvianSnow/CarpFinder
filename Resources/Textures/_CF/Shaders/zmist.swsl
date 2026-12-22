@@ -8,9 +8,9 @@ uniform highp vec2 corner_tl;
 uniform highp vec2 corner_tr;
 uniform highp vec2 drift;
 uniform highp float churn;
-uniform highp vec3 color_low;
-uniform highp vec3 color_high;
-uniform highp float cover;
+uniform highp vec3 ambient;
+uniform highp float underground;
+uniform highp float sky_parallax;
 
 highp float mistHash(highp vec2 p)
 {
@@ -48,14 +48,53 @@ highp float mistBillow(highp vec2 p)
     return total / 0.9375;
 }
 
+highp vec4 skyBackdrop(highp vec2 worldPos)
+{
+    // Keep detail fixed in metres through zoom and rotation. Distant hills move least as the eye pans.
+    highp vec2 center = (corner_bl + corner_tr) * 0.5;
+    highp vec2 localPos = worldPos - center;
+    highp vec3 haze = vec3(0.48, 0.62, 0.76);
+    highp float daylight = clamp(dot(ambient, vec3(0.21, 0.72, 0.07)), 0.0, 1.0);
+
+    // Sky already draws land.png. Leave it visible through haze, dimming it at night.
+    // Accumulate premultiplied colour, then convert to straight alpha for the world handle.
+    highp float opacity = mix(0.82, 0.24, daylight);
+    highp vec3 scene = haze * 0.24;
+    if (sky_parallax < 0.5)
+    {
+        opacity = 1.0;
+        highp vec2 ground = (localPos + center * 0.16) * 0.14;
+        highp float terrain = mistNoise(ground) * 0.6
+            + mistNoise(ground * 2.03) * 0.28 + mistNoise(ground * 4.12) * 0.12;
+        highp vec3 hills = mix(vec3(0.055, 0.15, 0.11), vec3(0.38, 0.39, 0.18),
+            smoothstep(0.31, 0.69, terrain));
+        scene = mix(hills, haze, 0.35);
+    }
+
+    highp float lower = mistBillow((localPos + center * 0.38 + drift * 0.45) * 0.17 + vec2(12.4, 7.1));
+    highp float upper = mistBillow((localPos + center * 0.68 + drift) * 0.115);
+    highp vec3 shade = vec3(0.36, 0.47, 0.61);
+    highp vec3 sun = vec3(0.94, 0.97, 1.0);
+    highp float lowAlpha = smoothstep(0.44, 0.72, lower) * 0.66;
+    highp float highAlpha = smoothstep(0.49, 0.69, upper) * 0.97;
+    scene = mix(scene, mix(shade, sun, smoothstep(0.46, 0.82, lower)), lowAlpha);
+    scene = mix(scene, mix(shade, sun, smoothstep(0.45, 0.74, upper)), highAlpha);
+    opacity = 1.0 - (1.0 - opacity) * (1.0 - lowAlpha) * (1.0 - highAlpha);
+
+    highp vec3 lightTint = mix(vec3(0.19, 0.25, 0.38), vec3(1.0), daylight);
+    return vec4(scene * mix(lightTint, ambient, 0.18) / opacity, opacity);
+}
+
 void fragment() {
     highp vec2 world_pos = mix(mix(corner_bl, corner_br, UV.x), mix(corner_tl, corner_tr, UV.x), UV.y);
-    highp float billow = mistBillow((world_pos + drift) * 0.045);
-
-    // Thick banks are bright, the gaps between them thin and darker.
-    highp float bank = smoothstep(0.28, 0.72, billow);
-    highp vec3 tint = mix(color_low, color_high, bank);
-    highp float alpha = clamp(cover + (bank - 0.5) * 0.3, 0.0, 1.0);
-
-    COLOR = vec4(tint, alpha);
+    if (underground > 0.5)
+    {
+        highp float bank = smoothstep(0.28, 0.72, mistBillow((world_pos + drift) * 0.045));
+        highp vec3 tint = mix(vec3(0.035, 0.04, 0.055), vec3(0.15, 0.165, 0.2), bank);
+        COLOR = vec4(tint, clamp(0.92 + (bank - 0.5) * 0.3, 0.0, 1.0));
+    }
+    else
+    {
+        COLOR = skyBackdrop(world_pos);
+    }
 }

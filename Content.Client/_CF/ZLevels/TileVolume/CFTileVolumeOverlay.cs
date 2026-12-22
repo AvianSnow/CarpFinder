@@ -41,7 +41,7 @@ public sealed partial class CFTileVolumeOverlay : Overlay
     public CFTileVolumeOverlay()
     {
         // After parallax, which shares this space on the lowest z-level and would otherwise cover the lip.
-        ZIndex = ParallaxSystem.ParallaxZIndex + 1;
+        ZIndex = ParallaxSystem.ParallaxZIndex + 2; // Above the distant mist and clouds.
         IoCManager.InjectDependencies(this);
 
         _volume = _entity.System<CFClientTileVolumeSystem>();

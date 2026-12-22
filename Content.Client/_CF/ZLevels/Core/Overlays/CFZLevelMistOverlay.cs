@@ -1,9 +1,11 @@
 using System.Numerics;
 using Content.Client.Parallax;
 using Content.Client.Viewport;
+using Content.Shared.CCVar;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.Parallax.Biomes;
 using Robust.Client.Graphics;
+using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -19,6 +21,7 @@ namespace Content.Client.CF.ZLevels.Core.Overlays;
 /// </summary>
 public sealed partial class CFZLevelMistOverlay : Overlay
 {
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IEntityManager _entity = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -32,15 +35,6 @@ public sealed partial class CFZLevelMistOverlay : Overlay
 
     private static readonly Vector2 Wind = new(0.55f, -0.2f);
     private const float ChurnSpeed = 0.035f;
-
-    // Cloud takes the colour of the daylight on its level, and never goes darker than this at night.
-    private const float CloudFloor = 0.22f;
-    private const float CloudCover = 0.86f;
-
-    // Mist under ground has no daylight to take a colour from.
-    private static readonly Vector3 MistLow = new(0.035f, 0.04f, 0.055f);
-    private static readonly Vector3 MistHigh = new(0.15f, 0.165f, 0.2f);
-    private const float MistCover = 0.92f;
 
     public CFZLevelMistOverlay()
     {
@@ -61,7 +55,11 @@ public sealed partial class CFZLevelMistOverlay : Overlay
         if (args.Viewport.Eye is not ScalingViewport.ZEye eye)
             return false;
 
-        return Closes(eye.Depth, eye.LowestDepth, _zLevels.TryMapDown(args.MapUid, out _));
+        // The sixth map can be outside PVS. Only its depth entry is needed here.
+        return eye.Depth == eye.LowestDepth &&
+               _zLevels.TryGetMapNetwork(args.MapUid, out var network) &&
+               network.Comp.ZLevelByEntity.TryGetValue(args.MapUid, out var depth) &&
+               Closes(eye.Depth, eye.LowestDepth, network.Comp.ZLevels.ContainsKey(depth - 1));
     }
 
     /// <summary>
@@ -75,21 +73,9 @@ public sealed partial class CFZLevelMistOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        var low = MistLow;
-        var high = MistHigh;
-        var cover = MistCover;
-
-        if (!UnderGround(args.MapUid))
-        {
-            var light = new Vector3(1f, 1f, 1f);
-            if (_entity.TryGetComponent<MapLightComponent>(args.MapUid, out var mapLight))
-                light = new Vector3(mapLight.AmbientLightColor.R, mapLight.AmbientLightColor.G, mapLight.AmbientLightColor.B);
-
-            light = Vector3.Max(light, new Vector3(CloudFloor));
-            high = Vector3.Min(light * 1.05f, Vector3.One);
-            low = light * new Vector3(0.62f, 0.68f, 0.8f);
-            cover = CloudCover;
-        }
+        var light = Vector3.One;
+        if (_entity.TryGetComponent<MapLightComponent>(args.MapUid, out var mapLight))
+            light = new Vector3(mapLight.AmbientLightColor.R, mapLight.AmbientLightColor.G, mapLight.AmbientLightColor.B);
 
         var bounds = args.WorldBounds;
         var time = (float) _timing.RealTime.TotalSeconds;
@@ -100,9 +86,12 @@ public sealed partial class CFZLevelMistOverlay : Overlay
         _shader.SetParameter("corner_tr", bounds.TopRight);
         _shader.SetParameter("drift", Wind * time);
         _shader.SetParameter("churn", ChurnSpeed * time);
-        _shader.SetParameter("color_low", low);
-        _shader.SetParameter("color_high", high);
-        _shader.SetParameter("cover", cover);
+        _shader.SetParameter("ambient", light);
+        var underground = UnderGround(args.MapUid);
+        var sky = !underground && _config.GetCVar(CCVars.ParallaxEnabled) &&
+                  _entity.System<ParallaxSystem>().GetParallax(args.MapUid) == "Sky";
+        _shader.SetParameter("underground", underground ? 1f : 0f);
+        _shader.SetParameter("sky_parallax", sky ? 1f : 0f);
 
         var handle = args.WorldHandle;
         handle.UseShader(_shader);

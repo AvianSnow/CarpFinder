@@ -4,6 +4,7 @@
 
 using System.Numerics;
 using Content.Client.Viewport;
+using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
@@ -48,7 +49,7 @@ public sealed partial class CFZLevelBlurOverlay : Overlay
         if (ScreenTexture == null || args.Viewport.Eye == null)
             return;
 
-        var ambientColor = new Vector3(0, 0, 1); //Default blue
+        var ambientColor = Vector3.One;
 
         if (_entity.TryGetComponent<MapLightComponent>(args.MapUid, out var mapLight))
         {
@@ -57,6 +58,10 @@ public sealed partial class CFZLevelBlurOverlay : Overlay
                 mapLight.AmbientLightColor.G,
                 mapLight.AmbientLightColor.B);
         }
+
+        // This tint multiplies the accumulated scene once per level, including the distant sky.
+        if (args.Viewport.Eye is ScalingViewport.ZEye eye && eye.LowestDepth <= -CFSharedZLevelsSystem.MaxZLevelsBelowRendering)
+            ambientColor = Vector3.Lerp(Vector3.One, ambientColor, 1f / -eye.LowestDepth);
 
         _blurShader?.SetParameter("SCREEN_TEXTURE", ScreenTexture);
         _blurShader?.SetParameter("BLUR_COLOR", ambientColor);
