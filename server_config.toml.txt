@@ -17,6 +17,11 @@ max_connections = 32
 # Disabled by default because you may not want to do this.
 # upnp = true
 
+[cf]
+# Server-side projectile sweeps and bounded target rewind for player ranged Strikes.
+# Disable to use standard physics contacts only. Changes apply without restarting the server via cvar.
+projectile_compensation = true
+
 [status]
 # The status server is the TCP side, used by the launcher to determine engine version, etc.
 # To be clear: Disabling it makes the launcher unable to connect!

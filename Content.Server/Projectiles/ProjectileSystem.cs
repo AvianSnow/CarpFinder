@@ -10,6 +10,7 @@ using Content.Shared.Database;
 using Content.Shared.FixedPoint;
 using Content.Shared.Projectiles;
 using Robust.Shared.Physics.Events;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
 
 namespace Content.Server.Projectiles;
@@ -36,7 +37,15 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
             || component.ProjectileSpent || component is { Weapon: null, OnlyCollideWhenShot: true })
             return;
 
-        var target = args.OtherEntity;
+        ResolveImpact(uid, component, args.OtherEntity, args.OurBody);
+    }
+
+    // Both physics contacts and CarpFinder's server-side sweep use the same impact rules.
+    internal void ResolveImpact(EntityUid uid, ProjectileComponent component, EntityUid target, PhysicsComponent body)
+    {
+        if (component.ProjectileSpent || TerminatingOrDeleted(uid) || TerminatingOrDeleted(target))
+            return;
+
         // it's here so this check is only done once before possible hit
         var attemptEv = new ProjectileReflectAttemptEvent(uid, component, false);
         RaiseLocalEvent(target, ref attemptEv);
@@ -86,8 +95,8 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         {
             _guns.PlayImpactSound(target, damage, component.SoundHit, component.ForceSound);
 
-            if (!args.OurBody.LinearVelocity.IsLengthZero())
-                _sharedCameraRecoil.KickCamera(target, args.OurBody.LinearVelocity.Normalized());
+            if (!body.LinearVelocity.IsLengthZero())
+                _sharedCameraRecoil.KickCamera(target, body.LinearVelocity.Normalized());
         }
 
         if (component.DeleteOnCollide && component.ProjectileSpent)

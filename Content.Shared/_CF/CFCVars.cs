@@ -6,6 +6,10 @@ namespace Content.Shared.CF;
 [CVarDefs]
 public sealed partial class CFCVars : CVars
 {
+    /// <summary>Check player-fired ranged Strikes between physics contacts using server position history.</summary>
+    public static readonly CVarDef<bool> ProjectileCompensation =
+        CVarDef.Create("cf.projectile_compensation", true, CVar.SERVER | CVar.ARCHIVE);
+
     /// <summary>
     /// GM Core's Free Archetype variant: every character gets a feat slot at levels 2 and 4 that only takes archetype
     /// feats. Clients read it too, to draw the Level Up tab.

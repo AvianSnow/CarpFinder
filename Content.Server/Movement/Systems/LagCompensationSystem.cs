@@ -61,18 +61,21 @@ public sealed partial class LagCompensationSystem : EntitySystem
 
     public (EntityCoordinates Coordinates, Angle Angle) GetCoordinatesAngle(EntityUid uid, ICommonSession? pSession,
         TransformComponent? xform = null)
+        => GetCoordinatesForPing(uid, pSession?.Ping, xform);
+
+    internal (EntityCoordinates Coordinates, Angle Angle) GetCoordinatesForPing(EntityUid uid, short? ping,
+        TransformComponent? xform = null)
     {
         if (!Resolve(uid, ref xform))
             return (EntityCoordinates.Invalid, Angle.Zero);
 
-        if (pSession == null || !TryComp<LagCompensationComponent>(uid, out var lag) || lag.Positions.Count == 0)
+        if (ping == null || !TryComp<LagCompensationComponent>(uid, out var lag) || lag.Positions.Count == 0)
             return (xform.Coordinates, xform.LocalRotation);
 
         var angle = Angle.Zero;
         var coordinates = EntityCoordinates.Invalid;
-        var ping = pSession.Ping;
         // Use 1.5 due to the trip buffer.
-        var sentTime = _timing.CurTime - TimeSpan.FromMilliseconds(ping * 1.5);
+        var sentTime = _timing.CurTime - TimeSpan.FromMilliseconds(ping.Value * 1.5);
 
         foreach (var pos in lag.Positions)
         {
