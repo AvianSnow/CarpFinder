@@ -144,6 +144,9 @@ namespace Content.Client.Entry
             _configManager.SetCVar("interface.resolutionAutoScaleLowerCutoffX", 520);
             _configManager.SetCVar("interface.resolutionAutoScaleLowerCutoffY", 240);
             _configManager.SetCVar("interface.resolutionAutoScaleMinimum", 0.5f);
+
+            // Use reliable inputs by default to mitigate combat-mode lag (Starlight #7923, #7930).
+            _configManager.OverrideDefault(CVars.NetInputRedundant, false);
         }
 
         public override void PostInit()
