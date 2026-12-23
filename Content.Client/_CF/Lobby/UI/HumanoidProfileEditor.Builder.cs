@@ -691,15 +691,16 @@ public sealed partial class HumanoidProfileEditor
 
         foreach (var cls in _prototypeManager.EnumeratePrototypes<CFClassPrototype>().OrderBy(cls => Loc.GetString(cls.Name), StringComparer.CurrentCultureIgnoreCase))
         {
+            var keys = ClassKeyAbilities(_prototypeManager, cls);
             options.Add(new Pf2eListEntry
             {
                 Id = cls.ID,
                 Name = Loc.GetString(cls.Name),
                 Rarity = cls.Rarity,
-                Traits = Loc.GetString("cf-character-builder-class-key-ability", ("ability", AbilityName(cls.KeyAbility))),
+                Traits = Loc.GetString("cf-character-builder-class-key-ability", ("ability", keys)),
                 Description = DescribeClass(cls),
                 HitPoints = Stat("cf-character-builder-stat-hp", cls.HitPoints.ToString()),
-                Boosts = Stat("cf-character-builder-stat-boosts", AbilityName(cls.KeyAbility)),
+                Boosts = Stat("cf-character-builder-stat-boosts", keys),
                 Rules = string.Join('\n', new[]
                 {
                     Loc.GetString("cf-character-builder-class-hp-ability", ("ability", AbilityName(cls.HitPointsAbility))),

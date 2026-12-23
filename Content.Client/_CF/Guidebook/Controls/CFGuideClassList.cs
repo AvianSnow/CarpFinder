@@ -50,7 +50,7 @@ public sealed partial class CFGuideClassList : BoxContainer, IDocumentTag
     {
         var stats = new List<string>
         {
-            Loc.GetString("cf-guide-key-attribute", ("name", CFOptionText.AbilityName(cls.KeyAbility))),
+            Loc.GetString("cf-guide-key-attribute", ("name", CFOptionText.ClassKeyAbilities(_prototypes, cls))),
             Loc.GetString("cf-guide-class-hp", ("value", cls.HitPoints)),
             CFOptionText.DescribeProficiencies(cls.Proficiencies),
         };

@@ -262,7 +262,27 @@ The Tools build and 398 tests passed, including journal and gameplay checks. The
 
 ## Stage 5. Classes
 
-- [ ] Start with Fighter. Build on a tested ancestry and background, use a maneuver in the goblin encounter and check each level-up choice through level 10.
+### Fighter progression
+
+- [x] Choose Strength or Dexterity and Athletics or Acrobatics. Preserve premade builds and allow a replacement skill when background training overlaps.
+
+### Stage 5A. Fighter review fixes
+
+- [x] Apply weapon mastery to unarmed attacks. Check Brawling for fists and Sling for Sprite's Spark, including damage and critical specializations.
+- [x] Apply a negative Intelligence modifier before clamping the number of additional class skills.
+
+A Sprite Acrobat Fighter takes each core choice through level 10 and uses Slam Down in the goblin encounter. The journal matches the server at levels 1 and 10. The optional Free Archetype rule is off during this test. Levels 6, 8 and 10 use earlier feats.
+
+The Tools build and 549 tests passed with the Stage 5B fixes included. A Sprite and the goblin fireteam spawner loaded during a 3m08s headless round. The client returned to the menu cleanly. The linter reported the same 262 unrelated errors.
+
+### Stage 5B. Sudden Charge review fixes
+
+- [ ] Make Sudden Charge move before the Strike and check reach again after movement.
+- [ ] Resolve movement at the limit of two Strides with both ordinary and reach weapons. Verify a grab from a nearby attacker interrupts the charge.
+
+### Class milestones
+
+- [x] Start with Fighter. Build on a tested ancestry and background, use a maneuver in the goblin encounter and check each level-up choice through level 10.
 - [ ] Reuse the maneuver and reaction work for other martial classes. Next cover spell and focus choices, then companions, summons and daily preparations. Test one representative class before extending each mechanic.
 - [ ] Recheck each class below for missing choices, passives, actions and progression. Finish archetypes and Kineticist after the existing classes.
 
@@ -300,7 +320,7 @@ The Tools build and 398 tests passed, including journal and gameplay checks. The
 - [ ] **Cleric:** Channel Smite, Restorative Strike, Divine Castigation (the Cleric's side is not recorded), Sacred Ground, Domain Acumen, Versatile Font's level 1 pick, Warpriest's Armor's later ranks, Whispering Quiet. The placeholder pantheon until the setting is written: edicts and anathema are not built.
 - [ ] **Commander:** a folio and swapping tactics, a real Stride or Step for the squad, allies frightened when the banner is lost, Banner's Inspiration's new save, the banner on a companion's saddle.
 - [ ] **Exemplar:** transcendences for six ikons (Bands of Imprisonment, Horn of Plenty, Skybearer's Belt, Victor's Wreath, Pelt of the Beast, Shadow Sheath), Fetching Bangles' aura, AC against ranged only, Twin Stars, Hurl at the Horizon, Only the Worthy. Vow of Mortal Defiance should add its die to the first hit a round.
-- [ ] **Fighter** needs key attribute and trained skill choices, unarmed group mastery, Combat Flexibility at level 9, an initiative rule for Battlefield Surveyor and new feats at levels 6, 8 and 10. The current 31 feats stop at level 4.
+- [ ] **Fighter** needs Combat Flexibility at level 9, an initiative rule for Battlefield Surveyor and new feats at levels 6, 8 and 10. The current 31 feats stop at level 4.
 - [ ] **Guardian:** Body Shield's resistance when hit anyway, Shoulder Check's critical failure. Not So Fast should slow by degree.
 - [ ] **Gunslinger:** daily cleaning, capacity and repeating weapons, combination weapons for the Triggerbrand, Create a Diversion reload, Into the Fray's Stride, Energy Shot's energy, Fake Out, Assisting Shot, Munitions Crafter, Running Reload.
 - [ ] **Inventor:** the construct's second attack, Projectile Launcher, Manual Dexterity, Gadget Specialist (gadgets as items), Advanced Design, Peerless Inventor, Reconfigure. Haphazard Repair asks for no kit.

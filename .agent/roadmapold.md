@@ -1,5 +1,11 @@
 # CarpFinder roadmap: what is done
 
+## Fighter progression and Stage 5A, 23 December 2026
+
+Fighters choose Strength or Dexterity and Athletics or Acrobatics. Profiles without a key choice retain Strength. Corwin now takes Fighter Acrobatics and spends the freed pick on Survival. Negative Intelligence reduces additional skills. Weapon mastery now counts fists as Brawling and Sprite’s Spark as Sling for proficiency, damage and critical specializations.
+
+The Sprite Acrobat Fighter test checks repeated creation and every core level-up slot through 10, verifies the client journal at levels 1 and 10 and uses Slam Down against a goblin commando. It disables optional Free Archetype for the level-ups, restores the setting afterwards and adjusts the target's HP and defenses to isolate the maneuver. Later feat slots use eligible earlier feats.
+
 ## Stage 4 starter backgrounds and 4A fixes, 23 December 2026
 
 Acrobat grants Acrobatics, Circus Lore and Steady Balance. Acolyte grants Religion, Scribing Lore and Student of the Canon. The journal and builder share the rules text. Characters can recall Solhara’s teachings from a prayer page. The feat improves only the appropriate Religion checks. A class-selected deity determines whether the extra own-faith benefit applies.

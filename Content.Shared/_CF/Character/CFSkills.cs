@@ -646,7 +646,7 @@ public static class CFSkills
         CFClassPrototype cls,
         IReadOnlyDictionary<CFAbility, int> abilityModifiers)
     {
-        var intMod = Math.Max(0, abilityModifiers.GetValueOrDefault(CFAbility.Intelligence));
+        var intMod = abilityModifiers.GetValueOrDefault(CFAbility.Intelligence);
         return Math.Max(0, cls.AdditionalSkillTrainings + intMod);
     }
 

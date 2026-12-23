@@ -74,6 +74,20 @@ public static class CFOptionText
         return Loc.GetString($"cf-ability-{ability.ToString().ToLower()}");
     }
 
+    /// <summary>Show all available key attributes on a class card before the player picks one.</summary>
+    public static string ClassKeyAbilities(IPrototypeManager prototypes, CFClassPrototype cls)
+    {
+        var keys = prototypes.EnumeratePrototypes<CFClassChoicePrototype>()
+            .Where(choice => !choice.Abstract && choice.Class == cls.ID && choice.KeyAbility.HasValue)
+            .Select(choice => choice.KeyAbility!.Value)
+            .Prepend(cls.KeyAbility)
+            .Distinct()
+            .ToArray();
+        return keys.Length == 2
+            ? Loc.GetString("cf-class-key-attribute-pair", ("first", AbilityName(keys[0])), ("second", AbilityName(keys[1])))
+            : FormatAbilities(keys);
+    }
+
     public static string FormatBoosts(IEnumerable<CFAbilityBoost> boosts)
     {
         var names = boosts.Select(boost => boost == CFAbilityBoost.Free

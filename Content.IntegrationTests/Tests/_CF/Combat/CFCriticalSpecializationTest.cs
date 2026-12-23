@@ -208,6 +208,45 @@ public sealed class CFCriticalSpecializationTest : GameTest
     }
 
     [Test]
+    public async Task FighterMasteryAppliesOnlyToTheChosenUnarmedGroup()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(7);
+            var foe = Foe();
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            combat.ClassId = "Fighter";
+            Feature(hero, "Fighter", "Fighter Weapon Mastery");
+            Feature(hero, "Fighter", "Weapon Specialization");
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(hero,
+                Server.ProtoMan.Index<CFFeatPrototype>("CFSpritesSpark"));
+            var weapons = SEntMan.System<CFWeaponSystem>();
+            var fist = SEntMan.System<CFStrikeSystem>().UnarmedStats(hero);
+            var spark = SEntMan.System<CFSpriteSparkSystem>().Stats(hero, new CFSpriteSparkComponent())!.Value;
+
+            void Check(CFStrikeWeaponStats attack, CFWeaponGroup? group)
+            {
+                Assert.That(weapons.Rank(combat, attack),
+                    Is.EqualTo(group.HasValue ? CFProficiencyRank.Master : CFProficiencyRank.Expert));
+                Assert.That(weapons.SpecializationDamage(combat, options, attack).Weapon,
+                    Is.EqualTo(group.HasValue ? 3 : 2));
+                Assert.That(Crits.Applies(hero, foe, attack, !attack.Ranged), Is.EqualTo(group));
+            }
+
+            Check(fist, null);
+            combat.ProficiencyRanks["Brawling"] = CFProficiencyRank.Master;
+            Check(fist, CFWeaponGroup.Brawling);
+            Check(spark, null);
+            combat.ProficiencyRanks.Remove("Brawling");
+            combat.ProficiencyRanks["Sling"] = CFProficiencyRank.Master;
+            Check(fist, null);
+            Check(spark, CFWeaponGroup.Sling);
+        });
+    }
+
+    [Test]
     public async Task AnAncestrysWeaponsGetItAtLevelFive()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

@@ -30,6 +30,7 @@
   - CFLoadoutQuiver
   build:
     class: Fighter
+    classChoices: [ FighterStrength, FighterAcrobatics ]
     heritage: SkilledHuman
     background: cf-background-farmhand
     ancestryFreeBoosts: [ Strength, Dexterity ]
@@ -37,7 +38,7 @@
     backgroundFreeBoost: Strength
     freeBoosts: [ Strength, Dexterity, Constitution, Intelligence ]
     backgroundTrainedSkills: [ Athletics, Lore ]
-    classTrainedSkills: [ Acrobatics, Crafting, Diplomacy, Occultism ]
+    classTrainedSkills: [ Crafting, Diplomacy, Occultism, Survival ]
     ancestryFeat: CFNaturalAmbition
     classFeat: CFDoubleSlice
     languages: [ Halfling ]

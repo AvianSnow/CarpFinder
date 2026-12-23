@@ -1,0 +1,33 @@
+# Fighter, Player Core p. 136. Key attribute and initial training are independent choices.
+# https://2e.aonprd.com/Classes.aspx?ID=35
+- type: cfClassChoice
+  id: FighterStrength
+  class: Fighter
+  slot: cf-class-choice-fighter-key
+  name: cf-ability-strength
+  description: cf-class-choice-fighter-strength-desc
+  keyAbility: Strength
+
+- type: cfClassChoice
+  id: FighterDexterity
+  class: Fighter
+  slot: cf-class-choice-fighter-key
+  name: cf-ability-dexterity
+  description: cf-class-choice-fighter-dexterity-desc
+  keyAbility: Dexterity
+
+- type: cfClassChoice
+  id: FighterAcrobatics
+  class: Fighter
+  slot: cf-class-choice-fighter-skill
+  name: cf-ability-skill-acrobatics
+  description: cf-class-choice-fighter-acrobatics-desc
+  trainedSkills: [ Acrobatics ]
+
+- type: cfClassChoice
+  id: FighterAthletics
+  class: Fighter
+  slot: cf-class-choice-fighter-skill
+  name: cf-ability-skill-athletics
+  description: cf-class-choice-fighter-athletics-desc
+  trainedSkills: [ Athletics ]
