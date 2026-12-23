@@ -112,6 +112,14 @@ The Tools build and all 210 targeted tests passed. A headless client stayed in g
 
 The Tools build and all 179 targeted tests passed. A headless client stayed in game for 3 minutes and 6 seconds. The hydra, werewolf and gourd leshy spawned. The YAML linter reported 262 repository errors.
 
+## Stage 2C. Startup and client cleanup
+
+- [x] Move the rooted leshy action check into the existing radial action handler. A late duplicate subscription in `d6244d8d87` blocked startup after rebuilding.
+
+- [x] Fix the werewolf's sprite cleanup exception on disconnect. Test removing layers during a transformation and despawning in hybrid form.
+
+The 2B checks preceded the late registration change. The corrected Tools build passed all 12 focused tests. The client stayed in game for 3m02s with a werewolf spawned and returned to the menu without a sprite exception.
+
 ## Stage 3. Ancestries and heritages
 
 - [ ] Choose a Sprite heritage and implement one eligible level 1 feat. Verify the builder shows its requirements and the spawned character receives the effect once.

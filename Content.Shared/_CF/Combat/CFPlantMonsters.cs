@@ -1,5 +1,4 @@
 using Content.Shared.ActionBlocker;
-using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Companions;
@@ -113,16 +112,6 @@ public sealed partial class CFPlantMonsterSystem : EntitySystem
     private static readonly HashSet<ProtoId<CFTraitPrototype>> Poison = new() { "Poison" };
     private static readonly HashSet<ProtoId<CFTraitPrototype>> PollenTraits = new() { "Poison", "Mental" };
     private static readonly TimeSpan Round = TimeSpan.FromSeconds(6);
-
-    [SubscribeLocalEvent]
-    private void OnRootedAction(Entity<CFRadialSlotComponent> ent, ref ActionAttemptEvent args)
-    {
-        if (CompOrNull<CFLeshyComponent>(args.User)?.Rooted == true && !HasComp<CFLeshyShapeActionComponent>(ent))
-        {
-            args.Cancelled = true;
-            args.Reason = Loc.GetString("cf-leshy-rooted");
-        }
-    }
 
     [SubscribeLocalEvent]
     private void OnShape(Entity<CFLeshyShapeActionComponent> ent, ref CFActivityInstantEvent args)

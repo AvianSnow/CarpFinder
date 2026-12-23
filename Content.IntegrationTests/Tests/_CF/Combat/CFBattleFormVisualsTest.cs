@@ -8,6 +8,7 @@ using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Combat;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -39,6 +40,49 @@ public sealed class CFBattleFormVisualsTest : GameTest
   - type: CFAbilityScore
   - type: CFCombatOptions
 ";
+
+    [Test]
+    public async Task WerewolfRestoresOnlyAttachedLayersAndCanDespawnInHybridForm()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        var wolf = EntityUid.Invalid;
+        var local = EntityUid.Invalid;
+        await Server.WaitPost(() => wolf = SEntMan.SpawnAttachedTo("CFMobWerewolf", map.Local(0, 0)));
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            local = ToClientUid(wolf);
+            var visuals = CEntMan.System<CFBattleFormVisualsSystem>();
+            visuals.FrameUpdate(0f);
+            var hidden = CEntMan.GetComponent<CFBattleFormHiddenComponent>(local);
+            Assert.That(hidden.Hidden, Is.Not.Empty);
+            var sprites = CEntMan.System<SpriteSystem>();
+            var sprite = CEntMan.GetComponent<SpriteComponent>(local);
+            var layer = sprites.AddLayer((local, sprite), CEntMan.GetComponent<CFWerewolfComponent>(local).Wolf);
+            visuals.FrameUpdate(0f);
+            sprites.RemoveLayer((local, sprite), layer);
+        });
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.System<CFWoodlandMonsterSystem>().ChangeShape(wolf, CFWerewolfShape.Human)));
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            CEntMan.System<CFBattleFormVisualsSystem>().FrameUpdate(0f);
+            Assert.That(CEntMan.HasComponent<CFBattleFormHiddenComponent>(local), Is.False);
+            Assert.That(CEntMan.GetComponent<SpriteComponent>(local).AllLayers.Any(l => l.Visible));
+        });
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.System<CFWoodlandMonsterSystem>().ChangeShape(wolf, CFWerewolfShape.Hybrid)));
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            CEntMan.System<CFBattleFormVisualsSystem>().FrameUpdate(0f);
+            Assert.That(CEntMan.HasComponent<CFBattleFormHiddenComponent>(local));
+        });
+        await Server.WaitPost(() => SEntMan.DeleteEntity(wolf));
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() => Assert.That(CEntMan.EntityExists(local), Is.False));
+    }
 
     [Test]
     public async Task AnthropomorphicShapeChangesTheVisibleBodyAndRestoresIt()

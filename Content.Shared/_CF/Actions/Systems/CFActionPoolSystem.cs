@@ -554,6 +554,13 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnActionAttempt(Entity<CFRadialSlotComponent> ent, ref ActionAttemptEvent args)
     {
+        if (CompOrNull<CFLeshyComponent>(args.User)?.Rooted == true && !HasComp<CFLeshyShapeActionComponent>(ent))
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-leshy-rooted");
+            return;
+        }
+
         if (CompOrNull<CFSensesComponent>(args.User)?.DefiesDarkness == true
             && EntityManager.System<CFEffectSystem>().SourceTraits(ent.Owner).Contains("Darkness"))
         {

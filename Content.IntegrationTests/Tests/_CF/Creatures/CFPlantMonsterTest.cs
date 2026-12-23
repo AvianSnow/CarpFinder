@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.Actions;
+using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Combat;
@@ -126,6 +127,13 @@ public sealed class CFPlantMonsterTest : GameTest
             var shape = actions.GetActions(gourd).Single(a => SEntMan.HasComponent<CFLeshyShapeActionComponent>(a));
             actions.PerformAction(gourd, shape, new CFActivityInstantEvent());
             Assert.That(SEntMan.GetComponent<CFLeshyComponent>(gourd).Rooted);
+            var seed = actions.GetActions(gourd).Single(a => SEntMan.HasComponent<CFMonsterShotComponent>(a));
+            var blocked = new ActionAttemptEvent(gourd, plant);
+            SEntMan.EventBus.RaiseLocalEvent(seed.Owner, ref blocked);
+            Assert.That(blocked.Cancelled, Is.True);
+            var revert = new ActionAttemptEvent(gourd, null);
+            SEntMan.EventBus.RaiseLocalEvent(shape.Owner, ref revert);
+            Assert.That(revert.Cancelled, Is.False);
             Stats(plant).CurrentHp = 2;
             Stats(fungus).CurrentHp = 2;
             SEntMan.System<CFEffectSystem>().DealDamage(fungus, gourd, 100, "Slashing", false);

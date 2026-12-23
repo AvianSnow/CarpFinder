@@ -9,7 +9,7 @@ namespace Content.Client.CF.Spells;
 [RegisterComponent]
 public sealed partial class CFBattleFormHiddenComponent : Component
 {
-    public List<SpriteComponent.Layer> Hidden = new();
+    public HashSet<SpriteComponent.Layer> Hidden = new();
 
     public SpriteSpecifier.Rsi? Shown;
 }
@@ -94,15 +94,18 @@ public sealed partial class CFBattleFormVisualsSystem : EntitySystem
 
     private void Restore(EntityUid ent)
     {
-        if (!TryComp(ent, out CFBattleFormHiddenComponent? hidden))
+        // Deleting the entity also tears down the sprite and its layer owners.
+        if (TerminatingOrDeleted(ent) || !TryComp(ent, out CFBattleFormHiddenComponent? hidden))
             return;
 
         if (TryComp(ent, out SpriteComponent? sprite))
         {
             _sprite.RemoveLayer((ent, sprite), LayerKey, false);
-            foreach (var layer in hidden.Hidden)
+            // Equipment may have replaced or removed a layer while the body was hidden.
+            foreach (var current in sprite.AllLayers)
             {
-                _sprite.LayerSetVisible(layer, true);
+                if (current is SpriteComponent.Layer layer && hidden.Hidden.Contains(layer))
+                    _sprite.LayerSetVisible(layer, true);
             }
         }
 
