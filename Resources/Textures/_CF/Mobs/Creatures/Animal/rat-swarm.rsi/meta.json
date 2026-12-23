@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-SA-3.0",
+  "copyright": "Rat by infrared_baron, adapted from _CF/Mobs/Creatures/Animal/rat.rsi into five-rat swarm frames for CarpFinder.",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "rat", "directions": 4 },
+    { "name": "rat_dead", "directions": 4 }
+  ]
+}

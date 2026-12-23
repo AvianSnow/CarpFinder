@@ -162,7 +162,15 @@ The Tools build and all 432 tests passed. The local client stayed in game for 3m
 
 ## Stage 2H. Swarm sprites
 
-- [ ] Use one entity and one 32 by 32 sprite per swarm, with several copies of the creature texture stamped into each frame. Keep troop formations separate.
+- [x] Use one entity and one 32 by 32 sprite per swarm, with several copies of the creature texture stamped into each frame. Keep troop formations separate.
+
+The Tools build and client sprite test passed. Five rats share one 32 by 32 frame in each direction and state. One swarm spawned during a 3m04s round. The wider run passed 440 of 441 tests. See 2I for the unrelated Bespell Strikes failure.
+
+## Stage 2I. Creature matches and test fixes
+
+- [ ] Fix the white dragon reach check and fit the farm animals on the test map.
+- [ ] Compare normal and critical hits on the same basis in the Bespell Strikes test.
+- [ ] Check the [animal](creature-matches-animals.md), [supernatural](creature-matches-supernatural.md) and [dragon](creature-matches-dragons.md) matches. Distinguish playable entries from art references.
 
 ## Stage 3. Ancestries and heritages
 

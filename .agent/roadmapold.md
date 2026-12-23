@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 2H, 23 December 2026
+
+One entity and one 32 by 32 sprite represent a rat swarm. Each frame has five rats. The client test checks the loaded sprite size and visible layer count. Troops retain separate formation rendering.
+
 ## Stage 2G, 23 December 2026
 
 Rat swarms and shambler troops use one controller per group. The client clears cached formation state on removal, leaving shutdown to the shared terrain cleanup handler. Test scenarios now fit the arena. All 432 tests passed, including Running Reload, javelins, ambush hiding and moon-driven transformations. The linter reported 262 unrelated errors.

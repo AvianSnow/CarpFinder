@@ -1,6 +1,6 @@
 # Rat swarm. Monster Core p. 288. https://pathdb.net/creature/rat-swarm
 # A single body shares space with its prey. Swarming Bites checks every foe there and exposes failed saves.
-# CFFormationVisualsSystem assembles the group from the giant rat sprite.
+# Each frame contains five rats. The entire swarm uses a single sprite layer.
 - type: entity
   parent: CFBaseCreature
   id: CFMobRatSwarm
@@ -14,7 +14,7 @@
       drawdepth: SmallMobs
       layers:
         - map: ["enum.DamageStateVisualLayers.Base"]
-          sprite: _CF/Mobs/Creatures/Animal/rat.rsi
+          sprite: _CF/Mobs/Creatures/Animal/rat-swarm.rsi
           state: rat
     - type: DamageStateVisuals
       states:

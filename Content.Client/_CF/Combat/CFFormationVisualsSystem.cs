@@ -6,13 +6,12 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.CF.Combat;
 
-/// <summary>Each visible member belongs to the same body, health pool and controller.</summary>
+/// <summary>Reposition troop members only. A swarm always uses its single baked sprite.</summary>
 public sealed partial class CFFormationVisualsSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprites = default!;
     [Dependency] private MobStateSystem _mobs = default!;
 
-    private static readonly SpriteSpecifier.Rsi Rat = new(new ResPath("_CF/Mobs/Creatures/Animal/rat.rsi"), "rat");
     private static readonly SpriteSpecifier.Rsi Shambler = new(new ResPath("_CF/Mobs/Species/Zombie/parts.rsi"), "full");
     private readonly Dictionary<EntityUid, (int Count, bool Column)> _shown = new();
 
@@ -28,14 +27,17 @@ public sealed partial class CFFormationVisualsSystem : EntitySystem
         var query = EntityQueryEnumerator<CFFormationComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var group, out var sprite))
         {
-            var count = _mobs.IsAlive(uid) ? group.Troop ? group.Segments * 4 : 9 : 1;
+            if (!group.Troop)
+                continue;
+
+            var count = _mobs.IsAlive(uid) ? group.Segments * 4 : 1;
             var state = (count, group.Column);
             if (_shown.TryGetValue(uid, out var previous) && previous == state)
                 continue;
 
             _shown[uid] = state;
             Entity<SpriteComponent?> body = (uid, sprite);
-            for (var i = 0; i < (group.Troop ? 16 : 9); i++)
+            for (var i = 0; i < 16; i++)
             {
                 var index = 0;
                 if (i > 0)
@@ -45,7 +47,7 @@ public sealed partial class CFFormationVisualsSystem : EntitySystem
                     {
                         if (i >= count)
                             continue;
-                        index = _sprites.AddLayer(body, group.Troop ? Shambler : Rat);
+                        index = _sprites.AddLayer(body, Shambler);
                         _sprites.LayerMapSet(body, key, index);
                     }
                     _sprites.LayerSetVisible(body, index, i < count);
@@ -54,12 +56,8 @@ public sealed partial class CFFormationVisualsSystem : EntitySystem
                 if (i >= count)
                     continue;
 
-                var offset = group.Troop
-                    ? group.Center(i / 4) + new Vector2(i % 2 - 0.5f, i / 2 % 2 - 0.5f)
-                    : new Vector2((i % 3 - 1) * 0.57f, (i / 3 - 1) * 0.54f + (i % 2) * 0.12f);
+                var offset = group.Center(i / 4) + new Vector2(i % 2 - 0.5f, i / 2 % 2 - 0.5f);
                 _sprites.LayerSetOffset(body, index, count == 1 ? Vector2.Zero : offset);
-                if (!group.Troop)
-                    _sprites.LayerSetScale(body, index, new Vector2(0.65f));
             }
         }
     }
