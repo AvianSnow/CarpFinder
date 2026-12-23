@@ -1,5 +1,7 @@
 using System.Linq;
 using Content.Shared.Actions;
+using Content.Shared.Actions.Events;
+using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.Prototypes;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
@@ -476,6 +478,106 @@ public sealed class CFSupportActionTest : GameTest
         {
             Assert.That(Conditions.CircumstanceAttackPenalty(target, ally), Is.Zero);
             Assert.That(Conditions.NoteAttackRoll(target, ally, melee: true), Is.Zero);
+        });
+    }
+
+    [TestCase("CFDagger", 1, false)]
+    [TestCase("CFClanDagger", 2, false)]
+    [TestCase("CFClanDagger", 2, true)]
+    public async Task TwinParryEndsOnGripLossOrTurnReset(string item, int expected, bool refill)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero();
+            var hands = SEntMan.System<SharedHandsSystem>();
+            var actions = SEntMan.System<SharedActionsSystem>();
+            SEntMan.System<CFActionPoolSystem>().Ensure(user);
+            SEntMan.System<CFCharacterFeatureSystem>().GrantAction(user, "CFActTwinParry");
+            var parry = actions.GetActions(user).Single(a =>
+                SEntMan.GetComponent<MetaDataComponent>(a.Owner).EntityPrototype?.ID == "CFActTwinParry");
+            var weapon = SEntMan.SpawnAttachedTo(item, _map.Local(0, 0));
+            Assert.That(hands.TryPickupAnyHand(user, weapon));
+            var invalid = new ActionAttemptEvent(user, null);
+            SEntMan.EventBus.RaiseLocalEvent(parry.Owner, ref invalid);
+            Assert.That(invalid.Cancelled);
+            Assert.That(hands.TryPickupAnyHand(user, SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0))));
+            actions.PerformAction(user, parry, new CFActivityInstantEvent());
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            Assert.That(bonuses.Total(user, CFBonusStat.ArmorClass), Is.EqualTo(expected));
+            if (refill)
+                SEntMan.EventBus.RaiseLocalEvent(user, new CFTurnRefilledEvent());
+            else
+                Assert.That(hands.TryDrop(user, weapon, checkActionBlocker: false));
+            Assert.That(bonuses.Total(user, CFBonusStat.ArmorClass), Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task CombatAssessmentRewardsACriticalHitAndProtectsTheTargetFromRepeatAssessments()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(high: CFAbility.Intelligence);
+            var ally = Hero(2);
+            var foe = Foe(1);
+            var action = SEntMan.SpawnAttachedTo("CFActCombatAssessment", _map.Local(0, 0));
+            var recall = (CFRecallEffect) SEntMan.GetComponent<CFStrikeActionComponent>(action).OnHit.Single();
+            Assert.That(recall.CombatAssessment, Is.True);
+            Assert.That(Maneuvers.RecallCircumstanceBonus(user, foe, true, CFDegree.Success), Is.Zero);
+            Assert.That(Maneuvers.RecallCircumstanceBonus(user, foe, true, CFDegree.CriticalSuccess), Is.EqualTo(2));
+            var style = SEntMan.GetComponent<CFCombatOptionsComponent>(user);
+            style.ObservationalAnalysis = true;
+            Assert.That(Maneuvers.RecallCircumstanceBonus(user, foe, true, CFDegree.CriticalSuccess), Is.EqualTo(2));
+            var hit = new CFEffectArgs { User = user, Target = foe, Source = action, Degree = CFDegree.CriticalSuccess };
+            recall.Apply(SEntMan, hit);
+            Assert.That(Conditions.CanRecall(user, foe), Is.False);
+            recall.Apply(SEntMan, hit with { User = ally });
+            Assert.That(Conditions.CanRecall(ally, foe), Is.True);
+            var condition = Conditions.Ensure(foe);
+            Assert.That(condition.AssessmentImmuneUntil, Is.GreaterThan(System.TimeSpan.Zero));
+            condition.AssessmentImmuneUntil = System.TimeSpan.Zero;
+            recall.Apply(SEntMan, hit with { User = ally });
+            Assert.That(Conditions.CanRecall(ally, foe), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task OrdinaryDirtyTrickRequiresAFreeHandBeforeSpendingAnAction()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Hero(high: CFAbility.Dexterity);
+            var foe = Foe(1);
+            var hands = SEntMan.System<SharedHandsSystem>();
+            var actions = SEntMan.System<SharedActionsSystem>();
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index<CFFeatPrototype>("CFDirtyTrick"));
+            var trick = actions.GetActions(user).Single(a =>
+                SEntMan.GetComponent<MetaDataComponent>(a.Owner).EntityPrototype?.ID == "CFActDirtyTrick");
+            bool Allowed()
+            {
+                var attempt = new ActionAttemptEvent(user, foe);
+                SEntMan.EventBus.RaiseLocalEvent(trick.Owner, ref attempt);
+                return !attempt.Cancelled;
+            }
+
+            var dagger = SEntMan.SpawnAttachedTo("CFDagger", _map.Local(0, 0));
+            Assert.That(hands.TryPickupAnyHand(user, dagger));
+            Assert.That(hands.TryPickupAnyHand(user, SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0))));
+            SEntMan.System<CFActionPoolSystem>().Ensure(user);
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(user);
+            var before = pool.Stamina;
+            Assert.That(Allowed(), Is.False);
+            actions.PerformAction(user, trick, new CFActivityTargetEvent { Target = foe });
+            Assert.That(pool.Stamina, Is.EqualTo(before));
+            Assert.That(pool.MapAttacks, Is.Zero);
+            Assert.That(Conditions.Clumsy(foe), Is.Zero);
+            Assert.That(hands.TryDrop(user, dagger, checkActionBlocker: false));
+            Assert.That(Allowed());
+            actions.PerformAction(user, trick, new CFActivityTargetEvent { Target = foe });
+            Assert.That(Conditions.Clumsy(foe), Is.EqualTo(1));
         });
     }
 

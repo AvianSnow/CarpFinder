@@ -248,6 +248,7 @@ public sealed partial class CFStanceSystem : EntitySystem
         active.Stance = null;
         if (active.HaftStrike is { } haft)
         {
+            EntityManager.System<CFEffectActionSystem>().EndTwinParry(user);
             active.HaftStrike = null;
             _actions.RemoveAction(user, haft);
         }

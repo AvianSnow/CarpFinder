@@ -120,10 +120,14 @@ public sealed partial class CFBriefSenseEffect : CFEffect
 /// <summary>A free Recall Knowledge about the target, as part of another action (Combat Assessment).</summary>
 public sealed partial class CFRecallEffect : CFEffect
 {
+    [DataField]
+    public bool CombatAssessment;
+
     public override void Apply(IEntityManager entities, CFEffectArgs args)
     {
         if (args.Target is { } target && target != args.User)
-            entities.System<Content.Shared.CF.Actions.CFManeuverSystem>().TryRecall(args.User, target, free: true);
+            entities.System<Content.Shared.CF.Actions.CFManeuverSystem>().TryRecall(args.User, target,
+                free: true, assessment: CombatAssessment ? args.Degree : null);
     }
 }
 

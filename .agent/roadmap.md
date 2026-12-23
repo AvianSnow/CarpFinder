@@ -350,9 +350,21 @@ The Tools build and 885 tests passed. A spear and greatsword spawned during a 3m
 
 ### Stage 5L. Fighter review fixes
 
-- [ ] Enforce the Dirty Trick free-hand rule and its weapon exception before charging an action.
-- [ ] Apply the extra AC for Twin Parry and end the bonus when the grip is lost.
-- [ ] Apply the Combat Assessment critical bonus and target immunity.
+- [x] Enforce the Dirty Trick free-hand rule and its weapon exception before charging an action.
+- [x] Apply the extra AC for Twin Parry and end the bonus when the grip is lost.
+- [x] Apply the Combat Assessment critical bonus and target immunity.
+
+The Tools build and 905 tests passed. A clan dagger, longsword and goblin fireteam spawned in a 3m02s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5M. Off-guard duration fix
+
+- [ ] Keep the longer off-guard duration when an unseen Strike overlaps Surprise Attack. Check different attackers independently.
+
+### Stage 5N. Opening initiative
+
+- [ ] Roll initiative for opening effects without pausing combat. Keep the existing quiet period.
+- [ ] Apply Battlefield Surveyor and Incredible Initiative to eligible rolls.
+- [ ] Use Stealth or Deception when appropriate for Surprise Attack.
 
 ### Class milestones
 
@@ -373,7 +385,7 @@ The Tools build and 885 tests passed. A spear and greatsword spawned during a 3m
 - [ ] New reaction triggers: misfortune (Turn Away Misfortune, Eat Fortune), a creature dying nearby (Portents of the Haruspex), a critical reaction Strike stopping the enemy (Disrupt Prey, Stand Still), a reaction Strike whose degree slows (Not So Fast). Notes first: Fake Out, Rune Ward, Divine Aegis.
 - [ ] Reactions where the rules let the enemy choose always use its refusal (Iron Command, Glimpse of Redemption). Shield Block answers before lower-ranked damage reactions. NPCs never walk to avoid Reactive Strike. Reactive Strike, Shield Block and You're Next are still flags on `CFCombatOptionsComponent`.
 - [ ] Drawing as part of an action: Brandishing Draw, Quick Bomber with a carried bomb, Call Implement, Call Wizardly Tools, Spirit Sheath.
-- [ ] Parries and guards: Raise a Tome, Phalanx Formation; the parry trait's +2 on Twin Parry and Extravagant Parry; Elegant Buckler's panache.
+- [ ] Parries and guards: Raise a Tome, Phalanx Formation; the improved bonus on Extravagant Parry; Elegant Buckler's panache.
 - [ ] Familiars: abilities picked each day (two, more from Enhanced Familiar and its Glyph and Undead versions); what each kind adds (Alchemical, Glyph, Undead, Spirit and Leshy Familiar, Familiar's Language, Scatter Swarm, Leshy Familiar Secrets, the Witch's patron familiar, the Shaman practice, Pet). A familiar that drops does not come back the next day. The Pet tab cannot pick a construct.
 - [ ] Finish Companion's Cry, the Commander's Companion reaction after Command an Animal, and each animal's advanced maneuver once nimble or savage.
 - [ ] Summoning: the other summon spells (Elemental, Construct, Fey, Undead and the rest), a choice of creature per rank, including new rank 4 and 5 creatures, Elemental Summons.

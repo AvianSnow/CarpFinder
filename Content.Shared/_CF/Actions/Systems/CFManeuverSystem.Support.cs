@@ -5,6 +5,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
+using Content.Shared.CF.Time;
 using Content.Shared.Examine;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Verbs;
@@ -168,10 +169,26 @@ public sealed partial class CFManeuverSystem
     /// creature. A critical failure tells it something false, and it looks just like the truth.
     /// </summary>
     /// <param name="free">The check is part of another action, such as Hunt Prey with Monster Hunter, and costs nothing more.</param>
-    public CFDegree? TryRecall(EntityUid user, EntityUid target, bool free = false)
+    public CFDegree? TryRecall(EntityUid user, EntityUid target, bool free = false, CFDegree? assessment = null)
     {
         if (!_net.IsServer)
             return null;
+
+        if (assessment is { } hit)
+        {
+            if (!hit.IsSuccess())
+                return null;
+
+            var condition = _conditions.Ensure(target);
+            if (condition.AssessmentImmuneUntil > _timing.CurTime)
+                return null;
+
+            var clocks = EntityQueryEnumerator<CFTimeComponent>();
+            var duration = clocks.MoveNext(out var clock) && clock.TryGetRealSeconds(86400f, CFTimeScale.CarpFinder, out var seconds)
+                ? TimeSpan.FromSeconds(seconds) : TimeSpan.FromHours(6);
+            condition.AssessmentImmuneUntil = _timing.CurTime + duration;
+            free = true;
+        }
 
         var tomeRecall = !free && _tomes.TryRecall(user);
         if (!tomeRecall && (!_conditions.CanRecall(user, target) || !free && !_actions.TrySpendActions(user, 1)))
@@ -181,15 +198,8 @@ public sealed partial class CFManeuverSystem
         var level = CompOrNull<CFCombatantComponent>(target)?.Level ?? 0;
         var style = CompOrNull<CFCombatOptionsComponent>(user);
 
-        // The Outwit edge: +2 circumstance to Recall Knowledge about the hunted prey.
-        var bonus = style is { PreyOutwit: true } && style.Prey == target ? 2 : 0;
-
-        // Observational Analysis: +2 when the check comes with another action, as Combat Assessment's does.
-        if (free && style is { ObservationalAnalysis: true })
-            bonus = Math.Max(bonus, 2);
-        if (_implements.IsHolding(user, CFImplementKind.Tome))
-            bonus = Math.Max(bonus, 1);
-        var degree = RollRecall(user, CFCraftingRules.LevelDc(level) - bonus);
+        var bonus = RecallCircumstanceBonus(user, target, free, assessment);
+        var degree = RollRecall(user, CFCraftingRules.LevelDc(level), bonus);
         if (tomeRecall && degree.IsSuccess())
             Comp<CFTomeTrainingComponent>(user).Insight = target;
 
@@ -206,7 +216,18 @@ public sealed partial class CFManeuverSystem
         return degree;
     }
 
-    private CFDegree RollRecall(EntityUid user, int dc)
+    /// <summary>Outwit, Observational Analysis, Combat Assessment and a held tome do not stack.</summary>
+    public int RecallCircumstanceBonus(EntityUid user, EntityUid target, bool free, CFDegree? assessment)
+    {
+        var style = CompOrNull<CFCombatOptionsComponent>(user);
+        if (assessment == CFDegree.CriticalSuccess || free && style is { ObservationalAnalysis: true }
+            || style is { PreyOutwit: true } && style.Prey == target)
+            return 2;
+
+        return _implements.IsHolding(user, CFImplementKind.Tome) ? 1 : 0;
+    }
+
+    private CFDegree RollRecall(EntityUid user, int dc, int circumstance)
     {
         var best = RecallSkills[0];
         var bestModifier = int.MinValue;
@@ -216,7 +237,8 @@ public sealed partial class CFManeuverSystem
         {
             foreach (var option in RecallSkills)
             {
-                var modifier = CFDefense.SkillModifier(_prototypes, combat, abilities, option.Skill, option.Ability, _conditions.SkillBonus(user, option.Skill));
+                var modifier = CFDefense.SkillModifier(_prototypes, combat, abilities, option.Skill, option.Ability,
+                    _conditions.SkillBonus(user, option.Skill, circumstanceFloor: circumstance));
 
                 // Keen Recollection: an untrained skill counts the Investigator's level.
                 var keen = keenRecollection && CFDefense.SkillRank(_prototypes, combat, option.Skill) < CFProficiencyRank.Trained
@@ -237,13 +259,15 @@ public sealed partial class CFManeuverSystem
             && TryComp(user, out CFAbilityScoreComponent? charm))
         {
             var rank = LoreRank(lorekeeper.Level);
-            var esoteric = charm.GetModifier(CFAbility.Charisma) + CFSkills.ProficiencyBonus(lorekeeper.Level, rank);
+            var esoteric = charm.GetModifier(CFAbility.Charisma) + CFSkills.ProficiencyBonus(lorekeeper.Level, rank) + circumstance;
             if (esoteric > bestModifier)
                 bestKeen += esoteric - bestModifier;
         }
 
         // The roll works the modifier out again without it, so the level comes off the DC, which is the same thing.
-        return _conditions.RollSkillAgainst(user, best.Skill, best.Ability, dc - bestKeen, out _);
+        var extra = _conditions.SkillBonus(user, best.Skill, circumstanceFloor: circumstance)
+                    - _conditions.SkillBonus(user, best.Skill);
+        return _conditions.RollSkillAgainst(user, best.Skill, best.Ability, dc - bestKeen - extra, out _);
     }
 
     public bool Whisper(EntityUid user, EntityUid target)

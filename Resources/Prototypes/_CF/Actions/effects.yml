@@ -366,17 +366,13 @@
   parent: CFActivityInstant
   id: CFActTwinParry
   name: Twin Parry
-  description: With a melee weapon in each hand, +1 circumstance bonus to AC for 6 seconds.
+  description: Parry with two melee weapons for +1 AC, or +2 if either has the parry trait. Ends when you lose the grip or start your next turn.
   components:
   - type: CFEffectAction
     needsWeaponInEachHand: true
   - type: CFDegreeEffects
     effects:
-    - !type:CFBonusEffect
-      stat: ArmorClass
-      type: Circumstance
-      value: 1
-      durationSeconds: 6
+    - !type:CFTwinParryEffect {}
 
 - type: entity
   parent: CFActivityInstant
@@ -555,9 +551,10 @@
   parent: CFActivityTarget
   id: CFActDirtyTrick
   name: Dirty Trick
-  description: A Thievery attack against Reflex. The foe is clumsy 1 for a round, or until they fix the problem on a critical success. Critical failure leaves you prone.
+  description: Use a free hand to make a Thievery attack against Reflex. The foe is clumsy 1 for a round, or until they fix the problem on a critical success. Critical failure leaves you prone. Cheaters Always Prosper lets you use a melee weapon instead.
   components:
   - type: CFEffectAction
+    needsFreeHand: true
   - type: CFTrait
     traits:
     - Attack

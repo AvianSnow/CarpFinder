@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5L, 23 December 2026
+
+Dirty Trick checks hand availability on attempt and resolution. A wielded weapon works for Cheaters Always Prosper. Twin Parry checks both grips and accepts the extra weapon from Haft Striker Stance. It ends on grip loss or turn refill, with the six-second limit. Combat Assessment applies a non-stacking +2 on a critical hit and blocks repeat assessments for one world day. Ordinary Recall Knowledge keeps its existing one-attempt rule. All 905 tests passed after a Tools build and the 3m02s headless round returned to the menu. The linter reported 262 unrelated errors.
+
 ## Stage 5K, 23 December 2026
 
 Rebounding Toss redirects the same item to the nearest visible eligible opponent within 10 feet. Stacks that split when thrown are excluded. Both Strikes use the launch penalty. Cheaters Always Prosper uses an active melee weapon and the existing opt-in drop preference. Its High Seas entry was checked at https://pf2e.fyi/feat/cheaters-always-prosper. The repertoire tests cover all 36 current Fighter feats and the 33 at or below level 8 with reversible daily grants. Effect counts do not prove every secondary benefit. Tools and 885 tests passed. A spear and greatsword spawned during a 3m06s headless round. The linter reported 262 unrelated errors.

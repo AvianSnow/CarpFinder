@@ -454,12 +454,13 @@
   parent: CFActStrikeBase
   id: CFActCombatAssessment
   name: Combat Assessment
-  description: A melee Strike. If it hits, you also Recall Knowledge about the target at no extra cost.
+  description: Strike in melee and Recall Knowledge on a hit. A critical hit grants +2 to the check. A target can be assessed once per day.
   components:
   - type: CFStrikeAction
     effectsNeedDamage: false
     onHit:
     - !type:CFRecallEffect
+      combatAssessment: true
 
 # Quick Draw: a weapon out of its holster and into the enemy in one motion.
 - type: entity

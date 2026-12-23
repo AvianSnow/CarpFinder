@@ -138,17 +138,7 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             return;
         }
 
-        if (!ent.Comp.NeedsWeaponInEachHand || EntityManager.System<CFStanceSystem>().InHaftStance(args.User))
-            return;
-
-        var weapons = 0;
-        foreach (var held in _hands.EnumerateHeld(args.User))
-        {
-            if (HasComp<CFMeleeWeaponComponent>(held))
-                weapons++;
-        }
-
-        if (weapons >= 2)
+        if (!ent.Comp.NeedsWeaponInEachHand || TwinParryBonus(args.User) != 0)
             return;
 
         args.Cancelled = true;
@@ -207,7 +197,8 @@ public sealed partial class CFEffectActionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnInstant(Entity<CFEffectActionComponent> ent, ref CFActivityInstantEvent args)
     {
-        if (args.Handled || ent.Comp.NeedsTwoHanded != CFTwoHandedNeed.No
+        if (args.Handled || ent.Comp.NeedsWeaponInEachHand && TwinParryBonus(args.Performer) == 0
+            || ent.Comp.NeedsTwoHanded != CFTwoHandedNeed.No
             && EntityManager.System<CFStanceSystem>().InHaftStance(args.Performer))
             return;
 
