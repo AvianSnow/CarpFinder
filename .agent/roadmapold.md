@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5H, 23 December 2026
+
+Sleek Reposition grants a free Place Foe action across a clear straight path on solid ground. It expires on movement or the turn boundary. Assisting Shot grants a single circumstance bonus through the shared attack roll handler. Haft Striker Stance uses an action for the haft and shares only fundamental runes. The tests use a longspear, halberd and test-only two-handed hammer. Initial tests used stale assemblies after changes during compilation. A fresh Tools build resolved the issue. All weapon feat cases and single-layer swarm checks passed. The holster test alone failed in the wider run of 829 tests. Local headless round 3m08s, 262 unrelated lint errors.
+
 ## Stage 5G, 23 December 2026
 
 Barreling Charge now uses one physical Stride, checks Athletics training and reuses the roll as enemies enter the path. Like Sudden Charge it follows the chosen enemy directly. It does not offer a second target if movement stops early. A blocked Barbarian could not hit a distant target. The Fighter reached its target and struck once. Daily preparations discard an invalidated temporary feat without removing a permanent copy. Tools and 770 tests passed. The headless client returned to the menu after 3m09s. The same 262 unrelated lint errors remain.

@@ -529,8 +529,8 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <paramref name="attacker"/> has just made an attack roll against <paramref name="target"/>. A Feint good for one
     /// melee attack is used up, and so is an Overextending Feint's penalty to one attack.
     /// </summary>
-    /// <returns>The bonus spent on this roll from identifying the target.</returns>
-    public int NoteAttackRoll(EntityUid attacker, EntityUid target, bool melee)
+    /// <returns>The bonuses spent on this roll, accounting for existing bonuses of the same type.</returns>
+    public int NoteAttackRoll(EntityUid attacker, EntityUid target, bool melee, int circumstanceFloor = 0)
     {
         NoteThreat(attacker, target);
         RemComp<CFDisguiseSurpriseComponent>(attacker);
@@ -549,7 +549,8 @@ public sealed partial class CFConditionSystem : EntitySystem
             attackerCond.OverextendedPenalty.Remove(target);
         }
 
-        return _bonuses.TakeKnowledgeBonus(attacker, target) + ShowBonus(attacker, target);
+        var floor = Math.Max(circumstanceFloor, Math.Max(ShowBonus(attacker, target), TakeAssistingShot(attacker, target)));
+        return _bonuses.TakeKnowledgeBonus(attacker, target, circumstanceFloor: floor);
     }
 
     /// <summary>

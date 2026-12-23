@@ -66,7 +66,7 @@ public sealed partial class CFSpriteSparkSystem : EntitySystem
         return new CFStrikeWeaponStats(1, 4, damage, CFMelee.UnarmedProficiency,
             new CFWeaponTraits { Unarmed = true }, Ranged: true, RangeIncrementFeet: upgraded ? 30 : 20)
         {
-            UnarmedGroup = CFWeaponGroup.Sling,
+            AttackGroup = CFWeaponGroup.Sling,
         };
     }
 

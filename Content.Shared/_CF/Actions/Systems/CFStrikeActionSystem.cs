@@ -99,6 +99,21 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             return "cf-spell-no-focus";
         }
 
+        if (action.HaftStrike || action.TwoHandedWeapon || action.TwoWeapons && !action.Ranged)
+        {
+            var stances = EntityManager.System<CFStanceSystem>();
+            if (action.HaftStrike && (!stances.TryHaftStrike(user, out _, out var haft) || haft != ent.Owner))
+                return "cf-haft-striker-grip";
+
+            if (stances.InHaftStance(user))
+            {
+                if (action.TwoHandedWeapon)
+                    return "cf-haft-striker-two-handed";
+                if (!_sizes.InReach(user, target))
+                    return "cf-haft-striker-reach";
+            }
+        }
+
         if (action.SlamDown && !EntityManager.System<CFManeuverSystem>().CanSlamDown(user, target))
             return "cf-slam-down-blocked";
 
@@ -128,6 +143,9 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
 
         if (action.NeedsIgnoredTaunt && !_taunts.HasIgnored(target, user))
             return "cf-strike-action-needs-ignored-taunt";
+
+        if (action.Press && CompOrNull<CFActionPoolComponent>(user)?.MapAttacks is null or 0)
+            return "cf-strike-action-needs-press";
 
         if (action.Ranged)
         {
@@ -165,9 +183,6 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
 
         if (action.NeedsSecond && FindSecond(user, target, action) == null)
             return "cf-strike-action-needs-second";
-
-        if (action.Press && CompOrNull<CFActionPoolComponent>(user)?.MapAttacks is null or 0)
-            return "cf-strike-action-needs-press";
 
         if (action.SameTarget
             && (CompOrNull<CFActionPoolComponent>(user) is not { MapAttacks: > 0 } pool || pool.LastStrikeTarget != target))
@@ -274,6 +289,9 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             void Shot(CFDegree degree, int damage)
             {
                 var landed = degree is CFDegree.Success or CFDegree.CriticalSuccess;
+                if (landed && action.AssistingShot)
+                    _conditions.AssistingShot(user, target, degree == CFDegree.CriticalSuccess);
+
                 if (bombType != null)
                 {
                     if (landed && damage > 0)
@@ -315,7 +333,12 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
 
         CFStrikeWeaponStats stats;
         EntityUid weapon;
-        if (action.UnarmedOnly && action.Reloads && OffHandBlade(user) is { } blade && _weapons.TryStats(blade, out var bladeStats))
+        if (action.HaftStrike)
+        {
+            if (!EntityManager.System<CFStanceSystem>().TryHaftStrike(user, out stats, out weapon))
+                return;
+        }
+        else if (action.UnarmedOnly && action.Reloads && OffHandBlade(user) is { } blade && _weapons.TryStats(blade, out var bladeStats))
         {
             // Reloading Strike: the melee weapon in the other hand, when there is one.
             stats = bladeStats;

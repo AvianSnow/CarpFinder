@@ -3,9 +3,13 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Character;
 using Content.Server.CF.Rest;
 using Content.Shared.Actions;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Preferences;
+using Content.Shared.Wieldable;
+using Content.Shared.Wieldable.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
@@ -57,6 +61,72 @@ public sealed class CFCombatFlexibilityTest : GameTest
             Assert.That(Allowed("CFSlamDown"), Is.False);
             build.Class = "Wizard";
             Assert.That(Allowed("CFDoubleSlice"), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task WeaponFeatsUseTheSameEligibilityForPermanentAndDailyChoices()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var prototypes = Server.ProtoMan;
+            var build = Fighter();
+            var slot = CFOptionChoices.DailySlots(prototypes, build, "Human", 9).Single();
+            var daily = CFOptionChoices.Allowed(prototypes, slot.Choice, build, "Human", level: 9);
+            var permanent = CFLevelUp.FeatOptions(prototypes, build, "Human", CFLevelSlot.ClassFeat, 4)
+                .Select(feat => feat.ID).ToList();
+            foreach (var id in new[] { "CFAssistingShot", "CFHaftStrikerStanceFighter", "CFSleekReposition" })
+            {
+                Assert.That(permanent, Does.Contain(id));
+                Assert.That(daily, Does.Contain(id));
+                build.ClassFeatLevel4 = id;
+                Assert.That(CFOptionChoices.Allowed(prototypes, slot.Choice, build, "Human", level: 9), Does.Not.Contain(id));
+            }
+
+            Assert.That(daily, Does.Not.Contain("CFHaftStrikerStanceRanger"));
+            Assert.That(daily, Does.Not.Contain("CFHaftStrikerStanceRogue"));
+        });
+    }
+
+    [Test]
+    public async Task ReplacingPreparedStanceAlsoRetiresItsSecondaryStrike()
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCFBuild(Fighter());
+            SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, profile);
+            var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
+            SEntMan.GetComponent<CFCombatantComponent>(hero).Level = 9;
+            var slot = CFOptionChoices.DailySlots(Server.ProtoMan, xp.Build!, "Human", 9).Single();
+            var actions = SEntMan.System<SharedActionsSystem>();
+            void Prepare(string id)
+            {
+                Assert.That(SEntMan.System<CFDailyChoiceSystem>().TrySetPlan(hero, new()
+                {
+                    new CFOptionPick { Source = slot.Source, Slot = slot.Slot, Value = id },
+                }));
+                SEntMan.System<CFLongRestSystem>().LongRest(hero);
+            }
+
+            Prepare("CFHaftStrikerStanceFighter");
+            var spear = SEntMan.SpawnAttachedTo("CFLongspear", map.Local(0, 0));
+            Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, spear));
+            var wield = SEntMan.GetComponent<WieldableComponent>(spear);
+            Assert.That(wield.Wielded || SEntMan.System<SharedWieldableSystem>().TryWield((spear, wield), hero));
+            var stance = actions.GetActions(hero).Single(a =>
+                SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == "CFActHaftStrikerStance");
+            actions.PerformAction(hero, stance, new CFActivityInstantEvent());
+            var active = SEntMan.GetComponent<CFActiveStanceComponent>(hero);
+            Assert.That(active.HaftStrike, Is.Not.Null);
+            Prepare("CFAssistingShot");
+            Assert.That(active.Stance, Is.Null);
+            Assert.That(active.HaftStrike, Is.Null);
+            var known = actions.GetActions(hero).Select(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID).ToList();
+            Assert.That(known, Does.Not.Contain("CFActHaftStrike"));
+            Assert.That(known, Does.Not.Contain("CFActHaftStrikerStance"));
+            Assert.That(known, Does.Contain("CFActAssistingShot"));
         });
     }
 

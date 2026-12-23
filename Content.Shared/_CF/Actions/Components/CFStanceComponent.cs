@@ -24,6 +24,9 @@ public sealed partial class CFStanceComponent : Component
     [DataField]
     public bool RequiresMeleeWeapon;
 
+    [DataField]
+    public bool RequiresHaft;
+
     /// <summary>Needs a hand free.</summary>
     [DataField]
     public bool RequiresFreeHand;
@@ -116,6 +119,10 @@ public sealed partial class CFActiveStanceComponent : Component
     /// <summary>The action prototype of the stance the creature is in. Null when it is in none.</summary>
     [DataField, AutoNetworkedField]
     public EntProtoId? Stance;
+
+    /// <summary>The temporary action also represents the haft for weapon proficiency and critical specialization.</summary>
+    [DataField, AutoNetworkedField]
+    public EntityUid? HaftStrike;
 
     /// <summary>A stance action cannot be used again before this time.</summary>
     [DataField, AutoNetworkedField]

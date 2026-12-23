@@ -176,10 +176,10 @@ public sealed partial class CFWeaponSystem : EntitySystem
     public CFProficiencyRank Rank(CFCombatantComponent combat, CFStrikeWeaponStats weapon)
     {
         var rank = CFDefense.AttackRank(_prototypes, combat, weapon.Proficiency);
-        // A fist belongs to Brawling. Some unarmed attacks, such as Sprite's Spark,
-        // belong to a different group even though neither attack has an item.
+        if (weapon.AttackGroup is { } attackGroup)
+            return CFDefense.Best(combat, attackGroup.ToString(), rank);
         if (weapon.Item == null && weapon.Traits.Unarmed)
-            return CFDefense.Best(combat, (weapon.UnarmedGroup ?? CFWeaponGroup.Brawling).ToString(), rank);
+            return CFDefense.Best(combat, CFWeaponGroup.Brawling.ToString(), rank);
         if (weapon.Item is not { } item || !TryComp(item, out CFWeaponComponent? data))
             return rank;
 

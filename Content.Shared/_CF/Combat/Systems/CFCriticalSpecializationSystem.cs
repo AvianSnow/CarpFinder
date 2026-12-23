@@ -121,7 +121,7 @@ public sealed partial class CFCriticalSpecializationSystem : EntitySystem
     public CFWeaponGroup GroupOf(CFStrikeWeaponStats weapon)
     {
         return weapon.Item is { } item && TryComp(item, out CFWeaponComponent? data)
-            ? data.Group : weapon.UnarmedGroup ?? CFWeaponGroup.Brawling;
+            ? data.Group : weapon.AttackGroup ?? CFWeaponGroup.Brawling;
     }
 
     /// <summary>

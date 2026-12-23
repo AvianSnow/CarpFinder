@@ -322,9 +322,15 @@ The Tools build and 770 tests passed. A goblin fireteam spawned in a 3m09s headl
 
 ### Stage 5H. Weapon feats
 
-- [ ] Use Sleek Reposition to offer movement after a qualifying hit.
-- [ ] Let Assisting Shot help the next attack by another creature.
-- [ ] Offer Haft Striker Stance to Fighters, Rangers and Rogues.
+- [x] Use Sleek Reposition to offer movement after a qualifying hit.
+- [x] Let Assisting Shot help the next attack by another creature.
+- [x] Offer Haft Striker Stance to Fighters, Rangers and Rogues.
+
+The Tools build and all new tests passed. The wider suite passed 828 of 829 tests. Stage 5I covers the torch failure. A rat swarm and three weapons spawned during a 3m08s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5I. Weapon review fix
+
+- [ ] Give the goblin pyro torch holster slots. Handle weapons that inherit their sprite from a non-weapon parent in the generator.
 
 ### Class milestones
 
@@ -338,7 +344,7 @@ The Tools build and 770 tests passed. A goblin fireteam spawned in a 3m09s headl
 
 ### Shared class mechanics
 
-- [ ] Strikes that add a maneuver: Sleek Reposition, Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, Wolf Stance's trip, living hair's trip, the wolf's Knockdown choice.
+- [ ] Strikes that add a maneuver: Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, Wolf Stance's trip, living hair's trip, the wolf's Knockdown choice.
 - [ ] Two Strikes as one: Paired Shots, Rebounding Toss, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
 - [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step. Move Sudden Charge onto `closesFeet`: it still Strikes from 3 tiles away.
 - [ ] Reactions that move: Defensive Swap, Exploit Blunder, Clever Gambit, Nimble Reprisal, Unimpeded Step, Divert Streamflow, Distant Waterbird's Poise, Intercept Attack's Step.
@@ -366,9 +372,9 @@ The Tools build and 770 tests passed. A goblin fireteam spawned in a 3m09s headl
 - [ ] **Cleric:** Channel Smite, Restorative Strike, Divine Castigation (the Cleric's side is not recorded), Sacred Ground, Domain Acumen, Versatile Font's level 1 pick, Warpriest's Armor's later ranks, Whispering Quiet. The placeholder pantheon until the setting is written: edicts and anathema are not built.
 - [ ] **Commander:** a folio and swapping tactics, a real Stride or Step for the squad, allies frightened when the banner is lost, Banner's Inspiration's new save, the banner on a companion's saddle.
 - [ ] **Exemplar:** transcendences for six ikons (Bands of Imprisonment, Horn of Plenty, Skybearer's Belt, Victor's Wreath, Pelt of the Beast, Shadow Sheath), Fetching Bangles' aura, AC against ranged only, Twin Stars, Hurl at the Horizon, Only the Worthy. Vow of Mortal Defiance should add its die to the first hit a round.
-- [ ] **Fighter** has 31/36 listed feats with effects. Finish an initiative rule for Battlefield Surveyor, remaining actions, reactions and additional choices through 10.
+- [ ] **Fighter** has 34/36 listed feats with effects. Finish an initiative rule for Battlefield Surveyor, remaining actions, reactions and additional choices through 10.
 - [ ] **Guardian:** Body Shield's resistance when hit anyway, Shoulder Check's critical failure. Not So Fast should slow by degree.
-- [ ] **Gunslinger:** daily cleaning, capacity and repeating weapons, combination weapons for the Triggerbrand, Create a Diversion reload, Into the Fray's Stride, Energy Shot's energy, Fake Out, Assisting Shot, Munitions Crafter, Running Reload.
+- [ ] **Gunslinger:** daily cleaning, capacity and repeating weapons, combination weapons for the Triggerbrand, Create a Diversion reload, Into the Fray's Stride, Energy Shot's energy, Fake Out, Munitions Crafter, Running Reload.
 - [ ] **Inventor:** the construct's second attack, Projectile Launcher, Manual Dexterity, Gadget Specialist (gadgets as items), Advanced Design, Peerless Inventor, Reconfigure. Haphazard Repair asks for no kit.
 - [ ] **Investigator:** the skill stratagem, Certain Stratagem, Athletic Strategist, Takedown Expert's nonlethal Strikes, Alchemical Sciences, Forensic Acumen, No Cause for Alarm.
 - [ ] **Magus:** choosing the spell in a Spellstrike, counting it as two attacks, Spellstrike with a ranged weapon or firearm, Arcane Cascade's damage type and spell resistance, Resurgent Maelstrom, Unfurling Brocade, Volatile Spark, the study feats (Distracting, Shattering and Expansive Spellstrike, Exploding Bullet, Starlit Eyes, Heaven-Earth Encompassing Sleeves), Booming Blast, Running Recharge, Steady Spellcasting.

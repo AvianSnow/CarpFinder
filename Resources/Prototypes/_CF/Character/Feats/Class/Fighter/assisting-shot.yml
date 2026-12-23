@@ -1,5 +1,4 @@
-# CarpFinder: class feat through level 5. Short mechanical note, not source text.
-# source: Carpfinder Player Core
+# Player Core p. 141 https://2e.aonprd.com/Feats.aspx?ID=4777
 - type: cfFeat
   id: CFAssistingShot
   name: cf-feat-assisting-shot
@@ -10,4 +9,19 @@
     - "Fighter"
     - "Press"
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantAction
+      action: CFActAssistingShot
+
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActAssistingShot
+  name: Assisting Shot
+  description: After another attack, fire a ranged weapon. On a hit the next other creature attacking this target before your next turn gets +1 to its attack roll, or +2 on a critical hit.
+  components:
+  - type: TargetAction
+    range: 200
+  - type: CFStrikeAction
+    ranged: true
+    press: true
+    assistingShot: true

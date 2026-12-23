@@ -97,7 +97,6 @@ public sealed partial class CFConditionSystem
             || bonus.Until <= _timing.CurTime || bonus.Modifier <= 0)
             return 0;
 
-        return _bonuses.Total(attacker, CFBonusStat.AttackRoll, circumstanceFloor: 1)
-            - _bonuses.Total(attacker, CFBonusStat.AttackRoll);
+        return 1;
     }
 }

@@ -1,0 +1,36 @@
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActSleekReposition
+  name: Sleek Reposition
+  description: After an attack, Strike with a finesse weapon or polearm. Use Place Foe on a hit to move a foe your size or smaller. A failure leaves it off-guard for the rest of your turn.
+  components:
+  - type: TargetAction
+    range: 0
+  - type: CFSleekReposition
+
+- type: entity
+  parent: BaseAction
+  id: CFActSleekDestination
+  name: Place Foe
+  description: Pick a clear spot within weapon reach. Move your foe up to 5 feet on a hit or 10 feet on a critical hit.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    temporary: true
+    itemIconStyle: BigAction
+    raiseOnAction: true
+  - type: TargetAction
+    range: 0
+    checkCanAccess: false
+    targetingIndicator: true
+  - type: WorldTargetAction
+    event: !type:CFSleekDestinationEvent
+  - type: CFTargeting
+    delivery: Point
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFRadialSlot
+    group: Free
+  - type: CFSleekDestination

@@ -48,7 +48,8 @@ public sealed partial class CFStrikeSystem
         if (!TryComp(user, out CFCombatOptionsComponent? style) || !_actions.CanAffordActions(user, FeatSwingActions))
             return false;
 
-        if ((style.DoubleSlice || style.TwinFeint) && TryOffHandWeapon(user, weaponUid, out var offStats, out var offUid))
+        if ((style.DoubleSlice || style.TwinFeint) && TryOffHandWeapon(user, weaponUid, out var offStats, out var offUid)
+            && (!_stances.InHaftStance(user) || EntityManager.System<CFSizeSystem>().InReach(user, target)))
         {
             _actions.TrySpendActions(user, actionsToPay);
             if (style.DoubleSlice)
@@ -95,6 +96,9 @@ public sealed partial class CFStrikeSystem
         offHand = default;
         if (!_hands.IsHolding(user, main))
             return false;
+
+        if (_stances.TryHaftStrike(user, out stats, out offHand, main))
+            return true;
 
         foreach (var held in _hands.EnumerateHeld(user))
         {

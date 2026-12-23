@@ -908,14 +908,16 @@ public sealed partial class CFStrikeSystem : EntitySystem
         }
 
         var support = EntityManager.System<CFCompanionSupportSystem>();
-        var attackBonus = mapPenalty + attackPenalty + (isObject ? 0 : support.AttackBonus(user, target)) + _conditions.TakeAid(user) + (isObject ? 0 : _taunts.NoteAttack(user, target))
+        var aid = _conditions.TakeAid(user);
+        var circumstanceFloor = Math.Max(0, aid);
+        var attackBonus = mapPenalty + attackPenalty + (isObject ? 0 : support.AttackBonus(user, target)) + Math.Min(0, aid) + (isObject ? 0 : _taunts.NoteAttack(user, target))
                           + StandingAttackBonus(user, target, attackerCombat, attackerAbilities, weapon, distanceFeet, ignoreVolley);
 
         // Sweep: +1 circumstance when this turn's earlier attack went at a different creature.
         var attacksBefore = AttacksBefore(mapPenalty);
         TryComp(user, out CFActionPoolComponent? pool);
         if (weapon.Traits.Sweep && attacksBefore > 0 && pool?.LastStrikeTarget is { } last && last != target)
-            attackBonus += 1;
+            circumstanceFloor = Math.Max(circumstanceFloor, 1);
 
         if (pool != null)
             pool.LastStrikeTarget = target;
@@ -938,7 +940,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 _cover.AcBonus(target, user, !melee, ignoreConcealed));
             targetAc += Math.Max(0, 2 - circumstance);
         }
-        attackBonus += _conditions.NoteAttackRoll(user, target, melee);
+        if (_tomes.TakeInsight(user, target))
+            circumstanceFloor = Math.Max(circumstanceFloor, 1);
+        attackBonus += _conditions.NoteAttackRoll(user, target, melee, circumstanceFloor);
 
         var rolled = weapon with { DamageType = ChooseDamageType(target, weapon) };
         // Die size goes up one step at most, however many things would raise it.
@@ -1063,10 +1067,6 @@ public sealed partial class CFStrikeSystem : EntitySystem
         {
             d20 = _bonuses.RollWithFortune(user, _random, d20, _bonuses.TryConsumeFortune(user), out alteredRoll);
         }
-
-        if (_tomes.TakeInsight(user, target)
-            && _bonuses.TotalOfType(user, CFBonusStat.AttackRoll, CFBonusType.Circumstance) <= 0)
-            attackBonus++;
 
         if (!usedStratagem && !alteredRoll && !HasComp<CFThrallComponent>(target))
             EntityManager.System<CFHeroPointSystem>().TryReroll(user, ref d20, attackBonus, targetAc);

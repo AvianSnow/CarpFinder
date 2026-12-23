@@ -31,21 +31,20 @@ public sealed partial class CFBonusSystem
     }
 
     /// <summary>Only a roll against this foe can spend the bonus. Keep any better status bonus already in the roll.</summary>
-    public int TakeKnowledgeBonus(EntityUid user, EntityUid target, string? skill = null, CFBonusStat? also = null)
+    public int TakeKnowledgeBonus(EntityUid user, EntityUid target, string? skill = null, CFBonusStat? also = null,
+        int circumstanceFloor = 0)
     {
-        if (!TryComp(user, out CFCreatureKnowledgeComponent? knowledge))
-            return 0;
-
-        var whisper = knowledge.Whispers.TryGetValue(target, out var end) && end > _timing.CurTime;
-        var hunter = skill == null && knowledge.HunterAttacks.Remove(target);
-        if (!whisper && !hunter)
+        var knowledge = CompOrNull<CFCreatureKnowledgeComponent>(user);
+        var whisper = knowledge != null && knowledge.Whispers.TryGetValue(target, out var end) && end > _timing.CurTime;
+        var hunter = skill == null && knowledge != null && knowledge.HunterAttacks.Remove(target);
+        if (!whisper && !hunter && circumstanceFloor == 0)
             return 0;
 
         if (whisper)
-            knowledge.Whispers[target] = TimeSpan.Zero;
+            knowledge!.Whispers[target] = TimeSpan.Zero;
         var stat = skill == null ? CFBonusStat.AttackRoll : CFBonusStat.SkillChecks;
         var traits = skill == null ? CompOrNull<CFTraitComponent>(target)?.Traits : null;
-        return Total(user, stat, also, traits, skill, whisper ? 2 : 0, hunter ? 1 : 0)
+        return Total(user, stat, also, traits, skill, whisper ? 2 : 0, Math.Max(circumstanceFloor, hunter ? 1 : 0))
             - Total(user, stat, also, traits, skill);
     }
 

@@ -14,6 +14,9 @@ public sealed partial class CFStrikeActionComponent : Component
     [DataField]
     public bool Ranged;
 
+    [DataField]
+    public bool HaftStrike;
+
     /// <summary>It has to be an unarmed attack.</summary>
     [DataField]
     public bool UnarmedOnly;
@@ -174,6 +177,10 @@ public sealed partial class CFStrikeActionComponent : Component
     /// <summary>The press trait: only after another attack this turn, so while the multiple attack penalty is running.</summary>
     [DataField]
     public bool Press;
+
+    /// <summary>A hit sets up the next attack against this target by someone else.</summary>
+    [DataField]
+    public bool AssistingShot;
 
     /// <summary>Focus Points the action costs: a Magus's conflux spell that is a Strike.</summary>
     [DataField]

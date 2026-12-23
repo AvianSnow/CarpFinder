@@ -1,5 +1,4 @@
-# CarpFinder: class feat through level 5. Short mechanical note, not source text.
-# source: Carpfinder Player Core
+# Player Core p. 143 https://2e.aonprd.com/Feats.aspx?ID=4786
 - type: cfFeat
   id: CFSleekReposition
   name: cf-feat-sleek-reposition
@@ -10,4 +9,6 @@
     - "Fighter"
     - "Press"
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantAction
+      action: CFActSleekReposition

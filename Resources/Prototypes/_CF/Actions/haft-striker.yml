@@ -1,0 +1,25 @@
+# War of Immortals p. 59 https://2e.aonprd.com/Feats.aspx?ID=7237
+- type: entity
+  parent: CFActStanceBase
+  id: CFActHaftStrikerStance
+  name: Haft Striker Stance
+  description: Wield a two-handed hammer, polearm, or spear to strike with the haft as a second weapon. You cannot use abilities requiring a two-handed weapon in this stance.
+  components:
+  - type: CFStance
+    requiresHaft: true
+  - type: CFTrait
+    traits: [ Stance ]
+
+# The temporary action supplies the second weapon's identity without spawning a transferable item.
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActHaftStrike
+  name: Haft Strike
+  description: Strike with the haft as an agile finesse club. Deal 1d4 bludgeoning damage, improved by the weapon's fundamental runes.
+  components:
+  - type: Action
+    temporary: true
+  - type: CFStrikeAction
+    haftStrike: true
+  - type: CFTrait
+    traits: [ Agile, Finesse, Attack ]

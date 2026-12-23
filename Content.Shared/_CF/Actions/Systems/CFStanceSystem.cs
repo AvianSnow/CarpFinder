@@ -73,6 +73,9 @@ public sealed partial class CFStanceSystem : EntitySystem
         if (stance.RequiresDuelingWeapon && !TryDuelingWeapon(user, out _))
             return "cf-disarming-needs-weapon";
 
+        if (stance.RequiresHaft && !TryHaftWeapon(user, out _))
+            return "cf-haft-striker-grip";
+
         if (stance.RequiresFreeHand && _hands.CountFreeHands(user) == 0)
             return "cf-stance-needs-free-hand";
 
@@ -184,6 +187,15 @@ public sealed partial class CFStanceSystem : EntitySystem
         }
 
         End(user, active);
+        if (ent.Comp.RequiresHaft)
+        {
+            active.HaftStrike = _actions.AddAction(user, HaftStrikeId);
+            if (active.HaftStrike == null)
+            {
+                args.Handled = false;
+                return;
+            }
+        }
         active.Stance = proto.ID;
         if (active.InFloodStance)
         {
@@ -234,6 +246,11 @@ public sealed partial class CFStanceSystem : EntitySystem
             walker.AirUntil = _timing.CurTime;
         active.FloodUntil = default;
         active.Stance = null;
+        if (active.HaftStrike is { } haft)
+        {
+            active.HaftStrike = null;
+            _actions.RemoveAction(user, haft);
+        }
         Dirty(user, active);
         _bonuses.RemoveBonusesFrom(user, BonusSource);
         _armor.RefreshArmorClass(user);
