@@ -21,6 +21,8 @@
   parent: [ CFBaseShield, CFBaseWeaponCarryNeck ]
   id: CFWoodenShield
   name: wooden shield
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Shields.aspx?ID=2
+  description: Though they come in a variety of shapes and sizes, the protection offered by wooden shields comes from the stoutness of their materials. Use it in hand to raise it.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/Shield/shield.rsi
@@ -52,6 +54,8 @@
   parent: [ CFBaseShield, CFBaseWeaponCarryNeck ]
   id: CFBuckler
   name: buckler
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Shields.aspx?ID=1
+  description: This very small shield is a favorite of duelists and quick, lightly armored warriors. It's typically made of steel and strapped to your forearm. Use it in hand to raise it.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/ShieldBuckler/iron.rsi
@@ -83,6 +87,8 @@
   parent: [ CFBaseShield, CFBaseWeaponCarryNeck ]
   id: CFTowerShield
   name: tower shield
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Shields.aspx?ID=4
+  description: These massive shields can be used to provide cover to nearly the entire body. Use it in hand to raise it.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/TowerShield/wooden.rsi
@@ -116,6 +122,8 @@
   parent: CFBaseShield
   id: CFSteelShield
   name: steel shield
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Shields.aspx?ID=3
+  description: Like wooden shields, steel shields come in a variety of shapes and sizes. Though more expensive than wooden shields, they are much more durable. Use it in hand to raise it.
   components:
   - type: Sprite
     sprite: Objects/Weapons/Melee/shields.rsi

@@ -6,7 +6,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFBattleAxe
   name: battle axe
-  description: A battle axe.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=16
+  description: These axes are designed explicitly as weapons, rather than tools.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi
@@ -49,7 +50,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
   id: CFHatchet
   name: hatchet
-  description: A hatchet.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=27
+  description: This small axe can be used in close combat or thrown.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/Dagger/hatchet.rsi

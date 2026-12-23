@@ -5,7 +5,8 @@
   parent: BaseItem
   id: CFDart
   name: dart
-  description: A thrown dart.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=68
+  description: This thrown weapon is larger than an arrow but shorter than a javelin.
   categories: [ ForkFiltered ]
   components:
   - type: Sprite
@@ -47,7 +48,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFJavelin
   name: javelin
-  description: A light spear made for throwing.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=71
+  description: This thin spear is well balanced for throwing but is not designed for melee use.
   components:
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Melee/steel_spear.rsi

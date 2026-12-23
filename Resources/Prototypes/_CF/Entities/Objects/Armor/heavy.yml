@@ -4,7 +4,8 @@
   parent: ClothingOuterBase
   id: CFHalfPlate
   name: half plate
-  description: A suit of half plate.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Armor.aspx?ID=12
+  description: Half plate covers the torso with steel plates, leaving the arms and legs more lightly armored for greater freedom of movement.
   categories: [ ForkFiltered ]
   components:
   - type: Sprite

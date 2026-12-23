@@ -6,7 +6,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFGlaive
   name: glaive
-  description: A long single-edged blade on a seven-foot pole.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=20
+  description: This polearm consists of a long, single-edged blade on the end of a 7-foot pole.
   components:
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Melee/marriage_axe.rsi
@@ -44,7 +45,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFHalberd
   name: halberd
-  description: A long spike with an axe blade, on a five-foot shaft.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=26
+  description: This polearm has a relatively short, 5-foot shaft. The business end is a long spike with an axe blade attached.
   components:
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Melee/x09_headsman.rsi

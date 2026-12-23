@@ -6,7 +6,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFWarhammer
   name: warhammer
-  description: A warhammer.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=47
+  description: This weapon has a wooden shaft ending in a large, heavy metal head.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/WarHammer/iron.rsi
@@ -46,7 +47,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
   id: CFLightHammer
   name: light hammer
-  description: A light hammer.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=29
+  description: This smaller version of the warhammer has a wooden or metal shaft ending in a metal head.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/Hammer/iron.rsi

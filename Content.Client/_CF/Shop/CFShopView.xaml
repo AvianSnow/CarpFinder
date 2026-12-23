@@ -10,8 +10,8 @@
     <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="10">
 
         <!-- Filters -->
-        <PanelContainer StyleClasses="BackgroundDark" MinWidth="220" VerticalExpand="True">
-            <ScrollContainer VerticalExpand="True" HorizontalExpand="True">
+        <PanelContainer StyleClasses="BackgroundDark" MinWidth="304" VerticalExpand="True">
+            <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
                 <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8">
 
                     <LineEdit Name="SearchInput" PlaceHolder="{Loc 'cf-shop-search'}" HorizontalExpand="True"/>
@@ -92,7 +92,7 @@
                 <BoxContainer Orientation="Horizontal" Margin="4" SeparationOverride="8" HorizontalExpand="True">
                     <Label Text="{Loc 'cf-shop-col-icon'}" SetWidth="40" MinWidth="40" MaxWidth="40" HorizontalExpand="False" Align="Center" ClipText="True"/>
                     <Label Text="{Loc 'cf-shop-col-name'}" MinWidth="120" HorizontalExpand="True" ClipText="True"/>
-                    <Label Text="{Loc 'cf-shop-col-description'}" HorizontalExpand="True" ClipText="True" SizeFlagsStretchRatio="2"/>
+                    <Label Text="{Loc 'cf-shop-col-description'}" HorizontalExpand="True" ClipText="True" SizeFlagsStretchRatio="4"/>
                     <Label Text="{Loc 'cf-shop-col-cost'}" SetWidth="80" MinWidth="80" MaxWidth="80" HorizontalExpand="False" Align="Right" ClipText="True"/>
                     <Label Text="{Loc 'cf-shop-col-qty'}" SetWidth="60" MinWidth="60" MaxWidth="60" HorizontalExpand="False" Align="Center" ClipText="True"/>
                     <Label Text="{Loc 'cf-shop-col-buy'}" SetWidth="70" MinWidth="70" MaxWidth="70" HorizontalExpand="False" Align="Center" ClipText="True"/>

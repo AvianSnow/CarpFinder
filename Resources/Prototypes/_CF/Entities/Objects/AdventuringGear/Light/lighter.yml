@@ -5,7 +5,8 @@
   parent: BaseItem
   id: CFLighter
   name: flint and steel
-  description: Strike them together over a torch or anything else that burns.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Equipment.aspx?ID=21
+  description: Flint and steel are useful in creating a fire if you have the time to catch a spark. Strike them together over a torch or anything else that burns.
   categories: [ ForkFiltered ]
   components:
   - type: Item

@@ -6,7 +6,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFRapier
   name: rapier
-  description: A rapier.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=36
+  description: The rapier is a long and thin piercing blade with a basket hilt. It is prized among many as a dueling weapon.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/Rapier/iron.rsi
@@ -48,7 +49,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFScimitar
   name: scimitar
-  description: A scimitar.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=38
+  description: This one-handed curved blade is sharp on one side.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/Skimitar/iron.rsi
@@ -91,7 +93,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFDogslicer
   name: dogslicer
-  description: A short, curved and crude blade, with holes drilled in it to make it lighter. Goblins favour it.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=49
+  description: This short, curved, and crude makeshift blade often has holes drilled into it to reduce its weight. It's a favored weapon of goblins.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/Skimitar/iron.rsi
@@ -137,7 +140,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFLongsword
   name: longsword
-  description: A longsword.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=31
+  description: Longswords can be one-edged or two-edged swords. Their blades are heavy and they're between 3 and 4 feet in length.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/Sword/iron.rsi
@@ -177,7 +181,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFGreatsword
   name: greatsword
-  description: A greatsword.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=24
+  description: This immense two-handed sword is nearly as tall as its wielder.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/TwoHandedSword/iron.rsi
@@ -220,7 +225,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFBastardSword
   name: bastard sword
-  description: A broad sword with a long grip, for one hand or two.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=15
+  description: This broad-bladed sword, sometimes called the hand-and-a-half sword, has a longer grip for use in one hand or two.
   components:
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Melee/tidebreaker.rsi
@@ -262,7 +268,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
   id: CFShortsword
   name: shortsword
-  description: A blade about two feet long.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=43
+  description: These blades come in a variety of shapes and styles, but they are typically 2 feet long.
   components:
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Melee/forged_sword.rsi
@@ -341,7 +348,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFTempleSword
   name: temple sword
-  description: A heavy sword with a hooked blade, made for monks.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=61
+  description: This heavy blade is favored by guardians of religious sites.
   components:
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Melee/ares.rsi

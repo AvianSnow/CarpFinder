@@ -4,6 +4,6 @@
                        x:Class="Content.Client.CF.Shop.CFShopWindow"
                        Title="{Loc 'cf-shop-title'}"
                        SetSize="980 680"
-                       MinSize="760 520">
+                       MinSize="900 520">
     <controls:CFShopView Name="Shop" Access="Public"/>
 </controls:CFShopWindow>

@@ -7,7 +7,8 @@
   parent: ClothingOuterBase
   id: CFLeatherArmor
   name: leather armor
-  description: Light leather armor. +1 AC, Dex cap +4, check penalty −1 (none with Strength +0).
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Armor.aspx?ID=4
+  description: A mix of flexible and molded boiled leather, a suit of this type of armor provides some protection with maximum flexibility.
   components:
   - type: Sprite
     sprite: _CF/Clothing/OuterClothing/LeatherArmor/vest.rsi
@@ -36,7 +37,8 @@
   parent: ClothingOuterBase
   id: CFChainShirt
   name: chain shirt
-  description: A suit of chain shirt.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Armor.aspx?ID=6
+  description: Sometimes called a hauberk, this is a long shirt constructed of the same metal rings as chainmail.
   categories: [ ForkFiltered ]
   components:
   - type: Sprite
@@ -67,7 +69,8 @@
   parent: ClothingOuterBase
   id: CFPaddedArmor
   name: padded armor
-  description: Layers of quilted cloth.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Armor.aspx?ID=3
+  description: This armor is simply a layer of heavy, quilted cloth, but it is sometimes used because it's so inexpensive.
   categories: [ ForkFiltered ]
   components:
   - type: Sprite
@@ -97,7 +100,8 @@
   parent: ClothingOuterBase
   id: CFStuddedLeather
   name: studded leather armor
-  description: Leather armor set with metal studs.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Armor.aspx?ID=5
+  description: This leather armor is reinforced with metal studs and sometimes small metal plates, providing most of the flexibility of leather armor with more robust protection.
   categories: [ ForkFiltered ]
   components:
   - type: Sprite

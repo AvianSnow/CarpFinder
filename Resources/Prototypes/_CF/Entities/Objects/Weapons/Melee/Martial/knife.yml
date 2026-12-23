@@ -6,7 +6,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
   id: CFMainGauche
   name: main-gauche
-  description: A parrying dagger with a broad guard to protect the hand.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=32
+  description: This parrying dagger features a robust guard to protect the wielder's hand.
   components:
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Melee/finka.rsi

@@ -7,7 +7,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFFlail
   name: flail
-  description: A spiked ball on a chain. It can knock a foe down on a critical hit.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=19
+  description: This weapon consists of a wooden handle attached to a spiked ball or cylinder by a chain, rope, or strap of leather.
   components:
   - type: Sprite
     sprite: _CE/Objects/Tools/Weapons/Melee/Mace/sheriff.rsi
@@ -49,7 +50,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFWarFlail
   name: war flail
-  description: A long-hafted flail swung in both hands.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=46
+  description: This large flail has a long shaft connected to a shorter piece of stout wood or metal that's sometimes inlaid with spikes.
   components:
   - type: Sprite
     sprite: _CE/Objects/Tools/Weapons/Melee/Mace/sheriff.rsi

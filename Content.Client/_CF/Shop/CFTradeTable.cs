@@ -1,6 +1,8 @@
 using System.Numerics;
 using Content.Shared.CF.Shop;
 using Robust.Client.UserInterface;
+using Robust.Shared.IoC;
+using Robust.Shared.Prototypes;
 using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.CF.Shop;
@@ -42,32 +44,19 @@ public static class CFTradeTable
         if (entry.Prototype.Length > 0)
             icon.SetPrototype(entry.Prototype);
 
-        var row = Row();
-        row.AddChild(Fixed(icon, IconWidth));
-        row.AddChild(new Label
+        var name = new Label
         {
             Text = entry.Name,
             MinWidth = 120,
             HorizontalExpand = true,
             ClipText = true,
             FontColorOverride = Color.FromHex("#E6C15A"),
-        });
-        row.AddChild(new Label
-        {
-            Text = entry.Description,
-            HorizontalExpand = true,
-            ClipText = true,
-            SizeFlagsStretchRatio = 2,
-            ToolTip = entry.Description,
-        });
-        foreach (var column in columns)
-        {
-            row.AddChild(column);
-        }
-
-        var panel = new PanelContainer { HorizontalExpand = true, RectClipContent = true };
-        panel.AddChild(row);
-        return panel;
+        };
+        var prototypes = IoCManager.Resolve<IPrototypeManager>();
+        var listing = entry.Prototype.Length > 0 && prototypes.TryIndex<EntityPrototype>(entry.Prototype, out var proto)
+            ? CFShopView.ToListing(proto)
+            : null;
+        return CFShopView.WithDetails(Fixed(icon, IconWidth), name, listing, entry.Description, false, null, 2, columns);
     }
 
     /// <summary>A fixed-width text cell.</summary>

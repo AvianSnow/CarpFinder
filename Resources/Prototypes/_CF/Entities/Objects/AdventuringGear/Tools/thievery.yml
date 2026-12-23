@@ -2,7 +2,8 @@
   parent: BaseItem
   id: CFThievesToolkit
   name: thieves' toolkit
-  description: Picks and tools for opening locks and disabling devices.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Equipment.aspx?ID=58
+  description: You need a thieves' toolkit to Pick Locks or Disable Devices (of some types) using the Thievery skill.
   components:
   - type: Item
     size: Small
@@ -22,7 +23,8 @@
   parent: BaseItem
   id: CFCrowbar
   name: crowbar
-  description: A bar of iron for prying things open. Forcing something open without one is harder.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Equipment.aspx?ID=18
+  description: When Forcing Open an object that doesn't have an easy grip, a crowbar makes it easier to gain the necessary leverage.
   components:
   - type: Item
     size: Normal
@@ -55,7 +57,8 @@
   parent: BaseItem
   id: CFHealersToolkit
   name: healer's toolkit
-  description: Bandages, herbs and tools. Click a creature to Treat Wounds. With Battle Medicine, use it in hand in combat mode.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Equipment.aspx?ID=25
+  description: A kit of bandages, herbs, and suturing tools. Click a creature to Treat Wounds. With Battle Medicine, use it in hand in combat mode.
   components:
   - type: Item
     size: Normal

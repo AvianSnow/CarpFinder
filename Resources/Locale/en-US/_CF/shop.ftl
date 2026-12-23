@@ -59,3 +59,13 @@ cf-shop-bought = Bought {$count}.
 cf-shop-bought-pallet = Bought {$count}. The guild sends it to the pallet.
 cf-shop-short = Not enough coin.
 cf-shop-wallet = {$pp} pp    {$gp} gp    {$sp} sp    {$cp} cp
+
+cf-shop-toggle-details = Show or hide item details
+cf-shop-item-level = Level { $level }  ·  { $rarity }
+cf-shop-bulk = Bulk { $bulk }
+cf-shop-weapon-stats = { $roll } { $type }  ·  Proficiency { $category }  ·  { $group }  ·  Hands { $hands }
+cf-shop-reach = Reach { $feet } ft
+cf-shop-range = Range increment { $feet } ft  ·  Reload { $reload }
+cf-shop-armor-stats = AC +{ $ac }  ·  Proficiency { $category } armor  ·  Dex cap { $cap }  ·  Check { $check }  ·  Speed { $speed } ft  ·  Strength { $strength }
+cf-shop-shield-stats = Raised AC +{ $ac }  ·  Hardness { $hardness }  ·  HP { $hp }  ·  Broken at { $threshold } HP  ·  Speed { $speed } ft
+cf-shop-healing = Restores { $roll } HP

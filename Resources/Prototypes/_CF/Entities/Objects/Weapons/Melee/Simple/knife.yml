@@ -5,7 +5,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
   id: CFDagger
   name: dagger
-  description: A dagger.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=3
+  description: This small, bladed weapon is held in one hand and used to stab a creature in close combat. It can also be thrown.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/Dagger/iron.rsi
@@ -49,7 +50,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
   id: CFSickle
   name: sickle
-  description: A sickle.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=9
+  description: Originally a farming tool used for reaping grain, this one-handed weapon has a short wooden handle ending in a curved blade.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/Dagger/sickle.rsi
@@ -91,7 +93,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
   id: CFClanDagger
   name: clan dagger
-  description: A broad dwarven dagger, weapon, tool and mark of a clan.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=13
+  description: This broad dagger is carried by dwarves as a weapon, tool, and designation of clan.
   components:
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Melee/switchblade.rsi

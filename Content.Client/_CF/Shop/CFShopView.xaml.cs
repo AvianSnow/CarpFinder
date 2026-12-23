@@ -1,4 +1,5 @@
 using Content.Client.CF.Character;
+using Content.Client.CF.Stylesheets;
 using System.Linq;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Alchemy;
@@ -38,6 +39,7 @@ public sealed partial class CFShopView : BoxContainer
 
     public CFShopFamiliarity? PreviewFamiliarity { get; set; }
     private IReadOnlyList<CFShopListing> _listings = new List<CFShopListing>();
+    private readonly HashSet<string> _expanded = new();
     private readonly HashSet<string> _cart = new();
     private readonly Dictionary<string, int> _qty = new();
     private readonly List<string> _traits = new();
@@ -137,6 +139,7 @@ public sealed partial class CFShopView : BoxContainer
     public void SetListings(IReadOnlyList<CFShopListing> listings)
     {
         _listings = listings;
+        _expanded.Clear();
         _cart.Clear();
         Refresh();
     }
@@ -460,26 +463,6 @@ public sealed partial class CFShopView : BoxContainer
             FontColorOverride = Color.FromHex("#E6C15A"),
         };
 
-        var rarity = listing.Rarity switch
-        {
-            CFRarity.Uncommon => Loc.GetString("cf-shop-rarity-uncommon"),
-            CFRarity.Rare => Loc.GetString("cf-shop-rarity-rare"),
-            _ => Loc.GetString("cf-shop-rarity-common"),
-        };
-        if (familiar)
-            rarity = Loc.GetString("cf-shop-familiar-weapon", ("rarity", rarity));
-
-        var description = new Label
-        {
-            Text = listing.Category == CFShopCategory.Weapon || listing.Rarity != CFRarity.Common
-                ? $"{rarity} · {listing.Description}"
-                : listing.Description,
-            ToolTip = $"{rarity} · {listing.Description}",
-            HorizontalExpand = true,
-            ClipText = true,
-            SizeFlagsStretchRatio = 2,
-        };
-
         var cost = new Label
         {
             Text = CFCoins.FormatPrice(listing.CostCopper),
@@ -532,24 +515,132 @@ public sealed partial class CFShopView : BoxContainer
             Refresh();
         };
 
-        var row = new BoxContainer
-        {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            HorizontalExpand = true,
-            RectClipContent = true,
-            Margin = new Thickness(4),
-            SeparationOverride = 8,
-        };
-        row.AddChild(icon);
-        row.AddChild(name);
-        row.AddChild(description);
-        row.AddChild(cost);
-        row.AddChild(qty);
-        row.AddChild(buy);
+        return WithDetails(icon, name, listing, listing.Description, familiar, _expanded, 4, cost, qty, buy);
+    }
 
-        var panel = new PanelContainer { HorizontalExpand = true, RectClipContent = true };
-        panel.AddChild(row);
-        return panel;
+    internal static Control WithDetails(Control icon, Label name, CFShopListing? listing, string text,
+        bool familiar, HashSet<string>? expanded, int descriptionRatio, params Control[] columns)
+    {
+        var rarity = listing?.Rarity switch
+        {
+            CFRarity.Uncommon => Loc.GetString("cf-shop-rarity-uncommon"),
+            CFRarity.Rare => Loc.GetString("cf-shop-rarity-rare"),
+            _ => Loc.GetString("cf-shop-rarity-common"),
+        };
+        if (familiar)
+            rarity = Loc.GetString("cf-shop-familiar-weapon", ("rarity", rarity));
+
+        var preview = text.Split('\n')[0].Trim();
+        if (preview.Length > 56)
+        {
+            var end = preview.LastIndexOf(' ', 55);
+            preview = preview[..(end > 20 ? end : 55)] + "…";
+        }
+
+        if (string.IsNullOrWhiteSpace(preview))
+            preview = name.Text ?? string.Empty;
+        if (familiar || listing != null && listing.Rarity != CFRarity.Common)
+            preview = $"{rarity} · {preview}";
+
+        var description = new Button
+        {
+            ToggleMode = true,
+            Pressed = listing != null && expanded?.Contains(listing.Id) == true,
+            TextAlign = Label.AlignMode.Left,
+            ToolTip = Loc.GetString("cf-shop-toggle-details"),
+            HorizontalExpand = true,
+            ClipText = true,
+        };
+
+        // Keep the text inside its column so it wraps at the button edges on resize.
+        var descriptionColumn = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SizeFlagsStretchRatio = descriptionRatio,
+            SeparationOverride = 0,
+        };
+        descriptionColumn.AddChild(description);
+        PanelContainer? details = null;
+        void ShowDetails(bool open)
+        {
+            description.Text = $"{(open ? "−" : "+")}  {preview}";
+            if (open && details == null)
+            {
+                details = new PanelContainer
+                {
+                    PanelOverride = CFFlatBox.Bordered(Color.FromHex("#211913"), Color.FromHex("#73593F")),
+                    HorizontalExpand = true,
+                    RectClipContent = true,
+                };
+                var body = new RichTextLabel { Margin = new Thickness(12, 8) };
+                body.SetMessage(listing == null ? text : Describe(listing, rarity, text));
+                details.AddChild(body);
+                descriptionColumn.AddChild(details);
+            }
+
+            if (details != null)
+                details.Visible = open;
+        }
+
+        ShowDetails(description.Pressed);
+        description.OnToggled += args =>
+        {
+            if (expanded != null && listing != null)
+            {
+                if (args.Pressed)
+                    expanded.Add(listing.Id);
+                else
+                    expanded.Remove(listing.Id);
+            }
+            ShowDetails(args.Pressed);
+        };
+        return new CFShopRow(icon, name, descriptionColumn, columns);
+    }
+
+    private static string Describe(CFShopListing listing, string rarity, string text)
+    {
+        var prototypes = IoCManager.Resolve<IPrototypeManager>();
+        var factory = IoCManager.Resolve<IComponentFactory>();
+        var lines = new List<string> { text };
+        var summary = Loc.GetString("cf-shop-item-level", ("level", listing.Level), ("rarity", rarity));
+        if (!prototypes.TryIndex<EntityPrototype>(listing.Icon ?? listing.Id, out var proto))
+            return text;
+
+        if (proto.TryComp<CFBulkComponent>(out var bulk, factory))
+            summary += "  ·  " + Loc.GetString("cf-shop-bulk", ("bulk", CFBulk.Format(CFBulk.ToTenths(bulk.Bulk))));
+        lines.Add(summary);
+
+        if (proto.TryComp<CFWeaponComponent>(out var w, factory))
+        {
+            var hands = w.Hands switch { CFWeaponHands.One => "1", CFWeaponHands.OnePlus => "1+", _ => "2" };
+            lines.Add(Loc.GetString("cf-shop-weapon-stats", ("roll", $"{w.DamageDice}d{w.DamageDie}"),
+                ("type", w.DamageType.Id), ("group", w.Group.ToString()), ("hands", hands),
+                ("category", w.Category.ToString())));
+        }
+
+        if (proto.TryComp<CFMeleeWeaponComponent>(out var melee, factory))
+            lines.Add(Loc.GetString("cf-shop-reach", ("feet", melee.ReachFeet)));
+        if (proto.TryComp<CFRangedWeaponComponent>(out var ranged, factory))
+            lines.Add(Loc.GetString("cf-shop-range", ("feet", ranged.RangeIncrementFeet), ("reload", ranged.Reload)));
+        if (proto.TryComp<CFArmorComponent>(out var armor, factory))
+        {
+            lines.Add(Loc.GetString("cf-shop-armor-stats", ("category", armor.Category.ToString()),
+                ("ac", armor.AcBonus), ("cap", armor.DexCap?.ToString("+0;-0;0") ?? "—"),
+                ("check", armor.CheckPenalty), ("speed", armor.SpeedPenalty),
+                ("strength", armor.Strength?.ToString("+0;-0;0") ?? "—")));
+        }
+
+        if (proto.TryComp<CFShieldComponent>(out var shield, factory))
+            lines.Add(Loc.GetString("cf-shop-shield-stats", ("ac", shield.AcBonus), ("hardness", shield.Hardness),
+                ("hp", shield.MaxHp), ("threshold", shield.BrokenThreshold), ("speed", shield.SpeedPenalty)));
+        if (proto.TryComp<CFHealConsumableComponent>(out var heal, factory))
+            lines.Add(Loc.GetString("cf-shop-healing", ("roll", $"{heal.HealDice}d{heal.HealDie}{heal.HealBonus:+0;-0;#}")));
+        if (listing.Traits.Length > 0)
+            lines.Add(string.Join("  ·  ", listing.Traits.Select(id =>
+                prototypes.TryIndex<CFTraitPrototype>(id, out var trait) ? trait.Name : id)));
+
+        return string.Join("\n", lines);
     }
 
     /// <summary>

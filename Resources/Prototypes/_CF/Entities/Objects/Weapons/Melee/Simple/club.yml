@@ -48,7 +48,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFStaff
   name: staff
-  description: A staff.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=12
+  description: This long piece of wood can aid in walking and deliver a mighty blow.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
@@ -92,7 +93,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFClub
   name: club
-  description: A heavy length of wood.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=2
+  description: This is a piece of stout wood shaped or repurposed to bludgeon an enemy.
   components:
   - type: Sprite
     sprite: _CE/Objects/Tools/Weapons/Melee/Club/wooden.rsi

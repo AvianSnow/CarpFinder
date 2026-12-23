@@ -5,7 +5,8 @@
   parent: CFLongbow
   id: CFCrossbow
   name: crossbow
-  description: A crossbow.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=67
+  description: This ranged weapon has a bow-like assembly mounted on a handled frame called a tiller.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Ranged/light_crossbow.rsi
@@ -64,7 +65,8 @@
   parent: CFLongbow
   id: CFHeavyCrossbow
   name: heavy crossbow
-  description: A heavy crossbow.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=70
+  description: This large crossbow is harder to load and more substantial than a regular crossbow, but it packs a greater punch.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Ranged/crossbow.rsi

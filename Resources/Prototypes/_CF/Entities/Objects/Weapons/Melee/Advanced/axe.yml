@@ -6,7 +6,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFDwarvenWarAxe
   name: dwarven war axe
-  description: The dwarves' favoured axe, with a large ornate head on a thick handle, for one hand or two.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=62
+  description: This favored weapon of the dwarves has a large, ornate head mounted on a thick handle.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/WarAxe/iron.rsi

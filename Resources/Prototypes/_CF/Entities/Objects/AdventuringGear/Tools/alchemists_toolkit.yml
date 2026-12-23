@@ -4,7 +4,8 @@
   parent: BaseItem
   id: CFAlchemistsToolkit
   name: alchemist's toolkit
-  description: Testing implements for identifying alchemical items. Wear it on your belt or hold it with your other hand free, then examine the item.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Equipment.aspx?ID=2
+  description: This mobile collection of vials and chemicals can be used for simple alchemical tasks. Wear it on your belt or hold it with your other hand free, then examine the item.
   components:
   - type: Item
     size: Normal

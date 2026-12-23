@@ -6,7 +6,8 @@
   parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
   id: CFPick
   name: pick
-  description: A pick.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=34
+  description: A pick designed solely for combat has a sturdy wooden shaft and a heavy, pointed head to deliver devastating blows.
   components:
   - type: Sprite
     sprite: _CP14/Objects/Weapons/Melee/Pickaxe/iron.rsi

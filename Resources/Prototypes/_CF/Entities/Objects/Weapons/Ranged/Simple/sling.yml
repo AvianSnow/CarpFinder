@@ -5,7 +5,8 @@
   parent: CFLongbow
   id: CFSling
   name: sling
-  description: A sling.
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=72
+  description: Little more than a leather cup attached to a pair of straps, a sling can be used to fling smooth stones or sling bullets.
   components:
   - type: CFWeapon
     damageDie: 6
