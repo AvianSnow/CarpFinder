@@ -36,6 +36,13 @@
                     </BoxContainer>
                 </sheet:CFJournalPanel>
             </BoxContainer>
+            <sheet:CFJournalPanel>
+                <BoxContainer Margin="10 5" SeparationOverride="10">
+                    <Label Text="{Loc 'cf-sheet-xp'}" FontColorOverride="#EDC784"/>
+                    <Label Name="XpLabel"/>
+                    <ProgressBar Name="XpBar" MinValue="0" MaxValue="1000" MinHeight="8" HorizontalExpand="True" VerticalAlignment="Center"/>
+                </BoxContainer>
+            </sheet:CFJournalPanel>
             <BoxContainer SeparationOverride="6">
                 <sheet:CFJournalPanel>
                     <BoxContainer Orientation="Vertical" Margin="8 4">
@@ -158,12 +165,7 @@
                         <Label Name="AilmentsLabel" HorizontalExpand="True" ClipText="True"/>
                     </BoxContainer>
                 </BoxContainer>
-                <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="6">
-                    <BoxContainer Name="TrainingSections" Orientation="Vertical" SeparationOverride="6"/>
-                    <Label Text="{Loc 'cf-sheet-xp'}" FontColorOverride="#EDC784" Margin="6 4 0 0"/>
-                    <Label Name="XpLabel" Margin="6 0"/>
-                    <ProgressBar Name="XpBar" MinValue="0" MaxValue="1000" MinHeight="8" HorizontalExpand="True"/>
-                </BoxContainer>
+                <BoxContainer Name="TrainingSections" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="6"/>
             </BoxContainer>
         </BoxContainer>
     </ScrollContainer>

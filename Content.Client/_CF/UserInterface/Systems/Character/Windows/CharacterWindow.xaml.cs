@@ -15,6 +15,7 @@ public sealed partial class CharacterWindow : DefaultWindow
     public CharacterWindow()
     {
         RobustXamlLoader.Load(this);
+        Tabs.TurnShield = TurnShield;
         Tabs.SetTabTitle(0, Loc.GetString("cf-sheet-tab"));
         Tabs.SetTabTitle(1, Loc.GetString("cf-sheet-spells-tab"));
         Tabs.SetTabTitle(2, Loc.GetString("cf-alchemy-tab"));
