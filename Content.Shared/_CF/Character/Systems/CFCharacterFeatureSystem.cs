@@ -67,7 +67,7 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             // Only replay grants that ReconcileBuild can undo.
             if (returning && grant is not (CFGrantAction or CFGrantChosenAction or CFGrantLight or CFGrantSeek or CFGrantSpriteDream
                 or CFGrantKitsune or CFGrantStarOrb or CFGrantUnarmedAttack or CFGrantImprovisation
-                or CFGrantBalance { Cause: null } or CFGrantLore
+                or CFGrantBalance { Cause: null } or CFGrantLore or CFGrantProficiency
                 or CFGrantFeat { Feat.Id: "CFUntrainedImprovisation" or "CFQuickDisguise" } or CFGrantSpellcasting { Entry: "innate:Kitsune" }
                 or CFGrantSense { Sense: CFSense.Darkvision or CFSense.LowLightVision })
                 && !(grant is CFGrantOption { Option: { } option, PointMark: null } && SimpleOptions.ContainsKey(option)))
@@ -151,7 +151,10 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             if (feature.Level > level)
                 continue;
 
-            Apply(mob, feature.Grants, $"class:{cls.ID}:{feature.Level}:{feature.Name}");
+            var source = $"class:{cls.ID}:{feature.Level}:{feature.Name}";
+            if (ReversibleFeature(feature))
+                EnsureComp<CFCharacterFeaturesComponent>(mob).ClassSources[source] = (cls, feature);
+            Apply(mob, feature.Grants, source);
             if (feature.Choices.Count > 0)
                 ApplyOptionPicks(mob, CFOptionChoices.FeatureSource(cls, feature));
         }
@@ -168,9 +171,19 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         }
     }
 
-    public void RaiseProficiency(EntityUid mob, string proficiency, CFProficiencyRank rank)
+    public void RaiseProficiency(EntityUid mob, string proficiency, CFProficiencyRank rank, string source = "")
     {
         var combat = EnsureComp<CFCombatantComponent>(mob);
+        // Keep weaker contributions too. They become visible again when mastery is removed.
+        var ranks = EnsureComp<CFCharacterFeaturesComponent>(mob).ProficiencySources;
+        if (!ranks.TryGetValue(proficiency, out var grants))
+        {
+            ranks[proficiency] = grants = new();
+            if (combat.ProficiencyRanks.TryGetValue(proficiency, out var original))
+                grants[""] = original;
+        }
+        if (rank > grants.GetValueOrDefault(source))
+            grants[source] = rank;
         if (combat.ProficiencyRanks.GetValueOrDefault(proficiency) >= rank)
             return;
 
@@ -468,7 +481,7 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
 
             if (pick.Value is "Fortitude" or "Reflex" or "Will" or "Perception")
             {
-                RaiseProficiency(mob, pick.Value, CFProficiencyRank.Expert);
+                RaiseProficiency(mob, pick.Value, CFProficiencyRank.Expert, source);
                 continue;
             }
 
@@ -486,7 +499,7 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
 
             if (Enum.IsDefined(typeof(CFWeaponGroup), pick.Value))
             {
-                RaiseProficiency(mob, pick.Value, CFProficiencyRank.Master);
+                RaiseProficiency(mob, pick.Value, CFProficiencyRank.Master, source);
                 continue;
             }
 
@@ -619,12 +632,6 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
                 break;
             case CFCombatOption.CanRage:
                 options.CanRage = true;
-                break;
-            case CFCombatOption.ReactiveStrike:
-                options.ReactiveStrike = true;
-                break;
-            case CFCombatOption.ShieldBlock:
-                options.ShieldBlock = true;
                 break;
             case CFCombatOption.Flurry:
                 options.Flurry = true;
@@ -854,9 +861,6 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.PreyOutwit:
                 options.PreyOutwit = true;
                 break;
-            case CFCombatOption.Bravery:
-                options.Bravery = true;
-                break;
             case CFCombatOption.DenyAdvantage:
                 options.DenyAdvantage = true;
                 break;
@@ -985,9 +989,6 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
                 break;
             case CFCombatOption.WeaponImplement:
                 options.WeaponImplement = true;
-                break;
-            case CFCombatOption.WeaponSpecialization:
-                options.WeaponSpecialization = true;
                 break;
             case CFCombatOption.SpiritStriking:
                 options.SpiritStriking = true;

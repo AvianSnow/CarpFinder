@@ -300,7 +300,10 @@ The Tools build and 658 tests passed. A rapier, greatsword and goblin fireteam s
 
 ### Stage 5E. Fighter level reset
 
-- [ ] Remove earned skill increases, weapon mastery, high-level saves and other Fighter feature benefits when a level 10 Fighter starts over. Preserve independent sources and allow earning the benefits again.
+- [x] Remove earned skill increases, weapon mastery, high-level saves and other Fighter feature benefits when a level 10 Fighter starts over. Preserve independent sources and allow earning the benefits again.
+- [x] Keep separately granted proficiency ranks when changing class or heritage. Verify Warrior Android can regain its martial training.
+
+The Tools build and 739 tests passed. An Android and Sprite spawned during a 3m06s headless round. The client returned to the menu cleanly. The linter reported the same 262 unrelated errors.
 
 ### Class milestones
 

@@ -11,6 +11,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Terrain;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Preferences;
@@ -85,25 +86,12 @@ public sealed class CFFighterJourneyTest : GameTest
         });
         await CheckJournal(hero, 1);
 
+        EntityUid sword = default;
         await Server.WaitAssertion(() =>
         {
-            // Count the Fighter's paid slots separately from the optional Free Archetype variant.
-            var free = Server.CfgMan.GetCVar(CFCVars.FreeArchetype);
-            Server.CfgMan.SetCVar(CFCVars.FreeArchetype, false);
-            try
-            {
-                var sword = SEntMan.SpawnAttachedTo("CFLongsword", map.Local(3, 0));
-                Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, sword, animate: false));
-                var xp = SEntMan.System<CFExperienceSystem>();
-                xp.AddXp(hero, 9 * CFExperienceComponent.XpPerLevel);
-                for (var level = 2; level <= 10; level++)
-                    TakeLevel(hero, sword, level);
-                Assert.That(xp.TryLevelUp(hero), Is.False);
-            }
-            finally
-            {
-                Server.CfgMan.SetCVar(CFCVars.FreeArchetype, free);
-            }
+            sword = SEntMan.SpawnAttachedTo("CFLongsword", map.Local(3, 0));
+            Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, sword, animate: false));
+            LevelToTen(hero, sword);
         });
         await CheckJournal(hero, 10);
         await Server.WaitAssertion(() => SlamDown(hero, map));
@@ -117,13 +105,38 @@ public sealed class CFFighterJourneyTest : GameTest
             var spawn = SEntMan.System<CFCharacterSpawnSystem>();
             var sprite = HumanoidCharacterProfile.DefaultWithSpecies("CF-Sprite");
             spawn.ApplyBuild(hero, sprite.WithCFBuild(fighter));
+            CheckProgress(hero, sword, 1);
             Assert.That(options.QuickShieldBlock || options.CrashingSlam || options.ViciousSwing, Is.False);
             Assert.That(CountAction(hero, "CFActDisarmingStance"), Is.Zero);
             Assert.That(CountAction(hero, "CFActSlamDown"), Is.Zero);
             Assert.That(SEntMan.System<CFCharacterFeatureSystem>().HasFeat(hero, "CFCrashingSlam"), Is.False);
             spawn.ApplyBuild(hero, sprite.WithCFBuild(NewFighter()));
             Assert.That(options.ViciousSwing);
+            CheckProgress(hero, sword, 1);
+            LevelToTen(hero, sword);
+            var restored = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            Assert.That(restored.QuickShieldBlock && restored.CrashingSlam && restored.ViciousSwing);
+            Assert.That(CountAction(hero, "CFActDisarmingStance"), Is.EqualTo(1));
         });
+    }
+
+    private void LevelToTen(EntityUid hero, EntityUid sword)
+    {
+        // Count only paid Fighter slots. Restore the optional variant even if a replay assertion fails.
+        var free = Server.CfgMan.GetCVar(CFCVars.FreeArchetype);
+        Server.CfgMan.SetCVar(CFCVars.FreeArchetype, false);
+        try
+        {
+            var xp = SEntMan.System<CFExperienceSystem>();
+            xp.AddXp(hero, 9 * CFExperienceComponent.XpPerLevel);
+            for (var level = 2; level <= 10; level++)
+                TakeLevel(hero, sword, level);
+            Assert.That(xp.TryLevelUp(hero), Is.False);
+        }
+        finally
+        {
+            Server.CfgMan.SetCVar(CFCVars.FreeArchetype, free);
+        }
     }
 
     private static string Pick(CFLevelSlot slot, int level) => (slot, level) switch
@@ -179,8 +192,6 @@ public sealed class CFFighterJourneyTest : GameTest
         var scores = SEntMan.GetComponent<CFAbilityScoreComponent>(hero);
         Assert.That(CFLevelUp.UnfilledSlots(prototypes, sent, "Sprite", level, scores.AbilityModifiers), Is.Empty);
         Assert.That(SEntMan.System<CFExperienceSystem>().TryLevelUp(hero, sent));
-        var combat = Stats(hero);
-        Assert.That(combat.Level, Is.EqualTo(level));
         var features = SEntMan.System<CFCharacterFeatureSystem>();
         foreach (var slot in slots)
         {
@@ -195,6 +206,17 @@ public sealed class CFFighterJourneyTest : GameTest
                 Assert.That(features.HasFeat(hero, id), id);
         }
 
+        CheckProgress(hero, sword, level);
+    }
+
+    private void CheckProgress(EntityUid hero, EntityUid sword, int level)
+    {
+        var prototypes = Server.ProtoMan;
+        var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
+        var combat = Stats(hero);
+        Assert.That(combat.Level, Is.EqualTo(level));
+        var increases = new[] { 3, 5, 7, 9 }.Where(l => l <= level).Select(l => Pick(CFLevelSlot.SkillIncrease, l));
+        Assert.That(combat.SkillIncreases, Is.EquivalentTo(increases));
         foreach (var skill in new[] { "Athletics", "Acrobatics" })
             Assert.That(CFDefense.SkillRank(prototypes, combat, skill),
                 Is.EqualTo(CFSkills.BuildRank(prototypes, xp.Build!, "Sprite", skill, level)), skill);
@@ -203,6 +225,22 @@ public sealed class CFFighterJourneyTest : GameTest
         var weapons = SEntMan.System<CFWeaponSystem>();
         Assert.That(weapons.TryStats(sword, out var weapon));
         Assert.That(options.Bravery, Is.EqualTo(level >= 3));
+        Assert.That(options.WeaponSpecialization, Is.EqualTo(level >= 7));
+        var bonuses = SEntMan.System<CFBonusSystem>();
+        Assert.That(bonuses.UpgradeSave(hero, CFDefenseType.Will, CFDegree.Success, new() { "Fear" }),
+            Is.EqualTo(level >= 3 ? CFDegree.CriticalSuccess : CFDegree.Success));
+        Assert.That(bonuses.UpgradeSave(hero, CFDefenseType.Fortitude, CFDegree.Success, null),
+            Is.EqualTo(level >= 9 ? CFDegree.CriticalSuccess : CFDegree.Success));
+        var upgrades = SEntMan.TryGetComponent<CFBonusesComponent>(hero, out var saved) ? saved.SaveUpgrades.Count : 0;
+        Assert.That(upgrades, Is.EqualTo(level >= 9 ? 2 : level >= 3 ? 1 : 0));
+
+        Assert.That(xp.Build!.OptionPicks.Count(pick => pick.Value == "Sword"), Is.EqualTo(level >= 5 ? 1 : 0));
+        Assert.That(combat.ProficiencyRanks.ContainsKey("Sword"), Is.EqualTo(level >= 5));
+        var specialization = SEntMan.System<CFCriticalSpecializationSystem>().Applies(hero, hero, weapon, melee: true);
+        Assert.That(specialization, Is.EqualTo(level >= 5 ? CFWeaponGroup.Sword : (CFWeaponGroup?) null));
+        var rules = SEntMan.TryGetComponent<CFCriticalSpecializationsComponent>(hero, out var critical)
+            ? critical.Rules.Count(rule => rule.MinRank == CFProficiencyRank.Master) : 0;
+        Assert.That(rules, Is.EqualTo(level >= 5 ? 1 : 0));
         Assert.That(CFDefense.SaveRank(prototypes, combat, "Will"), Is.EqualTo(level >= 3 ? CFProficiencyRank.Expert : CFProficiencyRank.Trained));
         Assert.That(CountAction(hero, "CFActSlamDown"), Is.EqualTo(level >= 4 ? 1 : 0));
         Assert.That(CountAction(hero, "CFActElementalSparkWater"), Is.EqualTo(level >= 5 ? 1 : 0));

@@ -118,7 +118,7 @@ public sealed partial class CFGrantProficiency : CFGrant
         var features = entities.System<CFCharacterFeatureSystem>();
         foreach (var proficiency in Proficiencies)
         {
-            features.RaiseProficiency(args.Mob, proficiency, Rank);
+            features.RaiseProficiency(args.Mob, proficiency, Rank, args.Source);
         }
     }
 }
@@ -370,7 +370,7 @@ public sealed partial class CFGrantSaveUpgrade : CFGrant
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        entities.System<CFBonusSystem>().AddSaveUpgrade(args.Mob, Save, Trait, From, WhileShieldRaised);
+        entities.System<CFBonusSystem>().AddSaveUpgrade(args.Mob, Save, Trait, From, WhileShieldRaised, args.Source);
     }
 }
 

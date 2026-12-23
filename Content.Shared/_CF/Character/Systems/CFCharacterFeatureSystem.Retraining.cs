@@ -25,6 +25,10 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.SenseAllies] = (c, value) => c.SenseAllies = value,
         [CFCombatOption.VulpineScamper] = (c, value) => c.VulpineScamper = value,
         [CFCombatOption.ViciousSwing] = (c, value) => c.ViciousSwing = value,
+        [CFCombatOption.Bravery] = (c, value) => c.Bravery = value,
+        [CFCombatOption.ReactiveStrike] = (c, value) => c.ReactiveStrike = value,
+        [CFCombatOption.ShieldBlock] = (c, value) => c.ShieldBlock = value,
+        [CFCombatOption.WeaponSpecialization] = (c, value) => c.WeaponSpecialization = value,
         [CFCombatOption.LastingCoercion] = (c, value) => c.LastingCoercion = value,
         [CFCombatOption.CharmingLiar] = (c, value) => c.CharmingLiar = value,
         [CFCombatOption.Hobnobber] = (c, value) => c.Hobnobber = value,
@@ -70,7 +74,8 @@ public sealed partial class CFCharacterFeatureSystem
         return feat.Category is CFFeatCategory.Skill or CFFeatCategory.General
             && !feat.PendingAction && feat.TrainedSkills.Count == 0 && feat.Lores.Count == 0
             && feat.Choices.Count == 0 && feat.NaturalDie == 0 && feat.SpeedBonus == 0
-            && (feat.Grants is [CFGrantOption { Option: { } option, PointMark: null }] && SimpleOptions.ContainsKey(option)
+            && (feat.Grants is [CFGrantOption { Option: { } option, PointMark: null }]
+                && CFReactionSystem.BuiltIn(option) == null && SimpleOptions.ContainsKey(option)
                 || feat.Grants is [CFGrantAction action] && RetrainableAction(action.Action.Id));
     }
 
@@ -99,8 +104,7 @@ public sealed partial class CFCharacterFeatureSystem
             if (sources.Count == 0)
             {
                 features.OptionSources.Remove(option);
-                SimpleOptions[option](options, false);
-                Dirty(mob, options);
+                RemoveOption(mob, options, option);
             }
         }
 

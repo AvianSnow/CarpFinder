@@ -1,5 +1,11 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5E, 23 December 2026
+
+Level resets clear earned skill increases and remove reversible class features by source. Weapon group picks have different IDs from feature grants, so both are removed together. A weaker proficiency remains when a higher grant goes away. Removing the last grant of a built-in reaction clears its order entry. Save upgrades and critical specialization rules are withdrawn independently.
+
+The Fighter journey now runs through level 10 twice, checking every level, with two level 1 rebuilds between runs. Class switching tests cover Fighter to Wizard and back, with separate sources of Shield Block and Fortitude training granted before and after the Fighter benefits. Warrior Android training returns on re-selection. One-time grants such as equipment remain outside the reset logic.
+
 ## Stages 5C and 5D, 23 December 2026
 
 The Sprite Acrobat Fighter now takes Disarming Stance, Quick Shield Block and Crashing Slam at levels 6, 8 and 10. Disarming Twist and Tactical Reflexes offer two more level 10 choices. Shield Block from the class counts toward Quick Shield Block. Restricted reactions are spent before the general reaction. Crashing Slam upgrades the Trip automatically on a hit, even when resistance absorbs the Strike. The two attacks still count toward the attack penalty.

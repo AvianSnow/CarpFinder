@@ -106,7 +106,7 @@ public sealed partial class CFCharacterFeatureSystem
                 || grant is CFGrantOption { Option: { } option, PointMark: null } && SimpleOptions.ContainsKey(option));
 
     /// <summary>Remove obsolete grants before a level-one build is applied to an existing body.</summary>
-    public void ReconcileBuild(EntityUid mob, string? ancestry, string? heritage,
+    public void ReconcileBuild(EntityUid mob, string? ancestry, string? heritage, string? classId,
         IReadOnlyList<CFFeatPrototype> feats, bool darkvision)
     {
         const string vision = "body:darkvision";
@@ -136,6 +136,7 @@ public sealed partial class CFCharacterFeatureSystem
             }
         }
 
+        ReconcileClass(mob, features, classId, removed);
         if (removed.Count > 0)
         {
             // SelectedFeats includes grants from another feat, e.g. Uncanny Agility.
@@ -158,7 +159,9 @@ public sealed partial class CFCharacterFeatureSystem
                 }
                 Dirty(mob, combat);
             }
-            features.RetiredSources.UnionWith(removed.Where(source => !source.StartsWith("featTaken:", StringComparison.Ordinal)));
+            // ReconcileClass only retires fully reversible features, so they can be replayed in full.
+            features.RetiredSources.UnionWith(removed.Where(source =>
+                !source.StartsWith("featTaken:", StringComparison.Ordinal) && !source.StartsWith("class:", StringComparison.Ordinal)));
             features.Applied.ExceptWith(removed);
             features.Dreams.RemoveWhere(grant => removed.Contains(grant.Source));
             if (TryComp(mob, out CFCombatOptionsComponent? options))
@@ -166,15 +169,14 @@ public sealed partial class CFCharacterFeatureSystem
                 RestoreAttacks(mob, features, options, removed);
                 foreach (var (option, sources) in features.OptionSources.ToArray())
                 {
-                    if (!SimpleOptions.TryGetValue(option, out var set))
+                    if (!SimpleOptions.ContainsKey(option))
                         continue;
                     sources.ExceptWith(removed);
                     if (sources.Count != 0)
                         continue;
 
                     features.OptionSources.Remove(option);
-                    set(options, false);
-                    Dirty(mob, options);
+                    RemoveOption(mob, options, option);
                 }
             }
             foreach (var (uid, sources) in features.ActionSources.ToArray())

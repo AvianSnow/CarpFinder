@@ -84,6 +84,10 @@ public sealed partial class CFActiveBonus
 [DataDefinition]
 public sealed partial class CFSaveUpgrade
 {
+    /// <summary>Grant that owns this upgrade. Innate upgrades have no source.</summary>
+    [DataField]
+    public string? Source;
+
     /// <summary>Null means every save.</summary>
     [DataField]
     public CFDefenseType? Save;

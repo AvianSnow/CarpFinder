@@ -317,9 +317,19 @@ public sealed partial class CFBonusSystem : EntitySystem
     }
 
     /// <summary>From now on this result of a matching save is a degree better.</summary>
-    public void AddSaveUpgrade(EntityUid uid, CFDefenseType? save, ProtoId<CFTraitPrototype>? trait, CFDegree from, bool whileShieldRaised = false)
+    public void AddSaveUpgrade(EntityUid uid, CFDefenseType? save, ProtoId<CFTraitPrototype>? trait, CFDegree from,
+        bool whileShieldRaised = false, string? source = null)
     {
-        EnsureComp<CFBonusesComponent>(uid).SaveUpgrades.Add(new CFSaveUpgrade { Save = save, Trait = trait, From = from, WhileShieldRaised = whileShieldRaised });
+        EnsureComp<CFBonusesComponent>(uid).SaveUpgrades.Add(new CFSaveUpgrade
+        {
+            Save = save, Trait = trait, From = from, WhileShieldRaised = whileShieldRaised, Source = source,
+        });
+    }
+
+    public void RemoveSaveUpgrades(EntityUid uid, string source)
+    {
+        if (TryComp(uid, out CFBonusesComponent? bonuses))
+            bonuses.SaveUpgrades.RemoveAll(upgrade => upgrade.Source == source);
     }
 
     /// <summary>The save's degree after any upgrade. However many match, a result only improves once.</summary>

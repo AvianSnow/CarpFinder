@@ -13,6 +13,8 @@ public sealed partial class CFCharacterFeaturesComponent : Component
     // A class and a feat can both give the same option, for example Battle Medicine.
     public readonly Dictionary<CFCombatOption, HashSet<string>> OptionSources = new();
     public readonly Dictionary<EntityUid, HashSet<string>> ActionSources = new();
+    public readonly Dictionary<string, (CFClassPrototype Class, CFClassFeature Feature)> ClassSources = new();
+    public readonly Dictionary<string, Dictionary<string, CFProficiencyRank>> ProficiencySources = new();
 
     // Keep only reversible sensory contributions. Replaying all grants would also give out gear again.
     public readonly List<(string Source, CFGrant Grant)> SensoryGrants = new();
