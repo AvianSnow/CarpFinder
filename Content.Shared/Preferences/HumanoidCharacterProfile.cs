@@ -823,7 +823,11 @@ namespace Content.Shared.Preferences
 
             // CarpFinder: drop invalid PF2e background/class prototype ids
             if (CFBuild.Background is { } backgroundId
-                && !prototypeManager.HasIndex(backgroundId))
+                && prototypeManager.TryIndex(backgroundId, out CFBackgroundPrototype? cfBackground))
+            {
+                (CFBuild.BackgroundBoost, CFBuild.BackgroundFreeBoost) = CFAttributeMath.ValidBackgroundBoosts(cfBackground, CFBuild);
+            }
+            else
             {
                 CFBuild.Background = null;
                 CFBuild.BackgroundBoost = null;

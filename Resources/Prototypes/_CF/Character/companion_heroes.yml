@@ -29,8 +29,8 @@
     backgroundBoost: Wisdom
     backgroundFreeBoost: Charisma
     freeBoosts: [ Wisdom, Strength, Dexterity, Intelligence ]
-    backgroundTrainedSkills: [ Religion, Diplomacy ]
-    classTrainedSkills: [ Medicine, Athletics ]
+    backgroundTrainedSkills: [ Religion, Lore ]
+    classTrainedSkills: [ Athletics, Diplomacy, Society ]
     ancestryFeat: CFHaughtyObstinacy
     classFeat: CFHealingHands
     classFeatLevel2: CFCommunalHealing

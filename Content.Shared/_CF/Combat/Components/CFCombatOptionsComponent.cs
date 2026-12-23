@@ -123,6 +123,10 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool MagicalShorthand;
 
+    /// <summary>Improved Religion checks for sacred writings and tenets of faith.</summary>
+    [DataField]
+    public bool StudentOfTheCanon;
+
     [DataField, AutoNetworkedField]
     public bool QuickIdentification;
 
@@ -1172,6 +1176,7 @@ public enum CFCombatOption : byte
     HaughtyObstinacy,
     SenseAllies,
     VulpineScamper,
+    StudentOfTheCanon,
 }
 
 public enum CFPointMark : byte

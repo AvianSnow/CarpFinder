@@ -1,10 +1,16 @@
+# Player Core p. 84. https://2e.aonprd.com/Backgrounds.aspx?ID=406
 - type: cfBackground
   id: cf-background-acolyte
   name: cf-background-acolyte
   description: cf-background-description-acolyte
   trainedSkills:
     - Religion
-    - Diplomacy
+    - Lore
+  grants:
+    - !type:CFGrantLore
+      lore: Scribing
+  skillFeats:
+    - CFStudentOfTheCanon
   abilityBoosts:
+    - Intelligence
     - Wisdom
-    - Charisma

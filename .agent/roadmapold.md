@@ -1,5 +1,13 @@
 # CarpFinder roadmap: what is done
 
+## Stage 4 starter backgrounds and 4A fixes, 23 December 2026
+
+Acrobat grants Acrobatics, Circus Lore and Steady Balance. Acolyte grants Religion, Scribing Lore and Student of the Canon. The journal and builder share the rules text. Characters can recall Solhara’s teachings from a prayer page. The feat improves only the appropriate Religion checks. A class-selected deity determines whether the extra own-faith benefit applies.
+
+The server enforces the background's fixed training. A duplicate with class, subclass or deity training opens a class skill slot. Fourteen premade heroes needed updated choices. A rebuild restores named Lore and drops obsolete feat effects. Uncanny Agility keeps Steady Balance when Acrobat is removed. All 398 tests passed after resolving Tengu’s species from its ancestry in the regression test.
+
+The feature scan groups missing effects by the number of backgrounds using them. Streetwise affects nine, while Dubious Knowledge, Experienced Professional and Recognize Spell each affect seven.
+
 ## Stages 3B and 3C, 23 December 2026
 
 Alternate ancestry boosts replace printed boosts and flaws. Skilled Human grants expert training at level 5. Adapted Cantrip now replaces a normal cantrip, so the Imperial Sorcerer keeps Forbidding Ward in place of Light. Sense Allies uses party membership for willingness. Adaptive Adept permits an alternate tradition shared with the chosen cantrip. Seven weapons are currently supported for Unconventional Weaponry.

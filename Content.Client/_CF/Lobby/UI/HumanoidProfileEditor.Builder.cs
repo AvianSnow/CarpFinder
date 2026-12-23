@@ -209,6 +209,13 @@ public sealed partial class HumanoidProfileEditor
         if (Profile == null)
             return;
 
+        // Background and class changes can add or withdraw a replacement training.
+        if (build.Class is { } classId && _prototypeManager.TryIndex(classId, out var cls))
+        {
+            var ancestry = CFAttributeMath.FindAncestry(_prototypeManager, Profile.Species)?.ID;
+            build.ClassTrainedSkills = CFSkills.ClassTraining(_prototypeManager, build, ancestry, cls).Picks;
+        }
+
         // Any change here can cost a later feat its skill rank.
         CFSkills.DropUnqualifiedFeats(_prototypeManager, build, CFAttributeMath.FindAncestry(_prototypeManager, Profile.Species)?.ID);
         Profile = Profile.WithCFBuild(build);
@@ -660,9 +667,9 @@ public sealed partial class HumanoidProfileEditor
                 Id = background.ID,
                 Name = Loc.GetString(background.Name),
                 Rarity = background.Rarity,
-                Traits = Loc.GetString("cf-character-builder-skills", ("skills", FormatSkills(background.SkillBoosts, background.TrainedSkills))),
+                Traits = CFBackgroundText.Training(_prototypeManager, background),
                 Description = Loc.GetString(background.Description),
-                Boosts = Stat("cf-character-builder-stat-boosts", FormatBoosts(background.AbilityBoosts)),
+                Rules = CFBackgroundText.Boosts(background) + "\n" + CFBackgroundText.Feats(_prototypeManager, background),
             });
         }
 
@@ -1425,17 +1432,6 @@ public sealed partial class HumanoidProfileEditor
             build.FreeBoosts.Add(ability.Value);
         }
 
-        // Int can change free class-skill slot count — trim excess picks.
-        if (build.Class != null
-            && _prototypeManager.TryIndex(build.Class.Value, out CFClassPrototype? cls))
-        {
-            var preview = Profile.WithCFBuild(build);
-            var mods = CFAttributeMath.Snapshot(_prototypeManager, preview).Modifiers;
-            var need = CFSkills.ClassSkillSlotCount(cls, mods);
-            if (build.ClassTrainedSkills.Count > need)
-                build.ClassTrainedSkills = build.ClassTrainedSkills.Take(need).ToList();
-        }
-
         ClosePicker();
         SetBuild(build);
     }
@@ -1467,23 +1463,17 @@ public sealed partial class HumanoidProfileEditor
         }
 
         var labels = SkillLabelMap();
-        var allowed = labels.Keys.OrderBy(id => labels[id], StringComparer.CurrentCultureIgnoreCase).ToList();
         var slots = new List<SkillSlotDefinition>();
         for (var i = 0; i < defaults.Count; i++)
         {
-            string? selected = null;
-            if (i < build.BackgroundTrainedSkills.Count)
-                selected = build.BackgroundTrainedSkills[i].Id;
-            else
-                selected = defaults[i].Id;
-
+            var id = defaults[i].Id;
             slots.Add(new SkillSlotDefinition
             {
                 Id = $"bg-skill-{i}",
                 Label = Loc.GetString("cf-character-builder-skill-slot", ("index", i + 1)),
-                Allowed = allowed,
+                Allowed = new List<string> { id },
                 Labels = labels,
-                Selected = selected,
+                Selected = id,
             });
         }
 
@@ -1608,59 +1598,26 @@ public sealed partial class HumanoidProfileEditor
             return;
         }
 
-        var sheet = CFAttributeMath.Snapshot(_prototypeManager, Profile);
-        var slotCount = CFSkills.ClassSkillSlotCount(cls, sheet.Modifiers);
-        if (slotCount == 0)
-        {
-            SkillView.Show(
-                Loc.GetString("cf-character-builder-class-skill"),
-                Loc.GetString("cf-character-builder-class-skill-need-class"),
-                Array.Empty<SkillSlotDefinition>());
-            OpenSkillView();
-            return;
-        }
-
-        var blocked = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var skill in cls.Proficiencies.Skills.Trained)
-            blocked.Add(skill);
-
-        foreach (var skill in CFClassChoices.TrainedSkills(_prototypeManager, build))
-            blocked.Add(skill);
-
-        foreach (var skill in CFSkills.HeritageSkills(_prototypeManager, build, CFAttributeMath.FindAncestry(_prototypeManager, Profile.Species)?.ID))
-            blocked.Add(skill);
-
-        if (build.BackgroundTrainedSkills.Count > 0)
-        {
-            foreach (var skill in build.BackgroundTrainedSkills)
-                blocked.Add(skill.Id);
-        }
-        else if (build.Background != null
-                 && _prototypeManager.TryIndex(build.Background.Value, out CFBackgroundPrototype? background))
-        {
-            foreach (var skill in CFSkills.BackgroundSkillSlots(background))
-                blocked.Add(skill.Id);
-        }
-
+        var ancestry = CFAttributeMath.FindAncestry(_prototypeManager, Profile.Species)?.ID;
+        var training = CFSkills.ClassTraining(_prototypeManager, build, ancestry, cls);
+        var slotCount = training.Slots;
         var labels = SkillLabelMap();
         var allowed = labels.Keys
-            .Where(id => !blocked.Contains(id))
+            .Where(id => !training.Fixed.Contains(id))
             .OrderBy(id => labels[id], StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
         var slots = new List<SkillSlotDefinition>();
         for (var i = 0; i < slotCount; i++)
         {
-            string? selected = i < build.ClassTrainedSkills.Count
-                ? build.ClassTrainedSkills[i].Id
-                : null;
-            if (selected != null && !allowed.Contains(selected))
-                selected = null;
-
+            var selected = i < training.Picks.Count ? training.Picks[i].Id : null;
+            var replacement = i >= slotCount - training.Replacements;
             slots.Add(new SkillSlotDefinition
             {
                 Id = $"class-skill-{i}",
-                Label = Loc.GetString("cf-character-builder-class-skill-slot", ("index", i + 1)),
+                Label = replacement
+                    ? Loc.GetString("cf-character-builder-replacement-skill-slot")
+                    : Loc.GetString("cf-character-builder-class-skill-slot", ("index", i + 1)),
                 Allowed = allowed,
                 Labels = labels,
                 Selected = selected,
@@ -1730,17 +1687,7 @@ public sealed partial class HumanoidProfileEditor
                 return;
             }
 
-            var need = CFSkills.BackgroundSkillSlots(background).Count;
-            build.BackgroundTrainedSkills.Clear();
-            var picked = new HashSet<string>(StringComparer.Ordinal);
-            for (var i = 0; i < need; i++)
-            {
-                if (!selections.TryGetValue($"bg-skill-{i}", out var skillId) || skillId == null)
-                    continue;
-                if (!picked.Add(skillId))
-                    continue;
-                build.BackgroundTrainedSkills.Add(skillId);
-            }
+            build.BackgroundTrainedSkills = CFSkills.BackgroundSkillSlots(background);
         }
         else
         {
@@ -1751,8 +1698,8 @@ public sealed partial class HumanoidProfileEditor
                 return;
             }
 
-            var sheet = CFAttributeMath.Snapshot(_prototypeManager, Profile);
-            var need = CFSkills.ClassSkillSlotCount(cls, sheet.Modifiers);
+            var ancestry = CFAttributeMath.FindAncestry(_prototypeManager, Profile.Species)?.ID;
+            var need = CFSkills.ClassTraining(_prototypeManager, build, ancestry, cls).Slots;
             build.ClassTrainedSkills.Clear();
             var picked = new HashSet<string>(StringComparer.Ordinal);
             for (var i = 0; i < need; i++)
@@ -1888,8 +1835,7 @@ public sealed partial class HumanoidProfileEditor
             || !_prototypeManager.TryIndex(build.Background.Value, out CFBackgroundPrototype? background))
             return false;
 
-        var need = CFSkills.BackgroundSkillSlots(background).Count;
-        return need > 0 && build.BackgroundTrainedSkills.Count >= need;
+        return CFSkills.BackgroundSkillSlots(background).Count > 0;
     }
 
     private bool IsClassSkillComplete(CFCharacterBuildData build)
@@ -1899,9 +1845,9 @@ public sealed partial class HumanoidProfileEditor
             || !_prototypeManager.TryIndex(build.Class.Value, out CFClassPrototype? cls))
             return false;
 
-        var sheet = CFAttributeMath.Snapshot(_prototypeManager, Profile);
-        var need = CFSkills.ClassSkillSlotCount(cls, sheet.Modifiers);
-        return need > 0 && build.ClassTrainedSkills.Count >= need;
+        var ancestry = CFAttributeMath.FindAncestry(_prototypeManager, Profile.Species)?.ID;
+        var training = CFSkills.ClassTraining(_prototypeManager, build, ancestry, cls);
+        return training.Picks.Count == training.Slots;
     }
 
     private bool IsBoostAssignmentComplete(CFCharacterBuildData build)
@@ -2031,8 +1977,4 @@ public sealed partial class HumanoidProfileEditor
         return CFOptionText.JoinLanguages(_prototypeManager, ids);
     }
 
-    private string FormatSkills(IEnumerable<ProtoId<CFAbilitySkillPrototype>> boosts, IEnumerable<ProtoId<CFAbilitySkillPrototype>> trained)
-    {
-        return CFOptionText.FormatSkills(_prototypeManager, boosts, trained);
-    }
 }

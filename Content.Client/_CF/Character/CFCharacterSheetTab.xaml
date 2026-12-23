@@ -11,6 +11,7 @@
                 <Label Name="BackgroundLabel"/>
                 <Label Name="ClassLabel"/>
             </BoxContainer>
+            <Label Name="BackgroundBenefits" Visible="False" HorizontalExpand="True" ClipText="True" FontColorOverride="#A4D5C1"/>
             <BoxContainer SeparationOverride="8">
                 <sheet:CFJournalPanel>
                     <BoxContainer Orientation="Vertical" Margin="10 5">

@@ -105,7 +105,9 @@ public sealed class CFPremadeHeroTest : GameTest
                 $"subclass slots {string.Join(", ", classSlots)} for picks {string.Join(", ", build.ClassChoices)}");
 
             var cls = prototypes.Index(build.Class.Value);
-            var classSkills = CFSkills.ClassSkillSlotCount(cls, mods);
+            var training = CFSkills.ClassTraining(prototypes, build, ancestry?.ID, cls);
+            var classSkills = training.Slots;
+            Check(training.Picks.SequenceEqual(build.ClassTrainedSkills), "class skill picks overlap fixed training or exceed the available slots");
             Check(build.ClassTrainedSkills.Count == classSkills, $"{build.ClassTrainedSkills.Count} class skills for {classSkills} slots");
             Check(build.ClassTrainedSkills.Distinct().Count() == build.ClassTrainedSkills.Count, "a class skill is picked twice");
 

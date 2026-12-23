@@ -1,3 +1,8 @@
+cf-page-recall-tenets = Recall Knowledge about this faith
+cf-page-tenet-forgotten = You cannot place the teachings behind this emblem.
+cf-page-tenet-detail = { $tenet } { $detail }
+cf-page-solhara-tenet = Solhara teaches that the dawn brings a duty to heal those who suffered through the night.
+cf-page-solhara-false-tenet = Solhara teaches that healing must wait until the sun sets.
 cf-page-read = { $name } — { $text }
 cf-page-cannot-read = Hold the page outside combat. You need to see it, read its language and have training in one of its magical traditions.
 cf-page-failed = The writing eludes you. Further attempts on this page take a −2 penalty.

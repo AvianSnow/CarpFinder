@@ -8,6 +8,7 @@ using Content.Shared.CF.Spells;
 using Robust.Shared.Prototypes;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Languages;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.GameObjects;
@@ -287,6 +288,97 @@ public sealed class CFSpellStudyTest : GameTest
             Assert.That(Study.StartLearning(user, page, book.Id), Is.False);
             Assert.That(Coins.Total(user), Is.EqualTo(2000));
             Assert.That(book.KnownAtRank, Is.Empty);
+        });
+    }
+
+    [Test]
+    public async Task StudentOfTheCanonAdjustsOnlyReligionAndNeverStacksImprovements()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Reader();
+            var sacred = SEntMan.GetComponent<CFSpellWritingComponent>(Give(user, "CFSpellPageHeal"));
+            var ordinary = SEntMan.GetComponent<CFSpellWritingComponent>(Give(user, "CFSpellPageFear"));
+            var xp = SEntMan.EnsureComponent<CFExperienceComponent>(user);
+            var build = new CFCharacterBuildData { Class = "Cleric", Deity = "Solhara" };
+            xp.Build = build;
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            var feat = Server.ProtoMan.Index<CFFeatPrototype>("CFStudentOfTheCanon");
+            Assert.That(Study.CanonResult(user, sacred, "Religion", CFDegree.Failure, true), Is.EqualTo(CFDegree.Failure));
+            features.ApplyFeat(user, feat);
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(user).StudentOfTheCanon, Is.True);
+
+            foreach (var degree in new[] { CFDegree.CriticalFailure, CFDegree.Failure, CFDegree.Success, CFDegree.CriticalSuccess })
+            {
+                build.Deity = "Solhara";
+                Assert.That(Study.CanonResult(user, sacred, "Religion", degree, true), Is.EqualTo(CFDegrees.Improve(degree)));
+                var protectedDegree = degree == CFDegree.CriticalFailure ? CFDegree.Failure : degree;
+                Assert.That(Study.CanonResult(user, sacred, "Religion", degree, false), Is.EqualTo(protectedDegree));
+                Assert.That(Study.CanonResult(user, sacred, "Nature", degree, false), Is.EqualTo(degree));
+                Assert.That(Study.CanonResult(user, ordinary, "Religion", degree, false), Is.EqualTo(degree));
+                build.Deity = "Keth";
+                Assert.That(Study.CanonResult(user, sacred, "Religion", degree, true), Is.EqualTo(protectedDegree));
+                build.Deity = null;
+                Assert.That(Study.CanonResult(user, sacred, "Religion", degree, true), Is.EqualTo(protectedDegree));
+            }
+
+            Assert.That(features.ReplaceFeat(user, feat, Server.ProtoMan.Index<CFFeatPrototype>("CFQuickDisguise")), Is.True);
+            Assert.That(Study.CanonResult(user, sacred, "Religion", CFDegree.CriticalFailure, false),
+                Is.EqualTo(CFDegree.CriticalFailure));
+        });
+    }
+
+    [Test]
+    public async Task RecallingTenetsIsPrivateToEachReaderAndIndependentOfDeciphering()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var user = Reader();
+            SEntMan.System<CFActionPoolSystem>().Ensure(user);
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(user);
+            var before = pool.Stamina;
+            var page = Give(user, "CFSpellPageHeal");
+            var other = Reader();
+            Assert.That(Study.RecallFaith(other, page), Is.Null);
+            Assert.That(Study.RecallFaith(user, Give(user, "CFSpellPageFear")), Is.Null);
+            var languages = SEntMan.GetComponent<CFLanguagesComponent>(user);
+            languages.Known.Clear();
+            Assert.That(Study.RecallFaith(user, page), Is.Null);
+            languages.Known.Add("Common");
+            Assert.That(pool.Stamina, Is.EqualTo(before));
+            SEntMan.EnsureComponent<CFExperienceComponent>(user).Build =
+                new CFCharacterBuildData { Class = "Cleric", Deity = "Solhara" };
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index<CFFeatPrototype>("CFStudentOfTheCanon"));
+            Assert.That(Study.RecallFaith(user, page), Is.EqualTo(CFDegree.CriticalSuccess));
+            Assert.That(Study.RecallFaith(user, page), Is.Null);
+            Assert.That(pool.Stamina, Is.EqualTo(before - pool.StaminaPerAction).Within(0.01));
+            Assert.That(SEntMan.System<CFConditionSystem>().CanRecall(other, page), Is.True);
+            Assert.That(SEntMan.GetComponent<CFSpellWritingComponent>(page).Readers, Is.Empty);
+        });
+    }
+
+    [Test]
+    public async Task FailedSacredReadingWithStudentOfTheCanonNeverGivesFalseText()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default, page = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = Reader();
+            SEntMan.GetComponent<CFCombatantComponent>(user).TrainedSkills.Add("Religion");
+            SEntMan.GetComponent<CFAbilityScoreComponent>(user).AbilityModifiers[CFAbility.Wisdom] = -100;
+            SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index<CFFeatPrototype>("CFStudentOfTheCanon"));
+            page = Give(user, "CFSpellPageHeal");
+            Assert.That(Study.StartReading(user, page), Is.True);
+        });
+        await RunSeconds(16);
+        await Server.WaitAssertion(() =>
+        {
+            var writing = SEntMan.GetComponent<CFSpellWritingComponent>(page);
+            Assert.That(writing.Failed.Contains(user), Is.True);
+            Assert.That(writing.Readers.Contains(user), Is.False);
         });
     }
 

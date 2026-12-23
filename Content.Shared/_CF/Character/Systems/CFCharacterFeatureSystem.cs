@@ -48,16 +48,26 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             return;
 
         var features = EnsureComp<CFCharacterFeaturesComponent>(mob);
-        if (!features.Applied.Add(source))
-            return;
-
         var args = new CFGrantArgs(mob, source);
+        if (!features.Applied.Add(source))
+        {
+            // A rebuild clears the list of Lore specialties. Restore names without
+            // handing out equipment or other one-time rewards again.
+            foreach (var grant in grants)
+            {
+                if (grant is CFGrantLore)
+                    grant.Apply(EntityManager, args);
+            }
+            return;
+        }
+
         var returning = features.RetiredSources.Remove(source);
         foreach (var grant in grants)
         {
-            // Only replay grants that ReconcileAncestry can undo.
+            // Only replay grants that ReconcileBuild can undo.
             if (returning && grant is not (CFGrantAction or CFGrantChosenAction or CFGrantLight or CFGrantSeek or CFGrantSpriteDream
                 or CFGrantKitsune or CFGrantStarOrb or CFGrantUnarmedAttack or CFGrantImprovisation
+                or CFGrantBalance { Cause: null } or CFGrantLore
                 or CFGrantFeat { Feat.Id: "CFUntrainedImprovisation" or "CFQuickDisguise" } or CFGrantSpellcasting { Entry: "innate:Kitsune" }
                 or CFGrantSense { Sense: CFSense.Darkvision or CFSense.LowLightVision })
                 && !(grant is CFGrantOption { Option: { } option, PointMark: null } && SimpleOptions.ContainsKey(option)))

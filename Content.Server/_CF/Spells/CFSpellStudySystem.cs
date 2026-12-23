@@ -116,6 +116,7 @@ public sealed partial class CFSpellStudySystem : EntitySystem
         var dc = CFCraftingRules.Dc(Math.Max(1, spell.Rank * 2 - 1), spell.Rarity);
         var result = _conditions.RollSkillAgainst(ent, choice.Skill, choice.Ability, dc, out _,
             itemBonus: _identify.SeerBonus(ent, choice.Skill) - (page.Failed.Contains(ent) ? 2 : 0));
+        result = CanonResult(ent, page, choice.Skill, result, recall: false);
         if (result.IsSuccess())
         {
             page.Readers.Add(ent);

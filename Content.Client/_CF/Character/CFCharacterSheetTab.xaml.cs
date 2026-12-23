@@ -97,6 +97,15 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
 
         AncestryLabel.Text = ancestry != null ? Loc.GetString(ancestry.Name) : "—";
         BackgroundLabel.Text = background != null ? Loc.GetString(background.Name) : "—";
+        BackgroundBenefits.Visible = background != null;
+        if (background != null)
+        {
+            var training = CFBackgroundText.Training(_prototypes, background);
+            var feats = CFBackgroundText.Feats(_prototypes, background);
+            BackgroundBenefits.Text = feats.Length == 0 ? training : $"{training}   •   {feats}";
+            BackgroundBenefits.ToolTip = string.Join("\n", new[] { BackgroundBenefits.Text, CFBackgroundText.Boosts(background) }
+                .Concat(background.SkillFeats.Select(id => Loc.GetString(_prototypes.Index(id).Description))));
+        }
         ClassLabel.Text = cls != null
             ? Loc.GetString("cf-sheet-class-level", ("class", Loc.GetString(cls.Name)), ("level", combatant.Level))
             : Loc.GetString("cf-sheet-level-only", ("level", combatant.Level));

@@ -39,6 +39,7 @@ maturity_feats = {'CFMatureAnimalCompanionDruid', 'CFMatureAnimalCompanionRanger
                   'CFLoyalWarhorse', 'CFBattleTestedCompanion'}
 totals = Counter()
 owners = defaultdict(lambda: [0, 0])
+feat_states = {}
 for feat in docs['cfFeat']:
     kind = 'ancestry' if feat.get('ancestry') else 'general' if feat.get('category') else 'class'
     has_data = feat.get('id') in maturity_feats or any(feat.get(k) for k in ('trainedSkills', 'lores', 'speedBonus', 'naturalDie'))
@@ -46,6 +47,7 @@ for feat in docs['cfFeat']:
     placeholder = 'implemented later' in text or 'TBA' in text
     state = 'works' if feat.get('grants') or feat.get('choices') or (has_data and not placeholder) else 'partly' if has_data else 'nothing'
     totals[kind, state] += 1
+    feat_states[feat['id']] = state
     owner = owners[kind, str(feat.get('class') or feat.get('ancestry'))]
     owner[1] += 1
     owner[0] += state == 'works'
@@ -53,6 +55,28 @@ for feat in docs['cfFeat']:
 print('Feats:', dict(sorted(totals.items())))
 for kind in ('ancestry', 'class'):  # General feats have no owner to list by.
     print(' ', kind + ':', ' '.join(f'{k[1]}={v[0]}/{v[1]}' for k, v in sorted(owners.items()) if k[0] == kind))
+
+# Show which missing effects affect the most backgrounds. Count a feat once per
+# background and distinguish an absent reference from an unimplemented feat.
+backgrounds = docs['cfBackground']
+granted = Counter()
+unmatched = []
+multiple = {}
+for background in backgrounds:
+    ids = sorted(set(background.get('skillFeats') or []))
+    granted.update(ids)
+    if len(ids) > 1:
+        multiple[background['id']] = ids
+    if not ids and 'Skill feat:' in strings.get(background.get('description'), ''):
+        unmatched.append(background['id'])
+
+print('Backgrounds:', len(backgrounds), 'with skill feats:', sum(bool(b.get('skillFeats')) for b in backgrounds))
+print('  named in description only:', sorted(unmatched))
+print('  multiple feats:', dict(sorted(multiple.items())))
+print('  unknown feat ids:', sorted(set(granted) - feat_states.keys()))
+print('  missing or partial effects by background count:', ' '.join(
+    f'{feat}={count}' for feat, count in sorted(granted.items(), key=lambda item: (-item[1], item[0]))
+    if feat_states.get(feat) in ('nothing', 'partly')))
 
 features = [x for c in docs['cfClass'] for x in c.get('features') or []]
 later = [x for x in features if 'implemented later' in str(x.get('description', ''))]

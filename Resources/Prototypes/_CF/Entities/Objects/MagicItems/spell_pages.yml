@@ -41,10 +41,16 @@
 - type: entity
   parent: CFSpellPage
   id: CFSpellPageHeal
+  name: weathered prayer page
+  description: A dawn emblem marks these faded Common notes. Hold the page to decipher the spell or examine it to recall the teachings of its faith.
   components:
   - type: CFSpellWriting
     spell: Heal
     misreading: cf-page-misread-heal
+    faith:
+      deity: Solhara
+      tenet: cf-page-solhara-tenet
+      falseTenet: cf-page-solhara-false-tenet
 
 - type: entity
   parent: CFSpellPage

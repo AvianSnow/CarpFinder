@@ -231,8 +231,23 @@ The Tools build and 394 tests passed after the Stage 3C fixes. A Kitsune spawned
 
 ## Stage 4. Backgrounds
 
-- [ ] Audit Acrobat and Acolyte first. Check each restricted boost, free boost, trained skill, Lore and skill feat against the rules. Correct the data and builder text together.
-- [ ] Verify a background feat is granted at level 1 without a prerequisite check. Test overlapping training with a class and switching backgrounds before spawning.
+### Acrobat and Acolyte
+
+- [x] Audit Acrobat and Acolyte first. Check each restricted boost, free boost, trained skill, Lore and skill feat against the rules. Correct the data and builder text together.
+- [x] Verify a background feat is granted at level 1 without a prerequisite check. Test overlapping training with a class and switching backgrounds before spawning.
+
+### Stage 4A. Fix training and rebuilds
+
+- [x] Keep required skills fixed, grant replacements for class overlaps and reject extra picks. Check premade heroes and old saves.
+- [x] Restore named Lore on repeat builds. Remove obsolete Steady Balance and Student of the Canon benefits while preserving independent grants.
+- [x] Resolve the Tengu species from the ancestry prototype when testing overlapping grants.
+
+The Tools build and 398 tests passed, including journal and gameplay checks. The weathered prayer page spawned in a 3m07s headless round. The client returned to the menu cleanly. The linter reported the same 262 unrelated errors.
+
+### Background follow-ups
+
+- [x] Group all 324 backgrounds by granted feat. Of the 261 that grant feats, three list two feats. Two other backgrounds name a feat only in their description. The feature scan lists these and ranks missing effects by the number of affected backgrounds.
+- [ ] Extend replacement training to other sources and support separate Lore specialties. Add faith selection for characters without a deity from their class.
 - [ ] Review the remaining backgrounds by the feat they grant. Implement widely shared feats first, then resolve missing references and unusual grants.
 
 - [ ] Contract Negotiator and Ravening's Desperation, from other books, match no feat. Check the three backgrounds that name two feats and get both (Hermean Heritor, and those with Hefty Hauler or Diehard).
@@ -285,7 +300,7 @@ The Tools build and 394 tests passed after the Stage 3C fixes. A Kitsune spawned
 - [ ] **Cleric:** Channel Smite, Restorative Strike, Divine Castigation (the Cleric's side is not recorded), Sacred Ground, Domain Acumen, Versatile Font's level 1 pick, Warpriest's Armor's later ranks, Whispering Quiet. The placeholder pantheon until the setting is written: edicts and anathema are not built.
 - [ ] **Commander:** a folio and swapping tactics, a real Stride or Step for the squad, allies frightened when the banner is lost, Banner's Inspiration's new save, the banner on a companion's saddle.
 - [ ] **Exemplar:** transcendences for six ikons (Bands of Imprisonment, Horn of Plenty, Skybearer's Belt, Victor's Wreath, Pelt of the Beast, Shadow Sheath), Fetching Bangles' aura, AC against ranged only, Twin Stars, Hurl at the Horizon, Only the Worthy. Vow of Mortal Defiance should add its die to the first hit a round.
-- [ ] **Fighter:** only the shared features.
+- [ ] **Fighter** needs key attribute and trained skill choices, unarmed group mastery, Combat Flexibility at level 9, an initiative rule for Battlefield Surveyor and new feats at levels 6, 8 and 10. The current 31 feats stop at level 4.
 - [ ] **Guardian:** Body Shield's resistance when hit anyway, Shoulder Check's critical failure. Not So Fast should slow by degree.
 - [ ] **Gunslinger:** daily cleaning, capacity and repeating weapons, combination weapons for the Triggerbrand, Create a Diversion reload, Into the Fray's Stride, Energy Shot's energy, Fake Out, Assisting Shot, Munitions Crafter, Running Reload.
 - [ ] **Inventor:** the construct's second attack, Projectile Launcher, Manual Dexterity, Gadget Specialist (gadgets as items), Advanced Design, Peerless Inventor, Reconfigure. Haphazard Repair asks for no kit.

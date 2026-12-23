@@ -1,9 +1,16 @@
+# Player Core p. 84. https://2e.aonprd.com/Backgrounds.aspx?ID=407
 - type: cfBackground
   id: cf-background-acrobat
   name: cf-background-acrobat
   description: cf-background-description-acrobat
   trainedSkills:
     - Acrobatics
+    - Lore
+  grants:
+    - !type:CFGrantLore
+      lore: Circus
+  skillFeats:
+    - CFSteadyBalance
   abilityBoosts:
     - Strength
     - Dexterity

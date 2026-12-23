@@ -4,6 +4,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Lighting;
 using Content.Shared.CF.Spells;
+using Content.Shared.CF.Terrain;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Character;
@@ -96,8 +97,8 @@ public sealed partial class CFCharacterFeatureSystem
         features.SensoryGrants.Add((source, grant));
     }
 
-    /// <summary>Remove obsolete ancestry actions and senses before a level-one build is applied to an existing body.</summary>
-    public void ReconcileAncestry(EntityUid mob, string? ancestry, string? heritage,
+    /// <summary>Remove obsolete grants before a level-one build is applied to an existing body.</summary>
+    public void ReconcileBuild(EntityUid mob, string? ancestry, string? heritage,
         IReadOnlyList<CFFeatPrototype> feats, bool darkvision)
     {
         const string vision = "body:darkvision";
@@ -119,7 +120,8 @@ public sealed partial class CFCharacterFeatureSystem
                 EntityManager.System<CFSpellbookSystem>().RemoveEntry(mob, "innate:Kitsune");
             if (id is "CFKitsuneSpellFamiliarity" or "CFAdaptedCantrip" or "CFAdaptiveAdept"
                 || _prototypes.TryIndex<CFFeatPrototype>(id, out var feat)
-                && feat.Ancestry != null && !feats.Any(current => current.ID == id))
+                && (feat.Ancestry != null || id is "CFSteadyBalance" or "CFStudentOfTheCanon")
+                && !feats.Any(current => current.ID == id))
             {
                 removed.Add(source);
                 removed.Add($"feat:{id}");
@@ -128,6 +130,10 @@ public sealed partial class CFCharacterFeatureSystem
 
         if (removed.Count > 0)
         {
+            // SelectedFeats includes grants from another feat, e.g. Uncanny Agility.
+            // Terrain-specific balance bonuses are independent of Steady Balance.
+            if (removed.Contains("feat:CFSteadyBalance") && TryComp(mob, out CFTerrainWalkerComponent? walker))
+                walker.SteadyBalance = false;
             if (removed.Contains("feat:CFSevenChangesPerformance") && !feats.Any(current => current.ID == "CFQuickDisguise"))
             {
                 removed.Add("feat:CFQuickDisguise");

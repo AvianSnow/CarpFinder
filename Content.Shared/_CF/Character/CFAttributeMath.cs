@@ -83,6 +83,21 @@ public static class CFAttributeMath
         return choices;
     }
 
+    /// <summary>A background grants one boost from its list and one free boost to a different attribute.
+    /// Preserve valid picks independently so an unfinished character can still preview the sheet.</summary>
+    public static (CFAbility? Restricted, CFAbility? Free) ValidBackgroundBoosts(
+        CFBackgroundPrototype background, CFCharacterBuildData build)
+    {
+        var restricted = build.BackgroundBoost;
+        if (restricted is { } choice && (!Enum.IsDefined(choice) || !background.AbilityBoosts.Contains((CFAbilityBoost) choice)))
+            restricted = null;
+
+        var free = build.BackgroundFreeBoost;
+        if (free is { } ability && (!Enum.IsDefined(ability) || free == restricted))
+            free = null;
+        return (restricted, free);
+    }
+
     public static int CountAncestryFreeBoosts(CFAncestryPrototype ancestry, bool alternate = false)
     {
         if (alternate)
@@ -148,10 +163,11 @@ public static class CFAttributeMath
 
         if (build.Background != null && prototypes.TryIndex(build.Background.Value, out CFBackgroundPrototype? background))
         {
-            if (build.BackgroundBoost is { } choice)
+            var (restricted, freeBoost) = ValidBackgroundBoosts(background, build);
+            if (restricted is { } choice)
                 ApplyBoost(mods, choice);
 
-            if (build.BackgroundFreeBoost is { } free)
+            if (freeBoost is { } free)
                 ApplyBoost(mods, free);
         }
 

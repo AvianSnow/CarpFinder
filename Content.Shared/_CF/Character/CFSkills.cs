@@ -15,6 +15,13 @@ public enum CFProficiencyRank : byte
     Legendary = 8,
 }
 
+/// <summary>Level-one fixed skills and the remaining player choices, shared by the lobby and spawn.</summary>
+public readonly record struct CFClassTraining(
+    HashSet<string> Fixed,
+    int Slots,
+    int Replacements,
+    List<ProtoId<CFAbilitySkillPrototype>> Picks);
+
 /// <summary>Skill / Perception check math for Carpfinder character sheets.</summary>
 public static class CFSkills
 {
@@ -88,9 +95,7 @@ public static class CFSkills
             return trainedSkills.Contains(skillId) ? CFProficiencyRank.Trained : CFProficiencyRank.Untrained;
 
         // Fallback when no explicit picks (NPC / incomplete build): prototype background lists.
-        if (background != null
-            && (background.TrainedSkills.Any(s => s.Id == skillId)
-                || background.SkillBoosts.Any(s => s.Id == skillId)))
+        if (background != null && BackgroundSkillSlots(background).Any(skill => skill.Id == skillId))
         {
             return CFProficiencyRank.Trained;
         }
@@ -546,34 +551,70 @@ public static class CFSkills
         string? classId = null,
         int level = 1)
     {
-        var result = new List<string>();
-
-        if (build.BackgroundTrainedSkills.Count > 0)
+        var result = new HashSet<string>(StringComparer.Ordinal);
+        if (build.Class is { } id && prototypes.TryIndex(id, out CFClassPrototype? cls))
         {
-            foreach (var skill in build.BackgroundTrainedSkills)
-                result.Add(skill.Id);
+            var training = ClassTraining(prototypes, build, ancestryId, cls);
+            result.UnionWith(training.Fixed);
+            result.UnionWith(training.Picks.Select(skill => skill.Id));
         }
-        else if (build.Background != null
-                 && prototypes.TryIndex(build.Background.Value, out CFBackgroundPrototype? background))
+        else
         {
-            foreach (var skill in BackgroundSkillSlots(background))
-                result.Add(skill.Id);
-        }
-
-        foreach (var skill in build.ClassTrainedSkills)
-            result.Add(skill.Id);
-
-        result.AddRange(CFClassChoices.TrainedSkills(prototypes, build));
-        result.AddRange(HeritageSkills(prototypes, build, ancestryId));
-        result.AddRange(CFOptionChoices.TrainedSkills(prototypes, build, ancestryId, level));
-
-        foreach (var feat in SelectedFeats(prototypes, build, ancestryId, classId, level))
-        {
-            foreach (var skill in feat.TrainedSkills)
-                result.Add(skill.Id);
+            result.UnionWith(BackgroundSkills(prototypes, build));
+            result.UnionWith(HeritageSkills(prototypes, build, ancestryId));
+            // Skill prerequisite previews can be made before a class or ancestry has been selected.
+            if (ancestryId == null && build.Class == null)
+                result.UnionWith(build.ClassTrainedSkills.Where(skill => prototypes.HasIndex(skill)).Select(skill => skill.Id));
         }
 
-        return result.Distinct(StringComparer.Ordinal).ToList();
+        if (level > 1 || build.Class == null)
+        {
+            result.UnionWith(CFOptionChoices.TrainedSkills(prototypes, build, ancestryId, level));
+            foreach (var feat in SelectedFeats(prototypes, build, ancestryId, classId, level))
+                result.UnionWith(feat.TrainedSkills.Select(skill => skill.Id));
+        }
+
+        return result.ToList();
+    }
+
+    private static HashSet<string> BackgroundSkills(IPrototypeManager prototypes, CFCharacterBuildData build)
+    {
+        // Old saves contain editable copies of these skills. The prototype is authoritative.
+        return build.Background is { } id && prototypes.TryIndex(id, out CFBackgroundPrototype? background)
+            ? BackgroundSkillSlots(background).Select(skill => skill.Id).ToHashSet(StringComparer.Ordinal)
+            : new(StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// Player Core, Skills (https://2e.aonprd.com/Rules.aspx?ID=2134). Fixed background training
+    /// that overlaps class training gives another free class pick. Different Lore specialties share
+    /// a sheet row but never grant a free non-Lore skill.
+    /// </summary>
+    public static CFClassTraining ClassTraining(
+        IPrototypeManager prototypes,
+        CFCharacterBuildData build,
+        string? ancestryId,
+        CFClassPrototype cls)
+    {
+        var species = ancestryId != null && prototypes.TryIndex<CFAncestryPrototype>(ancestryId, out var ancestry)
+            ? ancestry.Species : new ProtoId<SpeciesPrototype>("Human");
+        var mods = CFAttributeMath.ComputeModifiers(prototypes, species, build);
+        var skills = BackgroundSkills(prototypes, build);
+        var fixedClass = cls.Proficiencies.Skills.Trained.Concat(CFClassChoices.TrainedSkills(prototypes, build));
+        var replacements = fixedClass.Count(skill => skill != "Lore" && skills.Contains(skill));
+        skills.UnionWith(fixedClass);
+        skills.UnionWith(HeritageSkills(prototypes, build, ancestryId));
+        skills.UnionWith(CFOptionChoices.TrainedSkills(prototypes, build, ancestryId, 1));
+        foreach (var feat in SelectedFeats(prototypes, build, ancestryId, cls.ID, 1))
+            skills.UnionWith(feat.TrainedSkills.Select(skill => skill.Id));
+
+        var slots = ClassSkillSlotCount(cls, mods) + replacements;
+        var picks = build.ClassTrainedSkills
+            .Where(skill => prototypes.HasIndex(skill) && !skills.Contains(skill.Id))
+            .Distinct()
+            .Take(slots)
+            .ToList();
+        return new CFClassTraining(skills, slots, replacements, picks);
     }
 
     /// <summary>Skills trained by the build's heritage, if it fits the ancestry.</summary>
@@ -595,10 +636,10 @@ public static class CFSkills
 
     public static List<ProtoId<CFAbilitySkillPrototype>> BackgroundSkillSlots(CFBackgroundPrototype background)
     {
-        return background.SkillBoosts
-            .Concat(background.TrainedSkills)
-            .Distinct()
-            .ToList();
+        var skills = background.SkillBoosts.Concat(background.TrainedSkills).Distinct().ToList();
+        if (background.Grants.Any(grant => grant is CFGrantLore) && !skills.Contains("Lore"))
+            skills.Add("Lore");
+        return skills;
     }
 
     public static int ClassSkillSlotCount(

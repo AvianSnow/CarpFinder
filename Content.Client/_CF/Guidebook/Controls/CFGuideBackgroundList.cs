@@ -45,16 +45,12 @@ public sealed partial class CFGuideBackgroundList : BoxContainer, IDocumentTag
     {
         var stats = new List<string>
         {
-            CFOptionText.Stat("cf-character-builder-stat-boosts", CFOptionText.FormatBoosts(background.AbilityBoosts)),
-            Loc.GetString("cf-guide-skills",
-                ("names", CFOptionText.FormatSkills(_prototypes, background.SkillBoosts, background.TrainedSkills))),
+            CFBackgroundText.Boosts(background),
+            CFBackgroundText.Training(_prototypes, background),
         };
 
-        var feats = background.SkillFeats
-            .Select(id => _prototypes.TryIndex(id, out var feat) ? Loc.GetString(feat.Name) : id.Id)
-            .ToList();
-        if (feats.Count > 0)
-            stats.Add(Loc.GetString("cf-guide-skill-feats", ("names", string.Join(", ", feats))));
+        if (background.SkillFeats.Count > 0)
+            stats.Add(CFBackgroundText.Feats(_prototypes, background));
 
         var card = new CFGuideCard(
             Loc.GetString(background.Name),

@@ -83,8 +83,8 @@
     backgroundBoost: Wisdom
     backgroundFreeBoost: Charisma
     freeBoosts: [ Wisdom, Strength, Dexterity, Charisma ]
-    backgroundTrainedSkills: [ Religion, Diplomacy ]
-    classTrainedSkills: [ Medicine, Athletics ]
+    backgroundTrainedSkills: [ Religion, Lore ]
+    classTrainedSkills: [ Athletics, Diplomacy, Society ]
     ancestryFeat: CFHaughtyObstinacy
     classFeat: CFHealingHands
     optionPicks:
@@ -195,7 +195,7 @@
     backgroundFreeBoost: Wisdom
     freeBoosts: [ Dexterity, Strength, Constitution, Wisdom ]
     backgroundTrainedSkills: [ Stealth, Lore ]
-    classTrainedSkills: [ Acrobatics, Athletics, Crafting, Deception, Intimidation, Medicine, Society, Survival ]
+    classTrainedSkills: [ Acrobatics, Athletics, Crafting, Deception, Intimidation, Medicine, Society, Survival, Performance ]
     ancestryFeat: CFForlorn
     classFeat: CFTrapFinderRogue
     bonusSkillFeats:
@@ -293,7 +293,7 @@
     backgroundFreeBoost: Strength
     freeBoosts: [ Strength, Dexterity, Constitution, Wisdom ]
     backgroundTrainedSkills: [ Survival, Lore ]
-    classTrainedSkills: [ Nature, Athletics, Intimidation, Stealth ]
+    classTrainedSkills: [ Nature, Athletics, Intimidation, Stealth, Medicine ]
     ancestryFeat: CFDwarvenWeaponFamiliarity
     classFeat: CFMonsterHunter
 
@@ -337,7 +337,7 @@
 
 # Remaster bards choose no class feat at level 1, but the game offers one, so Tobin takes Reach Spell. Diabolic
 # is not a language here: he speaks Gnomish. The game gives him a lute for his anthem, so the sheet's flute and dread
-# ampoule are left out, and Society is the class skill Performance's overlap with his background cannot give back.
+# ampoule are left out. His background and class both train Performance, freeing a pick for Society.
 - type: premadeHero
   id: Tobin
   characterName: Tobin
@@ -370,7 +370,7 @@
     backgroundFreeBoost: Dexterity
     freeBoosts: [ Charisma, Dexterity, Constitution, Intelligence ]
     backgroundTrainedSkills: [ Performance, Lore ]
-    classTrainedSkills: [ Acrobatics, Deception, Diplomacy, Stealth, Thievery ]
+    classTrainedSkills: [ Acrobatics, Deception, Diplomacy, Stealth, Thievery, Society ]
     ancestryFeat: CFHalflingLuck
     classFeat: CFReachSpellBard
     languages: [ Gnomish ]
@@ -384,8 +384,7 @@
     - { rank: 1, index: 1, spell: Fear }
 
 # Frost, her snow leopard, is a cat. The animal order already gives Animal Companion, so the class feat the game offers
-# at level 1 is Reach Spell. Diplomacy is left out: the overlap of Nature between her order and background gives it here
-# in the rules, not in the builder.
+# at level 1 is Reach Spell. Diplomacy replaces the duplicate training in Nature.
 - type: premadeHero
   id: Briala
   characterName: Briala
@@ -421,7 +420,7 @@
     backgroundFreeBoost: Dexterity
     freeBoosts: [ Wisdom, Constitution, Dexterity, Charisma ]
     backgroundTrainedSkills: [ Nature, Lore ]
-    classTrainedSkills: [ Stealth, Survival ]
+    classTrainedSkills: [ Stealth, Survival, Diplomacy ]
     ancestryFeat: CFGnomeObsession
     classFeat: CFReachSpellDruid
     petId: CFPetCat
@@ -440,8 +439,8 @@
     - { rank: 1, index: 1, spell: RunicBody }
 
 # Remaster witches choose no class feat at level 1, but the game offers one, so Morwenna takes Reach Spell beside the Cackle
-# Natural Ambition gives her. Three of the sheet's languages are not languages here. Thievery is left out: her patron and her
-# background both train Occultism, which the rules make up for and the builder does not. Her second prepared spell is
+# Natural Ambition gives her. Three of the sheet's languages are not languages here. Her patron and background both
+# train Occultism, freeing a pick for Thievery. Her second prepared spell is
 # Ill Omen, and Phase Familiar and the scroll of Pet Cache are not in the game.
 - type: premadeHero
   id: Morwenna
@@ -475,7 +474,7 @@
     backgroundFreeBoost: Wisdom
     freeBoosts: [ Intelligence, Dexterity, Wisdom, Constitution ]
     backgroundTrainedSkills: [ Occultism, Lore ]
-    classTrainedSkills: [ Arcana, Crafting, Medicine, Nature, Religion, Stealth, Survival ]
+    classTrainedSkills: [ Arcana, Crafting, Medicine, Nature, Religion, Stealth, Survival, Thievery ]
     ancestryFeat: CFNaturalAmbition
     classFeat: CFReachSpellWitch
     languages: [ Goblin, Jotun, Draconic, Elven ]
@@ -814,7 +813,7 @@
     backgroundFreeBoost: Strength
     freeBoosts: [ Intelligence, Strength, Dexterity, Constitution ]
     backgroundTrainedSkills: [ Crafting, Lore ]
-    classTrainedSkills: [ Arcana, Athletics, Occultism, Society, Stealth, Thievery, Nature ]
+    classTrainedSkills: [ Arcana, Athletics, Occultism, Society, Stealth, Thievery, Nature, Medicine ]
     ancestryFeat: CFNaturalAmbition
     classFeat: CFBuiltInTools
     languages: [ Fey, Goblin, Orcish, Dwarven ]
@@ -897,7 +896,7 @@
     backgroundFreeBoost: Charisma
     freeBoosts: [ Charisma, Intelligence, Strength, Constitution ]
     backgroundTrainedSkills: [ Arcana, Lore ]
-    classTrainedSkills: [ Deception, Diplomacy, Occultism, Religion, Nature ]
+    classTrainedSkills: [ Deception, Diplomacy, Society, Intimidation, Thievery, Crafting ]
     ancestryFeat: CFNaturalAmbition
     classFeat: CFDiverseLore
     languages: [ Dwarven, Elven ]
@@ -1043,8 +1042,8 @@
 
 # The exemplar's key attribute is Dexterity here, so Strength is +3 where the sheet has +4, and Dexterity +1 comes
 # from the class. Pitborn is a nephilim lineage feat the game lacks: General Training gives Combat Climber, the
-# sheet's other skill feat, in its place, and Survival is the class skill left out for it. Okaiyan is not a language
-# here. His epithet comes at level 3 in the rules; the game asks for it at level 1, so he has Brave. The noble branch
+# sheet's other skill feat, in its place. Survival replaces duplicate Athletics training. Okaiyan is unavailable.
+# His epithet comes at level 3 in the rules. The game asks for it at level 1, so he has Brave. The noble branch
 # is a plain spear, the skybearer's belt has no item, and bowling stones are left out.
 - type: premadeHero
   id: Orrin
@@ -1079,7 +1078,7 @@
     backgroundFreeBoost: Constitution
     freeBoosts: [ Strength, Constitution, Charisma, Wisdom ]
     backgroundTrainedSkills: [ Athletics, Lore ]
-    classTrainedSkills: [ Acrobatics, Diplomacy, Intimidation ]
+    classTrainedSkills: [ Acrobatics, Diplomacy, Intimidation, Survival ]
     ancestryFeat: CFGeneralTraining
     classFeat: CFEnergizedSpark
     optionPicks:
@@ -1124,8 +1123,8 @@
     backgroundBoost: Wisdom
     backgroundFreeBoost: Dexterity
     freeBoosts: [ Wisdom, Dexterity, Strength, Intelligence ]
-    backgroundTrainedSkills: [ Religion, Diplomacy ]
-    classTrainedSkills: [ Medicine, Nature, Survival ]
+    backgroundTrainedSkills: [ Religion, Lore ]
+    classTrainedSkills: [ Medicine, Nature, Survival, Diplomacy ]
     ancestryFeat: CFNaturalSkill
     classFeat: CFChannelersStance
     languages: [ Jotun ]
@@ -1142,8 +1141,7 @@
     - { rank: 1, index: 0, spell: Fear }
 
 # Her dragon eidolon makes her an arcane caster. The sheet's regional languages are not languages here, so Elven stands in.
-# Her Skilled Human pick is Stealth, and Survival is left out: the dragon trains Arcana, which her background also
-# gives, and the builder adds no pick for the overlap.
+# Her Skilled Human pick is Stealth. Survival replaces the Arcana training shared by her dragon and background.
 - type: premadeHero
   id: Imra
   characterName: Imra
@@ -1173,7 +1171,7 @@
     backgroundFreeBoost: Charisma
     freeBoosts: [ Charisma, Constitution, Intelligence, Wisdom ]
     backgroundTrainedSkills: [ Arcana, Lore ]
-    classTrainedSkills: [ Acrobatics, Diplomacy, Nature, Occultism, Society ]
+    classTrainedSkills: [ Acrobatics, Diplomacy, Nature, Occultism, Society, Survival ]
     ancestryFeat: CFNaturalAmbition
     classFeat: CFAdvancedWeaponry
     languages: [ Draconic, Elven ]
@@ -1197,8 +1195,8 @@
 
 # Anvil is a constructed ancestry on the sheet, which the game does not have: he is an android with the Warrior heritage. Androids have no
 # ancestry feats yet, so Reinforced Chassis is left out, and the android's Charisma flaw leaves him at +0. Empyrean is
-# not a language here. His background trains Crafting, which the class also gives, so Stealth is the class skill left
-# out. A runesmith knows six runes in the game's list, where the rules give four at level 1: Holtrik and Atryl are the
+# not a language here. His class and background both train Crafting, freeing a pick for Stealth.
+# A runesmith knows six runes in the game's list, where the rules give four at level 1. Holtrik and Atryl are the
 # two more. The artisan's and repair toolkits are not items.
 - type: premadeHero
   id: Anvil
@@ -1226,7 +1224,7 @@
     backgroundFreeBoost: Strength
     freeBoosts: [ Intelligence, Constitution, Wisdom, Charisma ]
     backgroundTrainedSkills: [ Crafting, Lore ]
-    classTrainedSkills: [ Arcana, Athletics, Diplomacy, Nature, Occultism, Society ]
+    classTrainedSkills: [ Arcana, Athletics, Diplomacy, Nature, Occultism, Society, Stealth ]
     classFeat: CFEngravingStrike
     languages: [ Dwarven, Draconic, Elven, Gnomish ]
 
@@ -1274,8 +1272,8 @@
     - { rank: 0, index: 4, spell: TangleVine }
     - { rank: 1, index: 0, spell: Thunderstrike }
 
-# A lizardfolk has an Intelligence flaw and the game has no choice of two free boosts in its place, so Ossath's
-# Intelligence is +3, not +4: he trains five class skills (Nature and Survival are left out) and learns three
+# Ossath uses the lizardfolk Intelligence flaw. With +3 Intelligence and a replacement for duplicate Occultism
+# training he has six class picks including Nature. He leaves out Survival and learns three
 # languages. Boggard is not a language here. Harm is not an occult spell, so his rank 1 spell is Grim Tendrils.
 # Remaster necromancers choose no class feat at level 1; the game offers one, so he has Death Speaker. Detect Magic
 # comes from Bone Magic. The scroll of bone shield is not an item.
@@ -1306,7 +1304,7 @@
     backgroundFreeBoost: Dexterity
     freeBoosts: [ Intelligence, Constitution, Dexterity, Wisdom ]
     backgroundTrainedSkills: [ Occultism, Lore ]
-    classTrainedSkills: [ Arcana, Crafting, Diplomacy, Medicine, Religion ]
+    classTrainedSkills: [ Arcana, Crafting, Diplomacy, Medicine, Religion, Nature ]
     ancestryFeat: CFBoneMagic
     classFeat: CFDeathSpeaker
     languages: [ Elven, Draconic, Goblin ]

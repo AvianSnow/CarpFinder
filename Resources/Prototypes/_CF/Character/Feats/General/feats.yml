@@ -1358,7 +1358,9 @@
   - "Trained in Religion"
   requiresSkill: Religion
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: StudentOfTheCanon
 
 - type: cfFeat
   id: CFSubtleTheft
