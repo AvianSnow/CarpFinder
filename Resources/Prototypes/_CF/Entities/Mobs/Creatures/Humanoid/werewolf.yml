@@ -1,0 +1,121 @@
+# Werewolf, Monster Core p. 346. https://2e.aonprd.com/Monsters.aspx?ID=3236
+# The curse is a removable affliction. CF has no lunar calendar to drive Moon Frenzy.
+- type: startingGear
+  id: CFWerewolfGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    outerClothing: CFStuddedLeather
+    belt: CFBattleAxe
+    back: CFShortbow
+
+- type: entity
+  parent: [ MobHuman, CFBaseMonster ]
+  id: CFMobWerewolf
+  name: werewolf
+  description: Broad shoulders and hooked claws betray the wolf behind the human face.
+  suffix: Monster
+  categories: [ ForkFiltered ]
+  components:
+  - type: SSDIndicator
+    isSSD: false
+  - type: RandomHumanoidAppearance
+  - type: GhostRole
+    name: cf-ghost-werewolf-name
+    description: cf-ghost-werewolf-desc
+    rules: cf-ghost-monster-rules
+  - type: NpcFactionMember
+    factions: [ SimpleHostile ]
+  - type: CFFaction
+    faction: Monster
+  - type: CFLanguages
+    known: [ Common, Bestial ]
+  - type: CFTrait
+    traits: [ Beast, Human, Humanoid, Werecreature ]
+  - type: Loadout
+    prototypes: [ CFWerewolfGear ]
+  - type: CFArrowSupply
+    arrows: 19
+  - type: CFSenses
+    lowLightVision: true
+    impreciseFeet: 30
+  - type: CFSmeller
+  - type: CFCombatant
+    level: 3
+    armorClass: 17
+    speedFeet: 25
+    maxHp: 63
+    currentHp: 63
+    printedFortitude: 11
+    printedReflex: 9
+    printedWill: 7
+    printedPerception: 9
+    printedAttack: 11
+    printedDamage: 8
+    printedRangedDamage: 4
+    strikeAdjustment: 2
+    diesAtZeroHp: true
+    trainedSkills: [ Acrobatics, Athletics, Survival ]
+    printedSkills: { Acrobatics: 7, Athletics: 9, Survival: 10 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 4, Dexterity: 2, Constitution: 2, Intelligence: -1, Wisdom: 2, Charisma: 1 }
+  - type: CFWerewolf
+    hybrid: { sprite: _CF/Mobs/Creatures/Humanoid/werewolf.rsi, state: live }
+    wolf: { sprite: _CF/Mobs/Creatures/Animal/wolf.rsi, state: wolf }
+  - type: CFMonsterAttacks
+    attacks:
+    - name: jaws
+      shape: Hybrid
+      attack: 11
+      die: 8
+      bonus: 8
+      damageType: Piercing
+      onHit:
+      - !type:CFWerewolfBiteEffect
+    - { name: claw, shape: Hybrid, attack: 11, die: 6, bonus: 8, damageType: Slashing, traits: [ Agile ] }
+    - { name: fist, shape: Human, attack: 11, die: 4, bonus: 8, damageType: Bludgeoning, traits: [ Agile, Nonlethal ] }
+    - name: wolf jaws
+      shape: Wolf
+      attack: 11
+      die: 8
+      bonus: 8
+      damageType: Piercing
+      followUp: Knockdown
+      onHit:
+      - !type:CFWerewolfBiteEffect
+  - type: CFCombatOptions
+    reactiveStrike: true
+    packAttackDie: 6
+  - type: MobThresholds
+    thresholds: { 0: Alive, 62: Critical, 63: Dead }
+
+- type: cfAffliction
+  id: WerewolfCurse
+  dc: 17
+  level: 3
+  traits: [ Curse, Primal ]
+  stages:
+  - worldMinutes: 40320
+
+- type: entity
+  parent: CFDagger
+  id: CFSilveredDagger
+  name: silvered dagger
+  description: A thin layer of silver covers the edge of this hunting knife.
+  components:
+  - type: CFSilveredWeapon
+  - type: CFItemPrice
+    copper: 200
+
+- type: craftingRecipe
+  id: CFSilveredDagger
+  tag: CFRecipeAnvil
+  category: Weapons
+  craftTime: 3
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 1
+  - !type:CFStackRequirement
+    stack: CFSilverCoin
+    count: 20
+  result: CFSilveredDagger

@@ -1,0 +1,13 @@
+cf-size-huge = Huge
+cf-ghost-hydra-name = Hydra
+cf-ghost-hydra-desc = Use your heads to strike several foes or overwhelm one. Guard your stumps against fire and acid.
+cf-hydra-head = Aim at a head ({ $heads } remaining)
+cf-hydra-stump = Aim at a stump ({ $stumps } open)
+cf-hydra-body = Aim at the body
+cf-hydra-severed = A head falls! { $heads } remain.
+cf-hydra-regrow = New heads emerge! The hydra now has { $heads }.
+cf-hydra-sear = The wound seals. { $stumps } open stumps remain.
+cf-hydra-focused = Focused Assault
+cf-hydra-storm = Storm of Jaws
+cf-hydra-bite = Single bite
+cf-hydra-status = { $heads } heads and { $stumps } open stumps. Target a head to sever it, then use fire or acid on its stump.

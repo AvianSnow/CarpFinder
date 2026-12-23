@@ -1,5 +1,4 @@
 # Monster Core p. 217, creature 1. https://2e.aonprd.com/NPCs.aspx?ID=3080
-# Uses its fist. Ranged seeds, ensnare, changing shape, plant speech and Verdant Burst are pending.
 - type: entity
   parent: CFBaseCreature
   id: CFMobGourdLeshy
@@ -15,6 +14,19 @@
         - map: ["enum.DamageStateVisualLayers.Base"]
           sprite: _CF/Mobs/Creatures/Plant/gourd_leshy.rsi
           state: alive
+        - map: [ rooted ]
+          sprite: _CP14/Objects/Flora/Farm/pumpkin.rsi
+          state: base1
+          visible: false
+    - type: GenericVisualizer
+      visuals:
+        enum.CFLeshyVisuals.Rooted:
+          enum.DamageStateVisualLayers.Base:
+            True: { visible: false }
+            False: { visible: true }
+          rooted:
+            True: { visible: true }
+            False: { visible: false }
     - type: DamageStateVisuals
       states:
         Alive:
@@ -34,7 +46,13 @@
       noiseAmount: 0
       lightingColor: "#9BB6FF18"
     - type: CFLanguages
-      known: [ Common, Fey ]
+      known: [ Common, Fey, PlantSpeech ]
+    - type: CFLeshy
+    - type: ActionGrant
+      actions: [ CFActGourdSeed, CFActLeshyShape ]
+    - type: CFStrikeRider
+      onHit:
+      - !type:CFEnsnareEffect
     - type: CFGOAP
       tactics: Beast
     - type: CFCombatant

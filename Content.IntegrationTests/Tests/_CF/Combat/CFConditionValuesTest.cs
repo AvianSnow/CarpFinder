@@ -50,6 +50,34 @@ public sealed class CFConditionValuesTest : GameTest
     }
 
     [Test]
+    public async Task RegenerationProtectsAgainstTheActualDoomedThreshold()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            Give(hero, CFConditionKind.Doomed, 2);
+            var healing = SEntMan.EnsureComponent<CFFastHealingComponent>(hero);
+            healing.PerPulse = 5;
+            healing.DeactivatedBy.Add("Fire");
+            var regeneration = SEntMan.System<CFFastHealingSystem>();
+            Assert.That(regeneration.Active(hero), Is.False, "Fast healing alone cannot prevent death.");
+            healing.Regeneration = true;
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            var dying = SEntMan.System<CFDyingSystem>();
+            Assert.That(dying.DeathValue(hero), Is.EqualTo(2));
+            dying.KnockOut(hero, combat, fromCriticalHit: true);
+            Assert.That(combat.Dying, Is.EqualTo(1));
+            dying.ApplyDamageWhileDown(hero, combat, criticalHit: true);
+            Assert.That(combat.Dying, Is.EqualTo(1));
+            regeneration.Deactivate(hero, "Fire");
+            Assert.That(regeneration.Active(hero), Is.False);
+            dying.ApplyDamageWhileDown(hero, combat, criticalHit: false);
+            Assert.That(SEntMan.System<Content.Shared.Mobs.Systems.MobStateSystem>().IsDead(hero));
+        });
+    }
+
+    [Test]
     public async Task EachConditionLowersWhatItShould()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

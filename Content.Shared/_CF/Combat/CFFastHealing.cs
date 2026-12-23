@@ -26,7 +26,11 @@ public sealed partial class CFFastHealingComponent : Component
     [DataField]
     public TimeSpan Next;
 
-    /// <summary>Damage of one of these types stops the healing for 6 seconds, as fire stops a hydra's.</summary>
+    /// <summary>Active regeneration prevents dying from reaching the creature's death threshold.</summary>
+    [DataField]
+    public bool Regeneration;
+
+    /// <summary>Damage of one of these types stops the healing for 6 seconds.</summary>
     [DataField]
     public List<ProtoId<CFDamageTypePrototype>> DeactivatedBy = new();
 
@@ -62,7 +66,16 @@ public sealed partial class CFFastHealingSystem : EntitySystem
                 continue;
 
             healing.Next = now + CFEidolonSystem.Pulse;
-            if (now < healing.StoppedUntil || healing.PerPulse <= 0 || _mobState.IsDead(uid))
+            if (now < healing.StoppedUntil || _mobState.IsDead(uid))
+                continue;
+
+            if (TryComp(uid, out CFHydraComponent? hydra))
+            {
+                EntityManager.System<CFHydraSystem>().Regenerate(uid, hydra);
+                continue;
+            }
+
+            if (healing.PerPulse <= 0)
                 continue;
 
             if (TryComp(uid, out CFCombatantComponent? combat) && combat.CurrentHp < combat.MaxHp)
@@ -73,15 +86,31 @@ public sealed partial class CFFastHealingSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnDamaged(Entity<CFFastHealingComponent> ent, ref CFDamagedEvent args)
     {
-        if (args.DamageType is not { } type || ent.Comp.DeactivatedBy.Count == 0)
+        Deactivate(ent, args.DamageType);
+    }
+
+    public bool Active(EntityUid uid)
+    {
+        if (!TryComp(uid, out CFFastHealingComponent? healing)
+            || !healing.Regeneration
+            || healing.Until != TimeSpan.Zero && healing.Until <= _timing.CurTime
+            || healing.StoppedUntil > _timing.CurTime)
+            return false;
+
+        return !TryComp(uid, out CFHydraComponent? hydra) || hydra.Heads + hydra.Stumps > 0;
+    }
+
+    public void Deactivate(EntityUid uid, string? type)
+    {
+        if (type == null || !TryComp(uid, out CFFastHealingComponent? healing))
             return;
 
-        foreach (var stops in ent.Comp.DeactivatedBy)
+        foreach (var stops in healing.DeactivatedBy)
         {
             if (!CFDamageTypes.Same(_prototypes, stops, type))
                 continue;
 
-            ent.Comp.StoppedUntil = _timing.CurTime + CFEidolonSystem.Pulse;
+            healing.StoppedUntil = _timing.CurTime + CFEidolonSystem.Pulse;
             return;
         }
     }

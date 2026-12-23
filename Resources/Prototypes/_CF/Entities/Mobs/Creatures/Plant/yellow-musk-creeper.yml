@@ -1,0 +1,79 @@
+# Bestiary 2 p. 300. https://pathfinder2e.org/browse/creatures/yellow-musk-creeper.html
+# Spray Pollen uses the cone. Bore into Brain is not implemented.
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobYellowMuskCreeper
+  name: yellow musk creeper
+  description: This flowering vine drags itself along by snagging its tendrils on stones.
+  components:
+  - type: GhostRole
+    name: cf-ghost-yellow-musk-creeper-name
+    description: cf-ghost-yellow-musk-creeper-desc
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _CF/Structures/Flora/high_bush.rsi
+      state: grass_high_bush1
+  - type: DamageStateVisuals
+    states:
+      Alive: { Base: grass_high_bush1 }
+      Critical: { Base: grass_high_bush1 }
+      Dead: { Base: grass_high_bush1 }
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 0.5
+    baseSprintSpeed: 0.9
+  - type: CFSenses
+    impreciseFeet: 30
+  - type: CFLanguages
+    known: [ Mindless, PlantSpeech ]
+  - type: CFGOAP
+    tactics: Mindless
+  - type: CFCombatant
+    size: Medium
+    level: 2
+    armorClass: 18
+    speedFeet: 5
+    maxHp: 34
+    currentHp: 34
+    printedFortitude: 10
+    printedReflex: 6
+    printedWill: 4
+    printedPerception: 4
+    printedAttack: 9
+    printedDamage: 3
+    trainedSkills: [ Stealth ]
+    printedSkills: { Stealth: 6 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 3, Dexterity: 2, Constitution: 4, Intelligence: -5, Wisdom: 0, Charisma: -1 }
+  - type: CFCombatOptions
+    naturalDice: 1
+    naturalDie: 10
+    naturalType: Piercing
+    naturalAgile: false
+    naturalFinesse: false
+  - type: CFTrait
+    traits: [ Plant, Mindless ]
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      33: Critical
+      34: Dead
+  - type: CFConditionImmunity
+    traits: [ Mental ]
+    conditions: [ Calmed, Charmed, Frightened, Confused, Controlled, Fleeing ]
+  - type: CFResistances
+    entries:
+    - { damageType: Fire, amount: 5, weakness: true }
+    - { damageType: Mental, amount: 9999 }
+  - type: CFMonsterAttacks
+    attacks:
+    - name: tendril
+      attack: 9
+      die: 10
+      bonus: 3
+      damageType: Piercing
+      reachFeet: 10
+  - type: CFYellowMuskCreeper
+  - type: ActionGrant
+    actions: [ CFActSprayPollen ]

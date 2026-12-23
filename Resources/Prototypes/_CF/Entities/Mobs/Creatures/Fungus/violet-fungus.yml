@@ -1,0 +1,82 @@
+# Bestiary 2 p. 286. https://pathfinder2e.org/browse/creatures/violet-fungus.html
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobVioletFungus
+  name: violet fungus
+  description: A barbed tentacle curls out from beneath the spotted cap.
+  components:
+  - type: GhostRole
+    name: cf-ghost-violet-fungus-name
+    description: cf-ghost-violet-fungus-desc
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _CF/Mobs/Creatures/Fungus/flyagaric.rsi
+      state: flyagaric
+  - type: DamageStateVisuals
+    states:
+      Alive: { Base: flyagaric }
+      Critical: { Base: dead }
+      Dead: { Base: dead }
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1
+    baseSprintSpeed: 1.8
+  - type: CFSenses
+    sightless: true
+    motionSenseFeet: 60
+  - type: CFLanguages
+    known: [ Mindless, FungusSpeech ]
+  - type: CFGOAP
+    tactics: Mindless
+  - type: CFCombatant
+    size: Medium
+    level: 3
+    armorClass: 17
+    speedFeet: 10
+    maxHp: 60
+    currentHp: 60
+    printedFortitude: 10
+    printedReflex: 7
+    printedWill: 6
+    printedPerception: 8
+    printedAttack: 11
+    printedDamage: 4
+    trainedSkills: [ Stealth ]
+    printedSkills: { Stealth: 9 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 4, Dexterity: 0, Constitution: 3, Intelligence: -5, Wisdom: 1, Charisma: -2 }
+  - type: CFCombatOptions
+    naturalDice: 1
+    naturalDie: 10
+    naturalType: Bludgeoning
+    naturalAgile: true
+    naturalFinesse: false
+  - type: CFTrait
+    traits: [ Fungus, Mindless ]
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      59: Critical
+      60: Dead
+  - type: CFConditionImmunity
+    traits: [ Mental, Poison ]
+    conditions: [ Fatigued, Asleep, Calmed, Charmed, Frightened, Confused, Controlled, Fleeing ]
+  - type: CFResistances
+    entries:
+    - { damageType: Fire, amount: 5, weakness: true }
+    - { damageType: Poison, amount: 9999 }
+    - { damageType: Mental, amount: 9999 }
+    - { damageType: Bleed, amount: 9999 }
+  - type: CFMonsterAttacks
+    attacks:
+    - name: tentacle
+      attack: 11
+      die: 10
+      bonus: 4
+      damageType: Bludgeoning
+      reachFeet: 10
+      traits: [ Agile ]
+      onHit:
+      - !type:CFExposeAfflictionEffect
+        affliction: VioletRot

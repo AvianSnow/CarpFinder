@@ -1606,6 +1606,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                && (known.Reaction.Implement is not { } kind || _implements.IsHolding(uid, kind))
                && _mobState.IsAlive(uid)
                && TryComp(uid, out CFCombatOptionsComponent? options)
+               && !options.NoReactions
                && (known.Reaction.Free || CFReactions.CanSpend(options, CFReactions.Granted, known.Reaction.Guardian))
                && (known.Reaction.FocusPoints <= 0
                    || TryComp(uid, out CFFocusPoolComponent? book) && CFFocusSystem.Remaining(book) >= known.Reaction.FocusPoints);

@@ -18,6 +18,7 @@ public enum CFSize
     Small,
     Medium,
     Large,
+    Huge,
 }
 
 /// <summary>

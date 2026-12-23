@@ -1,0 +1,68 @@
+# Giant Crab, Monster Core 2. https://www.narrative.sh/compendium/pf2e/monster/giant-crab
+# The ore crab lives inland. Its iron shell yields ore, and it keeps the giant crab's swim Speed.
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobOreCrab
+  name: ore crab
+  description: A crab hides beneath a shell of iron ore, its heavy claws folded against the rock.
+  components:
+  - type: GhostRole
+    name: cf-ghost-ore-crab-name
+    description: cf-ghost-ore-crab-desc
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: Mobs/Elemental/orecrab.rsi
+      state: iron_crab
+  - type: DamageStateVisuals
+    states:
+      Alive: { Base: iron_crab }
+      Critical: { Base: iron_crab }
+      Dead: { Base: iron_crab }
+  - type: CFSenses
+    darkvision: true
+  - type: NightVision
+    enabled: true
+    prioritized: true
+    noiseAmount: 0
+    lightingColor: "#9BB6FF30"
+  - type: CFGOAP
+    tactics: Beast
+  - type: CFTrait
+    traits: [ Animal ]
+  - type: CFTerrainWalker
+    swimFeet: 15
+  - type: CFCombatant
+    level: 2
+    armorClass: 18
+    speedFeet: 25
+    maxHp: 25
+    currentHp: 25
+    printedFortitude: 7
+    printedReflex: 9
+    printedWill: 7
+    printedPerception: 8
+    printedAttack: 9
+    printedDamage: 4
+    trainedSkills: [ Acrobatics, Athletics, Stealth ]
+    printedSkills: { Acrobatics: 7, Athletics: 8, Stealth: 7 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 4, Dexterity: 3, Constitution: 1, Intelligence: -4, Wisdom: 2, Charisma: -3 }
+  - type: CFMonsterAttacks
+    attacks:
+    - { name: claw, attack: 9, die: 10, bonus: 4, damageType: Slashing, followUp: Grab }
+  - type: CFResistances
+    entries:
+    - { damageType: Piercing, amount: 3 }
+    - { damageType: Slashing, amount: 3 }
+  - type: CFCrabShell
+  # A Trip must create KnockedDown so the shell stays flipped until the crab stands.
+  - type: Crawler
+  - type: MobThresholds
+    thresholds: { 0: Alive, 24: Critical, 25: Dead }
+  - type: CFHarvestable
+    parts:
+    - id: CFOreIron1
+      amount: 1
+      maxAmount: 2

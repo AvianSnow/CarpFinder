@@ -1,5 +1,11 @@
 # CarpFinder roadmap: what is done
 
+## Stage 2 creatures and 2B review fixes, 23 December 2026
+
+The hydra has a Huge body. Target heads or stumps from the verb menu. Its five-headed sprite stays fixed as the count changes. One partial head injury is tracked per hydra, and an area hit counts as covering the creature. A magical or ordinary disabling damage type interrupts regeneration before the death check. The ore crab now uses the engine's knockdown state, so a critical Trip can flip it.
+
+The werewolf can change shape and has a removable bite curse. A silvered dagger can be forged at the anvil. The mole uses the same-level burrow effect. The fungus, plant and ooze batch adds rot afflictions, pollen, spores, rooting, timed ground growth and Filth Wave.
+
 ## Stage 2 roster and 2A review fixes, 23 December 2026
 
 The dungeon roster now includes three orcs, a hobgoblin archer, two bandit loadouts, two kobolds and three goblins. The scout and cavern mage share Scamper. The war chanter can heal an injured ally with Soothe. Telekinetic Hand moves a loose item with a separate Move Object action.

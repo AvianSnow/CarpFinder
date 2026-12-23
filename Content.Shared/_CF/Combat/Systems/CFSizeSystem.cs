@@ -24,6 +24,13 @@ public sealed partial class CFSizeSystem : EntitySystem
     private const float TinyReach = BodyRadius * 1.5f + TouchAllowance;
     private const float DefaultSwing = 1.5f;
 
+    private float ExtraRadius(EntityUid uid) => Size(uid) switch
+    {
+        CFSize.Large => BodyRadius,
+        CFSize.Huge => 2 * BodyRadius,
+        _ => 0f,
+    };
+
     private bool Enlarged(EntityUid user)
     {
         return CompOrNull<Content.Shared.CF.Spells.CFHumanoidFormComponent>(user)?.Enlarged == true;
@@ -46,8 +53,7 @@ public sealed partial class CFSizeSystem : EntitySystem
         return Size(user) switch
         {
             CFSize.Tiny => reach - CFMelee.MeleeRange + TinyReach,
-            CFSize.Large => reach + BodyRadius,
-            _ => reach,
+            _ => reach + ExtraRadius(user),
         };
     }
 
@@ -66,7 +72,7 @@ public sealed partial class CFSizeSystem : EntitySystem
         if (feet <= 0)
             return 0f;
 
-        return Reach(user, feet) + (Size(target) == CFSize.Large ? BodyRadius : 0f);
+        return Reach(user, feet) + ExtraRadius(target);
     }
 
     public bool InReach(EntityUid user, EntityUid target, int feet = CFFlanking.DefaultReachFeet)
@@ -101,10 +107,9 @@ public sealed partial class CFSizeSystem : EntitySystem
         var reach = Size(user) switch
         {
             CFSize.Tiny => TinyReach + Math.Max(0f, ordinaryRange - DefaultSwing),
-            CFSize.Large => ordinaryRange + BodyRadius,
-            _ => ordinaryRange,
+            _ => ordinaryRange + ExtraRadius(user),
         };
-        return reach + (Size(target) == CFSize.Large ? BodyRadius : 0f);
+        return reach + ExtraRadius(target);
     }
 
     [SubscribeLocalEvent]
@@ -144,6 +149,7 @@ public sealed partial class CFSizeSystem : EntitySystem
         {
             CFSize.Tiny => 0.5f,
             CFSize.Large => 2f,
+            CFSize.Huge => 3f,
             _ => 1f,
         };
         if (scale == 1f && combat.NormalRadius == null)

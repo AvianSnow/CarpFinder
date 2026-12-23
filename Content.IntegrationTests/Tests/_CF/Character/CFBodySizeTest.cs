@@ -17,7 +17,7 @@ public sealed class CFBodySizeMathTest
     [Test]
     public void TheSizesDoNotOverlap()
     {
-        var sizes = new[] { CFSize.Tiny, CFSize.Small, CFSize.Medium, CFSize.Large };
+        var sizes = new[] { CFSize.Tiny, CFSize.Small, CFSize.Medium, CFSize.Large, CFSize.Huge };
         for (var i = 1; i < sizes.Length; i++)
         {
             var smaller = CFBodySize.For(sizes[i - 1]);

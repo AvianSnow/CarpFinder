@@ -1,0 +1,77 @@
+# Hydra, Monster Core p. 204. https://2e.aonprd.com/Monsters.aspx?ID=3064
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobHydra
+  name: hydra
+  description: Five long necks sway above a broad scaled body. A seared stump cannot grow new heads.
+  components:
+  - type: GhostRole
+    name: cf-ghost-hydra-name
+    description: cf-ghost-hydra-desc
+  - type: Sprite
+    drawdepth: Mobs
+    scale: 1.8, 1.8
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _CF/Mobs/Creatures/Beast/hydra.rsi
+      state: live
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: live
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 4.5
+  - type: CFTerrainWalker
+    swimFeet: 25
+  - type: CFTrait
+    traits: [ Beast ]
+  - type: CFGOAP
+    tactics: Beast
+  - type: CFSenses
+    lowLightVision: true
+    impreciseFeet: 30
+  - type: CFCombatant
+    level: 6
+    armorClass: 23
+    size: Huge
+    naturalReachFeet: 10
+    speedFeet: 25
+    maxHp: 90
+    currentHp: 90
+    printedFortitude: 15
+    printedReflex: 12
+    printedWill: 10
+    printedPerception: 17
+    printedAttack: 16
+    printedDamage: 7
+    trainedSkills: [ Athletics, Stealth ]
+    printedSkills: { Athletics: 17, Stealth: 12 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 7, Dexterity: 4, Constitution: 5, Intelligence: -3, Wisdom: 2, Charisma: -1 }
+  - type: CFMonsterAttacks
+    attacks:
+    - name: fangs
+      attack: 16
+      dice: 2
+      die: 6
+      bonus: 7
+      damageType: Piercing
+      traits: [ Reach ]
+  - type: CFCombatOptions
+    naturalDice: 2
+    naturalDie: 6
+    naturalType: Piercing
+    naturalAgile: false
+    naturalFinesse: false
+    reactiveStrike: true
+  - type: CFHydra
+  - type: CFFastHealing
+    regeneration: true
+    perPulse: 15
+  - type: MobThresholds
+    thresholds: { 0: Alive, 89: Critical, 90: Dead }

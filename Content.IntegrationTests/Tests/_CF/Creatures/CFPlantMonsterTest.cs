@@ -1,0 +1,136 @@
+using System.Linq;
+using Content.IntegrationTests.Fixtures;
+using Content.Shared.Actions;
+using Content.Shared.CF.Actions;
+using Content.Shared.CF.Afflictions;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
+using Content.Shared.CF.Languages;
+using Content.Shared.CF.Lighting;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Maths;
+
+namespace Content.IntegrationTests.Tests.CF.Creatures;
+
+[TestFixture]
+[TestOf(typeof(CFPlantMonsterSystem))]
+public sealed class CFPlantMonsterTest : GameTest
+{
+    public override PoolSettings PoolSettings => new() { Connected = false };
+
+    private static readonly Box2i Footprint = new(-1, -1, 7, 2);
+
+    private CFCombatantComponent Stats(EntityUid mob) => SEntMan.GetComponent<CFCombatantComponent>(mob);
+
+    [Test]
+    public async Task ThrallGainsReachOnlyWhenBadlyWoundedAndUsesItsCreepersPollen()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var thrall = SEntMan.SpawnAttachedTo("CFMobYellowMuskThrall", map.Local(0, 0));
+            var attacker = SEntMan.SpawnAttachedTo("CFGoblinCommando", map.Local(1, 0));
+            var other = SEntMan.SpawnAttachedTo("CFMobYellowMuskThrall", map.Local(4, 0));
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(thrall);
+            Assert.That(CFReactions.CanSpend(options, CFReactions.Strike), Is.False);
+            var effects = SEntMan.System<CFEffectSystem>();
+            var attacks = SEntMan.System<CFMonsterAttackSystem>();
+            var fist = SEntMan.GetComponent<CFMonsterAttacksComponent>(thrall).Attacks[0];
+            effects.DealDamage(attacker, thrall, 7, "Slashing", false);
+            Assert.That(attacks.ReachFeet(fist), Is.EqualTo(5));
+            effects.DealDamage(attacker, thrall, 1, "Slashing", false);
+            Assert.That(attacks.ReachFeet(fist), Is.EqualTo(10));
+            Assert.That(attacks.ReachFeet(SEntMan.GetComponent<CFMonsterAttacksComponent>(other).Attacks[0]), Is.EqualTo(5));
+            var plants = SEntMan.System<CFPlantMonsterSystem>();
+            Stats(attacker).PrintedWill = -100;
+            plants.Pollen(thrall, attacker, 14);
+            Assert.That(SEntMan.HasComponent<CFPollenExposureComponent>(attacker), Is.False);
+            var parent = SEntMan.SpawnAttachedTo("CFMobYellowMuskCreeper", map.Local(-1, 0));
+            plants.Pollen(thrall, attacker, 14);
+            Assert.That(SEntMan.GetComponent<CFPollenExposureComponent>(attacker).Creeper, Is.EqualTo(parent));
+            Assert.That(SEntMan.System<CFConditionSystem>().Has(attacker, CFConditionKind.Fascinated));
+        });
+    }
+
+    [Test]
+    public async Task LeshyShotsCarryEnsnareAndSpores()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var gourd = SEntMan.SpawnAttachedTo("CFMobGourdLeshy", map.Local(0, 0));
+            var fungus = SEntMan.SpawnAttachedTo("CFMobFungusLeshy", map.Local(1, 0));
+            var target = SEntMan.SpawnAttachedTo("CFGoblinCommando", map.Local(6, 0));
+            Stats(target).PrintedReflex = -100;
+            Stats(target).PrintedFortitude = -100;
+            var shots = SEntMan.System<CFMonsterShotSystem>();
+            Assert.That(shots.TryGetReady(gourd, out var seed));
+            Assert.That(shots.TryGetReady(fungus, out var pod));
+            Assert.That(shots.InRange(gourd, seed, target));
+            var effects = SEntMan.System<CFEffectSystem>();
+            effects.Run(SEntMan.GetComponent<CFDegreeEffectsComponent>(seed).Landed,
+                new CFEffectArgs { User = gourd, Source = seed, Target = target });
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            Assert.That(bonuses.Total(target, CFBonusStat.Speed), Is.EqualTo(-10));
+            effects.Run(SEntMan.GetComponent<CFDegreeEffectsComponent>(pod).Landed,
+                new CFEffectArgs { User = fungus, Source = pod, Target = target });
+            Assert.That(bonuses.HasPersistent(target, "Poison"));
+            Assert.That(SEntMan.System<CFLightSystem>().Obscured(gourd, target), Is.EqualTo(CFObscured.Hidden));
+            SEntMan.System<CFPlantMonsterSystem>().Spores(gourd, fungus);
+            Assert.That(bonuses.HasPersistent(fungus, "Poison"), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task RotAndFilthWaveUseTheCreaturesActualEffects()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var fungus = SEntMan.SpawnAttachedTo("CFMobVioletFungus", map.Local(0, 0));
+            var mold = SEntMan.SpawnAttachedTo("CFMobSlimeMold", map.Local(1, 0));
+            var victim = SEntMan.SpawnAttachedTo("CFGoblinCommando", map.Local(2, 0));
+            var ooze = SEntMan.SpawnAttachedTo("CFMobSewerOoze", map.Local(3, 0));
+            Stats(victim).PrintedFortitude = -100;
+            Stats(victim).PrintedReflex = -100;
+            var effects = SEntMan.System<CFEffectSystem>();
+            var tentacle = SEntMan.GetComponent<CFMonsterAttacksComponent>(fungus).Attacks[0];
+            effects.Run(tentacle.OnHit, new CFEffectArgs { User = fungus, Source = fungus, Target = victim });
+            effects.Run(SEntMan.GetComponent<CFStrikeRiderComponent>(mold).OnHit,
+                new CFEffectArgs { User = mold, Source = mold, Target = victim });
+            var active = SEntMan.GetComponent<CFAfflictionsComponent>(victim).Active;
+            Assert.That(active.Select(a => a.Id.Id), Is.EquivalentTo(new[] { "VioletRot", "SlimeRot" }));
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var wave = actions.GetActions(ooze).Single(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == "CFActFilthWave");
+            var before = Stats(victim).CurrentHp;
+            actions.PerformAction(ooze, wave, new CFActivityInstantEvent());
+            Assert.That(before - Stats(victim).CurrentHp, Is.InRange(1, 4));
+            Assert.That(SEntMan.System<CFBonusSystem>().Total(victim, CFBonusStat.Speed), Is.EqualTo(-10));
+            Assert.That(actions.IsCooldownActive(wave.Comp));
+        });
+    }
+
+    [Test]
+    public async Task ChangeShapeRootsTheLeshyAndItsBurstHealsOnlyItsKind()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var gourd = SEntMan.SpawnAttachedTo("CFMobGourdLeshy", map.Local(0, 0));
+            var plant = SEntMan.SpawnAttachedTo("CFMobYellowMuskThrall", map.Local(1, 0));
+            var fungus = SEntMan.SpawnAttachedTo("CFMobLumishLeshy", map.Local(2, 0));
+            var languages = SEntMan.System<CFLanguageSystem>();
+            Assert.That(languages.Understands(plant, "PlantSpeech"));
+            Assert.That(languages.Understands(fungus, "FungusSpeech"));
+            var actions = SEntMan.System<SharedActionsSystem>();
+            var shape = actions.GetActions(gourd).Single(a => SEntMan.HasComponent<CFLeshyShapeActionComponent>(a));
+            actions.PerformAction(gourd, shape, new CFActivityInstantEvent());
+            Assert.That(SEntMan.GetComponent<CFLeshyComponent>(gourd).Rooted);
+            Stats(plant).CurrentHp = 2;
+            Stats(fungus).CurrentHp = 2;
+            SEntMan.System<CFEffectSystem>().DealDamage(fungus, gourd, 100, "Slashing", false);
+            Assert.That(Stats(plant).CurrentHp, Is.InRange(3, 10));
+            Assert.That(Stats(fungus).CurrentHp, Is.EqualTo(2));
+        });
+    }
+}

@@ -1,5 +1,5 @@
 # Bestiary 2 p. 301, creature -1. https://2e.aonprd.com/Monsters.aspx?ID=868
-# Grab and slowed 1 are active. Pollen touch needs a parent creeper. Limb extension and reaction limits are pending.
+# A wild thrall binds to a nearby creeper on first contact. Summons without a creeper cannot deliver pollen.
 - type: entity
   parent: CFBaseCreature
   id: CFMobYellowMuskThrall
@@ -34,7 +34,8 @@
       noiseAmount: 0
       lightingColor: "#9BB6FF18"
     - type: CFLanguages
-      known: [ Mindless ]
+      known: [ Mindless, PlantSpeech ]
+    - type: CFYellowMuskThrall
     - type: CFGOAP
       tactics: Mindless
     - type: CFInnateConditions
@@ -59,6 +60,9 @@
         bonus: 3
         damageType: Bludgeoning
         followUp: Grab
+        onHit:
+        - !type:CFPollenEffect
+          dc: 14
     - type: CFCombatant
       size: Medium
       level: -1
@@ -85,6 +89,7 @@
         Wisdom: 0
         Charisma: -2
     - type: CFCombatOptions
+      noReactions: true
       naturalDice: 1
       naturalDie: 4
       naturalType: Bludgeoning

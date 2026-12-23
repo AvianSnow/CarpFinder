@@ -771,6 +771,9 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public int ReactionSpent;
 
+    [DataField, AutoNetworkedField]
+    public bool NoReactions;
+
     /// <summary>Server-only. The ranger's hunted creature.</summary>
     public EntityUid? Prey;
 
@@ -938,7 +941,7 @@ public static class CFReactions
 
     public static bool CanSpend(CFCombatOptionsComponent opt, int bit, bool guardian = false)
     {
-        return opt.ReactionSpent == 0 || CanUseGuardianReaction(opt, bit, guardian);
+        return !opt.NoReactions && (opt.ReactionSpent == 0 || CanUseGuardianReaction(opt, bit, guardian));
     }
 
     public static void Spend(CFCombatOptionsComponent opt, int bit, bool guardian = false)

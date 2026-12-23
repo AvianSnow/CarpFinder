@@ -1,0 +1,11 @@
+cf-ghost-violet-fungus-name = Violet fungus
+cf-ghost-violet-fungus-desc = Lash out from ten feet away. Your tentacles inflict violet rot.
+cf-ghost-slime-mold-name = Slime mold
+cf-ghost-slime-mold-desc = Follow nearby movement and spread slime rot with your pseudopod.
+cf-ghost-yellow-musk-creeper-name = Yellow musk creeper
+cf-ghost-yellow-musk-creeper-desc = Spray pollen to fascinate nearby enemies, then strike with a long tendril.
+cf-language-plant-speech = Plant speech
+cf-language-fungus-speech = Fungus speech
+cf-leshy-rooted = You take root. Use Change Shape to move again.
+cf-leshy-mobile = You return to your walking form.
+cf-thrall-limbs = Tendrils burst from the thrall's arms, extending its reach!

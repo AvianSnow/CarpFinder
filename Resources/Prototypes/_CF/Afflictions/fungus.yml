@@ -1,0 +1,57 @@
+- type: cfAffliction
+  id: VioletRot
+  level: 3
+  dc: 20
+  traits: [ Poison ]
+  maxSeconds: 36
+  exposureCooldownSeconds: 1
+  stages:
+  - seconds: 6
+    effects:
+    - !type:CFDamageEffect { dice: 1, die: 6, damageType: Poison, scaleByDegree: false }
+    - !type:CFApplyConditionEffect { condition: Enfeebled, durationSeconds: 6 }
+  - seconds: 6
+    effects:
+    - !type:CFDamageEffect { dice: 1, die: 6, damageType: Poison, scaleByDegree: false }
+    - !type:CFApplyConditionEffect { condition: Enfeebled, durationSeconds: 6 }
+    - !type:CFApplyConditionEffect { condition: Drained, durationSeconds: 6 }
+  - seconds: 6
+    effects:
+    - !type:CFDamageEffect { dice: 2, die: 6, damageType: Poison, scaleByDegree: false }
+    - !type:CFApplyConditionEffect { condition: Enfeebled, durationSeconds: 6 }
+    - !type:CFApplyConditionEffect { condition: Drained, durationSeconds: 6 }
+
+# The 1d4-day onset is represented by its average of 2.5 in-world days.
+- type: cfAffliction
+  id: SlimeRot
+  level: 2
+  dc: 18
+  traits: [ Disease ]
+  onsetWorldMinutes: 3600
+  stages:
+  - worldMinutes: 1440
+    sickenedUntilCured: 1
+    effects:
+    - !type:CFApplyConditionEffect { condition: Enfeebled, durationSeconds: 86400 }
+  - worldMinutes: 1440
+    sickenedUntilCured: 1
+    effects:
+    - !type:CFApplyConditionEffect { condition: Enfeebled, durationSeconds: 86400 }
+  - worldMinutes: 1440
+    sickenedUntilCured: 2
+    effects:
+    - !type:CFApplyConditionEffect { condition: Drained, durationSeconds: 86400 }
+    - !type:CFApplyConditionEffect { condition: Enfeebled, value: 2, durationSeconds: 86400 }
+  - worldMinutes: 1440
+    sickenedUntilCured: 2
+    effects:
+    - !type:CFApplyConditionEffect { condition: Drained, durationSeconds: 86400 }
+    - !type:CFApplyConditionEffect { condition: Enfeebled, value: 2, durationSeconds: 86400 }
+  - worldMinutes: 1440
+    effects:
+    - !type:CFApplyConditionEffect { condition: Drained, value: 2, durationSeconds: 86400 }
+    - !type:CFApplyConditionEffect { condition: Asleep, durationSeconds: 86400 }
+  - worldMinutes: 0
+    effects:
+    - !type:CFKillEffect
+    - !type:CFSpawnEffect { prototype: CFMobSlimeMold }

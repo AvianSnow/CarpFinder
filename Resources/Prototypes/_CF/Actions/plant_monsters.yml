@@ -1,0 +1,186 @@
+- type: language
+  id: PlantSpeech
+  name: cf-language-plant-speech
+  rarity: Rare
+  syllables: [ su, wi, va, sor, len, rin, shu, tee, ri, flo ]
+
+- type: language
+  id: FungusSpeech
+  name: cf-language-fungus-speech
+  rarity: Rare
+  syllables: [ pum, uk, mor, gill, shom, tak, nu, rum, tik, ma ]
+
+- type: entity
+  parent: CFActMonsterShotBase
+  id: CFActGourdSeed
+  name: Seed
+  description: Shoot a seed up to 30 feet. On a hit, grasping vines try to ensnare the target.
+  components:
+  - type: CFTargeting
+    rangeFeet: 30
+  - type: CFMonsterShot
+    skipHeld: false
+  - type: CFProjectileDelivery
+    boltPrototype: CFSeedBolt
+  - type: CFCheck
+    fixedDc: 19
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect { dice: 1, die: 6, flat: 2, damageType: Bludgeoning }
+    landed:
+    - !type:CFEnsnareEffect
+
+- type: entity
+  parent: CFActMonsterShotBase
+  id: CFActSporePod
+  name: Spore Pod
+  description: Shoot a pod up to 30 feet. Its spores poison the target and cloud its sight.
+  components:
+  - type: CFTargeting
+    rangeFeet: 30
+  - type: CFMonsterShot
+    skipHeld: false
+  - type: CFProjectileDelivery
+    boltPrototype: CFSporeBolt
+  - type: CFCheck
+    fixedDc: 20
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect { dice: 1, die: 6, flat: 2, damageType: Bludgeoning }
+    landed:
+    - !type:CFSporeEffect
+
+- type: entity
+  parent: CFSpellBolt
+  id: CFSeedBolt
+  name: flying seed
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Flora/Farm/pumpkin.rsi
+    scale: 0.3, 0.3
+    layers:
+    - state: base1
+
+- type: entity
+  parent: CFSpellBolt
+  id: CFSporeBolt
+  name: spore pod
+  components:
+  - type: Sprite
+    sprite: _CF/Mobs/Creatures/Fungus/flyagaric.rsi
+    scale: 0.4, 0.4
+    layers:
+    - state: flyagaric
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActLeshyShape
+  name: Change Shape
+  description: Take the shape of an ordinary plant or fungus. Use again to return to your walking form.
+  components:
+  - type: CFLeshyShapeAction
+
+- type: goapTactics
+  id: FungusLeshy
+  parent: Beast
+  turnChaining: true
+  turnAbilities:
+  - action: CFActSporeCloud
+    worth: 1.6
+    minFoes: 2
+    withinTiles: 3
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSporeCloud
+  name: Spore Cloud
+  description: Unleash spores in a 15-foot emanation. Non-fungi must save against persistent poison and impaired sight.
+  components:
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFEffectAction
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 15
+    filter: All
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFSporeEffect
+
+- type: entity
+  parent: CFActBreathBase
+  id: CFActSprayPollen
+  name: Spray Pollen
+  description: A cloud of yellow pollen fascinates creatures in a 15-foot cone on a failed DC 20 Will save.
+  components:
+  - type: CFBreathWeapon
+    rechargeDice: 1
+    rechargeDie: 1
+  - type: CFAreaEffect
+    shape: Cone
+    sizeFeet: 15
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFPollenEffect { dc: 20 }
+
+- type: goapTactics
+  id: SewerOoze
+  parent: Mindless
+  turnChaining: true
+  turnAbilities:
+  - action: CFActFilthWave
+    worth: 1.7
+    minFoes: 1
+    withinTiles: 4
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActFilthWave
+  name: Filth Wave
+  description: Once a minute, splash nearby creatures with corrosive sludge that hampers movement.
+  components:
+  - type: Action
+    useDelay: 60
+  - type: CFEffectAction
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 20
+    filter: All
+  - type: CFCheck
+    defense: Reflex
+    basicSave: false
+    dcSource: Fixed
+    fixedDc: 17
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFDamageEffect { dice: 1, die: 4, damageType: Acid, scaleByDegree: false }
+    - !type:CFBonusEffect { stat: Speed, type: Status, value: -10, durationSeconds: 60 }
+    criticalFailure:
+    - !type:CFApplyConditionEffect { condition: Prone }
+
+- type: entity
+  parent: CFFillBase
+  id: CFGourdGrowth
+  name: tangled gourds
+  components:
+  - type: TimedDespawn
+    lifetime: 3600
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: _CP14/Objects/Flora/Farm/pumpkin.rsi
+    scale: 0.5, 0.5
+    layers:
+    - state: base1
+  - type: CFDifficultTerrain
+    cause: Plants
+    magical: true
+
+- type: entity
+  parent: CFGourdGrowth
+  id: CFFungusGrowth
+  name: dense mushrooms
+  components:
+  - type: Sprite
+    sprite: _CF/Mobs/Creatures/Fungus/flyagaric.rsi
+    layers:
+    - state: flyagaric

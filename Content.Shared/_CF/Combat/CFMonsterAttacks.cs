@@ -39,6 +39,10 @@ public sealed partial class CFMonsterAttack
     [DataField(required: true)]
     public string Name = string.Empty;
 
+    /// <summary>When set, only this shape can select or use the attack.</summary>
+    [DataField]
+    public CFWerewolfShape? Shape;
+
     /// <summary>The printed attack bonus, the +11 in "jaws +11".</summary>
     [DataField(required: true)]
     public int Attack;
@@ -142,7 +146,12 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
             return false;
 
         attack = comp.Attacks[Math.Clamp(comp.Current, 0, comp.Attacks.Count - 1)];
-        return true;
+        return Available(user, attack);
+    }
+
+    private bool Available(EntityUid uid, CFMonsterAttack attack)
+    {
+        return attack.Shape == null || CompOrNull<CFWerewolfComponent>(uid)?.Shape == attack.Shape;
     }
 
     /// <summary>How far an attack reaches, in feet: its own number, else its Reach trait's, else 5.</summary>
@@ -172,7 +181,7 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
                 for (var i = 0; i < ent.Comp.Attacks.Count; i++)
                 {
                     var attack = ent.Comp.Attacks[i];
-                    if (attack.NeedsGrabbed && sizes.InReach(ent, aimed, ReachFeet(attack)))
+                    if (Available(ent, attack) && attack.NeedsGrabbed && sizes.InReach(ent, aimed, ReachFeet(attack)))
                         return i;
                 }
             }
@@ -198,7 +207,7 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
         for (var i = 0; i < ent.Comp.Attacks.Count; i++)
         {
             var attack = ent.Comp.Attacks[i];
-            if (!fits(attack))
+            if (!Available(ent, attack) || !fits(attack))
                 continue;
 
             var agile = attack.Traits.Contains("Agile");
@@ -216,6 +225,9 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
     public void Select(Entity<CFMonsterAttacksComponent> ent, int index)
     {
         index = Math.Clamp(index, 0, Math.Max(0, ent.Comp.Attacks.Count - 1));
+        if (ent.Comp.Attacks.Count == 0 || !Available(ent, ent.Comp.Attacks[index]))
+            return;
+
         if (ent.Comp.Current != index)
         {
             ent.Comp.Current = index;
@@ -326,7 +338,7 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
 
         for (var i = 0; i < ent.Comp.Attacks.Count; i++)
         {
-            if (i == ent.Comp.Current)
+            if (i == ent.Comp.Current || !Available(ent, ent.Comp.Attacks[i]))
                 continue;
 
             var index = i;

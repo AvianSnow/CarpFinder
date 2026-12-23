@@ -47,6 +47,8 @@ public sealed record CFEffectArgs
 
     public bool BasicSave;
 
+    public bool AreaDamage;
+
     /// <summary>A single critical failure can apply several damage effects but costs breath only once.</summary>
     public bool BreathLost;
 

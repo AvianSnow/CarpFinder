@@ -404,6 +404,7 @@ public sealed partial class CFNestedAreaEffect : CFEffect
 
             var nested = args with
             {
+                AreaDamage = true,
                 Target = uid,
                 Position = entities.GetComponent<TransformComponent>(uid).Coordinates,
             };

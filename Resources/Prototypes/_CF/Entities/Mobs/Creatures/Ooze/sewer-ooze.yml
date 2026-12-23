@@ -1,4 +1,4 @@
-# Sewer ooze. Creature 1, Medium. Monster Core p. 256. The extra 1d4 acid is on its pseudopod (CFMonsterAttacks), and it is immune to critical hits and precision. Filth Wave is not in yet.
+# Sewer ooze. Creature 1, Medium. Monster Core p. 256.
 - type: entity
   parent: CFBaseCreature
   id: CFMobSewerOoze
@@ -31,7 +31,9 @@
       traits:
         - Ooze
     - type: CFGOAP
-      tactics: Mindless
+      tactics: SewerOoze
+    - type: ActionGrant
+      actions: [ CFActFilthWave ]
     - type: CFSenses
       darkvision: true
     - type: CFCombatant
@@ -89,4 +91,6 @@
     - type: CFResistances
       entries:
         - damageType: Acid
+          amount: 9999
+        - damageType: Bleed
           amount: 9999

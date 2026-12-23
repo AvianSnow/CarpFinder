@@ -160,6 +160,9 @@ public sealed partial class CFLightSystem : EntitySystem
             return CFObscured.None;
         if (CompOrNull<CFSensesComponent>(observer)?.Sightless == true)
             return CFObscured.Hidden;
+        if (TryComp(observer, out CFSporeVisionComponent? spores)
+            && (_transform.GetWorldPosition(observer) - _transform.GetWorldPosition(target)).Length() * CFMelee.FeetPerTile > spores.Feet)
+            return CFObscured.Hidden;
         var shroud = Shrouded(observer);
         var seesInDark = SeesInDarkness(observer);
         if (shroud && CompOrNull<CFSensesComponent>(observer)?.GreaterDarkvision != true && HasComp<MobStateComponent>(target))

@@ -95,6 +95,7 @@ public sealed partial class CFManeuverSystem
             case CFDegree.CriticalSuccess:
                 _conditions.ReleaseGrab(target);
                 _conditions.KnockProne(target);
+                EntityManager.System<CFWoodlandMonsterSystem>().Flip(target);
                 _effects.DealDamage(user, target, _effects.Roll(1, 6, 0), "Bludgeoning", critical: false);
                 _conditions.GainManeuverPanache(user);
                 _popup.PopupEntity(Loc.GetString("cf-act-trip"), target);

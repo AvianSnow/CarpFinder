@@ -1,0 +1,56 @@
+# Mole on the Badger stat block. https://gazette.ashforgestudio.com/pf2e/monster/badger
+# Burrowing uses CF's same-level disturbed soil effect.
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobMole
+  name: giant mole
+  description: This stocky burrower has broad digging claws and a keen nose.
+  components:
+  - type: GhostRole
+    name: cf-ghost-mole-name
+    description: cf-ghost-mole-desc
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _CF/Mobs/Creatures/Animal/mole.rsi
+      state: live
+  - type: DamageStateVisuals
+    states:
+      Alive: { Base: live }
+      Critical: { Base: dead }
+      Dead: { Base: dead }
+  - type: CFBurrower
+  - type: SpriteMovement
+  - type: CFSenses
+    lowLightVision: true
+    impreciseFeet: 30
+  - type: CFSmeller
+  - type: CFGOAP
+    tactics: Beast
+  - type: CFTrait
+    traits: [ Animal ]
+  - type: CFCombatant
+    level: 0
+    size: Small
+    armorClass: 15
+    speedFeet: 25
+    maxHp: 15
+    currentHp: 15
+    printedFortitude: 8
+    printedReflex: 5
+    printedWill: 6
+    printedPerception: 6
+    printedAttack: 8
+    printedDamage: 0
+    trainedSkills: [ Athletics, Stealth ]
+    printedSkills: { Athletics: 4, Stealth: 6 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 0, Dexterity: 1, Constitution: 2, Intelligence: -5, Wisdom: 2, Charisma: -2 }
+  - type: CFMonsterAttacks
+    attacks:
+    - { name: jaws, attack: 8, die: 8, damageType: Piercing }
+    - { name: claw, attack: 8, die: 6, damageType: Slashing, traits: [ Agile ] }
+  - type: CFMonsterFerocity
+  - type: MobThresholds
+    thresholds: { 0: Alive, 14: Critical, 15: Dead }

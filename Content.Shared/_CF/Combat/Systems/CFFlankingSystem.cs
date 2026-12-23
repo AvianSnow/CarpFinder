@@ -385,6 +385,13 @@ public sealed partial class CFFlankingSystem : EntitySystem
 
     private void Evaluate(EntityUid target)
     {
+        // A hydra's all-around vision prevents flanking, but not other sources of off-guard.
+        if (HasComp<CFHydraComponent>(target))
+        {
+            Clear(target, announce: false);
+            return;
+        }
+
         if (!TryComp(target, out MobStateComponent? state) || IsDeadOrDying(target, state))
         {
             Clear(target, announce: false);

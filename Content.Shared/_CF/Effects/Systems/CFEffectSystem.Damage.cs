@@ -116,7 +116,7 @@ public sealed partial class CFEffectSystem
     /// A creature already at 0 HP gains dying instead.
     /// </summary>
     public void DealDamage(EntityUid user, EntityUid target, int amount, string damageType, bool critical,
-        bool attackRoll = false, bool persistent = false, bool magical = false)
+        bool attackRoll = false, bool persistent = false, bool magical = false, bool area = false)
     {
         if (!_bridge.TryEnsureCombatTarget(target, out var combat, out var hardness, out var isObject))
             return;
@@ -126,8 +126,15 @@ public sealed partial class CFEffectSystem
             amount = Math.Max(0, amount - hardness);
 
         var display = amount > 0 && critical ? CFDegree.CriticalSuccess : CFDegree.Success;
+        if (!isObject && amount > 0 && !persistent && HasComp<CFHydraComponent>(target)
+            && EntityManager.System<CFHydraSystem>().RouteDamage(user, target, amount, damageType, area))
+            return;
+
         if (!isObject && _dying.IsDown(combat))
         {
+            if (amount <= 0)
+                return;
+            EntityManager.System<CFFastHealingSystem>().Deactivate(target, damageType);
             _dying.ApplyDamageWhileDown(target, combat, critical, user);
             ShowNumber(target, display, amount, damageType);
             return;

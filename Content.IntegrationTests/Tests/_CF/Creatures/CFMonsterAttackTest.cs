@@ -275,6 +275,26 @@ public sealed class CFMonsterAttackTest : GameTest
     }
 
     [Test]
+    public async Task UnrelatedTurnsDoNotHealAHydraHead()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var attacker = Spawn("CFMonsterAttackTestBeast", 0);
+            var bystander = Spawn("CFMonsterAttackTestBeast", 1);
+            var target = Spawn("CFMonsterAttackTestBeast", 2);
+            var hydra = SEntMan.EnsureComponent<CFHydraComponent>(target);
+            var system = SEntMan.System<CFHydraSystem>();
+            system.Aim(attacker, target, false);
+            Assert.That(system.RouteDamage(attacker, target, 4, "Piercing"));
+            SEntMan.EventBus.RaiseLocalEvent(bystander, new CFTurnRefilledEvent());
+            Assert.That(hydra.HeadDamage, Is.EqualTo(4));
+            SEntMan.EventBus.RaiseLocalEvent(attacker, new CFTurnRefilledEvent());
+            Assert.That(hydra.HeadDamage, Is.Zero);
+        });
+    }
+
+    [Test]
     public async Task AnEliteCreatureIsTwoBetterAndALevelHigher()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

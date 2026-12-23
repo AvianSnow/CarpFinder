@@ -1,0 +1,70 @@
+# Bestiary 2 p. 193. https://pathfinder2e.org/browse/creatures/slime-mold.html
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobSlimeMold
+  name: slime mold
+  description: A quivering mass of leaves and tangled fungal threads.
+  components:
+  - type: GhostRole
+    name: cf-ghost-slime-mold-name
+    description: cf-ghost-slime-mold-desc
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _CF/Mobs/Creatures/Ooze/slime.rsi
+      state: base
+  - type: DamageStateVisuals
+    states:
+      Alive: { Base: base }
+      Critical: { Base: base }
+      Dead: { Base: base }
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1
+    baseSprintSpeed: 1.8
+  - type: CFSenses
+    sightless: true
+    motionSenseFeet: 60
+  - type: CFLanguages
+    known: [ Mindless, FungusSpeech ]
+  - type: CFGOAP
+    tactics: Mindless
+  - type: CFCombatant
+    size: Large
+    level: 2
+    armorClass: 12
+    speedFeet: 10
+    maxHp: 60
+    currentHp: 60
+    printedFortitude: 11
+    printedReflex: 3
+    printedWill: 4
+    printedPerception: 6
+    printedAttack: 8
+    printedDamage: 3
+    trainedSkills: [ Athletics, Stealth ]
+    printedSkills: { Athletics: 7, Stealth: 6 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 3, Dexterity: 0, Constitution: 5, Intelligence: -5, Wisdom: 0, Charisma: -5 }
+  - type: CFCombatOptions
+    naturalDice: 1
+    naturalDie: 8
+    naturalType: Bludgeoning
+    naturalAgile: false
+    naturalFinesse: false
+  - type: CFTrait
+    traits: [ Fungus, Ooze, Mindless ]
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      59: Critical
+      60: Dead
+  - type: CFConditionImmunity
+    traits: [ Mental, Visual ]
+    conditions: [ Asleep, Calmed, Charmed, Frightened, Confused, Controlled, Fleeing ]
+    criticalHits: true
+    precision: true
+  - type: CFStrikeRider
+    onHit:
+    - !type:CFExposeAfflictionEffect
+      affliction: SlimeRot

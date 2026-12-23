@@ -599,6 +599,7 @@ public sealed partial class CFEffectSystem : EntitySystem
             return false;
 
         var args = BuildArgs(source, user, target, Transform(target).Coordinates, check, out var stats);
+        args.AreaDamage = areaOrigin != null;
 
         // Immune to what this is: a mental effect on a skeleton, poison on a dragon.
         if (user != target && _conditions.IsImmuneToTraits(target, args.Traits)

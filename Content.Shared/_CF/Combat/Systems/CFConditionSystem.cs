@@ -690,6 +690,16 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (!TryComp(uid, out CFCombatOptionsComponent? opt))
             return false;
 
+        if (bit == CFReactions.Strike && TryComp(uid, out CFHydraComponent? hydra))
+        {
+            if (Incapacitated(uid) || IsConfused(uid) || !opt.ReactiveStrike || hydra.StrikesLeft <= 0)
+                return false;
+
+            hydra.StrikesLeft--;
+            if (hydra.StrikesLeft > 0)
+                return true;
+        }
+
         if (Incapacitated(uid) || !CFReactions.Knows(opt, bit) || !CFReactions.CanSpend(opt, bit))
             return false;
 
@@ -1546,7 +1556,10 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <summary>Bonuses to one skill: those to all skills, and those to this skill alone.</summary>
     public int SkillBonus(EntityUid uid, string skill, CFBonusStat? also = null)
     {
-        return _bonuses.Total(uid, CFBonusStat.SkillChecks, also, skill: skill) - (Value(uid, CFConditionKind.Fascinated) > 0 ? 2 : 0);
+        var aquatic = skill == "Stealth" && HasComp<CFHydraComponent>(uid)
+            && TryComp(uid, out CFTerrainWalkerComponent? walker) && walker.Water != CFWaterState.Dry;
+        return _bonuses.Total(uid, CFBonusStat.SkillChecks, also, skill: skill, circumstanceFloor: aquatic ? 3 : 0)
+               - (Value(uid, CFConditionKind.Fascinated) > 0 ? 2 : 0);
     }
 
     /// <summary>Stupefied value: a penalty to Will saves and Perception.</summary>

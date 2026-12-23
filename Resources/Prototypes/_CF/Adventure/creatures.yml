@@ -22,6 +22,7 @@
   - CFMobGiantRat
   - CFMobGiantFrog
   - CFMobSewerOoze
+  - CFMobSlimeMold
   - CFMobHuntingSpider
 
 - type: creaturePool
@@ -60,6 +61,11 @@
 - type: creaturePool
   id: ForestBeasts
   creatures:
+  - CFMobWerewolf
+  - CFMobMole
+  - CFMobGourdLeshy
+  - CFMobYellowMuskCreeper
+  - CFMobYellowMuskThrall
   - CFMobWolf
   - CFMobDireWolf
   - CFMobBoar
@@ -85,6 +91,12 @@
   id: CaveDwellers
   includes: [ Vermin ]
   creatures:
+  - CFMobOreCrab
+  - CFMobMole
+  - CFMobVioletFungus
+  - CFMobFungusLeshy
+  - CFMobLumishLeshy
+  - CFMobHydra
   - CFKoboldWarrior
   - CFMobVelociraptor
   - CFMobBoar

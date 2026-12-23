@@ -135,7 +135,8 @@ public sealed partial class CFDamageEffect : CFEffect
 
             system.DealDamage(args.User, target, amount, damageType, critical,
                 attackRoll: args.Defense == CFDefenseType.ArmorClass,
-                magical: args.Traits.Contains("Magical") || entities.HasComponent<CFSpellComponent>(args.Source));
+                magical: args.Traits.Contains("Magical") || entities.HasComponent<CFSpellComponent>(args.Source),
+                area: args.AreaDamage);
             entities.System<Content.Shared.CF.Spells.CFSpellshapeSystem>().NoteDamage(args.User, args.Source, amount);
         }
 

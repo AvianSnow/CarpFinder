@@ -1,4 +1,5 @@
 using Content.Shared.CF.Spells;
+using Content.Shared.CF.Combat;
 using Robust.Client.GameObjects;
 using Robust.Shared.Utility;
 
@@ -27,6 +28,18 @@ public sealed partial class CFBattleFormVisualsSystem : EntitySystem
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
+
+        var wolves = EntityQueryEnumerator<CFWerewolfComponent, SpriteComponent>();
+        while (wolves.MoveNext(out var wolf, out var body, out var appearance))
+        {
+            if (HasComp<CFBattleFormComponent>(wolf))
+                continue;
+
+            if (body.Shape == CFWerewolfShape.Human)
+                Restore(wolf);
+            else
+                Show((wolf, appearance), body.Shape == CFWerewolfShape.Hybrid ? body.Hybrid : body.Wolf);
+        }
 
         var query = EntityQueryEnumerator<CFBattleFormComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var form, out var sprite))
@@ -70,12 +83,23 @@ public sealed partial class CFBattleFormVisualsSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnFormEnded(Entity<CFBattleFormComponent> ent, ref ComponentShutdown args)
     {
+        Restore(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnWolfEnded(Entity<CFWerewolfComponent> ent, ref ComponentShutdown args)
+    {
+        Restore(ent);
+    }
+
+    private void Restore(EntityUid ent)
+    {
         if (!TryComp(ent, out CFBattleFormHiddenComponent? hidden))
             return;
 
         if (TryComp(ent, out SpriteComponent? sprite))
         {
-            _sprite.RemoveLayer((ent.Owner, sprite), LayerKey, false);
+            _sprite.RemoveLayer((ent, sprite), LayerKey, false);
             foreach (var layer in hidden.Hidden)
             {
                 _sprite.LayerSetVisible(layer, true);

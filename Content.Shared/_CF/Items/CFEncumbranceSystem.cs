@@ -89,6 +89,7 @@ public sealed partial class CFEncumbranceSystem : EntitySystem
                 CFSize.Tiny => 20,
                 CFSize.Small => 60,
                 CFSize.Large => 240,
+                CFSize.Huge => 480,
                 _ => 120,
             };
         }

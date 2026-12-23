@@ -171,7 +171,7 @@ public sealed partial class CFDyingSystem : EntitySystem
             attackerOptions.LastDroppedEnemyAt = _timing.CurTime;
 
         combatant.CurrentHp = 0;
-        if (combatant.DiesAtZeroHp)
+        if (combatant.DiesAtZeroHp && !EntityManager.System<CFFastHealingSystem>().Active(target))
         {
             if (EntityManager.System<CFWarbandSystem>().TryFerocity(target, combatant))
             {
@@ -481,10 +481,14 @@ public sealed partial class CFDyingSystem : EntitySystem
             PopupPvs(Loc.GetString("cf-combat-tough-to-kill"), target, PopupType.Medium);
         }
 
+        var deathValue = DeathValue(target);
+        if (value >= deathValue && EntityManager.System<CFFastHealingSystem>().Active(target))
+            value = deathValue - 1;
+
         combatant.Dying = Math.Max(0, value);
         Dirty(target, combatant);
 
-        if (combatant.Dying >= DeathValue(target))
+        if (combatant.Dying >= deathValue)
             return !Die(target, combatant, origin);
 
         if (combatant.Dying > 0)

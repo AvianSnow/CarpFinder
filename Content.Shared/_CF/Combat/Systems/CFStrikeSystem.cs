@@ -156,6 +156,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
         }
 
         var fist = UnarmedStats(args.User);
+        if (TryComp(args.User, out CFHydraComponent? hydra)
+            && EntityManager.System<CFHydraSystem>().TryAssault(args.User, hydra, args.HitEntities, fist))
+            return;
+
         if (TryFeatSwing(args, fist, weapon.Owner))
             return;
 
@@ -434,7 +438,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
             return;
 
         var origin = _transform.GetMapCoordinates(actor);
-        foreach (var uid in _lookup.GetEntitiesInRange(origin, CFMelee.MeleeRange + 0.7f))
+        // Include a Huge creature with ten-foot natural reach. InReach still checks each candidate.
+        foreach (var uid in _lookup.GetEntitiesInRange(origin, 4f))
         {
             if (uid == actor || !TryComp(uid, out CFCombatOptionsComponent? opt) || !opt.ReactiveStrike)
                 continue;
@@ -596,7 +601,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (alreadyDown)
             acPenalty = DownedAcPenalty;
         else if (!isObject && _conditions.IsProne(target))
-            acPenalty = CFFlanking.OffGuardAcPenalty;
+            acPenalty = EntityManager.System<CFWoodlandMonsterSystem>().Flipped(target)
+                ? 4 : CFFlanking.OffGuardAcPenalty;
         else if (!isObject && IsOffGuardForStrike(user, target, melee, unseen))
             acPenalty = CFFlanking.OffGuardAcPenalty;
 
@@ -788,6 +794,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         bool ignoreConcealed = false,
         Action<EntityUid>? onSneakHit = null)
     {
+        if (weaponUid != user && CompOrNull<CFWerewolfComponent>(user)?.Shape == CFWerewolfShape.Wolf)
+            return false;
+
         // A confused creature's melee Strike lands on whoever is in reach, friend or foe.
         if (melee && _net.IsServer && _conditions.IsConfused(user))
             target = ConfusedTarget(user, target, weapon.Traits.Reach);
@@ -903,6 +912,14 @@ public sealed partial class CFStrikeSystem : EntitySystem
         }
 
         var targetAc = ArmorClassAgainst(user, target, defender, melee, unseen, isObject, alreadyDown, ignoreConcealed);
+        var scuttled = !isObject && !alreadyDown && HasComp<CFCrabShellComponent>(target)
+                       && EntityManager.System<CFWoodlandMonsterSystem>().TryScuttle(target, user);
+        if (scuttled)
+        {
+            var circumstance = Math.Max(_bonuses.TotalOfType(target, CFBonusStat.ArmorClass, CFBonusType.Circumstance),
+                _cover.AcBonus(target, user, !melee, ignoreConcealed));
+            targetAc += Math.Max(0, 2 - circumstance);
+        }
         attackBonus += _conditions.NoteAttackRoll(user, target, melee);
 
         var rolled = weapon with { DamageType = ChooseDamageType(target, weapon) };
@@ -1051,8 +1068,17 @@ public sealed partial class CFStrikeSystem : EntitySystem
         {
             if (alreadyDown)
             {
-                // Damage while dying / unconscious at 0 HP increases dying (can kill at dying 4).
-                _dying.ApplyDamageWhileDown(target, defender, criticalHit, user);
+                // A downed hydra can still lose a head. Damage that stops regeneration does so before dying increases.
+                if (HasComp<CFHydraComponent>(target) && CompOrNull<CFHydraAimComponent>(user)?.Target == target)
+                {
+                    damage = CFMelee.RollStrikeDamage(_random, rolled, damageMod, criticalHit, bonusDamage);
+                    _effects.DealDamage(user, target, damage, rolled.DamageType, criticalHit, attackRoll: true);
+                }
+                else
+                {
+                    EntityManager.System<CFFastHealingSystem>().Deactivate(target, rolled.DamageType);
+                    _dying.ApplyDamageWhileDown(target, defender, criticalHit, user);
+                }
             }
             else
             {
@@ -1077,6 +1103,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 var specialization = _weapons.SpecializationDamage(attackerCombat, style, weapon);
                 damage = CFMelee.RollStrikeDamage(_random, rolled, damageMod + specialization.Weapon, doubled, extra);
                 var weakness = isObject ? 0 : _bonuses.ExploitedWeakness(style, target);
+                if (HasComp<CFWerewolfComponent>(target))
+                    weakness = Math.Max(weakness, EntityManager.System<CFWoodlandMonsterSystem>().SilverWeakness(target, weaponUid));
                 var magical = rolled.Potency > 0 || rolled.Striking > 0 || style?.Exploited == target
                     || _bonuses.LightMakesStrikeMagical(target, user, weaponUid)
                     || rolled.Traits.Unarmed && CompOrNull<CFCompanionComponent>(user)?.Advanced == true;
@@ -1102,10 +1130,14 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
                 if (damage > 0)
                 {
-                    defender.CurrentHp = Math.Max(0, defender.CurrentHp - damage);
-                    Dirty(target, defender);
-                    MirrorToSs14(user, target, defender, damage, rolled.DamageType, isObject);
-                    RaiseDamaged(target, user, damage, rolled.DamageType, doubled);
+                    if (!HasComp<CFHydraComponent>(target)
+                        || !EntityManager.System<CFHydraSystem>().RouteDamage(user, target, damage, rolled.DamageType))
+                    {
+                        defender.CurrentHp = Math.Max(0, defender.CurrentHp - damage);
+                        Dirty(target, defender);
+                        MirrorToSs14(user, target, defender, damage, rolled.DamageType, isObject);
+                        RaiseDamaged(target, user, damage, rolled.DamageType, doubled);
+                    }
                     ApplyTailToxin(user, target, style, rolled.DamageType, rolled.Traits.Unarmed, isObject, rolled.Item != null);
                     ApplySparkFist(user, target, style, rolled, isObject);
                     ApplyBespell(user, target, style, criticalHit, isObject);
@@ -1129,7 +1161,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 if (specialization.Spirit > 0 && !isObject && defender.CurrentHp > 0)
                     _effects.DealDamage(user, target, doubled ? specialization.Spirit * 2 : specialization.Spirit, "Spirit", critical: false);
 
-                if (!isObject && defender.CurrentHp <= 0)
+                if (!isObject && defender.CurrentHp <= 0 && !_mobState.IsDead(target))
                 {
                     if (_dying.KnockOut(target, defender, criticalHit, user))
                     {
@@ -1237,6 +1269,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         var resolvedEvent = new CFStrikeResolvedEvent(user, target, degree, damage, melee, rolled.DamageType);
         RaiseLocalEvent(weaponUid, ref resolvedEvent);
+        if (scuttled && !TerminatingOrDeleted(target))
+            EntityManager.System<CFWoodlandMonsterSystem>().FinishScuttle(target, user);
         resolved?.Invoke(degree, damage);
         if (sneakHit && damage > 0)
             onSneakHit?.Invoke(target);
