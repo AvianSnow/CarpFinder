@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5U, 23 December 2026
+
+Topple uses the shared emanation and line of effect rules at the original fall location. A creature two tiles away is in range even on the diagonal. A wall or a third tile keeps an enemy out. The diagonal test uses its own six-by-three area on the arena. The Tools build, 126 focused tests and 999 wider tests passed. A boar and sickle spawned in the 3m06s headless round. The client returned to the menu.
+
 ## Stage 5T, 23 December 2026
 
 A standalone Trip that knocks a larger enemy prone opens Topple the Titans. Keep the final die and total after reactions and the location of the fall. Another paid action or six seconds ends the opportunity. Uses the existing faction protections and a one-minute cooldown. Rules checked against [Topple the Titans](https://pf2e.fyi/feat/topple-the-titans). Tools passed and a boar and sickle spawned during a 3m06s headless round. The linter reported 262 unrelated errors. A boundary assertion failed in isolation after the focused run reported 111 passes and one skip. Stage 5U addresses that failure.

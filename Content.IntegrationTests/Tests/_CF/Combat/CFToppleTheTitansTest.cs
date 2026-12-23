@@ -61,9 +61,9 @@ public sealed class CFToppleTheTitansTest : GameTest
     private CFConditionSystem Conditions => SEntMan.System<CFConditionSystem>();
     private CFCombatantComponent Stats(EntityUid uid) => SEntMan.GetComponent<CFCombatantComponent>(uid);
 
-    private async Task SetupHero()
+    private async Task SetupHero(Box2i? footprint = null)
     {
-        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 7, 2), avoidStructures: true);
+        _map = await CFDevMap.Load(Pair, footprint ?? new Box2i(-1, -1, 7, 2), avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
             _hero = SEntMan.SpawnAttachedTo("CFToppleTestHero", _map.Local(0, 0));
@@ -160,6 +160,25 @@ public sealed class CFToppleTheTitansTest : GameTest
             Assert.That(Maneuvers.TryUse(_hero, CFBasicAction.Trip, second), Is.True);
             Assert.That(SEntMan.HasComponent<CFTopplePendingComponent>(_hero), Is.False);
             Assert.That(Perform(), Is.False, "A new Trip cannot bypass the one-minute frequency.");
+        });
+    }
+
+    [Test]
+    public async Task EmanationReachesDiagonalTilesButStopsAtWallsAndTheThirdTile()
+    {
+        await SetupHero(new Box2i(-2, 0, 4, 3));
+        await Server.WaitAssertion(() =>
+        {
+            var titan = Foe(1, 0, CFSize.Large);
+            var diagonal = Foe(-1, 2);
+            var outside = Foe(-2, 1);
+            var blocked = Foe(3, 0);
+            SEntMan.SpawnAttachedTo("CFWallWooden", _map.Local(2, 0));
+            Assert.That(Maneuvers.TryUse(_hero, CFBasicAction.Trip, titan));
+            Assert.That(Perform());
+            Assert.That(Conditions.IsProne(diagonal), Is.True);
+            Assert.That(Conditions.IsProne(outside), Is.False);
+            Assert.That(Conditions.IsProne(blocked), Is.False);
         });
     }
 

@@ -3,13 +3,12 @@ using Content.Shared.Actions.Events;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
-using Content.Shared.CF.Effects.Areas;
 
 namespace Content.Shared.CF.Actions;
 
 public sealed partial class CFManeuverSystem
 {
-    private const float ToppleRadius = 10f / CFAreaGrid.FeetPerTile;
+    private const int ToppleFeet = 10;
 
     private bool ToppleCoolingDown(EntityUid user)
         => TryComp(user, out CFToppleCooldownComponent? cooldown) && _timing.CurTime < cooldown.Until;
@@ -103,13 +102,16 @@ public sealed partial class CFManeuverSystem
         RemComp<CFTopplePendingComponent>(user);
         EnsureComp<CFToppleCooldownComponent>(user).Until = _timing.CurTime + TimeSpan.FromMinutes(1);
 
-        foreach (var (target, _) in _lookup.GetEntitiesInRange<CFCombatantComponent>(pending.Center, ToppleRadius))
+        // Measure the emanation and line of effect from the original fall, including diagonal tiles.
+        var targets = _effects.CollectArea(user, CFAreaShape.Emanation, ToppleFeet, pending.Center, pending.Center,
+            atPoint: true, includeCenter: true, selfAllowed: false, CFTargetFilter.Enemies, lineOfEffect: true);
+        foreach (var target in targets)
         {
-            if (target == user || target == pending.Target || !IsEnemy(user, target)
-                || _conditions.IsCharmedAgainst(user, target) || !_sizes.CanManeuver(user, target)
-                || _conditions.IsProne(target) || _conditions.IsImmune(target, CFConditionKind.Prone)
-                || !pending.Center.InRange(_transform.GetMapCoordinates(target), ToppleRadius)
-                || !_interaction.InRangeUnobstructed(target, pending.Center, ToppleRadius + 0.1f))
+            if (target == pending.Target || !HasComp<CFCombatantComponent>(target) || !_mobState.IsAlive(target))
+                continue;
+
+            if (_conditions.IsCharmedAgainst(user, target) || !_sizes.CanManeuver(user, target)
+                || _conditions.IsProne(target) || _conditions.IsImmune(target, CFConditionKind.Prone))
                 continue;
 
             // Keep the original natural die for degree shifts. No new roll, MAP, or failure backlash.

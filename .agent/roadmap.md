@@ -410,13 +410,21 @@ The Tools build and 971 tests passed. A single rat swarm spawned during a 3m10s 
 ### Stage 5T. Topple the Titans
 
 - [x] Offer the Exemplar a follow-up after a successful Trip against a larger enemy.
-- [ ] Compare the same Athletics result against nearby creatures. Check area, cost, cooldown and invalidation.
+- [x] Compare the same Athletics result against nearby creatures. Check area, cost, cooldown and invalidation.
 
 The Tools build and 111 of 112 focused tests passed. A skipped case failed in isolation at the 10-foot boundary. Stage 5U tracks the fix. A boar and sickle spawned during a 3m06s headless round. The linter reported 262 unrelated errors.
 
 ### Stage 5U. Topple area review fix
 
-- [ ] Use the shared emanation rules at the original fall location. Test the boundary, diagonal tiles, walls and distant enemies.
+- [x] Use the shared emanation rules at the original fall location. Test the boundary, diagonal tiles, walls and distant enemies.
+
+The Tools build, 126 focused tests and all 999 broader tests passed. A boar and sickle spawned during a 3m06s headless round.
+
+### Stage 5V. Dastardly Dash
+
+- [ ] Grant the level 4 Swashbuckler feat. Offer Trip and allow Dirty Trick when known.
+- [ ] Check travel up to half Speed, interrupted movement, reach, action cost, Flourish and attack penalties.
+- [ ] Check whether changing styles removes Dirty Trick when it came from Rascal alone.
 
 ### Class milestones
 
@@ -430,7 +438,7 @@ The Tools build and 111 of 112 focused tests passed. A skipped case failed in is
 
 ### Shared class mechanics
 
-- [ ] Strikes that add a maneuver: Topple the Titans, Dastardly Dash, Leading Dance, living hair's trip, the wolf's Knockdown choice.
+- [ ] Strikes that add a maneuver: Dastardly Dash, Leading Dance, living hair's trip, the wolf's Knockdown choice.
 - [ ] Two Strikes as one: Paired Shots, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
 - [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step.
 - [ ] Reactions that move: Defensive Swap, Exploit Blunder, Clever Gambit, Nimble Reprisal, Unimpeded Step, Divert Streamflow, Distant Waterbird's Poise, Intercept Attack's Step.
