@@ -633,9 +633,6 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.CanRage:
                 options.CanRage = true;
                 break;
-            case CFCombatOption.PanacheStyle:
-                options.PanacheStyle = true;
-                break;
             case CFCombatOption.Spellstrike:
                 options.Spellstrike = true;
                 break;
@@ -717,20 +714,8 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.PanacheDisarm:
                 options.PanacheDisarm = true;
                 break;
-            case CFCombatOption.WitPanache:
-                options.WitPanache = true;
-                break;
-            case CFCombatOption.RascalPanache:
-                options.RascalPanache = true;
-                break;
-            case CFCombatOption.Battledancer:
-                options.Battledancer = true;
-                break;
             case CFCombatOption.FocusedFascination:
                 options.FocusedFascination = true;
-                break;
-            case CFCombatOption.PanacheDiversion:
-                options.PanacheDiversion = true;
                 break;
             case CFCombatOption.FlyingBlade:
                 options.FlyingBlade = true;
@@ -878,9 +863,6 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
                 break;
             case CFCombatOption.SorcerousPotency:
                 options.SorcerousPotency = true;
-                break;
-            case CFCombatOption.PanacheManeuvers:
-                options.PanacheManeuvers = true;
                 break;
             case CFCombatOption.SlingerPrecision:
                 options.SlingerPrecision = true;

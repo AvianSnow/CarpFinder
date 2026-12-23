@@ -27,6 +27,10 @@ public enum CFBonusWhile : byte
 [DataDefinition]
 public sealed partial class CFWhileBonus
 {
+    /// <summary>Character grant that contributed this bonus, if any.</summary>
+    [DataField]
+    public string? GrantSource;
+
     [DataField(required: true)]
     public CFBonusWhile While;
 

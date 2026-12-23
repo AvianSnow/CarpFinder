@@ -207,7 +207,7 @@ public sealed partial class CFGrantBonus : CFGrant
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        entities.System<CFBonusSystem>().AddPermanentBonus(args.Mob, Stat, Type, Value, Trait, Skill?.Id);
+        entities.System<CFBonusSystem>().AddPermanentBonus(args.Mob, Stat, Type, Value, Trait, Skill?.Id, args.Source);
     }
 }
 
@@ -239,6 +239,7 @@ public sealed partial class CFGrantWhile : CFGrant
     {
         entities.System<CFWhileBonusSystem>().Add(args.Mob, new CFWhileBonus
         {
+            GrantSource = args.Source,
             While = While,
             Stat = Stat,
             Type = Type,

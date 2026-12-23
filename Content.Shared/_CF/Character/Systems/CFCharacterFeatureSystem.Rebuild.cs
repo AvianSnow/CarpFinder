@@ -13,7 +13,8 @@ public sealed partial class CFCharacterFeatureSystem
         => (feature.Grants.Count != 0 || feature.Choices.Count != 0)
             && feature.Choices.All(choice => choice.Kind == CFOptionChoiceKind.WeaponGroup)
             && feature.Grants.All(grant => grant is CFGrantProficiency or CFGrantSaveUpgrade
-                or CFGrantCriticalSpecialization or CFGrantAction
+                or CFGrantCriticalSpecialization or CFGrantAction or CFGrantWhile { While: CFBonusWhile.Panache }
+                or CFGrantBonus { Stat: CFBonusStat.Speed }
                 || grant is CFGrantOption { Option: { } option, PointMark: null } && SimpleOptions.ContainsKey(option));
 
     private void ReconcileClass(EntityUid mob, CFCharacterFeaturesComponent features,
@@ -31,6 +32,7 @@ public sealed partial class CFCharacterFeatureSystem
                 removed.Add(CFOptionChoices.FeatureSource(cls, feature));
 
             EntityManager.System<CFBonusSystem>().RemoveSaveUpgrades(mob, source);
+            EntityManager.System<CFBonusSystem>().RemoveBonusesFrom(mob, source);
             if (!TryComp(mob, out CFCriticalSpecializationsComponent? critical))
                 continue;
             foreach (var grant in feature.Grants.OfType<CFGrantCriticalSpecialization>())
@@ -65,6 +67,8 @@ public sealed partial class CFCharacterFeatureSystem
     private void RemoveOption(EntityUid mob, CFCombatOptionsComponent options, CFCombatOption option)
     {
         SimpleOptions[option](options, false);
+        if (option == CFCombatOption.PanacheStyle)
+            options.Panache = false;
         Dirty(mob, options);
         if (CFReactionSystem.BuiltIn(option) is { } reaction
             && TryComp(mob, out CFReactionOrderComponent? order)

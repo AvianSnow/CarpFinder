@@ -390,7 +390,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         combatant.Wounded = 0;
         Dirty(mob, combatant);
         _features.ReconcileBuild(mob, ancestryId, heritage?.ID, classId, chosenFeats,
-            CFAttributeMath.HasDarkvision(sheet.Ancestry, heritage));
+            CFAttributeMath.HasDarkvision(sheet.Ancestry, heritage), CFClassChoices.Selected(_prototypes, checkedBuild));
         ApplyAncestry(mob, sheet.Ancestry, heritage, speedBonus);
         var languages = EnsureComp<CFLanguagesComponent>(mob);
         languages.Known = CFLanguageRules.Known(_prototypes, sheet.Ancestry, profile.CFBuild.Languages, sheet.Modifiers);

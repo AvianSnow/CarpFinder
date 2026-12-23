@@ -9,6 +9,7 @@ using Content.Shared.Actions.Components;
 using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Items;
@@ -100,19 +101,21 @@ public sealed class CFBarbarianTest : GameTest
     }
 
     /// <summary>The most one unarmed Strike took off a fresh foe, over several attempts.</summary>
-    private int HardestHit(EntityUid hero, string foeId)
+    private int RageHit(EntityUid hero, string foeId)
     {
         var strikes = SEntMan.System<CFStrikeSystem>();
-        var most = 0;
-        for (var i = 0; i < 8; i++)
-        {
-            var foe = Spawn(foeId, 1);
-            strikes.PerformStrike(hero, foe, strikes.UnarmedStats(hero), hero, melee: true);
-            most = System.Math.Max(most, StartHp - SEntMan.GetComponent<CFCombatantComponent>(foe).CurrentHp);
-            SEntMan.DeleteEntity(foe);
-        }
-
-        return most;
+        var foe = Spawn(foeId, 1);
+        var fist = strikes.UnarmedStats(hero) with { DamageDie = 1 };
+        // Guarantee a hit even on a natural 1. Normalize the actual degree instead of fishing for a critical hit.
+        var degree = CFDegree.Failure;
+        strikes.PerformStrike(hero, foe, fist, hero, melee: true, attackPenalty: 100,
+            resolved: (result, _) => degree = result);
+        var damage = StartHp - SEntMan.GetComponent<CFCombatantComponent>(foe).CurrentHp;
+        SEntMan.DeleteEntity(foe);
+        Assert.That(degree.IsSuccess(), Is.True);
+        var multiplier = degree == CFDegree.CriticalSuccess ? 2 : 1;
+        Assert.That(damage % multiplier, Is.Zero);
+        return damage / multiplier;
     }
 
     [Test]
@@ -152,24 +155,24 @@ public sealed class CFBarbarianTest : GameTest
     {
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
         int plain = 0, typed = 0, resisted = 0;
-        await Server.WaitPost(() =>
+        await Server.WaitAssertion(() =>
         {
             var hero = Spawn();
             var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
             options.Raging = true;
             options.RageDamage = 100;
-            plain = HardestHit(hero, "CFBarbarianTestFireproofFoe");
+            plain = RageHit(hero, "CFBarbarianTestFireproofFoe");
 
             options.RageDamageType = "Fire";
-            typed = HardestHit(hero, "CFBarbarianTestFoe");
-            resisted = HardestHit(hero, "CFBarbarianTestFireproofFoe");
+            typed = RageHit(hero, "CFBarbarianTestFoe");
+            resisted = RageHit(hero, "CFBarbarianTestFireproofFoe");
         });
 
         Assert.Multiple(() =>
         {
-            Assert.That(plain, Is.GreaterThanOrEqualTo(100), "Untyped, it is part of the fist's damage");
-            Assert.That(typed, Is.GreaterThanOrEqualTo(100), "As fire it still lands on a creature that burns");
-            Assert.That(resisted, Is.LessThan(100), "And a creature that resists fire shrugs it off");
+            Assert.That(plain, Is.EqualTo(51), "Agile halves the Rage bonus before adding it to the fist.");
+            Assert.That(typed, Is.EqualTo(51), "An unprotected target takes both the fist and the fire.");
+            Assert.That(resisted, Is.EqualTo(1), "Fire resistance leaves only the fist.");
         });
     }
 

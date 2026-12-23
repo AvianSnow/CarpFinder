@@ -8,6 +8,12 @@ public sealed partial class CFCharacterFeatureSystem
     // Independent flags and the three skill actions below can be taken back without changing other character benefits.
     private static readonly Dictionary<CFCombatOption, Action<CFCombatOptionsComponent, bool>> SimpleOptions = new()
     {
+        [CFCombatOption.PanacheStyle] = (c, value) => c.PanacheStyle = value,
+        [CFCombatOption.WitPanache] = (c, value) => c.WitPanache = value,
+        [CFCombatOption.RascalPanache] = (c, value) => c.RascalPanache = value,
+        [CFCombatOption.Battledancer] = (c, value) => c.Battledancer = value,
+        [CFCombatOption.PanacheDiversion] = (c, value) => c.PanacheDiversion = value,
+        [CFCombatOption.PanacheManeuvers] = (c, value) => c.PanacheManeuvers = value,
         [CFCombatOption.AcrobaticPerformer] = (c, value) => c.AcrobaticPerformer = value,
         [CFCombatOption.BattleMedicine] = (c, value) => c.BattleMedicine = value,
         [CFCombatOption.ContinualRecovery] = (c, value) => c.ContinualRecovery = value,

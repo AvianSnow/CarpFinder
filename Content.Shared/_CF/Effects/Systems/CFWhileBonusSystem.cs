@@ -43,6 +43,19 @@ public sealed partial class CFWhileBonusSystem : EntitySystem
         Refresh(uid, comp);
     }
 
+    public void RemovePanacheGrants(EntityUid uid, HashSet<string> sources)
+    {
+        if (!TryComp(uid, out CFWhileBonusesComponent? comp)
+            || comp.Bonuses.RemoveAll(b => b.While == CFBonusWhile.Panache
+                && b.GrantSource != null && sources.Contains(b.GrantSource)) == 0)
+            return;
+
+        // All active Panache bonuses share one stat source. Reapply only the surviving grants.
+        if (comp.Active.Remove(CFBonusWhile.Panache))
+            _bonuses.RemoveBonusesFrom(uid, Source(CFBonusWhile.Panache));
+        Refresh(uid, comp);
+    }
+
     public override void Update(float frameTime)
     {
         if (!_net.IsServer)

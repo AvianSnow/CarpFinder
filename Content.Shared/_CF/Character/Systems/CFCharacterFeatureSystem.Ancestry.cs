@@ -3,6 +3,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character.Grants;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Lighting;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Terrain;
@@ -107,7 +108,7 @@ public sealed partial class CFCharacterFeatureSystem
 
     /// <summary>Remove obsolete grants before a level-one build is applied to an existing body.</summary>
     public void ReconcileBuild(EntityUid mob, string? ancestry, string? heritage, string? classId,
-        IReadOnlyList<CFFeatPrototype> feats, bool darkvision)
+        IReadOnlyList<CFFeatPrototype> feats, bool darkvision, IReadOnlyList<CFClassChoicePrototype> choices)
     {
         const string vision = "body:darkvision";
         EntityManager.System<CFManeuverSystem>().CancelFlurry(mob);
@@ -116,6 +117,12 @@ public sealed partial class CFCharacterFeatureSystem
         var removed = new HashSet<string>();
         foreach (var source in features.Applied)
         {
+            const string choicePrefix = "choice:";
+            if (source.StartsWith(choicePrefix, StringComparison.Ordinal)
+                && _prototypes.TryIndex<CFClassChoicePrototype>(source[choicePrefix.Length..], out var choice)
+                && choice.Class.Id == "Swashbuckler" && !choices.Any(current => current.ID == choice.ID))
+                removed.Add(source);
+
             if (source.StartsWith("ancestry:", StringComparison.Ordinal) && source != $"ancestry:{ancestry}"
                 || source.StartsWith("heritage:", StringComparison.Ordinal) && source != $"heritage:{heritage}"
                 || source == vision && !darkvision)
@@ -130,7 +137,8 @@ public sealed partial class CFCharacterFeatureSystem
                 EntityManager.System<CFSpellbookSystem>().RemoveEntry(mob, "innate:Kitsune");
             if (id is "CFKitsuneSpellFamiliarity" or "CFAdaptedCantrip" or "CFAdaptiveAdept"
                 || _prototypes.TryIndex<CFFeatPrototype>(id, out var feat)
-                && (feat.Ancestry != null || id is "CFSteadyBalance" or "CFStudentOfTheCanon" || ReversibleClassFeat(feat))
+                && (feat.Ancestry != null || id is "CFSteadyBalance" or "CFStudentOfTheCanon"
+                    or "CFDirtyTrick" or "CFFascinatingPerformance" or "CFBonMot" || ReversibleClassFeat(feat))
                 && !feats.Any(current => current.ID == id))
             {
                 removed.Add(source);
@@ -161,9 +169,10 @@ public sealed partial class CFCharacterFeatureSystem
                 }
                 Dirty(mob, combat);
             }
-            // ReconcileClass only retires fully reversible features, so they can be replayed in full.
+            // Retired class features and styles are reversible. SelectedFeats includes their free feats.
             features.RetiredSources.UnionWith(removed.Where(source =>
-                !source.StartsWith("featTaken:", StringComparison.Ordinal) && !source.StartsWith("class:", StringComparison.Ordinal)));
+                !source.StartsWith("featTaken:", StringComparison.Ordinal) && !source.StartsWith("class:", StringComparison.Ordinal)
+                && !source.StartsWith("choice:", StringComparison.Ordinal)));
             features.Applied.ExceptWith(removed);
             features.Dreams.RemoveWhere(grant => removed.Contains(grant.Source));
             if (TryComp(mob, out CFCombatOptionsComponent? options))
@@ -171,6 +180,7 @@ public sealed partial class CFCharacterFeatureSystem
                 RestoreAttacks(mob, features, options, removed);
             }
             RemoveCombatGrants(mob, features, removed);
+            EntityManager.System<CFWhileBonusSystem>().RemovePanacheGrants(mob, removed);
             RestoreSenses(mob, features, removed);
         }
         if (darkvision && !features.Applied.Contains(vision))

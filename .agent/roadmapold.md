@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5W, 23 December 2026
+
+Rebuilding a Swashbuckler removes the previous style and its Panache effects. Bonus sources let an Entertainer keep Fascinating Performance when changing style and a character switching class lose Vivacious Speed. Tests cover all six styles and switching back. The Dragon Barbarian test uses one guaranteed hit for each defense and checks damage against the actual degree, with a fixed die and the Agile reduction. The Tools build, 175 focused tests and 1,040 broader tests passed. A single rat swarm spawned during a 3m09s headless round. The client returned to the menu.
+
 ## Stage 5V, 23 December 2026
 
 [Dastardly Dash](https://2e.aonprd.com/Feats.aspx?ID=6144) lets the Swashbuckler pick an enemy and Trip, or use Dirty Trick when available. It spends one action and uses Flourish. The game picks a straight path beside the enemy or stops short for a head-on approach. The maneuver starts after real movement and counts once toward the attack penalty. Speed increases cannot extend the chosen route. The Tools build and all Dash checks passed. Of 1,039 cases, 1,037 passed. The skipped style rebuild failed in isolation and the Dragon Barbarian test required a random critical hit. See Stage 5W. A boar and horsechopper spawned during a 3m07s headless round. The client returned to the menu. The linter reported the same 262 unrelated errors.

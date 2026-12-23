@@ -430,8 +430,14 @@ The Tools build and 141 focused cases passed. All Dash checks passed. The wider 
 
 ### Stage 5W. Swashbuckler rebuild and Barbarian test fixes
 
-- [ ] Retire obsolete style actions, feats, Panache benefits and bonuses. Preserve independent sources and verify switching back.
-- [ ] Make the Dragon Barbarian damage test check Agile Rage damage and fire resistance on any successful roll.
+- [x] Retire obsolete style actions, feats, Panache benefits and bonuses. Preserve independent sources and verify switching back.
+- [x] Make the Dragon Barbarian damage test check Agile Rage damage and fire resistance on any successful roll.
+
+The Tools build, 175 focused tests and all 1,040 broader tests passed. One rat swarm spawned during a 3m09s headless round.
+
+### Stage 5X. Dash movement reaction review fix
+
+- [ ] Keep Dastardly Dash a Stride while holding Walk, even just after a Step. Check reactions and prevent an extra action charge.
 
 ### Class milestones
 
