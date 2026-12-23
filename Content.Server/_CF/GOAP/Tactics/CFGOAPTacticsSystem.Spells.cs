@@ -130,10 +130,18 @@ public sealed partial class CFGOAPTacticsSystem
         actions = Math.Max(1, actions);
 
         // Cast on itself, or round itself, as Bless is. An emanation aimed at a point still centres on the caster.
-        // Other areas aimed at a point (a burst) are not judged yet.
         var emanation = TryComp(action, out CFAreaEffectComponent? shape) && shape.Shape == CFAreaShape.Emanation;
         if (HasComp<WorldTargetActionComponent>(action) && !emanation)
+        {
+            if (!alliesOnly && fighting && shape != null && ent.Comp.Target is { } aim
+                && SafeArea(ent, action, aim))
+            {
+                var worth = Worth(ent, action, mode, aim, tactics, fighting);
+                if (worth > cost)
+                    choices.Add(new CFGOAPCastChoice(action, mode, aim, actions, (worth - cost) / actions));
+            }
             return;
+        }
 
         if (HasComp<InstantActionComponent>(action) || emanation)
         {
@@ -170,7 +178,7 @@ public sealed partial class CFGOAPTacticsSystem
         foreach (var other in _castCandidates)
         {
             var foe = Foe(ent, other);
-            if (alliesOnly && foe
+            if ((alliesOnly || !fighting) && foe
                 || !foe && !Friend(ent, other)
                 || !_effects.CanTarget(action, ent, other)
                 || !_effects.InRange(action, ent, other)
@@ -183,6 +191,58 @@ public sealed partial class CFGOAPTacticsSystem
             if (worth > 0f)
                 choices.Add(new CFGOAPCastChoice(action, mode, other, actions, (worth - cost) / actions));
         }
+    }
+
+    /// <summary>Aim at the current enemy, checking the same footprint the spell will fill.
+    /// Keep known allies and bystanders out of it even when the spell filters them out.</summary>
+    private bool SafeArea(Entity<CFGOAPComponent> ent, EntityUid action, EntityUid aim)
+    {
+        if (!Foe(ent, aim) || !_castCandidates.Contains(aim)
+            || !_examine.InRangeUnOccluded(ent, aim, CastSearchTiles)
+            || !_effects.CanTarget(action, ent, aim))
+            return false;
+
+        var point = _transform.GetMapCoordinates(aim);
+        if (!_effects.InRange(action, ent, point)
+            || !_effects.AreaTiles(action, ent, point, out var grid, out var tiles)
+            || !tiles.Contains(_maps.TileIndicesFor(grid.Owner, grid.Comp, point))
+            || !_effects.CreaturesInTiles(action, ent, grid, tiles).Contains(aim))
+            return false;
+
+        foreach (var other in _castCandidates)
+        {
+            if (other == aim || Transform(other).GridUid != grid.Owner
+                || other == ent.Owner && !Comp<CFAreaEffectComponent>(action).IncludeSelf)
+                continue;
+
+            var location = _transform.GetMapCoordinates(other);
+            if (tiles.Contains(_maps.TileIndicesFor(grid.Owner, grid.Comp, location))
+                && _factions.GetAlliance(ent, other) != CFAlliance.Opposition)
+                return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>Movement and changing targets can invalidate an aimed spell between planning and casting.</summary>
+    public bool CanStillAim(EntityUid caster, EntityUid action, EntityUid target)
+    {
+        if (!TryComp(caster, out CFGOAPComponent? brain))
+            return false;
+
+        Entity<CFGOAPComponent> ent = (caster, brain);
+        if (HasComp<WorldTargetActionComponent>(action))
+        {
+            Candidates(caster);
+            return brain.Target == target && (brain.Facts & (ulong) CFGOAPFact.TargetVisible) != 0
+                   && SafeArea(ent, action, target);
+        }
+
+        return (Friend(caster, target) || Foe(ent, target) && (brain.Facts & (ulong) CFGOAPFact.TargetVisible) != 0)
+               && _effects.CanTarget(action, caster, target)
+               && _effects.InRange(action, caster, target)
+               && (caster == target || _influence.CanLocate(caster, target)
+                   && _examine.InRangeUnOccluded(caster, target, CastSearchTiles));
     }
 
     private bool PassesArea(EntityUid user, EntityUid other, CFTargetFilter filter)
@@ -312,6 +372,13 @@ public sealed partial class CFGOAPTacticsSystem
 
             case CFStabilizeEffect:
                 return !foe && Dying(target) ? tactics.Rescue : 0f;
+
+            case CFApplyConditionEffect { Condition: CFConditionKind.Prone } prone:
+                return foe && !_conditions.IsProne(target)
+                           && (prone.OnlyMode == 0 || prone.OnlyMode == mode)
+                           && (prone.OnlyModes.Count == 0 || prone.OnlyModes.Contains(mode))
+                    ? tactics.Strike * lands
+                    : 0f;
 
             case CFDamageEffect damage:
             {

@@ -307,3 +307,20 @@
   - CFMobViper
   count: 4
   routAt: 0
+
+# Two different combat roles. Keep each goblin's own tactics and actions when joining the group.
+- type: encounter
+  id: GoblinFireteam
+  mobs:
+  - CFGoblinCommando
+  - CFGoblinPyro
+  count: 2
+
+- type: entity
+  parent: CFEncounterSpawner
+  id: CFEncounterSpawnerGoblinFireteam
+  name: goblin commando and pyro spawner
+  description: Spawns a goblin commando and a pyro when an adventurer comes within 90 feet.
+  components:
+  - type: CFGOAPEncounterSpawner
+    encounter: GoblinFireteam

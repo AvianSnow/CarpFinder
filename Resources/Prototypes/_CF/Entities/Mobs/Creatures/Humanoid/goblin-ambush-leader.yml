@@ -7,7 +7,7 @@
 # It leads the GoblinAmbush encounter, and works alone too, in phases (directives GoblinLeader): it lays its two traps
 # while the foe is far off, then shoots in turns from cover and out of reach to draw them over the traps, and runs when
 # outnumbered two to one or badly hurt. With its arrows gone it draws the blade.
-# Not in yet: Goblin Scuttle, the horsechopper's reach and trip, and riding a goblin dog.
+# Not in yet: the horsechopper's reach and trip, and riding a goblin dog.
 - type: startingGear
   id: CFGoblinAmbushLeaderGear
   equipment:

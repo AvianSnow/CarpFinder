@@ -6,6 +6,7 @@ using Content.Server.CF.Character;
 using Content.Server.CF.GOAP;
 using Content.Server.CF.GOAP.Tactics;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
 using Content.Shared.CF.Spells;
@@ -313,6 +314,52 @@ public sealed class CFGOAPSpellTest : GameTest
         caster.Comp.Target = foe;
         caster.Comp.Facts |= (ulong) CFGOAPFact.TargetVisible;
         return foe;
+    }
+
+    [Test]
+    public async Task PyroChecksTheConeAgainWhenAnAllyMovesIntoIt()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var uid = SEntMan.SpawnAttachedTo("CFGoblinPyro", _map.Local(0, 0));
+            Entity<CFGOAPComponent> pyro = (uid, SEntMan.GetComponent<CFGOAPComponent>(uid));
+            var foe = Foe(pyro, 3);
+            var book = SEntMan.GetComponent<CFSpellbookComponent>(uid).Entries.Single();
+            Assert.That(book.Slots[1], Is.EqualTo(3));
+            Assert.That(book.Prepared, Is.False);
+            var stats = CFCasting.Spellcasting(Server.ProtoMan, SEntMan.GetComponent<CFCombatantComponent>(uid),
+                SEntMan.GetComponent<CFAbilityScoreComponent>(uid), book);
+            Assert.That(stats.AttackBonus, Is.EqualTo(6));
+            Assert.That(stats.Dc, Is.EqualTo(16));
+            var cone = Choices(pyro).Single(c => SpellOf(c) == "BreatheFire");
+            Assert.That(cone.Target, Is.EqualTo(foe));
+            Assert.That(Tactics.CanStillAim(uid, cone.Spell, foe));
+            Rat(1);
+            Assert.That(Tactics.CanStillAim(uid, cone.Spell, foe), Is.False);
+            Assert.That(Choices(pyro).Select(SpellOf), Does.Not.Contain("BreatheFire"));
+            Assert.That(book.Expended[1], Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task PyroUsesIgnitionBeyondTheConeAndRejectsLostTargets()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var uid = SEntMan.SpawnAttachedTo("CFGoblinPyro", _map.Local(0, 0));
+            Entity<CFGOAPComponent> pyro = (uid, SEntMan.GetComponent<CFGOAPComponent>(uid));
+            var foe = Foe(pyro, 5);
+            var choices = Choices(pyro);
+            Assert.That(choices.Select(SpellOf), Does.Not.Contain("BreatheFire"));
+            var bolt = choices.Single(c => SpellOf(c) == "Ignition");
+            Assert.That(bolt.Target, Is.EqualTo(foe));
+            Assert.That(Tactics.CanStillAim(uid, bolt.Spell, foe));
+            pyro.Comp.Facts &= ~(ulong) CFGOAPFact.TargetVisible;
+            Assert.That(Tactics.CanStillAim(uid, bolt.Spell, foe), Is.False);
+            Assert.That(Choices(pyro).Select(SpellOf), Does.Not.Contain("Ignition"));
+        });
     }
 
     [Test]

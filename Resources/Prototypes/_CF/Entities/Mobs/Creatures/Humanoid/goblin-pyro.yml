@@ -1,0 +1,69 @@
+# Goblin Pyro, Monster Core p. 175. https://app.demiplane.com/nexus/pathfinder2e/creatures/goblin-pyro-rm
+# Telekinetic Hand has no spell action yet.
+- type: entity
+  parent: CFTorchIgnited
+  id: CFGoblinPyroTorch
+  suffix: Goblin pyro
+  components:
+  - type: CFMeleeWeapon
+  - type: CFTorchStrike
+  - type: CFWeapon
+    damageType: Bludgeoning
+
+- type: startingGear
+  id: CFGoblinPyroGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+  inhand:
+  - CFGoblinPyroTorch
+
+- type: entity
+  parent: CFMobGoblinWarriorBase
+  id: CFGoblinPyro
+  name: goblin pyro
+  description: This goblin keeps a lit torch handy even in broad daylight.
+  components:
+  - type: GhostRole
+    name: cf-ghost-goblin-pyro-name
+    description: cf-ghost-goblin-pyro-desc
+  - type: Loadout
+    prototypes: [ CFGoblinPyroGear ]
+  - type: CFCombatant
+    level: 1
+    armorClass: 17
+    maxHp: 15
+    currentHp: 15
+    printedFortitude: 5
+    printedReflex: 9
+    printedWill: 4
+    printedPerception: 4
+    printedAttack: 7
+    printedDamage: 0
+    strikeAdjustment: 0
+    trainedSkills: [ Acrobatics, Lore, Stealth ]
+    printedSkills: { Acrobatics: 7, Lore: 7, Stealth: 7 }
+  - type: CFAbilityScore
+    abilityModifiers:
+      Strength: 0
+      Dexterity: 4
+      Constitution: 2
+      Intelligence: 0
+      Wisdom: -1
+      Charisma: 3
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      14: Critical
+      15: Dead
+  - type: CFSpellbook
+    entries:
+    - tradition: Arcane
+      ability: Charisma
+      slots: [ 4, 3 ]
+      expended: [ 0, 0 ]
+      repertoire: [ BreatheFire, Grease, Ignition, Light, TangleVine ]
+  - type: ActionGrant
+    actions: [ CFBreatheFire, CFGrease, CFIgnition, CFLight, CFTangleVine ]
+  - type: CFGOAP
+    tactics: GoblinLeader
+    keepOwnLists: true

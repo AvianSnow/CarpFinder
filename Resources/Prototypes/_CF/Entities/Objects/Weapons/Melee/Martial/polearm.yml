@@ -84,3 +84,13 @@
     copper: 200
   - type: Wieldable
   - type: MeleeRequiresWield
+
+# Monster Core p. 174. Reuse the glaive's art and two-handed polearm chassis.
+- type: entity
+  parent: CFGlaive
+  id: CFHorsechopper
+  name: horsechopper
+  description: A goblin polearm with a hooked blade for catching an opponent's legs.
+  components:
+  - type: CFTrait
+    traits: [ Goblin, Reach, Trip, VersatileP ]

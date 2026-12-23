@@ -4,6 +4,9 @@ using Content.Shared.CombatMode;
 using Content.Shared.Interaction;
 using Content.Shared.Physics;
 using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Melee.Components;
+using Content.Shared.Wieldable;
+using Content.Shared.Wieldable.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Configuration;
@@ -48,6 +51,7 @@ public sealed partial class CFGOAPCombatSystem : EntitySystem
     [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedWieldableSystem _wieldable = default!;
     [Dependency] private SharedMeleeWeaponSystem _melee = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
@@ -122,6 +126,13 @@ public sealed partial class CFGOAPCombatSystem : EntitySystem
                 || distance > EntityManager.System<CFSizeSystem>().CenterRange(uid, melee.Target, weapon.Range)
                 || !_interaction.InRangeUnobstructed(uid, melee.Target, distance + 0.1f))
                 continue;
+
+            if (HasComp<MeleeRequiresWieldComponent>(weaponUid)
+                && TryComp(weaponUid, out WieldableComponent? wieldable) && !wieldable.Wielded)
+            {
+                _wieldable.TryWield((weaponUid, wieldable), uid);
+                continue;
+            }
 
             _melee.AttemptLightAttack(uid, weaponUid, weapon, melee.Target);
         }

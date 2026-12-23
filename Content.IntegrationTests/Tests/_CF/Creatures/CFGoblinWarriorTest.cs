@@ -2,7 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
+using Content.Server.CF.Combat;
 using Content.Server.CF.GOAP;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
@@ -25,6 +28,7 @@ namespace Content.IntegrationTests.Tests.CF.Creatures;
 [TestOf(typeof(CFStrikeSystem))]
 public sealed class CFGoblinWarriorTest : GameTest
 {
+    private const string Commando = "CFGoblinCommando";
     private const string Melee = "CFMobGoblinWarriorMelee";
     private const string Ranged = "CFMobGoblinWarriorRanged";
 
@@ -85,6 +89,7 @@ public sealed class CFGoblinWarriorTest : GameTest
         await Server.WaitPost(() => config.SetCVar(CCVars.NPCEnabled, false));
     }
 
+    [TestCase(Commando, false)]
     [TestCase(Melee, false)]
     [TestCase(Ranged, true)]
     public async Task ItsWeaponWorks(string id, bool ranged)
@@ -219,14 +224,57 @@ public sealed class CFGoblinWarriorTest : GameTest
     }
 
     [Test]
-    public async Task ItCutsWithTheDogslicer()
+    public async Task CommandoStepsOnceWhenAGoblinAllyStopsBesideIt()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid goblin = default;
+        EntityUid ally = default;
+        EntityUid hero = default;
+        var config = Server.ResolveDependency<IConfigurationManager>();
+        await Server.WaitAssertion(() =>
+        {
+            config.SetCVar(CCVars.NPCEnabled, false);
+            goblin = SEntMan.SpawnAttachedTo(Commando, _map.Local(1, 0));
+            ally = SEntMan.SpawnAttachedTo(Melee, _map.Local(1, 2));
+            hero = SEntMan.SpawnAttachedTo("CFGoblinWarriorTestHero", _map.Local(5, 0));
+            var system = SEntMan.System<CFGoblinScuttleSystem>();
+            var weapon = Weapon(goblin);
+            var weapons = SEntMan.System<CFWeaponSystem>();
+            Assert.That(weapons.ReachFeet(weapon), Is.EqualTo(10));
+            Assert.That(weapons.Traits(weapon).Trip);
+            Assert.That(system.TryScuttle(goblin, goblin), Is.False);
+            Assert.That(system.TryScuttle(goblin, ally), Is.False, "The ally is still too far away.");
+            Assert.That(system.TryScuttle(goblin, hero), Is.False);
+            Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(goblin).ReactionSpent, Is.Zero);
+
+            var input = SEntMan.GetComponent<InputMoverComponent>(ally);
+            input.HeldMoveButtons = MoveButtons.Down;
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(ally, _map.Local(1, 1));
+            input.HeldMoveButtons = MoveButtons.None;
+            Assert.That(Distance(goblin, hero), Is.EqualTo(4f).Within(0.01f));
+        });
+
+        await Pair.RunTicksSync(12);
+        await Server.WaitAssertion(() =>
+        {
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(goblin);
+            Assert.That(options.ReactionSpent, Is.EqualTo(CFReactions.Granted));
+            Assert.That(Distance(goblin, hero), Is.EqualTo(3f).Within(0.1f));
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(ally, _map.Local(2, 1));
+            Assert.That(SEntMan.System<CFGoblinScuttleSystem>().TryScuttle(goblin, ally), Is.False);
+        });
+    }
+
+    [TestCase(Melee)]
+    [TestCase(Commando)]
+    public async Task ItClosesAndCutsWithItsBlade(string id)
     {
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
         EntityUid mob = default;
         EntityUid hero = default;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnAttachedTo(Melee, _map.Local(0, 0));
+            mob = SEntMan.SpawnAttachedTo(id, _map.Local(0, 0));
             hero = SEntMan.SpawnAttachedTo("CFGoblinWarriorTestHero", _map.Local(4, 0));
             Wake(mob, hero);
         });

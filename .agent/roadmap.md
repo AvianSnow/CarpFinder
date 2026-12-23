@@ -55,23 +55,37 @@ The Tools build passed. All 315 targeted tests passed, including the final-frame
 
 ## Stage 2. Monsters — in progress
 
-- [ ] Follow [the creature import notes](importcreatures.md). Give the commando its melee behavior and Goblin Scuttle, then give the pyro a spell list and a legal target.
-- [ ] Place both in a repeatable encounter. Check reach, damage, conditions, defeat and what the AI does when an ally stands in the spell area.
+### Goblin encounter
+
+- [x] Add the commando's horsechopper, melee AI and Goblin Scuttle. The reserve shortbow is available to a player controlling the commando.
+- [x] Give the pyro a lit torch, five spells and targeting checks. Recheck the spell area before casting when an ally moves.
+- [x] Add the repeatable `CFEncounterSpawnerGoblinFireteam` encounter. Verify reach, autonomous spellcasting, melee damage, defeat and respawning.
+- [ ] Add Telekinetic Hand to the pyro's repertoire when its spell action is available.
+
+The Tools build and 73 targeted tests passed with one NUnit worker after parallel font-cache failures. Both goblins spawned during a 3 minute 2 second headless local round. The YAML linter reported 263 repository errors, none in the changed files.
 
 **Ready for ancestries** when both enemies use their signature abilities without GM intervention and the party can finish the encounter.
 
 ### Expand the roster and abilities
 
+Follow [the creature import notes](importcreatures.md) and reuse the pyro's GOAP casting tests for other casters.
+
 - [ ] **Beasts and other creatures:** hydra, werewolf, ore crab, the mole, fungus creatures, slimes and the other CP14 monster sprites, each on the nearest Monster Core stat block.
-- [ ] **Other humanoids and casters:** orcs, hobgoblin archer, kobold scout, bandits, war chanter and kobold cavern mage. Reuse the pyro's GOAP casting tests.
-- [ ] **Abilities still missing:** Mauler, charges and rushes, regeneration's "cannot die while active", Zombie Bite, the ghoul's Consume Flesh, Ghoul Whispers and Swift Leap, the viper's Coil, Worry, the shadow's light vulnerability and doubled resistance, Draconic Frenzy, Twisting Tail, Screeching Advance, Goblin Scuttle. A monster threatens with its body's reach, not its longest attack. A web and a tongue cannot be cut.
+- [ ] Orcs and hobgoblin archer.
+- [ ] Kobold scout and bandits.
+- [ ] Goblin war chanter and kobold cavern mage.
+- [ ] Mauler, charges and rushes, regeneration's "cannot die while active", Zombie Bite, the ghoul's Consume Flesh, Ghoul Whispers and Swift Leap, the viper's Coil, Worry, the shadow's light vulnerability and doubled resistance, Draconic Frenzy, Twisting Tail and Screeching Advance. A monster threatens with its body's reach, not its longest attack. A web and a tongue cannot be cut.
 - [ ] **Monster climb and swim Speeds.** The giant centipede has no art; the black bear is only in the legacy bestiary.
 
 - [ ] **Plant and fungus abilities:** finish the yellow musk thrall’s extended reach, reaction limit and pollen link, gourd leshy ensnare, ranged seeds and pods, leshy shape changes, plant speech and Verdant Burst.
 
-- [ ] Monsters choosing spells (`goap-weights.md`): aimed areas, conditions, persistent damage, immunities, friendly fire, moving to cover before casting.
+- [ ] Extend monster spell choices to account for conditions, persistent damage, immunities and moving to cover before casting. See `goap-weights.md`.
 
 - [ ] **Swarms and troops.**
+
+## Stage 2A. Monster review fixes
+
+- [ ] Fix the shadow's all-damage resistance entry, which currently fails YAML validation because it omits a specific damage type. Cover magical light, nonmagical attacks and resistance exceptions with tests.
 
 ## Stage 3. Ancestries and heritages
 

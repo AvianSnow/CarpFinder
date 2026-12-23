@@ -20,7 +20,6 @@
 # Goblin Warrior. Creature -1, Small, Goblin Humanoid. Monster Core p. 174. Recall Knowledge DC 13 (Society).
 # The book's goblin carries a dogslicer and a shortbow with 10 arrows. Here each variant fights with one of them.
 # Leather armor is worn for looks and loot: the printed AC 16 already counts it, and Strength +0 meets it, so it costs nothing.
-# Not in yet: Goblin Scuttle (a reaction that Steps when a goblin ally ends a move beside it).
 - type: entity
   abstract: true
   parent: [ CFMobGoblinEdge, CFBaseMonster ]
@@ -84,6 +83,7 @@
       Wisdom: -1
       Charisma: 1
   - type: CFCombatOptions
+  - type: CFGoblinScuttle
   - type: CFTrait
     traits:
     - Goblin

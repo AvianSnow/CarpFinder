@@ -288,7 +288,8 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
     private bool Cast(EntityUid uid, CFGOAPCastChoice cast)
     {
         if (TerminatingOrDeleted(cast.Spell)
-            || cast.Target is { } aimed && (TerminatingOrDeleted(aimed) || _mobState.IsDead(aimed))
+            || cast.Target is { } aimed && (TerminatingOrDeleted(aimed) || _mobState.IsDead(aimed)
+                                            || !_tactics.CanStillAim(uid, cast.Spell, aimed))
             || !TryComp(cast.Spell, out ActionComponent? action)
             || !TryComp(cast.Spell, out CFSpellComponent? spell)
             || !_spells.HasSlot(uid, (cast.Spell, spell))
@@ -310,7 +311,7 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
         }
         else if (HasComp<WorldTargetActionComponent>(cast.Spell))
         {
-            ev = new CFSpellCastAreaEvent { Target = Transform(uid).Coordinates };
+            ev = new CFSpellCastAreaEvent { Target = Transform(cast.Target ?? uid).Coordinates };
         }
         else
         {

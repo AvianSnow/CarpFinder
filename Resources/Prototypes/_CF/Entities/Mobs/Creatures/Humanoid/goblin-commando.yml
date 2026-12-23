@@ -1,0 +1,59 @@
+# Goblin Commando, creature 1. Monster Core p. 174, https://2e.aonprd.com/NPCs.aspx?ID=3025
+# The brain starts with the horsechopper. The reserve shortbow can be drawn by a ghost controlling it.
+- type: startingGear
+  id: CFGoblinCommandoGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    outerClothing: CFLeatherArmor
+    back: CFShortbow
+  inhand:
+  - CFHorsechopper
+
+- type: entity
+  parent: CFMobGoblinWarriorBase
+  id: CFGoblinCommando
+  name: goblin commando
+  description: A leather-clad goblin who shouts orders from behind a long hooked blade.
+  components:
+  - type: GhostRole
+    name: cf-ghost-goblin-commando-name
+    description: cf-ghost-goblin-commando-desc
+  - type: Loadout
+    prototypes: [ CFGoblinCommandoGear ]
+  - type: CFCombatant
+    size: Small
+    level: 1
+    armorClass: 17
+    speedFeet: 25
+    maxHp: 18
+    currentHp: 18
+    printedFortitude: 7
+    printedReflex: 8
+    printedWill: 5
+    printedPerception: 5
+    printedAttack: 8
+    printedDamage: 3
+    # Shortbow +8 from Dex +3, trained +3 and this adjustment.
+    strikeAdjustment: 2
+    trainedSkills: [ Acrobatics, Athletics, Intimidation, Nature, Stealth ]
+    printedSkills:
+      Acrobatics: 6
+      Athletics: 6
+      Intimidation: 5
+      Nature: 5
+      Stealth: 6
+  - type: CFAbilityScore
+    abilityModifiers:
+      Strength: 3
+      Dexterity: 3
+      Constitution: 2
+      Intelligence: -1
+      Wisdom: 0
+      Charisma: 2
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      17: Critical
+      18: Dead
+  - type: CFArrowSupply
+    arrows: 19

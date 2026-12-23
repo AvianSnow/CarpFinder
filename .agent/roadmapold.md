@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 2. First goblin encounter, 23 December 2026
+
+Place `CFEncounterSpawnerGoblinFireteam` to spawn a commando and a pyro together. The commando wields its horsechopper. Goblin Scuttle spends a reaction when a goblin ally stops nearby and a safe Step closes the distance to a visible enemy. The pyro checks the area for allies before committing to a cast. `CFGoblinFireteamTest` verifies independent melee and spell use, defeat and respawning.
+
 ## Stage 1. Actions, 23 December 2026
 
 Shove offers one free follow-up Stride. Players right-click themselves and NPCs try automatically. Forced movement and a voluntary follow-up have separate reaction handling. Reposition limits each pull destination to 5 or 10 feet. Matching weapons apply agile penalties and offer an opt-in drop on critical failure. Disarm tracks the affected item.
