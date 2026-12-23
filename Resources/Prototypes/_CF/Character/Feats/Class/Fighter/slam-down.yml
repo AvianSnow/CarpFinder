@@ -9,6 +9,8 @@
   traits:
     - "Fighter"
     - "Flourish"
+  requiresSkill: Athletics
+  requiresRank: Trained
   prerequisites:
     - "trained in Athletics"
   action: Action

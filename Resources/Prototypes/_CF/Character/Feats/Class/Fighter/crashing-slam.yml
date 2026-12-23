@@ -1,0 +1,13 @@
+# Player Core p. 147 https://2e.aonprd.com/Feats.aspx?ID=4821
+- type: cfFeat
+  id: CFCrashingSlam
+  name: cf-feat-crashing-slam
+  description: cf-feat-crashing-slam-desc
+  class: Fighter
+  level: 10
+  traits: [ Fighter ]
+  requiresFeats: [ CFSlamDown ]
+  prerequisites: [ "Slam Down" ]
+  grants:
+    - !type:CFGrantOption
+      option: CrashingSlam

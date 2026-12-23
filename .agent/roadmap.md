@@ -271,7 +271,7 @@ The Tools build and 398 tests passed, including journal and gameplay checks. The
 - [x] Apply weapon mastery to unarmed attacks. Check Brawling for fists and Sling for Sprite's Spark, including damage and critical specializations.
 - [x] Apply a negative Intelligence modifier before clamping the number of additional class skills.
 
-A Sprite Acrobat Fighter takes each core choice through level 10 and uses Slam Down in the goblin encounter. The journal matches the server at levels 1 and 10. The optional Free Archetype rule is off during this test. Levels 6, 8 and 10 use earlier feats.
+A Sprite Acrobat Fighter takes each core choice through level 10 and uses Slam Down in the goblin encounter. The journal matches the server at levels 1 and 10. The optional Free Archetype rule is off during this test. Stage 5C replaces the earlier feat picks at levels 6, 8 and 10 with feats of those levels.
 
 The Tools build and 549 tests passed with the Stage 5B fixes included. A Sprite and the goblin fireteam spawner loaded during a 3m08s headless round. The client returned to the menu cleanly. The linter reported the same 262 unrelated errors.
 
@@ -281,6 +281,26 @@ The Tools build and 549 tests passed with the Stage 5B fixes included. A Sprite 
 - [x] Resolve movement at the limit of two Strides with both ordinary and reach weapons. Verify a grab from a nearby attacker interrupts the charge.
 
 All six charge cases passed for straight paths, ordinary and reach weapons, interruptions, costs and attack penalties. The combined build, 549-test run and local round above include this patch.
+
+### Stage 5C. Higher-level Fighter feats
+
+- [x] Add Disarming Stance at level 6 and Quick Shield Block at level 8.
+- [x] Add Crashing Slam, Disarming Twist and Tactical Reflexes at level 10.
+- [x] Take the new feats through the Fighter level-up test and use the upgraded Slam Down in the goblin encounter.
+
+### Stage 5D. Class feat eligibility and maneuver review
+
+- [x] Check skill requirements in both class feat pickers, including Athletics for Disarming Stance, Disarming Twist and Slam Down.
+- [x] Check training for Disarm and test Slam Down with different weapons, sizes and hand requirements.
+- [x] Withdraw reversible class actions and combat options on rebuild, including an active stance when its last source goes away. Count shared feats for each eligible class in the feature scan.
+
+The feature scan counts shared feats for each eligible class but only once in the total. It now separates the 15 archetype feats included in the initial class count. The current scan finds effects on 429/599 class feats, 172/266 ancestry feats and 52/132 general and skill feats.
+
+The Tools build and 658 tests passed. A rapier, greatsword and goblin fireteam spawner loaded during a 3m11s headless round. The client returned to the menu cleanly. The linter reported the same 262 unrelated errors.
+
+### Stage 5E. Fighter level reset
+
+- [ ] Remove earned skill increases, weapon mastery, high-level saves and other Fighter feature benefits when a level 10 Fighter starts over. Preserve independent sources and allow earning the benefits again.
 
 ### Class milestones
 
@@ -322,7 +342,7 @@ All six charge cases passed for straight paths, ordinary and reach weapons, inte
 - [ ] **Cleric:** Channel Smite, Restorative Strike, Divine Castigation (the Cleric's side is not recorded), Sacred Ground, Domain Acumen, Versatile Font's level 1 pick, Warpriest's Armor's later ranks, Whispering Quiet. The placeholder pantheon until the setting is written: edicts and anathema are not built.
 - [ ] **Commander:** a folio and swapping tactics, a real Stride or Step for the squad, allies frightened when the banner is lost, Banner's Inspiration's new save, the banner on a companion's saddle.
 - [ ] **Exemplar:** transcendences for six ikons (Bands of Imprisonment, Horn of Plenty, Skybearer's Belt, Victor's Wreath, Pelt of the Beast, Shadow Sheath), Fetching Bangles' aura, AC against ranged only, Twin Stars, Hurl at the Horizon, Only the Worthy. Vow of Mortal Defiance should add its die to the first hit a round.
-- [ ] **Fighter** needs Combat Flexibility at level 9, an initiative rule for Battlefield Surveyor and new feats at levels 6, 8 and 10. The current 31 feats stop at level 4.
+- [ ] **Fighter** has 30/36 listed feats with effects. Finish Combat Flexibility at level 9, an initiative rule for Battlefield Surveyor, remaining actions, reactions and additional choices through 10.
 - [ ] **Guardian:** Body Shield's resistance when hit anyway, Shoulder Check's critical failure. Not So Fast should slow by degree.
 - [ ] **Gunslinger:** daily cleaning, capacity and repeating weapons, combination weapons for the Triggerbrand, Create a Diversion reload, Into the Fray's Stride, Energy Shot's energy, Fake Out, Assisting Shot, Munitions Crafter, Running Reload.
 - [ ] **Inventor:** the construct's second attack, Projectile Launcher, Manual Dexterity, Gadget Specialist (gadgets as items), Advanced Design, Peerless Inventor, Reconfigure. Haphazard Repair asks for no kit.

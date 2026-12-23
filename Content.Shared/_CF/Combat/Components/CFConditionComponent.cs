@@ -18,8 +18,10 @@ public sealed partial class CFConditionComponent : Component
 {
     public TimeSpan ForcedMovementUntil;
     public TimeSpan ShoveStrideUntil;
-    public EntityUid? LoosenedItem;
-    public TimeSpan LoosenedUntil;
+    // A successful Disarm persists per held item until an Interact or the item leaves the hand.
+    public readonly HashSet<EntityUid> LoosenedItems = new();
+    public readonly HashSet<EntityUid> TwistTargets = new();
+    public readonly Dictionary<EntityUid, TimeSpan> TwistUntil = new();
     public EntityUid? DropOnManeuverFailure;
 
     [DataField, AutoNetworkedField]

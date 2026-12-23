@@ -161,6 +161,12 @@ public sealed partial class CFTripEffect : CFEffect
         if (args.Target is not { } target || target == args.User)
             return;
 
+        if (AttackMap == Content.Shared.CF.Actions.CFAttackMap.WithStrike)
+        {
+            entities.System<Content.Shared.CF.Actions.CFManeuverSystem>().SlamDown(args.User, target);
+            return;
+        }
+
         var conditions = entities.System<CFConditionSystem>();
         var degree = conditions.RollSkill(args.User, target, "Athletics", Content.Shared.CF.Character.CFAbility.Strength, Content.Shared.CF.Checks.CFDefenseType.Reflex, attackTrait: true, map: AttackMap);
         if (SuccessIsCritical && degree == Content.Shared.CF.Checks.CFDegree.Success)

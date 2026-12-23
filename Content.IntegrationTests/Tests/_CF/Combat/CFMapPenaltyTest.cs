@@ -110,6 +110,7 @@ public sealed class CFMapPenaltyTest : GameTest
 
             var sword = SEntMan.SpawnAttachedTo("CFLongsword", SEntMan.GetComponent<TransformComponent>(foe).Coordinates);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(foe, sword, checkActionBlocker: false));
+            SEntMan.GetComponent<CFCombatantComponent>(hero).TrainedSkills.Add("Athletics");
             Assert.That(maneuvers.TryManeuver(hero, foe), Is.EqualTo(CFManeuver.Disarm));
             Assert.That(pool.MapAttacks, Is.EqualTo(4), "A Disarm counts.");
 

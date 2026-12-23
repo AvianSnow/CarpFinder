@@ -1,5 +1,11 @@
 # CarpFinder roadmap: what is done
 
+## Stages 5C and 5D, 23 December 2026
+
+The Sprite Acrobat Fighter now takes Disarming Stance, Quick Shield Block and Crashing Slam at levels 6, 8 and 10. Disarming Twist and Tactical Reflexes offer two more level 10 choices. Shield Block from the class counts toward Quick Shield Block. Restricted reactions are spent before the general reaction. Crashing Slam upgrades the Trip automatically on a hit, even when resistance absorbs the Strike. The two attacks still count toward the attack penalty.
+
+The builder and the level-up picker now check training. Disarm tracks weakened grips by item until release or a one-action Interact. Rebuilding removes class feats made entirely of tracked actions and reversible combat options. Level-dependent proficiencies, gear and unrelated effects need further review. The feature scan now handles shared feats and archetypes separately.
+
 ## Stage 5B, 23 December 2026
 
 Sudden Charge now pays two actions and consumes Flourish on activation, then travels toward the target. An attack only counts on arrival in actual melee reach. A wall, grab or loss of the target stops the charge. The movement assumes a straight path and does not steer around obstacles.

@@ -99,6 +99,9 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             return "cf-spell-no-focus";
         }
 
+        if (action.SlamDown && !EntityManager.System<CFManeuverSystem>().CanSlamDown(user, target))
+            return "cf-slam-down-blocked";
+
         if (action.PreyOnly && CompOrNull<CFCombatOptionsComponent>(user)?.Prey != target)
             return "cf-strike-action-needs-prey";
 
@@ -515,7 +518,9 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
 
             effects = ent.Comp.OnFailure;
         }
-        else if (degree is not (CFDegree.Success or CFDegree.CriticalSuccess) || ent.Comp.EffectsNeedDamage && damage <= 0)
+        else if (degree is not (CFDegree.Success or CFDegree.CriticalSuccess)
+                 || ent.Comp.EffectsNeedDamage && damage <= 0
+                 && !(ent.Comp.SlamDown && CompOrNull<CFCombatOptionsComponent>(user)?.CrashingSlam == true))
         {
             return;
         }

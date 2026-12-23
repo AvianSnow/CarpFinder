@@ -1,0 +1,15 @@
+# Player Core. https://2e.aonprd.com/Feats.aspx?ID=4800
+- type: cfFeat
+  id: CFDisarmingStance
+  name: cf-feat-disarming-stance
+  description: cf-feat-disarming-stance-desc
+  class: Fighter
+  level: 6
+  traits: [ Fighter, Stance ]
+  prerequisites: [ "trained in Athletics" ]
+  requiresSkill: Athletics
+  requiresRank: Trained
+  action: Action
+  grants:
+    - !type:CFGrantAction
+      action: CFActDisarmingStance

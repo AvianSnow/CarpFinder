@@ -2,6 +2,8 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Input;
+using Content.Shared.Weapons.Melee.Components;
+using Content.Shared.Wieldable.Components;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Player;
 
@@ -55,7 +57,9 @@ public sealed partial class CFManeuverSystem
     #region Trip
 
     /// <summary>A Trip needs a free hand, or a held weapon with the trip trait, and the target in its reach and standing.</summary>
-    public bool CanTrip(EntityUid user, EntityUid target)
+    public bool CanTrip(EntityUid user, EntityUid target) => CanTrip(user, target, waiveFreeHand: false);
+
+    private bool CanTrip(EntityUid user, EntityUid target, bool waiveFreeHand)
     {
         if (_conditions.Has(user, CFConditionKind.Restrained) || _conditions.IsProne(target) || !_sizes.CanManeuver(user, target))
             return false;
@@ -68,7 +72,55 @@ public sealed partial class CFManeuverSystem
             reach = _weapons.ReachFeet(held.Value);
         }
 
-        return (tripWeapon || _hands.CountFreeHands(user) > 0) && InReach(user, target, reach);
+        return (waiveFreeHand || tripWeapon || _hands.CountFreeHands(user) > 0) && InReach(user, target, reach);
+    }
+
+    /// <summary>Both parts must be legal before spending actions. A two-handed grip waives only the free hand.</summary>
+    public bool CanSlamDown(EntityUid user, EntityUid target)
+    {
+        if (user == target || !HasStats(user) || !HasStats(target) || !IsEnemy(user, target))
+            return false;
+
+        if (!_hands.TryGetActiveItem(user, out var item))
+            return CanTrip(user, target);
+
+        if (!HasComp<CFMeleeWeaponComponent>(item.Value) || !_weapons.TryStats(item.Value, out _))
+            return false;
+
+        var wielded = CompOrNull<WieldableComponent>(item.Value)?.Wielded == true;
+        if (!wielded && (HasComp<MeleeRequiresWieldComponent>(item.Value)
+                         || CompOrNull<CFWeaponComponent>(item.Value)?.Hands == CFWeaponHands.Two))
+            return false;
+
+        return CanTrip(user, target, waiveFreeHand: wielded);
+    }
+
+    /// <summary>A critical Trip rolls one die, even when the weapon has striking runes.</summary>
+    public int SlamDownTripDie(EntityUid user)
+    {
+        if (_hands.TryGetActiveItem(user, out var item)
+            && HasComp<CFMeleeWeaponComponent>(item.Value)
+            && CompOrNull<WieldableComponent>(item.Value)?.Wielded == true
+            && _weapons.TryStats(item.Value, out var stats))
+            return Math.Max(6, stats.DamageDie);
+
+        return 6;
+    }
+
+    /// <summary>Resolve the second attack after the Strike has already counted toward the penalty.</summary>
+    public void SlamDown(EntityUid user, EntityUid target)
+    {
+        if (!_net.IsServer || !CanSlamDown(user, target))
+            return;
+
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.CrashingSlam != true)
+        {
+            Trip(user, target, CFAttackMap.WithStrike);
+            return;
+        }
+
+        _actions.CountAttack(user);
+        ResolveTrip(user, target, CFDegree.CriticalSuccess, SlamDownTripDie(user));
     }
 
     /// <summary>One action: Athletics against the target's Reflex DC.</summary>
@@ -90,13 +142,19 @@ public sealed partial class CFManeuverSystem
         var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus, map: map, agile: agile);
         if (map == CFAttackMap.Count && degree == CFDegree.CriticalFailure && TrySacrificeWeapon(user, used))
             degree = CFDegree.Failure;
+
+        return ResolveTrip(user, target, degree);
+    }
+
+    private bool ResolveTrip(EntityUid user, EntityUid target, CFDegree degree, int die = 6)
+    {
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
                 _conditions.ReleaseGrab(target);
                 _conditions.KnockProne(target);
                 EntityManager.System<CFWoodlandMonsterSystem>().Flip(target);
-                _effects.DealDamage(user, target, _effects.Roll(1, 6, 0), "Bludgeoning", critical: false);
+                _effects.DealDamage(user, target, _effects.Roll(1, die, 0), "Bludgeoning", critical: false);
                 _conditions.GainManeuverPanache(user);
                 _popup.PopupEntity(Loc.GetString("cf-act-trip"), target);
                 return true;

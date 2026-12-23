@@ -88,7 +88,10 @@ public sealed partial class CFFightSystem : EntitySystem
         // first turn. If we initiated combat our ordinary turn is already underway.
         if (ent.Comp.EverReady && !_conditions.IsConfused(ent))
         {
-            ent.Comp.ReactionSpent = args.Attacking ? 0 : CFReactions.Granted;
+            if (args.Attacking)
+                ent.Comp.ReactionSpent = 0;
+            else
+                CFReactions.Forfeit(ent.Comp);
             ent.Comp.GuardianReactions = (args.Attacking ? 0 : 1) + (ent.Comp.ReactionTime ? 1 : 0);
             Dirty(ent);
         }

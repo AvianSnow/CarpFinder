@@ -202,6 +202,9 @@ public sealed partial class CFStrikeActionComponent : Component
     [DataField]
     public List<CFEffect> OnHit = new();
 
+    /// <summary>A Trip paired with the opening Strike shares its attack penalty and requires a legal Trip target.</summary>
+    public bool SlamDown => OnHit.Exists(effect => effect is CFTripEffect { AttackMap: CFAttackMap.WithStrike });
+
     /// <summary>The weapon in the active hand has to be of one of these groups, as Leech-Clip needs a flail. Empty means any.</summary>
     [DataField]
     public List<CFWeaponGroup> Groups = new();

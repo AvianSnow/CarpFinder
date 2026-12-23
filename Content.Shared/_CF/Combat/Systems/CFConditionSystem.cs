@@ -189,6 +189,7 @@ public sealed partial class CFConditionSystem : EntitySystem
                 dirty = true;
             }
 
+            DropExpired(cond.TwistUntil, null, now);
             DropExpired(cond.OffGuardUntil, cond.OffGuardTo, now);
             DropExpired(cond.FeintedUntil, cond.FeintedOnce, now);
             DropExpired(cond.OverextendedUntil, cond.OverextendedOnce, now);
@@ -225,6 +226,9 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         if (TryComp(uid, out CFConditionComponent? cond))
         {
+            foreach (var target in cond.TwistTargets)
+                CompOrNull<CFConditionComponent>(target)?.TwistUntil.Remove(uid);
+            cond.TwistTargets.Clear();
             if (cond.Frightened > 0)
                 ReduceFrightened(uid, CompOrNull<CFCombatOptionsComponent>(uid)?.ShakesOffFear == true ? 2 : 1);
         }
@@ -233,9 +237,14 @@ public sealed partial class CFConditionSystem : EntitySystem
             return;
 
         // A confused creature has no reactions.
-        var confused = IsConfused(uid);
-        opt.ReactionSpent = confused ? CFReactions.Granted : 0;
-        opt.GuardianReactions = !confused && opt.ReactionTime ? 1 : 0;
+        if (IsConfused(uid))
+            CFReactions.Forfeit(opt);
+        else
+        {
+            opt.ReactionSpent = 0;
+            opt.RestrictedReactionsSpent = 0;
+            opt.GuardianReactions = opt.ReactionTime ? 1 : 0;
+        }
         opt.PreyHitThisTurn = false;
         opt.ApproachedPrey = null;
         opt.ApproachingMount = null;
@@ -501,6 +510,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         var grabbed = cond.Grabbed && (cond.Grabber is not { } holder || !HasComp<CFStickyHoldComponent>(holder));
         if (grabbed
             || cond.OffGuardAll
+            || cond.TwistUntil.Count > 0
             || cond.Blinded
             || cond.OffGuardTo.Contains(attacker)
             || cond.Values.ContainsKey(CFConditionKind.Restrained)
@@ -572,7 +582,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     public int GripPenalty(EntityUid attacker, EntityUid? item)
     {
         return item != null && TryComp(attacker, out CFConditionComponent? grip)
-            && grip.LoosenedItem == item && grip.LoosenedUntil > _timing.CurTime ? -2 : 0;
+            && grip.LoosenedItems.Contains(item.Value) ? -2 : 0;
     }
 
     private static string FeintSource(EntityUid feinter)
@@ -1370,35 +1380,35 @@ public sealed partial class CFConditionSystem : EntitySystem
         int itemBonus = 0,
         CFBonusStat? also = null,
         CFAttackMap map = CFAttackMap.None,
-        bool agile = false)
+        bool agile = false,
+        bool disarm = false)
     {
         if (!TryComp(user, out CFCombatantComponent? combat) || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return CFDegree.Failure;
 
-        var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + SkillBonus(user, skill, also), Frightened(user));
+        var aid = TakeAid(user);
+        var floor = disarm ? Math.Max(0, aid) : 0;
+        if (disarm)
+            floor = Math.Max(floor, EntityManager.System<CFManeuverSystem>().DisarmBonus(user, target));
+        var skillBonus = SkillBonus(user, skill, disarm ? CFBonusStat.Maneuvers : also, floor);
+        var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + skillBonus, Frightened(user));
         if (attackTrait)
         {
             mod += _actions.TakeAttackMap(user, map, agile);
             mod += _bonuses.TakeKnowledgeBonus(user, target, skill, also);
         }
 
-        mod += _armor.CheckPenalty(user, skill, ability, attackTrait) + TakeAid(user);
+        mod += _armor.CheckPenalty(user, skill, ability, attackTrait) + (disarm ? Math.Min(0, aid) : aid);
         if (ability == CFAbility.Strength)
             mod -= Value(user, CFConditionKind.Enfeebled);
 
         if (ability == CFAbility.Dexterity)
             mod -= Clumsy(user);
 
-        var dc = 10 + CFDefense.SaveModifier(
-            _prototypes,
-            CompOrNull<CFCombatantComponent>(target),
-            CompOrNull<CFAbilityScoreComponent>(target),
-            defense,
-            DefenseStatus(target, defense),
-            Frightened(target));
+        var dc = disarm ? DisarmDc(target) : 10 + DefenseModifier(target, defense);
 
         // Only Athletics attacks are maneuvers. A Thievery attack still counts toward the attack penalty.
-        if (attackTrait && skill == "Athletics")
+        if (!disarm && attackTrait && skill == "Athletics")
         {
             mod += _bonuses.Total(user, CFBonusStat.Maneuvers);
             dc += _bonuses.Total(target, CFBonusStat.ManeuverDc);
@@ -1407,6 +1417,13 @@ public sealed partial class CFConditionSystem : EntitySystem
         var d20 = _random.Next(1, 21);
         var total = d20 + mod;
         return _reactions.AnswerSkillCheck(user, skill, d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc));
+    }
+
+    public int DisarmDc(EntityUid target)
+    {
+        var floor = CompOrNull<CFActiveStanceComponent>(target)?.InDisarmingStance == true ? 2 : 0;
+        return 10 + DefenseModifier(target, CFDefenseType.Reflex, circumstanceFloor: floor)
+            + _bonuses.Total(target, CFBonusStat.ManeuverDc);
     }
 
     /// <summary>The check modifier before deciding which roll to make or spending Aid.</summary>
@@ -1570,11 +1587,11 @@ public sealed partial class CFConditionSystem : EntitySystem
     }
 
     /// <summary>Bonuses to one skill: those to all skills, and those to this skill alone.</summary>
-    public int SkillBonus(EntityUid uid, string skill, CFBonusStat? also = null)
+    public int SkillBonus(EntityUid uid, string skill, CFBonusStat? also = null, int circumstanceFloor = 0)
     {
         var aquatic = skill == "Stealth" && HasComp<CFHydraComponent>(uid)
             && TryComp(uid, out CFTerrainWalkerComponent? walker) && walker.Water != CFWaterState.Dry;
-        return _bonuses.Total(uid, CFBonusStat.SkillChecks, also, skill: skill, circumstanceFloor: aquatic ? 3 : 0)
+        return _bonuses.Total(uid, CFBonusStat.SkillChecks, also, skill: skill, circumstanceFloor: Math.Max(circumstanceFloor, aquatic ? 3 : 0))
                - (Value(uid, CFConditionKind.Fascinated) > 0 ? 2 : 0);
     }
 
@@ -1761,8 +1778,7 @@ public sealed partial class CFConditionSystem : EntitySystem
                 ApplyValue(target, kind, value, seconds);
                 if (TryComp(target, out CFCombatOptionsComponent? confusedOptions))
                 {
-                    confusedOptions.ReactionSpent = CFReactions.Granted;
-                    confusedOptions.GuardianReactions = 0;
+                    CFReactions.Forfeit(confusedOptions);
                     Dirty(target, confusedOptions);
                 }
 

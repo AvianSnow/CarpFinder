@@ -89,7 +89,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
         if (EntityManager.System<CFCompanionSupportSystem>().Helps(user, CFSupportAid.Shove))
             return CFManeuver.Shove;
 
-        var targetHolds = _hands.TryGetActiveItem(target, out _);
+        var targetHolds = DisarmItem(target) != null;
         if (!_hands.TryGetActiveItem(user, out var held) || held is not { } item)
             return targetHolds ? CFManeuver.Disarm : CFManeuver.Shove;
 
@@ -148,6 +148,9 @@ public sealed partial class CFManeuverSystem : EntitySystem
             return maneuver;
         }
 
+        if (maneuver == CFManeuver.Disarm)
+            return TryDisarm(user, target) ? CFManeuver.Disarm : CFManeuver.None;
+
         if (_conditions.Has(user, CFConditionKind.Restrained) || !_sizes.CanManeuver(user, target)
             || _sizes.Size(user) == CFSize.Tiny && !_sizes.InReach(user, target, reach)
             || !_actions.TrySpendActions(user, 1))
@@ -157,8 +160,6 @@ public sealed partial class CFManeuverSystem : EntitySystem
             Shove(user, target, onSuccess: onFreeHandShove);
         else if (maneuver == CFManeuver.Trip)
             Trip(user, target);
-        else
-            Disarm(user, target);
 
         return maneuver;
     }
@@ -232,36 +233,6 @@ public sealed partial class CFManeuverSystem : EntitySystem
 
         condition.DropOnManeuverFailure = null;
         return true;
-    }
-
-    private void Disarm(EntityUid user, EntityUid target)
-    {
-        var bonus = _activities.ManeuverBonus(user, t => t.Disarm, out var used, out var agile);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus, map: CFAttackMap.Count, agile: agile);
-        if (degree == CFDegree.CriticalFailure && TrySacrificeWeapon(user, used))
-            degree = CFDegree.Failure;
-        switch (degree)
-        {
-            case CFDegree.CriticalSuccess:
-                if (_hands.TryGetActiveItem(target, out var item))
-                    _hands.TryDrop(target, item.Value, checkActionBlocker: false);
-                _conditions.GainDisarmPanache(user);
-                _popup.PopupEntity(Loc.GetString("cf-act-disarm-drop"), target);
-                break;
-            case CFDegree.Success:
-                var grip = EnsureComp<CFConditionComponent>(target);
-                grip.LoosenedItem = _hands.TryGetActiveItem(target, out var held) ? held : null;
-                grip.LoosenedUntil = _timing.CurTime + TimeSpan.FromSeconds(6);
-                _conditions.GainDisarmPanache(user);
-                _popup.PopupEntity(Loc.GetString("cf-act-disarm"), target);
-                break;
-            case CFDegree.CriticalFailure:
-                _conditions.SetOffGuardAll(user, 6f);
-                break;
-            default:
-                _popup.PopupEntity(Loc.GetString("cf-act-disarm-fail"), user, user);
-                break;
-        }
     }
 
     /// <summary>

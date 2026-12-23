@@ -1,0 +1,19 @@
+- type: entity
+  parent: CFActStanceBase
+  id: CFActDisarmingStance
+  name: Disarming Stance
+  description: With only a one-handed melee weapon, gain +1 to Disarm and +2 to resist being disarmed. You can Disarm targets two sizes larger.
+  components:
+  - type: CFStance
+    requiresDuelingWeapon: true
+
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActDisarmingTwist
+  name: Disarming Twist
+  description: After an attack, Strike with your only one-handed melee weapon. A hit also Disarms your foe. A failure leaves it off-guard for the rest of your turn.
+  components:
+  - type: TargetAction
+    # The server checks the held weapon's reach and the size of both creatures.
+    range: 0
+  - type: CFDisarmingTwist

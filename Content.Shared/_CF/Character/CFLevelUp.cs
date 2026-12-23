@@ -195,7 +195,7 @@ public static class CFLevelUp
                     if (feat.FitsClass(build.Class?.Id, level)
                         && !taken.Contains(feat.ID)
                         && CFClassChoices.MeetsRequirement(prototypes, build, feat)
-                        && CFSkills.MeetsPrerequisites(prototypes, build, ancestryId, feat, level))
+                        && CFSkills.Qualifies(prototypes, build, ancestryId, feat, level))
                     {
                         options.Add(feat);
                     }

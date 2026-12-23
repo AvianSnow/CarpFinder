@@ -89,6 +89,9 @@ public sealed partial class CFManeuverSystem
         if (target is not { } other || other == user || !Exists(other))
             return false;
 
+        if (action == CFBasicAction.Maneuver && Decide(user, other) == CFManeuver.Disarm)
+            return CanDisarm(user, other);
+
         if (action is CFBasicAction.Reposition or CFBasicAction.Maneuver or CFBasicAction.Grapple
             && (_conditions.Has(user, CFConditionKind.Restrained) || !_sizes.CanManeuver(user, other)))
             return false;

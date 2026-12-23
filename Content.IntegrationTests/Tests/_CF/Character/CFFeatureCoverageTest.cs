@@ -175,7 +175,7 @@ public sealed class CFFeatureCoverageTest : GameTest
 
             foreach (var feat in Server.ProtoMan.EnumeratePrototypes<CFFeatPrototype>())
             {
-                if (feat.Class == null)
+                if (feat.Class == null && feat.Classes.Count == 0)
                     continue;
 
                 var text = Loc.GetString(feat.Description);

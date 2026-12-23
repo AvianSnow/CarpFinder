@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character.Grants;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
@@ -97,6 +98,13 @@ public sealed partial class CFCharacterFeatureSystem
         features.SensoryGrants.Add((source, grant));
     }
 
+    // Only retire class feats whose complete effect can be removed and re-granted by source.
+    private static bool ReversibleClassFeat(CFFeatPrototype feat)
+        => (feat.Class != null || feat.Classes.Count != 0)
+            && feat.Choices.Count == 0 && feat.Grants.Count != 0
+            && feat.Grants.All(grant => grant is CFGrantAction
+                || grant is CFGrantOption { Option: { } option, PointMark: null } && SimpleOptions.ContainsKey(option));
+
     /// <summary>Remove obsolete grants before a level-one build is applied to an existing body.</summary>
     public void ReconcileBuild(EntityUid mob, string? ancestry, string? heritage,
         IReadOnlyList<CFFeatPrototype> feats, bool darkvision)
@@ -120,7 +128,7 @@ public sealed partial class CFCharacterFeatureSystem
                 EntityManager.System<CFSpellbookSystem>().RemoveEntry(mob, "innate:Kitsune");
             if (id is "CFKitsuneSpellFamiliarity" or "CFAdaptedCantrip" or "CFAdaptiveAdept"
                 || _prototypes.TryIndex<CFFeatPrototype>(id, out var feat)
-                && (feat.Ancestry != null || id is "CFSteadyBalance" or "CFStudentOfTheCanon")
+                && (feat.Ancestry != null || id is "CFSteadyBalance" or "CFStudentOfTheCanon" || ReversibleClassFeat(feat))
                 && !feats.Any(current => current.ID == id))
             {
                 removed.Add(source);
@@ -177,6 +185,9 @@ public sealed partial class CFCharacterFeatureSystem
                 features.ActionSources.Remove(uid);
                 if (Deleted(uid))
                     continue;
+                if (CompOrNull<CFActiveStanceComponent>(mob)?.Stance is { } stance &&
+                    stance.Id == MetaData(uid).EntityPrototype?.ID)
+                    EntityManager.System<CFStanceSystem>().Leave(mob);
                 _actions.RemoveAction(mob, uid);
                 QueueDel(uid);
             }

@@ -107,15 +107,32 @@ public sealed class CFFighterJourneyTest : GameTest
         });
         await CheckJournal(hero, 10);
         await Server.WaitAssertion(() => SlamDown(hero, map));
+        await Server.WaitAssertion(() =>
+        {
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            Assert.That(options.QuickShieldBlock && options.CrashingSlam);
+            Assert.That(CountAction(hero, "CFActDisarmingStance"), Is.EqualTo(1));
+            var fighter = NewFighter();
+            fighter.ClassFeat = null;
+            var spawn = SEntMan.System<CFCharacterSpawnSystem>();
+            var sprite = HumanoidCharacterProfile.DefaultWithSpecies("CF-Sprite");
+            spawn.ApplyBuild(hero, sprite.WithCFBuild(fighter));
+            Assert.That(options.QuickShieldBlock || options.CrashingSlam || options.ViciousSwing, Is.False);
+            Assert.That(CountAction(hero, "CFActDisarmingStance"), Is.Zero);
+            Assert.That(CountAction(hero, "CFActSlamDown"), Is.Zero);
+            Assert.That(SEntMan.System<CFCharacterFeatureSystem>().HasFeat(hero, "CFCrashingSlam"), Is.False);
+            spawn.ApplyBuild(hero, sprite.WithCFBuild(NewFighter()));
+            Assert.That(options.ViciousSwing);
+        });
     }
 
     private static string Pick(CFLevelSlot slot, int level) => (slot, level) switch
     {
         (CFLevelSlot.ClassFeat, 2) => "CFCombatGrab",
         (CFLevelSlot.ClassFeat, 4) => "CFSlamDown",
-        (CFLevelSlot.ClassFeat, 6) => "CFLunge",
-        (CFLevelSlot.ClassFeat, 8) => "CFQuickReversal",
-        (CFLevelSlot.ClassFeat, 10) => "CFSwipeFighter",
+        (CFLevelSlot.ClassFeat, 6) => "CFDisarmingStance",
+        (CFLevelSlot.ClassFeat, 8) => "CFQuickShieldBlock",
+        (CFLevelSlot.ClassFeat, 10) => "CFCrashingSlam",
         (CFLevelSlot.SkillFeat, 2) => "CFTitanWrestler",
         (CFLevelSlot.SkillFeat, 4) => "CFCatFall",
         (CFLevelSlot.SkillFeat, 6) => "CFQuickJump",

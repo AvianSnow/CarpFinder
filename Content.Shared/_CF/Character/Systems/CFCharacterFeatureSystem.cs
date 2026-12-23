@@ -842,9 +842,6 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.ChanneledProtection:
                 options.ChanneledProtection = true;
                 break;
-            case CFCombatOption.ViciousSwing:
-                options.ViciousSwing = true;
-                break;
             case CFCombatOption.AnyWeaponSneak:
                 options.AnyWeaponSneak = true;
                 break;

@@ -70,6 +70,9 @@ public sealed partial class CFStanceSystem : EntitySystem
         if (stance.RequiresMeleeWeapon && !Holding<CFMeleeWeaponComponent>(user))
             return "cf-stance-needs-melee";
 
+        if (stance.RequiresDuelingWeapon && !TryDuelingWeapon(user, out _))
+            return "cf-disarming-needs-weapon";
+
         if (stance.RequiresFreeHand && _hands.CountFreeHands(user) == 0)
             return "cf-stance-needs-free-hand";
 
@@ -77,6 +80,20 @@ public sealed partial class CFStanceSystem : EntitySystem
             return "cf-stance-needs-shield";
 
         return null;
+    }
+
+    public bool TryDuelingWeapon(EntityUid user, out EntityUid weapon)
+    {
+        weapon = default;
+        foreach (var held in _hands.EnumerateHeld(user))
+        {
+            if (weapon.IsValid() || !HasComp<CFMeleeWeaponComponent>(held)
+                || CompOrNull<CFWeaponComponent>(held)?.Hands != CFWeaponHands.One
+                || CompOrNull<Content.Shared.Wieldable.Components.WieldableComponent>(held)?.Wielded == true)
+                return false;
+            weapon = held;
+        }
+        return weapon.IsValid();
     }
 
     private bool Holding<T>(EntityUid user) where T : IComponent
@@ -157,6 +174,12 @@ public sealed partial class CFStanceSystem : EntitySystem
         if (active.Stance?.Id == proto.ID)
         {
             Leave(user);
+            return;
+        }
+
+        if (_timing.CurTime < active.NextStance || !MeetsRequirements(user, ent.Comp))
+        {
+            args.Handled = false;
             return;
         }
 

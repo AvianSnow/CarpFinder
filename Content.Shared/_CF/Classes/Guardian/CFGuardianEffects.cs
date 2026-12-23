@@ -50,10 +50,10 @@ public sealed partial class CFSpendEnemyReactionsEffect : CFEffect
             if (enemy.Owner == args.User || !factions.CanHarm(args.User, enemy))
                 continue;
 
-            if (enemy.Comp.ReactionSpent == 0 || enemy.Comp.GuardianReactions > 0)
+            if (enemy.Comp.ReactionSpent == 0 || enemy.Comp.GuardianReactions > 0
+                || CFReactions.CanSpend(enemy.Comp, CFReactions.Block) || CFReactions.CanSpend(enemy.Comp, CFReactions.Strike))
             {
-                enemy.Comp.ReactionSpent = CFReactions.Granted;
-                enemy.Comp.GuardianReactions = 0;
+                CFReactions.Forfeit(enemy.Comp);
                 entities.Dirty(enemy.Owner, enemy.Comp);
             }
         }

@@ -69,6 +69,15 @@ public sealed partial class CFManeuverSystem
     private void OnGetVerbs(Entity<CFCombatantComponent> ent, ref GetVerbsEvent<Verb> args)
     {
         var user = args.User;
+        if (_net.IsServer && args.CanInteract && args.CanAccess && user != ent.Owner && CanDisarm(user, ent))
+        {
+            args.Verbs.Add(new Verb
+            {
+                Text = Loc.GetString("cf-disarming-disarm"),
+                Act = () => TryDisarm(user, ent),
+            });
+        }
+
         if (user == ent.Owner && args.CanInteract && args.CanAccess && CanLeapVertically(user))
         {
             args.Verbs.Add(new Verb

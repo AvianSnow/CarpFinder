@@ -41,16 +41,23 @@ totals = Counter()
 owners = defaultdict(lambda: [0, 0])
 feat_states = {}
 for feat in docs['cfFeat']:
-    kind = 'ancestry' if feat.get('ancestry') else 'general' if feat.get('category') else 'class'
+    if feat.get('archetype'):
+        kind = 'archetype'
+    elif feat.get('ancestry'):
+        kind = 'ancestry'
+    else:
+        kind = 'general' if feat.get('category') else 'class'
     has_data = feat.get('id') in maturity_feats or any(feat.get(k) for k in ('trainedSkills', 'lores', 'speedBonus', 'naturalDie'))
     text = strings.get(feat.get('description'), '')
     placeholder = 'implemented later' in text or 'TBA' in text
     state = 'works' if feat.get('grants') or feat.get('choices') or (has_data and not placeholder) else 'partly' if has_data else 'nothing'
     totals[kind, state] += 1
     feat_states[feat['id']] = state
-    owner = owners[kind, str(feat.get('class') or feat.get('ancestry'))]
-    owner[1] += 1
-    owner[0] += state == 'works'
+    # A shared feat is one prototype, but is available in each listed class.
+    for name in feat.get('classes') or [feat.get('class') or feat.get('ancestry') or feat.get('archetype')]:
+        owner = owners[kind, str(name)]
+        owner[1] += 1
+        owner[0] += state == 'works'
 
 print('Feats:', dict(sorted(totals.items())))
 for kind in ('ancestry', 'class'):  # General feats have no owner to list by.

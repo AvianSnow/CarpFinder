@@ -1,0 +1,15 @@
+# Player Core. https://2e.aonprd.com/Feats.aspx?ID=4824
+- type: cfFeat
+  id: CFDisarmingTwist
+  name: cf-feat-disarming-twist
+  description: cf-feat-disarming-twist-desc
+  class: Fighter
+  level: 10
+  traits: [ Fighter, Press ]
+  prerequisites: [ "trained in Athletics" ]
+  requiresSkill: Athletics
+  requiresRank: Trained
+  action: Action
+  grants:
+    - !type:CFGrantAction
+      action: CFActDisarmingTwist

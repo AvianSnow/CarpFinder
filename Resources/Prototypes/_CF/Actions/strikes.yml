@@ -217,8 +217,11 @@
   parent: CFActStrikeBase
   id: CFActSlamDown
   name: Slam Down
-  description: A melee Strike. If it deals damage, roll Athletics against the target's Reflex DC to knock it prone. A critical success also deals 1d6 bludgeoning, and a critical failure knocks you prone. Costs 2 actions.
+  description: Strike in melee, then Trip on damage at the same attack penalty. You need a free hand, a trip weapon, or a two-handed melee weapon. Crashing Slam makes the Trip an automatic critical success on a hit. Costs 2 actions.
   components:
+  # Permit reach weapons here. CanSlamDown checks actual Trip reach.
+  - type: TargetAction
+    range: 3
   - type: CFRadialSlot
     actions: 2
   - type: CFTrait

@@ -208,6 +208,19 @@ public static class CFSkills
                 return false;
         }
 
+        if (feat.RequiresCombatOption is { } option)
+        {
+            bool Grants(IEnumerable<CFGrant> grants) => grants.OfType<CFGrantOption>().Any(grant => grant.Option == option);
+            bool Provides(CFClassFeature feature) => feature.Level <= level && Grants(feature.Grants);
+            var fromClass = build.Class is { } id && prototypes.TryIndex(id, out CFClassPrototype? owner)
+                && owner.Features.Any(Provides);
+            if (!fromClass
+                && !CFClassChoices.Selected(prototypes, build).Any(choice => Grants(choice.Grants) || choice.Features.Any(Provides))
+                && !SelectedFeats(prototypes, build, ancestryId, build.Class?.Id, level)
+                    .Any(other => other.ID != feat.ID && Grants(other.Grants)))
+                return false;
+        }
+
         if (feat.RequiresFeats.Count > 0)
         {
             var had = SelectedFeats(prototypes, build, ancestryId, build.Class?.Id, level);

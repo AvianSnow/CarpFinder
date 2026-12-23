@@ -142,16 +142,16 @@ public sealed partial class CFReactionSystem : EntitySystem
         if (!_mobState.IsAlive(watcher)
             || !_factions.CanHarm(watcher, mover)
             || _stealth.IsUnseenBy(mover, watcher)
-            || !TryComp(watcher, out CFCombatOptionsComponent? options)
-            || options.ReactionSpent != 0 && options.GuardianReactions == 0)
+            || !TryComp(watcher, out CFCombatOptionsComponent? options))
         {
             return false;
         }
 
-        if (options.ReactiveStrike && options.ReactionSpent == 0)
+        if (options.ReactiveStrike && CFReactions.CanSpend(options, CFReactions.Strike))
             return true;
 
-        if (!TryComp(watcher, out CFReactionsComponent? reactions))
+        if (!CFReactions.CanSpend(options, CFReactions.Granted, guardian: true)
+            || !TryComp(watcher, out CFReactionsComponent? reactions))
             return false;
 
         foreach (var known in reactions.Known)

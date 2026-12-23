@@ -28,6 +28,10 @@ public sealed partial class CFStanceComponent : Component
     [DataField]
     public bool RequiresFreeHand;
 
+    /// <summary>Exactly one one-handed melee weapon, with all other hands empty.</summary>
+    [DataField]
+    public bool RequiresDuelingWeapon;
+
     /// <summary>Needs a shield in hand that is not broken.</summary>
     [DataField]
     public bool RequiresShield;
@@ -119,5 +123,6 @@ public sealed partial class CFActiveStanceComponent : Component
 
     // Server deadline for the single breath taken on entering Flood Stance.
     public TimeSpan FloodUntil;
+    public bool InDisarmingStance => Stance?.Id == "CFActDisarmingStance";
     public bool InFloodStance => Stance?.Id == "CFActFloodStance";
 }

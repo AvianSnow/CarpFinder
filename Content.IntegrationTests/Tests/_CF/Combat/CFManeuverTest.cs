@@ -344,13 +344,12 @@ public sealed class CFManeuverTest : GameTest
             var foe = Mob("CFManeuverFoe", 1);
             var sickle = Give(hero, "CFSickle");
             var grip = SEntMan.EnsureComponent<CFConditionComponent>(hero);
-            grip.LoosenedItem = sickle;
-            grip.LoosenedUntil = TimeSpan.MaxValue;
+            grip.LoosenedItems.Add(sickle);
             Assert.That(Conditions.CircumstanceAttackPenalty(hero, foe, item: sickle), Is.EqualTo(-2));
             Assert.That(Conditions.CircumstanceAttackPenalty(hero, foe), Is.Zero);
             Assert.That(Conditions.CircumstanceAttackPenalty(hero, foe, item: foe), Is.Zero);
             Assert.That(Conditions.CircumstanceAttackPenalty(hero, foe, terrainPenalty: -2, item: sickle), Is.EqualTo(-2));
-            grip.LoosenedUntil = TimeSpan.Zero;
+            grip.LoosenedItems.Remove(sickle);
             Assert.That(Conditions.CircumstanceAttackPenalty(hero, foe, item: sickle), Is.Zero);
         });
     }
@@ -364,6 +363,7 @@ public sealed class CFManeuverTest : GameTest
             var hero = Mob("CFManeuverHero", 0, strength: Extreme);
             var foe = Mob("CFManeuverFoe", 1);
             var item = Give(foe, "CFHoodedLantern");
+            SEntMan.GetComponent<CFCombatantComponent>(hero).TrainedSkills.Add("Athletics");
 
             // A natural 1 lowers this to a plain success, so allow a few tries.
             for (var i = 0; i < 20 && Hands.IsHolding(foe, item); i++)

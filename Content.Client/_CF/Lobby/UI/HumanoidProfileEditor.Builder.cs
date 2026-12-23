@@ -833,7 +833,7 @@ public sealed partial class HumanoidProfileEditor
         foreach (var feat in _prototypeManager.EnumeratePrototypes<CFFeatPrototype>()
                      .Where(feat => feat.FitsClass(classId, maxLevel)
                                     && CFClassChoices.MeetsRequirement(_prototypeManager, build, feat)
-                                    && CFSkills.MeetsPrerequisites(_prototypeManager, build, ancestryId, feat, maxLevel)
+                                    && CFSkills.Qualifies(_prototypeManager, build, ancestryId, feat, maxLevel)
                                     && !taken.Contains(feat.ID))
                      .OrderBy(feat => feat.Level)
                      .ThenBy(feat => Loc.GetString(feat.Name), StringComparer.CurrentCultureIgnoreCase))

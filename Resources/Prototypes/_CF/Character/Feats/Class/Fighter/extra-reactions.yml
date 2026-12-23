@@ -1,0 +1,26 @@
+# Player Core pp. 147–148. These feats give extra uses of existing reactions.
+# https://2e.aonprd.com/Feats.aspx?ID=4816
+- type: cfFeat
+  id: CFQuickShieldBlock
+  name: cf-feat-quick-shield-block
+  description: cf-feat-quick-shield-block-desc
+  classes: [ Fighter, Champion ]
+  level: 8
+  traits: [ Fighter, Champion ]
+  prerequisites: [ Shield Block ]
+  requiresCombatOption: ShieldBlock
+  grants:
+    - !type:CFGrantOption
+      option: QuickShieldBlock
+
+# https://2e.aonprd.com/Feats.aspx?ID=4830
+- type: cfFeat
+  id: CFTacticalReflexes
+  name: cf-feat-tactical-reflexes
+  description: cf-feat-tactical-reflexes-desc
+  class: Fighter
+  level: 10
+  traits: [ Fighter ]
+  grants:
+    - !type:CFGrantOption
+      option: TacticalReflexes

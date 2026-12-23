@@ -23,6 +23,36 @@ public sealed class CFFighterChoiceTest : GameTest
     public override PoolSettings PoolSettings => new() { Connected = true };
 
     [Test]
+    public async Task FighterOffersRequireTheRightLevelSkillAndEarlierFeat()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var prototypes = Server.ProtoMan;
+            var build = new CFCharacterBuildData { Class = "Fighter", ClassChoices = { "FighterAcrobatics" } };
+            bool Offered(string id, int level) =>
+                CFLevelUp.FeatOptions(prototypes, build, "Human", CFLevelSlot.ClassFeat, level)
+                    .Any(feat => feat.ID == id);
+
+            Assert.That(Offered("CFSlamDown", 4), Is.False);
+            Assert.That(Offered("CFDisarmingStance", 6), Is.False);
+            Assert.That(Offered("CFDisarmingTwist", 10), Is.False);
+            Assert.That(Offered("CFQuickShieldBlock", 6), Is.False);
+            Assert.That(Offered("CFQuickShieldBlock", 8));
+            Assert.That(Offered("CFTacticalReflexes", 8), Is.False);
+            Assert.That(Offered("CFTacticalReflexes", 10));
+            CFClassChoices.Assign(prototypes, build, "FighterAthletics");
+            Assert.That(Offered("CFSlamDown", 4));
+            Assert.That(Offered("CFDisarmingStance", 6));
+            Assert.That(Offered("CFDisarmingTwist", 10));
+            Assert.That(Offered("CFCrashingSlam", 10), Is.False);
+            build.ClassFeatLevel4 = "CFSlamDown";
+            Assert.That(Offered("CFCrashingSlam", 10));
+            CFLevelUp.SetPick(build, CFLevelSlot.ClassFeat, 6, "CFDisarmingStance");
+            Assert.That(Offered("CFDisarmingStance", 8), Is.False);
+        });
+    }
+
+    [Test]
     public async Task BuilderOffersTwoIndependentFighterSlots()
     {
         await Client.WaitAssertion(() =>

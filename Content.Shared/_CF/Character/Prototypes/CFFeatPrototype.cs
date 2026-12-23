@@ -1,4 +1,5 @@
 using Content.Shared.CF.Character.Grants;
+using Content.Shared.CF.Combat;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Character;
@@ -120,6 +121,10 @@ public sealed partial class CFFeatPrototype : IPrototype
     /// <summary>A feat the character must already have. Any one of these is enough. Written by <c>prerequisites.py</c>.</summary>
     [DataField]
     public List<ProtoId<CFFeatPrototype>> RequiresFeats = new();
+
+    /// <summary>A combat feature such as Shield Block, whether learned as a feat or granted by the class.</summary>
+    [DataField]
+    public CFCombatOption? RequiresCombatOption;
 
     /// <summary>Attribute modifiers the character needs, such as Strength 2.</summary>
     [DataField]

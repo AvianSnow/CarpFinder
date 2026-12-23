@@ -1,3 +1,4 @@
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Robust.Shared.Network;
@@ -174,13 +175,13 @@ public sealed partial class CFSizeSystem : EntitySystem
         return (int) Size(target) <= (int) Size(user) + extra;
     }
 
-    public bool CanManeuver(EntityUid user, EntityUid target)
+    public bool CanManeuver(EntityUid user, EntityUid target, bool disarm = false)
     {
         if (HasComp<CFFormationComponent>(target) || !TryComp(user, out CFCombatantComponent? combat))
             return false;
 
         var difference = (int) Size(target) - (int) combat.Size;
-        if (difference <= 1)
+        if (difference <= 1 || disarm && difference == 2 && CompOrNull<CFActiveStanceComponent>(user)?.InDisarmingStance == true)
             return true;
 
         if (!TryComp(user, out CFCombatOptionsComponent? options))

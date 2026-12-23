@@ -783,7 +783,20 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public CFPointMark PointMark;
 
-    /// <summary>Non-zero after this creature has used its reaction. Cleared when the pool refills.</summary>
+    [DataField, AutoNetworkedField]
+    public bool QuickShieldBlock;
+
+    [DataField, AutoNetworkedField]
+    public bool CrashingSlam;
+
+    [DataField, AutoNetworkedField]
+    public bool TacticalReflexes;
+
+    /// <summary>Which single-purpose reactions were used since the last refill.</summary>
+    [AutoNetworkedField]
+    public int RestrictedReactionsSpent;
+
+    /// <summary>Non-zero after this creature has used its ordinary reaction. Cleared when the pool refills.</summary>
     [DataField, AutoNetworkedField]
     public int ReactionSpent;
 
@@ -947,7 +960,7 @@ public sealed partial class CFCombatOptionsComponent : Component
     public TimeSpan SparkFistUntil;
 }
 
-/// <summary>One reaction per full action pool. The value is which reaction was spent.</summary>
+/// <summary>Use the most restricted reaction first, saving the ordinary reaction for other triggers.</summary>
 public static class CFReactions
 {
     public const int Strike = 1;
@@ -961,15 +974,31 @@ public static class CFReactions
 
     public static bool CanSpend(CFCombatOptionsComponent opt, int bit, bool guardian = false)
     {
-        return !opt.NoReactions && (opt.ReactionSpent == 0 || CanUseGuardianReaction(opt, bit, guardian));
+        return !opt.NoReactions && (opt.ReactionSpent == 0 || CanUseRestricted(opt, bit)
+            || CanUseGuardianReaction(opt, bit, guardian));
     }
 
     public static void Spend(CFCombatOptionsComponent opt, int bit, bool guardian = false)
     {
-        if (CanUseGuardianReaction(opt, bit, guardian))
+        if (CanUseRestricted(opt, bit))
+            opt.RestrictedReactionsSpent |= bit;
+        else if (CanUseGuardianReaction(opt, bit, guardian))
             opt.GuardianReactions--;
         else
             opt.ReactionSpent = bit;
+    }
+
+    private static bool CanUseRestricted(CFCombatOptionsComponent opt, int bit)
+    {
+        return (opt.RestrictedReactionsSpent & bit) == 0
+            && (bit == Block && opt.QuickShieldBlock || bit == Strike && opt.TacticalReflexes);
+    }
+
+    public static void Forfeit(CFCombatOptionsComponent opt)
+    {
+        opt.ReactionSpent = Granted;
+        opt.GuardianReactions = 0;
+        opt.RestrictedReactionsSpent = Block | Strike;
     }
 
     private static bool CanUseGuardianReaction(CFCombatOptionsComponent opt, int bit, bool guardian)
@@ -1177,6 +1206,9 @@ public enum CFCombatOption : byte
     SenseAllies,
     VulpineScamper,
     StudentOfTheCanon,
+    QuickShieldBlock,
+    TacticalReflexes,
+    CrashingSlam,
 }
 
 public enum CFPointMark : byte
