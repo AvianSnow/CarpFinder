@@ -187,8 +187,9 @@ public sealed partial class CFManeuverSystem : EntitySystem
         var distance = degree == CFDegree.CriticalSuccess ? 10 : 5;
         if (EntityManager.System<CFCompanionSupportSystem>().Helps(user, CFSupportAid.Shove))
             distance += 5;
-        _conditions.Push(user, target, distance, shove: true);
-        OfferShoveStride(user, target, distance);
+        var allowed = _conditions.Push(user, target, distance, shove: true);
+        if (allowed > 0)
+            OfferShoveStride(user, target, allowed);
         _conditions.GainManeuverPanache(user);
         if (CompOrNull<CFCombatOptionsComponent>(user)?.PunishingShove == true
             && TryComp(user, out CFAbilityScoreComponent? abilities))

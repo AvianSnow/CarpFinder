@@ -22,6 +22,13 @@ public sealed partial class CFRepositionSystem : EntitySystem
             return false;
 
         var end = _transform.WithEntityId(destination, start.EntityId);
+        if (end.Position != start.Position)
+        {
+            feet = EntityManager.System<CFBladeBrakeSystem>().Limit(target, feet);
+            if (feet == 0)
+                return false;
+        }
+
         destination = new EntityCoordinates(start.EntityId, Limit(start.Position, end.Position, feet));
         return true;
     }

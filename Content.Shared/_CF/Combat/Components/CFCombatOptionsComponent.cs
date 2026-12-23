@@ -784,6 +784,9 @@ public sealed partial class CFCombatOptionsComponent : Component
     public CFPointMark PointMark;
 
     [DataField, AutoNetworkedField]
+    public bool BladeBrake;
+
+    [DataField, AutoNetworkedField]
     public bool QuickShieldBlock;
 
     [DataField, AutoNetworkedField]
@@ -1209,6 +1212,7 @@ public enum CFCombatOption : byte
     QuickShieldBlock,
     TacticalReflexes,
     CrashingSlam,
+    BladeBrake,
 }
 
 public enum CFPointMark : byte

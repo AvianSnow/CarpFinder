@@ -38,11 +38,17 @@
   parent: CFActStrikeBase
   id: CFActLunge
   name: Lunge
-  description: A melee Strike with 5 feet more reach.
+  description: Extend your melee weapon's reach by 5 feet for a Strike or a maneuver supported by the weapon.
   components:
   - type: TargetAction
-    range: 3
-  - type: CFStrikeAction
+    range: 8
+  - type: CFLunge
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-lunge-strike, actions: 1 }
+    - { value: 2, name: cf-lunge-shove, actions: 1 }
+    - { value: 3, name: cf-lunge-disarm, actions: 1 }
+    - { value: 4, name: cf-lunge-trip, actions: 1 }
 
 - type: entity
   parent: CFActStrikeBase

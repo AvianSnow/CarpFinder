@@ -22,6 +22,7 @@ public sealed partial class CFDailyChoicesTab : BoxContainer
 
     private EntityUid? _entity;
     private int _level;
+    private string? _dailyFeat;
     private CFCharacterBuildData? _source;
     private List<CFOptionPick> _plan = new();
     private List<CFOptionPick> _sourcePlan = new();
@@ -70,11 +71,13 @@ public sealed partial class CFDailyChoicesTab : BoxContainer
             return;
         }
 
-        if (entity == _entity && combat.Level == _level && Equals(xp.Build, _source) && xp.DailyPlan.SequenceEqual(_sourcePlan))
+        if (entity == _entity && combat.Level == _level && xp.DailyFeat == _dailyFeat
+            && Equals(xp.Build, _source) && xp.DailyPlan.SequenceEqual(_sourcePlan))
             return;
 
         _entity = entity;
         _level = combat.Level;
+        _dailyFeat = xp.DailyFeat;
         _source = xp.Build;
         _sourcePlan = xp.DailyPlan.Select(pick => pick.Copy()).ToList();
         _plan = xp.DailyPlan.Select(pick => pick.Copy()).ToList();
@@ -90,9 +93,10 @@ public sealed partial class CFDailyChoicesTab : BoxContainer
 
     private Control Row(CFOptionSlot slot, CFExperienceComponent xp)
     {
-        var today = xp.OptionPicks.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value;
+        var today = slot.Choice.Kind == CFOptionChoiceKind.Feat ? xp.DailyFeat
+            : xp.OptionPicks.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value;
         var planned = _plan.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value ?? today;
-        var allowed = CFOptionChoices.Allowed(_prototypes, slot.Choice, xp.Build, xp.AncestryId);
+        var allowed = CFOptionChoices.Allowed(_prototypes, slot.Choice, xp.Build, xp.AncestryId, level: _level);
 
         var button = new OptionButton { HorizontalExpand = true };
         button.AddItem(Loc.GetString("cf-levelup-choose"), 0);
@@ -146,6 +150,9 @@ public sealed partial class CFDailyChoicesTab : BoxContainer
     {
         if (value.StartsWith(CFOptionChoices.SignaturePrefix, StringComparison.Ordinal))
             value = value[CFOptionChoices.SignaturePrefix.Length..];
+
+        if (_prototypes.TryIndex<CFFeatPrototype>(value, out var feat))
+            return Loc.GetString(feat.Name);
 
         if (_prototypes.TryIndex<CFSpellPrototype>(value, out var spell))
             return spell.Name;

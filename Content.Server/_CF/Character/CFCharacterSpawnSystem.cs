@@ -365,6 +365,8 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         combatant.SkillIncreases.Clear();
         var xp = EnsureComp<CFExperienceComponent>(mob);
         xp.Xp = 0;
+        _features.SetDailyFeat(mob, xp, null);
+        xp.DailyPlan.RemoveAll(pick => pick.Source == "class:Fighter:Combat Flexibility");
         CopyLevelPicks(mob, xp, checkedBuild, ancestryId, sheet.Modifiers);
         // The same feat may have a different weapon after editing the character.
         combatant.UnconventionalWeapon = null;

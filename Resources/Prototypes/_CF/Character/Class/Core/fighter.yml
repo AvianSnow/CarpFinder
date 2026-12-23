@@ -79,6 +79,16 @@
       grants:
         - !type:CFGrantOption
           option: WeaponSpecialization
+    # https://2e.aonprd.com/Classes.aspx?ID=35
+    - level: 9
+      name: "Combat Flexibility"
+      description: "During daily preparations, choose a qualifying Fighter feat of level 8 or lower you don't already know. Keep it until your next preparations."
+      choiceTitle: cf-fighter-combat-flexibility
+      choices:
+        - kind: Feat
+          daily: true
+          featSlot: ClassFeat
+          featLevel: 8
     - level: 9
       name: "Battle Hardened"
       description: "You reach master rank in Fortitude. Successful Fortitude saves become critical successes."

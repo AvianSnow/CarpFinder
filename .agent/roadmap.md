@@ -305,6 +305,19 @@ The Tools build and 658 tests passed. A rapier, greatsword and goblin fireteam s
 
 The Tools build and 739 tests passed. An Android and Sprite spawned during a 3m06s headless round. The client returned to the menu cleanly. The linter reported the same 262 unrelated errors.
 
+### Stage 5F. Daily Fighter choices and maneuvers
+
+- [x] Prepare one eligible Fighter feat of level 8 or lower at level 9. Swap it at rest and keep it out of permanent prerequisites.
+- [x] Let Lunge use a Strike or a weapon-supported Shove, Disarm or Trip.
+- [x] Apply Blade Brake automatically to pushes, pulls and Reposition. Suppress follow-up movement when a Shove stops.
+
+The Tools build and 753 tests passed. A goblin fireteam spawned in a 3m02s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5G. Review fixes
+
+- [ ] Clear an invalid Combat Flexibility plan at rest when its feat becomes permanent.
+- [ ] Require Athletics for Barreling Charge and move before striking. Check enemies in the path with one roll.
+
 ### Class milestones
 
 - [x] Start with Fighter. Build on a tested ancestry and background, use a maneuver in the goblin encounter and check each level-up choice through level 10.
@@ -317,11 +330,11 @@ The Tools build and 739 tests passed. An Android and Sprite spawned during a 3m0
 
 ### Shared class mechanics
 
-- [ ] Strikes that add a maneuver: Sleek Reposition, Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, Lunge with a maneuver, Wolf Stance's trip, living hair's trip, the wolf's Knockdown choice.
+- [ ] Strikes that add a maneuver: Sleek Reposition, Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, Wolf Stance's trip, living hair's trip, the wolf's Knockdown choice.
 - [ ] Two Strikes as one: Paired Shots, Rebounding Toss, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
 - [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step. Move Sudden Charge onto `closesFeet`: it still Strikes from 3 tiles away.
 - [ ] Reactions that move: Defensive Swap, Exploit Blunder, Clever Gambit, Nimble Reprisal, Unimpeded Step, Divert Streamflow, Distant Waterbird's Poise, Intercept Attack's Step.
-- [ ] New reaction triggers: forced movement (Blade Brake), misfortune (Turn Away Misfortune, Eat Fortune), a creature dying nearby (Portents of the Haruspex), a critical reaction Strike stopping the enemy (Disrupt Prey, Stand Still), a reaction Strike whose degree slows (Not So Fast). Notes first: Fake Out, Rune Ward, Divine Aegis.
+- [ ] New reaction triggers: misfortune (Turn Away Misfortune, Eat Fortune), a creature dying nearby (Portents of the Haruspex), a critical reaction Strike stopping the enemy (Disrupt Prey, Stand Still), a reaction Strike whose degree slows (Not So Fast). Notes first: Fake Out, Rune Ward, Divine Aegis.
 - [ ] Reactions where the rules let the enemy choose always use its refusal (Iron Command, Glimpse of Redemption). Shield Block answers before lower-ranked damage reactions. NPCs never walk to avoid Reactive Strike. Reactive Strike, Shield Block and You're Next are still flags on `CFCombatOptionsComponent`.
 - [ ] Drawing as part of an action: Brandishing Draw, Quick Bomber with a carried bomb, Call Implement, Call Wizardly Tools, Spirit Sheath.
 - [ ] Parries and guards: Raise a Tome, Haft-Striker Stance, Phalanx Formation; the parry trait's +2 on Twin Parry and Extravagant Parry; Elegant Buckler's panache.
@@ -345,7 +358,7 @@ The Tools build and 739 tests passed. An Android and Sprite spawned during a 3m0
 - [ ] **Cleric:** Channel Smite, Restorative Strike, Divine Castigation (the Cleric's side is not recorded), Sacred Ground, Domain Acumen, Versatile Font's level 1 pick, Warpriest's Armor's later ranks, Whispering Quiet. The placeholder pantheon until the setting is written: edicts and anathema are not built.
 - [ ] **Commander:** a folio and swapping tactics, a real Stride or Step for the squad, allies frightened when the banner is lost, Banner's Inspiration's new save, the banner on a companion's saddle.
 - [ ] **Exemplar:** transcendences for six ikons (Bands of Imprisonment, Horn of Plenty, Skybearer's Belt, Victor's Wreath, Pelt of the Beast, Shadow Sheath), Fetching Bangles' aura, AC against ranged only, Twin Stars, Hurl at the Horizon, Only the Worthy. Vow of Mortal Defiance should add its die to the first hit a round.
-- [ ] **Fighter** has 30/36 listed feats with effects. Finish Combat Flexibility at level 9, an initiative rule for Battlefield Surveyor, remaining actions, reactions and additional choices through 10.
+- [ ] **Fighter** has 31/36 listed feats with effects. Finish an initiative rule for Battlefield Surveyor, remaining actions, reactions and additional choices through 10.
 - [ ] **Guardian:** Body Shield's resistance when hit anyway, Shoulder Check's critical failure. Not So Fast should slow by degree.
 - [ ] **Gunslinger:** daily cleaning, capacity and repeating weapons, combination weapons for the Triggerbrand, Create a Diversion reload, Into the Fray's Stride, Energy Shot's energy, Fake Out, Assisting Shot, Munitions Crafter, Running Reload.
 - [ ] **Inventor:** the construct's second attack, Projectile Launcher, Manual Dexterity, Gadget Specialist (gadgets as items), Advanced Design, Peerless Inventor, Reconfigure. Haphazard Repair asks for no kit.

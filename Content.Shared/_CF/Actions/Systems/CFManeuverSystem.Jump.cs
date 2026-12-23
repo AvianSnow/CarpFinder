@@ -59,7 +59,7 @@ public sealed partial class CFManeuverSystem
     /// <summary>A Trip needs a free hand, or a held weapon with the trip trait, and the target in its reach and standing.</summary>
     public bool CanTrip(EntityUid user, EntityUid target) => CanTrip(user, target, waiveFreeHand: false);
 
-    private bool CanTrip(EntityUid user, EntityUid target, bool waiveFreeHand)
+    private bool CanTrip(EntityUid user, EntityUid target, bool waiveFreeHand, int extraReachFeet = 0)
     {
         if (_conditions.Has(user, CFConditionKind.Restrained) || _conditions.IsProne(target) || !_sizes.CanManeuver(user, target))
             return false;
@@ -72,7 +72,7 @@ public sealed partial class CFManeuverSystem
             reach = _weapons.ReachFeet(held.Value);
         }
 
-        return (waiveFreeHand || tripWeapon || _hands.CountFreeHands(user) > 0) && InReach(user, target, reach);
+        return (waiveFreeHand || tripWeapon || _hands.CountFreeHands(user) > 0) && InReach(user, target, reach + extraReachFeet);
     }
 
     /// <summary>Both parts must be legal before spending actions. A two-handed grip waives only the free hand.</summary>

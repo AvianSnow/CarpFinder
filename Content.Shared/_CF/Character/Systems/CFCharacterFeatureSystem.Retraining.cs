@@ -36,6 +36,14 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.LengthyDiversion] = (c, value) => c.LengthyDiversion = value,
         [CFCombatOption.QuickDisguise] = (c, value) => c.QuickDisguise = value,
         [CFCombatOption.StudentOfTheCanon] = (c, value) => c.StudentOfTheCanon = value,
+        [CFCombatOption.AggressiveBlock] = (c, value) => c.AggressiveBlock = value,
+        [CFCombatOption.DoubleSlice] = (c, value) => c.DoubleSlice = value,
+        [CFCombatOption.ExactingStrike] = (c, value) => c.ExactingStrike = value,
+        [CFCombatOption.FreeStepWithShield] = (c, value) => c.FreeStepWithShield = value,
+        [CFCombatOption.PowerfulShove] = (c, value) => c.PowerfulShove = value,
+        [CFCombatOption.ReactiveShield] = (c, value) => c.ReactiveShield = value,
+        [CFCombatOption.SnaggingStrike] = (c, value) => c.SnaggingStrike = value,
+        [CFCombatOption.BladeBrake] = (c, value) => c.BladeBrake = value,
         [CFCombatOption.QuickShieldBlock] = (c, value) => c.QuickShieldBlock = value,
         [CFCombatOption.CrashingSlam] = (c, value) => c.CrashingSlam = value,
         [CFCombatOption.TacticalReflexes] = (c, value) => c.TacticalReflexes = value,
@@ -75,6 +83,9 @@ public sealed partial class CFCharacterFeatureSystem
             && !feat.PendingAction && feat.TrainedSkills.Count == 0 && feat.Lores.Count == 0
             && feat.Choices.Count == 0 && feat.NaturalDie == 0 && feat.SpeedBonus == 0
             && (feat.Grants is [CFGrantOption { Option: { } option, PointMark: null }]
+                && option is not (CFCombatOption.AggressiveBlock or CFCombatOption.DoubleSlice or CFCombatOption.ExactingStrike
+                    or CFCombatOption.FreeStepWithShield or CFCombatOption.PowerfulShove or CFCombatOption.ReactiveShield
+                    or CFCombatOption.SnaggingStrike or CFCombatOption.BladeBrake)
                 && CFReactionSystem.BuiltIn(option) == null && SimpleOptions.ContainsKey(option)
                 || feat.Grants is [CFGrantAction action] && RetrainableAction(action.Action.Id));
     }

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5F, 23 December 2026
+
+Combat Flexibility grants reversible actions and options. A feat learned permanently keeps its action. The next patch removes stale plans. Lunge shares the maneuver resolvers. Blade Brake uses a standard reaction automatically when the weapon can reach a solid surface. It has no separate priority setting. Tools passed, 753 tests passed, local headless round 3m02s with a goblin fireteam and clean menu return. The linter still found 262 unrelated errors.
+
 ## Stage 5E, 23 December 2026
 
 Level resets clear earned skill increases and remove reversible class features by source. Weapon group picks have different IDs from feature grants, so both are removed together. A weaker proficiency remains when a higher grant goes away. Removing the last grant of a built-in reaction clears its order entry. Save upgrades and critical specialization rules are withdrawn independently.

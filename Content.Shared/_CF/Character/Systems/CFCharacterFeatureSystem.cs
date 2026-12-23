@@ -690,23 +690,11 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.SecondWind:
                 options.SecondWind = true;
                 break;
-            case CFCombatOption.ReactiveShield:
-                options.ReactiveShield = true;
-                break;
             case CFCombatOption.YoureNext:
                 options.YoureNext = true;
                 break;
             case CFCombatOption.TumbleBehind:
                 options.TumbleBehind = true;
-                break;
-            case CFCombatOption.SnaggingStrike:
-                options.SnaggingStrike = true;
-                break;
-            case CFCombatOption.ExactingStrike:
-                options.ExactingStrike = true;
-                break;
-            case CFCombatOption.DoubleSlice:
-                options.DoubleSlice = true;
                 break;
             case CFCombatOption.TwinFeint:
                 options.TwinFeint = true;
@@ -882,9 +870,6 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.FreeStep:
                 options.FreeStep = true;
                 break;
-            case CFCombatOption.FreeStepWithShield:
-                options.FreeStepWithShield = true;
-                break;
             case CFCombatOption.RagingThrower:
                 options.RagingThrower = true;
                 break;
@@ -914,12 +899,6 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
                 break;
             case CFCombatOption.DeadlySimplicity:
                 options.DeadlySimplicity = true;
-                break;
-            case CFCombatOption.PowerfulShove:
-                options.PowerfulShove = true;
-                break;
-            case CFCombatOption.AggressiveBlock:
-                options.AggressiveBlock = true;
                 break;
             case CFCombatOption.GuardedMovement:
                 options.GuardedMovement = true;

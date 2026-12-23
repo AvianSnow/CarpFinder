@@ -66,7 +66,7 @@ public sealed partial class CFOptionChoice
 
     /// <summary>
     /// The pick can be changed every day: the player plans a new one on the character sheet's Daily tab, and the next long
-    /// rest swaps it in. Only a skill, a cantrip and a signature spell can be daily, because those can be taken back.
+    /// rest swaps it in. Daily feats have their own temporary grant source and never fill a permanent slot.
     /// </summary>
     [DataField]
     public bool Daily;

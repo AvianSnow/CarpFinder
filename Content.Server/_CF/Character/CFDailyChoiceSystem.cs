@@ -59,13 +59,24 @@ public sealed partial class CFDailyChoiceSystem : EntitySystem
     /// <summary>A long rest: every daily pick becomes what was planned for it. One with no plan stays as it is.</summary>
     public void Apply(EntityUid mob)
     {
-        if (!TryComp(mob, out CFExperienceComponent? xp) || xp.Build == null || xp.DailyPlan.Count == 0)
+        if (!TryComp(mob, out CFExperienceComponent? xp) || xp.Build == null || xp.DailyPlan.Count == 0 && xp.DailyFeat == null)
             return;
 
         var changed = new HashSet<string>();
-        foreach (var slot in CFOptionChoices.DailySlots(_prototypes, xp.Build, xp.AncestryId, Level(mob)))
+        var level = Level(mob);
+        CFFeatPrototype? prepared = null;
+        foreach (var slot in CFOptionChoices.DailySlots(_prototypes, xp.Build, xp.AncestryId, level))
         {
             var planned = xp.DailyPlan.Find(pick => pick.Source == slot.Source && pick.Slot == slot.Slot);
+            if (slot.Choice.Kind == CFOptionChoiceKind.Feat)
+            {
+                // Recheck even an unchanged pick. A level-up or retraining can change eligibility.
+                var id = planned?.Value ?? xp.DailyFeat;
+                if (id != null && CFOptionChoices.Allowed(_prototypes, slot.Choice, xp.Build, xp.AncestryId, level: level).Contains(id))
+                    prepared = _prototypes.Index<CFFeatPrototype>(id);
+                continue;
+            }
+
             if (planned == null || !CFOptionChoices.Allowed(_prototypes, slot.Choice, xp.Build, xp.AncestryId).Contains(planned.Value))
                 continue;
 
@@ -85,6 +96,7 @@ public sealed partial class CFDailyChoiceSystem : EntitySystem
             changed.Add(slot.Source);
         }
 
+        _features.SetDailyFeat(mob, xp, prepared);
         foreach (var source in changed)
         {
             // Preserve a feat's casting entry when a daily cantrip changes.

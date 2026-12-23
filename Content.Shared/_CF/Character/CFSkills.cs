@@ -355,7 +355,7 @@ public static class CFSkills
             {
                 for (var i = 0; i < choice.Count; i++, index++)
                 {
-                    if (choice.Kind != CFOptionChoiceKind.Feat)
+                    if (choice.Kind != CFOptionChoiceKind.Feat || choice.Daily)
                         continue;
 
                     var slot = index;

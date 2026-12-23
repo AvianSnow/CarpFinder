@@ -34,7 +34,8 @@ public static class CFOptionChoices
         IPrototypeManager prototypes,
         CFCharacterBuildData build,
         string? ancestryId,
-        int level = CFExperienceComponent.MaxLevel)
+        int level = CFExperienceComponent.MaxLevel,
+        bool includeDailyFeats = false)
     {
         var result = new List<CFOptionSlot>();
         if (build.Heritage is { } heritageId
@@ -64,13 +65,16 @@ public static class CFOptionChoices
             AddSlots(result, feat.ID, feat.Name, feat.Choices);
         }
 
+        // Temporary feats are prepared at rest, never in the lobby or level-up window.
+        if (!includeDailyFeats)
+            result.RemoveAll(slot => slot.Choice.Daily && slot.Choice.Kind == CFOptionChoiceKind.Feat);
         return result;
     }
 
     /// <summary>The picks that can be changed each day, for what the build has by <paramref name="level"/>.</summary>
     public static List<CFOptionSlot> DailySlots(IPrototypeManager prototypes, CFCharacterBuildData build, string? ancestryId, int level)
     {
-        var slots = Slots(prototypes, build, ancestryId, level);
+        var slots = Slots(prototypes, build, ancestryId, level, includeDailyFeats: true);
         slots.RemoveAll(slot => !slot.Choice.Daily || slot.Choice.ForMount
             && CFSkills.BuildRank(prototypes, build, ancestryId, "Survival", level) < CFProficiencyRank.Expert);
         return slots;
@@ -94,7 +98,7 @@ public static class CFOptionChoices
             var slot = slots.Find(s => s.Source == pick.Source && s.Slot == pick.Slot);
             if (slot.Choice == null
                 || !seen.Add((pick.Source, pick.Slot))
-                || !Allowed(prototypes, slot.Choice, build, ancestryId).Contains(pick.Value))
+                || !Allowed(prototypes, slot.Choice, build, ancestryId, level: level).Contains(pick.Value))
             {
                 return false;
             }
@@ -136,7 +140,8 @@ public static class CFOptionChoices
         CFOptionChoice choice,
         CFCharacterBuildData? build = null,
         string? ancestryId = null,
-        string? source = null)
+        string? source = null,
+        int? level = null)
     {
         if (choice.Kind == CFOptionChoiceKind.Feat)
         {
@@ -144,10 +149,13 @@ public static class CFOptionChoices
             if (build == null)
                 return feats;
 
+            var at = choice.Daily ? level ?? choice.FeatLevel : choice.FeatLevel;
+            var known = choice.Daily ? CFSkills.SelectedFeats(prototypes, build, ancestryId, build.Class?.Id, at) : null;
             foreach (var feat in prototypes.EnumeratePrototypes<CFFeatPrototype>())
             {
                 if (FeatFits(choice, feat, build.Class?.Id, ancestryId)
-                    && CFSkills.Qualifies(prototypes, build, ancestryId, feat, choice.FeatLevel)
+                    && (known == null || !known.Contains(feat) && CFCharacterFeatureSystem.CanPrepareFeat(feat))
+                    && CFSkills.Qualifies(prototypes, build, ancestryId, feat, at)
                     && (choice.JoinsSubclass
                         ? feat.RequiresChoice.Count > 0 && !CFClassChoices.HasOwn(prototypes, build, feat)
                         : choice.FeatSlot != CFLevelSlot.ClassFeat

@@ -167,36 +167,65 @@ public sealed partial class CFCharacterFeatureSystem
             if (TryComp(mob, out CFCombatOptionsComponent? options))
             {
                 RestoreAttacks(mob, features, options, removed);
-                foreach (var (option, sources) in features.OptionSources.ToArray())
-                {
-                    if (!SimpleOptions.ContainsKey(option))
-                        continue;
-                    sources.ExceptWith(removed);
-                    if (sources.Count != 0)
-                        continue;
-
-                    features.OptionSources.Remove(option);
-                    RemoveOption(mob, options, option);
-                }
             }
-            foreach (var (uid, sources) in features.ActionSources.ToArray())
-            {
-                sources.ExceptWith(removed);
-                if (sources.Count != 0)
-                    continue;
-                features.ActionSources.Remove(uid);
-                if (Deleted(uid))
-                    continue;
-                if (CompOrNull<CFActiveStanceComponent>(mob)?.Stance is { } stance &&
-                    stance.Id == MetaData(uid).EntityPrototype?.ID)
-                    EntityManager.System<CFStanceSystem>().Leave(mob);
-                _actions.RemoveAction(mob, uid);
-                QueueDel(uid);
-            }
+            RemoveCombatGrants(mob, features, removed);
             RestoreSenses(mob, features, removed);
         }
         if (darkvision && !features.Applied.Contains(vision))
             Apply(mob, new CFGrant[] { new CFGrantSense { Sense = CFSense.Darkvision } }, vision);
+    }
+
+    public static bool CanPrepareFeat(CFFeatPrototype feat)
+        => !feat.PendingAction && feat.TrainedSkills.Count == 0 && feat.Lores.Count == 0
+            && feat.NaturalDie == 0 && feat.SpeedBonus == 0 && ReversibleClassFeat(feat);
+
+    private const string DailySource = "daily:CombatFlexibility";
+
+    /// <summary>Grant a prepared feat without adding a permanent featTaken marker.</summary>
+    public void SetDailyFeat(EntityUid mob, CFExperienceComponent xp, CFFeatPrototype? feat)
+    {
+        if (xp.DailyFeat == feat?.ID || feat != null && !CanPrepareFeat(feat))
+            return;
+
+        var features = EnsureComp<CFCharacterFeaturesComponent>(mob);
+        if (features.Applied.Remove(DailySource))
+            RemoveCombatGrants(mob, features, new HashSet<string> { DailySource });
+        xp.DailyFeat = feat?.ID;
+        if (feat != null)
+            Apply(mob, feat.Grants, DailySource);
+        Dirty(mob, xp);
+    }
+
+    private void RemoveCombatGrants(EntityUid mob, CFCharacterFeaturesComponent features, HashSet<string> removed)
+    {
+        if (TryComp(mob, out CFCombatOptionsComponent? options))
+        {
+            foreach (var (option, sources) in features.OptionSources.ToArray())
+            {
+                if (!SimpleOptions.ContainsKey(option))
+                    continue;
+                sources.ExceptWith(removed);
+                if (sources.Count != 0)
+                    continue;
+
+                features.OptionSources.Remove(option);
+                RemoveOption(mob, options, option);
+            }
+        }
+        foreach (var (uid, sources) in features.ActionSources.ToArray())
+        {
+            sources.ExceptWith(removed);
+            if (sources.Count != 0)
+                continue;
+            features.ActionSources.Remove(uid);
+            if (Deleted(uid))
+                continue;
+            if (CompOrNull<CFActiveStanceComponent>(mob)?.Stance is { } stance &&
+                stance.Id == MetaData(uid).EntityPrototype?.ID)
+                EntityManager.System<CFStanceSystem>().Leave(mob);
+            _actions.RemoveAction(mob, uid);
+            QueueDel(uid);
+        }
     }
 
     private void RestoreSenses(EntityUid mob, CFCharacterFeaturesComponent features, HashSet<string> removed)

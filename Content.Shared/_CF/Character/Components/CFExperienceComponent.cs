@@ -94,6 +94,10 @@ public sealed partial class CFExperienceComponent : Component
     [DataField, AutoNetworkedField]
     public List<CFOptionPick> OptionPicks = new();
 
+    /// <summary>Combat Flexibility is temporary and cannot qualify the build for permanent feats.</summary>
+    [DataField, AutoNetworkedField]
+    public string? DailyFeat;
+
     /// <summary>What the daily picks become at the next long rest. See <see cref="CFOptionChoice.Daily"/>.</summary>
     [DataField, AutoNetworkedField]
     public List<CFOptionPick> DailyPlan = new();
