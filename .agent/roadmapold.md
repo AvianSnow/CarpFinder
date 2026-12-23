@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5V, 23 December 2026
+
+[Dastardly Dash](https://2e.aonprd.com/Feats.aspx?ID=6144) lets the Swashbuckler pick an enemy and Trip, or use Dirty Trick when available. It spends one action and uses Flourish. The game picks a straight path beside the enemy or stops short for a head-on approach. The maneuver starts after real movement and counts once toward the attack penalty. Speed increases cannot extend the chosen route. The Tools build and all Dash checks passed. Of 1,039 cases, 1,037 passed. The skipped style rebuild failed in isolation and the Dragon Barbarian test required a random critical hit. See Stage 5W. A boar and horsechopper spawned during a 3m07s headless round. The client returned to the menu. The linter reported the same 262 unrelated errors.
+
 ## Stage 5U, 23 December 2026
 
 Topple uses the shared emanation and line of effect rules at the original fall location. A creature two tiles away is in range even on the diagonal. A wall or a third tile keeps an enemy out. The diagonal test uses its own six-by-three area on the arena. The Tools build, 126 focused tests and 999 wider tests passed. A boar and sickle spawned in the 3m06s headless round. The client returned to the menu.

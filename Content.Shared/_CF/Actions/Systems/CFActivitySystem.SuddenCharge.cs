@@ -43,17 +43,17 @@ public sealed partial class CFActivitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
 
-    private float ChargeStride(EntityUid user)
+    private float ChargeStride(EntityUid user, bool groundOnly = false)
     {
         if (!TryComp(user, out CFCombatantComponent? combat))
             return 0f;
 
         var terrain = CompOrNull<CFTerrainWalkerComponent>(user);
         var feet = combat.SpeedFeet;
-        if (_flight.CanFly(user) && combat.FlySpeedFeet > 0)
+        if (!groundOnly && _flight.CanFly(user) && combat.FlySpeedFeet > 0)
             feet = combat.FlySpeedFeet;
         else if (terrain is { Water: CFWaterState.Swimming or CFWaterState.Submerged })
-            feet = terrain.ActiveSwimFeet;
+            feet = groundOnly ? 0 : terrain.ActiveSwimFeet;
 
         if (feet <= 0)
             return 0f;
@@ -63,20 +63,21 @@ public sealed partial class CFActivitySystem
         return feet / CFMelee.FeetPerTile * (terrain?.Multiplier ?? 1f);
     }
 
-    private bool ChargePath(EntityUid user, EntityUid target, out Vector2 delta, out float reach)
+    private bool CanAdvance(EntityUid user)
+    {
+        return _mobState.IsAlive(user) && !_conditions.IsProne(user)
+            && CompOrNull<CFConditionComponent>(user) is not ({ Grabbed: true } or { Immobilized: true })
+            && !(CompOrNull<CFConditionComponent>(user)?.ForcedMovementUntil > _timing.CurTime)
+            && _blocker.CanMove(user) && !HasComp<ThrownItemComponent>(user)
+            && TryComp(user, out PhysicsComponent? body) && body.BodyType != BodyType.Static;
+    }
+
+    private bool AdvanceTarget(EntityUid user, EntityUid target, out Vector2 delta)
     {
         delta = default;
-        reach = 0f;
-        if (user == target || TerminatingOrDeleted(target) || !_mobState.IsAlive(user) || !_mobState.IsAlive(target)
+        if (user == target || TerminatingOrDeleted(target) || !_mobState.IsAlive(target)
             || !_factions.CanHarm(user, target) || _conditions.IsCharmedAgainst(user, target)
-            || _conditions.CannotActHostile(user) || _conditions.IsProne(user)
-            || CompOrNull<CFConditionComponent>(user) is { Grabbed: true } or { Immobilized: true }
-            || CompOrNull<CFConditionComponent>(user)?.ForcedMovementUntil > _timing.CurTime
-            || CompOrNull<CFBattleFormComponent>(user)?.NoStrikes == true || !_blocker.CanMove(user)
-            || HasComp<ThrownItemComponent>(user)
-            || !TryComp(user, out PhysicsComponent? body) || body.BodyType == BodyType.Static
-            || !_strikes.TryMeleeWeapon(user, out _, out var weapon)
-            || HasComp<MeleeRequiresWieldComponent>(weapon) && CompOrNull<WieldableComponent>(weapon)?.Wielded != true)
+            || _conditions.CannotActHostile(user) || !CanAdvance(user))
             return false;
 
         var here = _transform.GetMapCoordinates(user);
@@ -85,15 +86,28 @@ public sealed partial class CFActivitySystem
             return false;
 
         delta = there.Position - here.Position;
-        reach = _sizes.ReachTo(user, target, _weapons.ReachFeet(weapon));
         return _interaction.InRangeUnobstructed(user, target, delta.Length() + 0.1f)
                && _effects.CanReachCreature(user, here, target);
+    }
+
+    private bool ChargePath(EntityUid user, EntityUid target, out Vector2 delta, out float reach)
+    {
+        reach = 0f;
+        if (!AdvanceTarget(user, target, out delta)
+            || CompOrNull<CFBattleFormComponent>(user)?.NoStrikes == true
+            || !_strikes.TryMeleeWeapon(user, out _, out var weapon)
+            || HasComp<MeleeRequiresWieldComponent>(weapon) && CompOrNull<WieldableComponent>(weapon)?.Wielded != true)
+            return false;
+
+        reach = _sizes.ReachTo(user, target, _weapons.ReachFeet(weapon));
+        return true;
     }
 
     private bool CanStartCharge(EntityUid user, EntityUid target, bool barreling)
     {
         var stride = ChargeStride(user);
-        return stride > 0f && !HasComp<CFSuddenChargeComponent>(user) && _actions.CanFlourish(user)
+        return stride > 0f && !HasComp<CFSuddenChargeComponent>(user) && !HasComp<CFDastardlyDashComponent>(user)
+               && _actions.CanFlourish(user)
                && _actions.CanAffordActions(user, 2)
                && (!barreling || CFDefense.CanAttemptTrainedAction(_prototypes, Comp<CFCombatantComponent>(user), "Athletics"))
                && ChargePath(user, target, out var delta, out var reach)
@@ -200,16 +214,20 @@ public sealed partial class CFActivitySystem
 
     private void EndCharge(EntityUid user, CFSuddenChargeComponent charge)
     {
+        StopAdvance(user, charge.Direction);
+        RemCompDeferred<CFSuddenChargeComponent>(user);
+    }
+
+    private void StopAdvance(EntityUid user, Vector2 direction)
+    {
         // Preserve external impulses, particularly a Shove that interrupted the advance.
         if (TryComp(user, out PhysicsComponent? body) && body.BodyType != BodyType.Static
             && !HasComp<ThrownItemComponent>(user)
             && !(CompOrNull<CFConditionComponent>(user)?.ForcedMovementUntil > _timing.CurTime))
         {
-            var forward = Vector2.Dot(body.LinearVelocity, charge.Direction);
+            var forward = Vector2.Dot(body.LinearVelocity, direction);
             if (forward > 0)
-                _physics.SetLinearVelocity(user, body.LinearVelocity - charge.Direction * forward, body: body);
+                _physics.SetLinearVelocity(user, body.LinearVelocity - direction * forward, body: body);
         }
-
-        RemCompDeferred<CFSuddenChargeComponent>(user);
     }
 }

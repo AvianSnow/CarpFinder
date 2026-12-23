@@ -1,3 +1,4 @@
+using Content.Shared.Actions;
 using Content.Shared.Whitelist;
 
 namespace Content.Shared.CF.Effects;
@@ -124,10 +125,24 @@ public enum CFModeRequirement : byte
     /// <summary>The Overwhelming Harm feat: a 60-foot 3-action Harm.</summary>
     OverwhelmingHarm,
     AnthropomorphicShape,
+    DirtyTrick,
 }
 
 public static class CFModeRequirements
 {
+    /// <summary>Both the Rascal style and the skill feat give this action. Use the same source for the menu and roll.</summary>
+    public static EntityUid? DirtyTrickAction(IEntityManager entities, EntityUid user)
+    {
+        foreach (var action in entities.System<SharedActionsSystem>().GetActions(user))
+        {
+            if (action.Comp.AttachedEntity == user && action.Comp.Enabled
+                && entities.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID == "CFActDirtyTrick")
+                return action.Owner;
+        }
+
+        return null;
+    }
+
     public static bool Met(IEntityManager entities, EntityUid user, CFModeOption mode)
     {
         var options = entities.GetComponentOrNull<Content.Shared.CF.Combat.CFCombatOptionsComponent>(user);
@@ -137,6 +152,7 @@ public static class CFModeRequirements
 
         return mode.Requires switch
         {
+            CFModeRequirement.DirtyTrick => DirtyTrickAction(entities, user) != null,
             CFModeRequirement.Cruelty => options?.Cruelty == true,
             CFModeRequirement.Mercy => options is { MercyConditions.Count: > 0 },
             CFModeRequirement.BomberField => options?.BomberField == true,

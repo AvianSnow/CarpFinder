@@ -1,5 +1,4 @@
-# CarpFinder: class feat through level 5. Short mechanical note, not source text.
-# source: Carpfinder Player Core 2
+# Player Core 2 p. 165 https://2e.aonprd.com/Feats.aspx?ID=6144
 - type: cfFeat
   id: CFDastardlyDash
   name: cf-feat-dastardly-dash
@@ -10,4 +9,21 @@
     - "Flourish"
     - "Swashbuckler"
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantAction
+      action: CFActDastardlyDash
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActDastardlyDash
+  name: Dastardly Dash
+  description: Dash in a straight line up to half your Speed. Attempt a Trip as you pass one enemy, or choose Dirty Trick if you know it. Costs 1 action.
+  components:
+  - type: TargetAction
+    range: 10
+  - type: CFFlourish
+  - type: CFDastardlyDashAction
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-dastardly-dash-trip }
+    - { value: 2, name: cf-dastardly-dash-dirty-trick, requires: DirtyTrick }

@@ -298,6 +298,7 @@ public sealed partial class CFActivitySystem : EntitySystem
             return;
 
         UpdateCharges(frameTime);
+        UpdateDashes(frameTime);
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<CFRagingComponent>();
         while (query.MoveNext(out var uid, out var raging))

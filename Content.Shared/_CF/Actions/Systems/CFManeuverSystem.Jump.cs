@@ -62,10 +62,15 @@ public sealed partial class CFManeuverSystem
 
     private bool CanTrip(EntityUid user, EntityUid target, bool waiveFreeHand, int extraReachFeet = 0)
     {
+        return CanPrepareTrip(user, target, waiveFreeHand, out var reach) && InReach(user, target, reach + extraReachFeet);
+    }
+
+    private bool CanPrepareTrip(EntityUid user, EntityUid target, bool waiveFreeHand, out int reach)
+    {
+        reach = CFFlanking.DefaultReachFeet;
         if (_conditions.Has(user, CFConditionKind.Restrained) || _conditions.IsProne(target) || !_sizes.CanManeuver(user, target))
             return false;
 
-        var reach = CFFlanking.DefaultReachFeet;
         var tripWeapon = false;
         if (_hands.TryGetActiveItem(user, out var held) && _weapons.Traits(held.Value).Trip
             && _activities.CanUseManeuverWeapon(held.Value))
@@ -74,7 +79,7 @@ public sealed partial class CFManeuverSystem
             reach = _weapons.ReachFeet(held.Value);
         }
 
-        return (waiveFreeHand || tripWeapon || _hands.CountFreeHands(user) > 0) && InReach(user, target, reach + extraReachFeet);
+        return waiveFreeHand || tripWeapon || _hands.CountFreeHands(user) > 0;
     }
 
     /// <summary>Both parts must be legal before spending actions. A two-handed grip waives only the free hand.</summary>

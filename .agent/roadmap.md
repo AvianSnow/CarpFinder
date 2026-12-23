@@ -422,9 +422,16 @@ The Tools build, 126 focused tests and all 999 broader tests passed. A boar and 
 
 ### Stage 5V. Dastardly Dash
 
-- [ ] Grant the level 4 Swashbuckler feat. Offer Trip and allow Dirty Trick when known.
-- [ ] Check travel up to half Speed, interrupted movement, reach, action cost, Flourish and attack penalties.
-- [ ] Check whether changing styles removes Dirty Trick when it came from Rascal alone.
+- [x] Grant the level 4 Swashbuckler feat. Offer Trip and allow Dirty Trick when known.
+- [x] Check travel up to half Speed, interrupted movement, reach, action cost, Flourish and attack penalties.
+- [x] Reproduce the stale Dirty Trick grant after switching from Rascal to Gymnast. Stage 5W tracks the fix.
+
+The Tools build and 141 focused cases passed. All Dash checks passed. The wider run passed 1,037 of 1,039 cases. The skipped style test failed in isolation and the Barbarian damage test depended on a critical hit. A boar and horsechopper spawned in a 3m07s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5W. Swashbuckler rebuild and Barbarian test fixes
+
+- [ ] Retire obsolete style actions, feats, Panache benefits and bonuses. Preserve independent sources and verify switching back.
+- [ ] Make the Dragon Barbarian damage test check Agile Rage damage and fire resistance on any successful roll.
 
 ### Class milestones
 
@@ -438,7 +445,7 @@ The Tools build, 126 focused tests and all 999 broader tests passed. A boar and 
 
 ### Shared class mechanics
 
-- [ ] Strikes that add a maneuver: Dastardly Dash, Leading Dance, living hair's trip, the wolf's Knockdown choice.
+- [ ] Strikes that add a maneuver: Leading Dance, living hair's trip, the wolf's Knockdown choice.
 - [ ] Two Strikes as one: Paired Shots, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
 - [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step.
 - [ ] Reactions that move: Defensive Swap, Exploit Blunder, Clever Gambit, Nimble Reprisal, Unimpeded Step, Divert Streamflow, Distant Waterbird's Poise, Intercept Attack's Step.
