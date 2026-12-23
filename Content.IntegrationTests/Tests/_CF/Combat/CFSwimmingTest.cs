@@ -296,6 +296,9 @@ public sealed class CFSwimmingTest : GameTest
             Assert.That(water.AttackPenalty(target, hero, "Bludgeoning", false), Is.EqualTo(-2));
             var warrior = Server.ProtoMan.Index(AquaticElfWarriorId);
             SEntMan.System<CFCharacterFeatureSystem>().Apply(hero, warrior.Grants, "feat:CFAquaticElfWarrior");
+            var familiarity = SEntMan.GetComponent<CFCombatantComponent>(hero).FamiliarWeapons;
+            Assert.That(familiarity.Contains("CFLongspear"));
+            Assert.That(familiarity.Contains("CFTrident"));
             Assert.That(water.AttackPenalty(hero, target, "Slashing", false), Is.Zero);
             Assert.That(SEntMan.System<CFConditionSystem>().IsOffGuardTo(hero, target));
             var feat = Server.ProtoMan.Index(UnderwaterMarauderId);

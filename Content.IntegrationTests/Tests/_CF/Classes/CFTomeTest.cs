@@ -146,7 +146,12 @@ public sealed class CFTomeTest : GameTest
             Assert.That(tomes.TakeInsight(hero, foe));
             Assert.That(tomes.TakeInsight(hero, foe), Is.False);
             SEntMan.EventBus.RaiseLocalEvent(hero, new CFTurnRefilledEvent());
-            Assert.That(recall.TryRecall(hero, foe)?.IsSuccess(), Is.True);
+            var pool = SEntMan.EnsureComponent<CFActionPoolComponent>(hero);
+            pool.Stamina = 0f;
+            Assert.That(recall.CanUse(hero, CFBasicAction.RecallKnowledge, foe));
+            Assert.That(recall.TryUse(hero, CFBasicAction.RecallKnowledge, foe));
+            Assert.That(pool.Stamina, Is.Zero);
+            Assert.That(recall.CanUse(hero, CFBasicAction.RecallKnowledge, foe), Is.False);
             SEntMan.EventBus.RaiseLocalEvent(hero, new CFTurnRefilledEvent());
             Assert.That(tomes.TakeInsight(hero, foe), Is.False);
         });

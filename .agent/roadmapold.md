@@ -1,5 +1,15 @@
 # CarpFinder roadmap: what is done
 
+## Stage 1. Actions, 23 December 2026
+
+Shove offers one free follow-up Stride. Players right-click themselves and NPCs try automatically. Forced movement and a voluntary follow-up have separate reaction handling. Reposition limits each pull destination to 5 or 10 feet. Matching weapons apply agile penalties and offer an opt-in drop on critical failure. Disarm tracks the affected item.
+
+Aid scales with Perception proficiency. Aid and Recall Knowledge use shared action checks, including the Tome's free recall. Treat Wounds offers a choice of DC on the patient. A vertical Leap uses Z-level physics and supports the athlete feats. Aquatic Elf Warrior grants familiarity with the new craftable longspear and trident, which share the spear artwork.
+
+### Stage 1A. Shove follow-up patch
+
+The last frame of the Stride could leave forward velocity on low-friction ground. Keep tracking until the destination or timeout and remove the remaining forward motion. The regression test in `CFManeuverTest` checks both entry paths, action cost, repeated use and the final velocity.
+
 ## Potion grades and the Stone of Encouragement, 21 December 2026
 
 The [magic item catalog](magic-items.md) covers 17 potions. Added lesser and moderate healing, two resistance grades for each of five energies, and quickness. Each has a cauldron recipe, formula and adventure loot entry. Payton82341's Stone of Encouragement from PR #7 is a rare adventure find. Its action stays on the item between holders. Its whispers stop when put away. See `CFAlchemyTest` and `CFStoneOfEncouragementTest` for the gameplay checks.

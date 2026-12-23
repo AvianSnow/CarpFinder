@@ -152,6 +152,11 @@ public sealed partial class PullController : VirtualController
             coords = _transformSystem.WithEntityId(fromUserCoords, coords.EntityId);
         }
 
+        // CarpFinder: component startup precedes the destination assignment and misses retargets.
+        if (!EntityManager.System<Content.Server.CF.Actions.CFRepositionSystem>().TryLimit(player, pulled!.Value, ref coords))
+            return false;
+        // CarpFinder end
+
         var moving = EnsureComp<PullMovingComponent>(pulled!.Value);
         moving.MovingTo = coords;
         return false;

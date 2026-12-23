@@ -58,7 +58,7 @@
   id: CFHealersToolkit
   name: healer's toolkit
   # Paizo, via Archives of Nethys: https://2e.aonprd.com/Equipment.aspx?ID=25
-  description: A kit of bandages, herbs, and suturing tools. Click a creature to Treat Wounds. With Battle Medicine, use it in hand in combat mode.
+  description: Click a creature to Treat Wounds at your highest DC, or right-click the patient to choose a lower DC. With Battle Medicine, use the kit in hand in combat mode.
   components:
   - type: Item
     size: Normal

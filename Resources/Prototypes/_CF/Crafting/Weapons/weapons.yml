@@ -69,6 +69,34 @@
   result: CFSpear
 
 - type: craftingRecipe
+  id: Longspear
+  tag: CFRecipeAnvil
+  category: Weapons
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 1
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 3
+  result: CFLongspear
+
+- type: craftingRecipe
+  id: Trident
+  tag: CFRecipeAnvil
+  category: Weapons
+  craftTime: 2
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 2
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 2
+  result: CFTrident
+
+- type: craftingRecipe
   id: Scimitar
   tag: CFRecipeAnvil
   category: Weapons

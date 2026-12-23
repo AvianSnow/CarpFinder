@@ -41,15 +41,21 @@ public sealed partial class CFManeuverSystem
     /// One action, Athletics against Fortitude, when stock's move-pulled input is used on a grabbed creature.
     /// Stock then moves it. On a critical failure the target shoves the user 5 feet instead.
     /// </summary>
-    public bool TryReposition(EntityUid user, EntityUid target)
+    public bool TryReposition(EntityUid user, EntityUid target) => TryReposition(user, target, out _);
+
+    public bool TryReposition(EntityUid user, EntityUid target, out int feet)
     {
+        feet = 0;
         if (!_net.IsServer || !HasStats(user) || _conditions.Has(user, CFConditionKind.Restrained)
             || !_sizes.CanManeuver(user, target) || !_actions.TrySpendActions(user, 1))
             return false;
 
         var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, map: CFAttackMap.Count);
         if (degree.IsSuccess())
+        {
+            feet = degree == CFDegree.CriticalSuccess ? 10 : 5;
             return true;
+        }
 
         if (degree == CFDegree.CriticalFailure)
             _conditions.Push(target, user, RepositionBackfireFeet);
@@ -62,13 +68,32 @@ public sealed partial class CFManeuverSystem
     private void OnGetVerbs(Entity<CFCombatantComponent> ent, ref GetVerbsEvent<Verb> args)
     {
         var user = args.User;
+        if (user == ent.Owner && args.CanInteract && args.CanAccess && CanLeapVertically(user))
+        {
+            args.Verbs.Add(new Verb
+            {
+                Text = Loc.GetString("cf-act-vertical-leap"),
+                Act = () => TryVerticalLeap(user),
+            });
+        }
+
+        if (user == ent.Owner && args.CanInteract && args.CanAccess
+            && TryComp(user, out CFShoveStrideComponent? stride) && !stride.Following && stride.Expires > _timing.CurTime)
+        {
+            args.Verbs.Add(new Verb
+            {
+                Text = Loc.GetString("cf-act-shove-stride"),
+                Act = () => TryShoveStride(user, stride),
+            });
+        }
+
         if (!args.CanAccess || !args.CanInteract || user == ent.Owner || !HasStats(user) || _factions.CanHarm(user, ent))
             return;
 
         args.Verbs.Add(new Verb
         {
             Text = Loc.GetString("cf-act-aid"),
-            Act = () => TryAid(user, ent),
+            Act = () => PerformBasic(user, CFBasicAction.Aid, ent),
         });
     }
 
@@ -84,7 +109,12 @@ public sealed partial class CFManeuverSystem
         var degree = CFDefense.Roll(_random, _conditions.PerceptionModifier(helper), AidDc);
         var bonus = degree switch
         {
-            CFDegree.CriticalSuccess => 2,
+            CFDegree.CriticalSuccess => CFDefense.PerceptionRank(_prototypes, CompOrNull<CFCombatantComponent>(helper)) switch
+            {
+                CFProficiencyRank.Legendary => 4,
+                CFProficiencyRank.Master => 3,
+                _ => 2,
+            },
             CFDegree.Success => 1,
             CFDegree.CriticalFailure => -1,
             _ => 0,
@@ -110,7 +140,7 @@ public sealed partial class CFManeuverSystem
             Message = Loc.GetString("cf-act-recall-message"),
             Category = VerbCategory.Examine,
             Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/information.svg.192dpi.png")),
-            Act = () => TryRecall(user, ent),
+            Act = () => PerformBasic(user, CFBasicAction.RecallKnowledge, ent),
         });
     }
 

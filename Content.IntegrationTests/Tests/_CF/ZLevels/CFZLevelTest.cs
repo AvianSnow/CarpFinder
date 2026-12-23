@@ -947,6 +947,31 @@ public sealed class CFZLevelTest : GameTest
         });
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task VerticalLeapSpendsOnceAndCannotRepeatInMidair(bool raging)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var low = Level();
+            Combine(low, Level());
+            var hero = Hero(low);
+            var options = SEntMan.EnsureComponent<CFCombatOptionsComponent>(hero);
+            options.RagingAthlete = true;
+            options.Raging = raging;
+            var pool = SEntMan.EnsureComponent<CFActionPoolComponent>(hero);
+            pool.Stamina = 3f;
+            var moves = SEntMan.System<CFManeuverSystem>();
+            Assert.That(moves.TryVerticalLeap(hero));
+            var z = SEntMan.GetComponent<CFZPhysicsComponent>(hero);
+            var apex = z.Velocity * z.Velocity * CFFallRules.LevelFeet
+                       / (2 * CFSharedZLevelsSystem.ZGravityForce * z.GravityMultiplier);
+            Assert.That(apex, Is.EqualTo(raging ? 5f : 3f).Within(0.01f));
+            Assert.That(moves.TryVerticalLeap(hero), Is.False);
+            Assert.That(pool.Stamina, Is.EqualTo(3f - pool.StaminaPerAction));
+        });
+    }
+
     [Test]
     public async Task CriticalFailureOnTheWayDownLetsGo()
     {

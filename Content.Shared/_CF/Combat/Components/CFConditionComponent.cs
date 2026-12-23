@@ -16,6 +16,12 @@ public sealed partial class CFDisguiseSurpriseComponent : Component
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CFConditionComponent : Component
 {
+    public TimeSpan ForcedMovementUntil;
+    public TimeSpan ShoveStrideUntil;
+    public EntityUid? LoosenedItem;
+    public TimeSpan LoosenedUntil;
+    public EntityUid? DropOnManeuverFailure;
+
     [DataField, AutoNetworkedField]
     public int Frightened;
 

@@ -48,3 +48,46 @@
   - type: EmbeddableProjectile
     embedOnThrow: false
     removalTime: 1.5
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFLongspear
+  name: longspear
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=361
+  description: A two-handed thrusting spear with a long shaft for keeping foes at a distance.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/Spear/iron.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _CP14/Objects/Weapons/Melee/Spear/iron.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Weapons/Melee/Spear/iron.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CP14/Objects/Weapons/Melee/Spear/iron.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CP14/Objects/Weapons/Melee/Spear/iron.rsi
+        state: equipped-NECK
+  - type: CFWeapon
+    damageDie: 8
+    damageType: Piercing
+    category: Simple
+    group: Spear
+    hands: Two
+  - type: CFBulk
+    bulk: 2
+  - type: CFTrait
+    traits:
+    - Reach
+  - type: CFItemPrice
+    copper: 50
+  - type: Wieldable
+  - type: MeleeRequiresWield

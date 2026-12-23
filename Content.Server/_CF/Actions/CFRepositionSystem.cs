@@ -1,28 +1,35 @@
-using Content.Server.Movement.Components;
+using System.Numerics;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
-using Content.Shared.Movement.Pulling.Components;
+using Robust.Shared.Map;
 
 namespace Content.Server.CF.Actions;
 
-/// <summary>
-/// Reposition on stock's move-pulled input. Stock raises no event for it, so this watches the component it adds.
-/// Things that are not grabbed move for free, as they always have.
-/// </summary>
+/// <summary>Apply the Athletics limit to each move-pulled request, including retargeting an ongoing move.</summary>
 public sealed partial class CFRepositionSystem : EntitySystem
 {
     [Dependency] private CFManeuverSystem _maneuvers = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
-    [SubscribeLocalEvent]
-    private void OnMoveStarted(Entity<PullMovingComponent> ent, ref ComponentStartup args)
+    public bool TryLimit(EntityUid user, EntityUid target, ref EntityCoordinates destination)
     {
-        if (!TryComp(ent, out CFConditionComponent? cond)
-            || !cond.Grabbed
-            || !TryComp(ent, out PullableComponent? pullable)
-            || pullable.Puller is not { } puller)
-            return;
+        if (CompOrNull<CFConditionComponent>(target)?.Grabbed != true)
+            return true;
 
-        if (!_maneuvers.TryReposition(puller, ent))
-            RemCompDeferred<PullMovingComponent>(ent);
+        var start = Transform(target).Coordinates;
+        if (_transform.GetMapCoordinates(target).MapId != _transform.ToMapCoordinates(destination).MapId
+            || !_maneuvers.TryReposition(user, target, out var feet))
+            return false;
+
+        var end = _transform.WithEntityId(destination, start.EntityId);
+        destination = new EntityCoordinates(start.EntityId, Limit(start.Position, end.Position, feet));
+        return true;
+    }
+
+    public static Vector2 Limit(Vector2 start, Vector2 end, int feet)
+    {
+        var offset = end - start;
+        var tiles = feet / CFMelee.FeetPerTile;
+        return offset.LengthSquared() <= tiles * tiles ? end : start + Vector2.Normalize(offset) * tiles;
     }
 }

@@ -5,6 +5,7 @@ using Content.Shared.CF.Detection;
 using Content.Shared.CF.Effects.Areas;
 using Content.Shared.CF.Terrain;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Mobs.Components;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.CF.Actions;
@@ -49,10 +50,21 @@ public sealed partial class CFManeuverSystem
 {
     [Dependency] private Content.Shared.CF.Cover.CFCoverSystem _cover = default!;
 
+    private int BasicCost(EntityUid user, CFBasicAction action) => action switch
+    {
+        CFBasicAction.HighJump or CFBasicAction.LongJump => JumpActions(user),
+        CFBasicAction.RecallKnowledge when _tomes.CanRecall(user) => 0,
+        _ => 1,
+    };
+
     /// <summary>Whether the action could work now. Nothing is spent or rolled.</summary>
     public bool CanUse(EntityUid user, CFBasicAction action, EntityUid? target = null)
     {
-        if (!HasStats(user) || !_actions.CanAffordActions(user, 1))
+        if (!HasStats(user))
+            return false;
+
+        var cost = BasicCost(user, action);
+        if (cost > 0 && !_actions.CanAffordActions(user, cost))
             return false;
 
         switch (action)
@@ -74,7 +86,7 @@ public sealed partial class CFManeuverSystem
                 return !_conditions.IsProne(user) && CFActivitySystem.LeapTiles(Comp<CFCombatantComponent>(user).SpeedFeet) > 0;
         }
 
-        if (target is not { } other)
+        if (target is not { } other || other == user || !Exists(other))
             return false;
 
         if (action is CFBasicAction.Reposition or CFBasicAction.Maneuver or CFBasicAction.Grapple
@@ -91,8 +103,11 @@ public sealed partial class CFManeuverSystem
             CFBasicAction.Reposition => IsEnemy(user, other)
                                         && InReach(user, other, CFFlanking.DefaultReachFeet)
                                         && (_hands.CountFreeHands(user) > 0 || _conditions.IsGrabbing(user, other)),
-            CFBasicAction.Aid => !_factions.CanHarm(user, other) && InReach(user, other, CFFlanking.DefaultReachFeet),
-            CFBasicAction.RecallKnowledge => _conditions.CanRecall(user, other),
+            CFBasicAction.Aid => HasComp<CFCombatantComponent>(other) && !_factions.CanHarm(user, other)
+                                 && InReach(user, other, CFFlanking.DefaultReachFeet),
+            CFBasicAction.RecallKnowledge => HasComp<MobStateComponent>(other)
+                                             && (cost == 0 || _conditions.CanRecall(user, other))
+                                             && _interaction.InRangeUnobstructed(user, other, 20f),
             CFBasicAction.Maneuver => IsEnemy(user, other)
                                       && InReach(user, other, CFFlanking.DefaultReachFeet)
                                       && Decide(user, other) != CFManeuver.None,
@@ -178,7 +193,15 @@ public sealed partial class CFManeuverSystem
         // Asked first, because TryUse also returns false for a roll that failed.
         if (!CanUse(user, action, target))
         {
-            _popup.PopupEntity(Loc.GetString(action == CFBasicAction.TakeCover ? "cf-cover-nothing" : "cf-act-cannot"), user, user);
+            var cost = BasicCost(user, action);
+            var reason = action switch
+            {
+                _ when cost > 0 && !_actions.CanAffordActions(user, cost) => "cf-action-not-enough",
+                CFBasicAction.TakeCover => "cf-cover-nothing",
+                _ when target != null => "cf-act-cannot-target",
+                _ => "cf-act-cannot",
+            };
+            _popup.PopupEntity(Loc.GetString(reason), user, user);
             return;
         }
 

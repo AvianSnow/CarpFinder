@@ -11,6 +11,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Verbs;
 using Robust.Shared.GameStates;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -51,7 +52,12 @@ public sealed partial class CFTreatingComponent : Component
 }
 
 [Serializable, NetSerializable]
-public sealed partial class CFTreatWoundsDoAfterEvent : SimpleDoAfterEvent;
+public sealed partial class CFTreatWoundsDoAfterEvent : DoAfterEvent
+{
+    [DataField] public int Dc;
+
+    public override DoAfterEvent Clone() => new CFTreatWoundsDoAfterEvent { Dc = Dc };
+}
 
 /// <summary>
 /// Treat Wounds by clicking a creature with the toolkit, and Battle Medicine by using it in hand in combat mode.
@@ -132,24 +138,59 @@ public sealed partial class CFMedicineSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (!CanTreat(args.User))
+        StartWithToolkit(ent, args.User, target, Dcs(args.User).Dc);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnTreatmentVerbs(Entity<CFCombatantComponent> patient, ref GetVerbsEvent<UtilityVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.Using is not { } toolkit
+            || !HasComp<CFHealersToolkitComponent>(toolkit) || !IsPatient(patient))
+            return;
+
+        var user = args.User;
+        var max = Dcs(user).Dc;
+        if (max == 15)
+            return;
+
+        foreach (var (dc, bonus) in Difficulties)
+        {
+            if (dc > max)
+                break;
+
+            args.Verbs.Add(new UtilityVerb
+            {
+                Text = Loc.GetString("cf-medicine-treatment-dc", ("dc", dc), ("bonus", bonus)),
+                Act = () => StartWithToolkit(toolkit, user, patient, dc),
+            });
+        }
+    }
+
+    private void StartWithToolkit(EntityUid toolkit, EntityUid user, EntityUid target, int dc)
+    {
+        if (!CanTreat(user) || !IsPatient(target))
             return;
 
         if (Comp(target).TreatWoundsUntil > _timing.CurTime)
         {
-            _popup.PopupEntity(Loc.GetString("cf-medicine-immune"), target, args.User);
+            _popup.PopupEntity(Loc.GetString("cf-medicine-immune"), target, user);
             return;
         }
 
-        TryStartTreatment(ent, args.User, target);
+        TryStartTreatment(toolkit, user, target, dc);
     }
 
     /// <summary>
     /// Starts Treat Wounds. The healer holds the patient still, and the patient can try to Escape, which ends it.
     /// The first of its actions is paid now and the rest as it goes, so running out of actions also ends it.
     /// </summary>
-    public bool TryStartTreatment(EntityUid toolkit, EntityUid user, EntityUid target)
+    public bool TryStartTreatment(EntityUid toolkit, EntityUid user, EntityUid target, int? difficulty = null)
     {
+        var max = Dcs(user).Dc;
+        var dc = difficulty ?? max;
+        if (dc > max || !Difficulties.ContainsKey(dc))
+            return false;
+
         var position = _transform.GetWorldPosition(user);
         if (target != user && !CFFlanking.InReach(position, _transform.GetWorldPosition(target), CFFlanking.DefaultReachFeet))
         {
@@ -167,7 +208,7 @@ public sealed partial class CFMedicineSystem : EntitySystem
             EntityManager,
             user,
             TreatSeconds,
-            new CFTreatWoundsDoAfterEvent(),
+            new CFTreatWoundsDoAfterEvent { Dc = dc },
             eventTarget: toolkit,
             target: target,
             used: toolkit)
@@ -210,7 +251,7 @@ public sealed partial class CFMedicineSystem : EntitySystem
 
         args.Handled = true;
         if (_net.IsServer)
-            TreatWounds(args.User, target);
+            TreatWounds(args.User, target, args.Dc);
     }
 
     private void EndTreatment(EntityUid healer)
@@ -277,9 +318,12 @@ public sealed partial class CFMedicineSystem : EntitySystem
     }
 
     /// <summary>The check at the end of Treat Wounds. Higher ranks take a harder DC for more healing.</summary>
-    public CFDegree TreatWounds(EntityUid user, EntityUid target)
+    public CFDegree TreatWounds(EntityUid user, EntityUid target, int? difficulty = null)
     {
-        var (dc, bonus) = Dcs(user);
+        var dc = difficulty ?? Dcs(user).Dc;
+        if (dc > Dcs(user).Dc || !Difficulties.TryGetValue(dc, out var bonus))
+            return CFDegree.Failure;
+
         var degree = RollMedicine(user, dc);
         // Continual Recovery: 10 minutes in place of an hour, which is a sixth of the wait here too.
         var wait = CompOrNull<CFCombatOptionsComponent>(user)?.ContinualRecovery == true ? TreatImmunity / 6 : TreatImmunity;
@@ -363,20 +407,29 @@ public sealed partial class CFMedicineSystem : EntitySystem
         return total;
     }
 
-    /// <summary>The DC and extra healing for this healer's rank.</summary>
+    private static readonly Dictionary<int, int> Difficulties = new()
+    {
+        [15] = 0,
+        [20] = 10,
+        [30] = 30,
+        [40] = 50,
+    };
+
+    /// <summary>The highest DC and extra healing for this healer's rank.</summary>
     private (int Dc, int Bonus) Dcs(EntityUid user)
     {
         var rank = TryComp(user, out CFCombatantComponent? combat)
             ? CFDefense.SkillRank(_prototypes, combat, Skill)
             : CFProficiencyRank.Untrained;
 
-        return rank switch
+        var dc = rank switch
         {
-            CFProficiencyRank.Legendary => (40, 50),
-            CFProficiencyRank.Master => (30, 30),
-            CFProficiencyRank.Expert => (20, 10),
-            _ => (15, 0),
+            CFProficiencyRank.Legendary => 40,
+            CFProficiencyRank.Master => 30,
+            CFProficiencyRank.Expert => 20,
+            _ => 15,
         };
+        return (dc, Difficulties[dc]);
     }
 
     /// <summary>Whether Crafting stands in for Medicine: the Chirurgeon research field.</summary>

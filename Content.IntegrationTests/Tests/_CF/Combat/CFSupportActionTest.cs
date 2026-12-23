@@ -84,11 +84,59 @@ public sealed class CFSupportActionTest : GameTest
         return SEntMan.GetComponent<CFActionPoolComponent>(mob).Stamina;
     }
 
+    [Test]
+    public async Task InvalidBasicTargetsDoNotSpendActions()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            SEntMan.EnsureComponent<CFActionPoolComponent>(hero).Stamina = 3f;
+            var distantAlly = Hero(6);
+            var enemy = Foe(1);
+            var item = SEntMan.SpawnAttachedTo("ClothingBackpack", _map.Local(1, 0));
+            foreach (var target in new[] { hero, distantAlly, enemy, item })
+                Assert.That(Maneuvers.TryUse(hero, CFBasicAction.Aid, target), Is.False);
+
+            Assert.That(Maneuvers.TryUse(hero, CFBasicAction.RecallKnowledge, hero), Is.False);
+            Assert.That(Maneuvers.TryUse(hero, CFBasicAction.RecallKnowledge, item), Is.False);
+            Assert.That(Stamina(hero), Is.EqualTo(3f));
+        });
+    }
+
     private EntityUid Healer()
     {
         var healer = Hero(high: CFAbility.Wisdom);
         Combat(healer).TrainedSkills.Add("Medicine");
         return healer;
+    }
+
+    [Test]
+    public async Task TreatWoundsUsesTheChosenDifficultyAndRejectsUnavailableChecks()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var healer = Healer();
+            var patient = Hero(1);
+            Combat(patient).CurrentHp = 100;
+            var toolkit = SEntMan.SpawnAttachedTo("CFHealersToolkit", _map.Local(0, 0));
+            Assert.That(Medicine.TryStartTreatment(toolkit, healer, patient, 20), Is.False);
+            Assert.That(SEntMan.HasComponent<CFTreatingComponent>(healer), Is.False);
+            Combat(healer).TemporarySkills.Add(new CFTemporarySkill
+            {
+                Skill = "Medicine",
+                Rank = CFProficiencyRank.Legendary,
+                Expires = TimeSpan.MaxValue,
+            });
+            Assert.That(Medicine.TryStartTreatment(toolkit, healer, patient, 25), Is.False);
+            foreach (var (dc, bonus) in new[] { (15, 0), (20, 10), (30, 30), (40, 50) })
+            {
+                Combat(patient).CurrentHp = 100;
+                Assert.That(Medicine.TreatWounds(healer, patient, dc).IsSuccess());
+                Assert.That(Combat(patient).CurrentHp, Is.InRange(102 + bonus, 132 + bonus));
+            }
+        });
     }
 
     [Test]
@@ -160,6 +208,32 @@ public sealed class CFSupportActionTest : GameTest
             Combat(patient).CurrentHp = 100;
             Assert.That(Medicine.TryNearestPatient(healer, out var found));
             Assert.That(found, Is.EqualTo(patient));
+        });
+    }
+
+    [TestCase(CFProficiencyRank.Master, 3)]
+    [TestCase(CFProficiencyRank.Legendary, 4)]
+    public async Task CriticalAidUsesPerceptionRank(CFProficiencyRank rank, int expected)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var helper = Hero(high: CFAbility.Wisdom);
+            var ally = Hero(1);
+            Combat(helper).PrintedPerception = Extreme;
+            Combat(helper).ProficiencyRanks["Perception"] = rank;
+            var bonus = 0;
+            // A natural one downgrades a critical success.
+            for (var i = 0; i < 15; i++)
+            {
+                SEntMan.EnsureComponent<CFActionPoolComponent>(helper).Stamina = 3f;
+                Assert.That(Maneuvers.TryAid(helper, ally));
+                bonus = Conditions.TakeAid(ally);
+                if (bonus != 1)
+                    break;
+            }
+
+            Assert.That(bonus, Is.EqualTo(expected));
         });
     }
 

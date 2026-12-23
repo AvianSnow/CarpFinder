@@ -1,0 +1,12 @@
+# Player Core, https://2e.aonprd.com/Weapons.aspx?ID=401
+- type: entity
+  parent: CFSpear
+  id: CFTrident
+  name: trident
+  description: A three-pronged spear balanced for throwing or thrusting.
+  components:
+  - type: CFWeapon
+    damageDie: 8
+    category: Martial
+  - type: CFItemPrice
+    copper: 100

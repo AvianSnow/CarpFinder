@@ -127,14 +127,19 @@ public sealed partial class CFTomeSystem : EntitySystem
         ent.Comp.Insight = null;
     }
 
+    public bool CanRecall(EntityUid user)
+    {
+        return TryComp(user, out CFTomeTrainingComponent? tome) && !tome.Recalled
+               && CompOrNull<CFCombatOptionsComponent>(user)?.AdeptImplement == CFImplementKind.Tome
+               && _implements.IsHolding(user, CFImplementKind.Tome);
+    }
+
     public bool TryRecall(EntityUid user)
     {
-        if (!TryComp(user, out CFTomeTrainingComponent? tome) || tome.Recalled
-            || CompOrNull<CFCombatOptionsComponent>(user)?.AdeptImplement != CFImplementKind.Tome
-            || !_implements.IsHolding(user, CFImplementKind.Tome))
+        if (!CanRecall(user))
             return false;
 
-        tome.Recalled = true;
+        Comp<CFTomeTrainingComponent>(user).Recalled = true;
         return true;
     }
 

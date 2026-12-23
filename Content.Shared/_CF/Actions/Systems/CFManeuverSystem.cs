@@ -1,3 +1,4 @@
+using Content.Shared.Verbs;
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Items;
 using Content.Shared.Actions.Events;
@@ -164,8 +165,11 @@ public sealed partial class CFManeuverSystem : EntitySystem
 
     private void Shove(EntityUid user, EntityUid target, CFAttackMap map = CFAttackMap.Count, Action? onSuccess = null)
     {
-        var bonus = _activities.ManeuverBonus(user, t => t.Shove);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus, map: map);
+        RemComp<CFShoveStrideComponent>(user);
+        var bonus = _activities.ManeuverBonus(user, t => t.Shove, out var used, out var agile);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus, map: map, agile: agile);
+        if (map == CFAttackMap.Count && degree == CFDegree.CriticalFailure && TrySacrificeWeapon(user, used))
+            degree = CFDegree.Failure;
         switch (degree)
         {
             case CFDegree.CriticalFailure:
@@ -183,6 +187,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
         if (EntityManager.System<CFCompanionSupportSystem>().Helps(user, CFSupportAid.Shove))
             distance += 5;
         _conditions.Push(user, target, distance, shove: true);
+        OfferShoveStride(user, target, distance);
         _conditions.GainManeuverPanache(user);
         if (CompOrNull<CFCombatOptionsComponent>(user)?.PunishingShove == true
             && TryComp(user, out CFAbilityScoreComponent? abilities))
@@ -195,10 +200,46 @@ public sealed partial class CFManeuverSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("cf-act-shove"), target);
     }
 
+    [SubscribeLocalEvent]
+    private void OnManeuverWeaponVerbs(Entity<CFMeleeWeaponComponent> ent, ref GetVerbsEvent<Verb> args)
+    {
+        var user = args.User;
+        if (!_net.IsServer || !_hands.IsHolding(user, ent))
+            return;
+
+        var traits = _weapons.Traits(ent);
+        if (!traits.Trip && !traits.Shove && !traits.Disarm && !traits.Grapple)
+            return;
+
+        var enabled = CompOrNull<CFConditionComponent>(user)?.DropOnManeuverFailure == ent.Owner;
+        args.Verbs.Add(new Verb
+        {
+            Text = Loc.GetString(enabled ? "cf-maneuver-keep" : "cf-maneuver-drop"),
+            Act = () =>
+            {
+                if (_hands.IsHolding(user, ent))
+                    EnsureComp<CFConditionComponent>(user).DropOnManeuverFailure = enabled ? null : ent.Owner;
+            },
+        });
+    }
+
+    private bool TrySacrificeWeapon(EntityUid user, EntityUid? used)
+    {
+        if (used is not { } weapon || !TryComp(user, out CFConditionComponent? condition)
+            || condition.DropOnManeuverFailure != weapon || !_hands.IsHolding(user, weapon)
+            || !_hands.TryDrop(user, weapon, checkActionBlocker: false))
+            return false;
+
+        condition.DropOnManeuverFailure = null;
+        return true;
+    }
+
     private void Disarm(EntityUid user, EntityUid target)
     {
-        var bonus = _activities.ManeuverBonus(user, t => t.Disarm);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus, map: CFAttackMap.Count);
+        var bonus = _activities.ManeuverBonus(user, t => t.Disarm, out var used, out var agile);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus, map: CFAttackMap.Count, agile: agile);
+        if (degree == CFDegree.CriticalFailure && TrySacrificeWeapon(user, used))
+            degree = CFDegree.Failure;
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
@@ -208,7 +249,9 @@ public sealed partial class CFManeuverSystem : EntitySystem
                 _popup.PopupEntity(Loc.GetString("cf-act-disarm-drop"), target);
                 break;
             case CFDegree.Success:
-                _bonuses.AddBonus(target, CFBonusStat.AttackRoll, CFBonusType.Circumstance, -2, 6f);
+                var grip = EnsureComp<CFConditionComponent>(target);
+                grip.LoosenedItem = _hands.TryGetActiveItem(target, out var held) ? held : null;
+                grip.LoosenedUntil = _timing.CurTime + TimeSpan.FromSeconds(6);
                 _conditions.GainDisarmPanache(user);
                 _popup.PopupEntity(Loc.GetString("cf-act-disarm"), target);
                 break;
@@ -254,8 +297,10 @@ public sealed partial class CFManeuverSystem : EntitySystem
             || !_actions.TrySpendActions(user, 1))
             return false;
 
-        var bonus = _activities.ManeuverBonus(user, t => t.Grapple);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus, map: CFAttackMap.Count);
+        var bonus = _activities.ManeuverBonus(user, t => t.Grapple, out var used, out var agile);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus, map: CFAttackMap.Count, agile: agile);
+        if (degree == CFDegree.CriticalFailure && TrySacrificeWeapon(user, used))
+            degree = CFDegree.Failure;
         if (degree == CFDegree.CriticalFailure)
         {
             _conditions.ApplyGrabbed(user, target);
@@ -319,6 +364,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
             return;
 
         UpdateTumble();
+        UpdateShoveStrides(frameTime);
 
         // NPC steering raises no move input, so grabbed creatures without a player try once in a while.
         var now = _timing.CurTime;

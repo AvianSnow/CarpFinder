@@ -157,6 +157,7 @@ public sealed class CFTerrainTest : GameTest
                 Terrain.Recheck(hero);
                 Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(hero).ActiveSwimFeet, Is.EqualTo(active ? feet : 0));
                 Assert.That(activities.LeapTiles(hero), Is.EqualTo(active ? 4 : 3));
+                Assert.That(maneuvers.VerticalLeapFeet(hero), Is.EqualTo(active ? 5 : 3));
                 Assert.That(maneuvers.JumpDc(hero, 30), Is.EqualTo(active ? 20 : 30));
             }
 

@@ -1,3 +1,6 @@
+using System;
+using System.Numerics;
+using Content.Server.CF.Actions;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Actions;
@@ -221,6 +224,48 @@ public sealed class CFManeuverTest : GameTest
         });
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ShoveOffersOneFreeStrideOnlyAfterTheTargetMoves(bool npcEntry)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Mob("CFManeuverHero", 0, Extreme);
+            var foe = Mob("CFManeuverFoe", 1);
+            var pool = SEntMan.EnsureComponent<CFActionPoolComponent>(hero);
+            pool.Stamina = 3f;
+
+            if (npcEntry)
+                Assert.That(Maneuvers.TryUse(hero, CFBasicAction.Maneuver, foe));
+            else
+                Assert.That(Maneuvers.TryManeuver(hero, foe), Is.EqualTo(CFManeuver.Shove));
+
+            var stride = SEntMan.GetComponent<CFShoveStrideComponent>(hero);
+            Assert.That(pool.Stamina, Is.EqualTo(3f - pool.StaminaPerAction));
+            Assert.That(pool.MapAttacks, Is.EqualTo(1));
+            Assert.That(Maneuvers.TryShoveStride(hero, stride), Is.False, "No room to follow a blocked push.");
+
+            var transform = SEntMan.System<SharedTransformSystem>();
+            transform.SetCoordinates(foe, _map.Local(2, 0));
+            var body = SEntMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(hero);
+            Assert.That(body.LinearVelocity.LengthSquared(), Is.Zero, "Declining leaves the user in place.");
+            Assert.That(Maneuvers.TryShoveStride(hero, stride), Is.True);
+            Assert.That(body.LinearVelocity.Length(), Is.EqualTo(6f).Within(0.01f));
+            Assert.That(Maneuvers.TryShoveStride(hero, stride), Is.False);
+            Assert.That(pool.Stamina, Is.EqualTo(3f - pool.StaminaPerAction));
+            Assert.That(pool.MapAttacks, Is.EqualTo(1));
+
+            // Simulate the last fraction of a tile with no friction between updates.
+            transform.SetCoordinates(hero, _map.Local(0, 0).Offset(new Vector2(0.95f, 0)));
+            Maneuvers.Update(1f / 30);
+            Assert.That(body.LinearVelocity.Length(), Is.EqualTo(1.5f).Within(0.01f));
+            transform.SetCoordinates(hero, _map.Local(1, 0));
+            Maneuvers.Update(1f / 30);
+            Assert.That(body.LinearVelocity.Length(), Is.LessThan(0.01f));
+        });
+    }
+
     [Test]
     public async Task CriticalFailureOnAShoveDropsTheShover()
     {
@@ -235,10 +280,78 @@ public sealed class CFManeuverTest : GameTest
             {
                 Rest(hero);
                 Maneuvers.TryManeuver(hero, foe);
+                Assert.That(SEntMan.HasComponent<CFShoveStrideComponent>(hero), Is.False);
             }
 
             Assert.That(Conditions.IsProne(hero));
             Assert.That(Conditions.IsProne(foe), Is.False);
+        });
+    }
+
+    [Test]
+    public void RepositionLimitsTheRequestedPathFromTheVictim()
+    {
+        var start = new Vector2(10, 4);
+        var end = start + new Vector2(3, 4);
+        Assert.That(Vector2.Distance(start, CFRepositionSystem.Limit(start, end, 5)), Is.EqualTo(1f).Within(0.001f));
+        Assert.That(Vector2.Distance(start, CFRepositionSystem.Limit(start, end, 10)), Is.EqualTo(2f).Within(0.001f));
+        Assert.That(CFRepositionSystem.Limit(start, start, 5), Is.EqualTo(start));
+        Assert.That(CFRepositionSystem.Limit(start, start + Vector2.UnitX, 10), Is.EqualTo(start + Vector2.UnitX));
+    }
+
+    [Test]
+    public async Task SickleCanBeSacrificedOnAFailedTrip()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Mob("CFManeuverHero", 0, strength: -Extreme);
+            var foe = Mob("CFManeuverFoe", 1);
+            var sickle = Give(hero, "CFSickle");
+            var condition = SEntMan.EnsureComponent<CFConditionComponent>(hero);
+            condition.DropOnManeuverFailure = sickle;
+            var pool = SEntMan.EnsureComponent<CFActionPoolComponent>(hero);
+            var actions = SEntMan.System<CFActionPoolSystem>();
+            var activities = SEntMan.System<CFActivitySystem>();
+            activities.ManeuverBonus(hero, t => t.Trip, out var item, out var agile);
+            Assert.That(item, Is.EqualTo(sickle));
+            Assert.That(agile);
+            pool.MapAttacks = 1;
+            Assert.That(actions.TakeAttackMap(hero, CFAttackMap.Count, agile), Is.EqualTo(-4));
+            Assert.That(actions.TakeAttackMap(hero, CFAttackMap.Count, agile), Is.EqualTo(-8));
+            activities.ManeuverBonus(hero, t => t.Disarm, out _, out var disarmAgile);
+            Assert.That(disarmAgile, Is.False);
+
+            for (var i = 0; i < 15 && Hands.IsHolding(hero, sickle); i++)
+            {
+                Rest(hero);
+                Assert.That(Maneuvers.TryTrip(hero, foe), Is.False);
+            }
+
+            Assert.That(Hands.IsHolding(hero, sickle), Is.False);
+            Assert.That(Conditions.IsProne(hero), Is.False);
+            Assert.That(condition.DropOnManeuverFailure, Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task LooseGripAffectsOnlyTheDisarmedItem()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Mob("CFManeuverHero", 0);
+            var foe = Mob("CFManeuverFoe", 1);
+            var sickle = Give(hero, "CFSickle");
+            var grip = SEntMan.EnsureComponent<CFConditionComponent>(hero);
+            grip.LoosenedItem = sickle;
+            grip.LoosenedUntil = TimeSpan.MaxValue;
+            Assert.That(Conditions.CircumstanceAttackPenalty(hero, foe, item: sickle), Is.EqualTo(-2));
+            Assert.That(Conditions.CircumstanceAttackPenalty(hero, foe), Is.Zero);
+            Assert.That(Conditions.CircumstanceAttackPenalty(hero, foe, item: foe), Is.Zero);
+            Assert.That(Conditions.CircumstanceAttackPenalty(hero, foe, terrainPenalty: -2, item: sickle), Is.EqualTo(-2));
+            grip.LoosenedUntil = TimeSpan.Zero;
+            Assert.That(Conditions.CircumstanceAttackPenalty(hero, foe, item: sickle), Is.Zero);
         });
     }
 

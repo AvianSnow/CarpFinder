@@ -570,14 +570,19 @@ public sealed partial class CFActivitySystem : EntitySystem
     }
 
     /// <summary>
-    /// The item bonus a maneuver gets from the held weapon: its potency, when it has the matching trait
+    /// The held weapon contributes potency and any loose-grip penalty when it has the matching trait
     /// (trip, shove, grapple, disarm). Fists have none.
     /// </summary>
-    public int ManeuverBonus(EntityUid user, Func<CFWeaponTraits, bool> hasTrait)
+    public int ManeuverBonus(EntityUid user, Func<CFWeaponTraits, bool> hasTrait, out EntityUid? used, out bool agile)
     {
-        if (!_strikes.TryMeleeWeapon(user, out var weapon, out var weaponUid) || weaponUid == user)
+        used = null;
+        agile = false;
+        if (!_strikes.TryMeleeWeapon(user, out var weapon, out var weaponUid) || weaponUid == user
+            || !hasTrait(weapon.Traits))
             return 0;
 
-        return hasTrait(weapon.Traits) ? weapon.Potency : 0;
+        used = weaponUid;
+        agile = weapon.Agile;
+        return weapon.Potency + _conditions.GripPenalty(user, used);
     }
 }

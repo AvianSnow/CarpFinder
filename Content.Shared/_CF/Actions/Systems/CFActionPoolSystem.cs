@@ -199,9 +199,9 @@ public sealed partial class CFActionPoolSystem : EntitySystem
 
     /// <summary>
     /// The penalty for a check with the attack trait that is not a Strike, counting it as an attack where
-    /// <paramref name="map"/> says so. A maneuver made with a hand or a weapon is never agile here.
+    /// <paramref name="map"/> says so. A matching agile weapon reduces the penalty for its maneuver.
     /// </summary>
-    public int TakeAttackMap(EntityUid uid, CFAttackMap map)
+    public int TakeAttackMap(EntityUid uid, CFAttackMap map, bool agile = false)
     {
         if (map == CFAttackMap.None || !TryComp(uid, out CFActionPoolComponent? pool))
             return 0;
@@ -210,7 +210,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         var stage = map is CFAttackMap.WithStrike or CFAttackMap.AfterStrike
             ? Math.Max(0, pool.MapAttacks - 1)
             : pool.MapAttacks;
-        var penalty = CFMelee.MapPenalty(stage, agile: false);
+        var penalty = CFMelee.MapPenalty(stage, agile);
         if (map != CFAttackMap.AfterStrike)
             CountAttack(uid, pool);
 

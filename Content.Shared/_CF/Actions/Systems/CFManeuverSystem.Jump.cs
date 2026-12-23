@@ -86,8 +86,10 @@ public sealed partial class CFManeuverSystem
     /// </summary>
     private bool Trip(EntityUid user, EntityUid target, CFAttackMap map = CFAttackMap.Count)
     {
-        var bonus = _activities.ManeuverBonus(user, t => t.Trip);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus, map: map);
+        var bonus = _activities.ManeuverBonus(user, t => t.Trip, out var used, out var agile);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus, map: map, agile: agile);
+        if (map == CFAttackMap.Count && degree == CFDegree.CriticalFailure && TrySacrificeWeapon(user, used))
+            degree = CFDegree.Failure;
         switch (degree)
         {
             case CFDegree.CriticalSuccess:

@@ -1,68 +1,125 @@
 # CarpFinder roadmap
 
-What is still open. Rebuilt on 19 December 2026 around what is missing, not what is done: how each part landed, and every note from before that day, is in `roadmapold.md` (last section, "The roadmap as it stood on 19 December 2026"). That file is not loaded each session; read it for history.
+Work in this order. Each stage starts with one playable example. Expand that example in small batches while the next stage gets underway. Move a later task forward when the current example needs it.
+
+| Stage | First delivery | Why here |
+| --- | --- | --- |
+| 1. Actions | Resolve a shove and its follow-up movement | Players and monsters need the same rules for costs, movement and reactions. |
+| 2. Monsters | Fight a goblin commando and a goblin pyro | A repeatable encounter gives every later build a practical test. |
+| 3. Ancestries | Play a Sprite with a working feat | Establish what the body and heritage grant before adding other sources. |
+| 4. Backgrounds | Build an Acrobat and use its benefits | Resolve skills and free feats before combining them with class training. |
+| 5. Classes | Take a Fighter from creation through level 10 | Exercise all earlier choices together, then expand by shared mechanics. |
+
+## How to track progress
 
 Rules come from the Remaster on https://2e.aonprd.com/. Structure and art come from `C:\project\crystall-punk-14` (read-only).
 
-How to use this file:
-
-- Check here before starting a feature. When something lands, delete its line here and add a short note of how it landed to `roadmapold.md`.
+- After each stage, mark completed tasks with `[x]` here, record the build, test and local round results, and leave unfinished tasks unchecked. Record review fixes in a separate patch stage. Keep detailed implementation notes in [the work log](roadmapold.md).
 - Do not add "not played yet" or "not tested" lines. Say it in the reply to the user instead.
 - An option that cannot work in play keeps its flavour text and the word `TBA`, so `TBA` can be searched for. `python .agent/port-scripts/feature_scan.py` counts what works, per class and ancestry. `CFFeatureCoverageTest` stops placeholders coming back.
 
 Continue through the remaining sections in roadmap order. Build both sides, run targeted tests and join a local round for at least three minutes per stage. Record issues and commit each verified stage locally without pushing.
 
-Order: Part 1 is the Pathfinder rules still missing, most-used first. Part 2 is the game around them. Part 3 is small rule shortcuts to fix when the system is next touched.
+### Starting point on 23 December 2026
 
-## Part 1: Pathfinder 2e rules we do not have yet
+The feature scan detects configured effects. Verify behavior in play before closing a task. Recheck older backlog entries against the current prototypes when starting each batch.
 
-### 1.1 Core rules
+| Option | With effects | Remaining |
+| --- | ---: | ---: |
+| Heritages | 135 / 154 | 19 |
+| Ancestry feats | 159 / 263 | 104 |
+| General and skill feats | 50 / 132 | 82 |
+| Class feats | 439 / 609 | 169 missing, 1 partial |
 
-The big systems. Each one unlocks options that say `TBA` today, listed after it.
-
-- [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
-- [ ] **More water rules.** Add the two athlete feats' vertical Leaps with vertical jumping. Add longspear and trident familiarity for Aquatic Elf Warrior when their weapons land.
-- [ ] **Retraining.** Extend GM-approved changes beyond skill increases and simple general and skill feats. Track removal of more complex actions, spells, equipment, proficiencies and permanent bonuses before allowing those changes.
-
-### 1.2 Actions everyone has
-
-
-### 1.3 Character options that still say TBA
-
-Counted on 23 November 2026 with `feature_scan.py`; run it again before trusting these.
-
-| Option | Total | Works | Still `TBA` |
-| --- | --- | --- | --- |
-| Heritages | 149 | 115 have an effect | 34 do nothing, more miss a part |
-| Ancestry feats | 255 | 141 | 114 do nothing |
-| Class feats | 585 | 377 | about 200 |
-| Subclass options | | every class has its options | 284 lines in `class-choices.ftl` |
-| General and skill feats | 131 | 32 | 99 |
-| Focus spells | 67 | the pipeline works | about 25 lines |
+The scan found no placeholders among 269 class features. Individual mechanics still need review. Of 324 backgrounds, 259 declare `skillFeats`. Check the other 65 against their descriptions before counting gaps.
 
 Each option: read it on Archives of Nethys, write its note in our own words, add its `grants`, take `TBA` out, and test it where it does more than change a stat.
 
-**Ancestries and heritages**
+## Stage 1. Actions — complete
+
+- [x] Offer an optional free Stride after Shove. Check blocked movement, declining, failure and repeated use.
+- [x] Review basic action access across the wheel, verbs and keys. Fix Aid and Recall Knowledge targeting, costs and feedback.
+- [x] Check both Shove entry paths, action costs, attack penalties and reactions to forced and voluntary movement.
+- [x] Limit Reposition destinations to 5 feet on success and 10 on critical success.
+- [x] Scale critical Aid to +3 at master and +4 at legendary.
+- [x] Let healers select a Treat Wounds DC by right-clicking a patient with the toolkit.
+- [x] Offer weapon dropping before a maneuver roll and apply Disarm's penalty only to the affected item.
+- [x] Apply agile attack penalties when the weapon has the matching maneuver trait.
+- [x] Support vertical Leaps for both athlete feats and add longspear and trident familiarity for Aquatic Elf Warrior.
+
+## Stage 1A. Action review fixes — complete
+
+- [x] Stop the Shove follow-up impulse at the destination on low-friction ground and reset the offer for a new Shove.
+
+The Tools build passed. All 315 targeted tests passed, including the final-frame velocity regression test. A headless client stayed in the local round for 3 minutes and 7 seconds. This checked connection stability without rendering the menus.
+
+## Stage 2. Monsters — in progress
+
+- [ ] Follow [the creature import notes](importcreatures.md). Give the commando its melee behavior and Goblin Scuttle, then give the pyro a spell list and a legal target.
+- [ ] Place both in a repeatable encounter. Check reach, damage, conditions, defeat and what the AI does when an ally stands in the spell area.
+
+**Ready for ancestries** when both enemies use their signature abilities without GM intervention and the party can finish the encounter.
+
+### Expand the roster and abilities
+
+- [ ] **Beasts and other creatures:** hydra, werewolf, ore crab, the mole, fungus creatures, slimes and the other CP14 monster sprites, each on the nearest Monster Core stat block.
+- [ ] **Other humanoids and casters:** orcs, hobgoblin archer, kobold scout, bandits, war chanter and kobold cavern mage. Reuse the pyro's GOAP casting tests.
+- [ ] **Abilities still missing:** Mauler, charges and rushes, regeneration's "cannot die while active", Zombie Bite, the ghoul's Consume Flesh, Ghoul Whispers and Swift Leap, the viper's Coil, Worry, the shadow's light vulnerability and doubled resistance, Draconic Frenzy, Twisting Tail, Screeching Advance, Goblin Scuttle. A monster threatens with its body's reach, not its longest attack. A web and a tongue cannot be cut.
+- [ ] **Monster climb and swim Speeds.** The giant centipede has no art; the black bear is only in the legacy bestiary.
+
+- [ ] **Plant and fungus abilities:** finish the yellow musk thrall’s extended reach, reaction limit and pollen link, gourd leshy ensnare, ranged seeds and pods, leshy shape changes, plant speech and Verdant Burst.
+
+- [ ] Monsters choosing spells (`goap-weights.md`): aimed areas, conditions, persistent damage, immunities, friendly fire, moving to cover before casting.
+
+- [ ] **Swarms and troops.**
+
+## Stage 3. Ancestries and heritages
+
+- [ ] Choose a Sprite heritage and implement one eligible level 1 feat. Verify the builder shows its requirements and the spawned character receives the effect once.
+- [ ] Change heritage and rebuild. Check that old grants disappear and that body, senses, movement and actions match the new choices.
+
+**Ready for backgrounds** when the Sprite can use the feat in play and changing choices leaves no stale grants.
+
+### Expand ancestry coverage
 
 - [ ] Lineage feats: Changeling, Nephilim, Aiuvarin, Dromaar, Dhampir, Dragonblood, Duskwalker, Oread and Beastkin give low-light vision and nothing else. Import their feats. Aiuvarin and Dromaar also need elf and orc feats opened to another ancestry.
-- [ ] Human, Kitsune and Sprite have no working ancestry feat. Android, Azarketi and Fleshwarp have none, because theirs are pre-remaster.
+- [ ] Start with Sprite (0/3 feats with effects), then Kitsune (1/3) and Human (5/10). Review pre-remaster options for Android, Azarketi and Fleshwarp separately.
 - [ ] Heritages the game lacks, named by feats: kijimuna gnome, bakuwa and makari lizardfolk, dokkaebi goblin, skyborn tengu, windweb tripkee, leaf leshy. Import them or remove the feats.
 - [ ] A changing sprite: Celestial Envoy, Empty Sky and Earthly Wilds Kitsune. Empty Sky Kitsune also waits for Kitsune Spell Familiarity.
 - [ ] Ancestry actions still to do: Shame the Sin, Ratfolk Roll, Boulder Roll, Scamper, One-Toed Hop, Extinguish Light, Grasping Reach, Long-Nosed Form, Project Persona, Swamp Stealth, Razzle-Dazzle, Quick Stow.
 - [ ] Ancestry reactions waiting on something: Bounce Boost (an ally's jump), Eat Fortune (undoing fortune and misfortune), Goblin Scuttle and Step Lively (a Step as a response), Rekindled Light (the Star Orb).
 - [ ] Smaller parts: Skilled Human's expert at level 5 (a grant that waits for a level), Hillock Halfling's Treat Wounds snack, Frilled Lizardfolk's fright after a Stride, Dark Fields Kitsune's reaction, Jinxed Tengu, Fey-Touched Gnome's 10 minute swap, the gnome spells' tradition, Gourd Leshy, Snaptongue Tripkee, Draxie, Melixie, Shapewrought Fleshwarp, Shed Tail's Stride, Strix Vengeance's striking dice, Vomit Stomach's new save, Crunch and Vicious Incisors' traits, Stone Face, Unburdened Iron, Illusion Sense, Parthenogenic Hatchling, Explosive Savant, the sprites' spark attack, Multilingual beyond the first.
 - [ ] Mothfolk: Light-Sipper, Antennae Sense showing what it found, Chitinous Nibbler eating cloth, paper and wood, and the +2 against ingested poisons.
-- [ ] Languages from a heritage or a background.
+- [ ] Apply languages granted by heritages and backgrounds. Check that the two sources combine without duplicates.
 - [ ] An ancestry with a flaw cannot take two free boosts instead, which the remaster allows.
 
-**General and skill feats** (`.agent/port-scripts/general_feats.py`: add to `WORKING` and `NOTES`, then run it)
+## Stage 4. Backgrounds
+
+- [ ] Audit Acrobat and Acolyte first. Check each restricted boost, free boost, trained skill, Lore and skill feat against the rules. Correct the data and builder text together.
+- [ ] Verify a background feat is granted at level 1 without a prerequisite check. Test overlapping training with a class and switching backgrounds before spawning.
+- [ ] Review the remaining backgrounds by the feat they grant. Implement widely shared feats first, then resolve missing references and unusual grants.
+
+- [ ] Contract Negotiator and Ravening's Desperation, from other books, match no feat. Check the three backgrounds that name two feats and get both (Hermean Heritor, and those with Hefty Hauler or Diehard).
+
+**Ready for classes** when both backgrounds match the journal after spawning and a character can use each granted benefit without spending a feat choice.
+
+### General and skill feats
 
 - [ ] First the ones other options hand out: Combat Climber, Terrain Stalker, Specialty Crafting, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Snare Crafting.
 - [ ] Weapon Proficiency gives martial weapons only, not the advanced one a martial-trained character should get. Toughness and Fleet do not show in the builder's preview.
 - [ ] 119 prerequisites are still text only (familiars, class features, an innovation, a focus pool, an age).
-- [ ] Contract Negotiator and Ravening's Desperation, from other books, match no feat. Check the three backgrounds that name two feats and get both (Hermean Heritor, and those with Hefty Hauler or Diehard).
 
-**Features several classes share**
+## Stage 5. Classes
+
+- [ ] Start with Fighter. Build on a tested ancestry and background, use a maneuver in the goblin encounter and check each level-up choice through level 10.
+- [ ] Reuse the maneuver and reaction work for other martial classes. Next cover spell and focus choices, then companions, summons and daily preparations. Test one representative class before extending each mechanic.
+- [ ] Recheck each class below for missing choices, passives, actions and progression. Finish archetypes and Kineticist after the existing classes.
+
+**Complete each class** when its supported choices through level 10 have working effects, the journal matches the character and rebuilding restores the correct grants.
+
+- [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
+
+### Shared class mechanics
 
 - [ ] Strikes that add a maneuver: Sleek Reposition, Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, Lunge with a maneuver, Wolf Stance's trip, living hair's trip, the wolf's Knockdown choice.
 - [ ] Two Strikes as one: Paired Shots, Rebounding Toss, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
@@ -82,7 +139,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] Trap finding at master (+2, traps that need master), Seek the Hidden Glyphs. Haunt Ingenuity needs haunts.
 - [ ] Options that need a game master, exploration or downtime: decide for each between a DM tool (`CFSceneSystem`), the world clock, or `TBA`. Glean Lore, That's Odd, the investigation feats and Pursue a Lead, Sacral Lord, Ritual Researcher, Undead Creator, Lie Detector.
 
-**Class by class** (only what is left; shared features are in the list above)
+### Class checklist
 
 - [ ] **Alchemist:** advanced alchemy (daily infused items, the formula book), mutagens and the Mutagenist, poisons and the Toxicologist's injury poison, Powerful Alchemy (no item has a save), Smoke Bomb, Healing Bomb, Alchemical Shot, Clotting Elixirs, Invigorating Elixir, Soothing Vials, Fermenting Liquors, Numbing Spice Exhalation, Alchemical Assessment, Efficient Alchemy, Alchemical Discoveries, Alchemical Familiar. Quick Alchemy asks for no toolkit or free hand.
 - [ ] **Animist:** the 40 or so apparition spells that do not exist; apparition spells from a higher slot; changing the primary apparition on Refocus; Lurker, Shepherd, Speaker and Stalker teach nothing yet.
@@ -91,7 +148,6 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] **Champion:** Blessed Armament's rune, the cause checked against the deity's side, Ongoing Selfishness, Security, Mercy for sickened, grabbed, paralyzed or fleeing, the oaths, Sanctified Soul.
 - [ ] **Cleric:** Channel Smite, Restorative Strike, Divine Castigation (the Cleric's side is not recorded), Sacred Ground, Domain Acumen, Versatile Font's level 1 pick, Warpriest's Armor's later ranks, Whispering Quiet. The placeholder pantheon until the setting is written: edicts and anathema are not built.
 - [ ] **Commander:** a folio and swapping tactics, a real Stride or Step for the squad, allies frightened when the banner is lost, Banner's Inspiration's new save, the banner on a companion's saddle.
-- [ ] **Plant and fungus abilities:** finish the yellow musk thrall’s extended reach, reaction limit and pollen link, gourd leshy ensnare, ranged seeds and pods, leshy shape changes, plant speech and Verdant Burst.
 - [ ] **Exemplar:** transcendences for six ikons (Bands of Imprisonment, Horn of Plenty, Skybearer's Belt, Victor's Wreath, Pelt of the Beast, Shadow Sheath), Fetching Bangles' aura, AC against ranged only, Twin Stars, Hurl at the Horizon, Only the Worthy. Vow of Mortal Defiance should add its die to the first hit a round.
 - [ ] **Fighter:** only the shared features.
 - [ ] **Guardian:** Body Shield's resistance when hit anyway, Shoulder Check's critical failure. Not So Fast should slow by degree.
@@ -115,7 +171,11 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] **Archetypes:** the other 23 class dedications, and archetypes that are not classes (Medic, Sentinel). Class feat slots cannot take archetype feats. The sheet only shows the main casting entry.
 - [ ] **Kineticist**, the one class left out.
 
-### 1.4 Spells and magic
+## Later work
+
+Keep the five stages above first. Pull in spells, items, encounter or AI fixes as needed for a specific feature.
+
+### Spells and magic
 
 - [ ] **More spells.** Fill the catalog through rank 5. First the ones options name: Mending, Knock, Ghostly Weapon, Gentle Breeze, Safe Passage, Telekinetic Hand, Message, Illusory Disguise, Ghost Sound, Phantasmal Minion, Mindlink, Thoughtful Gift, and the Animist apparitions' list (Acid Grip, Aqueous Orb, Create Food, Enthrall, Hypnotize, Mist, Wall of Wind, Wall of Thorns and the rest).
 - [ ] **Shapes the effect pipeline cannot do:** walls, teleports, illusions an NPC reacts to.
@@ -130,7 +190,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 - [ ] **Rituals.**
 - [ ] **Scrolls, talismans, staves and wands** as items (Scroll Thaumaturgy, Striker's Scroll, Talisman Esoterica, the Wand implement, CP14's staves and ice bow, the Noble Branch's staves).
 
-### 1.5 Items
+### Items
 
 Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first batch adds 13 potions and the Stone of Encouragement as rare adventure treasure.
 
@@ -144,30 +204,24 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [ ] Bulk: coins weigh nothing (1,000 are 1 Bulk), a stack counts as one item, loose arrows weigh nothing, a worn backpack's first 2 Bulk are not free. A stock `Ginormous` item with no `CFBulk` counts 3.
 - [ ] Treasure by level outside generated sites.
 
-### 1.6 Monsters and hazards
+### Hazards and encounters
 
-- [ ] **Monster chunk 3:** hydra, werewolf, ore crab, the mole, fungus creatures, slimes and the other CP14 monster sprites, each on the nearest Monster Core stat block.
-- [ ] **Monster chunk 4:** orcs, goblin commando, hobgoblin archer, kobold scout, bandits, and the casters (goblin pyro, war chanter, kobold cavern mage). Casting works (GOAP turns); no monster has spells to cast yet.
-- [ ] **Abilities still missing:** Mauler, charges and rushes, regeneration's "cannot die while active", Zombie Bite, the ghoul's Consume Flesh, Ghoul Whispers and Swift Leap, the viper's Coil, Worry, the shadow's light vulnerability and doubled resistance, Draconic Frenzy, Twisting Tail, Screeching Advance, Goblin Scuttle. A monster threatens with its body's reach, not its longest attack. A web and a tongue cannot be cut.
-- [ ] **Monster climb and swim Speeds.** The giant centipede has no art; the black bear is only in the legacy bestiary.
-- [ ] **Swarms and troops.**
 - [ ] **Complex hazards with routines, resetting traps, area traps, haunts.**
-
-### 1.7 Encounters
-
 - [ ] Every Adventurer starts in the `Adventurers` party, so a crew of 4 on a server of 10 is built for 10. A crew in a party of its own is built right.
 - [ ] Fixed groups placed by `CFEncounterSpawner` on hand-made maps (`GhoulAndItsDead`, `SkeletalPatrol`) have no budget.
 - [ ] The castle's planet below builds each crypt floor one level harder for a party of four, unpaced (the user kept it so). Revisit if it kills parties.
 
-### 1.8 Modes of play
+### Modes of play
 
 - [ ] The influence rules for complex social encounters. NPC attitudes already work for shopkeepers and tribes.
 - [ ] Exploration activities: decide what is left of Search, Scout, Avoid Notice and Defend.
-- [ ] Downtime (see 1.2) and retraining.
+- [ ] Downtime activities and retraining.
 
-## Part 2: The game around the rules
+- [ ] **Retraining.** Extend GM-approved changes beyond skill increases and simple general and skill feats. Track removal of more complex actions, spells, equipment, proficiencies and permanent bonuses before allowing those changes.
 
-### 2.1 World, adventures and quests
+## The game around the rules
+
+### World, adventures and quests
 
 - [ ] Place on the Sky Castle in `mapping`: a Phylactery, docks on the quays and saved airships, the Villain's own spawn point, a quest board.
 - [ ] The berths' ships did not appear in a played round, though `CFSkyCastleTest` moors them. Look for `Airship berth` in the server log.
@@ -179,7 +233,7 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [ ] Docks: an opening animation, a recipe, bolts.
 - [ ] Floors that break: progress shown, planks dropped, GOAP knowing a hole is dangerous, one tile at a time per player, stone floors.
 
-### 2.2 Crafting, economy and CP14
+### Crafting, economy and CP14
 
 - [ ] Workbenches: batches of consumables, repairing items, reverse-engineering formulas, structures still on the stock construction menu. Tanner, cooking and furnace bench views. CP14's 68 unported recipe results (clothing, bags, vials, other crossbolts, keys and lock items, the pipe, the wrench), so the Clothing, Bags and Alchemy handbooks teach little.
 - [ ] Cosmetic pieces: weapon slots (guard, grip, inlay) wait for art drawn for our sprites; pieces in the lobby shop; materials and Battlezoo parts (a design of their own, since they change numbers).
@@ -190,7 +244,7 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [ ] Gathering: tools of their own (woodcutter's axe, pickaxe), dirt and snow walls with a shovel, progress shown.
 - [ ] A merchant's prices are not on the counter.
 
-### 2.3 Characters, parties and companions
+### Characters, parties and companions
 
 - [ ] Parties: handing over leadership, disbanding, a key for the menu, Hit Points on a card, your own PvP on the HUD. A helpful effect that reads `!CanHarm` counts every player with PvP off as an ally.
 - [ ] Befriending a monster: `JoinWith` exists, nothing calls it, and its brain keeps its own goals.
@@ -202,7 +256,7 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [ ] Languages: one line in another language by a chat prefix, languages understood but not spoken, translators, radio (it hears the real words).
 - [ ] Drop the wallet too when an SSD body is released.
 
-### 2.4 Interface
+### Interface
 
 - [ ] Common tab icons are stock placeholders (Grapple, Feint, Aid, Recall Knowledge). Throw, Stride, Reposition and Sneak have no button.
 - [ ] Deck section widths are saved for the deck, not per character. Custom / Passives only holds the hotbar. The keys follow the chosen tab while the deck is shut.
@@ -213,9 +267,9 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [ ] Guidebook: art for class cards, a list of monsters.
 - [ ] A door frame left by a mirrored door is the plain one.
 
-### 2.5 AI
+### AI
 
-- [ ] Monsters choosing spells (`goap-weights.md`): aimed areas, conditions, persistent damage, immunities, friendly fire, moving to cover before casting.
+
 - [ ] Influence layers: nothing paints `Threat`; spells and doors make no noise; scent crossing to a linked level; a debug overlay for layers and behaviours.
 - [ ] Scent: older or fainter trails for trackers, Cover Tracks lowering intensity, following a trail through a door (`FollowScent` never opens one), `Investigate` never Seeking.
 - [ ] Levels: monsters using ladders and holes, corner stairs as ways, a companion climbing down a ladder without falling.
@@ -228,13 +282,8 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [ ] Performance: a purpose-built AI test map, the stress test on an open map, more steering speedups (`ai-testing.md`), spreading a large flow field over ticks.
 - [ ] Remove the GOAP decision log once the AI has settled (`goap.md` lists the steps). Stock `NpcFactionMember` and the stock melee loop stay for stock mobs.
 
-## Part 3: Rule shortcuts to fix when the system is next touched
+## Other rule shortcuts to fix when touched
 
-- [ ] Reposition moves up to 10 feet; the rule is 5, or 10 on a critical success.
-- [ ] Aid's critical success is always +2; increase it at master.
-- [ ] Treat Wounds always takes the highest DC the healer can; the rule lets them choose.
-- [ ] Shove's Stride after the target is not automatic; dropping a weapon to take a plain failure on a critical failure is not offered; Disarm's -2 applies to all the target's attacks.
-- [ ] Trip, Shove and Disarm with an agile weapon are not agile.
 - [ ] A bonus against a trait on attacks and AC reads the creature's traits only, not the weapon's or spell's.
 - [ ] `CFDcSource.Item` needs an item level.
 - [ ] Ask the Bones is a Recall Knowledge bonus, not a reroll.

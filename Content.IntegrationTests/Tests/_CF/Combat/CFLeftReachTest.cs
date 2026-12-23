@@ -88,6 +88,27 @@ public sealed class CFLeftReachTest : GameTest
     }
 
     [Test]
+    public async Task ForcedShoveDoesNotProvokeButFollowingDoes()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var (hero, foe) = Scene();
+            var conditions = SEntMan.System<CFConditionSystem>();
+            conditions.Push(hero, foe, 5, shove: true);
+            Reactions.NoteLeftReach(hero, foe);
+            Assert.That(SEntMan.HasComponent<CFLeftReachComponent>(hero), Is.False);
+
+            var movement = conditions.Ensure(foe);
+            movement.ShoveStrideUntil = movement.ForcedMovementUntil;
+            movement.ForcedMovementUntil = default;
+            Walk(foe);
+            Reactions.NoteLeftReach(hero, foe);
+            Assert.That(SEntMan.GetComponent<CFLeftReachComponent>(hero).Left, Does.Contain(foe));
+        });
+    }
+
+    [Test]
     public async Task RunningAwayProvokesAStrikeThatIgnoresMap()
     {
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);

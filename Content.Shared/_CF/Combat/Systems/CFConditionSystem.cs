@@ -543,9 +543,10 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// The circumstance penalty to an attack roll by <paramref name="attacker"/> against <paramref name="target"/>: prone,
     /// or an Overextending Feint. They do not stack with each other or with another circumstance penalty.
     /// </summary>
-    public int CircumstanceAttackPenalty(EntityUid attacker, EntityUid target, bool ranged = false, int terrainPenalty = 0)
+    public int CircumstanceAttackPenalty(EntityUid attacker, EntityUid target, bool ranged = false, int terrainPenalty = 0, EntityUid? item = null)
     {
         var penalty = Math.Min(terrainPenalty, IsProne(attacker) ? -2 : 0);
+        penalty = Math.Min(penalty, GripPenalty(attacker, item));
         penalty = Math.Min(penalty, ShowPenalty(attacker, target));
         if (ranged && penalty == 0 && _censers.InSmoke(target))
             penalty = -1;
@@ -563,6 +564,12 @@ public sealed partial class CFConditionSystem : EntitySystem
             ? bonuses.Bonuses.Where(b => b.Stat == CFBonusStat.AttackRoll && b.Type == CFBonusType.Circumstance).Select(b => b.Value).DefaultIfEmpty(0).Min()
             : 0;
         return Math.Min(0, penalty - other);
+    }
+
+    public int GripPenalty(EntityUid attacker, EntityUid? item)
+    {
+        return item != null && TryComp(attacker, out CFConditionComponent? grip)
+            && grip.LoosenedItem == item && grip.LoosenedUntil > _timing.CurTime ? -2 : 0;
     }
 
     private static string FeintSource(EntityUid feinter)
@@ -1347,7 +1354,8 @@ public sealed partial class CFConditionSystem : EntitySystem
         bool attackTrait = false,
         int itemBonus = 0,
         CFBonusStat? also = null,
-        CFAttackMap map = CFAttackMap.None)
+        CFAttackMap map = CFAttackMap.None,
+        bool agile = false)
     {
         if (!TryComp(user, out CFCombatantComponent? combat) || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return CFDegree.Failure;
@@ -1355,7 +1363,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + SkillBonus(user, skill, also), Frightened(user));
         if (attackTrait)
         {
-            mod += _actions.TakeAttackMap(user, map);
+            mod += _actions.TakeAttackMap(user, map, agile);
             mod += _bonuses.TakeKnowledgeBonus(user, target, skill, also);
         }
 
@@ -1586,6 +1594,9 @@ public sealed partial class CFConditionSystem : EntitySystem
             EntityManager.System<CFShoveImpactSystem>().Track(origin, target, direction, distance);
         else if (HasComp<CFShoveImpactComponent>(target))
             RemComp<CFShoveImpactComponent>(target);
+
+        if (_net.IsServer)
+            Ensure(target).ForcedMovementUntil = _timing.CurTime + TimeSpan.FromSeconds(0.25);
 
         var speed = distance * 6f;
         _physics.SetLinearVelocity(target, direction * speed, body: body);

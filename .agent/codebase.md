@@ -159,7 +159,9 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Run into an enemy and keep pushing | Tumble Through (1 action) | `CFManeuverSystem.TryTumble` |
 | Run out of an enemy's reach | Sets off Reactive Strike and the like | `CFReactionSystem.NoteLeftReach` |
 | Walk out of an enemy's reach | Step (1 action, only charged if the enemy could have answered). With no actions left it provokes | `CFReactionSystem.TryPayForStep` |
-| Ctrl+right-click while grabbing an enemy | Reposition (1 action) | `CFRepositionSystem` |
+| Ctrl+right-click while grabbing an enemy | Reposition for 1 action. The destination is limited to 5 feet on success or 10 on critical success. | `CFRepositionSystem.TryLimit` |
+| Right-click yourself on a linked map while grounded | Vertical Leap for 1 action. Jump 3 feet, or 5 with Powerful Leap or active Athletic Movement. | `CFManeuverSystem.TryVerticalLeap` |
+| Right-click the patient while holding a healer's toolkit | Choose a Treat Wounds DC up to your proficiency limit. Clicking directly uses the highest available DC. | `CFMedicineSystem.OnTreatmentVerbs` |
 | Hide verb on cover, or a closet closing on you | Hide | `CFStealthSystem.TryHide` |
 | Walk while hidden | Sneak, 1 action per `RegenSeconds` of walking | `CFStealthSystem.TrySneak` |
 | Click a creature with a healer's toolkit | Treat Wounds: 12 seconds, 3 actions spread across it, and the patient is held until it ends or they Escape | `CFMedicineSystem` |
@@ -278,14 +280,16 @@ Pulling a living enemy rolls Grapple. Friends and allies are never rolled agains
 
 Rangers, Thaumaturges, and Investigators mark with the stock point gesture, through `AfterPointedAtEvent`. It also orders companions (`CFCompanionSystem`), so a Ranger's point does both. Only a living enemy within the old action's range is marked, so other pointing stays a free gesture. Re-pointing at the current mark costs nothing.
 
-## Known gaps in maneuvers
+## Maneuver rules
 
-- Escape does not count toward MAP. Shove, Trip, Disarm, Grapple and Reposition do since 12 December 2026: `map` on `CFConditionSystem.RollSkill` (`CFAttackMap`). A maneuver is never agile, and a Commander's tactic takes no MAP.
-- Shove's optional Stride after the target is not automatic. The player walks after them.
-- PF2e lets you drop a shove or disarm weapon on a critical failure to take a plain failure instead. The critical failure always applies here.
-- Disarm's −2 applies to all the target's attacks, not only those with that item.
+- Shove, Trip, Disarm, Grapple and Reposition count toward the multiple attack penalty. Escape and Commander tactics are exempt. A weapon with the matching maneuver trait can apply its agile penalty through `CFActivitySystem.ManeuverBonus`.
+- After a successful Shove, right-click yourself within three seconds to follow for free. NPCs try once after a quarter of a second. Only the voluntary Stride can provoke a reaction.
+- Right-click a qualifying held weapon before rolling to allow dropping it on a critical failure. Dropping it converts that result to a failure and clears the choice.
+- Disarm applies a −2 penalty for six seconds to attacks with the affected item. See `CFConditionSystem.GripPenalty`.
 
 ## Upstream files CF has edited
+
+- `Content.Server/Movement/Systems/PullController.cs` calls `CFRepositionSystem.TryLimit` before assigning the pull destination. Component startup misses later changes to the destination.
 
 All edits carry `// CarpFinder` markers, so `grep -rn CarpFinder Content.Client Content.Shared Content.Server` lists them.
 
