@@ -78,6 +78,11 @@ public sealed partial class CFActivitySystem : EntitySystem
     {
         switch (ent.Comp.Kind)
         {
+            case CFActivityKind.SuddenCharge when _net.IsServer && args.Target is { } target
+                && !CanStartCharge(args.User, target):
+                args.Cancelled = true;
+                args.Reason = Loc.GetString("cf-act-cannot-target");
+                break;
             case CFActivityKind.Spellstrike when CompOrNull<CFCombatOptionsComponent>(args.User)?.SpellstrikeSpent == true:
                 args.Cancelled = true;
                 args.Reason = Loc.GetString("cf-act-spellstrike-spent");
@@ -200,6 +205,12 @@ public sealed partial class CFActivitySystem : EntitySystem
         if (args.Handled)
             return;
 
+        if (ent.Comp.Kind == CFActivityKind.SuddenCharge)
+        {
+            args.Handled = !_net.IsServer || StartCharge(args.Performer, args.Target);
+            return;
+        }
+
         args.Handled = true;
         if (!_net.IsServer)
             return;
@@ -230,9 +241,6 @@ public sealed partial class CFActivitySystem : EntitySystem
             case CFActivityKind.MagusAnalysis:
                 _maneuvers.TryRecall(args.Performer, args.Target);
                 RechargeSpellstrike(args.Performer);
-                break;
-            case CFActivityKind.SuddenCharge:
-                StrikeHeld(args.Performer, args.Target);
                 break;
         }
     }
@@ -287,6 +295,7 @@ public sealed partial class CFActivitySystem : EntitySystem
         if (!_net.IsServer)
             return;
 
+        UpdateCharges(frameTime);
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<CFRagingComponent>();
         while (query.MoveNext(out var uid, out var raging))
@@ -478,12 +487,6 @@ public sealed partial class CFActivitySystem : EntitySystem
         opt.Panache = false;
         Dirty(user, opt);
         _strikes.PerformStrike(user, target, stats, weapon, melee: true, finisher: true);
-    }
-
-    private void StrikeHeld(EntityUid user, EntityUid target)
-    {
-        if (_strikes.TryMeleeWeapon(user, out var stats, out var weapon))
-            _strikes.PerformStrike(user, target, stats, weapon, melee: true);
     }
 
     /// <summary>Leap: 10 feet at Speed 15, 15 feet at Speed 30, and none below that.</summary>

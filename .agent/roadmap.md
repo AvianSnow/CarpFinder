@@ -277,8 +277,10 @@ The Tools build and 549 tests passed with the Stage 5B fixes included. A Sprite 
 
 ### Stage 5B. Sudden Charge review fixes
 
-- [ ] Make Sudden Charge move before the Strike and check reach again after movement.
-- [ ] Resolve movement at the limit of two Strides with both ordinary and reach weapons. Verify a grab from a nearby attacker interrupts the charge.
+- [x] Make Sudden Charge move before the Strike and check reach again after movement.
+- [x] Resolve movement at the limit of two Strides with both ordinary and reach weapons. Verify a grab from a nearby attacker interrupts the charge.
+
+All six charge cases passed for straight paths, ordinary and reach weapons, interruptions, costs and attack penalties. The combined build, 549-test run and local round above include this patch.
 
 ### Class milestones
 

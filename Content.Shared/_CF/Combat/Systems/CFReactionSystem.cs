@@ -120,6 +120,13 @@ public sealed partial class CFReactionSystem : EntitySystem
             }
         }
 
+        // A charge is a Stride even when the player was holding the walk key.
+        if (HasComp<CFSuddenChargeComponent>(mover))
+        {
+            EnsureComp<CFLeftReachComponent>(watcher).Left.Add(mover);
+            return;
+        }
+
         // A Step already paid for covers whatever leaving it makes, walked or not: a creature with no player never walks.
         if (TryComp(mover, out CFActionPoolComponent? covered) && _timing.CurTime < covered.StepCoveredUntil)
             return;

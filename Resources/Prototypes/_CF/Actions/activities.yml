@@ -123,10 +123,11 @@
   parent: CFActivityTarget
   id: CFActSuddenCharge
   name: Sudden Charge
-  description: Stride into reach and Strike. Costs 2 actions.
+  description: Rush up to twice your Speed toward an enemy and make a melee Strike if you reach it. Costs 2 actions. Flourish.
   components:
   - type: TargetAction
-    range: 3
+    # The server checks two Strides plus the current weapon reach.
+    range: 0
   - type: CFRadialSlot
     actions: 2
   - type: CFActivity

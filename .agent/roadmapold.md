@@ -1,5 +1,11 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5B, 23 December 2026
+
+Sudden Charge now pays two actions and consumes Flourish on activation, then travels toward the target. An attack only counts on arrival in actual melee reach. A wall, grab or loss of the target stops the charge. The movement assumes a straight path and does not steer around obstacles.
+
+Tests allow time for tile friction and isolate the charge from NPC Escape. Six focused tests and the 549-test suite passed on the corrected build. The local headless round checked the Sprite and goblin encounter spawner.
+
 ## Fighter progression and Stage 5A, 23 December 2026
 
 Fighters choose Strength or Dexterity and Athletics or Acrobatics. Profiles without a key choice retain Strength. Corwin now takes Fighter Acrobatics and spends the freed pick on Survival. Negative Intelligence reduces additional skills. Weapon mastery now counts fists as Brawling and Sprite’s Spark as Sling for proficiency, damage and critical specializations.
