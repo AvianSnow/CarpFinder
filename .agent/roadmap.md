@@ -378,8 +378,17 @@ The Tools build and 930 tests passed. A spear, dagger and longsword spawned duri
 
 ### Stage 5P. Wolf Stance
 
-- [ ] Give wolf jaws the Trip trait against flanked targets. Check the agile penalty and unarmed potency.
-- [ ] Test real flanking, losing the flank and ordinary off-guard effects.
+- [x] Give wolf jaws the Trip trait against flanked targets. Check the agile penalty and unarmed potency.
+- [x] Test real flanking, losing the flank and ordinary off-guard effects.
+
+The Tools build and 44 focused tests passed after restoring the default stats in the test fixture. A wider run had one language test failure and one skip. All 942 passed on rerun. A sickle and horsechopper spawned in a 3m08s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5Q. Wolf Stance review fixes
+
+- [ ] Require a proper grip before using a weapon to Trip. Keep ordinary free-hand Trip available in reach.
+- [ ] Apply the highest item bonus once across Athletics, maneuvers and weapon potency. Keep loose-grip penalties.
+- [ ] Read missing Dexterity as zero when updating armor for a partial creature stat block.
+- [ ] Match the speaker and channel in the language test, even when a server tip arrives.
 
 ### Class milestones
 
@@ -393,7 +402,7 @@ The Tools build and 930 tests passed. A spear, dagger and longsword spawned duri
 
 ### Shared class mechanics
 
-- [ ] Strikes that add a maneuver: Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, Wolf Stance's trip, living hair's trip, the wolf's Knockdown choice.
+- [ ] Strikes that add a maneuver: Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, living hair's trip, the wolf's Knockdown choice.
 - [ ] Two Strikes as one: Paired Shots, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
 - [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step.
 - [ ] Reactions that move: Defensive Swap, Exploit Blunder, Clever Gambit, Nimble Reprisal, Unimpeded Step, Divert Streamflow, Distant Waterbird's Poise, Intercept Attack's Step.
@@ -427,7 +436,7 @@ The Tools build and 930 tests passed. A spear, dagger and longsword spawned duri
 - [ ] **Inventor:** the construct's second attack, Projectile Launcher, Manual Dexterity, Gadget Specialist (gadgets as items), Advanced Design, Peerless Inventor, Reconfigure. Haphazard Repair asks for no kit.
 - [ ] **Investigator:** the skill stratagem, Certain Stratagem, Athletic Strategist, Takedown Expert's nonlethal Strikes, Alchemical Sciences, Forensic Acumen, No Cause for Alarm.
 - [ ] **Magus:** choosing the spell in a Spellstrike, counting it as two attacks, Spellstrike with a ranged weapon or firearm, Arcane Cascade's damage type and spell resistance, Resurgent Maelstrom, Unfurling Brocade, Volatile Spark, the study feats (Distracting, Shattering and Expansive Spellstrike, Exploding Bullet, Starlit Eyes, Heaven-Earth Encompassing Sleeves), Booming Blast, Running Recharge, Steady Spellcasting.
-- [ ] **Monk:** Inner Upheaval's and Elemental Fist's energy choice, Harmonize Self curing an affliction, the monk weapon trait (Monastic Weaponry and its stances), the 11 missing stances, parts of Crane, Dragon, Tiger, Wolf, Mountain, Cobra, Rushing Goat and Stumbling.
+- [ ] **Monk:** Inner Upheaval's and Elemental Fist's energy choice, Harmonize Self curing an affliction, the monk weapon trait (Monastic Weaponry and its stances), the 11 missing stances, parts of Crane, Dragon, Tiger, Mountain, Cobra, Rushing Goat and Stumbling.
 - [ ] **Necromancer:** Reach of the Dead, Death Speaker, Bone Speaker, Bony Barrage's second thrall, Dead Weight's slowed, Osteo Armaments falling apart when put down.
 - [ ] **Oracle:** check the cursebound maximum against Player Core 2 page 129; Battle's weakness to spells, Bones hurt by both energies, Tempest's ranged penalty; Incendiary Aura; Life Link's shared damage; the rank 1 spells of four mysteries; Thousand Visions; Meddling Futures; Trance of Celerity.
 - [ ] **Psychic:** telekinetic hand, message, distortion lens, Warp Space, Astral Tether, Telekinetic Rend's second burst, the rank 1 spells of three minds, Warp Step's teleport.

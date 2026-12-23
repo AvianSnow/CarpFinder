@@ -107,6 +107,10 @@ public sealed partial class CFStanceAttack
     [DataField]
     public List<ProtoId<CFTraitPrototype>> Traits = new();
 
+    /// <summary>Wolf jaws gain the trip trait only against a foe the user is flanking.</summary>
+    [DataField]
+    public bool TripWhileFlanking;
+
     /// <summary>A critical hit that deals damage also deals one die of this size as persistent bleed (Tiger Stance).</summary>
     [DataField]
     public int CriticalBleedDie;

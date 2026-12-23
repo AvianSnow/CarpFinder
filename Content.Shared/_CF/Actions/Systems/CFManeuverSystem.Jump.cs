@@ -1,6 +1,7 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Input;
 using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Wieldable.Components;
@@ -132,13 +133,34 @@ public sealed partial class CFManeuverSystem
         return Trip(user, target);
     }
 
+    /// <summary>Prefer a held Trip weapon. A wolf jaw uses a free hand and cannot be dropped on a critical failure.</summary>
+    public int TripBonus(EntityUid user, EntityUid target, out EntityUid? used, out bool agile)
+    {
+        var bonus = _activities.ManeuverBonus(user, t => t.Trip, out used, out agile);
+        if (used != null || _stances.Current(user)?.Attack?.TripWhileFlanking != true || _hands.CountFreeHands(user) == 0)
+            return bonus;
+
+        var unarmed = _strikes.UnarmedStats(user, target);
+        if (!unarmed.Traits.Trip)
+            return 0;
+
+        agile = unarmed.Agile;
+        var potency = Math.Max(unarmed.Potency, _bonuses.Total(user, CFBonusStat.UnarmedPotency));
+        if (potency <= 0)
+            return 0;
+
+        // RollSkill already includes Athletics and maneuver modifiers. Add only the improvement to the item bonus.
+        return _bonuses.Total(user, CFBonusStat.SkillChecks, CFBonusStat.Maneuvers, skill: "Athletics", itemFloor: potency)
+               - _bonuses.Total(user, CFBonusStat.SkillChecks, CFBonusStat.Maneuvers, skill: "Athletics");
+    }
+
     /// <summary>
     /// Resolves a Trip that is already paid for. A success knocks the target prone, a critical success also deals 1d6
     /// bludgeoning damage, and a critical failure puts the user on the ground.
     /// </summary>
     private bool Trip(EntityUid user, EntityUid target, CFAttackMap map = CFAttackMap.Count)
     {
-        var bonus = _activities.ManeuverBonus(user, t => t.Trip, out var used, out var agile);
+        var bonus = TripBonus(user, target, out var used, out var agile);
         var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus, map: map, agile: agile);
         if (map == CFAttackMap.Count && degree == CFDegree.CriticalFailure && TrySacrificeWeapon(user, used))
             degree = CFDegree.Failure;

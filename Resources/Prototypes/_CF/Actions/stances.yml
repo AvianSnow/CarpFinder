@@ -124,11 +124,13 @@
   parent: CFActStanceBase
   id: CFActWolfStance
   name: Wolf Stance
-  description: While unarmored, your fists become 1d8 piercing wolf jaw attacks.
+  description: While unarmored, make wolf jaw attacks for 1d8 piercing damage. Your wolf jaws gain Trip against enemies you flank.
   components:
   - type: CFStance
     requiresUnarmored: true
     attack:
+      # Player Core 2 p. 119 https://2e.aonprd.com/Feats.aspx?ID=5984
+      tripWhileFlanking: true
       die: 8
       damageType: Piercing
       traits:

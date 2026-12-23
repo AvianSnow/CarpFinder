@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5P, 23 December 2026
+
+Wolf Stance grants Trip only against a flanked target. Wolf jaws use a free hand, agile penalties and unarmed potency. A held Trip weapon takes priority. The five new tests passed after retaining default ability scores on the test actor. The first wider run passed 940 of 942 with one skip and a language assertion that read a server tip. All 942 passed on rerun. Stage 5Q tracks that assertion and the armor and maneuver review findings. Tools passed, the linter reported 262 unrelated errors and a sickle and horsechopper spawned in a 3m08s headless round. The client returned to the menu.
+
 ## Stage 5O, 23 December 2026
 
 Double Slice, Twin Feint and Vicious Swing pay without revealing until the Strike checks visibility. A rejected payment preserves hiding. Rebounding Toss and Galloping Launch use the same reveal as ordinary throws, on impact or after one second. A long throw can outlast that timer. The existing one-second off-guard duration can also overlap an immediate follow-up. Tools, 50 focused tests and all 930 wider tests passed. A spear, dagger and longsword spawned in a 3m00s headless round. The client returned to the menu.

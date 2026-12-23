@@ -510,7 +510,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
     /// Fists (1d4 bludgeoning: agile, finesse, nonlethal, unarmed), or the creature's natural attack
     /// from <see cref="CFCombatOptionsComponent"/>, which is lethal and has only the traits it lists.
     /// </summary>
-    public CFStrikeWeaponStats UnarmedStats(EntityUid user)
+    public CFStrikeWeaponStats UnarmedStats(EntityUid user, EntityUid? target = null)
     {
         var proficiency = CFWeaponCategory.Unarmed.Proficiency();
 
@@ -522,6 +522,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (_stances.Current(user)?.Attack is { } stance)
         {
             var traits = CFWeaponTraits.From(_prototypes, stance.Traits) with { Unarmed = true };
+            if (stance.TripWhileFlanking && target is { } foe && _flanking.IsOffGuardTo(foe, user))
+                traits = traits with { Trip = true };
+
             if (_water.Submerged(user) && CompOrNull<CFActiveStanceComponent>(user)?.InFloodStance == true)
                 traits = traits with { Forceful = true };
 
