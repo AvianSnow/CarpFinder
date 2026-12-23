@@ -73,7 +73,9 @@ public sealed partial class CFBonusSystem
                 || !entry.Weakness && !includeResistances)
                 continue;
 
-            var type = entry.All ? Loc.GetString("cf-recall-all") : DamageName(entry.DamageType);
+            if (!entry.All && entry.DamageType == null)
+                continue;
+            var type = entry.All ? Loc.GetString("cf-recall-all") : DamageName(entry.DamageType!.Value);
             if (entry.All && entry.Except.Count > 0)
                 type = Loc.GetString("cf-recall-except", ("type", type), ("list", string.Join(", ", entry.Except.ConvertAll(DamageName))));
             if (entry.ExceptMagical && !entry.Weakness)
@@ -120,7 +122,7 @@ public sealed partial class CFBonusSystem
 
         foreach (var entry in defenses.Entries)
         {
-            if (!entry.Weakness || entry.Expires != TimeSpan.Zero)
+            if (!entry.Weakness || entry.Expires != TimeSpan.Zero || !entry.All && entry.DamageType == null)
                 continue;
 
             var amount = ResistanceAmount(target, entry);
@@ -128,7 +130,7 @@ public sealed partial class CFBonusSystem
                 continue;
 
             highest = amount;
-            name = entry.All ? Loc.GetString("cf-recall-all") : DamageName(entry.DamageType);
+            name = entry.All ? Loc.GetString("cf-recall-all") : DamageName(entry.DamageType!.Value);
         }
         return highest;
     }

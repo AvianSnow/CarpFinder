@@ -29,18 +29,28 @@
   creatures:
   - CFKoboldWarrior
   - CFMobKoboldTrapper
+  - CFKoboldScout
+  - CFKoboldCavernMage
 
 - type: creaturePool
   id: Goblins
   creatures:
   - CFMobGoblinWarriorMelee
   - CFMobGoblinWarriorRanged
+  - CFGoblinCommando
+  - CFGoblinPyro
+  - CFGoblinWarChanter
 
 - type: creaturePool
   id: Hobgoblins
   creatures:
   - CFMobHobgoblinSoldierMelee
   - CFMobHobgoblinSoldierRanged
+  - CFHobgoblinArcher
+
+- type: creaturePool
+  id: Orcs
+  creatures: [ CFOrcScrapper, CFOrcVeteran, CFOrcCommander ]
 
 - type: creaturePool
   id: Goblinoids
@@ -80,11 +90,13 @@
   - CFMobBoar
   - CFMobGrizzlyBear
 
-# Who holds a dungeon: kobolds, goblins and hobgoblins, and the rats.
+# The creatures that can occupy a dungeon.
 - type: creaturePool
   id: DungeonDwellers
-  includes: [ Kobolds, Goblinoids ]
+  includes: [ Kobolds, Goblinoids, Orcs ]
   creatures:
+  - CFBandit
+  - CFBanditSlinger
   - CFMobGiantRat
 
 # The dead, and the bats in their roof.
@@ -99,6 +111,8 @@
   id: Villagers
   includes: [ Undead, Goblins ]
   creatures:
+  - CFBandit
+  - CFBanditSlinger
   - CFKoboldWarrior
   - CFMobGiantRat
   - CFMobHuntingSpider

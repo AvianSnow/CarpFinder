@@ -1,0 +1,27 @@
+- type: encounter
+  id: BanditRoadblock
+  mobs: [ CFBandit, CFBanditSlinger ]
+  count: 2
+
+- type: entity
+  parent: CFEncounterSpawner
+  id: CFEncounterSpawnerBanditRoadblock
+  name: bandit roadblock spawner
+  description: Spawns two highway robbers, one with a machete and one with a sling.
+  components:
+  - type: CFGOAPEncounterSpawner
+    encounter: BanditRoadblock
+
+- type: encounter
+  id: KoboldPatrol
+  mobs: [ CFKoboldWarrior, CFKoboldScout ]
+  count: 2
+
+- type: entity
+  parent: CFEncounterSpawner
+  id: CFEncounterSpawnerKoboldPatrol
+  name: kobold patrol spawner
+  description: Spawns a spear warrior and a scout carrying a tripwire.
+  components:
+  - type: CFGOAPEncounterSpawner
+    encounter: KoboldPatrol

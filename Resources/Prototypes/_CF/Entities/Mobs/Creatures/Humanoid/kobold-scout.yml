@@ -1,0 +1,142 @@
+# Kobold Scout, Monster Core. https://dm.tools/monsters/pathfinder/kobold-scout
+# Belt sidearm uses the same standoff AI as the trapper. The scout has only one trap.
+- type: startingGear
+  id: CFKoboldScoutGear
+  inhand:
+  - CFCrossbow
+  equipment:
+    belt: CFShortsword
+    outerClothing: CFLeatherArmor
+
+- type: entity
+  parent: CFKoboldWarrior
+  id: CFKoboldScout
+  name: kobold scout
+  description: A crossbow scout with a shortsword and a bundle of tripwire.
+  components:
+  - type: CFLanguages
+    known: [ Common, Sakvroth ]
+  - type: GhostRole
+    name: cf-ghost-kobold-scout-name
+    description: cf-ghost-kobold-scout-desc
+    rules: cf-ghost-monster-rules
+  - type: Loadout
+    prototypes: [ CFKoboldScoutGear ]
+  - type: CFCombatant
+    level: 1
+    armorClass: 16
+    speedFeet: 25
+    maxHp: 16
+    currentHp: 16
+    printedFortitude: 5
+    printedReflex: 9
+    printedWill: 6
+    printedPerception: 8
+    printedAttack: 9
+    printedDamage: 0
+    strikeAdjustment: 2
+    trainedSkills: [ Acrobatics, Crafting, Nature, Stealth, Survival ]
+    printedSkills: { Acrobatics: 7, Crafting: 3, Nature: 6, Stealth: 7, Survival: 6 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 0, Dexterity: 4, Constitution: 1, Intelligence: 0, Wisdom: 3, Charisma: 1 }
+  - type: MobThresholds
+    thresholds: { 0: Alive, 15: Critical, 16: Dead }
+  - type: CFArrowSupply
+    arrows: 19
+    ammo: CFBolt
+  - type: CFTrapLayer
+    trap: CFScoutTripwire
+    charges: 1
+  - type: ActionGrant
+    actions: [ CFActConstructTrap ]
+  - type: CFScamper
+  - type: CFTrapDefense
+  - type: CFGOAP
+    keepOwnLists: true
+    tactics: Skirmisher
+    goals:
+    - PutOutFire
+    - DrawSidearm
+    - KeepDistance
+    - LayTrap
+    - KillTarget
+    - StayAlive
+    - Heal
+    - ArmSelf
+    - HuntTarget
+    - Investigate
+    - StowSpare
+    - GoHome
+    - Idle
+    - RunAway
+    - GoToGround
+    - StayHidden
+    actions:
+    - Strike
+    - Shoot
+    - Close
+    - Demoralize
+    - Feint
+    - HoldBack
+    - Flee
+    - FightBack
+    - PickUpWeapon
+    - PickUpHealing
+    - DrinkHealing
+    - RetrieveWeapon
+    - RetrieveHealing
+    - StowSpare
+    - FollowScent
+    - GoToLkp
+    - CheckNode
+    - LookAround
+    - GoHome
+    - Wander
+    - PutOutFire
+    - ConstructTrap
+    - DrawSidearm
+    - HideAway
+    - WaitHidden
+  - type: CFGOAPStandoff
+    sidearmSlot: belt
+
+# Detection and disable DCs follow the save DC. Only enemies trigger a monster's trap.
+- type: entity
+  parent: CFBaseTrap
+  id: CFScoutTripwire
+  name: scout tripwire
+  description: A thin line holds a sharpened stake under tension.
+  components:
+  - type: CFHazard
+    level: 1
+    stealthDc: 16
+    detectRadiusFeet: 30
+    triggerSizeFeet: 15
+    destroyOnTrigger: true
+    disarm:
+    - skill: Thievery
+      ability: Dexterity
+      dc: 16
+  - type: CFFaction
+    faction: Monster
+  - type: CFCombatant
+    level: 1
+    armorClass: 10
+    maxHp: 10
+    currentHp: 10
+  - type: CFCheck
+    defense: Reflex
+    basicSave: true
+    dcSource: Fixed
+    fixedDc: 16
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 6
+      damageType: Piercing
+    - !type:CFDamageEffect
+      damageType: Bleed
+      persistentFlat: 1
+  - type: TimedDespawn
+    lifetime: 3600

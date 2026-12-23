@@ -639,6 +639,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             sense = null;
         }
 
+        ignoreConcealed |= HasComp<CFHobgoblinArcherComponent>(attacker);
         if (!ignoreConcealed && TryComp(target, out CFConditionComponent? cond) && cond.Concealed)
         {
             var concealment = ConcealmentDc(target, cond);
@@ -1535,7 +1536,10 @@ public sealed partial class CFConditionSystem : EntitySystem
     public int ArmorClassModifier(EntityUid uid)
     {
         // Rage has no AC penalty: that was the legacy rule, and Player Core 2 dropped it.
-        return _bonuses.Total(uid, CFBonusStat.ArmorClass) + _shields.RaisedBonus(uid) - Frightened(uid)
+        var shield = _shields.RaisedBonus(uid);
+        var formation = shield == 0 && HasComp<CFHobgoblinFormationComponent>(uid)
+            ? EntityManager.System<CFWarbandSystem>().Formation(uid) : 0;
+        return _bonuses.Total(uid, CFBonusStat.ArmorClass, circumstanceFloor: formation) + shield - Frightened(uid)
                - Math.Max(Clumsy(uid), Value(uid, CFConditionKind.Fatigued) > 0 ? 1 : 0);
     }
 
@@ -1944,6 +1948,9 @@ public sealed partial class CFConditionSystem : EntitySystem
 
     private int DefenseStatus(EntityUid uid, CFDefenseType defense, HashSet<ProtoId<CFTraitPrototype>>? traits = null, int circumstanceFloor = 0, int statusFloor = 0)
     {
+        if (defense.IsSave() && HasComp<CFHobgoblinFormationComponent>(uid))
+            circumstanceFloor = Math.Max(circumstanceFloor, EntityManager.System<CFWarbandSystem>().Formation(uid));
+
         var ward = defense != CFDefenseType.Perception && traits?.Contains("Magical") == true
             && _shields.TryGetRaisedAdeptShield(uid, out _)
             ? _shields.RaisedBonus(uid)

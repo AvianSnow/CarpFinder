@@ -1,5 +1,11 @@
 # CarpFinder roadmap: what is done
 
+## Stage 2 roster and 2A review fixes, 23 December 2026
+
+The dungeon roster now includes three orcs, a hobgoblin archer, two bandit loadouts, two kobolds and three goblins. The scout and cavern mage share Scamper. The war chanter can heal an injured ally with Soothe. Telekinetic Hand moves a loose item with a separate Move Object action.
+
+The shadow's all-damage resistance accepts an omitted damage type. Magical light uses the existing light paths and checks both the attacker and the weapon. Smaller clear test areas keep random flank positions off obstacles and let both the formation and cavern mage tests fit the arena.
+
 ## Stage 2. First goblin encounter, 23 December 2026
 
 Place `CFEncounterSpawnerGoblinFireteam` to spawn a commando and a pyro together. The commando wields its horsechopper. Goblin Scuttle spends a reaction when a goblin ally stops nearby and a safe Step closes the distance to a visible enemy. The pyro checks the area for allies before committing to a cast. `CFGoblinFireteamTest` verifies independent melee and spell use, defeat and respawning.

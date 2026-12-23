@@ -42,6 +42,7 @@ namespace Content.Shared.CF.Combat;
 /// </summary>
 public sealed partial class CFStrikeSystem : EntitySystem
 {
+    [Dependency] private CFWarbandSystem _warband = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private INetManager _net = default!;
@@ -1056,8 +1057,13 @@ public sealed partial class CFStrikeSystem : EntitySystem
             else
             {
                 var extra = bonusDamage;
+                var firstCrossbowHit = _warband.FirstCrossbowHit(user, weapon);
                 if (!skipPrecision && !_conditions.ImmuneToPrecision(target))
+                {
+                    if (firstCrossbowHit)
+                        extra += _random.Next(1, 9);
                     extra += Precision(user, target, style, weapon, melee, unseen, isObject, finisher, cleverStratagem, out sneakHit);
+                }
 
                 if (weapon.Traits.Backstabber && !isObject
                     && (_flanking.IsOffGuardTo(target, user) || _conditions.IsOffGuardTo(target, user)))
@@ -1072,6 +1078,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 damage = CFMelee.RollStrikeDamage(_random, rolled, damageMod + specialization.Weapon, doubled, extra);
                 var weakness = isObject ? 0 : _bonuses.ExploitedWeakness(style, target);
                 var magical = rolled.Potency > 0 || rolled.Striking > 0 || style?.Exploited == target
+                    || _bonuses.LightMakesStrikeMagical(target, user, weaponUid)
                     || rolled.Traits.Unarmed && CompOrNull<CFCompanionComponent>(user)?.Advanced == true;
                 damage = rolled.Traits.Concussive
                     ? Math.Max(_bonuses.ModifyDamage(target, "Piercing", damage, magical, weakness), _bonuses.ModifyDamage(target, "Bludgeoning", damage, magical, weakness))

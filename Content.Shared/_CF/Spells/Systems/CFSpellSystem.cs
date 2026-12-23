@@ -226,6 +226,10 @@ public sealed partial class CFSpellSystem : EntitySystem
     /// <summary>Runs a sustained spell's effects again, for nothing: on the caster, around the caster, or where it was aimed.</summary>
     private void Pulse(EntityUid caster, CFSustainedCast cast)
     {
+        // The hand is moved by the caster. A pulse must not select the item again.
+        if (HasComp<CFTelekineticHandComponent>(cast.Action))
+            return;
+
         if (cast.Target is { } target)
         {
             // A spell on one creature tries it again, for as long as that creature is about.
@@ -401,6 +405,13 @@ public sealed partial class CFSpellSystem : EntitySystem
 
     private bool CanCastAt(EntityUid spell, EntityUid caster, EntityUid target)
     {
+        if (HasComp<CFTelekineticHandComponent>(spell)
+            && !EntityManager.System<CFTelekineticHandSystem>().CanLift(caster, target))
+        {
+            _popup.PopupEntity(Loc.GetString("cf-hand-unavailable"), caster, caster);
+            return false;
+        }
+
         if (!_effects.CanTarget(spell, caster, target))
         {
             _popup.PopupEntity(Loc.GetString("cf-spell-no-target"), caster, caster);

@@ -126,15 +126,28 @@ public sealed partial class CFCoverSystem : EntitySystem
         if (target == attacker)
             return 0;
 
-        var cover = Cover(target, attacker, ranged, creatures: !ignoreLesser);
-        return Beyond(Bonus(cover), Math.Max(_shields.RaisedBonus(target), _bonuses.TotalOfType(target, CFBonusStat.ArmorClass, CFBonusType.Circumstance)));
+        var perfectAim = HasComp<CFHobgoblinArcherComponent>(attacker);
+        var cover = Cover(target, attacker, ranged, creatures: !ignoreLesser && !perfectAim);
+        if (perfectAim && cover is CFCover.Lesser or CFCover.Standard)
+            return 0;
+
+        var existing = Math.Max(_shields.RaisedBonus(target), _bonuses.TotalOfType(target, CFBonusStat.ArmorClass, CFBonusType.Circumstance));
+        if (cover != CFCover.None && existing == 0 && HasComp<CFHobgoblinFormationComponent>(target))
+            existing = EntityManager.System<CFWarbandSystem>().Formation(target);
+        return Beyond(Bonus(cover), existing);
     }
 
     /// <summary>The circumstance bonus to a Reflex save against an area that starts at <paramref name="origin"/>.</summary>
     public int ReflexBonus(EntityUid target, MapCoordinates origin)
     {
         var cover = Cover(target, origin, creatures: false);
-        return Beyond(Bonus(cover), _bonuses.TotalOfType(target, CFBonusStat.Reflex, CFBonusType.Circumstance));
+        var other = _bonuses.TotalOfType(target, CFBonusStat.Reflex, CFBonusType.Circumstance);
+        // DefenseStatus already includes the ordinary +1 for Formation.
+        if (HasComp<CFHobgoblinFormationComponent>(target)
+            && EntityManager.System<CFWarbandSystem>().Formation(target, areaReflex: true) == 2)
+            return Beyond(Math.Max(2, Bonus(cover)), Math.Max(1, other));
+
+        return Beyond(Bonus(cover), other);
     }
 
     /// <summary>The circumstance bonus to Stealth against this observer. Above zero is what Hide and Sneak need.</summary>

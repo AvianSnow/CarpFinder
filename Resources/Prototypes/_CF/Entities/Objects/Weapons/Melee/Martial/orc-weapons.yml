@@ -1,0 +1,49 @@
+# Monster Core pp. 258-259. The weapons reuse their base items' art.
+- type: entity
+  parent: CFDagger
+  id: CFOrcKnuckleDagger
+  name: orc knuckle dagger
+  description: An iron guard protects the fingers behind this punch dagger.
+  components:
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Piercing
+    category: Martial
+    group: Knife
+    hands: One
+  - type: CFTrait
+    traits: [ Orc, Agile, Disarm ]
+
+- type: entity
+  parent: CFBattleAxe
+  id: CFOrcNecksplitter
+  name: orc necksplitter
+  description: A broad curved axe built for sweeping blows.
+  components:
+  - type: CFWeapon
+    damageDie: 8
+    damageType: Slashing
+    category: Advanced
+    group: Axe
+    hands: One
+  - type: CFTrait
+    traits: [ Orc, Forceful, Sweep ]
+
+- type: entity
+  parent: CFClub
+  id: CFGreatclub
+  name: greatclub
+  description: A heavy club long enough for a two-handed grip.
+  components:
+  - type: CFWeapon
+    damageDie: 10
+    damageType: Bludgeoning
+    category: Martial
+    group: Club
+    hands: Two
+  - type: CFTrait
+    traits: [ Backswing, Shove ]
+  - type: CFBulk
+    bulk: 2
+  - type: Wieldable
+  - type: MeleeRequiresWield

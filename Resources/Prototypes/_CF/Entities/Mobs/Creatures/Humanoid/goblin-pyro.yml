@@ -1,5 +1,4 @@
 # Goblin Pyro, Monster Core p. 175. https://app.demiplane.com/nexus/pathfinder2e/creatures/goblin-pyro-rm
-# Telekinetic Hand has no spell action yet.
 - type: entity
   parent: CFTorchIgnited
   id: CFGoblinPyroTorch
@@ -61,9 +60,9 @@
       ability: Charisma
       slots: [ 4, 3 ]
       expended: [ 0, 0 ]
-      repertoire: [ BreatheFire, Grease, Ignition, Light, TangleVine ]
+      repertoire: [ BreatheFire, Grease, Ignition, Light, TangleVine, TelekineticHand ]
   - type: ActionGrant
-    actions: [ CFBreatheFire, CFGrease, CFIgnition, CFLight, CFTangleVine ]
+    actions: [ CFBreatheFire, CFGrease, CFIgnition, CFLight, CFTangleVine, CFTelekineticHand ]
   - type: CFGOAP
     tactics: GoblinLeader
     keepOwnLists: true

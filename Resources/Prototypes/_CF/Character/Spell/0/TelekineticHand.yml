@@ -1,0 +1,13 @@
+- type: cfSpell
+  id: TelekineticHand
+  name: Telekinetic Hand
+  rank: 0
+  traditions: [ Arcane, Occult ]
+  traits: [ Cantrip, Concentrate, Manipulate ]
+  actionCost: Two
+  components: Somatic, verbal
+  range: 30 feet
+  targets: One unattended object of Light Bulk or less
+  duration: Sustained
+  summary: Select a loose item, then use Move Object to move it up to 20 feet each round.
+  heightened: At rank 3 you can move 1 Bulk. At rank 5 the range becomes 60 feet. At rank 7 you can move 2 Bulk.

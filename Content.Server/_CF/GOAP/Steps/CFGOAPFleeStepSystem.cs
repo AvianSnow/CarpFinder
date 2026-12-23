@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.GOAP;
 using Robust.Shared.Timing;
@@ -26,6 +27,8 @@ public sealed partial class CFGOAPFleeStepSystem : CFGOAPStepSystem
     {
         // NPC movement raises no move input, so stealth cannot notice this on its own.
         _stealth.Reveal(ent);
+        if (HasComp<CFScamperComponent>(ent))
+            EntityManager.System<CFRoadsideMonsterSystem>().TryScamper(ent);
     }
 
     public override bool Run(Entity<CFGOAPComponent> ent, CFGOAPActionPrototype action)

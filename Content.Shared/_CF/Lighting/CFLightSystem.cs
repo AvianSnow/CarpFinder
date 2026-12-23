@@ -104,7 +104,7 @@ public sealed partial class CFLightSystem : EntitySystem
     // tick with an uncached query. Looking up every entity on eleven decks for each tile is expensive.
     private Type? _lightType;
     private TimeSpan? _sampleTime;
-    private readonly Dictionary<MapId, List<(Vector2 Source, float Radius, float Energy)>> _samples = new();
+    private readonly Dictionary<MapId, List<(Vector2 Source, float Radius, float Energy, EntityUid Emitter)>> _samples = new();
 
     /// <summary>Whether light counts at all. Off, everywhere is bright.</summary>
     public bool Enabled => _cfg.GetCVar(CFCVars.LightRules);
@@ -242,9 +242,15 @@ public sealed partial class CFLightSystem : EntitySystem
 
     private const float StoreyTiles = CFFallRules.LevelFeet / CFMelee.FeetPerTile;
 
-    private CFLightLevel Compute(MapCoordinates coords)
+    public bool InMagicalLight(EntityUid uid)
     {
-        var level = Ambient(coords);
+        var coords = _transform.GetMapCoordinates(uid);
+        return coords.MapId != MapId.Nullspace && Compute(coords, magicalOnly: true) != CFLightLevel.Darkness;
+    }
+
+    private CFLightLevel Compute(MapCoordinates coords, bool magicalOnly = false)
+    {
+        var level = magicalOnly ? CFLightLevel.Darkness : Ambient(coords);
         if (level == CFLightLevel.Bright)
             return level;
 
@@ -252,7 +258,7 @@ public sealed partial class CFLightSystem : EntitySystem
 
         // Walk from the observer's floor to the source, without looking through a gap in the network.
         _path[0] = coords.MapId;
-        level = PointLights(coords.Position, 0, 0, level);
+        level = PointLights(coords.Position, 0, 0, level, magicalOnly);
         if (level == CFLightLevel.Bright || !_maps.TryGetMap(coords.MapId, out var map)
             || !TryComp(map, out CFZMapComponent? layer))
             return level;
@@ -265,7 +271,7 @@ public sealed partial class CFLightSystem : EntitySystem
                     break;
 
                 _path[i] = other.MapId;
-                level = PointLights(coords.Position, i, direction, level);
+                level = PointLights(coords.Position, i, direction, level, magicalOnly);
                 if (level == CFLightLevel.Bright)
                     return level;
             }
@@ -303,20 +309,24 @@ public sealed partial class CFLightSystem : EntitySystem
             if (!_samples.TryGetValue(source.MapId, out var list))
                 _samples[source.MapId] = list = new();
 
-            list.Add((source.Position, light.Radius, light.Energy));
+            list.Add((source.Position, light.Radius, light.Energy, uid));
         }
     }
 
-    private CFLightLevel PointLights(Vector2 target, int floors, int direction, CFLightLevel level)
+    private CFLightLevel PointLights(Vector2 target, int floors, int direction, CFLightLevel level, bool magicalOnly)
     {
         var rise = floors * StoreyTiles;
         if (!_samples.TryGetValue(_path[floors], out var samples))
             return level;
 
-        foreach (var (source, radius, energy) in samples)
+        foreach (var (source, radius, energy, emitter) in samples)
         {
             var distance = MathF.Sqrt(Vector2.DistanceSquared(target, source) + rise * rise);
             if (distance > radius)
+                continue;
+
+            if (magicalOnly && !HasComp<Magic.CFLightOrbComponent>(emitter)
+                && !EntityManager.System<Magic.CFMagicSenseSystem>().IsMagical(emitter))
                 continue;
 
             var reached = energy >= BrightEnergy && distance <= radius * BrightShare

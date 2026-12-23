@@ -60,7 +60,7 @@ The Tools build passed. All 315 targeted tests passed, including the final-frame
 - [x] Add the commando's horsechopper, melee AI and Goblin Scuttle. The reserve shortbow is available to a player controlling the commando.
 - [x] Give the pyro a lit torch, five spells and targeting checks. Recheck the spell area before casting when an ally moves.
 - [x] Add the repeatable `CFEncounterSpawnerGoblinFireteam` encounter. Verify reach, autonomous spellcasting, melee damage, defeat and respawning.
-- [ ] Add Telekinetic Hand to the pyro's repertoire when its spell action is available.
+- [x] Add Telekinetic Hand to the pyro's repertoire and test lifting and moving an unattended light item.
 
 The Tools build and 73 targeted tests passed with one NUnit worker after parallel font-cache failures. Both goblins spawned during a 3 minute 2 second headless local round. The YAML linter reported 263 repository errors, none in the changed files.
 
@@ -71,10 +71,13 @@ The Tools build and 73 targeted tests passed with one NUnit worker after paralle
 Follow [the creature import notes](importcreatures.md) and reuse the pyro's GOAP casting tests for other casters.
 
 - [ ] **Beasts and other creatures:** hydra, werewolf, ore crab, the mole, fungus creatures, slimes and the other CP14 monster sprites, each on the nearest Monster Core stat block.
-- [ ] Orcs and hobgoblin archer.
-- [ ] Kobold scout and bandits.
-- [ ] Goblin war chanter and kobold cavern mage.
-- [ ] Mauler, charges and rushes, regeneration's "cannot die while active", Zombie Bite, the ghoul's Consume Flesh, Ghoul Whispers and Swift Leap, the viper's Coil, Worry, the shadow's light vulnerability and doubled resistance, Draconic Frenzy, Twisting Tail and Screeching Advance. A monster threatens with its body's reach, not its longest attack. A web and a tongue cannot be cut.
+- [x] Add the orc scrapper, veteran and commander with Ferocity and Battle Cry. Add the hobgoblin archer with Formation, Perfect Aim and first-hit precision.
+- [x] Add the kobold scout, bandit and bandit slinger with patrol and roadblock encounters.
+- [x] Add the goblin war chanter and kobold cavern mage. Test Soothe, Pummeling Rubble, spell slots and Scamper.
+- [ ] Finish the war chanter's Message and two-target Goblin Song, and the cavern mage's Inspiring Display.
+- [ ] Finish Running Reload as a single AI action, ranged javelin tactics and deliberate hiding before an ambush.
+- [ ] Allow Telekinetic Hand to keep an object suspended. Current movement is immediate and stays on one grid.
+- [ ] Mauler, charges and rushes, regeneration's "cannot die while active", Zombie Bite, the ghoul's Consume Flesh, Ghoul Whispers and Swift Leap, the viper's Coil, Worry, Draconic Frenzy, Twisting Tail and Screeching Advance. A monster threatens with its body's reach, not its longest attack. A web and a tongue cannot be cut.
 - [ ] **Monster climb and swim Speeds.** The giant centipede has no art; the black bear is only in the legacy bestiary.
 
 - [ ] **Plant and fungus abilities:** finish the yellow musk thrall’s extended reach, reaction limit and pollen link, gourd leshy ensnare, ranged seeds and pods, leshy shape changes, plant speech and Verdant Burst.
@@ -83,9 +86,14 @@ Follow [the creature import notes](importcreatures.md) and reuse the pyro's GOAP
 
 - [ ] **Swarms and troops.**
 
-## Stage 2A. Monster review fixes
+## Stage 2A. Monster review fixes — complete
 
-- [ ] Fix the shadow's all-damage resistance entry, which currently fails YAML validation because it omits a specific damage type. Cover magical light, nonmagical attacks and resistance exceptions with tests.
+- [x] Add the missing goblins and cavern mage to adventure pools. Verify all 11 new humanoid variants appear in the dungeon pool.
+- [x] Fit the formation and cavern mage tests on clear floor. Keep the entire ring of random flank destinations clear in both encounter tests.
+- [x] Pass the bandit's entity ID to the ambush line-of-sight check.
+- [x] Fix YAML validation for all-damage resistance. Double the shadow's resistance to nonmagical attacks and check magical light on the attacker or weapon. Test force, spirit and vitality exceptions.
+
+The Tools build and all 210 targeted tests passed. A headless client stayed in game for 3 minutes and 11 seconds. The kobold patrol and bandit roadblock both spawned. The YAML linter dropped from 263 errors to 262 after the shadow fix.
 
 ## Stage 3. Ancestries and heritages
 
@@ -317,7 +325,6 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 - `CFEffectPipelineTest.WillSaveAppliesConditionByDegree` always fails: it expects the legacy Fear (frightened 2 on a critical failure); the remaster's is 3. Update the test.
 - `CFQuestVoyageSpotTest.EveryKindOfWorldPlacesItsQuestsOnKeptGround("PinewoodRidges")` fails about one run in two: its dire wolves move while the world builds.
 - `CFGOAPObstacleTest.PatienceDependsOnThePersonality` fails about half the time: the mob's `Obstacle` is another entity, or null.
-- `CFGOAPEncounterTest.ItChoosesToFlankThenRunsThenHides` fails about one run in two: the planner picks `Close` before `TakeFlank`.
 - `CFGOAPSocietyTest.AHungryTribeHuntsAPigAndEatsIt` fails about half the time: the pig is killed, but the tribe does not find the carcass as food.
 - `ItBreaksGlassAndClimbsThroughTheFrame` and `CFHazardTest.SteppingOnItSetsItOff` fail now and then in full runs; the messages were not caught.
 - `CFBarbarianTest.ADragonsRageDamageIsItsOwnType` fails about 1 run in 8 with its class.

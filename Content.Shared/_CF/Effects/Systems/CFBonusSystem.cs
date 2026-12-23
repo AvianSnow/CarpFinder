@@ -539,7 +539,7 @@ public sealed partial class CFBonusSystem : EntitySystem
                     if (excepted)
                         continue;
                 }
-                else if (!CFDamageTypes.Same(_prototypes, entry.DamageType, damageType))
+                else if (entry.DamageType is not { } type || !CFDamageTypes.Same(_prototypes, type, damageType))
                 {
                     continue;
                 }
@@ -554,6 +554,15 @@ public sealed partial class CFBonusSystem : EntitySystem
         }
 
         return Math.Max(0, damage + weak - resist);
+    }
+
+    public bool LightMakesStrikeMagical(EntityUid target, EntityUid attacker, EntityUid weapon)
+    {
+        if (CompOrNull<CFResistancesComponent>(target)?.LightVulnerability != true)
+            return false;
+
+        var lights = EntityManager.System<Lighting.CFLightSystem>();
+        return lights.InMagicalLight(attacker) || weapon != attacker && lights.InMagicalLight(weapon);
     }
 
     /// <summary>1 + half the creature's level, against physical damage, for a Guardian in medium or heavy armor.</summary>

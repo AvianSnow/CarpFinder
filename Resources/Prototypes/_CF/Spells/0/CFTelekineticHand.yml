@@ -1,0 +1,53 @@
+- type: entity
+  parent: CFSpellTarget
+  id: CFTelekineticHand
+  name: Telekinetic Hand
+  description: Select an unattended light item within 30 feet. Use Move Object to move it up to 20 feet each round for a minute.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: telekineticprojectile
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: TelekineticHand
+    rank: 0
+    sustained: true
+  - type: CFTargeting
+    filter: All
+    rangeFeet: 60
+  - type: EntityTargetAction
+    whitelist:
+      components: [ Item ]
+  - type: CFTelekineticHand
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFTelekineticHandEffect
+
+- type: entity
+  parent: BaseAction
+  id: CFActMoveObject
+  name: Move Object
+  description: Choose a clear destination up to 20 feet from the item held by Telekinetic Hand.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    temporary: true
+    raiseOnAction: true
+    useDelay: 6
+  - type: TargetAction
+    range: -1
+    checkCanAccess: false
+    targetingIndicator: true
+  - type: WorldTargetAction
+    event: !type:CFMoveObjectEvent
+  - type: CFMoveObject
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: telekineticprojectile
+  - type: CFRadialSlot
+    group: Free
+    actions: 0

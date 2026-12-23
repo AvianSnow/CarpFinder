@@ -130,6 +130,9 @@ public static class CFMelee
         if (!weapon.Ranged && (weapon.PrintedDamage ?? combatant?.PrintedDamage) is { } printed)
             return printed;
 
+        if (weapon.Ranged && !weapon.ThrownStrike && combatant?.PrintedRangedDamage is { } ranged)
+            return ranged;
+
         var str = abilities.GetModifier(CFAbility.Strength);
         if (finesseDexterity && !weapon.Ranged && weapon.Finesse)
             return Math.Max(str, abilities.GetModifier(CFAbility.Dexterity));

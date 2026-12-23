@@ -66,7 +66,21 @@ public sealed class CFIdentificationTest : GameTest
             var report = bonuses.DescribeDefenses(shadow, includeResistances: true);
             Assert.That(report, Does.Contain("all damage except force, spirit, vitality 5"));
             Assert.That(bonuses.ModifyDamage(shadow, "Vitality", 10), Is.EqualTo(10));
-            Assert.That(bonuses.ModifyDamage(shadow, "Fire", 10), Is.EqualTo(5));
+            Assert.That(bonuses.ModifyDamage(shadow, "Fire", 10), Is.Zero);
+            Assert.That(bonuses.ModifyDamage(shadow, "Fire", 10, magical: true), Is.EqualTo(5));
+            Assert.That(bonuses.ModifyDamage(shadow, "Force", 10), Is.EqualTo(10));
+            Assert.That(bonuses.ModifyDamage(shadow, "Spirit", 10), Is.EqualTo(10));
+            var attacker = SEntMan.SpawnAttachedTo("MobHuman", map.Local(1, 0));
+            var lights = SEntMan.System<Content.Shared.CF.Lighting.CFLightSystem>();
+            var magic = SEntMan.System<Content.Shared.CF.Magic.CFMagicSenseSystem>();
+            Assert.That(bonuses.LightMakesStrikeMagical(shadow, attacker, attacker), Is.False);
+            magic.CastLight(attacker, attacker, 1);
+            lights.Forget();
+            Assert.That(bonuses.LightMakesStrikeMagical(shadow, attacker, attacker));
+            Assert.That(bonuses.LightMakesStrikeMagical(attacker, attacker, attacker), Is.False);
+            magic.CastLight(attacker, attacker, 1);
+            lights.Forget();
+            Assert.That(bonuses.LightMakesStrikeMagical(shadow, attacker, attacker), Is.False);
         });
     }
 }

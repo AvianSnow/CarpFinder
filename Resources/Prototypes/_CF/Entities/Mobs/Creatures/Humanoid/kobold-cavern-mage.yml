@@ -1,0 +1,76 @@
+# Kobold Cavern Mage, Monster Core p. 210. https://app.demiplane.com/nexus/pathfinder2e/creatures/kobold-cavern-mage-rm
+# Inspiring Display still needs an action.
+- type: language
+  id: Petran
+  name: cf-language-petran
+  rarity: Uncommon
+  syllables: [ kram, dol, tuk, gan, dor, mok, ruk, gar, bo, thun ]
+
+- type: startingGear
+  id: CFKoboldCavernMageGear
+  inhand:
+  - CFLightHammer
+
+- type: entity
+  parent: CFKoboldWarrior
+  id: CFKoboldCavernMage
+  name: kobold cavern mage
+  description: A small kobold with a mason's hammer. Pebbles rattle at its feet whenever it speaks.
+  components:
+  - type: CFScamper
+  - type: GhostRole
+    prob: 1
+    name: cf-ghost-cavern-mage-name
+    description: cf-ghost-cavern-mage-desc
+    rules: cf-ghost-monster-rules
+  - type: CFLanguages
+    known: [ Common, Fey, Petran, Sakvroth ]
+  - type: Loadout
+    prototypes: [ CFKoboldCavernMageGear ]
+  - type: CFCombatant
+    level: 2
+    armorClass: 16
+    speedFeet: 25
+    maxHp: 20
+    currentHp: 20
+    printedFortitude: 5
+    printedReflex: 6
+    printedWill: 7
+    printedPerception: 5
+    printedAttack: 6
+    printedDamage: 2
+    strikeAdjustment: 0
+    trainedSkills: [ Acrobatics, Deception, Diplomacy, Intimidation, Nature, Stealth ]
+    printedSkills: { Acrobatics: 6, Deception: 8, Diplomacy: 8, Intimidation: 8, Nature: 5, Stealth: 6 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 2, Dexterity: 2, Constitution: -1, Intelligence: 0, Wisdom: 1, Charisma: 4 }
+  - type: CFCombatOptions
+    sneakAttack: false
+    naturalDice: 1
+    naturalDie: 6
+    naturalType: Slashing
+    naturalAgile: true
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Slashing
+    category: Unarmed
+    group: Brawling
+  - type: CFTrait
+    traits: [ Humanoid, Kobold, Agile, Finesse ]
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      19: Critical
+      20: Dead
+  - type: CFSpellbook
+    entries:
+    - tradition: Primal
+      ability: Charisma
+      slots: [ 5, 4 ]
+      expended: [ 0, 0 ]
+      repertoire: [ FleetStep, Heal, PummelingRubble, RunicWeapon, CausticBlast, DetectMagic, Figment, KnowTheWay, TangleVine ]
+  - type: ActionGrant
+    actions: [ CFFleetStep, CFHeal, CFPummelingRubble, CFRunicWeapon, CFCausticBlast, CFDetectMagic, CFFigment, CFKnowTheWay, CFTangleVine ]
+  - type: CFGOAP
+    tactics: ClericCompanion
+    keepOwnLists: true

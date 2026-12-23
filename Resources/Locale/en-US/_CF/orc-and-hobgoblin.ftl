@@ -1,0 +1,10 @@
+cf-ghost-orc-scrapper-name = Orc scrapper
+cf-ghost-orc-scrapper-desc = Fight up close with a knuckle dagger. Save your reaction for Ferocity to survive a lethal blow.
+cf-ghost-orc-veteran-name = Orc veteran
+cf-ghost-orc-veteran-desc = Swing a necksplitter through the enemy line. Reactive Strike and Ferocity compete for your reaction.
+cf-ghost-orc-commander-name = Orc commander
+cf-ghost-orc-commander-desc = Rally your fellow orcs with Battle Cry and strike with a greatclub.
+cf-ghost-hobgoblin-sharpshooter-name = Hobgoblin archer
+cf-ghost-hobgoblin-sharpshooter-desc = Stay close to two allies for Formation. Your first crossbow hit each round deals extra precision damage.
+cf-orc-battle-cry = Battle Cry
+cf-monster-ferocity = Ferocity!

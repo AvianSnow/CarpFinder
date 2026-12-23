@@ -1,0 +1,57 @@
+# Goblin War Chanter, Monster Core p. 175. https://conjurvtt.com/codex/creature/3027
+# Goblin Song uses the single-target ancestry action. Message has no action yet.
+- type: startingGear
+  id: CFGoblinWarChanterGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    outerClothing: CFLeatherArmor
+    back: CFShortbow
+  inhand:
+  - CFDogslicer
+
+- type: entity
+  parent: CFMobGoblinWarriorBase
+  id: CFGoblinWarChanter
+  name: goblin war chanter
+  description: This goblin beats time with a dogslicer and sings loudly enough for the whole band to hear.
+  components:
+  - type: GhostRole
+    name: cf-ghost-war-chanter-name
+    description: cf-ghost-war-chanter-desc
+  - type: Loadout
+    prototypes: [ CFGoblinWarChanterGear ]
+  - type: CFArrowSupply
+    arrows: 9
+  - type: CFCombatant
+    level: 1
+    armorClass: 17
+    maxHp: 16
+    currentHp: 16
+    printedFortitude: 7
+    printedReflex: 8
+    printedWill: 5
+    printedPerception: 5
+    printedAttack: 8
+    printedDamage: 2
+    strikeAdjustment: 2
+    trainedSkills: [ Acrobatics, Deception, Occultism, Performance, Stealth ]
+    printedSkills: { Acrobatics: 6, Deception: 7, Occultism: 4, Performance: 7, Stealth: 6 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 2, Dexterity: 3, Constitution: 2, Intelligence: 1, Wisdom: 0, Charisma: 4 }
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      15: Critical
+      16: Dead
+  - type: CFSpellbook
+    entries:
+    - tradition: Occult
+      ability: Charisma
+      slots: [ 5, 2 ]
+      expended: [ 0, 0 ]
+      repertoire: [ Bless, Soothe, Figment, TelekineticHand, TelekineticProjectile ]
+  - type: ActionGrant
+    actions: [ CFBless, CFSoothe, CFFigment, CFTelekineticHand, CFTelekineticProjectile, CFActAnthem, CFActGoblinSong ]
+  - type: CFGOAP
+    tactics: ClericCompanion
+    keepOwnLists: true

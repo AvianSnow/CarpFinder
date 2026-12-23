@@ -500,6 +500,21 @@ public sealed class CFAdventureSiteTest : GameTest
     }
 
     [Test]
+    public async Task DungeonRosterIncludesTheNewWarbands()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var pool = Sites.Pool(new ProtoId<CFCreaturePoolPrototype>("DungeonDwellers"));
+            Assert.That(pool.Select(id => id.Id), Is.SupersetOf(new[]
+            {
+                "CFGoblinCommando", "CFGoblinPyro", "CFGoblinWarChanter",
+                "CFKoboldScout", "CFKoboldCavernMage", "CFHobgoblinArcher",
+                "CFOrcScrapper", "CFOrcVeteran", "CFOrcCommander", "CFBandit", "CFBanditSlinger",
+            }));
+        });
+    }
+
+    [Test]
     public async Task PoolsIncludeAndExclude()
     {
         await Server.WaitAssertion(() =>

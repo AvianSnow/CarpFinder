@@ -217,7 +217,8 @@ public sealed class CFGOAPEncounterTest : CFGOAPLoggedTest
     [Test]
     public async Task ItChoosesToFlankThenRunsThenHides()
     {
-        _map = await CFDevMap.Load(Pair, Footprint);
+        // Keep the entire ring of possible flank slots around the hero free of obstacles.
+        _map = await CFDevMap.Load(Pair, new Box2i(0, -1, 7, 2), avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
             var spawner = Spawner(1);
@@ -250,7 +251,7 @@ public sealed class CFGOAPEncounterTest : CFGOAPLoggedTest
     [Test]
     public async Task ACreatureThatFightsInTurnsStillFlanks()
     {
-        _map = await CFDevMap.Load(Pair, Footprint);
+        _map = await CFDevMap.Load(Pair, new Box2i(0, -1, 7, 2), avoidStructures: true);
         await Server.WaitAssertion(() =>
         {
             var spawner = Spawner(1);

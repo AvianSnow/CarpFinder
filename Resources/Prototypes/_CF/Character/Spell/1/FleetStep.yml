@@ -1,0 +1,11 @@
+# Player Core p. 332
+- type: cfSpell
+  id: FleetStep
+  name: Fleet Step
+  rank: 1
+  traditions: [ Arcane, Primal ]
+  traits: [ Concentrate, Manipulate ]
+  actionCost: Two
+  components: Somatic, verbal
+  duration: 1 minute
+  summary: Your Speed increases by 30 feet as a status bonus.

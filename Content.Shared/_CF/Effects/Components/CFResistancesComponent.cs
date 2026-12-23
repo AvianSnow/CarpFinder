@@ -11,6 +11,9 @@ namespace Content.Shared.CF.Effects;
 public sealed partial class CFResistancesComponent : Component
 {
     [DataField]
+    public bool LightVulnerability;
+
+    [DataField]
     public List<CFActiveResistance> Entries = new();
 }
 
@@ -18,7 +21,7 @@ public sealed partial class CFResistancesComponent : Component
 public sealed partial class CFActiveResistance
 {
     [DataField]
-    public ProtoId<CFDamageTypePrototype> DamageType;
+    public ProtoId<CFDamageTypePrototype>? DamageType;
 
     [DataField]
     public int Amount;

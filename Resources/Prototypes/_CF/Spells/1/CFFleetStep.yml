@@ -1,0 +1,25 @@
+- type: entity
+  parent: CFSpellInstant
+  id: CFFleetStep
+  name: Fleet Step
+  description: Gain a +30-foot status bonus to Speed for one minute.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: warpstep
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+  - type: CFSpell
+    spell: FleetStep
+    rank: 1
+  - type: CFTargeting
+    filter: All
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFBonusEffect
+      stat: Speed
+      type: Status
+      value: 30
+      durationSeconds: 60

@@ -1,0 +1,167 @@
+# Monster Core pp. 258-259. The orcs start with their melee weapon and carry spare javelins in a pack.
+- type: entity
+  abstract: true
+  parent: [ CFMobOrc, CFBaseMonster ]
+  id: CFOrcRaiderBase
+  suffix: Monster
+  categories: [ ForkFiltered ]
+  components:
+  - type: SSDIndicator
+    isSSD: false
+  - type: NpcFactionMember
+    factions: [ SimpleHostile ]
+  - type: CFLanguages
+    known: [ Common, Orcish ]
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 4.5
+  - type: NightVision
+    enabled: true
+    prioritized: true
+    noiseAmount: 0
+    lightingColor: "#9BB6FF30"
+  - type: CFSenses
+    darkvision: true
+  - type: CFTrait
+    traits: [ Orc, Humanoid ]
+  - type: CFMonsterFerocity
+  - type: CFCombatant
+    size: Medium
+    speedFeet: 25
+    diesAtZeroHp: true
+
+- type: entity
+  parent: CFKoboldBackpack
+  id: CFOrcPack
+  name: orc field pack
+  description: Stout leather straps hold a bundle of javelins.
+
+- type: startingGear
+  id: CFOrcScrapperGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    outerClothing: CFBreastplate
+    back: CFOrcPack
+    belt: CFOrcKnuckleDagger
+  storage:
+    back: [ CFJavelin, CFJavelin, CFJavelin ]
+  inhand: [ CFOrcKnuckleDagger ]
+
+# Monster Core p. 258, https://2e.aonprd.com/NPCs.aspx?ID=3129
+# The shoddy breastplate is represented by the lower printed AC.
+- type: entity
+  parent: CFOrcRaiderBase
+  id: CFOrcScrapper
+  name: orc scrapper
+  description: A lightly equipped fighter with a knuckle dagger strapped to each wrist.
+  components:
+  - type: GhostRole
+    name: cf-ghost-orc-scrapper-name
+    description: cf-ghost-orc-scrapper-desc
+  - type: Loadout
+    prototypes: [ CFOrcScrapperGear ]
+  - type: CFCombatant
+    level: 0
+    armorClass: 14
+    maxHp: 18
+    currentHp: 18
+    printedFortitude: 5
+    printedReflex: 4
+    printedWill: 2
+    printedPerception: 5
+    printedAttack: 7
+    printedDamage: 3
+    trainedSkills: [ Athletics, Intimidation ]
+    printedSkills: { Athletics: 5, Intimidation: 2 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 3, Dexterity: 2, Constitution: 2, Intelligence: 0, Wisdom: 1, Charisma: 0 }
+  - type: MobThresholds
+    thresholds: { 0: Alive, 17: Critical, 18: Dead }
+
+- type: startingGear
+  id: CFOrcVeteranGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    outerClothing: CFBreastplate
+    back: CFOrcPack
+    belt: CFShortsword
+    neck: CFShortsword
+  storage:
+    back: [ CFJavelin, CFJavelin, CFJavelin, CFJavelin ]
+  inhand: [ CFOrcNecksplitter ]
+
+# Monster Core p. 258, https://2e.aonprd.com/NPCs.aspx?ID=3130
+- type: entity
+  parent: CFOrcRaiderBase
+  id: CFOrcVeteran
+  name: orc veteran
+  description: A veteran who keeps a pair of shortswords within easy reach.
+  components:
+  - type: GhostRole
+    name: cf-ghost-orc-veteran-name
+    description: cf-ghost-orc-veteran-desc
+  - type: Loadout
+    prototypes: [ CFOrcVeteranGear ]
+  - type: CFCombatOptions
+    reactiveStrike: true
+  - type: CFCombatant
+    level: 1
+    armorClass: 18
+    maxHp: 23
+    currentHp: 23
+    printedFortitude: 8
+    printedReflex: 7
+    printedWill: 4
+    printedPerception: 6
+    printedAttack: 7
+    printedDamage: 4
+    trainedSkills: [ Athletics, Intimidation, Survival ]
+    printedSkills: { Athletics: 7, Intimidation: 4, Survival: 4 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 4, Dexterity: 2, Constitution: 3, Intelligence: -1, Wisdom: 1, Charisma: 0 }
+  - type: MobThresholds
+    thresholds: { 0: Alive, 22: Critical, 23: Dead }
+
+- type: startingGear
+  id: CFOrcCommanderGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    outerClothing: CFHideArmor
+    back: CFOrcPack
+  storage:
+    back: [ CFJavelin, CFJavelin, CFJavelin, CFJavelin, CFJavelin, CFJavelin ]
+  inhand: [ CFGreatclub ]
+
+# Monster Core p. 259, https://2e.aonprd.com/NPCs.aspx?ID=3132
+- type: entity
+  parent: CFOrcRaiderBase
+  id: CFOrcCommander
+  name: orc commander
+  description: A greatclub rests across one shoulder. A single shout sets the war band in motion.
+  components:
+  - type: GhostRole
+    name: cf-ghost-orc-commander-name
+    description: cf-ghost-orc-commander-desc
+  - type: Loadout
+    prototypes: [ CFOrcCommanderGear ]
+  - type: CFOrcBattleCry
+  - type: CFCombatOptions
+    reactiveStrike: true
+  - type: CFCombatant
+    level: 2
+    armorClass: 19
+    maxHp: 32
+    currentHp: 32
+    printedFortitude: 7
+    printedReflex: 6
+    printedWill: 7
+    printedPerception: 8
+    printedAttack: 10
+    printedDamage: 4
+    strikeAdjustment: 2
+    trainedSkills: [ Athletics, Intimidation, Survival ]
+    printedSkills: { Athletics: 8, Intimidation: 6, Survival: 5 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 4, Dexterity: 2, Constitution: 1, Intelligence: -1, Wisdom: 1, Charisma: 2 }
+  - type: MobThresholds
+    thresholds: { 0: Alive, 31: Critical, 32: Dead }

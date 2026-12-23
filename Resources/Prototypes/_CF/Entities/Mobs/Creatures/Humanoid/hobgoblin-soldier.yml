@@ -27,7 +27,6 @@
 # no Speed and no check penalty.
 # Reactive Strike and Shield Block are in. The melee variant raises its shield on seeing an enemy and keeps it up
 # (RaiseShield in goap.yml), which makes the book's AC 20 with shield raised.
-# Not in yet: Formation (+1 circumstance to AC and saves beside two allies, +2 to Reflex against areas).
 - type: entity
   abstract: true
   parent: [ CFMobGoblinEdge, CFBaseMonster ]
@@ -85,6 +84,7 @@
       Intelligence: 0
       Wisdom: 2
       Charisma: -1
+  - type: CFHobgoblinFormation
   - type: CFCombatOptions
     reactiveStrike: true
     shieldBlock: true

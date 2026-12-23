@@ -370,6 +370,17 @@ public sealed partial class CFGOAPTacticsSystem
             case CFVitalEnergyEffect vital:
                 return VitalWorth(ent, vital, args, mode, target, foe, tactics);
 
+            case CFHealEffect heal:
+            {
+                if (foe || !TryComp(target, out CFCombatantComponent? patient))
+                    return 0f;
+
+                var dice = heal.Dice + heal.HeightenDice * args.HeightenSteps;
+                var average = dice * (heal.Die + 1) / 2f + heal.Flat + heal.HeightenFlat * args.HeightenSteps
+                              + (heal.AddAbilityModifier ? args.AbilityModifier : 0);
+                return HealingWorth(patient, average, tactics);
+            }
+
             case CFStabilizeEffect:
                 return !foe && Dying(target) ? tactics.Rescue : 0f;
 
@@ -429,16 +440,7 @@ public sealed partial class CFGOAPTacticsSystem
             if (foe)
                 return -tactics.Heal * 0.5f;
 
-            // Healing brings the dying back to their feet, which is a rescue.
-            if (combat.Dying > 0)
-                return tactics.Rescue;
-
-            var missing = combat.MaxHp - combat.CurrentHp;
-            if (missing <= 0 || combat.MaxHp <= 0)
-                return 0f;
-
-            var need = NeedCurve.Evaluate(missing / (float) combat.MaxHp);
-            return tactics.Heal * need * Math.Min(1f, missing / Math.Max(1f, average));
+            return HealingWorth(combat, average, tactics);
         }
 
         if (CFVitalEnergies.HarmsFor(EntityManager, ent, target, vital.Energy))
@@ -449,6 +451,19 @@ public sealed partial class CFGOAPTacticsSystem
         }
 
         return 0f;
+    }
+
+    private static float HealingWorth(CFCombatantComponent combat, float average, CFGOAPTacticsPrototype tactics)
+    {
+        if (combat.Dying > 0)
+            return tactics.Rescue;
+
+        var missing = combat.MaxHp - combat.CurrentHp;
+        if (missing <= 0 || combat.MaxHp <= 0)
+            return 0f;
+
+        var need = NeedCurve.Evaluate(missing / (float) combat.MaxHp);
+        return tactics.Heal * need * Math.Min(1f, missing / Math.Max(1f, average));
     }
 
     /// <summary>A spell that rolls an attack, which counts toward Multiple Attack Penalty.</summary>

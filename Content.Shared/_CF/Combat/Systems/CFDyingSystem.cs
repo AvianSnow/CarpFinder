@@ -173,6 +173,12 @@ public sealed partial class CFDyingSystem : EntitySystem
         combatant.CurrentHp = 0;
         if (combatant.DiesAtZeroHp)
         {
+            if (EntityManager.System<CFWarbandSystem>().TryFerocity(target, combatant))
+            {
+                SyncHealthBar(target, combatant);
+                return false;
+            }
+
             Die(target, combatant, origin);
             return true;
         }

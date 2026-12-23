@@ -1,0 +1,137 @@
+# Bandit, NPC Core. https://pathdb.net/creature/bandit
+# A machete uses the scimitar art. The sling uses the same ammunition as other CF slings.
+- type: entity
+  parent: CFScimitar
+  id: CFBanditMachete
+  name: machete
+  description: A wide blade for clearing a trail through dense brush.
+  components:
+  - type: CFTrait
+    traits: [ DeadlyD8, Sweep ]
+
+- type: startingGear
+  id: CFBanditGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    outerClothing: CFStuddedLeather
+    belt: CFDagger
+    back: CFSling
+  inhand: [ CFBanditMachete ]
+
+- type: startingGear
+  id: CFBanditSlingerGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    outerClothing: CFStuddedLeather
+    belt: CFBanditMachete
+    pocket1: CFDagger
+  inhand: [ CFSling ]
+
+- type: entity
+  parent: [ MobHuman, CFBaseMonster ]
+  id: CFBandit
+  name: bandit
+  description: A highway robber with a broad machete and a studded leather coat.
+  suffix: Monster
+  categories: [ ForkFiltered ]
+  components:
+  - type: RandomHumanoidAppearance
+  - type: SSDIndicator
+    isSSD: false
+  - type: GhostRole
+    name: cf-ghost-bandit-name
+    description: cf-ghost-bandit-desc
+    rules: cf-ghost-monster-rules
+  - type: CFTrait
+    traits: [ Humanoid, Human ]
+  - type: NpcFactionMember
+    factions: [ SimpleHostile ]
+  - type: CFFaction
+    faction: Monster
+  - type: CFLanguages
+    known: [ Common ]
+  - type: Loadout
+    prototypes: [ CFBanditGear ]
+  - type: CFCombatant
+    level: 2
+    armorClass: 19
+    speedFeet: 25
+    maxHp: 30
+    currentHp: 30
+    printedFortitude: 7
+    printedReflex: 9
+    printedWill: 6
+    printedPerception: 6
+    printedAttack: 9
+    printedDamage: 5
+    printedRangedDamage: 3
+    strikeAdjustment: 2
+    diesAtZeroHp: true
+    trainedSkills: [ Athletics, Deception, Intimidation, Stealth, Survival, Thievery ]
+    printedSkills: { Athletics: 6, Deception: 5, Intimidation: 6, Stealth: 8, Survival: 6, Thievery: 8 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 3, Dexterity: 3, Constitution: 1, Intelligence: 0, Wisdom: 2, Charisma: 1 }
+  - type: CFCombatOptions
+    dreadStriker: true
+  - type: CFTerrainWalker
+    ignores: [ Plants ]
+  - type: CFBanditAmbush
+  - type: MobThresholds
+    thresholds: { 0: Alive, 29: Critical, 30: Dead }
+  - type: CFArrowSupply
+    arrows: 9
+
+- type: entity
+  parent: CFBandit
+  id: CFBanditSlinger
+  name: bandit slinger
+  description: A highway robber with a loaded sling and a blade at the belt.
+  components:
+  - type: Loadout
+    prototypes: [ CFBanditSlingerGear ]
+  - type: CFGOAP
+    keepOwnLists: true
+    tactics: Skirmisher
+    goals:
+    - PutOutFire
+    - DrawSidearm
+    - KeepDistance
+    - KillTarget
+    - StayAlive
+    - Heal
+    - ArmSelf
+    - HuntTarget
+    - Investigate
+    - StowSpare
+    - GoHome
+    - Idle
+    - RunAway
+    - GoToGround
+    - StayHidden
+    actions:
+    - Strike
+    - Shoot
+    - Close
+    - Demoralize
+    - Feint
+    - HoldBack
+    - Flee
+    - FightBack
+    - PickUpWeapon
+    - PickUpHealing
+    - DrinkHealing
+    - RetrieveWeapon
+    - RetrieveHealing
+    - StowSpare
+    - FollowScent
+    - GoToLkp
+    - CheckNode
+    - LookAround
+    - GoHome
+    - Wander
+    - PutOutFire
+    - DrawSidearm
+    - HideAway
+    - WaitHidden
+  - type: CFGOAPStandoff
+    sidearmSlot: belt

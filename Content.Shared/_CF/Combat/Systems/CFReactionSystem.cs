@@ -228,7 +228,14 @@ public sealed partial class CFReactionSystem : EntitySystem
         return true;
     }
 
-    private void AnswerLeftReach(EntityUid watcher, EntityUid mover)
+    /// <summary>Scamper resolves its Stride in one move. Its +2 AC does not stack with Guarded Movement.</summary>
+    public void AnswerScamper(EntityUid watcher, EntityUid mover)
+    {
+        if (_net.IsServer && CanAnswerLeftReach(watcher, mover))
+            AnswerLeftReach(watcher, mover, 2);
+    }
+
+    private void AnswerLeftReach(EntityUid watcher, EntityUid mover, int guard = 0)
     {
         if (TerminatingOrDeleted(mover)
             || !_mobState.IsAlive(watcher)
@@ -248,7 +255,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                     continue;
 
                 _popup.PopupEntity(Loc.GetString("cf-reaction-reactive-strike"), watcher);
-                _strikes.ReactionStrike(watcher, mover, MovementGuard(mover));
+                _strikes.ReactionStrike(watcher, mover, Math.Min(-guard, MovementGuard(mover)));
                 return;
             }
 
@@ -273,7 +280,7 @@ public sealed partial class CFReactionSystem : EntitySystem
 
             var interruption = candidate.Reaction.Implement == CFImplementKind.Weapon
                                && options?.AdeptImplement == CFImplementKind.Weapon;
-            var struck = _strikes.ReactionStrike(watcher, mover, MovementGuard(mover), interruption);
+            var struck = _strikes.ReactionStrike(watcher, mover, Math.Min(-guard, MovementGuard(mover)), interruption);
 
             // Not So Fast!: the Strike's degree should set the slowing, which the system cannot read; a hit slows.
             if (struck && candidate.Reaction.SlowsOnHit)

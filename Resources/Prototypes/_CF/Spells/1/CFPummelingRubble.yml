@@ -1,0 +1,32 @@
+- type: entity
+  parent: CFSpellArea
+  id: CFPummelingRubble
+  name: Pummeling Rubble
+  description: A 15-foot cone of stones deals 2d4 bludgeoning damage. A failed Reflex save also pushes the target away.
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+  - type: CFSpell
+    spell: PummelingRubble
+    rank: 1
+  - type: CFAreaEffect
+    shape: Cone
+    sizeFeet: 15
+  - type: CFCheck
+    defense: Reflex
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 2
+      die: 4
+      damageType: Bludgeoning
+      heightenDice: 2
+    failure:
+    - !type:CFForcedMovementEffect
+      feet: 5
+    criticalFailure:
+    - !type:CFForcedMovementEffect
+      feet: 10
+  - type: CFHeighten
+    baseRank: 1

@@ -1,0 +1,50 @@
+# Monster Core p. 199, https://2e.aonprd.com/Monsters.aspx?ID=3054
+# A level 4 crossbow specialist, distinct from the soldier's level 1 shortbow variant.
+- type: startingGear
+  id: CFHobgoblinArcherGear
+  equipment:
+    jumpsuit: CFClothingCommonOutfit
+    outerClothing: CFScaleMail
+    neck: CFShortsword
+  inhand: [ CFCrossbow ]
+
+- type: entity
+  parent: CFMobHobgoblinSoldierRanged
+  id: CFHobgoblinArcher
+  name: hobgoblin sharpshooter
+  description: A disciplined archer scanning the battlefield over a cocked crossbow.
+  components:
+  - type: GhostRole
+    name: cf-ghost-hobgoblin-sharpshooter-name
+    description: cf-ghost-hobgoblin-sharpshooter-desc
+  - type: Loadout
+    prototypes: [ CFHobgoblinArcherGear ]
+  - type: CFCombatant
+    size: Medium
+    level: 4
+    armorClass: 23
+    speedFeet: 25
+    maxHp: 50
+    currentHp: 50
+    printedFortitude: 10
+    printedReflex: 12
+    printedWill: 8
+    printedPerception: 10
+    printedAttack: 12
+    printedDamage: 4
+    printedRangedDamage: 2
+    strikeAdjustment: 4
+    trainedSkills: [ Acrobatics, Athletics, Stealth ]
+    printedSkills: { Acrobatics: 8, Athletics: 8, Stealth: 10 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 2, Dexterity: 4, Constitution: 2, Intelligence: 0, Wisdom: 2, Charisma: -1 }
+  - type: CFCombatOptions
+    reactiveStrike: false
+    shieldBlock: false
+  - type: CFHobgoblinArcher
+  - type: MobThresholds
+    thresholds: { 0: Alive, 49: Critical, 50: Dead }
+  # The first bolt is in the crossbow. Monster reloads are paid with the shot and allow movement.
+  - type: CFArrowSupply
+    arrows: 19
+    ammo: CFBolt

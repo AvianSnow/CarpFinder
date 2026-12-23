@@ -87,6 +87,10 @@ public sealed partial class CFCombatantComponent : Component
     [DataField, AutoNetworkedField]
     public int? PrintedDamage;
 
+    /// <summary>The flat damage of a monster's ranged attack when it differs from its weapon's normal bonus.</summary>
+    [DataField, AutoNetworkedField]
+    public int? PrintedRangedDamage;
+
     /// <summary>Stat block skill modifiers by skill id, where the book differs from abilities and proficiency.</summary>
     [DataField]
     public Dictionary<string, int> PrintedSkills = new();
