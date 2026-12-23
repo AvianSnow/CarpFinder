@@ -296,6 +296,8 @@ public sealed partial class CFExperienceSystem : EntitySystem
             CFLevelUp.TakeLevel(_prototypes, build, picks, level);
             if (level >= 6)
                 ValidatePicks(build, xp.AncestryId, level);
+            else
+                _spawn.CheckEarlyFeats(build, xp.AncestryId);
             CFSkills.DropUnqualifiedFeats(_prototypes, build, xp.AncestryId);
             var modifiers = CompOrNull<CFAbilityScoreComponent>(mob)?.AbilityModifiers ?? new Dictionary<CFAbility, int>();
 

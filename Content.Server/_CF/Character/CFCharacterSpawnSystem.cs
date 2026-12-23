@@ -329,6 +329,9 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             checkedBuild.BonusSkillIncreases.Remove(level);
             checkedBuild.BonusSkillFeats.Remove(level);
         }
+        // Saved builds can still include the first five levels. Check the slot before a
+        // future pick can grant training, qualify a dependent feat or reach the XP record.
+        CheckEarlyFeats(checkedBuild, ancestryId);
         CFSkills.DropUnqualifiedFeats(_prototypes, checkedBuild, ancestryId);
         var chosenFeats = CFSkills.SelectedFeats(_prototypes, checkedBuild, ancestryId, classId, 1);
         CFHeritagePrototype? heritage = null;
@@ -429,8 +432,8 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         xp.AncestryId = ancestryId;
         xp.AncestryFeat = IdOf(checkedBuild.AncestryFeat);
         xp.ClassFeat = IdOf(checkedBuild.ClassFeat);
-        xp.ClassFeatLevel2 = ChoiceFeat(checkedBuild, checkedBuild.ClassFeatLevel2);
-        xp.ClassFeatLevel4 = ChoiceFeat(checkedBuild, checkedBuild.ClassFeatLevel4);
+        xp.ClassFeatLevel2 = IdOf(checkedBuild.ClassFeatLevel2);
+        xp.ClassFeatLevel4 = IdOf(checkedBuild.ClassFeatLevel4);
         xp.AncestryFeatLevel5 = IdOf(checkedBuild.AncestryFeatLevel5);
         xp.ArchetypeFeatLevel2 = ArchetypeFeat(checkedBuild, ancestryId, 2);
         xp.ArchetypeFeatLevel4 = ArchetypeFeat(checkedBuild, ancestryId, 4);
@@ -721,12 +724,42 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         _armor.RefreshArmorClass(mob);
     }
 
-    /// <summary>The feat, if the build has the subclass option it asks for.</summary>
-    private string? ChoiceFeat(CFCharacterBuildData build, ProtoId<CFFeatPrototype>? id)
+    internal void CheckEarlyFeats(CFCharacterBuildData build, string? ancestryId)
     {
-        return id is { } feat && _prototypes.TryIndex(feat, out CFFeatPrototype? proto) && !CFClassChoices.MeetsRequirement(_prototypes, build, proto)
-            ? null
-            : id?.Id;
+        // Check the saved slots in order. A later pick must neither qualify an earlier
+        // one nor cause it to be discarded as a duplicate.
+        var ancestry = build.AncestryFeat;
+        var first = build.ClassFeat;
+        var second = build.ClassFeatLevel2;
+        var fourth = build.ClassFeatLevel4;
+        var fifth = build.AncestryFeatLevel5;
+        build.AncestryFeat = null;
+        build.ClassFeat = null;
+        build.ClassFeatLevel2 = null;
+        build.ClassFeatLevel4 = null;
+        build.AncestryFeatLevel5 = null;
+
+        ProtoId<CFFeatPrototype>? Checked(ProtoId<CFFeatPrototype>? pick, int level, bool ancestrySlot = false)
+        {
+            if (pick is not { } id || !_prototypes.TryIndex(id, out CFFeatPrototype? feat))
+                return null;
+
+            var fits = ancestrySlot
+                ? feat.Fits(ancestryId, level)
+                : feat.FitsClass(build.Class?.Id, level) && CFClassChoices.MeetsRequirement(_prototypes, build, feat);
+            if (!fits || !CFSkills.Qualifies(_prototypes, build, ancestryId, feat, level)
+                || CFSkills.SelectedFeats(_prototypes, build, ancestryId, build.Class?.Id, level)
+                    .Any(existing => existing.ID == feat.ID))
+                return null;
+
+            return pick;
+        }
+
+        build.AncestryFeat = Checked(ancestry, 1, ancestrySlot: true);
+        build.ClassFeat = Checked(first, 1);
+        build.ClassFeatLevel2 = Checked(second, 2);
+        build.ClassFeatLevel4 = Checked(fourth, 4);
+        build.AncestryFeatLevel5 = Checked(fifth, 5, ancestrySlot: true);
     }
 
     private static string? IdOf(ProtoId<CFFeatPrototype>? feat)

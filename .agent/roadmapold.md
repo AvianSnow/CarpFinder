@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5S, 23 December 2026
+
+Early class and ancestry slots now pass the same server checks on spawn and during in-game level-ups. Process them in order so an invalid later choice cannot displace an earlier one. Tests check wrong-class, wrong-slot, duplicate and over-level selections, alongside the valid Monk progression. Tools, 82 focused tests and all 971 wider tests passed. A single rat swarm spawned in the 3m10s headless round. The client returned to the menu.
+
 ## Stage 5R, 23 December 2026
 
 A Monk with expert Athletics can take Flurry of Maneuvers at level 4. The first attack spends one action and uses Flourish. Choose a follow-up within six seconds. The attack count carries over even if stamina refills. Starting a new Flourish clears the old offer. For two Strikes use Flurry of Blows. Reposition shares the Sleek path checks and Blade Brake. A new Grapple requires a free hand and cannot replace an existing pull of a different target. Tools, 78 focused tests and all 961 wider tests passed. A bandit and training dummy spawned during a 3m06s headless round. The client returned to the menu. The linter reported 262 unrelated errors.

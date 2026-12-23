@@ -402,8 +402,15 @@ The Tools build and 961 tests passed. A bandit and training dummy spawned during
 
 ### Stage 5S. Early feat selection review fixes
 
-- [ ] Validate early class and ancestry picks on the server for saved characters and in-game level-ups.
-- [ ] Check class, level and duplicates. Keep valid choices, including Flurry of Maneuvers at level 4.
+- [x] Validate early class and ancestry picks on the server for saved characters and in-game level-ups.
+- [x] Check class, level and duplicates. Keep valid choices, including Flurry of Maneuvers at level 4.
+
+The Tools build and 971 tests passed. A single rat swarm spawned during a 3m10s headless round.
+
+### Stage 5T. Topple the Titans
+
+- [ ] Offer the Exemplar a follow-up after a successful Trip against a larger enemy.
+- [ ] Compare the same Athletics result against nearby creatures. Check area, cost, cooldown and invalidation.
 
 ### Class milestones
 

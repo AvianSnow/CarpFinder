@@ -335,6 +335,65 @@ public sealed class CFLevelUpTest : GameTest
     }
 
     [Test]
+    public async Task EarlierClassAndAncestrySlotsRejectUnrelatedOrHigherLevelFeats()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(new CFCharacterBuildData { Class = "Fighter" });
+            var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
+            var sent = xp.Build!.Clone();
+            sent.ClassFeatLevel2 = "CFWolfStance";
+            sent.ClassFeatLevel4 = "CFTacticalReflexes";
+            sent.AncestryFeatLevel5 = "CFDoubleSlice";
+            var experience = SEntMan.System<CFExperienceSystem>();
+            var features = SEntMan.System<CFCharacterFeatureSystem>();
+            experience.AddXp(hero, 4 * CFExperienceComponent.XpPerLevel);
+            for (var level = 2; level <= 5; level++)
+            {
+                Assert.That(experience.TryLevelUp(hero, sent), Is.True);
+                Assert.That(Level(hero), Is.EqualTo(level));
+            }
+
+            Assert.That(xp.Build!.ClassFeatLevel2, Is.Null);
+            Assert.That(xp.Build.ClassFeatLevel4, Is.Null);
+            Assert.That(xp.Build.AncestryFeatLevel5, Is.Null);
+            Assert.That(xp.ClassFeatLevel2, Is.Null);
+            Assert.That(xp.ClassFeatLevel4, Is.Null);
+            Assert.That(xp.AncestryFeatLevel5, Is.Null);
+            Assert.That(features.HasFeat(hero, "CFWolfStance"), Is.False);
+            Assert.That(features.HasFeat(hero, "CFTacticalReflexes"), Is.False);
+            Assert.That(features.HasFeat(hero, "CFDoubleSlice"), Is.False);
+        });
+    }
+
+    [TestCase("CFTacticalReflexes", "CFWolfStance", false)]
+    [TestCase("CFDoubleSlice", "CFDoubleSlice", true)]
+    public async Task SavedLevelChoicesRetainOnlyTheFirstLegalGrant(string second, string fourth, bool validSecond)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(new CFCharacterBuildData
+            {
+                Class = "Fighter",
+                ClassFeatLevel2 = second,
+                ClassFeatLevel4 = fourth,
+                AncestryFeatLevel5 = "CFWolfStance",
+            });
+            var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
+            Assert.That(xp.ClassFeatLevel2, Is.EqualTo(validSecond ? second : null));
+            Assert.That(xp.Build!.ClassFeatLevel4, Is.Null);
+            Assert.That(xp.Build.AncestryFeatLevel5, Is.Null);
+            SEntMan.System<CFExperienceSystem>().AddXpAndLevelUp(hero, 4 * CFExperienceComponent.XpPerLevel);
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            Assert.That(options.DoubleSlice, Is.EqualTo(validSecond));
+            Assert.That(options.TacticalReflexes, Is.False);
+            Assert.That(SEntMan.System<CFCharacterFeatureSystem>().HasFeat(hero, "CFWolfStance"), Is.False);
+        });
+    }
+
+    [Test]
     public async Task TakingALevelReadsOnlyThatLevelsPicks()
     {
         _map = await CFDevMap.Load(Pair, Footprint);
