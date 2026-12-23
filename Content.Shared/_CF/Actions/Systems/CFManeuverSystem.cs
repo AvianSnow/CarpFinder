@@ -98,6 +98,9 @@ public sealed partial class CFManeuverSystem : EntitySystem
         if (HasComp<CFShieldComponent>(item))
             return CFManeuver.Shove;
 
+        if (!_activities.CanUseManeuverWeapon(item))
+            return CFManeuver.None;
+
         var traits = _weapons.Traits(item);
         if (traits.Sweep)
             return CFManeuver.None;
@@ -152,6 +155,9 @@ public sealed partial class CFManeuverSystem : EntitySystem
 
         if (maneuver == CFManeuver.Disarm)
             return TryDisarm(user, target) ? CFManeuver.Disarm : CFManeuver.None;
+
+        if (maneuver == CFManeuver.Trip && !CanTrip(user, target))
+            return CFManeuver.None;
 
         if (_conditions.Has(user, CFConditionKind.Restrained) || !_sizes.CanManeuver(user, target)
             || _sizes.Size(user) == CFSize.Tiny && !_sizes.InReach(user, target, reach)

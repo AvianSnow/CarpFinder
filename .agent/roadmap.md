@@ -385,10 +385,18 @@ The Tools build and 44 focused tests passed after restoring the default stats in
 
 ### Stage 5Q. Wolf Stance review fixes
 
-- [ ] Require a proper grip before using a weapon to Trip. Keep ordinary free-hand Trip available in reach.
-- [ ] Apply the highest item bonus once across Athletics, maneuvers and weapon potency. Keep loose-grip penalties.
-- [ ] Read missing Dexterity as zero when updating armor for a partial creature stat block.
-- [ ] Match the speaker and channel in the language test, even when a server tip arrives.
+- [x] Require a proper grip before using a weapon to Trip. Keep ordinary free-hand Trip available in reach.
+- [x] Apply the highest item bonus once across Athletics, maneuvers and weapon potency. Keep loose-grip penalties.
+- [x] Read missing Dexterity as zero when updating armor for a partial creature stat block.
+- [x] Match the speaker and channel in the language test, even when a server tip arrives.
+
+The Tools build and 945 tests passed. A horsechopper and goblin fireteam spawned in a 3m02s headless round.
+
+### Stage 5R. Flurry of Maneuvers
+
+- [ ] Offer the level 4 feat to Monks with expert Athletics. Keep ordinary Flurry of Blows available.
+- [ ] Replace either or both attacks with Grapple, Reposition, Shove or Trip. Charge one action and apply the normal attack penalty.
+- [ ] Check target changes, blocked movement, expiry, rebuilding and invalid attack choices.
 
 ### Class milestones
 

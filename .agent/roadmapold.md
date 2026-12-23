@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5Q, 23 December 2026
+
+A two-handed horsechopper held in one hand no longer grants reach, runes or a right-click Trip. A free hand can Trip a nearby opponent. The highest applicable item bonus wins across maneuvers, Athletics and weapon potency. Entering a stance handles omitted Dexterity like a zero modifier. The Goblin and Draconic tests identify the speaker and chat channel even if a server tip appears. Tools, 73 focused tests and all 945 wider tests passed. A horsechopper and goblin fireteam spawned in the 3m02s headless round. The client returned to the menu.
+
 ## Stage 5P, 23 December 2026
 
 Wolf Stance grants Trip only against a flanked target. Wolf jaws use a free hand, agile penalties and unarmed potency. A held Trip weapon takes priority. The five new tests passed after retaining default ability scores on the test actor. The first wider run passed 940 of 942 with one skip and a language assertion that read a server tip. All 942 passed on rerun. Stage 5Q tracks that assertion and the armor and maneuver review findings. Tools passed, the linter reported 262 unrelated errors and a sickle and horsechopper spawned in a 3m08s headless round. The client returned to the menu.

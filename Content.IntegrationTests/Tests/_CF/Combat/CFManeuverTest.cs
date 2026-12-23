@@ -13,6 +13,8 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Stunnable;
+using Content.Shared.Wieldable;
+using Content.Shared.Wieldable.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Maths;
@@ -297,6 +299,64 @@ public sealed class CFManeuverTest : GameTest
         Assert.That(Vector2.Distance(start, CFRepositionSystem.Limit(start, end, 10)), Is.EqualTo(2f).Within(0.001f));
         Assert.That(CFRepositionSystem.Limit(start, start, 5), Is.EqualTo(start));
         Assert.That(CFRepositionSystem.Limit(start, start + Vector2.UnitX, 10), Is.EqualTo(start + Vector2.UnitX));
+    }
+
+    [Test]
+    public async Task HorsechopperNeedsBothHandsForReachAndRightClickTrip()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Mob("CFManeuverHero", 0, Extreme);
+            var near = Mob("CFManeuverFoe", 1);
+            var far = Mob("CFManeuverFoe", 2);
+            var weapon = Give(hero, "CFHorsechopper");
+            var wield = SEntMan.GetComponent<WieldableComponent>(weapon);
+            var grips = SEntMan.System<SharedWieldableSystem>();
+            if (wield.Wielded)
+                Assert.That(grips.TryUnwield((weapon, wield), hero, force: true));
+
+            var pool = SEntMan.EnsureComponent<CFActionPoolComponent>(hero);
+            var before = pool.Stamina;
+            Assert.That(Maneuvers.CanTrip(hero, near), Is.True, "The free hand still works.");
+            Assert.That(Maneuvers.TryTrip(hero, far), Is.False);
+            Assert.That(Maneuvers.TryManeuver(hero, near), Is.EqualTo(CFManeuver.None));
+            Assert.That(pool.Stamina, Is.EqualTo(before));
+            Assert.That(pool.MapAttacks, Is.Zero);
+            Assert.That(Maneuvers.TripBonus(hero, near, out var item, out _), Is.Zero);
+            Assert.That(item, Is.Null);
+
+            Assert.That(grips.TryWield((weapon, wield), hero));
+            Assert.That(Maneuvers.CanTrip(hero, far));
+            Assert.That(Maneuvers.TryManeuver(hero, far), Is.EqualTo(CFManeuver.Trip));
+            Assert.That(Conditions.IsProne(far));
+            Assert.That(pool.MapAttacks, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task TripUsesTheHighestItemBonusAndKeepsTheLooseGripPenalty()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Mob("CFManeuverHero", 0);
+            var foe = Mob("CFManeuverFoe", 1);
+            var sickle = Give(hero, "CFSickle");
+            SEntMan.EnsureComponent<CFWeaponRunesComponent>(sickle).Potency = 2;
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            int Bonus() => Maneuvers.TripBonus(hero, foe, out _, out _);
+            Assert.That(Bonus(), Is.EqualTo(2));
+            bonuses.AddBonus(hero, CFBonusStat.SkillChecks, CFBonusType.Item, 3, 60f, skill: "Stealth");
+            Assert.That(Bonus(), Is.EqualTo(2));
+            bonuses.AddBonus(hero, CFBonusStat.SkillChecks, CFBonusType.Item, 1, 60f, skill: "Athletics");
+            Assert.That(Bonus(), Is.EqualTo(1));
+            bonuses.AddBonus(hero, CFBonusStat.Maneuvers, CFBonusType.Item, 3, 60f);
+            Assert.That(Bonus(), Is.Zero);
+            Assert.That(Conditions.SkillBonus(hero, "Athletics", CFBonusStat.Maneuvers), Is.EqualTo(3));
+            SEntMan.EnsureComponent<CFConditionComponent>(hero).LoosenedItems.Add(sickle);
+            Assert.That(Bonus(), Is.EqualTo(-2));
+        });
     }
 
     [Test]

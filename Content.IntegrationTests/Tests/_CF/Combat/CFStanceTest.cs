@@ -100,6 +100,25 @@ public sealed class CFStanceTest : GameTest
         return true;
     }
 
+    [Test]
+    public async Task EnteringAStanceWithOnlyStrengthUsesNeutralDexterity()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var mods = SEntMan.GetComponent<CFAbilityScoreComponent>(hero).AbilityModifiers;
+            mods.Remove(CFAbility.Dexterity);
+            Assert.That(Use(hero, Grant(hero, "CFActWolfStance")));
+            Assert.That(Stances.Current(hero), Is.Not.Null);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
+            var ac = combat.ArmorClass;
+            mods[CFAbility.Dexterity] = 2;
+            SEntMan.System<CFArmorSystem>().RefreshArmorClass(hero);
+            Assert.That(combat.ArmorClass, Is.EqualTo(ac + 2));
+        });
+    }
+
     private int FistDie(EntityUid hero)
     {
         return SEntMan.System<CFStrikeSystem>().UnarmedStats(hero).DamageDie;

@@ -67,7 +67,8 @@ public sealed partial class CFManeuverSystem
 
         var reach = CFFlanking.DefaultReachFeet;
         var tripWeapon = false;
-        if (_hands.TryGetActiveItem(user, out var held) && _weapons.Traits(held.Value).Trip)
+        if (_hands.TryGetActiveItem(user, out var held) && _weapons.Traits(held.Value).Trip
+            && _activities.CanUseManeuverWeapon(held.Value))
         {
             tripWeapon = true;
             reach = _weapons.ReachFeet(held.Value);
@@ -146,12 +147,7 @@ public sealed partial class CFManeuverSystem
 
         agile = unarmed.Agile;
         var potency = Math.Max(unarmed.Potency, _bonuses.Total(user, CFBonusStat.UnarmedPotency));
-        if (potency <= 0)
-            return 0;
-
-        // RollSkill already includes Athletics and maneuver modifiers. Add only the improvement to the item bonus.
-        return _bonuses.Total(user, CFBonusStat.SkillChecks, CFBonusStat.Maneuvers, skill: "Athletics", itemFloor: potency)
-               - _bonuses.Total(user, CFBonusStat.SkillChecks, CFBonusStat.Maneuvers, skill: "Athletics");
+        return _activities.ManeuverPotency(user, potency);
     }
 
     /// <summary>

@@ -217,7 +217,8 @@ public static class CFAttributeMath
         int? dexCap)
     {
         var proficiency = CFSkills.ProficiencyBonus(level, rank);
-        var dex = mods[CFAbility.Dexterity];
+        // Partial creature stat blocks omit neutral modifiers, as in CFAbilityScoreComponent.GetModifier.
+        var dex = mods.GetValueOrDefault(CFAbility.Dexterity);
         if (dexCap is { } cap)
             dex = Math.Min(dex, cap);
 

@@ -13,6 +13,8 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Throwing;
+using Content.Shared.Weapons.Melee.Components;
+using Content.Shared.Wieldable.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Random;
@@ -572,20 +574,35 @@ public sealed partial class CFActivitySystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("cf-act-anthem"), user, user);
     }
 
-    /// <summary>
-    /// The held weapon contributes potency and any loose-grip penalty when it has the matching trait
-    /// (trip, shove, grapple, disarm). Fists have none.
-    /// </summary>
+    /// <summary>Holding a two-handed weapon in a single hand does not grant its maneuver traits.</summary>
+    public bool CanUseManeuverWeapon(EntityUid item)
+    {
+        return HasComp<CFMeleeWeaponComponent>(item)
+            && (!HasComp<MeleeRequiresWieldComponent>(item) && CompOrNull<CFWeaponComponent>(item)?.Hands != CFWeaponHands.Two
+                || CompOrNull<WieldableComponent>(item)?.Wielded == true);
+    }
+
+    /// <summary>Only the improvement over existing Athletics item bonuses contributes to a maneuver.</summary>
+    public int ManeuverPotency(EntityUid user, int potency)
+    {
+        if (potency <= 0)
+            return 0;
+
+        return _bonuses.Total(user, CFBonusStat.SkillChecks, CFBonusStat.Maneuvers, skill: "Athletics", itemFloor: potency)
+               - _bonuses.Total(user, CFBonusStat.SkillChecks, CFBonusStat.Maneuvers, skill: "Athletics");
+    }
+
+    /// <summary>Use the potency and loose-grip penalty of the weapon used to make this maneuver.</summary>
     public int ManeuverBonus(EntityUid user, Func<CFWeaponTraits, bool> hasTrait, out EntityUid? used, out bool agile)
     {
         used = null;
         agile = false;
         if (!_strikes.TryMeleeWeapon(user, out var weapon, out var weaponUid) || weaponUid == user
-            || !hasTrait(weapon.Traits))
+            || !hasTrait(weapon.Traits) || !CanUseManeuverWeapon(weaponUid))
             return 0;
 
         used = weaponUid;
         agile = weapon.Agile;
-        return weapon.Potency + _conditions.GripPenalty(user, used);
+        return ManeuverPotency(user, weapon.Potency) + _conditions.GripPenalty(user, used);
     }
 }

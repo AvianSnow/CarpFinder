@@ -1396,7 +1396,9 @@ public sealed partial class CFConditionSystem : EntitySystem
         var floor = disarm ? Math.Max(0, aid) : 0;
         if (disarm)
             floor = Math.Max(floor, EntityManager.System<CFManeuverSystem>().DisarmBonus(user, target));
-        var skillBonus = SkillBonus(user, skill, disarm ? CFBonusStat.Maneuvers : also, floor);
+        // Athletics maneuvers and skill bonuses share one set of typed bonus limits.
+        var maneuver = attackTrait && skill == "Athletics";
+        var skillBonus = SkillBonus(user, skill, maneuver || disarm ? CFBonusStat.Maneuvers : also, floor);
         var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + skillBonus, Frightened(user));
         if (attackTrait)
         {
@@ -1414,11 +1416,8 @@ public sealed partial class CFConditionSystem : EntitySystem
         var dc = disarm ? DisarmDc(target) : 10 + DefenseModifier(target, defense);
 
         // Only Athletics attacks are maneuvers. A Thievery attack still counts toward the attack penalty.
-        if (!disarm && attackTrait && skill == "Athletics")
-        {
-            mod += _bonuses.Total(user, CFBonusStat.Maneuvers);
+        if (!disarm && maneuver)
             dc += _bonuses.Total(target, CFBonusStat.ManeuverDc);
-        }
 
         var d20 = _random.Next(1, 21);
         var total = d20 + mod;

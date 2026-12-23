@@ -215,6 +215,15 @@ public sealed class CFLanguageTest : GameTest
         });
     }
 
+    // A server tip can arrive after the line. It must neither satisfy nor fail a speech assertion.
+    private ChatMessage Speech(ChatUIController chat, int before, EntityUid speaker, InGameICChatType type)
+    {
+        var channel = type == InGameICChatType.Whisper ? ChatChannel.Whisper : ChatChannel.Local;
+        var sender = SEntMan.GetNetEntity(speaker);
+        return chat.History.Skip(before).Select(entry => entry.Msg)
+            .Single(message => message.Channel == channel && message.SenderEntity == sender);
+    }
+
     /// <summary>The whole way: one creature speaks, and the client's own chat history shows what its player heard.</summary>
     [TestCase(InGameICChatType.Speak)]
     [TestCase(InGameICChatType.Whisper)]
@@ -246,7 +255,7 @@ public sealed class CFLanguageTest : GameTest
         await Pair.RunTicksSync(10);
 
         Assert.That(chat.History, Has.Count.GreaterThan(before), "The listener heard something.");
-        var garbled = chat.History[^1].Msg;
+        var garbled = Speech(chat, before, speaker, type);
         Assert.Multiple(() =>
         {
             Assert.That(garbled.Message, Does.Not.Contain("friend"));
@@ -261,7 +270,7 @@ public sealed class CFLanguageTest : GameTest
         await Pair.RunTicksSync(10);
 
         Assert.That(chat.History, Has.Count.GreaterThan(before));
-        var understood = chat.History[^1].Msg;
+        var understood = Speech(chat, before, speaker, type);
         Assert.Multiple(() =>
         {
             Assert.That(understood.WrappedMessage, Does.Contain("friend"));
@@ -300,7 +309,7 @@ public sealed class CFLanguageTest : GameTest
         await Pair.RunTicksSync(10);
 
         Assert.That(chat.History, Has.Count.GreaterThan(before), "The kobold heard itself.");
-        var own = chat.History[^1].Msg;
+        var own = Speech(chat, before, kobold, type);
         Assert.Multiple(() =>
         {
             Assert.That(own.Message, Does.Contain("Hello"));
@@ -316,7 +325,7 @@ public sealed class CFLanguageTest : GameTest
         await Pair.RunTicksSync(10);
 
         Assert.That(chat.History, Has.Count.GreaterThan(before), "The human heard something.");
-        var foreign = chat.History[^1].Msg;
+        var foreign = Speech(chat, before, kobold, type);
         Assert.Multiple(() =>
         {
             Assert.That(foreign.Message, Does.Not.Contain("Hello"));
