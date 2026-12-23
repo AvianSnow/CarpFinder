@@ -443,8 +443,15 @@ The Tools build, 75 focused tests and all 1,054 broader tests passed. A goblin c
 
 ### Stage 5Y. Leading Dance
 
-- [ ] Offer the level 4 Swashbuckler feat with trained Performance and check against an adjacent enemy’s Will DC.
-- [ ] Let the player choose a destination after the roll. Check paired and solo movement, walls, reactions, Panache and critical failure.
+- [x] Offer the level 4 Swashbuckler feat with trained Performance and check against an adjacent enemy’s Will DC.
+- [x] Let the player choose a destination after the roll. Check paired and solo movement, walls, reactions, Panache and critical failure.
+
+The Tools build, 143 focused tests and all 1,075 broader tests passed. A goblin commando and longsword spawned in a 3m06s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5Z. Living Hair
+
+- [ ] Give the Witch’s Living Hair Trip and Disarm with Agile attack penalties, including when both hands are occupied.
+- [ ] Verify armament changes, stronger natural attacks, unarmed potency and precedence of held weapons.
 
 ### Class milestones
 
@@ -458,7 +465,7 @@ The Tools build, 75 focused tests and all 1,054 broader tests passed. A goblin c
 
 ### Shared class mechanics
 
-- [ ] Strikes that add a maneuver: Leading Dance, living hair's trip, the wolf's Knockdown choice.
+- [ ] Strikes that add a maneuver: Living hair's trip, the wolf's Knockdown choice.
 - [ ] Two Strikes as one: Paired Shots, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
 - [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step.
 - [ ] Reactions that move: Defensive Swap, Exploit Blunder, Clever Gambit, Nimble Reprisal, Unimpeded Step, Divert Streamflow, Distant Waterbird's Poise, Intercept Attack's Step.

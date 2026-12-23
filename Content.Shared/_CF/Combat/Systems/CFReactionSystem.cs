@@ -110,7 +110,7 @@ public sealed partial class CFReactionSystem : EntitySystem
         // is voluntary, but must never spend another action to turn it into a Step.
         if (TryComp(mover, out CFConditionComponent? motion))
         {
-            if (_timing.CurTime < motion.ForcedMovementUntil)
+            if (_timing.CurTime < motion.ForcedMovementUntil || _timing.CurTime < motion.MovementAnsweredUntil)
                 return;
 
             if (_timing.CurTime < motion.ShoveStrideUntil)
@@ -237,9 +237,12 @@ public sealed partial class CFReactionSystem : EntitySystem
 
     /// <summary>Scamper resolves its Stride in one move. Its +2 AC does not stack with Guarded Movement.</summary>
     public void AnswerScamper(EntityUid watcher, EntityUid mover)
+        => AnswerMovement(watcher, mover, 2);
+
+    public void AnswerMovement(EntityUid watcher, EntityUid mover, int guard = 0)
     {
         if (_net.IsServer && CanAnswerLeftReach(watcher, mover))
-            AnswerLeftReach(watcher, mover, 2);
+            AnswerLeftReach(watcher, mover, guard);
     }
 
     private void AnswerLeftReach(EntityUid watcher, EntityUid mover, int guard = 0)
@@ -1671,6 +1674,7 @@ public sealed partial class CFReactionSystem : EntitySystem
         if (!TryComp(uid, out CFCombatOptionsComponent? options))
             return;
 
+        RemComp<CFTemporaryPanacheComponent>(uid);
         options.Panache = true;
         Dirty(uid, options);
     }

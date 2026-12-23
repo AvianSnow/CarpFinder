@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Actions.Events;
@@ -10,17 +9,13 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Spells;
-using Content.Shared.CF.ZLevels;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
-using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Wieldable.Components;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
@@ -56,9 +51,6 @@ public sealed partial class CFSleekRepositionSystem : EntitySystem
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedMapSystem _maps = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private TurfSystem _turf = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
 
@@ -225,32 +217,9 @@ public sealed partial class CFSleekRepositionSystem : EntitySystem
 
     private bool ClearPath(EntityUid user, EntityUid target, int reachFeet, MapCoordinates start, MapCoordinates end)
     {
-        var distance = Vector2.Distance(start.Position, end.Position);
         var reach = _sizes.ReachTo(user, target, reachFeet);
-        if (distance < 0.05f || Transform(target).GridUid is not { } grid || !TryComp(grid, out MapGridComponent? map)
-            || !_transform.GetMapCoordinates(user).InRange(end, reach)
-            || !_interaction.InRangeUnobstructed(user, end, reach + 0.1f)
-            || !_interaction.InRangeUnobstructed(target, end, distance + 0.1f))
-            return false;
-
-        var edge = EntityManager.System<CFChasmEdgeSystem>();
-        var steps = (int) MathF.Ceiling(distance * 5);
-        for (var i = 1; i <= steps; i++)
-        {
-            var point = Vector2.Lerp(start.Position, end.Position, i / (float) steps);
-            var tile = _maps.WorldToTile(grid, map, point);
-            if (!_maps.TryGetTileRef(grid, map, tile, out var floor) || floor.Tile.IsEmpty
-                || !edge.Solid(grid, map, tile) || _turf.IsTileBlocked(grid, tile, CollisionGroup.MobMask, map))
-                return false;
-
-            foreach (var (other, _) in _lookup.GetEntitiesInRange<CFCombatantComponent>(new MapCoordinates(point, end.MapId), 3f))
-            {
-                if (other != target && Vector2.Distance(_transform.GetWorldPosition(other), point)
-                    < _sizes.SpaceRadius(other) + _sizes.SpaceRadius(target))
-                    return false;
-            }
-        }
-
-        return true;
+        return _transform.GetMapCoordinates(user).InRange(end, reach)
+            && _interaction.InRangeUnobstructed(user, end, reach + 0.1f)
+            && EntityManager.System<CFRepositionSystem>().ClearTravel(target, start, end);
     }
 }

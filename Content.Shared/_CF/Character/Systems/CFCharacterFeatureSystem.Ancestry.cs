@@ -112,6 +112,9 @@ public sealed partial class CFCharacterFeatureSystem
     {
         const string vision = "body:darkvision";
         EntityManager.System<CFManeuverSystem>().CancelFlurry(mob);
+        // A zero-distance result cancels a destination even if the build keeps the same action.
+        var cancelDance = default(CFLeadingDanceMoveEvent);
+        RaiseLocalEvent(mob, ref cancelDance);
         RemComp<CFTopplePendingComponent>(mob);
         var features = EnsureComp<CFCharacterFeaturesComponent>(mob);
         var removed = new HashSet<string>();

@@ -1,5 +1,4 @@
-# CarpFinder: class feat through level 5. Short mechanical note, not source text.
-# source: Carpfinder Player Core 2
+# Player Core 2 p. 166 https://2e.aonprd.com/Feats.aspx?ID=6149
 - type: cfFeat
   id: CFLeadingDance
   name: cf-feat-leading-dance
@@ -12,5 +11,9 @@
     - "Swashbuckler"
   prerequisites:
     - "trained in Performance"
+  requiresSkill: Performance
+  requiresRank: Trained
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantAction
+      action: CFActLeadingDance

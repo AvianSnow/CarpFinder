@@ -17,6 +17,7 @@ public sealed partial class CFDisguiseSurpriseComponent : Component
 public sealed partial class CFConditionComponent : Component
 {
     public TimeSpan ForcedMovementUntil;
+    public TimeSpan MovementAnsweredUntil;
     public TimeSpan ShoveStrideUntil;
     // A successful Disarm persists per held item until an Interact or the item leaves the hand.
     public readonly HashSet<EntityUid> LoosenedItems = new();

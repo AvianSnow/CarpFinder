@@ -1,0 +1,39 @@
+- type: entity
+  parent: CFActivityTarget
+  id: CFActLeadingDance
+  name: Leading Dance
+  description: Roll Performance against an adjacent enemy's Will DC. Use Choose Dance Destination to move together up to 5 feet, or 10 feet on a critical success. On failure you can move 5 feet alone. On critical failure you fall prone.
+  components:
+  - type: TargetAction
+    range: 8
+  - type: CFLeadingDance
+  - type: CFTrait
+    traits: [ Bravado, Move ]
+
+- type: entity
+  parent: BaseAction
+  id: CFActLeadingDanceDestination
+  name: Choose Dance Destination
+  description: Click where you want to move within 6 seconds. On success your partner moves in the same direction. On failure you move alone and can trigger reactions. Click your current tile or let the choice expire to stay put.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    temporary: true
+    itemIconStyle: BigAction
+    raiseOnAction: true
+  - type: TargetAction
+    range: 0
+    checkCanAccess: false
+    targetingIndicator: true
+  - type: WorldTargetAction
+    event: !type:CFLeadingDanceDestinationEvent
+  - type: CFTargeting
+    delivery: Point
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFRadialSlot
+    group: Free
+    actions: 0
+  - type: CFLeadingDanceDestination

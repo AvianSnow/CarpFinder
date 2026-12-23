@@ -77,6 +77,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             return;
 
         var now = _timing.CurTime;
+        UpdateTemporaryPanache(now);
         var query = EntityQueryEnumerator<CFConditionComponent>();
         while (query.MoveNext(out var uid, out var cond))
         {
@@ -1224,7 +1225,12 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <summary>Gives panache to a creature with the Panache class feature.</summary>
     public void GainPanache(EntityUid user)
     {
-        if (!TryComp(user, out CFCombatOptionsComponent? style) || !style.PanacheStyle || style.Panache)
+        if (!TryComp(user, out CFCombatOptionsComponent? style) || !style.PanacheStyle)
+            return;
+
+        // A lasting grant promotes existing temporary panache even when the flag is already set.
+        RemComp<CFTemporaryPanacheComponent>(user);
+        if (style.Panache)
             return;
 
         style.Panache = true;
