@@ -2,8 +2,8 @@
 
 Run from the repo root after adding a weapon or shield:  python3 .agent/port-scripts/holsters.py
 
-It rewrites the Clothing block of each weapon and shield that sets its own Sprite or Clothing, so a child of one
-inherits it. A slot whose state is missing from the sprite borrows another carry state (a sword on the belt uses the
+It rewrites Clothing for a weapon or shield that defines its own Sprite or Clothing or turns a non-weapon
+into a weapon. A slot whose state is missing from the sprite borrows another carry state (a sword on the belt uses the
 back sheath it has for the neck), and a sprite with no carry state at all is simply not drawn while worn.
 CFEncumbranceSystem halves the Bulk of a weapon or shield worn in these slots.
 """
@@ -137,7 +137,9 @@ def targets(entities):
             continue
         if not has(entities, entity_id, "CFWeapon"):
             continue
-        if own(entity, "Sprite") is None and own(entity, "Clothing") is None:
+        # A weapon such as the goblin pyro's torch inherits art but no weapon slots.
+        inherits_weapon = any(has(entities, parent, "CFWeapon") for parent in parents(entity))
+        if inherits_weapon and own(entity, "Sprite") is None and own(entity, "Clothing") is None:
             continue
         shield = has(entities, entity_id, "CFShield") or "CFBaseShield" in ancestors(entities, entity_id)
         found[entity_id] = SHIELD_SLOTS if shield else WEAPON_SLOTS

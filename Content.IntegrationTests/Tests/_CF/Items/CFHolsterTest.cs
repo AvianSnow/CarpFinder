@@ -51,6 +51,25 @@ public sealed class CFHolsterTest : GameTest
     }
 
     [Test]
+    public async Task PyroTorchCanBeHolsteredWithoutChangingAnOrdinaryTorch()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            var torch = SEntMan.SpawnAttachedTo("CFGoblinPyroTorch", map.Local(0, 0));
+            var ordinary = SEntMan.SpawnAttachedTo("CFTorchIgnited", map.Local(1, 0));
+            var inventory = SEntMan.System<InventorySystem>();
+            foreach (var slot in new[] { "belt", "back", "neck" })
+            {
+                Assert.That(inventory.TryEquip(user, torch, slot, force: true), Is.True, slot);
+                Assert.That(inventory.TryUnequip(user, slot, force: true), Is.True, slot);
+            }
+            Assert.That(SEntMan.HasComponent<CFWeaponComponent>(ordinary), Is.False);
+        });
+    }
+
+    [Test]
     public async Task AHolsteredWeaponCountsHalfItsBulk()
     {
         var map = await CFDevMap.Load(Pair, Footprint);

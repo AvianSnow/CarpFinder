@@ -8,6 +8,13 @@
   - type: CFTorchStrike
   - type: CFWeapon
     damageType: Bludgeoning
+  - type: Clothing
+    quickEquip: false
+    sprite: _CP14/Objects/Tools/torch.rsi
+    slots:
+    - belt
+    - back
+    - neck
 
 - type: startingGear
   id: CFGoblinPyroGear

@@ -330,7 +330,13 @@ The Tools build and all new tests passed. The wider suite passed 828 of 829 test
 
 ### Stage 5I. Weapon review fix
 
-- [ ] Give the goblin pyro torch holster slots. Handle weapons that inherit their sprite from a non-weapon parent in the generator.
+- [x] Give the goblin pyro torch holster slots. Handle weapons that inherit their sprite from a non-weapon parent in the generator.
+
+The Tools build and all holster tests passed. The wider suite passed 868 of 869 tests. Stage 5J covers a random Barbarian test. A goblin pyro and its torch spawned during a 3m07s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5J. Supernatural Senses test fix
+
+- [ ] Replace the random sample with fixed rolls at the concealed and hidden thresholds, both calm and raging.
 
 ### Class milestones
 

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5I, 23 December 2026
+
+The weapon holster generator now handles a weapon whose parent supplies artwork but no weapon slots. Regenerated the goblin pyro torch and checked the three slots and original torch. The Tools build passed. Only the unrelated random Supernatural Senses case failed among 869 tests. A pyro and its torch spawned in a 3m07s headless round. The same 262 unrelated lint errors remain.
+
 ## Stage 5H, 23 December 2026
 
 Sleek Reposition grants a free Place Foe action across a clear straight path on solid ground. It expires on movement or the turn boundary. Assisting Shot grants a single circumstance bonus through the shared attack roll handler. Haft Striker Stance uses an action for the haft and shares only fundamental runes. The tests use a longspear, halberd and test-only two-handed hammer. Initial tests used stale assemblies after changes during compilation. A fresh Tools build resolved the issue. All weapon feat cases and single-layer swarm checks passed. The holster test alone failed in the wider run of 829 tests. Local headless round 3m08s, 262 unrelated lint errors.
