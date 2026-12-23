@@ -1,0 +1,9 @@
+cf-sprite-coin = copper coin
+cf-sprite-coin-desc = A copper coin smaller than a thumb.
+cf-sprite-recognized = You see through the disguise. This is { $name }, fast asleep.
+cf-sprite-ask-victim = Ask the spirit who was hurt
+cf-sprite-ask-attacker = Ask the spirit who attacked
+cf-sprite-wait = The spirit stirs. It will answer in a minute.
+cf-sprite-no-memory = The spirit of the { $object } remembers nothing about that.
+cf-sprite-victim = The spirit of the { $object } remembers { $name } being hurt.
+cf-sprite-attacker = The spirit of the { $object } remembers an attack by { $name }.

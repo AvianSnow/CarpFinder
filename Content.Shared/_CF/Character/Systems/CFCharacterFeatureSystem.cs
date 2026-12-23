@@ -47,12 +47,19 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         if (grants.Count == 0)
             return;
 
-        if (!EnsureComp<CFCharacterFeaturesComponent>(mob).Applied.Add(source))
+        var features = EnsureComp<CFCharacterFeaturesComponent>(mob);
+        if (!features.Applied.Add(source))
             return;
 
         var args = new CFGrantArgs(mob, source);
+        var returning = features.RetiredSources.Remove(source);
         foreach (var grant in grants)
         {
+            // Rebuilding only withdrew actions and sensory grants. Never pay out gear or bonuses twice.
+            if (returning && grant is not (CFGrantAction or CFGrantChosenAction or CFGrantLight or CFGrantSeek or CFGrantSpriteDream
+                or CFGrantSense { Sense: CFSense.Darkvision or CFSense.LowLightVision }))
+                continue;
+            TrackSenses(mob, source, grant);
             grant.Apply(EntityManager, args);
         }
     }
@@ -336,7 +343,7 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             return;
         }
 
-        if (_actions.AddAction(mob, action) is { } granted && RetrainableAction(action.Id))
+        if (_actions.AddAction(mob, action) is { } granted && (source.Length > 0 || RetrainableAction(action.Id)))
             EnsureComp<CFCharacterFeaturesComponent>(mob).ActionSources[granted] = new HashSet<string> { source };
     }
 

@@ -757,7 +757,7 @@ public sealed partial class HumanoidProfileEditor
                      .Where(feat => ancestry != null
                                     && feat.Fits(ancestry.ID, maxLevel)
                                     && feat.ID != other
-                                    && CFSkills.MeetsPrerequisites(_prototypeManager, build, ancestry.ID, feat, maxLevel))
+                                    && CFSkills.Qualifies(_prototypeManager, build, ancestry.ID, feat, maxLevel))
                      .OrderBy(feat => feat.Level)
                      .ThenBy(feat => Loc.GetString(feat.Name), StringComparer.CurrentCultureIgnoreCase))
         {
@@ -767,7 +767,7 @@ public sealed partial class HumanoidProfileEditor
                 Name = FeatName(feat),
                 Rarity = feat.Rarity,
                 Traits = Loc.GetString("cf-character-builder-feat-level", ("level", feat.Level)),
-                Description = Loc.GetString(feat.Description),
+                Description = AncestryFeatDescription(_prototypeManager, feat),
             });
         }
 

@@ -117,10 +117,11 @@ public sealed partial class CFCriticalSpecializationSystem : EntitySystem
         EnsureComp<CFCriticalSpecializationsComponent>(mob).Rules.Add(rule);
     }
 
-    /// <summary>The group a Strike's weapon belongs to. Fists and natural attacks are brawling.</summary>
+    /// <summary>The group a Strike's weapon belongs to. Unarmed attacks default to Brawling.</summary>
     public CFWeaponGroup GroupOf(CFStrikeWeaponStats weapon)
     {
-        return weapon.Item is { } item && TryComp(item, out CFWeaponComponent? data) ? data.Group : CFWeaponGroup.Brawling;
+        return weapon.Item is { } item && TryComp(item, out CFWeaponComponent? data)
+            ? data.Group : weapon.UnarmedGroup ?? CFWeaponGroup.Brawling;
     }
 
     /// <summary>

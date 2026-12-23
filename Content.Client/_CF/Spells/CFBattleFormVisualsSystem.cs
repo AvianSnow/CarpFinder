@@ -1,3 +1,4 @@
+using Content.Shared.CF.Detection;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Combat;
 using Robust.Client.GameObjects;
@@ -47,6 +48,18 @@ public sealed partial class CFBattleFormVisualsSystem : EntitySystem
             if (form.Sprite != null)
                 Show((uid, sprite), form.Sprite);
         }
+
+        var charms = EntityQueryEnumerator<CFCharmedObjectComponent, SpriteComponent>();
+        while (charms.MoveNext(out var sleeper, out _, out var charm))
+            Show((sleeper, charm), Coin);
+    }
+
+    private static readonly SpriteSpecifier.Rsi Coin = new(new ResPath("_CP14/Objects/Economy/cp_coin.rsi"), "coin0");
+
+    [SubscribeLocalEvent]
+    private void OnCharmEnded(Entity<CFCharmedObjectComponent> ent, ref ComponentShutdown args)
+    {
+        Restore(ent);
     }
 
     private void Show(Entity<SpriteComponent> ent, SpriteSpecifier.Rsi shape)

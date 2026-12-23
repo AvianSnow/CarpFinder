@@ -185,20 +185,31 @@ The Tools build and all 441 tests passed. A headless client stayed in game for 3
 
 ## Stage 3. Ancestries and heritages — in progress
 
-- [ ] Choose a Sprite heritage and implement one eligible level 1 feat. Verify the builder shows its requirements and the spawned character receives the effect once.
-- [ ] Change heritage and rebuild. Check that old grants disappear and that body, senses, movement and actions match the new choices.
+- [x] Choose Luminous Sprite and Sprite's Spark at level 1. Show ancestry, level and feat requirements in both pickers and grant one attack on spawn.
+- [x] Rebuild the same character as Pixie, Nyktera and Luminous Sprite. Check size, light, vision, hearing, movement and duplicate actions, then switch to Human.
+- [x] Add Charmed Sleep, Speak with the Sleeping and Elemental Spark. The upgraded Strike keeps the heritage damage option and adds a choice of five elements.
 
 **Ready for backgrounds** when the Sprite can use the feat in play and changing choices leaves no stale grants.
+
+### Stage 3A. Sprite review fixes
+
+- [x] Pass the victim's hands to Object Reading using the engine's nullable component signature and verify object memories after combat.
+- [x] Declare both sleep abilities in their feat prototypes. Test removal and re-selection and check the builder's requirement text.
+
+Object Reading answers who attacked or who was hurt in the latest violent event involving a held object or nearby fixture within a week. Elemental Spark follows the game's Uncommon access settings. Geographic origin and the special elemental access rules remain open. Rebuilding removes Sprite actions and senses. Gear and unrelated numeric bonuses still need separate reversal logic.
+
+The Tools build and 192 tests passed. A Sprite and training dummy spawned during a 3m02s local round. The headless client returned to the menu cleanly. The linter reported 262 unrelated errors.
 
 ### Expand ancestry coverage
 
 - [ ] Lineage feats: Changeling, Nephilim, Aiuvarin, Dromaar, Dhampir, Dragonblood, Duskwalker, Oread and Beastkin give low-light vision and nothing else. Import their feats. Aiuvarin and Dromaar also need elf and orc feats opened to another ancestry.
-- [ ] Start with Sprite (0/3 feats with effects), then Kitsune (1/3) and Human (5/10). Review pre-remaster options for Android, Azarketi and Fleshwarp separately.
+- [x] Sprite has 4/4 feats with effects, including the newly added Sprite's Spark.
+- [ ] Finish Kitsune (1/3) and Human (5/10). Review pre-remaster options for Android, Azarketi and Fleshwarp separately.
 - [ ] Heritages the game lacks, named by feats: kijimuna gnome, bakuwa and makari lizardfolk, dokkaebi goblin, skyborn tengu, windweb tripkee, leaf leshy. Import them or remove the feats.
 - [ ] A changing sprite: Celestial Envoy, Empty Sky and Earthly Wilds Kitsune. Empty Sky Kitsune also waits for Kitsune Spell Familiarity.
 - [ ] Ancestry actions still to do: Shame the Sin, Ratfolk Roll, Boulder Roll, Scamper, One-Toed Hop, Extinguish Light, Grasping Reach, Long-Nosed Form, Project Persona, Swamp Stealth, Razzle-Dazzle, Quick Stow.
 - [ ] Ancestry reactions waiting on something: Bounce Boost (an ally's jump), Eat Fortune (undoing fortune and misfortune), Goblin Scuttle and Step Lively (a Step as a response), Rekindled Light (the Star Orb).
-- [ ] Smaller parts: Skilled Human's expert at level 5 (a grant that waits for a level), Hillock Halfling's Treat Wounds snack, Frilled Lizardfolk's fright after a Stride, Dark Fields Kitsune's reaction, Jinxed Tengu, Fey-Touched Gnome's 10 minute swap, the gnome spells' tradition, Gourd Leshy, Snaptongue Tripkee, Draxie, Melixie, Shapewrought Fleshwarp, Shed Tail's Stride, Strix Vengeance's striking dice, Vomit Stomach's new save, Crunch and Vicious Incisors' traits, Stone Face, Unburdened Iron, Illusion Sense, Parthenogenic Hatchling, Explosive Savant, the sprites' spark attack, Multilingual beyond the first.
+- [ ] Smaller parts: Skilled Human's expert at level 5 (a grant that waits for a level), Hillock Halfling's Treat Wounds snack, Frilled Lizardfolk's fright after a Stride, Dark Fields Kitsune's reaction, Jinxed Tengu, Fey-Touched Gnome's 10 minute swap, the gnome spells' tradition, Gourd Leshy, Snaptongue Tripkee, Draxie, Melixie, Shapewrought Fleshwarp, Shed Tail's Stride, Strix Vengeance's striking dice, Vomit Stomach's new save, Crunch and Vicious Incisors' traits, Stone Face, Unburdened Iron, Illusion Sense, Parthenogenic Hatchling, Explosive Savant, Multilingual beyond the first.
 - [ ] Mothfolk: Light-Sipper, Antennae Sense showing what it found, Chitinous Nibbler eating cloth, paper and wood, and the +2 against ingested poisons.
 - [ ] Apply languages granted by heritages and backgrounds. Check that the two sources combine without duplicates.
 - [ ] An ancestry with a flaw cannot take two free boosts instead, which the remaster allows.

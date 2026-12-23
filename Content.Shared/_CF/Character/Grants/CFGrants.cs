@@ -539,7 +539,7 @@ public sealed partial class CFGrantLight : CFGrant
         lights.SetColor(args.Mob, Color, light);
         lights.SetCastShadows(args.Mob, true, light);
         lights.SetEnabled(args.Mob, true, light);
-        entities.System<CFCharacterFeatureSystem>().GrantAction(args.Mob, "CFActToggleGlow");
+        entities.System<CFCharacterFeatureSystem>().GrantAction(args.Mob, "CFActToggleGlow", args.Source);
         entities.System<Content.Shared.CF.Lighting.CFLightSystem>().Forget();
     }
 }
@@ -1433,7 +1433,7 @@ public sealed partial class CFGrantChosenAction : CFGrant
             pick = pick[CFOptionChoices.NamedPrefix.Length..];
 
         if (pick != null && Actions.TryGetValue(pick, out var action))
-            features.GrantAction(args.Mob, action);
+            features.GrantAction(args.Mob, action, args.Source);
     }
 }
 

@@ -1,0 +1,14 @@
+﻿cf-feat-sprites-spark = Sprite's Spark
+cf-feat-sprites-spark-desc = Make a ranged unarmed Strike in the sling group within 20 feet. It deals 1d4 mental damage for draxies and pixies, sonic for grigs and nykteras, poison for melixies, or fire for other sprites.
+cf-pick-water = Water (bludgeoning)
+cf-pick-wood = Wood (vitality)
+cf-pick-fire = Fire (fire)
+cf-pick-earth = Earth (piercing)
+cf-pick-metal = Metal (slashing)
+cf-sprite-spark-draxie = Euphoric spark
+cf-sprite-spark-grig = Dissonant note
+cf-sprite-spark-melixie = Sting shot
+cf-sprite-spark-nyktera = Ultrasonic pulse
+cf-sprite-spark-pixie = Pixie dust
+cf-sprite-spark-luminous = Luminous spark
+cf-sprite-spark-range = Your spark can reach up to { $feet } feet.

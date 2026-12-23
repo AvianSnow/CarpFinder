@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 3 Sprite and 3A review fixes, 23 December 2026
+
+The builder shows requirements and grants Sprite actions once. Rebuilds remove obsolete vision, light, hearing, actions and sleep abilities. The Strike tests cover six heritage damage profiles, five elemental choices, range, action cost and attack penalties. Sleep tests cover carrying, waking, object memories and rest. All 192 tests passed. The local client stayed in game for 3m02s.
+
 ## Stage 2I, 23 December 2026
 
 The farm pig, ram, house cat, Ghost Commoner and young white dragon spawned in the local round. The Tools build and 441 tests passed after correcting the dragon reach check, farm test map size and random critical-hit comparison. See the three creature comparison documents linked in the roadmap for source matches and gaps.

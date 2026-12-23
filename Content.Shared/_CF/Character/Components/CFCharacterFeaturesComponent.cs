@@ -1,4 +1,5 @@
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Character.Grants;
 
 namespace Content.Shared.CF.Character;
 
@@ -12,4 +13,13 @@ public sealed partial class CFCharacterFeaturesComponent : Component
     // A class and a feat can both give the same option, for example Battle Medicine.
     public readonly Dictionary<CFCombatOption, HashSet<string>> OptionSources = new();
     public readonly Dictionary<EntityUid, HashSet<string>> ActionSources = new();
+
+    // Keep only reversible sensory contributions. Replaying all grants would also give out gear again.
+    public readonly List<(string Source, CFGrant Grant)> SensoryGrants = new();
+    public readonly HashSet<string> RetiredSources = new();
+    public readonly HashSet<(string Source, CFSpriteDream Ability)> Dreams = new();
+    public bool? OriginalDarkvision;
+    public bool? OriginalLowLight;
+    public CFGrantSeek? OriginalSeek;
+    public (float Radius, float Energy, Color Color, bool CastShadows, bool Enabled)? OriginalLight;
 }

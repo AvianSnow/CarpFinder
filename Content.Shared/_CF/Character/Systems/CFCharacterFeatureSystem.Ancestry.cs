@@ -1,0 +1,158 @@
+using System.Linq;
+using Content.Shared.CF.Character.Grants;
+using Content.Shared.CF.Detection;
+using Content.Shared.CF.Lighting;
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared.CF.Character;
+
+public sealed partial class CFCharacterFeatureSystem
+{
+    public void GrantDream(EntityUid mob, string source, CFSpriteDream ability)
+    {
+        EnsureComp<CFCharacterFeaturesComponent>(mob).Dreams.Add((source, ability));
+    }
+
+    public bool HasDream(EntityUid mob, CFSpriteDream ability)
+    {
+        return TryComp(mob, out CFCharacterFeaturesComponent? features)
+            && features.Dreams.Any(grant => grant.Ability == ability);
+    }
+
+    private void TrackSenses(EntityUid mob, string source, CFGrant grant)
+    {
+        var features = Comp<CFCharacterFeaturesComponent>(mob);
+        switch (grant)
+        {
+            case CFGrantSense { Sense: CFSense.Darkvision }:
+                features.OriginalDarkvision ??= CompOrNull<CFSensesComponent>(mob)?.Darkvision == true;
+                break;
+            case CFGrantSense { Sense: CFSense.LowLightVision }:
+                features.OriginalLowLight ??= CompOrNull<CFSensesComponent>(mob)?.LowLightVision == true;
+                break;
+            case CFGrantLight:
+                if (!features.SensoryGrants.Any(entry => entry.Grant is CFGrantLight)
+                    && EntityManager.System<SharedPointLightSystem>().TryGetLight(mob, out var light))
+                    features.OriginalLight = (light.Radius, light.Energy, light.Color, light.CastShadows, light.Enabled);
+                break;
+            case CFGrantSeek:
+                if (!features.SensoryGrants.Any(entry => entry.Grant is CFGrantSeek)
+                    && TryComp(mob, out CFSeekSenseComponent? seek))
+                {
+                    features.OriginalSeek = new CFGrantSeek
+                    {
+                        Bonus = seek.SeekBonus,
+                        RangeFeet = seek.RangeFeet,
+                        Hearing = seek.Hearing,
+                        HiddenFlatDc = seek.HiddenFlatDc,
+                        ConcealedFlatDc = seek.ConcealedFlatDc,
+                        Traits = new(seek.Traits),
+                    };
+                }
+                break;
+            default:
+                return;
+        }
+        features.SensoryGrants.Add((source, grant));
+    }
+
+    /// <summary>Remove obsolete ancestry actions and senses before a level-one build is applied to an existing body.</summary>
+    public void ReconcileAncestry(EntityUid mob, string? ancestry, string? heritage,
+        IReadOnlyList<CFFeatPrototype> feats, bool darkvision)
+    {
+        const string vision = "body:darkvision";
+        var features = EnsureComp<CFCharacterFeaturesComponent>(mob);
+        var removed = new HashSet<string>();
+        foreach (var source in features.Applied)
+        {
+            if (source.StartsWith("ancestry:", StringComparison.Ordinal) && source != $"ancestry:{ancestry}"
+                || source.StartsWith("heritage:", StringComparison.Ordinal) && source != $"heritage:{heritage}"
+                || source == vision && !darkvision)
+                removed.Add(source);
+
+            const string taken = "featTaken:";
+            if (!source.StartsWith(taken, StringComparison.Ordinal))
+                continue;
+            var id = source[taken.Length..];
+            if (_prototypes.TryIndex<CFFeatPrototype>(id, out var feat) && feat.Ancestry != null
+                && !feats.Any(current => current.ID == id))
+            {
+                removed.Add(source);
+                removed.Add($"feat:{id}");
+            }
+        }
+
+        if (removed.Count > 0)
+        {
+            features.RetiredSources.UnionWith(removed.Where(source => !source.StartsWith("featTaken:", StringComparison.Ordinal)));
+            features.Applied.ExceptWith(removed);
+            features.Dreams.RemoveWhere(grant => removed.Contains(grant.Source));
+            foreach (var (uid, sources) in features.ActionSources.ToArray())
+            {
+                sources.ExceptWith(removed);
+                if (sources.Count != 0)
+                    continue;
+                features.ActionSources.Remove(uid);
+                if (Deleted(uid))
+                    continue;
+                _actions.RemoveAction(mob, uid);
+                QueueDel(uid);
+            }
+            RestoreSenses(mob, features, removed);
+        }
+        if (darkvision && !features.Applied.Contains(vision))
+            Apply(mob, new CFGrant[] { new CFGrantSense { Sense = CFSense.Darkvision } }, vision);
+    }
+
+    private void RestoreSenses(EntityUid mob, CFCharacterFeaturesComponent features, HashSet<string> removed)
+    {
+        var grants = features.SensoryGrants;
+        var old = grants.Where(entry => removed.Contains(entry.Source)).Select(entry => entry.Grant).ToArray();
+        grants.RemoveAll(entry => removed.Contains(entry.Source));
+        if (old.Any(grant => grant is CFGrantSense) && TryComp(mob, out CFSensesComponent? senses))
+        {
+            if (features.OriginalDarkvision is { } dark)
+                senses.Darkvision = dark || senses.GreaterDarkvision
+                    || grants.Any(entry => entry.Grant is CFGrantSense { Sense: CFSense.Darkvision });
+            if (features.OriginalLowLight is { } low)
+                senses.LowLightVision = low || grants.Any(entry => entry.Grant is CFGrantSense { Sense: CFSense.LowLightVision });
+            Dirty(mob, senses);
+            RefreshVision(mob);
+        }
+        if (old.Any(grant => grant is CFGrantSeek))
+        {
+            RemComp<CFSeekSenseComponent>(mob);
+            features.OriginalSeek?.Apply(EntityManager, new CFGrantArgs(mob, "body"));
+            foreach (var (source, grant) in grants)
+            {
+                if (grant is CFGrantSeek)
+                    grant.Apply(EntityManager, new CFGrantArgs(mob, source));
+            }
+            if (!grants.Any(entry => entry.Grant is CFGrantSeek))
+                features.OriginalSeek = null;
+        }
+        if (!old.Any(grant => grant is CFGrantLight))
+            return;
+
+        var lights = EntityManager.System<SharedPointLightSystem>();
+        var (lightSource, remaining) = grants.LastOrDefault(entry => entry.Grant is CFGrantLight);
+        if (remaining != null)
+            remaining.Apply(EntityManager, new CFGrantArgs(mob, lightSource));
+        else if (features.OriginalLight is { } original)
+        {
+            var light = lights.EnsureLight(mob);
+            lights.SetRadius(mob, original.Radius, light);
+            lights.SetEnergy(mob, original.Energy, light);
+            lights.SetColor(mob, original.Color, light);
+            lights.SetCastShadows(mob, original.CastShadows, light);
+            lights.SetEnabled(mob, original.Enabled, light);
+            features.OriginalLight = null;
+        }
+        else if (lights.TryGetLight(mob, out var current))
+        {
+            lights.SetEnabled(mob, false, current);
+            RemComp(mob, current);
+        }
+        EntityManager.System<CFLightSystem>().Forget();
+    }
+}

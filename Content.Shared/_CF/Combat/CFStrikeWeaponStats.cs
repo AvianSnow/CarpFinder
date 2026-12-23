@@ -26,6 +26,9 @@ public readonly record struct CFStrikeWeaponStats(
     public bool Agile => Traits.Agile;
     public bool Finesse => Traits.Finesse;
 
+    /// <summary>A group for an unarmed attack outside Brawling, such as a sprite's spark.</summary>
+    public CFWeaponGroup? UnarmedGroup { get; init; }
+
     /// <summary>This attack's own printed bonus, which wins over the creature's <c>printedAttack</c> (CFMonsterAttacks).</summary>
     public int? PrintedAttack { get; init; }
 

@@ -1,0 +1,88 @@
+﻿# Both actions stay on the wheel so the player chooses the damage type for each Strike.
+# Elemental Spark, Lost Omens Tian Xia Character Guide.
+# https://app.demiplane.com/nexus/pathfinder2e/feats/elemental-spark
+- type: entity
+  parent: CFActivityTarget
+  id: CFActSpritesSpark
+  name: Sprite's Spark
+  description: Make a ranged unarmed Strike for 1d4 damage of your heritage's type. Maximum range is 20 feet, or 30 feet with Elemental Spark.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: light
+  - type: TargetAction
+    range: 6
+  - type: CFTrait
+    traits: [ Attack, Unarmed ]
+  - type: CFSpriteSpark
+
+- type: entity
+  parent: CFActSpritesSpark
+  id: CFActElementalSparkWater
+  name: Water Spark
+  description: Make a ranged unarmed Strike within 30 feet for 1d4 bludgeoning damage.
+  components:
+  - type: Sprite
+    layers:
+    - state: spout
+  - type: CFTrait
+    traits: [ Attack, Unarmed, Water ]
+  - type: CFSpriteSpark
+    element: Water
+
+- type: entity
+  parent: CFActSpritesSpark
+  id: CFActElementalSparkWood
+  name: Wood Spark
+  description: Make a ranged unarmed Strike within 30 feet for 1d4 vitality damage against a creature with void healing.
+  components:
+  - type: Sprite
+    layers:
+    - state: tanglevine
+  - type: CFTrait
+    traits: [ Attack, Unarmed, Wood ]
+  - type: CFSpriteSpark
+    element: Wood
+
+- type: entity
+  parent: CFActSpritesSpark
+  id: CFActElementalSparkFire
+  name: Fire Spark
+  description: Make a ranged unarmed Strike within 30 feet for 1d4 fire damage.
+  components:
+  - type: Sprite
+    layers:
+    - state: ignition
+  - type: CFTrait
+    traits: [ Attack, Unarmed, Fire ]
+  - type: CFSpriteSpark
+    element: Fire
+
+- type: entity
+  parent: CFActSpritesSpark
+  id: CFActElementalSparkEarth
+  name: Earth Spark
+  description: Make a ranged unarmed Strike within 30 feet for 1d4 piercing damage.
+  components:
+  - type: Sprite
+    layers:
+    - state: telekineticprojectile
+  - type: CFTrait
+    traits: [ Attack, Unarmed, Earth ]
+  - type: CFSpriteSpark
+    element: Earth
+
+- type: entity
+  parent: CFActSpritesSpark
+  id: CFActElementalSparkMetal
+  name: Metal Spark
+  description: Make a ranged unarmed Strike within 30 feet for 1d4 slashing damage.
+  components:
+  - type: Sprite
+    layers:
+    - state: needledarts
+  - type: CFTrait
+    traits: [ Attack, Unarmed, Metal ]
+  - type: CFSpriteSpark
+    element: Metal

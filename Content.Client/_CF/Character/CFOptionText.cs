@@ -11,6 +11,32 @@ namespace Content.Client.CF.Character;
 /// </summary>
 public static class CFOptionText
 {
+    /// <summary>Both ancestry pickers filter by eligibility. Show what qualified the character as well.</summary>
+    public static string AncestryFeatDescription(IPrototypeManager prototypes, CFFeatPrototype feat)
+    {
+        var description = Loc.GetString(feat.Description);
+        if (feat.Ancestry is not { } id || !prototypes.TryIndex(id, out CFAncestryPrototype? ancestry))
+            return description;
+
+        var requirements = new List<string>
+        {
+            Loc.GetString(ancestry.Name),
+            Loc.GetString("cf-character-builder-feat-level", ("level", feat.Level)),
+        };
+        if (feat.Prerequisites.Count > 0)
+            requirements.AddRange(feat.Prerequisites);
+        else
+        {
+            if (feat.RequiresFeats.Count > 0)
+                requirements.Add(string.Join(" / ", feat.RequiresFeats.Select(required => Loc.GetString(prototypes.Index(required).Name))));
+            if (feat.RequiresHeritage.Count > 0)
+                requirements.Add(string.Join(" / ", feat.RequiresHeritage.Select(required => Loc.GetString(prototypes.Index(required).Name))));
+        }
+
+        var heading = Loc.GetString("cf-character-builder-feat-prerequisites", ("prerequisites", string.Join(", ", requirements)));
+        return $"{heading}\n\n{description}";
+    }
+
     public static string Stat(string locId, string value)
     {
         return Loc.GetString(locId, ("value", value));

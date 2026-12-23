@@ -9,3 +9,6 @@
   rarity: Uncommon
   traits:
     - "Sprite"
+  grants:
+    - !type:CFGrantSpriteDream
+      ability: ObjectReading

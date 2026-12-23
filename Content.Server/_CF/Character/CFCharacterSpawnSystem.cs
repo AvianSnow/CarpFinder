@@ -377,6 +377,8 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             _prototypes.TryIndex(profile.CFBuild.Heritage.Value, out heritage);
         if (heritage != null && !heritage.Fits(sheet.Ancestry?.ID))
             heritage = null;
+        _features.ReconcileAncestry(mob, ancestryId, heritage?.ID, chosenFeats,
+            CFAttributeMath.HasDarkvision(sheet.Ancestry, heritage));
         ApplyAncestry(mob, sheet.Ancestry, heritage, speedBonus);
         var languages = EnsureComp<CFLanguagesComponent>(mob);
         languages.Known = CFLanguageRules.Known(_prototypes, sheet.Ancestry, profile.CFBuild.Languages, sheet.Modifiers);
@@ -478,17 +480,12 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             Dirty(mob, combat);
         }
 
-        if (speed > 0 && speed != (int) BaselineSpeedFeet)
+        if (speed > 0)
         {
             var scale = speed / BaselineSpeedFeet;
             // 2.5 walk, 4.5 sprint, and 20 acceleration are the usual humanoid speeds.
             _speed.ChangeBaseSpeed(mob, 2.5f * scale, 4.5f * scale, 20f);
         }
-
-        if (!CFAttributeMath.HasDarkvision(ancestry, heritage))
-            return;
-
-        _features.GrantSense(mob, CFSense.Darkvision);
     }
 
     /// <summary>

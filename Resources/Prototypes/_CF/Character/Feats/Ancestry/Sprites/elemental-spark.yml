@@ -11,3 +11,16 @@
     - "Sprite"
   prerequisites:
     - "Sprite's Spark"
+  requiresFeats: [ CFSpritesSpark ]
+  action: Action
+  choices:
+    - kind: Named
+      options: [ Water, Wood, Fire, Earth, Metal ]
+  grants:
+    - !type:CFGrantChosenAction
+      actions:
+        Water: CFActElementalSparkWater
+        Wood: CFActElementalSparkWood
+        Fire: CFActElementalSparkFire
+        Earth: CFActElementalSparkEarth
+        Metal: CFActElementalSparkMetal

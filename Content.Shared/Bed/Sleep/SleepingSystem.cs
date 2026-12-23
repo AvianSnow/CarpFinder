@@ -1,6 +1,7 @@
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Buckle.Components;
+using Content.Shared.CF.Detection;
 using Content.Shared.Cuffs;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Events;
@@ -225,6 +226,10 @@ public sealed partial class SleepingSystem : EntitySystem
 
     private void OnExamined(Entity<SleepingComponent> ent, ref ExaminedEvent args)
     {
+        // CarpFinder: the disguise check decides whether the observer recognizes the sleeper.
+        if (HasComp<CFCharmedObjectComponent>(ent))
+            return;
+        // CarpFinder end
         if (args.IsInDetailsRange)
         {
             args.PushMarkup(Loc.GetString("sleep-examined", ("target", Identity.Entity(ent, EntityManager))));
@@ -233,6 +238,10 @@ public sealed partial class SleepingSystem : EntitySystem
 
     private void AddWakeVerb(Entity<SleepingComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
+        // CarpFinder: do not advertise a disguised sleeper to passersby.
+        if (HasComp<CFCharmedObjectComponent>(ent))
+            return;
+        // CarpFinder end
         if (!args.CanInteract || !args.CanAccess)
             return;
 
@@ -255,6 +264,10 @@ public sealed partial class SleepingSystem : EntitySystem
     /// </summary>
     private void OnInteractHand(Entity<SleepingComponent> ent, ref InteractHandEvent args)
     {
+        // CarpFinder: picking up a sleeping sprite does not shake them awake.
+        if (HasComp<CFCharmedObjectComponent>(ent))
+            return;
+        // CarpFinder end
         args.Handled = true;
 
         TryWakeWithCooldown((ent, ent.Comp), args.User);

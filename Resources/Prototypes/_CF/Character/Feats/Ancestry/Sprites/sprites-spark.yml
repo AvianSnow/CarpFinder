@@ -1,0 +1,13 @@
+﻿# Sprite's Spark, Lost Omens Ancestry Guide. The sprite's heritage determines its damage.
+# https://app.demiplane.com/nexus/pathfinder2e/feats/sprites-spark-rm
+- type: cfFeat
+  id: CFSpritesSpark
+  name: cf-feat-sprites-spark
+  description: cf-feat-sprites-spark-desc
+  ancestry: Sprite
+  level: 1
+  traits: [ Sprite ]
+  action: Action
+  grants:
+    - !type:CFGrantAction
+      action: CFActSpritesSpark

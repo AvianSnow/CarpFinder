@@ -121,6 +121,10 @@ public sealed partial class CFStealthSystem : EntitySystem
     /// <summary>How <paramref name="observer"/> sees this creature.</summary>
     public CFDetection Detection(EntityUid creature, EntityUid observer)
     {
+        if (_net.IsServer && creature != observer && TryComp(creature, out CFCharmedObjectComponent? charm)
+            && EntityManager.System<CFCharmedSleepSystem>().Fooled(creature, charm, observer))
+            return CFDetection.Undetected;
+
         if (!TryComp(creature, out CFStealthComponent? stealth) || !stealth.Active || stealth.LanternLit)
             return CFDetection.Observed;
 

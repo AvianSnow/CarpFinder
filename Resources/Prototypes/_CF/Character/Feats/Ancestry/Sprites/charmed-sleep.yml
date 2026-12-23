@@ -8,3 +8,6 @@
   level: 1
   traits:
     - "Sprite"
+  grants:
+    - !type:CFGrantSpriteDream
+      ability: CharmedSleep

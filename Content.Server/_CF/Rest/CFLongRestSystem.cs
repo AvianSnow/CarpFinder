@@ -177,6 +177,7 @@ public sealed partial class CFLongRestSystem : EntitySystem
         _dying.RestoreFully(mob);
         _reactions.RestoreDaily(mob);
         _daily.Restore(mob);
+        RemComp<Content.Server.CF.Actions.CFObjectReadingSpentComponent>(mob);
         _dailyChoices.Apply(mob);
         _runes.RestoreTattoo(mob);
         _identify.ForgetFailures(mob);

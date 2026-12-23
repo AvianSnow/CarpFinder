@@ -39,6 +39,8 @@ public static class CFBodySize
         CFHeritagePrototype? heritage = null;
         if (build.Heritage is { } id)
             prototypes.TryIndex(id, out heritage);
+        if (heritage != null && !heritage.Fits(ancestry?.ID))
+            heritage = null;
         return CFAttributeMath.EffectiveSize(ancestry, heritage);
     }
 

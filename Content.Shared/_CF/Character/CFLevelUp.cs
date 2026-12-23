@@ -211,7 +211,7 @@ public static class CFLevelUp
                         && feat.Fits(ancestryId, level)
                         && feat.ID != build.AncestryFeat?.Id
                         && (level <= 5 || feat.ID != build.AncestryFeatLevel5?.Id)
-                        && CFSkills.MeetsPrerequisites(prototypes, build, ancestryId, feat, level))
+                        && CFSkills.Qualifies(prototypes, build, ancestryId, feat, level))
                     {
                         options.Add(feat);
                     }
