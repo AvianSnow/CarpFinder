@@ -48,7 +48,7 @@ public sealed partial class SpellsTab : BoxContainer
         // Bonus spells were never given to a caster, and were free at-will spells for everyone else.
         BonusSpellsButton.Visible = false;
 
-        var ranks = CFSpellSlots.ForClass(cls);
+        var ranks = CFSpellSlots.ForClass(cls, build: build);
         foreach (var rank in ranks)
             SpellRanks.AddChild(BuildRank(build, rank.Rank, rank.Count));
 

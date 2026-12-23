@@ -148,6 +148,18 @@ public sealed partial class CFCombatOptionsComponent : Component
     public bool LastingCoercion;
 
     [DataField, AutoNetworkedField]
+    public bool CooperativeNature;
+
+    [DataField, AutoNetworkedField]
+    public bool HaughtyObstinacy;
+
+    [DataField, AutoNetworkedField]
+    public bool SenseAllies;
+
+    [DataField, AutoNetworkedField]
+    public bool VulpineScamper;
+
+    [DataField, AutoNetworkedField]
     public bool QuickCoercion;
 
     [DataField, AutoNetworkedField]
@@ -1156,6 +1168,10 @@ public enum CFCombatOption : byte
     MasterOverdrive,
     Ride,
     RoughRider,
+    CooperativeNature,
+    HaughtyObstinacy,
+    SenseAllies,
+    VulpineScamper,
 }
 
 public enum CFPointMark : byte

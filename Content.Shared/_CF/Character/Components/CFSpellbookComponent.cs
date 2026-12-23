@@ -73,6 +73,10 @@ public sealed partial class CFCastingEntry
     [DataField]
     public List<ProtoId<CFSpellPrototype>> SignatureSpells = new();
 
+    /// <summary>Adaptive Adept teaches the first rank only.</summary>
+    [DataField]
+    public ProtoId<CFSpellPrototype>? AdaptedSpell;
+
     /// <summary>How many spells each rank can have prepared, same indexing as <see cref="Slots"/>. Excludes spare slots.</summary>
     [DataField]
     public List<int> PreparableSlots = new();

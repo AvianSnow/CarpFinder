@@ -197,7 +197,8 @@ public sealed partial class CFManeuverSystem
         var leap = LeapFeet(user);
         var speed = Comp<CFCombatantComponent>(user).SpeedFeet;
         var dc = JumpDc(user, leap + 5);
-        var degree = _conditions.RollSkillAgainst(user, "Athletics", CFAbility.Strength, dc, out var total);
+        var degree = _conditions.RollSkillAgainst(user, "Athletics", CFAbility.Strength, dc, out var total,
+            itemBonus: CompOrNull<CFKitsuneFoxComponent>(user)?.JumpBonus ?? 0);
         var feet = leap;
         if (degree.IsSuccess())
         {
@@ -225,7 +226,8 @@ public sealed partial class CFManeuverSystem
         if (!_net.IsServer || !CanJump(user) || !_actions.TrySpendActions(user, JumpActions(user)))
             return false;
 
-        var degree = _conditions.RollSkillAgainst(user, "Athletics", CFAbility.Strength, JumpDc(user, HighJumpDc), out _);
+        var degree = _conditions.RollSkillAgainst(user, "Athletics", CFAbility.Strength, JumpDc(user, HighJumpDc), out _,
+            itemBonus: CompOrNull<CFKitsuneFoxComponent>(user)?.JumpBonus ?? 0);
         switch (degree)
         {
             case CFDegree.CriticalSuccess:

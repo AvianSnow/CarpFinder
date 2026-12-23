@@ -1,5 +1,13 @@
 # CarpFinder roadmap: what is done
 
+## Stages 3B and 3C, 23 December 2026
+
+Alternate ancestry boosts replace printed boosts and flaws. Skilled Human grants expert training at level 5. Adapted Cantrip now replaces a normal cantrip, so the Imperial Sorcerer keeps Forbidding Ward in place of Light. Sense Allies uses party membership for willingness. Adaptive Adept permits an alternate tradition shared with the chosen cantrip. Seven weapons are currently supported for Unconventional Weaponry.
+
+Kitsune can change shape and use heritage reactions. Spell Familiarity uses Figment in place of Ghost Sound. The Star Orb is a stationary stone with Rekindled Light. Vulpine Scamper estimates a running start from recent ground movement.
+
+The review exposed stale options and languages on repeat builds. Removing and restoring sources, changing weapons and swapping heritage now have regression tests. Vulpine Scamper has an explicit grant after the coverage test caught its omission. All 394 tests passed on the corrected build.
+
 ## Stage 3 Sprite and 3A review fixes, 23 December 2026
 
 The builder shows requirements and grants Sprite actions once. Rebuilds remove obsolete vision, light, hearing, actions and sleep abilities. The Strike tests cover six heritage damage profiles, five elemental choices, range, action cost and attack penalties. Sleep tests cover carrying, waking, object memories and rest. All 192 tests passed. The local client stayed in game for 3m02s.

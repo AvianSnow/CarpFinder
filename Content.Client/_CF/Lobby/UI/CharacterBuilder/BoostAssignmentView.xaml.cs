@@ -13,6 +13,15 @@ public sealed partial class BoostAssignmentView : BoxContainer
     public event Action? OnAccept;
 
     private readonly List<BoostSlotState> _slots = new();
+    public bool AlternateAncestryBoosts
+    {
+        get => AncestryOptions.Visible && AlternateBoosts.Pressed;
+        set
+        {
+            AlternateBoosts.Pressed = value;
+            Rebuild();
+        }
+    }
 
     public BoostAssignmentView()
     {
@@ -20,14 +29,18 @@ public sealed partial class BoostAssignmentView : BoxContainer
         CloseButton.OnPressed += _ => OnClosed?.Invoke();
         CancelButton.OnPressed += _ => OnClosed?.Invoke();
         AcceptButton.OnPressed += _ => OnAccept?.Invoke();
+        AlternateBoosts.OnToggled += args => AlternateAncestryBoosts = args.Pressed;
     }
 
-    public void Show(string title, string help, IReadOnlyList<BoostSlotDefinition> slots)
+    public void Show(string title, string help, IReadOnlyList<BoostSlotDefinition> slots,
+        string? listedAdjustments = null, bool alternate = false)
     {
         TitleLabel.Text = title;
         HelpLabel.Text = help;
         _slots.Clear();
         SlotsList.RemoveAllChildren();
+        AncestryOptions.Visible = listedAdjustments != null;
+        ListedAdjustments.Text = listedAdjustments ?? string.Empty;
 
         foreach (var definition in slots)
         {
@@ -37,16 +50,6 @@ public sealed partial class BoostAssignmentView : BoxContainer
                 SeparationOverride = 4,
                 HorizontalExpand = true,
             };
-            var state = new BoostSlotState
-            {
-                Id = definition.Id,
-                Group = definition.Group,
-                Allowed = definition.Allowed.ToList(),
-                Selected = definition.Selected,
-                Row = row,
-            };
-            _slots.Add(state);
-
             var panel = new BoxContainer
             {
                 Orientation = BoxContainer.LayoutOrientation.Vertical,
@@ -56,14 +59,24 @@ public sealed partial class BoostAssignmentView : BoxContainer
             panel.AddChild(new Label { Text = definition.Label });
             panel.AddChild(row);
             SlotsList.AddChild(panel);
+            _slots.Add(new BoostSlotState
+            {
+                Id = definition.Id,
+                Group = definition.Group,
+                Allowed = definition.Allowed.ToList(),
+                Selected = definition.Selected,
+                Row = row,
+                Panel = panel,
+                Alternate = definition.Alternate,
+            });
         }
 
-        Rebuild();
+        AlternateAncestryBoosts = alternate;
     }
 
     public IReadOnlyDictionary<string, CFAbility?> GetSelections()
     {
-        return _slots.ToDictionary(slot => slot.Id, slot => slot.Selected);
+        return _slots.Where(slot => slot.Panel.Visible).ToDictionary(slot => slot.Id, slot => slot.Selected);
     }
 
     private bool _rebuilding;
@@ -79,8 +92,12 @@ public sealed partial class BoostAssignmentView : BoxContainer
         _rebuilding = true;
         ClearConflicts();
         foreach (var slot in _slots)
-            RebuildRow(slot);
-        AcceptButton.Disabled = _slots.Any(slot => slot.Selected == null);
+        {
+            slot.Panel.Visible = slot.Alternate == null || slot.Alternate == AlternateAncestryBoosts;
+            if (slot.Panel.Visible)
+                RebuildRow(slot);
+        }
+        AcceptButton.Disabled = _slots.Any(slot => slot.Panel.Visible && slot.Selected == null);
         _rebuilding = false;
     }
 
@@ -145,12 +162,16 @@ public sealed partial class BoostAssignmentView : BoxContainer
         public required string Group { get; init; }
         public required List<CFAbility> Allowed { get; init; }
         public required BoxContainer Row { get; init; }
+        public required BoxContainer Panel { get; init; }
+        public bool? Alternate { get; init; }
         public CFAbility? Selected { get; set; }
     }
 }
 
 public sealed class BoostSlotDefinition
 {
+    /// <summary>Null for slots shared by both ancestry boost modes.</summary>
+    public bool? Alternate { get; init; }
     public required string Id { get; init; }
     public required string Group { get; init; }
     public required string Label { get; init; }

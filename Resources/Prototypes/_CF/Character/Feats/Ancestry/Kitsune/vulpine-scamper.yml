@@ -8,5 +8,9 @@
   level: 5
   traits:
     - "Kitsune"
+  requiresHeritage: [ DarkFieldsKitsune, EarthlyWildsKitsune ]
   prerequisites:
     - "fox alternate form"
+  grants:
+    - !type:CFGrantOption
+      option: VulpineScamper

@@ -373,7 +373,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         bool ignoreConcealed = false,
         Action<EntityUid>? onSneakHit = null)
     {
-        if (_strikeDepth > 2)
+        if (_strikeDepth > 2 || CompOrNull<CFBattleFormComponent>(user)?.NoStrikes == true)
             return false;
 
         if (!TryComp(user, out CFCombatantComponent? combat) || !TryComp(user, out CFAbilityScoreComponent? abilities))

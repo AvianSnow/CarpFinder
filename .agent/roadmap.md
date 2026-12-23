@@ -200,19 +200,34 @@ Object Reading answers who attacked or who was hurt in the latest violent event 
 
 The Tools build and 192 tests passed. A Sprite and training dummy spawned during a 3m02s local round. The headless client returned to the menu cleanly. The linter reported 262 unrelated errors.
 
+### Stage 3B. Human and Kitsune options
+
+- [x] Implement remaining Human feats and Skilled Human's expert rank.
+- [x] Add Kitsune forms, feats and the Dark Fields reaction.
+- [x] Offer two different free boosts in place of fixed ancestry adjustments. Check saving, invalid picks and stat changes.
+
+### Stage 3C. Rebuild languages, combat options and forms
+
+- [x] Restore languages from level 1 choices after a rebuild. Remove obsolete languages and clear the active language if it was lost. Test overlapping background and heritage choices.
+- [x] Remove combat options when their last source disappears, restore reselected feats and end old Kitsune forms before replacing body stats.
+- [x] Grant Vulpine Scamper through the feat prototype and withdraw it and Quick Disguise when a Kitsune changes ancestry.
+
+The Tools build and 394 tests passed after the Stage 3C fixes. A Kitsune spawned in a 3m10s local round. The headless client returned to the menu cleanly. The linter reported the same 262 unrelated errors.
+
 ### Expand ancestry coverage
 
 - [ ] Lineage feats: Changeling, Nephilim, Aiuvarin, Dromaar, Dhampir, Dragonblood, Duskwalker, Oread and Beastkin give low-light vision and nothing else. Import their feats. Aiuvarin and Dromaar also need elf and orc feats opened to another ancestry.
 - [x] Sprite has 4/4 feats with effects, including the newly added Sprite's Spark.
-- [ ] Finish Kitsune (1/3) and Human (5/10). Review pre-remaster options for Android, Azarketi and Fleshwarp separately.
+- [ ] Review pre-remaster options for Android, Azarketi and Fleshwarp separately.
 - [ ] Heritages the game lacks, named by feats: kijimuna gnome, bakuwa and makari lizardfolk, dokkaebi goblin, skyborn tengu, windweb tripkee, leaf leshy. Import them or remove the feats.
-- [ ] A changing sprite: Celestial Envoy, Empty Sky and Earthly Wilds Kitsune. Empty Sky Kitsune also waits for Kitsune Spell Familiarity.
+- [x] Human has 10/10 configured feats and Kitsune has 5/5, including Spell Familiarity and Rekindled Light. Change Shape covers Celestial Envoy, Empty Sky and Earthly Wilds.
+- [ ] Add familiar ability choices and Innate Surge to Star Orb. Refine the running start for Vulpine Scamper and check alternate tradition selection for Adaptive Adept.
 - [ ] Ancestry actions still to do: Shame the Sin, Ratfolk Roll, Boulder Roll, Scamper, One-Toed Hop, Extinguish Light, Grasping Reach, Long-Nosed Form, Project Persona, Swamp Stealth, Razzle-Dazzle, Quick Stow.
-- [ ] Ancestry reactions waiting on something: Bounce Boost (an ally's jump), Eat Fortune (undoing fortune and misfortune), Goblin Scuttle and Step Lively (a Step as a response), Rekindled Light (the Star Orb).
-- [ ] Smaller parts: Skilled Human's expert at level 5 (a grant that waits for a level), Hillock Halfling's Treat Wounds snack, Frilled Lizardfolk's fright after a Stride, Dark Fields Kitsune's reaction, Jinxed Tengu, Fey-Touched Gnome's 10 minute swap, the gnome spells' tradition, Gourd Leshy, Snaptongue Tripkee, Draxie, Melixie, Shapewrought Fleshwarp, Shed Tail's Stride, Strix Vengeance's striking dice, Vomit Stomach's new save, Crunch and Vicious Incisors' traits, Stone Face, Unburdened Iron, Illusion Sense, Parthenogenic Hatchling, Explosive Savant, Multilingual beyond the first.
+- [ ] Ancestry reactions waiting on something: Bounce Boost (an ally's jump), Eat Fortune (undoing fortune and misfortune), Goblin Scuttle and Step Lively (a Step as a response).
+- [ ] Smaller parts: Hillock Halfling's Treat Wounds snack, Frilled Lizardfolk's fright after a Stride, Jinxed Tengu, Fey-Touched Gnome's 10 minute swap, the gnome spells' tradition, Gourd Leshy, Snaptongue Tripkee, Draxie, Melixie, Shapewrought Fleshwarp, Shed Tail's Stride, Strix Vengeance's striking dice, Vomit Stomach's new save, Crunch and Vicious Incisors' traits, Stone Face, Unburdened Iron, Illusion Sense, Parthenogenic Hatchling, Explosive Savant, Multilingual beyond the first.
 - [ ] Mothfolk: Light-Sipper, Antennae Sense showing what it found, Chitinous Nibbler eating cloth, paper and wood, and the +2 against ingested poisons.
-- [ ] Apply languages granted by heritages and backgrounds. Check that the two sources combine without duplicates.
-- [ ] An ancestry with a flaw cannot take two free boosts instead, which the remaster allows.
+- [x] Apply languages granted by heritages and backgrounds. Check that the two sources combine without duplicates.
+- [x] Allow the two free boosts even for ancestries with a flaw.
 
 ## Stage 4. Backgrounds
 

@@ -408,6 +408,9 @@ public sealed partial class CFBattleFormSystem : EntitySystem
 
     public void End(EntityUid user)
     {
+        if (TryComp(user, out CFKitsuneComponent? kit) && kit.Changed)
+            EntityManager.System<CFKitsuneSystem>().RestoreBody(user, kit);
+
         if (TryComp(user, out CFHumanoidFormComponent? guise))
             EndHumanoid(user, guise);
 

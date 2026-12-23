@@ -27,7 +27,7 @@ public sealed partial class CFCharmedSleepSystem : EntitySystem
     public int Bonus(EntityUid user, CFCombatantComponent combat)
     {
         var extra = CFDefense.SkillRank(_prototypes, combat, "Deception") == CFProficiencyRank.Untrained
-            ? combat.Level : 0;
+            ? combat.Level - CFDefense.Improvisation(combat) : 0;
         return extra + _bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception", statusFloor: 4)
             - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception");
     }

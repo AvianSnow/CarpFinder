@@ -55,11 +55,17 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         var returning = features.RetiredSources.Remove(source);
         foreach (var grant in grants)
         {
-            // Rebuilding only withdrew actions and sensory grants. Never pay out gear or bonuses twice.
+            // Only replay grants that ReconcileAncestry can undo.
             if (returning && grant is not (CFGrantAction or CFGrantChosenAction or CFGrantLight or CFGrantSeek or CFGrantSpriteDream
-                or CFGrantSense { Sense: CFSense.Darkvision or CFSense.LowLightVision }))
+                or CFGrantKitsune or CFGrantStarOrb or CFGrantUnarmedAttack or CFGrantImprovisation
+                or CFGrantFeat { Feat.Id: "CFUntrainedImprovisation" or "CFQuickDisguise" } or CFGrantSpellcasting { Entry: "innate:Kitsune" }
+                or CFGrantSense { Sense: CFSense.Darkvision or CFSense.LowLightVision })
+                && !(grant is CFGrantOption { Option: { } option, PointMark: null } && SimpleOptions.ContainsKey(option)))
                 continue;
-            TrackSenses(mob, source, grant);
+            if (grant is CFGrantUnarmedAttack attack)
+                TrackAttack(mob, source, attack);
+            else
+                TrackSenses(mob, source, grant);
             grant.Apply(EntityManager, args);
         }
     }
@@ -100,13 +106,19 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
                 movement.BaseAcceleration);
         }
 
-        if (feat.NaturalDie > options.NaturalDie)
+        if (feat.NaturalDie > 0)
         {
-            options.NaturalDice = Math.Max(1, feat.NaturalDice);
-            options.NaturalDie = feat.NaturalDie;
-            options.NaturalType = feat.NaturalDamage;
-            options.NaturalFinesse = feat.NaturalFinesse;
-            options.NaturalAgile = feat.NaturalAgile;
+            var attack = new CFGrantUnarmedAttack
+            {
+                Dice = Math.Max(1, feat.NaturalDice),
+                Die = feat.NaturalDie,
+                DamageType = feat.NaturalDamage,
+                Finesse = feat.NaturalFinesse,
+                Agile = feat.NaturalAgile,
+            };
+            var source = $"feat:{feat.ID}";
+            TrackAttack(mob, source, attack);
+            attack.Apply(EntityManager, new CFGrantArgs(mob, source));
         }
 
         Dirty(mob, combat);
@@ -281,13 +293,13 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
     /// The casting entry the spell is cast from (<see cref="CFCastingEntry.Id"/>). Empty for a spell given outside any
     /// entry. An action the character already has keeps the entry it has.
     /// </param>
-    public bool GrantSpell(EntityUid mob, ProtoId<CFSpellPrototype> spell, string entry = "")
+    public bool GrantSpell(EntityUid mob, ProtoId<CFSpellPrototype> spell, string entry = "", string source = "")
     {
         var action = "CF" + spell.Id;
         if (!_prototypes.HasIndex<EntityPrototype>(action))
             return false;
 
-        GrantAction(mob, action);
+        GrantAction(mob, action, source);
         if (entry.Length == 0)
             return true;
 
@@ -387,6 +399,14 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
                 continue;
             }
 
+            if (source == "CFUnconventionalWeaponry" && pick.Value.StartsWith(CFOptionChoices.NamedPrefix, StringComparison.Ordinal))
+            {
+                var trained = EnsureComp<CFCombatantComponent>(mob);
+                trained.UnconventionalWeapon = new EntProtoId(pick.Value[CFOptionChoices.NamedPrefix.Length..]);
+                Dirty(mob, trained);
+                continue;
+            }
+
             // Read by the grant that asked for it, such as CFGrantChosen.
             if (pick.Value.StartsWith(CFOptionChoices.NamedPrefix, StringComparison.Ordinal))
                 continue;
@@ -394,7 +414,19 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             if (_prototypes.HasIndex<CFSpellPrototype>(pick.Value))
             {
                 var asked = pick.Slot >= 0 && pick.Slot < bySlot.Count ? bySlot[pick.Slot] : null;
-                if (asked is { Kind: CFOptionChoiceKind.Spell })
+                if (source is "CFAdaptedCantrip" or "CFAdaptiveAdept")
+                {
+                    if (!CFCastingEntries.TryMain(EntityManager, mob, out var caster))
+                        continue;
+                    if (_prototypes.Index<CFSpellPrototype>(pick.Value).Rank == 0)
+                        GrantSpell(mob, pick.Value, caster.Id, $"feat:{source}");
+                    else
+                    {
+                        caster.AdaptedSpell = pick.Value;
+                        EntityManager.System<CFSpellbookSystem>().Learn(mob, pick.Value, caster.Id, 1);
+                    }
+                }
+                else if (asked is { Kind: CFOptionChoiceKind.Spell })
                     EntityManager.System<CFSpellbookSystem>().Learn(mob, pick.Value, asked.Entry, Math.Max(1, asked.SpellRank));
                 else
                     GrantSpell(mob, pick.Value, asked?.Entry ?? string.Empty);

@@ -10,6 +10,8 @@
     - "Kitsune"
   prerequisites:
     - "trained in Performance"
+  requiresSkill: Performance
+  requiresRank: Trained
   grants:
     - !type:CFGrantFeat
       feat: CFQuickDisguise

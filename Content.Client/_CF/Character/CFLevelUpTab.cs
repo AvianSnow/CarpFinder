@@ -429,7 +429,8 @@ public sealed partial class CFLevelUpTab : BoxContainer
 
     private Control OptionRow(CFOptionSlot slot)
     {
-        if (slot.Choice.Kind is CFOptionChoiceKind.Cantrip or CFOptionChoiceKind.Spell)
+        // Adaptive Adept mixes cantrips and rank-one spells in a single choice.
+        if (slot.Source != "CFAdaptiveAdept" && slot.Choice.Kind is CFOptionChoiceKind.Cantrip or CFOptionChoiceKind.Spell)
             return SpellOptionRow(slot);
 
         var current = _build!.OptionPicks.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot)?.Value;

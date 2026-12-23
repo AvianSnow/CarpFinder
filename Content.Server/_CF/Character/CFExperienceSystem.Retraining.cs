@@ -122,6 +122,17 @@ public sealed partial class CFExperienceSystem
                 xp.SkillIncreaseLevel5 = request.To;
 
             combat.SkillIncreases[index] = request.To;
+            // Trading an early increase into or out of the heritage skill must keep its level-five promotion.
+            if (combat.Level >= 5 && CFSkills.SkilledHumanSkill(candidate, xp.AncestryId) is { } skilled
+                && (request.From == skilled || request.To == skilled))
+            {
+                var rank = CFSkills.BuildRank(_prototypes, candidate, xp.AncestryId, skilled, combat.Level);
+                combat.SkillIncreases.RemoveAll(skill => skill == skilled);
+                if (rank >= CFProficiencyRank.Expert)
+                    combat.SkillIncreases.Add(skilled);
+                if (rank >= CFProficiencyRank.Master)
+                    combat.SkillIncreases.Add(skilled);
+            }
             Dirty(mob, combat);
             Dirty(mob, xp);
             return Finish(mob, "cf-retrain-approved");

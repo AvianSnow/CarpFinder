@@ -3,6 +3,7 @@
 // CarpFinder changes: CF names and namespaces, and whatever each file's comments say.
 
 using System.Numerics;
+using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
@@ -145,6 +146,8 @@ public sealed partial class CFLadderSystem : EntitySystem
         {
             var scale = ladder.Comp.ClimbSpeedModifier;
             var climb = CompOrNull<CFCombatOptionsComponent>(ent)?.ClimbFeet ?? 0;
+            if (HasComp<CFKitsuneFoxComponent>(ent) && EntityManager.System<CFKitsuneSystem>().CanScamper(ent))
+                climb = Math.Max(climb, 20);
             if (climb > 0 && TryComp(ent, out CFCombatantComponent? combat))
                 scale = (float) climb / Math.Max(1, combat.SpeedFeet);
 

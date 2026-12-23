@@ -13,3 +13,6 @@
     - "can cast 3rd rank spells"
   requiresFeats:
     - CFAdaptedCantrip
+  choices:
+    - kind: Spell
+      spellRank: 1

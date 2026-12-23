@@ -281,7 +281,8 @@ public sealed partial class CFPlantMonsterSystem : EntitySystem
         if (exposure.ImmuneUntil > _timing.CurTime)
             return;
 
-        var degree = _conditions.RollDefense(target, CFDefenseType.Will, dc, out _, PollenTraits, creeper);
+        var degree = _conditions.MentalControlResult(target,
+            _conditions.RollDefense(target, CFDefenseType.Will, dc, out _, PollenTraits, creeper));
         if (degree.IsSuccess())
         {
             if (exposure.Creeper.IsValid())

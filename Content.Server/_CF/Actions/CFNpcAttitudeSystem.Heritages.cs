@@ -45,6 +45,9 @@ public sealed partial class CFNpcAttitudeSystem
 
     public CFDegree CoercionResult(EntityUid user, EntityUid target, CFDegree degree)
     {
+        if (degree == CFDegree.Failure && CompOrNull<CFCombatOptionsComponent>(target)?.HaughtyObstinacy == true)
+            return CFDegree.CriticalFailure;
+
         if (CompOrNull<CFExperienceComponent>(user)?.Build?.Heritage != Runtboss
             || CompOrNull<CFTraitComponent>(target)?.HasTrait(Goblin) != true)
             return degree;

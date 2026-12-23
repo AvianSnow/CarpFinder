@@ -833,8 +833,13 @@ namespace Content.Shared.Preferences
             if (CFBuild.Class is { } classId && !prototypeManager.HasIndex(classId))
                 CFBuild.Class = null;
 
+            var cfAncestry = CFAttributeMath.FindAncestry(prototypeManager, Species);
+            if (cfAncestry != null)
+                CFBuild.AncestryFreeBoosts = CFAttributeMath.ValidAncestryBoosts(cfAncestry, CFBuild).ToList();
+            else
+                CFBuild.ResetAncestryBoosts();
             CFClassChoices.Sanitize(prototypeManager, CFBuild);
-            CFBuild.OptionPicks = CFOptionChoices.Valid(prototypeManager, CFBuild, CFAttributeMath.FindAncestry(prototypeManager, Species)?.ID);
+            CFBuild.OptionPicks = CFOptionChoices.Valid(prototypeManager, CFBuild, cfAncestry?.ID);
 
             if (!string.IsNullOrEmpty(CFBuild.PetId) && !prototypeManager.HasIndex<CFPetPrototype>(CFBuild.PetId))
                 CFBuild.PetId = "";

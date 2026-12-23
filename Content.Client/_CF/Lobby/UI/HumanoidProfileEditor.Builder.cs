@@ -325,7 +325,7 @@ public sealed partial class HumanoidProfileEditor
         var definitions = new List<SkillSlotDefinition>();
         foreach (var slot in slots)
         {
-            var allowed = CFOptionChoices.Allowed(_prototypeManager, slot.Choice, build, ancestry)
+            var allowed = CFOptionChoices.Allowed(_prototypeManager, slot.Choice, build, ancestry, slot.Source)
                 .Where(id => slot.Choice.Kind != CFOptionChoiceKind.Skill || ownPicks.Contains(id) || !trained.Contains(id))
                 .Where(id => slot.Choice.Kind != CFOptionChoiceKind.Feat || ownPicks.Contains(id) || !hasFeats.Contains(id))
                 .OrderBy(OptionLabel, StringComparer.CurrentCultureIgnoreCase)
@@ -453,7 +453,7 @@ public sealed partial class HumanoidProfileEditor
 
                 var build = CurrentBuild();
                 if (current?.ID != picked?.ID)
-                    build.AncestryFreeBoosts.Clear();
+                    build.ResetAncestryBoosts();
                 if (build.Heritage != null
                     && _prototypeManager.TryIndex(build.Heritage.Value, out CFHeritagePrototype? heritage)
                     && !heritage.Fits(picked?.ID))
@@ -1274,32 +1274,37 @@ public sealed partial class HumanoidProfileEditor
         var build = CurrentBuild();
         var ancestry = CFAttributeMath.FindAncestry(_prototypeManager, Profile.Species);
         var slots = new List<BoostSlotDefinition>();
+        string? listedAdjustments = null;
 
         if (ancestry != null)
         {
-            var freeCount = CFAttributeMath.CountAncestryFreeBoosts(ancestry);
-            var ancestryBlocked = new HashSet<CFAbility>();
-            foreach (var boost in ancestry.AbilityBoosts)
+            AddAncestrySlots(false);
+            // Humans and other ancestries with two free boosts already use this rule.
+            if (build.AlternateAncestryBoosts || ancestry.AbilityFlaws.Count != 0
+                || ancestry.AbilityBoosts is not [CFAbilityBoost.Free, CFAbilityBoost.Free])
             {
-                if (boost != CFAbilityBoost.Free)
-                    ancestryBlocked.Add((CFAbility) boost);
+                listedAdjustments = Loc.GetString("cf-character-builder-boost-listed",
+                    ("boosts", FormatBoosts(ancestry.AbilityBoosts)), ("flaws", FormatAbilities(ancestry.AbilityFlaws)));
+                AddAncestrySlots(true);
             }
 
-            foreach (var flaw in ancestry.AbilityFlaws)
-                ancestryBlocked.Add(flaw);
-
-            var ancestryAllowed = AllAbilities.Where(ability => !ancestryBlocked.Contains(ability)).ToList();
-            for (var i = 0; i < freeCount; i++)
+            void AddAncestrySlots(bool alternate)
             {
-                CFAbility? selected = i < build.AncestryFreeBoosts.Count ? build.AncestryFreeBoosts[i] : null;
-                slots.Add(new BoostSlotDefinition
+                var allowed = AllAbilities.Where(ability => CFAttributeMath.CanChooseAncestryBoost(ancestry, ability, alternate)).ToList();
+                var count = CFAttributeMath.CountAncestryFreeBoosts(ancestry, alternate);
+                for (var i = 0; i < count; i++)
                 {
-                    Id = $"ancestry-free-{i}",
-                    Group = "ancestry",
-                    Label = Loc.GetString("cf-character-builder-boost-ancestry-free", ("index", i + 1)),
-                    Allowed = ancestryAllowed,
-                    Selected = selected,
-                });
+                    slots.Add(new BoostSlotDefinition
+                    {
+                        Id = $"ancestry-free-{i}",
+                        Group = alternate ? "ancestry-alternate" : "ancestry",
+                        Alternate = alternate,
+                        Label = Loc.GetString("cf-character-builder-boost-ancestry-free", ("index", i + 1)),
+                        Allowed = allowed,
+                        Selected = alternate == build.AlternateAncestryBoosts && i < build.AncestryFreeBoosts.Count
+                            ? build.AncestryFreeBoosts[i] : null,
+                    });
+                }
             }
         }
 
@@ -1356,7 +1361,7 @@ public sealed partial class HumanoidProfileEditor
         BoostView.Show(
             Loc.GetString("cf-character-builder-set-abilities"),
             Loc.GetString("cf-character-builder-boost-help"),
-            slots);
+            slots, listedAdjustments, build.AlternateAncestryBoosts);
         OpenBoostView();
     }
 
@@ -1383,10 +1388,11 @@ public sealed partial class HumanoidProfileEditor
 
         var ancestry = CFAttributeMath.FindAncestry(_prototypeManager, Profile.Species);
 
-        build.AncestryFreeBoosts.Clear();
+        build.ResetAncestryBoosts();
         if (ancestry != null)
         {
-            var freeCount = CFAttributeMath.CountAncestryFreeBoosts(ancestry);
+            build.AlternateAncestryBoosts = BoostView.AlternateAncestryBoosts;
+            var freeCount = CFAttributeMath.CountAncestryFreeBoosts(ancestry, build.AlternateAncestryBoosts);
             var picked = new HashSet<CFAbility>();
             for (var i = 0; i < freeCount; i++)
             {
@@ -1906,8 +1912,7 @@ public sealed partial class HumanoidProfileEditor
         var ancestry = CFAttributeMath.FindAncestry(_prototypeManager, Profile.Species);
         if (ancestry != null)
         {
-            var need = CFAttributeMath.CountAncestryFreeBoosts(ancestry);
-            if (build.AncestryFreeBoosts.Count < need)
+            if (!CFAttributeMath.AncestryBoostsComplete(ancestry, build))
                 return false;
         }
 

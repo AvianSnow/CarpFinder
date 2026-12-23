@@ -1,0 +1,10 @@
+# Lost Omens Ancestry Guide
+- type: cfFeat
+  id: CFStarOrb
+  name: cf-feat-star-orb
+  description: cf-feat-star-orb-desc
+  ancestry: Kitsune
+  level: 1
+  traits: [ Kitsune ]
+  grants:
+    - !type:CFGrantStarOrb

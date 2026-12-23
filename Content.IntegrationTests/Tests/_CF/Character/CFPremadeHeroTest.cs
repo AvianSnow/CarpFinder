@@ -109,7 +109,7 @@ public sealed class CFPremadeHeroTest : GameTest
             Check(build.ClassTrainedSkills.Count == classSkills, $"{build.ClassTrainedSkills.Count} class skills for {classSkills} slots");
             Check(build.ClassTrainedSkills.Distinct().Count() == build.ClassTrainedSkills.Count, "a class skill is picked twice");
 
-            var spellSlots = CFSpellSlots.ForClass(cls).Sum(rank => rank.Count);
+            var spellSlots = CFSpellSlots.ForClass(cls, build: build).Sum(rank => rank.Count);
             Check(CFSpellSlots.Allowed(prototypes, build).Count == build.Spells.Count, "a spell is of another tradition");
             Check(build.Spells.Count == spellSlots, $"{build.Spells.Count} spells for {spellSlots} slots");
 

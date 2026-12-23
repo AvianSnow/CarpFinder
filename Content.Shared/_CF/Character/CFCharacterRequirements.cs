@@ -12,8 +12,11 @@ public static class CFCharacterRequirements
     public static List<LocId> Missing(IPrototypeManager prototypes, HumanoidCharacterProfile profile)
     {
         var missing = new List<LocId>();
-        if (CFAttributeMath.FindAncestry(prototypes, profile.Species) == null)
+        var ancestry = CFAttributeMath.FindAncestry(prototypes, profile.Species);
+        if (ancestry == null)
             missing.Add("cf-character-missing-ancestry");
+        else if (profile.CFBuild.AlternateAncestryBoosts && !CFAttributeMath.AncestryBoostsComplete(ancestry, profile.CFBuild))
+            missing.Add("cf-character-missing-alternate-boosts");
 
         if (profile.CFBuild.Background is not { } background || !prototypes.HasIndex(background))
             missing.Add("cf-character-missing-background");

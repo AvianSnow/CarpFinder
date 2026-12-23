@@ -1542,7 +1542,8 @@
   description: cf-feat-untrained-improvisation-desc
   category: General
   level: 3
-  pendingAction: true
+  grants:
+    - !type:CFGrantImprovisation
 
 - type: cfFeat
   id: CFUnusualTreatment

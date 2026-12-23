@@ -13,4 +13,7 @@
   prerequisites:
     - "Star Orb"
   action: Reaction
-  pendingAction: true
+  requiresFeats: [ CFStarOrb ]
+  grants:
+    - !type:CFGrantStarOrb
+      rekindle: true

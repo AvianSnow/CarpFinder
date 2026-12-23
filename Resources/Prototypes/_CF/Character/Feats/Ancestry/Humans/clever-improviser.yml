@@ -11,3 +11,5 @@
   grants:
     - !type:CFGrantFeat
       feat: CFUntrainedImprovisation
+    - !type:CFGrantImprovisation
+      trainedActions: true

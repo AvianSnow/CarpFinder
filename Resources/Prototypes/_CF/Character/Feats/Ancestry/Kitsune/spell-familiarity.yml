@@ -1,0 +1,18 @@
+# Lost Omens Ancestry Guide. Figment replaces Ghost Sound.
+- type: cfFeat
+  id: CFKitsuneSpellFamiliarity
+  name: cf-feat-kitsune-spell-familiarity
+  description: cf-feat-kitsune-spell-familiarity-desc
+  ancestry: Kitsune
+  level: 1
+  traits: [ Kitsune ]
+  grants:
+    - !type:CFGrantSpellcasting
+      entry: "innate:Kitsune"
+      tradition: Divine
+      ability: Charisma
+  choices:
+    - kind: Cantrip
+      daily: true
+      entry: "innate:Kitsune"
+      options: [ Daze, ForbiddingWard, Figment ]

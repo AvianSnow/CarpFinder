@@ -58,7 +58,7 @@ cf-heritage-wildwood-halfling = Wildwood Halfling
 cf-heritage-wildwood-halfling-desc = Bushes, vines, undergrowth and other plants and fungi are not difficult terrain for you, and thick undergrowth is only difficult terrain.
 
 cf-heritage-skilled-human = Skilled Human
-cf-heritage-skilled-human-desc = You become trained in one skill of your choice. Becoming an expert in it at level 5: TBA
+cf-heritage-skilled-human-desc = Choose a skill to become trained in. At level 5 you become an expert in it.
 cf-heritage-versatile-human = Versatile Human
 cf-heritage-versatile-human-desc = You gain one level 1 general feat you qualify for, chosen here.
 
@@ -259,15 +259,15 @@ cf-heritage-technological-fleshwarp = Technological Fleshwarp
 cf-heritage-technological-fleshwarp-desc = Electricity resistance equal to half your level (at least 1). Repairing your grafts: TBA
 
 cf-heritage-celestial-envoy-kitsune = Celestial Envoy Kitsune
-cf-heritage-celestial-envoy-kitsune-desc = The Invoke Celestial Privilege reaction and your human form: TBA
+cf-heritage-celestial-envoy-kitsune-desc = Change Shape into a human. Invoke Celestial Privilege grants +1 circumstance to divine saves for one round as a reaction.
 cf-heritage-dark-fields-kitsune = Dark Fields Kitsune
-cf-heritage-dark-fields-kitsune-desc = Demoralizing silently and without a shared language, and the Invigorating Fear reaction: TBA
+cf-heritage-dark-fields-kitsune-desc = Change Shape into a fox and Demoralize silently. Once an hour, react to nearby fear to gain temporary Hit Points for one minute.
 cf-heritage-earthly-wilds-kitsune = Earthly Wilds Kitsune
-cf-heritage-earthly-wilds-kitsune-desc = Your jaws are a finesse unarmed attack that deals 1d6 piercing damage. Your fox form: TBA
+cf-heritage-earthly-wilds-kitsune-desc = Your finesse jaws deal 1d6 piercing damage. Change Shape into a Tiny fox.
 cf-heritage-empty-sky-kitsune = Empty Sky Kitsune
-cf-heritage-empty-sky-kitsune-desc = The Kitsune Spell Familiarity feat and your human form: TBA
+cf-heritage-empty-sky-kitsune-desc = Gain Kitsune Spell Familiarity and Change Shape into a human.
 cf-heritage-frozen-wind-kitsune = Frozen Wind Kitsune
-cf-heritage-frozen-wind-kitsune-desc = Cold resistance equal to half your level (at least 1), and environmental cold is one step less severe.
+cf-heritage-frozen-wind-kitsune-desc = Change Shape into a human. Resist cold equal to half your level (minimum 1) and treat environmental cold as one step less severe.
 
 cf-heritage-draxie = Draxie
 cf-heritage-draxie-desc = You can speak mind to mind with a creature you are touching, if you share a language. Your spark deals mental damage. TBA

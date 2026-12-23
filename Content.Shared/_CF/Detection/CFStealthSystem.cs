@@ -129,7 +129,7 @@ public sealed partial class CFStealthSystem : EntitySystem
             return CFDetection.Observed;
 
         var detection = stealth.Detection.GetValueOrDefault(observer);
-        return detection == CFDetection.Undetected && SensesNearby(observer, creature)
+        return detection == CFDetection.Undetected && (SensesNearby(observer, creature) || SensesAlly(observer, creature))
             ? CFDetection.Hidden
             : detection;
     }
@@ -166,6 +166,13 @@ public sealed partial class CFStealthSystem : EntitySystem
     {
         return CompOrNull<BloodstreamComponent>(uid)?.BleedAmount > 0
             || EntityManager.System<CFBonusSystem>().HasPersistent(uid, "Bleed");
+    }
+
+    public bool SensesAlly(EntityUid observer, EntityUid creature)
+    {
+        return observer != creature && CompOrNull<CFCombatOptionsComponent>(observer)?.SenseAllies == true
+            && _factions.GetAlliance(observer, creature) == CFAlliance.Party
+            && _transform.InRange((observer, null), (creature, null), 60f / CFAreaGrid.FeetPerTile);
     }
 
     public bool IsUnseenBy(EntityUid creature, EntityUid observer)

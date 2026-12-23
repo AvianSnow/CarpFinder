@@ -73,7 +73,7 @@ public sealed partial class CFSpellStudySystem
             return false;
 
         var combat = Comp<CFCombatantComponent>(user);
-        if (CFDefense.SkillRank(_prototypes, combat, StudySkill(book.Tradition).Skill) < CFProficiencyRank.Trained
+        if (!CFDefense.CanAttemptTrainedAction(_prototypes, combat, StudySkill(book.Tradition).Skill)
             || TryComp(user, out CFSpellStudyComponent? study)
             && study.FailedAt.TryGetValue(page.Comp.Spell, out var level) && level >= combat.Level)
             return false;

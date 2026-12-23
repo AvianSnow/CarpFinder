@@ -1257,7 +1257,7 @@ public sealed partial class CFReactionSystem : EntitySystem
 
             CFCombatantComponent? combat = null;
             if (reaction.NeedsTrained
-                && (!TryComp(uid, out combat) || CFDefense.SkillRank(_prototypes, combat, skill) < CFProficiencyRank.Trained))
+                && (!TryComp(uid, out combat) || !CFDefense.CanAttemptTrainedAction(_prototypes, combat, skill)))
                 continue;
 
             if (reaction.CriticalFailureIsFailure)
@@ -1368,7 +1368,8 @@ public sealed partial class CFReactionSystem : EntitySystem
             }
         }
 
-        return TryAllySavesFromDrop(uid, combat);
+        return EntityManager.System<CFKitsuneSystem>().TryRekindle(uid, combat)
+               || TryAllySavesFromDrop(uid, combat);
     }
 
     /// <summary>An ally close by keeps the creature up at 1 Hit Point, and both become more wounded (Noble Bloom).</summary>

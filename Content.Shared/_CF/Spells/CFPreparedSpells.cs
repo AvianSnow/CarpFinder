@@ -236,7 +236,7 @@ public static class CFPreparedSpells
         var learned = false;
         foreach (var entry in book.KnownAtRank)
         {
-            if (entry.Spell != spell)
+            if (entry.Spell != spell || book.AdaptedSpell == spell && entry.Rank != 1)
                 continue;
 
             learned = true;
@@ -244,7 +244,7 @@ public static class CFPreparedSpells
                 ranks.Add(entry.Rank);
         }
 
-        if (learned && book.SignatureSpells.Contains(spell))
+        if (learned && book.AdaptedSpell != spell && book.SignatureSpells.Contains(spell))
         {
             for (var rank = baseRank; rank < book.Slots.Count; rank++)
             {
@@ -323,7 +323,8 @@ public static class CFPreparedSpells
         var perRank = new int[book.PreparableSlots.Count];
         foreach (var slot in plan)
         {
-            if (slot.Spent || slot.Rank <= 0 || slot.Rank >= perRank.Length || !book.Repertoire.Contains(slot.Spell))
+            if (slot.Spent || slot.Rank <= 0 || slot.Rank >= perRank.Length || !book.Repertoire.Contains(slot.Spell)
+                || book.AdaptedSpell == slot.Spell && slot.Rank != 1)
                 return false;
 
             perRank[slot.Rank]++;

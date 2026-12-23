@@ -1274,12 +1274,21 @@
   name: cf-heritage-celestial-envoy-kitsune
   description: cf-heritage-celestial-envoy-kitsune-desc
   ancestries: [Kitsune]
+  grants:
+    - !type:CFGrantKitsune
+      celestial: true
 
 - type: cfHeritage
   id: DarkFieldsKitsune
   name: cf-heritage-dark-fields-kitsune
   description: cf-heritage-dark-fields-kitsune-desc
   ancestries: [Kitsune]
+  grants:
+    - !type:CFGrantKitsune
+      fox: true
+      dark: true
+    - !type:CFGrantOption
+      option: IntimidatingGlare
 
 - type: cfHeritage
   id: EarthlyWildsKitsune
@@ -1287,6 +1296,8 @@
   description: cf-heritage-earthly-wilds-kitsune-desc
   ancestries: [Kitsune]
   grants:
+    - !type:CFGrantKitsune
+      fox: true
     - !type:CFGrantUnarmedAttack
       die: 6
       damageType: Piercing
@@ -1297,6 +1308,10 @@
   name: cf-heritage-empty-sky-kitsune
   description: cf-heritage-empty-sky-kitsune-desc
   ancestries: [Kitsune]
+  grants:
+    - !type:CFGrantKitsune
+    - !type:CFGrantFeat
+      feat: CFKitsuneSpellFamiliarity
 
 - type: cfHeritage
   id: FrozenWindKitsune
@@ -1304,6 +1319,7 @@
   description: cf-heritage-frozen-wind-kitsune-desc
   ancestries: [Kitsune]
   grants:
+    - !type:CFGrantKitsune
     - !type:CFGrantResistance
       damageType: Cold
       halfLevel: true

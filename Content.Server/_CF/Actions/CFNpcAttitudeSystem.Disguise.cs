@@ -230,9 +230,19 @@ public sealed partial class CFNpcAttitudeSystem
             return 0;
 
         var extra = CFDefense.SkillRank(_prototypes, combat, "Deception") == CFProficiencyRank.Untrained
-            ? combat.Level : 0;
+            ? combat.Level - CFDefense.Improvisation(combat) : 0;
         return extra + _bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception", statusFloor: 4)
             - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: "Deception");
+    }
+
+    public string ImpersonationSkill(EntityUid user)
+    {
+        if (EntityManager.System<CFCharacterFeatureSystem>().HasFeat(user, "CFSevenChangesPerformance")
+            && _conditions.SkillCheckModifier(user, "Performance", CFAbility.Charisma)
+            > _conditions.SkillCheckModifier(user, "Deception", CFAbility.Charisma))
+            return "Performance";
+
+        return "Deception";
     }
 
     public bool Impersonate(EntityUid user, EntityUid target, bool asSelf = false, bool asTraveller = false)
@@ -240,9 +250,10 @@ public sealed partial class CFNpcAttitudeSystem
         if (!CanImpersonate(user, target, out var contact, out var voice, asTraveller)
             || asSelf && !CanPassAsHuman(user, voice))
             return false;
+        var skill = ImpersonationSkill(user);
         var bonus = asTraveller ? TravellerBonus(user)
-            : voice ? VoiceBonus(user, "Deception") : HumanDisguiseBonus(user, asSelf);
-        var degree = _conditions.RollSkillAgainst(user, "Deception", CFAbility.Charisma,
+            : voice ? VoiceBonus(user, skill) : HumanDisguiseBonus(user, asSelf);
+        var degree = _conditions.RollSkillAgainst(user, skill, CFAbility.Charisma,
             _conditions.PerceptionDc(target), out _, itemBonus: bonus);
         var conversation = Conversation(contact, user) ?? new CFConversation { Attitude = CFNpcAttitude.Indifferent };
         conversation.Impersonated = true;

@@ -18,6 +18,8 @@ public sealed partial class CFCharacterFeaturesComponent : Component
     public readonly List<(string Source, CFGrant Grant)> SensoryGrants = new();
     public readonly HashSet<string> RetiredSources = new();
     public readonly HashSet<(string Source, CFSpriteDream Ability)> Dreams = new();
+    public readonly List<(string Source, CFGrantUnarmedAttack Attack)> NaturalAttacks = new();
+    public CFGrantUnarmedAttack? OriginalAttack;
     public bool? OriginalDarkvision;
     public bool? OriginalLowLight;
     public CFGrantSeek? OriginalSeek;

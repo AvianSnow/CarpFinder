@@ -1,5 +1,6 @@
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Items;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
@@ -97,6 +98,15 @@ public sealed partial class CFManeuverSystem
         });
     }
 
+    public int AidModifier(EntityUid helper)
+    {
+        var modifier = _conditions.PerceptionModifier(helper);
+        if (CompOrNull<CFCombatOptionsComponent>(helper)?.CooperativeNature == true)
+            modifier += _bonuses.Total(helper, CFBonusStat.Perception, circumstanceFloor: 4)
+                - _bonuses.Total(helper, CFBonusStat.Perception);
+        return modifier;
+    }
+
     /// <summary>
     /// One action now, and the result waits for the ally's next check. The printed Aid uses whichever check fits
     /// what the helper describes, and there is no one to ask, so this rolls Perception.
@@ -106,7 +116,7 @@ public sealed partial class CFManeuverSystem
         if (!_net.IsServer || !_actions.TrySpendActions(helper, 1))
             return false;
 
-        var degree = CFDefense.Roll(_random, _conditions.PerceptionModifier(helper), AidDc);
+        var degree = CFDefense.Roll(_random, AidModifier(helper), AidDc);
         var bonus = degree switch
         {
             CFDegree.CriticalSuccess => CFDefense.PerceptionRank(_prototypes, CompOrNull<CFCombatantComponent>(helper)) switch
@@ -201,7 +211,7 @@ public sealed partial class CFManeuverSystem
 
                 // Keen Recollection: an untrained skill counts the Investigator's level.
                 var keen = keenRecollection && CFDefense.SkillRank(_prototypes, combat, option.Skill) < CFProficiencyRank.Trained
-                    ? combat.Level
+                    ? combat.Level - CFDefense.Improvisation(combat)
                     : 0;
                 if (modifier + keen <= bestModifier)
                     continue;

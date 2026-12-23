@@ -10,6 +10,10 @@
         <Button Name="CloseButton" Text="{Loc 'cf-character-builder-close'}" MinWidth="36" />
     </BoxContainer>
     <Label Name="HelpLabel" HorizontalExpand="True" />
+    <BoxContainer Name="AncestryOptions" Orientation="Vertical" SeparationOverride="4" Visible="False">
+        <Label Name="ListedAdjustments" HorizontalExpand="True" />
+        <CheckBox Name="AlternateBoosts" Text="{Loc 'cf-character-builder-boost-alternate'}" />
+    </BoxContainer>
     <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
         <BoxContainer Name="SlotsList" Orientation="Vertical" SeparationOverride="10" HorizontalExpand="True" />
     </ScrollContainer>

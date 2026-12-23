@@ -316,6 +316,28 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     {
         var sheet = CFAttributeMath.Snapshot(_prototypes, profile);
 
+        var ancestryId = sheet.Ancestry?.ID;
+        var classId = sheet.Class?.ID;
+        // The build comes from a client, so a feat it cannot have goes before anything reads it.
+        var checkedBuild = profile.CFBuild.Clone();
+        // These slots are earned in play. A lobby profile cannot grant them in advance.
+        checkedBuild.LaterPicks.Clear();
+        checkedBuild.AbilityBoostsLevel10.Clear();
+        checkedBuild.PartialBoosts.Clear();
+        for (var level = 6; level <= CFExperienceComponent.MaxLevel; level++)
+        {
+            checkedBuild.BonusSkillIncreases.Remove(level);
+            checkedBuild.BonusSkillFeats.Remove(level);
+        }
+        CFSkills.DropUnqualifiedFeats(_prototypes, checkedBuild, ancestryId);
+        var chosenFeats = CFSkills.SelectedFeats(_prototypes, checkedBuild, ancestryId, classId, 1);
+        CFHeritagePrototype? heritage = null;
+        if (profile.CFBuild.Heritage != null)
+            _prototypes.TryIndex(profile.CFBuild.Heritage.Value, out heritage);
+        if (heritage != null && !heritage.Fits(sheet.Ancestry?.ID))
+            heritage = null;
+        EntityManager.System<CFKitsuneSystem>().BeforeRebuild(mob, ancestryId, heritage?.ID, chosenFeats);
+
         var abilities = EnsureComp<CFAbilityScoreComponent>(mob);
         abilities.AbilityModifiers = new Dictionary<CFAbility, int>(sheet.Modifiers);
         Dirty(mob, abilities);
@@ -338,26 +360,15 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         bodySize.Width = width;
         Dirty(mob, bodySize);
 
-        var ancestryId = sheet.Ancestry?.ID;
-        var classId = sheet.Class?.ID;
-        // The build comes from a client, so a feat it cannot have goes before anything reads it.
-        var checkedBuild = profile.CFBuild.Clone();
-        // These slots are earned in play. A lobby profile cannot grant them in advance.
-        checkedBuild.LaterPicks.Clear();
-        checkedBuild.AbilityBoostsLevel10.Clear();
-        checkedBuild.PartialBoosts.Clear();
-        for (var level = 6; level <= CFExperienceComponent.MaxLevel; level++)
-        {
-            checkedBuild.BonusSkillIncreases.Remove(level);
-            checkedBuild.BonusSkillFeats.Remove(level);
-        }
-        CFSkills.DropUnqualifiedFeats(_prototypes, checkedBuild, ancestryId);
-        var chosenFeats = CFSkills.SelectedFeats(_prototypes, checkedBuild, ancestryId, classId, 1);
         var speedBonus = 0;
         combatant.TrainedSkills = CFSkills.CollectTrainedSkills(_prototypes, checkedBuild, ancestryId, classId, 1);
         var xp = EnsureComp<CFExperienceComponent>(mob);
         xp.Xp = 0;
         CopyLevelPicks(mob, xp, checkedBuild, ancestryId, sheet.Modifiers);
+        // The same feat may have a different weapon after editing the character.
+        combatant.UnconventionalWeapon = null;
+        if (chosenFeats.Any(feat => feat.ID == "CFUnconventionalWeaponry"))
+            _features.ApplyOptionPicks(mob, "CFUnconventionalWeaponry");
         combatant.LoreNames.Clear();
         foreach (var chosen in chosenFeats)
         {
@@ -372,16 +383,27 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         combatant.Dying = 0;
         combatant.Wounded = 0;
         Dirty(mob, combatant);
-        CFHeritagePrototype? heritage = null;
-        if (profile.CFBuild.Heritage != null)
-            _prototypes.TryIndex(profile.CFBuild.Heritage.Value, out heritage);
-        if (heritage != null && !heritage.Fits(sheet.Ancestry?.ID))
-            heritage = null;
         _features.ReconcileAncestry(mob, ancestryId, heritage?.ID, chosenFeats,
             CFAttributeMath.HasDarkvision(sheet.Ancestry, heritage));
         ApplyAncestry(mob, sheet.Ancestry, heritage, speedBonus);
         var languages = EnsureComp<CFLanguagesComponent>(mob);
         languages.Known = CFLanguageRules.Known(_prototypes, sheet.Ancestry, profile.CFBuild.Languages, sheet.Modifiers);
+        // A rebuild resets Known, but already granted feats do not run again. Restore only
+        // validated choices that are available now, never a language planned for a later level.
+        if (xp.OptionPicks.Count > 0)
+        {
+            foreach (var slot in CFOptionChoices.Slots(_prototypes, checkedBuild, ancestryId, 1))
+            {
+                if (slot.Choice.Kind != CFOptionChoiceKind.Language)
+                    continue;
+
+                var pick = xp.OptionPicks.FirstOrDefault(p => p.Source == slot.Source && p.Slot == slot.Slot);
+                if (pick != null && !languages.Known.Contains(pick.Value))
+                    languages.Known.Add(pick.Value);
+            }
+        }
+        if (languages.Speaking is { } speaking && !languages.Known.Contains(speaking))
+            languages.Speaking = null;
         Dirty(mob, languages);
         _actionPool.Ensure(mob);
         ApplySpellbook(mob, profile, sheet.Class);

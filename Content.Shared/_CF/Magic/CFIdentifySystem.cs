@@ -256,7 +256,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
         var best = int.MinValue;
         foreach (var option in Skills)
         {
-            if (CFDefense.SkillRank(_prototypes, combat, option.Skill) < CFProficiencyRank.Trained)
+            if (!CFDefense.CanAttemptTrainedAction(_prototypes, combat, option.Skill))
                 continue;
 
             var extra = tradition != null && tradition != option.Tradition ? OtherTraditionDc : 0;

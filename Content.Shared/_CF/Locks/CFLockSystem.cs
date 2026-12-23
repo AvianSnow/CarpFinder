@@ -336,7 +336,7 @@ public sealed partial class CFLockSystem : EntitySystem
     private bool IsTrained(EntityUid user, string skill)
     {
         return TryComp(user, out CFCombatantComponent? combat)
-               && CFDefense.SkillRank(_prototypes, combat, skill) >= CFProficiencyRank.Trained;
+               && CFDefense.CanAttemptTrainedAction(_prototypes, combat, skill);
     }
 
     private Entity<CFThievesToolkitComponent>? FindToolkit(EntityUid user)

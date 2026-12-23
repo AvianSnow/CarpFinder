@@ -122,11 +122,19 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
         _ => throw new ArgumentOutOfRangeException(nameof(level)),
     };
 
-    /// <summary>
-    /// Free attribute boosts granted by ancestry (one entry per Free in the ancestry prototype).
-    /// </summary>
+    /// <summary>Replace all printed ancestry boosts and flaws with two distinct free boosts.</summary>
+    [DataField]
+    public bool AlternateAncestryBoosts;
+
+    /// <summary>Choices for the current ancestry boost mode.</summary>
     [DataField]
     public List<CFAbility> AncestryFreeBoosts = new();
+
+    public void ResetAncestryBoosts()
+    {
+        AlternateAncestryBoosts = false;
+        AncestryFreeBoosts.Clear();
+    }
 
     /// <summary>
     /// Background restricted boost: pick one from the background's non-Free abilityBoosts list.
@@ -237,6 +245,7 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
             AbilityBoostsLevel10 = AbilityBoostsLevel10.ToList(),
             PartialBoosts = PartialBoosts.ToList(),
             LaterPicks = LaterPicks.ToDictionary(p => p.Key, p => new Dictionary<CFLevelSlot, string>(p.Value)),
+            AlternateAncestryBoosts = AlternateAncestryBoosts,
             AncestryFreeBoosts = AncestryFreeBoosts.ToList(),
             BackgroundBoost = BackgroundBoost,
             BackgroundFreeBoost = BackgroundFreeBoost,
@@ -291,6 +300,7 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
                && Level == other.Level
                && BackgroundBoost == other.BackgroundBoost
                && BackgroundFreeBoost == other.BackgroundFreeBoost
+               && AlternateAncestryBoosts == other.AlternateAncestryBoosts
                && AncestryFreeBoosts.SequenceEqual(other.AncestryFreeBoosts)
                && FreeBoosts.SequenceEqual(other.FreeBoosts)
                && BackgroundTrainedSkills.SequenceEqual(other.BackgroundTrainedSkills)
@@ -343,6 +353,7 @@ public sealed partial class CFCharacterBuildData : IEquatable<CFCharacterBuildDa
         hash.Add(Level);
         hash.Add(BackgroundBoost);
         hash.Add(BackgroundFreeBoost);
+        hash.Add(AlternateAncestryBoosts);
         foreach (var boost in AncestryFreeBoosts)
             hash.Add(boost);
         foreach (var boost in FreeBoosts)

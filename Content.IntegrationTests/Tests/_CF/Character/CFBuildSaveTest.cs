@@ -27,6 +27,24 @@ public sealed class CFBuildSaveTest : GameTest
     }
 
     [Test]
+    public async Task AlternateAncestryBoostsRoundTripAsOneChoice()
+    {
+        var build = new CFCharacterBuildData
+        {
+            AlternateAncestryBoosts = true,
+            AncestryFreeBoosts = { CFAbility.Strength, CFAbility.Constitution },
+        };
+        var loaded = await SaveAndLoad(build);
+        Assert.That(loaded, Is.EqualTo(build));
+        Assert.That(loaded.Clone(), Is.EqualTo(build));
+        Assert.That(loaded.GetHashCode(), Is.EqualTo(build.GetHashCode()));
+        loaded.AlternateAncestryBoosts = false;
+        Assert.That(loaded, Is.Not.EqualTo(build));
+        loaded.ResetAncestryBoosts();
+        Assert.That(loaded, Is.EqualTo(new CFCharacterBuildData()));
+    }
+
+    [Test]
     public async Task AHalfMadeCharacterIsNotLost()
     {
         var build = new CFCharacterBuildData { Class = "Rogue", Background = "Acolyte" };

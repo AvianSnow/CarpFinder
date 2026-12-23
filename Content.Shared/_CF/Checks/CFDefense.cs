@@ -155,6 +155,18 @@ public static class CFDefense
         return rank;
     }
 
+    public static bool CanAttemptTrainedAction(IPrototypeManager prototypes, CFCombatantComponent combat, string skill)
+    {
+        return combat.CleverImproviser || SkillRank(prototypes, combat, skill) >= CFProficiencyRank.Trained;
+    }
+
+    public static int Improvisation(CFCombatantComponent combat)
+    {
+        return combat.UntrainedImprovisation
+            ? Math.Max(0, combat.Level - (combat.Level >= 7 ? 0 : combat.Level >= 5 ? 1 : 2))
+            : 0;
+    }
+
     public static int SkillModifier(
         IPrototypeManager prototypes,
         CFCombatantComponent combat,
@@ -168,7 +180,12 @@ public static class CFDefense
         if (combat.PrintedSkills.TryGetValue(skill, out var printed))
             mod = printed + circumstance;
         else
-            mod = CFSkills.SkillModifier(abilities.AbilityModifiers, ability, combat.Level, SkillRank(prototypes, combat, skill), circumstance);
+        {
+            var rank = SkillRank(prototypes, combat, skill);
+            mod = CFSkills.SkillModifier(abilities.AbilityModifiers, ability, combat.Level, rank, circumstance);
+            if (rank == CFProficiencyRank.Untrained)
+                mod += Improvisation(combat);
+        }
 
         return mod - Math.Max(0, frightened);
     }

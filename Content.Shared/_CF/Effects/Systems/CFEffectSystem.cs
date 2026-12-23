@@ -673,6 +673,8 @@ public sealed partial class CFEffectSystem : EntitySystem
                 : 0;
 
             args.Degree = _conditions.RollDefense(target, check.Defense, stats.Dc + taunted - cover, out _, args.Traits, user, cover);
+            if (CompOrNull<CFSpellComponent>(source)?.Spell.Id is "Command" or "Confusion")
+                args.Degree = _conditions.MentalControlResult(target, args.Degree);
             landed = !args.Degree.IsSuccess();
 
             // Emotional Push: a failed save against the caster's emotion spell leaves the enemy open to it.
@@ -854,7 +856,13 @@ public sealed partial class CFEffectSystem : EntitySystem
         }
 
         if (TryComp(source, out CFSpellComponent? spell))
+        {
             traits.Add("Magical");
+            // A spell on several lists uses the tradition it was actually cast from.
+            if (action?.AttachedEntity is { } caster
+                && CFCastingEntries.For(EntityManager, caster, spell.Entry) is { } entry)
+                traits.Add(entry.Tradition.ToString());
+        }
 
         if (spell != null && _prototypes.TryIndex(spell.Spell, out CFSpellPrototype? proto))
             traits.UnionWith(proto.Traits);

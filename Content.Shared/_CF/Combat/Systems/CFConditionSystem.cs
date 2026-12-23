@@ -319,7 +319,10 @@ public sealed partial class CFConditionSystem : EntitySystem
             return;
 
         var cond = Ensure(target);
+        var newlyFrightened = cond.Frightened == 0;
         cond.Frightened = Math.Max(cond.Frightened, Math.Clamp(value, 1, 4));
+        if (newlyFrightened)
+            EntityManager.System<CFKitsuneSystem>().Invigorate(target);
         Dirty(target, cond);
         _popup.PopupEntity(Loc.GetString("cf-cond-frightened", ("value", cond.Frightened)), target);
     }
@@ -621,7 +624,8 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         // A precise nonvisual sense bypasses visual concealment. An enemy can still Hide or Sneak.
         if (_light.PreciseSense(attacker, target))
-            return _stealth.IsUnseenBy(target, attacker) ? HiddenFlatCheck : 0;
+            return !_stealth.IsUnseenBy(target, attacker) ? 0
+                : _stealth.SensesAlly(attacker, target) ? 5 : HiddenFlatCheck;
 
         var dc = 0;
         if (TryComp(attacker, out CFConditionComponent? blind) && blind.Blinded)
@@ -664,7 +668,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             dc = Math.Min(dc, unseen || dc >= HiddenFlatCheck ? 9 : 3);
         }
 
-        return dc;
+        return dc >= HiddenFlatCheck && _stealth.SensesAlly(attacker, target) ? 5 : dc;
     }
 
     public int ConcealmentDc(EntityUid target, CFConditionComponent condition)
@@ -1474,6 +1478,12 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// and upgrades to the degree apply to all of them. <paramref name="total"/> is the d20 plus modifier.
     /// </summary>
     /// <param name="traits">What is being resisted: the source's traits, such as Fear or Poison.</param>
+    public CFDegree MentalControlResult(EntityUid target, CFDegree degree)
+    {
+        return degree == CFDegree.Success && CompOrNull<CFCombatOptionsComponent>(target)?.HaughtyObstinacy == true
+            ? CFDegree.CriticalSuccess : degree;
+    }
+
     public CFDegree RollDefense(
         EntityUid uid,
         CFDefenseType defense,
@@ -1492,7 +1502,11 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         var ward = source is { } attacker && defense.IsSave() ? _bonuses.TakeSaveWard(uid, attacker) : 0;
         var esoteric = source is { } foe && defense.IsSave() ? _bonuses.TakeEsotericSave(uid, foe) : 0;
-        var mod = DefenseModifier(uid, defense, traits, Math.Max(0, ward - cover), esoteric);
+        var floor = Math.Max(0, ward - cover);
+        if (defense.IsSave() && traits?.Contains("Divine") == true && floor == 0 && cover == 0
+            && EntityManager.System<CFKitsuneSystem>().InvokePrivilege(uid))
+            floor = 1;
+        var mod = DefenseModifier(uid, defense, traits, floor, esoteric);
         var d20 = _random.Next(1, 21);
         var fortune = _bonuses.TryConsumeSaveFortune(uid);
         if (fortune)

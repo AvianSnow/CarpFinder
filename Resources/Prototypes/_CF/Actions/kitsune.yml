@@ -1,0 +1,24 @@
+- type: entity
+  parent: CFActivityInstant
+  id: CFActKitsuneShape
+  name: Change Shape
+  description: Take your alternate form or return to your original body.
+  components:
+  - type: CFKitsuneShape
+  - type: CFBattleFormSpell
+    forms:
+    - { mode: 1, name: cf-kitsune-fox, noStrikes: true, speedFeet: 20, physicalWeakness: 5, sprite: { sprite: Mobs/Animals/fox.rsi, state: fox } }
+    - { mode: 2, name: cf-kitsune-human, humanoid: Human }
+
+- type: entity
+  parent: CFBaseGem
+  id: CFKitsuneStarOrb
+  name: star orb
+  description: A kitsune's immobile stone familiar.
+  components:
+  - type: Sprite
+    state: ruby1
+  - type: CFItem
+    level: 1
+  - type: CFBulk
+    bulk: 0.1

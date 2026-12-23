@@ -177,6 +177,11 @@ public sealed partial class CFLongRestSystem : EntitySystem
         _dying.RestoreFully(mob);
         _reactions.RestoreDaily(mob);
         _daily.Restore(mob);
+        if (TryComp(mob, out CFStarOrbComponent? orb))
+        {
+            orb.Dormant = false;
+            EntityManager.System<CFKitsuneSystem>().EnsureOrb(mob, orb);
+        }
         RemComp<Content.Server.CF.Actions.CFObjectReadingSpentComponent>(mob);
         _dailyChoices.Apply(mob);
         _runes.RestoreTattoo(mob);

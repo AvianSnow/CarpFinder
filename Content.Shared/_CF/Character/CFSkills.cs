@@ -141,6 +141,8 @@ public static class CFSkills
 
         // A wasted early pick cannot turn into a master increase on reaching level 7.
         var rank = RaiseRank(GetSkillRank(cls, background, skillId, trained), increases);
+        if (level >= 5 && SkilledHumanSkill(build, ancestryId) == skillId && rank < CFProficiencyRank.Expert)
+            rank = CFProficiencyRank.Expert;
         for (var at = 2; at <= Math.Min(level, CFExperienceComponent.MaxLevel); at++)
         {
             if (at is 7 or 9 && CFLevelUp.Pick(build, CFLevelSlot.SkillIncrease, at) == skillId)
@@ -150,6 +152,13 @@ public static class CFSkills
         }
 
         return rank;
+    }
+
+    public static string? SkilledHumanSkill(CFCharacterBuildData build, string? ancestryId)
+    {
+        return ancestryId == "Human" && build.Heritage?.Id == "SkilledHuman"
+            ? build.OptionPicks.FirstOrDefault(p => p.Source == "SkilledHuman" && p.Slot == 0)?.Value
+            : null;
     }
 
     /// <summary>Whether this build meets a feat's skill requirement at a level.</summary>
@@ -178,6 +187,15 @@ public static class CFSkills
         CFFeatPrototype feat,
         int level)
     {
+        if (feat.ID is "CFAdaptedCantrip" or "CFAdaptiveAdept")
+        {
+            if (build.Class is not { } caster || !prototypes.TryIndex(caster, out var cls) || cls.Spellcasting == null)
+                return false;
+            if (feat.ID == "CFAdaptiveAdept" && (!CFSpellSlots.ForClass(cls, level).Any(slot => slot.Rank >= 3)
+                || CFOptionChoices.Allowed(prototypes, feat.Choices[0], build, ancestryId, feat.ID).Count == 0))
+                return false;
+        }
+
         if (feat.RequiresHeritage.Count > 0 && (build.Heritage is not { } heritage || !feat.RequiresHeritage.Contains(heritage)))
         {
             if (feat.HeritageAlternativeFeat is not { } alternative

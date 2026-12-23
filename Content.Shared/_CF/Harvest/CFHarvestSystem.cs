@@ -136,7 +136,7 @@ public sealed partial class CFHarvestSystem : EntitySystem
     public bool CanHarvest(EntityUid user)
     {
         return TryComp(user, out CFCombatantComponent? combat)
-               && CFDefense.SkillRank(_prototypes, combat, Skill) >= CFProficiencyRank.Trained;
+               && CFDefense.CanAttemptTrainedAction(_prototypes, combat, Skill);
     }
 
     /// <summary>

@@ -254,7 +254,6 @@
     - { rank: 0, index: 1, spell: CausticBlast }
     - { rank: 0, index: 2, spell: Shield }
     - { rank: 0, index: 3, spell: DetectMagic }
-    - { rank: 0, index: 4, spell: Light }
     - { rank: 1, index: 0, spell: DizzyingColors }
     - { rank: 1, index: 1, spell: ForceBarrage }
     - { rank: 1, index: 2, spell: GrimTendrils }

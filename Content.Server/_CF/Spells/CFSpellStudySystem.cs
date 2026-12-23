@@ -54,7 +54,7 @@ public sealed partial class CFSpellStudySystem : EntitySystem
         foreach (var tradition in spell.Traditions)
         {
             var choice = StudySkill(tradition);
-            if (CFDefense.SkillRank(_prototypes, combat, choice.Skill) < CFProficiencyRank.Trained)
+            if (!CFDefense.CanAttemptTrainedAction(_prototypes, combat, choice.Skill))
                 continue;
             var bonus = CFDefense.SkillModifier(_prototypes, combat, abilities, choice.Skill, choice.Ability,
                 _conditions.SkillBonus(user, choice.Skill) + _identify.SeerBonus(user, choice.Skill));

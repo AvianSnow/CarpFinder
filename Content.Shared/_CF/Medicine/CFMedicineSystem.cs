@@ -474,10 +474,10 @@ public sealed partial class CFMedicineSystem : EntitySystem
     private bool CanTreat(EntityUid user)
     {
         if (TryComp(user, out CFCombatantComponent? combat)
-            && (CFDefense.SkillRank(_prototypes, combat, Skill) >= CFProficiencyRank.Trained
-                || UsesCrafting(user) && CFDefense.SkillRank(_prototypes, combat, "Crafting") >= CFProficiencyRank.Trained
+            && (CFDefense.CanAttemptTrainedAction(_prototypes, combat, Skill)
+                || UsesCrafting(user) && CFDefense.CanAttemptTrainedAction(_prototypes, combat, "Crafting")
                 || CompOrNull<CFCombatOptionsComponent>(user)?.NaturalMedicine == true
-                && CFDefense.SkillRank(_prototypes, combat, "Nature") >= CFProficiencyRank.Trained))
+                && CFDefense.CanAttemptTrainedAction(_prototypes, combat, "Nature")))
             return true;
 
         _popup.PopupEntity(Loc.GetString("cf-medicine-untrained"), user, user);

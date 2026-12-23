@@ -213,7 +213,8 @@ public sealed partial class CFWeaponSystem : EntitySystem
             counts = CFWeaponCategory.Simple;
             rank = rank < CFProficiencyRank.Trained ? CFProficiencyRank.Trained : rank;
         }
-        else if (IsFamiliarByTrait(combat, item))
+        else if (IsFamiliarByTrait(combat, item)
+                 || combat.UnconventionalWeapon is { } chosen && MetaData(item).EntityPrototype?.ID == chosen.Id)
         {
             counts = counts == CFWeaponCategory.Advanced ? CFWeaponCategory.Martial : CFWeaponCategory.Simple;
         }

@@ -55,7 +55,7 @@ public sealed partial class CFIdentifySystem
     {
         return HasComp<CFItemComponent>(item) && IsAlchemy(item) && !Knows(user, item)
             && TryComp(user, out CFCombatantComponent? combat) && HasComp<CFAbilityScoreComponent>(user)
-            && CFDefense.SkillRank(_prototypes, combat, "Crafting") >= CFProficiencyRank.Trained
+            && CFDefense.CanAttemptTrainedAction(_prototypes, combat, "Crafting")
             && _mobs.IsAlive(user) && HasToolkit(user) && _interaction.InRangeUnobstructed(user, item);
     }
 

@@ -274,6 +274,7 @@ public static class CFLevelUp
         int level)
     {
         return prototypes.EnumeratePrototypes<CFAbilitySkillPrototype>()
+            .Where(skill => level != 5 || CFSkills.SkilledHumanSkill(build, ancestryId) != skill.ID)
             .Where(skill => CFSkills.BuildRank(prototypes, build, ancestryId, skill.ID, level - 1)
                 < (level >= 7 ? CFProficiencyRank.Master : CFProficiencyRank.Expert))
             .OrderBy(skill => skill.Order)

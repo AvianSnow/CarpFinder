@@ -83,8 +83,11 @@ public static class CFAttributeMath
         return choices;
     }
 
-    public static int CountAncestryFreeBoosts(CFAncestryPrototype ancestry)
+    public static int CountAncestryFreeBoosts(CFAncestryPrototype ancestry, bool alternate = false)
     {
+        if (alternate)
+            return 2;
+
         var count = 0;
         foreach (var boost in ancestry.AbilityBoosts)
         {
@@ -93,6 +96,28 @@ public static class CFAttributeMath
         }
 
         return count;
+    }
+
+    public static bool CanChooseAncestryBoost(CFAncestryPrototype ancestry, CFAbility ability, bool alternate)
+        => Enum.IsDefined(ability) && (alternate || !ancestry.AbilityBoosts.Contains((CFAbilityBoost) ability));
+
+    // Player Core, Character Creation, Alternate Ancestry Boosts. An invalid pair cannot cancel a flaw.
+    public static bool AncestryBoostsComplete(CFAncestryPrototype ancestry, CFCharacterBuildData build)
+    {
+        var choices = build.AncestryFreeBoosts;
+        return choices.Count == CountAncestryFreeBoosts(ancestry, build.AlternateAncestryBoosts)
+               && choices.Distinct().Count() == choices.Count
+               && choices.All(choice => CanChooseAncestryBoost(ancestry, choice, build.AlternateAncestryBoosts));
+    }
+
+    /// <summary>Allow partial drafts, but never award a repeated, fixed or out-of-range attribute.</summary>
+    public static IEnumerable<CFAbility> ValidAncestryBoosts(CFAncestryPrototype ancestry, CFCharacterBuildData build)
+    {
+        if (build.AlternateAncestryBoosts)
+            return AncestryBoostsComplete(ancestry, build) ? build.AncestryFreeBoosts : Array.Empty<CFAbility>();
+
+        return build.AncestryFreeBoosts.Where(choice => CanChooseAncestryBoost(ancestry, choice, false))
+            .Distinct().Take(CountAncestryFreeBoosts(ancestry));
     }
 
     public static Dictionary<CFAbility, int> ComputeModifiers(
@@ -105,18 +130,19 @@ public static class CFAttributeMath
 
         if (ancestry != null)
         {
-            foreach (var boost in ancestry.AbilityBoosts)
+            if (!build.AlternateAncestryBoosts || !AncestryBoostsComplete(ancestry, build))
             {
-                if (boost == CFAbilityBoost.Free)
-                    continue;
+                foreach (var boost in ancestry.AbilityBoosts)
+                {
+                    if (boost != CFAbilityBoost.Free)
+                        ApplyBoost(mods, (CFAbility) boost);
+                }
 
-                ApplyBoost(mods, (CFAbility)boost);
+                foreach (var flaw in ancestry.AbilityFlaws)
+                    mods[flaw] -= 1;
             }
 
-            foreach (var flaw in ancestry.AbilityFlaws)
-                mods[flaw] -= 1;
-
-            foreach (var free in build.AncestryFreeBoosts)
+            foreach (var free in ValidAncestryBoosts(ancestry, build))
                 ApplyBoost(mods, free);
         }
 

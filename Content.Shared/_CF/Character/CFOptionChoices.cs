@@ -219,7 +219,14 @@ public static class CFOptionChoices
         }
 
         if (choice.Kind == CFOptionChoiceKind.Named)
-            return choice.Options.Select(option => NamedPrefix + option).ToList();
+        {
+            var options = choice.Options.Select(option => NamedPrefix + option).ToList();
+            if (source == "CFUnconventionalWeaponry" && (build?.Class is not { } classId
+                || !prototypes.TryIndex(classId, out var cls)
+                || CFSkills.GetAttackRank(cls, "MartialWeapons") < CFProficiencyRank.Trained))
+                options.RemoveAll(value => value is "pick:CFDwarvenWarAxe" or "pick:CFDwarvenScattergun");
+            return options;
+        }
 
         if (choice.Kind == CFOptionChoiceKind.WeaponGroup)
             return Enum.GetNames<CFWeaponGroup>().ToList();
@@ -263,12 +270,34 @@ public static class CFOptionChoices
                 : CFSkills.Column1.Concat(CFSkills.Column2).Concat(CFSkills.Column3).ToList();
         }
 
+        if (source is "CFAdaptedCantrip" or "CFAdaptiveAdept")
+        {
+            if (build == null || CFSpellSlots.TraditionOf(prototypes, build) is not { } own)
+                return new();
+
+            var adept = source == "CFAdaptiveAdept";
+            var adapted = build.OptionPicks.FirstOrDefault(p => p.Source == "CFAdaptedCantrip" && p.Slot == 0)?.Value;
+            CFSpellPrototype? first = null;
+            if (adept && (adapted == null || !prototypes.TryIndex(adapted, out first)
+                || first.Rank != 0 || first.Rarity != CFRarity.Common || first.HasTradition(own)
+                || !prototypes.HasIndex<EntityPrototype>("CF" + adapted)))
+                return new();
+
+            return prototypes.EnumeratePrototypes<CFSpellPrototype>()
+                .Where(spell => spell.Rarity == CFRarity.Common && !spell.HasTradition(own)
+                    && spell.Traditions.Count > 0 && prototypes.HasIndex<EntityPrototype>("CF" + spell.ID)
+                    && (spell.Rank == 0 || adept && spell.Rank == 1)
+                    && (first == null || spell.ID != first.ID && spell.Traditions.Any(first.HasTradition)))
+                .Select(spell => spell.ID).ToList();
+        }
+
         var traditions = SpellTraditions(choice, build, source);
 
         // A cantrip, or for a Spell choice a common spell of its rank.
         var rank = choice.Kind == CFOptionChoiceKind.Spell ? Math.Max(1, choice.SpellRank) : 0;
         return prototypes.EnumeratePrototypes<CFSpellPrototype>()
             .Where(spell => spell.Rank == rank
+                            && (choice.Options.Count == 0 || choice.Options.Contains(spell.ID))
                             && (rank == 0 || spell.Rarity == CFRarity.Common)
                             && prototypes.HasIndex<EntityPrototype>("CF" + spell.ID)
                             && (traditions.Count == 0 || traditions.Any(spell.HasTradition)))

@@ -145,6 +145,15 @@ public sealed partial class CFCombatantComponent : Component
     [DataField, AutoNetworkedField]
     public List<EntProtoId> FamiliarWeapons = new();
 
+    [DataField, AutoNetworkedField]
+    public EntProtoId? UnconventionalWeapon;
+
+    [DataField, AutoNetworkedField]
+    public bool UntrainedImprovisation;
+
+    [DataField, AutoNetworkedField]
+    public bool CleverImproviser;
+
     /// <summary>The favored weapon of the character's deity.</summary>
     [DataField, AutoNetworkedField]
     public List<EntProtoId> FavoredWeapons = new();

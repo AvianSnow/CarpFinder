@@ -1,7 +1,9 @@
 using System.Linq;
 using Content.Shared.CF.Character.Grants;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Lighting;
+using Content.Shared.CF.Spells;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Character;
@@ -17,6 +19,44 @@ public sealed partial class CFCharacterFeatureSystem
     {
         return TryComp(mob, out CFCharacterFeaturesComponent? features)
             && features.Dreams.Any(grant => grant.Ability == ability);
+    }
+
+    private void TrackAttack(EntityUid mob, string source, CFGrantUnarmedAttack attack)
+    {
+        var features = Comp<CFCharacterFeaturesComponent>(mob);
+        var options = EnsureComp<CFCombatOptionsComponent>(mob);
+        features.OriginalAttack ??= new CFGrantUnarmedAttack
+        {
+            Dice = options.NaturalDice,
+            Die = options.NaturalDie,
+            DamageType = options.NaturalType,
+            Finesse = options.NaturalFinesse,
+            Agile = options.NaturalAgile,
+            Deadly = options.NaturalDeadly,
+            Versatile = options.NaturalVersatile,
+        };
+        features.NaturalAttacks.Add((source, attack));
+    }
+
+    private void RestoreAttacks(EntityUid mob, CFCharacterFeaturesComponent features,
+        CFCombatOptionsComponent options, HashSet<string> removed)
+    {
+        if (features.OriginalAttack is not { } original
+            || features.NaturalAttacks.RemoveAll(entry => removed.Contains(entry.Source)) == 0)
+            return;
+
+        options.NaturalDice = original.Dice;
+        options.NaturalDie = original.Die;
+        options.NaturalType = original.DamageType;
+        options.NaturalFinesse = original.Finesse;
+        options.NaturalAgile = original.Agile;
+        options.NaturalDeadly = original.Deadly;
+        options.NaturalVersatile = original.Versatile;
+        Dirty(mob, options);
+        foreach (var (source, attack) in features.NaturalAttacks)
+            attack.Apply(EntityManager, new CFGrantArgs(mob, source));
+        if (features.NaturalAttacks.Count == 0)
+            features.OriginalAttack = null;
     }
 
     private void TrackSenses(EntityUid mob, string source, CFGrant grant)
@@ -74,8 +114,12 @@ public sealed partial class CFCharacterFeatureSystem
             if (!source.StartsWith(taken, StringComparison.Ordinal))
                 continue;
             var id = source[taken.Length..];
-            if (_prototypes.TryIndex<CFFeatPrototype>(id, out var feat) && feat.Ancestry != null
-                && !feats.Any(current => current.ID == id))
+            // The class spellbook is recreated on every build and the chosen cantrip may change.
+            if (id == "CFKitsuneSpellFamiliarity")
+                EntityManager.System<CFSpellbookSystem>().RemoveEntry(mob, "innate:Kitsune");
+            if (id is "CFKitsuneSpellFamiliarity" or "CFAdaptedCantrip" or "CFAdaptiveAdept"
+                || _prototypes.TryIndex<CFFeatPrototype>(id, out var feat)
+                && feat.Ancestry != null && !feats.Any(current => current.ID == id))
             {
                 removed.Add(source);
                 removed.Add($"feat:{id}");
@@ -84,9 +128,41 @@ public sealed partial class CFCharacterFeatureSystem
 
         if (removed.Count > 0)
         {
+            if (removed.Contains("feat:CFSevenChangesPerformance") && !feats.Any(current => current.ID == "CFQuickDisguise"))
+            {
+                removed.Add("feat:CFQuickDisguise");
+                removed.Add("featTaken:CFQuickDisguise");
+            }
+            if (removed.Contains("feat:CFCleverImproviser") && TryComp(mob, out CFCombatantComponent? combat))
+            {
+                combat.CleverImproviser = false;
+                if (!feats.Any(current => current.ID == "CFUntrainedImprovisation"))
+                {
+                    combat.UntrainedImprovisation = false;
+                    removed.Add("feat:CFUntrainedImprovisation");
+                    removed.Add("featTaken:CFUntrainedImprovisation");
+                }
+                Dirty(mob, combat);
+            }
             features.RetiredSources.UnionWith(removed.Where(source => !source.StartsWith("featTaken:", StringComparison.Ordinal)));
             features.Applied.ExceptWith(removed);
             features.Dreams.RemoveWhere(grant => removed.Contains(grant.Source));
+            if (TryComp(mob, out CFCombatOptionsComponent? options))
+            {
+                RestoreAttacks(mob, features, options, removed);
+                foreach (var (option, sources) in features.OptionSources.ToArray())
+                {
+                    if (!SimpleOptions.TryGetValue(option, out var set))
+                        continue;
+                    sources.ExceptWith(removed);
+                    if (sources.Count != 0)
+                        continue;
+
+                    features.OptionSources.Remove(option);
+                    set(options, false);
+                    Dirty(mob, options);
+                }
+            }
             foreach (var (uid, sources) in features.ActionSources.ToArray())
             {
                 sources.ExceptWith(removed);

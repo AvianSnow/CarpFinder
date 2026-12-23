@@ -104,15 +104,16 @@ public static class CFSpellSlots
     public const int BonusRank = -1;
 
     /// <summary>The slots a class has at <paramref name="level"/>: none for a class that does not cast. The lobby builds level 1.</summary>
-    public static IReadOnlyList<CFSpellRankSlots> ForClass(CFClassPrototype? cls, int level = 1)
+    public static IReadOnlyList<CFSpellRankSlots> ForClass(CFClassPrototype? cls, int level = 1, CFCharacterBuildData? build = null)
     {
         var ranks = new List<CFSpellRankSlots>();
         var casting = cls?.Spellcasting;
         if (casting == null)
             return ranks;
 
-        if (casting.Cantrips > 0)
-            ranks.Add(new CFSpellRankSlots(0, casting.Cantrips));
+        var cantrips = casting.Cantrips - (build?.AncestryFeat?.Id == "CFAdaptedCantrip" ? 1 : 0);
+        if (cantrips > 0)
+            ranks.Add(new CFSpellRankSlots(0, cantrips));
 
         var slots = casting.SlotsAt(level);
         for (var i = 0; i < slots.Count; i++)
@@ -147,10 +148,21 @@ public static class CFSpellSlots
         if (TraditionOf(prototypes, build) is not { } tradition)
             return result;
 
+        // Adapted Cantrip occupies a normal cantrip slot. A stale or forged extra pick cannot restore that slot.
+        var limit = build.AncestryFeat?.Id == "CFAdaptedCantrip" && build.Class is { } classId
+            ? Math.Max(0, (prototypes.Index(classId).Spellcasting?.Cantrips ?? 1) - 1)
+            : int.MaxValue;
+        var cantrips = 0;
         foreach (var pick in build.Spells)
         {
+            if (pick.Rank == 0 && (pick.Index >= limit || cantrips >= limit))
+                continue;
             if (pick.HasSpell && prototypes.TryIndex(pick.Spell, out var spell) && spell.HasTradition(tradition))
+            {
+                if (pick.Rank == 0)
+                    cantrips++;
                 result.Add(pick);
+            }
         }
 
         return result;

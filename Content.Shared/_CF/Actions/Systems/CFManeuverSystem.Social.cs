@@ -175,7 +175,7 @@ public sealed partial class CFManeuverSystem
     private bool CanFeint(EntityUid user, EntityUid target)
     {
         if (!TryComp(user, out CFCombatantComponent? combat)
-            || CFDefense.SkillRank(_prototypes, combat, FeintSkill) < CFProficiencyRank.Trained)
+            || !CFDefense.CanAttemptTrainedAction(_prototypes, combat, FeintSkill))
             return false;
 
         var reach = CFFlanking.DefaultReachFeet;

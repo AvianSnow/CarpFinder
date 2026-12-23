@@ -1,0 +1,9 @@
+cf-feat-kitsune-spell-familiarity = Kitsune Spell Familiarity
+cf-feat-kitsune-spell-familiarity-desc = Each day, choose Daze, Forbidding Ward or Figment as an innate divine cantrip.
+cf-feat-star-orb = Star Orb
+cf-feat-star-orb-desc = You gain an immobile stone familiar of light Bulk. Carry it or leave it near allies for Rekindled Light.
+cf-kitsune-fox = fox
+cf-kitsune-human = human
+cf-kitsune-fear = Invigorating Fear grants you temporary Hit Points.
+cf-kitsune-privilege = Invoke Celestial Privilege protects you against divine effects.
+cf-kitsune-rekindle = The star orb flashes and restores your health.

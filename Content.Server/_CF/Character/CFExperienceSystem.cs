@@ -413,6 +413,11 @@ public sealed partial class CFExperienceSystem : EntitySystem
             _ => null,
         };
 
+        // Skilled Human raises the validated heritage pick before the player spends this level's increase.
+        if (combat.Level == 5 && xp.OptionPicks.Find(pick => pick.Source == "SkilledHuman" && pick.Slot == 0) is { } skilled
+            && CFDefense.PermanentSkillRank(_prototypes, combat, skilled.Value) < CFProficiencyRank.Expert)
+            combat.SkillIncreases.Add(skilled.Value);
+
         // Do not bank a wasted early increase for an automatic promotion at level 7.
         var limit = combat.Level >= 7 ? CFProficiencyRank.Master : CFProficiencyRank.Expert;
         if (!string.IsNullOrEmpty(increase) && CFDefense.PermanentSkillRank(_prototypes, combat, increase) < limit)

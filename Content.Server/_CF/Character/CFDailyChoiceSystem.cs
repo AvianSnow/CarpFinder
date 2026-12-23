@@ -87,7 +87,9 @@ public sealed partial class CFDailyChoiceSystem : EntitySystem
 
         foreach (var source in changed)
         {
-            _features.ApplyOptionPicks(mob, source);
+            // Preserve a feat's casting entry when a daily cantrip changes.
+            _features.ApplyOptionPicks(mob, source, _prototypes.TryIndex<CFFeatPrototype>(source, out var feat)
+                ? feat.Choices : null);
         }
 
         if (changed.Count > 0)
