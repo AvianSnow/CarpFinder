@@ -1,6 +1,6 @@
 # Hunting spider, the common giant spider. Creature 1, Medium, Animal. Monster Core p. 320. Recall Knowledge DC 15.
 # The body is the stock tarantula's. It leaves out stock's Spider component, which would spawn stock webs.
-# Hunting spider venom is on CFStrikeRider. The web Strike and Web Trap are the CFActWebShot action. Not in yet: web sense, Spring Upon Prey, Descend on a Web, and the climb Speed.
+# Hunting spider venom is on CFStrikeRider. The web Strike and Web Trap are the CFActWebShot action. Not in yet: web sense, Spring Upon Prey, and Descend on a Web.
 - type: entity
   parent: [CFBaseCreature]
   id: CFMobHuntingSpider
@@ -82,6 +82,7 @@
         Wisdom: 2
         Charisma: -4
     - type: CFCombatOptions
+      climbFeet: 25
       naturalDice: 1
       naturalDie: 6
       naturalType: Piercing

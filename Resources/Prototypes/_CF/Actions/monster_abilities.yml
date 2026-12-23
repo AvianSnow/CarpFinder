@@ -12,8 +12,8 @@
     traits: [ Auditory, Linguistic, Occult ]
 
 # Bloodcurdling Screech (owlbear, Bestiary): 1 action, an 80-foot emanation, DC 20 Will. The rules make each creature
-# immune for a minute: here the owlbear cannot screech again for a minute. Screeching Advance is left out, since a
-# Stride costs nothing here.
+# immune for a minute: here the owlbear cannot screech again for a minute. Screeching Advance tracks additional
+# creatures entering the emanation as the owlbear moves.
 - type: entity
   parent: CFActivityInstant
   id: CFActOwlbearScreech

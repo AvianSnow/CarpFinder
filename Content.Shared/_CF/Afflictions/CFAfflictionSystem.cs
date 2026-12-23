@@ -330,7 +330,7 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         _conditions.SetMarker(uid, CFConditionKind.Cursed, curse);
     }
 
-    private TimeSpan WorldTime(float worldMinutes)
+    internal TimeSpan WorldTime(float worldMinutes)
     {
         var query = EntityQueryEnumerator<CFTimeComponent>();
         if (query.MoveNext(out var clock)

@@ -82,10 +82,10 @@ Follow [the creature import notes](importcreatures.md) and reuse the pyro's GOAP
 - [ ] Finish Running Reload as a single AI action, ranged javelin tactics and deliberate hiding before an ambush.
 - [ ] Allow Telekinetic Hand to keep an object suspended. Current movement is immediate and stays on one grid.
 - [x] Prevent death from accumulating dying levels while regeneration is active. Apply disabling damage before checking the death threshold.
-- [ ] Mauler, charges and rushes, the viper's Coil, Worry, Draconic Frenzy, Twisting Tail and Screeching Advance.
-- [ ] Zombie Bite, the ghoul's Consume Flesh, Ghoul Whispers and Swift Leap.
-- [ ] Base a monster's threat range on body reach. Let players cut webs and tongues.
-- [ ] **Monster climb and swim Speeds.** The giant centipede has no art; the black bear is only in the legacy bestiary.
+- [x] Mauler, charges and rushes, the viper's Coil, Worry, Draconic Frenzy, Twisting Tail and Screeching Advance.
+- [x] Zombie Bite, the ghoul's Consume Flesh, Ghoul Whispers and Swift Leap.
+- [x] Base a monster's threat range on body reach. Let players cut webs and tongues.
+- [x] Apply climb speed on ladders and swim speed in water. Add the giant centipede with borrowed worm art and the legacy black bear.
 
 - [x] Give the yellow musk thrall extended reach when wounded, restricted reactions and a pollen link. Add gourd ensnare, ranged seeds and pods, leshy shape changes, plant speech through shared languages and Verdant Burst.
 - [ ] Finish the creeper's line-shaped pollen spray, routing around obstacles and Bore into Brain. Replace the fixed Slime Rot onset with a roll.
@@ -119,6 +119,21 @@ The Tools build and all 179 targeted tests passed. A headless client stayed in g
 - [x] Fix the werewolf's sprite cleanup exception on disconnect. Test removing layers during a transformation and despawning in hybrid form.
 
 The 2B checks preceded the late registration change. The corrected Tools build passed all 12 focused tests. The client stayed in game for 3m02s with a werewolf spawned and returned to the menu without a sprite exception.
+
+## Stage 2D. Monster abilities and immobilization
+
+- [x] Verify beast techniques, cutting webs and tongues, climbing, swimming, undead abilities, black bears and giant centipedes.
+- [x] Fix condition queries that overlooked the immobilized flag. Verify Twisting Tail and ending the effect.
+
+- [x] Add Steal Shadow, shadow spawn, flight and Slink. Adjacent cover or creatures stand in for hiding places.
+
+Draconic Frenzy attacks one target. Twisting Tail interrupts movement for half a second. Screeching Advance shares the screech cooldown. Climbing currently uses ladders.
+
+The Tools build and 253 tests passed. A headless client stayed in game for 3m01s and returned to the menu cleanly. The linter reported 262 unrelated errors.
+
+## Stage 2E. Overlapping conditions
+
+- [ ] Keep Steal Shadow separate from other sources of enfeebled so recovery cannot remove an unrelated penalty. Test equal values and the HUD.
 
 ## Stage 3. Ancestries and heritages
 

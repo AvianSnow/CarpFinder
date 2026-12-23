@@ -1,6 +1,6 @@
 # Giant Viper. Creature 2, Medium, Animal. Monster Core p. 316. Recall Knowledge DC 16.
 # Fangs with giant viper venom (Afflictions/monsters.yml).
-# Not in: Coil, which gives its fangs 10 feet of reach and a Reactive Strike, and its climb and swim Speeds.
+# Coil extends its fangs until its next Strike.
 - type: entity
   parent: [CFBaseCreature]
   id: CFMobGiantViper
@@ -82,7 +82,12 @@
         onHit:
         - !type:CFExposeAfflictionEffect
           affliction: GiantViperVenom
+    - type: CFBeastTechnique
+      technique: Coil
+    - type: CFTerrainWalker
+      swimFeet: 20
     - type: CFCombatOptions
+      climbFeet: 20
       naturalDice: 1
       naturalDie: 8
       naturalType: Piercing

@@ -85,6 +85,10 @@ public sealed partial class CFMonsterAttack
     [DataField]
     public bool NeedsGrabbed;
 
+    /// <summary>Zombie Bite requires a hold for the Strike itself. Gnaw still lands as a plain beak.</summary>
+    [DataField]
+    public bool RequiresHold;
+
     /// <summary>Run on a creature this attack damages: venom, extra acid, a condition.</summary>
     [DataField]
     public List<CFEffect> OnHit = new();
@@ -134,6 +138,7 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
         stats = new CFStrikeWeaponStats(Math.Max(1, attack.Dice), attack.Die, attack.DamageType, proficiency, traits)
         {
             PrintedAttack = attack.Attack,
+            NeedsGrabbed = attack.RequiresHold,
             PrintedDamage = attack.Bonus,
         };
         return true;
@@ -302,8 +307,7 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
 
         if (TryCurrent(ent, out var attack) && args.Degree.IsSuccess() && _mobState.IsAlive(args.Target))
         {
-            // What only bites a held creature (Gnaw) is a plain hit on anything else: a player's pick from the menu,
-            // or a grab that ended before the swing.
+            // Check the hold again before applying a rider.
             if (args.Damage > 0 && attack.OnHit.Count > 0 && (!attack.NeedsGrabbed || Holds(ent, args.Target)))
             {
                 _effects.Run(attack.OnHit, new CFEffectArgs
@@ -318,9 +322,22 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
                 });
             }
 
-            // A player in the body grabs, trips and shoves with its own inputs.
-            if (attack.FollowUp != CFFollowUp.None && !HasComp<ActorComponent>(ent))
-                _maneuvers.FollowUp(ent, args.Target, attack.FollowUp, attack.FollowUpFree);
+            // A player can arm a monster's jaw or claw Grab even when its body has no hands.
+            var armed = CompOrNull<CFBeastTechniqueComponent>(ent);
+            if (armed is { GrabOnHit: true } && HasComp<ActorComponent>(ent)
+                && (attack.FollowUp == CFFollowUp.Grab || armed.Technique == CFBeastTechnique.Worry))
+            {
+                armed.GrabOnHit = false;
+                _maneuvers.FollowUp(ent, args.Target, CFFollowUp.Grab, attack.FollowUpFree);
+            }
+            else if (attack.FollowUp != CFFollowUp.None && !HasComp<ActorComponent>(ent))
+            {
+                // A dire wolf can seize prey for Worry or knock down a creature already in its jaws.
+                var followUp = attack.FollowUp == CFFollowUp.Knockdown
+                    && CompOrNull<CFBeastTechniqueComponent>(ent)?.Technique == CFBeastTechnique.Worry
+                    && !Holds(ent, args.Target) ? CFFollowUp.Grab : attack.FollowUp;
+                _maneuvers.FollowUp(ent, args.Target, followUp, attack.FollowUpFree);
+            }
 
             if (HasComp<CFGhoulWhispersComponent>(ent) && !HasComp<ActorComponent>(ent))
                 EntityManager.System<CFAfflictionSystem>().Whisper(ent, args.Target, spendAction: true);

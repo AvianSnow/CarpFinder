@@ -1,4 +1,4 @@
-# Velociraptor. Creature 1, Small. Monster Core p. 96. Jaws and talon (CFMonsterAttacks), and Pack Attack. Leaping Charge is not in yet.
+# Velociraptor. Creature 1, Small. Monster Core p. 96. Jaws and talon (CFMonsterAttacks), and Pack Attack.
 - type: entity
   parent: CFBaseCreature
   id: CFMobVelociraptor
@@ -71,6 +71,8 @@
         bonus: 3
         damageType: Slashing
         traits: [ Agile, Finesse ]
+    - type: CFBeastTechnique
+      technique: LeapingCharge
     - type: CFCombatOptions
       naturalDice: 1
       naturalDie: 6

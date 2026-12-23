@@ -1,6 +1,6 @@
 # Plague Zombie. Creature 1, Medium, Mindless Undead Unholy Zombie. Monster Core p. 356. Recall Knowledge DC 15.
 # Fist with Grab and zombie rot (Afflictions/monsters.yml), slowed 1 for good, weakness to slashing and vitality.
-# Not in yet: Zombie Bite. Zombie rot stops at stage 4: rising as a plague zombie at stage 5 is left out.
+# Zombie rot stops at stage 4: rising as a plague zombie at stage 5 is left out.
 # The sprite is the zombie shambler's, tinted.
 - type: entity
   parent: [CFBaseCreature]
@@ -98,6 +98,16 @@
         bonus: 4
         damageType: Bludgeoning
         followUp: Grab
+        onHit:
+        - !type:CFExposeAfflictionEffect
+          affliction: ZombieRot
+      - name: Zombie Bite
+        attack: 9
+        die: 12
+        bonus: 4
+        damageType: Piercing
+        needsGrabbed: true
+        requiresHold: true
         onHit:
         - !type:CFExposeAfflictionEffect
           affliction: ZombieRot

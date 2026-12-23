@@ -1,8 +1,5 @@
 # Shadow. Creature 4, Medium, Incorporeal Undead Unholy. Monster Core p. 296. Recall Knowledge DC 19.
-# Shadow hand deals void damage and leaves its target enfeebled 1 for a minute, which stands in for Steal Shadow:
-# the rules make that a second action, let it stack to enfeebled 4, and pull a shadow spawn free at 3.
 # Magical light on the attacker or weapon bypasses the extra resistance to nonmagical attacks.
-# Slink in Shadows, shadow spawn and its fly Speed remain open.
 # The sprite is Crystall Edge's shadow eater, which has no dead state.
 - type: entity
   parent: [CFBaseCreature]
@@ -30,6 +27,9 @@
     - type: MovementSpeedModifier
       baseWalkSpeed: 3
       baseSprintSpeed: 5.4
+    - type: CFShadow
+    - type: ActionGrant
+      actions: [ CFActStealShadow ]
     - type: CFSenses
       darkvision: true
     - type: NightVision
@@ -67,6 +67,7 @@
       level: 4
       armorClass: 20
       speedFeet: 30
+      flySpeedFeet: 30
       maxHp: 40
       currentHp: 40
       printedFortitude: 8
@@ -98,12 +99,7 @@
         die: 6
         bonus: 3
         damageType: Void
-        traits: [ Finesse ]
-        onHit:
-        - !type:CFApplyConditionEffect
-          condition: Enfeebled
-          value: 1
-          durationSeconds: 60
+        traits: [ Finesse, Magical ]
     - type: CFCombatOptions
       naturalDice: 2
       naturalDie: 6
@@ -113,6 +109,7 @@
     - type: CFTrait
       traits:
         - Incorporeal
+        - Flying
         - Undead
         - Unholy
     - type: MobThresholds

@@ -841,6 +841,10 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool ClimbSpeed;
 
+    /// <summary>A printed climb Speed in feet, when the creature has one.</summary>
+    [DataField, AutoNetworkedField]
+    public int ClimbFeet;
+
     /// <summary>A climb Speed until this time (Mountaineering Training).</summary>
     [DataField, AutoNetworkedField]
     public TimeSpan ClimbSpeedUntil;

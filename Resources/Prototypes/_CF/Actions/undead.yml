@@ -1,0 +1,29 @@
+- type: entity
+  parent: CFActivityTarget
+  id: CFActConsumeFlesh
+  name: Consume Flesh
+  description: Feed on an adjacent corpse less than an hour old. You can heal from each corpse only once.
+  components:
+  - type: CFConsumeFleshAction
+  - type: CFTrait
+    traits: [ Manipulate ]
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSwiftLeap
+  name: Swift Leap
+  description: Leap forward up to half your Speed without provoking reactions.
+  components:
+  - type: CFSwiftLeapAction
+  - type: CFTrait
+    traits: [ Move ]
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActStealShadow
+  name: Steal Shadow
+  description: After hitting a living creature with your shadow hand, increase its enfeebled value by one, up to four. At three, its shadow becomes your ally.
+  components:
+  - type: CFStealShadowAction
+  - type: CFTrait
+    traits: [ Divine ]

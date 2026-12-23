@@ -1,0 +1,39 @@
+# Giant centipede venom, Monster Core. Six rounds at most.
+- type: cfAffliction
+  id: WildGiantCentipedeVenom
+  dc: 14
+  traits: [ Poison ]
+  maxSeconds: 36
+  exposureCooldownSeconds: 1
+  stages:
+  - seconds: 6
+    effects:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 6
+      damageType: Poison
+      scaleByDegree: false
+  - seconds: 6
+    effects:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 8
+      damageType: Poison
+      scaleByDegree: false
+    - !type:CFApplyConditionEffect
+      condition: OffGuard
+      durationSeconds: 6
+  - seconds: 6
+    effects:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 12
+      damageType: Poison
+      scaleByDegree: false
+    - !type:CFApplyConditionEffect
+      condition: OffGuard
+      durationSeconds: 6
+    - !type:CFApplyConditionEffect
+      condition: Clumsy
+      value: 1
+      durationSeconds: 6

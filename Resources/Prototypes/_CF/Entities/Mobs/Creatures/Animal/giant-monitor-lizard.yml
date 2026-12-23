@@ -1,6 +1,6 @@
 # Giant Monitor Lizard. Creature 2, Medium, Animal. Monster Core p. 224. Recall Knowledge DC 16.
 # Jaws with Grab and monitor lizard venom (Afflictions/monsters.yml).
-# Not in: Lurching Charge, and its swim Speed.
+# Lurching Charge applies the attack bonus after 20 feet of displacement.
 - type: entity
   parent: [CFBaseCreature]
   id: CFMobGiantMonitorLizard
@@ -80,6 +80,10 @@
         onHit:
         - !type:CFExposeAfflictionEffect
           affliction: MonitorLizardVenom
+    - type: CFBeastTechnique
+      technique: LurchingCharge
+    - type: CFTerrainWalker
+      swimFeet: 30
     - type: CFCombatOptions
       naturalDice: 1
       naturalDie: 10

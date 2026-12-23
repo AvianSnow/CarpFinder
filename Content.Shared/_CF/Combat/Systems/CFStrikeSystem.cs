@@ -155,6 +155,14 @@ public sealed partial class CFStrikeSystem : EntitySystem
             return;
         }
 
+        if (HasComp<CFBeastTechniqueComponent>(args.User))
+        {
+            var swing = new CFBeastSwingEvent(args.HitEntities);
+            RaiseLocalEvent(args.User, ref swing);
+            if (swing.Handled)
+                return;
+        }
+
         var fist = UnarmedStats(args.User);
         if (TryComp(args.User, out CFHydraComponent? hydra)
             && EntityManager.System<CFHydraSystem>().TryAssault(args.User, hydra, args.HitEntities, fist))
@@ -801,6 +809,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (melee && _net.IsServer && _conditions.IsConfused(user))
             target = ConfusedTarget(user, target, weapon.Traits.Reach);
 
+        if (weapon.NeedsGrabbed && (!TryComp(target, out CFConditionComponent? held)
+            || !held.Grabbed || held.Grabber != user))
+            return false;
+
         if (!_factions.CanHarm(user, target))
             return false;
 
@@ -969,7 +981,11 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 damageMod += rage;
         }
 
-        damageMod += _bonuses.Total(user, CFBonusStat.Damage, melee ? CFBonusStat.MeleeDamage : null);
+        var mauler = TryComp(user, out CFMaulerComponent? maul)
+            && TryComp(target, out CFConditionComponent? heldTarget) && heldTarget.Grabbed && heldTarget.Grabber == user
+            ? maul.Bonus : 0;
+        damageMod += _bonuses.Total(user, CFBonusStat.Damage, melee ? CFBonusStat.MeleeDamage : null,
+            circumstanceFloor: mauler);
 
         // An emblazoned weapon's +1 is a status bonus, so it adds nothing on top of another one.
         if (_emblazon.Bonus(user, weaponUid) > 0

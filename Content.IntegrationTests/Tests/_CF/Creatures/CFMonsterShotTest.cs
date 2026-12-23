@@ -1,6 +1,8 @@
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.CF.Actions;
+using Content.Server.CF.GOAP.Sensors;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Combat;
 using Content.Shared.Movement.Components;
 using Robust.Shared.GameObjects;
@@ -46,6 +48,8 @@ public sealed class CFMonsterShotTest : GameTest
   parent: CFActMonsterShotBase
   id: CFMonsterShotTestTongue
   components:
+  - type: CFMonsterShot
+    tongue: true
   - type: CFTargeting
     delivery: Creature
     rangeFeet: 15
@@ -236,6 +240,103 @@ public sealed class CFMonsterShotTest : GameTest
 
             Conditions.ReleaseGrab(prey);
             Assert.That(SEntMan.HasComponent<CFTetheredComponent>(prey), Is.False, "Free of the grab is free of the leash.");
+        });
+    }
+
+    [Test]
+    public async Task CuttingTargetsTheHoldAndConsumesAStrike()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var frog = SEntMan.SpawnAttachedTo("CFMonsterShotTestFrog", _map.Local(0, 0));
+            var prey = SEntMan.SpawnAttachedTo("CFMonsterShotTestPrey", _map.Local(2, 0));
+            var cutter = SEntMan.SpawnAttachedTo("CFMonsterShotTestSpinner", _map.Local(3, 0));
+            var far = SEntMan.SpawnAttachedTo("CFMonsterShotTestSpinner", _map.Local(6, 0));
+            foreach (var actor in new[] { cutter, far })
+            {
+                var combat = SEntMan.GetComponent<CFCombatantComponent>(actor);
+                combat.PrintedAttack = 60;
+                combat.PrintedDamage = 10;
+                var options = SEntMan.GetComponent<CFCombatOptionsComponent>(actor);
+                options.NaturalDice = 1;
+                options.NaturalDie = 4;
+                options.NaturalType = "Slashing";
+            }
+
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(cutter);
+            Shots.Stick(prey, "CFWebTrap", 70);
+            var held = SEntMan.GetComponent<CFConditionComponent>(prey);
+            var web = held.Grabber!.Value;
+            Assert.That(Shots.TryCut(far, prey, web), Is.False);
+            Assert.That(Shots.TryCut(prey, prey, web), Is.False, "Fists cannot cut a web.");
+            Assert.That(Shots.TryCut(cutter, prey, web));
+            Assert.That(held.Grabbed, Is.False);
+            Assert.That(pool.Stamina, Is.EqualTo(2));
+            Assert.That(pool.MapAttacks, Is.EqualTo(1));
+            Assert.That(Shots.TryGetReady(frog, out _));
+
+            Shots.Tether(prey, frog, 15, 70);
+            Assert.That(Shots.TryCut(cutter, prey, web), Is.False, "An old verb cannot sever a new hold.");
+            Assert.That(Shots.TryCut(cutter, prey, frog));
+            Assert.That(held.Grabbed, Is.False);
+            Assert.That(SEntMan.HasComponent<CFTetheredComponent>(prey), Is.False);
+            Assert.That(pool.Stamina, Is.EqualTo(1));
+            Assert.That(pool.MapAttacks, Is.EqualTo(2));
+            Assert.That(Shots.TryGetReady(frog, out _), Is.False, "A severed tongue has to regrow.");
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(prey).CurrentHp, Is.EqualTo(200));
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(frog).CurrentHp, Is.EqualTo(200));
+        });
+    }
+
+    [Test]
+    public async Task TentacleCanStrikeBeyondBodyThreat()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var fungus = SEntMan.SpawnAttachedTo("CFMobVioletFungus", _map.Local(0, 0));
+            var prey = SEntMan.SpawnAttachedTo("CFMonsterShotTestPrey", _map.Local(2, 0));
+            var here = SEntMan.System<SharedTransformSystem>().GetWorldPosition(fungus);
+            SEntMan.System<CFFlankingSystem>().RefreshReach(fungus);
+            var threat = SEntMan.GetComponent<CFFlankSensorComponent>(fungus);
+            Assert.That(threat.ReachFeet, Is.EqualTo(5));
+            Assert.That(SEntMan.System<CFSizeSystem>().InReach(fungus, prey, threat.ReachFeet), Is.False);
+            Assert.That(SEntMan.System<CFGOAPSightSensorSystem>().InReach(fungus, prey, here));
+        });
+    }
+
+    [Test]
+    public async Task AnimalMovementAndNaturalWeapons()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var animals = new (string Name, int Climb, int Swim)[]
+            {
+                ("CFMobGiantRat", 10, 0), ("CFMobHuntingSpider", 25, 0), ("CFMobGiantTarantula", 30, 0),
+                ("CFMobViper", 20, 20), ("CFMobGiantViper", 20, 20), ("CFMobGiantFrog", 0, 25),
+                ("CFMobGiantMonitorLizard", 0, 30), ("CFMobGiantCentipede", 30, 0),
+            };
+            for (var i = 0; i < animals.Length; i++)
+            {
+                var (name, climb, swim) = animals[i];
+                var uid = SEntMan.SpawnAttachedTo(name, _map.Local(i, 0));
+                Assert.That(SEntMan.GetComponent<CFCombatOptionsComponent>(uid).ClimbFeet, Is.EqualTo(climb), name);
+                if (swim > 0)
+                    Assert.That(SEntMan.GetComponent<CFTerrainWalkerComponent>(uid).ActiveSwimFeet, Is.EqualTo(swim), name);
+                if (name == "CFMobGiantCentipede")
+                {
+                    Assert.That(SEntMan.HasComponent<CFStrikeRiderComponent>(uid));
+                    Assert.That(SEntMan.System<CFStrikeSystem>().UnarmedStats(uid).DamageDie, Is.EqualTo(4));
+                }
+            }
+
+            var bear = SEntMan.SpawnAttachedTo("CFMobBlackBear", _map.Local(0, 2));
+            Assert.That(SEntMan.GetComponent<CFMaulerComponent>(bear).Bonus, Is.EqualTo(1));
+            var attacks = SEntMan.GetComponent<CFMonsterAttacksComponent>(bear);
+            Assert.That(attacks.Attacks[0].Die, Is.EqualTo(8));
+            Assert.That(attacks.Attacks[1].FollowUp, Is.EqualTo(CFFollowUp.Grab));
         });
     }
 }

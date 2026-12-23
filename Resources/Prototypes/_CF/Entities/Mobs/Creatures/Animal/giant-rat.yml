@@ -1,5 +1,5 @@
 # Giant rat. Creature -1, Small, Animal. Monster Core p. 288. Recall Knowledge DC 13.
-# Low-light vision and scent 30 feet (imprecise) are on CFSenses. Putrid plague is on CFStrikeRider, to stage 3. Not in yet: the climb Speed, and +4 Athletics to Climb or Swim.
+# Low-light vision and scent 30 feet (imprecise) are on CFSenses. Putrid plague is on CFStrikeRider, to stage 3. Not in yet: +4 Athletics to Climb or Swim.
 - type: entity
   parent: CFBaseCreature
   id: CFMobGiantRat
@@ -66,6 +66,7 @@
         Wisdom: 1
         Charisma: -3
     - type: CFCombatOptions
+      climbFeet: 10
       naturalDice: 1
       naturalDie: 4
       naturalType: Piercing

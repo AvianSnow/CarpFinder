@@ -1,7 +1,7 @@
 # Giant Tarantula. Creature 6, Large, Animal. Monster Core p. 320. Recall Knowledge DC 22.
 # Fangs with giant tarantula venom (Afflictions/monsters.yml), a leg with 10 feet of reach and Knockdown, and
 # Hair Barrage (CFActHairBarrage in Actions/breath.yml). The rules put no recharge on Hair Barrage: here it has
-# one round, or the AI would do nothing else. Not in: its climb Speed.
+# one round, or the AI would do nothing else.
 - type: entity
   parent: [CFBaseCreature]
   id: CFMobGiantTarantula
@@ -99,6 +99,7 @@
         traits: [ Reach ]
         followUp: Knockdown
     - type: CFCombatOptions
+      climbFeet: 30
       naturalDice: 2
       naturalDie: 8
       naturalType: Piercing

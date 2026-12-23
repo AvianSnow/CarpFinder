@@ -1,6 +1,5 @@
 # Zombie Shambler. Creature -1, Medium, Mindless Undead Unholy Zombie. Monster Core p. 356. Recall Knowledge DC 13.
 # Fist with Grab, slowed 1 for good (CFInnateConditions), weakness to slashing and vitality, void healing.
-# Not in yet: Zombie Bite, the jaws Strike it makes on a creature it has grabbed.
 # The sprite is CP14's zombie, one front view for every direction, and it has no lying state.
 - type: entity
   parent: [CFBaseCreature]
@@ -97,6 +96,13 @@
         bonus: 3
         damageType: Bludgeoning
         followUp: Grab
+      - name: Zombie Bite
+        attack: 7
+        die: 8
+        bonus: 3
+        damageType: Piercing
+        needsGrabbed: true
+        requiresHold: true
     - type: CFCombatOptions
       naturalDice: 1
       naturalDie: 6

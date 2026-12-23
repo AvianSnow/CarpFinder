@@ -1,6 +1,6 @@
 # Dire Wolf. Creature 3, Large, Animal. Monster Core p. 350. Recall Knowledge DC 18.
 # Jaws with 10 feet of reach and Knockdown, and Pack Attack of 1d6. The stat block lets it choose Grab or
-# Knockdown after a hit: here it always knocks down. Not in: Worry, which shakes a creature held in its jaws.
+# Knockdown. The brain prefers Grab to set up Worry.
 # On the wolf's sprite, larger.
 - type: entity
   parent: [CFBaseCreature]
@@ -82,6 +82,8 @@
         damageType: Piercing
         traits: [ Reach ]
         followUp: Knockdown
+    - type: CFBeastTechnique
+      technique: Worry
     - type: CFCombatOptions
       naturalDice: 1
       naturalDie: 10

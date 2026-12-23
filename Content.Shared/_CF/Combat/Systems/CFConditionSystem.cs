@@ -1450,7 +1450,9 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// </summary>
     public int Clumsy(EntityUid uid)
     {
-        var timed = TryComp(uid, out CFConditionComponent? cond) ? cond.ClumsyValue : 0;
+        var timed = TryComp(uid, out CFConditionComponent? cond)
+            ? Math.Max(cond.ClumsyValue, cond.Values.GetValueOrDefault(CFConditionKind.Clumsy))
+            : 0;
         var enlarged = CompOrNull<Content.Shared.CF.Spells.CFHumanoidFormComponent>(uid)?.Enlarged == true;
         return Math.Max(timed, enlarged || cond?.TrickUntil > _timing.CurTime || _encumbrance.IsEncumbered(uid) || HoldsOversized(uid) ? 1 : 0);
     }
@@ -1833,8 +1835,10 @@ public sealed partial class CFConditionSystem : EntitySystem
             CFConditionKind.Frightened => cond.Frightened > 0,
             CFConditionKind.Stupefied => cond.StupefiedValue > 0,
             CFConditionKind.Sickened => cond.SickenedValue > 0,
-            CFConditionKind.Clumsy => cond.ClumsyValue > 0 || cond.TrickUntil > _timing.CurTime,
+            CFConditionKind.Clumsy => cond.ClumsyValue > 0 || cond.TrickUntil > _timing.CurTime
+                || cond.Values.GetValueOrDefault(CFConditionKind.Clumsy) > 0,
             CFConditionKind.Blinded => cond.Blinded,
+            CFConditionKind.Immobilized => cond.Immobilized,
             _ => cond.Values.GetValueOrDefault(kind) > 0,
         };
     }

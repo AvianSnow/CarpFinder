@@ -1,0 +1,9 @@
+cf-ghost-black-bear-name = Black Bear
+cf-ghost-black-bear-desc = Grab prey with your claws, then maul it with your jaws.
+cf-ghost-giant-centipede-name = Giant Centipede
+cf-ghost-giant-centipede-desc = Climb swiftly and weaken prey with venomous bites.
+cf-cut-tongue = Cut tongue (1 action)
+cf-cut-web = Cut web (1 action)
+cf-cut-hold-failed = The hold remains intact.
+cf-cut-hold-freed = You cut the creature free.
+cf-tongue-severed = Your tongue was severed!

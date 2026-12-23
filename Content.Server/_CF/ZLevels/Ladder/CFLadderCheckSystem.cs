@@ -67,7 +67,7 @@ public sealed partial class CFLadderCheckSystem : EntitySystem
             return true;
 
         var options = CompOrNull<CFCombatOptionsComponent>(climber);
-        if (options is { ClimbSpeed: true } or { AthleticMovement: true } || options != null && _timing.CurTime < options.ClimbSpeedUntil)
+        if (options is { ClimbSpeed: true } or { ClimbFeet: > 0 } or { AthleticMovement: true } || options != null && _timing.CurTime < options.ClimbSpeedUntil)
             return true;
 
         if (ladder.Comp.NeedsFreeHands)

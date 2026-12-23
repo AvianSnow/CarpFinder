@@ -1,11 +1,12 @@
 # Juvenile Horned Dragon. Creature 4, Medium, Amphibious Dragon. Beginner Box Adventure (on Demiplane; Archives of Nethys
 # only has the young, adult and ancient horned dragons of Monster Core). Recall Knowledge DC 19.
+# The Beginner Box juvenile uses 2d6 jaws and a tail in Frenzy, unlike older horned dragons.
+# https://app.demiplane.com/nexus/pathfinder2e/creatures/juvenile-horned-dragon-bb-rm
 # The stat block lists no languages. These are the horned dragon family's from Monster Core, so a party can talk to it.
-# Its Strikes are on CFMonsterAttacks: jaws +14 (2d8+4 piercing), claw +14 (2d6+4 slashing, agile), tail +12
+# Its Strikes are on CFMonsterAttacks: jaws +14 (2d6+4 piercing), claw +14 (2d6+4 slashing, agile), tail +12
 # (1d8+4 bludgeoning, reach 10 feet) and horn +12 (1d12+4 bludgeoning). Jaws add 1d4 poison.
 # Poison Breath (CFActPoisonBreath in Actions/breath.yml) and Draconic Momentum are in. The breath is a toxic cloud that
 # spreads over the cone in about 2 seconds; anyone standing where it has thickened rolls, once, and it fades after.
-# Still to add: Draconic Frenzy and the Twisting Tail reaction.
 # It keeps a lair (CFGOAPLair): where it spawns is home. It breathes on whoever the cone would catch whenever its breath is
 # charged, and goes for anyone it sees or is hurt by anywhere in its lair, which reaches 30 tiles from that spot. Past
 # the edge of the lair it turns back at once. It used to wait for whoever came within 3 tiles, so casters stood off and
@@ -133,7 +134,7 @@
       - name: jaws
         attack: 14
         dice: 2
-        die: 8
+        die: 6
         bonus: 4
         damageType: Piercing
         traits: [ Poison ]
@@ -162,9 +163,11 @@
         die: 12
         bonus: 4
         damageType: Bludgeoning
+    - type: CFBeastTechnique
+      technique: DraconicFrenzy
     - type: CFCombatOptions
       naturalDice: 2
-      naturalDie: 8
+      naturalDie: 6
       naturalType: Piercing
     - type: CFTerrainWalker
       swimFeet: 20

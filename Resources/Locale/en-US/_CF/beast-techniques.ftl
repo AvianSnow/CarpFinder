@@ -1,0 +1,12 @@
+cf-beast-rush = Rush
+cf-beast-boar-charge = Boar Charge
+cf-beast-lurching-charge = Lurching Charge
+cf-beast-leaping-charge = Leaping Charge
+cf-beast-screeching-advance = Screeching Advance
+cf-beast-coil = Coil
+cf-beast-worry = Worry
+cf-beast-frenzy = Draconic Frenzy
+cf-beast-cancel = Use a normal Strike
+cf-beast-tail = Twisting Tail
+cf-beast-grab = Grab after the next eligible hit
+cf-beast-cancel-grab = Cancel the follow-up Grab

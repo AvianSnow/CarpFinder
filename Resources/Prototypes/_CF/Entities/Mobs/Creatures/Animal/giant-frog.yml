@@ -1,4 +1,4 @@
-# Giant frog. Creature 1, Medium. Monster Core 2 p. 158. Jaws, and the tongue with its Tongue Grab (CFActTongue in Actions/monster_shots.yml). Severing the tongue and Sticky Feet are not in yet.
+# Giant frog. Creature 1, Medium. Monster Core 2 p. 158. Jaws, and the tongue with its Tongue Grab (CFActTongue in Actions/monster_shots.yml). Sticky Feet is not in yet.
 - type: entity
   parent: CFBaseCreature
   id: CFMobGiantFrog
@@ -56,6 +56,8 @@
         Intelligence: -4
         Wisdom: 2
         Charisma: -1
+    - type: CFTerrainWalker
+      swimFeet: 25
     - type: CFCombatOptions
       naturalDice: 1
       naturalDie: 6

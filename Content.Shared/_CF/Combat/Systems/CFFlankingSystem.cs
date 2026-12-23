@@ -513,6 +513,10 @@ public sealed partial class CFFlankingSystem : EntitySystem
 
     private int GetMeleeReachFeet(EntityUid uid)
     {
+        // The selected tentacle or tail changes swing distance, never the body's threat sensor.
+        if (HasComp<CFMonsterAttacksComponent>(uid) && _hands.GetHandCount(uid) == 0)
+            return CompOrNull<CFCombatantComponent>(uid)?.NaturalReachFeet ?? CFFlanking.DefaultReachFeet;
+
         var best = 0;
         if (_hands.GetHandCount(uid) > 0)
         {

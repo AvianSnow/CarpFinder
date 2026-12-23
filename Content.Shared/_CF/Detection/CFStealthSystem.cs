@@ -201,7 +201,7 @@ public sealed partial class CFStealthSystem : EntitySystem
             }
 
             var cover = fixedCover ?? CoverBonus(user, enemy);
-            var beaten = (cover > 0 || IsConcealed(user, enemy)) && RollStealth(user, enemy, cover).IsSuccess();
+            var beaten = (cover > 0 || IsConcealed(user, enemy) || CanSlink(user)) && RollStealth(user, enemy, cover).IsSuccess();
             stealth.Detection[enemy] = beaten ? CFDetection.Hidden : CFDetection.Observed;
             if (beaten)
                 hiddenFrom++;
@@ -242,7 +242,7 @@ public sealed partial class CFStealthSystem : EntitySystem
                 continue;
 
             var cover = CoverBonus(user, enemy);
-            stealth.Detection[enemy] = cover > 0 || IsConcealed(user, enemy)
+            stealth.Detection[enemy] = cover > 0 || IsConcealed(user, enemy) || CanSlink(user)
                 ? AfterSneak(RollStealth(user, enemy, cover), before, IsInvisible(user))
                 : CFDetection.Observed;
         }
@@ -464,6 +464,20 @@ public sealed partial class CFStealthSystem : EntitySystem
         return Transform(target).Anchored && TryComp(target, out PhysicsComponent? body) && body.CanCollide && body.Hard;
     }
 
+    // A neighbouring creature or solid object's shadow permits the check without a cover bonus.
+    public bool CanSlink(EntityUid user)
+    {
+        if (!HasComp<CFShadowComponent>(user))
+            return false;
+
+        foreach (var other in _lookup.GetEntitiesInRange(_transform.GetMapCoordinates(user), 1.5f))
+        {
+            if (other != user && (HasComp<MobStateComponent>(other) || IsCover(other)))
+                return true;
+        }
+        return false;
+    }
+
     [SubscribeLocalEvent]
     private void OnGetVerbs(GetVerbsEvent<Verb> args)
     {
@@ -479,7 +493,8 @@ public sealed partial class CFStealthSystem : EntitySystem
             });
         }
 
-        if (!args.CanAccess || !args.CanInteract || !HasComp<CFCombatantComponent>(args.User) || !IsCover(args.Target))
+        if (!args.CanAccess || !args.CanInteract || !HasComp<CFCombatantComponent>(args.User)
+            || !IsCover(args.Target) && !(HasComp<MobStateComponent>(args.Target) && CanSlink(args.User)))
             return;
 
         var user = args.User;

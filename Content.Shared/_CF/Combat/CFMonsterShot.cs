@@ -32,6 +32,8 @@ public sealed partial class CFMonsterShotComponent : Component
     /// <summary>The AI does not use it on a creature that is already grabbed or stuck, as a second web adds nothing.</summary>
     [DataField]
     public bool SkipHeld = true;
+
+    [DataField] public bool Tongue;
 }
 
 public sealed partial class CFMonsterShotEvent : EntityTargetActionEvent
@@ -51,6 +53,11 @@ public sealed partial class CFStickyHoldComponent : Component
 
     [DataField]
     public EntityUid? Held;
+
+    // Web Trap has no printed object stats. Use the same spider's descent strand.
+    [DataField] public int ArmorClass = 20;
+    [DataField] public int Hardness = 3;
+    [DataField] public int HitPoints = 5;
 }
 
 /// <summary>
@@ -121,7 +128,7 @@ public sealed partial class CFMonsterShotSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnShot(Entity<CFMonsterShotComponent> ent, ref CFMonsterShotEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || ent.Comp.Tongue && HasTether(args.Performer))
             return;
 
         if (!InRange(args.Performer, ent, args.Target) || !_effects.CanTarget(ent, args.Performer, args.Target))
@@ -143,7 +150,8 @@ public sealed partial class CFMonsterShotSystem : EntitySystem
     {
         foreach (var action in _actions.GetActions(user))
         {
-            if (!HasComp<CFMonsterShotComponent>(action)
+            if (!TryComp(action, out CFMonsterShotComponent? spec)
+                || spec.Tongue && HasTether(user)
                 || _actions.IsCooldownActive(action.Comp)
                 || !_pool.CanAffordActions(user, _pool.ActionCount(action)))
             {

@@ -29,6 +29,8 @@ public readonly record struct CFStrikeWeaponStats(
     /// <summary>This attack's own printed bonus, which wins over the creature's <c>printedAttack</c> (CFMonsterAttacks).</summary>
     public int? PrintedAttack { get; init; }
 
+    public bool NeedsGrabbed { get; init; }
+
     /// <summary>This attack's own printed flat damage, which wins over the creature's <c>printedDamage</c>.</summary>
     public int? PrintedDamage { get; init; }
 }

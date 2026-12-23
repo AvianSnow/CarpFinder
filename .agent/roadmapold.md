@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 2D, 23 December 2026
+
+The Tools build and 253 tests passed. Twisting Tail exposed a missing immobilization query. Movement checks now see the effect until it ends. The shadow, black bear and giant centipede spawned in the local round. The linter reported 262 unrelated errors.
+
 ## Stage 2C, 23 December 2026
 
 Rooted leshies use the existing action handler. Werewolf cleanup tolerates removed layers and entity teardown. All 12 focused tests and a live disconnect passed.

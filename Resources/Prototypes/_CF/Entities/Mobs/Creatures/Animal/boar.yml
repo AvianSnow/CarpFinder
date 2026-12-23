@@ -1,4 +1,4 @@
-# Boar. Creature 2, Medium. Monster Core p. 43. Ferocity and Boar Charge are not in yet.
+# Boar. Creature 2, Medium. Monster Core p. 43.
 - type: entity
   parent: [CFBaseCreature]
   id: CFMobBoar
@@ -53,6 +53,9 @@
         Intelligence: -4
         Wisdom: 2
         Charisma: -3
+    - type: CFBeastTechnique
+      technique: BoarCharge
+    - type: CFMonsterFerocity
     - type: CFCombatOptions
       naturalDice: 2
       naturalDie: 6

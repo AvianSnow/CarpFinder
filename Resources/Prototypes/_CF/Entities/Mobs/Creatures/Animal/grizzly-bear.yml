@@ -1,4 +1,4 @@
-# Grizzly bear. Creature 3, Large. Monster Core p. 41. Jaws, and a claw that Grabs (CFMonsterAttacks). Mauler and Rush are not in yet.
+# Grizzly bear. Creature 3, Large. Monster Core p. 41. Jaws, and a claw that Grabs (CFMonsterAttacks).
 - type: entity
   parent: [CFBaseCreature]
   id: CFMobGrizzlyBear
@@ -72,6 +72,10 @@
         damageType: Slashing
         traits: [ Agile ]
         followUp: Grab
+    - type: CFBeastTechnique
+      technique: Rush
+    - type: CFMauler
+      bonus: 2
     - type: CFCombatOptions
       naturalDice: 2
       naturalDie: 8

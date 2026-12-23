@@ -19,6 +19,7 @@
 - type: creaturePool
   id: Vermin
   creatures:
+  - CFMobGiantCentipede
   - CFMobGiantRat
   - CFMobGiantFrog
   - CFMobSewerOoze
@@ -69,6 +70,7 @@
   - CFMobWolf
   - CFMobDireWolf
   - CFMobBoar
+  - CFMobBlackBear
   - CFMobGrizzlyBear
   - CFMobHuntingSpider
   - CFMobGiantTarantula

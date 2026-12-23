@@ -1,0 +1,75 @@
+# Giant centipede. Monster Core, creature -1. Uses the existing segmented worm sprite.
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobGiantCentipede
+  name: giant centipede
+  description: Rows of sharp legs carry a pair of venomous mandibles.
+  components:
+  - type: GhostRole
+    name: cf-ghost-giant-centipede-name
+    description: cf-ghost-giant-centipede-desc
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _Starlight/Mobs/Abyss/worm.rsi
+      state: worm
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: worm
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 5.4
+  - type: CFTrait
+    traits: [ Animal ]
+  - type: CFGOAP
+    tactics: Beast
+  - type: CFSenses
+    darkvision: true
+  - type: NightVision
+    enabled: true
+    prioritized: true
+    noiseAmount: 0
+    lightingColor: "#9BB6FF30"
+  - type: CFStrikeRider
+    onHit:
+    - !type:CFExposeAfflictionEffect
+      affliction: WildGiantCentipedeVenom
+  - type: CFCombatant
+    level: -1
+    armorClass: 15
+    size: Medium
+    speedFeet: 30
+    maxHp: 8
+    currentHp: 8
+    printedFortitude: 7
+    printedReflex: 6
+    printedWill: 2
+    printedPerception: 6
+    printedAttack: 6
+    printedDamage: -1
+    trainedSkills: [ Acrobatics, Athletics, Stealth ]
+    printedSkills: { Acrobatics: 6, Athletics: 2, Stealth: 6 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: -1, Dexterity: 3, Constitution: 1, Intelligence: -5, Wisdom: 1, Charisma: -4 }
+  - type: CFCombatOptions
+    climbFeet: 30
+    naturalDice: 1
+    naturalDie: 4
+    naturalType: Piercing
+    naturalAgile: false
+    naturalFinesse: true
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      7: Critical
+      8: Dead
+  - type: CFHarvestable
+    parts:
+      - id: FoodMeatSpider
+        amount: 1

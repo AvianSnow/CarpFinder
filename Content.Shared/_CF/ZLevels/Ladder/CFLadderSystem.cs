@@ -3,6 +3,7 @@
 // CarpFinder changes: CF names and namespaces, and whatever each file's comments say.
 
 using System.Numerics;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.CF.ZLevels.Flight.Components;
@@ -142,7 +143,12 @@ public sealed partial class CFLadderSystem : EntitySystem
         float target;
         if (Vector2.Dot(GetInputDirection(ent, mover), -outward) > ClimbInputThreshold) // CarpFinder: AI input too
         {
-            target = GetMoveSpeed(ent, mover) * ladder.Comp.ClimbSpeedModifier;
+            var scale = ladder.Comp.ClimbSpeedModifier;
+            var climb = CompOrNull<CFCombatOptionsComponent>(ent)?.ClimbFeet ?? 0;
+            if (climb > 0 && TryComp(ent, out CFCombatantComponent? combat))
+                scale = (float) climb / Math.Max(1, combat.SpeedFeet);
+
+            target = GetMoveSpeed(ent, mover) * scale;
 
             if (fromBelow && zPhys.LocalPosition >= ladder.Comp.ExitHeight)
                 target = 0f;

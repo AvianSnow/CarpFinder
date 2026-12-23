@@ -1,6 +1,6 @@
 # Viper. Creature -1, Tiny, Animal. Monster Core p. 316. Recall Knowledge DC 13.
 # Fangs with viper venom (Afflictions/monsters.yml). Its 1d8-3 bite deals at least 1.
-# Not in: Slither away, and its climb and swim Speeds. A Tiny creature has a Medium body's reach here.
+# Not in: Slither away. A Tiny creature has a Medium body's reach here.
 - type: entity
   parent: [CFBaseCreature]
   id: CFMobViper
@@ -83,7 +83,10 @@
         onHit:
         - !type:CFExposeAfflictionEffect
           affliction: ViperVenom
+    - type: CFTerrainWalker
+      swimFeet: 20
     - type: CFCombatOptions
+      climbFeet: 20
       naturalDice: 1
       naturalDie: 8
       naturalType: Piercing
