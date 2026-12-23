@@ -110,18 +110,49 @@
 - type: entity
   parent: CFActBreathBase
   id: CFActSprayPollen
-  name: Spray Pollen
+  name: Spray Pollen (cone)
   description: A cloud of yellow pollen fascinates creatures in a 15-foot cone on a failed DC 20 Will save.
   components:
+  - type: CFTargeting
+    delivery: Point
+    lineOfEffect: true
+  - type: CFTrait
+    traits: [ Mental, Poison ]
   - type: CFBreathWeapon
     rechargeDice: 1
     rechargeDie: 1
   - type: CFAreaEffect
     shape: Cone
     sizeFeet: 15
+    filter: All
   - type: CFDegreeEffects
     landed:
     - !type:CFPollenEffect { dc: 20 }
+
+- type: entity
+  parent: CFActSprayPollen
+  id: CFActSprayPollenLine
+  name: Spray Pollen (line)
+  description: Spray pollen in a 30-foot line. A failed DC 20 Will save draws the creature toward you.
+  components:
+  - type: CFAreaEffect
+    shape: Line
+    sizeFeet: 30
+    filter: All
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActBoreIntoBrain
+  name: Bore into Brain
+  description: A willing, unconscious or pollen-fascinated humanoid within 10 feet must make a DC 18 Fortitude save. Failure increases stupefied by 1, or 2 on critical failure. At 5 the creature becomes a yellow musk thrall.
+  components:
+  - type: TargetAction
+    range: -1
+  - type: CFRadialSlot
+    actions: 3
+  - type: CFTrait
+    traits: [ Manipulate, Mental ]
+  - type: CFBoreIntoBrain
 
 - type: goapTactics
   id: SewerOoze

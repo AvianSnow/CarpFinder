@@ -1,0 +1,26 @@
+﻿- type: entity
+  parent: CFActivityTarget
+  id: CFActGoblinWarSong
+  name: Goblin Song
+  description: Sing at a foe and the nearest other enemy within 30 feet. A successful Performance check penalizes Perception and Will by 1 for a round, or a minute on a critical success. A critical failure grants an hour of immunity.
+  components:
+  - type: TargetAction
+    range: 6.25
+  - type: CFTrait
+    traits: [ Auditory, Concentrate, Linguistic ]
+  - type: CFGoblinWarSong
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActInspiringDisplay
+  name: Inspiring Display
+  description: Immediately after casting a spell, give another allied kobold within 30 feet 4 temporary Hit Points for 6 seconds.
+  components:
+  - type: TargetAction
+    range: 6.25
+  - type: CFTargeting
+    filter: Allies
+    rangeFeet: 30
+  - type: CFTrait
+    traits: [ Auditory, Emotion, Linguistic, Mental ]
+  - type: CFInspiringDisplay

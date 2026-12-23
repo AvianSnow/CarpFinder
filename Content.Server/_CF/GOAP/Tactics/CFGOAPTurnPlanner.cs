@@ -53,7 +53,8 @@ public readonly record struct CFGOAPTurnOption(
     EntityUid? Ability = null,
     bool First = false,
     bool NeedsShotAfter = false,
-    System.Numerics.Vector2? Spot = null)
+    System.Numerics.Vector2? Spot = null,
+    bool CastFromCover = false)
 {
     public float ValueAt(int stage)
     {
@@ -168,8 +169,9 @@ public static class CFGOAPTurnPlanner
             if (option.NeedsStrikeAfter)
                 value *= NextStrikeShare(options, sequence, i, stage);
 
-            // A walk to cover is made before the shooting starts, not between shots.
-            if (option.NeedsShotAfter && (attacked || !ShotAfter(options, sequence, i)))
+            // A caster walks to cover immediately before the spell that fits the new range.
+            if (option.NeedsShotAfter && (attacked || !ShotAfter(options, sequence, i)
+                && !(option.Part == CFGOAPTurnPart.Stride && i + 1 < sequence.Count && options[sequence[i + 1]].CastFromCover)))
                 return 0f;
 
             if (value <= 0f)

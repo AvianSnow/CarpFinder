@@ -5,6 +5,8 @@ using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
+using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Item;
 using Content.Shared.Maps;
@@ -29,6 +31,12 @@ public sealed partial class CFHandGripComponent : Component
 {
     public EntityUid Item;
     public EntityUid? Action;
+}
+
+[RegisterComponent]
+public sealed partial class CFHandSuspensionComponent : Component
+{
+    public EntityUid? Caster;
 }
 
 public sealed partial class CFMoveObjectEvent : WorldTargetActionEvent;
@@ -57,6 +65,7 @@ public sealed partial class CFTelekineticHandSystem : EntitySystem
     [Dependency] private CFSpellSystem _spells = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private CFSharedZLevelsSystem _z = default!;
 
     private int Rank(EntityUid caster) => CFCasting.CantripRank(CompOrNull<CFCombatantComponent>(caster)?.Level ?? 1);
 
@@ -82,7 +91,8 @@ public sealed partial class CFTelekineticHandSystem : EntitySystem
             >= 3 => CFBulk.One,
             _ => CFBulk.Light,
         };
-        return Loose(item) && InReach(caster, _transform.GetMapCoordinates(item))
+        return Loose(item) && (CompOrNull<CFHandSuspensionComponent>(item)?.Caster is not { } owner || owner == caster)
+               && InReach(caster, _transform.GetMapCoordinates(item))
                && _bulk.ItemAndContentsTenths(item) <= limit && _blocker.CanPickup(caster, item);
     }
 
@@ -92,9 +102,43 @@ public sealed partial class CFTelekineticHandSystem : EntitySystem
             return;
 
         var grip = EnsureComp<CFHandGripComponent>(caster);
+        if (grip.Item.IsValid() && grip.Item != item)
+            Release(caster, grip.Item);
         grip.Item = item;
+        EnsureComp<CFHandSuspensionComponent>(item).Caster = caster;
+        var body = EnsureComp<CFZPhysicsComponent>(item);
+        _z.UpdateGravityState((item, body));
+        _z.SetZVelocity((item, body), 0);
+        _z.SetZPosition((item, body), Math.Max(0.25f, body.LocalPosition));
         _actions.AddAction(caster, ref grip.Action, MoveAction);
         _popup.PopupEntity(Loc.GetString("cf-hand-grip"), caster, caster);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGravity(Entity<CFHandSuspensionComponent> item, ref CFCheckGravityEvent args)
+    {
+        if (item.Comp.Caster != null)
+            args.Gravity = 0f;
+    }
+
+    private void Release(EntityUid caster, EntityUid item)
+    {
+        if (TerminatingOrDeleted(item) || !TryComp(item, out CFHandSuspensionComponent? held) || held.Caster != caster)
+            return;
+
+        held.Caster = null;
+        if (TryComp(item, out CFZPhysicsComponent? body))
+        {
+            _z.UpdateGravityState((item, body));
+            _z.SetZVelocity((item, body), 0);
+        }
+        RemComp<CFHandSuspensionComponent>(item);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGripShutdown(Entity<CFHandGripComponent> caster, ref ComponentShutdown args)
+    {
+        Release(caster, caster.Comp.Item);
     }
 
     [SubscribeLocalEvent]
@@ -130,7 +174,7 @@ public sealed partial class CFTelekineticHandSystem : EntitySystem
         while (query.MoveNext(out var caster, out var grip))
         {
             var cast = CompOrNull<CFSustainedCastsComponent>(caster)?.Casts.Find(c => c.Spell.Id == "TelekineticHand");
-            if (cast != null && Loose(grip.Item) && _spells.IsSustaining(caster, cast.Spell))
+            if (cast != null && CanLift(caster, grip.Item) && _spells.IsSustaining(caster, cast.Spell))
                 continue;
 
             if (cast != null)

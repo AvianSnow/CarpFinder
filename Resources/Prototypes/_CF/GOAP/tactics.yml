@@ -77,6 +77,19 @@
   aidAt: 0.35
   companions: 0
 
+- type: goapTactics
+  id: MonsterCaster
+  parent: ClericCompanion
+  turnCover: 0.5
+
+- type: goapTactics
+  id: WarChanter
+  parent: MonsterCaster
+  turnAbilities:
+  - action: CFActGoblinWarSong
+    worth: 0.75
+    withinTiles: 6
+
 # The owlbear: mauls whatever is nearest, fights in turns, and screeches when two or more foes are at its side. It
 # does not care who casts or who is hurt.
 - type: goapTactics

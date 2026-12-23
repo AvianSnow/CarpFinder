@@ -35,6 +35,9 @@ public sealed partial class CFAfflictionPrototype : IPrototype
     [DataField]
     public float OnsetWorldMinutes;
 
+    /// <summary>When set, roll one die on exposure and multiply the world-minute onset by its result.</summary>
+    [DataField] public int OnsetDie;
+
     /// <summary>An onset in real seconds instead, for one printed in rounds.</summary>
     [DataField]
     public float OnsetSeconds;

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 2E, 23 December 2026
+
+Added the war chanter and mage abilities, Telekinetic Hand suspension, tactical spell selection, pollen and thrall conversion. Steal Shadow now recovers independently of ordinary enfeebled penalties. All 364 tests passed. The live round exposed a collection change in the AI driver during conversion. Track the fix in 2F.
+
 ## Stage 2D, 23 December 2026
 
 The Tools build and 253 tests passed. Twisting Tail exposed a missing immobilization query. Movement checks now see the effect until it ends. The shadow, black bear and giant centipede spawned in the local round. The linter reported 262 unrelated errors.

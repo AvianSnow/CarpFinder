@@ -89,6 +89,10 @@ public sealed class CFUndeadAbilityTest : GameTest
             {
                 var strike = new CFStrikeResolvedEvent(shadow, victim, CFDegree.Success, 1, true);
                 SEntMan.EventBus.RaiseLocalEvent(shadow, ref strike);
+                conditions.SetMarker(victim, CFConditionKind.Enfeebled, 4);
+                Assert.That(conditions.Value(victim, CFConditionKind.Enfeebled), Is.EqualTo(4));
+                conditions.SetMarker(victim, CFConditionKind.Enfeebled, 0);
+                Assert.That(conditions.Has(victim, CFConditionKind.Enfeebled));
                 Assert.That(conditions.Value(victim, CFConditionKind.Enfeebled), Is.EqualTo(i));
                 Assert.That(pool.Stamina, Is.EqualTo(3 - i));
             }
@@ -99,7 +103,10 @@ public sealed class CFUndeadAbilityTest : GameTest
             var hit = new CFStrikeResolvedEvent(spawn, victim, CFDegree.Success, 1, true);
             SEntMan.EventBus.RaiseLocalEvent(spawn, ref hit);
             Assert.That(conditions.Value(victim, CFConditionKind.Enfeebled), Is.EqualTo(3));
+            conditions.SetMarker(victim, CFConditionKind.Enfeebled, 3);
             SEntMan.System<CFDyingSystem>().Kill(victim);
+            Assert.That(SEntMan.GetComponent<CFConditionComponent>(victim).ShadowEnfeebled, Is.Zero);
+            Assert.That(conditions.Value(victim, CFConditionKind.Enfeebled), Is.EqualTo(3));
             Assert.That(SEntMan.GetComponent<CFShadowComponent>(spawn).Spawn, Is.False);
             Assert.That(conditions.Clumsy(spawn), Is.Zero);
         });

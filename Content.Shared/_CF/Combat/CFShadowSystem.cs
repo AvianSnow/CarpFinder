@@ -27,7 +27,6 @@ public sealed partial class CFStealShadowActionComponent : Component;
 [RegisterComponent]
 public sealed partial class CFStolenShadowComponent : Component
 {
-    public int Value;
     public TimeSpan RecoverAt;
     public EntityUid? Spawn;
 }
@@ -72,18 +71,18 @@ public sealed partial class CFShadowSystem : EntitySystem
         if (ent.Comp.Spawn || ent.Comp.LastHit is not { } target || !Exists(target)
             || !_mobs.IsAlive(ent) || _mobs.IsDead(target) || !CFVitalEnergies.IsLiving(EntityManager, target)
             || _conditions.IsImmune(target, CFConditionKind.Enfeebled)
-            || CompOrNull<CFStolenShadowComponent>(target)?.Value >= 4
+            || CompOrNull<CFConditionComponent>(target)?.ShadowEnfeebled >= 4
             || npc && !_pool.TrySpendActions(ent, 1))
             return false;
 
         ent.Comp.LastHit = null;
         var stolen = EnsureComp<CFStolenShadowComponent>(target);
-        if (stolen.Value++ == 0)
+        var cond = EnsureComp<CFConditionComponent>(target);
+        if (cond.ShadowEnfeebled++ == 0)
             stolen.RecoverAt = _timing.CurTime + EntityManager.System<CFAfflictionSystem>().WorldTime(60);
-        if (_conditions.Value(target, CFConditionKind.Enfeebled) < stolen.Value)
-            _conditions.SetMarker(target, CFConditionKind.Enfeebled, stolen.Value);
+        Dirty(target, cond);
 
-        if (stolen.Value == 3 && stolen.Spawn == null)
+        if (cond.ShadowEnfeebled == 3 && stolen.Spawn == null)
         {
             var spawn = SpawnAttachedTo("CFMobShadow", Transform(target).Coordinates);
             stolen.Spawn = spawn;
@@ -118,8 +117,11 @@ public sealed partial class CFShadowSystem : EntitySystem
             SetSpawn(spawn, false);
             RemCompDeferred<CFCompanionComponent>(spawn);
         }
-        if (_conditions.Value(ent, CFConditionKind.Enfeebled) == ent.Comp.Value)
-            _conditions.SetMarker(ent, CFConditionKind.Enfeebled, 0);
+        if (TryComp(ent, out CFConditionComponent? cond))
+        {
+            cond.ShadowEnfeebled = 0;
+            Dirty(ent, cond);
+        }
         ent.Comp.Spawn = null;
         RemCompDeferred<CFStolenShadowComponent>(ent);
     }
@@ -153,18 +155,15 @@ public sealed partial class CFShadowSystem : EntitySystem
         var query = EntityQueryEnumerator<CFStolenShadowComponent>();
         while (query.MoveNext(out var victim, out var stolen))
         {
-            var value = _conditions.Value(victim, CFConditionKind.Enfeebled);
-            if (value == 0)
-                stolen.Value = 0;
-            else if (_timing.CurTime >= stolen.RecoverAt)
+            var cond = CompOrNull<CFConditionComponent>(victim);
+            if (cond is { ShadowEnfeebled: > 0 } && _timing.CurTime >= stolen.RecoverAt)
             {
-                if (value == stolen.Value)
-                    _conditions.SetMarker(victim, CFConditionKind.Enfeebled, value - 1);
-                stolen.Value--;
+                cond.ShadowEnfeebled--;
+                Dirty(victim, cond);
                 stolen.RecoverAt += EntityManager.System<CFAfflictionSystem>().WorldTime(60);
             }
 
-            if (stolen.Value == 0)
+            if (cond == null || cond.ShadowEnfeebled == 0)
             {
                 if (stolen.Spawn is { } spawn && !TerminatingOrDeleted(spawn))
                     QueueDel(spawn);

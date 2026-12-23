@@ -190,6 +190,10 @@ public sealed partial class ChatSystem : SharedChatSystem
             message = message[1..];
         }
 
+        // CarpFinder: handle Message before extracting emotes or forwarding the line to radio.
+        if (CFSendMessage(source, message))
+            return;
+
         bool shouldCapitalize = (desiredType != InGameICChatType.Emote);
         bool shouldPunctuate = _configurationManager.GetCVar(CCVars.ChatPunctuation);
         // Capitalizing the word I only happens in English, so we check language here
@@ -243,6 +247,10 @@ public sealed partial class ChatSystem : SharedChatSystem
         ICommonSession? player = null
         )
     {
+        // CarpFinder: never forward an attempted Message to dead chat, including after a ghost transition.
+        if (Content.Shared.CF.Spells.CFMessageSystem.TryReadLine(message, out _))
+            return;
+
         if (!CanSendInGame(message, shell, player))
             return;
 

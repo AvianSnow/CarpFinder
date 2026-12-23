@@ -600,6 +600,19 @@ public sealed partial class CFBonusSystem : EntitySystem
 
     #region Persistent damage
 
+    public float PersistentAverage(EntityUid uid, ProtoId<CFDamageTypePrototype> type)
+    {
+        if (TryComp(uid, out CFPersistentDamageComponent? comp))
+        {
+            foreach (var entry in comp.Entries)
+            {
+                if (entry.DamageType == type)
+                    return entry.Dice * (entry.Die + 1) / 2f + entry.Flat;
+            }
+        }
+        return 0f;
+    }
+
     public bool HasPersistent(EntityUid uid, ProtoId<CFDamageTypePrototype> type)
     {
         return TryComp(uid, out CFPersistentDamageComponent? comp)

@@ -78,9 +78,9 @@ Follow [the creature import notes](importcreatures.md) and reuse the pyro's GOAP
 - [x] Add the orc scrapper, veteran and commander with Ferocity and Battle Cry. Add the hobgoblin archer with Formation, Perfect Aim and first-hit precision.
 - [x] Add the kobold scout, bandit and bandit slinger with patrol and roadblock encounters.
 - [x] Add the goblin war chanter and kobold cavern mage. Test Soothe, Pummeling Rubble, spell slots and Scamper.
-- [ ] Finish the war chanter's Message and two-target Goblin Song, and the cavern mage's Inspiring Display.
+- [x] Finish the war chanter's Message and two-target Goblin Song, and the cavern mage's Inspiring Display.
 - [ ] Finish Running Reload as a single AI action, ranged javelin tactics and deliberate hiding before an ambush.
-- [ ] Allow Telekinetic Hand to keep an object suspended. Current movement is immediate and stays on one grid.
+- [x] Allow Telekinetic Hand to keep an object suspended. Current movement is immediate and stays on one grid.
 - [x] Prevent death from accumulating dying levels while regeneration is active. Apply disabling damage before checking the death threshold.
 - [x] Mauler, charges and rushes, the viper's Coil, Worry, Draconic Frenzy, Twisting Tail and Screeching Advance.
 - [x] Zombie Bite, the ghoul's Consume Flesh, Ghoul Whispers and Swift Leap.
@@ -88,9 +88,9 @@ Follow [the creature import notes](importcreatures.md) and reuse the pyro's GOAP
 - [x] Apply climb speed on ladders and swim speed in water. Add the giant centipede with borrowed worm art and the legacy black bear.
 
 - [x] Give the yellow musk thrall extended reach when wounded, restricted reactions and a pollen link. Add gourd ensnare, ranged seeds and pods, leshy shape changes, plant speech through shared languages and Verdant Burst.
-- [ ] Finish the creeper's line-shaped pollen spray, routing around obstacles and Bore into Brain. Replace the fixed Slime Rot onset with a roll.
+- [x] Finish the creeper's line-shaped pollen spray, routing around obstacles and Bore into Brain. Replace the fixed Slime Rot onset with a roll.
 
-- [ ] Extend monster spell choices to account for conditions, persistent damage, immunities and moving to cover before casting. See `goap-weights.md`.
+- [x] Extend monster spell choices to account for conditions, persistent damage, immunities and moving to cover before casting. See `goap-weights.md`.
 
 - [ ] **Swarms and troops.**
 
@@ -131,9 +131,20 @@ Draconic Frenzy attacks one target. Twisting Tail interrupts movement for half a
 
 The Tools build and 253 tests passed. A headless client stayed in game for 3m01s and returned to the menu cleanly. The linter reported 262 unrelated errors.
 
-## Stage 2E. Overlapping conditions
+## Stage 2E. Caster tactics, plants and overlapping conditions
 
-- [ ] Keep Steal Shadow separate from other sources of enfeebled so recovery cannot remove an unrelated penalty. Test equal values and the HUD.
+- [x] Keep Steal Shadow separate from other sources of enfeebled so recovery cannot remove an unrelated penalty. Test overlapping values and show the highest penalty once in the HUD.
+
+- [x] Resize the cover test to fit the arena without changing caster, target or wall positions.
+- [x] Reserve the local chat prefix !msg for Message and suppress failed replies in public chat.
+
+Goblin Song picks the nearest eligible second enemy. Cover planning supports direct ranged spells with a single mode. Persistent damage uses a two-round estimate. Pollen uses bounded pathfinding. Bore into Brain treats magical paralysis like sleep because they share a timer.
+
+The Tools build and 364 tests passed. The linter reported 262 unrelated errors. During a 3m05s local round a creeper converted the player into a thrall and exposed a server AI exception. See Stage 2F.
+
+## Stage 2F. AI update during transformation
+
+- [ ] Process a snapshot of awake creatures so adding a thrall cannot interrupt the current tick. Skip removed creatures and run a transformation inside the driver regression test.
 
 ## Stage 3. Ancestries and heritages
 

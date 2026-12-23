@@ -1,5 +1,4 @@
 # Kobold Cavern Mage, Monster Core p. 210. https://app.demiplane.com/nexus/pathfinder2e/creatures/kobold-cavern-mage-rm
-# Inspiring Display still needs an action.
 - type: language
   id: Petran
   name: cf-language-petran
@@ -17,6 +16,7 @@
   name: kobold cavern mage
   description: A small kobold with a mason's hammer. Pebbles rattle at its feet whenever it speaks.
   components:
+  - type: CFCavernMage
   - type: CFScamper
   - type: GhostRole
     prob: 1
@@ -70,7 +70,7 @@
       expended: [ 0, 0 ]
       repertoire: [ FleetStep, Heal, PummelingRubble, RunicWeapon, CausticBlast, DetectMagic, Figment, KnowTheWay, TangleVine ]
   - type: ActionGrant
-    actions: [ CFFleetStep, CFHeal, CFPummelingRubble, CFRunicWeapon, CFCausticBlast, CFDetectMagic, CFFigment, CFKnowTheWay, CFTangleVine ]
+    actions: [ CFFleetStep, CFHeal, CFPummelingRubble, CFRunicWeapon, CFCausticBlast, CFDetectMagic, CFFigment, CFKnowTheWay, CFTangleVine, CFActInspiringDisplay ]
   - type: CFGOAP
-    tactics: ClericCompanion
+    tactics: MonsterCaster
     keepOwnLists: true

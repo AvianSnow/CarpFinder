@@ -461,6 +461,29 @@ public sealed partial class CFGOAPSteeringSystem
             FleeReach);
     }
 
+    /// <summary>One safe step toward a lure, including for players without a GOAP steering component.
+    /// No opening doors, breaking glass or walking through hazards under compulsion.</summary>
+    public bool TryLureStep(EntityUid uid, EntityUid lure, out MapCoordinates next)
+    {
+        next = default;
+        if (Transform(uid).GridUid is not { } grid || Transform(lure).GridUid != grid
+            || !TryComp(grid, out MapGridComponent? gridComp))
+            return false;
+
+        var field = new CFGOAPFlowField();
+        var start = _maps.WorldToTile(grid, gridComp, _transform.GetWorldPosition(uid));
+        var end = _maps.WorldToTile(grid, gridComp, _transform.GetWorldPosition(lure));
+        int Cost(Vector2i tile) => TileCost(uid, field, grid, gridComp, tile, terrain: false) == 0
+            ? 0
+            : CFGOAPFlowFieldBuilder.Blocked;
+
+        if (!CFGOAPFlowFieldBuilder.TryFindRoute(start, end, Cost, 128, out var route) || route.Count < 2)
+            return false;
+
+        next = _maps.GridTileToWorld(grid, gridComp, route[0]);
+        return CanWalkStraight(uid, next.Position);
+    }
+
     /// <summary>Whether it could stand there, by the same rules its flow fields use.</summary>
     public bool IsWalkable(EntityUid uid, MapCoordinates point)
     {

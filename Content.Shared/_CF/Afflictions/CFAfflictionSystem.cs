@@ -117,13 +117,16 @@ public sealed partial class CFAfflictionSystem : EntitySystem
         var raise = degree == CFDegree.CriticalFailure ? 2 : 1;
         if (active == null)
         {
+            var onset = proto.OnsetSeconds > 0f
+                ? TimeSpan.FromSeconds(proto.OnsetSeconds)
+                : WorldTime(proto.OnsetWorldMinutes * (proto.OnsetDie > 1 ? _random.Next(1, proto.OnsetDie + 1) : 1));
             comp.Active.Add(new CFActiveAffliction
             {
                 Id = id,
                 PendingStage = raise,
                 InfusedDc = infusedDc,
                 Acid = acid,
-                NextTick = now + (proto.OnsetSeconds > 0f ? TimeSpan.FromSeconds(proto.OnsetSeconds) : WorldTime(proto.OnsetWorldMinutes)),
+                NextTick = now + onset,
                 NextExposure = cooldown,
                 EndsAt = proto.MaxSeconds > 0f ? now + TimeSpan.FromSeconds(proto.MaxSeconds) : TimeSpan.Zero,
             });

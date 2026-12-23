@@ -16,9 +16,8 @@ public sealed partial class CFGOAPBreathSensorSystem : EntitySystem
         if (!args.Has(CFGOAPFact.TargetVisible) || args.Creature.Comp.Target is not { } target)
             return;
 
-        if (_breath.TryGetBreath(uid, out var breath)
-            && _breath.IsReady(uid, breath.Value)
-            && _breath.WouldCatch(uid, breath.Value, target))
+        if (EntityManager.System<Content.Server.CF.Combat.CFYellowMuskSystem>().CanBore(uid, target)
+            || _breath.TryGetBreathFor(uid, target, out _))
         {
             args.Facts |= CFGOAPFact.CanBreathe;
             return;

@@ -1779,7 +1779,10 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <summary>The value of one of the conditions kept in <see cref="CFConditionComponent.Values"/>, or 0 without it.</summary>
     public int Value(EntityUid uid, CFConditionKind kind)
     {
-        return TryComp(uid, out CFConditionComponent? cond) && cond.Values.TryGetValue(kind, out var value) ? value : 0;
+        if (!TryComp(uid, out CFConditionComponent? cond))
+            return 0;
+        var value = cond.Values.GetValueOrDefault(kind);
+        return kind == CFConditionKind.Enfeebled ? Math.Max(value, cond.ShadowEnfeebled) : value;
     }
 
     /// <summary>
@@ -1839,6 +1842,7 @@ public sealed partial class CFConditionSystem : EntitySystem
                 || cond.Values.GetValueOrDefault(CFConditionKind.Clumsy) > 0,
             CFConditionKind.Blinded => cond.Blinded,
             CFConditionKind.Immobilized => cond.Immobilized,
+            CFConditionKind.Enfeebled => Value(target, kind) > 0,
             _ => cond.Values.GetValueOrDefault(kind) > 0,
         };
     }
@@ -1931,6 +1935,8 @@ public sealed partial class CFConditionSystem : EntitySystem
             case CFConditionKind.Quickened:
             case CFConditionKind.Poisoned:
             case CFConditionKind.Diseased:
+                if (kind == CFConditionKind.Enfeebled)
+                    cond.ShadowEnfeebled = 0;
                 cond.Values.Remove(kind);
                 cond.ValueUntil.Remove(kind);
                 ValueEnded(target, cond, kind);

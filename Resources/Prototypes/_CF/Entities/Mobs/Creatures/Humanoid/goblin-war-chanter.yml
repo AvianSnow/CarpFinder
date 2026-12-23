@@ -1,5 +1,4 @@
 # Goblin War Chanter, Monster Core p. 175. https://conjurvtt.com/codex/creature/3027
-# Goblin Song uses the single-target ancestry action. Message has no action yet.
 - type: startingGear
   id: CFGoblinWarChanterGear
   equipment:
@@ -49,9 +48,9 @@
       ability: Charisma
       slots: [ 5, 2 ]
       expended: [ 0, 0 ]
-      repertoire: [ Bless, Soothe, Figment, TelekineticHand, TelekineticProjectile ]
+      repertoire: [ Bless, Soothe, Figment, Message, TelekineticHand, TelekineticProjectile ]
   - type: ActionGrant
-    actions: [ CFBless, CFSoothe, CFFigment, CFTelekineticHand, CFTelekineticProjectile, CFActAnthem, CFActGoblinSong ]
+    actions: [ CFBless, CFSoothe, CFFigment, CFMessage, CFTelekineticHand, CFTelekineticProjectile, CFActAnthem, CFActGoblinWarSong ]
   - type: CFGOAP
-    tactics: ClericCompanion
+    tactics: WarChanter
     keepOwnLists: true

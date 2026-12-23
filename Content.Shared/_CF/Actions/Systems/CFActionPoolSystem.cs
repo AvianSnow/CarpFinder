@@ -554,6 +554,13 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnActionAttempt(Entity<CFRadialSlotComponent> ent, ref ActionAttemptEvent args)
     {
+        if (HasComp<CFPollenDrawComponent>(args.User))
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-pollen-drawn");
+            return;
+        }
+
         if (CompOrNull<CFLeshyComponent>(args.User)?.Rooted == true && !HasComp<CFLeshyShapeActionComponent>(ent))
         {
             args.Cancelled = true;

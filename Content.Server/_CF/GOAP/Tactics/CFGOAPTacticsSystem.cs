@@ -4,6 +4,7 @@ using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Cover;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.GOAP;
 using Content.Shared.CF.Spells;
@@ -311,6 +312,7 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
         var tactics = TacticsOf(ent.Comp);
         var casts = new List<CFGOAPCastChoice>();
         CastChoices(ent, casts, aidOnly);
+        var castRange = 0f;
         foreach (var cast in casts)
         {
             if (cast.Value <= 0f)
@@ -318,7 +320,16 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
 
             var worth = cast.Value * cast.Actions;
             var slot = TryComp(cast.Spell, out CFSpellComponent? spell) && (spell.Focus || spell.Rank > 0);
-            options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Cast, worth, worth, worth, Attack: IsSpellAttack(cast.Spell), Once: true, Cost: cast.Actions, Cast: cast, Slot: slot));
+            var range = 0f;
+            if (!aidOnly && !inReach && tactics.TurnCover > 0 && cast.Target is { } aim && Foe(ent, aim)
+                && cast.Mode == 0 && !HasComp<CFAreaEffectComponent>(cast.Spell)
+                && TryComp(cast.Spell, out CFTargetingComponent? targeting) && !targeting.Touch)
+            {
+                range = Math.Min(CastSearchTiles, targeting.RangeFeet / CFMelee.FeetPerTile);
+                castRange = Math.Max(castRange, range);
+            }
+            options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Cast, worth, worth, worth, Attack: IsSpellAttack(cast.Spell), Once: true, Cost: cast.Actions, Cast: cast, Slot: slot,
+                CastFromCover: range > 0));
         }
 
         if (aidOnly)
@@ -356,11 +367,19 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
                 Once: true, First: true, NeedsShotAfter: true));
         }
 
+        var hasShot = (ent.Comp.Facts & (ulong) CFGOAPFact.HasShot) != 0;
         if (tactics.TurnCover > 0f
-            && (ent.Comp.Facts & (ulong) CFGOAPFact.HasShot) != 0
+            && (hasShot || castRange > 0f)
             && ent.Comp.Target is { } shotAt
-            && TryCoverSpot(ent, shotAt, out var spot, out var gain))
+            && TryCoverSpot(ent, shotAt, out var spot, out var gain, hasShot ? float.MaxValue : castRange))
         {
+            var feet = (_transform.GetWorldPosition(shotAt) - spot).Length() * CFMelee.FeetPerTile;
+            for (var i = 0; i < options.Count; i++)
+            {
+                if (options[i].CastFromCover && options[i].Cast is { } cast
+                    && Comp<CFTargetingComponent>(cast.Spell).RangeFeet < feet)
+                    options[i] = options[i] with { CastFromCover = false };
+            }
             var worth = tactics.TurnCover * gain;
             options.Add(new CFGOAPTurnOption(CFGOAPTurnPart.Stride, worth, worth, worth, Once: true, Cost: 0, NeedsShotAfter: true, Spot: spot));
         }
@@ -432,7 +451,8 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
     /// has now, walls only, with a clear centre line to shoot along and out of the target's reach. The gain is a share
     /// of greater cover from none.
     /// </summary>
-    public bool TryCoverSpot(EntityUid uid, EntityUid target, out System.Numerics.Vector2 spot, out float gain)
+    public bool TryCoverSpot(EntityUid uid, EntityUid target, out System.Numerics.Vector2 spot, out float gain,
+        float maxRange = float.MaxValue)
     {
         spot = default;
         gain = 0f;
@@ -457,6 +477,7 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
                 var more = CoverShare(_cover.WallsBetween(from, place, uid, target)) - now;
                 if (more <= 0f
                     || more < gain
+                    || (place.Position - from.Position).Length() > maxRange
                     || CFFlanking.InReach(from.Position, place.Position, CFFlanking.DefaultReachFeet)
                     || !_cover.ClearLine(from, place, uid, target)
                     || !_steering.IsWalkable(uid, place))
@@ -507,6 +528,9 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
         if (!used.IsValid())
             return false;
 
+        if (HasComp<CFGoblinWarSongComponent>(used))
+            return WarSongTarget(uid, used) != null;
+
         var foes = 0;
         foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(uid), ability.WithinTiles))
         {
@@ -515,6 +539,18 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
         }
 
         return foes >= Math.Max(1, ability.MinFoes);
+    }
+
+    public EntityUid? WarSongTarget(EntityUid uid, EntityUid action)
+    {
+        if (!TryComp(uid, out CFGOAPComponent? brain) || brain.Target is not { } target
+            || (brain.Facts & (ulong) CFGOAPFact.TargetVisible) == 0
+            || TerminatingOrDeleted(target) || !_mobState.IsAlive(target) || !_factions.CanHarm(uid, target)
+            || _bonuses.Total(target, CFBonusStat.Will) < 0
+            || !EntityManager.System<CFMonsterPerformanceSystem>().CanSingTo(action, uid, target))
+            return null;
+
+        return target;
     }
 
     private bool TryPreview(Entity<CFGOAPComponent> ent, out EntityUid target, out CFStrikePreview strike)

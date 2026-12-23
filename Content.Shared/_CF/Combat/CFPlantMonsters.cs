@@ -5,7 +5,6 @@ using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Traits;
-using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -46,11 +45,19 @@ public sealed partial class CFYellowMuskThrallComponent : Component
 }
 
 [RegisterComponent]
+public sealed partial class CFBoreIntoBrainComponent : Component;
+
+[RegisterComponent, NetworkedComponent]
+public sealed partial class CFPollenDrawComponent : Component;
+
+[RegisterComponent]
 public sealed partial class CFPollenExposureComponent : Component
 {
     public EntityUid Creeper;
     public int Dc;
     public bool Repeat;
+    public TimeSpan NextStep;
+    public int StrideFeet;
     public TimeSpan Next;
     public TimeSpan ImmuneUntil;
 }
@@ -98,13 +105,11 @@ public sealed partial class CFPlantMonsterSystem : EntitySystem
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFMonsterAttackSystem _attacks = default!;
-    [Dependency] private CFActionPoolSystem _pool = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFAreaFillSystem _fill = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -241,6 +246,31 @@ public sealed partial class CFPlantMonsterSystem : EntitySystem
         return thrall.ParentCreeper;
     }
 
+    [SubscribeLocalEvent]
+    private void OnDrawStart(Entity<CFPollenDrawComponent> ent, ref ComponentStartup args)
+    {
+        _blocker.UpdateCanMove(ent.Owner);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnDrawEnd(Entity<CFPollenDrawComponent> ent, ref ComponentShutdown args)
+    {
+        _blocker.UpdateCanMove(ent.Owner);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnPollenMove(Entity<CFPollenDrawComponent> ent, ref UpdateCanMoveEvent args)
+    {
+        if (ent.Comp.LifeStage <= ComponentLifeStage.Running)
+            args.Cancel();
+    }
+
+    [SubscribeLocalEvent]
+    private void OnPollenAttack(Entity<CFPollenDrawComponent> ent, ref AttackAttemptEvent args)
+    {
+        args.Cancel();
+    }
+
     public void Pollen(EntityUid source, EntityUid target, int dc)
     {
         if (Parent(source) is not { } creeper || !Exists(creeper) || !_mobs.IsAlive(creeper)
@@ -256,27 +286,20 @@ public sealed partial class CFPlantMonsterSystem : EntitySystem
         {
             if (exposure.Creeper.IsValid())
                 _conditions.EndCondition(target, CFConditionKind.Fascinated);
-            exposure.ImmuneUntil = _timing.CurTime + TimeSpan.FromHours(24);
+            exposure.ImmuneUntil = _timing.CurTime + EntityManager.System<Content.Shared.CF.Afflictions.CFAfflictionSystem>().WorldTime(1440);
             return;
         }
 
+        exposure.ImmuneUntil = default;
         exposure.Creeper = creeper;
         exposure.Dc = dc;
         exposure.Repeat = degree == CFDegree.CriticalFailure;
         exposure.Next = _timing.CurTime + Round;
         _conditions.ApplyCondition(target, CFConditionKind.Fascinated, 1, exposure.Repeat ? 86400f : 6f, creeper, dc);
-        Approach(target, creeper);
-    }
-
-    private void Approach(EntityUid target, EntityUid creeper)
-    {
-        if (!_conditions.Has(target, CFConditionKind.Fascinated))
-            return;
-
-        var distance = (_transform.GetWorldPosition(target) - _transform.GetWorldPosition(creeper)).Length();
-        if (distance > 1.5f && _interaction.InRangeUnobstructed(target, creeper, 12f)
-            && _pool.TrySpendActions(target, 1))
-            _conditions.Push(creeper, target, 5, pull: true);
+        if (_conditions.Has(target, CFConditionKind.Fascinated))
+            EnsureComp<CFPollenDrawComponent>(target);
+        exposure.NextStep = _timing.CurTime;
+        exposure.StrideFeet = 0;
     }
 
     public override void Update(float frameTime)
@@ -295,16 +318,21 @@ public sealed partial class CFPlantMonsterSystem : EntitySystem
         while (query.MoveNext(out var target, out var pollen))
         {
             if (pollen.ImmuneUntil > _timing.CurTime)
+            {
+                if (HasComp<CFPollenDrawComponent>(target))
+                    RemCompDeferred<CFPollenDrawComponent>(target);
                 continue;
+            }
             if (pollen.ImmuneUntil != TimeSpan.Zero)
             {
                 RemCompDeferred<CFPollenExposureComponent>(target);
                 continue;
             }
-            if (!Exists(pollen.Creeper) || !_mobs.IsAlive(pollen.Creeper) || !_conditions.Has(target, CFConditionKind.Fascinated))
+            if (!Exists(pollen.Creeper) || !_mobs.IsAlive(pollen.Creeper) || !_mobs.IsAlive(target)
+                || Transform(target).MapID != Transform(pollen.Creeper).MapID || !_conditions.Has(target, CFConditionKind.Fascinated))
             {
-                if (!Exists(pollen.Creeper) || !_mobs.IsAlive(pollen.Creeper))
-                    _conditions.EndCondition(target, CFConditionKind.Fascinated);
+                _conditions.EndCondition(target, CFConditionKind.Fascinated);
+                RemCompDeferred<CFPollenDrawComponent>(target);
                 RemCompDeferred<CFPollenExposureComponent>(target);
                 continue;
             }
@@ -315,10 +343,8 @@ public sealed partial class CFPlantMonsterSystem : EntitySystem
             if (_conditions.RollDefense(target, CFDefenseType.Will, pollen.Dc, out _, PollenTraits, pollen.Creeper).IsSuccess())
             {
                 _conditions.EndCondition(target, CFConditionKind.Fascinated);
-                pollen.ImmuneUntil = _timing.CurTime + TimeSpan.FromHours(24);
+                pollen.ImmuneUntil = _timing.CurTime + EntityManager.System<Content.Shared.CF.Afflictions.CFAfflictionSystem>().WorldTime(1440);
             }
-            else
-                Approach(target, pollen.Creeper);
         }
     }
 }

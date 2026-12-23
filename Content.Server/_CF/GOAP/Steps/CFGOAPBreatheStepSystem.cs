@@ -25,9 +25,16 @@ public sealed partial class CFGOAPBreatheStepSystem : CFGOAPStepSystem
         if (ent.Comp.Target is not { } target || TerminatingOrDeleted(target))
             return true;
 
-        if (_breath.TryGetBreath(ent, out var breath)
-            && _breath.IsReady(ent, breath.Value)
-            && _breath.TryBreathe(ent, breath.Value, _transform.GetMapCoordinates(target)))
+        // A tendril Strike would break fascination. Wait for three actions if the target is already drawn in.
+        var musk = EntityManager.System<Content.Server.CF.Combat.CFYellowMuskSystem>();
+        if (musk.CanBore(ent, target))
+        {
+            musk.TryBore(ent, target);
+            return true;
+        }
+
+        if (_breath.TryGetBreathFor(ent, target, out var breath)
+            && _breath.TryBreathe(ent, breath, _transform.GetMapCoordinates(target)))
         {
             return true;
         }

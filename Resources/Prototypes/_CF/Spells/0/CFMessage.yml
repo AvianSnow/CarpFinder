@@ -1,0 +1,23 @@
+﻿- type: entity
+  parent: CFSpellTarget
+  id: CFMessage
+  name: Message
+  description: Choose a creature within 120 feet, then type !msg followed by your words into local chat. The creature can reply once in the same way.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: figment
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 0
+  - type: CFSpell
+    spell: Message
+    rank: 0
+  - type: CFMessageSpell
+  - type: CFTargeting
+    filter: All
+    rangeFeet: 500
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFMessageEffect

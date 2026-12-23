@@ -1,4 +1,7 @@
 using System.Linq;
+using Content.Server.CF.Combat;
+using Content.Server.CF.GOAP.Steering;
+using Content.Shared.CF.Time;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Events;
@@ -22,6 +25,77 @@ public sealed class CFPlantMonsterTest : GameTest
     private static readonly Box2i Footprint = new(-1, -1, 7, 2);
 
     private CFCombatantComponent Stats(EntityUid mob) => SEntMan.GetComponent<CFCombatantComponent>(mob);
+
+    [Test]
+    public async Task PollenLineReachesPastConeAndAvoidsWalls()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var creeper = SEntMan.SpawnAttachedTo("CFMobYellowMuskCreeper", map.Local(0, 0));
+            var far = SEntMan.SpawnAttachedTo("CFGoblinCommando", map.Local(5, 0));
+            var side = SEntMan.SpawnAttachedTo("CFGoblinCommando", map.Local(5, 2));
+            Stats(far).PrintedWill = -100;
+            var breath = SEntMan.System<CFBreathWeaponSystem>();
+            Assert.That(breath.TryGetBreathFor(creeper, far, out var line));
+            Assert.That(SEntMan.GetComponent<CFAreaEffectComponent>(line).Shape, Is.EqualTo(CFAreaShape.Line));
+            var transform = SEntMan.System<SharedTransformSystem>();
+            Assert.That(breath.TryBreathe(creeper, line, transform.GetMapCoordinates(far)));
+            Assert.That(SEntMan.HasComponent<CFPollenDrawComponent>(far));
+            Assert.That(SEntMan.HasComponent<CFPollenExposureComponent>(side), Is.False);
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(creeper).Stamina, Is.EqualTo(1));
+
+            SEntMan.SpawnAtPosition("WallSolid", map.Local(4, 0));
+            Assert.That(breath.WouldCatch(creeper, line, far), Is.False);
+            var steering = SEntMan.System<CFGOAPSteeringSystem>();
+            Assert.That(steering.TryLureStep(far, creeper, out var next));
+            Assert.That(next.Position, Is.Not.EqualTo(transform.ToMapCoordinates(map.Local(4, 0)).Position));
+            SEntMan.System<CFYellowMuskSystem>().Update(0f);
+            Assert.That(transform.GetMapCoordinates(far).Position, Is.EqualTo(next.Position));
+            Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(far).Stamina, Is.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task BoreRequiresEligibleHumanoidAndTurnsItIntoLinkedThrallAtFive()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var creeper = SEntMan.SpawnAttachedTo("CFMobYellowMuskCreeper", map.Local(0, 0));
+            var victim = SEntMan.SpawnAttachedTo("CFGoblinCommando", map.Local(2, 0));
+            var plants = SEntMan.System<CFPlantMonsterSystem>();
+            var musk = SEntMan.System<CFYellowMuskSystem>();
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(creeper);
+            Assert.That(musk.TryBore(creeper, victim), Is.False);
+            Assert.That(pool.Stamina, Is.EqualTo(3));
+            Stats(victim).PrintedWill = -100;
+            Stats(victim).PrintedFortitude = -100;
+            plants.Pollen(creeper, victim, 20);
+            Assert.That(musk.CanBore(creeper, victim));
+            Assert.That(musk.TryBore(creeper, victim));
+            Assert.That(conditions.Stupefied(victim), Is.InRange(1, 2));
+            Assert.That(conditions.Has(victim, CFConditionKind.Fascinated));
+            Assert.That(pool.Stamina, Is.Zero);
+
+            var other = SEntMan.SpawnAttachedTo("CFMobYellowMuskCreeper", map.Local(3, 0));
+            conditions.ApplyCondition(victim, CFConditionKind.Stupefied, 4, 60, creeper, 18);
+            Assert.That(musk.TryBore(other, victim));
+            Assert.That(musk.CanBore(creeper, victim), Is.False, "A body awaiting deletion cannot transform twice.");
+            var asleep = SEntMan.SpawnAttachedTo("CFGoblinCommando", map.Local(0, 1));
+            conditions.ApplyCondition(asleep, CFConditionKind.Asleep, 1, 60, creeper, 18);
+            Assert.That(musk.CanBore(creeper, asleep), "Sleep keeps a knockout timer instead of a condition value.");
+            var thralls = SEntMan.EntityQueryEnumerator<CFYellowMuskThrallComponent>();
+            var linked = 0;
+            while (thralls.MoveNext(out var thrall))
+            {
+                if (thrall.ParentCreeper == other)
+                    linked++;
+            }
+            Assert.That(linked, Is.EqualTo(1));
+        });
+    }
 
     [Test]
     public async Task ThrallGainsReachOnlyWhenBadlyWoundedAndUsesItsCreepersPollen()
@@ -101,6 +175,15 @@ public sealed class CFPlantMonsterTest : GameTest
                 new CFEffectArgs { User = mold, Source = mold, Target = victim });
             var active = SEntMan.GetComponent<CFAfflictionsComponent>(victim).Active;
             Assert.That(active.Select(a => a.Id.Id), Is.EquivalentTo(new[] { "VioletRot", "SlimeRot" }));
+            var rot = active.Single(a => a.Id.Id == "SlimeRot");
+            var onset = rot.NextTick;
+            var clocks = SEntMan.EntityQueryEnumerator<CFTimeComponent>();
+            var secondsPerDay = clocks.MoveNext(out var clock) && clock.TryGetRealSeconds(86400, CFTimeScale.CarpFinder, out var seconds)
+                ? seconds : 21600f;
+            var days = (onset - Server.Timing.CurTime).TotalSeconds / secondsPerDay;
+            Assert.That(days, Is.AnyOf(1d, 2d, 3d, 4d));
+            SEntMan.System<CFAfflictionSystem>().Expose(victim, "SlimeRot");
+            Assert.That(rot.NextTick, Is.EqualTo(onset));
             var actions = SEntMan.System<SharedActionsSystem>();
             var wave = actions.GetActions(ooze).Single(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == "CFActFilthWave");
             var before = Stats(victim).CurrentHp;

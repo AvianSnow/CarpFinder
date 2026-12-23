@@ -256,6 +256,10 @@ private ISawmill? _sawmill = default!;
     /// <param name="type">The type of message.</param>
     public void TrySendOOCMessage(ICommonSession player, string message, OOCChatType type)
     {
+        // CarpFinder: a player may have returned to the lobby while composing a Message.
+        if (Content.Shared.CF.Spells.CFMessageSystem.TryReadLine(message, out _))
+            return;
+
         if (HandleRateLimit(player) != RateLimitStatus.Allowed)
             return;
 

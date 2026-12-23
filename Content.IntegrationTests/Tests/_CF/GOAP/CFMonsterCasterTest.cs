@@ -112,6 +112,100 @@ public sealed class CFMonsterCasterTest : GameTest
     }
 
     [Test]
+    public async Task ControlAndPersistentDamageOnlyCountForWhatTheyAdd()
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 6, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = SEntMan.SpawnAttachedTo("CFGoblinPyro", map.Local(0, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFMonsterCasterTestFoe", map.Local(4, 0));
+            var brain = SEntMan.GetComponent<CFGOAPComponent>(caster);
+            brain.Target = foe;
+            brain.Facts |= (ulong) CFGOAPFact.TargetVisible;
+            var vine = Spell(caster, "TangleVine").Owner;
+            var fire = Spell(caster, "Ignition").Owner;
+            float Value(EntityUid action) => Choices(caster).Single(c => c.Spell == action).Value;
+
+            var control = Value(vine);
+            var immunity = SEntMan.EnsureComponent<CFConditionImmunityComponent>(foe);
+            immunity.Conditions.Add(CFConditionKind.Immobilized);
+            var damageOnly = Value(vine);
+            Assert.That(damageOnly, Is.LessThan(control));
+            immunity.Conditions.Remove(CFConditionKind.Immobilized);
+            SEntMan.System<CFConditionSystem>().ApplyImmobilized(foe, 6f);
+            Assert.That(Value(vine), Is.EqualTo(damageOnly));
+
+            var immediate = Value(fire);
+            var effects = SEntMan.GetComponent<CFDegreeEffectsComponent>(fire);
+            effects.CriticalSuccess.Add(new CFDamageEffect
+            {
+                DamageType = "Fire",
+                PersistentFlat = 3,
+                ScaleByDegree = false,
+            });
+            Assert.That(Value(fire), Is.GreaterThan(immediate));
+            var bonuses = SEntMan.System<CFBonusSystem>();
+            bonuses.AddPersistent(foe, "Fire", 0, 6, 4, caster);
+            Assert.That(Value(fire), Is.EqualTo(immediate));
+            bonuses.AddResistance(foe, "Fire", 100, false, 60f);
+            Assert.That(Choices(caster).Any(c => c.Spell == fire), Is.False);
+            Assert.That(SEntMan.System<CFGOAPTacticsSystem>().CanStillAim(caster, fire, foe), Is.False);
+            Assert.That(Value(vine), Is.Positive);
+        });
+    }
+
+    [Test]
+    public async Task PyroCanPlanARangedSpellFromShelterWithoutABow()
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 6, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = SEntMan.SpawnAttachedTo("CFGoblinPyro", map.Local(0, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFMonsterCasterTestFoe", map.Local(3, 0));
+            SEntMan.SpawnAtPosition("WallSolid", map.Local(2, 1));
+            var brain = SEntMan.GetComponent<CFGOAPComponent>(caster);
+            brain.Target = foe;
+            brain.Facts = (ulong) CFGOAPFact.TargetVisible;
+            var options = new List<CFGOAPTurnOption>();
+            SEntMan.System<CFGOAPTacticsSystem>().TurnOptions((caster, brain), options);
+            var stride = options.Single(o => o.Part == CFGOAPTurnPart.Stride);
+            var fire = Spell(caster, "Ignition").Owner;
+            var bolt = options.Single(o => o.Cast?.Spell == fire);
+            Assert.That(bolt.CastFromCover, Is.True);
+            var plan = new List<CFGOAPTurnOption>();
+            Assert.That(CFGOAPTurnPlanner.TryPlan(3, 0, new[] { bolt, stride }, plan, out _), Is.True);
+            Assert.That(plan, Is.EqualTo(new[] { stride, bolt }));
+        });
+    }
+
+    [Test]
+    public async Task WarSongNeedsALegalListenerWithoutAnExistingPenalty()
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 6, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var caster = SEntMan.SpawnAttachedTo("CFGoblinWarChanter", map.Local(0, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFMonsterCasterTestFoe", map.Local(3, 0));
+            var brain = SEntMan.GetComponent<CFGOAPComponent>(caster);
+            brain.Target = foe;
+            brain.Facts |= (ulong) CFGOAPFact.TargetVisible;
+            var options = new List<CFGOAPTurnOption>();
+            bool Song()
+            {
+                SEntMan.System<CFGOAPTacticsSystem>().TurnOptions((caster, brain), options);
+                return options.Any(o => o.Ability is { } action && SEntMan.HasComponent<CFGoblinWarSongComponent>(action));
+            }
+            Assert.That(Song(), Is.True);
+            var immunity = SEntMan.EnsureComponent<CFWarSongImmunityComponent>(foe);
+            immunity.Until = TimeSpan.MaxValue;
+            Assert.That(Song(), Is.False);
+            immunity.Until = TimeSpan.Zero;
+            SEntMan.System<CFBonusSystem>().AddBonus(foe, CFBonusStat.Will, CFBonusType.Status, -1, 6f, source: "goblin-song");
+            Assert.That(Song(), Is.False);
+        });
+    }
+
+    [Test]
     public async Task CavernMageAimsRubbleAndSpendsAPrimalSlot()
     {
         var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 5, 2), avoidStructures: true);

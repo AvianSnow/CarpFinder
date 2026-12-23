@@ -47,6 +47,7 @@
   - type: CFAbilityScore
     abilityModifiers: { Strength: 3, Dexterity: 0, Constitution: 5, Intelligence: -5, Wisdom: 0, Charisma: -5 }
   - type: CFCombatOptions
+    climbFeet: 10
     naturalDice: 1
     naturalDie: 8
     naturalType: Bludgeoning

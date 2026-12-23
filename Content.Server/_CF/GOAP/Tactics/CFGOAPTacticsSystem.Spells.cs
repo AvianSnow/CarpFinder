@@ -35,8 +35,8 @@ public sealed partial class CFGOAPTacticsSystem
     /// <summary>What a damage spell is measured against when the caster has no Strike of its own to compare.</summary>
     private const float ReferenceDamage = 6f;
 
-    /// <summary>The odds a save spell gets through, for now: saves are not judged one by one yet.</summary>
-    private const float SaveLands = 0.55f;
+    // A conservative horizon for damage that can end after each tick.
+    private const float PersistentRounds = 2f;
 
     /// <summary>
     /// How badly a creature needs healing by the share of its Hit Points it is missing: 90% missing ≈ 0.95,
@@ -86,7 +86,7 @@ public sealed partial class CFGOAPTacticsSystem
 
         foreach (var action in _actionSystem.GetActions(ent))
         {
-            if (!TryComp(action, out CFSpellComponent? spell)
+            if (!action.Comp.Enabled || !TryComp(action, out CFSpellComponent? spell)
                 || _actionSystem.IsCooldownActive(action.Comp)
                 || !_spells.HasSlot(ent, (action, spell)))
             {
@@ -231,6 +231,10 @@ public sealed partial class CFGOAPTacticsSystem
             return false;
 
         Entity<CFGOAPComponent> ent = (caster, brain);
+        if (Foe(ent, target) && Worth(ent, action, CompOrNull<CFModeChoiceComponent>(action)?.Chosen ?? 0,
+            target, TacticsOf(brain), fighting: true) <= 0f)
+            return false;
+
         if (HasComp<WorldTargetActionComponent>(action))
         {
             Candidates(caster);
@@ -321,37 +325,71 @@ public sealed partial class CFGOAPTacticsSystem
 
         var check = CompOrNull<CFCheckComponent>(action);
         var args = _effects.BuildArgs(action, ent, target, null, check, out var stats);
-        var lands = Lands(ent, check, stats, target, tactics);
+        if (target != ent.Owner && _conditions.IsImmuneToTraits(target, args.Traits)
+            || _conditions.Deafened(target) && args.Traits.Contains("Auditory"))
+            return 0f;
+
+        // Group the twenty possible rolls by degree. Critical riders and basic saves then use
+        // exactly the same lists and damage multipliers as the spell itself.
+        var attack = args.Defense == CFDefenseType.ArmorClass;
+        var rolls = args.Defense != CFDefenseType.None
+            && (check?.HarmedBy is not { } energy || CFVitalEnergies.HarmsFor(EntityManager, ent, target, energy));
+        Span<int> counts = stackalloc int[4];
+        counts.Clear();
+        if (rolls)
+        {
+            var modifier = attack
+                ? stats.AttackBonus + (check?.AttackModifier ?? 0) + _bonuses.Total(ent, CFBonusStat.AttackRoll)
+                    - _conditions.Frightened(ent)
+                : _conditions.DefenseModifier(target, args.Defense, args.Traits);
+            var dc = attack
+                ? (CompOrNull<CFCombatantComponent>(target)?.ArmorClass ?? 10) + _conditions.ArmorClassModifier(target)
+                    + _cover.AcBonus(target, ent, ranged: true) - (check?.TargetAcPenalty ?? 0)
+                : stats.Dc;
+            var judged = CFGOAPOdds.JudgedDc(modifier, dc, Insight(ent, tactics, Tier(ent)));
+            for (var roll = 1; roll <= 20; roll++)
+                counts[(int) CFDegrees.DegreeOfSuccess(roll, modifier, judged)]++;
+        }
+        else
+            counts[(int) CFDegree.Success] = 20;
+
         var total = 0f;
-        foreach (var effect in lists.Effects)
+        for (var i = 0; i < counts.Length; i++)
         {
-            // Damage on every target still scales by the degree: a miss deals none, a critical hit double.
-            var scale = effect is CFDamageEffect { ScaleByDegree: true } ? lands : 1f;
-            total += EffectWorth(ent, effect, args, mode, target, foe, scale, tactics, fighting);
-        }
+            if (counts[i] == 0)
+                continue;
 
-        foreach (var effect in lists.Landed)
-        {
-            total += EffectWorth(ent, effect, args, mode, target, foe, lands, tactics, fighting);
-        }
+            args.Degree = (CFDegree) i;
+            var probability = counts[i] / 20f;
+            Add(lists.Effects, probability);
+            if (!rolls || attack == args.Degree.IsSuccess())
+            {
+                Add(lists.Landed, probability);
+                if (TryComp(action, out CFHeightenComponent? heighten))
+                {
+                    foreach (var (rank, extra) in heighten.AtRank)
+                    {
+                        if (args.Rank >= rank)
+                            Add(extra, probability);
+                    }
+                }
+            }
 
+            Add(args.Degree switch
+            {
+                CFDegree.CriticalSuccess => lists.CriticalSuccess,
+                CFDegree.Success => lists.Success,
+                CFDegree.Failure => lists.Failure,
+                _ => lists.CriticalFailure,
+            }, probability);
+        }
         return total;
-    }
 
-    /// <summary>The share of the time it goes the caster's way: a hit, critical hits counting double, or a failed save.</summary>
-    private float Lands(Entity<CFGOAPComponent> ent, CFCheckComponent? check, CFCastingStats stats, EntityUid target, CFGOAPTacticsPrototype tactics)
-    {
-        if (check == null || check.Defense == CFDefenseType.None)
-            return 1f;
-
-        if (check.Defense == CFDefenseType.ArmorClass)
+        void Add(List<CFEffect> effects, float probability)
         {
-            var ac = CompOrNull<CFCombatantComponent>(target)?.ArmorClass ?? 10;
-            var judged = CFGOAPOdds.JudgedDc(stats.AttackBonus, ac, Insight(ent, tactics, Tier(ent)));
-            return CFGOAPOdds.HitValue(stats.AttackBonus, judged);
+            foreach (var effect in effects)
+                total += probability * EffectWorth(ent, effect, args, mode, target, foe, tactics, fighting);
         }
-
-        return SaveLands;
     }
 
     private float EffectWorth(
@@ -361,7 +399,6 @@ public sealed partial class CFGOAPTacticsSystem
         byte mode,
         EntityUid target,
         bool foe,
-        float lands,
         CFGOAPTacticsPrototype tactics,
         bool fighting)
     {
@@ -372,7 +409,7 @@ public sealed partial class CFGOAPTacticsSystem
 
             case CFHealEffect heal:
             {
-                if (foe || !TryComp(target, out CFCombatantComponent? patient))
+                if (foe || _conditions.ImmuneToHealing(target) || !TryComp(target, out CFCombatantComponent? patient))
                     return 0f;
 
                 var dice = heal.Dice + heal.HeightenDice * args.HeightenSteps;
@@ -384,21 +421,47 @@ public sealed partial class CFGOAPTacticsSystem
             case CFStabilizeEffect:
                 return !foe && Dying(target) ? tactics.Rescue : 0f;
 
-            case CFApplyConditionEffect { Condition: CFConditionKind.Prone } prone:
-                return foe && !_conditions.IsProne(target)
-                           && (prone.OnlyMode == 0 || prone.OnlyMode == mode)
-                           && (prone.OnlyModes.Count == 0 || prone.OnlyModes.Contains(mode))
-                    ? tactics.Strike * lands
-                    : 0f;
+            case CFApplyConditionEffect condition:
+                return ConditionWorth(condition, target, foe, tactics, mode, fighting);
 
             case CFDamageEffect damage:
             {
-                if (damage.OnlyModes.Count > 0 && !damage.OnlyModes.Contains(mode))
+                if (!args.ModeFits(damage.OnlyModes)
+                    || args.Traits.Contains("Nonlethal") && _conditions.ImmuneToNonlethal(target))
                     return 0f;
 
+                var scale = damage.ScaleByDegree ? _effects.DamageMultiplier(args) : 1f;
+                if (scale <= 0f)
+                    return 0f;
+
+                var level = CompOrNull<CFCombatantComponent>(ent)?.Level ?? 1;
+                var extra = damage.DiceEveryLevels > 0 ? (level - 1) / damage.DiceEveryLevels : 0;
                 var dice = damage.Dice + damage.HeightenDice * args.HeightenSteps;
-                var average = dice * (damage.Die + 1) / 2f + damage.Flat + damage.HeightenFlat * args.HeightenSteps;
-                var value = tactics.Strike * average * lands / OwnDamage(ent);
+                if (damage.DiceFromLevel)
+                    dice = Math.Max(dice, level);
+
+                var flat = damage.Flat + damage.HeightenFlat * args.HeightenSteps
+                    + (damage.AddAbilityModifier ? args.AbilityModifier : 0)
+                    + (damage.FlatEveryLevels > 0 ? (level - 1) / damage.FlatEveryLevels : 0);
+                var type = args.DamageTypeOverride ?? damage.DamageType;
+                var average = ((dice + extra) * (damage.Die + 1) / 2f + flat) * scale;
+                var damageDone = AfterResistance(target, type.Id, average, true);
+
+                var persistentFlat = damage.PersistentFlat + damage.HeightenPersistentFlat * args.HeightenSteps;
+                if (damage.PersistentFlatPerLevel > 0)
+                    persistentFlat += Math.Max(1, (int) (level * damage.PersistentFlatPerLevel));
+                if (damage.PersistentDice > 0 || persistentFlat > 0)
+                {
+                    var persistentType = damage.PersistentType ?? type;
+                    var tick = ((damage.PersistentDice + extra) * (damage.PersistentDie + 1) / 2f + persistentFlat)
+                        * (scale >= 2 ? 2 : 1);
+                    var current = _bonuses.PersistentAverage(target, persistentType);
+                    damageDone += PersistentRounds * Math.Max(0f,
+                        AfterResistance(target, persistentType.Id, tick, false)
+                        - AfterResistance(target, persistentType.Id, current, false));
+                }
+
+                var value = tactics.Strike * damageDone / OwnDamage(ent);
                 return foe ? value : -value;
             }
 
@@ -408,12 +471,66 @@ public sealed partial class CFGOAPTacticsSystem
                 if (!fighting || bonus.Value <= 0 || _bonuses.Total(target, bonus.Stat) > 0)
                     return 0f;
 
-                return foe ? -tactics.Buff * lands : tactics.Buff * lands;
+                return foe ? -tactics.Buff : tactics.Buff;
             }
 
             default:
                 return 0f;
         }
+    }
+
+    private float AfterResistance(EntityUid target, string type, float average, bool magical)
+    {
+        if (average <= 0f)
+            return 0f;
+
+        var rounded = (int) MathF.Ceiling(average);
+        return Math.Max(0f, _bonuses.ModifyDamage(target, type, rounded, magical) - (rounded - average));
+    }
+
+    private float ConditionWorth(CFApplyConditionEffect effect, EntityUid target, bool foe,
+        CFGOAPTacticsPrototype tactics, byte mode, bool fighting)
+    {
+        var kind = effect.Condition;
+        if (!fighting || effect.OnlyMode != 0 && effect.OnlyMode != mode
+            || effect.OnlyModes.Count > 0 && !effect.OnlyModes.Contains(mode)
+            || _conditions.IsImmune(target, kind))
+            return 0f;
+
+        var state = CompOrNull<CFConditionComponent>(target);
+        var present = kind switch
+        {
+            CFConditionKind.Prone => _conditions.IsProne(target),
+            CFConditionKind.Asleep or CFConditionKind.Paralyzed => _conditions.Incapacitated(target)
+                || state?.KnockedOutUntil > _timing.CurTime || _mobState.IsCritical(target),
+            CFConditionKind.Concealed or CFConditionKind.Invisible => state?.Concealed == true,
+            CFConditionKind.OffGuard => state?.OffGuardAll == true,
+            CFConditionKind.SpellShield => state?.ShieldHardness > 0,
+            CFConditionKind.Calmed => state?.Calmed == true,
+            CFConditionKind.Frightened => _conditions.Frightened(target) >= effect.Value,
+            CFConditionKind.Clumsy => _conditions.Clumsy(target) >= effect.Value,
+            CFConditionKind.Stupefied => _conditions.Stupefied(target) >= effect.Value,
+            _ => _conditions.Has(target, kind),
+        };
+        if (present)
+            return 0f;
+
+        var helpful = kind is CFConditionKind.Concealed or CFConditionKind.Invisible or CFConditionKind.Sanctuary
+            or CFConditionKind.Darkvision or CFConditionKind.SpellShield or CFConditionKind.Quickened;
+        if (helpful)
+            return foe ? -tactics.Buff : tactics.Buff;
+
+        var share = kind switch
+        {
+            CFConditionKind.Paralyzed or CFConditionKind.Petrified or CFConditionKind.Controlled => 2.5f,
+            CFConditionKind.Asleep or CFConditionKind.Fleeing or CFConditionKind.Restrained
+                or CFConditionKind.Blinded or CFConditionKind.Confused => 1.5f,
+            CFConditionKind.Prone or CFConditionKind.Stunned or CFConditionKind.Slowed
+                or CFConditionKind.Sickened => 1f,
+            CFConditionKind.Dazzled or CFConditionKind.Deafened or CFConditionKind.Fascinated => 0.25f,
+            _ => 0.6f,
+        };
+        return (foe ? 1f : -1f) * tactics.Strike * share;
     }
 
     private float VitalWorth(
@@ -437,6 +554,9 @@ public sealed partial class CFGOAPTacticsSystem
 
         if (CFVitalEnergies.HealsFor(EntityManager, ent, target, vital.Energy))
         {
+            if (_conditions.ImmuneToHealing(target))
+                return 0f;
+
             if (foe)
                 return -tactics.Heal * 0.5f;
 
@@ -446,7 +566,10 @@ public sealed partial class CFGOAPTacticsSystem
         if (CFVitalEnergies.HarmsFor(EntityManager, ent, target, vital.Energy))
         {
             // The healing flat is healing only: harm is the dice.
-            var value = tactics.Strike * rolled * SaveLands / OwnDamage(ent);
+            var energy = CFVitalEnergies.Harms(EntityManager, target, vital.Energy)
+                ? vital.Energy : CFVitalEnergies.Other(vital.Energy);
+            var amount = AfterResistance(target, energy.ToString(), rolled * _effects.DamageMultiplier(args), false);
+            var value = tactics.Strike * amount / OwnDamage(ent);
             return foe ? value : -value;
         }
 

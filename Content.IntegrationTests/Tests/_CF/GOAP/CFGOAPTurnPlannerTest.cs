@@ -123,6 +123,16 @@ public sealed class CFGOAPTurnPlannerTest
     }
 
     [Test]
+    public void StrideToCoverRequiresARangedSpellThatCanReachFromThere()
+    {
+        var stride = new CFGOAPTurnOption(CFGOAPTurnPart.Stride, 0.3f, 0.3f, 0.3f, Once: true, Cost: 0, NeedsShotAfter: true);
+        var spell = new CFGOAPTurnOption(CFGOAPTurnPart.Cast, 2f, 2f, 2f, Once: true, Cost: 2);
+        Assert.That(Plan(2, 0, spell, stride), Is.EqualTo(new[] { CFGOAPTurnPart.Cast }));
+        Assert.That(Plan(2, 0, spell with { CastFromCover = true }, stride),
+            Is.EqualTo(new[] { CFGOAPTurnPart.Stride, CFGOAPTurnPart.Cast }));
+    }
+
+    [Test]
     public void ACoveredStrideNeedsAShotAfter()
     {
         var stride = new CFGOAPTurnOption(CFGOAPTurnPart.Stride, 0.3f, 0.3f, 0.3f, Once: true, Cost: 0, NeedsShotAfter: true);

@@ -198,12 +198,16 @@ public sealed partial class CFHudUiController : UIController
             Add("stupefied", false, stupefied);
         if (cond is { SickenedValue: > 0 })
             Add("sickened", false, cond.SickenedValue);
+        if (conditions.Value(player, CFConditionKind.Enfeebled) is var enfeebled and > 0)
+            Add("enfeebled", false, enfeebled);
         if (cond != null)
         {
             foreach (var (kind, value) in cond.Values)
             {
+                if (kind is CFConditionKind.Enfeebled or CFConditionKind.Clumsy)
+                    continue;
                 // Only these have a value worth showing. Poisoned and diseased show their stage.
-                var valued = kind is CFConditionKind.Enfeebled or CFConditionKind.Drained or CFConditionKind.Doomed
+                var valued = kind is CFConditionKind.Drained or CFConditionKind.Doomed
                     or CFConditionKind.Slowed or CFConditionKind.Poisoned or CFConditionKind.Diseased or CFConditionKind.Cursed;
                 Add(kind.ToString().ToLowerInvariant(), kind == CFConditionKind.Quickened, valued ? value : 0);
             }

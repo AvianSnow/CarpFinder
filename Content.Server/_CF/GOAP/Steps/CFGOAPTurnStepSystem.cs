@@ -288,9 +288,8 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
     private bool Cast(EntityUid uid, CFGOAPCastChoice cast)
     {
         if (TerminatingOrDeleted(cast.Spell)
-            || cast.Target is { } aimed && (TerminatingOrDeleted(aimed) || _mobState.IsDead(aimed)
-                                            || !_tactics.CanStillAim(uid, cast.Spell, aimed))
             || !TryComp(cast.Spell, out ActionComponent? action)
+            || !action.Enabled || _actionSystem.IsCooldownActive(action)
             || !TryComp(cast.Spell, out CFSpellComponent? spell)
             || !_spells.HasSlot(uid, (cast.Spell, spell))
             || !_actions.CanAffordActions(uid, cast.Actions))
@@ -298,8 +297,18 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
             return false;
         }
 
-        if (cast.Mode != 0 && TryComp(cast.Spell, out CFModeChoiceComponent? modes))
+        var modes = CompOrNull<CFModeChoiceComponent>(cast.Spell);
+        var previous = modes?.Chosen ?? 0;
+        if (modes != null)
             modes.Chosen = cast.Mode;
+
+        if (cast.Target is { } aimed && (TerminatingOrDeleted(aimed) || _mobState.IsDead(aimed)
+            || !_tactics.CanStillAim(uid, cast.Spell, aimed)))
+        {
+            if (modes != null)
+                modes.Chosen = previous;
+            return false;
+        }
 
         BaseActionEvent ev;
         if (HasComp<EntityTargetActionComponent>(cast.Spell))
@@ -322,7 +331,7 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
         return ev.Handled;
     }
 
-    /// <summary>An instant action of its own, such as a screech, used as a player's click would.</summary>
+    /// <summary>Use the same action as a player and recheck the song's target after any movement.</summary>
     private bool UseAbility(EntityUid uid, EntityUid ability, int cost)
     {
         if (TerminatingOrDeleted(ability)
@@ -333,7 +342,15 @@ public sealed partial class CFGOAPTurnStepSystem : CFGOAPStepSystem
             return false;
         }
 
-        var ev = new CFActivityInstantEvent();
+        BaseActionEvent ev;
+        if (HasComp<CFGoblinWarSongComponent>(ability))
+        {
+            if (_tactics.WarSongTarget(uid, ability) is not { } foe)
+                return false;
+            ev = new CFActivityTargetEvent { Target = foe };
+        }
+        else
+            ev = new CFActivityInstantEvent();
         _actionSystem.PerformAction(uid, (ability, action), ev);
         return ev.Handled;
     }

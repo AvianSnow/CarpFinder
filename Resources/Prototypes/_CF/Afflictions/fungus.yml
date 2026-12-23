@@ -21,13 +21,14 @@
     - !type:CFApplyConditionEffect { condition: Enfeebled, durationSeconds: 6 }
     - !type:CFApplyConditionEffect { condition: Drained, durationSeconds: 6 }
 
-# The 1d4-day onset is represented by its average of 2.5 in-world days.
+# Slime mold, Bestiary 2 p. 193. Roll 1d4 world days once on infection.
 - type: cfAffliction
   id: SlimeRot
   level: 2
   dc: 18
   traits: [ Disease ]
-  onsetWorldMinutes: 3600
+  onsetWorldMinutes: 1440
+  onsetDie: 4
   stages:
   - worldMinutes: 1440
     sickenedUntilCured: 1

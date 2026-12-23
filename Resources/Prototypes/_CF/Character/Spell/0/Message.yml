@@ -1,0 +1,13 @@
+﻿- type: cfSpell
+  id: Message
+  name: Message
+  rank: 0
+  traditions: [ Arcane, Divine, Occult ]
+  traits: [ Auditory, Cantrip, Concentrate, Illusion, Linguistic, Mental, Subtle ]
+  actionCost: One
+  components: Verbal
+  range: 120 feet
+  targets: One creature
+  duration: Until the end of the recipient's next turn
+  summary: Send one private line with !msg in local chat. The recipient can answer once.
+  heightened: At rank 3 the range becomes 500 feet.

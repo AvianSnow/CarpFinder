@@ -91,6 +91,22 @@ public sealed partial class CFBreathWeaponSystem : EntitySystem
         return false;
     }
 
+    /// <summary>Pick an affordable shape that reaches this target. A short cone cannot stand in for a line.</summary>
+    public bool TryGetBreathFor(EntityUid user, EntityUid target, out Entity<ActionComponent> breath)
+    {
+        foreach (var action in _actions.GetActions(user))
+        {
+            if (HasComp<CFBreathWeaponComponent>(action) && IsReady(user, action) && WouldCatch(user, action, target))
+            {
+                breath = action;
+                return true;
+            }
+        }
+
+        breath = default;
+        return false;
+    }
+
     /// <summary>Charged, and the creature has the actions to pay for it now.</summary>
     public bool IsReady(EntityUid user, Entity<ActionComponent> breath)
     {
@@ -114,7 +130,8 @@ public sealed partial class CFBreathWeaponSystem : EntitySystem
             area.IncludeSelf,
             area.Filter,
             area.Whitelist,
-            area.MaxTargets);
+            area.MaxTargets,
+            _effects.NeedsLineOfEffect(breath));
         return caught.Contains(target);
     }
 

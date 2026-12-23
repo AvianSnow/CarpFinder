@@ -95,7 +95,7 @@ public sealed partial class CFSpellSystem : EntitySystem
         _psi.NoteCast(args.Performer, spell);
         _effects.DeliverToTarget(spell, args.Performer, args.Target);
         KeepGoing(args.Performer, spell, null, args.Target);
-        FinishCast(args.Performer);
+        FinishCast(args.Performer, HasComp<CFMessageSpellComponent>(spell));
     }
 
     [SubscribeLocalEvent]
@@ -405,6 +405,12 @@ public sealed partial class CFSpellSystem : EntitySystem
 
     private bool CanCastAt(EntityUid spell, EntityUid caster, EntityUid target)
     {
+        if (HasComp<CFMessageSpellComponent>(spell) && !EntityManager.System<CFMessageSystem>().CanSend(caster, target))
+        {
+            _popup.PopupEntity(Loc.GetString("cf-message-unavailable"), caster, caster);
+            return false;
+        }
+
         if (HasComp<CFTelekineticHandComponent>(spell)
             && !EntityManager.System<CFTelekineticHandSystem>().CanLift(caster, target))
         {
@@ -428,12 +434,12 @@ public sealed partial class CFSpellSystem : EntitySystem
     }
 
     /// <summary>Casting ends invisibility and provokes reactive strikes.</summary>
-    private void FinishCast(EntityUid caster)
+    private void FinishCast(EntityUid caster, bool subtle = false)
     {
         _conditions.NoteAttack(caster);
         _conditions.NoteCast(caster);
         _blood.Finish(caster);
-        if (!_spellshapes.IsSubtle(caster))
+        if (!subtle && !_spellshapes.IsSubtle(caster))
             _strikes.ReactiveStrike(caster);
 
         _spellshapes.Consume(caster);
@@ -469,7 +475,7 @@ public sealed partial class CFSpellSystem : EntitySystem
         _blood.Begin(caster, spell);
         EntityManager.System<CFCurseboundSystem>().NoteSpell(caster, spell);
 
-        if (!_spellshapes.IsSubtle(caster))
+        if (!HasComp<CFMessageSpellComponent>(spell) && !_spellshapes.IsSubtle(caster))
         {
             _vfx.Cast(caster, spell);
 

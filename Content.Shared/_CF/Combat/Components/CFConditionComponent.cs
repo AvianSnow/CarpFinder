@@ -161,6 +161,10 @@ public sealed partial class CFConditionComponent : Component
     [DataField, AutoNetworkedField]
     public Dictionary<CFConditionKind, int> Values = new();
 
+    /// <summary>Steal Shadow recovers independently of ordinary enfeebled durations.</summary>
+    [DataField, AutoNetworkedField]
+    public int ShadowEnfeebled;
+
     /// <summary>When each entry of <see cref="Values"/> ends.</summary>
     public Dictionary<CFConditionKind, TimeSpan> ValueUntil = new();
 

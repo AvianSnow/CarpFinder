@@ -1,5 +1,4 @@
 # Bestiary 2 p. 300. https://pathfinder2e.org/browse/creatures/yellow-musk-creeper.html
-# Spray Pollen uses the cone. Bore into Brain is not implemented.
 - type: entity
   parent: CFBaseCreature
   id: CFMobYellowMuskCreeper
@@ -76,4 +75,4 @@
       reachFeet: 10
   - type: CFYellowMuskCreeper
   - type: ActionGrant
-    actions: [ CFActSprayPollen ]
+    actions: [ CFActSprayPollen, CFActSprayPollenLine, CFActBoreIntoBrain ]
