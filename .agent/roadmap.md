@@ -362,11 +362,17 @@ The Tools build and 905 tests passed. A clan dagger, longsword and goblin firete
 
 The Tools build and 926 tests passed. A bandit and slinger spawned in a 3m10s headless round.
 
-### Stage 5N. Opening initiative
+### Stage 5N. First attack and Surprise Attack
 
-- [ ] Roll initiative for opening effects without pausing combat. Keep the existing quiet period.
-- [ ] Apply Battlefield Surveyor and Incredible Initiative to eligible rolls.
-- [ ] Use Stealth or Deception when appropriate for Surprise Attack.
+- [x] Keep the first-attacker rule and mark initiative bonuses TBA.
+- [x] Check the attacking and defending Rogues, the six-second expiry and the 30-second quiet period.
+
+The Tools build and 927 tests passed. A goblin fireteam spawned in a 3m03s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5O. Hidden attack review fixes
+
+- [ ] Keep the attacker hidden until the first Strike of Double Slice, Twin Feint and Vicious Swing.
+- [ ] Reveal Rebounding Toss like an ordinary throw. Check the first hit and action cost.
 
 ### Class milestones
 
@@ -408,7 +414,7 @@ The Tools build and 926 tests passed. A bandit and slinger spawned in a 3m10s he
 - [ ] **Cleric:** Channel Smite, Restorative Strike, Divine Castigation (the Cleric's side is not recorded), Sacred Ground, Domain Acumen, Versatile Font's level 1 pick, Warpriest's Armor's later ranks, Whispering Quiet. The placeholder pantheon until the setting is written: edicts and anathema are not built.
 - [ ] **Commander:** a folio and swapping tactics, a real Stride or Step for the squad, allies frightened when the banner is lost, Banner's Inspiration's new save, the banner on a companion's saddle.
 - [ ] **Exemplar:** transcendences for six ikons (Bands of Imprisonment, Horn of Plenty, Skybearer's Belt, Victor's Wreath, Pelt of the Beast, Shadow Sheath), Fetching Bangles' aura, AC against ranged only, Twin Stars, Hurl at the Horizon, Only the Worthy. Vow of Mortal Defiance should add its die to the first hit a round.
-- [ ] **Fighter** has 36/36 listed feats with effects. Finish an initiative rule for Battlefield Surveyor, remaining actions, reactions and additional choices through 10.
+- [ ] **Fighter** has 36/36 listed feats with effects. Battlefield Surveyor grants master Perception. Its initiative bonus stays TBA. Finish remaining actions, reactions and additional choices through 10.
 - [ ] **Guardian:** Body Shield's resistance when hit anyway, Shoulder Check's critical failure. Not So Fast should slow by degree.
 - [ ] **Gunslinger:** daily cleaning, capacity and repeating weapons, combination weapons for the Triggerbrand, Create a Diversion reload, Into the Fray's Stride, Energy Shot's energy, Fake Out, Munitions Crafter, Running Reload.
 - [ ] **Inventor:** the construct's second attack, Projectile Launcher, Manual Dexterity, Gadget Specialist (gadgets as items), Advanced Design, Peerless Inventor, Reconfigure. Haphazard Repair asks for no kit.
@@ -574,6 +580,8 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 ## Decided
 
 Standing decisions, so they are not asked again.
+
+- Keep real-time combat. The first attacker starts the fight after 30 seconds of quiet. Initiative bonuses stay TBA.
 
 - The lobby builds level 1; later levels are picked in play on the Level Up tab.
 - Unfinished options are marked `TBA` in the builder, not hidden.

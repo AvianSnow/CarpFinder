@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5N, 23 December 2026
+
+Keep first-attacker Surprise Attack in real time. The new two-Rogue test checks both directions, the six-second duration and the 29- and 30-second boundaries. The class text, Incredible Initiative and its generator mark initiative as TBA. Tools and 927 tests passed. A goblin fireteam spawned in the 3m03s headless round and the client returned to the menu. The linter reported 262 unrelated errors.
+
 ## Stage 5M, 23 December 2026
 
 When an unseen Strike applies a shorter off-guard effect after Surprise Attack, the original duration survives. The test verifies both orders, a different attacker and final expiry. Tools and 926 tests passed. A bandit and slinger spawned during a 3m10s headless round. The client returned to the menu.

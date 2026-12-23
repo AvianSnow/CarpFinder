@@ -44,7 +44,7 @@
           option: SneakAttack
     - level: 1
       name: "Surprise Attack"
-      description: "When you start a fight, with the first attack after 30 seconds without one, a creature that has not been fighting is off-guard to you for 6 seconds. The bonus to initiative from Deception or Stealth has nothing to add to."
+      description: "If you attack first after both you and your target have gone 30 seconds without attacking or being attacked, the target is off-guard to you for 6 seconds. Initiative is TBA."
       grants:
         - !type:CFGrantOption
           option: SurpriseAttack

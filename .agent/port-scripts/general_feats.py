@@ -77,6 +77,7 @@ WORKING = {
 
 # What a working feat does in this game, in place of the site's one line summary.
 NOTES = {
+    'Incredible Initiative': 'The +2 circumstance bonus to initiative rolls is TBA.',
     'Assured Identification': "On a critical failure when identifying magic, you fail without learning false information.",
     'Quick Identification': "Identify Magic takes two actions, or one when using a skill you have mastered.",
     'Charming Liar': "A critical success when you Lie about your standing improves the listener's attitude by one step, once per conversation.",

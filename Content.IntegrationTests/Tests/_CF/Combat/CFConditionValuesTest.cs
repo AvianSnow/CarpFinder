@@ -1,3 +1,4 @@
+using System;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Shared.ActionBlocker;
@@ -8,6 +9,7 @@ using Content.Shared.CF.Party;
 using Content.Shared.Movement.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests.CF.Combat;
 
@@ -331,6 +333,42 @@ public sealed class CFConditionValuesTest : GameTest
             Assert.That(fighting, Is.True);
             Assert.That(surprised, Is.True, "Surprise Attack: a creature that has not acted is off-guard.");
             Assert.That(readyFoe, Is.False, "Not one that is already fighting.");
+        });
+    }
+
+    [Test]
+    public async Task OnlyTheFirstAttackingRogueSurprisesAfterThirtyQuietSeconds()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid first = default, second = default;
+        await Server.WaitAssertion(() =>
+        {
+            first = Hero();
+            second = Hero();
+            SEntMan.GetComponent<CFCombatOptionsComponent>(first).SurpriseAttack = true;
+            SEntMan.GetComponent<CFCombatOptionsComponent>(second).SurpriseAttack = true;
+            SEntMan.System<CFFightSystem>().NoteAttack(first, second);
+            Assert.That(Conditions.IsOffGuardTo(second, first), Is.True);
+            Assert.That(Conditions.IsOffGuardTo(first, second), Is.False);
+            var until = SEntMan.GetComponent<CFConditionComponent>(second).OffGuardUntil[first];
+            Assert.That(until - Server.ResolveDependency<IGameTiming>().CurTime, Is.EqualTo(TimeSpan.FromSeconds(6)));
+        });
+
+        await Pair.RunSeconds(6.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Conditions.IsOffGuardTo(second, first), Is.False);
+            var fights = SEntMan.System<CFFightSystem>();
+            var a = SEntMan.GetComponent<CFFightComponent>(first);
+            var b = SEntMan.GetComponent<CFFightComponent>(second);
+            var now = Server.ResolveDependency<IGameTiming>().CurTime;
+            a.LastFought = b.LastFought = now - TimeSpan.FromSeconds(29);
+            fights.NoteAttack(second, first);
+            Assert.That(Conditions.IsOffGuardTo(first, second), Is.False);
+            a.LastFought = b.LastFought = now - TimeSpan.FromSeconds(30);
+            fights.NoteAttack(second, first);
+            Assert.That(Conditions.IsOffGuardTo(first, second), Is.True);
+            Assert.That(Conditions.IsOffGuardTo(second, first), Is.False);
         });
     }
 
