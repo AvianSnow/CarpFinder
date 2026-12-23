@@ -1,0 +1,123 @@
+﻿# Ghost commoner. Creature 4. Monster Core p. 161. https://2e.aonprd.com/Monsters.aspx?ID=3007
+# Dwelling Lore uses the general Lore skill. Site Bound uses the spawn point as its home.
+# No story-specific resolution of the original injustice yet. Solid walls still block movement.
+# Ghost touch bypass awaits weapon support. Art from the CP14 observer, with no combat or death poses.
+- type: entity
+  parent: [CFBaseCreature]
+  id: CFMobGhostCommoner
+  name: ghost commoner
+  description: A pale figure retraces the same path, pausing to listen for an answer.
+  components:
+    - type: GhostRole
+      name: cf-ghost-commoner-name
+      description: cf-ghost-commoner-desc
+    - type: Sprite
+      drawdepth: Mobs
+      layers:
+        - map: ["enum.DamageStateVisualLayers.Base"]
+          sprite: _CF/Mobs/Creatures/Undead/ghost.rsi
+          state: base
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: base
+        Critical:
+          Base: base
+        Dead:
+          Base: base
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 2.5
+      baseSprintSpeed: 4.5
+    - type: CFHaunting
+    - type: CFGOAPLair
+      engageTiles: 24
+      leashTiles: 24
+    - type: CFSenses
+      darkvision: true
+    - type: NightVision
+      enabled: true
+      prioritized: true
+      noiseAmount: 0
+      lightingColor: "#9BB6FF30"
+    - type: CFLanguages
+      known: [ Common ]
+    - type: CFGOAP
+      tactics: Default
+      homeRange: 24
+    - type: CFVoidHealing
+    - type: CFResistances
+      entries:
+      - all: true
+        except: [ Force, Spirit, Vitality ]
+        exceptMagical: true
+        amount: 10
+      - all: true
+        except: [ Force, Spirit, Vitality ]
+        amount: 5
+      - damageType: Bleed
+        amount: 9999
+      - damageType: Poison
+        amount: 9999
+      - damageType: Void
+        amount: 9999
+    # Immunities: bleed, death effects, disease, paralyzed, poison, precision, unconscious.
+    - type: CFConditionImmunity
+      conditions: [ Asleep, Paralyzed ]
+      traits: [ Death, Disease, Poison ]
+      precision: true
+    - type: CFCombatant
+      level: 4
+      armorClass: 20
+      speedFeet: 25
+      flySpeedFeet: 25
+      maxHp: 30
+      currentHp: 30
+      printedFortitude: 8
+      printedReflex: 11
+      printedWill: 8
+      printedPerception: 10
+      printedAttack: 13
+      printedDamage: 2
+      trainedSkills:
+        - Lore
+        - Stealth
+      printedSkills:
+        Lore: 10
+        Stealth: 12
+    - type: CFAbilityScore
+      abilityModifiers:
+        Strength: -5
+        Dexterity: 3
+        Constitution: 0
+        Intelligence: 0
+        Wisdom: 2
+        Charisma: 2
+    # Each Strike with its own printed numbers. With no player in the body the AI picks (CFMonsterAttackSystem).
+    - type: CFMonsterAttacks
+      attacks:
+      - name: ghostly hand
+        attack: 13
+        dice: 2
+        die: 6
+        bonus: 2
+        damageType: Void
+        traits: [ Agile, Finesse, Magical ]
+    - type: CFCombatOptions
+      naturalDice: 2
+      naturalDie: 6
+      naturalType: Void
+      naturalAgile: true
+      naturalFinesse: true
+    - type: CFTrait
+      traits:
+        - Ghost
+        - Spirit
+        - Incorporeal
+        - Flying
+        - Undead
+        - Unholy
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        29: Critical
+        30: Dead

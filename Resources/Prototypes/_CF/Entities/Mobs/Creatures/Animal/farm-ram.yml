@@ -1,0 +1,71 @@
+# Mountain goat (PFS #1-05). Ordinary Push only, no Powerful Charge.
+- type: entity
+  parent: CFBaseFarmAnimal
+  id: CFMobFarmRam
+  name: farm ram
+  description: A woolly ram with a heavy pair of curved horns.
+  components:
+  - type: GhostRole
+    name: cf-ghost-farm-sheep-name
+    description: cf-ghost-farm-sheep-desc
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _CF/Mobs/Creatures/Animal/sheep.rsi
+      state: sheep
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: sheep
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 6.3
+  - type: CFCombatant
+    level: 0
+    size: Medium
+    armorClass: 14
+    speedFeet: 35
+    maxHp: 16
+    currentHp: 16
+    printedFortitude: 7
+    printedReflex: 4
+    printedWill: 4
+    printedPerception: 4
+    printedAttack: 5
+    printedDamage: 3
+    trainedSkills: [ Acrobatics, Athletics ]
+    printedSkills: { Acrobatics: 4, Athletics: 7 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 3, Dexterity: 2, Constitution: 3, Intelligence: -4, Wisdom: 2, Charisma: 0 }
+  - type: CFCombatOptions
+    naturalDice: 1
+    naturalDie: 4
+    naturalType: Bludgeoning
+    naturalAgile: false
+    naturalFinesse: false
+  - type: CFMonsterAttacks
+    attacks:
+    - name: horn
+      attack: 5
+      die: 4
+      bonus: 3
+      damageType: Bludgeoning
+      followUp: Push
+  - type: CFHarvestable
+    parts:
+    - id: CFFoodMeatLamb
+      amount: 2
+      maxAmount: 3
+    - id: CFString
+      amount: 1
+      maxAmount: 2
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      15: Critical
+      16: Dead

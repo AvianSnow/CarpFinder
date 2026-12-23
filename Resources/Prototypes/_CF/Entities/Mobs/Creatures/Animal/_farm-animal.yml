@@ -1,0 +1,25 @@
+# Peaceful farmyard animals keep their own wander goals even when they see an adventurer.
+- type: entity
+  abstract: true
+  parent: CFBaseCreature
+  id: CFBaseFarmAnimal
+  suffix: Farmstead
+  components:
+  - type: GhostRole
+    rules: cf-ghost-farm-rules
+    mindRoles: [ MindRoleGhostRoleFreeAgent ]
+  - type: NpcFactionMember
+    factions: [ Passive ]
+  - type: CFFaction
+    faction: Neutral
+  - type: CFTrait
+    traits: [ Animal ]
+  - type: CFGOAP
+    tactics: Beast
+    homeRange: 4
+    keepOwnLists: true
+    goals: [ PutOutFire, GoHome, Idle ]
+    actions: [ PutOutFire, GoHome, Wander ]
+  - type: CFSenses
+    lowLightVision: true
+    impreciseFeet: 30

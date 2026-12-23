@@ -26,6 +26,9 @@ public sealed partial class CFBeastTechniqueComponent : Component
     [DataField(required: true)]
     public CFBeastTechnique Technique;
 
+    /// <summary>Some dragons have a different reaction, even though they share Draconic Frenzy.</summary>
+    [DataField] public bool TwistingTail = true;
+
     public bool Prepared;
     public bool Coiled;
     public bool GrabOnHit;

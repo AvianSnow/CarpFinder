@@ -10,6 +10,7 @@ using Content.Shared.Actions.Components;
 using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Weapons.Ranged.Events;
@@ -399,18 +400,25 @@ public sealed class CFStrikeActionTest : GameTest
             var options = SEntMan.GetComponent<CFCombatOptionsComponent>(wizard);
             var foe = Spawn("CFStrikeActionFoe", 1);
 
-            // A d1 weapon, so every hit deals the same and the extra die shows.
+            // A natural 1 can downgrade either critical hit. Compare both before critical doubling.
             var fist = strikes.UnarmedStats(wizard) with { DamageDie = 1 };
-            strikes.PerformStrike(wizard, foe, fist, wizard, melee: true, countMap: false, fixedMap: 0);
-            plain = Hurt(foe);
+            int Hit()
+            {
+                var before = Hurt(foe);
+                var outcome = CFDegree.Failure;
+                strikes.PerformStrike(wizard, foe, fist, wizard, melee: true, countMap: false, fixedMap: 0,
+                    resolved: (degree, _) => outcome = degree);
+                Assert.That(outcome.IsSuccess(), Is.True);
+                return (Hurt(foe) - before) / (outcome == CFDegree.CriticalSuccess ? 2 : 1);
+            }
+            plain = Hit();
 
             spells.NoteBespell(wizard, cantrip);
             afterCantrip = options.BespellUntil > SGameTiming.CurTime;
             spells.NoteBespell(wizard, fear);
             afterSpell = options.BespellUntil > SGameTiming.CurTime;
 
-            strikes.PerformStrike(wizard, foe, fist, wizard, melee: true, countMap: false, fixedMap: 0);
-            charged = Hurt(foe) - plain;
+            charged = Hit();
             afterHit = options.BespellUntil > SGameTiming.CurTime;
 
             var psychic = Spawn("CFStrikeActionHero");

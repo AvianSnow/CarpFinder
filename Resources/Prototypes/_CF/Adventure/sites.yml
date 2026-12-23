@@ -490,6 +490,9 @@
     rubbleChance: 0.08
     rubble: [ CFStoneBlock1, CFWoodenPlanks1, CFDirtBlock1, CFBaseBoneRemains ]
     yard:
+    - chance: 0.003
+      solid: false
+      entities: [ CFMobHouseCat, CFMobFarmRam, CFMobFarmPig ]
     - chance: 0.03
       entities: [ CFFloraTreeDead, CFFloraTreeDeadSmall, CFFloraTreeGreen ]
     - chance: 0.06

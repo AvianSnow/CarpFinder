@@ -1,0 +1,70 @@
+# House cat (PFS #1-25). Land on Feet is pending.
+- type: entity
+  parent: CFBaseFarmAnimal
+  id: CFMobHouseCat
+  name: house cat
+  description: A curious mouser with whiskers full of hay.
+  components:
+  - type: GhostRole
+    name: cf-ghost-farm-cat-name
+    description: cf-ghost-farm-cat-desc
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _CF/Mobs/Creatures/Animal/cat.rsi
+      state: walking
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: walking
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 4.5
+  - type: CFCombatant
+    level: -1
+    size: Tiny
+    armorClass: 15
+    speedFeet: 25
+    maxHp: 8
+    currentHp: 8
+    printedFortitude: 5
+    printedReflex: 8
+    printedWill: 2
+    printedPerception: 6
+    printedAttack: 6
+    printedDamage: 1
+    trainedSkills: [ Acrobatics, Athletics, Stealth, Survival ]
+    printedSkills: { Acrobatics: 4, Athletics: 4, Stealth: 5, Survival: 4 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: -2, Dexterity: 2, Constitution: 0, Intelligence: -4, Wisdom: 1, Charisma: -1 }
+  - type: CFCombatOptions
+    naturalDice: 1
+    naturalDie: 4
+    naturalType: Piercing
+    naturalAgile: false
+    naturalFinesse: true
+    climbFeet: 15
+  - type: CFMonsterAttacks
+    attacks:
+    - name: jaws
+      attack: 6
+      die: 4
+      bonus: 1
+      damageType: Piercing
+      traits: [ Finesse ]
+    - name: claw
+      attack: 6
+      die: 4
+      bonus: 0
+      damageType: Slashing
+      traits: [ Agile, Finesse ]
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      7: Critical
+      8: Dead

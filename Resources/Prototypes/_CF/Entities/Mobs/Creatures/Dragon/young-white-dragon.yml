@@ -1,0 +1,135 @@
+# Young white dragon. Bestiary pp. 113?114 (legacy), creature 6.
+# https://pathfinder2e.org/browse/creatures/young-white-dragon.html
+# Snow terrain uses the tracker's existing ignore/steady rules. No ice-only climb surfaces, Snow Vision,
+# Shape Ice, Ground Slam or optional spellcaster variant yet.
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobYoungWhiteDragon
+  name: young white dragon
+  description: Frost clings to the broad wings and jagged horns of this pale dragon.
+  components:
+  - type: GhostRole
+    name: cf-ghost-young-white-dragon-name
+    description: cf-ghost-young-white-dragon-desc
+  - type: Sprite
+    drawdepth: Mobs
+    scale: 0.75, 0.75
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _CF/Mobs/Creatures/Dragon/icedragon.rsi
+      state: alive
+  - type: DamageStateVisuals
+    states:
+      Alive: { Base: alive }
+      Critical: { Base: dead }
+      Dead: { Base: dead }
+  - type: CFLanguages
+    known: [ Draconic ]
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 5.4
+  - type: NightVision
+    enabled: true
+    prioritized: true
+    noiseAmount: 0
+    lightingColor: "#9BB6FF30"
+  - type: CFGOAP
+    tactics: Beast
+  - type: CFSenses
+    darkvision: true
+    impreciseFeet: 60
+  - type: CFCombatant
+    level: 6
+    size: Large
+    armorClass: 23
+    speedFeet: 30
+    flySpeedFeet: 80
+    maxHp: 115
+    currentHp: 115
+    printedFortitude: 16
+    printedReflex: 14
+    printedWill: 11
+    printedPerception: 13
+    printedAttack: 17
+    printedDamage: 9
+    trainedSkills: [ Acrobatics, Arcana, Athletics, Intimidation, Stealth ]
+    printedSkills: { Acrobatics: 10, Arcana: 7, Athletics: 16, Intimidation: 12, Stealth: 14 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 6, Dexterity: 2, Constitution: 4, Intelligence: -1, Wisdom: 1, Charisma: 0 }
+  - type: CFMonsterAttacks
+    attacks:
+    - name: jaws
+      attack: 17
+      dice: 2
+      die: 8
+      bonus: 9
+      damageType: Piercing
+      traits: [ Reach, Cold ]
+      onHit:
+      - !type:CFDamageEffect { dice: 1, die: 6, damageType: Cold }
+    - { name: claw, attack: 17, dice: 2, die: 6, bonus: 9, damageType: Slashing, traits: [ Agile ] }
+    - { name: tail, attack: 15, die: 8, bonus: 8, damageType: Bludgeoning, reachFeet: 15 }
+  - type: CFCombatOptions
+    naturalDice: 2
+    naturalDie: 8
+    naturalType: Piercing
+    naturalAgile: false
+    naturalFinesse: false
+  - type: CFBeastTechnique
+    technique: DraconicFrenzy
+    twistingTail: false
+  - type: CFDraconicMomentum
+  - type: CFFreezingBlood
+  - type: CFFrightfulPresence
+    dc: 20
+    feet: 90
+  - type: ActionGrant
+    actions: [ CFActWhiteDragonBreath ]
+  - type: CFTerrainWalker
+    ignores: [ Snow ]
+    steadyOn: [ Snow ]
+  - type: CFTrait
+    traits: [ Flying, Cold, Dragon ]
+  - type: CFResistances
+    entries:
+    - { damageType: Cold, amount: 9999 }
+    - { damageType: Fire, amount: 5, weakness: true }
+  - type: CFConditionImmunity
+    conditions: [ Asleep, Paralyzed ]
+    traits: [ Sleep ]
+  - type: MobThresholds
+    thresholds: { 0: Alive, 114: Critical, 115: Dead }
+  - type: CFHarvestable
+    parts:
+    - { id: CFFoodMeatMonster, amount: 3, maxAmount: 5 }
+    - { id: CFLeather1, amount: 2, maxAmount: 4 }
+    - { id: CFBone1, amount: 3, maxAmount: 4 }
+
+- type: entity
+  parent: CFActBreathBase
+  id: CFActWhiteDragonBreath
+  name: Frost Breath
+  description: Exhale a 30-foot cone of frost for 7d6 cold damage with a DC 24 basic Reflex save. Recharges in 1d4 rounds.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    color: "#97EDFF"
+    layers:
+    - state: repulse
+  - type: CFTrait
+    traits: [ Arcane, Cold ]
+  - type: CFTargeting
+    delivery: Point
+    lineOfEffect: true
+  - type: CFAreaEffect
+    shape: Cone
+    sizeFeet: 30
+    filter: All
+  - type: CFCheck
+    defense: Reflex
+    basicSave: true
+    dcSource: Fixed
+    fixedDc: 24
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect { dice: 7, die: 6, damageType: Cold }

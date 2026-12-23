@@ -260,7 +260,8 @@ public sealed partial class CFBeastTechniqueSystem : EntitySystem
 
             if (technique.Technique == CFBeastTechnique.DraconicFrenzy)
             {
-                CheckTail(uid);
+                if (technique.TwistingTail)
+                    CheckTail(uid);
                 continue;
             }
 
@@ -437,7 +438,7 @@ public sealed partial class CFBeastTechniqueSystem : EntitySystem
 
     public bool TryTail(EntityUid dragon, EntityUid mover)
     {
-        if (CompOrNull<CFBeastTechniqueComponent>(dragon)?.Technique != CFBeastTechnique.DraconicFrenzy
+        if (CompOrNull<CFBeastTechniqueComponent>(dragon) is not { Technique: CFBeastTechnique.DraconicFrenzy, TwistingTail: true }
             || !Ready(dragon) || !Legal(dragon, mover, 10) || _conditions.IsConfused(dragon)
             || CompOrNull<CFActionPoolComponent>(mover)?.StepCoveredUntil > _timing.CurTime
             || CompOrNull<CFConditionComponent>(mover)?.ForcedMovementUntil > _timing.CurTime

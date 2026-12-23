@@ -53,7 +53,7 @@ Each option: read it on Archives of Nethys, write its note in our own words, add
 
 The Tools build passed. All 315 targeted tests passed, including the final-frame velocity regression test. A headless client stayed in the local round for 3 minutes and 7 seconds. This checked connection stability without rendering the menus.
 
-## Stage 2. Monsters — in progress
+## Stage 2. Monsters — first encounters and roster review complete
 
 ### Goblin encounter
 
@@ -74,7 +74,7 @@ Follow [the creature import notes](importcreatures.md) and reuse the pyro's GOAP
 - [x] Add the werewolf's three forms, bite curse and silver weakness. Add the ore crab and giant mole to cave encounters.
 - [x] Add violet fungus, a lumishroom leshy, slime mold and the yellow musk creeper. Give the sewer ooze Filth Wave.
 - [x] Add moon-driven werewolf transformations and Moon Frenzy.
-- [ ] Match the remaining CP14 creatures to suitable stat blocks. Check livestock, smaller frogs, mosquito, snail, spineguard, iron dog, fairy, pumpkin king, spirits, ghost, cackle, flem, lurker and dragon variants.
+- [x] Match the remaining CP14 creatures to suitable stat blocks. Check livestock, smaller frogs, mosquito, snail, spineguard, iron dog, fairy, pumpkin king, spirits, ghost, cackle, flem, lurker and dragon variants.
 - [x] Add the orc scrapper, veteran and commander with Ferocity and Battle Cry. Add the hobgoblin archer with Formation, Perfect Aim and first-hit precision.
 - [x] Add the kobold scout, bandit and bandit slinger with patrol and roadblock encounters.
 - [x] Add the goblin war chanter and kobold cavern mage. Test Soothe, Pummeling Rubble, spell slots and Scamper.
@@ -168,11 +168,22 @@ The Tools build and client sprite test passed. Five rats share one 32 by 32 fram
 
 ## Stage 2I. Creature matches and test fixes
 
-- [ ] Fix the white dragon reach check and fit the farm animals on the test map.
-- [ ] Compare normal and critical hits on the same basis in the Bespell Strikes test.
-- [ ] Check the [animal](creature-matches-animals.md), [supernatural](creature-matches-supernatural.md) and [dragon](creature-matches-dragons.md) matches. Distinguish playable entries from art references.
+- [x] Fix the white dragon reach check and fit the farm animals on the test map.
+- [x] Compare normal and critical hits on the same basis in the Bespell Strikes test.
+- [x] Check the [animal](creature-matches-animals.md), [supernatural](creature-matches-supernatural.md) and [dragon](creature-matches-dragons.md) matches. Distinguish playable entries from art references.
 
-## Stage 3. Ancestries and heritages
+The pig, ram, house cat, Ghost Commoner and young white dragon are playable. The comparison notes identify which other creatures have only an art match.
+
+The Tools build and all 441 tests passed. A headless client stayed in game for 3m08s with all five new creatures spawned and returned to the menu cleanly. The linter reported 262 unrelated errors.
+
+### Monster follow-ups
+
+- [ ] Add Powerful Charge and player-controlled Push for the ram and Land on Feet for the cat.
+- [ ] Resolve how the ghost crosses walls, uses Dwelling Lore and ends its haunting. Add ghost-touch support.
+- [ ] Review Snow Vision, Shape Ice, Ground Slam, ice climbing and optional dragon spells.
+- [ ] Review mosquito swarm disease and suitable art before adding it.
+
+## Stage 3. Ancestries and heritages — in progress
 
 - [ ] Choose a Sprite heritage and implement one eligible level 1 feat. Verify the builder shows its requirements and the spawned character receives the effect once.
 - [ ] Change heritage and rebuild. Check that old grants disappear and that body, senses, movement and actions match the new choices.

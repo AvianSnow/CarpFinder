@@ -83,6 +83,7 @@
 - type: creaturePool
   id: SnowBeasts
   creatures:
+  - CFMobYoungWhiteDragon
   - CFMobWolf
   - CFMobDireWolf
   - CFMobGrizzlyBear

@@ -1,0 +1,66 @@
+# Weak boar (Monster Core p. 43). Weak adjustment already included.
+- type: entity
+  parent: CFBaseFarmAnimal
+  id: CFMobFarmPig
+  name: farm pig
+  description: A stout pig with short tusks and a nose for buried roots.
+  components:
+  - type: GhostRole
+    name: cf-ghost-farm-pig-name
+    description: cf-ghost-farm-pig-desc
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _CF/Mobs/Creatures/Animal/pig.rsi
+      state: live
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: live
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 7.2
+  - type: CFCombatant
+    level: 1
+    size: Medium
+    armorClass: 13
+    speedFeet: 40
+    maxHp: 30
+    currentHp: 30
+    printedFortitude: 8
+    printedReflex: 3
+    printedWill: 6
+    printedPerception: 6
+    printedAttack: 8
+    printedDamage: 2
+    trainedSkills: [ Acrobatics, Athletics, Survival ]
+    printedSkills: { Acrobatics: 3, Athletics: 6, Survival: 6 }
+  - type: CFAbilityScore
+    abilityModifiers: { Strength: 4, Dexterity: 1, Constitution: 4, Intelligence: -4, Wisdom: 2, Charisma: -3 }
+  - type: CFCombatOptions
+    naturalDice: 2
+    naturalDie: 6
+    naturalType: Piercing
+    naturalAgile: false
+    naturalFinesse: false
+  - type: CFBeastTechnique
+    technique: BoarCharge
+  - type: CFMonsterFerocity
+  - type: CFHarvestable
+    parts:
+    - id: CFFoodMeatPig
+      amount: 2
+      maxAmount: 3
+    - id: CFFoodMeatPigLeg
+      amount: 1
+      maxAmount: 2
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      29: Critical
+      30: Dead

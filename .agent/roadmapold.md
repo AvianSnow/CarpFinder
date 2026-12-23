@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 2I, 23 December 2026
+
+The farm pig, ram, house cat, Ghost Commoner and young white dragon spawned in the local round. The Tools build and 441 tests passed after correcting the dragon reach check, farm test map size and random critical-hit comparison. See the three creature comparison documents linked in the roadmap for source matches and gaps.
+
 ## Stage 2H, 23 December 2026
 
 One entity and one 32 by 32 sprite represent a rat swarm. Each frame has five rats. The client test checks the loaded sprite size and visible layer count. Troops retain separate formation rendering.
