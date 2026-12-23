@@ -379,21 +379,21 @@
     closesFeet: 25
 
 - type: entity
-  parent: CFActStrikeBase
+  parent: CFActivityTarget
   id: CFActBarrelingCharge
   name: Barreling Charge
-  description: Rush up to 25 feet to an enemy, through anyone in the way, and Strike it. Costs 2 actions.
+  description: Stride toward a foe, using Athletics to pass enemies, and Strike if you reach it. Costs 2 actions.
   components:
   - type: TargetAction
-    range: 6.5
+    range: 0
   - type: CFRadialSlot
     actions: 2
   - type: CFTrait
     traits:
     - Flourish
   - type: CFFlourish
-  - type: CFStrikeAction
-    closesFeet: 25
+  - type: CFActivity
+    kind: BarrelingCharge
 
 - type: entity
   parent: CFActStrikeBase

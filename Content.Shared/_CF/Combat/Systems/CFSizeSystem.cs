@@ -25,6 +25,8 @@ public sealed partial class CFSizeSystem : EntitySystem
     private const float TinyReach = BodyRadius * 1.5f + TouchAllowance;
     private const float DefaultSwing = 1.5f;
 
+    public float SpaceRadius(EntityUid uid) => Size(uid) == CFSize.Tiny ? BodyRadius / 2 : BodyRadius + ExtraRadius(uid);
+
     private float ExtraRadius(EntityUid uid) => Size(uid) switch
     {
         CFSize.Large => BodyRadius,

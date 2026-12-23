@@ -6,6 +6,8 @@
   description: cf-feat-barreling-charge-barbarian-desc
   class: Barbarian
   level: 4
+  requiresSkill: Athletics
+  requiresRank: Trained
   traits:
     - "Barbarian"
     - "Fighter"

@@ -74,6 +74,11 @@ public sealed partial class CFDailyChoiceSystem : EntitySystem
                 var id = planned?.Value ?? xp.DailyFeat;
                 if (id != null && CFOptionChoices.Allowed(_prototypes, slot.Choice, xp.Build, xp.AncestryId, level: level).Contains(id))
                     prepared = _prototypes.Index<CFFeatPrototype>(id);
+                else if (planned != null)
+                {
+                    xp.DailyPlan.Remove(planned);
+                    Dirty(mob, xp);
+                }
                 continue;
             }
 

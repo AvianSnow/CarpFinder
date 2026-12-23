@@ -315,8 +315,16 @@ The Tools build and 753 tests passed. A goblin fireteam spawned in a 3m02s headl
 
 ### Stage 5G. Review fixes
 
-- [ ] Clear an invalid Combat Flexibility plan at rest when its feat becomes permanent.
-- [ ] Require Athletics for Barreling Charge and move before striking. Check enemies in the path with one roll.
+- [x] Clear an invalid Combat Flexibility plan at rest when its feat becomes permanent.
+- [x] Require Athletics for Barreling Charge and move before striking. Check enemies in the path with one roll.
+
+The Tools build and 770 tests passed. A goblin fireteam spawned in a 3m09s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5H. Weapon feats
+
+- [ ] Use Sleek Reposition to offer movement after a qualifying hit.
+- [ ] Let Assisting Shot help the next attack by another creature.
+- [ ] Offer Haft Striker Stance to Fighters, Rangers and Rogues.
 
 ### Class milestones
 

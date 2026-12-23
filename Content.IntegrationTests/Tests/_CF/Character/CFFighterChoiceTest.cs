@@ -34,6 +34,7 @@ public sealed class CFFighterChoiceTest : GameTest
                     .Any(feat => feat.ID == id);
 
             Assert.That(Offered("CFSlamDown", 4), Is.False);
+            Assert.That(Offered("CFBarrelingChargeFighter", 4), Is.False);
             Assert.That(Offered("CFDisarmingStance", 6), Is.False);
             Assert.That(Offered("CFDisarmingTwist", 10), Is.False);
             Assert.That(Offered("CFQuickShieldBlock", 6), Is.False);
@@ -42,6 +43,7 @@ public sealed class CFFighterChoiceTest : GameTest
             Assert.That(Offered("CFTacticalReflexes", 10));
             CFClassChoices.Assign(prototypes, build, "FighterAthletics");
             Assert.That(Offered("CFSlamDown", 4));
+            Assert.That(Offered("CFBarrelingChargeFighter", 4));
             Assert.That(Offered("CFDisarmingStance", 6));
             Assert.That(Offered("CFDisarmingTwist", 10));
             Assert.That(Offered("CFCrashingSlam", 10), Is.False);

@@ -70,14 +70,14 @@ public sealed class CFSuddenChargeTest : GameTest
             : $"Charge stopped {distance} tiles from the target.";
     }
 
-    private (EntityUid, EntityUid, Entity<ActionComponent>) SetupCharge(string feat, int distance)
+    private (EntityUid, EntityUid, Entity<ActionComponent>) SetupCharge(string feat, int distance, string actionId = "CFActSuddenCharge")
     {
         var user = SEntMan.SpawnAttachedTo("CFChargeTestHero", _map.Local(0, 0));
         var target = SEntMan.SpawnAttachedTo("CFChargeTestEnemy", _map.Local(distance, 0));
         SEntMan.System<CFActionPoolSystem>().Ensure(user);
         SEntMan.System<CFCharacterFeatureSystem>().ApplyFeat(user, Server.ProtoMan.Index<CFFeatPrototype>(feat));
         var action = Actions.GetActions(user)
-            .Single(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == "CFActSuddenCharge");
+            .Single(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID == actionId);
         return (user, target, action);
     }
 
@@ -86,6 +86,44 @@ public sealed class CFSuddenChargeTest : GameTest
         var attempt = new ActionAttemptEvent(user, target);
         SEntMan.EventBus.RaiseLocalEvent(action.Owner, ref attempt);
         return !attempt.Cancelled;
+    }
+
+    [TestCase("CFBarrelingChargeFighter", true)]
+    [TestCase("CFBarrelingChargeBarbarian", false)]
+    public async Task BarrelingChargeNeedsTrainingAndChecksEachEnemyAlongOneStride(string feat, bool passes)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid user = default, target = default, blocker = default;
+        Vector2 start = default;
+        await Server.WaitAssertion(() =>
+        {
+            Entity<ActionComponent> action;
+            (user, target, action) = SetupCharge(feat, 3, "CFActBarrelingCharge");
+            start = Position(user);
+            Assert.That(CanStart(user, target, action), Is.False);
+            SEntMan.GetComponent<CFCombatantComponent>(user).TrainedSkills.Add("Athletics");
+            var far = SEntMan.SpawnAttachedTo("CFChargeTestEnemy", _map.Local(4, 0));
+            Assert.That(CanStart(user, far, action), Is.False);
+            blocker = SEntMan.SpawnAttachedTo("CFChargeTestEnemy", _map.Local(1, 0));
+            SEntMan.GetComponent<CFCombatantComponent>(blocker).PrintedFortitude = passes ? -1000 : 1000;
+            Assert.That(CanStart(user, target, action), Is.True);
+            var paid = Pool(user).Stamina - 2 * Pool(user).StaminaPerAction;
+            Actions.PerformAction(user, action, new CFActivityTargetEvent { Target = target });
+            Assert.That(Pool(user).Stamina, Is.EqualTo(paid).Within(0.01));
+            Assert.That(Pool(user).Flourished, Is.True);
+            Assert.That(Hp(target), Is.EqualTo(5000));
+        });
+        await Pair.RunSeconds(3f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<CFSuddenChargeComponent>(user), Is.False, ChargeState(user, target));
+            Assert.That(Hp(blocker), Is.EqualTo(5000));
+            Assert.That(Pool(user).MapAttacks, Is.EqualTo(passes ? 1 : 0));
+            Assert.That(Hp(target) < 5000, Is.EqualTo(passes));
+            Assert.That(SEntMan.System<CFSizeSystem>().InReach(user, target), Is.EqualTo(passes));
+            if (!passes)
+                Assert.That(Vector2.Distance(start, Position(user)), Is.InRange(0.01f, 0.7f));
+        });
     }
 
     [TestCase("CFSuddenChargeFighter")]

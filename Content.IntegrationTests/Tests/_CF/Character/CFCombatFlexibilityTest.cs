@@ -117,6 +117,7 @@ public sealed class CFCombatFlexibilityTest : GameTest
             features.ApplyFeat(hero, prototypes.Index<CFFeatPrototype>("CFSlamDown"));
             rest.LongRest(hero);
             Assert.That(xp.DailyFeat, Is.Null);
+            Assert.That(xp.DailyPlan, Is.Empty);
             Assert.That(Slams(), Is.EqualTo(1));
             Assert.That(Plan("CFQuickShieldBlock"), Is.True);
             rest.LongRest(hero);

@@ -1457,12 +1457,17 @@ public sealed partial class CFConditionSystem : EntitySystem
         out int total,
         bool attackTrait = false,
         int itemBonus = 0)
+        => RollSkillAgainst(user, skill, ability, dc, out total, out _, attackTrait, itemBonus);
+
+    /// <summary>Retain the final die after reactions for checks against more than one DC.</summary>
+    public CFDegree RollSkillAgainst(EntityUid user, string skill, CFAbility ability, int dc,
+        out int total, out int d20, bool attackTrait = false, int itemBonus = 0)
     {
         var mod = SkillCheckModifier(user, skill, ability, attackTrait, itemBonus) + TakeAid(user);
 
-        var d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: false, out var altered);
+        d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: false, out var altered);
         total = d20 + mod;
-        return _reactions.AnswerSkillCheck(user, skill, d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc), altered);
+        return _reactions.AnswerGroupSkillCheck(user, skill, ref d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc), altered);
     }
 
     /// <summary>

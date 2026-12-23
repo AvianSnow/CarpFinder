@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5G, 23 December 2026
+
+Barreling Charge now uses one physical Stride, checks Athletics training and reuses the roll as enemies enter the path. Like Sudden Charge it follows the chosen enemy directly. It does not offer a second target if movement stops early. A blocked Barbarian could not hit a distant target. The Fighter reached its target and struck once. Daily preparations discard an invalidated temporary feat without removing a permanent copy. Tools and 770 tests passed. The headless client returned to the menu after 3m09s. The same 262 unrelated lint errors remain.
+
 ## Stage 5F, 23 December 2026
 
 Combat Flexibility grants reversible actions and options. A feat learned permanently keeps its action. The next patch removes stale plans. Lunge shares the maneuver resolvers. Blade Brake uses a standard reaction automatically when the weapon can reach a solid surface. It has no separate priority setting. Tools passed, 753 tests passed, local headless round 3m02s with a goblin fireteam and clean menu return. The linter still found 262 unrelated errors.

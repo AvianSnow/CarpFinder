@@ -78,8 +78,8 @@ public sealed partial class CFActivitySystem : EntitySystem
     {
         switch (ent.Comp.Kind)
         {
-            case CFActivityKind.SuddenCharge when _net.IsServer && args.Target is { } target
-                && !CanStartCharge(args.User, target):
+            case CFActivityKind.SuddenCharge or CFActivityKind.BarrelingCharge when _net.IsServer && args.Target is { } target
+                && !CanStartCharge(args.User, target, ent.Comp.Kind == CFActivityKind.BarrelingCharge):
                 args.Cancelled = true;
                 args.Reason = Loc.GetString("cf-act-cannot-target");
                 break;
@@ -205,9 +205,9 @@ public sealed partial class CFActivitySystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (ent.Comp.Kind == CFActivityKind.SuddenCharge)
+        if (ent.Comp.Kind is CFActivityKind.SuddenCharge or CFActivityKind.BarrelingCharge)
         {
-            args.Handled = !_net.IsServer || StartCharge(args.Performer, args.Target);
+            args.Handled = !_net.IsServer || StartCharge(args.Performer, args.Target, ent.Comp.Kind == CFActivityKind.BarrelingCharge);
             return;
         }
 

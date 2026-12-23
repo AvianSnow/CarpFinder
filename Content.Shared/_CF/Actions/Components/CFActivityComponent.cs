@@ -44,6 +44,7 @@ public enum CFActivityKind : byte
     ShrinkDown,
     ToggleGlow,
     ChangeGlow,
+    BarrelingCharge,
 }
 
 /// <summary>

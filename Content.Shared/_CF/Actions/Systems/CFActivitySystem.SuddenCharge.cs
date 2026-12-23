@@ -1,11 +1,14 @@
 ﻿using System.Numerics;
 using Content.Shared.ActionBlocker;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Terrain;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Wieldable.Components;
@@ -15,7 +18,7 @@ using Robust.Shared.Physics.Components;
 
 namespace Content.Shared.CF.Actions;
 
-/// <summary>Two paid Strides. Track actual travel, including detours, before resolving the single melee attack.</summary>
+/// <summary>Track actual travel for Sudden Charge and Barreling Charge before resolving the melee attack.</summary>
 [RegisterComponent]
 public sealed partial class CFSuddenChargeComponent : Component
 {
@@ -25,6 +28,9 @@ public sealed partial class CFSuddenChargeComponent : Component
     public float TilesPerStride;
     public TimeSpan Expires;
     public Vector2 Direction;
+    public HashSet<EntityUid>? Passed;
+    public int AthleticsDie;
+    public int AthleticsTotal;
 }
 
 public sealed partial class CFActivitySystem
@@ -35,6 +41,7 @@ public sealed partial class CFActivitySystem
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
 
     private float ChargeStride(EntityUid user)
     {
@@ -79,26 +86,30 @@ public sealed partial class CFActivitySystem
 
         delta = there.Position - here.Position;
         reach = _sizes.ReachTo(user, target, _weapons.ReachFeet(weapon));
-        return delta.Length() <= 2 * ChargeStride(user) + reach
-               && _interaction.InRangeUnobstructed(user, target, delta.Length() + 0.1f)
+        return _interaction.InRangeUnobstructed(user, target, delta.Length() + 0.1f)
                && _effects.CanReachCreature(user, here, target);
     }
 
-    private bool CanStartCharge(EntityUid user, EntityUid target)
+    private bool CanStartCharge(EntityUid user, EntityUid target, bool barreling)
     {
-        return !HasComp<CFSuddenChargeComponent>(user) && _actions.CanFlourish(user)
-               && _actions.CanAffordActions(user, 2) && ChargeStride(user) > 0f
-               && ChargePath(user, target, out _, out _);
+        var stride = ChargeStride(user);
+        return stride > 0f && !HasComp<CFSuddenChargeComponent>(user) && _actions.CanFlourish(user)
+               && _actions.CanAffordActions(user, 2)
+               && (!barreling || CFDefense.CanAttemptTrainedAction(_prototypes, Comp<CFCombatantComponent>(user), "Athletics"))
+               && ChargePath(user, target, out var delta, out var reach)
+               && delta.Length() <= (barreling ? 1 : 2) * stride + reach;
     }
 
-    private bool StartCharge(EntityUid user, EntityUid target)
+    private bool StartCharge(EntityUid user, EntityUid target, bool barreling)
     {
-        if (!CanStartCharge(user, target))
+        if (!CanStartCharge(user, target, barreling))
             return false;
 
         // CFRadialSlot and CFFlourish pay and mark the activity on ActionPerformed.
         var charge = EnsureComp<CFSuddenChargeComponent>(user);
         charge.Target = target;
+        charge.StridesLeft = barreling ? 1f : 2f;
+        charge.Passed = barreling ? new() : null;
         charge.Previous = _transform.GetMapCoordinates(user);
         charge.TilesPerStride = ChargeStride(user);
         charge.Expires = _timing.CurTime + CFBonusSystem.Round;
@@ -148,8 +159,43 @@ public sealed partial class CFActivitySystem
             var travel = Math.Min(remaining + 0.0005f, gap + 0.05f);
             var speed = Math.Min(2f * charge.TilesPerStride, travel / frameTime);
             charge.Direction = Vector2.Normalize(delta);
+            if (charge.Passed != null && !CanBarrelThrough(user, charge, speed * frameTime))
+            {
+                _popup.PopupEntity(Loc.GetString("cf-act-barreling-stopped"), user, user);
+                EndCharge(user, charge);
+                continue;
+            }
             _physics.SetLinearVelocity(user, charge.Direction * speed);
         }
+    }
+
+    private bool CanBarrelThrough(EntityUid user, CFSuddenChargeComponent charge, float step)
+    {
+        var here = charge.Previous;
+        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(here, step + 2f))
+        {
+            var enemy = mob.Owner;
+            if (enemy == user || enemy == charge.Target || charge.Passed!.Contains(enemy)
+                || !HasComp<CFCombatantComponent>(enemy) || !_mobState.IsAlive(enemy) || !_factions.CanHarm(user, enemy))
+                continue;
+
+            var offset = _transform.GetMapCoordinates(enemy).Position - here.Position;
+            var ahead = Vector2.Dot(offset, charge.Direction);
+            var radius = _sizes.SpaceRadius(enemy);
+            if (ahead <= 0 || (offset - charge.Direction * Math.Min(ahead, step)).LengthSquared() > radius * radius)
+                continue;
+
+            // Check only enemies actually encountered. The first check consumes Aid and any reroll once.
+            var dc = 10 + _conditions.DefenseModifier(enemy, CFDefenseType.Fortitude);
+            var degree = charge.AthleticsDie == 0
+                ? _conditions.RollSkillAgainst(user, "Athletics", CFAbility.Strength, dc, out charge.AthleticsTotal, out charge.AthleticsDie)
+                : CFDegrees.DegreeOfSuccess(charge.AthleticsDie, charge.AthleticsTotal - charge.AthleticsDie, dc);
+            if (degree is not (CFDegree.Success or CFDegree.CriticalSuccess))
+                return false;
+            charge.Passed.Add(enemy);
+        }
+
+        return true;
     }
 
     private void EndCharge(EntityUid user, CFSuddenChargeComponent charge)
