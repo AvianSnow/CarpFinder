@@ -167,7 +167,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
         if (maneuver == CFManeuver.Shove)
             Shove(user, target, onSuccess: onFreeHandShove);
         else if (maneuver == CFManeuver.Trip)
-            Trip(user, target);
+            Trip(user, target, standalone: true);
 
         return maneuver;
     }
@@ -377,6 +377,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
         UpdateTumble();
         UpdateShoveStrides(frameTime);
         UpdateFlurries();
+        UpdateTopples();
 
         // NPC steering raises no move input, so grabbed creatures without a player try once in a while.
         var now = _timing.CurTime;

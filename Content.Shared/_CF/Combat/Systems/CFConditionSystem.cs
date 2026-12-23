@@ -1388,7 +1388,25 @@ public sealed partial class CFConditionSystem : EntitySystem
         CFAttackMap map = CFAttackMap.None,
         bool agile = false,
         bool disarm = false)
+        => RollSkill(user, target, skill, ability, defense, out _, out _, attackTrait, itemBonus, also, map, agile, disarm);
+
+    /// <summary>Return the final die and total after reactions, so the same check can be applied to other DCs.</summary>
+    public CFDegree RollSkill(
+        EntityUid user,
+        EntityUid target,
+        string skill,
+        CFAbility ability,
+        CFDefenseType defense,
+        out int d20,
+        out int total,
+        bool attackTrait = false,
+        int itemBonus = 0,
+        CFBonusStat? also = null,
+        CFAttackMap map = CFAttackMap.None,
+        bool agile = false,
+        bool disarm = false)
     {
+        d20 = total = 0;
         if (!TryComp(user, out CFCombatantComponent? combat) || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return CFDegree.Failure;
 
@@ -1419,9 +1437,9 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (!disarm && maneuver)
             dc += _bonuses.Total(target, CFBonusStat.ManeuverDc);
 
-        var d20 = _random.Next(1, 21);
-        var total = d20 + mod;
-        return _reactions.AnswerSkillCheck(user, skill, d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc));
+        d20 = _random.Next(1, 21);
+        total = d20 + mod;
+        return _reactions.AnswerGroupSkillCheck(user, skill, ref d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc));
     }
 
     public int DisarmDc(EntityUid target)

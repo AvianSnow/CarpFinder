@@ -409,8 +409,14 @@ The Tools build and 971 tests passed. A single rat swarm spawned during a 3m10s 
 
 ### Stage 5T. Topple the Titans
 
-- [ ] Offer the Exemplar a follow-up after a successful Trip against a larger enemy.
+- [x] Offer the Exemplar a follow-up after a successful Trip against a larger enemy.
 - [ ] Compare the same Athletics result against nearby creatures. Check area, cost, cooldown and invalidation.
+
+The Tools build and 111 of 112 focused tests passed. A skipped case failed in isolation at the 10-foot boundary. Stage 5U tracks the fix. A boar and sickle spawned during a 3m06s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5U. Topple area review fix
+
+- [ ] Use the shared emanation rules at the original fall location. Test the boundary, diagonal tiles, walls and distant enemies.
 
 ### Class milestones
 

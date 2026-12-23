@@ -1,5 +1,4 @@
-# CarpFinder: class feat through level 5. Short mechanical note, not source text.
-# source: Carpfinder #217: Death Sails a Wine-Dark Sea
+# Pathfinder #217: Death Sails a Wine-Dark Sea. https://pf2e.fyi/feat/topple-the-titans
 - type: cfFeat
   id: CFToppleTheTitans
   name: cf-feat-topple-the-titans
@@ -10,4 +9,16 @@
   traits:
     - "Exemplar"
   action: Action
-  pendingAction: true
+  grants:
+    - !type:CFGrantAction
+      action: CFActToppleTheTitans
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActToppleTheTitans
+  name: Topple the Titans
+  description: Immediately after you Trip a larger enemy and knock it prone, spend 1 action to shake the ground within 10 feet of its fall. Your Athletics roll applies against each nearby enemy's Reflex DC. Once per minute.
+  components:
+  - type: Action
+    useDelay: 60
+  - type: CFToppleTheTitans

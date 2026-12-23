@@ -131,7 +131,7 @@ public sealed partial class CFManeuverSystem
         if (!_net.IsServer || !CanTrip(user, target) || !_actions.TrySpendActions(user, 1))
             return false;
 
-        return Trip(user, target);
+        return Trip(user, target, standalone: true);
     }
 
     /// <summary>Prefer a held Trip weapon. A wolf jaw uses a free hand and cannot be dropped on a critical failure.</summary>
@@ -154,14 +154,20 @@ public sealed partial class CFManeuverSystem
     /// Resolves a Trip that is already paid for. A success knocks the target prone, a critical success also deals 1d6
     /// bludgeoning damage, and a critical failure puts the user on the ground.
     /// </summary>
-    private bool Trip(EntityUid user, EntityUid target, CFAttackMap map = CFAttackMap.Count)
+    private bool Trip(EntityUid user, EntityUid target, CFAttackMap map = CFAttackMap.Count, bool standalone = false)
     {
+        // A Trip inside another activity is not the previous action for Topple the Titans.
+        var canTopple = standalone && _net.IsServer && _sizes.Size(target) > _sizes.Size(user) && !_conditions.IsProne(target);
         var bonus = TripBonus(user, target, out var used, out var agile);
-        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex, attackTrait: true, bonus, map: map, agile: agile);
+        var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex,
+            out var d20, out var total, attackTrait: true, bonus, map: map, agile: agile);
         if (map == CFAttackMap.Count && degree == CFDegree.CriticalFailure && TrySacrificeWeapon(user, used))
             degree = CFDegree.Failure;
 
-        return ResolveTrip(user, target, degree);
+        var success = ResolveTrip(user, target, degree);
+        if (success && canTopple && !TerminatingOrDeleted(target) && _conditions.IsProne(target))
+            RecordTopple(user, target, d20, total);
+        return success;
     }
 
     private bool ResolveTrip(EntityUid user, EntityUid target, CFDegree degree, int die = 6)

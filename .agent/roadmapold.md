@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5T, 23 December 2026
+
+A standalone Trip that knocks a larger enemy prone opens Topple the Titans. Keep the final die and total after reactions and the location of the fall. Another paid action or six seconds ends the opportunity. Uses the existing faction protections and a one-minute cooldown. Rules checked against [Topple the Titans](https://pf2e.fyi/feat/topple-the-titans). Tools passed and a boar and sickle spawned during a 3m06s headless round. The linter reported 262 unrelated errors. A boundary assertion failed in isolation after the focused run reported 111 passes and one skip. Stage 5U addresses that failure.
+
 ## Stage 5S, 23 December 2026
 
 Early class and ancestry slots now pass the same server checks on spawn and during in-game level-ups. Process them in order so an invalid later choice cannot displace an earlier one. Tests check wrong-class, wrong-slot, duplicate and over-level selections, alongside the valid Monk progression. Tools, 82 focused tests and all 971 wider tests passed. A single rat swarm spawned in the 3m10s headless round. The client returned to the menu.

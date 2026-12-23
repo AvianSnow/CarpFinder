@@ -111,6 +111,7 @@ public sealed partial class CFCharacterFeatureSystem
     {
         const string vision = "body:darkvision";
         EntityManager.System<CFManeuverSystem>().CancelFlurry(mob);
+        RemComp<CFTopplePendingComponent>(mob);
         var features = EnsureComp<CFCharacterFeaturesComponent>(mob);
         var removed = new HashSet<string>();
         foreach (var source in features.Applied)
