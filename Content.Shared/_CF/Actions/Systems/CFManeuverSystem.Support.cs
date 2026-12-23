@@ -52,6 +52,12 @@ public sealed partial class CFManeuverSystem
             || !_sizes.CanManeuver(user, target) || !_actions.TrySpendActions(user, 1))
             return false;
 
+        return ResolveReposition(user, target, out feet);
+    }
+
+    private bool ResolveReposition(EntityUid user, EntityUid target, out int feet)
+    {
+        feet = 0;
         var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, map: CFAttackMap.Count);
         if (degree.IsSuccess())
         {

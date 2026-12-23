@@ -110,6 +110,7 @@ public sealed partial class CFCharacterFeatureSystem
         IReadOnlyList<CFFeatPrototype> feats, bool darkvision)
     {
         const string vision = "body:darkvision";
+        EntityManager.System<CFManeuverSystem>().CancelFlurry(mob);
         var features = EnsureComp<CFCharacterFeaturesComponent>(mob);
         var removed = new HashSet<string>();
         foreach (var source in features.Applied)

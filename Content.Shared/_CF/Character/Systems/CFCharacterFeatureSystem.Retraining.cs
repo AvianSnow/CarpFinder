@@ -45,6 +45,9 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.SnaggingStrike] = (c, value) => c.SnaggingStrike = value,
         [CFCombatOption.BladeBrake] = (c, value) => c.BladeBrake = value,
         [CFCombatOption.CheatersAlwaysProsper] = (c, value) => c.CheatersAlwaysProsper = value,
+        [CFCombatOption.Flurry] = (c, value) => c.Flurry = value,
+        [CFCombatOption.PowerfulFist] = (c, value) => c.PowerfulFist = value,
+        [CFCombatOption.StunningBlows] = (c, value) => c.StunningBlows = value,
         [CFCombatOption.QuickShieldBlock] = (c, value) => c.QuickShieldBlock = value,
         [CFCombatOption.CrashingSlam] = (c, value) => c.CrashingSlam = value,
         [CFCombatOption.TacticalReflexes] = (c, value) => c.TacticalReflexes = value,
@@ -86,7 +89,8 @@ public sealed partial class CFCharacterFeatureSystem
             && (feat.Grants is [CFGrantOption { Option: { } option, PointMark: null }]
                 && option is not (CFCombatOption.AggressiveBlock or CFCombatOption.DoubleSlice or CFCombatOption.ExactingStrike
                     or CFCombatOption.FreeStepWithShield or CFCombatOption.PowerfulShove or CFCombatOption.ReactiveShield
-                    or CFCombatOption.SnaggingStrike or CFCombatOption.BladeBrake)
+                    or CFCombatOption.SnaggingStrike or CFCombatOption.BladeBrake
+                    or CFCombatOption.Flurry or CFCombatOption.PowerfulFist or CFCombatOption.StunningBlows)
                 && CFReactionSystem.BuiltIn(option) == null && SimpleOptions.ContainsKey(option)
                 || feat.Grants is [CFGrantAction action] && RetrainableAction(action.Action.Id));
     }

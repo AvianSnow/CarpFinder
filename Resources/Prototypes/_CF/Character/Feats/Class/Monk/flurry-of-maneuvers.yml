@@ -1,5 +1,4 @@
-# CarpFinder: class feat through level 5. Short mechanical note, not source text.
-# source: Carpfinder Player Core 2
+# Player Core 2 p. 121 https://2e.aonprd.com/Feats.aspx?ID=5992
 - type: cfFeat
   id: CFFlurryofManeuvers
   name: cf-feat-flurryof-maneuvers
@@ -10,3 +9,9 @@
     - "Monk"
   prerequisites:
     - "expert in Athletics"
+  requiresSkill: Athletics
+  requiresRank: Expert
+  requiresCombatOption: Flurry
+  grants:
+    - !type:CFGrantAction
+      action: CFActFlurryManeuvers

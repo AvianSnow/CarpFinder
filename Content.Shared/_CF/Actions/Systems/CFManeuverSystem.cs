@@ -283,6 +283,15 @@ public sealed partial class CFManeuverSystem : EntitySystem
             return;
         }
 
+        // A Flurry pays through the action wheel. Only its exact synchronous pull attempt is prepaid.
+        if (_flurryPull == (user, ent.Owner))
+        {
+            _flurryPull = null;
+            if (!ResolveGrapple(user, ent))
+                args.Cancelled = true;
+            return;
+        }
+
         if (!TryGrapple(user, ent))
             args.Cancelled = true;
     }
@@ -294,6 +303,11 @@ public sealed partial class CFManeuverSystem : EntitySystem
             || !_actions.TrySpendActions(user, 1))
             return false;
 
+        return ResolveGrapple(user, target);
+    }
+
+    private bool ResolveGrapple(EntityUid user, EntityUid target)
+    {
         var bonus = _activities.ManeuverBonus(user, t => t.Grapple, out var used, out var agile);
         var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Fortitude, attackTrait: true, bonus, map: CFAttackMap.Count, agile: agile);
         if (degree == CFDegree.CriticalFailure && TrySacrificeWeapon(user, used))
@@ -362,6 +376,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
 
         UpdateTumble();
         UpdateShoveStrides(frameTime);
+        UpdateFlurries();
 
         // NPC steering raises no move input, so grabbed creatures without a player try once in a while.
         var now = _timing.CurTime;

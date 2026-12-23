@@ -1,0 +1,59 @@
+# Mode numbers are shared with CFManeuverSystem. Only the opening attack pays and uses Flourish.
+- type: entity
+  parent: CFActivityTarget
+  id: CFActFlurryManeuvers
+  name: Flurry of Maneuvers
+  description: Choose your first attack and a target in reach. Use Flurry Follow-up within 6 seconds and before another flourish. For two Strikes, use Flurry of Blows.
+  components:
+  - type: TargetAction
+    range: 8
+  - type: CFFlourish
+  - type: CFFlurryManeuvers
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-flurry-strike }
+    - { value: 2, name: cf-flurry-grapple }
+    - { value: 3, name: cf-flurry-reposition }
+    - { value: 4, name: cf-flurry-shove }
+    - { value: 5, name: cf-flurry-trip }
+
+- type: entity
+  abstract: true
+  parent: CFActivityTarget
+  id: CFActFlurryFollowupBase
+  name: Flurry Follow-up
+  components:
+  - type: Action
+    temporary: true
+  - type: TargetAction
+    range: 8
+  - type: CFRadialSlot
+    group: Free
+    actions: 0
+  - type: CFFlurryManeuvers
+    followup: true
+
+- type: entity
+  parent: CFActFlurryFollowupBase
+  id: CFActFlurryFollowup
+  description: Choose your second attack within 6 seconds and before another flourish. You can attack a different enemy in reach.
+  components:
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-flurry-strike }
+    - { value: 2, name: cf-flurry-grapple }
+    - { value: 3, name: cf-flurry-reposition }
+    - { value: 4, name: cf-flurry-shove }
+    - { value: 5, name: cf-flurry-trip }
+
+- type: entity
+  parent: CFActFlurryFollowupBase
+  id: CFActFlurryFollowupManeuverOnly
+  description: After opening with a Strike, choose a maneuver within 6 seconds and before another flourish. You can target a different enemy in reach.
+  components:
+  - type: CFModeChoice
+    modes:
+    - { value: 2, name: cf-flurry-grapple }
+    - { value: 3, name: cf-flurry-reposition }
+    - { value: 4, name: cf-flurry-shove }
+    - { value: 5, name: cf-flurry-trip }

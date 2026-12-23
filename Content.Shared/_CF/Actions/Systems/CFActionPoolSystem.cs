@@ -240,7 +240,7 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnFlourishPerformed(Entity<CFFlourishComponent> ent, ref ActionPerformedEvent args)
     {
-        MarkFlourish(args.Performer);
+        MarkFlourish(args.Performer, preserveFlurry: HasComp<CFFlurryManeuversComponent>(ent));
     }
 
     /// <summary>Whether a flourish is still available. A creature with no pool always can.</summary>
@@ -249,11 +249,13 @@ public sealed partial class CFActionPoolSystem : EntitySystem
         return !TryComp(uid, out CFActionPoolComponent? pool) || !pool.Flourished;
     }
 
-    public void MarkFlourish(EntityUid uid)
+    public void MarkFlourish(EntityUid uid, bool preserveFlurry = false)
     {
         if (!_net.IsServer || !TryComp(uid, out CFActionPoolComponent? pool))
             return;
 
+        if (!preserveFlurry)
+            EntityManager.System<CFManeuverSystem>().CancelFlurry(uid);
         pool.Flourished = true;
         Dirty(uid, pool);
     }

@@ -394,9 +394,16 @@ The Tools build and 945 tests passed. A horsechopper and goblin fireteam spawned
 
 ### Stage 5R. Flurry of Maneuvers
 
-- [ ] Offer the level 4 feat to Monks with expert Athletics. Keep ordinary Flurry of Blows available.
-- [ ] Replace either or both attacks with Grapple, Reposition, Shove or Trip. Charge one action and apply the normal attack penalty.
-- [ ] Check target changes, blocked movement, expiry, rebuilding and invalid attack choices.
+- [x] Offer the level 4 feat to Monks with expert Athletics. Keep ordinary Flurry of Blows available.
+- [x] Replace either or both attacks with Grapple, Reposition, Shove or Trip. Charge one action and apply the normal attack penalty.
+- [x] Check target changes, blocked movement, expiry, rebuilding and invalid attack choices.
+
+The Tools build and 961 tests passed. A bandit and training dummy spawned during a 3m06s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5S. Early feat selection review fixes
+
+- [ ] Validate early class and ancestry picks on the server for saved characters and in-game level-ups.
+- [ ] Check class, level and duplicates. Keep valid choices, including Flurry of Maneuvers at level 4.
 
 ### Class milestones
 
@@ -410,7 +417,7 @@ The Tools build and 945 tests passed. A horsechopper and goblin fireteam spawned
 
 ### Shared class mechanics
 
-- [ ] Strikes that add a maneuver: Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, living hair's trip, the wolf's Knockdown choice.
+- [ ] Strikes that add a maneuver: Topple the Titans, Dastardly Dash, Leading Dance, living hair's trip, the wolf's Knockdown choice.
 - [ ] Two Strikes as one: Paired Shots, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
 - [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step.
 - [ ] Reactions that move: Defensive Swap, Exploit Blunder, Clever Gambit, Nimble Reprisal, Unimpeded Step, Divert Streamflow, Distant Waterbird's Poise, Intercept Attack's Step.

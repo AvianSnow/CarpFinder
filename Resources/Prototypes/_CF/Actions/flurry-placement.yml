@@ -1,0 +1,26 @@
+- type: entity
+  parent: BaseAction
+  id: CFActFlurryDestination
+  name: Place Foe
+  description: Choose a clear spot within your natural reach. Move your foe up to 5 feet on a successful Reposition or 10 feet on a critical success.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    temporary: true
+    itemIconStyle: BigAction
+    raiseOnAction: true
+  - type: TargetAction
+    range: 0
+    checkCanAccess: false
+    targetingIndicator: true
+  - type: WorldTargetAction
+    event: !type:CFFlurryDestinationEvent
+  - type: CFTargeting
+    delivery: Point
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFRadialSlot
+    group: Free
+  - type: CFFlurryDestination

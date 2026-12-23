@@ -633,12 +633,6 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             case CFCombatOption.CanRage:
                 options.CanRage = true;
                 break;
-            case CFCombatOption.Flurry:
-                options.Flurry = true;
-                break;
-            case CFCombatOption.PowerfulFist:
-                options.PowerfulFist = true;
-                break;
             case CFCombatOption.PanacheStyle:
                 options.PanacheStyle = true;
                 break;
@@ -905,9 +899,6 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
                 break;
             case CFCombatOption.DancingLeaf:
                 options.DancingLeaf = true;
-                break;
-            case CFCombatOption.StunningBlows:
-                options.StunningBlows = true;
                 break;
             case CFCombatOption.ScalpelsPoint:
                 options.ScalpelsPoint = true;

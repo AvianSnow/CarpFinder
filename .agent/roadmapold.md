@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5R, 23 December 2026
+
+A Monk with expert Athletics can take Flurry of Maneuvers at level 4. The first attack spends one action and uses Flourish. Choose a follow-up within six seconds. The attack count carries over even if stamina refills. Starting a new Flourish clears the old offer. For two Strikes use Flurry of Blows. Reposition shares the Sleek path checks and Blade Brake. A new Grapple requires a free hand and cannot replace an existing pull of a different target. Tools, 78 focused tests and all 961 wider tests passed. A bandit and training dummy spawned during a 3m06s headless round. The client returned to the menu. The linter reported 262 unrelated errors.
+
 ## Stage 5Q, 23 December 2026
 
 A two-handed horsechopper held in one hand no longer grants reach, runes or a right-click Trip. A free hand can Trip a nearby opponent. The highest applicable item bonus wins across maneuvers, Athletics and weapon potency. Entering a stance handles omitted Dexterity like a zero modifier. The Goblin and Draconic tests identify the speaker and chat channel even if a server tip appears. Tools, 73 focused tests and all 945 wider tests passed. A horsechopper and goblin fireteam spawned in the 3m02s headless round. The client returned to the menu.

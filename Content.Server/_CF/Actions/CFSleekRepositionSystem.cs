@@ -177,6 +177,7 @@ public sealed partial class CFSleekRepositionSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        UpdateFlurryPlacements();
         var query = EntityQueryEnumerator<CFSleekOfferComponent>();
         while (query.MoveNext(out var user, out var offer))
         {
@@ -200,7 +201,7 @@ public sealed partial class CFSleekRepositionSystem : EntitySystem
             return;
 
         var end = new MapCoordinates(CFRepositionSystem.Limit(start.Position, aim.Position, offer.Feet), start.MapId);
-        if (!ClearPath(user, target, offer.Weapon, start, end))
+        if (!ClearPath(user, target, _weapons.ReachFeet(offer.Weapon), start, end))
         {
             _popup.PopupEntity(Loc.GetString("cf-sleek-blocked"), user, user);
             return;
@@ -210,6 +211,11 @@ public sealed partial class CFSleekRepositionSystem : EntitySystem
         args.Handled = true;
         var feet = offer.Feet;
         offer.Feet = 0;
+        PlaceFoe(target, end, feet);
+    }
+
+    private void PlaceFoe(EntityUid target, MapCoordinates end, int feet)
+    {
         if (EntityManager.System<CFBladeBrakeSystem>().Limit(target, feet) == 0)
             return;
 
@@ -217,10 +223,10 @@ public sealed partial class CFSleekRepositionSystem : EntitySystem
         _transform.SetMapCoordinates(target, end);
     }
 
-    private bool ClearPath(EntityUid user, EntityUid target, EntityUid weapon, MapCoordinates start, MapCoordinates end)
+    private bool ClearPath(EntityUid user, EntityUid target, int reachFeet, MapCoordinates start, MapCoordinates end)
     {
         var distance = Vector2.Distance(start.Position, end.Position);
-        var reach = _sizes.ReachTo(user, target, _weapons.ReachFeet(weapon));
+        var reach = _sizes.ReachTo(user, target, reachFeet);
         if (distance < 0.05f || Transform(target).GridUid is not { } grid || !TryComp(grid, out MapGridComponent? map)
             || !_transform.GetMapCoordinates(user).InRange(end, reach)
             || !_interaction.InRangeUnobstructed(user, end, reach + 0.1f)
