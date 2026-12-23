@@ -358,7 +358,9 @@ The Tools build and 905 tests passed. A clan dagger, longsword and goblin firete
 
 ### Stage 5M. Off-guard duration fix
 
-- [ ] Keep the longer off-guard duration when an unseen Strike overlaps Surprise Attack. Check different attackers independently.
+- [x] Keep the longer off-guard duration when an unseen Strike overlaps Surprise Attack. Check different attackers independently.
+
+The Tools build and 926 tests passed. A bandit and slinger spawned in a 3m10s headless round.
 
 ### Stage 5N. Opening initiative
 

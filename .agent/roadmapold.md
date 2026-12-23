@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5M, 23 December 2026
+
+When an unseen Strike applies a shorter off-guard effect after Surprise Attack, the original duration survives. The test verifies both orders, a different attacker and final expiry. Tools and 926 tests passed. A bandit and slinger spawned during a 3m10s headless round. The client returned to the menu.
+
 ## Stage 5L, 23 December 2026
 
 Dirty Trick checks hand availability on attempt and resolution. A wielded weapon works for Cheaters Always Prosper. Twin Parry checks both grips and accepts the extra weapon from Haft Striker Stance. It ends on grip loss or turn refill, with the six-second limit. Combat Assessment applies a non-stacking +2 on a critical hit and blocks repeat assessments for one world day. Ordinary Recall Knowledge keeps its existing one-attempt rule. All 905 tests passed after a Tools build and the 3m02s headless round returned to the menu. The linter reported 262 unrelated errors.

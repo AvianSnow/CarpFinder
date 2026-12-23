@@ -263,6 +263,40 @@ public sealed class CFConditionValuesTest : GameTest
 
     /// <summary>A fight begins with the first attack after a quiet spell, which is what stands in for initiative.</summary>
     [Test]
+    public async Task OverlappingOffGuardKeepsTheLongerDurationPerAttacker()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        EntityUid target = default, first = default, second = default, third = default;
+        await Server.WaitAssertion(() =>
+        {
+            target = Hero();
+            first = Hero();
+            second = Hero();
+            third = Hero();
+            Conditions.SetOffGuardTo(target, first, 6f);
+            Conditions.SetOffGuardTo(target, first, 1f);
+            Conditions.SetOffGuardTo(target, second, 1f);
+            Conditions.SetOffGuardTo(target, second, 6f);
+            Conditions.SetOffGuardTo(target, third, 1f);
+            Assert.That(Conditions.IsOffGuardTo(target, third));
+        });
+
+        await Pair.RunSeconds(1.5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Conditions.IsOffGuardTo(target, first));
+            Assert.That(Conditions.IsOffGuardTo(target, second));
+            Assert.That(Conditions.IsOffGuardTo(target, third), Is.False);
+        });
+        await Pair.RunSeconds(5f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Conditions.IsOffGuardTo(target, first), Is.False);
+            Assert.That(Conditions.IsOffGuardTo(target, second), Is.False);
+        });
+    }
+
+    [Test]
     public async Task AFightBeginsWithTheFirstAttack()
     {
         _map = await CFDevMap.Load(Pair, Footprint);

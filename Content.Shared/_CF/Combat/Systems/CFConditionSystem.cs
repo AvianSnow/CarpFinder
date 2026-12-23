@@ -483,8 +483,13 @@ public sealed partial class CFConditionSystem : EntitySystem
     public void SetOffGuardTo(EntityUid target, EntityUid attacker, float seconds)
     {
         var cond = Ensure(target);
+        // The same Strike can grant Surprise Attack first and the shorter unseen bonus second.
+        var until = _timing.CurTime + TimeSpan.FromSeconds(seconds);
+        if (cond.OffGuardUntil.TryGetValue(attacker, out var current) && current >= until)
+            return;
+
         cond.OffGuardTo.Add(attacker);
-        cond.OffGuardUntil[attacker] = _timing.CurTime + TimeSpan.FromSeconds(seconds);
+        cond.OffGuardUntil[attacker] = until;
         Dirty(target, cond);
     }
 
