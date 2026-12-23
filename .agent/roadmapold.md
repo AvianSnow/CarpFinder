@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5X, 23 December 2026
+
+Dastardly Dash now follows the same movement reaction rules as a charge. Holding Walk during a Dash cannot spend another action to Step. A previous Step cannot suppress the new reaction. The Tools build and 75 focused and 1,054 broader tests passed. The local round lasted 3m08s. The first command used an invalid goblin ID. The correct CFGoblinCommando and a horsechopper spawned successfully. The client returned to the menu.
+
 ## Stage 5W, 23 December 2026
 
 Rebuilding a Swashbuckler removes the previous style and its Panache effects. Bonus sources let an Entertainer keep Fascinating Performance when changing style and a character switching class lose Vivacious Speed. Tests cover all six styles and switching back. The Dragon Barbarian test uses one guaranteed hit for each defense and checks damage against the actual degree, with a fixed die and the Agile reduction. The Tools build, 175 focused tests and 1,040 broader tests passed. A single rat swarm spawned during a 3m09s headless round. The client returned to the menu.

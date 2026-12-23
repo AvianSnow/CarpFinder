@@ -149,6 +149,27 @@ public sealed class CFLeftReachTest : GameTest
         return SEntMan.GetComponent<CFActionPoolComponent>(mob).Stamina;
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task WalkingDuringDashStillProvokesAndCannotSpendAnotherAction(bool previousStep)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var (hero, foe) = Scene();
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(foe);
+            if (previousStep)
+                pool.StepCoveredUntil = System.TimeSpan.MaxValue;
+            SEntMan.EnsureComponent<CFDastardlyDashComponent>(foe);
+            var before = Stamina(foe);
+            Walk(foe);
+            Reactions.NoteLeftReach(hero, foe);
+            Assert.That(Stamina(foe), Is.EqualTo(before));
+            Assert.That(SEntMan.GetComponent<CFLeftReachComponent>(hero).Left, Does.Contain(foe));
+            SEntMan.RemoveComponent<CFDastardlyDashComponent>(foe);
+        });
+    }
+
     [Test]
     public async Task WalkingOutIsAStepThatCostsAnAction()
     {

@@ -437,7 +437,14 @@ The Tools build, 175 focused tests and all 1,040 broader tests passed. One rat s
 
 ### Stage 5X. Dash movement reaction review fix
 
-- [ ] Keep Dastardly Dash a Stride while holding Walk, even just after a Step. Check reactions and prevent an extra action charge.
+- [x] Keep Dastardly Dash a Stride while holding Walk, even just after a Step. Check reactions and prevent an extra action charge.
+
+The Tools build, 75 focused tests and all 1,054 broader tests passed. A goblin commando and horsechopper spawned during a 3m08s headless round.
+
+### Stage 5Y. Leading Dance
+
+- [ ] Offer the level 4 Swashbuckler feat with trained Performance and check against an adjacent enemy’s Will DC.
+- [ ] Let the player choose a destination after the roll. Check paired and solo movement, walls, reactions, Panache and critical failure.
 
 ### Class milestones
 

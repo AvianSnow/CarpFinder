@@ -120,8 +120,8 @@ public sealed partial class CFReactionSystem : EntitySystem
             }
         }
 
-        // A charge is a Stride even when the player was holding the walk key.
-        if (HasComp<CFSuddenChargeComponent>(mover))
+        // These activities already paid for a Stride. Holding Walk cannot turn it into a Step.
+        if (HasComp<CFSuddenChargeComponent>(mover) || HasComp<CFDastardlyDashComponent>(mover))
         {
             EnsureComp<CFLeftReachComponent>(watcher).Left.Add(mover);
             return;
