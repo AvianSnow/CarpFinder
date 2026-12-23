@@ -371,8 +371,15 @@ The Tools build and 927 tests passed. A goblin fireteam spawned in a 3m03s headl
 
 ### Stage 5O. Hidden attack review fixes
 
-- [ ] Keep the attacker hidden until the first Strike of Double Slice, Twin Feint and Vicious Swing.
-- [ ] Reveal Rebounding Toss like an ordinary throw. Check the first hit and action cost.
+- [x] Keep the attacker hidden until the first Strike of Double Slice, Twin Feint and Vicious Swing.
+- [x] Reveal Rebounding Toss and Galloping Launch like an ordinary throw. Check the first hit and action cost.
+
+The Tools build and 930 tests passed. A spear, dagger and longsword spawned during a 3m00s headless round.
+
+### Stage 5P. Wolf Stance
+
+- [ ] Give wolf jaws the Trip trait against flanked targets. Check the agile penalty and unarmed potency.
+- [ ] Test real flanking, losing the flank and ordinary off-guard effects.
 
 ### Class milestones
 

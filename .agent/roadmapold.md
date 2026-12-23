@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5O, 23 December 2026
+
+Double Slice, Twin Feint and Vicious Swing pay without revealing until the Strike checks visibility. A rejected payment preserves hiding. Rebounding Toss and Galloping Launch use the same reveal as ordinary throws, on impact or after one second. A long throw can outlast that timer. The existing one-second off-guard duration can also overlap an immediate follow-up. Tools, 50 focused tests and all 930 wider tests passed. A spear, dagger and longsword spawned in a 3m00s headless round. The client returned to the menu.
+
 ## Stage 5N, 23 December 2026
 
 Keep first-attacker Surprise Attack in real time. The new two-Rogue test checks both directions, the six-second duration and the 29- and 30-second boundaries. The class text, Incredible Initiative and its generator mark initiative as TBA. Tools and 927 tests passed. A goblin fireteam spawned in the 3m03s headless round and the client returned to the menu. The linter reported 262 unrelated errors.

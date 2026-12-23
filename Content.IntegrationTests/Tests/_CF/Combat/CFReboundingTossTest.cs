@@ -9,6 +9,7 @@ using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Detection;
 using Content.Shared.Projectiles;
 using Content.Shared.Throwing;
 using Robust.Shared.GameObjects;
@@ -78,6 +79,42 @@ public sealed class CFReboundingTossTest : GameTest
         return !attempt.Cancelled;
     }
 
+    private CFStealthComponent HideFrom(EntityUid hero, EntityUid foe)
+    {
+        var stealth = SEntMan.EnsureComponent<CFStealthComponent>(hero);
+        stealth.Active = true;
+        stealth.Detection[foe] = CFDetection.Hidden;
+        return stealth;
+    }
+
+    [TestCase(CFCombatOption.DoubleSlice)]
+    [TestCase(CFCombatOption.TwinFeint)]
+    [TestCase(CFCombatOption.ViciousSwing)]
+    public async Task PaidSwingRevealsAfterTheOpeningStrike(CFCombatOption feat)
+    {
+        _map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 3, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn("CFTossHero", 0);
+            var foe = Spawn("CFTossFoe", 1);
+            Assert.That(Hands.TryPickupAnyHand(hero, Spawn("CFLongsword", 0)));
+            if (feat != CFCombatOption.ViciousSwing)
+                Assert.That(Hands.TryPickupAnyHand(hero, Spawn("CFDagger", 0)));
+            SEntMan.System<CFCharacterFeatureSystem>().SetOption(hero, feat, "test");
+            var stealth = HideFrom(hero, foe);
+            var strikes = SEntMan.System<CFStrikeSystem>();
+            Pool(hero).Stamina = 1f;
+            Assert.That(strikes.TryFeatStrike(hero, foe), Is.False);
+            Assert.That(stealth.Active, Is.True);
+            Pool(hero).Stamina = 3f;
+            Assert.That(strikes.TryFeatStrike(hero, foe), Is.True);
+            Assert.That(SEntMan.System<CFConditionSystem>().IsOffGuardTo(foe, hero), Is.True);
+            Assert.That(stealth.Active, Is.False);
+            Assert.That(Pool(hero).Stamina, Is.EqualTo(1f));
+            Assert.That(Pool(hero).MapAttacks, Is.EqualTo(2));
+        });
+    }
+
     [TestCase(4, false)]
     [TestCase(5, false)]
     [TestCase(4, true)]
@@ -137,7 +174,10 @@ public sealed class CFReboundingTossTest : GameTest
             var spear = Spawn("CFSpear", 0);
             var action = Grant(hero);
             Assert.That(Hands.TryPickupAnyHand(hero, spear));
+            var stealth = HideFrom(hero, first);
             Actions.PerformAction(hero, action, new CFActivityTargetEvent { Target = first });
+            Assert.That(stealth.Active, Is.True);
+            Assert.That(stealth.RevealAt, Is.Not.Null);
             var thrown = SEntMan.GetComponent<ThrownItemComponent>(spear);
             var flight = SEntMan.GetComponent<CFReboundingFlightComponent>(spear);
             void Contact(EntityUid mob)
@@ -146,6 +186,8 @@ public sealed class CFReboundingTossTest : GameTest
                 SEntMan.EventBus.RaiseLocalEvent(spear, ref hit);
             }
             Contact(first);
+            Assert.That(stealth.Active, Is.False);
+            Assert.That(SEntMan.System<CFConditionSystem>().IsOffGuardTo(first, hero), Is.True);
             Assert.That(flight.Second, Is.EqualTo(second));
             Assert.That(SEntMan.GetComponent<ThrownItemComponent>(spear), Is.SameAs(thrown));
             Assert.That(SEntMan.GetComponent<EmbeddableProjectileComponent>(spear).EmbeddedIntoUid, Is.Null);

@@ -604,13 +604,17 @@ public sealed partial class CFActionPoolSystem : EntitySystem
 
         TrySpend(args.Performer, pool, ActionCount(ent, args.Performer));
         AfterZoophonicAction(args.Performer, ent);
-        _stealth.Reveal(args.Performer);
+        // The radial action pays for this throw, bypassing OnBeforeThrow's delayed reveal.
+        if (HasComp<CFReboundingTossComponent>(ent) || HasComp<CFGallopingLaunchComponent>(ent))
+            _stealth.RevealAfterShot(args.Performer);
+        else
+            _stealth.Reveal(args.Performer);
     }
 
     /// <summary>
     /// Spends <paramref name="actions"/> for an activity that is not an action on the wheel (disabling a trap).
     /// A creature without an action pool always can. Shows the usual popup when it cannot afford it.
-    /// Spending gives away a hidden creature, unless <paramref name="stealthy"/> says this is Hide or Sneak.
+    /// With <paramref name="stealthy"/>, the caller handles revelation after Hide, Sneak or a Strike.
     /// </summary>
     public bool TrySpendActions(EntityUid uid, int actions, bool stealthy = false)
     {

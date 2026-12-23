@@ -51,21 +51,28 @@ public sealed partial class CFStrikeSystem
         if ((style.DoubleSlice || style.TwinFeint) && TryOffHandWeapon(user, weaponUid, out var offStats, out var offUid)
             && (!_stances.InHaftStance(user) || EntityManager.System<CFSizeSystem>().InReach(user, target)))
         {
-            _actions.TrySpendActions(user, actionsToPay);
+            // ResolveStrike needs the pre-attack detection state for the unseen attack benefit.
+            if (!_actions.TrySpendActions(user, actionsToPay, stealthy: true))
+                return false;
+
             if (style.DoubleSlice)
                 DoubleSlice(user, target, stats, weaponUid, offStats, offUid);
             else
                 TwinFeint(user, target, stats, weaponUid, offStats, offUid);
 
+            _stealth.Reveal(user); // A cancelled Strike can exit before the normal reveal.
             return true;
         }
 
         if (!style.ViciousSwing || !_actions.CanFlourish(user))
             return false;
 
-        _actions.TrySpendActions(user, actionsToPay);
+        if (!_actions.TrySpendActions(user, actionsToPay, stealthy: true))
+            return false;
+
         _actions.MarkFlourish(user);
         ViciousSwing(user, target, stats, weaponUid);
+        _stealth.Reveal(user);
         return true;
     }
 
