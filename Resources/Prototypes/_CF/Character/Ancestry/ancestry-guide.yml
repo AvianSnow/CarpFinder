@@ -7,7 +7,7 @@
   roundStart: true
   prototype: CFMobAzarketi
   dollPrototype: CFAppearanceAzarketi
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Android
@@ -15,7 +15,7 @@
   roundStart: true
   prototype: CFMobAndroid
   dollPrototype: CFAppearanceAndroid
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Fetchling
@@ -23,7 +23,7 @@
   roundStart: true
   prototype: CFMobFetchling
   dollPrototype: CFAppearanceFetchling
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Fleshwarp
@@ -31,7 +31,7 @@
   roundStart: true
   prototype: CFMobFleshwarp
   dollPrototype: CFAppearanceFleshwarp
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Kitsune
@@ -39,7 +39,7 @@
   roundStart: true
   prototype: CFMobKitsune
   dollPrototype: CFAppearanceKitsune
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Sprite
@@ -47,7 +47,7 @@
   roundStart: true
   prototype: CFMobSprite
   dollPrototype: CFAppearanceSprite
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Strix
@@ -55,7 +55,7 @@
   roundStart: true
   prototype: CFMobStrix
   dollPrototype: CFAppearanceStrix
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: entity
   parent: AppearanceHuman

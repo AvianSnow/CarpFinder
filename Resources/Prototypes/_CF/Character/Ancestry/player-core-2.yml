@@ -6,7 +6,7 @@
   roundStart: true
   prototype: CFMobCatfolk
   dollPrototype: CFAppearanceCatfolk
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Hobgoblin
@@ -14,7 +14,7 @@
   roundStart: true
   prototype: CFMobHobgoblin
   dollPrototype: CFAppearanceHobgoblin
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Kholo
@@ -22,7 +22,7 @@
   roundStart: true
   prototype: CFMobKholo
   dollPrototype: CFAppearanceKholo
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Kobold
@@ -30,7 +30,7 @@
   roundStart: true
   prototype: CFMobKobold
   dollPrototype: CFAppearanceKobold
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Lizardfolk
@@ -38,7 +38,7 @@
   roundStart: true
   prototype: CFMobLizardfolk
   dollPrototype: CFAppearanceLizardfolk
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Ratfolk
@@ -46,7 +46,7 @@
   roundStart: true
   prototype: CFMobRatfolk
   dollPrototype: CFAppearanceRatfolk
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Tengu
@@ -54,7 +54,7 @@
   roundStart: true
   prototype: CFMobTengu
   dollPrototype: CFAppearanceTengu
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Tripkee
@@ -62,7 +62,7 @@
   roundStart: true
   prototype: CFMobTripkee
   dollPrototype: CFAppearanceTripkee
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 # The human body, with a head and torso in the CFCatfolk marking group, so it can wear cat ears and a tail.
 - type: entity

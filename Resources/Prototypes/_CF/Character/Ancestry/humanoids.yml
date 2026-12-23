@@ -1,3 +1,9 @@
+# Human bodies support fantasy skin colors while keeping realistic hair and eye rolls.
+- type: skinColoration
+  id: CFHumanHues
+  strategy: !type:ClampedHsvColoration {}
+  realisticColors: true
+
 # Player Core ancestries that are not already a stock species.
 # Each one uses the humanoid doll. Carpfinder stats live on cfAncestry.
 
@@ -7,7 +13,7 @@
   roundStart: true
   prototype: CFMobElf
   dollPrototype: CFAppearanceElf
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
   minAge: 18
   youngAge: 100
   oldAge: 350
@@ -19,7 +25,7 @@
   roundStart: true
   prototype: CFMobGnome
   dollPrototype: CFAppearanceGnome
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
   minAge: 18
   youngAge: 40
   oldAge: 200
@@ -31,7 +37,7 @@
   roundStart: true
   prototype: CFMobHalfling
   dollPrototype: CFAppearanceHalfling
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Leshy
@@ -39,7 +45,7 @@
   roundStart: true
   prototype: CFMobLeshy
   dollPrototype: CFAppearanceLeshy
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
 
 - type: species
   id: CF-Orc
@@ -47,7 +53,7 @@
   roundStart: true
   prototype: CFMobOrc
   dollPrototype: CFAppearanceOrc
-  skinColoration: HumanToned
+  skinColoration: CFHumanHues
   minAge: 16
   youngAge: 20
   oldAge: 45
