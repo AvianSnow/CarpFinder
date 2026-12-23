@@ -1,5 +1,8 @@
 using System.Linq;
 using Content.Server.CF.Combat;
+using Content.Server.CF.GOAP;
+using Content.Shared.CCVar;
+using Robust.Shared.Configuration;
 using Content.Server.CF.GOAP.Steering;
 using Content.Shared.CF.Time;
 using Content.IntegrationTests.Fixtures;
@@ -53,6 +56,44 @@ public sealed class CFPlantMonsterTest : GameTest
             SEntMan.System<CFYellowMuskSystem>().Update(0f);
             Assert.That(transform.GetMapCoordinates(far).Position, Is.EqualTo(next.Position));
             Assert.That(SEntMan.GetComponent<CFActionPoolComponent>(far).Stamina, Is.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task CreeperCanSpawnABrainDuringTheDriverTick()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        var config = Server.ResolveDependency<IConfigurationManager>();
+        await Server.WaitAssertion(() =>
+        {
+            var creeper = SEntMan.SpawnAttachedTo("CFMobYellowMuskCreeper", map.Local(0, 0));
+            var victim = SEntMan.SpawnAttachedTo("CFGoblinCommando", map.Local(2, 0));
+            Stats(victim).PrintedFortitude = -100;
+            var conditions = SEntMan.System<CFConditionSystem>();
+            conditions.ApplyCondition(victim, CFConditionKind.Asleep, 1, 60, creeper, 18);
+            conditions.ApplyCondition(victim, CFConditionKind.Stupefied, 4, 60, creeper, 18);
+            var driver = SEntMan.System<CFGOAPDriverSystem>();
+            var enabled = config.GetCVar(CCVars.NPCEnabled);
+            try
+            {
+                config.SetCVar(CCVars.NPCEnabled, true);
+                Assert.That(driver.Wake(creeper));
+                var brain = SEntMan.GetComponent<CFGOAPComponent>(creeper);
+                brain.Target = victim;
+                brain.NextThink = System.TimeSpan.MaxValue;
+                brain.Plan.Clear();
+                brain.Plan.Add("Breathe");
+                brain.Step = 0;
+                driver.Update(0.016f);
+                Assert.That(SEntMan.IsQueuedForDeletion(victim));
+                var thralls = SEntMan.EntityQueryEnumerator<CFYellowMuskThrallComponent, CFGOAPComponent>();
+                Assert.That(thralls.MoveNext(out _, out var link, out _));
+                Assert.That(link!.ParentCreeper, Is.EqualTo(creeper));
+            }
+            finally
+            {
+                config.SetCVar(CCVars.NPCEnabled, enabled);
+            }
         });
     }
 

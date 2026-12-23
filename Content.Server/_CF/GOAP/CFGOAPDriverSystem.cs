@@ -22,6 +22,7 @@ public sealed partial class CFGOAPDriverSystem : EntitySystem
     [Dependency] private CFGOAPSystem _goap = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private NPCSystem _npc = default!;
+    private readonly List<Entity<CFGOAPComponent>> _awake = new();
 
     public override void Update(float frameTime)
     {
@@ -31,14 +32,27 @@ public sealed partial class CFGOAPDriverSystem : EntitySystem
         if (!_npc.Enabled)
             return;
 
+        // A turn can create another brain, for example when a creeper creates a thrall.
+        // New brains start on the next tick. Recheck those that earlier turns may have removed.
+        _awake.Clear();
         var query = EntityQueryEnumerator<CFGOAPComponent>();
         while (query.MoveNext(out var uid, out var goap))
         {
             if (!goap.Awake || goap.Paused)
                 continue;
 
-            _goap.Tick((uid, goap));
+            _awake.Add((uid, goap));
         }
+
+        foreach (var brain in _awake)
+        {
+            if (brain.Comp.Deleted || !brain.Comp.Awake || brain.Comp.Paused
+                || TerminatingOrDeleted(brain) || EntityManager.IsQueuedForDeletion(brain))
+                continue;
+
+            _goap.Tick(brain);
+        }
+        _awake.Clear();
     }
 
     /// <summary>

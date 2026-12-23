@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 2F, 23 December 2026
+
+The AI driver snapshots awake creatures and skips removed bodies. The automated test created a thrall during a tick. The local round ran 3m05s without an AI exception.
+
 ## Stage 2E, 23 December 2026
 
 Added the war chanter and mage abilities, Telekinetic Hand suspension, tactical spell selection, pollen and thrall conversion. Steal Shadow now recovers independently of ordinary enfeebled penalties. All 364 tests passed. The live round exposed a collection change in the AI driver during conversion. Track the fix in 2F.

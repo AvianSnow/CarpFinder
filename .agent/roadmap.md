@@ -144,7 +144,13 @@ The Tools build and 364 tests passed. The linter reported 262 unrelated errors. 
 
 ## Stage 2F. AI update during transformation
 
-- [ ] Process a snapshot of awake creatures so adding a thrall cannot interrupt the current tick. Skip removed creatures and run a transformation inside the driver regression test.
+- [x] Process a snapshot of awake creatures so adding a thrall cannot interrupt the current tick. Skip removed creatures and run a transformation inside the driver regression test.
+
+The Tools build and the forced AI transformation regression passed. The live round ran 3m05s with no AI exception. The player stayed in the original body. Six unrelated formation and reload tests need follow-up in Stage 2G.
+
+## Stage 2G. Formation and reload review fixes
+
+- [ ] Separate shared shutdown from client removal to avoid duplicate subscriptions. Fit formation and reload scenarios to the test map and repeat the suite.
 
 ## Stage 3. Ancestries and heritages
 
