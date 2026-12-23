@@ -336,7 +336,15 @@ The Tools build and all holster tests passed. The wider suite passed 868 of 869 
 
 ### Stage 5J. Supernatural Senses test fix
 
-- [ ] Replace the random sample with fixed rolls at the concealed and hidden thresholds, both calm and raging.
+- [x] Replace the random sample with fixed rolls at the concealed and hidden thresholds, both calm and raging.
+
+The Tools build and all 870 tests passed, including the torch and swarm checks. A goblin fireteam spawned in a 3m09s headless round.
+
+### Stage 5K. Remaining Fighter feat prototypes
+
+- [ ] Use a thrown weapon for Rebounding Toss and check both attacks against the original penalty.
+- [ ] Support Dirty Trick with a melee weapon for Cheaters Always Prosper and test the optional drop.
+- [ ] Verify Fighter feat choices and temporary grants through level 10 across all listed prototypes.
 
 ### Class milestones
 

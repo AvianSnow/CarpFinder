@@ -10,6 +10,7 @@ using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Detection;
 using Content.Shared.CF.Items;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Overlays;
@@ -268,40 +269,46 @@ public sealed class CFBarbarianTest : GameTest
         });
     }
 
-    [Test]
-    public async Task SupernaturalSensesEaseTheFlatCheckWhileRaging()
+    [TestCase(false, 5, 3)]
+    [TestCase(true, 11, 9)]
+    public async Task SupernaturalSensesEaseTheFlatCheckWhileRaging(bool hidden, int normalDc, int ragingDc)
     {
-        _map = await CFDevMap.Load(Pair, Footprint);
-        int calm = 0, raging = 0;
-        await Server.WaitPost(() =>
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
         {
             var hero = Spawn();
             var foe = Spawn("CFBarbarianTestFoe", 1);
             var conditions = SEntMan.System<CFConditionSystem>();
             Features.ApplyFeat(hero, Server.ProtoMan.Index(SupernaturalSenses));
 
-            // A flat check no die can pass, so only the eased one ever does.
-            var cond = SEntMan.EnsureComponent<CFConditionComponent>(foe);
-            cond.Concealed = true;
-            cond.FlatCheckDc = 21;
-            for (var i = 0; i < 40; i++)
+            // Isolate the target's condition from ambient light on the test map.
+            SEntMan.EnsureComponent<CFSensesComponent>(hero).Darkvision = true;
+            if (hidden)
             {
-                if (conditions.PassFlatCheck(hero, foe))
-                    calm++;
+                var stealth = SEntMan.EnsureComponent<CFStealthComponent>(foe);
+                stealth.Active = true;
+                stealth.Detection[hero] = CFDetection.Hidden;
+            }
+            else
+            {
+                var cond = SEntMan.EnsureComponent<CFConditionComponent>(foe);
+                cond.Concealed = true;
+                cond.FlatCheckDc = CFConditionSystem.ConcealedFlatCheck;
             }
 
-            SEntMan.GetComponent<CFCombatOptionsComponent>(hero).Raging = true;
-            for (var i = 0; i < 40; i++)
+            void CheckThreshold(int dc)
             {
-                if (conditions.PassFlatCheck(hero, foe))
-                    raging++;
+                Assert.That(conditions.TargetingDc(hero, foe), Is.EqualTo(dc));
+                Assert.That(conditions.PassFlatCheck(hero, foe, d20: dc - 1), Is.False);
+                Assert.That(conditions.PassFlatCheck(hero, foe, d20: dc), Is.True);
             }
-        });
 
-        Assert.Multiple(() =>
-        {
-            Assert.That(calm, Is.EqualTo(0));
-            Assert.That(raging, Is.GreaterThan(20), "DC 3 passes nine times in ten");
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+            CheckThreshold(normalDc);
+            options.Raging = true;
+            CheckThreshold(ragingDc);
+            options.Raging = false;
+            CheckThreshold(normalDc);
         });
     }
 

@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5J, 23 December 2026
+
+The old Barbarian test simulated concealment with DC 21, which used the hidden threshold during Rage, and then counted random rolls. The replacement verifies exact boundaries for both detection states and verifies the benefit ends. The Tools build and all 870 tests passed, including the holster, swarm, Fighter and Barbarian tests. A goblin fireteam spawned in a 3m09s headless round and the client returned to the menu.
+
 ## Stage 5I, 23 December 2026
 
 The weapon holster generator now handles a weapon whose parent supplies artwork but no weapon slots. Regenerated the goblin pyro torch and checked the three slots and original torch. The Tools build passed. Only the unrelated random Supernatural Senses case failed among 869 tests. A pyro and its torch spawned in a 3m07s headless round. The same 262 unrelated lint errors remain.
