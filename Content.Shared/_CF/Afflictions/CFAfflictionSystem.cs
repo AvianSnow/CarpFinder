@@ -124,6 +124,7 @@ public sealed partial class CFAfflictionSystem : EntitySystem
             {
                 Id = id,
                 PendingStage = raise,
+                AcquiredAt = now,
                 InfusedDc = infusedDc,
                 Acid = acid,
                 NextTick = now + onset,
@@ -163,6 +164,12 @@ public sealed partial class CFAfflictionSystem : EntitySystem
 
         if (active.Stage == 0)
             return EnterStage(uid, proto, active, active.PendingStage);
+
+        if (proto.UntilCured)
+        {
+            active.NextTick = now + WorldTime(1440);
+            return true;
+        }
 
         // Strong-Blooded Dwarf: a successful save against a poison lowers its stage by one more.
         var strong = proto.Traits.Contains("Poison") && CompOrNull<CFCombatOptionsComponent>(uid) is { StrongBlooded: true } ? 1 : 0;

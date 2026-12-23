@@ -24,6 +24,8 @@ public sealed partial class CFActiveAffliction
     [DataField]
     public int PendingStage;
 
+    [DataField] public TimeSpan AcquiredAt;
+
     /// <summary>When the onset ends or the next save is due.</summary>
     [DataField]
     public TimeSpan NextTick;

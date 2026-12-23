@@ -1,4 +1,9 @@
+using System;
 using Content.IntegrationTests.Fixtures;
+using Content.Server.CF.Combat;
+using Content.Server.CF.GOAP;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.Time;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Afflictions;
 using Content.Shared.CF.Checks;
@@ -98,6 +103,99 @@ public sealed class CFWoodlandMonsterTest : GameTest
             Assert.That(bonuses.Total(wolf, CFBonusStat.Speed), Is.Zero);
             Assert.That(pool.Stamina, Is.Zero.Within(0.01f));
             Assert.That(system.ChangeShape(wolf, CFWerewolfShape.Human), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task MoonFrenzyForcesHybridAndRestoresReachAtDawn()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var clock = new CFTimeComponent();
+            var dusk = TimeSpan.FromHours(clock.DayRealHours);
+            var dawn = dusk + TimeSpan.FromHours(clock.NightRealHours);
+            Assert.That(clock.FullMoon(1, dusk - TimeSpan.FromSeconds(1)), Is.Null);
+            Assert.That(clock.FullMoon(1, dusk)?.AfterMidnight, Is.False);
+            Assert.That(clock.FullMoon(2, dusk), Is.Null);
+            Assert.That(clock.FullMoon(29, dusk), Is.Not.Null);
+            Assert.That(clock.FullMoon(1, dawn), Is.Null);
+
+            var uid = SEntMan.SpawnAttachedTo("CFMobWerewolf", map.Local(0, 0));
+            var wolf = SEntMan.GetComponent<CFWerewolfComponent>(uid);
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(uid);
+            var shapes = SEntMan.System<CFWoodlandMonsterSystem>();
+            var moon = SEntMan.System<CFMoonFrenzySystem>();
+            var strikes = SEntMan.System<CFStrikeSystem>();
+            var pool = SEntMan.GetComponent<CFActionPoolComponent>(uid);
+            Assert.That(shapes.ChangeShape(uid, CFWerewolfShape.Human));
+            var actions = pool.Stamina;
+            moon.ApplyClock(clock, 1, dusk);
+            moon.ApplyClock(clock, 1, dusk);
+            Assert.That(wolf.Shape, Is.EqualTo(CFWerewolfShape.Hybrid));
+            Assert.That(combat.Size, Is.EqualTo(CFSize.Large));
+            Assert.That(combat.NaturalReachFeet, Is.EqualTo(10));
+            Assert.That(strikes.UnarmedStats(uid).PrintedDamage, Is.EqualTo(10));
+            Assert.That(shapes.ChangeShape(uid, CFWerewolfShape.Human), Is.False);
+            Assert.That(pool.Stamina, Is.EqualTo(actions));
+
+            moon.ApplyClock(clock, 1, dawn);
+            Assert.That(wolf.Shape, Is.EqualTo(CFWerewolfShape.Human));
+            Assert.That(combat.Size, Is.EqualTo(CFSize.Medium));
+            Assert.That(combat.NaturalReachFeet, Is.EqualTo(5));
+            var conditions = SEntMan.GetComponent<CFConditionComponent>(uid);
+            var fatigue = conditions.ValueUntil[CFConditionKind.Fatigued] - Server.Timing.CurTime;
+            Assert.That(fatigue.TotalHours, Is.InRange(0.5d, 2d));
+            Assert.That(shapes.ChangeShape(uid, CFWerewolfShape.Hybrid));
+            Assert.That(strikes.UnarmedStats(uid).PrintedDamage, Is.EqualTo(8));
+        });
+    }
+
+    [Test]
+    public async Task CurseRollsOncePerMoonAndCuringReleasesControl()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var clock = new CFTimeComponent();
+            var dusk = TimeSpan.FromHours(clock.DayRealHours);
+            var midnight = dusk + TimeSpan.FromHours(clock.NightRealHours / 2);
+            var moon = SEntMan.System<CFMoonFrenzySystem>();
+            var afflictions = SEntMan.System<CFAfflictionSystem>();
+            var uid = SEntMan.SpawnAttachedTo("CFBandit", map.Local(0, 0));
+            var monster = SEntMan.GetComponent<CFCombatantComponent>(uid);
+            var originalSize = monster.Size;
+            var brain = SEntMan.GetComponent<CFGOAPComponent>(uid);
+            var target = SEntMan.SpawnAttachedTo("MobHuman", map.Local(1, 0));
+            var prey = SEntMan.EnsureComponent<CFCombatantComponent>(target);
+            prey.CurrentHp = prey.MaxHp = 200;
+            prey.ArmorClass = -40;
+            monster.PrintedFortitude = -100;
+            afflictions.Expose(uid, "WerewolfCurse");
+            monster.PrintedFortitude = 100;
+            moon.ApplyClock(clock, 1, dusk);
+            monster.PrintedFortitude = -100;
+            moon.ApplyClock(clock, 1, dusk);
+            Assert.That(SEntMan.HasComponent<CFWerewolfComponent>(uid), Is.False);
+            Assert.That(afflictions.Stage(uid, "WerewolfCurse"), Is.Not.Null);
+
+            moon.ApplyClock(clock, 29, dusk);
+            var rampage = SEntMan.GetComponent<CFMoonRampageComponent>(uid);
+            Assert.That(brain.Paused);
+            Assert.That(rampage.Sleeping, Is.False);
+            Assert.That(prey.CurrentHp, Is.LessThan(200), "The curse drives its own jaws Strike.");
+            var hp = prey.CurrentHp;
+            moon.ApplyClock(clock, 29, midnight);
+            Assert.That(rampage.Sleeping);
+            Assert.That(prey.CurrentHp, Is.EqualTo(hp));
+
+            Assert.That(afflictions.Cure(uid, CFConditionKind.Cursed), Is.EqualTo(1));
+            moon.ApplyClock(clock, 29, midnight);
+            Assert.That(SEntMan.HasComponent<CFWerewolfComponent>(uid), Is.False);
+            Assert.That(SEntMan.HasComponent<CFMoonRampageComponent>(uid), Is.False);
+            Assert.That(brain.Paused, Is.False);
+            Assert.That(monster.Size, Is.EqualTo(originalSize));
+            Assert.That(monster.NaturalReachFeet, Is.EqualTo(5));
         });
     }
 

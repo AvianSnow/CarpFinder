@@ -103,6 +103,9 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     /// </summary>
     public bool InReach(EntityUid uid, EntityUid target, Vector2 here)
     {
+        if (TryComp(uid, out CFFormationComponent? formation))
+            return EntityManager.System<CFFormationSystem>().CanReach((uid, formation), target);
+
         // Close only as far as the best legal Strike requires. Flanking still uses body reach.
         var feet = CFFlanking.DefaultReachFeet;
         if (TryComp(uid, out CFMonsterAttacksComponent? attacks) && attacks.Attacks.Count > 0)

@@ -327,7 +327,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <param name="seconds">How long the grab holds if it is not escaped first. 0 means until it is escaped.</param>
     public void ApplyGrabbed(EntityUid target, EntityUid grabber, float seconds = 0f)
     {
-        if (_reactions.TrySlipGrab(target))
+        if (HasComp<CFFormationComponent>(target) || _reactions.TrySlipGrab(target))
             return;
 
         var cond = Ensure(target);
@@ -857,7 +857,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <summary>False if the target cannot be frightened, or has faced down the user within the last minute.</summary>
     public bool CanDemoralize(EntityUid user, EntityUid target)
     {
-        if (IsImmune(target, CFConditionKind.Frightened) || !CanHearThreat(user, target))
+        if (HasComp<CFFormationComponent>(target) || IsImmune(target, CFConditionKind.Frightened) || !CanHearThreat(user, target))
             return false;
 
         return !TryComp(target, out CFConditionComponent? cond)
@@ -1049,7 +1049,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     {
         skill = 0;
         dc = 0;
-        if (IsImmune(target, CFConditionKind.Frightened) || !CanHearThreat(user, target)
+        if (HasComp<CFFormationComponent>(target) || IsImmune(target, CFConditionKind.Frightened) || !CanHearThreat(user, target)
             || !TryComp(user, out CFCombatantComponent? combat)
             || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return false;
@@ -1588,6 +1588,9 @@ public sealed partial class CFConditionSystem : EntitySystem
 
     public void KnockProne(EntityUid target)
     {
+        if (IsImmune(target, CFConditionKind.Prone))
+            return;
+
         // Players stand up themselves, which costs an action. Anyone else keeps stock auto-stand.
         _stun.TryKnockdown(target, TimeSpan.FromSeconds(3), refresh: true, autoStand: !HasComp<ActorComponent>(target), drop: false, force: true);
         _popup.PopupEntity(Loc.GetString("cf-spell-prone"), target);

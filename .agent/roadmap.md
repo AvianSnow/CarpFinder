@@ -73,13 +73,13 @@ Follow [the creature import notes](importcreatures.md) and reuse the pyro's GOAP
 - [x] Add the hydra, Huge size, targeting for heads and stumps, regrowth, Reactive Heads, Focused Assault and Storm of Jaws.
 - [x] Add the werewolf's three forms, bite curse and silver weakness. Add the ore crab and giant mole to cave encounters.
 - [x] Add violet fungus, a lumishroom leshy, slime mold and the yellow musk creeper. Give the sewer ooze Filth Wave.
-- [ ] Add moon-driven werewolf transformations and Moon Frenzy.
+- [x] Add moon-driven werewolf transformations and Moon Frenzy.
 - [ ] Match the remaining CP14 creatures to suitable stat blocks. Check livestock, smaller frogs, mosquito, snail, spineguard, iron dog, fairy, pumpkin king, spirits, ghost, cackle, flem, lurker and dragon variants.
 - [x] Add the orc scrapper, veteran and commander with Ferocity and Battle Cry. Add the hobgoblin archer with Formation, Perfect Aim and first-hit precision.
 - [x] Add the kobold scout, bandit and bandit slinger with patrol and roadblock encounters.
 - [x] Add the goblin war chanter and kobold cavern mage. Test Soothe, Pummeling Rubble, spell slots and Scamper.
 - [x] Finish the war chanter's Message and two-target Goblin Song, and the cavern mage's Inspiring Display.
-- [ ] Finish Running Reload as a single AI action, ranged javelin tactics and deliberate hiding before an ambush.
+- [x] Finish Running Reload as a single AI action, ranged javelin tactics and deliberate hiding before an ambush.
 - [x] Allow Telekinetic Hand to keep an object suspended. Current movement is immediate and stays on one grid.
 - [x] Prevent death from accumulating dying levels while regeneration is active. Apply disabling damage before checking the death threshold.
 - [x] Mauler, charges and rushes, the viper's Coil, Worry, Draconic Frenzy, Twisting Tail and Screeching Advance.
@@ -92,7 +92,7 @@ Follow [the creature import notes](importcreatures.md) and reuse the pyro's GOAP
 
 - [x] Extend monster spell choices to account for conditions, persistent damage, immunities and moving to cover before casting. See `goap-weights.md`.
 
-- [ ] **Swarms and troops.**
+- [x] Give the rat swarm and shambler troop group attacks, ghost roles and encounter pools.
 
 ## Stage 2A. Monster review fixes — complete
 
@@ -150,7 +150,19 @@ The Tools build and the forced AI transformation regression passed. The live rou
 
 ## Stage 2G. Formation and reload review fixes
 
-- [ ] Separate shared shutdown from client removal to avoid duplicate subscriptions. Fit formation and reload scenarios to the test map and repeat the suite.
+- [x] Separate shared shutdown from client removal to avoid duplicate subscriptions. Fit formation and reload scenarios to the test map and repeat the suite.
+
+Moon Frenzy uses a configurable 28-day cycle with a full moon in round one. A cursed character hunts until midnight on a failed save, then sleeps until dawn. Party protections still apply.
+
+Running Reload chooses cover or a sidestep and falls back to reloading in place if blocked. Orcs use the first javelin range increment. Bandits hide when they already have cover or concealment.
+
+Troops can form a block or column. Attacks and Grave Tide use occupied segments. Movement and incoming effects use one body.
+
+The Tools build and all 432 tests passed. The local client stayed in game for 3m03s with a rat swarm, shambler troop and werewolf. The linter reported 262 unrelated errors.
+
+## Stage 2H. Swarm sprites
+
+- [ ] Use one entity and one 32 by 32 sprite per swarm, with several copies of the creature texture stamped into each frame. Keep troop formations separate.
 
 ## Stage 3. Ancestries and heritages
 

@@ -44,7 +44,7 @@
   - type: CFHobgoblinArcher
   - type: MobThresholds
     thresholds: { 0: Alive, 49: Critical, 50: Dead }
-  # The first bolt is in the crossbow. Monster reloads are paid with the shot and allow movement.
+  # The first bolt is in the crossbow. The AI moves and reloads for one action after each shot.
   - type: CFArrowSupply
     arrows: 19
     ammo: CFBolt

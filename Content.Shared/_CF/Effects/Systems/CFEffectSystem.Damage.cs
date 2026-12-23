@@ -121,7 +121,8 @@ public sealed partial class CFEffectSystem
         if (!_bridge.TryEnsureCombatTarget(target, out var combat, out var hardness, out var isObject))
             return;
 
-        amount = _bonuses.ModifyDamage(target, damageType, amount, magical);
+        var formation = CompOrNull<CFFormationComponent>(target);
+        amount = _bonuses.ModifyDamage(target, damageType, amount, magical, area ? formation?.AreaWeakness ?? 0 : 0);
         if (isObject && hardness > 0)
             amount = Math.Max(0, amount - hardness);
 
@@ -151,6 +152,8 @@ public sealed partial class CFEffectSystem
 
             amount = _reactions.AnswerDamage(target, user, amount, damageType);
             amount = _tempHp.Absorb(target, combat, amount);
+            if (formation != null)
+                amount = CFFormationSystem.LimitDamage(formation, combat, amount, area);
         }
 
         if (amount > 0)

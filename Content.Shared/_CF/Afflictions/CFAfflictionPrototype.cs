@@ -46,6 +46,9 @@ public sealed partial class CFAfflictionPrototype : IPrototype
     [DataField]
     public float MaxSeconds;
 
+    /// <summary>Only a cure removes this affliction. Its effect has its own schedule, such as a full moon.</summary>
+    [DataField] public bool UntilCured;
+
     /// <summary>
     /// Failing a save after a stage raises the stage. Alcohol turns this off: only drinking more does that.
     /// </summary>

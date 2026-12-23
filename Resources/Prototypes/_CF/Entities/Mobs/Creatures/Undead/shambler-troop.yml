@@ -1,0 +1,90 @@
+# Shambler troop. https://gazette.ashforgestudio.com/pf2e/monster/shambler-troop
+# Four contiguous segments shrink at 60 and 30 HP. Grave Tide allows creatures to walk through at half speed.
+# CFFormationVisualsSystem repeats the ordinary shambler art over the occupied squares.
+- type: entity
+  parent: [CFBaseCreature]
+  id: CFMobShamblerTroop
+  name: shambler troop
+  description: A crowd of shambling corpses reaches out with dozens of hands.
+  components:
+    - type: GhostRole
+      name: cf-ghost-shambler-troop-name
+      description: cf-ghost-shambler-troop-desc
+    - type: Sprite
+      drawdepth: Mobs
+      layers:
+        - map: ["enum.DamageStateVisualLayers.Base"]
+          sprite: _CF/Mobs/Species/Zombie/parts.rsi
+          state: full
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: full
+        Critical:
+          Base: full
+        Dead:
+          Base: full
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 2
+      baseSprintSpeed: 3.6
+    - type: CFSenses
+      darkvision: true
+    - type: NightVision
+      enabled: true
+      prioritized: true
+      noiseAmount: 0
+      lightingColor: "#9BB6FF30"
+    - type: CFLanguages
+      known: [ Mindless ]
+    - type: CFGOAP
+      tactics: Mindless
+    - type: CFInnateConditions
+      conditions:
+        Slowed: 1
+    - type: CFVoidHealing
+    - type: CFResistances
+      entries:
+      - damageType: Slashing
+        amount: 5
+        weakness: true
+      - damageType: Vitality
+        amount: 5
+        weakness: true
+      - damageType: Bleed
+        amount: 9999
+      - damageType: Mental
+        amount: 9999
+      - damageType: Poison
+        amount: 9999
+      - damageType: Void
+        amount: 9999
+    # Immunities: bleed, death effects, disease, mental, paralyzed, poison, unconscious.
+    - type: CFConditionImmunity
+      conditions: [ Asleep, Paralyzed, Calmed, Charmed, Frightened, Confused, Controlled, Fleeing, Prone, Restrained ]
+      traits: [ Mental, Death, Disease, Poison ]
+    - type: CFFormation
+      segments: 4
+      threshold: 30
+      areaWeakness: 5
+    - type: CFCombatant
+      size: Gargantuan
+      level: 4
+      armorClass: 18
+      speedFeet: 20
+      maxHp: 90
+      currentHp: 90
+      printedFortitude: 11
+      printedReflex: 8
+      printedWill: 9
+      printedPerception: 7
+    - type: CFAbilityScore
+      abilityModifiers: { Strength: 5, Dexterity: 0, Constitution: 3, Intelligence: -5, Wisdom: 1, Charisma: -2 }
+    - type: CFCombatOptions
+      noReactions: true
+    - type: CFTrait
+      traits: [ Mindless, Troop, Undead, Unholy, Zombie ]
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        89: Critical
+        90: Dead

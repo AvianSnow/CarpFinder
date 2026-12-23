@@ -10,6 +10,7 @@ namespace Content.Server.CF.GOAP.Steps;
 public sealed partial class CFGOAPShootStepSystem : CFGOAPStepSystem
 {
     [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private CFGOAPWeaponTacticsSystem _weapons = default!;
     [Dependency] private SharedWieldableSystem _wieldable = default!;
 
     protected override CFGOAPStep Kind => CFGOAPStep.Shoot;
@@ -19,6 +20,7 @@ public sealed partial class CFGOAPShootStepSystem : CFGOAPStepSystem
         if (ent.Comp.Target is not { } target)
             return;
 
+        _weapons.PrepareAmbush(ent, target);
         EnsureComp<CFGOAPRangedComponent>(ent).Target = target;
         Steering.Hold(ent);
     }
@@ -29,8 +31,15 @@ public sealed partial class CFGOAPShootStepSystem : CFGOAPStepSystem
         if (ent.Comp.Target is { } target && TryComp(ent, out CFGOAPRangedComponent? ranged))
             ranged.Target = target;
 
-        if (_gun.TryGetGun(ent, out var gun)
-            && TryComp(gun, out WieldableComponent? wieldable)
+        if (!_gun.TryGetGun(ent, out var gun))
+        {
+            if (ent.Comp.Target is { } foe && HasComp<CFJavelinThrowerComponent>(ent)
+                && CFGOAPSystem.Knows(ent.Comp, CFGOAPFact.TargetVisible))
+                _weapons.TryThrow(ent, foe);
+            return false;
+        }
+
+        if (TryComp(gun, out WieldableComponent? wieldable)
             && !wieldable.Wielded)
             _wieldable.TryWield((gun, wieldable), ent);
 

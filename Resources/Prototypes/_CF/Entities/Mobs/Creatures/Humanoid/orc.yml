@@ -25,6 +25,7 @@
   - type: CFTrait
     traits: [ Orc, Humanoid ]
   - type: CFMonsterFerocity
+  - type: CFJavelinThrower
   - type: CFCombatant
     size: Medium
     speedFeet: 25

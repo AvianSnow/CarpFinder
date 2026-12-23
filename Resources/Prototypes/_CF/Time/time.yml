@@ -22,4 +22,5 @@
       roundRealHours: 6
       dayInGameHours: 14
       nightInGameHours: 10
+      lunarCycleDays: 28
       carpfinderRoundSeconds: 6

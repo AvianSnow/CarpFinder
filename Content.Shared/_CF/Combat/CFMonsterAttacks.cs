@@ -57,6 +57,8 @@ public sealed partial class CFMonsterAttack
     [DataField]
     public int Bonus;
 
+    [DataField] public bool LunarJaws;
+
     [DataField(required: true)]
     public string DamageType = string.Empty;
 
@@ -130,6 +132,17 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
     /// <summary>The attack the creature's next unarmed Strike uses, as weapon stats. False without the component.</summary>
     public bool TryStats(EntityUid user, string proficiency, out CFStrikeWeaponStats stats)
     {
+        // A cursed humanoid keeps its original attack list intact for dawn.
+        if (HasComp<CFMoonRampageComponent>(user))
+        {
+            stats = new CFStrikeWeaponStats(1, 8, "Piercing", proficiency, new CFWeaponTraits { Unarmed = true })
+            {
+                PrintedAttack = 11,
+                PrintedDamage = 10,
+            };
+            return true;
+        }
+
         stats = default;
         if (!TryCurrent(user, out var attack))
             return false;
@@ -139,7 +152,7 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
         {
             PrintedAttack = attack.Attack,
             NeedsGrabbed = attack.RequiresHold,
-            PrintedDamage = attack.Bonus,
+            PrintedDamage = attack.Bonus + (attack.LunarJaws && HasComp<CFMoonFrenzyComponent>(user) ? 2 : 0),
         };
         return true;
     }
@@ -302,7 +315,7 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnStrike(Entity<CFMonsterAttacksComponent> ent, ref CFStrikeResolvedEvent args)
     {
-        if (!_net.IsServer || args.User != ent.Owner || !args.Melee)
+        if (!_net.IsServer || args.User != ent.Owner || !args.Melee || HasComp<CFMoonRampageComponent>(ent))
             return;
 
         if (TryCurrent(ent, out var attack) && args.Degree.IsSuccess() && _mobState.IsAlive(args.Target))

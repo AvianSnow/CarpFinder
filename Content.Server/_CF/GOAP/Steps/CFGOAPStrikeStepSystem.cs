@@ -23,6 +23,7 @@ public sealed partial class CFGOAPStrikeStepSystem : CFGOAPStepSystem
 
         // A creature with several attacks takes the best one that reaches this target.
         _attacks.PickFor(ent.Owner, target);
+        EntityManager.System<CFGOAPWeaponTacticsSystem>().PrepareAmbush(ent, target);
         _combatMode.SetInCombatMode(ent, true);
         EnsureComp<CFGOAPMeleeComponent>(ent).Target = target;
         Steering.Engage(ent, target);

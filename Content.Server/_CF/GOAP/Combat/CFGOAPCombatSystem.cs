@@ -1,4 +1,5 @@
 using Content.Shared.CCVar;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
 using Content.Shared.CombatMode;
 using Content.Shared.Interaction;
@@ -118,6 +119,18 @@ public sealed partial class CFGOAPCombatSystem : EntitySystem
                 continue;
             }
 
+            if (TryComp(uid, out CFFormationComponent? formation))
+            {
+                var attacks = EntityManager.System<CFFormationSystem>();
+                var pool = EntityManager.System<CFActionPoolSystem>();
+                if (formation.NextAttack <= now && !TerminatingOrDeleted(melee.Target)
+                    && attacks.CanReach((uid, formation), melee.Target)
+                    && pool.CanAffordActions(uid, 1) && !pool.StillThinking(uid)
+                    && attacks.Attack((uid, formation), paid: false))
+                    pool.FinishThinking(uid);
+                continue;
+            }
+
             if (!_melee.TryGetWeapon(uid, out var weaponUid, out var weapon)
                 || weapon.NextAttack > now
                 || !TryComp(melee.Target, out TransformComponent? targetXform)
@@ -158,6 +171,8 @@ public sealed partial class CFGOAPCombatSystem : EntitySystem
             if (ammo.Count == 0)
             {
                 ranged.ShootAccumulator = 0f;
+                if (HasComp<CFHobgoblinArcherComponent>(uid))
+                    EntityManager.System<CFGOAPWeaponTacticsSystem>().RunningReload(uid, ranged, gun);
                 continue;
             }
 

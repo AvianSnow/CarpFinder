@@ -583,7 +583,7 @@ public sealed partial class CFStealthSystem : EntitySystem
     }
 
     /// <summary>Concealed by a condition, or by dim light or darkness the observer cannot see in.</summary>
-    private bool IsConcealed(EntityUid uid, EntityUid observer)
+    public bool IsConcealed(EntityUid uid, EntityUid observer)
     {
         return !_light.PreciseSense(observer, uid)
             && (TryComp(uid, out CFConditionComponent? cond) && cond.Concealed

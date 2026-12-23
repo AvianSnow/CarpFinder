@@ -149,6 +149,12 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (!_net.IsServer)
             return;
 
+        if (TryComp(args.User, out CFFormationComponent? formation))
+        {
+            EntityManager.System<CFFormationSystem>().Attack((args.User, formation), paid: true);
+            return;
+        }
+
         if (args.HitEntities.Count == 0)
         {
             _actions.CountAttack(args.User);
@@ -1144,6 +1150,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 if (!isObject)
                     damage = _tempHp.Absorb(target, defender, damage);
 
+                if (TryComp(target, out CFFormationComponent? formation))
+                    damage = CFFormationSystem.LimitDamage(formation, defender, damage);
+
                 if (damage > 0)
                 {
                     if (!HasComp<CFHydraComponent>(target)
@@ -1205,6 +1214,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
             if (!isObject && !alreadyDown)
             {
                 damage = _tempHp.Absorb(target, defender, damage);
+                if (TryComp(target, out CFFormationComponent? formation))
+                    damage = CFFormationSystem.LimitDamage(formation, defender, damage);
                 defender.CurrentHp = Math.Max(0, defender.CurrentHp - damage);
                 Dirty(target, defender);
                 MirrorToSs14(user, target, defender, damage, "precision", isObject);

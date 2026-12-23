@@ -19,6 +19,7 @@ public enum CFSize
     Medium,
     Large,
     Huge,
+    Gargantuan,
 }
 
 /// <summary>

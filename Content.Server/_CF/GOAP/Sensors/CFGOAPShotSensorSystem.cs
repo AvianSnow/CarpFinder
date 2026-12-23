@@ -1,3 +1,5 @@
+using Content.Server.CF.GOAP.Combat;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
 using Content.Shared.Interaction;
 using Content.Shared.Physics;
@@ -18,13 +20,20 @@ public sealed partial class CFGOAPShotSensorSystem : EntitySystem
     {
         var uid = args.Creature.Owner;
         if ((args.Facts & CFGOAPFact.TargetVisible) == 0
-            || args.Creature.Comp.Target is not { } target
-            || !_gun.TryGetGun(uid, out var gun))
+            || args.Creature.Comp.Target is not { } target)
             return;
+
+        if (!_gun.TryGetGun(uid, out var gun))
+        {
+            if (HasComp<CFJavelinThrowerComponent>(uid)
+                && EntityManager.System<CFGOAPWeaponTacticsSystem>().CanThrow(uid, target, out _))
+                args.Facts |= CFGOAPFact.HasShot;
+            return;
+        }
 
         var ammo = new GetAmmoCountEvent();
         RaiseLocalEvent(gun, ref ammo);
-        if (ammo.Count <= 0)
+        if (ammo.Count <= 0 && !EntityManager.System<CFArrowSupplySystem>().HasReload(uid, gun))
             return;
 
         // The check stock NPC shooting makes, so glass it can see through does not count as a shot.

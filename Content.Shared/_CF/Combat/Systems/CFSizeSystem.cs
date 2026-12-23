@@ -28,6 +28,7 @@ public sealed partial class CFSizeSystem : EntitySystem
     {
         CFSize.Large => BodyRadius,
         CFSize.Huge => 2 * BodyRadius,
+        CFSize.Gargantuan => 3 * BodyRadius,
         _ => 0f,
     };
 
@@ -150,6 +151,7 @@ public sealed partial class CFSizeSystem : EntitySystem
             CFSize.Tiny => 0.5f,
             CFSize.Large => 2f,
             CFSize.Huge => 3f,
+            CFSize.Gargantuan => 4f,
             _ => 1f,
         };
         if (scale == 1f && combat.NormalRadius == null)
@@ -165,13 +167,16 @@ public sealed partial class CFSizeSystem : EntitySystem
     /// <summary>Aggressive Block and Brutish Shove have their own limit, separate from ordinary Athletics checks.</summary>
     public bool CanShoveOnStrike(EntityUid user, EntityUid target)
     {
+        if (HasComp<CFFormationComponent>(target))
+            return false;
+
         var extra = CompOrNull<CFCombatOptionsComponent>(user)?.PowerfulShove == true ? 2 : 0;
         return (int) Size(target) <= (int) Size(user) + extra;
     }
 
     public bool CanManeuver(EntityUid user, EntityUid target)
     {
-        if (!TryComp(user, out CFCombatantComponent? combat))
+        if (HasComp<CFFormationComponent>(target) || !TryComp(user, out CFCombatantComponent? combat))
             return false;
 
         var difference = (int) Size(target) - (int) combat.Size;

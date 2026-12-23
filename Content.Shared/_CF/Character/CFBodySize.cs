@@ -26,6 +26,7 @@ public static class CFBodySize
         CFSize.Small => new Range(0.78f, 0.90f, 105f, 30f),
         CFSize.Large => new Range(1.15f, 1.30f, 260f, 200f),
         CFSize.Huge => new Range(1.35f, 1.65f, 420f, 800f),
+        CFSize.Gargantuan => new Range(1.70f, 2.00f, 560f, 1600f),
         _ => new Range(0.92f, 1.10f, 170f, 70f),
     };
 

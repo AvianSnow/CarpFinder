@@ -9,6 +9,8 @@ using Content.Shared.CF.Traits;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.Interaction;
+using Content.Shared.Interaction.Events;
+using Content.Shared.Movement.Events;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
@@ -35,8 +37,18 @@ public enum CFWerewolfShape : byte
 public sealed partial class CFWerewolfComponent : Component
 {
     [DataField, AutoNetworkedField] public CFWerewolfShape Shape;
-    [DataField(required: true)] public SpriteSpecifier.Rsi Hybrid = default!;
-    [DataField(required: true)] public SpriteSpecifier.Rsi Wolf = default!;
+    // A curse adds this component at runtime on both peers, without the werewolf prototype.
+    [DataField] public SpriteSpecifier.Rsi Hybrid = new(new ResPath("_CF/Mobs/Creatures/Humanoid/werewolf.rsi"), "live");
+    [DataField] public SpriteSpecifier.Rsi Wolf = new(new ResPath("_CF/Mobs/Creatures/Animal/wolf.rsi"), "wolf");
+}
+
+[RegisterComponent, NetworkedComponent]
+public sealed partial class CFMoonFrenzyComponent : Component;
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class CFMoonRampageComponent : Component
+{
+    [DataField, AutoNetworkedField] public bool Sleeping;
 }
 
 [RegisterComponent]
@@ -83,7 +95,7 @@ public sealed partial class CFWoodlandMonsterSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnVerbs(Entity<CFWerewolfComponent> ent, ref GetVerbsEvent<Verb> args)
     {
-        if (args.User != ent.Owner || !args.CanInteract || !args.CanAccess)
+        if (args.User != ent.Owner || !args.CanInteract || !args.CanAccess || HasComp<CFMoonFrenzyComponent>(ent))
             return;
 
         foreach (var shape in Enum.GetValues<CFWerewolfShape>())
@@ -106,12 +118,22 @@ public sealed partial class CFWoodlandMonsterSystem : EntitySystem
 
     public bool ChangeShape(EntityUid user, CFWerewolfShape shape)
     {
-        if (!_net.IsServer || !TryComp(user, out CFWerewolfComponent? wolf) || wolf.Shape == shape
+        if (!_net.IsServer || !TryComp(user, out CFWerewolfComponent? wolf) || wolf.Shape == shape || HasComp<CFMoonFrenzyComponent>(user)
             || !_mobs.IsAlive(user) || _conditions.Incapacitated(user)
-            || !TryComp(user, out CFMonsterAttacksComponent? attacks)
+            || !HasComp<CFMonsterAttacksComponent>(user)
             || shape == CFWerewolfShape.Wolf && _hands.EnumerateHeld(user).Any()
             || !_actions.TrySpendActions(user, 1))
             return false;
+
+        SetShape(user, wolf, shape);
+        return true;
+    }
+
+    /// <summary>Moonrise and dawn force a change without spending actions or requiring empty hands.</summary>
+    public void SetShape(EntityUid user, CFWerewolfComponent wolf, CFWerewolfShape shape)
+    {
+        if (!_net.IsServer)
+            return;
 
         wolf.Shape = shape;
         Dirty(user, wolf);
@@ -119,9 +141,49 @@ public sealed partial class CFWoodlandMonsterSystem : EntitySystem
         if (shape == CFWerewolfShape.Wolf)
             _bonuses.AddPermanentBonus(user, CFBonusStat.Speed, CFBonusType.Untyped, 15, source: WolfSpeed);
 
-        var system = EntityManager.System<CFMonsterAttackSystem>();
-        system.Select((user, attacks), system.Best((user, attacks)));
-        return true;
+        if (TryComp(user, out CFMonsterAttacksComponent? attacks) && !HasComp<CFMoonRampageComponent>(user))
+        {
+            var system = EntityManager.System<CFMonsterAttackSystem>();
+            system.Select((user, attacks), system.Best((user, attacks)));
+        }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRampageStart(Entity<CFMoonRampageComponent> ent, ref ComponentStartup args)
+    {
+        _blocker.UpdateCanMove(ent.Owner);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRampageEnd(Entity<CFMoonRampageComponent> ent, ref ComponentShutdown args)
+    {
+        _blocker.UpdateCanMove(ent.Owner);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRampageMove(Entity<CFMoonRampageComponent> ent, ref UpdateCanMoveEvent args)
+    {
+        if (ent.Comp.LifeStage <= ComponentLifeStage.Running)
+            args.Cancel();
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRampageInteract(Entity<CFMoonRampageComponent> ent, ref InteractionAttemptEvent args)
+    {
+        args.Cancelled = true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRampageAttack(Entity<CFMoonRampageComponent> ent, ref AttackAttemptEvent args)
+    {
+        args.Cancel();
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRampageConscious(Entity<CFMoonRampageComponent> ent, ref ConsciousAttemptEvent args)
+    {
+        if (ent.Comp.Sleeping)
+            args.Cancelled = true;
     }
 
     public int SilverWeakness(EntityUid target, EntityUid weapon)

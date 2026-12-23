@@ -1,0 +1,69 @@
+# Rat swarm. Monster Core p. 288. https://pathdb.net/creature/rat-swarm
+# A single body shares space with its prey. Swarming Bites checks every foe there and exposes failed saves.
+# CFFormationVisualsSystem assembles the group from the giant rat sprite.
+- type: entity
+  parent: CFBaseCreature
+  id: CFMobRatSwarm
+  name: rat swarm
+  description: A moving carpet of rats. Their claws scrape against the floor.
+  components:
+    - type: GhostRole
+      name: cf-ghost-rat-swarm-name
+      description: cf-ghost-rat-swarm-desc
+    - type: Sprite
+      drawdepth: SmallMobs
+      layers:
+        - map: ["enum.DamageStateVisualLayers.Base"]
+          sprite: _CF/Mobs/Creatures/Animal/rat.rsi
+          state: rat
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: rat
+        Critical:
+          Base: rat_dead
+        Dead:
+          Base: rat_dead
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 3
+      baseSprintSpeed: 5.4
+    - type: CFGOAP
+      tactics: Beast
+    - type: CFSenses
+      lowLightVision: true
+      impreciseFeet: 30
+    - type: CFFormation
+      areaWeakness: 3
+    - type: CFResistances
+      entries:
+      - damageType: Piercing
+        amount: 6
+      - damageType: Slashing
+        amount: 6
+    - type: CFConditionImmunity
+      precision: true
+      conditions: [ Prone, Restrained ]
+    - type: CFCombatant
+      size: Large
+      level: 1
+      armorClass: 14
+      speedFeet: 30
+      maxHp: 14
+      currentHp: 14
+      printedFortitude: 2
+      printedReflex: 7
+      printedWill: 4
+      printedPerception: 5
+      trainedSkills: [ Acrobatics, Athletics, Stealth ]
+      printedSkills: { Acrobatics: 8, Athletics: 4, Stealth: 6 }
+    - type: CFAbilityScore
+      abilityModifiers: { Strength: -2, Dexterity: 3, Constitution: 1, Intelligence: -4, Wisdom: 1, Charisma: -3 }
+    - type: CFCombatOptions
+      climbFeet: 10
+    - type: CFTrait
+      traits: [ Animal, Swarm ]
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        13: Critical
+        14: Dead

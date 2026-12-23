@@ -14,6 +14,7 @@
   id: Rats
   creatures:
   - CFMobGiantRat
+  - CFMobRatSwarm
 
 # Small things that live in dark, damp places.
 - type: creaturePool
@@ -21,6 +22,7 @@
   creatures:
   - CFMobGiantCentipede
   - CFMobGiantRat
+  - CFMobRatSwarm
   - CFMobGiantFrog
   - CFMobSewerOoze
   - CFMobSlimeMold

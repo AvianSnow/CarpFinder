@@ -46,6 +46,27 @@ public sealed partial class CFTimeComponent : Component
     [DataField, AutoNetworkedField]
     public float NightInGameHours = 10f;
 
+    /// <summary>Each new round starts at the next dawn. Round one begins on a full-moon day.</summary>
+    [DataField, AutoNetworkedField] public int LunarCycleDays = 28;
+
+    /// <summary>A full moon rises at dusk. Long rounds can span more than one world day.</summary>
+    public CFMoonNight? FullMoon(int roundId, TimeSpan sinceDawn)
+    {
+        var daylight = TimeSpan.FromHours(DayRealHours);
+        var night = TimeSpan.FromHours(NightRealHours);
+        var cycle = daylight + night;
+        if (LunarCycleDays <= 0 || sinceDawn < TimeSpan.Zero || night <= TimeSpan.Zero || cycle <= TimeSpan.Zero)
+            return null;
+
+        var days = sinceDawn.Ticks / cycle.Ticks;
+        var day = Math.Max(0, roundId - 1) + days;
+        var elapsed = TimeSpan.FromTicks(sinceDawn.Ticks % cycle.Ticks) - daylight;
+        if (day % LunarCycleDays != 0 || elapsed < TimeSpan.Zero)
+            return null;
+
+        return new CFMoonNight(day, elapsed, night - elapsed);
+    }
+
     /// <summary>One Carpfinder round, in book seconds. Combat does not tick in these rounds.</summary>
     [DataField, AutoNetworkedField]
     public float CarpfinderRoundSeconds = 6f;
@@ -112,4 +133,10 @@ public sealed partial class CFTimeComponent : Component
 
         return elapsed < day;
     }
+}
+
+
+public readonly record struct CFMoonNight(long Day, TimeSpan Elapsed, TimeSpan UntilDawn)
+{
+    public bool AfterMidnight => Elapsed >= UntilDawn;
 }

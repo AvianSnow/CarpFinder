@@ -90,6 +90,9 @@ public sealed partial class CFEffectSystem : EntitySystem
     /// <summary>The clicked creature is a legal target for this source.</summary>
     public bool CanTarget(EntityUid source, EntityUid user, EntityUid target)
     {
+        if (FormationImmune(source, target))
+            return false;
+
         var targeting = CompOrNull<CFTargetingComponent>(source);
         if (targeting is { TargetTraits.Count: > 0 }
             && CompOrNull<Content.Shared.CF.Traits.CFTraitComponent>(target)?.HasAny(targeting.TargetTraits) != true)
@@ -582,6 +585,24 @@ public sealed partial class CFEffectSystem : EntitySystem
     [Dependency] private CFTemporaryHpSystem _tempHp = default!;
     [Dependency] private CFStanceSystem _stances = default!;
 
+    private bool FormationImmune(EntityUid source, EntityUid target)
+    {
+        if (!TryComp(target, out CFFormationComponent? formation) || IsAreaUse(source))
+            return false;
+
+        if (!formation.Troop)
+            return SourceTraits(source).Contains("Mental");
+
+        if (!TryComp(source, out CFDegreeEffectsComponent? effects))
+            return false;
+
+        // A directly targeted effect has to deal damage to affect a troop. Vitality healing harms undead.
+        static bool Damages(List<CFEffect> list) => list.Exists(effect => effect is CFDamageEffect or CFHealEffect);
+        return !Damages(effects.Effects) && !Damages(effects.Landed)
+            && !Damages(effects.Success) && !Damages(effects.CriticalSuccess)
+            && !Damages(effects.Failure) && !Damages(effects.CriticalFailure);
+    }
+
     /// <summary>
     /// Rolls the source's check against one creature and runs its effect lists.
     /// Concealment and blindness force a flat check first. Returns true when the check landed.
@@ -589,6 +610,9 @@ public sealed partial class CFEffectSystem : EntitySystem
     /// <param name="areaOrigin">Where the area this is part of starts. Cover from there adds to a Reflex save.</param>
     public bool ResolveTarget(EntityUid source, EntityUid user, EntityUid target, MapCoordinates? areaOrigin = null)
     {
+        if (areaOrigin == null && FormationImmune(source, target))
+            return false;
+
         var check = CompOrNull<CFCheckComponent>(source);
         if (user != target && check is { Defense: not CFDefenseType.None }
             && (check.HarmedBy is not { } harm || CFVitalEnergies.HarmsFor(EntityManager, user, target, harm)))

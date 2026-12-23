@@ -76,7 +76,7 @@ public sealed partial class CFBombSystem : EntitySystem
             if (bomber && creature.Owner != target && (creature.Owner == user || !_factions.CanHarm(user, creature)))
                 continue;
 
-            _effects.DealDamage(user, creature, amount, damageType, critical: false);
+            _effects.DealDamage(user, creature, amount, damageType, critical: false, area: true);
         }
     }
 

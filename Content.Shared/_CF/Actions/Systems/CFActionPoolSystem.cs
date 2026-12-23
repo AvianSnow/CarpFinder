@@ -545,7 +545,8 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     /// </summary>
     private int ShotCost(EntityUid weapon, EntityUid user)
     {
-        if (!HasComp<CFArrowSupplyComponent>(user) || !TryComp(weapon, out CFRangedWeaponComponent? ranged))
+        if (!HasComp<CFArrowSupplyComponent>(user) || !TryComp(weapon, out CFRangedWeaponComponent? ranged)
+            || EntityManager.System<CFArrowSupplySystem>().RunningReload(user, weapon))
             return 1;
 
         return 1 + Math.Max(0, ranged.Reload);
@@ -554,6 +555,13 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnActionAttempt(Entity<CFRadialSlotComponent> ent, ref ActionAttemptEvent args)
     {
+        if (HasComp<CFMoonRampageComponent>(args.User))
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-moon-rampage");
+            return;
+        }
+
         if (HasComp<CFPollenDrawComponent>(args.User))
         {
             args.Cancelled = true;

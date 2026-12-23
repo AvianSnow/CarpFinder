@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 2G, 23 December 2026
+
+Rat swarms and shambler troops use one controller per group. The client clears cached formation state on removal, leaving shutdown to the shared terrain cleanup handler. Test scenarios now fit the arena. All 432 tests passed, including Running Reload, javelins, ambush hiding and moon-driven transformations. The linter reported 262 unrelated errors.
+
 ## Stage 2F, 23 December 2026
 
 The AI driver snapshots awake creatures and skips removed bodies. The automated test created a thrall during a tick. The local round ran 3m05s without an AI exception.

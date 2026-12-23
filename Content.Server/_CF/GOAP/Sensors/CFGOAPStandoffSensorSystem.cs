@@ -1,3 +1,4 @@
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
 using Content.Shared.Inventory;
 using Content.Shared.Weapons.Ranged.Events;
@@ -50,7 +51,8 @@ public sealed partial class CFGOAPStandoffSensorSystem : EntitySystem
 
         var ammo = new GetAmmoCountEvent();
         RaiseLocalEvent(gun, ref ammo);
-        if ((cornered || ammo.Count <= 0) && _inventory.TryGetSlotEntity(uid, standoff.SidearmSlot, out _))
+        if ((cornered || ammo.Count <= 0 && !EntityManager.System<CFArrowSupplySystem>().HasReload(uid, gun))
+            && _inventory.TryGetSlotEntity(uid, standoff.SidearmSlot, out _))
             args.Facts |= CFGOAPFact.ShouldDraw;
     }
 }

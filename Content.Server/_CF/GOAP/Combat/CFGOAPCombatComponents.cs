@@ -15,6 +15,9 @@ public sealed partial class CFGOAPMeleeComponent : Component
 [RegisterComponent]
 public sealed partial class CFGOAPRangedComponent : Component
 {
+    public System.Numerics.Vector2? ReloadSpot;
+    public TimeSpan ReloadDeadline;
+
     [ViewVariables]
     public EntityUid Target;
 

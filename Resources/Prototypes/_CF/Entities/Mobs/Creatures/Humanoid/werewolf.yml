@@ -1,5 +1,5 @@
 # Werewolf, Monster Core p. 346. https://2e.aonprd.com/Monsters.aspx?ID=3236
-# The curse is a removable affliction. CF has no lunar calendar to drive Moon Frenzy.
+# The curse persists between full moons until removed. CFWorldClock controls Moon Frenzy.
 - type: startingGear
   id: CFWerewolfGear
   equipment:
@@ -65,6 +65,7 @@
     attacks:
     - name: jaws
       shape: Hybrid
+      lunarJaws: true
       attack: 11
       die: 8
       bonus: 8
@@ -93,8 +94,9 @@
   dc: 17
   level: 3
   traits: [ Curse, Primal ]
+  untilCured: true
   stages:
-  - worldMinutes: 40320
+  - worldMinutes: 1440
 
 - type: entity
   parent: CFDagger
