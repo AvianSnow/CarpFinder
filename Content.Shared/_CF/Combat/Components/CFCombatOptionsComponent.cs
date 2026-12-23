@@ -787,6 +787,9 @@ public sealed partial class CFCombatOptionsComponent : Component
     public bool BladeBrake;
 
     [DataField, AutoNetworkedField]
+    public bool CheatersAlwaysProsper;
+
+    [DataField, AutoNetworkedField]
     public bool QuickShieldBlock;
 
     [DataField, AutoNetworkedField]
@@ -1213,6 +1216,7 @@ public enum CFCombatOption : byte
     TacticalReflexes,
     CrashingSlam,
     BladeBrake,
+    CheatersAlwaysProsper,
 }
 
 public enum CFPointMark : byte

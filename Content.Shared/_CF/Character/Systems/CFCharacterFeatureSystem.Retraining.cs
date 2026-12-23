@@ -44,6 +44,7 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.ReactiveShield] = (c, value) => c.ReactiveShield = value,
         [CFCombatOption.SnaggingStrike] = (c, value) => c.SnaggingStrike = value,
         [CFCombatOption.BladeBrake] = (c, value) => c.BladeBrake = value,
+        [CFCombatOption.CheatersAlwaysProsper] = (c, value) => c.CheatersAlwaysProsper = value,
         [CFCombatOption.QuickShieldBlock] = (c, value) => c.QuickShieldBlock = value,
         [CFCombatOption.CrashingSlam] = (c, value) => c.CrashingSlam = value,
         [CFCombatOption.TacticalReflexes] = (c, value) => c.TacticalReflexes = value,

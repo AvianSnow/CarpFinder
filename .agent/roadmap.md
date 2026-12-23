@@ -342,9 +342,17 @@ The Tools build and all 870 tests passed, including the torch and swarm checks. 
 
 ### Stage 5K. Remaining Fighter feat prototypes
 
-- [ ] Use a thrown weapon for Rebounding Toss and check both attacks against the original penalty.
-- [ ] Support Dirty Trick with a melee weapon for Cheaters Always Prosper and test the optional drop.
-- [ ] Verify Fighter feat choices and temporary grants through level 10 across all listed prototypes.
+- [x] Use a thrown weapon for Rebounding Toss and check both attacks against the original penalty.
+- [x] Support Dirty Trick with a melee weapon for Cheaters Always Prosper and test the optional drop.
+- [x] Verify Fighter feat choices and temporary grants through level 10 across all listed prototypes.
+
+The Tools build and 885 tests passed. A spear and greatsword spawned during a 3m06s headless round. The linter reported 262 unrelated errors.
+
+### Stage 5L. Fighter review fixes
+
+- [ ] Enforce the Dirty Trick free-hand rule and its weapon exception before charging an action.
+- [ ] Apply the extra AC for Twin Parry and end the bonus when the grip is lost.
+- [ ] Apply the Combat Assessment critical bonus and target immunity.
 
 ### Class milestones
 
@@ -359,13 +367,13 @@ The Tools build and all 870 tests passed, including the torch and swarm checks. 
 ### Shared class mechanics
 
 - [ ] Strikes that add a maneuver: Flurry of Maneuvers, Topple the Titans, Dastardly Dash, Leading Dance, Wolf Stance's trip, living hair's trip, the wolf's Knockdown choice.
-- [ ] Two Strikes as one: Paired Shots, Rebounding Toss, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
-- [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step. Move Sudden Charge onto `closesFeet`: it still Strikes from 3 tiles away.
+- [ ] Two Strikes as one: Paired Shots, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
+- [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step.
 - [ ] Reactions that move: Defensive Swap, Exploit Blunder, Clever Gambit, Nimble Reprisal, Unimpeded Step, Divert Streamflow, Distant Waterbird's Poise, Intercept Attack's Step.
 - [ ] New reaction triggers: misfortune (Turn Away Misfortune, Eat Fortune), a creature dying nearby (Portents of the Haruspex), a critical reaction Strike stopping the enemy (Disrupt Prey, Stand Still), a reaction Strike whose degree slows (Not So Fast). Notes first: Fake Out, Rune Ward, Divine Aegis.
 - [ ] Reactions where the rules let the enemy choose always use its refusal (Iron Command, Glimpse of Redemption). Shield Block answers before lower-ranked damage reactions. NPCs never walk to avoid Reactive Strike. Reactive Strike, Shield Block and You're Next are still flags on `CFCombatOptionsComponent`.
 - [ ] Drawing as part of an action: Brandishing Draw, Quick Bomber with a carried bomb, Call Implement, Call Wizardly Tools, Spirit Sheath.
-- [ ] Parries and guards: Raise a Tome, Haft-Striker Stance, Phalanx Formation; the parry trait's +2 on Twin Parry and Extravagant Parry; Elegant Buckler's panache.
+- [ ] Parries and guards: Raise a Tome, Phalanx Formation; the parry trait's +2 on Twin Parry and Extravagant Parry; Elegant Buckler's panache.
 - [ ] Familiars: abilities picked each day (two, more from Enhanced Familiar and its Glyph and Undead versions); what each kind adds (Alchemical, Glyph, Undead, Spirit and Leshy Familiar, Familiar's Language, Scatter Swarm, Leshy Familiar Secrets, the Witch's patron familiar, the Shaman practice, Pet). A familiar that drops does not come back the next day. The Pet tab cannot pick a construct.
 - [ ] Finish Companion's Cry, the Commander's Companion reaction after Command an Animal, and each animal's advanced maneuver once nimble or savage.
 - [ ] Summoning: the other summon spells (Elemental, Construct, Fey, Undead and the rest), a choice of creature per rank, including new rank 4 and 5 creatures, Elemental Summons.
@@ -386,7 +394,7 @@ The Tools build and all 870 tests passed, including the torch and swarm checks. 
 - [ ] **Cleric:** Channel Smite, Restorative Strike, Divine Castigation (the Cleric's side is not recorded), Sacred Ground, Domain Acumen, Versatile Font's level 1 pick, Warpriest's Armor's later ranks, Whispering Quiet. The placeholder pantheon until the setting is written: edicts and anathema are not built.
 - [ ] **Commander:** a folio and swapping tactics, a real Stride or Step for the squad, allies frightened when the banner is lost, Banner's Inspiration's new save, the banner on a companion's saddle.
 - [ ] **Exemplar:** transcendences for six ikons (Bands of Imprisonment, Horn of Plenty, Skybearer's Belt, Victor's Wreath, Pelt of the Beast, Shadow Sheath), Fetching Bangles' aura, AC against ranged only, Twin Stars, Hurl at the Horizon, Only the Worthy. Vow of Mortal Defiance should add its die to the first hit a round.
-- [ ] **Fighter** has 34/36 listed feats with effects. Finish an initiative rule for Battlefield Surveyor, remaining actions, reactions and additional choices through 10.
+- [ ] **Fighter** has 36/36 listed feats with effects. Finish an initiative rule for Battlefield Surveyor, remaining actions, reactions and additional choices through 10.
 - [ ] **Guardian:** Body Shield's resistance when hit anyway, Shoulder Check's critical failure. Not So Fast should slow by degree.
 - [ ] **Gunslinger:** daily cleaning, capacity and repeating weapons, combination weapons for the Triggerbrand, Create a Diversion reload, Into the Fray's Stride, Energy Shot's energy, Fake Out, Munitions Crafter, Running Reload.
 - [ ] **Inventor:** the construct's second attack, Projectile Launcher, Manual Dexterity, Gadget Specialist (gadgets as items), Advanced Design, Peerless Inventor, Reconfigure. Haphazard Repair asks for no kit.

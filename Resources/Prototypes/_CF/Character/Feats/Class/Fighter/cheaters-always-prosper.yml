@@ -1,5 +1,4 @@
-# CarpFinder: class feat through level 5. Short mechanical note, not source text.
-# source: Carpfinder Lost Omens High Seas
+# Lost Omens High Seas. https://pf2e.fyi/feat/cheaters-always-prosper
 - type: cfFeat
   id: CFCheatersAlwaysProsper
   name: cf-feat-cheaters-always-prosper
@@ -12,3 +11,6 @@
     - "Dirty Trick"
   requiresFeats:
     - CFDirtyTrick
+  grants:
+    - !type:CFGrantOption
+      option: CheatersAlwaysProsper

@@ -250,7 +250,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnThrownHit(Entity<CFWeaponComponent> weapon, ref ThrowDoHitEvent args)
     {
-        if (!_net.IsServer || args.Component.Thrower is not { } thrower || thrower == args.Target)
+        if (!_net.IsServer || args.Component.Thrower is not { } thrower || thrower == args.Target
+            || CompOrNull<ThrownItemComponent>(weapon) != args.Component)
             return;
 
         if (!TryComp(thrower, out CFCombatantComponent? combat) || !TryComp(thrower, out CFAbilityScoreComponent? abilities))
@@ -272,13 +273,29 @@ public sealed partial class CFStrikeSystem : EntitySystem
             || !_factions.CanHarm(thrower, args.Target))
             return;
 
-        var map = _actions.MapPenalty(thrower, stats.Agile);
+        var flight = CompOrNull<CFReboundingFlightComponent>(weapon);
+        var impact = _transform.GetMapCoordinates(args.Target);
+        if (flight != null)
+        {
+            // Several fixtures can touch in one tick. Only the chosen enemy can finish a rebound.
+            if (flight.Thrower != thrower || flight.Resolving || !_mobState.IsAlive(args.Target, mob)
+                || flight.Second is { } second && (args.Target != second || !LegalRebound(thrower, second, flight.FirstImpact)))
+                return;
+            flight.Resolving = true;
+        }
+
+        var map = flight?.MapPenalty ?? _actions.MapPenalty(thrower, stats.Agile);
         _actions.CountImpact(thrower);
         var hit = ResolveStrike(thrower, args.Target, combat, abilities, stats, GetDistanceFeet(thrower, args.Target), weapon, melee: false, map);
         if (_strikeDepth == 0)
             ReactiveStrike(thrower);
 
-        // One throw is one Strike, so the flight ends here. A miss skids on past the target.
+        if (TerminatingOrDeleted(weapon) || CompOrNull<ThrownItemComponent>(weapon) != args.Component)
+            return;
+        if (hit && flight != null && TryRebound(weapon, args.Component, flight, args.Target, impact))
+            return;
+
+        // Finish the flight once. A miss skids on past the target.
         if (TryComp(weapon, out PhysicsComponent? body))
             _thrownItems.LandComponent(weapon, args.Component, body, playSound: !hit);
 

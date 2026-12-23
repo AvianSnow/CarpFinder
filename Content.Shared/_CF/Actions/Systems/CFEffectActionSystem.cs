@@ -117,7 +117,7 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             return;
         }
 
-        if (ent.Comp.NeedsFreeHand && _hands.CountFreeHands(args.User) == 0)
+        if (MissingFreeHand(ent, args.User))
         {
             args.Cancelled = true;
             args.Reason = Loc.GetString("cf-act-needs-free-hand");
@@ -236,10 +236,19 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             _inventor.RollUnstable(args.Performer);
     }
 
+    private bool MissingFreeHand(Entity<CFEffectActionComponent> ent, EntityUid user)
+    {
+        if (!ent.Comp.NeedsFreeHand || _hands.CountFreeHands(user) > 0)
+            return false;
+
+        return CompOrNull<CFDegreeEffectsComponent>(ent)?.Effects is not [CFDirtyTrickEffect]
+               || EntityManager.System<CFManeuverSystem>().DirtyTrickWeapon(user) == null;
+    }
+
     [SubscribeLocalEvent]
     private void OnTarget(Entity<CFEffectActionComponent> ent, ref CFActivityTargetEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || MissingFreeHand(ent, args.Performer))
             return;
 
         // A target the action's CFTargeting rules out: a creature without the trait it asks for (Vow of Mortal Defiance),

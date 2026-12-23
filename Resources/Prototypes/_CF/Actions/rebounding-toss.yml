@@ -1,0 +1,15 @@
+# Player Core https://2e.aonprd.com/Feats.aspx?ID=4785
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActReboundingToss
+  name: Rebounding Toss
+  description: Throw your active weapon. A hit sends it toward the nearest other enemy within 10 feet. Both Strikes use the same attack penalty. Costs 2 actions.
+  components:
+  - type: TargetAction
+    range: 200
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFTrait
+    traits: [ Fighter, Flourish, Attack ]
+  - type: CFFlourish
+  - type: CFReboundingToss

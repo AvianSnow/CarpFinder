@@ -20,6 +20,8 @@ using Content.Shared.Pointing;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Melee.Components;
+using Content.Shared.Wieldable.Components;
 using Content.Shared.CF.DamageTypes;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -210,7 +212,8 @@ public sealed partial class CFManeuverSystem : EntitySystem
             return;
 
         var traits = _weapons.Traits(ent);
-        if (!traits.Trip && !traits.Shove && !traits.Disarm && !traits.Grapple)
+        if (!traits.Trip && !traits.Shove && !traits.Disarm && !traits.Grapple
+            && DirtyTrickWeapon(user) != ent.Owner)
             return;
 
         var enabled = CompOrNull<CFConditionComponent>(user)?.DropOnManeuverFailure == ent.Owner;
@@ -224,6 +227,22 @@ public sealed partial class CFManeuverSystem : EntitySystem
             },
         });
     }
+
+    /// <summary>Cheaters Always Prosper lets a properly wielded melee weapon stand in for the free hand.</summary>
+    public EntityUid? DirtyTrickWeapon(EntityUid user)
+    {
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.CheatersAlwaysProsper != true
+            || !_hands.TryGetActiveItem(user, out var item) || !HasComp<CFMeleeWeaponComponent>(item.Value)
+            || !TryComp(item.Value, out CFWeaponComponent? weapon)
+            || (weapon.Hands == CFWeaponHands.Two || HasComp<MeleeRequiresWieldComponent>(item.Value))
+            && CompOrNull<WieldableComponent>(item.Value)?.Wielded != true)
+            return null;
+
+        return item.Value;
+    }
+
+    public bool TrySacrificeDirtyTrickWeapon(EntityUid user)
+        => _net.IsServer && TrySacrificeWeapon(user, DirtyTrickWeapon(user));
 
     private bool TrySacrificeWeapon(EntityUid user, EntityUid? used)
     {

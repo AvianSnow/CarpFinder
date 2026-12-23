@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5K, 23 December 2026
+
+Rebounding Toss redirects the same item to the nearest visible eligible opponent within 10 feet. Stacks that split when thrown are excluded. Both Strikes use the launch penalty. Cheaters Always Prosper uses an active melee weapon and the existing opt-in drop preference. Its High Seas entry was checked at https://pf2e.fyi/feat/cheaters-always-prosper. The repertoire tests cover all 36 current Fighter feats and the 33 at or below level 8 with reversible daily grants. Effect counts do not prove every secondary benefit. Tools and 885 tests passed. A spear and greatsword spawned during a 3m06s headless round. The linter reported 262 unrelated errors.
+
 ## Stage 5J, 23 December 2026
 
 The old Barbarian test simulated concealment with DC 21, which used the hidden threshold during Rage, and then counted random rolls. The replacement verifies exact boundaries for both detection states and verifies the benefit ends. The Tools build and all 870 tests passed, including the holster, swarm, Fighter and Barbarian tests. A goblin fireteam spawned in a 3m09s headless round and the client returned to the menu.

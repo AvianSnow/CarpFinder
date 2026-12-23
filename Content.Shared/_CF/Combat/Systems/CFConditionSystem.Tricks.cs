@@ -1,4 +1,5 @@
 using Content.Shared.ActionBlocker;
+using Content.Shared.CF.Actions;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Effects;
 using System.Linq;
@@ -45,7 +46,7 @@ public sealed partial class CFConditionSystem
 
     public void DirtyTrick(EntityUid user, EntityUid target, CFDegree degree)
     {
-        if (degree == CFDegree.CriticalFailure)
+        if (degree == CFDegree.CriticalFailure && !EntityManager.System<CFManeuverSystem>().TrySacrificeDirtyTrickWeapon(user))
             KnockProne(user);
         if (!degree.IsSuccess())
             return;

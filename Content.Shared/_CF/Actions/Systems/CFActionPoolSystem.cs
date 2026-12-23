@@ -524,8 +524,9 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     [SubscribeLocalEvent(after: [typeof(PacificationSystem)])]
     private void OnBeforeThrow(Entity<CFActionPoolComponent> ent, ref BeforeThrowEvent args)
     {
-        // Galloping Launch pays through the radial action once the throw succeeds.
+        // These activities pay through the radial action once the throw succeeds.
         if (args.Cancelled || _weapons.ThrownIncrement(args.ItemUid) <= 0
+            || CompOrNull<CFReboundingFlightComponent>(args.ItemUid)?.Thrower == ent.Owner
             || CompOrNull<CFWeaponComponent>(args.ItemUid)?.PendingLaunchFeet > 0)
             return;
 
