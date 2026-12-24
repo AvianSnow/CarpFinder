@@ -37,6 +37,21 @@ public static class CFTemplateRules
         return level <= 3 ? 3 : level <= 8 ? 5 : level <= 13 ? 10 : 15;
     }
 
+    /// <summary>The row of a level table for <paramref name="level"/>: the first it fits under, else the last. Null when empty.</summary>
+    public static CFTemplateLevelRow? Row(List<CFTemplateLevelRow> table, int level)
+    {
+        if (table.Count == 0)
+            return null;
+
+        foreach (var row in table)
+        {
+            if (level <= row.MaxLevel)
+                return row;
+        }
+
+        return table[^1];
+    }
+
     /// <summary>
     /// Where a template sorts. Every other template first, by priority and then name; Elite and Weak last, because
     /// they adjust the finished creature.

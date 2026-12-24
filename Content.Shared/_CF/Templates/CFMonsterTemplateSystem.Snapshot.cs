@@ -2,6 +2,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Languages;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
 using Content.Shared.Mobs;
 
@@ -59,6 +60,13 @@ public sealed partial class CFMonsterTemplateSystem
         snapshot.HadSenses = TryComp(uid, out CFSensesComponent? senses);
         snapshot.Darkvision = senses?.Darkvision ?? false;
         snapshot.LowLightVision = senses?.LowLightVision ?? false;
+        snapshot.ImpreciseFeet = senses?.ImpreciseFeet ?? 0;
+
+        snapshot.HadWalker = TryComp(uid, out CFTerrainWalkerComponent? walker);
+        snapshot.SwimFeet = walker?.SwimFeet ?? 0;
+
+        snapshot.VoidHealing = HasComp<CFVoidHealingComponent>(uid);
+        snapshot.NoReactions = CompOrNull<CFCombatOptionsComponent>(uid)?.NoReactions ?? false;
 
         snapshot.HadLanguages = TryComp(uid, out CFLanguagesComponent? languages);
         snapshot.Languages = languages == null ? new() : new(languages.Known);
@@ -93,7 +101,26 @@ public sealed partial class CFMonsterTemplateSystem
         combat.SpeedFeet = snapshot.SpeedFeet;
         combat.FlySpeedFeet = snapshot.FlySpeedFeet;
         if (TryComp(uid, out CFCombatOptionsComponent? options))
+        {
             options.NaturalType = snapshot.NaturalType;
+            options.NoReactions = snapshot.NoReactions;
+        }
+
+        if (TryComp(uid, out CFTerrainWalkerComponent? walker))
+        {
+            if (snapshot.HadWalker)
+            {
+                walker.SwimFeet = snapshot.SwimFeet;
+                Dirty(uid, walker);
+            }
+            else
+            {
+                RemComp<CFTerrainWalkerComponent>(uid);
+            }
+        }
+
+        if (!snapshot.VoidHealing)
+            RemComp<CFVoidHealingComponent>(uid);
 
         if (TryComp(uid, out CFMonsterAttacksComponent? attacks))
         {
@@ -146,6 +173,7 @@ public sealed partial class CFMonsterTemplateSystem
             {
                 senses.Darkvision = snapshot.Darkvision;
                 senses.LowLightVision = snapshot.LowLightVision;
+                senses.ImpreciseFeet = snapshot.ImpreciseFeet;
                 Dirty(uid, senses);
             }
             else

@@ -6,6 +6,7 @@ using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Languages;
 using Content.Shared.CF.Party;
+using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.Character;
 using Content.Shared.Examine;
@@ -265,6 +266,17 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
             combat.Level += template.LevelStep;
         }
 
+        var row = CFTemplateRules.Row(template.LevelTable, combat.Level);
+        if (row != null)
+            combat.MaxHp = Math.Max(1, combat.MaxHp + row.Hp);
+
+        if (template.Saves != 0)
+        {
+            combat.PrintedFortitude += template.Saves;
+            combat.PrintedReflex += template.Saves;
+            combat.PrintedWill += template.Saves;
+        }
+
         Traits(uid, template);
         Immunities(uid, template);
         Senses(uid, template);
@@ -273,7 +285,9 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
 
         foreach (var entry in template.Resistances)
         {
-            var amount = entry.Immunity ? 9999 : entry.ByLevel ? CFTemplateRules.GhostTable(combat.Level) : entry.Amount;
+            var amount = entry.Immunity ? 9999
+                : entry.ByLevel ? row?.Amount ?? CFTemplateRules.GhostTable(combat.Level)
+                : entry.Amount;
             _bonuses.AddSourcedResistance(uid, ResistanceSource, new CFActiveResistance
             {
                 DamageType = entry.DamageType,
@@ -284,6 +298,21 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
 
         if (template.FlyFromHighestSpeed)
             combat.FlySpeedFeet = Math.Max(combat.FlySpeedFeet, combat.SpeedFeet);
+        if (template.FlyFeet > 0 && combat.Level >= template.FlyFromLevel)
+            combat.FlySpeedFeet = Math.Max(combat.FlySpeedFeet, template.FlyFeet);
+
+        var swim = combat.Level >= 8 && template.SwimFeetFromEight > 0 ? template.SwimFeetFromEight : template.SwimFeet;
+        if (swim > 0)
+        {
+            var walker = EnsureComp<CFTerrainWalkerComponent>(uid);
+            walker.SwimFeet = Math.Max(walker.SwimFeet, swim);
+            Dirty(uid, walker);
+        }
+
+        if (template.VoidHealing)
+            EnsureComp<CFVoidHealingComponent>(uid);
+        if (template.NoReactions && TryComp(uid, out CFCombatOptionsComponent? options))
+            options.NoReactions = true;
 
         if (template.InnateConditions.Count > 0)
         {
@@ -364,12 +393,13 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
 
     private void Senses(EntityUid uid, CFMonsterTemplatePrototype template)
     {
-        if (!template.Darkvision && !template.LowLightVision)
+        if (!template.Darkvision && !template.LowLightVision && template.ImpreciseFeet <= 0)
             return;
 
         var senses = EnsureComp<CFSensesComponent>(uid);
         senses.Darkvision |= template.Darkvision;
         senses.LowLightVision |= template.LowLightVision;
+        senses.ImpreciseFeet = Math.Max(senses.ImpreciseFeet, template.ImpreciseFeet);
         Dirty(uid, senses);
     }
 

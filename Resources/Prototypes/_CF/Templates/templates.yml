@@ -16,3 +16,250 @@
   description: cf-template-weak-desc
   adjustment: Weak
   excludes: [ Elite ]
+
+# Elemental creature adjustments: Rage of Elements (ORC), pages 67, 91, 115, 139, 169 and 193. The element's
+# language is given only where we have it (Petran); its spell list for casters is TBA.
+
+# Air, page 67: a fly Speed of 25 feet from level 8. Below 8 the rules let a GM add it to a creature with no
+# ranged attacks; here it waits for level 8. TBA: Sussuran, air spells.
+- type: monsterTemplate
+  id: Air
+  name: cf-template-air
+  adjective: cf-template-air-adjective
+  description: cf-template-air-desc
+  priority: 20
+  excludes: [ Earth, Fire, Metal, Water, Wood ]
+  addTraits: [ Air ]
+  flyFeet: 25
+  flyFromLevel: 8
+  look:
+    color: '#E6F2FF'
+    alpha: 0.85
+
+# Earth, page 91: tremorsense 60 feet (imprecise), Petran. TBA: burrow 20 feet (40 from level 8), earth spells.
+- type: monsterTemplate
+  id: Earth
+  name: cf-template-earth
+  adjective: cf-template-earth-adjective
+  description: cf-template-earth-desc
+  priority: 20
+  excludes: [ Air, Fire, Metal, Water, Wood ]
+  addTraits: [ Earth ]
+  languages: [ Petran ]
+  impreciseFeet: 60
+  look:
+    color: '#B89A78'
+
+# Fire, page 115: immune to fire; one of several damage dice becomes fire, or 1 fire is added to a single die.
+# TBA: Pyric, fire spells.
+- type: monsterTemplate
+  id: Fire
+  name: cf-template-fire
+  adjective: cf-template-fire-adjective
+  description: cf-template-fire-desc
+  priority: 20
+  excludes: [ Air, Earth, Metal, Water, Wood ]
+  addTraits: [ Fire ]
+  resistances:
+  - damageType: Fire
+    immunity: true
+  strikes:
+    elementType: Fire
+  look:
+    color: '#FFB27A'
+    lightRadius: 2.5
+    lightColor: '#FF8A33'
+
+# Metal, page 139: fewer Hit Points and resistance to electricity by level. TBA: Talican, versatile P or S on
+# spikes and blades, metal spells.
+- type: monsterTemplate
+  id: Metal
+  name: cf-template-metal
+  adjective: cf-template-metal-adjective
+  description: cf-template-metal-desc
+  priority: 20
+  excludes: [ Air, Earth, Fire, Water, Wood ]
+  addTraits: [ Metal ]
+  levelTable:
+  - { maxLevel: 3, hp: -6, amount: 3 }
+  - { maxLevel: 8, hp: -10, amount: 5 }
+  - { maxLevel: 13, hp: -20, amount: 10 }
+  - { maxLevel: 99, hp: -30, amount: 15 }
+  resistances:
+  - damageType: Electricity
+    byLevel: true
+  look:
+    color: '#B4BCC8'
+
+# Water, page 169: amphibious, fewer Hit Points and resistance to fire by level, swim 25 feet (40 from level 8).
+# The rules offer aquatic in place of amphibious; we give amphibious. TBA: Thalassic, water spells.
+- type: monsterTemplate
+  id: Water
+  name: cf-template-water
+  adjective: cf-template-water-adjective
+  description: cf-template-water-desc
+  priority: 20
+  excludes: [ Air, Earth, Fire, Metal, Wood ]
+  addTraits: [ Water, Amphibious ]
+  levelTable:
+  - { maxLevel: 3, hp: -6, amount: 3 }
+  - { maxLevel: 8, hp: -10, amount: 5 }
+  - { maxLevel: 13, hp: -20, amount: 10 }
+  - { maxLevel: 99, hp: -30, amount: 15 }
+  resistances:
+  - damageType: Fire
+    byLevel: true
+  swimFeet: 25
+  swimFeetFromEight: 40
+  look:
+    color: '#8CB8FF'
+
+# Wood, page 193: more Hit Points and weakness to fire by level. TBA: the weakness to axes, the plant trait on a
+# growing plant, Muan, wood spells.
+- type: monsterTemplate
+  id: Wood
+  name: cf-template-wood
+  adjective: cf-template-wood-adjective
+  description: cf-template-wood-desc
+  priority: 20
+  excludes: [ Air, Earth, Fire, Metal, Water ]
+  addTraits: [ Wood ]
+  levelTable:
+  - { maxLevel: 3, hp: 10, amount: 3 }
+  - { maxLevel: 8, hp: 20, amount: 5 }
+  - { maxLevel: 13, hp: 40, amount: 10 }
+  - { maxLevel: 99, hp: 60, amount: 15 }
+  resistances:
+  - damageType: Fire
+    weakness: true
+    byLevel: true
+  look:
+    color: '#A8C08A'
+
+# Undead creature adjustments: Book of the Dead (OGL), pages 72 and 73. Negative is void here, positive vitality,
+# Negative Healing void healing. Only one goes on a creature, and none on the undead.
+
+# Zombie, page 73: mindless; more Hit Points and weakness to vitality and slashing by level; slowed 1 for good and
+# no reactions.
+- type: monsterTemplate
+  id: Zombie
+  name: cf-template-zombie
+  adjective: cf-template-zombie-adjective
+  description: cf-template-zombie-desc
+  priority: 0
+  forbidsTraits: [ Undead ]
+  excludes: [ Skeleton, Ghoul, Ghost ]
+  addTraits: [ Mindless, Undead, Zombie ]
+  immuneConditions: [ Asleep, Paralyzed, Calmed, Charmed, Frightened, Confused, Controlled, Fleeing ]
+  immuneTraits: [ Mental, Death, Disease, Poison ]
+  levelTable:
+  - { maxLevel: 1, hp: 10, amount: 5 }
+  - { maxLevel: 5, hp: 20, amount: 5 }
+  - { maxLevel: 10, hp: 50, amount: 10 }
+  - { maxLevel: 15, hp: 75, amount: 15 }
+  - { maxLevel: 19, hp: 100, amount: 20 }
+  - { maxLevel: 99, hp: 150, amount: 25 }
+  resistances:
+  - damageType: Vitality
+    weakness: true
+    byLevel: true
+  - damageType: Slashing
+    weakness: true
+    byLevel: true
+  darkvision: true
+  voidHealing: true
+  noReactions: true
+  innateConditions:
+    Slowed: 1
+  look:
+    color: '#A6B894'
+
+# Skeleton, page 73: fewer Hit Points and resistance to cold, electricity, fire, piercing and slashing by level.
+# The optional mindless version is not offered. TBA: Necril.
+- type: monsterTemplate
+  id: Skeleton
+  name: cf-template-skeleton
+  adjective: cf-template-skeleton-adjective
+  description: cf-template-skeleton-desc
+  priority: 0
+  forbidsTraits: [ Undead ]
+  excludes: [ Zombie, Ghoul, Ghost ]
+  addTraits: [ Skeleton, Undead ]
+  immuneConditions: [ Asleep, Paralyzed ]
+  immuneTraits: [ Death, Disease, Poison ]
+  levelTable:
+  - { maxLevel: -1, hp: -2, amount: 2 }
+  - { maxLevel: 1, hp: -4, amount: 2 }
+  - { maxLevel: 5, hp: -10, amount: 3 }
+  - { maxLevel: 10, hp: -20, amount: 5 }
+  - { maxLevel: 99, hp: -40, amount: 10 }
+  resistances:
+  - damageType: Cold
+    byLevel: true
+  - damageType: Electricity
+    byLevel: true
+  - damageType: Fire
+    byLevel: true
+  - damageType: Piercing
+    byLevel: true
+  - damageType: Slashing
+    byLevel: true
+  darkvision: true
+  voidHealing: true
+  look:
+    color: '#F2EEDC'
+
+# Ghoul, page 72: saves 1 lower, Swift Leap. TBA: paralysis on a critical hit with its jaws.
+- type: monsterTemplate
+  id: Ghoul
+  name: cf-template-ghoul
+  adjective: cf-template-ghoul-adjective
+  description: cf-template-ghoul-desc
+  priority: 0
+  forbidsTraits: [ Undead ]
+  excludes: [ Zombie, Skeleton, Ghost ]
+  addTraits: [ Ghoul, Undead ]
+  immuneConditions: [ Asleep, Paralyzed ]
+  immuneTraits: [ Death, Disease, Poison ]
+  saves: -1
+  darkvision: true
+  voidHealing: true
+  actions: [ CFActSwiftLeap ]
+  look:
+    color: '#C2C6BC'
+
+# Ghost, page 72: immune to precision too; weakness to force and vitality by level; its highest Speed becomes a fly
+# Speed; its Strikes deal void. TBA: Ghostly Passage through walls, ghost touch, magical Strikes, Necril, and
+# removing its other Speeds.
+- type: monsterTemplate
+  id: Ghost
+  name: cf-template-ghost
+  adjective: cf-template-ghost-adjective
+  description: cf-template-ghost-desc
+  priority: 0
+  forbidsTraits: [ Undead ]
+  excludes: [ Zombie, Skeleton, Ghoul ]
+  addTraits: [ Ghost, Spirit, Undead ]
+  immuneConditions: [ Asleep, Paralyzed ]
+  immuneTraits: [ Death, Disease, Poison ]
+  immunePrecision: true
+  levelTable:
+  - { maxLevel: 3, amount: 3 }
+  - { maxLevel: 8, amount: 5 }
+  - { maxLevel: 13, amount: 10 }
+  - { maxLevel: 99, amount: 15 }
+  resistances:
+  - damageType: Force
+    weakness: true
+    byLevel: true
+  - damageType: Vitality
+    weakness: true
+    byLevel: true
+  flyFromHighestSpeed: true
+  strikes:
+    replaceType: Void
+  darkvision: true
+  voidHealing: true
+  look:
+    color: '#C8DCFF'
+    alpha: 0.55

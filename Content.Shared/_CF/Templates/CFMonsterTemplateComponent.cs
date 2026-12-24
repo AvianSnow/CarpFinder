@@ -72,6 +72,13 @@ public sealed partial class CFTemplateSnapshot
     [DataField] public bool HadSenses;
     [DataField] public bool Darkvision;
     [DataField] public bool LowLightVision;
+    [DataField] public int ImpreciseFeet;
+
+    [DataField] public bool HadWalker;
+    [DataField] public int SwimFeet;
+
+    [DataField] public bool VoidHealing;
+    [DataField] public bool NoReactions;
 
     [DataField] public bool HadLanguages;
     [DataField] public List<ProtoId<CFLanguagePrototype>> Languages = new();

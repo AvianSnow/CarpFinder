@@ -111,6 +111,59 @@ public sealed partial class CFMonsterTemplatePrototype : IPrototype
 
     [DataField]
     public CFTemplateLook? Look;
+
+    /// <summary>
+    /// Hit Points and a resistance or weakness amount by level, as Book of the Dead and Rage of Elements print them.
+    /// The first row whose <see cref="CFTemplateLevelRow.MaxLevel"/> the creature's level is at or under counts.
+    /// </summary>
+    [DataField]
+    public List<CFTemplateLevelRow> LevelTable = new();
+
+    /// <summary>Added to saves alone, as the ghoul's -1.</summary>
+    [DataField]
+    public int Saves;
+
+    /// <summary>An imprecise sense this far, in feet, as the earth creature's tremorsense.</summary>
+    [DataField]
+    public int ImpreciseFeet;
+
+    /// <summary>A fly Speed, from <see cref="FlyFromLevel"/> up.</summary>
+    [DataField]
+    public int FlyFeet;
+
+    [DataField]
+    public int FlyFromLevel;
+
+    [DataField]
+    public int SwimFeet;
+
+    /// <summary>The swim Speed from level 8 up, when it is more.</summary>
+    [DataField]
+    public int SwimFeetFromEight;
+
+    /// <summary>Void heals it and vitality hurts it, as the undead.</summary>
+    [DataField]
+    public bool VoidHealing;
+
+    /// <summary>It cannot use reactions, as a zombie.</summary>
+    [DataField]
+    public bool NoReactions;
+}
+
+/// <summary>One row of a template's table by level.</summary>
+[DataDefinition]
+public sealed partial class CFTemplateLevelRow
+{
+    [DataField(required: true)]
+    public int MaxLevel;
+
+    /// <summary>Hit Points added, or taken away if negative.</summary>
+    [DataField]
+    public int Hp;
+
+    /// <summary>The amount of a resistance or weakness with <c>byLevel</c>.</summary>
+    [DataField]
+    public int Amount;
 }
 
 /// <summary>A resistance, weakness or immunity a template gives.</summary>
@@ -130,7 +183,9 @@ public sealed partial class CFTemplateResistance
     [DataField]
     public int Amount;
 
-    /// <summary>The amount comes from <see cref="CFTemplateRules.GhostTable"/> at the creature's level.</summary>
+    /// <summary>
+    /// The amount comes from the template's level table, or <see cref="CFTemplateRules.GhostTable"/> without one.
+    /// </summary>
     [DataField]
     public bool ByLevel;
 }
