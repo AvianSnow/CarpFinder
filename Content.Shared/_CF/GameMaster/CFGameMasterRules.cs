@@ -116,11 +116,18 @@ public static class CFGameMasterRules
     /// character may join (a job aside, since the character is already in the round), and an option in every class
     /// choice slot that has one it could take. Empty when it can be applied.
     /// </summary>
-    public static List<LocId> Missing(IPrototypeManager prototypes, string species, CFCharacterBuildData build)
+    /// <param name="current">The build before the edit. A heritage it had that the edit dropped must be picked again.</param>
+    public static List<LocId> Missing(
+        IPrototypeManager prototypes,
+        string species,
+        CFCharacterBuildData build,
+        CFCharacterBuildData? current = null)
     {
         var profile = HumanoidCharacterProfile.DefaultWithSpecies(species).WithCFBuild(build);
         var missing = CFCharacterRequirements.Missing(prototypes, profile);
         missing.RemoveAll(id => id == "cf-character-missing-job");
+        if (current?.Heritage != null && build.Heritage == null)
+            missing.Add("cf-gm-missing-heritage");
 
         if (build.Class is not { } classId || !prototypes.HasIndex(classId))
             return missing;

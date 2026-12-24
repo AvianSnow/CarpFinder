@@ -3,7 +3,13 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
 using Content.Server.CF.Character;
 using Content.Server.CF.GameMaster;
+using Content.Server.CF.Shop;
 using Content.Shared.Actions;
+using Content.Shared.CF.Shop;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Humanoid;
+using Content.Shared.Inventory;
+using Content.Shared.Mind;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Party;
@@ -142,6 +148,70 @@ public sealed class CFGameMasterEditTest : GameTest
         {
             var dummy = SEntMan.SpawnAttachedTo("CFTrainingDummy", _map.Local(0, 0));
             Assert.That(Gm.TryApplyBuild(dummy, FighterBuild(), "Human", out _), Is.EqualTo(CFGmEditResult.NotACharacter));
+        });
+    }
+
+    [Test]
+    public async Task ANewAncestryGivesTheDefaultBodyAndKeepsEverything()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(0);
+            SEntMan.System<MetaDataSystem>().SetEntityName(hero, "Mira");
+            var sword = SEntMan.SpawnAttachedTo("CFLongsword", _map.Local(0, 0));
+            Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(hero, sword), Is.True);
+            var kit = SEntMan.SpawnAttachedTo("CFAdventurersKit", _map.Local(0, 0));
+            Assert.That(SEntMan.System<InventorySystem>().TryEquip(hero, kit, "back", silent: true, force: true), Is.True);
+            SEntMan.System<CFCoinSystem>().Pay(hero, 520);
+            var carried = SEntMan.System<CFWalletSystem>().Carried(hero);
+            SEntMan.System<CFPartySystem>().Join(hero, "TestCompany");
+            var minds = SEntMan.System<SharedMindSystem>();
+            var mind = minds.CreateMind(null, "Mira");
+            minds.TransferTo(mind, hero);
+            Experience.AddXpAndLevelUp(hero, CFExperienceComponent.XpPerLevel + 300);
+
+            var edited = Build(hero).Clone();
+            edited.Heritage = null;
+
+            Assert.That(Gm.TryApplyBuild(hero, edited, "CF-Elf", out var body), Is.EqualTo(CFGmEditResult.Applied));
+            Assert.Multiple(() =>
+            {
+                Assert.That(body, Is.Not.EqualTo(hero));
+                Assert.That(SEntMan.GetComponent<HumanoidProfileComponent>(body).Species.Id, Is.EqualTo("CF-Elf"));
+                Assert.That(SEntMan.System<SharedHandsSystem>().IsHolding(body, sword), Is.True, "The sword is in a hand.");
+                Assert.That(SEntMan.System<InventorySystem>().TryGetSlotEntity(body, "back", out var back) && back == kit, Is.True, "The bag is worn.");
+                Assert.That(SEntMan.System<CFWalletSystem>().Carried(body), Is.EqualTo(carried), "Every coin comes along.");
+                Assert.That(SEntMan.System<CFPartySystem>().PartyOf(body), Is.EqualTo("TestCompany"));
+                Assert.That(SEntMan.GetComponent<MindComponent>(mind).OwnedEntity, Is.EqualTo(body), "The player is in the new body.");
+                Assert.That(SEntMan.HasComponent<CFPlayerCharacterComponent>(body), Is.True);
+                Assert.That(SEntMan.GetComponent<MetaDataComponent>(body).EntityName, Is.EqualTo("Mira"));
+                Assert.That(SEntMan.GetComponent<CFExperienceComponent>(body).Xp, Is.EqualTo(1300), "Total XP kept.");
+            });
+        });
+
+        await Server.WaitRunTicks(2);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.EntityQuery<CFPlayerCharacterComponent>().Count(), Is.EqualTo(1), "The old body is gone.");
+        });
+    }
+
+    [Test]
+    public async Task AHeritageThatNoLongerFitsMustBePicked()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", _map.Local(0, 0));
+            var build = FighterBuild();
+            build.Heritage = "SkilledHuman";
+            SEntMan.System<CFCharacterSpawnSystem>().ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCFBuild(build));
+            SEntMan.EnsureComponent<CFPlayerCharacterComponent>(hero);
+
+            Assert.That(Gm.TryApplyBuild(hero, Build(hero).Clone(), "CF-Elf", out var body), Is.EqualTo(CFGmEditResult.Incomplete));
+            Assert.That(body, Is.EqualTo(hero));
+            Assert.That(SEntMan.GetComponent<HumanoidProfileComponent>(hero).Species.Id, Is.EqualTo("Human"));
         });
     }
 }

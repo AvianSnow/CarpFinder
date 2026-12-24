@@ -48,7 +48,7 @@ public sealed partial class CFGameMasterSystem
         var newAncestry = CFAttributeMath.FindAncestry(_prototypes, species)?.ID ?? "";
 
         var prepared = CFGameMasterRules.PrepareEdit(_prototypes, current, edited, oldAncestry, newAncestry);
-        if (CFGameMasterRules.Missing(_prototypes, species, prepared).Count > 0)
+        if (CFGameMasterRules.Missing(_prototypes, species, prepared, current).Count > 0)
             return CFGmEditResult.Incomplete;
 
         var total = _phylactery.TotalXp(mob);
