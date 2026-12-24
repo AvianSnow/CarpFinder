@@ -1,6 +1,7 @@
 <DefaultWindow xmlns="https://spacestation14.io"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                xmlns:character="clr-namespace:Content.Client.CF.Character"
+               xmlns:gm="clr-namespace:Content.Client.CF.GameMaster"
                x:Class="Content.Client.CF.GameMaster.CFGameMasterWindow"
                Title="{Loc 'cf-gm-title'}"
                MinSize="760 520"
@@ -77,16 +78,8 @@
                         <character:CFCharacterSheetTab Name="Sheet" Access="Public" />
                     </BoxContainer>
                 </ScrollContainer>
-                <BoxContainer Name="EditTab"
-                              Access="Public"
-                              Orientation="Vertical">
-                    <Label Text="{Loc 'cf-gm-edit-soon'}" StyleClasses="LabelSubText" />
-                </BoxContainer>
-                <BoxContainer Name="SpellsTab"
-                              Access="Public"
-                              Orientation="Vertical">
-                    <Label Text="{Loc 'cf-gm-spells-soon'}" StyleClasses="LabelSubText" />
-                </BoxContainer>
+                <gm:CFGmEditTab Name="EditTab" Access="Public" />
+                <gm:CFGmSpellsTab Name="SpellsTab" Access="Public" />
                 <ScrollContainer Name="GiveTab" HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="4">
                         <Label Text="{Loc 'cf-gm-give-xp'}" StyleClasses="LabelHeading" />

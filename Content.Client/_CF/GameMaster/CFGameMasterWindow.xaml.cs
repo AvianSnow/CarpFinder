@@ -35,10 +35,15 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
     public event Action<NetEntity, int, bool>? OnGiveXp;
     public event Action<NetEntity, int>? OnGiveCoins;
     public event Action? OnRefresh;
+    public event Action<NetEntity, CFCharacterBuildData, string>? OnApplyBuild;
+    public event Action<NetEntity, string>? OnGrantSpell;
 
     private IEntityManager? _entities;
     private CFGameMasterEuiState? _state;
     private float _sheetTimer;
+
+    // What the Edit build tab was last loaded from: an edit in progress is not thrown away by an unrelated update.
+    private (NetEntity Entity, int Level, int Xp, string Class, string Ancestry, string Background, string Heritage)? _editLoadedFrom;
 
     /// <summary>How many retraining requests wait for an answer.</summary>
     public int ApprovalCount { get; private set; }
@@ -69,6 +74,16 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
         MajorButton.OnPressed += _ => SetAward(CFQuestTier.Major);
         GiveXpButton.OnPressed += _ => GiveXp();
         GiveCoinsButton.OnPressed += _ => GiveCoins();
+        EditTab.OnApply += (build, species) =>
+        {
+            if (Selected is { } row)
+                OnApplyBuild?.Invoke(row.Entity, build, species);
+        };
+        SpellsTab.OnGrant += spell =>
+        {
+            if (Selected is { } row)
+                OnGrantSpell?.Invoke(row.Entity, spell);
+        };
     }
 
     protected override void Opened()
@@ -91,6 +106,26 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
         RebuildApprovals();
         RefreshHeader();
         RefreshSheet();
+        RefreshEdit();
+    }
+
+    private void RefreshEdit()
+    {
+        if (Selected is not { } row || _entities == null || !_entities.TryGetEntity(row.Entity, out var uid))
+        {
+            _editLoadedFrom = null;
+            EditTab.Clear();
+            SpellsTab.Load(_entities!, null);
+            return;
+        }
+
+        SpellsTab.Load(_entities, uid.Value);
+        var key = (row.Entity, row.Level, row.TotalXp, row.Class, row.Ancestry, row.Background, row.Heritage);
+        if (_editLoadedFrom == key)
+            return;
+
+        _editLoadedFrom = key;
+        EditTab.Load(_entities, uid.Value, row.Name, row.Level, row.TotalXp);
     }
 
     /// <summary>Answers a request, as its Approve or Decline button does.</summary>

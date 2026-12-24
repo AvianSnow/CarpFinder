@@ -52,8 +52,9 @@ public sealed class CFGameMasterWindowTest : GameTest
             window.SetSize = new Vector2(width, height);
             LayoutContainer.SetPosition(window, Vector2.Zero);
             // A body the client knows, so the sheet is drawn and laid out too.
-            var body = Client.EntMan.Spawn("MobHuman");
+            var body = FighterBody();
             window.SetState(SampleState(Client.EntMan.GetNetEntity(body)), Client.EntMan);
+            Assert.That(window.EditTab.ApplyButton.Disabled, Is.False, "The edit tab is filled in from the build.");
             Assert.That(window.Sheet.Visible, Is.True, "The chosen character's sheet is shown.");
         });
 
@@ -89,6 +90,57 @@ public sealed class CFGameMasterWindowTest : GameTest
             Assert.That(window.ApprovalCount, Is.EqualTo(1));
             window.Resolve(7, true);
             Assert.That(resolved, Is.EqualTo(new[] { (7, true) }));
+        });
+    }
+
+    /// <summary>A client-side body with a Fighter's build, as the server would send one.</summary>
+    private EntityUid FighterBody()
+    {
+        var body = Client.EntMan.Spawn("MobHuman");
+        Client.EntMan.EnsureComponent<CFExperienceComponent>(body).Build = new CFCharacterBuildData
+        {
+            Background = "cf-background-acrobat",
+            Class = "Fighter",
+            ClassChoices = new() { "FighterStrength", "FighterAthletics" },
+        };
+        return body;
+    }
+
+    [Test]
+    public async Task ApplyIsDisabledUntilTheBuildIsComplete()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var body = FighterBody();
+            var tab = new CFGmEditTab();
+            tab.Load(Client.EntMan, body, "Mira", 1, 0);
+            Assert.That(tab.ApplyButton.Disabled, Is.False, "A complete build can be applied as it is.");
+
+            tab.SetClass("Wizard");
+            Assert.That(tab.ApplyButton.Disabled, Is.True, "A Wizard with no school or thesis is not complete.");
+
+            tab.SetClassChoice("cf-class-choice-school", "SchoolBattleMagic");
+            tab.SetClassChoice("cf-class-choice-thesis", "ThesisSpellBlending");
+            Assert.That(tab.ApplyButton.Disabled, Is.False);
+
+            var sent = new List<string>();
+            tab.OnApply += (build, species) => sent.Add($"{build.Class}:{species}");
+            tab.Apply();
+            Assert.That(sent, Is.EqualTo(new[] { "Wizard:Human" }));
+        });
+    }
+
+    [Test]
+    public async Task ThePreviewNamesTheLevelsToRetake()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var tab = new CFGmEditTab();
+            tab.Load(Client.EntMan, FighterBody(), "Mira", 3, 2450);
+            Assert.That(tab.PreviewLabel.Text, Does.Contain("levels 2 to 3").And.Contain("2450"));
+
+            tab.Load(Client.EntMan, FighterBody(), "Mira", 1, 300);
+            Assert.That(tab.PreviewLabel.Text, Does.Not.Contain("levels"), "Nothing to take again at level 1.");
         });
     }
 

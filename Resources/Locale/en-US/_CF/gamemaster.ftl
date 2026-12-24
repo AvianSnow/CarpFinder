@@ -65,3 +65,26 @@ cf-gm-gp = gp
 cf-gm-sp = sp
 cf-gm-cp = cp
 cf-gm-give-coins-button = Give coins
+
+cf-gm-apply = Apply
+cf-gm-edit-ancestry = Ancestry
+cf-gm-edit-heritage = Heritage
+cf-gm-edit-background = Background
+cf-gm-edit-class = Class
+cf-gm-edit-deity = Deity
+cf-gm-edit-class-feat = Class feat
+cf-gm-edit-none = None
+cf-gm-edit-missing = Still to pick: { $missing }
+cf-gm-edit-warning = A new ancestry gives a new body with that ancestry's default look. Spells granted from the panel are lost.
+cf-gm-edit-preview = { $name } goes back to level 1 as a { $class } and keeps { $xp } XP{ $retake ->
+    [0] .
+   *[other] , taking levels 2 to { $top } again on the Level Up tab.
+} Gear and coins stay.
+cf-gm-spell-search = Search spells
+cf-gm-spells-known = Known and prepared
+cf-gm-spells-grant = Grant a spell
+cf-gm-spells-warning = A caster learns it into their main casting entry; anyone else casts it at will. Editing the build takes it away.
+cf-gm-spells-none = None
+cf-gm-spells-entry = { $entry }: { $spells }
+cf-gm-spell-row = { $name } (rank { $rank })
+cf-gm-grant = Grant

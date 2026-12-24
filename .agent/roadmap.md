@@ -515,6 +515,15 @@ The Tools build, 143 focused tests and all 1,075 broader tests passed. A goblin 
 - [ ] **Archetypes:** the other 23 class dedications, and archetypes that are not classes (Medic, Sentinel). Class feat slots cannot take archetype feats. The sheet only shows the main casting entry.
 - [ ] **Kineticist**, the one class left out.
 
+## Game Master panel — complete (24 December 2026)
+
+- [x] A GM button on the top bar, for admins only, and the `gmpanel` command open the panel (design in `gm-panel-design.md`, plan in `gm-panel-plan.md`). Every player character down the left; the chosen one's sheet, read only; Edit build (ancestry, heritage, background, class, its options, deity and level 1 class feat: back to level 1 with every XP, a new body for a new ancestry); Spells (grant one); Give (XP to one or the party, coins); and the retraining requests with Approve and Decline. The server checks the Admin flag on every message and writes every change to the admin log. Nothing lasts past the round.
+
+The Tools build and all 34 `CFGameMaster` tests passed. Release builds the server and client; the test project still fails Release on 57 errors in earlier test files. A headless client stayed connected to a local server for over 3 minutes with clean logs and no sandbox failure. The panel was not opened in that round.
+
+- [ ] The Edit tab does not ask for class skills or level 1 spells after a class change; grant spells from the Spells tab. Pickers are drop-downs, without the lobby's descriptions.
+- [ ] Open the panel in a real client and swap an ancestry by hand: the sprite swap is only fully checked there.
+
 ## Later work
 
 Keep the five stages above first. Pull in spells, items, encounter or AI fixes as needed for a specific feature.

@@ -175,6 +175,6 @@ public sealed partial class CFGameMasterSystem
     {
         T? component = null;
         if (TryComp(source, out component))
-            EntityManager.TryCopyComponent(source, target, ref component, out _);
+            TryCopyComponent(source, target, ref component, out _);
     }
 }

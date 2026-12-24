@@ -5,7 +5,7 @@ using Content.Shared.Eui;
 namespace Content.Client.CF.GameMaster;
 
 /// <summary>The GM panel's window on the client. The server opens it by this name and checks every message.</summary>
-public sealed class CFGameMasterEui : BaseEui
+public sealed partial class CFGameMasterEui : BaseEui
 {
     [Dependency] private IEntityManager _entities = default!;
 
@@ -23,6 +23,8 @@ public sealed class CFGameMasterEui : BaseEui
         _window.OnResolve += (number, approve) => SendMessage(new CFGmResolveMessage(number, approve));
         _window.OnGiveXp += (entity, amount, party) => SendMessage(new CFGmGiveXpMessage(entity, amount, party));
         _window.OnGiveCoins += (entity, copper) => SendMessage(new CFGmGiveCoinsMessage(entity, copper));
+        _window.OnApplyBuild += (entity, build, species) => SendMessage(new CFGmApplyBuildMessage(entity, build, species));
+        _window.OnGrantSpell += (entity, spell) => SendMessage(new CFGmGrantSpellMessage(entity, spell));
     }
 
     public override void Opened()
