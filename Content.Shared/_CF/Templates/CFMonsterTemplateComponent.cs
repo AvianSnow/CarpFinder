@@ -12,7 +12,7 @@ namespace Content.Shared.CF.Templates;
 /// On a creature with templates: which it has, and the creature as it was before the first, which every change
 /// starts from. Removed with the last template, when the creature is put back as it was.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, Access(typeof(CFMonsterTemplateSystem))]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), Access(typeof(CFMonsterTemplateSystem))]
 public sealed partial class CFMonsterTemplateComponent : Component
 {
     /// <summary>The templates on the creature, in the order they were put on (they apply in their own order).</summary>

@@ -40,6 +40,7 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedPointLightSystem _lights = default!;
 
     /// <summary>The templates on a creature, in the order they were put on.</summary>
     public IReadOnlyList<ProtoId<CFMonsterTemplatePrototype>> Of(EntityUid creature)
@@ -193,6 +194,7 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
         Dirty(uid, combat);
         if (list.Count == 0)
         {
+            Light(uid, comp, null);
             SetThresholds(uid, combat, comp.Snapshot, down, restore: true);
             RemComp<CFMonsterTemplateComponent>(uid);
             return true;
@@ -201,6 +203,7 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
         SetThresholds(uid, combat, comp.Snapshot, down, restore: false);
         comp.Templates = list;
         comp.Look = CombinedLook(templates);
+        Light(uid, comp, comp.Look);
         _metadata.SetEntityName(uid, Named(comp.Snapshot.Name, templates));
         Dirty(uid, comp);
         return true;
@@ -228,6 +231,34 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
             .ToList();
         words.Add(name);
         return string.Join(" ", words);
+    }
+
+    /// <summary>
+    /// Gives the creature the look's glow, or takes it away. A creature with a light of its own keeps it as it is, and
+    /// only a light a template gave is ever removed.
+    /// </summary>
+    private void Light(EntityUid uid, CFMonsterTemplateComponent comp, CFTemplateLook? look)
+    {
+        if (look is not { LightRadius: > 0 })
+        {
+            if (comp.AddedLight)
+                _lights.RemoveLightDeferred(uid);
+            comp.AddedLight = false;
+            return;
+        }
+
+        if (!comp.AddedLight)
+        {
+            if (_lights.TryGetLight(uid, out _))
+                return;
+
+            comp.AddedLight = true;
+        }
+
+        var light = _lights.EnsureLight(uid);
+        _lights.SetRadius(uid, look.LightRadius, light);
+        _lights.SetColor(uid, look.LightColor, light);
+        _lights.SetEnabled(uid, true, light);
     }
 
     private static CFTemplateLook? CombinedLook(List<CFMonsterTemplatePrototype> templates)
