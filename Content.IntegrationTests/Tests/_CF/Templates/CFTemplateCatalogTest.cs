@@ -90,7 +90,7 @@ public sealed class CFTemplateCatalogTest : GameTest
                 foreach (var trait in template.AddTraits)
                     Assert.That(traits, Does.Contain(trait), $"{id} adds {trait}.");
 
-                SEntMan.TryGetComponent(beast, out CFConditionImmunityComponent? immunity);
+                SEntMan.TryGetComponent(beast, out CFConditionImmunityComponent immunity);
                 foreach (var condition in template.ImmuneConditions)
                     Assert.That(immunity?.Conditions, Does.Contain(condition), $"{id} is immune to {condition}.");
                 foreach (var trait in template.ImmuneTraits)
@@ -98,7 +98,7 @@ public sealed class CFTemplateCatalogTest : GameTest
                 if (template.ImmunePrecision)
                     Assert.That(immunity?.Precision, Is.True);
 
-                SEntMan.TryGetComponent(beast, out CFResistancesComponent? res);
+                SEntMan.TryGetComponent(beast, out CFResistancesComponent res);
                 foreach (var entry in template.Resistances)
                 {
                     var amount = entry.Immunity ? 9999
@@ -113,7 +113,7 @@ public sealed class CFTemplateCatalogTest : GameTest
                 Assert.That(combat.PrintedFortitude, Is.EqualTo(5 + template.Numbers + template.Saves));
                 Assert.That(combat.PrintedWill, Is.EqualTo(3 + template.Numbers + template.Saves));
 
-                SEntMan.TryGetComponent(beast, out CFSensesComponent? senses);
+                SEntMan.TryGetComponent(beast, out CFSensesComponent senses);
                 if (template.Darkvision)
                     Assert.That(senses?.Darkvision, Is.True, $"{id} has darkvision.");
                 if (template.ImpreciseFeet > 0)
@@ -145,7 +145,7 @@ public sealed class CFTemplateCatalogTest : GameTest
                 foreach (var (kind, value) in template.InnateConditions)
                     Assert.That(SEntMan.GetComponent<CFInnateConditionsComponent>(beast).Conditions[kind], Is.EqualTo(value));
 
-                var actions = SEntMan.TryGetComponent(beast, out ActionsComponent? held)
+                var actions = SEntMan.TryGetComponent(beast, out ActionsComponent held)
                     ? held.Actions.Select(a => SEntMan.GetComponent<MetaDataComponent>(a).EntityPrototype?.ID).ToList()
                     : new();
                 foreach (var action in template.Actions)

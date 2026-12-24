@@ -90,8 +90,9 @@ public sealed class CFMonsterTemplateTest : GameTest
 
     private static readonly ProtoId<CFMonsterTemplatePrototype> Elite = "Elite";
     private static readonly ProtoId<CFMonsterTemplatePrototype> Weak = "Weak";
-    private static readonly ProtoId<CFMonsterTemplatePrototype> Blue = "TemplateTestBlue";
-    private static readonly ProtoId<CFMonsterTemplatePrototype> Red = "TemplateTestRed";
+    // Properties, not fields: the YAML linter checks ProtoId fields, and test prototypes are not in Resources.
+    private static ProtoId<CFMonsterTemplatePrototype> Blue => "TemplateTestBlue";
+    private static ProtoId<CFMonsterTemplatePrototype> Red => "TemplateTestRed";
 
     private CFDevMap _map = default!;
 
@@ -106,7 +107,7 @@ public sealed class CFMonsterTemplateTest : GameTest
 
     private int Weakness(EntityUid uid, string type)
     {
-        if (!SEntMan.TryGetComponent(uid, out CFResistancesComponent? res))
+        if (!SEntMan.TryGetComponent(uid, out CFResistancesComponent res))
             return 0;
 
         return res.Entries.Where(e => e.Weakness && e.DamageType == type).Select(e => e.Amount).DefaultIfEmpty(0).Max();

@@ -76,7 +76,8 @@ public sealed class CFTemplateGmTest : GameTest
     lightColor: '#FF0000'
 ";
 
-    private static readonly ProtoId<CFMonsterTemplatePrototype> Look = "TemplateTestLook";
+    // A property, not a field: the YAML linter checks ProtoId fields, and test prototypes are not in Resources.
+    private static ProtoId<CFMonsterTemplatePrototype> Look => "TemplateTestLook";
 
     private Color ClientColor(EntityUid server)
     {
