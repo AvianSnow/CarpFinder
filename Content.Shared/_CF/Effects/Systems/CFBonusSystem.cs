@@ -515,6 +515,20 @@ public sealed partial class CFBonusSystem : EntitySystem
         });
     }
 
+    /// <summary>A lasting resistance, weakness or immunity filed under <paramref name="source"/>.</summary>
+    public void AddSourcedResistance(EntityUid uid, string source, CFActiveResistance entry)
+    {
+        entry.Source = source;
+        EnsureComp<CFResistancesComponent>(uid).Entries.Add(entry);
+    }
+
+    /// <summary>Takes away every entry filed under <paramref name="source"/>, and nothing else.</summary>
+    public void RemoveResistancesFrom(EntityUid uid, string source)
+    {
+        if (TryComp(uid, out CFResistancesComponent? comp))
+            comp.Entries.RemoveAll(entry => entry.Source == source);
+    }
+
     /// <summary>
     /// Applies the highest weakness and the highest resistance that match the damage type.
     /// Resistance cannot take damage below 0.

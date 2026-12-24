@@ -49,6 +49,10 @@ public sealed partial class CFActiveResistance
     [DataField]
     public bool LevelWhileUnleashed;
 
+    /// <summary>What put the entry there, so it can be taken away alone (a monster template's). Null for the rest.</summary>
+    [DataField]
+    public string? Source;
+
     /// <summary>Zero means it never ends: a creature's printed resistances and immunities, and character options.</summary>
     [DataField]
     public TimeSpan Expires;
