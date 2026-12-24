@@ -101,6 +101,57 @@ public sealed class CFGameMasterRulesTest : GameTest
     }
 
     [Test]
+    public async Task TheOverlayCarriesBoostsSkillsTheAncestryFeatAndSpells()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var current = Fighter();
+            var edited = current.Clone();
+            edited.AncestryFeat = "CFCooperativeNature";
+            edited.AncestryFreeBoosts = new() { CFAbility.Strength };
+            edited.BackgroundBoost = CFAbility.Dexterity;
+            edited.BackgroundFreeBoost = CFAbility.Wisdom;
+            edited.FreeBoosts = new() { CFAbility.Strength, CFAbility.Dexterity, CFAbility.Constitution, CFAbility.Wisdom };
+            edited.BackgroundTrainedSkills = new() { "Acrobatics" };
+            edited.ClassTrainedSkills = new() { "Intimidation" };
+            edited.Spells = new() { new CFSpellPick { Rank = 0, Index = 0, Spell = "Light" } };
+
+            var result = CFGameMasterRules.Overlay(current, edited);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.AncestryFeat?.Id, Is.EqualTo("CFCooperativeNature"));
+                Assert.That(result.AncestryFreeBoosts, Is.EqualTo(new[] { CFAbility.Strength }));
+                Assert.That(result.BackgroundBoost, Is.EqualTo(CFAbility.Dexterity));
+                Assert.That(result.BackgroundFreeBoost, Is.EqualTo(CFAbility.Wisdom));
+                Assert.That(result.FreeBoosts, Has.Count.EqualTo(4));
+                Assert.That(result.BackgroundTrainedSkills.Select(s => s.Id), Is.EqualTo(new[] { "Acrobatics" }));
+                Assert.That(result.ClassTrainedSkills.Select(s => s.Id), Is.EqualTo(new[] { "Intimidation" }));
+                Assert.That(result.Spells.Select(s => s.Spell.Id), Is.EqualTo(new[] { "Light" }));
+            });
+        });
+    }
+
+    [Test]
+    public async Task ANewAncestryDropsItsOldFeatAndBoosts()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var current = Fighter();
+            current.AncestryFeat = "CFCooperativeNature";
+            current.AncestryFreeBoosts = new() { CFAbility.Strength, CFAbility.Dexterity };
+
+            var result = CFGameMasterRules.PrepareEdit(Prototypes, current, current.Clone(), "Human", "Elf");
+
+            Assert.That(result.AncestryFeat, Is.Null, "A human feat does not go with an elf.");
+            Assert.That(result.AncestryFreeBoosts, Is.Empty, "The new ancestry's boosts are picked again.");
+
+            var same = CFGameMasterRules.PrepareEdit(Prototypes, current, current.Clone(), "Human", "Human");
+            Assert.That(same.AncestryFeat?.Id, Is.EqualTo("CFCooperativeNature"), "The same ancestry keeps them.");
+        });
+    }
+
+    [Test]
     public async Task KeepingTheClassKeepsLaterPicks()
     {
         await Server.WaitAssertion(() =>

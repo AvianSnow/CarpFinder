@@ -25,7 +25,8 @@ public static class CFGameMasterRules
 
     /// <summary>
     /// The server's build with only what the panel edits taken from the GM's: heritage, background, class, its options,
-    /// deity and level 1 class feat. Anything else changed since the GM's tab loaded (a level taken, a retraining
+    /// deity, the level 1 class and ancestry feats, the level 1 ability boosts, background and class skills, and the
+    /// level 1 spells. Anything else changed since the GM's tab loaded (a level taken, a retraining
     /// answered) stays as the server has it, and a forged message cannot rewrite fields the panel does not show.
     /// </summary>
     public static CFCharacterBuildData Overlay(CFCharacterBuildData current, CFCharacterBuildData edited)
@@ -37,6 +38,15 @@ public static class CFGameMasterRules
         result.ClassChoices = edited.ClassChoices.ToList();
         result.Deity = edited.Deity;
         result.ClassFeat = edited.ClassFeat;
+        result.AncestryFeat = edited.AncestryFeat;
+        result.AlternateAncestryBoosts = edited.AlternateAncestryBoosts;
+        result.AncestryFreeBoosts = edited.AncestryFreeBoosts.ToList();
+        result.BackgroundBoost = edited.BackgroundBoost;
+        result.BackgroundFreeBoost = edited.BackgroundFreeBoost;
+        result.FreeBoosts = edited.FreeBoosts.ToList();
+        result.BackgroundTrainedSkills = edited.BackgroundTrainedSkills.ToList();
+        result.ClassTrainedSkills = edited.ClassTrainedSkills.ToList();
+        result.Spells = edited.Spells.Select(pick => pick.Copy()).ToList();
         return result;
     }
 
@@ -56,6 +66,25 @@ public static class CFGameMasterRules
 
         if (result.Class != current.Class)
             ClearClass(prototypes, result, current);
+
+        if (oldAncestry != newAncestry)
+        {
+            // The old ancestry's feats and free boosts were picked for it: the new one's are picked again.
+            if (result.AncestryFeat is { } feat && (!prototypes.TryIndex(feat, out var featProto) || !featProto.Fits(newAncestry, 1)))
+            {
+                result.OptionPicks.RemoveAll(p => p.Source == feat.Id);
+                result.AncestryFeat = null;
+            }
+
+            if (result.AncestryFeatLevel5 is { } later && (!prototypes.TryIndex(later, out var laterProto) || !laterProto.Fits(newAncestry, 5)))
+            {
+                result.OptionPicks.RemoveAll(p => p.Source == later.Id);
+                result.AncestryFeatLevel5 = null;
+            }
+
+            if (result.AncestryFreeBoosts.SequenceEqual(current.AncestryFreeBoosts))
+                result.ResetAncestryBoosts();
+        }
 
         if (result.Heritage is { } heritage
             && (!prototypes.TryIndex(heritage, out var proto)

@@ -218,6 +218,37 @@ public sealed class CFGameMasterWindowTest : GameTest
     }
 
     [Test]
+    public async Task TheEditTabFoldsAndOffersEveryLevelOnePick()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var tab = new CFGmEditTab();
+            tab.Load("Mira", 1, 0, FighterBuild(), "Human");
+
+            Assert.That(tab.SectionTitles, Is.EqualTo(new[] { "Origin", "Background", "Class", "Ability boosts", "Spells" }));
+            Assert.That(tab.IsOpen("Origin"), Is.True, "The first section starts open.");
+            Assert.That(tab.IsOpen("Ability boosts"), Is.False);
+
+            tab.SetOpen("Ability boosts", true);
+            tab.SetFreeBoost(0, CFAbility.Strength);
+            Assert.That(tab.IsOpen("Ability boosts"), Is.True, "Editing inside a section keeps it open.");
+            Assert.That(tab.Edited!.FreeBoosts, Does.Contain(CFAbility.Strength));
+            Assert.That(tab.ApplyButton.Disabled, Is.False, "A boost is a change to apply.");
+
+            tab.SetClassSkill(0, "Intimidation");
+            Assert.That(tab.Edited.ClassTrainedSkills.Select(s => s.Id), Does.Contain("Intimidation"));
+            tab.SetAncestryFeat("CFCooperativeNature");
+            Assert.That(tab.Edited.AncestryFeat?.Id, Is.EqualTo("CFCooperativeNature"));
+            Assert.That(tab.ClassSkillSlots, Is.GreaterThan(0), "A Fighter picks class skills.");
+
+            tab.SetClass("Wizard");
+            Assert.That(tab.SpellSlots(0), Is.GreaterThan(0), "A Wizard picks cantrips.");
+            tab.SetSpell(0, 0, "Light");
+            Assert.That(tab.Edited.Spells.Exists(p => p.Rank == 0 && p.Spell.Id == "Light"), Is.True);
+        });
+    }
+
+    [Test]
     public async Task AReadOnlySheetDoesNotRoll()
     {
         await Client.WaitAssertion(() =>
