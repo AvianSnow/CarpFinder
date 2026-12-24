@@ -403,8 +403,23 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
         RollCheck(name, row.ModifierValue);
     }
 
+    /// <summary>
+    /// A sheet shown to someone else, as the GM panel shows a player's: clicking it rolls nothing, since the roll would
+    /// be the viewer's and not the character's.
+    /// </summary>
+    public bool ReadOnly { get; set; }
+
     private void RollCheck(string label, int modifier)
     {
+        TryRoll(label, modifier);
+    }
+
+    /// <summary>Rolls a check into chat, unless the sheet is <see cref="ReadOnly"/>. Returns whether it rolled.</summary>
+    internal bool TryRoll(string label, int modifier)
+    {
+        if (ReadOnly)
+            return false;
+
         var d20 = _random.Next(1, 21);
         var total = d20 + modifier;
         _chat.SendMessage(
@@ -414,6 +429,7 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
                 ("mod", CFSkills.FormatSigned(modifier)),
                 ("total", total)),
             ChatSelectChannel.Emotes);
+        return true;
     }
 
     private static string AbilityAbbr(CFAbility ability) => ability switch

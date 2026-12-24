@@ -4,14 +4,45 @@ using Content.Shared.Eui;
 
 namespace Content.Client.CF.GameMaster;
 
-/// <summary>The GM panel's window on the client. The server opens it by this name.</summary>
+/// <summary>The GM panel's window on the client. The server opens it by this name and checks every message.</summary>
 public sealed class CFGameMasterEui : BaseEui
 {
+    [Dependency] private IEntityManager _entities = default!;
+
+    private readonly CFGameMasterWindow _window;
+
     public CFGameMasterEuiState? State { get; private set; }
+
+    public CFGameMasterEui()
+    {
+        IoCManager.InjectDependencies(this);
+        _window = new CFGameMasterWindow();
+        _window.OnClose += () => SendMessage(new CloseEuiMessage());
+        _window.OnSelect += entity => SendMessage(new CFGmSelectMessage(entity));
+        _window.OnRefresh += () => SendMessage(new CFGmRefreshMessage());
+        _window.OnResolve += (number, approve) => SendMessage(new CFGmResolveMessage(number, approve));
+        _window.OnGiveXp += (entity, amount, party) => SendMessage(new CFGmGiveXpMessage(entity, amount, party));
+        _window.OnGiveCoins += (entity, copper) => SendMessage(new CFGmGiveCoinsMessage(entity, copper));
+    }
+
+    public override void Opened()
+    {
+        base.Opened();
+        _window.OpenCentered();
+    }
+
+    public override void Closed()
+    {
+        base.Closed();
+        _window.Close();
+    }
 
     public override void HandleState(EuiStateBase state)
     {
-        if (state is CFGameMasterEuiState gm)
-            State = gm;
+        if (state is not CFGameMasterEuiState gm)
+            return;
+
+        State = gm;
+        _window.SetState(gm, _entities);
     }
 }

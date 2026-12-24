@@ -93,6 +93,17 @@
         HorizontalExpand="True"
         AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
         />
+    <!-- The GM panel, for admins only. -->
+    <ui:MenuButton
+        Name="CFGameMasterButton"
+        Access="Internal"
+        Icon="{xe:Tex '/Textures/Interface/gavel.svg.192dpi.png'}"
+        ToolTip="{Loc 'cf-gm-button-tooltip'}"
+        MinSize="42 64"
+        HorizontalExpand="True"
+        Visible="False"
+        AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
+        />
     <!-- CarpFinder end -->
     <ui:MenuButton
         Name="AdminButton"

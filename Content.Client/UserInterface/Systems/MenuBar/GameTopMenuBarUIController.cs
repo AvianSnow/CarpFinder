@@ -1,5 +1,6 @@
 using Content.Client.CF.Languages;
 using Content.Client.CF.Party;
+using Content.Client.CF.GameMaster;
 using Content.Client.UserInterface.Systems.Actions;
 using Content.Client.UserInterface.Systems.Admin;
 using Content.Client.UserInterface.Systems.Bwoink;
@@ -28,6 +29,7 @@ public sealed partial class GameTopMenuBarUIController : UIController
     [Dependency] private EmotesUIController _emotes = default!;
     [Dependency] private CFLanguageMenuUIController _cfLanguage = default!; // CarpFinder: the language menu
     [Dependency] private CFPartyMenuUIController _cfParty = default!; // CarpFinder: the party menu
+    [Dependency] private CFGameMasterUIController _cfGm = default!; // CarpFinder: the GM panel
 
     private GameTopMenuBar? GameTopMenuBar => UIManager.GetActiveUIWidgetOrNull<GameTopMenuBar>();
 
@@ -53,6 +55,7 @@ public sealed partial class GameTopMenuBarUIController : UIController
         _emotes.UnloadButton();
         _cfLanguage.UnloadButton(); // CarpFinder: the language menu
         _cfParty.UnloadButton(); // CarpFinder: the party menu
+        _cfGm.UnloadButton(); // CarpFinder: the GM panel
     }
 
     public void LoadButtons()
@@ -68,5 +71,6 @@ public sealed partial class GameTopMenuBarUIController : UIController
         _emotes.LoadButton();
         _cfLanguage.LoadButton(); // CarpFinder: the language menu
         _cfParty.LoadButton(); // CarpFinder: the party menu
+        _cfGm.LoadButton(); // CarpFinder: the GM panel
     }
 }

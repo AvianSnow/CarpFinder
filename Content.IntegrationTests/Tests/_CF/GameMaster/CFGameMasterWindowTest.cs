@@ -1,0 +1,127 @@
+#nullable enable
+using System.Collections.Generic;
+using System.Numerics;
+using Content.Client.CF.Character;
+using Content.Client.CF.GameMaster;
+using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.Systems.MenuBar.Widgets;
+using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Tests.CF.UserInterface;
+using Content.IntegrationTests.Tests.Interaction;
+using Content.Server.Administration.Managers;
+using Content.Shared.CF.Character;
+using Content.Shared.CF.GameMaster;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Maths;
+
+namespace Content.IntegrationTests.Tests.CF.GameMaster;
+
+/// <summary>The GM panel's window on the client: it fits a small screen, and its sheet does not roll.</summary>
+[TestFixture]
+[TestOf(typeof(CFGameMasterWindow))]
+public sealed class CFGameMasterWindowTest : GameTest
+{
+    private static CFGameMasterEuiState SampleState(NetEntity? shown = null)
+    {
+        var rows = new List<CFGmPlayerRow>();
+        string[] names = { "Mira Thornwood", "Brakka Ironhide", "Sel of the Long Road", "Pip", "Ondrel Vask", "Ysolde Marchbanks-Fairweather" };
+        for (var i = 0; i < names.Length; i++)
+        {
+            var request = i == 1 ? new CFGmRequest(7, 3, CFLevelSlot.SkillIncrease, "Athletics", "Nature") : null;
+            var entity = i == 1 && shown is { } net ? net : new NetEntity(100 + i);
+            rows.Add(new CFGmPlayerRow(entity, names[i], "player" + i, "Human", "SkilledHuman",
+                "cf-background-acrobat", "Fighter", 3 + i, 20 + i, 40, 2450 + i * 100, 5230, i % 2 == 0 ? "Adventurers" : null, request));
+        }
+
+        return new CFGameMasterEuiState(rows, rows[1].Entity, "Gave 100 XP to Brakka Ironhide.");
+    }
+
+    [Test]
+    [TestCase(1280, 800)]
+    [TestCase(1024, 640)]
+    public async Task TheWindowFitsSmallScreens(int width, int height)
+    {
+        CFGameMasterWindow window = null!;
+        var outside = new List<string>();
+        await Client.WaitPost(() =>
+        {
+            window = new CFGameMasterWindow();
+            window.OpenCentered();
+            window.SetSize = new Vector2(width, height);
+            LayoutContainer.SetPosition(window, Vector2.Zero);
+            // A body the client knows, so the sheet is drawn and laid out too.
+            var body = Client.EntMan.Spawn("MobHuman");
+            window.SetState(SampleState(Client.EntMan.GetNetEntity(body)), Client.EntMan);
+            Assert.That(window.Sheet.Visible, Is.True, "The chosen character's sheet is shown.");
+        });
+
+        try
+        {
+            for (var tab = 0; tab < window.Tabs.ChildCount; tab++)
+            {
+                var current = tab;
+                await Client.WaitPost(() => window.Tabs.CurrentTab = current);
+                await Pair.RunTicksSync(3);
+                await Client.WaitPost(() =>
+                    CFSmallScreenTest.FindOutside(window, UIBox2.FromDimensions(window.GlobalPosition, window.Size), $"tab {current}", outside));
+            }
+        }
+        finally
+        {
+            await Client.WaitPost(() => window.Close());
+        }
+
+        Assert.That(outside, Is.Empty, $"At {width} by {height}, cut off:\n{string.Join("\n", outside)}");
+    }
+
+    [Test]
+    public async Task TheApprovalsListTheRequests()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var window = new CFGameMasterWindow();
+            window.SetState(SampleState(), Client.EntMan);
+            var resolved = new List<(int, bool)>();
+            window.OnResolve += (number, approve) => resolved.Add((number, approve));
+
+            Assert.That(window.ApprovalCount, Is.EqualTo(1));
+            window.Resolve(7, true);
+            Assert.That(resolved, Is.EqualTo(new[] { (7, true) }));
+        });
+    }
+
+    [Test]
+    public async Task AReadOnlySheetDoesNotRoll()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var sheet = new CFCharacterSheetTab { ReadOnly = true };
+            Assert.That(sheet.TryRoll("Athletics", 5), Is.False);
+        });
+    }
+}
+
+/// <summary>The GM button on the top bar is only there for an admin.</summary>
+[TestFixture]
+public sealed class CFGameMasterButtonTest : InteractionTest
+{
+    public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true, DummyTicker = false };
+
+    [Test]
+    public async Task TheButtonIsForAdminsOnly()
+    {
+        MenuButton? button = null;
+        await Client.WaitAssertion(() =>
+        {
+            button = Client.ResolveDependency<IUserInterfaceManager>().GetActiveUIWidgetOrNull<GameTopMenuBar>()?.CFGameMasterButton;
+            Assert.That(button, Is.Not.Null);
+            Assert.That(button!.Visible, Is.True, "The test player is an admin.");
+        });
+
+        await Server.WaitPost(() => Server.ResolveDependency<IAdminManager>().DeAdmin(ServerSession!));
+        await RunTicks(5);
+        await Client.WaitAssertion(() => Assert.That(button!.Visible, Is.False, "Not an admin: no GM button."));
+    }
+}

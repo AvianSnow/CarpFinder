@@ -1,0 +1,131 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:character="clr-namespace:Content.Client.CF.Character"
+               x:Class="Content.Client.CF.GameMaster.CFGameMasterWindow"
+               Title="{Loc 'cf-gm-title'}"
+               MinSize="760 520"
+               SetSize="980 720">
+    <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+        <!-- The sidebar: the approvals waiting, then every player character. -->
+        <BoxContainer Orientation="Vertical"
+                      SetWidth="250"
+                      SeparationOverride="4">
+            <Button Name="ApprovalsButton"
+                    Access="Public"
+                    ToggleMode="True"
+                    ClipText="True" />
+            <LineEdit Name="SearchBox"
+                      Access="Public"
+                      PlaceHolder="{Loc 'cf-gm-search'}" />
+            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                <BoxContainer Name="PlayerList"
+                              Access="Public"
+                              Orientation="Vertical"
+                              SeparationOverride="2" />
+            </ScrollContainer>
+            <Label Name="EmptyLabel"
+                   Access="Public"
+                   Text="{Loc 'cf-gm-no-players'}"
+                   StyleClasses="LabelSubText"
+                   Visible="False" />
+            <Button Name="RefreshButton"
+                    Access="Public"
+                    Text="{Loc 'cf-gm-refresh'}" />
+        </BoxContainer>
+
+        <!-- The chosen character, or the approvals. -->
+        <BoxContainer Orientation="Vertical"
+                      HorizontalExpand="True"
+                      SeparationOverride="6">
+            <BoxContainer Name="Header"
+                          Access="Public"
+                          Orientation="Horizontal"
+                          SeparationOverride="8">
+                <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                    <Label Name="NameLabel"
+                           Access="Public"
+                           StyleClasses="LabelHeading"
+                           ClipText="True" />
+                    <Label Name="SummaryLabel"
+                           Access="Public"
+                           ClipText="True" />
+                    <Label Name="DetailLabel"
+                           Access="Public"
+                           StyleClasses="LabelSubText"
+                           ClipText="True" />
+                </BoxContainer>
+                <Button Name="QuickXpButton"
+                        Access="Public"
+                        Text="{Loc 'cf-gm-quick-xp'}"
+                        VerticalAlignment="Center" />
+                <Button Name="QuickGoldButton"
+                        Access="Public"
+                        Text="{Loc 'cf-gm-quick-gold'}"
+                        VerticalAlignment="Center" />
+            </BoxContainer>
+
+            <TabContainer Name="Tabs"
+                          Access="Public"
+                          VerticalExpand="True">
+                <ScrollContainer Name="SheetTab" HScrollEnabled="False">
+                    <BoxContainer Orientation="Vertical">
+                        <Label Name="NotInViewLabel"
+                               Access="Public"
+                               Text="{Loc 'cf-gm-not-in-view'}"
+                               StyleClasses="LabelSubText"
+                               Visible="False" />
+                        <character:CFCharacterSheetTab Name="Sheet" Access="Public" />
+                    </BoxContainer>
+                </ScrollContainer>
+                <BoxContainer Name="EditTab"
+                              Access="Public"
+                              Orientation="Vertical">
+                    <Label Text="{Loc 'cf-gm-edit-soon'}" StyleClasses="LabelSubText" />
+                </BoxContainer>
+                <BoxContainer Name="SpellsTab"
+                              Access="Public"
+                              Orientation="Vertical">
+                    <Label Text="{Loc 'cf-gm-spells-soon'}" StyleClasses="LabelSubText" />
+                </BoxContainer>
+                <ScrollContainer Name="GiveTab" HScrollEnabled="False">
+                    <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="4">
+                        <Label Text="{Loc 'cf-gm-give-xp'}" StyleClasses="LabelHeading" />
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                            <LineEdit Name="XpEdit" Access="Public" MinWidth="100" PlaceHolder="0" />
+                            <Button Name="MinorButton" Access="Public" Text="{Loc 'cf-gm-xp-minor'}" />
+                            <Button Name="ModerateButton" Access="Public" Text="{Loc 'cf-gm-xp-moderate'}" />
+                            <Button Name="MajorButton" Access="Public" Text="{Loc 'cf-gm-xp-major'}" />
+                        </BoxContainer>
+                        <CheckBox Name="PartyCheck" Access="Public" Text="{Loc 'cf-gm-whole-party'}" />
+                        <Button Name="GiveXpButton" Access="Public" Text="{Loc 'cf-gm-give-xp-button'}" HorizontalAlignment="Left" />
+
+                        <Label Text="{Loc 'cf-gm-give-coins'}" StyleClasses="LabelHeading" />
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                            <LineEdit Name="PlatinumEdit" Access="Public" MinWidth="60" PlaceHolder="0" />
+                            <Label Text="{Loc 'cf-gm-pp'}" VerticalAlignment="Center" />
+                            <LineEdit Name="GoldEdit" Access="Public" MinWidth="60" PlaceHolder="0" />
+                            <Label Text="{Loc 'cf-gm-gp'}" VerticalAlignment="Center" />
+                            <LineEdit Name="SilverEdit" Access="Public" MinWidth="60" PlaceHolder="0" />
+                            <Label Text="{Loc 'cf-gm-sp'}" VerticalAlignment="Center" />
+                            <LineEdit Name="CopperEdit" Access="Public" MinWidth="60" PlaceHolder="0" />
+                            <Label Text="{Loc 'cf-gm-cp'}" VerticalAlignment="Center" />
+                        </BoxContainer>
+                        <Button Name="GiveCoinsButton" Access="Public" Text="{Loc 'cf-gm-give-coins-button'}" HorizontalAlignment="Left" />
+                    </BoxContainer>
+                </ScrollContainer>
+                <ScrollContainer Name="ApprovalsTab" HScrollEnabled="False">
+                    <BoxContainer Name="ApprovalList"
+                                  Access="Public"
+                                  Orientation="Vertical"
+                                  SeparationOverride="4"
+                                  Margin="4" />
+                </ScrollContainer>
+            </TabContainer>
+
+            <Label Name="NoticeLabel"
+                   Access="Public"
+                   StyleClasses="LabelSubText"
+                   ClipText="True" />
+        </BoxContainer>
+    </BoxContainer>
+</DefaultWindow>
