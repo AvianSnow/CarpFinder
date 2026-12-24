@@ -201,14 +201,14 @@ public sealed class CFAdventureSiteTest : GameTest
         Assert.Multiple(() =>
         {
             Assert.That(weak.All(w => w), "Everything is made weak before giving up.");
-            Assert.That(cost, Is.EqualTo(120), "Two weak ghouls (30 each) and four weak guards (15 each).");
+            Assert.That(cost, Is.EqualTo(100), "Two weak ghouls (level -1 by Monster Core, 20 each) and four weak guards (15 each).");
         });
 
         var (fewWeak, fewCost) = CFEncounterRules.WeakenToFit(new List<int> { 1, 1, 1 }, 1, 100);
         Assert.Multiple(() =>
         {
-            Assert.That(fewCost, Is.LessThanOrEqualTo(100), "Three ghouls (120) fit 100 with two made weak.");
-            Assert.That(fewWeak.Count(w => w), Is.EqualTo(2), "Only as many are made weak as it takes.");
+            Assert.That(fewCost, Is.LessThanOrEqualTo(100), "Three ghouls (120) fit 100 with one made weak (40 + 40 + 20).");
+            Assert.That(fewWeak.Count(w => w), Is.EqualTo(1), "Only as many are made weak as it takes.");
         });
 
         var (keep, _, trimmed) = CFEncounterRules.TrimToFit(levels, 1, CFEncounterRules.Budget(CFThreat.Low, 2));

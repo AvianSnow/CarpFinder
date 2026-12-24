@@ -330,4 +330,33 @@ public sealed class CFMonsterTemplateTest : GameTest
             });
         });
     }
+
+    [Test]
+    public async Task WeakAtLevelOneIsLevelMinusOne()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var beast = Spawn();
+            SEntMan.System<CFAdjustmentSystem>().Adjust(beast, CFAdjustmentKind.Weak);
+            Assert.Multiple(() =>
+            {
+                Assert.That(Combat(beast).Level, Is.EqualTo(-1), "Monster Core: weak at level 1 goes down 2.");
+                Assert.That(Templates.Of(beast), Is.EquivalentTo(new[] { Weak }));
+            });
+        });
+    }
+
+    [Test]
+    public async Task EliteAtLevelZeroGainsTwo()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var beast = Spawn();
+            Combat(beast).Level = 0;
+            SEntMan.System<CFAdjustmentSystem>().Adjust(beast, CFAdjustmentKind.Elite);
+            Assert.That(Combat(beast).Level, Is.EqualTo(2));
+        });
+    }
 }

@@ -4,6 +4,7 @@ using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
+using Content.Shared.CF.Templates;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -38,17 +39,26 @@ public sealed partial class CFAdventureSiteSystem
         }
 
         var levels = BossLevels(spawner);
+        // Monster Core's steps: an elite of level 0 or lower goes up 2, a weak level 1 down 2.
+        int Step(CFAdjustmentKind kind, int level)
+        {
+            return kind switch
+            {
+                CFAdjustmentKind.Elite => CFTemplateRules.LevelStep(CFTemplateAdjustment.Elite, level),
+                CFAdjustmentKind.Weak => CFTemplateRules.LevelStep(CFTemplateAdjustment.Weak, level),
+                _ => 0,
+            };
+        }
+
         int Cost(CFAdjustmentKind kind)
         {
-            var step = kind switch { CFAdjustmentKind.Elite => 1, CFAdjustmentKind.Weak => -1, _ => 0 };
-            return levels.Sum(level => CFEncounterRules.Cost(level + step, partyLevel, false));
+            return levels.Sum(level => CFEncounterRules.Cost(level + Step(kind, level), partyLevel, false));
         }
 
         bool Fits(CFAdjustmentKind kind)
         {
-            var step = kind switch { CFAdjustmentKind.Elite => 1, CFAdjustmentKind.Weak => -1, _ => 0 };
             var max = CFEncounterRules.MaxRelative(CFThreat.Extreme, partyLevel);
-            return levels.All(level => level + step - partyLevel <= max) && Cost(kind) <= budget;
+            return levels.All(level => level + Step(kind, level) - partyLevel <= max) && Cost(kind) <= budget;
         }
 
         var choices = new List<CFAdjustmentKind>();

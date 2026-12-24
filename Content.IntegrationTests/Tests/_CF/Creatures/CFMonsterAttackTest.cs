@@ -309,6 +309,7 @@ public sealed class CFMonsterAttackTest : GameTest
                 Assert.That(combat.ArmorClass, Is.EqualTo(17));
                 Assert.That(combat.Level, Is.EqualTo(2));
                 Assert.That(combat.MaxHp, Is.EqualTo(210), "An elite of level 1 has 10 more Hit Points.");
+                Assert.That(combat.CurrentHp, Is.EqualTo(105), "Its wounds keep their share: half before, half after.");
                 Assert.That(attacks.Attacks[0].Attack, Is.EqualTo(62));
                 Assert.That(attacks.Attacks[0].Bonus, Is.EqualTo(6));
                 Assert.That(combat.PrintedSkills["Athletics"], Is.EqualTo(62));

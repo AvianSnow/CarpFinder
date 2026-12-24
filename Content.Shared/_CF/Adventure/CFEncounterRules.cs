@@ -1,5 +1,6 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Shop;
+using Content.Shared.CF.Templates;
 
 namespace Content.Shared.CF.Adventure;
 
@@ -128,11 +129,11 @@ public static class CFEncounterRules
 
     /// <summary>
     /// What a creature of <paramref name="level"/> costs a party of <paramref name="partyLevel"/>, with the weak
-    /// adjustment (one level lower) when <paramref name="weak"/>. False and 0 outside party level - 4 to + 4.
+    /// adjustment when <paramref name="weak"/> (a level lower, two from level 1: <see cref="CFTemplateRules.LevelStep"/>). False and 0 outside party level - 4 to + 4.
     /// </summary>
     public static bool TryCost(int level, int partyLevel, bool weak, out int xp)
     {
-        return CFExperienceAwards.TryAdversary(level - (weak ? 1 : 0) - partyLevel, out xp) && xp > 0;
+        return CFExperienceAwards.TryAdversary(Weakened(level, weak) - partyLevel, out xp) && xp > 0;
     }
 
     /// <summary>
@@ -142,7 +143,13 @@ public static class CFEncounterRules
     /// </summary>
     public static int Cost(int level, int partyLevel, bool weak)
     {
-        return CFExperienceAwards.CreatureXp(level - (weak ? 1 : 0) - partyLevel);
+        return CFExperienceAwards.CreatureXp(Weakened(level, weak) - partyLevel);
+    }
+
+    /// <summary>The level a creature counts as, weak or not.</summary>
+    public static int Weakened(int level, bool weak)
+    {
+        return weak ? level + CFTemplateRules.LevelStep(CFTemplateAdjustment.Weak, level) : level;
     }
 
     /// <summary>The threat a quest's own fights are built to, by its tier: minor is low, moderate is moderate, major severe.</summary>
