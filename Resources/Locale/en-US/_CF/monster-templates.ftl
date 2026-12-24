@@ -47,6 +47,13 @@ cf-template-refuse-unknown = There is no such template.
 cf-template-refuse-excludes = It cannot have this template beside one it already has.
 cf-template-refuse-traits = This template does not fit this kind of creature.
 
+cf-template-verb = Templates...
+cf-template-verb-message = Put creature templates on this monster, or take them off.
+cf-template-title = Monster templates
+cf-template-hint = Tick a template to put it on; untick it to take it off. Changes last the round.
+cf-template-creature = { $name } (level { $level })
+cf-template-summary = AC { $ac }, { $hp }/{ $max } HP, Fort { $fort }, Ref { $ref }, Will { $will }
+
 ## Test templates, used only by integration tests.
 cf-template-test-blue = blue
 cf-template-test-red = red

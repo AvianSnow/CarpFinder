@@ -1,0 +1,15 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               x:Class="Content.Client.CF.Templates.CFTemplateWindow"
+               Title="{Loc 'cf-template-title'}"
+               MinSize="360 320"
+               SetSize="420 480">
+    <BoxContainer Orientation="Vertical" SeparationOverride="6">
+        <Label Name="CreatureLabel" Access="Public" ClipText="True" StyleClasses="LabelHeading" />
+        <Label Text="{Loc 'cf-template-hint'}" StyleClasses="LabelSubText" />
+        <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+            <BoxContainer Name="Rows" Access="Public" Orientation="Vertical" SeparationOverride="4" />
+        </ScrollContainer>
+        <Label Name="SummaryLabel" Access="Public" ClipText="True" />
+    </BoxContainer>
+</DefaultWindow>

@@ -1,8 +1,23 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Content.Client.CF.Templates;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
+using Content.IntegrationTests.Tests.CF.UserInterface;
+using Content.Server.Administration.Managers;
+using ServerTemplateEui = Content.Server.CF.Templates.CFTemplateEui;
+using Content.Server.EUI;
+using Content.Shared.CF.Combat;
+using Content.Shared.CF.Party;
 using Content.Shared.CF.Templates;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Verbs;
 using Robust.Client.GameObjects;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
@@ -137,5 +152,143 @@ public sealed class CFTemplateGmTest : GameTest
                 Assert.That(own.Color, Is.EqualTo(Color.FromHex("#00FF00")));
             });
         });
+    }
+
+    private ServerTemplateEui Open(EntityUid creature)
+    {
+        var eui = new ServerTemplateEui(creature);
+        Server.ResolveDependency<EuiManager>().OpenEui(eui, Pair.Player!);
+        return eui;
+    }
+
+    private bool HasVerb(EntityUid target, EntityUid user)
+    {
+        var text = Loc.GetString("cf-template-verb");
+        return SEntMan.System<SharedVerbSystem>().GetLocalVerbs(target, user, typeof(Verb)).Any(v => v.Text == text);
+    }
+
+    [Test]
+    public async Task OnlyAnAdminSeesTheVerbAndOnlyOnAMonster()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var gm = SEntMan.SpawnAttachedTo("CFTemplateLookTestBeast", map.Local(0, 0));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, gm);
+            var beast = SEntMan.SpawnAttachedTo("CFTemplateLookTestBeast", map.Local(1, 0));
+            var hero = SEntMan.SpawnAttachedTo("CFTemplateLookTestBeast", map.Local(2, 0));
+            SEntMan.EnsureComponent<CFPlayerCharacterComponent>(hero);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(HasVerb(beast, gm), "An admin gets Templates... on a monster.");
+                Assert.That(HasVerb(hero, gm), Is.False, "Not on a player character.");
+            });
+
+            Server.ResolveDependency<IAdminManager>().DeAdmin(Pair.Player!);
+            Assert.That(HasVerb(beast, gm), Is.False, "Not for a player who is not an admin.");
+        });
+    }
+
+    [Test]
+    public async Task TickingAddsAndUntickingRemoves()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var beast = SEntMan.SpawnAttachedTo("CFTemplateLookTestBeast", map.Local(0, 0));
+            var templates = SEntMan.System<CFMonsterTemplateSystem>();
+            var eui = Open(beast);
+
+            eui.HandleMessage(new CFTemplateSetMessage("Elite", true));
+            Assert.That(templates.Of(beast), Is.EquivalentTo(new[] { new ProtoId<CFMonsterTemplatePrototype>("Elite") }));
+            var state = (CFTemplateEuiState) eui.GetNewState();
+            Assert.Multiple(() =>
+            {
+                Assert.That(state.Rows.Single(r => r.Id == "Elite").On);
+                Assert.That(state.Rows.Single(r => r.Id == "Weak").Refusal, Is.Not.Null, "Weak does not fit beside Elite.");
+                Assert.That(state.Rows.Any(r => r.Id.Contains("Test")), Is.False, "Test templates are not offered.");
+                Assert.That(state.Level, Is.EqualTo(2));
+            });
+
+            eui.HandleMessage(new CFTemplateSetMessage("Elite", false));
+            Assert.That(templates.Of(beast), Is.Empty);
+        });
+    }
+
+    [Test]
+    public async Task ANonAdminMessageIsRefused()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var beast = SEntMan.SpawnAttachedTo("CFTemplateLookTestBeast", map.Local(0, 0));
+            var eui = Open(beast);
+            Server.ResolveDependency<IAdminManager>().DeAdmin(Pair.Player!);
+
+            eui.HandleMessage(new CFTemplateSetMessage("Elite", true));
+            Assert.That(SEntMan.System<CFMonsterTemplateSystem>().Of(beast), Is.Empty);
+        });
+    }
+
+    [Test]
+    public async Task ADeadCreatureStaysDead()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var beast = SEntMan.SpawnAttachedTo("CFTemplateLookTestBeast", map.Local(0, 0));
+            var combat = SEntMan.GetComponent<CFCombatantComponent>(beast);
+            combat.CurrentHp = 0;
+            SEntMan.System<MobStateSystem>().ChangeMobState(beast, MobState.Dead);
+            var eui = Open(beast);
+
+            eui.HandleMessage(new CFTemplateSetMessage("Elite", true));
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.System<CFMonsterTemplateSystem>().Of(beast), Has.Count.EqualTo(1));
+                Assert.That(SEntMan.System<MobStateSystem>().IsDead(beast));
+                Assert.That(combat.CurrentHp, Is.Zero);
+            });
+        });
+    }
+
+    [Test]
+    [TestCase(1280, 800)]
+    [TestCase(1024, 640)]
+    public async Task TheWindowFitsASmallScreen(int width, int height)
+    {
+        CFTemplateWindow window = null!;
+        var outside = new List<string>();
+        await Client.WaitPost(() =>
+        {
+            window = new CFTemplateWindow();
+            window.OpenCentered();
+            window.SetSize = new Vector2(width, height);
+            LayoutContainer.SetPosition(window, Vector2.Zero);
+            var rows = new List<CFTemplateRow>();
+            foreach (var template in CProtoMan.EnumeratePrototypes<CFMonsterTemplatePrototype>())
+            {
+                if (!template.ID.Contains("Test"))
+                    rows.Add(new CFTemplateRow(template.ID, Loc.GetString(template.Name), Loc.GetString(template.Description),
+                        template.ID == "Zombie", template.ID == "Skeleton" ? Loc.GetString("cf-template-refuse-excludes") : null));
+            }
+
+            window.SetState(new CFTemplateEuiState(NetEntity.Invalid, "a very long creature name for a window", 4, rows,
+                "AC 18, 60/80 HP, Fort +9, Ref +7, Will +5"));
+        });
+
+        try
+        {
+            await Pair.RunTicksSync(3);
+            await Client.WaitPost(() =>
+                CFSmallScreenTest.FindOutside(window, UIBox2.FromDimensions(window.GlobalPosition, window.Size), "templates", outside));
+        }
+        finally
+        {
+            await Client.WaitPost(() => window.Close());
+        }
+
+        Assert.That(outside, Is.Empty, $"At {width} by {height}, cut off:\n{string.Join("\n", outside)}");
     }
 }
