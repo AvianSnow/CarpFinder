@@ -550,6 +550,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
             {
                 Agile = opt.NaturalAgile,
                 Finesse = opt.NaturalFinesse,
+                Trip = opt.NaturalTrip,
+                Disarm = opt.NaturalDisarm,
                 Unarmed = true,
                 Deadly = opt.NaturalDeadly,
                 Versatile = opt.NaturalVersatile.Length > 0 ? new[] { opt.NaturalVersatile } : Array.Empty<string>(),

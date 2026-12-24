@@ -109,12 +109,13 @@ public sealed partial class CFManeuverSystem
                         || !TryComp(target, out PhysicsComponent? body) || body.BodyType == BodyType.Static)
                         return false;
                     break;
-                case FlurryMode.Shove:
                 case FlurryMode.Trip:
-                    if (mode == FlurryMode.Trip && !CanTrip(user, target))
+                    if (!CanPrepareTrip(user, target, false, out reach))
                         return false;
+                    break;
+                case FlurryMode.Shove:
                     if (_hands.TryGetActiveItem(user, out var held) && _activities.CanUseManeuverWeapon(held.Value)
-                        && (mode == FlurryMode.Trip ? _weapons.Traits(held.Value).Trip : _weapons.Traits(held.Value).Shove))
+                        && _weapons.Traits(held.Value).Shove)
                         reach = _weapons.ReachFeet(held.Value);
                     else if (!free)
                         return false;

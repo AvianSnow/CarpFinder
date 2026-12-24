@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character.Grants;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Effects;
@@ -24,6 +25,17 @@ public sealed partial class CFCharacterFeatureSystem
             && features.Dreams.Any(grant => grant.Ability == ability);
     }
 
+    private const string ArmamentsSource = "feat:CFWitchsArmaments";
+
+    /// <summary>A stronger attack can win the default Strike without taking away hair maneuvers.</summary>
+    public bool HasLivingHair(EntityUid user)
+    {
+        return !HasComp<CFBattleFormComponent>(user) && !HasComp<CFFormAttackComponent>(user)
+            && TryComp(user, out CFCharacterFeaturesComponent? features)
+            && features.NaturalAttacks.Any(entry => entry.Source == ArmamentsSource + ":pick:ArmamentHair"
+                && entry.Attack.Trip && entry.Attack.Disarm);
+    }
+
     private void TrackAttack(EntityUid mob, string source, CFGrantUnarmedAttack attack)
     {
         var features = Comp<CFCharacterFeaturesComponent>(mob);
@@ -35,6 +47,8 @@ public sealed partial class CFCharacterFeatureSystem
             DamageType = options.NaturalType,
             Finesse = options.NaturalFinesse,
             Agile = options.NaturalAgile,
+            Trip = options.NaturalTrip,
+            Disarm = options.NaturalDisarm,
             Deadly = options.NaturalDeadly,
             Versatile = options.NaturalVersatile,
         };
@@ -53,6 +67,8 @@ public sealed partial class CFCharacterFeatureSystem
         options.NaturalType = original.DamageType;
         options.NaturalFinesse = original.Finesse;
         options.NaturalAgile = original.Agile;
+        options.NaturalTrip = original.Trip;
+        options.NaturalDisarm = original.Disarm;
         options.NaturalDeadly = original.Deadly;
         options.NaturalVersatile = original.Versatile;
         Dirty(mob, options);
@@ -117,9 +133,23 @@ public sealed partial class CFCharacterFeatureSystem
         RaiseLocalEvent(mob, ref cancelDance);
         RemComp<CFTopplePendingComponent>(mob);
         var features = EnsureComp<CFCharacterFeaturesComponent>(mob);
+        // An active form holds a snapshot of the old attack. Restore it before replacing the build,
+        // so the form cannot bring a retired armament back when it eventually expires.
+        if (features.Applied.Contains(ArmamentsSource) || feats.Any(feat => feat.ID == "CFWitchsArmaments"))
+        {
+            if (HasComp<CFBattleFormComponent>(mob))
+                EntityManager.System<CFBattleFormSystem>().End(mob);
+            if (HasComp<CFFormAttackComponent>(mob))
+                EntityManager.System<CFApparitionSystem>().EndForm(mob);
+        }
+
         var removed = new HashSet<string>();
         foreach (var source in features.Applied)
         {
+            // The feat can stay selected while its named option changes. Retire both levels of the grant.
+            if (source == ArmamentsSource || source.StartsWith(ArmamentsSource + ":pick:", StringComparison.Ordinal))
+                removed.Add(source);
+
             const string choicePrefix = "choice:";
             if (source.StartsWith(choicePrefix, StringComparison.Ordinal)
                 && _prototypes.TryIndex<CFClassChoicePrototype>(source[choicePrefix.Length..], out var choice)
@@ -138,7 +168,7 @@ public sealed partial class CFCharacterFeatureSystem
             // The class spellbook is recreated on every build and the chosen cantrip may change.
             if (id == "CFKitsuneSpellFamiliarity")
                 EntityManager.System<CFSpellbookSystem>().RemoveEntry(mob, "innate:Kitsune");
-            if (id is "CFKitsuneSpellFamiliarity" or "CFAdaptedCantrip" or "CFAdaptiveAdept"
+            if (id is "CFKitsuneSpellFamiliarity" or "CFAdaptedCantrip" or "CFAdaptiveAdept" or "CFWitchsArmaments"
                 || _prototypes.TryIndex<CFFeatPrototype>(id, out var feat)
                 && (feat.Ancestry != null || id is "CFSteadyBalance" or "CFStudentOfTheCanon"
                     or "CFDirtyTrick" or "CFFascinatingPerformance" or "CFBonMot" || ReversibleClassFeat(feat))

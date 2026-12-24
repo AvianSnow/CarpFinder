@@ -70,6 +70,7 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
                 or CFGrantBalance { Cause: null } or CFGrantLore or CFGrantProficiency
                 or CFGrantFeat { Feat.Id: "CFUntrainedImprovisation" or "CFQuickDisguise" } or CFGrantSpellcasting { Entry: "innate:Kitsune" }
                 or CFGrantSense { Sense: CFSense.Darkvision or CFSense.LowLightVision })
+                && !(source == ArmamentsSource && grant is CFGrantChosen)
                 && !(grant is CFGrantOption { Option: { } option, PointMark: null } && SimpleOptions.ContainsKey(option)))
                 continue;
             if (grant is CFGrantUnarmedAttack attack)
@@ -513,7 +514,8 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
     }
 
     /// <summary>A natural attack replaces the fist, but a smaller one does not replace a bigger one the character has.</summary>
-    public void GrantUnarmedAttack(EntityUid mob, int dice, int die, string damageType, bool finesse, bool agile, int deadly = 0, string versatile = "")
+    public void GrantUnarmedAttack(EntityUid mob, int dice, int die, string damageType, bool finesse, bool agile,
+        int deadly = 0, string versatile = "", bool trip = false, bool disarm = false)
     {
         var options = EnsureComp<CFCombatOptionsComponent>(mob);
         if (die <= options.NaturalDie)
@@ -524,6 +526,8 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         options.NaturalType = damageType;
         options.NaturalFinesse = finesse;
         options.NaturalAgile = agile;
+        options.NaturalTrip = trip;
+        options.NaturalDisarm = disarm;
         options.NaturalDeadly = deadly;
         options.NaturalVersatile = versatile;
         Dirty(mob, options);

@@ -844,6 +844,12 @@ public sealed partial class CFCombatOptionsComponent : Component
     [DataField, AutoNetworkedField]
     public bool NaturalAgile = true;
 
+    [DataField, AutoNetworkedField]
+    public bool NaturalTrip;
+
+    [DataField, AutoNetworkedField]
+    public bool NaturalDisarm;
+
     /// <summary>The deadly die of the natural attack, or 0.</summary>
     [DataField, AutoNetworkedField]
     public int NaturalDeadly;

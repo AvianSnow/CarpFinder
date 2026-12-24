@@ -61,6 +61,12 @@ public sealed partial class CFBattleFormComponent : Component
     [DataField]
     public bool OldAgile;
 
+    [DataField]
+    public bool OldTrip;
+
+    [DataField]
+    public bool OldDisarm;
+
     /// <summary>
     /// A status bonus to the creature's own attack modifier, when that is what it uses. With Untamed Form the creature
     /// attacks with the better of the form's modifier and its own plus this.
@@ -370,6 +376,10 @@ public sealed partial class CFBattleFormSystem : EntitySystem
         form.OldType = options.NaturalType;
         form.OldFinesse = options.NaturalFinesse;
         form.OldAgile = options.NaturalAgile;
+        form.OldTrip = options.NaturalTrip;
+        form.OldDisarm = options.NaturalDisarm;
+        options.NaturalTrip = false;
+        options.NaturalDisarm = false;
         form.DismissAction = _actions.AddAction(user, DismissAction);
         Dirty(user, form);
 
@@ -380,8 +390,8 @@ public sealed partial class CFBattleFormSystem : EntitySystem
             options.NaturalType = option.DamageType;
             options.NaturalFinesse = false;
             options.NaturalAgile = option.Agile;
-            Dirty(user, options);
         }
+        Dirty(user, options);
 
         combat.ArmorClass = Math.Max(combat.ArmorClass, form.ArmorClass);
         Dirty(user, combat);
@@ -424,6 +434,8 @@ public sealed partial class CFBattleFormSystem : EntitySystem
             options.NaturalType = form.OldType;
             options.NaturalFinesse = form.OldFinesse;
             options.NaturalAgile = form.OldAgile;
+            options.NaturalTrip = form.OldTrip;
+            options.NaturalDisarm = form.OldDisarm;
             Dirty(user, options);
         }
 

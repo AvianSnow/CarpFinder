@@ -59,6 +59,12 @@ public sealed partial class CFFormAttackComponent : Component
 
     [DataField]
     public bool OldAgile;
+
+    [DataField]
+    public bool OldTrip;
+
+    [DataField]
+    public bool OldDisarm;
 }
 
 /// <summary>Gives the target a natural attack for a while, such as Devouring Dark Form's tentacle.</summary>
@@ -378,6 +384,8 @@ public sealed partial class CFApparitionSystem : EntitySystem
             held.OldType = options.NaturalType;
             held.OldFinesse = options.NaturalFinesse;
             held.OldAgile = options.NaturalAgile;
+            held.OldTrip = options.NaturalTrip;
+            held.OldDisarm = options.NaturalDisarm;
         }
 
         held.Expires = _timing.CurTime + TimeSpan.FromSeconds(form.DurationSeconds);
@@ -386,7 +394,29 @@ public sealed partial class CFApparitionSystem : EntitySystem
         options.NaturalType = form.DamageType;
         options.NaturalFinesse = form.Finesse;
         options.NaturalAgile = form.Agile;
+        options.NaturalTrip = false;
+        options.NaturalDisarm = false;
         Dirty(target, options);
+    }
+
+    public void EndForm(EntityUid uid)
+    {
+        if (!TryComp(uid, out CFFormAttackComponent? held))
+            return;
+
+        if (TryComp(uid, out CFCombatOptionsComponent? options))
+        {
+            options.NaturalDice = held.OldDice;
+            options.NaturalDie = held.OldDie;
+            options.NaturalType = held.OldType;
+            options.NaturalFinesse = held.OldFinesse;
+            options.NaturalAgile = held.OldAgile;
+            options.NaturalTrip = held.OldTrip;
+            options.NaturalDisarm = held.OldDisarm;
+            Dirty(uid, options);
+        }
+
+        RemComp<CFFormAttackComponent>(uid);
     }
 
     public override void Update(float frameTime)
@@ -402,19 +432,11 @@ public sealed partial class CFApparitionSystem : EntitySystem
                 Dirty(uid, combat);
         }
 
-        var query = EntityQueryEnumerator<CFFormAttackComponent, CFCombatOptionsComponent>();
-        while (query.MoveNext(out var uid, out var held, out var options))
+        var query = EntityQueryEnumerator<CFFormAttackComponent>();
+        while (query.MoveNext(out var uid, out var held))
         {
-            if (now < held.Expires)
-                continue;
-
-            options.NaturalDice = held.OldDice;
-            options.NaturalDie = held.OldDie;
-            options.NaturalType = held.OldType;
-            options.NaturalFinesse = held.OldFinesse;
-            options.NaturalAgile = held.OldAgile;
-            Dirty(uid, options);
-            RemCompDeferred<CFFormAttackComponent>(uid);
+            if (now >= held.Expires)
+                EndForm(uid);
         }
     }
 }

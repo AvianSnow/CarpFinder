@@ -57,7 +57,7 @@ public sealed partial class CFManeuverSystem
 
     #region Trip
 
-    /// <summary>A Trip needs a free hand, or a held weapon with the trip trait, and the target in its reach and standing.</summary>
+    /// <summary>A standing target must be within reach of a free hand, a Trip weapon or living hair.</summary>
     public bool CanTrip(EntityUid user, EntityUid target) => CanTrip(user, target, waiveFreeHand: false);
 
     private bool CanTrip(EntityUid user, EntityUid target, bool waiveFreeHand, int extraReachFeet = 0)
@@ -79,7 +79,7 @@ public sealed partial class CFManeuverSystem
             reach = _weapons.ReachFeet(held.Value);
         }
 
-        return waiveFreeHand || tripWeapon || _hands.CountFreeHands(user) > 0;
+        return waiveFreeHand || tripWeapon || _hands.CountFreeHands(user) > 0 || CanUseLivingHair(user);
     }
 
     /// <summary>Both parts must be legal before spending actions. A two-handed grip waives only the free hand.</summary>
@@ -139,11 +139,30 @@ public sealed partial class CFManeuverSystem
         return Trip(user, target, standalone: true);
     }
 
-    /// <summary>Prefer a held Trip weapon. A wolf jaw uses a free hand and cannot be dropped on a critical failure.</summary>
+    // A stronger natural attack can be primary without taking away hair. An attack-replacing
+    // stance or rage, however, must not inherit hair's hands-free maneuvers.
+    private bool CanUseLivingHair(EntityUid user)
+    {
+        return _stances.Current(user)?.Attack == null
+            && CompOrNull<CFCombatOptionsComponent>(user) is not { Raging: true, RageAttackDie: > 0 }
+            && EntityManager.System<CFCharacterFeatureSystem>().HasLivingHair(user);
+    }
+
+    private int HairBonus(EntityUid user, out bool agile)
+    {
+        agile = true;
+        return _activities.ManeuverPotency(user, _bonuses.Total(user, CFBonusStat.UnarmedPotency));
+    }
+
+    /// <summary>Prefer a held Trip weapon. Wolf jaws still require a free hand. Neither unarmed attack can be dropped.</summary>
     public int TripBonus(EntityUid user, EntityUid target, out EntityUid? used, out bool agile)
     {
         var bonus = _activities.ManeuverBonus(user, t => t.Trip, out used, out agile);
-        if (used != null || _stances.Current(user)?.Attack?.TripWhileFlanking != true || _hands.CountFreeHands(user) == 0)
+        if (used != null)
+            return bonus;
+        if (CanUseLivingHair(user))
+            return HairBonus(user, out agile);
+        if (_stances.Current(user)?.Attack?.TripWhileFlanking != true || _hands.CountFreeHands(user) == 0)
             return bonus;
 
         var unarmed = _strikes.UnarmedStats(user, target);

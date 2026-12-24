@@ -7,7 +7,6 @@ using Content.Shared.CF.Spells;
 using Content.Shared.Hands;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Verbs;
-using Content.Shared.Wieldable.Components;
 
 namespace Content.Shared.CF.Actions;
 
@@ -45,12 +44,12 @@ public sealed partial class CFManeuverSystem
         if (_hands.TryGetActiveItem(user, out var held) && HasComp<CFMeleeWeaponComponent>(held.Value)
             && _weapons.Traits(held.Value).Disarm)
         {
-            if (CompOrNull<CFWeaponComponent>(held.Value)?.Hands == CFWeaponHands.Two
-                && CompOrNull<WieldableComponent>(held.Value)?.Wielded != true)
+            if (_activities.CanUseManeuverWeapon(held.Value))
+                reach = _weapons.ReachFeet(held.Value) + extraReachFeet;
+            else if (extraReachFeet > 0 || !CanUseLivingHair(user))
                 return false;
-            reach = _weapons.ReachFeet(held.Value) + extraReachFeet;
         }
-        else if (extraReachFeet > 0 || _hands.CountFreeHands(user) == 0)
+        else if (extraReachFeet > 0 || _hands.CountFreeHands(user) == 0 && !CanUseLivingHair(user))
             return false;
 
         return InReach(user, target, reach)
@@ -74,11 +73,17 @@ public sealed partial class CFManeuverSystem
         return CompOrNull<CFActiveStanceComponent>(user)?.InDisarmingStance == true ? 1 : 0;
     }
 
+    public int DisarmAttackBonus(EntityUid user, out EntityUid? used, out bool agile)
+    {
+        var bonus = _activities.ManeuverBonus(user, t => t.Disarm, out used, out agile);
+        return used == null && CanUseLivingHair(user) ? HairBonus(user, out agile) : bonus;
+    }
+
     /// <summary>One already-paid Athletics attack, including the weapon's potency, MAP and failure option.</summary>
     public void ResolveDisarm(EntityUid user, EntityUid target)
     {
         var item = DisarmItem(target);
-        var bonus = _activities.ManeuverBonus(user, t => t.Disarm, out var used, out var agile);
+        var bonus = DisarmAttackBonus(user, out var used, out var agile);
         var degree = _conditions.RollSkill(user, target, "Athletics", CFAbility.Strength, CFDefenseType.Reflex,
             attackTrait: true, itemBonus: bonus, map: CFAttackMap.Count, agile: agile, disarm: true);
         if (degree == CFDegree.CriticalFailure && TrySacrificeWeapon(user, used))

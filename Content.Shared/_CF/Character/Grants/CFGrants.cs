@@ -1127,6 +1127,12 @@ public sealed partial class CFGrantUnarmedAttack : CFGrant
     [DataField]
     public bool Agile;
 
+    [DataField]
+    public bool Trip;
+
+    [DataField]
+    public bool Disarm;
+
     /// <summary>The deadly die, or 0.</summary>
     [DataField]
     public int Deadly;
@@ -1145,7 +1151,7 @@ public sealed partial class CFGrantUnarmedAttack : CFGrant
         if (TraitsOnly)
             features.AddUnarmedTraits(args.Mob, Deadly, Versatile);
         else
-            features.GrantUnarmedAttack(args.Mob, Dice, Die, DamageType, Finesse, Agile, Deadly, Versatile);
+            features.GrantUnarmedAttack(args.Mob, Dice, Die, DamageType, Finesse, Agile, Deadly, Versatile, Trip, Disarm);
     }
 }
 
