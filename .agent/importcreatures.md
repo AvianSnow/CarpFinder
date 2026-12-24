@@ -88,7 +88,7 @@ The role needs no AI work. The brain sleeps while a player is in the body and wa
 | Resistance to all damage | A `CFResistances` entry with `all: true`, `amount`, and `except` for the types that get through | For incorporeal creatures: `except: [ Force ]` |
 | Fast healing, regeneration | `CFFastHealing` `perPulse`, every 6 seconds. `deactivatedBy` is a list of damage types that stop it for 6 seconds | Regeneration's "cannot die while it is active" is not built |
 | A condition it always has | `CFInnateConditions` `conditions`, such as `Slowed: 1` for a zombie | Only conditions kept by value: slowed, quickened, enfeebled, fatigued and the like |
-| Elite or weak | `CFAdjustment` `kind`, or `adjustment` on a `CFEncounterSpawner` | +2 or -2 on AC, attacks, damage, saves, Perception and skills, a level, and Hit Points by level. Fixed DCs, such as a breath weapon's, are not adjusted |
+| Elite or weak | `CFAdjustment` `kind`, or `adjustment` on a `CFEncounterSpawner` | The Elite and Weak monster templates: +2 or -2 on AC, attacks, damage, saves, Perception and skills, a level (two for an elite of level 0 or lower, or a weak level 1), and Hit Points by level. Fixed DCs, such as a breath weapon's, are not adjusted. A GM can add other templates in play (`templates` on a spawner, or the admin verb) |
 | Traits | `CFTrait` `traits` | Always its creature type, from `Traits/creature-type.yml`, plus what the stat block lists. Check each id exists under `Prototypes/_CF/Traits` |
 | Darkvision | `NightVision`, copied from an existing creature | |
 | Low-light vision | `CFSenses` with `lowLightVision: true`, and `NightVision` with `lightingColor: "#9BB6FF18"` | See `CFMobWolf` |

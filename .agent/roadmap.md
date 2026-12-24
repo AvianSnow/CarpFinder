@@ -515,6 +515,17 @@ The Tools build, 143 focused tests and all 1,075 broader tests passed. A goblin 
 - [ ] **Archetypes:** the other 23 class dedications, and archetypes that are not classes (Medic, Sentinel). Class feat slots cannot take archetype feats. The sheet only shows the main casting entry.
 - [ ] **Kineticist**, the one class left out.
 
+## Monster templates (24 December 2026)
+
+Design in `docs/superpowers/specs/2026-12-24-monster-templates-design.md`, plan in `docs/superpowers/plans/2026-12-24-monster-templates.md` (both under the git-ignored `docs/`).
+
+- [x] A `monsterTemplate` prototype and `CFMonsterTemplateSystem`: templates stack and come off in any order from a snapshot of the creature, Elite and Weak last, Hit Points keeping their share.
+- [x] Elite and Weak are templates, with Monster Core's level edges; the encounter budget follows them (a weak level 1 counts as level -1).
+- [x] `templates` on an encounter spawner; Air, Earth, Fire, Metal, Water, Wood, Zombie, Skeleton, Ghoul and Ghost; a tint, fade and glow per template; the admin verb and window; a guidebook page.
+- [ ] TBA in the templates: element spells, the element languages but Petran, burrow, the ghoul's paralysis, Ghostly Passage, ghost touch and magical Strikes, weakness to axes, a mindless skeleton, versatile metal Strikes, a GM's choice of aquatic or a low-level air creature's flight.
+- [ ] More templates: the ancestry ones (Elf, Dwarf, Goblin, ...), Vampire, Mummy, Shadow, Wight, Mythic.
+- [ ] Next: versatile heritages that open their own ancestry feat lists for players (`!type:CFGrantAncestryFeats`), with Adopted Ancestry, Aiuvarin and Dromaar.
+
 ## Game Master panel — complete (24 December 2026)
 
 - [x] A GM button on the top bar, for admins only, and the `gmpanel` command open the panel (design in `gm-panel-design.md`, plan in `gm-panel-plan.md`). Every player character down the left; the chosen one's sheet, read only; Edit build (ancestry, heritage, background, class, its options, deity and level 1 class feat: back to level 1 with every XP, a new body for a new ancestry); Spells (grant one); Give (XP to one or the party, coins); and the retraining requests with Approve and Decline. The server checks the Admin flag on every message and writes every change to the admin log. Nothing lasts past the round.

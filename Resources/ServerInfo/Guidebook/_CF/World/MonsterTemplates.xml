@@ -1,0 +1,12 @@
+<Document>
+# Monster templates
+A template changes a creature into another version of itself: a stronger one, a fire one, a zombie. A game master puts them on any monster in play, from the admin verbs (Templates...), and takes them off again. Several can be on at once, and the order they are ticked in never matters: Elite and Weak always adjust the finished creature last. A creature keeps its wounds and conditions through any change, and taking every template off gives back the creature it was.
+
+An encounter spawner can give templates to everything it spawns: its Templates field takes template names separated by commas, such as "Zombie, Elite".
+
+Player characters, companions, familiars, eidolons, summons and thralls never get templates.
+
+The element templates are from Rage of Elements, Elite and Weak from Monster Core, and the undead templates from Book of the Dead. Some parts the game cannot do yet, such as an element creature's spells or a ghost passing through walls, are left out.
+
+<CFGuideTemplateList/>
+</Document>

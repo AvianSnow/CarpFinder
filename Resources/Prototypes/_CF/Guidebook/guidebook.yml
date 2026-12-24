@@ -258,6 +258,7 @@
   - CFMoney
   - CFPhylactery
   - CFResurrection
+  - CFMonsterTemplates
 
 - type: guideEntry
   id: CFAirships
@@ -330,3 +331,8 @@
   id: CFLicenseNonCommercial
   name: guide-entry-cf-license-non-commercial
   text: "/ServerInfo/Guidebook/_CF/NonCommercialArt.xml"
+
+- type: guideEntry
+  id: CFMonsterTemplates
+  name: guide-entry-cf-monster-templates
+  text: "/ServerInfo/Guidebook/_CF/World/MonsterTemplates.xml"

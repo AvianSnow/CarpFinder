@@ -9,6 +9,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Cooking;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Items;
+using Content.Shared.CF.Templates;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Inventory;
 using Robust.Shared.GameObjects;
@@ -122,6 +123,7 @@ public sealed class CFGuideEmbedTest : GameTest
             AssertResolved(Parsed(new CFGuideClassList(), Args(("Book", "Core"))).Cards);
             AssertResolved(Parsed(new CFGuideClassList(), Args(("Book", "Expanded"))).Cards);
             AssertResolved(Parsed(new CFGuideDeityList(), Args()).Cards);
+            AssertResolved(Parsed(new CFGuideTemplateList(), Args()).Cards);
         });
     }
 
@@ -168,6 +170,16 @@ public sealed class CFGuideEmbedTest : GameTest
         {
             Assert.That(Parsed(new CFGuideDeityList(), Args()).Cards,
                 Has.Count.EqualTo(CProtoMan.EnumeratePrototypes<CFDeityPrototype>().Count()));
+        });
+    }
+
+    [Test]
+    public async Task EveryTemplateGetsACard()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(Parsed(new CFGuideTemplateList(), Args()).Cards,
+                Has.Count.EqualTo(CProtoMan.EnumeratePrototypes<CFMonsterTemplatePrototype>().Count(t => !t.ID.Contains("Test"))));
         });
     }
 

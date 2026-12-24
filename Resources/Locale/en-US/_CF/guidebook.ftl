@@ -124,3 +124,9 @@ cf-guide-tag-meat = meat
 
 guide-entry-cf-rule-m0 = Medium roleplay rules
 guide-entry-cf-rule-m1 = Do not powergame
+
+guide-entry-cf-monster-templates = Monster templates
+cf-guide-template-traits = Traits: { $names }
+cf-guide-template-immune = Immune: { $names }
+cf-guide-template-resists = Resists: { $names }
+cf-guide-template-weak = Weak to: { $names }
