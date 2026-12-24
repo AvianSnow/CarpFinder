@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF.Character;
@@ -72,6 +73,30 @@ public sealed class CFGameMasterRulesTest : GameTest
                 Assert.That(result.Background?.Id, Is.EqualTo("cf-background-acrobat"));
                 Assert.That(result.Heritage?.Id, Is.EqualTo("SkilledHuman"));
                 Assert.That(edited.ClassFeat, Is.Not.Null, "The edit passed in is not changed.");
+            });
+        });
+    }
+
+    [Test]
+    public async Task PicksMadeForTheNewClassStay()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var current = Fighter();
+            current.ClassChoices = new() { "FighterStrength", "FighterAthletics" };
+            var edited = current.Clone();
+            edited.Class = "Wizard";
+            edited.ClassChoices = new() { "FighterStrength", "SchoolBattleMagic", "ThesisSpellBlending" };
+            edited.ClassTrainedSkills = new() { "Arcana" };
+
+            var result = CFGameMasterRules.PrepareEdit(Prototypes, current, edited, "Human", "Human");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.ClassChoices.Select(c => c.Id), Is.EquivalentTo(new[] { "SchoolBattleMagic", "ThesisSpellBlending" }),
+                    "The Wizard's options stay; the Fighter's go.");
+                Assert.That(result.ClassTrainedSkills.Select(s => s.Id), Is.EqualTo(new[] { "Arcana" }), "Skills the GM picked anew stay.");
+                Assert.That(result.ClassFeat, Is.Null, "The Fighter's feat goes.");
             });
         });
     }

@@ -1,4 +1,6 @@
+using System.Linq;
 using Content.Shared.CF.Character;
+using Content.Shared.Preferences;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.GameMaster;
@@ -36,7 +38,7 @@ public static class CFGameMasterRules
         var result = edited.Clone();
 
         if (result.Class != current.Class)
-            ClearClass(prototypes, result);
+            ClearClass(prototypes, result, current);
 
         if (result.Heritage is { } heritage
             && (!prototypes.TryIndex(heritage, out var proto)
@@ -49,14 +51,23 @@ public static class CFGameMasterRules
         return result;
     }
 
-    private static void ClearClass(IPrototypeManager prototypes, CFCharacterBuildData build)
+    /// <summary>
+    /// Drops what the old class chose. What the GM picked for the new class stays: options and feats of that class,
+    /// and skills, spells and a deity that differ from the old build's.
+    /// </summary>
+    private static void ClearClass(IPrototypeManager prototypes, CFCharacterBuildData build, CFCharacterBuildData current)
     {
-        build.OptionPicks.RemoveAll(p => IsClassOption(prototypes, p.Source));
-        build.ClassChoices.Clear();
-        build.Deity = null;
-        build.ClassFeat = null;
-        build.ClassTrainedSkills.Clear();
-        build.Spells.Clear();
+        var newClass = build.Class?.Id;
+        build.OptionPicks.RemoveAll(p => IsClassOption(prototypes, p.Source) && !OfClass(prototypes, p.Source, newClass));
+        build.ClassChoices.RemoveAll(id => !OfClass(prototypes, id.Id, newClass));
+        if (build.Deity == current.Deity)
+            build.Deity = null;
+        if (build.ClassFeat is { } feat && !OfClass(prototypes, feat.Id, newClass))
+            build.ClassFeat = null;
+        if (build.ClassTrainedSkills.SequenceEqual(current.ClassTrainedSkills))
+            build.ClassTrainedSkills.Clear();
+        if (build.Spells.SequenceEqual(current.Spells))
+            build.Spells.Clear();
 
         // Every later pick was made for the old class's levels.
         build.ClassFeatLevel2 = null;
@@ -77,6 +88,19 @@ public static class CFGameMasterRules
         build.BonusSkillIncreases.Clear();
     }
 
+    /// <summary>A subclass option of the class, or a feat that class may take.</summary>
+    private static bool OfClass(IPrototypeManager prototypes, string source, string? classId)
+    {
+        if (classId == null)
+            return false;
+
+        if (prototypes.TryIndex<CFClassChoicePrototype>(source, out var choice))
+            return choice.Class.Id == classId;
+
+        return prototypes.TryIndex<CFFeatPrototype>(source, out var feat)
+            && (feat.Class == classId || feat.Classes.Exists(c => c == classId));
+    }
+
     /// <summary>A subclass option, or a feat of a class or archetype.</summary>
     private static bool IsClassOption(IPrototypeManager prototypes, string source)
     {
@@ -85,5 +109,39 @@ public static class CFGameMasterRules
 
         return prototypes.TryIndex<CFFeatPrototype>(source, out var feat)
             && (!string.IsNullOrEmpty(feat.Class) || feat.Classes.Count > 0 || feat.Archetype != null);
+    }
+
+    /// <summary>
+    /// What an edited character still lacks before the GM can apply it, as locale ids: what the lobby asks before a
+    /// character may join (a job aside, since the character is already in the round), and an option in every class
+    /// choice slot that has one it could take. Empty when it can be applied.
+    /// </summary>
+    public static List<LocId> Missing(IPrototypeManager prototypes, string species, CFCharacterBuildData build)
+    {
+        var profile = HumanoidCharacterProfile.DefaultWithSpecies(species).WithCFBuild(build);
+        var missing = CFCharacterRequirements.Missing(prototypes, profile);
+        missing.RemoveAll(id => id == "cf-character-missing-job");
+
+        if (build.Class is not { } classId || !prototypes.HasIndex(classId))
+            return missing;
+
+        var selected = CFClassChoices.Selected(prototypes, build);
+        foreach (var slot in CFClassChoices.Slots(prototypes, classId))
+        {
+            if (selected.Exists(choice => choice.Slot == slot))
+                continue;
+
+            // A slot whose every option needs another the build lacks (an armor modification without the armor
+            // innovation) asks for nothing.
+            var open = prototypes.EnumeratePrototypes<CFClassChoicePrototype>()
+                .Any(choice => choice.Class == classId && choice.Slot == slot && CFClassChoices.Fits(choice, selected));
+            if (open)
+            {
+                missing.Add("cf-gm-missing-class-choice");
+                break;
+            }
+        }
+
+        return missing;
     }
 }
