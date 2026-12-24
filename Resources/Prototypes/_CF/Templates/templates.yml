@@ -1,0 +1,18 @@
+# Creature templates a GM can put on a monster in play (CFMonsterTemplateSystem).
+# Elite and Weak: Monster Core (ORC), elite and weak adjustments.
+
+- type: monsterTemplate
+  id: Elite
+  name: cf-template-elite
+  adjective: cf-template-elite-adjective
+  description: cf-template-elite-desc
+  adjustment: Elite
+  excludes: [ Weak ]
+
+- type: monsterTemplate
+  id: Weak
+  name: cf-template-weak
+  adjective: cf-template-weak-adjective
+  description: cf-template-weak-desc
+  adjustment: Weak
+  excludes: [ Elite ]
