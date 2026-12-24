@@ -39,6 +39,13 @@ public sealed partial class CFGOAPEncounterSpawnerComponent : Component
     public Content.Shared.CF.Combat.CFAdjustmentKind Adjustment;
 
     /// <summary>
+    /// Monster templates every member gets as it spawns (<c>monsterTemplate</c> ids, separated by commas, since VV cannot
+    /// add to a list): "Zombie, Elite". An id that is no template, or one that does not fit, is skipped.
+    /// </summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public string Templates = string.Empty;
+
+    /// <summary>
     /// It spawns as soon as the map runs, without waiting for a player to come near. For a group that has a life of
     /// its own, such as a tribe.
     /// </summary>

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
+using Content.Server.CF.GOAP.Encounters;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
@@ -357,6 +358,50 @@ public sealed class CFMonsterTemplateTest : GameTest
             Combat(beast).Level = 0;
             SEntMan.System<CFAdjustmentSystem>().Adjust(beast, CFAdjustmentKind.Elite);
             Assert.That(Combat(beast).Level, Is.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task ASpawnerTemplatesEveryMember()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var uid = SEntMan.SpawnAttachedTo("CFEncounterSpawner", _map.Local(0, 0));
+            var spawner = SEntMan.GetComponent<CFGOAPEncounterSpawnerComponent>(uid);
+            spawner.Mobs = "CFTemplateTestBeast";
+            spawner.Amount = 2;
+            spawner.Templates = "TemplateTestBlue, Elite, NotATemplate";
+
+            SEntMan.System<CFGOAPEncounterSystem>().Spawn((uid, spawner));
+
+            Assert.That(spawner.Members, Has.Count.EqualTo(2));
+            foreach (var member in spawner.Members)
+                Assert.That(Templates.Of(member), Is.EquivalentTo(new[] { Blue, Elite }));
+        });
+    }
+
+    [Test]
+    public async Task AGroupSpawnedAgainIsTemplatedToo()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var uid = SEntMan.SpawnAttachedTo("CFEncounterSpawner", _map.Local(0, 0));
+            var spawner = SEntMan.GetComponent<CFGOAPEncounterSpawnerComponent>(uid);
+            spawner.Mobs = "CFTemplateTestBeast";
+            spawner.Amount = 1;
+            spawner.Templates = "Weak";
+            var encounters = SEntMan.System<CFGOAPEncounterSystem>();
+
+            encounters.Spawn((uid, spawner));
+            var first = spawner.Members.Single();
+            SEntMan.DeleteEntity(first);
+            encounters.Spawn((uid, spawner));
+
+            var second = spawner.Members.Single();
+            Assert.That(second, Is.Not.EqualTo(first));
+            Assert.That(Templates.Of(second), Is.EquivalentTo(new[] { Weak }));
         });
     }
 }

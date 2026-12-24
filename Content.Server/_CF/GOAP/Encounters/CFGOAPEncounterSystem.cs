@@ -179,6 +179,7 @@ public sealed partial class CFGOAPEncounterSystem : EntitySystem
         for (var i = 0; i < count; i++)
         {
             var mob = Spawn(mobs[i % mobs.Count], SpawnPoint(ent, i, count));
+            ApplyTemplates(ent, mob);
             EntityManager.System<Content.Shared.CF.Combat.CFAdjustmentSystem>().Adjust(mob, ent.Comp.Adjustment);
             Enlist(ent, mob, encounter);
         }
@@ -191,6 +192,25 @@ public sealed partial class CFGOAPEncounterSystem : EntitySystem
 
         var spawned = new CFEncounterSpawnedEvent(encounter);
         RaiseLocalEvent(ent, ref spawned);
+    }
+
+    /// <summary>Puts the spawner's templates on a new member, before any elite or weak adjustment.</summary>
+    private void ApplyTemplates(Entity<CFGOAPEncounterSpawnerComponent> ent, EntityUid mob)
+    {
+        if (string.IsNullOrWhiteSpace(ent.Comp.Templates))
+            return;
+
+        var templates = EntityManager.System<Content.Shared.CF.Templates.CFMonsterTemplateSystem>();
+        foreach (var part in ent.Comp.Templates.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (!_prototypes.HasIndex<Content.Shared.CF.Templates.CFMonsterTemplatePrototype>(part))
+            {
+                Log.Warning($"{ToPrettyString(ent)} names an unknown monster template: {part}");
+                continue;
+            }
+
+            templates.Add(mob, part);
+        }
     }
 
     private List<string> MobList(Entity<CFGOAPEncounterSpawnerComponent> ent, CFGOAPEncounterPrototype encounter)
