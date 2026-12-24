@@ -29,3 +29,5 @@
             damageType: Bludgeoning
             agile: true
             finesse: true
+            trip: true
+            disarm: true
