@@ -55,6 +55,16 @@
                            StyleClasses="LabelSubText"
                            ClipText="True" />
                 </BoxContainer>
+                <Button Name="HeaderDeclineButton"
+                        Access="Public"
+                        Text="{Loc 'cf-gm-decline'}"
+                        Visible="False"
+                        VerticalAlignment="Center" />
+                <Button Name="HeaderApproveButton"
+                        Access="Public"
+                        Text="{Loc 'cf-gm-approve'}"
+                        Visible="False"
+                        VerticalAlignment="Center" />
                 <Button Name="QuickXpButton"
                         Access="Public"
                         Text="{Loc 'cf-gm-quick-xp'}"
@@ -76,6 +86,12 @@
                                StyleClasses="LabelSubText"
                                Visible="False" />
                         <character:CFCharacterSheetTab Name="Sheet" Access="Public" />
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="8" Margin="4">
+                            <Label Text="{Loc 'cf-gm-read-only'}" StyleClasses="LabelSubText" HorizontalExpand="True" VerticalAlignment="Center" />
+                            <Button Name="SheetEditButton" Access="Public" Text="{Loc 'cf-gm-tab-edit'}" />
+                        </BoxContainer>
+                        <Label Text="{Loc 'cf-gm-build-title'}" StyleClasses="LabelHeading" Margin="4 4 4 0" />
+                        <gm:CFGmBuildView Name="BuildView" Access="Public" Margin="4 0" />
                     </BoxContainer>
                 </ScrollContainer>
                 <gm:CFGmEditTab Name="EditTab" Access="Public" />

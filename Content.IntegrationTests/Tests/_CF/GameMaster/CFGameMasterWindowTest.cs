@@ -196,6 +196,28 @@ public sealed class CFGameMasterWindowTest : GameTest
     }
 
     [Test]
+    public async Task TheBuildSummaryFoldsFeatsAndClassFeatures()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var build = FighterBuild();
+            build.ClassFeat = "CFCombatAssessmentFighter";
+            var view = new CFGmBuildView();
+            view.Show(build, "Human", 1);
+
+            Assert.That(view.SectionTitles, Has.Some.Contains("Feats"));
+            Assert.That(view.SectionTitles, Has.Some.Contains("Class features"));
+            Assert.That(view.SectionTitles, Has.Some.Contains("Ancestry"));
+            Assert.That(view.AllFolded, Is.True, "Every section starts folded.");
+
+            var feats = view.Entries("Feats");
+            Assert.That(feats, Has.Some.Contains("Combat Assessment"));
+            Assert.That(view.Entries("Class features"), Is.Not.Empty, "A Fighter has level 1 class features.");
+            Assert.That(view.EntriesAreFolds, Is.True, "Each feat and feature opens to its own text.");
+        });
+    }
+
+    [Test]
     public async Task AReadOnlySheetDoesNotRoll()
     {
         await Client.WaitAssertion(() =>

@@ -64,6 +64,9 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
         ApprovalsButton.OnPressed += _ => ShowApprovals();
         SearchBox.OnTextChanged += _ => RebuildPlayers();
         RefreshButton.OnPressed += _ => OnRefresh?.Invoke();
+        SheetEditButton.OnPressed += _ => Tabs.CurrentTab = EditTabIndex;
+        HeaderApproveButton.OnPressed += _ => ResolveSelected(true);
+        HeaderDeclineButton.OnPressed += _ => ResolveSelected(false);
         QuickXpButton.OnPressed += _ => Tabs.CurrentTab = GiveTabIndex;
         QuickGoldButton.OnPressed += _ => Tabs.CurrentTab = GiveTabIndex;
 
@@ -112,11 +115,13 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
         if (Selected is not { } row || _state?.SelectedBuild is not { } build)
         {
             EditTab.Clear();
+            BuildView.Clear();
             RefreshSpells();
             return;
         }
 
         EditTab.Load(row.Name, row.Level, row.TotalXp, build, _state.SelectedSpecies ?? "Human");
+        BuildView.Show(build, _state.SelectedSpecies ?? "Human", row.Level);
         RefreshSpells();
     }
 
@@ -128,6 +133,12 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
 
         if (_entities != null)
             SpellsTab.Load(_entities, uid);
+    }
+
+    private void ResolveSelected(bool approve)
+    {
+        if (Selected?.Request is { } request)
+            Resolve(request.Number, approve);
     }
 
     /// <summary>Answers a request, as its Approve or Decline button does.</summary>
@@ -262,6 +273,8 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
     private void RefreshHeader()
     {
         var chosen = Selected != null;
+        HeaderApproveButton.Visible = Selected?.Request != null;
+        HeaderDeclineButton.Visible = Selected?.Request != null;
         QuickXpButton.Disabled = !chosen;
         QuickGoldButton.Disabled = !chosen;
         GiveXpButton.Disabled = !chosen;
