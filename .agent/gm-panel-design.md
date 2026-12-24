@@ -28,7 +28,7 @@ A game master today runs the session from the console: `cfretrain` to list and a
 
 ## Constraints
 
-- CF code under `_CF/`, `CF` prefixes, attribute subscriptions, no upstream edits beyond one marked line (the top bar button), per `Projectinstructions.md`.
+- CF code under `_CF/`, `CF` prefixes, attribute subscriptions, no upstream edits beyond the marked top bar lines (the button in `GameTopMenuBar.xaml`, its load and unload in `GameTopMenuBarUIController.cs`, as the party button has), per `Projectinstructions.md`.
 - Window fits a Steam Deck: `SetSize` 980×720, `MinSize` at most 760×520, `CFWindowFit.Fit(this)` on open (`CFSmallScreenTest`).
 - Colours from the theme (Hearthwood is the default), never hard-coded frames.
 
