@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using Content.Client.CF.Character;
 using Content.Client.CF.GameMaster;
@@ -161,6 +162,36 @@ public sealed class CFGameMasterWindowTest : GameTest
             var other = new CFGmEditTab();
             other.Load("Mira", 1, 300, FighterBuild(), "Human");
             Assert.That(other.PreviewLabel.Text, Does.Not.Contain("levels"), "Nothing to take again at level 1.");
+        });
+    }
+
+    [Test]
+    public async Task TheSpellsAreGroupedByRankAndFold()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var tab = new CFGmSpellsTab();
+            var ranks = tab.Ranks;
+            Assert.That(ranks, Is.Not.Empty);
+            Assert.That(ranks, Is.Ordered, "Cantrips first, then rank 1, rank 2 and up.");
+            Assert.That(ranks[0], Is.EqualTo(0));
+            Assert.That(tab.SectionTitle(0), Does.Contain("Cantrips"));
+            Assert.That(tab.SectionTitle(1), Does.Contain("Rank 1"));
+            Assert.That(ranks.All(rank => !tab.IsOpen(rank)), "Every rank starts folded.");
+            Assert.That(tab.RowCount(1), Is.EqualTo(0), "A folded rank builds no rows.");
+
+            tab.SetOpen(1, true);
+            Assert.That(tab.RowCount(1), Is.GreaterThan(0), "Opening a rank lists its spells.");
+
+            tab.Search("Grease");
+            Assert.That(tab.IsOpen(1), Is.True, "A search opens the ranks it finds something in.");
+            Assert.That(tab.RowCount(1), Is.EqualTo(1));
+            Assert.That(tab.IsVisible(0), Is.False, "Ranks with nothing found are hidden.");
+
+            var granted = new List<string>();
+            tab.OnGrant += granted.Add;
+            tab.Grant("Grease");
+            Assert.That(granted, Is.EqualTo(new[] { "Grease" }));
         });
     }
 

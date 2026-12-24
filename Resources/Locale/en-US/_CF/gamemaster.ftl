@@ -93,3 +93,7 @@ cf-gm-apply-confirm = Confirm: back to level 1{ $levels ->
    *[other] , { $levels } levels to take again
 }
 cf-gm-edit-changed-meanwhile = The character changed since you started: only your picks above will be applied.
+cf-gm-spells-cantrips = Cantrips ({ $count })
+cf-gm-spells-rank = Rank { $rank } ({ $count })
+cf-gm-spells-cantrips-short = Cantrips
+cf-gm-spells-rank-short = Rank { $rank }
