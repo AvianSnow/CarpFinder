@@ -690,6 +690,7 @@ Standing decisions, so they are not asked again.
 
 ## Working notes
 
+- Every attack gets a sound and something to see (the user's rule, 24 December 2026): a new breath, monster ability, spell, bomb or trap is not done without both. See "What an attack looks and sounds like" in `Projectinstructions.md`.
 - Every step ends with a full build (`dotnet build -c Tools`, errors only) and the targeted tests.
 - AI never cheats with omniscience: tracking uses sight, the influence maps, last known positions and nodes only.
 - Before subscribing a component and event pair, check `ss14rules.md`.

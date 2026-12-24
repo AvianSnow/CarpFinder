@@ -1,0 +1,48 @@
+# What a creature shows as it uses an action that has no area to fill (CFUseVfx on the action, spawned by
+# CFVfxSystem.Use). Each follows its creature and removes itself.
+
+# The owlbear's Bloodcurdling Screech: a ring of fear bursting out of it.
+- type: entity
+  id: CFVfxFearScream
+  name: screech
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: TimedDespawn
+    lifetime: 2.9
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    sprite: _CF/Effects/fear_scream.rsi
+    scale: 2, 2
+    layers:
+    - state: effect
+      shader: unshaded
+
+# A frog's tongue, lashing out to the creature it is aimed at. Spawned by CFVfxSystem.Beam and tiled along the line.
+- type: entity
+  id: CFVfxTongueBeam
+  name: tongue
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: TimedDespawn
+    lifetime: 1
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Sprite
+    drawdepth: Effects
+    sprite: _CF/Effects/tongue.rsi
+    visible: false
+    layers:
+    - state: tongue
+  - type: CFBeamVfx
+    duration: 0.8
+    states:
+    - tongue

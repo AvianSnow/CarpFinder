@@ -13,6 +13,7 @@ public sealed partial class CFEffectActionSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private CFEffectSystem _effects = default!;
+    [Dependency] private CFVfxSystem _vfx = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
@@ -206,6 +207,7 @@ public sealed partial class CFEffectActionSystem : EntitySystem
         if (!_net.IsServer)
             return;
 
+        _vfx.Use(args.Performer, ent);
         if (ent.Comp.RaisesShield && _shields.TryGetUsableShield(args.Performer, out var shield))
             _shields.SetRaised(shield, true);
 
@@ -262,6 +264,7 @@ public sealed partial class CFEffectActionSystem : EntitySystem
         if (!_net.IsServer)
             return;
 
+        _vfx.Use(args.Performer, ent);
         if (ent.Comp.RaisesShield && _shields.TryGetUsableShield(args.Performer, out var shield))
             _shields.SetRaised(shield, true);
 

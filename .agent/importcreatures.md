@@ -11,10 +11,11 @@ Every CF monster thinks with a GOAP brain, which its base gives it. Stock SS14 m
 3. Fill in the stat block (the table below). Use printed numbers and do not derive them.
 4. Pick the AI root task (below).
 5. Give it a ghost role (below), so a player can take it.
-6. Write what is not in yet in the comment above the entity, so nobody thinks it was missed.
-7. `CFCreatureTest.EveryMonsterPlaysByItsOwnStatBlock` covers it with no change, and compares it with its own YAML, so a monster can be rebalanced freely. Add a test class if the creature has anything more than a natural attack.
-8. Check the build printed `Build succeeded`, then run the tests and the linter (`dotnet run --project Content.YAMLLinter -c Tools`).
-9. Update the "Still to port" list under "Creatures with PF2e stat blocks" in `roadmap.md`.
+6. Give every attack a sound and something to see: a breath or area fills its tiles (`CFAreaFill`), a ranged attack flies or draws a line, and each has a `CFSpellSound` unless its damage gives it one. `CFAttackEffectsTest` fails on one that has neither. See "What an attack looks and sounds like" in `Projectinstructions.md`.
+7. Write what is not in yet in the comment above the entity, so nobody thinks it was missed.
+8. `CFCreatureTest.EveryMonsterPlaysByItsOwnStatBlock` covers it with no change, and compares it with its own YAML, so a monster can be rebalanced freely. Add a test class if the creature has anything more than a natural attack.
+9. Check the build printed `Build succeeded`, then run the tests and the linter (`dotnet run --project Content.YAMLLinter -c Tools`).
+10. Update the "Still to port" list under "Creatures with PF2e stat blocks" in `roadmap.md`.
 
 ## Body and file
 

@@ -122,6 +122,7 @@ public sealed partial class CFMonsterShotSystem : EntitySystem
     [Dependency] private CFActionPoolSystem _pool = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFEffectSystem _effects = default!;
+    [Dependency] private CFVfxSystem _vfx = default!;
     [Dependency] private CFManeuverSystem _maneuvers = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
 
@@ -141,8 +142,11 @@ public sealed partial class CFMonsterShotSystem : EntitySystem
 
         // Handled, so the action pays its actions.
         args.Handled = true;
-        if (_net.IsServer)
-            _effects.DeliverToTarget(ent, args.Performer, args.Target);
+        if (!_net.IsServer)
+            return;
+
+        _vfx.Use(args.Performer, ent);
+        _effects.DeliverToTarget(ent, args.Performer, args.Target);
     }
 
     /// <summary>The first ranged attack the creature has that it can pay for now.</summary>

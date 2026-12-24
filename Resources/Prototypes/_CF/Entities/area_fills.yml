@@ -151,3 +151,144 @@
   - type: CFDifficultTerrain
     cause: Creature
     magical: true
+
+# Breaths and other monster areas. Each breath or area names one of these in its CFAreaFill, so its cone, line or
+# emanation is seen on the floor as it goes off. Gas-like ones draw with the gases, under nothing a creature wears.
+
+# Frost Breath and cold breaths: ice crystals that glint.
+- type: entity
+  parent: CFFillBase
+  id: CFFillFrost
+  name: frost
+  components:
+  - type: TimedDespawn
+    lifetime: 1.2
+  - type: Sprite
+    drawdepth: Gasses
+    layers:
+    - sprite: Effects/atmospherics.rsi
+      state: frezon
+      shader: unshaded
+    - sprite: Effects/gravityPulse.rsi
+      state: gravityPulse
+      color: "#BFF3FF"
+      shader: unshaded
+  - type: PointLight
+    radius: 1.5
+    energy: 1.5
+    color: "#9BE8FF"
+    castShadows: false
+
+# Acid breaths: bubbling acid.
+- type: entity
+  parent: CFFillBase
+  id: CFFillAcid
+  name: acid
+  components:
+  - type: TimedDespawn
+    lifetime: 2.4
+  - type: Sprite
+    sprite: Effects/acidifier.rsi
+    layers:
+    - state: acid
+
+# Sonic breaths: a pulse of sound.
+- type: entity
+  parent: CFFillBase
+  id: CFFillSonic
+  name: sound
+  components:
+  - type: TimedDespawn
+    lifetime: 0.8
+  - type: Sprite
+    sprite: Effects/emp.rsi
+    layers:
+    - state: emp_pulse
+      color: "#8FC4FF"
+      shader: unshaded
+
+# Poison breaths that are gone at once (a kobold's). A lingering cloud is CFBreathGas.
+- type: entity
+  parent: CFFillBase
+  id: CFFillPoison
+  name: poison
+  components:
+  - type: TimedDespawn
+    lifetime: 1.6
+  - type: Sprite
+    drawdepth: Gasses
+    sprite: Effects/atmospherics.rsi
+    layers:
+    - state: tritium
+      color: "#B4F07AC0"
+
+# Spray Pollen: a yellow haze.
+- type: entity
+  parent: CFFillBase
+  id: CFFillPollen
+  name: pollen
+  components:
+  - type: TimedDespawn
+    lifetime: 1.6
+  - type: Sprite
+    drawdepth: Gasses
+    sprite: Effects/atmospherics.rsi
+    layers:
+    - state: water_vapor
+      color: "#FFE05AD0"
+
+# Spore Cloud: drifting spores.
+- type: entity
+  parent: CFFillBase
+  id: CFFillSpores
+  name: spores
+  components:
+  - type: TimedDespawn
+    lifetime: 1.2
+  - type: Sprite
+    drawdepth: Gasses
+    sprite: Effects/atmospherics.rsi
+    layers:
+    - state: miasma
+      color: "#D8C49AD0"
+
+# Hair Barrage: a burst of bristles.
+- type: entity
+  parent: CFFillBase
+  id: CFFillBristles
+  name: bristles
+  components:
+  - type: TimedDespawn
+    lifetime: 0.64
+  - type: Sprite
+    sprite: Effects/gravityPulse.rsi
+    layers:
+    - state: gravityPulse
+      color: "#4A2E16"
+
+# Frog Geyser and other sprays of water.
+- type: entity
+  parent: CFFillBase
+  id: CFFillWater
+  name: water
+  components:
+  - type: TimedDespawn
+    lifetime: 0.8
+  - type: Sprite
+    sprite: Effects/extinguisherSpray.rsi
+    layers:
+    - state: extinguish
+
+# Filth Wave: bubbling sludge.
+- type: entity
+  parent: CFFillBase
+  id: CFFillSludge
+  name: sludge
+  components:
+  - type: TimedDespawn
+    lifetime: 2.4
+  - type: Sprite
+    sprite: Effects/acidifier.rsi
+    layers:
+    - state: acid
+      color: "#9C8648"

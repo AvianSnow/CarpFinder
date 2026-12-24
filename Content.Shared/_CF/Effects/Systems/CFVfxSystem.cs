@@ -100,9 +100,34 @@ public sealed partial class CFVfxSystem : EntitySystem
     public void Cast(EntityUid caster, EntityUid spell)
     {
         Play(caster, CastEffect, SpellColor(spell));
+        UseEffect(caster, spell);
 
         if (_net.IsServer && !TerminatingOrDeleted(caster) && CastSound(spell) is { } sound)
             _audio.PlayPvs(sound, caster);
+    }
+
+    /// <summary>
+    /// A creature has used an action that is not a spell, such as a monster's screech or ranged attack: what the action
+    /// asks for is seen and heard. Its own <see cref="CFSpellSoundComponent.Cast"/> is played from the user and its
+    /// <see cref="CFUseVfxComponent"/> put on it. An action with neither does nothing here.
+    /// </summary>
+    public void Use(EntityUid user, EntityUid action)
+    {
+        if (!_net.IsServer || TerminatingOrDeleted(user))
+            return;
+
+        UseEffect(user, action);
+
+        if (CompOrNull<CFSpellSoundComponent>(action) is { Silent: false, Cast: { } sound })
+            _audio.PlayPvs(sound, user);
+    }
+
+    private void UseEffect(EntityUid user, EntityUid action)
+    {
+        if (!_net.IsServer || TerminatingOrDeleted(user) || !TryComp(action, out CFUseVfxComponent? use))
+            return;
+
+        SpawnAttachedTo(use.Effect, new EntityCoordinates(user, Vector2.Zero));
     }
 
     /// <summary>The source has landed on this creature: its <see cref="CFSpellSoundComponent.Impact"/> is heard there.</summary>

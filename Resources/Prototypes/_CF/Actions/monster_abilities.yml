@@ -23,6 +23,11 @@
   - type: Action
     useDelay: 60
   - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFVfxFearScream
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/Changeling/changeling_screech_strong.ogg
   - type: CFTrait
     traits:
     - Auditory

@@ -116,6 +116,9 @@
   - type: CFBreathWeapon
     rechargeDice: 1
     rechargeDie: 1
+  - type: CFAreaFill
+    tile: CFFillBristles
+    spreadSeconds: 0.3
   - type: CFAreaEffect
     shape: Cone
     sizeFeet: 15

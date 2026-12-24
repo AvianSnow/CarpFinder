@@ -56,6 +56,9 @@
   - type: CFProjectileDelivery
     boltPrototype: CFWebBolt
     speed: 12
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/spray2.ogg
   - type: CFCheck
     fixedDc: 17
   - type: CFDegreeEffects
@@ -108,6 +111,13 @@
   - type: CFTargeting
     delivery: Creature
     rangeFeet: 15
+  - type: CFBeamVisual
+    beam: CFVfxTongueBeam
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Weapons/bolathrow.ogg
+    impact:
+      path: /Audio/Effects/gib1.ogg
   - type: CFCheck
     fixedDc: 18
   - type: CFDegreeEffects

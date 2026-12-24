@@ -118,6 +118,9 @@
     - state: repulse
   - type: CFTrait
     traits: [ Arcane, Cold ]
+  - type: CFAreaFill
+    tile: CFFillFrost
+    spreadSeconds: 0.4
   - type: CFTargeting
     delivery: Point
     lineOfEffect: true

@@ -22,6 +22,11 @@
     skipHeld: false
   - type: CFProjectileDelivery
     boltPrototype: CFSeedBolt
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/pop.ogg
+    impact:
+      path: /Audio/Weapons/smash.ogg
   - type: CFCheck
     fixedDc: 19
   - type: CFDegreeEffects
@@ -42,6 +47,11 @@
     skipHeld: false
   - type: CFProjectileDelivery
     boltPrototype: CFSporeBolt
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/pop.ogg
+    impact:
+      path: /Audio/Effects/smoke.ogg
   - type: CFCheck
     fixedDc: 20
   - type: CFDegreeEffects
@@ -99,6 +109,12 @@
   - type: CFRadialSlot
     actions: 2
   - type: CFEffectAction
+  - type: CFAreaFill
+    tile: CFFillSpores
+    spreadSeconds: 0.4
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/smoke.ogg
   - type: CFAreaEffect
     shape: Emanation
     sizeFeet: 15
@@ -118,6 +134,12 @@
     lineOfEffect: true
   - type: CFTrait
     traits: [ Mental, Poison ]
+  - type: CFAreaFill
+    tile: CFFillPollen
+    spreadSeconds: 0.4
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/spray3.ogg
   - type: CFBreathWeapon
     rechargeDice: 1
     rechargeDie: 1
@@ -173,6 +195,12 @@
   - type: Action
     useDelay: 60
   - type: CFEffectAction
+  - type: CFAreaFill
+    tile: CFFillSludge
+    spreadSeconds: 0.4
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/Fluids/splash.ogg
   - type: CFAreaEffect
     shape: Emanation
     sizeFeet: 20

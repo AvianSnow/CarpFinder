@@ -211,6 +211,9 @@
   components:
   - type: CFTrait
     traits: [Arcane, Fire]
+  - type: CFAreaFill
+    tile: CFFillFlame
+    spreadSeconds: 0.3
   - type: CFDegreeEffects
     effects:
     - !type:CFDamageEffect
@@ -225,6 +228,9 @@
   components:
   - type: CFTrait
     traits: [Arcane, Cold]
+  - type: CFAreaFill
+    tile: CFFillFrost
+    spreadSeconds: 0.3
   - type: CFDegreeEffects
     effects:
     - !type:CFDamageEffect
@@ -239,6 +245,9 @@
   components:
   - type: CFTrait
     traits: [Arcane, Electricity]
+  - type: CFAreaFill
+    tile: CFFillSparks
+    spreadSeconds: 0.3
   - type: CFDegreeEffects
     effects:
     - !type:CFDamageEffect
@@ -253,6 +262,9 @@
   components:
   - type: CFTrait
     traits: [Arcane, Acid]
+  - type: CFAreaFill
+    tile: CFFillAcid
+    spreadSeconds: 0.3
   - type: CFDegreeEffects
     effects:
     - !type:CFDamageEffect
@@ -267,6 +279,9 @@
   components:
   - type: CFTrait
     traits: [Arcane, Sonic]
+  - type: CFAreaFill
+    tile: CFFillSonic
+    spreadSeconds: 0.3
   - type: CFDegreeEffects
     effects:
     - !type:CFDamageEffect
@@ -281,6 +296,9 @@
   components:
   - type: CFTrait
     traits: [Arcane, Poison]
+  - type: CFAreaFill
+    tile: CFFillPoison
+    spreadSeconds: 0.3
   - type: CFDegreeEffects
     effects:
     - !type:CFDamageEffect
@@ -317,6 +335,12 @@
     rechargeDice: 0
   - type: CFTrait
     traits: [Water]
+  - type: CFAreaFill
+    tile: CFFillWater
+    spreadSeconds: 0.3
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/Fluids/watersplash.ogg
   - type: CFAreaEffect
     shape: Line
     sizeFeet: 20
