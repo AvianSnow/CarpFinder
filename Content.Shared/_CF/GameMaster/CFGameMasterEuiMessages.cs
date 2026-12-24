@@ -6,11 +6,23 @@ namespace Content.Shared.CF.GameMaster;
 
 /// <summary>What the GM panel shows: every player character in the round, which one is selected, and the last result.</summary>
 [Serializable, NetSerializable]
-public sealed class CFGameMasterEuiState(List<CFGmPlayerRow> players, NetEntity? selected, string? notice) : EuiStateBase
+public sealed class CFGameMasterEuiState(
+    List<CFGmPlayerRow> players,
+    NetEntity? selected,
+    string? notice,
+    CFCharacterBuildData? selectedBuild = null,
+    string? selectedSpecies = null) : EuiStateBase
 {
     public readonly List<CFGmPlayerRow> Players = players;
     public readonly NetEntity? Selected = selected;
     public readonly string? Notice = notice;
+
+    /// <summary>
+    /// The chosen character's build and species, as the server has them now. The Edit build tab starts from these, not
+    /// from entity state, which reaches the client later and only while the character is in view.
+    /// </summary>
+    public readonly CFCharacterBuildData? SelectedBuild = selectedBuild;
+    public readonly string? SelectedSpecies = selectedSpecies;
 }
 
 /// <summary>One player character, as the panel's sidebar and header show it.</summary>

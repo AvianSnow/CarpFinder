@@ -8,6 +8,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
+using Content.Shared.CF.Factions;
 using Content.Shared.CF.Magic;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.Shop;
@@ -59,10 +60,23 @@ public sealed partial class CFGameMasterSystem
         try
         {
             created = _stationSpawning.SpawnPlayerMob(Transform(old).Coordinates, null, profile, null);
-            _spawn.ApplyBuild(created, profile);
         }
         catch (Exception e)
         {
+            Log.Error($"GM panel: could not make a {species} body for {ToPrettyString(old)}: {e}");
+            return false;
+        }
+
+        try
+        {
+            // The gear the build hands out is already on the old body and comes along: give none again.
+            EnsureComp<CFRebuildingComponent>(created);
+            _spawn.ApplyBuild(created, profile);
+            RemComp<CFRebuildingComponent>(created);
+        }
+        catch (Exception e)
+        {
+            Del(created);
             Log.Error($"GM panel: could not make a {species} body for {ToPrettyString(old)}: {e}");
             return false;
         }
@@ -145,9 +159,10 @@ public sealed partial class CFGameMasterSystem
         Copy<CFCalledAirshipComponent>(old, created);
         Copy<CFPartyInvitesComponent>(old, created);
 
-        var party = _party.PartyOf(old);
-        if (!string.IsNullOrEmpty(party))
-            _party.Join(created, party);
+        // The party as it is, leader and PvP switch included; and the side the job gave (a Villain stays one).
+        Copy<CFPartyComponent>(old, created);
+        Copy<CFFactionComponent>(old, created);
+        Copy<CFHeroPointsComponent>(old, created);
 
         // A pet follows its master into the new body; the reset that comes next sends away what the new build lacks.
         _followers.Clear();
@@ -174,7 +189,11 @@ public sealed partial class CFGameMasterSystem
     private void Copy<T>(EntityUid source, EntityUid target) where T : class, IComponent
     {
         T? component = null;
-        if (TryComp(source, out component))
-            TryCopyComponent(source, target, ref component, out _);
+        if (!TryComp(source, out component))
+            return;
+
+        // The new body may have its own from its prototype; the old one's is the player's.
+        RemComp<T>(target);
+        TryCopyComponent(source, target, ref component, out _);
     }
 }

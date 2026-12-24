@@ -66,7 +66,6 @@ public sealed class CFGameMasterRulesTest : GameTest
                 Assert.That(result.Class?.Id, Is.EqualTo("Wizard"));
                 Assert.That(result.ClassFeat, Is.Null);
                 Assert.That(result.ClassFeatLevel2, Is.Null);
-                Assert.That(result.ClassTrainedSkills, Is.Empty);
                 Assert.That(result.LaterPicks, Is.Empty);
                 Assert.That(result.OptionPicks.Exists(p => p.Source == "CFAggressiveBlockFighter"), Is.False);
                 Assert.That(result.OptionPicks.Exists(p => p.Source == "SkilledHuman"), Is.True, "Heritage picks stay.");

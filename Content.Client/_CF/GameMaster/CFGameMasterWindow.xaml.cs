@@ -42,8 +42,6 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
     private CFGameMasterEuiState? _state;
     private float _sheetTimer;
 
-    // What the Edit build tab was last loaded from: an edit in progress is not thrown away by an unrelated update.
-    private (NetEntity Entity, int Level, int Xp, string Class, string Ancestry, string Background, string Heritage)? _editLoadedFrom;
 
     /// <summary>How many retraining requests wait for an answer.</summary>
     public int ApprovalCount { get; private set; }
@@ -111,21 +109,25 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
 
     private void RefreshEdit()
     {
-        if (Selected is not { } row || _entities == null || !_entities.TryGetEntity(row.Entity, out var uid))
+        if (Selected is not { } row || _state?.SelectedBuild is not { } build)
         {
-            _editLoadedFrom = null;
             EditTab.Clear();
-            SpellsTab.Load(_entities!, null);
+            RefreshSpells();
             return;
         }
 
-        SpellsTab.Load(_entities, uid.Value);
-        var key = (row.Entity, row.Level, row.TotalXp, row.Class, row.Ancestry, row.Background, row.Heritage);
-        if (_editLoadedFrom == key)
-            return;
+        EditTab.Load(row.Name, row.Level, row.TotalXp, build, _state.SelectedSpecies ?? "Human");
+        RefreshSpells();
+    }
 
-        _editLoadedFrom = key;
-        EditTab.Load(_entities, uid.Value, row.Name, row.Level, row.TotalXp);
+    private void RefreshSpells()
+    {
+        EntityUid? uid = null;
+        if (Selected is { } row && _entities != null && _entities.TryGetEntity(row.Entity, out var found))
+            uid = found;
+
+        if (_entities != null)
+            SpellsTab.Load(_entities, uid);
     }
 
     /// <summary>Answers a request, as its Approve or Decline button does.</summary>
@@ -134,15 +136,19 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        if (Tabs.CurrentTab != SheetTabIndex)
+        if (Tabs.CurrentTab != SheetTabIndex && Tabs.CurrentTab != SpellsTabIndex)
             return;
 
         _sheetTimer += args.DeltaSeconds;
         if (_sheetTimer < SheetRefreshSeconds)
             return;
 
+        // Entity state reaches the client after the panel's own state, so what is read from the entity is read again.
         _sheetTimer = 0;
-        RefreshSheet();
+        if (Tabs.CurrentTab == SheetTabIndex)
+            RefreshSheet();
+        else if (Tabs.CurrentTab == SpellsTabIndex)
+            RefreshSpells();
     }
 
     private void ShowApprovals()

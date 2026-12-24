@@ -35,7 +35,7 @@ public sealed class CFGameMasterWindowTest : GameTest
                 "cf-background-acrobat", "Fighter", 3 + i, 20 + i, 40, 2450 + i * 100, 5230, i % 2 == 0 ? "Adventurers" : null, request));
         }
 
-        return new CFGameMasterEuiState(rows, rows[1].Entity, "Gave 100 XP to Brakka Ironhide.");
+        return new CFGameMasterEuiState(rows, rows[1].Entity, "Gave 100 XP to Brakka Ironhide.", FighterBuild(), "Human");
     }
 
     [Test]
@@ -54,7 +54,7 @@ public sealed class CFGameMasterWindowTest : GameTest
             // A body the client knows, so the sheet is drawn and laid out too.
             var body = FighterBody();
             window.SetState(SampleState(Client.EntMan.GetNetEntity(body)), Client.EntMan);
-            Assert.That(window.EditTab.ApplyButton.Disabled, Is.False, "The edit tab is filled in from the build.");
+            Assert.That(window.EditTab.Edited, Is.Not.Null, "The edit tab is filled in from the state's build.");
             Assert.That(window.Sheet.Visible, Is.True, "The chosen character's sheet is shown.");
         });
 
@@ -93,28 +93,29 @@ public sealed class CFGameMasterWindowTest : GameTest
         });
     }
 
-    /// <summary>A client-side body with a Fighter's build, as the server would send one.</summary>
+    private static CFCharacterBuildData FighterBuild() => new()
+    {
+        Background = "cf-background-acrobat",
+        Class = "Fighter",
+        ClassChoices = new() { "FighterStrength", "FighterAthletics" },
+    };
+
+    /// <summary>A body the client knows, so the sheet is drawn.</summary>
     private EntityUid FighterBody()
     {
         var body = Client.EntMan.Spawn("MobHuman");
-        Client.EntMan.EnsureComponent<CFExperienceComponent>(body).Build = new CFCharacterBuildData
-        {
-            Background = "cf-background-acrobat",
-            Class = "Fighter",
-            ClassChoices = new() { "FighterStrength", "FighterAthletics" },
-        };
+        Client.EntMan.EnsureComponent<CFExperienceComponent>(body).Build = FighterBuild();
         return body;
     }
 
     [Test]
-    public async Task ApplyIsDisabledUntilTheBuildIsComplete()
+    public async Task ApplyIsDisabledUntilTheBuildIsCompleteAndAsksTwice()
     {
         await Client.WaitAssertion(() =>
         {
-            var body = FighterBody();
             var tab = new CFGmEditTab();
-            tab.Load(Client.EntMan, body, "Mira", 1, 0);
-            Assert.That(tab.ApplyButton.Disabled, Is.False, "A complete build can be applied as it is.");
+            tab.Load("Mira", 1, 0, FighterBuild(), "Human");
+            Assert.That(tab.ApplyButton.Disabled, Is.True, "Nothing changed, nothing to apply.");
 
             tab.SetClass("Wizard");
             Assert.That(tab.ApplyButton.Disabled, Is.True, "A Wizard with no school or thesis is not complete.");
@@ -126,7 +127,25 @@ public sealed class CFGameMasterWindowTest : GameTest
             var sent = new List<string>();
             tab.OnApply += (build, species) => sent.Add($"{build.Class}:{species}");
             tab.Apply();
+            Assert.That(sent, Is.Empty, "The first click only asks.");
+            tab.Apply();
             Assert.That(sent, Is.EqualTo(new[] { "Wizard:Human" }));
+        });
+    }
+
+    [Test]
+    public async Task AnUpdateDoesNotWipeAnEditInProgress()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var tab = new CFGmEditTab();
+            tab.Load("Mira", 1, 0, FighterBuild(), "Human");
+            tab.SetBackground("cf-background-acolyte");
+
+            // The character earns XP: the server sends its state again with the same build.
+            tab.Load("Mira", 1, 200, FighterBuild(), "Human");
+            Assert.That(tab.Edited?.Background?.Id, Is.EqualTo("cf-background-acolyte"), "The GM's pick stays.");
+            Assert.That(tab.PreviewLabel.Text, Does.Contain("200"), "The preview follows the XP.");
         });
     }
 
@@ -136,11 +155,12 @@ public sealed class CFGameMasterWindowTest : GameTest
         await Client.WaitAssertion(() =>
         {
             var tab = new CFGmEditTab();
-            tab.Load(Client.EntMan, FighterBody(), "Mira", 3, 2450);
+            tab.Load("Mira", 3, 2450, FighterBuild(), "Human");
             Assert.That(tab.PreviewLabel.Text, Does.Contain("levels 2 to 3").And.Contain("2450"));
 
-            tab.Load(Client.EntMan, FighterBody(), "Mira", 1, 300);
-            Assert.That(tab.PreviewLabel.Text, Does.Not.Contain("levels"), "Nothing to take again at level 1.");
+            var other = new CFGmEditTab();
+            other.Load("Mira", 1, 300, FighterBuild(), "Human");
+            Assert.That(other.PreviewLabel.Text, Does.Not.Contain("levels"), "Nothing to take again at level 1.");
         });
     }
 

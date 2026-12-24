@@ -4,6 +4,7 @@ using Content.Server.CF.Phylactery;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.GameMaster;
 using Content.Shared.Humanoid;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -26,6 +27,7 @@ public sealed partial class CFGameMasterSystem
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CFCharacterResetSystem _reset = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
 
     /// <summary>
     /// Applies an edited build: the character goes back to level 1 on it and is given back every XP it had, to take
@@ -38,7 +40,8 @@ public sealed partial class CFGameMasterSystem
         if (!IsCharacter(mob))
             return CFGmEditResult.NotACharacter;
 
-        if (!_reset.CanReset(mob))
+        // Dead from stock damage (suffocation, cold) leaves Hit Points full: ask the body too.
+        if (!_reset.CanReset(mob) || !_mobState.IsAlive(mob))
             return CFGmEditResult.CannotReset;
 
         var xp = Comp<CFExperienceComponent>(mob);
@@ -47,7 +50,7 @@ public sealed partial class CFGameMasterSystem
         var oldAncestry = CFAttributeMath.FindAncestry(_prototypes, oldSpecies)?.ID ?? "";
         var newAncestry = CFAttributeMath.FindAncestry(_prototypes, species)?.ID ?? "";
 
-        var prepared = CFGameMasterRules.PrepareEdit(_prototypes, current, edited, oldAncestry, newAncestry);
+        var prepared = CFGameMasterRules.PrepareEdit(_prototypes, current, CFGameMasterRules.Overlay(current, edited), oldAncestry, newAncestry);
         if (CFGameMasterRules.Missing(_prototypes, species, prepared, current).Count > 0)
             return CFGmEditResult.Incomplete;
 

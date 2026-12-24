@@ -88,3 +88,8 @@ cf-gm-spells-none = None
 cf-gm-spells-entry = { $entry }: { $spells }
 cf-gm-spell-row = { $name } (rank { $rank })
 cf-gm-grant = Grant
+cf-gm-apply-confirm = Confirm: back to level 1{ $levels ->
+    [0] {""}
+   *[other] , { $levels } levels to take again
+}
+cf-gm-edit-changed-meanwhile = The character changed since you started: only your picks above will be applied.

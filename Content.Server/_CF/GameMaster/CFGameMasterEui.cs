@@ -3,7 +3,9 @@ using Content.Server.Administration.Managers;
 using Content.Server.EUI;
 using Content.Shared.Administration;
 using Content.Shared.Administration.Logs;
+using Content.Shared.CF.Character;
 using Content.Shared.CF.GameMaster;
+using Content.Shared.Humanoid;
 using Content.Shared.Database;
 using Content.Shared.Eui;
 using Robust.Server.GameStates;
@@ -54,8 +56,12 @@ public sealed partial class CFGameMasterEui : BaseEui
 
     public override EuiStateBase GetNewState()
     {
-        NetEntity? selected = Watched is { } watched && !Gone(watched) ? _entities.GetNetEntity(watched) : null;
-        return new CFGameMasterEuiState(_gm.Rows(), selected, _notice);
+        if (Watched is not { } watched || Gone(watched))
+            return new CFGameMasterEuiState(_gm.Rows(), null, _notice);
+
+        var build = _entities.GetComponentOrNull<CFExperienceComponent>(watched)?.Build?.Clone();
+        var species = _entities.GetComponentOrNull<HumanoidProfileComponent>(watched)?.Species.Id;
+        return new CFGameMasterEuiState(_gm.Rows(), _entities.GetNetEntity(watched), _notice, build, species);
     }
 
     public override void HandleMessage(EuiMessageBase msg)

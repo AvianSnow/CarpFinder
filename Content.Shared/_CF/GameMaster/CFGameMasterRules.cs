@@ -24,6 +24,23 @@ public static class CFGameMasterRules
     public static int LevelsToRetake(int level) => Math.Max(0, level - 1);
 
     /// <summary>
+    /// The server's build with only what the panel edits taken from the GM's: heritage, background, class, its options,
+    /// deity and level 1 class feat. Anything else changed since the GM's tab loaded (a level taken, a retraining
+    /// answered) stays as the server has it, and a forged message cannot rewrite fields the panel does not show.
+    /// </summary>
+    public static CFCharacterBuildData Overlay(CFCharacterBuildData current, CFCharacterBuildData edited)
+    {
+        var result = current.Clone();
+        result.Heritage = edited.Heritage;
+        result.Background = edited.Background;
+        result.Class = edited.Class;
+        result.ClassChoices = edited.ClassChoices.ToList();
+        result.Deity = edited.Deity;
+        result.ClassFeat = edited.ClassFeat;
+        return result;
+    }
+
+    /// <summary>
     /// A copy of <paramref name="edited"/> ready to rebuild on. A new class drops everything the old one chose: its
     /// level 1 picks, every later pick, and the option picks of its feats and subclass options, so the GM picks
     /// them again. A heritage that does not fit <paramref name="newAncestry"/> goes, with its picks.
@@ -64,10 +81,8 @@ public static class CFGameMasterRules
             build.Deity = null;
         if (build.ClassFeat is { } feat && !OfClass(prototypes, feat.Id, newClass))
             build.ClassFeat = null;
-        if (build.ClassTrainedSkills.SequenceEqual(current.ClassTrainedSkills))
-            build.ClassTrainedSkills.Clear();
-        if (build.Spells.SequenceEqual(current.Spells))
-            build.Spells.Clear();
+        // Class skills and spells stay: nobody can pick them again during the round, and the rebuild drops what the
+        // new class cannot have (a spell of another tradition, a skill over the new class's count).
 
         // Every later pick was made for the old class's levels.
         build.ClassFeatLevel2 = null;

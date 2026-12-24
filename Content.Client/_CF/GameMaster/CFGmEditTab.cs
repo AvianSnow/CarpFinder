@@ -33,6 +33,8 @@ public sealed partial class CFGmEditTab : BoxContainer
     private string _name = "";
     private int _level;
     private int _totalXp;
+    private bool _dirty;
+    private bool _confirming;
 
     public CFGmEditTab()
     {
@@ -57,22 +59,35 @@ public sealed partial class CFGmEditTab : BoxContainer
         Clear();
     }
 
-    /// <summary>Starts an edit from the character's build as the client has it.</summary>
-    public void Load(IEntityManager entities, EntityUid uid, string name, int level, int totalXp)
+    /// <summary>The edit as it stands, or null when there is nothing to edit.</summary>
+    public CFCharacterBuildData? Edited => _edit;
+
+    /// <summary>
+    /// Starts an edit from the build the server sent. While the GM has changed something, a new state with the same
+    /// build only refreshes the preview: the edit in progress is kept. A different build from the server (an edit
+    /// applied, a level taken) starts over from it unless the GM has unsaved changes.
+    /// </summary>
+    public void Load(string name, int level, int totalXp, CFCharacterBuildData build, string species)
     {
         _name = name;
         _level = level;
         _totalXp = totalXp;
-        if (!entities.TryGetComponent(uid, out CFExperienceComponent? xp) || xp.Build == null)
+
+        var same = _current != null && _current.Equals(build) && _oldSpecies == species;
+        if (_edit != null && (same || _dirty))
         {
-            Clear();
+            Rebuild();
+            if (!same)
+                _missingLabel.Text = Loc.GetString("cf-gm-edit-changed-meanwhile");
             return;
         }
 
-        _current = xp.Build.Clone();
-        _edit = xp.Build.Clone();
-        _oldSpecies = entities.TryGetComponent(uid, out HumanoidProfileComponent? looks) ? looks.Species.Id : "Human";
-        _species = _oldSpecies;
+        _current = build.Clone();
+        _edit = build.Clone();
+        _oldSpecies = species;
+        _species = species;
+        _dirty = false;
+        _confirming = false;
         Rebuild();
     }
 
@@ -80,6 +95,8 @@ public sealed partial class CFGmEditTab : BoxContainer
     {
         _current = null;
         _edit = null;
+        _dirty = false;
+        _confirming = false;
         _grid.RemoveAllChildren();
         _emptyLabel.Visible = true;
         PreviewLabel.Text = "";
@@ -90,7 +107,7 @@ public sealed partial class CFGmEditTab : BoxContainer
     public void SetAncestry(string species)
     {
         _species = species;
-        Rebuild();
+        Changed();
     }
 
     public void SetHeritage(string? id)
@@ -99,7 +116,7 @@ public sealed partial class CFGmEditTab : BoxContainer
             return;
 
         _edit.Heritage = id;
-        Rebuild();
+        Changed();
     }
 
     public void SetBackground(string id)
@@ -108,7 +125,7 @@ public sealed partial class CFGmEditTab : BoxContainer
             return;
 
         _edit.Background = id;
-        Rebuild();
+        Changed();
     }
 
     /// <summary>A new class drops the old one's options, deity and feat, as the lobby does.</summary>
@@ -121,7 +138,7 @@ public sealed partial class CFGmEditTab : BoxContainer
         _edit.ClassChoices.Clear();
         _edit.Deity = null;
         _edit.ClassFeat = null;
-        Rebuild();
+        Changed();
     }
 
     public void SetClassChoice(string slot, string? id)
@@ -133,7 +150,7 @@ public sealed partial class CFGmEditTab : BoxContainer
             _prototypes.TryIndex(choice, out CFClassChoicePrototype? proto) && proto.Slot.Id == slot);
         if (id != null)
             _edit.ClassChoices.Add(id);
-        Rebuild();
+        Changed();
     }
 
     public void SetDeity(string? id)
@@ -142,7 +159,7 @@ public sealed partial class CFGmEditTab : BoxContainer
             return;
 
         _edit.Deity = id;
-        Rebuild();
+        Changed();
     }
 
     public void SetClassFeat(string? id)
@@ -151,13 +168,34 @@ public sealed partial class CFGmEditTab : BoxContainer
             return;
 
         _edit.ClassFeat = id;
-        Rebuild();
+        Changed();
     }
 
+    /// <summary>The first click asks, naming what the character loses; the second sends the edit.</summary>
     public void Apply()
     {
-        if (_edit != null && !ApplyButton.Disabled)
-            OnApply?.Invoke(_edit.Clone(), _species);
+        if (_edit == null || ApplyButton.Disabled)
+            return;
+
+        if (!_confirming)
+        {
+            _confirming = true;
+            ApplyButton.Text = Loc.GetString("cf-gm-apply-confirm", ("levels", CFGameMasterRules.LevelsToRetake(_level)));
+            return;
+        }
+
+        _confirming = false;
+        _dirty = false;
+        ApplyButton.Text = Loc.GetString("cf-gm-apply");
+        OnApply?.Invoke(_edit.Clone(), _species);
+    }
+
+    private void Changed()
+    {
+        _dirty = true;
+        _confirming = false;
+        ApplyButton.Text = Loc.GetString("cf-gm-apply");
+        Rebuild();
     }
 
     private void Rebuild()
@@ -212,10 +250,11 @@ public sealed partial class CFGmEditTab : BoxContainer
     private void RefreshApply(CFAncestryPrototype? ancestry)
     {
         var oldAncestry = CFAttributeMath.FindAncestry(_prototypes, _oldSpecies)?.ID ?? "";
-        var prepared = CFGameMasterRules.PrepareEdit(_prototypes, _current!, _edit!, oldAncestry, ancestry?.ID ?? "");
+        var prepared = CFGameMasterRules.PrepareEdit(_prototypes, _current!, CFGameMasterRules.Overlay(_current!, _edit!), oldAncestry, ancestry?.ID ?? "");
         var missing = CFGameMasterRules.Missing(_prototypes, _species, prepared, _current);
 
-        ApplyButton.Disabled = missing.Count > 0;
+        var unchanged = _species == _oldSpecies && prepared.Equals(_current);
+        ApplyButton.Disabled = missing.Count > 0 || unchanged;
         _missingLabel.Text = missing.Count == 0
             ? ""
             : Loc.GetString("cf-gm-edit-missing", ("missing", string.Join(" ", missing.Select(id => Loc.GetString(id)))));

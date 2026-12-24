@@ -49,6 +49,7 @@ public sealed partial class CFCharacterResetSystem : EntitySystem
         "CFFlankSensor",
         "CFGOAPScentEmitter",
         "CFHarvestable",
+        "CFHeroPoints",
         "CFJoinsParty",
         "CFKeepPlaying",
         "CFLadderClimber",
