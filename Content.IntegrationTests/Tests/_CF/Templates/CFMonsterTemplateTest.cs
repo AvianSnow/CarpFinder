@@ -8,6 +8,8 @@ using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.Templates;
+using Content.Shared.CF.Terrain;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.CF.Traits;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
@@ -61,6 +63,21 @@ public sealed class CFMonsterTemplateTest : GameTest
       attack: 6
       die: 8
       damageType: Piercing
+
+- type: entity
+  parent: CFTemplateTestBeast
+  id: CFTemplateTestFrail
+  name: frail beast
+  components:
+  - type: CFCombatant
+    level: 1
+    armorClass: 15
+    maxHp: 20
+    currentHp: 20
+    printedAttack: 6
+    printedDamage: 1
+    printedSkills: { Athletics: 60 }
+    thinkingTimer: 0
 
 - type: monsterTemplate
   id: TemplateTestBlue
@@ -403,6 +420,121 @@ public sealed class CFMonsterTemplateTest : GameTest
             var second = spawner.Members.Single();
             Assert.That(second, Is.Not.EqualTo(first));
             Assert.That(Templates.Of(second), Is.EquivalentTo(new[] { Weak }));
+        });
+    }
+
+    [Test]
+    public async Task AHurtCreatureLosingHitPointsStaysStanding()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var dying = SEntMan.System<CFDyingSystem>();
+            var mobs = SEntMan.System<MobStateSystem>();
+
+            // The stock bar mirrors the wound, as a Strike leaves it.
+            var beast = Spawn("CFTemplateTestFrail");
+            var combat = Combat(beast);
+            combat.CurrentHp = 8;
+            dying.SyncHealthBar(beast, combat);
+            Assert.That(Templates.Add(beast, Weak));
+            Assert.Multiple(() =>
+            {
+                Assert.That(combat.MaxHp, Is.EqualTo(10));
+                Assert.That(combat.CurrentHp, Is.EqualTo(4));
+                Assert.That(mobs.IsAlive(beast), "Weak must not knock a wounded creature down.");
+            });
+
+            var elite = Spawn("CFTemplateTestFrail", 1);
+            var eliteCombat = Combat(elite);
+            Assert.That(Templates.Add(elite, Elite));
+            eliteCombat.CurrentHp = 10;
+            dying.SyncHealthBar(elite, eliteCombat);
+            Assert.That(Templates.Remove(elite, Elite));
+            Assert.Multiple(() =>
+            {
+                Assert.That(eliteCombat.MaxHp, Is.EqualTo(20));
+                Assert.That(mobs.IsAlive(elite), "Taking Elite off must not knock it down either.");
+            });
+        });
+    }
+
+    [Test]
+    public async Task ATimedConditionSurvivesATemplateChange()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var conditions = SEntMan.System<CFConditionSystem>();
+
+            var zombie = Spawn();
+            Assert.That(Templates.Add(zombie, "Zombie"));
+            conditions.ApplyCondition(zombie, CFConditionKind.Slowed, 2, 60f, zombie, 0);
+            Assert.That(Templates.Add(zombie, Elite));
+            Assert.That(conditions.Value(zombie, CFConditionKind.Slowed), Is.EqualTo(2), "The spell's slowed 2 stays.");
+
+            var slowed = Spawn(x: 1);
+            conditions.ApplyCondition(slowed, CFConditionKind.Slowed, 1, 60f, slowed, 0);
+            Assert.That(Templates.Add(slowed, "Zombie"));
+            Assert.That(Templates.Remove(slowed, "Zombie"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(conditions.Value(slowed, CFConditionKind.Slowed), Is.EqualTo(1), "The spell's slowed 1 stays.");
+                Assert.That(SEntMan.GetComponent<CFConditionComponent>(slowed).ValueUntil.ContainsKey(CFConditionKind.Slowed),
+                    "And keeps its end.");
+            });
+        });
+    }
+
+    [Test]
+    public async Task WhatOtherSystemsChangeIsKept()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var beast = Spawn();
+            var combat = Combat(beast);
+            Assert.That(Templates.Add(beast, Elite));
+
+            // A troop losing segments lowers its maximum; a battle form sets its own AC.
+            combat.MaxHp -= 50;
+            combat.CurrentHp = 80;
+            combat.ArmorClass = 30;
+            Assert.That(Templates.Add(beast, Blue));
+            Assert.Multiple(() =>
+            {
+                Assert.That(combat.MaxHp, Is.EqualTo(160));
+                Assert.That(combat.ArmorClass, Is.EqualTo(31));
+            });
+
+            Assert.That(Templates.Remove(beast, Elite));
+            Assert.Multiple(() =>
+            {
+                Assert.That(combat.MaxHp, Is.EqualTo(150), "Only Elite's own 10 come off.");
+                Assert.That(combat.ArmorClass, Is.EqualTo(29), "Only Elite's own 2 come off.");
+            });
+        });
+    }
+
+    [Test]
+    public async Task AWadingCreatureKeepsItsTerrainState()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var beast = Spawn();
+            Assert.That(Templates.Add(beast, Blue));
+            var walker = SEntMan.EnsureComponent<CFTerrainWalkerComponent>(beast);
+            walker.InTerrain = true;
+            walker.Multiplier = 0.5f;
+
+            Assert.That(Templates.Remove(beast, Blue));
+            Assert.That(SEntMan.TryGetComponent(beast, out CFTerrainWalkerComponent kept), "The walker stays.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(kept.InTerrain);
+                Assert.That(kept.Multiplier, Is.EqualTo(0.5f));
+            });
         });
     }
 }

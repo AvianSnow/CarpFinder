@@ -10,9 +10,6 @@ using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.Character;
 using Content.Shared.Examine;
-using Content.Shared.FixedPoint;
-using Content.Shared.Mobs;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -20,11 +17,12 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.CF.Templates;
 
 /// <summary>
-/// Puts creature templates on a monster and takes them off. The creature keeps a snapshot of every field a template
-/// can change, taken as the first goes on. After any change the snapshot is put back and every template applied
-/// again in its fixed order (<see cref="CFTemplateRules.InOrder"/>), so the result does not depend on the order they
-/// were ticked in and taking one off leaves nothing behind. Hit Points keep their share of the maximum, and
-/// anything not in the snapshot (wounds, conditions, a spell's resistance, the attack in use) is never touched.
+/// Puts creature templates on a monster and takes them off. Each change undoes what the templates changed last time
+/// (<see cref="CFTemplateChanges"/>) and applies them all again in their fixed order
+/// (<see cref="CFTemplateRules.InOrder"/>), so the result does not depend on the order they were ticked in and taking
+/// one off leaves nothing behind. Only the templates' own share is undone, so whatever another system changed
+/// meanwhile stays. Hit Points keep their share of the maximum; wounds, conditions and a spell's resistance are never
+/// touched, and the stock bar's thresholds never move.
 /// The server decides; the client only reads the networked list and look.
 /// </summary>
 public sealed partial class CFMonsterTemplateSystem : EntitySystem
@@ -35,7 +33,7 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
-    [Dependency] private MobThresholdSystem _thresholds = default!;
+    [Dependency] private CFDyingSystem _dying = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
@@ -150,17 +148,6 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
         return true;
     }
 
-    /// <summary>The creature's traits before any template: what fits is judged on the creature itself.</summary>
-    private HashSet<ProtoId<CFTraitPrototype>> BaseTraits(EntityUid creature)
-    {
-        if (TryComp(creature, out CFMonsterTemplateComponent? comp))
-            return comp.Snapshot.Traits;
-
-        return TryComp(creature, out CFTraitComponent? traits)
-            ? traits.Traits
-            : new HashSet<ProtoId<CFTraitPrototype>>();
-    }
-
     private bool Apply(EntityUid uid, List<ProtoId<CFMonsterTemplatePrototype>> list)
     {
         if (!_net.IsServer || !TryComp(uid, out CFCombatantComponent? combat))
@@ -176,50 +163,42 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
                 return true;
 
             comp = AddComp<CFMonsterTemplateComponent>(uid);
-            TakeSnapshot(uid, comp.Snapshot);
         }
 
-        Restore(uid, comp);
+        Undo(uid, combat, comp.Changes);
+        comp.Changes = new CFTemplateChanges { BaseName = Name(uid) };
 
         var templates = CFTemplateRules.InOrder(list
             .Select(id => _prototypes.TryIndex(id, out var proto) ? proto : null)
             .OfType<CFMonsterTemplatePrototype>());
 
+        var before = Capture(uid, combat);
         foreach (var template in templates)
             ApplyOne(uid, comp, combat, template);
+        Diff(before, Capture(uid, combat), comp.Changes);
 
+        // A creature that is down keeps its state, and its bar, as they are.
         if (!down)
             combat.CurrentHp = Math.Max(1, (int) Math.Round((double) oldCurrent * combat.MaxHp / oldMax));
 
         Dirty(uid, combat);
+        if (!down)
+            _dying.SyncHealthBar(uid, combat);
+
         if (list.Count == 0)
         {
             Light(uid, comp, null);
-            SetThresholds(uid, combat, comp.Snapshot, down, restore: true);
             RemComp<CFMonsterTemplateComponent>(uid);
             return true;
         }
 
-        SetThresholds(uid, combat, comp.Snapshot, down, restore: false);
         comp.Templates = list;
         comp.Look = CombinedLook(templates);
         Light(uid, comp, comp.Look);
-        _metadata.SetEntityName(uid, Named(comp.Snapshot.Name, templates));
+        comp.Changes.Name = Named(comp.Changes.BaseName!, templates);
+        _metadata.SetEntityName(uid, comp.Changes.Name);
         Dirty(uid, comp);
         return true;
-    }
-
-    private void SetThresholds(EntityUid uid, CFCombatantComponent combat, CFTemplateSnapshot snapshot, bool down, bool restore)
-    {
-        // A creature that is down keeps its state: moving its thresholds could stand it up or kill it.
-        if (down || !HasComp<MobThresholdsComponent>(uid))
-            return;
-
-        // The stock bar mirrors CF Hit Points, so its thresholds move with them, as CFAdjustment always did.
-        var critical = restore && snapshot.CriticalThreshold is { } c ? c : FixedPoint2.New(Math.Max(1, combat.MaxHp - 1));
-        var dead = restore && snapshot.DeadThreshold is { } d ? d : FixedPoint2.New(combat.MaxHp);
-        _thresholds.SetMobStateThreshold(uid, critical, MobState.Critical);
-        _thresholds.SetMobStateThreshold(uid, dead, MobState.Dead);
     }
 
     private string Named(string name, List<CFMonsterTemplatePrototype> templates)
@@ -343,25 +322,17 @@ public sealed partial class CFMonsterTemplateSystem : EntitySystem
         if (template.VoidHealing)
             EnsureComp<CFVoidHealingComponent>(uid);
         if (template.NoReactions && TryComp(uid, out CFCombatOptionsComponent? options))
-            options.NoReactions = true;
-
-        if (template.InnateConditions.Count > 0)
         {
-            var innate = EnsureComp<CFInnateConditionsComponent>(uid);
-            foreach (var (kind, value) in template.InnateConditions)
-            {
-                var now = Math.Max(innate.Conditions.GetValueOrDefault(kind), value);
-                innate.Conditions[kind] = now;
-                _conditions.SetMarker(uid, kind, now);
-            }
-
-            _conditions.RefreshMaxActions(uid);
+            options.NoReactions = true;
+            Dirty(uid, options);
         }
+
+        ApplyInnate(uid, comp, template);
 
         foreach (var action in template.Actions)
         {
             if (_actions.AddAction(uid, action.Id) is { } added)
-                comp.AddedActions.Add(added);
+                comp.Changes.Actions.Add(added);
         }
     }
 

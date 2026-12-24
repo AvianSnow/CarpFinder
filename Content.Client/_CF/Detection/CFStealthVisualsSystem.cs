@@ -1,3 +1,4 @@
+using Content.Client.CF.Templates;
 using Content.Shared.CF.Detection;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
@@ -18,6 +19,7 @@ public sealed partial class CFStealthVisualsSystem : EntitySystem
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
+    [Dependency] private CFTemplateLookSystem _looks = default!;
 
     public override void FrameUpdate(float frameTime)
     {
@@ -33,7 +35,9 @@ public sealed partial class CFStealthVisualsSystem : EntitySystem
 
             stealth.ClientAlpha = alpha;
             _sprite.SetVisible((uid, sprite), alpha > 0f);
-            _sprite.SetColor((uid, sprite), Color.White.WithAlpha(alpha));
+            // A template's tint stays under the fade (CFTemplateLookSystem).
+            var tint = _looks.Tint(uid);
+            _sprite.SetColor((uid, sprite), tint.WithAlpha(tint.A * alpha));
         }
     }
 

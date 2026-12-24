@@ -519,7 +519,7 @@ The Tools build, 143 focused tests and all 1,075 broader tests passed. A goblin 
 
 Design in `docs/superpowers/specs/2026-12-24-monster-templates-design.md`, plan in `docs/superpowers/plans/2026-12-24-monster-templates.md` (both under the git-ignored `docs/`).
 
-- [x] A `monsterTemplate` prototype and `CFMonsterTemplateSystem`: templates stack and come off in any order from a snapshot of the creature, Elite and Weak last, Hit Points keeping their share.
+- [x] A `monsterTemplate` prototype and `CFMonsterTemplateSystem`: templates stack and come off in any order, undoing only what they changed, Elite and Weak last, Hit Points keeping their share.
 - [x] Elite and Weak are templates, with Monster Core's level edges; the encounter budget follows them (a weak level 1 counts as level -1).
 - [x] `templates` on an encounter spawner; Air, Earth, Fire, Metal, Water, Wood, Zombie, Skeleton, Ghoul and Ghost; a tint, fade and glow per template; the admin verb and window; a guidebook page.
 - [ ] TBA in the templates: element spells, the element languages but Petran, burrow, the ghoul's paralysis, Ghostly Passage, ghost touch and magical Strikes, weakness to axes, a mindless skeleton, versatile metal Strikes, a GM's choice of aquatic or a low-level air creature's flight.

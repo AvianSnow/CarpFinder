@@ -2,15 +2,14 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Languages;
 using Content.Shared.CF.Traits;
-using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Templates;
 
 /// <summary>
-/// On a creature with templates: which it has, and the creature as it was before the first, which every change
-/// starts from. Removed with the last template, when the creature is put back as it was.
+/// On a creature with templates: which it has, and what they changed, so that every change can undo exactly that and
+/// apply them again. Removed with the last template.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), Access(typeof(CFMonsterTemplateSystem))]
 public sealed partial class CFMonsterTemplateComponent : Component
@@ -23,80 +22,65 @@ public sealed partial class CFMonsterTemplateComponent : Component
     [DataField, AutoNetworkedField]
     public CFTemplateLook? Look;
 
-    /// <summary>The creature before its first template. Server-only.</summary>
-    [DataField]
-    public CFTemplateSnapshot Snapshot = new();
-
-    /// <summary>The actions the templates gave, taken away again on each change. Server-only.</summary>
-    [DataField]
-    public List<EntityUid> AddedActions = new();
+    /// <summary>What the templates changed, worked out the last time they were applied. Server-only.</summary>
+    [ViewVariables]
+    public CFTemplateChanges Changes = new();
 
     /// <summary>Whether the templates gave the creature its light, so only that light is taken away.</summary>
     [DataField]
     public bool AddedLight;
 }
 
-/// <summary>Every field a template can change, as it was before the first template went on.</summary>
-[DataDefinition]
-public sealed partial class CFTemplateSnapshot
+/// <summary>
+/// What the templates changed on a creature, as the difference between before and after they were applied. Taking
+/// them off undoes only this, so whatever another system changed meanwhile (a troop's lost segments, a battle form's
+/// AC, a spell's slowed) is left as it is. A value one template raised to a floor (a fly Speed) goes back only if it is
+/// still what the template set.
+/// </summary>
+public sealed class CFTemplateChanges
 {
-    [DataField] public string Name = string.Empty;
-    [DataField] public int Level;
-    [DataField] public int MaxHp;
-    [DataField] public int ArmorClass;
-    [DataField] public int StrikeAdjustment;
-    [DataField] public int? PrintedFortitude;
-    [DataField] public int? PrintedReflex;
-    [DataField] public int? PrintedWill;
-    [DataField] public int? PrintedPerception;
-    [DataField] public int? PrintedAttack;
-    [DataField] public int? PrintedDamage;
-    [DataField] public int? PrintedRangedDamage;
-    [DataField] public Dictionary<string, int> PrintedSkills = new();
-    [DataField] public int SpeedFeet;
-    [DataField] public int FlySpeedFeet;
-    [DataField] public string NaturalType = string.Empty;
+    /// <summary>The name before the templates, and the name they set.</summary>
+    public string? BaseName;
+    public string? Name;
 
-    /// <summary>One entry per monster attack, by index. The list itself and the one in use are never touched.</summary>
-    [DataField] public List<CFTemplateAttackSnapshot> Attacks = new();
+    public int Level, MaxHp, ArmorClass, StrikeAdjustment;
+    public int Fortitude, Reflex, Will, Perception, Attack, Damage, RangedDamage;
+    public readonly Dictionary<string, int> Skills = new();
 
-    [DataField] public bool HadTraits;
-    [DataField] public HashSet<ProtoId<CFTraitPrototype>> Traits = new();
+    public CFTemplateRaise Fly, Swim, Imprecise;
 
-    [DataField] public bool HadImmunity;
-    [DataField] public HashSet<CFConditionKind> ImmuneConditions = new();
-    [DataField] public HashSet<ProtoId<CFTraitPrototype>> ImmuneTraits = new();
-    [DataField] public bool ImmuneCriticalHits;
-    [DataField] public bool ImmunePrecision;
+    public readonly HashSet<ProtoId<CFTraitPrototype>> TraitsAdded = new();
+    public readonly HashSet<ProtoId<CFTraitPrototype>> TraitsRemoved = new();
+    public readonly HashSet<CFConditionKind> ImmuneConditions = new();
+    public readonly HashSet<ProtoId<CFTraitPrototype>> ImmuneTraits = new();
+    public bool ImmunePrecision, ImmuneCriticalHits, Darkvision, LowLightVision, VoidHealing, NoReactions;
 
-    [DataField] public bool HadSenses;
-    [DataField] public bool Darkvision;
-    [DataField] public bool LowLightVision;
-    [DataField] public int ImpreciseFeet;
+    public readonly List<ProtoId<CFLanguagePrototype>> Languages = new();
+    public bool CreatedLanguages;
 
-    [DataField] public bool HadWalker;
-    [DataField] public int SwimFeet;
-
-    [DataField] public bool VoidHealing;
-    [DataField] public bool NoReactions;
-
-    [DataField] public bool HadLanguages;
-    [DataField] public List<ProtoId<CFLanguagePrototype>> Languages = new();
-
-    [DataField] public bool HadInnate;
-    [DataField] public Dictionary<CFConditionKind, int> InnateConditions = new();
-
-    [DataField] public FixedPoint2? CriticalThreshold;
-    [DataField] public FixedPoint2? DeadThreshold;
+    public string? NaturalTypeBefore, NaturalTypeAfter;
+    public readonly List<CFTemplateAttackChange> Attacks = new();
+    public readonly List<CFTemplateInnateChange> Innate = new();
+    public readonly List<EntityUid> Actions = new();
 }
 
-[DataDefinition]
-public sealed partial class CFTemplateAttackSnapshot
+/// <summary>A value raised to at least something: put back to <see cref="Before"/> only while it is still <see cref="After"/>.</summary>
+public record struct CFTemplateRaise(int Before, int After);
+
+/// <summary>What the templates changed on one of the creature's attacks, found again by reference.</summary>
+public sealed class CFTemplateAttackChange
 {
-    [DataField] public int Attack;
-    [DataField] public int Bonus;
-    [DataField] public int Dice;
-    [DataField] public string DamageType = string.Empty;
-    [DataField] public List<ProtoId<CFTraitPrototype>> Traits = new();
-    [DataField] public List<CFEffect> OnHit = new();
+    public required CFMonsterAttack Attack;
+    public int AttackBonus, Bonus, Dice;
+    public string TypeBefore = string.Empty, TypeAfter = string.Empty;
+    public readonly List<CFEffect> OnHit = new();
 }
+
+/// <summary>A condition a template gives by nature, and whether it was the template that set the condition's value.</summary>
+public sealed class CFTemplateInnateChange
+{
+    public CFConditionKind Kind;
+    public int Before, Set;
+    public bool Marked;
+}
+

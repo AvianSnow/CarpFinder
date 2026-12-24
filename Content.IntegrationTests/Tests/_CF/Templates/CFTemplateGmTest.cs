@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Client.CF.Detection;
 using Content.Client.CF.Templates;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
@@ -9,6 +10,7 @@ using Content.Server.Administration.Managers;
 using ServerTemplateEui = Content.Server.CF.Templates.CFTemplateEui;
 using Content.Server.EUI;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Detection;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.Templates;
 using Content.Shared.Mobs;
@@ -291,5 +293,54 @@ public sealed class CFTemplateGmTest : GameTest
         }
 
         Assert.That(outside, Is.Empty, $"At {width} by {height}, cut off:\n{string.Join("\n", outside)}");
+    }
+
+    [Test]
+    public async Task TheTintAndStealthShareTheColour()
+    {
+        var map = await CFDevMap.Load(Pair, Footprint);
+        var beast = EntityUid.Invalid;
+        await Server.WaitPost(() =>
+        {
+            beast = SEntMan.SpawnAttachedTo("CFTemplateLookTestBeast", map.Local(0, 0));
+            SEntMan.EnsureComponent<CFStealthComponent>(beast);
+        });
+        await Pair.RunTicksSync(10);
+
+        // It was hidden from this player when the GM templated it.
+        await Client.WaitPost(() =>
+        {
+            var local = ToClientUid(beast);
+            CEntMan.GetComponent<CFStealthComponent>(local).ClientAlpha = 0.35f;
+            CEntMan.System<SpriteSystem>().SetColor(local, Color.White.WithAlpha(0.35f));
+        });
+        await Server.WaitAssertion(() => Assert.That(SEntMan.System<CFMonsterTemplateSystem>().Add(beast, Look)));
+        await Pair.RunTicksSync(10);
+
+        // Then seen: stealth draws it again, and keeps the tint.
+        await Client.WaitAssertion(() =>
+        {
+            var local = ToClientUid(beast);
+            CEntMan.GetComponent<CFStealthComponent>(local).ClientAlpha = 0.6f;
+            CEntMan.System<CFStealthVisualsSystem>().FrameUpdate(0f);
+            var color = ClientColor(beast);
+            var alpha = CEntMan.GetComponent<CFStealthComponent>(local).ClientAlpha;
+            Assert.Multiple(() =>
+            {
+                Assert.That(color.R, Is.EqualTo(0f).Within(0.01f), "Stealth keeps the blue tint.");
+                Assert.That(color.B, Is.EqualTo(1f).Within(0.01f));
+                Assert.That(color.A, Is.EqualTo(alpha * 0.5f).Within(0.01f), "Both fades together.");
+            });
+        });
+
+        await Server.WaitAssertion(() => Assert.That(SEntMan.System<CFMonsterTemplateSystem>().Remove(beast, Look)));
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            var local = ToClientUid(beast);
+            var alpha = CEntMan.GetComponent<CFStealthComponent>(local).ClientAlpha;
+            Assert.That(ClientColor(beast).A, Is.EqualTo(alpha).Within(0.01f),
+                "Untemplated, it is as faint as stealth says, not as faint as it was when templated.");
+        });
     }
 }
