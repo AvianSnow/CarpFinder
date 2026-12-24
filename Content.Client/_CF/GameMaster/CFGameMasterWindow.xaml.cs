@@ -46,6 +46,9 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
     /// <summary>How many retraining requests wait for an answer.</summary>
     public int ApprovalCount { get; private set; }
 
+    /// <summary>The text of each request line on the Approvals tab.</summary>
+    public readonly List<string> ApprovalLines = new();
+
     /// <summary>The chosen character's row, if one is chosen.</summary>
     public CFGmPlayerRow? Selected { get; private set; }
 
@@ -228,6 +231,7 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
     private void RebuildApprovals()
     {
         ApprovalList.RemoveAllChildren();
+        ApprovalLines.Clear();
         if (_state == null)
             return;
 
@@ -244,9 +248,11 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
             var line = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
             var text = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true };
             text.AddChild(new Label { Text = row.Name, ClipText = true });
+            var lineText = Loc.GetString("cf-gm-request-line", ("level", request.Level), ("from", RequestName(request.From)), ("to", RequestName(request.To)));
+            ApprovalLines.Add(lineText);
             text.AddChild(new Label
             {
-                Text = Loc.GetString("cf-gm-request-line", ("level", request.Level), ("from", request.From), ("to", request.To)),
+                Text = lineText,
                 StyleClasses = { "LabelSubText" },
                 ClipText = true,
             });
@@ -329,14 +335,21 @@ public sealed partial class CFGameMasterWindow : DefaultWindow
         if (Selected is not { } row)
             return;
 
-        var copper = Coins(PlatinumEdit, 1000) + Coins(GoldEdit, 100) + Coins(SilverEdit, 10) + Coins(CopperEdit, 1);
+        var copper = CFGameMasterRules.CopperFrom(Coins(PlatinumEdit), Coins(GoldEdit), Coins(SilverEdit), Coins(CopperEdit));
         if (copper > 0)
             OnGiveCoins?.Invoke(row.Entity, copper);
     }
 
-    private static int Coins(LineEdit edit, int worth)
+    private static long Coins(LineEdit edit) => long.TryParse(edit.Text.Trim(), out var count) ? count : 0;
+
+    /// <summary>A feat or skill a request names, as players see it; anything else as it came.</summary>
+    private string RequestName(string id)
     {
-        return int.TryParse(edit.Text.Trim(), out var count) && count > 0 ? (int) Math.Min((long) count * worth, int.MaxValue) : 0;
+        if (_prototypes.TryIndex<CFFeatPrototype>(id, out var feat))
+            return Loc.GetString(feat.Name);
+        if (_prototypes.TryIndex<CFAbilitySkillPrototype>(id, out var skill))
+            return Loc.GetString(skill.Name);
+        return id;
     }
 
     private string AncestryName(string id)

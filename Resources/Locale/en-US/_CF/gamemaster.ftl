@@ -1,9 +1,14 @@
 ## The Game Master panel.
 
-cf-gm-edited = A Game Master has changed your character. You are back at level 1 with all your XP: take your { $levels ->
-    [one] level
-   *[other] { $levels } levels
-} again on the Level Up tab.
+cf-gm-edited = A Game Master has changed your character: you are now a { $class }. { $levels ->
+    [0] You are at level 1.
+    [one] You are back at level 1 with all your XP: take your level again on the Level Up tab.
+   *[other] You are back at level 1 with all your XP: take your { $levels } levels again on the Level Up tab.
+}
+cf-gm-left-at-feet = { $count ->
+    [one] One item the new body could not wear is at its feet.
+   *[other] { $count } items the new body could not wear are at its feet.
+}
 cf-gm-missing-class-choice = Pick an option for every class choice.
 cf-gm-missing-heritage = Pick a heritage for the new ancestry.
 

@@ -32,7 +32,21 @@ public sealed partial class CFGameMasterCommand : LocalizedEntityCommands
         }
 
         var eui = new CFGameMasterEui();
-        _open[player] = eui;
+        Remember(player, eui);
         _eui.OpenEui(eui, player);
+    }
+
+    /// <summary>How many GMs have a window open now.</summary>
+    internal int OpenCount => _open.Count;
+
+    /// <summary>Keeps the GM's window until it closes, then lets it go.</summary>
+    internal void Remember(ICommonSession player, CFGameMasterEui eui)
+    {
+        _open[player] = eui;
+        eui.OnClosed += () =>
+        {
+            if (_open.TryGetValue(player, out var kept) && kept == eui)
+                _open.Remove(player);
+        };
     }
 }

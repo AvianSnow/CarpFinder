@@ -89,8 +89,25 @@ public sealed class CFGameMasterWindowTest : GameTest
             window.OnResolve += (number, approve) => resolved.Add((number, approve));
 
             Assert.That(window.ApprovalCount, Is.EqualTo(1));
+            Assert.That(window.ApprovalLines, Has.Some.Contains("Level 3"));
             window.Resolve(7, true);
             Assert.That(resolved, Is.EqualTo(new[] { (7, true) }));
+        });
+    }
+
+    [Test]
+    public async Task TheApprovalsNameFeatsAndSkillsAsPlayersSeeThem()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var window = new CFGameMasterWindow();
+            var request = new CFGmRequest(8, 3, CFLevelSlot.GeneralFeat, "CFCooperativeNature", "Athletics");
+            var row = new CFGmPlayerRow(new NetEntity(100), "Mira", "player", "Human", "", "cf-background-acrobat", "Fighter",
+                3, 20, 40, 2450, 0, null, request);
+            window.SetState(new CFGameMasterEuiState(new() { row }, null, null), Client.EntMan);
+
+            Assert.That(window.ApprovalLines, Has.Some.Contains("Cooperative Nature"));
+            Assert.That(window.ApprovalLines, Has.None.Contains("CFCooperativeNature"), "Not the prototype id.");
         });
     }
 

@@ -20,6 +20,18 @@ public static class CFGameMasterRules
 
     public static int ClampCopper(int copper) => copper <= 0 ? 0 : Math.Min(copper, MaxCopperGift);
 
+    /// <summary>
+    /// The copper in platinum, gold, silver and copper fields, as a gift. Added up as longs, so four large fields cannot
+    /// wrap round to a negative number and give nothing; negative fields count as none.
+    /// </summary>
+    public static int CopperFrom(long platinum, long gold, long silver, long copper)
+    {
+        static long Part(long count, long worth) => count <= 0 ? 0 : Math.Min(count, MaxCopperGift) * worth;
+
+        var total = Part(platinum, 1000) + Part(gold, 100) + Part(silver, 10) + Part(copper, 1);
+        return (int) Math.Min(total, MaxCopperGift);
+    }
+
     /// <summary>The levels a character must take again after an edit sends it back to level 1.</summary>
     public static int LevelsToRetake(int level) => Math.Max(0, level - 1);
 

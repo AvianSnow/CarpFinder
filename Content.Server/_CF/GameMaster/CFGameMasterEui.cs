@@ -28,6 +28,9 @@ public sealed partial class CFGameMasterEui : BaseEui
 
     private string? _notice;
 
+    /// <summary>Raised once, as the window closes.</summary>
+    public event Action? OnClosed;
+
     /// <summary>The character the GM has chosen, kept in their view.</summary>
     public EntityUid? Watched { get; private set; }
 
@@ -52,6 +55,8 @@ public sealed partial class CFGameMasterEui : BaseEui
         _gm.Changed -= OnChanged;
         _admins.OnPermsChanged -= OnPermsChanged;
         Watch(null);
+        OnClosed?.Invoke();
+        OnClosed = null;
     }
 
     public override EuiStateBase GetNewState()
@@ -83,7 +88,7 @@ public sealed partial class CFGameMasterEui : BaseEui
                 break;
             case CFGmResolveMessage resolve:
                 _notice = _gm.Resolve(resolve.Number, resolve.Approve);
-                _log.Add(LogType.Action, LogImpact.Medium, $"{_entities.ToPrettyString(Player.AttachedEntity):player} answered retraining request #{resolve.Number}: {(resolve.Approve ? "approved" : "declined")}");
+                _log.Add(LogType.Action, LogImpact.Medium, $"{Player:player} {(resolve.Approve ? "approved" : "declined")} retraining request #{resolve.Number}: {_notice}");
                 break;
             case CFGmGiveXpMessage give when Character(give.Entity) is { } target:
                 var count = _gm.GiveXp(target, give.Amount, give.Party);
@@ -91,7 +96,7 @@ public sealed partial class CFGameMasterEui : BaseEui
                 _notice = Loc.GetString(count > 0 ? "cf-gm-gave-xp" : "cf-gm-gave-nothing",
                     ("amount", amount), ("count", count), ("name", Name(target)));
                 if (count > 0)
-                    _log.Add(LogType.Action, LogImpact.Medium, $"{_entities.ToPrettyString(Player.AttachedEntity):player} gave {amount} XP to {_entities.ToPrettyString(target):target}{(give.Party ? " and their party" : "")} ({count} characters)");
+                    _log.Add(LogType.Action, LogImpact.Medium, $"{Player:player} gave {amount} XP to {_entities.ToPrettyString(target):target}{(give.Party ? " and their party" : "")} ({count} characters)");
                 break;
             case CFGmGiveCoinsMessage coins when Character(coins.Entity) is { } target:
                 var copper = CFGameMasterRules.ClampCopper(coins.Copper);
@@ -99,22 +104,25 @@ public sealed partial class CFGameMasterEui : BaseEui
                 _notice = Loc.GetString(paid ? "cf-gm-gave-coins" : "cf-gm-gave-nothing",
                     ("copper", copper), ("count", 1), ("name", Name(target)));
                 if (paid)
-                    _log.Add(LogType.Action, LogImpact.Medium, $"{_entities.ToPrettyString(Player.AttachedEntity):player} gave {copper} copper to {_entities.ToPrettyString(target):target}");
+                    _log.Add(LogType.Action, LogImpact.Medium, $"{Player:player} gave {copper} copper to {_entities.ToPrettyString(target):target}");
                 break;
             case CFGmGrantSpellMessage spell when Character(spell.Entity) is { } target:
                 var granted = _gm.GrantSpell(target, spell.Spell);
                 _notice = Loc.GetString(granted ? "cf-gm-granted-spell" : "cf-gm-spell-refused", ("spell", spell.Spell), ("name", Name(target)));
                 if (granted)
-                    _log.Add(LogType.Action, LogImpact.Medium, $"{_entities.ToPrettyString(Player.AttachedEntity):player} granted the spell {spell.Spell} to {_entities.ToPrettyString(target):target}");
+                    _log.Add(LogType.Action, LogImpact.Medium, $"{Player:player} granted the spell {spell.Spell} to {_entities.ToPrettyString(target):target}");
                 break;
-            case CFGmApplyBuildMessage apply when Character(apply.Entity) is { } target:
+            // A forged message may carry no build or species: nothing to apply.
+            case CFGmApplyBuildMessage { Build: not null, Species: not null } apply when Character(apply.Entity) is { } target:
                 var name = Name(target);
                 var before = _entities.ToPrettyString(target);
-                var result = _gm.TryApplyBuild(target, apply.Build, apply.Species, out var body);
+                var result = _gm.TryApplyBuild(target, apply.Build, apply.Species, out var body, out var left);
                 _notice = Loc.GetString("cf-gm-edit-" + result.ToString().ToLowerInvariant(), ("name", name));
+                if (left > 0)
+                    _notice += " " + Loc.GetString("cf-gm-left-at-feet", ("count", left));
                 if (result == CFGmEditResult.Applied)
                 {
-                    _log.Add(LogType.Action, LogImpact.Medium, $"{_entities.ToPrettyString(Player.AttachedEntity):player} edited the build of {before:target} (class {apply.Build.Class}, background {apply.Build.Background}, heritage {apply.Build.Heritage}, species {apply.Species}); now {_entities.ToPrettyString(body):target}");
+                    _log.Add(LogType.Action, LogImpact.Medium, $"{Player:player} edited the build of {before:target} (class {apply.Build.Class}, background {apply.Build.Background}, heritage {apply.Build.Heritage}, species {apply.Species}); now {_entities.ToPrettyString(body):target}");
                     if (Watched == target)
                         Watch(body);
                 }

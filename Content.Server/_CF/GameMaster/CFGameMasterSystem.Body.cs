@@ -45,7 +45,14 @@ public sealed partial class CFGameMasterSystem
     /// </summary>
     public bool TrySwapBody(EntityUid old, string species, CFCharacterBuildData build, out EntityUid body)
     {
+        return TrySwapBody(old, species, build, out body, out _);
+    }
+
+    /// <summary>The same, and how many things the new body could not wear or hold, left at its feet.</summary>
+    public bool TrySwapBody(EntityUid old, string species, CFCharacterBuildData build, out EntityUid body, out int leftAtFeet)
+    {
         body = old;
+        leftAtFeet = 0;
         if (!_prototypes.HasIndex<Content.Shared.Humanoid.Prototypes.SpeciesPrototype>(species))
             return false;
 
@@ -82,7 +89,7 @@ public sealed partial class CFGameMasterSystem
         }
 
         _transform.SetLocalRotation(created, Transform(old).LocalRotation);
-        MoveBelongings(old, created);
+        leftAtFeet = MoveBelongings(old, created);
         CarryOver(old, created);
 
         if (_minds.TryGetMind(old, out var mindId, out _))
@@ -97,8 +104,9 @@ public sealed partial class CFGameMasterSystem
     }
 
     /// <summary>Worn items slot by slot, then what the hands held.</summary>
-    private void MoveBelongings(EntityUid old, EntityUid created)
+    private int MoveBelongings(EntityUid old, EntityUid created)
     {
+        var left = 0;
         _worn.Clear();
         if (_inventory.TryGetSlots(old, out var slots))
         {
@@ -126,14 +134,20 @@ public sealed partial class CFGameMasterSystem
         foreach (var (slot, item) in _worn)
         {
             if (!_inventory.TryEquip(created, item, slot, silent: true, force: true))
+            {
                 _transform.SetCoordinates(item, Transform(created).Coordinates);
+                left++;
+            }
         }
 
         foreach (var item in _held)
         {
             _hands.TryDrop(old, item, checkActionBlocker: false, doDropInteraction: false);
-            _hands.TryPickupAnyHand(created, item, checkActionBlocker: false, animate: false);
+            if (!_hands.TryPickupAnyHand(created, item, checkActionBlocker: false, animate: false))
+                left++;
         }
+
+        return left;
     }
 
     /// <summary>What is about the player and not the build: who they are, their party, their followers.</summary>

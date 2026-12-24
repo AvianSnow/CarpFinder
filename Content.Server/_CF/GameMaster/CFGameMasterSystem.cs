@@ -38,6 +38,13 @@ public sealed partial class CFGameMasterSystem : EntitySystem
     [SubscribeNetworkEvent]
     private void OnRetrain(CFRequestRetrainingEvent msg, EntitySessionEventArgs args) => NoteChanged();
 
+    // A player joining or leaving their body changes the name the list shows.
+    [SubscribeLocalEvent]
+    private void OnAttached(PlayerAttachedEvent args) => NoteChanged();
+
+    [SubscribeLocalEvent]
+    private void OnDetached(PlayerDetachedEvent args) => NoteChanged();
+
     [SubscribeLocalEvent]
     private void OnTerminating(Entity<CFPlayerCharacterComponent> ent, ref EntityTerminatingEvent args) => NoteChanged();
 

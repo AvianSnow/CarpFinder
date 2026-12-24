@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.GameMaster;
+using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests.CF.GameMaster;
@@ -193,5 +194,27 @@ public sealed class CFGameMasterRulesTest : GameTest
     {
         Assert.That(CFGameMasterRules.LevelsToRetake(3), Is.EqualTo(2));
         Assert.That(CFGameMasterRules.LevelsToRetake(1), Is.EqualTo(0));
+    }
+
+    [Test]
+    public void CoinsAddUpWithoutOverflowing()
+    {
+        Assert.That(CFGameMasterRules.CopperFrom(1, 2, 3, 4), Is.EqualTo(1234));
+        Assert.That(CFGameMasterRules.CopperFrom(int.MaxValue, int.MaxValue, 1, 1), Is.EqualTo(CFGameMasterRules.MaxCopperGift),
+            "Four big fields add up past an int; the gift is the cap, not nothing.");
+        Assert.That(CFGameMasterRules.CopperFrom(-5, 0, 0, 0), Is.EqualTo(0));
+    }
+
+    [Test]
+    public async Task TheEditMessageSaysWhatChangedAndCountsNoLevels()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var loc = Server.ResolveDependency<ILocalizationManager>();
+            var none = loc.GetString("cf-gm-edited", ("levels", 0), ("class", "Wizard"));
+            Assert.That(none, Does.Contain("Wizard"));
+            Assert.That(none, Does.Not.Contain("0 level"), "A level 1 character has nothing to take again.");
+            Assert.That(loc.GetString("cf-gm-edited", ("levels", 2), ("class", "Wizard")), Does.Contain("2 levels"));
+        });
     }
 }

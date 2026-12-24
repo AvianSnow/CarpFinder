@@ -1,4 +1,5 @@
 using Content.Server.Administration;
+using Content.Server.CF.GameMaster;
 using Content.Shared.Administration;
 using Robust.Shared.Console;
 
@@ -33,5 +34,7 @@ public sealed class CFRetrainCommand : LocalizedEntityCommands
         }
 
         shell.WriteLine(xp.ResolveRetraining(number, args[0] == "approve"));
+        // An open GM panel lists the request: tell it to look again.
+        EntityManager.System<CFGameMasterSystem>().NoteChanged();
     }
 }

@@ -17,7 +17,7 @@ public sealed partial class CFGameMasterEui : BaseEui
     {
         IoCManager.InjectDependencies(this);
         _window = new CFGameMasterWindow();
-        _window.OnClose += () => SendMessage(new CloseEuiMessage());
+        _window.OnClose += OnWindowClosed;
         _window.OnSelect += entity => SendMessage(new CFGmSelectMessage(entity));
         _window.OnRefresh += () => SendMessage(new CFGmRefreshMessage());
         _window.OnResolve += (number, approve) => SendMessage(new CFGmResolveMessage(number, approve));
@@ -36,8 +36,12 @@ public sealed partial class CFGameMasterEui : BaseEui
     public override void Closed()
     {
         base.Closed();
+        // The server closed it: no need to tell the server.
+        _window.OnClose -= OnWindowClosed;
         _window.Close();
     }
+
+    private void OnWindowClosed() => SendMessage(new CloseEuiMessage());
 
     public override void HandleState(EuiStateBase state)
     {

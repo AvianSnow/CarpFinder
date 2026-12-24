@@ -9,6 +9,7 @@ using Content.Shared.CF.GameMaster;
 using Content.Shared.CF.Party;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
+using Robust.Shared.IoC;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests.CF.GameMaster;
@@ -143,6 +144,53 @@ public sealed class CFGameMasterEuiTest : GameTest
             Assert.That(eui.Watched, Is.Null, "A dummy is not a character to watch.");
             Assert.That(SEntMan.HasComponent<CFExperienceComponent>(dummy), Is.False);
             eui.Close();
+        });
+    }
+
+    [Test]
+    public async Task AnApplyWithNoBuildIsIgnored()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(0);
+            var eui = Open();
+            var net = SEntMan.GetNetEntity(hero);
+            Assert.DoesNotThrow(() =>
+            {
+                eui.HandleMessage(new CFGmApplyBuildMessage(net, null!, "Human"));
+                eui.HandleMessage(new CFGmApplyBuildMessage(net, new CFCharacterBuildData(), null!));
+            }, "A forged message with no build or species is dropped.");
+            eui.Close();
+        });
+    }
+
+    [Test]
+    public async Task AnsweringFromTheConsoleRefreshesOpenPanels()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var gm = SEntMan.System<CFGameMasterSystem>();
+            var fired = 0;
+            void Count() => fired++;
+            gm.Changed += Count;
+            Server.ResolveDependency<Robust.Server.Console.IServerConsoleHost>().ExecuteCommand("cfretrain decline 987654");
+            gm.Changed -= Count;
+            Assert.That(fired, Is.GreaterThan(0), "cfretrain tells open panels to look again.");
+        });
+    }
+
+    [Test]
+    public async Task ClosedWindowsAreNotKeptByTheCommand()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var command = new CFGameMasterCommand();
+            IoCManager.InjectDependencies(command);
+            var eui = Open();
+            command.Remember(Pair.Player!, eui);
+            eui.Close();
+            Assert.That(command.OpenCount, Is.EqualTo(0));
         });
     }
 }

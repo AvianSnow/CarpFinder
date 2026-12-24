@@ -36,6 +36,13 @@ public sealed partial class CFGameMasterSystem
     /// </summary>
     public CFGmEditResult TryApplyBuild(EntityUid mob, CFCharacterBuildData edited, string species, out EntityUid body)
     {
+        return TryApplyBuild(mob, edited, species, out body, out _);
+    }
+
+    /// <summary>The same, and how many things a new body could not wear or hold, left at its feet.</summary>
+    public CFGmEditResult TryApplyBuild(EntityUid mob, CFCharacterBuildData edited, string species, out EntityUid body, out int leftAtFeet)
+    {
+        leftAtFeet = 0;
         body = mob;
         if (!IsCharacter(mob))
             return CFGmEditResult.NotACharacter;
@@ -58,7 +65,7 @@ public sealed partial class CFGameMasterSystem
 
         if (species != oldSpecies)
         {
-            if (!TrySwapBody(mob, species, prepared, out body))
+            if (!TrySwapBody(mob, species, prepared, out body, out leftAtFeet))
             {
                 body = mob;
                 return CFGmEditResult.BodySwapFailed;
@@ -72,7 +79,9 @@ public sealed partial class CFGameMasterSystem
         _reset.ResetToLevelOne(body);
         _experience.AddXp(body, total);
 
-        var text = Loc.GetString("cf-gm-edited", ("levels", CFGameMasterRules.LevelsToRetake(total / CFExperienceComponent.XpPerLevel + 1)));
+        var className = prepared.Class is { } classId && _prototypes.TryIndex(classId, out CFClassPrototype? cls) ? Loc.GetString(cls.Name) : "";
+        var text = Loc.GetString("cf-gm-edited", ("class", className),
+            ("levels", CFGameMasterRules.LevelsToRetake(total / CFExperienceComponent.XpPerLevel + 1)));
         _popup.PopupEntity(text, body, body, PopupType.Large);
         if (TryComp(body, out ActorComponent? actor))
             _chat.DispatchServerMessage(actor.PlayerSession, text);
