@@ -361,6 +361,7 @@ Each file below keeps its licence and author in the meta.json or attributions.ym
 - Textures/_CE/Tiles/Concrete/big.png: Mojave-Sun contributors
 - Textures/_CE/Tiles/Concrete/bricks.png: Mojave-Sun contributors
 - Textures/_CF/Mobs/Creatures/Animal/dog_mbos.rsi: Taken from Nukapop13 and was modified by adom for Nuclear14
+- Textures/_CF/Mobs/Creatures/Animal/rat-swarm.rsi: Rat by infrared_baron, adapted from _CF/Mobs/Creatures/Animal/rat.rsi into five-rat swarm frames for CarpFinder.
 - Textures/_CF/Mobs/Creatures/Animal/rat.rsi: Created by infrared_baron
 - Textures/_CF/Mobs/Creatures/Animal/wolf.rsi: Taken from Nukapop at commit https://github.com/SeeminglyTypicalUsername/Nukapop13/commit/89d05271fdfd8d662a32139e8ecc0cf9a31e002b
 - Textures/_CF/Tiles/Concrete/big.png: Mojave-Sun contributors

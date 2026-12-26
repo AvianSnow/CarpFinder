@@ -905,8 +905,8 @@ public sealed class CFVillageStoreyTest : GameTest
     }
 
     /// <summary>
-    /// The real village, raised on a planet: its tavern's cellar and its temple's crypt both get an encounter, giant
-    /// rats in the one and the undead in the other, and at least one encounter stays on the ground. Only the tavern's
+    /// The real village, raised on a planet: its tavern's cellar and its temple's crypt both get an encounter, rats
+    /// (giant rats or swarms) in the one and the undead in the other, and at least one encounter stays on the ground. Only the tavern's
     /// cellar and the root cellars take rats, and the first two basement rooms are the cellar and the crypt.
     /// </summary>
     [Test]
@@ -914,7 +914,7 @@ public sealed class CFVillageStoreyTest : GameTest
     {
         var rats = new HashSet<string>();
         await Server.WaitPost(() => rats = SEntMan.System<CFAdventureSiteSystem>().Pool("Rats").Select(p => p.Id).ToHashSet());
-        Assert.That(rats, Is.EquivalentTo(new[] { "CFMobGiantRat" }), "A cellar's rats are giant rats.");
+        Assert.That(rats, Is.EquivalentTo(new[] { "CFMobGiantRat", "CFMobRatSwarm" }), "A cellar's rats are giant rats and rat swarms.");
 
         foreach (var seed in new[] { 1, 2, 3 })
         {
@@ -927,9 +927,9 @@ public sealed class CFVillageStoreyTest : GameTest
                 var ids = Monsters(levels[-1], null)
                     .Select(m => SEntMan.GetComponent<MetaDataComponent>(m).EntityPrototype!.ID).ToList();
                 var list = string.Join(", ", ids);
-                Assert.That(ids.Where(id => id == "CFMobGiantRat"), Is.Not.Empty, $"Seed {seed}: giant rats wait in the cellar: {list}");
+                Assert.That(ids.Where(id => rats.Contains(id)), Is.Not.Empty, $"Seed {seed}: rats wait in the cellar: {list}");
                 Assert.That(ids.Where(id => undead.Contains(id)), Is.Not.Empty, $"Seed {seed}: the undead wait in the crypt: {list}");
-                Assert.That(ids.Where(id => id != "CFMobGiantRat" && !undead.Contains(id)), Is.Empty,
+                Assert.That(ids.Where(id => !rats.Contains(id) && !undead.Contains(id)), Is.Empty,
                     $"Seed {seed}: nothing but rats and the undead waits below: {list}");
                 Assert.That(Monsters(planet.Map, null), Is.Not.Empty, $"Seed {seed}: one encounter stays on the ground.");
             });
@@ -1195,8 +1195,8 @@ public sealed class CFVillageStoreyTest : GameTest
     }
 
     /// <summary>
-    /// A party of level 5 is past what giant rats can make an encounter of, and the cellar still has one, made from the
-    /// site's own creatures (which may be undead too, as the village's are).
+    /// A party of level 5 is past what giant rats can make an encounter of, and the cellar still has one, made from rat
+    /// swarms or the site's own creatures (which may be undead too, as the village's are).
     /// </summary>
     [Test]
     public async Task ACellarHasCreaturesForAPartyOfLevelFive()
@@ -1211,9 +1211,10 @@ public sealed class CFVillageStoreyTest : GameTest
             var sites = SEntMan.System<CFAdventureSiteSystem>();
             var undead = sites.Pool("Undead");
             var villagers = sites.Pool("Villagers");
+            var rats = sites.Pool("Rats");
             var ids = below.Select(m => SEntMan.GetComponent<MetaDataComponent>(m).EntityPrototype!.ID).ToList();
-            Assert.That(ids.Where(id => !undead.Contains(id) && !villagers.Contains(id)), Is.Empty,
-                $"The cellar's encounter is made from the site's own creatures, the crypt's from the undead: {string.Join(", ", ids)}");
+            Assert.That(ids.Where(id => !undead.Contains(id) && !villagers.Contains(id) && !rats.Contains(id)), Is.Empty,
+                $"The cellar's encounter is made from rats or the site's own creatures, the crypt's from the undead: {string.Join(", ", ids)}");
         });
     }
 

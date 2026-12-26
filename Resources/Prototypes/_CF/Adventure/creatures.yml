@@ -8,7 +8,7 @@
   id: Undead
   traits: [ Undead ]
 
-# What lives in a village's cellars, among the barrels: giant rats. A party too strong for rats meets the site's own
+# What lives in a village's cellars, among the barrels: giant rats and rat swarms. A party too strong for rats meets the site's own
 # creatures there instead (the fallback in CFAdventureSiteSystem.BuildLevels).
 - type: creaturePool
   id: Rats
