@@ -82,7 +82,8 @@ default_guide = "CFNewPlayer"
 
 [events]
 # Controls if the game should run station events. (Meteors, Sleeper Syndicates, etc.)
-enabled = true
+# CarpFinder: off, whatever preset is played. A GM can still start one by hand.
+enabled = false
 
 [shuttle]
 # Should the emergency shuttle be allowed to launch early by command staff?
