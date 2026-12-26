@@ -666,6 +666,9 @@ Code housekeeping, also when next touched:
 
 Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a failure (`ss14rules.md`).
 
+- `CFSmallScreenTest.EverythingFitsASteamDeck` and `EverythingFitsASteamDeckAtALargerScale` always fail: a label on the editor's tab 2 is 2 pixels past the window's edge.
+- A player on an old laptop (i5-4200U, Intel HD 4400) freezes for about 15 seconds as the lobby opens. Decoding the lobby music (1 second on a fast computer) and building the character editor (half a second, no longer done on joining) explain part of it. Their next log's `cf.freeze` lines say the rest.
+- An adventure rift's generated map (`CFAdventureSiteSystem.Open`) is never deleted within a round.
 - `CFEffectPipelineTest.WillSaveAppliesConditionByDegree` always fails: it expects the legacy Fear (frightened 2 on a critical failure); the remaster's is 3. Update the test.
 - `CFQuestVoyageSpotTest.EveryKindOfWorldPlacesItsQuestsOnKeptGround("PinewoodRidges")` fails about one run in two: its dire wolves move while the world builds.
 - `CFGOAPObstacleTest.PatienceDependsOnThePersonality` fails about half the time: the mob's `Obstacle` is another entity, or null.

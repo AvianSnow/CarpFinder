@@ -2,11 +2,13 @@ using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.Server.CF.Outdoors;
+using Content.Server.CF.WorldSending;
 using Content.Server.CF.ZLevels.Core;
 using Content.Server.Parallax;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Planet;
 using Content.Shared.CF.ZLevels;
+using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Light.EntitySystems;
@@ -55,6 +57,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
     [Dependency] private CFZLevelsSystem _zLevels = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private SharedRoofSystem _roof = default!;
+    [Dependency] private CFWorldSendingSystem _sending = default!;
 
     /// <summary>
     /// Loads a player-made adventure's map. On a map whose ground is the map itself (a planet), the airship lands at
@@ -88,6 +91,8 @@ public sealed partial class CFPlanetSystem : EntitySystem
                 return null;
             }
         }
+
+        _sending.Hide(map, network is { } linked ? Comp<CFZMapNetworkComponent>(linked).ZLevelByEntity.Keys : [], network);
 
         var landings = EntityQueryEnumerator<CFAirshipLandingComponent, TransformComponent>();
         while (landings.MoveNext(out _, out _, out var xform))
@@ -264,6 +269,7 @@ public sealed partial class CFPlanetSystem : EntitySystem
     {
         var map = _maps.CreateMap(out _);
         _meta.SetEntityName(map, Loc.GetString(planet.Name));
+        _sending.Hide(map, []);
 
         // Sky air first, as every CF map generator does; the biome's planet setup then adds the ground and gravity.
         _outdoors.ApplySkyWorld(map);
@@ -303,6 +309,8 @@ public sealed partial class CFPlanetSystem : EntitySystem
                 Del(map);
                 return null;
             }
+
+            _sending.Hide(map, upper.Values, network);
         }
 
         // The biome spawns its plants and rocks on any tile not marked as changed, floor or not.

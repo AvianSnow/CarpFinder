@@ -126,13 +126,13 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         if (_stateManager.CurrentState is not LobbyState)
             return;
 
-        ReloadCharacterSetup();
+        RefreshLobby(); // CarpFinder: the editor is built when it is opened
     }
 
     public void OnStateEntered(LobbyState state)
     {
         PreviewPanel?.SetLoaded(_preferencesManager.ServerDataLoaded);
-        ReloadCharacterSetup();
+        RefreshLobby(); // CarpFinder: the editor is built when it is opened
     }
 
     public void OnStateExited(LobbyState state)
@@ -151,6 +151,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
     /// </summary>
     public CharacterSetupGui ReloadCharacterSetup()
     {
+        using var slow = Content.Client.CF.Performance.CFSlowStep.Time("Building the character editor"); // CarpFinder: says what a freeze was
         RefreshLobbyPreview();
         var (characterGui, profileEditor) = EnsureGui();
         characterGui.ReloadCharacterPickers();

@@ -42,6 +42,14 @@ public sealed partial class CFAirshipNavigatorComponent : Component
     /// <summary>When the airship jumps home by itself, set when the dungeon core breaks.</summary>
     [ViewVariables]
     public TimeSpan? ReturnAt;
+
+    /// <summary>When the airship goes home with the dungeon core unbroken. Null with no core there or no limit.</summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    public TimeSpan? CoreBy;
+
+    /// <summary>The fewest minutes left the crew has been warned of.</summary>
+    [ViewVariables]
+    public int CoreWarned;
 }
 
 /// <summary>Where an airship's voyage stands.</summary>
@@ -76,7 +84,8 @@ public sealed class CFAirshipNavigatorState(
     CFVoyage voyage,
     ProtoId<CFAdventurePrototype>? adventure,
     TimeSpan? returnAt,
-    List<CFNavigatorQuest>? quests = null)
+    List<CFNavigatorQuest>? quests = null,
+    TimeSpan? coreBy = null)
     : BoundUserInterfaceState
 {
     public readonly CFVoyage Voyage = voyage;
@@ -84,6 +93,9 @@ public sealed class CFAirshipNavigatorState(
 
     /// <summary>Server time when the airship jumps home by itself, once the dungeon core is broken.</summary>
     public readonly TimeSpan? ReturnAt = returnAt;
+
+    /// <summary>Server time when the airship goes home with the dungeon core unbroken.</summary>
+    public readonly TimeSpan? CoreBy = coreBy;
 
     /// <summary>Taken quests that take place in an adventure, shown beside it.</summary>
     public readonly List<CFNavigatorQuest> Quests = quests ?? new();

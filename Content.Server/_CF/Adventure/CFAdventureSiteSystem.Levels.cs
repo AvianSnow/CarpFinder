@@ -20,6 +20,7 @@ namespace Content.Server.CF.Adventure;
 public sealed partial class CFAdventureSiteSystem
 {
     [Dependency] private CFAnchoredGridSystem _anchored = default!;
+    [Dependency] private Content.Server.CF.WorldSending.CFWorldSendingSystem _sending = default!;
     [Dependency] private BiomeSystem _biomes = default!;
 
     /// <summary>The ground of a basement level: dirt floor under unbreakable earth, on every tile not dug out.</summary>
@@ -125,6 +126,7 @@ public sealed partial class CFAdventureSiteSystem
                 Log.Warning($"Site {site.ID} has a level at depth {depth} and the world has none there, so it gets a map of its own.");
 
             var map = _maps.CreateMap(out var mapId);
+            _sending.HideWith(groundMap, map);
             made[depth] = map;
             _outdoors.ApplySkyWorld(map);
 

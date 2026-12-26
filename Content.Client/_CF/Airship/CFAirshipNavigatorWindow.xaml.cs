@@ -89,8 +89,8 @@ public sealed partial class CFAirshipNavigatorWindow : DefaultWindow
     {
         base.FrameUpdate(args);
 
-        // The countdown home after the dungeon core breaks, ticking down while the window is open.
-        if (_state is not { ReturnAt: { } at, Voyage: CFVoyage.Landed })
+        // The time left to find the dungeon core, or until the airship leaves once it is broken, ticking down.
+        if (_state is not { Voyage: CFVoyage.Landed } || (_state.ReturnAt ?? _state.CoreBy) is not { } at)
             return;
 
         var left = at - _timing.CurTime;
@@ -98,7 +98,7 @@ public sealed partial class CFAirshipNavigatorWindow : DefaultWindow
             left = TimeSpan.Zero;
 
         var time = $"{(int) left.TotalMinutes}:{left.Seconds:00}";
-        StatusLabel.Text = $"{_status} {Loc.GetString("cf-airship-return-in", ("time", time))}";
+        StatusLabel.Text = $"{_status} {Loc.GetString(_state.ReturnAt != null ? "cf-airship-return-in" : "cf-airship-core-in", ("time", time))}";
     }
 
     private void Rebuild()

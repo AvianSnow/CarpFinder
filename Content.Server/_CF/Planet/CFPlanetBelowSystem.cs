@@ -52,6 +52,7 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
 
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private Content.Server.CF.WorldSending.CFWorldSendingSystem _sending = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedBiomeSystem _biome = default!;

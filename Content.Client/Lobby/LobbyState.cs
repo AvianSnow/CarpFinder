@@ -1,4 +1,5 @@
 using Content.Client.Audio;
+using Content.Client.CF.Performance;
 using Content.Client.GameTicking;
 using Content.Client.LateJoin;
 using Content.Client.Lobby.UI;
@@ -256,7 +257,8 @@ namespace Content.Client.Lobby
         {
             if (_protoMan.TryIndex(_gameTicker.LobbyBackground, out var proto))
             {
-                Lobby!.Background.Texture = _resourceCache.GetResource<TextureResource>(proto.Background);
+                using (CFSlowStep.Time($"Loading the lobby picture {proto.Background}")) // CarpFinder: says what a freeze was
+                    Lobby!.Background.Texture = _resourceCache.GetResource<TextureResource>(proto.Background);
 
                 var markup = Loc.GetString("lobby-state-background-text",
                     ("backgroundTitle", Loc.GetString(proto.Title)),

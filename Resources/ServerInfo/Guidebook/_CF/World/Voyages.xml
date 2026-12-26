@@ -1,10 +1,13 @@
 <Document>
 # Voyages
-Every airship has a navigator. It lists the adventures the ship can sail to, each with its level. Pick one and the ship jumps there. Stay on deck during the jump: anyone who walks off is left behind.
+Every airship has a navigator. It lists the adventures the ship can sail to, each with its level. Pick one and the ship jumps there. Stay on deck during the jump out: anyone who walks off is left behind.
 
 You arrive in open sky above a small world. Sink down to it with the level arrows, or Land. Somewhere on it is the site: a cave, a dungeon, a crypt, a village or a forest, with monsters to fight and a crate of treasure. Crypts and dungeons go down several floors under a building. Caves, dungeons and crypts are dark inside, so bring a light.
 
-At the heart of each site is a dungeon core. Break it, and after a countdown the ship takes everyone aboard home. Be on board when it goes.
+At the heart of each site is a dungeon core. Break it, and after a countdown the ship takes everyone home. You have 30 minutes from arriving to break it: after that the ship goes home without it. The navigator shows the time left.
+
+## Nobody is left behind
+When the ship goes home it brings every hero with it, wherever they are, the dead included. Each gets a seat while there are any, and a place in the middle of the deck after that. If every hero falls, the ship carries the bodies home by itself after 30 seconds, so people at the castle can heal them.
 
 ## Stone of Encouragement
 A rare find in a treasure crate, this white marble stone whispers encouragement every 30 seconds while you hold it. Nearby creatures can hear the whisper too.

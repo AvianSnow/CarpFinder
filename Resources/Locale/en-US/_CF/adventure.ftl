@@ -18,6 +18,17 @@ cf-airship-entry-level = Level {$level} · {$kind}
 cf-airship-kind-random = Random generated
 cf-airship-kind-player-made = Player made
 cf-airship-return-in = The airship leaves for home in {$time}.
+cf-airship-core-in = Break the dungeon core within {$time}.
+cf-airship-core-limit = You have {$minutes} {$minutes ->
+    [one] minute
+   *[other] minutes
+} to find the dungeon core and break it.
+cf-airship-core-limit-left = {$minutes} {$minutes ->
+    [one] minute
+   *[other] minutes
+} left to break the dungeon core.
+cf-airship-core-limit-over = Time is up. The airship takes everyone home.
+cf-airship-all-fallen = Every hero has fallen. The airship carries them home.
 cf-airship-return-countdown = The dungeon core is broken! The airship leaves for home in {$minutes} {$minutes ->
     [one] minute
    *[other] minutes

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client.CF.Performance;
 using Content.Client.GameTicking;
 using Content.Client.GameTicking.Managers;
 using Content.Client.Lobby;
@@ -174,6 +175,7 @@ public sealed partial class ContentAudioSystem
 
     private void PlaySoundtrack(string soundtrackFilename)
     {
+        using var slow = CFSlowStep.Time($"Loading the lobby music {soundtrackFilename}"); // CarpFinder: says what a freeze was
         if (!_resourceCache.TryGetResource(new ResPath(soundtrackFilename), out AudioResource? audio))
         {
             return;

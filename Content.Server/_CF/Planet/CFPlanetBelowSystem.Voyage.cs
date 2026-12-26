@@ -5,6 +5,7 @@ using Content.Server.CF.Adventure;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Planet;
+using Content.Shared.CF.ZLevels.Core.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -66,8 +67,26 @@ public sealed partial class CFPlanetBelowSystem
         };
         AddComp(top, comp, true);
         var ent = new Entity<CFPlanetBelowComponent>(top, comp);
-        Begin(ent, top, Vector2.Zero, seed);
+        try
+        {
+            Begin(ent, top, Vector2.Zero, seed);
+            // In the tick its maps are made: only the players who go there are sent them.
+            _sending.Hide(top, comp.Network is { } net ? Comp<CFZMapNetworkComponent>(net).ZLevelByEntity.Keys : [], comp.Network);
+            return await FillVoyage(ent, adventure, planet, world, partySize, seed, queue, paced);
+        }
+        catch
+        {
+            // Half a world that nobody will ever go to, on up to eleven maps.
+            DeleteVoyage(comp, top);
+            throw;
+        }
+    }
 
+    /// <summary>Builds the site, its road and its goal in a voyage's world whose levels are made.</summary>
+    private async Task<CFPlanet?> FillVoyage(Entity<CFPlanetBelowComponent> ent, CFAdventurePrototype adventure,
+        CFPlanetSitePrototype planet, CFVoyageWorld world, int partySize, int seed, bool queue, bool paced)
+    {
+        var (top, comp) = ent;
         if (comp.SurfaceMap is not { } surfaceMap || !TryComp(surfaceMap, out MapGridComponent? surfaceGrid))
         {
             DeleteVoyage(comp, top);

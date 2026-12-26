@@ -51,6 +51,13 @@ public sealed partial class CFCVars : CVars
         CVarDef.Create("cf.light_rules", true, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
+    /// Minutes a crew has from arriving at an adventure to break its dungeon core before the airship takes them home.
+    /// 0 for no limit.
+    /// </summary>
+    public static readonly CVarDef<float> VoyageCoreMinutes =
+        CVarDef.Create("cf.voyage_core_minutes", 30f, CVar.SERVERONLY);
+
+    /// <summary>
     /// A tribe's leader asks a local language model what the tribe should do. Off, or with the model out of reach, the
     /// built-in rules decide, so a tribe works either way. See <c>.agent/society.md</c>.
     /// </summary>

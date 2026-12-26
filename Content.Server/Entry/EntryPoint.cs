@@ -180,6 +180,7 @@ namespace Content.Server.Entry
                 {
                     _euiManager.SendUpdates();
                     _voteManager.Update();
+                    _entSys.GetEntitySystem<Content.Server.CF.WorldSending.CFWorldSendingSystem>().BeforeStatesAreSent(); // CarpFinder: adventures go only to the players on them
                     break;
                 }
 

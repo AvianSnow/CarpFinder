@@ -18,6 +18,19 @@ public sealed partial class LobbyUIController
     private CFCharacterSetupWindow? _characterSetupWindow;
 
     /// <summary>
+    /// The lobby opened, or the player's characters arrived: fills in the character card. The editor is only loaded
+    /// again when there is one. Building it takes half a second on a fast computer and several on an old laptop, which
+    /// froze on every join, so it waits for <see cref="OpenCharacterSetupWindow"/>.
+    /// </summary>
+    private void RefreshLobby()
+    {
+        if (_characterSetup != null)
+            ReloadCharacterSetup();
+        else
+            RefreshLobbyPreview();
+    }
+
+    /// <summary>
     /// Opens character setup in a window over the lobby. There is one <see cref="CharacterSetupGui"/>: it waits
     /// in the lobby's hidden <c>CharacterSetupState</c> while the window is shut.
     /// </summary>

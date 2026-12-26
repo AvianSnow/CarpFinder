@@ -52,6 +52,12 @@ fallbackpreset = "Greenshift"
 new_character_jobs = "CFAdventurer"
 # CarpFinder end
 
+# CarpFinder: do not load all of stock's dungeon rooms as a round starts. Ours load when a site first uses one, and
+# every map is kept in memory and sent to every player who joins (11 maps, 8,650 entities).
+[procgen]
+preload = false
+# CarpFinder end
+
 [ic]
 # Allows visibility and editing of flavor text (character descriptions)
 flavor_text = false
