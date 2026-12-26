@@ -21,8 +21,8 @@ public sealed partial class CFZLevelsSystem
         var uid = Spawn();
         var network = EnsureComp<CFZGridNetworkComponent>(uid);
         network.NetworkId = Guid.NewGuid().ToString("N");
-        // Like the map network, this manager lives in nullspace. Only send the manager itself.
-        _pvs.AddForceSend(uid);
+        // Like the map network, this manager lives in nullspace. Players in the game are sent it.
+        _sending.ShareNetwork(uid);
         Dirty(uid, network);
         return (uid, network);
     }

@@ -2,16 +2,16 @@
 // with permission from eshhhed. CrystallEdge sublicenses it under the MIT License.
 // CarpFinder changes: CF names and namespaces, and whatever each file's comments say.
 
+using Content.Server.CF.WorldSending;
 using Content.Shared.CF.ZLevels.Core.Components;
 using JetBrains.Annotations;
-using Robust.Server.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.CF.ZLevels.Core;
 
 public sealed partial class CFZLevelsSystem
 {
-    [Dependency] private PvsOverrideSystem _pvs = default!;
+    [Dependency] private CFWorldSendingSystem _sending = default!;
 
     /// <summary>
     /// Creates a new zLevel Map Network entity
@@ -22,8 +22,8 @@ public sealed partial class CFZLevelsSystem
         var ent = Spawn();
 
         var zLevel = EnsureComp<CFZMapNetworkComponent>(ent);
-        // CarpFinder: stock PVS force-send stands in for CrystallEdge's override component.
-        _pvs.AddForceSend(ent);
+        // CarpFinder: our world sending stands in for CrystallEdge's override component.
+        _sending.ShareNetwork(ent);
 
         zLevel.Components = components ?? new ComponentRegistry();
 

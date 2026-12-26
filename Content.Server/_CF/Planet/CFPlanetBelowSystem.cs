@@ -21,7 +21,6 @@ using Content.Shared.Light.Components;
 using Content.Shared.Maps;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Parallax.Biomes.Layers;
-using Robust.Server.GameStates;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -65,7 +64,6 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private CFAnchoredGridSystem _anchored = default!;
-    [Dependency] private PvsOverrideSystem _pvsOverride = default!;
 
     [SubscribeLocalEvent(after: [typeof(CFZLevelsSystem)])]
     private void OnStationPostInit(Entity<CFPlanetBelowComponent> ent, ref StationPostInitEvent args)
@@ -146,11 +144,9 @@ public sealed partial class CFPlanetBelowSystem : EntitySystem
         comp.SurfaceMap = surface;
 
         // A map that is its own grid is sent whole the first time a client sees it, and a state too large to send
-        // unreliably never arrives (see "Game states have a size limit" in ss14rules.md). So every client is sent the
-        // ground now, while it is empty, and from then on only the chunks that change. The earth under it holds
-        // tiles only near whoever is down there, so it stays small and goes to those who see it.
-        _pvsOverride.AddForceSend(surface);
-
+        // unreliably never arrives (see "Game states have a size limit" in ss14rules.md). Every player in the game is
+        // sent the ground as they join (CFWorldSendingSystem), so it is kept small: tiles only near whoever is down
+        // there, and what players changed.
         if (!_zLevels.TryAddMapsIntoNetwork(net, levels))
             Log.Error($"Could not put the planet below under {ToPrettyString(stationMap)}: its depths are taken.");
 

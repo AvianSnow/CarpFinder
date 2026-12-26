@@ -1,6 +1,7 @@
 using Content.Server.Administration;
 using Content.Server.Administration.Managers;
 using Content.Server.EUI;
+using Content.Server.CF.WorldSending;
 using Content.Shared.Administration;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CF.Character;
@@ -25,6 +26,7 @@ public sealed partial class CFGameMasterEui : BaseEui
 
     private readonly CFGameMasterSystem _gm;
     private readonly PvsOverrideSystem _pvs;
+    private readonly CFWorldSendingSystem _sending;
 
     private string? _notice;
 
@@ -39,6 +41,7 @@ public sealed partial class CFGameMasterEui : BaseEui
         IoCManager.InjectDependencies(this);
         _gm = _entities.System<CFGameMasterSystem>();
         _pvs = _entities.System<PvsOverrideSystem>();
+        _sending = _entities.System<CFWorldSendingSystem>();
     }
 
     public override void Opened()
@@ -156,6 +159,7 @@ public sealed partial class CFGameMasterEui : BaseEui
             _pvs.RemoveSessionOverride(old, Player);
 
         Watched = uid;
+        _sending.Show(Player, uid);
         if (uid is { } now)
             _pvs.AddSessionOverride(now, Player);
     }
