@@ -28,6 +28,13 @@ public sealed partial class CFAirshipNavigatorComponent : Component
     [ViewVariables]
     public EntityUid? Network;
 
+    /// <summary>The fights set out in the adventure, to set out again should the crew change before the jump.</summary>
+    public CFMuster? Muster;
+
+    /// <summary>The level and size of the crew <see cref="Muster"/>'s fights were set out for.</summary>
+    [ViewVariables]
+    public (int Level, int Size) MusteredFor;
+
     /// <summary>Where the airship was before it left, to jump back to.</summary>
     [ViewVariables]
     public EntityCoordinates? Home;

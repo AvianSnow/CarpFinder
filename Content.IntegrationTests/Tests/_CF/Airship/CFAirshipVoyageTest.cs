@@ -1,5 +1,7 @@
+using Content.Server.CF.Planet;
 using Content.IntegrationTests.Tests.CF.Adventure;
 using Content.Server.CF.Airship;
+using Content.Server.CF.Character;
 using Content.Shared.CF.Airship;
 using System;
 using System.Collections.Generic;
@@ -14,6 +16,7 @@ using Content.Shared.Atmos.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Party;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.Decals;
@@ -57,6 +60,18 @@ public sealed class CFAirshipVoyageTest : GameTest
   description: cf-adventure-meadow-warren-desc
   level: 2
   planet: Meadow
+
+- type: entity
+  parent: MobHuman
+  id: CFCrewTestHero
+  components:
+  - type: CFCombatant
+    level: 1
+  - type: CFAbilityScore
+  - type: CFExperience
+  - type: CFPlayerCharacter
+  - type: SSDIndicator
+    isSSD: false
 ";
 
     /// <summary>Every random adventure builds its planet, with a clear pad and creatures that fit its level.</summary>
@@ -571,6 +586,56 @@ public sealed class CFAirshipVoyageTest : GameTest
     }
 
     /// <summary>
+    /// Whoever is aboard is the crew, one who climbs on during the jump's countdown included, and whoever is
+    /// left behind is not, though all are in the one party every Adventurer starts in.
+    /// </summary>
+    [Test]
+    public async Task TheCrewIsWhoeverIsAboard()
+    {
+        await QuickJumps();
+        var (navigator, airship, home) = await LoadAirship();
+        var aboard = new List<EntityUid>();
+        EntityUid late = default, left = default;
+        var before = new List<EntityUid>();
+        await Server.WaitPost(() =>
+        {
+            var parties = SEntMan.System<CFPartySystem>();
+            var transform = SEntMan.System<SharedTransformSystem>();
+            var deck = SEntMan.GetComponent<TransformComponent>(navigator).Coordinates;
+            var ashore = new EntityCoordinates(home, new Vector2(200, 200));
+            for (var i = 0; i < 2; i++)
+                aboard.Add(SEntMan.SpawnEntity("CFCrewTestHero", deck));
+
+            late = SEntMan.SpawnEntity("CFCrewTestHero", ashore);
+            left = SEntMan.SpawnEntity("CFCrewTestHero", ashore);
+            foreach (var hero in aboard.Append(late).Append(left))
+                parties.Join(hero, "Adventurers");
+
+            // A level 1 crew of two is sized; a third boards before the jump.
+            SEntMan.EventBus.RaiseLocalEvent(navigator, new CFAirshipNavigatorPickMessage("OvergrownHollow") { Actor = aboard[0] });
+            Assert.That(SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator).Voyage, Is.EqualTo(CFVoyage.Outbound), "Ordered, not yet gone.");
+            transform.SetCoordinates(late, deck);
+            before = Monsters(navigator);
+        });
+        await WaitFor(navigator, CFVoyage.Landed);
+
+        await Server.WaitAssertion(() =>
+        {
+            var experience = SEntMan.System<CFExperienceSystem>();
+            Assert.Multiple(() =>
+            {
+                Assert.That(experience.Party(aboard[0]).Size, Is.EqualTo(3));
+                Assert.That(experience.Recipients(aboard[0]), Does.Contain(late), "Boarded during the countdown.");
+                Assert.That(experience.Recipients(aboard[0]), Does.Not.Contain(left));
+                Assert.That(experience.Party(left).Size, Is.EqualTo(1), "Alone ashore is a party of one.");
+                Assert.That(before, Is.Not.Empty);
+                Assert.That(before.All(SEntMan.Deleted), "The fights made for two are gone.");
+                Assert.That(Monsters(navigator), Is.Not.Empty, "Set out again for three.");
+            });
+        });
+    }
+
+    /// <summary>
     /// What a player found: after a voyage to a planet and home, the helm could no longer take the airship up or down
     /// the levels of its home.
     /// </summary>
@@ -931,6 +996,63 @@ public sealed class CFAirshipVoyageTest : GameTest
             Assert.That(comp.Voyage, Is.EqualTo(CFVoyage.Landed));
             Assert.That(comp.Planet, Is.EqualTo(planet), "No second planet was built.");
             Assert.That(comp.Adventure?.Id, Is.EqualTo("OvergrownHollow"));
+        });
+    }
+
+    /// <summary>Every monster on any floor of the navigator's adventure.</summary>
+    private List<EntityUid> Monsters(EntityUid navigator)
+    {
+        var comp = SEntMan.GetComponent<CFAirshipNavigatorComponent>(navigator);
+        var floors = SEntMan.System<CFAirshipNavigatorSystem>().Floors(comp.Planet!.Value, comp.Network);
+        return Monsters(floors);
+    }
+
+    private List<EntityUid> Monsters(HashSet<EntityUid> floors)
+    {
+        var found = new List<EntityUid>();
+        var query = SEntMan.AllEntityQueryEnumerator<CFCombatantComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var combat, out var xform))
+        {
+            if (xform.MapUid is { } map && floors.Contains(map) && combat.DiesAtZeroHp)
+                found.Add(uid);
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// Every fight of a world is in its muster, whatever floor, cellar or lair it is on: set out again for a crew of
+    /// six, none of those made for one is left and there are more of them.
+    /// </summary>
+    [Test]
+    public async Task EveryFightOfAWorldIsSetOutAgainForABiggerCrew(
+        [Values("OvergrownHollow", "AbandonedHamlet", "DragonsDescent")] string id)
+    {
+        var muster = new CFMuster();
+        Task<CFPlanet?> job = default!;
+        await Server.WaitPost(() =>
+        {
+            var adventure = SProtoMan.Index<CFAdventurePrototype>(id);
+            job = SEntMan.System<CFPlanetBelowSystem>()
+                .BuildVoyage(adventure, SProtoMan.Index(adventure.Planet!.Value), 1, 7, queue: false, paced: true,
+                    muster: muster);
+        });
+        await TickUntil(() => job.IsCompleted, 3000);
+        var built = await job;
+
+        await Server.WaitAssertion(() =>
+        {
+            var floors = SEntMan.System<CFAirshipNavigatorSystem>().Floors(built!.Value.Map, built.Value.Network);
+            var alone = Monsters(floors);
+            muster.Again(1, 6, mob => SEntMan.DeleteEntity(mob));
+            var six = Monsters(floors);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(alone, Is.Not.Empty);
+                Assert.That(alone.Where(m => !SEntMan.Deleted(m)), Is.Empty, "A fight not in the muster.");
+                Assert.That(six.Count, Is.GreaterThan(alone.Count * 2));
+            });
         });
     }
 

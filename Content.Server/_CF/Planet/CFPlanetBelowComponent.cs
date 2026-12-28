@@ -18,6 +18,9 @@ namespace Content.Server.CF.Planet;
 [RegisterComponent]
 public sealed partial class CFPlanetBelowComponent : Component
 {
+    /// <summary>For a voyage's world, where the fights set out in it are remembered until the airship jumps.</summary>
+    public CFMuster? Muster;
+
     /// <summary>The biome template whose tiles, plants, rocks and decals the surface is made of. No biome is put on the map.</summary>
     [DataField]
     public ProtoId<BiomeTemplatePrototype> Surface = "CFPlanetMeadow";

@@ -39,7 +39,7 @@ public sealed partial class CFPlanetBelowSystem
     /// every map deleted, when its site came out too small.
     /// </summary>
     public async Task<CFPlanet?> BuildVoyage(CFAdventurePrototype adventure, CFPlanetSitePrototype planet, int partySize, int seed, bool queue = true,
-        bool paced = false)
+        bool paced = false, CFMuster? muster = null)
     {
         var world = adventure.World ?? new CFVoyageWorld();
         var top = _maps.CreateMap(out _);
@@ -56,6 +56,7 @@ public sealed partial class CFPlanetBelowSystem
             FixedLevel = adventure.Level,
             LongDrop = false,
             QueueOnBegin = false,
+            Muster = muster,
             Unloads = false,
             SiteChance = 0f,
             Terrain = world.Terrain ?? planet.Terrain,
@@ -139,7 +140,7 @@ public sealed partial class CFPlanetBelowSystem
             var layout = await _sites.GenerateOn(site, surface, middle, Vector2i.Zero, adventure.Level, partySize, seed,
                 upperLevels: true, levelMaps: WorldLevels(comp, EntityManager),
                 budget: new CFLevelBudget(world.Above, world.Below),
-                pacing: paced ? new CFDungeonPacing(CFDungeonKind.Standard, 0, 1) : null);
+                pacing: paced ? new CFDungeonPacing(CFDungeonKind.Standard, 0, 1, comp.Muster) : null);
             if (layout is not { } built || TerminatingOrDeleted(top))
             {
                 DeleteVoyage(comp, top);
@@ -232,7 +233,7 @@ public sealed partial class CFPlanetBelowSystem
         {
             var depth = mega.Depths[d];
             floors.Add(new CFDescentFloor(_prototypes.Index(depth.Site), adventure.Level, depth.Encounters, partySize, depth.Ways,
-                paced ? new CFDungeonPacing(CFDungeonKind.Mega, mega.Stages.Count + d, total) : null));
+                paced ? new CFDungeonPacing(CFDungeonKind.Mega, mega.Stages.Count + d, total, ent.Comp.Muster) : null));
         }
 
         // The trail ends at the rim of the clearing it leads to: the mouth is wanted there, and the depths under it.

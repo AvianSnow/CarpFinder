@@ -31,7 +31,8 @@ public sealed partial class CFAdventureSiteSystem
         bool upperLevels = false,
         IReadOnlyDictionary<int, EntityUid>? levelMaps = null,
         CFLevelBudget? budget = null,
-        bool paced = false)
+        bool paced = false,
+        CFMuster? muster = null)
     {
         if (mega.Stages.Count == 0)
             return null;
@@ -75,7 +76,7 @@ public sealed partial class CFAdventureSiteSystem
 
             var built = await BuildStage(stageSite, grid, middle, stageApproach, axis, !last, stage.Encounters,
                 partyLevel, partySize, seed + 1009 * (i + 1), upperLevels, levelMaps, budget,
-                pacing: paced ? new CFDungeonPacing(CFDungeonKind.Mega, i, floors) : null);
+                pacing: paced ? new CFDungeonPacing(CFDungeonKind.Mega, i, floors, muster) : null);
             if (TerminatingOrDeleted(grid))
             {
                 DeleteLevels(upper);

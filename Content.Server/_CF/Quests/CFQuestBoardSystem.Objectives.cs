@@ -92,7 +92,7 @@ public sealed partial class CFQuestBoardSystem
     /// left alone. Returns how many quests were placed.
     /// </summary>
     public int PlaceQuests(ProtoId<CFAdventurePrototype> adventure, EntityUid map, EntityCoordinates deepest, EntityUid user,
-        Func<EntityUid, Vector2i, bool>? allowed = null)
+        Func<EntityUid, Vector2i, bool>? allowed = null, CFMuster? muster = null)
     {
         var placed = 0;
         var taken = new HashSet<Vector2i>();
@@ -112,7 +112,7 @@ public sealed partial class CFQuestBoardSystem
                     continue;
 
                 Pad(entry, quest);
-                Place(boardUid, entry, quest, deepest, taken, allowed, party.Level, party.Size);
+                Place(boardUid, entry, quest, deepest, taken, allowed, party.Level, party.Size, muster);
                 entry.PlacedOn = map;
                 placed++;
             }
@@ -122,7 +122,7 @@ public sealed partial class CFQuestBoardSystem
     }
 
     private void Place(EntityUid board, CFQuestEntry entry, CFQuestPrototype quest, EntityCoordinates centre,
-        HashSet<Vector2i> taken, Func<EntityUid, Vector2i, bool>? allowed, int partyLevel, int partySize)
+        HashSet<Vector2i> taken, Func<EntityUid, Vector2i, bool>? allowed, int partyLevel, int partySize, CFMuster? muster)
     {
         // What is still to be brought lies in a crate.
         var items = new List<EntProtoId>();
@@ -165,21 +165,37 @@ public sealed partial class CFQuestBoardSystem
 
         if (quarry.Count > 0)
         {
-            var budget = CFEncounterRules.Budget(CFEncounterRules.QuestThreat(quest.Tier), partySize);
-            var (weak, cost) = CFEncounterRules.WeakenToFit(QuestLevels(quarry, partyLevel), partyLevel, budget);
-            var spacing = SpotSpacing;
-            if (cost > budget)
+            var held = new HashSet<Vector2i>();
+            CFMuster.SetOut(muster, partyLevel, partySize, (level, size) =>
             {
-                spacing = ApartSpacing;
-                Log.Warning($"Quest {quest.ID}: its quarry costs {cost} XP for a party of {partySize} at level {partyLevel}, " +
-                    $"over the {budget} XP its tier allows even weak, so it is set out apart.");
-            }
+                var mobs = new List<EntityUid>();
+                if (!centre.IsValid(EntityManager))
+                    return mobs;
 
-            var spots = Spots(centre, quarry.Count, taken, ApartFromDeepest, ApartMaxSteps, allowed, spacing);
-            for (var n = 0; n < quarry.Count; n++)
-            {
-                SpawnQuestMob(quarry[n], spots[n], weak[n]);
-            }
+                // Set out again for another crew, the quarry gives up its old places first.
+                taken.ExceptWith(held);
+                var before = new HashSet<Vector2i>(taken);
+
+                var budget = CFEncounterRules.Budget(CFEncounterRules.QuestThreat(quest.Tier), size);
+                var (weak, cost) = CFEncounterRules.WeakenToFit(QuestLevels(quarry, level), level, budget);
+                var spacing = SpotSpacing;
+                if (cost > budget)
+                {
+                    spacing = ApartSpacing;
+                    Log.Warning($"Quest {quest.ID}: its quarry costs {cost} XP for a party of {size} at level {level}, " +
+                        $"over the {budget} XP its tier allows even weak, so it is set out apart.");
+                }
+
+                var spots = Spots(centre, quarry.Count, taken, ApartFromDeepest, ApartMaxSteps, allowed, spacing);
+                for (var n = 0; n < quarry.Count; n++)
+                {
+                    mobs.Add(SpawnQuestMob(quarry[n], spots[n], weak[n]));
+                }
+
+                held = new HashSet<Vector2i>(taken);
+                held.ExceptWith(before);
+                return mobs;
+            });
         }
 
         // Every objective, done ones too, so what was read can be read again.

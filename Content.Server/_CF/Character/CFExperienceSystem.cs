@@ -1,3 +1,5 @@
+using Content.Shared.SSDIndicator;
+using Content.Server.CF.Party;
 using Content.Server.CF.Companions;
 using Content.Shared.CF;
 using Content.Shared.CF.Languages;
@@ -30,6 +32,24 @@ public sealed partial class CFExperienceSystem : EntitySystem
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private CFPartyMenuServerSystem _partyMenu = default!;
+
+    private int _voyages;
+
+    /// <summary>Makes these the crew of one airship, until any of them flies with another.</summary>
+    public void SignOn(IReadOnlyCollection<EntityUid> characters)
+    {
+        _voyages++;
+        foreach (var uid in characters)
+        {
+            EnsureComp<CFCrewComponent>(uid).Voyage = _voyages;
+        }
+    }
+
+    private int? Crew(EntityUid uid)
+    {
+        return CompOrNull<CFCrewComponent>(uid)?.Voyage;
+    }
 
     /// <summary>Every party with someone in it.</summary>
     public IEnumerable<string> Parties()
@@ -134,7 +154,7 @@ public sealed partial class CFExperienceSystem : EntitySystem
     private int PartyLevel(EntityUid user)
     {
         var partyLevel = CompOrNull<CFCombatantComponent>(user)?.Level ?? 1;
-        foreach (var member in Companions(_party.PartyOf(user)))
+        foreach (var member in Group(user))
         {
             partyLevel = Math.Max(partyLevel, Comp<CFCombatantComponent>(member).Level);
         }
@@ -143,19 +163,47 @@ public sealed partial class CFExperienceSystem : EntitySystem
     }
 
     /// <summary>
-    /// The user's whole party: its highest level, and how many characters are in it. Alone, a party of one. Encounter
-    /// building reads this; awards use <see cref="Recipients"/>.
+    /// Who <paramref name="user"/> goes adventuring with: the airship crew it flew with, those of them alive and not
+    /// away from the game. With no crew, a party players made is its members wherever they are, and a job's party, which
+    /// holds everyone who never made another, is only those near.
+    /// </summary>
+    private List<EntityUid> Group(EntityUid user)
+    {
+        var owner = _party.OwnerOf(user);
+        if (Crew(owner) is not { } voyage)
+        {
+            var party = _party.PartyOf(owner);
+            return _partyMenu.JobParty(party) == null ? Companions(party) : Recipients(user);
+        }
+
+        var crew = new List<EntityUid>();
+        var query = EntityQueryEnumerator<CFCrewComponent>();
+        while (query.MoveNext(out var uid, out var signed))
+        {
+            if (signed.Voyage != voyage || !CanGain(uid))
+                continue;
+
+            if (uid == owner || !_mobState.IsDead(uid) && !(TryComp(uid, out SSDIndicatorComponent? ssd) && ssd.IsSSD))
+                crew.Add(uid);
+        }
+
+        return crew;
+    }
+
+    /// <summary>
+    /// The user's <see cref="Group"/>: its highest level, and how many characters are in it. Alone, a party of one.
+    /// Encounter building reads this; awards use <see cref="Recipients"/>.
     /// </summary>
     public (int Level, int Size) Party(EntityUid user)
     {
-        return (PartyLevel(user), Math.Max(1, Companions(_party.PartyOf(user)).Count));
+        return (PartyLevel(user), Math.Max(1, Group(user).Count));
     }
 
     /// <summary>
     /// Who shares an award earned by <paramref name="user"/>: the character who earned it (the owner, when a
     /// companion, summon or thrall did the deed) and every living member of its party within
     /// <c>cf.xp_share_range</c> tiles of <paramref name="user"/> on the same map. Members elsewhere neither gain nor
-    /// count toward the party's size.
+    /// count toward the party's size. In a job's party only those of the same airship crew count.
     /// </summary>
     public List<EntityUid> Recipients(EntityUid user)
     {
@@ -170,9 +218,10 @@ public sealed partial class CFExperienceSystem : EntitySystem
 
         var origin = _transform.GetMapCoordinates(user);
         var range = _config.GetCVar(CFCVars.XpShareRange);
+        var crews = _partyMenu.JobParty(party) != null;
         foreach (var member in Companions(party))
         {
-            if (member == owner || _mobState.IsDead(member))
+            if (member == owner || _mobState.IsDead(member) || crews && Crew(member) != Crew(owner))
                 continue;
 
             var position = _transform.GetMapCoordinates(member);

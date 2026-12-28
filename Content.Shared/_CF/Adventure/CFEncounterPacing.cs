@@ -12,14 +12,24 @@ public enum CFDungeonKind : byte
 /// party walks into (a mega dungeon's first ground stage), <see cref="Floors"/> how many there are in all, the deepest
 /// holding the core. Only voyage adventures are paced; a site built without one keeps its own list of threats.
 /// </summary>
-public readonly record struct CFDungeonPacing(CFDungeonKind Kind, int Floor, int Floors);
+public readonly record struct CFDungeonPacing(CFDungeonKind Kind, int Floor, int Floors, CFMuster? Muster = null);
 
 /// <summary>
 /// One encounter of a floor: its threat (for treasure and how strong a creature may be), the XP the party's size gives
 /// it, whether it is a quiet room (no fight, only traps or treasure), whether it is the core's, and whether it came from
 /// pacing (a paced list is already capped, so a severe room on a mega dungeon's deep floor stays severe).
 /// </summary>
-public readonly record struct CFEncounterSlot(CFThreat Threat, int Budget, bool Quiet = false, bool Core = false, bool Paced = false);
+public readonly record struct CFEncounterSlot(CFThreat Threat, int Budget, bool Quiet = false, bool Core = false, bool Paced = false,
+    int Base = 0, CFDungeonKind Kind = CFDungeonKind.Standard)
+{
+    /// <summary>The XP this encounter has for a party of another size than it was made for.</summary>
+    public int BudgetFor(int partySize)
+    {
+        return Paced
+            ? Math.Min(CFEncounterPacing.Scale(Base, partySize), CFEncounterPacing.Ceiling(Kind, partySize))
+            : CFEncounterRules.Budget(Threat, partySize);
+    }
+}
 
 /// <summary>
 /// Spreads a voyage's encounter budgets across its floors and toward the core, on GM Core's tables. Progress is 0 at
@@ -141,7 +151,7 @@ public static class CFEncounterPacing
             var core = pace.Floor >= pace.Floors - 1 && i == rooms - 1;
             var baseXp = BaseBudget(Progress(pace.Floor, pace.Floors, i, rooms), pace.Kind, core);
             var budget = Math.Min(Scale(baseXp, partySize), ceiling);
-            slots.Add(new CFEncounterSlot(ThreatOf(baseXp), budget, IsQuiet(i, rooms) && !core, core, true));
+            slots.Add(new CFEncounterSlot(ThreatOf(baseXp), budget, IsQuiet(i, rooms) && !core, core, true, baseXp, pace.Kind));
         }
 
         return slots;

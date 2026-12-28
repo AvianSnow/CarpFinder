@@ -191,7 +191,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     {
         if (site.Generator is CFMegaGenerator mega)
             return await GenerateMega(site, mega, grid, position, approach, partyLevel, partySize, seed, upperLevels, levelMaps,
-                budget, pacing != null);
+                budget, pacing != null, pacing?.Muster);
 
         var stage = await BuildStage(site, grid, position, approach, null, false, encounters, partyLevel, partySize, seed,
             upperLevels, levelMaps, budget, accept, pacing);
@@ -345,12 +345,13 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             threats = rest.Take(rest.Count - up - down).Append(threats[hardest]).ToList();
         }
 
-        var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, threats, way);
+        var deepest = Populate(site, grid, shape, area, walkable, entrance, partyLevel, partySize, threats, way, pacing?.Muster);
 
         // A paced mega dungeon's deepest floor is its lair: the boss's fight is the extreme core.
         if (pacing is { Kind: CFDungeonKind.Mega } pace && pace.Floor >= pace.Floors - 1 && shape.Boss is { } bossTile)
-            FillBossFight(site, grid, bossTile, partyLevel, partySize);
-        var upper = raised ? BuildLevels(site, grid, shape, upstairs, below, partyLevel, partySize, levelMaps) : null;
+            CFMuster.SetOut(pacing?.Muster, partyLevel, partySize,
+                (_, size) => TerminatingOrDeleted(grid) ? new List<EntityUid>() : FillBossFight(site, grid, bossTile, partyLevel, size));
+        var upper = raised ? BuildLevels(site, grid, shape, upstairs, below, partyLevel, partySize, levelMaps, pacing?.Muster) : null;
         var layout = new CFSiteLayout(entrance, deepest, bounds)
         {
             Exit = way,
@@ -1141,7 +1142,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         int partyLevel,
         int partySize,
         IReadOnlyList<CFEncounterSlot>? encounters = null,
-        Vector2i? exit = null)
+        Vector2i? exit = null,
+        CFMuster? muster = null)
     {
         // Walked through the whole area, water and bridges too, but only free floor is kept as a place for things.
         var order = ByDistance(area, entrance).Where(walkable.Contains).ToList();
@@ -1202,15 +1204,26 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             }
             else
             {
-                var plan = PlanEncounter(creatures, slot.Threat, slot.Budget, partyLevel, partySize);
-                var stands = shape.Spread ? SpreadSpots(spot, walkable, taken, plan.Count) : new List<Vector2i>();
-                for (var m = 0; m < plan.Count; m++)
+                var stands = new List<Vector2i>();
+                CFMuster.SetOut(muster, partyLevel, partySize, (_, size) =>
                 {
-                    SpawnPlanned(plan[m], m < stands.Count ? _maps.GridTileToLocal(grid, grid.Comp, stands[m]) : coordinates);
-                }
+                    var mobs = new List<EntityUid>();
+                    if (TerminatingOrDeleted(grid))
+                        return mobs;
 
-                // No crate or trap lands on one of them.
-                taken.UnionWith(stands);
+                    var xp = size == partySize ? slot.Budget : slot.BudgetFor(size);
+                    var plan = PlanEncounter(creatures, slot.Threat, xp, partyLevel, size);
+                    taken.ExceptWith(stands);
+                    stands = shape.Spread ? SpreadSpots(spot, walkable, taken, plan.Count) : new List<Vector2i>();
+                    for (var m = 0; m < plan.Count; m++)
+                    {
+                        mobs.Add(SpawnPlanned(plan[m], m < stands.Count ? _maps.GridTileToLocal(grid, grid.Comp, stands[m]) : coordinates));
+                    }
+
+                    // No crate or trap lands on one of them.
+                    taken.UnionWith(stands);
+                    return mobs;
+                });
             }
 
             SpawnTreasure(site, grid, area, walkable, taken, shape.KeepClear, spot, CFEncounterRules.TreasureCopper(partyLevel, slot.Threat), partyLevel);

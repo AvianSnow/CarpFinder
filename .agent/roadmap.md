@@ -628,7 +628,7 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 ### Hazards and encounters
 
 - [ ] **Complex hazards with routines, resetting traps, area traps, haunts.**
-- [ ] Every Adventurer starts in the `Adventurers` party, so a crew of 4 on a server of 10 is built for 10. A crew in a party of its own is built right.
+- [x] Every Adventurer starts in the `Adventurers` party, so encounters and XP go by the airship crew instead (29 December 2026, `CFCrewComponent`). The planet below the castle stays built for four.
 - [ ] Fixed groups placed by `CFEncounterSpawner` on hand-made maps (`GhoulAndItsDead`, `SkeletalPatrol`) have no budget.
 - [ ] The castle's planet below builds each crypt floor one level harder for a party of four, unpaced (the user kept it so). Revisit if it kills parties.
 

@@ -32,6 +32,16 @@ public sealed class CFPartyXpTest : GameTest
     level: 1
   - type: CFAbilityScore
   - type: CFExperience
+  - type: CFPlayerCharacter
+  - type: SSDIndicator
+    isSSD: false
+
+- type: entity
+  parent: CFPartyXpTestHero
+  id: CFPartyXpTestSleeper
+  components:
+  - type: SSDIndicator
+    isSSD: true
 ";
 
     private CFDevMap _map = default!;
@@ -109,6 +119,53 @@ public sealed class CFPartyXpTest : GameTest
             Assert.That(Experience.AwardCreature(party[0], 1), Is.EqualTo(20));
             Assert.That(Xp(party[1]), Is.EqualTo(20));
             Assert.That(Xp(party[0]), Is.EqualTo(40));
+        });
+    }
+
+    /// <summary>
+    /// Every Adventurer starts in one party, so the crew of an airship is what counts: for the size of what it meets and
+    /// for who shares its XP, even with the rest of the server standing round the quest board.
+    /// </summary>
+    [Test]
+    public async Task AnAirshipsCrewSharesAndSizesAloneInAJobsParty()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var all = Party("Adventurers", 12);
+            var crew = all.Take(3).ToList();
+            var others = all.Skip(3).ToList();
+            SEntMan.GetComponent<Content.Shared.CF.Combat.CFCombatantComponent>(others[0]).Level = 5;
+            SEntMan.GetComponent<Content.Shared.CF.Combat.CFCombatantComponent>(crew[1]).Level = 2;
+            Experience.SignOn(crew);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Experience.Recipients(crew[0]), Is.EquivalentTo(crew));
+                Assert.That(Experience.Recipients(others[0]), Is.EquivalentTo(others), "Nor do the crew dilute theirs.");
+                Assert.That(Experience.Party(crew[0]), Is.EqualTo((2, 3)), "Built for the crew, at its highest level.");
+            });
+        });
+    }
+
+    /// <summary>The crew sizes encounters whatever party it is in; a party players made still shares as it did.</summary>
+    [Test]
+    public async Task ACrewSizesEncountersButAMadePartySharesAsBefore()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var made = Party("XpTestMade", 4);
+            var loner = SEntMan.SpawnAttachedTo("CFPartyXpTestHero", _map.Local(1, 0));
+            var sleeper = SEntMan.SpawnAttachedTo("CFPartyXpTestSleeper", _map.Local(1, 0));
+            Experience.SignOn(new[] { made[0], loner, sleeper });
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Experience.Party(made[0]).Size, Is.EqualTo(2), "Two awake aboard, whatever their parties.");
+                Assert.That(Experience.Recipients(made[0]), Is.EquivalentTo(made));
+                Assert.That(Experience.Party(made[1]).Size, Is.EqualTo(4), "One who has not flown counts its own party.");
+            });
         });
     }
 }

@@ -19,7 +19,7 @@ public sealed partial class CFAdventureSiteSystem
     /// escort, or the boss elite with a smaller one. A party of level 2 or lower never meets a boss above + 2: it comes
     /// weak instead. The escort is creatures of the site's own pools up to + 2, set round the boss.
     /// </summary>
-    private void FillBossFight(CFAdventureSitePrototype site, Entity<MapGridComponent> grid, Vector2i bossTile,
+    private List<EntityUid> FillBossFight(CFAdventureSitePrototype site, Entity<MapGridComponent> grid, Vector2i bossTile,
         int partyLevel, int partySize)
     {
         var coordinates = _maps.GridTileToLocal(grid, grid.Comp, bossTile);
@@ -34,8 +34,7 @@ public sealed partial class CFAdventureSiteSystem
         if (spawner == null)
         {
             Log.Warning($"Site {site.ID}: no boss spawner at its boss's place, so its core fight is only an escort.");
-            SpawnEscort(site, coordinates, budget, partyLevel, partySize);
-            return;
+            return SpawnEscort(site, coordinates, budget, partyLevel, partySize);
         }
 
         var levels = BossLevels(spawner);
@@ -81,7 +80,7 @@ public sealed partial class CFAdventureSiteSystem
         }
 
         spawner.Adjustment = adjustment;
-        SpawnEscort(site, coordinates, budget - Cost(adjustment), partyLevel, partySize);
+        return SpawnEscort(site, coordinates, budget - Cost(adjustment), partyLevel, partySize);
     }
 
     /// <summary>The levels of what a spawner will bring: the mobs typed into it, or its encounter's, to its count.</summary>
@@ -120,15 +119,18 @@ public sealed partial class CFAdventureSiteSystem
     }
 
     /// <summary>The boss's escort: what is left of the core's budget, spent on the site's creatures up to + 2.</summary>
-    private void SpawnEscort(CFAdventureSitePrototype site, Robust.Shared.Map.EntityCoordinates coordinates, int budget,
-        int partyLevel, int partySize)
+    private List<EntityUid> SpawnEscort(CFAdventureSitePrototype site, Robust.Shared.Map.EntityCoordinates coordinates,
+        int budget, int partyLevel, int partySize)
     {
+        var escort = new List<EntityUid>();
         if (budget <= 0)
-            return;
+            return escort;
 
         foreach (var creature in PlanEncounter(CreaturesFor(site), CFThreat.Moderate, budget, partyLevel, partySize))
         {
-            SpawnPlanned(creature, coordinates);
+            escort.Add(SpawnPlanned(creature, coordinates));
         }
+
+        return escort;
     }
 }

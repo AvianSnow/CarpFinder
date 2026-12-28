@@ -1,6 +1,7 @@
 using Content.Server.CF.Adventure;
 using Content.Shared.CF;
 using Content.Shared.CF.Airship;
+using Content.Shared.CF.Party;
 using System.Threading.Tasks;
 using Content.Server.CF.Character;
 using Content.Server.CF.Planet;
@@ -12,6 +13,7 @@ using Content.Shared.CF.Quests;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.SSDIndicator;
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
@@ -256,8 +258,9 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
     }
 
     /// <summary>
-    /// The jump home begins some seconds after everyone was brought aboard. Whoever stepped off meanwhile, or died off
-    /// the deck, is brought aboard again: the world goes as the airship lands at home.
+    /// A jump begins some seconds after it is ordered. On the way out, whoever is aboard by then is the crew. On the
+    /// way home, whoever stepped off meanwhile, or died off the deck, is brought
+    /// aboard again: the world goes as the airship lands at home.
     /// </summary>
     [SubscribeLocalEvent]
     private void OnFtlStarted(ref FTLStartedEvent args)
@@ -265,7 +268,12 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
         var query = EntityQueryEnumerator<CFAirshipNavigatorComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var navigator, out var xform))
         {
-            if (xform.GridUid == args.Entity && navigator.Voyage == CFVoyage.Returning)
+            if (xform.GridUid != args.Entity)
+                continue;
+
+            if (navigator.Voyage == CFVoyage.Outbound)
+                MusterFor(navigator, SignOnCrew(args.Entity));
+            else if (navigator.Voyage == CFVoyage.Returning)
                 BringAboard((uid, navigator), args.Entity);
         }
     }
@@ -308,10 +316,15 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
         ent.Comp.Adventure = adventure.ID;
         UpdateUi(ent);
 
+        // Signed on before anything is built, since what waits there is built for them.
+        if (TryGetAirship(ent, out var boarded))
+            SignOnCrew(boarded);
+
         CFDestination? destination;
         try
         {
-            destination = await Prepare(adventure, user);
+            ent.Comp.Muster = new CFMuster();
+            destination = await Prepare(adventure, user, ent.Comp);
         }
         catch (Exception e)
         {
@@ -363,8 +376,50 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// The jump out has begun, so nobody else can board: where the crew is not the one the adventure's fights were set
+    /// out for, they are set out again for it.
+    /// </summary>
+    private void MusterFor(CFAirshipNavigatorComponent navigator, List<EntityUid> aboard)
+    {
+        var muster = navigator.Muster;
+        navigator.Muster = null;
+        if (muster == null)
+            return;
+
+        // Sized from one who is up and there, so nobody dead or away is counted.
+        foreach (var member in aboard)
+        {
+            if (_mobState.IsDead(member) || TryComp(member, out SSDIndicatorComponent? ssd) && ssd.IsSSD)
+                continue;
+
+            var crew = _experience.Party(member);
+            if (crew != navigator.MusteredFor)
+                muster.Again(crew.Level, crew.Size, mob => Del(mob));
+
+            navigator.MusteredFor = crew;
+            return;
+        }
+    }
+
+    /// <summary>Makes every character aboard the airship one crew, and returns them.</summary>
+    private List<EntityUid> SignOnCrew(EntityUid airship)
+    {
+        var aboard = new List<EntityUid>();
+        var query = EntityQueryEnumerator<CFPlayerCharacterComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid == airship)
+                aboard.Add(uid);
+        }
+
+        _experience.SignOn(aboard);
+        return aboard;
+    }
+
     /// <summary>Loads a player-made adventure's map, or builds a random one's and puts the crew's quests in it.</summary>
-    private async Task<CFDestination?> Prepare(CFAdventurePrototype adventure, EntityUid user)
+    private async Task<CFDestination?> Prepare(CFAdventurePrototype adventure, EntityUid user,
+        CFAirshipNavigatorComponent navigator)
     {
         CFDestination? destination;
         if (adventure.Kind == CFAdventureKind.PlayerMade)
@@ -374,11 +429,13 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
         else
         {
             var site = _prototypes.Index(adventure.Planet!.Value);
-            var partySize = _experience.Party(user).Size;
+            navigator.MusteredFor = _experience.Party(user);
+            var partySize = navigator.MusteredFor.Size;
+            var muster = navigator.Muster;
             // An adventure with a world is a small planet below: sky to sink through, hills, and the site.
             var planet = adventure.World != null
-                ? await _below.BuildVoyage(adventure, site, partySize, _random.Next(), queue: false, paced: true)
-                : await _planets.Generate(site, adventure.Level, partySize, _random.Next(), adventure.Site, paced: true);
+                ? await _below.BuildVoyage(adventure, site, partySize, _random.Next(), queue: false, paced: true, muster: muster)
+                : await _planets.Generate(site, adventure.Level, partySize, _random.Next(), adventure.Site, paced: true, muster: muster);
             destination = planet is { } built ? new CFDestination(built.Map, built.Landing, null, built.Network) : null;
 
             // The quests the crew holds here: their item, quarry and objectives go in round the site's deepest point.
@@ -387,7 +444,7 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
                 try
                 {
                     _quests.PlaceQuests(adventure.ID, world.Map, world.Deepest, user,
-                        HasComp<CFPlanetBelowComponent>(world.Map) ? _below.QuestGround(world.Map) : null);
+                        HasComp<CFPlanetBelowComponent>(world.Map) ? _below.QuestGround(world.Map) : null, muster);
                 }
                 catch (Exception e)
                 {

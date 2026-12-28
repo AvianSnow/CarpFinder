@@ -95,7 +95,8 @@ public sealed partial class CFAdventureSiteSystem
         List<CFEncounterSlot> below,
         int partyLevel,
         int partySize,
-        IReadOnlyDictionary<int, EntityUid>? levelMaps = null)
+        IReadOnlyDictionary<int, EntityUid>? levelMaps = null,
+        CFMuster? muster = null)
     {
         var made = new Dictionary<int, EntityUid>();
         var grids = new Dictionary<int, Entity<MapGridComponent>>();
@@ -190,7 +191,7 @@ public sealed partial class CFAdventureSiteSystem
         {
             var (room, spot) = cellars[i];
             SpawnEncounter(site, shape.Levels[BasementDepth], grids[BasementDepth], BasementDepth, room, spot, below[i],
-                RoomCreatures(room) ?? creatures, taken, partyLevel, partySize, fallback: creatures);
+                RoomCreatures(room) ?? creatures, taken, partyLevel, partySize, fallback: creatures, muster: muster);
         }
 
         var rooms = LevelEncounterRooms(shape);
@@ -202,7 +203,7 @@ public sealed partial class CFAdventureSiteSystem
             // Spread along the rooms, so with fewer encounters than rooms the higher ones get some too.
             var (depth, room, spot) = rooms[rooms.Count * (i + 1) / upstairs.Count - 1];
             SpawnEncounter(site, shape.Levels[depth], grids[depth], depth, room, spot, upstairs[i], creatures, taken,
-                partyLevel, partySize);
+                partyLevel, partySize, muster: muster);
         }
 
         return made;
@@ -308,22 +309,28 @@ public sealed partial class CFAdventureSiteSystem
         Dictionary<int, HashSet<Vector2i>> taken,
         int partyLevel,
         int partySize,
-        IReadOnlyList<EntProtoId>? fallback = null)
+        IReadOnlyList<EntProtoId>? fallback = null,
+        CFMuster? muster = null)
     {
         // A room's own pool may hold nothing near the party's level (rats for a party of level 5): the encounter was
         // moved there, never added, so it is then made from the site's pool rather than lost.
         // A cellar or an upper room is never the boss room: what holds more than a moderate fight is brought down to one.
         var threat = CFEncounterRules.StandardRoom(slot.Threat);
-        var budget = threat == slot.Threat ? slot.Budget : Math.Min(slot.Budget, CFEncounterRules.Budget(threat, partySize));
+        List<CFPlannedCreature> Plan(int size)
+        {
+            var xp = size == partySize ? slot.Budget : slot.BudgetFor(size);
+            if (threat != slot.Threat)
+                xp = Math.Min(xp, CFEncounterRules.Budget(threat, size));
+
+            var fight = PlanEncounter(pool, threat, xp, partyLevel, size);
+            if (fight.Count == 0 && fallback != null && !ReferenceEquals(fallback, pool))
+                fight = PlanEncounter(fallback, threat, xp, partyLevel, size);
+
+            return fight;
+        }
 
         // A quiet room has its treasure and no fight.
-        var plan = new List<CFPlannedCreature>();
-        if (!slot.Quiet)
-        {
-            plan = PlanEncounter(pool, threat, budget, partyLevel, partySize);
-            if (plan.Count == 0 && fallback != null && !ReferenceEquals(fallback, pool))
-                plan = PlanEncounter(fallback, threat, budget, partyLevel, partySize);
-        }
+        var plan = slot.Quiet ? new List<CFPlannedCreature>() : Plan(partySize);
 
         // No monster, no treasure: a crate guarded by nothing is not this encounter's, unless the room is quiet.
         if (plan.Count == 0 && !slot.Quiet)
@@ -338,9 +345,22 @@ public sealed partial class CFAdventureSiteSystem
         used.Add(spot);
         var coordinates = _maps.GridTileToLocal(grid, grid.Comp, spot);
 
-        foreach (var creature in plan)
+        if (!slot.Quiet)
         {
-            SpawnPlanned(creature, coordinates);
+            CFMuster.SetOut(muster, partyLevel, partySize, (_, size) =>
+            {
+                var mobs = new List<EntityUid>();
+                if (TerminatingOrDeleted(grid))
+                    return mobs;
+
+                // The plan the treasure was judged by stands for the crew it was made for.
+                foreach (var creature in size == partySize ? plan : Plan(size))
+                {
+                    mobs.Add(SpawnPlanned(creature, coordinates));
+                }
+
+                return mobs;
+            });
         }
 
         var free = UpperFree(level);

@@ -1,3 +1,4 @@
+using Content.Shared.CF.Adventure;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -168,6 +169,46 @@ public sealed class CFQuestAdventureTest : GameTest
         }
 
         return list.OrderBy(t => t.Owner.Id).ToList();
+    }
+
+    /// <summary>A quest's quarry is part of the muster: set out again for another crew, none is doubled or lost.</summary>
+    [Test]
+    public async Task AQuarryIsSetOutAgainForAnotherCrew()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var taker = Human();
+            TakenBoard("QuestAdvTestKill", taker);
+            var muster = new CFMuster();
+            var world = SEntMan.System<SharedMapSystem>().CreateMap(out _);
+            var before = Rats();
+            Assert.That(Board.PlaceQuests("MeadowWarren", world, _map.Local(0, 0), taker, muster: muster), Is.EqualTo(1));
+            var first = Rats().Except(before).ToList();
+
+            muster.Again(1, 4, mob => SEntMan.DeleteEntity(mob));
+            var again = Rats().Except(before).ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(first, Has.Count.EqualTo(2));
+                Assert.That(first.All(SEntMan.Deleted));
+                Assert.That(again, Has.Count.EqualTo(2));
+            });
+        });
+    }
+
+    private List<EntityUid> Rats()
+    {
+        var rats = new List<EntityUid>();
+        var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent>();
+        while (query.MoveNext(out var uid, out var meta))
+        {
+            if (meta.EntityPrototype?.ID == "CFMobGiantRat")
+                rats.Add(uid);
+        }
+
+        return rats;
     }
 
     /// <summary>

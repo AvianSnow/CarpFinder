@@ -57,7 +57,7 @@ public sealed partial class CFPlanetBelowSystem
         for (var i = 0; i < count; i++)
         {
             list.Add(paced
-                ? new CFDescentFloor(site, level, null, partySize, 1, new CFDungeonPacing(CFDungeonKind.Standard, i, count))
+                ? new CFDescentFloor(site, level, null, partySize, 1, new CFDungeonPacing(CFDungeonKind.Standard, i, count, ent.Comp.Muster))
                 : new CFDescentFloor(site, CFPlanetDescent.FloorLevel(level, i)));
         }
 
