@@ -416,6 +416,11 @@
     - CFFormulaGiantCentipedeVenom
 
 - type: loadout
+  id: CFLoadoutSendingStone
+  inhand:
+    - CFSendingStone
+
+- type: loadout
   id: CFLoadoutAntidote
   inhand:
     - CFAntidoteLesser
@@ -566,6 +571,7 @@
   editorTab: Gear
   loadouts:
     - CFLoadoutHealingPotion
+    - CFLoadoutSendingStone
     - CFLoadoutElixirOfLife
     - CFLoadoutAntidote
     - CFLoadoutCentipedeVenom

@@ -80,6 +80,12 @@ Press the speech bubble button on the top bar to open the language menu, and cho
 ## Parties
 Press the party button on the top bar, beside the speech bubble, to open the party menu. Members of a party cannot hurt each other and share experience. Players of two parties can hurt each other only while both parties have PvP on: the party's leader switches it in the PvP row of the menu, and a player with no party switches their own. It turns on at once and takes 30 seconds to turn off. It is always off in the Adventurers party. Monsters and the Villain can always be fought. Every Adventurer starts in the Adventurers party. Type a name beside New party and press Create to start a party of your own: you leave the one you were in, nobody comes with you, and you lead the new one. Its leader invites by typing a character's name and pressing Invite: they are asked, and join when they accept in their own party menu. Only the leader removes a member, and anyone can leave. Nobody is removed from the Adventurers party, and anyone in it can invite someone back.
 
+## The sending stone
+A sending stone costs 10 gp and carries your voice to others who wear one, however far away they are. Open your clothing slots with the backpack button at the bottom left, or I, and put the stone in your ear. In a hand or a bag it does nothing.
+- [bold]Start a line with ;[/bold] to speak to everyone who wears a stone.
+- [bold]Start a line with :p[/bold] to speak only to the party you are in. If you change party, the channel changes with you.
+People close to you hear you whisper into it, and someone who does not know your language hears nonsense.
+
 ## The phylactery
 Click a phylactery with an empty hand to open it. It keeps experience and coin between rounds, in one vault for each class, and only a character of that class can reach its vault.
 - [bold]Deposit:[/bold] all your XP and every coin you carry go in, less a tenth. You are level 1 again: your later feats, spells and class features are gone, and so is anything you summoned. Your gear stays.

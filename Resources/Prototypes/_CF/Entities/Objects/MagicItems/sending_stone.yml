@@ -1,0 +1,28 @@
+# Ours, not from a book: the headset of a world without radio. Worn in the ears slot, with ; for every stone and :p for
+# the wearer's party. See CFSendingStoneSystem.
+- type: entity
+  parent: BaseItem
+  id: CFSendingStone
+  name: sending stone
+  description: A small smooth pebble that hums. Set it in your ear to speak with others who wear one.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _CF/Objects/MagicItems/sending_stone.rsi
+    state: stone
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    slots: [ ears ]
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItem
+    level: 1
+  - type: CFItemPrice
+    copper: 1000 # 10 gp
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFSendingStone

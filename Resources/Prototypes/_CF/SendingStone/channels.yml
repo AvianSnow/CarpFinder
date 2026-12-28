@@ -1,0 +1,9 @@
+# The sending stone's party channel. Who hears it is worked out as each line is sent, from the speaker's party
+# (CFSendingStoneSystem). The common channel is stock's Common.
+- type: radioChannel
+  id: CFSendingParty
+  name: cf-radio-channel-party
+  keycode: 'p'
+  frequency: 151.7
+  color: "#7fd6a4"
+  longRange: true

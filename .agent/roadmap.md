@@ -560,6 +560,7 @@ Keep the five stages above first. Pull in spells, items, encounter or AI fixes a
 
 Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first batch adds 13 potions and the Stone of Encouragement as rare adventure treasure.
 
+- [x] Sending Stone: worn in the ear, `;` to every stone and `:p` to the party, 10 gp (28 December 2026).
 - [ ] Finish the potion catalog by family, including temporary flight, Oak and utility effects. Record any differences from the printed rules.
 - [ ] More held activations and worn magic items, including investment (limit 10), transferring items and daily uses.
 - [ ] Precious materials (cold iron, silver, adamantine) and the weaknesses they set off.
