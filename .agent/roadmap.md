@@ -542,7 +542,8 @@ Second pass, the same day: every list folds. The Sheet tab has a build summary u
 Design in `docs/superpowers/specs/2026-12-28-reactive-surfaces-design.md` (git-ignored). Surfaces hurt everyone, party and PvP or not.
 
 - [x] Step 1: one reagent per liquid (`Reagents/surfaces.yml`), one way for every flask to break and spill (`CFShatter`), all potions and elixirs work when thrown, water washes acid and poison away, and a spell takes only its own liquid out of a puddle. Tests: `CFSharedLiquidTest`.
-- [ ] Step 2: `CFSurfaceReactionSystem`. Fire, cold, electricity and acid on tiles; ice, electrified water and blood, surface fire; creatures bleed on the floor.
+- [x] Step 2: `CFSurfaceReactionSystem`. Fire burns grease, oil and alchemist's fire and thaws ice; cold freezes water and blood for a minute and puts fire out; electricity runs through touching pools for 12 seconds; acid, poison, fire and shock hurt whoever steps in and every 6 seconds; ice and grease trip runners; creatures bleed on the floor. Tests: `CFSurfaceReactionTest`.
+- [ ] Surfaces, when next touched: feats that ignore or steady on ice and grease do not count for surfaces; an energy a caster swaps in only reaches tiles with a creature on them; a miss with an elemental bolt does not touch the floor; a torch or a hearth lights nothing.
 - [ ] Step 3: the missing bombs and flasks (Acid Flask, Frost Vial), with brews and prices, after checking Archives of Nethys.
 - [ ] Step 4: breaths as gases, smoke, steam. Wet: double damage from a cold environment until dried by a fireplace or a spell. Brews mixing as gas.
 

@@ -287,6 +287,12 @@ public sealed partial class CFVfxSystem : EntitySystem
         return ArcaneColor;
     }
 
+    /// <summary>The type of damage a source deals, or null when it deals none.</summary>
+    public string? DamageType(EntityUid source)
+    {
+        return TryDamageType(source, out var type) ? type.ID : null;
+    }
+
     /// <summary>The damage a source deals: the first damage effect in its lists.</summary>
     private bool TryDamageType(EntityUid spell, [NotNullWhen(true)] out CFDamageTypePrototype? type)
     {

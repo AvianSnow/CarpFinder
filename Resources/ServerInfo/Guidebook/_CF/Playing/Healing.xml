@@ -1,7 +1,7 @@
 <Document>
 # Healing and rest
 ## Potions and spells
-Drink a healing potion by using it in hand. Throw one at an ally and it heals them as it breaks; on the floor it leaves a puddle that heals whoever lies in it or drinks from it. Healing spells such as Heal are in [textlink="Magic" link="CFMagic"].
+Drink a healing potion by using it in hand. Throw one at an ally and it heals them as it breaks; on the floor it leaves a puddle that heals the first hurt creature to step in it or drink from it. Healing spells such as Heal are in [textlink="Magic" link="CFMagic"].
 
 ## Treat Wounds
 Click a hurt creature with a healer's toolkit in hand. It takes 12 seconds, spread over 3 actions, and holds the patient still. Then you roll Medicine:

@@ -107,6 +107,7 @@
   - CFConditions
   - CFDying
   - CFMovement
+  - CFSurfaces
   - CFStealth
   - CFHealing
   - CFActions
@@ -140,6 +141,11 @@
   id: CFMovement
   name: guide-entry-cf-movement
   text: "/ServerInfo/Guidebook/_CF/Playing/Movement.xml"
+
+- type: guideEntry
+  id: CFSurfaces
+  name: guide-entry-cf-surfaces
+  text: "/ServerInfo/Guidebook/_CF/Playing/Surfaces.xml"
 
 - type: guideEntry
   id: CFStealth

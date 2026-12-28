@@ -89,3 +89,7 @@ cf-reagent-name-brew-potion-of-fire-resistance-moderate = moderate fire resistan
 cf-reagent-name-brew-potion-of-sonic-resistance-lesser = lesser sonic resistance brew
 cf-reagent-name-brew-potion-of-sonic-resistance-moderate = moderate sonic resistance brew
 cf-reagent-desc-brew = A finished brew. Fifteen units fill an empty vial.
+cf-reagent-name-ice = frozen water
+cf-reagent-desc-ice = Water that has frozen where it lay. Slippery.
+cf-reagent-name-frozen-blood = frozen blood
+cf-reagent-desc-frozen-blood = Blood that has frozen where it lay. Slippery.

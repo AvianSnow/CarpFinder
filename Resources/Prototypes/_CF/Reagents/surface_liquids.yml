@@ -1,0 +1,86 @@
+# What each liquid does as a surface: which elements change it, and what it does to whoever stands in it. The id is the
+# reagent's. CFSurfaceReactionSystem reads these. A new liquid that burns, conducts, freezes or hurts is an entry here.
+
+- type: surfaceLiquid
+  id: Water
+  quenches: true
+  conducts: true
+  freezesInto: CFIce
+
+- type: surfaceLiquid
+  id: Blood
+  conducts: true
+  freezesInto: CFFrozenBlood
+
+- type: surfaceLiquid
+  id: CFBlood
+  conducts: true
+  freezesInto: CFFrozenBlood
+
+- type: surfaceLiquid
+  id: CFBloodAnimal
+  conducts: true
+  freezesInto: CFFrozenBlood
+
+- type: surfaceLiquid
+  id: CFBloodTiefling
+  conducts: true
+  freezesInto: CFFrozenBlood
+
+- type: surfaceLiquid
+  id: CFBloodElf
+  conducts: true
+  freezesInto: CFFrozenBlood
+
+- type: surfaceLiquid
+  id: CFBloodGoblin
+  conducts: true
+  freezesInto: CFFrozenBlood
+
+- type: surfaceLiquid
+  id: CFBloodMonster
+  conducts: true
+  freezesInto: CFFrozenBlood
+
+- type: surfaceLiquid
+  id: CFIce
+  slick: true
+  meltsInto: Water
+
+- type: surfaceLiquid
+  id: CFFrozenBlood
+  slick: true
+  meltsInto: Blood
+
+- type: surfaceLiquid
+  id: CFGrease
+  slick: true
+  burns: true
+
+- type: surfaceLiquid
+  id: CFAlchemistsFire
+  burns: true
+
+- type: surfaceLiquid
+  id: Oil
+  burns: true
+
+- type: surfaceLiquid
+  id: Ethanol
+  burns: true
+
+- type: surfaceLiquid
+  id: WeldingFuel
+  burns: true
+
+- type: surfaceLiquid
+  id: CFAcid
+  damage: Acid
+  save: Reflex
+  traits: [ Acid ]
+
+- type: surfaceLiquid
+  id: CFPoison
+  damage: Poison
+  save: Fortitude
+  traits: [ Poison ]

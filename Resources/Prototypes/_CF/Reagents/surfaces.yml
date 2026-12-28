@@ -1,7 +1,7 @@
 # The liquids that end up on the floor. One reagent per liquid, whoever spills it: a spell (CFAreaFill, CFFillEffect), a
 # broken flask (CFShatter) or a creature. Water and blood are stock's Water and Blood.
-# None does stock damage: that never reaches CarpFinder's Hit Points. How two of them mix is in
-# Recipes/Reactions/surfaces.yml. evaporationSpeed is units per second, and a flask spills 15.
+# None does stock damage: that never reaches CarpFinder's Hit Points. What they do on the floor, and to fire, cold and
+# electricity, is in surface_liquids.yml. How two of them mix is in Recipes/Reactions/surfaces.yml. evaporationSpeed is units per second, and a flask spills 15.
 
 # The Grease spell's, and any flask of grease. It never dries: the spell takes its own away when it ends.
 - type: reagent
@@ -79,3 +79,24 @@
   physicalDesc: reagent-physical-desc-cloudy
   color: "#9A8FB0"
   evaporationSpeed: 0.5
+
+# Water and blood that cold has frozen. They melt back in a minute, or at once by fire. Not stock's Ice: that slips and
+# stuns whoever runs on it with no save.
+- type: reagent
+  id: CFIce
+  name: cf-reagent-name-ice
+  desc: cf-reagent-desc-ice
+  flavor: cold
+  physicalDesc: reagent-physical-desc-frosty
+  color: "#BED8E6"
+  friction: 0.3
+
+- type: reagent
+  id: CFFrozenBlood
+  name: cf-reagent-name-frozen-blood
+  desc: cf-reagent-desc-frozen-blood
+  group: Biological
+  flavor: metallic
+  physicalDesc: reagent-physical-desc-frosty
+  color: "#B0525E"
+  friction: 0.3

@@ -5,6 +5,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Effects.Areas;
+using Content.Shared.CF.Surfaces;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Popups;
 
@@ -22,6 +23,7 @@ public sealed partial class CFGustSystem : EntitySystem
     [Dependency] private ServerFlammableSystem _flammable = default!;
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFBreathGasSystem _gas = default!;
+    [Dependency] private CFSurfaceReactionSystem _surfaces = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
     [SubscribeLocalEvent]
@@ -37,6 +39,11 @@ public sealed partial class CFGustSystem : EntitySystem
                 continue;
 
             _flammable.TryExtinguish((flame, flame.Comp));
+        }
+
+        foreach (var fire in _lookup.GetEntitiesInRange<CFSurfaceFireComponent>(at, tiles))
+        {
+            _surfaces.PutOut(fire);
         }
 
         // Persistent fire on a creature is its clothes or fur burning: the gust puts it out.

@@ -90,6 +90,10 @@ public sealed partial class CFActiveFillComponent : Component
     [DataField]
     public Color? Color;
 
+    /// <summary>The damage its source deals, which each tile it reaches reacts to (<c>CFSurfaceReactionSystem</c>).</summary>
+    [DataField]
+    public string? Element;
+
     [DataField]
     public TimeSpan Start;
 

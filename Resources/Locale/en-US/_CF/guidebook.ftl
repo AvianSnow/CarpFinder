@@ -22,6 +22,7 @@ guide-entry-cf-defense = Defense
 guide-entry-cf-conditions = Conditions
 guide-entry-cf-dying = Dying and death
 guide-entry-cf-movement = Moving
+guide-entry-cf-surfaces = Surfaces
 guide-entry-cf-stealth = Stealth and senses
 guide-entry-cf-healing = Healing and rest
 guide-entry-cf-magic = Magic

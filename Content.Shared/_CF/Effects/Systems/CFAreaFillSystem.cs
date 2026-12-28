@@ -39,6 +39,7 @@ public sealed partial class CFAreaFillSystem : EntitySystem
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFVfxSystem _vfx = default!;
     [Dependency] private CFSurfaceLiquidSystem _liquids = default!;
+    [Dependency] private CFSurfaceReactionSystem _surfaces = default!;
 
     private static readonly Vector2i[] Sides =
     {
@@ -67,7 +68,7 @@ public sealed partial class CFAreaFillSystem : EntitySystem
             return true;
         }
 
-        var active = Begin(source, user, grid, from, reached, fill.Fill);
+        var active = Begin(source, user, grid, from, reached, fill.Fill, _vfx.DamageType(source));
         DrawBeam(source, user, aim, grid, reached);
         if (fill.Rolls == CFFillRolls.WhenFilled)
         {
@@ -119,9 +120,22 @@ public sealed partial class CFAreaFillSystem : EntitySystem
         if (reached.Count == 0)
             return;
 
-        var active = Begin(null, user, grid, from, reached, fill);
+        var active = Begin(null, user, grid, from, reached, fill, TerminatingOrDeleted(source) ? null : _vfx.DamageType(source));
         if (fill.Tint && !TerminatingOrDeleted(source))
             active.Color = _vfx.SpellColor(source);
+    }
+
+    /// <summary>Whether a puddle is part of a lingering fill, such as Grease, which rolls against creatures itself.</summary>
+    public bool Holds(EntityUid puddle)
+    {
+        var query = EntityQueryEnumerator<CFActiveFillComponent>();
+        while (query.MoveNext(out _, out var active))
+        {
+            if (active.Source != null && active.Puddles.ContainsValue(puddle))
+                return true;
+        }
+
+        return false;
     }
 
     private CFActiveFillComponent Begin(
@@ -130,7 +144,8 @@ public sealed partial class CFAreaFillSystem : EntitySystem
         Entity<MapGridComponent> grid,
         Vector2i from,
         List<Vector2i> reached,
-        CFFill fill)
+        CFFill fill,
+        string? element)
     {
         var now = _timing.CurTime;
         var spread = Math.Max(0f, fill.SpreadSeconds);
@@ -140,6 +155,7 @@ public sealed partial class CFAreaFillSystem : EntitySystem
             User = user,
             Grid = grid,
             Fill = fill,
+            Element = element,
             Start = now,
             End = now + TimeSpan.FromSeconds(Math.Max(spread, fill.LingerSeconds)),
             NextWatch = now,
@@ -261,6 +277,12 @@ public sealed partial class CFAreaFillSystem : EntitySystem
     }
 
     private void Place(Entity<MapGridComponent> grid, CFActiveFillComponent active, Vector2i tile, bool sound)
+    {
+        Fill(grid, active, tile, sound);
+        _surfaces.Touch(grid, tile, active.Element, active.User);
+    }
+
+    private void Fill(Entity<MapGridComponent> grid, CFActiveFillComponent active, Vector2i tile, bool sound)
     {
         var fill = active.Fill;
         if (fill.Tile is { } effect)

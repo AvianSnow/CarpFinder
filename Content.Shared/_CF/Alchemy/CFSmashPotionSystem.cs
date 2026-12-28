@@ -49,6 +49,7 @@ public sealed partial class CFSmashPotionSystem : EntitySystem
     [Dependency] private CFCombatBridgeSystem _bridge = default!;
     [Dependency] private CFVfxSystem _vfx = default!;
     [Dependency] private CFBrewSystem _brews = default!;
+    [Dependency] private CFSurfaceReactionSystem _surfaces = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _standing = new();
@@ -145,7 +146,12 @@ public sealed partial class CFSmashPotionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnPuddleChanged(Entity<CFSurfaceComponent> puddle, ref SolutionChangedEvent args)
     {
-        if (!_net.IsServer || TerminatingOrDeleted(puddle) || HasComp<CFHealingPuddleComponent>(puddle))
+        if (!_net.IsServer || TerminatingOrDeleted(puddle))
+            return;
+
+        // A puddle has one listener for this, so what else the change means goes from here.
+        _surfaces.NotePuddle(puddle);
+        if (HasComp<CFHealingPuddleComponent>(puddle))
             return;
 
         var healing = new CFHealingPuddleComponent();

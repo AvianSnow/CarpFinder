@@ -6,7 +6,7 @@ Walking and running cost no actions. Your Speed sets how fast you go; 25 feet is
 Running out of an enemy's reach lets it use reactions such as Reactive Strike against you. Walking out, with [color=yellow][bold][keybind="Walk"/][/bold][/color] held, is a Step: it costs 1 action and provokes nothing. With no actions left, you are caught anyway. You cannot Step in difficult terrain.
 
 ## Difficult terrain
-Deep snow, thick bushes and some spells slow you to half your Speed while you stand in them, or a third in greater difficult terrain. Some ancestries, feats and stances ignore certain kinds.
+Deep snow, thick bushes and some spells slow you to half your Speed while you stand in them, or a third in greater difficult terrain. Some ancestries, feats and stances ignore certain kinds. Ice, grease, acid and burning floors are in [textlink="Surfaces" link="CFSurfaces"].
 
 ## Jumping
 - [color=yellow][bold][keybind="CfLongJump"/][/bold][/color]: Long Jump the way you face (2 actions). Athletics: 5 feet for every 5 you roll, up to your Speed.

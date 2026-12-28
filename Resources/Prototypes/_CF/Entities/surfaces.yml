@@ -1,0 +1,66 @@
+# What CFSurfaceReactionSystem puts on a tile. The flames do the harm, through CFSurfaceFire. The ice and the sparks are
+# only drawn: they sit on the puddle, which does the harm, and go with it.
+
+- type: entity
+  id: CFSurfaceFire
+  name: burning floor
+  description: Whatever was spilled here is on fire.
+  categories: [ HideSpawnMenu ]
+  save: false
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    sprite: Effects/fire.rsi
+    layers:
+    - state: "2"
+      shader: unshaded
+  - type: PointLight
+    radius: 3
+    energy: 3
+    color: "#FF9A3C"
+    castShadows: false
+  - type: AmbientSound
+    volume: -6
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/fireplace.ogg
+  - type: CFSurfaceFire
+  - type: CFDangerousTile
+    temporary: true
+
+- type: entity
+  parent: CFFillBase
+  id: CFSurfaceSparks
+  name: sparks
+  components:
+  - type: Sprite
+    sprite: Effects/electricity.rsi
+    layers:
+    - state: electrified
+      shader: unshaded
+  - type: PointLight
+    radius: 1.5
+    energy: 2
+    color: "#BFE0FF"
+    castShadows: false
+
+- type: entity
+  parent: CFFillBase
+  id: CFSurfaceFrost
+  name: frost
+  components:
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: Objects/Misc/ice_crust.rsi
+    color: "#FFFFFF80"
+    layers:
+    - state: ice

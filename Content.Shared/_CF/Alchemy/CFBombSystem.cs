@@ -1,6 +1,7 @@
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Surfaces;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Map;
@@ -25,6 +26,7 @@ public sealed partial class CFBombSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private CFShatterSystem _shatter = default!;
+    [Dependency] private CFSurfaceReactionSystem _surfaces = default!;
 
     [SubscribeLocalEvent]
     private void OnResolved(Entity<CFBombComponent> bomb, ref CFStrikeResolvedEvent args)
@@ -47,6 +49,7 @@ public sealed partial class CFBombSystem : EntitySystem
                 _conditions.SetOffGuardAll(args.Target, bomb.Comp.OffGuardSeconds);
         }
 
+        _surfaces.Touch(at, type.Id, args.User);
         if (args.Degree != CFDegree.CriticalFailure && bomb.Comp.Splash > 0)
             Splash(bomb, args.User, args.Target, at, type.Id);
     }
@@ -55,7 +58,11 @@ public sealed partial class CFBombSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnShattered(Entity<CFBombComponent> bomb, ref CFShatteredEvent args)
     {
-        if (bomb.Comp.Splash > 0 && TryComp(bomb, out CFWeaponComponent? weapon))
+        if (!TryComp(bomb, out CFWeaponComponent? weapon))
+            return;
+
+        _surfaces.Touch(args.Coordinates, weapon.DamageType.Id, args.User);
+        if (bomb.Comp.Splash > 0)
             Splash(bomb, args.User, null, args.Coordinates, weapon.DamageType.Id);
     }
 
