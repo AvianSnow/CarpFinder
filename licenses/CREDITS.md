@@ -21,7 +21,7 @@ Each keeps its own licence; every sprite and sound names its licence and author 
 
 ## Rules
 
-- Pathfinder Second Edition Remaster rules, read on [Archives of Nethys](https://2e.aonprd.com/) and written in our own words, under the [ORC License](ORC.md) and the [Open Game License](OGL.md).
-- Monster part values, and refining and imbuing gear with them, come from Battlezoo Bestiary (see [ORC.md](ORC.md)).
-- Prices of raw materials and trade goods come from [Kris's Compendium of Trade Goods](https://github.com/Syrious/kctg-a5e) by Kris (kristkos, Syrious), used with Kris's permission.
-- A little of the [System Reference Document 5.2](SRD-5.2.md).
+- Pathfinder Second Edition rules (referenced via [Archives of Nethys](https://aonprd.com) and written in our own words) are used under the [Open Game License](OGL.md) (for 2019 Legacy Core rules) and the [ORC License](ORC.md) (for Remaster rules).
+- Monster part values, refining, and imbuing rules come from _Battlezoo Bestiary_ (Remastered) and _Battlezoo Bestiary: Strange & Unusual_ under the [ORC License](ORC.md).
+- Prices of raw materials and trade goods come from [Kris's Compendium of Trade Goods](https://github.com) by Kris (kristkos, Syrious), used with permission.
+- Additional mechanics are adapted from the [System Reference Document 5.2](SRD-5.2.md)

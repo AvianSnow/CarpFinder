@@ -24,6 +24,8 @@ This product is licensed under the ORC License located at the Library of Congres
 - *Pathfinder Adventure Path #210: Whispers in the Dirt.* © 2025, Paizo Inc.; Authors: Jason Bulmahn, with James Jacobs, Michelle Y. Kim, Grady Wang, Scott D. Young.
 - *Pathfinder Adventure Path #217: Death Sails a Wine-Dark Sea.* © 2025, Paizo Inc.; Authors: Brian Duckwitz, with Rigby Bendele and John Compton.
 - *Battlezoo Bestiary.* © 2022 Roll For Combat, LLC; Authors: Stephen Glicker and Mark Seifter.
+- *Battlezoo Bestiary Remastered.* Roll For Combat.
+- *Battlezoo Bestiary: Strange & Unusual.* © 2023 Skyscraper Studios, Inc.; Authors: Stephen Glicker and Mark Seifter.
 
 If you use our Licensed Material in your own published works, please credit us as follows:
 - *Carps & Crypts.* © 2026 Birdie412; Author: Birdie412.

@@ -109,7 +109,7 @@
     copper: 200
 
 - type: craftingRecipe
-  id: CFSilveredDagger
+  id: SilveredDagger
   tag: CFRecipeAnvil
   category: Weapons
   craftTime: 3

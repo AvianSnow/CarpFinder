@@ -143,3 +143,30 @@
   - type: CFFormula
     recipes:
     - Sling
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaLongspear
+  name: formula (longspear)
+  components:
+  - type: CFFormula
+    recipes:
+    - Longspear
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaTrident
+  name: formula (trident)
+  components:
+  - type: CFFormula
+    recipes:
+    - Trident
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaSilveredDagger
+  name: formula (silvered dagger)
+  components:
+  - type: CFFormula
+    recipes:
+    - SilveredDagger
