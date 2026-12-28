@@ -1,0 +1,398 @@
+# Brews: every potion, elixir, poison and bomb, from the essences in Reagents/essences.yml. They come together in any
+# vessel or puddle, for anyone. CFBrewed makes that wasteful and risky outside a cauldron.
+# 15 units cost about half the item's price in reagents (10 copper a unit, aether 100, water nothing): CFBrewTest checks.
+# Stronger brews have a higher priority and need the heat of a cauldron on a fire. Every brew comes before a liquid
+# washing another away (surfaces.yml).
+
+- type: reaction
+  id: CFHealingPotionMinor
+  priority: 10
+  reactants:
+    CFVitalEssence:
+      amount: 4
+    Ethanol:
+      amount: 1
+    Water:
+      amount: 2
+  products:
+    CFHealingPotionMinor: 3.75
+  effects:
+  - !type:CFBrewed
+    reaction: CFHealingPotionMinor
+
+- type: reaction
+  id: CFElixirOfLifeMinor
+  priority: 10
+  reactants:
+    CFVitalEssence:
+      amount: 3
+    Mercury:
+      amount: 1
+    Hydrogen:
+      amount: 1
+  products:
+    CFElixirOfLifeMinor: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFElixirOfLifeMinor
+
+- type: reaction
+  id: CFAntidoteLesser
+  priority: 10
+  reactants:
+    CFVitalEssence:
+      amount: 3
+    CFPoison:
+      amount: 1
+    Carbon:
+      amount: 1
+  products:
+    CFAntidoteLesser: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFAntidoteLesser
+
+- type: reaction
+  id: CFCheetahsElixirLesser
+  priority: 10
+  reactants:
+    CFVoltaicSalts:
+      amount: 3
+    CFVitalEssence:
+      amount: 1
+    Hydrogen:
+      amount: 1
+  products:
+    CFCheetahsElixirLesser: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFCheetahsElixirLesser
+
+- type: reaction
+  id: CFGeckoPotion
+  priority: 10
+  reactants:
+    CFStoneSuspension:
+      amount: 3
+    CFVitalEssence:
+      amount: 1
+    Sulfur:
+      amount: 1
+  products:
+    CFGeckoPotion: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFGeckoPotion
+
+- type: reaction
+  id: CFPotionOfEmergencyEscape
+  priority: 10
+  reactants:
+    CFVoltaicSalts:
+      amount: 3
+    CFShadowSuspension:
+      amount: 1
+    Phosphorus:
+      amount: 1
+  products:
+    CFPotionOfEmergencyEscape: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfEmergencyEscape
+
+- type: reaction
+  id: CFDarkvisionElixirLesser
+  priority: 10
+  reactants:
+    CFShadowSuspension:
+      amount: 3
+    Ethanol:
+      amount: 1
+  products:
+    CFDarkvisionElixirLesser: 2
+  effects:
+  - !type:CFBrewed
+    reaction: CFDarkvisionElixirLesser
+
+- type: reaction
+  id: CFGiantCentipedeVenom
+  priority: 10
+  reactants:
+    CFPoison:
+      amount: 3
+    CFShadowSuspension:
+      amount: 1
+  products:
+    CFGiantCentipedeVenom: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFGiantCentipedeVenom
+
+- type: reaction
+  id: CFAlchemistsFireLesser
+  priority: 10
+  reactants:
+    CFPyroExtract:
+      amount: 3
+    Sulfur:
+      amount: 1
+    Phosphorus:
+      amount: 1
+  products:
+    CFAlchemistsFireLesser: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFAlchemistsFireLesser
+
+- type: reaction
+  id: CFBottledLightningLesser
+  priority: 10
+  reactants:
+    CFVoltaicSalts:
+      amount: 4
+    Mercury:
+      amount: 1
+  products:
+    CFBottledLightningLesser: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFBottledLightningLesser
+
+- type: reaction
+  id: CFHealingPotionLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFHealingPotionMinor:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 0.8
+  products:
+    CFHealingPotionLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFHealingPotionLesser
+
+- type: reaction
+  id: CFHealingPotionModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFHealingPotionLesser:
+      amount: 6
+    CFAetherCatalyst:
+      amount: 2.6
+  products:
+    CFHealingPotionModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFHealingPotionModerate
+
+- type: reaction
+  id: CFContagionMetabolizerLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFAntidoteLesser:
+      amount: 5
+    CFAetherCatalyst:
+      amount: 4.5
+  products:
+    CFContagionMetabolizerLesser: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFContagionMetabolizerLesser
+
+- type: reaction
+  id: CFInvisibilityPotion
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFShadowSuspension:
+      amount: 3
+    Mercury:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 1.6
+  products:
+    CFInvisibilityPotion: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFInvisibilityPotion
+
+- type: reaction
+  id: CFPotionOfQuickness
+  priority: 30 # its makings would also do for the moderate healing brew
+  minTemp: 340
+  reactants:
+    CFCheetahsElixirLesser:
+      amount: 3
+    CFHealingPotionLesser:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 7.5
+  products:
+    CFPotionOfQuickness: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfQuickness
+
+- type: reaction
+  id: CFPotionOfAcidResistanceLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFAcid:
+      amount: 3
+    CFStoneSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 4
+  products:
+    CFPotionOfAcidResistanceLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfAcidResistanceLesser
+
+- type: reaction
+  id: CFPotionOfAcidResistanceModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfAcidResistanceLesser:
+      amount: 6
+    CFAetherCatalyst:
+      amount: 9
+  products:
+    CFPotionOfAcidResistanceModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfAcidResistanceModerate
+
+- type: reaction
+  id: CFPotionOfColdResistanceLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFCryoExtract:
+      amount: 3
+    CFStoneSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 4
+  products:
+    CFPotionOfColdResistanceLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfColdResistanceLesser
+
+- type: reaction
+  id: CFPotionOfColdResistanceModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfColdResistanceLesser:
+      amount: 6
+    CFAetherCatalyst:
+      amount: 9
+  products:
+    CFPotionOfColdResistanceModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfColdResistanceModerate
+
+- type: reaction
+  id: CFPotionOfElectricityResistanceLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFVoltaicSalts:
+      amount: 3
+    CFStoneSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 4
+  products:
+    CFPotionOfElectricityResistanceLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfElectricityResistanceLesser
+
+- type: reaction
+  id: CFPotionOfElectricityResistanceModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfElectricityResistanceLesser:
+      amount: 6
+    CFAetherCatalyst:
+      amount: 9
+  products:
+    CFPotionOfElectricityResistanceModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfElectricityResistanceModerate
+
+- type: reaction
+  id: CFPotionOfFireResistanceLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPyroExtract:
+      amount: 3
+    CFStoneSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 4
+  products:
+    CFPotionOfFireResistanceLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfFireResistanceLesser
+
+- type: reaction
+  id: CFPotionOfFireResistanceModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfFireResistanceLesser:
+      amount: 6
+    CFAetherCatalyst:
+      amount: 9
+  products:
+    CFPotionOfFireResistanceModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfFireResistanceModerate
+
+- type: reaction
+  id: CFPotionOfSonicResistanceLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    Hydrogen:
+      amount: 3
+    CFStoneSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 4
+  products:
+    CFPotionOfSonicResistanceLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfSonicResistanceLesser
+
+- type: reaction
+  id: CFPotionOfSonicResistanceModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfSonicResistanceLesser:
+      amount: 6
+    CFAetherCatalyst:
+      amount: 9
+  products:
+    CFPotionOfSonicResistanceModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfSonicResistanceModerate

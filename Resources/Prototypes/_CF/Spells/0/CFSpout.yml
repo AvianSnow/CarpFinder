@@ -32,7 +32,7 @@
     - !type:CFFillEffect
       shape: Square
       sizeFeet: 5
-      reagent: CFConjuredWater
+      reagent: Water
       unitsPerTile: 15
       spreadSeconds: 0
     criticalFailure:

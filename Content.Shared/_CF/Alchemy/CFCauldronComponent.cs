@@ -1,15 +1,10 @@
-using Content.Shared.Chemistry.Reagent;
-using Content.Shared.DoAfter;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization;
-
 namespace Content.Shared.CF.Alchemy;
 
 /// <summary>
-/// A cauldron that brews potions. Its ingredients go in its storage and its water in its solution. Set on a fire,
-/// it boils for a <c>craftingRecipe</c> its contents fit, then the brewer (whoever last put something in) rolls
-/// Crafting against the item's DC, as at a workbench: the recipes are those with the cauldron's <c>CFWorkbench</c>
-/// tag. After CP14's cauldron, which only heated a solution; the brewing is PF2e's Craft activity.
+/// A cauldron, the steady way to brew. On a fire it boils down the herbs, monster parts and bottled brews in its
+/// storage, one a second, into its liquid. Once nothing is left to boil down and the liquid is hot enough, everything
+/// in it that can react does, with none of the waste and mishaps of mixing elsewhere (<see cref="CFBrewSystem"/>).
+/// Its solution has <c>canReact: false</c>, so nothing happens before that. After CP14's cauldron.
 /// </summary>
 [RegisterComponent]
 public sealed partial class CFCauldronComponent : Component
@@ -20,45 +15,21 @@ public sealed partial class CFCauldronComponent : Component
     [DataField]
     public string SolutionId = "cauldron";
 
-    /// <summary>What each brew boils in, and how much of it.</summary>
+    /// <summary>Kelvin. Every brew's own minimum has to be at or under this.</summary>
     [DataField]
-    public ProtoId<ReagentPrototype> Water = "Water";
-
-    [DataField]
-    public int WaterPerBrew = 10;
-
-    /// <summary>A critical failure turns the brew's water into this.</summary>
-    [DataField]
-    public ProtoId<ReagentPrototype> SpoiledReagent = "CFSpoiledBrew";
-
-    /// <summary>Whoever last put an ingredient or water in. They roll Crafting when the brew is done.</summary>
-    [DataField]
-    public EntityUid? Brewer;
+    public float BrewTemperature = 340f;
 
     [DataField]
     public TimeSpan LastHeatingTime = TimeSpan.Zero;
 
-    /// <summary>How often it must be heated for the boil not to stop.</summary>
+    /// <summary>How long after its last heat it stops bubbling.</summary>
     [DataField]
-    public TimeSpan HeatingFrequencyRequired = TimeSpan.FromSeconds(2);
+    public TimeSpan BubblesFor = TimeSpan.FromSeconds(2);
 
-    /// <summary>When it may next tell the brewer why a brew cannot start.</summary>
     [DataField]
-    public TimeSpan NextComplaint = TimeSpan.Zero;
+    public bool Bubbling;
 
-    public DoAfterId? DoAfterId;
-}
-
-[Serializable, NetSerializable]
-public sealed partial class CFBrewDoAfterEvent : DoAfterEvent
-{
+    /// <summary>What did not fit was already complained about, until there is room again.</summary>
     [DataField]
-    public string Recipe = string.Empty;
-
-    public CFBrewDoAfterEvent(string recipe)
-    {
-        Recipe = recipe;
-    }
-
-    public override DoAfterEvent Clone() => this;
+    public bool Full;
 }

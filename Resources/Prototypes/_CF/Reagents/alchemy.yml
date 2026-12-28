@@ -1,4 +1,4 @@
-# What a cauldron holds after a brew goes badly wrong (CFCauldronSystem).
+# What a third of a brew becomes outside a cauldron (CFBrewSystem).
 
 - type: reagent
   id: CFSpoiledBrew

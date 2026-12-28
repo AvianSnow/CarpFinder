@@ -153,23 +153,6 @@
 
 - type: entity
   parent: CFBaseFormulaBook
-  id: CFFormulaBookAlchemy
-  name: alchemist's notebook
-  description: Formulas for vials and other alchemist's gear. Read it in hand to learn them.
-  components:
-  - type: Sprite
-    layers:
-    - state: paper
-    - state: cover_base
-      color: "#2a7a72"
-    - state: icon_chemical
-    - state: detail_rivets
-  - type: CFFormula
-    categories:
-    - Alchemy
-
-- type: entity
-  parent: CFBaseFormulaBook
   id: CFFormulaBookGoods
   name: toymaker's catalog
   description: Formulas for toys, instruments, crayons and signs. Read it in hand to learn them.

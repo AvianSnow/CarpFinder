@@ -1,4 +1,4 @@
-# Potions brewed in a cauldron (Crafting/Alchemy/cauldron.yml). Each is drunk in hand, or fed to another
+# Potions brewed in a cauldron (Recipes/Reactions/brews.yml). Each is drunk in hand, or fed to another
 # (CFAlchemicalItem), and does what its CFDrinkEffects say. Numbers are the remaster items on Archives of Nethys.
 # Healing potions are in healing.yml, and the elixirs, which share CFBasePotion, in ../Elixirs/elixirs.yml.
 
@@ -22,6 +22,10 @@
   - type: CFAlchemicalItem
     consumable: true
     bulk: L
+  # Thrown, it breaks: on a creature it works as if drunk. One that heals spills CFHealingDraught instead.
+  - type: CFSmashPotion
+  - type: CFShatter
+    reagent: CFPotionDregs
 
 # Gecko Potion - Item 1, 3 gp. For 5 minutes your fingertips grip: +1 item bonus to Climb and to Palm an Object, and
 # to your Reflex DC against Disarm. Here it is +1 to Athletics, which is what a climb rolls.
@@ -32,6 +36,8 @@
   name: gecko potion
   description: A sticky green potion. For five minutes your fingers and toes cling to whatever they touch, which makes a climb easier.
   components:
+  - type: CFBottledBrew
+    reagent: CFGeckoPotion
   - type: Sprite
     layers:
     - state: vial
@@ -73,6 +79,8 @@
   name: potion of emergency escape
   description: A pale potion that fizzes when shaken. For a minute after drinking it you can only run, and run you do, far faster than before.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfEmergencyEscape
   - type: Sprite
     layers:
     - state: vial
@@ -115,6 +123,8 @@
   name: invisibility potion
   description: A potion as clear as water, and harder to see. Drink it and you are invisible for ten minutes, or until you attack.
   components:
+  - type: CFBottledBrew
+    reagent: CFInvisibilityPotion
   - type: Sprite
     layers:
     - state: vial

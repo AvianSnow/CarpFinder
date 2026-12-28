@@ -173,6 +173,7 @@
       mask: [ walls, windows, marble, puddles ]
       base: splat
   - type: Puddle
+  - type: CFSurface # CarpFinder: brews on the floor
   - type: Solution
     id: puddle
   - type: MixableSolution

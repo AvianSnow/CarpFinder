@@ -16,6 +16,8 @@
   name: lesser potion of acid resistance
   description: Drink to gain resistance 5 to acid damage for one hour.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfAcidResistanceLesser
   - type: Sprite
     layers:
     - state: vial
@@ -41,6 +43,8 @@
   name: moderate potion of acid resistance
   description: Drink to gain resistance 10 to acid damage for one hour.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfAcidResistanceModerate
   - type: CFItem
     level: 10
   - type: CFAlchemicalItem
@@ -61,6 +65,8 @@
   name: lesser potion of cold resistance
   description: Drink to gain resistance 5 to cold damage for one hour.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfColdResistanceLesser
   - type: Sprite
     layers:
     - state: vial
@@ -86,6 +92,8 @@
   name: moderate potion of cold resistance
   description: Drink to gain resistance 10 to cold damage for one hour.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfColdResistanceModerate
   - type: CFItem
     level: 10
   - type: CFAlchemicalItem
@@ -106,6 +114,8 @@
   name: lesser potion of electricity resistance
   description: Drink to gain resistance 5 to electricity damage for one hour.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfElectricityResistanceLesser
   - type: Sprite
     layers:
     - state: vial
@@ -131,6 +141,8 @@
   name: moderate potion of electricity resistance
   description: Drink to gain resistance 10 to electricity damage for one hour.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfElectricityResistanceModerate
   - type: CFItem
     level: 10
   - type: CFAlchemicalItem
@@ -151,6 +163,8 @@
   name: lesser potion of fire resistance
   description: Drink to gain resistance 5 to fire damage for one hour.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfFireResistanceLesser
   - type: Sprite
     layers:
     - state: vial
@@ -176,6 +190,8 @@
   name: moderate potion of fire resistance
   description: Drink to gain resistance 10 to fire damage for one hour.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfFireResistanceModerate
   - type: CFItem
     level: 10
   - type: CFAlchemicalItem
@@ -196,6 +212,8 @@
   name: lesser potion of sonic resistance
   description: Drink to gain resistance 5 to sonic damage for one hour.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfSonicResistanceLesser
   - type: Sprite
     layers:
     - state: vial
@@ -221,6 +239,8 @@
   name: moderate potion of sonic resistance
   description: Drink to gain resistance 10 to sonic damage for one hour.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfSonicResistanceModerate
   - type: CFItem
     level: 10
   - type: CFAlchemicalItem

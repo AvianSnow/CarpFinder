@@ -27,6 +27,8 @@
     - Alchemical
     - Consumable
     - Infused
+  - type: CFShatter
+    reagent: CFAcid
   - type: CFBomb
     splash: 1
 
@@ -55,6 +57,8 @@
     - Alchemical
     - Consumable
     - Infused
+  - type: CFShatter
+    reagent: CFFrostVial
   - type: CFBomb
     splash: 1
 
@@ -83,6 +87,8 @@
     - Alchemical
     - Consumable
     - Infused
+  - type: CFShatter
+    reagent: CFBottledLightning
   - type: CFBomb
     splash: 1
 
@@ -111,6 +117,8 @@
     - Alchemical
     - Consumable
     - Infused
+  - type: CFShatter
+    reagent: CFAlchemistsFire
   - type: CFBomb
     splash: 1
 
@@ -139,6 +147,8 @@
     - Alchemical
     - Consumable
     - Infused
+  - type: CFShatter
+    reagent: CFPoison
   - type: CFBomb
     splash: 1
 
@@ -174,6 +184,8 @@
     priceGp: 0
   - type: CFItemUse
     uses: Heals
+  - type: CFShatter
+    reagent: CFHealingDraught
   - type: CFHealConsumable
     healDice: 1
     healDie: 6

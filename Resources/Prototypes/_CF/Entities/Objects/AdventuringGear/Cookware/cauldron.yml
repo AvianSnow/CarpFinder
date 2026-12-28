@@ -1,14 +1,13 @@
 # The cauldron, from CP14's Objects/Specific/Alchemy/tools.yml. CP14 only heated the liquid in it; here it brews:
-# put the ingredients of a potion in it (open it, or click it with them), pour in water, and set it on a fire. It
-# boils for the recipe's time, then whoever last put something in rolls Crafting against the item's DC, as at a
-# workbench. The recipes are the Alchemy craftingRecipes tagged CFRecipeCauldron (Crafting/Alchemy/cauldron.yml), and
-# the brewer must know the formula.
+# put herbs, monster parts or bottled brews in it, pour in what liquids the brew asks for, and set it on a fire. It
+# boils them down into essences, and once hot they come together as in Recipes/Reactions/brews.yml. canReact is false
+# because nothing may react before then (CFCauldronSystem).
 
 - type: entity
   parent: BaseStorageItem
   id: CFCauldron
   name: cauldron
-  description: A heavy iron cauldron. Put the makings of a potion in it with water and set it on a fire, and it brews for whoever knows the formula.
+  description: A heavy iron cauldron. Put herbs or monster parts in it and set it on a fire, and they boil down into essences and brew together, steadily and with nothing wasted.
   categories: [ ForkFiltered ]
   components:
   - type: Sprite
@@ -29,6 +28,7 @@
     id: cauldron
     solution:
       maxVol: 100
+      canReact: false
   - type: Spillable
     solution: cauldron
   - type: DrainableSolution
@@ -36,8 +36,6 @@
   - type: RefillableSolution
     solution: cauldron
   - type: DrawableSolution
-    solution: cauldron
-  - type: MixableSolution
     solution: cauldron
   - type: ExaminableSolution
     solution: cauldron
@@ -72,9 +70,6 @@
     sound:
       path: /Audio/_CP14/Ambience/pot_brewing.ogg
   - type: CFCauldron
-  - type: CFWorkbench
-    recipeTags:
-    - CFRecipeCauldron
   - type: CFItem
     level: 0
   - type: CFBulk

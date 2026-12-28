@@ -8,6 +8,8 @@
   name: healing potion (minor)
   description: A vial of ruby-red liquid. Drink to restore 1d8 Hit Points, or throw it at someone to do the same for them.
   components:
+  - type: CFBottledBrew
+    reagent: CFHealingPotionMinor
   - type: Sprite
     sprite: Objects/Specific/Chemistry/vial.rsi
     layers:
@@ -56,6 +58,8 @@
     healBonus: 0
   # Thrown, it breaks: on a creature it heals them, otherwise it leaves a puddle to roll in or drink.
   - type: CFSmashPotion
+  - type: CFShatter
+    reagent: CFHealingDraught
   - type: StaticPrice
     price: 40
   - type: CFItemPrice
@@ -67,6 +71,8 @@
   name: lesser healing potion
   description: Drink this ruby-red potion or throw it at a creature to restore 2d8+5 Hit Points.
   components:
+  - type: CFBottledBrew
+    reagent: CFHealingPotionLesser
   - type: CFItem
     level: 3
   - type: CFAlchemicalItem
@@ -87,6 +93,8 @@
   name: moderate healing potion
   description: Drink this ruby-red potion or throw it at a creature to restore 3d8+10 Hit Points.
   components:
+  - type: CFBottledBrew
+    reagent: CFHealingPotionModerate
   - type: CFItem
     level: 6
   - type: CFAlchemicalItem

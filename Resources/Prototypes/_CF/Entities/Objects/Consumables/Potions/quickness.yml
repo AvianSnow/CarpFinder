@@ -6,6 +6,8 @@
   name: potion of quickness
   description: A silvery liquid that shimmers even when still. For one minute, you can hold one extra action.
   components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfQuickness
   - type: Sprite
     layers:
     - state: vial

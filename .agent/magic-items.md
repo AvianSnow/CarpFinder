@@ -32,5 +32,5 @@ This is a CarpFinder artifact from [Payton82341's PR #7](https://github.com/Avia
 ## Checks for each batch
 
 - Keep related variants in one file. Use existing art with its credit or a plain white placeholder where no suitable art exists.
-- Match `Crafting/Alchemy/<group>.yml` to `Entities/Objects/Formulas/Alchemy/<group>.yml`. Check the recipe fits the cauldron, has a distinct ingredient combination and costs about half the bottle's price. Include at least one brewing test and exercise each new effect through an actual drink.
+- Brew a new potion with a reaction in `Recipes/Reactions/brews.yml` and `CFBottledBrew` on the item. Its makings cost 40 to 60 percent of its price (`CFBrewTest`).
 - Test the shop, loot weight, treasure budget, Identify Magic, status stacking, duration, and loss of item-granted actions where applicable. Build both sides, run the focused integration tests, then join a local round with `startround` for at least three minutes.

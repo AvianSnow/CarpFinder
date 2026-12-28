@@ -20,6 +20,10 @@ public sealed partial class CFMortarComponent : Component
     [DataField(required: true)]
     public Dictionary<ProtoId<TagPrototype>, EntProtoId> Grinds = new();
 
+    /// <summary>The bowl, where refined herbs and monster parts leave their essences.</summary>
+    [DataField]
+    public string Solution = "mortar";
+
     [DataField]
     public TimeSpan GrindTime = TimeSpan.FromSeconds(2);
 

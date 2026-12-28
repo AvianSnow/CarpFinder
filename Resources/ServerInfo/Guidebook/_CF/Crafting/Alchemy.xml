@@ -1,28 +1,34 @@
 <Document>
 # Alchemy
-Potions, elixirs and bombs are brewed in a cauldron.
+Potions, elixirs, poisons and bombs are mixed from a few essences. Anyone can do it. A cauldron does it best.
 
-## Ingredients
-Wild plants grow on the islands and in the places voyages take you: dayflin, sage, blue amanita, air lily, fly agaric, blood rose, silver needle, lumishroom and chromium slime. Pick them by hand. They do not grow back. Each sells for something, so a forager can make money even without brewing.
+## Essences
+Herbs and monster parts break down into essences and base elements such as sulfur. Examine one to see what it gives.
 
-## Brewing
-1. Fill a cauldron with 10 units of water.
-2. Put in the ingredients the recipe asks for.
-3. Set it on a fire.
+- Wild herbs grow on the islands and in the places voyages take you. Pick them by hand. They do not grow back.
+- Monster parts come from a harvest. A creature of fire gives pyro extract, the undead give shadow suspension, and a beast with nothing special about it gives vital essence. A creature of level 3 or higher also gives aether catalyst, which stronger brews need.
 
-After the brew time, whoever last put something in rolls Crafting against the item's DC. A critical success brews one more. A failure keeps the ingredients, so the pot can boil again. A critical failure ruins a tenth of them and spoils the water.
+Click a mortar with a herb or monster parts to grind them. The essences stay in its bowl until you pour them out.
 
-You need the formula, and the Alchemical Crafting feat for alchemical items or Magical Crafting for magic potions.
+## Brewing in a cauldron
+1. Put herbs, monster parts or bottled potions in the cauldron, and pour in any other liquid the recipe asks for.
+2. Set it on a fire. It boils everything down, then heats up. A fuller pot takes longer.
+3. When the brew settles, click the cauldron with an empty vial.
 
-## Upgrading potions
-A lesser healing potion uses one minor healing potion, two blood roses and one lumishroom. For a moderate healing potion use two lesser ones and two blue amanitas. All three grades also work when thrown.
+Nothing in a cauldron reacts before it is hot, so you can take your time filling it. Nothing is wasted either.
 
-Choose a resistance potion for acid, cold, electricity, fire or sonic damage. For one hour the lesser grade reduces that damage by 5 and the moderate grade by 10. Two matching lesser bottles are the ingredients for one moderate brew.
+## Mixing anywhere else
+The same essences react in a mug, a bucket or a puddle on the floor. A third of the brew spoils, and one mix in four bursts for 1d4 damage to everyone within 5 feet. Stronger brews need heat.
 
-A potion of quickness lets you hold an extra action for one minute, just like Haste.
+The Alchemical Crafting feat steadies your hand with elixirs, bombs and poisons, and Magical Crafting with magic potions: your mixes never burst, and only a sixth spoils.
+
+## Bottling
+Use an empty vial on a pot or puddle that holds 15 units of a finished brew. A broken potion or bomb leaves only spent liquid, which cannot be bottled.
+
+A hurt creature that steps in a healing brew, or in a spilled healing potion, is healed and uses it up. That goes for enemies too.
 
 ## Using them
-Drink a potion or elixir by using it in hand. A bomb is a thrown weapon: throw it at an enemy and it breaks, splashing those around.
+Drink a potion or elixir by using it in hand, or throw it at someone. A bomb is a thrown weapon: throw it at an enemy and it breaks, splashing those around.
 
 An Alchemist makes items on the spot instead, with Quick Alchemy and versatile vials.
 

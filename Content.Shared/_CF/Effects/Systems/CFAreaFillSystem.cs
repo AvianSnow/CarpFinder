@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.CF.Effects.Areas;
+using Content.Shared.CF.Surfaces;
 using Content.Shared.FixedPoint;
 using Content.Shared.Fluids;
 using Content.Shared.Maps;
@@ -37,6 +38,7 @@ public sealed partial class CFAreaFillSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFVfxSystem _vfx = default!;
+    [Dependency] private CFSurfaceLiquidSystem _liquids = default!;
 
     private static readonly Vector2i[] Sides =
     {
@@ -296,9 +298,9 @@ public sealed partial class CFAreaFillSystem : EntitySystem
         var tiles = new HashSet<Vector2i>();
         foreach (var tile in active.Tiles)
         {
-            // A puddle someone mopped up is no longer part of it.
-            if (active.Fill.Reagent != null
-                && (!active.Puddles.TryGetValue(tile.Tile, out var puddle) || TerminatingOrDeleted(puddle)))
+            // A tile whose liquid was mopped up is no longer part of it, even if something else is still spilled there.
+            if (active.Fill.Reagent is { } reagent
+                && (!active.Puddles.TryGetValue(tile.Tile, out var puddle) || _liquids.Amount(puddle, reagent) <= 0))
             {
                 continue;
             }
@@ -330,9 +332,13 @@ public sealed partial class CFAreaFillSystem : EntitySystem
             QueueDel(spawned);
         }
 
-        foreach (var puddle in active.Puddles.Values)
+        // Its own liquid only: the tile's puddle may hold blood or water as well.
+        if (active.Fill.Reagent is { } reagent)
         {
-            QueueDel(puddle);
+            foreach (var puddle in active.Puddles.Values)
+            {
+                _liquids.Drain(puddle, reagent);
+            }
         }
 
         QueueDel(uid);

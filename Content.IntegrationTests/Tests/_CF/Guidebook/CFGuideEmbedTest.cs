@@ -5,6 +5,7 @@ using Content.Client.CF.Character;
 using Content.Client.CF.Guidebook.Controls;
 using Content.Client.Guidebook.Richtext;
 using Content.IntegrationTests.Fixtures;
+using Content.Shared.CF.Alchemy;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Cooking;
 using Content.Shared.CF.Crafting;
@@ -279,18 +280,19 @@ public sealed class CFGuideEmbedTest : GameTest
     }
 
     [Test]
-    public async Task AlchemyNamesTheCauldronAndTheFeat()
+    public async Task EveryBrewListsItsParts()
     {
         await Client.WaitAssertion(() =>
         {
-            var recipe = CProtoMan.Index(new ProtoId<CFCraftingRecipePrototype>("ElixirOfLifeMinor"));
-            var title = CProtoMan.Index<EntityPrototype>(recipe.Result).Name;
-            var cauldron = CProtoMan.Index(new EntProtoId("CFCauldron")).Name;
-            var card = Parsed(new CFGuideRecipeList(), Args(("Category", "Alchemy"))).Cards.Single(c => c.Title == title);
+            var factory = Client.ResolveDependency<IComponentFactory>();
+            var brews = CProtoMan.EnumeratePrototypes<EntityPrototype>().Count(p => !p.Abstract && p.TryComp<CFBottledBrewComponent>(out var brew, factory) && brew.Reagent.Id == p.ID);
+            var cards = Parsed(new CFGuideBrewList(), Args()).Cards;
+            Assert.That(cards, Has.Count.EqualTo(brews));
+            AssertResolved(cards);
 
-            Assert.That(card.Lines.Any(l => l.Contains(cauldron)), $"no station line naming {cauldron}");
-            Assert.That(card.Lines.Any(l => l.Contains("Alchemical Crafting") || l.Contains("Magical Crafting")), "no feat line");
-            Assert.That(card.Lines.Any(l => l.Contains("formula")), "no formula line");
+            var title = CProtoMan.Index<EntityPrototype>("CFHealingPotionMinor").Name;
+            var card = cards.Single(c => c.Title == title);
+            Assert.That(card.Lines.Any(l => l.Contains("4 parts vital essence")));
         });
     }
 

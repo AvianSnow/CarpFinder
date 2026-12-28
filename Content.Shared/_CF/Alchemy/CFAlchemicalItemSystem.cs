@@ -113,12 +113,18 @@ public sealed partial class CFAlchemicalItemSystem : EntitySystem
         if (TryComp(item, out CFHealConsumableComponent? heal))
             ApplyHeal(item, heal, user, target);
 
-        if (TryComp(item, out CFDrinkEffectsComponent? drink) && drink.Effects.Count > 0)
-        {
-            _bridge.TryEnsureCombatTarget(target, out _, out _, out _);
-            var args = _effects.BuildArgs(item, user, target, null, null, out _);
-            _effects.Run(drink.Effects, args);
-        }
+        RunDrinkEffects(item, user, target);
+    }
+
+    /// <summary>What a potion does besides healing, whether it was drunk or broke over someone. Server only.</summary>
+    public void RunDrinkEffects(EntityUid item, EntityUid user, EntityUid target)
+    {
+        if (!TryComp(item, out CFDrinkEffectsComponent? drink) || drink.Effects.Count == 0)
+            return;
+
+        _bridge.TryEnsureCombatTarget(target, out _, out _, out _);
+        var args = _effects.BuildArgs(item, user, target, null, null, out _);
+        _effects.Run(drink.Effects, args);
     }
 
     private void ApplyHeal(

@@ -1,17 +1,18 @@
-using Content.Shared.Chemistry.Components;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Surfaces;
+using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
-using Content.Shared.Fluids;
+using Content.Shared.Fluids.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
-using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Content.Shared.Verbs;
-using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -23,19 +24,23 @@ namespace Content.Shared.CF.Alchemy;
 /// </summary>
 public sealed partial class CFSmashPotionSystem : EntitySystem
 {
+    /// <summary>The liquid every healing potion spills.</summary>
+    private static readonly ProtoId<ReagentPrototype> HealingDraught = "CFHealingDraught";
+
     private static readonly TimeSpan PuddleLasts = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(0.25);
     private static readonly TimeSpan DrinkTime = TimeSpan.FromSeconds(2);
 
-    /// <summary>How near a prone creature's centre has to be to the puddle's.</summary>
-    private const float RollRange = 0.6f;
+    /// <summary>How near a creature's centre has to be to the puddle's to stand in it.</summary>
+    private const float StepRange = 0.6f;
 
     [Dependency] private INetManager _net = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private CFShatterSystem _shatter = default!;
+    [Dependency] private CFSurfaceLiquidSystem _liquids = default!;
+    [Dependency] private CFAlchemicalItemSystem _items = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedPuddleSystem _puddles = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -43,54 +48,45 @@ public sealed partial class CFSmashPotionSystem : EntitySystem
     [Dependency] private CFDyingSystem _dying = default!;
     [Dependency] private CFCombatBridgeSystem _bridge = default!;
     [Dependency] private CFVfxSystem _vfx = default!;
+    [Dependency] private CFBrewSystem _brews = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
 
-    private readonly HashSet<Entity<KnockedDownComponent>> _prone = new();
+    private readonly HashSet<Entity<MobStateComponent>> _standing = new();
 
     [SubscribeLocalEvent]
     private void OnHit(Entity<CFSmashPotionComponent> potion, ref ThrowDoHitEvent args)
     {
-        if (!_net.IsServer || potion.Comp.Broken || args.Target == args.Component.Thrower)
+        if (!_net.IsServer || args.Target == args.Component.Thrower || !TryComp(potion, out CFShatterComponent? shatter))
             return;
 
         var target = args.Target;
-        if (HasComp<MobStateComponent>(target) && !_mobState.IsDead(target))
+        var thrower = args.Component.Thrower;
+        if (!HasComp<MobStateComponent>(target) || _mobState.IsDead(target))
         {
-            Break(potion);
-            if (TryComp(potion, out CFHealConsumableComponent? heal))
-            {
-                var amount = Heal(target, heal.HealDice, heal.HealDie, heal.HealBonus, args.Component.Thrower);
-                _popup.PopupEntity(Loc.GetString("cf-alchemy-smash-heal", ("amount", amount)), target);
-            }
-
+            _shatter.Shatter((potion, shatter), thrower);
             return;
         }
 
-        Spill(potion);
+        // It all goes over them: the creature gets the potion, so the floor gets nothing worth having.
+        shatter.Reagent = null;
+        if (!_shatter.TryBreak((potion, shatter), Transform(target).Coordinates, out _))
+            return;
+
+        if (TryComp(potion, out CFHealConsumableComponent? heal))
+        {
+            var amount = Heal(target, heal.HealDice, heal.HealDie, heal.HealBonus, thrower);
+            _popup.PopupEntity(Loc.GetString("cf-alchemy-smash-heal", ("amount", amount)), target);
+        }
+
+        _items.RunDrinkEffects(potion, thrower ?? target, target);
     }
 
+    /// <summary>Broken on the floor or an object: a healing potion's puddle still heals.</summary>
     [SubscribeLocalEvent]
-    private void OnLand(Entity<CFSmashPotionComponent> potion, ref LandEvent args)
+    private void OnShattered(Entity<CFSmashPotionComponent> potion, ref CFShatteredEvent args)
     {
-        if (_net.IsServer && !potion.Comp.Broken)
-            Spill(potion);
-    }
-
-    private void Break(Entity<CFSmashPotionComponent> potion)
-    {
-        potion.Comp.Broken = true;
-        _audio.PlayPvs(potion.Comp.BreakSound, Transform(potion).Coordinates);
-        QueueDel(potion);
-    }
-
-    private void Spill(Entity<CFSmashPotionComponent> potion)
-    {
-        Break(potion);
-        var solution = new Solution(potion.Comp.Reagent, FixedPoint2.New(potion.Comp.Units));
-        if (!_puddles.TrySpillAt(Transform(potion).Coordinates, solution, out var puddle, sound: false)
-            || !TryComp(potion, out CFHealConsumableComponent? heal))
-        {
+        if (args.Puddle is not { } puddle || !TryComp(potion, out CFHealConsumableComponent? heal))
             return;
-        }
 
         // A second potion on the same puddle does not add up: the stronger one counts.
         var now = _timing.CurTime;
@@ -101,6 +97,7 @@ public sealed partial class CFSmashPotionSystem : EntitySystem
         }
 
         var healing = EnsureComp<CFHealingPuddleComponent>(puddle);
+        healing.Reagent = HealingDraught;
         healing.HealDice = heal.HealDice;
         healing.HealDie = heal.HealDie;
         healing.HealBonus = heal.HealBonus;
@@ -137,7 +134,58 @@ public sealed partial class CFSmashPotionSystem : EntitySystem
     {
         var amount = Heal(target, puddle.Comp.HealDice, puddle.Comp.HealDie, puddle.Comp.HealBonus, target);
         _popup.PopupEntity(Loc.GetString(message, ("amount", amount)), target);
-        QueueDel(puddle);
+
+        // Only the potion goes, a bottle's worth. Blood or water it was spilled into stays.
+        _liquids.Drain(puddle, puddle.Comp.Reagent, CFBrewSystem.Dose);
+        if (!TryFindHealingBrew(puddle, puddle.Comp))
+            RemCompDeferred<CFHealingPuddleComponent>(puddle);
+    }
+
+    /// <summary>A brew mixed or poured on the floor heals like a spilled potion once a bottle's worth lies there.</summary>
+    [SubscribeLocalEvent]
+    private void OnPuddleChanged(Entity<CFSurfaceComponent> puddle, ref SolutionChangedEvent args)
+    {
+        if (!_net.IsServer || TerminatingOrDeleted(puddle) || HasComp<CFHealingPuddleComponent>(puddle))
+            return;
+
+        var healing = new CFHealingPuddleComponent();
+        if (TryFindHealingBrew(puddle, healing))
+            AddComp(puddle, healing);
+    }
+
+    /// <summary>Sets the healing from the strongest healing brew with a full dose in the puddle, if there is one.</summary>
+    private bool TryFindHealingBrew(EntityUid uid, CFHealingPuddleComponent healing)
+    {
+        if (TerminatingOrDeleted(uid)
+            || !TryComp(uid, out PuddleComponent? puddle)
+            || !_solutions.TryGetSolution(uid, puddle.SolutionName, out _, out var solution))
+        {
+            return false;
+        }
+
+        CFHealConsumableComponent? best = null;
+        foreach (var (reagent, _) in solution.Contents)
+        {
+            if (!_brews.TryGetHealing(reagent.Prototype, out var heal)
+                || solution.GetTotalPrototypeQuantity(reagent.Prototype) < CFBrewSystem.Dose
+                || best != null && Average(best.HealDice, best.HealDie, best.HealBonus) >= Average(heal.HealDice, heal.HealDie, heal.HealBonus))
+            {
+                continue;
+            }
+
+            best = heal;
+            healing.Reagent = reagent.Prototype;
+        }
+
+        if (best == null)
+            return false;
+
+        healing.HealDice = best.HealDice;
+        healing.HealDie = best.HealDie;
+        healing.HealBonus = best.HealBonus;
+        healing.Expires = TimeSpan.MaxValue;
+        healing.NextCheck = _timing.CurTime + CheckEvery;
+        return true;
     }
 
     public override void Update(float frameTime)
@@ -160,9 +208,17 @@ public sealed partial class CFSmashPotionSystem : EntitySystem
                 continue;
             }
 
-            _prone.Clear();
-            _lookup.GetEntitiesInRange(_transform.GetMapCoordinates(uid), RollRange, _prone);
-            foreach (var (creature, _) in _prone)
+            // Mopped up or washed out of a puddle that is still there.
+            var least = puddle.Reagent == HealingDraught ? FixedPoint2.Epsilon : CFBrewSystem.Dose;
+            if (_liquids.Amount(uid, puddle.Reagent) < least)
+            {
+                RemCompDeferred<CFHealingPuddleComponent>(uid);
+                continue;
+            }
+
+            _standing.Clear();
+            _lookup.GetEntitiesInRange(_transform.GetMapCoordinates(uid), StepRange, _standing);
+            foreach (var (creature, _) in _standing)
             {
                 if (!CanBeHealed(creature))
                     continue;
@@ -173,7 +229,7 @@ public sealed partial class CFSmashPotionSystem : EntitySystem
         }
     }
 
-    /// <summary>Alive and hurt, so nobody wastes the puddle by lying in it at full health.</summary>
+    /// <summary>Alive and hurt, so nobody wastes the puddle by walking through it at full health.</summary>
     private bool CanBeHealed(EntityUid creature)
     {
         if (!HasComp<MobStateComponent>(creature) || _mobState.IsDead(creature))

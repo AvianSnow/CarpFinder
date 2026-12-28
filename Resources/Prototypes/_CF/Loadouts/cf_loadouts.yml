@@ -411,9 +411,9 @@
     - CFGiantCentipedeVenom
 
 - type: loadout
-  id: CFLoadoutCentipedeFormula
+  id: CFLoadoutEmptyVial
   inhand:
-    - CFFormulaGiantCentipedeVenom
+    - CFEmptyVial
 
 - type: loadout
   id: CFLoadoutSendingStone
@@ -434,11 +434,6 @@
   id: CFLoadoutContagionMetabolizer
   inhand:
     - CFContagionMetabolizerLesser
-
-- type: loadout
-  id: CFLoadoutContagionFormula
-  inhand:
-    - CFFormulaContagionMetabolizerLesser
 
 - type: loadout
   id: CFLoadoutDarkvisionElixir
@@ -575,11 +570,10 @@
     - CFLoadoutElixirOfLife
     - CFLoadoutAntidote
     - CFLoadoutCentipedeVenom
-    - CFLoadoutCentipedeFormula
     - CFLoadoutCheetahsElixir
     - CFLoadoutDarkvisionElixir
     - CFLoadoutContagionMetabolizer
-    - CFLoadoutContagionFormula
+    - CFLoadoutEmptyVial
     - CFLoadoutAlchemistsFire
     - CFLoadoutBottledLightning
     - CFLoadoutHoodedLantern

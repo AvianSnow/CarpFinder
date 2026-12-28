@@ -5,7 +5,7 @@
   parent: BaseItem
   id: CFMortarAndPestle
   name: mortar and pestle
-  description: A heavy stone bowl and its pestle. Grinds wheat into flour.
+  description: A heavy stone bowl and its pestle. Grinds wheat into flour, and herbs and monster parts into the essences alchemy is made of.
   categories: [ ForkFiltered ]
   components:
   - type: Item
@@ -15,6 +15,25 @@
     layers:
     - state: mortar_base
     - state: pestle
+  # Essences stay in the bowl until they are poured out, and do not react there.
+  - type: Solution
+    id: mortar
+    solution:
+      maxVol: 50
+      canReact: false
+  - type: DrainableSolution
+    solution: mortar
+  - type: ExaminableSolution
+    solution: mortar
+  - type: Spillable
+    solution: mortar
+  - type: SolutionTransfer
+    canChangeTransferAmount: true
+    canReceive: false
+  - type: UserInterface
+    interfaces:
+      enum.TransferAmountUiKey.Key:
+        type: TransferAmountBoundUserInterface
   - type: CFMortar
     grinds:
       Wheat: CFFlour

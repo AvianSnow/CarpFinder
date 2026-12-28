@@ -1,0 +1,203 @@
+# Finished brews, one for each item and grade. 15 units in an empty vial become the item whose CFBottledBrew names the
+# reagent. A brew has the item's own id. None dries up, so one mixed on the floor can still be bottled. A flask that
+# breaks does not spill these but the spent liquids in surfaces.yml.
+
+- type: reagent
+  id: CFHealingPotionMinor
+  name: cf-reagent-name-brew-healing-potion-minor
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#C41E3A"
+
+- type: reagent
+  id: CFElixirOfLifeMinor
+  name: cf-reagent-name-brew-elixir-of-life-minor
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#D8A24A"
+
+- type: reagent
+  id: CFAntidoteLesser
+  name: cf-reagent-name-brew-antidote-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#4FA36B"
+
+- type: reagent
+  id: CFCheetahsElixirLesser
+  name: cf-reagent-name-brew-cheetahs-elixir-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#E0C23A"
+
+- type: reagent
+  id: CFGeckoPotion
+  name: cf-reagent-name-brew-gecko-potion
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#7FB34C"
+
+- type: reagent
+  id: CFPotionOfEmergencyEscape
+  name: cf-reagent-name-brew-potion-of-emergency-escape
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#C7F0FF"
+
+- type: reagent
+  id: CFDarkvisionElixirLesser
+  name: cf-reagent-name-brew-darkvision-elixir-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#3B2D6E"
+
+- type: reagent
+  id: CFGiantCentipedeVenom
+  name: cf-reagent-name-brew-giant-centipede-venom
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#6E8F2A"
+
+- type: reagent
+  id: CFAlchemistsFireLesser
+  name: cf-reagent-name-brew-alchemists-fire-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#FF6A1A"
+
+- type: reagent
+  id: CFBottledLightningLesser
+  name: cf-reagent-name-brew-bottled-lightning-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#74C7FF"
+
+- type: reagent
+  id: CFHealingPotionLesser
+  name: cf-reagent-name-brew-healing-potion-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#D01838"
+
+- type: reagent
+  id: CFHealingPotionModerate
+  name: cf-reagent-name-brew-healing-potion-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#E01030"
+
+- type: reagent
+  id: CFContagionMetabolizerLesser
+  name: cf-reagent-name-brew-contagion-metabolizer-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#7FBF5A"
+
+- type: reagent
+  id: CFInvisibilityPotion
+  name: cf-reagent-name-brew-invisibility-potion
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#E8F4FF"
+
+- type: reagent
+  id: CFPotionOfQuickness
+  name: cf-reagent-name-brew-potion-of-quickness
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#F0D860"
+
+- type: reagent
+  id: CFPotionOfAcidResistanceLesser
+  name: cf-reagent-name-brew-potion-of-acid-resistance-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#9FE04A"
+
+- type: reagent
+  id: CFPotionOfAcidResistanceModerate
+  name: cf-reagent-name-brew-potion-of-acid-resistance-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#9FE04A"
+
+- type: reagent
+  id: CFPotionOfColdResistanceLesser
+  name: cf-reagent-name-brew-potion-of-cold-resistance-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8FD8FF"
+
+- type: reagent
+  id: CFPotionOfColdResistanceModerate
+  name: cf-reagent-name-brew-potion-of-cold-resistance-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8FD8FF"
+
+- type: reagent
+  id: CFPotionOfElectricityResistanceLesser
+  name: cf-reagent-name-brew-potion-of-electricity-resistance-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#74A7FF"
+
+- type: reagent
+  id: CFPotionOfElectricityResistanceModerate
+  name: cf-reagent-name-brew-potion-of-electricity-resistance-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#74A7FF"
+
+- type: reagent
+  id: CFPotionOfFireResistanceLesser
+  name: cf-reagent-name-brew-potion-of-fire-resistance-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#FF8A3A"
+
+- type: reagent
+  id: CFPotionOfFireResistanceModerate
+  name: cf-reagent-name-brew-potion-of-fire-resistance-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#FF8A3A"
+
+- type: reagent
+  id: CFPotionOfSonicResistanceLesser
+  name: cf-reagent-name-brew-potion-of-sonic-resistance-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#D8D8E8"
+
+- type: reagent
+  id: CFPotionOfSonicResistanceModerate
+  name: cf-reagent-name-brew-potion-of-sonic-resistance-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#D8D8E8"

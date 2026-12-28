@@ -1,6 +1,6 @@
 <Document>
 # Potion recipes
-Every potion, elixir and bomb you can brew. Each card shows the ingredients and the feat it needs.
+Every potion, elixir, poison and bomb you can brew, and the parts it is mixed from. Fifteen units of the finished brew fill a vial.
 
-<CFGuideRecipeList Category="Alchemy"/>
+<CFGuideBrewList/>
 </Document>

@@ -72,6 +72,10 @@
   description: Sage flowers. A good medicinal herb, and an alchemist's staple.
   categories: [ ForkFiltered ]
   components:
+  - type: CFRefinable
+    yields:
+      CFVitalEssence: 3
+      Ethanol: 1
   - type: Item
     size: Tiny
   - type: Tag

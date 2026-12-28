@@ -187,42 +187,6 @@
             Quantity: 300
 
 - type: entity
-  id: CFBarrelBloodFlowerSap
-  parent: CFBaseBarrel
-  suffix: Bloodflower sap
-  components:
-    - type: Solution
-      id: barrel
-      solution:
-        reagents:
-          - ReagentId: CFBloodFlowerSap
-            Quantity: 300
-
-- type: entity
-  id: CFBarrelAgaricMushroom
-  parent: CFBaseBarrel
-  suffix: Agaric mushroom
-  components:
-    - type: Solution
-      id: barrel
-      solution:
-        reagents:
-          - ReagentId: CFAgaricMushroom
-            Quantity: 300
-
-- type: entity
-  id: CFBarrelWildSageSap
-  parent: CFBaseBarrel
-  suffix: Wild Sage sap
-  components:
-    - type: Solution
-      id: barrel
-      solution:
-        reagents:
-          - ReagentId: CFWildSageSap
-            Quantity: 300
-
-- type: entity
   id: CFBarrelGroundQuartz
   parent: CFBaseBarrel
   suffix: Ground Quartz
@@ -232,28 +196,4 @@
       solution:
         reagents:
           - ReagentId: CFGroundQuartz
-            Quantity: 300
-
-- type: entity
-  id: CFBarrelLumiMushroom
-  parent: CFBaseBarrel
-  suffix: LumiShroom
-  components:
-    - type: Solution
-      id: barrel
-      solution:
-        reagents:
-          - ReagentId: CFLumiMushroom
-            Quantity: 300
-
-- type: entity
-  id: CFBarrelAirLily
-  parent: CFBaseBarrel
-  suffix: Air Lily
-  components:
-    - type: Solution
-      id: barrel
-      solution:
-        reagents:
-          - ReagentId: CFAirLily
             Quantity: 300

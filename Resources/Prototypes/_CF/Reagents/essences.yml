@@ -1,0 +1,59 @@
+# What alchemy is made of. Herbs and monster parts refine into these essences and into stock's base elements (Sulfur,
+# Phosphorus, Carbon, Mercury, Hydrogen, Ethanol); CFAcid and CFPoison, in surfaces.yml, are the essences of acid and
+# poison. A unit is worth 10 copper and one of aether 100. The brews are in Recipes/Reactions/brews.yml.
+
+- type: reagent
+  id: CFVitalEssence
+  name: cf-reagent-name-vital-essence
+  desc: cf-reagent-desc-vital-essence
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-cloudy
+  color: "#E8607A"
+
+- type: reagent
+  id: CFPyroExtract
+  name: cf-reagent-name-pyro-extract
+  desc: cf-reagent-desc-pyro-extract
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#FF7A2A"
+
+- type: reagent
+  id: CFCryoExtract
+  name: cf-reagent-name-cryo-extract
+  desc: cf-reagent-desc-cryo-extract
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-cloudy
+  color: "#A8E4FF"
+
+- type: reagent
+  id: CFVoltaicSalts
+  name: cf-reagent-name-voltaic-salts
+  desc: cf-reagent-desc-voltaic-salts
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#F2E45A"
+
+- type: reagent
+  id: CFShadowSuspension
+  name: cf-reagent-name-shadow-suspension
+  desc: cf-reagent-desc-shadow-suspension
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-cloudy
+  color: "#3A2F55"
+
+- type: reagent
+  id: CFStoneSuspension
+  name: cf-reagent-name-stone-suspension
+  desc: cf-reagent-desc-stone-suspension
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-cloudy
+  color: "#8C8274"
+
+- type: reagent
+  id: CFAetherCatalyst
+  name: cf-reagent-name-aether-catalyst
+  desc: cf-reagent-desc-aether-catalyst
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#C9A6FF"

@@ -1,0 +1,19 @@
+# What happens when two of the liquids in Reagents/surfaces.yml meet, in a puddle or a bottle. Equal parts: a splash of
+# water does not clear a pool of acid. Both are used up: a product that is also a reactant would react again and again
+# until nothing of the other was left.
+
+- type: reaction
+  id: CFAcidWashedAway
+  reactants:
+    CFAcid:
+      amount: 1
+    Water:
+      amount: 1
+
+- type: reaction
+  id: CFPoisonWashedAway
+  reactants:
+    CFPoison:
+      amount: 1
+    Water:
+      amount: 1

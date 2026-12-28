@@ -6,6 +6,8 @@
   description: Use in hand while holding a piercing or slashing weapon in your other hand. A damaging hit can leave the target poisoned, fatigued and clumsy.
   categories: [ ForkFiltered ]
   components:
+  - type: CFBottledBrew
+    reagent: CFGiantCentipedeVenom
   - type: Sprite
     sprite: Objects/Specific/Chemistry/vial.rsi
     layers:
@@ -22,6 +24,8 @@
     bulk: 0.1
   - type: CFItem
     level: 1
+  - type: CFShatter
+    reagent: CFPoison
   - type: CFInjuryPoison
     affliction: GiantCentipedeVenom
   - type: CFItemPrice

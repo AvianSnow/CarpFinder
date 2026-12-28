@@ -63,8 +63,6 @@
     solution:
       maxVol: 9
       reagents:
-      - ReagentId: CFChromiumSlime
-        Quantity: 1
       - ReagentId: Vitamin
         Quantity: 6
   - type: Temperature

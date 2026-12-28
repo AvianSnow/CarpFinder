@@ -217,7 +217,7 @@
 - type: Tag
   id: CFFirearmRound
 
-# Alchemy ingredients (Entities/Objects/Treasure/TradeGoods/ingredients.yml) and the cauldron that brews them.
+# Alchemy ingredients (Entities/Objects/Treasure/TradeGoods/ingredients.yml).
 - type: Tag
   id: CFBlueAmanita
 
@@ -239,11 +239,6 @@
 - type: Tag
   id: CFSilverNeedle
 
-- type: Tag
-  id: CFRecipeCauldron
-
-
-# Hand-mapped rooms a generated dungeon or crypt can use: a stock dungeonRoom with one of these tags.
 - type: Tag
   id: CFDungeonPrefab
 

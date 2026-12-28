@@ -1,4 +1,4 @@
-# Elixirs brewed in a cauldron (Crafting/Alchemy/cauldron.yml). Each is drunk in hand, or fed to another
+# Elixirs brewed in a cauldron (Recipes/Reactions/brews.yml). Each is drunk in hand, or fed to another
 # (CFAlchemicalItem), and does what its CFDrinkEffects say. Numbers are the remaster items on Archives of Nethys.
 # Their parent, CFBasePotion, is in ../Potions/potions.yml.
 
@@ -10,6 +10,8 @@
   name: elixir of life (minor)
   description: A warm, bitter draught. Drinking it restores 1d6 Hit Points and steadies the body against poison and disease for ten minutes.
   components:
+  - type: CFBottledBrew
+    reagent: CFElixirOfLifeMinor
   - type: Sprite
     layers:
     - state: vial
@@ -34,6 +36,8 @@
     priceGp: 3
   - type: CFItemUse
     uses: Heals
+  - type: CFShatter
+    reagent: CFHealingDraught
   - type: CFHealConsumable
     healDice: 1
     healDie: 6
@@ -62,6 +66,8 @@
   name: contagion metabolizer (lesser)
   description: This elixir can end one poison immediately or one disease after ten minutes. Further doses have no effect for an hour.
   components:
+  - type: CFBottledBrew
+    reagent: CFContagionMetabolizerLesser
   - type: Tag
     tags: [ CFAlchemical, CFElixir, CFConsumable, CFHealing ]
   - type: CFTrait
@@ -86,6 +92,8 @@
   name: cheetah's elixir (lesser)
   description: A thin yellow elixir that tastes of grass. For a minute after drinking it your legs move faster than they should.
   components:
+  - type: CFBottledBrew
+    reagent: CFCheetahsElixirLesser
   - type: Sprite
     layers:
     - state: vial
@@ -125,6 +133,8 @@
   name: antidote (lesser)
   description: A sharp green draught. Drunk before the bite, it keeps a poison from taking hold for six hours.
   components:
+  - type: CFBottledBrew
+    reagent: CFAntidoteLesser
   - type: Sprite
     layers:
     - state: vial
@@ -167,6 +177,8 @@
   name: darkvision elixir (lesser)
   description: An inky elixir that glimmers faintly. For ten minutes after drinking it you see in the dark as a cat does.
   components:
+  - type: CFBottledBrew
+    reagent: CFDarkvisionElixirLesser
   - type: Sprite
     layers:
     - state: vial

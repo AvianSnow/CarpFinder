@@ -1,9 +1,11 @@
+using Content.Shared.CF.Alchemy;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Crafting;
 using Content.Shared.CF.Party;
+using Content.Shared.CF.Traits;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Clothing.Components;
@@ -226,15 +228,16 @@ public sealed partial class CFHarvestSystem : EntitySystem
             otherUnits += Units(part);
         }
 
-        // Every part gets an even share, and the generic monster parts keep what rounding leaves, so the total is
-        // exactly the value.
-        var perUnit = value / (genericUnits + otherUnits);
+        // Meat, bone and leather share at most half, evenly. The generic monster parts, which hold the essence, keep the
+        // rest and what rounding leaves, so the total is exactly the value.
+        var perUnit = otherUnits == 0 ? 0 : Math.Min(value / (genericUnits + otherUnits), value / 2 / otherUnits);
         foreach (var part in others)
         {
             SetWorth(part, perUnit);
         }
 
         SetWorth(generic, (value - perUnit * otherUnits) / genericUnits);
+        SetEssence(generic, target);
         spawned.Add(generic);
         spawned.AddRange(others);
 
@@ -260,6 +263,31 @@ public sealed partial class CFHarvestSystem : EntitySystem
         worth.CopperPerUnit = Math.Max(0, copperPerUnit);
         Dirty(part, worth);
         _physics.ApplyLinearImpulse(part, _random.NextAngle().ToVec() * PartImpulse);
+    }
+
+    /// <summary>Marks the parts with the monster they came from and what they refine into for their worth.</summary>
+    private void SetEssence(EntityUid part, EntityUid monster)
+    {
+        var from = EnsureComp<CFMonsterPartComponent>(part);
+        from.Level = Level(monster);
+        if (TryComp(monster, out CFTraitComponent? traits))
+            from.Traits = new HashSet<ProtoId<CFTraitPrototype>>(traits.Traits);
+
+        var attacks = new List<string>();
+        if (TryComp(monster, out CFMonsterAttacksComponent? strikes))
+        {
+            foreach (var attack in strikes.Attacks)
+            {
+                attacks.Add(attack.DamageType);
+            }
+        }
+
+        if (CompOrNull<CFCombatOptionsComponent>(monster)?.NaturalType is { } natural)
+            attacks.Add(natural);
+
+        var refinable = EnsureComp<CFRefinableComponent>(part);
+        refinable.Yields = CFEssenceRules.Yields(from.Traits, attacks, from.Level, Comp<CFPartsValueComponent>(part).CopperPerUnit);
+        Dirty(part, refinable);
     }
 
     /// <summary>Drops what the body wore and held, then deletes it. No organs: only the parts are left.</summary>

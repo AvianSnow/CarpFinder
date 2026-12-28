@@ -1,0 +1,22 @@
+# Filled from a puddle, a cauldron or another open vessel, it becomes the potion it took 15 units of (CFBottlingSystem).
+- type: entity
+  parent: BaseItem
+  id: CFEmptyVial
+  name: empty vial
+  description: A glass vial with a cork. Use it on a finished brew, in a pot or on the floor, to bottle a dose of it.
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/vial.rsi
+    state: vial
+  - type: Item
+    size: Tiny
+    sprite: Objects/Specific/Chemistry/vial.rsi
+  - type: CFEmptyVial
+  - type: CFItem
+    level: 0
+  - type: CFBulk
+    bulk: 0
+  - type: CFItemPrice
+    copper: 5
+    category: Equipment

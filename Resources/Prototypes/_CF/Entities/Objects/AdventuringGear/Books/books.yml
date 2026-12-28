@@ -43,3 +43,23 @@
       map: [ "overlay" ]
   - type: Paper
     content: cp14-book-text-tiefling-gambit
+
+# It was a handbook of formulas until brewing needed none; it kept its id so characters who bought it still have it.
+- type: entity
+  id: CFFormulaBookAlchemy
+  parent: CFBookWriteableBase
+  name: alchemist's notebook
+  description: Stained pages of recipes for potions, elixirs and bombs, and which herbs and beasts to boil for them.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/books.rsi
+    layers:
+    - state: paper
+    - state: cover_base
+      color: "#2a7a72"
+    - state: icon_chemical
+    - state: detail_rivets
+  - type: Paper
+    content: cf-book-alchemy
+  - type: CFItemPrice
+    copper: 50

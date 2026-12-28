@@ -37,7 +37,7 @@ WORKING = {
     'Magical Shorthand': ['  requiresAnySkill: [Arcana, Nature, Occultism, Religion]', '  requiresRank: Expert',
                           '  grants:', '  - !type:CFGrantOption', '    option: MagicalShorthand'],
     'Battle Medicine': ['  grants:', '  - !type:CFGrantOption', '    option: BattleMedicine'],
-    # Checked by id in CFWorkbenchSystem.BlockedReason: they gate brewing, and add nothing to the feat.
+    # Checked by id in CFBrewSystem.IsSkilled: they steady mixing outside a cauldron, and add nothing to the feat.
     'Alchemical Crafting': [],
     'Magical Crafting': [],
     'Multilingual': ['  choices:', '  - kind: Language', '    count: 2'],
@@ -77,6 +77,8 @@ WORKING = {
 
 # What a working feat does in this game, in place of the site's one line summary.
 NOTES = {
+    'Alchemical Crafting': "When you mix an elixir, bomb or poison outside a cauldron, it never bursts and only a sixth of it spoils, not a third.",
+    'Magical Crafting': "When you mix a magic potion outside a cauldron, it never bursts and only a sixth of it spoils, not a third.",
     'Incredible Initiative': 'The +2 circumstance bonus to initiative rolls is TBA.',
     'Assured Identification': "On a critical failure when identifying magic, you fail without learning false information.",
     'Quick Identification': "Identify Magic takes two actions, or one when using a skill you have mastered.",

@@ -222,6 +222,9 @@ public sealed partial class CFQuickAlchemySystem : EntitySystem
 
         var made = SpawnAttachedTo(item, Transform(user).Coordinates);
         var options = CompOrNull<CFCombatOptionsComponent>(user);
+
+        // It goes inert, so a cauldron cannot turn it into a real one.
+        RemComp<CFBottledBrewComponent>(made);
         if (vial)
             Scale(user, made);
 

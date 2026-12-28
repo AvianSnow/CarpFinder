@@ -12,7 +12,7 @@ namespace Content.IntegrationTests.Tests.CF.Combat;
 
 /// <summary>
 /// Thrown healing potions (<c>CFSmashPotion</c>): one that hits a creature heals it, and one that hits the floor
-/// leaves a puddle that heals whoever lies prone in it.
+/// leaves a puddle that heals the first hurt creature to step in it.
 /// </summary>
 [TestFixture]
 public sealed class CFSmashPotionTest : GameTest
@@ -91,7 +91,7 @@ public sealed class CFSmashPotionTest : GameTest
     }
 
     [Test]
-    public async Task OnTheFloorItLeavesAPuddleToRollIn()
+    public async Task OnTheFloorItLeavesAPuddleToStepIn()
     {
         _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
         EntityUid hero = default;
@@ -108,7 +108,6 @@ public sealed class CFSmashPotionTest : GameTest
         await RunSeconds(3f);
 
         var spilled = 0;
-        var hpStanding = 0;
         await Server.WaitPost(() =>
         {
             spilled = HealingPuddles() - before;
@@ -120,13 +119,6 @@ public sealed class CFSmashPotionTest : GameTest
         });
 
         await RunSeconds(1f);
-        await Server.WaitPost(() =>
-        {
-            hpStanding = Hp(hero);
-            SEntMan.System<CFConditionSystem>().KnockProne(hero);
-        });
-
-        await RunSeconds(1f);
 
         await Server.WaitAssertion(() =>
         {
@@ -134,8 +126,7 @@ public sealed class CFSmashPotionTest : GameTest
             {
                 Assert.That(SEntMan.Deleted(potion), "The bottle breaks.");
                 Assert.That(spilled, Is.EqualTo(1), "It leaves a puddle.");
-                Assert.That(hpStanding, Is.EqualTo(50), "Standing in it does nothing.");
-                Assert.That(Hp(hero), Is.InRange(51, 58), "Prone in it: 1d8 restored.");
+                Assert.That(Hp(hero), Is.InRange(51, 58), "Stepping in it: 1d8 restored.");
                 Assert.That(HealingPuddles() - before, Is.Zero, "And the puddle is used up.");
             });
         });

@@ -1,6 +1,6 @@
 # Alchemy ingredients: CP14's wild plants, as they were (Objects/Flora/wild.yml), picked from the plants in
-# Entities/Structures/Flora/wild.yml. Each has a price, so that the ingredients of a potion come to about half its
-# Archives of Nethys price (Crafting/Alchemy/cauldron.yml). Sage is in fibers.yml beside this file, because it is also farmed.
+# Entities/Structures/Flora/wild.yml. Each refines into essences (CFRefinable) at a mortar or in a hot
+# cauldron, at 10 copper a unit and 100 for aether, so its price is what is in it (CFBrewTest). Sage is in fibers.yml beside this file, because it is also farmed.
 # Prices are in copper: 100 copper is 1 gp.
 
 - type: entity
@@ -23,6 +23,10 @@
   name: blood rose
   description: Scarlet flowers growing where blood has been spilled. Alchemists boil them into anything that burns or bleeds.
   components:
+  - type: CFRefinable
+    yields:
+      CFPyroExtract: 4
+      Sulfur: 2
   - type: Sprite
     sprite: _CP14/Objects/Flora/Wild/red_rose.rsi
     layers:
@@ -36,15 +40,10 @@
   - type: Solution
     id: food
     solution:
-      maxVol: 14
+      maxVol: 5
       reagents:
-      - ReagentId: CFBloodFlowerSap
-        Quantity: 10
-  - type: Extractable
-    juiceSolution:
-      reagents:
-      - ReagentId: CFBloodFlowerSap
-        Quantity: 10
+      - ReagentId: CFPyroExtract
+        Quantity: 1
   - type: Tag
     tags:
     - CFAlchemicalHerbals
@@ -58,6 +57,10 @@
   name: fly agaric
   description: A poisonous mushroom found near water. Not for eating, but an alchemist knows what a little venom is good for.
   components:
+  - type: CFRefinable
+    yields:
+      CFPoison: 4
+      Carbon: 1
   - type: Sprite
     sprite: _CP14/Objects/Flora/Wild/agaric.rsi
     layers:
@@ -74,15 +77,10 @@
   - type: Solution
     id: food
     solution:
-      maxVol: 4
+      maxVol: 5
       reagents:
-      - ReagentId: CFAgaricMushroom
-        Quantity: 3
-  - type: Extractable
-    juiceSolution:
-      reagents:
-      - ReagentId: CFAgaricMushroom
-        Quantity: 3
+      - ReagentId: CFPoison
+        Quantity: 1
   - type: Tag
     tags:
     - CFAlchemicalHerbals
@@ -96,6 +94,10 @@
   name: chromium slime
   description: A rare, thick substance found in streams, moving as if it had a mind of its own. It turns whatever it is boiled with inside out.
   components:
+  - type: CFRefinable
+    yields:
+      CFAetherCatalyst: 3
+      CFAcid: 10
   - type: Sprite
     sprite: _CP14/Objects/Flora/Wild/chromium_slime.rsi
     layers:
@@ -112,13 +114,8 @@
     solution:
       maxVol: 5
       reagents:
-      - ReagentId: CFChromiumSlime
-        Quantity: 4
-  - type: Extractable
-    juiceSolution:
-      reagents:
-      - ReagentId: CFChromiumSlime
-        Quantity: 4
+      - ReagentId: CFAetherCatalyst
+        Quantity: 1
   - type: Tag
     tags:
     - CFAlchemicalHerbals
@@ -135,6 +132,10 @@
   name: lumishroom
   description: A faintly luminous mushroom. Alchemists use it to concentrate a brew, and to see in the dark.
   components:
+  - type: CFRefinable
+    yields:
+      CFShadowSuspension: 5
+      Phosphorus: 3
   - type: Sprite
     sprite: _CP14/Objects/Flora/Wild/lumishroom.rsi
     layers:
@@ -156,13 +157,8 @@
     solution:
       maxVol: 5
       reagents:
-      - ReagentId: CFLumiMushroom
-        Quantity: 4
-  - type: Extractable
-    juiceSolution:
-      reagents:
-      - ReagentId: CFLumiMushroom
-        Quantity: 4
+      - ReagentId: CFShadowSuspension
+        Quantity: 1
   - type: Tag
     tags:
     - CFAlchemicalHerbals
@@ -176,6 +172,10 @@
   name: blue amanita
   description: A sky blue flower known for its medicinal and magical properties.
   components:
+  - type: CFRefinable
+    yields:
+      CFCryoExtract: 4
+      Hydrogen: 1
   - type: Sprite
     sprite: _CP14/Objects/Flora/Wild/blue_amanita.rsi
     layers:
@@ -189,15 +189,10 @@
   - type: Solution
     id: food
     solution:
-      maxVol: 6
+      maxVol: 5
       reagents:
-      - ReagentId: CFBlueAmanita
-        Quantity: 5
-  - type: Extractable
-    juiceSolution:
-      reagents:
-      - ReagentId: CFBlueAmanita
-        Quantity: 5
+      - ReagentId: CFCryoExtract
+        Quantity: 1
   - type: Tag
     tags:
     - CFAlchemicalHerbals
@@ -211,6 +206,10 @@
   name: yellow dayflin
   description: A yellow sun flower that smells of warm milk. It quickens whatever it is brewed into, and makes a yellow dye.
   components:
+  - type: CFRefinable
+    yields:
+      CFStoneSuspension: 2
+      Sulfur: 1
   - type: Sprite
     sprite: _CP14/Objects/Flora/Wild/yellow_dayflin.rsi
     layers:
@@ -224,15 +223,10 @@
   - type: Solution
     id: food
     solution:
-      maxVol: 10
+      maxVol: 5
       reagents:
-      - ReagentId: CFYellowDayflinPulp
-        Quantity: 8
-  - type: Extractable
-    juiceSolution:
-      reagents:
-      - ReagentId: CFYellowDayflinPulp
-        Quantity: 8
+      - ReagentId: CFStoneSuspension
+        Quantity: 1
   - type: Tag
     tags:
     - CFAlchemicalHerbals
@@ -246,21 +240,20 @@
   name: air lily
   description: A light, delicate flower that grows on open water. It is said to carry the air with it, and its brews carry the drinker.
   components:
+  - type: CFRefinable
+    yields:
+      CFVoltaicSalts: 4
+      Hydrogen: 1
   - type: Sprite
     sprite: _CF/Structures/Flora/water_lilies.rsi
     state: lily_icon
   - type: Solution
     id: food
     solution:
-      maxVol: 8
+      maxVol: 5
       reagents:
-      - ReagentId: CFAirLily
-        Quantity: 6
-  - type: Extractable
-    juiceSolution:
-      reagents:
-      - ReagentId: CFAirLily
-        Quantity: 6
+      - ReagentId: CFVoltaicSalts
+        Quantity: 1
   - type: Tag
     tags:
     - CFAlchemicalHerbals
@@ -274,6 +267,10 @@
   name: silver needle
   description: Bright orange berries of a plant that shrugs off the hardest frost. Widely used in medicine.
   components:
+  - type: CFRefinable
+    yields:
+      CFVitalEssence: 4
+      Mercury: 2
   - type: Sprite
     sprite: _CP14/Objects/Flora/Wild/silver_needle.rsi
     layers:
@@ -289,13 +286,8 @@
     solution:
       maxVol: 5
       reagents:
-      - ReagentId: CFSilverNeedle
-        Quantity: 4
-  - type: Extractable
-    juiceSolution:
-      reagents:
-      - ReagentId: CFSilverNeedle
-        Quantity: 4
+      - ReagentId: CFVitalEssence
+        Quantity: 1
   - type: Tag
     tags:
     - CFAlchemicalHerbals

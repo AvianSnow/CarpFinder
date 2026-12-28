@@ -1,40 +1,32 @@
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.DoAfter;
-using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.CF.Alchemy;
 
 /// <summary>
-/// A potion that breaks when thrown. Against a living creature it works on that creature as if drunk. Against anything
-/// else, or the floor, it leaves a puddle that still holds its healing (<see cref="CFHealingPuddleComponent"/>).
-/// Goes beside <see cref="CFHealConsumableComponent"/>. <see cref="CFSmashPotionSystem"/>.
+/// A potion or elixir that works when thrown. Against a living creature it works on that creature as if drunk. Against
+/// anything else, or the floor, one that heals leaves a puddle that still does (<see cref="CFHealingPuddleComponent"/>),
+/// and any other is only spilled. Goes beside <see cref="CFShatterComponent"/>, which breaks it and says what it spills.
+/// <see cref="CFSmashPotionSystem"/>.
 /// </summary>
 [RegisterComponent]
 public sealed partial class CFSmashPotionComponent : Component
 {
-    /// <summary>What the puddle is made of. Only for looks: the healing is on the puddle.</summary>
-    [DataField]
-    public ProtoId<ReagentPrototype> Reagent = "CFHealingDraught";
-
-    [DataField]
-    public float Units = 15f;
-
-    [DataField]
-    public SoundSpecifier BreakSound = new SoundCollectionSpecifier("GlassBreak");
-
-    /// <summary>Already broken this tick: a throw can both hit and land.</summary>
-    public bool Broken;
 }
 
 /// <summary>
-/// A spilled healing potion. A creature that lies prone in it, or drinks it, is healed and the puddle is gone. Mopping
-/// it up loses it. Server only.
+/// A healing potion on the floor, spilled or mixed there. The first hurt creature that steps in it, friend or enemy, or
+/// that drinks it, is healed and uses it up. Mopping it up loses it. Server only.
 /// </summary>
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class CFHealingPuddleComponent : Component
 {
+    /// <summary>Which liquid of the puddle does the healing.</summary>
+    [DataField]
+    public ProtoId<ReagentPrototype> Reagent = "CFHealingDraught";
+
     [DataField]
     public int HealDice = 1;
 
@@ -44,7 +36,7 @@ public sealed partial class CFHealingPuddleComponent : Component
     [DataField]
     public int HealBonus;
 
-    /// <summary>The potion spoils on the floor after this.</summary>
+    /// <summary>A spilled potion spoils after this. A brew on the floor keeps.</summary>
     [DataField, AutoPausedField]
     public TimeSpan Expires;
 

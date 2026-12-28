@@ -1,3 +1,4 @@
+using Content.Shared.CF.Traits;
 using Content.Shared.DoAfter;
 using Content.Shared.Storage;
 using Robust.Shared.GameStates;
@@ -44,6 +45,20 @@ public sealed partial class CFPartsValueComponent : Component
 {
     [DataField, AutoNetworkedField]
     public int CopperPerUnit;
+}
+
+/// <summary>
+/// The monster these parts came from. Refining them for essence reads it at harvest; working them into gear is a later
+/// project that needs it kept.
+/// </summary>
+[RegisterComponent]
+public sealed partial class CFMonsterPartComponent : Component
+{
+    [DataField]
+    public int Level;
+
+    [DataField]
+    public HashSet<ProtoId<CFTraitPrototype>> Traits = new();
 }
 
 [Serializable, NetSerializable]

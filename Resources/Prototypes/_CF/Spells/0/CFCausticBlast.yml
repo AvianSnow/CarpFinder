@@ -16,6 +16,10 @@
     rank: 0
   - type: CFTargeting
     rangeFeet: 30
+  - type: CFAreaFill
+    reagent: CFAcid
+    unitsPerTile: 10
+    spreadSeconds: 0.2
   - type: CFAreaEffect
     shape: Burst
     sizeFeet: 5

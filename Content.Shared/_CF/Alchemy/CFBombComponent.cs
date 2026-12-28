@@ -1,5 +1,4 @@
 using Content.Shared.CF.DamageTypes;
-using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Alchemy;
@@ -8,7 +7,8 @@ namespace Content.Shared.CF.Alchemy;
 /// An alchemical bomb: a thrown weapon (<c>CFWeapon</c> with the thrown trait) that breaks on its Strike. On a
 /// failure, a success or a critical success every creature within 5 feet of the target takes <see cref="Splash"/>
 /// damage of the bomb's type; on a hit the target also takes <see cref="Persistent"/> persistent damage and is
-/// off-guard for <see cref="OffGuardSeconds"/>. A critical failure, or a throw that hits nobody, only wastes it.
+/// off-guard for <see cref="OffGuardSeconds"/>. A critical failure splashes nobody. A throw that comes down on the
+/// floor splashes round where it breaks. What it spills, every time, is its <see cref="CFShatterComponent"/>.
 /// </summary>
 [RegisterComponent]
 public sealed partial class CFBombComponent : Component
@@ -28,10 +28,4 @@ public sealed partial class CFBombComponent : Component
     /// <summary>On a hit, the target is off-guard this long (bottled lightning).</summary>
     [DataField]
     public float OffGuardSeconds;
-
-    [DataField]
-    public SoundSpecifier BreakSound = new SoundCollectionSpecifier("GlassBreak");
-
-    /// <summary>Already broken this tick: a throw can both hit and land.</summary>
-    public bool Broken;
 }

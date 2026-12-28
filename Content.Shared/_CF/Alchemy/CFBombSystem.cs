@@ -3,14 +3,13 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Throwing;
-using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
 
 namespace Content.Shared.CF.Alchemy;
 
 /// <summary>
-/// Breaks a <see cref="CFBombComponent"/> on its thrown Strike and splashes the creatures round the target.
+/// Breaks a <see cref="CFBombComponent"/> on its thrown Strike, or where it lands, and splashes the creatures round it.
 /// The Strike itself is <c>CFStrikeSystem</c>'s: the attack roll, the multiple attack penalty and the hit's damage.
 /// </summary>
 public sealed partial class CFBombSystem : EntitySystem
@@ -25,12 +24,17 @@ public sealed partial class CFBombSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private CFShatterSystem _shatter = default!;
 
     [SubscribeLocalEvent]
     private void OnResolved(Entity<CFBombComponent> bomb, ref CFStrikeResolvedEvent args)
     {
-        if (!_net.IsServer || args.Melee || bomb.Comp.Broken || !TryComp(bomb, out CFWeaponComponent? weapon))
+        if (!_net.IsServer || args.Melee || !TryComp(bomb, out CFWeaponComponent? weapon))
+            return;
+
+        // An object can be gone by now, broken by the hit.
+        var at = Transform(TerminatingOrDeleted(args.Target) ? bomb.Owner : args.Target).Coordinates;
+        if (!_shatter.TryBreak((bomb, EnsureComp<CFShatterComponent>(bomb)), at, out _))
             return;
 
         var type = weapon.DamageType;
@@ -44,23 +48,21 @@ public sealed partial class CFBombSystem : EntitySystem
         }
 
         if (args.Degree != CFDegree.CriticalFailure && bomb.Comp.Splash > 0)
-            Splash(bomb, args.User, args.Target, type.Id);
-
-        Break(bomb);
+            Splash(bomb, args.User, args.Target, at, type.Id);
     }
 
-    /// <summary>A throw that reached nobody. The bomb is lost all the same.</summary>
+    /// <summary>A throw that reached nobody. It still splashes whoever stands where it broke.</summary>
     [SubscribeLocalEvent]
-    private void OnLand(Entity<CFBombComponent> bomb, ref LandEvent args)
+    private void OnShattered(Entity<CFBombComponent> bomb, ref CFShatteredEvent args)
     {
-        if (_net.IsServer && !bomb.Comp.Broken)
-            Break(bomb);
+        if (bomb.Comp.Splash > 0 && TryComp(bomb, out CFWeaponComponent? weapon))
+            Splash(bomb, args.User, null, args.Coordinates, weapon.DamageType.Id);
     }
 
-    private void Splash(Entity<CFBombComponent> bomb, EntityUid user, EntityUid target, string damageType)
+    private void Splash(Entity<CFBombComponent> bomb, EntityUid? user, EntityUid? target, EntityCoordinates at, string damageType)
     {
         var splashed = new HashSet<Entity<MobStateComponent>>();
-        _lookup.GetEntitiesInRange(Transform(target).Coordinates, SplashRange, splashed);
+        _lookup.GetEntitiesInRange(at, SplashRange, splashed);
 
         // A Bomber keeps the splash off its allies, and from level 5 makes it at least its Intelligence modifier.
         var bomber = CompOrNull<CFCombatOptionsComponent>(user)?.BomberField == true;
@@ -73,17 +75,13 @@ public sealed partial class CFBombSystem : EntitySystem
             if (_mobState.IsDead(creature, creature.Comp))
                 continue;
 
-            if (bomber && creature.Owner != target && (creature.Owner == user || !_factions.CanHarm(user, creature)))
+            if (bomber && user is { } alchemist && creature.Owner != target
+                && (creature.Owner == alchemist || !_factions.CanHarm(alchemist, creature)))
+            {
                 continue;
+            }
 
-            _effects.DealDamage(user, creature, amount, damageType, critical: false, area: true);
+            _effects.DealDamage(user ?? creature.Owner, creature, amount, damageType, critical: false, area: true);
         }
-    }
-
-    private void Break(Entity<CFBombComponent> bomb)
-    {
-        bomb.Comp.Broken = true;
-        _audio.PlayPvs(bomb.Comp.BreakSound, Transform(bomb).Coordinates);
-        QueueDel(bomb);
     }
 }

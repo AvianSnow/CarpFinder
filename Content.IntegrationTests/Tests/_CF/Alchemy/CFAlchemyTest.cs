@@ -31,16 +31,14 @@ using Robust.Shared.Timing;
 namespace Content.IntegrationTests.Tests.CF.Alchemy;
 
 /// <summary>
-/// Potions: brewed in a cauldron on a fire by someone who knows the formula, drunk for their effects, and bombs thrown
-/// for a Strike that splashes. Ability modifiers are extreme, so a roll can only move one step from success.
+/// Potions drunk for their effects, and bombs thrown for a Strike that splashes. Brewing them is <c>CFBrewTest</c>. Ability modifiers are extreme, so a roll can only move one step from success.
 /// </summary>
 [TestFixture]
-[TestOf(typeof(CFCauldronSystem))]
+[TestOf(typeof(CFAlchemicalItemSystem))]
 [TestOf(typeof(CFBombSystem))]
 public sealed class CFAlchemyTest : GameTest
 {
     private const int Extreme = 60;
-    private const string CauldronTag = "CFRecipeCauldron";
 
     private static readonly Box2i Footprint = new(-1, -1, 5, 2);
 
@@ -107,192 +105,6 @@ public sealed class CFAlchemyTest : GameTest
         spawn.ApplyFeat(mob, Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFAlchemicalCrafting")));
         spawn.ApplyFeat(mob, Server.ProtoMan.Index(new ProtoId<CFFeatPrototype>("CFMagicalCrafting")));
         return mob;
-    }
-
-    private void Teach(EntityUid mob, string formula)
-    {
-        var item = SEntMan.SpawnAttachedTo(formula, _map.Local(0, 0));
-        SEntMan.System<CFWorkbenchSystem>().Learn((item, SEntMan.GetComponent<CFFormulaComponent>(item)), mob);
-    }
-
-    /// <summary>A burning furnace at (1, 0) with a cauldron of water on it, after the placer has noticed it.</summary>
-    private async Task<EntityUid> CauldronOnAFire(int water, string fuelId = "CFWoodenPlanks1")
-    {
-        EntityUid fire = default;
-        EntityUid cauldron = default;
-        await Server.WaitPost(() =>
-        {
-            fire = SEntMan.SpawnAttachedTo("CFFurnace", _map.Local(1, 0));
-            var fuel = SEntMan.SpawnAttachedTo(fuelId, _map.Local(2, 0));
-            Assert.That(SEntMan.System<CFFireplaceSystem>().TryFeed((fire, SEntMan.GetComponent<CFFireplaceComponent>(fire)), fuel, null));
-
-            cauldron = SEntMan.SpawnAttachedTo("CFCauldron", _map.Local(1, 0));
-            Assert.That(Solutions.TryGetSolution(cauldron, "cauldron", out var soln, out _), "The cauldron should have its solution.");
-            Assert.That(Solutions.TryAddReagent(soln!.Value, "Water", water, out _));
-            SEntMan.System<SharedPhysicsSystem>().WakeBody(cauldron);
-        });
-
-        await Pair.RunTicksSync(10);
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(SEntMan.System<CFFireplaceSystem>().IsBurning(fire), "The furnace should be alight.");
-            Assert.That(SEntMan.GetComponent<ItemPlacerComponent>(fire).PlacedEntities, Does.Contain(cauldron));
-        });
-        return cauldron;
-    }
-
-    private EntityUid PutIn(EntityUid cauldron, string ingredient)
-    {
-        var item = SEntMan.SpawnAttachedTo(ingredient, _map.Local(2, 0));
-        Assert.That(Containers.Insert(item, Containers.GetContainer(cauldron, "storagebase")), $"{ingredient} should go in the cauldron.");
-        return item;
-    }
-
-    private List<EntityUid> Contents(EntityUid cauldron)
-    {
-        return new List<EntityUid>(Containers.GetContainer(cauldron, "storagebase").ContainedEntities);
-    }
-
-    private int Copper(string proto)
-    {
-        return Server.ProtoMan.Index<EntityPrototype>(proto).TryComp(out CFItemPriceComponent price, SEntMan.ComponentFactory) ? price.Copper : 0;
-    }
-
-    /// <summary>The user's rule: the ingredients of a potion cost about half of what the potion sells for.</summary>
-    [Test]
-    public async Task IngredientsCostAboutHalfThePotion()
-    {
-        await Server.WaitAssertion(() =>
-        {
-            var recipes = 0;
-            Assert.Multiple(() =>
-            {
-                foreach (var recipe in Server.ProtoMan.EnumeratePrototypes<CFCraftingRecipePrototype>())
-                {
-                    if (recipe.Tag != CauldronTag || recipe.ID.Contains("Test"))
-                        continue;
-
-                    recipes++;
-                    var result = Server.ProtoMan.Index<EntityPrototype>(recipe.Result);
-                    Assert.That(result.TryComp(out CFItemComponent item, SEntMan.ComponentFactory) && item.Level > 0, $"{recipe.ID}: the potion needs an item level for its DC.");
-                    var price = Copper(recipe.Result);
-                    Assert.That(price, Is.GreaterThan(0), $"{recipe.ID}: the potion has no price.");
-
-                    var cost = 0;
-                    foreach (var requirement in recipe.Requirements)
-                    {
-                        Assert.That(requirement, Is.TypeOf<CFItemRequirement>(), $"{recipe.ID}: a brew names its ingredients one by one.");
-                        if (requirement is CFItemRequirement ingredient)
-                        {
-                            var each = Copper(ingredient.ProtoId);
-                            Assert.That(each, Is.GreaterThan(0), $"{recipe.ID}: {ingredient.ProtoId} has no price.");
-                            cost += each * ingredient.Count;
-                        }
-                    }
-
-                    Assert.That(cost, Is.InRange(price * 0.4, price * 0.6), $"{recipe.ID}: ingredients {cost} against a price of {price}.");
-                }
-            });
-
-            Assert.That(recipes, Is.GreaterThanOrEqualTo(10), "The ten potions from the design should be brewed.");
-        });
-    }
-
-    [Test]
-    public async Task ACauldronOnAFireBrewsForABrewerWhoKnowsTheFormula()
-    {
-        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
-        var cauldron = await CauldronOnAFire(30);
-        EntityUid brewer = default;
-        EntityUid needle = default;
-        await Server.WaitPost(() =>
-        {
-            brewer = Brewer();
-            Teach(brewer, "CFFormulaElixirOfLifeMinor");
-            PutIn(cauldron, "CFWildSage");
-            PutIn(cauldron, "CFBlueAmanita");
-
-            // The last ingredient goes in by hand, which makes them the brewer.
-            needle = SEntMan.SpawnAttachedTo("CFSilverNeedle", _map.Local(0, 0));
-            Assert.That(Hands.TryPickupAnyHand(brewer, needle, checkActionBlocker: false));
-            Interaction.InteractUsing(brewer, needle, cauldron, SEntMan.GetComponent<TransformComponent>(cauldron).Coordinates, checkCanInteract: false, checkCanUse: false);
-        });
-
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(Contents(cauldron), Does.Contain(needle), "Clicking the cauldron with an ingredient puts it in.");
-            var comp = SEntMan.GetComponent<CFCauldronComponent>(cauldron);
-            Assert.That(comp.Brewer, Is.EqualTo(brewer));
-            var recipe = SEntMan.System<CFCauldronSystem>().FindRecipe((cauldron, comp), new HashSet<EntityUid>(Contents(cauldron)));
-            Assert.That(recipe?.ID, Is.EqualTo("ElixirOfLifeMinor"));
-        });
-
-        var time = Server.ProtoMan.Index(new ProtoId<CFCraftingRecipePrototype>("ElixirOfLifeMinor")).CraftTime.TotalSeconds;
-        await Pair.RunTicksSync((int) (Timing.TickRate * (time + 6)));
-
-        await Server.WaitAssertion(() =>
-        {
-            // A critical success brews one more, and this brewer rolls one on anything but a natural 1.
-            var contents = Contents(cauldron).ConvertAll(Proto);
-            Assert.That(contents, Has.Count.InRange(1, 2), "The herbs are gone and the elixir is in the cauldron.");
-            Assert.That(contents, Has.All.EqualTo("CFElixirOfLifeMinor"));
-            Assert.That(Solutions.TryGetSolution(cauldron, "cauldron", out _, out var left));
-            Assert.That(left!.GetTotalPrototypeQuantity("Water").Float(), Is.EqualTo(20f), "A brew takes 10 units of water.");
-        });
-    }
-
-    [Test]
-    public async Task WithoutTheFormulaNothingBrews()
-    {
-        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
-        var cauldron = await CauldronOnAFire(30);
-        EntityUid lily = default;
-        await Server.WaitPost(() =>
-        {
-            var brewer = Brewer();
-            PutIn(cauldron, "CFAirLily");
-            lily = SEntMan.SpawnAttachedTo("CFAirLily", _map.Local(0, 0));
-            PutIn(cauldron, "CFAgaricMushroom");
-            Assert.That(Hands.TryPickupAnyHand(brewer, lily, checkActionBlocker: false));
-            Interaction.InteractUsing(brewer, lily, cauldron, SEntMan.GetComponent<TransformComponent>(cauldron).Coordinates, checkCanInteract: false, checkCanUse: false);
-        });
-
-        await Pair.RunTicksSync(Timing.TickRate * 30);
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(Contents(cauldron).ConvertAll(Proto), Is.EquivalentTo(new[] { "CFAirLily", "CFAirLily", "CFAgaricMushroom" }), "Nothing is brewed without the formula, and nothing is lost.");
-        });
-    }
-
-    [Test]
-    public async Task ATrainedBrewerCanUpgradeAMinorHealingPotion()
-    {
-        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
-        // A single plank burns out before this 40-second recipe finishes.
-        var cauldron = await CauldronOnAFire(30, "CFWoodenPlanks10");
-        await Server.WaitAssertion(() =>
-        {
-            var brewer = Brewer();
-            SEntMan.GetComponent<CFCombatantComponent>(brewer).Level = 3;
-            Teach(brewer, "CFFormulaHealingPotionLesser");
-            PutIn(cauldron, "CFHealingPotionMinor");
-            PutIn(cauldron, "CFBloodFlower");
-            PutIn(cauldron, "CFBloodFlower");
-            PutIn(cauldron, "CFLumiMushroom");
-            var comp = SEntMan.GetComponent<CFCauldronComponent>(cauldron);
-            comp.Brewer = brewer;
-            var recipe = SEntMan.System<CFCauldronSystem>().FindRecipe((cauldron, comp), new HashSet<EntityUid>(Contents(cauldron)));
-            Assert.That(recipe?.ID, Is.EqualTo("HealingPotionLesser"));
-            Assert.That(SEntMan.System<CFWorkbenchSystem>().Knows(brewer, recipe!));
-            Assert.That(SEntMan.System<CFWorkbenchSystem>().BlockedReason(brewer, recipe!), Is.Null);
-        });
-
-        var time = Server.ProtoMan.Index(new ProtoId<CFCraftingRecipePrototype>("HealingPotionLesser")).CraftTime;
-        await Pair.RunTicksSync((int) (Timing.TickRate * (time.TotalSeconds + 6)));
-        var contents = new List<string>();
-        await Server.WaitPost(() => contents = Contents(cauldron).ConvertAll(Proto));
-        Assert.That(contents, Has.Count.InRange(1, 2));
-        Assert.That(contents, Has.All.EqualTo("CFHealingPotionLesser"));
     }
 
     private async Task<EntityUid> Drink(string prototype)

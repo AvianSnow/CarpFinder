@@ -244,11 +244,11 @@ public sealed class CFAreaFillTest : GameTest
         var made = 0;
         await Server.WaitPost(() =>
         {
-            var before = Puddles("CFAcidSplash");
+            var before = Puddles("CFAcid");
             var caster = SEntMan.SpawnAttachedTo("CFFillTestHero", _map.Local(0, 0));
-            var fill = new CFFill { Reagent = "CFAcidSplash", UnitsPerTile = 15f, SpreadSeconds = 0f };
+            var fill = new CFFill { Reagent = "CFAcid", UnitsPerTile = 15f, SpreadSeconds = 0f };
             SEntMan.System<CFAreaFillSystem>().Splash(caster, caster, Aim(2, 0), CFAreaShape.Square, 5, fill);
-            made = Puddles("CFAcidSplash") - before;
+            made = Puddles("CFAcid") - before;
         });
 
         Assert.That(made, Is.EqualTo(1));

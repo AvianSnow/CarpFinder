@@ -537,6 +537,24 @@ Second pass, the same day: every list folds. The Sheet tab has a build summary u
 - [ ] A new body has its ancestry's default look: markings and colours are not carried over (decided: a new ancestry looks different). Pickers are drop-downs, without the lobby's descriptions.
 - [ ] Open the panel in a real client and swap an ancestry by hand: the sprite swap is only fully checked there.
 
+## Reactive liquids and surfaces (28 December 2026)
+
+Design in `docs/superpowers/specs/2026-12-28-reactive-surfaces-design.md` (git-ignored). Surfaces hurt everyone, party and PvP or not.
+
+- [x] Step 1: one reagent per liquid (`Reagents/surfaces.yml`), one way for every flask to break and spill (`CFShatter`), all potions and elixirs work when thrown, water washes acid and poison away, and a spell takes only its own liquid out of a puddle. Tests: `CFSharedLiquidTest`.
+- [ ] Step 2: `CFSurfaceReactionSystem`. Fire, cold, electricity and acid on tiles; ice, electrified water and blood, surface fire; creatures bleed on the floor.
+- [ ] Step 3: the missing bombs and flasks (Acid Flask, Frost Vial), with brews and prices, after checking Archives of Nethys.
+- [ ] Step 4: breaths as gases, smoke, steam. Wet: double damage from a cold environment until dried by a fireplace or a spell. Brews mixing as gas.
+
+### Alchemy on shared reagents
+
+Design in `docs/superpowers/specs/2026-12-28-alchemy-reagents-design.md` (git-ignored). Anyone can brew anywhere; a cauldron is only steadier (the user, 28 December 2026).
+
+- [x] Herbs and monster parts refine into essences; all 25 potions, elixirs, poisons and bombs are reactions; vials bottle from pots and puddles; healing puddles work on whoever steps in.
+- [ ] Refining and imbuing equipment with monster parts, a project of its own. Harvested parts already keep their level and traits (`CFMonsterPart`).
+- [x] Alchemical Crafting and Magical Crafting: mixing that kind of brew outside a cauldron never bursts and spoils a sixth, not a third.
+- [ ] Mopping up a cantrip's acid gives free acid essence.
+
 ## Later work
 
 Keep the five stages above first. Pull in spells, items, encounter or AI fixes as needed for a specific feature.
@@ -565,7 +583,7 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [ ] More held activations and worn magic items, including investment (limit 10), transferring items and daily uses.
 - [ ] Precious materials (cold iron, silver, adamantine) and the weaknesses they set off.
 - [ ] Missing weapons: khopesh, mambele, advanced weapons, the monk trait, combination and capacity firearms, a one-handed ranged weapon. The flail and war flail have no art, formula or recipe.
-- [ ] Alchemy: higher grades of each item, vials as a container, a bomb used in melee that breaks and splashes, bombs' larger splash on a critical hit.
+- [ ] Alchemy: higher grades of each item, a bomb used in melee that breaks and splashes, bombs' larger splash on a critical hit.
 - [ ] Adventuring gear with rules: rope, climbing kit, caltrops, and the items the premade heroes lack (scrolls, other toolkits, the gauntlet, dread ampoule, acid flasks, bowling stones, a commander's banner as an item).
 - [ ] Snares: Snare Setter and Snare Genius on `CFTrapLayerSystem`.
 - [ ] Bulk: coins weigh nothing (1,000 are 1 Bulk), a stack counts as one item, loose arrows weigh nothing, a worn backpack's first 2 Bulk are not free. A stock `Ginormous` item with no `CFBulk` counts 3.
