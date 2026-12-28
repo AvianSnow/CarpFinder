@@ -1,6 +1,7 @@
 using Content.Shared.DoAfter;
 using Content.Shared.Movement.Systems;
 using Robust.Shared.GameStates;
+using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.CF.Actions;
@@ -44,6 +45,10 @@ public sealed partial class CFSkillActionsComponent : Component
 
     [DataField]
     public TimeSpan NextTrack;
+
+    /// <summary>Where the character began to look for tracks, to tell whether it kept walking. Server only.</summary>
+    [ViewVariables]
+    public MapCoordinates TrackFrom;
 
     /// <summary>Until when a successful Track shows trails. Zero when it does not.</summary>
     [DataField]

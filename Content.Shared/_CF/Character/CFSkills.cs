@@ -121,6 +121,12 @@ public static class CFSkills
         return rank;
     }
 
+    /// <summary>The increases Additional Lore gives by a level: one at 3 and one at 7.</summary>
+    public static int AdditionalLoreIncreases(int level)
+    {
+        return level >= 7 ? 2 : level >= 3 ? 1 : 0;
+    }
+
     /// <summary>The rank this build will have in a skill at a level, counting the skill increases by then.</summary>
     public static CFProficiencyRank BuildRank(
         IPrototypeManager prototypes,
@@ -155,6 +161,9 @@ public static class CFSkills
             if (cls?.BonusSkillIncreases.Contains(at) == true && build.BonusSkillIncreases.GetValueOrDefault(at) == skillId)
                 rank = RaiseRank(rank, 1, at);
         }
+
+        if (skillId == "Lore" && SelectedFeats(prototypes, build, ancestryId, cls?.ID, level).Exists(feat => feat.ID == "CFAdditionalLore"))
+            rank = RaiseRank(rank, AdditionalLoreIncreases(level), level);
 
         return rank;
     }

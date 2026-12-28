@@ -129,12 +129,28 @@ public sealed partial class CFNpcAttitudeSystem
         }
 
         conversation.Gathered = true;
-        var roll = _conditions.RollSkillAgainst(ent, "Diplomacy", CFAbility.Charisma, 15, out _);
+        var skill = GatherSkill(ent, out var ability);
+        var roll = _conditions.RollSkillAgainst(ent, skill, ability, 15, out _);
         var result = GatherResult(ent, roll);
         var hint = result == CFDegree.CriticalFailure && SpotsFalseLead(ent, target)
             ? Loc.GetString("cf-gather-inconsistent")
             : AdventureHint(destination, result);
         _popup.PopupEntity(hint, target, ent, PopupType.Large);
+    }
+
+    /// <summary>Diplomacy, or Society with Streetwise when the character is better at it.</summary>
+    public string GatherSkill(EntityUid user, out CFAbility ability)
+    {
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.Streetwise == true
+            && _conditions.SkillCheckModifier(user, "Society", CFAbility.Intelligence)
+            > _conditions.SkillCheckModifier(user, "Diplomacy", CFAbility.Charisma))
+        {
+            ability = CFAbility.Intelligence;
+            return "Society";
+        }
+
+        ability = CFAbility.Charisma;
+        return "Diplomacy";
     }
 
     /// <summary>A dubious story can be questioned, but exposing it does not supply the true answer.</summary>

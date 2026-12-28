@@ -359,7 +359,8 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
         }
 
         var dc = Dc(recipe);
-        var degree = _conditions.RollSkillAgainst(user, CFCraftingRules.Skill, CFAbility.Intelligence, dc, out var total);
+        var degree = _conditions.RollSkillAgainst(user, CFCraftingRules.Skill, CFAbility.Intelligence, dc, out var total,
+            itemBonus: SpecialtyBonus(user, recipe));
         var success = degree.IsSuccess();
         _popup.PopupEntity(
             Loc.GetString(
@@ -393,6 +394,17 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
         }
 
         return degree;
+    }
+
+    /// <summary>What Specialty Crafting adds to this craft, past any better circumstance bonus the crafter has.</summary>
+    public int SpecialtyBonus(EntityUid user, CFCraftingRecipePrototype recipe)
+    {
+        if (CompOrNull<CFSkillFeatsComponent>(user)?.Specialty is not { } specialty || !TryComp(user, out CFCombatantComponent? combat))
+            return 0;
+
+        var bonus = CFCraftSpecialties.Bonus(specialty, recipe, CFDefense.SkillRank(_prototypes, combat, CFCraftingRules.Skill));
+        return _conditions.SkillBonus(user, CFCraftingRules.Skill, circumstanceFloor: bonus)
+               - _conditions.SkillBonus(user, CFCraftingRules.Skill);
     }
 
     private void Ruin(CFCraftingRecipePrototype recipe, HashSet<EntityUid> placed)

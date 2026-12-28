@@ -24,6 +24,16 @@ public static class CFEarnIncome
         (70, 400, 500, 600),
     };
 
+    /// <summary>Experienced Professional, for Lore: no critical failure, and an expert earns twice as much from a failure.</summary>
+    public static int ProfessionalPay(int level, CFProficiencyRank rank, CFDegree degree)
+    {
+        if (degree == CFDegree.CriticalFailure)
+            return Pay(level, rank, CFDegree.Failure);
+
+        var pay = Pay(level, rank, degree);
+        return degree == CFDegree.Failure && rank >= CFProficiencyRank.Expert ? pay * 2 : pay;
+    }
+
     public static int Pay(int level, CFProficiencyRank rank, CFDegree degree)
     {
         if (rank == CFProficiencyRank.Untrained || degree == CFDegree.CriticalFailure)

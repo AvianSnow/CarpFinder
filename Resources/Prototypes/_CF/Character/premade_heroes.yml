@@ -333,6 +333,10 @@
     ancestryFeat: CFGoblinWeaponFamiliarity
     classFeat: CFQuickBomber
     languages: [ Draconic, Dwarven, Halfling, Orcish ]
+    optionPicks:
+    - source: CFAdditionalLore
+      slot: 0
+      value: "pick:LoreEngineering"
     loadoutCopies:
       CFLoadoutAlchemistsFire: 1
 
@@ -430,6 +434,9 @@
     - source: "class:Druid:Voice of Nature"
       slot: 0
       value: CFAnimalEmpathy
+    - source: CFAssurance
+      slot: 0
+      value: "pick:Nature"
     spells:
     - { rank: 0, index: 0, spell: DetectMagic }
     - { rank: 0, index: 1, spell: ElectricArc }
@@ -821,6 +828,9 @@
     petId: CFPetConstruct
     petName: Clank
     optionPicks:
+    - source: CFSpecialtyCrafting
+      slot: 0
+      value: "pick:Blacksmithing"
     - source: CFNaturalAmbition
       slot: 0
       value: CFExplosiveLeap

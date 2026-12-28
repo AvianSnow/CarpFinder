@@ -168,16 +168,22 @@ public sealed partial class CFCharacterFeatureSystem
             // The class spellbook is recreated on every build and the chosen cantrip may change.
             if (id == "CFKitsuneSpellFamiliarity")
                 EntityManager.System<CFSpellbookSystem>().RemoveEntry(mob, "innate:Kitsune");
-            if (id is "CFKitsuneSpellFamiliarity" or "CFAdaptedCantrip" or "CFAdaptiveAdept" or "CFWitchsArmaments"
+            // These three are given again on every build, because their pick may have changed.
+            if (id is "CFAssurance" or "CFSpecialtyCrafting" or "CFAdditionalLore" or "CFKitsuneSpellFamiliarity" or "CFAdaptedCantrip" or "CFAdaptiveAdept" or "CFWitchsArmaments"
                 || _prototypes.TryIndex<CFFeatPrototype>(id, out var feat)
                 && (feat.Ancestry != null || id is "CFSteadyBalance" or "CFStudentOfTheCanon"
-                    or "CFDirtyTrick" or "CFFascinatingPerformance" or "CFBonMot" || ReversibleClassFeat(feat))
+                    or "CFDirtyTrick" or "CFFascinatingPerformance" or "CFBonMot"
+                    || ReversibleSkillFeat(feat) || ReversibleClassFeat(feat))
                 && !feats.Any(current => current.ID == id))
             {
                 removed.Add(source);
                 removed.Add($"feat:{id}");
             }
         }
+
+        EntityManager.System<CFSkillFeatSystem>().Clear(mob);
+        if (TryComp(mob, out CFCombatantComponent? lore))
+            lore.AdditionalLore = false;
 
         ReconcileClass(mob, features, classId, removed);
         if (removed.Count > 0)
@@ -223,6 +229,10 @@ public sealed partial class CFCharacterFeatureSystem
     public static bool CanPrepareFeat(CFFeatPrototype feat)
         => !feat.PendingAction && feat.TrainedSkills.Count == 0 && feat.Lores.Count == 0
             && feat.NaturalDie == 0 && feat.SpeedBonus == 0 && ReversibleClassFeat(feat);
+
+    /// <summary>A skill feat that is one flag comes off with the background or slot that gave it.</summary>
+    private static bool ReversibleSkillFeat(CFFeatPrototype feat)
+        => CanRetrainFeat(feat);
 
     private const string DailySource = "daily:CombatFlexibility";
 

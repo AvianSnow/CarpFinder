@@ -282,6 +282,8 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         }
     }
 
+    private const int BargainHunterCopper = 200;
+
     private void GrantPurse(EntityUid mob, Content.Shared.Preferences.HumanoidCharacterProfile profile, string? jobId)
     {
         PickUpBought(mob);
@@ -295,6 +297,10 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         }
 
         _shop.HoldShield(mob);
+        // Bargain Hunter, when it was had from the start.
+        if (CompOrNull<CFCombatOptionsComponent>(mob)?.BargainHunter == true)
+            left += BargainHunterCopper;
+
         GiveWallet(mob, left);
     }
 

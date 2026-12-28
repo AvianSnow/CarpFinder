@@ -1,5 +1,17 @@
 # CarpFinder roadmap: what is done
 
+## Stage 4B, 28 December 2026
+
+Eleven skill feats that backgrounds hand out now work, which takes general and skill feats from 52 to 63 of 132.
+
+- **Assurance** is a die on the alerts panel that switches it on or off. On, every check with the picked skill is 10 plus proficiency, with no other bonus or penalty. All shared skill rolls ask `CFConditionSystem.IsAssured`.
+- **Additional Lore** and **Specialty Crafting** ask what they are for. The Lore rises to expert, master and legendary by itself, and `CFCraftSpecialties` decides which kind a recipe is from its bench and material.
+- **Streetwise** and **Crafter's Appraisal** swap the skill rolled, **Experienced Tracker** tracks at full Speed for a penalty, **Risky Surgery** is a verb with the toolkit, and **Combat Climber**, **Dubious Knowledge**, **Experienced Professional** and **Bargain Hunter** (2 gp more at the start) change existing rolls or pay.
+
+An existing character whose background gives one of the three feats with a choice has an unanswered pick until its owner opens the editor. It does not stop them from readying up.
+
+The feats are written by `general_feats.py`. Regenerating had been dropping three hand edits, which are in the script now. `EveryWaveTwoOptionWorksOrSaysTba` had been failing on Mature Animal Companion, which `CFPetMath` reads by id, so the test names it. Tests: `CFBackgroundSkillFeatTest`, `CFBargainHunterPurseTest`.
+
 ## Stage 2J, 28 December 2026
 
 What a player in a monster's body chooses is on action buttons instead of verbs on itself: the Strikes in `CFMonsterAttacks`, beast techniques and their Grab, the hydra's attacks, werewolf shapes, Battle Cry, swarm and troop attacks, Form Up, Scamper and Frightful Moan. `CFMonsterButtonSystem` asks each feature for its buttons when a player attaches, refreshes which are lit and greyed four times a second, and deletes them when the player leaves, so an NPC carries none. A Strike that needs a held creature is greyed without one, and the choice falls back to the best other Strike when the prey gets away. Verbs other creatures use on a monster stayed: aiming at a hydra's heads, cutting a web, offering yourself to the yellow musk creeper. Icons are `_CF/Actions/monsters.rsi`, copied from CrystallPunk 14 and Crystall Edge (TheShuEd, CC-BY-SA-4.0), and stock ones.

@@ -67,7 +67,7 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
             // Only replay grants that ReconcileBuild can undo.
             if (returning && grant is not (CFGrantAction or CFGrantChosenAction or CFGrantLight or CFGrantSeek or CFGrantSpriteDream
                 or CFGrantKitsune or CFGrantStarOrb or CFGrantUnarmedAttack or CFGrantImprovisation
-                or CFGrantBalance { Cause: null } or CFGrantLore or CFGrantProficiency
+                or CFGrantBalance { Cause: null } or CFGrantLore or CFGrantAssurance or CFGrantCraftSpecialty or CFGrantAdditionalLore or CFGrantProficiency
                 or CFGrantFeat { Feat.Id: "CFUntrainedImprovisation" or "CFQuickDisguise" } or CFGrantSpellcasting { Entry: "innate:Kitsune" }
                 or CFGrantSense { Sense: CFSense.Darkvision or CFSense.LowLightVision })
                 && !(source == ArmamentsSource && grant is CFGrantChosen)

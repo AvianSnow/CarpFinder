@@ -72,8 +72,13 @@ public sealed partial class CFLadderCheckSystem : EntitySystem
 
         if (ladder.Comp.NeedsFreeHands)
         {
+            // Combat Climber keeps one hand for something else. A two-handed grip fills both.
+            var spare = options?.CombatClimber == true ? 1 : 0;
             foreach (var _ in _hands.EnumerateHeld(climber))
             {
+                if (spare-- > 0)
+                    continue;
+
                 _popup.PopupEntity(Loc.GetString("cf-zlevel-hands-full"), ladder, climber);
                 hold = Pause;
                 return false;

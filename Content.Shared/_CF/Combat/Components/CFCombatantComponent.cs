@@ -169,6 +169,10 @@ public sealed partial class CFCombatantComponent : Component
     [DataField, AutoNetworkedField]
     public List<string> LoreNames = new();
 
+    /// <summary>Additional Lore: Lore goes up a rank by itself at levels 3 and 7.</summary>
+    [DataField, AutoNetworkedField]
+    public bool AdditionalLore;
+
     /// <summary>Taken from first by damage. Given and spent through <see cref="CFTemporaryHpSystem"/>.</summary>
     [DataField, AutoNetworkedField]
     public int TemporaryHp;

@@ -429,7 +429,8 @@ public sealed class CFWave2Test : GameTest
             foreach (var feat in Server.ProtoMan.EnumeratePrototypes<CFFeatPrototype>().Where(feat => feat.Class is { } id && classes.Contains(id)))
             {
                 var text = loc.GetString(feat.Description);
-                var works = feat.Grants.Count > 0 || feat.Choices.Count > 0 || feat.TrainedSkills.Count > 0 || feat.Lores.Count > 0;
+                // CFPetMath reads the companion feats by id.
+                var works = feat.ID == "CFMatureAnimalCompanionRanger" || feat.Grants.Count > 0 || feat.Choices.Count > 0 || feat.TrainedSkills.Count > 0 || feat.Lores.Count > 0;
                 if (!works && !text.Contains("TBA") && !text.Contains("implemented later") && !text.Contains("ot applied in play"))
                     unmarked.Add(feat.ID);
             }

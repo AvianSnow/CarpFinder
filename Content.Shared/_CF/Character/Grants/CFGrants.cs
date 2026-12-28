@@ -43,6 +43,40 @@ public sealed partial class CFGrantLore : CFGrant
     }
 }
 
+/// <summary>Assurance: the skill picked for the option can be used without a roll. See <see cref="CFSkillFeatSystem"/>.</summary>
+public sealed partial class CFGrantAssurance : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        if (CFOptionChoices.NamedPick(entities, args) is { } skill)
+            entities.System<CFSkillFeatSystem>().SetAssuredSkill(args.Mob, skill);
+    }
+}
+
+/// <summary>Specialty Crafting: a bonus to Craft the kind of goods picked for the option.</summary>
+public sealed partial class CFGrantCraftSpecialty : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        if (CFOptionChoices.NamedPick(entities, args) is { } pick
+            && Enum.TryParse<Content.Shared.CF.Crafting.CFCraftSpecialty>(pick, out var specialty))
+            entities.EnsureComponent<CFSkillFeatsComponent>(args.Mob).Specialty = specialty;
+    }
+}
+
+/// <summary>Additional Lore: the Lore picked for the option, which gets better by itself at levels 3 and 7.</summary>
+public sealed partial class CFGrantAdditionalLore : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        var combat = entities.EnsureComponent<CFCombatantComponent>(args.Mob);
+        combat.AdditionalLore = true;
+        entities.Dirty(args.Mob, combat);
+        if (CFOptionChoices.NamedPick(entities, args) is { } pick)
+            new CFGrantLore { Lore = Loc.GetString(CFOptionChoices.NamedLabel(CFOptionChoices.NamedPrefix + pick)) }.Apply(entities, args);
+    }
+}
+
 /// <summary>The tome's two skills are lent until daily preparation or loss of the book.</summary>
 public sealed partial class CFGrantTomeTraining : CFGrant
 {

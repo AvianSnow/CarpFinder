@@ -36,6 +36,9 @@ public sealed partial class CFSkillActionSystem : EntitySystem
     private const float QuickRepairSeconds = 3f;
     private const float TrackSeconds = 3f;
 
+    /// <summary>Farther than this while looking for tracks counts as looking on the move.</summary>
+    private const float TrackStillTiles = 0.5f;
+
     /// <summary>What Subsist and Track have to beat. The rules set it by the place.</summary>
     private const int WildernessDc = 15;
 
@@ -262,6 +265,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         public bool Forager => Comp?.Forager == true;
         public bool QuickRepair => Comp?.QuickRepair == true;
         public bool AcrobaticPerformer => Comp?.AcrobaticPerformer == true;
+        public bool ExperiencedTracker => Comp?.ExperiencedTracker == true;
         public bool RobustRecovery => Comp?.RobustRecovery == true;
     }
 
@@ -457,9 +461,11 @@ public sealed partial class CFSkillActionSystem : EntitySystem
             return;
         }
 
+        skills.TrackFrom = _transform.GetMapCoordinates(user);
+
         _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, TrackSeconds, new CFTrackDoAfterEvent(), eventTarget: user)
         {
-            BreakOnMove = true,
+            BreakOnMove = !Options(user).ExperiencedTracker,
             BreakOnDamage = true,
         });
     }
@@ -471,19 +477,24 @@ public sealed partial class CFSkillActionSystem : EntitySystem
             return;
 
         args.Handled = true;
-        Track(ent);
+        var here = _transform.GetMapCoordinates(ent);
+        var moved = here.MapId != ent.Comp.TrackFrom.MapId
+            || (here.Position - ent.Comp.TrackFrom.Position).Length() > TrackStillTiles;
+        Track(ent, moved);
     }
 
     /// <summary>
     /// Survival against DC 15. A success shows the trails creatures have left for a minute, and a critical success
     /// for five: the same trails a creature with the Scent sense sniffs out.
     /// </summary>
-    public CFDegree Track(EntityUid user)
+    /// <param name="moving">Experienced Tracker looks on the move, at -5 for anyone short of a master.</param>
+    public CFDegree Track(EntityUid user, bool moving = false)
     {
         var skills = EnsureComp<CFSkillActionsComponent>(user);
         var now = _timing.CurTime;
         skills.NextTrack = now + TrackCooldown;
-        var degree = _conditions.RollSkillAgainst(user, "Survival", CFAbility.Wisdom, WildernessDc, out _);
+        var degree = _conditions.RollSkillAgainst(user, "Survival", CFAbility.Wisdom, WildernessDc, out _,
+            itemBonus: TrackPenalty(user, moving));
         if (!degree.IsSuccess())
         {
             _popup.PopupEntity(Loc.GetString("cf-skill-track-fail"), user, user);
@@ -500,6 +511,11 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         skills.TrackingUntil = now + (degree == CFDegree.CriticalSuccess ? CriticalTrackTime : TrackTime);
         _popup.PopupEntity(Loc.GetString("cf-skill-track-found"), user, user);
         return degree;
+    }
+
+    public int TrackPenalty(EntityUid user, bool moving)
+    {
+        return moving && Rank(user, "Survival") < CFProficiencyRank.Master ? -5 : 0;
     }
 
     /// <summary>Covering tracks: half Speed, and no scent trail is laid. Trained in Survival.</summary>

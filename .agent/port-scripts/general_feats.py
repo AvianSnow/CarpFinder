@@ -72,6 +72,20 @@ WORKING = {
     'Intimidating Glare': ['  grants:', '  - !type:CFGrantOption', '    option: IntimidatingGlare'],
     'Virtuosic Performer': ['  grants:', '  - !type:CFGrantBonus', '    stat: SkillChecks', '    type: Circumstance', '    value: 1', '    skill: Performance'],
     'Pet': ['  grants:', '  - !type:CFGrantPet', '    kind: Familiar'],
+    'Student of the Canon': ['  grants:', '  - !type:CFGrantOption', '    option: StudentOfTheCanon'],
+    'Untrained Improvisation': ['  grants:', '    - !type:CFGrantImprovisation'],
+    # What the most backgrounds give, 28 December 2026.
+    'Streetwise': ['  grants:', '  - !type:CFGrantOption', '    option: Streetwise'],
+    'Dubious Knowledge': ['  grants:', '  - !type:CFGrantOption', '    option: DubiousKnowledge'],
+    'Experienced Professional': ['  grants:', '  - !type:CFGrantOption', '    option: ExperiencedProfessional'],
+    "Crafter's Appraisal": ['  grants:', '  - !type:CFGrantOption', '    option: CraftersAppraisal'],
+    'Experienced Tracker': ['  grants:', '  - !type:CFGrantOption', '    option: ExperiencedTracker'],
+    'Combat Climber': ['  grants:', '  - !type:CFGrantOption', '    option: CombatClimber'],
+    'Risky Surgery': ['  grants:', '  - !type:CFGrantOption', '    option: RiskySurgery'],
+    'Bargain Hunter': ['  grants:', '  - !type:CFGrantOption', '    option: BargainHunter'],
+    'Assurance': ['  choices:', '  - kind: Named', '    options: [Acrobatics, Arcana, Athletics, Crafting, Deception, Diplomacy, Intimidation, Lore, Medicine, Nature, Occultism, Performance, Religion, Society, Stealth, Survival, Thievery]', '  grants:', '  - !type:CFGrantAssurance'],
+    'Specialty Crafting': ['  choices:', '  - kind: Named', '    options: [Blacksmithing, Glassmaking, Leatherworking, Stonemasonry, Tailoring, Woodworking]', '  grants:', '  - !type:CFGrantCraftSpecialty'],
+    'Additional Lore': ['  trainedSkills:', '  - Lore', '  choices:', '  - kind: Named', '    options: [LoreAcademia, LoreArchitecture, LoreCircus, LoreEngineering, LoreFarming, LoreFishing, LoreFortuneTelling, LoreGames, LoreGuild, LoreHerbalism, LoreHunting, LoreLabor, LoreLegal, LoreLibrary, LoreMercantile, LoreMidwifery, LoreMilling, LoreMining, LoreSailing, LoreScouting, LoreScribing, LoreStabling, LoreTanning, LoreTheater, LoreUnderworld, LoreWarfare]', '  grants:', '  - !type:CFGrantAdditionalLore'],
 }
 
 
@@ -102,7 +116,9 @@ NOTES = {
     'Bon Mot': "Spend one action to roll Diplomacy against Will within 30 feet. Success lowers Perception and Will by 2, or 3 on a critical success, for a minute or until a retort. Critical failure gives you a penalty of 2 for a minute or until your next successful Bon Mot.",
     'Cat Fall': 'A fall counts as 10 feet shorter for you, which is one level.',
     'Continual Recovery': 'A creature you Treat Wounds on can be treated again after a sixth of the usual wait.',
-    'Dirty Trick': "Spend one action on a Thievery attack against Reflex. The foe is clumsy 1 for a round. A critical success lasts until the foe spends an action with a free hand to fix it. On a critical failure, you fall prone.",
+    'Dirty Trick': "With a free hand, spend one action on a Thievery attack against Reflex. The foe is clumsy 1 for a round. A critical success lasts until the foe spends an action with a free hand to fix it. On a critical failure, you fall prone.",
+    'Student of the Canon': "A critical failure on Religion checks to decipher religious writing or recall tenets becomes a failure. When recalling your own faith's tenets, a failure becomes a success and a success becomes a critical success.",
+    'Untrained Improvisation': "Add your level minus 2 to untrained skill checks. This improves to level minus 1 at level 5 and your full level at level 7. Trained actions still require training.",
     'Fascinating Performance': "Spend one action to fascinate a foe within 30 feet for 6 seconds. A foe in combat requires a critical success. At expert Performance, right-click yourself to include up to four foes. At master, you can include ten. Observers are immune for one world hour after each attempt.",
     'Forager': 'Subsist (right-click yourself, Forage) never does worse than a success, and you find twice as much food.',
     'Intimidating Glare': 'You Demoralize with a look. You do not take -4 against a creature that does not understand the language you speak.',
@@ -116,6 +132,17 @@ NOTES = {
     'Quick Squeeze': 'Squeeze through a rock crevice at half your Speed instead of spending 15 seconds per tile.',
     'Robust Recovery': 'When you succeed at Treat Poison or Treat Disease, the patient gets +4 to the next save instead of +2.',
     'Virtuosic Performer': '+1 circumstance bonus to Performance checks.',
+    "Streetwise": "Gather Information with Society when you are better at it than at Diplomacy. Knowing local news with no one to ask is TBA.",
+    "Dubious Knowledge": "When you fail to Recall Knowledge, you learn one true thing and one false thing, and cannot tell which is which. A critical failure still only misleads you.",
+    "Experienced Professional": "When you Earn Income with Lore, a critical failure is a failure. At expert Lore, a failure pays twice as much.",
+    "Crafter's Appraisal": "Identify Magic on an item with Crafting when that is your best skill for it. The item's tradition never makes it harder.",
+    "Experienced Tracker": "Look for tracks (right-click yourself) without standing still. Moving while you look gives -5 to the check, unless you are a master of Survival.",
+    "Combat Climber": "Climb with one hand full. The other must be free, so a weapon held in both hands has to go.",
+    "Risky Surgery": "Right-click a patient with a healer's toolkit for risky surgery. It deals 1d8 slashing damage first. You then get +2 to Treat Wounds, and a success is a critical success.",
+    "Bargain Hunter": "Earn Income with Diplomacy at a quest board. If you have this feat from level 1, you start with 2 gp more. Hunting for a discount on one item is TBA.",
+    "Assurance": "Pick a skill. While you are trained in it, a button beside the temperature icon switches Assurance on or off. While it is on you do not roll that skill: the result is 10 plus your proficiency bonus, with no other bonus or penalty.",
+    "Specialty Crafting": "Pick a kind of goods. You get +1 to Craft them at a workbench, or +2 as a master of Crafting. What a recipe takes most of decides its kind.",
+    "Additional Lore": "Pick a Lore and become trained in it. Your Lore improves to expert at level 3 and master at level 7.",
 }
 
 

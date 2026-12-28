@@ -55,8 +55,9 @@ public sealed partial class CFTreatingComponent : Component
 public sealed partial class CFTreatWoundsDoAfterEvent : DoAfterEvent
 {
     [DataField] public int Dc;
+    [DataField] public bool Risky;
 
-    public override DoAfterEvent Clone() => new CFTreatWoundsDoAfterEvent { Dc = Dc };
+    public override DoAfterEvent Clone() => new CFTreatWoundsDoAfterEvent { Dc = Dc, Risky = Risky };
 }
 
 /// <summary>
@@ -150,6 +151,15 @@ public sealed partial class CFMedicineSystem : EntitySystem
 
         var user = args.User;
         var max = Dcs(user).Dc;
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.RiskySurgery == true)
+        {
+            args.Verbs.Add(new UtilityVerb
+            {
+                Text = Loc.GetString("cf-medicine-risky", ("dc", max)),
+                Act = () => StartWithToolkit(toolkit, user, patient, max, risky: true),
+            });
+        }
+
         if (max == 15)
             return;
 
@@ -166,7 +176,7 @@ public sealed partial class CFMedicineSystem : EntitySystem
         }
     }
 
-    private void StartWithToolkit(EntityUid toolkit, EntityUid user, EntityUid target, int dc)
+    private void StartWithToolkit(EntityUid toolkit, EntityUid user, EntityUid target, int dc, bool risky = false)
     {
         if (!CanTreat(user) || !IsPatient(target))
             return;
@@ -177,14 +187,14 @@ public sealed partial class CFMedicineSystem : EntitySystem
             return;
         }
 
-        TryStartTreatment(toolkit, user, target, dc);
+        TryStartTreatment(toolkit, user, target, dc, risky);
     }
 
     /// <summary>
     /// Starts Treat Wounds. The healer holds the patient still, and the patient can try to Escape, which ends it.
     /// The first of its actions is paid now and the rest as it goes, so running out of actions also ends it.
     /// </summary>
-    public bool TryStartTreatment(EntityUid toolkit, EntityUid user, EntityUid target, int? difficulty = null)
+    public bool TryStartTreatment(EntityUid toolkit, EntityUid user, EntityUid target, int? difficulty = null, bool risky = false)
     {
         var max = Dcs(user).Dc;
         var dc = difficulty ?? max;
@@ -208,7 +218,7 @@ public sealed partial class CFMedicineSystem : EntitySystem
             EntityManager,
             user,
             TreatSeconds,
-            new CFTreatWoundsDoAfterEvent { Dc = dc },
+            new CFTreatWoundsDoAfterEvent { Dc = dc, Risky = risky },
             eventTarget: toolkit,
             target: target,
             used: toolkit)
@@ -251,7 +261,7 @@ public sealed partial class CFMedicineSystem : EntitySystem
 
         args.Handled = true;
         if (_net.IsServer)
-            TreatWounds(args.User, target, args.Dc);
+            TreatWounds(args.User, target, args.Dc, args.Risky);
     }
 
     private void EndTreatment(EntityUid healer)
@@ -318,13 +328,24 @@ public sealed partial class CFMedicineSystem : EntitySystem
     }
 
     /// <summary>The check at the end of Treat Wounds. Higher ranks take a harder DC for more healing.</summary>
-    public CFDegree TreatWounds(EntityUid user, EntityUid target, int? difficulty = null)
+    public CFDegree TreatWounds(EntityUid user, EntityUid target, int? difficulty = null, bool risky = false)
     {
         var dc = difficulty ?? Dcs(user).Dc;
         if (dc > Dcs(user).Dc || !Difficulties.TryGetValue(dc, out var bonus))
             return CFDegree.Failure;
 
-        var degree = RollMedicine(user, dc);
+        // Risky Surgery: the cut comes first, and a patient it kills is past treating.
+        if (risky)
+        {
+            _effects.DealDamage(user, target, RollDice(1), "Slashing", false);
+            if (!IsPatient(target))
+                return CFDegree.Failure;
+        }
+
+        var degree = RollMedicine(user, dc, risky ? 2 : 0);
+        if (risky && degree == CFDegree.Success)
+            degree = CFDegree.CriticalSuccess;
+
         // Continual Recovery: 10 minutes in place of an hour, which is a sixth of the wait here too.
         var wait = CompOrNull<CFCombatOptionsComponent>(user)?.ContinualRecovery == true ? TreatImmunity / 6 : TreatImmunity;
         Comp(target).TreatWoundsUntil = _timing.CurTime + wait;
@@ -439,8 +460,11 @@ public sealed partial class CFMedicineSystem : EntitySystem
     }
 
     /// <summary>A Medicine check. A Chirurgeon rolls Crafting when that is the better modifier.</summary>
-    public CFDegree RollMedicine(EntityUid user, int dc)
+    /// <param name="circumstance">A circumstance bonus to this check. The highest counts, as always.</param>
+    public CFDegree RollMedicine(EntityUid user, int dc, int circumstance = 0)
     {
+        int Extra(string skill) => _conditions.SkillBonus(user, skill, circumstanceFloor: circumstance) - _conditions.SkillBonus(user, skill);
+
         // Natural Medicine: Nature, when it is the better of the two.
         if (CompOrNull<CFCombatOptionsComponent>(user)?.NaturalMedicine == true
             && TryComp(user, out CFCombatantComponent? natural)
@@ -448,7 +472,7 @@ public sealed partial class CFMedicineSystem : EntitySystem
             && CFDefense.SkillModifier(_prototypes, natural, naturalScores, "Nature", CFAbility.Wisdom, 0)
             > CFDefense.SkillModifier(_prototypes, natural, naturalScores, Skill, CFAbility.Wisdom, 0))
         {
-            return _conditions.RollSkillAgainst(user, "Nature", CFAbility.Wisdom, dc, out _);
+            return _conditions.RollSkillAgainst(user, "Nature", CFAbility.Wisdom, dc, out _, itemBonus: Extra("Nature"));
         }
 
         if (UsesCrafting(user)
@@ -457,7 +481,7 @@ public sealed partial class CFMedicineSystem : EntitySystem
             && CFDefense.SkillModifier(_prototypes, combat, abilities, "Crafting", CFAbility.Intelligence, 0)
             > CFDefense.SkillModifier(_prototypes, combat, abilities, Skill, CFAbility.Wisdom, 0))
         {
-            return _conditions.RollSkillAgainst(user, "Crafting", CFAbility.Intelligence, dc, out _);
+            return _conditions.RollSkillAgainst(user, "Crafting", CFAbility.Intelligence, dc, out _, itemBonus: Extra("Crafting"));
         }
 
         // Officer's Medical Training: Intelligence in place of Wisdom, when it is the better of the two.

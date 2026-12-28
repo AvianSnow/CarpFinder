@@ -217,7 +217,9 @@ public sealed partial class CFManeuverSystem
             && (degree == CFDegree.CriticalSuccess || degree == CFDegree.Success && style.MasterMonsterHunter))
             _bonuses.ShareHunt(user, target, style.MonsterWarden);
 
-        var text = RecallText(target, level, degree);
+        var text = degree == CFDegree.Failure && style is { DubiousKnowledge: true }
+            ? DubiousText(target, level)
+            : RecallText(target, level, degree);
         _examine.SendExamineTooltip(user, target, FormattedMessage.FromMarkupOrThrow(text), getVerbs: false, centerAtCursor: false);
         return degree;
     }
@@ -270,10 +272,10 @@ public sealed partial class CFManeuverSystem
                 bestKeen += esoteric - bestModifier;
         }
 
-        // The roll works the modifier out again without it, so the level comes off the DC, which is the same thing.
+        // The roll works the modifier out again, so what it does not count is passed along. Assurance then leaves it out.
         var extra = _conditions.SkillBonus(user, best.Skill, circumstanceFloor: circumstance)
                     - _conditions.SkillBonus(user, best.Skill);
-        return _conditions.RollSkillAgainst(user, best.Skill, best.Ability, dc - bestKeen - extra, out _);
+        return _conditions.RollSkillAgainst(user, best.Skill, best.Ability, dc, out _, itemBonus: bestKeen + extra);
     }
 
     public bool Whisper(EntityUid user, EntityUid target)
@@ -286,6 +288,15 @@ public sealed partial class CFManeuverSystem
         text += weaknesses.Length > 0 ? weaknesses : "\n" + Loc.GetString("cf-whispers-none");
         _examine.SendExamineTooltip(user, target, FormattedMessage.FromMarkupOrThrow(text), getVerbs: false, centerAtCursor: false);
         return true;
+    }
+
+    /// <summary>Dubious Knowledge: a failure recalls one thing that is true and one that is not, in no telling order.</summary>
+    public string DubiousText(EntityUid target, int level)
+    {
+        var truth = RecallText(target, level, CFDegree.Success);
+        var error = RecallText(target, level, CFDegree.CriticalFailure);
+        var (first, second) = _random.Next(2) == 0 ? (truth, error) : (error, truth);
+        return Loc.GetString("cf-act-recall-dubious") + "\n" + first + "\n" + second;
     }
 
     public string RecallText(EntityUid target, int level, CFDegree degree)

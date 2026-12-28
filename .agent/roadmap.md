@@ -28,7 +28,7 @@ The feature scan detects configured effects. Verify behavior in play before clos
 | --- | ---: | ---: |
 | Heritages | 135 / 154 | 19 |
 | Ancestry feats | 159 / 263 | 104 |
-| General and skill feats | 50 / 132 | 82 |
+| General and skill feats (28 December) | 63 / 132 | 69 |
 | Class feats | 439 / 609 | 169 missing, 1 partial |
 
 The scan found no placeholders among 269 class features. Individual mechanics still need review. Of 324 backgrounds, 259 declare `skillFeats`. Check the other 65 against their descriptions before counting gaps.
@@ -257,6 +257,14 @@ The Tools build and 394 tests passed after the Stage 3C fixes. A Kitsune spawned
 
 The Tools build and 398 tests passed, including journal and gameplay checks. The weathered prayer page spawned in a 3m07s headless round. The client returned to the menu cleanly. The linter reported the same 262 unrelated errors.
 
+### Stage 4B. Skill feats backgrounds give — complete
+
+- [x] Make the most widely granted feats work: Assurance, Additional Lore, Specialty Crafting, Streetwise, Dubious Knowledge, Experienced Professional, Crafter's Appraisal, Experienced Tracker, Combat Climber, Risky Surgery and Bargain Hunter.
+- [x] Ask for the skill, Lore or craft when a background gives Assurance, Additional Lore or Specialty Crafting, and answer it on the premade heroes that have one.
+- [ ] TBA in them: Streetwise's Recall Knowledge without asking around, and Bargain Hunter's discount on items.
+
+The Tools build and all 1,633 tests in the wider run passed. A headless client stayed in the local round for 3m23s with clean logs. The linter reported the same 262 unrelated errors.
+
 ### Background follow-ups
 
 - [x] Group all 324 backgrounds by granted feat. Of the 261 that grant feats, three list two feats. Two other backgrounds name a feat only in their description. The feature scan lists these and ranks missing effects by the number of affected backgrounds.
@@ -269,7 +277,9 @@ The Tools build and 398 tests passed, including journal and gameplay checks. The
 
 ### General and skill feats
 
-- [ ] First the ones other options hand out: Combat Climber, Terrain Stalker, Specialty Crafting, Untrained Improvisation, Adopted Ancestry, Assurance, Shameless Request, Snare Crafting.
+- [ ] Next by how many backgrounds give them: Recognize Spell (7), Oddity Identification and Train Animal (6), Courtly Graces, Experienced Smuggler and Terrain Expertise (5).
+- [ ] Others that options hand out: Terrain Stalker, Adopted Ancestry, Shameless Request, Snare Crafting.
+- [ ] The attribute and feat prerequisites `prerequisites.py` writes are missing from the general feats in the game (Constitution +2, Strength +3, Cat Fall, Streetwise and the like). Running it also changes class, ancestry and archetype feats, so read its diff first.
 - [ ] Weapon Proficiency gives martial weapons only, not the advanced one a martial-trained character should get. Toughness and Fleet do not show in the builder's preview.
 - [ ] 119 prerequisites are still text only (familiars, class features, an innovation, a focus pool, an age).
 

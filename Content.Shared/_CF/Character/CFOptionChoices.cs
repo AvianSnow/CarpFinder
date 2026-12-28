@@ -29,6 +29,13 @@ public static class CFOptionChoices
         return "cf-pick-" + value[NamedPrefix.Length..].ToLowerInvariant();
     }
 
+    /// <summary>The named answer to the option a grant belongs to, without its prefix, or null when none was made.</summary>
+    public static string? NamedPick(IEntityManager entities, Grants.CFGrantArgs args)
+    {
+        var pick = entities.System<CFCharacterFeatureSystem>().Pick(args.Mob, args.Source);
+        return pick != null && pick.StartsWith(NamedPrefix, StringComparison.Ordinal) ? pick[NamedPrefix.Length..] : null;
+    }
+
     /// <summary>Everything the build has to pick for what it has by <paramref name="level"/>.</summary>
     public static List<CFOptionSlot> Slots(
         IPrototypeManager prototypes,

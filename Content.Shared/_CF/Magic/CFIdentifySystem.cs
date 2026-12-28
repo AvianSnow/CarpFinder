@@ -256,6 +256,16 @@ public sealed partial class CFIdentifySystem : EntitySystem
         }
 
         var best = int.MinValue;
+
+        // Crafter's Appraisal: how an item was made says what it does, whatever its tradition.
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.CraftersAppraisal == true
+            && CFDefense.CanAttemptTrainedAction(_prototypes, combat, "Crafting"))
+        {
+            skill = "Crafting";
+            best = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability,
+                _conditions.SkillBonus(user, skill) + SeerBonus(user, skill));
+        }
+
         foreach (var option in Skills)
         {
             if (!CFDefense.CanAttemptTrainedAction(_prototypes, combat, option.Skill))

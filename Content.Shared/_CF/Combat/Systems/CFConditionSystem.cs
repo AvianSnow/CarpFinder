@@ -1165,11 +1165,17 @@ public sealed partial class CFConditionSystem : EntitySystem
             || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return results;
 
-        var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability,
-            adjustment + SkillBonus(user, skill), Frightened(user)) + TakeAid(user);
-        if (ability == CFAbility.Dexterity)
-            mod += _armor.CheckPenalty(user, skill, ability, false) - Clumsy(user);
-        var d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: false, out var altered);
+        var altered = true;
+        var d20 = AssuredDie;
+        if (!IsAssured(user, skill, out var mod, out var cancelled))
+        {
+            mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability,
+                adjustment + SkillBonus(user, skill), Frightened(user)) + TakeAid(user);
+            if (ability == CFAbility.Dexterity)
+                mod += _armor.CheckPenalty(user, skill, ability, false) - Clumsy(user);
+            d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: cancelled, out altered);
+        }
+
         var total = d20 + mod;
         foreach (var target in listeners)
         {
@@ -1188,9 +1194,14 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <summary>A d20 against a DC with a skill modifier already worked out, with the creature's reactions to a bad roll.</summary>
     private CFDegree RollSkillCheck(EntityUid user, string skill, int modifier, int dc)
     {
-        var d20 = _random.Next(1, 21);
+        var assured = IsAssured(user, skill, out var steady, out _);
+        if (assured)
+            modifier = steady;
+
+        var d20 = assured ? AssuredDie : _random.Next(1, 21);
         var total = d20 + modifier;
-        return _reactions.AnswerSkillCheck(user, skill, d20, modifier, dc, ref total, CFDegrees.DegreeOfSuccess(d20, modifier, dc));
+        return _reactions.AnswerSkillCheck(user, skill, d20, modifier, dc, ref total,
+            CFDegrees.DegreeOfSuccess(d20, modifier, dc), fortune: assured);
     }
 
     public bool TryDemoralize(EntityUid user, EntityUid target, int circumstance = 0)
@@ -1416,6 +1427,21 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (!TryComp(user, out CFCombatantComponent? combat) || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return CFDegree.Failure;
 
+        if (IsAssured(user, skill, out var steady, out _))
+        {
+            // The penalty does not apply to the result, but the attempt still counts as an attack.
+            if (attackTrait)
+                _actions.TakeAttackMap(user, map, agile);
+            var against = disarm ? DisarmDc(target) : 10 + DefenseModifier(target, defense);
+            if (!disarm && attackTrait && skill == "Athletics")
+                against += _bonuses.Total(target, CFBonusStat.ManeuverDc);
+
+            d20 = AssuredDie;
+            total = d20 + steady;
+            return _reactions.AnswerGroupSkillCheck(user, skill, ref d20, steady, against, ref total,
+                CFDegrees.DegreeOfSuccess(d20, steady, against), fortune: true);
+        }
+
         var aid = TakeAid(user);
         var floor = disarm ? Math.Max(0, aid) : 0;
         if (disarm)
@@ -1492,9 +1518,14 @@ public sealed partial class CFConditionSystem : EntitySystem
     public CFDegree RollSkillAgainst(EntityUid user, string skill, CFAbility ability, int dc,
         out int total, out int d20, bool attackTrait = false, int itemBonus = 0)
     {
-        var mod = SkillCheckModifier(user, skill, ability, attackTrait, itemBonus) + TakeAid(user);
+        var altered = true;
+        d20 = AssuredDie;
+        if (!IsAssured(user, skill, out var mod, out var cancelled))
+        {
+            mod = SkillCheckModifier(user, skill, ability, attackTrait, itemBonus) + TakeAid(user);
+            d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: cancelled, out altered);
+        }
 
-        d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: false, out var altered);
         total = d20 + mod;
         return _reactions.AnswerGroupSkillCheck(user, skill, ref d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc), altered);
     }

@@ -177,6 +177,31 @@ public sealed partial class CFCombatOptionsComponent : Component
 
     [DataField]
     public bool LieToMe;
+
+    // General skill feats, each read by the action it changes.
+    [DataField]
+    public bool Streetwise;
+
+    [DataField]
+    public bool DubiousKnowledge;
+
+    [DataField]
+    public bool ExperiencedProfessional;
+
+    [DataField]
+    public bool CraftersAppraisal;
+
+    [DataField]
+    public bool ExperiencedTracker;
+
+    [DataField]
+    public bool CombatClimber;
+
+    [DataField]
+    public bool RiskySurgery;
+
+    [DataField]
+    public bool BargainHunter;
     [DataField, AutoNetworkedField] public bool ScoundrelsSurprise;
     [DataField, AutoNetworkedField] public bool AnthropomorphicShape;
     [DataField, AutoNetworkedField] public bool StormBorn;
@@ -1223,6 +1248,14 @@ public enum CFCombatOption : byte
     CrashingSlam,
     BladeBrake,
     CheatersAlwaysProsper,
+    Streetwise,
+    DubiousKnowledge,
+    ExperiencedProfessional,
+    CraftersAppraisal,
+    ExperiencedTracker,
+    CombatClimber,
+    RiskySurgery,
+    BargainHunter,
 }
 
 public enum CFPointMark : byte

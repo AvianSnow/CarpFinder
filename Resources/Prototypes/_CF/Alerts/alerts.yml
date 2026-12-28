@@ -77,3 +77,26 @@
     state: eye_up
   name: cf-alert-look-down-name
   description: cf-alert-look-down-desc
+
+- type: alertCategory
+  id: CFAssurance
+
+# Shown to a character with the Assurance feat. Clicking it switches between rolling the picked skill and taking 10.
+- type: alert
+  id: CFAssuranceOff
+  category: CFAssurance
+  clickEvent: !type:CFAssuranceAlertEvent
+  icons:
+  - sprite: Objects/Fun/dice.rsi
+    state: d20_20
+  name: cf-alert-assurance-off-name
+  description: cf-alert-assurance-off-desc
+
+- type: alert
+  id: CFAssuranceOn
+  parent: CFAssuranceOff
+  icons:
+  - sprite: Objects/Fun/dice.rsi
+    state: d20_10
+  name: cf-alert-assurance-on-name
+  description: cf-alert-assurance-on-desc

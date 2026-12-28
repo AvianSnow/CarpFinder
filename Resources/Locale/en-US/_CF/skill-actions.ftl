@@ -36,6 +36,7 @@ cf-dance-immune = This observer has already watched your performance.
 cf-job-crafting = Make goods
 cf-job-lore = Advise a customer
 cf-job-performance = Put on a show
+cf-job-diplomacy = Hunt for bargains to resell
 cf-job-start = Earn Income — { $job } ({ $pay } on success, once per round)
 cf-job-paid = You earned { $pay } for today's work.
 cf-job-unpaid = The job went badly. You earned nothing today.

@@ -19,6 +19,7 @@ public sealed partial class CFSkillActionSystem
         CFAbilitySkill.Crafting,
         CFAbilitySkill.Lore,
         CFAbilitySkill.Performance,
+        CFAbilitySkill.Diplomacy,
     };
 
     [SubscribeLocalEvent]
@@ -47,6 +48,7 @@ public sealed partial class CFSkillActionSystem
         level = 0;
         rank = CFProficiencyRank.Untrained;
         if (skill is not (CFAbilitySkill.Crafting or CFAbilitySkill.Performance or CFAbilitySkill.Lore)
+            && !(skill == CFAbilitySkill.Diplomacy && CompOrNull<CFCombatOptionsComponent>(user)?.BargainHunter == true)
             || !HasComp<CFQuestBoardComponent>(board)
             || !TryComp(user, out CFCombatantComponent? combat) || !HasComp<CFAbilityScoreComponent>(user)
             || CompOrNull<CFSkillActionsComponent>(user)?.Worked == true
@@ -83,9 +85,13 @@ public sealed partial class CFSkillActionSystem
         args.Handled = true;
         ent.Comp.Worked = true;
         Dirty(ent);
-        var ability = args.Skill == CFAbilitySkill.Performance ? CFAbility.Charisma : CFAbility.Intelligence;
+        var ability = args.Skill is CFAbilitySkill.Performance or CFAbilitySkill.Diplomacy ? CFAbility.Charisma : CFAbility.Intelligence;
         var degree = _conditions.RollSkillAgainst(ent, args.Skill.ToString(), ability, CFCraftingRules.LevelDc(args.Level), out _);
-        var copper = CFEarnIncome.Pay(args.Level, rank, degree);
+        var professional = args.Skill == CFAbilitySkill.Lore
+            && CompOrNull<CFCombatOptionsComponent>(ent)?.ExperiencedProfessional == true;
+        var copper = professional
+            ? CFEarnIncome.ProfessionalPay(args.Level, rank, degree)
+            : CFEarnIncome.Pay(args.Level, rank, degree);
         EntityManager.System<CFCoinSystem>().Pay(ent, copper);
         var text = copper == 0 ? Loc.GetString("cf-job-unpaid")
             : Loc.GetString("cf-job-paid", ("pay", CFCoins.FormatPrice(copper)));

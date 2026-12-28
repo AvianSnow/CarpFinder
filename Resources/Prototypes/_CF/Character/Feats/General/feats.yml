@@ -20,7 +20,13 @@
   description: cf-feat-additional-lore-desc
   category: Skill
   level: 1
-  pendingAction: true
+  trainedSkills:
+  - Lore
+  choices:
+  - kind: Named
+    options: [LoreAcademia, LoreArchitecture, LoreCircus, LoreEngineering, LoreFarming, LoreFishing, LoreFortuneTelling, LoreGames, LoreGuild, LoreHerbalism, LoreHunting, LoreLabor, LoreLegal, LoreLibrary, LoreMercantile, LoreMidwifery, LoreMilling, LoreMining, LoreSailing, LoreScouting, LoreScribing, LoreStabling, LoreTanning, LoreTheater, LoreUnderworld, LoreWarfare]
+  grants:
+  - !type:CFGrantAdditionalLore
 
 - type: cfFeat
   id: CFAdoptedAncestry
@@ -107,7 +113,11 @@
   - "Fortune"
   prerequisites:
   - "trained in at least one skill"
-  pendingAction: true
+  choices:
+  - kind: Named
+    options: [Acrobatics, Arcana, Athletics, Crafting, Deception, Diplomacy, Intimidation, Lore, Medicine, Nature, Occultism, Performance, Religion, Society, Stealth, Survival, Thievery]
+  grants:
+  - !type:CFGrantAssurance
 
 - type: cfFeat
   id: CFAssuredIdentification
@@ -155,7 +165,9 @@
   - "Trained in Diplomacy"
   requiresSkill: Diplomacy
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: BargainHunter
 
 - type: cfFeat
   id: CFBattleMedicine
@@ -275,7 +287,9 @@
   - "Trained in Athletics"
   requiresSkill: Athletics
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: CombatClimber
 
 - type: cfFeat
   id: CFCommunalCrafting
@@ -349,7 +363,9 @@
   - "Trained in Crafting"
   requiresSkill: Crafting
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: CraftersAppraisal
 
 - type: cfFeat
   id: CFDeceptiveWorship
@@ -422,7 +438,9 @@
   level: 1
   prerequisites:
   - "trained in a skill with the Recall Knowledge action"
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: DubiousKnowledge
 
 - type: cfFeat
   id: CFExhortTheFaithful
@@ -446,7 +464,9 @@
   - "Trained in Lore"
   requiresSkill: Lore
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: ExperiencedProfessional
 
 - type: cfFeat
   id: CFExperiencedSmuggler
@@ -470,7 +490,9 @@
   - "Trained in Survival"
   requiresSkill: Survival
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: ExperiencedTracker
 
 - type: cfFeat
   id: CFExpressRider
@@ -1149,7 +1171,9 @@
   - "Trained in Medicine"
   requiresSkill: Medicine
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: RiskySurgery
 
 - type: cfFeat
   id: CFRobustHealth
@@ -1321,7 +1345,11 @@
   - "Trained in Crafting"
   requiresSkill: Crafting
   requiresRank: Trained
-  pendingAction: true
+  choices:
+  - kind: Named
+    options: [Blacksmithing, Glassmaking, Leatherworking, Stonemasonry, Tailoring, Woodworking]
+  grants:
+  - !type:CFGrantCraftSpecialty
 
 - type: cfFeat
   id: CFSteadyBalance
@@ -1346,7 +1374,9 @@
   - "Trained in Society"
   requiresSkill: Society
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: Streetwise
 
 - type: cfFeat
   id: CFStudentOfTheCanon

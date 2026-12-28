@@ -9,7 +9,10 @@ Each skill check is a d20 plus the skill's attribute modifier and your proficien
 - Skill increases at levels 3 and 5 raise one skill a rank. Before level 7 the highest rank you can reach this way is expert.
 
 ## Lore
-Lore is one skill here. Your background names your subject, such as Warfare Lore or Sailing Lore, but they all count as the same Lore skill. You use it for Recall Knowledge.
+Lore is one skill here. Your background names your subject, such as Warfare Lore or Sailing Lore, but they all count as the same Lore skill. You use it for Recall Knowledge, and to Earn Income at a quest board. The Additional Lore feat adds a subject and raises Lore by itself at levels 3 and 7.
+
+## Assurance
+With the Assurance feat you pick a skill, and a die appears beside the temperature icon. Click it to stop rolling that skill: every check comes to 10 plus your proficiency bonus, with no other bonus or penalty. Click it again to roll. It needs training in the skill.
 
 ## Using skills
 Most skills come up through actions. Athletics for Grapple, Shove, Trip and jumps; Acrobatics for Tumble Through; Deception for Feint; Intimidation for Demoralize; Stealth for Hide and Sneak; Medicine for Treat Wounds and Battle Medicine; Crafting at a workbench. Others are verbs: right-click something for Steal, Repair, Treat Poison or Track. The [textlink="Actions and controls" link="CFActions"] page has the full list.

@@ -140,7 +140,11 @@ public static class CFDefense
             prototypes.TryIndex(combat.BackgroundId, out background);
 
         var rank = CFSkills.GetSkillRank(cls, background, skill, combat.TrainedSkills);
-        return Best(combat, skill, CFSkills.RaiseRank(rank, combat.SkillIncreases.Count(id => id == skill), combat.Level));
+        var increases = combat.SkillIncreases.Count(id => id == skill);
+        if (skill == "Lore" && combat.AdditionalLore)
+            increases += CFSkills.AdditionalLoreIncreases(combat.Level);
+
+        return Best(combat, skill, CFSkills.RaiseRank(rank, increases, combat.Level));
     }
 
     public static CFProficiencyRank SkillRank(IPrototypeManager prototypes, CFCombatantComponent combat, string skill)

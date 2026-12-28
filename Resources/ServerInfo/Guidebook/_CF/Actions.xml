@@ -42,7 +42,7 @@ These have no button. Change the keys under Options, Controls, CarpFinder.
 ## Right-click yourself
 - [bold]Perform:[/bold] a Performance check everyone near can see the result of (1 action).
 - [bold]Forage (Subsist):[/bold] 12 seconds and a Survival check for a ration. You can try once every 15 minutes.
-- [bold]Look for tracks (Track):[/bold] 3 seconds and a Survival check, trained only. On a success you see the trails creatures have left for a minute.
+- [bold]Look for tracks (Track):[/bold] 3 seconds and a Survival check, trained only. On a success you see the trails creatures have left for a minute. With Experienced Tracker you can keep walking while you look, at -5 until you are a master.
 - [bold]Cover your tracks:[/bold] trained in Survival. You move at half Speed and leave no trail until you stop.
 
 ## Right-click something else
@@ -51,7 +51,7 @@ These have no button. Change the keys under Options, Controls, CarpFinder.
 - [bold]A damaged shield, then Repair:[/bold] 12 seconds and a Crafting check. A success restores 5 Hit Points and 5 more for each rank you have in Crafting.
 
 ## Helping
-- [bold]Click a creature with a healer's toolkit:[/bold] Treat Wounds. It takes 12 seconds and 3 actions spread across them, and needs training in Medicine. You hold your patient still until it is done, and if they break free it ends.
+- [bold]Click a creature with a healer's toolkit:[/bold] Treat Wounds. It takes 12 seconds and 3 actions spread across them, and needs training in Medicine. You hold your patient still until it is done, and if they break free it ends. With Risky Surgery, right-click the patient instead to cut first: 1d8 damage, then +2 to the check, and a success is a critical success.
 - [bold]Right-click a verdant seed in your hand:[/bold] grow it into a staff, a spear or a sling (1 action). Right-click the weapon to turn it back into the seed (1 action). Druids with Verdant Weapon have one.
 - [bold]Throw a potion:[/bold] it breaks. On a living creature it works as if they drank it. Anywhere else it is spilled, but a healing potion leaves a puddle, good for 5 minutes, that heals the first hurt creature to step in it or drink it (alt-click the puddle).
 - [bold]Combat mode, left-click a tree with a hatchet or battle axe:[/bold] chop it. No attack roll: a tree falls in 3 swings, a large one in 5, and drops logs. Click a log with the axe, out of combat mode, to split it into planks.

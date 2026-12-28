@@ -403,8 +403,8 @@ public sealed class CFLevelUpTest : GameTest
             var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
             var sent = xp.Build!.Clone();
 
-            var classFeat = CFLevelUp.FeatOptions(Protos, sent, xp.AncestryId, CFLevelSlot.ClassFeat, 2).First();
-            var skillFeat = CFLevelUp.FeatOptions(Protos, sent, xp.AncestryId, CFLevelSlot.SkillFeat, 2).First();
+            var classFeat = CFLevelUp.FeatOptions(Protos, sent, xp.AncestryId, CFLevelSlot.ClassFeat, 2).First(feat => feat.Choices.Count == 0);
+            var skillFeat = CFLevelUp.FeatOptions(Protos, sent, xp.AncestryId, CFLevelSlot.SkillFeat, 2).First(feat => feat.Choices.Count == 0);
             CFLevelUp.SetPick(sent, CFLevelSlot.ClassFeat, 2, classFeat.ID);
             CFLevelUp.SetPick(sent, CFLevelSlot.SkillFeat, 2, skillFeat.ID);
             sent.SkillIncreaseLevel3 = "Athletics";
@@ -515,8 +515,8 @@ public sealed class CFLevelUpTest : GameTest
             var hero = Hero(new CFCharacterBuildData { Class = "Fighter" });
             var xp = SEntMan.GetComponent<CFExperienceComponent>(hero);
             var sent = xp.Build!.Clone();
-            CFLevelUp.SetPick(sent, CFLevelSlot.ClassFeat, 2, CFLevelUp.FeatOptions(Protos, sent, xp.AncestryId, CFLevelSlot.ClassFeat, 2).First().ID);
-            CFLevelUp.SetPick(sent, CFLevelSlot.SkillFeat, 2, CFLevelUp.FeatOptions(Protos, sent, xp.AncestryId, CFLevelSlot.SkillFeat, 2).First().ID);
+            CFLevelUp.SetPick(sent, CFLevelSlot.ClassFeat, 2, CFLevelUp.FeatOptions(Protos, sent, xp.AncestryId, CFLevelSlot.ClassFeat, 2).First(feat => feat.Choices.Count == 0).ID);
+            CFLevelUp.SetPick(sent, CFLevelSlot.SkillFeat, 2, CFLevelUp.FeatOptions(Protos, sent, xp.AncestryId, CFLevelSlot.SkillFeat, 2).First(feat => feat.Choices.Count == 0).ID);
 
             var unfilled = CFLevelUp.UnfilledSlots(Protos, sent, xp.AncestryId, 2, new Dictionary<CFAbility, int>());
             Assert.That(unfilled, Is.Empty);

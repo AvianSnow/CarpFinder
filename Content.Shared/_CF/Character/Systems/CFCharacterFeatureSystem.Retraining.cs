@@ -82,6 +82,14 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.Ride] = (c, value) => c.Ride = value,
         [CFCombatOption.RobustRecovery] = (c, value) => c.RobustRecovery = value,
         [CFCombatOption.TitanWrestler] = (c, value) => c.TitanWrestler = value,
+        [CFCombatOption.Streetwise] = (c, value) => c.Streetwise = value,
+        [CFCombatOption.DubiousKnowledge] = (c, value) => c.DubiousKnowledge = value,
+        [CFCombatOption.ExperiencedProfessional] = (c, value) => c.ExperiencedProfessional = value,
+        [CFCombatOption.CraftersAppraisal] = (c, value) => c.CraftersAppraisal = value,
+        [CFCombatOption.ExperiencedTracker] = (c, value) => c.ExperiencedTracker = value,
+        [CFCombatOption.CombatClimber] = (c, value) => c.CombatClimber = value,
+        [CFCombatOption.RiskySurgery] = (c, value) => c.RiskySurgery = value,
+        [CFCombatOption.BargainHunter] = (c, value) => c.BargainHunter = value,
     };
 
     private static bool RetrainableAction(string id)

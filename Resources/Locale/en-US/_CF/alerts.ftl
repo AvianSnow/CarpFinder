@@ -16,3 +16,10 @@ cf-alert-look-up-name = [color=yellow]Look up[/color]
 cf-alert-look-up-desc = There is a level above you. Click to look up at it, where its floor lets you see through.
 cf-alert-look-down-name = [color=yellow]Looking up[/color]
 cf-alert-look-down-desc = You are looking at the level above. Click to look back down at your own.
+
+cf-alert-assurance-on-name = [color=yellow]Assurance on[/color]
+cf-alert-assurance-on-desc = You do not roll your assured skill: the result is 10 plus your proficiency bonus. Click to roll again.
+cf-alert-assurance-off-name = [color=yellow]Assurance off[/color]
+cf-alert-assurance-off-desc = You roll your assured skill as usual. Click to take 10 plus your proficiency bonus in place of a roll.
+cf-assurance-on = You take no chances with { $skill }: { $result } on every check.
+cf-assurance-off = You roll { $skill } again.
