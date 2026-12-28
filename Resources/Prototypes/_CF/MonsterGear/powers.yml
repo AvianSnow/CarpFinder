@@ -1,0 +1,364 @@
+# Powers monster parts put in weapons and armor (CFMonsterGearSystem). Acid's numbers are Battlezoo Bestiary's, in our own
+# words. The other elements follow it. A tier replaces the one before it.
+
+- type: imbuedPower
+  id: AcidMight
+  name: cf-gear-power-might
+  damageType: Acid
+  tiers:
+  - level: 4
+    summary: cf-gear-tier-flat
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Acid
+  - level: 6
+    summary: cf-gear-tier-d4
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 4
+      damageType: Acid
+  - level: 8
+    summary: cf-gear-tier-d6
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 6
+      damageType: Acid
+
+- type: imbuedPower
+  id: AcidTechnique
+  name: cf-gear-power-technique
+  damageType: Acid
+  tiers:
+  - level: 4
+    summary: cf-gear-tier-persistent-flat
+    onHit:
+    - !type:CFDamageEffect
+      damageType: Acid
+      persistentFlat: 1
+  - level: 6
+    summary: cf-gear-tier-persistent-flat-damage
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Acid
+      persistentFlat: 1
+  - level: 8
+    summary: cf-gear-tier-persistent-d6-damage
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Acid
+      persistentDice: 1
+      persistentDie: 6
+
+- type: imbuedPower
+  id: AcidWard
+  name: cf-gear-power-ward
+  gear: Armor
+  damageType: Acid
+
+- type: imbuedPower
+  id: ColdMight
+  name: cf-gear-power-might
+  damageType: Cold
+  tiers:
+  - level: 4
+    summary: cf-gear-tier-flat
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Cold
+  - level: 6
+    summary: cf-gear-tier-d4
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 4
+      damageType: Cold
+  - level: 8
+    summary: cf-gear-tier-d6
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 6
+      damageType: Cold
+
+- type: imbuedPower
+  id: ColdTechnique
+  name: cf-gear-power-technique
+  damageType: Cold
+  tiers:
+  - level: 4
+    summary: cf-gear-tier-persistent-flat
+    onHit:
+    - !type:CFDamageEffect
+      damageType: Cold
+      persistentFlat: 1
+  - level: 6
+    summary: cf-gear-tier-persistent-flat-damage
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Cold
+      persistentFlat: 1
+  - level: 8
+    summary: cf-gear-tier-persistent-d6-damage
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Cold
+      persistentDice: 1
+      persistentDie: 6
+
+- type: imbuedPower
+  id: ColdWard
+  name: cf-gear-power-ward
+  gear: Armor
+  damageType: Cold
+
+- type: imbuedPower
+  id: ElectricityMight
+  name: cf-gear-power-might
+  damageType: Electricity
+  tiers:
+  - level: 4
+    summary: cf-gear-tier-flat
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Electricity
+  - level: 6
+    summary: cf-gear-tier-d4
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 4
+      damageType: Electricity
+  - level: 8
+    summary: cf-gear-tier-d6
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 6
+      damageType: Electricity
+
+- type: imbuedPower
+  id: ElectricityTechnique
+  name: cf-gear-power-technique
+  damageType: Electricity
+  tiers:
+  - level: 4
+    summary: cf-gear-tier-persistent-flat
+    onHit:
+    - !type:CFDamageEffect
+      damageType: Electricity
+      persistentFlat: 1
+  - level: 6
+    summary: cf-gear-tier-persistent-flat-damage
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Electricity
+      persistentFlat: 1
+  - level: 8
+    summary: cf-gear-tier-persistent-d6-damage
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Electricity
+      persistentDice: 1
+      persistentDie: 6
+
+- type: imbuedPower
+  id: ElectricityWard
+  name: cf-gear-power-ward
+  gear: Armor
+  damageType: Electricity
+
+- type: imbuedPower
+  id: FireMight
+  name: cf-gear-power-might
+  damageType: Fire
+  tiers:
+  - level: 4
+    summary: cf-gear-tier-flat
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Fire
+  - level: 6
+    summary: cf-gear-tier-d4
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 4
+      damageType: Fire
+  - level: 8
+    summary: cf-gear-tier-d6
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 6
+      damageType: Fire
+
+- type: imbuedPower
+  id: FireTechnique
+  name: cf-gear-power-technique
+  damageType: Fire
+  tiers:
+  - level: 4
+    summary: cf-gear-tier-persistent-flat
+    onHit:
+    - !type:CFDamageEffect
+      damageType: Fire
+      persistentFlat: 1
+  - level: 6
+    summary: cf-gear-tier-persistent-flat-damage
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Fire
+      persistentFlat: 1
+  - level: 8
+    summary: cf-gear-tier-persistent-d6-damage
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Fire
+      persistentDice: 1
+      persistentDie: 6
+
+- type: imbuedPower
+  id: FireWard
+  name: cf-gear-power-ward
+  gear: Armor
+  damageType: Fire
+
+- type: imbuedPower
+  id: PoisonMight
+  name: cf-gear-power-might
+  damageType: Poison
+  tiers:
+  - level: 4
+    summary: cf-gear-tier-flat
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Poison
+  - level: 6
+    summary: cf-gear-tier-d4
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 4
+      damageType: Poison
+  - level: 8
+    summary: cf-gear-tier-d6
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 6
+      damageType: Poison
+
+- type: imbuedPower
+  id: PoisonTechnique
+  name: cf-gear-power-technique
+  damageType: Poison
+  tiers:
+  - level: 4
+    summary: cf-gear-tier-persistent-flat
+    onHit:
+    - !type:CFDamageEffect
+      damageType: Poison
+      persistentFlat: 1
+  - level: 6
+    summary: cf-gear-tier-persistent-flat-damage
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Poison
+      persistentFlat: 1
+  - level: 8
+    summary: cf-gear-tier-persistent-d6-damage
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Poison
+      persistentDice: 1
+      persistentDie: 6
+
+- type: imbuedPower
+  id: PoisonWard
+  name: cf-gear-power-ward
+  gear: Armor
+  damageType: Poison
+
+# Against one type of creature. Its plain damage is of the weapon's own type.
+- type: imbuedPower
+  id: BaneMight
+  name: cf-gear-power-bane-might
+  against: [ Aberration, Animal, Beast, Celestial, Construct, Dragon, Elemental, Fey, Fiend, Fungus, Giant, Humanoid, Monitor, Ooze, Plant, Spirit, Undead ]
+  tiers:
+  - level: 2
+    summary: cf-gear-tier-bane-flat
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Bludgeoning
+  - level: 4
+    summary: cf-gear-tier-bane-d4
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 4
+      damageType: Bludgeoning
+  - level: 6
+    summary: cf-gear-tier-bane-d6
+    onHit:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 6
+      damageType: Bludgeoning
+    onCriticalHit:
+    - !type:CFApplyConditionEffect
+      condition: Enfeebled
+      value: 1
+      durationSeconds: 6
+
+- type: imbuedPower
+  id: BaneTechnique
+  name: cf-gear-power-bane-technique
+  against: [ Aberration, Animal, Beast, Celestial, Construct, Dragon, Elemental, Fey, Fiend, Fungus, Giant, Humanoid, Monitor, Ooze, Plant, Spirit, Undead ]
+  tiers:
+  - level: 2
+    summary: cf-gear-tier-bane-bleed
+    onHit:
+    - !type:CFDamageEffect
+      damageType: Bludgeoning
+      persistentType: Bleed
+      persistentFlat: 1
+  - level: 4
+    summary: cf-gear-tier-bane-bleed-damage
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Bludgeoning
+      persistentType: Bleed
+      persistentFlat: 1
+  - level: 6
+    summary: cf-gear-tier-bane-bleed-d6
+    onHit:
+    - !type:CFDamageEffect
+      flat: 1
+      damageType: Bludgeoning
+      persistentType: Bleed
+      persistentDice: 1
+      persistentDie: 6
+    onCriticalHit:
+    - !type:CFApplyConditionEffect
+      condition: Enfeebled
+      value: 1
+      durationSeconds: 6

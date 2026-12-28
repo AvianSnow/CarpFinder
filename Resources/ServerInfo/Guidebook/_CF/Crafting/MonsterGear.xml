@@ -1,0 +1,31 @@
+<Document>
+# Monster gear
+The monsters you hunt can become your weapons and armor. Harvest a body with a survival knife, then work the monster parts in at a workbench.
+
+## Refining
+1. Lay the weapon or armor on a workbench, with monster parts beside it.
+2. Open the bench and choose the Refine tab.
+3. Choose Refine. It takes 4 seconds, and there is no roll.
+
+An item goes up a level as the parts in it add up: 20 gp for level 1, 35 for 2, 60 for 3, 100 for 4, 160 for 5, 250 for 6, 360 for 7, 500 for 8, 700 for 9 and 1,000 for 10.
+
+- [bold]Weapon:[/bold] +1 to attack rolls at level 2, one more weapon damage die at level 4, and +2 to attack rolls at level 10.
+- [bold]Armor:[/bold] +1 to AC at level 5, and +1 to saving throws at level 8.
+
+You cannot work an item higher than your own level. Only what is needed is used, and the rest of the parts stay on the bench. Anyone can do this, but without training in Crafting a quarter of the parts is wasted.
+
+## Imbuing
+A weapon holds one power from level 2 and a second from level 10. Armor holds one from level 5. A power has a level of its own, at the same costs, and never higher than its item's.
+
+The parts have to fit. For fire, use a creature with the fire trait, or one that deals fire damage. The bench only offers what the parts on it can do.
+
+- [bold]Might[/bold] of acid, cold, electricity, fire or poison: 1 more damage on a hit at level 4, 1d4 at 6 and 1d6 at 8.
+- [bold]Technique[/bold] of the same: 1 persistent damage at level 4, 1 more damage as well at 6, and 1d6 persistent at 8.
+- [bold]Bane[/bold] works against one type of creature, and takes parts from that type. It starts at level 2 and grows at 4 and 6.
+- [bold]Ward,[/bold] for armor: resistance to one of the five energies while worn, half the ward's level.
+
+## Runes or parts
+An item takes runes or monster parts, never both. Shields and bombs cannot be refined.
+
+Salvage takes an item apart again. It becomes plain, and half of what went in comes back as parts.
+</Document>

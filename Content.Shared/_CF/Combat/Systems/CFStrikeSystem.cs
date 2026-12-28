@@ -42,6 +42,7 @@ namespace Content.Shared.CF.Combat;
 /// </summary>
 public sealed partial class CFStrikeSystem : EntitySystem
 {
+    [Dependency] private Content.Shared.CF.MonsterGear.CFMonsterGearSystem _gear = default!;
     [Dependency] private CFWarbandSystem _warband = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -1535,6 +1536,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
             if (degree == CFDegree.CriticalSuccess)
                 _effects.Run(rune.OnCriticalHit, args);
         }
+
+        _gear.RunPowers(user, target, weaponUid, degree);
     }
 
     /// <summary>Splash from a scatter weapon: 1 per damage die to enemies around the target, and the target itself.</summary>

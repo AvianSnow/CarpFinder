@@ -553,7 +553,8 @@ Design in `docs/superpowers/specs/2026-12-28-reactive-surfaces-design.md` (git-i
 Design in `docs/superpowers/specs/2026-12-28-alchemy-reagents-design.md` (git-ignored). Anyone can brew anywhere; a cauldron is only steadier (the user, 28 December 2026).
 
 - [x] Herbs and monster parts refine into essences; all 25 potions, elixirs, poisons and bombs are reactions; vials bottle from pots and puddles; healing puddles work on whoever steps in.
-- [ ] Refining and imbuing equipment with monster parts, a project of its own. Harvested parts already keep their level and traits (`CFMonsterPart`).
+- [x] Refining and imbuing weapons and armor with monster parts at the workbench (`CFMonsterGearSystem`, 28 December 2026): levels 1 to 10, might and technique of five energies, bane, armor wards, salvage. Runes or parts on an item, never both. Design in `docs/superpowers/specs/2026-12-28-monster-gear-design.md` (git-ignored). Tests: `CFMonsterGearTest`, `CFMonsterGearBenchTest`.
+- [ ] Monster gear, next: shields, Perception and skill items, the magic path, sonic, mental, void, vitality and force powers, the rest of the book's properties, a look on the weapon.
 - [x] Alchemical Crafting and Magical Crafting: mixing that kind of brew outside a cauldron never bursts and spoils a sixth, not a third.
 - [ ] Mopping up a cantrip's acid, or a condensed poison breath, gives free essence.
 
@@ -627,7 +628,7 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [ ] Locks: portable lock items, repairing a broken toolkit, improvised picks.
 - [ ] Prices for what the trade goods compendium does not cover (mithril, scrap, dyes, shards, dirt, compost, wheat, floor tiles, carpet, tableware, books: the list is in `trade_prices.py`). Coins as monster loot.
 - [ ] Food: an apple tree, sandwiches, bread burning, a furnace cooking unlike a bonfire, monster toxins, pipes, chromium jelly.
-- [ ] Monster parts: merged stacks drift in worth; humanoids give generic parts; Battlezoo refining and imbuing; crafting parts into gear.
+- [ ] Monster parts: merged stacks drift in worth; humanoids give generic parts.
 - [ ] Gathering: tools of their own (woodcutter's axe, pickaxe), dirt and snow walls with a shovel, progress shown.
 - [ ] A merchant's prices are not on the counter.
 
@@ -680,7 +681,7 @@ Code housekeeping, also when next touched:
 - [ ] Pets' damage types are strings (`CFPetPrototype.Damage`); spells and weapons use `ProtoId<CFDamageTypePrototype>`.
 - [ ] 16 `_CF` systems subscribe in `Initialize()` instead of with attributes. Convert one at a time.
 - [ ] The port scripts `world.py` and `finish.py` stop at a guard, since items were sorted into Pathfinder categories; `lint.sh` has a hard-coded path. Fix them before running them again.
-- [ ] Check the Battlezoo Bestiary credit (© 2022 Roll For Combat, or © 2021 Skyscraper Studios on Archives of Nethys) against the edition the harvest values come from. Keep Kris's (trade goods) and eshhhed's (z-levels) permissions in writing.
+- [ ] Check the Battlezoo Bestiary credit (© 2022 Roll For Combat, or © 2021 Skyscraper Studios on Archives of Nethys) against the edition the harvest values, refining costs and acid and bane powers come from, and under which licence, before release. Keep Kris's (trade goods) and eshhhed's (z-levels) permissions in writing.
 - [ ] The YAML linter reports about 260 errors, nearly all stock `GuideHelp` naming deleted guides; `CFMobShadow` has a null `damageType`; `scent.yml` sets `icon` and `iconOn` on `Action`.
 
 ## Known bugs

@@ -36,6 +36,7 @@ guide-entry-cf-crafting-recipes = Crafting recipes
 guide-entry-cf-alchemy = Alchemy
 guide-entry-cf-alchemy-recipes = Potion recipes
 guide-entry-cf-runes = Runes
+guide-entry-cf-monster-gear = Monster gear
 guide-entry-cf-cooking = Cooking
 guide-entry-cf-cooking-recipes = Cooking recipes
 guide-entry-cf-brewing = Brewing

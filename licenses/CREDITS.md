@@ -22,6 +22,6 @@ Each keeps its own licence; every sprite and sound names its licence and author 
 ## Rules
 
 - Pathfinder Second Edition Remaster rules, read on [Archives of Nethys](https://2e.aonprd.com/) and written in our own words, under the [ORC License](ORC.md) and the [Open Game License](OGL.md).
-- Monster part values for harvesting come from Battlezoo Bestiary (see [ORC.md](ORC.md)).
+- Monster part values, and refining and imbuing gear with them, come from Battlezoo Bestiary (see [ORC.md](ORC.md)).
 - Prices of raw materials and trade goods come from [Kris's Compendium of Trade Goods](https://github.com/Syrious/kctg-a5e) by Kris (kristkos, Syrious), used with Kris's permission.
 - A little of the [System Reference Document 5.2](SRD-5.2.md).

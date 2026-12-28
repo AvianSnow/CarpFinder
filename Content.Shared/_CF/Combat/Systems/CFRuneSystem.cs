@@ -342,6 +342,10 @@ public sealed partial class CFRuneSystem : EntitySystem
 
     public bool CanAttach(EntityUid target, CFRuneItemComponent item)
     {
+        // Gear worked with monster parts takes no runes. A Runesmith can still etch it.
+        if (item.Kind != CFRuneItemKind.Runesmith && HasComp<Content.Shared.CF.MonsterGear.CFMonsterGearComponent>(target))
+            return false;
+
         var runes = CompOrNull<CFWeaponRunesComponent>(target);
         var armor = CompOrNull<CFArmorRunesComponent>(target);
         switch (item.Kind)

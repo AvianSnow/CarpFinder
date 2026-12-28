@@ -24,6 +24,7 @@ public sealed partial class CFArmorSystem : EntitySystem
 
     public const int EncumberedSpeedPenalty = -10;
 
+    [Dependency] private Content.Shared.CF.MonsterGear.CFMonsterGearSystem _gear = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private Content.Shared.Hands.EntitySystems.SharedHandsSystem _hands = default!;
@@ -154,6 +155,7 @@ public sealed partial class CFArmorSystem : EntitySystem
         var runes = worn != null ? CompOrNull<CFArmorRunesComponent>(worn.Value) : null;
         _bonuses.SetEquipmentBonus(mob, CFEquipmentBonusSlot.ArmorPotency, CFBonusStat.ArmorClass, runes?.Potency ?? 0);
         _bonuses.SetEquipmentBonus(mob, CFEquipmentBonusSlot.ArmorResilient, CFBonusStat.Saves, runes?.Resilient ?? 0);
+        _gear.RefreshWards(mob, worn);
     }
 
     /// <summary>

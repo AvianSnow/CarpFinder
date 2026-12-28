@@ -180,7 +180,8 @@ public sealed partial class CFDungeonCleanupSystem : EntitySystem
         if (HasComp<CFCoinComponent>(uid))
             return true;
 
-        if (TryComp<CFItemPriceComponent>(uid, out var price) && price.FullResale || HasComp<CFPartsValueComponent>(uid))
+        if (TryComp<CFItemPriceComponent>(uid, out var price) && price.FullResale || HasComp<CFPartsValueComponent>(uid)
+            || HasComp<Content.Shared.CF.MonsterGear.CFMonsterGearComponent>(uid))
             return true;
 
         if (HasComp<MobStateComponent>(uid))

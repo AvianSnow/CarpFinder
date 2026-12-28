@@ -75,7 +75,9 @@ public sealed partial class CFIdentifySystem : EntitySystem
     /// </summary>
     public bool Knows(EntityUid examiner, EntityUid item)
     {
-        return !HasComp<CFCombatantComponent>(examiner) || !CanIdentify(item) || Believed(examiner, item) != null;
+        // Anyone can see the teeth and scales in gear worked with monster parts.
+        return !HasComp<CFCombatantComponent>(examiner) || !CanIdentify(item) || Believed(examiner, item) != null
+               || HasComp<Content.Shared.CF.MonsterGear.CFMonsterGearComponent>(item);
     }
 
     /// <summary>What the character believes the item is, as a kind, or null when it has not identified it.</summary>

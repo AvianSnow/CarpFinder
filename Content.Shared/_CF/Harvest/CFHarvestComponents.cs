@@ -48,8 +48,8 @@ public sealed partial class CFPartsValueComponent : Component
 }
 
 /// <summary>
-/// The monster these parts came from. Refining them for essence reads it at harvest; working them into gear is a later
-/// project that needs it kept.
+/// The monster these parts came from, read when they are ground for essence and when they are worked into gear
+/// (<c>CFMonsterGearSystem</c>).
 /// </summary>
 [RegisterComponent]
 public sealed partial class CFMonsterPartComponent : Component
@@ -59,6 +59,17 @@ public sealed partial class CFMonsterPartComponent : Component
 
     [DataField]
     public HashSet<ProtoId<CFTraitPrototype>> Traits = new();
+
+    /// <summary>The damage types the monster dealt, by Strike, breath, venom or spell.</summary>
+    [DataField]
+    public HashSet<string> Damage = new();
+
+    /// <summary>
+    /// What they are worth worked into gear, in copper: the whole harvest, not only the share left beside its meat and
+    /// leather.
+    /// </summary>
+    [DataField]
+    public int GearCopper;
 }
 
 [Serializable, NetSerializable]

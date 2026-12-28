@@ -251,7 +251,7 @@ public sealed partial class CFWorkbenchSystem : EntitySystem
 
     private void SendState(Entity<CFWorkbenchComponent> ent, EntityUid user)
     {
-        _ui.SetUiState(ent.Owner, CFWorkbenchUiKey.Key, new CFWorkbenchState(Entries(ent, user), Modular(ent), OnBench(ent)));
+        _ui.SetUiState(ent.Owner, CFWorkbenchUiKey.Key, new CFWorkbenchState(Entries(ent, user), Modular(ent), OnBench(ent), Gear(ent, user)));
     }
 
     /// <summary>The window's list: only recipes this bench makes and this user has learned.</summary>

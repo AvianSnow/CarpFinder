@@ -203,6 +203,7 @@
   - CFCraftingRecipes
   - CFAlchemy
   - CFRunes
+  - CFMonsterGear
   - CFCooking
   - CFBrewing
   - CFGathering
@@ -228,6 +229,11 @@
   id: CFRunes
   name: guide-entry-cf-runes
   text: "/ServerInfo/Guidebook/_CF/Crafting/Runes.xml"
+
+- type: guideEntry
+  id: CFMonsterGear
+  name: guide-entry-cf-monster-gear
+  text: "/ServerInfo/Guidebook/_CF/Crafting/MonsterGear.xml"
 
 - type: guideEntry
   id: CFCooking

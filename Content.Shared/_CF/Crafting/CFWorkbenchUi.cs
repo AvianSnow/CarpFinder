@@ -1,4 +1,5 @@
 using Content.Shared.CF.Modular;
+using Content.Shared.CF.MonsterGear;
 using Content.Shared.DoAfter;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -55,8 +56,12 @@ public readonly record struct CFWorkbenchModularEntry(
 public sealed class CFWorkbenchState(
     List<CFWorkbenchEntry> entries,
     List<CFWorkbenchModularEntry> modular,
-    List<NetEntity> onBench) : BoundUserInterfaceState
+    List<NetEntity> onBench,
+    CFWorkbenchGearState? gear = null) : BoundUserInterfaceState
 {
+    /// <summary>The Refine tab, or null at a bench that does not refine.</summary>
+    public readonly CFWorkbenchGearState? Gear = gear;
+
     public readonly List<CFWorkbenchEntry> Entries = entries;
     public readonly List<CFWorkbenchModularEntry> Modular = modular;
 

@@ -237,7 +237,7 @@ public sealed partial class CFHarvestSystem : EntitySystem
         }
 
         SetWorth(generic, (value - perUnit * otherUnits) / genericUnits);
-        SetEssence(generic, target);
+        SetEssence(generic, target, value);
         spawned.Add(generic);
         spawned.AddRange(others);
 
@@ -266,7 +266,7 @@ public sealed partial class CFHarvestSystem : EntitySystem
     }
 
     /// <summary>Marks the parts with the monster they came from and what they refine into for their worth.</summary>
-    private void SetEssence(EntityUid part, EntityUid monster)
+    private void SetEssence(EntityUid part, EntityUid monster, int value)
     {
         var from = EnsureComp<CFMonsterPartComponent>(part);
         from.Level = Level(monster);
@@ -284,6 +284,9 @@ public sealed partial class CFHarvestSystem : EntitySystem
 
         if (CompOrNull<CFCombatOptionsComponent>(monster)?.NaturalType is { } natural)
             attacks.Add(natural);
+
+        from.GearCopper = value;
+        from.Damage = DamageDealt(monster, attacks);
 
         var refinable = EnsureComp<CFRefinableComponent>(part);
         refinable.Yields = CFEssenceRules.Yields(from.Traits, attacks, from.Level, Comp<CFPartsValueComponent>(part).CopperPerUnit);
