@@ -25,11 +25,11 @@
       encounters: [ Low, Moderate ]
     # Below the ground, one level each, joined by stairs; a cave's mouth in the forest goes down to the first.
     depths:
-    # CFLayoutCave is 70 across, and a mineshaft annex may dig up to 26 more off it: 35 + 26 + 2.
+    # The tunnel cave is 90 across, and a mineshaft annex may dig up to 26 more off it: 45 + 26 + 2.
     - site: Cave
-      reach: 63
+      reach: 73
       ways: 2
-      encounters: [ Moderate, Moderate ]
+      encounters: [ Moderate, Moderate, Moderate, Moderate, Moderate, Moderate, Moderate ]
     - site: Crypt
       reach: 30
       ways: 2

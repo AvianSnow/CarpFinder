@@ -5,30 +5,13 @@
 # the rest is in a lootCrate beside them, as items the party can use and coins for what is left. loot and art name
 # loot tables (loot.yml); each item is from art artPercent of the time, and otherwise from loot.
 
-- type: dungeonConfig
-  id: CFLayoutCave
-  layers:
-  - !type:NoiseDistanceDunGen
-    size: 70, 70
-    distanceConfig: !type:DunGenEuclideanSquaredDistance
-      blendWeight: 0.5
-    layers:
-    - tile: CFFloorDirt
-      threshold: 0.50
-      noise:
-        frequency: 0.030
-        noiseType: OpenSimplex2
-        fractalType: FBm
-        octaves: 5
-        lacunarity: 2
-        gain: 0.5
-
 - type: adventureSite
   id: Cave
   # A natural cave: rounded walls, pools to wade, often a chasm with plank bridges, stalagmites and rock along
   # the walls, glowing mushrooms and reeds by the water, crystals for light, webs in the tight spots, ore in the rock.
   generator: !type:CFCaveGenerator
-    layout: CFLayoutCave
+    # Seven chambers on winding tunnels, about 90 across (CFCaveTunnels).
+    tunnels: {}
     # The patches of earth on the stone floor stand a step higher, behind a cliff face (island_cliffs.yml).
     crevice: CFCaveCrevice
     patchCliff: CFEarthBank
@@ -147,11 +130,7 @@
   wall: CFWallStone
   roofed: true
   decals: Cave
-  encounters:
-  - Low
-  - Moderate
-  - Moderate
-  - Severe
+  encounters: [ Trivial, Low, Low, Moderate, Moderate, Moderate, Severe ]
   creatures: [ CaveDwellers ]
   hazards:
   - CFSpikeTrapMonster

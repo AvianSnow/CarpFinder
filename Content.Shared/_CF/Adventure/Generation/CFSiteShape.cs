@@ -133,6 +133,12 @@ public sealed class CFSiteShape
     /// </summary>
     public Vector2i? Goal;
 
+    /// <summary>Whether an encounter's monsters stand spread about their room, not all on one tile.</summary>
+    public bool Spread;
+
+    /// <summary>The way the outside lies from the entrance, where the site has a way in of its own to walk in by.</summary>
+    public Vector2i? WayOut;
+
     /// <summary>Rooms, if the layout has any. Encounters then go room by room.</summary>
     public readonly List<CFSiteRoom> Rooms = new();
 

@@ -19,6 +19,12 @@ public static class CFCaveShaper
     /// <summary>Pools smaller than this dry up, so the cave has no lone puddles.</summary>
     private const int SmallestPool = 4;
 
+    /// <summary>The largest pocket inside a tunnel cave that is filled with wall.</summary>
+    private const int LargestFilledPocket = 40;
+
+    /// <summary>How near the way into a tunnel cave nothing is strewn.</summary>
+    private const float ClearEntrance = 2f;
+
     /// <summary>Raised patches of earth smaller than this are laid as floor, so no cliff rings a single tile.</summary>
     private const int SmallestPatch = 5;
 
@@ -30,26 +36,44 @@ public static class CFCaveShaper
 
     /// <summary>
     /// Shapes the cave into <paramref name="shape"/>, then digs its annexes. <paramref name="kinds"/> holds the room
-    /// kinds those name, by id; left out, their rooms are not furnished.
+    /// kinds those name, by id; left out, their rooms are not furnished. <paramref name="middle"/> is where a tunnel
+    /// cave is dug round; a blob is already where it goes. <paramref name="approach"/> is where a party walking in
+    /// comes from, if it does.
     /// </summary>
     public static void Shape(
         CFCaveGenerator cave,
         IEnumerable<Vector2i> blob,
         int seed,
         CFSiteShape shape,
-        IReadOnlyDictionary<string, CFSiteRoomPrototype>? kinds = null)
+        IReadOnlyDictionary<string, CFSiteRoomPrototype>? kinds = null,
+        Vector2i middle = default,
+        Vector2i? approach = null)
     {
         var random = new System.Random(seed);
-        var laid = new HashSet<Vector2i>(blob);
+        var dug = cave.Tunnels?.Dig(random, middle, approach == null ? null : approach.Value - middle);
+        var laid = new HashSet<Vector2i>(dug?.Floor ?? blob);
         var floor = CFSiteTiles.Largest(Smooth(laid, cave.SmoothPasses));
         if (floor.Count == 0)
             return;
 
         shape.Floor.UnionWith(floor);
         CFSiteTiles.Enclosed(floor, shape.Rock);
+
+        // Tunnels go all the way round great stretches of stone: only the small pockets are filled with wall, and
+        // the rest is left to whatever the level is dug from.
+        if (dug != null)
+        {
+            foreach (var pocket in CFSiteTiles.Parts(shape.Rock))
+            {
+                if (pocket.Count > LargestFilledPocket)
+                    shape.Rock.ExceptWith(pocket);
+            }
+        }
+
         foreach (var tile in laid)
         {
-            if (!floor.Contains(tile) && !shape.Rock.Contains(tile))
+            // Tunnels are dug by the shaper itself, so there is nothing of a layout's to give back.
+            if (dug == null && !floor.Contains(tile) && !shape.Rock.Contains(tile))
                 shape.Cleared.Add(tile);
         }
 
@@ -62,6 +86,16 @@ public static class CFCaveShaper
             TryChasm(cave, floor, random, chasm, bridges);
 
         water.ExceptWith(chasm);
+
+        // The way in stays dry floor: the passage from outside, and the middle of the chamber come down into.
+        if (dug != null)
+        {
+            water.ExceptWith(dug.Entry);
+            chasm.ExceptWith(dug.Entry);
+            var start = dug.Rooms[0].Centre;
+            water.RemoveWhere(t => (t - start).Length <= ClearEntrance + 1f);
+        }
+
         foreach (var tile in CFSiteTiles.Sorted(floor))
         {
             if (!water.Contains(tile) && !chasm.Contains(tile))
@@ -86,6 +120,30 @@ public static class CFCaveShaper
         }
 
         PatchCliffs(cave, shape);
+        if (dug != null)
+        {
+            shape.Rooms.AddRange(dug.Rooms);
+            shape.Spread = true;
+            shape.Arrivals.UnionWith(dug.Arrivals.Where(shape.Walkable.Contains));
+            var mouth = dug.Entry.Where(shape.Walkable.Contains).ToList();
+            if (dug.Way is { } way && mouth.Count > 0)
+            {
+                // The far end of the passage, where it meets the outside.
+                shape.Entrance = mouth.MaxBy(t => (t.X * way.X + t.Y * way.Y, t.X, t.Y));
+                shape.WayOut = way;
+            }
+            else if (shape.Arrivals.Count > 0)
+            {
+                shape.Entrance = shape.Arrivals.MinBy(t => ((t - dug.Rooms[0].Centre).LengthSquared, t.X, t.Y));
+            }
+
+            foreach (var tile in dug.Boulders)
+            {
+                if (cave.Tunnels!.Boulder is { } boulder && shape.SafeToBlock(tile))
+                    shape.Place(tile, boulder);
+            }
+        }
+
         Dress(cave, shape, floor, water, random);
         Ore(cave, floor, random, shape);
         if (cave.Crevice is { } crevice)
@@ -428,6 +486,9 @@ public static class CFCaveShaper
             var candidates = dressing.Near == CFCaveSpot.Water ? CFSiteTiles.Sorted(water) : walkable;
             foreach (var tile in candidates)
             {
+                if (shape.Entrance is { } entrance && (tile - entrance).Length <= ClearEntrance)
+                    continue;
+
                 if (dressed.Contains(tile) || shape.Occupied.Contains(tile) || shape.Crossable.Contains(tile) && dressing.Near != CFCaveSpot.Water)
                     continue;
 

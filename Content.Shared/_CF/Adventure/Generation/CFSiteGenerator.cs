@@ -20,9 +20,13 @@ public abstract partial class CFSiteGenerator;
 /// </summary>
 public sealed partial class CFCaveGenerator : CFSiteGenerator
 {
-    /// <summary>The stock layout that makes the blob of floor.</summary>
-    [DataField(required: true)]
-    public ProtoId<DungeonConfigPrototype> Layout;
+    /// <summary>The stock layout that makes the blob of floor. Not used with <see cref="Tunnels"/>.</summary>
+    [DataField]
+    public ProtoId<DungeonConfigPrototype>? Layout;
+
+    /// <summary>Chambers and winding tunnels in place of the stock blob.</summary>
+    [DataField]
+    public CFCaveTunnels? Tunnels;
 
     /// <summary>The cave's floor.</summary>
     [DataField]

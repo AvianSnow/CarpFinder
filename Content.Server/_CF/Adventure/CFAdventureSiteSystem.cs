@@ -315,7 +315,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 ?? Preferred(shape.Entrance, main)
                 ?? (approach is { } from ? Nearest(main, from) : _random.Pick(main.ToList()));
             if (approach is { } from2)
-                doors.Add((entrance, from2));
+                doors.Add((entrance, shape.WayOut is { } outward ? entrance + outward * FarAway : from2));
         }
 
         var bounds = shape.WallIn
@@ -363,6 +363,8 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             Arrivals = shape.Arrivals.Count > 0 ? shape.Arrivals : null,
             MoreArrivals = shape.MoreArrivals.Count > 0 ? shape.MoreArrivals : null,
             Hoard = shape.Hoard,
+            // Where monsters are spread about, each chamber they hold, for a way in from above to keep clear of.
+            Fights = shape.Spread ? shape.Rooms.Where(r => r.Encounter).Select(r => r.Bounds).ToList() : null,
         };
         return new BuiltStage(layout, shape, Claimed(shape), walkable);
     }
@@ -591,15 +593,18 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             case CFCaveGenerator cave:
                 // Stock's dungeon job lets the grid split when it is done. An anchored level grid must not: its pieces
                 // would drift off as grids of their own, and each split deletes chunks the clients have not heard of yet.
-                var couldSplit = grid.Comp.CanSplit;
-                var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(cave.Layout), grid, grid.Comp, position, seed);
-                if (!TerminatingOrDeleted(grid))
-                    grid.Comp.CanSplit = couldSplit;
-
                 var blob = new HashSet<Vector2i>();
-                foreach (var dungeon in dungeons)
+                if (cave is { Tunnels: null, Layout: { } layoutId })
                 {
-                    blob.UnionWith(dungeon.AllTiles);
+                    var couldSplit = grid.Comp.CanSplit;
+                    var dungeons = await _dungeon.GenerateDungeonAsync(_prototypes.Index(layoutId), grid, grid.Comp, position, seed);
+                    if (!TerminatingOrDeleted(grid))
+                        grid.Comp.CanSplit = couldSplit;
+
+                    foreach (var dungeon in dungeons)
+                    {
+                        blob.UnionWith(dungeon.AllTiles);
+                    }
                 }
 
                 var annexRooms = new Dictionary<string, CFSiteRoomPrototype>();
@@ -611,7 +616,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                     }
                 }
 
-                CFCaveShaper.Shape(cave, blob, seed, shape, annexRooms);
+                CFCaveShaper.Shape(cave, blob, seed, shape, annexRooms, position, approach);
                 break;
             case CFLairGenerator lair:
                 CFLairShaper.Shape(lair, _prototypes.Index(lair.RestKind), seed, position, axis, shape);
@@ -1197,10 +1202,15 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             }
             else
             {
-                foreach (var creature in PlanEncounter(creatures, slot.Threat, slot.Budget, partyLevel, partySize))
+                var plan = PlanEncounter(creatures, slot.Threat, slot.Budget, partyLevel, partySize);
+                var stands = shape.Spread ? SpreadSpots(spot, walkable, taken, plan.Count) : new List<Vector2i>();
+                for (var m = 0; m < plan.Count; m++)
                 {
-                    SpawnPlanned(creature, coordinates);
+                    SpawnPlanned(plan[m], m < stands.Count ? _maps.GridTileToLocal(grid, grid.Comp, stands[m]) : coordinates);
                 }
+
+                // No crate or trap lands on one of them.
+                taken.UnionWith(stands);
             }
 
             SpawnTreasure(site, grid, area, walkable, taken, shape.KeepClear, spot, CFEncounterRules.TreasureCopper(partyLevel, slot.Threat), partyLevel);
@@ -1230,6 +1240,35 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         }
 
         return deepest;
+    }
+
+    /// <summary>The tiles of floor, at the least, between one monster of a spread encounter and the next.</summary>
+    private const int SpreadApart = 3;
+
+    /// <summary>
+    /// Tiles for an encounter's monsters to stand on, spread about its room and none next to another. Fewer than
+    /// <paramref name="count"/> when the room is too small; the rest stand on the encounter's own tile.
+    /// </summary>
+    private List<Vector2i> SpreadSpots(EncounterSpot spot, HashSet<Vector2i> walkable, HashSet<Vector2i> taken, int count)
+    {
+        var free = walkable
+            .Where(t => !taken.Contains(t) && (spot.Room?.Contains(t) ?? DistanceSquared(t, spot.Tile) <= 16))
+            .OrderBy(t => t.X)
+            .ThenBy(t => t.Y)
+            .ToList();
+        _random.Shuffle(free);
+
+        var picked = new List<Vector2i>();
+        foreach (var tile in free)
+        {
+            if (picked.Count >= count)
+                break;
+
+            if (picked.All(other => DistanceSquared(tile, other) >= SpreadApart * SpreadApart))
+                picked.Add(tile);
+        }
+
+        return picked;
     }
 
     /// <summary>Where each encounter waits, and the room it is in if the site has rooms.</summary>
@@ -1777,6 +1816,9 @@ public readonly record struct CFSiteLayout(Vector2i Entrance, Vector2i Deepest, 
 
     /// <summary>More chambers a stair from the floor above may come down into (<see cref="CFSiteShape.MoreArrivals"/>). Null for a site with none.</summary>
     public List<HashSet<Vector2i>>? MoreArrivals { get; init; }
+
+    /// <summary>The chambers of a tunnel cave that hold a fight. Null for any other site.</summary>
+    public List<Box2i>? Fights { get; init; }
 
     /// <summary>For a mega dungeon, its last stage on the ground, which its depths lie under. Null for any other site.</summary>
     public CFStageEnd? End { get; init; }

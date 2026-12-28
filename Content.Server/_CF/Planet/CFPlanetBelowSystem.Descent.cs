@@ -207,11 +207,23 @@ public sealed partial class CFPlanetBelowSystem
 
             if (i == 0)
             {
-                var found = ground is { } on ? FindMouth(free, on, hall, floor.Site.ID, region) : null;
+                // A floor with its own place to come down, such as a tunnel cave's way in, is come into there where
+                // the ground above allows.
+                var into = free;
+                if (laid.Arrivals is { } own)
+                {
+                    into = new HashSet<Vector2i>(free);
+                    into.IntersectWith(own);
+                }
+
+                var found = ground is { } on
+                    ? FindMouth(into, on, hall, floor.Site.ID, region) ?? (into == free ? null : FindMouth(free, on, hall, floor.Site.ID, region))
+                    : null;
                 var onGround = found != null;
 
                 // Off the ground it was given, the building still never stands on what the stage put there or its trail.
-                found ??= CFPlanetDescent.FindEntry(free, middle, toward, hall, ground is { } off ? Kept(off) : null);
+                found ??= CFPlanetDescent.FindEntry(into, middle, toward, hall, ground is { } off ? Kept(off) : null)
+                    ?? CFPlanetDescent.FindEntry(free, middle, toward, hall, ground is { } wider ? Kept(wider) : null);
                 if (found is not { } first)
                 {
                     Log.Warning(ground == null
@@ -239,7 +251,13 @@ public sealed partial class CFPlanetBelowSystem
                     var taken = new List<CFDescentStair> { entry };
                     for (var w = 1; w < floor.Ways; w++)
                     {
-                        if (FindMoreMouth(free, wide, hall, taken, out var cut) is not { } more)
+                        // Into the floor's own way in where it fits, else clear of its fights, else anywhere.
+                        var found2 = FindMoreMouth(into, wide, hall, taken, out var cut);
+                        if (found2 == null && laid.Fights is { } fights)
+                            found2 = FindMoreMouth(ClearOf(free, fights), wide, hall, taken, out cut);
+
+                        found2 ??= FindMoreMouth(free, wide, hall, taken, out cut);
+                        if (found2 is not { } more)
                         {
                             var under = free.Count(wide.Walkable.Contains);
                             var among = free.Count(wide.Placed.Contains);
@@ -437,6 +455,18 @@ public sealed partial class CFPlanetBelowSystem
 
     /// <summary>How many places a further way up is walked to before giving up: more than the first, which has its pick.</summary>
     private const int MoreMouthTries = 200;
+
+    /// <summary>How far from a fight chamber's edge another way down keeps.</summary>
+    private const int FightClearance = 5;
+
+    /// <summary>The tiles of <paramref name="free"/> well away from every chamber in <paramref name="fights"/>.</summary>
+    private static HashSet<Vector2i> ClearOf(HashSet<Vector2i> free, List<Box2i> fights)
+    {
+        return free.Where(t => !fights.Any(box =>
+                t.X >= box.Left - FightClearance && t.X < box.Right + FightClearance
+                && t.Y >= box.Bottom - FightClearance && t.Y < box.Top + FightClearance))
+            .ToHashSet();
+    }
 
     /// <summary>
     /// One more way up from the first floor to a building on the ground it was given: as near the target as the first,

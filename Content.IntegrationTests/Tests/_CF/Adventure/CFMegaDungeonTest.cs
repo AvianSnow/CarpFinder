@@ -7,6 +7,7 @@ using Content.Server.CF.Adventure;
 using Content.Server.CF.Outdoors;
 using Content.Server.Parallax;
 using Content.Server.CF.Planet;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Adventure.Generation;
 using Content.Shared.CF.Planet;
@@ -34,6 +35,9 @@ public sealed class CFMegaDungeonTest : GameTest
     private static readonly ProtoId<CFAdventurePrototype> Descent = "DragonsDescent";
     private static readonly ProtoId<CFAdventureSitePrototype> Lair = "DragonLair";
     private static readonly ProtoId<CFAdventureSitePrototype> Cave = "Cave";
+
+    /// <summary>A cave on a stock noise layout, which is dug over ticks; a tunnel cave is dug at once.</summary>
+    private static readonly ProtoId<CFAdventureSitePrototype> NoiseCave = "SkyRuinCave";
     private static readonly ProtoId<CFAdventureSitePrototype> Crypt = "Crypt";
 
     /// <summary>
@@ -266,6 +270,22 @@ public sealed class CFMegaDungeonTest : GameTest
                         Assert.That((list[a].Tile - list[b].Tile).Length, Is.GreaterThanOrEqualTo(least),
                             $"The ways down at {list[a].Tile} and {list[b].Tile} are apart.");
                     }
+                }
+            }
+
+            var cave = descent.Floors[0];
+            var caveGrid = SEntMan.GetComponent<MapGridComponent>(cave);
+            var caveMap = SEntMan.GetComponent<TransformComponent>(cave).MapUid;
+            var monsters = SEntMan.EntityQueryEnumerator<CFCombatantComponent, TransformComponent>();
+            while (monsters.MoveNext(out _, out var combat, out var xform))
+            {
+                if (xform.MapUid != caveMap || !combat.DiesAtZeroHp)
+                    continue;
+
+                var at = maps.TileIndicesFor(cave, caveGrid, xform.Coordinates);
+                foreach (var mouth in mouths)
+                {
+                    Assert.That((mouth.Tile - at).Length, Is.GreaterThan(5f), $"The way down at {mouth.Tile} does not land among monsters.");
                 }
             }
 
@@ -672,7 +692,7 @@ public sealed class CFMegaDungeonTest : GameTest
             before = DeepGrids(deep);
             var floors = new List<CFDescentFloor>
             {
-                new(SProtoMan.Index(Cave), 2),
+                new(SProtoMan.Index(NoiseCave), 2),
                 new(SProtoMan.Index(Crypt), 2),
             };
 

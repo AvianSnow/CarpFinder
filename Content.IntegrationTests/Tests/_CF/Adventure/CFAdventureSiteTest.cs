@@ -604,10 +604,11 @@ public sealed class CFAdventureSiteTest : GameTest
                     hazards++;
             }
 
-            Assert.That(creatures, Is.GreaterThanOrEqualTo(4), "Four encounters, one creature each at least.");
-            Assert.That(gold, Is.EqualTo((13 + 18 + 18 + 26) * CFCoins.CopperPerGold),
-                "Coins and loot together are worth exactly the treasure of the four encounters.");
-            Assert.That(crates, Is.EqualTo(4), "Each encounter has its treasure crate.");
+            var encounters = Cave.Encounters.Count;
+            Assert.That(creatures, Is.GreaterThanOrEqualTo(encounters), "One creature an encounter at least.");
+            Assert.That(gold, Is.EqualTo(Cave.Encounters.Sum(threat => CFEncounterRules.TreasureCopper(1, threat))),
+                "Coins and loot together are worth exactly the treasure of the encounters.");
+            Assert.That(crates, Is.EqualTo(encounters), "Each encounter has its treasure crate.");
             Assert.That(hazards, Is.EqualTo(3));
         });
     }
