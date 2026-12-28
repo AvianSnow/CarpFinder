@@ -100,6 +100,9 @@ A resurrection gem costs 100 gp and brings a dead adventurer back. You need trai
 - [bold]The roll:[/bold] a critical success brings them back with full Hit Points. A success brings them back with 1, and clumsy 1, drained 1 and enfeebled 1 until they take a long rest. A failure does nothing and the gem is kept. A critical failure shatters the gem. The gem is spent on a success.
 A ghost who has already respawned has no body left to return to.
 
+## Playing a monster
+Take a monster's body as a ghost and its attacks are action buttons: Jaws, Claw, Tail and so on. The lit one is what your Strikes are made with, and changing it is free. Hover over a button to see its attack bonus, damage and reach. Abilities such as Draconic Frenzy, a charge or a change of shape have buttons too, with their cost on the icon. A grey button cannot be used right now: a bite that needs a creature held waits until you have grabbed one.
+
 ## Still on the wheel
 Spells, Leap, Rage, Flurry of Blows, Spellstrike, Sudden Charge, and Point-Blank Stance.
 </Document>

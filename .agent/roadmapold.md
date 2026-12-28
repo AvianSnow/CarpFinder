@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 2J, 28 December 2026
+
+What a player in a monster's body chooses is on action buttons instead of verbs on itself: the Strikes in `CFMonsterAttacks`, beast techniques and their Grab, the hydra's attacks, werewolf shapes, Battle Cry, swarm and troop attacks, Form Up, Scamper and Frightful Moan. `CFMonsterButtonSystem` asks each feature for its buttons when a player attaches, refreshes which are lit and greyed four times a second, and deletes them when the player leaves, so an NPC carries none. A Strike that needs a held creature is greyed without one, and the choice falls back to the best other Strike when the prey gets away. Verbs other creatures use on a monster stayed: aiming at a hydra's heads, cutting a web, offering yourself to the yellow musk creeper. Icons are `_CF/Actions/monsters.rsi`, copied from CrystallPunk 14 and Crystall Edge (TheShuEd, CC-BY-SA-4.0), and stock ones.
+
 ## Stage 5Z, 28 December 2026
 
 A Witch's living hair can Trip and Disarm with both hands full, with the agile attack penalty and unarmed potency. A held weapon with the matching trait goes first. A stance or Rage that replaces the unarmed attack, a battle form or an apparition's form takes the hair away while it lasts. A stronger natural attack does not. Players use the Trip key, or Disarm on the right-click menu. Rebuilding with another armament retires the old one, also in the middle of a form (`CFWitchArmamentManeuverTest`). The Tools build and 10 focused and 229 broader tests passed. A headless client stayed in the round for 3m45s.

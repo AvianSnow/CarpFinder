@@ -15,7 +15,6 @@ using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Popups;
-using Content.Shared.Verbs;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
@@ -77,24 +76,48 @@ public sealed partial class CFBeastTechniqueSystem : EntitySystem
     };
 
     [SubscribeLocalEvent]
-    private void OnVerbs(Entity<CFBeastTechniqueComponent> ent, ref GetVerbsEvent<Verb> args)
+    private void OnGetButtons(Entity<CFBeastTechniqueComponent> ent, ref CFGetMonsterButtonsEvent args)
     {
-        if (args.User != ent.Owner || !args.CanInteract || ent.Comp.Coiled || HasComp<CFBeastAdvanceComponent>(ent))
-            return;
+        args.Buttons.Add(new CFMonsterButtonOffer(ent.Comp.Technique switch
+        {
+            CFBeastTechnique.Rush => "CFActMonsterRush",
+            CFBeastTechnique.BoarCharge => "CFActMonsterBoarCharge",
+            CFBeastTechnique.LurchingCharge => "CFActMonsterLurchingCharge",
+            CFBeastTechnique.LeapingCharge => "CFActMonsterLeapingCharge",
+            CFBeastTechnique.ScreechingAdvance => "CFActMonsterScreechingAdvance",
+            CFBeastTechnique.Coil => "CFActMonsterCoil",
+            CFBeastTechnique.Worry => "CFActMonsterWorry",
+            _ => "CFActMonsterFrenzy",
+        }));
 
         if (ent.Comp.Technique is CFBeastTechnique.Worry or CFBeastTechnique.Rush or CFBeastTechnique.LurchingCharge
             or CFBeastTechnique.ScreechingAdvance)
-            args.Verbs.Add(new Verb
-            {
-                Text = Loc.GetString(ent.Comp.GrabOnHit ? "cf-beast-cancel-grab" : "cf-beast-grab"),
-                Act = () => ent.Comp.GrabOnHit = !ent.Comp.GrabOnHit,
-            });
+            args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterGrabOnHit"));
+    }
 
-        args.Verbs.Add(new Verb
+    [SubscribeLocalEvent]
+    private void OnButtonState(Entity<CFBeastTechniqueComponent> ent, ref CFMonsterButtonStateEvent args)
+    {
+        if (args.Button == CFMonsterButton.GrabOnHit)
+            args.Toggled = ent.Comp.GrabOnHit;
+        else if (args.Button == CFMonsterButton.Technique)
         {
-            Text = Loc.GetString(ent.Comp.Prepared ? "cf-beast-cancel" : Label(ent.Comp.Technique)),
-            Act = () => Prepare(ent),
-        });
+            var busy = ent.Comp.Coiled || HasComp<CFBeastAdvanceComponent>(ent);
+            args.Toggled = busy || ent.Comp.Prepared;
+            args.Enabled = !busy;
+        }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnButtonPressed(Entity<CFBeastTechniqueComponent> ent, ref CFMonsterButtonPressedEvent args)
+    {
+        if (args.Button == CFMonsterButton.GrabOnHit)
+        {
+            ent.Comp.GrabOnHit = !ent.Comp.GrabOnHit;
+            args.Done = true;
+        }
+        else if (args.Button == CFMonsterButton.Technique)
+            args.Done = Prepare(ent);
     }
 
     private bool Ready(EntityUid uid)

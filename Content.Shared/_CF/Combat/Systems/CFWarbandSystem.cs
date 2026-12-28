@@ -6,7 +6,6 @@ using Content.Shared.CF.Traits;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
-using Content.Shared.Verbs;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -72,16 +71,16 @@ public sealed partial class CFWarbandSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnVerbs(Entity<CFOrcBattleCryComponent> ent, ref GetVerbsEvent<Verb> args)
+    private void OnGetButtons(Entity<CFOrcBattleCryComponent> ent, ref CFGetMonsterButtonsEvent args)
     {
-        if (args.User != ent.Owner || !args.CanInteract || !args.CanAccess)
-            return;
+        args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterBattleCry"));
+    }
 
-        args.Verbs.Add(new Verb
-        {
-            Text = Loc.GetString("cf-orc-battle-cry"),
-            Act = () => TryBattleCry(ent),
-        });
+    [SubscribeLocalEvent]
+    private void OnButtonPressed(Entity<CFOrcBattleCryComponent> ent, ref CFMonsterButtonPressedEvent args)
+    {
+        if (args.Button == CFMonsterButton.BattleCry)
+            args.Done = TryBattleCry(ent);
     }
 
     private static string Source(EntityUid commander) => $"battle-cry:{commander}";

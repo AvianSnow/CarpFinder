@@ -1,0 +1,436 @@
+# Action buttons for a player in a monster's body: which Strike comes next, charges, shapes. CFMonsterButtonSystem gives
+# them as the player takes the body and removes them as they leave, so nothing here is granted in a monster's YAML. The
+# system behind each button pays its cost, so they sit in the Free group and only show an icon for it.
+# An attack's button takes its name and description from the attack. A CFMonsterAttacks entry can name one with `button`.
+
+- type: entity
+  abstract: true
+  parent: CFActivityInstant
+  id: CFActMonsterButtonBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 0.3
+    temporary: true
+  - type: CFRadialSlot
+    group: Free
+    actions: 0
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterJaws
+  name: Jaws
+  description: "Your next Strikes are made with this."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: jaws
+  - type: CFRadialSlot
+    costIcon: None
+  - type: CFMonsterButton
+    button: Attack
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterClaw
+  name: Claw
+  description: "Your next Strikes are made with this."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: gougingclaw
+  - type: CFRadialSlot
+    costIcon: None
+  - type: CFMonsterButton
+    button: Attack
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterFist
+  name: Fist
+  description: "Your next Strikes are made with this."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: fist
+  - type: CFRadialSlot
+    costIcon: None
+  - type: CFMonsterButton
+    button: Attack
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterTail
+  name: Tail
+  description: "Your next Strikes are made with this."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/wagging.rsi
+    layers:
+    - state: icon
+  - type: CFRadialSlot
+    costIcon: None
+  - type: CFMonsterButton
+    button: Attack
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterHorn
+  name: Horn
+  description: "Your next Strikes are made with this."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: horns
+  - type: CFRadialSlot
+    costIcon: None
+  - type: CFMonsterButton
+    button: Attack
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterWing
+  name: Wing
+  description: "Your next Strikes are made with this."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/flight.rsi
+    layers:
+    - state: flight_on
+  - type: CFRadialSlot
+    costIcon: None
+  - type: CFMonsterButton
+    button: Attack
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterRush
+  name: Rush
+  description: "Move up to your Speed plus 10 feet, then Strike. The Strike is the second action."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/jump.rsi
+    layers:
+    - state: icon
+  - type: CFRadialSlot
+    costIcon: Two
+  - type: CFMonsterButton
+    button: Technique
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterBoarCharge
+  name: Boar Charge
+  description: "Move up to twice your Speed, then Strike. After 20 feet the Strike gets +2. The Strike is the second action."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/jump.rsi
+    layers:
+    - state: icon
+  - type: CFRadialSlot
+    costIcon: Two
+  - type: CFMonsterButton
+    button: Technique
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterLurchingCharge
+  name: Lurching Charge
+  description: "Move up to twice your Speed, then Strike. If you end 20 feet from where you began, the Strike gets +2. The Strike is the second action."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/jump.rsi
+    layers:
+    - state: icon
+  - type: CFRadialSlot
+    costIcon: Two
+  - type: CFMonsterButton
+    button: Technique
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterLeapingCharge
+  name: Leaping Charge
+  description: "Leap up to 10 feet within a second and Strike with a talon at +1. You only pay for the Strike."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/jump.rsi
+    layers:
+    - state: icon
+  - type: CFRadialSlot
+    costIcon: One
+  - type: CFMonsterButton
+    button: Technique
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterScreechingAdvance
+  name: Screeching Advance
+  description: "Screech and move up to twice your Speed. Everyone you come near hears it. Then Strike. Needs your screech to be ready."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/jump.rsi
+    layers:
+    - state: icon
+  - type: CFRadialSlot
+    costIcon: Two
+  - type: CFMonsterButton
+    button: Technique
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterCoil
+  name: Coil
+  description: "Until your next Strike you reach 10 feet and can answer with a Reactive Strike."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/wagging.rsi
+    layers:
+    - state: icon-on
+  - type: CFRadialSlot
+    costIcon: One
+  - type: CFMonsterButton
+    button: Technique
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterWorry
+  name: Worry
+  description: "Your next Strike at a creature you hold shakes it instead: 1d10+2 piercing, DC 20 basic Fortitude. Press again for a normal Strike."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: maul
+  - type: CFRadialSlot
+    costIcon: One
+  - type: CFMonsterButton
+    button: Technique
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterFrenzy
+  name: Draconic Frenzy
+  description: "Your next Strike becomes two claws and a tail at the same target, for 1 more action. Press again for a normal Strike."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: flurry
+  - type: CFRadialSlot
+    costIcon: Two
+  - type: CFMonsterButton
+    button: Technique
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterGrabOnHit
+  name: Grab on a hit
+  description: "Grab with your next hit that can, for 1 action. Press again to stop."
+  components:
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/harm.png
+  - type: CFRadialSlot
+    costIcon: None
+  - type: CFMonsterButton
+    button: GrabOnHit
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterHydraBite
+  name: Single Bite
+  description: "Your next Strikes are made with one head."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: jaws
+  - type: CFRadialSlot
+    costIcon: None
+  - type: CFMonsterButton
+    button: HydraBite
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterHydraFocused
+  name: Focused Assault
+  description: "Your next Strikes bite one creature with every head, for 1 more action each. A miss still hurts it."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: maul
+  - type: CFRadialSlot
+    costIcon: Two
+  - type: CFMonsterButton
+    button: HydraFocused
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterHydraStorm
+  name: Storm of Jaws
+  description: "Your next Strikes bite as many creatures in reach as you have heads, for 1 more action each."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: flurry
+  - type: CFRadialSlot
+    costIcon: Two
+  - type: CFMonsterButton
+    button: HydraStorm
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterShapeHybrid
+  name: Werewolf Shape
+  description: "Change into your hybrid shape, with jaws and claws."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: werewolf
+  - type: CFRadialSlot
+    costIcon: One
+  - type: CFMonsterButton
+    button: ShapeHybrid
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterShapeHuman
+  name: Human Shape
+  description: "Change into a human."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/changeling.rsi
+    layers:
+    - state: transform
+  - type: CFRadialSlot
+    costIcon: One
+  - type: CFMonsterButton
+    button: ShapeHuman
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterShapeWolf
+  name: Wolf Shape
+  description: "Change into a wolf, 15 feet faster. Needs empty hands."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: moon
+  - type: CFRadialSlot
+    costIcon: One
+  - type: CFMonsterButton
+    button: ShapeWolf
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterBattleCry
+  name: Battle Cry
+  description: "You and every orc on your side within 60 feet get +1 to attack and damage rolls until your next turn."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: command
+  - type: CFRadialSlot
+    costIcon: One
+  - type: CFMonsterButton
+    button: BattleCry
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterSwarmBites
+  name: Swarming Bites
+  description: "Bite everyone in your space. 1d6 piercing, DC 17 basic Reflex."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: jaws
+  - type: CFRadialSlot
+    costIcon: One
+  - type: CFMonsterButton
+    button: FormationAttack
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterOnslaught
+  name: Shambling Onslaught
+  description: "Hit everyone beside the troop, DC 18 basic Reflex. 2d6+5 bludgeoning for 1 action, or 2d6+9 for 2. Once every 6 seconds."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: flurry
+  - type: CFRadialSlot
+    costIcon: Variable
+  - type: CFMonsterButton
+    button: FormationAttack
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterOneAction
+  name: One-action Onslaught
+  description: "While lit, Shambling Onslaught never spends a second action."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/monsters.rsi
+    layers:
+    - state: strength
+  - type: CFRadialSlot
+    costIcon: None
+  - type: CFMonsterButton
+    button: FormationOneAction
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterFormUp
+  name: Form Up
+  description: "Change between a block and a column. Moving breaks the column."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/actions_rat_king.rsi
+    layers:
+    - state: ratKingArmy
+  - type: CFRadialSlot
+    costIcon: One
+  - type: CFMonsterButton
+    button: FormUp
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterScamper
+  name: Scamper
+  description: "Run up to your Speed plus 5 feet straight away from an enemy beside you."
+  components:
+  - type: Sprite
+    sprite: Interface/Actions/jump.rsi
+    layers:
+    - state: icon
+  - type: CFRadialSlot
+    costIcon: One
+  - type: CFMonsterButton
+    button: Scamper
+
+- type: entity
+  parent: CFActMonsterButtonBase
+  id: CFActMonsterMoan
+  name: Frightful Moan
+  description: "Frighten the living within 30 feet who can hear you."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/0.rsi
+    layers:
+    - state: hauntinghymn
+  - type: CFRadialSlot
+    costIcon: One
+  - type: CFMonsterButton
+    button: Moan

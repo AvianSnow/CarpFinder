@@ -7,7 +7,6 @@ using Content.Shared.CF.Terrain;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
-using Content.Shared.Verbs;
 using Robust.Shared.GameStates;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -117,29 +116,49 @@ public sealed partial class CFFormationSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnVerbs(Entity<CFFormationComponent> ent, ref GetVerbsEvent<Verb> args)
+    private void OnGetButtons(Entity<CFFormationComponent> ent, ref CFGetMonsterButtonsEvent args)
     {
-        if (args.User != ent.Owner || !args.CanInteract || !_net.IsServer)
-            return;
-
-        args.Verbs.Add(new Verb
-        {
-            Text = Loc.GetString(ent.Comp.Troop ? "cf-troop-onslaught" : "cf-swarm-bites"),
-            Act = () => Attack(ent, paid: false),
-        });
+        args.Buttons.Add(new CFMonsterButtonOffer(ent.Comp.Troop ? "CFActMonsterOnslaught" : "CFActMonsterSwarmBites"));
         if (!ent.Comp.Troop)
             return;
 
-        args.Verbs.Add(new Verb
+        args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterOneAction"));
+        args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterFormUp"));
+    }
+
+    [SubscribeLocalEvent]
+    private void OnButtonState(Entity<CFFormationComponent> ent, ref CFMonsterButtonStateEvent args)
+    {
+        switch (args.Button)
         {
-            Text = Loc.GetString(ent.Comp.SingleAction ? "cf-troop-two" : "cf-troop-one"),
-            Act = () => ent.Comp.SingleAction = !ent.Comp.SingleAction,
-        });
-        args.Verbs.Add(new Verb
+            case CFMonsterButton.FormationAttack:
+                args.Enabled = ent.Comp.NextAttack <= _timing.CurTime;
+                break;
+            case CFMonsterButton.FormationOneAction:
+                args.Toggled = ent.Comp.SingleAction;
+                break;
+            case CFMonsterButton.FormUp:
+                args.Toggled = ent.Comp.Column;
+                break;
+        }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnButtonPressed(Entity<CFFormationComponent> ent, ref CFMonsterButtonPressedEvent args)
+    {
+        switch (args.Button)
         {
-            Text = Loc.GetString(ent.Comp.Column ? "cf-troop-compact" : "cf-troop-column"),
-            Act = () => FormUp(ent),
-        });
+            case CFMonsterButton.FormationAttack:
+                args.Done = Attack(ent, paid: false);
+                break;
+            case CFMonsterButton.FormationOneAction:
+                ent.Comp.SingleAction = !ent.Comp.SingleAction;
+                args.Done = true;
+                break;
+            case CFMonsterButton.FormUp:
+                args.Done = FormUp(ent);
+                break;
+        }
     }
 
     public bool FormUp(Entity<CFFormationComponent> ent)

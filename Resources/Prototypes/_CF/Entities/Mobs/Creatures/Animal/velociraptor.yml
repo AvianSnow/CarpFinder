@@ -65,6 +65,7 @@
         damageType: Piercing
         traits: [ Finesse ]
       - name: talon
+        button: CFActMonsterClaw
         attack: 8
         dice: 1
         die: 4

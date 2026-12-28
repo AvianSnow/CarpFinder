@@ -77,6 +77,7 @@
         bonus: 4
         damageType: Piercing
       - name: wing
+        button: CFActMonsterWing
         attack: 9
         dice: 1
         die: 6

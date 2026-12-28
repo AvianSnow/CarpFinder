@@ -176,16 +176,18 @@ The pig, ram, house cat, Ghost Commoner and young white dragon are playable. The
 
 The Tools build and all 441 tests passed. A headless client stayed in game for 3m08s with all five new creatures spawned and returned to the menu cleanly. The linter reported 262 unrelated errors.
 
-## Stage 2J. Monster action buttons — next
+## Stage 2J. Monster action buttons — complete
 
-Asked for by the user on 28 December 2026. A player in a monster's body picks its attacks and abilities by right-clicking itself. They should be action buttons on the HUD deck, as every other feature is.
+Asked for by the user on 28 December 2026. A player in a monster's body used to pick its attacks and abilities by right-clicking itself. They are action buttons now (`CFMonsterButtonSystem`).
 
-- [ ] A button for each Strike in `CFMonsterAttacks` (the juvenile horned dragon's jaws, claw, tail and horn), with the chosen one lit. Choosing stays free. A Strike that cannot be used now, such as the owlbear's Gnaw with nothing grabbed, is greyed.
-- [ ] Buttons for beast techniques (`CFBeastTechniqueSystem`): Draconic Frenzy, rushes and charges, Coil, Worry, and the Grab toggle, each with its action cost.
-- [ ] Buttons for the rest: the hydra's own attacks (`CFHydraSystem`), the werewolf's shapes (`CFWoodlandMonsterSystem`), the orc's Battle Cry (`CFWarbandSystem`), swarm and troop attacks and formations (`CFFormationSystem`), Scamper (`CFRoadsideMonsterSystem`) and the ghost's moan (`CFHauntingSystem`).
-- [ ] Remove each verb as its button lands. Verbs other creatures use on a monster stay, such as aiming at a hydra's head or cutting a web.
-- [ ] Give each button an icon. Check that the AI still picks attacks by itself, and that a ghost taking or leaving a body gains and loses the buttons.
-- [ ] Add a test that fails when a monster with more than one Strike has no buttons for them. Update the input table in `codebase.md` and the guidebook's `CFActions` page.
+- [x] A button for each Strike in `CFMonsterAttacks` (the juvenile horned dragon's jaws, claw, tail and horn), with the chosen one lit. Choosing stays free. A Strike that cannot be used now, such as the owlbear's Gnaw with nothing grabbed, is greyed.
+- [x] Buttons for beast techniques (`CFBeastTechniqueSystem`): Draconic Frenzy, rushes and charges, Coil, Worry, and the Grab toggle, each with its action cost.
+- [x] Buttons for the rest: the hydra's own attacks (`CFHydraSystem`), the werewolf's shapes (`CFWoodlandMonsterSystem`), the orc's Battle Cry (`CFWarbandSystem`), swarm and troop attacks and formations (`CFFormationSystem`), Scamper (`CFRoadsideMonsterSystem`) and the ghost's moan (`CFHauntingSystem`).
+- [x] Remove each verb as its button lands. Verbs other creatures use on a monster stay, such as aiming at a hydra's head or cutting a web.
+- [x] Give each button an icon. Check that the AI still picks attacks by itself, and that a ghost taking or leaving a body gains and loses the buttons.
+- [x] Add a test that fails when a monster with more than one Strike has no buttons for them. Update the input table in `codebase.md` and the guidebook's `CFActions` page.
+
+The Tools build and the new button tests passed. In the wider run 356 of 358 creature, HUD and text tests passed; the other two fail without this change as well and are under Known bugs. In a 3m56s local round a client took the juvenile horned dragon and got its five buttons, with no errors. The linter reported the same 262 unrelated errors.
 
 ### Monster follow-ups
 
@@ -708,6 +710,7 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 - `CFEffectPipelineTest.WillSaveAppliesConditionByDegree` always fails: it expects the legacy Fear (frightened 2 on a critical failure); the remaster's is 3. Update the test.
 - `CFJuvenileHornedDragonTest.WhileItRechargesItOnlyGoesForWhatComesClose(2)` always fails: at 2 tiles the lair keeper already counts the hero in reach and Strikes without closing.
 - `CFEffectPipelineTest.BurstHitsAroundThePoint` always fails.
+- The owlbear test `TheOwlbearFollowsUpAStair` always fails (28 December 2026): it does not reach the upper level in 15 seconds.
 - `CFQuestVoyageSpotTest.EveryKindOfWorldPlacesItsQuestsOnKeptGround("PinewoodRidges")` fails about one run in two: its dire wolves move while the world builds.
 - `CFGOAPObstacleTest.PatienceDependsOnThePersonality` fails about half the time: the mob's `Obstacle` is another entity, or null.
 - `CFGOAPSocietyTest.AHungryTribeHuntsAPigAndEatsIt` fails about half the time: the pig is killed, but the tribe does not find the carcass as food.

@@ -8,7 +8,6 @@ using Content.Shared.CF.Factions;
 using Content.Shared.CF.Terrain;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Verbs;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 
@@ -59,16 +58,16 @@ public sealed partial class CFRoadsideMonsterSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnVerbs(Entity<CFScamperComponent> ent, ref GetVerbsEvent<Verb> args)
+    private void OnGetButtons(Entity<CFScamperComponent> ent, ref CFGetMonsterButtonsEvent args)
     {
-        if (args.User != ent.Owner || !args.CanAccess || !args.CanInteract)
-            return;
+        args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterScamper"));
+    }
 
-        args.Verbs.Add(new Verb
-        {
-            Text = Loc.GetString("cf-scout-scamper"),
-            Act = () => TryScamper(ent),
-        });
+    [SubscribeLocalEvent]
+    private void OnButtonPressed(Entity<CFScamperComponent> ent, ref CFMonsterButtonPressedEvent args)
+    {
+        if (args.Button == CFMonsterButton.Scamper)
+            args.Done = TryScamper(ent);
     }
 
     private EntityUid? AdjacentFoe(EntityUid scout, MapCoordinates point)

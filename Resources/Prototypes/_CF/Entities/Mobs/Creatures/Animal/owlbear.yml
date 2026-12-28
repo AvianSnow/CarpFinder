@@ -71,6 +71,7 @@
     - type: CFMonsterAttacks
       attacks:
       - name: talon
+        button: CFActMonsterClaw
         attack: 14
         die: 10
         bonus: 6

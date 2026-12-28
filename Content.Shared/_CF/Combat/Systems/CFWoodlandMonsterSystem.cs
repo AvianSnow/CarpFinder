@@ -14,7 +14,6 @@ using Content.Shared.Movement.Events;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
-using Content.Shared.Verbs;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -93,27 +92,36 @@ public sealed partial class CFWoodlandMonsterSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
 
     [SubscribeLocalEvent]
-    private void OnVerbs(Entity<CFWerewolfComponent> ent, ref GetVerbsEvent<Verb> args)
+    private void OnGetButtons(Entity<CFWerewolfComponent> ent, ref CFGetMonsterButtonsEvent args)
     {
-        if (args.User != ent.Owner || !args.CanInteract || !args.CanAccess || HasComp<CFMoonFrenzyComponent>(ent))
+        args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterShapeHybrid"));
+        args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterShapeHuman"));
+        args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterShapeWolf"));
+    }
+
+    private static CFWerewolfShape? ShapeOf(CFMonsterButton button) => button switch
+    {
+        CFMonsterButton.ShapeHybrid => CFWerewolfShape.Hybrid,
+        CFMonsterButton.ShapeHuman => CFWerewolfShape.Human,
+        CFMonsterButton.ShapeWolf => CFWerewolfShape.Wolf,
+        _ => null,
+    };
+
+    [SubscribeLocalEvent]
+    private void OnButtonState(Entity<CFWerewolfComponent> ent, ref CFMonsterButtonStateEvent args)
+    {
+        if (ShapeOf(args.Button) is not { } shape)
             return;
 
-        foreach (var shape in Enum.GetValues<CFWerewolfShape>())
-        {
-            if (shape == ent.Comp.Shape)
-                continue;
+        args.Toggled = ent.Comp.Shape == shape;
+        args.Enabled = !args.Toggled && !HasComp<CFMoonFrenzyComponent>(ent);
+    }
 
-            args.Verbs.Add(new Verb
-            {
-                Text = Loc.GetString(shape switch
-                {
-                    CFWerewolfShape.Human => "cf-werewolf-human",
-                    CFWerewolfShape.Wolf => "cf-werewolf-wolf",
-                    _ => "cf-werewolf-hybrid",
-                }),
-                Act = () => ChangeShape(ent, shape),
-            });
-        }
+    [SubscribeLocalEvent]
+    private void OnButtonPressed(Entity<CFWerewolfComponent> ent, ref CFMonsterButtonPressedEvent args)
+    {
+        if (ShapeOf(args.Button) is { } shape)
+            args.Done = ChangeShape(ent, shape);
     }
 
     public bool ChangeShape(EntityUid user, CFWerewolfShape shape)

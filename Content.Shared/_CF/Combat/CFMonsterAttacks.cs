@@ -5,7 +5,6 @@ using Content.Shared.CF.Effects;
 using Content.Shared.CF.Traits;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
-using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee;
 using Robust.Shared.GameStates;
 using Robust.Shared.Network;
@@ -35,9 +34,16 @@ public enum CFFollowUp : byte
 [DataDefinition]
 public sealed partial class CFMonsterAttack
 {
-    /// <summary>What the hand status and the switch verb call it: "jaws".</summary>
+    /// <summary>What the hand status and its action button call it: "jaws".</summary>
     [DataField(required: true)]
     public string Name = string.Empty;
+
+    /// <summary>
+    /// The action button a player in the body chooses this with, from <c>Actions/monster_buttons.yml</c>. Without one
+    /// it goes by damage: jaws for piercing, a claw for slashing, else a fist.
+    /// </summary>
+    [DataField]
+    public EntProtoId? Button;
 
     /// <summary>When set, only this shape can select or use the attack.</summary>
     [DataField]
@@ -359,30 +365,83 @@ public sealed partial class CFMonsterAttackSystem : EntitySystem
         Repick(ent);
     }
 
-    /// <summary>A player in the body chooses its attack from its own right-click menu.</summary>
+    /// <summary>A player in the body has a button for each attack, when there is more than one to choose from.</summary>
     [SubscribeLocalEvent]
-    private void OnVerbs(Entity<CFMonsterAttacksComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    private void OnGetButtons(Entity<CFMonsterAttacksComponent> ent, ref CFGetMonsterButtonsEvent args)
     {
-        if (args.User != ent.Owner || ent.Comp.Attacks.Count < 2)
+        if (ent.Comp.Attacks.Count < 2)
             return;
 
         for (var i = 0; i < ent.Comp.Attacks.Count; i++)
         {
-            if (i == ent.Comp.Current || !Available(ent, ent.Comp.Attacks[i]))
-                continue;
-
-            var index = i;
-            var name = ent.Comp.Attacks[i].Name;
-            args.Verbs.Add(new AlternativeVerb
-            {
-                Text = Loc.GetString("cf-monster-attack-switch", ("attack", name)),
-                Priority = -i,
-                Act = () =>
-                {
-                    Select(ent, index);
-                    _popup.PopupEntity(Loc.GetString("cf-monster-attack-now", ("attack", name)), ent, ent);
-                },
-            });
+            var attack = ent.Comp.Attacks[i];
+            var damage = $"{Math.Max(1, attack.Dice)}d{attack.Die}" + (attack.Bonus > 0 ? $"+{attack.Bonus}" : string.Empty);
+            args.Buttons.Add(new CFMonsterButtonOffer(
+                attack.Button ?? DefaultButton(attack.DamageType),
+                i,
+                attack.Name.Substring(0, 1).ToUpperInvariant() + attack.Name.Substring(1),
+                Loc.GetString(attack.NeedsGrabbed ? "cf-monster-button-attack-held" : "cf-monster-button-attack",
+                    ("attack", attack.Attack),
+                    ("damage", damage),
+                    ("type", attack.DamageType.ToLowerInvariant()),
+                    ("reach", ReachFeet(attack)),
+                    ("agile", attack.Traits.Contains("Agile") ? "yes" : "no"))));
         }
+    }
+
+    private static EntProtoId DefaultButton(string damageType) => damageType switch
+    {
+        "Piercing" => "CFActMonsterJaws",
+        "Slashing" => "CFActMonsterClaw",
+        _ => "CFActMonsterFist",
+    };
+
+    [SubscribeLocalEvent]
+    private void OnButtonState(Entity<CFMonsterAttacksComponent> ent, ref CFMonsterButtonStateEvent args)
+    {
+        if (args.Button != CFMonsterButton.Attack)
+            return;
+
+        args.Enabled = Usable(ent, args.Index);
+        args.Toggled = args.Index == ent.Comp.Current;
+
+        // Prey that got away takes its attack with it, or the next Strike would be made with a bite that cannot land.
+        if (args.Toggled && !args.Enabled)
+        {
+            Select(ent, Best(ent));
+            args.Toggled = args.Index == ent.Comp.Current;
+        }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnButtonPressed(Entity<CFMonsterAttacksComponent> ent, ref CFMonsterButtonPressedEvent args)
+    {
+        if (args.Button != CFMonsterButton.Attack || !Usable(ent, args.Index))
+            return;
+
+        Select(ent, args.Index);
+        _popup.PopupEntity(Loc.GetString("cf-monster-attack-now", ("attack", ent.Comp.Attacks[args.Index].Name)), ent, ent);
+        args.Done = true;
+    }
+
+    /// <summary>Whether a player may choose this attack now: it is of the creature's shape, and it holds prey if it must.</summary>
+    private bool Usable(Entity<CFMonsterAttacksComponent> ent, int index)
+    {
+        if (index < 0 || index >= ent.Comp.Attacks.Count || !Available(ent, ent.Comp.Attacks[index]))
+            return false;
+
+        return !ent.Comp.Attacks[index].NeedsGrabbed || HoldsAnything(ent);
+    }
+
+    private bool HoldsAnything(EntityUid ent)
+    {
+        var query = EntityQueryEnumerator<CFConditionComponent>();
+        while (query.MoveNext(out _, out var held))
+        {
+            if (held.Grabbed && held.Grabber == ent)
+                return true;
+        }
+
+        return false;
     }
 }

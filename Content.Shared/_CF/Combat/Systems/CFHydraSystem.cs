@@ -78,24 +78,7 @@ public sealed partial class CFHydraSystem : EntitySystem
 
         var user = args.User;
         if (user == ent.Owner)
-        {
-            foreach (var mode in Enum.GetValues<CFHydraAttack>())
-            {
-                if (mode == ent.Comp.Attack)
-                    continue;
-                args.Verbs.Add(new Verb
-                {
-                    Text = Loc.GetString(mode switch
-                    {
-                        CFHydraAttack.Focused => "cf-hydra-focused",
-                        CFHydraAttack.Storm => "cf-hydra-storm",
-                        _ => "cf-hydra-bite",
-                    }),
-                    Act = () => ent.Comp.Attack = mode,
-                });
-            }
             return;
-        }
 
         if (!_factions.CanHarm(user, ent))
             return;
@@ -118,6 +101,39 @@ public sealed partial class CFHydraSystem : EntitySystem
                 Text = Loc.GetString("cf-hydra-body"),
                 Act = () => RemComp<CFHydraAimComponent>(user),
             });
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGetButtons(Entity<CFHydraComponent> ent, ref CFGetMonsterButtonsEvent args)
+    {
+        args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterHydraBite"));
+        args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterHydraFocused"));
+        args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterHydraStorm"));
+    }
+
+    private static CFHydraAttack? AttackOf(CFMonsterButton button) => button switch
+    {
+        CFMonsterButton.HydraBite => CFHydraAttack.Bite,
+        CFMonsterButton.HydraFocused => CFHydraAttack.Focused,
+        CFMonsterButton.HydraStorm => CFHydraAttack.Storm,
+        _ => null,
+    };
+
+    [SubscribeLocalEvent]
+    private void OnButtonState(Entity<CFHydraComponent> ent, ref CFMonsterButtonStateEvent args)
+    {
+        if (AttackOf(args.Button) is { } attack)
+            args.Toggled = ent.Comp.Attack == attack;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnButtonPressed(Entity<CFHydraComponent> ent, ref CFMonsterButtonPressedEvent args)
+    {
+        if (AttackOf(args.Button) is not { } attack)
+            return;
+
+        ent.Comp.Attack = attack;
+        args.Done = true;
     }
 
     [SubscribeLocalEvent]

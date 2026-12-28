@@ -11,7 +11,6 @@ using Content.Shared.CF.Traits;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
-using Content.Shared.Verbs;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
@@ -89,14 +88,16 @@ public sealed partial class CFHauntingSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnVerbs(Entity<CFHauntingComponent> ghost, ref GetVerbsEvent<Verb> args)
+    private void OnGetButtons(Entity<CFHauntingComponent> ent, ref CFGetMonsterButtonsEvent args)
     {
-        if (args.User == ghost.Owner && args.CanInteract)
-            args.Verbs.Add(new Verb
-            {
-                Text = Loc.GetString("cf-ghost-commoner-moan"),
-                Act = () => Moan(ghost),
-            });
+        args.Buttons.Add(new CFMonsterButtonOffer("CFActMonsterMoan"));
+    }
+
+    [SubscribeLocalEvent]
+    private void OnButtonPressed(Entity<CFHauntingComponent> ent, ref CFMonsterButtonPressedEvent args)
+    {
+        if (args.Button == CFMonsterButton.Moan)
+            args.Done = Moan(ent);
     }
 
     public bool CanHear(Entity<CFHauntingComponent> ghost, EntityUid target)

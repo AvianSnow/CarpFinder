@@ -91,6 +91,7 @@
         - !type:CFExposeAfflictionEffect
           affliction: GiantTarantulaVenom
       - name: leg
+        button: CFActMonsterClaw
         attack: 17
         dice: 1
         die: 12

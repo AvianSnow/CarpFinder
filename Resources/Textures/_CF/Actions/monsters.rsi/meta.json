@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-4.0",
+  "copyright": "Created by TheShuEd (GitHub) for CrystallPunk 14. werewolf created by TheShuEd for Crystall Edge.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "jaws"
+    },
+    {
+      "name": "fist"
+    },
+    {
+      "name": "maul"
+    },
+    {
+      "name": "flurry"
+    },
+    {
+      "name": "moon"
+    },
+    {
+      "name": "horns"
+    },
+    {
+      "name": "strength"
+    },
+    {
+      "name": "werewolf"
+    }
+  ]
+}

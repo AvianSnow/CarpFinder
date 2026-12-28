@@ -437,7 +437,15 @@ cf-gun-needs-firearm = You need a loaded firearm in hand.
 cf-gun-needs-one-handed = You need a loaded one-handed firearm or crossbow in hand.
 cf-gun-too-far = That is beyond your weapon's first range increment.
 
-cf-monster-attack-switch = Attack with { $attack }
+cf-monster-button-attack = Your next Strikes are made with this. +{ $attack } to hit, { $damage } { $type } damage, reach { $reach } feet.{ $agile ->
+        [yes] {" "}Agile.
+       *[no] {""}
+    }
+cf-monster-button-attack-held = Only against a creature you hold. +{ $attack } to hit, { $damage } { $type } damage, reach { $reach } feet.{ $agile ->
+        [yes] {" "}Agile.
+       *[no] {""}
+    }
+cf-monster-button-refused = You can't do that now.
 cf-monster-attack-now = You ready your { $attack }.
 cf-monster-shot-out-of-range = Too far away.
 cf-monster-elite = elite { $name }

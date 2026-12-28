@@ -151,6 +151,7 @@
         damageType: Slashing
         traits: [ Agile ]
       - name: tail
+        button: CFActMonsterTail
         attack: 12
         dice: 1
         die: 8
@@ -158,6 +159,7 @@
         damageType: Bludgeoning
         traits: [ Reach ]
       - name: horn
+        button: CFActMonsterHorn
         attack: 12
         dice: 1
         die: 12
