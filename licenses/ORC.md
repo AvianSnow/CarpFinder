@@ -23,7 +23,6 @@ This product is licensed under the ORC License located at the Library of Congres
 - *Pathfinder Adventure Path #207: The Resurrection Flood.* © 2024, Paizo Inc.; Authors: Brian Duckwitz, with John Compton and Michelle Y. Kim.
 - *Pathfinder Adventure Path #210: Whispers in the Dirt.* © 2025, Paizo Inc.; Authors: Jason Bulmahn, with James Jacobs, Michelle Y. Kim, Grady Wang, Scott D. Young.
 - *Pathfinder Adventure Path #217: Death Sails a Wine-Dark Sea.* © 2025, Paizo Inc.; Authors: Brian Duckwitz, with Rigby Bendele and John Compton.
-- *Battlezoo Bestiary.* © 2022 Roll For Combat, LLC; Authors: Stephen Glicker and Mark Seifter.
 - *Battlezoo Bestiary (Pathfinder, Remastered)* © 2024, Skyscraper Studios, Inc.; Authors: Stephen Glicker, Patrick Renie, and Mark Seifter.
 - *Battlezoo Bestiary: Strange and Unusual (Pathfinder)* © 2023, Skyscraper Studios, Inc.; Authors: Stephen Glicker and Mark Seifter.
 

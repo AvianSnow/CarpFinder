@@ -681,7 +681,7 @@ Code housekeeping, also when next touched:
 - [ ] Pets' damage types are strings (`CFPetPrototype.Damage`); spells and weapons use `ProtoId<CFDamageTypePrototype>`.
 - [ ] 16 `_CF` systems subscribe in `Initialize()` instead of with attributes. Convert one at a time.
 - [ ] The port scripts `world.py` and `finish.py` stop at a guard, since items were sorted into Pathfinder categories; `lint.sh` has a hard-coded path. Fix them before running them again.
-- [ ] Check the Battlezoo Bestiary credit (© 2022 Roll For Combat, or © 2021 Skyscraper Studios on Archives of Nethys) against the edition the harvest values, refining costs and acid and bane powers come from, and under which licence, before release. The user gave the lines for Battlezoo Bestiary (Remastered) and Strange and Unusual on 28 December 2026. Keep Kris's (trade goods) and eshhhed's (z-levels) permissions in writing.
+- [ ] Before release, check the harvest values, refining costs and acid and bane powers against Battlezoo Bestiary (Pathfinder, Remastered), the edition we credit since 28 December 2026. Keep Kris's (trade goods) and eshhhed's (z-levels) permissions in writing.
 - [ ] The YAML linter reports about 260 errors, nearly all stock `GuideHelp` naming deleted guides; `CFMobShadow` has a null `damageType`; `scent.yml` sets `icon` and `iconOn` on `Action`.
 
 ## Known bugs
