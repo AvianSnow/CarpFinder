@@ -15,6 +15,11 @@
         <Button Name="TabRare" Text="{Loc 'cf-character-builder-filter-rare'}" ToggleMode="True" HorizontalExpand="True" />
         <Button Name="TabAll" Text="{Loc 'cf-character-builder-filter-all-ancestries'}" ToggleMode="True" HorizontalExpand="True" />
     </BoxContainer>
+    <BoxContainer Name="SearchBar" Orientation="Horizontal" HorizontalExpand="True" SeparationOverride="4" Visible="False">
+        <LineEdit Name="SearchInput" PlaceHolder="{Loc 'cf-character-builder-feat-search'}" HorizontalExpand="True" />
+        <Button Name="LevelOrderButton" />
+        <Button Name="NameOrderButton" />
+    </BoxContainer>
     <BoxContainer Name="Pf2eSelectionBody" Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="8">
         <PanelContainer StyleClasses="PanelDark" MinWidth="200" VerticalExpand="True">
             <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">

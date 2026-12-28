@@ -7,6 +7,8 @@
   name: virtuoso's lute
   description: An enchanted lute that answers to every voice a song asks for, strings, horns, choir and drums at once. Playing it performs Courageous Anthem.
   components:
+  - type: CFItemPrice
+    copper: 5000 # PF2e Player Core: virtuoso handheld instrument, 50 gp
   - type: Instrument
     program: 24
     allowPercussion: true

@@ -9,8 +9,9 @@ using Robust.Client.UserInterface.Controls;
 namespace Content.Client.CF.Hud;
 
 /// <summary>
-/// The Spells tab's trackers. A spontaneous caster sees boxes and a count for each rank it has slots in, and clicking one
-/// goes to that rank. Anyone with a focus pool sees its gems. Prepared casters read their charges on the spells themselves.
+/// The deck's trackers. A spontaneous caster sees boxes and a count for each rank it has slots in, and clicking one
+/// goes to that rank. Anyone with a focus pool sees its gems. A prepared caster's rows show only where asked for, since
+/// the Spells tab has its charges on the spells themselves.
 /// </summary>
 public sealed class CFSpellPips : BoxContainer
 {
@@ -43,9 +44,9 @@ public sealed class CFSpellPips : BoxContainer
         AddChild(_focus);
     }
 
-    public void SetBook(CFSpellbookComponent? book, CFFocusPoolComponent? pool)
+    public void SetBook(CFSpellbookComponent? book, CFFocusPoolComponent? pool, bool prepared = false)
     {
-        var key = Key(book, pool);
+        var key = Key(book, pool) + prepared;
         if (key == _shown)
             return;
 
@@ -58,12 +59,11 @@ public sealed class CFSpellPips : BoxContainer
             return;
         }
 
-        // A prepared entry shows its charges on each spell. A spontaneous one gets a row of boxes per rank here.
         if (book != null)
         {
             foreach (var entry in book.Entries)
             {
-                if (entry.Prepared)
+                if (entry.Prepared && !prepared)
                     continue;
 
                 var extra = CFPreparedSpells.EvolutionRank(entry);
@@ -78,8 +78,9 @@ public sealed class CFSpellPips : BoxContainer
 
                 for (var rank = 1; rank < entry.Slots.Count; rank++)
                 {
-                    if (entry.Slots[rank] > 0)
-                        _ranks.AddChild(RankBoxes(rank, entry.Slots[rank], rank < entry.Expended.Count ? entry.Expended[rank] : 0));
+                    var (ready, total) = CFPreparedSpells.Left(entry, rank);
+                    if (total > 0)
+                        _ranks.AddChild(RankBoxes(rank, total, ready));
                 }
             }
         }
@@ -106,9 +107,8 @@ public sealed class CFSpellPips : BoxContainer
         }
     }
 
-    private ContainerButton RankBoxes(int rank, int count, int spent)
+    private ContainerButton RankBoxes(int rank, int count, int ready)
     {
-        var ready = Math.Max(0, count - Math.Max(0, spent));
         var button = new ContainerButton { ToolTip = CFSpellsTab.RankTitle(rank) };
         var row = new BoxContainer { Orientation = LayoutOrientation.Horizontal, SeparationOverride = 2 };
         row.AddChild(new Label { Text = Loc.GetString("cf-hud-rank-tracker", ("rank", rank)), Margin = new Thickness(0, 0, 3, 0) });
@@ -136,7 +136,11 @@ public sealed class CFSpellPips : BoxContainer
             foreach (var entry in book.Entries)
             {
                 slots += entry.Id + "|" + entry.Prepared + "|" + string.Join(',', entry.Slots) + "|" + string.Join(',', entry.Expended)
-                    + "|" + entry.EvolutionSpells.Count + "|" + entry.EvolutionSpent + ";";
+                    + "|" + entry.EvolutionSpells.Count + "|" + entry.EvolutionSpent + "|" + entry.SpareSlotSpells.Count;
+                foreach (var slot in entry.PreparedSlots)
+                    slots += "|" + slot.Rank + (slot.Spent ? "-" : "+");
+
+                slots += ";";
             }
         }
 

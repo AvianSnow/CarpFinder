@@ -15,7 +15,7 @@ A harmful spell will not pick a member of your party, and a cast the target is r
 A spell of rank 1 or higher uses a spell slot of that rank. Slots come back at a long rest. A spell you have no slot for is greyed out.
 
 - A [bold]prepared caster[/bold] (Cleric, Druid, Witch, Wizard and others) chooses which spells fill its slots. Plan them with Spell Preparation on the Spells tab of your character sheet; the plan takes effect at your next long rest.
-- A [bold]spontaneous caster[/bold] (Bard, Sorcerer, Oracle and others) knows a short list and can cast any spell on it from any slot of its rank. The boxes on the Spells tab count the slots left.
+- A [bold]spontaneous caster[/bold] (Bard, Sorcerer, Oracle and others) knows a short list and can cast any spell on it from any slot of its rank. The boxes on the Spells tab count the slots left, and the All and Custom tabs show them too, for prepared casters as well.
 
 ## Spell DCs and attacks
 Your spell DC is 10 plus your key attribute modifier and your proficiency. Your spell attack is a d20 plus the same. Targets save against your DC.

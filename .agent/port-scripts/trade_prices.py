@@ -163,7 +163,11 @@ def apply_table(table, full_resale):
             entry = f'{pad}- type: CFItemPrice\n{pad}  copper: {copper} # {note}\n'
             if full_resale:
                 entry += f'{pad}  fullResale: true\n'
-            if PRICE.search(block):
+            kept = PRICE.search(block)
+            filed = kept and re.search(r'(?m)^ +category: .*\n', kept[0])
+            if filed:
+                entry += filed[0]
+            if kept:
                 block = PRICE.sub(lambda _: entry, block, count=1)
             else:
                 block = block.replace('  components:\n', '  components:\n' + entry, 1)

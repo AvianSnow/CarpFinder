@@ -14,6 +14,7 @@
     bulk: 0.1
   - type: CFItemPrice
     copper: 40 # 4 sp
+    category: Clothing
 
 - type: entity
   parent: ClothingOuterWinterCoat
@@ -29,3 +30,4 @@
     bulk: 0.1
   - type: CFItemPrice
     copper: 40 # 4 sp
+    category: Clothing

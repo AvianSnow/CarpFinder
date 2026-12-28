@@ -9,6 +9,8 @@
   description: At its core, a stick burning on one side. Used to light up the area.
   categories: [ ForkFiltered ]
   components:
+  - type: CFItemPrice
+    copper: 1 # PF2e Player Core
   - type: Sprite
     sprite: _CP14/Objects/Tools/torch.rsi
     layers:

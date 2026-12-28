@@ -197,6 +197,12 @@ public sealed partial class CFSpellsTab : BoxContainer
         _ghost = null;
     }
 
+    /// <summary>A rank's fold button: its sign, rank and slots.</summary>
+    public static string SectionTitle(bool collapsed, int rank, string slots)
+    {
+        return $"{(collapsed ? "+" : "\u2212")}   {RankTitle(rank)}     \u2022     {slots}";
+    }
+
     public static string RankTitle(int rank)
     {
         if (rank <= 0)
@@ -412,6 +418,19 @@ public sealed partial class CFSpellsTab : BoxContainer
             RankRows.AddChild(KnownSection(group.Key, group.ToList()));
     }
 
+    /// <summary>
+    /// A rank heading's "left / total". Cantrips and ranks with nothing to count, such as a ritual's, show
+    /// <paramref name="listed"/> of them.
+    /// </summary>
+    public static string SlotsText(CFCastingEntry? book, int rank, int listed)
+    {
+        var (ready, total) = book != null && rank > 0 ? CFPreparedSpells.Left(book, rank) : (0, 0);
+        if (total == 0)
+            (ready, total) = (listed, listed);
+
+        return Loc.GetString("cf-sheet-spells-slots", ("remaining", ready), ("max", total));
+    }
+
     private Control RankSection(int rank, List<string?> slots)
     {
         var body = Section(rank, slots.Count, removable: rank > 0);
@@ -461,12 +480,12 @@ public sealed partial class CFSpellsTab : BoxContainer
             HorizontalExpand = true,
         };
         var key = (_category, rank);
-        var slots = Loc.GetString("cf-sheet-spells-slots", ("remaining", Math.Max(0, max - Spent(rank))), ("max", max));
+        var slots = SlotsText(TrySelected(out var book) ? book : null, rank, max);
         var toggle = new Button { HorizontalExpand = true };
         void UpdateSection()
         {
             var collapsed = _collapsed.Contains(key);
-            toggle.Text = $"{(collapsed ? "+" : "?")}   {RankTitle(rank)}     ?     {slots}";
+            toggle.Text = SectionTitle(collapsed, rank, slots);
             for (var i = 1; i < body.ChildCount; i++)
                 body.GetChild(i).Visible = !collapsed;
         }
@@ -741,17 +760,6 @@ public sealed partial class CFSpellsTab : BoxContainer
         return book.Slots[rank];
     }
 
-    private int Spent(int rank)
-    {
-        if (rank <= 0 || !TrySelected(out var book))
-            return 0;
-
-        if (rank >= book.Expended.Count)
-            return 0;
-
-        return book.Expended[rank];
-    }
-
     private bool CanCast(CFSheetSpell spell)
     {
         return !_entities.TryGetComponent<CFSpellComponent>(spell.Action, out var data)
@@ -767,7 +775,8 @@ public sealed partial class CFSpellsTab : BoxContainer
             return book.Entries.Count.ToString();
 
         return $"{_entry}:{book.Entries.Count}:{entry.Repertoire.Count}:{entry.KnownAtRank.Count}:{entry.EvolutionSpells.Count}:{entry.EvolutionSpent}:" +
-               $"{string.Join(",", entry.PreparableSlots)}:{string.Join(",", entry.Expended)}";
+               $"{string.Join(",", entry.PreparableSlots)}:{string.Join(",", entry.Expended)}:" +
+               $"{string.Join(",", entry.PreparedSlots.Select(slot => $"{slot.Rank}{slot.Spent}"))}";
     }
 
     private CFSheetSpell? Find(string? id)

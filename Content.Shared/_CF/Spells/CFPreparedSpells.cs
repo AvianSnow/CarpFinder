@@ -56,6 +56,41 @@ public static class CFPreparedSpells
         return Math.Max(0, spare - spareSpent);
     }
 
+    /// <summary>
+    /// What a rank can still cast, out of how many, as the HUD and the sheet show it. A prepared caster casts what it
+    /// prepared, not any slot: a patron's spell is prepared beyond the slots, and an unfilled slot holds nothing. Divine
+    /// Font's spare slots are the ones that need no preparing.
+    /// </summary>
+    public static (int Ready, int Total) Left(CFCastingEntry book, int rank)
+    {
+        if (rank < 0 || rank >= book.Slots.Count)
+            return (0, 0);
+
+        var slots = book.Slots[rank];
+        if (!book.Prepared)
+        {
+            var spent = rank < book.Expended.Count ? book.Expended[rank] : 0;
+            return (Math.Max(0, slots - Math.Max(0, spent)), slots);
+        }
+
+        var prepared = 0;
+        var ready = 0;
+        foreach (var slot in book.PreparedSlots)
+        {
+            if (slot.Rank != rank)
+                continue;
+
+            prepared++;
+            if (!slot.Spent)
+                ready++;
+        }
+
+        if (book.SpareSlotSpells.Count > 0)
+            ready += SpareLeft(book, rank);
+
+        return (ready, Math.Max(slots, prepared));
+    }
+
     public static bool CanCast(CFCastingEntry book, ProtoId<CFSpellPrototype> spell, int rank)
     {
         if (Charges(book, spell).Ready > 0)

@@ -4,6 +4,9 @@ using Robust.Client.UserInterface;
 ﻿using System.Collections.Generic;
 using System.Linq;
 using Content.Client.CF.Character;
+using Content.Client.CF.Lobby.UI.CharacterBuilder;
+using Content.Shared.CF.Character;
+using Robust.Client.UserInterface;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF.Classes;
 using Robust.Client.UserInterface.Controls;
@@ -57,6 +60,56 @@ public sealed class CFPreparationViewTest : GameTest
             Assert.That(skills, Is.EquivalentTo(CFSkills.Column1.Concat(CFSkills.Column2).Concat(CFSkills.Column3)));
             window.Close();
             CEntMan.DeleteEntity(hero);
+        });
+    }
+
+    private static List<string> Headings(Control root) => Descendants(root).OfType<CollapsibleHeading>()
+        .Select(heading => heading.Title!)
+        .ToList();
+
+    [Test]
+    public async Task SpellPickerFoldsByRank()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var picker = new SpellSelectionPopup(3, CFSpellTradition.Arcane, Client.ProtoMan, null);
+            Assert.That(Headings(picker), Is.EqualTo(new[] { CFSpellsTab.RankTitle(1), CFSpellsTab.RankTitle(2), CFSpellsTab.RankTitle(3) }));
+            Assert.That(Descendants(picker).OfType<Collapsible>().All(fold => fold.BodyVisible));
+        });
+    }
+
+    [Test]
+    public async Task PreparationFoldStaysClosed()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var view = new CFPreparationView();
+            var entries = new List<CFPreparationView.Entry>
+            {
+                new("a", "A", "One", "", () => new Control()),
+                new("b", "B", "Two", "", () => new Control()),
+            };
+            view.Configure("t", "book", "plan", "hint", Robust.Shared.Maths.Color.White, entries);
+            view.Selection(new(), 3, _ => true);
+            Assert.That(Headings(view), Is.EqualTo(new[] { "One", "Two" }));
+
+            view.SetGroupOpen("One", false);
+            view.Selection(new(), 3, _ => true);
+            var folds = Descendants(view).OfType<Collapsible>().ToList();
+            Assert.That(folds[0].BodyVisible, Is.False);
+            Assert.That(folds[1].BodyVisible);
+        });
+    }
+
+    [Test]
+    public async Task SheetRankTitleHasNoQuestionMarks()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var closed = CFSpellsTab.SectionTitle(true, 1, "2/3");
+            var open = CFSpellsTab.SectionTitle(false, 1, "2/3");
+            Assert.That(closed, Does.StartWith("+").And.Not.Contain("?"));
+            Assert.That(open, Does.StartWith("\u2212").And.Not.Contain("?"));
         });
     }
 

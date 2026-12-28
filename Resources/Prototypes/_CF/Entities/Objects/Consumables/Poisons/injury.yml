@@ -30,3 +30,4 @@
     affliction: GiantCentipedeVenom
   - type: CFItemPrice
     copper: 400
+    category: Alchemist

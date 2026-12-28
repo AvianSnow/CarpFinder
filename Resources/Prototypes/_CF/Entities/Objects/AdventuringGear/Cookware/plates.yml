@@ -34,6 +34,8 @@
   parent: CFPlateBase
   name: wooden plate
   components:
+  - type: CFItemPrice
+    copper: 1 # ours: PF2e prints no plate
   - type: Sprite
     layers:
     - state: wooden
@@ -50,6 +52,8 @@
   parent: CFPlateBase
   name: iron plate
   components:
+  - type: CFItemPrice
+    copper: 50 # ours: PF2e prints none; half a bar
   - type: Sprite
     layers:
     - state: iron
@@ -66,6 +70,8 @@
   parent: CFPlateBase
   name: gold plate
   components:
+  - type: CFItemPrice
+    copper: 2500 # ours: PF2e prints none; half a bar
   - type: Sprite
     layers:
     - state: gold

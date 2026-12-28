@@ -17,6 +17,7 @@
   - type: CFItemPrice
     copper: 2 # KCTG: Buckle
     fullResale: true
+    category: Material
   - type: Sprite
     sprite: _CP14/Objects/Ingredients/buckle.rsi
     state: icon

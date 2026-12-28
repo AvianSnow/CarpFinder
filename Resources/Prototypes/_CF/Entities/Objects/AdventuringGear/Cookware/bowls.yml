@@ -53,6 +53,8 @@
   parent: CFBowlBase
   name: iron bowl
   components:
+  - type: CFItemPrice
+    copper: 50 # ours: PF2e prints none; half a bar
   - type: Sprite
     layers:
     - state: iron
@@ -69,6 +71,8 @@
   parent: CFBowlBase
   name: gold bowl
   components:
+  - type: CFItemPrice
+    copper: 2500 # ours: PF2e prints none; half a bar
   - type: Sprite
     layers:
     - state: gold
@@ -85,6 +89,8 @@
   parent: CFBowlBase
   name: copper bowl
   components:
+  - type: CFItemPrice
+    copper: 25 # ours: PF2e prints none; half a bar
   - type: Sprite
     layers:
     - state: copper

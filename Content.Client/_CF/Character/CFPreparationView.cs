@@ -26,6 +26,7 @@ public sealed partial class CFPreparationView : BoxContainer
     public readonly Button Clear = new() { Text = Loc.GetString("cf-prep-clear") };
     public readonly Button Commit = new();
     private readonly List<string> _groups = new();
+    private readonly HashSet<string> _closed = new();
     private IReadOnlyList<Entry> _entries = Array.Empty<Entry>();
     private IReadOnlyList<Pick> _picks = Array.Empty<Pick>();
     private Color _accent;
@@ -110,6 +111,7 @@ public sealed partial class CFPreparationView : BoxContainer
         _categories.SelectId(0);
         _selected = null;
         _search.Text = "";
+        _closed.Clear();
     }
 
     public void Selection(List<Pick> picks, int limit, Func<string, bool> canAdd)
@@ -131,6 +133,36 @@ public sealed partial class CFPreparationView : BoxContainer
         Draw();
     }
 
+    public void SetGroupOpen(string group, bool open)
+    {
+        if (open)
+            _closed.Remove(group);
+        else
+            _closed.Add(group);
+
+        Draw();
+    }
+
+    /// <summary>A fold for one group, remembered between redraws.</summary>
+    private BoxContainer GroupFold(string group)
+    {
+        var rows = Column();
+        var heading = new CollapsibleHeading(group);
+        var fold = new Collapsible(heading, new CollapsibleBody { Children = { rows } })
+        {
+            BodyVisible = !_closed.Contains(group),
+        };
+        heading.OnToggled += args =>
+        {
+            if (args.Pressed)
+                _closed.Remove(group);
+            else
+                _closed.Add(group);
+        };
+        _catalogue.AddChild(fold);
+        return rows;
+    }
+
     private void Draw()
     {
         _catalogue.RemoveAllChildren();
@@ -141,8 +173,12 @@ public sealed partial class CFPreparationView : BoxContainer
             && e.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
         var current = shown.Find(e => e.Id == _selected) ?? shown.FirstOrDefault();
         _selected = current?.Id;
+        var folds = new Dictionary<string, BoxContainer>();
         foreach (var entry in shown)
         {
+            if (!folds.TryGetValue(entry.Group, out var rows))
+                folds[entry.Group] = rows = GroupFold(entry.Group);
+
             var row = new BoxContainer { SeparationOverride = 6 };
             var art = new PanelContainer
             {
@@ -179,7 +215,7 @@ public sealed partial class CFPreparationView : BoxContainer
             };
             row.Margin = new Thickness(5);
             panel.AddChild(row);
-            _catalogue.AddChild(panel);
+            rows.AddChild(panel);
         }
 
         if (current == null)

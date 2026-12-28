@@ -25,6 +25,7 @@
     bulk: 0.1
   - type: CFItemPrice
     copper: 10 # 1 sp
+    category: Clothing
 
 - type: entity
   parent: ClothingShoesBase
@@ -42,6 +43,7 @@
     bulk: 0.1
   - type: CFItemPrice
     copper: 5
+    category: Clothing
 
 - type: startingGear
   id: CFCommonClothes

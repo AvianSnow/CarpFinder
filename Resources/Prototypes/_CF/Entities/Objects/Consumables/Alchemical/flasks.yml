@@ -44,7 +44,6 @@
     reagent: CFGrease
   - type: CFItemPrice
     copper: 100
-    category: Consumable
 
 - type: entity
   parent: CFBaseFlask
@@ -63,7 +62,6 @@
     reagent: CFCausticBrine
   - type: CFItemPrice
     copper: 200
-    category: Consumable
 
 - type: entity
   parent: CFBaseFlask
@@ -82,7 +80,6 @@
     reagent: CFSludge
   - type: CFItemPrice
     copper: 300
-    category: Consumable
 
 # Smoke Ball (Lesser) - Item 1, 3 gp. A 5-foot burst of smoke: all in it are concealed, and all others to them, for 1 minute
 # or until a strong wind. 1 action.
@@ -104,4 +101,3 @@
     gas: CFSmoke
   - type: CFItemPrice
     copper: 300
-    category: Consumable

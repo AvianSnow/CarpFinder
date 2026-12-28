@@ -23,6 +23,8 @@
   name: cookbook
   description: A book about cooking, created by unknown Silva innkeeper.
   components:
+  - type: CFItemPrice
+    copper: 10 # ours: 1 sp
   - type: Sprite
     layers:
     - state: paper

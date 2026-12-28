@@ -8,6 +8,7 @@
   - type: CFItemPrice
     copper: 15 # KCTG: Waxed Thread
     fullResale: true
+    category: Material
   - type: Item
     size: Tiny
   - type: Sprite

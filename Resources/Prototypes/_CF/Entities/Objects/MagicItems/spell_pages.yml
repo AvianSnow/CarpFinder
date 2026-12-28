@@ -15,6 +15,7 @@
     bulk: 0.1
   - type: CFItemPrice
     copper: 25
+    category: Magical
   - type: CFItem
     level: 1
 

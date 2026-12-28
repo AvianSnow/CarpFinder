@@ -8,6 +8,7 @@
     - type: CFItemPrice
       copper: 20 # KCTG: Oak Log
       fullResale: true
+      category: Material
     - type: Item
       size: Normal
       shape:
@@ -157,6 +158,7 @@
     - type: CFItemPrice
       copper: 20 # KCTG: Oak Log
       fullResale: true
+      category: Material
     - type: Sprite
       sprite: _CP14/Objects/Materials/wood_lucens.rsi
       layers:
@@ -233,6 +235,7 @@
     - type: CFItemPrice
       copper: 17 # KCTG: Birch Log
       fullResale: true
+      category: Material
     - type: Sprite
       sprite: _CP14/Objects/Materials/wood_birch.rsi
       layers:
@@ -303,6 +306,7 @@
     - type: CFItemPrice
       copper: 20 # KCTG: Fir Log
       fullResale: true
+      category: Material
     - type: Sprite
       sprite: _CP14/Objects/Materials/wood_spruce.rsi
       layers:

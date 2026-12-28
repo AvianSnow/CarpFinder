@@ -280,6 +280,7 @@ public sealed partial class CFLevelUpTab : BoxContainer
                 Id = feat.ID,
                 Name = FeatName(feat),
                 Rarity = feat.Rarity,
+                Level = feat.Level,
                 Traits = Loc.GetString("cf-character-builder-feat-level", ("level", feat.Level)),
                 Description = slot == CFLevelSlot.AncestryFeat
                     ? CFOptionText.AncestryFeatDescription(_prototypes, feat)

@@ -22,3 +22,4 @@
     result: CFFoodDoughLarge
   - type: CFItemPrice
     copper: 2
+    category: Ingredient

@@ -5,6 +5,9 @@
   description: You have the choice of either planting the grains again or grinding them into flour.
   categories: [ ForkFiltered ]
   components:
+  - type: CFItemPrice
+    copper: 1 # ours: half the flour it grinds into
+    category: Ingredient
   - type: Item
     size: Tiny
   - type: Sprite
@@ -49,6 +52,7 @@
   - type: CFItemPrice
     copper: 50 # KCTG: Cotton
     fullResale: true
+    category: Ingredient
   - type: Item
     size: Tiny
   - type: Sprite

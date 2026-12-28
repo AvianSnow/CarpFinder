@@ -25,4 +25,5 @@
   - type: CFBulk
     bulk: 0.1 # What is inside counts for itself.
   - type: CFItemPrice
+    category: Kit
     copper: 70 # 7 sp

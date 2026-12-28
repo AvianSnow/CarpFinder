@@ -64,6 +64,8 @@
   categories: [ ForkFiltered ]
   description: The most common metal mug.
   components:
+  - type: CFItemPrice
+    copper: 1 # PF2e Player Core: mug
   - type: Sprite
     sprite: _CP14/Objects/Consumable/Drinks/beer_mug_4.rsi
   - type: DamageOnLand
@@ -82,6 +84,8 @@
   categories: [ ForkFiltered ]
   description: Wooden mug for beer.
   components:
+  - type: CFItemPrice
+    copper: 1 # PF2e Player Core: mug
   - type: Sprite
     sprite: _CP14/Objects/Consumable/Drinks/beer_mug_1.rsi
   - type: PhysicalComposition
@@ -95,6 +99,8 @@
   categories: [ ForkFiltered ]
   description: Wooden mug with iron inclusions.
   components:
+  - type: CFItemPrice
+    copper: 1 # PF2e Player Core: mug
   - type: Sprite
     sprite: _CP14/Objects/Consumable/Drinks/beer_mug_2.rsi
 
@@ -105,5 +111,7 @@
   categories: [ ForkFiltered ]
   description: Wooden mug with iron inclusions.
   components:
+  - type: CFItemPrice
+    copper: 1 # PF2e Player Core: mug
   - type: Sprite
     sprite: _CP14/Objects/Consumable/Drinks/beer_mug_3.rsi

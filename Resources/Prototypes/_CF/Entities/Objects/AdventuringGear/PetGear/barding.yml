@@ -5,6 +5,8 @@
   name: light barding
   description: Fitted leather that protects a companion without slowing it down.
   components:
+  - type: CFItemPrice
+    copper: 1000 # PF2e: light barding, Small or Medium
   - type: Sprite
     sprite: _CP14/Clothing/PetArmor/rat_armor.rsi
   - type: Clothing
@@ -21,5 +23,7 @@
   name: heavy barding
   description: Reinforced plates for a companion. The extra weight slows it down.
   components:
+  - type: CFItemPrice
+    copper: 2500 # PF2e: heavy barding, Small or Medium
   - type: CFBarding
     kind: heavy

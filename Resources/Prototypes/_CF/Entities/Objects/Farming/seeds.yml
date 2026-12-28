@@ -12,6 +12,7 @@
     bulk: 0
   - type: CFItemPrice
     copper: 5 # ours: PF2e prints no seeds
+    category: Farming
 
 - type: entity
   id: CFSeedWheat

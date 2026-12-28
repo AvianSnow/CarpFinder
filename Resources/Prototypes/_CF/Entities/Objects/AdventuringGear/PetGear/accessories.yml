@@ -9,6 +9,8 @@
   name: saddlebags
   description: A pair of bags a companion can carry.
   components:
+  - type: CFItemPrice
+    copper: 20 # PF2e Player Core: saddlebags, 2 sp
   - type: Sprite
     sprite: Clothing/Back/Specific/petbag.rsi
     state: icon
@@ -38,6 +40,9 @@
   name: collar
   description: A fitted collar with a name plate.
   components:
+  - type: CFItemPrice
+    copper: 10 # ours: PF2e prints no collar
+    category: Equipment
   - type: Sprite
     sprite: _Starlight/Objects/Devices/dog_collar.rsi
     state: pda
@@ -58,6 +63,8 @@
   name: harness
   description: Straps that keep a load on a companion.
   components:
+  - type: CFItemPrice
+    copper: 20 # ours: PF2e prints no harness
   - type: Sprite
     sprite: Clothing/Belt/champion.rsi
     state: icon

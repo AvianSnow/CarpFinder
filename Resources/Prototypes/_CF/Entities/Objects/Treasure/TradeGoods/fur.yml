@@ -23,6 +23,7 @@
   - type: CFItemPrice
     copper: 150 # KCTG: Ruined Pelt
     fullResale: true
+    category: Material
   - type: Item
     size: Small
   - type: Sprite
@@ -38,6 +39,7 @@
   - type: CFItemPrice
     copper: 150 # KCTG: Fox Hide
     fullResale: true
+    category: Material
   - type: Item
     size: Normal
   - type: Sprite
@@ -53,6 +55,7 @@
   - type: CFItemPrice
     copper: 200 # KCTG: Saddle Soft Cured Pelt
     fullResale: true
+    category: Material
   - type: Item
     size: Normal
     shape:

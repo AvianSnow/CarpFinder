@@ -774,6 +774,7 @@ public sealed partial class HumanoidProfileEditor
                 Id = feat.ID,
                 Name = FeatName(feat),
                 Rarity = feat.Rarity,
+                Level = feat.Level,
                 Traits = Loc.GetString("cf-character-builder-feat-level", ("level", feat.Level)),
                 Description = AncestryFeatDescription(_prototypeManager, feat),
             });
@@ -843,6 +844,7 @@ public sealed partial class HumanoidProfileEditor
                 Id = feat.ID,
                 Name = FeatName(feat),
                 Rarity = feat.Rarity,
+                Level = feat.Level,
                 Traits = Loc.GetString("cf-character-builder-feat-level", ("level", feat.Level)),
                 Description = Loc.GetString(feat.Description),
             });
@@ -956,6 +958,7 @@ public sealed partial class HumanoidProfileEditor
                 Id = feat.ID,
                 Name = FeatName(feat),
                 Rarity = feat.Rarity,
+                Level = feat.Level,
                 Traits = Loc.GetString("cf-character-builder-feat-level", ("level", feat.Level)),
                 Description = description,
             });

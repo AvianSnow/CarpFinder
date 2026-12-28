@@ -23,4 +23,5 @@
   - type: CFBulk
     bulk: 1
   - type: CFItemPrice
+    category: Kit
     copper: 300

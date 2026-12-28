@@ -151,8 +151,9 @@ public sealed partial class CFHudDeck : Control
 
     public void SetBook(CFSpellbookComponent? book, CFFocusPoolComponent? pool)
     {
-        var shown = _tab is CFDeckTab.All or CFDeckTab.Spells;
-        Trackers.SetBook(shown ? book : null, shown ? pool : null);
+        var shown = _tab is CFDeckTab.All or CFDeckTab.Spells or CFDeckTab.Custom;
+        // All holds the Custom section, so both show a prepared caster's slots left.
+        Trackers.SetBook(shown ? book : null, shown ? pool : null, prepared: _tab is CFDeckTab.All or CFDeckTab.Custom);
     }
 
     protected override void FrameUpdate(FrameEventArgs args)

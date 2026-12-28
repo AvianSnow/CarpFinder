@@ -40,15 +40,22 @@
                         <CollapsibleHeading Title="{Loc 'cf-shop-inventory'}"/>
                         <CollapsibleBody>
                             <BoxContainer Orientation="Vertical" SeparationOverride="2">
+                                <CheckBox Name="ChkAlchemist" Text="{Loc 'cf-shop-cat-alchemist'}"/>
                                 <CheckBox Name="ChkAmmunition" Text="{Loc 'cf-shop-cat-ammunition'}"/>
                                 <CheckBox Name="ChkArmor" Text="{Loc 'cf-shop-cat-armor'}"/>
-                                <CheckBox Name="ChkConsumable" Text="{Loc 'cf-shop-cat-consumable'}"/>
+                                <CheckBox Name="ChkBomb" Text="{Loc 'cf-shop-cat-bomb'}"/>
+                                <CheckBox Name="ChkBook" Text="{Loc 'cf-shop-cat-book'}"/>
+                                <CheckBox Name="ChkClothing" Text="{Loc 'cf-shop-cat-clothing'}"/>
                                 <CheckBox Name="ChkContainer" Text="{Loc 'cf-shop-cat-container'}"/>
                                 <CheckBox Name="ChkEquipment" Text="{Loc 'cf-shop-cat-equipment'}"/>
+                                <CheckBox Name="ChkFarming" Text="{Loc 'cf-shop-cat-farming'}"/>
                                 <CheckBox Name="ChkFood" Text="{Loc 'cf-shop-cat-food'}"/>
                                 <CheckBox Name="ChkFun" Text="{Loc 'cf-shop-cat-fun'}"/>
+                                <CheckBox Name="ChkIngredient" Text="{Loc 'cf-shop-cat-ingredient'}"/>
                                 <CheckBox Name="ChkKit" Text="{Loc 'cf-shop-cat-kit'}"/>
+                                <CheckBox Name="ChkMagical" Text="{Loc 'cf-shop-cat-magical'}"/>
                                 <CheckBox Name="ChkMaterial" Text="{Loc 'cf-shop-cat-material'}"/>
+                                <CheckBox Name="ChkPotion" Text="{Loc 'cf-shop-cat-potion'}"/>
                                 <CheckBox Name="ChkShield" Text="{Loc 'cf-shop-cat-shield'}"/>
                                 <CheckBox Name="ChkTreasure" Text="{Loc 'cf-shop-cat-treasure'}"/>
                                 <CheckBox Name="ChkWeapon" Text="{Loc 'cf-shop-cat-weapon'}"/>

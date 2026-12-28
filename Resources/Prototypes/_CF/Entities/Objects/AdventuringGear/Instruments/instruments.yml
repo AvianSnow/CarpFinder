@@ -63,6 +63,8 @@
   description: A legend among bards.
   categories: [ ForkFiltered ]
   components:
+  - type: CFItemPrice
+    copper: 80 # PF2e Player Core: handheld instrument, 8 sp
   - type: Instrument
     program: 24
   - type: Sprite

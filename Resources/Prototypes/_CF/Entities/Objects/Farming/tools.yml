@@ -21,3 +21,4 @@
     bulk: 1
   - type: CFItemPrice
     copper: 20 # ours: 2 sp
+    category: Farming
