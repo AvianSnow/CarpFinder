@@ -47,6 +47,14 @@
     children:
     - id: CFAlchemistsFireLesser
     - id: CFBottledLightningLesser
+    - id: CFAcidFlaskLesser
+    - id: CFFrostVialLesser
+    - id: CFBlightBombLesser
+    - id: CFDreadAmpouleLesser
+    - id: CFGlueBombLesser
+    - id: CFGreaseFlask
+    - id: CFBrineFlask
+    - id: CFSludgeFlask
 
 - type: entityTable
   id: CFLootGear

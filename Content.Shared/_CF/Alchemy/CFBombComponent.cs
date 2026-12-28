@@ -1,4 +1,5 @@
 using Content.Shared.CF.DamageTypes;
+using Content.Shared.CF.Effects;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Alchemy;
@@ -17,9 +18,15 @@ public sealed partial class CFBombComponent : Component
     [DataField]
     public int Splash = 1;
 
-    /// <summary>Flat persistent damage on a hit.</summary>
+    /// <summary>Flat persistent damage on a hit. A critical hit doubles it, and the dice below.</summary>
     [DataField]
     public int Persistent;
+
+    [DataField]
+    public int PersistentDice;
+
+    [DataField]
+    public int PersistentDie = 6;
 
     /// <summary>The persistent damage's type. The weapon's own when unset.</summary>
     [DataField]
@@ -28,4 +35,12 @@ public sealed partial class CFBombComponent : Component
     /// <summary>On a hit, the target is off-guard this long (bottled lightning).</summary>
     [DataField]
     public float OffGuardSeconds;
+
+    /// <summary>What else a hit does to the target (a frost vial's cold, a dread ampoule's fear).</summary>
+    [DataField]
+    public List<CFEffect> OnHit = new();
+
+    /// <summary>In place of <see cref="OnHit"/> on a critical hit. Empty means the same.</summary>
+    [DataField]
+    public List<CFEffect> OnCritical = new();
 }

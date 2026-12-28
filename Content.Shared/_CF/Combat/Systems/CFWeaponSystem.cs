@@ -165,7 +165,10 @@ public sealed partial class CFWeaponSystem : EntitySystem
             Reload: ranged ? shooter!.Reload : 0,
             ThrownStrike: thrown,
             Improvised: data.Improvised,
-            Item: weapon);
+            Item: weapon)
+        {
+            Bomb = data.Group == CFWeaponGroup.Bomb,
+        };
         return true;
     }
 

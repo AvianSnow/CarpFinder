@@ -396,3 +396,125 @@
   effects:
   - !type:CFBrewed
     reaction: CFPotionOfSonicResistanceModerate
+
+- type: reaction
+  id: CFAcidFlaskLesser
+  priority: 10
+  reactants:
+    CFAcid:
+      amount: 4
+    Sulfur:
+      amount: 1
+  products:
+    CFAcidFlaskLesser: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFAcidFlaskLesser
+
+- type: reaction
+  id: CFFrostVialLesser
+  priority: 10
+  reactants:
+    CFCryoExtract:
+      amount: 4
+    Mercury:
+      amount: 1
+  products:
+    CFFrostVialLesser: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFFrostVialLesser
+
+- type: reaction
+  id: CFBlightBombLesser
+  priority: 10
+  reactants:
+    CFPoison:
+      amount: 4
+    Sulfur:
+      amount: 1
+  products:
+    CFBlightBombLesser: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFBlightBombLesser
+
+- type: reaction
+  id: CFDreadAmpouleLesser
+  priority: 10
+  reactants:
+    CFShadowSuspension:
+      amount: 3
+    Sulfur:
+      amount: 1
+    Hydrogen:
+      amount: 1
+  products:
+    CFDreadAmpouleLesser: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFDreadAmpouleLesser
+
+- type: reaction
+  id: CFGlueBombLesser
+  priority: 10
+  reactants:
+    CFStoneSuspension:
+      amount: 3
+    Carbon:
+      amount: 1
+    CFVitalEssence:
+      amount: 1
+  products:
+    CFGlueBombLesser: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFGlueBombLesser
+
+- type: reaction
+  id: CFGreaseFlask
+  priority: 10
+  reactants:
+    Carbon:
+      amount: 1
+    Ethanol:
+      amount: 1
+    Water:
+      amount: 4
+  products:
+    CFGreaseFlask: 6
+  effects:
+  - !type:CFBrewed
+    reaction: CFGreaseFlask
+
+- type: reaction
+  id: CFBrineFlask
+  priority: 10
+  reactants:
+    CFAcid:
+      amount: 2
+    Carbon:
+      amount: 2
+    Water:
+      amount: 2
+  products:
+    CFBrineFlask: 6
+  effects:
+  - !type:CFBrewed
+    reaction: CFBrineFlask
+
+- type: reaction
+  id: CFSludgeFlask
+  priority: 10
+  reactants:
+    CFPyroExtract:
+      amount: 3
+    CFShadowSuspension:
+      amount: 1
+    Carbon:
+      amount: 1
+  products:
+    CFSludgeFlask: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFSludgeFlask

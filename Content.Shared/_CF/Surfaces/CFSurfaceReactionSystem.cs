@@ -40,6 +40,7 @@ public sealed partial class CFSurfaceReactionSystem : EntitySystem
     private const float MostFireSeconds = 18f;
 
     private static readonly TimeSpan ElectrifiedLasts = TimeSpan.FromSeconds(12);
+    private static readonly TimeSpan BlastDelay = TimeSpan.FromSeconds(0.25);
     private static readonly TimeSpan IceLasts = TimeSpan.FromSeconds(60);
 
     private static readonly EntProtoId Fire = "CFSurfaceFire";
@@ -47,6 +48,7 @@ public sealed partial class CFSurfaceReactionSystem : EntitySystem
     private static readonly EntProtoId Frost = "CFSurfaceFrost";
 
     private static readonly SoundSpecifier IgniteSound = new SoundPathSpecifier("/Audio/Effects/fire.ogg", AudioParams.Default.WithVolume(-4f).WithVariation(0.1f));
+    private static readonly SoundSpecifier BlastSound = new SoundCollectionSpecifier("ExplosionSmall", AudioParams.Default.WithVolume(-4f).WithVariation(0.1f));
     private static readonly SoundSpecifier PutOutSound = new SoundPathSpecifier("/Audio/Effects/extinguish.ogg", AudioParams.Default.WithVolume(-6f).WithVariation(0.1f));
     private static readonly SoundSpecifier ShockSound = new SoundCollectionSpecifier("sparks", AudioParams.Default.WithVolume(-4f));
     private static readonly SoundSpecifier FreezeSound = new SoundCollectionSpecifier("GlassCrack", AudioParams.Default.WithVolume(-8f).WithVariation(0.1f));
@@ -74,6 +76,26 @@ public sealed partial class CFSurfaceReactionSystem : EntitySystem
             return;
 
         Touch(grid, tile, damageType, cause);
+    }
+
+    /// <summary>The same for the tile and those round it, as far as a bomb splashes. It does not go through walls.</summary>
+    public void TouchAround(EntityCoordinates at, string? damageType, EntityUid? cause, int tiles = 1)
+    {
+        if (!_net.IsServer || !IsElement(damageType) || !TryTile(at, out var grid, out var center))
+            return;
+
+        var from = _transform.ToMapCoordinates(_maps.GridTileToLocal(grid, grid.Comp, center));
+        var range = tiles + 0.5f;
+        for (var x = -tiles; x <= tiles; x++)
+        {
+            for (var y = -tiles; y <= tiles; y++)
+            {
+                var tile = center + new Vector2i(x, y);
+                var to = _transform.ToMapCoordinates(_maps.GridTileToLocal(grid, grid.Comp, tile));
+                if (tile == center || _interaction.InRangeUnobstructed(from, to, range))
+                    Touch(grid, tile, damageType, cause);
+            }
+        }
     }
 
     /// <summary>An element touches a tile: what lies there burns, freezes, thaws or carries the shock.</summary>
@@ -128,8 +150,15 @@ public sealed partial class CFSurfaceReactionSystem : EntitySystem
 
         var now = _timing.CurTime;
         var until = now + TimeSpan.FromSeconds(Math.Clamp(fuel * FireSecondsPerUnit, LeastFireSeconds, MostFireSeconds));
+        var blast = BlastIn(puddle);
         if (TryFire(grid, tile, out var burning))
         {
+            if (blast != null)
+            {
+                burning.Comp.Blast = blast;
+                burning.Comp.BlastAt = now + BlastDelay;
+            }
+
             burning.Comp.Until = TimeSpan.FromTicks(Math.Max(burning.Comp.Until.Ticks, until.Ticks));
             burning.Comp.WaterAtStart = water;
         }
@@ -141,11 +170,34 @@ public sealed partial class CFSurfaceReactionSystem : EntitySystem
             fire.Until = until;
             fire.Cause = cause;
             fire.WaterAtStart = water;
+            fire.Blast = blast;
+            fire.BlastAt = now + BlastDelay;
             GiveRound(grid, tile, FireKind);
             _audio.PlayPvs(IgniteSound, center);
         }
 
         Change(puddle, liquid => liquid.Burns, _ => null);
+    }
+
+    /// <summary>The liquid in a puddle that goes off in fire, the most violent if there are several.</summary>
+    private ProtoId<CFSurfaceLiquidPrototype>? BlastIn(EntityUid puddle)
+    {
+        if (!TrySolution(puddle, out _, out var solution))
+            return null;
+
+        CFSurfaceLiquidPrototype? worst = null;
+        foreach (var (reagent, quantity) in solution.Contents)
+        {
+            if (quantity.Float() >= LeastUnits
+                && _prototypes.TryIndex<CFSurfaceLiquidPrototype>(reagent.Prototype, out var liquid)
+                && liquid.Blast is { } blast
+                && (worst?.Blast is not { } other || blast.Dice > other.Dice))
+            {
+                worst = liquid;
+            }
+        }
+
+        return worst?.ID;
     }
 
     /// <summary>The flames on a tile go out. True if there were any.</summary>
@@ -266,7 +318,7 @@ public sealed partial class CFSurfaceReactionSystem : EntitySystem
         foreach (var (reagent, _) in solution.Contents)
         {
             if (_prototypes.TryIndex<CFSurfaceLiquidPrototype>(reagent.Prototype, out var liquid)
-                && (liquid.Slick || liquid.Damage != null)
+                && (liquid.Slick || liquid.SlowFeet > 0 || liquid.Damage != null)
                 && !acting.Contains(liquid.ID)
                 && solution.GetTotalPrototypeQuantity(reagent.Prototype).Float() >= LeastUnits)
             {
@@ -283,18 +335,23 @@ public sealed partial class CFSurfaceReactionSystem : EntitySystem
         var harmful = EnsureComp<CFHarmfulSurfaceComponent>(puddle);
         foreach (var liquid in acting)
         {
-            if (!harmful.Liquids.Contains(liquid))
-                GiveRound(grid, tile, KindOf(_prototypes.Index(liquid)));
+            if (harmful.Liquids.Contains(liquid))
+                continue;
+
+            foreach (var kind in KindsOf(_prototypes.Index(liquid)))
+            {
+                GiveRound(grid, tile, kind);
+            }
         }
 
         harmful.Liquids = acting;
     }
 
-    /// <summary>Monsters with sense walk round a puddle that hurts. Ice and grease they risk.</summary>
+    /// <summary>Monsters with sense walk round a puddle that hurts or clings. Ice and grease they risk.</summary>
     private void RefreshDanger(EntityUid puddle)
     {
         var hurts = HasComp<CFElectrifiedSurfaceComponent>(puddle)
-            || TryComp(puddle, out CFHarmfulSurfaceComponent? harmful) && harmful.Liquids.Any(liquid => _prototypes.Index(liquid).Damage != null);
+            || TryComp(puddle, out CFHarmfulSurfaceComponent? harmful) && harmful.Liquids.Any(liquid => _prototypes.Index(liquid) is { Damage: not null } or { SlowFeet: > 0 });
         if (hurts)
             EnsureComp<CFDangerousTileComponent>(puddle).Temporary = true;
         else

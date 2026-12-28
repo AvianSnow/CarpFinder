@@ -127,6 +127,9 @@ public static class CFMelee
         CFCombatantComponent? combatant = null,
         bool finesseDexterity = false)
     {
+        if (weapon.Bomb)
+            return 0;
+
         if (!weapon.Ranged && (weapon.PrintedDamage ?? combatant?.PrintedDamage) is { } printed)
             return printed;
 
@@ -194,6 +197,9 @@ public static class CFMelee
         bool critical,
         int extraDamage = 0)
     {
+        if (weapon is { Bomb: true, DamageDice: <= 0 })
+            return 0;
+
         var die = critical && weapon.Traits.Fatal > 0 ? weapon.Traits.Fatal : weapon.DamageDie;
         var total = RollDamage(random, weapon.DamageDice, die, damageMod, critical: false) + extraDamage;
         if (!critical)

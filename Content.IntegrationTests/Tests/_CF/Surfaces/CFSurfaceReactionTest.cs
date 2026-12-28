@@ -178,7 +178,7 @@ public sealed class CFSurfaceReactionTest : GameTest
             Spill(3, Grease, 30);
             Touch(3, "Fire");
             Assert.That(Burning(3));
-            Spill(3, Water, 20);
+            Spill(3, Blood, 20);
         });
 
         await RunSeconds(0.5f);
@@ -205,10 +205,28 @@ public sealed class CFSurfaceReactionTest : GameTest
             Assert.Multiple(() =>
             {
                 Assert.That(Amount(1, Ice), Is.Zero);
-                Assert.That(Amount(1, Water), Is.EqualTo(20f).Within(0.5f));
-                Assert.That(Amount(1, Blood), Is.EqualTo(10f).Within(0.1f));
+                Assert.That(Amount(1, FrozenBlood), Is.Zero);
+                Assert.That(Amount(1, Water), Is.EqualTo(30f).Within(0.5f), "Frozen blood melts to water.");
             });
         });
+    }
+
+    [Test]
+    public async Task IceIsDifficultTerrain()
+    {
+        await Load();
+        EntityUid creature = default;
+        await Server.WaitPost(() =>
+        {
+            Spill(1, "Water", 20);
+            Touch(1, "Cold");
+            creature = Creature(1);
+        });
+
+        await RunSeconds(1f);
+        var slow = false;
+        await Server.WaitPost(() => slow = SEntMan.System<Content.Shared.CF.Terrain.CFTerrainSystem>().InDifficultTerrain(creature));
+        Assert.That(slow, "Ice halves Speed.");
     }
 
     [Test]
@@ -224,7 +242,7 @@ public sealed class CFSurfaceReactionTest : GameTest
         await RunSeconds(50f);
         await Server.WaitAssertion(() => Assert.That(Amount(1, FrozenBlood), Is.EqualTo(20f).Within(0.1f)));
         await RunSeconds(15f);
-        await Server.WaitAssertion(() => Assert.That(Amount(1, Blood), Is.EqualTo(20f).Within(0.1f)));
+        await Server.WaitAssertion(() => Assert.That(Amount(1, Water), Is.GreaterThan(10f)));
     }
 
     [Test]
@@ -310,8 +328,8 @@ public sealed class CFSurfaceReactionTest : GameTest
         await Server.WaitAssertion(() =>
         {
             first = Hp(hero);
-            Assert.That(first, Is.InRange(92, 98), "1d4, doubled by a critical failure.");
-            Assert.That(Hp(nimble), Is.EqualTo(100), "A critical success on a basic save takes nothing.");
+            Assert.That(first, Is.InRange(92, 99), "1d4, doubled by a critical failure. A natural 20 makes it a failure.");
+            Assert.That(Hp(nimble), Is.GreaterThanOrEqualTo(98), "A critical success takes nothing, and a natural 1 only half.");
         });
 
         await RunSeconds(3f);

@@ -9,36 +9,43 @@
 
 - type: surfaceLiquid
   id: Blood
+  quenches: true
   conducts: true
   freezesInto: CFFrozenBlood
 
 - type: surfaceLiquid
   id: CFBlood
+  quenches: true
   conducts: true
   freezesInto: CFFrozenBlood
 
 - type: surfaceLiquid
   id: CFBloodAnimal
+  quenches: true
   conducts: true
   freezesInto: CFFrozenBlood
 
 - type: surfaceLiquid
   id: CFBloodTiefling
+  quenches: true
   conducts: true
   freezesInto: CFFrozenBlood
 
 - type: surfaceLiquid
   id: CFBloodElf
+  quenches: true
   conducts: true
   freezesInto: CFFrozenBlood
 
 - type: surfaceLiquid
   id: CFBloodGoblin
+  quenches: true
   conducts: true
   freezesInto: CFFrozenBlood
 
 - type: surfaceLiquid
   id: CFBloodMonster
+  quenches: true
   conducts: true
   freezesInto: CFFrozenBlood
 
@@ -50,7 +57,7 @@
 - type: surfaceLiquid
   id: CFFrozenBlood
   slick: true
-  meltsInto: Blood
+  meltsInto: Water
 
 - type: surfaceLiquid
   id: CFGrease
@@ -84,3 +91,40 @@
   damage: Poison
   save: Fortitude
   traits: [ Poison ]
+  # A toxic flash: 1d6 to everyone within 5 feet, and the floor burns.
+  burns: true
+  blast:
+    damage: Poison
+    dice: 1
+    feet: 5
+    save: Fortitude
+    traits: [ Poison ]
+    effect: CFSurfaceBlastPoison
+
+- type: surfaceLiquid
+  id: CFGlue
+  burns: true
+  slowFeet: 10
+  holdDc: 17
+
+- type: surfaceLiquid
+  id: CFCausticBrine
+  burns: true
+  conducts: true
+  damage: Acid
+  damageDie: 2
+  save: Reflex
+  traits: [ Acid ]
+  slowFeet: 5
+
+# Fire sets it off, and its blast sets off the next pool.
+- type: surfaceLiquid
+  id: CFSludge
+  burns: true
+  blast:
+    damage: Fire
+    dice: 2
+    feet: 10
+    save: Reflex
+    traits: [ Fire ]
+    effect: CFSurfaceBlastFire

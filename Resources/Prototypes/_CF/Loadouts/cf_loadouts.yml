@@ -451,6 +451,46 @@
     - CFBottledLightningLesser
 
 - type: loadout
+  id: CFLoadoutAcidFlask
+  inhand:
+    - CFAcidFlaskLesser
+
+- type: loadout
+  id: CFLoadoutFrostVial
+  inhand:
+    - CFFrostVialLesser
+
+- type: loadout
+  id: CFLoadoutBlightBomb
+  inhand:
+    - CFBlightBombLesser
+
+- type: loadout
+  id: CFLoadoutDreadAmpoule
+  inhand:
+    - CFDreadAmpouleLesser
+
+- type: loadout
+  id: CFLoadoutGlueBomb
+  inhand:
+    - CFGlueBombLesser
+
+- type: loadout
+  id: CFLoadoutGreaseFlask
+  inhand:
+    - CFGreaseFlask
+
+- type: loadout
+  id: CFLoadoutBrineFlask
+  inhand:
+    - CFBrineFlask
+
+- type: loadout
+  id: CFLoadoutSludgeFlask
+  inhand:
+    - CFSludgeFlask
+
+- type: loadout
   id: CFLoadoutHoodedLantern
   inhand:
     - CFHoodedLantern
@@ -576,6 +616,14 @@
     - CFLoadoutEmptyVial
     - CFLoadoutAlchemistsFire
     - CFLoadoutBottledLightning
+    - CFLoadoutAcidFlask
+    - CFLoadoutFrostVial
+    - CFLoadoutBlightBomb
+    - CFLoadoutDreadAmpoule
+    - CFLoadoutGlueBomb
+    - CFLoadoutGreaseFlask
+    - CFLoadoutBrineFlask
+    - CFLoadoutSludgeFlask
     - CFLoadoutHoodedLantern
     - CFLoadoutPotionPouchTiny
     - CFLoadoutPotionPouchSmall

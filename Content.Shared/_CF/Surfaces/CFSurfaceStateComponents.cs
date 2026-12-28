@@ -58,6 +58,13 @@ public sealed partial class CFSurfaceFireComponent : Component
     [DataField]
     public EntityUid? Cause;
 
+    /// <summary>What is about to go off in it, a moment after it caught, and when. Put out sooner, it does not.</summary>
+    [DataField]
+    public ProtoId<CFSurfaceLiquidPrototype>? Blast;
+
+    [DataField]
+    public TimeSpan BlastAt;
+
     /// <summary>How much water lay under it as it caught. More than that puts it out.</summary>
     [DataField]
     public float WaterAtStart;

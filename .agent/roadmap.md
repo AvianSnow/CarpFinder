@@ -544,8 +544,8 @@ Design in `docs/superpowers/specs/2026-12-28-reactive-surfaces-design.md` (git-i
 - [x] Step 1: one reagent per liquid (`Reagents/surfaces.yml`), one way for every flask to break and spill (`CFShatter`), all potions and elixirs work when thrown, water washes acid and poison away, and a spell takes only its own liquid out of a puddle. Tests: `CFSharedLiquidTest`.
 - [x] Step 2: `CFSurfaceReactionSystem`. Fire burns grease, oil and alchemist's fire and thaws ice; cold freezes water and blood for a minute and puts fire out; electricity runs through touching pools for 12 seconds; acid, poison, fire and shock hurt whoever steps in and every 6 seconds; ice and grease trip runners; creatures bleed on the floor. Tests: `CFSurfaceReactionTest`.
 - [ ] Surfaces, when next touched: feats that ignore or steady on ice and grease do not count for surfaces; an energy a caster swaps in only reaches tiles with a creature on them; a miss with an elemental bolt does not touch the floor; a torch or a hearth lights nothing.
-- [ ] Step 3: the missing bombs and flasks (Acid Flask, Frost Vial), with brews and prices, after checking Archives of Nethys.
-- [ ] Step 4: breaths as gases, smoke, steam. Wet: double damage from a cold environment until dried by a fireplace or a spell. Brews mixing as gas.
+- [x] Step 3: Acid Flask, Frost Vial, Blight Bomb, Dread Ampoule and Glue Bomb (lesser, from Archives of Nethys), and our own flasks of grease, caustic brine and mysterious sludge, with brews, prices and Quick Alchemy. Poison flashes and sludge blows up in fire, blood puts fires out, frozen blood thaws to water, ice halves Speed, and a bomb changes every tile it splashes. Tests: `CFBombTest`.
+- [ ] Step 4: breaths as gases, smoke (with the Smoke Ball), steam. Wet: double damage from a cold environment until dried by a fireplace or a spell. Brews mixing as gas.
 
 ### Alchemy on shared reagents
 

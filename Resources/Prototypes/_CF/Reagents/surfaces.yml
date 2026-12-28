@@ -100,3 +100,31 @@
   physicalDesc: reagent-physical-desc-frosty
   color: "#B0525E"
   friction: 0.3
+
+# What a glue bomb leaves. It never dries.
+- type: reagent
+  id: CFGlue
+  name: cf-reagent-name-glue
+  desc: cf-reagent-desc-glue
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#D8C68A"
+
+- type: reagent
+  id: CFCausticBrine
+  name: cf-reagent-name-caustic-brine
+  desc: cf-reagent-desc-caustic-brine
+  group: Toxins
+  flavor: salty
+  physicalDesc: reagent-physical-desc-cloudy
+  color: "#C9D67A"
+  evaporationSpeed: 0.1
+
+- type: reagent
+  id: CFSludge
+  name: cf-reagent-name-sludge
+  desc: cf-reagent-desc-sludge
+  group: Toxins
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#7A3FA0"

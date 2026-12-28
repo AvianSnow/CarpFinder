@@ -29,6 +29,9 @@ public readonly record struct CFStrikeWeaponStats(
     /// <summary>The group for an attack without a weapon item, such as a sprite's spark or a haft strike.</summary>
     public CFWeaponGroup? AttackGroup { get; init; }
 
+    /// <summary>An alchemical bomb: no Strength on its damage, and one with no dice (glue) deals none at all.</summary>
+    public bool Bomb { get; init; }
+
     /// <summary>This attack's own printed bonus, which wins over the creature's <c>printedAttack</c> (CFMonsterAttacks).</summary>
     public int? PrintedAttack { get; init; }
 

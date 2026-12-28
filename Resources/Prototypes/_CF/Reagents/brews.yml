@@ -201,3 +201,67 @@
   flavor: bitter
   physicalDesc: reagent-physical-desc-glowing
   color: "#D8D8E8"
+
+- type: reagent
+  id: CFAcidFlaskLesser
+  name: cf-reagent-name-brew-acid-flask-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#9FE04A"
+
+- type: reagent
+  id: CFFrostVialLesser
+  name: cf-reagent-name-brew-frost-vial-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8FD8FF"
+
+- type: reagent
+  id: CFBlightBombLesser
+  name: cf-reagent-name-brew-blight-bomb-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8A4FC7"
+
+- type: reagent
+  id: CFDreadAmpouleLesser
+  name: cf-reagent-name-brew-dread-ampoule-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#5A4A78"
+
+- type: reagent
+  id: CFGlueBombLesser
+  name: cf-reagent-name-brew-glue-bomb-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#D8C68A"
+
+- type: reagent
+  id: CFGreaseFlask
+  name: cf-reagent-name-brew-grease-flask
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8A7A3A"
+
+- type: reagent
+  id: CFBrineFlask
+  name: cf-reagent-name-brew-brine-flask
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#C9D67A"
+
+- type: reagent
+  id: CFSludgeFlask
+  name: cf-reagent-name-brew-sludge-flask
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#7A3FA0"

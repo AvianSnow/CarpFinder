@@ -3,10 +3,17 @@
 What is spilled on the floor stays there, and fire, cold and electricity change it. Spells, bombs, traps and burning, freezing or shocking hits all do this. A surface does not care who made it: it hurts friend and foe alike.
 
 ## What the elements do
-- [bold]Fire[/bold] sets grease, oil, strong spirits and alchemist's fire alight. The floor burns for 6 to 18 seconds, longer the more there was. Fire also thaws ice.
+- [bold]Fire[/bold] sets grease, oil, strong spirits, alchemist's fire, glue, poison, brine and sludge alight. The floor burns for 6 to 18 seconds, longer the more there was. Fire also thaws ice into water.
 - [bold]Cold[/bold] freezes water and blood for a minute, and puts out a burning floor.
-- [bold]Electricity[/bold] runs through water and blood into every pool that touches, for 12 seconds.
-- [bold]Water[/bold] puts out a burning floor, and washes away acid and poison. Grease under more water than grease does not catch.
+- [bold]Electricity[/bold] runs through water, blood and brine into every pool that touches, for 12 seconds.
+- [bold]Water and blood[/bold] put out a burning floor. Water washes away acid and poison. Grease under more water than grease does not catch.
+
+A bomb does this to every tile it splashes, not only the one it lands on.
+
+## What goes off
+Two liquids do more than burn. A moment after they catch fire they go off, and everyone near rolls a basic save against DC 15. Put the fire out first and nothing happens.
+- [bold]Mysterious sludge:[/bold] 2d6 fire within 10 feet, basic Reflex save. It sets off other sludge in reach.
+- [bold]Poison:[/bold] a toxic flash, 1d6 poison within 5 feet, basic Fortitude save.
 
 ## Standing in it
 You are hurt as you step in, and again every 6 seconds. If it appears under you, you have 6 seconds to get out. Every save is against DC 15.
@@ -14,6 +21,9 @@ You are hurt as you step in, and again every 6 seconds. If it appears under you,
 - [bold]Acid:[/bold] 1d4 acid, basic Reflex save.
 - [bold]Poison:[/bold] 1d4 poison, basic Fortitude save.
 - [bold]Electrified:[/bold] 1d4 electricity, basic Fortitude save. Fail and you are off-guard for 6 seconds; fail critically and you are also stunned 1.
+- [bold]Caustic brine:[/bold] 1d2 acid, basic Reflex save, and a second Reflex save or lose 5 feet of Speed for 6 seconds.
+- [bold]Glue:[/bold] fail a Reflex save and lose 10 feet of Speed for 6 seconds; fail critically and you are stuck until you Escape (DC 17) or 6 seconds pass. Right-click the glued creature to scrape it off for 3 actions.
+- [bold]Ice[/bold] halves your Speed.
 - [bold]Ice and grease:[/bold] walk with [color=yellow][bold][keybind="Walk"/][/bold][/color] held and you are safe. Go faster, and a failed Reflex save knocks you prone.
 
 Creatures that fly are above it all, and nobody at 0 Hit Points is hurt further by the floor.

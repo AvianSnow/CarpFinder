@@ -28,7 +28,9 @@ Use an empty vial on a pot or puddle that holds 15 units of a finished brew. A b
 A hurt creature that steps in a healing brew, or in a spilled healing potion, is healed and uses it up. That goes for enemies too.
 
 ## Using them
-Drink a potion or elixir by using it in hand, or throw it at someone. A bomb is a thrown weapon: throw it at an enemy and it breaks, splashing those around.
+Drink a potion or elixir by using it in hand, or throw it at someone. A bomb is a thrown weapon: throw it at an enemy and it breaks, splashing those around. Bombs add no Strength to their damage.
+
+Flasks of grease, brine and sludge are thrown at the floor instead. See [textlink="Surfaces" link="CFSurfaces"] for what they do there.
 
 An Alchemist makes items on the spot instead, with Quick Alchemy and versatile vials.
 

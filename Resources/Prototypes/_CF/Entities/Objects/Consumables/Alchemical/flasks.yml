@@ -1,0 +1,85 @@
+# Flasks that are no bombs: thrown at the floor, they only spill (CFShatter), and what they spill does the rest
+# (Reagents/surface_liquids.yml). Our own items: Pathfinder has none of them. Prices follow what they are worth beside a
+# 3 gp bomb. Brewed as every other (Recipes/Reactions/brews.yml).
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CFBaseFlask
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/vial.rsi
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#8A7A3A"
+  - type: Item
+    size: Tiny
+    sprite: Objects/Specific/Chemistry/vial.rsi
+  - type: CFItem
+    level: 1
+  - type: CFBulk
+    bulk: 0.1
+  - type: LandAtCursor
+  - type: CFShatter
+  - type: Tag
+    tags:
+    - CFAlchemical
+    - CFConsumable
+  - type: CFTrait
+    traits:
+    - Alchemical
+    - Consumable
+
+- type: entity
+  parent: CFBaseFlask
+  id: CFGreaseFlask
+  name: flask of grease
+  description: Throw it at the floor. Whoever runs over the grease may fall prone, and fire sets it alight.
+  components:
+  - type: CFBottledBrew
+    reagent: CFGreaseFlask
+  - type: CFShatter
+    reagent: CFGrease
+  - type: CFItemPrice
+    copper: 100
+    category: Consumable
+
+- type: entity
+  parent: CFBaseFlask
+  id: CFBrineFlask
+  name: flask of caustic brine
+  description: Throw it at the floor. The brine stings and drags at whoever wades in, carries lightning, and burns.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#C9D67A"
+  - type: CFBottledBrew
+    reagent: CFBrineFlask
+  - type: CFShatter
+    reagent: CFCausticBrine
+  - type: CFItemPrice
+    copper: 200
+    category: Consumable
+
+- type: entity
+  parent: CFBaseFlask
+  id: CFSludgeFlask
+  name: flask of mysterious sludge
+  description: Throw it at the floor, stand well back, and add fire. The blast deals 2d6 fire damage to everyone within 10 feet.
+  components:
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#7A3FA0"
+  - type: CFBottledBrew
+    reagent: CFSludgeFlask
+  - type: CFShatter
+    reagent: CFSludge
+  - type: CFItemPrice
+    copper: 300
+    category: Consumable

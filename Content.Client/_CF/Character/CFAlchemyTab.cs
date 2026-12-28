@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using Content.Shared.CF.Alchemy;
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Robust.Client.UserInterface.Controls;
@@ -102,7 +103,7 @@ public sealed partial class CFAlchemyTab : BoxContainer
             var proto = _prototypes.Index(item);
             var category = proto.ID switch
             {
-                "CFAlchemistsFireLesser" or "CFBottledLightningLesser" => "bombs",
+                _ when proto.HasComp<CFBombComponent>(_entities.ComponentFactory) => "bombs",
                 "CFElixirOfLifeMinor" or "CFContagionMetabolizerLesser" => "healing",
                 "CFAntidoteLesser" => "defense",
                 "CFPotencyCrystal" or "CFOwlbearClaw" => "strikes",

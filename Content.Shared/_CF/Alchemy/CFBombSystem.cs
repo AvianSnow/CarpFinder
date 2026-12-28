@@ -42,14 +42,20 @@ public sealed partial class CFBombSystem : EntitySystem
         var type = weapon.DamageType;
         if (args.Degree.IsSuccess())
         {
-            if (bomb.Comp.Persistent > 0)
-                _bonuses.AddPersistent(args.Target, bomb.Comp.PersistentType ?? type, 0, 0, bomb.Comp.Persistent, args.User);
+            var critical = args.Degree == CFDegree.CriticalSuccess;
+            var times = critical ? 2 : 1;
+            _bonuses.AddPersistent(args.Target, bomb.Comp.PersistentType ?? type,
+                bomb.Comp.PersistentDice * times, bomb.Comp.PersistentDie, bomb.Comp.Persistent * times, args.User);
+
+            var effects = critical && bomb.Comp.OnCritical.Count > 0 ? bomb.Comp.OnCritical : bomb.Comp.OnHit;
+            if (effects.Count > 0 && HasComp<MobStateComponent>(args.Target))
+                _effects.Run(effects, _effects.BuildArgs(bomb, args.User, args.Target, null, null, out _));
 
             if (bomb.Comp.OffGuardSeconds > 0f)
                 _conditions.SetOffGuardAll(args.Target, bomb.Comp.OffGuardSeconds);
         }
 
-        _surfaces.Touch(at, type.Id, args.User);
+        _surfaces.TouchAround(at, type.Id, args.User);
         if (args.Degree != CFDegree.CriticalFailure && bomb.Comp.Splash > 0)
             Splash(bomb, args.User, args.Target, at, type.Id);
     }
@@ -61,7 +67,7 @@ public sealed partial class CFBombSystem : EntitySystem
         if (!TryComp(bomb, out CFWeaponComponent? weapon))
             return;
 
-        _surfaces.Touch(args.Coordinates, weapon.DamageType.Id, args.User);
+        _surfaces.TouchAround(args.Coordinates, weapon.DamageType.Id, args.User);
         if (bomb.Comp.Splash > 0)
             Splash(bomb, args.User, null, args.Coordinates, weapon.DamageType.Id);
     }

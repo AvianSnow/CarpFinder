@@ -1,8 +1,11 @@
+using System.Linq;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Effects.Areas;
 using Content.Shared.CF.Traits;
 using Content.Shared.CF.ZLevels.Flight;
+using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Popups;
@@ -25,7 +28,7 @@ public sealed partial class CFSurfaceReactionSystem
     /// <summary>A simple DC for a level 1 character: puddles do not grow with whoever spilled them.</summary>
     private const int Dc = 15;
 
-    private const int LiquidDie = 4;
+    private const int ShockDie = 4;
     private const int FireDie = 6;
     private const float OffGuardSeconds = 6f;
 
@@ -38,6 +41,7 @@ public sealed partial class CFSurfaceReactionSystem
     private const string FireKind = "Fire";
     private const string ShockKind = "Electricity";
     private const string SlickKind = "Slick";
+    private const string ClingKind = "Cling";
 
     private static readonly TimeSpan Round = TimeSpan.FromSeconds(6);
     private static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(0.1);
@@ -50,6 +54,8 @@ public sealed partial class CFSurfaceReactionSystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
+    [Dependency] private CFGlueSystem _glue = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private CFAreaFillSystem _fills = default!;
     [Dependency] private CFCreatureFlightSystem _flight = default!;
 
@@ -79,6 +85,8 @@ public sealed partial class CFSurfaceReactionSystem
 
     private void UpdateFires(TimeSpan now)
     {
+        // A blast lights new fires, which must not happen while they are being gone through.
+        var due = new List<(Entity<CFSurfaceFireComponent> Fire, CFSurfaceBlast Blast)>();
         var fires = EntityQueryEnumerator<CFSurfaceFireComponent>();
         while (fires.MoveNext(out var uid, out var fire))
         {
@@ -86,6 +94,12 @@ public sealed partial class CFSurfaceReactionSystem
             {
                 QueueDel(uid);
                 continue;
+            }
+
+            if (fire.Blast is { } blast && now >= fire.BlastAt)
+            {
+                fire.Blast = null;
+                due.Add(((uid, fire), _prototypes.Index(blast).Blast!));
             }
 
             if (now < fire.NextCheck)
@@ -96,6 +110,13 @@ public sealed partial class CFSurfaceReactionSystem
             {
                 Hurt(creature, FireKind, FireKind, FireDie, CFDefenseType.Reflex, FireTraits, fire.Cause);
             }
+        }
+
+        foreach (var (fire, blast) in due)
+        {
+            // One blast can thaw ice that puts out the next fire.
+            if (!TerminatingOrDeleted(fire) && !EntityManager.IsQueuedForDeletion(fire))
+                Explode(fire, blast);
         }
     }
 
@@ -116,7 +137,7 @@ public sealed partial class CFSurfaceReactionSystem
             live.NextCheck = now + CheckEvery;
             foreach (var creature in Standing(uid))
             {
-                if (Hurt(creature, ShockKind, ShockKind, LiquidDie, CFDefenseType.Fortitude, ShockTraits, live.Cause) is not { } degree
+                if (Hurt(creature, ShockKind, ShockKind, ShockDie, CFDefenseType.Fortitude, ShockTraits, live.Cause) is not { } degree
                     || degree.IsSuccess()
                     || TerminatingOrDeleted(creature))
                 {
@@ -148,7 +169,10 @@ public sealed partial class CFSurfaceReactionSystem
                         Slip(uid, creature);
 
                     if (liquid.Damage is { } type)
-                        Hurt(creature, KindOf(liquid), type, LiquidDie, liquid.Save, liquid.Traits, null);
+                        Hurt(creature, type, type, liquid.DamageDie, liquid.Save, liquid.Traits, null);
+
+                    if (liquid.SlowFeet > 0)
+                        Cling(creature, liquid);
                 }
             }
         }
@@ -168,8 +192,18 @@ public sealed partial class CFSurfaceReactionSystem
             return null;
 
         Wait(creature, kind);
+        return Damage(creature, damageType, _random.Next(1, die + 1), save, traits, cause);
+    }
+
+    private CFDegree Damage(
+        EntityUid creature,
+        string damageType,
+        int rolled,
+        CFDefenseType save,
+        HashSet<ProtoId<CFTraitPrototype>> traits,
+        EntityUid? cause)
+    {
         var degree = _conditions.RollDefense(creature, save, Dc, out _, traits);
-        var rolled = _random.Next(1, die + 1);
         var amount = degree switch
         {
             CFDegree.CriticalSuccess => 0,
@@ -198,6 +232,53 @@ public sealed partial class CFSurfaceReactionSystem
         return degree;
     }
 
+    /// <summary>
+    /// A pool goes off a moment after it caught: everyone near it with nothing solid between, flyers too. A fiery blast
+    /// also reaches the floor round it, so one pool of sludge sets off the next.
+    /// </summary>
+    private void Explode(Entity<CFSurfaceFireComponent> fire, CFSurfaceBlast blast)
+    {
+        var at = Transform(fire).Coordinates;
+        SpawnAttachedTo(blast.Effect, at);
+        _audio.PlayPvs(BlastSound, at);
+
+        var tiles = (int) (blast.Feet / CFAreaGrid.FeetPerTile);
+        var range = tiles + 0.5f;
+        var center = _transform.ToMapCoordinates(at);
+        _near.Clear();
+        _lookup.GetEntitiesInRange(center, range, _near);
+        foreach (var (uid, _) in _near.ToArray())
+        {
+            if (TerminatingOrDeleted(uid)
+                || !TryComp(uid, out CFCombatantComponent? combat)
+                || combat.CurrentHp <= 0
+                || (_transform.GetMapCoordinates(uid).Position - center.Position).Length() > range
+                || _conditions.IsImmuneToTraits(uid, blast.Traits)
+                || !_interaction.InRangeUnobstructed(center, uid, range))
+            {
+                continue;
+            }
+
+            Damage(uid, blast.Damage, CFEffectSystem.Roll(_random, blast.Dice, blast.Die, 0, false), blast.Save, blast.Traits, fire.Comp.Cause);
+        }
+
+        TouchAround(at, blast.Damage, fire.Comp.Cause, tiles);
+    }
+
+    private void Cling(EntityUid creature, CFSurfaceLiquidPrototype liquid)
+    {
+        if (!Ready(creature, ClingKind))
+            return;
+
+        Wait(creature, ClingKind);
+        var degree = _conditions.RollDefense(creature, CFDefenseType.Reflex, Dc, out _);
+        if (degree.IsSuccess())
+            return;
+
+        _glue.Glue(creature, liquid.SlowFeet, (float) Round.TotalSeconds, degree == CFDegree.CriticalFailure ? liquid.HoldDc : 0);
+        _popup.PopupEntity(Loc.GetString("cf-surface-stuck"), creature, creature, PopupType.SmallCaution);
+    }
+
     private void Slip(EntityUid puddle, EntityUid creature)
     {
         if (!Ready(creature, SlickKind) || _conditions.IsProne(creature) || !TryComp(creature, out PhysicsComponent? body))
@@ -215,9 +296,16 @@ public sealed partial class CFSurfaceReactionSystem
         _popup.PopupEntity(Loc.GetString("cf-surface-slip"), creature, creature, PopupType.SmallCaution);
     }
 
-    private static string KindOf(CFSurfaceLiquidPrototype liquid)
+    private static IEnumerable<string> KindsOf(CFSurfaceLiquidPrototype liquid)
     {
-        return liquid.Damage?.Id ?? SlickKind;
+        if (liquid.Damage is { } damage)
+            yield return damage.Id;
+
+        if (liquid.Slick)
+            yield return SlickKind;
+
+        if (liquid.SlowFeet > 0)
+            yield return ClingKind;
     }
 
     private bool Ready(EntityUid creature, string kind)

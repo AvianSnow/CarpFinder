@@ -64,3 +64,58 @@
     color: "#FFFFFF80"
     layers:
     - state: ice
+  - type: CFDifficultTerrain
+    cause: Snow
+
+# A pool that goes off in fire: seen and heard once.
+- type: entity
+  parent: CFFillBase
+  id: CFSurfaceBlastFire
+  name: explosion
+  components:
+  - type: TimedDespawn
+    lifetime: 0.48
+  - type: Sprite
+    sprite: Effects/explosion.rsi
+    layers:
+    - state: explosionfast
+      shader: unshaded
+  - type: PointLight
+    radius: 5
+    energy: 6
+    color: "#FFB05A"
+    castShadows: false
+
+- type: entity
+  parent: CFSurfaceBlastFire
+  id: CFSurfaceBlastPoison
+  name: toxic flash
+  components:
+  - type: Sprite
+    scale: 0.7, 0.7
+    layers:
+    - state: explosionfast
+      color: "#B07AE0"
+      shader: unshaded
+  - type: PointLight
+    color: "#B07AE0"
+
+# Glue that holds a creature fast for a round (CFGlueSystem).
+- type: entity
+  id: CFGlueHold
+  name: glue
+  description: Thick strands of glue, holding something fast.
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Sprite
+    sprite: Structures/floor_web.rsi
+    drawdepth: WallMountedItems
+    layers:
+    - state: full
+      color: "#D8C68A"
+  - type: Clickable
+  - type: CFStickyHold
+    escapeDc: 17
+  - type: TimedDespawn
+    lifetime: 6
