@@ -176,7 +176,7 @@ The pig, ram, house cat, Ghost Commoner and young white dragon are playable. The
 
 The Tools build and all 441 tests passed. A headless client stayed in game for 3m08s with all five new creatures spawned and returned to the menu cleanly. The linter reported 262 unrelated errors.
 
-## Stage 2J. Monster action buttons — next after Stage 5Z
+## Stage 2J. Monster action buttons — next
 
 Asked for by the user on 28 December 2026. A player in a monster's body picks its attacks and abilities by right-clicking itself. They should be action buttons on the HUD deck, as every other feature is.
 
@@ -461,10 +461,10 @@ The Tools build, 143 focused tests and all 1,075 broader tests passed. A goblin 
 
 ### Stage 5Z. Living Hair
 
-- [ ] Give the Witch’s Living Hair Trip and Disarm with Agile attack penalties, including when both hands are occupied.
-- [ ] Verify armament changes, stronger natural attacks, unarmed potency and precedence of held weapons.
+- [x] Give the Witch’s Living Hair Trip and Disarm with Agile attack penalties, including when both hands are occupied.
+- [x] Verify armament changes, stronger natural attacks, unarmed potency and precedence of held weapons.
 
-The code is in and its first 7 tests pass (28 December 2026). Still to do: run the new armament change tests, the wider suite and a local round.
+The Tools build, 10 focused tests and 229 broader maneuver, form and rebuild tests passed on 28 December 2026. A headless client stayed in the local round for 3m45s with no errors. The hair itself was not used in that round.
 
 ### Class milestones
 
@@ -478,7 +478,7 @@ The code is in and its first 7 tests pass (28 December 2026). Still to do: run t
 
 ### Shared class mechanics
 
-- [ ] Strikes that add a maneuver: Living hair's trip, the wolf's Knockdown choice.
+- [ ] Strikes that add a maneuver: the wolf's Knockdown choice.
 - [ ] Two Strikes as one: Paired Shots, Split Shot, Devastating Spellstrike. Damage of two Strikes combined before resistance: Twin Takedown, Hunted Shot, Double Slice, Duo Dragon Kick, two ikon transcendences.
 - [ ] Movement inside an action: Bashing Charge and Underhanded Assault (a path), Black Powder Boost, Tiger Stance's Step.
 - [ ] Reactions that move: Defensive Swap, Exploit Blunder, Clever Gambit, Nimble Reprisal, Unimpeded Step, Divert Streamflow, Distant Waterbird's Poise, Intercept Attack's Step.
@@ -523,7 +523,7 @@ The code is in and its first 7 tests pass (28 December 2026). Still to do: run t
 - [ ] **Summoner:** the Fey's gift spells, the Swarm, the Elemental's element, the rest of Dragon, the Ooze's immunities, the second agile attack, Act Together, Share Senses, runes and gear on an eidolon, one body per type, Magical Understudy, Vibration Sense, Meld into Eidolon, link spells.
 - [ ] **Swashbuckler:** panache from Reposition, Opportune Riposte's Disarm, Stylish Tricks' slots, Twirling Throw, Goading Feint, Cheaters Always Prosper, One for All, Antagonize.
 - [ ] **Thaumaturge:** Exploit Vulnerability's check (mortal weakness, personal antithesis), esoterica, the Mirror, the Bell's missing parts, the Lantern's toggle, exploration, Recall Knowledge and ethereal reveal, Ammunition Thaumaturgy, Paired Link, Dubious Knowledge.
-- [ ] **Witch:** Phase Familiar, the gifts Flowing Script, Ongoing Misery, Stalking Night, Keen Senses, the lessons of the Elements and of Vengeance, greater and major lesson hexes, missing parts of five hexes, living hair's disarm and trip, Cauldron.
+- [ ] **Witch:** Phase Familiar, the gifts Flowing Script, Ongoing Misery, Stalking Night, Keen Senses, the lessons of the Elements and of Vengeance, greater and major lesson hexes, missing parts of five hexes, Cauldron.
 - [ ] **Wizard:** the curriculum slot, Spell Blending, Spell Substitution, Staff Nexus, the Universalist's extra Drains, Linked Focus, Spell Protection Array, the bonded item as an object.
 - [ ] **Archetypes:** the other 23 class dedications, and archetypes that are not classes (Medic, Sentinel). Class feat slots cannot take archetype feats. The sheet only shows the main casting entry.
 - [ ] **Kineticist**, the one class left out.

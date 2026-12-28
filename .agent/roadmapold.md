@@ -1,5 +1,9 @@
 # CarpFinder roadmap: what is done
 
+## Stage 5Z, 28 December 2026
+
+A Witch's living hair can Trip and Disarm with both hands full, with the agile attack penalty and unarmed potency. A held weapon with the matching trait goes first. A stance or Rage that replaces the unarmed attack, a battle form or an apparition's form takes the hair away while it lasts. A stronger natural attack does not. Players use the Trip key, or Disarm on the right-click menu. Rebuilding with another armament retires the old one, also in the middle of a form (`CFWitchArmamentManeuverTest`). The Tools build and 10 focused and 229 broader tests passed. A headless client stayed in the round for 3m45s.
+
 ## Stage 5Y, 23 December 2026
 
 [Leading Dance](https://2e.aonprd.com/Feats.aspx?ID=6149) costs one action and rolls Performance against an adjacent enemy’s Will DC. Use the free Choose Dance Destination action within six seconds. The game places both creatures together along a clear path, up to 5 feet or 10 feet on a critical success. It checks both paths for obstructions and chasms, using the existing Reposition rules. The partner cannot react on a successful dance. A failed check gives temporary Panache for six seconds and a choice to move alone. A critical failure knocks the dancer prone. Tools, 143 focused and 1,075 wider tests passed. The linter reported 262 unrelated errors. A goblin commando and longsword spawned in the 3m06s headless round. The client returned to the menu.

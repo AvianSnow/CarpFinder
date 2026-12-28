@@ -174,10 +174,11 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Throw a potion, elixir or poison | It breaks. On a living creature a potion or elixir works as if drunk. Otherwise it is spilled, and a healing one leaves a puddle that heals the first hurt creature to step in it, friend or enemy, or to drink it (alt-click), once, within 5 minutes | `CFSmashPotionSystem` |
 | Use a herb or monster parts on a mortar | Grinds it into essences, which stay in the bowl until poured out (2 seconds) | `CFMortarSystem` |
 | Use an empty vial on a puddle, cauldron or other open vessel | Bottles 15 units of a finished brew there as the real potion (free) | `CFBottlingSystem` |
-| L (Trip key) | Trip the enemy being aimed at (1 action). A free hand, or a held weapon with the trip trait | `CFManeuverSystem.TryTrip` |
+| L (Trip key) | Trip the enemy being aimed at (1 action). A free hand, a held weapon with the trip trait, or a Witch's living hair with both hands full | `CFManeuverSystem.TryTrip` |
 | Combat mode, right-click, weapon with the `Trip` trait and no `Shove`, `Disarm` or `Sweep` | Trip | `CFManeuverSystem.Decide` |
 | J, Shift+J | Long Jump, High Jump the way the creature faces (2 actions, 1 with Quick Jump) | `CFManeuverSystem.TryLongJump`, `TryHighJump` |
 | Right-click yourself: Perform, Forage, Look for tracks, Cover your tracks | Perform (1 action), Subsist (12 seconds, once per 15 minutes), Track (3 seconds, shows scent trails for a minute), Cover Tracks (half Speed, no trail) | `CFSkillActionSystem` (server) |
+| Right-click an enemy in reach that holds something: Disarm | Disarm (1 action, trained Athletics). A free hand, a held weapon with the disarm trait, or a Witch's living hair with both hands full | `CFManeuverSystem.TryDisarm` |
 | Right-click a creature you could harm: Steal | Thievery against Perception DC at -5, taking what is in a pocket (1 action) | `CFSkillActionSystem.TrySteal` |
 | Right-click a poisoned or diseased creature, toolkit in hand | Treat Poison (1 action) or Treat Disease (12 seconds): a bonus to its next save | `CFSkillActionSystem.Treat` |
 | Right-click a damaged shield: Repair | Crafting against the item's DC, 12 seconds | `CFSkillActionSystem.Repair` |

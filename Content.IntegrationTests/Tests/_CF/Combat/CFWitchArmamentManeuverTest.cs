@@ -1,12 +1,16 @@
 ﻿using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.Server.CF.Character;
 using Content.Shared.Actions;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
+using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Spells;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
@@ -170,6 +174,77 @@ public sealed class CFWitchArmamentManeuverTest : GameTest
             Assert.That(SEntMan.System<CFStanceSystem>().Current(_user), Is.Not.Null);
             Assert.That(Maneuvers.CanTrip(_user, _foe), Is.False);
             Assert.That(Maneuvers.CanDisarm(_user, _foe), Is.False);
+        });
+    }
+
+    private static HumanoidCharacterProfile Witch(string armament)
+    {
+        var build = new CFCharacterBuildData { Class = "Witch", ClassFeat = "CFWitchsArmaments" };
+        build.OptionPicks.Add(new CFOptionPick { Source = "CFWitchsArmaments", Slot = 0, Value = "pick:" + armament });
+        return HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCFBuild(build);
+    }
+
+    /// <summary>Changing the pick retires the old armament, also while a form holds a copy of it.</summary>
+    [TestCase("None")]
+    [TestCase("BattleForm")]
+    [TestCase("Apparition")]
+    public async Task ChangingTheArmamentRetiresTheOldOne(string form)
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-1, -1, 2, 2), avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            var spawn = SEntMan.System<CFCharacterSpawnSystem>();
+            var forms = SEntMan.System<CFBattleFormSystem>();
+            var apparitions = SEntMan.System<CFApparitionSystem>();
+            spawn.ApplyBuild(hero, Witch("ArmamentHair"));
+            var options = SEntMan.GetComponent<CFCombatOptionsComponent>(hero);
+
+            void AssertArmament(int die, bool hair)
+            {
+                Assert.That(options.NaturalDie, Is.EqualTo(die));
+                Assert.That(options.NaturalTrip, Is.EqualTo(hair));
+                Assert.That(options.NaturalDisarm, Is.EqualTo(hair));
+                Assert.That(Features.HasLivingHair(hero), Is.EqualTo(hair));
+            }
+
+            void StartForm()
+            {
+                if (form == "BattleForm")
+                {
+                    var action = SEntMan.SpawnAttachedTo("CFAnimalForm", map.Local(0, 0));
+                    var spell = SEntMan.GetComponent<CFBattleFormSpellComponent>(action);
+                    forms.Apply(hero, spell, spell.Forms[0], 2);
+                }
+                else if (form == "Apparition")
+                    apparitions.StartForm(hero, new CFFormAttackEffect { Die = 10, DamageType = "Piercing" });
+            }
+
+            AssertArmament(4, true);
+            if (form != "None")
+            {
+                StartForm();
+                Assert.That(options.NaturalTrip, Is.False, "The form's own attack has no hair.");
+                Assert.That(Features.HasLivingHair(hero), Is.False);
+                forms.End(hero);
+                apparitions.EndForm(hero);
+                AssertArmament(4, true);
+                StartForm();
+            }
+
+            spawn.ApplyBuild(hero, Witch("ArmamentTeeth"));
+            AssertArmament(8, false);
+            forms.End(hero);
+            apparitions.EndForm(hero);
+            AssertArmament(8, false);
+
+            spawn.ApplyBuild(hero, Witch("ArmamentHair"));
+            AssertArmament(4, true);
+            spawn.ApplyBuild(hero, HumanoidCharacterProfile.DefaultWithSpecies("Human")
+                .WithCFBuild(new CFCharacterBuildData { Class = "Witch" }));
+            Assert.That(options.NaturalTrip, Is.False);
+            Assert.That(options.NaturalDisarm, Is.False);
+            Assert.That(Features.HasLivingHair(hero), Is.False);
         });
     }
 }
