@@ -55,6 +55,7 @@
     - id: CFGreaseFlask
     - id: CFBrineFlask
     - id: CFSludgeFlask
+    - id: CFSmokeBallLesser
 
 - type: entityTable
   id: CFLootGear

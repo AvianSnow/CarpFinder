@@ -73,6 +73,7 @@ public sealed partial class CFSurfaceReactionSystem
         var now = _timing.CurTime;
         UpdateFires(now);
         UpdateShocks(now);
+        UpdateGases(now);
         UpdateLiquids(now);
 
         var frozen = EntityQueryEnumerator<CFFrozenSurfaceComponent>();
@@ -334,8 +335,8 @@ public sealed partial class CFSurfaceReactionSystem
         return TryTile(Transform(surface).Coordinates, out var grid, out var tile) ? Standing(grid, tile) : new List<EntityUid>();
     }
 
-    /// <summary>Creatures on their feet, or knocked prone, whose centre is on the tile. Not the dying, nor what flies over.</summary>
-    private List<EntityUid> Standing(Entity<MapGridComponent> grid, Vector2i tile)
+    /// <summary>Creatures on their feet, or knocked prone, whose centre is on the tile. Not the dying, nor what flies over unless asked.</summary>
+    private List<EntityUid> Standing(Entity<MapGridComponent> grid, Vector2i tile, bool flying = false)
     {
         var standing = new List<EntityUid>();
         _near.Clear();
@@ -345,9 +346,9 @@ public sealed partial class CFSurfaceReactionSystem
             if (TerminatingOrDeleted(uid)
                 || !TryComp(uid, out CFCombatantComponent? combat)
                 || combat.CurrentHp <= 0
-                || CompOrNull<PhysicsComponent>(uid)?.BodyStatus == BodyStatus.InAir
-                || HasComp<ThrownItemComponent>(uid)
-                || _flight.CanFly(uid)
+                || !flying && (CompOrNull<PhysicsComponent>(uid)?.BodyStatus == BodyStatus.InAir
+                    || HasComp<ThrownItemComponent>(uid)
+                    || _flight.CanFly(uid))
                 || !TryTile(Transform(uid).Coordinates, out var under, out var on)
                 || under.Owner != grid.Owner
                 || on != tile)

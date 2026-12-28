@@ -280,6 +280,8 @@ public sealed partial class CFAreaFillSystem : EntitySystem
     {
         Fill(grid, active, tile, sound);
         _surfaces.Touch(grid, tile, active.Element, active.User);
+        if (active.Fill.Blows)
+            _surfaces.Blow(grid, tile);
     }
 
     private void Fill(Entity<MapGridComponent> grid, CFActiveFillComponent active, Vector2i tile, bool sound)
@@ -396,7 +398,7 @@ public sealed partial class CFAreaFillSystem : EntitySystem
     /// It starts on the first tile and the area beside it, then spreads side to side, never diagonally, so it cannot
     /// slip between two walls that meet at a corner.
     /// </summary>
-    private List<Vector2i> Reach(Entity<MapGridComponent> grid, Vector2i from, HashSet<Vector2i> area, bool needsFloor)
+    public List<Vector2i> Reach(Entity<MapGridComponent> grid, Vector2i from, HashSet<Vector2i> area, bool needsFloor)
     {
         var reached = new List<Vector2i>();
         var seen = new HashSet<Vector2i>();

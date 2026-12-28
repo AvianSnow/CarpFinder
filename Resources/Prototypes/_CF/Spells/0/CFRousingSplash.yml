@@ -19,6 +19,7 @@
     filter: Allies
   - type: CFDegreeEffects
     landed:
+    - !type:CFSoakEffect
     - !type:CFTemporaryHpEffect
       dice: 1
       die: 4

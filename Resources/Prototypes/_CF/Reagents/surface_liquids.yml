@@ -3,6 +3,7 @@
 
 - type: surfaceLiquid
   id: Water
+  boilsInto: CFSteam
   quenches: true
   conducts: true
   freezesInto: CFIce

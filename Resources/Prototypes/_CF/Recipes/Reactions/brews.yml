@@ -518,3 +518,19 @@
   effects:
   - !type:CFBrewed
     reaction: CFSludgeFlask
+
+- type: reaction
+  id: CFSmokeBallLesser
+  priority: 10
+  reactants:
+    Carbon:
+      amount: 2
+    Sulfur:
+      amount: 2
+    CFShadowSuspension:
+      amount: 1
+  products:
+    CFSmokeBallLesser: 5
+  effects:
+  - !type:CFBrewed
+    reaction: CFSmokeBallLesser

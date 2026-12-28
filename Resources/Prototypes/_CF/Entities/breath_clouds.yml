@@ -10,6 +10,8 @@
   save: false
   components:
   - type: CFBreathCloudTile
+  - type: CFGasTile
+    gas: CFToxicGas
   - type: TimedDespawn
     lifetime: 30
   - type: Tag
@@ -17,6 +19,10 @@
     - HideContextMenu
   - type: Transform
     noRot: true
+    anchored: true
+  - type: Physics
+    bodyType: Static
+    canCollide: false
   - type: Sprite
     sprite: Effects/atmospherics.rsi
     drawdepth: Gasses

@@ -58,6 +58,13 @@ public sealed partial class CFGustSystem : EntitySystem
             QueueDel(smoke);
         }
 
+        foreach (var gas in _lookup.GetEntitiesInRange<CFGasTileComponent>(at, tiles))
+        {
+            // A breath's own tiles went with Disperse.
+            if (gas.Comp.Cloud == null)
+                QueueDel(gas);
+        }
+
         _popup.PopupEntity(Loc.GetString("cf-act-wing-gust-popup"), ent, PopupType.Small);
     }
 }

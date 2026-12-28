@@ -83,6 +83,10 @@ public sealed partial class CFSurfaceLiquidPrototype : IPrototype
     [DataField]
     public int HoldDc;
 
+    /// <summary>The gas fire turns it into.</summary>
+    [DataField]
+    public ProtoId<CFSurfaceGasPrototype>? BoilsInto;
+
     /// <summary>It goes off when it catches fire.</summary>
     [DataField]
     public CFSurfaceBlast? Blast;

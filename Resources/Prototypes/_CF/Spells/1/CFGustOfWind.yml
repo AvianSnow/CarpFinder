@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: CFSpellArea
   id: CFGustOfWind
   name: Gust of Wind
@@ -16,6 +16,7 @@
     rank: 1
   - type: CFAreaFill
     tile: CFFillGust
+    blows: true
     spreadSeconds: 0.4
   - type: CFAreaEffect
     shape: Line

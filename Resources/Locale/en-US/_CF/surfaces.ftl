@@ -4,3 +4,6 @@ cf-surface-slip = You slip!
 cf-surface-stuck = You are stuck in it!
 cf-glue-scrape = Scrape off the glue (3 actions)
 cf-glue-scraped = The glue comes off.
+cf-wet-soaked = You are soaked.
+cf-wet-dry = You are dry again.
+cf-wet-examine = [color=#8fd8ff]{ CAPITALIZE(SUBJECT($target)) } { CONJUGATE-BE($target) } dripping wet.[/color]

@@ -30,7 +30,7 @@ A hurt creature that steps in a healing brew, or in a spilled healing potion, is
 ## Using them
 Drink a potion or elixir by using it in hand, or throw it at someone. A bomb is a thrown weapon: throw it at an enemy and it breaks, splashing those around. Bombs add no Strength to their damage.
 
-Flasks of grease, brine and sludge are thrown at the floor instead. See [textlink="Surfaces" link="CFSurfaces"] for what they do there.
+Flasks of grease, brine and sludge are thrown at the floor instead. See [textlink="Surfaces" link="CFSurfaces"] for what they do there. A smoke ball fills the squares around it with smoke: throw it, or use it in hand to stand in it yourself (1 action).
 
 An Alchemist makes items on the spot instead, with Quick Alchemy and versatile vials.
 

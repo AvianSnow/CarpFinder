@@ -1,0 +1,45 @@
+# One tile of a gas that hangs in the air (Reagents/surface_gases.yml). Breath clouds are in breath_clouds.yml.
+
+- type: entity
+  abstract: true
+  id: CFBaseGas
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Transform
+    noRot: true
+    anchored: true
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+
+- type: entity
+  parent: CFBaseGas
+  id: CFGasSmoke
+  name: smoke
+  components:
+  - type: CFGasTile
+    gas: CFSmoke
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    sprite: Effects/chemsmoke.rsi
+    state: chemsmoke
+    color: "#FFFFFFB0"
+
+- type: entity
+  parent: CFBaseGas
+  id: CFGasSteam
+  name: steam
+  components:
+  - type: CFGasTile
+    gas: CFSteam
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    sprite: Effects/chemsmoke.rsi
+    state: chemsmoke_white
+    color: "#FFFFFF60"

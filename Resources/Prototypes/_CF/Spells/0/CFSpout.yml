@@ -29,6 +29,7 @@
       damageType: Bludgeoning
       heightenDice: 1
     landed:
+    - !type:CFSoakEffect
     - !type:CFFillEffect
       shape: Square
       sizeFeet: 5

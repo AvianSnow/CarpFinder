@@ -23,6 +23,12 @@ public static class CFEnvironmentRules
         };
     }
 
+    /// <summary>Cold bites a wet creature twice as hard. Our own rule: the book has none for wet.</summary>
+    public static int Soaked(int damage, string damageType, bool wet)
+    {
+        return wet && damageType == "Cold" ? damage * 2 : damage;
+    }
+
     /// <summary>
     /// The band a creature feels. Cold-weather gear negates severe cold and turns extreme cold into severe.
     /// Desert gear negates severe heat, and armor cancels it.

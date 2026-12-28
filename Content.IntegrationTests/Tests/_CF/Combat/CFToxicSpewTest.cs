@@ -12,7 +12,7 @@ using Robust.Shared.Maths;
 namespace Content.IntegrationTests.Tests.CF.Combat;
 
 /// <summary>
-/// Toxic Spew (<c>CFActToxicSpew</c>): a breath that pours out as liquid (<c>CFAreaFillSystem</c>). Nothing is
+/// A breath that pours out as liquid (<c>CFAreaFillSystem</c>). Nothing is
 /// granted it yet, so a test dragon carries it.
 /// </summary>
 [TestFixture]
@@ -43,12 +43,35 @@ public sealed class CFToxicSpewTest : GameTest
     party: Adventurers
 
 - type: entity
+  parent: CFActBreathBase
+  id: CFSpewTestLiquid
+  components:
+  - type: CFAreaFill
+    reagent: Water
+    spreadSeconds: 2
+    rolls: WhenFilled
+  - type: CFAreaEffect
+    shape: Cone
+    sizeFeet: 30
+  - type: CFCheck
+    defense: Reflex
+    basicSave: true
+    dcSource: Fixed
+    fixedDc: 21
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 5
+      die: 6
+      damageType: Poison
+
+- type: entity
   parent: CFMobJuvenileHornedDragon
   id: CFSpewTestDragon
   components:
   - type: ActionGrant
     actions:
-    - CFActToxicSpew
+    - CFSpewTestLiquid
 ";
 
     private CFDevMap _map = default!;
@@ -78,7 +101,7 @@ public sealed class CFToxicSpewTest : GameTest
             id = SEntMan.GetComponent<MetaDataComponent>(breath).EntityPrototype?.ID;
         });
 
-        Assert.That(id, Is.EqualTo("CFActToxicSpew"));
+        Assert.That(id, Is.EqualTo("CFSpewTestLiquid"));
     }
 
     private int CountPuddles()
@@ -106,7 +129,7 @@ public sealed class CFToxicSpewTest : GameTest
     }
 
     /// <summary>
-    /// Toxic Spew rolls out as green liquid over 2 seconds. Nobody rolls until it has filled; then whoever stands in it
+    /// The spew rolls out as liquid over 2 seconds. Nobody rolls until it has filled; then whoever stands in it
     /// does, and the puddles are left to evaporate.
     /// </summary>
     [Test]
@@ -169,7 +192,7 @@ public sealed class CFToxicSpewTest : GameTest
             if (SEntMan.System<SharedSolutionContainerSystem>()
                 .ResolveSolution(puddle, puddleComp.SolutionName, ref puddleComp.Solution, out var solution))
             {
-                breathUnderHero = solution.GetTotalPrototypeQuantity("CFToxicSpew") > 0;
+                breathUnderHero = solution.GetTotalPrototypeQuantity("Water") > 0;
             }
         });
 

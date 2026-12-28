@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: CFSpellArea
   id: CFGaleBlast
   name: Gale Blast
@@ -16,6 +16,7 @@
     rank: 0
   - type: CFAreaFill
     tile: CFFillGust
+    blows: true
     spreadSeconds: 0.1
   - type: CFAreaEffect
     shape: Emanation

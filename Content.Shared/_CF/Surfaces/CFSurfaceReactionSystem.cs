@@ -109,10 +109,12 @@ public sealed partial class CFSurfaceReactionSystem : EntitySystem
         {
             case "Fire":
                 Heat(grid, tile, cause);
+                Flash(grid, tile, cause);
                 break;
             case "Cold":
                 PutOut(grid, tile);
                 Freeze(grid, tile);
+                Condense(grid, tile);
                 break;
             case "Electricity":
                 Electrify(grid, tile, cause);
@@ -141,12 +143,18 @@ public sealed partial class CFSurfaceReactionSystem : EntitySystem
         if (!TryPuddle(grid, tile, out var puddle))
             return;
 
-        Thaw(puddle);
+        var thawed = Thaw(puddle);
 
         var fuel = Sum(puddle, liquid => liquid.Burns);
         var water = Sum(puddle, liquid => liquid.Quenches);
         if (fuel < LeastUnits || water > fuel)
+        {
+            // Ice only melts this time.
+            if (!thawed)
+                Boil(grid, tile, puddle);
+
             return;
+        }
 
         var now = _timing.CurTime;
         var until = now + TimeSpan.FromSeconds(Math.Clamp(fuel * FireSecondsPerUnit, LeastFireSeconds, MostFireSeconds));
@@ -232,14 +240,16 @@ public sealed partial class CFSurfaceReactionSystem : EntitySystem
         NotePuddle(puddle);
     }
 
-    private void Thaw(EntityUid puddle)
+    /// <summary>True if there was ice to melt.</summary>
+    private bool Thaw(EntityUid puddle)
     {
-        Change(puddle, liquid => liquid.MeltsInto != null, liquid => liquid.MeltsInto);
+        var melted = Change(puddle, liquid => liquid.MeltsInto != null, liquid => liquid.MeltsInto);
         if (!TryComp(puddle, out CFFrozenSurfaceComponent? frozen))
-            return;
+            return melted;
 
         QueueDel(frozen.Visual);
         RemComp(puddle, frozen);
+        return melted;
     }
 
     /// <summary>The shock runs from puddle to puddle, side to side, as far as there is water or blood to carry it.</summary>
@@ -301,7 +311,21 @@ public sealed partial class CFSurfaceReactionSystem : EntitySystem
         if (TryTile(Transform(puddle).Coordinates, out var grid, out var tile))
         {
             if (TryFire(grid, tile, out var fire) && Sum(solution, liquid => liquid.Quenches) >= fire.Comp.WaterAtStart + LeastUnits)
+            {
                 PutOut(fire);
+                foreach (var (reagent, quantity) in solution.Contents)
+                {
+                    if (quantity.Float() < LeastUnits
+                        || !_prototypes.TryIndex<CFSurfaceLiquidPrototype>(reagent.Prototype, out var liquid)
+                        || liquid.BoilsInto is not { } steam)
+                    {
+                        continue;
+                    }
+
+                    Release(grid, tile, steam);
+                    break;
+                }
+            }
 
             NoteLiquids(puddle, solution, grid, tile);
         }

@@ -105,6 +105,9 @@ public sealed partial class CFWaterSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("cf-water-surface"), uid, uid);
 
         walker.Water = state;
+        if (state is CFWaterState.Swimming or CFWaterState.Submerged)
+            EntityManager.System<Content.Shared.CF.Surfaces.CFWetSystem>().Soak(uid);
+
         walker.AirUntil = default;
         walker.ExertedUntil = default;
         if (state == CFWaterState.Submerged && needsAir)

@@ -296,9 +296,11 @@
   components:
   - type: CFTrait
     traits: [Arcane, Poison]
-  - type: CFAreaFill
-    tile: CFFillPoison
-    spreadSeconds: 0.3
+  - type: CFBreathGas
+    cloud: CFBreathCloudPoison
+    emitSeconds: 0.3
+    lingerSeconds: 2
+    fadePerSecond: 1
   - type: CFDegreeEffects
     effects:
     - !type:CFDamageEffect
@@ -349,6 +351,8 @@
     basicSave: false
     dcSource: Class
   - type: CFDegreeEffects
+    effects:
+    - !type:CFSoakEffect
     success:
     - !type:CFForcedMovementEffect
       feet: 5

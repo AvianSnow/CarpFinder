@@ -486,6 +486,11 @@
     - CFBrineFlask
 
 - type: loadout
+  id: CFLoadoutSmokeBall
+  inhand:
+    - CFSmokeBallLesser
+
+- type: loadout
   id: CFLoadoutSludgeFlask
   inhand:
     - CFSludgeFlask
@@ -624,6 +629,7 @@
     - CFLoadoutGreaseFlask
     - CFLoadoutBrineFlask
     - CFLoadoutSludgeFlask
+    - CFLoadoutSmokeBall
     - CFLoadoutHoodedLantern
     - CFLoadoutPotionPouchTiny
     - CFLoadoutPotionPouchSmall

@@ -1,4 +1,5 @@
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Surfaces;
 using Content.Shared.EntityTable;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -40,6 +41,7 @@ public sealed partial class CFPrestidigitationSystem : EntitySystem
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTemperatureSystem _temperature = default!;
+    [Dependency] private CFWetSystem _wet = default!;
     [Dependency] private TagSystem _tags = default!;
     [Dependency] private EntityTableSystem _tables = default!;
 
@@ -120,6 +122,13 @@ public sealed partial class CFPrestidigitationSystem : EntitySystem
 
     private bool TryTidy(EntityUid user, EntityUid target)
     {
+        if (HasComp<CFWetComponent>(target))
+        {
+            PredictedSpawnAttachedTo(Sparkle, Transform(target).Coordinates);
+            _wet.Dry(target);
+            return true;
+        }
+
         if (!HasComp<PuddleComponent>(target))
         {
             Fail(user, "cf-spell-prestidigitation-puddle");

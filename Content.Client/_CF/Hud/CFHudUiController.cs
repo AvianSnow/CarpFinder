@@ -267,6 +267,9 @@ public sealed partial class CFHudUiController : UIController
         AddBonus(statuses, player, "skills", CFBonusStat.SkillChecks);
         AddBonus(statuses, player, "speed", CFBonusStat.Speed);
 
+        if (EntityManager.HasComponent<Content.Shared.CF.Surfaces.CFWetComponent>(player))
+            Add("wet", false);
+
         AddCoverStatuses(statuses, EntityManager.System<CFCoverSystem>(), player, HoveredCombatant());
 
         // Last, because it comes and goes with every Strike and the rest of the row should not shift.

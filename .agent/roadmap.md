@@ -545,7 +545,8 @@ Design in `docs/superpowers/specs/2026-12-28-reactive-surfaces-design.md` (git-i
 - [x] Step 2: `CFSurfaceReactionSystem`. Fire burns grease, oil and alchemist's fire and thaws ice; cold freezes water and blood for a minute and puts fire out; electricity runs through touching pools for 12 seconds; acid, poison, fire and shock hurt whoever steps in and every 6 seconds; ice and grease trip runners; creatures bleed on the floor. Tests: `CFSurfaceReactionTest`.
 - [ ] Surfaces, when next touched: feats that ignore or steady on ice and grease do not count for surfaces; an energy a caster swaps in only reaches tiles with a creature on them; a miss with an elemental bolt does not touch the floor; a torch or a hearth lights nothing.
 - [x] Step 3: Acid Flask, Frost Vial, Blight Bomb, Dread Ampoule and Glue Bomb (lesser, from Archives of Nethys), and our own flasks of grease, caustic brine and mysterious sludge, with brews, prices and Quick Alchemy. Poison flashes and sludge blows up in fire, blood puts fires out, frozen blood thaws to water, ice halves Speed, and a bomb changes every tile it splashes. Tests: `CFBombTest`.
-- [ ] Step 4: breaths as gases, smoke (with the Smoke Ball), steam. Wet: double damage from a cold environment until dried by a fireplace or a spell. Brews mixing as gas.
+- [x] Step 4: poison breaths are gas that fire flashes through and cold turns to poison on the floor, where it mixes as any puddle. Steam from boiling water, smoke from the Smoke Ball (lesser), and Wet: double damage from a cold environment until dried by a fireplace or Prestidigitation. Tests: `CFGasTest`.
+- [ ] Gases, when next touched: a brew that is itself a gas, the Alchemist's Smoke Bomb feat, monsters that avoid a burning cloud.
 
 ### Alchemy on shared reagents
 
@@ -554,7 +555,7 @@ Design in `docs/superpowers/specs/2026-12-28-alchemy-reagents-design.md` (git-ig
 - [x] Herbs and monster parts refine into essences; all 25 potions, elixirs, poisons and bombs are reactions; vials bottle from pots and puddles; healing puddles work on whoever steps in.
 - [ ] Refining and imbuing equipment with monster parts, a project of its own. Harvested parts already keep their level and traits (`CFMonsterPart`).
 - [x] Alchemical Crafting and Magical Crafting: mixing that kind of brew outside a cauldron never bursts and spoils a sixth, not a third.
-- [ ] Mopping up a cantrip's acid gives free acid essence.
+- [ ] Mopping up a cantrip's acid, or a condensed poison breath, gives free essence.
 
 ## Later work
 
@@ -691,6 +692,8 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 - A player on an old laptop (i5-4200U, Intel HD 4400) freezes for about 15 seconds as the lobby opens. Decoding the lobby music (1 second on a fast computer) and building the character editor (half a second, no longer done on joining) explain part of it. Their next log's `cf.freeze` lines say the rest.
 - An adventure rift's generated map (`CFAdventureSiteSystem.Open`) is never deleted within a round.
 - `CFEffectPipelineTest.WillSaveAppliesConditionByDegree` always fails: it expects the legacy Fear (frightened 2 on a critical failure); the remaster's is 3. Update the test.
+- `CFJuvenileHornedDragonTest.WhileItRechargesItOnlyGoesForWhatComesClose(2)` always fails: at 2 tiles the lair keeper already counts the hero in reach and Strikes without closing.
+- `CFEffectPipelineTest.BurstHitsAroundThePoint` always fails.
 - `CFQuestVoyageSpotTest.EveryKindOfWorldPlacesItsQuestsOnKeptGround("PinewoodRidges")` fails about one run in two: its dire wolves move while the world builds.
 - `CFGOAPObstacleTest.PatienceDependsOnThePersonality` fails about half the time: the mob's `Obstacle` is another entity, or null.
 - `CFGOAPSocietyTest.AHungryTribeHuntsAPigAndEatsIt` fails about half the time: the pig is killed, but the tribe does not find the carcass as food.

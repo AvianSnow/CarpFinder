@@ -1,6 +1,7 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Surfaces;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Weather;
@@ -74,6 +75,6 @@ public sealed partial class CFLightSystem
                 return true;
         }
 
-        return false;
+        return EntityManager.System<CFSurfaceReactionSystem>().GasConceals((grid, mapGrid), tile.GridIndices);
     }
 }

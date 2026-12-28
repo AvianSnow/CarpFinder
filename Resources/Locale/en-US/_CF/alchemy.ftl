@@ -92,3 +92,4 @@ cf-mode-alchemy-frost-vial = Frost vial
 cf-mode-alchemy-blight-bomb = Blight bomb
 cf-mode-alchemy-dread-ampoule = Dread ampoule
 cf-mode-alchemy-glue-bomb = Glue bomb
+cf-mode-alchemy-smoke-ball = Smoke ball

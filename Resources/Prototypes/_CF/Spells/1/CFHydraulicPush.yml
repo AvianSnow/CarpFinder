@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: CFSpellProjectile
   id: CFHydraulicPush
   name: Hydraulic Push
@@ -28,6 +28,7 @@
       damageType: Bludgeoning
       heightenDice: 1
     landed:
+    - !type:CFSoakEffect
     - !type:CFForcedMovementEffect
       feet: 5
     - !type:CFFillEffect

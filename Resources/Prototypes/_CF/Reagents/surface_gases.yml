@@ -1,0 +1,31 @@
+# Gases over the floor (CFSurfaceReactionSystem, its Gas part). A tile of one is an entity with CFGasTile naming it.
+
+# A smoke ball's. It hides, for a minute or until a wind takes it.
+- type: surfaceGas
+  id: CFSmoke
+  entity: CFGasSmoke
+  seconds: 60
+  conceals: true
+
+# Water that met fire. It soaks, washes poison out of the air, and cold turns it back to water.
+- type: surfaceGas
+  id: CFSteam
+  entity: CFGasSteam
+  seconds: 12
+  soaks: true
+  reagent: Water
+  clears: [ CFToxicGas ]
+
+# A poisonous breath. The breath does the poisoning, with its own save. Fire flashes through all of it.
+- type: surfaceGas
+  id: CFToxicGas
+  entity: CFBreathCloudPoison
+  reagent: CFPoison
+  units: 2
+  flash:
+    damage: Fire
+    dice: 2
+    feet: 0
+    save: Reflex
+    traits: [ Fire ]
+    effect: CFFillFlame

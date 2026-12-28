@@ -40,6 +40,10 @@ public sealed partial class CFFill
     /// <summary>The tile effects take the source's colour (<see cref="CFVfxSystem.SpellColor"/>).</summary>
     [DataField]
     public bool Tint;
+
+    /// <summary>It is wind: gas on the tiles blows away and flames on the floor go out.</summary>
+    [DataField]
+    public bool Blows;
 }
 
 public enum CFFillRolls : byte

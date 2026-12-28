@@ -6,6 +6,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Farming;
 using Content.Shared.CF.Outdoors;
+using Content.Shared.CF.Surfaces;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Light.Components;
@@ -33,6 +34,7 @@ public sealed partial class CFOutdoorsWorldSystem : EntitySystem
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private CFEffectSystem _effects = default!;
     [Dependency] private CFOutdoorsSystem _outdoors = default!;
+    [Dependency] private CFWetSystem _wet = default!;
 
     [SubscribeLocalEvent]
     private void OnMapInit(Entity<CFOutdoorsComponent> ent, ref MapInitEvent args)
@@ -153,6 +155,7 @@ public sealed partial class CFOutdoorsWorldSystem : EntitySystem
                 damage += _random.Next(1, 7);
             }
 
+            damage = CFEnvironmentRules.Soaked(damage, felt.DamageType, HasComp<CFWetComponent>(uid));
             _effects.DealDamage(uid, uid, damage, felt.DamageType, false);
         }
     }
@@ -181,6 +184,13 @@ public sealed partial class CFOutdoorsWorldSystem : EntitySystem
     {
         if (effects.WaterChance > 0f)
         {
+            var creatures = EntityQueryEnumerator<CFCombatantComponent, MobStateComponent, TransformComponent>();
+            while (creatures.MoveNext(out var uid, out _, out _, out var xform))
+            {
+                if (xform.MapUid == map && _outdoors.IsExposed(uid))
+                    _wet.Soak(uid);
+            }
+
             var plants = EntityQueryEnumerator<CFPlantComponent, TransformComponent>();
             while (plants.MoveNext(out var uid, out var plant, out var xform))
             {

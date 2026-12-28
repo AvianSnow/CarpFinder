@@ -1,8 +1,8 @@
-﻿- type: entity
+- type: entity
   parent: CFSpellObject
   id: CFPrestidigitation
   name: Prestidigitation
-  description: A minor trick. Food cooks and flavours a bite, Lift draws an object, Make conjures a trinket, and Tidy clears a puddle.
+  description: A minor trick. Food cooks and flavours a bite, Lift draws an object, Make conjures a trinket, and Tidy clears a puddle or dries a wet creature.
   components:
   - type: Sprite
     sprite: _CF/Actions/Spells/0.rsi
@@ -46,3 +46,6 @@
       objectWhitelist:
         components:
         - Puddle
+        - CFWet
+  - type: EntityTargetAction
+    canTargetSelf: true

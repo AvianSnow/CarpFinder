@@ -265,3 +265,11 @@
   flavor: bitter
   physicalDesc: reagent-physical-desc-glowing
   color: "#7A3FA0"
+
+- type: reagent
+  id: CFSmokeBallLesser
+  name: cf-reagent-name-brew-smoke-ball-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#6E6E78"

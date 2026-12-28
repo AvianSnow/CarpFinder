@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Effects.Areas;
+using Content.Shared.CF.Surfaces;
 using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -116,6 +117,29 @@ public sealed partial class CFBreathGasSystem : EntitySystem
         }
     }
 
+    /// <summary>Whether enough of a breath is on a tile to matter to fire, cold and other gases.</summary>
+    public bool IsThick(EntityUid uid, Vector2i tile)
+    {
+        return TryComp(uid, out CFBreathCloudComponent? cloud)
+            && !EntityManager.IsQueuedForDeletion(uid)
+            && cloud.Tiles.IndexOf(tile) is >= 0 and var i
+            && cloud.Gas[i] >= GasPerLevel;
+    }
+
+    /// <summary>Takes the gas off one tile. More drifts in from beside it.</summary>
+    public void ClearTile(EntityUid uid, Vector2i tile)
+    {
+        if (TryComp(uid, out CFBreathCloudComponent? cloud) && cloud.Tiles.IndexOf(tile) is >= 0 and var i)
+            cloud.Gas[i] = 0f;
+    }
+
+    /// <summary>The whole breath is gone at once, burnt.</summary>
+    public void BurnAway(EntityUid uid)
+    {
+        if (TryComp(uid, out CFBreathCloudComponent? cloud) && !EntityManager.IsQueuedForDeletion(uid))
+            End(uid, cloud, quiet: true);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -126,6 +150,9 @@ public sealed partial class CFBreathGasSystem : EntitySystem
         var query = EntityQueryEnumerator<CFBreathCloudComponent>();
         while (query.MoveNext(out var uid, out var cloud))
         {
+            if (EntityManager.IsQueuedForDeletion(uid))
+                continue;
+
             if (!TryComp(cloud.Grid, out MapGridComponent? gridComp))
             {
                 End(uid, cloud);
@@ -136,7 +163,7 @@ public sealed partial class CFBreathGasSystem : EntitySystem
             for (var steps = 0; steps < 3 && now >= cloud.NextStep; steps++)
             {
                 cloud.NextStep += Step;
-                if (Simulate((cloud.Grid, gridComp), cloud))
+                if (Simulate((cloud.Grid, gridComp), (uid, cloud)))
                     continue;
 
                 End(uid, cloud);
@@ -146,8 +173,9 @@ public sealed partial class CFBreathGasSystem : EntitySystem
     }
 
     /// <summary>One step of the cloud. False when it has all gone.</summary>
-    private bool Simulate(Entity<MapGridComponent> grid, CFBreathCloudComponent cloud)
+    private bool Simulate(Entity<MapGridComponent> grid, Entity<CFBreathCloudComponent> breath)
     {
+        var cloud = breath.Comp;
         var dt = (float) Step.TotalSeconds;
         var elapsed = (float) (cloud.NextStep - cloud.Start).TotalSeconds;
         var count = cloud.Tiles.Count;
@@ -191,7 +219,7 @@ public sealed partial class CFBreathGasSystem : EntitySystem
             if (amount >= cloud.Filled)
                 filled.Add(cloud.Tiles[i]);
 
-            Show(grid, cloud, i);
+            Show(grid, breath, i);
         }
 
         Catch(grid, cloud, filled);
@@ -238,8 +266,9 @@ public sealed partial class CFBreathGasSystem : EntitySystem
         change[b] += flow;
     }
 
-    private void Show(Entity<MapGridComponent> grid, CFBreathCloudComponent cloud, int i)
+    private void Show(Entity<MapGridComponent> grid, Entity<CFBreathCloudComponent> breath, int i)
     {
+        var cloud = breath.Comp;
         var amount = cloud.Gas[i];
         var level = amount < Gone ? 0 : Math.Clamp((int) MathF.Ceiling(amount / GasPerLevel), 1, Levels);
         if (level == cloud.Shown[i])
@@ -254,6 +283,8 @@ public sealed partial class CFBreathGasSystem : EntitySystem
             var center = ((Vector2) cloud.Tiles[i] + new Vector2(0.5f, 0.5f)) * grid.Comp.TileSize;
             tileCloud = SpawnAttachedTo(cloud.Cloud, new EntityCoordinates(grid, center));
             cloud.Clouds[i] = tileCloud;
+            if (TryComp(tileCloud, out CFGasTileComponent? gas))
+                gas.Cloud = breath;
         }
 
         _appearance.SetData(tileCloud, CFBreathCloudVisuals.Density, level);
@@ -273,7 +304,7 @@ public sealed partial class CFBreathGasSystem : EntitySystem
         }
     }
 
-    private void End(EntityUid uid, CFBreathCloudComponent cloud)
+    private void End(EntityUid uid, CFBreathCloudComponent cloud, bool quiet = false)
     {
         foreach (var tileCloud in cloud.Clouds)
         {
@@ -281,7 +312,7 @@ public sealed partial class CFBreathGasSystem : EntitySystem
                 QueueDel(tile);
         }
 
-        if (cloud.Caught.Count == 0 && !TerminatingOrDeleted(cloud.User))
+        if (!quiet && cloud.Caught.Count == 0 && !TerminatingOrDeleted(cloud.User))
             _popup.PopupEntity(Loc.GetString("cf-spell-no-one"), cloud.User, cloud.User);
 
         QueueDel(uid);

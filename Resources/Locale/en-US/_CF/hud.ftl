@@ -110,3 +110,4 @@ cf-hud-deck-cantrips = Cantrips
 cf-hud-deck-focus = Focus
 cf-hud-deck-rank-short = { $rank }{ $suffix }
 cf-hud-items-no-hand = You have no free hand.
+cf-hud-status-wet = Wet

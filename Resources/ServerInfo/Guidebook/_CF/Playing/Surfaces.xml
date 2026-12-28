@@ -3,7 +3,7 @@
 What is spilled on the floor stays there, and fire, cold and electricity change it. Spells, bombs, traps and burning, freezing or shocking hits all do this. A surface does not care who made it: it hurts friend and foe alike.
 
 ## What the elements do
-- [bold]Fire[/bold] sets grease, oil, strong spirits, alchemist's fire, glue, poison, brine and sludge alight. The floor burns for 6 to 18 seconds, longer the more there was. Fire also thaws ice into water.
+- [bold]Fire[/bold] boils water into steam. It sets grease, oil, strong spirits, alchemist's fire, glue, poison, brine and sludge alight. The floor burns for 6 to 18 seconds, longer the more there was. Fire also thaws ice into water.
 - [bold]Cold[/bold] freezes water and blood for a minute, and puts out a burning floor.
 - [bold]Electricity[/bold] runs through water, blood and brine into every pool that touches, for 12 seconds.
 - [bold]Water and blood[/bold] put out a burning floor. Water washes away acid and poison. Grease under more water than grease does not catch.
@@ -27,6 +27,15 @@ You are hurt as you step in, and again every 6 seconds. If it appears under you,
 - [bold]Ice and grease:[/bold] walk with [color=yellow][bold][keybind="Walk"/][/bold][/color] held and you are safe. Go faster, and a failed Reflex save knocks you prone.
 
 Creatures that fly are above it all, and nobody at 0 Hit Points is hurt further by the floor.
+
+## Gas
+Gas hangs over the floor, and creatures that fly are in it too. A strong wind, such as Gust of Wind, blows it away.
+- [bold]Poison breath[/bold] burns. Fire that touches it flashes through the whole cloud: 2d6 fire to everyone in it, basic Reflex save against DC 15. Cold turns it into poison on the floor.
+- [bold]Steam[/bold] comes from water that meets fire. It lasts 12 seconds, leaves you wet, and clears poison out of the air. Cold turns it back into water.
+- [bold]Smoke[/bold] comes from a smoke ball and lasts a minute. Everyone in it is concealed, and everyone outside is concealed from them.
+
+## Wet
+Rain, swimming, steam, a splash of water and some water spells leave you wet. It does nothing by itself, but a cold environment deals double damage to you. You stay wet until you have stood by a burning fireplace for 6 seconds, or someone uses Prestidigitation to dry you.
 
 ## Blood
 A critical hit that cuts or stabs leaves blood on the floor, and so does anyone who drops to 0 Hit Points. It freezes and conducts like water.
